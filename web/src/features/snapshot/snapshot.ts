@@ -12,6 +12,7 @@ import type { Engine, EngineCamera, Rect, SnapshotOptions } from '../../lib/engi
 import type { StageLayout } from '../../lib/state/stage-layout.svelte.ts';
 import type { CutMode, Language, Notice, SurfaceColor, ViewName } from '../../lib/types/index.ts';
 import { highlightCaption } from '../stage/stage-keys.ts';
+import { cutPosition } from '../sections/section-text.ts';
 import { leaderEnd, placeLabels } from '../stage/stage-labels.ts';
 import { SNAPSHOT_LAYOUT, snapshotMarkings } from './markings.ts';
 import type { KeyMark, LabelMark, Markings, StageKeysModel } from './markings.ts';
@@ -38,6 +39,8 @@ export interface SnapshotSection {
   plane: Exclude<CutMode, 'off'>;
   /** Millimetres along the plane's normal. */
   offset: number;
+  /** A position explicitly entered for the applied plane, in millimetres. */
+  exactOffset?: number;
   tilt: number;
   azimuth: number;
 }
@@ -95,7 +98,15 @@ export function snapshotCaption(
     const cuts = t(lang, 'cuts');
     const line = [
       fact(cuts.sectionNames[section.plane]),
-      fact(withUnit(decimal(section.offset, 1, lang, { signed: true }), 'mm', lang)),
+      fact(
+        withUnit(
+          section.exactOffset === undefined
+            ? decimal(section.offset, 1, lang, { signed: true })
+            : cutPosition(section.exactOffset, lang, true),
+          'mm',
+          lang,
+        ),
+      ),
     ];
     if (section.plane === 'oblique') {
       line.push(

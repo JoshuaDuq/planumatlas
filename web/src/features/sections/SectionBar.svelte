@@ -32,7 +32,7 @@
   import { trackDrag } from '../../lib/ui/drag.ts';
   import IconButton from '../../lib/ui/IconButton.svelte';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
-  import type { SectionControls } from './section-controls.svelte.ts';
+  import { enteredOffset, type SectionControls } from './section-controls.svelte.ts';
   import {
     axisEnds,
     cutPosition,
@@ -84,7 +84,8 @@
   let exactOffset = $state<number | null>(null);
   // A typed offset carries the reader's precision. An oblique thumb position inherits its
   // fractional grid origin from the geometry; its ordinary readout stays at a tenth.
-  const readout = (offset: number) => (offset === exactOffset ? offset : Number(offset.toFixed(1)));
+  const readout = (offset: number) =>
+    enteredOffset(offset, exactOffset) ?? Number(offset.toFixed(1));
   let invalid = $state(false);
   let tilt = $state(0);
   let azimuth = $state(0);
@@ -215,11 +216,11 @@
   }
 
   function movePosition(offset: number) {
-    exactOffset = exactOffset === draft ? offset : null;
+    exactOffset = enteredOffset(draft, exactOffset) !== null ? offset : null;
     draft = offset;
     numberText = cutPosition(readout(offset), lang);
     invalid = false;
-    controls.slideOffset(offset);
+    controls.slideOffset(offset, exactOffset !== null);
   }
 
   function moveAngles(nextTilt: number, nextAzimuth: number) {

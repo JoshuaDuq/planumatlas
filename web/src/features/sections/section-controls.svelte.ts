@@ -16,6 +16,13 @@ import type {
 import type { SessionStore } from '../../lib/state/session.svelte.ts';
 import type { CutMode } from '../../lib/types/index.ts';
 
+/** Projecting an oblique crosshair back onto its normal can introduce floating-point roundoff. */
+export function enteredOffset(applied: number, entered: number | null): number | null {
+  if (entered === null) return null;
+  const tolerance = 8 * Number.EPSILON * Math.max(1, Math.abs(applied), Math.abs(entered));
+  return Math.abs(applied - entered) <= tolerance ? entered : null;
+}
+
 export interface SectionControlsDeps {
   engine: {
     sections: Pick<
@@ -81,6 +88,16 @@ export function createSectionControls({
   // the plane (g4-pending-after-failure).
   let failure = $state.raw<{ error: unknown; mode: CutMode } | null>(null);
   let opening = $state(false);
+  let appliedEntry: { plane: CutMode; tilt: number; azimuth: number; value: number } | null = null;
+  let exactFieldRevision = 0;
+
+  function rememberPosition(value: number, exact: boolean) {
+    const { mode: plane, tilt, azimuth } = sections.state;
+    appliedEntry =
+      exact && enteredOffset(sections.offset, value) !== null
+        ? { plane, tilt, azimuth, value }
+        : null;
+  }
 
   const state = $derived(engineState.sections);
   // The engine's getters are not reactive: each is read again with every new snapshot.
@@ -233,16 +250,23 @@ export function createSectionControls({
     },
 
     /** The position slider: the picture keeps the last complete cut until the next is ready. */
-    slideOffset(offset: number) {
+    slideOffset(offset: number, exact = false) {
       act();
-      slide(() => sections.setOffsetReady(offset));
+      const revision = exactFieldRevision;
+      slide(async () => {
+        if (revision !== exactFieldRevision) return;
+        await sections.setOffsetReady(offset);
+        if (revision === exactFieldRevision) rememberPosition(offset, exact);
+      });
     },
 
     /** The exact field, already checked against the range. */
     setOffset(offset: number) {
       act();
+      exactFieldRevision++;
       try {
         sections.setOffset(offset);
+        rememberPosition(offset, true);
       } catch (error) {
         report(error);
       }
@@ -281,7 +305,14 @@ export function createSectionControls({
     get current() {
       if (!sections.active || pendingPlane) return null;
       const { mode, tilt, azimuth } = sections.state;
-      return { plane: mode, offset: sections.offset, tilt, azimuth };
+      const offset = sections.offset;
+      const exactOffset =
+        appliedEntry?.plane === mode &&
+        appliedEntry.tilt === tilt &&
+        appliedEntry.azimuth === azimuth
+          ? enteredOffset(offset, appliedEntry.value)
+          : null;
+      return { plane: mode, offset, tilt, azimuth, ...(exactOffset !== null && { exactOffset }) };
     },
   };
 }
