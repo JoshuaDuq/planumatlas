@@ -70,6 +70,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   - the note under each choice in the top bar's lists
 
   The region table's download is named **Download table as CSV**.
+- Search matches a straight and a typographic apostrophe alike, so "Broca’s" typed with smart
+  punctuation finds Broca's area.
 
 ## [0.1.3] - 2026-11-27
 

@@ -19,7 +19,11 @@ const EXACT = 0,
   NO_MATCH = 7;
 
 const normalise = (value: string) => value.trim().toLowerCase();
-const stripDiacritics = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const stripDiacritics = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[‘’]/g, "'");
 
 /** True when `query` starts at a word boundary inside `text`. */
 function startsAWord(text: string, query: string): boolean {

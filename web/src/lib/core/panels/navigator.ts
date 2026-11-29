@@ -279,11 +279,12 @@ export function visibilityStateOf(
   return hiddenCount ? 'partial' : 'shown';
 }
 
-/** Accent-, case- and diacritic-blind form of a name, as search compares it. */
+/** Accent-, case-, diacritic- and apostrophe-blind form of a name, as search compares it. */
 const fold = (text: string) =>
   text
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[‘’]/g, "'")
     .toLowerCase();
 
 /** A run of a name, and whether the search query matched it. */
