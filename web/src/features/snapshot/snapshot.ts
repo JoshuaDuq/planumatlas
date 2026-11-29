@@ -471,23 +471,54 @@ export function annotateSnapshot(
   const top = letters.find((letter) => letter.edge === 'top');
   const room =
     (top ? top.x - ctx.measureText(top.text).width / 2 - letterGap : width - gutter) - gutter;
-  const rows: { runs: Run[]; size: number; y: number }[] = [];
-  let y = gutter + line / 2;
-  caption.forEach((facts, index) => {
-    const size = index === 0 ? STAGE_TYPE : 12;
-    const separator = runsWidth(ctx, [{ text: SEPARATOR }], font, size);
-    const widths = facts.map((runs) => runsWidth(ctx, runs, font, size));
-    for (const row of packFacts(widths, separator, room)) {
-      const runs = row.flatMap((fact, at) =>
-        at ? [{ text: SEPARATOR }, ...facts[fact]!] : facts[fact]!,
-      );
-      const fitted =
-        runsWidth(ctx, runs, font, size) > room ? fitRuns(ctx, runs, font, size, room) : runs;
-      rows.push({ runs: fitted, size, y });
-      chrome.push(lineBox(gutter, y, runsWidth(ctx, fitted, font, size)));
-      y += line;
-    }
-  });
+  const layoutCaption = (available: number, firstY: number) => {
+    const rows: { runs: Run[]; size: number; y: number; box: Rect }[] = [];
+    let y = firstY;
+    let widestFact = 0;
+    caption.forEach((facts, index) => {
+      const size = index === 0 ? STAGE_TYPE : 12;
+      const separator = runsWidth(ctx, [{ text: SEPARATOR }], font, size);
+      const widths = facts.map((runs) => runsWidth(ctx, runs, font, size));
+      widestFact = Math.max(widestFact, ...widths);
+      for (const row of packFacts(widths, separator, available)) {
+        const runs = row.flatMap((fact, at) =>
+          at ? [{ text: SEPARATOR }, ...facts[fact]!] : facts[fact]!,
+        );
+        const tooWide = runsWidth(ctx, runs, font, size) > available;
+        const fitted = tooWide ? fitRuns(ctx, runs, font, size, available) : runs;
+        rows.push({
+          runs: fitted,
+          size,
+          y,
+          box: lineBox(gutter, y, runsWidth(ctx, fitted, font, size)),
+        });
+        y += line;
+      }
+    });
+    return { rows, widestFact };
+  };
+
+  let layout = layoutCaption(room, gutter + line / 2);
+  // A key can push the top letter so far left that only an ellipsis fits beside it.
+  // Use the space below the keys when the complete caption clears the other marks.
+  if (
+    keys.length &&
+    top &&
+    layout.widestFact > room &&
+    layout.widestFact <= room + width / 2 - top.x
+  ) {
+    const below = Math.max(...keys.map((key) => key.box.y + key.box.height)) + line;
+    const alternative = layoutCaption(width - 2 * gutter, below);
+    const bottom = height - gutter - line;
+    if (
+      alternative.rows.every(
+        ({ box }) => box.y + box.height <= bottom && chrome.every((mark) => !meet(box, mark)),
+      )
+    )
+      layout = alternative;
+  }
+  const { rows } = layout;
+  chrome.push(...rows.map((row) => row.box));
 
   // The scale bar on the bottom line, at the right.
   ctx.font = fontOf({ size: STAGE_TYPE, family: font });
