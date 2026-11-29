@@ -61,6 +61,7 @@ export const en = {
     `${deficit} (${references}): ${parcels}`,
   parcelCoverage: (parcel: string, share: string) => `${parcel} ${share} coloured`,
   parcelOffSurface: (parcel: string) => `${parcel}, not measured`,
+  noParcelsListed: 'no parcels listed for this finding',
   noLesionCheck: 'No lesion study in Planum’s deficit evidence checks this domain.',
 };
 
@@ -108,4 +109,5 @@ export const fr: typeof en = {
   parcelOffSurface: (parcel: string) => `${parcel}, part non mesurée`,
   noLesionCheck:
     'Aucune étude lésionnelle des données de déficits de Planum ne vérifie ce domaine.',
+  noParcelsListed: 'aucune parcelle indiquée pour cette observation',
 };

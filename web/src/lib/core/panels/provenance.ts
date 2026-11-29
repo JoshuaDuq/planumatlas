@@ -61,6 +61,7 @@ export function checkedParcels(
   name: (mapping: LesionCheck['mappings'][number]) => string,
 ): string {
   const copy = t(lang, 'domains');
+  if (!check.mappings.length) return copy.noParcelsListed;
   const glyphs: Record<string, string | undefined> = t(lang, 'sides').glyphs;
   return check.mappings
     .map((mapping) => {
