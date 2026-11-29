@@ -26,6 +26,8 @@
     singleKeys: boolean;
     /** The anatomy is on screen (status `ready` or `switching`). */
     ready: boolean;
+    /** The stage has measured the rectangle used by saved and copied images. */
+    snapshotReady?: boolean;
     /** The stage is fullscreen, from `fullscreenchange`: the labels become "Exit full screen". */
     fullscreen: boolean;
     provenanceReady: boolean;
@@ -61,6 +63,7 @@
     themeChoice,
     singleKeys,
     ready,
+    snapshotReady = true,
     fullscreen,
     provenanceReady,
     settingsOpen = $bindable(false),
@@ -102,6 +105,7 @@
   const header = $derived(t(lang, 'header'));
   const link = $derived(t(lang, 'link'));
   const fullscreenLabel = $derived(fullscreen ? viewport.exitFullscreen : viewport.fullscreen);
+  const canSaveImage = $derived(ready && snapshotReady);
 
   $effect(() => {
     document.documentElement.dataset.singleKeys = singleKeys ? 'on' : 'off';
@@ -175,7 +179,7 @@
           icon="camera"
           label={viewport.snapshot}
           data-tooltip={viewport.snapshot}
-          disabled={!ready}
+          disabled={!canSaveImage}
           {...{ [OWN_KEYS_ATTRIBUTE]: '' }}
         />
       {/snippet}
@@ -184,6 +188,7 @@
           <button
             type="button"
             class="menu-item"
+            disabled={!canSaveImage}
             {...{ [OWN_KEYS_ATTRIBUTE]: '' }}
             onclick={() => {
               close();
@@ -199,6 +204,7 @@
           <button
             type="button"
             class="menu-item"
+            disabled={!canSaveImage}
             {...{ [OWN_KEYS_ATTRIBUTE]: '' }}
             onclick={() => {
               copy('image', png());

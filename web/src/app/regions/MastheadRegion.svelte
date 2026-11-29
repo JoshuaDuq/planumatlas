@@ -289,6 +289,7 @@
   themeChoice={app.theme.choice}
   {singleKeys}
   ready={modelUsable(status)}
+  snapshotReady={app.stage.visibleRect !== null}
   fullscreen={isFullscreen()}
   provenanceReady={world !== null}
   settingsDisabled={app.failure !== undefined}
