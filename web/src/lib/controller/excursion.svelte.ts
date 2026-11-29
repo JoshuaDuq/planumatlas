@@ -127,7 +127,10 @@ export function createExcursions(
 
   // The scene before this excursion's first function or deficit. Kept until it is restored or the
   // function or deficit closes, so Restore returns there whatever was changed since, as its label says.
-  let beforeExcursion = $state.raw<ReaderState | null>(null);
+  let beforeExcursion = $state.raw<{
+    scene: ReaderState;
+    restoreRow?: (() => Promise<boolean>) | undefined;
+  } | null>(null);
   // The tab that scene was shown in, which Restore returns to with it.
   let excursionOrigin: Explorer | null = null;
   // The stroke cases that scene showed. The excursion clears them, giving back the display they found,
@@ -195,26 +198,32 @@ export function createExcursions(
   }
 
   /** The scene an excursion leaves, and its tab, held once: later steps of the excursion keep the first. */
-  function holdBeforeExcursion(fromLesson: ReaderState | null = null) {
+  function holdBeforeExcursion(
+    fromLesson: ReaderState | null = null,
+    restoreRow?: () => Promise<boolean>,
+  ) {
     if (beforeExcursion) return;
     const scene = fromLesson ?? reader.capture();
     excursionOrigin = fromLesson ? 'circuits' : session.state.explorer;
     casesBefore = fromLesson ? [] : [...strokeCases.chosen];
     // Restore draws the cases again over the display they found, not the one they hold.
-    beforeExcursion = casesBefore.length
-      ? {
-          ...scene,
-          cortexOpacity: strokeCases.heldOpacity ?? scene.cortexOpacity,
-          surfaceColor: strokeCases.heldColor ?? scene.surfaceColor,
-        }
-      : scene;
+    beforeExcursion = {
+      restoreRow: fromLesson ? undefined : restoreRow,
+      scene: casesBefore.length
+        ? {
+            ...scene,
+            cortexOpacity: strokeCases.heldOpacity ?? scene.cortexOpacity,
+            surfaceColor: strokeCases.heldColor ?? scene.surfaceColor,
+          }
+        : scene,
+    };
     // Not left to the selection's clearing: an excursion that keeps the selection would keep them.
     if (casesBefore.length) strokeCases.clear();
   }
 
   /** A function or deficit ends Focus, once the scene Restore returns to has it. */
-  function leaveForPaint() {
-    holdBeforeExcursion(lessons.takeBeforeLesson());
+  function leaveForPaint(restoreRow?: () => Promise<boolean>) {
+    holdBeforeExcursion(lessons.takeBeforeLesson(), restoreRow);
     lesson.close();
     if (model.settings.focused) model.setFocused(false);
   }
@@ -229,7 +238,7 @@ export function createExcursions(
     const excursion = session.state.explorer;
     // The tab first, so one that holds a display of its own (Tracts' cortex) holds the reader's.
     if (excursionOrigin && excursionOrigin !== excursion) chooseExplorer(excursionOrigin);
-    const failures = await reader.apply(beforeExcursion, current);
+    const failures = await reader.apply(beforeExcursion.scene, current);
     if (!current()) return false;
     if (failures.length) {
       for (const { error } of failures) console.error(error);
@@ -268,7 +277,7 @@ export function createExcursions(
    */
   async function putBack({ confirm }: { confirm: boolean }): Promise<void> {
     const current = commands.begin();
-    const failures = await reader.apply(beforeExcursion!, current);
+    const failures = await reader.apply(beforeExcursion!.scene, current);
     if (!current()) return;
     beforeExcursion = null;
     excursionOrigin = null;
@@ -382,9 +391,9 @@ export function createExcursions(
    * The profile opens at once; the function's HCP-MMP areas and its structures, on the teaching set
    * unless FreeSurfer's segmentation is shown, are then drawn and framed, and painted by the paint effect.
    */
-  async function openFunction(id: string): Promise<boolean> {
+  async function openFunction(id: string, restoreRow?: () => Promise<boolean>): Promise<boolean> {
     const current = commands.begin();
-    leaveForPaint();
+    leaveForPaint(restoreRow);
     session.setFunction(id);
     chooseExplorer('functions');
     render();
@@ -571,7 +580,10 @@ export function createExcursions(
     },
     /** The reader's own atlas, which closing the excursion's function or deficit puts back. */
     get heldAtlas() {
-      return beforeExcursion?.atlas ?? null;
+      return beforeExcursion?.scene.atlas ?? null;
+    },
+    get regionRow() {
+      return beforeExcursion?.restoreRow;
     },
     /** The tracts are drawn, holding the cortex opacity they will give back. */
     get tractsHeld() {

@@ -365,7 +365,7 @@
           : null}
         onparts={({ detail, system }) => void anatomy.showParts(detail, system)}
         onselect={(id) => anatomy.selectRegion(id)}
-        onfunction={(id) => void functions.openFunction(id)}
+        onfunction={(id, restoreRow) => void functions.openFunction(id, restoreRow)}
         openLinkedMri={excursions.openLinkedMri}
         mriOpen={app.ports.mriOpen()}
         closeLinkedMri={app.ports.closeMpr}

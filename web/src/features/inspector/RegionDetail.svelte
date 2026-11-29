@@ -166,7 +166,7 @@
     /** A boundary's neighbour: selects it without moving the view. */
     onselect: (id: string) => void;
     /** A listed function or term: opens its map. */
-    onfunction: (id: string) => void;
+    onfunction: (id: string, restoreRow: () => Promise<boolean>) => void;
     /** S3's `openLinkedMri`; `instant` is true for a keyboard activation. */
     openLinkedMri: (options: { atRegion: true; instant: boolean }) => unknown;
     /** The Linked MRI is open beside the stage: its button is latched, and a press closes it, as `M` does. */

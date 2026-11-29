@@ -36,7 +36,7 @@
     lang: Language;
     domains: NeuropsychDomains | null;
     /** Opens a function's or term's map. */
-    onfunction: (id: string) => void;
+    onfunction: (id: string, restoreRow: () => Promise<boolean>) => void;
   } = $props();
 
   let open = $state(false);
@@ -100,6 +100,29 @@
     await tick();
     list?.querySelectorAll('button')[REGION_ROWS_SHOWN]?.focus();
   }
+
+  function openMap(id: string, term: boolean) {
+    const regionId = region!.id;
+    const body = (term ? termRows : rows)!.closest<HTMLElement>('.detail-body');
+    const scrollTop = body?.scrollTop ?? 0;
+    const previous = { unfolded, termsUnfolded, termsOpen };
+    onfunction(id, async () => {
+      if (region?.id !== regionId || !body?.isConnected) return false;
+      open = true;
+      ({ unfolded, termsUnfolded, termsOpen } = previous);
+      await tick();
+      const index = (term ? termsShown : shown).findIndex((record) => record.id === id);
+      const button = (term ? termRows : rows)?.querySelectorAll('button')[index];
+      if (!button?.checkVisibility() || region?.id !== regionId) return false;
+      body.scrollTop = scrollTop;
+      button.focus({ preventScroll: true });
+      const rowBox = button.getBoundingClientRect();
+      const panelBox = body.getBoundingClientRect();
+      if (rowBox.bottom <= panelBox.top || rowBox.top >= panelBox.bottom)
+        button.scrollIntoView({ block: 'nearest' });
+      return document.activeElement === button;
+    });
+  }
 </script>
 
 {#if scored && (found.length || terms.length)}
@@ -120,7 +143,7 @@
                   ? copy.score(record.term, z(record))
                   : copy.shareScore(record.term, percent(record.share, lang), z(record))}
                 colour={networkCss(record.color)}
-                onclick={() => onfunction(record.id)}
+                onclick={() => openMap(record.id, false)}
               />
             </li>
           {/each}
@@ -149,7 +172,7 @@
                     secondary={record.kind === 'population'
                       ? copy.population(termScore(record))
                       : termScore(record)}
-                    onclick={() => onfunction(record.id)}
+                    onclick={() => openMap(record.id, true)}
                   />
                 </li>
               {/each}

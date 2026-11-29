@@ -33,7 +33,8 @@ export interface DeficitsDeps {
     | 'checkedMaps'
     | 'beneath'
     | 'showBeneathCortex'
-  >;
+  > &
+    Partial<Pick<Excursions, 'regionRow'>>;
   /** X1's entry point, which opens a function under its own runner. */
   openFunction: (id: string) => unknown;
   /** The clinical material kept in reach of the list; absent where it is not published. */
@@ -174,6 +175,7 @@ export function createDeficitsExplorer(deps: DeficitsDeps) {
   /** The profile closes with the excursion it opened, so focus returns to its row in the list, or to the tab Restore returned to. */
   async function restore(deficit: string): Promise<void> {
     if (opening) return;
+    const restoreRow = deps.excursions.regionRow;
     if (
       !(await run(() => deps.excursions.restoreBeforeExcursion(), {
         busyText: 'restoring',
@@ -184,6 +186,7 @@ export function createDeficitsExplorer(deps: DeficitsDeps) {
     }
     await tick();
     // Restore returned to another tab: focus goes to its region, else to that tab.
+    if (await restoreRow?.()) return;
     if (deps.session.state.explorer !== 'deficits') {
       requestFocus(FOCUS_TARGETS.regionTitle, { fallback: FOCUS_TARGETS.activeTab });
       return;

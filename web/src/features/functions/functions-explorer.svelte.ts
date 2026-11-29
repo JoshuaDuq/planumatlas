@@ -38,7 +38,8 @@ export interface FunctionExplorerDeps {
     | 'deficitsMatching'
     | 'beneath'
     | 'showBeneathCortex'
-  >;
+  > &
+    Partial<Pick<Excursions, 'regionRow'>>;
   domains: NeuropsychDomains;
   anatomy: Pick<ReturnType<typeof createCatalog>, 'get'>;
   functionalRegions: FunctionalRegions | null;
@@ -108,9 +109,11 @@ export function createFunctionExplorer(deps: FunctionExplorerDeps) {
     focusHeading(title);
   }
 
-  async function openFunction(id: string): Promise<boolean> {
+  async function openFunction(id: string, restoreRow?: () => Promise<boolean>): Promise<boolean> {
     const outcome = await start(OPEN, async () => {
-      const preparing = excursions.openFunction(id);
+      const preparing = restoreRow
+        ? excursions.openFunction(id, restoreRow)
+        : excursions.openFunction(id);
       // The controller rendered the profile; a re-selected function has its heading already.
       await tick();
       if (!profile) throw new Error('The function profile is not mounted.');
@@ -281,10 +284,12 @@ export function createFunctionExplorer(deps: FunctionExplorerDeps) {
     async restore(): Promise<void> {
       if (opening) return;
       const id = session.state.selectedFunction;
+      const restoreRow = excursions.regionRow;
       const outcome = await start(RESTORE, () => excursions.restoreBeforeExcursion());
       if (!outcome.ok || outcome.value === false) return;
       // The workspace has returned to the list by the time the page has settled.
       await tick();
+      if (await restoreRow?.()) return;
       // Restore returned to another tab: focus goes to its region, else to that tab.
       if (session.state.explorer !== 'functions') {
         requestFocus(FOCUS_TARGETS.regionTitle, { fallback: FOCUS_TARGETS.activeTab });
