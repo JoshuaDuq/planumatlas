@@ -33,7 +33,7 @@ export const en = {
   tracts: {
     scope: 'White matter from an averaged atlas, built from 1,065 other people.',
     shows:
-      '21 white-matter bundles of a population-averaged atlas, placed on the template by its scale alone, with no registration: the atlas and the template share one space. Colour is local direction: red left–right, green front–back, blue up–down.',
+      '23 white-matter bundles of a population-averaged atlas, placed on the template by its scale alone, with no registration: the atlas and the template share one space. Colour is local direction: red left–right, green front–back, blue up–down.',
     source:
       'The HCP1065 population-averaged tractography atlas (Yeh 2022; CC BY-SA 4.0), built from the diffusion scans of 1,065 Human Connectome Project young adults. Every fourth streamline is kept, and each is trimmed back into the brain at its ends. The superior longitudinal fasciculus comes in its three parts and the corpus callosum whole.',
     caution:
@@ -85,7 +85,7 @@ export const fr: typeof en = {
     scope:
       'La substance blanche d’un atlas moyen, construit à partir de 1\u202f065 autres personnes.',
     shows:
-      '21 faisceaux de substance blanche d’un atlas moyen de population, placés sur le gabarit par sa seule mise à l’échelle, sans recalage\u202f: l’atlas et le gabarit partagent un même espace. La couleur suit la direction locale\u202f: rouge gauche–droite, vert avant–arrière, bleu haut–bas.',
+      '23 faisceaux de substance blanche d’un atlas moyen de population, placés sur le gabarit par sa seule mise à l’échelle, sans recalage\u202f: l’atlas et le gabarit partagent un même espace. La couleur suit la direction locale\u202f: rouge gauche–droite, vert avant–arrière, bleu haut–bas.',
     source:
       'L’atlas de tractographie moyen de population HCP1065 (Yeh 2022\u202f; CC BY-SA 4.0), construit à partir des IRM de diffusion de 1\u202f065 jeunes adultes du Human Connectome Project. Une trajectoire sur quatre est conservée, et chacune est raccourcie à ses extrémités pour rester dans le cerveau. Le faisceau longitudinal supérieur y est en trois parties et le corps calleux entier.',
     caution:

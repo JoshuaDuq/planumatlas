@@ -40,7 +40,7 @@
     /** The row's profile is the one open. */
     current?: boolean;
     /** Opens the tract's profile; without it the name is plain text. */
-    onopen?: (key: string) => void;
+    onopen?: (key: string, opener: HTMLButtonElement) => void;
   } = $props();
 
   const nameId = $derived(`native-tract-row-${row.key}`);
@@ -71,7 +71,7 @@
         class="name drill"
         id={nameId}
         aria-current={current ? 'true' : undefined}
-        onclick={() => onopen(row.key)}
+        onclick={(event) => onopen(row.key, event.currentTarget)}
       >
         <span class="drill-text">{tractRowName(row, lang)}</span><span
           class="chevron"

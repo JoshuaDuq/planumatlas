@@ -49,6 +49,7 @@
     anatomy,
     lang,
     active,
+    listVisible = true,
     cortexOpacity,
     onCortexOpacity,
     keep,
@@ -67,6 +68,8 @@
     lang: Language;
     /** The Tracts tab is the one open. The first opening loads the reference dataset. */
     active: boolean;
+    /** A region detail can cover the list while Tracts remains the active tab. */
+    listVisible?: boolean;
     /** The global cortex opacity, which the opacity slider sets on the tracts' own anatomy. */
     cortexOpacity: number;
     onCortexOpacity: (value: number) => void;
@@ -113,7 +116,7 @@
   let query = $state('');
   let busy = $state(false);
   let failure = $state<{ error: unknown } | null>(null);
-  let failedLoad = $state<(() => Promise<void>) | null>(null);
+  let failedLoad = $state<(() => Promise<unknown>) | null>(null);
   /** Keys asked for whose bundle is still downloading. */
   const pending = new SvelteSet<string>();
   let outlineOpacity = $state<number | null>(null);
@@ -191,7 +194,10 @@
   }
 
   /** One load at a time; a refused one does nothing. Resolves whether the load succeeded. */
-  async function load(action: () => Promise<void>): Promise<boolean> {
+  async function load(
+    action: () => Promise<void>,
+    repeat?: () => Promise<unknown>,
+  ): Promise<boolean> {
     if (runner.busy) return false;
     const focused =
       root?.contains(document.activeElement) && document.activeElement instanceof HTMLElement
@@ -205,7 +211,7 @@
       },
       onError(error) {
         failure = { error };
-        failedLoad = action;
+        failedLoad = repeat ?? (() => load(action));
       },
       onSettled() {
         busy = false;
@@ -246,14 +252,57 @@
     });
   }
 
+  let rowRequest = 0;
+  $effect(() => {
+    if (!active || !listVisible) rowRequest++;
+  });
+
   /** A tract's profile opens with the tract drawn, beside what is already ticked. */
-  function openRow(key: string) {
+  async function openRow(key: string, opener: HTMLButtonElement) {
+    const request = ++rowRequest;
+    const subject = anatomy;
+    const stillHere = () =>
+      !destroyed &&
+      active &&
+      listVisible &&
+      subject === anatomy &&
+      request === rowRequest &&
+      takesFocus(opener);
     const members = rows.find((row) => row.key === key)!.members.map(({ bundle }) => bundle.id);
-    if (members.some((id) => !loaded.get(id)?.visible)) {
-      const drawn = snapshot.filter((bundle) => bundle.visible).map((bundle) => bundle.catalogId);
-      void showTracts([...new Set([...drawn, ...members])]);
+    const missing = members.filter((id) => !loaded.get(id)?.visible);
+    if (missing.length) {
+      const ok = await load(
+        async () => {
+          for (const id of missing) pending.add(id);
+          try {
+            for (const id of missing) await tracts.loadBundle(id);
+          } finally {
+            for (const id of missing) pending.delete(id);
+          }
+        },
+        () => openRow(key, opener),
+      );
+      if (!ok) {
+        const focus = document.activeElement;
+        if (
+          stillHere() &&
+          retryButton &&
+          (focus === opener || focus === retryButton || focus === document.body)
+        ) {
+          retryButton.focus({ preventScroll: true });
+          // The message comes first in the list. Expose it together with Retry where both fit.
+          const scroller = retryButton.parentElement!;
+          scroller.scrollTop = Math.max(
+            0,
+            retryButton.offsetTop + retryButton.offsetHeight - scroller.clientHeight,
+          );
+        }
+        return;
+      }
     }
-    onOpenTract!(key);
+    if (!stillHere()) return;
+    opener.focus({ preventScroll: true });
+    onOpenTract?.(key);
   }
 
   /**
@@ -280,7 +329,7 @@
 
   async function retry() {
     if (updated) await reloadWithoutStoredModels();
-    else await load(failedLoad!);
+    else await failedLoad!();
   }
 
   /** The count, or what was not found and why; then the other tabs that find the words. */

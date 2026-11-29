@@ -366,6 +366,7 @@
         {#snippet list()}
           <ListView
             bind:this={lists}
+            listVisible={shown === 'list'}
             {app}
             {world}
             functions={panels.functions}

@@ -36,12 +36,14 @@
     functions,
     deficits,
     circuits,
+    listVisible,
   }: {
     app: App;
     world: World;
     functions: FunctionExplorer;
     deficits: DeficitsExplorer;
     circuits: CircuitExplorer;
+    listVisible: boolean;
   } = $props();
 
   const { engine, session, view, catalog, anatomy, excursions, speech } = $derived(world);
@@ -231,6 +233,7 @@
     anatomy={current.anatomy}
     lang={current.lang}
     active={current.explorer === 'diffusion'}
+    {listVisible}
     cortexOpacity={current.cortexOpacity}
     onCortexOpacity={anatomy.setCortexOpacity}
     keep={current.keepTracts}
