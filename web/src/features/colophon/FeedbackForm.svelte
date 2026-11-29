@@ -215,14 +215,20 @@
       justify-self: start;
       min-height: var(--control-height);
       margin-top: var(--space-1);
-      padding: 0 var(--space-4);
+      padding: 0 var(--space-3);
       border: 0;
       border-radius: var(--radius-control);
       background: var(--primary-fill);
       color: var(--primary-ink);
       font-weight: 500;
       cursor: pointer;
-      transition: background-color var(--ui-transition) var(--ease-ui);
+      transition:
+        background-color var(--ui-transition) var(--ease-ui),
+        transform var(--press-transition) var(--ease-ui);
+    }
+    /* A pointer press answers; a key press does not animate. */
+    .feedback-send:active:not([aria-disabled], :focus-visible) {
+      transform: scale(var(--press-scale));
     }
     .feedback-send[aria-disabled] {
       cursor: progress;
