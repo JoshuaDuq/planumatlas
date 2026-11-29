@@ -8,6 +8,7 @@ export interface World {
   selectedRegion: { id: string } | null;
   selectedFunction: string | null;
   selectedDeficit: string | null;
+  clinicalQuery: string;
   lesson: { circuit: string | null };
   anatomy: string;
   referenceAnatomy: string;
@@ -23,6 +24,7 @@ export const newWorld = (fields: Partial<World> = {}): World => ({
   selectedRegion: null,
   selectedFunction: null,
   selectedDeficit: null,
+  clinicalQuery: '',
   lesson: { circuit: null },
   anatomy: 'bert',
   referenceAnatomy: 'bert',

@@ -12,6 +12,8 @@ export interface DetailState {
   selectedRegion?: Pick<Region, 'id'> | null;
   selectedFunction?: SessionState['selectedFunction'];
   selectedDeficit?: SessionState['selectedDeficit'];
+  /** The Deficits search: a profile opened from its results goes back to them. */
+  clinicalQuery?: SessionState['clinicalQuery'];
   lesson?: { circuit: string | null };
   anatomy?: string | null;
   referenceAnatomy?: string | null;
