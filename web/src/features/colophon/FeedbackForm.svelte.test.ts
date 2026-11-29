@@ -196,12 +196,12 @@ describe('COLO-10 · the reply address', () => {
       false,
     ]);
     expect(described(email)).toEqual([en.feedbackEmailNote]);
-    // Name, address, then the message, each in its label's order.
+    // The message, then the name and address, each in its label's order.
     const fields = [...document.querySelectorAll('input, textarea')].map((input) => input.id);
     expect(fields).toEqual([
+      field(en.feedbackMessage).element().id,
       field(en.feedbackName).element().id,
       email.id,
-      field(en.feedbackMessage).element().id,
     ]);
     // The note on the link to the view stays.
     expect(document.body.textContent).toContain(en.feedbackNote);

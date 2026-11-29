@@ -1,5 +1,5 @@
 <!--
-  The feedback form itself: a name, a reply address, a message and Send, with the link to the view
+  The feedback form itself: a message, then an optional name and reply address, and Send, with the link to the view
   on screen. Its owner keeps the draft, so a panel closed and opened again still holds what was
   typed. A message that is only spaces, or an address the relay would refuse, is said at its field
   and nothing is sent (COLO-09). A send that fails says why (COLO-11), keeps the message and offers
@@ -62,7 +62,7 @@
     emailInvalid = email !== '' && !isEmail(email);
     messageEmpty = message === '';
     if (emailInvalid || messageEmpty) {
-      document.getElementById(emailInvalid ? emailId : messageId)!.focus();
+      document.getElementById(messageEmpty ? messageId : emailId)!.focus();
       return;
     }
     draft.status = 'sending';
@@ -96,6 +96,20 @@
 {:else}
   <!-- Checked here, at the fields, in the reader's language, not by the browser's bubbles. -->
   <form class="feedback" novalidate onsubmit={send}>
+    <label for={messageId}>{copy.feedbackMessage}</label>
+    <textarea
+      id={messageId}
+      rows="5"
+      required
+      maxlength="10000"
+      aria-invalid={messageEmpty}
+      aria-describedby={messageEmpty ? `feedback-message-error-${uid}` : undefined}
+      bind:value={draft.message}
+      oninput={() => (messageEmpty = false)}></textarea>
+    {#if messageEmpty}
+      <p id="feedback-message-error-{uid}" class="feedback-error">{copy.feedbackMessageEmpty}</p>
+    {/if}
+    <p class="feedback-note">{copy.feedbackNote}</p>
     <label for="feedback-name-{uid}">{copy.feedbackName}</label>
     <!-- The Worker's limits (workers/feedback). -->
     <input
@@ -118,24 +132,10 @@
       bind:value={draft.email}
       oninput={() => (emailInvalid = false)}
     />
-    <p id="feedback-email-note-{uid}" class="feedback-note">{copy.feedbackEmailNote}</p>
     {#if emailInvalid}
       <p id="feedback-email-error-{uid}" class="feedback-error">{copy.feedbackEmailInvalid}</p>
     {/if}
-    <label for={messageId}>{copy.feedbackMessage}</label>
-    <textarea
-      id={messageId}
-      rows="5"
-      required
-      maxlength="10000"
-      aria-invalid={messageEmpty}
-      aria-describedby={messageEmpty ? `feedback-message-error-${uid}` : undefined}
-      bind:value={draft.message}
-      oninput={() => (messageEmpty = false)}></textarea>
-    {#if messageEmpty}
-      <p id="feedback-message-error-{uid}" class="feedback-error">{copy.feedbackMessageEmpty}</p>
-    {/if}
-    <p class="feedback-note">{copy.feedbackNote}</p>
+    <p id="feedback-email-note-{uid}" class="feedback-note">{copy.feedbackEmailNote}</p>
     {#if draft.failure}
       <!-- Said by the announcer, which says it again when the same failure repeats. -->
       <p class="feedback-failed">
@@ -202,6 +202,10 @@
     }
     .feedback-error {
       color: var(--danger);
+    }
+    /* A field's note closes its group, so the next label starts a new one. */
+    .feedback-note {
+      margin-bottom: var(--space-2);
     }
     .feedback-failed {
       overflow-wrap: anywhere;

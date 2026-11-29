@@ -50,6 +50,7 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   rather than greying it out.
 - Searching **Deficits** for everyday wording such as "word finding" or "manque du mot" finds aphasia, and a
   typo offers the corrected search.
+- **Feedback** opens on the message field, ahead of the optional name and email.
 
 ### Removed
 
