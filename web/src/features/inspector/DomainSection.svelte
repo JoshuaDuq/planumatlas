@@ -48,6 +48,14 @@
   const byShare = $derived(scored && listedByShare(domains!, region!));
   const found = $derived(scored ? functionsAt(domains!, region!.id) : []);
   const terms = $derived(scored ? termsAt(domains!, region!) : []);
+  const termNote = $derived(
+    [
+      terms.some((record) => record.kind !== 'population') && termsCopy.termCaveat,
+      terms.some((record) => record.kind === 'population') && termsCopy.populationCaveat,
+    ]
+      .filter(Boolean)
+      .join(' '),
+  );
   let unfolded = $state(false);
   let termsUnfolded = $state(false);
   let rows = $state<HTMLElement>();
@@ -153,9 +161,7 @@
                 onclick={() => showAll(termRows, () => (termsUnfolded = true))}
               />
             {/if}
-            <p class="detail-note">
-              {termsCopy.termCaveat}{#if terms.some((record) => record.kind === 'population')}{' '}{termsCopy.populationCaveat}{/if}
-            </p>
+            <p class="detail-note">{termNote}</p>
           </Disclosure>
         </div>
       {/if}

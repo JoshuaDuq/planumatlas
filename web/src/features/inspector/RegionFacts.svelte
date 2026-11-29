@@ -9,6 +9,8 @@
   import { decimal, formatRas, quantity, withUnit } from '../../lib/core/format.ts';
   import type { RegionThicknessStore } from '../../lib/state/cortical-thickness.svelte.ts';
   import { t } from '../../lib/core/i18n/index.ts';
+  import { codeOf } from '../../lib/core/i18n/errors.ts';
+  import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
   import CopyValue from '../../lib/ui/CopyValue.svelte';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import SourceLabel from './SourceLabel.svelte';
@@ -37,17 +39,24 @@
   );
   const ABSENT = '—';
   let open = $state(false);
+  let thicknessCell = $state<HTMLElement>();
+  const state = $derived(thickness?.state);
+  const errorCode = $derived(state?.status === 'error' ? codeOf(state.error) : null);
   $effect(() => {
     if (open) thickness?.load();
   });
   const thicknessText = $derived.by(() => {
-    const state = thickness?.state;
-    if (state?.status !== 'ready') return state?.status === 'error' ? ABSENT : '…';
+    if (state?.status !== 'ready') return ABSENT;
     const measured = state.data.get(region.id);
     return measured
       ? `${decimal(measured.mean, 2, lang)} ± ${withUnit(decimal(measured.sd, 2, lang), 'mm', lang)}`
       : ABSENT;
   });
+  function recover() {
+    if (errorCode === 'asset-updated') return reloadWithoutStoredModels();
+    thicknessCell?.focus({ preventScroll: true });
+    thickness?.load({ retry: true });
+  }
 </script>
 
 {#snippet value(text: string)}
@@ -66,8 +75,23 @@
       <dd class="fact-metric measure">{@render value(metric)}</dd>
       {#if thickness}
         <dt>{copy.meanThickness}</dt>
-        <dd class="measure">
-          {#if thicknessText === '…'}{thicknessText}{:else}{@render value(thicknessText)}{/if}
+        <dd class="measure" tabindex="-1" bind:this={thicknessCell}>
+          <span role="status">
+            {#if state?.status === 'ready'}{@render value(thicknessText)}
+            {:else if state?.status === 'error'}{errorCode === 'asset-updated'
+                ? t(lang, 'errors').updated
+                : copy.thicknessFailed}
+            {:else}{copy.thicknessLoading}{/if}
+          </span>
+          {#if errorCode === 'asset-fetch' || errorCode === 'asset-updated'}
+            <div class="actions">
+              <button type="button" onclick={recover}>
+                {errorCode === 'asset-updated'
+                  ? t(lang, 'errors').reload
+                  : t(lang, 'viewport').retry}
+              </button>
+            </div>
+          {/if}
         </dd>
       {/if}
       <dt>{copy.centroid}</dt>
