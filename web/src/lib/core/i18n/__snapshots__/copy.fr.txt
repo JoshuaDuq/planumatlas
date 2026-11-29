@@ -132,7 +132,12 @@
   "evidence": "Sources",
   "revised": "Contenu vérifié",
   "loading": "Ouverture du repère…",
-  "mriNote": "Dans l’IRM liée, le réticule marque le centroïde du repère 3D, qui peut se situer hors d’une structure courbe. Les étiquettes IRM peuvent utiliser un autre atlas.",
+  "opening": {
+   "mri": "Ouverture de l’IRM liée…",
+   "map": "Ouverture de la carte du champ visuel…",
+   "bodyMap": "Ouverture de la carte du corps…"
+  },
+  "mriNote": "À l’ouverture de l’IRM liée, le réticule se trouve dans le repère, près de son centroïde. Les étiquettes IRM peuvent utiliser un autre atlas.",
   "streamlines": [
    "[\"Alpha\",\"\"] → \"Trajectoires<NNBSP>: Alpha, \"",
    "[\"\",\"Alpha\"] → \"Trajectoires<NNBSP>: , Alpha\""
@@ -159,6 +164,7 @@
    "[\"Alpha\",\"\"] → \"Repère Alpha1<NNBSP>: \"",
    "[\"\",\"Alpha\"] → \"Repère 1<NNBSP>: Alpha\""
   ],
+  "explodedRouteNote": "Les numéros indiquent l’ordre des repères. En vue éclatée, choisissez un repère dans la liste.",
   "openMap": "Explorer la carte du champ visuel",
   "signs": "Excitation et inhibition",
   "sign": {
@@ -776,7 +782,7 @@
   ],
   "keyTitle": "Fonctions neuropsychologiques",
   "band": [
-   "[\"Alpha\",\"3.5\"] → \"z<NBSP>Alpha<NBSP>à<NBSP>3.5\"",
+   "[\"Alpha\",\"3.5\"] → \"Alpha<NBSP>≤<NBSP>z<NBSP><<NBSP>3.5\"",
    "[\"\",null] → \"z<NBSP>≥<NBSP>\""
   ],
   "keyScale": [
@@ -1300,6 +1306,7 @@
   "copyEmbed": "Copier le code d’intégration",
   "embedCopied": "Code d’intégration copié",
   "embedFailed": "Impossible de copier le code d’intégration",
+  "manualCopy": "Copiez le texte sélectionné avec la commande de copie de votre appareil.",
   "languageSwitch": "Langue",
   "guide": "Utiliser Planum",
   "guideInvitation": "Suivre la visite guidée",
@@ -1333,6 +1340,8 @@
   "group": "Lobe / Système",
   "surfaceArea": "Surface",
   "meanThickness": "Épaisseur moyenne",
+  "thicknessLoading": "Chargement de l’épaisseur…",
+  "thicknessFailed": "Impossible de charger la mesure d’épaisseur.",
   "volume": "Volume",
   "centroid": "Centroïde (RAS de surface)",
   "sourceLabel": "Étiquette source",
@@ -1441,7 +1450,7 @@
   "keyTitle": "Part de la couche IV dans l’épaisseur du cortex",
   "step": [
    "[\"Alpha\",\"\"] → \"Alpha ou plus\"",
-   "[\"\",\"Alpha\"] → \"de  à Alpha\""
+   "[\"\",\"Alpha\"] → \"de  à moins de Alpha\""
   ],
   "keyNote": [
    "[\"Alpha\"] → \"BigBrain, un seul cerveau histologique<NNBSP>; plus foncé, plus grande. undefined n’ont pas six couches ou trop peu de données.\"",
@@ -1543,6 +1552,7 @@
   "reaches": "Ce qu’elle atteint",
   "reachesNote": "Fonctions<NNBSP>: la part du territoire de chaque fonction, du côté de la lésion, comprise dans celle-ci (cartes de cohérence Neurosynth, z ≥ 3). Les barres sont à l’échelle de la plus grande part. Déficits<NNBSP>: constats dont les régions citées sont atteintes.",
   "nothingReached": "Aucune fonction cartographiée ni aucun constat n’est atteint.",
+  "onlySlight": "Tous les chevauchements mesurés avec les territoires fonctionnels ou les régions citées sont inférieurs à 1<NNBSP>%.",
   "functionsLabel": "Fonctions",
   "deficitsLabel": "Déficits",
   "deficitReach": [
@@ -1554,8 +1564,8 @@
    "[\"\"] → \" de plus\""
   ],
   "slightFunctions": [
-   "[\"Alpha\"] → \"Alpha fonctions de plus sous 1<NNBSP>%\"",
-   "[\"\"] → \" fonctions de plus sous 1<NNBSP>%\""
+   "[\"Alpha\"] → \"Alpha fonctions sous 1<NNBSP>%\"",
+   "[\"\"] → \" fonctions sous 1<NNBSP>%\""
   ],
   "findingsDetail": "Constats en détail",
   "anatomy": "Anatomie mesurée",
@@ -1572,8 +1582,8 @@
   },
   "openFinding": "Ouvrir le constat",
   "slightFindings": [
-   "[\"Alpha\"] → \"Alpha de plus touchent une région citée à moins de 1<NNBSP>%\"",
-   "[\"\"] → \" de plus touchent une région citée à moins de 1<NNBSP>%\""
+   "[\"Alpha\"] → \"Alpha constats avec un chevauchement inférieur à 1<NNBSP>%\"",
+   "[\"\"] → \" constats avec un chevauchement inférieur à 1<NNBSP>%\""
   ],
   "unmeasured": "Les structures tracées seulement en maillage, comme le fornix ou les noyaux mamillaires, ne sont pas mesurées.",
   "keyFunctionsTitle": "Fonctions atteintes par la lésion",
@@ -1947,6 +1957,7 @@
   ],
   "clustersLoading": "Recherche des amas…",
   "clustersNone": "Aucune valeur ne dépasse le seuil.",
+  "clustersNoneAtSize": "Aucun amas ne remplit les deux critères. Essayez un seuil plus bas ou réduisez la taille minimale.",
   "clustersFailed": "Les amas n’ont pas pu être trouvés.",
   "clustersHint": "Comme get_clusters_table de nilearn, en millimètres du gabarit. Choisissez un pic pour le placer comme coordonnée et voir les régions qui l’entourent sur ce cerveau.",
   "peak": [
@@ -2870,6 +2881,10 @@
   ],
   "yourTurn": "Essayez",
   "didIt": "Fait",
+  "template": {
+   "welcome": "Ce cerveau est une moyenne des IRM de 152 jeunes adultes. Explorez ses régions pour étudier leur anatomie. Ce n’est pas de l’anatomie clinique.",
+   "tracts": "L’onglet Faisceaux montre sur ce modèle les faisceaux de substance blanche de l’atlas de population HCP1065. La couleur indique la direction de chaque trajectoire."
+  },
   "firstVisit": [
    {
     "id": "finish",
@@ -2986,6 +3001,10 @@
   ]
  },
  "template": {
+  "sphereTracts": {
+   "lesion": "Ces trajectoires reconstruites proviennent de l’atlas de population HCP1065. Une traversée de la lésion ne permet ni de compter les axones ni de mesurer une déconnexion.",
+   "coordinate": "Ces trajectoires reconstruites proviennent de l’atlas de population HCP1065. Un passage à proximité de la coordonnée ne permet ni de compter les axones ni d’établir une connexion."
+  },
   "subjectNote": "La moyenne de 152 jeunes adultes à la taille adulte moyenne, avec les faisceaux d’un atlas moyen, sans moelle épinière",
   "provenance": [
    "[\"Alpha\"] → \"La moyenne des IRM de 152 jeunes adultes, réduite d’un facteur Alpha à la taille moyenne du cerveau des adultes de CDMD. La moyenne lisse ses plis et brouille son IRM, et il n’a pas de moelle épinière. Ses lobules cérébelleux sont la segmentation par CerebNet de l’IRM moyenne, qui ne montre plus les fissures des hémisphères. Ses faisceaux sont ceux d’un atlas moyen (HCP1065), et n’y ont pas été suivis. Les coordonnées et les cartes dans son propre espace y sont placées directement, sans recalage<NNBSP>; celles de l’espace de SPM12, par un recalage.\"",
@@ -3018,7 +3037,7 @@
   },
   "tracts": {
    "scope": "La substance blanche d’un atlas moyen, construit à partir de 1<NNBSP>065 autres personnes.",
-   "shows": "21 faisceaux de substance blanche d’un atlas moyen de population, placés sur le gabarit par sa seule mise à l’échelle, sans recalage<NNBSP>: l’atlas et le gabarit partagent un même espace. La couleur suit la direction locale<NNBSP>: rouge gauche–droite, vert avant–arrière, bleu haut–bas.",
+   "shows": "23 faisceaux de substance blanche d’un atlas moyen de population, placés sur le gabarit par sa seule mise à l’échelle, sans recalage<NNBSP>: l’atlas et le gabarit partagent un même espace. La couleur suit la direction locale<NNBSP>: rouge gauche–droite, vert avant–arrière, bleu haut–bas.",
    "source": "L’atlas de tractographie moyen de population HCP1065 (Yeh 2022<NNBSP>; CC BY-SA 4.0), construit à partir des IRM de diffusion de 1<NNBSP>065 jeunes adultes du Human Connectome Project. Une trajectoire sur quatre est conservée, et chacune est raccourcie à ses extrémités pour rester dans le cerveau. Le faisceau longitudinal supérieur y est en trois parties et le corps calleux entier.",
    "caution": "Une moyenne de 1<NNBSP>065 personnes, qui n’a été suivie dans aucun cerveau<NNBSP>: les voies de personne ne passent exactement ici, et une moyenne cache leur variabilité. Le nombre de trajectoires est la densité propre de l’atlas, et non un nombre d’axones ni la force d’une connexion. Ni carte de FA ni profil de faisceau ne sont publiés pour le gabarit."
   },

@@ -10,11 +10,23 @@ import boundaryFile from '../../../../public/models/cdmd/boundary-certainty.json
 import type { BoundaryCertainty } from '../../lib/core/catalog/boundary-certainty.ts';
 import agreementFile from '../../../../public/models/cdmd/segmentation-agreement.json';
 import type { SegmentationAgreement } from '../../lib/core/catalog/segmentation-agreement.ts';
+import domainsFile from '../../../../public/models/cdmd/neuropsych-domains.json';
+import termsFile from '../../../../public/models/cdmd/neurosynth-terms.json';
+import manifest from '../../../test/fixtures/cdmd-manifest.json';
+import {
+  validateNeuropsychDomains,
+  type NeuropsychDomains,
+  type NeurosynthTerms,
+  type TermKind,
+} from '../../lib/core/catalog/neuropsych-domains.ts';
 import { decimal, quantity } from '../../lib/core/format.ts';
+import { t } from '../../lib/core/i18n/index.ts';
+import type { Region } from '../../lib/types/index.ts';
 import { expectAxeClean, withMedia } from '../../lib/ui/a11y-test-support.ts';
 import { attachAnnouncer } from '../../lib/ui/announcer.svelte.ts';
 import { FOCUS_TARGETS, requestFocus } from '../../lib/ui/focus.ts';
 import '../../app/layout.css';
+import DomainSection from './DomainSection.svelte';
 import Fixture from './inspector-test-support.svelte';
 
 const V1 = 'hcp-mmp:left:1';
@@ -733,6 +745,30 @@ describe('evidence sections', () => {
     // A clinical group listed brings its caveat.
     expect(text(fold)).toContain('La carte montre où elles rapportent une activation');
   });
+
+  test.each([
+    ['population', 'populationCaveat', 'termCaveat'],
+    ['function', 'termCaveat', 'populationCaveat'],
+  ] as const)(
+    'FUNC-59 · terms all of kind %s carry only the %s',
+    async (kind: TermKind, given, left) => {
+      // The published terms, each relabelled as this kind.
+      const terms = structuredClone(termsFile) as unknown as NeurosynthTerms;
+      for (const record of terms.terms) record[2] = kind;
+      const regions = manifest.regions as unknown as Region[];
+      const domains = validateNeuropsychDomains(
+        structuredClone(domainsFile) as unknown as NeuropsychDomains,
+        new Map(regions.map((entry) => [entry.id, entry])),
+        terms,
+      );
+      const region = regions.find((entry) => entry.id === FRONTAL)!;
+      await render(DomainSection, { region, lang: 'en', domains, onfunction() {} });
+      const note = text(section('Neurosynth terms').querySelector(':scope > .detail-note')!);
+      const copy = t('en', 'functions');
+      expect(note).toBe(copy[given]);
+      expect(note).not.toContain(copy[left]);
+    },
+  );
 
   test('a teaching unit lists its structure’s functions and says it takes that score', async () => {
     const screen = await render(Fixture, { regionId: 'aseg:left:18' });

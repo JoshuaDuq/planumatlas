@@ -157,6 +157,20 @@ describe('the whole route', () => {
     expect(title().textContent).toBe(world.circuits.get('vision').name.fr);
     await expect.element(start('fr')).toBeVisible();
   });
+
+  test('with Exploded view on, the note sends the reader to the list instead of the picture', async () => {
+    mount();
+    await openRoute('vision');
+    const note = () => document.querySelector('.circuit-note')!.textContent;
+    const copy = t('en', 'circuits');
+    expect(note()).toBe(copy.routeNote);
+    world.engine.model.setExploded(true);
+    flushSync();
+    expect(note()).toBe(copy.explodedRouteNote);
+    world.engine.model.setExploded(false);
+    flushSync();
+    expect(note()).toBe(copy.routeNote);
+  });
 });
 
 describe('the list', () => {
@@ -978,7 +992,7 @@ describe('the linked MRI', () => {
     const gate = deferred();
     world.mri.openPreparedPlane.mockImplementationOnce(() => gate.promise);
     const first = world.explorer.openMri();
-    await expect.poll(() => status().textContent).toBe('Opening landmark…');
+    await expect.poll(() => status().textContent).toBe('Opening linked MRI…');
     expect(control('next').getAttribute('aria-disabled')).toBe('true');
     expect(await world.explorer.openMri()).toBe(false);
     gate.resolve();
@@ -995,6 +1009,21 @@ describe('the linked MRI', () => {
     expect(status().textContent).toBe('Could not open the linked MRI.');
     expect(status().dataset.error).toBe('true');
     error.mockRestore();
+  });
+
+  test.each([
+    ['map', 'openMap', 'Opening the visual field map…'],
+    ['bodyMap', 'openBodyMap', 'Opening the body map…'],
+  ] as const)('the %s says what it is opening, not a landmark', async (map, entry, text) => {
+    mount();
+    await open('vision');
+    const gate = deferred();
+    vi.spyOn(world.explorer[map], 'openMap').mockImplementationOnce(() => gate.promise);
+    const opened = world.explorer[entry]();
+    await expect.poll(() => status().textContent).toBe(text);
+    gate.resolve();
+    expect(await opened).toBe(true);
+    expect(status().textContent).toBe('');
   });
 });
 

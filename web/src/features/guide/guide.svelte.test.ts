@@ -9,6 +9,7 @@ import '../../app/layout.css';
 import { firstLaunch } from './first-launch.ts';
 import { startGuide } from './tour.ts';
 import type { GuidePaint } from './tour.ts';
+import * as guide from '../../lib/core/i18n/areas/guide.ts';
 
 const TARGETS = `
   <header id="masthead">
@@ -883,4 +884,35 @@ test('axe: light and dark, desktop and 390 px', async () => {
   next().click();
   press(canvas(), 40);
   await expectAxeClean();
+});
+
+test('GUIDE-03 · on the MNI template the welcome and White matter describe the template; CDMD keeps its own', () => {
+  const description = () => card().querySelector('.driver-popover-description')!.textContent;
+  const toTracts = () => {
+    while (title() !== 'White matter') next().click();
+  };
+  const cdmd = Object.fromEntries(guide.en.stops.map(({ id, body }) => [id, body]));
+  start();
+  expect(description()).toContain(cdmd.welcome);
+  toTracts();
+  expect(description()).toContain(cdmd.tracts);
+  card().querySelector<HTMLButtonElement>('.driver-popover-close-btn')!.click();
+
+  history.replaceState(history.state, '', READER.replace('anatomy=cdmd', 'anatomy=mni152'));
+  start();
+  expect(description()).toContain(guide.en.template.welcome);
+  toTracts();
+  expect(description()).toContain(guide.en.template.tracts);
+});
+
+test('a card taller than a short window stays inside it, scrolls its words, and Next takes focus without scrolling them', async () => {
+  await page.viewport(1280, 240);
+  start();
+  await expect.poll(() => getComputedStyle(card()).visibility).toBe('visible');
+  const box = card().getBoundingClientRect();
+  expect(box.top).toBeGreaterThanOrEqual(8);
+  expect(box.bottom).toBeLessThanOrEqual(innerHeight - 8);
+  expect(card().hasAttribute('data-scrollable')).toBe(true);
+  expect(document.activeElement).toBe(next());
+  expect(card().scrollTop).toBe(0);
 });

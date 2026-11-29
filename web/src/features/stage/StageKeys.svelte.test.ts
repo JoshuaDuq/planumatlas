@@ -480,13 +480,34 @@ describe('paint rows', () => {
     expect(getComputedStyle(shared).backgroundImage).toContain('rgb(153, 120, 200) 50%');
     expect(shared.closest('li')!.hasAttribute('data-absent')).toBe(false);
     await expect
-      .element(page.getByRole('button', { name: /Arcuate.*Shared regions/ }))
+      .element(page.getByRole('button', { name: 'Arcuate · Shared regions', exact: true }))
       .toBeVisible();
     await expect.element(page.getByRole('button', { name: /Wernicke.*Not shown/ })).toBeVisible();
     live.lang = 'fr';
     await expect
-      .element(page.getByRole('button', { name: /Arcuate.*Régions partagées/ }))
+      .element(page.getByRole('button', { name: 'Arcuate · Régions partagées', exact: true }))
       .toBeVisible();
+  });
+
+  test('wrapped labels in a key too tall for the stage scroll instead of running into the next row', async () => {
+    const rows = Array.from({ length: 12 }, (_, i) =>
+      finding(`f${i}`, `Dénomination d’images et compréhension de phrases, observation ${i}`),
+    );
+    mount({ lang: 'fr', legend: { ...DEFICIT, rows } }, { width: 390, height: 500 });
+    await toggle('Aphasia').click();
+    await expect.element(toggle('Aphasia')).toHaveAttribute('aria-expanded', 'true');
+    const list = find('#paint-key ul');
+    expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+    const items = [...list.querySelectorAll('li')];
+    const range = document.createRange();
+    for (const [i, item] of items.slice(0, -1).entries()) {
+      range.selectNodeContents(item.querySelector('.stage-key-label')!);
+      const lines = range.getClientRects();
+      expect(lines.length).toBeGreaterThan(1);
+      expect(lines[lines.length - 1]!.bottom).toBeLessThanOrEqual(
+        items[i + 1]!.getBoundingClientRect().top,
+      );
+    }
   });
 
   test('the picked key mutes the rows it stepped back from, and bolds the one in front', async () => {

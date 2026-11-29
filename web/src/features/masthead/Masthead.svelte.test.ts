@@ -18,6 +18,18 @@ const nameOf = (element: Element) =>
 const checkedNames = () =>
   [...document.querySelectorAll('[role=radio][aria-checked=true]')].map(nameOf);
 
+/** A refused copy opens a dialog whose read-only field holds the payload, focused and selected. */
+async function expectManualCopy(heading: string, text: string) {
+  await expect.element(page.getByRole('dialog', { name: heading })).toBeVisible();
+  const field = page
+    .getByRole('textbox', { name: 'Copy the selected text using your device’s copy command.' })
+    .element() as HTMLTextAreaElement;
+  expect(field.readOnly).toBe(true);
+  expect(field.value).toBe(text);
+  await expect.poll(() => document.activeElement).toBe(field);
+  expect([field.selectionStart, field.selectionEnd]).toEqual([0, text.length]);
+}
+
 async function open() {
   await more().click();
   await expect.element(page.getByRole('radiogroup', { name: 'Language' })).toBeVisible();
@@ -159,7 +171,7 @@ describe('Masthead', () => {
     }
   });
 
-  test('Copy link copies the address and shows and says so; a refusal is shown, not dropped', async () => {
+  test('MAST-52 Copy link copies the address and shows and says so; a refusal offers the address to copy by hand', async () => {
     history.replaceState(null, '', `${location.pathname}#atlas=aseg&view=left`);
     const write = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
     const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -183,10 +195,14 @@ describe('Masthead', () => {
       const refusal = new DOMException('Write permission denied.', 'NotAllowedError');
       write.mockRejectedValueOnce(refusal);
       await copyLink();
-      await expect.poll(said).toBe('Could not copy the link');
+      await expectManualCopy('Could not copy the link', location.href);
+      expect(said()).toBeNull();
       expect(announced()).toBe('Could not copy the link');
       expect(share().hasAttribute('data-copied')).toBe(false);
       expect(logged).toHaveBeenCalledExactlyOnceWith(refusal);
+      await userEvent.keyboard('{Escape}');
+      await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
+      expect(document.activeElement).toBe(share());
     } finally {
       write.mockRestore();
       logged.mockRestore();
@@ -196,6 +212,7 @@ describe('Masthead', () => {
 
   test('MAST-52 Share offers the link and the embed code; Copy embed code copies the frame and says so', async () => {
     const write = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
     const said = () => document.querySelector('.link-said')?.textContent!.trim() ?? null;
     try {
       await render(Fixture);
@@ -212,8 +229,22 @@ describe('Masthead', () => {
       expect(announced()).toBe('Embed code copied');
       expect(share.hasAttribute('data-copied')).toBe(true);
       await expect.poll(() => document.activeElement).toBe(share);
+
+      write.mockRejectedValueOnce(new DOMException('Write permission denied.', 'NotAllowedError'));
+      await userEvent.click(share);
+      await userEvent.click(button('Copy embed code'));
+      await expectManualCopy(
+        'Could not copy the embed code',
+        `<iframe src="${location.href}"></iframe>`,
+      );
+      expect(said()).toBeNull();
+      expect(announced()).toBe('Could not copy the embed code');
+      await userEvent.keyboard('{Escape}');
+      await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
+      expect(document.activeElement).toBe(share);
     } finally {
       write.mockRestore();
+      logged.mockRestore();
     }
   });
 
@@ -528,7 +559,7 @@ describe('Masthead', () => {
     expect(panelOpen()).toBe(false);
   });
 
-  test('phone: the menu offers Full screen, Copy link, Feedback, Contact and Provenance; the masthead hides those buttons', async () => {
+  test('phone: the menu offers Full screen, Copy link, Feedback, Contact and Provenance; the masthead hides those buttons; a refused link returns to ⋯', async () => {
     const calls: string[] = [];
     await render(Fixture, { calls });
     await page.viewport(390, 844);
@@ -564,6 +595,7 @@ describe('Masthead', () => {
       await button('Full screen').click();
       expect(calls).toEqual(['fullscreen']);
       const write = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+      const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
       try {
         await open();
         await button('Copy link to this view').click();
@@ -571,8 +603,19 @@ describe('Masthead', () => {
         // The menu has closed; the confirmation stands under the masthead.
         await expect.element(page.getByText('Link copied')).toBeVisible();
         expect(panelOpen()).toBe(false);
+
+        write.mockRejectedValueOnce(
+          new DOMException('Write permission denied.', 'NotAllowedError'),
+        );
+        await open();
+        await button('Copy link to this view').click();
+        await expectManualCopy('Could not copy the link', location.href);
+        await userEvent.keyboard('{Escape}');
+        await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
+        expect(document.activeElement).toBe(el(more()));
       } finally {
         write.mockRestore();
+        logged.mockRestore();
       }
     } finally {
       await page.viewport(1280, 800);

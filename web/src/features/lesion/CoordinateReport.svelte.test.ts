@@ -1,6 +1,7 @@
 // A published coordinate's report: shares are of the sphere, what no region covers is its own share,
 // only a deep structure at the landing point is named, and nothing functional or clinical is attached.
 import { afterEach, expect, test, vi } from 'vitest';
+import { loadTractCatalog } from '../../lib/core/diffusion/catalogs.ts';
 import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
 import { flushSync } from 'svelte';
 import { page } from 'vitest/browser';
@@ -86,16 +87,22 @@ async function mount(
     { id: 'schaefer', name: 'Schaefer' },
   ],
   published: CoordinateSpaces = spaces,
+  anatomy = 'cdmd',
 ) {
   let settle!: (value: LesionMeasurement) => void;
+  // On the template, one bundle passes near, so its Tracts section counts it.
+  const counts = anatomy === 'mni152';
   const lesion = {
     show() {},
     setPlacing() {},
     measure: () => new Promise((resolve) => (settle = resolve)),
-    tractBundles: () => [],
+    tractBundles: () => (counts ? ['cst-right'] : []),
     showTract: () => new Promise(() => {}),
     clearTract() {},
-    measureTracts: () => new Promise(() => {}),
+    measureTracts: () =>
+      counts
+        ? Promise.resolve([{ id: 'cst-right', crossing: 5, total: 100 }])
+        : new Promise(() => {}),
   } as unknown as EngineLesion;
   let store!: ReturnType<typeof createLesionStore>;
   stop = $effect.root(() => {
@@ -113,12 +120,16 @@ async function mount(
   edit(measurement.regions as Map<string, { inside: number; whole: number }>);
   settle(measurement);
   await expect.poll(() => store.measured?.status).toBe('ready');
+  if (counts) {
+    store.countTracts();
+    await expect.poll(() => store.counted.status).toBe('ready');
+  }
   const name = (id: string) => id;
   render(CoordinateReport, {
     lesion: store,
     lang,
     spaces: published,
-    anatomy: 'cdmd',
+    anatomy,
     atlases,
     networks: { id: 'yeo7', atlas: 'schaefer' },
     territories: 'arterial',
@@ -195,6 +206,15 @@ test('on the MNI template a landing in its own space or SPM12 is a location on a
   expect(text()).toContain('SPM12 (TPM)');
   expect(text()).toContain('A location on an average brain: not anyone’s own peak');
   expect(text()).not.toContain('A template location registered onto this brain');
+});
+
+test('LESION-1 · on the MNI template the tract note credits the HCP1065 atlas', async () => {
+  await Promise.all([loadTractCatalog('mni152'), loadTemplateCopy()]);
+  await mount('en', 'mni152nlin2009casym', undefined, undefined, undefined, spaces, 'mni152');
+  expect(text()).toContain(
+    'come from the HCP1065 population atlas. A nearby streamline does not establish',
+  );
+  expect(text()).not.toContain('this brain’s diffusion scan');
 });
 
 test('a section whose atlas the sphere does not reach is left out', async () => {

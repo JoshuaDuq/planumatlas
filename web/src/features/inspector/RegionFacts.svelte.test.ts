@@ -1,10 +1,17 @@
 // A cortical region's mean thickness among its measurements, downloaded when they first open.
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
+import { AssetError, reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
 import { createRegionThicknessStore } from '../../lib/state/cortical-thickness.svelte.ts';
 import type { Region } from '../../lib/types/index.ts';
 import './inspector.css';
 import RegionFacts from './RegionFacts.svelte';
+
+vi.mock('../../lib/core/assets/published-assets.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../lib/core/assets/published-assets.ts')>()),
+  reloadWithoutStoredModels: vi.fn(),
+}));
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -44,10 +51,13 @@ async function open() {
   await new Promise((resolve) => section.addEventListener('toggle', resolve, { once: true }));
 }
 const json = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).buffer;
-const row = () =>
-  [...document.querySelectorAll('.measurements dt')]
-    .find((term) => term.textContent === 'Mean thickness')
-    ?.nextElementSibling?.textContent?.trim();
+const cell = () =>
+  [...document.querySelectorAll('.measurements dt')].find(
+    (term) => term.textContent === 'Mean thickness',
+  )?.nextElementSibling;
+const row = () => cell()?.textContent?.trim();
+/** What the cell's live status says. */
+const status = () => cell()?.querySelector('[role="status"]')?.textContent?.trim();
 
 describe('THICK-05 the measurements of a cortical region', () => {
   test('download its thickness once they first open, and give it as mean ± standard deviation', async () => {
@@ -61,17 +71,63 @@ describe('THICK-05 the measurements of a cortical region', () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
-  test('say nothing of thickness where none is published, and a dash where it failed to download', async () => {
+  test('say nothing of thickness where none is published, and a dash where this region has none', async () => {
     await render(RegionFacts, { region: precentral, lang: 'en', centroid: null, thickness: null });
     await open();
     expect(row()).toBeUndefined();
     cleanup();
+    const { thickness } = store(async () => json({ regions: {} }));
+    await render(RegionFacts, { region: precentral, lang: 'en', centroid: null, thickness });
+    await open();
+    await expect.poll(status).toBe('—');
+  });
+
+  test('REGION-5 · say the thickness is loading while it downloads', async () => {
+    let answer!: (buffer: ArrayBuffer) => void;
+    const { thickness } = store(() => new Promise((resolve) => (answer = resolve)));
+    await render(RegionFacts, { region: precentral, lang: 'en', centroid: null, thickness });
+    await open();
+    expect(status()).toBe('Loading thickness…');
+    answer(json(published));
+    await expect.poll(status).toBe('2.54 ± 0.51\u202fmm');
+  });
+
+  test('REGION-4 · a failed download says so, not a dash, and Retry downloads it again', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    const { thickness } = store(async () => {
-      throw new Error('offline');
+    let failing = true;
+    const { fetch, thickness } = store(async () => {
+      if (failing) throw new AssetError('asset-fetch', 'Asset request failed: HTTP 503');
+      return json(published);
     });
     await render(RegionFacts, { region: precentral, lang: 'en', centroid: null, thickness });
     await open();
-    await expect.poll(row).toBe('—');
+    await expect.poll(status).toBe('The thickness measurement could not be loaded.');
+    failing = false;
+    await userEvent.click(page.getByRole('button', { name: 'Retry', exact: true }));
+    await expect.poll(status).toBe('2.54 ± 0.51\u202fmm');
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  test('REGION-4 · a file changed on the server asks for a reload; any other failure offers no retry', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { thickness } = store(async () => {
+      throw new AssetError('asset-updated', 'Asset hash mismatch');
+    });
+    await render(RegionFacts, { region: precentral, lang: 'en', centroid: null, thickness });
+    await open();
+    await expect.poll(status).toMatch(/^A file on the server no longer matches this page/);
+    await userEvent.click(page.getByRole('button', { name: 'Reload', exact: true }));
+    expect(reloadWithoutStoredModels).toHaveBeenCalledOnce();
+    cleanup();
+    const unreadable = store(async () => json({ regions: { [precentral.id]: [2.5] } }));
+    await render(RegionFacts, {
+      region: precentral,
+      lang: 'en',
+      centroid: null,
+      thickness: unreadable.thickness,
+    });
+    await open();
+    await expect.poll(status).toBe('The thickness measurement could not be loaded.');
+    expect(cell()!.querySelector('button')).toBeNull();
   });
 });

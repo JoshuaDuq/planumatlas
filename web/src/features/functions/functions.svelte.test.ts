@@ -140,6 +140,15 @@ describe('the list', () => {
     expect(curated.hasAttribute('lang')).toBe(false);
   });
 
+  test('FUNC-47 · a row’s name counts areas on the atlas it opens on; while comparing, on HCP-MMP', async () => {
+    mount();
+    await expect.element(rowOf('language')).toHaveAccessibleName(/ · 95 areas$/);
+    await world.engine.model.setAtlas('julich');
+    await expect.element(rowOf('language')).toHaveAccessibleName(/ · 77 areas$/);
+    await userEvent.click(compareToggle());
+    await expect.element(rowOf('language')).toHaveAccessibleName(/ · 95 areas$/);
+  });
+
   test('hands the open row to the workspace through registerCurrentItem', async () => {
     mount();
     expect(currentItem()).toBeNull();
@@ -664,6 +673,29 @@ describe('the paint threshold (3.2)', () => {
     expect(world.session.state.paintFrom).toBeNull();
   });
 
+  test('FUNC-50 · a threshold carried onto an atlas whose top is lower stays the value and stays reachable', async () => {
+    mount();
+    await open('language');
+    slider()!.focus();
+    await userEvent.keyboard('{End}');
+    await expect.poll(() => world.session.state.paintFrom).toBe(19.5);
+    // Language tops out at z 17.98 on Julich-Brain, so its own maximum would be 17.5.
+    await world.engine.model.setAtlas('julich');
+    await expect.poll(() => meta().textContent).toMatch(/Julich-Brain/);
+    const range = slider()!;
+    expect([range.max, range.value, range.getAttribute('aria-valuetext')]).toEqual([
+      '19.5',
+      '19.5',
+      '19.5',
+    ]);
+    expect(world.session.state.paintFrom).toBe(19.5);
+    range.focus();
+    await userEvent.keyboard('{ArrowLeft}');
+    await expect.poll(() => world.session.state.paintFrom).toBe(19);
+    await userEvent.keyboard('{End}');
+    await expect.poll(() => world.session.state.paintFrom).toBe(19.5);
+  });
+
   test('FUNC-54 · against the reader’s map, the profile says how much of each the other covers', async () => {
     mount();
     const said = () => document.querySelector('.profile [data-map-overlap]')?.textContent?.trim();
@@ -1033,6 +1065,26 @@ describe('compare', () => {
       document.querySelector<HTMLElement>('.profile [data-function="attention"]')!,
     );
     expect(world.session.state.selectedFunction).toBe('attention');
+  });
+
+  test('a curated function beside a clinical group: each map’s caveat under its name; one kind, one caveat', async () => {
+    mount();
+    const caveats = () =>
+      [...document.querySelectorAll('.profile .note.caveat')].map((note) =>
+        note.textContent!.replace(/\s+/g, ' ').trim(),
+      );
+    await world.explorer.openFunction('compare:language,term:aphasia');
+    await expect.poll(() => meta().textContent).toMatch(/^Both reach/);
+    expect(caveats().slice(0, 2)).toEqual([
+      'Language. Where studies of healthy groups report activation: not this brain, and not what damage would impair.',
+      'aphasia. A clinical group: its studies mostly compare people with the condition with healthy people. The map shows where they report activation, not where damage causes the condition.',
+    ]);
+    await world.explorer.openFunction('compare:language,working-memory');
+    await expect.poll(() => title()!.textContent).toMatch(/Working memory/);
+    expect(caveats()[0]).toBe(
+      'Where studies of healthy groups report activation: not this brain, and not what damage would impair.',
+    );
+    expect(caveats()[1]).toMatch(/^Colour reflects the consistency/);
   });
 
   test('Restore returns focus to Compare, with the picks kept', async () => {

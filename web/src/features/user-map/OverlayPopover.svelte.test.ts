@@ -1,8 +1,9 @@
-import { afterEach, expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
 import { AssetError } from '../../lib/core/assets/published-assets.ts';
-import { t } from '../../lib/core/i18n/index.ts';
+import { loadTemplateCopy, t, templateCopy } from '../../lib/core/i18n/index.ts';
+import type { Cluster } from '../../lib/core/user-map/clusters.ts';
 import type { MapSummary } from '../../lib/core/user-map/display.ts';
 import { MapFileError } from '../../lib/core/user-map/map-file-error.ts';
 import { createFakeUserMap } from '../../lib/engine/fake/user-map.ts';
@@ -31,13 +32,18 @@ const spaces = {
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
 });
 
 /** The popover over a first map read with `result`; that map, the maps and their fake engine. */
-async function opened(result: MapSummary | Error) {
-  const engines = createFakeUserMap(true);
+async function opened(
+  result: MapSummary | Error,
+  table?: (threshold: number) => Cluster[],
+  published: CoordinateSpaces = spaces,
+) {
+  const engines = createFakeUserMap(true, table);
   const maps = createUserMapStore({ engine: engines, display: { color: 'atlas', setColor() {} } });
-  await render(OverlayPopover, { map: maps, spaces, lang: 'fr', onPlace() {} });
+  await render(OverlayPopover, { map: maps, spaces: published, lang: 'fr', onPlace() {} });
   const map = maps.maps[0]!;
   const reading = map.open(new File([new Uint8Array(4)], 'zstat1.nii'));
   await expect.poll(() => engines.maps[0]!.loading).toBe(true);
@@ -220,4 +226,56 @@ test('FUNC-61 · a map’s colours are chosen beside its opacity, the second map
   await userEvent.click(page.getByRole('radio', { name: 'zstat1' }));
   await userEvent.selectOptions(page.getByLabelText(fr.colours, { exact: true }), 'green-magenta');
   expect(maps.maps.map((map) => map.settings.colours)).toEqual(['green-magenta', 'green-magenta']);
+});
+
+test('OVERLAY-1 · on the MNI template the note says a map is drawn on it directly, not registered', async () => {
+  await loadTemplateCopy();
+  const native = {
+    ...spaces,
+    spaces: [{ ...spaces.spaces[0], native: {} }],
+  } as unknown as CoordinateSpaces;
+  await opened(summary, undefined, native);
+  await expect.element(page.getByText(templateCopy('fr').overlay.source)).toBeInTheDocument();
+  await expect.element(page.getByText(fr.caveat)).not.toBeInTheDocument();
+  cleanup();
+  await opened(summary);
+  await expect.element(page.getByText(fr.caveat)).toBeInTheDocument();
+});
+
+test('OVERLAY-2 · an empty table names the filter that emptied it, and offers no peak to choose', async () => {
+  // Clusters at a threshold under 5 only; the fake leaves the minimum size to the reader.
+  const map = await opened(summary, (threshold) =>
+    threshold < 5
+      ? [{ id: 1, sign: 1, voxels: 10, sizeMm3: 80, peaks: [{ mm: [-38, -22, 56], value: 6 }] }]
+      : [],
+  );
+  map.setSettings({ ...map.settings, threshold: 3 });
+  const hint = page.getByText(fr.clustersHint);
+  await expect.element(page.getByText(fr.clusters(1))).toBeInTheDocument();
+  await expect.element(hint).toBeInTheDocument();
+  map.setSettings({ ...map.settings, threshold: 6 });
+  await expect.element(page.getByText(fr.clustersNone)).toBeInTheDocument();
+  await expect.element(hint).not.toBeInTheDocument();
+  map.setMinVoxels(10);
+  await expect.element(page.getByText(fr.clustersNoneAtSize)).toBeInTheDocument();
+  await expect.element(page.getByText(fr.clustersNone)).not.toBeInTheDocument();
+  await expect.element(hint).not.toBeInTheDocument();
+});
+
+test('OVERLAY-3 · a cluster table that failed is announced, and Retry finds it at the same settings', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  let failing = true;
+  const map = await opened(summary, () => {
+    if (failing) throw new Error('The cluster worker stopped.');
+    return [];
+  });
+  map.setSettings({ ...map.settings, threshold: 3 });
+  await expect.element(page.getByRole('alert')).toHaveTextContent(fr.clustersFailed);
+  failing = false;
+  await userEvent.click(page.getByRole('button', { name: t('fr', 'viewport').retry }));
+  await expect.element(page.getByText(fr.clustersNone)).toBeInTheDocument();
+  expect(map.engines.maps[0]!.clusterSizes).toEqual([
+    [3, 0, 0],
+    [3, 0, 0],
+  ]);
 });
