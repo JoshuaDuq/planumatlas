@@ -544,7 +544,8 @@
       box-shadow: inset 0 0 0 1px rgb(144 150 158 / 0.5);
     }
     .stage-key-list li[data-shared] :global(.network-swatch) {
-      box-shadow: inset 0 0 0 1px rgb(144 150 158 / 0.5);
+      --shared-edge: rgb(144 150 158 / 0.5);
+      box-shadow: inset 0 0 0 1px var(--shared-edge);
     }
     @media (hover: hover) and (pointer: fine) {
       .stage-key-list button:hover {

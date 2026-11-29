@@ -332,7 +332,7 @@ function drawLabel(
 }
 
 /** A colour key, redrawn from its on-screen plate: the plate, its swatches and its words. */
-function drawKey(ctx: Context, { box, fill, edge, swatches, texts }: KeyMark) {
+function drawKey(ctx: Context, { box, fill, edge, swatches, texts, list }: KeyMark) {
   ctx.save();
   ctx.fillStyle = fill;
   ctx.strokeStyle = edge;
@@ -341,11 +341,30 @@ function drawKey(ctx: Context, { box, fill, edge, swatches, texts }: KeyMark) {
   ctx.roundRect(box.x + 0.5, box.y + 0.5, box.width - 1, box.height - 1, 4);
   ctx.fill();
   ctx.stroke();
+  ctx.textBaseline = 'middle';
+  const drawWords = (text: KeyMark['texts'][number]) => {
+    ctx.font = text.font;
+    ctx.fillStyle = text.color;
+    ctx.fillText(text.text, text.x, text.y);
+  };
+  const titleLines = list?.titleLines ?? 0;
+  texts.slice(0, titleLines).forEach(drawWords);
+  if (list) {
+    ctx.beginPath();
+    ctx.rect(list.box.x, list.box.y, list.box.width, list.box.height);
+    ctx.clip();
+  }
   for (const swatch of swatches) {
     if (swatch.ramp) {
       const ramp = ctx.createLinearGradient(swatch.x, 0, swatch.x + swatch.width, 0);
       swatch.ramp.forEach((color, at) => ramp.addColorStop(at / (swatch.ramp!.length - 1), color));
       ctx.fillStyle = ramp;
+    } else if (swatch.sharedEdge) {
+      const { x, y, width, height } = swatch;
+      const half = ctx.createLinearGradient(x, y, x + width, y + height);
+      half.addColorStop(0.5, swatch.color);
+      half.addColorStop(0.5, 'transparent');
+      ctx.fillStyle = half;
     } else ctx.fillStyle = swatch.color;
     if (swatch.casing) {
       const { fillStyle } = ctx;
@@ -356,13 +375,20 @@ function drawKey(ctx: Context, { box, fill, edge, swatches, texts }: KeyMark) {
     ctx.beginPath();
     ctx.roundRect(swatch.x, swatch.y, swatch.width, swatch.height, swatch.radius);
     ctx.fill();
+    if (swatch.sharedEdge) {
+      ctx.beginPath();
+      ctx.roundRect(
+        swatch.x + 0.5,
+        swatch.y + 0.5,
+        swatch.width - 1,
+        swatch.height - 1,
+        Math.max(0, swatch.radius - 0.5),
+      );
+      ctx.strokeStyle = swatch.sharedEdge;
+      ctx.stroke();
+    }
   }
-  ctx.textBaseline = 'middle';
-  for (const text of texts) {
-    ctx.font = text.font;
-    ctx.fillStyle = text.color;
-    ctx.fillText(text.text, text.x, text.y);
-  }
+  texts.slice(titleLines).forEach(drawWords);
   ctx.restore();
 }
 

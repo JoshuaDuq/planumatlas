@@ -1,7 +1,7 @@
 // The stage's markings measured where they are drawn, for the snapshot (viewport-chrome.js:642-696).
 import type { Rect } from '../../lib/engine/api.ts';
 import type { Edge, StageLayout } from '../../lib/state/stage-layout.svelte.ts';
-import type { KeyPlate } from '../stage/stage-keys.ts';
+import { swatchColor, type KeyPlate } from '../stage/stage-keys.ts';
 import { calloutEnd, leaderEnd } from '../stage/stage-labels.ts';
 import type { Side } from '../stage/stage-labels.ts';
 
@@ -36,11 +36,15 @@ export interface KeySwatch extends Rect {
   ramp?: readonly string[];
   /** The borders' line: `color` cased in this colour, a pixel each side. */
   casing?: string;
+  /** A shared region has a half-filled square with an inset outline. */
+  sharedEdge?: string;
 }
 
 /** A colour key's plate, its swatches and its words. */
 export interface KeyMark {
   box: Rect;
+  /** Only row markings are clipped by the scrollable list. */
+  list?: { box: Rect; titleLines: number };
   fill: string;
   edge: string;
   swatches: KeySwatch[];
@@ -74,21 +78,28 @@ export interface Markings {
 }
 
 /** A text node's words grouped into the lines the browser broke them into, each with its own box. */
-function wrappedLines(node: HTMLElement, local: (range: Range) => Rect) {
-  const text = node.firstChild;
-  if (!(text instanceof Text) || node.childNodes.length !== 1) {
-    throw new Error('A stage label holds one run of words.');
-  }
+function textLines(text: Text, local: (range: Range) => Rect) {
   const range = document.createRange();
   const lines: { start: number; end: number; box: Rect }[] = [];
+  function append(start: number, end: number) {
+    range.setStart(text, start);
+    range.setEnd(text, end);
+    const box = local(range);
+    const line = lines.at(-1);
+    if (line && Math.abs(box.y - line.box.y) < box.height / 2) line.end = end;
+    else lines.push({ start, end, box });
+  }
   for (const word of text.data.matchAll(/\S+/g)) {
     range.setStart(text, word.index);
     range.setEnd(text, word.index + word[0].length);
-    const box = local(range);
-    const line = lines.at(-1);
-    if (line && Math.abs(box.y - line.box.y) < box.height / 2)
-      line.end = word.index + word[0].length;
-    else lines.push({ start: word.index, end: word.index + word[0].length, box });
+    if (range.getClientRects().length <= 1) append(word.index, word.index + word[0].length);
+    else {
+      let start = word.index;
+      for (const character of word[0]) {
+        append(start, start + character.length);
+        start += character.length;
+      }
+    }
   }
   return lines.map(({ start, end, box }) => ({
     text: text.data.slice(start, end),
@@ -129,6 +140,16 @@ export function snapshotMarkings(
     return node;
   };
   const { gutter: margin, line } = SNAPSHOT_LAYOUT;
+  // Each styled run retains its own colour and the line breaks laid out by the browser.
+  const words = (node: HTMLElement): KeyWords[] => {
+    const style = getComputedStyle(node);
+    const font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    return [...node.childNodes].flatMap((child) =>
+      child instanceof Text
+        ? textLines(child, local).map((run) => ({ ...run, color: style.color, font }))
+        : [],
+    );
+  };
 
   const orientation = find(host, '#orientation');
   const letters = orientation.hidden
@@ -177,11 +198,7 @@ export function snapshotMarkings(
         leaderColor: getComputedStyle(leader).backgroundColor,
         lines: [...label.querySelectorAll<HTMLElement>('.stage-label-text')]
           .filter(shown)
-          .flatMap((node) => {
-            const style = getComputedStyle(node);
-            const font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-            return wrappedLines(node, local).map((line) => ({ ...line, color: style.color, font }));
-          }),
+          .flatMap(words),
       };
     });
 
@@ -197,31 +214,18 @@ export function snapshotMarkings(
       };
     });
 
-  // A key's words; a range measures the text, not the control that holds it.
-  const words = (node: HTMLElement, text: string): KeyWords => {
-    const range = document.createRange();
-    range.selectNodeContents(node);
-    const box = local(range);
-    const style = getComputedStyle(node);
-    return {
-      text,
-      x: box.x,
-      y: box.y + box.height / 2,
-      color: style.color,
-      font: `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
-    };
-  };
   const plates = find(host, '#stage-keys');
   const keyMarks = keys.model().map((plate): KeyMark => {
     const node = find(plates, `.stage-key[data-name="${plate.name}"]`);
     const look = getComputedStyle(node);
     const box = local(node);
-    // Rows scrolled out of a long list stay out of the image too.
-    const inside = (mark: { y: number }) => mark.y >= box.y && mark.y <= box.y + box.height;
-    const texts = [words(find(node, `#${plate.name}-key-title`), plate.title)];
+    const texts = words(find(node, `#${plate.name}-key-title`));
     const swatches: KeySwatch[] = [];
+    let list: KeyMark['list'];
     // A folded key draws what it shows, its title; unfolded on screen, so is it in the image.
     if (plate.open) {
+      list = { box: local(find(node, '.stage-key-list')), titleLines: texts.length };
+      const clip = list.box;
       const items = node.querySelectorAll<HTMLElement>('.stage-key-list > li');
       if (items.length !== plate.rows.length) {
         throw new Error(
@@ -230,26 +234,33 @@ export function snapshotMarkings(
       }
       plate.rows.forEach((row, index) => {
         const item = items[index]!;
+        const bounds = local(item);
+        if (bounds.y >= clip.y + clip.height || bounds.y + bounds.height <= clip.y) return;
         if (row.color !== null) {
           const swatch = find(item, '.network-swatch');
           const style = getComputedStyle(swatch);
           swatches.push({
             ...local(swatch),
-            color: style.backgroundColor,
+            color: row.shared && !row.absent ? swatchColor(row.color) : style.backgroundColor,
+            ...(row.shared &&
+              !row.absent && { sharedEdge: style.getPropertyValue('--shared-edge').trim() }),
             radius: parseFloat(style.borderTopLeftRadius) || 0,
             ...(row.ramp && { ramp: row.ramp }),
             ...(row.line && { casing: style.getPropertyValue('--line-casing').trim() }),
           });
         }
-        texts.push(words(find(item, '.stage-key-label'), row.label));
+        texts.push(...words(find(item, '.stage-key-label')));
+        const shared = item.querySelector<HTMLElement>('.stage-key-shared');
+        if (shared) texts.push(...words(shared));
       });
     }
     return {
       box,
       fill: look.backgroundColor,
       edge: look.borderTopColor,
-      swatches: swatches.filter(inside),
-      texts: texts.filter(inside),
+      list,
+      swatches,
+      texts,
     };
   });
 
