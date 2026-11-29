@@ -317,6 +317,9 @@
       color: var(--text-secondary);
     }
     .provenance-link {
+      display: inline-block;
+      min-height: var(--control-height);
+      align-content: center;
       overflow-wrap: anywhere;
       /* A focused link scrolls clear of the sticky header (WCAG 2.4.11). */
       scroll-margin-top: calc(var(--header-height) + env(safe-area-inset-top) + var(--space-2));
