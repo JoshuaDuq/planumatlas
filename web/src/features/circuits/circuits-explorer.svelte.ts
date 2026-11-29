@@ -59,7 +59,7 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
   const { view, circuits, excursions } = deps;
   const runner = createBusyRunner();
 
-  let busy = $state(false);
+  let opening = $state<Operation | null>(null);
   let failure = $state.raw<{ error: unknown; operation: Operation } | null>(null);
 
   let profile: HTMLElement | null = null;
@@ -120,7 +120,7 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
     const regionBefore = view.current.selectedRegion?.id;
     const done = await runner.run(action, {
       onStart: () => {
-        busy = true;
+        opening = operation;
         failure = null;
       },
       onError: (error) => {
@@ -130,7 +130,7 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
         if (exploring) void tick().then(() => status?.scrollIntoView({ block: 'nearest' }));
       },
       onSettled: () => {
-        busy = false;
+        opening = null;
       },
     });
     if (done && landmark) {
@@ -175,6 +175,9 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
     get route() {
       return exploring && circuit !== null && lesson.route;
     },
+    get exploded() {
+      return view.current.exploded;
+    },
     /**
      * Whether the selected region is the lesson's landmark (true), or the reader is exploring another
      * one (false); undefined without a lesson. I1 hands it to `RegionDetail`.
@@ -209,7 +212,7 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
     },
     /** A run is in flight: every control refuses. */
     get busy() {
-      return busy;
+      return opening !== null;
     },
     get failed() {
       return failure !== null;
@@ -218,7 +221,10 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
     get status(): string {
       if (!exploring) return '';
       const { lang } = view.current;
-      if (busy) return t(lang, 'circuits').loading;
+      if (opening) {
+        const copy = t(lang, 'circuits');
+        return opening === 'landmark' ? copy.loading : copy.opening[opening];
+      }
       return failure ? failureNotice(failure.error, lang, failure.operation).text : '';
     },
 
@@ -265,7 +271,7 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
     openMri: () => run(() => excursions.openLessonMri(), 'mri'),
     /** The clinical context's way into the deficit this circuit tests. */
     openDeficit(id: string) {
-      if (busy) return;
+      if (opening) return;
       deps.openDeficit(id);
     },
   };

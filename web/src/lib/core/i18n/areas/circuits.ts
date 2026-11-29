@@ -26,8 +26,13 @@ export const en = {
   evidence: 'Sources',
   revised: 'Content checked',
   loading: 'Opening landmark…',
+  opening: {
+    mri: 'Opening linked MRI…',
+    map: 'Opening the visual field map…',
+    bodyMap: 'Opening the body map…',
+  },
   mriNote:
-    'In the linked MRI, the crosshair marks the 3D landmark’s centroid, which may fall outside a curved structure. MRI labels can use a different atlas.',
+    'The linked MRI opens at a point in the landmark near its centroid. MRI labels can use a different atlas.',
   streamlines: (bundle: string, dataset: string) => `Streamlines: ${bundle}, ${dataset}`,
   step: (index: number, total: number) => `Landmark ${index + 1} of ${total}`,
   stepShort: (index: number, total: number) => `${index + 1} of ${total}`,
@@ -37,6 +42,8 @@ export const en = {
   routeNote:
     'Each number marks where its landmark lies in this brain, seen through the cortex: an order, not the path the fibres take. Choose a number, here or on the picture, to open it.',
   routeMark: (index: number, name: string) => `Landmark ${index + 1}: ${name}`,
+  explodedRouteNote:
+    'The numbers give the order of the landmarks. In Exploded view, choose a landmark from the list.',
   openMap: 'Explore the visual field map',
   signs: 'Excitation and inhibition',
   sign: { excitatory: 'Excitatory', inhibitory: 'Inhibitory' },
@@ -77,8 +84,13 @@ export const fr: typeof en = {
   evidence: 'Sources',
   revised: 'Contenu vérifié',
   loading: 'Ouverture du repère…',
+  opening: {
+    mri: 'Ouverture de l’IRM liée…',
+    map: 'Ouverture de la carte du champ visuel…',
+    bodyMap: 'Ouverture de la carte du corps…',
+  },
   mriNote:
-    'Dans l’IRM liée, le réticule marque le centroïde du repère 3D, qui peut se situer hors d’une structure courbe. Les étiquettes IRM peuvent utiliser un autre atlas.',
+    'À l’ouverture de l’IRM liée, le réticule se trouve dans le repère, près de son centroïde. Les étiquettes IRM peuvent utiliser un autre atlas.',
   streamlines: (bundle: string, dataset: string) => `Trajectoires\u202f: ${bundle}, ${dataset}`,
   step: (index: number, total: number) => `Repère ${index + 1} sur ${total}`,
   stepShort: (index: number, total: number) => `${index + 1} sur ${total}`,
@@ -88,6 +100,8 @@ export const fr: typeof en = {
   routeNote:
     'Chaque numéro marque l’emplacement de son repère dans ce cerveau, vu à travers le cortex\u202f: un ordre, pas le chemin des fibres. Choisissez un numéro, ici ou sur l’image, pour l’ouvrir.',
   routeMark: (index: number, name: string) => `Repère ${index + 1}\u202f: ${name}`,
+  explodedRouteNote:
+    'Les numéros indiquent l’ordre des repères. En vue éclatée, choisissez un repère dans la liste.',
   openMap: 'Explorer la carte du champ visuel',
   signs: 'Excitation et inhibition',
   sign: { excitatory: 'Excitatrice', inhibitory: 'Inhibitrice' },
