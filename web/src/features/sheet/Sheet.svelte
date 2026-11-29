@@ -489,6 +489,8 @@
     // reports its box once, after layout, which is the first report made from a laid-out grip.
     const safeObserver = new ResizeObserver(scheduleResize);
     safeObserver.observe(probe, { box: 'border-box' });
+    // A stage that first had no height can acquire its size without a window resize.
+    safeObserver.observe(viewport(), { box: 'border-box' });
 
     // The grip and the tabs are sized by their text, which arrives after setup and changes with the
     // language, the selection and the notice; a peek that follows them springs like any other change of rest.

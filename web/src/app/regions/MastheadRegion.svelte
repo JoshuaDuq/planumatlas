@@ -82,6 +82,15 @@
     return embedCode(href, title);
   }
   const status = $derived(app.session.state.status);
+  const snapshotReady = $derived.by(() => {
+    const { visibleRect, hostSize } = app.stage;
+    if (!visibleRect || !hostSize) return false;
+    if (!app.media.phone) return true;
+    // The first host measurement can precede the inset from the phone's sheet.
+    return app.media.sideways
+      ? visibleRect.x > 0
+      : visibleRect.y + visibleRect.height < hostSize.height;
+  });
 
   // The open data popover takes a band off the stage's left, as a stage popover does, so the camera
   // frames the anatomy beside it; not on a phone, nor where that would leave the anatomy too little room.
@@ -289,7 +298,7 @@
   themeChoice={app.theme.choice}
   {singleKeys}
   ready={modelUsable(status)}
-  snapshotReady={app.stage.visibleRect !== null}
+  {snapshotReady}
   fullscreen={isFullscreen()}
   provenanceReady={world !== null}
   settingsDisabled={app.failure !== undefined}
