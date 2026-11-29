@@ -31,7 +31,8 @@ export const en = {
   showingCapped: (shown: number, total: string) =>
     `Showing ${shown} of ${total}. Refine the search to narrow it.`,
   matchesInOther: (countText: string, atlas: string) => `${countText} in ${atlas}. `,
-  switchAtlas: 'Switch atlas',
+  noMatchHere: (q: string, atlas: string) => `No region matches “${q}” in ${atlas}`,
+  switchToAtlas: (atlas: string) => `Switch to ${atlas}`,
   // Matches in another tab, after those in another atlas (U1).
   matchesInTab: (countText: string, tab: string) => `${countText} in ${tab}. `,
   showInTab: (tab: string) => `Show in ${tab}`,
@@ -76,7 +77,8 @@ export const fr: typeof en = {
   showingCapped: (shown: number, total: string) =>
     `Affichage de ${shown} sur ${total}. Affinez la recherche pour restreindre.`,
   matchesInOther: (countText: string, atlas: string) => `${countText} dans ${atlas}. `,
-  switchAtlas: 'Changer d’atlas',
+  noMatchHere: (q: string, atlas: string) => `Aucun résultat pour « ${q} » dans ${atlas}`,
+  switchToAtlas: (atlas: string) => `Passer à ${atlas}`,
   matchesInTab: (countText: string, tab: string) => `${countText} dans l’onglet ${tab}. `,
   showInTab: (tab: string) => `Afficher dans l’onglet ${tab}`,
   includes: (name: string) => `comprend ${name}`,

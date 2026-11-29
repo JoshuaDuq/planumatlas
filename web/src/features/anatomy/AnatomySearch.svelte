@@ -128,10 +128,6 @@
     // Nothing is being searched for: the notes are not shown (navigator.js:745-755).
     if (!trimmed) return [];
     const result: Note[] = [];
-    // The hint is for a search that found nothing anywhere; matches elsewhere are the next step.
-    if (here.size === 0 && found.rows.length === 0 && others.length === 0) {
-      result.push({ text: copy.noMatchHint });
-    }
     if (total > here.size) {
       result.push({ text: copy.showingCapped(here.size, count(total, 'match', lang)) });
     }
@@ -145,7 +141,10 @@
           count(searchStructures(rows).length, 'match', lang),
           named(other),
         ),
-        action: { label: copy.switchAtlas, run: () => onAtlas(other.id) },
+        action: {
+          label: copy.switchToAtlas(atlasSwitchLabel(other.id, lang)),
+          run: () => onAtlas(other.id),
+        },
       });
     }
     const tabs = t(lang, 'workspace').modes;
@@ -155,7 +154,11 @@
         action: { label: copy.showInTab(tabs[mode]), run: () => onElsewhere(mode) },
       });
     }
-    if (here.size === 0) result[0].title = copy.noMatch(trimmed);
+    if (here.size === 0) {
+      if (result.length)
+        result[0]!.title = copy.noMatchHere(trimmed, atlasSwitchLabel(atlas, lang));
+      else result.push({ title: copy.noMatch(trimmed), text: copy.noMatchHint });
+    }
     return result;
   });
 
