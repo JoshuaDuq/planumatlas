@@ -5,6 +5,7 @@
   with a row has the section; it stays mounted so its open state survives a new selection.
 -->
 <script lang="ts">
+  import { tick } from 'svelte';
   import type { Language, Region } from '../../lib/types/index.ts';
   import type { RegionLabel } from '../../lib/core/catalog/labels.ts';
   import {
@@ -51,6 +52,18 @@
   };
   const seed = $derived(region && hasConnectivity(connectivity, region.id) ? region.id : null);
   const partners = $derived(seed ? partnersOf(connectivity!, seed).slice(0, SHOWN) : []);
+  let paintButton: HTMLButtonElement | undefined;
+  let restoreButton: HTMLButtonElement | undefined;
+  async function changePaint(show: boolean) {
+    const opener = show ? paintButton : restoreButton;
+    const hadFocus = document.activeElement === opener;
+    if (show) onpaint!(seed!);
+    else onrestore();
+    await tick();
+    if (hadFocus && document.activeElement === document.body) {
+      (show ? restoreButton : paintButton)?.focus();
+    }
+  }
 </script>
 
 {#if seed}
@@ -75,13 +88,23 @@
       {#if painted}
         <div class="connectivity-status" role="status">
           <p>{copy.shown(name(painted))}</p>
-          <button type="button" class="connectivity-restore" onclick={onrestore}>
+          <button
+            type="button"
+            class="connectivity-restore"
+            bind:this={restoreButton}
+            onclick={() => changePaint(false)}
+          >
             {t(lang, 'clinical').restore}
           </button>
         </div>
       {/if}
       {#if onpaint && painted !== seed}
-        <button type="button" class="connectivity-paint" onclick={() => onpaint(seed)}>
+        <button
+          type="button"
+          class="connectivity-paint"
+          bind:this={paintButton}
+          onclick={() => changePaint(true)}
+        >
           {copy.paint}
         </button>
       {/if}

@@ -28,7 +28,7 @@ export const en = {
   keyTitle: (name: string) => `Resting connectivity with ${name}`,
   // Numbers arrive formatted; `to` is null for the open top step.
   step: (from: string, to: string | null) =>
-    (to ? `r ${from} to ${to}` : `r ≥ ${from}`).replaceAll(' ', ' '),
+    (to ? `${from} ≤ r < ${to}` : `r ≥ ${from}`).replaceAll(' ', ' '),
   keyNote: (floor: string, ground: KeyGround) =>
     `Group-mean correlation with the outlined area; darker is stronger. ${EN_AREAS[ground]} fall below r ${floor}, as half of all pairs do.`,
 };
@@ -47,7 +47,7 @@ export const fr: typeof en = {
   paper: 'Article (Domhof et al. 2021)',
   keyTitle: (name: string) => `Connectivité de repos avec ${name}`,
   step: (from: string, to: string | null) =>
-    (to ? `r de ${from} à ${to}` : `r ≥ ${from}`).replaceAll(' ', ' '),
+    (to ? `${from} ≤ r < ${to}` : `r ≥ ${from}`).replaceAll(' ', ' '),
   keyNote: (floor: string, ground: KeyGround) =>
     `Corrélation moyenne de groupe avec l’aire entourée ; plus foncé, plus forte. ${FR_AREAS[ground]} sont sous r ${floor}, comme la moitié de toutes les paires.`,
 };
