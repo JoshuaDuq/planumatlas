@@ -236,6 +236,7 @@
     const tractsDrawn = current.explorer === 'diffusion' || current.keepTracts;
     return {
       ...current,
+      atlasBorders: isIndependentTractReference(current) ? null : current.atlasBorders,
       deficit,
       // Each paint is cited only while drawn: not while a masthead choice lifts it, a disorder only
       // on its atlas, the layers only once their file arrives.
