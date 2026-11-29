@@ -37,7 +37,7 @@ export const en = {
   cellData: 'Cells (EBRAINS)',
   keyTitle: 'Layer IV’s share of the cortex’s thickness',
   // Numbers arrive formatted; `to` is null for the open top step.
-  step: (from: string, to: string | null) => (to ? `${from} to ${to}` : `${from} or more`),
+  step: (from: string, to: string | null) => (to ? `${from} to under ${to}` : `${from} or more`),
   keyNote: (ground: KeyGround) =>
     `BigBrain, one histological brain; darker is more. ${EN_AREAS[ground]} have no six layers or too little data.`,
 };
@@ -65,7 +65,8 @@ export const fr: typeof en = {
   collection: 'Couches (BigBrainWarp)',
   cellData: 'Cellules (EBRAINS)',
   keyTitle: 'Part de la couche IV dans l’épaisseur du cortex',
-  step: (from: string, to: string | null) => (to ? `de ${from} à ${to}` : `${from} ou plus`),
+  step: (from: string, to: string | null) =>
+    to ? `de ${from} à moins de ${to}` : `${from} ou plus`,
   keyNote: (ground: KeyGround) =>
     `BigBrain, un seul cerveau histologique ; plus foncé, plus grande. ${FR_AREAS[ground]} n’ont pas six couches ou trop peu de données.`,
 };

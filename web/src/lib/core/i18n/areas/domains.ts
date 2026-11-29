@@ -38,7 +38,7 @@ export const en = {
   keyTitle: 'Neuropsychological functions',
   // Numbers arrive formatted (format.js decimal); `to` is null for the open top band.
   band: (from: string, to: string | null) =>
-    (to ? `z ${from} to ${to}` : `z ≥ ${from}`).replaceAll(' ', '\u00a0'),
+    (to ? `${from} ≤ z < ${to}` : `z ≥ ${from}`).replaceAll(' ', '\u00a0'),
   // `ground` is what shows where nothing is painted.
   // `floor` is the threshold the paint starts at, formatted: the published 3, or the reader's.
   keyScale: (ground: KeyGround, floor: string) =>
@@ -85,7 +85,7 @@ export const fr: typeof en = {
   population: (score: string) => `Groupe clinique · ${score}`,
   keyTitle: 'Fonctions neuropsychologiques',
   band: (from: string, to: string | null) =>
-    (to ? `z ${from} à ${to}` : `z ≥ ${from}`).replaceAll(' ', '\u00a0'),
+    (to ? `${from} ≤ z < ${to}` : `z ≥ ${from}`).replaceAll(' ', '\u00a0'),
   keyScale: (ground: KeyGround, floor: string) =>
     `Constance z moyenne par aire\u202f; plus foncé, plus constant. ${cap(FR_AREAS[ground])} sont sous ${floor}.`,
   keyScaleTerm: (ground: KeyGround, floor: string) =>

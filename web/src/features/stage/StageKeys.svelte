@@ -275,7 +275,7 @@
   {/if}
   <span class="stage-key-text">
     <span class="stage-key-label">{row.label}</span>{#if row.shared}<span class="stage-key-shared">
-        · {t(lang, 'deficitKey').shared}
+        {' · '}{t(lang, 'deficitKey').shared}
       </span>{/if}
   </span>
   {#if row.absent}<span class="visually-hidden">. {t(lang, 'viewport').keyAbsent}</span>{/if}
@@ -485,6 +485,7 @@
     /* Every key keeps one rhythm: 24 px rows, a wrapped label running on under its first line beside the swatch. */
     .stage-key-list {
       display: grid;
+      grid-auto-rows: max-content;
       min-height: 0;
       margin: 0;
       padding: 0 0 var(--space-2);
