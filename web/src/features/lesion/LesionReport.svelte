@@ -32,6 +32,7 @@
 
   let {
     lesion,
+    anatomy,
     lang,
     deficitsFirst,
     atlases,
@@ -47,6 +48,7 @@
     onFinding,
   }: {
     lesion: LesionStore;
+    anatomy?: string;
     lang: Language;
     deficitsFirst: boolean;
     /** The cortical atlases measured, the one on screen first. */
@@ -265,7 +267,11 @@
     <h3 class="lesion-heading">{copy.reaches}</h3>
     <p class="detail-note">{copy.reachesNote}</p>
     {#if !profile.length}
-      <p class="detail-note">{copy.nothingReached}</p>
+      <p class="detail-note">
+        {findings.slight.length || lesion.functions?.slight.length
+          ? copy.onlySlight
+          : copy.nothingReached}
+      </p>
     {:else if deficitsFirst}
       {#each resultKinds as kind (kind)}
         {@const groups = profile.filter((entry) => entry[kind].length)}
@@ -319,7 +325,7 @@
               </li>
             {/each}
           </ul>
-        {:else}
+        {:else if !findings.slight.length}
           <p class="detail-note">{copy.noFindings}</p>
         {/if}
         {#if findings.slight.length}
@@ -425,7 +431,7 @@
 
     <div class="evidence-section">
       <Disclosure variant="section" summary={copy.tracts} bind:open={tractsOpen}>
-        <SphereTracts {lesion} {lang} {bundleName} {copy} />
+        <SphereTracts {lesion} {lang} {anatomy} {bundleName} {copy} />
       </Disclosure>
     </div>
   {/if}

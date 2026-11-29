@@ -4,8 +4,9 @@
   report around it styles its notes (report.css).
 -->
 <script lang="ts">
+  import { tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
   import { count, grouped } from '../../lib/core/format.ts';
-  import type { TRANSLATIONS } from '../../lib/core/i18n/index.ts';
+  import { templateCopy, type TRANSLATIONS } from '../../lib/core/i18n/index.ts';
   import { sharePercent, tractRows } from '../../lib/core/lesion/report.ts';
   import type { LesionStore } from '../../lib/state/lesion.svelte.ts';
   import type { Language } from '../../lib/types/index.ts';
@@ -17,11 +18,13 @@
 
   let {
     lesion,
+    anatomy,
     lang,
     bundleName,
     copy,
   }: {
     lesion: LesionStore;
+    anatomy?: string;
     lang: Language;
     bundleName: (id: string) => string;
     copy: Pick<
@@ -95,7 +98,7 @@
           type="button"
           class="lesion-tract"
           aria-pressed={lesion.selectedTract === bundle.id}
-          aria-label={copy.showTract(bundleName(bundle.id), grouped(bundle.crossing))}
+          aria-description={copy.showTract(bundleName(bundle.id), grouped(bundle.crossing))}
           onclick={() =>
             lesion.selectedTract === bundle.id ? lesion.clearTract() : lesion.showTract(bundle.id)}
         >
@@ -120,7 +123,11 @@
       </ul>
     </Disclosure>
   {/if}
-  <p class="detail-note">{copy.tractsCaveat}</p>
+  <p class="detail-note">
+    {anatomy && tractCatalog(anatomy).atlas
+      ? templateCopy(lang).sphereTracts[lesion.kind]
+      : copy.tractsCaveat}
+  </p>
 {/if}
 
 <style>

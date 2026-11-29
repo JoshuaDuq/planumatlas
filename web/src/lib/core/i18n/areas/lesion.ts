@@ -60,13 +60,15 @@ export const en = {
   reachesNote:
     'Functions: the share of each function’s territory on the lesion’s side that lies inside it (Neurosynth consistency maps, z ≥ 3). Bars are scaled to the largest share. Deficits: findings whose cited regions it reaches.',
   nothingReached: 'No mapped function or finding is reached.',
+  onlySlight: 'All measured overlaps with functional territories or cited regions are under 1%.',
   functionsLabel: 'Functions',
   deficitsLabel: 'Deficits',
   // `share` is the most of any one cited region inside the lesion, not a chance of the deficit.
   deficitReach: (findings: string, share: string) =>
     `${findings} · up to ${share} of a cited region inside`,
   more: (count: string) => `${count} more`,
-  slightFunctions: (count: string) => `${count} more functions under 1%`,
+  slightFunctions: (count: string) =>
+    `${count} ${count === '1' ? 'function' : 'functions'} under 1%`,
   findingsDetail: 'Findings in detail',
   anatomy: 'Anatomy measured',
   cited: (reached: string, cited: number) => `${reached} of ${cited} cited`,
@@ -75,7 +77,8 @@ export const en = {
     right: 'Bilateral finding; this lesion reaches the right side only.',
   },
   openFinding: 'Open the finding',
-  slightFindings: (count: string) => `${count} more touch a cited region by under 1%`,
+  slightFindings: (count: string) =>
+    `${count} ${count === '1' ? 'finding' : 'findings'} with overlaps under 1%`,
   unmeasured:
     'Structures drawn only as meshes, such as the fornix or the mammillary nuclei, are not measured.',
   keyFunctionsTitle: 'Functions the lesion reaches',
@@ -152,12 +155,15 @@ export const fr: typeof en = {
   reachesNote:
     'Fonctions\u202f: la part du territoire de chaque fonction, du côté de la lésion, comprise dans celle-ci (cartes de cohérence Neurosynth, z ≥ 3). Les barres sont à l’échelle de la plus grande part. Déficits\u202f: constats dont les régions citées sont atteintes.',
   nothingReached: 'Aucune fonction cartographiée ni aucun constat n’est atteint.',
+  onlySlight:
+    'Tous les chevauchements mesurés avec les territoires fonctionnels ou les régions citées sont inférieurs à 1 %.',
   functionsLabel: 'Fonctions',
   deficitsLabel: 'Déficits',
   deficitReach: (findings: string, share: string) =>
     `${findings} · jusqu’à ${share} d’une région citée dans la lésion`,
   more: (count: string) => `${count} de plus`,
-  slightFunctions: (count: string) => `${count} fonctions de plus sous 1\u202f%`,
+  slightFunctions: (count: string) =>
+    `${count} ${count === '1' ? 'fonction' : 'fonctions'} sous 1\u202f%`,
   findingsDetail: 'Constats en détail',
   anatomy: 'Anatomie mesurée',
   cited: (reached: string, cited: number) =>
@@ -167,7 +173,8 @@ export const fr: typeof en = {
     right: 'Constat bilatéral ; cette lésion n’atteint que le côté droit.',
   },
   openFinding: 'Ouvrir le constat',
-  slightFindings: (count: string) => `${count} de plus touchent une région citée à moins de 1 %`,
+  slightFindings: (count: string) =>
+    `${count} ${count === '1' ? 'constat' : 'constats'} avec un chevauchement inférieur à 1 %`,
   unmeasured:
     'Les structures tracées seulement en maillage, comme le fornix ou les noyaux mamillaires, ne sont pas mesurées.',
   keyFunctionsTitle: 'Fonctions atteintes par la lésion',

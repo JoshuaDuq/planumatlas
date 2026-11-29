@@ -131,6 +131,9 @@
 
 <style>
   @layer features {
+    form {
+      --danger: var(--overlay-danger);
+    }
     /* Typed and pasted from papers, so its digits line up. */
     input {
       box-sizing: border-box;

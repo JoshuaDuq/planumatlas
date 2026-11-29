@@ -266,6 +266,7 @@
     {:else if lesionShown}
       <LesionReport
         {lesion}
+        anatomy={manifest.anatomy.id}
         lang={current.lang}
         deficitsFirst={current.explorer === 'deficits'}
         atlases={lesionAtlases}

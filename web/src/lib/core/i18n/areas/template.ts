@@ -3,6 +3,12 @@
  * own space placed without registration. Loaded with that brain alone (`loadTemplateCopy`), off CDMD's first visit (BUILD-15).
  */
 export const en = {
+  sphereTracts: {
+    lesion:
+      'These reconstructed streamlines come from the HCP1065 population atlas. A crossing does not establish how many axons pass through the lesion or whether they are disconnected.',
+    coordinate:
+      'These reconstructed streamlines come from the HCP1065 population atlas. A nearby streamline does not establish a connection to the coordinate or give an axon count.',
+  },
   subjectNote:
     'An average of 152 young adults at mean adult size, with an averaged atlas’s tracts and no spinal cord',
   provenance: (scale: string) =>
@@ -48,6 +54,12 @@ export const en = {
 };
 
 export const fr: typeof en = {
+  sphereTracts: {
+    lesion:
+      'Ces trajectoires reconstruites proviennent de l’atlas de population HCP1065. Une traversée de la lésion ne permet ni de compter les axones ni de mesurer une déconnexion.',
+    coordinate:
+      'Ces trajectoires reconstruites proviennent de l’atlas de population HCP1065. Un passage à proximité de la coordonnée ne permet ni de compter les axones ni d’établir une connexion.',
+  },
   subjectNote:
     'La moyenne de 152 jeunes adultes à la taille adulte moyenne, avec les faisceaux d’un atlas moyen, sans moelle épinière',
   provenance: (scale: string) =>

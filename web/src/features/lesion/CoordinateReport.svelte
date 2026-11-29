@@ -310,7 +310,7 @@
 
     <div class="evidence-section">
       <Disclosure variant="section" summary={copy.tracts.tracts(radius)} bind:open={tractsOpen}>
-        <SphereTracts {lesion} {lang} {bundleName} copy={tractCopy} />
+        <SphereTracts {lesion} {lang} {anatomy} {bundleName} copy={tractCopy} />
       </Disclosure>
     </div>
   {/if}
