@@ -38,7 +38,8 @@ test('SHELL-22 the empty mount point paints the workspace frame at the app’s o
   expect(root.getPropertyValue('--rail-width')).not.toBe('');
   // Rule and ground of the masthead, the status bar and the panel, and the tabs' rule and band.
   expect(fills()).toBe(8);
-  expect(style.backgroundColor).toBe('rgb(0, 0, 0)');
+  // The stage is the loading screen's ground (--surface-base), not the dark scene it gives way to.
+  expect(style.backgroundColor).toBe('rgb(255, 255, 255)');
   const sizes = pixels(style.backgroundSize);
   expect(sizes[0]).toBe('100% 1px');
   expect(sizes[1]).toBe(`100% ${header}px`);

@@ -12,7 +12,8 @@
    * Before the scripts run the mount point is empty, for seconds on a slow connection. It paints
    * the frame the app will fill, so the page opens on the workspace and not on a blank sheet:
    * the masthead, the tabs' band, the panel and the status bar on their grounds, each with its
-   * rule, around the stage. Flat fills only, listed front to back.
+   * rule, around the stage. Flat fills only, listed front to back. The stage takes the loading
+   * screen's ground (StageStatus), so the page turns dark once, when the anatomy is drawn.
    */
   #app:empty {
     --shell-ground: linear-gradient(var(--surface-base), var(--surface-base));
@@ -29,7 +30,7 @@
       var(--shell-band) left 0 top var(--header-height) / var(--rail-width) var(--tab-height)
         no-repeat,
       var(--shell-ground) left top / var(--rail-width) 100% no-repeat,
-      var(--scene-background);
+      var(--surface-base);
   }
   /* A frame in a course page is the stage alone (the head script reads `embed=1` before the app does). */
   :root[data-embed] #app:empty {
@@ -115,6 +116,16 @@
     (min-width: 801px) and (orientation: portrait) {
     #app:is([data-status='loading'], [data-status='error']) #workspace-panel {
       padding-top: 0;
+    }
+    /* The tabs' band and its rule, as the empty mount point paints them, so the tabs land on it. */
+    #app:is([data-status='loading'], [data-status='error']) #workspace-panel:has(> #tree) {
+      padding-top: calc(var(--tab-height) + 1px);
+      background:
+        linear-gradient(var(--border-subtle), var(--border-subtle)) left 0 top var(--tab-height) /
+          100% 1px no-repeat,
+        linear-gradient(var(--surface-navigation), var(--surface-navigation)) left top / 100%
+          var(--tab-height) no-repeat,
+        var(--surface-base);
     }
   }
 
