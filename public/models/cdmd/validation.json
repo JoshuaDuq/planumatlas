@@ -1014,7 +1014,7 @@
       "cerebral_tissue_unassigned": 0.0122,
       "hemisphere_agreement": 0.996
     },
-    "regions_with_shares": 1612,
+    "regions_with_shares": 1616,
     "small_structures_named": 345
   },
   "cerebellar_functions": {
@@ -1444,7 +1444,7 @@
   },
   "nextbrain_structures": {
     "file": "nextbrain.glb",
-    "sha256": "5004a6f0b193f728e19a1e45b29cd3a3c09f8541deec41bf00185ee9b5f661de",
+    "sha256": "94a2d117188a684a6d86d38be252bc03a8999894b6d6be808d48e514522c9283",
     "maximum_allowed_displacement_mm": 0.6,
     "regions": [
       {
@@ -3833,7 +3833,7 @@
   },
   "learning_structures": {
     "file": "learning.glb",
-    "sha256": "1bcc5b646a6b12855f761ec45a41ebd7565915459b33e86bdd89e78b5ab28dc6",
+    "sha256": "87f8704112020daa3318a12a5cafc8de94dc4988054fe90dd4463f9a31979085",
     "regions": [
       {
         "id": "learning:left:caudate",
@@ -4476,11 +4476,43 @@
         "misclassified_voxel_centres": 0
       },
       {
-        "id": "learning:corpus-callosum",
+        "id": "learning:corpus-callosum-anterior",
         "source_atlas": "aseg",
-        "source_voxel_count": 3222,
-        "drawn_voxel_count": 3222,
+        "source_voxel_count": 894,
+        "drawn_voxel_count": 894,
+        "maximum_display_displacement_mm": 0.45916100438045887,
+        "misclassified_voxel_centres": 0
+      },
+      {
+        "id": "learning:corpus-callosum-mid-anterior",
+        "source_atlas": "aseg",
+        "source_voxel_count": 443,
+        "drawn_voxel_count": 443,
+        "maximum_display_displacement_mm": 0.44851920138619383,
+        "misclassified_voxel_centres": 0
+      },
+      {
+        "id": "learning:corpus-callosum-central",
+        "source_atlas": "aseg",
+        "source_voxel_count": 493,
+        "drawn_voxel_count": 493,
         "maximum_display_displacement_mm": 0.46882892136069554,
+        "misclassified_voxel_centres": 0
+      },
+      {
+        "id": "learning:corpus-callosum-mid-posterior",
+        "source_atlas": "aseg",
+        "source_voxel_count": 486,
+        "drawn_voxel_count": 486,
+        "maximum_display_displacement_mm": 0.46570749422713487,
+        "misclassified_voxel_centres": 0
+      },
+      {
+        "id": "learning:corpus-callosum-posterior",
+        "source_atlas": "aseg",
+        "source_voxel_count": 906,
+        "drawn_voxel_count": 906,
+        "maximum_display_displacement_mm": 0.4652313479186619,
         "misclassified_voxel_centres": 0
       },
       {
@@ -5506,7 +5538,7 @@
       "schaefer": 400,
       "desikan": 68,
       "nextbrain": 514,
-      "learning": 106,
+      "learning": 110,
       "pam50": 34,
       "aan": 16,
       "wmparc": 68,

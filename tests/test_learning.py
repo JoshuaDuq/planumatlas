@@ -55,13 +55,13 @@ def test_invalid_teaching_notes_fail_at_definition_load(monkeypatch, notes):
 def test_subject_overview_exclusions_preserve_other_units_and_subjects():
     shared = read_definition({"anatomy": {"layers": []}})
     selected = read_definition({"anatomy": {"layers": [], "learning": {
-        "exclude_aseg_units": ["corpus-callosum"],
+        "exclude_aseg_units": ["corpus-callosum-central"],
     }}})
-    assert "corpus-callosum" not in {unit["id"] for unit in selected["aseg"]}
-    assert "corpus-callosum" in {unit["id"] for unit in shared["aseg"]}
+    assert "corpus-callosum-central" not in {unit["id"] for unit in selected["aseg"]}
+    assert "corpus-callosum-central" in {unit["id"] for unit in shared["aseg"]}
     assert selected["nextbrain"] == shared["nextbrain"]
     assert selected["aseg"] == [
-        unit for unit in shared["aseg"] if unit["id"] != "corpus-callosum"
+        unit for unit in shared["aseg"] if unit["id"] != "corpus-callosum-central"
     ]
 
 
@@ -216,9 +216,12 @@ def test_only_what_nextbrain_has_no_surface_for_is_drawn_on_the_nextbrain_level_
             if region_record(unit, source, volume).get("also_drawn_in") == ["nextbrain"]
         }
 
+    callosum = {
+        f"corpus-callosum-{part}"
+        for part in ("anterior", "mid-anterior", "central", "mid-posterior", "posterior")
+    }
     unlabelled = {
-        "corpus-callosum", "ventricles-left", "ventricles-right", "third-ventricle",
-        "fourth-ventricle",
+        *callosum, "ventricles-left", "ventricles-right", "third-ventricle", "fourth-ventricle",
     }
     # CerebNet's lobules replace aseg's cerebellar cortex where they are published.
     lobules = read_config("cdmd")

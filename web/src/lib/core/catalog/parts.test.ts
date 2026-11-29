@@ -31,7 +31,6 @@ test('CAT-71 · the published units that make up most of a NextBrain system', ()
     'learning:right:amygdala > nextbrain:Limbic',
     'learning:ventricles-left > aseg:Ventricles and CSF',
     'learning:ventricles-right > aseg:Ventricles and CSF',
-    'learning:corpus-callosum > aseg:Corpus callosum',
   ]);
 });
 

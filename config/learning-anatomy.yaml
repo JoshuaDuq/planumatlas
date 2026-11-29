@@ -400,22 +400,103 @@ aseg:
   - {id: fourth-ventricle, color: [87, 139, 194], hemisphere: midline, name: Fourth ventricle, name_fr: Quatrième ventricule, system: Ventricles and CSF, system_fr: Ventricules et LCR, labels: [15], drawn_in_nextbrain: true}
   - {id: choroid-plexus-left, color: [171, 114, 155], hemisphere: left, name: Choroid plexus, name_fr: Plexus choroïde, system: Ventricles and CSF, system_fr: Ventricules et LCR, labels: [31]}
   - {id: choroid-plexus-right, color: [171, 114, 155], hemisphere: right, name: Choroid plexus, name_fr: Plexus choroïde, system: Ventricles and CSF, system_fr: Ventricules et LCR, labels: [63]}
-  - id: corpus-callosum
-    color: [214, 197, 160]
+  # FreeSurfer's mri_cc cuts the callosum into five lengths, equally spaced along its
+  # long axis, in a 5 mm midline slab. Tones darken from front to back.
+  - id: corpus-callosum-anterior
+    color: [230, 216, 186]
     hemisphere: midline
-    name: Corpus callosum
-    name_fr: Corps calleux
+    name: Corpus callosum, anterior
+    name_fr: Corps calleux, antérieur
     system: White matter pathways
     system_fr: Voies de substance blanche
-    labels: [251, 252, 253, 254, 255]
+    labels: [255]
     drawn_in_nextbrain: true
     notes:
       en: >-
-        Combines FreeSurfer’s five corpus callosum labels. This is segmented tissue, not a
-        reconstruction of individual callosal fibres.
+        FreeSurfer cuts the corpus callosum into five equal lengths along its long axis.
+        These cuts do not follow the borders of the rostrum, genu, body, isthmus and
+        splenium. This is segmented tissue, not a reconstruction of callosal fibres.
       fr: >-
-        Réunit les cinq étiquettes du corps calleux de FreeSurfer. Il s’agit de tissu
-        segmenté, et non d’une reconstruction des fibres calleuses individuelles.
+        FreeSurfer découpe le corps calleux en cinq longueurs égales selon son grand axe.
+        Ces coupes ne suivent pas les limites du rostre, du genou, du tronc, de l’isthme et
+        du splénium. Il s’agit de tissu segmenté, et non d’une reconstruction des fibres
+        calleuses.
+  - id: corpus-callosum-mid-anterior
+    color: [218, 202, 166]
+    hemisphere: midline
+    name: Corpus callosum, mid-anterior
+    name_fr: Corps calleux, médio-antérieur
+    system: White matter pathways
+    system_fr: Voies de substance blanche
+    labels: [254]
+    drawn_in_nextbrain: true
+    notes:
+      en: >-
+        FreeSurfer cuts the corpus callosum into five equal lengths along its long axis.
+        These cuts do not follow the borders of the rostrum, genu, body, isthmus and
+        splenium. This is segmented tissue, not a reconstruction of callosal fibres.
+      fr: >-
+        FreeSurfer découpe le corps calleux en cinq longueurs égales selon son grand axe.
+        Ces coupes ne suivent pas les limites du rostre, du genou, du tronc, de l’isthme et
+        du splénium. Il s’agit de tissu segmenté, et non d’une reconstruction des fibres
+        calleuses.
+  - id: corpus-callosum-central
+    color: [204, 186, 148]
+    hemisphere: midline
+    name: Corpus callosum, central
+    name_fr: Corps calleux, central
+    system: White matter pathways
+    system_fr: Voies de substance blanche
+    labels: [253]
+    drawn_in_nextbrain: true
+    notes:
+      en: >-
+        FreeSurfer cuts the corpus callosum into five equal lengths along its long axis.
+        These cuts do not follow the borders of the rostrum, genu, body, isthmus and
+        splenium. This is segmented tissue, not a reconstruction of callosal fibres.
+      fr: >-
+        FreeSurfer découpe le corps calleux en cinq longueurs égales selon son grand axe.
+        Ces coupes ne suivent pas les limites du rostre, du genou, du tronc, de l’isthme et
+        du splénium. Il s’agit de tissu segmenté, et non d’une reconstruction des fibres
+        calleuses.
+  - id: corpus-callosum-mid-posterior
+    color: [189, 170, 132]
+    hemisphere: midline
+    name: Corpus callosum, mid-posterior
+    name_fr: Corps calleux, médio-postérieur
+    system: White matter pathways
+    system_fr: Voies de substance blanche
+    labels: [252]
+    drawn_in_nextbrain: true
+    notes:
+      en: >-
+        FreeSurfer cuts the corpus callosum into five equal lengths along its long axis.
+        These cuts do not follow the borders of the rostrum, genu, body, isthmus and
+        splenium. This is segmented tissue, not a reconstruction of callosal fibres.
+      fr: >-
+        FreeSurfer découpe le corps calleux en cinq longueurs égales selon son grand axe.
+        Ces coupes ne suivent pas les limites du rostre, du genou, du tronc, de l’isthme et
+        du splénium. Il s’agit de tissu segmenté, et non d’une reconstruction des fibres
+        calleuses.
+  - id: corpus-callosum-posterior
+    color: [173, 153, 116]
+    hemisphere: midline
+    name: Corpus callosum, posterior
+    name_fr: Corps calleux, postérieur
+    system: White matter pathways
+    system_fr: Voies de substance blanche
+    labels: [251]
+    drawn_in_nextbrain: true
+    notes:
+      en: >-
+        FreeSurfer cuts the corpus callosum into five equal lengths along its long axis.
+        These cuts do not follow the borders of the rostrum, genu, body, isthmus and
+        splenium. This is segmented tissue, not a reconstruction of callosal fibres.
+      fr: >-
+        FreeSurfer découpe le corps calleux en cinq longueurs égales selon son grand axe.
+        Ces coupes ne suivent pas les limites du rostre, du genou, du tronc, de l’isthme et
+        du splénium. Il s’agit de tissu segmenté, et non d’une reconstruction des fibres
+        calleuses.
   # NextBrain has no cerebellar cortex, so the mantle comes from aseg. Its
   # cerebellar white matter stays out: the deep nuclei sit inside that label.
   # The NextBrain level meshes none of its own cerebellar cortical layers, so

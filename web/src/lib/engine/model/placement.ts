@@ -251,6 +251,10 @@ export class Placement {
     for (const unit of regions.values()) {
       for (const part of unit.constituent_regions ?? []) wholes.set(part, unit);
     }
+    // aseg's callosal segments travel as one callosum, through the teaching units drawn from them.
+    const callosum = 'Corpus callosum';
+    const callosal = (region: Region) =>
+      region.constituent_regions?.every((id) => labelOf(regions.get(id)!)?.group === callosum);
     const groups = new Map<string, Mesh[]>();
     // A lateral structure's group under its side-free name and side, to find its mirror image.
     const sided = new Map<string, string>();
@@ -260,7 +264,11 @@ export class Placement {
       const label = labelOf(region, 'en');
       if (!label) throw new Error(`No anatomical system holds ${region.id}.`);
       const name =
-        label.group === 'Brainstem' || label.group === 'Cerebellum' ? label.group : region.id;
+        label.group === 'Brainstem' || label.group === 'Cerebellum'
+          ? label.group
+          : callosal(region)
+            ? callosum
+            : region.id;
       const group = groups.get(name) ?? [];
       group.push(mesh);
       groups.set(name, group);

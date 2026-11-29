@@ -308,8 +308,23 @@ test.each(['cdmd', 'mni152'])(
         for (const shift of rest) close(shift, first!, `${detail}: a part of ${unit.id}`);
         if (rest.length) inParts += 1;
       }
-      const least = { aseg: 3, nextbrain: 25, learning: 0 }[detail]!;
+      const least = { aseg: 2, nextbrain: 25, learning: 0 }[detail]!;
       assert.ok(inParts >= least, `${detail}: ${inParts} units drawn in parts`);
+      const callosum = brain.layers
+        .get(detail)!
+        .meshes.filter((mesh) =>
+          labelOf(brain.regions.get(mesh.userData['region_id'] as string)!)!.name.startsWith(
+            'Corpus callosum',
+          ),
+        );
+      assert.equal(callosum.length, 5, `${detail}: callosal segments`);
+      for (const mesh of callosum) {
+        close(
+          drawnShift(mesh),
+          drawnShift(callosum[0]!),
+          `${detail}: ${mesh.userData['region_id']}`,
+        );
+      }
       const [left] = shiftsOf('learning:left:thalamus');
       const [right] = shiftsOf('learning:right:thalamus');
       if (left && right) {

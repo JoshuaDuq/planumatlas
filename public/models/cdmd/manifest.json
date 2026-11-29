@@ -3402,7 +3402,7 @@
       "id": "nextbrain",
       "label": "NextBrain histological atlas",
       "file": "nextbrain.glb",
-      "region_count": 323,
+      "region_count": 327,
       "voxel_to_surface_ras_mm": [
         [
           0.4000000059604645,
@@ -3445,7 +3445,7 @@
       "id": "learning",
       "label": "Learning anatomy",
       "file": "learning.glb",
-      "region_count": 106,
+      "region_count": 110,
       "source_grids": {
         "nextbrain": {
           "voxel_to_surface_ras_mm": [
@@ -84038,84 +84038,340 @@
       ]
     },
     {
-      "id": "learning:corpus-callosum",
+      "id": "learning:corpus-callosum-anterior",
       "atlas": "learning",
       "kind": "structure",
       "hemisphere": "midline",
-      "label": "Corpus callosum \u00b7 midline",
-      "source_name": "Corpus callosum",
+      "label": "Corpus callosum, anterior \u00b7 midline",
+      "source_name": "Corpus callosum, anterior",
       "source_label_id": null,
       "source_atlas": "aseg",
       "source_label_ids": [
-        251,
-        252,
-        253,
-        254,
         255
       ],
       "constituent_regions": [
-        "aseg:midline:251",
-        "aseg:midline:252",
-        "aseg:midline:253",
-        "aseg:midline:254",
         "aseg:midline:255"
       ],
       "display_names": {
-        "en": "Corpus callosum",
-        "fr": "Corps calleux"
+        "en": "Corpus callosum, anterior",
+        "fr": "Corps calleux, ant\u00e9rieur"
       },
       "system_names": {
         "en": "White matter pathways",
         "fr": "Voies de substance blanche"
       },
       "notes": {
-        "en": "Combines FreeSurfer\u2019s five corpus callosum labels. This is segmented tissue, not a reconstruction of individual callosal fibres.",
-        "fr": "R\u00e9unit les cinq \u00e9tiquettes du corps calleux de FreeSurfer. Il s\u2019agit de tissu segment\u00e9, et non d\u2019une reconstruction des fibres calleuses individuelles."
+        "en": "FreeSurfer cuts the corpus callosum into five equal lengths along its long axis. These cuts do not follow the borders of the rostrum, genu, body, isthmus and splenium. This is segmented tissue, not a reconstruction of callosal fibres.",
+        "fr": "FreeSurfer d\u00e9coupe le corps calleux en cinq longueurs \u00e9gales selon son grand axe. Ces coupes ne suivent pas les limites du rostre, du genou, du tronc, de l\u2019isthme et du spl\u00e9nium. Il s\u2019agit de tissu segment\u00e9, et non d\u2019une reconstruction des fibres calleuses."
       },
       "also_drawn_in": [
         "nextbrain"
       ],
       "display_color": [
-        214,
-        197,
-        160
+        230,
+        216,
+        186
       ],
-      "voxel_count": 3222,
+      "voxel_count": 894,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 3222.0,
-      "display_maximum_displacement_mm": 0.46882892399285586,
-      "vertex_count": 3000,
-      "triangle_count": 6004,
-      "surface_area_mm2": 2336.737315457034,
+      "segmentation_volume_mm3": 894.0,
+      "display_maximum_displacement_mm": 0.45916016728637743,
+      "vertex_count": 932,
+      "triangle_count": 1868,
+      "surface_area_mm2": 690.3874190160302,
       "centroid_ras_mm": [
-        0.17442582247051522,
-        -3.9245810055865924,
-        36.24953445065177
+        1.5492170022371365,
+        22.604026845637584,
+        35.89485458612975
       ],
       "anchor_ras_mm": [
-        -1.0,
-        -4.0,
+        2.0,
+        23.0,
         36.0
       ],
       "territories": [
         {
           "territory": "medial-lenticulostriate",
-          "fraction": 0.4941030415890751
-        },
-        {
-          "territory": "pca-occipital",
-          "fraction": 0.21787709497206703
+          "fraction": 0.843400447427293
         },
         {
           "territory": "aca",
-          "fraction": 0.1021104903786468
+          "fraction": 0.058165548098434
+        },
+        {
+          "territory": "mca-frontal",
+          "fraction": 0.01901565995525727
         }
       ],
-      "territory_unassigned": 0.17970204841713222
+      "territory_unassigned": 0.07941834451901567
+    },
+    {
+      "id": "learning:corpus-callosum-mid-anterior",
+      "atlas": "learning",
+      "kind": "structure",
+      "hemisphere": "midline",
+      "label": "Corpus callosum, mid-anterior \u00b7 midline",
+      "source_name": "Corpus callosum, mid-anterior",
+      "source_label_id": null,
+      "source_atlas": "aseg",
+      "source_label_ids": [
+        254
+      ],
+      "constituent_regions": [
+        "aseg:midline:254"
+      ],
+      "display_names": {
+        "en": "Corpus callosum, mid-anterior",
+        "fr": "Corps calleux, m\u00e9dio-ant\u00e9rieur"
+      },
+      "system_names": {
+        "en": "White matter pathways",
+        "fr": "Voies de substance blanche"
+      },
+      "notes": {
+        "en": "FreeSurfer cuts the corpus callosum into five equal lengths along its long axis. These cuts do not follow the borders of the rostrum, genu, body, isthmus and splenium. This is segmented tissue, not a reconstruction of callosal fibres.",
+        "fr": "FreeSurfer d\u00e9coupe le corps calleux en cinq longueurs \u00e9gales selon son grand axe. Ces coupes ne suivent pas les limites du rostre, du genou, du tronc, de l\u2019isthme et du spl\u00e9nium. Il s\u2019agit de tissu segment\u00e9, et non d\u2019une reconstruction des fibres calleuses."
+      },
+      "also_drawn_in": [
+        "nextbrain"
+      ],
+      "display_color": [
+        218,
+        202,
+        166
+      ],
+      "voxel_count": 443,
+      "voxel_size_mm": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "segmentation_volume_mm3": 443.0,
+      "display_maximum_displacement_mm": 0.44851970516711415,
+      "vertex_count": 454,
+      "triangle_count": 904,
+      "surface_area_mm2": 354.05914127721576,
+      "centroid_ras_mm": [
+        1.5011286681715577,
+        9.607223476297968,
+        44.081264108352144
+      ],
+      "anchor_ras_mm": [
+        2.0,
+        10.0,
+        44.0
+      ],
+      "territories": [
+        {
+          "territory": "medial-lenticulostriate",
+          "fraction": 0.7968397291196389
+        }
+      ],
+      "territory_unassigned": 0.20316027088036118
+    },
+    {
+      "id": "learning:corpus-callosum-central",
+      "atlas": "learning",
+      "kind": "structure",
+      "hemisphere": "midline",
+      "label": "Corpus callosum, central \u00b7 midline",
+      "source_name": "Corpus callosum, central",
+      "source_label_id": null,
+      "source_atlas": "aseg",
+      "source_label_ids": [
+        253
+      ],
+      "constituent_regions": [
+        "aseg:midline:253"
+      ],
+      "display_names": {
+        "en": "Corpus callosum, central",
+        "fr": "Corps calleux, central"
+      },
+      "system_names": {
+        "en": "White matter pathways",
+        "fr": "Voies de substance blanche"
+      },
+      "notes": {
+        "en": "FreeSurfer cuts the corpus callosum into five equal lengths along its long axis. These cuts do not follow the borders of the rostrum, genu, body, isthmus and splenium. This is segmented tissue, not a reconstruction of callosal fibres.",
+        "fr": "FreeSurfer d\u00e9coupe le corps calleux en cinq longueurs \u00e9gales selon son grand axe. Ces coupes ne suivent pas les limites du rostre, du genou, du tronc, de l\u2019isthme et du spl\u00e9nium. Il s\u2019agit de tissu segment\u00e9, et non d\u2019une reconstruction des fibres calleuses."
+      },
+      "also_drawn_in": [
+        "nextbrain"
+      ],
+      "display_color": [
+        204,
+        186,
+        148
+      ],
+      "voxel_count": 493,
+      "voxel_size_mm": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "segmentation_volume_mm3": 493.0,
+      "display_maximum_displacement_mm": 0.46882892399272597,
+      "vertex_count": 652,
+      "triangle_count": 1300,
+      "surface_area_mm2": 508.0057621704298,
+      "centroid_ras_mm": [
+        0.40162271805273836,
+        -3.709939148073022,
+        41.32048681541582
+      ],
+      "anchor_ras_mm": [
+        0.0,
+        -4.0,
+        41.0
+      ],
+      "territories": [
+        {
+          "territory": "medial-lenticulostriate",
+          "fraction": 0.5354969574036511
+        }
+      ],
+      "territory_unassigned": 0.45841784989858014
+    },
+    {
+      "id": "learning:corpus-callosum-mid-posterior",
+      "atlas": "learning",
+      "kind": "structure",
+      "hemisphere": "midline",
+      "label": "Corpus callosum, mid-posterior \u00b7 midline",
+      "source_name": "Corpus callosum, mid-posterior",
+      "source_label_id": null,
+      "source_atlas": "aseg",
+      "source_label_ids": [
+        252
+      ],
+      "constituent_regions": [
+        "aseg:midline:252"
+      ],
+      "display_names": {
+        "en": "Corpus callosum, mid-posterior",
+        "fr": "Corps calleux, m\u00e9dio-post\u00e9rieur"
+      },
+      "system_names": {
+        "en": "White matter pathways",
+        "fr": "Voies de substance blanche"
+      },
+      "notes": {
+        "en": "FreeSurfer cuts the corpus callosum into five equal lengths along its long axis. These cuts do not follow the borders of the rostrum, genu, body, isthmus and splenium. This is segmented tissue, not a reconstruction of callosal fibres.",
+        "fr": "FreeSurfer d\u00e9coupe le corps calleux en cinq longueurs \u00e9gales selon son grand axe. Ces coupes ne suivent pas les limites du rostre, du genou, du tronc, de l\u2019isthme et du spl\u00e9nium. Il s\u2019agit de tissu segment\u00e9, et non d\u2019une reconstruction des fibres calleuses."
+      },
+      "also_drawn_in": [
+        "nextbrain"
+      ],
+      "display_color": [
+        189,
+        170,
+        132
+      ],
+      "voxel_count": 486,
+      "voxel_size_mm": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "segmentation_volume_mm3": 486.0,
+      "display_maximum_displacement_mm": 0.4657078107232418,
+      "vertex_count": 542,
+      "triangle_count": 1080,
+      "surface_area_mm2": 405.66918417850457,
+      "centroid_ras_mm": [
+        -0.5164609053497943,
+        -17.347736625514404,
+        37.49794238683128
+      ],
+      "anchor_ras_mm": [
+        -1.0,
+        -17.0,
+        37.0
+      ],
+      "territories": [
+        {
+          "territory": "medial-lenticulostriate",
+          "fraction": 0.4547325102880658
+        },
+        {
+          "territory": "aca",
+          "fraction": 0.2366255144032922
+        }
+      ],
+      "territory_unassigned": 0.3045267489711934
+    },
+    {
+      "id": "learning:corpus-callosum-posterior",
+      "atlas": "learning",
+      "kind": "structure",
+      "hemisphere": "midline",
+      "label": "Corpus callosum, posterior \u00b7 midline",
+      "source_name": "Corpus callosum, posterior",
+      "source_label_id": null,
+      "source_atlas": "aseg",
+      "source_label_ids": [
+        251
+      ],
+      "constituent_regions": [
+        "aseg:midline:251"
+      ],
+      "display_names": {
+        "en": "Corpus callosum, posterior",
+        "fr": "Corps calleux, post\u00e9rieur"
+      },
+      "system_names": {
+        "en": "White matter pathways",
+        "fr": "Voies de substance blanche"
+      },
+      "notes": {
+        "en": "FreeSurfer cuts the corpus callosum into five equal lengths along its long axis. These cuts do not follow the borders of the rostrum, genu, body, isthmus and splenium. This is segmented tissue, not a reconstruction of callosal fibres.",
+        "fr": "FreeSurfer d\u00e9coupe le corps calleux en cinq longueurs \u00e9gales selon son grand axe. Ces coupes ne suivent pas les limites du rostre, du genou, du tronc, de l\u2019isthme et du spl\u00e9nium. Il s\u2019agit de tissu segment\u00e9, et non d\u2019une reconstruction des fibres calleuses."
+      },
+      "also_drawn_in": [
+        "nextbrain"
+      ],
+      "display_color": [
+        173,
+        153,
+        116
+      ],
+      "voxel_count": 906,
+      "voxel_size_mm": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "segmentation_volume_mm3": 906.0,
+      "display_maximum_displacement_mm": 0.46523196240405595,
+      "vertex_count": 732,
+      "triangle_count": 1460,
+      "surface_area_mm2": 597.0824459068372,
+      "centroid_ras_mm": [
+        -1.5838852097130243,
+        -29.634657836644593,
+        29.341059602649008
+      ],
+      "anchor_ras_mm": [
+        -2.0,
+        -30.0,
+        29.0
+      ],
+      "territories": [
+        {
+          "territory": "pca-occipital",
+          "fraction": 0.7726269315673289
+        },
+        {
+          "territory": "aca",
+          "fraction": 0.17880794701986755
+        }
+      ],
+      "territory_unassigned": 0.04856512141280353
     },
     {
       "id": "learning:lobules-i-iv-left",

@@ -102,7 +102,7 @@ A cut under this colour samples `tissues-arterial.volume` ([which labels a cut s
 | `test_every_territory_region_is_on_its_own_side_and_in_the_cut_labels` | 30 regions, each on its side | Passes |
 | `network-colors.test.ts` | Territory index past the palette fails | Passes |
 
-The first four rows are the acceptance checks, as measured on CDMD and recorded in `arterial-registration.json`. `arterial_territories.validate` reports 1,612 regions with shares and 345 small structures named (`arterial_territories` in `validation.json`).
+The first four rows are the acceptance checks, as measured on CDMD and recorded in `arterial-registration.json`. `arterial_territories.validate` reports 1,616 regions with shares and 345 small structures named (`arterial_territories` in `validation.json`).
 
 `test_the_published_deep_structures_fall_in_their_textbook_territories` reads the published manifest. It requires the largest territory of the putamen to be the lateral lenticulostriate, that of the thalamus the posterior choroidal and thalamoperforating, and that of the hippocampus the anterior choroidal and thalamoperforating. It requires > 95% of the left cerebellar cortex to lie in the cerebellar arteries' territories, and the fluid spaces to carry no share. It also requires the teaching set's caudal medulla to have shares of its own that reach no thalamoperforating territory. On CDMD the largest territory holds 86.8% of the left putamen, 94.3% of the left thalamus and 56.7% of the left hippocampus, and the cerebellar arteries hold 97.9% of the left cerebellar cortex.
 
