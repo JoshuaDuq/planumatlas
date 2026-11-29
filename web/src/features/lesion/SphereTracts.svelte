@@ -45,6 +45,7 @@
       | 'tractsCaveat'
     >;
   } = $props();
+  const uid = $props.id();
 
   const counted = $derived(lesion.counted);
   const tracts = $derived(counted.status === 'ready' ? tractRows(counted.crossings) : null);
@@ -98,7 +99,7 @@
           type="button"
           class="lesion-tract"
           aria-pressed={lesion.selectedTract === bundle.id}
-          aria-description={copy.showTract(bundleName(bundle.id), grouped(bundle.crossing))}
+          aria-describedby="{uid}-{bundle.id}"
           onclick={() =>
             lesion.selectedTract === bundle.id ? lesion.clearTract() : lesion.showTract(bundle.id)}
         >
@@ -111,6 +112,9 @@
           <Swatch kind="bar" share={bundle.share} />
           <span class="measure">{sharePercent(bundle.share, lang)}</span>
         </button>
+        <span id="{uid}-{bundle.id}" hidden>
+          {copy.showTract(bundleName(bundle.id), grouped(bundle.crossing))}
+        </span>
       </li>
     {/each}
   </ul>

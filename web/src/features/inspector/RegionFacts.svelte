@@ -40,14 +40,14 @@
   const ABSENT = '—';
   let open = $state(false);
   let thicknessCell = $state<HTMLElement>();
-  const state = $derived(thickness?.state);
-  const errorCode = $derived(state?.status === 'error' ? codeOf(state.error) : null);
+  const download = $derived(thickness?.state);
+  const errorCode = $derived(download?.status === 'error' ? codeOf(download.error) : null);
   $effect(() => {
     if (open) thickness?.load();
   });
   const thicknessText = $derived.by(() => {
-    if (state?.status !== 'ready') return ABSENT;
-    const measured = state.data.get(region.id);
+    if (download?.status !== 'ready') return ABSENT;
+    const measured = download.data.get(region.id);
     return measured
       ? `${decimal(measured.mean, 2, lang)} ± ${withUnit(decimal(measured.sd, 2, lang), 'mm', lang)}`
       : ABSENT;
@@ -77,8 +77,8 @@
         <dt>{copy.meanThickness}</dt>
         <dd class="measure" tabindex="-1" bind:this={thicknessCell}>
           <span role="status">
-            {#if state?.status === 'ready'}{@render value(thicknessText)}
-            {:else if state?.status === 'error'}{errorCode === 'asset-updated'
+            {#if download?.status === 'ready'}{@render value(thicknessText)}
+            {:else if download?.status === 'error'}{errorCode === 'asset-updated'
                 ? t(lang, 'errors').updated
                 : copy.thicknessFailed}
             {:else}{copy.thicknessLoading}{/if}

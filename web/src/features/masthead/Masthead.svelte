@@ -119,7 +119,7 @@
   onDestroy(copier.dispose);
   let manualOpen = $state(false);
   let manualText = $state('');
-  let field: HTMLTextAreaElement;
+  let field = $state<HTMLTextAreaElement>();
   function shareTrigger() {
     const trigger = document.querySelector<HTMLElement>('.copy-link-button');
     return trigger?.checkVisibility() ? trigger : settingsButton();
@@ -131,8 +131,8 @@
       manualText = content;
       manualOpen = true;
       await tick();
-      field.focus();
-      field.select();
+      field?.focus();
+      field?.select();
     }
   }
   const copyLink = () => copy('link', currentLink());
