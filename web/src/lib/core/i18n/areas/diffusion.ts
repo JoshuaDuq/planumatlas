@@ -1,9 +1,9 @@
 import { grouped } from '../../format.ts';
 
 export const en = {
-  // The status bar's count, as other tabs count the regions drawn.
-  bundlesDrawn: (drawn: number, total: number) =>
-    `${drawn} of ${total} tract ${total === 1 ? 'bundle' : 'bundles'} drawn`,
+  // The checked bundles count even when the minimum length filters every streamline.
+  bundlesDrawn: (selected: number, total: number) =>
+    `${selected} of ${total} tract ${total === 1 ? 'bundle' : 'bundles'} selected`,
   classes: {
     association: 'Association tracts',
     projection: 'Projection tracts',
@@ -43,7 +43,7 @@ export const en = {
     shown === total
       ? `${grouped(total)} ${total === 1 ? 'streamline' : 'streamlines'}`
       : `${grouped(shown)} of ${grouped(total)} streamlines`,
-  drawnHeading: 'Drawn bundles',
+  drawnHeading: 'Selected bundles',
   drawnMore: (count: number) => `and ${grouped(count)} more`,
   mean: 'mean',
   range: 'range',
@@ -68,8 +68,8 @@ export const en = {
 };
 
 export const fr: typeof en = {
-  bundlesDrawn: (drawn: number, total: number) =>
-    `${drawn} ${drawn > 1 ? 'faisceaux tracés' : 'faisceau tracé'} sur ${total}`,
+  bundlesDrawn: (selected: number, total: number) =>
+    `${selected} ${selected > 1 ? 'faisceaux sélectionnés' : 'faisceau sélectionné'} sur ${total}`,
   classes: {
     association: 'Faisceaux d’association',
     projection: 'Faisceaux de projection',
@@ -107,7 +107,7 @@ export const fr: typeof en = {
     shown === total
       ? `${grouped(total)} ${total === 1 ? 'trajectoire' : 'trajectoires'}`
       : `${grouped(shown)} sur ${grouped(total)} trajectoires`,
-  drawnHeading: 'Faisceaux tracés',
+  drawnHeading: 'Faisceaux sélectionnés',
   drawnMore: (count: number) => `et ${grouped(count)} de plus`,
   mean: 'moyenne',
   range: 'étendue',
