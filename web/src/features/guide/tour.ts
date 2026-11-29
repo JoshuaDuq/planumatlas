@@ -45,13 +45,15 @@ const DONE_MS = 700;
  * so it goes; the control keeps its ring.
  */
 function clearPanels(card: HTMLElement) {
-  const { left, top, width, height } = placedBox(card);
+  const box = placedBox(card);
+  const { left, top, width, height } = box;
   const c = { left, right: left + width, top, bottom: top + height };
   // The panels stack in one column over the dock: the card clears them as one.
   const shown = [...document.querySelectorAll(STAGE_PANELS)]
     .filter((panel) => panel.getClientRects().length)
     .map((panel) => panel.getBoundingClientRect());
-  let next = '';
+  let nextLeft = left;
+  let nextTop = top;
   if (shown.length) {
     const m = {
       left: Math.min(...shown.map((r) => r.left)),
@@ -60,20 +62,21 @@ function clearPanels(card: HTMLElement) {
       bottom: Math.max(...shown.map((r) => r.bottom)),
     };
     if (c.right > m.left && c.left < m.right && c.bottom > m.top && c.top < m.bottom) {
-      const right = m.right + PANEL_GAP - c.left;
-      next =
-        c.right + right <= innerWidth - PANEL_GAP
-          ? `${right}px 0`
-          : `0 ${m.top - PANEL_GAP - c.bottom}px`;
+      if (m.right + PANEL_GAP + width <= innerWidth - PANEL_GAP) nextLeft = m.right + PANEL_GAP;
+      else nextTop = m.top - PANEL_GAP - height;
     }
   }
-  setAside(card, next);
+  setAside(card, box, nextLeft, nextTop);
 }
 
-const setAside = (card: HTMLElement, translate: string) => {
+/** Keep both ends of the card within reach when the preferred seat has too little room. */
+function setAside(card: HTMLElement, box: ReturnType<typeof placedBox>, left: number, top: number) {
+  const x = Math.max(PANEL_GAP, Math.min(left, innerWidth - PANEL_GAP - box.width)) - box.left;
+  const y = Math.max(PANEL_GAP, Math.min(top, innerHeight - PANEL_GAP - box.height)) - box.top;
+  const translate = Math.abs(x) < 0.01 && Math.abs(y) < 0.01 ? '' : `${x}px ${y}px`;
   if (card.style.translate !== translate) card.style.translate = translate;
   card.toggleAttribute('data-aside', translate !== '');
-};
+}
 
 /** Where driver.js placed the card: its box less the step it is part-way through. */
 function placedBox(card: HTMLElement) {
@@ -98,7 +101,7 @@ function placeAtSeat(card: HTMLElement, at: Seat, selector?: string) {
   const c = placedBox(card);
   const tabs = at === 'underTabs' && document.querySelector(selector!)?.getBoundingClientRect();
   if (tabs && tabs.bottom + 2 * PANEL_GAP + c.height <= innerHeight) {
-    setAside(card, `0 ${tabs.bottom + PANEL_GAP - c.top}px`);
+    setAside(card, c, c.left, tabs.bottom + PANEL_GAP);
     return;
   }
   const top = dockTop();
@@ -111,11 +114,11 @@ function placeAtSeat(card: HTMLElement, at: Seat, selector?: string) {
     let left = stage.right - PANEL_GAP - c.width;
     if (pointed && left < pointed.right + PANEL_GAP && cardTop < pointed.bottom)
       left = Math.max(stage.left + PANEL_GAP, pointed.left - PANEL_GAP - c.width);
-    setAside(card, `${left - c.left}px ${cardTop - c.top}px`);
+    setAside(card, c, left, cardTop);
     return;
   }
   if (at === 'stageTop') {
-    setAside(card, `0 ${stage.top + PANEL_GAP - c.top}px`);
+    setAside(card, c, c.left, stage.top + PANEL_GAP);
     return;
   }
   // A card narrower than the stage is kept inside it; a phone's spans it as driver.js put it.
@@ -123,7 +126,7 @@ function placeAtSeat(card: HTMLElement, at: Seat, selector?: string) {
     c.width + 2 * PANEL_GAP <= stage.width
       ? Math.max(stage.left + PANEL_GAP, Math.min(c.left, stage.right - PANEL_GAP - c.width))
       : c.left;
-  setAside(card, `${left - c.left}px ${top - PANEL_GAP - c.height - c.top}px`);
+  setAside(card, c, left, top - PANEL_GAP - c.height);
 }
 
 /**
@@ -148,7 +151,7 @@ function placeInStage(card: HTMLElement) {
   const c = placedBox(card);
   const left = stage.right - PANEL_GAP - c.width;
   const top = stage.top + (stage.height - c.height) / 2;
-  setAside(card, `${left - c.left}px ${top - c.top}px`);
+  setAside(card, c, left, top);
 }
 /**
  * Where a card sits rather than over the anatomy: a phone's, or one beside the docked MRI. A phone's
@@ -682,6 +685,12 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
     placing ||= requestAnimationFrame(() => {
       placing = 0;
       if (!card?.isConnected) return;
+      const fillsHeight = card.offsetHeight >= innerHeight - 2 * PANEL_GAP;
+      card.toggleAttribute('data-scrollable', fillsHeight && card.scrollHeight > card.clientHeight);
+      if (card.hasAttribute('data-scrollable')) {
+        const footer = card.querySelector<HTMLElement>('.driver-popover-footer')!;
+        card.style.scrollPaddingBottom = `${footer.offsetHeight + PANEL_GAP}px`;
+      } else card.style.removeProperty('scroll-padding-bottom');
       const index = tour.getActiveIndex() ?? -1;
       // Once picked, a card stays put and gives its band back: on a phone a second pick raises the
       // sheet, which would otherwise carry the card up over the anatomy and squeeze it under the card.
@@ -694,10 +703,10 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
       if (phone || seats[index]?.at) reserve({ right: 0, bottom: picked ? 0 : bottomBand(card) });
       if (card.hasAttribute(ENTERING)) {
         // Read once so the first seat is taken without the transition, then shown; a hidden card
-        // cannot hold focus, so Next takes it here.
+        // cannot hold focus. Next stays in view even when the reader scrolls the description.
         void getComputedStyle(card).translate;
         card.removeAttribute(ENTERING);
-        card.querySelector<HTMLElement>('.driver-popover-next-btn')?.focus();
+        card.querySelector<HTMLElement>('.driver-popover-next-btn')?.focus({ preventScroll: true });
       }
     });
   };
