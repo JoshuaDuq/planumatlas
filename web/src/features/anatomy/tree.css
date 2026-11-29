@@ -143,7 +143,8 @@
     --chevron-turn: 90deg;
     color: var(--text-secondary);
   }
-  .group-count {
+  /* Scoped: the Functions and Circuits lists have their own .group-count, which ends on its column head. */
+  .anatomy-tree .group-count {
     flex: none;
     padding-inline-end: var(--space-1);
     color: var(--text-tertiary);
@@ -398,7 +399,7 @@
       container-type: inline-size;
     }
     @container (max-width: 140px) {
-      .group-count {
+      .anatomy-tree .group-count {
         display: none;
       }
     }
