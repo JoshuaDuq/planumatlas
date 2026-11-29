@@ -5,8 +5,8 @@
 -->
 <script lang="ts">
   import { tick } from 'svelte';
-  import { UNSTATED } from '../../lib/core/coordinates/spaces.ts';
-  import { t } from '../../lib/core/i18n/index.ts';
+  import { nativeSpace, UNSTATED } from '../../lib/core/coordinates/spaces.ts';
+  import { t, templateCopy } from '../../lib/core/i18n/index.ts';
   import { mapFileReason } from '../../lib/core/user-map/map-file-error.ts';
   import type { UserMapStore } from '../../lib/state/user-map.svelte.ts';
   import type { CoordinateSpaces, Language } from '../../lib/types/index.ts';
@@ -117,7 +117,7 @@
         askThreshold={readInto === layer.slot}
       />
     {/key}
-    <p class="hint">{copy.caveat}</p>
+    <p class="hint">{nativeSpace(spaces) ? templateCopy(lang).overlay.source : copy.caveat}</p>
     {#if choices.length > 1}<p class="hint">{copy.hues}</p>{/if}
   {:else}
     {#if choices.length < 2}<p class="hint intro">{copy.intro}</p>{/if}
@@ -178,6 +178,9 @@
 
 <style>
   @layer features {
+    .overlay {
+      --danger: var(--overlay-danger);
+    }
     .hint,
     .error {
       margin: var(--space-2) 0 0;

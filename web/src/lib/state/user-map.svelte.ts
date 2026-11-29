@@ -331,6 +331,11 @@ function createMapLayer({
     get clusters() {
       return clusters;
     },
+    retryClusters() {
+      if (clusters.status !== 'error') return;
+      clusters = { status: 'idle' };
+      tabulate();
+    },
     get statistic() {
       return statistic;
     },
