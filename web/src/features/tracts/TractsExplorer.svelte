@@ -113,6 +113,7 @@
   let root = $state<HTMLElement>();
   let searchInput = $state<HTMLInputElement>();
   let retryButton = $state<HTMLButtonElement>();
+  let listBody: HTMLDivElement;
   let query = $state('');
   let busy = $state(false);
   let failure = $state<{ error: unknown } | null>(null);
@@ -197,12 +198,14 @@
   async function load(
     action: () => Promise<void>,
     repeat?: () => Promise<unknown>,
+    returnAfterRetry?: HTMLElement,
   ): Promise<boolean> {
     if (runner.busy) return false;
     const focused =
       root?.contains(document.activeElement) && document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
+    const restoreTo = focused === retryButton && returnAfterRetry ? returnAfterRetry : focused;
     running = runner.run(action, {
       onStart() {
         busy = true;
@@ -220,7 +223,15 @@
     });
     const ok = await running;
     await tick();
-    restoreFocus(focused);
+    restoreFocus(restoreTo);
+    if (
+      ok &&
+      returnAfterRetry &&
+      restoreTo === returnAfterRetry &&
+      document.activeElement === returnAfterRetry
+    ) {
+      returnAfterRetry.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
     return ok;
   }
 
@@ -237,25 +248,53 @@
     refresh();
   }
 
-  function toggle(id: string, wanted: boolean) {
+  function toggle(id: string, wanted: boolean, opener: HTMLInputElement) {
     onTick();
     if (tracts.hasBundle(id)) {
       control(() => tracts.setVisible(id, wanted));
       return;
     }
     // Only a checked key can ask for a bundle that is not loaded yet.
-    pending.add(id);
-    const name = catalog.bundles.find((bundle) => bundle.id === id)!.name[lang];
-    void load(() => tracts.loadBundle(id)).then((ok) => {
-      pending.delete(id);
-      if (ok && !destroyed) announce(text.loaded(name));
-    });
+    void loadSide(id, opener);
   }
 
   let rowRequest = 0;
   $effect(() => {
     if (!active || !listVisible) rowRequest++;
   });
+
+  function exposeRetry(opener: HTMLElement) {
+    const focus = document.activeElement;
+    if (!retryButton || (focus !== opener && focus !== retryButton && focus !== document.body))
+      return;
+    retryButton.focus({ preventScroll: true });
+    listBody.scrollTop = Math.max(
+      0,
+      retryButton.offsetTop + retryButton.offsetHeight - listBody.clientHeight,
+    );
+  }
+
+  async function loadSide(id: string, opener: HTMLInputElement) {
+    const request = ++rowRequest;
+    const ok = await load(
+      async () => {
+        pending.add(id);
+        try {
+          await tracts.loadBundle(id);
+        } finally {
+          pending.delete(id);
+        }
+      },
+      () => loadSide(id, opener),
+      opener,
+    );
+    if (destroyed || !active || !listVisible || request !== rowRequest || !takesFocus(opener))
+      return;
+    if (ok) {
+      const name = catalog.bundles.find((bundle) => bundle.id === id)!.name[lang];
+      announce(text.loaded(name));
+    } else exposeRetry(opener);
+  }
 
   /** A tract's profile opens with the tract drawn, beside what is already ticked. */
   async function openRow(key: string, opener: HTMLButtonElement) {
@@ -283,20 +322,7 @@
         () => openRow(key, opener),
       );
       if (!ok) {
-        const focus = document.activeElement;
-        if (
-          stillHere() &&
-          retryButton &&
-          (focus === opener || focus === retryButton || focus === document.body)
-        ) {
-          retryButton.focus({ preventScroll: true });
-          // The message comes first in the list. Expose it together with Retry where both fit.
-          const scroller = retryButton.parentElement!;
-          scroller.scrollTop = Math.max(
-            0,
-            retryButton.offsetTop + retryButton.offsetHeight - scroller.clientHeight,
-          );
-        }
+        if (stillHere()) exposeRetry(opener);
         return;
       }
     }
@@ -455,18 +481,22 @@
     </div>
   </div>
 
-  <div class="body">
+  <div class="body" bind:this={listBody}>
     <h3 class="visually-hidden">{dataset.dataset}</h3>
     <div class="status" class:idle={failure} class:visually-hidden={ready && !busy && !failure}>
       <StatusLine text={statusText} />
     </div>
-    {#if failure && errorCode}
-      <p class="status alert" role="alert">{diffusionError(lang, errorCode)}</p>
-    {/if}
-    {#if showRetry}
-      <button bind:this={retryButton} type="button" class="retry" onclick={retry}>
-        {updated ? t(lang, 'errors').reload : text.tryAgain}
-      </button>
+    {#if failure}
+      <div class="recovery">
+        {#if errorCode}
+          <p class="status alert" role="alert">{diffusionError(lang, errorCode)}</p>
+        {/if}
+        {#if showRetry}
+          <button bind:this={retryButton} type="button" class="retry" onclick={retry}>
+            {updated ? t(lang, 'errors').reload : text.tryAgain}
+          </button>
+        {/if}
+      </div>
     {/if}
 
     <fieldset disabled={busy || !ready}>
@@ -700,6 +730,22 @@
     }
     .retry {
       margin: var(--space-2) var(--panel-inset) 0;
+    }
+    @media (max-height: 480px) and (orientation: landscape) {
+      .recovery {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+        padding: var(--space-1) var(--panel-inset);
+      }
+      .recovery .alert {
+        padding: 0;
+      }
+      .recovery .retry {
+        flex: none;
+        margin: 0;
+      }
     }
     fieldset {
       min-width: 0;
