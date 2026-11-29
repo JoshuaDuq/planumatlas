@@ -50,7 +50,7 @@ export interface ReadingPlace {
   scrollTop: number;
 }
 
-type SelectOptions = { frame?: boolean; picked?: boolean };
+type SelectOptions = { frame?: boolean; picked?: boolean; fromQuery?: string };
 
 /**
  * The selection, the dissection and the display commands over the engine and the stores. `commands`
@@ -150,14 +150,23 @@ export function createAnatomyCommands(
       void selectDownloaded(id!, options);
       return;
     }
+    selectionIntent++;
     selectNow(id, options);
+  }
+
+  // An immediate pick can overtake a download without cancelling an unrelated scene command.
+  let selectionIntent = 0;
+  function beginSelection() {
+    const mine = ++selectionIntent;
+    const sceneCurrent = commands.begin();
+    return () => mine === selectionIntent && sceneCurrent();
   }
 
   /** A region of a supplemental layer is drawn, and so selected, once its layer has downloaded. */
   async function selectDownloaded(id: string, options: SelectOptions) {
-    const current = commands.begin();
+    const current = beginSelection();
     try {
-      if (await commands.loadSupplemental([id], current)) selectNow(id, options);
+      if ((await commands.loadSupplemental([id], current)) && current()) selectNow(id, options);
     } catch (error) {
       commands.failIfCurrent(current, 'region', error, undefined, () => {
         void selectDownloaded(id, options);
@@ -165,7 +174,10 @@ export function createAnatomyCommands(
     }
   }
 
-  function selectNow(id: string | null, { frame = false, picked = false }: SelectOptions) {
+  function selectNow(
+    id: string | null,
+    { frame = false, picked = false, fromQuery }: SelectOptions,
+  ) {
     const same = id !== null && id === engineState.model.selectedRegion?.id;
     if (!same && session.state.notice?.focusRegion) session.notify(null);
     // Any other choice ends a stage click's offer for good.
@@ -174,6 +186,8 @@ export function createAnatomyCommands(
     // What is open and where the detail stands now are not the reader's doing in the new region.
     if (!same) ui.markReadingPlace();
     if (id === null) return;
+    commands.succeeded('region');
+    if (fromQuery && session.state.query === fromQuery) session.setQuery('');
     revealInTree(id);
     if (picked && !same) ui.showDetailInPlace();
     else {
@@ -342,7 +356,7 @@ export function createAnatomyCommands(
     ] as Vec3;
   }
 
-  /** Undo whatever is hiding a region, then select it; false once a later command took over. */
+  /** Undo whatever is hiding a region; false once a later command took over. */
   async function reveal(
     reason: HiddenReason,
     id: string,
@@ -355,7 +369,8 @@ export function createAnatomyCommands(
       model.setCortexOpacity(1);
     }
     if (reason === 'internal-hidden') model.setInternalVisible(true);
-    if (reason === 'spinal-cord-hidden') await commands.showSpinalCord(true, current);
+    if (reason === 'spinal-cord-hidden' && !(await commands.showSpinalCord(true, current)))
+      return false;
     if (reason === 'hemisphere') model.setHemisphere('both');
     if (reason === 'isolated') model.clearIsolation();
     // A cut-only region is nowhere until a plane exists. Coronal is the
@@ -393,7 +408,6 @@ export function createAnatomyCommands(
       if (next === reason) throw new Error(`Cannot reveal ${id}: ${next}`);
       return reveal(next!, id, current);
     }
-    selectRegion(id);
     return true;
   }
 
@@ -403,13 +417,13 @@ export function createAnatomyCommands(
    * The navigator's way to show a region that is not on screen, and frame it once it is. What the
    * reveal changed of the reader's own settings is said, with the way back.
    */
-  async function revealRegion(reason: HiddenReason, id: string) {
-    const current = commands.begin();
+  async function revealRegion(reason: HiddenReason, id: string, fromQuery?: string) {
+    const current = beginSelection();
     const scene = reader.capture();
     const before = settingsNow();
     try {
-      if (!(await reveal(reason, id, current)) || !id) return;
-      commands.succeeded('region');
+      if (!(await reveal(reason, id, current)) || !current() || !id) return;
+      selectNow(id, { fromQuery });
       // What the reveal changed is said; its Restore is the location bar's while the region is in
       // front, so the notice does not offer it a second time.
       const said = revealNotice(session.state.lang, before, settingsNow());
@@ -420,7 +434,7 @@ export function createAnatomyCommands(
       focusSelection({ named: true });
     } catch (error) {
       commands.failIfCurrent(current, 'region', error, undefined, () => {
-        void revealRegion(reason, id);
+        void revealRegion(reason, id, fromQuery);
       });
     }
   }

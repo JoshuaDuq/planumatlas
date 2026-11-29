@@ -161,8 +161,8 @@
     inside={insideInternal(current)}
     switching={current.status === 'switching'}
     onScope={() => void anatomy.toggleInternalAnatomy()}
-    onSelect={(id) => anatomy.selectRegion(id, { frame: true })}
-    onReveal={(reason, id) => void anatomy.revealRegion(reason, id)}
+    onSelect={(id) => anatomy.selectRegion(id, { frame: true, fromQuery: current.query })}
+    onReveal={(reason, id) => void anatomy.revealRegion(reason, id, current.query)}
     onHide={eye(anatomy.hideRegions)}
     onShow={eye(anatomy.showRegions)}
     onAtlas={(id) => excursions.chooseAtlas(id)}

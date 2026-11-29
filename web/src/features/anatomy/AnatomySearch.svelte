@@ -5,8 +5,7 @@
   (2026-11-20 review). Matches that another atlas draws are reported with a button that switches to
   it, not dropped; so are the other tabs that find the same words, with a button that carries the
   search there (U1). A region the colour or the internal anatomy keeps off the cut is listed, and
-  revealed by changing that. Choosing a result empties the query, so the tree returns around it, then
-  selects the side pressed, or the one the tree's row would, or reveals it.
+  revealed by changing that. Selection clears the originating query once the region is available.
 -->
 <script lang="ts">
   import type { CatalogGroup, CatalogRow } from '../../lib/core/catalog/catalog.ts';
@@ -209,8 +208,7 @@
     const { sides } = here.get(value)!;
     const pressed = from?.closest<HTMLElement>('[data-pick]')?.dataset.pick;
     const row = sides.find((side) => side.region.id === pressed) ?? sideToChoose(sides);
-    // A chosen hit belongs in the tree beside its neighbours; the query would keep the list in front of it.
-    query = '';
+    if (row.visible && !row.region.supplemental) query = '';
     if (row.visible) onSelect(row.region.id);
     else onReveal(row.reason, row.region.id);
   }
