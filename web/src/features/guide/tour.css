@@ -28,10 +28,10 @@
     display: none;
   }
   .guide-card .driver-popover-title {
-    padding-right: var(--space-6);
+    padding-inline-end: var(--control-height);
     font-size: var(--text-title);
     font-weight: 600;
-    line-height: var(--lh-ui);
+    line-height: var(--lh-title);
   }
   .guide-card .driver-popover-description {
     margin-top: var(--space-2);
@@ -42,12 +42,12 @@
   .guide-card .driver-popover-close-btn {
     top: var(--space-3);
     right: var(--space-3);
-    width: 28px;
-    height: 28px;
+    width: var(--control-height);
+    height: var(--control-height);
     border-radius: var(--radius-control);
     color: var(--text-secondary);
     font-size: 20px;
-    line-height: 28px;
+    line-height: var(--control-height);
   }
   /* The first card's language choice: each name in its own language, drawn as the segmented control. */
   .guide-card .guide-languages {

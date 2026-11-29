@@ -42,6 +42,12 @@ export const en = {
   // Above a card that waits for the reader to do what it says, and once they have.
   yourTurn: 'Try it',
   didIt: 'Done',
+  template: {
+    welcome:
+      'This brain is an average of MRI scans from 152 young adults. Explore its regions to learn their anatomy. Not clinical anatomy.',
+    tracts:
+      'Tracts shows white-matter bundles from the HCP1065 population atlas on this template. Colour shows the direction of each streamline.',
+  },
   // Stops only the first visit makes.
   firstVisit: [
     {
@@ -171,6 +177,12 @@ export const fr: typeof en = {
   rest: (stops: number) => `Voir la suite (${stops} étapes)`,
   yourTurn: 'Essayez',
   didIt: 'Fait',
+  template: {
+    welcome:
+      'Ce cerveau est une moyenne des IRM de 152 jeunes adultes. Explorez ses régions pour étudier leur anatomie. Ce n’est pas de l’anatomie clinique.',
+    tracts:
+      'L’onglet Faisceaux montre sur ce modèle les faisceaux de substance blanche de l’atlas de population HCP1065. La couleur indique la direction de chaque trajectoire.',
+  },
   firstVisit: [
     {
       id: 'finish',

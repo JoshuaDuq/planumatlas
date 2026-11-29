@@ -507,6 +507,7 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
   const copy = lang === 'fr' ? guide.fr : guide.en;
   // The reader's colour gives way to the stops' own.
   const home = parameters(reader).filter(([key]) => HOME_PARAMS.includes(key));
+  const isMniTemplate = home.some(([key, value]) => key === 'anatomy' && value === 'mni152');
   // A stop's parameters replace the home view's own, over those of the reader's it keeps.
   const show = (view = '', keeps: readonly string[] = []) => {
     const own = parameters(location.hash).filter(([key]) => keeps.includes(key));
@@ -604,7 +605,8 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
       ...((opensMri || opensData) && { waitForElement: OPEN_WAIT_MS }),
       popover: {
         title,
-        description: body,
+        description:
+          isMniTemplate && (id === 'welcome' || id === 'tracts') ? copy.template[id] : body,
         side,
         align,
         ...(id === 'welcome' && { nextBtnText: copy.start }),
