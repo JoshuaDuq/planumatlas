@@ -6,7 +6,18 @@ import { flushSync } from 'svelte';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { createShell } from '../../app/regions/shell-test-support.ts';
+import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
 import { expectAxeCleanOnce } from '../../lib/ui/a11y-test-support.ts';
+
+// The reports' chunk, refused as a dropped connection refuses it. A failed import stays failed for the
+// page, so this file never loads the reports.
+vi.mock('../lesion/reports.ts', () => {
+  throw new TypeError('Failed to fetch dynamically imported module');
+});
+vi.mock('../../lib/core/assets/published-assets.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../lib/core/assets/published-assets.ts')>()),
+  reloadWithoutStoredModels: vi.fn(),
+}));
 
 vi.mock('../../lib/core/assets/published-anatomy.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../lib/core/assets/published-anatomy.ts')>()),
@@ -180,5 +191,21 @@ describe('the phone sheet', () => {
     await userEvent.click(icon);
     expect(document.activeElement).toBe(listField());
     expect(list().hidden).toBe(false);
+  });
+});
+
+describe('a placed lesion', () => {
+  test('BUILD-15 · its report is a chunk of its own; a refused download says so and offers Reload', async () => {
+    await shell.open();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    shell.app.world!.lesion.place([-40, 20, 10]);
+    shell.app.ports.showDetail();
+    const failed = () => detail().querySelector('[role="alert"].report-failed');
+    await expect
+      .poll(() => failed()?.textContent?.trim())
+      .toBe('A file could not be downloaded. Check the connection and try again.');
+    expect(detail().querySelector('.lesion-report')).toBeNull();
+    await userEvent.click(page.getByRole('button', { name: 'Reload', exact: true }));
+    expect(reloadWithoutStoredModels).toHaveBeenCalledOnce();
   });
 });

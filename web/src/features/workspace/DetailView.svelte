@@ -25,9 +25,9 @@
   import RelatedDeficits from '../deficits/RelatedDeficits.svelte';
   import FunctionProfile from '../functions/FunctionProfile.svelte';
   import { t } from '../../lib/core/i18n/index.ts';
+  import { codeOf } from '../../lib/core/i18n/errors.ts';
+  import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
   import { tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
-  import CoordinateReport from '../lesion/CoordinateReport.svelte';
-  import LesionReport from '../lesion/LesionReport.svelte';
   import { clinicalLayers } from '../../lib/core/state/clinical-navigation.ts';
   import { deficitsForRegion, stageMessage } from '../../lib/core/panels/clinical.ts';
   import type { FunctionExplorer } from '../functions/functions-explorer.svelte.ts';
@@ -131,6 +131,13 @@
       (current.explorer === 'anatomy' ||
         (current.explorer === 'deficits' && !current.selectedDeficit && !lesion.coordinate)),
   );
+  // A failed import stays failed for the page's life, so its recovery is a reload.
+  let reports: Promise<typeof import('../lesion/reports.ts')> | null = null;
+  const reportCode = () =>
+    (reports ??= import('../lesion/reports.ts').catch((error: unknown) => {
+      console.error(error);
+      throw error;
+    }));
   // The cortex is listed on the atlas on screen first, then the other.
   const lesionAtlases = $derived.by(() => {
     const short = t(current.lang, 'header').atlasShort as Record<string, string>;
@@ -250,37 +257,54 @@
     {:else if circuits.route}
       <!-- The whole route selects nothing: its landmarks and the lesson's notes follow it. -->
       <CircuitNotes model={circuits} />
-    {:else if lesionShown && lesion.coordinate}
-      <CoordinateReport
-        {lesion}
-        lang={current.lang}
-        spaces={manifest.coordinate_spaces!}
-        anatomy={manifest.anatomy.id}
-        atlases={lesionAtlases}
-        networks={coordinateNetworks}
-        territories={manifest.arterial_territories?.id ?? null}
-        label={(id) => catalog.label(id).name}
-        bundleName={(id) => bundles.find((bundle) => bundle.id === id)!.name[current.lang]}
-        networksOf={(id) => engine.model.regions.get(id)?.networks}
-      />
     {:else if lesionShown}
-      <LesionReport
-        {lesion}
-        anatomy={manifest.anatomy.id}
-        lang={current.lang}
-        deficitsFirst={current.explorer === 'deficits'}
-        atlases={lesionAtlases}
-        label={(id) => catalog.label(id).name}
-        bundleName={(id) => bundles.find((bundle) => bundle.id === id)!.name[current.lang]}
-        deficitName={(id) => clinical.get(id).name[current.lang]}
-        functionName={(id) => named(domainNames.get(id), id)}
-        groupName={(id) => named(groupNames.get(id), id)}
-        mode={lesionMode}
-        onMode={chooseLesionMode}
-        onFunction={(id) => void functions.openFunction(id)}
-        onDeficit={(id) => void deficits.openDeficit(id)}
-        onFinding={(deficit, finding) => void openFinding(deficit, finding)}
-      />
+      {#await reportCode() then { CoordinateReport, LesionReport }}
+        {#if lesion.coordinate}
+          <CoordinateReport
+            {lesion}
+            lang={current.lang}
+            spaces={manifest.coordinate_spaces!}
+            anatomy={manifest.anatomy.id}
+            atlases={lesionAtlases}
+            networks={coordinateNetworks}
+            territories={manifest.arterial_territories?.id ?? null}
+            label={(id) => catalog.label(id).name}
+            bundleName={(id) => bundles.find((bundle) => bundle.id === id)!.name[current.lang]}
+            networksOf={(id) => engine.model.regions.get(id)?.networks}
+          />
+        {:else}
+          <LesionReport
+            {lesion}
+            anatomy={manifest.anatomy.id}
+            lang={current.lang}
+            deficitsFirst={current.explorer === 'deficits'}
+            atlases={lesionAtlases}
+            label={(id) => catalog.label(id).name}
+            bundleName={(id) => bundles.find((bundle) => bundle.id === id)!.name[current.lang]}
+            deficitName={(id) => clinical.get(id).name[current.lang]}
+            functionName={(id) => named(domainNames.get(id), id)}
+            groupName={(id) => named(groupNames.get(id), id)}
+            mode={lesionMode}
+            onMode={chooseLesionMode}
+            onFunction={(id) => void functions.openFunction(id)}
+            onDeficit={(id) => void deficits.openDeficit(id)}
+            onFinding={(deficit, finding) => void openFinding(deficit, finding)}
+          />
+        {/if}
+      {:catch error}
+        <div class="region-detail">
+          <p class="detail-note report-failed" role="alert">
+            {codeOf(error) === 'asset-updated'
+              ? t(current.lang, 'errors').updated
+              : t(current.lang, 'errors').download}
+          </p>
+          <div class="actions">
+            <button type="button" onclick={() => void reloadWithoutStoredModels()}>
+              {t(current.lang, 'errors').reload}
+            </button>
+          </div>
+        </div>
+      {/await}
     {:else}
       <RegionDetail
         lang={current.lang}
@@ -401,6 +425,9 @@
       line-height: var(--lh-caption);
     }
     .tab-group :global(.finding-return-status.error) {
+      color: var(--danger);
+    }
+    .report-failed {
       color: var(--danger);
     }
     /* The phone sheet: H6's #inspector carries the home-indicator padding, so there is one rule (phone.css:226-231). */
