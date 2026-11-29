@@ -24,7 +24,7 @@
   import type { Attachment } from 'svelte/attachments';
   import { on } from 'svelte/events';
   import { ARIA_KEYSHORTCUTS } from '../../lib/controller/keymap.ts';
-  import { decimal, millimetres, parseDecimal } from '../../lib/core/format.ts';
+  import { parseDecimal, withUnit } from '../../lib/core/format.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import type { StageLayout } from '../../lib/state/stage-layout.svelte.ts';
   import type { View } from '../../lib/state/view.svelte.ts';
@@ -33,7 +33,13 @@
   import IconButton from '../../lib/ui/IconButton.svelte';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
   import type { SectionControls } from './section-controls.svelte.ts';
-  import { axisEnds, degrees, rangeMessage, sectionSentences } from './section-text.ts';
+  import {
+    axisEnds,
+    cutPosition,
+    degrees,
+    rangeMessage,
+    sectionSentences,
+  } from './section-text.ts';
 
   interface Props {
     controls: SectionControls;
@@ -75,6 +81,10 @@
   let dragging = $state(false);
   let draft = $state(0);
   let numberText = $state('');
+  let exactOffset = $state<number | null>(null);
+  // A typed offset carries the reader's precision. An oblique thumb position inherits its
+  // fractional grid origin from the geometry; its ordinary readout stays at a tenth.
+  const readout = (offset: number) => (offset === exactOffset ? offset : Number(offset.toFixed(1)));
   let invalid = $state(false);
   let tilt = $state(0);
   let azimuth = $state(0);
@@ -86,7 +96,7 @@
     const offset = controls.offset;
     if (!untrack(() => rangeFocused || wheeling === 'position')) draft = offset;
     if (!untrack(() => numberFocused)) {
-      numberText = decimal(offset, 1, lang);
+      numberText = cutPosition(readout(offset), lang);
       invalid = false;
     }
   });
@@ -112,7 +122,7 @@
       lang,
       state: controls.state,
       active: controls.active,
-      offset: controls.offset,
+      offset: readout(controls.offset),
       spacing: controls.spacing,
       surfaceColor: view.surfaceColor,
       paint: view.paint,
@@ -205,8 +215,9 @@
   }
 
   function movePosition(offset: number) {
+    exactOffset = exactOffset === draft ? offset : null;
     draft = offset;
-    numberText = decimal(offset, 1, lang);
+    numberText = cutPosition(readout(offset), lang);
     invalid = false;
     controls.slideOffset(offset);
   }
@@ -293,7 +304,7 @@
 
   function commitNumber(field: HTMLInputElement) {
     if (field.value.trim() === '') {
-      numberText = decimal(controls.offset, 1, lang);
+      numberText = cutPosition(readout(controls.offset), lang);
       invalid = false;
       return;
     }
@@ -303,6 +314,7 @@
       return;
     }
     invalid = false;
+    exactOffset = typed;
     controls.setOffset(typed);
   }
 </script>
@@ -329,10 +341,10 @@
               type="range"
               min={minimum}
               max={maximum}
-              step="0.5"
+              step={Number.isInteger((draft - minimum) * 2) ? '0.5' : 'any'}
               value={draft}
               disabled={!controls.active}
-              aria-valuetext={millimetres(draft, lang)}
+              aria-valuetext={withUnit(cutPosition(readout(draft), lang, true), 'mm', lang)}
               {@attach tracked}
               {@attach stepping(
                 'position',
@@ -347,7 +359,12 @@
               }}
               oninput={(event) => {
                 dragging = true;
-                movePosition(event.currentTarget.valueAsNumber);
+                // The thumb moves on the original half-millimetre grid. Exact entries can sit between ticks.
+                const tick = Math.round((event.currentTarget.valueAsNumber - minimum) * 2);
+                const offset = minimum + Math.min(tick, Math.floor((maximum - minimum) * 2)) / 2;
+                event.currentTarget.valueAsNumber = offset;
+                exactOffset = null;
+                movePosition(offset);
               }}
             />
             <span class="cut-end" aria-hidden="true">{ends[1]}</span>
@@ -362,10 +379,13 @@
             aria-invalid={invalid}
             aria-describedby={invalid ? errorId : undefined}
             bind:value={numberText}
-            onfocus={() => (numberFocused = true)}
+            onfocus={() => {
+              numberFocused = true;
+              if (!invalid) numberText = cutPosition(controls.offset, lang);
+            }}
             onblur={() => {
               numberFocused = false;
-              if (!invalid) numberText = decimal(controls.offset, 1, lang);
+              if (!invalid) numberText = cutPosition(readout(controls.offset), lang);
             }}
             onchange={(event) => commitNumber(event.currentTarget)}
           />

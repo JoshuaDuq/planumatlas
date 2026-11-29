@@ -36,7 +36,16 @@ export function axisEnds(plane: CutMode, lang: Language): readonly [string, stri
 /** Said under the exact field when its value is outside the plane's range (deviation u4-number-field-range-error). */
 export function rangeMessage([min, max]: readonly [number, number], lang: Language): string {
   const format = (value: number) => decimal(value, 1, lang, { trim: true });
-  return RANGE_MESSAGE[lang](format(min), format(max));
+  // An oblique limit can lie just inside the nearest tenth. Both suggested endpoints must work.
+  return RANGE_MESSAGE[lang](format(Math.ceil(min * 10) / 10), format(Math.floor(max * 10) / 10));
+}
+
+/** The exact field keeps all entered digits that affect the cut. Whole millimetres keep one decimal. */
+export function cutPosition(value: number, lang: Language, signed = false): string {
+  if (Number.isInteger(value)) return decimal(value, 1, lang, { signed });
+  const sign = value < 0 ? MINUS : signed ? '+' : '';
+  const text = String(Math.abs(value));
+  return sign + (lang === 'fr' ? text.replace('.', ',') : text);
 }
 
 /** A cut angle as the bar shows and speaks it: whole degrees, the azimuth signed. */
@@ -121,12 +130,9 @@ export function sectionSentences(input: SentenceInput): { said: string; shown: s
         ? failureNotice({ code: state.error }, lang, 'section').text
         : active
           ? (mri
-              ? copy.statusMri(decimal(input.offset, 1, lang, { signed: true }), atlasLabel)
-              : copy.statusActive(
-                  decimal(input.offset, 1, lang, { signed: true }),
-                  atlasLabel,
-                  spacing,
-                )) + note
+              ? copy.statusMri(cutPosition(input.offset, lang, true), atlasLabel)
+              : copy.statusActive(cutPosition(input.offset, lang, true), atlasLabel, spacing)) +
+            note
           : copy.statusFull;
   const shown =
     active && state.status !== 'loading' && !state.error
