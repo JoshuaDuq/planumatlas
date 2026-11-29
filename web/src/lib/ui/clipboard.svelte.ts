@@ -14,6 +14,7 @@ export function createCopier(words: () => { copied: string; failed: string }) {
   let state = $state<CopyState>('idle');
   let timer: ReturnType<typeof setTimeout> | undefined;
   let disposed = false;
+  let request = 0;
 
   function settle(next: Exclude<CopyState, 'idle'>) {
     // A write that ends after its control has gone has no one to tell.
@@ -33,18 +34,24 @@ export function createCopier(words: () => { copied: string; failed: string }) {
      * press, with the image to follow: Safari refuses a clipboard write begun once the press is over.
      */
     async copy(content: string | Promise<Blob>) {
+      const current = ++request;
+      clearTimeout(timer);
+      state = 'idle';
       // Inside the async function, a missing clipboard (an insecure page) rejects like a refusal.
       const write = async () =>
         typeof content === 'string'
           ? navigator.clipboard.writeText(content)
           : navigator.clipboard.write([new ClipboardItem({ 'image/png': content })]);
-      await write().then(
-        () => settle('copied'),
-        (error: unknown) => {
-          console.error(error);
-          settle('failed');
-        },
-      );
+      let result: 'copied' | 'failed' = 'copied';
+      try {
+        await write();
+      } catch (error) {
+        console.error(error);
+        result = 'failed';
+      }
+      if (current !== request || disposed) return;
+      settle(result);
+      return result;
     },
     dispose() {
       disposed = true;

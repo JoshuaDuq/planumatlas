@@ -7,7 +7,7 @@
   the frame a course page pastes. The page mounts one Tooltip (U5) for the `data-tooltip` triggers.
 -->
 <script lang="ts">
-  import { onDestroy, type Snippet } from 'svelte';
+  import { onDestroy, tick, type Snippet } from 'svelte';
   import { t } from '../../lib/core/i18n/index.ts';
   import type { ThemeChoice } from '../../lib/state/theme.svelte.ts';
   import type { Language } from '../../lib/types/index.ts';
@@ -16,6 +16,7 @@
   import { OWN_KEYS_ATTRIBUTE } from '../../lib/core/keyboard.ts';
   import { SOURCE_HREF } from '../../lib/core/methods.ts';
   import Popover from '../../lib/ui/Popover.svelte';
+  import Dialog from '../../lib/ui/Dialog.svelte';
   import ContactMenu from './ContactMenu.svelte';
   import SettingsMenu from './SettingsMenu.svelte';
 
@@ -116,9 +117,23 @@
   });
   const copier = createCopier(() => said[copying]);
   onDestroy(copier.dispose);
-  function copy(kind: Copying, content: string | Promise<Blob>) {
+  let manualOpen = $state(false);
+  let manualText = $state('');
+  let field: HTMLTextAreaElement;
+  function shareTrigger() {
+    const trigger = document.querySelector<HTMLElement>('.copy-link-button');
+    return trigger?.checkVisibility() ? trigger : settingsButton();
+  }
+  async function copy(kind: Copying, content: string | Promise<Blob>) {
     copying = kind;
-    void copier.copy(content);
+    const result = await copier.copy(content);
+    if (result === 'failed' && typeof content === 'string') {
+      manualText = content;
+      manualOpen = true;
+      await tick();
+      field.focus();
+      field.select();
+    }
   }
   const copyLink = () => copy('link', currentLink());
   // The Share trigger shows the check for what it copied, not for an image.
@@ -267,16 +282,43 @@
       {onShortcuts}
       {onStartOver}
     />
-    {#if copier.state !== 'idle'}
+    {#if copier.state !== 'idle' && !(copier.state === 'failed' && copying !== 'image')}
       <span class="link-said" aria-hidden="true">
         {said[copying][copier.state]}
       </span>
     {/if}
   </div>
+  {#if manualText}
+    <Dialog
+      bind:open={manualOpen}
+      instant
+      isolateKeys
+      fallbackFocus={shareTrigger}
+      closeLabel={t(lang, 'footer').close}
+    >
+      {#snippet heading(id)}
+        <h2 {id}>{said[copying].failed}</h2>
+      {/snippet}
+      <label class="copy-recovery">
+        {header.manualCopy}
+        <textarea bind:this={field} readonly rows="3" value={manualText}></textarea>
+      </label>
+    </Dialog>
+  {/if}
 </header>
 
 <style>
   @layer features {
+    .copy-recovery {
+      display: grid;
+      gap: var(--space-2);
+      font-size: var(--text-ui);
+    }
+    .copy-recovery textarea {
+      box-sizing: border-box;
+      width: 100%;
+      resize: vertical;
+    }
     /* One compact instrument bar; task navigation belongs to the panel below. */
     #masthead {
       --masthead-gap: var(--panel-inset);
