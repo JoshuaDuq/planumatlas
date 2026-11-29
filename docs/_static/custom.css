@@ -320,8 +320,8 @@ table.docutils :is(th, td):last-child { padding-right: 0; }
 table.docutils :is(th, td) p { margin: 0; line-height: 1.55; text-wrap: wrap; }
 table.docutils :is(th, td).text-right { text-align: right; white-space: nowrap; }
 table.docutils :is(th, td).text-center { text-align: center; }
-/* A path wraps inside its cell, but its column keeps room for a short word. */
-table.docutils code.literal { font-size: 0.875em; white-space: normal; overflow-wrap: anywhere; }
+/* A path wraps at its <wbr> points (conf.py); its column stays as wide as its longest piece. */
+table.docutils code.literal { font-size: 0.875em; white-space: normal; overflow-wrap: break-word; }
 table.docutils :is(th, td) { min-width: 5.5rem; }
 table.docutils :is(th, td).text-right { min-width: 0; }
 .math-wrapper { max-width: 100%; overflow-x: auto; }

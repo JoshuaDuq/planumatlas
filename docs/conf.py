@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import sys
 import tomllib
 from pathlib import Path
@@ -208,7 +209,47 @@ def journal_figures(app, doctree):
             image.parent.insert(image.parent.index(image) + 1, dark)
 
 
+# ---------------------------------------------------------------------------
+# Inline code: long paths and identifiers wrap at their separators
+# ---------------------------------------------------------------------------
+# Shorter literals (sub_013, aparc.a2009s) stay whole.
+WRAP_MIN_LENGTH = 16
+WRAP_POINT = re.compile(r"(?<=[/_,])(?=.)|(?<=.)(?=\.)")
+
+
+def wrap_points(app, doctree, docname):
+    """Mark where a long inline literal may wrap: after `/`, `_` and `,`, and before `.`.
+
+    A narrow table column otherwise breaks a path wherever its line runs out
+    ("reconstruction.js" / "on"). `<wbr>` adds no text, so a copied path is unchanged.
+    """
+    if app.builder.format != "html":
+        return
+    from docutils import nodes
+
+    for literal in list(doctree.findall(nodes.literal)):
+        if len(literal.astext()) < WRAP_MIN_LENGTH:
+            continue
+        # Headings keep their text: the search index lists it, and would show the tags.
+        ancestor = literal.parent
+        while ancestor is not None and not isinstance(ancestor, nodes.title):
+            ancestor = ancestor.parent
+        if ancestor is not None:
+            continue
+        for text in list(literal.findall(nodes.Text)):
+            parts = WRAP_POINT.split(str(text))
+            if len(parts) == 1:
+                continue
+            pieces = []
+            for index, part in enumerate(parts):
+                if index:
+                    pieces.append(nodes.raw("", "<wbr>", format="html"))
+                pieces.append(nodes.Text(part))
+            text.parent.replace(text, pieces)
+
+
 def setup(app):
     # Before Sphinx collects the images (priority 500), so the twin is copied with the build.
     app.connect("doctree-read", journal_figures, priority=400)
+    app.connect("doctree-resolved", wrap_points)
     return {"parallel_read_safe": True, "parallel_write_safe": True}
