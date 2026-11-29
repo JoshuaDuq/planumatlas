@@ -80,6 +80,8 @@ export interface OnScreen {
   deficit: readonly string[] | null;
   /** The drawn tracts' source, or null when none are drawn. */
   tracts: string | null;
+  /** The drawn streamlines come from the published HCP1065 tract atlas. */
+  hcpTracts?: boolean;
   strokeCases: boolean;
   visualFieldMap: boolean;
   bodyMap: boolean;
@@ -192,6 +194,7 @@ export function viewCitations(manifest: Partial<Manifest>, view: OnScreen): View
   }
   if (view.bodyMap) add('bodyMap', manifest.body_map?.citations ?? []);
   const hcp =
+    view.hcpTracts === true ||
     view.atlas === 'hcp-mmp' ||
     view.atlasBorders === 'hcp-mmp' ||
     view.surfaceColor === 'cab-np' ||

@@ -3,7 +3,7 @@
   import { ASSET_BASE } from '../../../build/site.ts';
   import { paintedLayerSources } from '../../lib/core/catalog/cortical-layers.ts';
   import { DISORDER_ATLAS } from '../../lib/core/catalog/disorder-effects.ts';
-  import { tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
+  import { tractCatalog, type TractCatalog } from '../../lib/core/diffusion/catalogs.ts';
   import { isIndependentTractReference } from '../../lib/core/diffusion/presentation.ts';
   import { embedCode, embedTitle } from '../../lib/core/embed.ts';
   import { failureNotice } from '../../lib/core/i18n/errors.ts';
@@ -223,6 +223,22 @@
     }),
   );
 
+  let drawnTracts = $state.raw<TractCatalog | null>(null);
+  $effect(() => {
+    if (!provenanceOpen || !world) return;
+    const { engine } = world;
+    const read = () => {
+      drawnTracts = engine.tracts.streamlinesVisible ? tractCatalog(engine.tracts.anatomy) : null;
+    };
+    read();
+    const off = [
+      engine.on('tractsReady', read),
+      engine.on('tractsActive', read),
+      engine.on('tractsVisibility', read),
+    ];
+    return () => off.forEach((stop) => stop());
+  });
+
   /** What on screen the provenance sheet's reference list cites. */
   function onScreen(current: View): OnScreen {
     const { clinical, strokeCases, corticalLayers } = world!;
@@ -233,7 +249,6 @@
             .flatMap((finding) => finding.evidence)
             .map(({ reference: id }) => `https://doi.org/${clinical.reference(id).doi}`)
         : null;
-    const tractsDrawn = current.explorer === 'diffusion' || current.keepTracts;
     return {
       ...current,
       atlasBorders: isIndependentTractReference(current) ? null : current.atlasBorders,
@@ -244,7 +259,8 @@
       disorderShown:
         current.paintLifted || current.atlas !== DISORDER_ATLAS ? null : current.disorderShown,
       layers: paintedLayerSources(current, corticalLayers.data),
-      tracts: tractsDrawn ? tractCatalog(current.referenceAnatomy).source : null,
+      tracts: drawnTracts?.source ?? null,
+      hcpTracts: drawnTracts?.id === 'mni152-hcp1065',
       strokeCases: strokeCases.chosen.length > 0,
       visualFieldMap: visualFieldMapOpen(current),
       bodyMap: bodyMapOpen(current),
