@@ -17,6 +17,10 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Changed
 
+- The exploded view parts the deep structures one by one. The caudate and putamen, pallidum, thalamus,
+  hippocampus, amygdala and fornix each move apart, where most of each side moved as one block. Each
+  structure moves out along its own direction from the centre, as far as it must to stand at least 2 mm
+  clear of the structures inside it. The striatum stays whole, and the lateral ventricle stays with it.
 - Every tour, archived tour, profile and finding was re-checked against its sources. 111 references are
   now read from the full text rather than the abstract, and many findings state their cohorts, tasks
   and participant reuse more exactly.
