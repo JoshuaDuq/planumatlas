@@ -5,8 +5,8 @@
   - The planes are U3's toolbar of `aria-pressed` toggles (decision 6): a cut is an expensive choice, so
     the arrows only move. Pressing one chooses it, closes the popover and returns focus to the Section
     tool; it reads as pressed at once, while its anatomy is still being prepared.
-  - On a phone the five planes share one row: the icon over the short name, the full name as the
-    accessible name. Elsewhere the icon beside the full name, in two columns under Full brain.
+  - On a phone the five planes share one row. Their accessible names include the short label
+    under the icon and the full name. Elsewhere the icon sits beside the full name.
 -->
 <script lang="ts">
   import { t } from '../../lib/core/i18n/index.ts';
@@ -36,7 +36,11 @@
       value: plane,
       icon: `cut-${plane}` as const,
       label: phone ? copy.modesShort[plane] : copy.modes[plane],
-      name: phone ? copy.modes[plane] : undefined,
+      name: phone
+        ? plane === 'off'
+          ? copy.modes.off
+          : `${copy.modesShort[plane]} (${copy.modes[plane]})`
+        : undefined,
     })),
   );
 </script>
