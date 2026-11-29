@@ -381,6 +381,16 @@ describe('location bar', () => {
     await expect.element(button('Restore previous view')).toBeVisible();
   });
 
+  test('a deficit goes Back to results only when a search listed it', async () => {
+    const { world, holder } = await mount({ explorer: 'deficits', selectedDeficit: 'aphasia' });
+    holder.workspace!.showDetail();
+    await expect.element(button('Back to Deficits')).toHaveTextContent('Deficits');
+    world.clinicalQuery = ' naming ';
+    await expect.element(button('Back to results')).toBeVisible();
+    world.clinicalQuery = ' ';
+    await expect.element(button('Back to Deficits')).toBeVisible();
+  });
+
   test('WORK-16 · on a short row the restore action wraps and the place keeps a readable share', async () => {
     // French's long restore once left the place a letter ("A.") at the panel's 360 px.
     await page.viewport(320, 800);

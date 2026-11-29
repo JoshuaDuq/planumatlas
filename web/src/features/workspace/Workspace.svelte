@@ -103,6 +103,10 @@
   const reference = $derived(isIndependentTractReference(snapshot));
   const available = $derived(detailAvailable(snapshot));
   const selectedId = $derived(snapshot.selectedRegion?.id ?? null);
+  // A deficit opened from a search leaves the search's results behind it, not the whole list.
+  const backToResults = $derived(
+    mode === 'deficits' && Boolean(snapshot.selectedDeficit && snapshot.clinicalQuery?.trim()),
+  );
   const group = $derived(
     mode === 'anatomy' && selectedId ? regionGroup(groups, selectedId, lang) : null,
   );
@@ -367,9 +371,7 @@
       {lang}
       {crumbs}
       backLabel={detailBack?.label ??
-        (mode === 'deficits' && snapshot.selectedDeficit
-          ? t(lang, 'clinical').backToResults
-          : undefined)}
+        (backToResults ? t(lang, 'clinical').backToResults : undefined)}
       backBusy={detailBack?.busy}
       onBack={back}
       onGroup={locate}
