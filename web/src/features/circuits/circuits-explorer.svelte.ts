@@ -43,7 +43,7 @@ export interface CircuitExplorerDeps {
 }
 
 /** What the reader is told could not be done: `failureNotice`'s operation. */
-type Operation = 'landmark' | 'mri' | 'map' | 'bodyMap';
+type Operation = 'landmark' | 'route' | 'mri' | 'map' | 'bodyMap';
 export type Direction = 'previous' | 'next';
 
 /** The first of `catalogs` that publishes bundle `id`, and the bundle. */
@@ -248,13 +248,13 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
     },
 
     /** A circuit opens on its whole route. */
-    openCircuit: (id: string) => run(() => excursions.openCircuit(id), 'landmark', {}),
+    openCircuit: (id: string) => run(() => excursions.openCircuit(id), 'route', {}),
     /** The visual-field map opens in place of a lesson, under the same refuse-while-busy run. */
     openMap: () => run(() => deps.map.openMap(), 'map'),
     /** The body map opens in place of a lesson, under the same runner. */
     openBodyMap: () => run(() => deps.bodyMap.openMap(), 'bodyMap'),
     /** The open lesson goes back to its whole route, from its first landmark's Previous. */
-    openRoute: () => run(() => excursions.openLessonRoute(), 'landmark', { direction: 'previous' }),
+    openRoute: () => run(() => excursions.openLessonRoute(), 'route', { direction: 'previous' }),
     /** A lesson opens on one of its landmarks, from the lessons a region takes part in. */
     openLandmark: (id: string, index: number) =>
       run(() => excursions.openLessonLandmark(id, index), 'landmark', {}),

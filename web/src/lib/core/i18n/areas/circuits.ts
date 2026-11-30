@@ -27,6 +27,7 @@ export const en = {
   revised: 'Content checked',
   loading: 'Opening landmark…',
   opening: {
+    route: 'Opening the whole route…',
     mri: 'Opening linked MRI…',
     map: 'Opening the visual field map…',
     bodyMap: 'Opening the body map…',
@@ -85,6 +86,7 @@ export const fr: typeof en = {
   revised: 'Contenu vérifié',
   loading: 'Ouverture du repère…',
   opening: {
+    route: 'Ouverture du trajet complet…',
     mri: 'Ouverture de l’IRM liée…',
     map: 'Ouverture de la carte du champ visuel…',
     bodyMap: 'Ouverture de la carte du corps…',
