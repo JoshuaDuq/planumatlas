@@ -189,6 +189,43 @@ describe('render pipeline', () => {
     assert.ok(!destinations.includes(composer.writeBuffer));
   });
 
+  it('walks the scene graph once for a frame, before the first pass draws', () => {
+    const scene = new Scene();
+    const moved = new Mesh(new BoxGeometry());
+    scene.add(moved);
+    const { composer, halo, core } = createPipeline({
+      renderer: {
+        getPixelRatio: () => 1,
+        getRenderTarget: () => null,
+        setRenderTarget() {},
+      } as unknown as WebGLRenderer,
+      scene,
+      camera: new PerspectiveCamera(),
+      msaaSamples: 4,
+    });
+    halo.enabled = core.enabled = true;
+    const seen: { walks: boolean; x: number }[] = [];
+    for (const pass of composer.passes) {
+      pass.render = () => {
+        seen.push({ walks: scene.matrixWorldAutoUpdate, x: moved.matrixWorld.elements[12]! });
+      };
+    }
+    const walk = vi.spyOn(scene, 'updateMatrixWorld');
+    moved.position.x = 3;
+    composer.render(0);
+    assert.equal(walk.mock.calls.length, 1);
+    assert.equal(seen.length, 4);
+    // Each pass finds the matrices current and is told not to walk the graph again.
+    assert.ok(seen.every(({ walks, x }) => !walks && x === 3));
+    assert.equal(scene.matrixWorldAutoUpdate, true);
+
+    composer.passes[1]!.render = () => {
+      throw new Error('lost context');
+    };
+    assert.throws(() => composer.render(0), /lost context/);
+    assert.equal(scene.matrixWorldAutoUpdate, true);
+  });
+
   it('retains MSAA and cut stencil precision without resolving unused depth', () => {
     const target = fixture().composer.readBuffer;
     assert.equal(target.samples, 4);

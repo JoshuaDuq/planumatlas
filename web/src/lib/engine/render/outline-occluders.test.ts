@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { test } from 'vitest';
+import { test, vi } from 'vitest';
 import { BoxGeometry, Mesh, PerspectiveCamera, Scene, Vector2 } from 'three';
 import { OutlinePass } from 'three/addons/postprocessing/OutlinePass.js';
 import { withOutlineOccluders } from './outline-occluders.ts';
@@ -83,4 +83,15 @@ test('an elongated structure outside the outline is culled even when its sphere 
   beside.scale.y = 20;
   withOutlineOccluders(pass, () => assert.equal(beside.visible, false));
   assert.equal(beside.visible, true);
+});
+
+test('a scene whose frame has walked its graph already is not walked again', () => {
+  const { pass, scene, beside } = fixture();
+  const walk = vi.spyOn(scene, 'updateMatrixWorld');
+  withOutlineOccluders(pass, () => assert.equal(beside.visible, false));
+  assert.equal(walk.mock.calls.length, 1);
+  // A composed frame walks it once for all its passes, and turns the scene's own walk off meanwhile.
+  scene.matrixWorldAutoUpdate = false;
+  withOutlineOccluders(pass, () => assert.equal(beside.visible, false));
+  assert.equal(walk.mock.calls.length, 1);
 });
