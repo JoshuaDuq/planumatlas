@@ -426,6 +426,46 @@ test('a domain lists its every area strongest first, overlaps included', () => {
   assert.deepEqual(domainAreas(published, 'visual'), []);
 });
 
+test('a domain’s areas are read from its table once, and equal a pass over the table each time', () => {
+  const published = validateNeuropsychDomains(partition(), regions, terms());
+  const scanned = (id: string, table: Record<string, { domain: string; z: number }[]>) =>
+    Object.entries(table)
+      .flatMap(([region, members]) =>
+        members.filter(({ domain }) => domain === id).map(({ z }) => ({ region, z })),
+      )
+      .sort((a, b) => b.z - a.z);
+  const structures = Object.fromEntries(
+    Object.entries(published.regions).filter(([region]) => region.startsWith('aseg:')),
+  );
+  for (const { id } of published.domains) {
+    assert.deepEqual(domainAreas(published, id), scanned(id, published.regions), id);
+    assert.deepEqual(
+      domainAreas(published, id, 'julich'),
+      scanned(id, { ...published.atlas_regions['julich'], ...structures }),
+      `${id} on julich`,
+    );
+  }
+  // Each call's list is its own: a caller that reorders one leaves the next as published.
+  const first = domainAreas(published, 'language');
+  first.reverse();
+  first.pop();
+  assert.deepEqual(domainAreas(published, 'language'), scanned('language', published.regions));
+  // Another table is read again; areas of equal z keep the table's order.
+  published.regions = {
+    'hcp-mmp:left:2': [{ domain: 'language', z: 3 }],
+    'hcp-mmp:left:1': [{ domain: 'language', z: 3 }],
+    'hcp-mmp:right:1': [
+      { domain: 'memory', z: 9 },
+      { domain: 'language', z: 5 },
+    ],
+  };
+  assert.deepEqual(domainAreas(published, 'language'), [
+    { region: 'hcp-mmp:right:1', z: 5 },
+    { region: 'hcp-mmp:left:2', z: 3 },
+    { region: 'hcp-mmp:left:1', z: 3 },
+  ]);
+});
+
 test('the overview paints each area its strongest domain, and one domain paints its every area by z band', () => {
   const published = validateNeuropsychDomains(partition(), regions);
   const all = domainPaint(published, ALL_DOMAINS);

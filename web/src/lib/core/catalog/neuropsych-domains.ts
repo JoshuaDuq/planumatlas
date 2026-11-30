@@ -716,11 +716,43 @@ export function domainAreas(
       ...record.areas.filter(({ region }) => region.startsWith(`${partition.structure_atlas}:`)),
     ].sort((a, b) => b.z - a.z);
   }
-  return Object.entries(assignedOn(partition, atlas))
-    .flatMap(([region, members]) =>
-      members.filter((member) => member.domain === id).map((member) => ({ region, z: member.z })),
-    )
-    .sort((a, b) => b.z - a.z);
+  return [...(curatedAreas(partition, atlas).get(id) ?? [])];
+}
+
+type DomainArea = { region: string; z: number };
+
+/** One atlas's curated areas by domain, and the published tables they were read from. */
+interface CuratedAreas {
+  regions: NeuropsychDomains['regions'];
+  own: Record<string, DomainMember[]> | undefined;
+  byDomain: Map<string, DomainArea[]>;
+}
+
+const curatedIndexes = new WeakMap<NeuropsychDomains, Map<string, CuratedAreas>>();
+
+/**
+ * Every curated domain's areas on an atlas, strongest first, read from the atlas's table once: the
+ * Functions list asks for each of its rows' areas every time it is drawn, and a pass over every
+ * region for each row was most of that. A partition given another table is read again.
+ */
+function curatedAreas(partition: NeuropsychDomains, atlas: string): Map<string, DomainArea[]> {
+  let indexes = curatedIndexes.get(partition);
+  if (!indexes) curatedIndexes.set(partition, (indexes = new Map()));
+  const own = atlas === partition.atlas ? undefined : partition.atlas_regions[atlas];
+  const held = indexes.get(atlas);
+  if (held && held.regions === partition.regions && held.own === own) return held.byDomain;
+  const byDomain = new Map<string, DomainArea[]>();
+  for (const [region, members] of Object.entries(assignedOn(partition, atlas))) {
+    for (const member of members) {
+      const areas = byDomain.get(member.domain);
+      if (areas) areas.push({ region, z: member.z });
+      else byDomain.set(member.domain, [{ region, z: member.z }]);
+    }
+  }
+  // The sort is stable, so ties keep the published order, as a pass over the table for one domain did.
+  for (const areas of byDomain.values()) areas.sort((a, b) => b.z - a.z);
+  indexes.set(atlas, { regions: partition.regions, own, byDomain });
+  return byDomain;
 }
 
 /** The z-scale band a mean z falls in: the last whose start it reaches. */
