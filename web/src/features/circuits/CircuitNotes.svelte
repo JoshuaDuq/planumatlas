@@ -319,6 +319,12 @@
       font-weight: 500;
       overflow-wrap: anywhere;
     }
+    .source > a {
+      display: inline-flex;
+      align-items: center;
+      max-width: 100%;
+      min-height: var(--control-height);
+    }
     .source a :global(.control-icon) {
       margin-left: var(--space-1);
       vertical-align: -1px;
