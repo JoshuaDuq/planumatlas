@@ -73,12 +73,35 @@ export function createMprDialog({ engine, select, showPlane }: MprDialogDeps) {
 
   // Only the latest point selects: an earlier answer can land after it while the ribbon downloads.
   let request = 0;
+  let failedPoint = $state.raw<Vec3 | null>(null);
+  const samePoint = (a: Vec3, b: Vec3) => a.every((value, axis) => value === b[axis]);
+  function invalidateLookup() {
+    request++;
+    failedPoint = null;
+    for (const plane of PLANES) waiting.delete(`position-${plane}`);
+  }
+
+  function close() {
+    invalidateLookup();
+    open = false;
+  }
+
   function selectPoint(point: Vec3) {
     sections.setCrosshair(point);
-    const current = ++request;
-    void sections.regionAt(point).then((region) => {
-      if (region && current === request) select(region.id);
-    });
+    failedPoint = null;
+    const applied: Vec3 = [...sections.state.crosshair];
+    const mine = ++request;
+    // A stage control can move this crosshair while the MRI stays docked.
+    const current = () => mine === request && samePoint(applied, sections.state.crosshair);
+    void sections.regionAt(applied).then(
+      (region) => {
+        if (region && current()) select(region.id);
+      },
+      (error: unknown) => {
+        console.error(error);
+        if (current()) failedPoint = applied;
+      },
+    );
   }
 
   const along = (name: MprPlane, coordinate: number): Vec3 => {
@@ -97,7 +120,11 @@ export function createMprDialog({ engine, select, showPlane }: MprDialogDeps) {
       return open;
     },
     set open(value: boolean) {
-      open = value;
+      if (value) open = true;
+      else close();
+    },
+    lookupFailedAt(point: Vec3) {
+      return failedPoint !== null && samePoint(failedPoint, point);
     },
     get instant() {
       return instant;
@@ -145,7 +172,7 @@ export function createMprDialog({ engine, select, showPlane }: MprDialogDeps) {
     /** The `closeMpr` port: `M` is a keyboard close. */
     close(options: { instant: boolean }) {
       instant = options.instant;
-      open = false;
+      close();
     },
 
     /**
@@ -155,7 +182,7 @@ export function createMprDialog({ engine, select, showPlane }: MprDialogDeps) {
      */
     follow(point: Vec3) {
       if (!open) return;
-      request++;
+      invalidateLookup();
       sections.setCrosshair(point);
     },
     /** A slider, coalesced to one move a frame. */
@@ -211,6 +238,7 @@ export function createMprDialog({ engine, select, showPlane }: MprDialogDeps) {
       void sections.setAgreement(null);
     },
     dispose() {
+      invalidateLookup();
       if (frame !== null) cancelAnimationFrame(frame);
       frame = null;
       waiting.clear();

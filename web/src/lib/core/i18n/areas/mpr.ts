@@ -15,6 +15,7 @@ export const en = {
   resetDisplay: 'Reset display',
   faOpacity: 'FA opacity',
   faFailed: 'The FA map could not be loaded.',
+  lookupFailed: 'Could not identify the region at this point. Move the crosshair to try again.',
   fa: (value: string) => `FA\u00a0${value}`,
   tracts:
     'Tracts: the streamlines the 3D view draws, within 2 mm of each slice, coloured by direction (red left–right, green front–back, blue up–down).',
@@ -58,6 +59,8 @@ export const fr: typeof en = {
   resetDisplay: 'Réinitialiser l’affichage',
   faOpacity: 'Opacité FA',
   faFailed: 'La carte FA n’a pas pu être chargée.',
+  lookupFailed:
+    'Impossible d’identifier la région à cet endroit. Déplacez le réticule pour réessayer.',
   fa: (value: string) => `FA\u00a0${value}`,
   tracts:
     'Faisceaux\u202f: les trajectoires que trace la vue 3D, à moins de 2 mm de chaque coupe, colorées selon leur direction (rouge gauche–droite, vert avant–arrière, bleu haut–bas).',

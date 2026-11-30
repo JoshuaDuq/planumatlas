@@ -572,6 +572,9 @@
 
       <div class="controls">
         <p class="where measure">{readout}</p>
+        {#if mpr.lookupFailedAt(crosshair)}<p class="alert lookup-error" role="alert">
+            {copy.lookupFailed}
+          </p>{/if}
         {#if agreementName}
           <div class="agreement">
             <p class="agreement-name">{agreementCopy.legend(agreementName)}</p>
