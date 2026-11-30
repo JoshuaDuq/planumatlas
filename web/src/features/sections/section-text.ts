@@ -53,6 +53,8 @@ export function degrees(value: number, lang: Language, signed = false): string {
   return `${decimal(value, 0, lang, { signed })}°`;
 }
 
+export type SectionFailureOperation = 'section' | 'mri';
+
 export interface SentenceInput {
   lang: Language;
   state: Pick<SectionsState, 'status' | 'error' | 'cutAtlas'>;
@@ -69,6 +71,7 @@ export interface SentenceInput {
   colourAtlases: { cabNp?: string; domains?: string; striatal?: string };
   /** An error the bar itself caught, said in place of the state's sentence until the cut changes again. */
   failure: unknown;
+  failureOperation?: SectionFailureOperation;
 }
 
 /**
@@ -79,7 +82,7 @@ export function sectionSentences(input: SentenceInput): { said: string; shown: s
   const { lang, state, active } = input;
   const copy = t(lang, 'cuts');
   if (input.failure !== null) {
-    const text = failureNotice(input.failure, lang, 'section').text;
+    const text = failureNotice(input.failure, lang, input.failureOperation ?? 'section').text;
     return { said: text, shown: text };
   }
   const atlasLabel =

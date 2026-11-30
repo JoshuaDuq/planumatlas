@@ -15,6 +15,7 @@ import type {
 } from '../../lib/engine/api.ts';
 import type { SessionStore } from '../../lib/state/session.svelte.ts';
 import type { CutMode } from '../../lib/types/index.ts';
+import type { SectionFailureOperation } from './section-text.ts';
 
 /** Projecting an oblique crosshair back onto its normal can introduce floating-point roundoff. */
 export function enteredOffset(applied: number, entered: number | null): number | null {
@@ -86,7 +87,11 @@ export function createSectionControls({
   let choices = 0;
   // A failure is said and shown until the reader acts on the section again, or another command changes
   // the plane (g4-pending-after-failure).
-  let failure = $state.raw<{ error: unknown; mode: CutMode } | null>(null);
+  let failure = $state.raw<{
+    error: unknown;
+    mode: CutMode;
+    operation: SectionFailureOperation;
+  } | null>(null);
   let opening = $state(false);
   let appliedEntry: { plane: CutMode; tilt: number; azimuth: number; value: number } | null = null;
   let exactFieldRevision = 0;
@@ -111,9 +116,9 @@ export function createSectionControls({
     };
   });
 
-  function report(error: unknown) {
+  function report(error: unknown, operation: SectionFailureOperation = 'section') {
     console.error(error);
-    failure = { error, mode: sections.state.mode };
+    failure = { error, mode: sections.state.mode, operation };
   }
 
   /** The reader acts on the section again: an earlier failure is no longer the news. */
@@ -213,6 +218,9 @@ export function createSectionControls({
     get failure(): unknown {
       return failure !== null && failure.mode === state.mode ? failure.error : null;
     },
+    get failureOperation() {
+      return failure?.operation ?? 'section';
+    },
     /** The Linked MRI is loading: a second press waits for it. */
     get opening() {
       return opening;
@@ -295,7 +303,7 @@ export function createSectionControls({
       try {
         await openLinkedMri({ instant });
       } catch (error) {
-        report(error);
+        report(error, 'mri');
       } finally {
         opening = false;
       }

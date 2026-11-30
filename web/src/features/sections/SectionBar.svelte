@@ -130,6 +130,7 @@
       nextbrainSegmented: controls.nextbrainSegmented,
       colourAtlases: controls.colourAtlases,
       failure: controls.failure,
+      failureOperation: controls.failureOperation,
     }),
   );
   // A live region rewritten at every step of a drag is noise; the sentence waits until the slider is left.
