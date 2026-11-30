@@ -52,8 +52,8 @@
   };
   const seed = $derived(region && hasConnectivity(connectivity, region.id) ? region.id : null);
   const partners = $derived(seed ? partnersOf(connectivity!, seed).slice(0, SHOWN) : []);
-  let paintButton: HTMLButtonElement | undefined;
-  let restoreButton: HTMLButtonElement | undefined;
+  let paintButton = $state<HTMLButtonElement>();
+  let restoreButton = $state<HTMLButtonElement>();
   async function changePaint(show: boolean) {
     const opener = show ? paintButton : restoreButton;
     const hadFocus = document.activeElement === opener;
