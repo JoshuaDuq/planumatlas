@@ -170,3 +170,48 @@ jobs:
             fi
             sleep 20
           done
+
+  # Tells the search engines that share IndexNow (Bing, Yandex, Seznam, Naver) which pages a push
+  # changed, so they recrawl them without waiting for the sitemap. A page's source is web/index.html
+  # for the site and docs/<page>.md for the methods. A manual run submits every page. The key is
+  # public: public/<key>.txt is how IndexNow checks the site holds it.
+  indexnow:
+    needs: [deploy, live-check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Submit the changed pages to IndexNow
+        shell: bash
+        env:
+          SITE: ${{ needs.deploy.outputs.page_url }}
+          BEFORE: ${{ github.event.before }}
+          KEY: 16e67325c25cb4bd388248389bd39047
+        run: |
+          site="${SITE%/}"
+          pages=$({ curl -fsS "$site/sitemap.xml?deploy=$GITHUB_RUN_ID"
+                    curl -fsS "$site/docs/sitemap.xml?deploy=$GITHUB_RUN_ID"; } \
+                  | grep -o '<loc>[^<]*</loc>' | sed 's/<[^>]*>//g')
+          test -n "$pages" || { echo "::error::No URLs in the sitemaps"; exit 1; }
+          if [[ -n "$BEFORE" ]]; then
+            git init -q repo
+            git -C repo fetch -q --depth=1 --filter=blob:none \
+              "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$BEFORE" "$GITHUB_SHA"
+            changed=$(git -C repo diff --no-renames --name-only "$BEFORE" "$GITHUB_SHA")
+            pages=$(while read -r url; do
+              path="${url#"$site/"}"
+              source=web/index.html
+              [[ -n "$path" ]] && source="${path%.html}.md"
+              if grep -qxF "$source" <<<"$changed"; then echo "$url"; fi
+            done <<<"$pages")
+          fi
+          if [[ -z "$pages" ]]; then
+            echo "No page changed" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          jq -Rn --arg host "${site#https://}" --arg key "$KEY" --arg location "$site/$KEY.txt" \
+            '{host: $host, key: $key, keyLocation: $location, urlList: [inputs]}' <<<"$pages" \
+            | curl -fsS --fail-with-body -X POST https://api.indexnow.org/indexnow \
+                -H 'Content-Type: application/json; charset=utf-8' --data-binary @-
+          echo "Submitted to IndexNow:" >> "$GITHUB_STEP_SUMMARY"
+          sed 's/^/- /' <<<"$pages" >> "$GITHUB_STEP_SUMMARY"

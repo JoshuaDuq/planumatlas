@@ -17,6 +17,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Changed
 
+- The page carries its full description as plain HTML, with links to the methods page of each layer
+  and kind of evidence, for crawlers that run no script. The app removes it on load. Methods page
+  titles end with "Planum brain atlas". Each deploy submits the pages it changed to IndexNow.
 - The exploded view parts the deep structures one by one. The caudate and putamen, pallidum, thalamus,
   hippocampus, amygdala and fornix each move apart, where most of each side moved as one block. Each
   structure moves out along its own direction from the centre, as far as it must to stand at least 2 mm

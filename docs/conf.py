@@ -80,7 +80,8 @@ linkcheck_anchors_ignore_for_url = [r"https://planumatlas\.com/"]
 # HTML output: furo, coloured from the viewer's own tokens (web/src/styles/tokens.css)
 # ---------------------------------------------------------------------------
 html_theme = "furo"
-html_title = "Planum"
+# Each page's <title> ends with it, so a search result names what Planum is.
+html_title = "Planum brain atlas"
 html_baseurl = "https://planumatlas.com/docs/"
 # The pages are neither versioned nor translated, so each sitemap entry is html_baseurl plus the page.
 sitemap_url_scheme = "{link}"
