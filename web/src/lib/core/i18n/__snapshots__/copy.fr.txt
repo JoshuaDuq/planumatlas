@@ -133,6 +133,7 @@
   "revised": "Contenu vérifié",
   "loading": "Ouverture du repère…",
   "opening": {
+   "route": "Ouverture du trajet complet…",
    "mri": "Ouverture de l’IRM liée…",
    "map": "Ouverture de la carte du champ visuel…",
    "bodyMap": "Ouverture de la carte du corps…"
@@ -491,11 +492,11 @@
  },
  "diffusion": {
   "bundlesDrawn": [
-   "[0,1] → \"0 faisceau tracé sur 1\"",
-   "[1,2] → \"1 faisceau tracé sur 2\"",
-   "[2,183] → \"2 faisceaux tracés sur 183\"",
-   "[183,12345] → \"183 faisceaux tracés sur 12345\"",
-   "[12345,0] → \"12345 faisceaux tracés sur 0\""
+   "[0,1] → \"0 faisceau sélectionné sur 1\"",
+   "[1,2] → \"1 faisceau sélectionné sur 2\"",
+   "[2,183] → \"2 faisceaux sélectionnés sur 183\"",
+   "[183,12345] → \"183 faisceaux sélectionnés sur 12345\"",
+   "[12345,0] → \"12345 faisceaux sélectionnés sur 0\""
   ],
   "classes": {
    "association": "Faisceaux d’association",
@@ -545,7 +546,7 @@
    "[183,12345] → \"183 sur 12<NNBSP>345 trajectoires\"",
    "[12345,0] → \"12<NNBSP>345 sur 0 trajectoires\""
   ],
-  "drawnHeading": "Faisceaux tracés",
+  "drawnHeading": "Faisceaux sélectionnés",
   "drawnMore": [
    "[0] → \"et 0 de plus\"",
    "[1] → \"et 1 de plus\"",
@@ -843,7 +844,8 @@
    "[\"Alpha\"] → \"Alpha, part non mesurée\"",
    "[\"\"] → \", part non mesurée\""
   ],
-  "noLesionCheck": "Aucune étude lésionnelle des données de déficits de Planum ne vérifie ce domaine."
+  "noLesionCheck": "Aucune étude lésionnelle des données de déficits de Planum ne vérifie ce domaine.",
+  "noParcelsListed": "aucune parcelle indiquée pour cette observation"
  },
  "errors": {
   "updated": "Un fichier du serveur ne correspond plus à cette page<NNBSP>; Planum a probablement été mis à jour. Rechargez la page pour continuer.",
@@ -884,7 +886,8 @@
    "map": "Impossible d’ouvrir la carte du champ visuel.",
    "guide": "Impossible de lancer la visite.",
    "snapshotSize": "Impossible d’enregistrer l’image à cette taille<NNBSP>: elle dépasserait ce que cet appareil peut dessiner. Choisissez une taille plus petite ou réduisez la fenêtre.",
-   "bodyMap": "Impossible d’afficher la carte du corps."
+   "bodyMap": "Impossible d’afficher la carte du corps.",
+   "route": "Impossible d’ouvrir le trajet complet."
   }
  },
  "footer": {
@@ -1721,7 +1724,14 @@
    "[\"Alpha\",\"\"] → \"Alpha dans . \"",
    "[\"\",\"Alpha\"] → \" dans Alpha. \""
   ],
-  "switchAtlas": "Changer d’atlas",
+  "noMatchHere": [
+   "[\"Alpha\",\"\"] → \"Aucun résultat pour «<NBSP>Alpha<NBSP>» dans \"",
+   "[\"\",\"Alpha\"] → \"Aucun résultat pour «<NBSP><NBSP>» dans Alpha\""
+  ],
+  "switchToAtlas": [
+   "[\"Alpha\"] → \"Passer à Alpha\"",
+   "[\"\"] → \"Passer à \""
+  ],
   "matchesInTab": [
    "[\"Alpha\",\"\"] → \"Alpha dans l’onglet . \"",
    "[\"\",\"Alpha\"] → \" dans l’onglet Alpha. \""
@@ -2257,7 +2267,7 @@
   ],
   "step": [
    "[\"Alpha\",\"\"] → \"r<NBSP>≥<NBSP>Alpha\"",
-   "[\"\",\"Alpha\"] → \"r<NBSP>de<NBSP><NBSP>à<NBSP>Alpha\""
+   "[\"\",\"Alpha\"] → \"<NBSP>≤<NBSP>r<NBSP><<NBSP>Alpha\""
   ],
   "keyNote": [
    "[\"Alpha\",\"scan\"] → \"Corrélation moyenne de groupe avec l’aire entourée<NNBSP>; plus foncé, plus forte. Les aires où l’examen apparaît sont sous r Alpha, comme la moitié de toutes les paires.\"",
@@ -3001,6 +3011,7 @@
   ]
  },
  "template": {
+  "sphereCountScope": "Ce comptage exclut les trajectoires du corps calleux.",
   "sphereTracts": {
    "lesion": "Ces trajectoires reconstruites proviennent de l’atlas de population HCP1065. Une traversée de la lésion ne permet ni de compter les axones ni de mesurer une déconnexion.",
    "coordinate": "Ces trajectoires reconstruites proviennent de l’atlas de population HCP1065. Un passage à proximité de la coordonnée ne permet ni de compter les axones ni d’établir une connexion."
@@ -3070,6 +3081,7 @@
   "resetDisplay": "Réinitialiser l’affichage",
   "faOpacity": "Opacité FA",
   "faFailed": "La carte FA n’a pas pu être chargée.",
+  "lookupFailed": "Impossible d’identifier la région à cet endroit. Déplacez le réticule pour réessayer.",
   "fa": [
    "[\"Alpha\"] → \"FA<NBSP>Alpha\"",
    "[\"\"] → \"FA<NBSP>\""
@@ -3178,8 +3190,8 @@
   },
   "circuits": {
    "scope": "Des parcours de voies décrites dans la littérature.",
-   "shows": "43 parcours de voies anatomiques et de branches de boucles, 121 repères en tout, dans les systèmes sensoriels, moteurs, cérébelleux, hippocampiques, limbiques, d’association et commissuraux. Chaque repère est une région étiquetée des atlas de ce cerveau, cadrée avec 12<NBSP>mm d’anatomie environnante.",
-   "source": "Chaque parcours cite le contexte du circuit à part des études de patients qui fondent son déficit lié. Les 315 références sont 301 articles PubMed et 14 chapitres d’ouvrages, dont 10 de Purves et al., Neuroscience. Un repère sur un faisceau que l’onglet Faisceaux publie pour ce cerveau le trace, et ses notes nomment le faisceau et sa source.",
+   "shows": "Les parcours guidés suivent les voies anatomiques et les branches de boucles des systèmes sensoriels, moteurs, cérébelleux, hippocampiques, limbiques, d’association et commissuraux. Chaque repère est une région étiquetée des atlas de ce cerveau, cadrée avec 12<NBSP>mm d’anatomie environnante.",
+   "source": "Le catalogue complet compte 43 parcours et 121 repères. Chaque parcours cite le contexte du circuit à part des études cliniques de son déficit. Ses 315 références sont 301 articles PubMed et 14 chapitres, dont 10 de Purves et al., Neuroscience. Un repère sur un faisceau publié dans l’onglet Faisceaux pour ce cerveau le trace et en nomme la source.",
    "caution": "Hormis les trajectoires tracées, les parcours enseignent des connexions décrites dans la littérature et ne mesurent rien dans ce cerveau. Les étiquettes d’atlas approchent les structures, et certaines projections ne sont connues que par traçage chez le singe, le chat, le lapin ou les rongeurs. Une étude de déficit appuie une association région–déficit, et non les connexions de la voie."
   },
   "tracts": {

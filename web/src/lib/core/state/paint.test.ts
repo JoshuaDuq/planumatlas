@@ -309,13 +309,13 @@ test('STAGE-63 · the connectivity key names the seed and lists the r steps stro
   assert.equal(legend.map, 'connectivity');
   assert.equal(legend.title, 'Resting connectivity with name of julich:left:1');
   assert.equal(legend.pickable, false);
-  // r 0.50 reaches the top step, 0.20 the first; none falls in 0.30 to 0.45.
+  // r 0.50 reaches the top step, 0.20 the first; none falls in 0.30 ≤ r < 0.45.
   assert.deepEqual(
     legend.rows.map(({ label, absent }) => [label, absent]),
     [
       ['r\u00a0≥\u00a00.45', false],
-      ['r\u00a00.30\u00a0to\u00a00.45', true],
-      ['r\u00a00.15\u00a0to\u00a00.30', false],
+      ['0.30\u00a0≤\u00a0r\u00a0<\u00a00.45', true],
+      ['0.15\u00a0≤\u00a0r\u00a0<\u00a00.30', false],
     ],
   );
   assert.match(legend.note, /below r 0\.15, as half of all pairs do/);

@@ -34,7 +34,7 @@ describe('the letters at the slider ends', () => {
 test('the out-of-range message states the range in the reader’s notation', () => {
   expect(rangeMessage([-128, 128], 'en')).toBe('Enter a position from −128 to 128\u202fmm.');
   expect(rangeMessage([-73.25, 96.5], 'fr')).toBe(
-    'Saisissez une position de −73,3 à 96,5\u202fmm.',
+    'Saisissez une position de −73,2 à 96,5\u202fmm.',
   );
 });
 
@@ -55,7 +55,7 @@ describe('the status sentence', () => {
   test('is French in French, with the decimal comma', () => {
     const { said } = sectionSentences(input({ lang: 'fr', offset: 3.25, spacing: 0.8 }));
     expect(said).toBe(
-      'Coupe tissulaire à +3,3\u202fmm · grille source de 0,8\u202fmm · étiquettes Destrieux natives',
+      'Coupe tissulaire à +3,25\u202fmm · grille source de 0,8\u202fmm · étiquettes Destrieux natives',
     );
   });
 

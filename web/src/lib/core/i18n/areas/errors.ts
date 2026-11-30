@@ -25,7 +25,6 @@ export const en = {
     section: 'Could not prepare the section.',
     deficit: 'Could not show this deficit’s regions.',
     landmark: 'Could not show this landmark.',
-    route: 'Could not open the whole route.',
     mri: 'Could not open the linked MRI.',
     comparison: 'Could not load the atlas comparison.',
     overlap: 'Could not load the overlap outline.',
@@ -37,6 +36,7 @@ export const en = {
     snapshotSize:
       'Could not save the image at this size: it would be larger than this device can draw. Choose a smaller size or make the window smaller.',
     bodyMap: 'Could not show the body map.',
+    route: 'Could not open the whole route.',
   },
 };
 
@@ -67,7 +67,6 @@ export const fr: typeof en = {
     section: 'Impossible de préparer la coupe.',
     deficit: 'Impossible d’afficher les régions de ce déficit.',
     landmark: 'Impossible d’afficher ce repère.',
-    route: 'Impossible d’ouvrir le trajet complet.',
     mri: 'Impossible d’ouvrir l’IRM liée.',
     comparison: 'Impossible de charger la comparaison des atlas.',
     overlap: 'Impossible de charger le contour du chevauchement.',
@@ -79,5 +78,6 @@ export const fr: typeof en = {
     snapshotSize:
       'Impossible d’enregistrer l’image à cette taille : elle dépasserait ce que cet appareil peut dessiner. Choisissez une taille plus petite ou réduisez la fenêtre.',
     bodyMap: 'Impossible d’afficher la carte du corps.',
+    route: 'Impossible d’ouvrir le trajet complet.',
   },
 };

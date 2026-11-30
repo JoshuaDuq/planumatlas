@@ -133,6 +133,7 @@
   "revised": "Content checked",
   "loading": "Opening landmark…",
   "opening": {
+   "route": "Opening the whole route…",
    "mri": "Opening linked MRI…",
    "map": "Opening the visual field map…",
    "bodyMap": "Opening the body map…"
@@ -491,11 +492,11 @@
  },
  "diffusion": {
   "bundlesDrawn": [
-   "[0,1] → \"0 of 1 tract bundle drawn\"",
-   "[1,2] → \"1 of 2 tract bundles drawn\"",
-   "[2,183] → \"2 of 183 tract bundles drawn\"",
-   "[183,12345] → \"183 of 12345 tract bundles drawn\"",
-   "[12345,0] → \"12345 of 0 tract bundles drawn\""
+   "[0,1] → \"0 of 1 tract bundle selected\"",
+   "[1,2] → \"1 of 2 tract bundles selected\"",
+   "[2,183] → \"2 of 183 tract bundles selected\"",
+   "[183,12345] → \"183 of 12345 tract bundles selected\"",
+   "[12345,0] → \"12345 of 0 tract bundles selected\""
   ],
   "classes": {
    "association": "Association tracts",
@@ -545,7 +546,7 @@
    "[183,12345] → \"183 of 12<NNBSP>345 streamlines\"",
    "[12345,0] → \"12<NNBSP>345 of 0 streamlines\""
   ],
-  "drawnHeading": "Drawn bundles",
+  "drawnHeading": "Selected bundles",
   "drawnMore": [
    "[0] → \"and 0 more\"",
    "[1] → \"and 1 more\"",
@@ -843,6 +844,7 @@
    "[\"Alpha\"] → \"Alpha, not measured\"",
    "[\"\"] → \", not measured\""
   ],
+  "noParcelsListed": "no parcels listed for this finding",
   "noLesionCheck": "No lesion study in Planum’s deficit evidence checks this domain."
  },
  "errors": {
@@ -884,7 +886,8 @@
    "map": "Could not open the visual field map.",
    "guide": "Could not start the tour.",
    "snapshotSize": "Could not save the image at this size: it would be larger than this device can draw. Choose a smaller size or make the window smaller.",
-   "bodyMap": "Could not show the body map."
+   "bodyMap": "Could not show the body map.",
+   "route": "Could not open the whole route."
   }
  },
  "footer": {
@@ -1721,7 +1724,14 @@
    "[\"Alpha\",\"\"] → \"Alpha in . \"",
    "[\"\",\"Alpha\"] → \" in Alpha. \""
   ],
-  "switchAtlas": "Switch atlas",
+  "noMatchHere": [
+   "[\"Alpha\",\"\"] → \"No region matches “Alpha” in \"",
+   "[\"\",\"Alpha\"] → \"No region matches “” in Alpha\""
+  ],
+  "switchToAtlas": [
+   "[\"Alpha\"] → \"Switch to Alpha\"",
+   "[\"\"] → \"Switch to \""
+  ],
   "matchesInTab": [
    "[\"Alpha\",\"\"] → \"Alpha in . \"",
    "[\"\",\"Alpha\"] → \" in Alpha. \""
@@ -2257,7 +2267,7 @@
   ],
   "step": [
    "[\"Alpha\",\"\"] → \"r<NBSP>≥<NBSP>Alpha\"",
-   "[\"\",\"Alpha\"] → \"r<NBSP><NBSP>to<NBSP>Alpha\""
+   "[\"\",\"Alpha\"] → \"<NBSP>≤<NBSP>r<NBSP><<NBSP>Alpha\""
   ],
   "keyNote": [
    "[\"Alpha\",\"scan\"] → \"Group-mean correlation with the outlined area; darker is stronger. Areas where the scan shows fall below r Alpha, as half of all pairs do.\"",
@@ -3001,6 +3011,7 @@
   ]
  },
  "template": {
+  "sphereCountScope": "This count excludes streamlines of the corpus callosum.",
   "sphereTracts": {
    "lesion": "These reconstructed streamlines come from the HCP1065 population atlas. A crossing does not establish how many axons pass through the lesion or whether they are disconnected.",
    "coordinate": "These reconstructed streamlines come from the HCP1065 population atlas. A nearby streamline does not establish a connection to the coordinate or give an axon count."
@@ -3070,6 +3081,7 @@
   "resetDisplay": "Reset display",
   "faOpacity": "FA opacity",
   "faFailed": "The FA map could not be loaded.",
+  "lookupFailed": "Could not identify the region at this point. Move the crosshair to try again.",
   "fa": [
    "[\"Alpha\"] → \"FA<NBSP>Alpha\"",
    "[\"\"] → \"FA<NBSP>\""
@@ -3178,8 +3190,8 @@
   },
   "circuits": {
    "scope": "Tours of pathways described in the literature.",
-   "shows": "43 tours of anatomical pathways and loop branches, 121 landmarks in all, through sensory, motor, cerebellar, hippocampal, limbic, association and commissural systems. Each landmark is a labelled region of this brain’s atlases, framed with 12 mm of surrounding anatomy.",
-   "source": "Each tour cites circuit background separately from the patient studies behind its linked deficit. The 315 references are 301 PubMed articles and 14 book chapters, 10 of them from Purves et al., Neuroscience. A landmark on a bundle the Tracts tab publishes for this brain draws it, and its notes name the bundle and its source.",
+   "shows": "Guided tours follow anatomical pathways and loop branches through sensory, motor, cerebellar, hippocampal, limbic, association and commissural systems. Each landmark is a labelled region of this brain’s atlases, framed with 12 mm of surrounding anatomy.",
+   "source": "The full catalogue has 43 tours and 121 landmarks. Each tour cites circuit background apart from the patient studies behind its deficit. Its 315 references are 301 PubMed articles and 14 book chapters, 10 from Purves et al., Neuroscience. A landmark on a bundle the Tracts tab publishes for this brain draws it and names its source.",
    "caution": "Apart from the streamlines drawn, the tours teach connections described in the literature and measure nothing in this brain. Atlas labels approximate the structures, and some projections are known from tracing in monkeys, cats, rabbits or rodents. A deficit study supports a region–deficit association, not the pathway’s connections."
   },
   "tracts": {
