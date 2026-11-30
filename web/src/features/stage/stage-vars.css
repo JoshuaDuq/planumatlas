@@ -36,6 +36,18 @@
             var(--gizmo-spill) - var(--space-2)
         );
       }
+      /* Before the first fit, the scale and gizmo both occupy the top row. */
+      #viewport:not(:fullscreen, [data-sheet-full='true']) .stage-keys[data-unfitted] {
+        --key-drop: calc(var(--gizmo-size) - var(--gizmo-spill) + var(--space-2));
+        top: calc(var(--vis-top) + var(--stage-gutter) + var(--key-drop));
+        max-height: max(
+          var(--control-height),
+          calc(
+            100% - var(--vis-top) - var(--vis-bottom) - 3 * var(--stage-gutter) -
+              var(--dock-height) - var(--key-drop)
+          )
+        );
+      }
       #viewport[data-key-top]:not(:fullscreen, [data-sheet-full='true']) {
         --gizmo-drop: 0px;
       }

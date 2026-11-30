@@ -212,6 +212,23 @@
     if (noteShown && list.scrollHeight > list.clientHeight) note.setAttribute('data-clipped', '');
   });
 
+  // A read-only list needs a keyboard stop when its scrollport clips rows. Pickable rows already have buttons.
+  function scrollableRows(plate: KeyPlate) {
+    if (plate.pickable) return;
+    return (list: HTMLUListElement) => {
+      const observer = new ResizeObserver(() => {
+        if (list.clientHeight > 0 && list.scrollHeight > list.clientHeight) list.tabIndex = 0;
+        else list.removeAttribute('tabindex');
+      });
+      observer.observe(list);
+      for (const row of list.children) observer.observe(row);
+      return () => {
+        observer.disconnect();
+        list.removeAttribute('tabindex');
+      };
+    };
+  }
+
   /**
    * Watches the keys' box and registers the fitting the store runs on every framing and viewport
    * change. It reads cached sizes and tells the store only what changed.
@@ -288,6 +305,7 @@
     role="list"
     aria-labelledby={plate.pickable ? undefined : `${plate.name}-key-title`}
     data-picked={plate.rows.some((row) => row.pressed) || undefined}
+    {@attach scrollableRows(plate)}
   >
     {#each plate.rows as row (row.id)}
       <li data-absent={row.absent || undefined} data-shared={row.shared || undefined}>
@@ -307,7 +325,13 @@
   </ul>
 {/snippet}
 
-<div id="stage-keys" class="stage-keys" bind:this={host} {@attach fitting}>
+<div
+  id="stage-keys"
+  class="stage-keys"
+  data-unfitted={plates.length && !stage.keyInset.top && !stage.keyInset.right ? '' : undefined}
+  bind:this={host}
+  {@attach fitting}
+>
   {#each plates as plate (plate.name)}
     {@const open = isOpen(plate)}
     <div class="stage-key" id="{plate.name}-key" data-name={plate.name} data-map={plate.map}>
