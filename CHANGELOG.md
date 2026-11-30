@@ -17,6 +17,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Changed
 
+- The brain appears a few tenths of a second sooner on a first visit: its lighting is prepared while
+  the cortex downloads. Turning the brain or pointing at it while a region is outlined, choosing a
+  region, typing in a search field and switching tabs each do less work.
 - The page carries its full description as plain HTML, with links to the methods page of each layer
   and kind of evidence, for crawlers that run no script. The app removes it on load. Methods page
   titles end with "Planum brain atlas". Each deploy submits to IndexNow the pages changed since the
