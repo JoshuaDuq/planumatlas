@@ -878,12 +878,27 @@
     }
     /* A short landscape stage uses one row when the dock has room for the slider and its ends. */
     @media (max-height: 480px) and (orientation: landscape) {
-      @container cut-bar (min-width: 28rem) {
+      @container cut-bar (min-width: 26rem) {
         .section-bar[data-compact='true'][data-pending='false'] .section-bar-row:first-child {
           grid-template-columns: auto auto auto minmax(6rem, 1fr) auto auto auto;
           grid-template-areas:
             'name number unit position mri more close'
             'details details details details details details details';
+        }
+      }
+      @container cut-bar (26rem <= width < 28rem) {
+        .section-bar[data-compact='true'][data-pending='false'] .section-bar-row:first-child {
+          column-gap: var(--space-1);
+        }
+        .section-bar[data-compact='true'] .cut-unit {
+          margin-left: 0;
+        }
+        .section-bar[data-compact='true'] .cut-mri {
+          padding-inline: var(--space-1);
+        }
+        .cut-position-row {
+          gap: var(--space-1);
+          padding-right: 0;
         }
       }
     }
