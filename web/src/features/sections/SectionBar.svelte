@@ -24,7 +24,7 @@
   import type { Attachment } from 'svelte/attachments';
   import { on } from 'svelte/events';
   import { ARIA_KEYSHORTCUTS } from '../../lib/controller/keymap.ts';
-  import { parseDecimal, withUnit } from '../../lib/core/format.ts';
+  import { cutPosition, parseDecimal, withUnit } from '../../lib/core/format.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import type { StageLayout } from '../../lib/state/stage-layout.svelte.ts';
   import type { View } from '../../lib/state/view.svelte.ts';
@@ -33,13 +33,7 @@
   import IconButton from '../../lib/ui/IconButton.svelte';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
   import { enteredOffset, type SectionControls } from './section-controls.svelte.ts';
-  import {
-    axisEnds,
-    cutPosition,
-    degrees,
-    rangeMessage,
-    sectionSentences,
-  } from './section-text.ts';
+  import { axisEnds, degrees, rangeMessage, sectionSentences } from './section-text.ts';
 
   interface Props {
     controls: SectionControls;

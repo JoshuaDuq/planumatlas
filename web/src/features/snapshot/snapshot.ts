@@ -3,7 +3,7 @@
 // colour keys, and a caption
 // naming subject, labels, colouring and view or section.
 import { tick } from 'svelte';
-import { decimal, withUnit } from '../../lib/core/format.ts';
+import { cutPosition, decimal, withUnit } from '../../lib/core/format.ts';
 import { codeOf } from '../../lib/core/i18n/errors.ts';
 import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
 import { subjectName } from '../../lib/core/panels/header.ts';
@@ -12,7 +12,6 @@ import type { Engine, EngineCamera, Rect, SnapshotOptions } from '../../lib/engi
 import type { StageLayout } from '../../lib/state/stage-layout.svelte.ts';
 import type { CutMode, Language, Notice, SurfaceColor, ViewName } from '../../lib/types/index.ts';
 import { highlightCaption } from '../stage/stage-keys.ts';
-import { cutPosition } from '../sections/section-text.ts';
 import { leaderEnd, placeLabels } from '../stage/stage-labels.ts';
 import { SNAPSHOT_LAYOUT, snapshotMarkings } from './markings.ts';
 import type { KeyMark, LabelMark, Markings, StageKeysModel } from './markings.ts';

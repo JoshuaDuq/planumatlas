@@ -3,7 +3,7 @@
  * cut labels' name, the colour note and the status sentence, said and shown. Pure, so each is tested
  * without a stage.
  */
-import { decimal } from '../../lib/core/format.ts';
+import { cutPosition, decimal } from '../../lib/core/format.ts';
 import { failureNotice } from '../../lib/core/i18n/errors.ts';
 import { t } from '../../lib/core/i18n/index.ts';
 import { paintKind } from '../../lib/core/state/paint.ts';
@@ -38,14 +38,6 @@ export function rangeMessage([min, max]: readonly [number, number], lang: Langua
   const format = (value: number) => decimal(value, 1, lang, { trim: true });
   // An oblique limit can lie just inside the nearest tenth. Both suggested endpoints must work.
   return RANGE_MESSAGE[lang](format(Math.ceil(min * 10) / 10), format(Math.floor(max * 10) / 10));
-}
-
-/** The exact field keeps all entered digits that affect the cut. Whole millimetres keep one decimal. */
-export function cutPosition(value: number, lang: Language, signed = false): string {
-  if (Number.isInteger(value)) return decimal(value, 1, lang, { signed });
-  const sign = value < 0 ? MINUS : signed ? '+' : '';
-  const text = String(Math.abs(value));
-  return sign + (lang === 'fr' ? text.replace('.', ',') : text);
 }
 
 /** A cut angle as the bar shows and speaks it: whole degrees, the azimuth signed. */
