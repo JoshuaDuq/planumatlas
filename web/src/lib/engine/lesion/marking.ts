@@ -1,5 +1,6 @@
 import {
   Box3,
+  BufferAttribute,
   BufferGeometry,
   CircleGeometry,
   Color,
@@ -40,7 +41,7 @@ export function footprint(
   const positions: number[] = [];
   const normals: number[] = [];
   const corners = [new Vector3(), new Vector3(), new Vector3()];
-  const turned = [new Vector3(), new Vector3(), new Vector3()];
+  const turned = new Vector3();
   const centroid = new Vector3();
   const normalMatrix = new Matrix3();
   const r2 = radius * radius;
@@ -62,14 +63,16 @@ export function footprint(
       for (let k = 0; k < 3; k++) {
         const vertex = index ? index.getX(t + k) : t + k;
         corners[k]!.fromBufferAttribute(position, vertex).applyMatrix4(mesh.matrixWorld);
-        if (normal)
-          turned[k]!.fromBufferAttribute(normal, vertex).applyMatrix3(normalMatrix).normalize();
       }
       centroid.copy(corners[0]!).add(corners[1]!).add(corners[2]!).divideScalar(3);
       if (centroid.distanceToSquared(centre) > r2) continue;
       for (let k = 0; k < 3; k++) {
         positions.push(corners[k]!.x, corners[k]!.y, corners[k]!.z);
-        if (normal) normals.push(turned[k]!.x, turned[k]!.y, turned[k]!.z);
+        if (normal) {
+          const vertex = index ? index.getX(t + k) : t + k;
+          turned.fromBufferAttribute(normal, vertex).applyMatrix3(normalMatrix).normalize();
+          normals.push(turned.x, turned.y, turned.z);
+        }
       }
     }
   }
@@ -221,8 +224,8 @@ transformed.xy += normalize(position.xy) * side * halfWidth;`,
       const radius = sphere.radius / 1000;
       const { positions, normals } = footprint(cortex, centre, radius);
       const geometry = new BufferGeometry();
-      geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
-      if (normals.length) geometry.setAttribute('normal', new Float32BufferAttribute(normals, 3));
+      geometry.setAttribute('position', new BufferAttribute(positions, 3));
+      if (normals.length) geometry.setAttribute('normal', new BufferAttribute(normals, 3));
       else geometry.computeVertexNormals();
       surface.geometry = geometry;
       paint.clippingPlanes = [...planes];

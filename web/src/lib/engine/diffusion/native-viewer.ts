@@ -69,6 +69,8 @@ interface LoadedBundle {
   offsets: Uint32Array;
   /** Ordinary tract visibility, retained while the lesion or a landmark isolates a bundle. */
   visible: boolean;
+  /** The minimum length or lesion membership used to build both line indices. */
+  filter: number | Uint8Array;
   /** `segmentRuns` of what `still` draws, and the index version and count they were taken of. */
   runs?: { version: number; count: number; boxes: Float32Array };
 }
@@ -205,15 +207,19 @@ export function createNativeTractViewer(
   function refresh(entry: LoadedBundle): void {
     const mine = selected?.id === entry.bundle.id ? selected : null;
     const membership = mine?.membership;
-    filterTractGeometry(entry.still, entry.offsets, entry.lengths, minimum, 1, membership);
-    filterTractGeometry(
-      entry.moving,
-      entry.offsets,
-      entry.lengths,
-      minimum,
-      MOTION_STRIDE,
-      membership,
-    );
+    const filter = membership ?? minimum;
+    if (entry.filter !== filter) {
+      filterTractGeometry(entry.still, entry.offsets, entry.lengths, minimum, 1, membership);
+      filterTractGeometry(
+        entry.moving,
+        entry.offsets,
+        entry.lengths,
+        minimum,
+        MOTION_STRIDE,
+        membership,
+      );
+      entry.filter = filter;
+    }
     entry.lines.visible = selected ? Boolean(mine?.ready) : entry.visible;
     entry.hidden.visible = entry.lines.visible && Boolean(mine?.whole);
     entry.face.visible = entry.lines.visible && clippingPlanes.length > 0;
@@ -284,8 +290,8 @@ export function createNativeTractViewer(
       tract.offsetPt0,
       tract.lengths,
       tract.colors,
+      minimum,
     );
-    filterTractGeometry(geometry, tract.offsetPt0, lengths, minimum);
     const moving = createMotionGeometry(geometry, tract.offsetPt0, lengths, minimum);
     const materials = lineMaterials(clippingPlanes);
     const lines = new LineSegments(inMotion ? moving : geometry, materials.shown);
@@ -317,6 +323,7 @@ export function createNativeTractViewer(
       lengths,
       offsets: tract.offsetPt0,
       visible: false,
+      filter: minimum,
     });
     invalidate();
   }
@@ -427,6 +434,7 @@ export function createNativeTractViewer(
         entry.runs = { version, count, boxes: segmentRuns(points, index) };
       return segmentsNearPlanes(points, index, plane, along, entry.runs.boxes);
     });
+    if (pieces.length === 1) return pieces[0]!;
     return frames.map((_, number) => {
       const parts = pieces.map((bundle) => bundle[number]!);
       const ends = new Float32Array(parts.reduce((sum, part) => sum + part.ends.length, 0));

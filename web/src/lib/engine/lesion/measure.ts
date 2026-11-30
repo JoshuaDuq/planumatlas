@@ -60,7 +60,15 @@ export function voxelsInSphere(volume: Volume, { centre, radius }: Sphere): Map<
 /** How many voxels hold each stored value. */
 export function labelTotals(volume: Volume): Map<number, number> {
   const totals = new Map<number, number>();
-  for (const value of volume.data) totals.set(value, (totals.get(value) ?? 0) + 1);
+  // Contiguous voxels often share a label, especially in the background.
+  const { data } = volume;
+  for (let start = 0; start < data.length;) {
+    const value = data[start]!;
+    let end = start + 1;
+    while (end < data.length && data[end] === value) end++;
+    totals.set(value, (totals.get(value) ?? 0) + (end - start));
+    start = end;
+  }
   return totals;
 }
 

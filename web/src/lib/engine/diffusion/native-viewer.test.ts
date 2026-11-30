@@ -258,6 +258,34 @@ test('DIFF-20 a minimum set before a bundle loads filters it when it arrives', a
   viewer.dispose();
 });
 
+test('visibility changes reuse both tract indices until the streamline filter changes', async () => {
+  const viewer = createNativeTractViewer(
+    catalog,
+    () => {},
+    loader(async () => decoded()),
+  );
+  viewer.setMinimum(20);
+  await viewer.loadBundle(first);
+  const lines = viewer.group.getObjectByName(first.id) as LineSegments;
+  const still = lines.geometry;
+  viewer.setMotion(true);
+  const moving = lines.geometry;
+  const versions = () => [still.index!.version, moving.index!.version];
+  const loaded = versions();
+  assert.deepEqual([still.drawRange.count, moving.drawRange.count], [2, 2]);
+  viewer.setVisible(first.id, false);
+  viewer.setMinimum(20);
+  viewer.setVisible(first.id, true);
+  assert.deepEqual(versions(), loaded);
+  viewer.setMinimum(1);
+  assert.deepEqual(
+    versions(),
+    loaded.map((version) => version + 1),
+  );
+  assert.deepEqual([still.drawRange.count, moving.drawRange.count], [6, 4]);
+  viewer.dispose();
+});
+
 test('DIFF-21 a hidden bundle requested again is shown without a new load, and a failed load is forgotten', async () => {
   const loadTract = vi.fn<LoadTract>(async () => decoded());
   const viewer = createNativeTractViewer(catalog, () => {}, loader(loadTract));
