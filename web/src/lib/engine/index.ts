@@ -115,6 +115,27 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
     else if (progress.total || progress.internal) options.onProgress?.(progress);
   };
   /**
+   * The light rig and its environment map need the manifest alone, and rendering the map holds this
+   * thread for a few hundred milliseconds. While the cortex downloads the thread is idle, and the map
+   * is rendered then. With the cortex already at hand (a repeat visit) there is no such wait, and
+   * the map is rendered as the cortex is first drawn, while the workers build what follows.
+   */
+  let lit = false;
+  const light = (manifest: BrainAtlas['manifest']) => {
+    if (lit || stopped) return;
+    const { lighting } = manifest.appearance as { lighting?: SceneAppearance['lighting'] };
+    if (!lighting) throw new Error('The manifest publishes no lighting.');
+    scene.setAppearance({ lighting });
+    lit = true;
+  };
+  const lightAtIdle = (manifest: BrainAtlas['manifest']) => {
+    // A manifest without lighting is the start's to refuse, once the cortex is in.
+    const { lighting } = manifest.appearance as { lighting?: SceneAppearance['lighting'] };
+    if (typeof requestIdleCallback !== 'function' || !lighting) return;
+    const idle = requestIdleCallback(() => light(manifest));
+    cleanups.push(() => cancelIdleCallback(idle));
+  };
+  /**
    * Draw the cortex while the internal anatomy downloads, framed on the cortex alone (the start
    * frames the whole brain once it is in). Its programs, then the outline's, compile off this
    * thread before anything draws with them.
@@ -122,9 +143,7 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
   const drawCortex = async (model: BrainAtlas) => {
     scene.applyTheme();
     scene.setSize();
-    const { lighting } = model.manifest.appearance as { lighting?: SceneAppearance['lighting'] };
-    if (!lighting) throw new Error('The manifest publishes no lighting.');
-    scene.setAppearance({ lighting });
+    light(model.manifest);
     await scene.compile(model.group);
     if (stopped) return;
     scene.scene.add(model.group);
@@ -156,6 +175,7 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
       BrainAtlas.load(manifestUrl, options.atlas, {
         ...(options.detail !== undefined && { detail: options.detail }),
         onProgress: report,
+        onManifest: lightAtIdle,
         onCortex: (model) => {
           // A start that fails after this frees the model with the scene.
           cleanups.push(() => model.dispose());
