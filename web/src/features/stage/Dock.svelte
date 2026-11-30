@@ -509,6 +509,9 @@
      * keeping a 4px gap and inset focus rings so adjacent focus outlines never collide.
      */
     @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
+      .stage-dock:has(> :global(.section-bar[data-shown])) {
+        container: cut-dock / inline-size;
+      }
       .stage-toolbar {
         gap: var(--space-1);
       }
@@ -518,6 +521,15 @@
       }
       :global(.stage-tool:focus-visible) {
         outline-offset: -2px;
+      }
+      /* With enlarged text, wrap only when the labels themselves need another line. */
+      @container cut-dock (max-width: 12rem) {
+        .stage-toolbar :global(.stage-tool) {
+          flex: 1 1 auto;
+          justify-content: center;
+          min-width: var(--control-height);
+          padding-inline: 0;
+        }
       }
     }
     :global(.stage-tool[hidden]) {
