@@ -24,6 +24,7 @@
 
   const uid = $props.id();
   const lang = $derived(model.lang);
+  const english = $derived(lang === 'fr' ? 'en' : undefined);
   const copy = $derived(t(lang, 'circuits'));
   const closed = () => ({ connections: false, mapping: false, clinical: false, sources: false });
 
@@ -145,11 +146,11 @@
                 {circuit.clinical_references.includes(id) ? copy.deficitEvidence : copy.background}
               </span>
               <a href={reference.url} target="_blank" rel="noreferrer">
-                {reference.title}<span class="visually-hidden">
+                <span lang={english}>{reference.title}</span><span class="visually-hidden">
                   {` ${t(lang, 'link').newTab}`}
                 </span>{@render iconGraphic('external-link')}
               </a>
-              <span>{reference.citation}</span>
+              <span lang={english}>{reference.citation}</span>
               {#each publishedCorrections(reference, lang) as correction (correction.doi)}
                 <span class="source-correction">
                   {t(lang, 'clinical').correction}:

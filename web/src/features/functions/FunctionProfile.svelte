@@ -35,6 +35,7 @@
 
   const id = $derived(model.selected);
   const lang = $derived(model.lang);
+  const english = $derived(lang === 'fr' ? 'en' : undefined);
   const copy = $derived(t(lang, 'functions'));
   const comparing = $derived(Boolean(comparedIds(id)));
   const content = $derived(id && !comparing ? functionProfile(model, id, lang) : null);
@@ -219,7 +220,7 @@
         {/if}
         <p class="note caveat">{copy.consistencyNote} {copy.compareNote}</p>
         <p class="note method">{comparison.method}</p>
-        <p class="note sources">{comparison.citation}</p>
+        <p class="note sources" lang={english}>{comparison.citation}</p>
         {@render neurosynthLinks(comparison.functions.flatMap((entry) => entry.neurosynth ?? []))}
         <p class="note methods"><MethodsLink page="functions" {lang} /></p>
       </div>
@@ -321,7 +322,7 @@
           {copy.consistencyNote}{#if content.all}{' '}{copy.overviewNote}{/if}
         </p>
         <p class="note method">{content.method}</p>
-        <p class="note sources">{content.citation}</p>
+        <p class="note sources" lang={english}>{content.citation}</p>
         {@render neurosynthLinks(content.neurosynth ? [content.neurosynth] : [])}
         <p class="note methods"><MethodsLink page="functions" {lang} /></p>
       </div>
