@@ -829,6 +829,26 @@
       .section-bar[data-shown] {
         padding: 0 0 0 var(--space-3);
       }
+      .section-bar[data-shown]:not([data-measure]) {
+        container: cut-bar / inline-size;
+      }
+      /* Keep the slider's full travel when larger text needs another line for the actions. */
+      @container cut-bar (max-width: 19rem) {
+        .section-bar[data-compact='true'][data-pending='false'] .section-bar-row:first-child {
+          grid-template-columns: auto minmax(0, 4rem) minmax(0, 1fr) auto;
+          grid-template-areas:
+            'name number unit unit'
+            'mri mri mri close'
+            'position position position more'
+            'details details details details';
+        }
+        .section-bar[data-compact='true'] .cut-number {
+          max-width: 100%;
+        }
+        .section-bar[data-compact='true'] .cut-mri {
+          justify-self: start;
+        }
+      }
       .section-bar:not([data-expanded='true']) .cut-angles {
         display: none;
       }
@@ -858,9 +878,6 @@
     }
     /* A short landscape stage uses one row when the dock has room for the slider and its ends. */
     @media (max-height: 480px) and (orientation: landscape) {
-      .section-bar[data-shown]:not([data-measure]) {
-        container: cut-bar / inline-size;
-      }
       @container cut-bar (min-width: 28rem) {
         .section-bar[data-compact='true'][data-pending='false'] .section-bar-row:first-child {
           grid-template-columns: auto auto auto minmax(6rem, 1fr) auto auto auto;
