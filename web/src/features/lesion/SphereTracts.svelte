@@ -60,6 +60,7 @@
           : '',
   );
   const bundles = $derived(lesion.bundles);
+  const countScope = $derived(anatomy === 'mni152' ? templateCopy(lang).sphereCountScope : '');
 </script>
 
 {#if !bundles.length}
@@ -70,7 +71,7 @@
       {copy.countTracts(count(bundles.length, 'bundle', lang))}
     </button>
   </div>
-  <p class="detail-note">{copy.tractsDownload}</p>
+  <p class="detail-note">{copy.tractsDownload} {countScope}</p>
 {:else if counted.status === 'counting'}
   <p class="detail-note" role="status">
     {copy.counting(grouped(Math.min(counted.counted + 1, counted.total)), grouped(counted.total))}
@@ -131,6 +132,7 @@
     {anatomy && tractCatalog(anatomy).atlas
       ? templateCopy(lang).sphereTracts[lesion.kind]
       : copy.tractsCaveat}
+    {countScope}
   </p>
 {/if}
 

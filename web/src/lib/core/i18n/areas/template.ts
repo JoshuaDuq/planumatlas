@@ -3,6 +3,7 @@
  * own space placed without registration. Loaded with that brain alone (`loadTemplateCopy`), off CDMD's first visit (BUILD-15).
  */
 export const en = {
+  sphereCountScope: 'This count excludes streamlines of the corpus callosum.',
   sphereTracts: {
     lesion:
       'These reconstructed streamlines come from the HCP1065 population atlas. A crossing does not establish how many axons pass through the lesion or whether they are disconnected.',
@@ -54,6 +55,7 @@ export const en = {
 };
 
 export const fr: typeof en = {
+  sphereCountScope: 'Ce comptage exclut les trajectoires du corps calleux.',
   sphereTracts: {
     lesion:
       'Ces trajectoires reconstruites proviennent de l’atlas de population HCP1065. Une traversée de la lésion ne permet ni de compter les axones ni de mesurer une déconnexion.',
