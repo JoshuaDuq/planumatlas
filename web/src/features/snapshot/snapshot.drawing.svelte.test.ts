@@ -13,7 +13,7 @@ import type { StageLayout } from '../../lib/state/stage-layout.svelte.ts';
 import type { Manifest } from '../../lib/types/index.ts';
 import type { StageKeysModel } from './markings.ts';
 import { annotateSnapshot, snapshotFonts, snapshotPlan } from './snapshot.ts';
-import type { SnapshotStage } from './snapshot.ts';
+import type { CaptionLine, SnapshotStage } from './snapshot.ts';
 import Fixture from './snapshot-test-support.svelte';
 
 /** A deficit's findings, the first picked: its rows are toggles (G3's toolbar). */
@@ -333,6 +333,37 @@ describe('what the snapshot draws', () => {
       ratio: 1,
     });
     expect(texts.slice(start).some((call) => call.text === 'V3A')).toBe(false);
+  });
+
+  test('FIG-3 a caption a wide key leaves no room for goes whole under the key, only where it clears the marks', async () => {
+    const { plan, texts } = await drawFixture();
+    const key = plan.keys[0]!.box;
+    const below = key.y + key.height + 16;
+    // A wide key has pushed the top letter far left of centre.
+    const letters = plan.letters.map((letter) =>
+      letter.edge === 'top' ? { ...letter, x: 150 } : letter,
+    );
+    const caption: CaptionLine[] = [[[{ text: 'Connectome Diffusion subject', strong: true }]]];
+    const firstRun = (changes: Partial<typeof plan>) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = plan.width;
+      canvas.height = plan.height;
+      const start = texts.length;
+      annotateSnapshot(canvas, { ...plan, letters, caption, ...changes, ratio: 1 });
+      return texts.slice(start).find((call) => call.x === 16 && call.align === 'left')!;
+    };
+    expect(firstRun({})).toMatchObject({ text: 'Connectome Diffusion subject', y: below });
+    // The left letter where the caption would go keeps it beside the top letter, shortened.
+    const blocked = firstRun({
+      letters: letters.map((letter) =>
+        letter.edge === 'left' ? { ...letter, x: 40, y: below } : letter,
+      ),
+    });
+    expect(blocked.y).toBe(24);
+    expect(blocked.text.endsWith('…')).toBe(true);
+    // So does a key reaching down to the scale bar's line.
+    const tall = { ...plan.keys[0]!, box: { ...key, height: plan.height - 40 - key.y } };
+    expect(firstRun({ keys: [tall] }).y).toBe(24);
   });
 
   test('SNAP-15 a label where the image draws its scale bar is drawn clear of it', async () => {

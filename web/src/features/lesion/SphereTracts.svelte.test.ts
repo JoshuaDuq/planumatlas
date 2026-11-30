@@ -20,7 +20,11 @@ const NAMES: Record<string, string> = {
 function mount(
   lang: Language,
   missed: string[],
-  { anatomy, kind = 'lesion' }: { anatomy?: string; kind?: LesionStore['kind'] } = {},
+  {
+    anatomy,
+    kind = 'lesion',
+    counted = true,
+  }: { anatomy?: string; kind?: LesionStore['kind']; counted?: boolean } = {},
 ) {
   const crossings = [
     { id: 'cst-right', crossing: 775, total: 964 },
@@ -29,7 +33,7 @@ function mount(
   const lesion = {
     kind,
     bundles: crossings.map(({ id }) => id),
-    counted: { status: 'ready', crossings },
+    counted: counted ? { status: 'ready', crossings } : { status: 'idle' },
     tractView: { status: 'idle' },
     selectedTract: null,
     countTracts() {},
@@ -93,4 +97,24 @@ test('LESION-1 · on the MNI template the note credits the HCP1065 atlas; CDMD k
   cleanup();
   mount('en', [], { anatomy: 'cdmd' });
   expect(note()).toBe(TRANSLATIONS.en.lesion.tractsCaveat);
+});
+
+test('LESION-4 · on the MNI template both reports say the count leaves out the corpus callosum, before and after counting', async () => {
+  await Promise.all([loadTractCatalog('mni152'), loadTemplateCopy()]);
+  const note = () => [...document.querySelectorAll('p.detail-note')].at(-1)!.textContent!.trim();
+  for (const kind of ['lesion', 'coordinate'] as const) {
+    for (const counted of [false, true]) {
+      mount('en', [], { anatomy: 'mni152', kind, counted });
+      expect(note()).toMatch(/This count excludes streamlines of the corpus callosum\.$/);
+      cleanup();
+    }
+  }
+  mount('fr', [], { anatomy: 'mni152', counted: false });
+  expect(note()).toMatch(/Ce comptage exclut les trajectoires du corps calleux\.$/);
+  cleanup();
+  for (const counted of [false, true]) {
+    mount('en', [], { anatomy: 'cdmd', counted });
+    expect(note()).not.toContain('corpus callosum');
+    cleanup();
+  }
 });

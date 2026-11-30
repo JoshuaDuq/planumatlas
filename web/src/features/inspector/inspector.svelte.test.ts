@@ -10,6 +10,9 @@ import boundaryFile from '../../../../public/models/cdmd/boundary-certainty.json
 import type { BoundaryCertainty } from '../../lib/core/catalog/boundary-certainty.ts';
 import agreementFile from '../../../../public/models/cdmd/segmentation-agreement.json';
 import type { SegmentationAgreement } from '../../lib/core/catalog/segmentation-agreement.ts';
+import connectivityFile from '../../../../public/models/cdmd/functional-connectivity.json';
+import { createCatalog } from '../../lib/core/catalog/catalog.ts';
+import type { FunctionalConnectivity } from '../../lib/core/catalog/functional-connectivity.ts';
 import domainsFile from '../../../../public/models/cdmd/neuropsych-domains.json';
 import termsFile from '../../../../public/models/cdmd/neurosynth-terms.json';
 import manifest from '../../../test/fixtures/cdmd-manifest.json';
@@ -26,6 +29,7 @@ import { expectAxeClean, withMedia } from '../../lib/ui/a11y-test-support.ts';
 import { attachAnnouncer } from '../../lib/ui/announcer.svelte.ts';
 import { FOCUS_TARGETS, requestFocus } from '../../lib/ui/focus.ts';
 import '../../app/layout.css';
+import ConnectivitySection from './ConnectivitySection.svelte';
 import DomainSection from './DomainSection.svelte';
 import Fixture from './inspector-test-support.svelte';
 
@@ -746,6 +750,62 @@ describe('evidence sections', () => {
     expect(text(fold)).toContain('La carte montre où elles rapportent une activation');
   });
 
+  test('REGION-6 · a term behind Show all is returned to: its list unfolded, its scroll and its focus', async () => {
+    const regions = manifest.regions as unknown as Region[];
+    const domains = validateNeuropsychDomains(
+      structuredClone(domainsFile) as unknown as NeuropsychDomains,
+      new Map(regions.map((entry) => [entry.id, entry])),
+      termsFile as unknown as NeurosynthTerms,
+    );
+    const region = regions.find((entry) => entry.id === 'destrieux:left:33')!;
+    const other = regions.find((entry) => entry.id === 'destrieux:left:34')!;
+    // The detail's scrolling body, which the row's scroll offset belongs to.
+    const body = document.body.appendChild(document.createElement('div'));
+    body.className = 'detail-body';
+    body.style.cssText = 'height: 240px; overflow: auto';
+    let back!: () => Promise<boolean>;
+    const screen = await render(DomainSection, {
+      target: body,
+      props: {
+        region,
+        lang: 'en',
+        domains,
+        onfunction: (_id: string, restoreRow: () => Promise<boolean>) => (back = restoreRow),
+      },
+    });
+    const functions = section('Neuropsychological functions');
+    await userEvent.click(functions.querySelector('summary')!);
+    // Not `section`, which opens the fold's holder.
+    const terms = () => functions.querySelector<HTMLDetailsElement>('.terms details')!;
+    await userEvent.click(terms().querySelector('summary')!);
+    await userEvent.click(terms().querySelector<HTMLElement>('.show-all')!);
+    const ninth = terms().querySelectorAll<HTMLElement>('.link-row')[8]!;
+    const name = text(ninth);
+    await userEvent.click(ninth);
+    const scrollTop = body.scrollTop;
+    expect(scrollTop).toBeGreaterThan(0);
+
+    // What the excursion leaves: the list folded again, the sections closed, the panel at the top.
+    await screen.rerender({ region: other });
+    await screen.rerender({ region });
+    expect(terms().querySelector('.show-all')).not.toBeNull();
+    await userEvent.click(terms().querySelector('summary')!);
+    await userEvent.click(functions.querySelector('summary')!);
+    expect(terms().checkVisibility()).toBe(false);
+    body.scrollTop = 0;
+    document.body.focus();
+    expect(await back()).toBe(true);
+    expect(text(document.activeElement!)).toBe(name);
+    expect(terms().open).toBe(true);
+    expect(terms().querySelector('.show-all')).toBeNull();
+    expect(body.scrollTop).toBe(scrollTop);
+
+    // Another region in front: the row is not this one's to return to.
+    await screen.rerender({ region: other });
+    expect(await back()).toBe(false);
+    body.remove();
+  });
+
   test.each([
     ['population', 'populationCaveat', 'termCaveat'],
     ['function', 'termCaveat', 'populationCaveat'],
@@ -1347,6 +1407,29 @@ describe('Functional connectivity', () => {
     // A region of another atlas has no row.
     await screen.rerender({ regionId: V1, explorer: 'anatomy' });
     expect(section(HEADING)).toBeUndefined();
+  });
+
+  test('CONN-1 · CONN-2 · focus follows a keyboard Paint to Restore, and Restore back to Paint', async () => {
+    const regions = manifest.regions as unknown as Region[];
+    const catalog = createCatalog({ regions }, 'en');
+    // The stage shows the paint as soon as it is asked for, as the paint store does.
+    const props = $state({
+      region: regions.find((entry) => entry.id === AREA_45)!,
+      lang: 'en' as const,
+      connectivity: connectivityFile as unknown as FunctionalConnectivity,
+      catalog,
+      painted: null as string | null,
+      onselect() {},
+      onpaint: (id: string) => (props.painted = id),
+      onrestore: () => (props.painted = null),
+    });
+    await render(ConnectivitySection, { props });
+    section(HEADING).open = true;
+    button('Paint on the brain').element().focus();
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(() => document.activeElement).toBe(button('Restore previous view').element());
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(() => document.activeElement).toBe(button('Paint on the brain').element());
   });
 });
 

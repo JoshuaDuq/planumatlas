@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import {
   count,
+  cutPosition,
   decimal,
   formatRas,
   parseDecimal,
@@ -86,6 +87,14 @@ test("a stage number takes the reader's decimal mark and a true minus sign", () 
   assert.equal(decimal(12, 1, 'en', { signed: true }), '+12.0');
   assert.equal(decimal(-0.04, 1, 'fr', { signed: true }), '0,0');
   assert.equal(decimal(-30, 0, 'en', { signed: true }), `${MINUS}30`);
+});
+
+test('CUT-4 · an exact cut position keeps every entered digit; whole millimetres keep one decimal', () => {
+  assert.equal(cutPosition(18.75, 'en'), '18.75');
+  assert.equal(cutPosition(18.75, 'fr', true), '+18,75');
+  assert.equal(cutPosition(-0.125, 'en', true), `${MINUS}0.125`);
+  assert.equal(cutPosition(19, 'en', true), '+19.0');
+  assert.equal(cutPosition(-3, 'fr'), `${MINUS}3,0`);
 });
 
 test('a typed number reads either decimal mark and either minus; blank or words are NaN', () => {

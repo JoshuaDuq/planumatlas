@@ -52,6 +52,19 @@ test('a cut replaces the view with the section and its signed position, kept wit
   expect(lines.flat(2).some((run) => 'mono' in run)).toBe(false);
 });
 
+test('FIG-4: an applied exact entry keeps its digits; a position from the geometry keeps one decimal', () => {
+  const caption = (lang: 'en' | 'fr', exactOffset?: number) =>
+    words(
+      snapshotCaption(lang, {
+        subject: 'S',
+        section: { plane: 'coronal', offset: 18.75, tilt: 0, azimuth: 0, exactOffset },
+      }),
+    )[1];
+  expect(caption('en', 18.75)).toBe('Coronal section · +18.75\u202fmm');
+  expect(caption('fr', 18.75)).toBe('Coupe coronale · +18,75\u202fmm');
+  expect(caption('en')).toBe('Coronal section · +18.8\u202fmm');
+});
+
 test('an oblique section carries its tilt and azimuth', () => {
   const [, , section] = snapshotCaption('en', {
     subject: 'S',

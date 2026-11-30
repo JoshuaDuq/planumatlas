@@ -266,6 +266,26 @@ test('PROV-05 each domain lists how much of every lesion-mapped parcel its areas
   );
 });
 
+test('PROV-7 a lesion check that lists no parcels says so after its references, in either language', () => {
+  const note = (lang: 'en' | 'fr') =>
+    rowOf(
+      published(lang),
+      lang === 'en' ? 'Neuropsychological domains' : 'Domaines neuropsychologiques',
+    ).items.find((item) => item.note?.includes('Perlova et al. 2025'))!.note!;
+  const references =
+    '(Goldenberg and Karnath 2006, Perlova et al. 2025, Rosenzopf et al. 2024, Achilles et al. 2017)';
+  assert.ok(
+    note('en').endsWith(`Limb apraxia ${references}: no parcels listed for this finding.`),
+    note('en'),
+  );
+  assert.ok(
+    note('fr').endsWith(
+      `Apraxie gestuelle ${references} : aucune parcelle indiquée pour cette observation.`,
+    ),
+    note('fr'),
+  );
+});
+
 test('PROV-07 a tract reference with no source links has no Sources row, in either language', () => {
   const reference = { label: 'SNAIL reference', links: [] };
   assert.deepEqual(referenceRows(reference, 'en'), [

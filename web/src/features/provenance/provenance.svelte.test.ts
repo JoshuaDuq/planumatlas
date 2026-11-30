@@ -237,6 +237,26 @@ describe('Provenance dialog', () => {
     expect(document.activeElement).toBe(title());
   });
 
+  test('PROV-6 every source and Methods link is at least a control tall: 32 px for a mouse, 44 px for a finger', async () => {
+    const heights = () =>
+      [...dialog().querySelectorAll<HTMLElement>('.provenance-link')].map(
+        (link) => link.getBoundingClientRect().height,
+      );
+    render(Fixture, props());
+    await openFromKeyboard();
+    expect(heights().length).toBeGreaterThan(10);
+    expect(Math.min(...heights())).toBeGreaterThanOrEqual(32);
+    const session = cdp();
+    await session.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    try {
+      await page.viewport(820, 1180);
+      await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
+      expect(Math.min(...heights())).toBeGreaterThanOrEqual(44);
+    } finally {
+      await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+    }
+  });
+
   test('every link scrolls clear of the sticky header on a phone', async () => {
     render(Fixture, props());
     try {

@@ -232,6 +232,39 @@ test('the HCP acknowledgement goes with HCP-MMP, CAB-NP, HCP connectivity and th
   assert.equal(hcp({ surfaceColor: 'network' }), false);
 });
 
+test('SHARE-3 a visible border atlas is cited beside the base atlas, with its HCP acknowledgement', () => {
+  assert.deepEqual(
+    cited({ atlasBorders: 'hcp-mmp' }).filter((c) => c.startsWith('atlas')),
+    ['atlas destrieux', 'atlas glasser'],
+  );
+  assert.equal(viewCitations(manifest, { ...opening, atlasBorders: 'hcp-mmp' }).hcp, true);
+  assert.equal(viewCitations(manifest, { ...opening, atlasBorders: null }).hcp, false);
+});
+
+test('SHARE-5 the subject also cites its native coordinate space, not the other spaces', () => {
+  const template = {
+    ...manifest,
+    coordinate_spaces: {
+      spaces: [
+        { id: 'spm12', doi: 'https://doi.org/10.1/ashburner' },
+        { id: 'mni152nlin2009casym', doi: 'https://doi.org/10.1/fonov', native: { scale: 1 } },
+      ],
+    },
+  } as unknown as Partial<Manifest>;
+  assert.deepEqual(
+    viewCitations(template, opening)
+      .cited.filter(({ behind }) => behind === 'subject')
+      .map(({ citation }) => citation),
+    ['https://doi.org/10.1/subject', 'https://doi.org/10.1/fonov'],
+  );
+});
+
+test('SHARE-7 drawn HCP1065 streamlines bring the HCP acknowledgement', () => {
+  const hcp = (view: Partial<OnScreen>) => viewCitations(manifest, { ...opening, ...view }).hcp;
+  assert.equal(hcp({ tracts: 'https://doi.org/10.1/yeh', hcpTracts: true }), true);
+  assert.equal(hcp({ tracts: 'https://doi.org/10.1/cdmd', hcpTracts: false }), false);
+});
+
 test('BODY-07 the open body map cites its task, project and registration papers, with the HCP acknowledgement', () => {
   assert.deepEqual(
     cited({ bodyMap: true }).filter((c) => c.startsWith('bodyMap')),

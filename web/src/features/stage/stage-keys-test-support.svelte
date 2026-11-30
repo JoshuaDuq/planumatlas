@@ -1,14 +1,17 @@
 <!--
   Fixture for the stage keys tests: the stage host as the Stage region renders it, with the variables
-  the overlay writes, and the keys. Not shipped.
+  the overlay writes, the keys and, when given an engine, the orientation gizmo. Not shipped.
 -->
 <script lang="ts">
   import type { ComponentProps } from 'svelte';
   import type { Legend } from '../../lib/core/state/paint.ts';
+  import type { FakeEngine } from '../../lib/engine/fake.ts';
   import type { Media } from '../../lib/state/media.svelte.ts';
   import type { StageLayout } from '../../lib/state/stage-layout.svelte.ts';
   import type { Language, LoadStatus, SurfaceColor } from '../../lib/types/index.ts';
+  import OrientationGizmo from './OrientationGizmo.svelte';
   import StageKeys from './StageKeys.svelte';
+  import './stage-vars.css';
   import type { ColoredNetworks } from './stage-keys.ts';
 
   interface Props {
@@ -34,6 +37,7 @@
     height?: number;
     /** Receives `keys.model`, which the snapshot reads (G6). */
     handle?: { model?: StageKeys['model'] };
+    gizmo?: FakeEngine;
   }
 
   let keys: StageKeys;
@@ -47,6 +51,7 @@
     width = 1200,
     height = 800,
     handle,
+    gizmo,
   }: Props = $props();
 
   $effect(() => {
@@ -65,8 +70,20 @@
   style:--vis-bottom="0px"
   style:--vis-left="0px"
   style:--dock-height="38px"
+  style:--key-top="0px"
+  style:--key-right="0px"
 >
   <canvas id="stage-canvas" tabindex="0" aria-label="Brain model"></canvas>
+  {#if gizmo}
+    <OrientationGizmo
+      engine={gizmo}
+      {stage}
+      lang={live.lang}
+      ready
+      viewName="oblique"
+      commands={{ chooseView: () => {}, resetView: () => {} }}
+    />
+  {/if}
   <StageKeys
     bind:this={keys}
     {stage}

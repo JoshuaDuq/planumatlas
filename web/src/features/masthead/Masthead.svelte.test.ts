@@ -82,6 +82,26 @@ describe('Masthead', () => {
     expect(el(more()).hasAttribute('disabled')).toBe(false);
   });
 
+  test('FIG-5 Save image and its commands wait for the stage’s measurement; Full screen does not', async () => {
+    const copyImage = async () => new Blob();
+    const { rerender } = await render(Fixture, { snapshotReady: false, copyImage });
+    expect(el(button('Full screen')).hasAttribute('disabled')).toBe(false);
+    expect(el(button('Save image (PNG)')).hasAttribute('disabled')).toBe(true);
+    await rerender({ snapshotReady: true, copyImage });
+    await userEvent.click(button('Save image (PNG)'));
+    const items = () => [
+      ...document.querySelectorAll<HTMLButtonElement>('.masthead-menu .menu-item'),
+    ];
+    expect(items().map((item) => [nameOf(item), item.disabled])).toEqual([
+      ['Save at 2×', false],
+      ['Save at 3×', false],
+      ['Copy image', false],
+    ]);
+    // A measurement lost with the menu open leaves its commands there, unusable.
+    await rerender({ snapshotReady: false, copyImage });
+    expect(items().map((item) => item.disabled)).toEqual([true, true, true]);
+  });
+
   test('the masthead is a region whose controls keep their own keys', async () => {
     await render(Fixture);
     await open();

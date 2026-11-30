@@ -677,6 +677,22 @@ describe('the landmark sequence', () => {
     },
   );
 
+  test('CITE-FR-1 · in French a source’s title and citation are marked English; the new-tab hint is not', async () => {
+    mount('fr');
+    await open('vision');
+    await userEvent.click(summary(t('fr', 'circuits').evidence));
+    const sources = [...document.querySelectorAll<HTMLElement>('.source')];
+    const references = world.circuits.get('vision').references.map(world.explorer.reference);
+    expect(sources).toHaveLength(references.length);
+    for (const [index, source] of sources.entries()) {
+      const english = [...source.querySelectorAll('[lang="en"]')].map((node) => node.textContent);
+      expect(english).toEqual([references[index]!.title, references[index]!.citation]);
+      expect(
+        source.querySelector('a > .visually-hidden')!.closest('[lang]')!.getAttribute('lang'),
+      ).toBe('fr');
+    }
+  });
+
   test('a note the reader opened stays open as the lesson moves on, and closes with the next lesson', async () => {
     mount();
     await open('vision');
@@ -919,6 +935,28 @@ describe('a run in flight', () => {
     world.hold.open = null;
   });
 
+  test('CIRCUIT-4 · opening the whole route, and its failure, name the route, from the list or from Previous', async () => {
+    mount();
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const gate = deferred();
+    // The route draws its landmarks together, not through a landmark's download.
+    const reveal = vi.spyOn(world.commands, 'revealRegions').mockImplementation(async () => {
+      await gate.promise;
+      return true;
+    });
+    const opening = world.explorer.openCircuit('vision');
+    await expect.poll(() => status().textContent).toBe('Opening the whole route…');
+    gate.reject(new Error('geometry'));
+    await opening;
+    await expect.poll(() => status().textContent).toBe('Could not open the whole route.');
+    reveal.mockRestore();
+    await open('vision');
+    vi.spyOn(world.commands, 'revealRegions').mockRejectedValueOnce(new Error('geometry'));
+    await userEvent.click(control('previous'));
+    await expect.poll(() => status().textContent).toBe('Could not open the whole route.');
+    error.mockRestore();
+  });
+
   test('the status line is in the page, empty and taking no room, before it has anything to say', () => {
     mount();
     const line = status();
@@ -1109,6 +1147,9 @@ describe('accessibility', () => {
       world.session.setExplorer('circuits');
       flushSync();
       await userEvent.click(summary('Clinical context'));
+      await userEvent.click(summary('Sources'));
+      // Its source titles, which stand alone, not the DOI links inside a correction.
+      check('.source > a');
       await wander();
       check('.circuit-step');
       check('summary');

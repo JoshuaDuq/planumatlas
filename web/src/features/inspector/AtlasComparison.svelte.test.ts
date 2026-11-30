@@ -801,7 +801,7 @@ describe('Download CSV', () => {
 });
 
 describe('targets, reflow and contrast', () => {
-  test('a fine pointer gets at least 24 px; a coarse pointer 44', async () => {
+  test('COMPARE-1 · a fine pointer gets at least 24 px, the source links 32; a coarse pointer 44', async () => {
     serve();
     await mount({ regionId: SFG });
     for (const details of root().querySelectorAll('details')) details.open = true;
@@ -814,17 +814,19 @@ describe('targets, reflow and contrast', () => {
             node.getBoundingClientRect().height,
           ] as const,
       );
-    // The source links are text in a row of their own: 24 px, the WCAG 2.5.8 floor, at either pointer.
     const targets = () => heights('button, summary, .comparison-sources a');
-    const coarse = () => heights('button, summary');
+    // The source links take the control height, as the commands beside them do.
+    const sources = () => heights('.comparison-sources a');
     expect(targets().length).toBeGreaterThan(25);
     for (const [name, height] of targets()) expect(height, String(name)).toBeGreaterThanOrEqual(24);
+    expect(sources()).toHaveLength(2);
+    for (const [name, height] of sources()) expect(height, String(name)).toBeGreaterThanOrEqual(32);
     const session = cdp();
     await session.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
     try {
       await page.viewport(1180, 820);
       expect(matchMedia('(pointer: coarse)').matches).toBe(true);
-      for (const [name, height] of coarse())
+      for (const [name, height] of targets())
         expect(height, String(name)).toBeGreaterThanOrEqual(44);
     } finally {
       await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });

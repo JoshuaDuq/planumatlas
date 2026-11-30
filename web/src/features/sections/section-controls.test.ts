@@ -257,6 +257,18 @@ describe('Linked MRI', () => {
     expect(controls.failure).toBe(error);
     expect(controls.opening).toBe(false);
   });
+
+  test('MRI-2 a failure to open is the MRI’s, not the section’s; a later cut failure is the section’s', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const controls = build();
+    await controls.choose('coronal');
+    openLinkedMri.mockRejectedValueOnce(new Error('no scan'));
+    await controls.openLinkedMri({ instant: false });
+    expect(controls.failureOperation).toBe('mri');
+    vi.spyOn(engine.sections, 'setOffsetReady').mockRejectedValueOnce(new Error('build failed'));
+    controls.slideOffset(5);
+    await vi.waitFor(() => expect(controls.failureOperation).toBe('section'));
+  });
 });
 
 test('the caption gives the cut on screen, and nothing while one is prepared', async () => {
@@ -267,6 +279,30 @@ test('the caption gives the cut on screen, and nothing while one is prepared', a
   cut.mockImplementationOnce(() => new Promise(() => {}));
   void controls.choose('axial');
   expect(controls.current).toBeNull();
+});
+
+describe('FIG-4 the position the caption gives', () => {
+  test('is the exact entry while the cut stays there, carried by a keyboard step, and dropped by a drag', async () => {
+    const controls = build();
+    await controls.choose('coronal');
+    controls.setOffset(18.75);
+    expect(controls.current).toMatchObject({ plane: 'coronal', exactOffset: 18.75 });
+    controls.slideOffset(19.75, true);
+    await vi.waitFor(() => expect(controls.sliding).toBe(false));
+    expect(controls.current).toMatchObject({ offset: 19.75, exactOffset: 19.75 });
+    controls.slideOffset(20);
+    await vi.waitFor(() => expect(controls.sliding).toBe(false));
+    expect(controls.offset).toBe(20);
+    expect(controls.current).not.toHaveProperty('exactOffset');
+  });
+
+  test('is the oblique entry, though the crosshair projected back carries a roundoff', async () => {
+    const controls = build();
+    await controls.choose('oblique');
+    controls.setOffset(18.7);
+    expect(controls.offset).not.toBe(18.7);
+    expect(controls.current).toMatchObject({ plane: 'oblique', exactOffset: 18.7 });
+  });
 });
 
 test('NextBrain is known to be segmented on this brain', () => {

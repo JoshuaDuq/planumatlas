@@ -38,6 +38,13 @@ test('the out-of-range message states the range in the reader’s notation', () 
   );
 });
 
+test('CUT-6 an oblique range’s message offers endpoints the field accepts, rounded inward', () => {
+  // 40° tilt, 45° azimuth: the field takes up to 167.09213303436456 mm, so 167.1 would be refused.
+  expect(rangeMessage([-167.09213303436456, 167.09213303436456], 'en')).toBe(
+    'Enter a position from −167 to 167\u202fmm.',
+  );
+});
+
 test('angles are whole degrees, the azimuth signed', () => {
   expect(degrees(30, 'en')).toBe('30°');
   expect(degrees(30, 'en', true)).toBe('+30°');
@@ -144,5 +151,14 @@ describe('the status sentence', () => {
     const { said, shown } = sectionSentences(input({ failure: new RangeError('outside') }));
     expect(said).toBe('Could not prepare the section.');
     expect(shown).toBe(said);
+  });
+
+  test('MRI-2 a Linked MRI download that fails on a prepared cut names the MRI, shown and said', () => {
+    const error = { code: 'asset-fetch' };
+    const en = sectionSentences(input({ failure: error, failureOperation: 'mri' }));
+    expect(en.said).toMatch(/^Could not open the linked MRI\. /);
+    expect(en.shown).toBe(en.said);
+    const fr = sectionSentences(input({ lang: 'fr', failure: error, failureOperation: 'mri' }));
+    expect(fr.said).toMatch(/^Impossible d’ouvrir l’IRM liée\. /);
   });
 });

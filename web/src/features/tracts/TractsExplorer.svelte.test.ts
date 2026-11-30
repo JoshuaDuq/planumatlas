@@ -259,7 +259,7 @@ describe('the list', () => {
     expect(preview.slice(0, 2)).toEqual(names('en').slice(0, 2));
     expect(preview.slice(2)).toEqual([`and ${ids.length - 2} more`]);
 
-    await page.getByText('Drawn bundles', { exact: false }).click();
+    await page.getByText('Selected bundles', { exact: false }).click();
     await expect.poll(() => details.open).toBe(true);
     expect(metrics.querySelector('.preview')).toBeNull();
     const fullList = [...metrics.querySelectorAll<HTMLElement>('.meta-name')];
@@ -1178,7 +1178,7 @@ describe('media, reflow and targets', () => {
 
   test('at 320 px (400 % zoom) nothing scrolls sideways and no name is cut off', async () => {
     await ready();
-    await page.getByText('Drawn bundles', { exact: false }).click();
+    await page.getByText('Selected bundles', { exact: false }).click();
     await page.getByText('Tract display').click();
     await page.getByText('About this data').click();
     await expect.poll(() => document.querySelector('.about-parts')).not.toBeNull();
@@ -1193,7 +1193,7 @@ describe('media, reflow and targets', () => {
 
   test('the text-spacing override (WCAG 1.4.12) clips nothing', async () => {
     await ready();
-    await page.getByText('Drawn bundles', { exact: false }).click();
+    await page.getByText('Selected bundles', { exact: false }).click();
     const spacing = document.head.appendChild(document.createElement('style'));
     spacing.textContent =
       '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }';

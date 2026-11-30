@@ -28,6 +28,7 @@
     restorable = true,
     restoreHold = null,
     restoreFails = null,
+    regionRow,
     showShortcut = true,
     complete = true,
   }: {
@@ -45,6 +46,8 @@
     restoreHold?: Promise<void> | null;
     /** Makes Restore reject. */
     restoreFails?: Error | null;
+    /** The region row the excursion was opened from. */
+    regionRow?: () => Promise<boolean>;
     showShortcut?: boolean;
   } = $props();
 
@@ -91,6 +94,9 @@
   const excursions = {
     get restorable() {
       return restorable;
+    },
+    get regionRow() {
+      return regionRow;
     },
     involved: createInvolvement(regions),
     checkedMaps: (deficit: string) =>

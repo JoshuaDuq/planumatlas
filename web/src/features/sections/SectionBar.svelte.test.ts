@@ -214,16 +214,23 @@ describe('the Section popover', () => {
     expect(position()).not.toBeNull();
   });
 
-  test('on a phone the planes show short names and keep the full ones as their names', async () => {
+  test('CUT-5: on a phone the planes show short names, named by the short word then the full one', async () => {
     await page.viewport(390, 844);
     await mount({ phone: true }, { width: 390, height: 700 });
     await openSection();
-    const sagittal = control('button', 'Sagittal');
-    expect(sagittal.textContent!.trim()).toBe('Sag');
-    expect(sagittal.offsetHeight).toBeGreaterThanOrEqual(44);
-    // One row of five: every plane on the same line.
+    expect(control('button', 'Sag (Sagittal)').offsetHeight).toBeGreaterThanOrEqual(44);
+    // WCAG 2.5.3: the drawn abbreviation is a word of each accessible name.
     const planes = [...locate('toolbar', 'Cutting plane').element().querySelectorAll('button')];
-    expect(planes).toHaveLength(5);
+    expect(
+      planes.map((plane) => [plane.textContent!.trim(), plane.getAttribute('aria-label')]),
+    ).toEqual([
+      ['Full', 'Full brain'],
+      ['Sag', 'Sag (Sagittal)'],
+      ['Cor', 'Cor (Coronal)'],
+      ['Ax', 'Ax (Axial)'],
+      ['Obl', 'Obl (Oblique)'],
+    ]);
+    // One row of five: every plane on the same line.
     expect(new Set(planes.map((plane) => Math.round(plane.getBoundingClientRect().top))).size).toBe(
       1,
     );
@@ -361,6 +368,54 @@ describe('the section row', () => {
     expect(field.getAttribute('aria-invalid')).toBe('false');
     expect(field.hasAttribute('aria-describedby')).toBe(false);
     expect(setOffset.mock.calls).toEqual([[12]]);
+  });
+
+  test('CUT-4 an entered 18.75 mm keeps its digits in the field, the slider and the sentence; an arrow steps 1 mm from it', async () => {
+    await mount();
+    await cutPlane('coronal');
+    await typeExact('18.75');
+    await userEvent.keyboard('{Tab}');
+    expect(exact().value).toBe('18.75');
+    expect(position().value).toBe('18.75');
+    expect(position().getAttribute('aria-valuetext')).toBe('+18.75\u202fmm');
+    expect(said()).toMatch(/^Tissue cut at \+18\.75\u202fmm/);
+    position().focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await vi.waitFor(() => expect(controls.offset).toBe(19.75));
+    expect(position().getAttribute('aria-valuetext')).toBe('+19.75\u202fmm');
+    expect(exact().value).toBe('19.75');
+  });
+
+  test('CUT-4 French takes 18,75 and gives it back with its comma', async () => {
+    await mount({ lang: 'fr' });
+    await cutPlane('coronal');
+    await typeExact('18,75');
+    await userEvent.keyboard('{Tab}');
+    expect(exact().value).toBe('18,75');
+    expect(position().getAttribute('aria-valuetext')).toBe('+18,75\u202fmm');
+  });
+
+  test('an oblique drag reads its position to a tenth of a millimetre', async () => {
+    await mount();
+    await cutPlane('oblique');
+    const slider = position();
+    expect(Number.isInteger(Number(slider.min) * 10)).toBe(false);
+    slider.focus();
+    slider.value = String(Number(slider.min) + 10);
+    slider.dispatchEvent(new Event('input', { bubbles: true }));
+    flushSync();
+    expect(slider.getAttribute('aria-valuetext')).toMatch(/^[−+]\d+\.\d\u202fmm$/);
+    expect(exact().value).toMatch(/^−?\d+\.\d$/);
+  });
+
+  test('MRI-2 a Linked MRI that fails to download on a prepared cut is shown and said as the MRI’s', async () => {
+    await mount();
+    await cutPlane('coronal');
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    openLinkedMri.mockRejectedValueOnce(Object.assign(new Error('503'), { code: 'asset-fetch' }));
+    await locate('button', 'Linked MRI').click();
+    await vi.waitFor(() => expect(shown()).toMatch(/^Could not open the linked MRI\. /));
+    expect(said()).toBe(shown());
   });
 
   test('Reverse side is named by its words and keeps the other half', async () => {
@@ -819,6 +874,19 @@ describe('the compact row', () => {
     expect(dock.getBoundingClientRect().width).toBeCloseTo(390 - 2 * gutter, 0);
   });
 
+  test('a sideways French phone keeps the slider on the first line, so the dock stays one row tall', async () => {
+    await page.viewport(844, 390);
+    await mount({ phone: true, lang: 'fr' }, { width: 844, height: 390 });
+    // The sideways sheet leaves the bar 420 px of content width, between 26 and 28 rem.
+    stage.setViewport({ x: 0, y: 0, width: 466, height: 390 }, { width: 844, height: 390 });
+    await cutPlane('coronal');
+    const middle = (box: DOMRect) => Math.round(box.top + box.height / 2);
+    const rows = [position(), exact(), control('button', 'IRM liée')].map((node) =>
+      middle(node.getBoundingClientRect()),
+    );
+    expect(new Set(rows).size).toBe(1);
+  });
+
   test('a narrow landscape stage keeps Linked MRI clear of the cut slider', async () => {
     await page.viewport(740, 400);
     await mount({ phone: true }, { width: 345, height: 348 });
@@ -953,6 +1021,32 @@ describe('size and media', () => {
       }
     },
   );
+
+  test('at 200 % text on a French touch phone, Linked MRI and Close take their own line and the tools keep one row', async () => {
+    await page.viewport(390, 844);
+    await mount({ phone: true, lang: 'fr' }, { width: 390, height: 700 });
+    const session = cdp();
+    await session.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    document.documentElement.style.fontSize = '200%';
+    try {
+      await cutPlane('coronal');
+      const box = (selector: string) => bar().querySelector(selector)!.getBoundingClientRect();
+      const dock = document.querySelector('.stage-dock')!.getBoundingClientRect();
+      for (const selector of ['.cut-mri', '.cut-close', '.cut-more']) {
+        expect(box(selector).right, selector).toBeLessThanOrEqual(dock.right);
+      }
+      expect(box('.cut-mri').bottom).toBeLessThanOrEqual(position().getBoundingClientRect().top);
+      // The dock's tools still share one row, so the dock stays clear of Reset view above it.
+      const tools = [...document.querySelectorAll<HTMLElement>('.stage-toolbar .stage-tool')];
+      expect(tools.length).toBeGreaterThan(1);
+      expect(new Set(tools.map((tool) => Math.round(tool.getBoundingClientRect().top))).size).toBe(
+        1,
+      );
+    } finally {
+      document.documentElement.style.fontSize = '';
+      await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+    }
+  });
 
   test('axe finds nothing in the folded and unfolded phone row', async () => {
     await page.viewport(390, 844);

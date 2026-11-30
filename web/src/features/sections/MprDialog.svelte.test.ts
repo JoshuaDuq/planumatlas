@@ -856,6 +856,23 @@ describe('the readout', () => {
     expect(announced).toEqual(['+4.0, 0.0, 0.0\u202fmm — Unlabelled (label 0)']);
   });
 
+  test('MRI-3 a region lookup that fails is an alert at that point, gone once the crosshair moves on', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(engine.sections, 'regionAt').mockRejectedValueOnce(new Error('ribbon'));
+    await opened();
+    sliderElement('Sagittal position').focus();
+    await userEvent.keyboard('{ArrowRight}');
+    const alert = page.getByRole('alert');
+    await expect
+      .element(alert)
+      .toHaveTextContent(
+        'Could not identify the region at this point. Move the crosshair to try again.',
+      );
+    expect(shell().contains(alert.element())).toBe(true);
+    await userEvent.keyboard('{ArrowRight}');
+    await expect.element(alert).not.toBeInTheDocument();
+  });
+
   test('is the only live region in the page that can be heard: exactly one, inside the MRI, polite', async () => {
     await opened();
     const live = document.querySelectorAll(

@@ -472,6 +472,17 @@ describe('opening a function', () => {
     expect(world.excursions.restorable).toBe(true);
   });
 
+  test('CITE-FR-1 · in French the citation is marked English, alone or compared; the method stays French', async () => {
+    mount('fr');
+    const reads = (selector: string) =>
+      document.querySelector(`.profile ${selector}`)!.closest('[lang]')!.getAttribute('lang');
+    await open(few().id);
+    expect([reads('.note.sources'), reads('.note.method')]).toEqual(['en', 'fr']);
+    await world.explorer.openFunction('compare:language,working-memory');
+    await expect.poll(() => title()!.textContent).toMatch(/Mémoire de travail/);
+    expect([reads('.note.sources'), reads('.note.method')]).toEqual(['en', 'fr']);
+  });
+
   test('a profile links the English methods page, said so in French', async () => {
     mount('fr');
     await open(few().id);
@@ -911,6 +922,24 @@ describe('Restore', () => {
     await expect.poll(() => document.activeElement).toBe(rowOf(few().id));
     expect(restore()).toBeNull();
     expect(world.session.state.notice?.text).toBe('Previous view restored.');
+  });
+
+  test('REGION-3 · a function opened from a region’s row hands focus back to that row; one gone leaves the list’s', async () => {
+    mount();
+    const regionRow = document.getElementById('selected-name')!;
+    const back = vi.fn(async () => {
+      regionRow.focus();
+      return true;
+    });
+    await world.explorer.openFunction(few().id, back);
+    await userEvent.click(restore()!);
+    await expect.poll(() => back.mock.calls.length).toBe(1);
+    await expect.poll(() => world.session.state.selectedFunction).toBeNull();
+    expect(document.activeElement).toBe(regionRow);
+
+    await world.explorer.openFunction(few().id, async () => false);
+    await userEvent.click(restore()!);
+    await expect.poll(() => document.activeElement).toBe(rowOf(few().id));
   });
 
   test('focus goes to the field when the row has gone', async () => {

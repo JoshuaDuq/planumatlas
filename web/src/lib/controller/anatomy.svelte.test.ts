@@ -116,6 +116,24 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+const NUCLEUS = 'aan:midline:dorsal-raphe';
+/** The engine with an arousal-nuclei layer, downloaded on first selection. */
+function withNucleus() {
+  const [cord] = published.supplemental_layers!;
+  const template = published.regions.find((region) => region.id === CORD)!;
+  engine = createFakeEngine({
+    manifest: {
+      ...published,
+      supplemental_layers: [cord!, { ...cord!, id: 'aan', file: 'arousal-nuclei.glb' }],
+      regions: [
+        ...published.regions,
+        { ...template, id: NUCLEUS, atlas: 'aan', hemisphere: 'midline', source_label_id: 7201 },
+      ],
+    } as Manifest,
+  });
+}
+const unreachable = () => Object.assign(new Error('HTTP 503'), { code: 'asset-fetch' });
+
 describe('selectRegion', () => {
   test('selects, opens the group that holds it, shows the detail, raises the sheet and dismisses help', () => {
     const { anatomy, session, ui } = build();
@@ -186,27 +204,96 @@ describe('selectRegion', () => {
   });
 
   test('CTRL-40 · a region of a supplemental layer is selected once its layer has downloaded, the cord left hidden', async () => {
-    const nucleus = 'aan:midline:dorsal-raphe';
-    const [cord] = published.supplemental_layers!;
-    const template = published.regions.find((region) => region.id === CORD)!;
-    engine = createFakeEngine({
-      manifest: {
-        ...published,
-        supplemental_layers: [cord!, { ...cord!, id: 'aan', file: 'arousal-nuclei.glb' }],
-        regions: [
-          ...published.regions,
-          { ...template, id: nucleus, atlas: 'aan', hemisphere: 'midline', source_label_id: 7201 },
-        ],
-      } as Manifest,
-    });
+    withNucleus();
     const { anatomy, ui } = build();
     expect(engine.model.hasLayer('aan')).toBe(false);
-    anatomy.selectRegion(nucleus, { frame: true });
-    await vi.waitFor(() => expect(engine.model.state.selectedRegion?.id).toBe(nucleus));
+    anatomy.selectRegion(NUCLEUS, { frame: true });
+    await vi.waitFor(() => expect(engine.model.state.selectedRegion?.id).toBe(NUCLEUS));
     expect(engine.model.hasLayer('aan')).toBe(true);
     expect(engine.model.settings.spinalCordVisible).toBe(false);
     expect(ui.showDetail).toHaveBeenCalledOnce();
     expect(cameraMethods()).toEqual(['frameRegion']);
+  });
+});
+
+describe('a selection from the search (SEARCH-3)', () => {
+  test('a failed layer download keeps the search; Retry selects the region and empties it', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    withNucleus();
+    const { anatomy, session } = build();
+    vi.spyOn(engine.model, 'ensureSupplementalLayer').mockRejectedValueOnce(unreachable());
+    session.setQuery('raphe');
+    anatomy.selectRegion(NUCLEUS, { frame: true, fromQuery: 'raphe' });
+    await vi.waitFor(() =>
+      expect(session.state.notice).toMatchObject({ kind: 'error', action: 'retry' }),
+    );
+    expect(session.state.query).toBe('raphe');
+    session.retryNotice();
+    await vi.waitFor(() => expect(engine.model.state.selectedRegion?.id).toBe(NUCLEUS));
+    expect(session.state.query).toBe('');
+  });
+
+  test('a search typed while the layer downloads is kept', async () => {
+    withNucleus();
+    const { anatomy, session } = build();
+    session.setQuery('raphe');
+    anatomy.selectRegion(NUCLEUS, { fromQuery: 'raphe' });
+    session.setQuery('insula');
+    await vi.waitFor(() => expect(engine.model.state.selectedRegion?.id).toBe(NUCLEUS));
+    expect(session.state.query).toBe('insula');
+  });
+
+  test.each(['arrives', 'fails'])(
+    'a region chosen while another’s layer downloads stays selected when that layer %s',
+    async (outcome) => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      withNucleus();
+      const { anatomy, session, scene } = build();
+      let settle!: { resolve: () => void; reject: (error: unknown) => void };
+      const held = new Promise<void>((resolve, reject) => (settle = { resolve, reject }));
+      const ensure = engine.model.ensureSupplementalLayer.bind(engine.model);
+      vi.spyOn(engine.model, 'ensureSupplementalLayer').mockImplementationOnce(async (id) => {
+        await held;
+        return ensure(id);
+      });
+      const loads = vi.spyOn(scene, 'loadSupplemental');
+      anatomy.selectRegion(NUCLEUS);
+      anatomy.selectRegion(SULCUS);
+      if (outcome === 'arrives') settle.resolve();
+      else settle.reject(unreachable());
+      // The download's own continuation runs before this one.
+      await loads.mock.results[0]!.value.catch(() => {});
+      expect(engine.model.state.selectedRegion?.id).toBe(SULCUS);
+      expect(session.state.notice).toBeNull();
+    },
+  );
+
+  test('a selection by another route retires a failed download’s Retry', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    withNucleus();
+    const { anatomy, session } = build();
+    vi.spyOn(engine.model, 'ensureSupplementalLayer').mockRejectedValueOnce(unreachable());
+    anatomy.selectRegion(NUCLEUS);
+    await vi.waitFor(() => expect(session.state.notice?.kind).toBe('error'));
+    anatomy.selectRegion(SULCUS);
+    expect(session.state.notice).toBeNull();
+  });
+
+  test('a reveal empties the search once the region is selected, and keeps it when the cord fails', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { anatomy, session } = build();
+    engine.model.setHemisphere('right');
+    session.setQuery('sulcus');
+    await anatomy.revealRegion('hemisphere', SULCUS, 'sulcus');
+    expect(engine.model.state.selectedRegion?.id).toBe(SULCUS);
+    expect(session.state.query).toBe('');
+
+    vi.spyOn(engine.model, 'setSpinalCordVisible').mockRejectedValueOnce(unreachable());
+    session.setQuery('gracile');
+    await anatomy.revealRegion('spinal-cord-hidden', CORD, 'gracile');
+    expect(session.state.notice).toMatchObject({ kind: 'error', action: 'retry' });
+    expect(engine.model.state.selectedRegion?.id).toBe(SULCUS);
+    expect(session.state.query).toBe('gracile');
   });
 });
 
