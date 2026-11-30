@@ -5,13 +5,14 @@ import { volumeOf } from './nifti.ts';
 import type { NiftiImage, NiftiVolume } from './nifti.ts';
 import {
   createSampler,
+  hasGridSupport,
   resample,
   sampleCortex,
   sampleThrough,
   valueAt,
   volumeGrid,
 } from './sampling.ts';
-import type { Grid } from './sampling.ts';
+import type { Grid, Sampler } from './sampling.ts';
 
 /** One hemisphere's native pial and white vertices, surface RAS mm, xyz interleaved. */
 export interface CortexSurfaces {
@@ -66,6 +67,14 @@ function sourceSummary({
   };
 }
 
+function sampleSurfaces(cortex: { left: CortexSurfaces; right: CortexSurfaces }, sample: Sampler) {
+  const at = valueAt(sample);
+  return {
+    left: sampleCortex(cortex.left.pial, cortex.left.white, at),
+    right: sampleCortex(cortex.right.pial, cortex.right.white, at),
+  };
+}
+
 /** Carry one volume of a template-space map onto this brain through the template's inverted field. */
 export function carryVolume(
   map: NiftiVolume,
@@ -73,15 +82,11 @@ export function carryVolume(
   cortex: { left: CortexSurfaces; right: CortexSurfaces },
 ): CarriedMap {
   const sample = sampleThrough(inverse, createSampler(map));
-  const at = valueAt(sample);
   const grid = volumeGrid(inverse);
   return {
     grid,
     volume: resample(grid, sample),
-    cortex: {
-      left: sampleCortex(cortex.left.pial, cortex.left.white, at),
-      right: sampleCortex(cortex.right.pial, cortex.right.white, at),
-    },
+    cortex: sampleSurfaces(cortex, sample),
   };
 }
 
@@ -107,13 +112,18 @@ export function carryImage(
 ): { map: CarriedMap; summary: MapSummary } {
   const source = sourceSummary(image);
   const map = carryVolume(volumeOf(image, index), inverse, cortex);
-  const reach = image.volumes.length > 1 ? carryVolume(supportOf(image), inverse, cortex) : map;
+  const support =
+    image.volumes.length > 1 ? sampleThrough(inverse, createSampler(supportOf(image))) : null;
+  const reach = support ? sampleSurfaces(cortex, support) : map.cortex;
   let covered = 0;
-  for (const value of reach.cortex.left) if (!Number.isNaN(value)) covered++;
-  for (const value of reach.cortex.right) if (!Number.isNaN(value)) covered++;
-  if (!covered && !reach.volume.some((value, n) => n % 2 === 1 && value >= 0.5)) {
-    throw new MapFileError('outside');
+  for (const value of reach.left) if (!Number.isNaN(value)) covered++;
+  for (const value of reach.right) if (!Number.isNaN(value)) covered++;
+  if (!covered) {
+    const inside = support
+      ? hasGridSupport(map.grid, support)
+      : map.volume.some((value, n) => n % 2 === 1 && value >= 0.5);
+    if (!inside) throw new MapFileError('outside');
   }
-  const vertices = reach.cortex.left.length + reach.cortex.right.length;
+  const vertices = reach.left.length + reach.right.length;
   return { map, summary: { ...source, cortexCovered: covered / vertices } };
 }

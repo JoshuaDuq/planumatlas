@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry, Color, Float32BufferAttribute } from 'three';
+import { BufferAttribute, BufferGeometry, Color } from 'three';
 import type { InterleavedBufferAttribute, Mesh, MeshPhysicalMaterial, TypedArray } from 'three';
 import { fetchAsset } from '../../core/assets/asset-cache.ts';
 import { loadFieldData } from '../../core/coordinates/field.ts';
@@ -306,17 +306,16 @@ export function createUserMap({
       const depth = SURFACE_DEPTH[target];
       const from = pial.getAttribute('position').array;
       const to = white.getAttribute('position').array;
+      const vertices = new Float32Array(from.length);
+      for (let i = 0; i < from.length; i++) {
+        const value = from[i]!;
+        vertices[i] = value + depth * (to[i]! - value);
+      }
       const native = new BufferGeometry();
-      native.setAttribute(
-        'position',
-        new Float32BufferAttribute(
-          Float32Array.from(from, (value, i) => value + depth * (to[i]! - value)),
-          3,
-        ),
-      );
+      native.setAttribute('position', new BufferAttribute(vertices, 3));
       native.setIndex(pial.getIndex());
       native.computeVertexNormals();
-      const positions = partitionPoints(parents, native.getAttribute('position').array);
+      const positions = partitionPoints(parents, vertices);
       const normals = partitionPoints(parents, native.getAttribute('normal').array, true);
       native.dispose();
       for (const [index, mesh] of meshes) {

@@ -117,15 +117,18 @@ export function sampleCortex(
   }
   const values = new Float32Array(pial.length / 3);
   for (let vertex = 0; vertex < values.length; vertex++) {
+    const i = 3 * vertex;
+    const x = pial[i]!,
+      y = pial[i + 1]!,
+      z = pial[i + 2]!;
+    const dx = white[i]! - x,
+      dy = white[i + 1]! - y,
+      dz = white[i + 2]! - z;
     let sum = 0;
     let count = 0;
     for (let step = 0; step < DEPTH_SAMPLES; step++) {
       const depth = step / (DEPTH_SAMPLES - 1);
-      const value = at(
-        pial[3 * vertex]! + depth * (white[3 * vertex]! - pial[3 * vertex]!),
-        pial[3 * vertex + 1]! + depth * (white[3 * vertex + 1]! - pial[3 * vertex + 1]!),
-        pial[3 * vertex + 2]! + depth * (white[3 * vertex + 2]! - pial[3 * vertex + 2]!),
-      );
+      const value = at(x + depth * dx, y + depth * dy, z + depth * dz);
       if (Number.isNaN(value)) continue;
       sum += value;
       count++;
@@ -173,6 +176,24 @@ export function resample({ shape, origin, spacing }: Grid, sample: Sampler): Flo
     }
   }
   return values;
+}
+
+/** Whether the resampled grid would contain a voxel with at least half its weight in the map. */
+export function hasGridSupport({ shape, origin, spacing }: Grid, sample: Sampler): boolean {
+  const [nx, ny, nz] = shape;
+  const out = new Float64Array(2);
+  for (let k = 0; k < nz; k++) {
+    const z = origin[2] + spacing * k;
+    for (let j = 0; j < ny; j++) {
+      const y = origin[1] + spacing * j;
+      for (let i = 0; i < nx; i++) {
+        sample(origin[0] + spacing * i, y, z, out);
+        // The cut reads a Float32 grid, including at the half-weight threshold.
+        if (Math.fround(out[1]!) >= 0.5) return true;
+      }
+    }
+  }
+  return false;
 }
 
 /**
