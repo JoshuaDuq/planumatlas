@@ -202,14 +202,14 @@
       onLanguage: app.chooseLanguage,
       reserve: (band) => app.stage.setGuideInset(band),
       mri: {
-        open(region: string) {
+        open(region, signal) {
           world!.anatomy.selectRegion(region);
-          return world!.excursions.openLinkedMri({ atRegion: true, instant: true });
+          return world!.excursions.openLinkedMri({ atRegion: true, instant: true, signal });
         },
-        openPaint: (paint) =>
+        openPaint: (paint, signal) =>
           'function' in paint
-            ? world!.excursions.openFunctionMri(paint.function, { instant: true })
-            : world!.excursions.openDeficitMri(paint.deficit, null, { instant: true }),
+            ? world!.excursions.openFunctionMri(paint.function, { instant: true, signal })
+            : world!.excursions.openDeficitMri(paint.deficit, null, { instant: true, signal }),
         close: () => app.ports.closeMpr(),
       },
       onPick: (listener) => world!.engine.on('pick', ({ id }) => listener(id)),
@@ -366,7 +366,9 @@
         onAtlas={(id) => anatomy.chooseLayer(() => excursions.chooseAtlas(id))}
         onAtlasIntent={() => prefetchOtherAtlas(model)}
         onSurfaceColor={(colour) =>
-          anatomy.chooseLayer(() => excursions.chooseSurfaceColor(colour))}
+          anatomy.chooseLayer(() =>
+            excursions.chooseSurfaceColor(colour, anatomy.rememberInternalColour),
+          )}
         onDetail={(id) => anatomy.chooseLayer(() => commands.chooseDetail(id))}
         onAnatomy={world.links.switchAnatomy}
         {touring}

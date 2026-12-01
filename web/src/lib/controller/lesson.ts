@@ -454,7 +454,15 @@ export function createLessons({
      * The Linked MRI. A region's own button (`atRegion`) centres it on that region; under a lesson,
      * on the lesson's landmark, in the plane the lesson authored (app.js:1406-1411).
      */
-    async openLinkedMri({ atRegion = false, instant = false } = {}) {
+    async openLinkedMri({
+      atRegion = false,
+      instant = false,
+      signal,
+    }: {
+      atRegion?: boolean;
+      instant?: boolean;
+      signal?: AbortSignal;
+    } = {}) {
       if (atRegion && lessonLandmark()) {
         openMriPanel();
         return;
@@ -470,7 +478,7 @@ export function createLessons({
         }
       }
       await sections.load();
-      mri.show({ instant });
+      if (!signal?.aborted) mri.show({ instant });
     },
   };
 }

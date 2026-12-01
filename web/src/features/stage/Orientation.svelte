@@ -159,7 +159,7 @@
         font-size: var(--text-caption);
       }
       [data-edge='top'] {
-        top: calc(var(--stage-gutter) + var(--lh-caption) + var(--space-1));
+        top: calc(var(--scale-inset, var(--stage-gutter)) + var(--lh-caption) + var(--space-1));
       }
       [data-edge='left'] {
         left: var(--stage-gutter);

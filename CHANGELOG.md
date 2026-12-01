@@ -67,6 +67,14 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - Searching **Deficits** for everyday wording such as "word finding" or "manque du mot" finds aphasia, and a
   typo offers the corrected search.
 - **Feedback** opens on the message field, ahead of the optional name and email.
+- **Focus** in a region's sheet frames the region at once when pressed from the keyboard, as **F** does.
+  **More** collapses while a region is isolated, and **Restore** stays in view. After **Restore all**,
+  **Undo** stays in the dissection bar and brings the hidden regions back.
+- The guided tour docks the Linked MRI beside the stage only where both fit. Resizing the window during
+  the tour keeps the current stop. The inner surface, exploded view, lesion, coordinate and settings
+  cards name the commands as the menus show them.
+- A saved serial MRI sheet draws the crosshair on the selected slice and on its localizer when
+  **Crosshair** is on.
 
 ### Removed
 
@@ -84,10 +92,22 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   - a disorder's direction and cohort
   - the figures of an atlas comparison row
   - the note under each choice in the top bar's lists
+  - a finding's side in a deficit profile
 
   The region table's download is named **Download table as CSV**.
 - Search matches a straight and a typographic apostrophe alike, so "Broca’s" typed with smart
   punctuation finds Broca's area.
+- The top bar's data menu opens at once and shows **Loading…** while its lists download. A second press
+  or Escape closes it meanwhile. Opening **Settings** from the keyboard no longer leaves a tooltip over
+  the language choice.
+- A colour, atlas or deficit chosen while an older download runs is no longer replaced when that
+  download finishes. A colour chosen inside internal anatomy stays after leaving it.
+- A Linked MRI that fails to load from a full-height sheet shows its error with **Retry** on the sheet.
+  Back from a deficit's profile focuses its row and scrolls it into view.
+- On a landscape phone the cut controls no longer cover **Reset**, and in portrait the colour key leaves
+  room for the scale bar and orientation letters. With enlarged text, the status bar wraps with its
+  actions and the location bar's **Restore** wraps rather than clipping. In forced colours the
+  orientation gizmo's arrows, axes and focus ring stay visible on the dark stage.
 
 ## [0.1.3] - 2026-11-27
 

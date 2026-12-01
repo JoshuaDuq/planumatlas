@@ -192,8 +192,13 @@
   }
 
   async function openFinding(deficit: string, finding: string) {
-    await deficits.openDeficit(deficit);
-    session.setFinding(finding);
+    const opened = await deficits.openDeficit(deficit);
+    if (
+      opened &&
+      session.state.explorer === 'deficits' &&
+      session.state.selectedDeficit === deficit
+    )
+      session.setFinding(finding);
   }
 
   /** More's Highlight: the region joins the reader's highlights in the next colour, or leaves them. */
@@ -352,7 +357,7 @@
         territories={manifest.arterial_territories ?? null}
         cerebellarFunctions={manifest.cerebellar_functions ?? null}
         striatalNetworks={manifest.striatal_networks ?? null}
-        onfocus={() => anatomy.toggleFocus()}
+        onfocus={anatomy.toggleFocus}
         onisolate={anatomy.isolateSelection}
         onhide={() => void anatomy.hideSelection()}
         highlight={current.selectedRegion && {

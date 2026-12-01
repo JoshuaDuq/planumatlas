@@ -68,12 +68,42 @@
 
   /** What the stage's controls reach, built once for the world they run in. */
   function controllers({ engine, engineState, session, commands, anatomy, excursions }: World) {
+    let sheetMriError = false;
+    function clearSheetMriError() {
+      if (!sheetMriError) return;
+      sheetMriError = false;
+      session.resolveNotice('mri');
+    }
     const sections = createSectionControls({
       engine,
       engineState,
       commands,
       session,
-      openLinkedMri: excursions.openLinkedMri,
+      openLinkedMri: async (options) => {
+        const opener = document.activeElement;
+        try {
+          await excursions.openLinkedMri(options);
+        } catch (error) {
+          if (engine.model.disposed) return;
+          // The full sheet hides the dock and its status. Use the sheet's existing error notice.
+          if (!app?.stage.sheetFull) {
+            clearSheetMriError();
+            throw error;
+          }
+          sheetMriError = true;
+          commands.fail('mri', error, undefined, () => {
+            if (
+              opener instanceof HTMLElement &&
+              opener.isConnected &&
+              opener.checkVisibility({ visibilityProperty: true })
+            )
+              opener.focus();
+            app?.ports.openLinkedMri(options);
+          });
+          return;
+        }
+        if (!engine.model.disposed) clearSheetMriError();
+      },
     });
     const mpr = createMprDialog({
       engine,

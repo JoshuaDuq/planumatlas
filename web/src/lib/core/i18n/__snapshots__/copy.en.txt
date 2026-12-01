@@ -2968,12 +2968,12 @@
    {
     "id": "medial",
     "title": "The inner surface",
-    "body": "Show one hemisphere and look from the other side to see its inner surface: here the left, from the right. Display › Hemisphere, or H."
+    "body": "Use Display › Hemisphere to show the left hemisphere. Look from the right to see its inner surface."
    },
    {
     "id": "explode",
     "title": "Pull it apart",
-    "body": "The exploded view moves each structure out whole, in its measured shape, so the deep anatomy shows. Display › Exploded view, or E."
+    "body": "Display › Exploded view moves each structure out whole, in its measured shape, so the deep anatomy shows."
    },
    {
     "id": "functions",
@@ -2998,12 +2998,12 @@
    {
     "id": "lesion",
     "title": "Place a lesion",
-    "body": "Add › Lesion places a sphere and lists what it reaches: here one of 10 mm radius in the left precentral gyrus."
+    "body": "Add › Lesion places a sphere and lists what it reaches. This one has a radius of 10<NNBSP>mm and is centred in the left precentral gyrus."
    },
    {
     "id": "coordinate",
     "title": "Find a coordinate",
-    "body": "Add › Coordinate places a published MNI coordinate on this brain and names what lies there: here −38, 44, 26, a left prefrontal stimulation target."
+    "body": "Add › Coordinate places a published MNI coordinate on this brain and names what lies there. This point (−38, +44, +26<NNBSP>mm) is a left prefrontal stimulation target."
    },
    {
     "id": "overlay",
@@ -3013,7 +3013,7 @@
    {
     "id": "settings",
     "title": "Settings",
-    "body": "Language, theme, keyboard shortcuts (press ?) and Start over are here, with this tour whenever you want it again."
+    "body": "Language, theme, keyboard shortcuts and Start over are here. You can also reopen this tour here."
    }
   ]
  },

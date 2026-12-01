@@ -827,7 +827,7 @@
         container: cut-bar / inline-size;
       }
       /* Keep the slider's full travel when larger text needs another line for the actions. */
-      @container cut-bar (max-width: 19rem) {
+      @container cut-bar (max-width: 18rem) {
         .section-bar[data-compact='true'][data-pending='false'] .section-bar-row:first-child {
           grid-template-columns: auto minmax(0, 4rem) minmax(0, 1fr) auto;
           grid-template-areas:
@@ -872,6 +872,12 @@
     }
     /* A short landscape stage uses one row when the dock has room for the slider and its ends. */
     @media (max-height: 480px) and (orientation: landscape) {
+      /* The touch slider already separates the status text from the actions above it. */
+      @container cut-bar (18rem < width < 26rem) {
+        .section-bar[data-compact='true'][data-failed] .cut-status {
+          margin-top: 0;
+        }
+      }
       @container cut-bar (min-width: 26rem) {
         .section-bar[data-compact='true'][data-pending='false'] .section-bar-row:first-child {
           grid-template-columns: auto auto auto minmax(6rem, 1fr) auto auto auto;

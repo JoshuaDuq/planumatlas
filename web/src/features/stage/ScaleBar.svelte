@@ -129,7 +129,7 @@
     @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       .scale-bar,
       :global(#viewport[data-chrome]) .scale-bar {
-        top: calc(var(--vis-top) + var(--key-top) + var(--stage-gutter));
+        top: calc(var(--vis-top) + var(--key-top) + var(--scale-inset, var(--stage-gutter)));
         right: auto;
         bottom: auto;
         left: calc(var(--vis-left) + var(--stage-gutter));

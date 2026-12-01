@@ -119,7 +119,7 @@ export function createDeficitsExplorer(deps: DeficitsDeps) {
    * once and the brain is prepared behind it; once the profile for `id` is in the page it starts at
    * its top and its heading takes focus (deviation x2-focus-after-render).
    */
-  async function openDeficit(id: string): Promise<void> {
+  async function openDeficit(id: string): Promise<boolean> {
     regionReturn = null;
     const running = run(() => deps.excursions.openDeficit(id));
     await tick();
@@ -128,7 +128,7 @@ export function createDeficitsExplorer(deps: DeficitsDeps) {
       scrollToTop(heading);
       focusHeading(heading);
     }
-    await running;
+    return running;
   }
 
   /** Open a mapped region at the top of the inspector and hold the profile's reading position. */

@@ -72,9 +72,9 @@ describe('Colophon', () => {
     await expect.element(page.getByRole('button', { name: 'Provenance' })).toBeVisible();
   });
 
-  test('the Provenance button is 24 px tall with a fine pointer', async () => {
+  test('the Provenance button is 32 px tall with a fine pointer', async () => {
     render(Fixture, props());
-    expect(opener().element().getBoundingClientRect().height).toBe(24);
+    expect(opener().element().getBoundingClientRect().height).toBe(32);
   });
 
   test('a coarse pointer gets a 44 px bar filled by the button, and the page does not scroll', async () => {
@@ -88,9 +88,9 @@ describe('Colophon', () => {
       expect(matchMedia('(pointer: coarse)').matches).toBe(true);
       const bar = document.querySelector('footer')!.getBoundingClientRect();
       const button = opener().element().getBoundingClientRect();
-      expect(bar.height).toBe(45);
+      expect(bar.height).toBe(44);
       expect(button.height).toBe(44);
-      expect(button.top).toBe(bar.top + 1);
+      expect(button.top).toBe(bar.top);
       const hit = document.elementFromPoint(button.left + 8, button.top + 3);
       expect(hit).toBe(opener().element());
       const root = document.documentElement;

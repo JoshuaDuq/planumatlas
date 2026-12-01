@@ -208,7 +208,6 @@ const misspaced = (text: string) =>
 
 /** French text kept as written although a mark has no NNBSP before it. */
 const FRENCH_SPACING_KEPT = [
-  { path: 'guide.stops.body', excerpt: '(touche ?)', why: 'names the ? key, not a question' },
   { path: 'shortcuts.singleKeysNote', excerpt: '/ et ?)', why: 'names the / and ? keys' },
 ];
 

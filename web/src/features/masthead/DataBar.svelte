@@ -196,12 +196,18 @@
   const description = $derived(reference?.description ?? '');
 
   const Lists = $derived(dataLists.component);
+  let open = $state(false);
+  function prepareLists() {
+    if (!Lists) {
+      // A missing deployment chunk already offers Reload through the page's preload-error notice.
+      void loadLists().catch(() => (open = false));
+    }
+  }
   function intent() {
     onAtlasIntent();
-    void loadLists();
+    prepareLists();
   }
 
-  let open = $state(false);
   let instant = $state(false);
   // The same, unreactive: an effect's cleanup reads state as it was when the effect ran.
   let keyed = false;
@@ -325,12 +331,13 @@
     };
   });
 
-  async function onToggle(event: MouseEvent) {
+  function onToggle(event: MouseEvent) {
     instant = keyed = isKeyboardActivation(event);
-    // Opening waits for the lists the first time, if the reader's intent has not fetched them yet.
-    if (!open && !dataLists.component) await loadLists();
     open = !open;
-    if (open) settingsOpen = false;
+    if (open) {
+      settingsOpen = false;
+      prepareLists();
+    }
   }
   // Tabbing past the last control leaves the popover. No related target means the window lost focus.
   function onfocusout(event: FocusEvent) {
@@ -391,7 +398,7 @@
     type="button"
     aria-expanded={open}
     aria-controls={dataId}
-    aria-label={summaryLabel}
+    aria-label="{summaryLabel}. {copy.dataSummary}"
     data-offers={offers}
     data-tooltip={copy.dataSummary}
     onclick={onToggle}
@@ -466,6 +473,8 @@
         {onAnatomy}
         {onAtlasIntent}
       />
+    {:else if open}
+      <p class="data-loading" role="status">{copy.loading}</p>
     {/if}
   </div>
 </div>
@@ -596,6 +605,14 @@
       transition:
         opacity var(--popover-transition) var(--ease-ui),
         transform var(--popover-transition) var(--ease-ui);
+    }
+    .data-loading {
+      grid-column: 1 / -1;
+      margin: 0;
+      padding: var(--space-3) var(--space-4);
+      color: var(--text-secondary);
+      font-size: var(--text-ui);
+      line-height: var(--lh-ui);
     }
     .masthead-data[data-instant] {
       transition: none;

@@ -174,6 +174,9 @@ export function createSceneCommands({
   async function applySurfaceColor(value: SurfaceColor, current: () => boolean) {
     const atlas = requiredAtlas(model, value, model.settings.atlas);
     if (atlas) await loadAtlas(atlas, current);
+    // The colour fits the shown atlas, but an older download could replace it with one it cannot use.
+    else if (atlasWanted && requiredAtlas(model, value, atlasWanted))
+      await loadAtlas(model.settings.atlas, current);
     if (!current()) return false;
     // Through the sections even when the colour is already shown, so an older colour still loading is overtaken.
     const colour = () => sections.setSurfaceColor(value, current);
@@ -313,7 +316,7 @@ export function createSceneCommands({
    * The masthead's colour field; an atlas it switches to was named in the option. True once the colour
    * is shown and no later command has taken over.
    */
-  async function chooseSurfaceColor(value: SurfaceColor): Promise<boolean> {
+  async function chooseSurfaceColor(value: SurfaceColor, onApplied?: () => void): Promise<boolean> {
     const current = begin();
     session.notify(null);
     try {
@@ -321,10 +324,11 @@ export function createSceneCommands({
     } catch (error) {
       const said = t(lang(), 'display').surfaceColors[value];
       failChoice(current, 'colour', error, ['colour', said], () => {
-        void chooseSurfaceColor(value);
+        void chooseSurfaceColor(value, onApplied);
       });
       return false;
     }
+    if (model.settings.surfaceColor === value) onApplied?.();
     render();
     return true;
   }

@@ -217,8 +217,16 @@ export function startTooltips({ tipId, show, hide }: TooltipHost) {
     },
     keydown(event: KeyboardEvent) {
       if (event.key === 'Escape') timing.dismiss();
+      else if (event.key === 'Enter' || event.key === ' ') {
+        // Some disclosures open on keydown and consume the native click.
+        const trigger = triggerOf(event.target);
+        if (trigger?.matches('button[aria-expanded="false"]:not([aria-disabled="true"])'))
+          timing.leave(trigger);
+      }
     },
     pointerdown: () => timing.dismiss(),
+    // Native keyboard activation clicks a disclosure without first pressing a pointer.
+    click: () => timing.dismiss(),
     scroll: () => timing.dismiss(),
   };
   const options = { capture: true, passive: true };

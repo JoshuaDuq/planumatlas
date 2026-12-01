@@ -4,7 +4,7 @@
     position: relative;
     display: grid;
     grid-template-columns: var(--rail-width) minmax(0, 1fr);
-    grid-template-rows: var(--header-height) minmax(0, 1fr) var(--footer-height);
+    grid-template-rows: var(--header-height) minmax(0, 1fr) minmax(var(--footer-height), auto);
     height: 100dvh;
     min-height: 0;
   }
@@ -48,7 +48,7 @@
   /* The status bar holds the Provenance button, 44px on a coarse pointer (H4, deviations/h4-coarse-target.md). */
   @media (pointer: coarse) {
     #app {
-      --footer-height: 45px; /* 44px target below the bar's 1px rule */
+      --footer-height: 44px; /* the bar's rule is an inset shadow over its top row */
     }
   }
   #workspace-panel {

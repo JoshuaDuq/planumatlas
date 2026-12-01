@@ -50,11 +50,23 @@
       }
       #viewport[data-key-top]:not(:fullscreen, [data-sheet-full='true']) {
         --gizmo-drop: 0px;
+        --scale-inset: var(--space-2);
       }
       #viewport[data-key-top]:not(:fullscreen, [data-sheet-full='true']) .stage-keys {
         left: calc(var(--vis-left) + var(--stage-gutter));
         right: auto;
         align-items: flex-start;
+      }
+      /* Leave a row of anatomy between the scale, the orientation letters and the dock. */
+      #viewport[data-key-top]:not(:fullscreen, [data-sheet-full='true'])
+        .stage-keys:has(> .stage-key:only-child) {
+        max-height: max(
+          2 * var(--control-height) + var(--space-1),
+          calc(
+            100% - var(--vis-top) - var(--vis-bottom) - var(--dock-height) - 3 *
+              var(--stage-gutter) - 3 * var(--lh-caption) - var(--space-5) - var(--control-height)
+          )
+        );
       }
     }
   }

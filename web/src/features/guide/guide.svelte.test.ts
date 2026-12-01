@@ -27,7 +27,7 @@ const TARGETS = `
       <span class="popover-host" style="display: contents"><button class="settings-button">⋯</button></span>
     </div>
   </header>
-  <aside id="workspace-panel" style="height: 120px">Region detail</aside>
+  <aside id="workspace-panel" style="width: 360px; height: 120px">Region detail</aside>
   <section id="sheet" style="height: 40px">Sheet</section>
   <div class="workspace-tabs" role="tablist">
     <button id="workspace-tab-functions" role="tab">Functions</button>
@@ -653,6 +653,23 @@ test('a phone leaves the Linked MRI stop out, as its scan opens over the page', 
   expect(progress()).toBe(`1 of ${STOPS - 1}`);
   for (let i = 1; i < STOPS - 1; i++) next().click();
   expect(mriOpens).toEqual([]);
+});
+
+test('a window too narrow to dock the Linked MRI leaves its stop out, and a resize keeps the tour’s place', async () => {
+  // 900 px less the 360 px rail is narrower than the dock and the stage's minimum widths.
+  await page.viewport(900, 800);
+  start();
+  expect(progress()).toBe(`1 of ${STOPS - 1}`);
+  await page.viewport(1280, 800);
+  await expect.poll(progress).toBe(`1 of ${STOPS}`);
+  for (let i = 1; i < 11; i++) next().click();
+  expect(title()).toBe('The scan behind it');
+  expect(document.querySelector('.mpr-dock')).not.toBeNull();
+  // The dock no longer fits: the tour goes on at the next stop and closes the panel it opened.
+  await page.viewport(900, 800);
+  await expect.poll(title).toBe('The inner surface');
+  expect(progress()).toBe(`11 of ${STOPS - 1}`);
+  expect(document.querySelector('.mpr-dock')).toBeNull();
 });
 
 test('the welcome’s card sits in the stage’s dark space, in a band the anatomy is framed clear of', async () => {

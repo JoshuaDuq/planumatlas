@@ -149,111 +149,133 @@
     onquery={(value) => explorer.setQuery(value)}
   />
 </div>
-{#if activeMap}
-  {@const id = activeMap.id}
-  <div class="active-map">
-    <p class="map-label">{text.activeMap}</p>
-    <p class="map-name">
-      <strong>{activeMap.name[lang]}</strong>{#if activeFinding}<span class="map-finding">
-          &nbsp;· {activeFinding.title[lang]}
-        </span>{/if}
-    </p>
-    <div class="map-actions">
-      <button type="button" class="resume-map" onclick={explorer.resumeDeficit}>
-        {text.resume}
-      </button>
-      {#if explorer.restorable}
-        <button
-          type="button"
-          class="restore-map"
-          aria-disabled={explorer.opening || undefined}
-          onclick={() => explorer.restore(id)}
-        >
-          {text.restore}
+<div class="deficit-content scroll-fade">
+  {#if activeMap}
+    {@const id = activeMap.id}
+    <div class="active-map">
+      <p class="map-label">{text.activeMap}</p>
+      <p class="map-name">
+        <strong>{activeMap.name[lang]}</strong>{#if activeFinding}<span class="map-finding">
+            &nbsp;· {activeFinding.title[lang]}
+          </span>{/if}
+      </p>
+      <div class="map-actions">
+        <button type="button" class="resume-map" onclick={explorer.resumeDeficit}>
+          {text.resume}
         </button>
-      {/if}
-    </div>
-  </div>
-{/if}
-<div class="deficit-body scroll-fade">
-  <div id="{uid}-list" role="group" aria-label={text.deficits} bind:this={list}>
-    {#if explorer.clinicalLinks && !query}
-      {@const links = explorer.clinicalLinks}
-      <ul class="clinical-links">
-        <li><LinkRow name={text.simulateLesion} onclick={links.simulateLesion} /></li>
-      </ul>
-    {/if}
-    {#if atRegion.length}
-      <div class="group" role="group" aria-labelledby="{uid}-group-region" data-region-deficits>
-        <h3 id="{uid}-group-region" class="group-heading">{text.atRegion}</h3>
-        <ul class="rows" bind:this={regionRows}>
-          {#each atRegionShown as deficit (deficit.id)}
-            <li data-deficit={deficit.id}>
-              <!-- Current only in its own group further down, where Back returns. -->
-              <DrillRow
-                name={deficit.name[lang]}
-                secondary={deficit.domain[lang]}
-                current={false}
-                onclick={() => openResult(deficit.id)}
-              />
-            </li>
-          {/each}
-        </ul>
-        {#if atRegionShown.length < atRegion.length}
-          <ShowAll label={navigator.showAll(atRegion.length)} onclick={showAllAtRegion} />
+        {#if explorer.restorable}
+          <button
+            type="button"
+            class="restore-map"
+            aria-disabled={explorer.opening || undefined}
+            onclick={() => explorer.restore(id)}
+          >
+            {text.restore}
+          </button>
         {/if}
       </div>
-    {/if}
-    {#each groups as { group, deficits } (group.id)}
-      <div class="group" role="group" aria-labelledby="{uid}-group-{group.id}">
-        <h3 id="{uid}-group-{group.id}" class="group-heading">{group.name[lang]}</h3>
-        <ul class="rows">
-          {#each deficits as deficit (deficit.id)}
-            <li data-deficit={deficit.id}>
-              <DrillRow
-                name={deficit.name[lang]}
-                secondary={deficit.domain[lang]}
-                current={view.selectedDeficit === deficit.id}
-                onclick={() => openResult(deficit.id)}
-              />
-            </li>
-          {/each}
-        </ul>
-      </div>
-    {/each}
-    {#if groups.length === 0}
-      <EmptyState title={navigator.noMatch(query)} message={text.noResults} />
-      {#if near}
-        <SearchBridge
-          text={t(lang, 'functions').suggest(near)}
-          onclick={() => {
-            explorer.setQuery(near);
-            explorer.refs.search?.focus();
-          }}
-        />
-      {/if}
-    {/if}
-    {#each others as other (other.mode)}
-      <SearchBridge
-        text={bridgeText(lang, other, query)}
-        onclick={() => onElsewhere(other.mode, query)}
-      />
-    {/each}
-  </div>
-  <!-- The collection's scope stands under the whole list; a search shows no scope. -->
-  {#if !query}
-    <p class="scope-note">
-      {text.coverage.replace('{count}', String(clinical.search('', lang).length))}{clinical
-        .unavailable.length
-        ? ` · ${templateCopy(lang).deficitsElsewhere(clinical.unavailable.length)}`
-        : ''}
-    </p>
-    <AboutData place="deficits" {lang} host="list" />
+    </div>
   {/if}
+  <div class="deficit-body scroll-fade">
+    <div id="{uid}-list" role="group" aria-label={text.deficits} bind:this={list}>
+      {#if explorer.clinicalLinks && !query}
+        {@const links = explorer.clinicalLinks}
+        <ul class="clinical-links">
+          <li><LinkRow name={text.simulateLesion} onclick={links.simulateLesion} /></li>
+        </ul>
+      {/if}
+      {#if atRegion.length}
+        <div class="group" role="group" aria-labelledby="{uid}-group-region" data-region-deficits>
+          <h3 id="{uid}-group-region" class="group-heading">{text.atRegion}</h3>
+          <ul class="rows" bind:this={regionRows}>
+            {#each atRegionShown as deficit (deficit.id)}
+              <li data-deficit={deficit.id}>
+                <!-- Current only in its own group further down, where Back returns. -->
+                <DrillRow
+                  name={deficit.name[lang]}
+                  secondary={deficit.domain[lang]}
+                  current={false}
+                  onclick={() => openResult(deficit.id)}
+                />
+              </li>
+            {/each}
+          </ul>
+          {#if atRegionShown.length < atRegion.length}
+            <ShowAll label={navigator.showAll(atRegion.length)} onclick={showAllAtRegion} />
+          {/if}
+        </div>
+      {/if}
+      {#each groups as { group, deficits } (group.id)}
+        <div class="group" role="group" aria-labelledby="{uid}-group-{group.id}">
+          <h3 id="{uid}-group-{group.id}" class="group-heading">{group.name[lang]}</h3>
+          <ul class="rows">
+            {#each deficits as deficit (deficit.id)}
+              <li data-deficit={deficit.id}>
+                <DrillRow
+                  name={deficit.name[lang]}
+                  secondary={deficit.domain[lang]}
+                  current={view.selectedDeficit === deficit.id}
+                  onclick={() => openResult(deficit.id)}
+                />
+              </li>
+            {/each}
+          </ul>
+        </div>
+      {/each}
+      {#if groups.length === 0}
+        <EmptyState title={navigator.noMatch(query)} message={text.noResults} />
+        {#if near}
+          <SearchBridge
+            text={t(lang, 'functions').suggest(near)}
+            onclick={() => {
+              explorer.setQuery(near);
+              explorer.refs.search?.focus();
+            }}
+          />
+        {/if}
+      {/if}
+      {#each others as other (other.mode)}
+        <SearchBridge
+          text={bridgeText(lang, other, query)}
+          onclick={() => onElsewhere(other.mode, query)}
+        />
+      {/each}
+    </div>
+    <!-- The collection's scope stands under the whole list; a search shows no scope. -->
+    {#if !query}
+      <p class="scope-note">
+        {text.coverage.replace('{count}', String(clinical.search('', lang).length))}{clinical
+          .unavailable.length
+          ? ` · ${templateCopy(lang).deficitsElsewhere(clinical.unavailable.length)}`
+          : ''}
+      </p>
+      <AboutData place="deficits" {lang} host="list" />
+    {/if}
+  </div>
 </div>
 
 <style>
   @layer features {
+    .deficit-content {
+      display: contents;
+    }
+    /* In a short side sheet, keep Search pinned and let the map commands scroll with the rows. */
+    @media (max-height: 480px) and (orientation: landscape) {
+      .deficit-content:has(> .active-map) {
+        display: block;
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
+        scroll-timeline: --list-scroll block;
+      }
+      .deficit-content:has(> .active-map) > .deficit-body {
+        overflow: visible;
+        scroll-timeline: none;
+      }
+    }
     /* The search is the task's starting point: its controls share one rhythm (layout.css:122-130). */
     .deficit-head {
       display: flex;

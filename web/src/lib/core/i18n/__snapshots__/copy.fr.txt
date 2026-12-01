@@ -2968,12 +2968,12 @@
    {
     "id": "medial",
     "title": "La face interne",
-    "body": "Affichez un hémisphère et regardez depuis l’autre côté pour voir sa face interne<NNBSP>: ici le gauche, vu de la droite. Affichage › Hémisphère, ou H."
+    "body": "Dans Affichage › Hémisphère, choisissez l’hémisphère gauche. Regardez-le depuis la droite pour voir sa face interne."
    },
    {
     "id": "explode",
     "title": "Écarter les structures",
-    "body": "La vue éclatée déplace chaque structure d’un bloc, dans sa forme mesurée, et l’anatomie profonde apparaît. Affichage › Vue éclatée, ou E."
+    "body": "Affichage › Vue éclatée déplace chaque structure d’un bloc, dans sa forme mesurée, pour montrer l’anatomie profonde."
    },
    {
     "id": "functions",
@@ -2998,12 +2998,12 @@
    {
     "id": "lesion",
     "title": "Placer une lésion",
-    "body": "Ajouter › Lésion place une sphère et liste ce qu’elle atteint<NNBSP>: ici une sphère de 10 mm de rayon dans le gyrus précentral gauche."
+    "body": "Ajouter › Lésion place une sphère et indique les structures qu’elle atteint. Celle-ci a un rayon de 10<NNBSP>mm et son centre se trouve dans le gyrus précentral gauche."
    },
    {
     "id": "coordinate",
     "title": "Trouver une coordonnée",
-    "body": "Ajouter › Coordonnée place une coordonnée MNI publiée sur ce cerveau et nomme ce qui s’y trouve<NNBSP>: ici −38, 44, 26, une cible de stimulation préfrontale gauche."
+    "body": "Ajouter › Coordonnée place une coordonnée MNI publiée sur ce cerveau et indique la région correspondante. Ce point (−38<NNBSP>; +44<NNBSP>; +26<NNBSP>mm) est une cible de stimulation préfrontale gauche."
    },
    {
     "id": "overlay",
@@ -3013,7 +3013,7 @@
    {
     "id": "settings",
     "title": "Réglages",
-    "body": "La langue, le thème, les raccourcis clavier (touche ?) et Recommencer sont ici, avec cette visite quand vous voulez la revoir."
+    "body": "Ce menu regroupe la langue, le thème, les raccourcis clavier et Recommencer. Vous pouvez aussi y relancer cette visite."
    }
   ]
  },

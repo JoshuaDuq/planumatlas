@@ -87,6 +87,15 @@ export function createAnatomyCommands(
   const hasSpinalCord = publishesSpinalCord(model.manifest);
   // Taken at each of the two doors into internal anatomy, and spent on the way out.
   let beforeInternal: InternalEntry | null = null;
+  // Showing the cortex through Display, a shortcut or a restored scene also ends this visit.
+  $effect(() => {
+    let wasInside = insideInternal(model.settings);
+    return engine.on('change', ({ model: next }) => {
+      const inside = insideInternal(next);
+      if (wasInside && !inside) beforeInternal = null;
+      wasInside = inside;
+    });
+  });
   // The scene before the last reveal that changed the reader's settings, or the last Reset display
   // or Start over,
   // which its notice's Restore puts back; and the region a reveal opened, for which the location bar
@@ -483,7 +492,7 @@ export function createAnatomyCommands(
 
   async function enterInternal() {
     const current = commands.begin();
-    beforeInternal = captureBeforeInternal(model.settings, model.defaultDetail);
+    const before = captureBeforeInternal(model.settings, model.defaultDetail);
     session.setQuery('');
     try {
       await sections.setMode('off');
@@ -497,6 +506,7 @@ export function createAnatomyCommands(
       return;
     }
     model.setInternalSystem(null);
+    beforeInternal = before;
     model.setCortexVisible(false);
     model.setSurfaceColor('atlas');
     commands.succeeded('internal');
@@ -716,6 +726,11 @@ export function createAnatomyCommands(
     openConstituent,
     toggleInternalAnatomy,
     chooseInternalSystem,
+    rememberInternalColour() {
+      if (!insideInternal(model.settings)) return;
+      beforeInternal ??= captureBeforeInternal(model.settings, model.settings.detail);
+      beforeInternal.surfaceColor = model.settings.surfaceColor;
+    },
     showParts,
     chooseLayer,
     setHemisphere: (value: Parameters<typeof model.setHemisphere>[0]) =>

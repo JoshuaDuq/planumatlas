@@ -151,8 +151,8 @@
     /** Paints layer IV's share; null where the stage cannot show it. */
     paintLayers?: (() => void) | null;
     restoreLayers?: () => void;
-    /** Takes no arguments: wires `toggleFocus()`, which frames with an animation (only the F key is immediate). */
-    onfocus: () => void;
+    /** Keyboard activation frames immediately, as the F shortcut does. */
+    onfocus: (options: { immediate: boolean }) => void;
     /** Takes no arguments: I1 wires `isolateSelection`. */
     onisolate: () => void;
     /** S2's `hideSelection`: it hands focus on. */
@@ -256,7 +256,6 @@
   const copy = $derived(t(lang, 'inspector'));
   // Isolate and Hide wait behind More; once shown they stay for the next regions, and Restore always shows.
   let moreOpen = $state(false);
-  const dissecting = $derived(moreOpen || isolated);
   // The research data is one closed row; a section inside that opens itself (a linked stroke case, the
   // reader's map) opens it.
   let researchOpen = $state(false);
@@ -343,7 +342,7 @@
         aria-keyshortcuts={ARIA_KEYSHORTCUTS.focusSelection}
         aria-describedby="{uid}-focus"
         data-tooltip={hints.focus}
-        onclick={onfocus}
+        onclick={(event) => onfocus({ immediate: isKeyboardActivation(event) })}
       >
         {copy.focus}
       </button>
@@ -374,13 +373,15 @@
       <button
         type="button"
         class="more-actions"
-        aria-expanded={dissecting}
-        aria-controls="{uid}-more"
-        onclick={() => (moreOpen = !dissecting)}
+        aria-expanded={moreOpen}
+        aria-controls={isolated
+          ? `${uid}-hide-command${highlight ? ` ${uid}-highlight-command` : ''}`
+          : `${uid}-more`}
+        onclick={() => (moreOpen = !moreOpen)}
       >
         {copy.moreActions}<span class="more-chevron" aria-hidden="true"></span>
       </button>
-      <div id="{uid}-more" class="more-row" hidden={!dissecting}>
+      <div id="{uid}-more" class="more-row" hidden={!moreOpen && !isolated}>
         <button
           type="button"
           data-active={isolated}
@@ -398,6 +399,8 @@
         <button
           type="button"
           aria-describedby="{uid}-hide"
+          id="{uid}-hide-command"
+          hidden={!moreOpen}
           data-tooltip={hints.hide}
           onclick={onhide}
         >
@@ -410,6 +413,8 @@
             aria-pressed={highlight.pressed}
             aria-disabled={highlightBlocked ? 'true' : undefined}
             aria-describedby="{uid}-highlight"
+            id="{uid}-highlight-command"
+            hidden={!moreOpen}
             data-tooltip={hints.highlight}
             onclick={() => {
               if (!highlightBlocked) onhighlight();

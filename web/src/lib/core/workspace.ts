@@ -222,8 +222,3 @@ export function currentItem(): HTMLElement | null {
   }
   return null;
 }
-
-/** Scrolls the current item into view, as a list returning from the detail view does (workspace.js:214). */
-export function revealSelected(): void {
-  currentItem()?.scrollIntoView({ block: 'nearest' });
-}

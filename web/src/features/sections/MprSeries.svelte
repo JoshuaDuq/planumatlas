@@ -111,6 +111,11 @@
   const current = $derived(
     series.positions.findIndex((position) => Math.abs(position - crosshair[axis]) < 0.5),
   );
+  const selectedPoint = $derived(
+    crosshairShown && current >= 0
+      ? onCrop(tiles[current]!.frame, crop, crosshair, display.fieldOfView, display.size)
+      : null,
+  );
   const convention = $derived(sideConvention(base.edges));
   let hovered = $state<number | null>(null);
 
@@ -193,6 +198,7 @@
 
   function save() {
     const letters = (edges: readonly string[]) => edges.map((edge) => edgeLetter(edge, lang));
+    const selectedLine = selectedPoint && lines[current];
     const link = document.createElement('a');
     link.download = `${subject}-${plane}-series.png`;
     link.href = seriesSheet({
@@ -200,11 +206,16 @@
         canvas: canvases.localizer!,
         label: `${planeName(across, lang)} ${at(localizerAt)}`,
         letters: letters(localizer.edges),
+        ...(selectedLine && {
+          crosshair: selectedLine.vertical ? { x: selectedLine.at } : { y: selectedLine.at },
+        }),
       },
       lines,
       sections: tiles.map((tile, index) => ({
         canvas: canvases[tile.id]!,
         label: at(tile.position),
+        ...(index === current &&
+          selectedPoint && { crosshair: { x: selectedPoint[0], y: selectedPoint[1] } }),
         ...(index === 0 && {
           letters: letters(base.edges),
           convention: convention && copy.conventionMarks[convention],
@@ -293,8 +304,8 @@
               () => crop,
             )}
           ></canvas>
-          {#if crosshairShown && index === current}
-            {@const [x, y] = onCrop(tile.frame, crop, crosshair, display.fieldOfView, display.size)}
+          {#if index === current && selectedPoint}
+            {@const [x, y] = selectedPoint}
             <div class="crosshair-across" aria-hidden="true" style:top="{y * 100}%"></div>
             <div class="crosshair-down" aria-hidden="true" style:left="{x * 100}%"></div>
           {/if}

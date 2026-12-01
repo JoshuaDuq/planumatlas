@@ -23,7 +23,6 @@
     locationCrumbs,
     MODES,
     onScreen,
-    revealSelected,
     searchLabel,
     stripVisible,
     viewAfterUpdate,
@@ -176,21 +175,26 @@
         opener = moved.fromList ? moved.active : null;
         if (moved.fromList) backButton?.focus({ preventScroll: true });
       } else {
-        // A detail hid the list while its selection changed, so the current item may be out of view.
-        revealSelected();
-        if (moved.fromDetail) restoreFocus();
-        else opener = null;
+        void revealListItem(moved.fromDetail);
       }
       onViewChange(now);
     });
   });
 
   /** Back in the list: the control that opened the detail, else the current item, else the tab in front. */
-  function restoreFocus() {
-    const target = onScreen(opener) ? opener : currentItem();
+  async function revealListItem(returnFocus: boolean) {
+    const target = returnFocus && onScreen(opener) ? opener : currentItem();
     opener = null;
-    if (target) target.focus({ preventScroll: true });
-    else requestFocus(FOCUS_TARGETS.activeTab);
+    if (returnFocus) {
+      if (target) target.focus({ preventScroll: true });
+      else requestFocus(FOCUS_TARGETS.activeTab);
+    }
+    if (!target) return;
+    const active = document.activeElement;
+    // Returning to the list can restore a taller selection grip above the scrollport.
+    await tick();
+    if (view === 'list' && active === document.activeElement && onScreen(target))
+      target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 
   function returnToList() {

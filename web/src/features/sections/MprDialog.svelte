@@ -50,6 +50,7 @@
   import StatusLine from '../../lib/ui/StatusLine.svelte';
   import Switch from '../../lib/ui/Switch.svelte';
   import type { MprDialogController } from './mpr-dialog.svelte.ts';
+  import { DOCK_MIN, STAGE_MIN, hasMriDockRoom } from './mpr-layout.ts';
   import MprSeries from './MprSeries.svelte';
   import {
     AXES,
@@ -134,9 +135,6 @@
   const phone = new MediaQuery(PHONE_QUERY);
   const fullscreenChange = createSubscriber((update) => on(document, 'fullscreenchange', update));
   const resized = createSubscriber((update) => on(window, 'resize', update));
-  // The dock may be dragged between its narrowest useful width and leaving the stage this much.
-  const DOCK_MIN = 240;
-  const STAGE_MIN = 360;
   // Two 200 px slices need space for the gap and the dock's two insets.
   const MULTI_PLANE_DOCK_MIN = 448;
   let dockWidth = $state(0);
@@ -152,8 +150,7 @@
     // A phone's width is the phone query's, whose change comes after the resize: it decides alone, so
     // the focus handed between its layouts moves once.
     if (matchMedia(PHONE_QUERY).matches) return false;
-    const rail = document.getElementById('workspace-panel')?.getBoundingClientRect().width ?? 0;
-    return innerWidth - rail - DOCK_MIN < STAGE_MIN;
+    return !hasMriDockRoom();
   });
   // Only the stage goes full screen, so a docked sibling would not be drawn; the modal's top layer is.
   const modal = $derived.by(() => {

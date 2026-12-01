@@ -624,6 +624,15 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         column-gap: var(--space-3);
       }
+      /* Keep a comparison and its threshold together as the reader enlarges the type. */
+      .stage-key[data-map='function'] .stage-key-list {
+        display: flex;
+        flex-flow: row wrap;
+      }
+      .stage-key[data-map='function'] .stage-key-list li {
+        flex: 1 1 calc((100% - var(--space-3)) / 2);
+        min-width: min(100%, 6em);
+      }
       /* A finding is a sentence, not a name, and a highlighted region a name with its side: one per line, or every one wraps. */
       .stage-key:is([data-map='deficit'], [data-map='lesion'], [data-map='highlight'])
         .stage-key-list {

@@ -43,6 +43,11 @@ export type { MriDialog, SceneReader, Shell } from './lesson.ts';
 /** A strongest region within this many, when the cortex hides it, is worth seeing through to. */
 const DEEP_RANKS = 5;
 
+interface PaintMriOptions {
+  instant: boolean;
+  signal?: AbortSignal;
+}
+
 /** What the controller reaches outside the stores and the engine for. */
 export interface ExcursionDeps {
   /** The core anatomy catalog: a region's label in the language the view shows. */
@@ -460,16 +465,19 @@ export function createExcursions(
    * The Linked MRI centred on the first of a paint's `regions` that has an anchor, with the paint drawn
    * over the scan; with none, it opens where the crosshair is.
    */
-  async function openPaintMri(regions: readonly string[], instant: boolean): Promise<void> {
+  async function openPaintMri(
+    regions: readonly string[],
+    { instant, signal }: PaintMriOptions,
+  ): Promise<void> {
     // The anchor, not the centroid: a curved region's centroid can lie in its neighbour.
     const anchor = regions.map((region) => model.anchorOf(region)).find(Boolean);
     if (anchor) sections.setCrosshair(anchor);
     await sections.load();
-    mri.show({ instant });
+    if (!signal?.aborted) mri.show({ instant });
   }
 
   /** A function's Linked MRI, at its strongest area; the overview has no one area. */
-  async function openFunctionMri(id: string, { instant }: { instant: boolean }): Promise<void> {
+  async function openFunctionMri(id: string, options: PaintMriOptions): Promise<void> {
     const ranked =
       id === ALL_DOMAINS
         ? []
@@ -478,20 +486,20 @@ export function createExcursions(
               ({ region }) => region,
             ),
           );
-    return openPaintMri(ranked, instant);
+    return openPaintMri(ranked, options);
   }
 
   /** A deficit's Linked MRI, at its first finding's first region, or `finding`'s. */
   async function openDeficitMri(
     id: string,
     finding: string | null,
-    { instant }: { instant: boolean },
+    options: PaintMriOptions,
   ): Promise<void> {
     const { colors } = clinical.paint(id, finding).paint;
     const detail = model.settings.detail;
     return openPaintMri(
       [...colors.keys()].flatMap((region) => clinical.drawnAs(region, detail)),
-      instant,
+      options,
     );
   }
 
@@ -651,10 +659,10 @@ export function createExcursions(
      * A map only cuts show, chosen with no cut open, opens its cut through the map's centre, facing the
      * reader; a cut already open stays where the reader put it.
      */
-    async chooseSurfaceColor(value: Parameters<typeof commands.chooseSurfaceColor>[0]) {
+    async chooseSurfaceColor(...choice: Parameters<typeof commands.chooseSurfaceColor>) {
       session.liftPaint();
-      if (!(await commands.chooseSurfaceColor(value)) || sections.active) return;
-      const opening = mapCut(value, model.regions.values());
+      if (!(await commands.chooseSurfaceColor(...choice)) || sections.active) return;
+      const opening = mapCut(choice[0], model.regions.values());
       if (!opening) return;
       const current = commands.begin();
       sections.setCrosshair(opening.centre);

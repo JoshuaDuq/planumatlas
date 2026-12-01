@@ -522,6 +522,20 @@
       :global(.stage-tool:focus-visible) {
         outline-offset: -2px;
       }
+      /* The uncut dock hugs its labels. Spend less on padding before wrapping a tool. */
+      @media (orientation: portrait) {
+        .stage-dock:not(:has(> :global(.section-bar[data-shown])))
+          .stage-toolbar
+          :global(.stage-tool) {
+          min-width: var(--control-height);
+          justify-content: center;
+          padding-inline: clamp(
+            0px,
+            100vw - var(--vis-left) - var(--vis-right) - 2 * var(--stage-gutter) - 12rem,
+            var(--space-2)
+          );
+        }
+      }
       /* With enlarged text, wrap only when the labels themselves need another line. */
       @container cut-dock (max-width: 12rem) {
         .stage-toolbar :global(.stage-tool) {
