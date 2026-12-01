@@ -5009,6 +5009,25 @@
       "amygdala right": 0.8497
     }
   },
+  "networks_17": {
+    "vertices": {
+      "destrieux": 358511,
+      "hcp-mmp": 447870,
+      "julich": 422464,
+      "schaefer": 434569,
+      "desikan": 296804
+    },
+    "regions": 1341,
+    "assigned_vertices": {
+      "left": 99136,
+      "right": 99356
+    },
+    "pairing": {
+      "parcels": 400,
+      "named_after_another_network": 52,
+      "named_after_none": 16
+    }
+  },
   "network_matrix": {
     "row_order": {
       "rho": -0.2304,
@@ -5627,6 +5646,7 @@
   },
   "layers": [
     "networks",
+    "networks_17",
     "nextbrain",
     "cerebellar_lobules",
     "white_matter",
@@ -5702,6 +5722,12 @@
     "manifest.json",
     "mri.volume",
     "network-connectivity.json",
+    "networks-17-desikan.field",
+    "networks-17-destrieux.field",
+    "networks-17-hcp-mmp.field",
+    "networks-17-julich.field",
+    "networks-17-schaefer.field",
+    "networks-17.json",
     "neuropsych-domains.json",
     "neurosynth-terms.json",
     "nextbrain-compared.volume",

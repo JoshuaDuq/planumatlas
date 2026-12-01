@@ -25,6 +25,7 @@ from .layers import (
     landing,
     network_matrix,
     networks,
+    networks_17,
     neuropsych_domains,
     neurosynth_terms,
     receptor_fingerprints,
@@ -163,6 +164,16 @@ LAYERS = (
         metadata=lambda config: networks.metadata(),
         limitations=network_limitations,
         shared="its networks are drawn into the cortex meshes and shared out over the regions",
+    ),
+    Layer(
+        "networks_17",
+        published=networks_17.is_declared,
+        inputs=networks_17.inputs,
+        export=lambda run: networks_17.export(run.config, run.regions),
+        limitations=networks_17.limitations,
+        validate=lambda check: networks_17.validate(
+            check.config, check.manifest, check.nextbrain_source
+        ),
     ),
     region_layer("cab_np", cab_np),
     region_layer("functional_regions", functional_regions),

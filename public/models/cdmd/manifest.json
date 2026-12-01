@@ -1739,6 +1739,158 @@
     "method": "Schaefer2018 parcels collapsed to their published Yeo network; carried per vertex, never interpolated",
     "composition": "Cortical parcels: shares of assigned source vertices. NextBrain cortical regions: shares of assigned projected cortical voxels. Unassigned samples are excluded; these are not surface-area shares."
   },
+  "networks_17": {
+    "id": "yeo17",
+    "label": "Yeo 17-network cortical organisation",
+    "networks": [
+      "VisCent",
+      "VisPeri",
+      "SomMotA",
+      "SomMotB",
+      "DorsAttnA",
+      "DorsAttnB",
+      "SalVentAttnA",
+      "SalVentAttnB",
+      "LimbicA",
+      "LimbicB",
+      "ContC",
+      "ContA",
+      "ContB",
+      "TempPar",
+      "DefaultC",
+      "DefaultA",
+      "DefaultB"
+    ],
+    "colors": {
+      "VisCent": [
+        120,
+        18,
+        134
+      ],
+      "VisPeri": [
+        255,
+        0,
+        0
+      ],
+      "SomMotA": [
+        70,
+        130,
+        180
+      ],
+      "SomMotB": [
+        42,
+        204,
+        164
+      ],
+      "DorsAttnA": [
+        74,
+        155,
+        60
+      ],
+      "DorsAttnB": [
+        0,
+        118,
+        14
+      ],
+      "SalVentAttnA": [
+        196,
+        58,
+        250
+      ],
+      "SalVentAttnB": [
+        255,
+        152,
+        213
+      ],
+      "LimbicA": [
+        220,
+        248,
+        164
+      ],
+      "LimbicB": [
+        122,
+        135,
+        50
+      ],
+      "ContC": [
+        119,
+        140,
+        176
+      ],
+      "ContA": [
+        230,
+        148,
+        34
+      ],
+      "ContB": [
+        135,
+        50,
+        74
+      ],
+      "TempPar": [
+        12,
+        48,
+        255
+      ],
+      "DefaultC": [
+        0,
+        0,
+        130
+      ],
+      "DefaultA": [
+        255,
+        255,
+        0
+      ],
+      "DefaultB": [
+        205,
+        62,
+        78
+      ]
+    },
+    "citation": "https://doi.org/10.1152/jn.00338.2011",
+    "parcellation": {
+      "annotation": "Schaefer2018_400Parcels_17Networks_order",
+      "citation": "https://doi.org/10.1093/cercor/bhx179"
+    },
+    "method": "Each vertex takes the Yeo 17-network of the Schaefer2018 parcel it carries, read through the one-to-one pairing of the parcellation's 7- and 17-network orders on fsaverage; carried per vertex to each atlas's published cortex vertices, never interpolated",
+    "composition": "Counts of assigned samples per network: a cortical parcel's source vertices, a NextBrain cortical region's projected cortical voxels. Unassigned samples are left out; these are not surface areas.",
+    "file": "networks-17.json",
+    "files": {
+      "destrieux": {
+        "file": "networks-17-destrieux.field",
+        "vertex_count": 358511
+      },
+      "hcp-mmp": {
+        "file": "networks-17-hcp-mmp.field",
+        "vertex_count": 447870
+      },
+      "julich": {
+        "file": "networks-17-julich.field",
+        "vertex_count": 422464
+      },
+      "schaefer": {
+        "file": "networks-17-schaefer.field",
+        "vertex_count": 434569
+      },
+      "desikan": {
+        "file": "networks-17-desikan.field",
+        "vertex_count": 296804
+      }
+    },
+    "encoding": {
+      "unassigned": 0
+    },
+    "assigned_vertices": {
+      "left": 99136,
+      "right": 99356
+    },
+    "pairing": {
+      "parcels": 400,
+      "named_after_another_network": 52,
+      "named_after_none": 16
+    }
+  },
   "cab_np": {
     "id": "cab-np",
     "file": "cab-np.json",
@@ -104835,6 +104987,8 @@
     "Networks describe group resting-state functional connectivity from 1000 subjects, not a region's measured function in this brain.",
     "Cortical parcel network shares count assigned source vertices; NextBrain cortical region shares count assigned projected cortical voxels. Unassigned samples are excluded. Neither is a surface-area fraction.",
     "Networks are a group average projected onto one person's folds through registered spheres; they are not this individual's measured networks.",
+    "Yeo's 17 networks are a second clustering of the same 1000 subjects' resting-state data, not a subdivision of the seven: 52 of Schaefer's 400 parcels lie in a 17-network named after a 7-network other than their own, and the 16 of Temporal parietal in one named after none. The networks are named as CBIG's published table names them.",
+    "The 17 networks reach each vertex through the Schaefer parcel it carries, so their borders are that parcellation's, and a cut draws one network a parcel. The striatum has no 17-network map here and keeps its tissue colour under them.",
     "CAB-NP networks come from group resting-state connectivity of Human Connectome Project participants, not from this brain's measured function, and reach this brain through the same HCP-MMP projection.",
     "CAB-NP assigns each HCP-MMP area whole to one network, so its colour boundaries are HCP-MMP's boundaries. It colours that atlas's areas only.",
     "CAB-NP assigns the hemispheres separately; 13 areas belong to a different network on each side, as published.",

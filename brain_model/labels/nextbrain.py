@@ -175,17 +175,17 @@ def meshed_indices(grid, table, minimum_mm3):
     ]
 
 
-def cortical_network_compositions(config, grid, table):
-    from nibabel.freesurfer.io import read_annot, read_geometry
+def cortical_voxel_vertices(config, grid, table):
+    """Each hemisphere's cortical regions, and for every voxel of theirs its region and the surface
+    vertex nearest it, pial or white: what a per-vertex field is counted over on these regions.
+
+    Yields (prefix, cortical label ids, each voxel's label, each voxel's vertex, vertex count).
+    """
+    from nibabel.freesurfer.io import read_geometry
     from scipy.spatial import cKDTree
 
-    from ..layers import networks as yeo
-
-    if not yeo.is_declared(config):
-        return {}
     labels = grid.labels
     source = config["source_directory"]
-    compositions = {}
     for prefix, hemisphere in (("lh", "left"), ("rh", "right")):
         ctx_ids = [
             int(index)
@@ -197,18 +197,29 @@ def cortical_network_compositions(config, grid, table):
             continue
         pial, _ = read_geometry(source / "surf" / f"{prefix}.pial")
         white, _ = read_geometry(source / "surf" / f"{prefix}.white")
-        path = yeo.annotation_path(source, prefix)
-        annot_labels, colors, names = read_annot(path)
-        if len(annot_labels) != len(pial):
-            raise ValueError(f"{path.name} does not describe this surface's vertices")
-        yeo.verify_palette(colors, names, config["networks"]["maximum_color_jitter"])
-        network_ids = yeo.network_indices(annot_labels, names)
-        mask = np.isin(labels, ctx_ids)
-        coordinates = np.argwhere(mask)
+        coordinates = np.argwhere(np.isin(labels, ctx_ids))
         points = apply_affine(grid.voxel_to_surface, coordinates)
         nearest = cKDTree(np.vstack([pial, white])).query(points)[1] % len(pial)
-        votes = network_ids[nearest]
-        voxel_labels = labels[tuple(coordinates.T)]
+        yield prefix, ctx_ids, labels[tuple(coordinates.T)], nearest, len(pial)
+
+
+def cortical_network_compositions(config, grid, table):
+    from nibabel.freesurfer.io import read_annot
+
+    from ..layers import networks as yeo
+
+    if not yeo.is_declared(config):
+        return {}
+    compositions = {}
+    for prefix, ctx_ids, voxel_labels, nearest, vertex_count in cortical_voxel_vertices(
+        config, grid, table
+    ):
+        path = yeo.annotation_path(config["source_directory"], prefix)
+        annot_labels, colors, names = read_annot(path)
+        if len(annot_labels) != vertex_count:
+            raise ValueError(f"{path.name} does not describe this surface's vertices")
+        yeo.verify_palette(colors, names, config["networks"]["maximum_color_jitter"])
+        votes = yeo.network_indices(annot_labels, names)[nearest]
         for index in ctx_ids:
             compositions[region_id_of(index)] = yeo.composition(
                 votes[voxel_labels == index]
