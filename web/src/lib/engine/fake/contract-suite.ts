@@ -1460,6 +1460,23 @@ export function defineEngineContract(
         );
       });
 
+      it('colours the cortex by Yeo’s 17 networks once the shown atlas carries them, and keeps them across atlases', async () => {
+        const { engine } = await fresh();
+        const { sections, model } = engine;
+        assert.throws(() => model.setSurfaceColor('network-17'), /17 networks must load/);
+        await sections.setSurfaceColor('network-17');
+        assert.equal(model.settings.surfaceColor, 'network-17');
+        const other = model.manifest.atlases.find(({ id }) => id !== model.settings.atlas)!.id;
+        await model.setAtlas(other);
+        assert.deepEqual(
+          [model.settings.atlas, model.settings.surfaceColor],
+          [other, 'network-17'],
+          'the other atlas comes with its networks',
+        );
+        await sections.setSurfaceColor('network');
+        assert.equal(model.settings.surfaceColor, 'network');
+      });
+
       it("BORDER-02 draws another atlas's borders on the shown cortex, brings them to the next atlas, and drops them on their own", async () => {
         const { engine } = await fresh();
         const { model } = engine;

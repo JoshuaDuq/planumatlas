@@ -28,6 +28,7 @@
     CerebellarFunctions,
     Explorer,
     StriatalNetworks,
+    Networks17,
     Language,
     Region,
     Rgb,
@@ -77,6 +78,7 @@
   import LayersSection from './LayersSection.svelte';
   import type { CorticalLayersStore } from '../../lib/state/cortical-layers.svelte.ts';
   import type { RegionThicknessStore } from '../../lib/state/cortical-thickness.svelte.ts';
+  import type { Networks17Store } from '../../lib/state/networks-17.svelte.ts';
   import MapCourseSection from './MapCourseSection.svelte';
   import RegionFacts from './RegionFacts.svelte';
   import './inspector.css';
@@ -140,6 +142,10 @@
     corticalLayers?: CorticalLayersStore | null;
     /** Each cortical region's mean thickness; none on an anatomy that publishes none. */
     regionThickness?: RegionThicknessStore | null;
+    /** The manifest's Yeo 17 networks, for their colours; none on an anatomy that publishes none. */
+    networks17?: Networks17 | null;
+    /** Each region's shares of those networks, downloaded when a region's networks first open. */
+    regionNetworks17?: Networks17Store | null;
     /** The stage paints layer IV's share now. */
     layersPainted?: boolean;
     /** Paints layer IV's share; null where the stage cannot show it. */
@@ -217,6 +223,8 @@
     striatalNetworks = null,
     corticalLayers = null,
     regionThickness = null,
+    networks17 = null,
+    regionNetworks17 = null,
     layersPainted = false,
     paintLayers = null,
     restoreLayers = () => {},
@@ -432,7 +440,15 @@
   <div class="region-index" data-index="about">
     <h3 class="index-caption">{copy.aboutIndex}</h3>
     <DomainSection {region} {lang} {domains} {onfunction} />
-    <NetworkSection {region} {lang} colors={networkColors} {cabNp} striatal={striatalNetworks} />
+    <NetworkSection
+      {region}
+      {lang}
+      colors={networkColors}
+      {cabNp}
+      striatal={striatalNetworks}
+      yeo17={networks17}
+      shares17={regionNetworks17}
+    />
     <SupplySection {region} {lang} {territories} />
     <Constituents {region} {lang} get={catalog.get} label={catalog.label} {onregion} />
     <FunctionalSection {region} {lang} {functionalRegions} />

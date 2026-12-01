@@ -83,6 +83,11 @@ test('tissue colors explicitly survive reload over the region default', () => {
   assert.equal({ surfaceColor: 'atlas', ...decoded(saved) }.surfaceColor, 'tissue');
 });
 
+test('a link names Yeo’s 17 networks as colors=network-17, and keeps it', () => {
+  assert.deepEqual(decoded('#colors=network-17'), { surfaceColor: 'network-17' });
+  assert.deepEqual(decoded('#colors=network'), { surfaceColor: 'network' });
+});
+
 test('links from when colors was a flag still open with the colouring they meant', () => {
   assert.deepEqual(decoded('#colors=1'), { surfaceColor: 'atlas' });
   assert.deepEqual(decoded('#colors=0'), { surfaceColor: 'tissue' });

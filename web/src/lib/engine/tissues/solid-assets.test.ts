@@ -315,6 +315,7 @@ test('a published palette drops the T1 modulation the tissue cut carries', () =>
     ['tissue', appearance.intensity.cut_strength],
     ['atlas', 0],
     ['network', 0],
+    ['network-17', 0],
   ]) {
     const [painted] = paint([wedge()], { surfaceColor });
     assert.equal(painted.cap.material.userData.tissueVariation.value, expected);

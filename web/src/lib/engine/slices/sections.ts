@@ -71,6 +71,8 @@ export interface SectionsModel extends CutModel {
   setCerebellarMap(map: SurfaceMap): void;
   /** The cortical thickness on a loaded atlas's cortex, downloaded once each time it loads. */
   ensureThickness(atlas: string, baseUrl: string | URL): Promise<void>;
+  /** Yeo's 17 networks on a loaded atlas's cortex, as `ensureThickness`, with the regions' shares. */
+  ensureNetworks17(atlas: string, baseUrl: string | URL): Promise<void>;
   setSurfaceColor(mode: string): void;
   intersect(raycaster: Raycaster): StageHit | null;
 }
@@ -393,8 +395,8 @@ export class BrainSections extends EventTarget {
   async setSurfaceColor(mode: SurfaceColor, current: () => boolean = () => true): Promise<void> {
     const request = ++this.appearanceRequest;
     const live = () => request === this.appearanceRequest && !this.disposed && current();
-    // The scan, the cerebellar map the cerebellar surfaces draw, and the cortex's thickness are
-    // downloads of their own.
+    // The scan, the cerebellar map the cerebellar surfaces draw, and the cortex's thickness and
+    // 17 networks are downloads of their own.
     const needs: (() => Promise<unknown>) | null =
       mode === 'mri'
         ? () => this.tissues.loadMri()
@@ -402,7 +404,9 @@ export class BrainSections extends EventTarget {
           ? () => this.tissues.load(MAP_ATLASES.cerebellar)
           : mode === 'thickness'
             ? () => this.model.ensureThickness(this.model.state.atlas, this.metadataUrl)
-            : null;
+            : mode === 'network-17'
+              ? () => this.model.ensureNetworks17(this.model.state.atlas, this.metadataUrl)
+              : null;
     if (needs) {
       try {
         await this.whileLoading(needs);

@@ -1,7 +1,12 @@
 // What the stage's colour keys say and how they fit the stage (viewport-chrome.js:23-42, 269-402).
 import { SULC_RAMP } from '../../lib/core/catalog/sulcal-depth.ts';
 import { THICKNESS_RAMP } from '../../lib/core/catalog/thickness-ramp.ts';
-import { cabNpName, networkCss, networkName } from '../../lib/core/catalog/networks.ts';
+import {
+  cabNpName,
+  network17Name,
+  networkCss,
+  networkName,
+} from '../../lib/core/catalog/networks.ts';
 import { decimal, withUnit } from '../../lib/core/format.ts';
 import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
 import type { Legend } from '../../lib/core/state/paint.ts';
@@ -78,6 +83,8 @@ export interface KeySources {
   /** The atlas supplying the region colours beneath another atlas's borders. */
   atlas?: string;
   networks: ColoredNetworks | null;
+  /** Yeo's 17 networks, in their published numbering, when the build publishes them. */
+  networks17?: ColoredNetworks | null;
   cabNp: ColoredNetworks | null;
   /** The arterial territories' palette, in the atlas's order, when the build publishes them. */
   territories?: readonly ArterialTerritory[] | null;
@@ -168,18 +175,31 @@ export function keyPlates(sources: KeySources): KeyPlate[] {
     ready && !legend
       ? surfaceColor === 'network' || surfaceColor === 'striatal'
         ? sources.networks
-        : surfaceColor === 'cab-np'
-          ? sources.cabNp
-          : null
+        : surfaceColor === 'network-17'
+          ? (sources.networks17 ?? null)
+          : surfaceColor === 'cab-np'
+            ? sources.cabNp
+            : null
       : null;
   if (partition) {
-    const name = surfaceColor === 'cab-np' ? cabNpName : networkName;
+    const name =
+      surfaceColor === 'cab-np'
+        ? cabNpName
+        : surfaceColor === 'network-17'
+          ? // A network the catalogue does not name keeps its published key.
+            (key: string, lang: Language) => network17Name(key, lang) ?? key
+          : networkName;
     plates.push({
       name: 'network',
       map: surfaceColor,
       title: maps[surfaceColor]!,
       rows: partition.networks.map((key) => row(key, partition.colors[key]!, name(key, lang))),
-      note: surfaceColor === 'striatal' ? onCuts : '',
+      note:
+        surfaceColor === 'striatal'
+          ? onCuts
+          : surfaceColor === 'network-17'
+            ? t(lang, 'display').network17Note
+            : '',
       pickable: false,
       ...(surfaceColor === 'network' &&
         sources.networkMatrix && {

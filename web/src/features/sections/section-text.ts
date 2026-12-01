@@ -99,15 +99,17 @@ export function sectionSentences(input: SentenceInput): { said: string; shown: s
       ? striatal
         ? `${copy.networkByRegion} · ${copy.striatumByVoxel}`
         : copy.networkByRegion
-      : input.surfaceColor === 'territory' && state.cutAtlas !== 'arterial'
-        ? copy.territoryByRegion
-        : input.surfaceColor === 'cab-np'
-          ? state.cutAtlas === cabNp
-            ? copy.cabNpByArea
-            : copy.cabNpOtherLabels
-          : input.surfaceColor === 'striatal' && state.cutAtlas === striatal
-            ? copy.striatalPaler
-            : null;
+      : input.surfaceColor === 'network-17'
+        ? copy.networkByRegion
+        : input.surfaceColor === 'territory' && state.cutAtlas !== 'arterial'
+          ? copy.territoryByRegion
+          : input.surfaceColor === 'cab-np'
+            ? state.cutAtlas === cabNp
+              ? copy.cabNpByArea
+              : copy.cabNpOtherLabels
+            : input.surfaceColor === 'striatal' && state.cutAtlas === striatal
+              ? copy.striatalPaler
+              : null;
   // A function's paint, like the HCP-MMP colourings, has areas only on HCP-MMP labels.
   const paintNote =
     paintKind(input.paint) === 'function'

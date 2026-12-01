@@ -6,7 +6,7 @@ import { atlasSwitchLabel, t } from '../i18n/index.ts';
 const COLOUR_GROUPS: readonly (readonly [string | null, readonly SurfaceColor[]])[] = [
   ['appearance', ['tissue', 'mri']],
   ['parcellation', ['lobe', 'atlas']],
-  ['networks', ['network', 'cab-np']],
+  ['networks', ['network', 'network-17', 'cab-np']],
   ['subcortical', ['striatal', 'cerebellar']],
   ['vascular', ['territory']],
   ['morphometry', ['thickness', 'sulc']],
@@ -56,6 +56,7 @@ export function dataSummary({
 /** The Colour field's optgroups, offering only the colourings this build publishes. */
 export function colourGroups({
   networks,
+  networks17,
   cabNp,
   territories,
   striatal,
@@ -64,6 +65,7 @@ export function colourGroups({
   sulc,
 }: {
   networks?: unknown;
+  networks17?: unknown;
   cabNp?: unknown;
   territories?: unknown;
   striatal?: unknown;
@@ -73,6 +75,7 @@ export function colourGroups({
 }): [string | null, SurfaceColor[]][] {
   const published: Partial<Record<SurfaceColor, boolean>> = {
     network: Boolean(networks),
+    'network-17': Boolean(networks17),
     'cab-np': Boolean(cabNp),
     territory: Boolean(territories),
     striatal: Boolean(striatal),

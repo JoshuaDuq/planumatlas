@@ -8,6 +8,7 @@ test('MAST-56 a colouring’s palette is its key’s colours, in its key’s ord
   const dmn = [205, 62, 78] as const;
   const sources = {
     networks: { networks: ['Vis', 'Default'], colors: { Default: dmn, Vis: vis } },
+    networks17: { networks: ['DefaultA', 'VisCent'], colors: { VisCent: vis, DefaultA: dmn } },
     cabNp: { networks: ['Default'], colors: { Default: [1, 2, 3] as const } },
     territories: { territories: [{ color: [4, 5, 6] as const }] as never },
     cerebellar: { regions: [{ color: [7, 8, 9] as const }] as never },
@@ -16,6 +17,8 @@ test('MAST-56 a colouring’s palette is its key’s colours, in its key’s ord
   assert.deepEqual(colourPalette('network', sources), [vis, dmn]);
   // The striatal map's networks are Yeo's own.
   assert.deepEqual(colourPalette('striatal', sources), [vis, dmn]);
+  assert.deepEqual(colourPalette('network-17', sources), [dmn, vis]);
+  assert.equal(colourPalette('network-17', {}), null, 'a build without the 17 networks');
   assert.deepEqual(colourPalette('cab-np', sources), [[1, 2, 3]]);
   assert.deepEqual(colourPalette('territory', sources), [[4, 5, 6]]);
   assert.deepEqual(colourPalette('cerebellar', sources), [[7, 8, 9]]);

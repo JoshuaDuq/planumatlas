@@ -115,6 +115,7 @@ export interface Manifest {
   cut_atlases?: ManifestCutAtlas[];
   supplemental_layers?: ManifestSupplementalLayer[];
   networks?: Record<string, unknown>;
+  networks_17?: Networks17;
   cab_np?: ManifestFile & Record<string, unknown>;
   functional_regions?: ManifestFile & Record<string, unknown>;
   neuropsych_domains?: ManifestFile & Record<string, unknown>;
@@ -190,6 +191,28 @@ export interface Landing extends SmallStructureRule {
   /** Median Dice by the structure's volume on this brain; the last class has no upper bound. */
   by_volume: { under_mm3: number | null; structures: number; dice_median: number }[];
   method: string;
+}
+
+/**
+ * `manifest.networks_17`: Yeo's 17 networks, a byte per vertex of each atlas's cortex in the published
+ * regions' order (`files`: 0 none, else the network's number, its place in `networks`), and each
+ * region's counts in `file`.
+ */
+export interface Networks17 extends ManifestFile {
+  id: 'yeo17';
+  label: string;
+  /** Yeo et al.'s numbering, 1 to 17, under Schaefer's keys. */
+  networks: string[];
+  colors: Record<string, Rgb>;
+  citation: string;
+  parcellation: { annotation: string; citation: string };
+  method: string;
+  composition: string;
+  files: Record<string, { file: string; vertex_count: number }>;
+  encoding: { unassigned: number };
+  assigned_vertices: Record<'left' | 'right', number>;
+  /** Schaefer's parcels whose 17-network is named after another of the seven, or after none. */
+  pairing: { parcels: number; named_after_another_network: number; named_after_none: number };
 }
 
 /** `manifest.striatal_networks`: the registered Choi et al. (2012) striatal network atlas. */

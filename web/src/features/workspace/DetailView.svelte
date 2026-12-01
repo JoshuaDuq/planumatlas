@@ -342,6 +342,8 @@
         restoreDisorder={() => session.setDisorderShown(null)}
         corticalLayers={world.corticalLayers.available ? world.corticalLayers : null}
         regionThickness={manifest.cortical_thickness ? world.regionThickness : null}
+        networks17={manifest.networks_17 ?? null}
+        regionNetworks17={manifest.networks_17 ? world.regionNetworks17 : null}
         layersPainted={layersShownNow}
         paintLayers={current.explorer === 'anatomy' ? () => session.setLayersShown(true) : null}
         restoreLayers={() => session.setLayersShown(false)}

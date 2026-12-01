@@ -24,13 +24,15 @@ import {
 } from '../../lib/core/catalog/neuropsych-domains.ts';
 import { decimal, quantity } from '../../lib/core/format.ts';
 import { t } from '../../lib/core/i18n/index.ts';
-import type { Region } from '../../lib/types/index.ts';
+import { createNetworks17Store } from '../../lib/state/networks-17.svelte.ts';
+import type { Networks17, Region, Rgb } from '../../lib/types/index.ts';
 import { expectAxeClean, withMedia } from '../../lib/ui/a11y-test-support.ts';
 import { attachAnnouncer } from '../../lib/ui/announcer.svelte.ts';
 import { FOCUS_TARGETS, requestFocus } from '../../lib/ui/focus.ts';
 import '../../app/layout.css';
 import ConnectivitySection from './ConnectivitySection.svelte';
 import DomainSection from './DomainSection.svelte';
+import NetworkSection from './NetworkSection.svelte';
 import Fixture from './inspector-test-support.svelte';
 
 const V1 = 'hcp-mmp:left:1';
@@ -590,6 +592,83 @@ describe('evidence sections', () => {
     );
     expect(text(networks)).toContain('Yeo 7 networks');
     expect(text(networks)).toContain('CAB-NP networks');
+  });
+
+  describe('Yeo’s 17 networks', () => {
+    const regions = new Map((manifest.regions as unknown as Region[]).map((r) => [r.id, r]));
+    const record = {
+      networks: ['SalVentAttnB', 'ContA', 'DefaultB'],
+      colors: { SalVentAttnB: [255, 152, 213], ContA: [230, 148, 34], DefaultB: [205, 62, 78] },
+    } as unknown as Networks17;
+    const counts = {
+      regions: {
+        [FRONTAL]: [
+          ['ContA', 60],
+          ['SalVentAttnB', 37],
+          ['DefaultB', 3],
+        ],
+      },
+    };
+    const shown = (fetch: () => Promise<ArrayBuffer>) => {
+      const shares17 = createNetworks17Store({
+        url: new URL('https://planum.test/networks-17.json'),
+        regions,
+        record,
+        fetch,
+      });
+      render(NetworkSection, {
+        region: regions.get(FRONTAL)!,
+        lang: 'en',
+        colors: manifest.networks.colors as unknown as Record<string, Rgb>,
+        cabNp: null,
+        yeo17: record,
+        shares17,
+      });
+      return section('Functional networks');
+    };
+
+    test('the open section downloads the region’s shares once and lists those of 5% or more, named and coloured', async () => {
+      let asked = 0;
+      const networks = shown(async () => {
+        asked += 1;
+        return new TextEncoder().encode(JSON.stringify(counts)).buffer as ArrayBuffer;
+      });
+      // Closed, nothing is downloaded.
+      expect(asked).toBe(0);
+      networks.open = true;
+      networks.dispatchEvent(new Event('toggle'));
+      await expect.poll(() => text(networks)).toContain('Frontoparietal control A');
+      expect(asked).toBe(1);
+      const rows = [...networks.querySelectorAll('.network-row')].map(text);
+      expect(rows.slice(-2)).toEqual([
+        expect.stringMatching(/^Frontoparietal control A 60\s?%$/),
+        expect.stringMatching(/^Salience \/ ventral attention B 37\s?%$/),
+      ]);
+      expect(text(networks)).toContain('Yeo 17 networks');
+      expect(text(networks)).toContain(
+        'A second clustering of the same data, not a subdivision of the seven',
+      );
+      // The seven's shares stay above them.
+      expect(text(networks).indexOf('Yeo 7 networks')).toBeLessThan(
+        text(networks).indexOf('Yeo 17 networks'),
+      );
+      await expectAxeClean();
+    });
+
+    test('a download that fails says so, and the seven’s shares stay', async () => {
+      const networks = shown(() => Promise.reject(new Error('offline')));
+      networks.open = true;
+      networks.dispatchEvent(new Event('toggle'));
+      await expect.poll(() => text(networks)).toContain('The 17 networks could not be loaded.');
+      expect(networks.querySelectorAll('.network-row').length).toBeGreaterThan(0);
+    });
+
+    test('without the published networks the section lists none', async () => {
+      render(Fixture, { regionId: FRONTAL });
+      const networks = section('Functional networks');
+      networks.open = true;
+      expect(text(networks)).not.toContain('Yeo 17 networks');
+    });
   });
 
   test('a striatal structure under 100 mm³ names the networks round it, with no shares or confidence', async () => {

@@ -603,6 +603,7 @@
    "lobe": "Lobes",
    "atlas": "Régions",
    "network": "Réseaux Yeo 7",
+   "network-17": "Réseaux Yeo 17",
    "cab-np": "Réseaux CAB-NP",
    "territory": "Territoires artériels",
    "striatal": "Réseaux striataux",
@@ -634,6 +635,7 @@
    "lobe": "Une couleur par lobe, tel que la liste Anatomie regroupe les régions de cet atlas<NNBSP>; la limite d’un lobe est une convention",
    "atlas": "Couleurs des régions de l’atlas",
    "network": "Réseaux fonctionnels (Yeo 7)",
+   "network-17": "Réseaux fonctionnels (Yeo 17), sur les parcelles de Schaefer<NNBSP>; un second regroupement, et non une subdivision des sept",
    "cab-np": "Réseaux fonctionnels (CAB-NP, 12) sur les aires HCP-MMP",
    "territory": "Territoires artériels typiques, issus de 1<NNBSP>298 patients victimes d’AVC (Liu et al. 2023), recalés sur ce cerveau<NNBSP>; pas ses propres vaisseaux"
   },
@@ -692,6 +694,7 @@
    "[\"Alpha\",\"\",\"Alpha\",\"\"] → \"Alpha<NNBSP>:  · Alpha<NNBSP>: \"",
    "[\"\",\"Alpha\",\"\",\"Alpha\"] → \"<NNBSP>: Alpha · <NNBSP>: Alpha\""
   ],
+  "network17Note": "Un second regroupement des mêmes données, et non une subdivision des 7 réseaux.",
   "thicknessNote": "Mesurée sur cet examen par FreeSurfer. Le cortex très myélinisé, comme le cortex moteur primaire, y paraît plus mince qu’au microscope.",
   "sulcNote": "Profondeur selon FreeSurfer<NNBSP>: le déplacement de chaque point quand la surface est gonflée, vers l’extérieur dans les sillons (rouge), vers l’intérieur sur les crêtes des gyrus (bleu), autour de la moyenne de l’hémisphère.",
   "highlightKey": {
@@ -1760,6 +1763,10 @@
  "networks": {
   "heading": "Réseaux fonctionnels",
   "yeo": "Réseaux de Yeo (7)",
+  "yeo17": "Réseaux de Yeo (17)",
+  "yeo17Note": "Un second regroupement des mêmes données, et non une subdivision des sept<NNBSP>: une région peut se trouver dans un réseau nommé d’après un autre des sept. Parts comptées et masquées comme ci-dessus.",
+  "yeo17Loading": "Chargement des 17 réseaux…",
+  "yeo17Failed": "Impossible de charger les 17 réseaux.",
   "cabNp": "Réseaux CAB-NP",
   "cabNpNote": "L’aire HCP-MMP entière est assignée à un seul réseau par CAB-NP (Ji et al. 2019).",
   "notes": {

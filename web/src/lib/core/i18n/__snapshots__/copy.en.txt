@@ -603,6 +603,7 @@
    "lobe": "Lobes",
    "atlas": "Regions",
    "network": "Yeo 7 networks",
+   "network-17": "Yeo 17 networks",
    "cab-np": "CAB-NP networks",
    "territory": "Arterial territories",
    "striatal": "Striatal networks",
@@ -634,6 +635,7 @@
    "lobe": "One colour per lobe, as the Anatomy list groups this atlas’s regions; a lobe’s border is a convention",
    "atlas": "Atlas region colours",
    "network": "Functional networks (Yeo 7)",
+   "network-17": "Functional networks (Yeo 17), on Schaefer’s parcels; a second clustering, not the seven subdivided",
    "cab-np": "Functional networks (CAB-NP, 12) on HCP-MMP areas",
    "territory": "Typical arterial territories from 1,298 stroke patients (Liu et al. 2023), registered onto this brain; not its own vessels"
   },
@@ -692,6 +694,7 @@
    "[\"Alpha\",\"\",\"Alpha\",\"\"] → \"Alpha:  · Alpha: \"",
    "[\"\",\"Alpha\",\"\",\"Alpha\"] → \": Alpha · : Alpha\""
   ],
+  "network17Note": "A second clustering of the same data, not a subdivision of the 7 networks.",
   "thicknessNote": "Measured on this scan by FreeSurfer. Densely myelinated cortex, as in the primary motor cortex, reads thinner than under the microscope.",
   "sulcNote": "FreeSurfer’s depth: how far each point moved as the surface was inflated, outward in sulci (red), inward on gyral crowns (blue), around the hemisphere’s mean.",
   "highlightKey": {
@@ -1760,6 +1763,10 @@
  "networks": {
   "heading": "Functional networks",
   "yeo": "Yeo 7 networks",
+  "yeo17": "Yeo 17 networks",
+  "yeo17Note": "A second clustering of the same data, not a subdivision of the seven: a region can lie in a network named after another of the seven. Counted and thresholded as above.",
+  "yeo17Loading": "Loading the 17 networks…",
+  "yeo17Failed": "The 17 networks could not be loaded.",
   "cabNp": "CAB-NP networks",
   "cabNpNote": "The whole HCP-MMP area is assigned to one network by CAB-NP (Ji et al. 2019).",
   "notes": {

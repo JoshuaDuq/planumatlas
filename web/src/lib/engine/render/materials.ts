@@ -72,6 +72,10 @@ export interface AnatomicalUserData {
   thicknessMix: IUniform<number> | null;
   /** This mesh's thickness bytes, one texel per vertex in vertex order, once its atlas's have loaded. */
   thickness: ThicknessUniforms | null;
+  /** 1 while the cortex shows Yeo's 17 networks, where its vertices carry them. */
+  network17Mix: IUniform<number> | null;
+  /** This mesh's 17-network bytes, as `thickness` holds its thickness; null where none are published. */
+  network17: Network17Uniforms | null;
   /** 1 while the cortex shows its sulcal depth; null for a file without the depth's span. */
   sulcMix: IUniform<number> | null;
   /** By map slot: true once this mesh carries that map per vertex (its half of `_user_map`). */
@@ -89,6 +93,13 @@ export interface ThicknessUniforms {
   thicknessCodes: IUniform<DataTexture | null>;
   thicknessWidth: IUniform<number>;
   thicknessReady: IUniform<boolean>;
+}
+
+/** A mesh's 17-network bytes (0 none, then the network's number), read by vertex index as thickness is. */
+export interface Network17Uniforms {
+  network17Codes: IUniform<DataTexture | null>;
+  network17Width: IUniform<number>;
+  network17Ready: IUniform<boolean>;
 }
 
 /** A mesh's body-map codes (0 none, then foot, hand, tongue), read by vertex index as thickness is. */
@@ -122,6 +133,8 @@ export interface SurfacePalettes {
    * cortical material shares, filled when the first atlas's thickness downloads.
    */
   thickness: IUniform<DataTexture | null> | null;
+  /** Yeo's 17 networks' colours, one texel per number; their bytes come a file per atlas, as thickness does. */
+  network17: DataTexture | null;
   bodyMap: BodyMapShared | null;
 }
 
@@ -283,6 +296,7 @@ function addFoldShading(
   networkPalette: DataTexture | null,
   territoryPalette: DataTexture | null,
   thicknessPalette: IUniform<DataTexture | null> | null,
+  network17Palette: DataTexture | null,
   bodyMap: BodyMapShared | null,
   visual: VisualFieldUniforms | null,
   userMap: UserMapUniforms,
@@ -290,20 +304,28 @@ function addFoldShading(
   const withNetworks = networkPalette !== null;
   const withTerritories = territoryPalette !== null;
   const withThickness = thicknessPalette !== null;
+  const withNetwork17 = network17Palette !== null;
   const withBodyMap = bodyMap !== null;
-  // Thickness and the body map pass their colour through one varying: the map is drawn over tissue grey.
-  const withCodes = withThickness || withBodyMap;
+  // Thickness, the 17 networks and the body map pass their colour through one varying: one of them is
+  // drawn at a time, and the map over tissue grey.
+  const withCodes = withThickness || withNetwork17 || withBodyMap;
   const extent = sulcExtent(ranges);
   const withSulc = extent !== null;
   const variation = { value: intensity.surface_strength };
   const networkMix = { value: 0 };
   const territoryMix = { value: 0 };
   const thicknessMix = { value: 0 };
+  const network17Mix = { value: 0 };
   const sulcMix = { value: 0 };
   const thickness: ThicknessUniforms = {
     thicknessCodes: { value: null },
     thicknessWidth: { value: 1 },
     thicknessReady: { value: false },
+  };
+  const network17: Network17Uniforms = {
+    network17Codes: { value: null },
+    network17Width: { value: 1 },
+    network17Ready: { value: false },
   };
   const bodyCodes: BodyMapUniforms = {
     bodyMapCodes: { value: null },
@@ -316,6 +338,8 @@ function addFoldShading(
     territoryMix: withTerritories ? territoryMix : null,
     thicknessMix: withThickness ? thicknessMix : null,
     thickness: withThickness ? thickness : null,
+    network17Mix: withNetwork17 ? network17Mix : null,
+    network17: withNetwork17 ? network17 : null,
     sulcMix: withSulc ? sulcMix : null,
     userMapReady: [{ value: false }, { value: false }],
     bodyMap: withBodyMap ? bodyCodes : null,
@@ -336,6 +360,11 @@ function addFoldShading(
       shader.uniforms.thicknessMix = thicknessMix;
       shader.uniforms.thicknessPalette = thicknessPalette;
       Object.assign(shader.uniforms, thickness);
+    }
+    if (withNetwork17) {
+      shader.uniforms.network17Mix = network17Mix;
+      shader.uniforms.network17Palette = { value: network17Palette };
+      Object.assign(shader.uniforms, network17);
     }
     if (withBodyMap) Object.assign(shader.uniforms, bodyMap, bodyCodes);
     if (withSulc) {
@@ -381,6 +410,7 @@ ${withNetworks ? 'attribute float _network;\nuniform highp sampler2D networkPale
 ${withTerritories ? 'attribute float _territory;\nuniform highp sampler2D territoryPalette;\nvarying vec4 vTerritoryColor;' : ''}
 ${withCodes ? 'varying vec4 vCodeColor;' : ''}
 ${withThickness ? 'uniform highp sampler2D thicknessPalette;\nuniform highp sampler2D thicknessCodes;\nuniform int thicknessWidth;\nuniform bool thicknessReady;' : ''}
+${withNetwork17 ? NETWORK_17_VERTEX_DECLARATIONS : ''}
 ${withBodyMap ? BODY_MAP_VERTEX_DECLARATIONS : ''}
 ${visual ? visualVertexDeclarations(visual.visualAreaClass.value.length) : ''}
 ${shader.vertexShader}`.replace(
@@ -399,6 +429,7 @@ ${withNetworks ? 'vNetworkColor = texelFetch(networkPalette, ivec2(int(_network 
 ${withTerritories ? 'vTerritoryColor = texelFetch(territoryPalette, ivec2(int(_territory + 0.5), 0), 0);' : ''}
 ${withCodes ? 'vCodeColor = vec4(0.0);' : ''}
 ${withThickness ? THICKNESS_VERTEX : ''}
+${withNetwork17 ? NETWORK_17_VERTEX : ''}
 ${withBodyMap ? BODY_MAP_VERTEX : ''}
 ${visual ? VISUAL_VERTEX : ''}`,
     );
@@ -419,6 +450,7 @@ ${withNetworks ? 'varying vec4 vNetworkColor;\nuniform float networkMix;' : ''}
 ${withTerritories ? 'varying vec4 vTerritoryColor;\nuniform float territoryMix;' : ''}
 ${withCodes ? 'varying vec4 vCodeColor;' : ''}
 ${withThickness ? 'uniform float thicknessMix;' : ''}
+${withNetwork17 ? 'uniform float network17Mix;' : ''}
 ${withBodyMap ? 'uniform float bodyMapMix;\nuniform vec3 bodyMapBase;' : ''}
 ${withSulc ? `uniform float sulcMix;\nuniform float sulcExtent;\nuniform vec3 sulcRamp[${SULC_RAMP.length}];` : ''}
 ${visual ? VISUAL_FRAGMENT_DECLARATIONS : ''}
@@ -451,6 +483,14 @@ ${shader.fragmentShader}`
         diffuseColor.rgb, vCodeColor.rgb, thicknessMix * vCodeColor.a);`
           : ''
       }
+      ${
+        withNetwork17
+          ? `
+      // As for the seven networks: a vertex in none, or whose bytes have not loaded, keeps its colour.
+      diffuseColor.rgb = mix(
+        diffuseColor.rgb, vCodeColor.rgb, network17Mix * vCodeColor.a);`
+          : ''
+      }
       ${withSulc ? SULC_FRAGMENT : ''}
       ${visual ? VISUAL_FRAGMENT : ''}
       ${withBodyMap ? BODY_MAP_FRAGMENT : ''}
@@ -472,7 +512,7 @@ ${shader.fragmentShader}`
       .replace('#include <tonemapping_fragment>', USER_MAP_OVER_SCAN);
   };
   material.customProgramCacheKey = () =>
-    `source-tissue-relief-v7${withNetworks ? '-network' : ''}${withTerritories ? '-territory' : ''}${withThickness ? '-thickness' : ''}${withBodyMap ? '-body' : ''}${withSulc ? '-sulc' : ''}${visual ? '-visual' : ''}`;
+    `source-tissue-relief-v7${withNetworks ? '-network' : ''}${withTerritories ? '-territory' : ''}${withThickness ? '-thickness' : ''}${withNetwork17 ? '-network17' : ''}${withBodyMap ? '-body' : ''}${withSulc ? '-sulc' : ''}${visual ? '-visual' : ''}`;
 }
 
 /**
@@ -522,6 +562,23 @@ const THICKNESS_VERTEX = `float thicknessCode = thicknessReady
   ? texelFetch(thicknessCodes, ivec2(gl_VertexID % thicknessWidth, gl_VertexID / thicknessWidth), 0).r * 255.0
   : 0.0;
 vCodeColor = texelFetch(thicknessPalette, ivec2(int(thicknessCode + 0.5), 0), 0);`;
+
+const NETWORK_17_VERTEX_DECLARATIONS = `uniform highp sampler2D network17Palette;
+uniform highp sampler2D network17Codes;
+uniform int network17Width;
+uniform bool network17Ready;
+uniform float network17Mix;`;
+
+/*
+ * Only while the networks are drawn, so the thickness's colour stands in the shared varying otherwise.
+ * The colour is looked up at the vertex and interpolated, as the seven networks' is (network-colors.ts).
+ */
+const NETWORK_17_VERTEX = `if (network17Mix > 0.5) {
+  float network17Code = network17Ready
+    ? texelFetch(network17Codes, ivec2(gl_VertexID % network17Width, gl_VertexID / network17Width), 0).r * 255.0
+    : 0.0;
+  vCodeColor = texelFetch(network17Palette, ivec2(int(network17Code + 0.5), 0), 0);
+}`;
 
 const BODY_MAP_VERTEX_DECLARATIONS = `uniform highp sampler2D bodyMapPalette;
 uniform highp sampler2D bodyMapCodes;
@@ -696,7 +753,13 @@ export function createAnatomicalMaterial(
   appearance: Appearance,
   visual: VisualFieldUniforms | null = null,
   userMap: UserMapUniforms = createUserMapUniforms(),
-  palettes: SurfacePalettes = { network: null, territory: null, thickness: null, bodyMap: null },
+  palettes: SurfacePalettes = {
+    network: null,
+    territory: null,
+    thickness: null,
+    network17: null,
+    bodyMap: null,
+  },
 ): MeshPhysicalMaterial {
   const material = new MeshPhysicalMaterial();
   MeshStandardMaterial.prototype.copy.call(material, mesh.material);
@@ -742,6 +805,8 @@ export function createAnatomicalMaterial(
       palette('_territory', palettes.territory),
       // Every cortical mesh can carry it: each atlas's thickness is attached once it downloads.
       palettes.thickness,
+      // As thickness: each atlas's 17 networks are attached once they download.
+      palettes.network17,
       palettes.bodyMap,
       visual,
       userMap,

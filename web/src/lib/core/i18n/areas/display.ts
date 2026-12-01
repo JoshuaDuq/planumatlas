@@ -40,6 +40,7 @@ export const en = {
     lobe: 'Lobes',
     atlas: 'Regions',
     network: 'Yeo 7 networks',
+    'network-17': 'Yeo 17 networks',
     'cab-np': 'CAB-NP networks',
     territory: 'Arterial territories',
     striatal: 'Striatal networks',
@@ -79,6 +80,8 @@ export const en = {
     lobe: 'One colour per lobe, as the Anatomy list groups this atlas’s regions; a lobe’s border is a convention',
     atlas: 'Atlas region colours',
     network: 'Functional networks (Yeo 7)',
+    'network-17':
+      'Functional networks (Yeo 17), on Schaefer’s parcels; a second clustering, not the seven subdivided',
     'cab-np': 'Functional networks (CAB-NP, 12) on HCP-MMP areas',
     territory:
       'Typical arterial territories from 1,298 stroke patients (Liu et al. 2023), registered onto this brain; not its own vessels',
@@ -121,6 +124,8 @@ export const en = {
   // The pointer's region in each atlas while another's borders are drawn.
   bordersHover: (atlas: string, name: string, other: string, otherName: string) =>
     `${atlas}: ${name} · ${other}: ${otherName}`,
+  // Under the 17 networks' key: what keeps them from being read as the seven's parts.
+  network17Note: 'A second clustering of the same data, not a subdivision of the 7 networks.',
   thicknessNote:
     'Measured on this scan by FreeSurfer. Densely myelinated cortex, as in the primary motor cortex, reads thinner than under the microscope.',
   sulcNote:
@@ -159,6 +164,7 @@ export const fr: typeof en = {
     lobe: 'Lobes',
     atlas: 'Régions',
     network: 'Réseaux Yeo 7',
+    'network-17': 'Réseaux Yeo 17',
     'cab-np': 'Réseaux CAB-NP',
     territory: 'Territoires artériels',
     striatal: 'Réseaux striataux',
@@ -197,6 +203,8 @@ export const fr: typeof en = {
     lobe: 'Une couleur par lobe, tel que la liste Anatomie regroupe les régions de cet atlas\u202f; la limite d’un lobe est une convention',
     atlas: 'Couleurs des régions de l’atlas',
     network: 'Réseaux fonctionnels (Yeo 7)',
+    'network-17':
+      'Réseaux fonctionnels (Yeo 17), sur les parcelles de Schaefer ; un second regroupement, et non une subdivision des sept',
     'cab-np': 'Réseaux fonctionnels (CAB-NP, 12) sur les aires HCP-MMP',
     territory:
       'Territoires artériels typiques, issus de 1\u202f298 patients victimes d’AVC (Liu et al. 2023), recalés sur ce cerveau\u202f; pas ses propres vaisseaux',
@@ -230,6 +238,7 @@ export const fr: typeof en = {
   removeBorders: 'Retirer les contours',
   bordersHover: (atlas: string, name: string, other: string, otherName: string) =>
     `${atlas}\u202f: ${name} · ${other}\u202f: ${otherName}`,
+  network17Note: 'Un second regroupement des mêmes données, et non une subdivision des 7 réseaux.',
   thicknessNote:
     'Mesurée sur cet examen par FreeSurfer. Le cortex très myélinisé, comme le cortex moteur primaire, y paraît plus mince qu’au microscope.',
   sulcNote:

@@ -45,6 +45,8 @@
     surfaceColor: SurfaceColor;
     atlas?: KeySources['atlas'];
     networks: ColoredNetworks | null;
+    /** Yeo's 17 networks, when the build publishes them. */
+    networks17?: ColoredNetworks | null;
     cabNp: ColoredNetworks | null;
     /** The arterial territories' palette, when the build publishes them. */
     territories?: readonly ArterialTerritory[] | null;
@@ -81,6 +83,7 @@
     surfaceColor,
     atlas,
     networks,
+    networks17 = null,
     cabNp,
     territories = null,
     cerebellar = null,
@@ -104,6 +107,7 @@
       surfaceColor,
       atlas,
       networks,
+      networks17,
       cabNp,
       territories,
       cerebellar,

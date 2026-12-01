@@ -74,7 +74,14 @@ function surface(
     appearance,
     null,
     undefined,
-    { network: null, territory: null, thickness: null, bodyMap: null, ...palettes },
+    {
+      network: null,
+      territory: null,
+      thickness: null,
+      network17: null,
+      bodyMap: null,
+      ...palettes,
+    },
   );
   const userData = material.userData as AnatomicalUserData;
   userData.tissueVariation.value = 0;

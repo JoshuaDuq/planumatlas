@@ -10,6 +10,7 @@ import { MAP_ATLASES } from '../../core/catalog/cut-labels.ts';
 import { lobeColor } from '../../core/catalog/lobes.ts';
 import { dominantNetwork } from '../../core/catalog/networks.ts';
 import type { CabNpPartition } from '../../core/catalog/networks.ts';
+import type { Networks17Shares } from '../../core/catalog/networks-17.ts';
 import { internalSystemAllows } from '../../core/catalog/visibility.ts';
 import { ghostColor, greyed, stageLegible, tissueColor } from '../render/materials.ts';
 import type { TissuePalette } from '../render/materials.ts';
@@ -57,10 +58,18 @@ export function ghosted(regionId: string | null | undefined, state: GhostState):
   return state.focused || !state.ghostedAround!.has(regionId);
 }
 
+/** Yeo's 17 networks' published colours and each region's shares of them (`networks-17.json`). */
+export interface Networks17Colours {
+  colors: Readonly<Record<string, Rgb>>;
+  shares: Networks17Shares;
+}
+
 /** The catalog data a label's colour can come from. */
 export interface PaletteLookup {
   regions?: ReadonlyMap<string, Region>;
   networks?: Pick<NetworkMetadata, 'colors'>;
+  /** Present once the 17 networks' counts have downloaded, which their colouring waits for. */
+  networks17?: Networks17Colours;
   cabNp?: CabNpPartition;
   /** The arterial territories' palette, by territory id. */
   territories?: readonly { id: string; color: Rgb }[];
@@ -91,6 +100,10 @@ export const usesAtlasColors = (state: Pick<PaletteState, 'surfaceColor'>) =>
 /** Whether a cut face carries the network colours the surface is carrying. */
 export const usesNetworkColors = (state: Pick<PaletteState, 'surfaceColor'>) =>
   state.surfaceColor === 'network';
+
+/** Whether a cut face carries the colours of Yeo's 17 networks the surface is carrying. */
+export const usesNetwork17Colors = (state: Pick<PaletteState, 'surfaceColor'>) =>
+  state.surfaceColor === 'network-17';
 
 /** Whether a cut face carries the arterial territory colours the surface is carrying. */
 export const usesTerritoryColors = (state: Pick<PaletteState, 'surfaceColor'>) =>
@@ -138,6 +151,13 @@ function networkColor(label: Label, { regions, networks }: PaletteLookup = {}): 
   return name ? (networks?.colors?.[name] ?? null) : null;
 }
 
+/** As `networkColor`, for Yeo's 17 networks: the one holding most of the label's region. */
+function network17Color(label: Label, { networks17 }: PaletteLookup = {}): Rgb | null {
+  if (!label.region_id || !networks17) return null;
+  const name = dominantNetwork({ networks: networks17.shares.get(label.region_id) });
+  return name ? (networks17.colors[name] ?? null) : null;
+}
+
 /*
  * The territory a cut voxel is painted with. The arterial cut labels are territories themselves
  * and keep their own colour, and with them on the cut nothing else is recoloured: a voxel the atlas
@@ -178,6 +198,10 @@ export function labelAppearance(
     const channels = networkColor(label, lookup);
     // Published sRGB, converted the same way the surface converts it, so a
     // parcel reads as one colour whether it is met on the cut or the surface.
+    if (channels) setPublished(color, channels);
+  }
+  if (usesNetwork17Colors(state)) {
+    const channels = network17Color(label, lookup);
     if (channels) setPublished(color, channels);
   }
   if (usesTerritoryColors(state)) {

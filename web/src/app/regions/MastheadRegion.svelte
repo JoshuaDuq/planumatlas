@@ -346,6 +346,7 @@
         colourings={{
           // The stage key reads it so too (StageRegion.svelte).
           networks: model.manifest.networks as PaletteSources['networks'],
+          networks17: model.manifest.networks_17,
           cabNp: model.cabNp,
           territories: model.manifest.arterial_territories,
           striatal: model.manifest.striatal_networks,

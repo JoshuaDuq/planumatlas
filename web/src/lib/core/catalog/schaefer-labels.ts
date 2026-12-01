@@ -1,6 +1,6 @@
 import type { Language, Region } from '../../types/index.ts';
 import type { RegionLabel } from './labels.ts';
-import { networkName } from './networks.ts';
+import { network17Name, networkName } from './networks.ts';
 
 /**
  * Schaefer 2018 publishes each parcel under two names. The 7-network one, `7Networks_LH_Vis_1`,
@@ -92,18 +92,9 @@ const LOCATIONS_FR: typeof LOCATIONS = {
   TempPole: 'pôle temporal',
 };
 
-/** 17-network names that are not a Yeo network plus a letter. */
-const SUBNETWORKS: Record<string, Record<Language, string>> = {
-  VisCent: { en: 'Visual central', fr: 'Visuel central' },
-  VisPeri: { en: 'Visual peripheral', fr: 'Visuel périphérique' },
-  TempPar: { en: 'Temporal parietal', fr: 'Temporo-pariétal' },
-};
-
-function subnetworkName(key: string, lang: Language): string | null {
-  if (SUBNETWORKS[key]) return SUBNETWORKS[key][lang];
-  const lettered = /^(SomMot|DorsAttn|SalVentAttn|Limbic|Cont|Default)([ABC])$/.exec(key);
-  return lettered ? `${networkName(lettered[1], lang)} ${lettered[2]}` : null;
-}
+/** The one of Yeo's 17 networks a Schaefer parcel lies in, by its published key; null for any other region. */
+export const schaeferNetwork17 = (region: Pick<Region, 'source_17_network_name'>): string | null =>
+  /^17Networks_[LR]H_([A-Za-z]+)_/.exec(region.source_17_network_name ?? '')?.[1] ?? null;
 
 /** A Schaefer parcel's label, or null for a name outside the published tables. */
 export function schaeferLabel(
@@ -116,7 +107,7 @@ export function schaeferLabel(
   );
   if (!network || !parcel) return null;
   const [, key, location, index] = parcel;
-  const subnetwork = subnetworkName(key, lang);
+  const subnetwork = network17Name(key!, lang);
   const place = location === undefined ? '' : (lang === 'fr' ? LOCATIONS_FR : LOCATIONS)[location];
   if (!subnetwork || place === undefined) return null;
   return {

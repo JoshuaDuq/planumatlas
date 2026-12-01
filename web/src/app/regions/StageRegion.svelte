@@ -176,6 +176,11 @@
     ];
   }
 
+  // The hover chip names a region's one network of the 17: their shares come with their colouring.
+  $effect(() => {
+    if (world?.view.current.surfaceColor === 'network-17') world.regionNetworks17.load();
+  });
+
   // The tracts' streamline direction is an engine getter: it is read again when the tracts say it changed.
   let tractsEpoch = $state(0);
   $effect(() => {
@@ -202,6 +207,7 @@
     return {
       regions: model.regions,
       cabNp: model.cabNp,
+      networks17: world.regionNetworks17.shares,
       domains: model.domains,
       catalogName: (id) => world.catalog.label(id).name,
       canSelect: model.canSelect,
@@ -525,6 +531,7 @@
         : keyedSurface(current)}
       atlas={current.atlas}
       networks={(model.manifest.networks as ColoredNetworks | undefined) ?? null}
+      networks17={model.manifest.networks_17 ?? null}
       cabNp={model.cabNp}
       territories={model.manifest.arterial_territories?.territories ?? null}
       cerebellar={model.manifest.cerebellar_functions?.regions ?? null}

@@ -151,6 +151,7 @@ export function viewCitations(manifest: Partial<Manifest>, view: OnScreen): View
     { citation?: string; parcellation?: { citation?: string } } | undefined;
   const colouring = {
     network: [networks?.citation, networks?.parcellation?.citation],
+    'network-17': [manifest.networks_17?.citation, manifest.networks_17?.parcellation.citation],
     'cab-np': citationsOf(manifest.cab_np as Section),
     territory: [manifest.arterial_territories?.citation],
     striatal: [manifest.striatal_networks?.citation],

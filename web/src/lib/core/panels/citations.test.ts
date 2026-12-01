@@ -131,6 +131,10 @@ const manifest = {
     citation: 'https://doi.org/10.1/yeo',
     parcellation: { citation: 'https://doi.org/10.1/schaefer' },
   },
+  networks_17: {
+    citation: 'https://doi.org/10.1/yeo',
+    parcellation: { citation: 'https://doi.org/10.1/schaefer' },
+  },
   cab_np: { citation: 'https://doi.org/10.1/ji' },
   arterial_territories: { citation: 'https://doi.org/10.1/liu' },
   striatal_networks: { citation: 'https://doi.org/10.1/choi' },
@@ -171,6 +175,11 @@ test('the opening view cites its subject, its atlas and the segmentations its in
 
 test('each colouring and paint cites its own source', () => {
   assert.deepEqual(cited({ surfaceColor: 'network' }).slice(2, 4), [
+    'colouring yeo',
+    'colouring schaefer',
+  ]);
+  // Yeo's 17 networks are his paper's too, read through the same parcellation.
+  assert.deepEqual(cited({ surfaceColor: 'network-17' }).slice(2, 4), [
     'colouring yeo',
     'colouring schaefer',
   ]);

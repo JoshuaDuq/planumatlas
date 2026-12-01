@@ -168,6 +168,7 @@ export function createLinks({
       'lobe',
       'atlas',
       ...(model.manifest.networks ? ['network'] : []),
+      ...(model.manifest.networks_17 ? ['network-17'] : []),
       ...(model.cabNp ? ['cab-np'] : []),
       ...(model.manifest.arterial_territories ? ['territory'] : []),
       ...(model.manifest.striatal_networks ? ['striatal'] : []),

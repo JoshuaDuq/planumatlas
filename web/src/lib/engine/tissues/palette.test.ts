@@ -268,6 +268,48 @@ test('a cut carries the same network colour the surface carries', () => {
   );
 });
 
+test('a cut carries the colour of the one of Yeo’s 17 networks that holds most of each parcel, once their shares are in', () => {
+  // Visual in the seven, Dorsal attention A in the seventeen: the two colourings need not agree.
+  const regions = new Map([
+    ['destrieux:left:1', asRegion({ networks: [{ network: 'Vis', fraction: 1 }] })],
+  ]);
+  const networks = { colors: { Vis: [120, 18, 134] } };
+  const networks17 = {
+    colors: { DorsAttnA: [74, 155, 60], VisCent: [120, 18, 134] },
+    shares: new Map([
+      [
+        'destrieux:left:1',
+        [
+          { network: 'DorsAttnA', fraction: 0.7 },
+          { network: 'VisCent', fraction: 0.3 },
+        ],
+      ],
+    ]),
+  };
+  const drawn = (surfaceColor: string, lookup: object) =>
+    createPalette(
+      labels,
+      asModelState({ ...state, surfaceColor }),
+      appearance.tissue,
+      asLookup({ regions, networks, ...lookup }),
+    );
+  const tissue = (code: number) =>
+    new Color(tissueColor({ ...labels[code]!, source_name: undefined }, appearance.tissue));
+
+  const seventeen = drawn('network-17', { networks17 });
+  assertColor(seventeen, 1, new Color().setRGB(74 / 255, 155 / 255, 60 / 255, SRGBColorSpace));
+  // White matter is in no network and keeps its tissue colour.
+  assertColor(seventeen, 2, tissue(2));
+  // Before the shares have downloaded the parcel keeps its tissue colour, never the seven's.
+  assertColor(drawn('network-17', {}), 1, tissue(1));
+  // The seven's colouring does not read the seventeen's shares.
+  assertColor(
+    drawn('network', { networks17 }),
+    1,
+    new Color().setRGB(120 / 255, 18 / 255, 134 / 255, SRGBColorSpace),
+  );
+});
+
 test('a cut carries a territory by majority, keeps the arterial labels exact, and recolours nothing else beside them', () => {
   const territories = [
     { id: 'aca', color: [59, 111, 182] },

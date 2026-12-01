@@ -179,7 +179,7 @@ test('ATLAS-21, ATLAS-22 and ATLAS-33 after each of 300 seeded commands, meshes 
     } as never),
   });
 
-  const random = prng(0xe4b);
+  const random = prng(0xe4c);
   const seen = {
     colors: new Set<string>(),
     hemispheres: new Set<string>(),

@@ -39,6 +39,7 @@ import { createLesionStore } from '../lib/state/lesion.svelte.ts';
 import { createStrokeCasesStore } from '../lib/state/stroke-cases.svelte.ts';
 import { createCorticalLayersStore } from '../lib/state/cortical-layers.svelte.ts';
 import { createRegionThicknessStore } from '../lib/state/cortical-thickness.svelte.ts';
+import { createNetworks17Store } from '../lib/state/networks-17.svelte.ts';
 import { createUserMapStore } from '../lib/state/user-map.svelte.ts';
 import { createHighlights, showOverLift } from '../lib/state/highlights.svelte.ts';
 import { highlightStatus } from '../lib/core/state/paint.ts';
@@ -162,6 +163,14 @@ export async function composeWorld(
     const regionThickness = createRegionThicknessStore({
       url: thicknessFile ? new URL(thicknessFile, modelDirectory) : null,
       regions: model.regions,
+    });
+    // Published beside the manifest; downloaded when a region's networks first open, or when the
+    // cortex is first coloured by them.
+    const networks17 = model.manifest.networks_17 ?? null;
+    const regionNetworks17 = createNetworks17Store({
+      url: networks17 ? new URL(networks17.file, modelDirectory) : null,
+      regions: model.regions,
+      record: networks17,
     });
     // Published beside the manifest; downloaded when a cortical region's sheet first asks.
     const layersFile = model.manifest.cortical_layers?.file;
@@ -323,6 +332,7 @@ export async function composeWorld(
       highlights,
       corticalLayers,
       regionThickness,
+      regionNetworks17,
       mapOverlap,
       visualFieldMap,
       bodyMap,

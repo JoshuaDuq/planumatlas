@@ -1,6 +1,11 @@
 export const en = {
   heading: 'Functional networks',
   yeo: 'Yeo 7 networks',
+  yeo17: 'Yeo 17 networks',
+  yeo17Note:
+    'A second clustering of the same data, not a subdivision of the seven: a region can lie in a network named after another of the seven. Counted and thresholded as above.',
+  yeo17Loading: 'Loading the 17 networks…',
+  yeo17Failed: 'The 17 networks could not be loaded.',
   cabNp: 'CAB-NP networks',
   cabNpNote: 'The whole HCP-MMP area is assigned to one network by CAB-NP (Ji et al. 2019).',
   notes: {
@@ -36,6 +41,11 @@ export const en = {
 export const fr: typeof en = {
   heading: 'Réseaux fonctionnels',
   yeo: 'Réseaux de Yeo (7)',
+  yeo17: 'Réseaux de Yeo (17)',
+  yeo17Note:
+    'Un second regroupement des mêmes données, et non une subdivision des sept\u202f: une région peut se trouver dans un réseau nommé d’après un autre des sept. Parts comptées et masquées comme ci-dessus.',
+  yeo17Loading: 'Chargement des 17 réseaux…',
+  yeo17Failed: 'Impossible de charger les 17 réseaux.',
   cabNp: 'Réseaux CAB-NP',
   cabNpNote: 'L’aire HCP-MMP entière est assignée à un seul réseau par CAB-NP (Ji et al. 2019).',
   notes: {
