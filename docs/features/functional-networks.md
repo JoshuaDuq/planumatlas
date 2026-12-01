@@ -1,6 +1,6 @@
 # Functional networks
 
-The cortex can be coloured by two published partitions into group resting-state networks. Yeo's seven networks are carried per vertex from the Schaefer 2018 400-parcel annotation, so they cross the borders of every cortical atlas. The twelve networks of the Cole-Anticevic Brain-wide Network Partition (CAB-NP) are carried per area of HCP-MMP1.0 (Human Connectome Project multi-modal parcellation), so their borders are HCP-MMP's. Both reach this brain, sub_013 of the MGH Connectome Diffusion Microstructure Dataset (CDMD), through surface registration. Neither is its measured function.
+The cortex can be coloured by three published partitions into group resting-state networks. Yeo's seven networks are carried per vertex from the Schaefer 2018 400-parcel annotation, so they cross the borders of every cortical atlas. Yeo's 17 networks are carried per vertex from the same parcels in their 17-network order (Fig. 2). They are a second clustering of the same data, not a subdivision of the seven. The twelve networks of the Cole-Anticevic Brain-wide Network Partition (CAB-NP) are carried per area of HCP-MMP1.0 (Human Connectome Project multi-modal parcellation), so their borders are HCP-MMP's. All three reach this brain, sub_013 of the MGH Connectome Diffusion Microstructure Dataset (CDMD), through surface registration. None is its measured function.
 
 ```{figure} figures/functional-networks-1-light.webp
 :alt: Four views of the left hemisphere of the CDMD brain. Top row, the lateral surface coloured by Yeo's seven networks and by CAB-NP's twelve networks, each above its key. Bottom row, the medial surface in the same two colourings.
@@ -9,15 +9,25 @@ The cortex can be coloured by two published partitions into group resting-state 
 **Yeo 7 is a per-vertex field that ignores area borders, and CAB-NP colours whole HCP-MMP areas.** **a**, [Yeo 7](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=hcp-mmp&detail=learning&view=left&hemi=left&internal=0&colors=network) on the lateral surface of the left hemisphere. **b**, [CAB-NP](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=hcp-mmp&detail=learning&view=left&hemi=left&internal=0&colors=cab-np) in the same view. **c**, [Yeo 7](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=hcp-mmp&detail=learning&view=right&hemi=left&internal=0&colors=network) on the medial surface. **d**, [CAB-NP](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=hcp-mmp&detail=learning&view=right&hemi=left&internal=0&colors=cab-np) in the same view. All panels use the HCP-MMP1.0 atlas, with **Colour** set to **Yeo 7 networks** (**a**, **c**) or **CAB-NP networks** (**b**, **d**), the left hemisphere alone and the internal anatomy hidden. Colours are the published network colours (Yeo et al. 2011; CAB-NP label key v1.1.6), as in the keys. In **c** and **d** the medial wall carries no network and shows its tissue colour. All panels share one scale. Scale bars apply at the depth of the camera's target.
 ```
 
+```{figure} figures/functional-networks-2-light.webp
+:alt: Four views of the left hemisphere of the CDMD brain with the Schaefer atlas. Top row, the lateral surface coloured by Yeo's seven networks and by Yeo's 17 networks, each above its key. Bottom row, the medial surface in the same two colourings. The 17-network colouring divides the visual, somatomotor and default regions in two or three, and colours the superior temporal sulcus blue.
+:name: fig-functional-networks-2
+
+**Yeo's 17 networks assign the same parcels differently, and not always within one of the seven.** **a**, [Yeo 7](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=schaefer&detail=learning&view=left&hemi=left&internal=0&colors=network) on the lateral surface of the left hemisphere. **b**, [Yeo 17](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=schaefer&detail=learning&view=left&hemi=left&internal=0&colors=network-17) in the same view. **c**, [Yeo 7](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=schaefer&detail=learning&view=right&hemi=left&internal=0&colors=network) on the medial surface. **d**, [Yeo 17](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=schaefer&detail=learning&view=right&hemi=left&internal=0&colors=network-17) in the same view. All panels use the Schaefer 2018 atlas, with **Colour** set to **Yeo 7 networks** (**a**, **c**) or **Yeo 17 networks** (**b**, **d**), the left hemisphere alone and the internal anatomy hidden. Both colourings follow the same 200 parcels of the hemisphere. Temporal parietal (blue, **b**) is named after none of the seven: its parcels are default mode, salience / ventral attention or somatomotor in **a**. Colours are the published network colours (Yeo et al. 2011), as in the keys. All panels share one scale. Scale bars apply at the depth of the camera's target.
+```
+
 ## Data
 
 | Input | Source | Form in the repository | Licence |
 | :--- | :--- | :--- | :--- |
 | Yeo 7 | `lh/rh.Schaefer2018_400Parcels_7Networks_order.annot` and the matching 17-network annotations on `fsaverage` (163,842 vertices per hemisphere), ThomasYeoLab/CBIG | `data/fsaverage/label/`, pinned by URL and sha256 in `data/sources.json` | MIT |
 | Yeo 7 on CDMD | The 7-network annotations after registered-sphere transfer (108,347 left and 108,379 right vertices) | `data/cdmd/label/`, recorded in `data/sources.json` | MIT |
+| Yeo 17 | `lh/rh.Schaefer2018_400Parcels_17Networks_order.annot` on `fsaverage`, the same 400 parcels in their 17-network order, ThomasYeoLab/CBIG | `data/fsaverage/label/`, pinned by URL and sha256 in `data/sources.json` | MIT |
 | CAB-NP v1.1.6 | `CortexSubcortex_ColeAnticevic_NetPartition_wSubcorGSR_parcels_LR_LabelKey.txt` and `LICENSE`, ColeLab/ColeAnticevicNetPartition commit `e4ea9fd` | `data/cab-np/`, pinned in `data/sources.json` | Non-commercial (Rutgers University and Yale University) |
 
 Schaefer parcel names carry the Yeo network in their third underscore-separated field (`7Networks_LH_Default_pCunPCC_11`). Parcel colours are the published Yeo colours jittered per parcel. CAB-NP assigns each of HCP-MMP1.0's 180 areas per hemisphere to one of 12 networks (Ji et al. 2019). Its subcortical assignments are not used.
+
+The 17-network parcel names carry the network in the same field (`17Networks_LH_DefaultA_PFCd_1`). The 17 colours are those of FreeSurfer's `Yeo2011_17Networks_ColorLUT.txt`, by network number, and the names follow CBIG's `17NetworksOrderedNames.csv` (`Yeo2011_fcMRI_clustering/1000subjects_reference`), with each of the seven named as it is elsewhere in the app: CBIG's "Control C" is Frontoparietal control C. Both tables are transcribed in `brain_model/layers/networks_17.py`. Neither file is in the repository: the annotation, which is pinned, is checked against the transcribed colours parcel by parcel.
 
 ## Method
 
@@ -46,6 +56,40 @@ Schaefer parcel names carry the Yeo network in their third underscore-separated 
 ### Region composition
 For each cortical region, `networks.composition` counted its source vertices per network, excluded unassigned vertices from the denominator and stored the shares, largest first, as `networks` in `manifest.json`. No minimum was applied at build. NextBrain cortical regions have no surface. `cortical_network_compositions` (`brain_model/labels/nextbrain.py`) gave each of their voxels the network of the nearest pial or white vertex (k-d tree over both surfaces) after the same palette check, and composed shares over voxels.
 
+### The 17 networks
+`brain_model/layers/networks_17.py` gives each vertex the 17-network of the Schaefer parcel it already carries. Nothing is registered again.
+
+1. `networks.seventeen_network_names` paired the 7- and 17-network orders on `fsaverage` and fails unless the pairing is one to one. `verify_palette` held each 17-network parcel's colour to within `networks.maximum_color_jitter` = 12 of its network's published colour. The widest jitter is 8.
+2. `network_indices` read each subject vertex's parcel from the transferred 7-network annotation, took the paired 17-network parcel's network from the third field of its name, and stored Yeo et al.'s number of that network, 1 to 17, with 0 for the medial wall and label −1. It fails on a parcel without a pair, an unknown network, or a parcel that only one order counts as cortex.
+3. `measure` partitioned each hemisphere's pial surface by each atlas's annotation, as the cortex meshes are built, and carried the number onto the added vertices with `partition_vertex_labels`: a majority, a tie to the lower value, never an average. The bytes were written to `networks-17-<atlas>.field`, region by region in the manifest's order and each region's in its mesh's vertex order, as [cortical thickness](cortical-thickness.md) is published.
+4. `counts` counted each region's source vertices per network, unassigned vertices left out, and wrote them to `networks-17.json`, most first. NextBrain cortical regions are counted over their voxels, each voxel taking the network of its nearest pial or white vertex, as for the seven (`nextbrain.cortical_voxel_vertices`). The viewer divides each count by the region's total, so the shares equal those `networks.composition` would give.
+
+The cortex meshes carry Yeo 7 as a vertex attribute. The 17 networks are a file of their own, read through a texture by vertex index as [cortical thickness](cortical-thickness.md) is, so the cortex gains no vertex attribute and still links with 13 of WebGL 2's 16. They download only when their colouring is chosen.
+
+| No. | Network | Key | Published RGB | Parcels | Vertices on CDMD |
+| ---: | :--- | :--- | ---: | ---: | ---: |
+| 1 | Visual central | `VisCent` | 120, 18, 134 | 24 | 19,090 (9.6%) |
+| 2 | Visual peripheral | `VisPeri` | 255, 0, 0 | 23 | 13,742 (6.9%) |
+| 3 | Somatomotor A | `SomMotA` | 70, 130, 180 | 39 | 15,639 (7.9%) |
+| 4 | Somatomotor B | `SomMotB` | 42, 204, 164 | 31 | 12,166 (6.1%) |
+| 5 | Dorsal attention A | `DorsAttnA` | 74, 155, 60 | 27 | 14,225 (7.2%) |
+| 6 | Dorsal attention B | `DorsAttnB` | 0, 118, 14 | 25 | 10,351 (5.2%) |
+| 7 | Salience / ventral attention A | `SalVentAttnA` | 196, 58, 250 | 34 | 13,114 (6.6%) |
+| 8 | Salience / ventral attention B | `SalVentAttnB` | 255, 152, 213 | 17 | 8,313 (4.2%) |
+| 9 | Limbic A | `LimbicA` | 220, 248, 164 | 13 | 8,903 (4.5%) |
+| 10 | Limbic B | `LimbicB` | 122, 135, 50 | 11 | 6,939 (3.5%) |
+| 11 | Frontoparietal control C | `ContC` | 119, 140, 176 | 12 | 3,767 (1.9%) |
+| 12 | Frontoparietal control A | `ContA` | 230, 148, 34 | 24 | 11,394 (5.7%) |
+| 13 | Frontoparietal control B | `ContB` | 135, 50, 74 | 25 | 13,274 (6.7%) |
+| 14 | Temporal parietal | `TempPar` | 12, 48, 255 | 16 | 7,525 (3.8%) |
+| 15 | Default mode C | `DefaultC` | 0, 0, 130 | 13 | 5,954 (3.0%) |
+| 16 | Default mode A | `DefaultA` | 255, 255, 0 | 34 | 17,225 (8.7%) |
+| 17 | Default mode B | `DefaultB` | 205, 62, 78 | 32 | 16,871 (8.5%) |
+
+Parcels are of both hemispheres. Vertices are the assigned source vertices of CDMD, 99,136 left and 99,356 right, the same vertices the seven networks are assigned on.
+
+The 17 are not parts of the seven. Of the 400 parcels, 52 lie in a 17-network named after a 7-network other than their own: nine Visual parcels are in Dorsal attention A, and nine of the 17 parcels of Salience / ventral attention B are Frontoparietal control in the seven. The 16 parcels of Temporal parietal, which is named after none of the seven, are Default mode (10), Salience / ventral attention (4) and Somatomotor (2). `pairing_record` counts both, and the manifest publishes them as `networks_17.pairing`.
+
 ### CAB-NP assignment
 1. `cab_np.read_label_key` kept the rows whose label ends in `-Ctx` and keyed each by hemisphere and Glasser name (e.g. `left`, `L_V1_ROI`). It fails if a name is filed under the other hemisphere or assigned twice, if a network key has two names or colours, if either hemisphere has other than 180 areas, or if network keys do not run from 1 without gaps. The key holds twelve networks, in key order: Visual1, Visual2, Somatomotor, Cingulo-Opercular, Dorsal-Attention, Language, Frontoparietal, Auditory, Default, Posterior-Multimodal, Ventral-Multimodal, Orbito-Affective. Each keeps its key colour (Default 255, 0, 0).
 2. `cab_np.assign` gave every published HCP-MMP cortical region the network of its area name and hemisphere. It fails on an area missing from either side. Hemispheres were assigned separately, so the 13 areas assigned differently on each side keep that difference (e.g. area 44: Language left, Frontoparietal right).
@@ -55,15 +99,19 @@ Each area takes one network, so every network border lies on an HCP-MMP area bor
 
 ## Display
 
-Both colourings are options of the masthead's **Colour** list: **Yeo 7 networks** (URL `colors=network`) and **CAB-NP networks** (`colors=cab-np`).
+The three colourings are options of the masthead's **Colour** list: **Yeo 7 networks** (URL `colors=network`), **Yeo 17 networks** (`colors=network-17`) and **CAB-NP networks** (`colors=cab-np`).
 
 Yeo 7 is drawn from the per-vertex field. `networkPalette` (`web/src/lib/engine/render/network-colors.ts`) builds a palette texture with one four-channel texel per `_NETWORK` index, and the vertex stage of the cortex material (`web/src/lib/engine/render/materials.ts`) looks up each vertex's colour by its index. The fourth channel is 1 only where a network exists: texel 0 and every texel past the palette hold four zeros. Colours, not indices, are interpolated across a triangle, so a Visual–Default border blends two colours instead of sweeping through five intermediate indices. The cortex material mixes the colour in by `networkMix`, set to 1 only under Yeo 7 while no paint is drawn and the region is not a ghost. A vertex in no network, as on the medial wall, shows the tissue colour of its region (Fig. 1c).
 
+Yeo 17 is drawn from its file. Choosing the colouring downloads `networks-17-<atlas>.field` for the atlas on screen (37 to 60 kB gzipped on CDMD) and `networks-17.json` (14 kB gzipped), and another atlas chosen while it is shown downloads its own file before it is drawn. `attachNetworks17` (`web/src/lib/engine/model/networks-17.ts`) gives each mesh its bytes as a small texture, refusing a file that does not cover the cortex or holds a number past the published networks. The vertex stage reads each vertex's byte by its index (`gl_VertexID`), looks its colour up in a palette built as Yeo 7's is, and the fragment stage mixes it in as it mixes Yeo 7's, so a vertex in no network keeps its tissue colour and a border blends the two colours that meet. The stage key lists the 17 networks in Yeo et al.'s order and says they are not a subdivision of the seven (Fig. 2b). Its **Correlation matrix** is not offered: that figure is sorted by the seven.
+
+The Schaefer atlas names each parcel by its 17-network name and groups it by its 7-network. Under Yeo 17 the name and the colour agree, and the **Anatomy** list groups the parcels by their 17-network, as it groups HCP-MMP's areas by CAB-NP network under that colouring (`labelIn`, `web/src/lib/core/catalog/catalog.ts`). Under Yeo 7 name and colour differ for the 68 parcels above: `7Networks_LH_Vis_31` is "Dorsal attention A, superior parietal lobule 2", grouped and coloured as Visual.
+
 CAB-NP is not a vertex field. `drawLayers` (`web/src/lib/engine/model/visibility.ts`) gives each HCP-MMP region its network's colour, and the medial wall, which has no area, keeps its tissue colour (Fig. 1d). Choosing the colouring switches the atlas to HCP-MMP1.0 (`requiredAtlas`), and `setSurfaceColor('cab-np')` throws on any other atlas. `validateCabNp` rejects an assignment to an unknown region or network and a network without a colour or name.
 
-A cut face samples one label per parcel. Under Yeo 7 a parcel is painted with its dominant network (`dominantNetwork`, largest share ≥ 5%). A parcel split between networks is therefore one colour on the cut and several on the surface, and the cut status line says so. Regions without a network (nuclei, white matter, medial wall) keep their tissue colour. The striatum is coloured voxel by voxel instead ([striatal networks](striatal-networks.md#display)).
+A cut face samples one label per parcel. Under Yeo 7 or Yeo 17 a parcel is painted with its dominant network (`dominantNetwork`, largest share ≥ 5%), read for Yeo 17 from `networks-17.json`. A parcel split between networks is therefore one colour on the cut and several on the surface, and the cut status line says so. Regions without a network (nuclei, white matter, medial wall) keep their tissue colour. Under Yeo 7 the striatum is coloured voxel by voxel instead ([striatal networks](striatal-networks.md#display)). Under Yeo 17 it keeps its tissue colour: Choi's map is of the seven.
 
-The region detail (**Functional networks**) lists Yeo shares ≥ 5% (`MINIMUM_SHARE`), without renormalisation, with the counting basis (vertices or voxels). For an HCP-MMP area it adds its CAB-NP network.
+The region detail (**Functional networks**) lists Yeo shares ≥ 5% (`MINIMUM_SHARE`), without renormalisation, with the counting basis (vertices or voxels). Opened, it downloads `networks-17.json` and lists the region's shares of the 17 networks the same way. The left superior temporal gyrus (Desikan-Killiany) is Default mode 43% and Somatomotor 34% in the seven, and Somatomotor B 34%, Temporal parietal 29%, Default mode B 22% and Limbic A 11% in the 17. For an HCP-MMP area it adds its CAB-NP network. With a network colouring shown, the pointer names the network of a region that lies whole in one.
 
 ## Validation
 
@@ -76,14 +124,32 @@ The region detail (**Functional networks**) lists Yeo shares ≥ 5% (`MINIMUM_SH
 | `test_small_shares_can_be_dropped_without_renormalising` | Shares not rescaled | Passes |
 | `test_the_published_orders_pair_every_parcel` | 7- and 17-network orders pair the 400 parcels one to one | Passes |
 | `validate_atlas` (`brain_model/validate.py`) | Published `_NETWORK` field and compositions equal the rebuilt ones | Exact |
+| `networks_17.validate` (`brain_model.validate`) | Published `networks-17-<atlas>.field`, `networks-17.json` and manifest record equal the rebuilt ones; each field lies on its cortex file's vertices in their published order (`check_order`) | Exact, on CDMD and MNI152; 1,341 regions counted |
+| `test_the_two_orders_networks_are_not_parts_of_a_whole` | Parcels in a 17-network named after another of the seven, and after none | 52 and 16 of 400 |
+| `test_each_schaefer_parcel_counts_all_its_vertices_in_the_network_its_name_carries` | Each Schaefer parcel's counts are one network, the one in the name the cortex build wrote, over all its source vertices | Passes, 400 parcels on each anatomy |
+| `test_the_counts_cover_each_hemispheres_assigned_vertices_on_every_atlas` | On every atlas the counts total the hemisphere's assigned vertices | Passes |
+| `test_the_published_palette_sits_within_the_configured_jitter` (`test_networks_17.py`) | Every 17-network parcel colour within 12 per channel of its network's | Widest jitter 8 |
 | `test_the_published_key_assigns_every_area_in_each_hemisphere_once` | 180 areas per hemisphere | Passes |
 | `test_the_published_hemispheric_differences_are_kept` | Areas assigned differently per hemisphere | 13 |
 | `cab_np.validate` | Rebuilt assignments equal `cab-np.json`; licence and key byte-identical | Exact; 360 areas assigned |
 | `networks.test.ts`, `network-colors.test.ts` | Display threshold without rescaling; index past the palette draws no network; CAB-NP network without colour rejected | Passes |
+| `networks-17.test.ts` (catalogue and engine), `palette.test.ts`, `stage-keys.test.ts`, `hover-text.test.ts` | Shares are counts over their total; an unknown region or network, a repeated network or counts out of order are refused; bytes reach the mesh of their region and a number past the networks is refused; a cut parcel takes its dominant 17-network; the key and the pointer name the 17 | Passes |
+| `catalog.test.ts` | Under Yeo 17 the Schaefer parcels group and label by their 17-network; other atlases keep their groups | Passes |
+| `network-colors.svelte.test.ts` | Drawn in WebGL, the bytes read by vertex index give every pixel the per-vertex network attribute gives for the same indices and palette; off, or before its bytes load, the slot changes no pixel | Largest difference 0 |
+| `shader-programs.svelte.test.ts` | The cortex as dressed on CDMD links within the vertex attributes and texture units WebGL 2 guarantees | Passes; 11 of 16 texture units |
+| Engine contract (`contract-suite.ts`) | The colouring is refused before its file loads and follows an atlas switch | Passes on the fake engine and on the real engine in a headless browser |
 
 ## Limitations
 
-Both colourings show group resting-state networks, not this brain's measured function. Yeo's networks describe the resting-state functional connectivity of 1,000 subjects (Yeo et al. 2011), and CAB-NP's that of Human Connectome Project participants (Ji et al. 2019). Yeo 7 reaches CDMD through one sphere registration from `fsaverage`. CAB-NP reaches it through the HCP-MMP projection.
+The colourings show group resting-state networks, not this brain's measured function. Yeo's networks describe the resting-state functional connectivity of 1,000 subjects (Yeo et al. 2011), and CAB-NP's that of Human Connectome Project participants (Ji et al. 2019). Yeo 7 and Yeo 17 reach CDMD through one sphere registration from `fsaverage`. CAB-NP reaches it through the HCP-MMP projection.
+
+Yeo 7 and Yeo 17 are drawn through Schaefer's parcels, so their borders are that parcellation's and not those of Yeo et al.'s own vertex maps.
+
+Yeo's 17 networks are a second clustering of the same data. A region's shares of the 17 do not add up within its shares of the seven, and a network's name says which of the seven it resembles, not which it is part of.
+
+Several of the 17 published colours are close: Somatomotor A and Frontoparietal control C, Dorsal attention A and Limbic B, and Visual peripheral and Default mode B differ by an OKLab distance (× 100) of 6.6, 7.2 and 10.3, against 21.1 for the closest pair of the seven. The key and the pointer tell them apart where the eye cannot.
+
+The striatum, the correlation matrix and the coordinate report have no 17-network version.
 
 CAB-NP assigns whole areas, so it colours HCP-MMP areas only and its borders are HCP-MMP's.
 
@@ -94,19 +160,20 @@ CAB-NP is licensed for non-commercial use only. HCP-MMP terms pass to every reci
 ## Code availability
 
 Code
-: [`brain_model/layers/networks.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/layers/networks.py), [`brain_model/layers/cab_np.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/layers/cab_np.py), `read_networks` and `build_cortex` in [`brain_model/build.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/build.py), `cortical_network_compositions` in [`brain_model/labels/nextbrain.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/labels/nextbrain.py), `transfer_annotation` in [`scripts/prepare_subject.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/prepare_subject.py)
+: [`brain_model/layers/networks.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/layers/networks.py), [`brain_model/layers/networks_17.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/layers/networks_17.py), [`brain_model/layers/cab_np.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/layers/cab_np.py), `read_networks` and `build_cortex` in [`brain_model/build.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/build.py), `cortical_network_compositions` in [`brain_model/labels/nextbrain.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/labels/nextbrain.py), `transfer_annotation` in [`scripts/prepare_subject.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/prepare_subject.py)
 
 Configuration
-: `networks.maximum_color_jitter`, `annotation_projection.verify_samples` and the `schaefer` atlas entry in [`config/model.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/config/model.yaml)
+: `networks.maximum_color_jitter`, `annotation_projection.verify_samples`, the `schaefer` atlas entry and `networks_17` in an anatomy's `layers` in [`config/model.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/config/model.yaml)
 
 Tests
-: [`tests/test_networks.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/tests/test_networks.py), [`tests/test_cab_np.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/tests/test_cab_np.py), `web/src/lib/core/catalog/networks.test.ts`, `web/src/lib/engine/render/network-colors.test.ts`
+: [`tests/test_networks.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/tests/test_networks.py), [`tests/test_networks_17.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/tests/test_networks_17.py), [`tests/test_cab_np.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/tests/test_cab_np.py), `web/src/lib/core/catalog/networks.test.ts`, `web/src/lib/core/catalog/networks-17.test.ts`, `web/src/lib/engine/model/networks-17.test.ts`, `web/src/lib/engine/render/network-colors.test.ts`
 
 ```bash
 uv sync --locked
 uv run python scripts/prepare_subject.py --anatomy cdmd   # project the annotations from fsaverage
-uv run python -m brain_model.build --anatomy cdmd         # writes _NETWORK and cab-np.json
+uv run python -m brain_model.build --anatomy cdmd         # writes _NETWORK, cab-np.json and the 17 networks' files
+uv run python -m brain_model.build --anatomy cdmd --only networks_17   # the 17 networks' files alone, in under a minute
 uv run python -m brain_model.validate --anatomy cdmd
-uv run pytest tests/test_networks.py tests/test_cab_np.py
+uv run pytest tests/test_networks.py tests/test_networks_17.py tests/test_cab_np.py
 ```
 

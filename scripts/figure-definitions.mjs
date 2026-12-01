@@ -164,6 +164,15 @@ export const FIGURES = [
     ],
   },
   {
+    name: 'functional-networks-2', to: 'docs', columns: 2, aspect: 1.45, sameScale: true,
+    panels: [
+      lateral({ atlas: 'schaefer', colors: 'network' }, { keys: true }),
+      lateral({ atlas: 'schaefer', colors: 'network-17' }, { keys: true }),
+      lateral({ atlas: 'schaefer', colors: 'network', view: 'right' }),
+      lateral({ atlas: 'schaefer', colors: 'network-17', view: 'right' }),
+    ],
+  },
+  {
     name: 'tracts-1', to: 'docs', columns: 2, aspect: 1.35, sameScale: true,
     panels: [
       stage({ tab: 'diffusion', view: 'left', opacity: '0.16' }),

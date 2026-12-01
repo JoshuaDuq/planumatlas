@@ -12,7 +12,7 @@ Every paper here, and in the clinical and circuit data, is checked by its PMID a
   Desikan, R. S., Ségonne, F., Fischl, B., Quinn, B. T., Dickerson, B. C., Blacker, D., … Albert, M. S., & Killiany, R. J. (2006). An automated labeling system for subdividing the human cerebral cortex on MRI scans into gyral based regions of interest. *NeuroImage*, 31(3), 968–980. [doi:10.1016/j.neuroimage.2006.01.021](https://doi.org/10.1016/j.neuroimage.2006.01.021). PMID 16530430.
 - **HCP-MMP1.0 multimodal cortical parcellation.**
   Glasser, M. F., Coalson, T. S., Robinson, E. C., Hacker, C. D., Harwell, J., Yacoub, E., Ugurbil, K., Andersson, J., Beckmann, C. F., Jenkinson, M., Smith, S. M., & Van Essen, D. C. (2016). A multi-modal parcellation of human cerebral cortex. *Nature*, 536(7615), 171–178. [doi:10.1038/nature18933](https://doi.org/10.1038/nature18933). PMID 27437579.
-- **Yeo 7 resting-state functional networks.**
+- **Yeo 7 and Yeo 17 resting-state functional networks.**
   Yeo, B. T. T., Krienen, F. M., Sepulcre, J., Sabuncu, M. R., Lashkari, D., Hollinshead, M., Roffman, J. L., Smoller, J. W., Zöllei, L., Polimeni, J. R., Fischl, B., Liu, H., & Buckner, R. L. (2011). The organization of the human cerebral cortex estimated by intrinsic functional connectivity. *Journal of Neurophysiology*, 106(3), 1125–1165. [doi:10.1152/jn.00338.2011](https://doi.org/10.1152/jn.00338.2011). PMID 21653723.
 - **Striatal networks.**
   Choi, E. Y., Yeo, B. T. T., & Buckner, R. L. (2012). The organization of the human striatum estimated by intrinsic functional connectivity. *Journal of Neurophysiology*, 108(8), 2242–2263. [doi:10.1152/jn.00270.2012](https://doi.org/10.1152/jn.00270.2012). PMID 22832566. The 7-network loose-mask volume FreeSurfer 8.2 ships in `average/Choi_JNeurophysiol12_MNI152`.
@@ -181,7 +181,7 @@ Each fingerprint is its own EBRAINS dataset of receptor densities measured by Zi
 | `tissues-arterial.volume`, the cortex meshes' `_TERRITORY` attribute, arterial regions and territory shares in `manifest.json` | Liu et al. 2023 | CC BY-SA 4.0 |
 | `tissues-nettekoven.volume`, cerebellar functional regions and shares in `manifest.json` | Nettekoven et al. 2024 on the SUIT template (Diedrichsen lab) | CC BY-NC 3.0 |
 | `tissues-choi.volume`, striatal network regions and shares in `manifest.json` | Choi et al. 2012, distributed with FreeSurfer 8.2 | FreeSurfer Software License |
-| `cortex-schaefer.glb`, `ribbon-schaefer.labels`, `tissues-schaefer.volume`, `thickness-schaefer.field` | Schaefer 2018 (ThomasYeoLab/CBIG) | MIT |
+| `cortex-schaefer.glb`, `ribbon-schaefer.labels`, `tissues-schaefer.volume`, `thickness-schaefer.field`, `networks-17-<atlas>.field`, `networks-17.json` | Schaefer 2018 (ThomasYeoLab/CBIG) | MIT |
 | `neuropsych-domains.json`, area scores | Neurosynth | ODbL 1.0 |
 | `receptor-fingerprints.json` | Zilles and Palomero-Gallagher receptor datasets (EBRAINS) | CC BY-NC-SA 4.0 |
 | `stimulation-ftract.json` | F-TRACT_P_01_v2307 (EBRAINS) | CC BY-NC-SA 4.0 |

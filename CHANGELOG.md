@@ -8,6 +8,12 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Added
 
+- **Colour** has a new option, **Yeo 17 networks**, on every cortical atlas of both brains. It colours
+  the cortex and the cut faces by Yeo's 17-network solution, read through the same Schaefer parcels as
+  the seven. The key names the 17 networks, the pointer names the network of a parcel that lies whole
+  in one, the Schaefer atlas lists its parcels under them, and a region's **Functional networks**
+  lists its shares of them beside its shares of the seven. The 17 are a second clustering of the same
+  data, not the seven subdivided, and the key says so. Links take `colors=network-17`.
 - **Circuits** has two new tours: the posterior inferior longitudinal fasciculus's input to left
   occipitotemporal reading cortex, whose second landmark draws the left inferior longitudinal fasciculus,
   and the projection between the primary auditory cortices across the corpus callosum.
