@@ -42,7 +42,8 @@ export function regionAt(solids: readonly Mesh[], point: Ras): string | null {
 
 /** A solid's box where the anatomy has it, however the explode draws it. */
 export function worldBounds(solid: Mesh): Box3 {
-  solid.geometry.computeBoundingBox();
+  // A surface that moves recomputes its own box (user-map.ts).
+  if (!solid.geometry.boundingBox) solid.geometry.computeBoundingBox();
   return new Box3().copy(solid.geometry.boundingBox!).applyMatrix4(anatomicalMatrixWorld(solid));
 }
 
