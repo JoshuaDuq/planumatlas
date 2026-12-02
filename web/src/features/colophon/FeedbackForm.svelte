@@ -9,20 +9,27 @@
 <script module lang="ts">
   import { untrack } from 'svelte';
   import { CONTACT_ADDRESS } from '../../lib/core/methods.ts';
+  import { deviceDetails } from './device-details.ts';
   import { FeedbackError, MAX_EMAIL, isEmail, sendFeedback } from './feedback.ts';
 
   export class FeedbackDraft {
     name = $state('');
     email = $state('');
     message = $state('');
+    /** The device details shown and sent with the message; null until the reader ticks the box. */
+    device = $state<string | null>(null);
     status = $state<'idle' | 'sending' | 'sent'>('idle');
     /** Why the last send failed, until the next one. */
     failure = $state<FeedbackError | null>(null);
 
-    /** A panel opened again after a send is ready for another message; only opening resets it. */
+    /**
+     * A panel opened again after a send is ready for another message; only opening resets it.
+     * Ticked device details are read again, since the window may have changed since.
+     */
     reopen() {
       untrack(() => {
         if (this.status === 'sent') this.status = 'idle';
+        if (this.device !== null) this.device = deviceDetails();
       });
     }
   }
@@ -41,6 +48,7 @@
   const copy = $derived(t(lang, 'footer'));
   const emailId = `feedback-email-${uid}`;
   const messageId = `feedback-message-${uid}`;
+  const deviceId = `feedback-device-${uid}`;
 
   // Said at the field from Send until the field is edited.
   let emailInvalid = $state(false);
@@ -73,6 +81,7 @@
         ...(email !== '' && { email }),
         message,
         view: location.href,
+        ...(draft.device !== null && { device: draft.device }),
       });
     } catch (error) {
       draft.status = 'idle';
@@ -136,6 +145,22 @@
       <p id="feedback-email-error-{uid}" class="feedback-error">{copy.feedbackEmailInvalid}</p>
     {/if}
     <p id="feedback-email-note-{uid}" class="feedback-note">{copy.feedbackEmailNote}</p>
+    <label class="feedback-check">
+      <input
+        type="checkbox"
+        checked={draft.device !== null}
+        aria-describedby={draft.device === null
+          ? `${deviceId}-note`
+          : `${deviceId}-note ${deviceId}`}
+        onchange={(event) => (draft.device = event.currentTarget.checked ? deviceDetails() : null)}
+      />
+      <span>{copy.feedbackDevice}</span>
+    </label>
+    <p id="{deviceId}-note" class="feedback-note">{copy.feedbackDeviceNote}</p>
+    {#if draft.device !== null}
+      <!-- Exactly what is sent; English, as the maintainer reads it. -->
+      <pre id={deviceId} class="feedback-device" lang="en">{draft.device}</pre>
+    {/if}
     {#if draft.failure}
       <!-- Said by the announcer, which says it again when the same failure repeats. -->
       <p class="feedback-failed">
@@ -163,14 +188,14 @@
       line-height: var(--lh-ui);
       white-space: normal;
     }
-    .feedback label {
+    .feedback label:not(.feedback-check) {
       color: var(--text-secondary);
       font-size: var(--text-caption);
       font-weight: 600;
       line-height: var(--lh-caption);
     }
     /* The search field's look: navigation ground at rest, base ground and a teal edge while focused. */
-    .feedback :is(input, textarea) {
+    .feedback :is(input:not([type='checkbox']), textarea) {
       width: 100%;
       min-height: var(--control-height);
       margin: 0 0 var(--space-1);
@@ -185,11 +210,11 @@
     .feedback textarea {
       resize: vertical;
     }
-    .feedback :is(input, textarea):focus {
+    .feedback :is(input:not([type='checkbox']), textarea):focus {
       border-color: var(--accent);
       background: var(--surface-base);
     }
-    .feedback :is(input, textarea)[aria-invalid='true'] {
+    .feedback :is(input:not([type='checkbox']), textarea)[aria-invalid='true'] {
       border-color: var(--danger);
     }
     .feedback-note,
@@ -209,6 +234,66 @@
     }
     .feedback-failed {
       overflow-wrap: anywhere;
+    }
+    .feedback .feedback-check {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-height: var(--row-height);
+      color: var(--text-primary);
+      font-size: var(--text-ui);
+      cursor: pointer;
+    }
+    .feedback-check input {
+      appearance: none;
+      display: grid;
+      place-content: center;
+      flex: none;
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      border: 1px solid var(--border-control);
+      border-radius: var(--radius-small);
+      background: var(--surface-base);
+      cursor: pointer;
+    }
+    .feedback-check input::before {
+      content: '';
+      width: 8px;
+      height: 4px;
+      border-left: 1.5px solid transparent;
+      border-bottom: 1.5px solid transparent;
+      transform: rotate(-45deg) translateY(-1px);
+    }
+    .feedback-check input:checked {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .feedback-check input:checked::before {
+      border-color: var(--surface-base);
+    }
+    .feedback-device {
+      margin: 0 0 var(--space-2);
+      padding: var(--space-2);
+      border-radius: var(--radius-control);
+      background: var(--surface-navigation);
+      color: var(--text-secondary);
+      font: var(--text-caption) / var(--lh-caption) var(--font-mono);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    @media (pointer: coarse) {
+      .feedback .feedback-check {
+        min-height: 44px;
+      }
+      .feedback-check input {
+        width: 20px;
+        height: 20px;
+      }
+      .feedback-check input::before {
+        width: 11px;
+        height: 6px;
+      }
     }
     /* The one command, filled as the panel's primary action. */
     .feedback-send {
@@ -237,8 +322,22 @@
       .feedback-send:hover {
         background: var(--primary-fill-hover);
       }
-      .feedback :is(input, textarea):hover:not(:focus) {
+      .feedback :is(input:not([type='checkbox']), textarea):hover:not(:focus) {
         border-color: var(--text-secondary);
+      }
+    }
+  }
+
+  @layer a11y {
+    @media (forced-colors: active) {
+      /* The tick would be forced to ink on every box, checked or not: the system control draws itself. */
+      .feedback-check input {
+        appearance: auto;
+        background: Canvas;
+        border-color: CanvasText;
+      }
+      .feedback-check input::before {
+        content: none;
       }
     }
   }

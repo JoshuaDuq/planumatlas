@@ -22,6 +22,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - **Deficits** has 177 profiles, 477 findings and 1,286 references, up from 149, 271 and 472, among them
   optic aphasia, heautoscopy, autotopagnosia, symptomatic palatal tremor, ocular bobbing, Foix–Chavany–Marie
   syndrome and acquired central hypoventilation.
+- **Feedback** can include device details: the browser, graphics card, WebGL 2 limits and window size.
+  They are shown in the form before sending, and sent only when ticked.
 
 ### Changed
 

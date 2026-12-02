@@ -919,6 +919,8 @@
   "feedbackMessage": "Your feedback",
   "feedbackMessageEmpty": "Write your feedback before sending.",
   "feedbackNote": "Sent with the link to the view on screen.",
+  "feedbackDevice": "Include device details",
+  "feedbackDeviceNote": "Your browser, graphics card and window size. They help reproduce a display problem.",
   "feedbackSend": "Send",
   "feedbackSending": "Sending…",
   "feedbackSent": "Thank you, your feedback was sent.",

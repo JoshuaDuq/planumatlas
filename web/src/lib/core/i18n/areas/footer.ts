@@ -16,6 +16,9 @@ export const en = {
   feedbackMessage: 'Your feedback',
   feedbackMessageEmpty: 'Write your feedback before sending.',
   feedbackNote: 'Sent with the link to the view on screen.',
+  feedbackDevice: 'Include device details',
+  feedbackDeviceNote:
+    'Your browser, graphics card and window size. They help reproduce a display problem.',
   feedbackSend: 'Send',
   feedbackSending: 'Sending…',
   feedbackSent: 'Thank you, your feedback was sent.',
@@ -135,6 +138,9 @@ export const fr: typeof en = {
   feedbackMessage: 'Vos commentaires',
   feedbackMessageEmpty: 'Écrivez vos commentaires avant d’envoyer.',
   feedbackNote: 'Envoyés avec le lien de la vue à l’écran.',
+  feedbackDevice: 'Joindre les détails de l’appareil',
+  feedbackDeviceNote:
+    'Votre navigateur, votre carte graphique et la taille de la fenêtre. Ils aident à reproduire un problème d’affichage.',
   feedbackSend: 'Envoyer',
   feedbackSending: 'Envoi…',
   feedbackSent: 'Merci, vos commentaires ont été envoyés.',

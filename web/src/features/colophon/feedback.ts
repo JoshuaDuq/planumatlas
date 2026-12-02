@@ -8,7 +8,7 @@ export const RELAY = 'https://feedback.planumatlas.com';
 
 /**
  * How long a send may take before the reader is told. The largest body the form allows (about
- * 40 KB of three-byte text) crosses a 50 kbit/s link in under 7 s; the rest is room for the
+ * 45 KB of three-byte text) crosses a 50 kbit/s link in about 7 s; the rest is room for the
  * connection, the preflight and Email Routing, which answers in well under a second.
  */
 export const TIMEOUT_MS = 15_000;
@@ -30,6 +30,8 @@ export interface Feedback {
   message: string;
   /** The link to the view on screen, so the report can be opened as it was seen. */
   view: string;
+  /** `deviceDetails()` as the reader saw it; absent unless they ticked the box. */
+  device?: string;
 }
 
 /** Why a send failed, as the footer copy words it. */
