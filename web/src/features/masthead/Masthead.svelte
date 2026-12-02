@@ -384,16 +384,14 @@
       letter-spacing: -0.02em;
       white-space: nowrap;
     }
-    /* The GitHub mark, a rule, then the star and its count: one outlined control. */
+    /* The GitHub mark, a rule, then the star and its count: one control. */
     .source-link {
       display: inline-flex;
       flex: none;
       align-items: center;
       gap: var(--space-2);
-      box-sizing: border-box;
       height: var(--control-height);
       padding: 0 var(--space-2);
-      border: 1px solid var(--border-subtle);
       border-radius: var(--radius-control);
       color: var(--text-secondary);
       text-decoration: none;
