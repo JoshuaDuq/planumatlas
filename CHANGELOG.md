@@ -26,6 +26,7 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   They are shown in the form before sending, and sent only when ticked.
 - Planum opens without a network after a first visit, with every view whose data was already
   downloaded. Browsers offer to install it as an app.
+- A link to planumatlas.com/play/ shared on X plays the opening view in the post.
 
 ### Changed
 
