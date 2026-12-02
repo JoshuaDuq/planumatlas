@@ -393,11 +393,11 @@ export function createFakeSections({
       };
     },
     // The paint is sampled with the slice, by the cut atlas's labels, as the real sections sample it.
-    slice() {
-      const { size } = requireVolumes();
+    slice(_frame, _crop, previewSize) {
+      const display = requireVolumes();
       const painted = paint();
       return {
-        size,
+        size: previewSize ?? display.size,
         paint: painted && paintColour(`${painted.id}|${painted.atlas}`),
       } as unknown as PlaneSlice;
     },

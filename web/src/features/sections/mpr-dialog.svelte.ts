@@ -50,6 +50,7 @@ export function createMprDialog({ engine, select, showPlane }: MprDialogDeps) {
   let instant = $state(false);
   // The plane a compact view shows; the crosshair stays linked across all three.
   let plane = $state<MprPlane>('axial');
+  let previewPlane = $state<MprPlane | null>(null);
   // The dock's width the reader dragged it to, in CSS pixels; null keeps the layout's own.
   let width = $state<number | null>(null);
   // Three planes through the crosshair, or serial sections of `plane`.
@@ -78,6 +79,7 @@ export function createMprDialog({ engine, select, showPlane }: MprDialogDeps) {
   function invalidateLookup() {
     request++;
     failedPoint = null;
+    previewPlane = null;
     for (const plane of PLANES) waiting.delete(`position-${plane}`);
   }
 
@@ -86,8 +88,8 @@ export function createMprDialog({ engine, select, showPlane }: MprDialogDeps) {
     open = false;
   }
 
-  function selectPoint(point: Vec3) {
-    sections.setCrosshair(point);
+  /** Select the region the 3D brain draws at the crosshair. */
+  function selectAt() {
     failedPoint = null;
     const applied: Vec3 = [...sections.state.crosshair];
     const mine = ++request;
@@ -103,12 +105,30 @@ export function createMprDialog({ engine, select, showPlane }: MprDialogDeps) {
       },
     );
   }
+  function selectPoint(point: Vec3) {
+    invalidateLookup();
+    sections.setCrosshair(point);
+    selectAt();
+  }
 
   const along = (name: MprPlane, coordinate: number): Vec3 => {
     const point: [number, number, number] = [...sections.state.crosshair];
     point[AXES[name]] = coordinate;
     return point;
   };
+
+  /** Move the shared crosshair during a drag. Only the committed position selects a 3D solid. */
+  function moveTo(name: MprPlane, coordinate: number, preview = false) {
+    request++;
+    failedPoint = null;
+    schedule(`position-${name}`, () => {
+      previewPlane = preview ? name : null;
+      const point = along(name, coordinate);
+      if (sections.state.crosshair[AXES[name]] !== coordinate)
+        sections.setCrosshair(point, preview);
+      if (!preview) selectAt();
+    });
+  }
 
   function show(options: { instant: boolean }) {
     instant = options.instant;
@@ -134,6 +154,9 @@ export function createMprDialog({ engine, select, showPlane }: MprDialogDeps) {
     },
     get plane() {
       return plane;
+    },
+    get previewPlane() {
+      return previewPlane;
     },
     get width() {
       return width;
@@ -185,9 +208,10 @@ export function createMprDialog({ engine, select, showPlane }: MprDialogDeps) {
       invalidateLookup();
       sections.setCrosshair(point);
     },
-    /** A slider, coalesced to one move a frame. */
-    moveTo(name: MprPlane, coordinate: number) {
-      schedule(`position-${name}`, () => selectPoint(along(name, coordinate)));
+    moveTo,
+    /** Native range inputs can end at their starting value without firing change. */
+    finishDrag(name: MprPlane, coordinate: number) {
+      if (previewPlane === name || waiting.has(`position-${name}`)) moveTo(name, coordinate);
     },
     /** A click at a fraction of a panel's picture. */
     place(name: MprPlane, xFraction: number, yFraction: number) {

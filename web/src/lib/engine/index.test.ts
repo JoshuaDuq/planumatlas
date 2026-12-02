@@ -317,6 +317,18 @@ describe('the engine facade', () => {
     engine.dispose();
   });
 
+  it('publishes MRI crosshair moves without redrawing an uncut stage', async () => {
+    const engine = await boot();
+    const positions: number[] = [];
+    engine.on('change', ({ sections }) => positions.push(sections.crosshair[2]));
+    stage.outlined = [];
+    engine.sections.setCrosshair([0, 0, 1]);
+    engine.sections.setCrosshair([0, 0, 2]);
+    assert.deepEqual(positions, [1, 2]);
+    assert.equal(stage.outlined.length, 0);
+    engine.dispose();
+  });
+
   it('compiles a first Focus’s, T1 colour’s and Tracts tab’s programs at idle, drawing nothing new', async () => {
     const idle: (() => void)[] = [];
     vi.stubGlobal('requestIdleCallback', (callback: () => void) => idle.push(callback));

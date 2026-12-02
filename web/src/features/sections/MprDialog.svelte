@@ -247,7 +247,7 @@
 
   // Each plane redrawn only when its picture changes, from what it kept (SECT-38, mpr-plane-cache.ts).
   const planes = createPlaneCache({ engine: () => engine, fa: () => fa });
-  $effect(() => {
+  function drawPlanes(preview: MprPlane | null) {
     if (!reading) {
       planes.clear();
       return;
@@ -255,6 +255,7 @@
     planes.draw({
       display: reading.display,
       shown: visible,
+      preview,
       canvases,
       frames,
       sections: engineState.sections,
@@ -262,7 +263,8 @@
       tractsKey: tracts && tracts.key,
       faOpacity: faShown ? faOpacity : null,
     });
-  });
+  }
+  $effect(() => drawPlanes(mpr.previewPlane));
 
   // Opening says nothing (the region's name does); a later change of what is under the crosshair is
   // said once it has rested.
@@ -417,6 +419,7 @@
   }
 
   function save(plane: MprPlane) {
+    if (canvases[plane]!.width !== reading!.display.size) drawPlanes(null);
     const link = document.createElement('a');
     link.download = pngFileName(anatomy.subject, plane, crosshair[AXES[plane]]);
     link.href = annotatedCopy(canvases[plane]!, {
@@ -554,7 +557,10 @@
               step="1"
               value={crosshair[AXES[plane]]}
               aria-valuetext={millimetres(crosshair[AXES[plane]], lang)}
-              oninput={(event) => mpr.moveTo(plane, event.currentTarget.valueAsNumber)}
+              oninput={(event) => mpr.moveTo(plane, event.currentTarget.valueAsNumber, true)}
+              onchange={(event) => mpr.moveTo(plane, event.currentTarget.valueAsNumber)}
+              onpointerup={(event) => mpr.finishDrag(plane, event.currentTarget.valueAsNumber)}
+              onpointercancel={(event) => mpr.finishDrag(plane, event.currentTarget.valueAsNumber)}
             />
           </div>
           <IconButton

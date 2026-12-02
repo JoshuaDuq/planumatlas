@@ -594,15 +594,16 @@ export class BrainSections extends EventTarget {
     this.display.windowCenter = center;
     this.display.windowWidth = width;
     this.tissues.setWindow(center, width);
-    this.emit();
+    this.emit(this.active || this.model.state.surfaceColor === 'mri');
   }
 
   update(): void {
     if (!this.active) {
+      const hadCut = this.model.clippingPlanes.length > 0;
       this.group.visible = false;
-      this.model.setClippingPlanes([]);
+      if (hadCut) this.model.setClippingPlanes([]);
       this.state.status = this.jobStatus;
-      this.emit();
+      this.emit(hadCut);
       return;
     }
     const frame = this.frame,
@@ -634,10 +635,10 @@ export class BrainSections extends EventTarget {
   }
 
   /**
-   * A frame sampled at the display's size: all of its pixels but the MRI window, which `pixels` applies.
+   * A frame sampled at the requested size: all of its pixels but the MRI window, which `pixels` applies.
    * With a crop, only its pixels are sampled.
    */
-  slice(frame: Frame, crop?: SliceCrop): SliceSamples {
+  slice(frame: Frame, crop?: SliceCrop, size?: number): SliceSamples {
     const { volumes, display } = this;
     if (!volumes || !display) throw new Error('The linked MRI has not loaded.');
     const shown = this.shownAgreement;
@@ -653,7 +654,7 @@ export class BrainSections extends EventTarget {
         ...(this.shownSelection && { selection: this.shownSelection }),
       },
       frame,
-      { size: display.size, fieldOfView: display.fieldOfView, overlay: this.state.overlay },
+      { size: size ?? display.size, fieldOfView: display.fieldOfView, overlay: this.state.overlay },
       crop,
     );
   }
@@ -892,10 +893,11 @@ export class BrainSections extends EventTarget {
     this.emit();
   }
 
-  emit(): void {
+  emit(redrawStage = true): void {
     // The model owns display state; the plane is ours, so we report it there
     // rather than have visibility reach across for it.
     this.model.setCutState({ atlas: this.state.cutAtlas, active: this.active });
+    if (redrawStage) this.dispatchEvent(new Event('redraw'));
     this.dispatchEvent(new Event('change'));
     // The views loading and the cut atlas changing both come through here.
     void this.syncPaint();

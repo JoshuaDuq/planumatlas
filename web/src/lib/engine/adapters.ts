@@ -205,7 +205,10 @@ export function createEngineSections(
     load: () => sections.load(),
     prefetch,
     setMode: (mode) => sections.setMode(mode),
-    setCrosshair: (point) => sections.setCrosshair(point),
+    setCrosshair: (point, dragging) => {
+      sections.setCrosshair(point);
+      if (dragging && sections.active) markMotion();
+    },
     setOffset: (offset) => sections.setOffset(offset),
     setOffsetReady: (offset) => sections.setOffsetReady(offset).then(markMotion),
     setAngles: (tilt, azimuth) => sections.setAngles(tilt, azimuth),
@@ -219,7 +222,8 @@ export function createEngineSections(
       const { crosshair, mode, reverse } = sections.state;
       return planeFrame(stagedFrame(plane, crosshair, mode === plane && reverse));
     },
-    slice: (frame, crop) => sections.slice(frameOf(frame), crop) as unknown as PlaneSlice,
+    slice: (frame, crop, size) =>
+      sections.slice(frameOf(frame), crop, size) as unknown as PlaneSlice,
     pixels: (slice) => sections.pixels(slice as unknown as SliceSamples),
     sample: (point): VolumeSample => sections.sample(point),
     regionAt: (point) => drawnRegionAt(sections.model, sections.metadataUrl, point),

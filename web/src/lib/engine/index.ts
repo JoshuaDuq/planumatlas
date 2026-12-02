@@ -469,20 +469,27 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
       await scene.compile(samples);
     };
     const engineSections = createEngineSections(sections, prefetchCut, scene.markMotion);
-    const onChange = () => {
+    const redrawStage = () => {
       // A change can set the anatomy moving, which the frame loop steps.
       scene.invalidate();
       stage.invalidate();
       lesion.refresh();
       strokeSolids.refresh();
       refresh();
-      events.emit('change', { model: atlas.state, sections: engineSections.state });
     };
-    atlas.addEventListener('change', onChange);
-    sections.addEventListener('change', onChange);
+    const publishChange = () =>
+      events.emit('change', { model: atlas.state, sections: engineSections.state });
+    const onModelChange = () => {
+      redrawStage();
+      publishChange();
+    };
+    atlas.addEventListener('change', onModelChange);
+    sections.addEventListener('redraw', redrawStage);
+    sections.addEventListener('change', publishChange);
     cleanups.push(() => {
-      atlas.removeEventListener('change', onChange);
-      sections.removeEventListener('change', onChange);
+      atlas.removeEventListener('change', onModelChange);
+      sections.removeEventListener('redraw', redrawStage);
+      sections.removeEventListener('change', publishChange);
     });
     const onLoadError = (event: Event) =>
       events.emit('loadError', (event as CustomEvent<Error>).detail);

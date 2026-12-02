@@ -519,6 +519,42 @@ describe('display', () => {
 });
 
 describe('the pictures', () => {
+  test('a position drag moves the slice live and looks up the region once at the committed point', async () => {
+    await opened();
+    const lookup = vi.spyOn(engine.sections, 'regionAt');
+    const position = sliderElement('Axial position');
+    const sampled = calls('slice').length;
+    for (const value of [4, 7, 12]) {
+      position.value = String(value);
+      position.dispatchEvent(new Event('input', { bubbles: true }));
+      await frame();
+      expect(crosshair()).toEqual([0, 0, value]);
+      expect(canvas('axial').width).toBe(SIZE / 2);
+      expect(canvas('sagittal').width).toBe(SIZE);
+    }
+    expect(lookup).not.toHaveBeenCalled();
+    position.dispatchEvent(new Event('change', { bubbles: true }));
+    await frame();
+    expect(lookup).toHaveBeenCalledExactlyOnceWith([0, 0, 12]);
+    expect(canvas('axial').width).toBe(SIZE);
+    expect(calls('slice')).toHaveLength(sampled + 4);
+  });
+
+  test('releasing at the starting coordinate restores full resolution even without a change event', async () => {
+    await opened();
+    const position = sliderElement('Axial position');
+    for (const value of [5, 0]) {
+      position.value = String(value);
+      position.dispatchEvent(new Event('input', { bubbles: true }));
+      await frame();
+    }
+    expect(canvas('axial').width).toBe(SIZE / 2);
+    position.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+    await frame();
+    expect(canvas('axial').width).toBe(SIZE);
+    expect(crosshair()).toEqual([0, 0, 0]);
+  });
+
   test("draw the slice alone at the scan's resolution, and mark the crosshair over it at one screen pixel", async () => {
     await mount();
     engine.sections.setCrosshair([1, 1, 0]);
