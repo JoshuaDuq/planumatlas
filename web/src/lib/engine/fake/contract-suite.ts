@@ -81,12 +81,22 @@ async function bootWorld(create: () => Promise<Engine> | Engine) {
 type World = Awaited<ReturnType<typeof bootWorld>>;
 
 /** The part of the cut a case can change and a reader sees. */
-const cutOf = ({ mode, cutAtlas, crosshair, reverse, overlay, tilt, azimuth }: SectionsState) => ({
+const cutOf = ({
   mode,
   cutAtlas,
   crosshair,
   reverse,
   overlay,
+  colours,
+  tilt,
+  azimuth,
+}: SectionsState) => ({
+  mode,
+  cutAtlas,
+  crosshair,
+  reverse,
+  overlay,
+  colours,
   tilt,
   azimuth,
 });
@@ -115,7 +125,11 @@ async function restore(engine: Engine, opening: Opening) {
   if (cut.mode !== 'off') await sections.setMode('off');
   sections.setCrosshair(opening.cut.crosshair);
   sections.setAngles(opening.cut.tilt, opening.cut.azimuth);
-  sections.setDisplay({ reverse: opening.cut.reverse, overlay: opening.cut.overlay });
+  sections.setDisplay({
+    reverse: opening.cut.reverse,
+    overlay: opening.cut.overlay,
+    colours: opening.cut.colours,
+  });
   if (model.settings.atlas !== opening.settings.atlas) await model.setAtlas(opening.settings.atlas);
   if (model.settings.detail !== opening.settings.detail) {
     await model.setDetail(opening.settings.detail);
@@ -1288,7 +1302,12 @@ export function defineEngineContract(
           TypeError,
           'Section display options must be boolean.',
         );
-        assert.deepEqual([sections.state.reverse, sections.state.overlay], [false, false]);
+        const { reverse, overlay, colours } = sections.state;
+        assert.deepEqual(
+          [reverse, overlay, colours],
+          [false, false, true],
+          'the cut faces’ colours by default',
+        );
         sections.setDisplay({ reverse: true, overlay: true });
         sections.setDisplay({ overlay: false });
         assert.deepEqual([sections.state.reverse, sections.state.overlay], [true, false]);
@@ -1297,7 +1316,6 @@ export function defineEngineContract(
       it('draws one overlay at a time on the linked MRI: the segmentation or the cut faces’ colours', () => {
         const { sections } = world().engine;
         const shown = () => [sections.state.overlay, sections.state.colours];
-        assert.deepEqual(shown(), [false, false]);
         sections.setDisplay({ colours: true });
         assert.deepEqual(shown(), [false, true]);
         sections.setDisplay({ overlay: true });

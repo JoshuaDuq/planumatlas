@@ -693,6 +693,7 @@ test('a sample names the region the loaded cut atlas labels there, and none on a
 
 test("SLICE-41 the linked MRI draws the model's paint by the cut atlas's labels, loading them only once its views have, and names both", async () => {
   const { model, tissues, sections } = fixture();
+  sections.setDisplay({ colours: false });
   const metadata = {
     shape: [4, 4, 4],
     order: 'F',
@@ -753,6 +754,7 @@ test("SLICE-41 the linked MRI draws the model's paint by the cut atlas's labels,
 
 test("a paint whose labels fail to load is logged once, is not the cut's failure, and the next paint tries again", async () => {
   const { model, tissues, sections } = fixture();
+  sections.setDisplay({ colours: false });
   const error = vi.spyOn(console, 'error').mockImplementation(() => {});
   const metadata = {
     shape: [1, 1, 1],
@@ -798,6 +800,7 @@ test("a paint whose labels fail to load is logged once, is not the cut's failure
 
 test('SECT-47 the selection is drawn by the cut’s labels when they hold it, else by the grid that holds the regions it gathers', async () => {
   const { model, tissues, sections } = fixture();
+  sections.setDisplay({ colours: false });
   const metadata = {
     shape: [4, 4, 4],
     order: 'F',

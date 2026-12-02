@@ -23,6 +23,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Changed
 
+- **Linked MRI** opens with **Overlay** set to **3D view**, so the planes show the 3D cut faces' colours.
+  **Reset display** returns to it.
 - The brain appears a few tenths of a second sooner on a first visit: its lighting is prepared while
   the cortex downloads. Turning the brain or pointing at it while a region is outlined, choosing a
   region, typing in a search field and switching tabs each do less work.

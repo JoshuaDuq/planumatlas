@@ -254,8 +254,8 @@ export function createMprDialog({ engine, select, showPlane }: MprDialogDeps) {
       sections.setDisplay({ overlay: choice === 'segmentation', colours: choice === 'colours' });
     },
     /**
-     * The scan's own window, no overlay and the crosshair shown, at once: a move still waiting for its
-     * frame is dropped.
+     * The scan's own window, the 3D view's colours and the crosshair shown, at once: a move still waiting
+     * for its frame is dropped.
      */
     resetDisplay() {
       crosshairShown = true;
@@ -263,7 +263,7 @@ export function createMprDialog({ engine, select, showPlane }: MprDialogDeps) {
       waiting.delete('window');
       windowChange = null;
       sections.setWindow(center, width);
-      sections.setDisplay({ overlay: false, colours: false });
+      sections.setDisplay({ overlay: false, colours: true });
     },
     /** Hiding never downloads, so it cannot fail. */
     hideAgreement() {

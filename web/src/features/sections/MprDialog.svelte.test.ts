@@ -339,7 +339,7 @@ describe('the three planes', () => {
       'Save PNG, axial',
       'Window',
       'Level',
-      'None',
+      '3D view',
       'Crosshair',
       'Reset display',
     ]);
@@ -477,10 +477,11 @@ describe('display', () => {
     expect(engine.sections.display).toMatchObject({ windowWidth: 181, windowCenter: 89 });
   });
 
-  test('SECT-46 the overlay is none, the segmentation or the 3D view’s colours, one at a time, and each draws the planes again', async () => {
+  test('SECT-46 the overlay is the 3D view’s colours, the segmentation or none, one at a time, and each draws the planes again', async () => {
     await opened();
     const shown = () => [engine.sections.state.overlay, engine.sections.state.colours];
-    await expect.element(page.getByRole('radio', { name: 'None' })).toBeChecked();
+    await expect.element(page.getByRole('radio', { name: '3D view' })).toBeChecked();
+    expect(shown()).toEqual([false, true]);
     const sampled = calls('slice').length;
     await page.getByRole('radio', { name: 'Segmentation' }).click();
     expect(shown()).toEqual([true, false]);
@@ -503,18 +504,18 @@ describe('display', () => {
     await expect.poll(() => calls('slice').length).toBe(sampled + 6);
   });
 
-  test("Reset display returns Window and Level to the scan's window and clears the overlay", async () => {
+  test("Reset display returns Window and Level to the scan's window and the overlay to the 3D view's colours", async () => {
     await opened();
     engine.sections.setWindow(60, 40);
-    await page.getByRole('radio', { name: '3D view' }).click();
+    await page.getByRole('radio', { name: 'Segmentation' }).click();
     // A slider move still waiting for its frame does not undo the reset.
     mpr.setWindow({ width: 120 });
     await page.getByRole('button', { name: 'Reset display' }).click();
     await frame();
     await frame();
     expect(engine.sections.display).toMatchObject({ windowWidth: 180, windowCenter: 90 });
-    expect([engine.sections.state.overlay, engine.sections.state.colours]).toEqual([false, false]);
-    await expect.element(page.getByRole('radio', { name: 'None' })).toBeChecked();
+    expect([engine.sections.state.overlay, engine.sections.state.colours]).toEqual([false, true]);
+    await expect.element(page.getByRole('radio', { name: '3D view' })).toBeChecked();
     expect(sliderElement('Window').value).toBe('180');
     expect(sliderElement('Level').value).toBe('90');
   });
@@ -644,9 +645,10 @@ describe('the pictures', () => {
   });
 
   test('a plane is resampled only when its own slice changes', async () => {
+    engine.sections.setDisplay({ colours: false });
     await opened();
     await expect.poll(() => calls('slice').length).toBe(3);
-    // Without a paint, the cut's labels are not part of the picture.
+    // Without a paint or the 3D view's colours, the cut's labels are not part of the picture.
     await engine.model.setAtlas('julich');
     engine.sections.setDisplay({ reverse: true });
     await frame();

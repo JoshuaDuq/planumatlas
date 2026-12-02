@@ -121,7 +121,7 @@ export function createFakeSections({
     crosshair: [0, 0, 0],
     reverse: false,
     overlay: false,
-    colours: false,
+    colours: true,
     agreement: null,
     tilt: 30,
     azimuth: 30,

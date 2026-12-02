@@ -179,7 +179,7 @@ export class BrainSections extends EventTarget {
       crosshair: [0, 0, 0],
       reverse: false,
       overlay: false,
-      colours: false,
+      colours: true,
       agreement: null,
       paint: null,
       labels: null,
