@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { onTestFinished, test, vi } from 'vitest';
 import type { BufferAttribute } from 'three';
 import {
+  Box3,
   BoxGeometry,
   DoubleSide,
   Matrix4,
@@ -130,6 +131,19 @@ test('a cut draws the plane section instead of stencilling the whole solid', () 
     sections.intersect(new Raycaster(new Vector3(0.08, 0, 0.2), new Vector3(0, 0, -1))),
     null,
   );
+  sections.dispose();
+});
+
+test('a moved cut face is still picked where a box cached at the old plane would miss it', () => {
+  const { sections } = fixture();
+  sections.update(plane);
+  const [solid] = sections.solids as [Solid];
+  // The outline pass caches each drawn mesh's box through Box3.setFromObject.
+  new Box3().setFromObject(solid.cap);
+  sections.update(new Plane(new Vector3(0, 0, -1), -0.03));
+  // Crosses z = 0 at x = 0.07, outside the old face, and z = -0.03 at x = 0.04, inside the new one.
+  const ray = new Raycaster(new Vector3(0.27, 0, 0.2), new Vector3(-1, 0, -1).normalize());
+  assert.ok(sections.intersect(ray));
   sections.dispose();
 });
 
