@@ -7,6 +7,7 @@ import { cdp, page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
 import manifest from '../../../test/fixtures/cdmd-manifest.json' with { type: 'json' };
 import { createFakeEngine } from '../../lib/engine/fake.ts';
+import { SETTLE_MS } from '../../lib/engine/render/quality.ts';
 import type { FakeEngine } from '../../lib/engine/fake.ts';
 import { createEngineSync } from '../../lib/state/engine-sync.svelte.ts';
 import type { Language, Manifest } from '../../lib/types/index.ts';
@@ -45,6 +46,7 @@ beforeEach(async () => {
   announced = [];
 });
 afterEach(async () => {
+  vi.useRealTimers();
   if (document.fullscreenElement) await document.exitFullscreen();
   mpr.dispose();
   watcher?.disconnect();
@@ -519,8 +521,14 @@ describe('display', () => {
 });
 
 describe('the pictures', () => {
-  test('a position drag moves the slice live and looks up the region once at the committed point', async () => {
+  /** Opened with timeouts held, so a drag pauses only when the test advances them. */
+  async function openedForDrag() {
     await opened();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  }
+
+  test('a position drag moves the slice live and looks up the region once at the committed point', async () => {
+    await openedForDrag();
     const lookup = vi.spyOn(engine.sections, 'regionAt');
     const position = sliderElement('Axial position');
     const sampled = calls('slice').length;
@@ -541,7 +549,7 @@ describe('the pictures', () => {
   });
 
   test('releasing at the starting coordinate restores full resolution even without a change event', async () => {
-    await opened();
+    await openedForDrag();
     const position = sliderElement('Axial position');
     for (const value of [5, 0]) {
       position.value = String(value);
@@ -553,6 +561,27 @@ describe('the pictures', () => {
     await frame();
     expect(canvas('axial').width).toBe(SIZE);
     expect(crosshair()).toEqual([0, 0, 0]);
+  });
+
+  test('a drag paused for SETTLE_MS draws at full resolution, and the release still selects', async () => {
+    await openedForDrag();
+    const lookup = vi.spyOn(engine.sections, 'regionAt');
+    const position = sliderElement('Axial position');
+    for (const value of [5, 0]) {
+      position.value = String(value);
+      position.dispatchEvent(new Event('input', { bubbles: true }));
+      await frame();
+    }
+    vi.advanceTimersByTime(SETTLE_MS - 1);
+    await frame();
+    expect(canvas('axial').width).toBe(SIZE / 2);
+    vi.advanceTimersByTime(1);
+    await frame();
+    expect(canvas('axial').width).toBe(SIZE);
+    expect(lookup).not.toHaveBeenCalled();
+    position.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+    await frame();
+    expect(lookup).toHaveBeenCalledExactlyOnceWith([0, 0, 0]);
   });
 
   test("draw the slice alone at the scan's resolution, and mark the crosshair over it at one screen pixel", async () => {

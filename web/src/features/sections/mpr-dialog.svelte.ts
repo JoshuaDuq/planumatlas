@@ -5,6 +5,7 @@
  * `showMri`, `openPreparedPlane`, `closeMpr` and `mprOpen` ports, and mounts `MprDialog` with it.
  */
 import type { EngineSections, MprPlane, Vec3 } from '../../lib/engine/api.ts';
+import { SETTLE_MS } from '../../lib/engine/render/quality.ts';
 import { AXES, COORDINATE_LIMIT, PLANES, pointOnPlane } from './mpr-geometry.ts';
 
 export interface MprDialogDeps {
@@ -50,7 +51,11 @@ export function createMprDialog({ engine, select, showPlane }: MprDialogDeps) {
   let instant = $state(false);
   // The plane a compact view shows; the crosshair stays linked across all three.
   let plane = $state<MprPlane>('axial');
+  // The plane drawn at half resolution: its slider is held and moved within SETTLE_MS.
   let previewPlane = $state<MprPlane | null>(null);
+  // The plane whose slider is held, paused or not.
+  let dragging: MprPlane | null = null;
+  let settle: ReturnType<typeof setTimeout> | undefined;
   // The dock's width the reader dragged it to, in CSS pixels; null keeps the layout's own.
   let width = $state<number | null>(null);
   // Three planes through the crosshair, or serial sections of `plane`.
@@ -78,8 +83,9 @@ export function createMprDialog({ engine, select, showPlane }: MprDialogDeps) {
   const samePoint = (a: Vec3, b: Vec3) => a.every((value, axis) => value === b[axis]);
   function invalidateLookup() {
     request++;
+    clearTimeout(settle);
     failedPoint = null;
-    previewPlane = null;
+    previewPlane = dragging = null;
     for (const plane of PLANES) waiting.delete(`position-${plane}`);
   }
 
@@ -122,7 +128,9 @@ export function createMprDialog({ engine, select, showPlane }: MprDialogDeps) {
     request++;
     failedPoint = null;
     schedule(`position-${name}`, () => {
-      previewPlane = preview ? name : null;
+      clearTimeout(settle);
+      previewPlane = dragging = preview ? name : null;
+      if (preview) settle = setTimeout(() => (previewPlane = null), SETTLE_MS);
       const point = along(name, coordinate);
       if (sections.state.crosshair[AXES[name]] !== coordinate)
         sections.setCrosshair(point, preview);
@@ -211,7 +219,7 @@ export function createMprDialog({ engine, select, showPlane }: MprDialogDeps) {
     moveTo,
     /** Native range inputs can end at their starting value without firing change. */
     finishDrag(name: MprPlane, coordinate: number) {
-      if (previewPlane === name || waiting.has(`position-${name}`)) moveTo(name, coordinate);
+      if (dragging === name || waiting.has(`position-${name}`)) moveTo(name, coordinate);
     },
     /** A click at a fraction of a panel's picture. */
     place(name: MprPlane, xFraction: number, yFraction: number) {

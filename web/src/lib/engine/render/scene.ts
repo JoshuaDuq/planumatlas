@@ -9,10 +9,9 @@ import type { FitScale } from './camera-views.ts';
 import { createCameraMotion } from './camera-motion.ts';
 import { outline, themeOutlines, warmOutlines } from './outline-passes.ts';
 import { createRenderer } from './renderer.ts';
+import { SETTLE_MS } from './quality.ts';
 import type { SnapshotOptions } from '../../types/index.ts';
 
-// How long a camera moved by a gesture must rest before the full-resolution frame is drawn.
-const SETTLE_MS = 150;
 // A frame at rest drawn this long after the last one has the GPU to itself, so its time is its own.
 const QUIET_MS = 100;
 /** Under reduced motion a change of view is a dissolve this long, in milliseconds. */
