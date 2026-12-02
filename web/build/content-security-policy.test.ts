@@ -81,7 +81,7 @@ describe('the page policy the build writes', () => {
     ).toEqual(['a()', 'c()']);
   });
 
-  it('BUILD-16 allows the site itself, the feedback relay and the analytics beacon, and nothing by wildcard', () => {
+  it("BUILD-16 allows the site itself, the feedback relay, the analytics beacon and GitHub's API, and nothing by wildcard", () => {
     const policy = directives(transform(page('')));
     expect([...policy.keys()]).toEqual([
       'default-src',
@@ -93,7 +93,12 @@ describe('the page policy the build writes', () => {
       'form-action',
     ]);
     expect(policy.get('default-src')).toEqual(["'self'"]);
-    expect(policy.get('connect-src')).toEqual(["'self'", new URL(RELAY).origin, ANALYTICS_REPORT]);
+    expect(policy.get('connect-src')).toEqual([
+      "'self'",
+      new URL(RELAY).origin,
+      ANALYTICS_REPORT,
+      'https://api.github.com',
+    ]);
     expect(policy.get('object-src')).toEqual(["'none'"]);
     expect(policy.get('base-uri')).toEqual(["'none'"]);
     expect(policy.get('form-action')).toEqual(["'none'"]);

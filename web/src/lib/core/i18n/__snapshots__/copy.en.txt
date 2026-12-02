@@ -1603,6 +1603,11 @@
   "methodsPage": "Method and limits",
   "aboutData": "About this data",
   "source": "Source code on GitHub",
+  "star": "Star Planum on GitHub",
+  "stars": [
+   "[\"Alpha\"] → \"Alpha stars\"",
+   "[\"\"] → \" stars\""
+  ],
   "notApplied": [
    "[\"Alpha\"] → \"Not applied from this link: Alpha.\"",
    "[\"\"] → \"Not applied from this link: .\""

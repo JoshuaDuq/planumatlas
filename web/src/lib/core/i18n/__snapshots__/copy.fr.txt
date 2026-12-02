@@ -1603,6 +1603,11 @@
   "methodsPage": "Méthode et limites (en anglais)",
   "aboutData": "À propos de ces données",
   "source": "Code source sur GitHub",
+  "star": "Mettre une étoile à Planum sur GitHub",
+  "stars": [
+   "[\"Alpha\"] → \"Alpha étoiles\"",
+   "[\"\"] → \" étoile\""
+  ],
   "notApplied": [
    "[\"Alpha\"] → \"Éléments du lien non appliqués<NNBSP>: Alpha.\"",
    "[\"\"] → \"Éléments du lien non appliqués<NNBSP>: .\""

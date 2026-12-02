@@ -17,6 +17,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - **Circuits** has two new tours: the posterior inferior longitudinal fasciculus's input to left
   occipitotemporal reading cortex, whose second landmark draws the left inferior longitudinal fasciculus,
   and the projection between the primary auditory cortices across the corpus callosum.
+- The masthead's GitHub link shows the repository's star count, read from GitHub at most once an hour.
+  Its tooltip reads **Star Planum on GitHub**.
 - **Deficits** has 177 profiles, 477 findings and 1,286 references, up from 149, 271 and 472, among them
   optic aphasia, heautoscopy, autotopagnosia, symptomatic palatal tremor, ocular bobbing, Foix–Chavany–Marie
   syndrome and acquired central hypoventilation.

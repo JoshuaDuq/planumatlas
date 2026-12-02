@@ -7,6 +7,8 @@ export const en = {
   // The disclosure that says what a tab or tool shows, where its data come from and its caution.
   aboutData: 'About this data',
   source: 'Source code on GitHub',
+  star: 'Star Planum on GitHub',
+  stars: (count: number) => `${count.toLocaleString('en')} ${count === 1 ? 'star' : 'stars'}`,
   notApplied: (fields: string) => `Not applied from this link: ${fields}.`,
   fields: {
     anatomy: 'subject',
@@ -63,6 +65,8 @@ export const fr: typeof en = {
   methodsPage: 'Méthode et limites (en anglais)',
   aboutData: 'À propos de ces données',
   source: 'Code source sur GitHub',
+  star: 'Mettre une étoile à Planum sur GitHub',
+  stars: (count: number) => `${count.toLocaleString('fr')} ${count < 2 ? 'étoile' : 'étoiles'}`,
   notApplied: (fields: string) => `Éléments du lien non appliqués : ${fields}.`,
   fields: {
     anatomy: 'sujet',

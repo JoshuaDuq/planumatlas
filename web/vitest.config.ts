@@ -38,6 +38,7 @@ export default defineConfig({
         test: {
           name: 'browser',
           include: ['src/**/*.svelte.test.ts'],
+          setupFiles: ['test/browser-setup.ts'],
           browser: {
             enabled: true,
             headless: true,

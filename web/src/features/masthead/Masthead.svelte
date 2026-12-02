@@ -1,7 +1,7 @@
 <!--
   The masthead (index.html:96-153, viewer/ui/chrome/header.js:96-243, styles/masthead.css:1-70,
   308-364, 365-452): the skip link, the brand, the data group H3 supplies as `data`, then
-  Full screen, Save image, Share, the GitHub link, Contact and the ⋯ settings panel. Full screen and Save image only
+  Full screen, Save image, Share, the GitHub link with its star count, Contact and the ⋯ settings panel. Full screen and Save image only
   emit; G6 owns what they do. Save image and Share are menus (APG Disclosure, as ⋯ is): Save image
   offers 2× and 3× and Copy image, Share copies the address, whose hash holds the whole view, or
   the frame a course page pastes. The page mounts one Tooltip (U5) for the `data-tooltip` triggers.
@@ -19,6 +19,7 @@
   import Dialog from '../../lib/ui/Dialog.svelte';
   import ContactMenu from './ContactMenu.svelte';
   import SettingsMenu from './SettingsMenu.svelte';
+  import { starCount } from './stars.ts';
 
   interface Props {
     lang: Language;
@@ -106,6 +107,16 @@
   const link = $derived(t(lang, 'link'));
   const fullscreenLabel = $derived(fullscreen ? viewport.exitFullscreen : viewport.fullscreen);
   const canSaveImage = $derived(ready && snapshotReady);
+
+  // Asked once the anatomy is on screen, so it never competes with the first download.
+  let stars = $state<number | null>(null);
+  let starsAsked = false;
+  $effect(() => {
+    if (!ready || starsAsked) return;
+    starsAsked = true;
+    void starCount().then((count) => (stars = count));
+  });
+  const starLabel = $derived(stars === null ? link.star : `${link.star}, ${link.stars(stars)}`);
 
   $effect(() => {
     document.documentElement.dataset.singleKeys = singleKeys ? 'on' : 'off';
@@ -259,11 +270,14 @@
       href={SOURCE_HREF}
       target="_blank"
       rel="noreferrer"
-      aria-label="{link.source} {link.newTab}"
-      data-tooltip={link.source}
+      aria-label="{starLabel} {link.newTab}"
+      data-tooltip={link.star}
       {...{ [OWN_KEYS_ATTRIBUTE]: '' }}
     >
       {@render iconGraphic('github')}
+      <span class="stars">
+        {@render iconGraphic('star')}{#if stars !== null}{stars.toLocaleString(lang)}{/if}
+      </span>
     </a>
     <ContactMenu {lang} />
     <SettingsMenu
@@ -370,15 +384,19 @@
       letter-spacing: -0.02em;
       white-space: nowrap;
     }
+    /* The GitHub mark, a rule, then the star and its count: one outlined control. */
     .source-link {
       display: inline-flex;
       flex: none;
       align-items: center;
-      justify-content: center;
-      width: var(--control-height);
+      gap: var(--space-2);
+      box-sizing: border-box;
       height: var(--control-height);
+      padding: 0 var(--space-2);
+      border: 1px solid var(--border-subtle);
       border-radius: var(--radius-control);
       color: var(--text-secondary);
+      text-decoration: none;
       transition:
         background-color var(--ui-transition) var(--ease-ui),
         color var(--ui-transition) var(--ease-ui);
@@ -387,6 +405,16 @@
     .source-link :global(.control-icon) {
       width: var(--icon-size);
       height: var(--icon-size);
+    }
+    .stars {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      padding-left: var(--space-2);
+      border-left: 1px solid var(--border-subtle);
+      font-size: var(--text-caption);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
     }
     @media (hover: hover) and (pointer: fine) {
       .source-link:hover {

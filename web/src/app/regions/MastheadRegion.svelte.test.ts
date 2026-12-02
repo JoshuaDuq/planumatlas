@@ -8,6 +8,7 @@ import { tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
 import { domainName } from '../../lib/core/catalog/neuropsych-domains.ts';
 import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
 import { ASSET_BASE } from '../../../build/site.ts';
+import { RELAY } from '../../features/colophon/feedback.ts';
 import * as snapshot from '../../features/snapshot/snapshot.ts';
 import * as citations from '../../lib/core/panels/citations.ts';
 import { createShell, expectAxeCleanFitted, manifest } from './shell-test-support.ts';
@@ -100,7 +101,7 @@ describe('what the masthead region holds', () => {
     expect(names.slice(-5)).toEqual([
       'Save image (PNG)',
       'Share this view',
-      'Source code on GitHub (opens in a new tab)',
+      'Star Planum on GitHub (opens in a new tab)',
       'Contact',
       'More settings',
     ]);
@@ -552,7 +553,9 @@ describe('the dialogs', () => {
       .poll(() => dialog.querySelector('.feedback-said')?.textContent)
       .toBe('Thank you, your feedback was sent.');
     expect(document.activeElement).toBe(dialog.querySelector('.feedback-said'));
-    expect(JSON.parse(fetch.mock.calls[0]![1]!.body as string).view).toBe(location.href);
+    // The masthead's star count asks GitHub through the same spy once the anatomy is up.
+    const [, sent] = fetch.mock.calls.find(([url]) => url === RELAY)!;
+    expect(JSON.parse(sent!.body as string).view).toBe(location.href);
     await userEvent.keyboard('{Escape}');
     await vi.waitFor(() => expect(dialog.open).toBe(false));
     await vi.waitFor(() => expect(document.activeElement).toBe(button('More settings').element()));

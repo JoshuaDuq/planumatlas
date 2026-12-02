@@ -24,6 +24,9 @@ export function methodsHref(page?: MethodsPage): string {
 /** The source repository, linked from the masthead and, on phones, the ⋯ panel. */
 export const SOURCE_HREF = 'https://github.com/JoshuaDuq/planumatlas';
 
+/** GitHub's REST record of the repository, read for the masthead's star count. */
+export const REPOSITORY_API = 'https://api.github.com/repos/JoshuaDuq/planumatlas';
+
 /** The maintainer's address, offered by the masthead's Contact and when a feedback send fails. */
 export const CONTACT_ADDRESS = 'joshua.duquette.1@ulaval.ca';
 

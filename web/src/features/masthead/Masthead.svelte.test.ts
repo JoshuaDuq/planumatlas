@@ -3,13 +3,15 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
+import { PREF_KEYS } from '../../lib/state/prefs.ts';
 import { expectAxeClean, expectAxeCleanOnce, withMedia } from '../../lib/ui/a11y-test-support.ts';
 import Fixture from './masthead-test-support.svelte';
 
 const button = (name: string) => page.getByRole('button', { name, exact: true });
 const radio = (name: string) => page.getByRole('radio', { name, exact: true });
 const el = (locator: { element(): Element }) => locator.element() as HTMLElement;
-const SOURCE = 'Source code on GitHub (opens in a new tab)';
+// test/browser-setup.ts keeps GitHub unreachable, so the star count is unknown unless a test gives one.
+const STAR = 'Star Planum on GitHub (opens in a new tab)';
 const more = () => button('More settings');
 const panelOpen = () => el(more()).getAttribute('aria-expanded') === 'true';
 const announced = () => document.getElementById('announcer')!.textContent;
@@ -504,12 +506,13 @@ describe('Masthead', () => {
 
   test('the GitHub link, before ⋯, opens the repository in a new tab', async () => {
     await render(Fixture);
-    const source = page.getByRole('link', { name: SOURCE }).element() as HTMLAnchorElement;
+    const source = page.getByRole('link', { name: STAR }).element() as HTMLAnchorElement;
     expect(source.closest('.masthead-end')).not.toBeNull();
     expect(source.href).toBe('https://github.com/JoshuaDuq/planumatlas');
     expect(source.target).toBe('_blank');
     expect(source.rel).toBe('noreferrer');
-    expect(source.dataset.tooltip).toBe('Source code on GitHub');
+    expect(source.dataset.tooltip).toBe('Star Planum on GitHub');
+    expect(source.textContent!.trim()).toBe('');
     el(button('Share this view')).focus();
     await userEvent.keyboard('{Tab}');
     expect(document.activeElement).toBe(source);
@@ -517,6 +520,26 @@ describe('Masthead', () => {
     expect(document.activeElement).toBe(el(button('Contact')));
     await userEvent.keyboard('{Tab}');
     expect(document.activeElement).toBe(el(more()));
+  });
+
+  test('the GitHub link asks for the star count once the anatomy is on screen, and is named with it', async () => {
+    localStorage.removeItem(PREF_KEYS.stars);
+    const fetch = vi.fn(async () => Response.json({ stargazers_count: 1234 }));
+    vi.stubGlobal('fetch', fetch);
+    try {
+      const { rerender } = await render(Fixture, { ready: false });
+      expect(fetch).not.toHaveBeenCalled();
+      await rerender({ ready: true });
+      const star = page.getByRole('link', {
+        name: 'Star Planum on GitHub, 1,234 stars (opens in a new tab)',
+      });
+      await expect.element(star).toHaveTextContent('1,234');
+      expect(fetch).toHaveBeenCalledOnce();
+      await expectAxeClean();
+    } finally {
+      vi.unstubAllGlobals();
+      localStorage.removeItem(PREF_KEYS.stars);
+    }
   });
 
   test('Contact offers the maintainer’s address to copy and to write to', async () => {
@@ -600,8 +623,8 @@ describe('Masthead', () => {
         'Source code on GitHub (opens in a new tab)',
         'Start over',
       ]);
-      // The masthead's own button is display:none, so only the menu item is in the tree.
-      const sources = page.getByRole('link', { name: SOURCE }).elements();
+      // The masthead's own link is display:none, so only the menu item is in the tree.
+      const sources = page.getByRole('link', { name: /GitHub/ }).elements();
       expect(sources).toHaveLength(1);
       expect(sources[0]!.closest('.settings-menu')).not.toBeNull();
       expect(page.getByRole('button', { name: 'Contact' }).elements()).toHaveLength(0);
