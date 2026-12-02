@@ -139,7 +139,7 @@
    "bodyMap": "Ouverture de la carte du corps…",
    "languageNetwork": "Ouverture du réseau du langage…"
   },
-  "mriNote": "À l’ouverture de l’IRM liée, le réticule se trouve dans le repère, près de son centroïde. Les étiquettes IRM peuvent utiliser un autre atlas.",
+  "mriNote": "À l’ouverture de l’IRM liée, le réticule se trouve dans le repère, près de son centroïde, et les coupes prennent les couleurs de la vue 3D. Les étiquettes IRM peuvent utiliser un autre atlas.",
   "streamlines": [
    "[\"Alpha\",\"\"] → \"Trajectoires<NNBSP>: Alpha, \"",
    "[\"\",\"Alpha\"] → \"Trajectoires<NNBSP>: , Alpha\""

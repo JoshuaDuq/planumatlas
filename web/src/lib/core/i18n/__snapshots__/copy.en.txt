@@ -139,7 +139,7 @@
    "bodyMap": "Opening the body map…",
    "languageNetwork": "Opening the language network…"
   },
-  "mriNote": "The linked MRI opens at a point in the landmark near its centroid. MRI labels can use a different atlas.",
+  "mriNote": "The linked MRI opens at a point in the landmark near its centroid, in the 3D view’s colours. MRI labels can use a different atlas.",
   "streamlines": [
    "[\"Alpha\",\"\"] → \"Streamlines: Alpha, \"",
    "[\"\",\"Alpha\"] → \"Streamlines: , Alpha\""

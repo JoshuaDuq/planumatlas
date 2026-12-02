@@ -72,7 +72,7 @@ describe('preparing the MRI', () => {
     await prepareCircuitMri(model, sections, { region: 'test', plane: 'coronal' });
     assert.deepEqual(calls, [
       ['crosshair', [12, -8, 4]],
-      ['display', { reverse: false, overlay: true }],
+      ['display', { reverse: false, overlay: false, colours: true }],
       ['mode', 'coronal'],
     ]);
   });
