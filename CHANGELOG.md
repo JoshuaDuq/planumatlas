@@ -24,6 +24,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   syndrome and acquired central hypoventilation.
 - **Feedback** can include device details: the browser, graphics card, WebGL 2 limits and window size.
   They are shown in the form before sending, and sent only when ticked.
+- Planum opens without a network after a first visit, with every view whose data was already
+  downloaded. Browsers offer to install it as an app.
 
 ### Changed
 

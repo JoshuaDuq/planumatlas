@@ -14,6 +14,7 @@ describe('the service worker', () => {
       base: '/neuroatlas/',
       files: Object.fromEntries(paths.map((path) => [path, versionOf(bodyOf(path))])),
       gunzipped: {},
+      shell: ['assets/index-abc.js', 'assets/three-def.js'],
     };
   }
 
@@ -62,6 +63,8 @@ describe('the service worker', () => {
       addEventListener: (type: string, handler: Handler) => listeners.set(type, handler),
       skipped: false,
       claimed: false,
+      /** Off, every fetch fails as a browser's does without a network. */
+      online: true,
       skipWaiting: () => {
         self.skipped = true;
       },
@@ -73,6 +76,7 @@ describe('the service worker', () => {
     };
     const fetchStub = async (url: string | { url: string }, options?: RequestInit) => {
       const address = typeof url === 'string' ? url : url.url;
+      if (!self.online) throw new TypeError('Failed to fetch');
       fetched.push(address);
       fetchOptions.push(options);
       if (url instanceof Request) fetchedRequests.push(url);
@@ -116,6 +120,13 @@ describe('the service worker', () => {
       });
       await Promise.all(lifetime);
     };
+    const install = async () => {
+      let finished: Promise<unknown> | undefined;
+      listeners.get('install')!({
+        waitUntil: (promise: Promise<unknown>) => (finished = promise),
+      });
+      await finished;
+    };
     const activate = async () => {
       let finished: Promise<unknown> | undefined;
       listeners.get('activate')!({
@@ -133,6 +144,7 @@ describe('the service worker', () => {
       responses,
       request,
       handOver,
+      install,
       activate,
       published,
     };
@@ -229,8 +241,70 @@ describe('the service worker', () => {
 
   it('SW-07 takes over immediately rather than waiting for every tab to close', async () => {
     const worker = await bootWorker();
-    worker.listeners.get('install')!({});
+    await worker.install();
     expect(worker.self.skipped).toBe(true);
+  });
+
+  describe('SW-13 the page and build files stored at install', () => {
+    const page = `${ORIGIN}/neuroatlas/`;
+    const builtFiles = (worker: Worker) => [...(worker.storage.get('planum-assets')?.keys() ?? [])];
+    const offline = (worker: Worker) => {
+      worker.self.online = false;
+    };
+
+    it('are this deploy’s page, revalidated, and every build file', async () => {
+      const worker = await bootWorker();
+      await worker.install();
+      expect(builtFiles(worker).sort()).toEqual([
+        '/neuroatlas/assets/index-abc.js',
+        '/neuroatlas/assets/three-def.js',
+      ]);
+      expect(worker.fetchOptions[worker.fetched.indexOf('/neuroatlas/')]?.cache).toBe('no-cache');
+      expect([...worker.storage.get('planum-page')!.keys()]).toEqual(['/neuroatlas/']);
+    });
+
+    it('open the app without a network, and nothing else', async () => {
+      const worker = await bootWorker();
+      await worker.install();
+      offline(worker);
+      for (const url of [page, `${page}index.html`, `${page}?lang=fr`]) {
+        const answer = await worker.request(url, 'GET', 'navigate');
+        expect(await answer!.text(), url).toBe(bodyOf(''));
+      }
+      await expect(worker.request(`${page}docs/index.html`, 'GET', 'navigate')).rejects.toThrow();
+      const script = await worker.request(`${page}assets/index-abc.js`);
+      expect(await script!.text()).toBe(bodyOf('assets/index-abc.js'));
+    });
+
+    it('never answer a navigation while the network does', async () => {
+      const worker = await bootWorker();
+      await worker.install();
+      worker.responses.set('', { status: 200, body: 'the deploy now' });
+      const answer = await worker.request(page, 'GET', 'navigate');
+      expect(await answer!.text()).toBe('the deploy now');
+    });
+
+    it('fail the install on a file that does not arrive whole, storing no page', async () => {
+      const worker = await bootWorker();
+      worker.responses.set('assets/three-def.js', { status: 404, body: 'gone' });
+      await expect(worker.install()).rejects.toThrow(
+        '/neuroatlas/assets/three-def.js answered 404',
+      );
+      expect(worker.storage.has('planum-page')).toBe(false);
+    });
+
+    it('stamp a build file stored earlier again, so pruning keeps the current build', async () => {
+      const worker = await bootWorker();
+      let now = 0;
+      vi.spyOn(Date, 'now').mockImplementation(() => (now += 1000));
+      await worker.request(`${page}assets/index-abc.js`);
+      await worker.install();
+      const stamp = (key: string) =>
+        Number(worker.storage.get('planum-assets')!.get(key)!.headers.get('x-planum-stored'));
+      expect(stamp('/neuroatlas/assets/index-abc.js')).toBeGreaterThan(1000);
+      // Already held: taken from storage, not fetched again.
+      expect(worker.fetched.filter((url) => url.endsWith('index-abc.js'))).toHaveLength(1);
+    });
   });
 
   it('SW-08 revalidates when filling the cache instead of trusting the HTTP cache', async () => {
@@ -344,13 +418,13 @@ describe('the service worker', () => {
       }
     });
 
-    it('are kept to the 100 stored last, trimmed at each page load', async () => {
+    it('are kept to the 160 stored last, trimmed at each page load', async () => {
       const worker = await bootWorker();
       let now = 0;
       vi.spyOn(Date, 'now').mockImplementation(() => (now += 1000));
-      const names = Array.from({ length: 102 }, (_, index) => `assets/chunk-${index}.js`);
+      const names = Array.from({ length: 162 }, (_, index) => `assets/chunk-${index}.js`);
       for (const name of names) await worker.request(`${ORIGIN}/neuroatlas/${name}`);
-      expect(builtFiles(worker)).toHaveLength(102);
+      expect(builtFiles(worker)).toHaveLength(162);
       await worker.request(`${ORIGIN}/neuroatlas/`, 'GET', 'navigate');
       expect(builtFiles(worker).sort()).toEqual(
         names
