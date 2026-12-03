@@ -1,5 +1,6 @@
 import { encodeCsv } from '../csv.ts';
 import { SLIGHT_SHARE } from '../lesion/findings.ts';
+import type { Probability } from './julich-probabilities.ts';
 
 type Shares = ReadonlyMap<string, { inside: number; whole: number }>;
 
@@ -72,10 +73,14 @@ export function flattened(prefix: string, value: unknown): [string, unknown][] {
   return Object.entries(value).flatMap(([key, inner]) => flattened(`${prefix}.${key}`, inner));
 }
 
-/** The report as a table: what was entered and how it was placed, then every share of the sphere. */
+/**
+ * The report as a table: what was entered and how it was placed, every share of the sphere, then
+ * each Julich-Brain area's probability at the coordinate, in Julich-Brain's own names.
+ */
 export function coordinateCsv(
   metadata: readonly (readonly [string, unknown])[],
   shares: readonly { atlas: string; id: string; name: string; share: number }[],
+  probabilities: readonly Probability[],
 ): string {
   return encodeCsv([
     ...metadata.map(([item, value]) => ({ item, atlas: '', region_id: '', region: '', value })),
@@ -85,6 +90,13 @@ export function coordinateCsv(
       region_id: id,
       region: name,
       value: share,
+    })),
+    ...probabilities.map(({ area, probability }) => ({
+      item: 'probability_at_coordinate',
+      atlas: 'julich-brain',
+      region_id: '',
+      region: `${area.name}, ${area.hemisphere}`,
+      value: probability,
     })),
   ]);
 }

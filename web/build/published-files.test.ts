@@ -194,6 +194,23 @@ describe('the dev server watcher', () => {
     }
   });
 
+  it('BUILD-16 leaves the Julich-Brain probabilities every anatomy shares to that chunk', () => {
+    const path = 'models/mni152nlin2009casym/julich-probabilities.json';
+    mkdirSync(resolve(fixture, 'models/mni152nlin2009casym'), { recursive: true });
+    writeFileSync(resolve(fixture, path), '{}');
+    try {
+      const { plugin, server } = startServer();
+      server.watcher.emit('all', 'add', resolve(publicDirectory, path));
+      const elsewhere = JSON.parse(
+        (hook(plugin, 'load')(elsewhereModule) as string).replace(/^export default |;$/g, ''),
+      ) as Record<string, unknown>;
+      expect(Object.keys(elsewhere).sort()).toEqual([FIXTURE_GZ.path, path].sort());
+      expect(loadedFiles(plugin)).not.toHaveProperty(path);
+    } finally {
+      rmSync(resolve(fixture, 'models/mni152nlin2009casym'), { recursive: true, force: true });
+    }
+  });
+
   it('BUILD-16 leaves every tract dataset to that chunk too, the default anatomy’s included', () => {
     const path = 'diffusion/mni152-hcp1065/af.left.trk.gz';
     mkdirSync(resolve(fixture, 'diffusion/mni152-hcp1065'), { recursive: true });

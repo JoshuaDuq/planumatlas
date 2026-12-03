@@ -8,6 +8,10 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Added
 
+- A published coordinate's report lists **Julich-Brain probabilities** at the coordinate itself, after
+  the sphere's shares: each cytoarchitectonic area at least 10% probable there, from Julich-Brain 3.1's
+  MNI152 probability maps, with its side. Gap maps read "not yet mapped". The values are the same on
+  both brains. A coordinate given in SPM12's space has none. **Download CSV** includes them.
 - **Colour** has a new option, **Yeo 17 networks**, on every cortical atlas of both brains. It colours
   the cortex and the cut faces by Yeo's 17-network solution, read through the same Schaefer parcels as
   the seven. The key names the 17 networks, the pointer names the network of a parcel that lies whole

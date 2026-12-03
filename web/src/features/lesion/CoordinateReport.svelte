@@ -1,8 +1,9 @@
 <!--
   A published coordinate's report, Anatomy's detail while its sphere is placed and no region is
   selected. It says what was entered and where registration carried it on this brain, then what lies
-  within the sphere as shares of the sphere, never one parcel as the coordinate's label. A coordinate
-  is usually an activation peak, so no function, deficit or finding is attached to it.
+  within the sphere as shares of the sphere, never one parcel as the coordinate's label, and last
+  Julich-Brain's probabilities at the coordinate itself. A coordinate is usually an activation peak,
+  so no function, deficit or finding is attached to it.
 -->
 <script lang="ts">
   import '../inspector/inspector.css';
@@ -15,12 +16,13 @@
     sphereShares,
   } from '../../lib/core/coordinates/report.ts';
   import type { ShareRow, SphereShares } from '../../lib/core/coordinates/report.ts';
+  import { loadJulichField } from '../../lib/core/coordinates/julich-probabilities.ts';
   import { UNSTATED, nativeSpace, readIn } from '../../lib/core/coordinates/spaces.ts';
   import { decimal, formatRas, grouped, withUnit } from '../../lib/core/format.ts';
   import { t, templateCopy } from '../../lib/core/i18n/index.ts';
   import { sharePercent } from '../../lib/core/lesion/report.ts';
   import type { LesionStore } from '../../lib/state/lesion.svelte.ts';
-  import type { CoordinateSpaces, Language } from '../../lib/types/index.ts';
+  import type { CoordinateSpaces, JulichProbabilities, Language } from '../../lib/types/index.ts';
   import { aroundValue } from '../../lib/ui/clipboard.svelte.ts';
   import CopyValue from '../../lib/ui/CopyValue.svelte';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
@@ -28,6 +30,7 @@
   import { downloadText } from '../../lib/ui/download.ts';
   import SphereTracts from './SphereTracts.svelte';
   import ReportFailure from './ReportFailure.svelte';
+  import JulichSection, { type JulichReading } from './JulichProbabilities.svelte';
 
   let {
     lesion,
@@ -37,6 +40,7 @@
     atlases,
     networks,
     territories,
+    julich,
     label,
     bundleName,
     networksOf,
@@ -51,6 +55,8 @@
     networks: { id: string; atlas: string } | null;
     /** The arterial territory atlas, or null when none is published. */
     territories: string | null;
+    /** Julich-Brain's probabilities and the manifest their table is beside, or null when none are published. */
+    julich: { record: JulichProbabilities; manifestUrl: string } | null;
     /** A region's name as the panel words it. */
     label: (id: string) => string;
     bundleName: (id: string) => string;
@@ -102,6 +108,32 @@
     },
   );
 
+  // Read in the template the maps are in, so not for a coordinate given in another.
+  let julichAttempt = $state(0);
+  let julichReading = $state<JulichReading | null>(null);
+  $effect(() => {
+    if (!julich) return;
+    if (space.id !== julich.record.space) {
+      julichReading = { status: 'other-space', space: space.label };
+      return;
+    }
+    void julichAttempt;
+    const point = coordinate.entered;
+    let current = true;
+    julichReading = { status: 'loading' };
+    loadJulichField(julich.record, julich.manifestUrl).then(
+      (field) => {
+        if (current) julichReading = { status: 'ready', table: field.table, rows: field.at(point) };
+      },
+      (error: unknown) => {
+        if (current) julichReading = { status: 'error', error };
+      },
+    );
+    return () => {
+      current = false;
+    };
+  });
+
   const share = (fraction: number) => sharePercent(fraction, lang);
   const mm3 = (value: number) => withUnit(grouped(Math.round(value)), 'mm³', lang);
   const millimetres = (value: number) => withUnit(decimal(value, 1, lang), 'mm', lang);
@@ -133,6 +165,7 @@
       { atlas: atlasId, id: '', name: copy.restCsv, share: spread.rest },
     ];
     const { cortex, networks: byNetwork, deep, territories: byTerritory } = shares!;
+    const probabilities = julichReading?.status === 'ready' ? julichReading : null;
     const csv = coordinateCsv(
       [
         ['entered_mni_mm', coordinate.entered.join(', ')],
@@ -158,6 +191,19 @@
           : []),
         ['method', spaces.method],
         ['anatomy', anatomy],
+        ...(probabilities
+          ? ([
+              ['julich_version', probabilities.table.version],
+              ['julich_dataset', probabilities.table.dataset],
+              ['julich_license', probabilities.table.license],
+              ['julich_display_floor', probabilities.table.display_floor],
+              ['julich_method', probabilities.table.method],
+            ] as const)
+          : julichReading?.status === 'other-space'
+            ? [['julich_probabilities', `not published for ${space.id}`] as const]
+            : julichReading
+              ? [['julich_probabilities', 'could not be read'] as const]
+              : []),
       ],
       [
         ...atlases.flatMap(({ id }) => rows(id, cortex.get(id)!, label)),
@@ -165,6 +211,7 @@
         ...rows('aseg', deep, label),
         ...(byTerritory ? rows(territories!, byTerritory, label) : []),
       ],
+      probabilities?.rows ?? [],
     );
     downloadText(
       csv,
@@ -250,7 +297,13 @@
   </p>
   <div class="actions">
     <button type="button" onclick={lesion.remove}>{lesionCopy.remove}</button>
-    <button type="button" disabled={!shares} onclick={download}>{copy.download}</button>
+    <button
+      type="button"
+      disabled={!shares || julichReading?.status === 'loading'}
+      onclick={download}
+    >
+      {copy.download}
+    </button>
   </div>
 
   {#if measured?.status === 'measuring'}
@@ -319,6 +372,10 @@
         <SphereTracts {lesion} {lang} {anatomy} {bundleName} copy={tractCopy} />
       </Disclosure>
     </div>
+  {/if}
+
+  {#if julichReading}
+    <JulichSection reading={julichReading} {lang} retry={() => julichAttempt++} />
   {/if}
 </div>
 

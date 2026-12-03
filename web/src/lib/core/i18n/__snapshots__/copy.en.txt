@@ -3336,5 +3336,26 @@
   "task": "Barch et al. 2013, the HCP task battery",
   "project": "Van Essen et al. 2013, the Human Connectome Project",
   "registration": "Wu et al. 2018, MNI to surface registration"
+ },
+ "julichProbabilities": {
+  "heading": "At the coordinate itself",
+  "section": "Julich-Brain probabilities",
+  "note": "The share of the post-mortem brains Julich-Brain mapped in which each area covered this MNI point, read at its nearest 1 mm voxel. They belong to the coordinate, not to this brain.",
+  "differs": "The sphere’s Julich-Brain shares count the atlas’s surface map on this brain, made from the same brains another way: their largest area can differ from the most probable one here.",
+  "none": [
+   "[\"Alpha\"] → \"No area is at least Alpha probable here.\"",
+   "[\"\"] → \"No area is at least  probable here.\""
+  ],
+  "gap": "not yet mapped",
+  "otherSpace": [
+   "[\"Alpha\"] → \"Julich-Brain’s maps are in MNI152NLin2009cAsym; a coordinate given in Alpha has none here.\"",
+   "[\"\"] → \"Julich-Brain’s maps are in MNI152NLin2009cAsym; a coordinate given in  has none here.\""
+  ],
+  "loading": "Reading Julich-Brain’s maps…",
+  "failed": "Julich-Brain’s probabilities could not be read.",
+  "source": [
+   "[\"Alpha\"] → \"Julich-Brain Alpha (Amunts et al. 2020), CC BY-NC-SA 4.0\"",
+   "[\"\"] → \"Julich-Brain  (Amunts et al. 2020), CC BY-NC-SA 4.0\""
+  ]
  }
 }

@@ -5334,6 +5334,14 @@
     "radius_mm": 3.0,
     "method": "Every labelled voxel of the template's own NextBrain segmentation carried through the published field and painted on this brain's NextBrain grid; each structure scored against this brain's structure of the same label by Dice and by the distance between centres. An upper bound on registration error: it includes the disagreement between two segmentations"
   },
+  "julich_probabilities": {
+    "side_share": 1.0,
+    "mpm_agreement": {
+      "left": 0.9009,
+      "right": 0.9057
+    },
+    "named_on_surface": 264
+  },
   "cortical_layers": {
     "parcels": 1220,
     "largest_sum_error": 4.440892098500626e-16,
@@ -5662,7 +5670,8 @@
     "cortical_thickness",
     "network_matrix",
     "body_map",
-    "atlas_borders"
+    "atlas_borders",
+    "julich_probabilities"
   ],
   "published_files": [
     "arousal-nuclei.glb",

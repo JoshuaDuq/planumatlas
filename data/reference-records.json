@@ -35050,6 +35050,29 @@
    "publisher": "EBRAINS",
    "corrections": []
   },
+  "doi:10.25493/knsn-xb4": {
+   "doi": "10.25493/knsn-xb4",
+   "doi_source": "datacite",
+   "type": "dataset",
+   "title": "Julich-Brain Atlas, cytoarchitectonic maps (v3.1)",
+   "authors": [
+    "Amunts K",
+    "Mohlberg H",
+    "Bludau S",
+    "Caspers S",
+    "Lewis LB",
+    "Eickhoff SB",
+    "Pieperhoff P"
+   ],
+   "year": 2024,
+   "journal": null,
+   "book": null,
+   "volume": null,
+   "issue": null,
+   "pages": null,
+   "publisher": "EBRAINS",
+   "corrections": []
+  },
   "doi:10.25493/pv5q-sfr": {
    "doi": "10.25493/pv5q-sfr",
    "doi_source": "datacite",

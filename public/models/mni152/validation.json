@@ -5022,6 +5022,14 @@
       ]
     }
   },
+  "julich_probabilities": {
+    "side_share": 1.0,
+    "mpm_agreement": {
+      "left": 0.9009,
+      "right": 0.9057
+    },
+    "named_on_surface": 264
+  },
   "cortical_layers": {
     "parcels": 1220,
     "largest_sum_error": 4.440892098500626e-16,
@@ -5340,7 +5348,8 @@
     "arousal_nuclei",
     "network_matrix",
     "body_map",
-    "atlas_borders"
+    "atlas_borders",
+    "julich_probabilities"
   ],
   "published_files": [
     "arousal-nuclei.glb",

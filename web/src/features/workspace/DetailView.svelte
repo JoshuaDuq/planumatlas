@@ -341,6 +341,9 @@
             atlases={lesionAtlases}
             networks={coordinateNetworks}
             territories={manifest.arterial_territories?.id ?? null}
+            julich={manifest.julich_probabilities
+              ? { record: manifest.julich_probabilities, manifestUrl }
+              : null}
             label={(id) => catalog.label(id).name}
             bundleName={(id) => bundles.find((bundle) => bundle.id === id)!.name[current.lang]}
             networksOf={(id) => engine.model.regions.get(id)?.networks}

@@ -2674,6 +2674,13 @@
     },
     "method": "This brain is MNI152NLin2009cAsym itself, reconstructed with its header scaled by 0.9: a coordinate's millimetres times 0.9, in FreeSurfer's surface RAS, with nothing registered. Any other space: mri_synthmorph register -m joint (skull-stripped template \u2192 brain.mgz); SynthSeg --parc --robust reads the template, carried by apply -m nearest onto aseg's grid and scored against aseg. A published field samples the inverse warp every 1.5 mm over the template's brain dilated 4 mm."
   },
+  "julich_probabilities": {
+    "label": "Julich-Brain probability maps",
+    "table_file": "../mni152nlin2009casym/julich-probabilities.json",
+    "sha256": "e77288d185dccd903776fa984882cb86cb02349ad31b402708b97e720b8a24c4",
+    "space": "mni152nlin2009casym",
+    "named_on_surface": 264
+  },
   "cortical_layers": {
     "id": "cortical-layers",
     "file": "cortical-layers.json",
@@ -101163,6 +101170,7 @@
     "This brain is the MNI152NLin2009cAsym template at 0.9 of its size, so a coordinate in that space is placed by scaling alone, with no registration. SPM12 (TPM) is placed by registering its template to this brain (SynthMorph, joint affine and deformable); coordinates and maps in any other template are not placed on it.",
     "Cortical coordinates are reported as the regions within 5 mm, as on an individual brain.",
     "An MNI coordinate whose template is not stated is read as MNI152NLin2009cAsym.",
+    "Julich-Brain probabilities belong to the MNI152NLin2009cAsym coordinate, not to this brain: each is the share of the post-mortem brains mapped for an area in which the area covered that point after their registration to the template. They are read at the nearest 1 mm voxel and stored to 1/255. Julich-Brain's surface map on this brain, which the sphere's shares count, was made from the same brains by another route, so the area it gives the largest share can differ from the most probable one. A coordinate in SPM12's space has none. Version 3.1.",
     "Cortical layers are one brain's: BigBrain, a man of 65 examined post mortem. Its six layers were segmented by a neural network at 83% per-point accuracy (Wagstyl et al. 2020) and carried to fsaverage by registration (BigBrainWarp); each parcel here shows that brain's layers at the matching place, by parcel name, not layers measured in this brain. Shares, not millimetres, are shown, since a share is unaffected by the tissue's overall shrinkage.",
     "Cortex that has no six layers, the hippocampus and the olfactory (piriform) cortex, is left out, as is a parcel BigBrain's layers cover on less than 50% of its area.",
     "Cell densities count every cell body a network detected in 5 to 11 patches per area of the same brain, not neurons alone, and reach a region only by the name of the Julich-Brain area the patches were cut from; both hemispheres show the same values.",
@@ -103342,6 +103350,40 @@
         ],
         "procedure": "FreeSurfer recon-all, Linux build on Rorqual (job 27317774); see reconstruction.json. Copied from the same run after its report was written (its surfaces and annotations are byte for byte the pinned ones), for the body_map layer",
         "citation": "https://surfer.nmr.mgh.harvard.edu/fswiki/recon-all"
+      },
+      {
+        "path": "public/models/mni152nlin2009casym/julich-probabilities.field",
+        "sha256": "49dc465bc55adcbdcdda48045c2e8439075a9d39d1c60b13d84d36b9076d5da4",
+        "derived_from": [
+          {
+            "url": "https://data-proxy.ebrains.eu/api/v1/buckets/d-f1fe19e8-99bd-44bc-9616-a52850680777/probabilistic-maps_PMs_207-areas/",
+            "tree_sha256": "ebb6c770c23a64023f0ff3aac0883e35004c83b757cd034c0998bbddbaa339ad"
+          },
+          {
+            "url": "https://data-proxy.ebrains.eu/api/v1/buckets/d-f1fe19e8-99bd-44bc-9616-a52850680777/maximum-probability-maps_MPMs_207-areas/",
+            "tree_sha256": "cdf4eaec982b6e84bf83e4cd8eb3adfbfd674c38cbe76e784b47fe03b06f2de2"
+          }
+        ],
+        "procedure": "scripts/fetch_julich_probabilities.py: Julich-Brain 3.1's 207-area MNI152 probability maps, each value rounded to 1/255, stored sparse with their area table",
+        "citation": "https://doi.org/10.25493/KNSN-XB4",
+        "license": "CC BY-NC-SA 4.0"
+      },
+      {
+        "path": "public/models/mni152nlin2009casym/julich-probabilities.json",
+        "sha256": "e77288d185dccd903776fa984882cb86cb02349ad31b402708b97e720b8a24c4",
+        "derived_from": [
+          {
+            "url": "https://data-proxy.ebrains.eu/api/v1/buckets/d-f1fe19e8-99bd-44bc-9616-a52850680777/probabilistic-maps_PMs_207-areas/",
+            "tree_sha256": "ebb6c770c23a64023f0ff3aac0883e35004c83b757cd034c0998bbddbaa339ad"
+          },
+          {
+            "url": "https://data-proxy.ebrains.eu/api/v1/buckets/d-f1fe19e8-99bd-44bc-9616-a52850680777/maximum-probability-maps_MPMs_207-areas/",
+            "tree_sha256": "cdf4eaec982b6e84bf83e4cd8eb3adfbfd674c38cbe76e784b47fe03b06f2de2"
+          }
+        ],
+        "procedure": "scripts/fetch_julich_probabilities.py: Julich-Brain 3.1's 207-area MNI152 probability maps, each value rounded to 1/255, stored sparse with their area table",
+        "citation": "https://doi.org/10.25493/KNSN-XB4",
+        "license": "CC BY-NC-SA 4.0"
       }
     ]
   },

@@ -22,6 +22,7 @@ from .layers import (
     disorder_effects,
     functional_connectivity,
     functional_regions,
+    julich_probabilities,
     landing,
     network_matrix,
     networks,
@@ -349,6 +350,14 @@ LAYERS = (
         export=lambda run: landing.published(landing.read(run.config)),
         metadata=lambda config: landing.published(landing.read(config)),
         validate=lambda check: landing.validate(check.config, check.manifest),
+    ),
+    Layer(
+        "julich_probabilities",
+        published=julich_probabilities.is_declared,
+        inputs=julich_probabilities.inputs,
+        export=lambda run: julich_probabilities.export(run.config, run.regions),
+        limitations=lambda config: julich_probabilities.limitations(),
+        validate=lambda check: julich_probabilities.validate(check.config, check.manifest),
     ),
     Layer(
         "retinotopy",

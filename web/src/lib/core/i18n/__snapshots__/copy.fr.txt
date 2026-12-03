@@ -3336,5 +3336,26 @@
   "task": "Barch et al. 2013, la batterie de tâches du HCP",
   "project": "Van Essen et al. 2013, le Human Connectome Project",
   "registration": "Wu et al. 2018, recalage du MNI vers la surface"
+ },
+ "julichProbabilities": {
+  "heading": "À la coordonnée elle-même",
+  "section": "Probabilités Julich-Brain",
+  "note": "La part des cerveaux post-mortem cartographiés par Julich-Brain dans lesquels chaque aire couvrait ce point MNI, lue au voxel de 1 mm le plus proche. Elles appartiennent à la coordonnée, pas à ce cerveau.",
+  "differs": "Les parts Julich-Brain de la sphère comptent la carte de surface de l’atlas sur ce cerveau, faite à partir des mêmes cerveaux par une autre voie<NNBSP>: leur aire la plus grande peut différer de la plus probable ici.",
+  "none": [
+   "[\"Alpha\"] → \"Aucune aire n’atteint Alpha de probabilité ici.\"",
+   "[\"\"] → \"Aucune aire n’atteint  de probabilité ici.\""
+  ],
+  "gap": "pas encore cartographiée",
+  "otherSpace": [
+   "[\"Alpha\"] → \"Les cartes de Julich-Brain sont dans MNI152NLin2009cAsym<NNBSP>; une coordonnée donnée dans Alpha n’en a pas ici.\"",
+   "[\"\"] → \"Les cartes de Julich-Brain sont dans MNI152NLin2009cAsym<NNBSP>; une coordonnée donnée dans  n’en a pas ici.\""
+  ],
+  "loading": "Lecture des cartes de Julich-Brain…",
+  "failed": "Les probabilités de Julich-Brain n’ont pas pu être lues.",
+  "source": [
+   "[\"Alpha\"] → \"Julich-Brain Alpha (Amunts et al. 2020), CC BY-NC-SA 4.0\"",
+   "[\"\"] → \"Julich-Brain  (Amunts et al. 2020), CC BY-NC-SA 4.0\""
+  ]
  }
 }

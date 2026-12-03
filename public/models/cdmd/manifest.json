@@ -2909,6 +2909,13 @@
     "radius_mm": 3.0,
     "method": "Every labelled voxel of the template's own NextBrain segmentation carried through the published field and painted on this brain's NextBrain grid; each structure scored against this brain's structure of the same label by Dice and by the distance between centres. An upper bound on registration error: it includes the disagreement between two segmentations"
   },
+  "julich_probabilities": {
+    "label": "Julich-Brain probability maps",
+    "table_file": "../mni152nlin2009casym/julich-probabilities.json",
+    "sha256": "e77288d185dccd903776fa984882cb86cb02349ad31b402708b97e720b8a24c4",
+    "space": "mni152nlin2009casym",
+    "named_on_surface": 264
+  },
   "retinotopy": {
     "file": "retinotopy.json",
     "label": "Predicted retinotopy (Benson template v4.0)",
@@ -105030,6 +105037,7 @@
     "A published coordinate is placed by registering its template to this brain (SynthMorph, joint affine and deformable); it marks where that template location falls on this one brain, not where this person's own peak would be, and not what this brain does there.",
     "Cortical coordinates are reported as the regions within 5 mm, not as one parcel: at template cortex, a single Schaefer parcel agreed between an MNI-space lookup and this brain's own projection only about 60% of the time.",
     "An MNI coordinate whose template is not stated is read as the first published template; the other MNI152 templates measured land a few millimetres away on this brain, and the report gives those measured offsets.",
+    "Julich-Brain probabilities belong to the MNI152NLin2009cAsym coordinate, not to this brain: each is the share of the post-mortem brains mapped for an area in which the area covered that point after their registration to the template. They are read at the nearest 1 mm voxel and stored to 1/255. Julich-Brain's surface map on this brain, which the sphere's shares count, was made from the same brains by another route, so the area it gives the largest share can differ from the most probable one. A coordinate in SPM12's space has none. Version 3.1.",
     "Retinotopy is predicted from this brain's folding by a template fitted to 181 HCP participants' group average (Benson et al. 2018); no retinotopy was measured in this brain, and V1's size varies about threefold between people.",
     "The HCP stimulus reached 8\u00b0 from fixation; beyond it the template extrapolates, and so does every position and territory shown there.",
     "Visual-field position is published for V1, V2 and V3 only; the template's other visual areas are left out as less certain, and no visual field position is predicted beyond V3.",
@@ -107525,6 +107533,40 @@
         ],
         "procedure": "FreeSurfer recon-all; see reconstruction.json for exact commands. Copied from the same run after its report was written (its surfaces and annotations are byte for byte the pinned ones), for the body_map layer",
         "citation": "https://surfer.nmr.mgh.harvard.edu/fswiki/recon-all"
+      },
+      {
+        "path": "public/models/mni152nlin2009casym/julich-probabilities.field",
+        "sha256": "49dc465bc55adcbdcdda48045c2e8439075a9d39d1c60b13d84d36b9076d5da4",
+        "derived_from": [
+          {
+            "url": "https://data-proxy.ebrains.eu/api/v1/buckets/d-f1fe19e8-99bd-44bc-9616-a52850680777/probabilistic-maps_PMs_207-areas/",
+            "tree_sha256": "ebb6c770c23a64023f0ff3aac0883e35004c83b757cd034c0998bbddbaa339ad"
+          },
+          {
+            "url": "https://data-proxy.ebrains.eu/api/v1/buckets/d-f1fe19e8-99bd-44bc-9616-a52850680777/maximum-probability-maps_MPMs_207-areas/",
+            "tree_sha256": "cdf4eaec982b6e84bf83e4cd8eb3adfbfd674c38cbe76e784b47fe03b06f2de2"
+          }
+        ],
+        "procedure": "scripts/fetch_julich_probabilities.py: Julich-Brain 3.1's 207-area MNI152 probability maps, each value rounded to 1/255, stored sparse with their area table",
+        "citation": "https://doi.org/10.25493/KNSN-XB4",
+        "license": "CC BY-NC-SA 4.0"
+      },
+      {
+        "path": "public/models/mni152nlin2009casym/julich-probabilities.json",
+        "sha256": "e77288d185dccd903776fa984882cb86cb02349ad31b402708b97e720b8a24c4",
+        "derived_from": [
+          {
+            "url": "https://data-proxy.ebrains.eu/api/v1/buckets/d-f1fe19e8-99bd-44bc-9616-a52850680777/probabilistic-maps_PMs_207-areas/",
+            "tree_sha256": "ebb6c770c23a64023f0ff3aac0883e35004c83b757cd034c0998bbddbaa339ad"
+          },
+          {
+            "url": "https://data-proxy.ebrains.eu/api/v1/buckets/d-f1fe19e8-99bd-44bc-9616-a52850680777/maximum-probability-maps_MPMs_207-areas/",
+            "tree_sha256": "cdf4eaec982b6e84bf83e4cd8eb3adfbfd674c38cbe76e784b47fe03b06f2de2"
+          }
+        ],
+        "procedure": "scripts/fetch_julich_probabilities.py: Julich-Brain 3.1's 207-area MNI152 probability maps, each value rounded to 1/255, stored sparse with their area table",
+        "citation": "https://doi.org/10.25493/KNSN-XB4",
+        "license": "CC BY-NC-SA 4.0"
       }
     ]
   },

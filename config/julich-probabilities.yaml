@@ -1,0 +1,42 @@
+# Julich-Brain probabilities: at an MNI152NLin2009cAsym coordinate, each cytoarchitectonic area's
+# probability across the post-mortem brains it was mapped in. scripts/fetch_julich_probabilities.py
+# reads the 207-area MNI152 maps into one sparse file and its area table, which every anatomy shares
+# (public/models/mni152nlin2009casym). Passed a gate fixed in advance on CDMD and the MNI template on
+# 2026-12-03 (data/cache/julich-pm/gate-2026-12-03).
+label: Julich-Brain probability maps
+version: "3.1"
+bucket: https://data-proxy.ebrains.eu/api/v1/buckets/d-f1fe19e8-99bd-44bc-9616-a52850680777
+# Each folder as fetched: its MNI152 files and area records only. tree_sha256 is the sha256 of the
+# sorted `<path>\0<sha256>\n` lines of its files, as scripts/segment_nextbrain.py pins a tree.
+maps:
+  folder: probabilistic-maps_PMs_207-areas
+  files: 621
+  tree_sha256: ebb6c770c23a64023f0ff3aac0883e35004c83b757cd034c0998bbddbaa339ad
+mpm:
+  folder: maximum-probability-maps_MPMs_207-areas
+  files: 4
+  tree_sha256: cdf4eaec982b6e84bf83e4cd8eb3adfbfd674c38cbe76e784b47fe03b06f2de2
+areas: 207
+# TemplateFlow's tpl-MNI152NLin2009cAsym res-01 grid, which every map is on.
+space: mni152nlin2009casym
+grid:
+  shape: [193, 229, 193]
+  voxel_to_mni_mm: [[1, 0, 0, -96], [0, 1, 0, -132], [0, 0, 1, -78], [0, 0, 0, 1]]
+# Rows the report lists: areas at least this probable at the coordinate.
+display_floor: 0.1
+# Each map's argmax and side, checked as the gate did; the fetch stops below either.
+checks:
+  side_share: 0.95
+  mpm_agreement: 0.85
+# Cortical areas with no parcel on the published surface atlas, so named from the maps alone.
+not_on_surface: ["Area PirT (PiriformCortexMesial, temporal)", "Area PirTB (PiriformCortexMesial, temporobasal)"]
+# Parcels the surface atlas spells otherwise than the maps.
+surface_spellings:
+  - {name: "Area MFG5 (MFG, IFG)", hemisphere: right, surface: "Area MFG5 (MFG,IFG)"}
+citations:
+  # Quoted: the title holds a colon.
+  - citation: "Amunts K, Mohlberg H, Bludau S, Zilles K (2020) Julich-Brain: A 3D probabilistic atlas of the human brain's cytoarchitecture. Science 369:988–992"
+    doi: https://doi.org/10.1126/science.abb4588
+    pmid: 32732281
+dataset: https://doi.org/10.25493/KNSN-XB4
+license: CC BY-NC-SA 4.0

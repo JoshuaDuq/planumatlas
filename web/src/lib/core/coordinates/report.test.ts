@@ -45,7 +45,7 @@ test('networks gather their parcels’ shares of the sphere', () => {
   assert.throws(() => networkShares(regions, 'schaefer', 500, () => undefined), /schaefer:left/);
 });
 
-test('the table leads with how the coordinate was placed, then every share', () => {
+test('the table leads with how the coordinate was placed, then every share, then each probability', () => {
   assert.deepEqual(flattened('registration', { cortex_dice: 0.8, round_trip_mm: { p95: 0.4 } }), [
     ['registration.cortex_dice', 0.8],
     ['registration.round_trip_mm.p95', 0.4],
@@ -56,12 +56,19 @@ test('the table leads with how the coordinate was placed, then every share', () 
       ['radius_mm', 5],
     ],
     [{ atlas: 'aseg', id: 'aseg:left:10', name: 'Left Thalamus, proper', share: 0.1 }],
+    [
+      {
+        area: { name: 'Area 45 (IFG)', hemisphere: 'left', kind: 'cortical', brains: 10 },
+        probability: 0.6,
+      },
+    ],
   );
   assert.equal(
     csv,
     'item,atlas,region_id,region,value\r\n' +
       'entered_mni_mm,,,,"-42,22,6"\r\n' +
       'radius_mm,,,,5\r\n' +
-      'share_of_sphere,aseg,aseg:left:10,"Left Thalamus, proper",0.1\r\n',
+      'share_of_sphere,aseg,aseg:left:10,"Left Thalamus, proper",0.1\r\n' +
+      'probability_at_coordinate,julich-brain,,"Area 45 (IFG), left",0.6\r\n',
   );
 });

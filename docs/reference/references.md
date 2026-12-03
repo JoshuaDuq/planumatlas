@@ -62,7 +62,7 @@ Every paper here, and in the clinical and circuit data, is checked by its PMID a
 - **Functional cerebellar atlas.**
   Nettekoven, C., Zhi, D., Shahshahani, L., Pinho, A. L., Saadon-Grosman, N., Buckner, R. L., & Diedrichsen, J. (2024). A hierarchical atlas of the human cerebellum for functional precision mapping. *Nature Communications*, 15, 8376. [doi:10.1038/s41467-024-52371-w](https://doi.org/10.1038/s41467-024-52371-w). PMID 39333089. The symmetric 32-region map, from the Diedrichsen lab's [cerebellar atlas collection](https://github.com/DiedrichsenLab/cerebellar_atlases) at commit `6857dfa`.
 - **Julich-Brain.**
-  Amunts, K., Mohlberg, H., Bludau, S., & Zilles, K. (2020). Julich-Brain: A 3D probabilistic atlas of the human brain's cytoarchitecture. *Science*, 369(6506), 988–992. [doi:10.1126/science.abb4588](https://doi.org/10.1126/science.abb4588). PMID 32732281. The maps are version 3.1 (Amunts, Mohlberg, Bludau, Caspers, Lewis, Eickhoff & Pieperhoff, EBRAINS, [doi:10.25493/KNSN-XB4](https://doi.org/10.25493/KNSN-XB4)), on `fsaverage`.
+  Amunts, K., Mohlberg, H., Bludau, S., & Zilles, K. (2020). Julich-Brain: A 3D probabilistic atlas of the human brain's cytoarchitecture. *Science*, 369(6506), 988–992. [doi:10.1126/science.abb4588](https://doi.org/10.1126/science.abb4588). PMID 32732281. The maps are version 3.1 (Amunts, Mohlberg, Bludau, Caspers, Lewis, Eickhoff & Pieperhoff, EBRAINS, [doi:10.25493/KNSN-XB4](https://doi.org/10.25493/KNSN-XB4)), on `fsaverage`, and the same version's probability maps on MNI152NLin2009cAsym.
 - **Harvard Ascending Arousal Network Atlas.**
   Edlow, B. L., Takahashi, E., Wu, O., Benner, T., Dai, G., Bu, L., Grant, P. E., Greer, D. M., Greenberg, S. M., Kinney, H. C., & Folkerth, R. D. (2012). Neuroanatomic connectivity of the human ascending arousal system critical to consciousness and its disorders. *Journal of Neuropathology & Experimental Neurology*, 71(6), 531–546. [doi:10.1097/NEN.0b013e3182588293](https://doi.org/10.1097/NEN.0b013e3182588293). PMID 22592840. Version 1.0 of the atlas.
 
@@ -178,6 +178,7 @@ Each fingerprint is its own EBRAINS dataset of receptor densities measured by Zi
 | HCP-MMP-derived files | Human Connectome Project | WU-Minn HCP Open Access Data Use Terms |
 | `cab-np.json` | CAB-NP (Rutgers, Yale) | Non-commercial |
 | `cortex-julich.glb`, `ribbon-julich.labels`, `tissues-julich.volume`, `thickness-julich.field` | Julich-Brain 3.1 (EBRAINS) | CC BY-NC-SA 4.0 |
+| `mni152nlin2009casym/julich-probabilities.json`, `julich-probabilities.field` | Julich-Brain 3.1 probability maps (EBRAINS) | CC BY-NC-SA 4.0 |
 | `tissues-arterial.volume`, the cortex meshes' `_TERRITORY` attribute, arterial regions and territory shares in `manifest.json` | Liu et al. 2023 | CC BY-SA 4.0 |
 | `tissues-nettekoven.volume`, cerebellar functional regions and shares in `manifest.json` | Nettekoven et al. 2024 on the SUIT template (Diedrichsen lab) | CC BY-NC 3.0 |
 | `tissues-choi.volume`, striatal network regions and shares in `manifest.json` | Choi et al. 2012, distributed with FreeSurfer 8.2 | FreeSurfer Software License |
@@ -234,7 +235,7 @@ Non-commercial only. Redistribution is allowed without permission when no financ
 
 ### CC BY-NC-SA 4.0 (Julich-Brain)
 
-Non-commercial, and shared alike: the Julich-Brain files derived for each brain stay under CC BY-NC-SA 4.0, with the dataset and Amunts et al. (2020) credited and the changes stated (projection to the subject; gap maps and medial masks left unassigned). Full terms: [`Julich-Brain-CC-BY-NC-SA-4.0.pdf`](https://github.com/JoshuaDuq/planumatlas/blob/main/public/models/licenses/Julich-Brain-CC-BY-NC-SA-4.0.pdf).
+Non-commercial, and shared alike: the Julich-Brain files derived for each brain stay under CC BY-NC-SA 4.0, with the dataset and Amunts et al. (2020) credited and the changes stated (projection to the subject; gap maps and medial masks left unassigned; the MNI152 probability maps rounded to 1/255 and stored sparse). Full terms: [`Julich-Brain-CC-BY-NC-SA-4.0.pdf`](https://github.com/JoshuaDuq/planumatlas/blob/main/public/models/licenses/Julich-Brain-CC-BY-NC-SA-4.0.pdf).
 
 ### CC BY-SA 4.0 (arterial territories)
 

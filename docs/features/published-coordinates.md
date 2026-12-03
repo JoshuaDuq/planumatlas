@@ -1,6 +1,6 @@
 # Published coordinates
 
-A coordinate reported in a named Montreal Neurological Institute (MNI) template is carried onto one brain, subject sub_013 of the MGH Connectome Diffusion Microstructure Dataset (CDMD), through that template's registration and marked with a sphere of 5 mm radius (Fig. 1a). Each template was registered to this brain with SynthMorph (FreeSurfer 8.2), and the inverse warp is published as a displacement field on a 1.5 mm grid. The report gives each region's share of the sphere, never a single cortical parcel, because a single-parcel lookup from template space agreed with this brain's own parcellation for only about 60% of template cortex. The landing is a template location on one brain, not that person's activation. On the [MNI template](mni-template.md), which is MNI152NLin2009cAsym itself, a coordinate in that space is placed by the template's scale alone, with no field.
+A coordinate reported in a named Montreal Neurological Institute (MNI) template is carried onto one brain, subject sub_013 of the MGH Connectome Diffusion Microstructure Dataset (CDMD), through that template's registration and marked with a sphere of 5 mm radius (Fig. 1a). Each template was registered to this brain with SynthMorph (FreeSurfer 8.2), and the inverse warp is published as a displacement field on a 1.5 mm grid. The report gives each region's share of the sphere, never a single cortical parcel, because a single-parcel lookup from template space agreed with this brain's own parcellation for only about 60% of template cortex. The landing is a template location on one brain, not that person's activation. On the [MNI template](mni-template.md), which is MNI152NLin2009cAsym itself, a coordinate in that space is placed by the template's scale alone, with no field. The report then lists Julich-Brain's probabilities at the coordinate itself, read from its MNI152 maps.
 
 ```{figure} figures/published-coordinates-1-light.webp
 :alt: Three panels. a, an oblique view of the left side of a brain coloured by Destrieux regions with a small dashed ring and centre dot on the inferior frontal gyrus. b, a coronal cut seen from the front with the same ring on the left hemisphere's cut face. c, the report panel listing the entered coordinate, its landing, and the share of the sphere in each Destrieux region.
@@ -17,6 +17,7 @@ A coordinate reported in a named Montreal Neurological Institute (MNI) template 
 | SPM12 tissue probability maps (TPM; `tpm/TPM.nii`), 1.5 mm | SPM12 r7771, pinned commit ([Ashburner and Friston 2005](../reference/references.md#group-data-and-templates)) | Published space |
 | MNI152NLin6Asym, MNI152Lin, 1 mm | TemplateFlow, pinned | Measured only, no field published |
 | CDMD `brain.mgz`, `aseg.mgz` (FreeSurfer's automatic segmentation volume, aseg), Schaefer-400 7-network annotations | FreeSurfer 8.2 reconstruction | Registration target and scoring |
+| Julich-Brain 3.1 probability maps (207 areas, each hemisphere) and maximum-probability maps, MNI152NLin2009cAsym 1 mm | EBRAINS, [doi:10.25493/KNSN-XB4](https://doi.org/10.25493/KNSN-XB4) ([Amunts et al. 2020](../reference/references.md#cortical-and-subcortical-atlases)); both folders' tree digests pinned in `config/julich-probabilities.yaml` | Probabilities at the coordinate |
 
 The registration script writes each published space's field as the NIfTI `data/<anatomy>/coordinates/<space>-field.nii.gz` and the measurements of all four templates as one report, `data/<anatomy>/coordinate-registration.json`; both are committed. The build writes the field the viewer reads, `public/models/<anatomy>/coordinates-<space>.field`. That file holds gzipped `int16` displacements in hundredths of a millimetre, with `−32768` at nodes outside the brain. In `manifest.json`, `coordinate_spaces` carries `radius_mm`, each field record, the checks, the citation and licence of each space, and the measured offsets of the alternatives.
 
@@ -24,6 +25,8 @@ The registration script writes each published space's field as the NIfTI `data/<
 | :--- | :--- | :--- | ---: |
 | MNI152NLin2009cAsym | $103 \times 128 \times 110$ | 1.5 mm, (−76.5, −112.5, −76.5) | 8,701,440 / 3.29 MB |
 | SPM12 (TPM) | $100 \times 126 \times 112$ | 1.5 mm, (−73.5, −109.5, −76.5) | 8,467,200 / 3.22 MB |
+
+`scripts/fetch_julich_probabilities.py` writes the Julich-Brain probabilities once, for every anatomy, to `public/models/mni152nlin2009casym/`. `julich-probabilities.json` (54 KB) is the area table. `julich-probabilities.field` holds 4,016,522 values in a $147 \times 184 \times 138$ voxel crop: 15,782,190 bytes decoded, 4.44 MB gzipped. In `manifest.json`, `julich_probabilities` names the table and its checksum.
 
 ## Method
 
@@ -59,6 +62,12 @@ with trilinear weights $w_n$ and stored displacements $\mathbf{d}_n$, in the sam
 
 The template publishes one affine in place of a field (`coordinate_spaces.native_space`): a point $\mathbf{p}$ in MNI152NLin2009cAsym millimetres lands at $0.9\,\mathbf{p} + (-0.45,\ +15.75,\ -16.65)$ mm in the template's surface RAS (`placeNative`). A landing outside aseg's brain widened by 4 mm, the box from (−71, −87, −91) to (70, 89, 66) mm, is refused. A point in SPM12's space goes through a field registered onto the template as onto CDMD ([MNI template](mni-template.md#its-own-coordinate-space)). The sphere and its shares are then measured on the template's own label volumes.
 
+### Julich-Brain probabilities
+
+Julich-Brain 3.1 publishes a probability map for each of its 207 areas and each hemisphere, on TemplateFlow's MNI152NLin2009cAsym 1 mm grid. A map's value at a voxel is the share of its post-mortem brains in which the area covered that voxel after registration to the template. Each area was mapped in 10 brains, and each of the 7 gap maps in 25. A gap map marks cortex Julich-Brain has not yet assigned to an area.
+
+The script stores every value of at least 1/255, rounded to 1/255. For each voxel of the crop, x fastest, the field holds the number of values stored there (`uint8`). Every stored value's map index (`uint16`, little-endian) follows, then the value (`uint8`), voxel by voxel and in map order. A coordinate reads the voxel nearest to it, each voxel index rounded half up. The areas with a probability of at least 0.1 are listed. A coordinate in MNI152NLin2009cAsym, or an unstated MNI read as it, is read. A coordinate in SPM12's space is not.
+
 ## Display
 
 **Coordinate**, under **Add** in the stage dock, takes three numbers and a **Template**. The numbers are read in any common print form: "−42, 22, 6", "(−42 22 6)", "[−42;22;6]" or tab-separated, with true minus signs accepted. The templates offered are MNI152NLin2009cAsym, SPM12 (TPM) and **MNI, template not stated**. Talairach is not accepted. On the MNI template only MNI152NLin2009cAsym and **MNI, template not stated** are offered, nothing is downloaded, and the report states that the landing is a location on an average brain.
@@ -66,6 +75,8 @@ The template publishes one affine in place of a field (`coordinate_spaces.native
 A field is downloaded once, on first use, and verified by its compressed and decoded SHA-256 checksums. On placement the cut crosshair moves to the landing. The active cut is moved through it or, with none, a coronal cut opens there, and the camera faces the cut (Fig. 1b). Most landings lie in sulci, the insula, the medial wall or beneath the cortex, which the outside of the brain does not show.
 
 The report gives the entry, the landing in surface RAS, the tissue at the landing, and the sphere's shares in each cortical atlas, the Yeo 7 networks, deep grey (aseg) and arterial territories (Fig. 1c). After **Count *n* bundles** is pressed, it adds the streamlines with a point within 5 mm of the landing, counted in the bundles on the sides the sphere reaches. A deep-grey structure is named only when the landing lies in it. For an unstated template the report names the template the coordinate was read as and lists each alternative's measured cortical offset (median and 95th percentile). No function, deficit or clinical finding is attached. **Download CSV** exports the entry, the placement and every share as comma-separated values (CSV).
+
+Under **At the coordinate itself**, after the sphere's sections, **Julich-Brain probabilities** lists each area at least 10% probable at the entered coordinate. The most probable comes first, with its side. A gap map's row reads "not yet mapped". The values are the same on CDMD and the MNI template. The table and field are downloaded with the first coordinate that needs them and verified by their checksums. A coordinate in SPM12's space shows a note in place of the list. **Download CSV** adds each listed probability and the maps' version, dataset, licence and floor.
 
 Placing a coordinate replaces a lesion, which can be restored until the sphere changes. A shared link stores `coord=<x>,<y>,<z>` as entered (each value within ±512) and `space=<id>`. The landing is recomputed on restore, and the link's own cut and camera are kept ([sharing and snapshots](sharing-and-snapshots.md)).
 
@@ -105,6 +116,27 @@ For the MNI template, the same file and `spaces.test.ts` check five things. The 
 
 The remaining viewer tests check that the print forms are parsed and anything but three numbers is refused, that one `outside` component refuses a point, that checksums are verified before and after inflation, and that the shares are shares of the sphere.
 
+The Julich-Brain probabilities passed a gate fixed on 2026-12-03, before any map was read. The sample is 2,000 Neurosynth v7 peaks from studies in MNI space (seed 0), read as MNI152NLin2009cAsym. A peak is confident when its top probability is at least 0.5 and its top area is not a gap map.
+
+| Test | Criterion | Result |
+| :--- | :--- | :--- |
+| Source | Licence as shipped; 207 areas, two maps each; each map on the template grid; values in [0, 1] | passes |
+| Side | Each map's probability-weighted centroid lies on its own side, for ≥ 95% of 414 maps | 100% |
+| Maximum-probability map | The argmax over one side's 207 maps equals the published map at ≥ 85% of its labelled voxels | 90.1% left, 90.6% right |
+| Landmarks on the template | Median distance from a map's core to its expected Destrieux or aseg label ≤ 3 mm, for ≥ 20 of 22 | 20 of 22 |
+| Cortical peaks | A confident cortical peak's top area has voxels among the sphere's Julich-Brain shares, for ≥ 90% | 94.8% template (213 peaks), 94.3% CDMD (228) |
+| Largest share | The same peaks' top area is the sphere's largest Julich-Brain share (reported only) | 66% template, 66% CDMD |
+| Deep peaks | A confident subcortical peak's sphere reaches a parent aseg structure, for ≥ 90% | 100% template (48 peaks), 100% CDMD (49) |
+
+A map's core is its voxels at 90% of its maximum or more. Area 4a fails the landmark test: its core lies a median 8.5 mm (left) and 5.7 mm (right) from the precentral gyrus and central sulcus. The gate's payload check kept each voxel's four largest values and failed: 5.5 MB, and a dropped value of 0.1 or more at 0.44% of voxels. The published field keeps every value instead.
+
+`scripts/fetch_julich_probabilities.py` repeats the source, side and maximum-probability checks and stops below either bar. `brain_model.validate` decodes the published field against its table and records the same checks. It also checks that the table's cortical areas are this brain's Julich-Brain parcels by name: 264 maps match. The two piriform areas, PirT and PirTB, have no surface parcel. The surface atlas spells right MFG5 "(MFG,IFG)".
+
+| Test | Criterion | Result |
+| :--- | :--- | :--- |
+| `julich-probabilities.test.ts` | The viewer reads the published field's values at 11 points written from the source maps, among them a half-voxel point, a grid corner beyond the crop and a point off the grid | agree exactly |
+| `tests/test_julich_probabilities.py` | Lossless round trip; half-up voxel rule; side and maximum-probability checks fail on a misplaced map or mislabelled map; altered bytes and unlisted areas refused; surface names | passes |
+
 ## Limitations
 
 An unstated "MNI" is read as MNI152NLin2009cAsym. Read as MNI152NLin6Asym or MNI152Lin, the same numbers land a median 1.56 or 1.70 mm away at the cortex.
@@ -123,16 +155,23 @@ Coordinates beyond the template's brain dilated by 4 mm are refused, not extrapo
 
 The licences differ by space. MNI152NLin2009cAsym is under the MNI template licence. SPM12 is under GPL-2.0 or later, and its maps derive from IXI (CC BY-SA 3.0) ([licences](../reference/references.md#mni-template-licence-and-gpl-20-published-coordinates)).
 
+Julich-Brain's probabilities belong to MNI152NLin2009cAsym, not to this brain. The sphere's Julich-Brain shares count the atlas's surface map on this brain, made from the same brains another way. For a third of confident cortical peaks, the most probable area is not the sphere's largest share.
+
+Gap maps overlap mapped areas. At (−24, −4, −20) the Frontal-to-Temporal-II gap map reads 0.99 and amygdala LB 0.63, and Julich-Brain's maximum-probability map labels the voxel LB. Over all voxels where a gap map is most probable and a mapped area has any probability, that map labels the gap at 92% (left) and 90% (right) of them.
+
 ## Code availability
 
 Code
 : [`scripts/register_coordinate_spaces.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/register_coordinate_spaces.py), [`brain_model/layers/coordinate_spaces.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/layers/coordinate_spaces.py); [`web/src/lib/core/coordinates/`](https://github.com/JoshuaDuq/planumatlas/tree/main/web/src/lib/core/coordinates), [`web/src/lib/controller/coordinates.ts`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/lib/controller/coordinates.ts), [`web/src/features/lesion/`](https://github.com/JoshuaDuq/planumatlas/tree/main/web/src/features/lesion) (`CoordinatePopover.svelte`, `CoordinateReport.svelte`)
 
+Julich-Brain probabilities
+: [`scripts/fetch_julich_probabilities.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/fetch_julich_probabilities.py), [`brain_model/layers/julich_probabilities.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/layers/julich_probabilities.py), [`web/src/lib/core/coordinates/julich-probabilities.ts`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/lib/core/coordinates/julich-probabilities.ts), [`web/src/features/lesion/JulichProbabilities.svelte`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/features/lesion/JulichProbabilities.svelte)
+
 Configuration
-: [`config/coordinate-spaces.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/config/coordinate-spaces.yaml): `radius_mm`, `grid_spacing_mm`, `mask_margin_mm`, `acceptance`
+: [`config/coordinate-spaces.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/config/coordinate-spaces.yaml): `radius_mm`, `grid_spacing_mm`, `mask_margin_mm`, `acceptance`; [`config/julich-probabilities.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/config/julich-probabilities.yaml): pinned folders, `display_floor`, `checks`, `not_on_surface`
 
 Tests
-: `tests/test_coordinate_spaces.py`; `coordinate_spaces.validate`, run by `brain_model/validate.py`; `web/src/lib/core/coordinates/*.test.ts`
+: `tests/test_coordinate_spaces.py`, `tests/test_julich_probabilities.py`; `coordinate_spaces.validate` and `julich_probabilities.validate`, run by `brain_model/validate.py`; `web/src/lib/core/coordinates/*.test.ts`
 
 ```bash
 # Registers four templates; needs FreeSurfer 8.2 and a licence (--freesurfer, --threads)
@@ -140,6 +179,10 @@ uv run python scripts/register_coordinate_spaces.py --anatomy cdmd --record
 uv run python -m brain_model.build --anatomy cdmd
 uv run python -m brain_model.validate --anatomy cdmd
 uv run pytest tests/test_coordinate_spaces.py
+# Downloads the Julich-Brain maps (about 40 MB) into data/cache/julich-brain
+uv run python scripts/fetch_julich_probabilities.py --record
+uv run python -m brain_model.build --anatomy cdmd --only julich_probabilities
+uv run pytest tests/test_julich_probabilities.py
 npm test --prefix web -- coordinates
 ```
 

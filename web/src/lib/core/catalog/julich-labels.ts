@@ -58,6 +58,10 @@ export const LOBE_FR: Record<string, string> = {
   Limbic: 'Limbique',
 };
 
+/** A Julich-Brain area's name in the reader's language. */
+export const julichName = (sourceName: string, lang: Language): string =>
+  lang === 'fr' ? sourceName.replace(/^Area /, 'Aire ') : sourceName;
+
 /** A Julich-Brain area's label, or null for a name without a known location tag. */
 export function julichLabel(sourceName: string, lang: Language): RegionLabel | null {
   const tag = /\(([^,)]+)[^)]*\)$/.exec(sourceName)?.[1]?.trim();
@@ -65,7 +69,7 @@ export function julichLabel(sourceName: string, lang: Language): RegionLabel | n
   if (!lobe) return null;
   const isFr = lang === 'fr';
   return {
-    name: isFr ? sourceName.replace(/^Area /, 'Aire ') : sourceName,
+    name: julichName(sourceName, lang),
     code: null,
     group: isFr ? LOBE_FR[lobe]! : lobe,
     aliases: classicalNames('julich', sourceName, lang),

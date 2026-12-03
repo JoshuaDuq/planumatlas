@@ -9,7 +9,7 @@ import { cleanup, render } from 'vitest-browser-svelte';
 import type { EngineLesion, LesionMeasurement } from '../../lib/engine/api.ts';
 import { createCortexHold } from '../../lib/state/cortex-hold.svelte.ts';
 import { createLesionStore } from '../../lib/state/lesion.svelte.ts';
-import type { CoordinateSpaces, Language } from '../../lib/types/index.ts';
+import type { CoordinateSpaces, JulichProbabilities, Language } from '../../lib/types/index.ts';
 import '../../styles/index.css';
 import { attachAnnouncer } from '../../lib/ui/announcer.svelte.ts';
 import CoordinateReport from './CoordinateReport.svelte';
@@ -88,6 +88,7 @@ async function mount(
   ],
   published: CoordinateSpaces = spaces,
   anatomy = 'cdmd',
+  julich: JulichProbabilities | null = null,
 ) {
   let settle!: (value: LesionMeasurement) => void;
   // On the template, one bundle passes near, so its Tracts section counts it.
@@ -133,6 +134,7 @@ async function mount(
     atlases,
     networks: { id: 'yeo7', atlas: 'schaefer' },
     territories: 'arterial',
+    julich: julich && { record: julich, manifestUrl: '/models/cdmd/manifest.json' },
     label: name,
     bundleName: name,
     networksOf: () => [{ network: 'Default', fraction: 1 }],
@@ -342,4 +344,97 @@ test('in a 280 px panel the atlas switch keeps each hyphenated name on one line,
       report.getBoundingClientRect().right,
     );
   }
+});
+
+/** The published record, so the report reads the real shared table and field the test server serves. */
+async function published(): Promise<JulichProbabilities> {
+  const response = await fetch('/models/cdmd/manifest.json');
+  return ((await response.json()) as { julich_probabilities: JulichProbabilities })
+    .julich_probabilities;
+}
+const withSpm12: CoordinateSpaces = {
+  ...spaces,
+  spaces: [...spaces.spaces, { ...spaces.spaces[0], id: 'spm12', label: 'SPM12 (TPM)' }],
+};
+const listed = () => document.querySelectorAll('.coordinate-report .network-row').length;
+
+test('a coordinate’s Julich-Brain probabilities follow the sphere’s shares, most probable first', async () => {
+  const record = await published();
+  await mount('en', 'unstated', undefined, undefined, undefined, spaces, 'cdmd', record);
+  await expect.poll(() => text()).toContain('Julich-Brain 3.1 (Amunts et al. 2020)');
+  const headings = [...document.querySelectorAll('h3')].map((h) => h.textContent);
+  expect(headings.indexOf('At the coordinate itself')).toBeGreaterThan(
+    headings.indexOf('Within 5\u202fmm'),
+  );
+  // −42, 22, 6 in MNI152NLin2009cAsym (julich-probabilities-reference.json): Op8 138/255, Op9 58/255.
+  const op8 = rowOf('Area Op8 (Frontal Operculum)');
+  const op9 = rowOf('Area Op9 (Frontal Operculum)');
+  expect(op8.textContent).toMatch(/left\s*54%/);
+  expect(op9.textContent).toMatch(/left\s*23%/);
+  expect(op8.compareDocumentPosition(op9) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  cleanup();
+  stop();
+  await mount('fr', 'mni152nlin2009casym', undefined, undefined, undefined, spaces, 'cdmd', record);
+  await expect.poll(() => text()).toContain('Probabilités Julich-Brain');
+  expect(rowOf('Aire Op8 (Frontal Operculum)').textContent).toMatch(/gauche\s*54\s?%/);
+});
+
+test('a coordinate given in SPM12 is not read in the template Julich-Brain’s maps are in', async () => {
+  const record = await published();
+  const fetched = vi.spyOn(globalThis, 'fetch');
+  await mount('en', 'spm12', undefined, undefined, undefined, withSpm12, 'cdmd', record);
+  expect(text()).toContain(
+    'Julich-Brain’s maps are in MNI152NLin2009cAsym; a coordinate given in SPM12 (TPM) has none here.',
+  );
+  expect(fetched.mock.calls.some(([url]) => String(url).includes('julich-probabilities'))).toBe(
+    false,
+  );
+});
+
+test('the CSV adds each listed probability and the maps it was read from', async () => {
+  const record = await published();
+  await mount('en', 'mni152nlin2009casym', undefined, undefined, undefined, spaces, 'cdmd', record);
+  await expect.poll(() => text()).toContain('Area Op8 (Frontal Operculum)');
+  const files: Blob[] = [];
+  vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+    files.push(blob as Blob);
+    return 'blob:coordinate';
+  });
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  [...document.querySelectorAll('button')]
+    .find((b) => b.textContent!.trim() === 'Download CSV')!
+    .click();
+  const lines = (await files[0]!.text()).split('\r\n');
+  expect(lines).toEqual(
+    expect.arrayContaining([
+      'julich_version,,,,3.1',
+      'julich_display_floor,,,,0.1',
+      `probability_at_coordinate,julich-brain,,"Area Op8 (Frontal Operculum), left",${138 / 255}`,
+      `probability_at_coordinate,julich-brain,,"Area Op9 (Frontal Operculum), left",${58 / 255}`,
+    ]),
+  );
+  const first = lines.findIndex((line) => line.startsWith('probability_at_coordinate'));
+  expect(lines.slice(first, -1).every((line) => line.startsWith('probability_at_coordinate'))).toBe(
+    true,
+  );
+});
+
+test('a failed read of the maps says so, and Retry reads them again', async () => {
+  // Its own address, so no other test's read of the table stands in for this one.
+  const record = { ...(await published()) };
+  record.table_file += '?retry';
+  const fetch = globalThis.fetch.bind(globalThis);
+  let refused = 0;
+  vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
+    if (String(input).includes('julich-probabilities.json?retry') && !refused++) {
+      return Promise.reject(new TypeError('offline'));
+    }
+    return fetch(input, init);
+  });
+  await mount('en', 'mni152nlin2009casym', undefined, undefined, undefined, spaces, 'cdmd', record);
+  await expect.poll(() => text()).toContain('Julich-Brain’s probabilities could not be read.');
+  const rows = listed();
+  await page.getByRole('button', { name: 'Retry', exact: true }).click();
+  await expect.poll(() => text()).toContain('Area Op8 (Frontal Operculum)');
+  expect(listed()).toBe(rows + 2);
 });

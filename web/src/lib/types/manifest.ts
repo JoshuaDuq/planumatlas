@@ -126,6 +126,7 @@ export interface Manifest {
   arterial_territories?: ArterialTerritories;
   coordinate_spaces?: CoordinateSpaces;
   landing?: Landing;
+  julich_probabilities?: JulichProbabilities;
   cerebellar_functions?: CerebellarFunctions;
   striatal_networks?: StriatalNetworks;
   retinotopy?: Retinotopy;
@@ -410,6 +411,56 @@ export interface CoordinateOffsets {
   cortex_offset_mm: { median: number; p95: number; max: number };
   subcortical_offset_mm: Record<string, number>;
   sphere_overlap: Record<string, number>;
+}
+
+/**
+ * `manifest.julich_probabilities`: Julich-Brain's probability at a coordinate given in `space`, from
+ * a table and field every anatomy shares (brain_model/layers/julich_probabilities.py).
+ */
+export interface JulichProbabilities {
+  label: string;
+  /** The area table, beside this anatomy's directory. */
+  table_file: string;
+  sha256: string;
+  space: string;
+  named_on_surface: number;
+}
+
+/** One probability map: an area on one side. `gap` marks cortex Julich-Brain has not yet mapped. */
+export interface JulichArea {
+  name: string;
+  hemisphere: 'left' | 'right';
+  kind: 'cortical' | 'subcortical' | 'transition' | 'gap';
+  /** Post-mortem brains the map was made from. */
+  brains: number;
+}
+
+/** The shared area table, `julich_probabilities.table_file`. */
+export interface JulichTable {
+  label: string;
+  version: string;
+  space: string;
+  dataset: string;
+  citations: string[];
+  license: string;
+  grid: { shape: readonly number[]; voxel_to_mni_mm: Matrix4 };
+  /** A stored value v is the probability v / steps. */
+  steps: number;
+  /** Areas at least this probable are listed. */
+  display_floor: number;
+  field: {
+    file: string;
+    compression: string;
+    byte_length: number;
+    sha256: string;
+    decoded_sha256: string;
+    /** The crop's first voxel on the grid, and its size. */
+    corner: readonly number[];
+    shape: readonly number[];
+    entries: number;
+  };
+  areas: JulichArea[];
+  method: string;
 }
 
 /** `manifest.coordinate_spaces`: published MNI coordinates placed on this brain by registration. */
