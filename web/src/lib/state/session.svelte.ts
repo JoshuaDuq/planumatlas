@@ -36,8 +36,20 @@ export function createSessionStore(options: SessionOptions) {
   };
   const { assemble: _assemble, ...commands } = core;
   const reactive = refreshingAll(commands, refresh);
+  let cameraRevision = 0;
   return {
     ...reactive,
+    setView(...args: Parameters<typeof core.setView>) {
+      const applied = reactive.setView(...args);
+      if (applied) cameraRevision++;
+      return applied;
+    },
+    cameraMoved() {
+      cameraRevision++;
+    },
+    get cameraRevision() {
+      return cameraRevision;
+    },
     get state() {
       return state;
     },

@@ -26,6 +26,7 @@
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import Swatch from '../../lib/ui/Swatch.svelte';
   import SphereTracts from './SphereTracts.svelte';
+  import ReportFailure from './ReportFailure.svelte';
 
   type ProfileGroup = NonNullable<LesionStore['profile']>[number];
   const resultKinds = ['deficits', 'functions'] as const;
@@ -228,7 +229,7 @@
 
 <div class="region-detail lesion-report">
   <div class="selection-head">
-    <h2 class="region-name">{copy.title}</h2>
+    <h2 class="region-name" tabindex="-1">{copy.title}</h2>
   </div>
   <p class="selection-context">
     {copy.meta(
@@ -260,7 +261,12 @@
   {#if measured?.status === 'measuring'}
     <p class="detail-note" role="status">{copy.measuring}</p>
   {:else if measured?.status === 'error'}
-    <p class="detail-note lesion-error" role="alert">{copy.failed}</p>
+    <ReportFailure
+      error={measured.error}
+      message={copy.failed}
+      {lang}
+      retry={lesion.retryMeasurement}
+    />
   {/if}
 
   {#if measurement && profile && findings}

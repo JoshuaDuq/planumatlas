@@ -189,7 +189,8 @@ test('I18N-18 · the 18 operations are listed in order, with subject sentences i
   ];
   // fullscreen is G6's addition (decision 33), after the legacy 18; a landmark's streamlines follow,
   // then the visual-field map and the guided tour, whose code is fetched when it starts, a saved image too large for the device,
-  // the body map, whose codes download per atlas, and a circuit's whole route.
+  // the body map, whose codes download per atlas, a circuit's whole route, Provenance, whose code
+  // is fetched when it opens, and segmentation agreement on the Linked MRI.
   for (const lang of ['en', 'fr'] as const) {
     assert.deepEqual(Object.keys(t(lang, 'errors').operations), [
       ...order,
@@ -200,6 +201,8 @@ test('I18N-18 · the 18 operations are listed in order, with subject sentences i
       'snapshotSize',
       'bodyMap',
       'route',
+      'provenance',
+      'agreement',
     ]);
   }
   assert.equal(

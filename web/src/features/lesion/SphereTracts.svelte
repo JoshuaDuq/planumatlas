@@ -13,6 +13,7 @@
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import StatusLine from '../../lib/ui/StatusLine.svelte';
   import Swatch from '../../lib/ui/Swatch.svelte';
+  import ReportFailure from './ReportFailure.svelte';
 
   type Copy = (typeof TRANSLATIONS)['en']['lesion'];
 
@@ -61,13 +62,44 @@
   );
   const bundles = $derived(lesion.bundles);
   const countScope = $derived(anatomy === 'mni152' ? templateCopy(lang).sphereCountScope : '');
+
+  function retryDrawing() {
+    if (lesion.selectedTract !== null) lesion.showTract(lesion.selectedTract);
+  }
+
+  $effect(() => {
+    if (tractView.status !== 'error') return;
+    const row = document.activeElement;
+    if (!row || row.id !== `${uid}-draw-${lesion.selectedTract}`) return;
+    // Reveal the failure with its row only while the reader is still looking at that row.
+    const rect = row.getBoundingClientRect();
+    const atCenter = document.elementFromPoint(
+      rect.left + rect.width / 2,
+      rect.top + rect.height / 2,
+    );
+    if (!row.contains(atCenter)) return;
+    const item = row.closest('li');
+    const pane = row.closest('.detail-body');
+    if (!item || !pane) return;
+    // At large text a bundle alone can fill the pane. Leave its focus ring above the message.
+    const target =
+      item.offsetHeight <= pane.clientHeight ? item : item.querySelector('[role=alert]');
+    target?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
 </script>
 
 {#if !bundles.length}
   <p class="detail-note">{copy.noTracts}</p>
 {:else if counted.status === 'idle'}
   <div class="actions">
-    <button type="button" onclick={lesion.countTracts}>
+    <button
+      type="button"
+      onclick={(event) => {
+        if (event.currentTarget === document.activeElement)
+          event.currentTarget.closest('details')?.querySelector('summary')?.focus();
+        lesion.countTracts();
+      }}
+    >
       {copy.countTracts(count(bundles.length, 'bundle', lang))}
     </button>
   </div>
@@ -77,32 +109,32 @@
     {copy.counting(grouped(Math.min(counted.counted + 1, counted.total)), grouped(counted.total))}
   </p>
 {:else if counted.status === 'error'}
-  <p class="detail-note lesion-error" role="alert">{copy.tractsFailed}</p>
+  <ReportFailure
+    error={counted.error}
+    message={copy.tractsFailed}
+    {lang}
+    retry={lesion.countTracts}
+  />
 {:else if tracts}
   <p class="detail-note">
     {copy.tractsNote}. {tracts.crossed.length ? copy.tractsChoose : ''}
   </p>
   {#key lang}
-    <StatusLine
-      class="detail-note lesion-tract-status{tractView.status === 'ready'
-        ? ' visually-hidden'
-        : ''}"
-      text={tractStatus}
-    />
+    <StatusLine class="detail-note lesion-tract-status visually-hidden" text={tractStatus} />
   {/key}
-  {#if tractView.status === 'error'}
-    <p class="detail-note lesion-error" role="alert">{copy.tractShowFailed}</p>
-  {/if}
   <ul class="lesion-tracts" aria-busy={tractView.status === 'loading'}>
     {#each tracts.crossed as bundle (bundle.id)}
+      {@const requested = lesion.selectedTract === bundle.id}
+      {@const chosen = requested && tractView.status !== 'error'}
+      {@const rowId = `${uid}-draw-${bundle.id}`}
       <li>
         <button
+          id={rowId}
           type="button"
           class="lesion-tract"
-          aria-pressed={lesion.selectedTract === bundle.id}
+          aria-pressed={chosen}
           aria-describedby="{uid}-{bundle.id}"
-          onclick={() =>
-            lesion.selectedTract === bundle.id ? lesion.clearTract() : lesion.showTract(bundle.id)}
+          onclick={() => (chosen ? lesion.clearTract() : lesion.showTract(bundle.id))}
         >
           <span class="lesion-tract-name">
             {bundleName(bundle.id)}
@@ -116,6 +148,17 @@
         <span id="{uid}-{bundle.id}" hidden>
           {copy.showTract(bundleName(bundle.id), grouped(bundle.crossing))}
         </span>
+        {#if requested && tractView.status === 'loading'}
+          <p class="detail-note" aria-hidden="true">{tractStatus}</p>
+        {:else if requested && tractView.status === 'error'}
+          <ReportFailure
+            error={tractView.error}
+            message={copy.tractShowFailed}
+            {lang}
+            retry={retryDrawing}
+            returnFocusId={rowId}
+          />
+        {/if}
       </li>
     {/each}
   </ul>
@@ -143,6 +186,9 @@
       margin: 0;
       padding: 0;
       list-style: none;
+    }
+    .lesion-tracts :global(.lesion-error) {
+      scroll-margin-block-end: var(--space-3);
     }
     .lesion-tract {
       display: grid;

@@ -159,6 +159,7 @@ export function locationCrumbs({
 export function noticeActionLabel(lang: Language, action: NonNullable<Notice['action']>): string {
   switch (action) {
     case 'reload':
+    case 'reload-page':
       return t(lang, 'errors').reload;
     case 'retry':
       return t(lang, 'viewport').retry;

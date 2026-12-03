@@ -10,39 +10,49 @@
   let {
     value,
     words,
+    report,
   }: {
     value: string;
     /** The action, and what became of it. */
     words: { copy: string; copied: string; failed: string };
+    report?: (text: string) => void;
   } = $props();
 
   const copier = createCopier(() => words);
   onDestroy(copier.dispose);
 </script>
 
-<button
-  type="button"
-  class="copy-value"
-  aria-label={`${value}, ${words.copy}`}
-  data-state={copier.state}
-  data-tooltip={copier.state === 'idle' ? words.copy : undefined}
-  onclick={() => copier.copy(value)}
->
-  {value}<span class="copy-icon" aria-hidden="true">
-    {@render iconGraphic('copy')}
-  </span>{#if copier.state !== 'idle'}<span class="copy-said" aria-hidden="true">
+<span class="copy-field">
+  <button
+    type="button"
+    class="copy-value"
+    aria-label={`${value}, ${words.copy}`}
+    data-state={copier.state}
+    data-tooltip={copier.state === 'idle' ? words.copy : undefined}
+    onclick={() => copier.copy(value, report)}
+  >
+    {value}<span class="copy-icon" aria-hidden="true">
+      {@render iconGraphic('copy')}
+    </span>
+  </button>{#if copier.state !== 'idle'}<span class="copy-said" aria-hidden="true">
       {words[copier.state]}
     </span>{/if}
-</button>
+</span>
 
 <style>
   @layer components {
+    .copy-field {
+      position: relative;
+      display: inline-flex;
+      max-inline-size: 100%;
+      vertical-align: baseline;
+    }
     /* The value keeps its place in the line: the press area grows into the margins around it. */
     .copy-value {
       --copy-target: 24px;
-      position: relative;
       display: inline-flex;
       align-items: center;
+      min-inline-size: 0;
       min-height: var(--copy-target);
       margin: min(0px, (1lh - var(--copy-target)) / 2) -4px;
       padding: 0 4px;

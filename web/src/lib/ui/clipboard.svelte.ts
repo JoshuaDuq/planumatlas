@@ -16,11 +16,11 @@ export function createCopier(words: () => { copied: string; failed: string }) {
   let disposed = false;
   let request = 0;
 
-  function settle(next: Exclude<CopyState, 'idle'>) {
+  function settle(next: Exclude<CopyState, 'idle'>, report: (text: string) => void) {
     // A write that ends after its control has gone has no one to tell.
     if (disposed) return;
     state = next;
-    announce(words()[next]);
+    report(words()[next]);
     clearTimeout(timer);
     timer = setTimeout(() => (state = 'idle'), next === 'copied' ? COPIED_MS : FAILED_MS);
   }
@@ -33,7 +33,7 @@ export function createCopier(words: () => { copied: string; failed: string }) {
      * Text, or a PNG still being made. The write is asked for before anything is awaited, inside the
      * press, with the image to follow: Safari refuses a clipboard write begun once the press is over.
      */
-    async copy(content: string | Promise<Blob>) {
+    async copy(content: string | Promise<Blob>, report = announce) {
       const current = ++request;
       clearTimeout(timer);
       state = 'idle';
@@ -50,7 +50,7 @@ export function createCopier(words: () => { copied: string; failed: string }) {
         result = 'failed';
       }
       if (current !== request || disposed) return;
-      settle(result);
+      settle(result, report);
       return result;
     },
     dispose() {

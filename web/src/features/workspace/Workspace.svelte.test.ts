@@ -35,6 +35,7 @@ interface Setup {
       readingPlace(): { scrollTop: number } | null;
       restoreReadingPlace(place: { scrollTop: number }): void;
       markReadingPlace(): void;
+      keepListDuringRestore(restore: Promise<void>, selection?: string | null): Promise<void>;
     };
   };
 }

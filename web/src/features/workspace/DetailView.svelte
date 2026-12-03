@@ -8,6 +8,7 @@
   subject's title comes right after the navigation (2026-11-20 review).
 -->
 <script lang="ts">
+  import { tick } from 'svelte';
   import { getApp, type World } from '../../app/application.svelte.ts';
   import { ASSET_BASE } from '../../../build/site.ts';
   import { partsSystem } from '../../lib/core/catalog/parts.ts';
@@ -36,6 +37,7 @@
   import { tractEnds } from '../../lib/core/diffusion/ends.ts';
   import { tractRows } from '../../lib/core/tracts.ts';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
+  import { captureInvoker } from '../../lib/ui/focus.ts';
   import StatusLine from '../../lib/ui/StatusLine.svelte';
   import RegionDetail from '../inspector/RegionDetail.svelte';
   import HighlightStrip from '../highlights/HighlightStrip.svelte';
@@ -82,6 +84,72 @@
   });
 
   const app = getApp();
+  const agreementRegion = $derived(current.selectedRegion?.id);
+  const agreementMode = $derived(current.explorer);
+  let retireAgreement: (() => void) | undefined;
+
+  // The inspector stays mounted behind the list. Leaving a detail also retires its Retry action.
+  $effect.pre(() => {
+    void world;
+    void agreementRegion;
+    void agreementMode;
+    app.ports.detailShown();
+    return () => retireAgreement?.();
+  });
+
+  async function showAgreement(code: number, options: { instant: boolean }) {
+    const regionId = agreementRegion;
+    if (!regionId || !app.ports.detailShown()) return;
+    retireAgreement?.();
+    const owner = world;
+    const sections = owner.engine.sections;
+    const request = new AbortController();
+    const opener = document.activeElement;
+    const focusOpener = captureInvoker();
+    let loading = true;
+    let reported = false;
+    const retire = () => {
+      request.abort();
+      if (loading && !owner.engine.model.disposed) void sections.setAgreement(null);
+      if (reported) owner.commands.succeeded('agreement', regionId);
+      retireAgreement = undefined;
+    };
+    retireAgreement = retire;
+    try {
+      await sections.setAgreement(code);
+      if (request.signal.aborted || sections.state.agreement !== code) return;
+      if (agreementMode === 'circuits' && circuits.landmarkSelected) {
+        const opened = await circuits.openMri(request.signal);
+        if (!opened && !request.signal.aborted) void sections.setAgreement(null);
+      } else {
+        await owner.excursions.openLinkedMri({
+          atRegion: true,
+          ...options,
+          signal: request.signal,
+        });
+      }
+    } catch (error) {
+      if (request.signal.aborted || owner.engine.model.disposed) return;
+      if (sections.state.agreement === code) void sections.setAgreement(null);
+      reported = true;
+      owner.commands.fail('agreement', error, regionId, () => {
+        if (request.signal.aborted) return;
+        focusOpener();
+        void showAgreement(code, options);
+      });
+      await tick();
+      if (
+        !request.signal.aborted &&
+        opener instanceof HTMLElement &&
+        document.activeElement === opener
+      )
+        opener.scrollIntoView({ block: 'nearest' });
+    } finally {
+      loading = false;
+      if (!reported && retireAgreement === retire) retireAgreement = undefined;
+    }
+  }
+
   const {
     manifest,
     cabNp,
@@ -376,10 +444,7 @@
         openLinkedMri={excursions.openLinkedMri}
         mriOpen={app.ports.mriOpen()}
         closeLinkedMri={app.ports.closeMpr}
-        showAgreement={async (code, { instant }) => {
-          await engine.sections.setAgreement(code);
-          await excursions.openLinkedMri({ atRegion: true, instant });
-        }}
+        {showAgreement}
       >
         {#snippet comparison()}
           <AtlasComparison

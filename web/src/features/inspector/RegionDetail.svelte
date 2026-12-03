@@ -70,7 +70,7 @@
   import DisorderSection from './DisorderSection.svelte';
   import type { DisorderEffects } from '../../lib/core/catalog/disorder-effects.ts';
   import type { FunctionalConnectivity } from '../../lib/core/catalog/functional-connectivity.ts';
-  import StrokeCasesSection from './StrokeCasesSection.svelte';
+  import { loadStrokeCasesSection, strokeCasesSection } from './stroke-cases-section.svelte.ts';
   import type { StrokeCasesStore } from '../../lib/state/stroke-cases.svelte.ts';
   import type { UserMapStore } from '../../lib/state/user-map.svelte.ts';
   import SupplySection from './SupplySection.svelte';
@@ -153,8 +153,8 @@
     restoreLayers?: () => void;
     /** Keyboard activation frames immediately, as the F shortcut does. */
     onfocus: (options: { immediate: boolean }) => void;
-    /** Takes no arguments: I1 wires `isolateSelection`. */
-    onisolate: () => void;
+    /** Keyboard isolation frames the selected region immediately. */
+    onisolate: (options: { immediate: boolean }) => void;
     /** S2's `hideSelection`: it hands focus on. */
     onhide: () => void;
     /** The reader's highlight of the region and whether the set is full; none where it cannot be highlighted. */
@@ -248,6 +248,11 @@
     relatedDeficits,
     relatedCircuits,
   }: Props = $props();
+
+  const StrokeCasesSection = $derived(strokeCasesSection.component);
+  $effect(() => {
+    if (strokeCases?.available) void loadStrokeCasesSection();
+  });
 
   let title = $state<HTMLElement>();
   $effect(() => registerFocusTarget(FOCUS_TARGETS.regionTitle, () => title ?? null));
@@ -388,10 +393,10 @@
           aria-keyshortcuts={ARIA_KEYSHORTCUTS.isolate}
           aria-describedby="{uid}-isolate"
           data-tooltip={hints.isolate}
-          onclick={() => {
+          onclick={(event) => {
             // Pressed here, the row stays once the isolation ends.
             moreOpen = true;
-            onisolate();
+            onisolate({ immediate: isKeyboardActivation(event) });
           }}
         >
           {isolated ? copy.restore : copy.isolate}
@@ -511,7 +516,7 @@
         onpaint={paintDisorder}
         onrestore={restoreDisorder}
       />
-      {#if strokeCases?.available}
+      {#if strokeCases?.available && StrokeCasesSection}
         <StrokeCasesSection {region} {lang} store={strokeCases} label={catalog.label} />
       {/if}
       {#if userMap}

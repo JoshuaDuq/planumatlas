@@ -46,17 +46,23 @@
   );
   const heard = $derived(alias ? `${first.label.name}, ${alias}` : first.label.name);
   const shown = $derived(sides.filter((row) => row.visible));
-  const reason = $derived(shown.length ? null : reasonText(first.reason!, first.region, lang));
   const usable = (row: CatalogRow) => !UNREVEALABLE.has(row.reason);
+  const available = $derived(sides.filter(usable));
+  const explained = $derived(available[0] ?? first);
+  const reason = $derived(
+    shown.length ? null : reasonText(explained.reason!, explained.region, lang),
+  );
+  const caption = $derived(reason !== null && !underSet ? reason : place);
+  const mixedHidden = $derived(
+    !shown.length && available.length > 0 && available.length < sides.length,
+  );
   // A press chooses a side on screen when there is one, so only those are said.
   const spoken = $derived(
     shown.length
       ? `${heard}, ${said(shown)}, ${place}`
-      : (sides.some(usable) ? copy.rowHiddenAria : copy.rowUnavailableAria)(
-          heard,
-          said(sides),
-          reason!,
-        ),
+      : available.length
+        ? copy.rowHiddenAria(heard, said(available), reason!)
+        : copy.rowUnavailableAria(heard, said(sides), reason!),
   );
   const selected = $derived(sides.some((row) => row.region.id === selectedId));
 </script>
@@ -87,7 +93,7 @@
         </span>
       {/each}
     </span>
-    <span class="second">{reason !== null && !underSet ? reason : place}</span>
+    <span class="second">{mixedHidden ? `${caption} · ${said(available)}` : caption}</span>
   </span>
   <span class="visually-hidden">{spoken}</span>
 </span>

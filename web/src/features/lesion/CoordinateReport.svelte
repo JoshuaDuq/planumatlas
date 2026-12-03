@@ -27,6 +27,7 @@
   import Swatch from '../../lib/ui/Swatch.svelte';
   import { downloadText } from '../../lib/ui/download.ts';
   import SphereTracts from './SphereTracts.svelte';
+  import ReportFailure from './ReportFailure.svelte';
 
   let {
     lesion,
@@ -211,7 +212,7 @@
 
 <div class="region-detail lesion-report coordinate-report">
   <div class="selection-head">
-    <h2 class="region-name">{copy.reportTitle}</h2>
+    <h2 class="region-name" tabindex="-1">{copy.reportTitle}</h2>
   </div>
   <p class="selection-context">{copy.entered(entered, spaceLabel)}</p>
   <p class="coordinate-fact">
@@ -255,7 +256,12 @@
   {#if measured?.status === 'measuring'}
     <p class="detail-note" role="status">{lesionCopy.measuring}</p>
   {:else if measured?.status === 'error'}
-    <p class="detail-note lesion-error" role="alert">{copy.failedMeasure}</p>
+    <ReportFailure
+      error={measured.error}
+      message={copy.failedMeasure}
+      {lang}
+      retry={lesion.retryMeasurement}
+    />
   {/if}
 
   {#if shares}

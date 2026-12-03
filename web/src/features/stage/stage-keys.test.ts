@@ -271,9 +271,9 @@ describe('keyPlates', () => {
     const plates = keyPlates(sources({ surfaceColor: 'network', directionShown: true }));
     expect(names(plates)).toEqual(['network', 'direction']);
     expect(plates[1]!.rows.map((row) => row.label)).toEqual([
-      'Left–right',
-      'Anterior–posterior',
-      'Superior–inferior',
+      'Left–right (red)',
+      'Anterior–posterior (green)',
+      'Superior–inferior (blue)',
     ]);
   });
 

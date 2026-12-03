@@ -28,6 +28,7 @@
     type ComparisonManifest,
   } from '../../lib/core/comparison/catalog.ts';
   import { overlapArea, overlapShare } from '../../lib/core/comparison-format.ts';
+  import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
   import { failureNotice } from '../../lib/core/i18n/errors.ts';
   import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
   import type { Engine } from '../../lib/engine/api.ts';
@@ -116,16 +117,16 @@
   };
   const heading = $derived(shown ? copy.heading(atlasSwitchLabel(partner!, lang)) : '');
 
+  const notice = $derived(failure && failureNotice(failure.error, lang, failure.operation));
   const status = $derived(
-    failure
-      ? failureNotice(failure.error, lang, failure.operation).text
-      : phase === 'loading'
+    notice?.text ??
+      (phase === 'loading'
         ? copy.loading
         : busy
           ? copy.highlightLoading
           : justLoaded
             ? copy.ready
-            : '',
+            : ''),
   );
 
   const loader = createLatestRunner();
@@ -309,7 +310,15 @@
         text={status}
       />
     {/key}
-    {#if phase === 'error'}
+    {#if notice?.action === 'reload'}
+      <button
+        type="button"
+        class="comparison-retry"
+        onclick={() => void reloadWithoutStoredModels()}
+      >
+        {t(lang, 'errors').reload}
+      </button>
+    {:else if phase === 'error'}
       <button type="button" class="comparison-retry" onclick={retry}>{copy.retry}</button>
     {/if}
     <div hidden={phase !== 'ready'} aria-busy={phase === 'loading' || busy !== null}>
@@ -499,6 +508,7 @@
       margin-bottom: var(--space-2);
     }
     .comparison-retry {
+      min-inline-size: var(--control-height);
       min-height: var(--control-height);
       padding: 0;
       border: 0;

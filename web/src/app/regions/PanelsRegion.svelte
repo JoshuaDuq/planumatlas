@@ -204,6 +204,7 @@
 
   function noticeAction(action: NonNullable<Notice['action']>) {
     if (action === 'reload') void reloadWithoutStoredModels();
+    else if (action === 'reload-page') window.location.reload();
     else if (action === 'retry') world!.session.retryNotice();
     else if (action === 'restore') void world!.anatomy.restoreBeforeReveal();
     else if (action === 'undo-pick') world!.anatomy.undoPick();
@@ -266,6 +267,7 @@
       focusInDetail: () => shell.focusInDetail(),
       detailShown: () => shell.detailShown(),
       focusSearch(mode) {
+        cancelCatalogueRoute();
         // The list was hidden a moment ago: its field is focusable once the page shows it.
         flushSync();
         explorer.focusSearch(mode);
@@ -283,6 +285,12 @@
   function openSearch(mode: Explorer) {
     app!.ports.showList();
     app!.ports.focusSearch(mode);
+  }
+
+  // A selection cleared by the loading atlas can also show the list. Only a reader's exit cancels it.
+  function cancelCatalogueRoute() {
+    const pending = panels?.circuits.cancelCatalogueRoute();
+    if (pending) void workspace?.keepListDuringRestore(pending.restore, pending.selection);
   }
 
   const viewport = () => {
@@ -319,6 +327,10 @@
       id="workspace-panel"
       {...{ [OWN_KEYS_ATTRIBUTE]: '' }}
       aria-label={t(lang, 'workspace').panelAria}
+      onfocusin={(event) => {
+        if (event.target instanceof HTMLInputElement && event.target.type === 'search')
+          cancelCatalogueRoute();
+      }}
     >
       <Workspace
         bind:this={workspace}
@@ -352,12 +364,22 @@
           ? trailing
           : undefined}
         onSearch={() => openSearch(current.explorer)}
-        onMode={(mode) => void world.excursions.chooseMode(mode)}
+        onMode={(mode) => {
+          cancelCatalogueRoute();
+          void world.excursions.chooseMode(mode);
+        }}
         onClear={clearContext}
-        onReturn={() => void world.excursions.leaveLesson()}
+        onReturn={() => {
+          cancelCatalogueRoute();
+          void world.excursions.leaveLesson();
+        }}
         onLocate={locate}
         onViewChange={(next) => {
           shown = next;
+          if (next === 'list') {
+            const restoring = panels.circuits.cancelPendingStep();
+            if (restoring) void workspace?.keepListDuringRestore(restoring);
+          }
           world.engine.invalidate();
         }}
         onNoticeAction={noticeAction}

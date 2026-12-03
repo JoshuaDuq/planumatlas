@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { hasContext, untrack } from 'svelte';
+  import { getAbortSignal, hasContext, untrack } from 'svelte';
   import { ASSET_BASE } from '../../../build/site.ts';
   import type { Snippet } from 'svelte';
   import { tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
@@ -7,6 +7,7 @@
   import { sulcExtent } from '../../lib/core/catalog/sulcal-depth.ts';
   import { visibilityOf } from '../../lib/core/catalog/visibility.ts';
   import { t } from '../../lib/core/i18n/index.ts';
+  import { codeOf, TractViewerLoadError } from '../../lib/core/i18n/errors.ts';
   import { mapFileReason } from '../../lib/core/user-map/map-file-error.ts';
   import { comparesMap, legendFor, paintFor, paintKind } from '../../lib/core/state/paint.ts';
   import { publishesSpinalCord } from '../../lib/core/state/scene-commands.ts';
@@ -53,6 +54,16 @@
   const app = hasContext(APP) ? getApp() : null;
   const world = $derived(app?.world ?? null);
 
+  // The list and each tract profile can ask for a scan. Leaving its panel retires that request.
+  const tractPanel = $derived(
+    world?.view.current.explorer === 'diffusion'
+      ? app!.ports.detailShown()
+        ? (world.view.current.selectedTract ?? 'detail')
+        : 'list'
+      : null,
+  );
+  let tractPanelSignal: AbortSignal | undefined;
+
   let host = $state<HTMLElement>();
   let keys = $state<StageKeys>();
   let linkedMri = $state<MprDialog>();
@@ -68,7 +79,8 @@
 
   /** What the stage's controls reach, built once for the world they run in. */
   function controllers({ engine, engineState, session, commands, anatomy, excursions }: World) {
-    let sheetMriError = false;
+    let sheetMriError: boolean | AbortSignal = false;
+    let previousViewerError: Error | undefined;
     function clearSheetMriError() {
       if (!sheetMriError) return;
       sheetMriError = false;
@@ -82,16 +94,36 @@
       openLinkedMri: async (options) => {
         const opener = document.activeElement;
         try {
+          // The panel can close during either download. Open the viewer only after both are ready.
+          if (options.signal && !LinkedMri) {
+            await loadLinkedMri(commands).catch((error: unknown) => {
+              if (
+                !options.signal?.aborted &&
+                !engine.model.disposed &&
+                error instanceof Error &&
+                codeOf(error) === undefined
+              ) {
+                // A module that failed during evaluation rejects later imports with the same error.
+                const repeated = error === previousViewerError;
+                previousViewerError = error;
+                throw new TractViewerLoadError(error, repeated);
+              }
+              throw error;
+            });
+            previousViewerError = undefined;
+            if (options.signal.aborted || engine.model.disposed) return;
+          }
           await excursions.openLinkedMri(options);
         } catch (error) {
-          if (engine.model.disposed) return;
-          // The full sheet hides the dock and its status. Use the sheet's existing error notice.
-          if (!app?.stage.sheetFull) {
+          if (engine.model.disposed || options.signal?.aborted) return;
+          // The sheet hides stage status. A reload also needs the panel's actionable notice.
+          if (!app?.stage.sheetFull && !(error instanceof TractViewerLoadError && error.reload)) {
             clearSheetMriError();
             throw error;
           }
-          sheetMriError = true;
+          sheetMriError = options.signal ?? true;
           commands.fail('mri', error, undefined, () => {
+            if (options.signal?.aborted) return;
             if (
               opener instanceof HTMLElement &&
               opener.isConnected &&
@@ -102,7 +134,7 @@
           });
           return;
         }
-        if (!engine.model.disposed) clearSheetMriError();
+        if (!engine.model.disposed && !options.signal?.aborted) clearSheetMriError();
       },
     });
     const mpr = createMprDialog({
@@ -110,9 +142,29 @@
       select: anatomy.selectRegion,
       showPlane: sections.showMriPlane,
     });
-    return { sections, mpr };
+    function toggleMri(options: { instant: boolean }) {
+      if (sections.opening) return;
+      if (mpr.isOpen()) mpr.close(options);
+      else void sections.openLinkedMri(options);
+    }
+    function leaveTractPanel(signal: AbortSignal) {
+      previousViewerError = undefined;
+      if (sheetMriError === signal) clearSheetMriError();
+      sections.forgetMriFailure(signal);
+    }
+    return { sections, mpr, toggleMri, leaveTractPanel };
   }
   const stage = $derived(world && untrack(() => controllers(world)));
+  $effect.pre(() => {
+    const owner = stage;
+    if (!owner || tractPanel === null) {
+      tractPanelSignal = undefined;
+      return;
+    }
+    const signal = getAbortSignal();
+    tractPanelSignal = signal;
+    return () => owner.leaveTractPanel(signal);
+  });
 
   // Only the stage goes full screen; the masthead's button and the exit control share this one.
   const fullscreen = $derived<Fullscreen | null>(
@@ -162,7 +214,16 @@
     // Read once the code is in, so the caption names the frame the save captures.
     return snapshot.saveSnapshot(
       ...snapshotScene(),
-      { fail: commands.fail, notify: app!.session.notify },
+      {
+        fail: commands.fail,
+        notify(notice) {
+          if (notice?.kind === 'info') {
+            commands.succeeded('snapshot');
+            commands.succeeded('snapshotSize');
+          }
+          app!.session.notify(notice);
+        },
+      },
       { scale },
     );
   }
@@ -301,35 +362,41 @@
     );
   }
 
+  async function loadLinkedMri(commands: World['commands']) {
+    LinkedMri = (await import('../../features/sections/MprDialog.svelte')).default;
+    commands.succeeded('mri', 'viewer');
+  }
+
   async function fetchLinkedMri({ mpr }: NonNullable<typeof stage>, { commands }: World) {
     fetchingLinkedMri = true;
     try {
-      LinkedMri = (await import('../../features/sections/MprDialog.svelte')).default;
+      await loadLinkedMri(commands);
     } catch (error) {
       fetchingLinkedMri = false;
       mpr.close({ instant: true });
-      commands.fail('mri', error);
+      commands.fail('mri', error, 'viewer');
     }
   }
   $effect(() => {
-    if (world && stage?.mpr.open && !fetchingLinkedMri) void fetchLinkedMri(stage, world);
+    if (world && stage?.mpr.open && !LinkedMri && !fetchingLinkedMri)
+      void fetchLinkedMri(stage, world);
   });
 
   // The stage's part of the interface the controllers and the keymap reach (ports.ts).
   $effect(() => {
     if (!app || !world || !stage) return;
-    const { sections, mpr } = stage;
+    const { sections, mpr, toggleMri } = stage;
     const withdraw = app.registerPorts({
       showMri: (options) => mpr.show(options),
       openPreparedPlane: (plane, canOpen) => mpr.openPreparedPlane(plane, canOpen),
       // `M` shares the opener's busy guard (legacy `M` clicked the opener); beside the stage the
       // MRI is docked, so the page's keys reach `M` while it is open, and it closes it.
-      openMpr: () =>
-        mpr.isOpen()
-          ? mpr.close({ instant: true })
-          : void sections.openLinkedMri({ instant: true }),
+      openMpr: () => toggleMri({ instant: true }),
       closeMpr: () => mpr.close({ instant: true }),
-      openLinkedMri: (options) => void sections.openLinkedMri(options),
+      openLinkedMri: (options) =>
+        void sections.openLinkedMri(
+          tractPanelSignal ? { ...options, signal: tractPanelSignal } : options,
+        ),
       mprOpen: () => linkedMri?.holdsKeys() ?? false,
       mriOpen: () => mpr.isOpen(),
       openStageTool: (tool) => void dock!.openFromPanel(tool),
@@ -436,6 +503,7 @@
           view={current}
           {tractReference}
           mriOpen={stage.mpr.open}
+          onToggleMri={stage.toggleMri}
         />
       </div>
     {:else}
@@ -479,6 +547,7 @@
             view={current}
             {tractReference}
             mriOpen={stage.mpr.open}
+            onToggleMri={stage.toggleMri}
           />
         {/snippet}
         {#snippet lesionPopover({ close, placing, setPlacing })}
@@ -543,6 +612,7 @@
     <OrientationGizmo
       engine={world.engine}
       stage={app.stage}
+      onTurn={app.session.cameraMoved}
       lang={current.lang}
       ready={modelUsable(current.status)}
       viewName={current.view}

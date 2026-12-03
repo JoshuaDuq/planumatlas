@@ -245,22 +245,25 @@
             <p id={groupId} class="data-group-label">{group.label}</p>
           {/if}
           {#each group.options as option (option.value)}
-            {#if option.borders === undefined}
-              {@render choice(name, option, pressed, onpress, unavailable)}
-            {:else}
-              <div class="data-option-row">
+            {#if name === 'atlas'}
+              <div class:data-option-row={option.borders !== undefined}>
                 {@render choice(name, option, pressed, onpress, unavailable)}
-                <button
-                  type="button"
-                  class="data-option-borders"
-                  aria-pressed={option.borders}
-                  aria-label={copy.bordersOf(option.name)}
-                  data-tooltip={copy.bordersTip(option.name, atlasSwitchLabel(shown.atlas, lang))}
-                  onclick={() => onBorders(option.borders ? null : option.value)}
-                >
-                  <span class="data-option-line" aria-hidden="true"></span>{copy.borders}
-                </button>
+                {#if option.borders !== undefined}
+                  <button
+                    type="button"
+                    class="data-option-borders"
+                    disabled={held.atlas}
+                    aria-pressed={option.borders}
+                    aria-label={copy.bordersOf(option.name)}
+                    data-tooltip={copy.bordersTip(option.name, atlasSwitchLabel(shown.atlas, lang))}
+                    onclick={() => onBorders(option.borders ? null : option.value)}
+                  >
+                    <span class="data-option-line" aria-hidden="true"></span>{copy.borders}
+                  </button>
+                {/if}
               </div>
+            {:else}
+              {@render choice(name, option, pressed, onpress, unavailable)}
             {/if}
           {/each}
         </div>
@@ -489,6 +492,11 @@
     .data-option-borders:focus-visible {
       outline-offset: -2px;
     }
+    .data-option-borders:disabled {
+      background: var(--surface-sunken);
+      color: var(--text-tertiary);
+      cursor: default;
+    }
     /* The line the borders are drawn with on the stage (BORDER_INK). */
     .data-option-line {
       width: 12px;
@@ -498,7 +506,7 @@
       forced-color-adjust: none;
     }
     @media (hover: hover) and (pointer: fine) {
-      .data-option-borders:hover:not([aria-pressed='true']) {
+      .data-option-borders:hover:not(:disabled, [aria-pressed='true']) {
         background: var(--surface-hover);
       }
     }

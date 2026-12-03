@@ -45,7 +45,7 @@
     isFullscreen: () => boolean;
     onFullscreen: () => void;
     /** Save image at `scale` image pixels per CSS pixel of the stage. */
-    onSnapshot: (scale: number) => void;
+    onSnapshot: (scale: number) => Promise<void>;
     /** The stage as a captioned PNG, for Copy image; without it Copy image is not offered. */
     onCopyImage?: () => Promise<Blob>;
   } = $props();
@@ -82,6 +82,15 @@
     return embedCode(href, title);
   }
   const status = $derived(app.session.state.status);
+  let savingImage = $state(false);
+  async function saveImage(scale: number) {
+    savingImage = true;
+    try {
+      await onSnapshot(scale);
+    } finally {
+      savingImage = false;
+    }
+  }
   const snapshotReady = $derived.by(() => {
     const { visibleRect, hostSize } = app.stage;
     if (!visibleRect || !hostSize) return false;
@@ -128,15 +137,28 @@
 
   /** The colophon's Provenance button, and the phone menu's item. */
   export function openProvenance(event: MouseEvent) {
-    provenanceInstant = isKeyboardActivation(event);
+    requestProvenance(isKeyboardActivation(event));
+  }
+
+  function requestProvenance(instant: boolean, retrying = false) {
+    if (provenanceOpen) return;
+    provenanceInstant = instant;
     provenanceOpen = true;
     if (Provenance) return;
     import('../../features/provenance/ProvenanceDialog.svelte').then(
-      (module) => (Provenance = module.default),
+      (module) => {
+        Provenance = module.default;
+        app.session.resolveNotice('provenance');
+      },
       (error: unknown) => {
-        // Closed again, so another press asks again; the failure itself surfaces.
         provenanceOpen = false;
-        throw error;
+        console.error(error);
+        const failure = failureNotice(error, lang, 'provenance');
+        app.session.notify(
+          retrying || failure.action === 'reload'
+            ? { ...failure, action: 'reload' }
+            : { ...failure, action: 'retry', retry: () => requestProvenance(true, true) },
+        );
       },
     );
   }
@@ -299,6 +321,7 @@
   {singleKeys}
   ready={modelUsable(status)}
   {snapshotReady}
+  {savingImage}
   fullscreen={isFullscreen()}
   provenanceReady={world !== null}
   settingsDisabled={app.failure !== undefined}
@@ -311,7 +334,7 @@
     singleKeys = on;
   }}
   {onFullscreen}
-  {onSnapshot}
+  onSnapshot={saveImage}
   {onCopyImage}
   {currentLink}
   {currentEmbedCode}

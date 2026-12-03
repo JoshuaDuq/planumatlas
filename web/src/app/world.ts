@@ -50,6 +50,55 @@ import { FOCUS_TARGETS, rescueFocus } from '../lib/ui/focus.ts';
 import { effectRoot } from './application.svelte.ts';
 import type { App, World } from './application.svelte.ts';
 
+/** Reader gestures on the 3D canvas can supersede the camera held for a scene return. */
+function trackCameraGestures(engine: Engine, moved: () => void) {
+  const { canvas, model } = engine;
+  const events = new AbortController();
+  const { signal } = events;
+  const pressed = new Map<number, { x: number; y: number }>();
+  canvas.addEventListener(
+    'wheel',
+    (event) => {
+      if (event.deltaY) moved();
+    },
+    { passive: true, signal },
+  );
+  canvas.addEventListener(
+    'pointerdown',
+    (event) => {
+      pressed.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    },
+    { signal },
+  );
+  canvas.addEventListener(
+    'pointermove',
+    (event) => {
+      const start = pressed.get(event.pointerId);
+      if (!start || !event.buttons) return;
+      // Match the 3D picker's movement threshold for a mouse or a rolling fingertip.
+      const tapDistance = event.pointerType === 'touch' ? 12 : 5;
+      if (Math.hypot(event.clientX - start.x, event.clientY - start.y) < tapDistance) return;
+      start.x = event.clientX;
+      start.y = event.clientY;
+      moved();
+    },
+    { signal },
+  );
+  const release = (event: PointerEvent) => pressed.delete(event.pointerId);
+  canvas.addEventListener('pointerup', release, { signal });
+  canvas.addEventListener('pointercancel', release, { signal });
+  canvas.addEventListener('lostpointercapture', release, { signal });
+  canvas.addEventListener(
+    'dblclick',
+    (event) => {
+      const box = canvas.getBoundingClientRect();
+      if (model.seenAt([{ x: event.clientX - box.left, y: event.clientY - box.top }])[0]) moved();
+    },
+    { signal },
+  );
+  return () => events.abort();
+}
+
 /**
  * The stores over the engine and every controller, built once and shared: the scene commands'
  * intent counter, the excursions' remembered scenes and the link writer are each state that two
@@ -121,6 +170,10 @@ export async function composeWorld(
     });
     const lesion = createLesionStore({
       lesion: engine.lesion,
+      onPlacementChange() {
+        commands.cancelPlacementCut();
+        session.resolveNotice('restore-lesion');
+      },
       cortex: { hold: cortexHold, seeThrough: engine.tracts.defaultOpacity },
       associations: clinical.associations,
       domains,
@@ -353,12 +406,14 @@ export async function composeWorld(
               ports.showDetailInPlace();
             },
             showView(name) {
-              if (!session.setView(name)) throw new Error(`Unknown view: ${name}`);
+              if (!session.setView(name, { keepNotice: true }))
+                throw new Error(`Unknown view: ${name}`);
             },
             sayLesionReplaced() {
               session.notify({
                 kind: 'info',
                 text: t(session.state.lang, 'coordinate').replacedLesion,
+                key: 'restore-lesion',
                 action: 'restore-lesion',
               });
             },
@@ -377,6 +432,7 @@ export async function composeWorld(
 
   const { view } = world;
   app.defer(
+    trackCameraGestures(engine, session.cameraMoved),
     engine.on('contextLost', () => session.setContextLost()),
     engine.on('contextRestored', () => session.setContextRestored()),
     // A download the model started by itself failed: the white-matter envelopes.
@@ -464,9 +520,18 @@ export async function composeWorld(
         setExploded: (exploded) => void world.anatomy.setExploded(exploded),
         setNamesShown: session.setNamesShown,
         // The engine remembers the zoom after each (E7), as the legacy keys did.
-        orbitBy: camera.orbitBy,
-        panBy: camera.panBy,
-        dolly: camera.dolly,
+        orbitBy(turn) {
+          session.cameraMoved();
+          camera.orbitBy(turn);
+        },
+        panBy(pan) {
+          session.cameraMoved();
+          camera.panBy(pan);
+        },
+        dolly(factor) {
+          session.cameraMoved();
+          camera.dolly(factor);
+        },
         undoDissection: world.anatomy.undoDissection,
       },
     }),

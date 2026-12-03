@@ -76,7 +76,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - Searching **Deficits** for everyday wording such as "word finding" or "manque du mot" finds aphasia, and a
   typo offers the corrected search.
 - **Feedback** opens on the message field, ahead of the optional name and email.
-- **Focus** in a region's sheet frames the region at once when pressed from the keyboard, as **F** does.
+- **Focus** and **Isolate** in a region's sheet frame the region at once when pressed from the keyboard,
+  as **F** and **I** do.
   **More** collapses while a region is isolated, and **Restore** stays in view. After **Restore all**,
   **Undo** stays in the dissection bar and brings the hidden regions back.
 - The guided tour docks the Linked MRI beside the stage only where both fit. Resizing the window during
@@ -84,6 +85,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   cards name the commands as the menus show them.
 - A saved serial MRI sheet draws the crosshair on the selected slice and on its localizer when
   **Crosshair** is on.
+- The Tracts direction key names each axis's colour: red, green and blue.
+- The section bar's **Linked MRI** button closes the MRI while it is open. The Linked MRI overlay note
+  names the colours each overlay uses.
 
 ### Removed
 
@@ -117,6 +121,19 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   room for the scale bar and orientation letters. With enlarged text, the status bar wraps with its
   actions and the location bar's **Restore** wraps rather than clipping. In forced colours the
   orientation gizmo's arrows, axes and focus ring stay visible on the dark stage.
+- Pressing a side key in an Anatomy search result opens that side. A side the atlas does not show no
+  longer opens the other one, and a hidden result names the sides that can be shown.
+- Leaving a circuit landmark or whole route while it loads keeps a newer search, the anatomy on screen
+  and a camera turn made meanwhile. A link or a restored scene keeps a view chosen while it downloads.
+- Lesion and coordinate reports offer **Retry** after a failed measurement, tract count or tract
+  drawing, and **Reload** after a site update. A failed tract drawing restores the cortex opacity. A
+  coordinate that lands after a newer placement, cut or **Undo** no longer replaces it.
+- **Provenance** offers **Retry** when it fails to load. **MRI with tracts** offers **Reload** when the
+  viewer needs a new page, and the atlas comparison offers **Reload** after a site update.
+- A saved or copied image keeps the markings from the moment of capture. **Save image** is disabled while
+  a save runs.
+- Feedback edited while it sends keeps the edits, and the form says the earlier message was sent.
+- Under reduced motion, buttons no longer shrink when pressed.
 
 ## [0.1.3] - 2026-11-27
 

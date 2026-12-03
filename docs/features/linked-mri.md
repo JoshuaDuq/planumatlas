@@ -69,7 +69,7 @@ A series is eleven sections of one plane (Fig. 2a), a whole number of millimetre
 
 ## Display
 
-**Linked MRI** opens from a region's detail, a function's or deficit's profile, the section bar, the Tracts tab's **MRI with tracts** or the <kbd>M</kbd> key. From a function's profile it opens at the anchor of the function's strongest area. From a deficit's profile it opens at its first finding's first region (the chosen finding's, if one is). The overview of all functions opens it where the crosshair is.
+**Linked MRI** opens from a region's detail, a function's or deficit's profile, the section bar, the Tracts tab's **MRI with tracts** or the <kbd>M</kbd> key. The section bar's button and <kbd>M</kbd> close it again. From a function's profile it opens at the anchor of the function's strongest area. From a deficit's profile it opens at its first finding's first region (the chosen finding's, if one is). The overview of all functions opens it where the crosshair is.
 
 The crosshair is the cut's. A click on a plane moves the crosshair there, cuts the 3D brain on that plane through the point and selects the smallest shown solid that contains it (`regionAt`). A click on the 3D brain moves the crosshair to the picked surface point. The wheel moves a plane 1 mm a notch. Each plane has a 1 mm position slider, whose arrow keys move the crosshair 1 mm. During a slider drag, that plane draws at half resolution and the selection holds. A 150 ms pause or the release draws it at full resolution. The release selects the region at the crosshair. The crosshair is drawn at screen resolution in `#4fb6e0` over a `#0e1116` ring.
 

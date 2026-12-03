@@ -166,10 +166,13 @@ describe('opening a lesson', () => {
 
   test('a lesson already open keeps the scene it holds', async () => {
     const scene = createScene();
+    scene.session.setExplorer('circuits');
     const [one, two] = scene.circuits.all;
     await scene.excursions.openCircuit(one!.id);
     await scene.excursions.openCircuit(two!.id);
-    assert.equal(scene.reader.capture.mock.calls.length, 1);
+    await scene.excursions.leaveLesson();
+    assert.equal(scene.reader.apply.mock.calls.length, 1);
+    assert.equal(scene.reader.apply.mock.calls[0]![0], scene.reader.capture.mock.results[0]!.value);
   });
 
   test('a route with a landmark that has no anchor in this brain fails rather than drawing a number nowhere', async () => {
@@ -579,7 +582,6 @@ describe('the visual-field map', () => {
     await scene.excursions.openMap(RIGHT_FIELD);
     await scene.excursions.openCircuit('vision');
     assert.equal(scene.lesson.state.map, undefined);
-    assert.equal(scene.reader.capture.mock.calls.length, 1);
     await scene.excursions.leaveLesson();
     assert.equal(scene.reader.apply.mock.calls.length, 1);
     assert.equal(scene.reader.apply.mock.calls[0]![0], scene.reader.capture.mock.results[0]!.value);

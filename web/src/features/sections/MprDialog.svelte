@@ -337,6 +337,15 @@
     });
   });
 
+  /** Hide removes its own button. The restored overlay is the next keyboard stop. */
+  async function hideAgreement(event: MouseEvent) {
+    const hadFocus = document.activeElement === event.currentTarget;
+    mpr.hideAgreement();
+    if (!hadFocus) return;
+    await tick();
+    root?.querySelector<HTMLElement>('.mpr-overlay [role="radio"][aria-checked="true"]')?.focus();
+  }
+
   /** The keymap's `mprOpen`: the modal holds the page's keys; docked, only focus inside it does. */
   export function holdsKeys(): boolean {
     if (!mpr.open) return false;
@@ -592,7 +601,7 @@
                 </li>
               {/each}
             </ul>
-            <button type="button" class="save" onclick={() => mpr.hideAgreement()}>
+            <button type="button" class="save" onclick={hideAgreement}>
               {agreementCopy.hide}
             </button>
           </div>

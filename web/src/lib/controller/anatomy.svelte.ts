@@ -305,14 +305,14 @@ export function createAnatomyCommands(
   const undoDissection = () => display(() => model.undoDissection());
   const restoreHiddenRegions = () => display(() => model.restoreHiddenRegions());
 
-  const isolateSelection = () =>
+  const isolateSelection = ({ immediate = false }: MoveOptions = {}) =>
     display(() => {
       if (engineState.model.isolatedRegion) {
         model.clearIsolation();
         camera.frameWhole();
       } else {
         model.isolate();
-        focusSelection();
+        focusSelection({ immediate });
       }
     });
 

@@ -32,9 +32,10 @@
     /** The named view the session keeps. */
     viewName: string;
     commands: Pick<DockCommands, 'chooseView' | 'resetView'>;
+    onTurn?: () => void;
   }
 
-  let { engine, stage, lang, ready, viewName, commands }: Props = $props();
+  let { engine, stage, lang, ready, viewName, commands, onTurn }: Props = $props();
 
   const VIEWS: Record<Letter, ViewName> = {
     R: 'right',
@@ -204,6 +205,7 @@
 
   function turn(step: OrbitTurn) {
     stage.retireHint();
+    onTurn?.();
     engine.camera.orbitBy(step);
   }
 

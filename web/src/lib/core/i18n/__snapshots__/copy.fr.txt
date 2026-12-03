@@ -431,6 +431,7 @@
   "closeCut": "Fermer la coupe et afficher le cerveau entier",
   "moreControls": "Autres réglages de coupe",
   "openMprTitle": "Ouvrir les coupes IRM liées",
+  "closeMprTitle": "Fermer les coupes IRM liées",
   "statusFull": "Cerveau entier · aucune coupe",
   "statusPreparing": "Préparation de l’anatomie…",
   "statusActive": [
@@ -510,6 +511,11 @@
   "cortexOpacity": "Opacité du cortex",
   "keepTracts": "Garder les faisceaux sur les autres onglets",
   "mriOpen": "IRM avec faisceaux",
+  "reloadMri": "Rechargez la page, puis rouvrez l’IRM.",
+  "openMriAgain": [
+   "[\"Alpha\"] → \"Sélectionnez de nouveau «<NBSP>Alpha<NBSP>».\"",
+   "[\"\"] → \"Sélectionnez de nouveau «<NBSP><NBSP>».\""
+  ],
   "nativeCanvas": "Cerveau de référence et faisceaux. Glisser ou utiliser les flèches pour tourner, défiler ou appuyer sur plus et moins pour zoomer. Sélectionner les faisceaux dans le panneau.",
   "outlineLimit": "Contour cérébral dérivé de l’IRM, sans étiquettes corticales sur ce contour.",
   "mriHint": "L’IRM liée utilise la même image et trace les faisceaux à moins de 2 mm de chaque coupe<NNBSP>; une coupe tranche les deux couches ensemble.",
@@ -882,7 +888,7 @@
    "landmark": "Impossible d’afficher ce repère.",
    "mri": "Impossible d’ouvrir l’IRM liée.",
    "comparison": "Impossible de charger la comparaison des atlas.",
-   "overlap": "Impossible de charger le contour du chevauchement.",
+   "overlap": "Impossible de charger le contour du recouvrement.",
    "restore": "Impossible de rétablir la vue précédente.",
    "fullscreen": "Impossible de passer en plein écran.",
    "streamlines": "Impossible d’afficher les trajectoires de ce repère.",
@@ -890,7 +896,9 @@
    "guide": "Impossible de lancer la visite.",
    "snapshotSize": "Impossible d’enregistrer l’image à cette taille<NNBSP>: elle dépasserait ce que cet appareil peut dessiner. Choisissez une taille plus petite ou réduisez la fenêtre.",
    "bodyMap": "Impossible d’afficher la carte du corps.",
-   "route": "Impossible d’ouvrir le trajet complet."
+   "route": "Impossible d’ouvrir le trajet complet.",
+   "provenance": "Impossible d’ouvrir la provenance.",
+   "agreement": "Impossible d’afficher l’accord des segmentations sur l’IRM liée."
   }
  },
  "footer": {
@@ -924,6 +932,7 @@
   "feedbackSend": "Envoyer",
   "feedbackSending": "Envoi…",
   "feedbackSent": "Merci, vos commentaires ont été envoyés.",
+  "feedbackDraftKept": "Votre message précédent a été envoyé. Vos modifications restent dans le formulaire.",
   "contact": "Contact",
   "contactNote": "Pour une collaboration ou toute autre demande, écrivez à",
   "contactWrite": "Écrire un courriel",
@@ -1018,6 +1027,7 @@
   "sources": "Sources",
   "references": "Références de cette vue",
   "referencesLoading": "Chargement des références…",
+  "referencesLoaded": "Références chargées.",
   "referencesFailed": "Les références n’ont pas pu être chargées.",
   "referencesRetry": "Réessayer",
   "behind": {
@@ -2698,9 +2708,9 @@
   "orbitDown": "Tourner vers le bas",
   "directionKey": {
    "title": "Direction locale des trajectoires",
-   "leftRight": "Gauche–droite",
-   "anteriorPosterior": "Antéro-postérieur",
-   "superiorInferior": "Supéro-inférieur"
+   "leftRight": "Gauche–droite (rouge)",
+   "anteriorPosterior": "Antéro-postérieur (vert)",
+   "superiorInferior": "Supéro-inférieur (bleu)"
   },
   "keyAbsent": "Absent de cette vue",
   "snapshot": "Enregistrer l’image (PNG)",
@@ -3091,7 +3101,7 @@
    "segmentation": "Segmentation",
    "colours": "Vue 3D"
   },
-  "coloursNote": "Superposition Vue 3D<NNBSP>: les couleurs des faces coupées en 3D, selon les mêmes étiquettes, mêlées à l’image comme celles de la segmentation. La région sélectionnée est teintée et cernée.",
+  "coloursNote": "Segmentation utilise les couleurs d’aseg (FreeSurfer). Vue 3D reprend les couleurs des faces coupées. Là où une grille de coupe identifie la région sélectionnée, l’IRM la teinte et en trace le contour. L’affichage de l’accord des segmentations masque ces marques.",
   "resetDisplay": "Réinitialiser l’affichage",
   "faOpacity": "Opacité FA",
   "faFailed": "La carte FA n’a pas pu être chargée.",
@@ -3121,8 +3131,8 @@
    "[\"\"] → \"Position IRM \""
   ],
   "note": [
-   "[{\"individual\":true}] → \"Grille 1 mm d’un sujet unique · coordonnées RAS de surface. L’IRM montre le volume entier<NNBSP>; les aires corticales de l’atlas n’étiquettent que la surface.\"",
-   "[{\"individual\":false}] → \"Grille 1 mm d’un gabarit moyenné · coordonnées RAS de surface. L’IRM montre le volume entier<NNBSP>; les aires corticales de l’atlas n’étiquettent que la surface.\""
+   "[{\"individual\":true}] → \"Grille de 1<NNBSP>mm d’un sujet unique · coordonnées RAS de surface.\"",
+   "[{\"individual\":false}] → \"Grille de 1<NNBSP>mm d’un gabarit moyenné · coordonnées RAS de surface.\""
   ],
   "readout": [
    "[\"Alpha\",\"\",2] → \"Alpha —  (étiquette 2)\"",

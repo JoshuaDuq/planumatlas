@@ -319,9 +319,8 @@ describe('loading', () => {
       .toBe(
         'Un fichier du serveur ne correspond plus à cette page\u202f; Planum a probablement été mis à jour. Rechargez la page pour continuer.',
       );
-    await expect
-      .element(page.getByRole('button', { name: 'Réessayer la comparaison' }))
-      .toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'Recharger' })).toBeVisible();
+    expect(page.getByRole('button', { name: 'Réessayer la comparaison' }).query()).toBeNull();
   });
 });
 

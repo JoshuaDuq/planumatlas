@@ -139,7 +139,7 @@
     {lang}
     isFullscreen={() => stage?.isFullscreen() ?? false}
     onFullscreen={() => stage!.toggleFullscreen()}
-    onSnapshot={(scale) => void stage!.saveImage(scale)}
+    onSnapshot={(scale) => stage!.saveImage(scale)}
     onCopyImage={() => stage!.imagePng()}
   />
   <PanelsRegion {lang} />

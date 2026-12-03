@@ -74,6 +74,8 @@ const section = () => dialog().querySelector<HTMLElement>('.provenance-reference
 const labels = () => [...section().querySelectorAll('dt')].map((dt) => dt.textContent);
 const values = () => [...section().querySelectorAll<HTMLElement>('.provenance-value')];
 const announced = () => document.getElementById('announcer')!.textContent;
+// The page's announcer is inert behind the modal, so the sheet says results in its own status.
+const said = () => section().querySelector('[role=status]')!.textContent!.trim();
 
 async function open() {
   await userEvent.click(page.getByRole('button', { name: /^Provenance/ }));
@@ -122,7 +124,8 @@ test('Copy as text puts the list on the clipboard, a work a line with its link, 
   expect(write).toHaveBeenCalledWith(
     `Duquette J. Planum [software]. https://planumatlas.com\n${DESTRIEUX_LINE} https://doi.org/10.1016/j.neuroimage.2010.06.010\n`,
   );
-  await expect.poll(announced).toBe('References copied');
+  await expect.poll(said).toBe('References copied');
+  expect(announced()).toBe('');
 });
 
 test('Download .bib and Download .ris save the list as BibTeX and RIS files', async () => {
@@ -135,9 +138,9 @@ test('Download .bib and Download .ris save the list as BibTeX and RIS files', as
   render(Fixture, props());
   await open();
   await userEvent.click(page.getByRole('button', { name: 'Download .bib' }));
-  expect(announced()).toBe('BibTeX file downloaded.');
+  await expect.poll(said).toBe('BibTeX file downloaded.');
   await userEvent.click(page.getByRole('button', { name: 'Download .ris' }));
-  expect(announced()).toBe('RIS file downloaded.');
+  await expect.poll(said).toBe('RIS file downloaded.');
   expect(saved.map(({ name }) => name)).toEqual(['planum-references.bib', 'planum-references.ris']);
   const [bib, ris] = await Promise.all(saved.map(async ({ href }) => (await fetch(href)).text()));
   expect(bib!.startsWith('@misc{planum,\n')).toBe(true);

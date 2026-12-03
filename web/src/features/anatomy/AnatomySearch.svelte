@@ -206,8 +206,11 @@
   /** U6 never offers a disabled option, so a structure that cannot be revealed is not chosen here. */
   function choose(value: string, from?: Element) {
     const { sides } = here.get(value)!;
-    const pressed = from?.closest<HTMLElement>('[data-pick]')?.dataset.pick;
-    const row = sides.find((side) => side.region.id === pressed) ?? sideToChoose(sides);
+    const key = from?.closest<HTMLElement>('.side-key');
+    const row = key
+      ? sides.find((side) => side.region.id === key.dataset.pick)
+      : sideToChoose(sides);
+    if (!row) return;
     if (row.visible && !row.region.supplemental) query = '';
     if (row.visible) onSelect(row.region.id);
     else onReveal(row.reason, row.region.id);

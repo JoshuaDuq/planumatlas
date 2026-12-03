@@ -357,6 +357,8 @@ export function createLinks({
     current: () => boolean,
     movement: MoveOptions = {},
   ) {
+    const initialView = session.cameraRevision;
+    let keepCamera = false;
     return applyScene(target, {
       model,
       sections,
@@ -364,6 +366,9 @@ export function createLinks({
       current,
       revealInTree: hooks.revealInTree,
       applyCamera: () => {
+        // A saved scene can take another download. A view chosen in the meantime stays in front.
+        keepCamera ||= typeof target.camera === 'object' && session.cameraRevision !== initialView;
+        if (keepCamera) return;
         if (target.camera === 'cut' && sections.active) {
           const faced = camera.faceCut(movement);
           if (faced) session.setView(faced);
@@ -374,7 +379,9 @@ export function createLinks({
           camera.restore(target.view as ViewName, target.camera, movement);
         }
       },
-      applyOrbit: (orbit) => camera.placeOrbit(orbit, movement),
+      applyOrbit: (orbit) => {
+        if (!keepCamera) camera.placeOrbit(orbit, movement);
+      },
     });
   }
 

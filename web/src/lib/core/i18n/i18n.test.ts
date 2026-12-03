@@ -72,7 +72,7 @@ test('the colophon and slice note name whichever brain was actually built', () =
     assert.doesNotMatch(colophon(template), /bert/);
 
     const { note } = lang === 'fr' ? mpr.fr : mpr.en;
-    assert.match(note(subject), /1 mm/);
+    assert.match(note(subject), /1\smm/);
     assert.notEqual(note(subject), note(template));
   }
 

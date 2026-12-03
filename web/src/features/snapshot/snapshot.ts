@@ -652,16 +652,15 @@ export function snapshotPlan(
   };
 }
 
-/** The annotated frame of the visible stage. Measuring, capturing and annotating follow each other, with only the fonts loaded between. */
+/** Capture the anatomy and its markings together, then load the fonts to annotate that frame. */
 export async function snapshotImage(
   scene: SnapshotStage,
   subject: SnapshotSubject,
   options: SnapshotOptions = {},
 ): Promise<HTMLCanvasElement> {
   const { crop, plan } = snapshotPlan(scene, subject);
-  await snapshotFonts(plan);
-  // The marks are drawn at the frame's ratio, so a larger image carries a caption as legible as the screen's.
   const { canvas, ratio } = scene.engine.captureSnapshot(crop, options);
+  await snapshotFonts(plan);
   return annotateSnapshot(canvas, { ...plan, ratio });
 }
 

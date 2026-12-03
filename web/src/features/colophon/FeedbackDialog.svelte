@@ -38,7 +38,7 @@
     <h2 {id} class="feedback-title" tabindex="-1" autofocus>{copy.feedback}</h2>
   {/snippet}
   <div class="feedback-body">
-    <FeedbackForm {lang} {draft} />
+    <FeedbackForm {lang} {draft} modalOpen={open} />
   </div>
 </Dialog>
 

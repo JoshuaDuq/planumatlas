@@ -44,12 +44,21 @@ export function createSceneCommands({
   render: () => void;
 }) {
   let intent = 0;
+  let withdrawPendingCut: (() => void) | undefined;
+
+  /** A first cut requested for a sphere no longer on screen still has a download in flight. */
+  function cancelPlacementCut() {
+    const withdraw = withdrawPendingCut;
+    withdrawPendingCut = undefined;
+    withdraw?.();
+  }
   const downloads = new Map<symbol, LoadProgress | null>();
   // The layer each switch through these commands last asked the model for, while it loads.
   let atlasWanted: string | null = null;
   let detailWanted: string | null = null;
 
   function begin(): () => boolean {
+    cancelPlacementCut();
     const mine = ++intent;
     return () => mine === intent && !model.disposed;
   }
@@ -233,9 +242,33 @@ export function createSceneCommands({
     return current();
   }
 
-  async function cut(mode: Parameters<SectionsPort['setMode']>[0], current: () => boolean) {
-    if (mode === 'off' || sections.solidsReady) await sections.setMode(mode);
-    else await Promise.all([prepareCut(current), download(() => sections.setMode(mode))]);
+  async function cut(
+    mode: Parameters<SectionsPort['setMode']>[0],
+    current: () => boolean,
+    { forPlacement = false } = {},
+  ) {
+    const withdraw = forPlacement
+      ? () => {
+          if (!sections.active)
+            void sections.setMode('off').catch((error: unknown) => console.error(error));
+        }
+      : undefined;
+    if (withdraw) withdrawPendingCut = withdraw;
+    const setMode = async () => {
+      try {
+        await sections.setMode(mode);
+      } finally {
+        if (withdrawPendingCut === withdraw) withdrawPendingCut = undefined;
+      }
+    };
+    try {
+      if (mode === 'off' || sections.solidsReady) await setMode();
+      else await Promise.all([prepareCut(current), download(setMode)]);
+    } catch (error) {
+      // Preparation can fail while the renderer is still waiting for a different asset.
+      if (withdraw && withdrawPendingCut === withdraw) cancelPlacementCut();
+      throw error;
+    }
     return current();
   }
 
@@ -335,6 +368,7 @@ export function createSceneCommands({
 
   return {
     begin,
+    cancelPlacementCut,
     fail,
     failIfCurrent,
     succeeded,

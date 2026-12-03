@@ -104,7 +104,7 @@ export interface KeymapCommands {
   openMpr(options: { instant: true }): void;
   closeMpr(): void;
   toggleFocus(options: { immediate: true }): void;
-  isolateSelection(): void;
+  isolateSelection(options: { immediate: true }): void;
   setCortexVisible(visible: boolean): void;
   setInternalVisible(visible: boolean): void;
   setSpinalCordVisible(visible: boolean): void;
@@ -188,7 +188,7 @@ const COMMANDS: readonly Command[] = [
     run: (press, commands, state) => {
       if (state.tractReferenceActive || !state.selectedRegion) return;
       press.preventDefault();
-      commands.isolateSelection();
+      commands.isolateSelection({ immediate: true });
     },
   },
   {

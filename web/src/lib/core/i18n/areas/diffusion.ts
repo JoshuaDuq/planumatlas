@@ -16,6 +16,8 @@ export const en = {
   cortexOpacity: 'Cortex opacity',
   keepTracts: 'Keep tracts on other tabs',
   mriOpen: 'MRI with tracts',
+  reloadMri: 'Reload the page, then open the MRI again.',
+  openMriAgain: (label: string) => `Choose “${label}” again.`,
   nativeCanvas:
     'Reference brain and tracts. Drag or use arrow keys to rotate, scroll or press plus and minus to zoom. Select tract bundles in the side panel.',
   outlineLimit: 'MRI-derived brain outline; no cortical atlas labels on this outline.',
@@ -82,6 +84,8 @@ export const fr: typeof en = {
   cortexOpacity: 'Opacité du cortex',
   keepTracts: 'Garder les faisceaux sur les autres onglets',
   mriOpen: 'IRM avec faisceaux',
+  reloadMri: 'Rechargez la page, puis rouvrez l’IRM.',
+  openMriAgain: (label: string) => `Sélectionnez de nouveau « ${label} ».`,
   nativeCanvas:
     'Cerveau de référence et faisceaux. Glisser ou utiliser les flèches pour tourner, défiler ou appuyer sur plus et moins pour zoomer. Sélectionner les faisceaux dans le panneau.',
   outlineLimit: 'Contour cérébral dérivé de l’IRM, sans étiquettes corticales sur ce contour.',

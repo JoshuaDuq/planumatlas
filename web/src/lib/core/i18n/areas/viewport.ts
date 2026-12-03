@@ -36,9 +36,9 @@ export const en = {
   // Streamline colour is each segment's local direction: |x| red, |y| green, |z| blue.
   directionKey: {
     title: 'Local streamline direction',
-    leftRight: 'Left–right',
-    anteriorPosterior: 'Anterior–posterior',
-    superiorInferior: 'Superior–inferior',
+    leftRight: 'Left–right (red)',
+    anteriorPosterior: 'Anterior–posterior (green)',
+    superiorInferior: 'Superior–inferior (blue)',
   },
   // Visually hidden after a stage-key row whose colour is not drawn (WCAG 1.4.1).
   keyAbsent: 'Not shown in this view',
@@ -98,9 +98,9 @@ export const fr: typeof en = {
   orbitDown: 'Tourner vers le bas',
   directionKey: {
     title: 'Direction locale des trajectoires',
-    leftRight: 'Gauche–droite',
-    anteriorPosterior: 'Antéro-postérieur',
-    superiorInferior: 'Supéro-inférieur',
+    leftRight: 'Gauche–droite (rouge)',
+    anteriorPosterior: 'Antéro-postérieur (vert)',
+    superiorInferior: 'Supéro-inférieur (bleu)',
   },
   keyAbsent: 'Absent de cette vue',
   snapshot: 'Enregistrer l’image (PNG)',

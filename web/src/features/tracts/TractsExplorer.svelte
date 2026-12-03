@@ -114,6 +114,7 @@
   let searchInput = $state<HTMLInputElement>();
   let retryButton = $state<HTMLButtonElement>();
   let listBody: HTMLDivElement;
+  let revealQuery = false;
   let query = $state('');
   let busy = $state(false);
   let failure = $state<{ error: unknown } | null>(null);
@@ -310,6 +311,8 @@
     const members = rows.find((row) => row.key === key)!.members.map(({ bundle }) => bundle.id);
     const missing = members.filter((id) => !loaded.get(id)?.visible);
     if (missing.length) {
+      const startedFrom = document.activeElement;
+      const originalQuery = query;
       const ok = await load(
         async () => {
           for (const id of missing) pending.add(id);
@@ -320,11 +323,18 @@
           }
         },
         () => openRow(key, opener),
+        opener,
       );
       if (!ok) {
         if (stillHere()) exposeRetry(opener);
         return;
       }
+      const focus = document.activeElement;
+      if (
+        query !== originalQuery ||
+        (focus !== startedFrom && focus !== opener && focus !== document.body)
+      )
+        return;
     }
     if (!stillHere()) return;
     opener.focus({ preventScroll: true });
@@ -369,6 +379,7 @@
   }
 
   function clearSearch() {
+    revealQuery = false;
     query = '';
     results.reset();
     searchInput?.focus();
@@ -402,15 +413,34 @@
     announce(text.exported);
   }
 
-  /** Filters the list by words carried from another tab's search. */
+  /** The field stays pinned while the list scrolls. Bring the first match back into its own scrollport. */
+  function revealResult() {
+    if (!revealQuery || !listBody?.checkVisibility()) return;
+    revealQuery = false;
+    const first = listBody.querySelector(
+      '.group:not([hidden]) .bundle:not([hidden]), .empty-title',
+    );
+    if (!first) return;
+    const row = first.getBoundingClientRect();
+    const frame = listBody.getBoundingClientRect();
+    if (row.top >= frame.top && row.bottom <= frame.bottom) return;
+    const heading = first.closest('.group')?.querySelector('h4')?.getBoundingClientRect();
+    const start = heading && row.bottom - heading.top <= frame.height ? heading.top : row.top;
+    listBody.scrollTop += start - frame.top;
+  }
+
+  /** Filters by words from this field or another tab. A hidden list reveals the result when it opens. */
   export function search(words: string) {
     query = words;
+    revealQuery = Boolean(words.trim());
     say();
+    void tick().then(revealResult);
   }
 
   /** Moves focus to the search field (the global `/` key). */
   export function focusSearch() {
     searchInput?.focus();
+    revealResult();
   }
 
   const fraction = (value: number) => percent(value, lang);
@@ -444,10 +474,7 @@
         spellcheck="false"
         aria-controls="native-tract-bundles"
         value={query}
-        oninput={(event) => {
-          query = event.currentTarget.value;
-          say();
-        }}
+        oninput={(event) => search(event.currentTarget.value)}
         onkeydown={(event) => {
           if (event.key === 'Escape' && query !== '') {
             event.preventDefault();

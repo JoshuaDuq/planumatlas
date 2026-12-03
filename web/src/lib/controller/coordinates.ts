@@ -19,7 +19,10 @@ export function createCoordinatePlacement({
   ui,
 }: {
   coordinates: Pick<Coordinates, 'metadata' | 'map'>;
-  lesion: Pick<LesionStore, 'placeCoordinate' | 'sphere' | 'replaced' | 'restoreReplaced'>;
+  lesion: Pick<
+    LesionStore,
+    'placeCoordinate' | 'sphere' | 'placementRevision' | 'replaced' | 'restoreReplaced'
+  >;
   engine: {
     sections: Pick<Engine['sections'], 'setCrosshair' | 'active'>;
     camera: Pick<Engine['camera'], 'faceCut'>;
@@ -42,16 +45,33 @@ export function createCoordinatePlacement({
      * A cut that fails to open is said as the section's failure: the coordinate is placed all the same.
      */
     async place(entered: Coordinate, space: string): Promise<boolean> {
-      const current = commands.begin();
-      const landing = await coordinates.map(entered, space);
-      if (!landing || !current()) return landing !== null;
+      const sceneCurrent = commands.begin();
+      let sphere = lesion.sphere;
+      let revision = lesion.placementRevision;
+      const current = () =>
+        sceneCurrent() && lesion.sphere === sphere && lesion.placementRevision === revision;
+      let landing;
+      try {
+        landing = await coordinates.map(entered, space);
+      } catch (error) {
+        if (current()) throw error;
+        return true;
+      }
+      if (!current()) return true;
+      if (!landing) return false;
       ui.showAnatomy();
       lesion.placeCoordinate({ entered, space }, landing, coordinates.metadata.radius_mm);
-      engine.sections.setCrosshair(lesion.sphere!.centre);
+      sphere = lesion.sphere!;
+      revision = lesion.placementRevision;
+      engine.sections.setCrosshair(sphere.centre);
       ui.showDetail();
       if (lesion.replaced) ui.sayLesionReplaced();
       try {
-        if (!engine.sections.active && !(await commands.cut('coronal', current))) return true;
+        if (
+          !engine.sections.active &&
+          !(await commands.cut('coronal', current, { forPlacement: true }))
+        )
+          return true;
       } catch (error) {
         commands.failIfCurrent(current, 'section', error);
         return true;

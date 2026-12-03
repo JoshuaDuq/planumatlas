@@ -18,7 +18,7 @@
     message = $state('');
     /** The device details shown and sent with the message; null until the reader ticks the box. */
     device = $state<string | null>(null);
-    status = $state<'idle' | 'sending' | 'sent'>('idle');
+    status = $state<'idle' | 'sending' | 'sent' | 'edited-after-send'>('idle');
     /** Why the last send failed, until the next one. */
     failure = $state<FeedbackError | null>(null);
 
@@ -39,10 +39,15 @@
   import { tick } from 'svelte';
   import { t } from '../../lib/core/i18n/index.ts';
   import type { Language } from '../../lib/types/index.ts';
-  import { announce } from '../../lib/ui/announcer.svelte.ts';
+  import { announce, REPEAT_GAP_MS } from '../../lib/ui/announcer.svelte.ts';
   import CopyValue from '../../lib/ui/CopyValue.svelte';
+  import StatusLine from '../../lib/ui/StatusLine.svelte';
 
-  let { lang, draft }: { lang: Language; draft: FeedbackDraft } = $props();
+  let {
+    lang,
+    draft,
+    modalOpen = false,
+  }: { lang: Language; draft: FeedbackDraft; modalOpen?: boolean } = $props();
 
   const uid = $props.id();
   const copy = $derived(t(lang, 'footer'));
@@ -54,6 +59,25 @@
   let emailInvalid = $state(false);
   let messageEmpty = $state(false);
   let said = $state<HTMLElement | null>(null);
+  let form = $state<HTMLFormElement>();
+  let modalStatus = $state('');
+  let repeatTimer: ReturnType<typeof setTimeout> | undefined;
+  $effect(() => {
+    if (!modalOpen) modalStatus = '';
+    return () => clearTimeout(repeatTimer);
+  });
+
+  function reportResult(text: string) {
+    clearTimeout(repeatTimer);
+    if (!form?.closest('dialog:modal')) {
+      announce(text);
+    } else if (modalStatus === text) {
+      modalStatus = '';
+      repeatTimer = setTimeout(() => (modalStatus = text), REPEAT_GAP_MS);
+    } else {
+      modalStatus = text;
+    }
+  }
 
   function failed(failure: FeedbackError): string {
     const words = copy.feedbackFailed;
@@ -65,8 +89,9 @@
   async function send(event: SubmitEvent) {
     event.preventDefault();
     if (draft.status === 'sending') return;
-    const email = draft.email.trim();
-    const message = draft.message.trim();
+    const submitted = { name: draft.name, email: draft.email, message: draft.message };
+    const email = submitted.email.trim();
+    const message = submitted.message.trim();
     emailInvalid = email !== '' && !isEmail(email);
     messageEmpty = message === '';
     if (emailInvalid || messageEmpty) {
@@ -75,9 +100,11 @@
     }
     draft.status = 'sending';
     draft.failure = null;
+    clearTimeout(repeatTimer);
+    modalStatus = '';
     try {
       await sendFeedback({
-        name: draft.name.trim(),
+        name: submitted.name.trim(),
         ...(email !== '' && { email }),
         message,
         view: location.href,
@@ -88,23 +115,33 @@
       if (!(error instanceof FeedbackError)) throw error;
       console.error(error);
       draft.failure = error;
-      announce(`${failed(error)} ${CONTACT_ADDRESS}`);
+      reportResult(`${failed(error)} ${CONTACT_ADDRESS}`);
+      return;
+    }
+    if (
+      draft.message !== submitted.message ||
+      draft.name !== submitted.name ||
+      draft.email !== submitted.email
+    ) {
+      draft.status = 'edited-after-send';
+      reportResult(copy.feedbackDraftKept);
       return;
     }
     draft.message = '';
     draft.status = 'sent';
     await tick();
     // Focus reads the thanks; a panel closed while sending has none to focus, so it is said.
-    if (said) said.focus();
-    else announce(copy.feedbackSent);
+    if (said?.checkVisibility({ visibilityProperty: true })) said.focus();
+    if (!said || document.activeElement !== said) announce(copy.feedbackSent);
   }
 </script>
 
+{#if modalOpen}<StatusLine class="visually-hidden" text={modalStatus} />{/if}
 {#if draft.status === 'sent'}
   <p bind:this={said} class="feedback feedback-said" tabindex="-1">{copy.feedbackSent}</p>
 {:else}
   <!-- Checked here, at the fields, in the reader's language, not by the browser's bubbles. -->
-  <form class="feedback" novalidate onsubmit={send}>
+  <form class="feedback" novalidate onsubmit={send} bind:this={form}>
     <label for={messageId}>{copy.feedbackMessage}</label>
     <textarea
       id={messageId}
@@ -161,11 +198,18 @@
       <!-- Exactly what is sent; English, as the maintainer reads it. -->
       <pre id={deviceId} class="feedback-device" lang="en">{draft.device}</pre>
     {/if}
+    {#if draft.status === 'edited-after-send'}<p class="feedback-note">
+        {copy.feedbackDraftKept}
+      </p>{/if}
     {#if draft.failure}
       <!-- Said by the announcer, which says it again when the same failure repeats. -->
       <p class="feedback-failed">
         {failed(draft.failure)}
-        <CopyValue value={CONTACT_ADDRESS} words={t(lang, 'inspector').copyValue} />
+        <CopyValue
+          value={CONTACT_ADDRESS}
+          words={t(lang, 'inspector').copyValue}
+          report={reportResult}
+        />
       </p>
     {/if}
     <button

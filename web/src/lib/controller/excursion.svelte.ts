@@ -704,6 +704,7 @@ export function createExcursions(
     showMapScene: lessons.showMapScene,
     openLessonLandmark: lessons.openLandmarkOf,
     openLessonStep: lessons.openStep,
+    cancelLessonStep: lessons.cancelStep,
     openLessonRoute: lessons.openRoute,
     openLinkedMri: lessons.openLinkedMri,
     openLessonMri: lessons.openMri,

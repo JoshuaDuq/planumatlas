@@ -12,7 +12,7 @@ import Fixture from './copy-value-test-support.svelte';
 const VALUE = '−41.0, +26.2, +28.3 mm';
 const button = () => page.getByRole('button', { name: `${VALUE}, Copy`, exact: true });
 const el = () => button().element() as HTMLElement;
-const said = () => el().querySelector('.copy-said')?.textContent ?? null;
+const said = () => el().closest('.copy-field')!.querySelector('.copy-said')?.textContent ?? null;
 const announced = () => document.getElementById('announcer')!.textContent;
 const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 // A frame comes after every pending microtask, so the clipboard's answer has landed; the faked

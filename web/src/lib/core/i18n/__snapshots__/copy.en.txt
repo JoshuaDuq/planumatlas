@@ -431,6 +431,7 @@
   "closeCut": "Close section and show the full brain",
   "moreControls": "More section controls",
   "openMprTitle": "Open linked MRI slices",
+  "closeMprTitle": "Close linked MRI slices",
   "statusFull": "Full brain · no cut",
   "statusPreparing": "Preparing anatomy…",
   "statusActive": [
@@ -510,6 +511,11 @@
   "cortexOpacity": "Cortex opacity",
   "keepTracts": "Keep tracts on other tabs",
   "mriOpen": "MRI with tracts",
+  "reloadMri": "Reload the page, then open the MRI again.",
+  "openMriAgain": [
+   "[\"Alpha\"] → \"Choose “Alpha” again.\"",
+   "[\"\"] → \"Choose “” again.\""
+  ],
   "nativeCanvas": "Reference brain and tracts. Drag or use arrow keys to rotate, scroll or press plus and minus to zoom. Select tract bundles in the side panel.",
   "outlineLimit": "MRI-derived brain outline; no cortical atlas labels on this outline.",
   "mriHint": "The linked MRI uses the same scan and draws the tracts within 2 mm of each slice; a cut slices both layers together.",
@@ -890,7 +896,9 @@
    "guide": "Could not start the tour.",
    "snapshotSize": "Could not save the image at this size: it would be larger than this device can draw. Choose a smaller size or make the window smaller.",
    "bodyMap": "Could not show the body map.",
-   "route": "Could not open the whole route."
+   "route": "Could not open the whole route.",
+   "provenance": "Could not open Provenance.",
+   "agreement": "Could not show segmentation agreement on the linked MRI."
   }
  },
  "footer": {
@@ -924,6 +932,7 @@
   "feedbackSend": "Send",
   "feedbackSending": "Sending…",
   "feedbackSent": "Thank you, your feedback was sent.",
+  "feedbackDraftKept": "Your previous message was sent. Your edits are still in the form.",
   "contact": "Contact",
   "contactNote": "For a collaboration or anything else, write to",
   "contactWrite": "Write an email",
@@ -1018,6 +1027,7 @@
   "sources": "Sources",
   "references": "References for this view",
   "referencesLoading": "Loading the references…",
+  "referencesLoaded": "References loaded.",
   "referencesFailed": "The references could not be loaded.",
   "referencesRetry": "Retry",
   "behind": {
@@ -2698,9 +2708,9 @@
   "orbitDown": "Turn down",
   "directionKey": {
    "title": "Local streamline direction",
-   "leftRight": "Left–right",
-   "anteriorPosterior": "Anterior–posterior",
-   "superiorInferior": "Superior–inferior"
+   "leftRight": "Left–right (red)",
+   "anteriorPosterior": "Anterior–posterior (green)",
+   "superiorInferior": "Superior–inferior (blue)"
   },
   "keyAbsent": "Not shown in this view",
   "snapshot": "Save image (PNG)",
@@ -3091,7 +3101,7 @@
    "segmentation": "Segmentation",
    "colours": "3D view"
   },
-  "coloursNote": "3D view overlay: the colours the 3D cut faces show, by the same labels, mixed into the scan as the segmentation’s are. The selected region is tinted and outlined.",
+  "coloursNote": "Segmentation uses the FreeSurfer aseg colours. 3D view uses the colours of the cut faces. Where a cut grid labels the selected region, the scan shows its tint and outline. Showing segmentation agreement hides these marks.",
   "resetDisplay": "Reset display",
   "faOpacity": "FA opacity",
   "faFailed": "The FA map could not be loaded.",
@@ -3121,8 +3131,8 @@
    "[\"\"] → \" MRI position\""
   ],
   "note": [
-   "[{\"individual\":true}] → \"1 mm single-subject grid · surface RAS coordinates. The MRI shows the full volume; cortical atlas areas label the surface only.\"",
-   "[{\"individual\":false}] → \"1 mm averaged-template grid · surface RAS coordinates. The MRI shows the full volume; cortical atlas areas label the surface only.\""
+   "[{\"individual\":true}] → \"1 mm single-subject grid · surface RAS coordinates.\"",
+   "[{\"individual\":false}] → \"1 mm averaged-template grid · surface RAS coordinates.\""
   ],
   "readout": [
    "[\"Alpha\",\"\",2] → \"Alpha —  (label 2)\"",

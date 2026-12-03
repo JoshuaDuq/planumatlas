@@ -45,9 +45,18 @@
     tractReference: boolean;
     /** Linked MRI is currently open, so its trigger latches as pressed. */
     mriOpen?: boolean;
+    onToggleMri?: (options: { instant: boolean }) => void;
   }
 
-  let { controls, stage, lang, view, tractReference, mriOpen = false }: Props = $props();
+  let {
+    controls,
+    stage,
+    lang,
+    view,
+    tractReference,
+    mriOpen = false,
+    onToggleMri,
+  }: Props = $props();
 
   const uid = $props.id();
   const positionId = `cut-position-${uid}`;
@@ -404,8 +413,9 @@
             aria-pressed={mriOpen}
             aria-keyshortcuts={ARIA_KEYSHORTCUTS.linkedMri}
             aria-disabled={controls.opening ? 'true' : undefined}
-            data-tooltip={copy.openMprTitle}
-            onclick={(event) => controls.openLinkedMri({ instant: isKeyboardActivation(event) })}
+            data-tooltip={mriOpen ? copy.closeMprTitle : copy.openMprTitle}
+            onclick={(event) =>
+              (onToggleMri ?? controls.openLinkedMri)({ instant: isKeyboardActivation(event) })}
           >
             {copy.openLinkedMpr}
           </button>

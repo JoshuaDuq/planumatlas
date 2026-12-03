@@ -29,6 +29,7 @@
     ready: boolean;
     /** The stage has measured the rectangle used by saved and copied images. */
     snapshotReady?: boolean;
+    savingImage?: boolean;
     /** The stage is fullscreen, from `fullscreenchange`: the labels become "Exit full screen". */
     fullscreen: boolean;
     provenanceReady: boolean;
@@ -65,6 +66,7 @@
     singleKeys,
     ready,
     snapshotReady = true,
+    savingImage = false,
     fullscreen,
     provenanceReady,
     settingsOpen = $bindable(false),
@@ -134,6 +136,7 @@
   onDestroy(copier.dispose);
   let manualOpen = $state(false);
   let manualText = $state('');
+  let deferredText: string | null = null;
   let field = $state<HTMLTextAreaElement>();
   function shareTrigger() {
     const trigger = document.querySelector<HTMLElement>('.copy-link-button');
@@ -141,14 +144,29 @@
   }
   async function copy(kind: Copying, content: string | Promise<Blob>) {
     copying = kind;
-    const result = await copier.copy(content);
-    if (result === 'failed' && typeof content === 'string') {
-      manualText = content;
-      manualOpen = true;
-      await tick();
-      field?.focus();
-      field?.select();
+    const pendingManual = content === deferredText;
+    deferredText = null;
+    const initiator = document.activeElement;
+    if (!pendingManual && (await copier.copy(content)) !== 'failed') return;
+    if (typeof content !== 'string') return;
+    // The Share or Settings menu restores its trigger when its command closes it.
+    await tick();
+    const trigger = shareTrigger();
+    const focus = document.activeElement;
+    if (
+      document.querySelector('dialog:modal') ||
+      trigger?.getAttribute('aria-expanded') === 'true' ||
+      (focus !== document.body && focus !== trigger && focus !== initiator)
+    ) {
+      // The reader moved on. A deliberate copy of the same text can still open manual recovery.
+      deferredText = content;
+      return;
     }
+    manualText = content;
+    manualOpen = true;
+    await tick();
+    field?.focus();
+    field?.select();
   }
   const copyLink = () => copy('link', currentLink());
   // The Share trigger shows the check for what it copied, not for an image.
@@ -199,7 +217,7 @@
           <button
             type="button"
             class="menu-item"
-            disabled={!canSaveImage}
+            disabled={!canSaveImage || savingImage}
             {...{ [OWN_KEYS_ATTRIBUTE]: '' }}
             onclick={() => {
               close();
@@ -490,8 +508,12 @@
     .menu-item:focus-visible {
       outline-offset: -2px;
     }
+    .menu-item:disabled {
+      color: var(--text-tertiary);
+      cursor: default;
+    }
     @media (hover: hover) and (pointer: fine) {
-      .menu-item:hover {
+      .menu-item:hover:not(:disabled) {
         background: var(--surface-hover);
       }
     }

@@ -22,6 +22,7 @@ export const en = {
   feedbackSend: 'Send',
   feedbackSending: 'Sending…',
   feedbackSent: 'Thank you, your feedback was sent.',
+  feedbackDraftKept: 'Your previous message was sent. Your edits are still in the form.',
   contact: 'Contact',
   contactNote: 'For a collaboration or anything else, write to',
   contactWrite: 'Write an email',
@@ -93,6 +94,7 @@ export const en = {
   // The works behind what is on screen, each under what it is behind.
   references: 'References for this view',
   referencesLoading: 'Loading the references…',
+  referencesLoaded: 'References loaded.',
   referencesFailed: 'The references could not be loaded.',
   referencesRetry: 'Retry',
   behind: {
@@ -144,6 +146,8 @@ export const fr: typeof en = {
   feedbackSend: 'Envoyer',
   feedbackSending: 'Envoi…',
   feedbackSent: 'Merci, vos commentaires ont été envoyés.',
+  feedbackDraftKept:
+    'Votre message précédent a été envoyé. Vos modifications restent dans le formulaire.',
   contact: 'Contact',
   contactNote: 'Pour une collaboration ou toute autre demande, écrivez à',
   contactWrite: 'Écrire un courriel',
@@ -212,6 +216,7 @@ export const fr: typeof en = {
   sources: 'Sources',
   references: 'Références de cette vue',
   referencesLoading: 'Chargement des références…',
+  referencesLoaded: 'Références chargées.',
   referencesFailed: 'Les références n’ont pas pu être chargées.',
   referencesRetry: 'Réessayer',
   behind: {

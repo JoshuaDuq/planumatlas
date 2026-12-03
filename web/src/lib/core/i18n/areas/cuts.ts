@@ -34,6 +34,7 @@ export const en = {
   closeCut: 'Close section and show the full brain',
   moreControls: 'More section controls',
   openMprTitle: 'Open linked MRI slices',
+  closeMprTitle: 'Close linked MRI slices',
   statusFull: 'Full brain · no cut',
   statusPreparing: 'Preparing anatomy…',
   // Numbers arrive formatted (format.js decimal); the narrow no-break space keeps each with its unit.
@@ -105,6 +106,7 @@ export const fr: typeof en = {
   closeCut: 'Fermer la coupe et afficher le cerveau entier',
   moreControls: 'Autres réglages de coupe',
   openMprTitle: 'Ouvrir les coupes IRM liées',
+  closeMprTitle: 'Fermer les coupes IRM liées',
   statusFull: 'Cerveau entier · aucune coupe',
   statusPreparing: 'Préparation de l’anatomie…',
   statusActive: (offset: string, label: string, spacing: string) =>

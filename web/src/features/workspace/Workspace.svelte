@@ -134,6 +134,7 @@
 
   let wasAvailable = false;
   let previousSelection: string | null = null;
+  let restoringList: { selection: string | null } | null = null;
   // A new region selection drills in; losing the last context returns to the list.
   $effect.pre(() => {
     const next = viewAfterUpdate({
@@ -141,7 +142,8 @@
       reference,
       wasAvailable,
       available,
-      previousSelection,
+      previousSelection:
+        restoringList && selectedId === restoringList.selection ? selectedId : previousSelection,
       selection: selectedId,
     });
     wasAvailable = available;
@@ -259,6 +261,18 @@
   }
   export function showList() {
     move('list');
+  }
+
+  /** Restoring the same selection after a cancelled download must leave the reader in the list. */
+  export async function keepListDuringRestore(restore: Promise<void>, selection = selectedId) {
+    const held = { selection };
+    restoringList = held;
+    try {
+      await restore;
+      await tick();
+    } finally {
+      if (restoringList === held) restoringList = null;
+    }
   }
 
   /** The detail's scroller, while the detail is in front. */

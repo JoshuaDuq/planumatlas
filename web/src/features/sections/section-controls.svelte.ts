@@ -49,7 +49,7 @@ export interface SectionControlsDeps {
   commands: Pick<SceneCommands, 'begin' | 'cut'>;
   session: Pick<SessionStore, 'setView'>;
   /** S3's `openLinkedMri`: loads the scan, then opens G5's dialog. */
-  openLinkedMri: (options: { instant: boolean }) => Promise<unknown>;
+  openLinkedMri: (options: { instant: boolean; signal?: AbortSignal }) => Promise<unknown>;
 }
 
 /**
@@ -91,8 +91,9 @@ export function createSectionControls({
     error: unknown;
     mode: CutMode;
     operation: SectionFailureOperation;
+    signal?: AbortSignal;
   } | null>(null);
-  let opening = $state(false);
+  let opening = $state.raw<{ instant: boolean; signal?: AbortSignal } | null>(null);
   let appliedEntry: { plane: CutMode; tilt: number; azimuth: number; value: number } | null = null;
   let exactFieldRevision = 0;
 
@@ -116,9 +117,13 @@ export function createSectionControls({
     };
   });
 
-  function report(error: unknown, operation: SectionFailureOperation = 'section') {
+  function report(
+    error: unknown,
+    operation: SectionFailureOperation = 'section',
+    signal?: AbortSignal,
+  ) {
     console.error(error);
-    failure = { error, mode: sections.state.mode, operation };
+    failure = { error, mode: sections.state.mode, operation, signal };
   }
 
   /** The reader acts on the section again: an earlier failure is no longer the news. */
@@ -215,6 +220,9 @@ export function createSectionControls({
     },
     /** The cut's mode changed under the failure: it is no longer the news (SectionBar drops it). */
     forgetFailure: act,
+    forgetMriFailure(signal: AbortSignal) {
+      if (failure?.signal === signal) act();
+    },
     get failure(): unknown {
       return failure !== null && failure.mode === state.mode ? failure.error : null;
     },
@@ -223,7 +231,7 @@ export function createSectionControls({
     },
     /** The Linked MRI is loading: a second press waits for it. */
     get opening() {
-      return opening;
+      return opening !== null;
     },
     nextbrainSegmented:
       cutAtlases.find((atlas) => atlas.id === 'nextbrain')?.procedure === 'subject-segmentation',
@@ -296,16 +304,22 @@ export function createSectionControls({
     },
 
     /** The bar's Linked MRI, and the `M` key (the keymap's `openMpr` port, I2). */
-    async openLinkedMri({ instant }: { instant: boolean }) {
-      if (opening) return;
+    async openLinkedMri(options: { instant: boolean; signal?: AbortSignal }) {
+      const { signal } = options;
+      if (opening || signal?.aborted) return;
       act();
-      opening = true;
+      opening = options;
+      const release = () => {
+        if (opening === options) opening = null;
+      };
+      signal?.addEventListener('abort', release, { once: true });
       try {
-        await openLinkedMri({ instant });
+        await openLinkedMri(options);
       } catch (error) {
-        report(error, 'mri');
+        if (!signal?.aborted) report(error, 'mri', signal);
       } finally {
-        opening = false;
+        signal?.removeEventListener('abort', release);
+        release();
       }
     },
 
