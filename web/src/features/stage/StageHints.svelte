@@ -150,7 +150,7 @@
       text-shadow: none;
       pointer-events: auto;
       /* A retiring hint fades first; then the invitation rises into its place, never over it. */
-      transition: top var(--ui-transition) var(--ease-ui) var(--camera-transition);
+      transition: translate var(--ui-transition) var(--ease-ui) var(--camera-transition);
     }
     .viewport-guide-start {
       min-height: var(--control-height);
@@ -173,7 +173,7 @@
     }
     .viewport-guide[data-below-hint='true'],
     :global(#viewport:has(> canvas:focus-visible)) .viewport-guide {
-      top: calc(var(--vis-top) + var(--stage-gutter) + var(--lh-caption) + var(--space-2));
+      translate: 0 calc(var(--lh-caption) + var(--space-2));
       transition: none;
     }
     .viewport-guide-start:focus-visible,
