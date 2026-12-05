@@ -86,9 +86,9 @@ test("BODY-06 the table gives each part's area on the strip per hemisphere, and 
     [...row.querySelectorAll('th, td')].map((cell) => cell.textContent!.trim()),
   );
   expect(rows).toEqual([
-    ['Foot', '1,350 mm²', '1,350 mm²'],
-    ['Hand', '1,594 mm²', '1,594 mm²'],
-    ['Tongue', '2,068 mm²', '2,068 mm²'],
+    ['Foot', '1\u202f350\u202fmm²', '1\u202f350\u202fmm²'],
+    ['Hand', '1\u202f594\u202fmm²', '1\u202f594\u202fmm²'],
+    ['Tongue', '2\u202f068\u202fmm²', '2\u202f068\u202fmm²'],
   ]);
   await expect
     .element(page.getByText(/64–73% of the foot’s map at that effect lies off the strip/))
@@ -101,7 +101,7 @@ test('BODY-06 in French the areas take a no-break space and the decimal comma', 
   mount('fr');
   const table = page.getByRole('table', { name: 'Aire sur la bande' });
   const first = table.element().querySelector('tbody td')!.textContent!;
-  expect(first).toBe('1 350 mm²');
+  expect(first).toBe('1\u202f350\u202fmm²');
   await expect.element(page.getByText(/d de Cohen ≥ 0,5/)).toBeVisible();
 });
 

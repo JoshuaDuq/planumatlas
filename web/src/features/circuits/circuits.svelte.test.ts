@@ -1380,7 +1380,8 @@ describe('the visual-field map', () => {
     const rows = [...document.querySelectorAll('.territory tbody tr')];
     expect(rows.map((row) => row.querySelector('th')!.textContent)).toEqual(['V1', 'V2', 'V3']);
     // A 1° dot 2.8° from fixation covers tens of mm² of each area.
-    for (const row of rows) expect(row.querySelector('td')!.textContent).toMatch(/^\d{2,3} mm²$/);
+    for (const row of rows)
+      expect(row.querySelector('td')!.textContent).toMatch(/^\d{2,3}\u202fmm²$/);
     await expectAxeClean();
   });
 

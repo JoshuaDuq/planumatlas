@@ -12,7 +12,7 @@ export const en = {
   meta: (side: string, radius: string, volume: string) => `${side} · ${radius} sphere · ${volume}`,
   centre: (point: string) => `Centred at ${point} on this brain (surface RAS)`,
   caveat:
-    'A shape placed on this brain and measured against its 1 mm labels. Not a patient’s lesion; it predicts no deficit.',
+    'A shape placed on this brain and measured against its 1\u202fmm labels. Not a patient’s lesion; it predicts no deficit.',
   measuring: 'Measuring…',
   failed: 'The lesion could not be measured.',
   volumeCaption: 'Volume inside, cm³',
@@ -27,7 +27,7 @@ export const en = {
   shareNote: 'Share of each region inside the lesion',
   deep: 'Deep structures',
   white: 'Gyral white matter',
-  whiteNote: 'Within 5 mm of the cortex, named by the gyrus above',
+  whiteNote: 'Within 5\u202fmm of the cortex, named by the gyrus above',
   territories: 'Arterial territories',
   territoryNote:
     'Each typical territory’s share of the lesion volume that lies in any territory, with that volume in mm³ (Liu et al. 2023, registered onto this brain); not this brain’s own vessels',
@@ -107,7 +107,7 @@ export const fr: typeof en = {
     `${side} · sphère de ${radius} · ${volume}`,
   centre: (point: string) => `Centrée en ${point} sur ce cerveau (RAS de surface)`,
   caveat:
-    'Une forme placée sur ce cerveau et mesurée sur ses étiquettes de 1 mm. Pas la lésion d’un patient ; elle ne prédit aucun déficit.',
+    'Une forme placée sur ce cerveau et mesurée sur ses étiquettes de 1\u202fmm. Pas la lésion d’un patient ; elle ne prédit aucun déficit.',
   measuring: 'Mesure en cours…',
   failed: 'La lésion n’a pas pu être mesurée.',
   volumeCaption: 'Volume compris, cm³',
@@ -122,7 +122,7 @@ export const fr: typeof en = {
   shareNote: 'Part de chaque région comprise dans la lésion',
   deep: 'Structures profondes',
   white: 'Substance blanche gyrale',
-  whiteNote: 'À moins de 5 mm du cortex, nommée d’après le gyrus au-dessus',
+  whiteNote: 'À moins de 5\u202fmm du cortex, nommée d’après le gyrus au-dessus',
   territories: 'Territoires artériels',
   territoryNote:
     'Part de chaque territoire typique dans le volume de la lésion situé dans un territoire, avec ce volume en mm³ (Liu et al. 2023, recalé sur ce cerveau) ; pas les propres vaisseaux de ce cerveau',

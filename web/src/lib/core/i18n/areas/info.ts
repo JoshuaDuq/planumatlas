@@ -10,7 +10,7 @@ export const en = {
     source:
       'The brain is MGH CDMD sub_013, reconstructed with FreeSurfer 8.2. Destrieux and Desikan-Killiany are this subject’s own FreeSurfer annotations. HCP-MMP, Julich-Brain and Schaefer are group atlases carried from fsaverage onto this brain through registered spheres.',
     caution:
-      'One individual: folds, sizes and asymmetries are not normative. The group atlases’ boundaries are projected estimates, not boundaries measured in this brain. Every segmentation is a model estimate from one 1 mm T1, and clinical accuracy has not been validated.',
+      'One individual: folds, sizes and asymmetries are not normative. The group atlases’ boundaries are projected estimates, not boundaries measured in this brain. Every segmentation is a model estimate from one 1\u202fmm T1, and clinical accuracy has not been validated.',
   },
   functions: {
     scope: 'Where imaging studies of a function report activation.',
@@ -26,14 +26,14 @@ export const en = {
     shows:
       '177 acquired adult deficits, each mapped onto the atlas regions that published patient studies associate with it. A profile holds one to six findings, each painted in its own colour. Each finding cites supporting and qualifying studies and states its limitation and how the study’s anatomy became atlas parcels.',
     source:
-      'A curated selection of 1,286 PubMed-indexed studies: lesion-mapping studies, case series, case reports and meta-analyses. 217 of them were extracted from the abstract only. The parcels are atlas labels on one reference brain, not lesion volumes.',
+      'A curated selection of 1\u202f286 PubMed-indexed studies: lesion-mapping studies, case series, case reports and meta-analyses. 217 of them were extracted from the abstract only. The parcels are atlas labels on one reference brain, not lesion volumes.',
     caution:
       'The literature is selected, not systematically reviewed, and the catalogue is not diagnostic or prognostic. Group associations drawn on one reference brain do not predict an individual patient’s deficit. A whole parcel can be drawn where a study implicated part of it; white matter is left uncoloured.',
   },
   circuits: {
     scope: 'Tours of pathways described in the literature.',
     shows:
-      'Guided tours follow anatomical pathways and loop branches through sensory, motor, cerebellar, hippocampal, limbic, association and commissural systems. Each landmark is a labelled region of this brain’s atlases, framed with 12 mm of surrounding anatomy.',
+      'Guided tours follow anatomical pathways and loop branches through sensory, motor, cerebellar, hippocampal, limbic, association and commissural systems. Each landmark is a labelled region of this brain’s atlases, framed with 12\u202fmm of surrounding anatomy.',
     source:
       'The full catalogue has 43 tours and 121 landmarks. Each tour cites circuit background apart from the patient studies behind its deficit. Its 315 references are 301 PubMed articles and 14 book chapters, 10 from Purves et al., Neuroscience. A landmark on a bundle the Tracts tab publishes for this brain draws it and names its source.',
     caution:
@@ -46,27 +46,27 @@ export const en = {
     source:
       'MGH CDMD sub_013 (CC0). Seventeen bundles come from DIPY tractography segmented by RecoBundles; eighteen (SLF I–III, seven callosal segments, the cerebellar peduncles and the anterior thalamic radiations) from TractSeg. Every streamline is trimmed back into the brain at its ends.',
     caution:
-      'One individual and one 2 mm diffusion scan: bundles are reconstructions, not observed axons. Streamline counts are not axon counts, and lengths do not measure connection strength. The corticospinal streamlines end near the caudal medulla, above the decussation.',
+      'One individual and one 2\u202fmm diffusion scan: bundles are reconstructions, not observed axons. Streamline counts are not axon counts, and lengths do not measure connection strength. The corticospinal streamlines end near the caudal medulla, above the decussation.',
   },
   section: {
     shows:
       'A sagittal, coronal, axial or oblique plane cuts the model, and every closed solid is capped where the plane meets it. The cut shows inside what the brain shows outside: the atlas in the cortical ribbon, the internal anatomy’s structures and, under Arterial territories, Striatal networks or Cerebellar functions, that map voxel by voxel.',
     source:
-      'The caps are this subject’s own pial, white and structure surfaces. The labels are the subject’s 1 mm FreeSurfer grid or 0.8 mm NextBrain blocks; nothing is re-segmented in the browser.',
+      'The caps are this subject’s own pial, white and structure surfaces. The labels are the subject’s 1\u202fmm FreeSurfer grid or 0.8\u202fmm NextBrain blocks; nothing is re-segmented in the browser.',
     caution:
-      'A cut’s labels are 1 mm (0.8 mm for NextBrain), so thin structures are coarser on a cut than on their surfaces. On a cut, HCP-MMP, Julich-Brain, Schaefer and Desikan-Killiany are projections of surface labels into the grey-matter ribbon, not volumetric atlases. Shading from the T1 is illustrative.',
+      'A cut’s labels are 1\u202fmm (0.8\u202fmm for NextBrain), so thin structures are coarser on a cut than on their surfaces. On a cut, HCP-MMP, Julich-Brain, Schaefer and Desikan-Killiany are projections of surface labels into the grey-matter ribbon, not volumetric atlases. Shading from the T1 is illustrative.',
   },
   lesion: {
     shows:
-      'A sphere of 3 to 30 mm radius placed on the brain or a cut face. The report gives the tissue and regions inside it, ranks the functions and deficit findings whose regions it overlaps, and counts the reconstructed streamlines that pass through it.',
+      'A sphere of 3 to 30\u202fmm radius placed on the brain or a cut face. The report gives the tissue and regions inside it, ranks the functions and deficit findings whose regions it overlaps, and counts the reconstructed streamlines that pass through it.',
     source:
-      'Measured in the browser against this subject’s published 1 mm label volumes, the Functions territories, the Deficits findings’ cited regions and this brain’s tracts.',
+      'Measured in the browser against this subject’s published 1\u202fmm label volumes, the Functions territories, the Deficits findings’ cited regions and this brain’s tracts.',
     caution:
       'It measures overlap on one brain; it predicts no deficit. A sphere ignores the vascular, white-matter and network shape of real lesions. Function territories are activation maps in healthy people, not lesion–deficit maps.',
   },
   coordinate: {
     shows:
-      'A coordinate reported in a named MNI template, placed on this brain and marked with a 5 mm sphere. The report gives each region’s share of the sphere, never a single cortical parcel.',
+      'A coordinate reported in a named MNI template, placed on this brain and marked with a 5\u202fmm sphere. The report gives each region’s share of the sphere, never a single cortical parcel.',
     source:
       'Each template was registered to CDMD sub_013 with FreeSurfer’s SynthMorph. The templates are MNI152NLin2009cAsym and SPM12 (TPM); an unstated “MNI” is read as MNI152NLin2009cAsym. Talairach is not accepted.',
     caution:

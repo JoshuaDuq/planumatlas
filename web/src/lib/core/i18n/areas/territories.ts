@@ -13,7 +13,7 @@ export const en = {
   small: (floor: string, radius: string) =>
     `A structure under ${floor} is given no shares: registration lands one structure in ten more than ${radius} off.`,
   caveat:
-    'Typical territories from where infarcts fell in 1,298 stroke patients (Liu et al. 2023), registered onto this brain: not this brain’s own vessels. Collateral flow and variant anatomy move real territories by centimetres.',
+    'Typical territories from where infarcts fell in 1\u202f298 stroke patients (Liu et al. 2023), registered onto this brain: not this brain’s own vessels. Collateral flow and variant anatomy move real territories by centimetres.',
 };
 
 export const fr: typeof en = {

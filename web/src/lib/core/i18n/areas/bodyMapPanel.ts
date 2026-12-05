@@ -1,8 +1,9 @@
 // The body map panel's wording, fetched with the panel (BUILD-15); its name is in `bodyMap`.
 import type { BodyPart } from '../../../types/index.ts';
+import { grouped, withUnit } from '../../format.ts';
 
-const area = (value: number) => `${Math.round(value).toLocaleString('en')} mm²`;
-const aire = (value: number) => `${Math.round(value).toLocaleString('fr')} mm²`;
+/** An area on the strip in the notation of every measurement: grouped digits, the unit held on. */
+const area = (value: number) => withUnit(grouped(Math.round(value)), 'mm²');
 const span = (low: number, high: number, separator: string) => {
   const [a, b] = [Math.round(low * 100), Math.round(high * 100)];
   return a === b ? `${a}` : `${a}${separator}${b}`;
@@ -28,7 +29,7 @@ export const en = {
   strip: (low: number, high: number) =>
     `Only the central strip is drawn. Moving the foot also raises activity well beyond it, in the supplementary motor area, the cingulate cortex and the parietal lobe: ${span(low, high, '–')}% of the foot’s map at that effect lies off the strip.`,
   sensorimotor:
-    'At the group maps’ 2 mm resolution motor and sensory cortex cannot be told apart: each patch spans both banks of the central sulcus.',
+    'At the group maps’ 2\u202fmm resolution motor and sensory cortex cannot be told apart: each patch spans both banks of the central sulcus.',
   five: 'Five movements only: the trunk, single fingers and the face beyond the tongue were not tested.',
   sources: 'Sources',
   dataset: 'HCP motor task, group maps (NeuroVault 457)',
@@ -46,7 +47,7 @@ export const fr: typeof en = {
   table: 'Aire sur la bande',
   partColumn: 'Partie',
   side: (side) => (side === 'left' ? 'Hémisphère gauche' : 'Hémisphère droit'),
-  area: aire,
+  area,
   sides:
     'L’hémisphère gauche représente le pied et la main droits, l’hémisphère droit les gauches.',
   limits: 'Ce que la carte laisse de côté',

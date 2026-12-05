@@ -21,8 +21,8 @@
    "[\"\"] → \"Accord<NNBSP>: \""
   ],
   "note": [
-   "[\"Alpha\"] → \"Sur la grille de 1 mm d’aseg, où l’ensemble «<NBSP>Alpha<NBSP>» de NextBrain est voxelisé<NNBSP>: un voxel en fait partie quand plus de la moitié des voxels de 0,4 mm qui y tombent en font partie. L’accord entre deux segmentations d’un même examen montre à quel point une limite dépend de la méthode<NNBSP>; ce n’est pas une mesure d’exactitude, et aucune des deux n’est la référence. La validation évalue les mêmes structures sur la grille de 0,4 mm de NextBrain.\"",
-   "[\"\"] → \"Sur la grille de 1 mm d’aseg, où l’ensemble «<NBSP><NBSP>» de NextBrain est voxelisé<NNBSP>: un voxel en fait partie quand plus de la moitié des voxels de 0,4 mm qui y tombent en font partie. L’accord entre deux segmentations d’un même examen montre à quel point une limite dépend de la méthode<NNBSP>; ce n’est pas une mesure d’exactitude, et aucune des deux n’est la référence. La validation évalue les mêmes structures sur la grille de 0,4 mm de NextBrain.\""
+   "[\"Alpha\"] → \"Sur la grille de 1<NNBSP>mm d’aseg, où l’ensemble «<NBSP>Alpha<NBSP>» de NextBrain est voxelisé<NNBSP>: un voxel en fait partie quand plus de la moitié des voxels de 0,4<NNBSP>mm qui y tombent en font partie. L’accord entre deux segmentations d’un même examen montre à quel point une limite dépend de la méthode<NNBSP>; ce n’est pas une mesure d’exactitude, et aucune des deux n’est la référence. La validation évalue les mêmes structures sur la grille de 0,4<NNBSP>mm de NextBrain.\"",
+   "[\"\"] → \"Sur la grille de 1<NNBSP>mm d’aseg, où l’ensemble «<NBSP><NBSP>» de NextBrain est voxelisé<NNBSP>: un voxel en fait partie quand plus de la moitié des voxels de 0,4<NNBSP>mm qui y tombent en font partie. L’accord entre deux segmentations d’un même examen montre à quel point une limite dépend de la méthode<NNBSP>; ce n’est pas une mesure d’exactitude, et aucune des deux n’est la référence. La validation évalue les mêmes structures sur la grille de 0,4<NNBSP>mm de NextBrain.\""
   ]
  },
  "app": {
@@ -519,7 +519,7 @@
   ],
   "nativeCanvas": "Cerveau de référence et faisceaux. Glisser ou utiliser les flèches pour tourner, défiler ou appuyer sur plus et moins pour zoomer. Sélectionner les faisceaux dans le panneau.",
   "outlineLimit": "Contour cérébral dérivé de l’IRM, sans étiquettes corticales sur ce contour.",
-  "mriHint": "L’IRM liée utilise la même image et trace les faisceaux à moins de 2 mm de chaque coupe<NNBSP>; une coupe tranche les deux couches ensemble.",
+  "mriHint": "L’IRM liée utilise la même image et trace les faisceaux à moins de 2<NNBSP>mm de chaque coupe<NNBSP>; une coupe tranche les deux couches ensemble.",
   "metricsScope": "Les nombres et longueurs utilisent les trajectoires sources complètes après le filtre de longueur. Les coupes modifient seulement la vue.",
   "outlineProvenance": "Méthode et provenance du contour cérébral",
   "search": "Rechercher des faisceaux",
@@ -1503,7 +1503,7 @@
    "[\"Alpha\"] → \"Centrée en Alpha sur ce cerveau (RAS de surface)\"",
    "[\"\"] → \"Centrée en  sur ce cerveau (RAS de surface)\""
   ],
-  "caveat": "Une forme placée sur ce cerveau et mesurée sur ses étiquettes de 1 mm. Pas la lésion d’un patient<NNBSP>; elle ne prédit aucun déficit.",
+  "caveat": "Une forme placée sur ce cerveau et mesurée sur ses étiquettes de 1<NNBSP>mm. Pas la lésion d’un patient<NNBSP>; elle ne prédit aucun déficit.",
   "measuring": "Mesure en cours…",
   "failed": "La lésion n’a pas pu être mesurée.",
   "volumeCaption": "Volume compris, cm³",
@@ -1518,7 +1518,7 @@
   "shareNote": "Part de chaque région comprise dans la lésion",
   "deep": "Structures profondes",
   "white": "Substance blanche gyrale",
-  "whiteNote": "À moins de 5 mm du cortex, nommée d’après le gyrus au-dessus",
+  "whiteNote": "À moins de 5<NNBSP>mm du cortex, nommée d’après le gyrus au-dessus",
   "territories": "Territoires artériels",
   "territoryNote": "Part de chaque territoire typique dans le volume de la lésion situé dans un territoire, avec ce volume en mm³ (Liu et al. 2023, recalé sur ce cerveau)<NNBSP>; pas les propres vaisseaux de ce cerveau",
   "slightRegions": [
@@ -2002,8 +2002,8 @@
    "[\"\",\"Alpha\",\"\"] → \" · Alpha à \""
   ],
   "clusterSize": [
-   "[\"Alpha\"] → \"Alpha mm³\"",
-   "[\"\"] → \" mm³\""
+   "[\"Alpha\"] → \"Alpha<NNBSP>mm³\"",
+   "[\"\"] → \"<NNBSP>mm³\""
   ],
   "morePeaks": [
    "[\"Alpha\"] → \"Alpha de plus dans le CSV\"",
@@ -2231,8 +2231,8 @@
    "[\"\",\"Alpha\"] → \"Trop peu de paires ou d’implantations pour un taux<NNBSP>:  aires. Jamais testées<NNBSP>: Alpha aires.\""
   ],
   "ftractNote": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"Part des paires stimulation–enregistrement où une impulsion unique a évoqué une réponse (signal en z supérieur à 5 en moins de 50 ms), agrégée par F-TRACT sur Alpha personnes épileptiques<NNBSP>; un taux exige  paires issues de Alpha implantations. Non mesuré dans ce cerveau<NNBSP>; chaque hémisphère montre ses propres valeurs.\"",
-   "[\"\",\"Alpha\",\"\"] → \"Part des paires stimulation–enregistrement où une impulsion unique a évoqué une réponse (signal en z supérieur à 5 en moins de 50 ms), agrégée par F-TRACT sur  personnes épileptiques<NNBSP>; un taux exige Alpha paires issues de  implantations. Non mesuré dans ce cerveau<NNBSP>; chaque hémisphère montre ses propres valeurs.\""
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Part des paires stimulation–enregistrement où une impulsion unique a évoqué une réponse (signal en z supérieur à 5 en moins de 50<NNBSP>ms), agrégée par F-TRACT sur Alpha personnes épileptiques<NNBSP>; un taux exige  paires issues de Alpha implantations. Non mesuré dans ce cerveau<NNBSP>; chaque hémisphère montre ses propres valeurs.\"",
+   "[\"\",\"Alpha\",\"\"] → \"Part des paires stimulation–enregistrement où une impulsion unique a évoqué une réponse (signal en z supérieur à 5 en moins de 50<NNBSP>ms), agrégée par F-TRACT sur  personnes épileptiques<NNBSP>; un taux exige Alpha paires issues de  implantations. Non mesuré dans ce cerveau<NNBSP>; chaque hémisphère montre ses propres valeurs.\""
   ],
   "ftractBasis": [
    "[\"Alpha\"] → \"Associée par son nom à l’aire Alpha de Julich-Brain 3.0 dans F-TRACT. F-TRACT a situé les contacts avec la carte volumique de Julich-Brain dans l’espace MNI152, pas sur cette surface.\"",
@@ -2406,8 +2406,8 @@
   "scoreAxis": "QA-WAB",
   "normal": "dans les limites de la normale",
   "dot": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha,  cm³, Alpha de cette région\"",
-   "[\"\",\"Alpha\",\"\"] → \", Alpha cm³,  de cette région\""
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha, <NNBSP>cm³, Alpha de cette région\"",
+   "[\"\",\"Alpha\",\"\"] → \", Alpha<NNBSP>cm³,  de cette région\""
   ],
   "plotHint": "Chaque point est une personne. Choisissez-en deux à comparer<NNBSP>; le cerveau montre leurs lésions.",
   "table": "Tableau des cas",
@@ -2430,8 +2430,8 @@
    "[\"\",\"Alpha\"] → \" · QA-WAB Alpha\""
   ],
   "facts": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"Lésion de Alpha cm³ ·  de cette région · Alpha\"",
-   "[\"\",\"Alpha\",\"\"] → \"Lésion de  cm³ · Alpha de cette région · \""
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Lésion de Alpha<NNBSP>cm³ ·  de cette région · Alpha\"",
+   "[\"\",\"Alpha\",\"\"] → \"Lésion de <NNBSP>cm³ · Alpha de cette région · \""
   ],
   "timing": [
    "[\"Alpha\",\"\",\"Alpha\"] → \"Examen Alpha mois après l’AVC · évaluation  jours plus tard\"",
@@ -2449,8 +2449,8 @@
   "differ": "Ce qui les distingue",
   "thisRegion": "cette région",
   "exceptionMeta": [
-   "[\"Alpha\",\"\"] → \"Alpha atteinte ·  cm³\"",
-   "[\"\",\"Alpha\"] → \" atteinte · Alpha cm³\""
+   "[\"Alpha\",\"\"] → \"Alpha atteinte · <NNBSP>cm³\"",
+   "[\"\",\"Alpha\"] → \" atteinte · Alpha<NNBSP>cm³\""
   ],
   "clear": "Effacer les cas",
   "loading": "Chargement de la cohorte…",
@@ -2809,7 +2809,7 @@
   "territory": "Territoire prédit",
   "territoryNote": "Cortex dont le centre prédit du champ récepteur se trouve dans le point, mesuré sur la surface médiane du cortex.",
   "territoryArea": [
-   "[\"Alpha\"] → \"NaN mm²\"",
+   "[\"Alpha\"] → \"NaN<NNBSP>mm²\"",
    "[\"\"] → \"throws value.toFixed is not a function\""
   ],
   "sideHeading": [
@@ -3094,7 +3094,7 @@
  },
  "mpr": {
   "title": "Coupes IRM liées",
-  "subtitle": "Cliquez pour placer le réticule. Les flèches le déplacent de 1 mm.",
+  "subtitle": "Cliquez pour placer le réticule. Les flèches le déplacent de 1<NNBSP>mm.",
   "close": "Fermer",
   "resize": "Largeur de l’IRM liée",
   "resizeHint": "Faites glisser pour redimensionner. Double-cliquez pour la largeur habituelle.",
@@ -3117,7 +3117,7 @@
    "[\"Alpha\"] → \"FA<NBSP>Alpha\"",
    "[\"\"] → \"FA<NBSP>\""
   ],
-  "tracts": "Faisceaux<NNBSP>: les trajectoires que trace la vue 3D, à moins de 2 mm de chaque coupe, colorées selon leur direction (rouge gauche–droite, vert avant–arrière, bleu haut–bas).",
+  "tracts": "Faisceaux<NNBSP>: les trajectoires que trace la vue 3D, à moins de 2<NNBSP>mm de chaque coupe, colorées selon leur direction (rouge gauche–droite, vert avant–arrière, bleu haut–bas).",
   "faNote": "FA<NNBSP>: anisotropie fractionnelle de l’image de diffusion de ce même sujet.",
   "labels": {
    "sagittal": "Sagittal",
@@ -3319,8 +3319,8 @@
    "[\"\"] → \"Hémisphère droit\""
   ],
   "area": [
-   "[\"Alpha\"] → \"NaN<NBSP>mm²\"",
-   "[\"\"] → \"0<NBSP>mm²\""
+   "[\"Alpha\"] → \"NaN<NNBSP>mm²\"",
+   "[\"\"] → \"0<NNBSP>mm²\""
   ],
   "sides": "L’hémisphère gauche représente le pied et la main droits, l’hémisphère droit les gauches.",
   "limits": "Ce que la carte laisse de côté",

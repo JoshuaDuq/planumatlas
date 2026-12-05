@@ -84,7 +84,7 @@ export const en = {
       'Functional networks (Yeo 17), on Schaefer’s parcels; a second clustering, not the seven subdivided',
     'cab-np': 'Functional networks (CAB-NP, 12) on HCP-MMP areas',
     territory:
-      'Typical arterial territories from 1,298 stroke patients (Liu et al. 2023), registered onto this brain; not its own vessels',
+      'Typical arterial territories from 1\u202f298 stroke patients (Liu et al. 2023), registered onto this brain; not its own vessels',
   },
   resetView: 'Reset view',
   // The display settings the reader changed from the prepared display, as the status bar and Display list them.

@@ -1,7 +1,10 @@
+import { grouped, withUnit } from '../../format.ts';
+
 const degrees = (value: number) =>
   `${Number.isInteger(value) || value >= 10 ? value.toFixed(0) : value.toFixed(1)}°`;
 const degrés = (value: number) => degrees(value).replace('.', ',');
-const area = (value: number) => `${value < 10 ? value.toFixed(1) : Math.round(value)} mm²`;
+const area = (value: number) =>
+  withUnit(value < 10 ? value.toFixed(1) : grouped(Math.round(value)), 'mm²');
 const aire = (value: number) => area(value).replace('.', ',');
 const dice = (value: number) => value.toFixed(2).replace('.', ',');
 

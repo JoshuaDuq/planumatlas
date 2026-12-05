@@ -11,7 +11,7 @@ export const en = {
   hide: 'Hide agreement',
   legend: (structure: string) => `Agreement: ${structure}`,
   note: (union: string) =>
-    `On aseg’s 1 mm grid, with NextBrain’s ${union} voxelised there: a voxel counts when over half of the 0.4 mm voxels that fall in it belong to it. How far two segmentations of one scan agree shows how much a boundary depends on the method; it is not accuracy, and neither is the reference. Validation scores the same structures on NextBrain’s 0.4 mm grid.`,
+    `On aseg’s 1\u202fmm grid, with NextBrain’s ${union} voxelised there: a voxel counts when over half of the 0.4\u202fmm voxels that fall in it belong to it. How far two segmentations of one scan agree shows how much a boundary depends on the method; it is not accuracy, and neither is the reference. Validation scores the same structures on NextBrain’s 0.4\u202fmm grid.`,
 };
 
 export const fr: typeof en = {
@@ -27,5 +27,5 @@ export const fr: typeof en = {
   hide: 'Masquer l’accord',
   legend: (structure: string) => `Accord : ${structure}`,
   note: (union: string) =>
-    `Sur la grille de 1 mm d’aseg, où l’ensemble « ${union} » de NextBrain est voxelisé : un voxel en fait partie quand plus de la moitié des voxels de 0,4 mm qui y tombent en font partie. L’accord entre deux segmentations d’un même examen montre à quel point une limite dépend de la méthode ; ce n’est pas une mesure d’exactitude, et aucune des deux n’est la référence. La validation évalue les mêmes structures sur la grille de 0,4 mm de NextBrain.`,
+    `Sur la grille de 1\u202fmm d’aseg, où l’ensemble « ${union} » de NextBrain est voxelisé : un voxel en fait partie quand plus de la moitié des voxels de 0,4\u202fmm qui y tombent en font partie. L’accord entre deux segmentations d’un même examen montre à quel point une limite dépend de la méthode ; ce n’est pas une mesure d’exactitude, et aucune des deux n’est la référence. La validation évalue les mêmes structures sur la grille de 0,4\u202fmm de NextBrain.`,
 };

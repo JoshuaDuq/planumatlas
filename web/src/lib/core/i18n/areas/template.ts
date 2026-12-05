@@ -32,13 +32,13 @@ export const en = {
       'An average, not a person: averaging smooths the folds and blurs small structures, so nobody’s anatomy looks like this. Its cerebellar lobules are drawn where CerebNet places them on the averaged scan, which no longer shows the fissures of the hemispheres. Every segmentation is a model estimate, and clinical accuracy has not been validated.',
   },
   tracts: {
-    scope: 'White matter from an averaged atlas, built from 1,065 other people.',
+    scope: 'White matter from an averaged atlas, built from 1\u202f065 other people.',
     shows:
       '23 white-matter bundles of a population-averaged atlas, placed on the template by its scale alone, with no registration: the atlas and the template share one space. Colour is local direction: red left–right, green front–back, blue up–down.',
     source:
-      'The HCP1065 population-averaged tractography atlas (Yeh 2022; CC BY-SA 4.0), built from the diffusion scans of 1,065 Human Connectome Project young adults. Every fourth streamline is kept, and each is trimmed back into the brain at its ends. The superior longitudinal fasciculus comes in its three parts and the corpus callosum whole.',
+      'The HCP1065 population-averaged tractography atlas (Yeh 2022; CC BY-SA 4.0), built from the diffusion scans of 1\u202f065 Human Connectome Project young adults. Every fourth streamline is kept, and each is trimmed back into the brain at its ends. The superior longitudinal fasciculus comes in its three parts and the corpus callosum whole.',
     caution:
-      'An average over 1,065 people, not tracked in any one brain: nobody’s pathways run exactly here, and an average hides how much they vary. Streamline counts are the atlas’s own density, not axon counts or connection strength. No FA map and no tract profile is published for the template.',
+      'An average over 1\u202f065 people, not tracked in any one brain: nobody’s pathways run exactly here, and an average hides how much they vary. Streamline counts are the atlas’s own density, not axon counts or connection strength. No FA map and no tract profile is published for the template.',
   },
   coordinate: {
     source:

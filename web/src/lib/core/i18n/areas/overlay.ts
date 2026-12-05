@@ -95,7 +95,7 @@ export const en = {
   clustersHint:
     'As nilearn’s get_clusters_table, in template millimetres. Choose a peak to place it as a coordinate and see the regions around it on this brain.',
   peak: (label: string, value: string, at: string) => `${label} · ${value} at ${at}`,
-  clusterSize: (size: string) => `${size} mm³`,
+  clusterSize: (size: string) => `${size}\u202fmm³`,
   morePeaks: (count: number) => `${count} more in the CSV`,
   download: 'Download CSV',
   unexpected: 'Something unexpected stopped it; the details are in the browser’s console.',
@@ -241,7 +241,7 @@ export const fr: typeof en = {
   clustersHint:
     'Comme get_clusters_table de nilearn, en millimètres du gabarit. Choisissez un pic pour le placer comme coordonnée et voir les régions qui l’entourent sur ce cerveau.',
   peak: (label: string, value: string, at: string) => `${label} · ${value} à ${at}`,
-  clusterSize: (size: string) => `${size} mm³`,
+  clusterSize: (size: string) => `${size}\u202fmm³`,
   morePeaks: (count: number) => `${count} de plus dans le CSV`,
   download: 'Télécharger le CSV',
   unexpected:

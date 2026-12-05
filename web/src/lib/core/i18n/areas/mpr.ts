@@ -1,6 +1,6 @@
 export const en = {
   title: 'Linked MRI sections',
-  subtitle: 'Click to place the crosshair. Arrows move it 1 mm.',
+  subtitle: 'Click to place the crosshair. Arrows move it 1\u202fmm.',
   close: 'Close',
   resize: 'Linked MRI width',
   resizeHint: 'Drag to resize. Double-click for the usual width.',
@@ -18,7 +18,7 @@ export const en = {
   lookupFailed: 'Could not identify the region at this point. Move the crosshair to try again.',
   fa: (value: string) => `FA\u00a0${value}`,
   tracts:
-    'Tracts: the streamlines the 3D view draws, within 2 mm of each slice, coloured by direction (red left–right, green front–back, blue up–down).',
+    'Tracts: the streamlines the 3D view draws, within 2\u202fmm of each slice, coloured by direction (red left–right, green front–back, blue up–down).',
   faNote: 'FA: fractional anisotropy of this subject’s own diffusion scan.',
   labels: { sagittal: 'Sagittal', coronal: 'Coronal', axial: 'Axial' },
   planes: 'Section plane',
@@ -26,7 +26,7 @@ export const en = {
   sliceAria: (name: string) => `${name} MRI. Click to place crosshair; arrow keys change slice.`,
   sliderAria: (name: string) => `${name} MRI position`,
   note: (anatomy: { individual: boolean }) =>
-    `1 mm ${anatomy.individual ? 'single-subject' : 'averaged-template'} grid · surface RAS coordinates.`,
+    `1\u202fmm ${anatomy.individual ? 'single-subject' : 'averaged-template'} grid · surface RAS coordinates.`,
   readout: (ras: string, name: string, labelId: number) => `${ras} — ${name} (label ${labelId})`,
   asStage:
     'Each plane faces the way its 3D cut does. Neurological: the patient’s left on the screen’s left; radiological: their right there.',
@@ -44,7 +44,7 @@ export const en = {
 
 export const fr: typeof en = {
   title: 'Coupes IRM liées',
-  subtitle: 'Cliquez pour placer le réticule. Les flèches le déplacent de 1 mm.',
+  subtitle: 'Cliquez pour placer le réticule. Les flèches le déplacent de 1\u202fmm.',
   close: 'Fermer',
   resize: 'Largeur de l’IRM liée',
   resizeHint: 'Faites glisser pour redimensionner. Double-cliquez pour la largeur habituelle.',
@@ -63,7 +63,7 @@ export const fr: typeof en = {
     'Impossible d’identifier la région à cet endroit. Déplacez le réticule pour réessayer.',
   fa: (value: string) => `FA\u00a0${value}`,
   tracts:
-    'Faisceaux\u202f: les trajectoires que trace la vue 3D, à moins de 2 mm de chaque coupe, colorées selon leur direction (rouge gauche–droite, vert avant–arrière, bleu haut–bas).',
+    'Faisceaux\u202f: les trajectoires que trace la vue 3D, à moins de 2\u202fmm de chaque coupe, colorées selon leur direction (rouge gauche–droite, vert avant–arrière, bleu haut–bas).',
   faNote: 'FA\u202f: anisotropie fractionnelle de l’image de diffusion de ce même sujet.',
   labels: { sagittal: 'Sagittal', coronal: 'Coronal', axial: 'Axial' },
   planes: 'Plan de coupe',

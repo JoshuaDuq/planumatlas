@@ -21,7 +21,7 @@ export const en = {
   scoreAxis: 'WAB-AQ',
   normal: 'within normal limits',
   dot: (title: string, volume: string, share: string) =>
-    `${title}, ${volume} cm³, ${share} of this region`,
+    `${title}, ${volume}\u202fcm³, ${share} of this region`,
   plotHint: 'Each dot is one person. Pick two to compare; the brain shows their lesions.',
   table: 'Table of cases',
   tableCaption: 'Every case in the plot. Each column heading sorts the table.',
@@ -34,7 +34,7 @@ export const en = {
   exceptions: 'Much of it damaged, mild or no aphasia',
   title: (type: string, aq: string) => `${type} · WAB-AQ ${aq}`,
   facts: (volume: string, share: string, band: string) =>
-    `${volume} cm³ lesion · ${share} of this region · ${band}`,
+    `${volume}\u202fcm³ lesion · ${share} of this region · ${band}`,
   timing: (months: number, gap: number, later: boolean) =>
     `Scanned ${months} ${months === 1 ? 'month' : 'months'} after the stroke · ${
       gap === 0
@@ -46,7 +46,7 @@ export const en = {
   both: 'Both',
   differ: 'Where they differ',
   thisRegion: 'this region',
-  exceptionMeta: (share: string, volume: string) => `${share} of it · ${volume} cm³`,
+  exceptionMeta: (share: string, volume: string) => `${share} of it · ${volume}\u202fcm³`,
   clear: 'Clear cases',
   loading: 'Loading the cohort…',
   failed: 'The cohort could not be loaded.',
@@ -91,7 +91,7 @@ export const fr: typeof en = {
   scoreAxis: 'QA-WAB',
   normal: 'dans les limites de la normale',
   dot: (title: string, volume: string, share: string) =>
-    `${title}, ${volume} cm³, ${share} de cette région`,
+    `${title}, ${volume}\u202fcm³, ${share} de cette région`,
   plotHint:
     'Chaque point est une personne. Choisissez-en deux à comparer ; le cerveau montre leurs lésions.',
   table: 'Tableau des cas',
@@ -105,7 +105,7 @@ export const fr: typeof en = {
   exceptions: 'Très atteinte, aphasie légère ou absente',
   title: (type: string, aq: string) => `${type} · QA-WAB ${aq}`,
   facts: (volume: string, share: string, band: string) =>
-    `Lésion de ${volume} cm³ · ${share} de cette région · ${band}`,
+    `Lésion de ${volume}\u202fcm³ · ${share} de cette région · ${band}`,
   timing: (months: number, gap: number, later: boolean) =>
     `Examen ${months} mois après l’AVC · ${
       gap === 0
@@ -117,7 +117,7 @@ export const fr: typeof en = {
   both: 'Les deux',
   differ: 'Ce qui les distingue',
   thisRegion: 'cette région',
-  exceptionMeta: (share: string, volume: string) => `${share} atteinte · ${volume} cm³`,
+  exceptionMeta: (share: string, volume: string) => `${share} atteinte · ${volume}\u202fcm³`,
   clear: 'Effacer les cas',
   loading: 'Chargement de la cohorte…',
   failed: 'La cohorte n’a pas pu être chargée.',

@@ -21,8 +21,8 @@
    "[\"\"] → \"Agreement: \""
   ],
   "note": [
-   "[\"Alpha\"] → \"On aseg’s 1 mm grid, with NextBrain’s Alpha voxelised there: a voxel counts when over half of the 0.4 mm voxels that fall in it belong to it. How far two segmentations of one scan agree shows how much a boundary depends on the method; it is not accuracy, and neither is the reference. Validation scores the same structures on NextBrain’s 0.4 mm grid.\"",
-   "[\"\"] → \"On aseg’s 1 mm grid, with NextBrain’s  voxelised there: a voxel counts when over half of the 0.4 mm voxels that fall in it belong to it. How far two segmentations of one scan agree shows how much a boundary depends on the method; it is not accuracy, and neither is the reference. Validation scores the same structures on NextBrain’s 0.4 mm grid.\""
+   "[\"Alpha\"] → \"On aseg’s 1<NNBSP>mm grid, with NextBrain’s Alpha voxelised there: a voxel counts when over half of the 0.4<NNBSP>mm voxels that fall in it belong to it. How far two segmentations of one scan agree shows how much a boundary depends on the method; it is not accuracy, and neither is the reference. Validation scores the same structures on NextBrain’s 0.4<NNBSP>mm grid.\"",
+   "[\"\"] → \"On aseg’s 1<NNBSP>mm grid, with NextBrain’s  voxelised there: a voxel counts when over half of the 0.4<NNBSP>mm voxels that fall in it belong to it. How far two segmentations of one scan agree shows how much a boundary depends on the method; it is not accuracy, and neither is the reference. Validation scores the same structures on NextBrain’s 0.4<NNBSP>mm grid.\""
   ]
  },
  "app": {
@@ -519,7 +519,7 @@
   ],
   "nativeCanvas": "Reference brain and tracts. Drag or use arrow keys to rotate, scroll or press plus and minus to zoom. Select tract bundles in the side panel.",
   "outlineLimit": "MRI-derived brain outline; no cortical atlas labels on this outline.",
-  "mriHint": "The linked MRI uses the same scan and draws the tracts within 2 mm of each slice; a cut slices both layers together.",
+  "mriHint": "The linked MRI uses the same scan and draws the tracts within 2<NNBSP>mm of each slice; a cut slices both layers together.",
   "metricsScope": "Counts and lengths use complete source streamlines after the length filter. Section cuts affect the view only.",
   "outlineProvenance": "Brain outline method and provenance",
   "search": "Search tracts",
@@ -644,7 +644,7 @@
    "network": "Functional networks (Yeo 7)",
    "network-17": "Functional networks (Yeo 17), on Schaefer’s parcels; a second clustering, not the seven subdivided",
    "cab-np": "Functional networks (CAB-NP, 12) on HCP-MMP areas",
-   "territory": "Typical arterial territories from 1,298 stroke patients (Liu et al. 2023), registered onto this brain; not its own vessels"
+   "territory": "Typical arterial territories from 1<NNBSP>298 stroke patients (Liu et al. 2023), registered onto this brain; not its own vessels"
   },
   "resetView": "Reset view",
   "sideShown": {
@@ -755,8 +755,8 @@
    "[\"\"] → \"No function reaches z<NBSP> here.\""
   ],
   "noteStructure": [
-   "[\"Alpha\"] → \"Mean meta-analytic consistency over this whole structure on SynthSeg’s segmentation of the MNI152 template for each term, from Alpha. Weaker evidence than a cortical area: the 6 mm kernel is large beside a nucleus, and studies report fewer coordinates here. Not what this brain does, and not what damage here would impair.\"",
-   "[\"\"] → \"Mean meta-analytic consistency over this whole structure on SynthSeg’s segmentation of the MNI152 template for each term, from . Weaker evidence than a cortical area: the 6 mm kernel is large beside a nucleus, and studies report fewer coordinates here. Not what this brain does, and not what damage here would impair.\""
+   "[\"Alpha\"] → \"Mean meta-analytic consistency over this whole structure on SynthSeg’s segmentation of the MNI152 template for each term, from Alpha. Weaker evidence than a cortical area: the 6<NNBSP>mm kernel is large beside a nucleus, and studies report fewer coordinates here. Not what this brain does, and not what damage here would impair.\"",
+   "[\"\"] → \"Mean meta-analytic consistency over this whole structure on SynthSeg’s segmentation of the MNI152 template for each term, from . Weaker evidence than a cortical area: the 6<NNBSP>mm kernel is large beside a nucleus, and studies report fewer coordinates here. Not what this brain does, and not what damage here would impair.\""
   ],
   "noteUnit": "This teaching-set unit takes the score of the FreeSurfer structure most of it lies in on this brain.",
   "note": [
@@ -1503,7 +1503,7 @@
    "[\"Alpha\"] → \"Centred at Alpha on this brain (surface RAS)\"",
    "[\"\"] → \"Centred at  on this brain (surface RAS)\""
   ],
-  "caveat": "A shape placed on this brain and measured against its 1 mm labels. Not a patient’s lesion; it predicts no deficit.",
+  "caveat": "A shape placed on this brain and measured against its 1<NNBSP>mm labels. Not a patient’s lesion; it predicts no deficit.",
   "measuring": "Measuring…",
   "failed": "The lesion could not be measured.",
   "volumeCaption": "Volume inside, cm³",
@@ -1518,7 +1518,7 @@
   "shareNote": "Share of each region inside the lesion",
   "deep": "Deep structures",
   "white": "Gyral white matter",
-  "whiteNote": "Within 5 mm of the cortex, named by the gyrus above",
+  "whiteNote": "Within 5<NNBSP>mm of the cortex, named by the gyrus above",
   "territories": "Arterial territories",
   "territoryNote": "Each typical territory’s share of the lesion volume that lies in any territory, with that volume in mm³ (Liu et al. 2023, registered onto this brain); not this brain’s own vessels",
   "slightRegions": [
@@ -2002,8 +2002,8 @@
    "[\"\",\"Alpha\",\"\"] → \" · Alpha at \""
   ],
   "clusterSize": [
-   "[\"Alpha\"] → \"Alpha mm³\"",
-   "[\"\"] → \" mm³\""
+   "[\"Alpha\"] → \"Alpha<NNBSP>mm³\"",
+   "[\"\"] → \"<NNBSP>mm³\""
   ],
   "morePeaks": [
    "[\"Alpha\"] → \"Alpha more in the CSV\"",
@@ -2231,8 +2231,8 @@
    "[\"\",\"Alpha\"] → \"Too few pairs or implantations for a rate:  areas. Never tested: Alpha areas.\""
   ],
   "ftractNote": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"Share of stimulation–recording pairs in which a single pulse evoked a response (z-scored signal above 5 within 50 ms), aggregated by F-TRACT over Alpha people with epilepsy; a rate needs  pairs from Alpha implantations. Not measured in this brain; each hemisphere shows its own values.\"",
-   "[\"\",\"Alpha\",\"\"] → \"Share of stimulation–recording pairs in which a single pulse evoked a response (z-scored signal above 5 within 50 ms), aggregated by F-TRACT over  people with epilepsy; a rate needs Alpha pairs from  implantations. Not measured in this brain; each hemisphere shows its own values.\""
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Share of stimulation–recording pairs in which a single pulse evoked a response (z-scored signal above 5 within 50<NNBSP>ms), aggregated by F-TRACT over Alpha people with epilepsy; a rate needs  pairs from Alpha implantations. Not measured in this brain; each hemisphere shows its own values.\"",
+   "[\"\",\"Alpha\",\"\"] → \"Share of stimulation–recording pairs in which a single pulse evoked a response (z-scored signal above 5 within 50<NNBSP>ms), aggregated by F-TRACT over  people with epilepsy; a rate needs Alpha pairs from  implantations. Not measured in this brain; each hemisphere shows its own values.\""
   ],
   "ftractBasis": [
    "[\"Alpha\"] → \"Matched by name to F-TRACT’s Julich-Brain 3.0 area Alpha. F-TRACT placed contacts with Julich-Brain’s volumetric map in MNI152 space, not on this surface.\"",
@@ -2406,8 +2406,8 @@
   "scoreAxis": "WAB-AQ",
   "normal": "within normal limits",
   "dot": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha,  cm³, Alpha of this region\"",
-   "[\"\",\"Alpha\",\"\"] → \", Alpha cm³,  of this region\""
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha, <NNBSP>cm³, Alpha of this region\"",
+   "[\"\",\"Alpha\",\"\"] → \", Alpha<NNBSP>cm³,  of this region\""
   ],
   "plotHint": "Each dot is one person. Pick two to compare; the brain shows their lesions.",
   "table": "Table of cases",
@@ -2430,8 +2430,8 @@
    "[\"\",\"Alpha\"] → \" · WAB-AQ Alpha\""
   ],
   "facts": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha cm³ lesion ·  of this region · Alpha\"",
-   "[\"\",\"Alpha\",\"\"] → \" cm³ lesion · Alpha of this region · \""
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha<NNBSP>cm³ lesion ·  of this region · Alpha\"",
+   "[\"\",\"Alpha\",\"\"] → \"<NNBSP>cm³ lesion · Alpha of this region · \""
   ],
   "timing": [
    "[\"Alpha\",\"\",\"Alpha\"] → \"Scanned Alpha months after the stroke · tested  days later\"",
@@ -2449,8 +2449,8 @@
   "differ": "Where they differ",
   "thisRegion": "this region",
   "exceptionMeta": [
-   "[\"Alpha\",\"\"] → \"Alpha of it ·  cm³\"",
-   "[\"\",\"Alpha\"] → \" of it · Alpha cm³\""
+   "[\"Alpha\",\"\"] → \"Alpha of it · <NNBSP>cm³\"",
+   "[\"\",\"Alpha\"] → \" of it · Alpha<NNBSP>cm³\""
   ],
   "clear": "Clear cases",
   "loading": "Loading the cohort…",
@@ -2501,7 +2501,7 @@
    "[\"Alpha\",\"\"] → \"A structure under Alpha is given no shares: registration lands one structure in ten more than  off.\"",
    "[\"\",\"Alpha\"] → \"A structure under  is given no shares: registration lands one structure in ten more than Alpha off.\""
   ],
-  "caveat": "Typical territories from where infarcts fell in 1,298 stroke patients (Liu et al. 2023), registered onto this brain: not this brain’s own vessels. Collateral flow and variant anatomy move real territories by centimetres."
+  "caveat": "Typical territories from where infarcts fell in 1<NNBSP>298 stroke patients (Liu et al. 2023), registered onto this brain: not this brain’s own vessels. Collateral flow and variant anatomy move real territories by centimetres."
  },
  "cerebellarFunctions": {
   "heading": "Functional regions (group atlas)",
@@ -2809,7 +2809,7 @@
   "territory": "Predicted territory",
   "territoryNote": "Cortex whose predicted receptive-field centre lies inside the dot, measured on the midthickness surface.",
   "territoryArea": [
-   "[\"Alpha\"] → \"NaN mm²\"",
+   "[\"Alpha\"] → \"NaN<NNBSP>mm²\"",
    "[\"\"] → \"throws value.toFixed is not a function\""
   ],
   "sideHeading": [
@@ -3078,10 +3078,10 @@
    "caution": "An average, not a person: averaging smooths the folds and blurs small structures, so nobody’s anatomy looks like this. Its cerebellar lobules are drawn where CerebNet places them on the averaged scan, which no longer shows the fissures of the hemispheres. Every segmentation is a model estimate, and clinical accuracy has not been validated."
   },
   "tracts": {
-   "scope": "White matter from an averaged atlas, built from 1,065 other people.",
+   "scope": "White matter from an averaged atlas, built from 1<NNBSP>065 other people.",
    "shows": "23 white-matter bundles of a population-averaged atlas, placed on the template by its scale alone, with no registration: the atlas and the template share one space. Colour is local direction: red left–right, green front–back, blue up–down.",
-   "source": "The HCP1065 population-averaged tractography atlas (Yeh 2022; CC BY-SA 4.0), built from the diffusion scans of 1,065 Human Connectome Project young adults. Every fourth streamline is kept, and each is trimmed back into the brain at its ends. The superior longitudinal fasciculus comes in its three parts and the corpus callosum whole.",
-   "caution": "An average over 1,065 people, not tracked in any one brain: nobody’s pathways run exactly here, and an average hides how much they vary. Streamline counts are the atlas’s own density, not axon counts or connection strength. No FA map and no tract profile is published for the template."
+   "source": "The HCP1065 population-averaged tractography atlas (Yeh 2022; CC BY-SA 4.0), built from the diffusion scans of 1<NNBSP>065 Human Connectome Project young adults. Every fourth streamline is kept, and each is trimmed back into the brain at its ends. The superior longitudinal fasciculus comes in its three parts and the corpus callosum whole.",
+   "caution": "An average over 1<NNBSP>065 people, not tracked in any one brain: nobody’s pathways run exactly here, and an average hides how much they vary. Streamline counts are the atlas’s own density, not axon counts or connection strength. No FA map and no tract profile is published for the template."
   },
   "coordinate": {
    "source": "This brain is MNI152NLin2009cAsym itself, so a coordinate in it is placed by scaling it by 0.9, with no registration; an unstated “MNI” is read as MNI152NLin2009cAsym. SPM12’s space is carried onto it through a registration (SynthMorph); other templates are placed only on CDMD sub_013. Talairach is not accepted.",
@@ -3094,7 +3094,7 @@
  },
  "mpr": {
   "title": "Linked MRI sections",
-  "subtitle": "Click to place the crosshair. Arrows move it 1 mm.",
+  "subtitle": "Click to place the crosshair. Arrows move it 1<NNBSP>mm.",
   "close": "Close",
   "resize": "Linked MRI width",
   "resizeHint": "Drag to resize. Double-click for the usual width.",
@@ -3117,7 +3117,7 @@
    "[\"Alpha\"] → \"FA<NBSP>Alpha\"",
    "[\"\"] → \"FA<NBSP>\""
   ],
-  "tracts": "Tracts: the streamlines the 3D view draws, within 2 mm of each slice, coloured by direction (red left–right, green front–back, blue up–down).",
+  "tracts": "Tracts: the streamlines the 3D view draws, within 2<NNBSP>mm of each slice, coloured by direction (red left–right, green front–back, blue up–down).",
   "faNote": "FA: fractional anisotropy of this subject’s own diffusion scan.",
   "labels": {
    "sagittal": "Sagittal",
@@ -3138,8 +3138,8 @@
    "[\"\"] → \" MRI position\""
   ],
   "note": [
-   "[{\"individual\":true}] → \"1 mm single-subject grid · surface RAS coordinates.\"",
-   "[{\"individual\":false}] → \"1 mm averaged-template grid · surface RAS coordinates.\""
+   "[{\"individual\":true}] → \"1<NNBSP>mm single-subject grid · surface RAS coordinates.\"",
+   "[{\"individual\":false}] → \"1<NNBSP>mm averaged-template grid · surface RAS coordinates.\""
   ],
   "readout": [
    "[\"Alpha\",\"\",2] → \"Alpha —  (label 2)\"",
@@ -3205,7 +3205,7 @@
    "scope": "One person’s brain and the atlases drawn on it.",
    "shows": "Five cortical atlases, Destrieux, Desikan-Killiany, HCP-MMP1.0, Julich-Brain 3.1 and Schaefer 2018, drawn on one brain’s own pial surface and on cut faces. The deep anatomy has three levels of detail: a teaching set of 110 solids, FreeSurfer’s aseg and NextBrain.",
    "source": "The brain is MGH CDMD sub_013, reconstructed with FreeSurfer 8.2. Destrieux and Desikan-Killiany are this subject’s own FreeSurfer annotations. HCP-MMP, Julich-Brain and Schaefer are group atlases carried from fsaverage onto this brain through registered spheres.",
-   "caution": "One individual: folds, sizes and asymmetries are not normative. The group atlases’ boundaries are projected estimates, not boundaries measured in this brain. Every segmentation is a model estimate from one 1 mm T1, and clinical accuracy has not been validated."
+   "caution": "One individual: folds, sizes and asymmetries are not normative. The group atlases’ boundaries are projected estimates, not boundaries measured in this brain. Every segmentation is a model estimate from one 1<NNBSP>mm T1, and clinical accuracy has not been validated."
   },
   "functions": {
    "scope": "Where imaging studies of a function report activation.",
@@ -3216,12 +3216,12 @@
   "deficits": {
    "scope": "Lesion evidence: where damage is linked to a deficit.",
    "shows": "177 acquired adult deficits, each mapped onto the atlas regions that published patient studies associate with it. A profile holds one to six findings, each painted in its own colour. Each finding cites supporting and qualifying studies and states its limitation and how the study’s anatomy became atlas parcels.",
-   "source": "A curated selection of 1,286 PubMed-indexed studies: lesion-mapping studies, case series, case reports and meta-analyses. 217 of them were extracted from the abstract only. The parcels are atlas labels on one reference brain, not lesion volumes.",
+   "source": "A curated selection of 1<NNBSP>286 PubMed-indexed studies: lesion-mapping studies, case series, case reports and meta-analyses. 217 of them were extracted from the abstract only. The parcels are atlas labels on one reference brain, not lesion volumes.",
    "caution": "The literature is selected, not systematically reviewed, and the catalogue is not diagnostic or prognostic. Group associations drawn on one reference brain do not predict an individual patient’s deficit. A whole parcel can be drawn where a study implicated part of it; white matter is left uncoloured."
   },
   "circuits": {
    "scope": "Tours of pathways described in the literature.",
-   "shows": "Guided tours follow anatomical pathways and loop branches through sensory, motor, cerebellar, hippocampal, limbic, association and commissural systems. Each landmark is a labelled region of this brain’s atlases, framed with 12 mm of surrounding anatomy.",
+   "shows": "Guided tours follow anatomical pathways and loop branches through sensory, motor, cerebellar, hippocampal, limbic, association and commissural systems. Each landmark is a labelled region of this brain’s atlases, framed with 12<NNBSP>mm of surrounding anatomy.",
    "source": "The full catalogue has 43 tours and 121 landmarks. Each tour cites circuit background apart from the patient studies behind its deficit. Its 315 references are 301 PubMed articles and 14 book chapters, 10 from Purves et al., Neuroscience. A landmark on a bundle the Tracts tab publishes for this brain draws it and names its source.",
    "caution": "Apart from the streamlines drawn, the tours teach connections described in the literature and measure nothing in this brain. Atlas labels approximate the structures, and some projections are known from tracing in monkeys, cats, rabbits or rodents. A deficit study supports a region–deficit association, not the pathway’s connections."
   },
@@ -3229,20 +3229,20 @@
    "scope": "White matter tracked in this brain’s own diffusion scan.",
    "shows": "35 white-matter bundles reconstructed from the diffusion scan of the same person whose anatomy is shown, so streamlines, MRI and surfaces share one scanner frame without registration. Colour is local direction: red left–right, green front–back, blue up–down.",
    "source": "MGH CDMD sub_013 (CC0). Seventeen bundles come from DIPY tractography segmented by RecoBundles; eighteen (SLF I–III, seven callosal segments, the cerebellar peduncles and the anterior thalamic radiations) from TractSeg. Every streamline is trimmed back into the brain at its ends.",
-   "caution": "One individual and one 2 mm diffusion scan: bundles are reconstructions, not observed axons. Streamline counts are not axon counts, and lengths do not measure connection strength. The corticospinal streamlines end near the caudal medulla, above the decussation."
+   "caution": "One individual and one 2<NNBSP>mm diffusion scan: bundles are reconstructions, not observed axons. Streamline counts are not axon counts, and lengths do not measure connection strength. The corticospinal streamlines end near the caudal medulla, above the decussation."
   },
   "section": {
    "shows": "A sagittal, coronal, axial or oblique plane cuts the model, and every closed solid is capped where the plane meets it. The cut shows inside what the brain shows outside: the atlas in the cortical ribbon, the internal anatomy’s structures and, under Arterial territories, Striatal networks or Cerebellar functions, that map voxel by voxel.",
-   "source": "The caps are this subject’s own pial, white and structure surfaces. The labels are the subject’s 1 mm FreeSurfer grid or 0.8 mm NextBrain blocks; nothing is re-segmented in the browser.",
-   "caution": "A cut’s labels are 1 mm (0.8 mm for NextBrain), so thin structures are coarser on a cut than on their surfaces. On a cut, HCP-MMP, Julich-Brain, Schaefer and Desikan-Killiany are projections of surface labels into the grey-matter ribbon, not volumetric atlases. Shading from the T1 is illustrative."
+   "source": "The caps are this subject’s own pial, white and structure surfaces. The labels are the subject’s 1<NNBSP>mm FreeSurfer grid or 0.8<NNBSP>mm NextBrain blocks; nothing is re-segmented in the browser.",
+   "caution": "A cut’s labels are 1<NNBSP>mm (0.8<NNBSP>mm for NextBrain), so thin structures are coarser on a cut than on their surfaces. On a cut, HCP-MMP, Julich-Brain, Schaefer and Desikan-Killiany are projections of surface labels into the grey-matter ribbon, not volumetric atlases. Shading from the T1 is illustrative."
   },
   "lesion": {
-   "shows": "A sphere of 3 to 30 mm radius placed on the brain or a cut face. The report gives the tissue and regions inside it, ranks the functions and deficit findings whose regions it overlaps, and counts the reconstructed streamlines that pass through it.",
-   "source": "Measured in the browser against this subject’s published 1 mm label volumes, the Functions territories, the Deficits findings’ cited regions and this brain’s tracts.",
+   "shows": "A sphere of 3 to 30<NNBSP>mm radius placed on the brain or a cut face. The report gives the tissue and regions inside it, ranks the functions and deficit findings whose regions it overlaps, and counts the reconstructed streamlines that pass through it.",
+   "source": "Measured in the browser against this subject’s published 1<NNBSP>mm label volumes, the Functions territories, the Deficits findings’ cited regions and this brain’s tracts.",
    "caution": "It measures overlap on one brain; it predicts no deficit. A sphere ignores the vascular, white-matter and network shape of real lesions. Function territories are activation maps in healthy people, not lesion–deficit maps."
   },
   "coordinate": {
-   "shows": "A coordinate reported in a named MNI template, placed on this brain and marked with a 5 mm sphere. The report gives each region’s share of the sphere, never a single cortical parcel.",
+   "shows": "A coordinate reported in a named MNI template, placed on this brain and marked with a 5<NNBSP>mm sphere. The report gives each region’s share of the sphere, never a single cortical parcel.",
    "source": "Each template was registered to CDMD sub_013 with FreeSurfer’s SynthMorph. The templates are MNI152NLin2009cAsym and SPM12 (TPM); an unstated “MNI” is read as MNI152NLin2009cAsym. Talairach is not accepted.",
    "caution": "The landing is a template location on one brain, not where this person’s peak would be and not what this brain does there. A single-parcel lookup from template space agreed with this brain’s own parcellation for only about 60% of template cortex."
   },
@@ -3319,8 +3319,8 @@
    "[\"\"] → \"Right hemisphere\""
   ],
   "area": [
-   "[\"Alpha\"] → \"NaN mm²\"",
-   "[\"\"] → \"0 mm²\""
+   "[\"Alpha\"] → \"NaN<NNBSP>mm²\"",
+   "[\"\"] → \"0<NNBSP>mm²\""
   ],
   "sides": "The left hemisphere maps the right foot and hand, the right hemisphere the left.",
   "limits": "What the map leaves out",
@@ -3336,7 +3336,7 @@
    "[\"Alpha\",\"\"] → \"Only the central strip is drawn. Moving the foot also raises activity well beyond it, in the supplementary motor area, the cingulate cortex and the parietal lobe: NaN–0% of the foot’s map at that effect lies off the strip.\"",
    "[\"\",\"Alpha\"] → \"Only the central strip is drawn. Moving the foot also raises activity well beyond it, in the supplementary motor area, the cingulate cortex and the parietal lobe: 0–NaN% of the foot’s map at that effect lies off the strip.\""
   ],
-  "sensorimotor": "At the group maps’ 2 mm resolution motor and sensory cortex cannot be told apart: each patch spans both banks of the central sulcus.",
+  "sensorimotor": "At the group maps’ 2<NNBSP>mm resolution motor and sensory cortex cannot be told apart: each patch spans both banks of the central sulcus.",
   "five": "Five movements only: the trunk, single fingers and the face beyond the tongue were not tested.",
   "sources": "Sources",
   "dataset": "HCP motor task, group maps (NeuroVault 457)",
