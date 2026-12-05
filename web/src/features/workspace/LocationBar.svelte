@@ -159,17 +159,6 @@
     .detail-location:has(.detail-trailing > :global(button)) li + li {
       min-width: var(--group-slot);
     }
-    /* The one chevron: two 1.5px strokes of a 6px square, inked at the centre of a 12px slot. */
-    .chevron {
-      flex: none;
-      width: 6px;
-      height: 6px;
-      margin: 0 3px;
-      color: var(--text-tertiary);
-      border-right: 1.5px solid currentColor;
-      border-bottom: 1.5px solid currentColor;
-      transform: rotate(var(--chevron-turn, 0deg)) translateX(-1.6px) rotate(-45deg);
-    }
     .back-chevron {
       --chevron-turn: 180deg;
     }

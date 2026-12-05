@@ -9,7 +9,8 @@
     :root {
       --press-scale: 1;
     }
-    /* A disclosure chevron points the new way at once. */
+    /* A chevron points the new way at once. */
+    .chevron,
     details > summary::before {
       transition: none;
     }

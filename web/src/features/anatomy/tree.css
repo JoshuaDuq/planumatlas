@@ -128,17 +128,6 @@
   .anatomy-tree .row[aria-disabled='true'] {
     cursor: default;
   }
-  .chevron {
-    flex: none;
-    width: 6px;
-    height: 6px;
-    margin: 0 3px;
-    color: var(--text-tertiary);
-    border-right: 1.5px solid currentColor;
-    border-bottom: 1.5px solid currentColor;
-    transform: rotate(var(--chevron-turn, 0deg)) translateX(-1.6px) rotate(-45deg);
-    transition: transform var(--ui-transition) var(--ease-ui);
-  }
   .chevron[data-expanded='true'] {
     --chevron-turn: 90deg;
     color: var(--text-secondary);
@@ -517,13 +506,6 @@
 }
 
 @layer a11y {
-  /* Reduced motion: the chevron points the new way at once (a11y.css:13-15). */
-  @media (prefers-reduced-motion: reduce) {
-    .chevron {
-      transition: none;
-    }
-  }
-
   /* Increased contrast: a hidden row's tertiary ink is already raised by the tokens; the state keeps its strike. */
   @media (prefers-contrast: more) {
     .anatomy-tree .row[aria-expanded] .visibility-control {

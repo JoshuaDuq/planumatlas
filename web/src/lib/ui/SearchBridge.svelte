@@ -38,14 +38,7 @@
       overflow-wrap: anywhere;
     }
     .chevron {
-      flex: none;
-      width: 6px;
-      height: 6px;
-      margin: 0 3px;
       color: inherit;
-      border-right: 1.5px solid currentColor;
-      border-bottom: 1.5px solid currentColor;
-      transform: translateX(-1.6px) rotate(-45deg);
     }
     .search-bridge:focus-visible {
       outline-offset: -2px;

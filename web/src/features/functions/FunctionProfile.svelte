@@ -671,16 +671,6 @@
       margin: calc((var(--lh-ui) - 10px) / 2) 1px 0;
       border-radius: var(--radius-mark);
     }
-    .chevron {
-      flex: none;
-      width: 6px;
-      height: 6px;
-      margin: 0 3px;
-      color: var(--text-tertiary);
-      border-right: 1.5px solid currentColor;
-      border-bottom: 1.5px solid currentColor;
-      transform: translateX(-1.6px) rotate(-45deg);
-    }
     .bridge :global(.search-bridge) {
       padding-inline: 0;
     }

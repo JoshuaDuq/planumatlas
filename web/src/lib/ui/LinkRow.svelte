@@ -78,16 +78,6 @@
       font-variant-numeric: tabular-nums;
       overflow-wrap: anywhere;
     }
-    .chevron {
-      flex: none;
-      width: 6px;
-      height: 6px;
-      margin: 0 3px;
-      color: var(--text-tertiary);
-      border-right: 1.5px solid currentColor;
-      border-bottom: 1.5px solid currentColor;
-      transform: translateX(-1.6px) rotate(-45deg);
-    }
     /* The chevron always shows, as on the circuit rows, so the row reads as a link. */
     @media (hover: hover) and (pointer: fine) {
       .link-row:hover .name {

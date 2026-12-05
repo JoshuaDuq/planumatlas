@@ -19,6 +19,19 @@
     line-height: var(--lh-caption);
   }
 
+  /* The one chevron: two 1.5px strokes of a 6px square, inked at the centre of a 12px slot. It points right; --chevron-turn turns it. */
+  .chevron {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    margin: 0 3px;
+    color: var(--text-tertiary);
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(var(--chevron-turn, 0deg)) translateX(-1.6px) rotate(-45deg);
+    transition: transform var(--ui-transition) var(--ease-ui);
+  }
+
   /* The one search field: navigation ground at rest, base ground and a teal edge while focused. Owners place its icons. */
   input[type='search'] {
     appearance: none;

@@ -164,16 +164,6 @@
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
-    .chevron {
-      flex: none;
-      width: 6px;
-      height: 6px;
-      margin: 0 3px;
-      color: var(--text-tertiary);
-      border-right: 1.5px solid currentColor;
-      border-bottom: 1.5px solid currentColor;
-      transform: translateX(-1.6px) rotate(-45deg);
-    }
     @media (hover: hover) and (pointer: fine) {
       .circuit-link:hover:not([aria-disabled='true']) {
         color: var(--accent-hover);

@@ -357,16 +357,6 @@
     .circuit-choice[data-selected='true'] .group-count {
       color: inherit;
     }
-    .chevron {
-      flex: none;
-      width: 6px;
-      height: 6px;
-      margin: 0 3px;
-      color: var(--text-tertiary);
-      border-right: 1.5px solid currentColor;
-      border-bottom: 1.5px solid currentColor;
-      transform: translateX(-1.6px) rotate(-45deg);
-    }
     .circuit-choice[aria-current='true'] .chevron {
       color: inherit;
     }
