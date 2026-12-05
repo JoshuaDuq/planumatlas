@@ -54,22 +54,22 @@ test('angles are whole degrees, the azimuth signed', () => {
 describe('the status sentence', () => {
   test('says the position, grid and labels; the shown line leaves the position to the slider', () => {
     expect(sectionSentences(input())).toEqual({
-      said: 'Tissue cut at −12.5\u202fmm · 1\u202fmm source grid · native Destrieux labels',
-      shown: '1\u202fmm source grid · native Destrieux labels',
+      said: 'Tissue cut at −12.5\u202fmm, 1\u202fmm source grid, native Destrieux labels',
+      shown: '1\u202fmm source grid, native Destrieux labels',
     });
   });
 
   test('is French in French, with the decimal comma', () => {
     const { said } = sectionSentences(input({ lang: 'fr', offset: 3.25, spacing: 0.8 }));
     expect(said).toBe(
-      'Coupe tissulaire à +3,25\u202fmm · grille source de 0,8\u202fmm · étiquettes Destrieux natives',
+      'Coupe tissulaire à +3,25\u202fmm, grille source de 0,8\u202fmm, étiquettes Destrieux natives',
     );
   });
 
   test('over the MRI colouring it is an MRI cut on its 1 mm grid', () => {
     expect(sectionSentences(input({ surfaceColor: 'mri' }))).toEqual({
-      said: 'MRI cut at −12.5\u202fmm · 1\u202fmm source grid · native Destrieux labels',
-      shown: 'MRI · 1\u202fmm source grid · native Destrieux labels',
+      said: 'MRI cut at −12.5\u202fmm, 1\u202fmm source grid, native Destrieux labels',
+      shown: 'MRI, 1\u202fmm source grid, native Destrieux labels',
     });
   });
 
@@ -85,7 +85,7 @@ describe('the status sentence', () => {
 
   test('ends with what the colours mean on these labels', () => {
     const note = (extra: Partial<SentenceInput>) =>
-      sectionSentences(input(extra)).shown.split(' · ')[2];
+      sectionSentences(input(extra)).shown.split('; ')[1];
     expect(note({ surfaceColor: 'network' })).toBe('networks by each region’s dominant share');
     expect(note({ surfaceColor: 'cab-np' })).toBe('CAB-NP colours HCP-MMP labels only');
     const hcp = { status: 'ready', error: null, cutAtlas: 'hcp-mmp' } as const;
@@ -98,7 +98,7 @@ describe('the status sentence', () => {
   test('says the striatum takes its networks from its own voxels when the anatomy has them', () => {
     const atlases = { cabNp: 'hcp-mmp', domains: 'hcp-mmp', striatal: 'choi' };
     expect(sectionSentences(input({ surfaceColor: 'network', colourAtlases: atlases })).shown).toBe(
-      '1\u202fmm source grid · native Destrieux labels · networks by each region’s dominant share · striatum by its voxels, paler where less confident (Choi et al. 2012)',
+      '1\u202fmm source grid, native Destrieux labels; networks by each region’s dominant share; striatum by its voxels, paler where less confident (Choi et al. 2012)',
     );
     expect(
       sectionSentences(input({ surfaceColor: 'cab-np', colourAtlases: atlases })).shown,
@@ -109,7 +109,7 @@ describe('the status sentence', () => {
       sectionSentences(input({ surfaceColor: 'striatal', colourAtlases: atlases, state: choi }))
         .shown,
     ).toBe(
-      '1\u202fmm source grid · group striatal networks registered onto this brain · paler where Choi et al. are less confident',
+      '1\u202fmm source grid, group striatal networks registered onto this brain; paler where Choi et al. are less confident',
     );
     expect(
       sectionSentences(input({ surfaceColor: 'atlas', colourAtlases: atlases })).shown,
@@ -120,14 +120,14 @@ describe('the status sentence', () => {
     const paint = { id: 'function:memory', colors: new Map() } as Paint;
     const shown = sectionSentences(input({ surfaceColor: 'network', paint })).shown;
     expect(shown).toBe(
-      '1\u202fmm source grid · native Destrieux labels · neuropsychological functions colour HCP-MMP labels only',
+      '1\u202fmm source grid, native Destrieux labels; neuropsychological functions colour HCP-MMP labels only',
     );
   });
 
   test('a paint over the MRI colouring keeps it an MRI cut', () => {
     const paint = { id: 'function:memory', colors: new Map() } as Paint;
     expect(sectionSentences(input({ surfaceColor: 'mri', paint })).shown).toBe(
-      'MRI · 1\u202fmm source grid · native Destrieux labels · neuropsychological functions colour HCP-MMP labels only',
+      'MRI, 1\u202fmm source grid, native Destrieux labels; neuropsychological functions colour HCP-MMP labels only',
     );
   });
 
@@ -142,8 +142,8 @@ describe('the status sentence', () => {
       /^Could not prepare the section\. /,
     );
     expect(sectionSentences(input({ active: false }))).toEqual({
-      said: 'Full brain · no cut',
-      shown: 'Full brain · no cut',
+      said: 'Full brain, no cut',
+      shown: 'Full brain, no cut',
     });
   });
 

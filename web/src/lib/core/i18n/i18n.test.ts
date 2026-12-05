@@ -188,8 +188,8 @@ test('a tract row counts streamlines, and what the length filter keeps of them',
 });
 
 test('the circuits list counts its lessons and their landmarks in both languages', () => {
-  assert.equal(CIRCUIT_TEXT.en.coverage(8, 33), '8 guided circuits · 33 landmarks');
-  assert.equal(CIRCUIT_TEXT.fr.coverage(8, 33), '8 parcours guidés · 33 repères');
+  assert.equal(CIRCUIT_TEXT.en.coverage(8, 33), '8 guided circuits, 33 landmarks');
+  assert.equal(CIRCUIT_TEXT.fr.coverage(8, 33), '8 parcours guidés, 33 repères');
   assert.deepEqual([1, 4].map(CIRCUIT_TEXT.en.landmarkCount), ['1 landmark', '4 landmarks']);
   assert.deepEqual([1, 4].map(CIRCUIT_TEXT.fr.landmarkCount), ['1 repère', '4 repères']);
 });
@@ -258,10 +258,10 @@ test('counted phrases read right for a count of 1 and of 2, in both languages', 
     /^2 fonctions, chacune une méta-analyse Neurosynth .*trouve aussi 2 autres termes et groupes cliniques Neurosynth\./,
   );
 
-  assert.equal(CIRCUIT_TEXT.en.coverage(1, 1), '1 guided circuit · 1 landmark');
-  assert.equal(CIRCUIT_TEXT.en.coverage(2, 2), '2 guided circuits · 2 landmarks');
-  assert.equal(CIRCUIT_TEXT.fr.coverage(1, 1), '1 parcours guidé · 1 repère');
-  assert.equal(CIRCUIT_TEXT.fr.coverage(2, 2), '2 parcours guidés · 2 repères');
+  assert.equal(CIRCUIT_TEXT.en.coverage(1, 1), '1 guided circuit, 1 landmark');
+  assert.equal(CIRCUIT_TEXT.en.coverage(2, 2), '2 guided circuits, 2 landmarks');
+  assert.equal(CIRCUIT_TEXT.fr.coverage(1, 1), '1 parcours guidé, 1 repère');
+  assert.equal(CIRCUIT_TEXT.fr.coverage(2, 2), '2 parcours guidés, 2 repères');
 
   assert.equal(DIFFUSION_TEXT.en.bundlesDrawn(0, 1), '0 of 1 tract bundle selected');
   assert.equal(DIFFUSION_TEXT.en.bundlesDrawn(2, 30), '2 of 30 tract bundles selected');
@@ -282,14 +282,14 @@ test('I18N-05 · the strings later chunks asked for read as approved, in both la
   const rows: [string, string, string, string][] = [
     [
       'viewport.navigationHintTouch',
-      'Drag to rotate · Pinch to zoom · Tap to inspect',
-      'Glisser\u202f: tourner · Pincer\u202f: zoom · Toucher\u202f: inspecter',
+      'Drag to rotate, pinch to zoom, tap to inspect',
+      'Glisser\u202f: tourner, pincer\u202f: zoom, toucher\u202f: inspecter',
       '',
     ],
     [
       'viewport.navigationHintTractsTouch',
-      'Drag to rotate · Pinch to zoom',
-      'Glisser\u202f: tourner · Pincer\u202f: zoom',
+      'Drag to rotate, pinch to zoom',
+      'Glisser\u202f: tourner, pincer\u202f: zoom',
       '',
     ],
     ['viewport.exitFullscreen', 'Exit full screen', 'Quitter le plein écran', ''],

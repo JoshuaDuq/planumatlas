@@ -159,8 +159,8 @@
                       {` ${t(lang, 'link').newTab}`}
                     </span>
                   </a>
-                  — {correction.summary}
                 </span>
+                <span>{correction.summary}</span>
               {/each}
             </p>
           {/each}

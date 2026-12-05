@@ -13,7 +13,7 @@ export const en = {
     'Search a function, task or stimulus, such as “faces” or “reward”, or a clinical group such as “aphasia”.',
   // The study count arrives as words (format.js count).
   term: (term: string, studies: string) =>
-    `Activation evidence · Neurosynth term “${term}” · ${studies}`,
+    `Activation evidence: Neurosynth term “${term}”, ${studies}`,
   // The atlas arrives as its short name (header.atlasShort): HCP-MMP, or the reader's own where it is painted.
   areas: (areas: number, structures: number, threshold: string, atlas = 'HCP-MMP') =>
     `${areas} ${atlas} ${areas === 1 ? 'area' : 'areas'}` +
@@ -124,7 +124,7 @@ export const fr: typeof en = {
   noResults:
     'Cherchez une fonction, une tâche ou un stimulus, comme «\u00a0faces\u00a0» ou «\u00a0reward\u00a0», ou un groupe clinique comme «\u00a0aphasia\u00a0».',
   term: (term: string, studies: string) =>
-    `Données d’activation · terme Neurosynth «\u00a0${term}\u00a0» · ${studies}`,
+    `Données d’activation\u202f: terme Neurosynth «\u00a0${term}\u00a0», ${studies}`,
   areas: (areas: number, structures: number, threshold: string, atlas = 'HCP-MMP') =>
     `${areas} ${areas === 1 ? 'aire' : 'aires'} ${atlas}` +
     (structures ? ` et ${structures} ${structures === 1 ? 'structure' : 'structures'}` : '') +

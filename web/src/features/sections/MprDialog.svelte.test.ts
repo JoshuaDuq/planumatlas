@@ -893,12 +893,12 @@ describe('the readout', () => {
   test('shows where the crosshair is and what is under it, at once', async () => {
     await opened();
     expect(shell().querySelector('.where')!.textContent).toBe(
-      '0.0, 0.0, 0.0 mm — Unlabelled (label 0)',
+      '0.0, 0.0, 0.0 mm: Unlabelled (label 0)',
     );
     engine.sections.setCrosshair([1, -2, 3.5]);
     await expect
       .poll(() => shell().querySelector('.where')!.textContent)
-      .toBe('+1.0, −2.0, +3.5 mm — label-1 (label 1)');
+      .toBe('+1.0, −2.0, +3.5 mm: label-1 (label 1)');
   });
 
   test("is in the reader's language", async () => {
@@ -907,7 +907,7 @@ describe('the readout', () => {
     live.lang = 'fr';
     await expect
       .poll(() => shell().querySelector('.where')!.textContent)
-      .toBe('+1,0 ; −2,0 ; +3,5 mm — label-1 (étiquette 1)');
+      .toBe('+1,0 ; −2,0 ; +3,5 mm\u202f: label-1 (étiquette 1)');
   });
 
   test('is said once the crosshair has rested, and not at all on opening', async () => {
@@ -920,7 +920,7 @@ describe('the readout', () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
     }
     await expect.poll(() => announced.length, { timeout: 2000 }).toBe(1);
-    expect(announced).toEqual(['+4.0, 0.0, 0.0\u202fmm — Unlabelled (label 0)']);
+    expect(announced).toEqual(['+4.0, 0.0, 0.0\u202fmm: Unlabelled (label 0)']);
   });
 
   test('MRI-3 a region lookup that fails is an alert at that point, gone once the crosshair moves on', async () => {

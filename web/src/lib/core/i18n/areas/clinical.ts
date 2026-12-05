@@ -2,7 +2,7 @@ export const en = {
   deficits: 'Deficits',
   search: 'Search deficits',
   searchLabel: 'Search deficits or cognitive functions',
-  coverage: '{count} profiles · adult acquired deficits',
+  coverage: '{count} profiles of adult acquired deficits',
   noResults: 'Try another term or a cognitive function.',
   evidenceKind: (count: number) =>
     `Lesion and clinical evidence · ${count} ${count === 1 ? 'association' : 'associations'}`,
@@ -83,7 +83,7 @@ export const fr: typeof en = {
   deficits: 'Déficits',
   search: 'Rechercher un déficit',
   searchLabel: 'Rechercher un déficit ou une fonction cognitive',
-  coverage: '{count} profils · déficits acquis de l’adulte',
+  coverage: '{count} profils de déficits acquis de l’adulte',
   noResults: 'Essayez un autre terme ou une fonction cognitive.',
   evidenceKind: (count: number) =>
     `Données lésionnelles et cliniques · ${count} ${count === 1 ? 'association' : 'associations'}`,

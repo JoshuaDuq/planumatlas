@@ -27,7 +27,8 @@ export const en = {
   sliderAria: (name: string) => `${name} MRI position`,
   note: (anatomy: { individual: boolean }) =>
     `1\u202fmm ${anatomy.individual ? 'single-subject' : 'averaged-template'} grid · surface RAS coordinates.`,
-  readout: (ras: string, name: string, labelId: number) => `${ras} — ${name} (label ${labelId})`,
+  readout: (ras: string, name: string, labelId: number) => `${ras}: ${name} (label ${labelId})`,
+  unlabelled: (ras: string, word: string) => `${ras}: ${word}`,
   asStage:
     'Each plane faces the way its 3D cut does. Neurological: the patient’s left on the screen’s left; radiological: their right there.',
   conventions: { neurological: 'neurological', radiological: 'radiological' },
@@ -82,7 +83,8 @@ export const fr: typeof en = {
   note: (anatomy: { individual: boolean }) =>
     `Grille de 1\u202fmm ${anatomy.individual ? 'd’un sujet unique' : 'd’un gabarit moyenné'} · coordonnées RAS de surface.`,
   readout: (ras: string, name: string, labelId: number) =>
-    `${ras} — ${name} (étiquette ${labelId})`,
+    `${ras}\u202f: ${name} (étiquette ${labelId})`,
+  unlabelled: (ras: string, word: string) => `${ras}\u202f: ${word}`,
   asStage:
     'Chaque plan est orienté comme sa coupe 3D. Neurologique\u202f: la gauche du patient à gauche de l’écran\u202f; radiologique\u202f: sa droite.',
   conventions: { neurological: 'neurologique', radiological: 'radiologique' },

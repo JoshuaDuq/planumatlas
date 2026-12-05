@@ -419,11 +419,11 @@ describe('hints', () => {
 
   test('say how to move the model, in the language and for the pointer', async () => {
     await mount();
-    expect(help().textContent!.trim()).toBe('Drag to rotate · Scroll to zoom · Click to inspect');
-    expect(focusHint().textContent!.trim()).toBe('3D view · Arrow keys rotate · + − zoom');
+    expect(help().textContent!.trim()).toBe('Drag to rotate, scroll to zoom, click to inspect');
+    expect(focusHint().textContent!.trim()).toBe('3D view: arrow keys rotate, + − zoom');
     live.tractReference = true;
     flushSync();
-    expect(help().textContent!.trim()).toBe('Drag to rotate · Scroll to zoom');
+    expect(help().textContent!.trim()).toBe('Drag to rotate, scroll to zoom');
     live.lang = 'fr';
     flushSync();
     expect(help().textContent!.trim()).toBe(t('fr', 'viewport').navigationHintTracts);
@@ -434,11 +434,11 @@ describe('hints', () => {
 
   test('name touch gestures on a coarse pointer (decision 21)', async () => {
     await mount({ media: { phone: false, coarsePointer: true } });
-    expect(help().textContent!.trim()).toBe('Drag to rotate · Pinch to zoom · Tap to inspect');
+    expect(help().textContent!.trim()).toBe('Drag to rotate, pinch to zoom, tap to inspect');
     live.tractReference = true;
     live.lang = 'fr';
     flushSync();
-    expect(help().textContent!.trim()).toBe('Glisser\u202f: tourner · Pincer\u202f: zoom');
+    expect(help().textContent!.trim()).toBe('Glisser\u202f: tourner, pincer\u202f: zoom');
   });
 
   test.each([

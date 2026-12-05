@@ -80,7 +80,7 @@ describe('empty state', () => {
   test('says the cortex is hidden when it is', async () => {
     render(Fixture, { regionId: null, cortexVisible: false });
     await expect
-      .element(page.getByText('Cortex is hidden — internal structures are selectable.'))
+      .element(page.getByText('Cortex is hidden. Internal structures are selectable.'))
       .toBeVisible();
   });
 

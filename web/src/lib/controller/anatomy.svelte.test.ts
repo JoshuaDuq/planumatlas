@@ -337,7 +337,7 @@ describe('the dissection', () => {
     anatomy.hideRegions([OTHER]);
     expect(session.state.notice).toBeNull();
     anatomy.hideRegions([SULCUS]);
-    expect(session.state.notice?.text).toMatch(/^Selection cleared — .+ is no longer shown\.$/);
+    expect(session.state.notice?.text).toMatch(/^Selection cleared\. .+ is no longer shown\.$/);
   });
 
   test('the next command retires the notice', () => {
@@ -454,7 +454,7 @@ describe('the display toggles', () => {
     expect(session.state.notice).toBeNull();
     await anatomy.chooseLayer(() => scene.chooseAtlas('hcp-mmp'));
     expect(engine.model.state.selectedRegion).toBeNull();
-    expect(session.state.notice?.text).toMatch(/^Selection cleared — .+ is no longer shown\.$/);
+    expect(session.state.notice?.text).toMatch(/^Selection cleared\. .+ is no longer shown\.$/);
   });
 
   test('the hemisphere reframes the whole brain; the cortex and internal toggles do not', () => {
@@ -1051,7 +1051,7 @@ describe('the spinal cord and reset', () => {
     await anatomy.setSpinalCordVisible(false);
     expect(engine.model.state.selectedRegion).toBeNull();
     expect(session.state.notice?.text).toBe(
-      'Selection cleared — Gracile fasciculus is no longer shown.',
+      'Selection cleared. Gracile fasciculus is no longer shown.',
     );
   });
 

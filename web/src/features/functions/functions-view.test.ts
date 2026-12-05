@@ -247,7 +247,7 @@ describe('functionProfile', () => {
     assert.ok(profile.lesions !== null);
     assert.match(
       `${profile.term!.before}${profile.term!.term}${profile.term!.after}`,
-      /^Activation evidence · Neurosynth term “.+” · [\d,]+|\d+ studies?/,
+      /^Activation evidence: Neurosynth term “.+”, [\d,]+|\d+ studies?/,
     );
     assert.equal(profile.lesionBridge, null);
   });

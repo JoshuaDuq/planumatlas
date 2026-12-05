@@ -70,7 +70,7 @@ test('a brain without a cord leaves the cord tours out and says how many are on 
   await expect.poll(() => rows().length).toBe(43 - left.length);
   expect(rowOf('spinothalamic')).toBeNull();
   expect(note()!.textContent).toContain(
-    ` · ${left.length} more circuits need structures this template does not have, and are on CDMD sub_013 only.`,
+    `. ${left.length} more circuits need structures this template does not have, and are on CDMD sub_013 only.`,
   );
 });
 
@@ -244,7 +244,7 @@ describe('the list', () => {
       .toBeVisible();
     const landmarks = world.circuits.all.reduce((sum, c) => sum + c.steps.length, 0);
     expect(document.querySelector('.scope-note')!.textContent!.trim()).toBe(
-      `${world.circuits.all.length} guided circuits · ${landmarks} landmarks · 1 map`,
+      `${world.circuits.all.length} guided circuits, ${landmarks} landmarks, 1 map`,
     );
   });
 

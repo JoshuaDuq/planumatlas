@@ -35,16 +35,16 @@ export const en = {
   moreControls: 'More section controls',
   openMprTitle: 'Open linked MRI slices',
   closeMprTitle: 'Close linked MRI slices',
-  statusFull: 'Full brain · no cut',
+  statusFull: 'Full brain, no cut',
   statusPreparing: 'Preparing anatomy…',
   // Numbers arrive formatted (format.js decimal); the narrow no-break space keeps each with its unit.
   statusActive: (offset: string, label: string, spacing: string) =>
-    `Tissue cut at ${offset} mm · ${spacing} mm source grid · ${label}`,
+    `Tissue cut at ${offset} mm, ${spacing} mm source grid, ${label}`,
   statusMri: (offset: string, label: string) =>
-    `MRI cut at ${offset} mm · 1 mm source grid · ${label}`,
+    `MRI cut at ${offset} mm, 1 mm source grid, ${label}`,
   // The section row's visible line: the slider and the field beside it already give the position.
-  grid: (label: string, spacing: string) => `${spacing} mm source grid · ${label}`,
-  gridMri: (label: string) => `MRI · 1 mm source grid · ${label}`,
+  grid: (label: string, spacing: string) => `${spacing} mm source grid, ${label}`,
+  gridMri: (label: string) => `MRI, 1 mm source grid, ${label}`,
   // The plane as a noun, for the bar's accessible name and the exported image's caption.
   sectionNames: {
     sagittal: 'Sagittal section',
@@ -107,14 +107,14 @@ export const fr: typeof en = {
   moreControls: 'Autres réglages de coupe',
   openMprTitle: 'Ouvrir les coupes IRM liées',
   closeMprTitle: 'Fermer les coupes IRM liées',
-  statusFull: 'Cerveau entier · aucune coupe',
+  statusFull: 'Cerveau entier, aucune coupe',
   statusPreparing: 'Préparation de l’anatomie…',
   statusActive: (offset: string, label: string, spacing: string) =>
-    `Coupe tissulaire à ${offset} mm · grille source de ${spacing} mm · étiquettes ${label}`,
+    `Coupe tissulaire à ${offset} mm, grille source de ${spacing} mm, étiquettes ${label}`,
   statusMri: (offset: string, label: string) =>
-    `Coupe IRM à ${offset} mm · grille source de 1 mm · étiquettes ${label}`,
-  grid: (label: string, spacing: string) => `Grille source de ${spacing} mm · étiquettes ${label}`,
-  gridMri: (label: string) => `IRM · grille source de 1 mm · étiquettes ${label}`,
+    `Coupe IRM à ${offset} mm, grille source de 1 mm, étiquettes ${label}`,
+  grid: (label: string, spacing: string) => `Grille source de ${spacing} mm, étiquettes ${label}`,
+  gridMri: (label: string) => `IRM, grille source de 1 mm, étiquettes ${label}`,
   sectionNames: {
     sagittal: 'Coupe sagittale',
     coronal: 'Coupe coronale',

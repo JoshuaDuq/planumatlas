@@ -291,7 +291,7 @@ describe('the section row', () => {
       ['L', 'true'],
       ['R', 'true'],
     ]);
-    expect(shown()).toBe('1 mm source grid · native Destrieux labels');
+    expect(shown()).toBe('1 mm source grid, native Destrieux labels');
   });
 
   test('in French the ends are G and D and the position is said with a comma', async () => {
@@ -466,7 +466,7 @@ describe('the section row', () => {
     expect(controls.state.mode).toBe('off');
     const status = bar().querySelector('[role="status"]')!;
     expect(status.isConnected).toBe(true);
-    expect(said()).toBe('Full brain · no cut');
+    expect(said()).toBe('Full brain, no cut');
   });
 
   test('focus inside the row goes to the Section tool when the cut is closed elsewhere', async () => {
@@ -672,7 +672,7 @@ describe('the section row’s guards', () => {
     flushSync();
     await engine.sections.setMode('off');
     flushSync();
-    expect(said()).toBe('Full brain · no cut');
+    expect(said()).toBe('Full brain, no cut');
     expect(shown()).toBeNull();
   });
 

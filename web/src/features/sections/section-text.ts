@@ -93,11 +93,13 @@ export function sectionSentences(input: SentenceInput): { said: string; shown: s
   // per vertex; the striatum's comes from its own voxels. CAB-NP groups HCP-MMP areas: other labels
   // have none.
   const { cabNp, domains, striatal } = input.colourAtlases;
+  // Each note is its own clause after the caption's list.
+  const clause = lang === 'fr' ? '\u202f; ' : '; ';
   const colourNote = input.paint
     ? null
     : input.surfaceColor === 'network'
       ? striatal
-        ? `${copy.networkByRegion} · ${copy.striatumByVoxel}`
+        ? `${copy.networkByRegion}${clause}${copy.striatumByVoxel}`
         : copy.networkByRegion
       : input.surfaceColor === 'network-17'
         ? copy.networkByRegion
@@ -117,7 +119,7 @@ export function sectionSentences(input: SentenceInput): { said: string; shown: s
         ? copy.domainsByArea
         : copy.domainsOtherLabels
       : null;
-  const note = (colourNote ?? paintNote) ? ` · ${colourNote ?? paintNote}` : '';
+  const note = (colourNote ?? paintNote) ? `${clause}${colourNote ?? paintNote}` : '';
   const mri = input.surfaceColor === 'mri';
   const spacing = decimal(input.spacing, 2, lang, { trim: true });
   const said =

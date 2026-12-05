@@ -31,8 +31,8 @@
    "[\"\",\"Alpha\"] → \"Sélectionné<NNBSP>: , Alpha\""
   ],
   "selectionCleared": [
-   "[\"Alpha\"] → \"Sélection effacée — Alpha n’est plus visible.\"",
-   "[\"\"] → \"Sélection effacée —  n’est plus visible.\""
+   "[\"Alpha\"] → \"Sélection effacée. Alpha n’est plus visible.\"",
+   "[\"\"] → \"Sélection effacée.  n’est plus visible.\""
   ],
   "pickReplaced": [
    "[\"Alpha\"] → \"Un clic sur le cerveau a remplacé Alpha.\"",
@@ -110,11 +110,11 @@
    "[12345] → \"12345 repères\""
   ],
   "coverage": [
-   "[0,1] → \"0 parcours guidé · 1 repère\"",
-   "[1,2] → \"1 parcours guidé · 2 repères\"",
-   "[2,183] → \"2 parcours guidés · 183 repères\"",
-   "[183,12345] → \"183 parcours guidés · 12345 repères\"",
-   "[12345,0] → \"12345 parcours guidés · 0 repère\""
+   "[0,1] → \"0 parcours guidé, 1 repère\"",
+   "[1,2] → \"1 parcours guidé, 2 repères\"",
+   "[2,183] → \"2 parcours guidés, 183 repères\"",
+   "[183,12345] → \"183 parcours guidés, 12345 repères\"",
+   "[12345,0] → \"12345 parcours guidés, 0 repère\""
   ],
   "schematic": "Relations schématiques · sans mesure de connectivité ni tractographie",
   "connections": "Connexions et portée",
@@ -189,7 +189,7 @@
   "deficits": "Déficits",
   "search": "Rechercher un déficit",
   "searchLabel": "Rechercher un déficit ou une fonction cognitive",
-  "coverage": "{count} profils · déficits acquis de l’adulte",
+  "coverage": "{count} profils de déficits acquis de l’adulte",
   "noResults": "Essayez un autre terme ou une fonction cognitive.",
   "evidenceKind": [
    "[0] → \"Données lésionnelles et cliniques · 0 associations\"",
@@ -433,23 +433,23 @@
   "moreControls": "Autres réglages de coupe",
   "openMprTitle": "Ouvrir les coupes IRM liées",
   "closeMprTitle": "Fermer les coupes IRM liées",
-  "statusFull": "Cerveau entier · aucune coupe",
+  "statusFull": "Cerveau entier, aucune coupe",
   "statusPreparing": "Préparation de l’anatomie…",
   "statusActive": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"Coupe tissulaire à Alpha<NNBSP>mm · grille source de Alpha<NNBSP>mm · étiquettes \"",
-   "[\"\",\"Alpha\",\"\"] → \"Coupe tissulaire à <NNBSP>mm · grille source de <NNBSP>mm · étiquettes Alpha\""
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Coupe tissulaire à Alpha<NNBSP>mm, grille source de Alpha<NNBSP>mm, étiquettes \"",
+   "[\"\",\"Alpha\",\"\"] → \"Coupe tissulaire à <NNBSP>mm, grille source de <NNBSP>mm, étiquettes Alpha\""
   ],
   "statusMri": [
-   "[\"Alpha\",\"\"] → \"Coupe IRM à Alpha<NNBSP>mm · grille source de 1<NNBSP>mm · étiquettes \"",
-   "[\"\",\"Alpha\"] → \"Coupe IRM à <NNBSP>mm · grille source de 1<NNBSP>mm · étiquettes Alpha\""
+   "[\"Alpha\",\"\"] → \"Coupe IRM à Alpha<NNBSP>mm, grille source de 1<NNBSP>mm, étiquettes \"",
+   "[\"\",\"Alpha\"] → \"Coupe IRM à <NNBSP>mm, grille source de 1<NNBSP>mm, étiquettes Alpha\""
   ],
   "grid": [
-   "[\"Alpha\",\"\"] → \"Grille source de <NNBSP>mm · étiquettes Alpha\"",
-   "[\"\",\"Alpha\"] → \"Grille source de Alpha<NNBSP>mm · étiquettes \""
+   "[\"Alpha\",\"\"] → \"Grille source de <NNBSP>mm, étiquettes Alpha\"",
+   "[\"\",\"Alpha\"] → \"Grille source de Alpha<NNBSP>mm, étiquettes \""
   ],
   "gridMri": [
-   "[\"Alpha\"] → \"IRM · grille source de 1<NNBSP>mm · étiquettes Alpha\"",
-   "[\"\"] → \"IRM · grille source de 1<NNBSP>mm · étiquettes \""
+   "[\"Alpha\"] → \"IRM, grille source de 1<NNBSP>mm, étiquettes Alpha\"",
+   "[\"\"] → \"IRM, grille source de 1<NNBSP>mm, étiquettes \""
   ],
   "sectionNames": {
    "sagittal": "Coupe sagittale",
@@ -1095,8 +1095,8 @@
   ],
   "noResults": "Cherchez une fonction, une tâche ou un stimulus, comme «<NBSP>faces<NBSP>» ou «<NBSP>reward<NBSP>», ou un groupe clinique comme «<NBSP>aphasia<NBSP>».",
   "term": [
-   "[\"Alpha\",\"\"] → \"Données d’activation · terme Neurosynth «<NBSP>Alpha<NBSP>» · \"",
-   "[\"\",\"Alpha\"] → \"Données d’activation · terme Neurosynth «<NBSP><NBSP>» · Alpha\""
+   "[\"Alpha\",\"\"] → \"Données d’activation<NNBSP>: terme Neurosynth «<NBSP>Alpha<NBSP>», \"",
+   "[\"\",\"Alpha\"] → \"Données d’activation<NNBSP>: terme Neurosynth «<NBSP><NBSP>», Alpha\""
   ],
   "areas": [
    "[0,1,\"Alpha\"] → \"0 aires HCP-MMP et 1 structure à z<NBSP>≥<NBSP>Alpha\"",
@@ -1356,7 +1356,7 @@
   "aboutIndex": "À propos de cette région",
   "researchIndex": "Données de recherche",
   "hintCortex": "Sélectionnez une région sur le modèle ou dans la liste anatomique.",
-  "hintStructures": "Le cortex est masqué — les structures internes sont sélectionnables.",
+  "hintStructures": "Le cortex est masqué. Les structures internes sont sélectionnables.",
   "hemisphere": "Hémisphère",
   "group": "Lobe / Système",
   "surfaceArea": "Surface",
@@ -2681,11 +2681,11 @@
   }
  },
  "viewport": {
-  "navigationHint": "Glisser<NNBSP>: tourner · Molette<NNBSP>: zoom · Clic<NNBSP>: inspecter",
-  "navigationHintTracts": "Glisser<NNBSP>: tourner · Molette<NNBSP>: zoom",
-  "navigationHintTouch": "Glisser<NNBSP>: tourner · Pincer<NNBSP>: zoom · Toucher<NNBSP>: inspecter",
-  "navigationHintTractsTouch": "Glisser<NNBSP>: tourner · Pincer<NNBSP>: zoom",
-  "keyboardHint": "Vue 3D · Flèches<NNBSP>: tourner · + −<NNBSP>: zoom",
+  "navigationHint": "Glisser<NNBSP>: tourner, molette<NNBSP>: zoom, clic<NNBSP>: inspecter",
+  "navigationHintTracts": "Glisser<NNBSP>: tourner, molette<NNBSP>: zoom",
+  "navigationHintTouch": "Glisser<NNBSP>: tourner, pincer<NNBSP>: zoom, toucher<NNBSP>: inspecter",
+  "navigationHintTractsTouch": "Glisser<NNBSP>: tourner, pincer<NNBSP>: zoom",
+  "keyboardHint": "Vue 3D (flèches<NNBSP>: tourner, + −<NNBSP>: zoom)",
   "viewAria": "Vue anatomique",
   "namedView": [
    "[\"Alpha\"] → \"Vue alpha\"",
@@ -3142,11 +3142,15 @@
    "[{\"individual\":false}] → \"Grille de 1<NNBSP>mm d’un gabarit moyenné · coordonnées RAS de surface.\""
   ],
   "readout": [
-   "[\"Alpha\",\"\",2] → \"Alpha —  (étiquette 2)\"",
-   "[\"\",\"Alpha\",183] → \" — Alpha (étiquette 183)\"",
-   "[\"Alpha\",\"\",12345] → \"Alpha —  (étiquette 12345)\"",
-   "[\"\",\"Alpha\",0] → \" — Alpha (étiquette 0)\"",
-   "[\"Alpha\",\"\",1] → \"Alpha —  (étiquette 1)\""
+   "[\"Alpha\",\"\",2] → \"Alpha<NNBSP>:  (étiquette 2)\"",
+   "[\"\",\"Alpha\",183] → \"<NNBSP>: Alpha (étiquette 183)\"",
+   "[\"Alpha\",\"\",12345] → \"Alpha<NNBSP>:  (étiquette 12345)\"",
+   "[\"\",\"Alpha\",0] → \"<NNBSP>: Alpha (étiquette 0)\"",
+   "[\"Alpha\",\"\",1] → \"Alpha<NNBSP>:  (étiquette 1)\""
+  ],
+  "unlabelled": [
+   "[\"Alpha\",\"\"] → \"Alpha<NNBSP>: \"",
+   "[\"\",\"Alpha\"] → \"<NNBSP>: Alpha\""
   ],
   "asStage": "Chaque plan est orienté comme sa coupe 3D. Neurologique<NNBSP>: la gauche du patient à gauche de l’écran<NNBSP>; radiologique<NNBSP>: sa droite.",
   "conventions": {

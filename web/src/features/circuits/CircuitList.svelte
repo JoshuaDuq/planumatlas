@@ -224,9 +224,9 @@
   {#if !words}
     <p class="scope-note">
       {copy.coverage(model.circuits.length, landmarkTotal(model.circuits))}{mapsOffered
-        ? ` · ${maps.mapCount(mapsOffered)}`
+        ? `, ${maps.mapCount(mapsOffered)}`
         : ''}{model.unavailable
-        ? ` · ${templateCopy(lang).circuitsElsewhere(model.unavailable)}`
+        ? `. ${templateCopy(lang).circuitsElsewhere(model.unavailable)}`
         : ''}
     </p>
     <AboutData place="circuits" {lang} host="list" />

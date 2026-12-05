@@ -31,8 +31,8 @@
    "[\"\",\"Alpha\"] → \"Selected: , Alpha\""
   ],
   "selectionCleared": [
-   "[\"Alpha\"] → \"Selection cleared — Alpha is no longer shown.\"",
-   "[\"\"] → \"Selection cleared —  is no longer shown.\""
+   "[\"Alpha\"] → \"Selection cleared. Alpha is no longer shown.\"",
+   "[\"\"] → \"Selection cleared.  is no longer shown.\""
   ],
   "pickReplaced": [
    "[\"Alpha\"] → \"A click on the brain replaced Alpha.\"",
@@ -110,11 +110,11 @@
    "[12345] → \"12345 landmarks\""
   ],
   "coverage": [
-   "[0,1] → \"0 guided circuits · 1 landmark\"",
-   "[1,2] → \"1 guided circuit · 2 landmarks\"",
-   "[2,183] → \"2 guided circuits · 183 landmarks\"",
-   "[183,12345] → \"183 guided circuits · 12345 landmarks\"",
-   "[12345,0] → \"12345 guided circuits · 0 landmarks\""
+   "[0,1] → \"0 guided circuits, 1 landmark\"",
+   "[1,2] → \"1 guided circuit, 2 landmarks\"",
+   "[2,183] → \"2 guided circuits, 183 landmarks\"",
+   "[183,12345] → \"183 guided circuits, 12345 landmarks\"",
+   "[12345,0] → \"12345 guided circuits, 0 landmarks\""
   ],
   "schematic": "Schematic relationships · not measured connectivity or tractography",
   "connections": "Connections and scope",
@@ -189,7 +189,7 @@
   "deficits": "Deficits",
   "search": "Search deficits",
   "searchLabel": "Search deficits or cognitive functions",
-  "coverage": "{count} profiles · adult acquired deficits",
+  "coverage": "{count} profiles of adult acquired deficits",
   "noResults": "Try another term or a cognitive function.",
   "evidenceKind": [
    "[0] → \"Lesion and clinical evidence · 0 associations\"",
@@ -433,23 +433,23 @@
   "moreControls": "More section controls",
   "openMprTitle": "Open linked MRI slices",
   "closeMprTitle": "Close linked MRI slices",
-  "statusFull": "Full brain · no cut",
+  "statusFull": "Full brain, no cut",
   "statusPreparing": "Preparing anatomy…",
   "statusActive": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"Tissue cut at Alpha<NNBSP>mm · Alpha<NNBSP>mm source grid · \"",
-   "[\"\",\"Alpha\",\"\"] → \"Tissue cut at <NNBSP>mm · <NNBSP>mm source grid · Alpha\""
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Tissue cut at Alpha<NNBSP>mm, Alpha<NNBSP>mm source grid, \"",
+   "[\"\",\"Alpha\",\"\"] → \"Tissue cut at <NNBSP>mm, <NNBSP>mm source grid, Alpha\""
   ],
   "statusMri": [
-   "[\"Alpha\",\"\"] → \"MRI cut at Alpha<NNBSP>mm · 1<NNBSP>mm source grid · \"",
-   "[\"\",\"Alpha\"] → \"MRI cut at <NNBSP>mm · 1<NNBSP>mm source grid · Alpha\""
+   "[\"Alpha\",\"\"] → \"MRI cut at Alpha<NNBSP>mm, 1<NNBSP>mm source grid, \"",
+   "[\"\",\"Alpha\"] → \"MRI cut at <NNBSP>mm, 1<NNBSP>mm source grid, Alpha\""
   ],
   "grid": [
-   "[\"Alpha\",\"\"] → \"<NNBSP>mm source grid · Alpha\"",
-   "[\"\",\"Alpha\"] → \"Alpha<NNBSP>mm source grid · \""
+   "[\"Alpha\",\"\"] → \"<NNBSP>mm source grid, Alpha\"",
+   "[\"\",\"Alpha\"] → \"Alpha<NNBSP>mm source grid, \""
   ],
   "gridMri": [
-   "[\"Alpha\"] → \"MRI · 1<NNBSP>mm source grid · Alpha\"",
-   "[\"\"] → \"MRI · 1<NNBSP>mm source grid · \""
+   "[\"Alpha\"] → \"MRI, 1<NNBSP>mm source grid, Alpha\"",
+   "[\"\"] → \"MRI, 1<NNBSP>mm source grid, \""
   ],
   "sectionNames": {
    "sagittal": "Sagittal section",
@@ -1095,8 +1095,8 @@
   ],
   "noResults": "Search a function, task or stimulus, such as “faces” or “reward”, or a clinical group such as “aphasia”.",
   "term": [
-   "[\"Alpha\",\"\"] → \"Activation evidence · Neurosynth term “Alpha” · \"",
-   "[\"\",\"Alpha\"] → \"Activation evidence · Neurosynth term “” · Alpha\""
+   "[\"Alpha\",\"\"] → \"Activation evidence: Neurosynth term “Alpha”, \"",
+   "[\"\",\"Alpha\"] → \"Activation evidence: Neurosynth term “”, Alpha\""
   ],
   "areas": [
    "[0,1,\"Alpha\"] → \"0 HCP-MMP areas and 1 structure at z<NBSP>≥<NBSP>Alpha\"",
@@ -1356,7 +1356,7 @@
   "aboutIndex": "About this region",
   "researchIndex": "Research data",
   "hintCortex": "Select a region on the model or in the anatomy list.",
-  "hintStructures": "Cortex is hidden — internal structures are selectable.",
+  "hintStructures": "Cortex is hidden. Internal structures are selectable.",
   "hemisphere": "Hemisphere",
   "group": "Lobe / System",
   "surfaceArea": "Surface area",
@@ -2681,11 +2681,11 @@
   }
  },
  "viewport": {
-  "navigationHint": "Drag to rotate · Scroll to zoom · Click to inspect",
-  "navigationHintTracts": "Drag to rotate · Scroll to zoom",
-  "navigationHintTouch": "Drag to rotate · Pinch to zoom · Tap to inspect",
-  "navigationHintTractsTouch": "Drag to rotate · Pinch to zoom",
-  "keyboardHint": "3D view · Arrow keys rotate · + − zoom",
+  "navigationHint": "Drag to rotate, scroll to zoom, click to inspect",
+  "navigationHintTracts": "Drag to rotate, scroll to zoom",
+  "navigationHintTouch": "Drag to rotate, pinch to zoom, tap to inspect",
+  "navigationHintTractsTouch": "Drag to rotate, pinch to zoom",
+  "keyboardHint": "3D view: arrow keys rotate, + − zoom",
   "viewAria": "Anatomical view",
   "namedView": [
    "[\"Alpha\"] → \"Alpha view\"",
@@ -3142,11 +3142,15 @@
    "[{\"individual\":false}] → \"1<NNBSP>mm averaged-template grid · surface RAS coordinates.\""
   ],
   "readout": [
-   "[\"Alpha\",\"\",2] → \"Alpha —  (label 2)\"",
-   "[\"\",\"Alpha\",183] → \" — Alpha (label 183)\"",
-   "[\"Alpha\",\"\",12345] → \"Alpha —  (label 12345)\"",
-   "[\"\",\"Alpha\",0] → \" — Alpha (label 0)\"",
-   "[\"Alpha\",\"\",1] → \"Alpha —  (label 1)\""
+   "[\"Alpha\",\"\",2] → \"Alpha:  (label 2)\"",
+   "[\"\",\"Alpha\",183] → \": Alpha (label 183)\"",
+   "[\"Alpha\",\"\",12345] → \"Alpha:  (label 12345)\"",
+   "[\"\",\"Alpha\",0] → \": Alpha (label 0)\"",
+   "[\"Alpha\",\"\",1] → \"Alpha:  (label 1)\""
+  ],
+  "unlabelled": [
+   "[\"Alpha\",\"\"] → \"Alpha: \"",
+   "[\"\",\"Alpha\"] → \": Alpha\""
   ],
   "asStage": "Each plane faces the way its 3D cut does. Neurological: the patient’s left on the screen’s left; radiological: their right there.",
   "conventions": {

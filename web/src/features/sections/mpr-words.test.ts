@@ -51,10 +51,10 @@ describe('the readout', () => {
 
   test('gives the position, the structure and its label number', () => {
     expect(readoutText(position, { name: 'CSF', labelId: 24, agreement: null }, 'en')).toBe(
-      `${position} — Cerebrospinal fluid (CSF) (label 24)`,
+      `${position}: Cerebrospinal fluid (CSF) (label 24)`,
     );
     expect(readoutText(position, { name: 'CSF', labelId: 24, agreement: null }, 'fr')).toBe(
-      `${position} — Liquide cérébro-spinal (LCS) (étiquette 24)`,
+      `${position}\u202f: Liquide cérébro-spinal (LCS) (étiquette 24)`,
     );
   });
 
@@ -62,11 +62,11 @@ describe('the readout', () => {
     const sample = { name: 'Left-Cerebral-Cortex', labelId: 3, agreement: null };
     const opercular = 'Opercular part of the inferior frontal gyrus';
     expect(readoutText(position, sample, 'en', opercular)).toBe(
-      `${position} — ${opercular} · Left cerebral cortex (label 3)`,
+      `${position}: ${opercular} · Left cerebral cortex (label 3)`,
     );
     // A structure the cut atlas names as the segmentation does is said once.
     expect(readoutText(position, sample, 'en', 'Left cerebral cortex')).toBe(
-      `${position} — Left cerebral cortex (label 3)`,
+      `${position}: Left cerebral cortex (label 3)`,
     );
   });
 
@@ -76,9 +76,9 @@ describe('the readout', () => {
       { name: '', labelId: undefined as unknown as number, agreement: null },
       'en',
     );
-    expect(empty).toBe(`${position} — Unlabelled`);
+    expect(empty).toBe(`${position}: Unlabelled`);
     expect(readoutText(position, { name: '', labelId: 0, agreement: null }, 'fr')).toBe(
-      `${position} — Non étiqueté`,
+      `${position}\u202f: Non étiqueté`,
     );
   });
 

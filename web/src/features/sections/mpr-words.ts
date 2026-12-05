@@ -13,8 +13,6 @@ import type { AgreementCategory } from '../../lib/core/catalog/segmentation-agre
 import type { MprPlane } from '../../lib/engine/api.ts';
 import type { Language } from '../../lib/types/index.ts';
 
-const EM_DASH = '—';
-
 /** The Linked MRI's wording, loaded with it rather than with the page (BUILD-15); English by default. */
 export const mprCopy = (lang: string): typeof mpr.en => (lang === 'fr' ? mpr.fr : mpr.en);
 
@@ -49,7 +47,7 @@ export function readoutText(
   const name = cutName && cutName !== structure ? `${cutName} · ${structure}` : structure;
   const text = structure
     ? mprCopy(lang).readout(ras, name, sample.labelId)
-    : `${ras} ${EM_DASH} ${t(lang, 'mri').tissueNames.Unknown}`;
+    : mprCopy(lang).unlabelled(ras, t(lang, 'mri').tissueNames.Unknown);
   return sample.agreement ? `${text} · ${t(lang, 'agreement').category[sample.agreement]}` : text;
 }
 

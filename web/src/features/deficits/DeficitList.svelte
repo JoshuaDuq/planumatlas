@@ -246,7 +246,7 @@
       <p class="scope-note">
         {text.coverage.replace('{count}', String(clinical.search('', lang).length))}{clinical
           .unavailable.length
-          ? ` · ${templateCopy(lang).deficitsElsewhere(clinical.unavailable.length)}`
+          ? `. ${templateCopy(lang).deficitsElsewhere(clinical.unavailable.length)}`
           : ''}
       </p>
       <AboutData place="deficits" {lang} host="list" />

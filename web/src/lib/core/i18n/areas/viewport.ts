@@ -4,13 +4,13 @@ const megabytes = (bytes: number, unit: 'MB' | 'Mo', lang: 'en' | 'fr') =>
   withUnit(decimal(bytes / 1_048_576, 1, lang), unit, lang);
 
 export const en = {
-  navigationHint: 'Drag to rotate · Scroll to zoom · Click to inspect',
-  navigationHintTracts: 'Drag to rotate · Scroll to zoom',
+  navigationHint: 'Drag to rotate, scroll to zoom, click to inspect',
+  navigationHintTracts: 'Drag to rotate, scroll to zoom',
   // For a finger rather than a mouse.
-  navigationHintTouch: 'Drag to rotate · Pinch to zoom · Tap to inspect',
-  navigationHintTractsTouch: 'Drag to rotate · Pinch to zoom',
+  navigationHintTouch: 'Drag to rotate, pinch to zoom, tap to inspect',
+  navigationHintTractsTouch: 'Drag to rotate, pinch to zoom',
   // Shown while the model has keyboard focus.
-  keyboardHint: '3D view · Arrow keys rotate · + − zoom',
+  keyboardHint: '3D view: arrow keys rotate, + − zoom',
   viewAria: 'Anatomical view',
   // A named view: the orientation gizmo's buttons, and the caption written onto an exported image.
   namedView: (name: string) => `${name} view`,
@@ -73,11 +73,11 @@ export const en = {
 };
 
 export const fr: typeof en = {
-  navigationHint: 'Glisser : tourner · Molette : zoom · Clic : inspecter',
-  navigationHintTracts: 'Glisser : tourner · Molette : zoom',
-  navigationHintTouch: 'Glisser\u202f: tourner · Pincer\u202f: zoom · Toucher\u202f: inspecter',
-  navigationHintTractsTouch: 'Glisser\u202f: tourner · Pincer\u202f: zoom',
-  keyboardHint: 'Vue 3D · Flèches : tourner · + − : zoom',
+  navigationHint: 'Glisser : tourner, molette : zoom, clic : inspecter',
+  navigationHintTracts: 'Glisser : tourner, molette : zoom',
+  navigationHintTouch: 'Glisser\u202f: tourner, pincer\u202f: zoom, toucher\u202f: inspecter',
+  navigationHintTractsTouch: 'Glisser\u202f: tourner, pincer\u202f: zoom',
+  keyboardHint: 'Vue 3D (flèches\u202f: tourner, + −\u202f: zoom)',
   viewAria: 'Vue anatomique',
   namedView: (name: string) => `Vue ${name.toLowerCase()}`,
   sectionTool: 'Coupe',

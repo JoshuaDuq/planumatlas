@@ -52,7 +52,7 @@ describe('the list', () => {
     }
     expect(rows()).toHaveLength(177);
     expect(document.querySelector('.scope-note')!.textContent).toContain(
-      '177 profiles · adult acquired deficits',
+      '177 profiles of adult acquired deficits',
     );
     expect(document.querySelector('[role="group"][aria-label="Deficits"]')).not.toBeNull();
     await expect.element(page.getByRole('searchbox', { name: /search deficits/i })).toBeVisible();
@@ -232,7 +232,7 @@ test('the default brain places every profile, so the list says none is elsewhere
   await mount();
   expect(document.querySelector('[data-deficit="hemichorea"]')).not.toBeNull();
   expect(document.querySelector('.scope-note')!.textContent!.trim()).toBe(
-    '177 profiles · adult acquired deficits',
+    '177 profiles of adult acquired deficits',
   );
 });
 
@@ -248,7 +248,7 @@ test('on a brain without the subthalamic nucleus, the list leaves hemichorea out
   } as never);
   await expect.poll(() => fixture).toBeDefined();
   expect(note()!.textContent!.trim()).toBe(
-    '176 profiles · adult acquired deficits · 1 more profile maps structures this template does not have, and is on CDMD sub_013 only.',
+    '176 profiles of adult acquired deficits. 1 more profile maps structures this template does not have, and is on CDMD sub_013 only.',
   );
   expect(document.querySelector('[data-deficit="hemichorea"]')).toBeNull();
 });

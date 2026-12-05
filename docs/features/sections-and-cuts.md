@@ -88,7 +88,7 @@ for tilt $t \in [0°, 90°]$ and azimuth $a \in [-180°, 180°]$. The offset ran
 
 ## Display
 
-**Section** chooses **Full brain**, **Sagittal**, **Coronal**, **Axial** or **Oblique**. It offers no labels of its own, and the section bar names those the stage puts on the cut (for example `1 mm source grid · derived HCP labels`). The section bar sets the offset (0.5 mm steps), and for an oblique plane tilt and azimuth (1° steps, default 30° each). **Reverse side** keeps the other half. The camera turns to face the cut.
+**Section** chooses **Full brain**, **Sagittal**, **Coronal**, **Axial** or **Oblique**. It offers no labels of its own, and the section bar names those the stage puts on the cut (for example `1 mm source grid, derived HCP labels`). The section bar sets the offset (0.5 mm steps), and for an oblique plane tilt and azimuth (1° steps, default 30° each). **Reverse side** keeps the other half. The camera turns to face the cut.
 
 Caps follow **Colour** as the surfaces do (`paintSolids`). With **Colour** set to Tissue, and only then, the subject's T1-weighted MRI scan modulates the lit face:
 
