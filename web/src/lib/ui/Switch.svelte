@@ -57,9 +57,6 @@
       border-color: var(--accent);
       background: var(--accent);
     }
-    .switch-field :global(.switch-track:disabled) {
-      opacity: 0.55;
-    }
     .switch-field :global(.switch-thumb) {
       position: absolute;
       top: 3px;
@@ -73,6 +70,21 @@
     .switch-field :global(.switch-track[data-state='checked'] .switch-thumb) {
       transform: translateX(16px);
       background: var(--surface-base);
+    }
+    /* Disabled, as every control: the sunken ground and tertiary ink. The thumb still says on or off. */
+    .switch-field :global(.switch-track:disabled) {
+      border-color: var(--border-subtle);
+      background: var(--surface-sunken);
+    }
+    .switch-field :global(.switch-track:disabled .switch-thumb) {
+      background: var(--text-tertiary);
+    }
+    .switch-field :global(.switch-track[data-state='checked']:disabled) {
+      border-color: var(--text-tertiary);
+      background: var(--text-tertiary);
+    }
+    .switch-field :global(.switch-track[data-state='checked']:disabled .switch-thumb) {
+      background: var(--surface-sunken);
     }
   }
 
@@ -98,7 +110,6 @@
       }
       .switch-field :global(.switch-track:disabled) {
         border-color: GrayText;
-        opacity: 1;
       }
       .switch-field[data-disabled] {
         color: GrayText;
