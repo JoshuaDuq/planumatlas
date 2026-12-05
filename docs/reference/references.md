@@ -114,6 +114,8 @@ Nothing here was measured in the brain shown. Each source reaches it by an area'
   Van Essen, D. C., Smith, S. M., Barch, D. M., Behrens, T. E. J., Yacoub, E., Ugurbil, K., & WU-Minn HCP Consortium (2013). The WU-Minn Human Connectome Project: An overview. *NeuroImage*, 80, 62–79. [doi:10.1016/j.neuroimage.2013.05.041](https://doi.org/10.1016/j.neuroimage.2013.05.041). PMID 23684880.
 
   Wu, J., Ngo, G. H., Greve, D., Li, J., He, T., Fischl, B., Eickhoff, S. B., & Yeo, B. T. T. (2018). Accurate nonlinear mapping between MNI volumetric and FreeSurfer surface coordinate systems. *Human Brain Mapping*, 39(9), 3793–3808. [doi:10.1002/hbm.24213](https://doi.org/10.1002/hbm.24213). PMID 29770530. The registration-fusion mapping (RF-ANTs) that carries the maps to `fsaverage`.
+- **Language network.**
+  Lipkin, B., Tuckute, G., Affourtit, J., Small, H., Mineroff, Z., Kean, H., … Nieto-Castañón, A., & Fedorenko, E. (2022). Probabilistic atlas for the language network based on precision fMRI data from >800 individuals. *Scientific Data*, 9(1), 529. [doi:10.1038/s41597-022-01645-3](https://doi.org/10.1038/s41597-022-01645-3). PMID 36038572. The data are the atlas's surface version on `fsaverage`, `FS Atlas.zip`, from [figshare](https://doi.org/10.6084/m9.figshare.20425209.v1).
 - **Aphasia Recovery Cohort.**
   Gibson, M., Newman-Norlund, R., Bonilha, L., Fridriksson, J., Hickok, G., Hillis, A. E., den Ouden, D. B., & Rorden, C. (2024). The Aphasia Recovery Cohort, an open-source chronic stroke repository. *Scientific Data*, 11(1), 981. [doi:10.1038/s41597-024-03819-7](https://doi.org/10.1038/s41597-024-03819-7). PMID 39251640. The dataset is OpenNeuro ds004884 v1.0.2 ([10.18112/openneuro.ds004884.v1.0.2](https://doi.org/10.18112/openneuro.ds004884.v1.0.2)); the normalised lesions and the cohort's mean T1 come from the authors' [demonstration repository](https://github.com/neurolabusc/AphasiaRecoveryCohortDemo) at commit `1d24ad4`.
 - **Disorder effects (ENIGMA).**
@@ -191,6 +193,7 @@ Each fingerprint is its own EBRAINS dataset of receptor densities measured by Zi
 | `network-connectivity.json` | Atlas based HCP connectomes v1.2 (EBRAINS); Schaefer 2018 network labels (ThomasYeoLab/CBIG) | CC BY 4.0; HCP Open Access Data Use Terms; MIT for the labels |
 | `arousal-nuclei.glb`, the arousal nuclei in `manifest.json` | FreeSurfer 8.2 SegmentAAN on CDMD (Harvard Ascending Arousal Network Atlas 2.0, CC0 1.0) | FreeSurfer Software License |
 | `stimulation-responses.json` | Lyu et al. 2025 (Zenodo) | CC BY 4.0 |
+| `language-<atlas>.field`, the language network in `manifest.json` | LanA (Lipkin et al. 2022, figshare) | CC BY 4.0 |
 | `disorder-effects.json` | ENIGMA working groups' summary statistics, as the ENIGMA Toolbox republishes them | BSD-3-Clause |
 | `retinotopy.json` | Benson template v4.0 (neuropythy) | AGPL-3.0 |
 | `retinotopy.json` `visual_areas`, the cortex meshes' `_WANG_AREA` attribute, the visual areas in `manifest.json` | Wang et al. 2015, as the HCP 7T retinotopy dataset distributes it (OSF) | CC BY 4.0 |

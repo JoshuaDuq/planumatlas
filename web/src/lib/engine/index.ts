@@ -630,8 +630,15 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
       bodyMap: {
         available: Boolean(atlas.manifest.body_map),
         async show(part) {
-          await atlas.showBodyMap(part, absoluteManifestUrl);
+          await atlas.showCircuitMap('body', part, absoluteManifestUrl);
           // Only colours change: a frame, no new framing.
+          scene.invalidate();
+        },
+      },
+      languageNetwork: {
+        available: Boolean(atlas.manifest.language_network),
+        async show(shown) {
+          await atlas.showCircuitMap('language', shown ? 'all' : null, absoluteManifestUrl);
           scene.invalidate();
         },
       },

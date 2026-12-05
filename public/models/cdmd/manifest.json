@@ -3346,6 +3346,86 @@
     },
     "method": "Each group map is read at every fsaverage vertex's MNI152 coordinate from registration fusion (RF-ANTs), linearly interpolated, and each vertex of this brain takes the values of its nearest fsaverage vertex on the registered spheres. On the central strip, the cortex vertices Destrieux labels G_precentral, S_central, G_postcentral, G_and_S_paracentral or G_and_S_subcentral, a vertex takes the movement whose z is largest among the opposite foot, the opposite hand and the tongue, where that z reaches 11.02 (Cohen's d 0.5 over 486 people); every other vertex is 0. Areas are on the mid-thickness surface. A vertex the parcel boundaries add takes the movement carrying the most weight among the source vertices it is made from, and 0 on a tie or where none carries any"
   },
+  "language_network": {
+    "label": "Language network",
+    "source": "LanA probabilistic language atlas, FreeSurfer surface version (fsaverage)",
+    "dataset": "https://doi.org/10.6084/m9.figshare.20425209.v1",
+    "citations": [
+      "https://doi.org/10.1038/s41597-022-01645-3"
+    ],
+    "license": "CC BY 4.0",
+    "people": 804,
+    "files": {
+      "destrieux": {
+        "file": "language-destrieux.field",
+        "vertex_count": 358511
+      },
+      "hcp-mmp": {
+        "file": "language-hcp-mmp.field",
+        "vertex_count": 447870
+      },
+      "julich": {
+        "file": "language-julich.field",
+        "vertex_count": 422464
+      },
+      "schaefer": {
+        "file": "language-schaefer.field",
+        "vertex_count": 434569
+      },
+      "desikan": {
+        "file": "language-desikan.field",
+        "vertex_count": 296804
+      }
+    },
+    "levels": 255,
+    "display": [
+      0.1,
+      0.9
+    ],
+    "hemispheres": {
+      "left": {
+        "share_at_least": {
+          "0.1": 0.381,
+          "0.25": 0.172,
+          "0.5": 0.057
+        },
+        "maximum": 0.899
+      },
+      "right": {
+        "share_at_least": {
+          "0.1": 0.241,
+          "0.25": 0.057,
+          "0.5": 0.015
+        },
+        "maximum": 0.796
+      }
+    },
+    "left_share": 0.619,
+    "validation": {
+      "fsaverage_left_share": 0.612,
+      "core_parcel": {
+        "left": "S_temporal_sup",
+        "right": "S_temporal_sup"
+      },
+      "profile_r": {
+        "left": 0.979,
+        "right": 0.969
+      },
+      "left_top_parcels": [
+        "G_temp_sup-Lateral",
+        "S_temporal_sup",
+        "Lat_Fis-ant-Horizont",
+        "G_front_inf-Triangul",
+        "S_collat_transv_ant",
+        "G_front_inf-Orbital",
+        "G_temporal_middle",
+        "G_temp_sup-Plan_tempo",
+        "G_front_inf-Opercular",
+        "G_cingul-Post-ventral"
+      ]
+    },
+    "method": "LanA gives each fsaverage vertex the share of 804 people whose top 10% of sentences > control vertices, pooled across both hemispheres, include it. Each cortex vertex of this brain takes the value of its nearest fsaverage vertex on the registered spheres; the medial wall is 0. A vertex the parcel boundaries add takes the mean of the cortex vertices it is made from. Areas are on the mid-thickness surface, and the left share is the left hemisphere's part of the value summed over cortex area"
+  },
   "atlas_borders": {
     "label": "Atlas borders",
     "method": "Each atlas's areas take a border class, 1 to 4, no two areas that meet alike; its non-regions are one class, so no border lies between two of them. A shown atlas's cortex vertex carries the classes of the source pial vertices it is made from: its own, or those of the source edge or triangle whose midpoint or centre it is. Each class takes an equal share of the vertex, and the border is drawn where two classes' interpolated shares meet: through each source edge's midpoint, where the atlas comparison's barycentric vertex cells put it. Within a source triangle the shown atlas leaves whole, it runs straight between the edge midpoints rather than through the triangle's centre. A second byte per vertex is the other atlas's label; a point is named by the class with the largest share there, from a corner that holds that class alone",
@@ -105048,6 +105128,7 @@
     "BigBrain and the cell datasets are CC BY-NC-SA 4.0: non-commercial use only, and derived work is shared alike.",
     "Cortical thickness is FreeSurfer's estimate from one individual's 1 mm T1. It is measured where grey meets white matter on the scan, so heavily myelinated cortex such as the primary motor cortex reads thinner than histology finds it; the temporal pole and insula, where the scan's contrast is poor, are the least reliable. The medial wall is not measured.",
     "The body map is a group average, the HCP motor task maps of 486 adults carried onto this brain through registered spheres, not movements measured in this brain. It is drawn on the central strip only, which hides activity elsewhere: most of the foot map's above-floor area lies off the strip. At 2 mm and averaged over people, the maps cannot separate motor from sensory cortex, so the territories span both banks of the central sulcus. Five movements were mapped, each foot, each hand and the tongue: the trunk, the individual digits and the face beyond the tongue have no territory.",
+    "The language network is a group overlap, the LanA atlas of 804 people carried onto this brain through registered spheres, not this brain's own language network. Each person contributed the 10% of vertices that responded most to sentences over non-words or degraded speech, so the map shows high-level language comprehension and production, not speech perception or articulation. Its authors advise an individual localiser wherever one can be run.",
     "F-TRACT stimulation responses are rates of stereo-EEG stimulation\u2013recording pairs from 613 people with focal epilepsy, aggregated by F-TRACT over Julich-Brain 3.0 areas in MNI152 space. They are not measured in this brain; each hemisphere shows its own values. A rate is published from 10 pairs and drawn here only from 3 implantations.",
     "A Julich-Brain area takes the F-TRACT area of the same name, not of the same place: F-TRACT placed contacts with Julich-Brain's volumetric map in MNI152, while this surface carries the published fsaverage map. Areas Julich-Brain 3.1 added from 3.0's gap maps, and its subicular complex, take none.",
     "F-TRACT peak delays come from people with focal epilepsy. Each is a median across the responding stimulation\u2013recording pairs of every implantation that tested the pair, not one person's delay, published from 10 responses within 50 ms and shown only where the rate is drawn. A response may arrive through more than one synapse, and the peak includes the time the recorded area takes to respond, so a delay is not a conduction time along one fibre. Distances are between the two areas' centroids in this brain, not between the contacts. Onset delay is not shown: the data descriptor defines it two ways.",
@@ -107567,6 +107648,32 @@
         "procedure": "scripts/fetch_julich_probabilities.py: Julich-Brain 3.1's 207-area MNI152 probability maps, each value rounded to 1/255, stored sparse with their area table",
         "citation": "https://doi.org/10.25493/KNSN-XB4",
         "license": "CC BY-NC-SA 4.0"
+      },
+      {
+        "path": "data/fsaverage/surf/lh.LanA_n804.nii.gz",
+        "sha256": "bf06250e881aff71249fb10d5c0b07928956d18264d7a5de9d849ef1b2f2563b",
+        "derived_from": [
+          {
+            "url": "https://ndownloader.figshare.com/files/36524916",
+            "sha256": "a4942b33e1136a4d4452f160386ddb95c973a9c7b8930ba2dbf096aeb7c58b89"
+          }
+        ],
+        "procedure": "scripts/fetch_language_network.py: the hemisphere's map unpacked unchanged from the figshare archive",
+        "citation": "https://doi.org/10.1038/s41597-022-01645-3",
+        "license": "CC BY 4.0"
+      },
+      {
+        "path": "data/fsaverage/surf/rh.LanA_n804.nii.gz",
+        "sha256": "a05a68a94d3034b63c96d7af829e7e464c6b30d97e9b4f3d7fb813ee342a26d3",
+        "derived_from": [
+          {
+            "url": "https://ndownloader.figshare.com/files/36524916",
+            "sha256": "a4942b33e1136a4d4452f160386ddb95c973a9c7b8930ba2dbf096aeb7c58b89"
+          }
+        ],
+        "procedure": "scripts/fetch_language_network.py: the hemisphere's map unpacked unchanged from the figshare archive",
+        "citation": "https://doi.org/10.1038/s41597-022-01645-3",
+        "license": "CC BY 4.0"
       }
     ]
   },

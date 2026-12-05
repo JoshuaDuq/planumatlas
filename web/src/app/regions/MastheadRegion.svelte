@@ -19,6 +19,7 @@
   import type { View } from '../../lib/state/view.svelte.ts';
   import { visualFieldMapOpen } from '../../lib/state/visual-field-map.svelte.ts';
   import { bodyMapOpen } from '../../lib/state/body-map.svelte.ts';
+  import { languageNetworkOpen } from '../../lib/state/language-network.svelte.ts';
   import { modelUsable } from '../../lib/core/state/session.ts';
   import type { Explorer, Language, ViewName } from '../../lib/types/index.ts';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
@@ -295,6 +296,7 @@
       strokeCases: strokeCases.chosen.length > 0,
       visualFieldMap: visualFieldMapOpen(current),
       bodyMap: bodyMapOpen(current),
+      languageNetwork: languageNetworkOpen(current),
     };
   }
 

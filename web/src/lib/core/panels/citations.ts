@@ -51,6 +51,7 @@ export const BEHIND = [
   'strokeCases',
   'visualField',
   'bodyMap',
+  'languageNetwork',
 ] as const;
 export type Behind = (typeof BEHIND)[number];
 
@@ -85,6 +86,7 @@ export interface OnScreen {
   strokeCases: boolean;
   visualFieldMap: boolean;
   bodyMap: boolean;
+  languageNetwork: boolean;
 }
 
 export interface ViewCitations {
@@ -194,6 +196,7 @@ export function viewCitations(manifest: Partial<Manifest>, view: OnScreen): View
     ]);
   }
   if (view.bodyMap) add('bodyMap', manifest.body_map?.citations ?? []);
+  if (view.languageNetwork) add('languageNetwork', manifest.language_network?.citations ?? []);
   const hcp =
     view.hcpTracts === true ||
     view.atlas === 'hcp-mmp' ||

@@ -667,6 +667,18 @@ export interface EngineBodyMap {
   show(part: BodyPart | 'all' | null): Promise<void>;
 }
 
+/** LanA: the share of the group whose language network includes each vertex of the cortex. */
+export interface EngineLanguageNetwork {
+  /** The anatomy publishes the language network; without it `show` rejects. */
+  readonly available: boolean;
+  /**
+   * Draw it on the shown atlas's cortex, the rest of the cortex grey, or give the cortex its colours
+   * back, as `EngineBodyMap.show` does. The two maps take turns: hiding one the other has replaced
+   * leaves the other drawn.
+   */
+  show(shown: boolean): Promise<void>;
+}
+
 /** The reader's own maps, read from files on their machine and carried onto this brain. */
 export interface EngineUserMap {
   /** The anatomy publishes template registrations; without them a slot's `load` rejects. */
@@ -737,6 +749,7 @@ export interface Engine extends Emitter<EngineEvents> {
   readonly lesion: EngineLesion;
   readonly visualField: EngineVisualField;
   readonly bodyMap: EngineBodyMap;
+  readonly languageNetwork: EngineLanguageNetwork;
   readonly strokeCases: EngineStrokeCases;
   readonly userMap: EngineUserMap;
 

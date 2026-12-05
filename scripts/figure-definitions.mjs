@@ -448,6 +448,21 @@ export const FIGURES = [
     })(),
   },
   {
+    // Each hemisphere from its lateral side, and the map's panel, which is its key.
+    name: 'language-network-1', to: 'docs', columns: 5, aspect: 0.572, grid: SIDE,
+    panels: (() => {
+      const map = { tab: 'circuits', map: 'language-network', internal: '0', colors: 'tissue' };
+      return [
+        stage({ ...map, view: 'left' }),
+        stage({ ...map, view: 'right' }),
+        // The sources are the page's references, so the panel ends at what the map leaves out.
+        panel(stage({ ...map, view: 'left' }), [['style', '#inspector .language-network :is(h4:last-of-type, .sources){display:none!important}']], {
+          shot: '#inspector .language-network',
+        }),
+      ];
+    })(),
+  },
+  {
     name: 'overlays-1', to: 'docs', columns: 5, aspect: 0.572, grid: SIDE,
     panels: [
       surface({}, { map: 'synthetic', steps: [...synthetic, ['press', 'Escape']], keys: true }),

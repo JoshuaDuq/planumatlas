@@ -3891,6 +3891,32 @@
       "procedure": "scripts/fetch_julich_probabilities.py: Julich-Brain 3.1's 207-area MNI152 probability maps, each value rounded to 1/255, stored sparse with their area table",
       "citation": "https://doi.org/10.25493/KNSN-XB4",
       "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "path": "data/fsaverage/surf/lh.LanA_n804.nii.gz",
+      "sha256": "bf06250e881aff71249fb10d5c0b07928956d18264d7a5de9d849ef1b2f2563b",
+      "derived_from": [
+        {
+          "url": "https://ndownloader.figshare.com/files/36524916",
+          "sha256": "a4942b33e1136a4d4452f160386ddb95c973a9c7b8930ba2dbf096aeb7c58b89"
+        }
+      ],
+      "procedure": "scripts/fetch_language_network.py: the hemisphere's map unpacked unchanged from the figshare archive",
+      "citation": "https://doi.org/10.1038/s41597-022-01645-3",
+      "license": "CC BY 4.0"
+    },
+    {
+      "path": "data/fsaverage/surf/rh.LanA_n804.nii.gz",
+      "sha256": "a05a68a94d3034b63c96d7af829e7e464c6b30d97e9b4f3d7fb813ee342a26d3",
+      "derived_from": [
+        {
+          "url": "https://ndownloader.figshare.com/files/36524916",
+          "sha256": "a4942b33e1136a4d4452f160386ddb95c973a9c7b8930ba2dbf096aeb7c58b89"
+        }
+      ],
+      "procedure": "scripts/fetch_language_network.py: the hemisphere's map unpacked unchanged from the figshare archive",
+      "citation": "https://doi.org/10.1038/s41597-022-01645-3",
+      "license": "CC BY 4.0"
     }
   ]
 }

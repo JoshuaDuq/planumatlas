@@ -110,6 +110,7 @@ const opening: OnScreen = {
   strokeCases: false,
   visualFieldMap: false,
   bodyMap: false,
+  languageNetwork: false,
 };
 const manifest = {
   anatomy: { source_url: 'https://doi.org/10.1/subject' },
@@ -161,6 +162,7 @@ const manifest = {
       'https://doi.org/10.1/wu',
     ],
   },
+  language_network: { citations: ['https://doi.org/10.1/lipkin'] },
 } as unknown as Partial<Manifest>;
 const cited = (view: Partial<OnScreen>) =>
   viewCitations(manifest, { ...opening, ...view }).cited.map(
@@ -282,6 +284,15 @@ test('BODY-07 the open body map cites its task, project and registration papers,
   assert.ok(!cited({ bodyMap: false }).some((c) => c.startsWith('bodyMap')));
   assert.equal(viewCitations(manifest, { ...opening, bodyMap: true }).hcp, true);
   assert.equal(viewCitations(manifest, { ...opening, bodyMap: false }).hcp, false);
+});
+
+test('LANG-06 the open language network cites the LanA atlas, without the HCP acknowledgement', () => {
+  assert.deepEqual(
+    cited({ languageNetwork: true }).filter((c) => c.startsWith('languageNetwork')),
+    ['languageNetwork lipkin'],
+  );
+  assert.ok(!cited({ languageNetwork: false }).some((c) => c.startsWith('languageNetwork')));
+  assert.equal(viewCitations(manifest, { ...opening, languageNetwork: true }).hcp, false);
 });
 
 const library: ReferenceLibrary = {

@@ -191,6 +191,7 @@ export function createLinks({
     maps: new Set([
       ...(model.manifest.retinotopy ? ['visual-field'] : []),
       ...(model.manifest.body_map ? ['body-map'] : []),
+      ...(model.manifest.language_network ? ['language-network'] : []),
     ]),
     spinalCord: publishesSpinalCord(model.manifest),
     coordinateSpaces: new Set(

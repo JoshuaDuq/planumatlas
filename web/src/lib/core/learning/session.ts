@@ -13,7 +13,7 @@ export interface CircuitSessionState {
 }
 
 /** The interactive maps the Circuits tab offers beside its lessons. */
-export const CIRCUIT_MAPS = ['visual-field', 'body-map'] as const;
+export const CIRCUIT_MAPS = ['visual-field', 'body-map', 'language-network'] as const;
 export type CircuitMap = (typeof CIRCUIT_MAPS)[number];
 
 function checkedDot(dot: VisualFieldDot): VisualFieldDot {

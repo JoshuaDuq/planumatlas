@@ -204,6 +204,14 @@ test('BODY-04 a link opens the body map without a dot, and refuses one beside it
   assert.deepEqual(check('#tab=circuits&map=body-map').rejected, ['map']);
 });
 
+test('LANG-05 a link opens the language network where the anatomy publishes it', () => {
+  const withLanguage = { ...known, maps: new Set(['visual-field', 'language-network']) };
+  const opened = checkLink(decodeState('#tab=circuits&map=language-network').state, withLanguage);
+  assert.deepEqual(opened.rejected, []);
+  assert.equal(opened.state.circuitMap, 'language-network');
+  assert.deepEqual(check('#tab=circuits&map=language-network').rejected, ['map']);
+});
+
 test('STATE-70 highlights name regions the reader can select, or the whole set is not applied', () => {
   assert.deepEqual(check('mark=destrieux:left:29:blue,aseg:left:17:amber'), {
     state: {

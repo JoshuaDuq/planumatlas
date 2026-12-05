@@ -5433,6 +5433,29 @@
       }
     }
   },
+  "language_network": {
+    "fsaverage_left_share": 0.612,
+    "core_parcel": {
+      "left": "S_temporal_sup",
+      "right": "S_temporal_sup"
+    },
+    "profile_r": {
+      "left": 0.979,
+      "right": 0.969
+    },
+    "left_top_parcels": [
+      "G_temp_sup-Lateral",
+      "S_temporal_sup",
+      "Lat_Fis-ant-Horizont",
+      "G_front_inf-Triangul",
+      "S_collat_transv_ant",
+      "G_front_inf-Orbital",
+      "G_temporal_middle",
+      "G_temp_sup-Plan_tempo",
+      "G_front_inf-Opercular",
+      "G_cingul-Post-ventral"
+    ]
+  },
   "atlas_borders": {
     "largest_chord_offset_mm": 0.766
   },
@@ -5670,6 +5693,7 @@
     "cortical_thickness",
     "network_matrix",
     "body_map",
+    "language_network",
     "atlas_borders",
     "julich_probabilities"
   ],
@@ -5727,6 +5751,11 @@
     "disorder-effects.json",
     "functional-connectivity.json",
     "functional-regions.json",
+    "language-desikan.field",
+    "language-destrieux.field",
+    "language-hcp-mmp.field",
+    "language-julich.field",
+    "language-schaefer.field",
     "learning.glb",
     "manifest.json",
     "mri.volume",

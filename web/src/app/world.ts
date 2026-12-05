@@ -4,6 +4,7 @@ import {
   visualFieldMapOpen,
 } from '../lib/state/visual-field-map.svelte.ts';
 import { createBodyMapStore, syncBodyMap } from '../lib/state/body-map.svelte.ts';
+import { syncLanguageNetwork } from '../lib/state/language-network.svelte.ts';
 import { flushSync } from 'svelte';
 import { ASSET_BASE } from '../../build/site.ts';
 import { createCoordinatePlacement } from '../lib/controller/coordinates.ts';
@@ -269,6 +270,9 @@ export async function composeWorld(
     syncVisualFieldMap(engine.visualField, view, visualFieldMap);
     const bodyMap = createBodyMapStore();
     syncBodyMap(engine.bodyMap, view, bodyMap, (error) => commands.fail('bodyMap', error));
+    syncLanguageNetwork(engine.languageNetwork, view, (error) =>
+      commands.fail('languageNetwork', error),
+    );
     const catalog = createCatalogStore(regions, view);
     // Before the first restore: a link that loads hidden regions then says their count once.
     const speech = announceView(view, (region, current) => regions.label(region.id, current).name);

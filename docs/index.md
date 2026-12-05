@@ -96,6 +96,7 @@ Each figure is measured on CDMD `sub_013`, except where the template is named, a
 - [Cortical thickness](features/cortical-thickness.md)
 - [Sulcal depth](features/sulcal-depth.md)
 - [Body map](features/body-map.md)
+- [Language network](features/language-network.md)
 :::
 
 :::{container}
@@ -201,6 +202,7 @@ features/cortical-layers
 features/cortical-thickness
 features/sulcal-depth
 features/body-map
+features/language-network
 ```
 
 ```{toctree}

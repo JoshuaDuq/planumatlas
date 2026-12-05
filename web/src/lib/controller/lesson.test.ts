@@ -600,7 +600,7 @@ describe('BODY-09 the body map', () => {
     await scene.engine.sections.setMode('axial');
     scene.engine.model.setCortexOpacity(0.3);
     assert.notEqual(scene.engine.model.settings.surfaceColor, 'tissue');
-    await scene.excursions.openBodyMap();
+    await scene.excursions.openCortexMap('body-map');
 
     assert.equal(scene.reader.capture.mock.calls.length, 1);
     assert.deepEqual(scene.lesson.state, {
@@ -628,7 +628,7 @@ describe('BODY-09 the body map', () => {
   test('leaving it puts back the scene from before it, colour included', async () => {
     const scene = createScene();
     scene.session.setExplorer('circuits');
-    await scene.excursions.openBodyMap();
+    await scene.excursions.openCortexMap('body-map');
     await scene.excursions.leaveLesson();
     assert.equal(scene.reader.apply.mock.calls.length, 1);
     assert.equal(scene.reader.apply.mock.calls[0]![0], scene.reader.capture.mock.results[0]!.value);
@@ -639,8 +639,24 @@ describe('BODY-09 the body map', () => {
     const scene = createScene();
     scene.session.setExplorer('circuits');
     await scene.excursions.openMap({ x: 2, y: 1, radius: 1 });
-    await scene.excursions.openBodyMap();
+    await scene.excursions.openCortexMap('body-map');
     assert.equal(scene.engine.visualField.shown, null);
     assert.equal(scene.lesson.state.map, 'body-map');
   });
+});
+
+test('LANG-08 the language network opens from the left over the body map, uncut, opaque and in tissue colour', async () => {
+  const scene = createScene();
+  scene.session.setExplorer('circuits');
+  await scene.excursions.openCortexMap('body-map');
+  await scene.engine.sections.setMode('axial');
+  await scene.excursions.openCortexMap('language-network');
+  assert.equal(scene.lesson.state.map, 'language-network');
+  assert.equal(scene.engine.model.settings.surfaceColor, 'tissue');
+  assert.equal(scene.engine.sections.state.mode, 'off');
+  assert.equal(scene.session.state.view, 'left');
+  // The scene held before the body map is the one put back.
+  await scene.excursions.leaveLesson();
+  assert.equal(scene.reader.capture.mock.calls.length, 1);
+  assert.equal(scene.reader.apply.mock.calls[0]![0], scene.reader.capture.mock.results[0]!.value);
 });

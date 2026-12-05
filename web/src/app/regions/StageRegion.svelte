@@ -37,6 +37,7 @@
   import VisualAreaNames from '../../features/stage/VisualAreaNames.svelte';
   import { visualFieldMapOpen } from '../../lib/state/visual-field-map.svelte.ts';
   import { bodyMapOpen } from '../../lib/state/body-map.svelte.ts';
+  import { languageNetworkOpen } from '../../lib/state/language-network.svelte.ts';
   import { keyedSurface } from '../../features/stage/stage-keys.ts';
   import type { ColoredNetworks } from '../../features/stage/stage-keys.ts';
   import StageKeys from '../../features/stage/StageKeys.svelte';
@@ -46,9 +47,14 @@
   import { casesKey } from '../../lib/core/panels/stroke-cases.ts';
   import { lobeRows } from '../../lib/core/catalog/lobes.ts';
   import { lobeKeyRows } from '../../lib/core/panels/navigator.ts';
+  import type { View } from '../../lib/state/view.svelte.ts';
 
   /** `children` is where I3b mounts the stage status, before and after the engine. */
   let { children }: { children?: Snippet } = $props();
+
+  /** A Circuits map is open in front: it draws its own colours over tissue. */
+  const circuitMapOpen = (view: Pick<View, 'explorer' | 'lesson'>) =>
+    visualFieldMapOpen(view) || bodyMapOpen(view) || languageNetworkOpen(view);
 
   // main.ts always mounts the shell with the app; the shell's own tests mount it bare (H1a).
   const app = hasContext(APP) ? getApp() : null;
@@ -248,9 +254,8 @@
         lang: view.lang,
         anatomy: manifest.anatomy,
         atlas: view.atlas,
-        // The tract reference and the visual field map draw their own colours, not the masthead's.
-        surfaceColor:
-          reference || visualFieldMapOpen(view) || bodyMapOpen(view) ? 'tissue' : view.surfaceColor,
+        // The tract reference and the circuit maps draw their own colours, not the masthead's.
+        surfaceColor: reference || circuitMapOpen(view) ? 'tissue' : view.surfaceColor,
         detail: view.detail,
         offersDetail: manifest.detail_levels.length > 1,
         view: view.view as ViewName,
@@ -569,7 +574,7 @@
         exploded: current.exploded,
         tractReference,
         lessonOpen: current.explorer === 'circuits' && Boolean(current.lesson.circuit),
-        mapOpen: visualFieldMapOpen(current) || bodyMapOpen(current),
+        mapOpen: circuitMapOpen(current),
         focused: current.focused,
         painted:
           current.explorer === 'functions' ||
@@ -626,9 +631,7 @@
       media={app.media}
       lang={current.lang}
       status={current.status}
-      surfaceColor={tractReference || visualFieldMapOpen(current) || bodyMapOpen(current)
-        ? 'tissue'
-        : keyedSurface(current)}
+      surfaceColor={tractReference || circuitMapOpen(current) ? 'tissue' : keyedSurface(current)}
       atlas={current.atlas}
       networks={(model.manifest.networks as ColoredNetworks | undefined) ?? null}
       networks17={model.manifest.networks_17 ?? null}

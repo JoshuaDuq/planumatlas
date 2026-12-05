@@ -35,7 +35,10 @@
   } = $props();
   const map = $derived(model.map);
   const bodyMap = $derived(model.bodyMap);
-  const mapsOffered = $derived(Number(map.available) + Number(bodyMap.available));
+  const languageNetwork = $derived(model.languageNetwork);
+  const mapsOffered = $derived(
+    Number(map.available) + Number(bodyMap.available) + Number(languageNetwork.available),
+  );
 
   const uid = $props.id();
   const lang = $derived(model.lang);
@@ -43,6 +46,7 @@
   const navigator = $derived(t(lang, 'navigator'));
   const maps = $derived(t(lang, 'visualField'));
   const body = $derived(t(lang, 'bodyMap'));
+  const language = $derived(t(lang, 'languageNetwork'));
   let query = $state('');
   const words = $derived(query.trim());
   const circuits = $derived(words ? circuitsMatching(model.circuits, words, lang) : model.circuits);
@@ -149,6 +153,25 @@
                 <span class="text">
                   <span class="row-name">{body.name}</span>
                   <span class="route">{body.summary}</span>
+                </span>
+                <span class="chevron" aria-hidden="true"></span>
+              </button>
+            </li>
+          {/if}
+          {#if languageNetwork.available}
+            <li>
+              <button
+                type="button"
+                class="circuit-choice"
+                data-map="language-network"
+                aria-current={languageNetwork.open ? 'true' : undefined}
+                aria-disabled={model.busy ? 'true' : undefined}
+                data-selected={String(languageNetwork.open)}
+                onclick={() => void model.openLanguageNetwork()}
+              >
+                <span class="text">
+                  <span class="row-name">{language.name}</span>
+                  <span class="route">{language.summary}</span>
                 </span>
                 <span class="chevron" aria-hidden="true"></span>
               </button>

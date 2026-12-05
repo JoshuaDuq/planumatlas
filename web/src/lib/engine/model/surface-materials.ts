@@ -2,8 +2,12 @@ import { BufferAttribute, Color, Matrix4, Mesh, Plane, Vector3 } from 'three';
 import type { BufferGeometry, DataTexture, IUniform, Material, MeshStandardMaterial } from 'three';
 import type { Region } from '../../types/index.ts';
 import { createAnatomicalMaterial, greyed, stageLegible } from '../render/materials.ts';
-import type { BodyMapShared, SurfacePalettes, VisualFieldUniforms } from '../render/materials.ts';
-import { BODY_PART_COLORS } from '../../core/learning/body-map.ts';
+import type {
+  CircuitMapKind,
+  CircuitMapShared,
+  SurfacePalettes,
+  VisualFieldUniforms,
+} from '../render/materials.ts';
 import { checkTerritories, networkPalette, paletteTexture } from '../render/network-colors.ts';
 import {
   FEATHER_ITEM_SIZE,
@@ -60,6 +64,7 @@ export class SurfaceMaterials {
   private bordersPatch: ((material: Material) => void) | null = null;
   /** The network and territory colours each cortical vertex looks up by its index. */
   private readonly palettes: SurfacePalettes;
+  private readonly circuitMapPalettes = new Map<CircuitMapKind, DataTexture>();
   private readonly manifest: AtlasManifest;
   private readonly regions: ReadonlyMap<string, Region>;
 
@@ -86,25 +91,34 @@ export class SurfaceMaterials {
         : null,
       thickness: manifest.cortical_thickness ? { value: null } : null,
       network17: manifest.networks_17 ? networkPalette(manifest.networks_17) : null,
-      bodyMap: manifest.body_map
-        ? {
-            bodyMapMix: { value: 0 },
-            bodyMapPart: { value: 0 },
-            bodyMapPalette: { value: paletteTexture(BODY_PART_COLORS) },
-            // The grey the reader's map draws the cortex in (`user-map.ts`).
-            bodyMapBase: {
-              value: new Vector3().setFromColor(
-                greyed(new Color(manifest.appearance.tissue.cortex)),
-              ),
-            },
-          }
-        : null,
+      circuitMap:
+        manifest.body_map || manifest.language_network
+          ? {
+              circuitMapMix: { value: 0 },
+              circuitMapPart: { value: 0 },
+              // The drawn map's (`useCircuitMapPalette`).
+              circuitMapPalette: { value: null },
+              // The grey the reader's map draws the cortex in (`user-map.ts`).
+              circuitMapBase: {
+                value: new Vector3().setFromColor(
+                  greyed(new Color(manifest.appearance.tissue.cortex)),
+                ),
+              },
+            }
+          : null,
     };
   }
 
-  /** The body map's shared uniforms; null without a body map. */
-  get bodyMap(): BodyMapShared | null {
-    return this.palettes.bodyMap;
+  /** The circuit maps' shared uniforms; null without a body map or language network. */
+  get circuitMap(): CircuitMapShared | null {
+    return this.palettes.circuitMap;
+  }
+
+  /** Draw `map`'s colours through the circuit map's shared palette, made by `make` the first time. */
+  useCircuitMapPalette(map: CircuitMapKind, make: () => DataTexture): void {
+    let palette = this.circuitMapPalettes.get(map);
+    if (!palette) this.circuitMapPalettes.set(map, (palette = make()));
+    this.palettes.circuitMap!.circuitMapPalette.value = palette;
   }
 
   /** The shared thickness palette, empty until the first atlas's thickness downloads; null unpublished. */
@@ -257,7 +271,7 @@ export class SurfaceMaterials {
     this.palettes.territory?.dispose();
     this.palettes.thickness?.value?.dispose();
     this.palettes.network17?.dispose();
-    this.palettes.bodyMap?.bodyMapPalette.value?.dispose();
+    for (const palette of this.circuitMapPalettes.values()) palette.dispose();
   }
 
   /** Exposed white matter carries no region of its own; it reads the white matter inside it. */

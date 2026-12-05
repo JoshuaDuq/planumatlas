@@ -24,6 +24,7 @@ from .layers import (
     functional_regions,
     julich_probabilities,
     landing,
+    language_network,
     network_matrix,
     networks,
     networks_17,
@@ -385,6 +386,14 @@ LAYERS = (
         export=lambda run: body_map.export(run.config, run.regions),
         limitations=lambda config: body_map.limitations(),
         validate=lambda check: body_map.validate(check.config, check.manifest),
+    ),
+    Layer(
+        "language_network",
+        published=language_network.is_declared,
+        inputs=language_network.inputs,
+        export=lambda run: language_network.export(run.config, run.regions),
+        limitations=lambda config: language_network.limitations(),
+        validate=lambda check: language_network.validate(check.config, check.manifest),
     ),
     Layer(
         "atlas_borders",

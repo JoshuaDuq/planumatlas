@@ -80,8 +80,8 @@ export interface AnatomicalUserData {
   sulcMix: IUniform<number> | null;
   /** By map slot: true once this mesh carries that map per vertex (its half of `_user_map`). */
   userMapReady: readonly [IUniform<boolean>, IUniform<boolean>];
-  /** This mesh's body-map codes, as `thickness` holds its thickness; null without a body map. */
-  bodyMap: BodyMapUniforms | null;
+  /** This mesh's circuit-map bytes, as `thickness` holds its thickness; null without a circuit map. */
+  circuitMap: CircuitMapUniforms | null;
 }
 
 /**
@@ -102,23 +102,29 @@ export interface Network17Uniforms {
   network17Ready: IUniform<boolean>;
 }
 
-/** A mesh's body-map codes (0 none, then foot, hand, tongue), read by vertex index as thickness is. */
-export interface BodyMapUniforms {
-  bodyMapCodes: IUniform<DataTexture | null>;
-  bodyMapWidth: IUniform<number>;
-  bodyMapReady: IUniform<boolean>;
+/** The maps the cortex draws through one slot, one at a time: Circuits › Maps' body map and language network. */
+export type CircuitMapKind = 'body' | 'language';
+
+/**
+ * A mesh's bytes of the circuit map drawn, read by vertex index as thickness is: the body map's codes (0
+ * none, then foot, hand, tongue) or the language network's round(255 · share).
+ */
+export interface CircuitMapUniforms {
+  circuitMapCodes: IUniform<DataTexture | null>;
+  circuitMapWidth: IUniform<number>;
+  circuitMapReady: IUniform<boolean>;
 }
 
-/** The body map's uniforms, one set shared by every cortical material of an anatomy. */
-export interface BodyMapShared {
+/** The circuit map's uniforms, one set shared by every cortical material of an anatomy. */
+export interface CircuitMapShared {
   /** 1 while the map replaces the cortex's colours. */
-  bodyMapMix: IUniform<number>;
-  /** The one part drawn, by its code; 0 draws every part. */
-  bodyMapPart: IUniform<number>;
-  /** Each part's colour by its code, texel 0 none. */
-  bodyMapPalette: IUniform<DataTexture | null>;
+  circuitMapMix: IUniform<number>;
+  /** The one code drawn, a body part's; 0 draws every code. */
+  circuitMapPart: IUniform<number>;
+  /** The drawn map's colour by code, texel 0 none; a texel of alpha 0 leaves the grey. */
+  circuitMapPalette: IUniform<DataTexture | null>;
   /** The grey the cortex off the map takes, linear. */
-  bodyMapBase: IUniform<Vector3>;
+  circuitMapBase: IUniform<Vector3>;
 }
 
 /**
@@ -135,7 +141,7 @@ export interface SurfacePalettes {
   thickness: IUniform<DataTexture | null> | null;
   /** Yeo's 17 networks' colours, one texel per number; their bytes come a file per atlas, as thickness does. */
   network17: DataTexture | null;
-  bodyMap: BodyMapShared | null;
+  circuitMap: CircuitMapShared | null;
 }
 
 /** The visual-field map's uniforms, one set shared by every cortical material of an anatomy. */
@@ -297,7 +303,7 @@ function addFoldShading(
   territoryPalette: DataTexture | null,
   thicknessPalette: IUniform<DataTexture | null> | null,
   network17Palette: DataTexture | null,
-  bodyMap: BodyMapShared | null,
+  circuitMap: CircuitMapShared | null,
   visual: VisualFieldUniforms | null,
   userMap: UserMapUniforms,
 ): void {
@@ -305,10 +311,10 @@ function addFoldShading(
   const withTerritories = territoryPalette !== null;
   const withThickness = thicknessPalette !== null;
   const withNetwork17 = network17Palette !== null;
-  const withBodyMap = bodyMap !== null;
-  // Thickness, the 17 networks and the body map pass their colour through one varying: one of them is
-  // drawn at a time, and the map over tissue grey.
-  const withCodes = withThickness || withNetwork17 || withBodyMap;
+  const withCircuitMap = circuitMap !== null;
+  // Thickness, the 17 networks and the circuit maps pass their colour through one varying: one of them is
+  // drawn at a time, and a circuit map over tissue grey.
+  const withCodes = withThickness || withNetwork17 || withCircuitMap;
   const extent = sulcExtent(ranges);
   const withSulc = extent !== null;
   const variation = { value: intensity.surface_strength };
@@ -327,10 +333,10 @@ function addFoldShading(
     network17Width: { value: 1 },
     network17Ready: { value: false },
   };
-  const bodyCodes: BodyMapUniforms = {
-    bodyMapCodes: { value: null },
-    bodyMapWidth: { value: 1 },
-    bodyMapReady: { value: false },
+  const mapCodes: CircuitMapUniforms = {
+    circuitMapCodes: { value: null },
+    circuitMapWidth: { value: 1 },
+    circuitMapReady: { value: false },
   };
   const userData: AnatomicalUserData = {
     tissueVariation: variation,
@@ -342,7 +348,7 @@ function addFoldShading(
     network17: withNetwork17 ? network17 : null,
     sulcMix: withSulc ? sulcMix : null,
     userMapReady: [{ value: false }, { value: false }],
-    bodyMap: withBodyMap ? bodyCodes : null,
+    circuitMap: withCircuitMap ? mapCodes : null,
   };
   Object.assign(material.userData, userData);
   const painted = addUserMapPainted(material);
@@ -366,7 +372,7 @@ function addFoldShading(
       shader.uniforms.network17Palette = { value: network17Palette };
       Object.assign(shader.uniforms, network17);
     }
-    if (withBodyMap) Object.assign(shader.uniforms, bodyMap, bodyCodes);
+    if (withCircuitMap) Object.assign(shader.uniforms, circuitMap, mapCodes);
     if (withSulc) {
       shader.uniforms.sulcMix = sulcMix;
       shader.uniforms.sulcExtent = { value: extent };
@@ -411,7 +417,7 @@ ${withTerritories ? 'attribute float _territory;\nuniform highp sampler2D territ
 ${withCodes ? 'varying vec4 vCodeColor;' : ''}
 ${withThickness ? 'uniform highp sampler2D thicknessPalette;\nuniform highp sampler2D thicknessCodes;\nuniform int thicknessWidth;\nuniform bool thicknessReady;' : ''}
 ${withNetwork17 ? NETWORK_17_VERTEX_DECLARATIONS : ''}
-${withBodyMap ? BODY_MAP_VERTEX_DECLARATIONS : ''}
+${withCircuitMap ? CIRCUIT_MAP_VERTEX_DECLARATIONS : ''}
 ${visual ? visualVertexDeclarations(visual.visualAreaClass.value.length) : ''}
 ${shader.vertexShader}`.replace(
       '#include <begin_vertex>',
@@ -430,7 +436,7 @@ ${withTerritories ? 'vTerritoryColor = texelFetch(territoryPalette, ivec2(int(_t
 ${withCodes ? 'vCodeColor = vec4(0.0);' : ''}
 ${withThickness ? THICKNESS_VERTEX : ''}
 ${withNetwork17 ? NETWORK_17_VERTEX : ''}
-${withBodyMap ? BODY_MAP_VERTEX : ''}
+${withCircuitMap ? CIRCUIT_MAP_VERTEX : ''}
 ${visual ? VISUAL_VERTEX : ''}`,
     );
     shader.fragmentShader = `varying float vSulcalDepth;
@@ -451,7 +457,7 @@ ${withTerritories ? 'varying vec4 vTerritoryColor;\nuniform float territoryMix;'
 ${withCodes ? 'varying vec4 vCodeColor;' : ''}
 ${withThickness ? 'uniform float thicknessMix;' : ''}
 ${withNetwork17 ? 'uniform float network17Mix;' : ''}
-${withBodyMap ? 'uniform float bodyMapMix;\nuniform vec3 bodyMapBase;' : ''}
+${withCircuitMap ? 'uniform float circuitMapMix;\nuniform vec3 circuitMapBase;' : ''}
 ${withSulc ? `uniform float sulcMix;\nuniform float sulcExtent;\nuniform vec3 sulcRamp[${SULC_RAMP.length}];` : ''}
 ${visual ? VISUAL_FRAGMENT_DECLARATIONS : ''}
 ${shader.fragmentShader}`
@@ -493,7 +499,7 @@ ${shader.fragmentShader}`
       }
       ${withSulc ? SULC_FRAGMENT : ''}
       ${visual ? VISUAL_FRAGMENT : ''}
-      ${withBodyMap ? BODY_MAP_FRAGMENT : ''}
+      ${withCircuitMap ? CIRCUIT_MAP_FRAGMENT : ''}
       ${USER_MAP_FRAGMENT}
       float intensity = clamp((vT1 - t1Range.x) / (t1Range.y - t1Range.x), 0.0, 1.0);
       diffuseColor.rgb *= 1.0 + tissueVariation * (2.0 * intensity - 1.0);
@@ -512,7 +518,7 @@ ${shader.fragmentShader}`
       .replace('#include <tonemapping_fragment>', USER_MAP_OVER_SCAN);
   };
   material.customProgramCacheKey = () =>
-    `source-tissue-relief-v7${withNetworks ? '-network' : ''}${withTerritories ? '-territory' : ''}${withThickness ? '-thickness' : ''}${withNetwork17 ? '-network17' : ''}${withBodyMap ? '-body' : ''}${withSulc ? '-sulc' : ''}${visual ? '-visual' : ''}`;
+    `source-tissue-relief-v7${withNetworks ? '-network' : ''}${withTerritories ? '-territory' : ''}${withThickness ? '-thickness' : ''}${withNetwork17 ? '-network17' : ''}${withCircuitMap ? '-circuit-map' : ''}${withSulc ? '-sulc' : ''}${visual ? '-visual' : ''}`;
 }
 
 /**
@@ -580,32 +586,32 @@ const NETWORK_17_VERTEX = `if (network17Mix > 0.5) {
   vCodeColor = texelFetch(network17Palette, ivec2(int(network17Code + 0.5), 0), 0);
 }`;
 
-const BODY_MAP_VERTEX_DECLARATIONS = `uniform highp sampler2D bodyMapPalette;
-uniform highp sampler2D bodyMapCodes;
-uniform int bodyMapWidth;
-uniform bool bodyMapReady;
-uniform float bodyMapMix;
-uniform int bodyMapPart;`;
+const CIRCUIT_MAP_VERTEX_DECLARATIONS = `uniform highp sampler2D circuitMapPalette;
+uniform highp sampler2D circuitMapCodes;
+uniform int circuitMapWidth;
+uniform bool circuitMapReady;
+uniform float circuitMapMix;
+uniform int circuitMapPart;`;
 
 /*
- * Premultiplied, so a triangle between a part and the cortex off the map blends the part's colour into
- * the grey rather than through the unassigned texel's.
+ * Premultiplied, so a triangle between a coloured vertex and the cortex off the map blends the colour
+ * into the grey rather than through the uncoloured texel's.
  */
-const BODY_MAP_VERTEX = `if (bodyMapMix > 0.5) {
-  int bodyCode = bodyMapReady
-    ? int(texelFetch(bodyMapCodes, ivec2(gl_VertexID % bodyMapWidth, gl_VertexID / bodyMapWidth), 0).r * 255.0 + 0.5)
+const CIRCUIT_MAP_VERTEX = `if (circuitMapMix > 0.5) {
+  int mapCode = circuitMapReady
+    ? int(texelFetch(circuitMapCodes, ivec2(gl_VertexID % circuitMapWidth, gl_VertexID / circuitMapWidth), 0).r * 255.0 + 0.5)
     : 0;
-  vec4 bodyColor = bodyCode > 0 && (bodyMapPart == 0 || bodyMapPart == bodyCode)
-    ? texelFetch(bodyMapPalette, ivec2(bodyCode, 0), 0)
+  vec4 mapColor = mapCode > 0 && (circuitMapPart == 0 || circuitMapPart == mapCode)
+    ? texelFetch(circuitMapPalette, ivec2(mapCode, 0), 0)
     : vec4(0.0);
-  vCodeColor = vec4(bodyColor.rgb * bodyColor.a, bodyColor.a);
+  vCodeColor = vec4(mapColor.rgb * mapColor.a, mapColor.a);
 }`;
 
-const BODY_MAP_FRAGMENT = `
-      if (bodyMapMix > 0.5) {
+const CIRCUIT_MAP_FRAGMENT = `
+      if (circuitMapMix > 0.5) {
         diffuseColor.rgb = vCodeColor.a > 0.0
-          ? mix(bodyMapBase, vCodeColor.rgb / vCodeColor.a, vCodeColor.a)
-          : bodyMapBase;
+          ? mix(circuitMapBase, vCodeColor.rgb / vCodeColor.a, vCodeColor.a)
+          : circuitMapBase;
       }`;
 
 /**
@@ -758,7 +764,7 @@ export function createAnatomicalMaterial(
     territory: null,
     thickness: null,
     network17: null,
-    bodyMap: null,
+    circuitMap: null,
   },
 ): MeshPhysicalMaterial {
   const material = new MeshPhysicalMaterial();
@@ -807,7 +813,7 @@ export function createAnatomicalMaterial(
       palettes.thickness,
       // As thickness: each atlas's 17 networks are attached once they download.
       palettes.network17,
-      palettes.bodyMap,
+      palettes.circuitMap,
       visual,
       userMap,
     );

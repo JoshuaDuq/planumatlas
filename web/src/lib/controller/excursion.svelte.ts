@@ -700,7 +700,7 @@ export function createExcursions(
     lessonLandmark: lessons.lessonLandmark,
     openCircuit: lessons.openCircuit,
     openMap: lessons.openMap,
-    openBodyMap: lessons.openBodyMap,
+    openCortexMap: lessons.openCortexMap,
     showMapScene: lessons.showMapScene,
     openLessonLandmark: lessons.openLandmarkOf,
     openLessonStep: lessons.openStep,

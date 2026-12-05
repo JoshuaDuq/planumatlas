@@ -145,3 +145,17 @@ test('BODY-04 the body map opens in place of a lesson without a dot; only the vi
   });
   assert.throws(() => session.moveDot({ x: 1, y: 1, radius: 1 }), /No visual-field map is open/);
 });
+
+test('LANG-05 the language network opens in place of a lesson without a dot', () => {
+  const session = createCircuitSession(catalog);
+  assert.throws(() => session.openMap('language-network', { x: 1, y: 1, radius: 1 }), /has no dot/);
+  session.start('vision');
+  session.openMap('language-network');
+  assert.deepEqual(session.snapshot(), {
+    circuit: null,
+    step: 0,
+    visited: [],
+    route: false,
+    map: 'language-network',
+  });
+});

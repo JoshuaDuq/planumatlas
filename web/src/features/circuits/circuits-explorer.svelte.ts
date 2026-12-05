@@ -17,6 +17,7 @@ import { scrollToTop } from '../../lib/ui/scroll.ts';
 import { relatedLandmarks } from './circuits-view.ts';
 import type { VisualFieldExplorer } from './visual-field-explorer.svelte.ts';
 import type { BodyMapExplorer } from './body-map-explorer.svelte.ts';
+import type { LanguageNetworkExplorer } from './language-network-explorer.svelte.ts';
 
 export interface CircuitExplorerDeps {
   view: Pick<ViewStore, 'current'>;
@@ -41,10 +42,12 @@ export interface CircuitExplorerDeps {
   map: VisualFieldExplorer;
   /** The body map, the tab's second map. */
   bodyMap: BodyMapExplorer;
+  /** The language network, its third. */
+  languageNetwork: LanguageNetworkExplorer;
 }
 
 /** What the reader is told could not be done: `failureNotice`'s operation. */
-type Operation = 'landmark' | 'route' | 'mri' | 'map' | 'bodyMap';
+type Operation = 'landmark' | 'route' | 'mri' | 'map' | 'bodyMap' | 'languageNetwork';
 export type Direction = 'previous' | 'next';
 
 /** The first of `catalogs` that publishes bundle `id`, and the bundle. */
@@ -151,6 +154,7 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
   return {
     map: deps.map,
     bodyMap: deps.bodyMap,
+    languageNetwork: deps.languageNetwork,
     get lang() {
       return view.current.lang;
     },
@@ -269,6 +273,8 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
     openMap: () => run(() => deps.map.openMap(), 'map'),
     /** The body map opens in place of a lesson, under the same runner. */
     openBodyMap: () => run(() => deps.bodyMap.openMap(), 'bodyMap'),
+    /** The language network opens in place of a lesson, under the same runner. */
+    openLanguageNetwork: () => run(() => deps.languageNetwork.openMap(), 'languageNetwork'),
     /** The open lesson goes back to its whole route, from its first landmark's Previous. */
     openRoute: () => run(() => excursions.openLessonRoute(), 'route', { direction: 'previous' }),
     /** A lesson opens on one of its landmarks, from the lessons a region takes part in. */

@@ -29,7 +29,7 @@ def is_cortical_area(name):
 LAYERS = ("networks", "networks_17", "nextbrain", "cerebellar_lobules", "white_matter", "spinal_cord",
           "neurosynth_terms", "arterial_territories", "cerebellar_functions", "coordinate_spaces",
           "striatal_networks", "retinotopy", "stroke_cases", "arousal_nuclei", "cortical_thickness",
-          "network_matrix", "body_map", "atlas_borders", "julich_probabilities")
+          "network_matrix", "body_map", "language_network", "atlas_borders", "julich_probabilities")
 
 
 def resolve_config(document):

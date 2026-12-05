@@ -28,7 +28,7 @@
 
 `brain_model/layers/body_map.py` reads each map at every `fsaverage` vertex's MNI152 coordinate, linearly interpolated, and gives each vertex of the brain the values of its nearest `fsaverage` vertex on the registered spheres. On the strip, a vertex takes the movement whose z is largest among the opposite foot, the opposite hand and the tongue, where that z reaches 11.02, a medium effect (Cohen's d 0.5) over 486 people; every other vertex is 0. A vertex that the parcel borders add takes the part that carries the most weight among the source vertices it is made from, and 0 on a tie. Areas are measured on the mid-thickness surface.
 
-In the viewer the shown atlas's file downloads when the map first opens, under 10 kB compressed for one atlas, and again for another atlas chosen while it is open. Each mesh reads its bytes from a small texture by vertex index (`gl_VertexID`), as cortical thickness does, so the map adds no vertex attribute to the cortex.
+In the viewer the shown atlas's file downloads when the map first opens, under 10 kB compressed for one atlas, and again for another atlas chosen while it is open. Each mesh reads its bytes from a small texture by vertex index (`gl_VertexID`), as cortical thickness does, so the map adds no vertex attribute to the cortex. The [language network](language-network.md) uses the same slot: opening one map clears the other at once.
 
 ## Display
 
@@ -54,7 +54,7 @@ The map is a group average of 486 other adults, carried onto each brain through 
 ## Code availability
 
 Code
-: [`brain_model/layers/body_map.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/layers/body_map.py), [`scripts/fetch_body_map.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/fetch_body_map.py), [`web/src/lib/engine/model/body-map.ts`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/lib/engine/model/body-map.ts), [`web/src/features/circuits/BodyMap.svelte`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/features/circuits/BodyMap.svelte)
+: [`brain_model/layers/body_map.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/layers/body_map.py), [`scripts/fetch_body_map.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/fetch_body_map.py), [`web/src/lib/engine/model/body-map.ts`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/lib/engine/model/body-map.ts), [`web/src/lib/engine/model/circuit-maps.ts`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/lib/engine/model/circuit-maps.ts), [`web/src/features/circuits/BodyMap.svelte`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/features/circuits/BodyMap.svelte)
 
 Configuration
 : [`config/body-map.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/config/body-map.yaml); `body_map` in an anatomy's `layers` in [`config/model.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/config/model.yaml)

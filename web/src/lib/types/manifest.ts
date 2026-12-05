@@ -140,6 +140,7 @@ export interface Manifest {
   cortical_layers?: ManifestFile & Record<string, unknown>;
   cortical_thickness?: CorticalThickness;
   body_map?: BodyMap;
+  language_network?: LanguageNetwork;
   atlas_borders?: AtlasBorders;
   stroke_cases?: StrokeCasesRecord;
   volumes?: ManifestFile;
@@ -318,6 +319,31 @@ export interface BodyMap {
   people: number;
   floor: { d: number; z: number };
   hemispheres: Record<'left' | 'right', BodyMapHemisphere>;
+  validation: Record<string, unknown>;
+}
+
+/**
+ * `manifest.language_network`: LanA, the share of `people` whose language network includes each vertex,
+ * a byte per vertex of each atlas's cortex in the published regions' order, round(`levels` · share).
+ */
+export interface LanguageNetwork {
+  label: string;
+  source: string;
+  dataset: string;
+  citations: string[];
+  license: string;
+  method: string;
+  people: number;
+  files: Record<string, { file: string; vertex_count: number }>;
+  levels: number;
+  /** Drawn from the first share up, red there to yellow at the second. */
+  display: [number, number];
+  hemispheres: Record<
+    'left' | 'right',
+    { share_at_least: Record<'0.1' | '0.25' | '0.5', number>; maximum: number }
+  >;
+  /** The left hemisphere's part of the share summed over cortex area. */
+  left_share: number;
   validation: Record<string, unknown>;
 }
 

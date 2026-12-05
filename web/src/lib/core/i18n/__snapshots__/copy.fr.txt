@@ -136,7 +136,8 @@
    "route": "Ouverture du trajet complet…",
    "mri": "Ouverture de l’IRM liée…",
    "map": "Ouverture de la carte du champ visuel…",
-   "bodyMap": "Ouverture de la carte du corps…"
+   "bodyMap": "Ouverture de la carte du corps…",
+   "languageNetwork": "Ouverture du réseau du langage…"
   },
   "mriNote": "À l’ouverture de l’IRM liée, le réticule se trouve dans le repère, près de son centroïde. Les étiquettes IRM peuvent utiliser un autre atlas.",
   "streamlines": [
@@ -896,6 +897,7 @@
    "guide": "Impossible de lancer la visite.",
    "snapshotSize": "Impossible d’enregistrer l’image à cette taille<NNBSP>: elle dépasserait ce que cet appareil peut dessiner. Choisissez une taille plus petite ou réduisez la fenêtre.",
    "bodyMap": "Impossible d’afficher la carte du corps.",
+   "languageNetwork": "Impossible d’afficher le réseau du langage.",
    "route": "Impossible d’ouvrir le trajet complet.",
    "provenance": "Impossible d’ouvrir la provenance.",
    "agreement": "Impossible d’afficher l’accord des segmentations sur l’IRM liée."
@@ -1042,7 +1044,8 @@
    "tracts": "Faisceaux",
    "strokeCases": "Cas d’AVC",
    "visualField": "Carte du champ visuel",
-   "bodyMap": "Carte du corps"
+   "bodyMap": "Carte du corps",
+   "languageNetwork": "Réseau du langage"
   },
   "acknowledgement": "Remerciements",
   "copyReferences": "Copier en texte",
@@ -2866,6 +2869,10 @@
   "name": "Carte du corps",
   "summary": "Pied, main, langue ↔ bande centrale, moyenne de groupe"
  },
+ "languageNetwork": {
+  "name": "Réseau du langage",
+  "summary": "Aires frontales et temporales du langage, chevauchement de groupe"
+ },
  "workspace": {
   "modes": {
    "anatomy": "Anatomie",
@@ -3336,6 +3343,77 @@
   "task": "Barch et al. 2013, la batterie de tâches du HCP",
   "project": "Van Essen et al. 2013, le Human Connectome Project",
   "registration": "Wu et al. 2018, recalage du MNI vers la surface"
+ },
+ "languageNetworkPanel": {
+  "intro": [
+   "[0] → \"La part de 0 personnes dont les aires du langage comprennent chaque point du cortex. Chaque personne a lu ou entendu des phrases, et le dixième du cortex qui y répondait le plus, face à un contrôle dépourvu de sens, a tenu lieu de ses aires du langage.\"",
+   "[1] → \"La part de 1 personnes dont les aires du langage comprennent chaque point du cortex. Chaque personne a lu ou entendu des phrases, et le dixième du cortex qui y répondait le plus, face à un contrôle dépourvu de sens, a tenu lieu de ses aires du langage.\"",
+   "[2] → \"La part de 2 personnes dont les aires du langage comprennent chaque point du cortex. Chaque personne a lu ou entendu des phrases, et le dixième du cortex qui y répondait le plus, face à un contrôle dépourvu de sens, a tenu lieu de ses aires du langage.\"",
+   "[183] → \"La part de 183 personnes dont les aires du langage comprennent chaque point du cortex. Chaque personne a lu ou entendu des phrases, et le dixième du cortex qui y répondait le plus, face à un contrôle dépourvu de sens, a tenu lieu de ses aires du langage.\"",
+   "[12345] → \"La part de 12<NNBSP>345 personnes dont les aires du langage comprennent chaque point du cortex. Chaque personne a lu ou entendu des phrases, et le dixième du cortex qui y répondait le plus, face à un contrôle dépourvu de sens, a tenu lieu de ses aires du langage.\""
+  ],
+  "key": "Part des personnes",
+  "range": [
+   "[0,1] → \"De 0<NNBSP>% à 100<NNBSP>% ou plus\"",
+   "[1,2] → \"De 100<NNBSP>% à 200<NNBSP>% ou plus\"",
+   "[2,183] → \"De 200<NNBSP>% à 18300<NNBSP>% ou plus\"",
+   "[183,12345] → \"De 18300<NNBSP>% à 1234500<NNBSP>% ou plus\"",
+   "[12345,0] → \"De 1234500<NNBSP>% à 0<NNBSP>% ou plus\""
+  ],
+  "under": [
+   "[0] → \"Moins de 0<NNBSP>%\"",
+   "[1] → \"Moins de 100<NNBSP>%\"",
+   "[2] → \"Moins de 200<NNBSP>%\"",
+   "[183] → \"Moins de 18300<NNBSP>%\"",
+   "[12345] → \"Moins de 1234500<NNBSP>%\""
+  ],
+  "table": "Cortex couvert par le réseau",
+  "shareColumn": "Part des personnes",
+  "side": [
+   "[\"Alpha\"] → \"Hémisphère droit\"",
+   "[\"\"] → \"Hémisphère droit\""
+  ],
+  "atLeast": [
+   "[0] → \"0<NNBSP>% ou plus\"",
+   "[1] → \"100<NNBSP>% ou plus\"",
+   "[2] → \"200<NNBSP>% ou plus\"",
+   "[183] → \"18300<NNBSP>% ou plus\"",
+   "[12345] → \"1234500<NNBSP>% ou plus\""
+  ],
+  "percent": [
+   "[0] → \"0<NNBSP>%\"",
+   "[1] → \"100<NNBSP>%\"",
+   "[2] → \"200<NNBSP>%\"",
+   "[183] → \"18300<NNBSP>%\"",
+   "[12345] → \"1234500<NNBSP>%\""
+  ],
+  "left": [
+   "[0] → \"L’hémisphère gauche porte 0<NNBSP>% du chevauchement additionné sur le cortex.\"",
+   "[1] → \"L’hémisphère gauche porte 100<NNBSP>% du chevauchement additionné sur le cortex.\"",
+   "[2] → \"L’hémisphère gauche porte 200<NNBSP>% du chevauchement additionné sur le cortex.\"",
+   "[183] → \"L’hémisphère gauche porte 18300<NNBSP>% du chevauchement additionné sur le cortex.\"",
+   "[12345] → \"L’hémisphère gauche porte 1234500<NNBSP>% du chevauchement additionné sur le cortex.\""
+  ],
+  "maximum": [
+   "[0,1] → \"La part la plus élevée est de 0<NNBSP>% à gauche et de 100<NNBSP>% à droite.\"",
+   "[1,2] → \"La part la plus élevée est de 100<NNBSP>% à gauche et de 200<NNBSP>% à droite.\"",
+   "[2,183] → \"La part la plus élevée est de 200<NNBSP>% à gauche et de 18300<NNBSP>% à droite.\"",
+   "[183,12345] → \"La part la plus élevée est de 18300<NNBSP>% à gauche et de 1234500<NNBSP>% à droite.\"",
+   "[12345,0] → \"La part la plus élevée est de 1234500<NNBSP>% à gauche et de 0<NNBSP>% à droite.\""
+  ],
+  "limits": "Ce que la carte laisse de côté",
+  "group": [
+   "[0] → \"Un chevauchement de groupe de 0 autres personnes, porté sur ce cerveau par ses plissements<NNBSP>: ce ne sont pas les aires du langage de ce cerveau.\"",
+   "[1] → \"Un chevauchement de groupe de 1 autres personnes, porté sur ce cerveau par ses plissements<NNBSP>: ce ne sont pas les aires du langage de ce cerveau.\"",
+   "[2] → \"Un chevauchement de groupe de 2 autres personnes, porté sur ce cerveau par ses plissements<NNBSP>: ce ne sont pas les aires du langage de ce cerveau.\"",
+   "[183] → \"Un chevauchement de groupe de 183 autres personnes, porté sur ce cerveau par ses plissements<NNBSP>: ce ne sont pas les aires du langage de ce cerveau.\"",
+   "[12345] → \"Un chevauchement de groupe de 12<NNBSP>345 autres personnes, porté sur ce cerveau par ses plissements<NNBSP>: ce ne sont pas les aires du langage de ce cerveau.\""
+  ],
+  "comprehension": "Le contraste fait ressortir la compréhension et la production du langage de haut niveau. Entendre les sons de la parole et bouger la bouche pour parler en sortent en grande partie.",
+  "individual": "Les aires du langage varient d’une personne à l’autre. Les auteurs de l’atlas conseillent un localisateur individuel partout où l’on peut en faire passer un.",
+  "sources": "Sources",
+  "dataset": "Atlas LanA, version de surface (figshare)",
+  "paper": "Lipkin et al. 2022, l’atlas LanA"
  },
  "julichProbabilities": {
   "heading": "À la coordonnée elle-même",

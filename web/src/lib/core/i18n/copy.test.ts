@@ -3,14 +3,15 @@ import * as bodyMapPanel from './areas/bodyMapPanel.ts';
 import * as guide from './areas/guide.ts';
 import * as info from './areas/info.ts';
 import * as julichProbabilities from './areas/julichProbabilities.ts';
+import * as languageNetworkPanel from './areas/languageNetworkPanel.ts';
 import * as networkMatrix from './areas/networkMatrix.ts';
 import * as mpr from './areas/mpr.ts';
 import * as serial from './areas/serial.ts';
 import * as template from './areas/template.ts';
 import { TRANSLATIONS } from './index.ts';
 
-// The tour's, the template's, the Linked MRI's, About this data's, the network matrix's, the body map panel's and a
-// coordinate's Julich-Brain probabilities' wording load on demand, but are approved as the rest is.
+// The tour's, the template's, the Linked MRI's, About this data's, the network matrix's, the body map and language
+// network panels' and a coordinate's Julich-Brain probabilities' wording load on demand, but are approved as the rest is.
 const TABLES = {
   en: {
     ...TRANSLATIONS.en,
@@ -21,6 +22,7 @@ const TABLES = {
     info: info.en,
     networkMatrix: networkMatrix.en,
     bodyMapPanel: bodyMapPanel.en,
+    languageNetworkPanel: languageNetworkPanel.en,
     julichProbabilities: julichProbabilities.en,
   },
   fr: {
@@ -32,6 +34,7 @@ const TABLES = {
     info: info.fr,
     networkMatrix: networkMatrix.fr,
     bodyMapPanel: bodyMapPanel.fr,
+    languageNetworkPanel: languageNetworkPanel.fr,
     julichProbabilities: julichProbabilities.fr,
   },
 };
@@ -75,6 +78,14 @@ const KINDS: Record<string, string> = {
   'boundary.more': 'n',
   'receptors.note': 'snnsn',
   'territories.unassigned': 's',
+  'languageNetworkPanel.intro': 'n',
+  'languageNetworkPanel.range': 'nn',
+  'languageNetworkPanel.under': 'n',
+  'languageNetworkPanel.atLeast': 'n',
+  'languageNetworkPanel.percent': 'n',
+  'languageNetworkPanel.left': 'n',
+  'languageNetworkPanel.maximum': 'nn',
+  'languageNetworkPanel.group': 'n',
   'cerebellarFunctions.unassigned': 's',
   'comparison.more': 'n',
   'domains.band': 'sl',

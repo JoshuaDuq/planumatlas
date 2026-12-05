@@ -10,7 +10,7 @@ import { loadBodyMapPanel } from './body-map-panel.svelte.ts';
 
 export interface BodyMapExplorerDeps {
   view: Pick<ViewStore, 'current'>;
-  excursions: Pick<Excursions, 'openBodyMap'>;
+  excursions: Pick<Excursions, 'openCortexMap'>;
   store: BodyMapStore;
   /** The manifest's record, or null on an anatomy that publishes no body map. */
   record: BodyMap | null;
@@ -42,7 +42,7 @@ export function createBodyMapExplorer({ view, excursions, store, record }: BodyM
     async openMap() {
       // The panel's code first, so its title is there to take focus once the map opens.
       await loadBodyMapPanel();
-      await excursions.openBodyMap();
+      await excursions.openCortexMap('body-map');
       await tick();
       // A newer scene command overtook the opening: no map, nothing to focus.
       if (!open) return;

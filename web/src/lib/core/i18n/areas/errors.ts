@@ -36,6 +36,7 @@ export const en = {
     snapshotSize:
       'Could not save the image at this size: it would be larger than this device can draw. Choose a smaller size or make the window smaller.',
     bodyMap: 'Could not show the body map.',
+    languageNetwork: 'Could not show the language network.',
     route: 'Could not open the whole route.',
     provenance: 'Could not open Provenance.',
     agreement: 'Could not show segmentation agreement on the linked MRI.',
@@ -80,6 +81,7 @@ export const fr: typeof en = {
     snapshotSize:
       'Impossible d’enregistrer l’image à cette taille : elle dépasserait ce que cet appareil peut dessiner. Choisissez une taille plus petite ou réduisez la fenêtre.',
     bodyMap: 'Impossible d’afficher la carte du corps.',
+    languageNetwork: 'Impossible d’afficher le réseau du langage.',
     route: 'Impossible d’ouvrir le trajet complet.',
     provenance: 'Impossible d’ouvrir la provenance.',
     agreement: 'Impossible d’afficher l’accord des segmentations sur l’IRM liée.',

@@ -13,6 +13,7 @@
   import { createCircuitExplorer } from '../../features/circuits/circuits-explorer.svelte.ts';
   import { createVisualFieldExplorer } from '../../features/circuits/visual-field-explorer.svelte.ts';
   import { createBodyMapExplorer } from '../../features/circuits/body-map-explorer.svelte.ts';
+  import { createLanguageNetworkExplorer } from '../../features/circuits/language-network-explorer.svelte.ts';
   import CircuitStepper from '../../features/circuits/CircuitStepper.svelte';
   import DeficitRestore from '../../features/deficits/DeficitRestore.svelte';
   import { createDeficitsExplorer } from '../../features/deficits/explorer.svelte.ts';
@@ -32,10 +33,16 @@
   const app = hasContext(APP) ? getApp() : null;
   const world = $derived(app?.world ?? null);
 
+  // The copy area that names each map.
+  const MAP_AREAS = {
+    'visual-field': 'visualField',
+    'body-map': 'bodyMap',
+    'language-network': 'languageNetwork',
+  } as const satisfies Record<CircuitMap, string>;
+
   /** The explorers whose state the list and the detail share, built once for the world they run in. */
   /** The open map's name, as the strip and the location bar give it. */
-  const mapName = (map: CircuitMap, language: Language) =>
-    t(language, map === 'body-map' ? 'bodyMap' : 'visualField').name;
+  const mapName = (map: CircuitMap, language: Language) => t(language, MAP_AREAS[map]).name;
 
   function explorers({
     engine,
@@ -107,6 +114,11 @@
         excursions,
         store: bodyMap,
         record: engine.model.manifest.body_map ?? null,
+      }),
+      languageNetwork: createLanguageNetworkExplorer({
+        view,
+        excursions,
+        record: engine.model.manifest.language_network ?? null,
       }),
     });
     return { functions, deficits, circuits: lessons };

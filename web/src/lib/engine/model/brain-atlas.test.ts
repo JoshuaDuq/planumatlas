@@ -167,6 +167,8 @@ function fixture(
   // Each cortical parcel's predicted pRF, the same at every vertex: [x°, y°, σ°, visual area], and its
   // named visual area's code (V1v 1, LO1 15), 0 when left out.
   fields: Record<string, readonly [number, number, number, number, number?]> | null = null,
+  // Further manifest records, as published.
+  extra: Stub = {},
 ) {
   const manifest = {
     schema_version: 1,
@@ -198,6 +200,7 @@ function fixture(
           },
         }
       : {}),
+    ...extra,
   } as unknown as AtlasManifest;
   const loads: string[] = [];
   const loader: GlbLoader = {
@@ -1853,4 +1856,130 @@ test('disposed is readable', async () => {
   assert.equal(atlas.disposed, false);
   atlas.dispose();
   assert.equal(atlas.disposed, true);
+});
+
+test('LANG-04 the body map and the language network share one slot: the map asked for last is drawn', async () => {
+  const published = (name: string) => ({
+    files: { a: { file: `${name}-a.field`, vertex_count: 72 } },
+  });
+  const { atlas } = fixture(null, null, null, {}, null, {
+    body_map: {
+      ...published('body-map-slot'),
+      parts: [
+        { code: 1, id: 'foot' },
+        { code: 2, id: 'hand' },
+        { code: 3, id: 'tongue' },
+      ],
+    },
+    language_network: { ...published('language-slot'), levels: 255, display: [0.1, 0.9] },
+  });
+  await atlas.initialize('a');
+  // Each of atlas a's three meshes is a box of 24 vertices.
+  atlas.manifest.regions = atlas.manifest.regions.map((region) =>
+    region.atlas === 'a' ? { ...region, vertex_count: 24 } : region,
+  );
+  vi.stubGlobal('location', { href: 'https://example.invalid/' });
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  let languageFails = false;
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
+    const body = String(url).includes('body-map');
+    if (body) await held;
+    if (!body && languageFails) return new Response(null, { status: 503 });
+    return new Response(new Uint8Array(72).fill(body ? 2 : 200));
+  });
+  const base = 'https://example.invalid/';
+  const shared = (atlas as Stub).materials.circuitMap;
+  const codes = () => {
+    const mesh = atlas.visibleMeshes.find((shown) => shown.userData['region_id'] === 'a-left')!;
+    return [...(mesh.material.userData.circuitMap.circuitMapCodes.value.image.data as Uint8Array)];
+  };
+  // Texel 1: the foot's colour in the body map's palette, a share under the floor in the language network's.
+  const firstTexelDrawn = () => shared.circuitMapPalette.value.image.data[7];
+
+  // The body map asked for and the language network after it, while the body map downloads.
+  const body = atlas.showCircuitMap('body', 'all', base);
+  await atlas.showCircuitMap('language', 'all', base);
+  release();
+  await body;
+  assert.deepEqual(new Set(codes()), new Set([200]));
+  assert.equal(firstTexelDrawn(), 0);
+  assert.equal(shared.circuitMapMix.value, 1);
+  // The body map's lift, once the language network is wanted, leaves it drawn.
+  await atlas.showCircuitMap('body', null, base);
+  assert.equal(shared.circuitMapMix.value, 1);
+
+  await atlas.showCircuitMap('body', 'all', base);
+  assert.deepEqual(new Set(codes()), new Set([2]));
+  assert.equal(firstTexelDrawn(), 1);
+  await atlas.showCircuitMap('language', null, base);
+  assert.equal(shared.circuitMapMix.value, 1);
+  await atlas.showCircuitMap('body', null, base);
+  assert.equal(shared.circuitMapMix.value, 0);
+
+  // The language network asked for over the body map, its download failing: neither is drawn.
+  await atlas.showCircuitMap('body', 'all', base);
+  assert.equal(shared.circuitMapMix.value, 1);
+  languageFails = true;
+  await assert.rejects(atlas.showCircuitMap('language', 'all', base), /HTTP 503/);
+  assert.equal(shared.circuitMapMix.value, 0);
+  atlas.dispose();
+});
+
+test('LANG-04 a map asked for while the atlas changes is laid on the atlas shown next', async () => {
+  const published = (name: string) => ({
+    files: {
+      a: { file: `${name}-a.field`, vertex_count: 72 },
+      b: { file: `${name}-b.field`, vertex_count: 24 },
+    },
+  });
+  const { atlas } = fixture(null, null, null, {}, null, {
+    body_map: {
+      ...published('body-map-slot'),
+      parts: [
+        { code: 1, id: 'foot' },
+        { code: 2, id: 'hand' },
+        { code: 3, id: 'tongue' },
+      ],
+    },
+    language_network: { ...published('language-slot'), levels: 255, display: [0.1, 0.9] },
+  });
+  await atlas.initialize('a');
+  // Each of the three meshes of atlas a and the one of atlas b is a box of 24 vertices.
+  atlas.manifest.regions = atlas.manifest.regions.map((region) =>
+    region.atlas === 'a' || region.atlas === 'b' ? { ...region, vertex_count: 24 } : region,
+  );
+  vi.stubGlobal('location', { href: 'https://example.invalid/' });
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
+    const body = String(url).includes('body-map');
+    if (body) await held;
+    return new Response(
+      new Uint8Array(String(url).endsWith('-b.field') ? 24 : 72).fill(body ? 2 : 200),
+    );
+  });
+  const base = 'https://example.invalid/';
+  const shared = (atlas as Stub).materials.circuitMap;
+  const codes = (id: string) => {
+    const mesh = atlas.visibleMeshes.find((shown) => shown.userData['region_id'] === id)!;
+    return new Set(
+      mesh.material.userData.circuitMap.circuitMapCodes.value.image.data as Uint8Array,
+    );
+  };
+
+  // The language network on both atlases, b shown and a kept loaded.
+  await atlas.showCircuitMap('language', 'all', base);
+  await atlas.setAtlas('b');
+  assert.deepEqual(codes('b-left'), new Set([200]));
+  // The body map asked for on b, and a chosen before its bytes arrive.
+  const body = atlas.showCircuitMap('body', 'all', base);
+  const switching = atlas.setAtlas('a');
+  release();
+  await Promise.all([body, switching]);
+  assert.equal(atlas.settings.atlas, 'a');
+  assert.deepEqual(codes('a-left'), new Set([2]));
+  assert.equal(shared.circuitMapPalette.value.image.data[7], 1);
+  assert.equal(shared.circuitMapMix.value, 1);
+  atlas.dispose();
 });

@@ -1052,6 +1052,7 @@ describe('the linked MRI', () => {
   test.each([
     ['map', 'openMap', 'Opening the visual field map…'],
     ['bodyMap', 'openBodyMap', 'Opening the body map…'],
+    ['languageNetwork', 'openLanguageNetwork', 'Opening the language network…'],
   ] as const)('the %s says what it is opening, not a landmark', async (map, entry, text) => {
     mount();
     await open('vision');

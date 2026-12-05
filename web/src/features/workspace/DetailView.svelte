@@ -21,6 +21,10 @@
   import RelatedCircuits from '../circuits/RelatedCircuits.svelte';
   import VisualFieldMap from '../circuits/VisualFieldMap.svelte';
   import { bodyMapPanel, loadBodyMapPanel } from '../circuits/body-map-panel.svelte.ts';
+  import {
+    languageNetworkPanel,
+    loadLanguageNetworkPanel,
+  } from '../circuits/language-network-panel.svelte.ts';
   import DeficitProfile from '../deficits/DeficitProfile.svelte';
   import type { DeficitsExplorer } from '../deficits/explorer.svelte.ts';
   import RelatedDeficits from '../deficits/RelatedDeficits.svelte';
@@ -77,10 +81,14 @@
       ? engine.model.surfaceSwatch(current.selectedRegion.id)
       : null,
   );
-  // A link can open the body map with no press of its row: its panel's code then loads here.
+  // A link can open a map with no press of its row: its panel's code then loads here.
   const BodyMap = $derived(bodyMapPanel.component);
   $effect(() => {
     if (circuits.bodyMap.open) void loadBodyMapPanel();
+  });
+  const LanguageNetwork = $derived(languageNetworkPanel.component);
+  $effect(() => {
+    if (circuits.languageNetwork.open) void loadLanguageNetworkPanel();
   });
 
   const app = getApp();
@@ -299,6 +307,9 @@
     {/if}
     {#if BodyMap}
       <BodyMap model={circuits.bodyMap} />
+    {/if}
+    {#if LanguageNetwork}
+      <LanguageNetwork model={circuits.languageNetwork} />
     {/if}
     <CircuitStatus model={circuits} />
     <FunctionProfile model={functions} />

@@ -155,6 +155,7 @@ const OPENING: OnScreen = {
   strokeCases: false,
   visualFieldMap: false,
   bodyMap: false,
+  languageNetwork: false,
 };
 
 it('the opening view’s references are Planum, the subject’s dataset, Destrieux and NextBrain', () => {

@@ -45,6 +45,7 @@ import * as viewport from './areas/viewport.ts';
 import * as views from './areas/views.ts';
 import * as visualField from './areas/visualField.ts';
 import * as bodyMap from './areas/bodyMap.ts';
+import * as languageNetwork from './areas/languageNetwork.ts';
 import * as workspace from './areas/workspace.ts';
 
 export const TRANSLATIONS = {
@@ -93,6 +94,7 @@ export const TRANSLATIONS = {
     views: views.en,
     visualField: visualField.en,
     bodyMap: bodyMap.en,
+    languageNetwork: languageNetwork.en,
     workspace: workspace.en,
   },
   fr: {
@@ -140,6 +142,7 @@ export const TRANSLATIONS = {
     views: views.fr,
     visualField: visualField.fr,
     bodyMap: bodyMap.fr,
+    languageNetwork: languageNetwork.fr,
     workspace: workspace.fr,
   },
 };

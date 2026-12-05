@@ -20,9 +20,14 @@ import {
 } from 'three';
 import type { BufferGeometry, Material } from 'three';
 import { BODY_PART_COLORS } from '../../core/learning/body-map.ts';
+import {
+  UNDER_FLOOR,
+  languageColour,
+  languageColours,
+} from '../../core/learning/language-network.ts';
 import type { Region } from '../../types/index.ts';
-import { createAnatomicalMaterial } from './materials.ts';
-import type { AnatomicalUserData, BodyMapShared, SurfacePalettes } from './materials.ts';
+import { createAnatomicalMaterial, greyed } from './materials.ts';
+import type { AnatomicalUserData, CircuitMapShared, SurfacePalettes } from './materials.ts';
 import { paletteTexture } from './network-colors.ts';
 import { appearance } from './test-support.ts';
 
@@ -49,12 +54,16 @@ const codeTexture = (bytes: number[], width = bytes.length) => {
   return texture;
 };
 
-function shared(mix: number, part: number): BodyMapShared {
+function shared(
+  mix: number,
+  part: number,
+  palette = paletteTexture(BODY_PART_COLORS),
+): CircuitMapShared {
   return {
-    bodyMapMix: { value: mix },
-    bodyMapPart: { value: part },
-    bodyMapPalette: { value: paletteTexture(BODY_PART_COLORS) },
-    bodyMapBase: { value: GREY.clone() },
+    circuitMapMix: { value: mix },
+    circuitMapPart: { value: part },
+    circuitMapPalette: { value: palette },
+    circuitMapBase: { value: GREY.clone() },
   };
 }
 
@@ -79,7 +88,7 @@ function surface(
       territory: null,
       thickness: null,
       network17: null,
-      bodyMap: null,
+      circuitMap: null,
       ...palettes,
     },
   );
@@ -89,11 +98,11 @@ function surface(
   return material;
 }
 
-const coded = (geometry: BufferGeometry, code: number, body: BodyMapShared) =>
-  surface(geometry, { bodyMap: body }, ({ bodyMap }) => {
-    bodyMap!.bodyMapCodes.value = codeTexture([code, code, code, code]);
-    bodyMap!.bodyMapWidth.value = 4;
-    bodyMap!.bodyMapReady.value = true;
+const coded = (geometry: BufferGeometry, code: number, body: CircuitMapShared) =>
+  surface(geometry, { circuitMap: body }, ({ circuitMap }) => {
+    circuitMap!.circuitMapCodes.value = codeTexture([code, code, code, code]);
+    circuitMap!.circuitMapWidth.value = 4;
+    circuitMap!.circuitMapReady.value = true;
   });
 
 const painted = (geometry: BufferGeometry, colour: Color) =>
@@ -167,13 +176,17 @@ test(
   () => {
     const geometry = patch();
     const thicknessPalette = paletteTexture([[200, 40, 40]]);
-    const thickened = (body: BodyMapShared | null) =>
-      surface(geometry, { thickness: { value: thicknessPalette }, bodyMap: body }, (userData) => {
-        userData.thickness!.thicknessCodes.value = codeTexture([1, 1, 1, 1]);
-        userData.thickness!.thicknessWidth.value = 4;
-        userData.thickness!.thicknessReady.value = true;
-        userData.thicknessMix!.value = 1;
-      });
+    const thickened = (body: CircuitMapShared | null) =>
+      surface(
+        geometry,
+        { thickness: { value: thicknessPalette }, circuitMap: body },
+        (userData) => {
+          userData.thickness!.thicknessCodes.value = codeTexture([1, 1, 1, 1]);
+          userData.thickness!.thicknessWidth.value = 4;
+          userData.thickness!.thicknessReady.value = true;
+          userData.thicknessMix!.value = 1;
+        },
+      );
     const alone = draw(geometry, thickened(null));
     expect(largestDifference(alone, draw(geometry, thickened(shared(0, 0))))).toBeLessThan(1e-6);
     // And differs from tissue, so the comparison above is not between two untinted surfaces.
@@ -182,3 +195,42 @@ test(
     geometry.dispose();
   },
 );
+
+test(
+  'LANG-02 the cortex draws a share in its ramp colour and grey under the floor, through the same slot',
+  { timeout: SHADER_COMPILE_TIMEOUT_MS },
+  () => {
+    const geometry = patch();
+    const language = () =>
+      shared(1, 0, paletteTexture(languageColours({ levels: 255, display: [0.1, 0.9] })));
+    const yellow = new Color().setRGB(1, 1, 0, SRGBColorSpace);
+    expect(
+      largestDifference(
+        draw(geometry, coded(geometry, 255, language())),
+        draw(geometry, painted(geometry, yellow)),
+      ),
+    ).toBeLessThan(1e-3);
+    // Byte 25, a share of 0.098: under the floor, so the grey the body map leaves off the map.
+    const grey = draw(geometry, painted(geometry, new Color().setRGB(GREY.x, GREY.y, GREY.z)));
+    expect(largestDifference(draw(geometry, coded(geometry, 25, language())), grey)).toBeLessThan(
+      1e-3,
+    );
+    // Byte 26, a share of 0.102: the first over the floor, so red.
+    const [red, green, blue] = languageColour(26 / 255, [0.1, 0.9])!;
+    const floor = new Color().setRGB(red / 255, green / 255, blue / 255, SRGBColorSpace);
+    expect(
+      largestDifference(
+        draw(geometry, coded(geometry, 26, language())),
+        draw(geometry, painted(geometry, floor)),
+      ),
+    ).toBeLessThan(1e-3);
+    geometry.dispose();
+  },
+);
+
+test("LANG-02 the panel's grey under the floor is the published cortex colour greyed, as the stage draws it", () => {
+  const stage = greyed(new Color(appearance.tissue.cortex));
+  const [red, green, blue] = UNDER_FLOOR;
+  const panel = new Color().setRGB(red / 255, green / 255, blue / 255, SRGBColorSpace);
+  expect(panel.getHex()).toBe(stage.getHex());
+});

@@ -56,7 +56,7 @@ function mount(lang: Language = 'en') {
   const store = createBodyMapStore();
   const model = createBodyMapExplorer({
     view: { current } as unknown as Pick<ViewStore, 'current'>,
-    excursions: { openBodyMap: async () => undefined },
+    excursions: { openCortexMap: async () => undefined },
     store,
     record,
   });
@@ -131,7 +131,7 @@ test('BODY-06 nothing is drawn while another map or a lesson is open', () => {
   };
   const model = createBodyMapExplorer({
     view: { current } as unknown as Pick<ViewStore, 'current'>,
-    excursions: { openBodyMap: async () => undefined },
+    excursions: { openCortexMap: async () => undefined },
     store: createBodyMapStore(),
     record,
   });

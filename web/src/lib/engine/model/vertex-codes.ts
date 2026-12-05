@@ -1,5 +1,5 @@
 // A byte per cortical vertex, read by the shader through gl_VertexID: thickness, Yeo's 17 networks, the
-// body map, atlas borders.
+// circuit maps (body map, language network), atlas borders.
 import { DataTexture, RedFormat, UnsignedByteType } from 'three';
 import type { IUniform } from 'three';
 import type { Region } from '../../types/index.ts';
@@ -58,12 +58,24 @@ export function attachVertexCodes(
   // Only once the whole file fits: a cortex is never drawn with some parcels' bytes and not others'.
   for (const [slot, values, mesh] of placed) {
     const { texture, width } = codeTexture(values);
-    // Another atlas's borders replace the ones a mesh carried.
-    slot.codes.value?.dispose();
-    slot.codes.value = texture;
+    const { codes: held } = slot;
+    // One listener per slot frees whatever bytes it holds with the mesh.
+    if (!held.value) mesh.geometry.addEventListener('dispose', () => held.value?.dispose());
+    // Another atlas's borders, or the other circuit map, replace the bytes a mesh carried.
+    held.value?.dispose();
+    held.value = texture;
     slot.width.value = width;
     slot.ready.value = true;
-    mesh.geometry.addEventListener('dispose', () => texture.dispose());
   }
   return placed.map(([, values, mesh]) => [mesh, values.byteOffset - codes.byteOffset]);
 }
+
+/** A mesh's circuit-map slot, which holds the bytes of the circuit map drawn: body map or language network. */
+export const circuitMapSlot = ({ circuitMap }: AnatomicalUserData): CodeSlot | null =>
+  circuitMap
+    ? {
+        codes: circuitMap.circuitMapCodes,
+        width: circuitMap.circuitMapWidth,
+        ready: circuitMap.circuitMapReady,
+      }
+    : null;

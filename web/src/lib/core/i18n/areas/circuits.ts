@@ -31,6 +31,7 @@ export const en = {
     mri: 'Opening linked MRI…',
     map: 'Opening the visual field map…',
     bodyMap: 'Opening the body map…',
+    languageNetwork: 'Opening the language network…',
   },
   mriNote:
     'The linked MRI opens at a point in the landmark near its centroid. MRI labels can use a different atlas.',
@@ -90,6 +91,7 @@ export const fr: typeof en = {
     mri: 'Ouverture de l’IRM liée…',
     map: 'Ouverture de la carte du champ visuel…',
     bodyMap: 'Ouverture de la carte du corps…',
+    languageNetwork: 'Ouverture du réseau du langage…',
   },
   mriNote:
     'À l’ouverture de l’IRM liée, le réticule se trouve dans le repère, près de son centroïde. Les étiquettes IRM peuvent utiliser un autre atlas.',

@@ -28,17 +28,19 @@ export function networkPalette({ networks, colors }: NetworkMetadata): DataTextu
  *
  * The fourth channel says whether a vertex has a colour at all. The medial wall is in no network and
  * keeps whatever colour its region already had, so nothing invents a network where the parcellation
- * declines to put one.
+ * declines to put one. A null colour leaves its texel four zeros, as texel 0.
  *
  * Float, as the per-vertex attribute this replaced was: a byte per channel would round the linear
  * colours and move the pixels drawn.
  */
-export function paletteTexture(colors: readonly Rgb[]): DataTexture {
+export function paletteTexture(colors: readonly (Rgb | null)[]): DataTexture {
   if (colors.length >= PALETTE_SIZE) {
     throw new RangeError(`A palette holds at most ${PALETTE_SIZE - 1} colours.`);
   }
   const data = new Float32Array(PALETTE_SIZE * 4);
-  colors.forEach(([red, green, blue], at) => {
+  colors.forEach((rgb, at) => {
+    if (!rgb) return;
+    const [red, green, blue] = rgb;
     const color = new Color().setRGB(red / 255, green / 255, blue / 255, SRGBColorSpace);
     data.set([color.r, color.g, color.b, 1], (at + 1) * 4);
   });

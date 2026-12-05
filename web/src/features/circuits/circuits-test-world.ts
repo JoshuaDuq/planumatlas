@@ -41,6 +41,7 @@ import { VIEW_NAMES, type Manifest } from '../../lib/types/index.ts';
 import { createCircuitExplorer } from './circuits-explorer.svelte.ts';
 import { createVisualFieldExplorer } from './visual-field-explorer.svelte.ts';
 import { createBodyMapExplorer } from './body-map-explorer.svelte.ts';
+import { createLanguageNetworkExplorer } from './language-network-explorer.svelte.ts';
 
 export const manifest = manifestFile as unknown as Manifest;
 
@@ -193,6 +194,11 @@ export function createWorld({
       excursions,
       store: bodyMap,
       record: manifest.body_map ?? null,
+    }),
+    languageNetwork: createLanguageNetworkExplorer({
+      view,
+      excursions,
+      record: manifest.language_network ?? null,
     }),
   });
   return {

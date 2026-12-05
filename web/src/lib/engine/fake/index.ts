@@ -18,6 +18,8 @@ import { createFakeLesion } from './lesion.ts';
 import { createFakeStrokeCases } from './stroke-cases.ts';
 import { createFakeBodyMap } from './body-map.ts';
 import type { FakeBodyMap } from './body-map.ts';
+import { createFakeLanguageNetwork } from './language-network.ts';
+import type { FakeLanguageNetwork } from './language-network.ts';
 import { createFakeUserMap } from './user-map.ts';
 import type { FakeUserMap } from './user-map.ts';
 import type { FakeStrokeCases } from './stroke-cases.ts';
@@ -77,6 +79,7 @@ export interface FakeEngine extends Engine {
   readonly lesion: FakeLesion;
   readonly visualField: FakeVisualField;
   readonly bodyMap: FakeBodyMap;
+  readonly languageNetwork: FakeLanguageNetwork;
   readonly strokeCases: FakeStrokeCases;
   readonly userMap: FakeUserMap;
   /** Every call into the engine's domains, in order. Events and getters are not recorded. */
@@ -215,6 +218,11 @@ export function createFakeEngine(options: FakeEngineOptions): FakeEngine {
       calls,
     ),
     bodyMap: recorded('bodyMap', createFakeBodyMap(options.manifest.body_map), calls),
+    languageNetwork: recorded(
+      'languageNetwork',
+      createFakeLanguageNetwork(options.manifest.language_network),
+      calls,
+    ),
     strokeCases: recorded(
       'strokeCases',
       createFakeStrokeCases(options.strokeCases, assemble),

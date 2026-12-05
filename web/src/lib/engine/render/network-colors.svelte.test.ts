@@ -180,7 +180,7 @@ for (const mode of ['network', 'territory'] as const) {
         territory: paletteTexture(TERRITORY_COLORS),
         thickness: null,
         network17: null,
-        bodyMap: null,
+        circuitMap: null,
       };
       const geometry = cortex();
       const looked = draw(geometry, surface(geometry, mode, palettes, 1));
@@ -224,7 +224,7 @@ test(
       territory: null,
       thickness: null,
       network17: null,
-      bodyMap: null,
+      circuitMap: null,
     };
     const dressed = (palettes: SurfacePalettes) => {
       const mesh = new Mesh(

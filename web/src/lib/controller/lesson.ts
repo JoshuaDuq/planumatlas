@@ -35,8 +35,10 @@ export interface MriDialog {
 const MAP_CONTEXT_MM = 30;
 // Seen from the subject's right, the medial pair shows both medial walls.
 const MAP_VIEW = 'right';
-// From above, both central strips run from the midline down to the Sylvian fissure.
-const BODY_MAP_VIEW = 'superior';
+// From above, both central strips run from the midline down to the Sylvian fissure. From the left, the
+// language network's frontal and temporal parts show on the hemisphere that holds most of it.
+const CORTEX_MAP_VIEWS = { 'body-map': 'superior', 'language-network': 'left' } as const;
+type CortexMap = keyof typeof CORTEX_MAP_VIEWS;
 
 /**
  * Guided lessons (app.js:1298-1411): a lesson opens over the scene it found, draws and frames its
@@ -215,11 +217,11 @@ export function createLessons({
   }
 
   /**
-   * The body map's scene: both hemispheres whole, uncut, opaque and with nothing selected, from above,
-   * so both strips show. The colour is tissue, so a cut opened over the map shows no other colouring.
-   * The stage draws the map itself from the lesson (`syncBodyMap`).
+   * The scene of a map painted on the cortex: both hemispheres whole, uncut, opaque and with nothing
+   * selected, from the map's view. The colour is tissue, so a cut opened over the map shows no other
+   * colouring. The stage draws the map itself from the lesson (`syncBodyMap`, `syncLanguageNetwork`).
    */
-  async function showBodyMapScene(current: () => boolean) {
+  async function showCortexMapScene(map: CortexMap, current: () => boolean) {
     await sections.setMode('off');
     if (!current()) return false;
     model.setSurfaceColor('tissue');
@@ -230,8 +232,8 @@ export function createLessons({
     model.setCortexVisible(true);
     model.setCortexOpacity(1);
     model.setInternalVisible(false);
-    session.setView(BODY_MAP_VIEW);
-    camera.applyView(BODY_MAP_VIEW);
+    session.setView(CORTEX_MAP_VIEWS[map]);
+    camera.applyView(CORTEX_MAP_VIEWS[map]);
     prepare(preparedOf(model.settings));
     return true;
   }
@@ -454,14 +456,14 @@ export function createLessons({
       shell.showDetail();
     },
 
-    /** The body map opens over the scene it found. */
-    async openBodyMap() {
+    /** The body map or the language network opens over the scene it found. */
+    async openCortexMap(map: CortexMap) {
       const current = commands.begin();
       endMapStage();
       rememberBeforeLesson();
       shell.showDetail();
-      if (!(await showBodyMapScene(current))) return;
-      lesson.openMap('body-map');
+      if (!(await showCortexMapScene(map, current))) return;
+      lesson.openMap(map);
       render();
       shell.showDetail();
     },

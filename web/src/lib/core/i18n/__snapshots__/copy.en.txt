@@ -136,7 +136,8 @@
    "route": "Opening the whole route…",
    "mri": "Opening linked MRI…",
    "map": "Opening the visual field map…",
-   "bodyMap": "Opening the body map…"
+   "bodyMap": "Opening the body map…",
+   "languageNetwork": "Opening the language network…"
   },
   "mriNote": "The linked MRI opens at a point in the landmark near its centroid. MRI labels can use a different atlas.",
   "streamlines": [
@@ -896,6 +897,7 @@
    "guide": "Could not start the tour.",
    "snapshotSize": "Could not save the image at this size: it would be larger than this device can draw. Choose a smaller size or make the window smaller.",
    "bodyMap": "Could not show the body map.",
+   "languageNetwork": "Could not show the language network.",
    "route": "Could not open the whole route.",
    "provenance": "Could not open Provenance.",
    "agreement": "Could not show segmentation agreement on the linked MRI."
@@ -1042,7 +1044,8 @@
    "tracts": "Tracts",
    "strokeCases": "Stroke cases",
    "visualField": "Visual field map",
-   "bodyMap": "Body map"
+   "bodyMap": "Body map",
+   "languageNetwork": "Language network"
   },
   "acknowledgement": "Acknowledgement",
   "copyReferences": "Copy as text",
@@ -2866,6 +2869,10 @@
   "name": "Body map",
   "summary": "Foot, hand, tongue ↔ central strip, group average"
  },
+ "languageNetwork": {
+  "name": "Language network",
+  "summary": "Frontal and temporal language areas, group overlap"
+ },
  "workspace": {
   "modes": {
    "anatomy": "Anatomy",
@@ -3336,6 +3343,77 @@
   "task": "Barch et al. 2013, the HCP task battery",
   "project": "Van Essen et al. 2013, the Human Connectome Project",
   "registration": "Wu et al. 2018, MNI to surface registration"
+ },
+ "languageNetworkPanel": {
+  "intro": [
+   "[0] → \"The share of 0 people whose language areas include each point of the cortex. Each person read or heard sentences, and the tenth of the cortex that responded most against a control without meaning stood for their language areas.\"",
+   "[1] → \"The share of 1 people whose language areas include each point of the cortex. Each person read or heard sentences, and the tenth of the cortex that responded most against a control without meaning stood for their language areas.\"",
+   "[2] → \"The share of 2 people whose language areas include each point of the cortex. Each person read or heard sentences, and the tenth of the cortex that responded most against a control without meaning stood for their language areas.\"",
+   "[183] → \"The share of 183 people whose language areas include each point of the cortex. Each person read or heard sentences, and the tenth of the cortex that responded most against a control without meaning stood for their language areas.\"",
+   "[12345] → \"The share of 12,345 people whose language areas include each point of the cortex. Each person read or heard sentences, and the tenth of the cortex that responded most against a control without meaning stood for their language areas.\""
+  ],
+  "key": "Share of people",
+  "range": [
+   "[0,1] → \"0% to 100% or more\"",
+   "[1,2] → \"100% to 200% or more\"",
+   "[2,183] → \"200% to 18300% or more\"",
+   "[183,12345] → \"18300% to 1234500% or more\"",
+   "[12345,0] → \"1234500% to 0% or more\""
+  ],
+  "under": [
+   "[0] → \"Under 0%\"",
+   "[1] → \"Under 100%\"",
+   "[2] → \"Under 200%\"",
+   "[183] → \"Under 18300%\"",
+   "[12345] → \"Under 1234500%\""
+  ],
+  "table": "Cortex the network covers",
+  "shareColumn": "Share of people",
+  "side": [
+   "[\"Alpha\"] → \"Right hemisphere\"",
+   "[\"\"] → \"Right hemisphere\""
+  ],
+  "atLeast": [
+   "[0] → \"0% or more\"",
+   "[1] → \"100% or more\"",
+   "[2] → \"200% or more\"",
+   "[183] → \"18300% or more\"",
+   "[12345] → \"1234500% or more\""
+  ],
+  "percent": [
+   "[0] → \"0%\"",
+   "[1] → \"100%\"",
+   "[2] → \"200%\"",
+   "[183] → \"18300%\"",
+   "[12345] → \"1234500%\""
+  ],
+  "left": [
+   "[0] → \"The left hemisphere holds 0% of the overlap summed over the cortex.\"",
+   "[1] → \"The left hemisphere holds 100% of the overlap summed over the cortex.\"",
+   "[2] → \"The left hemisphere holds 200% of the overlap summed over the cortex.\"",
+   "[183] → \"The left hemisphere holds 18300% of the overlap summed over the cortex.\"",
+   "[12345] → \"The left hemisphere holds 1234500% of the overlap summed over the cortex.\""
+  ],
+  "maximum": [
+   "[0,1] → \"The highest share is 0% on the left and 100% on the right.\"",
+   "[1,2] → \"The highest share is 100% on the left and 200% on the right.\"",
+   "[2,183] → \"The highest share is 200% on the left and 18300% on the right.\"",
+   "[183,12345] → \"The highest share is 18300% on the left and 1234500% on the right.\"",
+   "[12345,0] → \"The highest share is 1234500% on the left and 0% on the right.\""
+  ],
+  "limits": "What the map leaves out",
+  "group": [
+   "[0] → \"A group overlap of 0 other people, carried onto this brain through its folding: not this brain’s own language areas.\"",
+   "[1] → \"A group overlap of 1 other people, carried onto this brain through its folding: not this brain’s own language areas.\"",
+   "[2] → \"A group overlap of 2 other people, carried onto this brain through its folding: not this brain’s own language areas.\"",
+   "[183] → \"A group overlap of 183 other people, carried onto this brain through its folding: not this brain’s own language areas.\"",
+   "[12345] → \"A group overlap of 12,345 other people, carried onto this brain through its folding: not this brain’s own language areas.\""
+  ],
+  "comprehension": "The contrast picks out high-level comprehension and production of language. Hearing speech sounds and moving the mouth to speak lie largely outside it.",
+  "individual": "Language areas vary from person to person. The atlas’s authors advise an individual localiser wherever one can be run.",
+  "sources": "Sources",
+  "dataset": "LanA atlas, surface version (figshare)",
+  "paper": "Lipkin et al. 2022, the LanA atlas"
  },
  "julichProbabilities": {
   "heading": "At the coordinate itself",

@@ -41,7 +41,7 @@ export const networkPalettes = (): SurfacePalettes => ({
   territory: null,
   thickness: null,
   network17: null,
-  bodyMap: null,
+  circuitMap: null,
 });
 
 /** A cortical mesh with the shading fields (and, if asked, the network layer) the model checks for. */

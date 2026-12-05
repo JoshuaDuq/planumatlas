@@ -1,0 +1,34 @@
+# Language network: LanA, the share of 804 people whose top 10% of sentences > control vertices,
+# pooled across both hemispheres, include each fsaverage vertex. scripts/fetch_language_network.py
+# unpacks the pinned surface atlas into data/fsaverage/surf; the build carries it to the brain by
+# nearest registered sphere vertex. Passed a gate fixed in advance on CDMD and the MNI template on
+# 2026-12-04 (data/cache/lana/gate-2026-12-04).
+label: Language network
+source: LanA probabilistic language atlas, FreeSurfer surface version (fsaverage)
+dataset: https://doi.org/10.6084/m9.figshare.20425209.v1
+archive:
+  url: https://ndownloader.figshare.com/files/36524916
+  md5: 46ff065c3d07005222c730784d2b428b
+  sha256: a4942b33e1136a4d4452f160386ddb95c973a9c7b8930ba2dbf096aeb7c58b89
+maps:
+  lh: {member: FS/LH_LanA_n804.nii.gz, sha256: bf06250e881aff71249fb10d5c0b07928956d18264d7a5de9d849ef1b2f2563b}
+  rh: {member: FS/RH_LanA_n804.nii.gz, sha256: a05a68a94d3034b63c96d7af829e7e464c6b30d97e9b4f3d7fb813ee342a26d3}
+people: 804
+# Each hemisphere's maximum as the paper gives it (Data records); the maps must reach it to 0.005.
+published_maximum: {lh: 0.90, rh: 0.80}
+# Drawn from the first value up, red there to yellow at the second, the left maximum.
+display: [0.1, 0.9]
+# The gate, checked on every build; the build fails when any criterion fails.
+gate:
+  left_share_tolerance: 0.02
+  minimum_profile_r: 0.95
+  minimum_parcel_mm2: 100
+  # Among the left hemisphere's ten Destrieux parcels of highest mean, one of each group.
+  landmarks:
+    inferior_frontal: [G_front_inf-Opercular, G_front_inf-Triangul, G_front_inf-Orbital]
+    lateral_temporal: [G_temp_sup-Lateral, S_temporal_sup, G_temporal_middle]
+citations:
+  - citation: "Lipkin B, Tuckute G, Affourtit J, Small H, Mineroff Z, Kean H, Jouravlev O, Rakocevic L, Pritchett B, Siegelman M, Hoeflin C, Pongos A, Blank IA, Struhl MK, Ivanova A, Shannon S, Sathe A, Hoffmann M, Nieto-Castañón A, Fedorenko E (2022) Probabilistic atlas for the language network based on precision fMRI data from >800 individuals. Sci Data 9:529"
+    doi: https://doi.org/10.1038/s41597-022-01645-3
+    pmid: 36038572
+license: CC BY 4.0
