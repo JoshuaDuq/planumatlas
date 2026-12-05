@@ -752,6 +752,27 @@ describe('a landmark’s streamlines', () => {
       await expectMapping(lang, line);
     },
   );
+
+  test.each([
+    [
+      'en',
+      'Streamlines: Superior longitudinal fasciculus III · left, on MGH CDMD · sub_013 only; this template’s averaged bundle does not join these landmarks.',
+    ],
+    [
+      'fr',
+      'Trajectoires\u202f: Faisceau longitudinal supérieur III · gauche, sur MGH CDMD · sub_013 seulement\u202f; le faisceau moyen de ce gabarit ne relie pas ces repères.',
+    ],
+  ] as const)(
+    'on a brain whose bundle misses the landmarks, it is not drawn and the dataset that draws it is named (%s)',
+    async (lang, line) => {
+      await loadTemplateCopy();
+      mount(lang, true, ['pam50'], ['slf3-left']);
+      await open('slf3-opercular');
+      await userEvent.click(summary(t(lang, 'circuits').mapping));
+      await expectMapping(lang, line);
+      expect(world.explorer.step!.tract).toBeUndefined();
+    },
+  );
 });
 
 describe('related circuits', () => {

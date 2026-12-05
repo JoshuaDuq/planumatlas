@@ -3073,6 +3073,10 @@
    "[\"Alpha\",\"\"] → \"Trajectoires<NNBSP>: Alpha, sur  seulement<NNBSP>; ce gabarit n’en a pas.\"",
    "[\"\",\"Alpha\"] → \"Trajectoires<NNBSP>: , sur Alpha seulement<NNBSP>; ce gabarit n’en a pas.\""
   ],
+  "tractMissesLandmarks": [
+   "[\"Alpha\",\"\"] → \"Trajectoires<NNBSP>: Alpha, sur  seulement<NNBSP>; le faisceau moyen de ce gabarit ne relie pas ces repères.\"",
+   "[\"\",\"Alpha\"] → \"Trajectoires<NNBSP>: , sur Alpha seulement<NNBSP>; le faisceau moyen de ce gabarit ne relie pas ces repères.\""
+  ],
   "anatomy": {
    "scope": "La moyenne des cerveaux de 152 adultes et les atlas tracés dessus.",
    "shows": "Cinq atlas corticaux, Destrieux, Desikan-Killiany, HCP-MMP1.0, Julich-Brain 3.1 et Schaefer 2018, tracés sur la surface piale du gabarit et sur les faces de coupe, avec à l’intérieur un ensemble pédagogique, l’aseg de FreeSurfer et NextBrain. Ses faisceaux sont ceux d’un atlas moyen, et il n’a pas de moelle épinière.",

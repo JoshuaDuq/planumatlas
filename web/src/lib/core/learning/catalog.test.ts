@@ -182,6 +182,9 @@ test('a landmark’s tract is one of the anatomy’s own bundles, drawn at the l
   const unknown = clone();
   circuitOf(unknown, 'corticospinal').steps[0].tract = 'no-such-bundle';
   assert.throws(() => create(unknown), { message: 'Unknown tract bundle: no-such-bundle' });
+  const untracted = clone();
+  circuitOf(untracted, 'vision').steps[0].tract_default_only = true;
+  assert.throws(() => create(untracted), { message: 'Invalid tract_default_only: chiasm' });
   assert.throws(
     () => createCircuitCatalog(data, published[0], deficitIds, []),
     { message: 'Unknown tract bundle: cst-left' },
@@ -197,9 +200,18 @@ test('a landmark’s tract is one of the anatomy’s own bundles, drawn at the l
       'corticospinal.crossing cst-left',
       'pontine-motor.right-pons mcp',
       'vestibular.inferior-peduncle icp-left',
+      'transcallosal-sma.left-sma-proper callosum-4',
+      'transcallosal-sma.corpus-callosum callosum-4',
+      'transcallosal-sma.right-sma-proper callosum-4',
+      'slf3-opercular.supramarginal-gyrus slf3-left',
+      'slf3-opercular.inferior-frontal-area-44 slf3-left',
+      'uncinate-temporopolar.orbitofrontal-area-11 uf-right',
+      'uncinate-temporopolar.temporal-pole uf-right',
       'mediodorsal-prefrontal.parvocellular-mediodorsal atr-left',
       'mediodorsal-prefrontal.dorsal-prefrontal atr-left',
       'dorsal-spinocerebellar.inferior-peduncle icp-right',
+      'mdlf-parietotemporal.caudal-inferior-parietal mdlf-left',
+      'mdlf-parietotemporal.superior-temporal-sulcus mdlf-left',
       'olivocerebellar-flocculus.inferior-peduncle icp-left',
       'posterior-ilf-reading.lateral-occipitotemporal-sulcus ilf-left',
     ],
@@ -880,7 +892,8 @@ test('on the template, a tour naming a cord or deficit it lacks is left out; a l
     ACTIVE.map(([id]) => id).filter((id) => !catalog.unavailable.some((c) => c.id === id)),
   );
   assert.throws(() => catalog.get('corticospinal'), { message: 'Unknown circuit: corticospinal' });
-  // HCP1065's peduncles failed their gate: those landmarks draw nothing and name what CDMD draws.
+  // HCP1065's peduncles failed their gate and it has no callosal segments; its SLF III and MdLF miss
+  // their tours' landmarks. Those landmarks draw nothing and name what CDMD draws.
   assert.deepEqual(
     catalog.all.flatMap((circuit) =>
       circuit.steps
@@ -890,9 +903,18 @@ test('on the template, a tour naming a cord or deficit it lacks is left out; a l
     [
       ['pontine-motor.right-pons', null, 'mcp'],
       ['vestibular.inferior-peduncle', null, 'icp-left'],
+      ['transcallosal-sma.left-sma-proper', null, 'callosum-4'],
+      ['transcallosal-sma.corpus-callosum', null, 'callosum-4'],
+      ['transcallosal-sma.right-sma-proper', null, 'callosum-4'],
+      ['slf3-opercular.supramarginal-gyrus', null, 'slf3-left'],
+      ['slf3-opercular.inferior-frontal-area-44', null, 'slf3-left'],
+      ['uncinate-temporopolar.orbitofrontal-area-11', 'uf-right', null],
+      ['uncinate-temporopolar.temporal-pole', 'uf-right', null],
       ['mediodorsal-prefrontal.parvocellular-mediodorsal', 'atr-left', null],
       ['mediodorsal-prefrontal.dorsal-prefrontal', 'atr-left', null],
       ['dorsal-spinocerebellar.inferior-peduncle', null, 'icp-right'],
+      ['mdlf-parietotemporal.caudal-inferior-parietal', null, 'mdlf-left'],
+      ['mdlf-parietotemporal.superior-temporal-sulcus', null, 'mdlf-left'],
       ['olivocerebellar-flocculus.inferior-peduncle', null, 'icp-left'],
       ['posterior-ilf-reading.lateral-occipitotemporal-sulcus', 'ilf-left', null],
     ],

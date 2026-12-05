@@ -12,6 +12,8 @@ export interface AuthoredStep {
   covering_regions?: readonly string[];
   /** One of this anatomy's own tract bundles, drawn whole while the landmark is open. */
   tract?: string;
+  /** Only the default anatomy draws `tract`: another's bundle of that id misses these landmarks. */
+  tract_default_only?: true;
   name: Translated;
   role: Translated;
   explanation: Translated;
@@ -71,7 +73,8 @@ export interface CircuitData {
 
 /**
  * A landmark as the catalog serves it: one resolved form, and the regions it uncovers on arrival.
- * On an anatomy without its tract it draws none, and `tractElsewhere` names the one it would draw.
+ * On an anatomy without its tract, or another than the default for a `tract_default_only` landmark,
+ * it draws none, and `tractElsewhere` names the one it would draw.
  */
 export type Landmark = Omit<AuthoredStep, 'alternatives'> & {
   restores: string[];
@@ -165,6 +168,12 @@ function validateStep(
   if (Object.hasOwn(step, 'tract') && !tracts.has(step.tract!)) {
     throw new Error(`Unknown tract bundle: ${step.tract}`);
   }
+  if (
+    Object.hasOwn(step, 'tract_default_only') &&
+    (step.tract_default_only !== true || (step.tract ?? step.tractElsewhere) === undefined)
+  ) {
+    throw new Error(`Invalid tract_default_only: ${step.id}`);
+  }
   for (const key of ['name', 'role', 'explanation', 'mapping'] as const) {
     requireTranslation(step[key], `${step.id}.${key}`);
   }
@@ -216,7 +225,7 @@ export type CircuitCatalog = ReturnType<typeof createCircuitCatalog>;
 /**
  * Authored lessons must resolve to the exact source labels and tract bundles of the `complete`
  * anatomy. On another, a lesson naming a region or deficit it lacks is moved to `unavailable`, and a
- * landmark naming a tract it lacks keeps its lesson without the tract.
+ * landmark naming a tract it lacks, or one only the default anatomy draws, keeps its lesson without it.
  */
 export function createCircuitCatalog(
   data: CircuitData,
@@ -288,7 +297,8 @@ export function createCircuitCatalog(
     if (!deficits.has(circuit.deficit))
       throw new Error(`Unknown clinical target: ${circuit.deficit}`);
     const resolved = (forms as Omit<AuthoredStep, 'alternatives'>[]).map((step) => {
-      if (complete || step.tract === undefined || tracts.has(step.tract)) return step;
+      if (complete || step.tract === undefined) return step;
+      if (tracts.has(step.tract) && !step.tract_default_only) return step;
       const { tract, ...rest } = step;
       return { ...rest, tractElsewhere: tract };
     });

@@ -3073,6 +3073,10 @@
    "[\"Alpha\",\"\"] → \"Streamlines: Alpha, on  only; this template has none.\"",
    "[\"\",\"Alpha\"] → \"Streamlines: , on Alpha only; this template has none.\""
   ],
+  "tractMissesLandmarks": [
+   "[\"Alpha\",\"\"] → \"Streamlines: Alpha, on  only; this template’s averaged bundle does not join these landmarks.\"",
+   "[\"\",\"Alpha\"] → \"Streamlines: , on Alpha only; this template’s averaged bundle does not join these landmarks.\""
+  ],
   "anatomy": {
    "scope": "An average of 152 adults’ brains and the atlases drawn on it.",
    "shows": "Five cortical atlases, Destrieux, Desikan-Killiany, HCP-MMP1.0, Julich-Brain 3.1 and Schaefer 2018, drawn on the template’s pial surface and on cut faces, with a teaching set, FreeSurfer’s aseg and NextBrain inside. Its tracts are an averaged atlas’s, and it has no spinal cord.",

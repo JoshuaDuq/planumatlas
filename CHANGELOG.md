@@ -32,6 +32,12 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   and the projection between the primary auditory cortices across the corpus callosum.
 - The masthead's GitHub link shows the repository's star count, read from GitHub at most once an hour.
   Its tooltip reads **Star Planum on GitHub**.
+- Four more guided circuits draw a tract tracked in CDMD sub_013 at their landmarks: SLF III on the
+  supramarginal-to-area 44 tour, the right uncinate fasciculus on the orbitofrontal-to-temporal pole tour,
+  the left middle longitudinal fasciculus on the angular gyrus-to-superior temporal sulcus tour, and the
+  fourth callosal segment on the tour between supplementary motor areas. On the MNI template the uncinate
+  tour draws HCP1065's bundle. The template has no callosal segments, and its SLF III and middle
+  longitudinal fasciculus do not join their tours' landmarks, so those tours draw none there.
 - **Deficits** has 177 profiles, 477 findings and 1,286 references, up from 149, 271 and 472, among them
   optic aphasia, heautoscopy, autotopagnosia, symptomatic palatal tremor, ocular bobbing, Foix–Chavany–Marie
   syndrome and acquired central hypoventilation.
