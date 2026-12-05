@@ -4,6 +4,8 @@
 import { expect, test } from '../fixtures.ts';
 
 test('the loaded app passes axe in both themes at a desktop and a phone width', async ({ app }) => {
+  // Six axe runs over the whole page, on software WebGL.
+  test.setTimeout(300_000);
   const { page } = app;
   await app.gotoHash();
   await app.ready();

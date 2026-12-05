@@ -18,9 +18,9 @@ test('data bar, comparison CSV, saved PNG and full screen on one load', async ({
   // The data bar's lists are behind its summary. A colouring that needs another atlas switches the atlas.
   const data = page.getByRole('button', { name: /^Subject / });
   await data.click();
-  await expect(chosen(page, 'Atlas')).toHaveText('Destrieux');
+  await expect(chosen(page, 'Atlas')).toHaveText('Destrieux (Default)');
   // A page opened plainly shows the atlas regions.
-  await expect(chosen(page, 'Colour')).toHaveText('Regions');
+  await expect(chosen(page, 'Colour')).toHaveText('Regions (Default)');
   await list(page, 'Colour')
     .getByRole('button', { name: /^CAB-NP networks/ })
     .click();

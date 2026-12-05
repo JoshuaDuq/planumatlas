@@ -4,7 +4,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '../fixtures.ts';
 
-const AF_LEFT = 'Arcuate fasciculus · left';
+const AF_LEFT = 'Arcuate fasciculus L, left';
 
 test('the first check of a bundle downloads and draws it, the lengths CSV downloads, and the Linked MRI shows FA', async ({
   app,

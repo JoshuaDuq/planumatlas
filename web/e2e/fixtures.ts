@@ -81,6 +81,9 @@ export const test = base.extend<{ app: ReturnType<typeof createApp> }>({
   app: async ({ page }, use) => {
     // The guided tour has its own tests; here it would only cover the stage.
     await page.addInitScript(() => localStorage.setItem('planum.guide', 'seen'));
+    // The Cloudflare Web Analytics beacon (index.html) reports only from the live site. Elsewhere
+    // WebKit throws its refused report as a page error.
+    await page.route(/^https:\/\/static\.cloudflareinsights\.com\//, (route) => route.abort());
     await use(createApp(page));
   },
 });

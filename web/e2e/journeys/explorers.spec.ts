@@ -8,6 +8,8 @@ test.use({ viewport: { width: 1280, height: 800 } });
 test('open a function and Restore, open a deficit, then search and step a circuit', async ({
   app,
 }) => {
+  // Three explorers on one load, each downloading what it opens, on software WebGL.
+  test.setTimeout(300_000);
   const { page } = app;
   await app.gotoHash({ tab: 'functions' });
   await app.ready();
@@ -37,7 +39,7 @@ test('open a function and Restore, open a deficit, then search and step a circui
     .getByRole('button', { name: /^Open region: .+ · Left$/ })
     .first()
     .click();
-  await expect.poll(() => app.hash()).toContain('region=');
+  await expect.poll(() => app.hash(), { timeout: 30_000 }).toContain('region=');
   await expect(page.getByRole('heading', { level: 2 }).and(page.locator(':focus'))).not.toHaveText(
     'Aphasia',
   );
@@ -46,12 +48,17 @@ test('open a function and Restore, open a deficit, then search and step a circui
   await page.getByRole('searchbox', { name: 'Search circuits' }).fill('visual pathway');
   await page.getByRole('button', { name: /^Visual pathway/ }).click();
   const stepper = page.getByRole('group', { name: 'Landmarks' });
-  await expect(page.locator('[data-circuit-title]')).toHaveText('Visual pathway');
+  // The route shows once every landmark's atlas has loaded.
+  await expect(page.locator('[data-circuit-title]')).toHaveText('Visual pathway', {
+    timeout: 60_000,
+  });
   await page.getByRole('button', { name: 'Start route' }).click();
-  await expect(page.locator('[data-circuit-title]')).toHaveText('Optic chiasm');
+  await expect(page.locator('[data-circuit-title]')).toHaveText('Optic chiasm', {
+    timeout: 60_000,
+  });
   await expect(stepper).toContainText('1 of 4');
   await page.getByRole('button', { name: 'Next landmark' }).click();
-  await expect(stepper).toContainText('2 of 4');
+  await expect(stepper).toContainText('2 of 4', { timeout: 60_000 });
   await expect.poll(() => app.hash()).toMatch(/(^|&)circuit=vision(&|$)/);
   await expect.poll(() => app.hash()).toMatch(/(^|&)step=2(&|$)/);
 });

@@ -116,7 +116,7 @@ test('pick and inspect on the real model, then find a region by search', async (
     page.getByRole('option', { name: /^Middle frontal gyrus, left and right, Frontal$/ }),
   ).toBeVisible();
   await field.press('Enter');
-  await expect.poll(() => app.hash()).toContain('region=destrieux:left:');
+  await expect.poll(() => app.hash(), { timeout: 30_000 }).toContain('region=destrieux:left:');
 
   await page.getByRole('button', { name: 'Back to Anatomy' }).click();
   const tree = page.getByRole('treegrid', { name: 'Browse anatomy' });

@@ -92,7 +92,8 @@ test('sheet: the sheet rests low over the stage, and its handle raises it to hal
   const handle = sheetHandle(page);
   await expect(handle).toBeVisible();
   await expect.poll(() => covered(page)).toBeGreaterThan(60);
-  await handle.tap();
+  // The handle spans the grip row, and the resting sheet's search covers all but its top line.
+  await handle.locator('.sheet-handle-bar').tap();
   const stage = (await page.locator('#viewport').boundingBox())!;
   await expect.poll(() => covered(page)).toBeCloseTo(Math.round(stage.height * 0.5), -1);
 });
