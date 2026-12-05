@@ -24,19 +24,20 @@ test('starting and navigating a lesson validates landmarks', () => {
   assert.deepEqual(session.snapshot(), {
     circuit: 'vision',
     step: 1,
-    visited: [0, 1],
+    visited: [1],
     route: false,
   });
   assert.throws(() => session.go(2), /landmark/);
   assert.throws(() => session.go(-1), /landmark/);
   assert.throws(() => session.go(0.5), /landmark/);
   session.start('vision');
-  assert.deepEqual(session.snapshot(), { circuit: 'vision', step: 0, visited: [0], route: false });
+  assert.deepEqual(session.snapshot(), { circuit: 'vision', step: 0, visited: [], route: false });
 });
 
 test('a lesson remembers which landmarks were seen, once each, until it restarts', () => {
   const session = createCircuitSession(catalog);
   session.start('vision');
+  session.go(0);
   session.go(1);
   session.go(0);
   session.go(1);
@@ -44,7 +45,7 @@ test('a lesson remembers which landmarks were seen, once each, until it restarts
   session.snapshot().visited.push(5);
   assert.deepEqual(session.snapshot().visited, [0, 1]);
   session.start('vision');
-  assert.deepEqual(session.snapshot().visited, [0]);
+  assert.deepEqual(session.snapshot().visited, []);
 });
 
 test('invalid actions do not mutate the previous lesson', () => {
@@ -56,7 +57,7 @@ test('invalid actions do not mutate the previous lesson', () => {
   before.step = 99;
   assert.equal(session.snapshot().step, 0);
   assert.throws(() => session.go(5), /landmark/);
-  assert.deepEqual(session.snapshot().visited, [0]);
+  assert.deepEqual(session.snapshot().visited, []);
 });
 
 test('a link without a lesson closes the one open', () => {
@@ -76,7 +77,7 @@ test('CAT-55 · a landmark index that is not a whole number inside the circuit f
       message: `Invalid landmark index: ${index}`,
     });
   }
-  assert.deepEqual(session.snapshot(), { circuit: 'vision', step: 0, visited: [0], route: false });
+  assert.deepEqual(session.snapshot(), { circuit: 'vision', step: 0, visited: [], route: false });
 });
 
 test('CAT-55 · going to a landmark before any start fails, and a failed start changes nothing', () => {
@@ -98,7 +99,7 @@ test('CAT-55 · going to a landmark before any start fails, and a failed start c
   assert.deepEqual(session.snapshot(), {
     circuit: 'vision',
     step: 1,
-    visited: [0, 1],
+    visited: [1],
     route: false,
   });
 });

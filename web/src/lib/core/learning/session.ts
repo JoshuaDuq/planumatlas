@@ -28,9 +28,10 @@ export function createCircuitSession(catalog: Pick<CircuitCatalog, 'get'>) {
   let state: CircuitSessionState = { circuit: null, step: 0, visited: [], route: false };
   return {
     snapshot: (): CircuitSessionState => ({ ...state, visited: [...state.visited] }),
+    /** A lesson begins with no landmark seen; `go` or `showRoute` then puts it on screen. */
     start(id: string) {
       catalog.get(id);
-      state = { circuit: id, step: 0, visited: [0], route: false };
+      state = { circuit: id, step: 0, visited: [], route: false };
     },
     close() {
       state = { circuit: null, step: 0, visited: [], route: false };

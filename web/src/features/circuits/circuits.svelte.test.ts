@@ -120,7 +120,7 @@ function accessibleName(element: HTMLElement) {
 }
 
 describe('the whole route', () => {
-  test('a lesson opens on it: the circuit named, the route sentence, what the numbers mark, every landmark listed and none current', async () => {
+  test('a lesson opens on it: the circuit named, the route sentence, what the numbers mark, every landmark listed, none current and none seen', async () => {
     mount();
     await openRoute('vision');
     const circuit = world.circuits.get('vision');
@@ -131,6 +131,7 @@ describe('the whole route', () => {
     expect(control('previous')).toBeNull();
     expect(stepRows()).toHaveLength(circuit.steps.length);
     expect(document.querySelectorAll('[aria-current="step"]')).toHaveLength(0);
+    expect(stepRows().map((r) => r.dataset.progress)).toEqual(circuit.steps.map(() => 'upcoming'));
     // What this atlas shows belongs to one landmark: the route has none.
     expect(summary('What this atlas shows')).toBeUndefined();
     await expectAxeClean();

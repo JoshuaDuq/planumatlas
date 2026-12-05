@@ -118,7 +118,7 @@ describe('the view', () => {
     expect(view.current.lesson).toEqual({
       circuit: 'circuit',
       step: 2,
-      visited: [0, 2],
+      visited: [2],
       route: false,
     });
   });

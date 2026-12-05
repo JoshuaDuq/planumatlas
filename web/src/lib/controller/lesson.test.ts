@@ -43,7 +43,7 @@ describe('opening a lesson', () => {
     assert.deepEqual(scene.lesson.state, {
       circuit: circuit.id,
       step: 0,
-      visited: [0],
+      visited: [],
       route: true,
     });
     assert.equal(scene.engine.model.state.selectedRegion, null);
@@ -218,7 +218,7 @@ describe('opening a lesson', () => {
     assert.deepEqual(scene.lesson.state, {
       circuit: circuit.id,
       step: 2,
-      visited: [0, 2],
+      visited: [2],
       route: false,
     });
     assert.equal(scene.engine.model.state.selectedRegion?.id, circuit.steps[2]!.region);
