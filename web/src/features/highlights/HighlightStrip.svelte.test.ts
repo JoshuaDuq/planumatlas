@@ -157,6 +157,22 @@ test('WORK-32 a press on a swatch offers the six colours by name; the one chosen
   await expect.element(swatch('Precentral gyrus, left: violet')).toHaveFocus();
 });
 
+test('WORK-32 the colour menu opens over the panel content below the strip', async () => {
+  await strip(['destrieux:left:30']);
+  // The panel: a flex column, its content below the strip positioned as the region's body is.
+  const panel = document.querySelector('.highlight-strip')!.parentElement!;
+  panel.style.cssText = 'display: flex; flex-direction: column;';
+  const below = panel.appendChild(document.createElement('div'));
+  below.style.cssText = 'position: relative; height: 200px; background: #fff;';
+  await swatch('Precentral gyrus, left: blue').click();
+  const colours = page.getByRole('group', { name: 'Colours' });
+  await expect.element(colours).toBeVisible();
+  const box = colours.element().getBoundingClientRect();
+  const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+  expect(colours.element().contains(top)).toBe(true);
+  below.remove();
+});
+
 test('WORK-32 a removal is said and hands focus to the next remove, and the last one to the tab in front', async () => {
   const { highlights } = await strip(['destrieux:left:30', 'hcp-mmp:right:1']);
   await page

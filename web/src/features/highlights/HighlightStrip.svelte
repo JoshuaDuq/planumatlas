@@ -162,6 +162,8 @@
   @layer features {
     /* Above the panel's own content, on its inset, ruled off from it as the selection strip is. */
     .highlight-strip {
+      /* A colour menu opens over the content below, the pinned search field (3) included. */
+      z-index: 4;
       flex: none;
       padding: var(--space-2) var(--panel-inset);
       border-bottom: 1px solid var(--border-subtle);
@@ -205,6 +207,11 @@
       list-style: none;
       overflow-y: auto;
       overscroll-behavior: contain;
+    }
+    /* The list scrolls and so clips: its rings are drawn inside. */
+    .highlight-swatch:focus-visible,
+    .highlight-list :global(.highlight-remove:focus-visible) {
+      outline-offset: -2px;
     }
     .highlight-row {
       display: flex;
