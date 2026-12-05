@@ -3,7 +3,8 @@ each cortex vertex, carried onto this brain.
 
 scripts/fetch_language_network.py unpacks the pinned fsaverage maps into data/fsaverage/surf. Each cortex
 vertex of this brain takes its nearest registered fsaverage vertex's value. The values are published a
-byte per vertex on each atlas's cortex, as cortical thickness is.
+byte per vertex on each atlas's cortex, as cortical thickness is, and a byte per voxel of the grey ribbon for
+the linked MRI, as the projected cut atlases are.
 """
 
 import re
@@ -14,8 +15,11 @@ import yaml
 from nibabel.freesurfer import read_annot, read_geometry, read_label
 from scipy.spatial import cKDTree
 
+from ..labels.tissue_labels import ribbon_vertices
+from ..labels.volumes import encode_cropped_array
 from ..sources import ROOT, declares
 from ..surfaces.geometry import partition_surface, partition_vertex_field
+from ..validate_volumes import decode_record, on_source_grid
 from .cortical_thickness import check_order
 from .retinotopy import vertex_areas
 
@@ -86,6 +90,9 @@ def inputs(config):
 
 def field_file(atlas_id):
     return f"language-{atlas_id}.field"
+
+
+VOLUME = "language-network.volume"
 
 
 def unit(vertices):
@@ -222,6 +229,10 @@ def check(definition, read):
     return share, validation, failed
 
 
+def to_bytes(values):
+    return np.clip(np.rint(values * LEVELS), 0, LEVELS).astype(np.uint8)
+
+
 def partition_codes(faces, labels, values, cortex):
     """Each partition vertex's byte, round(255 p): a vertex the parcel boundaries add takes the mean of the
     cortex vertices it is made from, and one made from none is 0."""
@@ -229,7 +240,17 @@ def partition_codes(faces, labels, values, cortex):
     weight = partition_vertex_field(faces, labels, cortex.astype(np.float64))
     means = np.zeros_like(total)
     np.divide(total, weight, out=means, where=weight > 0)
-    return np.clip(np.rint(means * LEVELS), 0, LEVELS).astype(np.uint8)
+    return to_bytes(means)
+
+
+def ribbon_codes(config, read):
+    """The bytes on the native grid: each cortex voxel in the grey ribbon takes its nearest pial or white
+    vertex's, as the projected cut atlases take their labels; every other voxel is 0."""
+    image = nib.load(config["source_directory"] / "mri/aparc.a2009s+aseg.mgz")
+    codes = np.zeros(image.shape, np.uint8)
+    for prefix, _, _, coordinates, nearest in ribbon_vertices(config, image):
+        codes[tuple(coordinates.T)] = to_bytes(read[prefix][1]["p"][nearest])
+    return image, codes
 
 
 def published_fields(config, regions, read):
@@ -263,8 +284,9 @@ def method(definition):
         f"LanA gives each fsaverage vertex the share of {definition['people']} people whose top 10% of "
         "sentences > control vertices, pooled across both hemispheres, include it. Each cortex vertex of this "
         "brain takes the value of its nearest fsaverage vertex on the registered spheres; the medial wall is 0. "
-        "A vertex the parcel boundaries add takes the mean of the cortex vertices it is made from. Areas are on "
-        "the mid-thickness surface, and the left share is the left hemisphere's part of the value summed over "
+        "A vertex the parcel boundaries add takes the mean of the cortex vertices it is made from. On the linked "
+        "MRI each cortex voxel in the grey ribbon takes the value of its nearest pial or white vertex. Areas are "
+        "on the mid-thickness surface, and the left share is the left hemisphere's part of the value summed over "
         "cortex area"
     )
 
@@ -291,7 +313,7 @@ def metadata(definition, fields, hemispheres, share, validation):
 
 
 def measure(config, regions):
-    """Each atlas's published bytes and the manifest record; a failed gate criterion stops it."""
+    """Each atlas's published bytes, the ribbon's and the manifest record; a failed gate criterion stops it."""
     definition = read_definition()
     read = {prefix: read_hemisphere(config, definition, prefix) for prefix, _ in HEMISPHERES}
     share, validation, failed = check(definition, read)
@@ -299,26 +321,44 @@ def measure(config, regions):
         raise ValueError(f"The language network fails the gate: {', '.join(failed)}")
     hemispheres = {side: describe(read[prefix][1]) for prefix, side in HEMISPHERES}
     fields = published_fields(config, regions, read)
-    return fields, metadata(definition, fields, hemispheres, share, validation)
+    return fields, ribbon_codes(config, read), metadata(definition, fields, hemispheres, share, validation)
 
 
 def export(config, regions):
-    fields, record = measure(config, regions)
-    for atlas_id, codes in fields.items():
-        (config["output_directory"] / field_file(atlas_id)).write_bytes(codes.tobytes())
+    fields, (image, codes), record = measure(config, regions)
+    for atlas_id, field in fields.items():
+        (config["output_directory"] / field_file(atlas_id)).write_bytes(field.tobytes())
+    # A voxel of zeros about the cortex, so the planes read its edge as they read the cortex inside.
+    record["volume"] = encode_cropped_array(
+        codes, image.header.get_vox2ras_tkr(), image.header.get_zooms()[:3],
+        config["output_directory"] / VOLUME, np.dtype("|u1"), margin=1,
+    )
     return record
 
 
+def check_volume(config, record, image, codes):
+    """The published volume decodes to the ribbon's bytes, with a voxel of zeros about them."""
+    published = decode_record(config, record, VOLUME)
+    if any(np.take(published, [0, -1], axis).any() for axis in range(3)):
+        raise ValueError("The published language-network volume keeps no margin about the cortex")
+    restored, _ = on_source_grid(record, published, image, VOLUME)
+    if not np.array_equal(restored, codes):
+        raise ValueError("The published language-network volume differs from the pinned files")
+
+
 def validate(config, manifest):
-    """The published files and record are what the pinned files give now, on the cortex files' vertices."""
-    fields, record = measure(config, manifest["regions"])
-    if manifest[LAYER] != record:
+    """The published files and record are what the pinned files give now, on the cortex files' vertices and
+    on the native grid."""
+    fields, (image, codes), record = measure(config, manifest["regions"])
+    published = manifest[LAYER]
+    if {key: value for key, value in published.items() if key != "volume"} != record:
         raise ValueError("Manifest language-network metadata mismatch")
-    for atlas_id, codes in fields.items():
-        if (config["output_directory"] / field_file(atlas_id)).read_bytes() != codes.tobytes():
+    for atlas_id, field in fields.items():
+        if (config["output_directory"] / field_file(atlas_id)).read_bytes() != field.tobytes():
             raise ValueError(f"The published {atlas_id} language network differs from the pinned files")
     check_order(config, fields, manifest["regions"])
-    return manifest[LAYER]["validation"]
+    check_volume(config, published["volume"], image, codes)
+    return published["validation"]
 
 
 def limitations():

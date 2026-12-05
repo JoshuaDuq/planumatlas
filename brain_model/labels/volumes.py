@@ -72,8 +72,10 @@ def encode_cropped_volume(image, path, dtype):
     )
 
 
-def encode_cropped_array(data, affine, spacing, path, dtype):
+def encode_cropped_array(data, affine, spacing, path, dtype, margin=0):
+    """The box of the non-zero voxels, widened by `margin` voxels within the grid."""
     corner, end = label_box(data)
+    corner, end = np.maximum(corner - margin, 0), np.minimum(end + margin, data.shape)
     box = tuple(slice(start, stop) for start, stop in zip(corner, end))
     record = encode_array(data[box], affine @ offset_by(corner), spacing, path, dtype)
     record["source_shape"] = list(map(int, data.shape))

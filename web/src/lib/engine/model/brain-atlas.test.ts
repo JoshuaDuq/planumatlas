@@ -1983,3 +1983,39 @@ test('LANG-04 a map asked for while the atlas changes is laid on the atlas shown
   assert.equal(shared.circuitMapMix.value, 1);
   atlas.dispose();
 });
+
+test('LANG-09 the atlas announces each change of the circuit map it draws, and names it', async () => {
+  const { atlas } = fixture(null, null, null, {}, null, {
+    body_map: {
+      files: { a: { file: 'body-map-told-a.field', vertex_count: 72 } },
+      parts: [
+        { code: 1, id: 'foot' },
+        { code: 2, id: 'hand' },
+        { code: 3, id: 'tongue' },
+      ],
+    },
+    language_network: {
+      files: { a: { file: 'language-told-a.field', vertex_count: 72 } },
+      levels: 255,
+      display: [0.1, 0.9],
+    },
+  });
+  await atlas.initialize('a');
+  atlas.manifest.regions = atlas.manifest.regions.map((region) =>
+    region.atlas === 'a' ? { ...region, vertex_count: 24 } : region,
+  );
+  vi.stubGlobal('location', { href: 'https://example.invalid/' });
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(new Uint8Array(72)));
+  const base = 'https://example.invalid/';
+  const heard: (string | null)[] = [];
+  atlas.addEventListener('circuitmapchange', () => heard.push(atlas.circuitMap));
+
+  await atlas.showCircuitMap('language', 'all', base);
+  // The language network leaves the cortex at once, before the body map is drawn in its place.
+  await atlas.showCircuitMap('body', 'hand', base);
+  // Another part of the body map draws the same map.
+  await atlas.showCircuitMap('body', 'tongue', base);
+  await atlas.showCircuitMap('body', null, base);
+  assert.deepEqual(heard, ['language', null, 'body', null]);
+  atlas.dispose();
+});

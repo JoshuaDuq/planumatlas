@@ -123,6 +123,8 @@ export function createFakeSections({
     overlay: false,
     colours: true,
     agreement: null,
+    // The fake draws no circuit map.
+    languageNetwork: false,
     tilt: 30,
     azimuth: 30,
     status: 'idle',

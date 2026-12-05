@@ -1,6 +1,5 @@
 import { MapFileError } from './map-file-error.ts';
 import type { InverseField } from './inverse-field.ts';
-import type { NiftiVolume } from './nifti.ts';
 
 /**
  * Samples per vertex between the pial and white surfaces, pial first, as nilearn's `vol_to_surf` takes
@@ -42,7 +41,15 @@ function invert(m: readonly (readonly number[])[]): number[][] {
  * the outermost centres has none (nilearn extrapolates the last half voxel past the far edge; a map in
  * template space never needs it).
  */
-export function createSampler({ shape, voxelToWorld, data }: NiftiVolume): Sampler {
+export function createSampler({
+  shape,
+  voxelToWorld,
+  data,
+}: {
+  shape: readonly [number, number, number];
+  voxelToWorld: readonly (readonly number[])[];
+  data: ArrayLike<number>;
+}): Sampler {
   const [nx, ny, nz] = shape;
   if (nx < 2 || ny < 2 || nz < 2) {
     throw new MapFileError('slice');

@@ -158,9 +158,11 @@ describe('the dev server watcher', () => {
       (hook(plugin, 'load')(publishedModule) as string).replace(/^export default |;$/g, ''),
     ).files as Record<string, unknown>;
 
-  it('BUILD-16 leaves the default anatomy’s atlas borders to the other chunk', () => {
-    const path = 'models/bert/borders-destrieux-hcp-mmp.field';
-    writeFileSync(resolve(fixture, path), 'borders');
+  it.each([
+    ['atlas borders', 'models/bert/borders-destrieux-hcp-mmp.field'],
+    ['language network on the linked MRI', 'models/bert/language-network.volume'],
+  ])('BUILD-16 leaves the default anatomy’s %s to the other chunk', (_, path) => {
+    writeFileSync(resolve(fixture, path), 'off the first visit');
     try {
       const { plugin, server } = startServer();
       server.watcher.emit('all', 'add', resolve(publicDirectory, path));

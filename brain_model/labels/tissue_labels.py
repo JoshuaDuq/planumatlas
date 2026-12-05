@@ -55,21 +55,36 @@ def describe_source_label(value, table, regions):
     }
 
 
-def project_surface_atlas(config, atlas, image, codes, labels, regions):
-    """A surface atlas on the cut: each ribbon voxel takes its nearest pial or white vertex's label.
-
-    Cortex outside the ribbon takes the annotation's entry 0, its unlabelled one.
-    """
+def ribbon_vertices(config, image):
+    """Each hemisphere's cortex voxels of the source labels, and those in the native grey ribbon with
+    their nearest pial or white vertex."""
     ribbon_image = nib.load(config["source_directory"] / "mri/ribbon.mgz")
     validate_same_grid(ribbon_image, image)
     source = np.asarray(image.dataobj)
     affine = image.header.get_vox2ras_tkr()
     ribbon = np.asarray(ribbon_image.dataobj)
-    projected = codes.copy()
     for prefix, hemisphere, lower, ribbon_label in [
         ("lh", "left", 11100, 3),
         ("rh", "right", 12100, 42),
     ]:
+        mask = (source > lower) & (source < lower + 100)
+        coordinates = np.argwhere(mask & (ribbon == ribbon_label))
+        points = nib.affines.apply_affine(affine, coordinates)
+        pial, _ = read_geometry(config["source_directory"] / "surf" / f"{prefix}.pial")
+        white, _ = read_geometry(
+            config["source_directory"] / "surf" / f"{prefix}.white"
+        )
+        nearest = cKDTree(np.vstack([pial, white])).query(points)[1] % len(pial)
+        yield prefix, hemisphere, mask, coordinates, nearest
+
+
+def project_surface_atlas(config, atlas, image, codes, labels, regions):
+    """A surface atlas on the cut: each ribbon voxel takes its nearest pial or white vertex's label.
+
+    Cortex outside the ribbon takes the annotation's entry 0, its unlabelled one.
+    """
+    projected = codes.copy()
+    for prefix, hemisphere, mask, coordinates, nearest in ribbon_vertices(config, image):
         annotation, colors, names = read_annot(
             config["source_directory"] / "label" / f"{prefix}.{atlas['annotation']}.annot"
         )
@@ -93,20 +108,12 @@ def project_surface_atlas(config, atlas, image, codes, labels, regions):
                     "region_id": region["id"] if region["kind"] == "cortex" else None,
                 }
             )
-        mask = (source > lower) & (source < lower + 100)
         unknown = lookup[0]
         if labels[unknown]["region_id"] is not None:
             raise ValueError(f"{atlas['id']}: annotation entry 0 must be its unlabelled one")
         projected[mask] = unknown
         # A vertex outside every table entry (-1, Desikan-Killiany's medial wall) is unlabelled too.
         lookup[-1] = unknown
-        coordinates = np.argwhere(mask & (ribbon == ribbon_label))
-        points = nib.affines.apply_affine(affine, coordinates)
-        pial, _ = read_geometry(config["source_directory"] / "surf" / f"{prefix}.pial")
-        white, _ = read_geometry(
-            config["source_directory"] / "surf" / f"{prefix}.white"
-        )
-        nearest = cKDTree(np.vstack([pial, white])).query(points)[1] % len(pial)
         projected[tuple(coordinates.T)] = np.array(
             [lookup[int(label)] for label in annotation[nearest]], dtype=np.uint16
         )

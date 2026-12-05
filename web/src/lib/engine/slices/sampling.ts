@@ -23,6 +23,8 @@ export interface SliceVolumes {
   maps?: readonly SliceMap[];
   /** A tab's paint, drawn over the scan as its cut faces are: each label of the cut atlas's grid in its colour. */
   paint?: SlicePaint;
+  /** A map of the cortex the stage draws, drawn as a paint is where it gives a colour at a point (surface RAS mm). */
+  circuitMap?: (x: number, y: number, z: number) => Rgb | null;
   /** The colours the stage's cut faces show, by the same grid, mixed into the grey as the overlay's are. */
   colours?: SlicePaint;
   /**
@@ -79,7 +81,7 @@ export interface SliceSamples {
   intensity: Float64Array;
   /** The colour mixed into each pixel's grey: its label's under the overlay, or its agreement's; null for none. */
   tint: (Rgb | null)[];
-  /** 1 where a paint covers the pixel: its colour then hides the grey, whatever the window. */
+  /** 1 where a paint or the circuit map covers the pixel: its colour then hides the grey, whatever the window. */
   painted: Uint8Array;
   /** Every pixel's alpha, and each painted pixel's colour with the maps drawn over it. */
   fixed: Uint8ClampedArray;
@@ -127,7 +129,7 @@ export function sampleSlice(
   crop: SliceCrop = { x: 0, y: 0, width: display.size, height: display.size },
 ): SliceSamples {
   const { size, fieldOfView, overlay } = display;
-  const { agreement, paint, colours, selection, maps = [] } = volumes;
+  const { agreement, paint, circuitMap, colours, selection, maps = [] } = volumes;
   // The paint and the colours are the cut's labels; the selection may be another grid's.
   const cut = paint?.volume ?? colours?.volume;
   if (paint && colours && paint.volume !== colours.volume)
@@ -191,7 +193,8 @@ export function sampleSlice(
               : null) ?? null;
       // The selection is tinted as the overlay tints, over any other tint, and outlined below.
       if (chosen?.[pixel]) tint[pixel] = selection!.colour;
-      const colour = paint && paint.colors[code];
+      // The map covers the paint, as it covers every colour on the cortex.
+      const colour = circuitMap?.(...point) ?? (paint && paint.colors[code]);
       if (colour) {
         painted[pixel] = 1;
         for (let channel = 0; channel < 3; channel++) fixed[index + channel] = colour[channel]!;

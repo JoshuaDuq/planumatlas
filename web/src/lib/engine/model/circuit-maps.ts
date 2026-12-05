@@ -15,6 +15,8 @@ export interface CircuitMapModel {
   materials: Pick<SurfaceMaterials, 'circuitMap' | 'useCircuitMapPalette'>;
   /** The atlas shown. */
   atlas: () => string;
+  /** Told each time the map drawn on the cortex changes. */
+  changed: () => void;
 }
 
 /**
@@ -32,6 +34,11 @@ export class CircuitMaps {
 
   constructor(model: CircuitMapModel) {
     this.model = model;
+  }
+
+  /** The map drawn on the cortex, or null. */
+  get drawn(): CircuitMapKind | null {
+    return this.shown;
   }
 
   /** Lays the map asked for last, drawn or still downloading, on the cortex of an atlas about to be shown. */
@@ -105,6 +112,7 @@ export class CircuitMaps {
       if (this.shown !== null && this.shown !== map) {
         this.shown = null;
         uniforms.circuitMapMix.value = 0;
+        this.model.changed();
       }
       await this.ensure(map, this.model.atlas(), baseUrl);
       const { palette } = await this.code(map);
@@ -112,9 +120,12 @@ export class CircuitMaps {
       materials.useCircuitMapPalette(map, palette);
     }
     if (request !== this.request) return;
-    this.shown = part === null ? null : map;
     uniforms.circuitMapMix.value = part ? 1 : 0;
     uniforms.circuitMapPart.value =
       map === 'body' && part && part !== 'all' ? bodyPartCode(part) : 0;
+    const drawn = part === null ? null : map;
+    if (drawn === this.shown) return;
+    this.shown = drawn;
+    this.model.changed();
   }
 }

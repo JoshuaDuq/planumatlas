@@ -139,8 +139,6 @@ export function createTracts({ anatomy, scene, emit }: TractsOptions): Tracts {
             shape: image.shape,
             voxelToWorld: voxelToSurface,
             data: image.volumes[0]!,
-            intent: image.intent,
-            description: image.description,
           }),
         );
         return ([x, y, z]: Vec3) => at(x, y, z);

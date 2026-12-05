@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { gunzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { test, vi } from 'vitest';
 import {
   Group,
@@ -872,4 +873,128 @@ test('SECT-47 the selection is drawn by the cut’s labels when they hold it, el
   assert.equal(sections.state.colours, false);
   await vi.waitFor(() => assert.equal(sections.state.labels, null));
   assert.throws(() => sections.setDisplay({ overlay: true, colours: true }), TypeError);
+});
+
+const IDENTITY = [
+  [1, 0, 0, 0],
+  [0, 1, 0, 0],
+  [0, 0, 1, 0],
+  [0, 0, 0, 1],
+];
+
+/** The language network on a 4 mm cube, 0.8 where x >= 2 and off the ribbon elsewhere, served gzipped. */
+function languageNetwork() {
+  const file = gzipSync(new Uint8Array(64).map((_, index) => (index % 4 >= 2 ? 204 : 0)));
+  const volume = {
+    file: 'language-network.volume',
+    sha256: createHash('sha256').update(file).digest('hex'),
+    byte_length: 64,
+    dtype: '|u1',
+    shape: [4, 4, 4],
+    order: 'F',
+    voxel_to_surface_ras_mm: IDENTITY,
+  };
+  return { record: { volume, levels: 255, display: [0.1, 0.9] }, file };
+}
+
+/** The linked MRI's views loaded: a flat scan of 100 on the same cube. */
+function openViews(sections: BrainSections) {
+  const metadata = { shape: [4, 4, 4], order: 'F', voxel_to_surface_ras_mm: IDENTITY };
+  sections.volumes = {
+    metadata: { labels: { 0: { name: 'Unknown', color: [0, 0, 0] } } },
+    mri: new Volume(metadata, new Uint8Array(64).fill(100)),
+    segmentation: new Volume(metadata, new Uint16Array(64)),
+  } as never;
+  sections.display = { fieldOfView: 4, size: 4, windowCenter: 127.5, windowWidth: 255 } as never;
+  sections.emit();
+}
+
+/** Axial z = 1, the first row x = 0..3, RGB only. */
+const firstRow = (sections: BrainSections) =>
+  Array.from(
+    sections.pixels(sections.slice(createFrame('axial', [1.5, 1.5, 1]))).slice(0, 16),
+  ).filter((_, index) => index % 4 < 3);
+
+/** The cortex draws `map`, as the model announces it. */
+function draw(model: Stub, map: string | null) {
+  model.circuitMap = map;
+  model.dispatchEvent(new Event('circuitmapchange'));
+}
+
+// 0.8 lies 7/8 of the way from the floor's red to the top's yellow.
+const DRAWN = [100, 100, 100, 100, 100, 100, 255, 223, 0, 255, 223, 0];
+
+test('LANG-09 the linked MRI draws the language network while the cortex does, once its views have loaded, downloading it once', async () => {
+  const { model, sections } = fixture();
+  sections.setDisplay({ colours: false });
+  const { record, file } = languageNetwork();
+  model.manifest.language_network = record;
+  const requested: string[] = [];
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
+    requested.push(String(url));
+    return new Response(file);
+  });
+  draw(model, 'language');
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepEqual(requested, [], 'nothing downloads while the linked MRI has not loaded');
+  openViews(sections);
+  await vi.waitFor(() => assert.equal(sections.state.languageNetwork, true));
+  assert.deepEqual(firstRow(sections), DRAWN);
+  // The body map takes the cortex: the planes show the scan.
+  draw(model, 'body');
+  assert.equal(sections.state.languageNetwork, false);
+  assert.deepEqual(firstRow(sections), Array(12).fill(100));
+  draw(model, 'language');
+  await vi.waitFor(() => assert.equal(sections.state.languageNetwork, true));
+  assert.deepEqual(requested, ['https://example.invalid/language-network.volume']);
+  sections.dispose();
+});
+
+test('LANG-09 a language network hidden while it downloads is not drawn', async () => {
+  const { model, sections } = fixture();
+  sections.setDisplay({ colours: false });
+  const { record, file } = languageNetwork();
+  model.manifest.language_network = record;
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+    await held;
+    return new Response(file);
+  });
+  openViews(sections);
+  draw(model, 'language');
+  draw(model, null);
+  release();
+  await (sections as Stub).languageVolume;
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.equal(sections.state.languageNetwork, false);
+  assert.deepEqual(firstRow(sections), Array(12).fill(100));
+  sections.dispose();
+});
+
+test('LANG-09 a failed download is logged, and tried again the next time the map is shown', async () => {
+  const { model, sections } = fixture();
+  sections.setDisplay({ colours: false });
+  const { record, file } = languageNetwork();
+  model.manifest.language_network = record;
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+  let requests = 0;
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+    requests += 1;
+    return requests === 1 ? new Response(null, { status: 503 }) : new Response(file);
+  });
+  openViews(sections);
+  draw(model, 'language');
+  await vi.waitFor(() => assert.equal(error.mock.calls.length, 1));
+  sections.emit();
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.equal(requests, 1, 'not tried again until the map is next shown');
+  assert.equal(sections.state.languageNetwork, false);
+  draw(model, null);
+  draw(model, 'language');
+  await vi.waitFor(() => assert.equal(sections.state.languageNetwork, true));
+  assert.equal(requests, 2);
+  assert.deepEqual(firstRow(sections), DRAWN);
+  error.mockRestore();
+  sections.dispose();
 });

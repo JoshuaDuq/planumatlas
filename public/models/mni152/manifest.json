@@ -2951,7 +2951,62 @@
         "G_cingul-Post-ventral"
       ]
     },
-    "method": "LanA gives each fsaverage vertex the share of 804 people whose top 10% of sentences > control vertices, pooled across both hemispheres, include it. Each cortex vertex of this brain takes the value of its nearest fsaverage vertex on the registered spheres; the medial wall is 0. A vertex the parcel boundaries add takes the mean of the cortex vertices it is made from. Areas are on the mid-thickness surface, and the left share is the left hemisphere's part of the value summed over cortex area"
+    "method": "LanA gives each fsaverage vertex the share of 804 people whose top 10% of sentences > control vertices, pooled across both hemispheres, include it. Each cortex vertex of this brain takes the value of its nearest fsaverage vertex on the registered spheres; the medial wall is 0. A vertex the parcel boundaries add takes the mean of the cortex vertices it is made from. On the linked MRI each cortex voxel in the grey ribbon takes the value of its nearest pial or white vertex. Areas are on the mid-thickness surface, and the left share is the left hemisphere's part of the value summed over cortex area",
+    "volume": {
+      "file": "language-network.volume",
+      "shape": [
+        132,
+        123,
+        165
+      ],
+      "dtype": "|u1",
+      "order": "F",
+      "compression": "gzip",
+      "byte_length": 2678940,
+      "sha256": "c212e87d5960bfdcb034b0e48900e86f6278ba1702c10a56b6d6b9c4b02ad89f",
+      "decoded_sha256": "cbc0cd8eb95c8900e613999101d7d3f3f2bd6b767e2c6aa522c30582ac65b156",
+      "voxel_to_surface_ras_mm": [
+        [
+          -1.0,
+          0.0,
+          0.0,
+          65.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -81.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0,
+          58.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "voxel_spacing_mm": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "source_shape": [
+        256,
+        256,
+        256
+      ],
+      "crop_corner_voxel": [
+        63,
+        70,
+        47
+      ]
+    }
   },
   "atlas_borders": {
     "label": "Atlas borders",

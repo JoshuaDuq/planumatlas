@@ -33,7 +33,7 @@ export interface PlanesView<Id extends string = MprPlane> {
   frames: Record<Id, PlaneFrame>;
   /** The part of each sampled square a picture shows; the whole square without one. */
   crops?: Partial<Record<Id, Crop>>;
-  sections: Pick<SectionsState, 'overlay' | 'agreement' | 'paint' | 'labels'>;
+  sections: Pick<SectionsState, 'overlay' | 'agreement' | 'paint' | 'labels' | 'languageNetwork'>;
   /** Changes whenever how the reader's map is drawn does; undefined while none is. */
   mapKey: string | undefined;
   /** Changes whenever what the stage draws of this brain's tracts does; null when the planes draw none. */
@@ -89,7 +89,7 @@ export function createPlaneCache<Id extends string = MprPlane>({ engine, fa }: P
       tractsKey,
       faOpacity,
     }: PlanesView<Id>): void {
-      const { overlay, agreement, paint, labels } = sections;
+      const { overlay, agreement, paint, labels, languageNetwork } = sections;
       for (const plane of kept.keys()) if (!shown.includes(plane)) kept.delete(plane);
       for (const plane of shown) {
         const canvas = canvases[plane]!;
@@ -99,7 +99,15 @@ export function createPlaneCache<Id extends string = MprPlane>({ engine, fa }: P
         const place = JSON.stringify([frame.center, frame.u, frame.v]);
         // A crop samples only its own pixels, so what is kept is named by it too.
         const sampled = JSON.stringify([place, crop, size]);
-        const slice = JSON.stringify([sampled, overlay, agreement, paint, labels, mapKey]);
+        const slice = JSON.stringify([
+          sampled,
+          overlay,
+          agreement,
+          paint,
+          labels,
+          languageNetwork,
+          mapKey,
+        ]);
         const onPlane = tractsKey === null ? null : JSON.stringify([place, tractsKey]);
         const key = JSON.stringify([
           slice,

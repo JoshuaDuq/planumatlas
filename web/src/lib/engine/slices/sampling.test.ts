@@ -381,3 +381,34 @@ test('SECT-47 a shown agreement inks the selected structure itself, so the selec
   expect(firstRow({ agreement })).toEqual(inked);
   expect(firstRow({ agreement, selection })).toEqual(inked);
 });
+
+test('LANG-09 the circuit map is drawn as a paint is, over the paint, under the selection and the reader’s maps', () => {
+  // The map colours x >= 2 of the first row.
+  const circuitMap = (x: number) => (x >= 2 ? ([200, 20, 0] as const) : null);
+  expect(firstRow({ circuitMap })).toEqual([70, 70, 70, 71, 71, 71, 200, 20, 0, 200, 20, 0]);
+  // Opaque, whatever the window.
+  const dark = renderSlice({ ...volumes, circuitMap }, frame, {
+    ...display,
+    windowCenter: 90,
+    windowWidth: 20,
+  });
+  expect(Array.from(dark.slice(8, 16))).toEqual([200, 20, 0, 255, 200, 20, 0, 255]);
+  // A paint from x = 1 shows only where the map draws nothing.
+  const paint = {
+    volume: new Volume(
+      metadata,
+      new Uint16Array(64).map((_, index) => (index % 4 >= 1 ? 1 : 0)),
+    ),
+    colors: [null, [9, 9, 9]],
+  };
+  expect(firstRow({ circuitMap, paint })).toEqual([70, 70, 70, 9, 9, 9, 200, 20, 0, 200, 20, 0]);
+  const selection = { volume: rightHalf(), codes: new Set([1]), colour: [127, 208, 204] };
+  expect(firstRow({ circuitMap, selection })).toEqual([
+    70, 70, 70, 127, 208, 204, 127, 208, 204, 200, 20, 0,
+  ]);
+  const scale = { threshold: 3, max: 7, opacity: 1, colours: 'red-yellow' as const };
+  const maps = [
+    { slot: 0, at: (x: number) => (x === 3 ? 7 : Number.NaN), display: scale, overlap: null },
+  ];
+  expect(firstRow({ circuitMap, maps })).toEqual([70, 70, 70, 71, 71, 71, 200, 20, 0, 255, 255, 0]);
+});

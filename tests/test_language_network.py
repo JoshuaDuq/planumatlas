@@ -74,6 +74,59 @@ def test_a_brain_whose_white_and_pial_surfaces_differ_in_their_triangles_is_refu
         language_network.read_surface(tmp_path, "lh")
 
 
+def test_each_cortex_voxel_in_the_ribbon_takes_its_nearest_pial_or_white_vertexs_byte(tmp_path):
+    # Four voxels along x: left cortex in the ribbon twice, left cortex off the ribbon, white matter in it.
+    (tmp_path / "mri").mkdir()
+    (tmp_path / "surf").mkdir()
+    labels = nib.MGHImage(np.array([11101, 11102, 11103, 2], np.int32).reshape(4, 1, 1), np.eye(4))
+    labels.to_filename(tmp_path / "mri/aparc.a2009s+aseg.mgz")
+    nib.MGHImage(np.array([3, 3, 0, 3], np.int32).reshape(4, 1, 1), np.eye(4)).to_filename(
+        tmp_path / "mri/ribbon.mgz"
+    )
+    at = nib.affines.apply_affine(labels.header.get_vox2ras_tkr(), [[0, 0, 0], [1, 0, 0]])
+    far = np.array([50.0, 50, 50])
+    # The first voxel lies on pial vertex 0; the second is nearer white vertex 1 than pial vertex 2.
+    pial = np.array([at[0], far, at[1] + [0, 0, 0.4]])
+    white = np.array([far, at[1] + [0, 0, 0.2], far + 1])
+    faces = np.array([[0, 1, 2]])
+    for prefix in ("lh", "rh"):
+        nib.freesurfer.write_geometry(tmp_path / "surf" / f"{prefix}.pial", pial if prefix == "lh" else pial + 99, faces)
+        nib.freesurfer.write_geometry(tmp_path / "surf" / f"{prefix}.white", white if prefix == "lh" else white + 99, faces)
+    read = {"lh": (None, {"p": np.array([0.4, 0.9, 0.2])}), "rh": (None, {"p": np.zeros(3)})}
+    _, codes = language_network.ribbon_codes({"source_directory": tmp_path}, read)
+    assert codes.dtype == np.uint8
+    assert codes.ravel().tolist() == [102, 230, 0, 0]
+
+
+@pytest.fixture(scope="module")
+def cdmd_ribbon():
+    read = {prefix: language_network.read_hemisphere(CONFIG, DEFINITION, prefix) for prefix, _ in language_network.HEMISPHERES}
+    return language_network.ribbon_codes(CONFIG, read)
+
+
+def encode_ribbon(tmp_path, image, codes, margin):
+    return language_network.encode_cropped_array(
+        codes, image.header.get_vox2ras_tkr(), image.header.get_zooms()[:3],
+        tmp_path / language_network.VOLUME, np.dtype("|u1"), margin=margin,
+    )
+
+
+def test_a_published_volume_changed_at_one_voxel_is_refused(tmp_path, cdmd_ribbon):
+    image, codes = cdmd_ribbon
+    changed = codes.copy()
+    changed[tuple(np.argwhere(codes)[0])] += 1
+    record = encode_ribbon(tmp_path, image, changed, margin=1)
+    with pytest.raises(ValueError, match="volume differs from the pinned files"):
+        language_network.check_volume({"output_directory": tmp_path}, record, image, codes)
+
+
+def test_a_published_volume_cropped_to_the_cortex_alone_is_refused(tmp_path, cdmd_ribbon):
+    image, codes = cdmd_ribbon
+    record = encode_ribbon(tmp_path, image, codes, margin=0)
+    with pytest.raises(ValueError, match="keeps no margin about the cortex"):
+        language_network.check_volume({"output_directory": tmp_path}, record, image, codes)
+
+
 def surface(parcels):
     """A surface of two vertices per parcel, each parcel's (name, value, area in mm²)."""
     return {

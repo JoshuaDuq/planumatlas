@@ -22,21 +22,28 @@
 | Published | Content |
 | :--- | :--- |
 | `language-<atlas>.field` | One byte per vertex of `cortex-<atlas>.glb`, region by region in the manifest's region order, each region's in its mesh's vertex order: round(255 × share). CDMD: Destrieux 358,511 bytes (229 kB compressed), HCP-MMP 447,870, Julich-Brain 422,464, Schaefer 434,569, Desikan-Killiany 296,804; the template 337,167 to 507,207 |
+| `language-network.volume` | The same bytes on the native 1 mm grid, for [Linked MRI](linked-mri.md): each cortex voxel in the grey ribbon holds its nearest pial or white vertex's byte, every other voxel 0. `uint8`, cropped to the non-zero voxels and one voxel about them: CDMD 130 × 104 × 148 (349 kB compressed), the template 132 × 123 × 165 (425 kB) |
 | `manifest.json` › `language_network` | The files, the display range, each hemisphere's cortex at 10, 25 and 50% of people and its highest share, the left share and the validation below |
 
 ## Method
 
 `brain_model/layers/language_network.py` reads both maps and checks that each value is a share of 804 people and that each hemisphere's maximum is the published one (0.90 left, 0.80 right). Each cortex vertex of the brain takes the value of its nearest `fsaverage` vertex on the registered spheres; the medial wall is 0. A vertex that the parcel borders add takes the mean of the cortex vertices it is made from. Areas are measured on the mid-thickness surface. The left share is the left hemisphere's part of the share summed over cortex area.
 
+For Linked MRI each cortex voxel of `aparc.a2009s+aseg.mgz` (11101–11199 left, 12101–12199 right) inside `ribbon.mgz` takes the byte of its nearest pial or white vertex, the rule that projects a surface atlas onto the cut ([sections and cuts](sections-and-cuts.md#label-volumes); `ribbon_vertices`). Every other voxel is 0.
+
 In the viewer the shown atlas's file downloads when the map first opens, and again for another atlas chosen while it is open. Each mesh reads its bytes from a small texture by vertex index (`gl_VertexID`), through the slot the body map uses, so the map adds no vertex attribute to the cortex. The two maps take turns in the slot: opening one clears the other at once.
+
+The volume downloads the first time the map is shown with Linked MRI open, after the files that a first visit needs. The planes read it as they read the reader's maps ([overlays](overlays.md#sampling)): trilinear between the voxels that hold a share, where those carry half the weight or more. The map therefore ends halfway between a ribbon voxel and the zero voxel beside it.
 
 ## Display
 
 The cortex is grey, and a share of 10% or more takes FSL's red–yellow scale, red at 10% to yellow at 90%, held above. The panel's key gives the range. Its table gives each hemisphere's share of cortex at 10, 25 and 50% of people, and a note under it the left share and each hemisphere's highest share. The map opens from the left on both hemispheres, uncut and opaque, with the internal anatomy hidden, nothing selected and **Colour** set to **Tissue**; leaving it restores the earlier view, colour included. The URL parameter is `map=language-network`.
 
+On [Linked MRI](linked-mri.md) the planes and serial sections draw the map as they draw a paint: opaque over the scan whatever the window, over any paint and the selection's tint, under the selection's outline and the reader's maps. Under 10% the scan keeps its grey.
+
 ## Validation
 
-A gate, set before either map was downloaded, held the source, the carry to each brain and the map's agreement with other evidence. Every build and `brain_model.validate` recheck the first five criteria and refuse a brain that fails one (`language_network.read_map` and `check`). The last two were checked once, at the gate. `validate` also requires the published files and record to be what the pinned maps give now, in each mesh's vertex order (`check_order`).
+A gate, set before either map was downloaded, held the source, the carry to each brain and the map's agreement with other evidence. Every build and `brain_model.validate` recheck the first five criteria and refuse a brain that fails one (`language_network.read_map` and `check`). The last two were checked once, at the gate. `validate` also requires the published files and record to be what the pinned maps give now, in each mesh's vertex order (`check_order`). The volume, placed on the source grid, must equal the ribbon's bytes voxel for voxel, with a voxel of zeros about the cortex (`check_volume`).
 
 | Criterion | Bar | Result |
 | :--- | :--- | :--- |
@@ -50,18 +57,18 @@ A gate, set before either map was downloaded, held the source, the carry to each
 
 ## Limitations
 
-The map is a group overlap of 804 other people, carried onto each brain through the registration of its folding: it is not this brain's own language network, and where language lies varies between people. Its authors advise an individual localiser wherever one can be run. The contrast picks out high-level comprehension and production of language; hearing speech sounds and moving the mouth to speak lie largely outside it. Each person's tenth of cortex is pooled across both hemispheres, so a person whose network is strongly left-lateralised adds little on the right. The nearest-vertex carry can miss a single peak vertex, so a brain's highest share can sit slightly under `fsaverage`'s (CDMD 0.899 against 0.903 on the left). The map is drawn on the cortical surface only: a cut shows tissue on its faces.
+The map is a group overlap of 804 other people, carried onto each brain through the registration of its folding: it is not this brain's own language network, and where language lies varies between people. Its authors advise an individual localiser wherever one can be run. The contrast picks out high-level comprehension and production of language; hearing speech sounds and moving the mouth to speak lie largely outside it. Each person's tenth of cortex is pooled across both hemispheres, so a person whose network is strongly left-lateralised adds little on the right. The nearest-vertex carry can miss a single peak vertex, so a brain's highest share can sit slightly under `fsaverage`'s (CDMD 0.899 against 0.903 on the left). The 3D cut faces show tissue, not the map. Linked MRI draws it on the 1 mm ribbon, so it is coarser there than on the surface, and cortex that `ribbon.mgz` leaves out of the ribbon takes no share.
 
 ## Code availability
 
 Code
-: [`brain_model/layers/language_network.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/layers/language_network.py), [`scripts/fetch_language_network.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/fetch_language_network.py), [`web/src/lib/engine/model/circuit-maps.ts`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/lib/engine/model/circuit-maps.ts), [`web/src/features/circuits/LanguageNetwork.svelte`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/features/circuits/LanguageNetwork.svelte)
+: [`brain_model/layers/language_network.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/brain_model/layers/language_network.py), [`scripts/fetch_language_network.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/fetch_language_network.py), [`web/src/lib/engine/model/circuit-maps.ts`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/lib/engine/model/circuit-maps.ts), [`web/src/lib/engine/model/language-network.ts`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/lib/engine/model/language-network.ts), [`web/src/lib/engine/slices/sections.ts`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/lib/engine/slices/sections.ts), [`web/src/features/circuits/LanguageNetwork.svelte`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/features/circuits/LanguageNetwork.svelte)
 
 Configuration
 : [`config/language-network.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/config/language-network.yaml); `language_network` in an anatomy's `layers` in [`config/model.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/config/model.yaml)
 
 Tests
-: `tests/test_language_network.py`, `web/src/lib/core/learning/language-network.test.ts`, `web/src/lib/engine/model/brain-atlas.test.ts`, `web/src/lib/engine/model/body-map.test.ts`, `web/src/lib/engine/render/body-map.svelte.test.ts`, `web/src/lib/state/language-network.svelte.test.ts`, `web/src/lib/controller/lesson.test.ts`, `web/src/features/circuits/LanguageNetwork.svelte.test.ts`
+: `tests/test_language_network.py`, `web/src/lib/core/learning/language-network.test.ts`, `web/src/lib/engine/model/brain-atlas.test.ts`, `web/src/lib/engine/model/language-network.test.ts`, `web/src/lib/engine/slices/sampling.test.ts`, `web/src/lib/engine/slices/sections.test.ts`, `web/src/features/sections/mpr-plane-cache.svelte.test.ts`, `web/src/lib/engine/model/body-map.test.ts`, `web/src/lib/engine/render/body-map.svelte.test.ts`, `web/src/lib/state/language-network.svelte.test.ts`, `web/src/lib/controller/lesson.test.ts`, `web/src/features/circuits/LanguageNetwork.svelte.test.ts`
 
 ```bash
 uv run python scripts/fetch_language_network.py

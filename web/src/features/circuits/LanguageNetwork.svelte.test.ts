@@ -31,6 +31,16 @@ const record: LanguageNetworkRecord = {
   },
   left_share: 0.619,
   validation: {},
+  volume: {
+    file: 'language-network.volume',
+    sha256: '',
+    decoded_sha256: '',
+    byte_length: 8,
+    dtype: '|u1',
+    shape: [2, 2, 2],
+    order: 'F',
+    voxel_to_surface_ras_mm: [],
+  },
 };
 
 afterEach(() => cleanup());

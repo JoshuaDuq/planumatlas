@@ -102,6 +102,8 @@ export interface BrainAtlasEventMap {
   change: CustomEvent<ModelState>;
   selectionchange: CustomEvent<Region | null>;
   loaderror: CustomEvent<Error>;
+  /** The circuit map drawn on the cortex changed (`circuitMap`). */
+  circuitmapchange: Event;
 }
 
 function asOptions(onProgressOrOptions?: ProgressCallback | LoadOptions): LoadOptions {
@@ -265,6 +267,7 @@ export class BrainAtlas extends EventTarget {
       layers: layerStore.layers,
       materials: this.materials,
       atlas: () => this.atlasId,
+      changed: () => this.dispatchEvent(new Event('circuitmapchange')),
     });
     // What `initialize` is asked for by default; nothing is drawn until it has loaded them.
     this.atlasId = manifest.atlases[0]!.id;
@@ -837,6 +840,11 @@ export class BrainAtlas extends EventTarget {
   /** See `Networks17Field.ensure` (`networks-17-field.ts`). */
   ensureNetworks17(atlas: string, baseUrl: string | URL): Promise<void> {
     return this.yeo17.ensure(atlas, baseUrl);
+  }
+
+  /** The circuit map drawn on the cortex, or null. */
+  get circuitMap(): CircuitMapKind | null {
+    return this.circuitMaps.drawn;
   }
 
   /** See `CircuitMaps.show` (`circuit-maps.ts`). */

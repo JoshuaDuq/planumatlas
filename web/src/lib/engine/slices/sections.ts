@@ -1,6 +1,6 @@
 import { Group, Plane, Vector3 } from 'three';
 import type { Mesh, Raycaster } from 'three';
-import type { CutMode, Paint, Region, SliceCrop } from '../../types/index.ts';
+import type { CutMode, LanguageNetwork, Paint, Region, Rgb, SliceCrop } from '../../types/index.ts';
 import { MAP_ATLASES, cutAtlasFor } from '../../core/catalog/cut-labels.ts';
 import { categoryAt } from '../../core/catalog/segmentation-agreement.ts';
 import type {
@@ -9,6 +9,8 @@ import type {
   SegmentationAgreement,
 } from '../../core/catalog/segmentation-agreement.ts';
 import { hitRegion } from '../model/picking.ts';
+import type { CircuitMapKind } from '../render/materials.ts';
+import { loadOtherAnatomyFiles } from '../../core/assets/published-assets.ts';
 import type { StageHit } from '../model/picking.ts';
 import { TissueSections } from '../tissues/gpu-sections.ts';
 import type { SurfaceMap } from '../tissues/map-surface.ts';
@@ -50,6 +52,8 @@ interface SectionsStateRecord {
   paint: { id: string; atlas: string } | null;
   colours: boolean;
   labels: string | null;
+  /** The linked MRI draws the language network: the cortex does, and its volume has loaded. */
+  languageNetwork: boolean;
   tilt: number;
   azimuth: number;
   status: SectionsStatus;
@@ -61,7 +65,10 @@ export interface SectionsModel extends CutModel {
   readonly manifest: CutModel['manifest'] & {
     segmentation_agreement?: { volume: VolumeFile };
     cut_atlases?: readonly { id: string }[];
+    language_network?: LanguageNetwork;
   };
+  /** The circuit map drawn on the cortex, announced by `circuitmapchange`. */
+  readonly circuitMap: CircuitMapKind | null;
   readonly segmentationAgreement: SegmentationAgreement | null;
   readonly clippingPlanes: readonly Plane[];
   readonly visibleMeshes: readonly Mesh[];
@@ -140,6 +147,12 @@ export class BrainSections extends EventTarget {
   /** The stage's cut-face colours on the same grid, while the linked MRI draws them. */
   private shownColours: SlicePaint | null = null;
   private shownSelection: (SliceSelection & { atlas: string }) | null = null;
+  /** The language network's colour at a point while the linked MRI draws it. */
+  private shownLanguage: ((x: number, y: number, z: number) => Rgb | null) | null = null;
+  /** Its volume, downloaded the first time the linked MRI draws it. */
+  private languageVolume: Promise<Volume> | null = null;
+  private languageAsked = false;
+  private languageRequest = 0;
   /** Cut label grids the linked MRI downloaded for itself, by atlas. */
   private readonly grids = new Map<string, Promise<Volume>>();
   /** What the cut labels were last drawn for, with the model's change count, so each is drawn once. */
@@ -159,6 +172,7 @@ export class BrainSections extends EventTarget {
   private readonly clipPlane = new Plane();
   private visibilityKey = '';
   private readonly onModelChange: () => void;
+  private readonly onCircuitMap = () => void this.syncLanguage();
 
   constructor(
     model: SectionsModel,
@@ -183,6 +197,7 @@ export class BrainSections extends EventTarget {
       agreement: null,
       paint: null,
       labels: null,
+      languageNetwork: false,
       tilt: 30,
       azimuth: 30,
       status: 'idle',
@@ -235,6 +250,7 @@ export class BrainSections extends EventTarget {
       }
     };
     model.addEventListener('change', this.onModelChange);
+    model.addEventListener('circuitmapchange', this.onCircuitMap);
     this.onModelChange();
   }
 
@@ -650,6 +666,7 @@ export class BrainSections extends EventTarget {
         ...(shown && { agreement: shown }),
         ...(this.userMaps.length && { maps: this.userMaps }),
         ...(this.shownPaint && { paint: this.shownPaint }),
+        ...(this.shownLanguage && { circuitMap: this.shownLanguage }),
         ...(this.shownColours && { colours: this.shownColours }),
         ...(this.shownSelection && { selection: this.shownSelection }),
       },
@@ -803,6 +820,41 @@ export class BrainSections extends EventTarget {
     };
   }
 
+  /**
+   * Draw the language network on the linked MRI while the cortex draws it, once the views have loaded;
+   * its volume downloads the first time. `state.languageNetwork` says when it is drawn, so the planes
+   * are sampled again. A failed download is logged, and tried again the next time the map is shown.
+   */
+  private async syncLanguage(): Promise<void> {
+    const wanted = this.volumes !== null && this.model.circuitMap === 'language';
+    if (wanted === this.languageAsked) return;
+    this.languageAsked = wanted;
+    const request = ++this.languageRequest;
+    let colour = null;
+    if (wanted) {
+      const record = this.model.manifest.language_network!;
+      try {
+        // The volume is listed with the files no first visit needs.
+        this.languageVolume ??= loadOtherAnatomyFiles().then(() =>
+          loadVolume(record.volume, this.metadataUrl),
+        );
+        const [{ languageOnPlanes }, volume] = await Promise.all([
+          import('../model/language-network.ts'),
+          this.languageVolume,
+        ]);
+        colour = languageOnPlanes(volume, record);
+      } catch (error) {
+        this.languageVolume = null;
+        console.error(error);
+        return;
+      }
+      if (request !== this.languageRequest || this.disposed) return;
+    }
+    this.shownLanguage = colour;
+    this.state.languageNetwork = wanted;
+    this.emit();
+  }
+
   /** A cut atlas's label grid: the cut's own once it has loaded, else downloaded for the linked MRI alone. */
   private async labelGrid(atlas: string): Promise<Volume> {
     const layer = this.tissues.layers.get(atlas);
@@ -901,12 +953,14 @@ export class BrainSections extends EventTarget {
     this.dispatchEvent(new Event('change'));
     // The views loading and the cut atlas changing both come through here.
     void this.syncPaint();
+    void this.syncLanguage();
   }
 
   dispose(): void {
     this.disposed = true;
     this.requestNumber++;
     this.model.removeEventListener('change', this.onModelChange);
+    this.model.removeEventListener('circuitmapchange', this.onCircuitMap);
     this.tissues.dispose();
     this.model.setClippingPlanes([]);
     this.group.removeFromParent();

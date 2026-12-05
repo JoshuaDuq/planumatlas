@@ -99,13 +99,15 @@ export function publishedAssets(): Plugin {
       const others = (index.anatomies ?? [])
         .map(({ id }) => `models/${id}/`)
         .filter((prefix) => prefix !== `models/${index.default}/`);
-      // No first visit draws tracts, the default anatomy's included, or another atlas's borders,
-      // or reads a coordinate's Julich-Brain probabilities, so those files stay off the entry too.
+      // No first visit draws tracts, the default anatomy's included, another atlas's borders or the
+      // language network on the linked MRI, or reads a coordinate's Julich-Brain probabilities, so
+      // those files stay off the entry too.
       const elsewhere = (path: string) =>
         others.some((prefix) => path.startsWith(prefix)) ||
         path.startsWith('diffusion/') ||
         path.startsWith('models/mni152nlin2009casym/') ||
-        /\/borders-[^/]+\.field$/.test(path);
+        /\/borders-[^/]+\.field$/.test(path) ||
+        path.endsWith('/language-network.volume');
       // The app derives each version from the sha256 (`versionOf`), so neither map carries it.
       const files = Object.fromEntries(
         Object.entries(published)

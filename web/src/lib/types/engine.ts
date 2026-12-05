@@ -105,6 +105,8 @@ export interface SectionsState {
    * null for neither.
    */
   readonly labels: string | null;
+  /** The linked MRI draws the language network over the cortex, as the stage does, once its volume has loaded. */
+  readonly languageNetwork: boolean;
   readonly tilt: number;
   readonly azimuth: number;
   readonly status: SectionsStatus;

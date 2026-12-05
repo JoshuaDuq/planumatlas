@@ -345,6 +345,8 @@ export interface LanguageNetwork {
   /** The left hemisphere's part of the share summed over cortex area. */
   left_share: number;
   validation: Record<string, unknown>;
+  /** The same bytes on the native grid, each cortex voxel in the grey ribbon its nearest vertex's, for the linked MRI. */
+  volume: ManifestVolume;
 }
 
 /**
