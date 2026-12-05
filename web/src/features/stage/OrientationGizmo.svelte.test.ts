@@ -260,6 +260,16 @@ describe('choosing a view', () => {
     }
   });
 
+  test('on a phone’s narrower span, the opening view’s P would show its glyph cut by L and is not drawn', async () => {
+    await page.viewport(390, 844);
+    await mount();
+    await expect.poll(() => letter('P').dataset.behind).toBe('true');
+    expect(getComputedStyle(letter('P').firstElementChild!).visibility).toBe('hidden');
+    for (const shown of ['L', 'S', 'I', 'A'] as const) {
+      expect(letter(shown).dataset.behind, shown).toBe('false');
+    }
+  });
+
   test('a press on the keyboard frames the focused letter’s view, wherever the pointer is', async () => {
     await mount();
     const target = [...gizmo().querySelectorAll<HTMLElement>('.gizmo-letter')].find(
