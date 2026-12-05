@@ -359,6 +359,37 @@ describe('INSP-55 every dot can be pressed, the labels are read, and a table lis
     );
   });
 
+  test('the chosen dots and the ringed one are drawn again over every case, the ringed one last', async () => {
+    mount(IFG, ['B', 'D']);
+    await atWidth(289);
+    const plot = document.querySelector('.case-plot')!;
+    const own = (id: string) => plot.querySelector(`[data-case="${id}"] .dot`)!;
+    const drawn = (dot: Element) => [
+      dot.getAttribute('cx'),
+      dot.getAttribute('cy'),
+      getComputedStyle(dot).fill,
+      dot.classList.contains('ringed'),
+    ];
+    const raised = () => {
+      const dots = [...plot.querySelectorAll(':scope > .dot')];
+      expect(plot.lastElementChild).toBe(dots.at(-1));
+      return dots.map(drawn);
+    };
+    expect(raised()).toEqual([drawn(own('B')), drawn(own('D'))]);
+    // By volume C, D, A: two steps from the plot's stop ring A.
+    plot.querySelector<SVGGElement>('[data-case="C"]')!.focus();
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}');
+    expect(document.activeElement?.getAttribute('data-case')).toBe('A');
+    expect(raised()).toEqual([
+      drawn(own('B')),
+      drawn(own('D')),
+      [...drawn(own('A')).slice(0, 3), true],
+    ]);
+    (document.activeElement as SVGGElement).blur();
+    flushSync();
+    expect(raised()).toEqual([drawn(own('B')), drawn(own('D'))]);
+  });
+
   test('a row and its dot are one choice: the same press, pressed state and colour', async () => {
     const viaDot = mount(IFG, []);
     await atWidth(289);

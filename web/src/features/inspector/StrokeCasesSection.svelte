@@ -168,12 +168,21 @@
   const focusable = $derived(
     focused && list.some((entry) => entry.id === focused) ? focused : (byVolume[0]?.id ?? null),
   );
+  // The dot with the keyboard's ring. It and the chosen dots are drawn again over their neighbours,
+  // so no later dot covers a halo or the ring; the ringed one goes last.
+  let ringed = $state<string | null>(null);
+  const raised = $derived([
+    ...list.filter((entry) => colourOf(entry.id) !== null && entry.id !== ringed),
+    ...list.filter((entry) => entry.id === ringed),
+  ]);
   // A dot and its row in the table are one choice: either picks the case and becomes the plot's stop.
   function pick(id: string) {
     focused = id;
     store.toggle(id);
   }
   function onDotKey(event: KeyboardEvent, id: string) {
+    // A key pressed on a dot clicked into focus shows its ring from now on.
+    ringed = id;
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       store.toggle(id);
@@ -363,6 +372,18 @@
   </li>
 {/snippet}
 
+{#snippet dot(entry: StrokeCase, color: string | null, ring: boolean)}
+  <circle
+    class="dot"
+    class:chosen={color !== null}
+    class:ringed={ring}
+    cx={x(entry.volume_cm3)}
+    cy={y(entry.aq)}
+    r={color ? 5 : 3.25}
+    style:fill={color ?? undefined}
+  />
+{/snippet}
+
 {#if region && data && (everyone.length || a)}
   <div class="evidence-section stroke-cases" bind:this={section}>
     <Disclosure variant="section" summary={copy.heading} bind:open>
@@ -455,17 +476,16 @@
                   )}
                   onclick={() => pick(entry.id)}
                   onkeydown={(event) => onDotKey(event, entry.id)}
+                  onfocus={(event) =>
+                    (ringed = event.currentTarget.matches(':focus-visible') ? entry.id : null)}
+                  onblur={() => (ringed = null)}
                 >
                   <path class="target" d={targets[index]} />
-                  <circle
-                    class="dot"
-                    class:chosen={color !== null}
-                    cx={x(entry.volume_cm3)}
-                    cy={y(entry.aq)}
-                    r={color ? 5 : 3.25}
-                    style:fill={color ?? undefined}
-                  />
+                  {@render dot(entry, color, false)}
                 </g>
+              {/each}
+              {#each raised as entry (entry.id)}
+                {@render dot(entry, colourOf(entry.id), entry.id === ringed)}
               {/each}
             </svg>
           {/if}
@@ -702,7 +722,8 @@
       stroke-width: 1.5;
     }
     /* After `.chosen`, so a dot just picked from the keyboard keeps its focus ring. */
-    .case-plot .case:focus-visible .dot {
+    .case-plot .case:focus-visible .dot,
+    .case-plot .dot.ringed {
       fill-opacity: 1;
       stroke: var(--accent);
       stroke-width: 2;
@@ -951,7 +972,8 @@
         stroke: CanvasText;
         stroke-width: 2;
       }
-      .case-plot .case:focus-visible .dot {
+      .case-plot .case:focus-visible .dot,
+      .case-plot .dot.ringed {
         stroke: Highlight;
       }
       /* The swatch's fill and inset edge are painted away: a pick's is a system edge, filled when pressed. */
