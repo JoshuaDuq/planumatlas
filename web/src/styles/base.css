@@ -145,7 +145,7 @@
     max-width: 34rem;
     margin: 0 auto;
     padding: 3rem 1.5rem;
-    color: var(--text-primary, #1c222b);
+    color: var(--text-primary, #232a30);
     font: 400 1rem/1.6 var(--font-ui, system-ui, sans-serif);
   }
   #static-description h1 {

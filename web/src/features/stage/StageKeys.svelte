@@ -567,9 +567,9 @@
       background: repeating-linear-gradient(
         -45deg,
         transparent 0 2px,
-        rgb(144 150 158 / 0.35) 2px 3px
+        color-mix(in srgb, var(--overlay-ink-faint) 35%, transparent) 2px 3px
       );
-      box-shadow: inset 0 0 0 1px rgb(144 150 158 / 0.5);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--overlay-ink-faint) 50%, transparent);
     }
     .stage-key-list li[data-shared] :global(.network-swatch) {
       --shared-edge: rgb(144 150 158 / 0.5);
