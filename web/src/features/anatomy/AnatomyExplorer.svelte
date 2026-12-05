@@ -215,11 +215,12 @@
       margin: var(--space-2) var(--panel-inset);
       width: auto;
     }
+    /* It stops at the field while browsing, clear of the focus rings on the scope's row below. */
     .explorer :global(.search-box)::before {
       content: '';
       position: absolute;
       z-index: -1;
-      inset: calc(-1 * var(--space-3)) calc(-1 * var(--panel-inset)) calc(-1 * var(--space-2));
+      inset: calc(-1 * var(--space-3)) calc(-1 * var(--panel-inset)) 0;
       background: var(--surface-base);
     }
     /*
