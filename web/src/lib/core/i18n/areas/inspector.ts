@@ -13,6 +13,8 @@ export const en = {
   surfaceArea: 'Surface area',
   // FreeSurfer's mean ± standard deviation over the region's vertices.
   meanThickness: 'Mean thickness',
+  thicknessLoading: 'Loading thickness…',
+  thicknessFailed: 'The thickness measurement could not be loaded.',
   volume: 'Volume',
   centroid: 'Centroid (surface RAS)',
   sourceLabel: 'Source label',
@@ -85,6 +87,8 @@ export const fr: typeof en = {
   group: 'Lobe / Système',
   surfaceArea: 'Surface',
   meanThickness: 'Épaisseur moyenne',
+  thicknessLoading: 'Chargement de l’épaisseur…',
+  thicknessFailed: 'Impossible de charger la mesure d’épaisseur.',
   volume: 'Volume',
   centroid: 'Centroïde (RAS de surface)',
   sourceLabel: 'Étiquette source',

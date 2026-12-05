@@ -43,6 +43,11 @@ export type { MriDialog, SceneReader, Shell } from './lesson.ts';
 /** A strongest region within this many, when the cortex hides it, is worth seeing through to. */
 const DEEP_RANKS = 5;
 
+interface PaintMriOptions {
+  instant: boolean;
+  signal?: AbortSignal;
+}
+
 /** What the controller reaches outside the stores and the engine for. */
 export interface ExcursionDeps {
   /** The core anatomy catalog: a region's label in the language the view shows. */
@@ -127,7 +132,10 @@ export function createExcursions(
 
   // The scene before this excursion's first function or deficit. Kept until it is restored or the
   // function or deficit closes, so Restore returns there whatever was changed since, as its label says.
-  let beforeExcursion = $state.raw<ReaderState | null>(null);
+  let beforeExcursion = $state.raw<{
+    scene: ReaderState;
+    restoreRow?: (() => Promise<boolean>) | undefined;
+  } | null>(null);
   // The tab that scene was shown in, which Restore returns to with it.
   let excursionOrigin: Explorer | null = null;
   // The stroke cases that scene showed. The excursion clears them, giving back the display they found,
@@ -195,26 +203,32 @@ export function createExcursions(
   }
 
   /** The scene an excursion leaves, and its tab, held once: later steps of the excursion keep the first. */
-  function holdBeforeExcursion(fromLesson: ReaderState | null = null) {
+  function holdBeforeExcursion(
+    fromLesson: ReaderState | null = null,
+    restoreRow?: () => Promise<boolean>,
+  ) {
     if (beforeExcursion) return;
     const scene = fromLesson ?? reader.capture();
     excursionOrigin = fromLesson ? 'circuits' : session.state.explorer;
     casesBefore = fromLesson ? [] : [...strokeCases.chosen];
     // Restore draws the cases again over the display they found, not the one they hold.
-    beforeExcursion = casesBefore.length
-      ? {
-          ...scene,
-          cortexOpacity: strokeCases.heldOpacity ?? scene.cortexOpacity,
-          surfaceColor: strokeCases.heldColor ?? scene.surfaceColor,
-        }
-      : scene;
+    beforeExcursion = {
+      restoreRow: fromLesson ? undefined : restoreRow,
+      scene: casesBefore.length
+        ? {
+            ...scene,
+            cortexOpacity: strokeCases.heldOpacity ?? scene.cortexOpacity,
+            surfaceColor: strokeCases.heldColor ?? scene.surfaceColor,
+          }
+        : scene,
+    };
     // Not left to the selection's clearing: an excursion that keeps the selection would keep them.
     if (casesBefore.length) strokeCases.clear();
   }
 
   /** A function or deficit ends Focus, once the scene Restore returns to has it. */
-  function leaveForPaint() {
-    holdBeforeExcursion(lessons.takeBeforeLesson());
+  function leaveForPaint(restoreRow?: () => Promise<boolean>) {
+    holdBeforeExcursion(lessons.takeBeforeLesson(), restoreRow);
     lesson.close();
     if (model.settings.focused) model.setFocused(false);
   }
@@ -229,7 +243,7 @@ export function createExcursions(
     const excursion = session.state.explorer;
     // The tab first, so one that holds a display of its own (Tracts' cortex) holds the reader's.
     if (excursionOrigin && excursionOrigin !== excursion) chooseExplorer(excursionOrigin);
-    const failures = await reader.apply(beforeExcursion, current);
+    const failures = await reader.apply(beforeExcursion.scene, current);
     if (!current()) return false;
     if (failures.length) {
       for (const { error } of failures) console.error(error);
@@ -268,7 +282,7 @@ export function createExcursions(
    */
   async function putBack({ confirm }: { confirm: boolean }): Promise<void> {
     const current = commands.begin();
-    const failures = await reader.apply(beforeExcursion!, current);
+    const failures = await reader.apply(beforeExcursion!.scene, current);
     if (!current()) return;
     beforeExcursion = null;
     excursionOrigin = null;
@@ -382,9 +396,9 @@ export function createExcursions(
    * The profile opens at once; the function's HCP-MMP areas and its structures, on the teaching set
    * unless FreeSurfer's segmentation is shown, are then drawn and framed, and painted by the paint effect.
    */
-  async function openFunction(id: string): Promise<boolean> {
+  async function openFunction(id: string, restoreRow?: () => Promise<boolean>): Promise<boolean> {
     const current = commands.begin();
-    leaveForPaint();
+    leaveForPaint(restoreRow);
     session.setFunction(id);
     chooseExplorer('functions');
     render();
@@ -451,16 +465,19 @@ export function createExcursions(
    * The Linked MRI centred on the first of a paint's `regions` that has an anchor, with the paint drawn
    * over the scan; with none, it opens where the crosshair is.
    */
-  async function openPaintMri(regions: readonly string[], instant: boolean): Promise<void> {
+  async function openPaintMri(
+    regions: readonly string[],
+    { instant, signal }: PaintMriOptions,
+  ): Promise<void> {
     // The anchor, not the centroid: a curved region's centroid can lie in its neighbour.
     const anchor = regions.map((region) => model.anchorOf(region)).find(Boolean);
     if (anchor) sections.setCrosshair(anchor);
     await sections.load();
-    mri.show({ instant });
+    if (!signal?.aborted) mri.show({ instant });
   }
 
   /** A function's Linked MRI, at its strongest area; the overview has no one area. */
-  async function openFunctionMri(id: string, { instant }: { instant: boolean }): Promise<void> {
+  async function openFunctionMri(id: string, options: PaintMriOptions): Promise<void> {
     const ranked =
       id === ALL_DOMAINS
         ? []
@@ -469,20 +486,20 @@ export function createExcursions(
               ({ region }) => region,
             ),
           );
-    return openPaintMri(ranked, instant);
+    return openPaintMri(ranked, options);
   }
 
   /** A deficit's Linked MRI, at its first finding's first region, or `finding`'s. */
   async function openDeficitMri(
     id: string,
     finding: string | null,
-    { instant }: { instant: boolean },
+    options: PaintMriOptions,
   ): Promise<void> {
     const { colors } = clinical.paint(id, finding).paint;
     const detail = model.settings.detail;
     return openPaintMri(
       [...colors.keys()].flatMap((region) => clinical.drawnAs(region, detail)),
-      instant,
+      options,
     );
   }
 
@@ -571,7 +588,10 @@ export function createExcursions(
     },
     /** The reader's own atlas, which closing the excursion's function or deficit puts back. */
     get heldAtlas() {
-      return beforeExcursion?.atlas ?? null;
+      return beforeExcursion?.scene.atlas ?? null;
+    },
+    get regionRow() {
+      return beforeExcursion?.restoreRow;
     },
     /** The tracts are drawn, holding the cortex opacity they will give back. */
     get tractsHeld() {
@@ -639,10 +659,10 @@ export function createExcursions(
      * A map only cuts show, chosen with no cut open, opens its cut through the map's centre, facing the
      * reader; a cut already open stays where the reader put it.
      */
-    async chooseSurfaceColor(value: Parameters<typeof commands.chooseSurfaceColor>[0]) {
+    async chooseSurfaceColor(...choice: Parameters<typeof commands.chooseSurfaceColor>) {
       session.liftPaint();
-      if (!(await commands.chooseSurfaceColor(value)) || sections.active) return;
-      const opening = mapCut(value, model.regions.values());
+      if (!(await commands.chooseSurfaceColor(...choice)) || sections.active) return;
+      const opening = mapCut(choice[0], model.regions.values());
       if (!opening) return;
       const current = commands.begin();
       sections.setCrosshair(opening.centre);
@@ -684,6 +704,7 @@ export function createExcursions(
     showMapScene: lessons.showMapScene,
     openLessonLandmark: lessons.openLandmarkOf,
     openLessonStep: lessons.openStep,
+    cancelLessonStep: lessons.cancelStep,
     openLessonRoute: lessons.openRoute,
     openLinkedMri: lessons.openLinkedMri,
     openLessonMri: lessons.openMri,

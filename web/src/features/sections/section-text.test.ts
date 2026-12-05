@@ -34,7 +34,14 @@ describe('the letters at the slider ends', () => {
 test('the out-of-range message states the range in the reader’s notation', () => {
   expect(rangeMessage([-128, 128], 'en')).toBe('Enter a position from −128 to 128\u202fmm.');
   expect(rangeMessage([-73.25, 96.5], 'fr')).toBe(
-    'Saisissez une position de −73,3 à 96,5\u202fmm.',
+    'Saisissez une position de −73,2 à 96,5\u202fmm.',
+  );
+});
+
+test('CUT-6 an oblique range’s message offers endpoints the field accepts, rounded inward', () => {
+  // 40° tilt, 45° azimuth: the field takes up to 167.09213303436456 mm, so 167.1 would be refused.
+  expect(rangeMessage([-167.09213303436456, 167.09213303436456], 'en')).toBe(
+    'Enter a position from −167 to 167\u202fmm.',
   );
 });
 
@@ -55,7 +62,7 @@ describe('the status sentence', () => {
   test('is French in French, with the decimal comma', () => {
     const { said } = sectionSentences(input({ lang: 'fr', offset: 3.25, spacing: 0.8 }));
     expect(said).toBe(
-      'Coupe tissulaire à +3,3\u202fmm · grille source de 0,8\u202fmm · étiquettes Destrieux natives',
+      'Coupe tissulaire à +3,25\u202fmm · grille source de 0,8\u202fmm · étiquettes Destrieux natives',
     );
   });
 
@@ -144,5 +151,14 @@ describe('the status sentence', () => {
     const { said, shown } = sectionSentences(input({ failure: new RangeError('outside') }));
     expect(said).toBe('Could not prepare the section.');
     expect(shown).toBe(said);
+  });
+
+  test('MRI-2 a Linked MRI download that fails on a prepared cut names the MRI, shown and said', () => {
+    const error = { code: 'asset-fetch' };
+    const en = sectionSentences(input({ failure: error, failureOperation: 'mri' }));
+    expect(en.said).toMatch(/^Could not open the linked MRI\. /);
+    expect(en.shown).toBe(en.said);
+    const fr = sectionSentences(input({ lang: 'fr', failure: error, failureOperation: 'mri' }));
+    expect(fr.said).toMatch(/^Impossible d’ouvrir l’IRM liée\. /);
   });
 });

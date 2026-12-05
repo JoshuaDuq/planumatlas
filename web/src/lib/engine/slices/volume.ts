@@ -25,6 +25,8 @@ export interface VolumeFile extends VolumeMetadata {
 /** The voxel array of a loaded volume. */
 export type VolumeData = Uint8Array | Uint16Array;
 
+const LITTLE_ENDIAN = new Uint8Array(Uint16Array.of(1).buffer)[0] === 1;
+
 /** Native array, x-fastest; inverse affine maps source RAS to voxel centers. */
 export class Volume {
   readonly inverse: number[];
@@ -85,18 +87,33 @@ export class Volume {
     const ix = Math.floor(x),
       iy = Math.floor(y),
       iz = Math.floor(z);
+    // No corner of this cell lies on the grid. Cells touching an outer face still vote below.
+    if (ix < -1 || iy < -1 || iz < -1 || ix >= nx || iy >= ny || iz >= nz) return 0;
     const values = (this.corners ??= new Float64Array(8));
-    let uniform = true;
-    for (let corner = 0; corner < 8; corner++) {
-      const cx = ix + (corner & 1),
-        cy = iy + ((corner >> 1) & 1),
-        cz = iz + ((corner >> 2) & 1);
-      const inside = cx >= 0 && cy >= 0 && cz >= 0 && cx < nx && cy < ny && cz < nz;
-      values[corner] = inside ? this.data[cx + nx * (cy + ny * cz)]! : 0;
-      if (values[corner] !== values[0]) uniform = false;
+    if (ix >= 0 && iy >= 0 && iz >= 0 && ix + 1 < nx && iy + 1 < ny && iz + 1 < nz) {
+      const first = ix + nx * (iy + ny * iz);
+      const next = first + nx * ny;
+      values[0] = this.data[first]!;
+      values[1] = this.data[first + 1]!;
+      values[2] = this.data[first + nx]!;
+      values[3] = this.data[first + nx + 1]!;
+      values[4] = this.data[next]!;
+      values[5] = this.data[next + 1]!;
+      values[6] = this.data[next + nx]!;
+      values[7] = this.data[next + nx + 1]!;
+    } else {
+      for (let corner = 0; corner < 8; corner++) {
+        const cx = ix + (corner & 1),
+          cy = iy + ((corner >> 1) & 1),
+          cz = iz + ((corner >> 2) & 1);
+        const inside = cx >= 0 && cy >= 0 && cz >= 0 && cx < nx && cy < ny && cz < nz;
+        values[corner] = inside ? this.data[cx + nx * (cy + ny * cz)]! : 0;
+      }
     }
     // Most points of a slice lie inside one label or outside the grid, where the vote has one candidate.
-    if (uniform) return values[0]!;
+    let same = 1;
+    while (same < 8 && values[same] === values[0]) same++;
+    if (same === 8) return values[0]!;
     const fx = x - ix,
       fy = y - iy,
       fz = z - iz;
@@ -168,15 +185,21 @@ export class Volume {
     const dx = x - ix,
       dy = y - iy,
       dz = z - iz;
+    const first = ix + nx * (iy + ny * iz);
+    const column = ix + 1 < nx ? 1 : 0;
+    const row = iy + 1 < ny ? nx : 0;
+    const plane = iz + 1 < nz ? nx * ny : 0;
     let value = 0;
-    for (let k = 0; k < 2; k++)
-      for (let j = 0; j < 2; j++)
-        for (let i = 0; i < 2; i++) {
-          const index =
-            Math.min(ix + i, nx - 1) +
-            nx * (Math.min(iy + j, ny - 1) + ny * Math.min(iz + k, nz - 1));
-          value += this.data[index]! * (i ? dx : 1 - dx) * (j ? dy : 1 - dy) * (k ? dz : 1 - dz);
-        }
+    // Keep the eight terms in voxel order, including the order of the double-precision products.
+    for (let k = 0; k < 2; k++) {
+      const wz = k ? dz : 1 - dz;
+      for (let j = 0; j < 2; j++) {
+        const wy = j ? dy : 1 - dy;
+        const index = first + k * plane + j * row;
+        value += this.data[index]! * (1 - dx) * wy * wz;
+        value += this.data[index + column]! * dx * wy * wz;
+      }
+    }
     return value;
   }
 }
@@ -208,9 +231,11 @@ export async function loadVolume(
   let data: VolumeData;
   if (metadata.dtype === '|u1') data = new Uint8Array(buffer);
   else if (metadata.dtype === '<u2') {
-    const view = new DataView(buffer);
-    data = new Uint16Array(buffer.byteLength / 2);
-    for (let i = 0; i < data.length; i++) data[i] = view.getUint16(i * 2, true);
+    data = new Uint16Array(buffer);
+    if (!LITTLE_ENDIAN) {
+      const view = new DataView(buffer);
+      for (let i = 0; i < data.length; i++) data[i] = view.getUint16(i * 2, true);
+    }
   } else throw new Error(`Unsupported volume data type: ${metadata.dtype}`);
   return new Volume(metadata, data);
 }

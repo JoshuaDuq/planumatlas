@@ -56,6 +56,49 @@ describe('keyPlates', () => {
     expect(plate!.rows[0]!.color).toEqual([120, 18, 134]);
   });
 
+  test('Yeo’s 17 networks key each under its name, in their published order, and say they are not the seven’s parts', () => {
+    const networks17: ColoredNetworks = {
+      networks: ['VisCent', 'ContC', 'TempPar', 'DefaultA'],
+      colors: {
+        VisCent: [120, 18, 134],
+        ContC: [119, 140, 176],
+        TempPar: [12, 48, 255],
+        DefaultA: [255, 255, 0],
+      },
+    };
+    const [plate] = keyPlates(sources({ surfaceColor: 'network-17', networks17 }));
+    expect(plate).toMatchObject({
+      name: 'network',
+      map: 'network-17',
+      title: 'Yeo 17 networks',
+      note: 'A second clustering of the same data, not a subdivision of the 7 networks.',
+      pickable: false,
+    });
+    expect(plate!.rows.map((row) => row.label)).toEqual([
+      'Visual central',
+      'Frontoparietal control C',
+      'Temporal parietal',
+      'Default mode A',
+    ]);
+    expect(plate!.rows[2]!.color).toEqual([12, 48, 255]);
+    const [french] = keyPlates(sources({ surfaceColor: 'network-17', networks17, lang: 'fr' }));
+    expect(french!.title).toBe('Réseaux Yeo 17');
+    expect(french!.rows.map((row) => row.label).slice(1, 3)).toEqual([
+      'Contrôle frontopariétal C',
+      'Temporo-pariétal',
+    ]);
+    // The correlation matrix is sorted by the seven, so only their key opens it.
+    expect(
+      keyPlates(sources({ surfaceColor: 'network-17', networks17, networkMatrix: true }))[0]!
+        .action,
+    ).toBeUndefined();
+    // No key where the build publishes none, and a paint covers it.
+    expect(keyPlates(sources({ surfaceColor: 'network-17' }))).toEqual([]);
+    expect(names(keyPlates(sources({ surfaceColor: 'network-17', networks17, legend })))).toEqual([
+      'paint',
+    ]);
+  });
+
   test('territories key every branch in its hue, in the atlas order, named in the reader’s language', () => {
     const territories = [
       {
@@ -228,9 +271,9 @@ describe('keyPlates', () => {
     const plates = keyPlates(sources({ surfaceColor: 'network', directionShown: true }));
     expect(names(plates)).toEqual(['network', 'direction']);
     expect(plates[1]!.rows.map((row) => row.label)).toEqual([
-      'Left–right',
-      'Anterior–posterior',
-      'Superior–inferior',
+      'Left–right (red)',
+      'Anterior–posterior (green)',
+      'Superior–inferior (blue)',
     ]);
   });
 

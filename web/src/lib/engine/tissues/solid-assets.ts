@@ -24,6 +24,7 @@ import {
   usesStriatalColors,
   usesTerritoryColors,
   usesNetworkColors,
+  usesNetwork17Colors,
   usesPaint,
 } from './palette.ts';
 import type { Label, PaletteLookup, PaletteState } from './palette.ts';
@@ -365,6 +366,7 @@ export function paintSolids(
   const published =
     usesAtlasColors(state) ||
     usesNetworkColors(state) ||
+    usesNetwork17Colors(state) ||
     usesTerritoryColors(state) ||
     usesStriatalColors(state) ||
     usesCerebellarColors(state) ||

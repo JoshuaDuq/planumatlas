@@ -45,6 +45,8 @@
     surfaceColor: SurfaceColor;
     atlas?: KeySources['atlas'];
     networks: ColoredNetworks | null;
+    /** Yeo's 17 networks, when the build publishes them. */
+    networks17?: ColoredNetworks | null;
     cabNp: ColoredNetworks | null;
     /** The arterial territories' palette, when the build publishes them. */
     territories?: readonly ArterialTerritory[] | null;
@@ -81,6 +83,7 @@
     surfaceColor,
     atlas,
     networks,
+    networks17 = null,
     cabNp,
     territories = null,
     cerebellar = null,
@@ -104,6 +107,7 @@
       surfaceColor,
       atlas,
       networks,
+      networks17,
       cabNp,
       territories,
       cerebellar,
@@ -212,6 +216,23 @@
     if (noteShown && list.scrollHeight > list.clientHeight) note.setAttribute('data-clipped', '');
   });
 
+  // A read-only list needs a keyboard stop when its scrollport clips rows. Pickable rows already have buttons.
+  function scrollableRows(plate: KeyPlate) {
+    if (plate.pickable) return;
+    return (list: HTMLUListElement) => {
+      const observer = new ResizeObserver(() => {
+        if (list.clientHeight > 0 && list.scrollHeight > list.clientHeight) list.tabIndex = 0;
+        else list.removeAttribute('tabindex');
+      });
+      observer.observe(list);
+      for (const row of list.children) observer.observe(row);
+      return () => {
+        observer.disconnect();
+        list.removeAttribute('tabindex');
+      };
+    };
+  }
+
   /**
    * Watches the keys' box and registers the fitting the store runs on every framing and viewport
    * change. It reads cached sizes and tells the store only what changed.
@@ -275,7 +296,7 @@
   {/if}
   <span class="stage-key-text">
     <span class="stage-key-label">{row.label}</span>{#if row.shared}<span class="stage-key-shared">
-        · {t(lang, 'deficitKey').shared}
+        {' · '}{t(lang, 'deficitKey').shared}
       </span>{/if}
   </span>
   {#if row.absent}<span class="visually-hidden">. {t(lang, 'viewport').keyAbsent}</span>{/if}
@@ -288,6 +309,7 @@
     role="list"
     aria-labelledby={plate.pickable ? undefined : `${plate.name}-key-title`}
     data-picked={plate.rows.some((row) => row.pressed) || undefined}
+    {@attach scrollableRows(plate)}
   >
     {#each plate.rows as row (row.id)}
       <li data-absent={row.absent || undefined} data-shared={row.shared || undefined}>
@@ -307,7 +329,13 @@
   </ul>
 {/snippet}
 
-<div id="stage-keys" class="stage-keys" bind:this={host} {@attach fitting}>
+<div
+  id="stage-keys"
+  class="stage-keys"
+  data-unfitted={plates.length && !stage.keyInset.top && !stage.keyInset.right ? '' : undefined}
+  bind:this={host}
+  {@attach fitting}
+>
   {#each plates as plate (plate.name)}
     {@const open = isOpen(plate)}
     <div class="stage-key" id="{plate.name}-key" data-name={plate.name} data-map={plate.map}>
@@ -485,6 +513,7 @@
     /* Every key keeps one rhythm: 24 px rows, a wrapped label running on under its first line beside the swatch. */
     .stage-key-list {
       display: grid;
+      grid-auto-rows: max-content;
       min-height: 0;
       margin: 0;
       padding: 0 0 var(--space-2);
@@ -543,7 +572,8 @@
       box-shadow: inset 0 0 0 1px rgb(144 150 158 / 0.5);
     }
     .stage-key-list li[data-shared] :global(.network-swatch) {
-      box-shadow: inset 0 0 0 1px rgb(144 150 158 / 0.5);
+      --shared-edge: rgb(144 150 158 / 0.5);
+      box-shadow: inset 0 0 0 1px var(--shared-edge);
     }
     @media (hover: hover) and (pointer: fine) {
       .stage-key-list button:hover {
@@ -593,6 +623,15 @@
       .stage-key:not([data-name='direction']) .stage-key-list {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         column-gap: var(--space-3);
+      }
+      /* Keep a comparison and its threshold together as the reader enlarges the type. */
+      .stage-key[data-map='function'] .stage-key-list {
+        display: flex;
+        flex-flow: row wrap;
+      }
+      .stage-key[data-map='function'] .stage-key-list li {
+        flex: 1 1 calc((100% - var(--space-3)) / 2);
+        min-width: min(100%, 6em);
       }
       /* A finding is a sentence, not a name, and a highlighted region a name with its side: one per line, or every one wraps. */
       .stage-key:is([data-map='deficit'], [data-map='lesion'], [data-map='highlight'])

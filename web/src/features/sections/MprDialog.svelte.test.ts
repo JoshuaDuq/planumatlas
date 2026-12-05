@@ -7,6 +7,7 @@ import { cdp, page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
 import manifest from '../../../test/fixtures/cdmd-manifest.json' with { type: 'json' };
 import { createFakeEngine } from '../../lib/engine/fake.ts';
+import { SETTLE_MS } from '../../lib/engine/render/quality.ts';
 import type { FakeEngine } from '../../lib/engine/fake.ts';
 import { createEngineSync } from '../../lib/state/engine-sync.svelte.ts';
 import type { Language, Manifest } from '../../lib/types/index.ts';
@@ -45,6 +46,7 @@ beforeEach(async () => {
   announced = [];
 });
 afterEach(async () => {
+  vi.useRealTimers();
   if (document.fullscreenElement) await document.exitFullscreen();
   mpr.dispose();
   watcher?.disconnect();
@@ -337,7 +339,7 @@ describe('the three planes', () => {
       'Save PNG, axial',
       'Window',
       'Level',
-      'None',
+      '3D view',
       'Crosshair',
       'Reset display',
     ]);
@@ -475,10 +477,11 @@ describe('display', () => {
     expect(engine.sections.display).toMatchObject({ windowWidth: 181, windowCenter: 89 });
   });
 
-  test('SECT-46 the overlay is none, the segmentation or the 3D view’s colours, one at a time, and each draws the planes again', async () => {
+  test('SECT-46 the overlay is the 3D view’s colours, the segmentation or none, one at a time, and each draws the planes again', async () => {
     await opened();
     const shown = () => [engine.sections.state.overlay, engine.sections.state.colours];
-    await expect.element(page.getByRole('radio', { name: 'None' })).toBeChecked();
+    await expect.element(page.getByRole('radio', { name: '3D view' })).toBeChecked();
+    expect(shown()).toEqual([false, true]);
     const sampled = calls('slice').length;
     await page.getByRole('radio', { name: 'Segmentation' }).click();
     expect(shown()).toEqual([true, false]);
@@ -501,24 +504,87 @@ describe('display', () => {
     await expect.poll(() => calls('slice').length).toBe(sampled + 6);
   });
 
-  test("Reset display returns Window and Level to the scan's window and clears the overlay", async () => {
+  test("Reset display returns Window and Level to the scan's window and the overlay to the 3D view's colours", async () => {
     await opened();
     engine.sections.setWindow(60, 40);
-    await page.getByRole('radio', { name: '3D view' }).click();
+    await page.getByRole('radio', { name: 'Segmentation' }).click();
     // A slider move still waiting for its frame does not undo the reset.
     mpr.setWindow({ width: 120 });
     await page.getByRole('button', { name: 'Reset display' }).click();
     await frame();
     await frame();
     expect(engine.sections.display).toMatchObject({ windowWidth: 180, windowCenter: 90 });
-    expect([engine.sections.state.overlay, engine.sections.state.colours]).toEqual([false, false]);
-    await expect.element(page.getByRole('radio', { name: 'None' })).toBeChecked();
+    expect([engine.sections.state.overlay, engine.sections.state.colours]).toEqual([false, true]);
+    await expect.element(page.getByRole('radio', { name: '3D view' })).toBeChecked();
     expect(sliderElement('Window').value).toBe('180');
     expect(sliderElement('Level').value).toBe('90');
   });
 });
 
 describe('the pictures', () => {
+  /** Opened with timeouts held, so a drag pauses only when the test advances them. */
+  async function openedForDrag() {
+    await opened();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  }
+
+  test('a position drag moves the slice live and looks up the region once at the committed point', async () => {
+    await openedForDrag();
+    const lookup = vi.spyOn(engine.sections, 'regionAt');
+    const position = sliderElement('Axial position');
+    const sampled = calls('slice').length;
+    for (const value of [4, 7, 12]) {
+      position.value = String(value);
+      position.dispatchEvent(new Event('input', { bubbles: true }));
+      await frame();
+      expect(crosshair()).toEqual([0, 0, value]);
+      expect(canvas('axial').width).toBe(SIZE / 2);
+      expect(canvas('sagittal').width).toBe(SIZE);
+    }
+    expect(lookup).not.toHaveBeenCalled();
+    position.dispatchEvent(new Event('change', { bubbles: true }));
+    await frame();
+    expect(lookup).toHaveBeenCalledExactlyOnceWith([0, 0, 12]);
+    expect(canvas('axial').width).toBe(SIZE);
+    expect(calls('slice')).toHaveLength(sampled + 4);
+  });
+
+  test('releasing at the starting coordinate restores full resolution even without a change event', async () => {
+    await openedForDrag();
+    const position = sliderElement('Axial position');
+    for (const value of [5, 0]) {
+      position.value = String(value);
+      position.dispatchEvent(new Event('input', { bubbles: true }));
+      await frame();
+    }
+    expect(canvas('axial').width).toBe(SIZE / 2);
+    position.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+    await frame();
+    expect(canvas('axial').width).toBe(SIZE);
+    expect(crosshair()).toEqual([0, 0, 0]);
+  });
+
+  test('a drag paused for SETTLE_MS draws at full resolution, and the release still selects', async () => {
+    await openedForDrag();
+    const lookup = vi.spyOn(engine.sections, 'regionAt');
+    const position = sliderElement('Axial position');
+    for (const value of [5, 0]) {
+      position.value = String(value);
+      position.dispatchEvent(new Event('input', { bubbles: true }));
+      await frame();
+    }
+    vi.advanceTimersByTime(SETTLE_MS - 1);
+    await frame();
+    expect(canvas('axial').width).toBe(SIZE / 2);
+    vi.advanceTimersByTime(1);
+    await frame();
+    expect(canvas('axial').width).toBe(SIZE);
+    expect(lookup).not.toHaveBeenCalled();
+    position.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+    await frame();
+    expect(lookup).toHaveBeenCalledExactlyOnceWith([0, 0, 0]);
+  });
+
   test("draw the slice alone at the scan's resolution, and mark the crosshair over it at one screen pixel", async () => {
     await mount();
     engine.sections.setCrosshair([1, 1, 0]);
@@ -579,9 +645,10 @@ describe('the pictures', () => {
   });
 
   test('a plane is resampled only when its own slice changes', async () => {
+    engine.sections.setDisplay({ colours: false });
     await opened();
     await expect.poll(() => calls('slice').length).toBe(3);
-    // Without a paint, the cut's labels are not part of the picture.
+    // Without a paint or the 3D view's colours, the cut's labels are not part of the picture.
     await engine.model.setAtlas('julich');
     engine.sections.setDisplay({ reverse: true });
     await frame();
@@ -854,6 +921,23 @@ describe('the readout', () => {
     }
     await expect.poll(() => announced.length, { timeout: 2000 }).toBe(1);
     expect(announced).toEqual(['+4.0, 0.0, 0.0\u202fmm — Unlabelled (label 0)']);
+  });
+
+  test('MRI-3 a region lookup that fails is an alert at that point, gone once the crosshair moves on', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(engine.sections, 'regionAt').mockRejectedValueOnce(new Error('ribbon'));
+    await opened();
+    sliderElement('Sagittal position').focus();
+    await userEvent.keyboard('{ArrowRight}');
+    const alert = page.getByRole('alert');
+    await expect
+      .element(alert)
+      .toHaveTextContent(
+        'Could not identify the region at this point. Move the crosshair to try again.',
+      );
+    expect(shell().contains(alert.element())).toBe(true);
+    await userEvent.keyboard('{ArrowRight}');
+    await expect.element(alert).not.toBeInTheDocument();
   });
 
   test('is the only live region in the page that can be heard: exactly one, inside the MRI, polite', async () => {

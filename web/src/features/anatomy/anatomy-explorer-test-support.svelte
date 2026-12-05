@@ -51,6 +51,13 @@
       }),
     ),
     region('a:left:cerebellum', 'left', 'structure', 'aseg', 'Left-Cerebellum-Cortex'),
+    // Drawn once its layer downloads, which can fail.
+    asRegion({
+      ...region('n:midline:raphe', 'midline', 'structure', 'aan', 'DR'),
+      supplemental: true,
+      display_names: { en: 'Dorsal raphe', fr: 'Raphé dorsal' },
+      system_names: { en: 'Arousal nuclei', fr: 'Noyaux de l’éveil' },
+    }),
     region('h:left:v1', 'left', 'cortex', 'hcp-mmp', 'L_V1_ROI'),
     asRegion({
       ...region('t:left:tiny', 'left', 'tissue-region', 'nextbrain', 'Tiny_nucleus'),

@@ -20,9 +20,12 @@ const CORS = { 'Access-Control-Allow-Origin': ORIGIN, Vary: 'Origin' };
 const MAX_NAME = 200;
 const MAX_MESSAGE = 10_000;
 const MAX_VIEW = 8_000;
+// The device details the form adds when the reader ticks its box (web device-details.ts).
+const MAX_DEVICE = 2_000;
 // The longest path an address may have (RFC 5321, 4.5.3.1.3).
 const MAX_EMAIL = 254;
-// Room for the longest message the form allows in three-byte UTF-8, with the name, address and view.
+// Room for the longest message the form allows in three-byte UTF-8, with the name, address, view
+// and device details.
 const MAX_BODY = 48 * 1024;
 const CONTROL = /[\u0000-\u001f\u007f]/;
 // The HTML standard's valid e-mail address, what <input type="email"> accepts: one @ and no space,
@@ -39,21 +42,27 @@ interface Feedback {
   email?: string;
   message: string;
   view: string;
+  device?: string;
 }
 
 function parse(body: unknown): Feedback | null {
   if (typeof body !== 'object' || body === null) return null;
-  const { name, email, message, view } = body as Record<string, unknown>;
+  const { name, email, message, view, device } = body as Record<string, unknown>;
   if (typeof name !== 'string' || typeof message !== 'string' || typeof view !== 'string') {
     return null;
   }
   // Absent, or an address as sent: never trimmed or repaired before it goes into a header.
   if (email !== undefined && (typeof email !== 'string' || !isEmail(email))) return null;
+  // Only ever in the mail's text, never a header.
+  if (device !== undefined && (typeof device !== 'string' || device.length > MAX_DEVICE)) {
+    return null;
+  }
   const feedback = {
     name: name.replace(/\s+/g, ' ').trim(),
     ...(typeof email === 'string' && { email }),
     message: message.trim(),
     view,
+    ...(typeof device === 'string' && { device }),
   };
   const fits = feedback.name.length <= MAX_NAME && feedback.message.length <= MAX_MESSAGE;
   const fromPlanum =
@@ -131,13 +140,20 @@ export default {
     const feedback = parse(json(text));
     if (!feedback) return new Response(null, { status: 400, headers: CORS });
 
+    const lines = [
+      `${feedback.message}\n`,
+      feedback.name || 'No name given',
+      ...(feedback.email === undefined ? [] : [`Reply to: ${feedback.email}`]),
+      `View: ${feedback.view}`,
+      ...(feedback.device === undefined ? [] : ['', 'Device details:', feedback.device]),
+    ];
     try {
       await env.EMAIL.send({
         from: { email: FROM, name: 'Planum' },
         to: TO,
         ...(feedback.email !== undefined && { replyTo: feedback.email }),
         subject: feedback.name ? `Planum feedback from ${feedback.name}` : 'Planum feedback',
-        text: `${feedback.message}\n\n${feedback.name || 'No name given'}\n${feedback.email === undefined ? '' : `Reply to: ${feedback.email}\n`}View: ${feedback.view}\n`,
+        text: `${lines.join('\n')}\n`,
       });
     } catch (error) {
       // Logged for Workers observability; the form then offers the address instead.

@@ -36,11 +36,11 @@
     text: { whole: string };
     hidden: boolean;
     /** The key's wish; the owner applies it and the key follows what the engine then holds. */
-    ontoggle: (id: string, wanted: boolean) => void;
+    ontoggle: (id: string, wanted: boolean, opener: HTMLInputElement) => void;
     /** The row's profile is the one open. */
     current?: boolean;
     /** Opens the tract's profile; without it the name is plain text. */
-    onopen?: (key: string) => void;
+    onopen?: (key: string, opener: HTMLButtonElement) => void;
   } = $props();
 
   const nameId = $derived(`native-tract-row-${row.key}`);
@@ -71,7 +71,7 @@
         class="name drill"
         id={nameId}
         aria-current={current ? 'true' : undefined}
-        onclick={() => onopen(row.key)}
+        onclick={(event) => onopen(row.key, event.currentTarget)}
       >
         <span class="drill-text">{tractRowName(row, lang)}</span><span
           class="chevron"
@@ -94,7 +94,7 @@
             checked={isDrawn || pending.has(bundle.id)}
             onchange={(event) => {
               const input = event.currentTarget;
-              ontoggle(bundle.id, input.checked);
+              ontoggle(bundle.id, input.checked, input);
               // What the engine now holds decides, whatever the box was clicked to.
               input.checked = drawn(bundle.id) || pending.has(bundle.id);
             }}

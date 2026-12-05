@@ -91,6 +91,14 @@ export function decimal(
   return `${sign}${text.replace('.', decimalMark(lang))}`;
 }
 
+/** The exact field keeps all entered digits that affect the cut. Whole millimetres keep one decimal. */
+export function cutPosition(value: number, lang: Language, signed = false): string {
+  if (Number.isInteger(value)) return decimal(value, 1, lang, { signed });
+  const sign = value < 0 ? MINUS : signed ? '+' : '';
+  const text = String(Math.abs(value));
+  return sign + text.replace('.', decimalMark(lang));
+}
+
 /** What a reader typed as a number, with either decimal mark and either minus; NaN when it is none. */
 export function parseDecimal(text: string): number {
   const plain = text.trim().replace(',', '.').replace(MINUS, '-');

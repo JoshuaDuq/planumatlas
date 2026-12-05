@@ -5,9 +5,13 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { tick } from 'svelte';
 import { cdp, page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
+import manifest from '../../../test/fixtures/cdmd-manifest.json' with { type: 'json' };
 import type { Legend } from '../../lib/core/state/paint.ts';
+import { createFakeEngine } from '../../lib/engine/fake.ts';
+import type { FakeEngine } from '../../lib/engine/fake.ts';
 import { createStageLayout } from '../../lib/state/stage-layout.svelte.ts';
 import type { StageLayout } from '../../lib/state/stage-layout.svelte.ts';
+import type { Manifest } from '../../lib/types/index.ts';
 import { expectAxeClean, withMedia } from '../../lib/ui/a11y-test-support.ts';
 import Fixture from './stage-keys-test-support.svelte';
 import type { ColoredNetworks, KeyPlate } from './stage-keys.ts';
@@ -91,6 +95,7 @@ function mount(
     sized?: boolean;
     networkMatrix?: boolean;
     onPlateAction?: (id: NonNullable<KeyPlate['action']>['id'], event: MouseEvent) => void;
+    gizmo?: FakeEngine;
   } = {},
 ) {
   stage = createStageLayout({ media: { phone: false }, onDock, storage: null });
@@ -480,13 +485,46 @@ describe('paint rows', () => {
     expect(getComputedStyle(shared).backgroundImage).toContain('rgb(153, 120, 200) 50%');
     expect(shared.closest('li')!.hasAttribute('data-absent')).toBe(false);
     await expect
-      .element(page.getByRole('button', { name: /Arcuate.*Shared regions/ }))
+      .element(page.getByRole('button', { name: 'Arcuate · Shared regions', exact: true }))
       .toBeVisible();
     await expect.element(page.getByRole('button', { name: /Wernicke.*Not shown/ })).toBeVisible();
     live.lang = 'fr';
     await expect
-      .element(page.getByRole('button', { name: /Arcuate.*Régions partagées/ }))
+      .element(page.getByRole('button', { name: 'Arcuate · Régions partagées', exact: true }))
       .toBeVisible();
+  });
+
+  test('wrapped labels in a key too tall for the stage scroll instead of running into the next row', async () => {
+    const rows = Array.from({ length: 12 }, (_, i) =>
+      finding(`f${i}`, `Dénomination d’images et compréhension de phrases, observation ${i}`),
+    );
+    mount({ lang: 'fr', legend: { ...DEFICIT, rows } }, { width: 390, height: 500 });
+    await toggle('Aphasia').click();
+    await expect.element(toggle('Aphasia')).toHaveAttribute('aria-expanded', 'true');
+    const list = find('#paint-key ul');
+    expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+    const items = [...list.querySelectorAll('li')];
+    const range = document.createRange();
+    for (const [i, item] of items.slice(0, -1).entries()) {
+      range.selectNodeContents(item.querySelector('.stage-key-label')!);
+      const lines = range.getClientRects();
+      expect(lines.length).toBeGreaterThan(1);
+      expect(lines[lines.length - 1]!.bottom).toBeLessThanOrEqual(
+        items[i + 1]!.getBoundingClientRect().top,
+      );
+    }
+  });
+
+  test('a read-only list that clips its rows is a Tab stop; one that fits is not', async () => {
+    const rows = Array.from({ length: 30 }, (_, i) => finding(`f${i}`, `Finding ${i}`));
+    mount({ legend: { ...DEFICIT, pickable: false, rows } }, { width: 390, height: 500 });
+    await toggle('Aphasia').click();
+    const list = page.getByRole('list', { name: 'Aphasia' });
+    await expect.element(list).toHaveAttribute('tabindex', '0');
+    await userEvent.tab();
+    expect(document.activeElement).toBe(list.element());
+    live.legend = { ...DEFICIT, pickable: false };
+    await expect.element(list).not.toHaveAttribute('tabindex');
   });
 
   test('the picked key mutes the rows it stepped back from, and bolds the one in front', async () => {
@@ -533,6 +571,18 @@ describe('the note', () => {
 
 describe('framing', () => {
   const host = () => find('.stage-keys');
+
+  test('before its first fit, a portrait phone’s legend sits under the gizmo, and is fitted once measured', async () => {
+    await page.viewport(390, 844);
+    const gizmo = createFakeEngine({ manifest: manifest as unknown as Manifest });
+    mount({ legend: DEFICIT }, { width: 390, height: 700, sized: false, gizmo });
+    await expect.element(toggle('Aphasia')).toBeVisible();
+    expect(find('#stage-keys').hasAttribute('data-unfitted')).toBe(true);
+    const ring = find('.orientation-gizmo').getBoundingClientRect();
+    expect(plate('paint').getBoundingClientRect().top).toBeGreaterThanOrEqual(ring.bottom);
+    stage.setViewport({ x: 0, y: 0, width: 390, height: 700 }, { width: 390, height: 700 });
+    await eventually(() => expect(find('#stage-keys').hasAttribute('data-unfitted')).toBe(false));
+  });
 
   test('the keys take a band off the framing rectangle, the one that leaves the larger square', async () => {
     mount({ legend: DEFICIT });

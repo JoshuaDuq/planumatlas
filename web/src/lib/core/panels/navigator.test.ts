@@ -220,6 +220,18 @@ test('a match is marked in the name without regard to case or accents', () => {
   assert.deepEqual(matchSegments('Insula', 'insula'), [{ text: 'Insula', match: true }]);
 });
 
+test('a straight and a typographic apostrophe match each other', () => {
+  // Smart punctuation on phones and macOS types ’ where a keyboard types '.
+  assert.deepEqual(matchSegments('Broca’s area', "broca's"), [
+    { text: 'Broca’s', match: true },
+    { text: ' area', match: false },
+  ]);
+  assert.equal(
+    matchedAlias({ name: 'Fasciculus gracilis', code: null, aliases: ["Goll's tract"] }, 'goll’s'),
+    "Goll's tract",
+  );
+});
+
 test('a name with no match, or no query, is one unmarked segment', () => {
   assert.deepEqual(matchSegments('Insula', 'zz'), [{ text: 'Insula', match: false }]);
   assert.deepEqual(matchSegments('Insula', ''), [{ text: 'Insula', match: false }]);

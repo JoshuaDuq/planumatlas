@@ -28,6 +28,13 @@ const NETWORK_NAMES: Record<string, string> = {
   Default: 'Default mode',
 };
 
+/** The three of Yeo's 17 networks that are not one of the seven and a letter. */
+const NETWORK_17_NAMES: Record<string, Record<Language, string>> = {
+  VisCent: { en: 'Visual central', fr: 'Visuel central' },
+  VisPeri: { en: 'Visual peripheral', fr: 'Visuel périphérique' },
+  TempPar: { en: 'Temporal parietal', fr: 'Temporo-pariétal' },
+};
+
 /**
  * CAB-NP's twelve networks as Ji et al. (2019) name them. Keys are the
  * network names in its published label key, which the partition file carries.
@@ -57,6 +64,16 @@ export const MINIMUM_SHARE = 0.05;
 export function networkName(key: string, lang: Language = 'en'): string {
   const table = lang === 'fr' ? NETWORK_NAMES_FR : NETWORK_NAMES;
   return table[key] ?? NETWORK_NAMES[key] ?? key;
+}
+
+/**
+ * One of Yeo's 17 networks under Schaefer's key, as CBIG's table names it: one of the seven's names
+ * and a letter (`DefaultA`), or a name of its own; null for a key that is neither.
+ */
+export function network17Name(key: string, lang: Language = 'en'): string | null {
+  if (NETWORK_17_NAMES[key]) return NETWORK_17_NAMES[key][lang];
+  const lettered = /^(SomMot|DorsAttn|SalVentAttn|Limbic|Cont|Default)([ABC])$/.exec(key);
+  return lettered ? `${networkName(lettered[1]!, lang)} ${lettered[2]}` : null;
 }
 
 export function cabNpName(key: string, lang: Language = 'en'): string {

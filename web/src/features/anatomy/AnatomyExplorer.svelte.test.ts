@@ -90,7 +90,17 @@ describe('results', () => {
     expect(armed()).toBe(hidden.element());
     await userEvent.keyboard('{Enter}');
     expect(calls).toEqual(['reveal internal-hidden a:left:putamen']);
-    expect(input().value).toBe('');
+    // The reveal may still fail its download: the controller empties the query once it selects.
+    expect(input().value).toBe('putamen');
+  });
+
+  test('SEARCH-3 · a structure whose layer is still to download is selected and keeps the query', async () => {
+    const calls = mount();
+    await search('raphe');
+    await expect.element(optionNamed(/^Dorsal raphe/)).toBeInTheDocument();
+    await userEvent.keyboard('{Enter}');
+    expect(calls).toEqual(['select n:midline:raphe']);
+    expect(input().value).toBe('raphe');
   });
 
   test('a structure with one side on screen names that side; Enter chooses it, the other side’s key reveals it', async () => {
@@ -253,17 +263,18 @@ describe('the sentences after the list', () => {
     const calls = mount();
     await search('v1');
     // The only match is HCP-MMP's, and the atlas shown is Destrieux.
-    await expect.element(page.getByText('No match for “v1”')).toBeInTheDocument();
+    await expect.element(page.getByText('No region matches “v1” in Destrieux')).toBeInTheDocument();
     expect(page.getByText(/^Try another spelling/).elements()).toEqual([]);
     await expect
       .element(page.getByText(/^1 match in HCP-MMP1\.0 multimodal atlas/))
       .toBeInTheDocument();
     await expect
       .poll(() => announced())
-      .toBe('No match for “v1”. 1 match in HCP-MMP1.0 multimodal atlas.');
-    await page.getByRole('button', { name: 'Switch atlas' }).click();
+      .toBe('No region matches “v1” in Destrieux. 1 match in HCP-MMP1.0 multimodal atlas.');
+    await page.getByRole('button', { name: 'Switch to HCP-MMP' }).click();
     expect(calls).toEqual(['atlas hcp-mmp']);
     expect(document.activeElement).toBe(input());
+    expect(input().value).toBe('v1');
     // The atlas is HCP-MMP's now: the match is listed.
     await expect.element(optionNamed(/^V1, left/)).toBeInTheDocument();
   });
@@ -275,14 +286,16 @@ describe('the sentences after the list', () => {
     ];
     const calls = mount({ elsewhere });
     await search('zzzz');
-    await expect.element(page.getByText('No match for “zzzz”')).toBeInTheDocument();
+    await expect
+      .element(page.getByText('No region matches “zzzz” in Destrieux'))
+      .toBeInTheDocument();
     // The hint points at Deficits in words; a match there replaces it with the way there.
     expect(page.getByText(/^Try another spelling/).elements()).toEqual([]);
     await expect.element(page.getByText('2 matches in Deficits.')).toBeInTheDocument();
     await expect.element(page.getByText('1 match in Tracts.')).toBeInTheDocument();
     await expect
       .poll(() => announced())
-      .toBe('No match for “zzzz”. 2 matches in Deficits. 1 match in Tracts.');
+      .toBe('No region matches “zzzz” in Destrieux. 2 matches in Deficits. 1 match in Tracts.');
     await page.getByRole('button', { name: 'Show in Tracts' }).click();
     expect(calls).toEqual(['tab diffusion']);
     expect(document.activeElement).toBe(input());

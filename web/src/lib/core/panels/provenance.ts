@@ -61,6 +61,7 @@ export function checkedParcels(
   name: (mapping: LesionCheck['mappings'][number]) => string,
 ): string {
   const copy = t(lang, 'domains');
+  if (!check.mappings.length) return copy.noParcelsListed;
   const glyphs: Record<string, string | undefined> = t(lang, 'sides').glyphs;
   return check.mappings
     .map((mapping) => {
@@ -255,9 +256,11 @@ export function provenanceRows(
     ]),
   );
   const networks = manifest.networks as Described | undefined;
+  const networks17 = manifest.networks_17;
   const cabNp = manifest.cab_np as Described | undefined;
   add(copy.networks, [
     networks?.label && { text: networks.label, link: link(networks.citation) },
+    networks17 && { text: networks17.label, link: link(networks17.citation) },
     cabNp && { text: cabNp.label, note: cabNp.license, link: link(cabNp.citation) },
     cabNp && licence(cabNp.license_file),
   ]);

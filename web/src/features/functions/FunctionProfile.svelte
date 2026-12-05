@@ -9,7 +9,7 @@
     focusable while a run is in flight (deviations/x1-focusable-while-opening.md).
 -->
 <script lang="ts">
-  import { comparedIds, isTermId } from '../../lib/core/catalog/neuropsych-domains.ts';
+  import { comparedIds } from '../../lib/core/catalog/neuropsych-domains.ts';
   import { networkCss } from '../../lib/core/catalog/networks.ts';
   import { decimal, percent } from '../../lib/core/format.ts';
   import { mapNumber } from '../../lib/core/user-map/display.ts';
@@ -35,9 +35,19 @@
 
   const id = $derived(model.selected);
   const lang = $derived(model.lang);
+  const english = $derived(lang === 'fr' ? 'en' : undefined);
   const copy = $derived(t(lang, 'functions'));
   const comparing = $derived(Boolean(comparedIds(id)));
   const content = $derived(id && !comparing ? functionProfile(model, id, lang) : null);
+  // Keep a carried threshold reachable in both directions until the function or atlas changes.
+  let range = $state.raw<{ id: string | null; atlas: string; maximum: number }>();
+  $effect.pre(() => {
+    const atlas = model.atlas;
+    const from = model.paintFrom;
+    if (!range || range.id !== id || range.atlas !== atlas || from > range.maximum) {
+      range = { id, atlas, maximum: from };
+    }
+  });
   const comparison = $derived(id && comparing ? comparisonProfile(model, id, lang) : null);
   const threshold = $derived(decimal(model.domains.threshold_z, 0, lang));
 
@@ -76,7 +86,7 @@
         label={copy.paintFrom}
         value={model.paintFrom}
         min={model.domains.threshold_z}
-        max={Math.max(model.domains.threshold_z, Math.floor(content.top * 2) / 2)}
+        max={Math.max(range?.maximum ?? model.paintFrom, Math.floor(content.top * 2) / 2)}
         step={0.5}
         format={(value) => decimal(value, 1, lang)}
         oninput={model.setPaintFrom}
@@ -198,12 +208,19 @@
       {/each}
 
       <div class="profile-notes">
-        <p class="note caveat">
-          {copy.caveat}{#if comparison.functions.some( (entry) => isTermId(entry.id) )}{' '}{copy.termCaveat}{/if}
-        </p>
+        {#if comparison.commonCaveat}
+          <p class="note caveat">{comparison.commonCaveat}</p>
+        {:else}
+          {#each comparison.functions as entry (entry.id)}
+            <p class="note caveat">
+              <span lang={entry.lang ?? undefined}>{entry.name}.</span>
+              {entry.caveat}
+            </p>
+          {/each}
+        {/if}
         <p class="note caveat">{copy.consistencyNote} {copy.compareNote}</p>
         <p class="note method">{comparison.method}</p>
-        <p class="note sources">{comparison.citation}</p>
+        <p class="note sources" lang={english}>{comparison.citation}</p>
         {@render neurosynthLinks(comparison.functions.flatMap((entry) => entry.neurosynth ?? []))}
         <p class="note methods"><MethodsLink page="functions" {lang} /></p>
       </div>
@@ -305,7 +322,7 @@
           {copy.consistencyNote}{#if content.all}{' '}{copy.overviewNote}{/if}
         </p>
         <p class="note method">{content.method}</p>
-        <p class="note sources">{content.citation}</p>
+        <p class="note sources" lang={english}>{content.citation}</p>
         {@render neurosynthLinks(content.neurosynth ? [content.neurosynth] : [])}
         <p class="note methods"><MethodsLink page="functions" {lang} /></p>
       </div>

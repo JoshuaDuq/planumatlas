@@ -154,8 +154,13 @@ export function createSession({ views, theme = 'dark', lang = 'en' }: SessionOpt
   };
 
   return {
-    setView(view: string) {
+    setView(view: string, { keepNotice = false } = {}) {
       if (!knownViews.has(view)) return false;
+      // Facing a placed coordinate completes the same action that offered to undo it.
+      if (keepNotice) {
+        state = { ...state, view };
+        return true;
+      }
       return act({ view });
     },
 
@@ -315,9 +320,10 @@ export function createSession({ views, theme = 'dark', lang = 'en' }: SessionOpt
       state = { ...state, notice: null };
     },
 
-    /** The command a failure `key` names has since succeeded: its error, shown or held, goes. */
+    /** The outcome a key names has been resolved. Retire its notice, including one held for a link. */
     resolveNotice(key: string) {
       errors = errors.filter((notice) => notice.key !== key);
+      infos = infos.filter((notice) => notice.key !== key);
       held = held && held.filter((notice) => notice.key !== key);
       state = { ...state, notice: shown() };
     },

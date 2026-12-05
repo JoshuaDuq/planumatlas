@@ -1,3 +1,7 @@
+import { withUnit } from '../../format.ts';
+
+const stimulationTarget = ['−38', '+44', '+26'];
+
 /** One stop of the tour: what it points at and what it shows are the tour's (features/guide/tour.ts). */
 export interface GuideStop {
   id:
@@ -42,6 +46,12 @@ export const en = {
   // Above a card that waits for the reader to do what it says, and once they have.
   yourTurn: 'Try it',
   didIt: 'Done',
+  template: {
+    welcome:
+      'This brain is an average of MRI scans from 152 young adults. Explore its regions to learn their anatomy. Not clinical anatomy.',
+    tracts:
+      'Tracts shows white-matter bundles from the HCP1065 population atlas on this template. Colour shows the direction of each streamline.',
+  },
   // Stops only the first visit makes.
   firstVisit: [
     {
@@ -109,12 +119,12 @@ export const en = {
     {
       id: 'medial',
       title: 'The inner surface',
-      body: 'Show one hemisphere and look from the other side to see its inner surface: here the left, from the right. Display › Hemisphere, or H.',
+      body: 'Use Display › Hemisphere to show the left hemisphere. Look from the right to see its inner surface.',
     },
     {
       id: 'explode',
       title: 'Pull it apart',
-      body: 'The exploded view moves each structure out whole, in its measured shape, so the deep anatomy shows. Display › Exploded view, or E.',
+      body: 'Display › Exploded view moves each structure out whole, in its measured shape, so the deep anatomy shows.',
     },
     {
       id: 'functions',
@@ -139,12 +149,12 @@ export const en = {
     {
       id: 'lesion',
       title: 'Place a lesion',
-      body: 'Add › Lesion places a sphere and lists what it reaches: here one of 10 mm radius in the left precentral gyrus.',
+      body: `Add › Lesion places a sphere and lists what it reaches. This one has a radius of ${withUnit(10, 'mm')} and is centred in the left precentral gyrus.`,
     },
     {
       id: 'coordinate',
       title: 'Find a coordinate',
-      body: 'Add › Coordinate places a published MNI coordinate on this brain and names what lies there: here −38, 44, 26, a left prefrontal stimulation target.',
+      body: `Add › Coordinate places a published MNI coordinate on this brain and names what lies there. This point (${withUnit(stimulationTarget.join(', '), 'mm')}) is a left prefrontal stimulation target.`,
     },
     {
       id: 'overlay',
@@ -154,7 +164,7 @@ export const en = {
     {
       id: 'settings',
       title: 'Settings',
-      body: 'Language, theme, keyboard shortcuts (press ?) and Start over are here, with this tour whenever you want it again.',
+      body: 'Language, theme, keyboard shortcuts and Start over are here. You can also reopen this tour here.',
     },
   ] as GuideStop[],
 };
@@ -171,6 +181,12 @@ export const fr: typeof en = {
   rest: (stops: number) => `Voir la suite (${stops} étapes)`,
   yourTurn: 'Essayez',
   didIt: 'Fait',
+  template: {
+    welcome:
+      'Ce cerveau est une moyenne des IRM de 152 jeunes adultes. Explorez ses régions pour étudier leur anatomie. Ce n’est pas de l’anatomie clinique.',
+    tracts:
+      'L’onglet Faisceaux montre sur ce modèle les faisceaux de substance blanche de l’atlas de population HCP1065. La couleur indique la direction de chaque trajectoire.',
+  },
   firstVisit: [
     {
       id: 'finish',
@@ -237,12 +253,12 @@ export const fr: typeof en = {
     {
       id: 'medial',
       title: 'La face interne',
-      body: 'Affichez un hémisphère et regardez depuis l’autre côté pour voir sa face interne : ici le gauche, vu de la droite. Affichage › Hémisphère, ou H.',
+      body: 'Dans Affichage › Hémisphère, choisissez l’hémisphère gauche. Regardez-le depuis la droite pour voir sa face interne.',
     },
     {
       id: 'explode',
       title: 'Écarter les structures',
-      body: 'La vue éclatée déplace chaque structure d’un bloc, dans sa forme mesurée, et l’anatomie profonde apparaît. Affichage › Vue éclatée, ou E.',
+      body: 'Affichage › Vue éclatée déplace chaque structure d’un bloc, dans sa forme mesurée, pour montrer l’anatomie profonde.',
     },
     {
       id: 'functions',
@@ -267,12 +283,12 @@ export const fr: typeof en = {
     {
       id: 'lesion',
       title: 'Placer une lésion',
-      body: 'Ajouter › Lésion place une sphère et liste ce qu’elle atteint : ici une sphère de 10 mm de rayon dans le gyrus précentral gauche.',
+      body: `Ajouter › Lésion place une sphère et indique les structures qu’elle atteint. Celle-ci a un rayon de ${withUnit(10, 'mm', 'fr')} et son centre se trouve dans le gyrus précentral gauche.`,
     },
     {
       id: 'coordinate',
       title: 'Trouver une coordonnée',
-      body: 'Ajouter › Coordonnée place une coordonnée MNI publiée sur ce cerveau et nomme ce qui s’y trouve : ici −38, 44, 26, une cible de stimulation préfrontale gauche.',
+      body: `Ajouter › Coordonnée place une coordonnée MNI publiée sur ce cerveau et indique la région correspondante. Ce point (${withUnit(stimulationTarget.join(' ; '), 'mm', 'fr')}) est une cible de stimulation préfrontale gauche.`,
     },
     {
       id: 'overlay',
@@ -282,7 +298,7 @@ export const fr: typeof en = {
     {
       id: 'settings',
       title: 'Réglages',
-      body: 'La langue, le thème, les raccourcis clavier (touche ?) et Recommencer sont ici, avec cette visite quand vous voulez la revoir.',
+      body: 'Ce menu regroupe la langue, le thème, les raccourcis clavier et Recommencer. Vous pouvez aussi y relancer cette visite.',
     },
   ] as GuideStop[],
 };

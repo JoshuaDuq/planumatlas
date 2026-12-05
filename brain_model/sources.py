@@ -26,10 +26,10 @@ def is_cortical_area(name):
     return name not in NON_AREA_NAMES and not name.startswith("GapMap-")
 
 # What an anatomy may publish beside its cortex, aseg structures and volumes.
-LAYERS = ("networks", "nextbrain", "cerebellar_lobules", "white_matter", "spinal_cord",
+LAYERS = ("networks", "networks_17", "nextbrain", "cerebellar_lobules", "white_matter", "spinal_cord",
           "neurosynth_terms", "arterial_territories", "cerebellar_functions", "coordinate_spaces",
           "striatal_networks", "retinotopy", "stroke_cases", "arousal_nuclei", "cortical_thickness",
-          "network_matrix", "body_map", "atlas_borders")
+          "network_matrix", "body_map", "atlas_borders", "julich_probabilities")
 
 
 def resolve_config(document):

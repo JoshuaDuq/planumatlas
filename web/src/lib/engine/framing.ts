@@ -1,5 +1,5 @@
 import { Box3, Matrix4, Raycaster, Sphere, Vector3 } from 'three';
-import type { Intersection, Mesh, Quaternion } from 'three';
+import type { BufferAttribute, Intersection, Mesh, Quaternion } from 'three';
 import { orbitWithin } from '../core/state/url-state.ts';
 import type { ModelState, Orbit, Region, ViewName } from '../types/index.ts';
 import type {
@@ -189,6 +189,14 @@ export function createFraming({
   let framingScale = { horizontal: 1, vertical: 1 };
   let cachedBounds: Box3 | null = null;
   let cachedPoints: Float32Array | null = null;
+  // What the last points were read from. Most changes that drop `cachedPoints` (a selection, a paint,
+  // a hover) leave the framed set as it was, and its vertices need not be read again.
+  let pointsSource: {
+    positions: BufferAttribute[];
+    versions: number[];
+    placed: Float64Array;
+    points: Float32Array;
+  } | null = null;
   let orbiting = false;
   let dockPending = false;
   let fitPending: number | null = null;
@@ -337,14 +345,31 @@ export function createFraming({
     const box = framingBounds();
     const meshes = model.visibleMeshes.filter((mesh) => box.intersectsBox(settledBox(mesh)));
     if (!meshes.length) return null;
-    const stride = thinned(
-      meshes.reduce((total, mesh) => total + mesh.geometry.attributes['position']!.count, 0),
+    // The points are a function of the box, each mesh's vertices and where each mesh settles.
+    const positions = meshes.map((mesh) => mesh.geometry.attributes['position'] as BufferAttribute);
+    const versions = positions.map((position) => position.version);
+    const settled = new Float64Array(6 + 16 * meshes.length);
+    settled.set([box.min.x, box.min.y, box.min.z, box.max.x, box.max.y, box.max.z]);
+    meshes.forEach((mesh, index) =>
+      settled.set(model.settledMatrixWorld(mesh, placed).elements, 6 + 16 * index),
     );
+    if (
+      pointsSource &&
+      pointsSource.positions.length === positions.length &&
+      pointsSource.positions.every(
+        (position, index) =>
+          position === positions[index] && pointsSource!.versions[index] === versions[index],
+      ) &&
+      pointsSource.placed.every((value, index) => value === settled[index])
+    ) {
+      cachedPoints = pointsSource.points;
+      return cachedPoints;
+    }
+    const stride = thinned(positions.reduce((total, position) => total + position.count, 0));
     const kept: number[] = [];
     const point = new Vector3();
-    for (const mesh of meshes) {
-      const position = mesh.geometry.attributes['position']!;
-      model.settledMatrixWorld(mesh, placed);
+    for (const [index, position] of positions.entries()) {
+      placed.fromArray(settled, 6 + 16 * index);
       for (let i = 0; i < position.count; i += stride) {
         point.fromBufferAttribute(position, i).applyMatrix4(placed);
         // Only what the box already framed. A long supplemental layer can reach into the box and far
@@ -353,6 +378,7 @@ export function createFraming({
       }
     }
     cachedPoints = kept.length ? new Float32Array(kept) : null;
+    pointsSource = cachedPoints && { positions, versions, placed: settled, points: cachedPoints };
     return cachedPoints;
   }
 

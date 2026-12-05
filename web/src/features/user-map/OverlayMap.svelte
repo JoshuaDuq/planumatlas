@@ -131,6 +131,7 @@
   }
 
   let settingsOpen = $state(false);
+  let settingsSection: HTMLDivElement;
   const settingsLine = $derived(
     copy.settingsLine(
       options.find(({ value }) => value === layer.space)!.label,
@@ -285,7 +286,7 @@
   />
 </div>
 <!-- Set once for a map, so folded; the closed line still says what each is. -->
-<div class="stage-field">
+<div class="stage-field" bind:this={settingsSection}>
   <Disclosure summary={copy.settings} bind:open={settingsOpen}>
     <div class="stage-field">
       <label class="stage-field-label" for={spaceId}>{copy.space}</label>
@@ -354,8 +355,8 @@
 {#if layer.clusters.status === 'ready'}
   <div class="stage-field">
     <Disclosure summary={copy.clusters(layer.clusters.data.length)} bind:open={clustersOpen}>
-      <p class="hint">{copy.clustersHint}</p>
       {#if peaks.length}
+        <p class="hint">{copy.clustersHint}</p>
         <ol class="peaks">
           {#each peaks.slice(0, LISTED) as peak (peak.label)}
             <li>
@@ -377,14 +378,26 @@
           {copy.download}
         </button>
       {:else}
-        <p class="hint">{copy.clustersNone}</p>
+        <p class="hint">
+          {layer.clusters.minVoxels > 1 ? copy.clustersNoneAtSize : copy.clustersNone}
+        </p>
       {/if}
     </Disclosure>
   </div>
 {:else if layer.clusters.status === 'loading'}
   <p class="hint" role="status">{copy.clustersLoading}</p>
 {:else if layer.clusters.status === 'error'}
-  <p class="error">{copy.clustersFailed}</p>
+  <p class="error" role="alert">{copy.clustersFailed}</p>
+  <button
+    type="button"
+    class="stage-command"
+    onclick={() => {
+      settingsSection.querySelector('summary')?.focus();
+      layer.retryClusters();
+    }}
+  >
+    {t(lang, 'viewport').retry}
+  </button>
 {/if}
 
 <style>

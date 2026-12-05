@@ -10,12 +10,14 @@
 
   let {
     ready = true,
+    snapshotReady = true,
     fullscreen = false,
     provenanceReady = true,
     calls = [],
     copyImage,
   }: {
     ready?: boolean;
+    snapshotReady?: boolean;
     fullscreen?: boolean;
     provenanceReady?: boolean;
     calls?: string[];
@@ -50,6 +52,7 @@
   {themeChoice}
   {singleKeys}
   {ready}
+  {snapshotReady}
   {fullscreen}
   {provenanceReady}
   bind:settingsOpen

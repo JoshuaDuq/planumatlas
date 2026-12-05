@@ -21,6 +21,7 @@
 
   interface Props {
     lang: Language;
+    phone?: boolean;
     /** The brain is the MNI template, an average rather than a person. */
     template: boolean;
     /** The field's text; it is the session's and is not in the link. */
@@ -57,6 +58,7 @@
 
   let {
     lang,
+    phone = false,
     template,
     query = $bindable(),
     search,
@@ -149,6 +151,9 @@
         />
       </TreeHeader>
       {#if inside}{@render systemPicker?.()}{/if}
+      <p class="scope-note" class:visually-hidden={!inside || !phone} role="status">
+        {inside ? t(lang, 'display').cortexHidden : ''}
+      </p>
     </div>
     <div class="tree-pane scroll-fade">
       <AnatomyTree
@@ -305,6 +310,12 @@
       padding: 0 var(--panel-inset) var(--space-3);
       border-bottom: 1px solid var(--border-subtle);
       background: var(--surface-base);
+    }
+    .scope-note {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
     }
     .tree-pane {
       position: relative;

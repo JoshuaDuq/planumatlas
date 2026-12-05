@@ -34,7 +34,7 @@
     type ProvenanceRow,
   } from '../../lib/core/panels/provenance.ts';
   import { methodsHref } from '../../lib/core/methods.ts';
-  import { announce } from '../../lib/ui/announcer.svelte.ts';
+  import { announce, REPEAT_GAP_MS } from '../../lib/ui/announcer.svelte.ts';
   import { createCopier } from '../../lib/ui/clipboard.svelte.ts';
   import Dialog from '../../lib/ui/Dialog.svelte';
   import { downloadText } from '../../lib/ui/download.ts';
@@ -95,6 +95,11 @@
   // The library is asked for once, on the first opening; a failure waits for Retry.
   let library = $state.raw<ReferenceLibrary | null>(null);
   let loading = $state<'idle' | 'loading' | 'failed'>('idle');
+  let referencesHeading: HTMLElement;
+  function retry(event: MouseEvent) {
+    if (document.activeElement === event.currentTarget) referencesHeading.focus();
+    load();
+  }
   function load() {
     loading = 'loading';
     loadReferences().then(
@@ -119,21 +124,38 @@
   const references = $derived(referencesIn(lang));
   const referencesEnglish = $derived(lang === 'en' ? null : referencesIn('en'));
 
+  let actionStatus = $state<string | null>(null);
+  let repeatTimer: ReturnType<typeof setTimeout> | undefined;
+  $effect(() => {
+    if (!open) actionStatus = null;
+    return () => clearTimeout(repeatTimer);
+  });
+
+  function reportAction(text: string) {
+    clearTimeout(repeatTimer);
+    if (!open || !title?.closest('dialog:modal')) {
+      announce(text);
+    } else if (actionStatus === text) {
+      actionStatus = '';
+      repeatTimer = setTimeout(() => (actionStatus = text), REPEAT_GAP_MS);
+    } else {
+      actionStatus = text;
+    }
+  }
+
   const copier = createCopier(() => ({
     copied: copy.referencesCopied,
     failed: copy.referencesCopyFailed,
   }));
   onDestroy(copier.dispose);
-  const copyLabel = $derived(
-    copier.state === 'copied'
-      ? copy.referencesCopied
-      : copier.state === 'failed'
-        ? copy.referencesCopyFailed
-        : copy.copyReferences,
-  );
+  const copyLabels = $derived({
+    idle: copy.copyReferences,
+    copied: copy.referencesCopied,
+    failed: copy.referencesCopyFailed,
+  });
   function save(text: string, extension: 'bib' | 'ris', type: string, said: string) {
     downloadText(text, `planum-references.${extension}`, type);
-    announce(said);
+    reportAction(said);
   }
 
   let title: HTMLElement;
@@ -214,12 +236,32 @@
   {/snippet}
   {@render facts(rows, english)}
   <section class="provenance-references" aria-labelledby="{uid}-references">
-    <h3 id="{uid}-references" class="provenance-subtitle">{copy.references}</h3>
+    <h3
+      id="{uid}-references"
+      class="provenance-subtitle"
+      tabindex="-1"
+      bind:this={referencesHeading}
+    >
+      {copy.references}
+    </h3>
+    <p role="status" class={listed ? 'visually-hidden' : 'provenance-note'}>
+      {listed
+        ? (actionStatus ?? copy.referencesLoaded)
+        : loading === 'failed'
+          ? copy.referencesFailed
+          : copy.referencesLoading}
+    </p>
     {#if listed}
       {@render facts(references, referencesEnglish)}
       <div class="provenance-actions">
-        <button type="button" onclick={() => copier.copy(referenceText(listed!, acknowledgement))}>
-          {copyLabel}
+        <button
+          type="button"
+          class="reference-copy"
+          onclick={() => copier.copy(referenceText(listed!, acknowledgement), reportAction)}
+        >
+          {#each Object.entries(copyLabels) as [state, label] (state)}
+            <span aria-hidden={state !== copier.state}>{label}</span>
+          {/each}
         </button>
         <button
           type="button"
@@ -247,12 +289,9 @@
         </button>
       </div>
     {:else if loading === 'failed'}
-      <p class="provenance-note">{copy.referencesFailed}</p>
       <div class="provenance-actions">
-        <button type="button" onclick={load}>{copy.referencesRetry}</button>
+        <button type="button" onclick={retry}>{copy.referencesRetry}</button>
       </div>
-    {:else}
-      <p class="provenance-note">{copy.referencesLoading}</p>
     {/if}
   </section>
   <p class="provenance-methods">
@@ -317,6 +356,9 @@
       color: var(--text-secondary);
     }
     .provenance-link {
+      display: inline-block;
+      min-height: var(--control-height);
+      align-content: center;
       overflow-wrap: anywhere;
       /* A focused link scrolls clear of the sticky header (WCAG 2.4.11). */
       scroll-margin-top: calc(var(--header-height) + env(safe-area-inset-top) + var(--space-2));
@@ -357,6 +399,19 @@
     }
     .provenance-actions button:active:not(:focus-visible) {
       transform: scale(var(--press-scale));
+    }
+    .reference-copy {
+      display: inline-grid;
+      place-items: center;
+      max-inline-size: 100%;
+    }
+    .reference-copy > span {
+      grid-area: 1 / 1;
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+    }
+    .reference-copy > [aria-hidden='true'] {
+      visibility: hidden;
     }
     @media (hover: hover) and (pointer: fine) {
       .provenance-actions button:hover {

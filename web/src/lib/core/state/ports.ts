@@ -65,7 +65,10 @@ export type ModelPort = Pick<
 >;
 
 /** What the scene commands call on the sections. */
-export type SectionsPort = Pick<EngineSections, 'solidsReady' | 'setMode' | 'setSurfaceColor'>;
+export type SectionsPort = Pick<
+  EngineSections,
+  'active' | 'solidsReady' | 'setMode' | 'setSurfaceColor'
+>;
 
 /** What clinical navigation reads of the model, and the commands it gives. */
 export type NavigationModel = Pick<EngineModel, 'regions' | 'settings'>;

@@ -1,7 +1,7 @@
 // The feedback form in Chromium, over a mocked fetch (it never reaches the relay): the checks at the
 // fields before a send (COLO-09), the reply address (COLO-10), the words for each way a send fails
-// (COLO-11), focus on the thanks after a send (COLO-12), and axe. The popover and the phone dialog
-// that hold it are StatusRegion's and MastheadRegion's.
+// (COLO-11), focus on the thanks after a send (COLO-12), device details (COLO-14), and axe. The
+// popover and the phone dialog that hold it are StatusRegion's and MastheadRegion's.
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
@@ -196,12 +196,14 @@ describe('COLO-10 · the reply address', () => {
       false,
     ]);
     expect(described(email)).toEqual([en.feedbackEmailNote]);
-    // Name, address, then the message, each in its label's order.
-    const fields = [...document.querySelectorAll('input, textarea')].map((input) => input.id);
+    // The message, then the name and address, each in its label's order.
+    const fields = [...document.querySelectorAll('input:not([type="checkbox"]), textarea')].map(
+      (input) => input.id,
+    );
     expect(fields).toEqual([
+      field(en.feedbackMessage).element().id,
       field(en.feedbackName).element().id,
       email.id,
-      field(en.feedbackMessage).element().id,
     ]);
     // The note on the link to the view stays.
     expect(document.body.textContent).toContain(en.feedbackNote);
@@ -253,6 +255,48 @@ describe('COLO-10 · the reply address', () => {
   });
 });
 
+describe('COLO-14 · device details go only when ticked, exactly as shown', () => {
+  const box = () => page.getByRole('checkbox', { name: en.feedbackDevice });
+  const shown = () => document.querySelector('.feedback-device')?.textContent ?? null;
+
+  test('are left out by default and once unticked', async () => {
+    const fetch = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(new Response(null, { status: 204 }));
+    mount();
+    await expect.element(box()).not.toBeChecked();
+    expect(described(box().element())).toEqual([en.feedbackDeviceNote]);
+    expect(shown()).toBeNull();
+    await userEvent.click(box());
+    expect(shown()).not.toBeNull();
+    await userEvent.click(box());
+    expect(shown()).toBeNull();
+    await userEvent.fill(field(en.feedbackMessage), 'Hello');
+    await send();
+    await expect.poll(() => fetch.mock.calls.length).toBe(1);
+    expect(sentBody(fetch)).not.toHaveProperty('device');
+  });
+
+  test('ticked, are read from a WebGL 2 context, shown under the box and sent as shown', async () => {
+    const fetch = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(new Response(null, { status: 204 }));
+    mount();
+    await userEvent.click(box());
+    const details = shown()!;
+    expect(described(box().element())).toEqual([en.feedbackDeviceNote, details]);
+    expect(details).toContain(`Browser: ${navigator.userAgent}`);
+    expect(details).toMatch(/^GPU: .+$/m);
+    expect(details).toMatch(
+      /^WebGL 2: \d+ vertex attributes, \d+ px textures, \d+ px 3D textures, \d+× MSAA$/m,
+    );
+    await userEvent.fill(field(en.feedbackMessage), 'Hello');
+    await send();
+    await expect.poll(() => fetch.mock.calls.length).toBe(1);
+    expect(sentBody(fetch).device).toBe(details);
+  });
+});
+
 describe('COLO-12 · after a send focus moves to the thanks', () => {
   test('which replaces the form and is read', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 204 }));
@@ -282,6 +326,7 @@ describe('axe', () => {
     await send();
     await expect.element(field(en.feedbackEmail)).toHaveAttribute('aria-invalid', 'true');
     await expect.element(field(en.feedbackMessage)).toHaveAttribute('aria-invalid', 'true');
+    await userEvent.click(page.getByRole('checkbox', { name: en.feedbackDevice }));
     await expectAxeClean();
   });
 

@@ -18,6 +18,12 @@ test('reads a coordinate however a paper or its table prints it', () => {
   assert.deepEqual(parseCoordinate('-41.5, .25, -6.75'), [-41.5, 0.25, -6.75]);
 });
 
+test('reads the French report: decimal commas between semicolons, and a trailing mm', () => {
+  assert.deepEqual(parseCoordinate('−42,5 ; 22,5 ; 6,5'), [-42.5, 22.5, 6.5]);
+  assert.deepEqual(parseCoordinate('(-42,5;22;6,5) mm'), [-42.5, 22, 6.5]);
+  assert.deepEqual(parseCoordinate('-42, 22, 6 mm'), [-42, 22, 6]);
+});
+
 test('refuses anything but exactly three finite numbers', () => {
   for (const text of [
     '',
@@ -34,6 +40,10 @@ test('refuses anything but exactly three finite numbers', () => {
     '-42, 22, 6mm',
     '--42, 22, 6',
     '-, 22, 6',
+    '-42,5 ; 22,5',
+    '-42,5 ; 22,5 ; 6,5 ; 1',
+    '-42,5,1 ; 22 ; 6',
+    '-42, 22, 6 cm',
   ]) {
     assert.equal(parseCoordinate(text), null, text);
   }

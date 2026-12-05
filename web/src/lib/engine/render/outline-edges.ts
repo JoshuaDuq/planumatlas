@@ -1,24 +1,15 @@
-import type {
-  Color,
-  IUniform,
-  Object3D,
-  Texture,
-  Vector2,
-  WebGLRenderer,
-  WebGLRenderTarget,
-} from 'three';
+import type { Color, Object3D, Texture, Vector2, WebGLRenderer, WebGLRenderTarget } from 'three';
 import { OutlinePass } from 'three/addons/postprocessing/OutlinePass.js';
 import type { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 
 /**
  * `OutlinePass` fields that exist at runtime but that `@types/three` does not declare (it names
- * `oldClearColor` and `fsQuad`; the class has `_oldClearColor` and `_fsQuad`), plus the uniform
- * bags it types as `object`. Three.js is exact-pinned, so an upgrade needs this re-read.
+ * `oldClearColor` and `fsQuad`; the class has `_oldClearColor` and `_fsQuad`).
+ * Three.js is exact-pinned, so an upgrade needs this re-read.
  */
 type OutlinePassInternals = OutlinePass & {
   _oldClearColor: Color;
   _fsQuad: FullScreenQuad;
-  copyUniforms: Record<string, IUniform>;
 };
 
 /** The blur directions are statics `@types/three` omits. */
@@ -43,13 +34,8 @@ export function sameMeshSet(a: readonly Object3D[], b: readonly Object3D[]): boo
 }
 
 /**
- * The fullscreen half of OutlinePass: downsample a mask, find its edges, blur
- * them, and add them to `readBuffer`.
- *
- * This is the tail of `OutlinePass.render` after the mask exists. Running it
- * from a mask another pass already drew skips a second depth render of every
- * mesh. The materials and targets belong to `pass`, so thickness and colour
- * stay that pass's.
+ * Draw the core from the halo's full mask and the downsampled mask it just wrote into their
+ * shared target. The core finds and blurs its own edges, with its own thickness and colours.
  */
 export function paintOutlineEdges(
   outlinePass: OutlinePass,
@@ -71,12 +57,6 @@ export function paintOutlineEdges(
       stencilSuspended = true;
     }
     renderer.setClearColor(0xffffff, 1);
-
-    pass._fsQuad.material = pass.materialCopy;
-    pass.copyUniforms.tDiffuse!.value = maskTexture;
-    renderer.setRenderTarget(pass.renderTargetMaskDownSampleBuffer);
-    renderer.clear();
-    pass._fsQuad.render(renderer);
 
     pass.tempPulseColor1.copy(pass.visibleEdgeColor);
     pass.tempPulseColor2.copy(pass.hiddenEdgeColor);
@@ -114,17 +94,22 @@ export function paintOutlineEdges(
     renderer.clear();
     pass._fsQuad.render(renderer);
 
-    pass._fsQuad.material = pass.separableBlurMaterial2;
-    pass.separableBlurMaterial2.uniforms.colorTexture!.value = pass.renderTargetEdgeBuffer1.texture;
-    pass.separableBlurMaterial2.uniforms.direction!.value = Statics.BlurDirectionX;
-    renderer.setRenderTarget(pass.renderTargetBlurBuffer2);
-    renderer.clear();
-    pass._fsQuad.render(renderer);
-    pass.separableBlurMaterial2.uniforms.colorTexture!.value = pass.renderTargetBlurBuffer2.texture;
-    pass.separableBlurMaterial2.uniforms.direction!.value = Statics.BlurDirectionY;
-    renderer.setRenderTarget(pass.renderTargetEdgeBuffer2);
-    renderer.clear();
-    pass._fsQuad.render(renderer);
+    // The overlay multiplies this second blur by edgeGlow, which the viewer sets to zero.
+    if (pass.edgeGlow !== 0) {
+      pass._fsQuad.material = pass.separableBlurMaterial2;
+      pass.separableBlurMaterial2.uniforms.colorTexture!.value =
+        pass.renderTargetEdgeBuffer1.texture;
+      pass.separableBlurMaterial2.uniforms.direction!.value = Statics.BlurDirectionX;
+      renderer.setRenderTarget(pass.renderTargetBlurBuffer2);
+      renderer.clear();
+      pass._fsQuad.render(renderer);
+      pass.separableBlurMaterial2.uniforms.colorTexture!.value =
+        pass.renderTargetBlurBuffer2.texture;
+      pass.separableBlurMaterial2.uniforms.direction!.value = Statics.BlurDirectionY;
+      renderer.setRenderTarget(pass.renderTargetEdgeBuffer2);
+      renderer.clear();
+      pass._fsQuad.render(renderer);
+    }
 
     pass._fsQuad.material = pass.overlayMaterial;
     pass.overlayMaterial.uniforms.maskTexture!.value = maskTexture;

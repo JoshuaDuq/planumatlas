@@ -16,6 +16,7 @@ import {
   type NeuropsychDomains,
   type NeurosynthTerms,
 } from '../../lib/core/catalog/neuropsych-domains.ts';
+import { t } from '../../lib/core/i18n/index.ts';
 import type { Manifest } from '../../lib/types/index.ts';
 import {
   AREAS_SHOWN,
@@ -114,6 +115,33 @@ describe('a function painted on the reader’s atlas (3.1)', () => {
     // On HCP-MMP nothing changes.
     expect(functionProfile(deps(), 'language', 'en').lesionsOn).toBeNull();
     expect(areaCount(domains, 'language', 'en')).toMatch(/^95 HCP-MMP areas/);
+  });
+
+  test('FUNC-47 · the overview and the list count Language on the selected atlas: HCP-MMP 95, Julich-Brain 77, Schaefer 96', () => {
+    const overview = (atlas: string) =>
+      functionProfile({ ...deps(), atlas }, ALL_DOMAINS, 'en').overview.find(
+        (row) => row.id === 'language',
+      )!.detail;
+    const listed = (atlas: string) =>
+      functionList(domains, '', 'en', null, atlas)
+        .groups.flatMap(({ rows }) => rows)
+        .find((row) => row.id === 'language')!.detail;
+    for (const [atlas, count] of [
+      [domains.atlas, 95],
+      ['julich', 77],
+      ['schaefer', 96],
+    ] as const) {
+      expect(overview(atlas)).toBe(`${count} areas`);
+      expect(listed(atlas)).toMatch(new RegExp(` · ${count} areas$`));
+    }
+  });
+
+  test('FUNC-47 · the method names the atlas the values are averaged over', () => {
+    const method = (atlas: string) =>
+      functionProfile({ ...deps(), atlas }, 'language', 'en').method;
+    expect(method(domains.atlas)).toMatch(/over this whole HCP-MMP area for each term/);
+    expect(method('julich')).toMatch(/over this whole Julich-Brain area on fsaverage/);
+    expect(method('schaefer')).toMatch(/over this whole Schaefer[^,]* area on fsaverage/);
   });
 
   test('FUNC-57 · on Julich-Brain a function and the overview say its gap maps are unscored; other atlases say nothing', () => {
@@ -329,6 +357,23 @@ describe('comparisonProfile', () => {
       `Both reach ${areaCountShortOf(both.map(({ region }) => region))} at z\u00a0≥\u00a03`,
     );
     assert.equal(comparedAreas(domains, id).length, memory.length + action.length - both.length);
+  });
+
+  test('each compared map carries the caveat of its own kind of evidence; maps of one kind share it', () => {
+    const copy = t('en', 'functions');
+    const caveats = (id: string) => {
+      const profile = comparisonProfile(deps(), id, 'en');
+      return [profile.functions.map((entry) => entry.caveat), profile.commonCaveat];
+    };
+    expect(caveats('compare:language,term:aphasia')).toEqual([
+      [copy.caveat, copy.populationCaveat],
+      null,
+    ]);
+    expect(caveats('compare:language,term:action')).toEqual([[copy.caveat, copy.termCaveat], null]);
+    expect(caveats('compare:language,working-memory')).toEqual([
+      [copy.caveat, copy.caveat],
+      copy.caveat,
+    ]);
   });
 
   test('a function or the overview is not a comparison', () => {

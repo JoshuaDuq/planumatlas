@@ -59,6 +59,11 @@ const ALLOWANCES: readonly Allowance[] = [
     why: "A deficit's or function's profile mounts the sections' Linked MRI button and its deep-structures toggle.",
   },
   {
+    from: ['features/guide/tour.ts'],
+    to: ['features/sections/mpr-layout.ts'],
+    why: 'The guide shows its docked Linked MRI stops only where the sections would dock the dialog.',
+  },
+  {
     from: ['features/lesion/'],
     to: ['features/inspector/inspector.css'],
     why: "The lesion and coordinate reports are laid out on the region inspector's stylesheet.",

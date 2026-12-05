@@ -11,10 +11,11 @@ export const en = {
   overlay: 'Overlay',
   overlays: { none: 'None', segmentation: 'Segmentation', colours: '3D view' },
   coloursNote:
-    '3D view overlay: the colours the 3D cut faces show, by the same labels, mixed into the scan as the segmentation’s are. The selected region is tinted and outlined.',
+    'Segmentation uses the FreeSurfer aseg colours. 3D view uses the colours of the cut faces. Where a cut grid labels the selected region, the scan shows its tint and outline. Showing segmentation agreement hides these marks.',
   resetDisplay: 'Reset display',
   faOpacity: 'FA opacity',
   faFailed: 'The FA map could not be loaded.',
+  lookupFailed: 'Could not identify the region at this point. Move the crosshair to try again.',
   fa: (value: string) => `FA\u00a0${value}`,
   tracts:
     'Tracts: the streamlines the 3D view draws, within 2 mm of each slice, coloured by direction (red left–right, green front–back, blue up–down).',
@@ -25,7 +26,7 @@ export const en = {
   sliceAria: (name: string) => `${name} MRI. Click to place crosshair; arrow keys change slice.`,
   sliderAria: (name: string) => `${name} MRI position`,
   note: (anatomy: { individual: boolean }) =>
-    `1 mm ${anatomy.individual ? 'single-subject' : 'averaged-template'} grid · surface RAS coordinates. The MRI shows the full volume; cortical atlas areas label the surface only.`,
+    `1 mm ${anatomy.individual ? 'single-subject' : 'averaged-template'} grid · surface RAS coordinates.`,
   readout: (ras: string, name: string, labelId: number) => `${ras} — ${name} (label ${labelId})`,
   asStage:
     'Each plane faces the way its 3D cut does. Neurological: the patient’s left on the screen’s left; radiological: their right there.',
@@ -54,10 +55,12 @@ export const fr: typeof en = {
   overlay: 'Superposition',
   overlays: { none: 'Aucune', segmentation: 'Segmentation', colours: 'Vue 3D' },
   coloursNote:
-    'Superposition Vue 3D\u202f: les couleurs des faces coupées en 3D, selon les mêmes étiquettes, mêlées à l’image comme celles de la segmentation. La région sélectionnée est teintée et cernée.',
+    'Segmentation utilise les couleurs d’aseg (FreeSurfer). Vue 3D reprend les couleurs des faces coupées. Là où une grille de coupe identifie la région sélectionnée, l’IRM la teinte et en trace le contour. L’affichage de l’accord des segmentations masque ces marques.',
   resetDisplay: 'Réinitialiser l’affichage',
   faOpacity: 'Opacité FA',
   faFailed: 'La carte FA n’a pas pu être chargée.',
+  lookupFailed:
+    'Impossible d’identifier la région à cet endroit. Déplacez le réticule pour réessayer.',
   fa: (value: string) => `FA\u00a0${value}`,
   tracts:
     'Faisceaux\u202f: les trajectoires que trace la vue 3D, à moins de 2 mm de chaque coupe, colorées selon leur direction (rouge gauche–droite, vert avant–arrière, bleu haut–bas).',
@@ -77,7 +80,7 @@ export const fr: typeof en = {
     return `Position IRM ${adj}`;
   },
   note: (anatomy: { individual: boolean }) =>
-    `Grille 1 mm ${anatomy.individual ? 'd’un sujet unique' : 'd’un gabarit moyenné'} · coordonnées RAS de surface. L’IRM montre le volume entier\u202f; les aires corticales de l’atlas n’étiquettent que la surface.`,
+    `Grille de 1\u202fmm ${anatomy.individual ? 'd’un sujet unique' : 'd’un gabarit moyenné'} · coordonnées RAS de surface.`,
   readout: (ras: string, name: string, labelId: number) =>
     `${ras} — ${name} (étiquette ${labelId})`,
   asStage:

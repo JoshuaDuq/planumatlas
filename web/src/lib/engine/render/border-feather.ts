@@ -162,6 +162,8 @@ function nearestSeeds(geometry: BufferGeometry, seeds: readonly number[], radius
     const z = position.getZ(vertex);
     for (let i = starts[vertex]!; i < starts[vertex + 1]!; i++) {
       const other = targets[i]!;
+      // An edge length is nonnegative, so this path can only improve a larger distance.
+      if (key >= distance[other]!) continue;
       const reach =
         key +
         Math.hypot(position.getX(other) - x, position.getY(other) - y, position.getZ(other) - z);
@@ -190,26 +192,29 @@ export function featherBorders(meshes: readonly Mesh[], radius = FEATHER_RADIUS)
   const { offsets, first, meeting } = sharedVertices(meshes);
   meshes.forEach((mesh, slot) => {
     const count = mesh.geometry.attributes.position!.count;
-    const others = new Map<number, number[]>();
+    const offset = offsets[slot]!;
+    const seeds: number[] = [];
     for (let vertex = 0; vertex < count; vertex++) {
-      const root = first[offsets[slot]! + vertex]!;
-      const across = [0, 1, 2]
-        .map((k) => meeting[root * 3 + k]!)
-        .filter((other) => other !== -1 && other !== slot);
-      if (across.length) others.set(vertex, across);
+      const root = first[offset + vertex]!;
+      if (meeting[root * 3 + 1] !== -1) seeds.push(vertex);
     }
-    const { distance, seed } = nearestSeeds(mesh.geometry, [...others.keys()], radius);
     const values = new Float32Array(count * FEATHER_ITEM_SIZE);
+    mesh.geometry.setAttribute('_feather', new BufferAttribute(values, FEATHER_ITEM_SIZE));
+    if (!seeds.length) return;
+    const { distance, seed } = nearestSeeds(mesh.geometry, seeds, radius);
     for (let vertex = 0; vertex < count; vertex++) {
       if (seed[vertex] === -1) continue;
-      const across = others.get(seed[vertex]!)!;
-      const weight = (1 - distance[vertex]! / radius) / (across.length + 1);
-      across.forEach((other, k) => {
-        values[vertex * FEATHER_ITEM_SIZE + k * 2] = other;
-        values[vertex * FEATHER_ITEM_SIZE + k * 2 + 1] = weight;
-      });
+      const start = first[offset + seed[vertex]!]! * 3;
+      const parcels = meeting[start + 2] === -1 ? 2 : 3;
+      const weight = (1 - distance[vertex]! / radius) / parcels;
+      let at = vertex * FEATHER_ITEM_SIZE;
+      for (let k = 0; k < parcels; k++) {
+        const other = meeting[start + k]!;
+        if (other === slot) continue;
+        values[at++] = other;
+        values[at++] = weight;
+      }
     }
-    mesh.geometry.setAttribute('_feather', new BufferAttribute(values, FEATHER_ITEM_SIZE));
   });
 }
 

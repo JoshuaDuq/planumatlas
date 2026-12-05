@@ -8,11 +8,17 @@ const NUMBER = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/;
  * "[-42;22;6]", tab-separated, with a true minus sign. Null unless it holds exactly three numbers.
  */
 export function parseCoordinate(text: string): Coordinate | null {
-  const tokens = text
+  const plain = text
     .replaceAll('−', '-')
     .replace(/[()[\]{}]/g, ' ')
-    .split(/[\s,;]+/)
-    .filter(Boolean);
+    .trim()
+    .replace(/\s+mm$/i, '');
+  // The French report separates its three decimal-comma values with semicolons.
+  const fields = plain.split(';').map((field) => field.trim().replace(',', '.'));
+  const tokens =
+    fields.length === 3 && fields.every((field) => NUMBER.test(field))
+      ? fields
+      : plain.split(/[\s,;]+/).filter(Boolean);
   if (tokens.length !== 3 || !tokens.every((token) => NUMBER.test(token))) return null;
   return tokens.map(Number) as Coordinate;
 }

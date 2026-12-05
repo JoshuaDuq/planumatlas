@@ -135,20 +135,24 @@
 
   /*
    * Only ever painted when scripts are off, where none of the app's own layout
-   * has run. It styles itself rather than relying on any of it.
+   * has run. It styles itself rather than relying on any of it. The head script
+   * sets data-theme before the first paint, so with scripts on it never shows.
    */
-  .noscript-notice {
+  :root[data-theme] #static-description {
+    display: none;
+  }
+  #static-description {
     max-width: 34rem;
     margin: 0 auto;
     padding: 3rem 1.5rem;
     color: var(--text-primary, #1c222b);
     font: 400 1rem/1.6 var(--font-ui, system-ui, sans-serif);
   }
-  .noscript-notice h1 {
+  #static-description h1 {
     font-size: var(--text-headline, 1.25rem);
     margin: 0 0 1rem;
   }
-  .noscript-notice p {
+  #static-description p {
     margin: 0 0 1rem;
   }
 }

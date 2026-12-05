@@ -28,6 +28,7 @@
     CerebellarFunctions,
     Explorer,
     StriatalNetworks,
+    Networks17,
     Language,
     Region,
     Rgb,
@@ -69,7 +70,7 @@
   import DisorderSection from './DisorderSection.svelte';
   import type { DisorderEffects } from '../../lib/core/catalog/disorder-effects.ts';
   import type { FunctionalConnectivity } from '../../lib/core/catalog/functional-connectivity.ts';
-  import StrokeCasesSection from './StrokeCasesSection.svelte';
+  import { loadStrokeCasesSection, strokeCasesSection } from './stroke-cases-section.svelte.ts';
   import type { StrokeCasesStore } from '../../lib/state/stroke-cases.svelte.ts';
   import type { UserMapStore } from '../../lib/state/user-map.svelte.ts';
   import SupplySection from './SupplySection.svelte';
@@ -77,6 +78,7 @@
   import LayersSection from './LayersSection.svelte';
   import type { CorticalLayersStore } from '../../lib/state/cortical-layers.svelte.ts';
   import type { RegionThicknessStore } from '../../lib/state/cortical-thickness.svelte.ts';
+  import type { Networks17Store } from '../../lib/state/networks-17.svelte.ts';
   import MapCourseSection from './MapCourseSection.svelte';
   import RegionFacts from './RegionFacts.svelte';
   import './inspector.css';
@@ -140,15 +142,19 @@
     corticalLayers?: CorticalLayersStore | null;
     /** Each cortical region's mean thickness; none on an anatomy that publishes none. */
     regionThickness?: RegionThicknessStore | null;
+    /** The manifest's Yeo 17 networks, for their colours; none on an anatomy that publishes none. */
+    networks17?: Networks17 | null;
+    /** Each region's shares of those networks, downloaded when a region's networks first open. */
+    regionNetworks17?: Networks17Store | null;
     /** The stage paints layer IV's share now. */
     layersPainted?: boolean;
     /** Paints layer IV's share; null where the stage cannot show it. */
     paintLayers?: (() => void) | null;
     restoreLayers?: () => void;
-    /** Takes no arguments: wires `toggleFocus()`, which frames with an animation (only the F key is immediate). */
-    onfocus: () => void;
-    /** Takes no arguments: I1 wires `isolateSelection`. */
-    onisolate: () => void;
+    /** Keyboard activation frames immediately, as the F shortcut does. */
+    onfocus: (options: { immediate: boolean }) => void;
+    /** Keyboard isolation frames the selected region immediately. */
+    onisolate: (options: { immediate: boolean }) => void;
     /** S2's `hideSelection`: it hands focus on. */
     onhide: () => void;
     /** The reader's highlight of the region and whether the set is full; none where it cannot be highlighted. */
@@ -166,7 +172,7 @@
     /** A boundary's neighbour: selects it without moving the view. */
     onselect: (id: string) => void;
     /** A listed function or term: opens its map. */
-    onfunction: (id: string) => void;
+    onfunction: (id: string, restoreRow: () => Promise<boolean>) => void;
     /** S3's `openLinkedMri`; `instant` is true for a keyboard activation. */
     openLinkedMri: (options: { atRegion: true; instant: boolean }) => unknown;
     /** The Linked MRI is open beside the stage: its button is latched, and a press closes it, as `M` does. */
@@ -217,6 +223,8 @@
     striatalNetworks = null,
     corticalLayers = null,
     regionThickness = null,
+    networks17 = null,
+    regionNetworks17 = null,
     layersPainted = false,
     paintLayers = null,
     restoreLayers = () => {},
@@ -241,6 +249,11 @@
     relatedCircuits,
   }: Props = $props();
 
+  const StrokeCasesSection = $derived(strokeCasesSection.component);
+  $effect(() => {
+    if (strokeCases?.available) void loadStrokeCasesSection();
+  });
+
   let title = $state<HTMLElement>();
   $effect(() => registerFocusTarget(FOCUS_TARGETS.regionTitle, () => title ?? null));
 
@@ -248,7 +261,6 @@
   const copy = $derived(t(lang, 'inspector'));
   // Isolate and Hide wait behind More; once shown they stay for the next regions, and Restore always shows.
   let moreOpen = $state(false);
-  const dissecting = $derived(moreOpen || isolated);
   // The research data is one closed row; a section inside that opens itself (a linked stroke case, the
   // reader's map) opens it.
   let researchOpen = $state(false);
@@ -335,7 +347,7 @@
         aria-keyshortcuts={ARIA_KEYSHORTCUTS.focusSelection}
         aria-describedby="{uid}-focus"
         data-tooltip={hints.focus}
-        onclick={onfocus}
+        onclick={(event) => onfocus({ immediate: isKeyboardActivation(event) })}
       >
         {copy.focus}
       </button>
@@ -366,23 +378,25 @@
       <button
         type="button"
         class="more-actions"
-        aria-expanded={dissecting}
-        aria-controls="{uid}-more"
-        onclick={() => (moreOpen = !dissecting)}
+        aria-expanded={moreOpen}
+        aria-controls={isolated
+          ? `${uid}-hide-command${highlight ? ` ${uid}-highlight-command` : ''}`
+          : `${uid}-more`}
+        onclick={() => (moreOpen = !moreOpen)}
       >
         {copy.moreActions}<span class="more-chevron" aria-hidden="true"></span>
       </button>
-      <div id="{uid}-more" class="more-row" hidden={!dissecting}>
+      <div id="{uid}-more" class="more-row" hidden={!moreOpen && !isolated}>
         <button
           type="button"
           data-active={isolated}
           aria-keyshortcuts={ARIA_KEYSHORTCUTS.isolate}
           aria-describedby="{uid}-isolate"
           data-tooltip={hints.isolate}
-          onclick={() => {
+          onclick={(event) => {
             // Pressed here, the row stays once the isolation ends.
             moreOpen = true;
-            onisolate();
+            onisolate({ immediate: isKeyboardActivation(event) });
           }}
         >
           {isolated ? copy.restore : copy.isolate}
@@ -390,6 +404,8 @@
         <button
           type="button"
           aria-describedby="{uid}-hide"
+          id="{uid}-hide-command"
+          hidden={!moreOpen}
           data-tooltip={hints.hide}
           onclick={onhide}
         >
@@ -402,6 +418,8 @@
             aria-pressed={highlight.pressed}
             aria-disabled={highlightBlocked ? 'true' : undefined}
             aria-describedby="{uid}-highlight"
+            id="{uid}-highlight-command"
+            hidden={!moreOpen}
             data-tooltip={hints.highlight}
             onclick={() => {
               if (!highlightBlocked) onhighlight();
@@ -432,7 +450,15 @@
   <div class="region-index" data-index="about">
     <h3 class="index-caption">{copy.aboutIndex}</h3>
     <DomainSection {region} {lang} {domains} {onfunction} />
-    <NetworkSection {region} {lang} colors={networkColors} {cabNp} striatal={striatalNetworks} />
+    <NetworkSection
+      {region}
+      {lang}
+      colors={networkColors}
+      {cabNp}
+      striatal={striatalNetworks}
+      yeo17={networks17}
+      shares17={regionNetworks17}
+    />
     <SupplySection {region} {lang} {territories} />
     <Constituents {region} {lang} get={catalog.get} label={catalog.label} {onregion} />
     <FunctionalSection {region} {lang} {functionalRegions} />
@@ -490,7 +516,7 @@
         onpaint={paintDisorder}
         onrestore={restoreDisorder}
       />
-      {#if strokeCases?.available}
+      {#if strokeCases?.available && StrokeCasesSection}
         <StrokeCasesSection {region} {lang} store={strokeCases} label={catalog.label} />
       {/if}
       {#if userMap}

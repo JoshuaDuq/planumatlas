@@ -10,6 +10,7 @@ import { PREF_KEYS, writePref } from '../../lib/state/prefs.ts';
 import { HOME_PARAMS, SEEN, parameters } from './first-launch.ts';
 import { PHONE_QUERY } from '../../lib/types/index.ts';
 import type { Language, Vec3 } from '../../lib/types/index.ts';
+import { hasMriDockRoom } from '../sections/mpr-layout.ts';
 import './tour.css';
 
 const dock = (tool: string) => `.stage-tool[data-tool="${tool}"]`;
@@ -45,13 +46,15 @@ const DONE_MS = 700;
  * so it goes; the control keeps its ring.
  */
 function clearPanels(card: HTMLElement) {
-  const { left, top, width, height } = placedBox(card);
+  const box = placedBox(card);
+  const { left, top, width, height } = box;
   const c = { left, right: left + width, top, bottom: top + height };
   // The panels stack in one column over the dock: the card clears them as one.
   const shown = [...document.querySelectorAll(STAGE_PANELS)]
     .filter((panel) => panel.getClientRects().length)
     .map((panel) => panel.getBoundingClientRect());
-  let next = '';
+  let nextLeft = left;
+  let nextTop = top;
   if (shown.length) {
     const m = {
       left: Math.min(...shown.map((r) => r.left)),
@@ -60,20 +63,21 @@ function clearPanels(card: HTMLElement) {
       bottom: Math.max(...shown.map((r) => r.bottom)),
     };
     if (c.right > m.left && c.left < m.right && c.bottom > m.top && c.top < m.bottom) {
-      const right = m.right + PANEL_GAP - c.left;
-      next =
-        c.right + right <= innerWidth - PANEL_GAP
-          ? `${right}px 0`
-          : `0 ${m.top - PANEL_GAP - c.bottom}px`;
+      if (m.right + PANEL_GAP + width <= innerWidth - PANEL_GAP) nextLeft = m.right + PANEL_GAP;
+      else nextTop = m.top - PANEL_GAP - height;
     }
   }
-  setAside(card, next);
+  setAside(card, box, nextLeft, nextTop);
 }
 
-const setAside = (card: HTMLElement, translate: string) => {
+/** Keep both ends of the card within reach when the preferred seat has too little room. */
+function setAside(card: HTMLElement, box: ReturnType<typeof placedBox>, left: number, top: number) {
+  const x = Math.max(PANEL_GAP, Math.min(left, innerWidth - PANEL_GAP - box.width)) - box.left;
+  const y = Math.max(PANEL_GAP, Math.min(top, innerHeight - PANEL_GAP - box.height)) - box.top;
+  const translate = Math.abs(x) < 0.01 && Math.abs(y) < 0.01 ? '' : `${x}px ${y}px`;
   if (card.style.translate !== translate) card.style.translate = translate;
   card.toggleAttribute('data-aside', translate !== '');
-};
+}
 
 /** Where driver.js placed the card: its box less the step it is part-way through. */
 function placedBox(card: HTMLElement) {
@@ -98,7 +102,7 @@ function placeAtSeat(card: HTMLElement, at: Seat, selector?: string) {
   const c = placedBox(card);
   const tabs = at === 'underTabs' && document.querySelector(selector!)?.getBoundingClientRect();
   if (tabs && tabs.bottom + 2 * PANEL_GAP + c.height <= innerHeight) {
-    setAside(card, `0 ${tabs.bottom + PANEL_GAP - c.top}px`);
+    setAside(card, c, c.left, tabs.bottom + PANEL_GAP);
     return;
   }
   const top = dockTop();
@@ -111,11 +115,11 @@ function placeAtSeat(card: HTMLElement, at: Seat, selector?: string) {
     let left = stage.right - PANEL_GAP - c.width;
     if (pointed && left < pointed.right + PANEL_GAP && cardTop < pointed.bottom)
       left = Math.max(stage.left + PANEL_GAP, pointed.left - PANEL_GAP - c.width);
-    setAside(card, `${left - c.left}px ${cardTop - c.top}px`);
+    setAside(card, c, left, cardTop);
     return;
   }
   if (at === 'stageTop') {
-    setAside(card, `0 ${stage.top + PANEL_GAP - c.top}px`);
+    setAside(card, c, c.left, stage.top + PANEL_GAP);
     return;
   }
   // A card narrower than the stage is kept inside it; a phone's spans it as driver.js put it.
@@ -123,7 +127,7 @@ function placeAtSeat(card: HTMLElement, at: Seat, selector?: string) {
     c.width + 2 * PANEL_GAP <= stage.width
       ? Math.max(stage.left + PANEL_GAP, Math.min(c.left, stage.right - PANEL_GAP - c.width))
       : c.left;
-  setAside(card, `${left - c.left}px ${top - PANEL_GAP - c.height - c.top}px`);
+  setAside(card, c, left, top - PANEL_GAP - c.height);
 }
 
 /**
@@ -148,7 +152,7 @@ function placeInStage(card: HTMLElement) {
   const c = placedBox(card);
   const left = stage.right - PANEL_GAP - c.width;
   const top = stage.top + (stage.height - c.height) / 2;
-  setAside(card, `${left - c.left}px ${top - c.top}px`);
+  setAside(card, c, left, top);
 }
 /**
  * Where a card sits rather than over the anatomy: a phone's, or one beside the docked MRI. A phone's
@@ -438,7 +442,11 @@ interface GuideOptions {
    * The Linked MRI, docked beside the stage: opened on a region it selects, or on a function's or
    * deficit's paint as its profile opens it.
    */
-  mri: { open(region: string): unknown; openPaint(paint: GuidePaint): unknown; close(): void };
+  mri: {
+    open(region: string, signal: AbortSignal): unknown;
+    openPaint(paint: GuidePaint, signal: AbortSignal): unknown;
+    close(): void;
+  };
   /** Calls back with each region the reader clicks on the brain from now on; the return stops it. */
   onPick: (listener: (region: string) => void) => () => void;
   /** A phone's sheet: raised to show a region's detail, lowered to give the stage its room back. */
@@ -507,6 +515,7 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
   const copy = lang === 'fr' ? guide.fr : guide.en;
   // The reader's colour gives way to the stops' own.
   const home = parameters(reader).filter(([key]) => HOME_PARAMS.includes(key));
+  const isMniTemplate = home.some(([key, value]) => key === 'anatomy' && value === 'mni152');
   // A stop's parameters replace the home view's own, over those of the reader's it keeps.
   const show = (view = '', keeps: readonly string[] = []) => {
     const own = parameters(location.hash).filter(([key]) => keeps.includes(key));
@@ -534,13 +543,19 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
   };
   // Whether the tour opened the panel, so leaving its stops closes only what the tour opened.
   let openedMri = false;
+  let mriRequest: AbortController | null = null;
+  let keepScene: GuideStop['id'] | null = null;
   // The link the view writes is applied later, so the MRI is opened on what the stop names.
-  const openMri = (view: string, open: () => unknown) => {
+  const openMri = (view: string, open: (signal: AbortSignal) => unknown) => {
+    mriRequest?.abort();
+    mriRequest = new AbortController();
     openedMri ||= !document.querySelector(MRI_DOCK);
-    show(view);
-    open();
+    if (!keepScene) show(view);
+    open(mriRequest.signal);
   };
   const leaveMri = () => {
+    mriRequest?.abort();
+    mriRequest = null;
     if (!openedMri) return;
     openedMri = false;
     mri.close();
@@ -563,73 +578,90 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
     openedData = false;
     if (dataOpen()) document.querySelector<HTMLElement>(DATA_TOGGLE)!.click();
   };
-  const phone = matchMedia(PHONE_QUERY).matches;
-  // On a phone the MRI is a modal dialog, which a card cannot point beside.
-  const docksMri = rendered(STAGE) && !phone;
-  const stops = shownStops(lang, kind, docksMri, phone);
+  const phoneSize = matchMedia(PHONE_QUERY);
+  let phone = phoneSize.matches;
+  // A guide card can sit beside the dock. A native MRI dialog would make that card inert.
+  const canDock = () =>
+    rendered(STAGE) && !phoneSize.matches && !document.fullscreenElement && hasMriDockRoom();
+  let docksMri = canDock();
+  let stops = shownStops(lang, kind, docksMri, phone);
   // What a stop does before it is shown; the card waits for the panel it opens.
   const enter: ((() => void) | null)[] = [];
   // Whether a stop's card sits in the stage; a phone's stage is under the sheet, so it keeps its own.
   const inStage: boolean[] = [];
   // Where each stop's card sits on a phone, if not where driver.js puts it.
   const seats: { at?: Seat; selector?: string }[] = [];
-  const steps: DriveStep[] = stops.map(({ id, title, body }) => {
-    const { side, align, view = '', opensMri, paintsMri, opensData } = STOPS[id];
-    const selector = targetOf(id, phone);
-    // A first visit keeps the painted brain large: the MRI beside it is the full tour's.
-    const paintDocked = Boolean(paintsMri) && docksMri && kind !== 'first';
-    enter.push(
-      opensMri
-        ? () => openMri(view, () => mri.open(opensMri))
-        : paintDocked
-          ? () => openMri(view, () => mri.openPaint(paintOf(view)))
-          : opensData
-            ? openData
-            : null,
-    );
-    // Beside the docked MRI the stage is too narrow for a band down its right: the card sits over
-    // the dock instead, as a phone's does, and the anatomy is framed above it.
-    inStage.push(Boolean(STOPS[id].inStage) && !phone && !paintDocked);
-    seats.push(
-      phone
-        ? { at: STOPS[id].phone, selector }
-        : paintDocked
-          ? { at: 'overDock' }
-          : opensData
-            ? { at: 'stageCorner', selector }
-            : {},
-    );
-    return {
-      element: selector,
-      ...((opensMri || opensData) && { waitForElement: OPEN_WAIT_MS }),
-      popover: {
-        title,
-        description: body,
-        side,
-        align,
-        ...(id === 'welcome' && { nextBtnText: copy.start }),
-        ...(kind === 'first' && { doneBtnText: copy.explore }),
-      },
-      onHighlightStarted: () => {
-        const { view: shown, keeps } = viewOf(id);
-        show(shown, keeps);
-        if (phone && STOPS[id].raisesSheet) {
-          sheet.raise();
-          sheetUp = true;
-        } else lowerSheet();
-        // driver.js's class on the body dims the page and makes it inert around the target.
-        document.body.classList.remove('driver-active');
-      },
-    };
-  });
-  const restStops = shownStops(lang, 'rest', docksMri, phone).length;
+  const buildSteps = (): DriveStep[] => {
+    enter.length = 0;
+    inStage.length = 0;
+    seats.length = 0;
+    return stops.map(({ id, title, body }) => {
+      const { side, align, view = '', opensMri, paintsMri, opensData } = STOPS[id];
+      const selector = targetOf(id, phone);
+      // A first visit keeps the painted brain large: the MRI beside it is the full tour's.
+      const paintDocked = Boolean(paintsMri) && docksMri && kind !== 'first';
+      enter.push(
+        opensMri
+          ? () => openMri(view, (signal) => mri.open(opensMri, signal))
+          : paintDocked
+            ? () => openMri(view, (signal) => mri.openPaint(paintOf(view), signal))
+            : opensData
+              ? openData
+              : null,
+      );
+      // Beside the docked MRI the stage is too narrow for a band down its right: the card sits over
+      // the dock instead, as a phone's does, and the anatomy is framed above it.
+      inStage.push(Boolean(STOPS[id].inStage) && !phone && !paintDocked);
+      seats.push(
+        phone
+          ? { at: STOPS[id].phone, selector }
+          : paintDocked
+            ? { at: 'overDock' }
+            : opensData
+              ? { at: 'stageCorner', selector }
+              : {},
+      );
+      return {
+        element: selector,
+        ...((opensMri || opensData) && { waitForElement: OPEN_WAIT_MS }),
+        popover: {
+          title,
+          description:
+            isMniTemplate && (id === 'welcome' || id === 'tracts') ? copy.template[id] : body,
+          side,
+          align,
+          ...(id === 'welcome' && { nextBtnText: copy.start }),
+          ...(kind === 'first' && { doneBtnText: copy.explore }),
+        },
+        onHighlightStarted: () => {
+          const { view: shown, keeps } = viewOf(id);
+          if (keepScene !== id) show(shown, keeps);
+          keepScene = null;
+          if (phone && STOPS[id].raisesSheet) {
+            sheet.raise();
+            sheetUp = true;
+          } else lowerSheet();
+          // driver.js's class on the body dims the page and makes it inert around the target.
+          document.body.classList.remove('driver-active');
+        },
+      };
+    });
+  };
+  let steps = buildSteps();
+  let restStops = shownStops(lang, 'rest', docksMri, phone).length;
+  // A missing dock can still be loading before driver.js reports its new active index.
+  let requestedStop = stops[0]!.id;
   let doneTimer = 0;
-  const move = (index: number) => {
+  const move = (index: number, keep = false) => {
     clearTimeout(doneTimer);
+    requestedStop = stops[index]!.id;
+    keepScene = keep ? requestedStop : null;
     const opening = enter[index];
     if (!STOPS[stops[index]!.id].opensData) leaveData();
-    if (opening) opening();
-    else leaveMri();
+    if (opening) {
+      // Recomputing the same stop must not restart its in-flight scan.
+      if (!keep || !mriRequest) opening();
+    } else leaveMri();
     tour.moveTo(index);
   };
   const tries = (index: number | undefined) =>
@@ -675,11 +707,20 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
   });
   // A panel opens, closes or settles from its entrance: the card is placed against it again.
   let card: HTMLElement | null = null;
+  let focusAfterLayout: (() => HTMLElement | null) | null = null;
+  let closingMri: HTMLDialogElement | null = null;
+  let completedOnResize: GuideStop['id'] | null = null;
   let placing = 0;
   const placeCard = () => {
     placing ||= requestAnimationFrame(() => {
       placing = 0;
       if (!card?.isConnected) return;
+      const fillsHeight = card.offsetHeight >= innerHeight - 2 * PANEL_GAP;
+      card.toggleAttribute('data-scrollable', fillsHeight && card.scrollHeight > card.clientHeight);
+      if (card.hasAttribute('data-scrollable')) {
+        const footer = card.querySelector<HTMLElement>('.driver-popover-footer')!;
+        card.style.scrollPaddingBottom = `${footer.offsetHeight + PANEL_GAP}px`;
+      } else card.style.removeProperty('scroll-padding-bottom');
       const index = tour.getActiveIndex() ?? -1;
       // Once picked, a card stays put and gives its band back: on a phone a second pick raises the
       // sheet, which would otherwise carry the card up over the anatomy and squeeze it under the card.
@@ -691,19 +732,96 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
       }
       if (phone || seats[index]?.at) reserve({ right: 0, bottom: picked ? 0 : bottomBand(card) });
       if (card.hasAttribute(ENTERING)) {
+        // The native dialog returns focus to its opener in its close event, after it leaves the top layer.
+        if (closingMri) return;
         // Read once so the first seat is taken without the transition, then shown; a hidden card
-        // cannot hold focus, so Next takes it here.
+        // cannot hold focus. Next stays in view even when the reader scrolls the description.
         void getComputedStyle(card).translate;
         card.removeAttribute(ENTERING);
-        card.querySelector<HTMLElement>('.driver-popover-next-btn')?.focus();
+        const target =
+          focusAfterLayout?.() ?? card.querySelector<HTMLElement>('.driver-popover-next-btn');
+        focusAfterLayout = null;
+        target?.focus({ preventScroll: true });
       }
     });
   };
   const menus = new MutationObserver(placeCard);
+  function onMriClosed(event: Event) {
+    if (!closingMri || event.currentTarget !== closingMri || closingMri.open) return;
+    closingMri.removeEventListener('close', onMriClosed);
+    closingMri = null;
+    placeCard();
+  }
   menus.observe(document.body, { childList: true, subtree: true });
   const settled = ['transitionend', 'animationend'] as const;
   for (const type of settled) document.addEventListener(type, placeCard, true);
-  addEventListener('resize', placeCard);
+  let layoutFrame = 0;
+  const reconcileLayout = () => {
+    layoutFrame = 0;
+    const fits = canDock();
+    const sameShell = phone === phoneSize.matches && docksMri === fits;
+    // A scan temporarily narrows the stage. Its Add menu recovers when the dock closes.
+    if (sameShell && (mriRequest || document.querySelector(MRI_DOCK))) {
+      placeCard();
+      return;
+    }
+    const available = shownStops(lang, kind, fits, phoneSize.matches);
+    if (
+      sameShell &&
+      available.length === stops.length &&
+      available.every((stop, i) => stop.id === stops[i]?.id)
+    ) {
+      placeCard();
+      return;
+    }
+    const oldStops = stops;
+    phone = phoneSize.matches;
+    docksMri = fits;
+    stops = available;
+    // If the current target disappeared, continue at the next surviving stop in the original order.
+    const from = oldStops.findIndex(({ id }) => id === requestedStop);
+    const next =
+      oldStops.slice(from).find((old) => stops.some((stop) => stop.id === old.id)) ??
+      stops[stops.length - 1]!;
+    const index = stops.findIndex(({ id }) => id === next.id);
+    const same = next.id === requestedStop;
+    if (openedMri && !fits) {
+      const modal = document.querySelector<HTMLDialogElement>(
+        'dialog[data-variant="imaging"]:modal',
+      );
+      if (modal) {
+        closingMri = modal;
+        modal.addEventListener('close', onMriClosed);
+      }
+    }
+    const active = document.activeElement;
+    if (same && active instanceof HTMLElement && active !== document.body) {
+      if (card?.contains(active)) {
+        const name = active.getAttribute('aria-label') ?? active.textContent;
+        focusAfterLayout = () =>
+          [...(card?.querySelectorAll('button') ?? [])].find(
+            (b) => (b.getAttribute('aria-label') ?? b.textContent) === name,
+          ) ?? null;
+      } else if (!active.closest('dialog,.mpr-dock')) {
+        focusAfterLayout = () => (active.isConnected && active.checkVisibility() ? active : null);
+      }
+    }
+    completedOnResize = same && card?.hasAttribute(DONE) ? next.id : null;
+    steps = buildSteps();
+    restStops = shownStops(lang, 'rest', docksMri, phone).length;
+    tour.setConfig({ ...tour.getConfig(), steps });
+    move(index, same);
+  };
+  const resizeGuide = () => {
+    // The stage's ResizeObserver reports its new rectangle after this frame. The dock then
+    // publishes which Add choices fit, before the guide reads them on the following frame.
+    cancelAnimationFrame(layoutFrame);
+    layoutFrame = requestAnimationFrame(() => {
+      layoutFrame = requestAnimationFrame(reconcileLayout);
+    });
+  };
+  addEventListener('resize', resizeGuide);
+  document.addEventListener('fullscreenchange', resizeGuide);
   // How the reader last acted, so the close hands focus back the way it came (WCAG 2.4.7 asks for a
   // ring after the keyboard, not after a tap that ended the tour).
   let pointer = false;
@@ -757,7 +875,12 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
         description.append(languageChoice());
         footerButtons.prepend(skipButton());
       }
-      if (tries(index)) title.before(yourTurn());
+      const handsOn = tries(index);
+      if (handsOn) {
+        title.before(yourTurn());
+        if (completedOnResize === id) tried(handsOn);
+      }
+      completedOnResize = null;
       // On a line of its own under the words: beside Back, Done and the count it wrapped the footer.
       if (kind === 'first' && !tour.hasNextStep() && restStops) description.append(restButton());
       title.setAttribute('role', 'heading');
@@ -836,13 +959,16 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
       if (current !== self) return;
       current = null;
       menus.disconnect();
+      closingMri?.removeEventListener('close', onMriClosed);
       cancelAnimationFrame(placing);
       clearTimeout(doneTimer);
       unpick();
       for (const type of TURNS) document.removeEventListener(type, turning, true);
       for (const type of settled) document.removeEventListener(type, placeCard, true);
       for (const type of INPUTS) document.removeEventListener(type, pressed, true);
-      removeEventListener('resize', placeCard);
+      removeEventListener('resize', resizeGuide);
+      document.removeEventListener('fullscreenchange', resizeGuide);
+      cancelAnimationFrame(layoutFrame);
       reserve({ right: 0, bottom: 0 });
       leaveMri();
       leaveData();

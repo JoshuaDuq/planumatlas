@@ -1,7 +1,7 @@
 import { BoxGeometry, Mesh, SphereGeometry } from 'three';
 import type { BufferGeometry } from 'three';
 import { computeBoundsTree } from 'three-mesh-bvh';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import type { Region } from '../../types/index.ts';
 import { rasToWorld } from './coordinates.ts';
 import { drawnRegionAt, regionAt } from './region-at.ts';
@@ -40,6 +40,15 @@ describe('regionAt', () => {
 
   test('a solid moved by its transform is found where it is drawn', () => {
     expect(regionAt([structure('moved', 4, [50, -20, 30])], [51, -19, 31])).toBe('moved');
+  });
+
+  test("computes each solid's bounding box once across lookups", () => {
+    const box = structure('box', 10);
+    box.geometry.boundingBox = null;
+    const compute = vi.spyOn(box.geometry, 'computeBoundingBox');
+    expect(regionAt([box], [1, 1, 1])).toBe('box');
+    expect(regionAt([box], [2, 2, 2])).toBe('box');
+    expect(compute).toHaveBeenCalledOnce();
   });
 });
 

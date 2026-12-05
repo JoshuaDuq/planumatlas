@@ -7,10 +7,15 @@ import { createFakeEngine } from '../../lib/engine/fake.ts';
 import type { FakeEngine } from '../../lib/engine/fake.ts';
 import type { Manifest } from '../../lib/types/index.ts';
 import { createMprDialog, wheelCoordinate } from './mpr-dialog.svelte.ts';
+import type { MprDialogController } from './mpr-dialog.svelte.ts';
 
 let engine: FakeEngine;
 // What the engine's solids answer for each point asked, in order.
-let answers: { promise: Promise<Region | null>; resolve: (region: Region | null) => void }[];
+let answers: {
+  promise: Promise<Region | null>;
+  resolve: (region: Region | null) => void;
+  reject: (error: unknown) => void;
+}[];
 let select: ReturnType<typeof vi.fn<(id: string) => void>>;
 let showPlane: ReturnType<typeof vi.fn<(plane: string) => void>>;
 let frames: (() => void)[];
@@ -20,8 +25,12 @@ function build() {
     regionAt: {
       value: () => {
         let resolve!: (region: Region | null) => void;
-        const promise = new Promise<Region | null>((settle) => (resolve = settle));
-        answers.push({ promise, resolve });
+        let reject!: (error: unknown) => void;
+        const promise = new Promise<Region | null>((yes, no) => {
+          resolve = yes;
+          reject = no;
+        });
+        answers.push({ promise, resolve, reject });
         return promise;
       },
     },
@@ -182,6 +191,66 @@ describe('the region under the crosshair', () => {
     answers[0]!.resolve(found);
     await Promise.all(answers.map(({ promise }) => promise));
     expect(select).toHaveBeenCalledExactlyOnceWith('later');
+  });
+});
+
+describe('MRI-3 a lookup the reader has left', () => {
+  const found = { id: 'aseg:left:10' } as Region;
+  /** Lets each settled lookup run its handlers. */
+  const settled = () => Promise.allSettled(answers.map(({ promise }) => promise));
+
+  test.each([
+    ['its Close', (mpr: MprDialogController) => mpr.close({ instant: false })],
+    ['the dialog’s own close', (mpr: MprDialogController) => (mpr.open = false)],
+    ['disposal', (mpr: MprDialogController) => mpr.dispose()],
+  ])('selects nothing once the MRI is closed by %s', async (_, close) => {
+    const mpr = build();
+    mpr.show({ instant: true });
+    mpr.wheel('axial', 1);
+    close(mpr);
+    answers[0]!.resolve(found);
+    await settled();
+    expect(select).not.toHaveBeenCalled();
+  });
+
+  test('a slice move still waiting for its frame is dropped when the MRI closes', () => {
+    const mpr = build();
+    mpr.show({ instant: true });
+    mpr.moveTo('coronal', 40);
+    mpr.close({ instant: false });
+    nextFrame();
+    expect(crosshair()).toEqual([0, 0, 0]);
+    expect(answers).toHaveLength(0);
+  });
+
+  test('selects nothing, and reports nothing, once a stage control has moved the crosshair', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const mpr = build();
+    mpr.show({ instant: true });
+    mpr.wheel('axial', 1);
+    mpr.wheel('axial', 1);
+    engine.sections.setCrosshair([10, 0, 2]);
+    answers[0]!.reject(new Error('ribbon'));
+    answers[1]!.resolve(found);
+    await settled();
+    expect(select).not.toHaveBeenCalled();
+    expect(mpr.lookupFailedAt(crosshair())).toBe(false);
+  });
+
+  test('a failure at the crosshair is reported at that point until the crosshair moves on', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const mpr = build();
+    mpr.show({ instant: true });
+    mpr.wheel('axial', 1);
+    answers[0]!.reject(new Error('ribbon'));
+    await settled();
+    expect(mpr.lookupFailedAt([0, 0, -1])).toBe(true);
+    expect(mpr.lookupFailedAt([0, 0, 0])).toBe(false);
+    mpr.wheel('axial', 1);
+    expect(mpr.lookupFailedAt([0, 0, -1])).toBe(false);
+    answers[1]!.resolve(found);
+    await settled();
+    expect(select).toHaveBeenCalledExactlyOnceWith('aseg:left:10');
   });
 });
 

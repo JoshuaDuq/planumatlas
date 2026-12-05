@@ -8,15 +8,48 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Added
 
+- A published coordinate's report lists **Julich-Brain probabilities** at the coordinate itself, after
+  the sphere's shares: each cytoarchitectonic area at least 10% probable there, from Julich-Brain 3.1's
+  MNI152 probability maps, with its side. Gap maps read "not yet mapped". The values are the same on
+  both brains. A coordinate given in SPM12's space has none. **Download CSV** includes them.
+- **Colour** has a new option, **Yeo 17 networks**, on every cortical atlas of both brains. It colours
+  the cortex and the cut faces by Yeo's 17-network solution, read through the same Schaefer parcels as
+  the seven. The key names the 17 networks, the pointer names the network of a parcel that lies whole
+  in one, the Schaefer atlas lists its parcels under them, and a region's **Functional networks**
+  lists its shares of them beside its shares of the seven. The 17 are a second clustering of the same
+  data, not the seven subdivided, and the key says so. Links take `colors=network-17`.
 - **Circuits** has two new tours: the posterior inferior longitudinal fasciculus's input to left
   occipitotemporal reading cortex, whose second landmark draws the left inferior longitudinal fasciculus,
   and the projection between the primary auditory cortices across the corpus callosum.
+- The masthead's GitHub link shows the repository's star count, read from GitHub at most once an hour.
+  Its tooltip reads **Star Planum on GitHub**.
 - **Deficits** has 177 profiles, 477 findings and 1,286 references, up from 149, 271 and 472, among them
   optic aphasia, heautoscopy, autotopagnosia, symptomatic palatal tremor, ocular bobbing, Foix–Chavany–Marie
   syndrome and acquired central hypoventilation.
+- **Feedback** can include device details: the browser, graphics card, WebGL 2 limits and window size.
+  They are shown in the form before sending, and sent only when ticked.
+- Planum opens without a network after a first visit, with every view whose data was already
+  downloaded. Browsers offer to install it as an app.
+- A link to planumatlas.com/play/ shared on X plays the opening view in the post.
 
 ### Changed
 
+- **Linked MRI** opens with **Overlay** set to **3D view**, so the planes show the 3D cut faces' colours.
+  **Reset display** returns to it.
+- The brain appears a few tenths of a second sooner on a first visit: its lighting is prepared while
+  the cortex downloads. Turning the brain or pointing at it while a region is outlined, choosing a
+  region, typing in a search field and switching tabs each do less work.
+- The page carries its full description as plain HTML, with links to the methods page of each layer
+  and kind of evidence, for crawlers that run no script. The app removes it on load. Methods page
+  titles end with "Planum brain atlas". Each deploy submits to IndexNow the pages changed since the
+  last deploy, and every methods page when the methods' configuration or templates change.
+- The exploded view parts the deep structures one by one. The caudate and putamen, pallidum, thalamus,
+  hippocampus, amygdala and fornix each move apart, where most of each side moved as one block. Each
+  structure moves out along its own direction from the centre, as far as it must to stand at least 2 mm
+  clear of the structures inside it. The striatum stays whole, and the lateral ventricle stays with it.
+- The teaching set shows the corpus callosum as FreeSurfer’s five segments, from anterior to posterior.
+  The tour between primary auditory cortices marks the posterior segment, and the tour between
+  supplementary motor areas marks the central segment.
 - Every tour, archived tour, profile and finding was re-checked against its sources. 111 references are
   now read from the full text rather than the abstract, and many findings state their cohorts, tasks
   and participant reuse more exactly.
@@ -46,6 +79,19 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   rather than greying it out.
 - Searching **Deficits** for everyday wording such as "word finding" or "manque du mot" finds aphasia, and a
   typo offers the corrected search.
+- **Feedback** opens on the message field, ahead of the optional name and email.
+- **Focus** and **Isolate** in a region's sheet frame the region at once when pressed from the keyboard,
+  as **F** and **I** do.
+  **More** collapses while a region is isolated, and **Restore** stays in view. After **Restore all**,
+  **Undo** stays in the dissection bar and brings the hidden regions back.
+- The guided tour docks the Linked MRI beside the stage only where both fit. Resizing the window during
+  the tour keeps the current stop. The inner surface, exploded view, lesion, coordinate and settings
+  cards name the commands as the menus show them.
+- A saved serial MRI sheet draws the crosshair on the selected slice and on its localizer when
+  **Crosshair** is on.
+- The Tracts direction key names each axis's colour: red, green and blue.
+- The section bar's **Linked MRI** button closes the MRI while it is open. The Linked MRI overlay note
+  names the colours each overlay uses.
 
 ### Removed
 
@@ -63,8 +109,35 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   - a disorder's direction and cohort
   - the figures of an atlas comparison row
   - the note under each choice in the top bar's lists
+  - a finding's side in a deficit profile
 
   The region table's download is named **Download table as CSV**.
+- Search matches a straight and a typographic apostrophe alike, so "Broca’s" typed with smart
+  punctuation finds Broca's area.
+- The top bar's data menu opens at once and shows **Loading…** while its lists download. A second press
+  or Escape closes it meanwhile. Opening **Settings** from the keyboard no longer leaves a tooltip over
+  the language choice.
+- A colour, atlas or deficit chosen while an older download runs is no longer replaced when that
+  download finishes. A colour chosen inside internal anatomy stays after leaving it.
+- A Linked MRI that fails to load from a full-height sheet shows its error with **Retry** on the sheet.
+  Back from a deficit's profile focuses its row and scrolls it into view.
+- On a landscape phone the cut controls no longer cover **Reset**, and in portrait the colour key leaves
+  room for the scale bar and orientation letters. With enlarged text, the status bar wraps with its
+  actions and the location bar's **Restore** wraps rather than clipping. In forced colours the
+  orientation gizmo's arrows, axes and focus ring stay visible on the dark stage.
+- Pressing a side key in an Anatomy search result opens that side. A side the atlas does not show no
+  longer opens the other one, and a hidden result names the sides that can be shown.
+- Leaving a circuit landmark or whole route while it loads keeps a newer search, the anatomy on screen
+  and a camera turn made meanwhile. A link or a restored scene keeps a view chosen while it downloads.
+- Lesion and coordinate reports offer **Retry** after a failed measurement, tract count or tract
+  drawing, and **Reload** after a site update. A failed tract drawing restores the cortex opacity. A
+  coordinate that lands after a newer placement, cut or **Undo** no longer replaces it.
+- **Provenance** offers **Retry** when it fails to load. **MRI with tracts** offers **Reload** when the
+  viewer needs a new page, and the atlas comparison offers **Reload** after a site update.
+- A saved or copied image keeps the markings from the moment of capture. **Save image** is disabled while
+  a save runs.
+- Feedback edited while it sends keeps the edits, and the form says the earlier message was sent.
+- Under reduced motion, buttons no longer shrink when pressed.
 
 ## [0.1.3] - 2026-11-27
 

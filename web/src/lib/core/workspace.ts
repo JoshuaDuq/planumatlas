@@ -12,6 +12,8 @@ export interface DetailState {
   selectedRegion?: Pick<Region, 'id'> | null;
   selectedFunction?: SessionState['selectedFunction'];
   selectedDeficit?: SessionState['selectedDeficit'];
+  /** The Deficits search: a profile opened from its results goes back to them. */
+  clinicalQuery?: SessionState['clinicalQuery'];
   lesson?: { circuit: string | null };
   anatomy?: string | null;
   referenceAnatomy?: string | null;
@@ -157,6 +159,7 @@ export function locationCrumbs({
 export function noticeActionLabel(lang: Language, action: NonNullable<Notice['action']>): string {
   switch (action) {
     case 'reload':
+    case 'reload-page':
       return t(lang, 'errors').reload;
     case 'retry':
       return t(lang, 'viewport').retry;
@@ -219,9 +222,4 @@ export function currentItem(): HTMLElement | null {
     if (onScreen(element)) return element;
   }
   return null;
-}
-
-/** Scrolls the current item into view, as a list returning from the detail view does (workspace.js:214). */
-export function revealSelected(): void {
-  currentItem()?.scrollIntoView({ block: 'nearest' });
 }

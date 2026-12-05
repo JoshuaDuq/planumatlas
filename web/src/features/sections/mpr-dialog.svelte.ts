@@ -5,6 +5,7 @@
  * `showMri`, `openPreparedPlane`, `closeMpr` and `mprOpen` ports, and mounts `MprDialog` with it.
  */
 import type { EngineSections, MprPlane, Vec3 } from '../../lib/engine/api.ts';
+import { SETTLE_MS } from '../../lib/engine/render/quality.ts';
 import { AXES, COORDINATE_LIMIT, PLANES, pointOnPlane } from './mpr-geometry.ts';
 
 export interface MprDialogDeps {
@@ -50,6 +51,11 @@ export function createMprDialog({ engine, select, showPlane }: MprDialogDeps) {
   let instant = $state(false);
   // The plane a compact view shows; the crosshair stays linked across all three.
   let plane = $state<MprPlane>('axial');
+  // The plane drawn at half resolution: its slider is held and moved within SETTLE_MS.
+  let previewPlane = $state<MprPlane | null>(null);
+  // The plane whose slider is held, paused or not.
+  let dragging: MprPlane | null = null;
+  let settle: ReturnType<typeof setTimeout> | undefined;
   // The dock's width the reader dragged it to, in CSS pixels; null keeps the layout's own.
   let width = $state<number | null>(null);
   // Three planes through the crosshair, or serial sections of `plane`.
@@ -73,12 +79,42 @@ export function createMprDialog({ engine, select, showPlane }: MprDialogDeps) {
 
   // Only the latest point selects: an earlier answer can land after it while the ribbon downloads.
   let request = 0;
+  let failedPoint = $state.raw<Vec3 | null>(null);
+  const samePoint = (a: Vec3, b: Vec3) => a.every((value, axis) => value === b[axis]);
+  function invalidateLookup() {
+    request++;
+    clearTimeout(settle);
+    failedPoint = null;
+    previewPlane = dragging = null;
+    for (const plane of PLANES) waiting.delete(`position-${plane}`);
+  }
+
+  function close() {
+    invalidateLookup();
+    open = false;
+  }
+
+  /** Select the region the 3D brain draws at the crosshair. */
+  function selectAt() {
+    failedPoint = null;
+    const applied: Vec3 = [...sections.state.crosshair];
+    const mine = ++request;
+    // A stage control can move this crosshair while the MRI stays docked.
+    const current = () => mine === request && samePoint(applied, sections.state.crosshair);
+    void sections.regionAt(applied).then(
+      (region) => {
+        if (region && current()) select(region.id);
+      },
+      (error: unknown) => {
+        console.error(error);
+        if (current()) failedPoint = applied;
+      },
+    );
+  }
   function selectPoint(point: Vec3) {
+    invalidateLookup();
     sections.setCrosshair(point);
-    const current = ++request;
-    void sections.regionAt(point).then((region) => {
-      if (region && current === request) select(region.id);
-    });
+    selectAt();
   }
 
   const along = (name: MprPlane, coordinate: number): Vec3 => {
@@ -86,6 +122,21 @@ export function createMprDialog({ engine, select, showPlane }: MprDialogDeps) {
     point[AXES[name]] = coordinate;
     return point;
   };
+
+  /** Move the shared crosshair during a drag. Only the committed position selects a 3D solid. */
+  function moveTo(name: MprPlane, coordinate: number, preview = false) {
+    request++;
+    failedPoint = null;
+    schedule(`position-${name}`, () => {
+      clearTimeout(settle);
+      previewPlane = dragging = preview ? name : null;
+      if (preview) settle = setTimeout(() => (previewPlane = null), SETTLE_MS);
+      const point = along(name, coordinate);
+      if (sections.state.crosshair[AXES[name]] !== coordinate)
+        sections.setCrosshair(point, preview);
+      if (!preview) selectAt();
+    });
+  }
 
   function show(options: { instant: boolean }) {
     instant = options.instant;
@@ -97,7 +148,11 @@ export function createMprDialog({ engine, select, showPlane }: MprDialogDeps) {
       return open;
     },
     set open(value: boolean) {
-      open = value;
+      if (value) open = true;
+      else close();
+    },
+    lookupFailedAt(point: Vec3) {
+      return failedPoint !== null && samePoint(failedPoint, point);
     },
     get instant() {
       return instant;
@@ -107,6 +162,9 @@ export function createMprDialog({ engine, select, showPlane }: MprDialogDeps) {
     },
     get plane() {
       return plane;
+    },
+    get previewPlane() {
+      return previewPlane;
     },
     get width() {
       return width;
@@ -145,7 +203,7 @@ export function createMprDialog({ engine, select, showPlane }: MprDialogDeps) {
     /** The `closeMpr` port: `M` is a keyboard close. */
     close(options: { instant: boolean }) {
       instant = options.instant;
-      open = false;
+      close();
     },
 
     /**
@@ -155,12 +213,13 @@ export function createMprDialog({ engine, select, showPlane }: MprDialogDeps) {
      */
     follow(point: Vec3) {
       if (!open) return;
-      request++;
+      invalidateLookup();
       sections.setCrosshair(point);
     },
-    /** A slider, coalesced to one move a frame. */
-    moveTo(name: MprPlane, coordinate: number) {
-      schedule(`position-${name}`, () => selectPoint(along(name, coordinate)));
+    moveTo,
+    /** Native range inputs can end at their starting value without firing change. */
+    finishDrag(name: MprPlane, coordinate: number) {
+      if (dragging === name || waiting.has(`position-${name}`)) moveTo(name, coordinate);
     },
     /** A click at a fraction of a panel's picture. */
     place(name: MprPlane, xFraction: number, yFraction: number) {
@@ -195,8 +254,8 @@ export function createMprDialog({ engine, select, showPlane }: MprDialogDeps) {
       sections.setDisplay({ overlay: choice === 'segmentation', colours: choice === 'colours' });
     },
     /**
-     * The scan's own window, no overlay and the crosshair shown, at once: a move still waiting for its
-     * frame is dropped.
+     * The scan's own window, the 3D view's colours and the crosshair shown, at once: a move still waiting
+     * for its frame is dropped.
      */
     resetDisplay() {
       crosshairShown = true;
@@ -204,13 +263,14 @@ export function createMprDialog({ engine, select, showPlane }: MprDialogDeps) {
       waiting.delete('window');
       windowChange = null;
       sections.setWindow(center, width);
-      sections.setDisplay({ overlay: false, colours: false });
+      sections.setDisplay({ overlay: false, colours: true });
     },
     /** Hiding never downloads, so it cannot fail. */
     hideAgreement() {
       void sections.setAgreement(null);
     },
     dispose() {
+      invalidateLookup();
       if (frame !== null) cancelAnimationFrame(frame);
       frame = null;
       waiting.clear();

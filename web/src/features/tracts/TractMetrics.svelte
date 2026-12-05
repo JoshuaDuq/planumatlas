@@ -81,12 +81,23 @@
 
 <style>
   @layer features {
+    /* The heading keeps the pitch of the Tract display row under it: 4px, then a row. */
     .drawn {
       margin-inline: var(--panel-inset);
+      padding-top: var(--space-1);
       border-bottom: 1px solid var(--border-subtle);
     }
     .drawn > :global(.section) {
       margin-top: 0;
+    }
+    /* A ruled row like Tract display under it, so the same weight. */
+    .drawn > :global(.section > summary) {
+      font-weight: 500;
+    }
+    @media not (pointer: coarse) {
+      .drawn > :global(.section > summary) {
+        min-height: var(--row-height);
+      }
     }
     .preview {
       margin: 0;

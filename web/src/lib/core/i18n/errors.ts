@@ -4,6 +4,16 @@ import { t } from './index.ts';
 /** Download failures: the network's or a newer deploy's, never a link's. */
 export const ASSET_CODES: ReadonlySet<unknown> = new Set(['asset-fetch', 'asset-updated']);
 
+/** A fresh launch can recover a transfer; a cached evaluation error needs a fresh document. */
+export class TractViewerLoadError extends Error {
+  readonly reload: boolean;
+
+  constructor(cause: Error, reload: boolean) {
+    super(cause.message, { cause });
+    this.reload = reload;
+  }
+}
+
 /** The `code` of an error that carries one (AssetError). */
 export const codeOf = (error: unknown): unknown =>
   typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined;
@@ -41,6 +51,12 @@ export function failureNotice(
     text = said(subject);
   } else {
     text = said;
+  }
+  if (operation === 'mri' && error instanceof TractViewerLoadError) {
+    const tracts = t(lang, 'diffusion');
+    if (error.reload)
+      return { kind: 'error', text: text + ' ' + tracts.reloadMri, action: 'reload-page', key };
+    text += ' ' + tracts.openMriAgain(tracts.mriOpen);
   }
   if (code !== 'asset-fetch') return { kind: 'error', text, action: null, key };
   return {

@@ -4,6 +4,7 @@ import '../../styles/index.css';
 import { flushSync } from 'svelte';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
+import { RELAY } from '../../features/colophon/feedback.ts';
 import { tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
 import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
 import { createShell } from './shell-test-support.ts';
@@ -85,9 +86,13 @@ describe('feedback', () => {
   });
 
   test('sends a name, a reply address and the feedback, with the view on screen, from inside Planum', async () => {
+    // The masthead's star count goes on to test/browser-setup.ts's GitHub stand-in.
+    const network = globalThis.fetch;
     const fetch = vi
       .spyOn(globalThis, 'fetch')
-      .mockResolvedValue(new Response(null, { status: 204 }));
+      .mockImplementation(async (input, init) =>
+        input === RELAY ? new Response(null, { status: 204 }) : network(input, init),
+      );
     await shell.open();
     await userEvent.click(page.getByRole('button', { name: 'Feedback' }));
     history.replaceState(null, '', '#atlas=hcp-mmp&lang=en');
@@ -108,8 +113,9 @@ describe('feedback', () => {
     expect(page.getByRole('textbox', { name: 'Your feedback' }).elements()).toHaveLength(0);
     // The thanks takes focus from the Send button it replaced, so it stays in the panel (COLO-12).
     expect(document.activeElement).toBe(document.querySelector('.feedback-said'));
-    expect(fetch).toHaveBeenCalledOnce();
-    const [url, init] = fetch.mock.calls[0]!;
+    const sends = fetch.mock.calls.filter(([url]) => url === RELAY);
+    expect(sends).toHaveLength(1);
+    const [url, init] = sends[0]!;
     expect(url).toBe('https://feedback.planumatlas.com');
     expect(init!.method).toBe('POST');
     const sent = JSON.parse(init!.body as string);

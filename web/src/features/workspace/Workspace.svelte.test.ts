@@ -35,6 +35,7 @@ interface Setup {
       readingPlace(): { scrollTop: number } | null;
       restoreReadingPlace(place: { scrollTop: number }): void;
       markReadingPlace(): void;
+      keepListDuringRestore(restore: Promise<void>, selection?: string | null): Promise<void>;
     };
   };
 }
@@ -379,6 +380,16 @@ describe('location bar', () => {
     expect(document.querySelectorAll('.detail-path li')).toHaveLength(1);
     await expect.element(page.getByRole('group', { name: 'Steps' })).toBeVisible();
     await expect.element(button('Restore previous view')).toBeVisible();
+  });
+
+  test('a deficit goes Back to results only when a search listed it', async () => {
+    const { world, holder } = await mount({ explorer: 'deficits', selectedDeficit: 'aphasia' });
+    holder.workspace!.showDetail();
+    await expect.element(button('Back to Deficits')).toHaveTextContent('Deficits');
+    world.clinicalQuery = ' naming ';
+    await expect.element(button('Back to results')).toBeVisible();
+    world.clinicalQuery = ' ';
+    await expect.element(button('Back to Deficits')).toBeVisible();
   });
 
   test('WORK-16 · on a short row the restore action wraps and the place keeps a readable share', async () => {

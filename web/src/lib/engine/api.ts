@@ -361,8 +361,8 @@ export interface EngineSections {
   prefetch(): Promise<void>;
   /** Throws for an unknown mode (sections.js:241). The first cut downloads. */
   setMode(mode: CutMode): Promise<void>;
-  /** Throws a `RangeError` beyond the coordinate limit (sections.js:258). */
-  setCrosshair(point: Vec3): void;
+  /** A drag draws an active cut at motion resolution. Throws a `RangeError` beyond the coordinate limit. */
+  setCrosshair(point: Vec3, dragging?: boolean): void;
   /** Throws a `RangeError` outside `offsetRange` (sections.js:270). */
   setOffset(offset: number): void;
   /** The slider's path: the picture stays on the last complete cut until the next is built (sections.js:278). */
@@ -390,10 +390,10 @@ export interface EngineSections {
   /** The plane through the crosshair for an MPR panel (ui/chrome/sections.js:290, 354). */
   mprFrame(plane: MprPlane): PlaneFrame;
   /**
-   * A frame sampled at `display.size` square (sections.js:414): all of its pixels but the MRI window,
-   * which `pixels` applies. Needs the MRI loaded.
+   * A frame sampled over the full field of view, at the published size unless a preview size is given.
+   * Crop coordinates are pixels at that size. The MRI window is applied by `pixels`.
    */
-  slice(frame: PlaneFrame, crop?: SliceCrop): PlaneSlice;
+  slice(frame: PlaneFrame, crop?: SliceCrop, size?: number): PlaneSlice;
   /** RGBA pixels of a sampled frame through the current MRI window, without sampling it again. */
   pixels(slice: PlaneSlice): Uint8ClampedArray;
   /** Needs the MRI loaded (sections.js:418). */

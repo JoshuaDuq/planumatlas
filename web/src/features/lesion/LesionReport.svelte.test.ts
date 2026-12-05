@@ -4,6 +4,8 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { flushSync } from 'svelte';
 import { page } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
+import { loadTractCatalog } from '../../lib/core/diffusion/catalogs.ts';
+import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
 import type { EngineLesion, LesionMeasurement } from '../../lib/engine/api.ts';
 import { createCortexHold } from '../../lib/state/cortex-hold.svelte.ts';
 import { createLesionStore } from '../../lib/state/lesion.svelte.ts';
@@ -58,16 +60,25 @@ afterEach(() => {
   cleanup();
 });
 
-async function mount(lang: Language, deficitsFirst = false) {
+async function mount(
+  lang: Language,
+  deficitsFirst = false,
+  { measured = measurement, anatomy }: { measured?: LesionMeasurement; anatomy?: string } = {},
+) {
   let settle!: (value: LesionMeasurement) => void;
+  // With an anatomy, the lesion crosses one bundle, so its Tracts section counts it.
+  const bundles = anatomy ? ['cst-right'] : [];
   const lesion = {
     show() {},
     setPlacing() {},
     measure: () => new Promise((resolve) => (settle = resolve)),
-    tractBundles: () => [],
+    tractBundles: () => bundles,
     showTract: () => new Promise(() => {}),
     clearTract() {},
-    measureTracts: () => new Promise(() => {}),
+    measureTracts: () =>
+      anatomy
+        ? Promise.resolve([{ id: 'cst-right', crossing: 5, total: 100 }])
+        : new Promise(() => {}),
   } as unknown as EngineLesion;
   let store!: ReturnType<typeof createLesionStore>;
   stop = $effect.root(() => {
@@ -81,11 +92,16 @@ async function mount(lang: Language, deficitsFirst = false) {
   });
   flushSync();
   store.place([-50, -20, 5]);
-  settle(measurement);
-  await expect.poll(() => store.profile?.length).toBe(2);
+  settle(measured);
+  await expect.poll(() => store.profile).not.toBeNull();
+  if (anatomy) {
+    store.countTracts();
+    await expect.poll(() => store.counted.status).toBe('ready');
+  }
   const name = (id: string) => id;
   render(LesionReport, {
     lesion: store,
+    anatomy,
     lang,
     deficitsFirst,
     atlases: [{ id: 'destrieux', name: 'Destrieux' }],
@@ -164,4 +180,32 @@ test('the centre on this brain is given and copied as shown, in the reader’s n
     detach();
     region.remove();
   }
+});
+
+test('LESION-2 · overlaps all under 1% are said to be slight, not absent', async () => {
+  const slight = (inside: number) => ({ inside, whole: 100 });
+  await mount('en', false, {
+    measured: {
+      ...measurement,
+      regions: new Map([
+        ['destrieux:left:34', slight(0.5)],
+        ['destrieux:left:35', slight(0.5)],
+      ]),
+    },
+  });
+  expect(document.querySelectorAll('.lesion-target')).toHaveLength(0);
+  expect(paragraph(/No mapped function or finding is reached/)).toBeUndefined();
+  expect(paragraph(/All measured overlaps/)?.textContent!.trim()).toBe(
+    'All measured overlaps with functional territories or cited regions are under 1%.',
+  );
+  // The one finding is listed as slight, so Findings does not say there are none.
+  expect(paragraph(/No finding cites a region/)).toBeUndefined();
+  expect(document.body.textContent).toContain('1 finding with overlaps under 1%');
+});
+
+test('LESION-1 · on the MNI template the tract note credits the HCP1065 atlas', async () => {
+  await Promise.all([loadTractCatalog('mni152'), loadTemplateCopy()]);
+  await mount('en', false, { anatomy: 'mni152' });
+  expect(paragraph(/HCP1065/)?.textContent).toContain('A crossing does not establish');
+  expect(paragraph(/this brain’s diffusion scan/)).toBeUndefined();
 });

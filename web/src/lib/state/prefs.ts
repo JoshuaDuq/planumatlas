@@ -1,10 +1,11 @@
-/** The reader's remembered choices, under the keys the legacy viewer already wrote. */
+/** The reader's remembered choices, under the keys the legacy viewer already wrote, and the star count. */
 export const PREF_KEYS = {
   theme: 'planum.theme',
   language: 'planum-lang',
   singleKeyShortcuts: 'planum.single-key-shortcuts',
   stageHint: 'planum.stage-hint',
   guide: 'planum.guide',
+  stars: 'planum.stars',
 } as const;
 
 export type PrefKey = (typeof PREF_KEYS)[keyof typeof PREF_KEYS];

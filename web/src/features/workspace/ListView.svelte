@@ -36,12 +36,14 @@
     functions,
     deficits,
     circuits,
+    listVisible,
   }: {
     app: App;
     world: World;
     functions: FunctionExplorer;
     deficits: DeficitsExplorer;
     circuits: CircuitExplorer;
+    listVisible: boolean;
   } = $props();
 
   const { engine, session, view, catalog, anatomy, excursions, speech } = $derived(world);
@@ -146,6 +148,7 @@
   <AnatomyExplorer
     bind:this={tree}
     lang={current.lang}
+    phone={app.media.phone}
     template={nativeSpace(manifest.coordinate_spaces) !== null}
     bind:query={() => current.query, (query) => session.setQuery(query)}
     search={catalog.search}
@@ -159,8 +162,8 @@
     inside={insideInternal(current)}
     switching={current.status === 'switching'}
     onScope={() => void anatomy.toggleInternalAnatomy()}
-    onSelect={(id) => anatomy.selectRegion(id, { frame: true })}
-    onReveal={(reason, id) => void anatomy.revealRegion(reason, id)}
+    onSelect={(id) => anatomy.selectRegion(id, { frame: true, fromQuery: current.query })}
+    onReveal={(reason, id) => void anatomy.revealRegion(reason, id, current.query)}
     onHide={eye(anatomy.hideRegions)}
     onShow={eye(anatomy.showRegions)}
     onAtlas={(id) => excursions.chooseAtlas(id)}
@@ -231,6 +234,7 @@
     anatomy={current.anatomy}
     lang={current.lang}
     active={current.explorer === 'diffusion'}
+    {listVisible}
     cortexOpacity={current.cortexOpacity}
     onCortexOpacity={anatomy.setCortexOpacity}
     keep={current.keepTracts}
@@ -258,7 +262,7 @@
     }
     /* The scrolling bodies of the lists that have no scroller of their own (layout.css:140-149). */
     .functions > :global(.browser),
-    .deficits > :global(.deficit-body),
+    .deficits :global(.deficit-body),
     .circuits > :global(.browser) {
       /* Keep absolutely positioned accessibility text inside its scrolling panel. */
       position: relative;
@@ -284,7 +288,7 @@
         timeline-scope: --list-scroll;
       }
       .functions > :global(.browser),
-      .deficits > :global(.deficit-body),
+      .deficits :global(.deficit-body),
       .circuits > :global(.browser) {
         scroll-timeline: --list-scroll block;
       }
@@ -301,7 +305,7 @@
     /* The phone sheet: H6's #navigator carries the home-indicator padding, so there is one rule (phone.css:226-231). */
     @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       .functions > :global(.browser),
-      .deficits > :global(.deficit-body),
+      .deficits :global(.deficit-body),
       .circuits > :global(.browser) {
         -webkit-overflow-scrolling: touch;
       }

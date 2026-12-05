@@ -2,14 +2,15 @@ import { expect, test } from 'vitest';
 import * as bodyMapPanel from './areas/bodyMapPanel.ts';
 import * as guide from './areas/guide.ts';
 import * as info from './areas/info.ts';
+import * as julichProbabilities from './areas/julichProbabilities.ts';
 import * as networkMatrix from './areas/networkMatrix.ts';
 import * as mpr from './areas/mpr.ts';
 import * as serial from './areas/serial.ts';
 import * as template from './areas/template.ts';
 import { TRANSLATIONS } from './index.ts';
 
-// The tour's, the template's, the Linked MRI's, About this data's, the network matrix's and the body map panel's wording load on
-// demand, but are approved as the rest is.
+// The tour's, the template's, the Linked MRI's, About this data's, the network matrix's, the body map panel's and a
+// coordinate's Julich-Brain probabilities' wording load on demand, but are approved as the rest is.
 const TABLES = {
   en: {
     ...TRANSLATIONS.en,
@@ -20,6 +21,7 @@ const TABLES = {
     info: info.en,
     networkMatrix: networkMatrix.en,
     bodyMapPanel: bodyMapPanel.en,
+    julichProbabilities: julichProbabilities.en,
   },
   fr: {
     ...TRANSLATIONS.fr,
@@ -30,6 +32,7 @@ const TABLES = {
     info: info.fr,
     networkMatrix: networkMatrix.fr,
     bodyMapPanel: bodyMapPanel.fr,
+    julichProbabilities: julichProbabilities.fr,
   },
 };
 
@@ -208,7 +211,6 @@ const misspaced = (text: string) =>
 
 /** French text kept as written although a mark has no NNBSP before it. */
 const FRENCH_SPACING_KEPT = [
-  { path: 'guide.stops.body', excerpt: '(touche ?)', why: 'names the ? key, not a question' },
   { path: 'shortcuts.singleKeysNote', excerpt: '/ et ?)', why: 'names the / and ? keys' },
 ];
 

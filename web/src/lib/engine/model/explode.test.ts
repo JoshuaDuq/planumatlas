@@ -1,13 +1,32 @@
 import assert from 'node:assert/strict';
 import { afterAll, afterEach, beforeAll, test, vi } from 'vitest';
-import { Box3, BoxGeometry, Matrix4, Mesh, Raycaster, Vector3 } from 'three';
+import {
+  Box3,
+  BoxGeometry,
+  DoubleSide,
+  Matrix4,
+  Mesh,
+  Ray,
+  Raycaster,
+  TorusGeometry,
+  Vector3,
+} from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
 import { labelOf } from '../../core/catalog/labels.ts';
 import { regionAt } from '../slices/region-at.ts';
 import { rasToWorld, worldToRas } from '../slices/coordinates.ts';
 import { solidSource } from '../tissues/solid-assets.ts';
 import { BrainAtlas } from './brain-atlas.ts';
-import { HEMISPHERE_GAP, anatomicalPoint, deepShifts, leftRightAxis, restBox } from './explode.ts';
+import {
+  DEEP_SPREAD,
+  HEMISPHERE_GAP,
+  PIECE_GAP,
+  PIECE_REACH,
+  anatomicalPoint,
+  deepShifts,
+  leftRightAxis,
+  restBox,
+} from './explode.ts';
 import { modelDirectory, publishedLoader, readManifest } from './test-support.ts';
 
 const ATLAS = 'destrieux';
@@ -50,7 +69,32 @@ function drawnBox(mesh: Mesh): Box3 {
   return mesh.geometry.boundingBox!.clone().applyMatrix4(mesh.matrixWorld);
 }
 
-/** Independently moving pieces must neither cross surfaces nor contain one another. */
+/**
+ * Whether `inner`'s first vertex, where it is drawn, lies inside `outer`'s closed surface: most of five
+ * rays from it meet the surface an odd number of times.
+ */
+function drawnInside(outer: Mesh, inner: Mesh): boolean {
+  const vertex = new Vector3()
+    .fromBufferAttribute(inner.geometry.getAttribute('position'), 0)
+    .applyMatrix4(inner.matrixWorld)
+    .applyMatrix4(outer.matrixWorld.clone().invert());
+  const ways = [
+    [0.3, 0.9, 0.1],
+    [-0.8, 0.2, 0.5],
+    [0.1, -0.4, -0.9],
+    [0.7, -0.6, 0.3],
+    [-0.2, -0.3, 0.9],
+  ].map(([x, y, z]) => new Vector3(x, y, z).normalize());
+  const odd = ways.filter(
+    (way) =>
+      (outer.geometry.boundsTree as MeshBVH).raycast(new Ray(vertex, way), DoubleSide).length %
+        2 ===
+      1,
+  ).length;
+  return odd >= 3;
+}
+
+/** Independently moving pieces must neither cross surfaces nor lie inside one another. */
 function assertDeepPiecesClear(list: readonly Mesh[]) {
   const bounds = list.map(drawnBox);
   const shifts = list.map(drawnShift);
@@ -63,9 +107,9 @@ function assertDeepPiecesClear(list: readonly Mesh[]) {
       const b = list[j]!;
       relative.copy(a.matrixWorld).invert().multiply(b.matrixWorld);
       assert.ok(
-        !bounds[i]!.containsBox(bounds[j]!) &&
-          !bounds[j]!.containsBox(bounds[i]!) &&
-          !(a.geometry.boundsTree as MeshBVH).intersectsGeometry(b.geometry, relative),
+        !(a.geometry.boundsTree as MeshBVH).intersectsGeometry(b.geometry, relative) &&
+          !(bounds[i]!.containsBox(bounds[j]!) && drawnInside(a, b)) &&
+          !(bounds[j]!.containsBox(bounds[i]!) && drawnInside(b, a)),
         `${a.userData['region_id']} clips into ${b.userData['region_id']}`,
       );
     }
@@ -116,9 +160,14 @@ function along(box: Box3, axis: Vector3): [number, number] {
 
 const degrees = (radians: number) => (radians * 180) / Math.PI;
 
-test.each(['aseg', 'nextbrain', 'learning'])(
-  'the internal anatomy expands compactly in its original directions at %s detail',
-  async (detail) => {
+// Pieces measured on CDMD: aseg 23, NextBrain 74, learning 60. One common radial factor left 9, 25 and 18.
+test.each([
+  ['aseg', 20],
+  ['nextbrain', 70],
+  ['learning', 55],
+])(
+  'the internal anatomy parts piece by piece along its own directions at %s detail',
+  async (detail, least) => {
     await model.setDetail(detail);
     explodeNow();
     const pieces = new Map<string, { shift: Vector3; box: Box3 }>();
@@ -129,14 +178,19 @@ test.each(['aseg', 'nextbrain', 'learning'])(
       piece.box.union(restBox(mesh));
       pieces.set(key, piece);
     }
-    assert.ok(pieces.size >= 6, `${pieces.size} independently moving pieces`);
+    assert.ok(pieces.size >= least, `${pieces.size} independently moving pieces`);
     const centre = [...pieces.values()]
       .reduce((box, piece) => box.union(piece.box), new Box3())
       .getCenter(new Vector3());
     for (const { shift, box } of pieces.values()) {
       const radial = box.getCenter(new Vector3()).sub(centre);
-      assert.ok(shift.length() > 0, 'internal pieces actually move');
-      close(shift, radial.multiplyScalar(0.6), 'a modest common radial expansion', 1e-9);
+      const r = radial.length();
+      assert.ok(shift.clone().cross(radial).length() <= 1e-12 * r, 'along its own direction');
+      const out = shift.dot(radial) / r;
+      assert.ok(
+        out >= DEEP_SPREAD * r - 1e-12 && out <= DEEP_SPREAD * r + PIECE_REACH + 1e-12,
+        `${out * 1000} mm out from ${r * 1000} mm`,
+      );
     }
     assertDeepPiecesClear(meshes(detail));
     assertHemispheresClear();
@@ -159,26 +213,70 @@ function disposeBoxes(list: readonly Mesh[]) {
   }
 }
 
-test('interlocking and enclosed regions move together instead of being rearranged', () => {
-  const outer = box(0.02, 0);
-  const inner = box(0.005, 0);
-  const crossing = box(0.02, 0.008);
-  const separate = box(0.01, 0.05);
-  const list = [outer, inner, crossing, separate];
-  const shifts = deepShifts(
+/** The pieces' shifts, each group its own piece and its own mirror image. */
+const alone = (list: readonly Mesh[]) =>
+  deepShifts(
     list.map((mesh) => [mesh]),
     list.map((_, index) => index),
   );
-  close(shifts.get(outer)!, shifts.get(inner)!, 'an enclosed region');
-  close(shifts.get(outer)!, shifts.get(crossing)!, 'an interlocking region');
-  assert.ok(shifts.get(outer)!.x < 0 && shifts.get(separate)!.x > 0, 'the pieces still expand');
-  disposeBoxes(list);
+
+test('a blocked piece travels further along its own direction, to stand PIECE_GAP clear', () => {
+  const inner = box(0.02, 0);
+  const outer = box(0.02, 0.008);
+  const far = box(0.01, -0.06);
+  const shifts = alone([inner, outer, far]);
+  // The pieces span x from −65 to 18 mm, so the deep centre is at −23.5 mm.
+  const centre = -0.0235;
+  close(shifts.get(inner)!, new Vector3(-centre * DEEP_SPREAD, 0, 0), 'the innermost piece', 1e-9);
+  close(shifts.get(far)!, new Vector3((-0.06 - centre) * DEEP_SPREAD, 0, 0), 'a free piece', 1e-9);
+  const out = shifts.get(outer)!;
+  assert.ok(out.y === 0 && out.z === 0, 'it stays on its own direction');
+  assert.ok(out.x > (0.008 - centre) * DEEP_SPREAD, 'it goes further than its share');
+  const gap = 0.008 - 0.01 + out.x - (0.01 + shifts.get(inner)!.x);
+  assert.ok(gap >= PIECE_GAP && gap < PIECE_GAP + 0.001, `${gap * 1000} mm clear`);
+  disposeBoxes([inner, outer, far]);
+});
+
+test('a piece still blocked PIECE_REACH further joins what blocks it', () => {
+  const a = box(0.08, 0);
+  const b = box(0.08, 0.01);
+  const far = box(0.01, -0.15);
+  const shifts = alone([a, b, far]);
+  close(shifts.get(a)!, shifts.get(b)!, 'they move as one');
+  assert.ok(shifts.get(a)!.x > 0 && shifts.get(far)!.x < 0, 'the pieces still part');
+  disposeBoxes([a, b, far]);
+});
+
+test('a piece in the hollow of another moves on its own, though their boxes nest', () => {
+  const ring = new Mesh(new TorusGeometry(0.02, 0.005, 16, 48));
+  ring.geometry.boundsTree = new MeshBVH(ring.geometry);
+  const core = box(0.004, 0.003);
+  const far = box(0.01, -0.1);
+  assert.ok(restBox(ring).containsBox(restBox(core)));
+  const shifts = alone([ring, core, far]);
+  // The pieces span x from −105 to 25 mm, so the deep centre is at −40 mm.
+  close(shifts.get(core)!, new Vector3(0.043 * DEEP_SPREAD, 0, 0), 'it moves its own share', 1e-9);
+  close(shifts.get(ring)!, new Vector3(0.04 * DEEP_SPREAD, 0, 0), 'the ring moves its own', 1e-9);
+  disposeBoxes([ring, core, far]);
+});
+
+test('a piece inside another leaves it along its own direction', () => {
+  const outer = box(0.03, 0);
+  const inner = box(0.004, 0.002);
+  const far = box(0.01, -0.1);
+  const shifts = alone([outer, inner, far]);
+  // At rest the inner box's near face is at x = 0 and the outer box's far face at 15 mm.
+  const clear = shifts.get(inner)!.x - shifts.get(outer)!.x - 0.015;
+  assert.ok(clear >= PIECE_GAP, `${clear * 1000} mm clear`);
+  assert.ok(shifts.get(inner)!.y === 0 && shifts.get(inner)!.z === 0, 'on its own direction');
+  disposeBoxes([outer, inner, far]);
 });
 
 test('a structure one side alone has holds nothing to the other side', () => {
-  const left = box(0.02, -0.03);
-  const right = box(0.02, 0.03);
-  const lone = box(0.02, -0.038);
+  const left = box(0.08, -0.06);
+  const right = box(0.08, 0.06);
+  // Too deep in the left one to clear it within PIECE_REACH.
+  const lone = box(0.08, -0.07);
   const shifts = deepShifts([[left], [right], [lone]], [1, 0, null]);
   close(shifts.get(lone)!, shifts.get(left)!, 'it travels with the neighbour it interlocks');
   assert.ok(shifts.get(left)!.x < 0 && shifts.get(right)!.x > 0, 'the sides still part');
@@ -210,8 +308,23 @@ test.each(['cdmd', 'mni152'])(
         for (const shift of rest) close(shift, first!, `${detail}: a part of ${unit.id}`);
         if (rest.length) inParts += 1;
       }
-      const least = { aseg: 3, nextbrain: 25, learning: 0 }[detail]!;
+      const least = { aseg: 2, nextbrain: 25, learning: 0 }[detail]!;
       assert.ok(inParts >= least, `${detail}: ${inParts} units drawn in parts`);
+      const callosum = brain.layers
+        .get(detail)!
+        .meshes.filter((mesh) =>
+          labelOf(brain.regions.get(mesh.userData['region_id'] as string)!)!.name.startsWith(
+            'Corpus callosum',
+          ),
+        );
+      assert.equal(callosum.length, 5, `${detail}: callosal segments`);
+      for (const mesh of callosum) {
+        close(
+          drawnShift(mesh),
+          drawnShift(callosum[0]!),
+          `${detail}: ${mesh.userData['region_id']}`,
+        );
+      }
       const [left] = shiftsOf('learning:left:thalamus');
       const [right] = shiftsOf('learning:right:thalamus');
       if (left && right) {
@@ -376,11 +489,8 @@ test('the layout is measured before the move starts, so its cost takes nothing o
   await model.setDetail('aseg');
   let clock = 1000;
   vi.spyOn(performance, 'now').mockImplementation(() => clock);
-  const measure = MeshBVH.prototype.intersectsGeometry;
-  vi.spyOn(MeshBVH.prototype, 'intersectsGeometry').mockImplementation(function (
-    this: MeshBVH,
-    ...args
-  ) {
+  const measure = MeshBVH.prototype.bvhcast;
+  vi.spyOn(MeshBVH.prototype, 'bvhcast').mockImplementation(function (this: MeshBVH, ...args) {
     clock += 1;
     return measure.apply(this, args);
   });

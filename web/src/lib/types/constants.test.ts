@@ -30,7 +30,7 @@ describe('the fixed lists', () => {
     assert.deepStrictEqual([...FUNCTIONAL_LEVELS], ['named', 'sections']);
   });
 
-  it('CAT-03: eleven surface colourings', () => {
+  it('CAT-03: twelve surface colourings', () => {
     assert.deepStrictEqual(
       [...SURFACE_COLORS],
       [
@@ -39,6 +39,7 @@ describe('the fixed lists', () => {
         'lobe',
         'atlas',
         'network',
+        'network-17',
         'cab-np',
         'territory',
         'striatal',

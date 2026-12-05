@@ -52,9 +52,11 @@ import { ModelLayers, unknownLayer } from './layers.ts';
 import type { AtlasMesh, GlbLoader, Layer } from './layers.ts';
 import { fetchManifest, validateManifest } from './manifest.ts';
 import type { AtlasManifest } from './manifest.ts';
+import type { Networks17Colours } from '../tissues/palette.ts';
 import { hitRegion, inSight, nearestHit } from './picking.ts';
 import type { FacingScene, StageHit } from './picking.ts';
 import { Borders } from './borders.ts';
+import { Networks17Field } from './networks-17-field.ts';
 import { Placement } from './placement.ts';
 import { combineProgress } from './progress.ts';
 import type { ProgressCallback } from './progress.ts';
@@ -85,6 +87,8 @@ export interface LoadOptions {
   onProgress?: ProgressCallback;
   /** The detail level to open; the published default when absent. */
   detail?: string;
+  /** The manifest is read and no layer is in yet: what needs it alone can be made ready meanwhile. */
+  onManifest?: (manifest: AtlasManifest) => void;
   /** The cortex is in and shown, its borders not yet blended; the internal anatomy may still be loading. */
   onCortex?: (model: BrainAtlas) => void;
   /** The shown cortex now has its border blend; the internal anatomy is not yet shown. */
@@ -122,6 +126,7 @@ export class BrainAtlas extends EventTarget {
     const options = asOptions(onProgressOrOptions);
     const url = new URL(manifestUrl, globalThis.location.href);
     const { manifest, companions } = await fetchManifest(url);
+    options.onManifest?.(manifest);
     // The site serves the layers meshopt-compressed (web/build/meshopt-glb.ts); public/ does not.
     const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     const path = new URL('.', url).href;
@@ -198,6 +203,7 @@ export class BrainAtlas extends EventTarget {
   } | null = null;
   private bodyRequest = 0;
   private readonly borders: Borders;
+  private readonly yeo17: Networks17Field;
 
   constructor(
     manifest: AtlasManifest,
@@ -254,6 +260,11 @@ export class BrainAtlas extends EventTarget {
       materials: this.materials,
       atlas: () => this.atlasId,
       update: () => this.update(),
+    });
+    this.yeo17 = new Networks17Field({
+      manifest,
+      regions: this.regions,
+      layers: layerStore.layers,
     });
     // What `initialize` is asked for by default; nothing is drawn until it has loaded them.
     this.atlasId = manifest.atlases[0]!.id;
@@ -438,6 +449,10 @@ export class BrainAtlas extends EventTarget {
     // Shown, the thickness comes with the atlas, so its cortex is never drawn without it.
     if (this.surfaceColor === 'thickness') {
       await this.ensureThickness(id, this.thickness!.base);
+      if (request !== this.atlasRequest) return;
+    }
+    if (this.surfaceColor === 'network-17') {
+      await this.yeo17.ensure(id);
       if (request !== this.atlasRequest) return;
     }
     if (this.body?.shown) {
@@ -779,6 +794,7 @@ export class BrainAtlas extends EventTarget {
       scanned: Boolean(this.materials.mri),
       cerebellarMapped: Boolean(this.materials.cerebellarMap),
       thickened: this.carriesThickness(this.atlasId),
+      networked17: this.yeo17.carries(this.atlasId),
     });
     this.surfaceColor = mode;
     this.update();
@@ -812,6 +828,16 @@ export class BrainAtlas extends EventTarget {
     palette.value ??= thicknessPalette(this.manifest.cortical_thickness!);
     attachThickness(layer, new Uint8Array(buffer), this.manifest.regions, atlas);
     this.thickness.carried.add(layer);
+  }
+
+  /** See `Networks17Field.colours` (`networks-17-field.ts`). */
+  get networks17(): Networks17Colours | null {
+    return this.yeo17.colours;
+  }
+
+  /** See `Networks17Field.ensure` (`networks-17-field.ts`). */
+  ensureNetworks17(atlas: string, baseUrl: string | URL): Promise<void> {
+    return this.yeo17.ensure(atlas, baseUrl);
   }
 
   /**

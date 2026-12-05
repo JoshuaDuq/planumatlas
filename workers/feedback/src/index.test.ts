@@ -91,6 +91,37 @@ test('without a reply address the mail has no Reply-To', async () => {
   assert.equal((sent[0] as { text: string }).text, `Hi\n\nNo name given\nView: ${VIEW}\n`);
 });
 
+test('adds the device details the reader ticked after the view, never to a header', async () => {
+  const { env, sent } = relay();
+  const device = 'Build: index-a1.js\nGPU: Apple M5\nBcc: someone@example.com';
+  const body = JSON.stringify({ name: 'Ada', message: 'Hi', view: VIEW, device });
+  assert.equal((await worker.fetch(post(body), env)).status, 204);
+  assert.deepEqual(sent, [
+    {
+      from: { email: 'feedback@planumatlas.com', name: 'Planum' },
+      to: 'joshua.duquette.1@ulaval.ca',
+      subject: 'Planum feedback from Ada',
+      text: `Hi\n\nAda\nView: ${VIEW}\n\nDevice details:\n${device}\n`,
+    },
+  ]);
+});
+
+test('mails device details up to 2,000 characters and nothing for longer or non-text ones', async () => {
+  for (const [device, status] of [
+    ['x'.repeat(2_000), 204],
+    ['x'.repeat(2_001), 400],
+    [42, 400],
+    [null, 400],
+    [['GPU: Apple M5'], 400],
+  ] as const) {
+    const { env, sent } = relay();
+    const body = JSON.stringify({ name: '', message: 'Hi', view: VIEW, device });
+    const response = await worker.fetch(post(body), env);
+    assert.equal(response.status, status, JSON.stringify(device).slice(0, 20));
+    assert.equal(sent.length, status === 204 ? 1 : 0);
+  }
+});
+
 test('mails nothing for a reply address that is not one plain address', async () => {
   const addresses: unknown[] = [
     '',
@@ -253,6 +284,7 @@ test('mails the longest feedback the form allows, in any script', async () => {
     email,
     message: '脳'.repeat(10_000),
     view,
+    device: '脳'.repeat(2_000),
   });
   const response = await worker.fetch(post(body), env);
   assert.equal(response.status, 204);

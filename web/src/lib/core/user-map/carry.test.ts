@@ -8,6 +8,7 @@ import type { Manifest, RegisteredSpace } from '../../types/index.ts';
 import { carryImage, carryVolume } from './carry.ts';
 import { nativeSpace, placeNative } from '../coordinates/spaces.ts';
 import { invertField, nativeInverse } from './inverse-field.ts';
+import type { InverseField } from './inverse-field.ts';
 import { volumeOf } from './nifti.ts';
 import type { NiftiImage } from './nifti.ts';
 
@@ -105,6 +106,37 @@ test('a series reaches the cortex its voxels reach in any volume, and is refused
     () => carryImage(image([() => 0, () => 1], 5000), 0, inverse, cortex),
     /does not reach the brain/,
   );
+});
+
+test('a later volume can reach only the cut grid, at its Float32 half-weight boundary', () => {
+  const local: InverseField = {
+    origin: [0, 0, 0],
+    shape: [3, 3, 3],
+    spacing: 1,
+    map(x, y, z, out) {
+      out.set([x, y, z]);
+      return true;
+    },
+  };
+  const series: NiftiImage = {
+    shape: [2, 2, 2],
+    voxelToWorld: [
+      [1, 0, 0, 1.5 + 1e-8],
+      [0, 1, 0, 1],
+      [0, 0, 1, 1],
+      [0, 0, 0, 1],
+    ],
+    volumes: [new Float32Array(8), Float32Array.of(0, 0, 0, 0, 0, 0, 0, 1)],
+    secondsPerVolume: 1,
+    intent: 0,
+    description: '',
+  };
+  // Only the last grid centre (2, 2, 2) reaches the second volume's valued voxel.
+  const { map, summary } = carryImage(series, 0, local, cortex);
+  assert.equal(summary.cortexCovered, 0);
+  assert.ok(map.volume.every((value) => value === 0));
+  series.voxelToWorld[0]![3] = 1.5 + 1e-7;
+  assert.throws(() => carryImage(series, 0, local, cortex), /does not reach the brain/);
 });
 
 test('on the MNI template a map in its own space lands where the scale puts it, with no field', () => {

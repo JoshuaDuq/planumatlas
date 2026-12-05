@@ -10,11 +10,29 @@ import boundaryFile from '../../../../public/models/cdmd/boundary-certainty.json
 import type { BoundaryCertainty } from '../../lib/core/catalog/boundary-certainty.ts';
 import agreementFile from '../../../../public/models/cdmd/segmentation-agreement.json';
 import type { SegmentationAgreement } from '../../lib/core/catalog/segmentation-agreement.ts';
+import connectivityFile from '../../../../public/models/cdmd/functional-connectivity.json';
+import { createCatalog } from '../../lib/core/catalog/catalog.ts';
+import type { FunctionalConnectivity } from '../../lib/core/catalog/functional-connectivity.ts';
+import domainsFile from '../../../../public/models/cdmd/neuropsych-domains.json';
+import termsFile from '../../../../public/models/cdmd/neurosynth-terms.json';
+import manifest from '../../../test/fixtures/cdmd-manifest.json';
+import {
+  validateNeuropsychDomains,
+  type NeuropsychDomains,
+  type NeurosynthTerms,
+  type TermKind,
+} from '../../lib/core/catalog/neuropsych-domains.ts';
 import { decimal, quantity } from '../../lib/core/format.ts';
+import { t } from '../../lib/core/i18n/index.ts';
+import { createNetworks17Store } from '../../lib/state/networks-17.svelte.ts';
+import type { Networks17, Region, Rgb } from '../../lib/types/index.ts';
 import { expectAxeClean, withMedia } from '../../lib/ui/a11y-test-support.ts';
 import { attachAnnouncer } from '../../lib/ui/announcer.svelte.ts';
 import { FOCUS_TARGETS, requestFocus } from '../../lib/ui/focus.ts';
 import '../../app/layout.css';
+import ConnectivitySection from './ConnectivitySection.svelte';
+import DomainSection from './DomainSection.svelte';
+import NetworkSection from './NetworkSection.svelte';
 import Fixture from './inspector-test-support.svelte';
 
 const V1 = 'hcp-mmp:left:1';
@@ -576,6 +594,83 @@ describe('evidence sections', () => {
     expect(text(networks)).toContain('CAB-NP networks');
   });
 
+  describe('Yeo’s 17 networks', () => {
+    const regions = new Map((manifest.regions as unknown as Region[]).map((r) => [r.id, r]));
+    const record = {
+      networks: ['SalVentAttnB', 'ContA', 'DefaultB'],
+      colors: { SalVentAttnB: [255, 152, 213], ContA: [230, 148, 34], DefaultB: [205, 62, 78] },
+    } as unknown as Networks17;
+    const counts = {
+      regions: {
+        [FRONTAL]: [
+          ['ContA', 60],
+          ['SalVentAttnB', 37],
+          ['DefaultB', 3],
+        ],
+      },
+    };
+    const shown = (fetch: () => Promise<ArrayBuffer>) => {
+      const shares17 = createNetworks17Store({
+        url: new URL('https://planum.test/networks-17.json'),
+        regions,
+        record,
+        fetch,
+      });
+      render(NetworkSection, {
+        region: regions.get(FRONTAL)!,
+        lang: 'en',
+        colors: manifest.networks.colors as unknown as Record<string, Rgb>,
+        cabNp: null,
+        yeo17: record,
+        shares17,
+      });
+      return section('Functional networks');
+    };
+
+    test('the open section downloads the region’s shares once and lists those of 5% or more, named and coloured', async () => {
+      let asked = 0;
+      const networks = shown(async () => {
+        asked += 1;
+        return new TextEncoder().encode(JSON.stringify(counts)).buffer as ArrayBuffer;
+      });
+      // Closed, nothing is downloaded.
+      expect(asked).toBe(0);
+      networks.open = true;
+      networks.dispatchEvent(new Event('toggle'));
+      await expect.poll(() => text(networks)).toContain('Frontoparietal control A');
+      expect(asked).toBe(1);
+      const rows = [...networks.querySelectorAll('.network-row')].map(text);
+      expect(rows.slice(-2)).toEqual([
+        expect.stringMatching(/^Frontoparietal control A 60\s?%$/),
+        expect.stringMatching(/^Salience \/ ventral attention B 37\s?%$/),
+      ]);
+      expect(text(networks)).toContain('Yeo 17 networks');
+      expect(text(networks)).toContain(
+        'A second clustering of the same data, not a subdivision of the seven',
+      );
+      // The seven's shares stay above them.
+      expect(text(networks).indexOf('Yeo 7 networks')).toBeLessThan(
+        text(networks).indexOf('Yeo 17 networks'),
+      );
+      await expectAxeClean();
+    });
+
+    test('a download that fails says so, and the seven’s shares stay', async () => {
+      const networks = shown(() => Promise.reject(new Error('offline')));
+      networks.open = true;
+      networks.dispatchEvent(new Event('toggle'));
+      await expect.poll(() => text(networks)).toContain('The 17 networks could not be loaded.');
+      expect(networks.querySelectorAll('.network-row').length).toBeGreaterThan(0);
+    });
+
+    test('without the published networks the section lists none', async () => {
+      render(Fixture, { regionId: FRONTAL });
+      const networks = section('Functional networks');
+      networks.open = true;
+      expect(text(networks)).not.toContain('Yeo 17 networks');
+    });
+  });
+
   test('a striatal structure under 100 mm³ names the networks round it, with no shares or confidence', async () => {
     // The right posteroventral putamen, 35 mm³.
     render(Fixture, { regionId: 'nextbrain:right:10349' });
@@ -733,6 +828,86 @@ describe('evidence sections', () => {
     // A clinical group listed brings its caveat.
     expect(text(fold)).toContain('La carte montre où elles rapportent une activation');
   });
+
+  test('REGION-6 · a term behind Show all is returned to: its list unfolded, its scroll and its focus', async () => {
+    const regions = manifest.regions as unknown as Region[];
+    const domains = validateNeuropsychDomains(
+      structuredClone(domainsFile) as unknown as NeuropsychDomains,
+      new Map(regions.map((entry) => [entry.id, entry])),
+      termsFile as unknown as NeurosynthTerms,
+    );
+    const region = regions.find((entry) => entry.id === 'destrieux:left:33')!;
+    const other = regions.find((entry) => entry.id === 'destrieux:left:34')!;
+    // The detail's scrolling body, which the row's scroll offset belongs to.
+    const body = document.body.appendChild(document.createElement('div'));
+    body.className = 'detail-body';
+    body.style.cssText = 'height: 240px; overflow: auto';
+    let back!: () => Promise<boolean>;
+    const screen = await render(DomainSection, {
+      target: body,
+      props: {
+        region,
+        lang: 'en',
+        domains,
+        onfunction: (_id: string, restoreRow: () => Promise<boolean>) => (back = restoreRow),
+      },
+    });
+    const functions = section('Neuropsychological functions');
+    await userEvent.click(functions.querySelector('summary')!);
+    // Not `section`, which opens the fold's holder.
+    const terms = () => functions.querySelector<HTMLDetailsElement>('.terms details')!;
+    await userEvent.click(terms().querySelector('summary')!);
+    await userEvent.click(terms().querySelector<HTMLElement>('.show-all')!);
+    const ninth = terms().querySelectorAll<HTMLElement>('.link-row')[8]!;
+    const name = text(ninth);
+    await userEvent.click(ninth);
+    const scrollTop = body.scrollTop;
+    expect(scrollTop).toBeGreaterThan(0);
+
+    // What the excursion leaves: the list folded again, the sections closed, the panel at the top.
+    await screen.rerender({ region: other });
+    await screen.rerender({ region });
+    expect(terms().querySelector('.show-all')).not.toBeNull();
+    await userEvent.click(terms().querySelector('summary')!);
+    await userEvent.click(functions.querySelector('summary')!);
+    expect(terms().checkVisibility()).toBe(false);
+    body.scrollTop = 0;
+    document.body.focus();
+    expect(await back()).toBe(true);
+    expect(text(document.activeElement!)).toBe(name);
+    expect(terms().open).toBe(true);
+    expect(terms().querySelector('.show-all')).toBeNull();
+    expect(body.scrollTop).toBe(scrollTop);
+
+    // Another region in front: the row is not this one's to return to.
+    await screen.rerender({ region: other });
+    expect(await back()).toBe(false);
+    body.remove();
+  });
+
+  test.each([
+    ['population', 'populationCaveat', 'termCaveat'],
+    ['function', 'termCaveat', 'populationCaveat'],
+  ] as const)(
+    'FUNC-59 · terms all of kind %s carry only the %s',
+    async (kind: TermKind, given, left) => {
+      // The published terms, each relabelled as this kind.
+      const terms = structuredClone(termsFile) as unknown as NeurosynthTerms;
+      for (const record of terms.terms) record[2] = kind;
+      const regions = manifest.regions as unknown as Region[];
+      const domains = validateNeuropsychDomains(
+        structuredClone(domainsFile) as unknown as NeuropsychDomains,
+        new Map(regions.map((entry) => [entry.id, entry])),
+        terms,
+      );
+      const region = regions.find((entry) => entry.id === FRONTAL)!;
+      await render(DomainSection, { region, lang: 'en', domains, onfunction() {} });
+      const note = text(section('Neurosynth terms').querySelector(':scope > .detail-note')!);
+      const copy = t('en', 'functions');
+      expect(note).toBe(copy[given]);
+      expect(note).not.toContain(copy[left]);
+    },
+  );
 
   test('a teaching unit lists its structure’s functions and says it takes that score', async () => {
     const screen = await render(Fixture, { regionId: 'aseg:left:18' });
@@ -1311,6 +1486,29 @@ describe('Functional connectivity', () => {
     // A region of another atlas has no row.
     await screen.rerender({ regionId: V1, explorer: 'anatomy' });
     expect(section(HEADING)).toBeUndefined();
+  });
+
+  test('CONN-1 · CONN-2 · focus follows a keyboard Paint to Restore, and Restore back to Paint', async () => {
+    const regions = manifest.regions as unknown as Region[];
+    const catalog = createCatalog({ regions }, 'en');
+    // The stage shows the paint as soon as it is asked for, as the paint store does.
+    const props = $state({
+      region: regions.find((entry) => entry.id === AREA_45)!,
+      lang: 'en' as const,
+      connectivity: connectivityFile as unknown as FunctionalConnectivity,
+      catalog,
+      painted: null as string | null,
+      onselect() {},
+      onpaint: (id: string) => (props.painted = id),
+      onrestore: () => (props.painted = null),
+    });
+    await render(ConnectivitySection, { props });
+    section(HEADING).open = true;
+    button('Paint on the brain').element().focus();
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(() => document.activeElement).toBe(button('Restore previous view').element());
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(() => document.activeElement).toBe(button('Paint on the brain').element());
   });
 });
 

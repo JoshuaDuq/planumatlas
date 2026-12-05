@@ -78,13 +78,14 @@ def composition(indices, minimum_fraction=0.0):
     return shares
 
 
-def verify_palette(ctab, names, maximum_jitter):
+def verify_palette(ctab, names, maximum_jitter, network_of=network_of, colors=COLORS):
+    """Every parcel's colour sits by its network's published one; the 17 networks pass their own."""
     for index, raw in enumerate(names):
         name = raw if isinstance(raw, str) else raw.decode()
         network = network_of(name)
         if not network:
             continue
-        published = np.array(COLORS[network])
+        published = np.array(colors[network])
         drift = int(np.abs(np.asarray(ctab[index, :3], dtype=int) - published).max())
         if drift > maximum_jitter:
             raise ValueError(

@@ -119,6 +119,9 @@
   let root: HTMLElement;
   let scrolledId: string | null = null;
 
+  // One list formatter for every row: constructing one for each was most of a tree's rebuild.
+  const sidesList = $derived(new Intl.ListFormat(lang, { type: 'conjunction' }));
+
   function structureNode(rows: readonly CatalogRow[]): TreegridNode<TreeNodeData> {
     const copy = t(lang, 'navigator');
     const sides = SIDES.flatMap((side) =>
@@ -127,7 +130,7 @@
         .map((row) => ({ row, usable: !UNREVEALABLE.has(row.reason) })),
     );
     const name = rows[0].label.name;
-    const said = new Intl.ListFormat(lang, { type: 'conjunction' }).format(
+    const said = sidesList.format(
       sides.map(({ row }) => t(lang, 'sides').words[row.region.hemisphere]),
     );
     const hidden = sides.every(({ row }) => !row.visible);

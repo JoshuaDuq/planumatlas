@@ -3,7 +3,7 @@
  * cut labels' name, the colour note and the status sentence, said and shown. Pure, so each is tested
  * without a stage.
  */
-import { decimal } from '../../lib/core/format.ts';
+import { cutPosition, decimal } from '../../lib/core/format.ts';
 import { failureNotice } from '../../lib/core/i18n/errors.ts';
 import { t } from '../../lib/core/i18n/index.ts';
 import { paintKind } from '../../lib/core/state/paint.ts';
@@ -36,13 +36,16 @@ export function axisEnds(plane: CutMode, lang: Language): readonly [string, stri
 /** Said under the exact field when its value is outside the plane's range (deviation u4-number-field-range-error). */
 export function rangeMessage([min, max]: readonly [number, number], lang: Language): string {
   const format = (value: number) => decimal(value, 1, lang, { trim: true });
-  return RANGE_MESSAGE[lang](format(min), format(max));
+  // An oblique limit can lie just inside the nearest tenth. Both suggested endpoints must work.
+  return RANGE_MESSAGE[lang](format(Math.ceil(min * 10) / 10), format(Math.floor(max * 10) / 10));
 }
 
 /** A cut angle as the bar shows and speaks it: whole degrees, the azimuth signed. */
 export function degrees(value: number, lang: Language, signed = false): string {
   return `${decimal(value, 0, lang, { signed })}°`;
 }
+
+export type SectionFailureOperation = 'section' | 'mri';
 
 export interface SentenceInput {
   lang: Language;
@@ -60,6 +63,7 @@ export interface SentenceInput {
   colourAtlases: { cabNp?: string; domains?: string; striatal?: string };
   /** An error the bar itself caught, said in place of the state's sentence until the cut changes again. */
   failure: unknown;
+  failureOperation?: SectionFailureOperation;
 }
 
 /**
@@ -70,7 +74,7 @@ export function sectionSentences(input: SentenceInput): { said: string; shown: s
   const { lang, state, active } = input;
   const copy = t(lang, 'cuts');
   if (input.failure !== null) {
-    const text = failureNotice(input.failure, lang, 'section').text;
+    const text = failureNotice(input.failure, lang, input.failureOperation ?? 'section').text;
     return { said: text, shown: text };
   }
   const atlasLabel =
@@ -95,15 +99,17 @@ export function sectionSentences(input: SentenceInput): { said: string; shown: s
       ? striatal
         ? `${copy.networkByRegion} · ${copy.striatumByVoxel}`
         : copy.networkByRegion
-      : input.surfaceColor === 'territory' && state.cutAtlas !== 'arterial'
-        ? copy.territoryByRegion
-        : input.surfaceColor === 'cab-np'
-          ? state.cutAtlas === cabNp
-            ? copy.cabNpByArea
-            : copy.cabNpOtherLabels
-          : input.surfaceColor === 'striatal' && state.cutAtlas === striatal
-            ? copy.striatalPaler
-            : null;
+      : input.surfaceColor === 'network-17'
+        ? copy.networkByRegion
+        : input.surfaceColor === 'territory' && state.cutAtlas !== 'arterial'
+          ? copy.territoryByRegion
+          : input.surfaceColor === 'cab-np'
+            ? state.cutAtlas === cabNp
+              ? copy.cabNpByArea
+              : copy.cabNpOtherLabels
+            : input.surfaceColor === 'striatal' && state.cutAtlas === striatal
+              ? copy.striatalPaler
+              : null;
   // A function's paint, like the HCP-MMP colourings, has areas only on HCP-MMP labels.
   const paintNote =
     paintKind(input.paint) === 'function'
@@ -121,12 +127,9 @@ export function sectionSentences(input: SentenceInput): { said: string; shown: s
         ? failureNotice({ code: state.error }, lang, 'section').text
         : active
           ? (mri
-              ? copy.statusMri(decimal(input.offset, 1, lang, { signed: true }), atlasLabel)
-              : copy.statusActive(
-                  decimal(input.offset, 1, lang, { signed: true }),
-                  atlasLabel,
-                  spacing,
-                )) + note
+              ? copy.statusMri(cutPosition(input.offset, lang, true), atlasLabel)
+              : copy.statusActive(cutPosition(input.offset, lang, true), atlasLabel, spacing)) +
+            note
           : copy.statusFull;
   const shown =
     active && state.status !== 'loading' && !state.error

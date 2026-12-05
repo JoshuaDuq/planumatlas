@@ -50,6 +50,7 @@
   import StatusLine from '../../lib/ui/StatusLine.svelte';
   import Switch from '../../lib/ui/Switch.svelte';
   import type { MprDialogController } from './mpr-dialog.svelte.ts';
+  import { DOCK_MIN, STAGE_MIN, hasMriDockRoom } from './mpr-layout.ts';
   import MprSeries from './MprSeries.svelte';
   import {
     AXES,
@@ -134,9 +135,6 @@
   const phone = new MediaQuery(PHONE_QUERY);
   const fullscreenChange = createSubscriber((update) => on(document, 'fullscreenchange', update));
   const resized = createSubscriber((update) => on(window, 'resize', update));
-  // The dock may be dragged between its narrowest useful width and leaving the stage this much.
-  const DOCK_MIN = 240;
-  const STAGE_MIN = 360;
   // Two 200 px slices need space for the gap and the dock's two insets.
   const MULTI_PLANE_DOCK_MIN = 448;
   let dockWidth = $state(0);
@@ -152,8 +150,7 @@
     // A phone's width is the phone query's, whose change comes after the resize: it decides alone, so
     // the focus handed between its layouts moves once.
     if (matchMedia(PHONE_QUERY).matches) return false;
-    const rail = document.getElementById('workspace-panel')?.getBoundingClientRect().width ?? 0;
-    return innerWidth - rail - DOCK_MIN < STAGE_MIN;
+    return !hasMriDockRoom();
   });
   // Only the stage goes full screen, so a docked sibling would not be drawn; the modal's top layer is.
   const modal = $derived.by(() => {
@@ -250,7 +247,7 @@
 
   // Each plane redrawn only when its picture changes, from what it kept (SECT-38, mpr-plane-cache.ts).
   const planes = createPlaneCache({ engine: () => engine, fa: () => fa });
-  $effect(() => {
+  function drawPlanes(preview: MprPlane | null) {
     if (!reading) {
       planes.clear();
       return;
@@ -258,6 +255,7 @@
     planes.draw({
       display: reading.display,
       shown: visible,
+      preview,
       canvases,
       frames,
       sections: engineState.sections,
@@ -265,7 +263,8 @@
       tractsKey: tracts && tracts.key,
       faOpacity: faShown ? faOpacity : null,
     });
-  });
+  }
+  $effect(() => drawPlanes(mpr.previewPlane));
 
   // Opening says nothing (the region's name does); a later change of what is under the crosshair is
   // said once it has rested.
@@ -337,6 +336,15 @@
       next?.focus();
     });
   });
+
+  /** Hide removes its own button. The restored overlay is the next keyboard stop. */
+  async function hideAgreement(event: MouseEvent) {
+    const hadFocus = document.activeElement === event.currentTarget;
+    mpr.hideAgreement();
+    if (!hadFocus) return;
+    await tick();
+    root?.querySelector<HTMLElement>('.mpr-overlay [role="radio"][aria-checked="true"]')?.focus();
+  }
 
   /** The keymap's `mprOpen`: the modal holds the page's keys; docked, only focus inside it does. */
   export function holdsKeys(): boolean {
@@ -420,6 +428,7 @@
   }
 
   function save(plane: MprPlane) {
+    if (canvases[plane]!.width !== reading!.display.size) drawPlanes(null);
     const link = document.createElement('a');
     link.download = pngFileName(anatomy.subject, plane, crosshair[AXES[plane]]);
     link.href = annotatedCopy(canvases[plane]!, {
@@ -557,7 +566,10 @@
               step="1"
               value={crosshair[AXES[plane]]}
               aria-valuetext={millimetres(crosshair[AXES[plane]], lang)}
-              oninput={(event) => mpr.moveTo(plane, event.currentTarget.valueAsNumber)}
+              oninput={(event) => mpr.moveTo(plane, event.currentTarget.valueAsNumber, true)}
+              onchange={(event) => mpr.moveTo(plane, event.currentTarget.valueAsNumber)}
+              onpointerup={(event) => mpr.finishDrag(plane, event.currentTarget.valueAsNumber)}
+              onpointercancel={(event) => mpr.finishDrag(plane, event.currentTarget.valueAsNumber)}
             />
           </div>
           <IconButton
@@ -572,6 +584,9 @@
 
       <div class="controls">
         <p class="where measure">{readout}</p>
+        {#if mpr.lookupFailedAt(crosshair)}<p class="alert lookup-error" role="alert">
+            {copy.lookupFailed}
+          </p>{/if}
         {#if agreementName}
           <div class="agreement">
             <p class="agreement-name">{agreementCopy.legend(agreementName)}</p>
@@ -586,7 +601,7 @@
                 </li>
               {/each}
             </ul>
-            <button type="button" class="save" onclick={() => mpr.hideAgreement()}>
+            <button type="button" class="save" onclick={hideAgreement}>
               {agreementCopy.hide}
             </button>
           </div>

@@ -2,7 +2,8 @@ import type { Language, Manifest, Region } from '../../types/index.ts';
 import { cutAtlasesOf } from './cut-labels.ts';
 import { labelOf, type RegionLabel } from './labels.ts';
 import { editDistance } from './nearest.ts';
-import { cabNpName, type CabNpPartition } from './networks.ts';
+import { cabNpName, network17Name, type CabNpPartition } from './networks.ts';
+import { schaeferNetwork17 } from './schaefer-labels.ts';
 import {
   belongsToDetail,
   visibilityOf,
@@ -19,7 +20,11 @@ const EXACT = 0,
   NO_MATCH = 7;
 
 const normalise = (value: string) => value.trim().toLowerCase();
-const stripDiacritics = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const stripDiacritics = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[‘’]/g, "'");
 
 /** True when `query` starts at a word boundary inside `text`. */
 function startsAWord(text: string, query: string): boolean {
@@ -178,10 +183,15 @@ export function createCatalog(
     a.label.name.localeCompare(b.label.name, activeLang) ||
     a.region.hemisphere.localeCompare(b.region.hemisphere);
 
-  // While CAB-NP colours its atlas's areas, they are listed under the network their colour shows.
+  // While CAB-NP colours its atlas's areas, they are listed under the network their colour shows;
+  // so are Schaefer's parcels, each whole in one network, while Yeo's 17 networks colour them.
   const labelIn = (entry: Entry, settings?: CatalogSettings): RegionLabel => {
     const network = settings?.surfaceColor === 'cab-np' ? cabNp?.regions[entry.region.id] : null;
-    return network ? { ...entry.label, group: cabNpName(network, activeLang) } : entry.label;
+    if (network) return { ...entry.label, group: cabNpName(network, activeLang) };
+    const seventeen =
+      settings?.surfaceColor === 'network-17' ? schaeferNetwork17(entry.region) : null;
+    const group = seventeen && network17Name(seventeen, activeLang);
+    return group ? { ...entry.label, group } : entry.label;
   };
 
   const row = (entry: Entry, settings: CatalogSettings): CatalogRow => ({

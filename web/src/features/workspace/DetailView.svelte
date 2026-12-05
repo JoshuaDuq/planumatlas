@@ -8,6 +8,7 @@
   subject's title comes right after the navigation (2026-11-20 review).
 -->
 <script lang="ts">
+  import { tick } from 'svelte';
   import { getApp, type World } from '../../app/application.svelte.ts';
   import { ASSET_BASE } from '../../../build/site.ts';
   import { partsSystem } from '../../lib/core/catalog/parts.ts';
@@ -25,9 +26,9 @@
   import RelatedDeficits from '../deficits/RelatedDeficits.svelte';
   import FunctionProfile from '../functions/FunctionProfile.svelte';
   import { t } from '../../lib/core/i18n/index.ts';
+  import { codeOf } from '../../lib/core/i18n/errors.ts';
+  import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
   import { tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
-  import CoordinateReport from '../lesion/CoordinateReport.svelte';
-  import LesionReport from '../lesion/LesionReport.svelte';
   import { clinicalLayers } from '../../lib/core/state/clinical-navigation.ts';
   import { deficitsForRegion, stageMessage } from '../../lib/core/panels/clinical.ts';
   import type { FunctionExplorer } from '../functions/functions-explorer.svelte.ts';
@@ -36,6 +37,7 @@
   import { tractEnds } from '../../lib/core/diffusion/ends.ts';
   import { tractRows } from '../../lib/core/tracts.ts';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
+  import { captureInvoker } from '../../lib/ui/focus.ts';
   import StatusLine from '../../lib/ui/StatusLine.svelte';
   import RegionDetail from '../inspector/RegionDetail.svelte';
   import HighlightStrip from '../highlights/HighlightStrip.svelte';
@@ -82,6 +84,72 @@
   });
 
   const app = getApp();
+  const agreementRegion = $derived(current.selectedRegion?.id);
+  const agreementMode = $derived(current.explorer);
+  let retireAgreement: (() => void) | undefined;
+
+  // The inspector stays mounted behind the list. Leaving a detail also retires its Retry action.
+  $effect.pre(() => {
+    void world;
+    void agreementRegion;
+    void agreementMode;
+    app.ports.detailShown();
+    return () => retireAgreement?.();
+  });
+
+  async function showAgreement(code: number, options: { instant: boolean }) {
+    const regionId = agreementRegion;
+    if (!regionId || !app.ports.detailShown()) return;
+    retireAgreement?.();
+    const owner = world;
+    const sections = owner.engine.sections;
+    const request = new AbortController();
+    const opener = document.activeElement;
+    const focusOpener = captureInvoker();
+    let loading = true;
+    let reported = false;
+    const retire = () => {
+      request.abort();
+      if (loading && !owner.engine.model.disposed) void sections.setAgreement(null);
+      if (reported) owner.commands.succeeded('agreement', regionId);
+      retireAgreement = undefined;
+    };
+    retireAgreement = retire;
+    try {
+      await sections.setAgreement(code);
+      if (request.signal.aborted || sections.state.agreement !== code) return;
+      if (agreementMode === 'circuits' && circuits.landmarkSelected) {
+        const opened = await circuits.openMri(request.signal);
+        if (!opened && !request.signal.aborted) void sections.setAgreement(null);
+      } else {
+        await owner.excursions.openLinkedMri({
+          atRegion: true,
+          ...options,
+          signal: request.signal,
+        });
+      }
+    } catch (error) {
+      if (request.signal.aborted || owner.engine.model.disposed) return;
+      if (sections.state.agreement === code) void sections.setAgreement(null);
+      reported = true;
+      owner.commands.fail('agreement', error, regionId, () => {
+        if (request.signal.aborted) return;
+        focusOpener();
+        void showAgreement(code, options);
+      });
+      await tick();
+      if (
+        !request.signal.aborted &&
+        opener instanceof HTMLElement &&
+        document.activeElement === opener
+      )
+        opener.scrollIntoView({ block: 'nearest' });
+    } finally {
+      loading = false;
+      if (!reported && retireAgreement === retire) retireAgreement = undefined;
+    }
+  }
+
   const {
     manifest,
     cabNp,
@@ -131,6 +199,13 @@
       (current.explorer === 'anatomy' ||
         (current.explorer === 'deficits' && !current.selectedDeficit && !lesion.coordinate)),
   );
+  // A failed import stays failed for the page's life, so its recovery is a reload.
+  let reports: Promise<typeof import('../lesion/reports.ts')> | null = null;
+  const reportCode = () =>
+    (reports ??= import('../lesion/reports.ts').catch((error: unknown) => {
+      console.error(error);
+      throw error;
+    }));
   // The cortex is listed on the atlas on screen first, then the other.
   const lesionAtlases = $derived.by(() => {
     const short = t(current.lang, 'header').atlasShort as Record<string, string>;
@@ -185,8 +260,13 @@
   }
 
   async function openFinding(deficit: string, finding: string) {
-    await deficits.openDeficit(deficit);
-    session.setFinding(finding);
+    const opened = await deficits.openDeficit(deficit);
+    if (
+      opened &&
+      session.state.explorer === 'deficits' &&
+      session.state.selectedDeficit === deficit
+    )
+      session.setFinding(finding);
   }
 
   /** More's Highlight: the region joins the reader's highlights in the next colour, or leaves them. */
@@ -250,36 +330,57 @@
     {:else if circuits.route}
       <!-- The whole route selects nothing: its landmarks and the lesson's notes follow it. -->
       <CircuitNotes model={circuits} />
-    {:else if lesionShown && lesion.coordinate}
-      <CoordinateReport
-        {lesion}
-        lang={current.lang}
-        spaces={manifest.coordinate_spaces!}
-        anatomy={manifest.anatomy.id}
-        atlases={lesionAtlases}
-        networks={coordinateNetworks}
-        territories={manifest.arterial_territories?.id ?? null}
-        label={(id) => catalog.label(id).name}
-        bundleName={(id) => bundles.find((bundle) => bundle.id === id)!.name[current.lang]}
-        networksOf={(id) => engine.model.regions.get(id)?.networks}
-      />
     {:else if lesionShown}
-      <LesionReport
-        {lesion}
-        lang={current.lang}
-        deficitsFirst={current.explorer === 'deficits'}
-        atlases={lesionAtlases}
-        label={(id) => catalog.label(id).name}
-        bundleName={(id) => bundles.find((bundle) => bundle.id === id)!.name[current.lang]}
-        deficitName={(id) => clinical.get(id).name[current.lang]}
-        functionName={(id) => named(domainNames.get(id), id)}
-        groupName={(id) => named(groupNames.get(id), id)}
-        mode={lesionMode}
-        onMode={chooseLesionMode}
-        onFunction={(id) => void functions.openFunction(id)}
-        onDeficit={(id) => void deficits.openDeficit(id)}
-        onFinding={(deficit, finding) => void openFinding(deficit, finding)}
-      />
+      {#await reportCode() then { CoordinateReport, LesionReport }}
+        {#if lesion.coordinate}
+          <CoordinateReport
+            {lesion}
+            lang={current.lang}
+            spaces={manifest.coordinate_spaces!}
+            anatomy={manifest.anatomy.id}
+            atlases={lesionAtlases}
+            networks={coordinateNetworks}
+            territories={manifest.arterial_territories?.id ?? null}
+            julich={manifest.julich_probabilities
+              ? { record: manifest.julich_probabilities, manifestUrl }
+              : null}
+            label={(id) => catalog.label(id).name}
+            bundleName={(id) => bundles.find((bundle) => bundle.id === id)!.name[current.lang]}
+            networksOf={(id) => engine.model.regions.get(id)?.networks}
+          />
+        {:else}
+          <LesionReport
+            {lesion}
+            anatomy={manifest.anatomy.id}
+            lang={current.lang}
+            deficitsFirst={current.explorer === 'deficits'}
+            atlases={lesionAtlases}
+            label={(id) => catalog.label(id).name}
+            bundleName={(id) => bundles.find((bundle) => bundle.id === id)!.name[current.lang]}
+            deficitName={(id) => clinical.get(id).name[current.lang]}
+            functionName={(id) => named(domainNames.get(id), id)}
+            groupName={(id) => named(groupNames.get(id), id)}
+            mode={lesionMode}
+            onMode={chooseLesionMode}
+            onFunction={(id) => void functions.openFunction(id)}
+            onDeficit={(id) => void deficits.openDeficit(id)}
+            onFinding={(deficit, finding) => void openFinding(deficit, finding)}
+          />
+        {/if}
+      {:catch error}
+        <div class="region-detail">
+          <p class="detail-note report-failed" role="alert">
+            {codeOf(error) === 'asset-updated'
+              ? t(current.lang, 'errors').updated
+              : t(current.lang, 'errors').download}
+          </p>
+          <div class="actions">
+            <button type="button" onclick={() => void reloadWithoutStoredModels()}>
+              {t(current.lang, 'errors').reload}
+            </button>
+          </div>
+        </div>
+      {/await}
     {:else}
       <RegionDetail
         lang={current.lang}
@@ -317,6 +418,8 @@
         restoreDisorder={() => session.setDisorderShown(null)}
         corticalLayers={world.corticalLayers.available ? world.corticalLayers : null}
         regionThickness={manifest.cortical_thickness ? world.regionThickness : null}
+        networks17={manifest.networks_17 ?? null}
+        regionNetworks17={manifest.networks_17 ? world.regionNetworks17 : null}
         layersPainted={layersShownNow}
         paintLayers={current.explorer === 'anatomy' ? () => session.setLayersShown(true) : null}
         restoreLayers={() => session.setLayersShown(false)}
@@ -325,7 +428,7 @@
         territories={manifest.arterial_territories ?? null}
         cerebellarFunctions={manifest.cerebellar_functions ?? null}
         striatalNetworks={manifest.striatal_networks ?? null}
-        onfocus={() => anatomy.toggleFocus()}
+        onfocus={anatomy.toggleFocus}
         onisolate={anatomy.isolateSelection}
         onhide={() => void anatomy.hideSelection()}
         highlight={current.selectedRegion && {
@@ -340,14 +443,11 @@
           : null}
         onparts={({ detail, system }) => void anatomy.showParts(detail, system)}
         onselect={(id) => anatomy.selectRegion(id)}
-        onfunction={(id) => void functions.openFunction(id)}
+        onfunction={(id, restoreRow) => void functions.openFunction(id, restoreRow)}
         openLinkedMri={excursions.openLinkedMri}
         mriOpen={app.ports.mriOpen()}
         closeLinkedMri={app.ports.closeMpr}
-        showAgreement={async (code, { instant }) => {
-          await engine.sections.setAgreement(code);
-          await excursions.openLinkedMri({ atRegion: true, instant });
-        }}
+        {showAgreement}
       >
         {#snippet comparison()}
           <AtlasComparison
@@ -400,6 +500,9 @@
       line-height: var(--lh-caption);
     }
     .tab-group :global(.finding-return-status.error) {
+      color: var(--danger);
+    }
+    .report-failed {
       color: var(--danger);
     }
     /* The phone sheet: H6's #inspector carries the home-indicator padding, so there is one rule (phone.css:226-231). */

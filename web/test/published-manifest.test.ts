@@ -81,10 +81,10 @@ test('CAT-68: the anatomy, its atlases, detail levels, layers and colourings', (
   ]);
   expect(manifest.detail_levels.map(({ id, region_count }) => [id, region_count])).toEqual([
     ['aseg', 32],
-    // NextBrain's 292 nuclei, and the teaching set's caudal medulla, 25 cerebellar lobules, corpus
-    // callosum and four ventricles, which it draws too.
-    ['nextbrain', 323],
-    ['learning', 106],
+    // NextBrain's 292 nuclei, and the teaching set's caudal medulla, 25 cerebellar lobules, five
+    // callosal segments and four ventricles, which it draws too.
+    ['nextbrain', 327],
+    ['learning', 110],
   ]);
   expect(manifest.supplemental_layers!.map(({ id, region_count }) => [id, region_count])).toEqual([
     ['pam50', 34],
@@ -134,7 +134,7 @@ test('CAT-68: the regions, counted by atlas and kind', () => {
   for (const { atlas, kind } of manifest.regions) {
     counts[`${atlas} ${kind}`] = (counts[`${atlas} ${kind}`] ?? 0) + 1;
   }
-  expect(manifest.regions).toHaveLength(2126);
+  expect(manifest.regions).toHaveLength(2130);
   expect(counts).toEqual({
     'aan structure': 16,
     'arterial tissue-region': 30,
@@ -148,7 +148,7 @@ test('CAT-68: the regions, counted by atlas and kind', () => {
     'hcp-mmp non-region': 2,
     'julich cortex': 278,
     'julich non-region': 18,
-    'learning structure': 106,
+    'learning structure': 110,
     'nettekoven tissue-region': 32,
     'nextbrain structure': 292,
     'nextbrain tissue-region': 222,

@@ -540,6 +540,47 @@ describe('the whole anatomy is what is drawn', () => {
     assertFramed(stage, meshes);
   });
 
+  it('reads the framed vertices again only when the set, a mesh’s place or its vertices change', () => {
+    const meshes = wholeBrain();
+    const stage = fixture({ meshes, scale: FULL });
+    const toward = new Vector3(0.3, 0.2, 1).normalize();
+    // What a change of the display does before the next fit, whatever changed.
+    const fit = () => {
+      stage.framing.invalidate();
+      return stage.framing.home(toward).distance;
+    };
+    // The same meshes in a stage that has read nothing yet.
+    const afresh = () => fixture({ meshes, scale: FULL }).framing.home(toward).distance;
+    const first = fit();
+    const read = vi.spyOn(Vector3.prototype, 'fromBufferAttribute');
+    // A selection or a paint leaves the framed set as it was: the same fit, and no vertex read.
+    assert.equal(fit(), first);
+    assert.equal(read.mock.calls.length, 0);
+
+    meshes[0]!.position.x -= 0.004;
+    const moved = fit();
+    assert.ok(read.mock.calls.length > 0);
+    assert.notEqual(moved, first);
+    assert.equal(moved, afresh());
+
+    read.mockClear();
+    const position = meshes[1]!.geometry.attributes['position']!;
+    position.setX(0, position.getX(0) - 0.001);
+    position.needsUpdate = true;
+    const edited = fit();
+    assert.ok(read.mock.calls.length > 0);
+    assert.equal(edited, afresh());
+
+    read.mockClear();
+    meshes.pop();
+    const fewer = fit();
+    assert.ok(read.mock.calls.length > 0);
+    assert.equal(fewer, afresh());
+    read.mockClear();
+    assert.equal(fit(), fewer);
+    assert.equal(read.mock.calls.length, 0);
+  });
+
   it('FACADE-04 one hemisphere is framed on its own, closer than both', () => {
     const both = fixture({ meshes: wholeBrain(), scale: FULL });
     both.camera.applyView('anterior', { immediate: true });

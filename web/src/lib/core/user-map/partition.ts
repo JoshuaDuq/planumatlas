@@ -134,7 +134,8 @@ export function partitionPoints(
   const result = new Map<number, Float32Array>();
   for (const [label, groups] of parents) {
     const points = new Float32Array(groups.length * 3);
-    for (const [at, group] of groups.entries()) {
+    for (let at = 0; at < groups.length; at++) {
+      const group = groups[at]!;
       let x = 0,
         y = 0,
         z = 0;
@@ -144,7 +145,9 @@ export function partitionPoints(
         z += native[3 * vertex + 2]!;
       }
       const scale = unit ? 1 / Math.hypot(x, y, z) : 1 / group.length;
-      points.set([x * scale, y * scale, z * scale], 3 * at);
+      points[3 * at] = x * scale;
+      points[3 * at + 1] = y * scale;
+      points[3 * at + 2] = z * scale;
     }
     result.set(label, points);
   }

@@ -3,7 +3,7 @@
 // landmark opens, the lesson's Linked MRI entry. `CircuitList`, `CircuitStepper`, `CircuitProfile`,
 // `CircuitNotes`, `CircuitStatus` and `RelatedCircuits` draw it.
 import { tick } from 'svelte';
-import { createBusyRunner } from '../../lib/core/async/latest.ts';
+import { createLatestRunner } from '../../lib/core/async/latest.ts';
 import type { RegionLabel } from '../../lib/core/catalog/labels.ts';
 import { TRACT_CATALOGS, tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
 import type { TractCatalog } from '../../lib/core/diffusion/catalogs.ts';
@@ -27,6 +27,7 @@ export interface CircuitExplorerDeps {
     | 'openCircuit'
     | 'openLessonLandmark'
     | 'openLessonStep'
+    | 'cancelLessonStep'
     | 'openLessonRoute'
     | 'openLessonMri'
     | 'offerReload'
@@ -43,7 +44,7 @@ export interface CircuitExplorerDeps {
 }
 
 /** What the reader is told could not be done: `failureNotice`'s operation. */
-type Operation = 'landmark' | 'mri' | 'map' | 'bodyMap';
+type Operation = 'landmark' | 'route' | 'mri' | 'map' | 'bodyMap';
 export type Direction = 'previous' | 'next';
 
 /** The first of `catalogs` that publishes bundle `id`, and the bundle. */
@@ -57,9 +58,11 @@ function bundleIn(id: string, catalogs: readonly TractCatalog[]) {
 
 export function createCircuitExplorer(deps: CircuitExplorerDeps) {
   const { view, circuits, excursions } = deps;
-  const runner = createBusyRunner();
+  const runner = createLatestRunner();
+  let stepping = false;
+  let openingFromList: { selection: string | null } | null = null;
 
-  let busy = $state(false);
+  let opening = $state<Operation | null>(null);
   let failure = $state.raw<{ error: unknown; operation: Operation } | null>(null);
 
   let profile: HTMLElement | null = null;
@@ -117,11 +120,14 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
     operation: Operation,
     landmark?: { direction?: Direction; stay?: boolean },
   ): Promise<boolean> {
+    if (opening !== null) return false;
     const regionBefore = view.current.selectedRegion?.id;
-    const done = await runner.run(action, {
-      onStart: () => {
-        busy = true;
-        failure = null;
+    opening = operation;
+    failure = null;
+    let done = false;
+    await runner.run(action, {
+      onResult: () => {
+        done = true;
       },
       onError: (error) => {
         failure = { error, operation };
@@ -130,7 +136,9 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
         if (exploring) void tick().then(() => status?.scrollIntoView({ block: 'nearest' }));
       },
       onSettled: () => {
-        busy = false;
+        stepping = false;
+        openingFromList = null;
+        opening = null;
       },
     });
     if (done && landmark) {
@@ -175,6 +183,9 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
     get route() {
       return exploring && circuit !== null && lesson.route;
     },
+    get exploded() {
+      return view.current.exploded;
+    },
     /**
      * Whether the selected region is the lesson's landmark (true), or the reader is exploring another
      * one (false); undefined without a lesson. I1 hands it to `RegionDetail`.
@@ -209,7 +220,7 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
     },
     /** A run is in flight: every control refuses. */
     get busy() {
-      return busy;
+      return opening !== null;
     },
     get failed() {
       return failure !== null;
@@ -218,7 +229,10 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
     get status(): string {
       if (!exploring) return '';
       const { lang } = view.current;
-      if (busy) return t(lang, 'circuits').loading;
+      if (opening) {
+        const copy = t(lang, 'circuits');
+        return opening === 'landmark' ? copy.loading : copy.opening[opening];
+      }
       return failure ? failureNotice(failure.error, lang, failure.operation).text : '';
     },
 
@@ -242,13 +256,21 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
     },
 
     /** A circuit opens on its whole route. */
-    openCircuit: (id: string) => run(() => excursions.openCircuit(id), 'landmark', {}),
+    openCircuit: (id: string) =>
+      run(
+        () => {
+          openingFromList = { selection: view.current.selectedRegion?.id ?? null };
+          return excursions.openCircuit(id);
+        },
+        'route',
+        {},
+      ),
     /** The visual-field map opens in place of a lesson, under the same refuse-while-busy run. */
     openMap: () => run(() => deps.map.openMap(), 'map'),
     /** The body map opens in place of a lesson, under the same runner. */
     openBodyMap: () => run(() => deps.bodyMap.openMap(), 'bodyMap'),
     /** The open lesson goes back to its whole route, from its first landmark's Previous. */
-    openRoute: () => run(() => excursions.openLessonRoute(), 'landmark', { direction: 'previous' }),
+    openRoute: () => run(() => excursions.openLessonRoute(), 'route', { direction: 'previous' }),
     /** A lesson opens on one of its landmarks, from the lessons a region takes part in. */
     openLandmark: (id: string, index: number) =>
       run(() => excursions.openLessonLandmark(id, index), 'landmark', {}),
@@ -257,15 +279,45 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
      * that keeps its own place and focus (a box of the diagram) asks to `stay`.
      */
     openStep: (index: number, direction?: Direction, stay?: boolean) =>
-      run(() => excursions.openLessonStep(index), 'landmark', { direction, stay }),
+      run(
+        () => {
+          stepping = true;
+          return excursions.openLessonStep(index);
+        },
+        'landmark',
+        { direction, stay },
+      ),
+    cancelPendingStep() {
+      if (!stepping) return;
+      runner.cancel();
+      stepping = false;
+      opening = null;
+      return excursions.cancelLessonStep();
+    },
+    cancelCatalogueRoute() {
+      if (!openingFromList) return;
+      const { selection } = openingFromList;
+      openingFromList = null;
+      runner.cancel();
+      opening = null;
+      const restore = excursions.cancelLessonStep();
+      if (restore) return { restore, selection };
+    },
     /**
      * The entry point S3 takes as `panels.openMri`: the lesson's Linked MRI under
      * this tab's busy run, with its progress and its failure text.
      */
-    openMri: () => run(() => excursions.openLessonMri(), 'mri'),
+    openMri: (signal?: AbortSignal) =>
+      run(async () => {
+        try {
+          await excursions.openLessonMri(signal);
+        } catch (error) {
+          if (!signal?.aborted) throw error;
+        }
+      }, 'mri'),
     /** The clinical context's way into the deficit this circuit tests. */
     openDeficit(id: string) {
-      if (busy) return;
+      if (opening) return;
       deps.openDeficit(id);
     },
   };

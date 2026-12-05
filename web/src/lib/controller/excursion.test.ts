@@ -128,6 +128,24 @@ describe('an excursion into a deficit', () => {
     assert.equal(scene.engine.model.settings.cortexOpacity, 1);
   });
 
+  test('REGION-3 · the region row the first function came from is held with its scene, until Restore', async () => {
+    const scene = createScene();
+    const first = async () => true;
+    await scene.excursions.openFunction('language', first);
+    await scene.excursions.openDeficit(DEFICIT);
+    await scene.excursions.openFunction('motor', async () => true);
+    assert.equal(scene.excursions.regionRow, first);
+    await scene.excursions.restoreBeforeExcursion();
+    assert.equal(scene.excursions.regionRow, undefined);
+  });
+
+  test('REGION-3 · a function opened from a lesson has no region row to return to', async () => {
+    const scene = createScene();
+    await scene.excursions.openCircuit(scene.circuits.all[0]!.id);
+    await scene.excursions.openFunction('language', async () => true);
+    assert.equal(scene.excursions.regionRow, undefined);
+  });
+
   test('Restore on Functions closes the open function', async () => {
     const scene = createScene();
     await scene.excursions.openFunction('language');

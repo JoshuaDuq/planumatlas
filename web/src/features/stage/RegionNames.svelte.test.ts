@@ -320,10 +320,17 @@ test('the selected region is named wherever the reader sees it, though the names
 
 test('under Lobes colour the lobes are named, drawn only, the key listing them', async () => {
   // The fake scatters its anchors over ±60 × ±40 mm at 10 px/mm: a stage that holds them all, so each of
-  // the left hemisphere's lobes, all facing the oblique view, has its largest regions on it.
+  // the left hemisphere's lobes, all facing the oblique view, has its largest regions on it. The structures
+  // are hidden, so their hashed anchors take none of the names (region-names.test.ts names a structure
+  // under Lobes colour).
   const size = { width: 1400, height: 1000 };
   await page.viewport(1440, 1040);
   const engine = engineOf(size);
+  engine.model.hideRegions(
+    [...engine.model.regions.values()]
+      .filter((region) => region.kind === 'structure')
+      .map((region) => region.id),
+  );
   const lobes = lobeRows(engine.model.regions.values(), engine.model.settings.atlas, 'en');
   mount(engine, { lobes }, host([], size));
   await settled();
@@ -336,14 +343,8 @@ test('under Lobes colour the lobes are named, drawn only, the key listing them',
     expect(node.getAttribute('aria-hidden')).toBe('true');
     expect(lobes.map(({ label }) => label)).toContain(node.textContent!.trim());
   }
-  // Every cortical name is a lobe's; what remains are the internal structures.
-  for (const node of names.filter((name) => name.tagName === 'BUTTON')) {
-    const label = node.getAttribute('aria-label')!;
-    const region = [...engine.model.regions.values()].find(
-      (entry) => `${entry.label}, named` === label,
-    )!;
-    expect(region.kind).toBe('structure');
-  }
+  // Every cortical name is a lobe's.
+  expect(lobeNames).toEqual(names);
 });
 
 test('a hidden part loses its name once the display has rested', async () => {

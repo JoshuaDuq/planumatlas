@@ -3,7 +3,7 @@
 // colour keys, and a caption
 // naming subject, labels, colouring and view or section.
 import { tick } from 'svelte';
-import { decimal, withUnit } from '../../lib/core/format.ts';
+import { cutPosition, decimal, withUnit } from '../../lib/core/format.ts';
 import { codeOf } from '../../lib/core/i18n/errors.ts';
 import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
 import { subjectName } from '../../lib/core/panels/header.ts';
@@ -38,6 +38,8 @@ export interface SnapshotSection {
   plane: Exclude<CutMode, 'off'>;
   /** Millimetres along the plane's normal. */
   offset: number;
+  /** A position explicitly entered for the applied plane, in millimetres. */
+  exactOffset?: number;
   tilt: number;
   azimuth: number;
 }
@@ -95,7 +97,15 @@ export function snapshotCaption(
     const cuts = t(lang, 'cuts');
     const line = [
       fact(cuts.sectionNames[section.plane]),
-      fact(withUnit(decimal(section.offset, 1, lang, { signed: true }), 'mm', lang)),
+      fact(
+        withUnit(
+          section.exactOffset === undefined
+            ? decimal(section.offset, 1, lang, { signed: true })
+            : cutPosition(section.exactOffset, lang, true),
+          'mm',
+          lang,
+        ),
+      ),
     ];
     if (section.plane === 'oblique') {
       line.push(
@@ -332,7 +342,7 @@ function drawLabel(
 }
 
 /** A colour key, redrawn from its on-screen plate: the plate, its swatches and its words. */
-function drawKey(ctx: Context, { box, fill, edge, swatches, texts }: KeyMark) {
+function drawKey(ctx: Context, { box, fill, edge, swatches, texts, list }: KeyMark) {
   ctx.save();
   ctx.fillStyle = fill;
   ctx.strokeStyle = edge;
@@ -341,11 +351,30 @@ function drawKey(ctx: Context, { box, fill, edge, swatches, texts }: KeyMark) {
   ctx.roundRect(box.x + 0.5, box.y + 0.5, box.width - 1, box.height - 1, 4);
   ctx.fill();
   ctx.stroke();
+  ctx.textBaseline = 'middle';
+  const drawWords = (text: KeyMark['texts'][number]) => {
+    ctx.font = text.font;
+    ctx.fillStyle = text.color;
+    ctx.fillText(text.text, text.x, text.y);
+  };
+  const titleLines = list?.titleLines ?? 0;
+  texts.slice(0, titleLines).forEach(drawWords);
+  if (list) {
+    ctx.beginPath();
+    ctx.rect(list.box.x, list.box.y, list.box.width, list.box.height);
+    ctx.clip();
+  }
   for (const swatch of swatches) {
     if (swatch.ramp) {
       const ramp = ctx.createLinearGradient(swatch.x, 0, swatch.x + swatch.width, 0);
       swatch.ramp.forEach((color, at) => ramp.addColorStop(at / (swatch.ramp!.length - 1), color));
       ctx.fillStyle = ramp;
+    } else if (swatch.sharedEdge) {
+      const { x, y, width, height } = swatch;
+      const half = ctx.createLinearGradient(x, y, x + width, y + height);
+      half.addColorStop(0.5, swatch.color);
+      half.addColorStop(0.5, 'transparent');
+      ctx.fillStyle = half;
     } else ctx.fillStyle = swatch.color;
     if (swatch.casing) {
       const { fillStyle } = ctx;
@@ -356,13 +385,20 @@ function drawKey(ctx: Context, { box, fill, edge, swatches, texts }: KeyMark) {
     ctx.beginPath();
     ctx.roundRect(swatch.x, swatch.y, swatch.width, swatch.height, swatch.radius);
     ctx.fill();
+    if (swatch.sharedEdge) {
+      ctx.beginPath();
+      ctx.roundRect(
+        swatch.x + 0.5,
+        swatch.y + 0.5,
+        swatch.width - 1,
+        swatch.height - 1,
+        Math.max(0, swatch.radius - 0.5),
+      );
+      ctx.strokeStyle = swatch.sharedEdge;
+      ctx.stroke();
+    }
   }
-  ctx.textBaseline = 'middle';
-  for (const text of texts) {
-    ctx.font = text.font;
-    ctx.fillStyle = text.color;
-    ctx.fillText(text.text, text.x, text.y);
-  }
+  texts.slice(titleLines).forEach(drawWords);
   ctx.restore();
 }
 
@@ -434,23 +470,54 @@ export function annotateSnapshot(
   const top = letters.find((letter) => letter.edge === 'top');
   const room =
     (top ? top.x - ctx.measureText(top.text).width / 2 - letterGap : width - gutter) - gutter;
-  const rows: { runs: Run[]; size: number; y: number }[] = [];
-  let y = gutter + line / 2;
-  caption.forEach((facts, index) => {
-    const size = index === 0 ? STAGE_TYPE : 12;
-    const separator = runsWidth(ctx, [{ text: SEPARATOR }], font, size);
-    const widths = facts.map((runs) => runsWidth(ctx, runs, font, size));
-    for (const row of packFacts(widths, separator, room)) {
-      const runs = row.flatMap((fact, at) =>
-        at ? [{ text: SEPARATOR }, ...facts[fact]!] : facts[fact]!,
-      );
-      const fitted =
-        runsWidth(ctx, runs, font, size) > room ? fitRuns(ctx, runs, font, size, room) : runs;
-      rows.push({ runs: fitted, size, y });
-      chrome.push(lineBox(gutter, y, runsWidth(ctx, fitted, font, size)));
-      y += line;
-    }
-  });
+  const layoutCaption = (available: number, firstY: number) => {
+    const rows: { runs: Run[]; size: number; y: number; box: Rect }[] = [];
+    let y = firstY;
+    let widestFact = 0;
+    caption.forEach((facts, index) => {
+      const size = index === 0 ? STAGE_TYPE : 12;
+      const separator = runsWidth(ctx, [{ text: SEPARATOR }], font, size);
+      const widths = facts.map((runs) => runsWidth(ctx, runs, font, size));
+      widestFact = Math.max(widestFact, ...widths);
+      for (const row of packFacts(widths, separator, available)) {
+        const runs = row.flatMap((fact, at) =>
+          at ? [{ text: SEPARATOR }, ...facts[fact]!] : facts[fact]!,
+        );
+        const tooWide = runsWidth(ctx, runs, font, size) > available;
+        const fitted = tooWide ? fitRuns(ctx, runs, font, size, available) : runs;
+        rows.push({
+          runs: fitted,
+          size,
+          y,
+          box: lineBox(gutter, y, runsWidth(ctx, fitted, font, size)),
+        });
+        y += line;
+      }
+    });
+    return { rows, widestFact };
+  };
+
+  let layout = layoutCaption(room, gutter + line / 2);
+  // A key can push the top letter so far left that only an ellipsis fits beside it.
+  // Use the space below the keys when the complete caption clears the other marks.
+  if (
+    keys.length &&
+    top &&
+    layout.widestFact > room &&
+    layout.widestFact <= room + width / 2 - top.x
+  ) {
+    const below = Math.max(...keys.map((key) => key.box.y + key.box.height)) + line;
+    const alternative = layoutCaption(width - 2 * gutter, below);
+    const bottom = height - gutter - line;
+    if (
+      alternative.rows.every(
+        ({ box }) => box.y + box.height <= bottom && chrome.every((mark) => !meet(box, mark)),
+      )
+    )
+      layout = alternative;
+  }
+  const { rows } = layout;
+  chrome.push(...rows.map((row) => row.box));
 
   // The scale bar on the bottom line, at the right.
   ctx.font = fontOf({ size: STAGE_TYPE, family: font });
@@ -585,16 +652,15 @@ export function snapshotPlan(
   };
 }
 
-/** The annotated frame of the visible stage. Measuring, capturing and annotating follow each other, with only the fonts loaded between. */
+/** Capture the anatomy and its markings together, then load the fonts to annotate that frame. */
 export async function snapshotImage(
   scene: SnapshotStage,
   subject: SnapshotSubject,
   options: SnapshotOptions = {},
 ): Promise<HTMLCanvasElement> {
   const { crop, plan } = snapshotPlan(scene, subject);
-  await snapshotFonts(plan);
-  // The marks are drawn at the frame's ratio, so a larger image carries a caption as legible as the screen's.
   const { canvas, ratio } = scene.engine.captureSnapshot(crop, options);
+  await snapshotFonts(plan);
   return annotateSnapshot(canvas, { ...plan, ratio });
 }
 

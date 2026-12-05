@@ -617,8 +617,8 @@ describe('keymap outcomes', () => {
     for (const [key, command] of [
       ['f', 'toggleFocus([{"immediate":true}])'],
       ['F', 'toggleFocus([{"immediate":true}])'],
-      ['i', 'isolateSelection'],
-      ['I', 'isolateSelection'],
+      ['i', 'isolateSelection([{"immediate":true}])'],
+      ['I', 'isolateSelection([{"immediate":true}])'],
     ]) {
       assert.deepEqual(outcome({ selectedRegion: REGION }, key), {
         log: [command],

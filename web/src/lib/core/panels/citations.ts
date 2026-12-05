@@ -63,6 +63,8 @@ export interface Cited {
 /** What is on screen, as the reference list reads it. */
 export interface OnScreen {
   atlas: string;
+  /** The additional atlas whose borders are drawn over the base atlas. */
+  atlasBorders?: string | null;
   surfaceColor: SurfaceColor;
   detail: string;
   internalVisible: boolean;
@@ -78,6 +80,8 @@ export interface OnScreen {
   deficit: readonly string[] | null;
   /** The drawn tracts' source, or null when none are drawn. */
   tracts: string | null;
+  /** The drawn streamlines come from the published HCP1065 tract atlas. */
+  hcpTracts?: boolean;
   strokeCases: boolean;
   visualFieldMap: boolean;
   bodyMap: boolean;
@@ -132,13 +136,22 @@ export function viewCitations(manifest: Partial<Manifest>, view: OnScreen): View
   };
   const cut = (id: string) => manifest.cut_atlases?.find((atlas) => atlas.id === id)?.citation;
 
-  add('subject', [manifest.anatomy?.source_url]);
+  add('subject', [
+    manifest.anatomy?.source_url,
+    manifest.coordinate_spaces?.spaces.find((space) => space.native)?.doi,
+  ]);
   // A cut samples the atlas, the colouring's map or the internal anatomy's labels, each cited there.
-  add('atlas', [manifest.atlases?.find((atlas) => atlas.id === view.atlas)?.citation]);
+  add(
+    'atlas',
+    [view.atlas, view.atlasBorders].map(
+      (id) => manifest.atlases?.find((atlas) => atlas.id === id)?.citation,
+    ),
+  );
   const networks = manifest.networks as
     { citation?: string; parcellation?: { citation?: string } } | undefined;
   const colouring = {
     network: [networks?.citation, networks?.parcellation?.citation],
+    'network-17': [manifest.networks_17?.citation, manifest.networks_17?.parcellation.citation],
     'cab-np': citationsOf(manifest.cab_np as Section),
     territory: [manifest.arterial_territories?.citation],
     striatal: [manifest.striatal_networks?.citation],
@@ -182,7 +195,9 @@ export function viewCitations(manifest: Partial<Manifest>, view: OnScreen): View
   }
   if (view.bodyMap) add('bodyMap', manifest.body_map?.citations ?? []);
   const hcp =
+    view.hcpTracts === true ||
     view.atlas === 'hcp-mmp' ||
+    view.atlasBorders === 'hcp-mmp' ||
     view.surfaceColor === 'cab-np' ||
     (view.explorer === 'anatomy' && view.connectivitySeed !== null) ||
     view.visualFieldMap ||

@@ -85,6 +85,7 @@ export class SurfaceMaterials {
         ? paletteTexture(manifest.arterial_territories.territories.map(({ color }) => color))
         : null,
       thickness: manifest.cortical_thickness ? { value: null } : null,
+      network17: manifest.networks_17 ? networkPalette(manifest.networks_17) : null,
       bodyMap: manifest.body_map
         ? {
             bodyMapMix: { value: 0 },
@@ -255,6 +256,7 @@ export class SurfaceMaterials {
     this.palettes.network?.dispose();
     this.palettes.territory?.dispose();
     this.palettes.thickness?.value?.dispose();
+    this.palettes.network17?.dispose();
     this.palettes.bodyMap?.bodyMapPalette.value?.dispose();
   }
 

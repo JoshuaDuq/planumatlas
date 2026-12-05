@@ -125,6 +125,36 @@ describe('hoverText', () => {
     expect(hoverText(two, yeo, sources({ regions: new Map([['a', two]]) }))).toBe('Area A · Left');
   });
 
+  test('Yeo 17 names a network only where all its assigned vertices share one, once the shares are in', () => {
+    const yeo17 = view({ surfaceColor: 'network-17' });
+    // A Visual parcel of the seven that lies in Dorsal attention A of the seventeen.
+    const a = region('a', { networks: [{ network: 'Vis', fraction: 1 }] });
+    const whole = new Map([['a', [{ network: 'DorsAttnA', fraction: 1 }]]]);
+    const split = new Map([
+      [
+        'a',
+        [
+          { network: 'DorsAttnA', fraction: 0.6 },
+          { network: 'VisCent', fraction: 0.4 },
+        ],
+      ],
+    ]);
+    const regions = new Map([['a', a]]);
+    expect(hoverText(a, yeo17, sources({ regions, networks17: whole }))).toBe(
+      'Area A · Dorsal attention A · Left',
+    );
+    expect(hoverText(a, { ...yeo17, lang: 'fr' }, sources({ regions, networks17: whole }))).toBe(
+      'Area A · Attention dorsale A · Gauche',
+    );
+    expect(hoverText(a, yeo17, sources({ regions, networks17: split }))).toBe('Area A · Left');
+    // Not the seven's network while the seventeen's shares are still downloading.
+    expect(hoverText(a, yeo17, sources({ regions, networks17: null }))).toBe('Area A · Left');
+    // And not the seventeen's under the seven's colouring.
+    expect(
+      hoverText(a, view({ surfaceColor: 'network' }), sources({ regions, networks17: whole })),
+    ).toBe('Area A · Visual · Left');
+  });
+
   test('while the functions are painted: the overview functions the area reaches, strongest first', () => {
     const painted = view({ paint: functionPaint, selectedFunction: 'all' });
     expect(hoverText(region('a'), painted, sources())).toBe('Area A · Attention · Left');

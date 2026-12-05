@@ -111,6 +111,8 @@ export interface SettledStepping {
   readings: readonly FrameReading[];
 }
 
+/** How long a moving view must rest before its full-resolution frame is drawn. */
+export const SETTLE_MS = 150;
 export const SETTLED_STEP = 0.5;
 /** Room a settled frame must leave in a 60 Hz refresh, predicted at the next step, to take it. */
 export const SETTLED_BUDGET_MS = 12;

@@ -233,6 +233,25 @@ test('SLICE-07 a volume is hashed once, by the download when the build published
   assert.equal(digest.mock.calls.length, 2);
 });
 
+test('a 16-bit label volume keeps both little-endian bytes of each label', async () => {
+  const { metadata, fetch, base } = publishedRamp();
+  const raw = Uint8Array.of(0, 0, 1, 0, 0, 1, 0x34, 0x12);
+  const file = new Uint8Array(gzipSync(raw));
+  fetch.mockImplementation(async () => new Response(file));
+  const volume = await loadVolume(
+    {
+      ...metadata,
+      shape: [4, 1, 1],
+      dtype: '<u2',
+      byte_length: raw.byteLength,
+      sha256: sha256(file),
+      decoded_sha256: sha256(raw),
+    },
+    base,
+  );
+  assert.deepEqual(volume.data, Uint16Array.of(0, 1, 256, 0x1234));
+});
+
 test('SLICE-07 a volume whose header names other bytes, or whose bytes or length differ, is refused', async () => {
   const { file, metadata, fetch, base } = publishedRamp();
   const other = { ...metadata, sha256: '0'.repeat(64) };

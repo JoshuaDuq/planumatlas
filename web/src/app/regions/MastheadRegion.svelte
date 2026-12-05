@@ -3,7 +3,7 @@
   import { ASSET_BASE } from '../../../build/site.ts';
   import { paintedLayerSources } from '../../lib/core/catalog/cortical-layers.ts';
   import { DISORDER_ATLAS } from '../../lib/core/catalog/disorder-effects.ts';
-  import { tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
+  import { tractCatalog, type TractCatalog } from '../../lib/core/diffusion/catalogs.ts';
   import { isIndependentTractReference } from '../../lib/core/diffusion/presentation.ts';
   import { embedCode, embedTitle } from '../../lib/core/embed.ts';
   import { failureNotice } from '../../lib/core/i18n/errors.ts';
@@ -45,7 +45,7 @@
     isFullscreen: () => boolean;
     onFullscreen: () => void;
     /** Save image at `scale` image pixels per CSS pixel of the stage. */
-    onSnapshot: (scale: number) => void;
+    onSnapshot: (scale: number) => Promise<void>;
     /** The stage as a captioned PNG, for Copy image; without it Copy image is not offered. */
     onCopyImage?: () => Promise<Blob>;
   } = $props();
@@ -82,6 +82,24 @@
     return embedCode(href, title);
   }
   const status = $derived(app.session.state.status);
+  let savingImage = $state(false);
+  async function saveImage(scale: number) {
+    savingImage = true;
+    try {
+      await onSnapshot(scale);
+    } finally {
+      savingImage = false;
+    }
+  }
+  const snapshotReady = $derived.by(() => {
+    const { visibleRect, hostSize } = app.stage;
+    if (!visibleRect || !hostSize) return false;
+    if (!app.media.phone) return true;
+    // The first host measurement can precede the inset from the phone's sheet.
+    return app.media.sideways
+      ? visibleRect.x > 0
+      : visibleRect.y + visibleRect.height < hostSize.height;
+  });
 
   // The open data popover takes a band off the stage's left, as a stage popover does, so the camera
   // frames the anatomy beside it; not on a phone, nor where that would leave the anatomy too little room.
@@ -119,15 +137,28 @@
 
   /** The colophon's Provenance button, and the phone menu's item. */
   export function openProvenance(event: MouseEvent) {
-    provenanceInstant = isKeyboardActivation(event);
+    requestProvenance(isKeyboardActivation(event));
+  }
+
+  function requestProvenance(instant: boolean, retrying = false) {
+    if (provenanceOpen) return;
+    provenanceInstant = instant;
     provenanceOpen = true;
     if (Provenance) return;
     import('../../features/provenance/ProvenanceDialog.svelte').then(
-      (module) => (Provenance = module.default),
+      (module) => {
+        Provenance = module.default;
+        app.session.resolveNotice('provenance');
+      },
       (error: unknown) => {
-        // Closed again, so another press asks again; the failure itself surfaces.
         provenanceOpen = false;
-        throw error;
+        console.error(error);
+        const failure = failureNotice(error, lang, 'provenance');
+        app.session.notify(
+          retrying || failure.action === 'reload'
+            ? { ...failure, action: 'reload' }
+            : { ...failure, action: 'retry', retry: () => requestProvenance(true, true) },
+        );
       },
     );
   }
@@ -193,14 +224,14 @@
       onLanguage: app.chooseLanguage,
       reserve: (band) => app.stage.setGuideInset(band),
       mri: {
-        open(region: string) {
+        open(region, signal) {
           world!.anatomy.selectRegion(region);
-          return world!.excursions.openLinkedMri({ atRegion: true, instant: true });
+          return world!.excursions.openLinkedMri({ atRegion: true, instant: true, signal });
         },
-        openPaint: (paint) =>
+        openPaint: (paint, signal) =>
           'function' in paint
-            ? world!.excursions.openFunctionMri(paint.function, { instant: true })
-            : world!.excursions.openDeficitMri(paint.deficit, null, { instant: true }),
+            ? world!.excursions.openFunctionMri(paint.function, { instant: true, signal })
+            : world!.excursions.openDeficitMri(paint.deficit, null, { instant: true, signal }),
         close: () => app.ports.closeMpr(),
       },
       onPick: (listener) => world!.engine.on('pick', ({ id }) => listener(id)),
@@ -223,6 +254,22 @@
     }),
   );
 
+  let drawnTracts = $state.raw<TractCatalog | null>(null);
+  $effect(() => {
+    if (!provenanceOpen || !world) return;
+    const { engine } = world;
+    const read = () => {
+      drawnTracts = engine.tracts.streamlinesVisible ? tractCatalog(engine.tracts.anatomy) : null;
+    };
+    read();
+    const off = [
+      engine.on('tractsReady', read),
+      engine.on('tractsActive', read),
+      engine.on('tractsVisibility', read),
+    ];
+    return () => off.forEach((stop) => stop());
+  });
+
   /** What on screen the provenance sheet's reference list cites. */
   function onScreen(current: View): OnScreen {
     const { clinical, strokeCases, corticalLayers } = world!;
@@ -233,9 +280,9 @@
             .flatMap((finding) => finding.evidence)
             .map(({ reference: id }) => `https://doi.org/${clinical.reference(id).doi}`)
         : null;
-    const tractsDrawn = current.explorer === 'diffusion' || current.keepTracts;
     return {
       ...current,
+      atlasBorders: isIndependentTractReference(current) ? null : current.atlasBorders,
       deficit,
       // Each paint is cited only while drawn: not while a masthead choice lifts it, a disorder only
       // on its atlas, the layers only once their file arrives.
@@ -243,7 +290,8 @@
       disorderShown:
         current.paintLifted || current.atlas !== DISORDER_ATLAS ? null : current.disorderShown,
       layers: paintedLayerSources(current, corticalLayers.data),
-      tracts: tractsDrawn ? tractCatalog(current.referenceAnatomy).source : null,
+      tracts: drawnTracts?.source ?? null,
+      hcpTracts: drawnTracts?.id === 'mni152-hcp1065',
       strokeCases: strokeCases.chosen.length > 0,
       visualFieldMap: visualFieldMapOpen(current),
       bodyMap: bodyMapOpen(current),
@@ -272,6 +320,8 @@
   themeChoice={app.theme.choice}
   {singleKeys}
   ready={modelUsable(status)}
+  {snapshotReady}
+  {savingImage}
   fullscreen={isFullscreen()}
   provenanceReady={world !== null}
   settingsDisabled={app.failure !== undefined}
@@ -284,7 +334,7 @@
     singleKeys = on;
   }}
   {onFullscreen}
-  {onSnapshot}
+  onSnapshot={saveImage}
   {onCopyImage}
   {currentLink}
   {currentEmbedCode}
@@ -319,6 +369,7 @@
         colourings={{
           // The stage key reads it so too (StageRegion.svelte).
           networks: model.manifest.networks as PaletteSources['networks'],
+          networks17: model.manifest.networks_17,
           cabNp: model.cabNp,
           territories: model.manifest.arterial_territories,
           striatal: model.manifest.striatal_networks,
@@ -338,7 +389,9 @@
         onAtlas={(id) => anatomy.chooseLayer(() => excursions.chooseAtlas(id))}
         onAtlasIntent={() => prefetchOtherAtlas(model)}
         onSurfaceColor={(colour) =>
-          anatomy.chooseLayer(() => excursions.chooseSurfaceColor(colour))}
+          anatomy.chooseLayer(() =>
+            excursions.chooseSurfaceColor(colour, anatomy.rememberInternalColour),
+          )}
         onDetail={(id) => anatomy.chooseLayer(() => commands.chooseDetail(id))}
         onAnatomy={world.links.switchAnatomy}
         {touring}

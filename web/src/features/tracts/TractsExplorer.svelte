@@ -49,6 +49,7 @@
     anatomy,
     lang,
     active,
+    listVisible = true,
     cortexOpacity,
     onCortexOpacity,
     keep,
@@ -67,6 +68,8 @@
     lang: Language;
     /** The Tracts tab is the one open. The first opening loads the reference dataset. */
     active: boolean;
+    /** A region detail can cover the list while Tracts remains the active tab. */
+    listVisible?: boolean;
     /** The global cortex opacity, which the opacity slider sets on the tracts' own anatomy. */
     cortexOpacity: number;
     onCortexOpacity: (value: number) => void;
@@ -110,10 +113,12 @@
   let root = $state<HTMLElement>();
   let searchInput = $state<HTMLInputElement>();
   let retryButton = $state<HTMLButtonElement>();
+  let listBody: HTMLDivElement;
+  let revealQuery = false;
   let query = $state('');
   let busy = $state(false);
   let failure = $state<{ error: unknown } | null>(null);
-  let failedLoad = $state<(() => Promise<void>) | null>(null);
+  let failedLoad = $state<(() => Promise<unknown>) | null>(null);
   /** Keys asked for whose bundle is still downloading. */
   const pending = new SvelteSet<string>();
   let outlineOpacity = $state<number | null>(null);
@@ -191,12 +196,17 @@
   }
 
   /** One load at a time; a refused one does nothing. Resolves whether the load succeeded. */
-  async function load(action: () => Promise<void>): Promise<boolean> {
+  async function load(
+    action: () => Promise<void>,
+    repeat?: () => Promise<unknown>,
+    returnAfterRetry?: HTMLElement,
+  ): Promise<boolean> {
     if (runner.busy) return false;
     const focused =
       root?.contains(document.activeElement) && document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
+    const restoreTo = focused === retryButton && returnAfterRetry ? returnAfterRetry : focused;
     running = runner.run(action, {
       onStart() {
         busy = true;
@@ -205,7 +215,7 @@
       },
       onError(error) {
         failure = { error };
-        failedLoad = action;
+        failedLoad = repeat ?? (() => load(action));
       },
       onSettled() {
         busy = false;
@@ -214,7 +224,15 @@
     });
     const ok = await running;
     await tick();
-    restoreFocus(focused);
+    restoreFocus(restoreTo);
+    if (
+      ok &&
+      returnAfterRetry &&
+      restoreTo === returnAfterRetry &&
+      document.activeElement === returnAfterRetry
+    ) {
+      returnAfterRetry.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
     return ok;
   }
 
@@ -231,29 +249,96 @@
     refresh();
   }
 
-  function toggle(id: string, wanted: boolean) {
+  function toggle(id: string, wanted: boolean, opener: HTMLInputElement) {
     onTick();
     if (tracts.hasBundle(id)) {
       control(() => tracts.setVisible(id, wanted));
       return;
     }
     // Only a checked key can ask for a bundle that is not loaded yet.
-    pending.add(id);
-    const name = catalog.bundles.find((bundle) => bundle.id === id)!.name[lang];
-    void load(() => tracts.loadBundle(id)).then((ok) => {
-      pending.delete(id);
-      if (ok && !destroyed) announce(text.loaded(name));
-    });
+    void loadSide(id, opener);
+  }
+
+  let rowRequest = 0;
+  $effect(() => {
+    if (!active || !listVisible) rowRequest++;
+  });
+
+  function exposeRetry(opener: HTMLElement) {
+    const focus = document.activeElement;
+    if (!retryButton || (focus !== opener && focus !== retryButton && focus !== document.body))
+      return;
+    retryButton.focus({ preventScroll: true });
+    listBody.scrollTop = Math.max(
+      0,
+      retryButton.offsetTop + retryButton.offsetHeight - listBody.clientHeight,
+    );
+  }
+
+  async function loadSide(id: string, opener: HTMLInputElement) {
+    const request = ++rowRequest;
+    const ok = await load(
+      async () => {
+        pending.add(id);
+        try {
+          await tracts.loadBundle(id);
+        } finally {
+          pending.delete(id);
+        }
+      },
+      () => loadSide(id, opener),
+      opener,
+    );
+    if (destroyed || !active || !listVisible || request !== rowRequest || !takesFocus(opener))
+      return;
+    if (ok) {
+      const name = catalog.bundles.find((bundle) => bundle.id === id)!.name[lang];
+      announce(text.loaded(name));
+    } else exposeRetry(opener);
   }
 
   /** A tract's profile opens with the tract drawn, beside what is already ticked. */
-  function openRow(key: string) {
+  async function openRow(key: string, opener: HTMLButtonElement) {
+    const request = ++rowRequest;
+    const subject = anatomy;
+    const stillHere = () =>
+      !destroyed &&
+      active &&
+      listVisible &&
+      subject === anatomy &&
+      request === rowRequest &&
+      takesFocus(opener);
     const members = rows.find((row) => row.key === key)!.members.map(({ bundle }) => bundle.id);
-    if (members.some((id) => !loaded.get(id)?.visible)) {
-      const drawn = snapshot.filter((bundle) => bundle.visible).map((bundle) => bundle.catalogId);
-      void showTracts([...new Set([...drawn, ...members])]);
+    const missing = members.filter((id) => !loaded.get(id)?.visible);
+    if (missing.length) {
+      const startedFrom = document.activeElement;
+      const originalQuery = query;
+      const ok = await load(
+        async () => {
+          for (const id of missing) pending.add(id);
+          try {
+            for (const id of missing) await tracts.loadBundle(id);
+          } finally {
+            for (const id of missing) pending.delete(id);
+          }
+        },
+        () => openRow(key, opener),
+        opener,
+      );
+      if (!ok) {
+        if (stillHere()) exposeRetry(opener);
+        return;
+      }
+      const focus = document.activeElement;
+      if (
+        query !== originalQuery ||
+        (focus !== startedFrom && focus !== opener && focus !== document.body)
+      )
+        return;
     }
-    onOpenTract!(key);
+    if (!stillHere()) return;
+    opener.focus({ preventScroll: true });
+    onOpenTract?.(key);
   }
 
   /**
@@ -280,7 +365,7 @@
 
   async function retry() {
     if (updated) await reloadWithoutStoredModels();
-    else await load(failedLoad!);
+    else await failedLoad!();
   }
 
   /** The count, or what was not found and why; then the other tabs that find the words. */
@@ -294,6 +379,7 @@
   }
 
   function clearSearch() {
+    revealQuery = false;
     query = '';
     results.reset();
     searchInput?.focus();
@@ -327,15 +413,34 @@
     announce(text.exported);
   }
 
-  /** Filters the list by words carried from another tab's search. */
+  /** The field stays pinned while the list scrolls. Bring the first match back into its own scrollport. */
+  function revealResult() {
+    if (!revealQuery || !listBody?.checkVisibility()) return;
+    revealQuery = false;
+    const first = listBody.querySelector(
+      '.group:not([hidden]) .bundle:not([hidden]), .empty-title',
+    );
+    if (!first) return;
+    const row = first.getBoundingClientRect();
+    const frame = listBody.getBoundingClientRect();
+    if (row.top >= frame.top && row.bottom <= frame.bottom) return;
+    const heading = first.closest('.group')?.querySelector('h4')?.getBoundingClientRect();
+    const start = heading && row.bottom - heading.top <= frame.height ? heading.top : row.top;
+    listBody.scrollTop += start - frame.top;
+  }
+
+  /** Filters by words from this field or another tab. A hidden list reveals the result when it opens. */
   export function search(words: string) {
     query = words;
+    revealQuery = Boolean(words.trim());
     say();
+    void tick().then(revealResult);
   }
 
   /** Moves focus to the search field (the global `/` key). */
   export function focusSearch() {
     searchInput?.focus();
+    revealResult();
   }
 
   const fraction = (value: number) => percent(value, lang);
@@ -369,10 +474,7 @@
         spellcheck="false"
         aria-controls="native-tract-bundles"
         value={query}
-        oninput={(event) => {
-          query = event.currentTarget.value;
-          say();
-        }}
+        oninput={(event) => search(event.currentTarget.value)}
         onkeydown={(event) => {
           if (event.key === 'Escape' && query !== '') {
             event.preventDefault();
@@ -406,18 +508,22 @@
     </div>
   </div>
 
-  <div class="body">
+  <div class="body" bind:this={listBody}>
     <h3 class="visually-hidden">{dataset.dataset}</h3>
     <div class="status" class:idle={failure} class:visually-hidden={ready && !busy && !failure}>
       <StatusLine text={statusText} />
     </div>
-    {#if failure && errorCode}
-      <p class="status alert" role="alert">{diffusionError(lang, errorCode)}</p>
-    {/if}
-    {#if showRetry}
-      <button bind:this={retryButton} type="button" class="retry" onclick={retry}>
-        {updated ? t(lang, 'errors').reload : text.tryAgain}
-      </button>
+    {#if failure}
+      <div class="recovery">
+        {#if errorCode}
+          <p class="status alert" role="alert">{diffusionError(lang, errorCode)}</p>
+        {/if}
+        {#if showRetry}
+          <button bind:this={retryButton} type="button" class="retry" onclick={retry}>
+            {updated ? t(lang, 'errors').reload : text.tryAgain}
+          </button>
+        {/if}
+      </div>
     {/if}
 
     <fieldset disabled={busy || !ready}>
@@ -651,6 +757,22 @@
     }
     .retry {
       margin: var(--space-2) var(--panel-inset) 0;
+    }
+    @media (max-height: 480px) and (orientation: landscape) {
+      .recovery {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+        padding: var(--space-1) var(--panel-inset);
+      }
+      .recovery .alert {
+        padding: 0;
+      }
+      .recovery .retry {
+        flex: none;
+        margin: 0;
+      }
     }
     fieldset {
       min-width: 0;

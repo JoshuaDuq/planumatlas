@@ -21,6 +21,7 @@ import type { BufferGeometry, Material, WebGLProgramParametersWithUniforms } fro
 import { arterial_territories, networks } from '../../../../test/fixtures/cdmd-manifest.json';
 import { SULC_RAMP, sulcExtent } from '../../core/catalog/sulcal-depth.ts';
 import type { Region, Rgb } from '../../types/index.ts';
+import { attachNetworks17 } from '../model/networks-17.ts';
 import { createAnatomicalMaterial } from './materials.ts';
 import type { AnatomicalUserData, SurfacePalettes } from './materials.ts';
 import { networkPalette, paletteTexture } from './network-colors.ts';
@@ -178,6 +179,7 @@ for (const mode of ['network', 'territory'] as const) {
         network: networkPalette(networks as never),
         territory: paletteTexture(TERRITORY_COLORS),
         thickness: null,
+        network17: null,
         bodyMap: null,
       };
       const geometry = cortex();
@@ -202,6 +204,72 @@ for (const mode of ['network', 'territory'] as const) {
     },
   );
 }
+
+test(
+  'the 17 networks’ bytes draw every pixel the per-vertex network attribute draws, and nothing while they are off',
+  { timeout: SHADER_COMPILE_TIMEOUT_MS },
+  () => {
+    const geometry = cortex();
+    const indices = geometry.getAttribute('_network').array as Uint8Array;
+    const region = {
+      id: 'r',
+      kind: 'cortex',
+      atlas: 'a',
+      vertex_count: indices.length,
+    } as Region;
+    // One palette for both routes: the seven published colours, by the same indices.
+    const palette = networkPalette(networks as never);
+    const none = {
+      network: null,
+      territory: null,
+      thickness: null,
+      network17: null,
+      bodyMap: null,
+    };
+    const dressed = (palettes: SurfacePalettes) => {
+      const mesh = new Mesh(
+        geometry,
+        new MeshStandardMaterial({ color: '#8a7f78', roughness: 0.6, side: DoubleSide }),
+      );
+      mesh.userData['region_id'] = region.id;
+      const material = createAnatomicalMaterial(
+        mesh,
+        region,
+        appearance,
+        null,
+        undefined,
+        palettes,
+      );
+      (material.userData as AnatomicalUserData).tissueVariation.value = 0;
+      return Object.assign(mesh, { material });
+    };
+    const byAttribute = dressed({ ...none, network: palette });
+    (byAttribute.material.userData as AnatomicalUserData).networkMix!.value = 1;
+    const byBytes = dressed({ ...none, network17: palette });
+    attachNetworks17({ meshes: [byBytes as never] }, indices, [region], 'a', 255);
+    (byBytes.material.userData as AnatomicalUserData).network17Mix!.value = 1;
+
+    const carried = draw(geometry, byAttribute.material);
+    // Bit for bit: a byte read by vertex index looks up the colour the attribute's index looked up.
+    expect(largestDifference(draw(geometry, byBytes.material), carried)).toBe(0);
+    expect(distinctColours(carried)).toBeGreaterThan(100);
+
+    // Off, or before its bytes are in, the slot draws nothing: the surface is the one without it.
+    const plain = draw(geometry, dressed(none).material);
+    const off = dressed({ ...none, network17: palette });
+    attachNetworks17({ meshes: [off as never] }, indices, [region], 'a', 255);
+    expect(largestDifference(draw(geometry, off.material), plain)).toBe(0);
+    const waiting = dressed({ ...none, network17: palette });
+    (waiting.material.userData as AnatomicalUserData).network17Mix!.value = 1;
+    expect(largestDifference(draw(geometry, waiting.material), plain)).toBe(0);
+    // And the seven's colouring is drawn the same beside the slot as without it.
+    const both = dressed({ ...none, network: palette, network17: palette });
+    (both.material.userData as AnatomicalUserData).networkMix!.value = 1;
+    expect(largestDifference(draw(geometry, both.material), carried)).toBe(0);
+    palette.dispose();
+    geometry.dispose();
+  },
+);
 
 /** A flat patch whose every vertex lies `depth` mm from its hemisphere's mean, as the build encodes it. */
 function patchAt(depth: number): BufferGeometry {

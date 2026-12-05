@@ -170,3 +170,57 @@ jobs:
             fi
             sleep 20
           done
+
+  # Tells the search engines that share IndexNow (Bing, Yandex, Seznam, Naver) which pages changed
+  # since the last deploy that succeeded, so they recrawl them without waiting for the sitemap. A
+  # push whose run a newer push cancelled is counted by the next one. A page's source is
+  # web/index.html for the site and docs/<page>.md for the methods. A manual run submits every page.
+  # The key is public: public/<key>.txt is how IndexNow checks the site holds it.
+  indexnow:
+    needs: [deploy, live-check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    steps:
+      - name: Submit the changed pages to IndexNow
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE: ${{ needs.deploy.outputs.page_url }}
+          KEY: 16e67325c25cb4bd388248389bd39047
+        run: |
+          site="${SITE%/}"
+          pages=$({ curl -fsS "$site/sitemap.xml?deploy=$GITHUB_RUN_ID"
+                    curl -fsS "$site/docs/sitemap.xml?deploy=$GITHUB_RUN_ID"; } \
+                  | grep -o '<loc>[^<]*</loc>' | sed 's/<[^>]*>//g')
+          test -n "$pages" || { echo "::error::No URLs in the sitemaps"; exit 1; }
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            base=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml/runs?branch=main&status=success&per_page=1" \
+              --jq '.workflow_runs[0].head_sha // empty')
+            test -n "$base" || { echo "::error::No successful deploy to compare with"; exit 1; }
+            git init -q repo
+            git -C repo fetch -q --depth=1 --filter=blob:none \
+              "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$base" "$GITHUB_SHA"
+            changed=$(git -C repo diff --no-renames --name-only "$base" "$GITHUB_SHA")
+            # The Sphinx configuration and templates are part of every methods page's source.
+            if grep -qE '^docs/(conf\.py|_templates/)' <<<"$changed"; then
+              changed+=$'\n'$(sed -n "s#^$site/\(docs/.*\)\.html\$#\1.md#p" <<<"$pages")
+            fi
+            pages=$(while read -r url; do
+              path="${url#"$site/"}"
+              source=web/index.html
+              [[ -n "$path" ]] && source="${path%.html}.md"
+              if grep -qxF "$source" <<<"$changed"; then echo "$url"; fi
+            done <<<"$pages")
+          fi
+          if [[ -z "$pages" ]]; then
+            echo "No page changed" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          jq -Rn --arg host "${site#https://}" --arg key "$KEY" --arg location "$site/$KEY.txt" \
+            '{host: $host, key: $key, keyLocation: $location, urlList: [inputs]}' <<<"$pages" \
+            | curl -fsS --fail-with-body -X POST https://api.indexnow.org/indexnow \
+                -H 'Content-Type: application/json; charset=utf-8' --data-binary @-
+          echo "Submitted to IndexNow:" >> "$GITHUB_STEP_SUMMARY"
+          sed 's/^/- /' <<<"$pages" >> "$GITHUB_STEP_SUMMARY"

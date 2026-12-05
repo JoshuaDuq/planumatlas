@@ -87,6 +87,14 @@ export function createLessons({
   // The scene before the open lesson, put back when the reader leaves it. Null for a lesson a link
   // opened on its landmark: that scene is the link's own.
   let beforeLesson: ReaderState | null = null;
+  // A shared link can be the lesson's own scene. While a new landmark loads, Back can still
+  // restore the one the reader actually saw, including the atlas under its selection.
+  let pendingStep: {
+    before: ReaderState;
+    routeOpacity: number | null;
+    current: () => boolean;
+    catalogue?: { held: ReaderState | null; changed: boolean };
+  } | null = null;
   // A step of the open lesson said what it changed, so leaving it says the scene came back.
   let changesSaid = false;
   // The cortex opacity the whole route found, given back when the reader steps on to a landmark.
@@ -151,6 +159,8 @@ export function createLessons({
     if (!(await commands.revealRegions(landmarks, current))) return false;
     const cord = circuit.steps.some((step) => model.regions.get(step.region)?.atlas === 'pam50');
     if (cord && !(await commands.showSpinalCord(true, current))) return false;
+    // Keep the visual-field dot on screen until the whole route is ready to be framed.
+    endMapStage();
     model.select(null);
     model.clearIsolation();
     model.setHemisphere('both');
@@ -241,12 +251,46 @@ export function createLessons({
   }
 
   /** The scene a lesson opens over, unless one is already open and holds it. Focus ends with it. */
-  function rememberBeforeLesson() {
+  function rememberBeforeLesson(scene?: ReaderState) {
     if (!lesson.state.circuit && !lesson.state.map) {
-      beforeLesson = reader.capture();
+      beforeLesson = scene ?? reader.capture();
       changesSaid = false;
     }
     if (model.settings.focused) model.setFocused(false);
+  }
+
+  /** Keep changes the reader made on stage while the next landmark's layers were loading. */
+  function interruptedScene() {
+    if (!pendingStep?.current()) return null;
+    const { before, routeOpacity, catalogue } = pendingStep;
+    const visible = { ...reader.capture() };
+    // A partially applied layer switch can already have cleared its old selection.
+    if (
+      !visible.selectedRegion &&
+      (visible.atlas !== before.atlas || visible.detail !== before.detail)
+    ) {
+      Object.assign(visible, {
+        atlas: before.atlas,
+        detail: before.detail,
+        selectedRegion: before.selectedRegion,
+        isolatedRegion: before.isolatedRegion,
+        surfaceColor: before.surfaceColor,
+        atlasBorders: before.atlasBorders,
+      });
+    }
+    if (routeOpacity !== null && visible.cortexOpacity === routeOpacity)
+      visible.cortexOpacity = before.cortexOpacity;
+    // Opening the whole route releases Focus and turns the cut off before it loads either layer.
+    if (catalogue && visible.cut === 'off' && before.cut !== 'off') {
+      visible.cut = before.cut;
+      visible.cutOffset = before.cutOffset;
+      visible.cutReverse = before.cutReverse;
+      visible.cutTilt = before.cutTilt;
+      visible.cutAzimuth = before.cutAzimuth;
+    }
+    if (catalogue && visible.selectedRegion === before.selectedRegion && !visible.focused)
+      visible.focused = before.focused;
+    return visible;
   }
 
   /**
@@ -256,7 +300,9 @@ export function createLessons({
   async function leave() {
     const open = lesson.state.circuit || lesson.state.map;
     if (!open || session.state.explorer !== 'circuits') return;
-    const before = beforeLesson;
+    const before = beforeLesson ?? interruptedScene();
+    if (before && !beforeLesson) before.focused = false;
+    pendingStep = null;
     const said = changesSaid;
     beforeLesson = null;
     changesSaid = false;
@@ -287,7 +333,7 @@ export function createLessons({
   }
 
   /** The prepared plane of the lesson's open landmark, centred on this individual's own landmark. */
-  async function openLessonMri() {
+  async function openLessonMri(signal?: AbortSignal) {
     const { circuit, step: index, route } = lesson.state;
     if (route) throw new Error('The whole route has no one landmark to open in the MRI.');
     const current = commands.begin();
@@ -296,14 +342,15 @@ export function createLessons({
       const shown = lesson.state;
       return (
         current() &&
+        !signal?.aborted &&
         session.state.explorer === 'circuits' &&
         shown.circuit === circuit &&
         shown.step === index
       );
     };
-    await openLandmark(step, current);
+    await openLandmark(step, canOpen);
     if (!canOpen()) return;
-    await commands.prepareCut(current);
+    await commands.prepareCut(canOpen);
     if (!canOpen()) return;
     await prepareCircuitMri(model, sections, step);
     if (!canOpen()) return;
@@ -375,15 +422,25 @@ export function createLessons({
     async openCircuit(id: string) {
       const current = commands.begin();
       const circuit = circuits.get(id);
-      endMapStage();
-      rememberBeforeLesson();
-      shell.showDetail();
-      if (!(await showRoute(circuit, current))) return;
-      lesson.start(id);
-      lesson.showRoute();
-      render();
-      // The route cleared a selection before the lesson began, which returned the panel to the list.
-      shell.showDetail();
+      const transfer = {
+        before: reader.capture(),
+        routeOpacity: beforeRoute,
+        current,
+        catalogue: { held: beforeLesson, changed: changesSaid },
+      };
+      pendingStep = transfer;
+      try {
+        rememberBeforeLesson(transfer.before);
+        shell.showDetail();
+        if (!(await showRoute(circuit, current))) return;
+        lesson.start(id);
+        lesson.showRoute();
+        render();
+        // Clearing an old selection can return the panel to the list while the route loads.
+        shell.showDetail();
+      } finally {
+        if (pendingStep === transfer) pendingStep = null;
+      }
     },
 
     /** The visual-field map opens over the scene it found, on the hemisphere that represents the dot. */
@@ -444,17 +501,51 @@ export function createLessons({
       const { circuit } = lesson.state;
       const step = circuits.get(circuit!).steps[index];
       if (!step) throw new RangeError(`Invalid landmark index: ${index}`);
-      if (!(await stepTo(step, current))) return;
-      lesson.go(index);
-      render();
-      if (session.state.explorer === 'circuits') shell.showDetail();
+      const transfer = { before: reader.capture(), routeOpacity: beforeRoute, current };
+      pendingStep = transfer;
+      try {
+        if (!(await stepTo(step, current)) || !current() || lesson.state.circuit !== circuit)
+          return;
+        lesson.go(index);
+        render();
+        if (session.state.explorer === 'circuits') shell.showDetail();
+      } catch (error) {
+        if (current()) throw error;
+      } finally {
+        if (pendingStep === transfer) pendingStep = null;
+      }
+    },
+
+    cancelStep() {
+      const before = interruptedScene();
+      if (!before || !pendingStep) return;
+      const { routeOpacity, catalogue } = pendingStep;
+      pendingStep = null;
+      beforeRoute = routeOpacity;
+      if (catalogue) {
+        beforeLesson = catalogue.held;
+        changesSaid = catalogue.changed;
+      }
+      const current = commands.begin();
+      return reader.apply(before, current).then((failures) => {
+        if (current() && failures.length)
+          commands.fail('restore', new AggregateError(failures.map(({ error }) => error)));
+      });
     },
 
     /**
      * The Linked MRI. A region's own button (`atRegion`) centres it on that region; under a lesson,
      * on the lesson's landmark, in the plane the lesson authored (app.js:1406-1411).
      */
-    async openLinkedMri({ atRegion = false, instant = false } = {}) {
+    async openLinkedMri({
+      atRegion = false,
+      instant = false,
+      signal,
+    }: {
+      atRegion?: boolean;
+      instant?: boolean;
+      signal?: AbortSignal;
+    } = {}) {
       if (atRegion && lessonLandmark()) {
         openMriPanel();
         return;
@@ -470,7 +561,7 @@ export function createLessons({
         }
       }
       await sections.load();
-      mri.show({ instant });
+      if (!signal?.aborted) mri.show({ instant });
     },
   };
 }

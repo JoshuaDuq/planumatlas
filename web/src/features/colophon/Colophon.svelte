@@ -62,18 +62,20 @@
     </span>
   {/if}
   <span class="region-count">{regionCount}</span>
-  <FeedbackMenu {lang} />
-  {#if onprovenance}
-    <button
-      bind:this={provenance}
-      type="button"
-      class="colophon-action provenance-opener"
-      aria-haspopup="dialog"
-      onclick={onprovenance}
-    >
-      {t(lang, 'footer').provenance}
-    </button>
-  {/if}
+  <div class="colophon-actions">
+    <FeedbackMenu {lang} />
+    {#if onprovenance}
+      <button
+        bind:this={provenance}
+        type="button"
+        class="colophon-action provenance-opener"
+        aria-haspopup="dialog"
+        onclick={onprovenance}
+      >
+        {t(lang, 'footer').provenance}
+      </button>
+    {/if}
+  </div>
 </footer>
 
 <style>
@@ -85,11 +87,13 @@
       z-index: 40;
       grid-column: 1 / -1;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: var(--space-4);
+      justify-content: flex-end;
+      gap: 0 var(--space-4);
       /* Starts on the panel's column and ends on the stage gutter, as the masthead does. */
       padding: 0 var(--stage-gutter) 0 var(--panel-inset);
-      border-top: 1px solid var(--border-subtle);
+      box-shadow: inset 0 1px var(--border-subtle);
       background: var(--surface-base);
       font-size: var(--text-caption);
       line-height: var(--lh-caption);
@@ -145,7 +149,7 @@
     .reset-display {
       flex: none;
       align-self: stretch;
-      min-height: 24px;
+      min-height: var(--control-height);
       margin: 0;
       padding: 0;
       border: 0;
@@ -167,7 +171,7 @@
       flex: none;
       display: inline-flex;
       align-items: center;
-      min-height: 24px;
+      min-height: var(--control-height);
       padding: 0 var(--space-2);
       border-radius: var(--radius-control);
       background: none;
@@ -182,9 +186,12 @@
         color var(--ui-transition) var(--ease-ui),
         transform var(--press-transition) var(--ease-ui);
     }
-    /* Feedback sits between the count and Provenance, which takes up its left padding. */
-    .colophon :global(.colophon-action:not(.provenance-opener)) {
-      margin-right: calc(-1 * var(--space-4) + var(--space-1));
+    /* Keep the two destinations together when larger text needs a second line. */
+    .colophon-actions {
+      display: flex;
+      flex: none;
+      align-items: center;
+      gap: var(--space-1);
     }
     /* The words, not the ground, end on the stage gutter. */
     .provenance-opener {
@@ -192,13 +199,6 @@
     }
     .colophon :global(.colophon-action:active:not(:focus-visible)) {
       transform: scale(var(--press-scale));
-    }
-    /* A coarse pointer needs the project's 44px target at any width: the bar grows and the button fills it (deviations/h4-coarse-target.md). */
-    @media (pointer: coarse) {
-      .colophon :global(.colophon-action) {
-        /* The bar is 44px here (app/layout.css), and the button fills it. */
-        align-self: stretch;
-      }
     }
     @media (hover: hover) and (pointer: fine) {
       .colophon :global(.colophon-action:hover) {
@@ -220,6 +220,9 @@
       }
     }
     @media (forced-colors: active) {
+      .colophon {
+        border-top: 1px solid CanvasText;
+      }
       .reset-display {
         color: LinkText;
         text-decoration: underline;

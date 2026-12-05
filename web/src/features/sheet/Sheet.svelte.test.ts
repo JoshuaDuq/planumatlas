@@ -813,6 +813,19 @@ describe('entering and leaving the shell', () => {
     expect(announced()).toBe(spoken);
   });
 
+  test('FIG-6 a stage that changes height without a window resize re-measures the rest and reports it', async () => {
+    const { recorded } = await mount();
+    await userEvent.click(handle());
+    await rested();
+    const before = span();
+    const style = document.head.appendChild(document.createElement('style'));
+    style.dataset.test = '';
+    style.textContent = '#viewport { height: 400px; }';
+    await vi.waitFor(() => expect(span()).toBe(200));
+    expect(before).not.toBe(200);
+    expect(lastInsets(recorded).insets.bottom).toBe(200);
+  });
+
   test('leaving the shell from a full sheet lets the stage have its dock back', async () => {
     const { stage } = await mount();
     await userEvent.click(handle());

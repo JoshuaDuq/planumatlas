@@ -157,6 +157,20 @@ describe('the whole route', () => {
     expect(title().textContent).toBe(world.circuits.get('vision').name.fr);
     await expect.element(start('fr')).toBeVisible();
   });
+
+  test('with Exploded view on, the note sends the reader to the list instead of the picture', async () => {
+    mount();
+    await openRoute('vision');
+    const note = () => document.querySelector('.circuit-note')!.textContent;
+    const copy = t('en', 'circuits');
+    expect(note()).toBe(copy.routeNote);
+    world.engine.model.setExploded(true);
+    flushSync();
+    expect(note()).toBe(copy.explodedRouteNote);
+    world.engine.model.setExploded(false);
+    flushSync();
+    expect(note()).toBe(copy.routeNote);
+  });
 });
 
 describe('the list', () => {
@@ -663,6 +677,22 @@ describe('the landmark sequence', () => {
     },
   );
 
+  test('CITE-FR-1 · in French a source’s title and citation are marked English; the new-tab hint is not', async () => {
+    mount('fr');
+    await open('vision');
+    await userEvent.click(summary(t('fr', 'circuits').evidence));
+    const sources = [...document.querySelectorAll<HTMLElement>('.source')];
+    const references = world.circuits.get('vision').references.map(world.explorer.reference);
+    expect(sources).toHaveLength(references.length);
+    for (const [index, source] of sources.entries()) {
+      const english = [...source.querySelectorAll('[lang="en"]')].map((node) => node.textContent);
+      expect(english).toEqual([references[index]!.title, references[index]!.citation]);
+      expect(
+        source.querySelector('a > .visually-hidden')!.closest('[lang]')!.getAttribute('lang'),
+      ).toBe('fr');
+    }
+  });
+
   test('a note the reader opened stays open as the lesson moves on, and closes with the next lesson', async () => {
     mount();
     await open('vision');
@@ -905,6 +935,28 @@ describe('a run in flight', () => {
     world.hold.open = null;
   });
 
+  test('CIRCUIT-4 · opening the whole route, and its failure, name the route, from the list or from Previous', async () => {
+    mount();
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const gate = deferred();
+    // The route draws its landmarks together, not through a landmark's download.
+    const reveal = vi.spyOn(world.commands, 'revealRegions').mockImplementation(async () => {
+      await gate.promise;
+      return true;
+    });
+    const opening = world.explorer.openCircuit('vision');
+    await expect.poll(() => status().textContent).toBe('Opening the whole route…');
+    gate.reject(new Error('geometry'));
+    await opening;
+    await expect.poll(() => status().textContent).toBe('Could not open the whole route.');
+    reveal.mockRestore();
+    await open('vision');
+    vi.spyOn(world.commands, 'revealRegions').mockRejectedValueOnce(new Error('geometry'));
+    await userEvent.click(control('previous'));
+    await expect.poll(() => status().textContent).toBe('Could not open the whole route.');
+    error.mockRestore();
+  });
+
   test('the status line is in the page, empty and taking no room, before it has anything to say', () => {
     mount();
     const line = status();
@@ -978,7 +1030,7 @@ describe('the linked MRI', () => {
     const gate = deferred();
     world.mri.openPreparedPlane.mockImplementationOnce(() => gate.promise);
     const first = world.explorer.openMri();
-    await expect.poll(() => status().textContent).toBe('Opening landmark…');
+    await expect.poll(() => status().textContent).toBe('Opening linked MRI…');
     expect(control('next').getAttribute('aria-disabled')).toBe('true');
     expect(await world.explorer.openMri()).toBe(false);
     gate.resolve();
@@ -995,6 +1047,21 @@ describe('the linked MRI', () => {
     expect(status().textContent).toBe('Could not open the linked MRI.');
     expect(status().dataset.error).toBe('true');
     error.mockRestore();
+  });
+
+  test.each([
+    ['map', 'openMap', 'Opening the visual field map…'],
+    ['bodyMap', 'openBodyMap', 'Opening the body map…'],
+  ] as const)('the %s says what it is opening, not a landmark', async (map, entry, text) => {
+    mount();
+    await open('vision');
+    const gate = deferred();
+    vi.spyOn(world.explorer[map], 'openMap').mockImplementationOnce(() => gate.promise);
+    const opened = world.explorer[entry]();
+    await expect.poll(() => status().textContent).toBe(text);
+    gate.resolve();
+    expect(await opened).toBe(true);
+    expect(status().textContent).toBe('');
   });
 });
 
@@ -1080,6 +1147,9 @@ describe('accessibility', () => {
       world.session.setExplorer('circuits');
       flushSync();
       await userEvent.click(summary('Clinical context'));
+      await userEvent.click(summary('Sources'));
+      // Its source titles, which stand alone, not the DOI links inside a correction.
+      check('.source > a');
       await wander();
       check('.circuit-step');
       check('summary');

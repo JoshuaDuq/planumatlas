@@ -115,7 +115,10 @@ function claimPixels(material: CapMaterial, stencilled: boolean): void {
   });
 }
 
-/** A sphere around the vertices actually drawn, so a spare buffer tail is not part of it. */
+/**
+ * A box and sphere around the vertices actually drawn, so a spare buffer tail is not part of them.
+ * Raycasts test the box first, so one cached at the old plane would hide the face from picking.
+ */
 function boundDrawn(geometry: BufferGeometry, vertexCount: number): void {
   const array = geometry.getAttribute('position')!.array;
   let minX = Infinity,
@@ -135,6 +138,9 @@ function boundDrawn(geometry: BufferGeometry, vertexCount: number): void {
     if (y > maxY) maxY = y;
     if (z > maxZ) maxZ = z;
   }
+  const box = geometry.boundingBox ?? (geometry.boundingBox = new Box3());
+  box.min.set(minX, minY, minZ);
+  box.max.set(maxX, maxY, maxZ);
   const sphere = geometry.boundingSphere ?? (geometry.boundingSphere = new Sphere());
   sphere.center.set((minX + maxX) / 2, (minY + maxY) / 2, (minZ + maxZ) / 2);
   let radius = 0;

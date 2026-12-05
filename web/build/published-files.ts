@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { transformWithOxc, type Plugin, type ResolvedConfig } from 'vite';
@@ -26,10 +26,14 @@ export interface WorkerVersions {
   base: string;
   files: Record<string, string>;
   gunzipped: Record<string, string>;
+  shell: string[];
 }
 
-/** The map the service worker is built with: every file's version, and the contents' version of each `.gz`. */
-export function workerVersions(published: Published): WorkerVersions {
+/**
+ * The map the service worker is built with: every file's version, the contents' version of each
+ * `.gz`, and the build's own files (`shell`), which it stores at install.
+ */
+export function workerVersions(published: Published, shell: string[]): WorkerVersions {
   return {
     base: ASSET_BASE,
     files: Object.fromEntries(
@@ -40,13 +44,16 @@ export function workerVersions(published: Published): WorkerVersions {
         gunzipped ? [[path, gunzipped.sha256.slice(0, 16)]] : [],
       ),
     ),
+    shell,
   };
 }
 
 /** The head script starts anatomy downloads only, so it needs no diffusion versions. */
 export function headVersions(published: Published): Record<string, string> {
   return Object.fromEntries(
-    Object.entries(workerVersions(published).files).filter(([path]) => path.startsWith('models/')),
+    Object.entries(published)
+      .filter(([path]) => path.startsWith('models/'))
+      .map(([path, { version }]) => [path, version]),
   );
 }
 
@@ -93,10 +100,11 @@ export function publishedAssets(): Plugin {
         .map(({ id }) => `models/${id}/`)
         .filter((prefix) => prefix !== `models/${index.default}/`);
       // No first visit draws tracts, the default anatomy's included, or another atlas's borders,
-      // so those files stay off the entry too.
+      // or reads a coordinate's Julich-Brain probabilities, so those files stay off the entry too.
       const elsewhere = (path: string) =>
         others.some((prefix) => path.startsWith(prefix)) ||
         path.startsWith('diffusion/') ||
+        path.startsWith('models/mni152nlin2009casym/') ||
         /\/borders-[^/]+\.field$/.test(path);
       // The app derives each version from the sha256 (`versionOf`), so neither map carries it.
       const files = Object.fromEntries(
@@ -160,7 +168,13 @@ export function publishedAssets(): Plugin {
         mkdirSync(dirname(target), { recursive: true });
         writeFileSync(target, bytes);
       }
-      writeFileSync(resolve(outDir, 'sw.js'), await serviceWorkerCode(workerVersions(published)));
+      const shell = readdirSync(resolve(outDir, 'assets'))
+        .map((name) => `assets/${name}`)
+        .sort();
+      writeFileSync(
+        resolve(outDir, 'sw.js'),
+        await serviceWorkerCode(workerVersions(published, shell)),
+      );
     },
   };
 }

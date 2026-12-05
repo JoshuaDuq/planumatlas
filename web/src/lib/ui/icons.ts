@@ -84,6 +84,16 @@ export const ICONS = {
     filled: true,
   },
 
+  // A five-point star: the repository's stargazers.
+  star: {
+    shapes: [
+      path(
+        'M12 3.6l2.55 5.2 5.7.83-4.13 4.02.98 5.68L12 16.65l-5.1 2.68.98-5.68L3.75 9.63l5.7-.83Z',
+      ),
+    ],
+    size: 14,
+  },
+
   // The wordmark's left hemisphere (SNAIL subj_1): solid behind a coronal cut, outlined in front.
   brand: {
     shapes: [

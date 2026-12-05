@@ -64,7 +64,9 @@
         {text.profileRun(
           part(member),
           text.streamlines(count, count),
-        )}{#if metrics}{' · '}{lengthSummary(metrics, text, lang)}{/if}
+        )}{#if metrics}{' · '}{metrics.shown
+            ? lengthSummary(metrics, text, lang)
+            : text.noShown}{/if}
       </li>
     {/each}
   </ul>

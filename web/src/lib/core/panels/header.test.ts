@@ -97,6 +97,11 @@ test('Colour groups appearance, the lobes and atlas regions, networks, blood sup
     ],
     'a colouring the build does not publish is not offered',
   );
+  assert.deepEqual(
+    colourGroups({ networks: {}, networks17: {}, cabNp: {} }).at(-1),
+    ['networks', ['network', 'network-17', 'cab-np']],
+    'Yeo’s 17 networks follow the seven, where the build publishes them',
+  );
 });
 
 test('Lobes on an atlas grouped by network names the lobe atlas it switches to', () => {

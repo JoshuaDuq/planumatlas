@@ -132,7 +132,13 @@
   "evidence": "Sources",
   "revised": "Contenu vérifié",
   "loading": "Ouverture du repère…",
-  "mriNote": "Dans l’IRM liée, le réticule marque le centroïde du repère 3D, qui peut se situer hors d’une structure courbe. Les étiquettes IRM peuvent utiliser un autre atlas.",
+  "opening": {
+   "route": "Ouverture du trajet complet…",
+   "mri": "Ouverture de l’IRM liée…",
+   "map": "Ouverture de la carte du champ visuel…",
+   "bodyMap": "Ouverture de la carte du corps…"
+  },
+  "mriNote": "À l’ouverture de l’IRM liée, le réticule se trouve dans le repère, près de son centroïde. Les étiquettes IRM peuvent utiliser un autre atlas.",
   "streamlines": [
    "[\"Alpha\",\"\"] → \"Trajectoires<NNBSP>: Alpha, \"",
    "[\"\",\"Alpha\"] → \"Trajectoires<NNBSP>: , Alpha\""
@@ -159,6 +165,7 @@
    "[\"Alpha\",\"\"] → \"Repère Alpha1<NNBSP>: \"",
    "[\"\",\"Alpha\"] → \"Repère 1<NNBSP>: Alpha\""
   ],
+  "explodedRouteNote": "Les numéros indiquent l’ordre des repères. En vue éclatée, choisissez un repère dans la liste.",
   "openMap": "Explorer la carte du champ visuel",
   "signs": "Excitation et inhibition",
   "sign": {
@@ -424,6 +431,7 @@
   "closeCut": "Fermer la coupe et afficher le cerveau entier",
   "moreControls": "Autres réglages de coupe",
   "openMprTitle": "Ouvrir les coupes IRM liées",
+  "closeMprTitle": "Fermer les coupes IRM liées",
   "statusFull": "Cerveau entier · aucune coupe",
   "statusPreparing": "Préparation de l’anatomie…",
   "statusActive": [
@@ -485,11 +493,11 @@
  },
  "diffusion": {
   "bundlesDrawn": [
-   "[0,1] → \"0 faisceau tracé sur 1\"",
-   "[1,2] → \"1 faisceau tracé sur 2\"",
-   "[2,183] → \"2 faisceaux tracés sur 183\"",
-   "[183,12345] → \"183 faisceaux tracés sur 12345\"",
-   "[12345,0] → \"12345 faisceaux tracés sur 0\""
+   "[0,1] → \"0 faisceau sélectionné sur 1\"",
+   "[1,2] → \"1 faisceau sélectionné sur 2\"",
+   "[2,183] → \"2 faisceaux sélectionnés sur 183\"",
+   "[183,12345] → \"183 faisceaux sélectionnés sur 12345\"",
+   "[12345,0] → \"12345 faisceaux sélectionnés sur 0\""
   ],
   "classes": {
    "association": "Faisceaux d’association",
@@ -503,6 +511,11 @@
   "cortexOpacity": "Opacité du cortex",
   "keepTracts": "Garder les faisceaux sur les autres onglets",
   "mriOpen": "IRM avec faisceaux",
+  "reloadMri": "Rechargez la page, puis rouvrez l’IRM.",
+  "openMriAgain": [
+   "[\"Alpha\"] → \"Sélectionnez de nouveau «<NBSP>Alpha<NBSP>».\"",
+   "[\"\"] → \"Sélectionnez de nouveau «<NBSP><NBSP>».\""
+  ],
   "nativeCanvas": "Cerveau de référence et faisceaux. Glisser ou utiliser les flèches pour tourner, défiler ou appuyer sur plus et moins pour zoomer. Sélectionner les faisceaux dans le panneau.",
   "outlineLimit": "Contour cérébral dérivé de l’IRM, sans étiquettes corticales sur ce contour.",
   "mriHint": "L’IRM liée utilise la même image et trace les faisceaux à moins de 2 mm de chaque coupe<NNBSP>; une coupe tranche les deux couches ensemble.",
@@ -539,7 +552,7 @@
    "[183,12345] → \"183 sur 12<NNBSP>345 trajectoires\"",
    "[12345,0] → \"12<NNBSP>345 sur 0 trajectoires\""
   ],
-  "drawnHeading": "Faisceaux tracés",
+  "drawnHeading": "Faisceaux sélectionnés",
   "drawnMore": [
    "[0] → \"et 0 de plus\"",
    "[1] → \"et 1 de plus\"",
@@ -596,6 +609,7 @@
    "lobe": "Lobes",
    "atlas": "Régions",
    "network": "Réseaux Yeo 7",
+   "network-17": "Réseaux Yeo 17",
    "cab-np": "Réseaux CAB-NP",
    "territory": "Territoires artériels",
    "striatal": "Réseaux striataux",
@@ -627,6 +641,7 @@
    "lobe": "Une couleur par lobe, tel que la liste Anatomie regroupe les régions de cet atlas<NNBSP>; la limite d’un lobe est une convention",
    "atlas": "Couleurs des régions de l’atlas",
    "network": "Réseaux fonctionnels (Yeo 7)",
+   "network-17": "Réseaux fonctionnels (Yeo 17), sur les parcelles de Schaefer<NNBSP>; un second regroupement, et non une subdivision des sept",
    "cab-np": "Réseaux fonctionnels (CAB-NP, 12) sur les aires HCP-MMP",
    "territory": "Territoires artériels typiques, issus de 1<NNBSP>298 patients victimes d’AVC (Liu et al. 2023), recalés sur ce cerveau<NNBSP>; pas ses propres vaisseaux"
   },
@@ -685,6 +700,7 @@
    "[\"Alpha\",\"\",\"Alpha\",\"\"] → \"Alpha<NNBSP>:  · Alpha<NNBSP>: \"",
    "[\"\",\"Alpha\",\"\",\"Alpha\"] → \"<NNBSP>: Alpha · <NNBSP>: Alpha\""
   ],
+  "network17Note": "Un second regroupement des mêmes données, et non une subdivision des 7 réseaux.",
   "thicknessNote": "Mesurée sur cet examen par FreeSurfer. Le cortex très myélinisé, comme le cortex moteur primaire, y paraît plus mince qu’au microscope.",
   "sulcNote": "Profondeur selon FreeSurfer<NNBSP>: le déplacement de chaque point quand la surface est gonflée, vers l’extérieur dans les sillons (rouge), vers l’intérieur sur les crêtes des gyrus (bleu), autour de la moyenne de l’hémisphère.",
   "highlightKey": {
@@ -776,7 +792,7 @@
   ],
   "keyTitle": "Fonctions neuropsychologiques",
   "band": [
-   "[\"Alpha\",\"3.5\"] → \"z<NBSP>Alpha<NBSP>à<NBSP>3.5\"",
+   "[\"Alpha\",\"3.5\"] → \"Alpha<NBSP>≤<NBSP>z<NBSP><<NBSP>3.5\"",
    "[\"\",null] → \"z<NBSP>≥<NBSP>\""
   ],
   "keyScale": [
@@ -837,7 +853,8 @@
    "[\"Alpha\"] → \"Alpha, part non mesurée\"",
    "[\"\"] → \", part non mesurée\""
   ],
-  "noLesionCheck": "Aucune étude lésionnelle des données de déficits de Planum ne vérifie ce domaine."
+  "noLesionCheck": "Aucune étude lésionnelle des données de déficits de Planum ne vérifie ce domaine.",
+  "noParcelsListed": "aucune parcelle indiquée pour cette observation"
  },
  "errors": {
   "updated": "Un fichier du serveur ne correspond plus à cette page<NNBSP>; Planum a probablement été mis à jour. Rechargez la page pour continuer.",
@@ -871,14 +888,17 @@
    "landmark": "Impossible d’afficher ce repère.",
    "mri": "Impossible d’ouvrir l’IRM liée.",
    "comparison": "Impossible de charger la comparaison des atlas.",
-   "overlap": "Impossible de charger le contour du chevauchement.",
+   "overlap": "Impossible de charger le contour du recouvrement.",
    "restore": "Impossible de rétablir la vue précédente.",
    "fullscreen": "Impossible de passer en plein écran.",
    "streamlines": "Impossible d’afficher les trajectoires de ce repère.",
    "map": "Impossible d’ouvrir la carte du champ visuel.",
    "guide": "Impossible de lancer la visite.",
    "snapshotSize": "Impossible d’enregistrer l’image à cette taille<NNBSP>: elle dépasserait ce que cet appareil peut dessiner. Choisissez une taille plus petite ou réduisez la fenêtre.",
-   "bodyMap": "Impossible d’afficher la carte du corps."
+   "bodyMap": "Impossible d’afficher la carte du corps.",
+   "route": "Impossible d’ouvrir le trajet complet.",
+   "provenance": "Impossible d’ouvrir la provenance.",
+   "agreement": "Impossible d’afficher l’accord des segmentations sur l’IRM liée."
   }
  },
  "footer": {
@@ -907,9 +927,12 @@
   "feedbackMessage": "Vos commentaires",
   "feedbackMessageEmpty": "Écrivez vos commentaires avant d’envoyer.",
   "feedbackNote": "Envoyés avec le lien de la vue à l’écran.",
+  "feedbackDevice": "Joindre les détails de l’appareil",
+  "feedbackDeviceNote": "Votre navigateur, votre carte graphique et la taille de la fenêtre. Ils aident à reproduire un problème d’affichage.",
   "feedbackSend": "Envoyer",
   "feedbackSending": "Envoi…",
   "feedbackSent": "Merci, vos commentaires ont été envoyés.",
+  "feedbackDraftKept": "Votre message précédent a été envoyé. Vos modifications restent dans le formulaire.",
   "contact": "Contact",
   "contactNote": "Pour une collaboration ou toute autre demande, écrivez à",
   "contactWrite": "Écrire un courriel",
@@ -1004,6 +1027,7 @@
   "sources": "Sources",
   "references": "Références de cette vue",
   "referencesLoading": "Chargement des références…",
+  "referencesLoaded": "Références chargées.",
   "referencesFailed": "Les références n’ont pas pu être chargées.",
   "referencesRetry": "Réessayer",
   "behind": {
@@ -1300,6 +1324,7 @@
   "copyEmbed": "Copier le code d’intégration",
   "embedCopied": "Code d’intégration copié",
   "embedFailed": "Impossible de copier le code d’intégration",
+  "manualCopy": "Copiez le texte sélectionné avec la commande de copie de votre appareil.",
   "languageSwitch": "Langue",
   "guide": "Utiliser Planum",
   "guideInvitation": "Suivre la visite guidée",
@@ -1333,6 +1358,8 @@
   "group": "Lobe / Système",
   "surfaceArea": "Surface",
   "meanThickness": "Épaisseur moyenne",
+  "thicknessLoading": "Chargement de l’épaisseur…",
+  "thicknessFailed": "Impossible de charger la mesure d’épaisseur.",
   "volume": "Volume",
   "centroid": "Centroïde (RAS de surface)",
   "sourceLabel": "Étiquette source",
@@ -1441,7 +1468,7 @@
   "keyTitle": "Part de la couche IV dans l’épaisseur du cortex",
   "step": [
    "[\"Alpha\",\"\"] → \"Alpha ou plus\"",
-   "[\"\",\"Alpha\"] → \"de  à Alpha\""
+   "[\"\",\"Alpha\"] → \"de  à moins de Alpha\""
   ],
   "keyNote": [
    "[\"Alpha\"] → \"BigBrain, un seul cerveau histologique<NNBSP>; plus foncé, plus grande. undefined n’ont pas six couches ou trop peu de données.\"",
@@ -1543,6 +1570,7 @@
   "reaches": "Ce qu’elle atteint",
   "reachesNote": "Fonctions<NNBSP>: la part du territoire de chaque fonction, du côté de la lésion, comprise dans celle-ci (cartes de cohérence Neurosynth, z ≥ 3). Les barres sont à l’échelle de la plus grande part. Déficits<NNBSP>: constats dont les régions citées sont atteintes.",
   "nothingReached": "Aucune fonction cartographiée ni aucun constat n’est atteint.",
+  "onlySlight": "Tous les chevauchements mesurés avec les territoires fonctionnels ou les régions citées sont inférieurs à 1<NNBSP>%.",
   "functionsLabel": "Fonctions",
   "deficitsLabel": "Déficits",
   "deficitReach": [
@@ -1554,8 +1582,8 @@
    "[\"\"] → \" de plus\""
   ],
   "slightFunctions": [
-   "[\"Alpha\"] → \"Alpha fonctions de plus sous 1<NNBSP>%\"",
-   "[\"\"] → \" fonctions de plus sous 1<NNBSP>%\""
+   "[\"Alpha\"] → \"Alpha fonctions sous 1<NNBSP>%\"",
+   "[\"\"] → \" fonctions sous 1<NNBSP>%\""
   ],
   "findingsDetail": "Constats en détail",
   "anatomy": "Anatomie mesurée",
@@ -1572,8 +1600,8 @@
   },
   "openFinding": "Ouvrir le constat",
   "slightFindings": [
-   "[\"Alpha\"] → \"Alpha de plus touchent une région citée à moins de 1<NNBSP>%\"",
-   "[\"\"] → \" de plus touchent une région citée à moins de 1<NNBSP>%\""
+   "[\"Alpha\"] → \"Alpha constats avec un chevauchement inférieur à 1<NNBSP>%\"",
+   "[\"\"] → \" constats avec un chevauchement inférieur à 1<NNBSP>%\""
   ],
   "unmeasured": "Les structures tracées seulement en maillage, comme le fornix ou les noyaux mamillaires, ne sont pas mesurées.",
   "keyFunctionsTitle": "Fonctions atteintes par la lésion",
@@ -1587,6 +1615,11 @@
   "methodsPage": "Méthode et limites (en anglais)",
   "aboutData": "À propos de ces données",
   "source": "Code source sur GitHub",
+  "star": "Mettre une étoile à Planum sur GitHub",
+  "stars": [
+   "[\"Alpha\"] → \"Alpha étoiles\"",
+   "[\"\"] → \" étoile\""
+  ],
   "notApplied": [
    "[\"Alpha\"] → \"Éléments du lien non appliqués<NNBSP>: Alpha.\"",
    "[\"\"] → \"Éléments du lien non appliqués<NNBSP>: .\""
@@ -1711,7 +1744,14 @@
    "[\"Alpha\",\"\"] → \"Alpha dans . \"",
    "[\"\",\"Alpha\"] → \" dans Alpha. \""
   ],
-  "switchAtlas": "Changer d’atlas",
+  "noMatchHere": [
+   "[\"Alpha\",\"\"] → \"Aucun résultat pour «<NBSP>Alpha<NBSP>» dans \"",
+   "[\"\",\"Alpha\"] → \"Aucun résultat pour «<NBSP><NBSP>» dans Alpha\""
+  ],
+  "switchToAtlas": [
+   "[\"Alpha\"] → \"Passer à Alpha\"",
+   "[\"\"] → \"Passer à \""
+  ],
   "matchesInTab": [
    "[\"Alpha\",\"\"] → \"Alpha dans l’onglet . \"",
    "[\"\",\"Alpha\"] → \" dans l’onglet Alpha. \""
@@ -1740,6 +1780,10 @@
  "networks": {
   "heading": "Réseaux fonctionnels",
   "yeo": "Réseaux de Yeo (7)",
+  "yeo17": "Réseaux de Yeo (17)",
+  "yeo17Note": "Un second regroupement des mêmes données, et non une subdivision des sept<NNBSP>: une région peut se trouver dans un réseau nommé d’après un autre des sept. Parts comptées et masquées comme ci-dessus.",
+  "yeo17Loading": "Chargement des 17 réseaux…",
+  "yeo17Failed": "Impossible de charger les 17 réseaux.",
   "cabNp": "Réseaux CAB-NP",
   "cabNpNote": "L’aire HCP-MMP entière est assignée à un seul réseau par CAB-NP (Ji et al. 2019).",
   "notes": {
@@ -1947,6 +1991,7 @@
   ],
   "clustersLoading": "Recherche des amas…",
   "clustersNone": "Aucune valeur ne dépasse le seuil.",
+  "clustersNoneAtSize": "Aucun amas ne remplit les deux critères. Essayez un seuil plus bas ou réduisez la taille minimale.",
   "clustersFailed": "Les amas n’ont pas pu être trouvés.",
   "clustersHint": "Comme get_clusters_table de nilearn, en millimètres du gabarit. Choisissez un pic pour le placer comme coordonnée et voir les régions qui l’entourent sur ce cerveau.",
   "peak": [
@@ -2246,7 +2291,7 @@
   ],
   "step": [
    "[\"Alpha\",\"\"] → \"r<NBSP>≥<NBSP>Alpha\"",
-   "[\"\",\"Alpha\"] → \"r<NBSP>de<NBSP><NBSP>à<NBSP>Alpha\""
+   "[\"\",\"Alpha\"] → \"<NBSP>≤<NBSP>r<NBSP><<NBSP>Alpha\""
   ],
   "keyNote": [
    "[\"Alpha\",\"scan\"] → \"Corrélation moyenne de groupe avec l’aire entourée<NNBSP>; plus foncé, plus forte. Les aires où l’examen apparaît sont sous r Alpha, comme la moitié de toutes les paires.\"",
@@ -2663,9 +2708,9 @@
   "orbitDown": "Tourner vers le bas",
   "directionKey": {
    "title": "Direction locale des trajectoires",
-   "leftRight": "Gauche–droite",
-   "anteriorPosterior": "Antéro-postérieur",
-   "superiorInferior": "Supéro-inférieur"
+   "leftRight": "Gauche–droite (rouge)",
+   "anteriorPosterior": "Antéro-postérieur (vert)",
+   "superiorInferior": "Supéro-inférieur (bleu)"
   },
   "keyAbsent": "Absent de cette vue",
   "snapshot": "Enregistrer l’image (PNG)",
@@ -2870,6 +2915,10 @@
   ],
   "yourTurn": "Essayez",
   "didIt": "Fait",
+  "template": {
+   "welcome": "Ce cerveau est une moyenne des IRM de 152 jeunes adultes. Explorez ses régions pour étudier leur anatomie. Ce n’est pas de l’anatomie clinique.",
+   "tracts": "L’onglet Faisceaux montre sur ce modèle les faisceaux de substance blanche de l’atlas de population HCP1065. La couleur indique la direction de chaque trajectoire."
+  },
   "firstVisit": [
    {
     "id": "finish",
@@ -2936,12 +2985,12 @@
    {
     "id": "medial",
     "title": "La face interne",
-    "body": "Affichez un hémisphère et regardez depuis l’autre côté pour voir sa face interne<NNBSP>: ici le gauche, vu de la droite. Affichage › Hémisphère, ou H."
+    "body": "Dans Affichage › Hémisphère, choisissez l’hémisphère gauche. Regardez-le depuis la droite pour voir sa face interne."
    },
    {
     "id": "explode",
     "title": "Écarter les structures",
-    "body": "La vue éclatée déplace chaque structure d’un bloc, dans sa forme mesurée, et l’anatomie profonde apparaît. Affichage › Vue éclatée, ou E."
+    "body": "Affichage › Vue éclatée déplace chaque structure d’un bloc, dans sa forme mesurée, pour montrer l’anatomie profonde."
    },
    {
     "id": "functions",
@@ -2966,12 +3015,12 @@
    {
     "id": "lesion",
     "title": "Placer une lésion",
-    "body": "Ajouter › Lésion place une sphère et liste ce qu’elle atteint<NNBSP>: ici une sphère de 10 mm de rayon dans le gyrus précentral gauche."
+    "body": "Ajouter › Lésion place une sphère et indique les structures qu’elle atteint. Celle-ci a un rayon de 10<NNBSP>mm et son centre se trouve dans le gyrus précentral gauche."
    },
    {
     "id": "coordinate",
     "title": "Trouver une coordonnée",
-    "body": "Ajouter › Coordonnée place une coordonnée MNI publiée sur ce cerveau et nomme ce qui s’y trouve<NNBSP>: ici −38, 44, 26, une cible de stimulation préfrontale gauche."
+    "body": "Ajouter › Coordonnée place une coordonnée MNI publiée sur ce cerveau et indique la région correspondante. Ce point (−38<NNBSP>; +44<NNBSP>; +26<NNBSP>mm) est une cible de stimulation préfrontale gauche."
    },
    {
     "id": "overlay",
@@ -2981,11 +3030,16 @@
    {
     "id": "settings",
     "title": "Réglages",
-    "body": "La langue, le thème, les raccourcis clavier (touche ?) et Recommencer sont ici, avec cette visite quand vous voulez la revoir."
+    "body": "Ce menu regroupe la langue, le thème, les raccourcis clavier et Recommencer. Vous pouvez aussi y relancer cette visite."
    }
   ]
  },
  "template": {
+  "sphereCountScope": "Ce comptage exclut les trajectoires du corps calleux.",
+  "sphereTracts": {
+   "lesion": "Ces trajectoires reconstruites proviennent de l’atlas de population HCP1065. Une traversée de la lésion ne permet ni de compter les axones ni de mesurer une déconnexion.",
+   "coordinate": "Ces trajectoires reconstruites proviennent de l’atlas de population HCP1065. Un passage à proximité de la coordonnée ne permet ni de compter les axones ni d’établir une connexion."
+  },
   "subjectNote": "La moyenne de 152 jeunes adultes à la taille adulte moyenne, avec les faisceaux d’un atlas moyen, sans moelle épinière",
   "provenance": [
    "[\"Alpha\"] → \"La moyenne des IRM de 152 jeunes adultes, réduite d’un facteur Alpha à la taille moyenne du cerveau des adultes de CDMD. La moyenne lisse ses plis et brouille son IRM, et il n’a pas de moelle épinière. Ses lobules cérébelleux sont la segmentation par CerebNet de l’IRM moyenne, qui ne montre plus les fissures des hémisphères. Ses faisceaux sont ceux d’un atlas moyen (HCP1065), et n’y ont pas été suivis. Les coordonnées et les cartes dans son propre espace y sont placées directement, sans recalage<NNBSP>; celles de l’espace de SPM12, par un recalage.\"",
@@ -3018,7 +3072,7 @@
   },
   "tracts": {
    "scope": "La substance blanche d’un atlas moyen, construit à partir de 1<NNBSP>065 autres personnes.",
-   "shows": "21 faisceaux de substance blanche d’un atlas moyen de population, placés sur le gabarit par sa seule mise à l’échelle, sans recalage<NNBSP>: l’atlas et le gabarit partagent un même espace. La couleur suit la direction locale<NNBSP>: rouge gauche–droite, vert avant–arrière, bleu haut–bas.",
+   "shows": "23 faisceaux de substance blanche d’un atlas moyen de population, placés sur le gabarit par sa seule mise à l’échelle, sans recalage<NNBSP>: l’atlas et le gabarit partagent un même espace. La couleur suit la direction locale<NNBSP>: rouge gauche–droite, vert avant–arrière, bleu haut–bas.",
    "source": "L’atlas de tractographie moyen de population HCP1065 (Yeh 2022<NNBSP>; CC BY-SA 4.0), construit à partir des IRM de diffusion de 1<NNBSP>065 jeunes adultes du Human Connectome Project. Une trajectoire sur quatre est conservée, et chacune est raccourcie à ses extrémités pour rester dans le cerveau. Le faisceau longitudinal supérieur y est en trois parties et le corps calleux entier.",
    "caution": "Une moyenne de 1<NNBSP>065 personnes, qui n’a été suivie dans aucun cerveau<NNBSP>: les voies de personne ne passent exactement ici, et une moyenne cache leur variabilité. Le nombre de trajectoires est la densité propre de l’atlas, et non un nombre d’axones ni la force d’une connexion. Ni carte de FA ni profil de faisceau ne sont publiés pour le gabarit."
   },
@@ -3047,10 +3101,11 @@
    "segmentation": "Segmentation",
    "colours": "Vue 3D"
   },
-  "coloursNote": "Superposition Vue 3D<NNBSP>: les couleurs des faces coupées en 3D, selon les mêmes étiquettes, mêlées à l’image comme celles de la segmentation. La région sélectionnée est teintée et cernée.",
+  "coloursNote": "Segmentation utilise les couleurs d’aseg (FreeSurfer). Vue 3D reprend les couleurs des faces coupées. Là où une grille de coupe identifie la région sélectionnée, l’IRM la teinte et en trace le contour. L’affichage de l’accord des segmentations masque ces marques.",
   "resetDisplay": "Réinitialiser l’affichage",
   "faOpacity": "Opacité FA",
   "faFailed": "La carte FA n’a pas pu être chargée.",
+  "lookupFailed": "Impossible d’identifier la région à cet endroit. Déplacez le réticule pour réessayer.",
   "fa": [
    "[\"Alpha\"] → \"FA<NBSP>Alpha\"",
    "[\"\"] → \"FA<NBSP>\""
@@ -3076,8 +3131,8 @@
    "[\"\"] → \"Position IRM \""
   ],
   "note": [
-   "[{\"individual\":true}] → \"Grille 1 mm d’un sujet unique · coordonnées RAS de surface. L’IRM montre le volume entier<NNBSP>; les aires corticales de l’atlas n’étiquettent que la surface.\"",
-   "[{\"individual\":false}] → \"Grille 1 mm d’un gabarit moyenné · coordonnées RAS de surface. L’IRM montre le volume entier<NNBSP>; les aires corticales de l’atlas n’étiquettent que la surface.\""
+   "[{\"individual\":true}] → \"Grille de 1<NNBSP>mm d’un sujet unique · coordonnées RAS de surface.\"",
+   "[{\"individual\":false}] → \"Grille de 1<NNBSP>mm d’un gabarit moyenné · coordonnées RAS de surface.\""
   ],
   "readout": [
    "[\"Alpha\",\"\",2] → \"Alpha —  (étiquette 2)\"",
@@ -3141,7 +3196,7 @@
   "caution": "Prudence",
   "anatomy": {
    "scope": "Le cerveau d’une seule personne et les atlas tracés dessus.",
-   "shows": "Cinq atlas corticaux, Destrieux, Desikan-Killiany, HCP-MMP1.0, Julich-Brain 3.1 et Schaefer 2018, tracés sur la surface piale propre à un cerveau et sur les faces de coupe. L’anatomie profonde a trois niveaux de détail<NNBSP>: un ensemble pédagogique de 106 solides, l’aseg de FreeSurfer et NextBrain.",
+   "shows": "Cinq atlas corticaux, Destrieux, Desikan-Killiany, HCP-MMP1.0, Julich-Brain 3.1 et Schaefer 2018, tracés sur la surface piale propre à un cerveau et sur les faces de coupe. L’anatomie profonde a trois niveaux de détail<NNBSP>: un ensemble pédagogique de 110 solides, l’aseg de FreeSurfer et NextBrain.",
    "source": "Le cerveau est MGH CDMD sub_013, reconstruit avec FreeSurfer 8.2. Destrieux et Desikan-Killiany sont les annotations FreeSurfer propres à ce sujet. HCP-MMP, Julich-Brain et Schaefer sont des atlas de groupe reportés de fsaverage sur ce cerveau par des sphères recalées.",
    "caution": "Un seul individu<NNBSP>: ses plis, ses tailles et ses asymétries ne sont pas des normes. Les frontières des atlas de groupe sont des estimations projetées, et non des frontières mesurées dans ce cerveau. Chaque segmentation est une estimation de modèle à partir d’une seule IRM T1 de 1<NBSP>mm, et l’exactitude clinique n’a pas été validée."
   },
@@ -3159,8 +3214,8 @@
   },
   "circuits": {
    "scope": "Des parcours de voies décrites dans la littérature.",
-   "shows": "43 parcours de voies anatomiques et de branches de boucles, 121 repères en tout, dans les systèmes sensoriels, moteurs, cérébelleux, hippocampiques, limbiques, d’association et commissuraux. Chaque repère est une région étiquetée des atlas de ce cerveau, cadrée avec 12<NBSP>mm d’anatomie environnante.",
-   "source": "Chaque parcours cite le contexte du circuit à part des études de patients qui fondent son déficit lié. Les 315 références sont 301 articles PubMed et 14 chapitres d’ouvrages, dont 10 de Purves et al., Neuroscience. Un repère sur un faisceau que l’onglet Faisceaux publie pour ce cerveau le trace, et ses notes nomment le faisceau et sa source.",
+   "shows": "Les parcours guidés suivent les voies anatomiques et les branches de boucles des systèmes sensoriels, moteurs, cérébelleux, hippocampiques, limbiques, d’association et commissuraux. Chaque repère est une région étiquetée des atlas de ce cerveau, cadrée avec 12<NBSP>mm d’anatomie environnante.",
+   "source": "Le catalogue complet compte 43 parcours et 121 repères. Chaque parcours cite le contexte du circuit à part des études cliniques de son déficit. Ses 315 références sont 301 articles PubMed et 14 chapitres, dont 10 de Purves et al., Neuroscience. Un repère sur un faisceau publié dans l’onglet Faisceaux pour ce cerveau le trace et en nomme la source.",
    "caution": "Hormis les trajectoires tracées, les parcours enseignent des connexions décrites dans la littérature et ne mesurent rien dans ce cerveau. Les étiquettes d’atlas approchent les structures, et certaines projections ne sont connues que par traçage chez le singe, le chat, le lapin ou les rongeurs. Une étude de déficit appuie une association région–déficit, et non les connexions de la voie."
   },
   "tracts": {
@@ -3281,5 +3336,26 @@
   "task": "Barch et al. 2013, la batterie de tâches du HCP",
   "project": "Van Essen et al. 2013, le Human Connectome Project",
   "registration": "Wu et al. 2018, recalage du MNI vers la surface"
+ },
+ "julichProbabilities": {
+  "heading": "À la coordonnée elle-même",
+  "section": "Probabilités Julich-Brain",
+  "note": "La part des cerveaux post-mortem cartographiés par Julich-Brain dans lesquels chaque aire couvrait ce point MNI, lue au voxel de 1 mm le plus proche. Elles appartiennent à la coordonnée, pas à ce cerveau.",
+  "differs": "Les parts Julich-Brain de la sphère comptent la carte de surface de l’atlas sur ce cerveau, faite à partir des mêmes cerveaux par une autre voie<NNBSP>: leur aire la plus grande peut différer de la plus probable ici.",
+  "none": [
+   "[\"Alpha\"] → \"Aucune aire n’atteint Alpha de probabilité ici.\"",
+   "[\"\"] → \"Aucune aire n’atteint  de probabilité ici.\""
+  ],
+  "gap": "pas encore cartographiée",
+  "otherSpace": [
+   "[\"Alpha\"] → \"Les cartes de Julich-Brain sont dans MNI152NLin2009cAsym<NNBSP>; une coordonnée donnée dans Alpha n’en a pas ici.\"",
+   "[\"\"] → \"Les cartes de Julich-Brain sont dans MNI152NLin2009cAsym<NNBSP>; une coordonnée donnée dans  n’en a pas ici.\""
+  ],
+  "loading": "Lecture des cartes de Julich-Brain…",
+  "failed": "Les probabilités de Julich-Brain n’ont pas pu être lues.",
+  "source": [
+   "[\"Alpha\"] → \"Julich-Brain Alpha (Amunts et al. 2020), CC BY-NC-SA 4.0\"",
+   "[\"\"] → \"Julich-Brain  (Amunts et al. 2020), CC BY-NC-SA 4.0\""
+  ]
  }
 }

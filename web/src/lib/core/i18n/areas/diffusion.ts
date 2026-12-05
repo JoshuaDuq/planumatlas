@@ -1,9 +1,9 @@
 import { grouped } from '../../format.ts';
 
 export const en = {
-  // The status bar's count, as other tabs count the regions drawn.
-  bundlesDrawn: (drawn: number, total: number) =>
-    `${drawn} of ${total} tract ${total === 1 ? 'bundle' : 'bundles'} drawn`,
+  // The checked bundles count even when the minimum length filters every streamline.
+  bundlesDrawn: (selected: number, total: number) =>
+    `${selected} of ${total} tract ${total === 1 ? 'bundle' : 'bundles'} selected`,
   classes: {
     association: 'Association tracts',
     projection: 'Projection tracts',
@@ -16,6 +16,8 @@ export const en = {
   cortexOpacity: 'Cortex opacity',
   keepTracts: 'Keep tracts on other tabs',
   mriOpen: 'MRI with tracts',
+  reloadMri: 'Reload the page, then open the MRI again.',
+  openMriAgain: (label: string) => `Choose “${label}” again.`,
   nativeCanvas:
     'Reference brain and tracts. Drag or use arrow keys to rotate, scroll or press plus and minus to zoom. Select tract bundles in the side panel.',
   outlineLimit: 'MRI-derived brain outline; no cortical atlas labels on this outline.',
@@ -43,7 +45,7 @@ export const en = {
     shown === total
       ? `${grouped(total)} ${total === 1 ? 'streamline' : 'streamlines'}`
       : `${grouped(shown)} of ${grouped(total)} streamlines`,
-  drawnHeading: 'Drawn bundles',
+  drawnHeading: 'Selected bundles',
   drawnMore: (count: number) => `and ${grouped(count)} more`,
   mean: 'mean',
   range: 'range',
@@ -68,8 +70,8 @@ export const en = {
 };
 
 export const fr: typeof en = {
-  bundlesDrawn: (drawn: number, total: number) =>
-    `${drawn} ${drawn > 1 ? 'faisceaux tracés' : 'faisceau tracé'} sur ${total}`,
+  bundlesDrawn: (selected: number, total: number) =>
+    `${selected} ${selected > 1 ? 'faisceaux sélectionnés' : 'faisceau sélectionné'} sur ${total}`,
   classes: {
     association: 'Faisceaux d’association',
     projection: 'Faisceaux de projection',
@@ -82,6 +84,8 @@ export const fr: typeof en = {
   cortexOpacity: 'Opacité du cortex',
   keepTracts: 'Garder les faisceaux sur les autres onglets',
   mriOpen: 'IRM avec faisceaux',
+  reloadMri: 'Rechargez la page, puis rouvrez l’IRM.',
+  openMriAgain: (label: string) => `Sélectionnez de nouveau « ${label} ».`,
   nativeCanvas:
     'Cerveau de référence et faisceaux. Glisser ou utiliser les flèches pour tourner, défiler ou appuyer sur plus et moins pour zoomer. Sélectionner les faisceaux dans le panneau.',
   outlineLimit: 'Contour cérébral dérivé de l’IRM, sans étiquettes corticales sur ce contour.',
@@ -107,7 +111,7 @@ export const fr: typeof en = {
     shown === total
       ? `${grouped(total)} ${total === 1 ? 'trajectoire' : 'trajectoires'}`
       : `${grouped(shown)} sur ${grouped(total)} trajectoires`,
-  drawnHeading: 'Faisceaux tracés',
+  drawnHeading: 'Faisceaux sélectionnés',
   drawnMore: (count: number) => `et ${grouped(count)} de plus`,
   mean: 'moyenne',
   range: 'étendue',

@@ -4,7 +4,7 @@
  * localizer on a crossing plane marking where they lie.
  */
 import type { MprPlane, PlaneFrame, Vec3 } from '../../lib/engine/api.ts';
-import { crosshairOnPlane, pointOnPlane } from './mpr-draw.ts';
+import { CROSSHAIR_INK, CROSSHAIR_RING, crosshairOnPlane, pointOnPlane } from './mpr-draw.ts';
 import type { Crop } from './mpr-draw.ts';
 
 export const SERIES_COUNT = 11;
@@ -149,10 +149,11 @@ export interface SheetPicture {
   letters?: readonly string[];
   /** Top-left: the side convention's word, or none. */
   convention?: string | null;
+  /** Fractions of this picture, with a single axis for its matching localizer line. */
+  crosshair?: { x?: number; y?: number };
 }
 
 const INK = '#f2f6fa';
-const RING = '#0e1116';
 const LINE = 'rgba(242, 246, 250, 0.72)';
 const FOOTER_HEIGHT = 30;
 export const SHEET_COLUMNS = 4;
@@ -207,7 +208,7 @@ export function seriesSheet({
           context.lineTo(left + cell.width, y);
         }
       }
-      context.strokeStyle = RING;
+      context.strokeStyle = CROSSHAIR_RING;
       context.lineWidth = 3;
       context.stroke();
       context.strokeStyle = LINE;
@@ -215,8 +216,33 @@ export function seriesSheet({
       context.stroke();
     }
 
+    if (picture.crosshair) {
+      context.save();
+      context.beginPath();
+      context.rect(left, top, cell.width, cell.height);
+      context.clip();
+      context.beginPath();
+      const { x, y } = picture.crosshair;
+      if (x !== undefined) {
+        const column = left + Math.round(x * cell.width) + 0.5;
+        context.moveTo(column, top);
+        context.lineTo(column, top + cell.height);
+      }
+      if (y !== undefined) {
+        const row = top + Math.round(y * cell.height) + 0.5;
+        context.moveTo(left, row);
+        context.lineTo(left + cell.width, row);
+      }
+      context.lineWidth = 3;
+      context.strokeStyle = CROSSHAIR_RING;
+      context.stroke();
+      context.lineWidth = 1;
+      context.strokeStyle = CROSSHAIR_INK;
+      context.stroke();
+      context.restore();
+    }
     context.lineWidth = 3;
-    context.strokeStyle = RING;
+    context.strokeStyle = CROSSHAIR_RING;
     context.fillStyle = INK;
     if (picture.letters) {
       context.font = '600 15px ui-sans-serif, system-ui, sans-serif';

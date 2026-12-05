@@ -27,6 +27,8 @@ export interface PlanesView<Id extends string = MprPlane> {
   display: MriDisplay;
   /** The pictures shown; only they keep anything. */
   shown: readonly Id[];
+  /** The plane whose position slider is being dragged. */
+  preview?: Id | null;
   canvases: Partial<Record<Id, HTMLCanvasElement | null>>;
   frames: Record<Id, PlaneFrame>;
   /** The part of each sampled square a picture shows; the whole square without one. */
@@ -78,6 +80,7 @@ export function createPlaneCache<Id extends string = MprPlane>({ engine, fa }: P
     draw({
       display,
       shown,
+      preview,
       canvases,
       frames,
       crops = {},
@@ -92,9 +95,10 @@ export function createPlaneCache<Id extends string = MprPlane>({ engine, fa }: P
         const canvas = canvases[plane]!;
         const frame = frames[plane];
         const crop = crops[plane];
+        const size = plane === preview ? Math.max(2, Math.floor(display.size / 2)) : display.size;
         const place = JSON.stringify([frame.center, frame.u, frame.v]);
         // A crop samples only its own pixels, so what is kept is named by it too.
-        const sampled = JSON.stringify([place, crop]);
+        const sampled = JSON.stringify([place, crop, size]);
         const slice = JSON.stringify([sampled, overlay, agreement, paint, labels, mapKey]);
         const onPlane = tractsKey === null ? null : JSON.stringify([place, tractsKey]);
         const key = JSON.stringify([
@@ -111,11 +115,11 @@ export function createPlaneCache<Id extends string = MprPlane>({ engine, fa }: P
           const live = engine();
           const held = kept.get(plane);
           const layers = {
-            slice: reuse(held?.slice, slice, () => live.sections.slice(frame, crop)),
+            slice: reuse(held?.slice, slice, () => live.sections.slice(frame, crop, size)),
             fa:
               faOpacity !== null
                 ? reuse(held?.fa, sampled, () =>
-                    faLevels(frame, display.size, display.fieldOfView, fa()!, crop),
+                    faLevels(frame, size, display.fieldOfView, fa()!, crop),
                   )
                 : undefined,
             tracts: onPlane
@@ -126,9 +130,9 @@ export function createPlaneCache<Id extends string = MprPlane>({ engine, fa }: P
           const pixels = live.sections.pixels(layers.slice.value);
           if (layers.fa) blendFa(pixels, layers.fa.value, faOpacity!);
           if (layers.tracts) {
-            drawTracts(pixels, display.size, display.fieldOfView, layers.tracts.value);
+            drawTracts(pixels, size, display.fieldOfView, layers.tracts.value);
           }
-          drawSlice(canvas, pixels, display.size, crop);
+          drawSlice(canvas, pixels, size, crop);
         });
       }
     },

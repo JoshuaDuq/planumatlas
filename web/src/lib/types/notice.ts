@@ -3,7 +3,7 @@
  * the view before a reveal, the lesion a placed coordinate replaced, or the region a stage click replaced.
  */
 export type NoticeAction =
-  'reload' | 'retry' | 'restore' | 'restore-lesion' | 'undo-pick' | 'focus-region';
+  'reload' | 'reload-page' | 'retry' | 'restore' | 'restore-lesion' | 'undo-pick' | 'focus-region';
 
 /**
  * One standing message (state/session.js:139). An error stands until the reader dismisses or
@@ -17,7 +17,7 @@ export interface Notice {
   retry?: () => void;
   /** The selected region the Focus region action belongs to. */
   focusRegion?: string;
-  /** Which failure an error is (`failureKey`, or a masthead control): a later success of the same clears it. */
+  /** The outcome this notice belongs to, so the same command can retire it once resolved. */
   key?: string;
 }
 

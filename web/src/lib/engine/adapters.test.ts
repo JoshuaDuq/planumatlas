@@ -60,6 +60,21 @@ describe('the model', () => {
 });
 
 describe('a slide', () => {
+  it('uses motion rendering during an MRI drag only when a 3D cut is visible', () => {
+    const draws: string[] = [];
+    const stub = { active: false, setCrosshair: () => draws.push('moved') };
+    const sections = createEngineSections(
+      stub as never,
+      async () => {},
+      () => draws.push('motion'),
+    );
+    sections.setCrosshair([0, 0, 1], true);
+    stub.active = true;
+    sections.setCrosshair([0, 0, 2], true);
+    sections.setCrosshair([0, 0, 3]);
+    assert.deepEqual(draws, ['moved', 'moved', 'motion', 'moved']);
+  });
+
   it('SCENE-08 draws as the camera moving once each step has landed; a typed position does not', async () => {
     const order: string[] = [];
     const stub = {

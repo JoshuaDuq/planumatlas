@@ -27,7 +27,8 @@ const isMesh = (object: Object3D): object is Mesh => (object as Mesh).isMesh ===
 export function withOutlineOccluders<T>(pass: OutlinePass, render: () => T): T {
   const scene = pass.renderScene;
   const camera = pass.renderCamera;
-  scene.updateMatrixWorld();
+  // A composed frame has walked the graph already, and says so (`createPipeline`).
+  if (scene.matrixWorldAutoUpdate) scene.updateMatrixWorld();
   camera.updateWorldMatrix(true, false);
   const selected = new Set<Object3D>();
   box.makeEmpty();

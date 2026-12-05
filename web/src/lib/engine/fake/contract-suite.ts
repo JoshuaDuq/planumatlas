@@ -81,12 +81,22 @@ async function bootWorld(create: () => Promise<Engine> | Engine) {
 type World = Awaited<ReturnType<typeof bootWorld>>;
 
 /** The part of the cut a case can change and a reader sees. */
-const cutOf = ({ mode, cutAtlas, crosshair, reverse, overlay, tilt, azimuth }: SectionsState) => ({
+const cutOf = ({
   mode,
   cutAtlas,
   crosshair,
   reverse,
   overlay,
+  colours,
+  tilt,
+  azimuth,
+}: SectionsState) => ({
+  mode,
+  cutAtlas,
+  crosshair,
+  reverse,
+  overlay,
+  colours,
   tilt,
   azimuth,
 });
@@ -115,7 +125,11 @@ async function restore(engine: Engine, opening: Opening) {
   if (cut.mode !== 'off') await sections.setMode('off');
   sections.setCrosshair(opening.cut.crosshair);
   sections.setAngles(opening.cut.tilt, opening.cut.azimuth);
-  sections.setDisplay({ reverse: opening.cut.reverse, overlay: opening.cut.overlay });
+  sections.setDisplay({
+    reverse: opening.cut.reverse,
+    overlay: opening.cut.overlay,
+    colours: opening.cut.colours,
+  });
   if (model.settings.atlas !== opening.settings.atlas) await model.setAtlas(opening.settings.atlas);
   if (model.settings.detail !== opening.settings.detail) {
     await model.setDetail(opening.settings.detail);
@@ -487,7 +501,7 @@ export function defineEngineContract(
         assert.throws(() => engine.model.select(left.id), /not visible/);
       });
 
-      // Published CDMD, learning detail: 254 regions drawn, 148 of them cortex and 106 internal; a
+      // Published CDMD, learning detail: 258 regions drawn, 148 of them cortex and 110 internal; a
       // hemisphere shows its own and the midline. The two medial walls stand in for the internal
       // anatomy, so they are drawn only while it is hidden.
       it('draws the regions each hemisphere, cortex and internal setting shows', () => {
@@ -495,9 +509,9 @@ export function defineEngineContract(
         const { model } = engine;
         const drawn = () => [...regions.keys()].filter((id) => model.isRegionDrawn(id));
         const expected = {
-          both: { both: 254, cortex: 150, internal: 106, neither: 0 },
-          left: { both: 132, cortex: 75, internal: 58, neither: 0 },
-          right: { both: 132, cortex: 75, internal: 58, neither: 0 },
+          both: { both: 258, cortex: 150, internal: 110, neither: 0 },
+          left: { both: 136, cortex: 75, internal: 62, neither: 0 },
+          right: { both: 136, cortex: 75, internal: 62, neither: 0 },
         } as const;
         for (const hemisphere of ['both', 'left', 'right'] as const) {
           for (const [setting, cortex, internal] of [
@@ -719,7 +733,7 @@ export function defineEngineContract(
         model.clearIsolation();
         assert.equal(model.state.selectedRegion?.id, left.id, 'releasing keeps the selection');
         assert.equal(model.settings.cortexOpacity, 0.5, 'and every other setting');
-        assert.equal(model.state.visibleMeshCount, 254);
+        assert.equal(model.state.visibleMeshCount, 258);
         model.reset();
         model.setPaint(null);
         const releasers: [string, () => unknown][] = [
@@ -1288,7 +1302,12 @@ export function defineEngineContract(
           TypeError,
           'Section display options must be boolean.',
         );
-        assert.deepEqual([sections.state.reverse, sections.state.overlay], [false, false]);
+        const { reverse, overlay, colours } = sections.state;
+        assert.deepEqual(
+          [reverse, overlay, colours],
+          [false, false, true],
+          'the cut faces’ colours by default',
+        );
         sections.setDisplay({ reverse: true, overlay: true });
         sections.setDisplay({ overlay: false });
         assert.deepEqual([sections.state.reverse, sections.state.overlay], [true, false]);
@@ -1297,7 +1316,6 @@ export function defineEngineContract(
       it('draws one overlay at a time on the linked MRI: the segmentation or the cut faces’ colours', () => {
         const { sections } = world().engine;
         const shown = () => [sections.state.overlay, sections.state.colours];
-        assert.deepEqual(shown(), [false, false]);
         sections.setDisplay({ colours: true });
         assert.deepEqual(shown(), [false, true]);
         sections.setDisplay({ overlay: true });
@@ -1458,6 +1476,23 @@ export function defineEngineContract(
           [other, 'thickness'],
           'the other atlas comes with its thickness',
         );
+      });
+
+      it('colours the cortex by Yeo’s 17 networks once the shown atlas carries them, and keeps them across atlases', async () => {
+        const { engine } = await fresh();
+        const { sections, model } = engine;
+        assert.throws(() => model.setSurfaceColor('network-17'), /17 networks must load/);
+        await sections.setSurfaceColor('network-17');
+        assert.equal(model.settings.surfaceColor, 'network-17');
+        const other = model.manifest.atlases.find(({ id }) => id !== model.settings.atlas)!.id;
+        await model.setAtlas(other);
+        assert.deepEqual(
+          [model.settings.atlas, model.settings.surfaceColor],
+          [other, 'network-17'],
+          'the other atlas comes with its networks',
+        );
+        await sections.setSurfaceColor('network');
+        assert.equal(model.settings.surfaceColor, 'network');
       });
 
       it("BORDER-02 draws another atlas's borders on the shown cortex, brings them to the next atlas, and drops them on their own", async () => {

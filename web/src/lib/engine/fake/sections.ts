@@ -121,7 +121,7 @@ export function createFakeSections({
     crosshair: [0, 0, 0],
     reverse: false,
     overlay: false,
-    colours: false,
+    colours: true,
     agreement: null,
     tilt: 30,
     azimuth: 30,
@@ -355,8 +355,13 @@ export function createFakeSections({
     },
     async setSurfaceColor(mode: SurfaceColor, current = () => true) {
       // As the real engine: the colour loads the T1 alone, not the linked MRI's volumes, the
-      // cerebellar colour the map its surfaces draw, and thickness the cortex's own.
-      if (mode === 'mri' || mode === 'cerebellar' || mode === 'thickness') {
+      // cerebellar colour the map its surfaces draw, and thickness and the 17 networks the cortex's own.
+      if (
+        mode === 'mri' ||
+        mode === 'cerebellar' ||
+        mode === 'thickness' ||
+        mode === 'network-17'
+      ) {
         state.status = 'loading';
         emit();
         await Promise.resolve();
@@ -367,7 +372,8 @@ export function createFakeSections({
         }
         if (mode === 'mri') model.attachMri();
         else if (mode === 'cerebellar') model.attachCerebellarMap();
-        else model.attachThickness();
+        else if (mode === 'thickness') model.attachThickness();
+        else model.attachNetworks17();
       }
       model.applySurfaceColor(mode);
       state.status = 'ready';
@@ -387,11 +393,11 @@ export function createFakeSections({
       };
     },
     // The paint is sampled with the slice, by the cut atlas's labels, as the real sections sample it.
-    slice() {
-      const { size } = requireVolumes();
+    slice(_frame, _crop, previewSize) {
+      const display = requireVolumes();
       const painted = paint();
       return {
-        size,
+        size: previewSize ?? display.size,
         paint: painted && paintColour(`${painted.id}|${painted.atlas}`),
       } as unknown as PlaneSlice;
     },

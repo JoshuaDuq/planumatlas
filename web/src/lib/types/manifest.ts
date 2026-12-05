@@ -115,6 +115,7 @@ export interface Manifest {
   cut_atlases?: ManifestCutAtlas[];
   supplemental_layers?: ManifestSupplementalLayer[];
   networks?: Record<string, unknown>;
+  networks_17?: Networks17;
   cab_np?: ManifestFile & Record<string, unknown>;
   functional_regions?: ManifestFile & Record<string, unknown>;
   neuropsych_domains?: ManifestFile & Record<string, unknown>;
@@ -125,6 +126,7 @@ export interface Manifest {
   arterial_territories?: ArterialTerritories;
   coordinate_spaces?: CoordinateSpaces;
   landing?: Landing;
+  julich_probabilities?: JulichProbabilities;
   cerebellar_functions?: CerebellarFunctions;
   striatal_networks?: StriatalNetworks;
   retinotopy?: Retinotopy;
@@ -190,6 +192,28 @@ export interface Landing extends SmallStructureRule {
   /** Median Dice by the structure's volume on this brain; the last class has no upper bound. */
   by_volume: { under_mm3: number | null; structures: number; dice_median: number }[];
   method: string;
+}
+
+/**
+ * `manifest.networks_17`: Yeo's 17 networks, a byte per vertex of each atlas's cortex in the published
+ * regions' order (`files`: 0 none, else the network's number, its place in `networks`), and each
+ * region's counts in `file`.
+ */
+export interface Networks17 extends ManifestFile {
+  id: 'yeo17';
+  label: string;
+  /** Yeo et al.'s numbering, 1 to 17, under Schaefer's keys. */
+  networks: string[];
+  colors: Record<string, Rgb>;
+  citation: string;
+  parcellation: { annotation: string; citation: string };
+  method: string;
+  composition: string;
+  files: Record<string, { file: string; vertex_count: number }>;
+  encoding: { unassigned: number };
+  assigned_vertices: Record<'left' | 'right', number>;
+  /** Schaefer's parcels whose 17-network is named after another of the seven, or after none. */
+  pairing: { parcels: number; named_after_another_network: number; named_after_none: number };
 }
 
 /** `manifest.striatal_networks`: the registered Choi et al. (2012) striatal network atlas. */
@@ -387,6 +411,56 @@ export interface CoordinateOffsets {
   cortex_offset_mm: { median: number; p95: number; max: number };
   subcortical_offset_mm: Record<string, number>;
   sphere_overlap: Record<string, number>;
+}
+
+/**
+ * `manifest.julich_probabilities`: Julich-Brain's probability at a coordinate given in `space`, from
+ * a table and field every anatomy shares (brain_model/layers/julich_probabilities.py).
+ */
+export interface JulichProbabilities {
+  label: string;
+  /** The area table, beside this anatomy's directory. */
+  table_file: string;
+  sha256: string;
+  space: string;
+  named_on_surface: number;
+}
+
+/** One probability map: an area on one side. `gap` marks cortex Julich-Brain has not yet mapped. */
+export interface JulichArea {
+  name: string;
+  hemisphere: 'left' | 'right';
+  kind: 'cortical' | 'subcortical' | 'transition' | 'gap';
+  /** Post-mortem brains the map was made from. */
+  brains: number;
+}
+
+/** The shared area table, `julich_probabilities.table_file`. */
+export interface JulichTable {
+  label: string;
+  version: string;
+  space: string;
+  dataset: string;
+  citations: string[];
+  license: string;
+  grid: { shape: readonly number[]; voxel_to_mni_mm: Matrix4 };
+  /** A stored value v is the probability v / steps. */
+  steps: number;
+  /** Areas at least this probable are listed. */
+  display_floor: number;
+  field: {
+    file: string;
+    compression: string;
+    byte_length: number;
+    sha256: string;
+    decoded_sha256: string;
+    /** The crop's first voxel on the grid, and its size. */
+    corner: readonly number[];
+    shape: readonly number[];
+    entries: number;
+  };
+  areas: JulichArea[];
+  method: string;
 }
 
 /** `manifest.coordinate_spaces`: published MNI coordinates placed on this brain by registration. */

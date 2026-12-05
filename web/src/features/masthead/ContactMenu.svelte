@@ -59,14 +59,20 @@
       display: inline-flex;
       align-items: center;
       min-height: var(--control-height);
-      padding: 0 var(--space-4);
+      padding: 0 var(--space-3);
       border-radius: var(--radius-control);
       background: var(--primary-fill);
       color: var(--primary-ink);
       font-size: var(--text-ui);
       font-weight: 500;
       text-decoration: none;
-      transition: background-color var(--ui-transition) var(--ease-ui);
+      transition:
+        background-color var(--ui-transition) var(--ease-ui),
+        transform var(--press-transition) var(--ease-ui);
+    }
+    /* A pointer press answers; a key press does not animate. */
+    .contact-write:active:not(:focus-visible) {
+      transform: scale(var(--press-scale));
     }
     @media (hover: hover) and (pointer: fine) {
       .contact-write:hover {

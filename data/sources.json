@@ -3857,6 +3857,40 @@
       ],
       "procedure": "FreeSurfer recon-all, Linux build on Rorqual (job 27317774); see reconstruction.json. Copied from the same run after its report was written (its surfaces and annotations are byte for byte the pinned ones), for the body_map layer",
       "citation": "https://surfer.nmr.mgh.harvard.edu/fswiki/recon-all"
+    },
+    {
+      "path": "public/models/mni152nlin2009casym/julich-probabilities.field",
+      "sha256": "49dc465bc55adcbdcdda48045c2e8439075a9d39d1c60b13d84d36b9076d5da4",
+      "derived_from": [
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/d-f1fe19e8-99bd-44bc-9616-a52850680777/probabilistic-maps_PMs_207-areas/",
+          "tree_sha256": "ebb6c770c23a64023f0ff3aac0883e35004c83b757cd034c0998bbddbaa339ad"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/d-f1fe19e8-99bd-44bc-9616-a52850680777/maximum-probability-maps_MPMs_207-areas/",
+          "tree_sha256": "cdf4eaec982b6e84bf83e4cd8eb3adfbfd674c38cbe76e784b47fe03b06f2de2"
+        }
+      ],
+      "procedure": "scripts/fetch_julich_probabilities.py: Julich-Brain 3.1's 207-area MNI152 probability maps, each value rounded to 1/255, stored sparse with their area table",
+      "citation": "https://doi.org/10.25493/KNSN-XB4",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "path": "public/models/mni152nlin2009casym/julich-probabilities.json",
+      "sha256": "e77288d185dccd903776fa984882cb86cb02349ad31b402708b97e720b8a24c4",
+      "derived_from": [
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/d-f1fe19e8-99bd-44bc-9616-a52850680777/probabilistic-maps_PMs_207-areas/",
+          "tree_sha256": "ebb6c770c23a64023f0ff3aac0883e35004c83b757cd034c0998bbddbaa339ad"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/d-f1fe19e8-99bd-44bc-9616-a52850680777/maximum-probability-maps_MPMs_207-areas/",
+          "tree_sha256": "cdf4eaec982b6e84bf83e4cd8eb3adfbfd674c38cbe76e784b47fe03b06f2de2"
+        }
+      ],
+      "procedure": "scripts/fetch_julich_probabilities.py: Julich-Brain 3.1's 207-area MNI152 probability maps, each value rounded to 1/255, stored sparse with their area table",
+      "citation": "https://doi.org/10.25493/KNSN-XB4",
+      "license": "CC BY-NC-SA 4.0"
     }
   ]
 }

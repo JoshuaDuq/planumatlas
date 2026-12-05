@@ -3,13 +3,15 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
+import { PREF_KEYS } from '../../lib/state/prefs.ts';
 import { expectAxeClean, expectAxeCleanOnce, withMedia } from '../../lib/ui/a11y-test-support.ts';
 import Fixture from './masthead-test-support.svelte';
 
 const button = (name: string) => page.getByRole('button', { name, exact: true });
 const radio = (name: string) => page.getByRole('radio', { name, exact: true });
 const el = (locator: { element(): Element }) => locator.element() as HTMLElement;
-const SOURCE = 'Source code on GitHub (opens in a new tab)';
+// test/browser-setup.ts keeps GitHub unreachable, so the star count is unknown unless a test gives one.
+const STAR = 'Star Planum on GitHub (opens in a new tab)';
 const more = () => button('More settings');
 const panelOpen = () => el(more()).getAttribute('aria-expanded') === 'true';
 const announced = () => document.getElementById('announcer')!.textContent;
@@ -17,6 +19,18 @@ const nameOf = (element: Element) =>
   element.getAttribute('aria-label') ?? element.textContent!.replace(/\s+/g, ' ').trim();
 const checkedNames = () =>
   [...document.querySelectorAll('[role=radio][aria-checked=true]')].map(nameOf);
+
+/** A refused copy opens a dialog whose read-only field holds the payload, focused and selected. */
+async function expectManualCopy(heading: string, text: string) {
+  await expect.element(page.getByRole('dialog', { name: heading })).toBeVisible();
+  const field = page
+    .getByRole('textbox', { name: 'Copy the selected text using your device’s copy command.' })
+    .element() as HTMLTextAreaElement;
+  expect(field.readOnly).toBe(true);
+  expect(field.value).toBe(text);
+  await expect.poll(() => document.activeElement).toBe(field);
+  expect([field.selectionStart, field.selectionEnd]).toEqual([0, text.length]);
+}
 
 async function open() {
   await more().click();
@@ -68,6 +82,26 @@ describe('Masthead', () => {
     expect(el(button('Full screen')).hasAttribute('disabled')).toBe(true);
     expect(el(button('Save image (PNG)')).hasAttribute('disabled')).toBe(true);
     expect(el(more()).hasAttribute('disabled')).toBe(false);
+  });
+
+  test('FIG-5 Save image and its commands wait for the stage’s measurement; Full screen does not', async () => {
+    const copyImage = async () => new Blob();
+    const { rerender } = await render(Fixture, { snapshotReady: false, copyImage });
+    expect(el(button('Full screen')).hasAttribute('disabled')).toBe(false);
+    expect(el(button('Save image (PNG)')).hasAttribute('disabled')).toBe(true);
+    await rerender({ snapshotReady: true, copyImage });
+    await userEvent.click(button('Save image (PNG)'));
+    const items = () => [
+      ...document.querySelectorAll<HTMLButtonElement>('.masthead-menu .menu-item'),
+    ];
+    expect(items().map((item) => [nameOf(item), item.disabled])).toEqual([
+      ['Save at 2×', false],
+      ['Save at 3×', false],
+      ['Copy image', false],
+    ]);
+    // A measurement lost with the menu open leaves its commands there, unusable.
+    await rerender({ snapshotReady: false, copyImage });
+    expect(items().map((item) => item.disabled)).toEqual([true, true, true]);
   });
 
   test('the masthead is a region whose controls keep their own keys', async () => {
@@ -159,7 +193,7 @@ describe('Masthead', () => {
     }
   });
 
-  test('Copy link copies the address and shows and says so; a refusal is shown, not dropped', async () => {
+  test('MAST-52 Copy link copies the address and shows and says so; a refusal offers the address to copy by hand', async () => {
     history.replaceState(null, '', `${location.pathname}#atlas=aseg&view=left`);
     const write = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
     const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -183,10 +217,14 @@ describe('Masthead', () => {
       const refusal = new DOMException('Write permission denied.', 'NotAllowedError');
       write.mockRejectedValueOnce(refusal);
       await copyLink();
-      await expect.poll(said).toBe('Could not copy the link');
+      await expectManualCopy('Could not copy the link', location.href);
+      expect(said()).toBeNull();
       expect(announced()).toBe('Could not copy the link');
       expect(share().hasAttribute('data-copied')).toBe(false);
       expect(logged).toHaveBeenCalledExactlyOnceWith(refusal);
+      await userEvent.keyboard('{Escape}');
+      await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
+      expect(document.activeElement).toBe(share());
     } finally {
       write.mockRestore();
       logged.mockRestore();
@@ -196,6 +234,7 @@ describe('Masthead', () => {
 
   test('MAST-52 Share offers the link and the embed code; Copy embed code copies the frame and says so', async () => {
     const write = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
     const said = () => document.querySelector('.link-said')?.textContent!.trim() ?? null;
     try {
       await render(Fixture);
@@ -212,8 +251,22 @@ describe('Masthead', () => {
       expect(announced()).toBe('Embed code copied');
       expect(share.hasAttribute('data-copied')).toBe(true);
       await expect.poll(() => document.activeElement).toBe(share);
+
+      write.mockRejectedValueOnce(new DOMException('Write permission denied.', 'NotAllowedError'));
+      await userEvent.click(share);
+      await userEvent.click(button('Copy embed code'));
+      await expectManualCopy(
+        'Could not copy the embed code',
+        `<iframe src="${location.href}"></iframe>`,
+      );
+      expect(said()).toBeNull();
+      expect(announced()).toBe('Could not copy the embed code');
+      await userEvent.keyboard('{Escape}');
+      await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
+      expect(document.activeElement).toBe(share);
     } finally {
       write.mockRestore();
+      logged.mockRestore();
     }
   });
 
@@ -453,12 +506,13 @@ describe('Masthead', () => {
 
   test('the GitHub link, before ⋯, opens the repository in a new tab', async () => {
     await render(Fixture);
-    const source = page.getByRole('link', { name: SOURCE }).element() as HTMLAnchorElement;
+    const source = page.getByRole('link', { name: STAR }).element() as HTMLAnchorElement;
     expect(source.closest('.masthead-end')).not.toBeNull();
     expect(source.href).toBe('https://github.com/JoshuaDuq/planumatlas');
     expect(source.target).toBe('_blank');
     expect(source.rel).toBe('noreferrer');
-    expect(source.dataset.tooltip).toBe('Source code on GitHub');
+    expect(source.dataset.tooltip).toBe('Star Planum on GitHub');
+    expect(source.textContent!.trim()).toBe('');
     el(button('Share this view')).focus();
     await userEvent.keyboard('{Tab}');
     expect(document.activeElement).toBe(source);
@@ -466,6 +520,26 @@ describe('Masthead', () => {
     expect(document.activeElement).toBe(el(button('Contact')));
     await userEvent.keyboard('{Tab}');
     expect(document.activeElement).toBe(el(more()));
+  });
+
+  test('the GitHub link asks for the star count once the anatomy is on screen, and is named with it', async () => {
+    localStorage.removeItem(PREF_KEYS.stars);
+    const fetch = vi.fn(async () => Response.json({ stargazers_count: 1234 }));
+    vi.stubGlobal('fetch', fetch);
+    try {
+      const { rerender } = await render(Fixture, { ready: false });
+      expect(fetch).not.toHaveBeenCalled();
+      await rerender({ ready: true });
+      const star = page.getByRole('link', {
+        name: 'Star Planum on GitHub, 1,234 stars (opens in a new tab)',
+      });
+      await expect.element(star).toHaveTextContent('1,234');
+      expect(fetch).toHaveBeenCalledOnce();
+      await expectAxeClean();
+    } finally {
+      vi.unstubAllGlobals();
+      localStorage.removeItem(PREF_KEYS.stars);
+    }
   });
 
   test('Contact offers the maintainer’s address to copy and to write to', async () => {
@@ -528,7 +602,7 @@ describe('Masthead', () => {
     expect(panelOpen()).toBe(false);
   });
 
-  test('phone: the menu offers Full screen, Copy link, Feedback, Contact and Provenance; the masthead hides those buttons', async () => {
+  test('phone: the menu offers Full screen, Copy link, Feedback, Contact and Provenance; the masthead hides those buttons; a refused link returns to ⋯', async () => {
     const calls: string[] = [];
     await render(Fixture, { calls });
     await page.viewport(390, 844);
@@ -549,8 +623,8 @@ describe('Masthead', () => {
         'Source code on GitHub (opens in a new tab)',
         'Start over',
       ]);
-      // The masthead's own button is display:none, so only the menu item is in the tree.
-      const sources = page.getByRole('link', { name: SOURCE }).elements();
+      // The masthead's own link is display:none, so only the menu item is in the tree.
+      const sources = page.getByRole('link', { name: /GitHub/ }).elements();
       expect(sources).toHaveLength(1);
       expect(sources[0]!.closest('.settings-menu')).not.toBeNull();
       expect(page.getByRole('button', { name: 'Contact' }).elements()).toHaveLength(0);
@@ -564,6 +638,7 @@ describe('Masthead', () => {
       await button('Full screen').click();
       expect(calls).toEqual(['fullscreen']);
       const write = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+      const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
       try {
         await open();
         await button('Copy link to this view').click();
@@ -571,8 +646,19 @@ describe('Masthead', () => {
         // The menu has closed; the confirmation stands under the masthead.
         await expect.element(page.getByText('Link copied')).toBeVisible();
         expect(panelOpen()).toBe(false);
+
+        write.mockRejectedValueOnce(
+          new DOMException('Write permission denied.', 'NotAllowedError'),
+        );
+        await open();
+        await button('Copy link to this view').click();
+        await expectManualCopy('Could not copy the link', location.href);
+        await userEvent.keyboard('{Escape}');
+        await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
+        expect(document.activeElement).toBe(el(more()));
       } finally {
         write.mockRestore();
+        logged.mockRestore();
       }
     } finally {
       await page.viewport(1280, 800);

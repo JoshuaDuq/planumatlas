@@ -36,6 +36,9 @@ export const en = {
     snapshotSize:
       'Could not save the image at this size: it would be larger than this device can draw. Choose a smaller size or make the window smaller.',
     bodyMap: 'Could not show the body map.',
+    route: 'Could not open the whole route.',
+    provenance: 'Could not open Provenance.',
+    agreement: 'Could not show segmentation agreement on the linked MRI.',
   },
 };
 
@@ -68,7 +71,7 @@ export const fr: typeof en = {
     landmark: 'Impossible d’afficher ce repère.',
     mri: 'Impossible d’ouvrir l’IRM liée.',
     comparison: 'Impossible de charger la comparaison des atlas.',
-    overlap: 'Impossible de charger le contour du chevauchement.',
+    overlap: 'Impossible de charger le contour du recouvrement.',
     restore: 'Impossible de rétablir la vue précédente.',
     fullscreen: 'Impossible de passer en plein écran.',
     streamlines: 'Impossible d’afficher les trajectoires de ce repère.',
@@ -77,5 +80,8 @@ export const fr: typeof en = {
     snapshotSize:
       'Impossible d’enregistrer l’image à cette taille : elle dépasserait ce que cet appareil peut dessiner. Choisissez une taille plus petite ou réduisez la fenêtre.',
     bodyMap: 'Impossible d’afficher la carte du corps.',
+    route: 'Impossible d’ouvrir le trajet complet.',
+    provenance: 'Impossible d’ouvrir la provenance.',
+    agreement: 'Impossible d’afficher l’accord des segmentations sur l’IRM liée.',
   },
 };

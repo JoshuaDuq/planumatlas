@@ -24,7 +24,7 @@
   import type { Attachment } from 'svelte/attachments';
   import { on } from 'svelte/events';
   import { ARIA_KEYSHORTCUTS } from '../../lib/controller/keymap.ts';
-  import { decimal, millimetres, parseDecimal } from '../../lib/core/format.ts';
+  import { cutPosition, parseDecimal, withUnit } from '../../lib/core/format.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import type { StageLayout } from '../../lib/state/stage-layout.svelte.ts';
   import type { View } from '../../lib/state/view.svelte.ts';
@@ -32,7 +32,7 @@
   import { trackDrag } from '../../lib/ui/drag.ts';
   import IconButton from '../../lib/ui/IconButton.svelte';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
-  import type { SectionControls } from './section-controls.svelte.ts';
+  import { enteredOffset, type SectionControls } from './section-controls.svelte.ts';
   import { axisEnds, degrees, rangeMessage, sectionSentences } from './section-text.ts';
 
   interface Props {
@@ -45,9 +45,18 @@
     tractReference: boolean;
     /** Linked MRI is currently open, so its trigger latches as pressed. */
     mriOpen?: boolean;
+    onToggleMri?: (options: { instant: boolean }) => void;
   }
 
-  let { controls, stage, lang, view, tractReference, mriOpen = false }: Props = $props();
+  let {
+    controls,
+    stage,
+    lang,
+    view,
+    tractReference,
+    mriOpen = false,
+    onToggleMri,
+  }: Props = $props();
 
   const uid = $props.id();
   const positionId = `cut-position-${uid}`;
@@ -75,6 +84,11 @@
   let dragging = $state(false);
   let draft = $state(0);
   let numberText = $state('');
+  let exactOffset = $state<number | null>(null);
+  // A typed offset carries the reader's precision. An oblique thumb position inherits its
+  // fractional grid origin from the geometry; its ordinary readout stays at a tenth.
+  const readout = (offset: number) =>
+    enteredOffset(offset, exactOffset) ?? Number(offset.toFixed(1));
   let invalid = $state(false);
   let tilt = $state(0);
   let azimuth = $state(0);
@@ -86,7 +100,7 @@
     const offset = controls.offset;
     if (!untrack(() => rangeFocused || wheeling === 'position')) draft = offset;
     if (!untrack(() => numberFocused)) {
-      numberText = decimal(offset, 1, lang);
+      numberText = cutPosition(readout(offset), lang);
       invalid = false;
     }
   });
@@ -112,13 +126,14 @@
       lang,
       state: controls.state,
       active: controls.active,
-      offset: controls.offset,
+      offset: readout(controls.offset),
       spacing: controls.spacing,
       surfaceColor: view.surfaceColor,
       paint: view.paint,
       nextbrainSegmented: controls.nextbrainSegmented,
       colourAtlases: controls.colourAtlases,
       failure: controls.failure,
+      failureOperation: controls.failureOperation,
     }),
   );
   // A live region rewritten at every step of a drag is noise; the sentence waits until the slider is left.
@@ -205,10 +220,11 @@
   }
 
   function movePosition(offset: number) {
+    exactOffset = enteredOffset(draft, exactOffset) !== null ? offset : null;
     draft = offset;
-    numberText = decimal(offset, 1, lang);
+    numberText = cutPosition(readout(offset), lang);
     invalid = false;
-    controls.slideOffset(offset);
+    controls.slideOffset(offset, exactOffset !== null);
   }
 
   function moveAngles(nextTilt: number, nextAzimuth: number) {
@@ -293,7 +309,7 @@
 
   function commitNumber(field: HTMLInputElement) {
     if (field.value.trim() === '') {
-      numberText = decimal(controls.offset, 1, lang);
+      numberText = cutPosition(readout(controls.offset), lang);
       invalid = false;
       return;
     }
@@ -303,6 +319,7 @@
       return;
     }
     invalid = false;
+    exactOffset = typed;
     controls.setOffset(typed);
   }
 </script>
@@ -329,10 +346,10 @@
               type="range"
               min={minimum}
               max={maximum}
-              step="0.5"
+              step={Number.isInteger((draft - minimum) * 2) ? '0.5' : 'any'}
               value={draft}
               disabled={!controls.active}
-              aria-valuetext={millimetres(draft, lang)}
+              aria-valuetext={withUnit(cutPosition(readout(draft), lang, true), 'mm', lang)}
               {@attach tracked}
               {@attach stepping(
                 'position',
@@ -347,7 +364,12 @@
               }}
               oninput={(event) => {
                 dragging = true;
-                movePosition(event.currentTarget.valueAsNumber);
+                // The thumb moves on the original half-millimetre grid. Exact entries can sit between ticks.
+                const tick = Math.round((event.currentTarget.valueAsNumber - minimum) * 2);
+                const offset = minimum + Math.min(tick, Math.floor((maximum - minimum) * 2)) / 2;
+                event.currentTarget.valueAsNumber = offset;
+                exactOffset = null;
+                movePosition(offset);
               }}
             />
             <span class="cut-end" aria-hidden="true">{ends[1]}</span>
@@ -362,10 +384,13 @@
             aria-invalid={invalid}
             aria-describedby={invalid ? errorId : undefined}
             bind:value={numberText}
-            onfocus={() => (numberFocused = true)}
+            onfocus={() => {
+              numberFocused = true;
+              if (!invalid) numberText = cutPosition(controls.offset, lang);
+            }}
             onblur={() => {
               numberFocused = false;
-              if (!invalid) numberText = decimal(controls.offset, 1, lang);
+              if (!invalid) numberText = cutPosition(readout(controls.offset), lang);
             }}
             onchange={(event) => commitNumber(event.currentTarget)}
           />
@@ -388,8 +413,9 @@
             aria-pressed={mriOpen}
             aria-keyshortcuts={ARIA_KEYSHORTCUTS.linkedMri}
             aria-disabled={controls.opening ? 'true' : undefined}
-            data-tooltip={copy.openMprTitle}
-            onclick={(event) => controls.openLinkedMri({ instant: isKeyboardActivation(event) })}
+            data-tooltip={mriOpen ? copy.closeMprTitle : copy.openMprTitle}
+            onclick={(event) =>
+              (onToggleMri ?? controls.openLinkedMri)({ instant: isKeyboardActivation(event) })}
           >
             {copy.openLinkedMpr}
           </button>
@@ -807,6 +833,26 @@
       .section-bar[data-shown] {
         padding: 0 0 0 var(--space-3);
       }
+      .section-bar[data-shown]:not([data-measure]) {
+        container: cut-bar / inline-size;
+      }
+      /* Keep the slider's full travel when larger text needs another line for the actions. */
+      @container cut-bar (max-width: 18rem) {
+        .section-bar[data-compact='true'][data-pending='false'] .section-bar-row:first-child {
+          grid-template-columns: auto minmax(0, 4rem) minmax(0, 1fr) auto;
+          grid-template-areas:
+            'name number unit unit'
+            'mri mri mri close'
+            'position position position more'
+            'details details details details';
+        }
+        .section-bar[data-compact='true'] .cut-number {
+          max-width: 100%;
+        }
+        .section-bar[data-compact='true'] .cut-mri {
+          justify-self: start;
+        }
+      }
       .section-bar:not([data-expanded='true']) .cut-angles {
         display: none;
       }
@@ -836,15 +882,33 @@
     }
     /* A short landscape stage uses one row when the dock has room for the slider and its ends. */
     @media (max-height: 480px) and (orientation: landscape) {
-      .section-bar[data-shown]:not([data-measure]) {
-        container: cut-bar / inline-size;
+      /* The touch slider already separates the status text from the actions above it. */
+      @container cut-bar (18rem < width < 26rem) {
+        .section-bar[data-compact='true'][data-failed] .cut-status {
+          margin-top: 0;
+        }
       }
-      @container cut-bar (min-width: 28rem) {
+      @container cut-bar (min-width: 26rem) {
         .section-bar[data-compact='true'][data-pending='false'] .section-bar-row:first-child {
           grid-template-columns: auto auto auto minmax(6rem, 1fr) auto auto auto;
           grid-template-areas:
             'name number unit position mri more close'
             'details details details details details details details';
+        }
+      }
+      @container cut-bar (26rem <= width < 28rem) {
+        .section-bar[data-compact='true'][data-pending='false'] .section-bar-row:first-child {
+          column-gap: var(--space-1);
+        }
+        .section-bar[data-compact='true'] .cut-unit {
+          margin-left: 0;
+        }
+        .section-bar[data-compact='true'] .cut-mri {
+          padding-inline: var(--space-1);
+        }
+        .cut-position-row {
+          gap: var(--space-1);
+          padding-right: 0;
         }
       }
     }

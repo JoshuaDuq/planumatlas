@@ -8,8 +8,10 @@ import { tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
 import { domainName } from '../../lib/core/catalog/neuropsych-domains.ts';
 import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
 import { ASSET_BASE } from '../../../build/site.ts';
+import { RELAY } from '../../features/colophon/feedback.ts';
 import * as snapshot from '../../features/snapshot/snapshot.ts';
-import { createShell, expectAxeCleanFitted } from './shell-test-support.ts';
+import * as citations from '../../lib/core/panels/citations.ts';
+import { createShell, expectAxeCleanFitted, manifest } from './shell-test-support.ts';
 
 // One subject unless a test publishes the template beside it.
 const published = vi.hoisted(() => ({ anatomies: [{ id: 'cdmd' }] as object[] }));
@@ -23,10 +25,42 @@ vi.mock('../../features/snapshot/snapshot.ts', async (importOriginal) => {
   return { ...actual, saveSnapshot: vi.fn(async () => {}) };
 });
 
+// The real citations, watched: what the region says is on screen is the rule under test. The site
+// builds the library; a case that reads the list stands in one with a record for any work.
+const references = vi.hoisted(() => ({ anyWork: false }));
+vi.mock('../../lib/core/panels/citations.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../lib/core/panels/citations.ts')>();
+  const work = (title: string) => ({
+    type: 'dataset',
+    title,
+    authors: ['Author A'],
+    year: 2000,
+    journal: null,
+    book: null,
+    volume: null,
+    issue: null,
+    pages: null,
+    publisher: null,
+    doi: null,
+    pmid: null,
+    url: null,
+  });
+  const works = new Proxy({}, { get: (_, key) => work(String(key)) });
+  return {
+    ...actual,
+    viewCitations: vi.fn(actual.viewCitations),
+    fetchReferenceLibrary: async (base: string) =>
+      references.anyWork
+        ? { works, planum: work('Planum'), hcpAcknowledgement: '' }
+        : actual.fetchReferenceLibrary(base),
+  };
+});
+
 const shell = createShell();
 afterEach(() => {
   shell.close();
   published.anatomies = [{ id: 'cdmd' }];
+  references.anyWork = false;
 });
 
 const press = (key: string) =>
@@ -67,7 +101,7 @@ describe('what the masthead region holds', () => {
     expect(names.slice(-5)).toEqual([
       'Save image (PNG)',
       'Share this view',
-      'Source code on GitHub (opens in a new tab)',
+      'Star Planum on GitHub (opens in a new tab)',
       'Contact',
       'More settings',
     ]);
@@ -205,9 +239,17 @@ describe('Full screen and Save image', () => {
         (name) => !(button(name).element() as HTMLButtonElement).disabled,
       );
     expect(enabled()).toEqual([false, false]);
-    const { session } = shell.app;
+    const { session, stage } = shell.app;
+    session.setLoaded();
+    flushSync();
+    // FIG-5: Save image also waits for the rectangle the image is cropped to.
+    expect(enabled()).toEqual([true, false]);
     for (const [step, expected] of [
-      [() => session.setLoaded(), true],
+      [
+        () =>
+          stage.setViewport({ x: 0, y: 0, width: 1280, height: 700 }, { width: 1280, height: 700 }),
+        true,
+      ],
       [() => session.setSwitching({ loaded: 1, total: 4 }), true],
       [() => session.setContextLost(), false],
       [() => session.setError(new Error('boom')), false],
@@ -215,6 +257,28 @@ describe('Full screen and Save image', () => {
       step();
       flushSync();
       expect(enabled()).toEqual([expected, expected]);
+    }
+  });
+
+  test('FIG-6 on a phone Save image waits for the inset of the sheet, on the edge the sheet takes', async () => {
+    await shell.open({ start: false });
+    const { session, stage, media } = shell.app;
+    session.setLoaded();
+    const saveEnabled = () => !(button('Save image (PNG)').element() as HTMLButtonElement).disabled;
+    // Upright the sheet covers the stage's bottom; sideways, its left.
+    for (const [width, height, host, inset] of [
+      [390, 844, { width: 390, height: 792 }, { x: 0, y: 0, width: 390, height: 644 }],
+      [844, 390, { width: 844, height: 338 }, { x: 216, y: 0, width: 628, height: 338 }],
+    ] as const) {
+      await page.viewport(width, height);
+      await expect.poll(() => media.phone && media.sideways === width > height).toBe(true);
+      // The host's first measurement, before the sheet has reported its cover.
+      stage.setViewport({ x: 0, y: 0, ...host }, host);
+      flushSync();
+      expect(saveEnabled()).toBe(false);
+      stage.setViewport(inset, host);
+      flushSync();
+      expect(saveEnabled()).toBe(true);
     }
   });
 
@@ -489,7 +553,9 @@ describe('the dialogs', () => {
       .poll(() => dialog.querySelector('.feedback-said')?.textContent)
       .toBe('Thank you, your feedback was sent.');
     expect(document.activeElement).toBe(dialog.querySelector('.feedback-said'));
-    expect(JSON.parse(fetch.mock.calls[0]![1]!.body as string).view).toBe(location.href);
+    // The masthead's star count asks GitHub through the same spy once the anatomy is up.
+    const [, sent] = fetch.mock.calls.find(([url]) => url === RELAY)!;
+    expect(JSON.parse(sent!.body as string).view).toBe(location.href);
     await userEvent.keyboard('{Escape}');
     await vi.waitFor(() => expect(dialog.open).toBe(false));
     await vi.waitFor(() => expect(document.activeElement).toBe(button('More settings').element()));
@@ -515,6 +581,62 @@ describe('the dialogs', () => {
       'https://doi.org/10.6084/m9.figshare.c.5315474.v1',
       new URL(`${ASSET_BASE}diffusion/cdmd-sub-013/brain-outline.json`, location.href).href,
     ]);
+  });
+});
+
+describe('References for this view', () => {
+  /** What the region last told the reference list is on screen. */
+  const onScreen = () => vi.mocked(citations.viewCitations).mock.lastCall![1];
+  const openProvenance = async () => {
+    references.anyWork = true;
+    vi.mocked(citations.viewCitations).mockClear();
+    await userEvent.click(page.getByRole('button', { name: 'Provenance' }));
+    await dialogArrived('Provenance');
+    // The list reads the view once the reference library has arrived.
+    await expect.poll(() => vi.mocked(citations.viewCitations).mock.lastCall).toBeDefined();
+  };
+
+  test('SHARE-4 SHARE-6 the tracts are cited while streamlines are drawn, in any tab, and not once cleared', async () => {
+    await shell.open();
+    const { engine, excursions } = shell.app.world!;
+    const source = tractCatalog(engine.tracts.anatomy).source;
+    await openProvenance();
+    expect(onScreen().tracts).toBeNull();
+    // A bundle drawn alone outside Tracts, as a lesion's crossing is, with Keep tracts off.
+    expect(shell.app.world!.view.current.keepTracts).toBe(false);
+    await engine.tracts.showLandmarkTract('arcuate-left');
+    await expect.poll(() => onScreen().tracts).toBe(source);
+    engine.tracts.clearLandmarkTract();
+    await expect.poll(() => onScreen().tracts).toBeNull();
+    // Tracts in front, then every bundle cleared.
+    excursions.chooseExplorer('diffusion');
+    await expect.poll(() => onScreen().tracts).toBe(source);
+    for (const { id } of engine.tracts.snapshot()) engine.tracts.setVisible(id, false);
+    await expect.poll(() => onScreen().tracts).toBeNull();
+  });
+
+  test('SHARE-3 the border atlas is cited over the subject, not over another subject’s tract reference', async () => {
+    // The fixture publishes no borders; HCP-MMP's over Destrieux, for this case alone.
+    const file = { file: 'borders.bin', vertex_count: 1 };
+    manifest.atlas_borders = {
+      label: 'Atlas borders',
+      method: '',
+      encoding: { classes: 4, bits: '' },
+      files: { destrieux: { 'hcp-mmp': file } },
+      validation: { largest_chord_offset_mm: 0 },
+    };
+    try {
+      await shell.open({ tractAnatomy: 'reference-subject' });
+      const world = shell.app.world!;
+      await world.commands.chooseAtlasBorders('hcp-mmp');
+      expect(world.view.current.atlasBorders).toBe('hcp-mmp');
+      await openProvenance();
+      expect(onScreen().atlasBorders).toBe('hcp-mmp');
+      world.excursions.chooseExplorer('diffusion');
+      await expect.poll(() => onScreen().atlasBorders).toBeNull();
+    } finally {
+      delete manifest.atlas_borders;
+    }
   });
 });
 

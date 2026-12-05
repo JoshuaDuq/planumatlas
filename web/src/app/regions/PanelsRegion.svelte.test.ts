@@ -14,6 +14,7 @@ import {
   validateNeuropsychDomains,
 } from '../../lib/core/catalog/neuropsych-domains.ts';
 import type { NeuropsychDomains } from '../../lib/core/catalog/neuropsych-domains.ts';
+import { tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
 import { t } from '../../lib/core/i18n/index.ts';
 import { methodsHref } from '../../lib/core/methods.ts';
 import { createFakeEngine } from '../../lib/engine/fake.ts';
@@ -414,7 +415,8 @@ describe('clinical material in the Deficits list (4.2)', () => {
     flushSync();
     expect(world.view.current.explorer).toBe('deficits');
     expect(world.view.current.selectedDeficit).toBeNull();
-    expect(detail().querySelector('h2.region-name')?.textContent).toBe('Lesion');
+    // The report is a chunk of its own (BUILD-15).
+    await expect.poll(() => detail().querySelector('h2.region-name')?.textContent).toBe('Lesion');
     expect(detail().hidden).toBe(false);
   });
 
@@ -480,6 +482,18 @@ describe('a function on the reader’s own atlas (3.1)', () => {
 
 describe('a tract’s profile (4.3)', () => {
   const profile = () => detail().querySelector<HTMLElement>('.tract-profile');
+  // A profile opens once its bundles load, so the fake must know the catalogue's bundles.
+  beforeEach(() => {
+    engine = createFakeEngine({
+      manifest,
+      domains: domains as never,
+      tractBundles: tractCatalog('cdmd').bundles.map(({ id, name, initial }) => ({
+        id,
+        name,
+        initial,
+      })),
+    });
+  });
 
   test('TRACT-50 · a tract’s name opens its profile under ‹ Tracts: data first, the method last', async () => {
     await boot();
@@ -495,9 +509,13 @@ describe('a tract’s profile (4.3)', () => {
     expect(document.activeElement).toBe(profile()!.querySelector('h2'));
     expect(profile()!.querySelector('h2')!.textContent).toBe('Corticospinal tract');
     const runs = [...profile()!.querySelectorAll('.runs li')].map((li) => li.textContent!.trim());
+    // The profile opens with both sides loaded, so each run carries its lengths.
+    const lengths = ' · mean [\\d.]+\\smm \\(range [\\d.]+–[\\d.]+\\)$';
     expect(runs).toEqual([
-      'Left: 731 streamlines in this tracking run',
-      expect.stringMatching(/^Right: [\d,]+ streamlines in this tracking run$/),
+      expect.stringMatching(new RegExp(`^Left: 731 streamlines in this tracking run${lengths}`)),
+      expect.stringMatching(
+        new RegExp(`^Right: [\\d,]+ streamlines in this tracking run${lengths}`),
+      ),
     ]);
     const first = profile()!.querySelector('.end-list li')!;
     expect(first.querySelector('.end-name')!.textContent).toBe(nameOf('destrieux:left:29'));

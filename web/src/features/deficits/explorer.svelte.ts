@@ -33,7 +33,8 @@ export interface DeficitsDeps {
     | 'checkedMaps'
     | 'beneath'
     | 'showBeneathCortex'
-  >;
+  > &
+    Partial<Pick<Excursions, 'regionRow'>>;
   /** X1's entry point, which opens a function under its own runner. */
   openFunction: (id: string) => unknown;
   /** The clinical material kept in reach of the list; absent where it is not published. */
@@ -118,7 +119,7 @@ export function createDeficitsExplorer(deps: DeficitsDeps) {
    * once and the brain is prepared behind it; once the profile for `id` is in the page it starts at
    * its top and its heading takes focus (deviation x2-focus-after-render).
    */
-  async function openDeficit(id: string): Promise<void> {
+  async function openDeficit(id: string): Promise<boolean> {
     regionReturn = null;
     const running = run(() => deps.excursions.openDeficit(id));
     await tick();
@@ -127,7 +128,7 @@ export function createDeficitsExplorer(deps: DeficitsDeps) {
       scrollToTop(heading);
       focusHeading(heading);
     }
-    await running;
+    return running;
   }
 
   /** Open a mapped region at the top of the inspector and hold the profile's reading position. */
@@ -174,6 +175,7 @@ export function createDeficitsExplorer(deps: DeficitsDeps) {
   /** The profile closes with the excursion it opened, so focus returns to its row in the list, or to the tab Restore returned to. */
   async function restore(deficit: string): Promise<void> {
     if (opening) return;
+    const restoreRow = deps.excursions.regionRow;
     if (
       !(await run(() => deps.excursions.restoreBeforeExcursion(), {
         busyText: 'restoring',
@@ -184,6 +186,7 @@ export function createDeficitsExplorer(deps: DeficitsDeps) {
     }
     await tick();
     // Restore returned to another tab: focus goes to its region, else to that tab.
+    if (await restoreRow?.()) return;
     if (deps.session.state.explorer !== 'deficits') {
       requestFocus(FOCUS_TARGETS.regionTitle, { fallback: FOCUS_TARGETS.activeTab });
       return;

@@ -221,6 +221,80 @@ describe('the keys in the image', () => {
   });
 });
 
+describe('KEY-4 and FIG-1/FIG-2 the keys as the stage lays them out', () => {
+  /** The image's colour at a stage point, as [r, g, b]. */
+  const sampler = (canvas: HTMLCanvasElement) => {
+    const ratio = canvas.width / stage.visibleRect!.width;
+    return (x: number, y: number) =>
+      Array.from(
+        canvas
+          .getContext('2d')!
+          .getImageData(Math.floor(x * ratio), Math.floor(y * ratio), 1, 1)
+          .data.subarray(0, 3),
+      );
+  };
+  const near = (a: number[], b: number[]) => a.every((value, i) => Math.abs(value - b[i]!) <= 3);
+
+  test('KEY-4 a shared finding keeps its coloured half and its shared-region words', async () => {
+    const shared = row('f22', 'Wernicke', { shared: true });
+    await mount({ legend: { ...DEFICIT, rows: [row('f1', 'Broca'), shared] } });
+    const [mark] = markings().keys;
+    expect(mark!.texts.map((text) => text.text)).toEqual([
+      'Aphasia',
+      'Broca',
+      'Wernicke',
+      '· Shared regions',
+    ]);
+    const swatch = mark!.swatches[1]!;
+    const at = sampler(await snapshotImage(scene(), subject()));
+    // The upper-left half is the finding's colour; the lower-right is the plate behind it.
+    expect(at(swatch.x + 3, swatch.y + 3)).toEqual(shared.color);
+    expect(near(at(swatch.x + swatch.width - 3, swatch.y + swatch.height - 3), shared.color)).toBe(
+      false,
+    );
+  });
+
+  test('FIG-1 a wrapped row label is drawn line by line, as the key wraps it', async () => {
+    const label = 'Naming of pictures and comprehension of spoken sentences with clauses';
+    await mount({ legend: { ...DEFICIT, rows: [row('f1', label)] } });
+    const range = document.createRange();
+    range.selectNodeContents(plate('paint').querySelector('.stage-key-label')!);
+    const shown = [...range.getClientRects()];
+    expect(shown.length).toBeGreaterThan(1);
+    const lines = markings().keys[0]!.texts.slice(1);
+    expect(lines.map((line) => line.text).join(' ')).toBe(label);
+    expect(lines.map((line) => line.x)).toEqual(shown.map(() => lines[0]!.x));
+    expect(new Set(lines.map((line) => line.y)).size).toBe(shown.length);
+  });
+
+  test('FIG-2 a row the list scrolls half out of view is cut at the list’s edge', async () => {
+    const long: Legend = {
+      ...DEFICIT,
+      rows: Array.from({ length: 40 }, (_, i) => row(`r${i}`, `Finding ${i}`)),
+    };
+    await mount({ legend: long }, { width: 1100, height: 420 });
+    await userEvent.click(plate('paint').querySelector('.stage-key-toggle')!);
+    const list = plate('paint').querySelector<HTMLElement>('.stage-key-list')!;
+    await eventually(() => expect(list.scrollHeight).toBeGreaterThan(list.clientHeight));
+    // Scroll so the list's lower edge runs through the middle of a swatch.
+    const edge = list.getBoundingClientRect().bottom;
+    const below = [...list.querySelectorAll<HTMLElement>('.network-swatch')].find(
+      (swatch) => swatch.getBoundingClientRect().top > edge,
+    )!;
+    const { top, height } = below.getBoundingClientRect();
+    list.scrollTop += top + height / 2 - edge;
+    const cut = below.getBoundingClientRect();
+    expect(cut.top).toBeLessThan(edge);
+    expect(cut.bottom).toBeGreaterThan(edge);
+    const stageTop = host().getBoundingClientRect();
+    const at = sampler(await snapshotImage(scene(), subject()));
+    const [x, y] = [cut.left + cut.width / 2 - stageTop.left, edge - stageTop.top];
+    const colour = getComputedStyle(below).backgroundColor.match(/\d+/g)!.map(Number);
+    expect(at(x, y - 2)).toEqual(colour);
+    expect(near(at(x, y + 1), colour)).toBe(false);
+  });
+});
+
 describe('the letters and the scale bar', () => {
   test('each letter at the centre it is drawn; the top one on the caption line without a key band; the scale bar in true pixels', async () => {
     await mount();

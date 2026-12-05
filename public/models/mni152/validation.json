@@ -637,7 +637,7 @@
       "cerebral_tissue_unassigned": 0.0113,
       "hemisphere_agreement": 0.997
     },
-    "regions_with_shares": 1639,
+    "regions_with_shares": 1643,
     "small_structures_named": 0
   },
   "cerebellar_functions": {
@@ -987,7 +987,7 @@
   },
   "nextbrain_structures": {
     "file": "nextbrain.glb",
-    "sha256": "8fe7759fc4f31a6c5d7ca39bd8346fbcce3e743d57a1ffd02638868ecd008db7",
+    "sha256": "ec8c012b218f9a98720a381b40e7270a69a9b0f286441a44eb226e1d6704aa46",
     "maximum_allowed_displacement_mm": 0.6,
     "regions": [
       {
@@ -3560,7 +3560,7 @@
   },
   "learning_structures": {
     "file": "learning.glb",
-    "sha256": "db28d8bfb14a27650ff6f5e4d167559d7267eb9cc96a40ffcd586eb34572d26a",
+    "sha256": "7f378e085052ac8448db2ce5366c7c388d50c506beb6319c1f9afb3895426110",
     "regions": [
       {
         "id": "learning:left:caudate",
@@ -4203,10 +4203,42 @@
         "misclassified_voxel_centres": 0
       },
       {
-        "id": "learning:corpus-callosum",
+        "id": "learning:corpus-callosum-anterior",
         "source_atlas": "aseg",
-        "source_voxel_count": 4153,
-        "drawn_voxel_count": 4153,
+        "source_voxel_count": 877,
+        "drawn_voxel_count": 877,
+        "maximum_display_displacement_mm": 0.49970447178981586,
+        "misclassified_voxel_centres": 0
+      },
+      {
+        "id": "learning:corpus-callosum-mid-anterior",
+        "source_atlas": "aseg",
+        "source_voxel_count": 808,
+        "drawn_voxel_count": 808,
+        "maximum_display_displacement_mm": 0.46873128824948657,
+        "misclassified_voxel_centres": 0
+      },
+      {
+        "id": "learning:corpus-callosum-central",
+        "source_atlas": "aseg",
+        "source_voxel_count": 861,
+        "drawn_voxel_count": 861,
+        "maximum_display_displacement_mm": 0.4508233132834971,
+        "misclassified_voxel_centres": 0
+      },
+      {
+        "id": "learning:corpus-callosum-mid-posterior",
+        "source_atlas": "aseg",
+        "source_voxel_count": 624,
+        "drawn_voxel_count": 624,
+        "maximum_display_displacement_mm": 0.447266005844014,
+        "misclassified_voxel_centres": 0
+      },
+      {
+        "id": "learning:corpus-callosum-posterior",
+        "source_atlas": "aseg",
+        "source_voxel_count": 983,
+        "drawn_voxel_count": 983,
         "maximum_display_displacement_mm": 0.5082464906420068,
         "misclassified_voxel_centres": 0
       },
@@ -4704,6 +4736,25 @@
       "amygdala right": 0.8492
     }
   },
+  "networks_17": {
+    "vertices": {
+      "destrieux": 411512,
+      "hcp-mmp": 507207,
+      "julich": 475654,
+      "schaefer": 496912,
+      "desikan": 337167
+    },
+    "regions": 1341,
+    "assigned_vertices": {
+      "left": 117346,
+      "right": 117325
+    },
+    "pairing": {
+      "parcels": 400,
+      "named_after_another_network": 52,
+      "named_after_none": 16
+    }
+  },
   "network_matrix": {
     "row_order": {
       "rho": -0.2304,
@@ -4971,6 +5022,14 @@
       ]
     }
   },
+  "julich_probabilities": {
+    "side_share": 1.0,
+    "mpm_agreement": {
+      "left": 0.9009,
+      "right": 0.9057
+    },
+    "named_on_surface": 264
+  },
   "cortical_layers": {
     "parcels": 1220,
     "largest_sum_error": 4.440892098500626e-16,
@@ -5188,7 +5247,7 @@
       "schaefer": 400,
       "desikan": 68,
       "nextbrain": 514,
-      "learning": 106,
+      "learning": 110,
       "aan": 16,
       "wmparc": 68,
       "arterial": 30,
@@ -5277,6 +5336,7 @@
   },
   "layers": [
     "networks",
+    "networks_17",
     "nextbrain",
     "cerebellar_lobules",
     "white_matter",
@@ -5288,7 +5348,8 @@
     "arousal_nuclei",
     "network_matrix",
     "body_map",
-    "atlas_borders"
+    "atlas_borders",
+    "julich_probabilities"
   ],
   "published_files": [
     "arousal-nuclei.glb",
@@ -5346,6 +5407,12 @@
     "manifest.json",
     "mri.volume",
     "network-connectivity.json",
+    "networks-17-desikan.field",
+    "networks-17-destrieux.field",
+    "networks-17-hcp-mmp.field",
+    "networks-17-julich.field",
+    "networks-17-schaefer.field",
+    "networks-17.json",
     "neuropsych-domains.json",
     "neurosynth-terms.json",
     "nextbrain-compared.volume",

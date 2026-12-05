@@ -9,6 +9,7 @@ import '../../app/layout.css';
 import { firstLaunch } from './first-launch.ts';
 import { startGuide } from './tour.ts';
 import type { GuidePaint } from './tour.ts';
+import * as guide from '../../lib/core/i18n/areas/guide.ts';
 
 const TARGETS = `
   <header id="masthead">
@@ -26,7 +27,7 @@ const TARGETS = `
       <span class="popover-host" style="display: contents"><button class="settings-button">⋯</button></span>
     </div>
   </header>
-  <aside id="workspace-panel" style="height: 120px">Region detail</aside>
+  <aside id="workspace-panel" style="width: 360px; height: 120px">Region detail</aside>
   <section id="sheet" style="height: 40px">Sheet</section>
   <div class="workspace-tabs" role="tablist">
     <button id="workspace-tab-functions" role="tab">Functions</button>
@@ -654,6 +655,23 @@ test('a phone leaves the Linked MRI stop out, as its scan opens over the page', 
   expect(mriOpens).toEqual([]);
 });
 
+test('a window too narrow to dock the Linked MRI leaves its stop out, and a resize keeps the tour’s place', async () => {
+  // 900 px less the 360 px rail is narrower than the dock and the stage's minimum widths.
+  await page.viewport(900, 800);
+  start();
+  expect(progress()).toBe(`1 of ${STOPS - 1}`);
+  await page.viewport(1280, 800);
+  await expect.poll(progress).toBe(`1 of ${STOPS}`);
+  for (let i = 1; i < 11; i++) next().click();
+  expect(title()).toBe('The scan behind it');
+  expect(document.querySelector('.mpr-dock')).not.toBeNull();
+  // The dock no longer fits: the tour goes on at the next stop and closes the panel it opened.
+  await page.viewport(900, 800);
+  await expect.poll(title).toBe('The inner surface');
+  expect(progress()).toBe(`11 of ${STOPS - 1}`);
+  expect(document.querySelector('.mpr-dock')).toBeNull();
+});
+
 test('the welcome’s card sits in the stage’s dark space, in a band the anatomy is framed clear of', async () => {
   start();
   const stage = document.querySelector('#viewport canvas')!.getBoundingClientRect();
@@ -883,4 +901,35 @@ test('axe: light and dark, desktop and 390 px', async () => {
   next().click();
   press(canvas(), 40);
   await expectAxeClean();
+});
+
+test('GUIDE-03 · on the MNI template the welcome and White matter describe the template; CDMD keeps its own', () => {
+  const description = () => card().querySelector('.driver-popover-description')!.textContent;
+  const toTracts = () => {
+    while (title() !== 'White matter') next().click();
+  };
+  const cdmd = Object.fromEntries(guide.en.stops.map(({ id, body }) => [id, body]));
+  start();
+  expect(description()).toContain(cdmd.welcome);
+  toTracts();
+  expect(description()).toContain(cdmd.tracts);
+  card().querySelector<HTMLButtonElement>('.driver-popover-close-btn')!.click();
+
+  history.replaceState(history.state, '', READER.replace('anatomy=cdmd', 'anatomy=mni152'));
+  start();
+  expect(description()).toContain(guide.en.template.welcome);
+  toTracts();
+  expect(description()).toContain(guide.en.template.tracts);
+});
+
+test('a card taller than a short window stays inside it, scrolls its words, and Next takes focus without scrolling them', async () => {
+  await page.viewport(1280, 240);
+  start();
+  await expect.poll(() => getComputedStyle(card()).visibility).toBe('visible');
+  const box = card().getBoundingClientRect();
+  expect(box.top).toBeGreaterThanOrEqual(8);
+  expect(box.bottom).toBeLessThanOrEqual(innerHeight - 8);
+  expect(card().hasAttribute('data-scrollable')).toBe(true);
+  expect(document.activeElement).toBe(next());
+  expect(card().scrollTop).toBe(0);
 });

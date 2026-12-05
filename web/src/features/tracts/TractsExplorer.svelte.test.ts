@@ -6,6 +6,7 @@ import { cdp, page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
 import manifest from '../../../test/fixtures/cdmd-manifest.json' with { type: 'json' };
 import { tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
+import { tractEnds } from '../../lib/core/diffusion/ends.ts';
 import { bundleName, tractGroups, tractRows } from '../../lib/core/tracts.ts';
 import type { Engine } from '../../lib/engine/api.ts';
 import { createFakeEngine } from '../../lib/engine/fake.ts';
@@ -14,6 +15,7 @@ import type { Manifest } from '../../lib/types/index.ts';
 import type { Language } from '../../lib/types/index.ts';
 import { expectAxeClean, expectAxeCleanOnce, withMedia } from '../../lib/ui/a11y-test-support.ts';
 import { attachAnnouncer } from '../../lib/ui/announcer.svelte.ts';
+import TractProfile from './TractProfile.svelte';
 import TractsExplorer from './TractsExplorer.svelte';
 
 const catalog = tractCatalog('cdmd');
@@ -257,7 +259,7 @@ describe('the list', () => {
     expect(preview.slice(0, 2)).toEqual(names('en').slice(0, 2));
     expect(preview.slice(2)).toEqual([`and ${ids.length - 2} more`]);
 
-    await page.getByText('Drawn bundles', { exact: false }).click();
+    await page.getByText('Selected bundles', { exact: false }).click();
     await expect.poll(() => details.open).toBe(true);
     expect(metrics.querySelector('.preview')).toBeNull();
     const fullList = [...metrics.querySelectorAll<HTMLElement>('.meta-name')];
@@ -334,6 +336,144 @@ test('TRACT-50 · a tract’s name opens its profile with both its sides drawn, 
   expect(opened).toEqual(['uf']);
   await expect.poll(() => drawn(engine)).toEqual(['af-left', 'cst-right', 'uf-left', 'uf-right']);
   expect(el('Uncinate fasciculus · right').checked).toBe(true);
+});
+
+describe('TRACT-50 · a profile waits for its bundles', () => {
+  const offline = () => Object.assign(new Error('offline'), { code: 'asset-fetch' });
+  const name = (key: string) =>
+    document.querySelector<HTMLButtonElement>(`#native-tract-row-${key}`)!;
+  const retry = () => document.querySelector<HTMLButtonElement>('button.retry');
+
+  /** An engine whose bundle downloads wait for the test: each call takes the next deferred. */
+  function heldEngine() {
+    const base = createEngine();
+    const downloads: ReturnType<typeof deferred>[] = [];
+    const engine = slowEngine(base, {
+      loadBundle: async (id) => {
+        const download = deferred();
+        downloads.push(download);
+        await download.promise;
+        await base.tracts.loadBundle(id);
+      },
+    });
+    return { engine, downloads };
+  }
+
+  test('the profile opens once both sides have loaded, and the name keeps focus', async () => {
+    const { engine, downloads } = heldEngine();
+    const opened: string[] = [];
+    await ready(engine, { onOpenTract: (key: string) => opened.push(key) });
+    await userEvent.click(name('uf'));
+    await expect.poll(() => downloads.length).toBe(1);
+    downloads[0]!.resolve();
+    await expect.poll(() => downloads.length).toBe(2);
+    expect(opened).toEqual([]);
+    downloads[1]!.resolve();
+    await expect.poll(() => opened).toEqual(['uf']);
+    expect(document.activeElement).toBe(name('uf'));
+  });
+
+  test('a failed load leaves the profile closed and Try again in focus, which opens it', async () => {
+    const { engine, downloads } = heldEngine();
+    const opened: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await ready(engine, { onOpenTract: (key: string) => opened.push(key) });
+    await userEvent.click(name('uf'));
+    await expect.poll(() => downloads.length).toBe(1);
+    downloads[0]!.reject(offline());
+    await expect.poll(retry).not.toBeNull();
+    await expect.poll(() => document.activeElement).toBe(retry());
+    expect(opened).toEqual([]);
+    await userEvent.click(retry()!);
+    for (const index of [1, 2]) {
+      await expect.poll(() => downloads.length).toBe(index + 1);
+      downloads[index]!.resolve();
+    }
+    await expect.poll(() => opened).toEqual(['uf']);
+  });
+
+  test.each([
+    ['the tab closes', { active: false }],
+    ['a region detail covers the list', { listVisible: false }],
+  ])('a load that finishes after %s opens nothing', async (_, away) => {
+    const { engine, downloads } = heldEngine();
+    const opened: string[] = [];
+    const onOpenTract = (key: string) => opened.push(key);
+    const { view } = await ready(engine, { onOpenTract });
+    await userEvent.click(name('uf'));
+    await expect.poll(() => downloads.length).toBe(1);
+    await view.rerender(props(engine, { onOpenTract, ...away }));
+    downloads[0]!.resolve();
+    await expect.poll(() => downloads.length).toBe(2);
+    downloads[1]!.resolve();
+    await expect.poll(() => engine.tracts.hasBundle('uf-right')).toBe(true);
+    // A macrotask turn lets every continuation of the load run first.
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(opened).toEqual([]);
+  });
+});
+
+describe('a failed key', () => {
+  test('Try again asks for that side again: shown as asked for, then named as loaded, with focus back on the key', async () => {
+    const base = createEngine();
+    const second = deferred();
+    let attempt = 0;
+    const engine = slowEngine(base, {
+      loadBundle: async (id) => {
+        if (attempt++ === 0) throw Object.assign(new Error('offline'), { code: 'asset-fetch' });
+        await second.promise;
+        await base.tracts.loadBundle(id);
+      },
+    });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await ready(engine);
+    el('Cingulum · left').focus();
+    await userEvent.keyboard(' ');
+    const retry = page.getByRole('button', { name: 'Try again' });
+    await expect.element(retry).toBeVisible();
+    await expect.poll(() => document.activeElement).toBe(retry.element());
+    await retry.click();
+    await expect.poll(() => group('Cingulum').element().getAttribute('aria-busy')).toBe('true');
+    expect(el('Cingulum · left').checked).toBe(true);
+    second.resolve();
+    await expect.poll(() => region.textContent).toBe('Loaded: Cingulum · left');
+    expect(document.activeElement).toBe(el('Cingulum · left'));
+  });
+
+  test('typing in Search while the download fails keeps focus and the query there', async () => {
+    const download = deferred();
+    const engine = slowEngine(createEngine(), { loadBundle: () => download.promise });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await ready(engine);
+    await key('Cingulum · left').click();
+    await userEvent.click(search());
+    await userEvent.keyboard('cing');
+    download.reject(Object.assign(new Error('offline'), { code: 'asset-fetch' }));
+    await expect.element(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+    // The load's settling runs after the button appears.
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(document.activeElement).toBe(searchEl());
+    expect(searchEl().value).toBe('cing');
+  });
+});
+
+test('TRACT-50 · a profile whose minimum length excludes every streamline says so instead of empty lengths', async () => {
+  const engine = createEngine();
+  await engine.tracts.setActive(true);
+  await engine.tracts.loadBundle('uf-left');
+  engine.tracts.setMinimum(1000);
+  const row = tractRows(catalog.bundles).find((candidate) => candidate.key === 'uf')!;
+  await render(TractProfile, {
+    row,
+    ends: tractEnds(catalog)!,
+    lang: 'en',
+    tracts: engine.tracts,
+    label: (id: string) => ({ name: id }),
+  });
+  const runs = [...document.querySelectorAll('.runs li')].map((li) => li.textContent!.trim());
+  expect(runs[0]).toMatch(/ · No streamlines meet this length filter\.$/);
+  // The right side is not drawn: it has no lengths to summarise.
+  expect(runs[1]).not.toContain(' · ');
 });
 
 describe('a link’s bundles', () => {
@@ -1038,7 +1178,7 @@ describe('media, reflow and targets', () => {
 
   test('at 320 px (400 % zoom) nothing scrolls sideways and no name is cut off', async () => {
     await ready();
-    await page.getByText('Drawn bundles', { exact: false }).click();
+    await page.getByText('Selected bundles', { exact: false }).click();
     await page.getByText('Tract display').click();
     await page.getByText('About this data').click();
     await expect.poll(() => document.querySelector('.about-parts')).not.toBeNull();
@@ -1053,7 +1193,7 @@ describe('media, reflow and targets', () => {
 
   test('the text-spacing override (WCAG 1.4.12) clips nothing', async () => {
     await ready();
-    await page.getByText('Drawn bundles', { exact: false }).click();
+    await page.getByText('Selected bundles', { exact: false }).click();
     const spacing = document.head.appendChild(document.createElement('style'));
     spacing.textContent =
       '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }';

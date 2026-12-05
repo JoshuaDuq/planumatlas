@@ -115,6 +115,11 @@
       box-shadow: inset 0 -1px var(--border-subtle);
       background: var(--surface-base);
     }
+    /* A translated Restore command can need several lines at the reader's text size. */
+    .detail-location:has(.detail-trailing > :global(button)) {
+      height: auto;
+      min-height: var(--tab-height);
+    }
     /*
      * The path starts from its own width, so on a short row the place and the trailing action give way
      * together: the action wraps to a second line rather than leave the place a letter (French's
@@ -139,6 +144,20 @@
     }
     li:has(+ li) {
       flex: none;
+    }
+    /* With Restore beside two crumbs, Back can shorten before the group loses its target. */
+    .detail-location:has(.detail-trailing > :global(button)):has(.detail-crumb) {
+      container: restore-location / inline-size;
+    }
+    .detail-location:has(.detail-trailing > :global(button)) .detail-path:has(li + li) {
+      --group-slot: calc(2 * var(--space-8) + var(--space-3));
+      min-width: calc(var(--control-height) + var(--group-slot));
+    }
+    .detail-location:has(.detail-trailing > :global(button)) li:has(+ li) {
+      flex-shrink: 1;
+    }
+    .detail-location:has(.detail-trailing > :global(button)) li + li {
+      min-width: var(--group-slot);
     }
     /* The one chevron: two 1.5px strokes of a 6px square, inked at the centre of a 12px slot. */
     .chevron {
@@ -224,7 +243,7 @@
       align-self: stretch;
     }
     .detail-trailing > :global(button) {
-      height: 100%;
+      height: auto;
       padding: 0 var(--panel-inset) 0 var(--space-2);
       border: 0;
       border-radius: 0;
@@ -234,6 +253,18 @@
       line-height: var(--lh-caption);
       text-align: start;
       text-wrap: balance;
+    }
+    @container restore-location (max-width: 13rem) {
+      .detail-crumb {
+        padding-inline: var(--space-1);
+      }
+      .detail-back {
+        gap: var(--space-1);
+        padding-right: var(--space-1);
+      }
+      .detail-location > :global(.detail-search) {
+        padding-left: var(--space-1);
+      }
     }
     @media (hover: hover) and (pointer: fine) {
       .detail-back:hover:not([aria-disabled='true']),

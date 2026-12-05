@@ -1,0 +1,2557 @@
+{
+  "label": "Julich-Brain probability maps",
+  "version": "3.1",
+  "space": "mni152nlin2009casym",
+  "dataset": "https://doi.org/10.25493/KNSN-XB4",
+  "citations": [
+    "https://doi.org/10.1126/science.abb4588"
+  ],
+  "license": "CC BY-NC-SA 4.0",
+  "grid": {
+    "shape": [
+      193,
+      229,
+      193
+    ],
+    "voxel_to_mni_mm": [
+      [
+        1,
+        0,
+        0,
+        -96
+      ],
+      [
+        0,
+        1,
+        0,
+        -132
+      ],
+      [
+        0,
+        0,
+        1,
+        -78
+      ],
+      [
+        0,
+        0,
+        0,
+        1
+      ]
+    ]
+  },
+  "steps": 255,
+  "display_floor": 0.1,
+  "field": {
+    "file": "julich-probabilities.field",
+    "compression": "gzip",
+    "byte_length": 15782190,
+    "sha256": "49dc465bc55adcbdcdda48045c2e8439075a9d39d1c60b13d84d36b9076d5da4",
+    "decoded_sha256": "15aba7a2cf1573031efdab431d4d973dbdd0843e3cf7a1e2c0b015d96a2354f7",
+    "corner": [
+      23,
+      24,
+      25
+    ],
+    "shape": [
+      147,
+      184,
+      138
+    ],
+    "entries": 4016522
+  },
+  "areas": [
+    {
+      "name": "Astr (Amygdala)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "Astr (Amygdala)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "CM (Amygdala)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "CM (Amygdala)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "IF (Amygdala)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "IF (Amygdala)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "LB (Amygdala)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "LB (Amygdala)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "MF (Amygdala)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "MF (Amygdala)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "SF (Amygdala)",
+      "hemisphere": "left",
+      "kind": "transition",
+      "brains": 10
+    },
+    {
+      "name": "SF (Amygdala)",
+      "hemisphere": "right",
+      "kind": "transition",
+      "brains": 10
+    },
+    {
+      "name": "VTM (Amygdala)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "VTM (Amygdala)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 1 (PostCG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 1 (PostCG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 2 (PostCS)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 2 (PostCS)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 25 (sACC)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 25 (sACC)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 33 (ACC)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 33 (ACC)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 3a (PostCG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 3a (PostCG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 3b (PostCG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 3b (PostCG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 44 (IFG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 44 (IFG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 45 (IFG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 45 (IFG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 4a (PreCG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 4a (PreCG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 4p (PreCG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 4p (PreCG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 5Ci (SPL)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 5Ci (SPL)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 5L (SPL)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 5L (SPL)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 5M (SPL)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 5M (SPL)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 6d1 (PreCG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 6d1 (PreCG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 6d2 (PreCG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 6d2 (PreCG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 6d3 (SFS)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 6d3 (SFS)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 6ma (preSMA, mesial SFG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 6ma (preSMA, mesial SFG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 6mp (SMA, mesial SFG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 6mp (SMA, mesial SFG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 6r1 (PreCG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 6r1 (PreCG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 6v1 (PreCG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 6v1 (PreCG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 6v2 (PreCG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 6v2 (PreCG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 6v3 (PreCG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 6v3 (PreCG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 7A (SPL)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 7A (SPL)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 7M (SPL)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 7M (SPL)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 7P (SPL)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 7P (SPL)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 7PC (SPL)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 7PC (SPL)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 8d1 (SFG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 8d1 (SFG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 8d2 (SFG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 8d2 (SFG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 8v1 (MFG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 8v1 (MFG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 8v2 (MFG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area 8v2 (MFG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area CoS1 (CoS)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area CoS1 (CoS)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area EC (Hippocampal Region, Entorhinal Cortex)",
+      "hemisphere": "left",
+      "kind": "transition",
+      "brains": 10
+    },
+    {
+      "name": "Area EC (Hippocampal Region, Entorhinal Cortex)",
+      "hemisphere": "right",
+      "kind": "transition",
+      "brains": 10
+    },
+    {
+      "name": "Area FG1 (FusG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area FG1 (FusG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area FG2 (FusG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area FG2 (FusG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area FG3 (FusG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area FG3 (FusG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area FG4 (FusG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area FG4 (FusG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area FG5 (FusG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area FG5 (FusG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Fo1 (OFC)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Fo1 (OFC)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Fo2 (OFC)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Fo2 (OFC)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Fo3 (OFC)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Fo3 (OFC)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Fo4 (OFC)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Fo4 (OFC)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Fo5 (OFC)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Fo5 (OFC)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Fo6 (OFC)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Fo6 (OFC)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Fo7 (OFC)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Fo7 (OFC)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Fp1 (FPole)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Fp1 (FPole)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Fp2 (FPole)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Fp2 (FPole)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area IFJ1 (IFS, PreCS)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area IFJ1 (IFS, PreCS)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area IFJ2 (IFS, PreCS)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area IFJ2 (IFS, PreCS)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area IFS1 (IFS)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area IFS1 (IFS)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area IFS2 (IFS)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area IFS2 (IFS)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area IFS3 (IFS)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area IFS3 (IFS)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area IFS4 (IFS)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area IFS4 (IFS)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Ia1 (Insula)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Ia1 (Insula)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Ia2 (Insula)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Ia2 (Insula)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Ia3 (Insula)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Ia3 (Insula)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Id1 (Insula)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Id1 (Insula)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Id10 (Insula)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Id10 (Insula)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Id2 (Insula)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Id2 (Insula)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Id3 (Insula)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Id3 (Insula)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Id4 (Insula)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Id4 (Insula)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Id5 (Insula)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Id5 (Insula)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Id6 (Insula)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Id6 (Insula)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Id7 (Insula)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Id7 (Insula)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Id8 (Insula)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Id8 (Insula)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Id9 (Insula)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Id9 (Insula)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Ig1 (Insula)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Ig1 (Insula)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Ig2 (Insula)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Ig2 (Insula)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Ig3 (Insula)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Ig3 (Insula)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area MFG1 (MFG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area MFG1 (MFG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area MFG2 (MFG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area MFG2 (MFG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area MFG4 (MFG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area MFG4 (MFG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area MFG5 (MFG, IFG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area MFG5 (MFG, IFG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area OTS1 (OTS)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area OTS1 (OTS)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Op1 (POperc)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Op1 (POperc)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Op10 (Frontal Operculum)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Op10 (Frontal Operculum)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Op2 (POperc)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Op2 (POperc)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Op3 (POperc)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Op3 (POperc)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Op4 (POperc)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Op4 (POperc)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Op5 (Frontal Operculum)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Op5 (Frontal Operculum)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Op6 (Frontal Operculum)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Op6 (Frontal Operculum)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Op7 (Frontal Operculum)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Op7 (Frontal Operculum)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Op8 (Frontal Operculum)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Op8 (Frontal Operculum)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Op9 (Frontal Operculum)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Op9 (Frontal Operculum)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area PF (IPL)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area PF (IPL)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area PFcm (IPL)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area PFcm (IPL)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area PFm (IPL)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area PFm (IPL)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area PFop (IPL)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area PFop (IPL)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area PFt (IPL)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area PFt (IPL)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area PGa (IPL)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area PGa (IPL)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area PGp (IPL)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area PGp (IPL)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Ph1 (PhG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Ph1 (PhG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Ph2 (PhG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Ph2 (PhG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Ph3 (PhG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Ph3 (PhG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area PirT (PiriformCortexMesial, temporal)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area PirT (PiriformCortexMesial, temporal)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area PirTB (PiriformCortexMesial, temporobasal)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area PirTB (PiriformCortexMesial, temporobasal)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area SFG2 (SFG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area SFG2 (SFG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area SFG3 (SFG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area SFG3 (SFG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area SFG4 (SFG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area SFG4 (SFG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area SFS1 (SFS)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area SFS1 (SFS)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area SFS2 (SFS)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area SFS2 (SFS)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area STS1 (STS)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area STS1 (STS)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area STS2 (STS)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area STS2 (STS)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area TI (STG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area TI (STG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area TPJ (STG, SMG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area TPJ (STG, SMG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Te 1.0 (HESCHL)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Te 1.0 (HESCHL)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Te 1.1 (HESCHL)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Te 1.1 (HESCHL)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Te 1.2 (HESCHL)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Te 1.2 (HESCHL)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Te 2.1 (STG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Te 2.1 (STG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Te 2.2 (STG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Te 2.2 (STG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Te 3 (STG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area Te 3 (STG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area TeI (STG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area TeI (STG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hIP1 (IPS)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hIP1 (IPS)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hIP2 (IPS)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hIP2 (IPS)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hIP3 (IPS)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hIP3 (IPS)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hIP4 (IPS)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hIP4 (IPS)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hIP5 (IPS)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hIP5 (IPS)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hIP6 (IPS)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hIP6 (IPS)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hIP7 (IPS)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hIP7 (IPS)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hIP8 (IPS)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hIP8 (IPS)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hOc1 (V1, 17, CalcS)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hOc1 (V1, 17, CalcS)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hOc2 (V2, 18)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hOc2 (V2, 18)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hOc3d (Cuneus)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hOc3d (Cuneus)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hOc3v (LingG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hOc3v (LingG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hOc4d (Cuneus)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hOc4d (Cuneus)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hOc4la (LOC)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hOc4la (LOC)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hOc4lp (LOC)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hOc4lp (LOC)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hOc4v (LingG)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hOc4v (LingG)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hOc5 (LOC)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hOc5 (LOC)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hOc6 (POS)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hOc6 (POS)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hPO1 (POS)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area hPO1 (POS)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area p24ab (pACC)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area p24ab (pACC)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area p24c (pACC)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area p24c (pACC)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area p32 (pACC)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area p32 (pACC)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area s24 (sACC)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area s24 (sACC)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area s32 (sACC)",
+      "hemisphere": "left",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "Area s32 (sACC)",
+      "hemisphere": "right",
+      "kind": "cortical",
+      "brains": 10
+    },
+    {
+      "name": "BST (Basal Forebrain, Bed Nucleus)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "BST (Basal Forebrain, Bed Nucleus)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "Ch 123 (Basal Forebrain)",
+      "hemisphere": "left",
+      "kind": "transition",
+      "brains": 10
+    },
+    {
+      "name": "Ch 123 (Basal Forebrain)",
+      "hemisphere": "right",
+      "kind": "transition",
+      "brains": 10
+    },
+    {
+      "name": "Ch 4 (Basal Forebrain)",
+      "hemisphere": "left",
+      "kind": "transition",
+      "brains": 10
+    },
+    {
+      "name": "Ch 4 (Basal Forebrain)",
+      "hemisphere": "right",
+      "kind": "transition",
+      "brains": 10
+    },
+    {
+      "name": "Tu (Basal Forebrain, Tuberculum)",
+      "hemisphere": "left",
+      "kind": "transition",
+      "brains": 10
+    },
+    {
+      "name": "Tu (Basal Forebrain, Tuberculum)",
+      "hemisphere": "right",
+      "kind": "transition",
+      "brains": 10
+    },
+    {
+      "name": "TuTi (Basal Forebrain, Terminal islands)",
+      "hemisphere": "left",
+      "kind": "transition",
+      "brains": 10
+    },
+    {
+      "name": "TuTi (Basal Forebrain, Terminal islands)",
+      "hemisphere": "right",
+      "kind": "transition",
+      "brains": 10
+    },
+    {
+      "name": "Ndentd (Cerebellum, Dorsal Dentate Nucleus)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "Ndentd (Cerebellum, Dorsal Dentate Nucleus)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "Ndentv (Cerebellum, Ventral Dentate Nucleus)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "Ndentv (Cerebellum, Ventral Dentate Nucleus)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "Nfast (Cerebellum, Fastigial Nucleus)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "Nfast (Cerebellum, Fastigial Nucleus)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "Ninterp (Cerebellum, Interposed Nucleus)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "Ninterp (Cerebellum, Interposed Nucleus)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "Frontal-I.1 (GapMap)",
+      "hemisphere": "left",
+      "kind": "gap",
+      "brains": 25
+    },
+    {
+      "name": "Frontal-I.1 (GapMap)",
+      "hemisphere": "right",
+      "kind": "gap",
+      "brains": 25
+    },
+    {
+      "name": "Frontal-I.2 (GapMap)",
+      "hemisphere": "left",
+      "kind": "gap",
+      "brains": 25
+    },
+    {
+      "name": "Frontal-I.2 (GapMap)",
+      "hemisphere": "right",
+      "kind": "gap",
+      "brains": 25
+    },
+    {
+      "name": "Frontal-II (GapMap)",
+      "hemisphere": "left",
+      "kind": "gap",
+      "brains": 25
+    },
+    {
+      "name": "Frontal-II (GapMap)",
+      "hemisphere": "right",
+      "kind": "gap",
+      "brains": 25
+    },
+    {
+      "name": "Frontal-to-Occipital (GapMap)",
+      "hemisphere": "left",
+      "kind": "gap",
+      "brains": 25
+    },
+    {
+      "name": "Frontal-to-Occipital (GapMap)",
+      "hemisphere": "right",
+      "kind": "gap",
+      "brains": 25
+    },
+    {
+      "name": "Frontal-to-Temporal-I (GapMap)",
+      "hemisphere": "left",
+      "kind": "gap",
+      "brains": 25
+    },
+    {
+      "name": "Frontal-to-Temporal-I (GapMap)",
+      "hemisphere": "right",
+      "kind": "gap",
+      "brains": 25
+    },
+    {
+      "name": "Frontal-to-Temporal-II (GapMap)",
+      "hemisphere": "left",
+      "kind": "gap",
+      "brains": 25
+    },
+    {
+      "name": "Frontal-to-Temporal-II (GapMap)",
+      "hemisphere": "right",
+      "kind": "gap",
+      "brains": 25
+    },
+    {
+      "name": "Temporal-to-Parietal (GapMap)",
+      "hemisphere": "left",
+      "kind": "gap",
+      "brains": 25
+    },
+    {
+      "name": "Temporal-to-Parietal (GapMap)",
+      "hemisphere": "right",
+      "kind": "gap",
+      "brains": 25
+    },
+    {
+      "name": "CA1 (Hippocampus)",
+      "hemisphere": "left",
+      "kind": "transition",
+      "brains": 10
+    },
+    {
+      "name": "CA1 (Hippocampus)",
+      "hemisphere": "right",
+      "kind": "transition",
+      "brains": 10
+    },
+    {
+      "name": "CA2 (Hippocampus)",
+      "hemisphere": "left",
+      "kind": "transition",
+      "brains": 10
+    },
+    {
+      "name": "CA2 (Hippocampus)",
+      "hemisphere": "right",
+      "kind": "transition",
+      "brains": 10
+    },
+    {
+      "name": "CA3 (Hippocampus)",
+      "hemisphere": "left",
+      "kind": "transition",
+      "brains": 10
+    },
+    {
+      "name": "CA3 (Hippocampus)",
+      "hemisphere": "right",
+      "kind": "transition",
+      "brains": 10
+    },
+    {
+      "name": "DG (Hippocampus)",
+      "hemisphere": "left",
+      "kind": "transition",
+      "brains": 10
+    },
+    {
+      "name": "DG (Hippocampus)",
+      "hemisphere": "right",
+      "kind": "transition",
+      "brains": 10
+    },
+    {
+      "name": "HATA (Hippocampus)",
+      "hemisphere": "left",
+      "kind": "transition",
+      "brains": 10
+    },
+    {
+      "name": "HATA (Hippocampus)",
+      "hemisphere": "right",
+      "kind": "transition",
+      "brains": 10
+    },
+    {
+      "name": "Subc (Hippocampus, Subicular complex)",
+      "hemisphere": "left",
+      "kind": "transition",
+      "brains": 10
+    },
+    {
+      "name": "Subc (Hippocampus, Subicular complex)",
+      "hemisphere": "right",
+      "kind": "transition",
+      "brains": 10
+    },
+    {
+      "name": "TrS (Hippocampus, Transsubiculum)",
+      "hemisphere": "left",
+      "kind": "transition",
+      "brains": 10
+    },
+    {
+      "name": "TrS (Hippocampus, Transsubiculum)",
+      "hemisphere": "right",
+      "kind": "transition",
+      "brains": 10
+    },
+    {
+      "name": "CGL (Metathalamus)",
+      "hemisphere": "left",
+      "kind": "transition",
+      "brains": 10
+    },
+    {
+      "name": "CGL (Metathalamus)",
+      "hemisphere": "right",
+      "kind": "transition",
+      "brains": 10
+    },
+    {
+      "name": "CGM (Metathalamus)",
+      "hemisphere": "left",
+      "kind": "transition",
+      "brains": 10
+    },
+    {
+      "name": "CGM (Metathalamus)",
+      "hemisphere": "right",
+      "kind": "transition",
+      "brains": 10
+    },
+    {
+      "name": "NRm (Midbrain, Nucleus Ruber, magnocellular part)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "NRm (Midbrain, Nucleus Ruber, magnocellular part)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "NRp (Midbrain, Nucleus Ruber, parvocellular part)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "NRp (Midbrain, Nucleus Ruber, parvocellular part)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "SNC (Midbrain, Substantia Nigra pars compacta)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "SNC (Midbrain, Substantia Nigra pars compacta)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "SNR (Midbrain, Substantia Nigra pars reticulata)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "SNR (Midbrain, Substantia Nigra pars reticulata)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "STN (Subthalamus)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "STN (Subthalamus)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "AM (Thalamus, anteromedial Nucleus)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "AM (Thalamus, anteromedial Nucleus)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "AV (Thalamus, anteroventral Nucleus)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "AV (Thalamus, anteroventral Nucleus)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "CL (Thalamus, anterior intralaminar nuclei)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "CL (Thalamus, anterior intralaminar nuclei)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "CM (Thalamus, centromedian Nucleus)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "CM (Thalamus, centromedian Nucleus)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "LD (Thalamus, lateral dorsal Nucleus)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "LD (Thalamus, lateral dorsal Nucleus)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "LP (Thalamus, lateral posterior Nucleus)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "LP (Thalamus, lateral posterior Nucleus)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "Li (Thalamus, limitans Nucleus)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "Li (Thalamus, limitans Nucleus)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "MD (Thalamus, mediodorsal Nucleus)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "MD (Thalamus, mediodorsal Nucleus)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "MV (Thalamus, medioventral Nucleus)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "MV (Thalamus, medioventral Nucleus)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "PUa (Thalamus, anterior pulvinar)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "PUa (Thalamus, anterior pulvinar)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "PUi (Thalamus, inferior pulvinar)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "PUi (Thalamus, inferior pulvinar)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "PUl (Thalamus, lateral pulvinar)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "PUl (Thalamus, lateral pulvinar)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "PUm (Thalamus, medial pulvinar)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "PUm (Thalamus, medial pulvinar)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "Pf (Thalamus, parafascicular Nucleus)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "Pf (Thalamus, parafascicular Nucleus)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "Po (Thalamus, posterior Nucleus)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "Po (Thalamus, posterior Nucleus)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "Pv (Thalamus, paraventricular Nucleus)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "Pv (Thalamus, paraventricular Nucleus)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "Rt (Thalamus, reticular Nucleus)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "Rt (Thalamus, reticular Nucleus)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "Sg (Thalamus, suprageniculate Nucleus)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "Sg (Thalamus, suprageniculate Nucleus)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "VA (Thalamus, ventral anterior Nucleus (ventral))",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "VA (Thalamus, ventral anterior Nucleus (ventral))",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "VAmc (Thalamus, ventral anterior Nucleus, magnocellular part)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "VAmc (Thalamus, ventral anterior Nucleus, magnocellular part)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "VIM (Thalamus, ventral intermediate Nucleus)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "VIM (Thalamus, ventral intermediate Nucleus)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "VLA (Thalamus, ventral lateral anterior Nucleus)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "VLA (Thalamus, ventral lateral anterior Nucleus)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "VLP (Thalamus, ventral lateral posterior Nucleus)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "VLP (Thalamus, ventral lateral posterior Nucleus)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "VM (Thalamus, ventral medial Nucleus)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "VM (Thalamus, ventral medial Nucleus)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "VPL (Thalamus, ventral posterior lateral Nucleus)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "VPL (Thalamus, ventral posterior lateral Nucleus)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "VPM (Thalamus, ventral posterior medial Nucleus)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "VPM (Thalamus, ventral posterior medial Nucleus)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "VPMpc (Thalamus, ventral posterior medial Nucleus, parvocellular part)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "VPMpc (Thalamus, ventral posterior medial Nucleus, parvocellular part)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "VPi (Thalamus, ventroposterior inferior Nucleus)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "VPi (Thalamus, ventroposterior inferior Nucleus)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "ZI (Thalamus, zona incerta)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "ZI (Thalamus, zona incerta)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "sPf (Thalamus, subparafascicular Nucleus)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "sPf (Thalamus, subparafascicular Nucleus)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "VP (Ventral Pallidum)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "VP (Ventral Pallidum)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "AcbL (Ventral Striatum, Lateral Accumbens)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "AcbL (Ventral Striatum, Lateral Accumbens)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "AcbM (Ventral Striatum, Medial Accumbens)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "AcbM (Ventral Striatum, Medial Accumbens)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "FuCd (Ventral Striatum, Fundus of Caudate Nucleus)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "FuCd (Ventral Striatum, Fundus of Caudate Nucleus)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "FuP (Ventral Striatum, Fundus of Putamen)",
+      "hemisphere": "left",
+      "kind": "subcortical",
+      "brains": 10
+    },
+    {
+      "name": "FuP (Ventral Striatum, Fundus of Putamen)",
+      "hemisphere": "right",
+      "kind": "subcortical",
+      "brains": 10
+    }
+  ],
+  "checks": {
+    "side_share": 1.0,
+    "mpm_agreement": {
+      "left": 0.9009,
+      "right": 0.9057
+    }
+  },
+  "method": "Each of Julich-Brain 3.1's 207 areas has a probability map per hemisphere on TemplateFlow's MNI152NLin2009cAsym 1 mm grid. Each map's values are rounded to 1/255, and every value of at least 1/255 is stored. A coordinate reads the voxel nearest to it (each voxel index rounded half up)."
+}

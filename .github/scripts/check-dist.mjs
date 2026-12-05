@@ -81,12 +81,20 @@ assert.ok(
 );
 assert.ok(!text.includes('__PUBLISHED_VERSIONS__') && !text.includes('__ASSET_BASE__'));
 
-// BUILD-05: sw.js beside the bundle, with {base, files, gunzipped} of published files.
+// BUILD-05: sw.js beside the bundle, with {base, files, gunzipped} of published files and the
+// build's own files it stores at install (SW-13).
 const worker = readFileSync(resolve(dist, 'sw.js'), 'utf8');
 assert.ok(worker.includes('planum-models'));
 const map = JSON.parse(worker.match(/^const PUBLISHED = (.*);$/m)[1]);
-assert.deepEqual(Object.keys(map), ['base', 'files', 'gunzipped']);
+assert.deepEqual(Object.keys(map), ['base', 'files', 'gunzipped', 'shell']);
 assert.equal(map.base, '/');
+assert.deepEqual(
+  map.shell,
+  readdirSync(resolve(dist, 'assets'))
+    .map((name) => `assets/${name}`)
+    .sort(),
+  'the worker stores every build file at install',
+);
 for (const [path, version] of Object.entries(map.files)) {
   assert.match(version, /^[0-9a-f]{16}$/, path);
   assert.ok(existsSync(resolve(published, path)), `${path} is published`);
@@ -132,7 +140,7 @@ for (const [path, version] of Object.entries(head)) assert.equal(map.files[path]
 
 // BUILD-15: byte ceilings on a first visit. Raw bytes for the scripts the browser parses before the
 // app runs; gzip, as the host serves it, for everything a cold start downloads before the brain.
-const CEILINGS = { entry: 1_371_000, three: 760_000, coldStart: 22_600_000 };
+const CEILINGS = { entry: 1_372_000, three: 760_000, coldStart: 22_600_000 };
 const linked = (pattern) => [...text.matchAll(pattern)].map((match) => match[1]);
 const entry = linked(/<script type="module" crossorigin src="\/([^"]+)"/g);
 assert.equal(entry.length, 1, `one entry script, found ${entry}`);

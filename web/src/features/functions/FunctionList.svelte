@@ -52,7 +52,15 @@
   const lang = $derived(model.lang);
   const copy = $derived(t(lang, 'functions'));
   const query = $derived(model.query.trim());
-  const content = $derived(functionList(model.domains, query, lang, region));
+  const content = $derived(
+    functionList(
+      model.domains,
+      query,
+      lang,
+      region,
+      model.comparing ? model.domains.atlas : model.atlas,
+    ),
+  );
   // A region's group starts with its first rows; "Show all N" shows the rest until another region.
   let unfolded = $state(false);
   $effect.pre(() => {

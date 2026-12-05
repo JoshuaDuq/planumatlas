@@ -22,8 +22,10 @@
  * "Planum was updated" notice). The `ASSET_LIMIT` most recently stored are
  * kept; each page load drops the rest.
  *
- * It does not make the site work offline: the page itself is never stored
- * here, and navigations always go to the network first.
+ * Installing stores this deploy's page and all of its build files. Navigations
+ * still go to the network first, so the page is never older than the deploy;
+ * only when the network fails is the stored page served. The site then opens
+ * offline with every view whose data an earlier visit downloaded.
  *
  * The build type-strips this file to `sw.js` (build/published-files.ts).
  */
@@ -32,6 +34,8 @@ interface PublishedVersions {
   base: string;
   files: Record<string, string>;
   gunzipped: Record<string, string>;
+  /** Every file of this build under `assets/`, from the published root. */
+  shell: string[];
 }
 
 declare const __PUBLISHED_VERSIONS__: PublishedVersions;
@@ -39,8 +43,9 @@ declare const __PUBLISHED_VERSIONS__: PublishedVersions;
 const PUBLISHED = __PUBLISHED_VERSIONS__;
 const CACHE = 'planum-models';
 const ASSETS = 'planum-assets';
-// A build is about 22 files and 4 MB, and a visit loads most of them: about four deploys' worth.
-const ASSET_LIMIT = 100;
+const PAGE = 'planum-page';
+// A build is about 53 files and 6.6 MB, all stored at install: three deploys' worth.
+const ASSET_LIMIT = 160;
 // When the worker stored an asset, in milliseconds since the epoch; the oldest are dropped first.
 const STORED_AT = 'x-planum-stored';
 const worker = self as unknown as ServiceWorkerGlobalScope;
@@ -74,6 +79,16 @@ function isBuildAsset(url: URL): boolean {
   );
 }
 
+/** Whether a response is whole and final, so it may be stored. */
+const whole = (response: Response) => response.status === 200 && !response.redirected;
+
+/** A copy of a response to store, stamped with when it was stored. */
+function stamped(response: Response): Response {
+  const headers = new Headers(response.headers);
+  headers.set(STORED_AT, String(Date.now()));
+  return new Response(response.body, { status: 200, headers });
+}
+
 /** A build file from storage, else from the network, stored when it arrives whole. */
 async function buildAsset(event: FetchEvent, key: string): Promise<Response> {
   const cache = await caches.open(ASSETS);
@@ -81,12 +96,37 @@ async function buildAsset(event: FetchEvent, key: string): Promise<Response> {
   if (stored) return stored;
   // Its name is its content's hash, so the HTTP cache cannot hold other bytes under it.
   const response = await fetch(event.request);
-  if (response.status === 200 && !response.redirected) {
-    const headers = new Headers(response.headers);
-    headers.set(STORED_AT, String(Date.now()));
-    event.waitUntil(cache.put(key, new Response(response.clone().body, { status: 200, headers })));
-  }
+  if (whole(response)) event.waitUntil(cache.put(key, stamped(response.clone())));
   return response;
+}
+
+/**
+ * This deploy's page and build files, for a later visit without a network. A file already stored
+ * is stamped again, so pruning keeps the current build. Any failure fails the install, which the
+ * next page load tries again.
+ */
+async function storeShell(): Promise<void> {
+  const cache = await caches.open(ASSETS);
+  await Promise.all(
+    PUBLISHED.shell.map(async (path) => {
+      const key = `${PUBLISHED.base}${path}`;
+      const response = (await cache.match(key)) ?? (await fetch(key));
+      if (!whole(response)) throw new Error(`${key} answered ${response.status}`);
+      await cache.put(key, stamped(response));
+    }),
+  );
+  const page = await fetch(PUBLISHED.base, { cache: 'no-cache' });
+  if (!whole(page)) throw new Error(`${PUBLISHED.base} answered ${page.status}`);
+  await (await caches.open(PAGE)).put(PUBLISHED.base, page);
+}
+
+/** The page stored at install, for a navigation to the app that found no network. */
+async function storedPage(url: URL): Promise<Response | undefined> {
+  const app =
+    url.origin === worker.location.origin &&
+    (url.pathname === PUBLISHED.base || url.pathname === `${PUBLISHED.base}index.html`);
+  if (!app || !(await caches.has(PAGE))) return undefined;
+  return (await caches.open(PAGE)).match(PUBLISHED.base);
 }
 
 /** Keep the `ASSET_LIMIT` build files stored last. */
@@ -112,7 +152,10 @@ async function store(key: string, path: string, bytes: ArrayBuffer, headers: Hea
   await cache.put(key, new Response(bytes, { status: 200, headers }));
 }
 
-worker.addEventListener('install', () => worker.skipWaiting());
+worker.addEventListener('install', (event) => {
+  void worker.skipWaiting();
+  event.waitUntil(storeShell());
+});
 
 worker.addEventListener('activate', (event) => {
   event.waitUntil(
@@ -140,7 +183,12 @@ worker.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request.url, { cache: 'no-cache', credentials: 'same-origin' })
         .then((response) => (response.redirected ? fetch(request) : response))
-        .catch(() => fetch(request)),
+        .catch(() => fetch(request))
+        .catch(async (error: unknown) => {
+          const page = await storedPage(new URL(request.url));
+          if (page) return page;
+          throw error;
+        }),
     );
     event.waitUntil(pruneAssets());
     return;

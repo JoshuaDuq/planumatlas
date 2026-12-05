@@ -71,6 +71,8 @@ export interface SectionsModel extends CutModel {
   setCerebellarMap(map: SurfaceMap): void;
   /** The cortical thickness on a loaded atlas's cortex, downloaded once each time it loads. */
   ensureThickness(atlas: string, baseUrl: string | URL): Promise<void>;
+  /** Yeo's 17 networks on a loaded atlas's cortex, as `ensureThickness`, with the regions' shares. */
+  ensureNetworks17(atlas: string, baseUrl: string | URL): Promise<void>;
   setSurfaceColor(mode: string): void;
   intersect(raycaster: Raycaster): StageHit | null;
 }
@@ -177,7 +179,7 @@ export class BrainSections extends EventTarget {
       crosshair: [0, 0, 0],
       reverse: false,
       overlay: false,
-      colours: false,
+      colours: true,
       agreement: null,
       paint: null,
       labels: null,
@@ -393,8 +395,8 @@ export class BrainSections extends EventTarget {
   async setSurfaceColor(mode: SurfaceColor, current: () => boolean = () => true): Promise<void> {
     const request = ++this.appearanceRequest;
     const live = () => request === this.appearanceRequest && !this.disposed && current();
-    // The scan, the cerebellar map the cerebellar surfaces draw, and the cortex's thickness are
-    // downloads of their own.
+    // The scan, the cerebellar map the cerebellar surfaces draw, and the cortex's thickness and
+    // 17 networks are downloads of their own.
     const needs: (() => Promise<unknown>) | null =
       mode === 'mri'
         ? () => this.tissues.loadMri()
@@ -402,7 +404,9 @@ export class BrainSections extends EventTarget {
           ? () => this.tissues.load(MAP_ATLASES.cerebellar)
           : mode === 'thickness'
             ? () => this.model.ensureThickness(this.model.state.atlas, this.metadataUrl)
-            : null;
+            : mode === 'network-17'
+              ? () => this.model.ensureNetworks17(this.model.state.atlas, this.metadataUrl)
+              : null;
     if (needs) {
       try {
         await this.whileLoading(needs);
@@ -590,15 +594,16 @@ export class BrainSections extends EventTarget {
     this.display.windowCenter = center;
     this.display.windowWidth = width;
     this.tissues.setWindow(center, width);
-    this.emit();
+    this.emit(this.active || this.model.state.surfaceColor === 'mri');
   }
 
   update(): void {
     if (!this.active) {
+      const hadCut = this.model.clippingPlanes.length > 0;
       this.group.visible = false;
-      this.model.setClippingPlanes([]);
+      if (hadCut) this.model.setClippingPlanes([]);
       this.state.status = this.jobStatus;
-      this.emit();
+      this.emit(hadCut);
       return;
     }
     const frame = this.frame,
@@ -630,10 +635,10 @@ export class BrainSections extends EventTarget {
   }
 
   /**
-   * A frame sampled at the display's size: all of its pixels but the MRI window, which `pixels` applies.
+   * A frame sampled at the requested size: all of its pixels but the MRI window, which `pixels` applies.
    * With a crop, only its pixels are sampled.
    */
-  slice(frame: Frame, crop?: SliceCrop): SliceSamples {
+  slice(frame: Frame, crop?: SliceCrop, size?: number): SliceSamples {
     const { volumes, display } = this;
     if (!volumes || !display) throw new Error('The linked MRI has not loaded.');
     const shown = this.shownAgreement;
@@ -649,7 +654,7 @@ export class BrainSections extends EventTarget {
         ...(this.shownSelection && { selection: this.shownSelection }),
       },
       frame,
-      { size: display.size, fieldOfView: display.fieldOfView, overlay: this.state.overlay },
+      { size: size ?? display.size, fieldOfView: display.fieldOfView, overlay: this.state.overlay },
       crop,
     );
   }
@@ -888,10 +893,11 @@ export class BrainSections extends EventTarget {
     this.emit();
   }
 
-  emit(): void {
+  emit(redrawStage = true): void {
     // The model owns display state; the plane is ours, so we report it there
     // rather than have visibility reach across for it.
     this.model.setCutState({ atlas: this.state.cutAtlas, active: this.active });
+    if (redrawStage) this.dispatchEvent(new Event('redraw'));
     this.dispatchEvent(new Event('change'));
     // The views loading and the cut atlas changing both come through here.
     void this.syncPaint();

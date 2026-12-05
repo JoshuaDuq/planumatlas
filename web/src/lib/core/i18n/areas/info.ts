@@ -6,7 +6,7 @@ export const en = {
   anatomy: {
     scope: 'One person’s brain and the atlases drawn on it.',
     shows:
-      'Five cortical atlases, Destrieux, Desikan-Killiany, HCP-MMP1.0, Julich-Brain 3.1 and Schaefer 2018, drawn on one brain’s own pial surface and on cut faces. The deep anatomy has three levels of detail: a teaching set of 106 solids, FreeSurfer’s aseg and NextBrain.',
+      'Five cortical atlases, Destrieux, Desikan-Killiany, HCP-MMP1.0, Julich-Brain 3.1 and Schaefer 2018, drawn on one brain’s own pial surface and on cut faces. The deep anatomy has three levels of detail: a teaching set of 110 solids, FreeSurfer’s aseg and NextBrain.',
     source:
       'The brain is MGH CDMD sub_013, reconstructed with FreeSurfer 8.2. Destrieux and Desikan-Killiany are this subject’s own FreeSurfer annotations. HCP-MMP, Julich-Brain and Schaefer are group atlases carried from fsaverage onto this brain through registered spheres.',
     caution:
@@ -33,9 +33,9 @@ export const en = {
   circuits: {
     scope: 'Tours of pathways described in the literature.',
     shows:
-      '43 tours of anatomical pathways and loop branches, 121 landmarks in all, through sensory, motor, cerebellar, hippocampal, limbic, association and commissural systems. Each landmark is a labelled region of this brain’s atlases, framed with 12 mm of surrounding anatomy.',
+      'Guided tours follow anatomical pathways and loop branches through sensory, motor, cerebellar, hippocampal, limbic, association and commissural systems. Each landmark is a labelled region of this brain’s atlases, framed with 12 mm of surrounding anatomy.',
     source:
-      'Each tour cites circuit background separately from the patient studies behind its linked deficit. The 315 references are 301 PubMed articles and 14 book chapters, 10 of them from Purves et al., Neuroscience. A landmark on a bundle the Tracts tab publishes for this brain draws it, and its notes name the bundle and its source.',
+      'The full catalogue has 43 tours and 121 landmarks. Each tour cites circuit background apart from the patient studies behind its deficit. Its 315 references are 301 PubMed articles and 14 book chapters, 10 from Purves et al., Neuroscience. A landmark on a bundle the Tracts tab publishes for this brain draws it and names its source.',
     caution:
       'Apart from the streamlines drawn, the tours teach connections described in the literature and measure nothing in this brain. Atlas labels approximate the structures, and some projections are known from tracing in monkeys, cats, rabbits or rodents. A deficit study supports a region–deficit association, not the pathway’s connections.',
   },
@@ -97,7 +97,7 @@ export const fr: typeof en = {
   anatomy: {
     scope: 'Le cerveau d’une seule personne et les atlas tracés dessus.',
     shows:
-      'Cinq atlas corticaux, Destrieux, Desikan-Killiany, HCP-MMP1.0, Julich-Brain 3.1 et Schaefer 2018, tracés sur la surface piale propre à un cerveau et sur les faces de coupe. L’anatomie profonde a trois niveaux de détail\u202f: un ensemble pédagogique de 106 solides, l’aseg de FreeSurfer et NextBrain.',
+      'Cinq atlas corticaux, Destrieux, Desikan-Killiany, HCP-MMP1.0, Julich-Brain 3.1 et Schaefer 2018, tracés sur la surface piale propre à un cerveau et sur les faces de coupe. L’anatomie profonde a trois niveaux de détail\u202f: un ensemble pédagogique de 110 solides, l’aseg de FreeSurfer et NextBrain.',
     source:
       'Le cerveau est MGH CDMD sub_013, reconstruit avec FreeSurfer 8.2. Destrieux et Desikan-Killiany sont les annotations FreeSurfer propres à ce sujet. HCP-MMP, Julich-Brain et Schaefer sont des atlas de groupe reportés de fsaverage sur ce cerveau par des sphères recalées.',
     caution:
@@ -124,9 +124,9 @@ export const fr: typeof en = {
   circuits: {
     scope: 'Des parcours de voies décrites dans la littérature.',
     shows:
-      '43 parcours de voies anatomiques et de branches de boucles, 121 repères en tout, dans les systèmes sensoriels, moteurs, cérébelleux, hippocampiques, limbiques, d’association et commissuraux. Chaque repère est une région étiquetée des atlas de ce cerveau, cadrée avec 12\u00a0mm d’anatomie environnante.',
+      'Les parcours guidés suivent les voies anatomiques et les branches de boucles des systèmes sensoriels, moteurs, cérébelleux, hippocampiques, limbiques, d’association et commissuraux. Chaque repère est une région étiquetée des atlas de ce cerveau, cadrée avec 12\u00a0mm d’anatomie environnante.',
     source:
-      'Chaque parcours cite le contexte du circuit à part des études de patients qui fondent son déficit lié. Les 315 références sont 301 articles PubMed et 14 chapitres d’ouvrages, dont 10 de Purves et al., Neuroscience. Un repère sur un faisceau que l’onglet Faisceaux publie pour ce cerveau le trace, et ses notes nomment le faisceau et sa source.',
+      'Le catalogue complet compte 43 parcours et 121 repères. Chaque parcours cite le contexte du circuit à part des études cliniques de son déficit. Ses 315 références sont 301 articles PubMed et 14 chapitres, dont 10 de Purves et al., Neuroscience. Un repère sur un faisceau publié dans l’onglet Faisceaux pour ce cerveau le trace et en nomme la source.',
     caution:
       'Hormis les trajectoires tracées, les parcours enseignent des connexions décrites dans la littérature et ne mesurent rien dans ce cerveau. Les étiquettes d’atlas approchent les structures, et certaines projections ne sont connues que par traçage chez le singe, le chat, le lapin ou les rongeurs. Une étude de déficit appuie une association région–déficit, et non les connexions de la voie.',
   },

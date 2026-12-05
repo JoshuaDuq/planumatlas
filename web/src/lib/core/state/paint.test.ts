@@ -141,8 +141,8 @@ test('FUNC-49 · a raised threshold paints fewer areas, and the key outlines the
     key.rows.map((row) => [row.label, Boolean(row.absent)]),
     [
       ['z\u00a0≥\u00a010', true],
-      ['z\u00a05\u00a0to\u00a010', false],
-      ['z\u00a03\u00a0to\u00a05', true],
+      ['5\u00a0≤\u00a0z\u00a0<\u00a010', false],
+      ['3\u00a0≤\u00a0z\u00a0<\u00a05', true],
     ],
   );
   // The overview ignores it.
@@ -159,8 +159,8 @@ test('the key lists the overview, or the z scale of the function chosen, or each
     functions.rows.map((row) => [row.label, row.color]),
     [
       ['z\u00a0≥\u00a010', [90, 90, 90]],
-      ['z\u00a05\u00a0à\u00a010', [50, 50, 50]],
-      ['z\u00a03\u00a0à\u00a05', [30, 30, 30]],
+      ['5\u00a0≤\u00a0z\u00a0<\u00a010', [50, 50, 50]],
+      ['3\u00a0≤\u00a0z\u00a0<\u00a05', [30, 30, 30]],
     ],
   );
   const overview = legendFor({ ...base, paint: paintOf('function:all') }, sources)!;
@@ -309,13 +309,13 @@ test('STAGE-63 · the connectivity key names the seed and lists the r steps stro
   assert.equal(legend.map, 'connectivity');
   assert.equal(legend.title, 'Resting connectivity with name of julich:left:1');
   assert.equal(legend.pickable, false);
-  // r 0.50 reaches the top step, 0.20 the first; none falls in 0.30 to 0.45.
+  // r 0.50 reaches the top step, 0.20 the first; none falls in 0.30 ≤ r < 0.45.
   assert.deepEqual(
     legend.rows.map(({ label, absent }) => [label, absent]),
     [
       ['r\u00a0≥\u00a00.45', false],
-      ['r\u00a00.30\u00a0to\u00a00.45', true],
-      ['r\u00a00.15\u00a0to\u00a00.30', false],
+      ['0.30\u00a0≤\u00a0r\u00a0<\u00a00.45', true],
+      ['0.15\u00a0≤\u00a0r\u00a0<\u00a00.30', false],
     ],
   );
   assert.match(legend.note, /below r 0\.15, as half of all pairs do/);
@@ -460,9 +460,9 @@ test('STAGE-74 · the layer key lists the four steps darkest first, outlining an
     legend.rows.map(({ label, color, absent }) => [label, color, absent]),
     [
       ['12% or more', [4, 4, 4], true],
-      ['9% to 12%', [3, 3, 3], false],
-      ['7% to 9%', [2, 2, 2], false],
-      ['0% to 7%', [1, 1, 1], true],
+      ['9% to under 12%', [3, 3, 3], false],
+      ['7% to under 9%', [2, 2, 2], false],
+      ['0% to under 7%', [1, 1, 1], true],
     ],
   );
   assert.match(legend.note, /darker is more\. Tissue-coloured areas have no six layers/);
@@ -470,7 +470,7 @@ test('STAGE-74 · the layer key lists the four steps darkest first, outlining an
     { ...state, lang: 'fr', paint: paintFor(state, { ...sources, layers }) },
     { ...sources, layers },
   )!;
-  assert.equal(french.rows[2]!.label, 'de 7 % à 9 %');
+  assert.equal(french.rows[2]!.label, 'de 7 % à moins de 9 %');
 });
 
 test('a paint names its tab by its id', () => {
@@ -587,14 +587,14 @@ describe('the published cdmd functions and deficits', () => {
       fr.rows.map((row) => [row.label, row.color]),
       [
         ['z ≥ 10', [10, 62, 125]],
-        ['z 5 à 10', [43, 131, 199]],
-        ['z 3 à 5', [150, 200, 240]],
+        ['5 ≤ z < 10', [43, 131, 199]],
+        ['3 ≤ z < 5', [150, 200, 240]],
       ],
     );
     const en = legendFor({ ...state, lang: 'en', paint }, { ...both, drawn: () => true })!;
     assert.deepEqual(
       en.rows.map((row) => row.label),
-      ['z ≥ 10', 'z 5 to 10', 'z 3 to 5'],
+      ['z ≥ 10', '5 ≤ z < 10', '3 ≤ z < 5'],
     );
     assert.equal(
       en.note,

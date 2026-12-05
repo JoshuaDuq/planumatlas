@@ -2860,16 +2860,16 @@ circuits:
         view: right
         plane: coronal
       - id: corpus-callosum
-        region: learning:corpus-callosum
-        source_name: Corpus callosum
+        region: learning:corpus-callosum-central
+        source_name: Corpus callosum, central
         name: { en: Corpus callosum, fr: Corps calleux }
         role: { en: Midline crossing of the fibres, fr: Franchissement de la ligne médiane }
         explanation:
           en: Here the branch crosses from the left hemisphere to the right. In one human dissection series, fibres from both the pre-SMA and the SMA proper converged on the rostrum and anterior callosal body. Human diffusion tractography estimated paths passing through the regions defined as caudal SMA on both sides. A group diffusion tractography atlas mapped the midline crossings of reconstructed streamlines linking the two HCP-MMP 6mp parcels. The voxel where these crossings were reconstructed in the highest proportion of participants lay in the posterior midbody, as defined by Witelson.
           fr: La branche franchit ici la ligne médiane de l’hémisphère gauche vers le droit. Dans une série de dissections chez l’humain, les fibres de la pré-AMS et de l’AMS proprement dite convergeaient vers le rostre et la partie antérieure du tronc du corps calleux. La tractographie de diffusion chez l’humain a permis d’estimer des trajets passant par la région définie comme AMS caudale dans chaque hémisphère. Un atlas de groupe établi par tractographie de diffusion a cartographié le passage médian des trajectoires reconstruites entre les deux parcelles 6mp du HCP-MMP. Le voxel où un tel passage a été retrouvé chez la plus grande proportion de participants se situait dans la partie postérieure du tronc calleux selon le découpage de Witelson.
         mapping:
-          en: The teaching label combines the five FreeSurfer callosal regions to mark the midline passage at the scale of the corpus callosum.
-          fr: Le repère réunit les cinq subdivisions calleuses de FreeSurfer et situe le passage médian à l’échelle du corps calleux.
+          en: The landmark shows FreeSurfer’s central fifth of the corpus callosum. Witelson’s posterior midbody covers the back of this fifth and the front of the mid-posterior fifth. The dissected crossing in the rostrum and anterior body lies further forward.
+          fr: Le repère montre le cinquième central du corps calleux selon FreeSurfer. La partie postérieure du tronc selon Witelson couvre l’arrière de ce cinquième et l’avant du cinquième moyen postérieur. Le passage observé en dissection, dans le rostre et la partie antérieure du tronc, se situe plus en avant.
         view: right
         plane: sagittal
       - id: right-sma-proper
@@ -4186,16 +4186,16 @@ circuits:
         view: right
         plane: coronal
       - id: corpus-callosum
-        region: learning:corpus-callosum
-        source_name: Corpus callosum
+        region: learning:corpus-callosum-posterior
+        source_name: Corpus callosum, posterior
         name: { en: Corpus callosum, fr: Corps calleux }
         role: { en: Crossing from right to left, fr: Franchissement de la ligne médiane de droite à gauche }
         explanation:
           en: In owl monkeys, anterograde tracing showed that axons from A1 crossed in the corpus callosum. In healthy adults, diffusion tractography estimated a crossing in the posterior fifth of the corpus callosum for streamlines connecting the two Heschl gyri as defined by the Harvard–Oxford atlas.
           fr: Chez le singe de nuit, le traçage antérograde a montré que des axones issus d’A1 franchissaient la ligne médiane dans le corps calleux. Chez des adultes sains, la tractographie de diffusion a estimé que les trajectoires reliant les deux gyrus de Heschl délimités par l’atlas Harvard–Oxford traversaient le cinquième postérieur du corps calleux.
         mapping:
-          en: The teaching volume shows the whole corpus callosum. It marks the midline crossing at the scale of the commissure.
-          fr: Le volume pédagogique représente le corps calleux entier. Il situe le franchissement de la ligne médiane à l’échelle de la commissure.
+          en: The landmark shows FreeSurfer’s posterior fifth of the corpus callosum, cut at equal lengths along its long axis. The study named its posterior fifth the splenium. FreeSurfer’s cut does not follow the border of the splenium.
+          fr: Le repère montre le cinquième postérieur du corps calleux selon FreeSurfer, découpé en longueurs égales selon son grand axe. L’étude a désigné son cinquième postérieur comme le splénium. La coupe de FreeSurfer ne suit pas la limite du splénium.
         view: right
         plane: sagittal
       - id: left-a1

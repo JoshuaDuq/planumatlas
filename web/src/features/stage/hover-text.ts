@@ -1,5 +1,6 @@
-import { cabNpName, networkName } from '../../lib/core/catalog/networks.ts';
+import { cabNpName, network17Name, networkName } from '../../lib/core/catalog/networks.ts';
 import type { CabNpPartition } from '../../lib/core/catalog/networks.ts';
+import type { Networks17Shares } from '../../lib/core/catalog/networks-17.ts';
 import {
   ALL_DOMAINS,
   comparedIds,
@@ -23,6 +24,8 @@ export type HoverView = Pick<ModelState, 'surfaceColor' | 'paint'> &
 export interface HoverSources {
   regions: ReadonlyMap<string, Region>;
   cabNp: CabNpPartition | null;
+  /** Each region's shares of Yeo's 17 networks, once they have downloaded. */
+  networks17?: Networks17Shares | null;
   domains: NeuropsychDomains | null;
   /** The catalog's label for a region in the view's language, where it has one. */
   catalogName(id: string): string | undefined;
@@ -84,14 +87,17 @@ export function hoverText(
       )
     : own;
   // The network a colour stands for, where one network holds the whole region: every CAB-NP area; a
-  // Yeo 7 region only when all its assigned vertices share one network.
+  // Yeo 7 or Yeo 17 region only when all its assigned vertices share one network.
   const cabNp = surfaceColor === 'cab-np' ? sources.cabNp?.regions[region.id] : undefined;
   const yeo = surfaceColor === 'network' ? sources.regions.get(region.id)?.networks : undefined;
+  const yeo17 = surfaceColor === 'network-17' ? sources.networks17?.get(region.id) : undefined;
   const network = cabNp
     ? cabNpName(cabNp, lang)
     : yeo?.length === 1
       ? networkName(yeo[0]!.network, lang)
-      : null;
+      : yeo17?.length === 1
+        ? network17Name(yeo17[0]!.network, lang)
+        : null;
   // While the functions are painted: the functions the area reaches.
   let functions = '';
   if (paintKind(paint) === 'function') {

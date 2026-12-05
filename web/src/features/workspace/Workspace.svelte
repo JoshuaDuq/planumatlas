@@ -23,7 +23,6 @@
     locationCrumbs,
     MODES,
     onScreen,
-    revealSelected,
     searchLabel,
     stripVisible,
     viewAfterUpdate,
@@ -103,6 +102,10 @@
   const reference = $derived(isIndependentTractReference(snapshot));
   const available = $derived(detailAvailable(snapshot));
   const selectedId = $derived(snapshot.selectedRegion?.id ?? null);
+  // A deficit opened from a search leaves the search's results behind it, not the whole list.
+  const backToResults = $derived(
+    mode === 'deficits' && Boolean(snapshot.selectedDeficit && snapshot.clinicalQuery?.trim()),
+  );
   const group = $derived(
     mode === 'anatomy' && selectedId ? regionGroup(groups, selectedId, lang) : null,
   );
@@ -131,6 +134,7 @@
 
   let wasAvailable = false;
   let previousSelection: string | null = null;
+  let restoringList: { selection: string | null } | null = null;
   // A new region selection drills in; losing the last context returns to the list.
   $effect.pre(() => {
     const next = viewAfterUpdate({
@@ -138,7 +142,8 @@
       reference,
       wasAvailable,
       available,
-      previousSelection,
+      previousSelection:
+        restoringList && selectedId === restoringList.selection ? selectedId : previousSelection,
       selection: selectedId,
     });
     wasAvailable = available;
@@ -172,21 +177,26 @@
         opener = moved.fromList ? moved.active : null;
         if (moved.fromList) backButton?.focus({ preventScroll: true });
       } else {
-        // A detail hid the list while its selection changed, so the current item may be out of view.
-        revealSelected();
-        if (moved.fromDetail) restoreFocus();
-        else opener = null;
+        void revealListItem(moved.fromDetail);
       }
       onViewChange(now);
     });
   });
 
   /** Back in the list: the control that opened the detail, else the current item, else the tab in front. */
-  function restoreFocus() {
-    const target = onScreen(opener) ? opener : currentItem();
+  async function revealListItem(returnFocus: boolean) {
+    const target = returnFocus && onScreen(opener) ? opener : currentItem();
     opener = null;
-    if (target) target.focus({ preventScroll: true });
-    else requestFocus(FOCUS_TARGETS.activeTab);
+    if (returnFocus) {
+      if (target) target.focus({ preventScroll: true });
+      else requestFocus(FOCUS_TARGETS.activeTab);
+    }
+    if (!target) return;
+    const active = document.activeElement;
+    // Returning to the list can restore a taller selection grip above the scrollport.
+    await tick();
+    if (view === 'list' && active === document.activeElement && onScreen(target))
+      target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 
   function returnToList() {
@@ -251,6 +261,18 @@
   }
   export function showList() {
     move('list');
+  }
+
+  /** Restoring the same selection after a cancelled download must leave the reader in the list. */
+  export async function keepListDuringRestore(restore: Promise<void>, selection = selectedId) {
+    const held = { selection };
+    restoringList = held;
+    try {
+      await restore;
+      await tick();
+    } finally {
+      if (restoringList === held) restoringList = null;
+    }
   }
 
   /** The detail's scroller, while the detail is in front. */
@@ -367,9 +389,7 @@
       {lang}
       {crumbs}
       backLabel={detailBack?.label ??
-        (mode === 'deficits' && snapshot.selectedDeficit
-          ? t(lang, 'clinical').backToResults
-          : undefined)}
+        (backToResults ? t(lang, 'clinical').backToResults : undefined)}
       backBusy={detailBack?.busy}
       onBack={back}
       onGroup={locate}

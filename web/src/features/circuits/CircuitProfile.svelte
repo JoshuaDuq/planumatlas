@@ -28,7 +28,7 @@
       <!-- The location bar truncates the circuit's name, so the route spells it out. -->
       <h2 class="circuit-title" data-circuit-title tabindex="-1">{model.circuit.name[lang]}</h2>
       <p class="circuit-explanation circuit-route">{model.circuit.route[lang]}</p>
-      <p class="circuit-note">{copy.routeNote}</p>
+      <p class="circuit-note">{model.exploded ? copy.explodedRouteNote : copy.routeNote}</p>
     </div>
   </div>
 {:else if model.exploring && model.circuit && model.step}

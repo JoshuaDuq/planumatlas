@@ -578,7 +578,7 @@ describe('DataBar summary and popover', () => {
     await wide(barProps(), { fields: false });
     const toggle = el(summary());
     expect(toggle.getAttribute('aria-label')).toBe(
-      'Subject Individual, Atlas Destrieux, Colour Tissue, Internal anatomy Teaching set',
+      'Subject Individual, Atlas Destrieux, Colour Tissue, Internal anatomy Teaching set. Atlas and display settings',
     );
     expect(toggle.innerText.split(/\s+/).join(' ')).toBe(
       'Subject Individual Atlas Destrieux Colour Tissue',

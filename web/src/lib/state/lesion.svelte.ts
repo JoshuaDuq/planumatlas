@@ -66,6 +66,7 @@ export function createLesionStore({
   associations,
   domains,
   deficitGroup,
+  onPlacementChange,
 }: {
   lesion: EngineLesion;
   /** The see-through cortex the tracts are drawn under, as the Tracts tab does, held with whatever else needs it. */
@@ -73,6 +74,7 @@ export function createLesionStore({
   associations: readonly ClinicalAssociation[];
   domains: Pick<NeuropsychDomains, 'groups' | 'domains' | 'regions'>;
   deficitGroup: (deficit: string) => string;
+  onPlacementChange?: () => void;
 }) {
   let sphere = $state.raw<LesionSphere | null>(null);
   let coordinate = $state.raw<PlacedCoordinate | null>(null);
@@ -137,7 +139,14 @@ export function createLesionStore({
   $effect(() => lesion.setPlacing(placing));
 
   function measure(current: LesionSphere): void {
+    onPlacementChange?.();
     const ask = ++request;
+    measureTissue(current, ask);
+    counted = { status: 'idle' };
+    if (tractsWanted) count(current, ask);
+  }
+
+  function measureTissue(current: LesionSphere, ask: number): void {
     measured = { status: 'measuring' };
     lesion.measure(current).then(
       (measurement) => {
@@ -149,8 +158,6 @@ export function createLesionStore({
         console.error(error);
       },
     );
-    counted = { status: 'idle' };
-    if (tractsWanted) count(current, ask);
   }
 
   function count(current: LesionSphere, ask: number): void {
@@ -187,6 +194,8 @@ export function createLesionStore({
       },
       (error: unknown) => {
         if (ask !== viewRequest) return;
+        lesion.clearTract();
+        cortex.hold.release(TRACT);
         tractView = { status: 'error', error };
         console.error(error);
       },
@@ -211,6 +220,10 @@ export function createLesionStore({
   return {
     get sphere() {
       return sphere;
+    },
+    /** Changes when a placement is committed or removed, including a return to an empty stage. */
+    get placementRevision() {
+      return request;
     },
     /** What the sphere is: a lesion, or a published coordinate. */
     get kind(): 'lesion' | 'coordinate' {
@@ -327,6 +340,9 @@ export function createLesionStore({
       measure(sphere);
       if (tract !== null) showTract(tract, sphere);
     },
+    retryMeasurement(): void {
+      if (sphere && measured?.status === 'error') measureTissue(sphere, request);
+    },
     countTracts(): void {
       tractsWanted = true;
       if (sphere) count(sphere, request);
@@ -345,6 +361,7 @@ export function createLesionStore({
       else if (selectedTract !== null) clearTract();
     },
     remove(): void {
+      onPlacementChange?.();
       replaced = null;
       request++;
       sphere = null;

@@ -66,14 +66,18 @@ describe('the version maps the build writes', () => {
   it('BUILD-05 gives the service worker every file at the first 16 hex of its SHA-256, and each .gz by its contents', async () => {
     const plugin = publishedAssets();
     hook(plugin, 'configResolved')({ root: written, command: 'build', build: { outDir: '.' } });
+    mkdirSync(resolve(written, 'assets'));
+    for (const name of ['three-b2.js', 'index-a1.js'])
+      writeFileSync(resolve(written, 'assets', name), '');
     await hook(plugin, 'closeBundle')();
     const worker = readFileSync(resolve(written, 'sw.js'), 'utf8');
     const map = JSON.parse(worker.match(/^const PUBLISHED = (.*);$/m)![1]!);
-    expect(Object.keys(map)).toEqual(['base', 'files', 'gunzipped']);
+    expect(Object.keys(map)).toEqual(['base', 'files', 'gunzipped', 'shell']);
     expect(map).toEqual({
       base: '/',
       files: FILE_VERSIONS,
       gunzipped: { [FIXTURE_GZ.path]: FIXTURE_GZ.contentsVersion },
+      shell: ['assets/index-a1.js', 'assets/three-b2.js'],
     });
     expect(worker).toContain('planum-models');
   });
@@ -99,10 +103,11 @@ describe('the version maps the build writes', () => {
         gunzipped: { sha256: 'aaaaaaaaaaaaaaaa00', size: 2 },
       },
     };
-    expect(workerVersions(published)).toEqual({
+    expect(workerVersions(published, ['assets/index-a1.js'])).toEqual({
       base: '/',
       files: { 'models/a.glb': '0123456789abcdef', 'diffusion/b.trk.gz': 'fedcba9876543210' },
       gunzipped: { 'diffusion/b.trk.gz': 'aaaaaaaaaaaaaaaa' },
+      shell: ['assets/index-a1.js'],
     });
     expect(headVersions(published)).toEqual({ 'models/a.glb': '0123456789abcdef' });
   });
@@ -186,6 +191,23 @@ describe('the dev server watcher', () => {
       expect(loadedFiles(plugin)).toHaveProperty('models/bert/manifest.json');
     } finally {
       rmSync(resolve(fixture, 'models/mni152'), { recursive: true, force: true });
+    }
+  });
+
+  it('BUILD-16 leaves the Julich-Brain probabilities every anatomy shares to that chunk', () => {
+    const path = 'models/mni152nlin2009casym/julich-probabilities.json';
+    mkdirSync(resolve(fixture, 'models/mni152nlin2009casym'), { recursive: true });
+    writeFileSync(resolve(fixture, path), '{}');
+    try {
+      const { plugin, server } = startServer();
+      server.watcher.emit('all', 'add', resolve(publicDirectory, path));
+      const elsewhere = JSON.parse(
+        (hook(plugin, 'load')(elsewhereModule) as string).replace(/^export default |;$/g, ''),
+      ) as Record<string, unknown>;
+      expect(Object.keys(elsewhere).sort()).toEqual([FIXTURE_GZ.path, path].sort());
+      expect(loadedFiles(plugin)).not.toHaveProperty(path);
+    } finally {
+      rmSync(resolve(fixture, 'models/mni152nlin2009casym'), { recursive: true, force: true });
     }
   });
 

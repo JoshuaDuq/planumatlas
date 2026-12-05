@@ -202,7 +202,7 @@ test('PROV-03 the subject, its reconstruction and the source files are named in 
   assert.deepEqual(
     rowOf(en, 'Published files').items.map((item) => [item.link!.text, item.note]),
     [
-      ['manifest.json', '102 source files, each with a SHA-256 checksum'],
+      ['manifest.json', '104 source files, each with a SHA-256 checksum'],
       ['anatomies.json', 'Index of the published anatomies'],
     ],
   );
@@ -263,6 +263,26 @@ test('PROV-05 each domain lists how much of every lesion-mapped parcel its areas
   assert.equal(
     checkedParcels(midline, 'fr', (mapping) => mapping.source_name),
     'M (Méd), part colorée 50\u202f%, N (G), part non mesurée',
+  );
+});
+
+test('PROV-7 a lesion check that lists no parcels says so after its references, in either language', () => {
+  const note = (lang: 'en' | 'fr') =>
+    rowOf(
+      published(lang),
+      lang === 'en' ? 'Neuropsychological domains' : 'Domaines neuropsychologiques',
+    ).items.find((item) => item.note?.includes('Perlova et al. 2025'))!.note!;
+  const references =
+    '(Goldenberg and Karnath 2006, Perlova et al. 2025, Rosenzopf et al. 2024, Achilles et al. 2017)';
+  assert.ok(
+    note('en').endsWith(`Limb apraxia ${references}: no parcels listed for this finding.`),
+    note('en'),
+  );
+  assert.ok(
+    note('fr').endsWith(
+      `Apraxie gestuelle ${references} : aucune parcelle indiquée pour cette observation.`,
+    ),
+    note('fr'),
   );
 });
 

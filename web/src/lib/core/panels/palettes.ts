@@ -19,6 +19,8 @@ interface NamedColours {
 /** Where each colouring's palette comes from: what the stage key draws from (stage-keys.ts). */
 export interface PaletteSources {
   networks?: NamedColours | null;
+  /** Yeo's 17 networks, when the build publishes them. */
+  networks17?: NamedColours | null;
   cabNp?: NamedColours | null;
   territories?: Pick<ArterialTerritories, 'territories'> | null;
   cerebellar?: Pick<CerebellarFunctions, 'regions'> | null;
@@ -41,6 +43,8 @@ export function colourPalette(mode: SurfaceColor, sources: PaletteSources): read
     case 'network':
     case 'striatal':
       return named(sources.networks);
+    case 'network-17':
+      return named(sources.networks17);
     case 'cab-np':
       return named(sources.cabNp);
     case 'territory':

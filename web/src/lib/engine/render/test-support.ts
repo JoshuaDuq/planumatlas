@@ -40,6 +40,7 @@ export const networkPalettes = (): SurfacePalettes => ({
   network: networkPalette(networks as unknown as NetworkMetadata),
   territory: null,
   thickness: null,
+  network17: null,
   bodyMap: null,
 });
 
@@ -82,7 +83,7 @@ export function publishedCortexMaterial(): Material {
   for (const name of ['_field_x', '_field_y', '_prf_sigma']) {
     mesh.geometry.setAttribute(name, new BufferAttribute(new Uint16Array(count), 1, true));
   }
-  // CDMD publishes both channels read by vertex index; the trimmed fixture carries neither record.
+  // CDMD publishes both channels read by vertex index, and the 17 networks, which the manifest carries.
   const dressed = { ...manifest, cortical_thickness: {}, body_map: {} };
   const materials = new SurfaceMaterials(dressed as never, new Map());
   const shown = materials.dress(mesh as never, { id: 'r', kind: 'cortex' } as Region, true);

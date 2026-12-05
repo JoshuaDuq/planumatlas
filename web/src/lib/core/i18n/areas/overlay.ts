@@ -89,6 +89,8 @@ export const en = {
   clusters: (count: number) => `Clusters and peaks (${count})`,
   clustersLoading: 'Finding clusters…',
   clustersNone: 'No value passes the threshold.',
+  clustersNoneAtSize:
+    'No clusters meet both the threshold and the minimum size. Try a lower threshold or a smaller minimum size.',
   clustersFailed: 'The clusters could not be found.',
   clustersHint:
     'As nilearn’s get_clusters_table, in template millimetres. Choose a peak to place it as a coordinate and see the regions around it on this brain.',
@@ -233,6 +235,8 @@ export const fr: typeof en = {
   clusters: (count: number) => `Amas et pics (${count})`,
   clustersLoading: 'Recherche des amas…',
   clustersNone: 'Aucune valeur ne dépasse le seuil.',
+  clustersNoneAtSize:
+    'Aucun amas ne remplit les deux critères. Essayez un seuil plus bas ou réduisez la taille minimale.',
   clustersFailed: 'Les amas n’ont pas pu être trouvés.',
   clustersHint:
     'Comme get_clusters_table de nilearn, en millimètres du gabarit. Choisissez un pic pour le placer comme coordonnée et voir les régions qui l’entourent sur ce cerveau.',

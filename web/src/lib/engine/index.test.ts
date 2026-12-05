@@ -43,6 +43,8 @@ const stage = vi.hoisted(() => ({
   uncompiledDraws: 0,
   /** Holds the internal anatomy's download while set. */
   detailHeld: null as Promise<void> | null,
+  /** The layers in the model each time the light rig and its environment were made. */
+  litWith: [] as string[][],
 }));
 
 vi.mock('three', async (importOriginal) => {
@@ -90,7 +92,10 @@ vi.mock('../core/assets/diffusion-assets.ts', async () => {
 });
 
 vi.mock('./render/lighting.ts', () => ({
-  createAnatomicalLighting: () => ({ texture: null, dispose() {} }),
+  createAnatomicalLighting: () => {
+    stage.litWith.push([...(stage.model?.layers.keys() ?? [])]);
+    return { texture: null, dispose() {} };
+  },
 }));
 
 vi.mock('./render/scene.ts', async (importOriginal) => {
@@ -152,7 +157,10 @@ vi.mock('./model/brain-atlas.ts', async (importOriginal) => {
       options?: import('./model/brain-atlas.ts').LoadOptions,
     ): Promise<InstanceType<typeof original.BrainAtlas>> {
       const published = publishedLoader(modelDirectory('cdmd'));
-      const model = new original.BrainAtlas(readManifest('cdmd'), {
+      const manifest = readManifest('cdmd');
+      // As the real load does: the manifest is handed over before any layer is asked for.
+      options?.onManifest?.(manifest);
+      const model = new original.BrainAtlas(manifest, {
         async loadAsync(file, onProgress) {
           if (file === 'learning.glb') await stage.detailHeld;
           const scene = await published.loadAsync(file);
@@ -212,6 +220,7 @@ beforeEach(() => {
   stage.compileHeld = null;
   stage.uncompiledDraws = 0;
   stage.detailHeld = null;
+  stage.litWith = [];
   vi.spyOn(EffectComposer.prototype, 'render').mockImplementation(() => {});
   vi.stubGlobal(
     'ResizeObserver',
@@ -308,6 +317,18 @@ describe('the engine facade', () => {
     engine.dispose();
   });
 
+  it('publishes MRI crosshair moves without redrawing an uncut stage', async () => {
+    const engine = await boot();
+    const positions: number[] = [];
+    engine.on('change', ({ sections }) => positions.push(sections.crosshair[2]));
+    stage.outlined = [];
+    engine.sections.setCrosshair([0, 0, 1]);
+    engine.sections.setCrosshair([0, 0, 2]);
+    assert.deepEqual(positions, [1, 2]);
+    assert.equal(stage.outlined.length, 0);
+    engine.dispose();
+  });
+
   it('compiles a first Focus’s, T1 colour’s and Tracts tab’s programs at idle, drawing nothing new', async () => {
     const idle: (() => void)[] = [];
     vi.stubGlobal('requestIdleCallback', (callback: () => void) => idle.push(callback));
@@ -374,6 +395,30 @@ describe('the engine facade', () => {
     assert.ok(
       stage.model!.layers.get('learning')!.meshes.every((mesh) => mesh.geometry.boundsTree),
     );
+    engine.dispose();
+  });
+
+  it('lights the stage from the manifest when this thread is idle before the cortex is in, once', async () => {
+    // Idle at once: the cortex is still on its way.
+    vi.stubGlobal('requestIdleCallback', (callback: () => void) => {
+      queueMicrotask(callback);
+      return 1;
+    });
+    vi.stubGlobal('cancelIdleCallback', () => {});
+    (await boot()).dispose();
+    // Made before a layer was in, and not again when the cortex was drawn.
+    assert.deepEqual(stage.litWith, [[]]);
+  });
+
+  it('lights the stage as the cortex is drawn when this thread was not idle before it, once', async () => {
+    const idle: (() => void)[] = [];
+    vi.stubGlobal('requestIdleCallback', (callback: () => void) => idle.push(callback));
+    vi.stubGlobal('cancelIdleCallback', () => {});
+    const engine = await boot();
+    assert.equal(stage.litWith.length, 1);
+    assert.ok(stage.litWith[0]!.includes('destrieux'));
+    for (const run of idle.splice(0)) run();
+    assert.equal(stage.litWith.length, 1);
     engine.dispose();
   });
 

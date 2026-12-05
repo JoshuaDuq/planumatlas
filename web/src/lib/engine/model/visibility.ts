@@ -33,6 +33,7 @@ export function assertSurfaceColor(
     scanned,
     cerebellarMapped,
     thickened,
+    networked17,
   }: {
     manifest: AtlasManifest;
     cabNp: CabNpPartition | null;
@@ -41,6 +42,8 @@ export function assertSurfaceColor(
     cerebellarMapped: boolean;
     /** The atlas's cortex carries its thickness. */
     thickened: boolean;
+    /** The atlas's cortex carries Yeo's 17 networks. */
+    networked17: boolean;
   },
 ): asserts mode is SurfaceColor {
   if (!isSurfaceColor(mode)) {
@@ -51,6 +54,12 @@ export function assertSurfaceColor(
   }
   if (mode === 'network' && !manifest.networks) {
     throw new Error('This model carries no network layer.');
+  }
+  if (mode === 'network-17' && !manifest.networks_17) {
+    throw new Error('This model carries no 17-network layer.');
+  }
+  if (mode === 'network-17' && !networked17) {
+    throw new Error('The 17 networks must load before the cortex draws them.');
   }
   if (mode === 'territory' && !manifest.arterial_territories) {
     throw new Error('This model carries no arterial territories.');
@@ -206,6 +215,9 @@ export function drawLayers({
         }
         if (userData.thicknessMix) {
           userData.thicknessMix.value = surfaceColor === 'thickness' && !paint && !ghost ? 1 : 0;
+        }
+        if (userData.network17Mix) {
+          userData.network17Mix.value = surfaceColor === 'network-17' && !paint && !ghost ? 1 : 0;
         }
         if (userData.sulcMix) {
           userData.sulcMix.value = surfaceColor === 'sulc' && !paint && !ghost ? 1 : 0;

@@ -1,20 +1,26 @@
 <!--
   The dissection bar (viewer/ui/panels/dissection.js; index.html:314-322): while parts are hidden,
-  the count with Undo and Restore all, ruled off at the foot of the anatomy list. A group, not a
+  the count with Undo and Restore all, ruled off at the foot of the anatomy list. After Restore all,
+  Undo stays until the history is spent. A group, not a
   landmark. The count is not a live region: S1 speaks it once with the
   announcer's sentence. Focus is never left on a button that disabled itself or on a bar that left
   (deviations/a3-focus-fallback.md); Undo is also the target the inspector's Hide asks for.
 -->
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { ARIA_KEYSHORTCUTS } from '../../lib/controller/keymap.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import type { Language } from '../../lib/types/index.ts';
-  import { FOCUS_TARGETS, registerFocusTarget, requestFocus } from '../../lib/ui/focus.ts';
+  import {
+    FOCUS_TARGETS,
+    registerFocusTarget,
+    requestFocus,
+    rescueFocus,
+  } from '../../lib/ui/focus.ts';
 
   interface Props {
     lang: Language;
-    /** How many parts are hidden; the bar is there while it is above zero. */
+    /** How many parts are hidden. Undo can also recover a mask just restored. */
     hiddenCount: number;
     /** The last dissection step can be undone (false after a permalink load). */
     canUndo: boolean;
@@ -37,10 +43,16 @@
     const gone = hiddenCount === 0;
     const spent = !canUndo;
     if (!group?.contains(document.activeElement)) return;
-    if (gone) {
+    if (gone && spent) {
       requestFocus(FOCUS_TARGETS.treeStop, { fallback: FOCUS_TARGETS.activeTab });
-    } else if (spent && document.activeElement === undo) {
-      restore!.focus();
+    } else if (
+      (gone && document.activeElement === restore) ||
+      (spent && document.activeElement === undo)
+    ) {
+      // The remaining command may mount or become enabled during this update.
+      void tick().then(() =>
+        rescueFocus(FOCUS_TARGETS.dissectionUndo, { fallback: FOCUS_TARGETS.treeStop }),
+      );
     }
   });
 
@@ -52,7 +64,7 @@
   );
 </script>
 
-{#if hiddenCount > 0}
+{#if hiddenCount > 0 || canUndo}
   <div class="dissection" role="group" aria-labelledby={headingId} bind:this={group}>
     <h3 id={headingId} class="visually-hidden">{copy.heading}</h3>
     <p class="status">{copy.hiddenCount(hiddenCount)}</p>
@@ -65,7 +77,9 @@
     >
       {copy.undo}
     </button>
-    <button type="button" bind:this={restore} onclick={onRestore}>{copy.restoreAll}</button>
+    {#if hiddenCount > 0}
+      <button type="button" bind:this={restore} onclick={onRestore}>{copy.restoreAll}</button>
+    {/if}
   </div>
 {/if}
 

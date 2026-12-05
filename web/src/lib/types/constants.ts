@@ -22,6 +22,7 @@ export const SURFACE_COLORS = [
   'lobe',
   'atlas',
   'network',
+  'network-17',
   'cab-np',
   'territory',
   'striatal',

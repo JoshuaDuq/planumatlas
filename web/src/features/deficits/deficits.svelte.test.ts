@@ -1,7 +1,7 @@
 // The Deficits panels in Chromium: the list and its search, the profile, the region hand-offs, Restore
 // and the related list, over the real catalogs. Every difference from legacy
 // cites docs/decisions/deviations/x2-*.md.
-import { beforeEach, describe, expect, test } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
 import { cdp, page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
@@ -571,6 +571,18 @@ describe('Restore previous view', () => {
     await restore.click();
     expect(calls.at(-1)).toBe('restore');
     await expect.poll(() => document.activeElement).toBe(row('aphasia'));
+  });
+
+  test('REGION-7 · a deficit reached from a region’s function returns focus to that region’s row', async () => {
+    const regionRow = vi.fn(async () => {
+      document.getElementById('region-title')!.focus();
+      return true;
+    });
+    await mount({ regionRow });
+    await row('aphasia').click();
+    await page.getByRole('button', { name: 'Restore previous view' }).click();
+    await expect.poll(() => regionRow.mock.calls.length).toBe(1);
+    expect(document.activeElement?.id).toBe('region-title');
   });
 
   test('while it runs it stays, keeps focus, draws as unavailable and ignores a second press', async () => {

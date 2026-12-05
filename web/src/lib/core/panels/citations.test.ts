@@ -131,6 +131,10 @@ const manifest = {
     citation: 'https://doi.org/10.1/yeo',
     parcellation: { citation: 'https://doi.org/10.1/schaefer' },
   },
+  networks_17: {
+    citation: 'https://doi.org/10.1/yeo',
+    parcellation: { citation: 'https://doi.org/10.1/schaefer' },
+  },
   cab_np: { citation: 'https://doi.org/10.1/ji' },
   arterial_territories: { citation: 'https://doi.org/10.1/liu' },
   striatal_networks: { citation: 'https://doi.org/10.1/choi' },
@@ -171,6 +175,11 @@ test('the opening view cites its subject, its atlas and the segmentations its in
 
 test('each colouring and paint cites its own source', () => {
   assert.deepEqual(cited({ surfaceColor: 'network' }).slice(2, 4), [
+    'colouring yeo',
+    'colouring schaefer',
+  ]);
+  // Yeo's 17 networks are his paper's too, read through the same parcellation.
+  assert.deepEqual(cited({ surfaceColor: 'network-17' }).slice(2, 4), [
     'colouring yeo',
     'colouring schaefer',
   ]);
@@ -230,6 +239,39 @@ test('the HCP acknowledgement goes with HCP-MMP, CAB-NP, HCP connectivity and th
   assert.equal(hcp({ connectivitySeed: 'destrieux:left:1' }), true);
   assert.equal(hcp({ visualFieldMap: true }), true);
   assert.equal(hcp({ surfaceColor: 'network' }), false);
+});
+
+test('SHARE-3 a visible border atlas is cited beside the base atlas, with its HCP acknowledgement', () => {
+  assert.deepEqual(
+    cited({ atlasBorders: 'hcp-mmp' }).filter((c) => c.startsWith('atlas')),
+    ['atlas destrieux', 'atlas glasser'],
+  );
+  assert.equal(viewCitations(manifest, { ...opening, atlasBorders: 'hcp-mmp' }).hcp, true);
+  assert.equal(viewCitations(manifest, { ...opening, atlasBorders: null }).hcp, false);
+});
+
+test('SHARE-5 the subject also cites its native coordinate space, not the other spaces', () => {
+  const template = {
+    ...manifest,
+    coordinate_spaces: {
+      spaces: [
+        { id: 'spm12', doi: 'https://doi.org/10.1/ashburner' },
+        { id: 'mni152nlin2009casym', doi: 'https://doi.org/10.1/fonov', native: { scale: 1 } },
+      ],
+    },
+  } as unknown as Partial<Manifest>;
+  assert.deepEqual(
+    viewCitations(template, opening)
+      .cited.filter(({ behind }) => behind === 'subject')
+      .map(({ citation }) => citation),
+    ['https://doi.org/10.1/subject', 'https://doi.org/10.1/fonov'],
+  );
+});
+
+test('SHARE-7 drawn HCP1065 streamlines bring the HCP acknowledgement', () => {
+  const hcp = (view: Partial<OnScreen>) => viewCitations(manifest, { ...opening, ...view }).hcp;
+  assert.equal(hcp({ tracts: 'https://doi.org/10.1/yeh', hcpTracts: true }), true);
+  assert.equal(hcp({ tracts: 'https://doi.org/10.1/cdmd', hcpTracts: false }), false);
 });
 
 test('BODY-07 the open body map cites its task, project and registration papers, with the HCP acknowledgement', () => {

@@ -1,4 +1,5 @@
-// A byte per cortical vertex, read by the shader through gl_VertexID: thickness, the body map, atlas borders.
+// A byte per cortical vertex, read by the shader through gl_VertexID: thickness, Yeo's 17 networks, the
+// body map, atlas borders.
 import { DataTexture, RedFormat, UnsignedByteType } from 'three';
 import type { IUniform } from 'three';
 import type { Region } from '../../types/index.ts';

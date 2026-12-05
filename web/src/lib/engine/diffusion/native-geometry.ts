@@ -96,13 +96,14 @@ export function createTractGeometry(
   offsets: Uint32Array,
   lengths: Float64Array = streamlineLengths(points, offsets),
   colors: Uint16Array = directionColors(points, offsets),
+  minimum = 1,
 ): { geometry: BufferGeometry; lengths: Float64Array } {
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(points, 3));
   geometry.setAttribute('color', new BufferAttribute(colors, 3, true));
   const segments = points.length / 3 - lengths.length;
   geometry.setIndex(new BufferAttribute(new Uint32Array(segments * 2), 1));
-  filterTractGeometry(geometry, offsets, lengths, 1);
+  filterTractGeometry(geometry, offsets, lengths, minimum);
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
   return { geometry, lengths };
@@ -117,16 +118,37 @@ const RUN = 16;
  */
 export function segmentRuns(points: Float32Array, index: Uint32Array): Float32Array {
   const runs = new Float32Array(6 * Math.ceil(index.length / (2 * RUN)));
-  for (let run = 0; run < runs.length / 6; run++) {
-    const box = 6 * run;
-    runs.fill(Infinity, box, box + 3).fill(-Infinity, box + 3, box + 6);
-    for (let k = 2 * RUN * run; k < Math.min(index.length, 2 * RUN * (run + 1)); k++) {
-      const point = 3 * index[k]!;
-      for (let axis = 0; axis < 3; axis++) {
-        runs[box + axis] = Math.min(runs[box + axis]!, points[point + axis]!);
-        runs[box + 3 + axis] = Math.max(runs[box + 3 + axis]!, points[point + axis]!);
-      }
+  for (let start = 0, box = 0; start < index.length; start += 2 * RUN, box += 6) {
+    const end = Math.min(start + 2 * RUN, index.length);
+    let minX = Infinity,
+      minY = Infinity,
+      minZ = Infinity;
+    let maxX = -Infinity,
+      maxY = -Infinity,
+      maxZ = -Infinity;
+    let previous = -1;
+    for (let k = start; k < end; k++) {
+      const vertex = index[k]!;
+      // Consecutive segments of one streamline share an endpoint.
+      if (vertex === previous) continue;
+      previous = vertex;
+      const at = 3 * vertex;
+      const x = points[at]!,
+        y = points[at + 1]!,
+        z = points[at + 2]!;
+      minX = Math.min(minX, x);
+      minY = Math.min(minY, y);
+      minZ = Math.min(minZ, z);
+      maxX = Math.max(maxX, x);
+      maxY = Math.max(maxY, y);
+      maxZ = Math.max(maxZ, z);
     }
+    runs[box] = minX;
+    runs[box + 1] = minY;
+    runs[box + 2] = minZ;
+    runs[box + 3] = maxX;
+    runs[box + 4] = maxY;
+    runs[box + 5] = maxZ;
   }
   return runs;
 }

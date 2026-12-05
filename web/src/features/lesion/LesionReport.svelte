@@ -26,12 +26,14 @@
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import Swatch from '../../lib/ui/Swatch.svelte';
   import SphereTracts from './SphereTracts.svelte';
+  import ReportFailure from './ReportFailure.svelte';
 
   type ProfileGroup = NonNullable<LesionStore['profile']>[number];
   const resultKinds = ['deficits', 'functions'] as const;
 
   let {
     lesion,
+    anatomy,
     lang,
     deficitsFirst,
     atlases,
@@ -47,6 +49,7 @@
     onFinding,
   }: {
     lesion: LesionStore;
+    anatomy?: string;
     lang: Language;
     deficitsFirst: boolean;
     /** The cortical atlases measured, the one on screen first. */
@@ -226,7 +229,7 @@
 
 <div class="region-detail lesion-report">
   <div class="selection-head">
-    <h2 class="region-name">{copy.title}</h2>
+    <h2 class="region-name" tabindex="-1">{copy.title}</h2>
   </div>
   <p class="selection-context">
     {copy.meta(
@@ -258,14 +261,23 @@
   {#if measured?.status === 'measuring'}
     <p class="detail-note" role="status">{copy.measuring}</p>
   {:else if measured?.status === 'error'}
-    <p class="detail-note lesion-error" role="alert">{copy.failed}</p>
+    <ReportFailure
+      error={measured.error}
+      message={copy.failed}
+      {lang}
+      retry={lesion.retryMeasurement}
+    />
   {/if}
 
   {#if measurement && profile && findings}
     <h3 class="lesion-heading">{copy.reaches}</h3>
     <p class="detail-note">{copy.reachesNote}</p>
     {#if !profile.length}
-      <p class="detail-note">{copy.nothingReached}</p>
+      <p class="detail-note">
+        {findings.slight.length || lesion.functions?.slight.length
+          ? copy.onlySlight
+          : copy.nothingReached}
+      </p>
     {:else if deficitsFirst}
       {#each resultKinds as kind (kind)}
         {@const groups = profile.filter((entry) => entry[kind].length)}
@@ -319,7 +331,7 @@
               </li>
             {/each}
           </ul>
-        {:else}
+        {:else if !findings.slight.length}
           <p class="detail-note">{copy.noFindings}</p>
         {/if}
         {#if findings.slight.length}
@@ -425,7 +437,7 @@
 
     <div class="evidence-section">
       <Disclosure variant="section" summary={copy.tracts} bind:open={tractsOpen}>
-        <SphereTracts {lesion} {lang} {bundleName} {copy} />
+        <SphereTracts {lesion} {lang} {anatomy} {bundleName} {copy} />
       </Disclosure>
     </div>
   {/if}

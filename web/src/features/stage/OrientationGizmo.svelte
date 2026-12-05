@@ -32,9 +32,10 @@
     /** The named view the session keeps. */
     viewName: string;
     commands: Pick<DockCommands, 'chooseView' | 'resetView'>;
+    onTurn?: () => void;
   }
 
-  let { engine, stage, lang, ready, viewName, commands }: Props = $props();
+  let { engine, stage, lang, ready, viewName, commands, onTurn }: Props = $props();
 
   const VIEWS: Record<Letter, ViewName> = {
     R: 'right',
@@ -204,6 +205,7 @@
 
   function turn(step: OrbitTurn) {
     stage.retireHint();
+    onTurn?.();
     engine.camera.orbitBy(step);
   }
 
@@ -595,13 +597,35 @@
         outline: 1px solid ButtonText;
         outline-offset: -1px;
       }
-      .gizmo-axes line {
-        stroke: CanvasText;
+      /* These markings sit on the black imaging canvas in every system palette. */
+      .gizmo-axes {
+        forced-color-adjust: none;
+      }
+      .orientation-gizmo :global(.icon-button .control-icon) {
+        forced-color-adjust: none;
+        color: var(--overlay-ink);
       }
       .gizmo-letter[aria-pressed='true'],
       .gizmo-centre[aria-pressed='true'] {
         outline: 2px solid Highlight;
         outline-offset: 1px;
+      }
+      /* Keep the system outlines. Some palettes use a dark Highlight on the black canvas. */
+      .orientation-gizmo :global(button:is(:focus-visible, [aria-pressed='true']))::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        border-radius: inherit;
+        forced-color-adjust: none;
+      }
+      .orientation-gizmo :global(button[aria-pressed='true'])::after {
+        outline: 2px solid var(--overlay-ink);
+        outline-offset: -5px;
+      }
+      .orientation-gizmo :global(button:focus-visible)::after {
+        border: 2px solid var(--overlay-ink);
+        box-shadow: inset 0 0 0 1px var(--overlay-halo-core);
       }
     }
   }

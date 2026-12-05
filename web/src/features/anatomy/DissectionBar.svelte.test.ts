@@ -123,20 +123,31 @@ describe('focus', () => {
     expect(active()).toBe(undo());
   });
 
-  test.each([
-    ['Restore all', { count: 3, history: [1] }, restore],
-    ['the last Undo', { count: 1, history: [0] }, undo],
-  ])('%s empties the bar: focus goes to the tree stop, not to the page', async (_, props, from) => {
-    mount(props);
-    from().focus();
+  test('Restore all keeps the bar for Undo, which takes focus and brings the parts back', async () => {
+    mount({ count: 3 });
+    restore().focus();
+    await press('{Enter}');
+    await expect.poll(() => group()!.querySelector('p')!.textContent).toBe('All parts shown');
+    expect([...group()!.querySelectorAll('button')].map((button) => button.textContent)).toEqual([
+      'Undo',
+    ]);
+    await expect.poll(active).toBe(undo());
+    await press('{Enter}');
+    await expect.poll(() => group()!.querySelector('p')!.textContent).toBe('3 parts hidden');
+    expect(active()).toBe(restore());
+  });
+
+  test('the last Undo empties the bar: focus goes to the tree stop, not to the page', async () => {
+    mount({ count: 1, history: [0] });
+    undo().focus();
     await press('{Enter}');
     await expect.poll(group).toBeNull();
     expect(active()).toBe(byId('stop'));
   });
 
   test('the tree has no tab stop (a search with no rows): focus goes to the tab in front', async () => {
-    mount({ count: 3, history: [], treeStop: false });
-    restore().focus();
+    mount({ count: 1, history: [0], treeStop: false });
+    undo().focus();
     await press('{Enter}');
     await expect.poll(group).toBeNull();
     expect(active()).toBe(byId('tab'));

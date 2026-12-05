@@ -251,7 +251,8 @@ export function invertField(
           j = (corner >> 1) & 1,
           k = corner & 1;
         const at = 3 * (bx + i + mx * (by + j + my * (bz + k)));
-        // A NaN corner leaves NaN in `out`, whatever its weight.
+        // An unsolved node invalidates this point even when the node's weight is zero.
+        if (Number.isNaN(nodes[at]!)) return false;
         const weight = (i ? fx : 1 - fx) * (j ? fy : 1 - fy) * (k ? fz : 1 - fz);
         out[0] += weight * nodes[at]!;
         out[1] += weight * nodes[at + 1]!;

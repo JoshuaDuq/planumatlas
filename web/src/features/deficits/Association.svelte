@@ -43,6 +43,7 @@
     onregion: (id: string, trigger: HTMLButtonElement) => void;
   } = $props();
 
+  const uid = $props.id();
   const text = $derived(t(lang, 'clinical'));
   const sides = $derived(t(lang, 'sides').capitalized);
   const entries = $derived.by(() => {
@@ -66,11 +67,15 @@
   <!-- The colour this finding's regions take on the brain, as the stage key shows it. -->
   <span class="mark"><Swatch colour={networkCss(color)} /></span>
   <span class="name">{association.title[lang]}</span>
-  <!-- The short side reads on screen; a screen reader hears the full one even when the profile states it. -->
+  <!-- A finding button's name includes its visible side. The description supplies the full side. -->
   {#if sideOnRow}
-    <span class="side" aria-hidden="true">{text.lateralityShort[association.laterality]}</span>
+    <span class="side" aria-hidden={onselect ? undefined : true}>
+      {text.lateralityShort[association.laterality]}
+    </span>
   {/if}
-  <span class="visually-hidden">{` · ${text.laterality[association.laterality]}`}</span>
+  {#if !sideOnRow || !onselect}
+    <span class="visually-hidden">{` · ${text.laterality[association.laterality]}`}</span>
+  {/if}
 {/snippet}
 
 <article class="association" data-association={association.id}>
@@ -79,12 +84,16 @@
       <button
         type="button"
         class="title-content finding-pick"
+        aria-describedby={sideOnRow ? `${uid}-side` : undefined}
         aria-pressed={pressed}
         aria-disabled={opening || undefined}
         onclick={() => !opening && onselect()}
       >
         {@render titleContent()}
       </button>
+      {#if sideOnRow}
+        <span id="{uid}-side" hidden>{text.laterality[association.laterality]}</span>
+      {/if}
     {:else}
       <span class="title-content">{@render titleContent()}</span>
     {/if}

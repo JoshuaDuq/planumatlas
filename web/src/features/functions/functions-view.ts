@@ -20,6 +20,7 @@ import {
   nearestName,
   neurosynthPage,
   overviewDomains,
+  paintAtlas,
   scoredRegion,
   SHARED_COLOR,
   type Domain,
@@ -91,8 +92,12 @@ export const areaCount = (
   );
 
 /** The same count as a list row says it, beside the row's other facts. */
-export const areaCountShort = (partition: NeuropsychDomains, id: string, lang: Language): string =>
-  t(lang, 'functions').areasShort(...reachedCounts(partition, id));
+export const areaCountShort = (
+  partition: NeuropsychDomains,
+  id: string,
+  lang: Language,
+  atlas = partition.atlas,
+): string => t(lang, 'functions').areasShort(...reachedCounts(partition, id, atlas));
 
 export interface FunctionRow {
   id: string;
@@ -105,6 +110,12 @@ export interface FunctionRow {
   detail: string;
   /** A searched term is English whatever the reader's language. */
   lang: Language | null;
+}
+
+function mapCaveat(lang: Language, id: string, population: boolean): string {
+  const copy = t(lang, 'functions');
+  if (population) return copy.populationCaveat;
+  return isTermId(id) ? copy.termCaveat : copy.caveat;
 }
 
 export interface FunctionGroup {
@@ -144,6 +155,7 @@ export function functionList(
   rawQuery: string,
   lang: Language,
   region: Region | null = null,
+  atlas = domains.atlas,
 ): FunctionList {
   const copy = t(lang, 'functions');
   const query = rawQuery.trim();
@@ -157,7 +169,7 @@ export function functionList(
       studies,
       detail: copy.termDetail(
         count(studies, 'study', lang),
-        areaCountShort(domains, record.id, lang),
+        areaCountShort(domains, record.id, lang, paintAtlas(domains, record.id, atlas)),
       ),
       lang: searched && lang !== 'en' ? 'en' : null,
     };
@@ -373,7 +385,7 @@ export function functionProfile(
     searched,
     name: all ? copy.all : domainName(record!, lang),
     term,
-    caveat: !searched ? copy.caveat : population ? copy.populationCaveat : copy.termCaveat,
+    caveat: mapCaveat(lang, id, population),
     lesionBridge: found
       ? {
           text: copy.deficitBridge(found, (record as TermRecord).term),
@@ -384,7 +396,7 @@ export function functionProfile(
       ? overviewDomains(domains).map((domain) => ({
           id: domain.id,
           name: domainName(domain, lang),
-          detail: areaCountShort(domains, domain.id, lang),
+          detail: areaCountShort(domains, domain.id, lang, atlas),
           colour: domain.color,
         }))
       : [],
@@ -401,7 +413,10 @@ export function functionProfile(
       : null,
     lesionsOn: checks && atlas !== domains.atlas ? copy.lesionsOn : null,
     unmapped: atlas === 'julich' ? copy.unmappedJulich : null,
-    method: domainCopy.note(source.short),
+    method:
+      atlas === domains.atlas
+        ? domainCopy.note(source.short)
+        : domainCopy.noteAtlas(atlasName(atlas, lang), source.short),
     citation: source.citation,
     neurosynth: all ? null : neurosynthLink(domains, id),
   };
@@ -411,6 +426,7 @@ export function functionProfile(
 export interface ComparedFunction {
   id: string;
   name: string;
+  caveat: string;
   /** A searched term is English whatever the reader's language. */
   lang: Language | null;
   detail: string;
@@ -426,6 +442,7 @@ export interface SharedAreaRow extends Omit<AreaRow, 'z'> {
 export interface ComparisonContent {
   name: string;
   functions: ComparedFunction[];
+  commonCaveat: string | null;
   shared: { colour: Rgb; areas: SharedAreaRow[] };
   /** Each function's areas the other does not reach, strongest first. */
   only: (ComparedFunction & { areas: AreaRow[] })[];
@@ -449,6 +466,7 @@ export function comparisonProfile(
     return {
       id: member,
       name: isTermId(member) ? record.term : domainName(record, lang),
+      caveat: mapCaveat(lang, member, record.kind === 'population'),
       lang: isTermId(member) && lang !== 'en' ? 'en' : null,
       detail: copy.termDetail(
         count(domainStudies(domains, member), 'study', lang),
@@ -464,6 +482,9 @@ export function comparisonProfile(
   return {
     name: functionName(domains, id, lang),
     functions,
+    commonCaveat: functions.every((entry) => entry.caveat === functions[0]!.caveat)
+      ? functions[0]!.caveat
+      : null,
     shared: {
       colour: SHARED_COLOR,
       areas: areas

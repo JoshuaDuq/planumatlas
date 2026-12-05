@@ -178,6 +178,39 @@ test('while CAB-NP colours the surface, its areas group, label and search by CAB
   );
 });
 
+test('while Yeo’s 17 networks colour the surface, Schaefer’s parcels group, label and search by their 17-network', () => {
+  const real = createCatalog(readModel<Manifest>(`${published}/manifest.json`));
+  const on = (over: object) => settings({ atlas: 'schaefer', ...over });
+  // Visual in the seven, Dorsal attention A in the seventeen.
+  const parcel = readModel<Manifest>(`${published}/manifest.json`).regions.find(
+    (region) => region.source_name === '7Networks_LH_Vis_31',
+  )!;
+  assert.equal(parcel.source_17_network_name, '17Networks_LH_DorsAttnA_SPL_2');
+  assert.equal(real.label(parcel.id, on({ surfaceColor: 'atlas' })).group, 'Visual');
+  assert.equal(real.label(parcel.id, on({ surfaceColor: 'network' })).group, 'Visual');
+  assert.equal(
+    real.label(parcel.id, on({ surfaceColor: 'network-17' })).group,
+    'Dorsal attention A',
+  );
+  assert.equal(
+    real.label(parcel.id, on({ surfaceColor: 'network-17', lang: 'fr' })).group,
+    'Attention dorsale A',
+  );
+  const groups = (over: object) => real.groups(on(over)).map((group) => group.name);
+  assert.equal(groups({ surfaceColor: 'network' }).includes('Temporal parietal'), false);
+  const seventeen = groups({ surfaceColor: 'network-17', lang: 'en' });
+  for (const name of ['Visual central', 'Temporal parietal', 'Default mode C', 'Limbic B']) {
+    assert.ok(seventeen.includes(name), name);
+  }
+  assert.equal(seventeen.includes('Visual'), false);
+  // Another atlas's regions lie in several networks and keep their own groups.
+  const destrieux = settings({ atlas: 'destrieux' });
+  assert.deepEqual(
+    real.groups({ ...destrieux, surfaceColor: 'network-17' }).map((group) => group.name),
+    real.groups({ ...destrieux, surfaceColor: 'atlas' }).map((group) => group.name),
+  );
+});
+
 test('visible region count excludes unlabelled medial surfaces', () => {
   const real = readModel<Manifest>(`${published}/manifest.json`);
   const full = createCatalog(real);

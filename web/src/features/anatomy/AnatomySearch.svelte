@@ -5,8 +5,7 @@
   (2026-11-20 review). Matches that another atlas draws are reported with a button that switches to
   it, not dropped; so are the other tabs that find the same words, with a button that carries the
   search there (U1). A region the colour or the internal anatomy keeps off the cut is listed, and
-  revealed by changing that. Choosing a result empties the query, so the tree returns around it, then
-  selects the side pressed, or the one the tree's row would, or reveals it.
+  revealed by changing that. Selection clears the originating query once the region is available.
 -->
 <script lang="ts">
   import type { CatalogGroup, CatalogRow } from '../../lib/core/catalog/catalog.ts';
@@ -128,10 +127,6 @@
     // Nothing is being searched for: the notes are not shown (navigator.js:745-755).
     if (!trimmed) return [];
     const result: Note[] = [];
-    // The hint is for a search that found nothing anywhere; matches elsewhere are the next step.
-    if (here.size === 0 && found.rows.length === 0 && others.length === 0) {
-      result.push({ text: copy.noMatchHint });
-    }
     if (total > here.size) {
       result.push({ text: copy.showingCapped(here.size, count(total, 'match', lang)) });
     }
@@ -145,7 +140,10 @@
           count(searchStructures(rows).length, 'match', lang),
           named(other),
         ),
-        action: { label: copy.switchAtlas, run: () => onAtlas(other.id) },
+        action: {
+          label: copy.switchToAtlas(atlasSwitchLabel(other.id, lang)),
+          run: () => onAtlas(other.id),
+        },
       });
     }
     const tabs = t(lang, 'workspace').modes;
@@ -155,7 +153,11 @@
         action: { label: copy.showInTab(tabs[mode]), run: () => onElsewhere(mode) },
       });
     }
-    if (here.size === 0) result[0].title = copy.noMatch(trimmed);
+    if (here.size === 0) {
+      if (result.length)
+        result[0]!.title = copy.noMatchHere(trimmed, atlasSwitchLabel(atlas, lang));
+      else result.push({ title: copy.noMatch(trimmed), text: copy.noMatchHint });
+    }
     return result;
   });
 
@@ -204,10 +206,12 @@
   /** U6 never offers a disabled option, so a structure that cannot be revealed is not chosen here. */
   function choose(value: string, from?: Element) {
     const { sides } = here.get(value)!;
-    const pressed = from?.closest<HTMLElement>('[data-pick]')?.dataset.pick;
-    const row = sides.find((side) => side.region.id === pressed) ?? sideToChoose(sides);
-    // A chosen hit belongs in the tree beside its neighbours; the query would keep the list in front of it.
-    query = '';
+    const key = from?.closest<HTMLElement>('.side-key');
+    const row = key
+      ? sides.find((side) => side.region.id === key.dataset.pick)
+      : sideToChoose(sides);
+    if (!row) return;
+    if (row.visible && !row.region.supplemental) query = '';
     if (row.visible) onSelect(row.region.id);
     else onReveal(row.reason, row.region.id);
   }

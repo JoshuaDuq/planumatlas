@@ -12,7 +12,6 @@ import {
   noticeActionLabel,
   offeredNotice,
   registerCurrentItem,
-  revealSelected,
   stripVisible,
   viewAfterUpdate,
   type ContextSelection,
@@ -174,29 +173,20 @@ test('the path and its group crumb are named in both languages', () => {
 });
 
 // The registry only calls what a list gave it; plain objects stand in for rows.
-const row = (shownNow: boolean, scrolled: unknown[] = []) =>
-  ({
-    isConnected: true,
-    checkVisibility: () => shownNow,
-    scrollIntoView: (options: unknown) => scrolled.push(options),
-  }) as unknown as HTMLElement;
+const row = (shownNow: boolean) =>
+  ({ isConnected: true, checkVisibility: () => shownNow }) as unknown as HTMLElement;
 
 test("the current item is the first registered list's item that is on screen", () => {
   const hidden = row(false);
-  const scrolled: unknown[] = [];
-  const visible = row(true, scrolled);
+  const visible = row(true);
   const stop = [
     registerCurrentItem(() => null),
     registerCurrentItem(() => hidden),
     registerCurrentItem(() => visible),
   ];
   assert.equal(currentItem(), visible);
-  revealSelected();
-  assert.deepEqual(scrolled, [{ block: 'nearest' }]);
   for (const unregister of stop) unregister();
   assert.equal(currentItem(), null);
-  revealSelected();
-  assert.equal(scrolled.length, 1);
 });
 
 test('a notice offers a reload, in either language; anything else fails', () => {

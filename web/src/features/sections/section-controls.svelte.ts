@@ -15,6 +15,14 @@ import type {
 } from '../../lib/engine/api.ts';
 import type { SessionStore } from '../../lib/state/session.svelte.ts';
 import type { CutMode } from '../../lib/types/index.ts';
+import type { SectionFailureOperation } from './section-text.ts';
+
+/** Projecting an oblique crosshair back onto its normal can introduce floating-point roundoff. */
+export function enteredOffset(applied: number, entered: number | null): number | null {
+  if (entered === null) return null;
+  const tolerance = 8 * Number.EPSILON * Math.max(1, Math.abs(applied), Math.abs(entered));
+  return Math.abs(applied - entered) <= tolerance ? entered : null;
+}
 
 export interface SectionControlsDeps {
   engine: {
@@ -41,7 +49,7 @@ export interface SectionControlsDeps {
   commands: Pick<SceneCommands, 'begin' | 'cut'>;
   session: Pick<SessionStore, 'setView'>;
   /** S3's `openLinkedMri`: loads the scan, then opens G5's dialog. */
-  openLinkedMri: (options: { instant: boolean }) => Promise<unknown>;
+  openLinkedMri: (options: { instant: boolean; signal?: AbortSignal }) => Promise<unknown>;
 }
 
 /**
@@ -79,8 +87,23 @@ export function createSectionControls({
   let choices = 0;
   // A failure is said and shown until the reader acts on the section again, or another command changes
   // the plane (g4-pending-after-failure).
-  let failure = $state.raw<{ error: unknown; mode: CutMode } | null>(null);
-  let opening = $state(false);
+  let failure = $state.raw<{
+    error: unknown;
+    mode: CutMode;
+    operation: SectionFailureOperation;
+    signal?: AbortSignal;
+  } | null>(null);
+  let opening = $state.raw<{ instant: boolean; signal?: AbortSignal } | null>(null);
+  let appliedEntry: { plane: CutMode; tilt: number; azimuth: number; value: number } | null = null;
+  let exactFieldRevision = 0;
+
+  function rememberPosition(value: number, exact: boolean) {
+    const { mode: plane, tilt, azimuth } = sections.state;
+    appliedEntry =
+      exact && enteredOffset(sections.offset, value) !== null
+        ? { plane, tilt, azimuth, value }
+        : null;
+  }
 
   const state = $derived(engineState.sections);
   // The engine's getters are not reactive: each is read again with every new snapshot.
@@ -94,9 +117,13 @@ export function createSectionControls({
     };
   });
 
-  function report(error: unknown) {
+  function report(
+    error: unknown,
+    operation: SectionFailureOperation = 'section',
+    signal?: AbortSignal,
+  ) {
     console.error(error);
-    failure = { error, mode: sections.state.mode };
+    failure = { error, mode: sections.state.mode, operation, signal };
   }
 
   /** The reader acts on the section again: an earlier failure is no longer the news. */
@@ -193,12 +220,18 @@ export function createSectionControls({
     },
     /** The cut's mode changed under the failure: it is no longer the news (SectionBar drops it). */
     forgetFailure: act,
+    forgetMriFailure(signal: AbortSignal) {
+      if (failure?.signal === signal) act();
+    },
     get failure(): unknown {
       return failure !== null && failure.mode === state.mode ? failure.error : null;
     },
+    get failureOperation() {
+      return failure?.operation ?? 'section';
+    },
     /** The Linked MRI is loading: a second press waits for it. */
     get opening() {
-      return opening;
+      return opening !== null;
     },
     nextbrainSegmented:
       cutAtlases.find((atlas) => atlas.id === 'nextbrain')?.procedure === 'subject-segmentation',
@@ -233,16 +266,23 @@ export function createSectionControls({
     },
 
     /** The position slider: the picture keeps the last complete cut until the next is ready. */
-    slideOffset(offset: number) {
+    slideOffset(offset: number, exact = false) {
       act();
-      slide(() => sections.setOffsetReady(offset));
+      const revision = exactFieldRevision;
+      slide(async () => {
+        if (revision !== exactFieldRevision) return;
+        await sections.setOffsetReady(offset);
+        if (revision === exactFieldRevision) rememberPosition(offset, exact);
+      });
     },
 
     /** The exact field, already checked against the range. */
     setOffset(offset: number) {
       act();
+      exactFieldRevision++;
       try {
         sections.setOffset(offset);
+        rememberPosition(offset, true);
       } catch (error) {
         report(error);
       }
@@ -264,16 +304,22 @@ export function createSectionControls({
     },
 
     /** The bar's Linked MRI, and the `M` key (the keymap's `openMpr` port, I2). */
-    async openLinkedMri({ instant }: { instant: boolean }) {
-      if (opening) return;
+    async openLinkedMri(options: { instant: boolean; signal?: AbortSignal }) {
+      const { signal } = options;
+      if (opening || signal?.aborted) return;
       act();
-      opening = true;
+      opening = options;
+      const release = () => {
+        if (opening === options) opening = null;
+      };
+      signal?.addEventListener('abort', release, { once: true });
       try {
-        await openLinkedMri({ instant });
+        await openLinkedMri(options);
       } catch (error) {
-        report(error);
+        if (!signal?.aborted) report(error, 'mri', signal);
       } finally {
-        opening = false;
+        signal?.removeEventListener('abort', release);
+        release();
       }
     },
 
@@ -281,7 +327,14 @@ export function createSectionControls({
     get current() {
       if (!sections.active || pendingPlane) return null;
       const { mode, tilt, azimuth } = sections.state;
-      return { plane: mode, offset: sections.offset, tilt, azimuth };
+      const offset = sections.offset;
+      const exactOffset =
+        appliedEntry?.plane === mode &&
+        appliedEntry.tilt === tilt &&
+        appliedEntry.azimuth === azimuth
+          ? enteredOffset(offset, appliedEntry.value)
+          : null;
+      return { plane: mode, offset, tilt, azimuth, ...(exactOffset !== null && { exactOffset }) };
     },
   };
 }

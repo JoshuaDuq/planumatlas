@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { Plugin } from 'vite';
 import { RELAY } from '../src/features/colophon/feedback.ts';
+import { REPOSITORY_API } from '../src/lib/core/methods.ts';
 
 /** Cloudflare Web Analytics: the beacon script and the endpoint it reports to. */
 export const ANALYTICS_SCRIPT = 'https://static.cloudflareinsights.com';
@@ -23,7 +24,8 @@ export function inlineScripts(html: string): string[] {
  * - styles: the stylesheets, and inline: the app sets styles through the CSSOM alone, which no
  *   policy governs, but a `style` attribute in template markup (Svelte's, Bits UI's, driver.js's)
  *   would otherwise work in development and be refused in the built site only;
- * - requests: the published files, the feedback relay, and the analytics report;
+ * - requests: the published files, the feedback relay, the analytics report, and GitHub's API for
+ *   the star count;
  * - fonts and images: the site's own files (`default-src`); the saved PNGs and CSVs are downloads.
  * No form is submitted (each is handled in script) and the page sets no `<base>`.
  */
@@ -35,7 +37,7 @@ export function pagePolicy(scripts: readonly string[]): string {
     "default-src 'self'",
     `script-src 'self' ${ANALYTICS_SCRIPT} ${hashes.join(' ')} 'wasm-unsafe-eval'`,
     "style-src 'self' 'unsafe-inline'",
-    `connect-src 'self' ${new URL(RELAY).origin} ${ANALYTICS_REPORT}`,
+    `connect-src 'self' ${new URL(RELAY).origin} ${ANALYTICS_REPORT} ${new URL(REPOSITORY_API).origin}`,
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'none'",

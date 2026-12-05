@@ -58,6 +58,20 @@ export function createPipeline({
   // would allocate a second full-size MSAA/depth/stencil target next frame.
   output.needsSwap = false;
   composer.addPass(output);
+  // three.js walks the whole scene graph to update its world matrices before every draw of the
+  // scene: the scene pass, then each outline's depth and mask. Nothing moves between the passes of
+  // one frame, so the graph is walked once, before the first of them.
+  const render = composer.render.bind(composer);
+  composer.render = (deltaTime) => {
+    const walked = scene.matrixWorldAutoUpdate;
+    if (walked) scene.updateMatrixWorld();
+    scene.matrixWorldAutoUpdate = false;
+    try {
+      render(deltaTime);
+    } finally {
+      scene.matrixWorldAutoUpdate = walked;
+    }
+  };
   return { composer, halo, core };
 }
 

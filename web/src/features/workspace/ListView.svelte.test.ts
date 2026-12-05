@@ -39,12 +39,12 @@ describe('from Anatomy', () => {
     await shell.open();
     await type(regionsField(), 'aphasia');
     const count = shell.app.world!.clinical.search('aphasia', 'en').length;
-    await expect.element(page.getByText('No match for “aphasia”')).toBeVisible();
+    await expect.element(page.getByText('No region matches “aphasia” in Destrieux')).toBeVisible();
     await expect.element(page.getByText(`${count} matches in Deficits.`)).toBeVisible();
     expect(page.getByText(/^Try another spelling/).elements()).toEqual([]);
     await expect
       .poll(() => shell.announcer.textContent)
-      .toBe(`No match for “aphasia”. ${count} matches in Deficits.`);
+      .toBe(`No region matches “aphasia” in Destrieux. ${count} matches in Deficits.`);
 
     await page.getByRole('button', { name: 'Show in Deficits' }).click();
     await expect.poll(() => state().explorer).toBe('deficits');
@@ -71,6 +71,31 @@ describe('from Anatomy', () => {
       .filter((row) => row.checkVisibility())
       .map((row) => row.querySelector('.name')!.id);
     expect(shown).toEqual(['native-tract-row-af']);
+  });
+
+  test('SEARCH-3 · a cord region revealed from the search empties it once selected', async () => {
+    await shell.open();
+    await type(regionsField(), 'gracile');
+    const option = page.getByRole('option', { name: /^Gracile fasciculus, left.*reveal/ });
+    await expect.element(option).toBeVisible();
+    await option.click();
+    await expect
+      .poll(() => shell.engine.model.state.selectedRegion?.id)
+      .toBe('pam50:left:gracile-fasciculus');
+    expect(state().query).toBe('');
+  });
+
+  test('SEARCH-3 · a cord region on screen leaves the query to its selection, which empties it', async () => {
+    await shell.open();
+    await shell.engine.model.setSpinalCordVisible(true);
+    await type(regionsField(), 'gracile');
+    const option = page.getByRole('option', { name: /^Gracile fasciculus, left and right/ });
+    await expect.element(option).toBeVisible();
+    await option.click();
+    await expect
+      .poll(() => shell.engine.model.state.selectedRegion?.id)
+      .toBe('pam50:left:gracile-fasciculus');
+    expect(state().query).toBe('');
   });
 
   test('in French, the French name finds the French catalogue', async () => {

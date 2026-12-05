@@ -142,6 +142,8 @@ export interface CutModel extends EventTarget {
   };
   readonly regions: ReadonlyMap<string, Region>;
   readonly cabNp: PaletteLookup['cabNp'] | null;
+  /** Yeo's 17 networks' colours and shares, once downloaded (`BrainAtlas.ensureNetworks17`). */
+  readonly networks17: PaletteLookup['networks17'] | null;
   readonly userMap: UserMapUniforms;
   readonly boundaryCertainty: BoundaryCertainty | null;
   readonly layers: ReadonlyMap<string, { meshes: Mesh[] }>;
@@ -213,10 +215,11 @@ export class TissueSections {
 
   /** What a cut label's colour is looked up in: its region and each published network palette. */
   get paletteLookup(): PaletteLookup {
-    const { regions, manifest, cabNp } = this.model;
+    const { regions, manifest, cabNp, networks17 } = this.model;
     return {
       regions,
       networks: manifest.networks,
+      ...(networks17 && { networks17 }),
       ...(cabNp && { cabNp }),
       ...(manifest.arterial_territories && {
         territories: manifest.arterial_territories.territories,

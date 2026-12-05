@@ -70,6 +70,8 @@ export interface FakeModel extends EngineModel {
   attachCerebellarMap(): void;
   /** The shown atlas's cortex carries its thickness (`BrainAtlas.ensureThickness`). */
   attachThickness(): void;
+  /** The shown atlas's cortex carries Yeo's 17 networks (`BrainAtlas.ensureNetworks17`). */
+  attachNetworks17(): void;
   dispose(): void;
 }
 
@@ -119,6 +121,8 @@ export function createFakeModel({
   let cerebellarMapped = false;
   // The atlases whose cortex carries its thickness.
   const thickened = new Set<string>();
+  // The atlases whose cortex carries Yeo's 17 networks.
+  const networked17 = new Set<string>();
   let disposed = false;
   let selectedId: string | null = null;
 
@@ -559,6 +563,7 @@ export function createFakeModel({
       if (values.surfaceColor === 'lobe' && !groupsByLobe(id)) values.surfaceColor = 'atlas';
       // As the real model: shown, the thickness comes with the atlas.
       if (values.surfaceColor === 'thickness') thickened.add(id);
+      if (values.surfaceColor === 'network-17') networked17.add(id);
       values.isolatedRegion = null;
       select(null);
     },
@@ -608,6 +613,10 @@ export function createFakeModel({
       if (mode === 'mri' && !mri) throw new Error('MRI must load before selecting MRI appearance.');
       if (mode === 'network' && !manifest.networks)
         throw new Error('This model carries no network layer.');
+      if (mode === 'network-17' && !manifest.networks_17)
+        throw new Error('This model carries no 17-network layer.');
+      if (mode === 'network-17' && !networked17.has(values.atlas))
+        throw new Error('The 17 networks must load before the cortex draws them.');
       if (mode === 'territory' && !manifest.arterial_territories)
         throw new Error('This model carries no arterial territories.');
       if (mode === 'striatal' && !manifest.striatal_networks)
@@ -660,6 +669,10 @@ export function createFakeModel({
       if (!manifest.cortical_thickness)
         throw new Error('This model carries no cortical thickness.');
       thickened.add(values.atlas);
+    },
+    attachNetworks17() {
+      if (!manifest.networks_17) throw new Error('This model carries no 17-network layer.');
+      networked17.add(values.atlas);
     },
     dispose() {
       disposed = true;

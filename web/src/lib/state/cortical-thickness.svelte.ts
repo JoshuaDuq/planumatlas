@@ -25,8 +25,8 @@ export function createRegionThicknessStore({
     get state() {
       return state;
     },
-    load(): void {
-      if (!url || state.status !== 'idle') return;
+    load({ retry = false }: { retry?: boolean } = {}): void {
+      if (!url || (state.status !== 'idle' && !(retry && state.status === 'error'))) return;
       state = { status: 'loading' };
       // The reader comes with the file: nothing of it is needed before (BUILD-15).
       Promise.all([fetch(url), import('../core/catalog/cortical-thickness.ts')])

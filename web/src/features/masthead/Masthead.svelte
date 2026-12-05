@@ -1,13 +1,13 @@
 <!--
   The masthead (index.html:96-153, viewer/ui/chrome/header.js:96-243, styles/masthead.css:1-70,
   308-364, 365-452): the skip link, the brand, the data group H3 supplies as `data`, then
-  Full screen, Save image, Share, the GitHub link, Contact and the ⋯ settings panel. Full screen and Save image only
+  Full screen, Save image, Share, the GitHub link with its star count, Contact and the ⋯ settings panel. Full screen and Save image only
   emit; G6 owns what they do. Save image and Share are menus (APG Disclosure, as ⋯ is): Save image
   offers 2× and 3× and Copy image, Share copies the address, whose hash holds the whole view, or
   the frame a course page pastes. The page mounts one Tooltip (U5) for the `data-tooltip` triggers.
 -->
 <script lang="ts">
-  import { onDestroy, type Snippet } from 'svelte';
+  import { onDestroy, tick, type Snippet } from 'svelte';
   import { t } from '../../lib/core/i18n/index.ts';
   import type { ThemeChoice } from '../../lib/state/theme.svelte.ts';
   import type { Language } from '../../lib/types/index.ts';
@@ -16,8 +16,10 @@
   import { OWN_KEYS_ATTRIBUTE } from '../../lib/core/keyboard.ts';
   import { SOURCE_HREF } from '../../lib/core/methods.ts';
   import Popover from '../../lib/ui/Popover.svelte';
+  import Dialog from '../../lib/ui/Dialog.svelte';
   import ContactMenu from './ContactMenu.svelte';
   import SettingsMenu from './SettingsMenu.svelte';
+  import { starCount } from './stars.ts';
 
   interface Props {
     lang: Language;
@@ -25,6 +27,9 @@
     singleKeys: boolean;
     /** The anatomy is on screen (status `ready` or `switching`). */
     ready: boolean;
+    /** The stage has measured the rectangle used by saved and copied images. */
+    snapshotReady?: boolean;
+    savingImage?: boolean;
     /** The stage is fullscreen, from `fullscreenchange`: the labels become "Exit full screen". */
     fullscreen: boolean;
     provenanceReady: boolean;
@@ -60,6 +65,8 @@
     themeChoice,
     singleKeys,
     ready,
+    snapshotReady = true,
+    savingImage = false,
     fullscreen,
     provenanceReady,
     settingsOpen = $bindable(false),
@@ -101,6 +108,17 @@
   const header = $derived(t(lang, 'header'));
   const link = $derived(t(lang, 'link'));
   const fullscreenLabel = $derived(fullscreen ? viewport.exitFullscreen : viewport.fullscreen);
+  const canSaveImage = $derived(ready && snapshotReady);
+
+  // Asked once the anatomy is on screen, so it never competes with the first download.
+  let stars = $state<number | null>(null);
+  let starsAsked = false;
+  $effect(() => {
+    if (!ready || starsAsked) return;
+    starsAsked = true;
+    void starCount().then((count) => (stars = count));
+  });
+  const starLabel = $derived(stars === null ? link.star : `${link.star}, ${link.stars(stars)}`);
 
   $effect(() => {
     document.documentElement.dataset.singleKeys = singleKeys ? 'on' : 'off';
@@ -116,9 +134,39 @@
   });
   const copier = createCopier(() => said[copying]);
   onDestroy(copier.dispose);
-  function copy(kind: Copying, content: string | Promise<Blob>) {
+  let manualOpen = $state(false);
+  let manualText = $state('');
+  let deferredText: string | null = null;
+  let field = $state<HTMLTextAreaElement>();
+  function shareTrigger() {
+    const trigger = document.querySelector<HTMLElement>('.copy-link-button');
+    return trigger?.checkVisibility() ? trigger : settingsButton();
+  }
+  async function copy(kind: Copying, content: string | Promise<Blob>) {
     copying = kind;
-    void copier.copy(content);
+    const pendingManual = content === deferredText;
+    deferredText = null;
+    const initiator = document.activeElement;
+    if (!pendingManual && (await copier.copy(content)) !== 'failed') return;
+    if (typeof content !== 'string') return;
+    // The Share or Settings menu restores its trigger when its command closes it.
+    await tick();
+    const trigger = shareTrigger();
+    const focus = document.activeElement;
+    if (
+      document.querySelector('dialog:modal') ||
+      trigger?.getAttribute('aria-expanded') === 'true' ||
+      (focus !== document.body && focus !== trigger && focus !== initiator)
+    ) {
+      // The reader moved on. A deliberate copy of the same text can still open manual recovery.
+      deferredText = content;
+      return;
+    }
+    manualText = content;
+    manualOpen = true;
+    await tick();
+    field?.focus();
+    field?.select();
   }
   const copyLink = () => copy('link', currentLink());
   // The Share trigger shows the check for what it copied, not for an image.
@@ -160,7 +208,7 @@
           icon="camera"
           label={viewport.snapshot}
           data-tooltip={viewport.snapshot}
-          disabled={!ready}
+          disabled={!canSaveImage}
           {...{ [OWN_KEYS_ATTRIBUTE]: '' }}
         />
       {/snippet}
@@ -169,6 +217,7 @@
           <button
             type="button"
             class="menu-item"
+            disabled={!canSaveImage || savingImage}
             {...{ [OWN_KEYS_ATTRIBUTE]: '' }}
             onclick={() => {
               close();
@@ -184,6 +233,7 @@
           <button
             type="button"
             class="menu-item"
+            disabled={!canSaveImage}
             {...{ [OWN_KEYS_ATTRIBUTE]: '' }}
             onclick={() => {
               copy('image', png());
@@ -238,11 +288,14 @@
       href={SOURCE_HREF}
       target="_blank"
       rel="noreferrer"
-      aria-label="{link.source} {link.newTab}"
-      data-tooltip={link.source}
+      aria-label="{starLabel} {link.newTab}"
+      data-tooltip={link.star}
       {...{ [OWN_KEYS_ATTRIBUTE]: '' }}
     >
       {@render iconGraphic('github')}
+      <span class="stars">
+        {@render iconGraphic('star')}{#if stars !== null}{stars.toLocaleString(lang)}{/if}
+      </span>
     </a>
     <ContactMenu {lang} />
     <SettingsMenu
@@ -267,16 +320,43 @@
       {onShortcuts}
       {onStartOver}
     />
-    {#if copier.state !== 'idle'}
+    {#if copier.state !== 'idle' && !(copier.state === 'failed' && copying !== 'image')}
       <span class="link-said" aria-hidden="true">
         {said[copying][copier.state]}
       </span>
     {/if}
   </div>
+  {#if manualText}
+    <Dialog
+      bind:open={manualOpen}
+      instant
+      isolateKeys
+      fallbackFocus={shareTrigger}
+      closeLabel={t(lang, 'footer').close}
+    >
+      {#snippet heading(id)}
+        <h2 {id}>{said[copying].failed}</h2>
+      {/snippet}
+      <label class="copy-recovery">
+        {header.manualCopy}
+        <textarea bind:this={field} readonly rows="3" value={manualText}></textarea>
+      </label>
+    </Dialog>
+  {/if}
 </header>
 
 <style>
   @layer features {
+    .copy-recovery {
+      display: grid;
+      gap: var(--space-2);
+      font-size: var(--text-ui);
+    }
+    .copy-recovery textarea {
+      box-sizing: border-box;
+      width: 100%;
+      resize: vertical;
+    }
     /* One compact instrument bar; task navigation belongs to the panel below. */
     #masthead {
       --masthead-gap: var(--panel-inset);
@@ -322,15 +402,17 @@
       letter-spacing: -0.02em;
       white-space: nowrap;
     }
+    /* The GitHub mark, a rule, then the star and its count: one control. */
     .source-link {
       display: inline-flex;
       flex: none;
       align-items: center;
-      justify-content: center;
-      width: var(--control-height);
+      gap: var(--space-2);
       height: var(--control-height);
+      padding: 0 var(--space-2);
       border-radius: var(--radius-control);
       color: var(--text-secondary);
+      text-decoration: none;
       transition:
         background-color var(--ui-transition) var(--ease-ui),
         color var(--ui-transition) var(--ease-ui);
@@ -339,6 +421,16 @@
     .source-link :global(.control-icon) {
       width: var(--icon-size);
       height: var(--icon-size);
+    }
+    .stars {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      padding-left: var(--space-2);
+      border-left: 1px solid var(--border-subtle);
+      font-size: var(--text-caption);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
     }
     @media (hover: hover) and (pointer: fine) {
       .source-link:hover {
@@ -416,8 +508,12 @@
     .menu-item:focus-visible {
       outline-offset: -2px;
     }
+    .menu-item:disabled {
+      color: var(--text-tertiary);
+      cursor: default;
+    }
     @media (hover: hover) and (pointer: fine) {
-      .menu-item:hover {
+      .menu-item:hover:not(:disabled) {
         background: var(--surface-hover);
       }
     }

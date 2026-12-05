@@ -85,9 +85,9 @@ export function bundleName(bundle: TractBundle, lang: Language): string {
   return bundle.segment ? `${bundle.name[lang]} · ${bundle.segment[lang]}` : bundle.name[lang];
 }
 
-/** Lower case with the accents folded, so "arque" finds "Arqué". */
+/** Lower case with the accents and apostrophes folded, so "arque" finds "Arqué". */
 export function foldForSearch(text: string, lang: Language): string {
-  return text.toLocaleLowerCase(lang).normalize('NFD').replace(/\p{M}/gu, '');
+  return text.toLocaleLowerCase(lang).normalize('NFD').replace(/\p{M}/gu, '').replace(/[‘’]/g, "'");
 }
 
 /** The text a query is matched against: the row's name and every member's name. */
