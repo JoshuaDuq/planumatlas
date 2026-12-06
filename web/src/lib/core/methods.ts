@@ -12,6 +12,7 @@ export const METHODS_PAGES = {
   anatomy: 'cortical-atlases',
   circuits: 'circuits',
   display: 'dissection-and-display',
+  scan: 'your-scan',
 } as const;
 
 export type MethodsPage = keyof typeof METHODS_PAGES;

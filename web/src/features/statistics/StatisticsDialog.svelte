@@ -100,6 +100,8 @@
     <dl class="statistics-facts">
       <dt>{copy.input}</dt>
       <dd>{sheet.input}</dd>
+      <dt>{copy.cortex}</dt>
+      <dd>{sheet.cortex.text}</dd>
       {#each sheet.times as { label, value }}
         <dt>{label}</dt>
         <dd>{value}</dd>

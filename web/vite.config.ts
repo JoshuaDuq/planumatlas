@@ -2,6 +2,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig } from 'vite';
+import { brainchopGlue } from './build/brainchop-glue.ts';
 import { contentSecurityPolicy } from './build/content-security-policy.ts';
 import { publishedAssets } from './build/published-files.ts';
 import { referenceLibrary } from './build/references.ts';
@@ -66,6 +67,7 @@ export default defineConfig(({ command }) => ({
     publishedAssets(),
     referenceLibrary(),
     contentSecurityPolicy(),
+    brainchopGlue(),
     ...(registrationTools ? [scanTools(registrationTools)] : []),
   ],
 }));

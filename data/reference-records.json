@@ -30127,6 +30127,30 @@
    "pages": "1253-1257",
    "corrections": []
   },
+  "pmid:39301517": {
+   "pmid": "39301517",
+   "pmcid": "PMC11411854",
+   "doi": "10.52294/001c.123059",
+   "doi_source": "pubmed",
+   "title": "Brainchop: Providing an Edge Ecosystem for Deployment of Neuroimaging Artificial Intelligence Models",
+   "authors": [
+    "Plis SM",
+    "Masoud M",
+    "Hu F",
+    "Hanayik T",
+    "Ghosh SS",
+    "Drake C",
+    "Newman-Norlund R",
+    "Rorden C"
+   ],
+   "year": 2024,
+   "pubdate": "2024",
+   "journal": "Aperture Neuro",
+   "volume": "4",
+   "issue": null,
+   "pages": null,
+   "corrections": []
+  },
   "pmid:39333089": {
    "pmid": "39333089",
    "pmcid": "PMC11436828",

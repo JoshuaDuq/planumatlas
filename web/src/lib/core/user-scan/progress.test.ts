@@ -45,6 +45,20 @@ describe('scanShare', () => {
     expect(share('fitting', null, 1e6)).toBeCloseTo(start + 0.9 * (end - start), 10);
   });
 
+  it('counts a step with an end up with time from its start, held under 90% of the step', () => {
+    const at = (fraction: number, until: number | undefined, seconds: number) =>
+      scanShare(stages, { stage: 'fitting', fraction, until }, seconds);
+    const [start, end] = [share('fitting', 0), share('registering', 0)];
+    const stage = end - start;
+    // The left hemisphere's step runs from 10% to 55% of the stage.
+    expect(at(0.1, 0.55, 0)).toBeCloseTo(start + 0.1 * stage, 10);
+    expect(at(0.1, 0.55, 1e6)).toBeCloseTo(start + (0.1 + 0.9 * 0.45) * stage, 10);
+    // It never passes the step that follows it.
+    expect(at(0.1, 0.55, 1e6)).toBeLessThan(at(0.55, 1, 0));
+    // A fraction without an end is the stage's own report, and time adds nothing to it.
+    expect(at(0.4, undefined, 1e6)).toBeCloseTo(start + 0.4 * stage, 10);
+  });
+
   it('weighs a scan without registration on its own stages', () => {
     expect(
       scanShare(scanStages(false, false), { stage: 'building', fraction: null }, 0),

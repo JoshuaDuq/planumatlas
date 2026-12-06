@@ -35,17 +35,11 @@ function invert(m: readonly (readonly number[])[]): number[][] {
   return r.map((row) => [...row, -(row[0]! * t[0]! + row[1]! * t[1]! + row[2]! * t[2]!)]);
 }
 
-/**
- * The source sampled at each target voxel centre by trilinear interpolation, as scipy's
- * map_coordinates(order=1, mode='constant'): corners outside the source count as 0.
- */
-export function resample(data: ArrayLike<number>, source: Grid, target: Grid): Float32Array {
-  const [sx, sy, sz] = source.dims;
-  const [tx, ty, tz] = target.dims;
+/** Target voxel indices to source voxel indices, the first three rows of the 4×4. */
+export function targetToSource(source: Grid, target: Grid): number[][] {
   const inv = invert(source.voxelToWorld);
   const t = target.voxelToWorld;
-  // Target voxel to source voxel.
-  const m = [0, 1, 2].map((r) =>
+  return [0, 1, 2].map((r) =>
     [0, 1, 2, 3].map(
       (c) =>
         inv[r]![0]! * t[0]![c]! +
@@ -54,6 +48,16 @@ export function resample(data: ArrayLike<number>, source: Grid, target: Grid): F
         (c === 3 ? inv[r]![3]! : 0),
     ),
   );
+}
+
+/**
+ * The source sampled at each target voxel centre by trilinear interpolation, as scipy's
+ * map_coordinates(order=1, mode='constant'): corners outside the source count as 0.
+ */
+export function resample(data: ArrayLike<number>, source: Grid, target: Grid): Float32Array {
+  const [sx, sy, sz] = source.dims;
+  const [tx, ty, tz] = target.dims;
+  const m = targetToSource(source, target);
   const at = (x: number, y: number, z: number) =>
     x < 0 || y < 0 || z < 0 || x >= sx || y >= sy || z >= sz ? 0 : data[x + sx * (y + sy * z)]!;
   const out = new Float32Array(tx * ty * tz);

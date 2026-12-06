@@ -1,8 +1,9 @@
 <!--
   The data popover's lists: Atlas, Colour, Internal anatomy and Subject, each an APG Toolbar of
   `aria-pressed` buttons (decision 0003: a choice that downloads is not applied by arrowing past it).
-  Under Subject, the reader opens their own scan, segmented in this browser; while it is the subject,
-  an atlas the test scans failed says so, and so does a registration past their checks.
+  Under Subject, the reader opens the dialog that takes their own scan, segmented in this browser;
+  while it is the subject, an atlas the test scans failed says so, and so does a registration past
+  their checks or a cortex meshed from the labels.
   Each atlas but the shown one has a second toggle in its row that draws its borders over the shown one.
   A chunk of its own (BUILD-15): the data bar fetches it when the reader first points at, focuses or
   opens the summary. The bar holds what is chosen; this draws it and says what each option is.
@@ -27,6 +28,7 @@
   import { mapFileReason } from '../../lib/core/user-map/map-file-error.ts';
   import { ScanError } from '../../lib/core/user-scan/scan-error.ts';
   import { atlasCaveat, statisticsCopy } from '../../lib/core/panels/statistics.ts';
+  import type { ScanStatistics } from '../../lib/core/user-scan/statistics.ts';
   import type { UserScanStore } from '../../lib/state/user-scan.svelte.ts';
   import type {
     Language,
@@ -36,7 +38,6 @@
     SurfaceColor,
   } from '../../lib/types/index.ts';
   import type { PublishedAnatomy } from '../../lib/core/assets/published-anatomy.ts';
-  import { announce } from '../../lib/ui/announcer.svelte.ts';
   import { iconGraphic } from '../../lib/ui/IconButton.svelte';
   import { roving } from '../../lib/ui/Toolbar.svelte';
 
@@ -97,11 +98,15 @@
     onAnatomy: (id: string) => void;
     onAtlasIntent: () => void;
     /** The reader's own scan, which opens as another subject once segmented. */
-    scan: Pick<UserScanStore, 'state' | 'read' | 'cancel'>;
+    scan: Pick<UserScanStore, 'state'>;
+    /** Open the dialog that takes a scan and shows it being processed. */
+    onScan: (event: MouseEvent) => void;
     /** Open the Statistics sheet of the reader's scan, the subject open. */
     onStatistics: (event: MouseEvent) => void;
     /** The reader's scan is the subject and its registration went past the test scans' checks. */
     scanOutsideTested: boolean;
+    /** How the cortex of the reader's scan was made, while it is the subject. */
+    scanCortex: ScanStatistics['cortex'] | null;
   }
 
   let {
@@ -127,8 +132,10 @@
     onAnatomy,
     onAtlasIntent,
     scan,
+    onScan,
     onStatistics,
     scanOutsideTested,
+    scanCortex,
   }: Props = $props();
 
   const uid = $props.id();
@@ -155,7 +162,9 @@
   const notes = $derived({
     subject:
       anatomy.id === SCAN_ANATOMY
-        ? scanCopy.note
+        ? scanCortex && scanCortex !== 'fitted'
+          ? `${scanCopy.note} ${scanCopy.cortex[scanCortex]}`
+          : scanCopy.note
         : anatomy.individual === false
           ? templateCopy(lang).subjectNote
           : typeof anatomy.individual === 'boolean'
@@ -236,7 +245,6 @@
       precision: copy.precision[id],
     })),
   );
-  let scanInput: HTMLInputElement;
   const scanNoteId = `scan-note-${uid}`;
   const scanStatusId = `scan-status-${uid}`;
   /** Why the scan failed: segmentation's own reasons, or the file's as the overlay words them. */
@@ -263,33 +271,17 @@
       {scanCopy.statistics}
     </button>
   {/if}
-  <input
-    bind:this={scanInput}
-    class="visually-hidden"
-    type="file"
-    accept=".nii,.nii.gz,.gz"
-    tabindex="-1"
-    aria-hidden="true"
-    onchange={(event) => {
-      const file = event.currentTarget.files?.[0];
-      event.currentTarget.value = '';
-      if (file) void scan.read(file);
-    }}
-  />
-  <!-- While a scan is processed the opener cancels it, so focus stays where it was. -->
+  <!-- The dialog takes the file, and shows the scan being processed and what stopped it. -->
   <button
     type="button"
     class="data-scan-open"
     aria-describedby={busy ? scanStatusId : `${scanNoteId} ${scanStatusId}`}
     aria-disabled={(!busy && holdsSubject) || undefined}
-    onclick={() => {
-      if (busy) {
-        scan.cancel();
-        announce(scanCopy.cancelled);
-      } else if (!holdsSubject) scanInput.click();
+    onclick={(event) => {
+      if (busy || !holdsSubject) onScan(event);
     }}
   >
-    {busy ? scanCopy.cancel : hasScan ? scanCopy.openAnother : scanCopy.open}
+    {busy ? scanCopy.processing : hasScan ? scanCopy.openAnother : scanCopy.open}
   </button>
   {@const warned = !busy && anatomy.id === SCAN_ANATOMY && scanOutsideTested}
   {@const said =

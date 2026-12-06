@@ -17,12 +17,14 @@ const regions: Region[] = [
 const unregistered: ScanStatistics = {
   schema_version: 1,
   input: { shape: [176, 256, 256], voxel_mm: [1, 1, 1.2] },
+  cortex: 'no-webgpu',
   seconds: { segmentation: 31.6, surfaces: null, registration: null, building: 4.2 },
   surfaces: null,
   registration: null,
 };
 const registered: ScanStatistics = {
   ...unregistered,
+  cortex: 'fitted',
   seconds: { segmentation: 31.6, surfaces: 7, registration: 131, building: 12 },
   surfaces: {
     left: { white_mm2: 80_123.4, pial_mm2: 190_000, vertices: 245_762 },
@@ -81,6 +83,19 @@ describe('the Statistics sheet', () => {
       null,
     ]);
     expect(en.outsideTested).toBe(false);
+    // How the cortex was made is said whichever way it was.
+    expect(en.cortex).toEqual({
+      text: 'Meshed from the labels; this browser has no WebGPU',
+      meshed: true,
+    });
+    expect(sheet({ ...unregistered, cortex: 'fit-failed' }).cortex).toEqual({
+      text: 'Meshed from the labels; the surface fit did not run on this device',
+      meshed: true,
+    });
+    expect(sheet(registered).cortex).toEqual({
+      text: 'White and pial surfaces fitted by TopoFit',
+      meshed: false,
+    });
     expect(sheet(unregistered, 'fr').input).toBe(
       `176${x}256${x}256 voxels de 1${x}1${x}1,2${NNBSP}mm`,
     );

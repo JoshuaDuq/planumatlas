@@ -1,7 +1,16 @@
 import { MapFileError } from '../user-map/map-file-error.ts';
 import type { NiftiImage } from '../user-map/nifti.ts';
-import { buildScanFiles, readScan, type ScanCompanions, type ScanProgress } from './scan.ts';
+import {
+  buildScanFiles,
+  hasWebGpu,
+  readScan,
+  scanInput,
+  type ScanCompanions,
+  type ScanInput,
+  type ScanProgress,
+} from './scan.ts';
 import { ScanError, type ScanFailure } from './scan-error.ts';
+import { scanPlanes, viewBuffers, type ScanViewUpdate } from './view.ts';
 
 /** Read the reader's scan and keep it; sent first, so a file that cannot be read fails before segmenting. */
 export interface ReadJob {
@@ -17,9 +26,18 @@ export interface BuildJob extends ScanCompanions {
 
 export type ScanJob = ReadJob | BuildJob;
 
+/** What the worker knows once it has read the scan: the file, and whether this device fits surfaces. */
+export interface ScanRead {
+  input: ScanInput;
+  /** WebGPU has an adapter here, so TopoFit fits the cortex; without one it is meshed from the labels. */
+  fits: boolean;
+}
+
 export type ScanReply =
-  | { kind: 'read' }
+  | ({ kind: 'read' } & ScanRead)
   | { kind: 'progress'; progress: ScanProgress }
+  | { kind: 'view'; view: ScanViewUpdate }
+  | { kind: 'fit-failed' }
   | { kind: 'build'; files: [string, ArrayBuffer][] }
   | {
       kind: 'error';
@@ -34,22 +52,39 @@ interface WorkerScope {
 }
 
 const scope = globalThis as unknown as WorkerScope;
-let scan: NiftiImage | null = null;
+let read: { scan: NiftiImage; fits: boolean } | null = null;
+
+const showView = (view: ScanViewUpdate) =>
+  scope.postMessage({ kind: 'view', view }, viewBuffers(view));
 
 scope.onmessage = async ({ data: job }) => {
   try {
     if (job.kind === 'read') {
-      scan = await readScan(job.scan);
-      scope.postMessage({ kind: 'read' }, []);
+      const scan = await readScan(job.scan);
+      const fits = await hasWebGpu();
+      read = { scan, fits };
+      scope.postMessage({ kind: 'read', input: scanInput(scan), fits }, []);
+      showView({ kind: 'scan', t1: scanPlanes(scan) });
+      // The fit's runtime and weights come down while the scan is segmented, on its own worker.
+      if (fits) {
+        void import('./topofit/surfaces.ts')
+          .then(({ loadTopoFit }) => loadTopoFit())
+          .catch(() => {});
+      }
       return;
     }
-    if (!scan) throw new Error('No scan has been read.');
+    if (!read) throw new Error('No scan has been read.');
     const { appearance, domains, disorders, segmentation, atlasRecords, segmentationSeconds } = job;
     const files = await buildScanFiles(
-      scan,
+      read.scan,
       job.labels,
       { appearance, domains, disorders, segmentation, atlasRecords, segmentationSeconds },
-      (progress) => scope.postMessage({ kind: 'progress', progress }, []),
+      {
+        onProgress: (progress) => scope.postMessage({ kind: 'progress', progress }, []),
+        onView: showView,
+        onFitFailed: () => scope.postMessage({ kind: 'fit-failed' }, []),
+      },
+      read.fits,
     );
     scope.postMessage({ kind: 'build', files: [...files] }, [...files.values()]);
   } catch (error) {

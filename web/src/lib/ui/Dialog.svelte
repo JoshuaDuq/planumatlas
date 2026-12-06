@@ -18,8 +18,8 @@
   interface Props {
     open?: boolean;
     instant?: boolean;
-    /** `imaging` is the wide dialog on the stage's dark palette (slice viewers). */
-    variant?: 'reference' | 'imaging';
+    /** `wide` has room for three planes abreast; `imaging` is the wide dialog on the stage's dark palette (slice viewers). */
+    variant?: 'reference' | 'wide' | 'imaging';
     isolateKeys?: boolean;
     /** Takes focus on close when the opener is gone. */
     fallbackFocus?: () => HTMLElement | null;
@@ -121,6 +121,9 @@
         overlay var(--popover-exit) allow-discrete,
         display var(--popover-exit) allow-discrete;
     }
+    .dialog[data-variant='wide'] {
+      width: min(720px, calc(100vw - var(--space-8)));
+    }
     .dialog[data-variant='imaging'] {
       width: min(1180px, 96vw);
       max-height: 94dvh;
@@ -220,6 +223,7 @@
        100vh, and contained overscroll keep iOS Safari from scrolling the page behind it. */
     @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       .dialog,
+      .dialog[data-variant='wide'],
       .dialog[data-variant='imaging'] {
         --dialog-inset: var(--space-4);
         --dialog-top: max(var(--dialog-inset), env(safe-area-inset-top));

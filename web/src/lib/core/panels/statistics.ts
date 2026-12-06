@@ -32,6 +32,8 @@ export interface StatisticsSheet {
   /** The pial areas of the atlas on screen's regions, where TopoFit fitted the cortex. */
   regions: { title: string; table: StatisticsTable } | null;
   input: string;
+  /** How the cortex was made, and whether that is other than TopoFit's fit. */
+  cortex: { text: string; meshed: boolean };
   times: { label: string; value: string }[];
   registration: StatisticsTable | null;
   /** Whether the registration went past the test scans' checks. */
@@ -168,6 +170,7 @@ export function statisticsSheet({
         lang,
       ),
     ),
+    cortex: { text: copy.cortexValue[statistics.cortex], meshed: statistics.cortex !== 'fitted' },
     times,
     registration: registration && {
       columns: [copy.side, copy.distanceError, copy.folds],

@@ -12,7 +12,8 @@ import {
   type Side,
   type SurfaceAreas,
 } from './statistics.ts';
-import type { TopoFitSurfaces } from './topofit/surfaces.ts';
+import type { FittedSurfaces, TopoFitSurfaces } from './topofit/surfaces.ts';
+import { brainCentre, labelPlanes, surfaceOutlines, type ScanViewUpdate } from './view.ts';
 
 /** The reader's scan, read once: a single 3-D volume. */
 export async function readScan(buffer: ArrayBuffer): Promise<NiftiImage> {
@@ -66,9 +67,32 @@ export type ScanStage = 'reading' | 'segmenting' | 'fitting' | 'registering' | '
 
 export interface ScanProgress {
   stage: ScanStage;
-  /** How far segmentation or registration has run, 0 to 1; null for the other stages. */
+  /** How far the stage has run, 0 to 1; null for a stage that says nothing until it ends. */
   fraction: number | null;
+  /** Where the step now running ends, 0 to 1: the figure counts up with time from `fraction` toward it. */
+  until?: number;
+  /** The hemisphere TopoFit is fitting. */
+  side?: Side;
 }
+
+/** The file as read: voxels per axis and their size in millimetres. */
+export type ScanInput = ScanStatistics['input'];
+
+export const scanInput = (scan: Pick<NiftiImage, 'shape' | 'voxelToWorld'>): ScanInput => ({
+  shape: [...scan.shape],
+  voxel_mm: voxelSizes(scan.voxelToWorld),
+});
+
+/** What the scan worker tells the page as it builds: how far it is, what to draw, and a fit that failed. */
+export interface BuildListener {
+  onProgress: (progress: ScanProgress) => void;
+  onView: (update: ScanViewUpdate) => void;
+  /** TopoFit failed on this device; the cortex is meshed from the labels instead. */
+  onFitFailed: () => void;
+}
+
+/** How far through the fitting stage each step ends: fetching and aligning, then a hemisphere each. */
+const FIT_STEPS = { align: 0.1, lh: 0.55, rh: 1 } as const;
 
 export type ScanCompanions = Pick<
   ScanSources,
@@ -83,13 +107,15 @@ export type ScanCompanions = Pick<
 /**
  * Every file of the reader's anatomy: their scan resampled onto the labels' grid, meshed and described.
  * Where this browser has WebGPU its cortex is fitted by TopoFit, and where the registration tools are
- * served it carries fsaverage's atlases.
+ * served it carries fsaverage's atlases. A fit that fails on this device is reported (`onFitFailed`,
+ * the statistics' `cortex`) and the cortex is meshed from the labels, as it is without WebGPU.
  */
 export async function buildScanFiles(
   scan: NiftiImage,
   labelsFile: ArrayBuffer,
   { atlasRecords, segmentationSeconds, ...companions }: ScanCompanions,
-  onProgress: (progress: ScanProgress) => void,
+  { onProgress, onView, onFitFailed }: BuildListener,
+  fits: boolean,
 ): Promise<Map<string, ArrayBuffer>> {
   const started = performance.now();
   const seconds = (since: number) => (performance.now() - since) / 1000;
@@ -100,13 +126,42 @@ export async function buildScanFiles(
     { dims: scan.shape, voxelToWorld: scan.voxelToWorld },
     { dims: GRID, voxelToWorld },
   );
+  if (!codes.some((code) => code === 2 || code === 41)) {
+    // No cerebral white matter was labelled: not a T1-weighted scan of a head.
+    throw new ScanError('input');
+  }
   const t1 = toBytes(values, (voxel) => codes[voxel] === 2 || codes[voxel] === 41);
+  const centre = brainCentre(codes);
+  onView(labelPlanes(t1, codes, centre));
   const fitting = performance.now();
-  const webGpu = await hasWebGpu();
-  if (webGpu) onProgress({ stage: 'fitting', fraction: null });
-  const fitted = webGpu
-    ? await (await import('./topofit/surfaces.ts')).fitSurfaces(t1, voxelToWorld)
-    : undefined;
+  let fitted: FittedSurfaces | undefined;
+  let cortex: ScanStatistics['cortex'] = fits ? 'fitted' : 'no-webgpu';
+  if (fits) {
+    onProgress({ stage: 'fitting', fraction: 0, until: FIT_STEPS.align });
+    const { fitSurfaces, loadTopoFit } = await import('./topofit/surfaces.ts');
+    // Weights that cannot be fetched stop the scan; only a fit that fails on this device falls back.
+    await loadTopoFit().catch((cause: unknown) => {
+      throw new ScanError('download', { cause });
+    });
+    try {
+      fitted = await fitSurfaces(t1, voxelToWorld, {
+        onFitting: (hemi) =>
+          onProgress({
+            stage: 'fitting',
+            fraction: hemi === 'lh' ? FIT_STEPS.align : FIT_STEPS.lh,
+            until: FIT_STEPS[hemi],
+            side: hemi === 'lh' ? 'left' : 'right',
+          }),
+        onFitted: (hemi, surfaces) =>
+          onView(surfaceOutlines(hemi === 'lh' ? 'left' : 'right', surfaces, centre)),
+      });
+    } catch (error) {
+      // The GPU device can be lost under TopoFit on integrated graphics; the labels still mesh.
+      console.error(error);
+      cortex = 'fit-failed';
+      onFitFailed();
+    }
+  }
   const surfacesSeconds = fitted ? seconds(fitting) : null;
   const tools = import.meta.env.SCAN_TOOLS;
   let layers: AtlasLayers | undefined;
@@ -120,6 +175,7 @@ export async function buildScanFiles(
     ));
     registrationSeconds = seconds(registering);
   }
+  const building = performance.now();
   onProgress({ stage: 'building', fraction: null });
   return scanFiles({
     codes,
@@ -135,12 +191,14 @@ export async function buildScanFiles(
       .join('; '),
     statistics: (): ScanStatistics => ({
       schema_version: 1,
-      input: { shape: [...scan.shape], voxel_mm: voxelSizes(scan.voxelToWorld) },
+      input: scanInput(scan),
+      cortex,
       seconds: {
         segmentation: segmentationSeconds,
         surfaces: surfacesSeconds,
         registration: registrationSeconds,
-        building: seconds(started) - (surfacesSeconds ?? 0) - (registrationSeconds ?? 0),
+        // Conforming the scan before the fit, and meshing and writing after it; a fit that failed is not counted.
+        building: seconds(building) + (fitting - started) / 1000,
       },
       surfaces: fitted ? surfaceAreas(fitted.surfaces) : null,
       registration,
@@ -159,7 +217,7 @@ export function surfaceAreas(surfaces: TopoFitSurfaces): Record<Side, SurfaceAre
 }
 
 /** Whether this worker can run TopoFit: WebGPU with an adapter. Without it the cortex is meshed from the labels. */
-async function hasWebGpu(): Promise<boolean> {
+export async function hasWebGpu(): Promise<boolean> {
   const { gpu } = navigator as { gpu?: { requestAdapter(): Promise<unknown> } };
   return Boolean(gpu && (await gpu.requestAdapter()));
 }

@@ -188,6 +188,23 @@
     });
   }
 
+  let scanOpen = $state(false);
+  let scanInstant = $state(false);
+  // The dialog that takes the reader's scan is a chunk of its own, fetched when it is first opened.
+  let ScanDialog = $state<typeof import('../../features/scan/ScanDialog.svelte').default>();
+
+  /** The Subject list's opener: the dialog that takes a scan and shows it being processed. */
+  function openScan(event: MouseEvent) {
+    scanInstant = isKeyboardActivation(event);
+    // A missing deployment chunk already offers Reload through the page's preload-error notice.
+    void Promise.resolve(
+      ScanDialog ?? import('../../features/scan/ScanDialog.svelte').then((m) => m.default),
+    ).then((dialog) => {
+      ScanDialog = dialog;
+      scanOpen = true;
+    });
+  }
+
   /**
    * The reader's own atlas while an open function or deficit shows its regions on another: the
    * item open in the tab in front set it, else the one still open in the other evidence tab.
@@ -423,8 +440,10 @@
         onDetail={(id) => anatomy.chooseLayer(() => commands.chooseDetail(id))}
         onAnatomy={world.links.switchAnatomy}
         scan={world.userScan}
+        onScan={openScan}
         onStatistics={openStatistics}
         scanOutsideTested={model.manifest.scan_statistics?.outside_tested ?? false}
+        scanCortex={model.manifest.scan_statistics?.cortex ?? null}
         {touring}
         onPanel={(right, immediate) => (dataPanel = { right, immediate })}
       />
@@ -445,6 +464,15 @@
   {lang}
   fallbackFocus={settingsButton}
 />
+{#if world && ScanDialog}
+  <ScanDialog
+    bind:open={scanOpen}
+    bind:instant={scanInstant}
+    lang={world.view.current.lang}
+    scan={world.userScan}
+    fallbackFocus={() => dataBar?.summaryButton() ?? null}
+  />
+{/if}
 {#if world && Statistics && statistics}
   {@const { model } = world.engine}
   <Statistics

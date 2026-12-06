@@ -17,6 +17,7 @@ const regions = [
 const registered: ScanStatistics = {
   schema_version: 1,
   input: { shape: [176, 256, 256], voxel_mm: [1, 1, 1] },
+  cortex: 'fitted',
   seconds: { segmentation: 31, surfaces: 7, registration: 131, building: 12 },
   surfaces: {
     left: { white_mm2: 80_000, pial_mm2: 190_000, vertices: 245_762 },
@@ -32,7 +33,12 @@ const folded: ScanStatistics = {
   ...registered,
   registration: { ...registered.registration!, right: { distance_error_percent: 18, folds: 1 } },
 };
-const unregistered = { ...registered, surfaces: null, registration: null };
+const unregistered: ScanStatistics = {
+  ...registered,
+  cortex: 'no-webgpu',
+  surfaces: null,
+  registration: null,
+};
 const props = (statistics: ScanStatistics, lang: 'en' | 'fr' = 'en') => ({
   lang,
   regions,

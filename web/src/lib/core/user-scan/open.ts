@@ -9,8 +9,14 @@ import type { Companion } from './files.ts';
 import { ScanError, type ScanFailure } from './scan-error.ts';
 import type { AtlasEntry } from './anatomy.ts';
 import { FSAVERAGE_ATLASES } from './fsaverage/read.ts';
-import type { ScanCompanions, ScanProgress } from './scan.ts';
-import type { ScanJob, ScanReply } from './scan-worker.ts';
+import type { BuildListener, ScanCompanions } from './scan.ts';
+import type { ScanJob, ScanRead, ScanReply } from './scan-worker.ts';
+
+/** What the page hears of a scan being processed: the worker's reports, and what it read first. */
+export interface ScanListener extends BuildListener {
+  /** The scan is read: the file's grid, and whether this device fits surfaces. */
+  onRead: (read: ScanRead) => void;
+}
 
 /**
  * The default anatomy's appearance, its domain and disorder companions (entries and data), and its
@@ -61,16 +67,19 @@ export async function scanCompanions(): Promise<
   };
 }
 
-function scanWorker() {
+function scanWorker(listener: BuildListener) {
   const worker = new Worker(new URL('./scan-worker.ts', import.meta.url), { type: 'module' });
-  const ask = (
-    job: ScanJob,
-    transfer: Transferable[],
-    onProgress: (progress: ScanProgress) => void = () => {},
-  ) =>
-    new Promise<ScanReply>((resolve, reject) => {
+  const ask = (job: ScanJob, transfer: Transferable[]) =>
+    new Promise<Extract<ScanReply, { kind: 'read' | 'build' }>>((resolve, reject) => {
       worker.onmessage = ({ data }: MessageEvent<ScanReply>) => {
-        if (data.kind === 'progress') return onProgress(data.progress);
+        try {
+          if (data.kind === 'progress') return listener.onProgress(data.progress);
+          if (data.kind === 'view') return listener.onView(data.view);
+          if (data.kind === 'fit-failed') return listener.onFitFailed();
+        } catch (error) {
+          // A listener that throws would otherwise leave the scan waiting for ever.
+          return reject(error instanceof Error ? error : new Error(String(error)));
+        }
         if (data.kind !== 'error') return resolve(data);
         reject(
           data.file
@@ -104,16 +113,19 @@ function abortable<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
 export async function buildScan(
   file: Blob,
   companions: Omit<ScanCompanions, 'segmentation' | 'segmentationSeconds'>,
-  onProgress: (progress: ScanProgress) => void,
+  listener: ScanListener,
   signal: AbortSignal,
 ): Promise<Map<string, ArrayBuffer>> {
   const started = performance.now();
+  const { onProgress } = listener;
   onProgress({ stage: 'reading', fraction: null });
   const buffer = await abortable(readMapFile(file), signal);
-  const worker = scanWorker();
+  const worker = scanWorker(listener);
   try {
     const copy = buffer.slice(0);
-    await abortable(worker.ask({ kind: 'read', scan: copy }, [copy]), signal);
+    const read = await abortable(worker.ask({ kind: 'read', scan: copy }, [copy]), signal);
+    if (read.kind !== 'read') throw new Error('The scan worker did not read the scan');
+    listener.onRead({ input: read.input, fits: read.fits });
     onProgress({ stage: 'segmenting', fraction: 0 });
     const brainchop = await import('@brainchop/core/mindsnap');
     let result;
@@ -132,12 +144,15 @@ export async function buildScan(
       if (!(error instanceof brainchop.BrainchopError) || error.code === 'unsupported-option') {
         throw error;
       }
+      // Offline, the model that could not be fetched is the reason, whatever the device can run.
       const code: ScanFailure =
         error.code === 'bad-input'
           ? 'input'
           : error.code === 'inference-failed'
             ? 'segmentation'
-            : 'device';
+            : navigator.onLine === false
+              ? 'download'
+              : 'device';
       throw new ScanError(code, { cause: error });
     } finally {
       brainchop.disposeWorker();
@@ -152,7 +167,6 @@ export async function buildScan(
           segmentationSeconds: (performance.now() - started) / 1000,
         },
         [result.image],
-        onProgress,
       ),
       signal,
     );

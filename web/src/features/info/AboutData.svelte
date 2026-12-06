@@ -18,7 +18,8 @@
     template = false,
     children,
   }: {
-    place: MethodsPage;
+    /** The reader's scan has a methods page but no tab of its own. */
+    place: Exclude<MethodsPage, 'scan'>;
     lang: Language;
     host: 'list' | 'popover';
     /** The brain is the MNI template: the place says what changes there. */

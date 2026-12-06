@@ -96,6 +96,7 @@ const json = <T>(file: string) => decoded<T>(files, file);
 const STATISTICS: ScanStatistics = {
   schema_version: 1,
   input: { shape: [176, 256, 256], voxel_mm: [1, 1, 1.2] },
+  cortex: 'no-webgpu',
   seconds: { segmentation: 30, surfaces: null, registration: null, building: 4 },
   surfaces: null,
   registration: null,
@@ -103,6 +104,7 @@ const STATISTICS: ScanStatistics = {
 // A fitted scan whose right hemisphere left a fold, which no test scan did.
 const FOLDED: ScanStatistics = {
   ...STATISTICS,
+  cortex: 'fitted',
   surfaces: {
     left: { white_mm2: 80_000, pial_mm2: 190_000, vertices: 642 },
     right: { white_mm2: 81_000, pial_mm2: 191_000, vertices: 642 },
@@ -212,11 +214,13 @@ describe('the scan anatomy', () => {
 
   it('names its statistics file in the manifest, which carries the record asked for', () => {
     const { scan_statistics, solid_envelopes } = json<{
-      scan_statistics: { file: string; outside_tested: boolean };
+      scan_statistics: { file: string; outside_tested: boolean; cortex: string };
       solid_envelopes: { source: string };
     }>('manifest.json');
     expect(json(scan_statistics.file)).toEqual(STATISTICS);
     expect(scan_statistics.outside_tested).toBe(false);
+    // The Subject list reads how the cortex was made from the manifest, without the record.
+    expect(scan_statistics.cortex).toBe('no-webgpu');
     expect(solid_envelopes.source).toMatch(/^Marching cubes/);
   });
 });
@@ -294,10 +298,11 @@ describe('a scan with fitted surfaces', () => {
 
   it('warns in its manifest when the registration went past the test scans, and names TopoFit’s envelopes', () => {
     const { scan_statistics, solid_envelopes } = decoded<{
-      scan_statistics: { outside_tested: boolean };
+      scan_statistics: { outside_tested: boolean; cortex: string };
       solid_envelopes: { source: string };
     }>(fitted, 'manifest.json');
     expect(scan_statistics.outside_tested).toBe(true);
+    expect(scan_statistics.cortex).toBe('fitted');
     expect(solid_envelopes.source).toBe('TopoFit’s pial and white surfaces of each hemisphere');
   });
 

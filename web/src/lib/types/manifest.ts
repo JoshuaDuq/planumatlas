@@ -147,9 +147,13 @@ export interface Manifest {
   tissues?: ManifestFile;
   /**
    * The reader's scan only: its input, stage times, surface areas and registration checks
-   * (user-scan/statistics.ts), and whether those checks went past the test scans'.
+   * (user-scan/statistics.ts), whether those checks went past the test scans', and how its cortex
+   * was made: fitted by TopoFit, or meshed from the labels without WebGPU or after a fit that failed.
    */
-  scan_statistics?: ManifestFile & { outside_tested: boolean };
+  scan_statistics?: ManifestFile & {
+    outside_tested: boolean;
+    cortex: 'fitted' | 'no-webgpu' | 'fit-failed';
+  };
   atlas_comparison?: ManifestFile;
   atlas_comparisons?: (ManifestFile & { atlases: readonly [string, string] })[];
   boundary_convention?: string;

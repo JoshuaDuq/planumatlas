@@ -24,6 +24,13 @@ export const en = {
   fit: 'Fit',
   input: 'Input',
   inputValue: (shape: string, voxel: string) => `${shape} voxels of ${voxel}`,
+  // How the cortex was made (statistics.ts `cortex`).
+  cortex: 'Cortex',
+  cortexValue: {
+    fitted: 'White and pial surfaces fitted by TopoFit',
+    'no-webgpu': 'Meshed from the labels; this browser has no WebGPU',
+    'fit-failed': 'Meshed from the labels; the surface fit did not run on this device',
+  },
   time: 'Time',
   stages: {
     segmentation: 'Reading and segmentation',
@@ -70,6 +77,13 @@ export const fr: typeof en = {
   fit: 'Ajustement',
   input: 'Entrée',
   inputValue: (shape: string, voxel: string) => `${shape} voxels de ${voxel}`,
+  cortex: 'Cortex',
+  cortexValue: {
+    fitted: 'Surfaces blanche et piale ajustées par TopoFit',
+    'no-webgpu': 'Maillé à partir des étiquettes ; ce navigateur n’a pas WebGPU',
+    'fit-failed':
+      'Maillé à partir des étiquettes ; l’ajustement des surfaces n’a pas pu s’exécuter sur cet appareil',
+  },
   time: 'Durée',
   stages: {
     segmentation: 'Lecture et segmentation',

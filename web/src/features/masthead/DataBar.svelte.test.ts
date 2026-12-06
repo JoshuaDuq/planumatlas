@@ -11,6 +11,7 @@ import type { ComponentProps } from 'svelte';
 import { withMedia } from '../../lib/ui/a11y-test-support.ts';
 import { loadLists } from './data-lists.svelte.ts';
 import { ScanError } from '../../lib/core/user-scan/scan-error.ts';
+import type { ScanProgress } from '../../lib/core/user-scan/scan.ts';
 import type { UserScanState } from '../../lib/state/user-scan.svelte.ts';
 import Fixture from './data-bar-test-support.svelte';
 
@@ -49,12 +50,33 @@ function barProps(overrides: Record<string, unknown> = {}) {
     anatomies: subjects,
     reference: null,
     borrowed: null,
-    scan: { state: { status: 'idle' }, read: async () => {}, cancel: () => {} },
+    scan: { state: { status: 'idle' } },
     scanOutsideTested: false,
+    scanCortex: null,
     ...overrides,
   };
   return props;
 }
+
+/** The reader's scan part-way: the stage it is in and how far the whole has run. */
+const working = (progress: ScanProgress, share: number): UserScanState => ({
+  status: 'working',
+  name: 'T1w.nii.gz',
+  progress,
+  share,
+  stages: ['reading', 'segmenting', 'fitting', 'registering', 'building'],
+  took: {},
+  stageSeconds: 0,
+  elapsed: 0,
+  input: null,
+  fitFailed: false,
+  view: { t1: null, labels: null, surfaces: {} },
+});
+const failed = (): UserScanState => ({
+  status: 'error',
+  error: new ScanError('series'),
+  name: 'T1w.nii.gz',
+});
 
 const el = (locator: { element(): Element }) => locator.element() as HTMLElement;
 const list = (name: string) => page.getByRole('toolbar', { name, exact: true });
@@ -512,16 +534,12 @@ describe('DataBar lists', () => {
     expect(option('Atlas', 'HCP-MMP').hasAttribute('aria-disabled')).toBe(false);
   });
 
-  test('under Subject, a scan is opened from a file, its progress, cancel and failure said; it waits as a subject does, and holds the other subjects', async () => {
-    const read: string[] = [];
-    let cancelled = 0;
-    const scan = $state({
-      state: { status: 'idle' } as UserScanState,
-      read: async (file: File) => void read.push(file.name),
-      cancel: () => void cancelled++,
-    });
+  test('under Subject, the opener shows the scan dialog; its progress and failure are said; it waits as a subject does, and holds the other subjects', async () => {
+    const calls: string[] = [];
+    const scan = $state({ state: { status: 'idle' } as UserScanState });
     const props = $state(barProps({ scan }));
-    const view = await wide(props);
+    const view = await wide(props, { calls });
+    const opened = () => calls.filter((call) => call === 'scan').length;
     const opener = bar().querySelector<HTMLButtonElement>('.data-scan-open')!;
     expect(opener.textContent!.trim()).toBe('Open your scan…');
     await expect
@@ -529,51 +547,35 @@ describe('DataBar lists', () => {
       .toHaveAccessibleDescription(
         'A T1-weighted NIfTI, segmented on this device. Nothing is uploaded.',
       );
-    const input = bar().querySelector<HTMLInputElement>('input[type="file"]')!;
-    let chooser = 0;
-    input.click = () => void chooser++;
+    // The dialog takes the file: the list holds no file input of its own.
+    expect(bar().querySelector('input[type="file"]')).toBeNull();
     opener.click();
-    expect(chooser).toBe(1);
-    const chosen = new DataTransfer();
-    chosen.items.add(new File([new Uint8Array(4)], 'T1w.nii.gz'));
-    input.files = chosen.files;
-    input.dispatchEvent(new Event('change', { bubbles: true }));
-    expect(read).toEqual(['T1w.nii.gz']);
-    expect(input.value).toBe('');
+    expect(opened()).toBe(1);
 
     // The whole scan's share, in the status line and the summary; only the stage is announced.
     const status = () => bar().querySelector('.data-scan-status')!;
-    scan.state = {
-      status: 'working',
-      progress: { stage: 'segmenting', fraction: 0.9 },
-      share: 0.12,
-    };
+    scan.state = working({ stage: 'segmenting', fraction: 0.9 }, 0.12);
     await expect.poll(() => status().textContent!.trim()).toMatch(/^Segmenting…\s+12\s?%$/);
     expect(status().querySelector('[role="status"]')!.textContent).toBe('Segmenting…');
     await expect.element(summary()).toHaveAccessibleName(/^Subject Your scan · 12\s?%, Atlas /);
-    scan.state = {
-      status: 'working',
-      progress: { stage: 'registering', fraction: 0.3 },
-      share: 0.63,
-    };
+    scan.state = working({ stage: 'registering', fraction: 0.3 }, 0.63);
     await expect
       .poll(() => status().textContent!.trim())
       .toMatch(/^Registering the cortex…\s+63\s?%$/);
     expect(bar().querySelector('.data-scan-note')).toBeNull();
     // Another subject would drop the scan mid-way.
     expect(option('Subject', 'CDMD sub_014').getAttribute('aria-disabled')).toBe('true');
-    // The opener cancels it meanwhile, and keeps focus as it does.
-    expect(opener.textContent!.trim()).toBe('Cancel processing');
+    // The opener shows the dialog again meanwhile, where the scan can be cancelled.
+    expect(opener.textContent!.trim()).toBe('Show processing…');
     expect(opener.hasAttribute('aria-disabled')).toBe(false);
     opener.focus();
     opener.click();
-    expect([cancelled, chooser]).toEqual([1, 1]);
-    await expect.poll(announced).toBe('Processing cancelled.');
+    expect(opened()).toBe(2);
     scan.state = { status: 'idle' };
     await expect.poll(() => opener.textContent!.trim()).toBe('Open your scan…');
     expect(document.activeElement).toBe(opener);
 
-    scan.state = { status: 'error', error: new ScanError('series') };
+    scan.state = failed();
     await expect
       .poll(() => option('Subject', 'CDMD sub_014').hasAttribute('aria-disabled'))
       .toBe(false);
@@ -590,20 +592,16 @@ describe('DataBar lists', () => {
     props.touring = true;
     await expect.poll(() => opener.getAttribute('aria-disabled')).toBe('true');
     opener.click();
-    expect(chooser).toBe(1);
+    expect(opened()).toBe(2);
   });
 
   test('the summary names the reader’s scan, and says a failure until the lists are open', async () => {
     const yours = { ...anatomy('your-scan'), display_name: 'Your scan' };
-    const scan = $state({
-      state: { status: 'idle' } as UserScanState,
-      read: async () => {},
-      cancel: () => {},
-    });
+    const scan = $state({ state: { status: 'idle' } as UserScanState });
     const props = $state(barProps({ scan, anatomies: [...subjects, yours] }));
     await wide(props, { fields: false });
     await expect.element(summary()).toHaveAccessibleName(/^Subject Individual, /);
-    scan.state = { status: 'error', error: new ScanError('series') };
+    scan.state = failed();
     await expect.element(summary()).toHaveAccessibleName(/^Subject Your scan · Failed, /);
     el(summary()).click();
     await expect.element(summary()).toHaveAccessibleName(/^Subject Individual, /);
@@ -617,11 +615,7 @@ describe('DataBar lists', () => {
 
   test('a failure while the lists are open leaves the summary arranged as without one', async () => {
     const yours = { ...anatomy('your-scan'), display_name: 'Your scan' };
-    const scan = $state({
-      state: { status: 'idle' } as UserScanState,
-      read: async () => {},
-      cancel: () => {},
-    });
+    const scan = $state({ state: { status: 'idle' } as UserScanState });
     const props = $state(barProps({ scan, anatomy: yours, anatomies: [...subjects, yours] }));
     // Room for the scan's name and the atlas, not for its failure as well.
     await page.viewport(420, 800);
@@ -632,9 +626,9 @@ describe('DataBar lists', () => {
     expect(arranged).toBe('colour');
     el(summary()).click();
     await expect.poll(() => el(summary()).getAttribute('aria-expanded')).toBe('true');
-    scan.state = { status: 'working', progress: { stage: 'reading', fraction: null }, share: 0 };
+    scan.state = working({ stage: 'reading', fraction: null }, 0);
     await settle();
-    scan.state = { status: 'error', error: new ScanError('series') };
+    scan.state = failed();
     await settle();
     expect(node.dataset.short).toBe(arranged);
   });
@@ -658,6 +652,25 @@ describe('DataBar lists', () => {
       .toBe(
         'The cortex registration is outside the test scans’ range. Agreement on your scan may be lower.',
       );
+  });
+
+  test('while the reader’s scan is the subject, a cortex meshed from the labels is said in its note', async () => {
+    const yours = { ...anatomy('your-scan'), display_name: 'Your scan' };
+    const props = $state(
+      barProps({ anatomy: yours, anatomies: [...subjects, yours], scanCortex: 'fitted' }),
+    );
+    await wide(props);
+    expect(note('Subject')).toBe('Gone when the page reloads. Links do not carry it.');
+    props.scanCortex = 'fit-failed';
+    await expect
+      .poll(() => note('Subject'))
+      .toBe(
+        'Gone when the page reloads. Links do not carry it. Its cortex is meshed from the labels: the surface fit did not run on this device.',
+      );
+    props.scanCortex = 'no-webgpu';
+    await expect
+      .poll(() => note('Subject'))
+      .toMatch(/Its cortex is meshed from the labels: this browser has no WebGPU\.$/);
   });
 
   test('while the reader’s scan is the subject, an atlas the test scans failed says so in its note', async () => {
@@ -981,18 +994,10 @@ describe('DataBar summary and popover', () => {
     cleanup();
     // While the reader's scan is processed its progress stays, and stands in the atlas's place
     // where the two do not fit.
-    const scan = $state({
-      state: { status: 'idle' } as UserScanState,
-      read: async () => {},
-      cancel: () => {},
-    });
+    const scan = $state({ state: { status: 'idle' } as UserScanState });
     await render(Fixture, { bar: barProps({ scan }) });
     await settle();
-    scan.state = {
-      status: 'working',
-      progress: { stage: 'registering', fraction: 0.5 },
-      share: 0.6,
-    };
+    scan.state = working({ stage: 'registering', fraction: 0.5 }, 0.6);
     await expect.poll(visible).toEqual(['subject']);
     expect(node().innerText.trim()).toMatch(/^Your scan · 60\s?%$/);
     expect(node().scrollWidth).toBeLessThanOrEqual(node().clientWidth);

@@ -21,7 +21,8 @@ Scope
 
 The AGPL covers the source code of the build pipeline and the web viewer
 only. It does not cover the neuroimaging data or the assets derived from it:
-everything under data/, public/models/ and public/diffusion/ stays under the
+everything under data/, public/models/ and public/diffusion/, and the model
+files under web/src/lib/core/user-scan/ (TopoFit, fsaverage), stays under the
 terms of its origin, listed in README.md and docs/reference/references.md;
 public/models/licenses/ holds the licence texts shipped with the data. Those
 terms include the FreeSurfer
@@ -32,7 +33,8 @@ territories, HCP1065 tract atlas), CC BY 4.0 (Lyu et al. stimulation responses, 
 connectivity, TractSeg weights, Wang et al. visual areas),
 ODbL 1.0 (Neurosynth), AGPL-3.0 (Benson visual-field template, neuropythy), the
 MNI template licence (MNI152NLin2009cAsym), GPL-2.0-or-later (SPM12 tissue
-probability maps, built from IXI under CC BY-SA 3.0), MIT (Schaefer, PAM50),
+probability maps, built from IXI under CC BY-SA 3.0), MIT (Schaefer, PAM50,
+Brainchop's MindSnap weights),
 BSD-2-Clause (the Aphasia Recovery Cohort's normalised lesions, Chris Rorden),
 BSD-3-Clause (ENIGMA Toolbox summary statistics) and CC0 1.0.
 

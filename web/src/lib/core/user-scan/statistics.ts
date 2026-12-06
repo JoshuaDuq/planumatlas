@@ -23,6 +23,11 @@ export interface ScanStatistics {
   schema_version: 1;
   /** The file as read: voxels per axis and their size in millimetres. */
   input: { shape: number[]; voxel_mm: number[] };
+  /**
+   * How the cortex was made: `fitted` by TopoFit, or meshed from the labels because this browser has
+   * no WebGPU (`no-webgpu`) or because the fit failed on this device (`fit-failed`).
+   */
+  cortex: 'fitted' | 'no-webgpu' | 'fit-failed';
   /** Wall time of each stage; null for a stage that did not run. */
   seconds: {
     segmentation: number;

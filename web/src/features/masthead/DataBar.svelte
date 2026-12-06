@@ -27,6 +27,7 @@
   import type { PublishedAnatomy } from '../../lib/core/assets/published-anatomy.ts';
   import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
   import { percent } from '../../lib/core/format.ts';
+  import type { ScanStatistics } from '../../lib/core/user-scan/statistics.ts';
   import type { UserScanStore } from '../../lib/state/user-scan.svelte.ts';
   import { announce } from '../../lib/ui/announcer.svelte.ts';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
@@ -74,11 +75,15 @@
     /** Another subject is another page: the link is rewritten and the page reloads (S4). */
     onAnatomy: (id: string) => void;
     /** The reader's own scan, opened under Subject. */
-    scan: Pick<UserScanStore, 'state' | 'read' | 'cancel'>;
+    scan: Pick<UserScanStore, 'state'>;
+    /** Open the dialog that takes a scan and shows it being processed. */
+    onScan: (event: MouseEvent) => void;
     /** Open the Statistics sheet of the reader's scan, the subject open. */
     onStatistics: (event: MouseEvent) => void;
     /** The reader's scan is the subject and its registration went past the test scans' checks. */
     scanOutsideTested: boolean;
+    /** How the cortex of the reader's scan was made, while it is the subject. */
+    scanCortex: ScanStatistics['cortex'] | null;
     /**
      * The guided tour runs: a reload would end it, so the Subject list waits for it, and a press on
      * its card leaves the lists open.
@@ -114,8 +119,10 @@
     onDetail,
     onAnatomy,
     scan,
+    onScan,
     onStatistics,
     scanOutsideTested,
+    scanCortex,
     touring = false,
     onPanel,
   }: Props = $props();
@@ -512,8 +519,10 @@
         {onAnatomy}
         {onAtlasIntent}
         {scan}
+        {onScan}
         {onStatistics}
         {scanOutsideTested}
+        {scanCortex}
       />
     {:else if open}
       <p class="data-loading" role="status">{copy.loading}</p>

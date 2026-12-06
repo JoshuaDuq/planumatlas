@@ -3472,6 +3472,12 @@
    "[\"Alpha\",\"\"] → \"Alpha voxels de \"",
    "[\"\",\"Alpha\"] → \" voxels de Alpha\""
   ],
+  "cortex": "Cortex",
+  "cortexValue": {
+   "fitted": "Surfaces blanche et piale ajustées par TopoFit",
+   "no-webgpu": "Maillé à partir des étiquettes<NNBSP>; ce navigateur n’a pas WebGPU",
+   "fit-failed": "Maillé à partir des étiquettes<NNBSP>; l’ajustement des surfaces n’a pas pu s’exécuter sur cet appareil"
+  },
   "time": "Durée",
   "stages": {
    "segmentation": "Lecture et segmentation",
@@ -3502,10 +3508,15 @@
   "open": "Ouvrir votre IRM…",
   "openAnother": "Ouvrir une autre IRM…",
   "openNote": "Une IRM pondérée en T1 en NIfTI, segmentée sur cet appareil. Rien n’est envoyé.",
+  "processing": "Afficher le traitement…",
   "cancel": "Annuler le traitement",
   "cancelled": "Traitement annulé.",
   "statistics": "Statistiques…",
   "note": "Disparaît au rechargement de la page. Les liens ne la portent pas.",
+  "cortex": {
+   "no-webgpu": "Son cortex est maillé à partir des étiquettes<NNBSP>: ce navigateur n’a pas WebGPU.",
+   "fit-failed": "Son cortex est maillé à partir des étiquettes<NNBSP>: l’ajustement des surfaces n’a pas pu s’exécuter sur cet appareil."
+  },
   "stages": {
    "reading": "Lecture de l’IRM…",
    "segmenting": "Segmentation…",
@@ -3515,10 +3526,77 @@
   },
   "reasons": {
    "device": "Ce navigateur n’a pas pu exécuter la segmentation. Un Chrome, Edge ou Safari récent sur un ordinateur convient le mieux.",
+   "download": "Un modèle n’a pas pu être téléchargé. Vérifiez la connexion, puis rouvrez l’IRM.",
    "input": "Brainchop n’a pas pu segmenter ce fichier. Il prend une IRM 3D pondérée en T1 d’une tête.",
    "series": "Ce fichier contient une série de volumes. Ouvrez une seule IRM 3D pondérée en T1.",
    "placement": "Le qform et le sform de ce fichier placent l’IRM à deux positions. Enregistrez-le avec un seul et rouvrez-le.",
    "segmentation": "La segmentation s’est arrêtée en cours de route. Réessayez, ou dans un autre navigateur."
+  },
+  "dialog": {
+   "title": "Ouvrir votre IRM",
+   "working": "Traitement de votre IRM",
+   "lead": "Planum segmente une IRM pondérée en T1 dans ce navigateur et l’ouvre comme sujet.",
+   "drop": "Déposez un fichier ici, ou",
+   "dropping": "Déposez le fichier pour l’ouvrir",
+   "choose": "Choisir un fichier…",
+   "accepts": "Un volume 3D pondéré en T1 en NIfTI<NNBSP>: .nii ou .nii.gz",
+   "privacy": "Reste sur cet appareil",
+   "privacyBody": "Le fichier est lu et traité dans ce navigateur. Rien n’est envoyé ni conservé. L’IRM disparaît au rechargement de la page, et les liens ne la portent pas.",
+   "result": "Ce qui s’ouvre",
+   "resultBody": [
+    "[\"Alpha\",\"\"] → \"Alpha régions corticales (Desikan-Killiany) et  structures sous-corticales, étiquetées par Brainchop MindSnap, avec le volume de chaque structure.\"",
+    "[\"\",\"Alpha\"] → \" régions corticales (Desikan-Killiany) et Alpha structures sous-corticales, étiquetées par Brainchop MindSnap, avec le volume de chaque structure.\""
+   ],
+   "device": "Ce navigateur",
+   "deviceBody": {
+    "checking": "Recherche de WebGPU…",
+    "fits": "A WebGPU<NNBSP>: TopoFit ajuste les surfaces blanche et piale, et leurs aires sont mesurées.",
+    "labels": "N’a pas WebGPU<NNBSP>: le cortex est maillé à partir des étiquettes, et aucune aire de surface n’est mesurée."
+   },
+   "time": "Durée",
+   "timeBody": "Environ une minute sur un portable récent. La première IRM télécharge aussi les modèles.",
+   "limits": "Limites",
+   "limitsBody": "Une méthode de recherche, pas pour le diagnostic. Les étiquettes de MindSnap ont été vérifiées sur une seule IRM de recherche.",
+   "file": [
+    "[\"Alpha\",\"\"] → \"Alpha · \"",
+    "[\"\",\"Alpha\"] → \" · Alpha\""
+   ],
+   "planes": {
+    "sagittal": "Sagittal",
+    "coronal": "Coronal",
+    "axial": "Axial"
+   },
+   "view": "Trois plans de votre IRM",
+   "key": {
+    "scan": "Votre IRM telle que lue",
+    "labels": "Étiquettes de MindSnap",
+    "white": "Surface blanche",
+    "pial": "Surface piale"
+   },
+   "steps": {
+    "reading": "Lire le fichier",
+    "segmenting": "Segmenter les structures",
+    "fitting": "Ajuster les surfaces corticales",
+    "registering": "Recaler le cortex sur fsaverage",
+    "building": "Construire la vue 3D"
+   },
+   "side": {
+    "left": "hémisphère gauche",
+    "right": "hémisphère droit"
+   },
+   "fitFailed": "Non exécuté",
+   "fitFailedNote": "L’ajustement des surfaces s’est arrêté sur la carte graphique de cet appareil. Le cortex est maillé à partir des étiquettes, et aucune aire de surface n’est mesurée.",
+   "noWebGpu": "Ce navigateur n’a pas WebGPU<NNBSP>: le cortex est maillé à partir des étiquettes, et aucune aire de surface n’est mesurée.",
+   "progress": "Traitement de votre IRM",
+   "elapsed": [
+    "[\"Alpha\"] → \"Temps écoulé<NNBSP>: Alpha\"",
+    "[\"\"] → \"Temps écoulé<NNBSP>: \""
+   ],
+   "continues": "Vous pouvez fermer cette fenêtre. Le traitement continue, et l’IRM s’ouvre dès qu’elle est prête.",
+   "failed": [
+    "[\"Alpha\"] → \"Alpha n’a pas pu être ouvert.\"",
+    "[\"\"] → \" n’a pas pu être ouvert.\""
+   ]
   },
   "provenance": [
    "[\"Alpha\"] → \"Votre IRM T1, segmentée dans ce navigateur<NNBSP>: les étiquettes de Brainchop MindSnap, vérifiées sur une seule IRM de recherche, colorent ses surfaces et ses coupes. Pas pour le diagnostic. Elle porte Alpha, avec les structures sous-corticales de FreeSurfer<NNBSP>; les faisceaux sont ceux d’un autre sujet.\"",

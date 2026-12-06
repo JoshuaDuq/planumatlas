@@ -4,7 +4,7 @@
 How each feature of the Planum brain viewer is built, displayed and validated.
 ```
 
-Planum is an atlas of the human brain in which cortical and deep parcellations, tractography and the published findings for each region are read on the same anatomy. That anatomy is one individual, MGH CDMD subject `sub_013`, reconstructed from its own T1-weighted scan with FreeSurfer 8.2, with tracts from the same person's diffusion scan. The MNI template can be chosen instead.
+Planum is an atlas of the human brain in which cortical and deep parcellations, tractography and the published findings for each region are read on the same anatomy. That anatomy is one individual, MGH CDMD subject `sub_013`, reconstructed from its own T1-weighted scan with FreeSurfer 8.2, with tracts from the same person's diffusion scan. The MNI template can be chosen instead. A reader's own T1-weighted scan can also be opened as the subject, segmented in the browser ([your scan](features/your-scan.md)).
 
 Each page below documents one feature in a fixed order: data, method, display, validation, limitations and code availability. Every parameter and measured value is taken from the repository's code, published files and tests. Planum is for research and education. It is not clinical anatomy.
 
@@ -49,6 +49,7 @@ Each figure is measured on CDMD `sub_013`, except where the template is named, a
 | A coordinate from an MNI template | Deep grey matter and the lateral ventricles overlap at Dice 0.80–0.92 and cortex at 0.72–0.74 across the two templates; a point carried there and back returns within 0.06 mm (median) | [Published coordinates](features/published-coordinates.md) |
 | A structure carried from the template | Its centre lands a median 1.2 mm from this brain's own (90th percentile 2.9 mm); a structure under 100 mm³ takes no values from registered maps | [Registration landing](features/registration-landing.md) |
 | A cortical parcel looked up from template space | Agrees with this brain's own parcellation for about 60% of cortex, a miss lying a median 2.2 mm away, so Coordinate reports shares of a 5 mm sphere | [Published coordinates](features/published-coordinates.md) |
+| A structure of a reader's own scan | MindSnap's labels and FreeSurfer 8.2's aseg overlap at a median Dice of 0.861 over 32 structures on this subject's own T1; one scan, and agreement, not accuracy | [Your scan](features/your-scan.md) |
 | Tracts | 95.1% of the streamline length of the subject's 17 RecoBundles bundles lies in its own white matter; 93.4% for the averaged atlas's 23 bundles on the template | [Tracts](features/tracts.md) |
 
 (methods)=
@@ -78,6 +79,7 @@ Each figure is measured on CDMD `sub_013`, except where the template is named, a
 - [Segmentation agreement](features/segmentation-agreement.md)
 - [Registration landing](features/registration-landing.md)
 - [MNI template](features/mni-template.md)
+- [Your scan](features/your-scan.md)
 - [Spinal cord](features/spinal-cord.md)
 - [Arousal nuclei](features/arousal-nuclei.md)
 - [Tracts](features/tracts.md)
@@ -183,6 +185,7 @@ features/boundary-certainty
 features/segmentation-agreement
 features/registration-landing
 features/mni-template
+features/your-scan
 features/spinal-cord
 features/arousal-nuclei
 features/tracts

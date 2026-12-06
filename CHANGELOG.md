@@ -8,6 +8,14 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Added
 
+- **Subject** › **Open your scan…** reads a T1-weighted NIfTI volume and opens it as the subject.
+  Brainchop’s MindSnap labels 68 Desikan-Killiany regions and 32 subcortical structures in the browser,
+  and, where the browser has WebGPU, TopoFit fits the white and pial surfaces. While the scan is
+  processed, a dialog shows its three planes, then the labels and each hemisphere’s surfaces as they
+  are made, with each step’s time; it can be closed, and the scan opens when it is ready.
+  **Statistics…** lists each structure’s volume and the surface areas, and saves them as CSV. The file
+  is not uploaded, the scan is gone when the page reloads, and links do not carry it. A research
+  method, not for diagnosis.
 - **Circuits** › **Maps** offers a **Language network**: each point of the cortex coloured by the share of
   804 people whose language areas include it, from the LanA atlas, red at 10% to yellow at 90%. The panel
   gives each hemisphere's cortex at 10, 25 and 50% of people and says the map is a group's, not this

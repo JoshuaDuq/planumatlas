@@ -3472,6 +3472,12 @@
    "[\"Alpha\",\"\"] → \"Alpha voxels of \"",
    "[\"\",\"Alpha\"] → \" voxels of Alpha\""
   ],
+  "cortex": "Cortex",
+  "cortexValue": {
+   "fitted": "White and pial surfaces fitted by TopoFit",
+   "no-webgpu": "Meshed from the labels; this browser has no WebGPU",
+   "fit-failed": "Meshed from the labels; the surface fit did not run on this device"
+  },
   "time": "Time",
   "stages": {
    "segmentation": "Reading and segmentation",
@@ -3502,10 +3508,15 @@
   "open": "Open your scan…",
   "openAnother": "Open another scan…",
   "openNote": "A T1-weighted NIfTI, segmented on this device. Nothing is uploaded.",
+  "processing": "Show processing…",
   "cancel": "Cancel processing",
   "cancelled": "Processing cancelled.",
   "statistics": "Statistics…",
   "note": "Gone when the page reloads. Links do not carry it.",
+  "cortex": {
+   "no-webgpu": "Its cortex is meshed from the labels: this browser has no WebGPU.",
+   "fit-failed": "Its cortex is meshed from the labels: the surface fit did not run on this device."
+  },
   "stages": {
    "reading": "Reading the scan…",
    "segmenting": "Segmenting…",
@@ -3515,10 +3526,77 @@
   },
   "reasons": {
    "device": "This browser could not run the segmentation. A recent Chrome, Edge or Safari on a computer works best.",
+   "download": "A model could not be downloaded. Check the connection, then open the scan again.",
    "input": "Brainchop could not segment this file. It takes one T1-weighted 3-D scan of a head.",
    "series": "This file holds a series of volumes. Open one T1-weighted 3-D scan.",
    "placement": "This file’s qform and sform place the scan in two positions. Save it with one and open it again.",
    "segmentation": "The segmentation stopped partway. Try again, or in another browser."
+  },
+  "dialog": {
+   "title": "Open your scan",
+   "working": "Processing your scan",
+   "lead": "Planum segments a T1-weighted MRI in this browser and opens it as the subject.",
+   "drop": "Drop a file here, or",
+   "dropping": "Drop the file to open it",
+   "choose": "Choose a file…",
+   "accepts": "One T1-weighted 3-D volume in NIfTI: .nii or .nii.gz",
+   "privacy": "Stays on this device",
+   "privacyBody": "The file is read and processed in this browser. Nothing is uploaded or stored. The scan is gone when the page reloads, and links do not carry it.",
+   "result": "What opens",
+   "resultBody": [
+    "[\"Alpha\",\"\"] → \"Alpha cortical regions (Desikan-Killiany) and  subcortical structures, labelled by Brainchop MindSnap, with each structure’s volume.\"",
+    "[\"\",\"Alpha\"] → \" cortical regions (Desikan-Killiany) and Alpha subcortical structures, labelled by Brainchop MindSnap, with each structure’s volume.\""
+   ],
+   "device": "This browser",
+   "deviceBody": {
+    "checking": "Checking for WebGPU…",
+    "fits": "Has WebGPU: TopoFit fits the white and pial surfaces, and their areas are measured.",
+    "labels": "Has no WebGPU: the cortex is meshed from the labels, and no surface area is measured."
+   },
+   "time": "Time",
+   "timeBody": "About a minute on a recent laptop. The first scan also downloads the models.",
+   "limits": "Limits",
+   "limitsBody": "A research method, not for diagnosis. MindSnap’s labels were checked on one research scan.",
+   "file": [
+    "[\"Alpha\",\"\"] → \"Alpha · \"",
+    "[\"\",\"Alpha\"] → \" · Alpha\""
+   ],
+   "planes": {
+    "sagittal": "Sagittal",
+    "coronal": "Coronal",
+    "axial": "Axial"
+   },
+   "view": "Three planes of your scan",
+   "key": {
+    "scan": "Your scan as read",
+    "labels": "MindSnap’s labels",
+    "white": "White surface",
+    "pial": "Pial surface"
+   },
+   "steps": {
+    "reading": "Read the file",
+    "segmenting": "Segment the structures",
+    "fitting": "Fit the cortical surfaces",
+    "registering": "Register the cortex to fsaverage",
+    "building": "Build the 3D view"
+   },
+   "side": {
+    "left": "left hemisphere",
+    "right": "right hemisphere"
+   },
+   "fitFailed": "Did not run",
+   "fitFailedNote": "The surface fit stopped on this device’s graphics. The cortex is meshed from the labels instead, and no surface area is measured.",
+   "noWebGpu": "This browser has no WebGPU: the cortex is meshed from the labels, and no surface area is measured.",
+   "progress": "Processing your scan",
+   "elapsed": [
+    "[\"Alpha\"] → \"Alpha elapsed\"",
+    "[\"\"] → \" elapsed\""
+   ],
+   "continues": "You can close this window. Processing continues, and the scan opens when it is ready.",
+   "failed": [
+    "[\"Alpha\"] → \"Alpha could not be opened.\"",
+    "[\"\"] → \" could not be opened.\""
+   ]
   },
   "provenance": [
    "[\"Alpha\"] → \"Your T1 scan, segmented in this browser: Brainchop MindSnap’s labels, checked on one research scan, colour its surfaces and cuts. Not for diagnosis. It carries Alpha, with FreeSurfer’s subcortical structures; the tracts are another subject’s.\"",

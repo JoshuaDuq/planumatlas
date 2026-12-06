@@ -1,0 +1,205 @@
+# Your scan
+
+**Open your scan…**, under **Subject**, reads one T1-weighted (T1) magnetic resonance imaging (MRI) volume and opens it as the subject, in the place of CDMD `sub_013` or the MNI template. Brainchop's MindSnap model labels 68 Desikan-Killiany cortical regions and 32 subcortical structures on FreeSurfer's conformed 1 mm grid. Where the browser has WebGPU, FreeSurfer's TopoFit then fits the white and pial surface of each hemisphere, and the structures are meshed as the published anatomies' are. Every step runs in the reader's browser: the file is not uploaded, stored or carried by a link. On the one scan the method was measured on, CDMD `sub_013`, MindSnap's labels and FreeSurfer 8.2's aseg overlap at a median Dice of 0.861 over the 32 structures (0.635–0.943), and each hemisphere's fitted pial surface has 3% less area than FreeSurfer's. Two methods agreeing on one healthy adult is not accuracy, and nothing here is for diagnosis.
+
+## Data
+
+| Input | Content |
+| :--- | :--- |
+| The reader's file | One 3-D T1-weighted volume of a head in NIfTI-1, `.nii` or `.nii.gz`, of any voxel size and orientation. It is read by the reader that opens [overlays](overlays.md) (`readMapFile`, `readNifti`), which places the grid as nibabel does: by the sform where the header sets one, by the qform otherwise |
+| MindSnap | Model `mindsnap` of `@brainchop/core` 1.1.7 (MIT; [Plis et al., 2024; Masoud et al., 2023](../reference/references.md#reference-datasets-and-tools)): 104 classes, which are the background, 34 Desikan-Killiany regions per hemisphere and 35 aseg classes. Weights `models/mindsnap.bin`, 790,688 bytes, SHA-256 `995cdb522ba941b41ba7ab61d0484e8700f6c3d6084398ce28c6ce75d1ca2a1a` |
+| TopoFit | The alignment and surface models of TopoFit ([Hoopes et al., 2022](../reference/references.md#reference-datasets-and-tools)) from FreeSurfer 8.2's `deepsurfer`, as ONNX graphs: `align.onnx` (1,471,743 bytes, SHA-256 `13c7cd0842f111972c452a3e461daeac6691ab6ffa071a1bf7a454db02b50002`) and `topofit.onnx` (6,251,856 bytes, SHA-256 `e583f49f62760d302fd8a345ca1e3a9fbf90be26f1c827c33b55ecb83102ab24`). `template.json` (236,409 bytes) holds the template's 120 base triangles, its hull, its alignment points and its left-to-right transform. The graphs run on `onnxruntime-web` 1.31.1 (MIT) |
+| Companions | The default anatomy's appearance, `neuropsych-domains.json` and `disorder-effects.json`, each cut down to the regions the scan draws (`scanDomains`, `scanDisorders`) |
+
+Nothing is published. The anatomy is built in memory as the files a published anatomy is served as, and `serveLocalAnatomy` serves them under `models/your-scan/` for the life of the page:
+
+| Built in memory | Content |
+| :--- | :--- |
+| `cortex-desikan.glb` | Each hemisphere's cortex, split into its Desikan-Killiany parcels and its medial wall ("Unknown") |
+| `structures.glb` | The 32 aseg structures MindSnap labels, cerebral white matter and CSF left out |
+| `tissue-envelopes.glb` | Each hemisphere's pial and white surface, which close the cut faces |
+| `mri.volume` | The T1 on the conformed grid, one byte per voxel, 256³ |
+| `aseg.volume`, `tissues-desikan.volume` | MindSnap's labels as FreeSurfer codes (uint16), and the cut faces' labels, both cropped to the labelled box |
+| `volumes.json`, `tissue-labels.json`, `manifest.json` | The records a published anatomy carries; `manifest.json` › `anatomy.reconstruction` names Brainchop's version and the backend that ran |
+| `statistics.json` | The file's grid, how the cortex was made, the seconds each stage took and each hemisphere's surface areas |
+| `neuropsych-domains.json`, `disorder-effects.json` | The companions above |
+
+## Method
+
+### Reading the file
+
+The scan worker (`scan-worker.ts`) reads the file before any model is fetched, so a file that cannot be read fails at once. A file holding more than one volume is refused (`series`). The worker then asks WebGPU for an adapter (`hasWebGpu`); the answer decides whether surfaces are fitted. Three planes through the centre of the volume as read are sent to the dialog.
+
+### Segmentation
+
+`buildScan` (`open.ts`) calls `brainchop.segment` with `model: 'mindsnap'`, `saveConform: true` and `worker: true`. Brainchop conforms the scan to FreeSurfer's grid, 256³ voxels of 1 mm in LIA orientation (left, inferior, anterior), runs MindSnap on it in its own worker and returns the labels on that grid, after its class-aware connected-component cleanup. It runs on WebGPU where it can and on WebGL 2 otherwise. Its multi-threaded CPU backend needs a cross-origin isolated page, which Planum is not, so a device with neither graphics backend is refused (`device`). Brainchop's worker and graphics device are released as soon as it returns.
+
+`readLabels` maps the 104 classes to FreeSurfer codes (`MINDSNAP_CODES`): 1001–1035 and 2001–2035 for the Desikan-Killiany regions, without 1004 and 2004, and the aseg codes for the rest. Three checks follow, and each stops the scan:
+
+- The labels' grid must be 256³ with FreeSurfer's conformed axes, to 10⁻⁴.
+- The centre of that grid and the centre of the scan as Planum reads it must lie within 0.1 mm (`checkPlacement`). Brainchop places its grid by the qform where `qform_code` exceeds `sform_code`, and Planum by the sform, as nibabel does. A header whose two transforms place the scan apart is refused (`placement`), because the labels would not lie on the scan.
+- A voxel must be labelled cerebral white matter (codes 2 or 41). A file without one is not a T1-weighted scan of a head (`input`).
+
+### The T1 on the labels' grid
+
+`resample` (`conform.ts`) samples the reader's volume at each conformed voxel centre by trilinear interpolation, a corner outside the volume counting as 0, as `scipy.ndimage.map_coordinates(order=1, mode='constant')` does. `toBytes` scales the result linearly so that the median of the voxels labelled cerebral white matter reads 144, clips at 255 and sets negative and non-finite values to 0. The value 144 is the median of CDMD `sub_013`'s `orig.mgz` under aseg's cerebral white matter, the scan the [linked MRI](linked-mri.md)'s window and the cortex's shading were set on. No bias field is corrected.
+
+### Cortical surfaces
+
+Where WebGPU has an adapter, `fitSurfaces` (`topofit/surfaces.ts`) fits both hemispheres with TopoFit. `topofit/preprocess.ts` ports the preprocessing of `deepsurfer`'s `align.estimate` and `topofit.estimate`:
+
+1. The conformed bytes are reoriented to RAS (right, anterior, superior) and every second voxel is kept, a 128³ grid of 2 mm. Intensities are shifted to a minimum of 0, divided by their 0.99 quantile and clipped to 0–1 (`alignInput`).
+2. `align.onnx` returns 24 points on that image, 12 per hemisphere, each with a weight. A weighted least-squares fit of each hemisphere's 12 points to the template's (`fitAffine`) gives the affine from the template to the scan.
+3. The template's hull, carried through the affine and widened by 14, 14 and 12 voxels, gives the hemisphere's crop of the 1 mm grid, grown to a multiple of 16 voxels on each axis (96 × 128 × 176 voxels on CDMD). The right hemisphere is mirrored first, so that one model fits both. The crop is scaled to 0–1 by its minimum and maximum (`topofitInput`).
+4. `topofit.onnx` deforms the template from its 120 base triangles through six subdivisions (`templateTopology`) to 245,762 vertices and 491,520 triangles, and returns that mesh twice, as the white surface (`interior`) and as the pial surface (`exterior`). The two share their vertices' order and their triangles. They are carried to FreeSurfer's surface RAS (tkregister) in millimetres.
+
+One `onnxruntime-web` session exists at a time and is released once it has run, with one GPU dispatch per submission (`maxNumPendingDispatches`), so that no single submission holds an integrated GPU long enough for the system to reset it. The option changes when work is submitted, not what is computed: on CDMD the surface areas are the same to the square millimetre with and without it.
+
+`fittedCortex` (`anatomy.ts`) labels the surface from MindSnap's volume. A vertex takes the first cortical code of its own hemisphere found along its white-to-pial segment at depths 0.5, 0.25, 0.75, 0 and 1 (`PARCEL_DEPTHS`, nearest voxel), and a vertex that finds none is the medial wall. A triangle belongs to the label most of its corners carry. `limitJunctions` relabels triangles until at most three parcels meet at a vertex, the most the border blend draws. The cortex's T1 shading reads the scan at mid-thickness.
+
+Where WebGPU has no adapter, or where the fit fails on the device, the cortex is meshed from the labels (`marchedCortex`). The pial surface is the marching-cubes surface around a hemisphere's cortical labels and the structures they enclose, the white surface the one around those structures alone, both smoothed as the structures are. A pial vertex takes the code of the voxel inside it and reads the scan 1.25 mm inward along its normal. This cortex follows the 1 mm voxels, and no surface area is measured on it. The dialog, the **Subject** list, the **Statistics** sheet and `statistics.json` › `cortex` (`fitted`, `no-webgpu` or `fit-failed`) each say which cortex the scan has.
+
+### Structures and volumes
+
+`mesh.ts` ports `extract_structure` and `smooth_display` of `brain_model/surfaces/geometry.py`, the meshing of the published anatomies ([internal anatomy](internal-anatomy.md#method)): marching cubes at 0.5 on each label's padded mask, 16 Taubin iterations with the displacement held to 0.6 voxel, and a pull-back wherever the surface crossed a voxel centre. A structure's volume is its voxel count, in mm³, since the grid's voxels are 1 mm³. Its centroid is the mean of its voxel centres and its anchor its own voxel nearest that, as `brain_model/build.py` places regions.
+
+### Opening the anatomy
+
+`scanFiles` (`files.ts`) writes the files of the [Data](#data) table, gzipping each volume and recording its SHA-256 as the published records do. The store (`user-scan.svelte.ts`) serves them from memory and re-mounts the page on `anatomy=your-scan`. A link keeps the view but not the scan: opened elsewhere, or after a reload, it shows the default anatomy.
+
+### Registration to fsaverage, in development only
+
+The repository also carries a route that reads Destrieux, HCP-MMP, Julich-Brain and Schaefer onto the fitted surfaces: FreeSurfer 8.2's `mris_smooth`, `mris_inflate`, `mris_curvature`, `mris_place_surface`, `mris_sphere` and `mris_register`, compiled to WebAssembly, register each hemisphere's white surface at 61,442 vertices to FreeSurfer's folding atlas (`register/chain.ts`), and the atlases are read from `fsaverage` through the registered sphere (`fsaverage/read.ts`). The tools are not in the repository. The route runs only on a development server started with `SCAN_REGISTRATION_TOOLS` naming their folder; a build carries neither the tools nor the step, and the published site offers Desikan-Killiany alone. On the two test scans of [Validation](#validation) only Desikan-Killiany and Destrieux came within 90% of FastSurfer's agreement with FreeSurfer.
+
+## Display
+
+**Subject** › **Open your scan…** opens a dialog that states what the file must be, that it stays on the device, what opens, whether this browser has WebGPU, the time to expect and the method's limits, with a link to this page. A file is chosen or dropped on the dialog.
+
+While the scan is processed the dialog shows three planes of it, sagittal, coronal and axial, each 256 pixels a side with its orientation letters in the margin. The coronal and axial planes are radiological, the reader's right on the screen's left, and the sagittal plane is seen from the left. The planes show the scan as read, then MindSnap's labels in FreeSurfer's colours over the conformed scan, through the middle of the labelled brain, then each hemisphere's white and pial surface where it crosses them, as soon as it is fitted (`view.ts`). The key under the planes names each layer once it is drawn.
+
+Beside the planes the steps are listed in order with the seconds each took: **Read the file**, **Segment the structures**, **Fit the cortical surfaces** with the hemisphere being fitted, and **Build the 3D view**. A single figure counts the whole scan from 0 to 99% and never falls (`progress.ts`). The dialog can be closed while the scan runs; the masthead and the **Subject** list carry the figure, **Show processing…** opens the dialog again, and **Cancel processing** stops every worker. A fit that fails is said on its step and under the steps, and the fitted outlines leave the planes. A file that cannot be opened is named with its reason: the device, a model that could not be downloaded, the file, a series, a header placing the scan twice, or a segmentation that stopped.
+
+Once open, the scan is drawn as any anatomy: Desikan-Killiany on the cortex, the aseg structures beneath it, [cuts](sections-and-cuts.md) capped with the labels, and the [linked MRI](linked-mri.md) on the reader's own T1. **Subject** › **Statistics…** lists each structure's volume by side, and, where surfaces were fitted, each hemisphere's white and pial area and each Desikan-Killiany region's pial area, with the file's grid, how the cortex was made and each stage's time. **Download CSV** saves every measurement. **Provenance** says how the scan was segmented and that it is not for diagnosis.
+
+The scan has no tracts, no NextBrain or teaching level, no arousal nuclei, no cerebellar lobules and no spinal cord. Deficit profiles and circuits that need a structure MindSnap does not label stay on CDMD `sub_013`, and their lists say how many.
+
+## Validation
+
+### Agreement with FreeSurfer on CDMD `sub_013`
+
+The published T1 of CDMD `sub_013` (`public/models/cdmd/mri.volume`, FreeSurfer's conformed 8-bit volume) was written as NIfTI and opened as a reader's scan in Chromium 156 on WebGPU. MindSnap's labels (`aseg.volume` of the scan) were then compared, voxel for voxel on the conformed grid, with the FreeSurfer 8.2 aseg of the same T1 (`public/models/cdmd/aseg.volume`), cortical codes counted as each hemisphere's cortex. Dice is $2\,\lvert M \cap F \rvert / (\lvert M \rvert + \lvert F \rvert)$ for MindSnap's voxels $M$ and FreeSurfer's $F$ of a structure.
+
+| Structure | FreeSurfer, left (mm³) | MindSnap, left (mm³) | Dice, left | FreeSurfer, right (mm³) | MindSnap, right (mm³) | Dice, right |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Lateral ventricle | 6,432 | 5,624 | 0.912 | 7,232 | 5,969 | 0.891 |
+| Inferior lateral ventricle | 695 | 694 | 0.744 | 528 | 571 | 0.635 |
+| Cerebellar white matter | 12,999 | 14,095 | 0.840 | 13,000 | 15,904 | 0.826 |
+| Cerebellar cortex | 49,786 | 44,915 | 0.904 | 49,860 | 42,891 | 0.889 |
+| Thalamus | 6,347 | 5,854 | 0.913 | 6,226 | 5,895 | 0.913 |
+| Caudate | 3,185 | 2,798 | 0.893 | 3,348 | 3,015 | 0.894 |
+| Putamen | 4,612 | 4,005 | 0.899 | 4,581 | 4,333 | 0.901 |
+| Pallidum | 1,466 | 1,163 | 0.832 | 1,378 | 1,164 | 0.876 |
+| Hippocampus | 4,086 | 3,504 | 0.872 | 4,045 | 3,452 | 0.858 |
+| Amygdala | 1,568 | 1,479 | 0.866 | 1,516 | 1,418 | 0.853 |
+| Accumbens area | 644 | 503 | 0.689 | 570 | 427 | 0.668 |
+| Ventral diencephalon | 3,696 | 3,899 | 0.860 | 3,879 | 4,203 | 0.862 |
+
+| Midline structure | FreeSurfer (mm³) | MindSnap (mm³) | Dice |
+| :--- | ---: | ---: | ---: |
+| Third ventricle | 643 | 682 | 0.839 |
+| Fourth ventricle | 1,955 | 1,827 | 0.840 |
+| Brainstem | 19,730 | 20,557 | 0.943 |
+| Corpus callosum, posterior | 906 | 1,025 | 0.903 |
+| Corpus callosum, mid-posterior | 486 | 414 | 0.789 |
+| Corpus callosum, central | 493 | 420 | 0.701 |
+| Corpus callosum, mid-anterior | 443 | 419 | 0.787 |
+| Corpus callosum, anterior | 894 | 784 | 0.846 |
+
+Two tissues that Planum does not draw as structures give the same comparison its scale:
+
+| Tissue | FreeSurfer, left (mm³) | MindSnap, left (mm³) | Dice, left | FreeSurfer, right (mm³) | MindSnap, right (mm³) | Dice, right |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Cerebral white matter | 174,107 | 174,755 | 0.953 | 172,509 | 175,049 | 0.955 |
+| Cerebral cortex, all parcels | 181,597 | 180,382 | 0.923 | 179,766 | 180,215 | 0.927 |
+
+The 32 structures Planum draws overlap at a median Dice of 0.861 (0.635–0.943). The lowest are the smallest: the inferior lateral ventricles and the accumbens, each under 700 mm³. MindSnap's volume is below FreeSurfer's for 24 of the 32 structures, and the median difference over the 32 is −8.8%. FreeSurfer's volumes here are voxel counts of its aseg, not the partial-volume-corrected values of `aseg.stats`. CSF and white-matter hypointensities are not compared: MindSnap has no class for the hypointensities, and its CSF class covers a different space from the published volume's (1,304 against 281,297 voxels).
+
+The 68 Desikan-Killiany labels of MindSnap's volume were compared in the same way with CDMD's `tissues-desikan.volume`, in which FreeSurfer's surface parcellation is carried into the cortical ribbon by the nearest surface vertex. Their median Dice is 0.802 (0.648–0.906), lowest for the left banks of the superior temporal sulcus (0.648) and the two entorhinal regions (0.669 and 0.671), and highest for the left superior frontal gyrus.
+
+Where TopoFit fitted the surfaces, the areas the **Statistics** sheet gives are compared with the areas of the published FreeSurfer 8.2 pial meshes of the same subject (`manifest.json`, the Desikan-Killiany regions and medial wall of `cortex-desikan.glb`):
+
+| Surface | Left (mm²) | Right (mm²) |
+| :--- | ---: | ---: |
+| White, TopoFit | 70,202 | 69,946 |
+| Pial, TopoFit | 83,024 | 82,791 |
+| Pial, FreeSurfer 8.2 | 85,619 | 85,459 |
+| Pial, TopoFit relative to FreeSurfer | −3.0% | −3.1% |
+
+Per Desikan-Killiany region, the pial area on TopoFit's surface under MindSnap's labels differs from the area of FreeSurfer's own parcel by a median of −3.5%, and by a median of 8.5% in absolute value. The largest differences are in small regions: the right rostral anterior cingulate (+73%), the right temporal pole (−41%), the left frontal pole (−33%) and the left pars orbitalis (−30%).
+
+This scan is not held out for the surfaces: the route's mesh and surface model were chosen on it (`scripts/prepare_scan_statistics.py`). The input was FreeSurfer's conformed volume, so the comparison does not test resampling from a native grid. It is one healthy adult scanned at 1 mm.
+
+### Time and the surface fit on one laptop
+
+On a laptop with an integrated AMD GPU (RDNA 2 architecture), in Chromium 156 on Windows 11, 16 consecutive runs of the same scan took 53 to 64 s each from the file to the open anatomy: 8 to 10 s to read and segment, 36 to 46 s to fit the surfaces and about 6 s to build the files. All 16 fitted both hemispheres, and each gave the areas of the table above. Before each GPU submission was held to one dispatch, about one run in four on this laptop lost its graphics device during the right hemisphere's fit (`DXGI_ERROR_DEVICE_HUNG`) and opened with the cortex meshed from the labels. No other device was measured.
+
+### Brainchop's own evaluation
+
+Brainchop's authors report, in the [`brainchop-core` README](https://github.com/neuroneural/brainchop-core), a mean Dice of 0.826 against manual labels on the 11 structures MindSnap shares with Mindboggle-101, 0.790 across six cohorts with manual labels, and a scan–rescan absolute volume difference of 2.26% on OASIS-TRT-20. They report lower agreement on thick slices (0.729 at 5 mm). Planum has not reproduced these figures, and MindSnap had no published paper when this page was written.
+
+### The registration route's test scans
+
+`scripts/prepare_scan_statistics.py` writes `statistics-reference.json` from two scans that were not used to develop the route, AOMIC-PIOP1 `sub-0022` and FreeSurfer's `bert`: per atlas, the median Dice of its regions against FreeSurfer 8.2 `recon-all` on the same T1, for the route and for FastSurfer 2.6. Their source data are kept outside the repository, under `data/cache/second-subject-gate`. The **Statistics** sheet shows these values only where the registration ran, which is in development.
+
+| Atlas | Route, median Dice | FastSurfer, median Dice | Within 90% of FastSurfer |
+| :--- | ---: | ---: | :--- |
+| Desikan-Killiany | 0.907, 0.902 | 0.933, 0.925 | yes |
+| Destrieux | 0.808, 0.796 | 0.834, 0.827 | yes |
+| HCP-MMP | 0.830, 0.812 | 0.935, 0.944 | no |
+| Julich-Brain | 0.789, 0.767 | 0.927, 0.930 | no |
+| Schaefer | 0.849, 0.846 | 0.943, 0.949 | no |
+
+### Tests
+
+| Test | Criterion | Result |
+| :--- | :--- | :--- |
+| `mesh.test.ts` | Taubin smoothing and the pull-back equal `filter_taubin` and `smooth_display` on a fixture written by the Python build (`web/test/fixtures/user-scan/make-mesh.py`); every voxel centre stays on its own side of the surface; the smoothing settings are `config/model.yaml`'s | pass |
+| `mindsnap.test.ts` | Every MindSnap class is described, named and coloured as CDMD describes the region of the same FreeSurfer name, and covers every aseg structure and Desikan-Killiany parcel CDMD draws | pass |
+| `conform.test.ts` | The resampling reads the source at each target voxel centre in world millimetres, whatever the two grids' orientations; the white-matter median becomes 144 | pass |
+| `scan.test.ts` | Labels centred off the scan are refused; areas of millimetre surfaces are in mm² | pass |
+| `topofit/preprocess.test.ts`, `topofit/topology.test.ts` | The 0.99-quantile rule, the 2 mm RAS sampling, each hemisphere's affine from its own 12 points and the crop equal the reference port's; the template grows to 245,762 vertices, closed at every level, with `deepsurfer`'s graph tables | pass |
+| `anatomy.test.ts` | A vertex takes the first parcel of its side from white to pial and reads the scan at mid-depth; no more than three parcels meet at a vertex | pass |
+| `files.test.ts` | The built anatomy loads through the viewer's model as a published one does, every region drawn where it lies; each volume is the one its record names | pass |
+| `view.test.ts`, `progress.test.ts` | Each plane shows the voxels its edge letters name; a surface draws one segment where a triangle crosses a plane; the progress figure runs once from 0 to 1 and never back | pass |
+| `user-scan.svelte.test.ts`, `ScanDialog.svelte.test.ts`, `statistics.svelte.test.ts` | Each stage runs once with its time; cancelling leaves nothing running; a failed fit and a missing WebGPU are said; the sheet shows only what was measured; the CSV holds every measurement | pass |
+| `web/build/brainchop-glue.test.ts` | The page's bundle carries Brainchop's glue without its Node-only top-level `await`, so the first visit keeps its size (BUILD-15) | pass |
+
+## Limitations
+
+The result is a research method's, on a device nobody has checked. It is not for diagnosis, treatment or any other clinical decision.
+
+MindSnap is one model, trained with FreeSurfer-convention labels, and Planum has measured it on one scan. Its agreement with FreeSurfer on that scan says nothing about a child's, an older adult's or a patient's brain, a lesion, an implant, contrast agent, a field strength other than 3 T or a sequence other than a T1-weighted one. Brainchop reports lower agreement on thick slices and on strongly tilted heads. A scan is resampled to 1 mm, so detail finer than that is lost and coarser slices are interpolated.
+
+Volumes are voxel counts at 1 mm³, without partial-volume correction, so they differ from FreeSurfer's `aseg.stats`. No intracranial volume is estimated, and no volume is compared with a norm.
+
+TopoFit's surfaces are not `recon-all`'s. They have no topology correction step of their own because the template's topology is kept, and no thickness, curvature or sulcal depth is measured on them. On CDMD their pial area is 3% below FreeSurfer's. The Desikan-Killiany parcels on them are MindSnap's volume labels read along each vertex's white-to-pial segment, not FreeSurfer's surface parcellation, and a small region's area differed from FreeSurfer's by up to 73%.
+
+The cortex meshed from the labels, used where the fit cannot run, follows the 1 mm voxels and carries no measurement. The fit needs WebGPU and can fail on integrated graphics; the scan then opens with the label mesh and says so.
+
+The scan exists for the life of the page. It cannot be saved, shared by a link or reopened without the file.
+
+## Code availability
+
+Code
+: [`web/src/lib/core/user-scan/`](https://github.com/JoshuaDuq/planumatlas/tree/main/web/src/lib/core/user-scan) (`open.ts`, `scan-worker.ts`, `scan.ts`, `conform.ts`, `mindsnap.ts`, `mesh.ts`, `anatomy.ts`, `files.ts`, `statistics.ts`, `view.ts`, `progress.ts`; `topofit/`, `fsaverage/`, `register/`), [`web/src/lib/state/user-scan.svelte.ts`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/lib/state/user-scan.svelte.ts), [`web/src/features/scan/ScanDialog.svelte`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/features/scan/ScanDialog.svelte), [`web/src/features/statistics/StatisticsDialog.svelte`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/features/statistics/StatisticsDialog.svelte), [`web/src/lib/core/assets/local-anatomy.ts`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/src/lib/core/assets/local-anatomy.ts), [`web/build/brainchop-glue.ts`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/build/brainchop-glue.ts), [`scripts/prepare_scan_statistics.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/prepare_scan_statistics.py), [`scripts/prepare_scan_fsaverage.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/prepare_scan_fsaverage.py)
+
+Configuration
+: [`web/package.json`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/package.json) pins `@brainchop/core` 1.1.7 and `onnxruntime-web` 1.31.1. `SCAN_REGISTRATION_TOOLS` names the folder of the registration tools for a development server ([`web/build/scan-tools.ts`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/build/scan-tools.ts)). The smoothing settings are `structures.smoothing` of [`config/model.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/config/model.yaml).
+
+Tests
+: `web/src/lib/core/user-scan/*.test.ts` and its `topofit/`, `fsaverage/` and `register/` folders, `web/src/lib/state/user-scan.svelte.test.ts`, `web/src/features/scan/ScanDialog.svelte.test.ts`, `web/src/features/statistics/statistics.svelte.test.ts`, `web/src/lib/core/panels/statistics.test.ts`, `web/build/brainchop-glue.test.ts`
+
+```bash
+npm test --prefix web -- src/lib/core/user-scan build/brainchop-glue.test.ts
+npm run test:browser --prefix web -- src/features/scan src/features/statistics src/lib/state/user-scan.svelte.test.ts
+```

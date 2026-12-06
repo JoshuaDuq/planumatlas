@@ -53,7 +53,7 @@ The table lists what is drawn, and Fig. 1 shows three of its layers on the brain
 | **White matter** | Bundles from the subject’s diffusion MRI, by DIPY RecoBundles and by TractSeg |
 | **Histology** | BigBrain cortical layers per parcel · layer cell densities in Julich-Brain areas |
 | **Evidence** | Neurosynth maps · deficit profiles · Aphasia Recovery Cohort stroke lesions · SEEG responses from 27 and 613 people · resting-state correlations · ENIGMA case–control effects |
-| **Your data** | MNI coordinates · NIfTI-1 maps and 4D series, read in the browser |
+| **Your data** | MNI coordinates · NIfTI-1 maps and 4D series · your own T1-weighted scan as the subject, all read in the browser |
 
 ## Anatomy
 
@@ -128,6 +128,8 @@ A selected region also opens its [atlas comparison](https://planumatlas.com/docs
 <sub><b>Fig. 6 | A published group map opens in the Overlay tool.</b> The map is the HCP motor task, right hand minus the average of all movements, as the group z map of 486 people (<a href="https://neurovault.org/images/3161/">NeuroVault image 3161</a>). It is in FSL’s MNI152 and was opened as an MNI map of unstated template, drawn at |z| > 10 with colours up to 25. <b>a</b>, Left hemisphere, seen from the left. The hand area of the left motor cortex is red, and the precentral cortex below it, where the other movements dominate, is blue. <b>b</b>, Sagittal cut at x = 18 mm, seen from the right, with two right cerebellar clusters, the hand representations on the side of the moving hand. <b>c</b>, Coronal cut at y = −22 mm, seen from the front, with red in the left motor cortex and blue in the right. <b>d</b>, The same plane on the subject’s T1 in <b>Linked MRI</b>, in the radiological convention. <b>e</b>, The first rows of the cluster table, computed as nilearn’s <code>get_clusters_table</code> computes it, in template millimetres. The map is not part of a link, so the panels have no live view. Scale bars in <b>a–c</b> apply at the depth of the camera’s target. Data: Human Connectome Project, WU-Minn Consortium.</sub>
 
 A [published coordinate](https://planumatlas.com/docs/features/published-coordinates.html) from MNI152NLin2009cAsym or SPM12 space is placed on this brain, or one from MNI152NLin2009cAsym on the MNI template with no registration, and the report lists the regions around it. An [overlay](https://planumatlas.com/docs/features/overlays.html) is an MNI-space NIfTI-1 map or 4D series drawn on the surfaces, cut faces and MRI, with thresholds, clusters and a region time course (Fig. 6). The file is read in the browser and never uploaded. A [lesion report](https://planumatlas.com/docs/features/lesion-report.html) places a sphere of 3–30 mm radius and measures the tissue, functions, deficits and tracts it reaches.
+
+**Open your scan…** under **Subject** reads a T1-weighted NIfTI volume and opens it as the subject. [Brainchop](https://github.com/neuroneural/brainchop-core)’s MindSnap model labels 68 Desikan-Killiany regions and 32 subcortical structures in the browser, and, where the browser has WebGPU, FreeSurfer’s TopoFit fits the white and pial surfaces. A dialog shows the scan’s planes, the labels and the fitted surfaces as each step finishes, and **Statistics…** lists each structure’s volume and the surface areas, with a CSV. The file is not uploaded or stored, the scan is gone when the page reloads, and links do not carry it. The labels were compared with FreeSurfer on one scan only, and they are not for diagnosis ([your scan](https://planumatlas.com/docs/features/your-scan.html)).
 
 Every view is a [link](https://planumatlas.com/docs/features/sharing-and-snapshots.html) that restores the selection, camera, section, display, highlights and placed lesion, and **Copy embed code** puts the view in a course page. **Save image (PNG)** exports the stage at 2× or 3× with its orientation, scale and colour key. **References for this view** gives the sources behind what is shown as text, .bib or .ris, and the atlas’s region table downloads as CSV.
 
@@ -256,7 +258,7 @@ The code is licensed under the [GNU AGPL 3.0 or later](LICENSE): anyone who runs
 | Terms | Data |
 | :--- | :--- |
 | CC0 1.0 | MGH CDMD subject data |
-| FreeSurfer Software License | FreeSurfer reconstruction and atlases, SegmentAAN arousal nuclei |
+| FreeSurfer Software License | FreeSurfer reconstruction and atlases, SegmentAAN arousal nuclei, TopoFit surface models |
 | HCP Open Access Data Use Terms | HCP-MMP |
 | CAB-NP License (non-commercial) | CAB-NP networks |
 | CC BY-NC-SA 4.0 | Julich-Brain, receptor fingerprints, F-TRACT, BigBrain cortical layers and cell densities |
@@ -267,7 +269,7 @@ The code is licensed under the [GNU AGPL 3.0 or later](LICENSE): anyone who runs
 | AGPL-3.0 | Benson visual-field template (neuropythy) |
 | MNI template licence | MNI152NLin2009cAsym |
 | GPL-2.0-or-later | SPM12 tissue probability maps (built from IXI, CC BY-SA 3.0) |
-| MIT | Schaefer parcellation, PAM50 |
+| MIT | Schaefer parcellation, PAM50, Brainchop MindSnap weights |
 | BSD-2-Clause | Aphasia Recovery Cohort normalised lesions |
 | BSD-3-Clause | ENIGMA disorder effects (ENIGMA Toolbox) |
 
