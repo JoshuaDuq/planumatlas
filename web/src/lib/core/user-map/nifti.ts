@@ -208,7 +208,7 @@ function kept(
 }
 
 /** `buffer` as a stream of slices, each made when it is asked for. */
-function slices(buffer: ArrayBuffer): ReadableStream<Uint8Array<ArrayBuffer>> {
+export function slices(buffer: ArrayBuffer): ReadableStream<Uint8Array<ArrayBuffer>> {
   let at = 0;
   return new ReadableStream(
     {

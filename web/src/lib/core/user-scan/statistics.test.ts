@@ -120,8 +120,11 @@ describe('statisticsCsv', () => {
 });
 
 describe('statisticsCsvName', () => {
-  it('names the CSV after the scan’s file, without its NIfTI extension', () => {
+  it('names the CSV after the scan’s file, without its NIfTI or MGH extension', () => {
     expect(statisticsCsvName('sub-01_T1w.nii.gz')).toBe('sub-01_T1w-planum-statistics.csv');
+    expect(statisticsCsvName('orig.mgz')).toBe('orig-planum-statistics.csv');
+    expect(statisticsCsvName('rawavg.MGH')).toBe('rawavg-planum-statistics.csv');
+    expect(statisticsCsvName('nu.mgh.gz')).toBe('nu-planum-statistics.csv');
     expect(statisticsCsvName('Sujet été 2.NII')).toBe('Sujet_été_2-planum-statistics.csv');
     // No name a file system would refuse, and none that is empty.
     expect(statisticsCsvName('a/b:c?.nii')).toBe('a_b_c_-planum-statistics.csv');

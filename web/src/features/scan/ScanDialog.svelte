@@ -110,7 +110,7 @@
     error instanceof ScanError
       ? words.reasons[error.code]
       : mapFileReason(t(lang, 'overlay'), t(lang, 'errors'), error);
-  /** A file in another format, which a converter turns into NIfTI. */
+  /** A file in a format that is not read, which a converter turns into NIfTI. */
   const converts = (error: unknown) =>
     error instanceof MapFileError && (error.code === 'notNifti' || error.code === 'magic');
 
@@ -367,7 +367,7 @@
       bind:this={input}
       class="visually-hidden"
       type="file"
-      accept=".nii,.nii.gz,.gz"
+      accept=".nii,.nii.gz,.gz,.mgz,.mgh"
       tabindex="-1"
       aria-hidden="true"
       onchange={(event) => {

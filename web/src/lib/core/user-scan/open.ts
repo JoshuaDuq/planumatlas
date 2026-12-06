@@ -6,6 +6,7 @@ import { loadAnatomies } from '../assets/published-anatomy.ts';
 import { MapFileError } from '../user-map/map-file-error.ts';
 import { readMapFile } from '../user-map/nifti.ts';
 import type { Companion } from './files.ts';
+import { isMgh, mghToNifti } from './mgh.ts';
 import { ScanError, type ScanFailure } from './scan-error.ts';
 import type { AtlasEntry } from './anatomy.ts';
 import { FSAVERAGE_ATLASES } from './fsaverage/read.ts';
@@ -106,7 +107,8 @@ function abortable<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
 }
 
 /**
- * The files of the reader's anatomy: their scan read (so a bad file fails first), segmented by
+ * The files of the reader's anatomy: their scan read (so a bad file fails first; a FreeSurfer
+ * .mgz or .mgh as NIfTI, mgh.ts), segmented by
  * brainchop's mindsnap on its conformed grid, then meshed and described in a worker. brainchop's
  * worker and GPU device are released once it has segmented, and every worker once `signal` aborts.
  */
@@ -119,7 +121,9 @@ export async function buildScan(
   const started = performance.now();
   const { onProgress } = listener;
   onProgress({ stage: 'reading', fraction: null });
-  const buffer = await abortable(readMapFile(file), signal);
+  const given = await abortable(readMapFile(file), signal);
+  // A FreeSurfer volume is read as the NIfTI of the same voxels on the same grid.
+  const buffer = isMgh(file.name) ? await abortable(mghToNifti(given), signal) : given;
   const worker = scanWorker(listener);
   try {
     const copy = buffer.slice(0);

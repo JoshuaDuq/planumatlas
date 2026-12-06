@@ -9,7 +9,7 @@ export const en = {
   // The same button once a scan is open.
   openAnother: 'Open another scan…',
   // The note under it.
-  openNote: 'A T1-weighted NIfTI, segmented on this device. Nothing is uploaded.',
+  openNote: 'A T1-weighted NIfTI or .mgz, segmented on this device. Nothing is uploaded.',
   // The same button while a scan is processed: it shows the dialog again.
   processing: 'Show processing…',
   // The dialog's button while a scan is processed, and what it says once pressed.
@@ -43,6 +43,13 @@ export const en = {
     placement:
       'This file’s qform and sform place the scan in two positions. Save it with one and open it again.',
     segmentation: 'The segmentation stopped partway. Try again, or in another browser.',
+    // A FreeSurfer volume (core/user-scan/mgh.ts).
+    mgh: 'This file is not a FreeSurfer MGH volume.',
+    mghGzip: 'This .mgz file could not be decompressed; it may be truncated or damaged.',
+    mghType:
+      'This FreeSurfer volume’s voxel type is not one a scan is read from. mri_convert -odt float saves it as 32-bit floats.',
+    mghGrid:
+      'This FreeSurfer volume states no orientation (its goodRASFlag is 0), so it cannot be placed.',
   },
   // The dialog that opens a scan and shows it being processed (features/scan/ScanDialog.svelte).
   dialog: {
@@ -52,7 +59,7 @@ export const en = {
     drop: 'Drop a file here, or',
     dropping: 'Drop the file to open it',
     choose: 'Choose a file…',
-    accepts: 'One T1-weighted 3-D volume in NIfTI: .nii or .nii.gz',
+    accepts: 'One T1-weighted 3-D volume: NIfTI (.nii, .nii.gz) or FreeSurfer (.mgz, .mgh)',
     privacy: 'Stays on this device',
     privacyBody:
       'The file is read and processed in this browser. Nothing is uploaded or stored. The scan is gone when the page reloads, and links do not carry it.',
@@ -102,8 +109,8 @@ export const en = {
       'You can close this window. Processing continues, and the scan opens when it is ready.',
     // Before the reason, when a file could not be opened.
     failed: (name: string) => `${name} could not be opened.`,
-    // After the reason, for a file that is not NIfTI.
-    convert: 'dcm2niix converts a DICOM series to NIfTI, and mri_convert a FreeSurfer .mgz.',
+    // After the reason, for a file that is neither NIfTI nor a FreeSurfer volume.
+    convert: 'dcm2niix converts a DICOM series to NIfTI.',
   },
   // The provenance sheet's note on the subject, with its cortical atlases' short names as a list.
   provenance: (atlases: string) =>
@@ -120,7 +127,8 @@ export const en = {
 export const fr: typeof en = {
   open: 'Ouvrir votre IRM…',
   openAnother: 'Ouvrir une autre IRM…',
-  openNote: 'Une IRM pondérée en T1 en NIfTI, segmentée sur cet appareil. Rien n’est envoyé.',
+  openNote:
+    'Une IRM pondérée en T1, en NIfTI ou en .mgz, segmentée sur cet appareil. Rien n’est envoyé.',
   processing: 'Afficher le traitement…',
   cancel: 'Annuler le traitement',
   cancelled: 'Traitement annulé.',
@@ -149,6 +157,12 @@ export const fr: typeof en = {
       'Le qform et le sform de ce fichier placent l’IRM à deux positions. Enregistrez-le avec un seul et rouvrez-le.',
     segmentation:
       'La segmentation s’est arrêtée en cours de route. Réessayez, ou dans un autre navigateur.',
+    mgh: 'Ce fichier n’est pas un volume MGH de FreeSurfer.',
+    mghGzip: 'Ce fichier .mgz n’a pas pu être décompressé ; il est peut-être tronqué ou endommagé.',
+    mghType:
+      'Le type de voxel de ce volume FreeSurfer n’est pas de ceux dont une IRM est lue. mri_convert -odt float l’enregistre en flottants 32 bits.',
+    mghGrid:
+      'Ce volume FreeSurfer n’indique aucune orientation (son goodRASFlag vaut 0) : il ne peut pas être placé.',
   },
   dialog: {
     title: 'Ouvrir votre IRM',
@@ -157,7 +171,7 @@ export const fr: typeof en = {
     drop: 'Déposez un fichier ici, ou',
     dropping: 'Déposez le fichier pour l’ouvrir',
     choose: 'Choisir un fichier…',
-    accepts: 'Un volume 3D pondéré en T1 en NIfTI : .nii ou .nii.gz',
+    accepts: 'Un volume 3D pondéré en T1 : NIfTI (.nii, .nii.gz) ou FreeSurfer (.mgz, .mgh)',
     privacy: 'Reste sur cet appareil',
     privacyBody:
       'Le fichier est lu et traité dans ce navigateur. Rien n’est envoyé ni conservé. L’IRM disparaît au rechargement de la page, et les liens ne la portent pas.',
@@ -204,8 +218,7 @@ export const fr: typeof en = {
     continues:
       'Vous pouvez fermer cette fenêtre. Le traitement continue, et l’IRM s’ouvre dès qu’elle est prête.',
     failed: (name: string) => `${name} n’a pas pu être ouvert.`,
-    convert:
-      'dcm2niix convertit une série DICOM en NIfTI, et mri_convert un fichier .mgz de FreeSurfer.',
+    convert: 'dcm2niix convertit une série DICOM en NIfTI.',
   },
   provenance: (atlases: string) =>
     `Votre IRM T1, segmentée dans ce navigateur : les étiquettes de Brainchop MindSnap, vérifiées sur une seule IRM de recherche, colorent ses surfaces et ses coupes. Pas pour le diagnostic. Elle porte ${atlases}, avec les structures sous-corticales de FreeSurfer ; les faisceaux sont ceux d’un autre sujet.`,

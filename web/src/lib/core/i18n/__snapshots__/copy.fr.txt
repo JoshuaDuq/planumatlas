@@ -3508,7 +3508,7 @@
  "scan": {
   "open": "Ouvrir votre IRM…",
   "openAnother": "Ouvrir une autre IRM…",
-  "openNote": "Une IRM pondérée en T1 en NIfTI, segmentée sur cet appareil. Rien n’est envoyé.",
+  "openNote": "Une IRM pondérée en T1, en NIfTI ou en .mgz, segmentée sur cet appareil. Rien n’est envoyé.",
   "processing": "Afficher le traitement…",
   "cancel": "Annuler le traitement",
   "cancelled": "Traitement annulé.",
@@ -3531,7 +3531,11 @@
    "input": "Brainchop n’a pas pu segmenter ce fichier. Il prend une IRM 3D pondérée en T1 d’une tête.",
    "series": "Ce fichier contient une série de volumes. Ouvrez une seule IRM 3D pondérée en T1.",
    "placement": "Le qform et le sform de ce fichier placent l’IRM à deux positions. Enregistrez-le avec un seul et rouvrez-le.",
-   "segmentation": "La segmentation s’est arrêtée en cours de route. Réessayez, ou dans un autre navigateur."
+   "segmentation": "La segmentation s’est arrêtée en cours de route. Réessayez, ou dans un autre navigateur.",
+   "mgh": "Ce fichier n’est pas un volume MGH de FreeSurfer.",
+   "mghGzip": "Ce fichier .mgz n’a pas pu être décompressé<NNBSP>; il est peut-être tronqué ou endommagé.",
+   "mghType": "Le type de voxel de ce volume FreeSurfer n’est pas de ceux dont une IRM est lue. mri_convert -odt float l’enregistre en flottants 32 bits.",
+   "mghGrid": "Ce volume FreeSurfer n’indique aucune orientation (son goodRASFlag vaut 0)<NNBSP>: il ne peut pas être placé."
   },
   "dialog": {
    "title": "Ouvrir votre IRM",
@@ -3540,7 +3544,7 @@
    "drop": "Déposez un fichier ici, ou",
    "dropping": "Déposez le fichier pour l’ouvrir",
    "choose": "Choisir un fichier…",
-   "accepts": "Un volume 3D pondéré en T1 en NIfTI<NNBSP>: .nii ou .nii.gz",
+   "accepts": "Un volume 3D pondéré en T1<NNBSP>: NIfTI (.nii, .nii.gz) ou FreeSurfer (.mgz, .mgh)",
    "privacy": "Reste sur cet appareil",
    "privacyBody": "Le fichier est lu et traité dans ce navigateur. Rien n’est envoyé ni conservé. L’IRM disparaît au rechargement de la page, et les liens ne la portent pas.",
    "result": "Ce qui s’ouvre",
@@ -3598,7 +3602,7 @@
     "[\"Alpha\"] → \"Alpha n’a pas pu être ouvert.\"",
     "[\"\"] → \" n’a pas pu être ouvert.\""
    ],
-   "convert": "dcm2niix convertit une série DICOM en NIfTI, et mri_convert un fichier .mgz de FreeSurfer."
+   "convert": "dcm2niix convertit une série DICOM en NIfTI."
   },
   "provenance": [
    "[\"Alpha\"] → \"Votre IRM T1, segmentée dans ce navigateur<NNBSP>: les étiquettes de Brainchop MindSnap, vérifiées sur une seule IRM de recherche, colorent ses surfaces et ses coupes. Pas pour le diagnostic. Elle porte Alpha, avec les structures sous-corticales de FreeSurfer<NNBSP>; les faisceaux sont ceux d’un autre sujet.\"",

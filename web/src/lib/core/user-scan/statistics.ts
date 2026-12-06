@@ -92,11 +92,13 @@ export function countFolds(vertices: Float32Array, faces: Uint32Array): number {
 }
 
 /**
- * The CSV's file name: the scan's own without its NIfTI extension, so that the sheets of several
- * scans stay apart once saved.
+ * The CSV's file name: the scan's own without its NIfTI or MGH extension, so that the sheets of
+ * several scans stay apart once saved.
  */
 export function statisticsCsvName(file: string): string {
-  const stem = file.replace(/\.nii(\.gz)?$/i, '').replace(/[^\p{L}\p{N}._-]+/gu, '_');
+  const stem = file
+    .replace(/\.(nii(\.gz)?|mgz|mgh(\.gz)?)$/i, '')
+    .replace(/[^\p{L}\p{N}._-]+/gu, '_');
   return `${stem || 'scan'}-planum-statistics.csv`;
 }
 

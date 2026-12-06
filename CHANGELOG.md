@@ -8,7 +8,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Added
 
-- **Subject** › **Open your scan…** reads a T1-weighted NIfTI volume and opens it as the subject.
+- **Subject** › **Open your scan…** reads a T1-weighted volume, in NIfTI or as a FreeSurfer `.mgz` or
+  `.mgh`, and opens it as the subject.
   Brainchop’s MindSnap labels 68 Desikan-Killiany regions and 32 subcortical structures in the browser,
   and, where the browser has WebGPU, TopoFit fits the white and pial surfaces. While the scan is
   processed, a dialog shows its three planes, then the labels and each hemisphere’s surfaces as they

@@ -100,8 +100,11 @@ describe('Scan dialog', () => {
     const choose = page.getByRole('button', { name: 'Choose a file…' });
     await expect
       .element(choose)
-      .toHaveAccessibleDescription('One T1-weighted 3-D volume in NIfTI: .nii or .nii.gz');
+      .toHaveAccessibleDescription(
+        'One T1-weighted 3-D volume: NIfTI (.nii, .nii.gz) or FreeSurfer (.mgz, .mgh)',
+      );
     const input = dialog().querySelector<HTMLInputElement>('input[type="file"]')!;
+    expect(input.accept.split(',')).toEqual(['.nii', '.nii.gz', '.gz', '.mgz', '.mgh']);
     let chooser = 0;
     input.click = () => void chooser++;
     await userEvent.click(choose);
@@ -284,10 +287,28 @@ describe('Scan dialog', () => {
     await expect
       .element(page.getByRole('alert'))
       .toHaveTextContent(
-        'IM-0001.dcm could not be opened. This file is not a NIfTI image. dcm2niix converts a DICOM series to NIfTI, and mri_convert a FreeSurfer .mgz.',
+        'IM-0001.dcm could not be opened. This file is not a NIfTI image. dcm2niix converts a DICOM series to NIfTI.',
       );
     // A NIfTI file that fails for another reason is not told to convert.
     scan.state = { status: 'error', error: new MapFileError('nifti2'), name: 'T1.nii' };
+    await expect.element(page.getByRole('alert')).not.toHaveTextContent('dcm2niix');
+  });
+
+  test('a FreeSurfer volume that cannot be read is told why, in its own terms', async () => {
+    const { scan } = store({ status: 'error', error: new ScanError('mghGrid'), name: 'orig.mgz' });
+    render(Fixture, { lang: 'en', scan });
+    await open();
+    await expect
+      .element(page.getByRole('alert'))
+      .toHaveTextContent(
+        'orig.mgz could not be opened. This FreeSurfer volume states no orientation (its goodRASFlag is 0), so it cannot be placed.',
+      );
+    scan.state = { status: 'error', error: new ScanError('mgh'), name: 'notes.mgz' };
+    await expect
+      .element(page.getByRole('alert'))
+      .toHaveTextContent(
+        'notes.mgz could not be opened. This file is not a FreeSurfer MGH volume.',
+      );
     await expect.element(page.getByRole('alert')).not.toHaveTextContent('dcm2niix');
   });
 
