@@ -71,14 +71,20 @@ export interface ScanProgress {
   fraction: number | null;
   /** Where the step now running ends, 0 to 1: the figure counts up with time from `fraction` toward it. */
   until?: number;
+  /** The seconds that step is expected to take, where a like step was timed on this device. */
+  expect?: number;
   /** The hemisphere TopoFit is fitting. */
   side?: Side;
 }
 
-/** The file as read: voxels per axis and their size in millimetres. */
+/** The file as read: its name, voxels per axis and their size in millimetres. */
 export type ScanInput = ScanStatistics['input'];
 
-export const scanInput = (scan: Pick<NiftiImage, 'shape' | 'voxelToWorld'>): ScanInput => ({
+export const scanInput = (
+  file: string,
+  scan: Pick<NiftiImage, 'shape' | 'voxelToWorld'>,
+): ScanInput => ({
+  file,
   shape: [...scan.shape],
   voxel_mm: voxelSizes(scan.voxelToWorld),
 });
@@ -93,6 +99,10 @@ export interface BuildListener {
 
 /** How far through the fitting stage each step ends: fetching and aligning, then a hemisphere each. */
 const FIT_STEPS = { align: 0.1, lh: 0.55, rh: 1 } as const;
+// A hemisphere's fit against the alignment before it, both on the same GPU: 16 to 22 s against 7 to
+// 8 s on the one integrated GPU measured, 2.3 to 2.7 times. The left hemisphere is expected to take
+// this many times the alignment, and the right as long as the left took.
+const HEMISPHERE_PER_ALIGNMENT = 2.5;
 
 export type ScanCompanions = Pick<
   ScanSources,
@@ -111,6 +121,7 @@ export type ScanCompanions = Pick<
  * the statistics' `cortex`) and the cortex is meshed from the labels, as it is without WebGPU.
  */
 export async function buildScanFiles(
+  file: string,
   scan: NiftiImage,
   labelsFile: ArrayBuffer,
   { atlasRecords, segmentationSeconds, ...companions }: ScanCompanions,
@@ -143,15 +154,21 @@ export async function buildScanFiles(
     await loadTopoFit().catch((cause: unknown) => {
       throw new ScanError('download', { cause });
     });
+    // When the step now running began: the alignment, then each hemisphere.
+    let began = performance.now();
     try {
       fitted = await fitSurfaces(t1, voxelToWorld, {
-        onFitting: (hemi) =>
+        onFitting: (hemi) => {
+          const took = seconds(began);
+          began = performance.now();
           onProgress({
             stage: 'fitting',
             fraction: hemi === 'lh' ? FIT_STEPS.align : FIT_STEPS.lh,
             until: FIT_STEPS[hemi],
+            expect: hemi === 'lh' ? took * HEMISPHERE_PER_ALIGNMENT : took,
             side: hemi === 'lh' ? 'left' : 'right',
-          }),
+          });
+        },
         onFitted: (hemi, surfaces) =>
           onView(surfaceOutlines(hemi === 'lh' ? 'left' : 'right', surfaces, centre)),
       });
@@ -191,7 +208,7 @@ export async function buildScanFiles(
       .join('; '),
     statistics: (): ScanStatistics => ({
       schema_version: 1,
-      input: scanInput(scan),
+      input: scanInput(file, scan),
       cortex,
       seconds: {
         segmentation: segmentationSeconds,

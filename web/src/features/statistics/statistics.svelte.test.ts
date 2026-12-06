@@ -16,7 +16,7 @@ const regions = [
 ];
 const registered: ScanStatistics = {
   schema_version: 1,
-  input: { shape: [176, 256, 256], voxel_mm: [1, 1, 1] },
+  input: { file: 'sub-01_T1w.nii.gz', shape: [176, 256, 256], voxel_mm: [1, 1, 1] },
   cortex: 'fitted',
   seconds: { segmentation: 31, surfaces: 7, registration: 131, building: 12 },
   surfaces: {
@@ -113,7 +113,9 @@ describe('Statistics sheet', () => {
     } finally {
       HTMLAnchorElement.prototype.click = click;
     }
-    expect(saved).toEqual(['planum-your-scan-statistics.csv']);
+    // The sheet names the file it measured, and its CSV is named after it.
+    expect(dialog().querySelector('.statistics-file')!.textContent).toBe('sub-01_T1w.nii.gz');
+    expect(saved).toEqual(['sub-01_T1w-planum-statistics.csv']);
     await expect
       .poll(() => document.querySelector('[role="status"]')!.textContent)
       .toBe('Statistics downloaded as CSV');

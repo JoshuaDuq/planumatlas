@@ -22,14 +22,25 @@ export function scanStages(fits: boolean, registers: boolean): ScanStage[] {
 }
 
 /**
+ * How much of a step that reports nothing until it ends is counted, `ratio` being the time it has run
+ * over the time expected of it: evenly to 80% over the expected time, then ever more slowly toward
+ * 97%. A step on a slower device than the rough times were set on still moves, and none reads whole
+ * before it ends.
+ */
+function paced(ratio: number): number {
+  return ratio <= 1 ? 0.8 * ratio : 0.8 + 0.17 * (1 - Math.exp(-1.5 * (ratio - 1)));
+}
+
+/**
  * How far the whole scan has run, 0 to 0.99 (it is whole once open): the stages before this one, then
  * its own fraction. A step that reports nothing until it ends (a stage without a fraction, or one
- * with an `until`) counts up with the `seconds` since it began against its rough time, held under
- * 90% of the step.
+ * with an `until`) counts up with the `seconds` since it began (`paced`) against the time expected
+ * of it: `expect` where the worker timed a like step on this device, else its share of the stage's
+ * rough time.
  */
 export function scanShare(
   stages: readonly ScanStage[],
-  { stage, fraction, until }: ScanProgress,
+  { stage, fraction, until, expect }: ScanProgress,
   seconds: number,
 ): number {
   const at = stages.indexOf(stage);
@@ -37,6 +48,6 @@ export function scanShare(
   const weigh = (list: readonly ScanStage[]) => list.reduce((sum, s) => sum + SECONDS[s], 0);
   const from = fraction ?? 0;
   const step = fraction === null ? 1 : until === undefined ? 0 : until - from;
-  const own = step > 0 ? from + step * Math.min(seconds / (SECONDS[stage] * step), 0.9) : from;
+  const own = step > 0 ? from + step * paced(seconds / (expect || SECONDS[stage] * step)) : from;
   return Math.min((weigh(stages.slice(0, at)) + own * SECONDS[stage]) / weigh(stages), 0.99);
 }

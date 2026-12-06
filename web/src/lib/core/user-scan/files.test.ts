@@ -95,7 +95,7 @@ const json = <T>(file: string) => decoded<T>(files, file);
 
 const STATISTICS: ScanStatistics = {
   schema_version: 1,
-  input: { shape: [176, 256, 256], voxel_mm: [1, 1, 1.2] },
+  input: { file: 'sub-01_T1w.nii.gz', shape: [176, 256, 256], voxel_mm: [1, 1, 1.2] },
   cortex: 'no-webgpu',
   seconds: { segmentation: 30, surfaces: null, registration: null, building: 4 },
   surfaces: null,

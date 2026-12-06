@@ -39,20 +39,37 @@ describe('scanShare', () => {
     expect(steps.at(-1)).toBe(0.99);
   });
 
-  it('holds a stage without a fraction under 90% of its share, however long it runs', () => {
+  it('holds a stage without a fraction under 97% of its share, however long it runs', () => {
     const start = share('fitting', null, 0);
     const end = share('registering', 0);
-    expect(share('fitting', null, 1e6)).toBeCloseTo(start + 0.9 * (end - start), 10);
+    expect(share('fitting', null, 1e6)).toBeCloseTo(start + 0.97 * (end - start), 10);
   });
 
-  it('counts a step with an end up with time from its start, held under 90% of the step', () => {
-    const at = (fraction: number, until: number | undefined, seconds: number) =>
-      scanShare(stages, { stage: 'fitting', fraction, until }, seconds);
+  it('counts a step evenly to 80% over its rough time, then ever more slowly', () => {
+    const start = share('fitting', null, 0);
+    const stage = share('registering', 0) - start;
+    // The fitting stage's rough time is 8 s.
+    const done = (seconds: number) => (share('fitting', null, seconds) - start) / stage;
+    expect(done(4)).toBeCloseTo(0.4, 10);
+    expect(done(8)).toBeCloseTo(0.8, 10);
+    // Past its rough time the step still moves, a little less each second.
+    const late = [8, 12, 16, 24, 40].map(done);
+    expect(late.every((value, i) => i === 0 || value > late[i - 1]!)).toBe(true);
+    expect(late[2]! - late[1]!).toBeLessThan(late[1]! - late[0]!);
+    expect(late.at(-1)).toBeLessThan(0.97);
+  });
+
+  it('counts a step with an end up with time from its start, held under 97% of the step', () => {
+    const at = (fraction: number, until: number | undefined, seconds: number, expect?: number) =>
+      scanShare(stages, { stage: 'fitting', fraction, until, expect }, seconds);
     const [start, end] = [share('fitting', 0), share('registering', 0)];
     const stage = end - start;
     // The left hemisphere's step runs from 10% to 55% of the stage.
     expect(at(0.1, 0.55, 0)).toBeCloseTo(start + 0.1 * stage, 10);
-    expect(at(0.1, 0.55, 1e6)).toBeCloseTo(start + (0.1 + 0.9 * 0.45) * stage, 10);
+    expect(at(0.1, 0.55, 1e6)).toBeCloseTo(start + (0.1 + 0.97 * 0.45) * stage, 10);
+    // A step the worker timed on this device counts against that time, not the rough one.
+    expect(at(0.55, 1, 20, 20)).toBeCloseTo(start + (0.55 + 0.8 * 0.45) * stage, 10);
+    expect(at(0.55, 1, 10, 20)).toBeCloseTo(start + (0.55 + 0.4 * 0.45) * stage, 10);
     // It never passes the step that follows it.
     expect(at(0.1, 0.55, 1e6)).toBeLessThan(at(0.55, 1, 0));
     // A fraction without an end is the stage's own report, and time adds nothing to it.

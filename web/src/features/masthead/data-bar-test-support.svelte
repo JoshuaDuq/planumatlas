@@ -27,13 +27,21 @@
     calls = [],
     onCommand,
     panels = [],
+    dialogs = false,
   }: {
     bar: Bar;
     calls?: string[];
     onCommand?: (command: string) => unknown;
     /** Each right edge the open popover reported, and whether a key moved it. */
     panels?: [number | null, boolean][];
+    /** The scan dialog and the Statistics sheet close the lists as they open, as the masthead region has them. */
+    dialogs?: boolean;
   } = $props();
+  let dataBar = $state<DataBar>();
+  const dialog = (name: string) => {
+    calls.push(name);
+    if (dialogs) dataBar?.close();
+  };
   // What the command returns is what the bar waits on, as it waits on the app's own commands.
   const command = (name: string) => {
     calls.push(name);
@@ -83,6 +91,7 @@
 >
   {#snippet data()}
     <DataBar
+      bind:this={dataBar}
       {...bar}
       bind:settingsOpen
       onAtlas={(id) => command(`atlas:${id}`)}
@@ -92,8 +101,8 @@
       onAnatomy={(id) => command(`anatomy:${id}`)}
       onBorders={(atlas) => command(`borders:${atlas}`)}
       onPanel={(right, immediate) => panels.push([right, immediate])}
-      onScan={() => calls.push('scan')}
-      onStatistics={() => calls.push('statistics')}
+      onScan={() => dialog('scan')}
+      onStatistics={() => dialog('statistics')}
     />
   {/snippet}
 </Masthead>

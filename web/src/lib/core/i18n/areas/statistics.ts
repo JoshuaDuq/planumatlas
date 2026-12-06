@@ -22,6 +22,7 @@ export const en = {
   downloadCsv: 'Download CSV',
   csvDownloaded: 'Statistics downloaded as CSV',
   fit: 'Fit',
+  file: 'File',
   input: 'Input',
   inputValue: (shape: string, voxel: string) => `${shape} voxels of ${voxel}`,
   // How the cortex was made (statistics.ts `cortex`).
@@ -75,6 +76,7 @@ export const fr: typeof en = {
   downloadCsv: 'Télécharger le CSV',
   csvDownloaded: 'Statistiques téléchargées en CSV',
   fit: 'Ajustement',
+  file: 'Fichier',
   input: 'Entrée',
   inputValue: (shape: string, voxel: string) => `${shape} voxels de ${voxel}`,
   cortex: 'Cortex',

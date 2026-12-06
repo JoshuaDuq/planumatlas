@@ -21,8 +21,8 @@ export interface RegistrationCheck {
 
 export interface ScanStatistics {
   schema_version: 1;
-  /** The file as read: voxels per axis and their size in millimetres. */
-  input: { shape: number[]; voxel_mm: number[] };
+  /** The file as read: its name, voxels per axis and their size in millimetres. */
+  input: { file: string; shape: number[]; voxel_mm: number[] };
   /**
    * How the cortex was made: `fitted` by TopoFit, or meshed from the labels because this browser has
    * no WebGPU (`no-webgpu`) or because the fit failed on this device (`fit-failed`).
@@ -89,6 +89,15 @@ export function countFolds(vertices: Float32Array, faces: Uint32Array): number {
     if (normal[0]! * centre[0]! + normal[1]! * centre[1]! + normal[2]! * centre[2]! < 0) folds++;
   }
   return folds;
+}
+
+/**
+ * The CSV's file name: the scan's own without its NIfTI extension, so that the sheets of several
+ * scans stay apart once saved.
+ */
+export function statisticsCsvName(file: string): string {
+  const stem = file.replace(/\.nii(\.gz)?$/i, '').replace(/[^\p{L}\p{N}._-]+/gu, '_');
+  return `${stem || 'scan'}-planum-statistics.csv`;
 }
 
 const field = (value: string | number) =>

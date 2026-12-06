@@ -407,6 +407,7 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
         outside_tested:
           statistics.registration !== null && fitOutsideTested(statistics.registration),
         cortex: statistics.cortex,
+        input_file: statistics.input.file,
       },
     }),
   );

@@ -15,6 +15,8 @@ import { scanPlanes, viewBuffers, type ScanViewUpdate } from './view.ts';
 /** Read the reader's scan and keep it; sent first, so a file that cannot be read fails before segmenting. */
 export interface ReadJob {
   kind: 'read';
+  /** The file's name, which the scan's statistics and their CSV carry. */
+  file: string;
   scan: ArrayBuffer;
 }
 
@@ -52,7 +54,7 @@ interface WorkerScope {
 }
 
 const scope = globalThis as unknown as WorkerScope;
-let read: { scan: NiftiImage; fits: boolean } | null = null;
+let read: { file: string; scan: NiftiImage; fits: boolean } | null = null;
 
 const showView = (view: ScanViewUpdate) =>
   scope.postMessage({ kind: 'view', view }, viewBuffers(view));
@@ -62,8 +64,8 @@ scope.onmessage = async ({ data: job }) => {
     if (job.kind === 'read') {
       const scan = await readScan(job.scan);
       const fits = await hasWebGpu();
-      read = { scan, fits };
-      scope.postMessage({ kind: 'read', input: scanInput(scan), fits }, []);
+      read = { file: job.file, scan, fits };
+      scope.postMessage({ kind: 'read', input: scanInput(job.file, scan), fits }, []);
       showView({ kind: 'scan', t1: scanPlanes(scan) });
       // The fit's runtime and weights come down while the scan is segmented, on its own worker.
       if (fits) {
@@ -76,6 +78,7 @@ scope.onmessage = async ({ data: job }) => {
     if (!read) throw new Error('No scan has been read.');
     const { appearance, domains, disorders, segmentation, atlasRecords, segmentationSeconds } = job;
     const files = await buildScanFiles(
+      read.file,
       read.scan,
       job.labels,
       { appearance, domains, disorders, segmentation, atlasRecords, segmentationSeconds },

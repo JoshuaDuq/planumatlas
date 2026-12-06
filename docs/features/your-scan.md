@@ -21,7 +21,7 @@ Nothing is published. The anatomy is built in memory as the files a published an
 | `mri.volume` | The T1 on the conformed grid, one byte per voxel, 256³ |
 | `aseg.volume`, `tissues-desikan.volume` | MindSnap's labels as FreeSurfer codes (uint16), and the cut faces' labels, both cropped to the labelled box |
 | `volumes.json`, `tissue-labels.json`, `manifest.json` | The records a published anatomy carries; `manifest.json` › `anatomy.reconstruction` names Brainchop's version and the backend that ran |
-| `statistics.json` | The file's grid, how the cortex was made, the seconds each stage took and each hemisphere's surface areas |
+| `statistics.json` | The file's name and grid, how the cortex was made, the seconds each stage took and each hemisphere's surface areas |
 | `neuropsych-domains.json`, `disorder-effects.json` | The companions above |
 
 ## Method
@@ -77,9 +77,9 @@ The repository also carries a route that reads Destrieux, HCP-MMP, Julich-Brain 
 
 While the scan is processed the dialog shows three planes of it, sagittal, coronal and axial, each 256 pixels a side with its orientation letters in the margin. The coronal and axial planes are radiological, the reader's right on the screen's left, and the sagittal plane is seen from the left. The planes show the scan as read, then MindSnap's labels in FreeSurfer's colours over the conformed scan, through the middle of the labelled brain, then each hemisphere's white and pial surface where it crosses them, as soon as it is fitted (`view.ts`). The key under the planes names each layer once it is drawn.
 
-Beside the planes the steps are listed in order with the seconds each took: **Read the file**, **Segment the structures**, **Fit the cortical surfaces** with the hemisphere being fitted, and **Build the 3D view**. A single figure counts the whole scan from 0 to 99% and never falls (`progress.ts`). The dialog can be closed while the scan runs; the masthead and the **Subject** list carry the figure, **Show processing…** opens the dialog again, and **Cancel processing** stops every worker. A fit that fails is said on its step and under the steps, and the fitted outlines leave the planes. A file that cannot be opened is named with its reason: the device, a model that could not be downloaded, the file, a series, a header placing the scan twice, or a segmentation that stopped.
+Beside the planes the steps are listed in order with the seconds each took: **Read the file**, **Segment the structures**, **Fit the cortical surfaces** with the hemisphere being fitted, and **Build the 3D view**. A single figure counts the whole scan from 0 to 99% and never falls (`progress.ts`). A step that reports nothing until it ends counts up against the time expected of it, evenly to 80% of the step and then ever more slowly: a rough time for most steps, 2.5 times the alignment's own time for the left hemisphere, and the left hemisphere's time for the right. The dialog can be closed while the scan runs; the masthead and the **Subject** list carry the figure, **Show processing…** opens the dialog again, and **Cancel processing** stops every worker. A fit that fails is said on its step and under the steps, and the fitted outlines leave the planes. A file that cannot be opened is named with its reason: the device, a model that could not be downloaded, the file, a series, a header placing the scan twice, or a segmentation that stopped. A file that is not NIfTI is told what converts it: `dcm2niix` for a DICOM series, `mri_convert` for a FreeSurfer `.mgz`.
 
-Once open, the scan is drawn as any anatomy: Desikan-Killiany on the cortex, the aseg structures beneath it, [cuts](sections-and-cuts.md) capped with the labels, and the [linked MRI](linked-mri.md) on the reader's own T1. **Subject** › **Statistics…** lists each structure's volume by side, and, where surfaces were fitted, each hemisphere's white and pial area and each Desikan-Killiany region's pial area, with the file's grid, how the cortex was made and each stage's time. **Download CSV** saves every measurement. **Provenance** says how the scan was segmented and that it is not for diagnosis.
+Once open, the scan is drawn as any anatomy: Desikan-Killiany on the cortex, the aseg structures beneath it, [cuts](sections-and-cuts.md) capped with the labels, and the [linked MRI](linked-mri.md) on the reader's own T1. The **Subject** list names the file under **Your scan**. **Subject** › **Statistics…** lists each structure's volume by side, and, where surfaces were fitted, each hemisphere's white and pial area and each Desikan-Killiany region's pial area, with the file's name and grid, how the cortex was made and each stage's time. **Download CSV** saves every measurement in a file named after the scan's (`sub-01_T1w-planum-statistics.csv` for `sub-01_T1w.nii.gz`). **Provenance** says how the scan was segmented and that it is not for diagnosis.
 
 The scan has no tracts, no NextBrain or teaching level, no arousal nuclei, no cerebellar lobules and no spinal cord. Deficit profiles and circuits that need a structure MindSnap does not label stay on CDMD `sub_013`, and their lists say how many.
 
@@ -137,11 +137,23 @@ Where TopoFit fitted the surfaces, the areas the **Statistics** sheet gives are 
 
 Per Desikan-Killiany region, the pial area on TopoFit's surface under MindSnap's labels differs from the area of FreeSurfer's own parcel by a median of −3.5%, and by a median of 8.5% in absolute value. The largest differences are in small regions: the right rostral anterior cingulate (+73%), the right temporal pole (−41%), the left frontal pole (−33%) and the left pars orbitalis (−30%).
 
-This scan is not held out for the surfaces: the route's mesh and surface model were chosen on it (`scripts/prepare_scan_statistics.py`). The input was FreeSurfer's conformed volume, so the comparison does not test resampling from a native grid. It is one healthy adult scanned at 1 mm.
+This scan is not held out for the surfaces: the route's mesh and surface model were chosen on it (`scripts/prepare_scan_statistics.py`). The input was FreeSurfer's conformed volume, so the comparison does not test resampling from another grid; the next section does, on a copy. It is one healthy adult scanned at 1 mm.
+
+### The same scan on another grid
+
+To exercise the resampling, the same T1 was resampled by trilinear interpolation onto a tilted grid in RAS order: 160 × 224 × 224 voxels of 1.2 × 1.1 × 1.1 mm, turned 6° about the left–right axis and 4° about the inferior–superior axis, its centre moved by (3, −4, 5) mm, stored as 32-bit floats with an sform and no qform. Opened as a scan in the same browser, it passed the three checks, and the labels and both hemispheres' surfaces lay on the anatomy in the dialog's three planes.
+
+| Measure | Copy on the tilted grid, relative to the conformed volume |
+| :--- | :--- |
+| Volume of the 32 structures | median difference +0.3%, median absolute difference 2.1%, largest +8.0% (right cerebellar white matter) |
+| White surface area | −3.3% left, −3.1% right |
+| Pial surface area | −4.4% left, −4.7% right |
+
+The copy is interpolated twice, onto the tilted grid and back to 1 mm, so it is smoother than a scan acquired on that grid would be. The comparison shows that a scan on another grid, in another axis order and data type, is placed and labelled; it does not say what a scan acquired at 1.2 mm would measure.
 
 ### Time and the surface fit on one laptop
 
-On a laptop with an integrated AMD GPU (RDNA 2 architecture), in Chromium 156 on Windows 11, 16 consecutive runs of the same scan took 53 to 64 s each from the file to the open anatomy: 8 to 10 s to read and segment, 36 to 46 s to fit the surfaces and about 6 s to build the files. All 16 fitted both hemispheres, and each gave the areas of the table above. Before each GPU submission was held to one dispatch, about one run in four on this laptop lost its graphics device during the right hemisphere's fit (`DXGI_ERROR_DEVICE_HUNG`) and opened with the cortex meshed from the labels. No other device was measured.
+On a laptop with an integrated AMD GPU (RDNA 2 architecture), in Chromium 156 on Windows 11, 16 consecutive runs of the same scan took 53 to 64 s each from the file to the open anatomy: 8 to 10 s to read and segment, 36 to 46 s to fit the surfaces and about 6 s to build the files. All 16 fitted both hemispheres, and each gave the areas of the table above. Before each GPU submission was held to one dispatch, about one run in four on this laptop lost its graphics device during the right hemisphere's fit (`DXGI_ERROR_DEVICE_HUNG`) and opened with the cortex meshed from the labels. Within one fit of 50 s, the alignment model ran for 5 s and the surface model for 22 s on the left hemisphere and 17 s on the right; creating each of the three sessions took 1 to 1.5 s, and the preprocessing under 1 s. No other device was measured.
 
 ### Brainchop's own evaluation
 
@@ -170,8 +182,9 @@ Brainchop's authors report, in the [`brainchop-core` README](https://github.com/
 | `topofit/preprocess.test.ts`, `topofit/topology.test.ts` | The 0.99-quantile rule, the 2 mm RAS sampling, each hemisphere's affine from its own 12 points and the crop equal the reference port's; the template grows to 245,762 vertices, closed at every level, with `deepsurfer`'s graph tables | pass |
 | `anatomy.test.ts` | A vertex takes the first parcel of its side from white to pial and reads the scan at mid-depth; no more than three parcels meet at a vertex | pass |
 | `files.test.ts` | The built anatomy loads through the viewer's model as a published one does, every region drawn where it lies; each volume is the one its record names | pass |
-| `view.test.ts`, `progress.test.ts` | Each plane shows the voxels its edge letters name; a surface draws one segment where a triangle crosses a plane; the progress figure runs once from 0 to 1 and never back | pass |
-| `user-scan.svelte.test.ts`, `ScanDialog.svelte.test.ts`, `statistics.svelte.test.ts` | Each stage runs once with its time; cancelling leaves nothing running; a failed fit and a missing WebGPU are said; the sheet shows only what was measured; the CSV holds every measurement | pass |
+| `view.test.ts`, `progress.test.ts` | Each plane shows the voxels its edge letters name; a surface draws one segment where a triangle crosses a plane; the progress figure runs once from 0 to 1 and never back; a step that says nothing counts evenly to 80% over its expected time, then ever more slowly, and never reads whole | pass |
+| `user-scan.svelte.test.ts`, `ScanDialog.svelte.test.ts`, `statistics.svelte.test.ts` | Each stage runs once with its time; cancelling leaves nothing running; a failed fit and a missing WebGPU are said; a file in another format is told what converts it; the sheet shows only what was measured and names the file; the CSV holds every measurement and is named after the file | pass |
+| `DataBar.svelte.test.ts` | The **Subject** list names the open file and says a cortex meshed from the labels; a dialog opened from the lists closes them | pass |
 | `web/build/brainchop-glue.test.ts` | The page's bundle carries Brainchop's glue without its Node-only top-level `await`, so the first visit keeps its size (BUILD-15) | pass |
 
 ## Limitations
@@ -197,9 +210,9 @@ Configuration
 : [`web/package.json`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/package.json) pins `@brainchop/core` 1.1.7 and `onnxruntime-web` 1.31.1. `SCAN_REGISTRATION_TOOLS` names the folder of the registration tools for a development server ([`web/build/scan-tools.ts`](https://github.com/JoshuaDuq/planumatlas/blob/main/web/build/scan-tools.ts)). The smoothing settings are `structures.smoothing` of [`config/model.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/config/model.yaml).
 
 Tests
-: `web/src/lib/core/user-scan/*.test.ts` and its `topofit/`, `fsaverage/` and `register/` folders, `web/src/lib/state/user-scan.svelte.test.ts`, `web/src/features/scan/ScanDialog.svelte.test.ts`, `web/src/features/statistics/statistics.svelte.test.ts`, `web/src/lib/core/panels/statistics.test.ts`, `web/build/brainchop-glue.test.ts`
+: `web/src/lib/core/user-scan/*.test.ts` and its `topofit/`, `fsaverage/` and `register/` folders, `web/src/lib/state/user-scan.svelte.test.ts`, `web/src/features/scan/ScanDialog.svelte.test.ts`, `web/src/features/statistics/statistics.svelte.test.ts`, `web/src/features/masthead/DataBar.svelte.test.ts`, `web/src/lib/core/panels/statistics.test.ts`, `web/build/brainchop-glue.test.ts`
 
 ```bash
 npm test --prefix web -- src/lib/core/user-scan build/brainchop-glue.test.ts
-npm run test:browser --prefix web -- src/features/scan src/features/statistics src/lib/state/user-scan.svelte.test.ts
+npm run test:browser --prefix web -- src/features/scan src/features/statistics src/features/masthead/DataBar.svelte.test.ts src/lib/state/user-scan.svelte.test.ts
 ```

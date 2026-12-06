@@ -107,6 +107,8 @@
     scanOutsideTested: boolean;
     /** How the cortex of the reader's scan was made, while it is the subject. */
     scanCortex: ScanStatistics['cortex'] | null;
+    /** The name of the file the reader opened, while their scan is the subject. */
+    scanFile: string | null;
   }
 
   let {
@@ -136,6 +138,7 @@
     onStatistics,
     scanOutsideTested,
     scanCortex,
+    scanFile,
   }: Props = $props();
 
   const uid = $props.id();
@@ -162,9 +165,11 @@
   const notes = $derived({
     subject:
       anatomy.id === SCAN_ANATOMY
-        ? scanCortex && scanCortex !== 'fitted'
-          ? `${scanCopy.note} ${scanCopy.cortex[scanCortex]}`
-          : scanCopy.note
+        ? [
+            // Which file is open, then what becomes of it.
+            scanFile ? `${scanFile} · ${scanCopy.note}` : scanCopy.note,
+            ...(scanCortex && scanCortex !== 'fitted' ? [scanCopy.cortex[scanCortex]] : []),
+          ].join(' ')
         : anatomy.individual === false
           ? templateCopy(lang).subjectNote
           : typeof anatomy.individual === 'boolean'

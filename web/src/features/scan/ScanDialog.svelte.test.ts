@@ -3,6 +3,7 @@
 import { beforeEach, describe, expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
+import { MapFileError } from '../../lib/core/user-map/map-file-error.ts';
 import { ScanError } from '../../lib/core/user-scan/scan-error.ts';
 import type { ScanProgress, ScanStage } from '../../lib/core/user-scan/scan.ts';
 import { VIEW_SIZE, type Planes } from '../../lib/core/user-scan/view.ts';
@@ -29,7 +30,7 @@ function working(progress: ScanProgress, change: Partial<ScanWork> = {}): ScanWo
     took: { reading: 0.6, segmenting: 9.4 },
     stageSeconds: 12.2,
     elapsed: 83,
-    input: { shape: [176, 256, 256], voxel_mm: [1, 1, 1.2] },
+    input: { file: 'sub-01_T1w.nii.gz', shape: [176, 256, 256], voxel_mm: [1, 1, 1.2] },
     fitFailed: false,
     view: { t1: null, labels: null, surfaces: {} },
     ...change,
@@ -270,6 +271,24 @@ describe('Scan dialog', () => {
     await expect.poll(() => dialog().open).toBe(false);
     await expect.poll(() => counts.dismissed).toBe(1);
     expect(scan.state.status).toBe('idle');
+  });
+
+  test('a file in another format is told what converts it to NIfTI', async () => {
+    const { scan } = store({
+      status: 'error',
+      error: new MapFileError('notNifti'),
+      name: 'IM-0001.dcm',
+    });
+    render(Fixture, { lang: 'en', scan });
+    await open();
+    await expect
+      .element(page.getByRole('alert'))
+      .toHaveTextContent(
+        'IM-0001.dcm could not be opened. This file is not a NIfTI image. dcm2niix converts a DICOM series to NIfTI, and mri_convert a FreeSurfer .mgz.',
+      );
+    // A NIfTI file that fails for another reason is not told to convert.
+    scan.state = { status: 'error', error: new MapFileError('nifti2'), name: 'T1.nii' };
+    await expect.element(page.getByRole('alert')).not.toHaveTextContent('dcm2niix');
   });
 
   test('closing it leaves a scan running', async () => {

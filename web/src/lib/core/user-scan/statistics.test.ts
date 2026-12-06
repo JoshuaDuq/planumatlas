@@ -6,6 +6,7 @@ import {
   fitOutsideTested,
   lowerAgreement,
   statisticsCsv,
+  statisticsCsvName,
   voxelSizes,
   type ScanStatistics,
 } from './statistics.ts';
@@ -115,6 +116,16 @@ describe('statisticsCsv', () => {
       'volume,aseg,left,Left Thalamus,7412,mm3',
       '',
     ]);
+  });
+});
+
+describe('statisticsCsvName', () => {
+  it('names the CSV after the scan’s file, without its NIfTI extension', () => {
+    expect(statisticsCsvName('sub-01_T1w.nii.gz')).toBe('sub-01_T1w-planum-statistics.csv');
+    expect(statisticsCsvName('Sujet été 2.NII')).toBe('Sujet_été_2-planum-statistics.csv');
+    // No name a file system would refuse, and none that is empty.
+    expect(statisticsCsvName('a/b:c?.nii')).toBe('a_b_c_-planum-statistics.csv');
+    expect(statisticsCsvName('.nii.gz')).toBe('scan-planum-statistics.csv');
   });
 });
 

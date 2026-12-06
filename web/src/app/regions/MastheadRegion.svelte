@@ -184,6 +184,8 @@
     ]).then(([dialog, bytes]) => {
       Statistics = dialog;
       statistics = JSON.parse(new TextDecoder().decode(bytes)) as ScanStatistics;
+      // The lists close as focus leaves them; a browser that does not focus a clicked button never says so.
+      dataBar?.close();
       statisticsOpen = true;
     });
   }
@@ -201,6 +203,7 @@
       ScanDialog ?? import('../../features/scan/ScanDialog.svelte').then((m) => m.default),
     ).then((dialog) => {
       ScanDialog = dialog;
+      dataBar?.close();
       scanOpen = true;
     });
   }
@@ -444,6 +447,7 @@
         onStatistics={openStatistics}
         scanOutsideTested={model.manifest.scan_statistics?.outside_tested ?? false}
         scanCortex={model.manifest.scan_statistics?.cortex ?? null}
+        scanFile={model.manifest.scan_statistics?.input_file ?? null}
         {touring}
         onPanel={(right, immediate) => (dataPanel = { right, immediate })}
       />

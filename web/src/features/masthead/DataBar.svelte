@@ -84,6 +84,8 @@
     scanOutsideTested: boolean;
     /** How the cortex of the reader's scan was made, while it is the subject. */
     scanCortex: ScanStatistics['cortex'] | null;
+    /** The name of the file the reader opened, while their scan is the subject. */
+    scanFile: string | null;
     /**
      * The guided tour runs: a reload would end it, so the Subject list waits for it, and a press on
      * its card leaves the lists open.
@@ -123,6 +125,7 @@
     onStatistics,
     scanOutsideTested,
     scanCortex,
+    scanFile,
     touring = false,
     onPanel,
   }: Props = $props();
@@ -248,6 +251,11 @@
   /** The summary, for a dialog opened from the lists to hand focus to once they have closed. */
   export function summaryButton(): HTMLElement | null {
     return toggle ?? null;
+  }
+  /** Closes the lists at once, as a dialog opened from them takes the page. */
+  export function close() {
+    instant = keyed = true;
+    open = false;
   }
   let summaryNode = $state<HTMLSpanElement>();
 
@@ -523,6 +531,7 @@
         {onStatistics}
         {scanOutsideTested}
         {scanCortex}
+        {scanFile}
       />
     {:else if open}
       <p class="data-loading" role="status">{copy.loading}</p>

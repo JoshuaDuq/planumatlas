@@ -111,7 +111,7 @@ function abortable<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
  * worker and GPU device are released once it has segmented, and every worker once `signal` aborts.
  */
 export async function buildScan(
-  file: Blob,
+  file: File,
   companions: Omit<ScanCompanions, 'segmentation' | 'segmentationSeconds'>,
   listener: ScanListener,
   signal: AbortSignal,
@@ -123,7 +123,10 @@ export async function buildScan(
   const worker = scanWorker(listener);
   try {
     const copy = buffer.slice(0);
-    const read = await abortable(worker.ask({ kind: 'read', scan: copy }, [copy]), signal);
+    const read = await abortable(
+      worker.ask({ kind: 'read', file: file.name, scan: copy }, [copy]),
+      signal,
+    );
     if (read.kind !== 'read') throw new Error('The scan worker did not read the scan');
     listener.onRead({ input: read.input, fits: read.fits });
     onProgress({ stage: 'segmenting', fraction: 0 });

@@ -16,7 +16,7 @@ const regions: Region[] = [
 ];
 const unregistered: ScanStatistics = {
   schema_version: 1,
-  input: { shape: [176, 256, 256], voxel_mm: [1, 1, 1.2] },
+  input: { file: 'sub-01_T1w.nii.gz', shape: [176, 256, 256], voxel_mm: [1, 1, 1.2] },
   cortex: 'no-webgpu',
   seconds: { segmentation: 31.6, surfaces: null, registration: null, building: 4.2 },
   surfaces: null,
@@ -68,6 +68,7 @@ describe('the Statistics sheet', () => {
 
   it('reads the input and leaves out the stages, surfaces, areas and checks that did not run', () => {
     const en = sheet(unregistered);
+    expect(en.file).toBe('sub-01_T1w.nii.gz');
     // No break inside the shape or the voxel size.
     const x = ' × ';
     expect(en.input).toBe(`176${x}256${x}256 voxels of 1${x}1${x}1.2${NNBSP}mm`);

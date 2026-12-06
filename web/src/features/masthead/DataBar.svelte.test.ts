@@ -53,6 +53,7 @@ function barProps(overrides: Record<string, unknown> = {}) {
     scan: { state: { status: 'idle' } },
     scanOutsideTested: false,
     scanCortex: null,
+    scanFile: null,
     ...overrides,
   };
   return props;
@@ -633,6 +634,20 @@ describe('DataBar lists', () => {
     expect(node.dataset.short).toBe(arranged);
   });
 
+  test('a dialog opened from the lists closes them, even where the click moved no focus', async () => {
+    const calls: string[] = [];
+    await render(Fixture, { bar: barProps(), calls, dialogs: true });
+    await settle();
+    el(summary()).click();
+    await expect.poll(() => el(summary()).getAttribute('aria-expanded')).toBe('true');
+    const opener = page.getByRole('button', { name: 'Open your scan…' });
+    await expect.element(opener).toBeVisible();
+    // A scripted click focuses nothing, as a click on a button in Safari.
+    el(opener).click();
+    expect(calls).toContain('scan');
+    await expect.poll(() => el(summary()).getAttribute('aria-expanded')).toBe('false');
+  });
+
   test('while the reader’s scan is the subject, Statistics… opens its sheet', async () => {
     const calls: string[] = [];
     const yours = { ...anatomy('your-scan'), display_name: 'Your scan' };
@@ -671,6 +686,12 @@ describe('DataBar lists', () => {
     await expect
       .poll(() => note('Subject'))
       .toMatch(/Its cortex is meshed from the labels: this browser has no WebGPU\.$/);
+    // Which file is open comes first.
+    props.scanCortex = 'fitted';
+    props.scanFile = 'sub-01_T1w.nii.gz';
+    await expect
+      .poll(() => note('Subject'))
+      .toBe('sub-01_T1w.nii.gz · Gone when the page reloads. Links do not carry it.');
   });
 
   test('while the reader’s scan is the subject, an atlas the test scans failed says so in its note', async () => {

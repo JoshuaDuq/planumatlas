@@ -10,7 +10,7 @@
   import * as scanWords from '../../lib/core/i18n/areas/scan.ts';
   import { decimal, percent, withUnit } from '../../lib/core/format.ts';
   import { statisticsCopy } from '../../lib/core/panels/statistics.ts';
-  import { mapFileReason } from '../../lib/core/user-map/map-file-error.ts';
+  import { MapFileError, mapFileReason } from '../../lib/core/user-map/map-file-error.ts';
   import { MINDSNAP_CODES, isCortex, regionId } from '../../lib/core/user-scan/mindsnap.ts';
   import { ScanError } from '../../lib/core/user-scan/scan-error.ts';
   import type { ScanStage } from '../../lib/core/user-scan/scan.ts';
@@ -110,6 +110,9 @@
     error instanceof ScanError
       ? words.reasons[error.code]
       : mapFileReason(t(lang, 'overlay'), t(lang, 'errors'), error);
+  /** A file in another format, which a converter turns into NIfTI. */
+  const converts = (error: unknown) =>
+    error instanceof MapFileError && (error.code === 'notNifti' || error.code === 'magic');
 
   const TIMES = ' × ';
   const grid = $derived(
@@ -357,6 +360,7 @@
       <p class="scan-error" role="alert">
         <strong>{copy.failed(current.name)}</strong>
         {reason(current.error)}
+        {#if converts(current.error)}{copy.convert}{/if}
       </p>
     {/if}
     <input
@@ -518,7 +522,9 @@
     .scan-view {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      padding: var(--space-1) var(--space-1) var(--space-2);
+      /* Apart, so that one plane's edge letter is not read with its neighbour's. */
+      column-gap: var(--space-4);
+      padding: var(--space-1) var(--space-2) var(--space-2);
       border-radius: var(--radius-control);
       background: var(--scene-background);
       color: var(--overlay-ink-muted);
@@ -728,6 +734,11 @@
       }
     }
     @media (max-width: 520px) {
+      /* A narrow sheet gives the width to the slices. */
+      .scan-view {
+        column-gap: var(--space-2);
+        padding-inline: var(--space-1);
+      }
       .scan-facts {
         grid-template-columns: minmax(0, 1fr);
         gap: 0;

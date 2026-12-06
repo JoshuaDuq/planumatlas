@@ -102,6 +102,8 @@ export const en = {
       'You can close this window. Processing continues, and the scan opens when it is ready.',
     // Before the reason, when a file could not be opened.
     failed: (name: string) => `${name} could not be opened.`,
+    // After the reason, for a file that is not NIfTI.
+    convert: 'dcm2niix converts a DICOM series to NIfTI, and mri_convert a FreeSurfer .mgz.',
   },
   // The provenance sheet's note on the subject, with its cortical atlases' short names as a list.
   provenance: (atlases: string) =>
@@ -202,6 +204,8 @@ export const fr: typeof en = {
     continues:
       'Vous pouvez fermer cette fenêtre. Le traitement continue, et l’IRM s’ouvre dès qu’elle est prête.',
     failed: (name: string) => `${name} n’a pas pu être ouvert.`,
+    convert:
+      'dcm2niix convertit une série DICOM en NIfTI, et mri_convert un fichier .mgz de FreeSurfer.',
   },
   provenance: (atlases: string) =>
     `Votre IRM T1, segmentée dans ce navigateur : les étiquettes de Brainchop MindSnap, vérifiées sur une seule IRM de recherche, colorent ses surfaces et ses coupes. Pas pour le diagnostic. Elle porte ${atlases}, avec les structures sous-corticales de FreeSurfer ; les faisceaux sont ceux d’un autre sujet.`,

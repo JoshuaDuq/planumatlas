@@ -31,6 +31,8 @@ export interface StatisticsSheet {
   surfaces: StatisticsTable | null;
   /** The pial areas of the atlas on screen's regions, where TopoFit fitted the cortex. */
   regions: { title: string; table: StatisticsTable } | null;
+  /** The name of the file the reader opened, then its grid. */
+  file: string;
   input: string;
   /** How the cortex was made, and whether that is other than TopoFit's fit. */
   cortex: { text: string; meshed: boolean };
@@ -162,6 +164,7 @@ export function statisticsSheet({
         ]),
       },
     },
+    file: input.file,
     input: copy.inputValue(
       input.shape.join(TIMES),
       withUnit(

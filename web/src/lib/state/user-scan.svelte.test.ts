@@ -60,9 +60,16 @@ test('a scan runs its stages once, each with its time, and opens when it is buil
   await expect(store.read(file())).rejects.toThrow('already being segmented');
 
   // The worker says what the file is and whether this device fits surfaces.
-  on().onRead({ input: { shape: [176, 256, 256], voxel_mm: [1, 1, 1.2] }, fits: true });
+  on().onRead({
+    input: { file: 'sub-01_T1w.nii.gz', shape: [176, 256, 256], voxel_mm: [1, 1, 1.2] },
+    fits: true,
+  });
   expect(work().stages).toEqual(['reading', 'segmenting', 'fitting', 'building']);
-  expect(work().input).toEqual({ shape: [176, 256, 256], voxel_mm: [1, 1, 1.2] });
+  expect(work().input).toEqual({
+    file: 'sub-01_T1w.nii.gz',
+    shape: [176, 256, 256],
+    voxel_mm: [1, 1, 1.2],
+  });
   vi.advanceTimersByTime(2000);
   on().onProgress({ stage: 'segmenting', fraction: 0 });
   expect(work().took.reading).toBeCloseTo(2, 3);
@@ -94,7 +101,7 @@ test('the figure never falls, even when the worker finds no WebGPU where the pag
   const reading = store.read(file());
   on().onProgress({ stage: 'segmenting', fraction: 0.5 });
   const before = work().share;
-  on().onRead({ input: { shape: [1, 1, 1], voxel_mm: [1, 1, 1] }, fits: false });
+  on().onRead({ input: { file: 'scan.nii', shape: [1, 1, 1], voxel_mm: [1, 1, 1] }, fits: false });
   expect(work().stages).toEqual(['reading', 'segmenting', 'building']);
   expect(work().share).toBeGreaterThanOrEqual(before);
   on().onProgress({ stage: 'segmenting', fraction: 0.4 });
@@ -167,7 +174,7 @@ test('a stage the scan does not run stops it, rather than leaving it waiting', a
   const error = vi.spyOn(console, 'error').mockImplementation(() => {});
   const { store, on, settle } = setup();
   const reading = store.read(file());
-  on().onRead({ input: { shape: [1, 1, 1], voxel_mm: [1, 1, 1] }, fits: false });
+  on().onRead({ input: { file: 'scan.nii', shape: [1, 1, 1], voxel_mm: [1, 1, 1] }, fits: false });
   // open.ts turns a listener that throws into the build's failure.
   let thrown: unknown;
   try {

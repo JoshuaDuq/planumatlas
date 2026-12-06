@@ -3467,6 +3467,7 @@
   "downloadCsv": "Télécharger le CSV",
   "csvDownloaded": "Statistiques téléchargées en CSV",
   "fit": "Ajustement",
+  "file": "Fichier",
   "input": "Entrée",
   "inputValue": [
    "[\"Alpha\",\"\"] → \"Alpha voxels de \"",
@@ -3596,7 +3597,8 @@
    "failed": [
     "[\"Alpha\"] → \"Alpha n’a pas pu être ouvert.\"",
     "[\"\"] → \" n’a pas pu être ouvert.\""
-   ]
+   ],
+   "convert": "dcm2niix convertit une série DICOM en NIfTI, et mri_convert un fichier .mgz de FreeSurfer."
   },
   "provenance": [
    "[\"Alpha\"] → \"Votre IRM T1, segmentée dans ce navigateur<NNBSP>: les étiquettes de Brainchop MindSnap, vérifiées sur une seule IRM de recherche, colorent ses surfaces et ses coupes. Pas pour le diagnostic. Elle porte Alpha, avec les structures sous-corticales de FreeSurfer<NNBSP>; les faisceaux sont ceux d’un autre sujet.\"",

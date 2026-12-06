@@ -12,7 +12,11 @@
     statisticsSheet,
     type StatisticsTable,
   } from '../../lib/core/panels/statistics.ts';
-  import { statisticsCsv, type ScanStatistics } from '../../lib/core/user-scan/statistics.ts';
+  import {
+    statisticsCsv,
+    statisticsCsvName,
+    type ScanStatistics,
+  } from '../../lib/core/user-scan/statistics.ts';
   import { announce } from '../../lib/ui/announcer.svelte.ts';
   import Dialog from '../../lib/ui/Dialog.svelte';
   import { downloadText } from '../../lib/ui/download.ts';
@@ -48,7 +52,7 @@
   function save() {
     downloadText(
       statisticsCsv(regions, statistics),
-      'planum-your-scan-statistics.csv',
+      statisticsCsvName(statistics.input.file),
       'text/csv;charset=utf-8',
     );
     announce(copy.csvDownloaded);
@@ -98,6 +102,8 @@
   <section aria-labelledby="{uid}-fit">
     <h3 id="{uid}-fit" class="statistics-heading">{copy.fit}</h3>
     <dl class="statistics-facts">
+      <dt>{copy.file}</dt>
+      <dd class="statistics-file">{sheet.file}</dd>
       <dt>{copy.input}</dt>
       <dd>{sheet.input}</dd>
       <dt>{copy.cortex}</dt>
@@ -233,6 +239,9 @@
     }
     .statistics-facts dd {
       margin: 0;
+    }
+    .statistics-file {
+      overflow-wrap: anywhere;
     }
     .statistics-actions {
       margin-top: var(--space-3);
