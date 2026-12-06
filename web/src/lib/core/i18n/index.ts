@@ -1,5 +1,7 @@
 /** Bilingual UI strings (English and French) for Planum, one file per area under areas/. */
 import type { Language } from '../../types/index.ts';
+import { SCAN_ANATOMY } from '../assets/local-anatomy.ts';
+import type * as scanArea from './areas/scan.ts';
 import type * as templateArea from './areas/template.ts';
 import * as agreement from './areas/agreement.ts';
 import * as app from './areas/app.ts';
@@ -157,16 +159,36 @@ export function t<A extends Area>(lang: string, area: A): (typeof TRANSLATIONS.e
 }
 
 let template: typeof templateArea | null = null;
+let scan: typeof scanArea | null = null;
+let scanOpen = false;
 
-/** The MNI template's own wording, fetched only when that brain is opened (BUILD-15). */
-export async function loadTemplateCopy(): Promise<void> {
-  template ??= await import('./areas/template.ts');
+/**
+ * The wording of a brain other than the default, fetched only when that brain is opened (BUILD-15):
+ * the MNI template's or the reader's scan's.
+ */
+export async function loadTemplateCopy(anatomy: string): Promise<void> {
+  scanOpen = anatomy === SCAN_ANATOMY;
+  if (scanOpen) scan ??= await import('./areas/scan.ts');
+  else template ??= await import('./areas/template.ts');
+}
+
+/** The reader's scan's wording; throws until `loadTemplateCopy` has opened it. */
+export function scanCopy(lang: string): typeof scanArea.en {
+  if (!scan) throw new Error('The scan wording is not loaded.');
+  return lang === 'fr' ? scan.fr : scan.en;
 }
 
 /** The template's wording; throws until `loadTemplateCopy` has run. */
 export function templateCopy(lang: string): typeof templateArea.en {
   if (!template) throw new Error('The template wording is not loaded.');
   return lang === 'fr' ? template.fr : template.en;
+}
+
+/** What the open brain lacks that the default has, in its own wording (`loadTemplateCopy`). */
+export function elsewhereCopy(
+  lang: string,
+): Pick<typeof templateArea.en, 'deficitsElsewhere' | 'circuitsElsewhere' | 'tractElsewhere'> {
+  return scanOpen ? scanCopy(lang) : templateCopy(lang);
 }
 
 /** Masthead atlas switch: a short name. The full title stays on the button’s title. */

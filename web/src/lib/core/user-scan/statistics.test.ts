@@ -1,0 +1,144 @@
+import { describe, expect, it } from 'vitest';
+import type { Region } from '../../types/index.ts';
+import reference from './statistics-reference.json';
+import {
+  countFolds,
+  fitOutsideTested,
+  lowerAgreement,
+  statisticsCsv,
+  voxelSizes,
+  type ScanStatistics,
+} from './statistics.ts';
+
+// An octahedron about the origin, its eight faces wound outward.
+const OCTAHEDRON = Float32Array.of(1, 0, 0, -1, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 1, 0, 0, -1);
+const FACES = Uint32Array.of(
+  0,
+  2,
+  4,
+  2,
+  1,
+  4,
+  1,
+  3,
+  4,
+  3,
+  0,
+  4,
+  2,
+  0,
+  5,
+  1,
+  2,
+  5,
+  3,
+  1,
+  5,
+  0,
+  3,
+  5,
+);
+
+describe('countFolds', () => {
+  it('counts the triangles that face inward', () => {
+    expect(countFolds(OCTAHEDRON, FACES)).toBe(0);
+    const folded = FACES.slice();
+    folded.set([2, 0, 4], 0);
+    expect(countFolds(OCTAHEDRON, folded)).toBe(1);
+    expect(countFolds(OCTAHEDRON, FACES.slice().reverse())).toBe(8);
+  });
+});
+
+describe('voxelSizes', () => {
+  it('reads each axis’s size from its column, whatever the rotation', () => {
+    // Columns of 0.8, 1 and 1.2 mm, the first two turned 90° about z.
+    const turned = [
+      [0, -1, 0, 0],
+      [0.8, 0, 0, 0],
+      [0, 0, 1.2, 0],
+      [0, 0, 0, 1],
+    ];
+    expect(voxelSizes(turned)).toEqual([0.8, 1, 1.2]);
+  });
+});
+
+describe('statisticsCsv', () => {
+  const statistics = {
+    surfaces: {
+      left: { white_mm2: 80_000.126, pial_mm2: 190_000, vertices: 245_762 },
+      right: { white_mm2: 81_000, pial_mm2: 191_000.5, vertices: 245_762 },
+    },
+  } as ScanStatistics;
+  const regions = [
+    {
+      id: 'a',
+      label: 'Left Thalamus',
+      hemisphere: 'left',
+      kind: 'structure',
+      atlas: 'aseg',
+      segmentation_volume_mm3: 7_412,
+    },
+    {
+      id: 'b',
+      label: 'V1, primary "visual"',
+      hemisphere: 'right',
+      kind: 'cortex',
+      atlas: 'hcp-mmp',
+      surface_area_mm2: 1_234.567,
+    },
+    {
+      id: 'c',
+      label: 'Unknown · left',
+      hemisphere: 'left',
+      kind: 'non-region',
+      atlas: 'desikan',
+      surface_area_mm2: 9,
+    },
+  ] as Region[];
+
+  it('lists each structure’s volume, each hemisphere’s surfaces, then each region’s pial area', () => {
+    expect(statisticsCsv(regions, statistics).split('\n')).toEqual([
+      'measure,atlas,hemisphere,region,value,unit',
+      'volume,aseg,left,Left Thalamus,7412,mm3',
+      'white surface area,,left,,80000.13,mm2',
+      'pial surface area,,left,,190000,mm2',
+      'white surface area,,right,,81000,mm2',
+      'pial surface area,,right,,191000.5,mm2',
+      'pial surface area,hcp-mmp,right,"V1, primary ""visual""",1234.57,mm2',
+      '',
+    ]);
+  });
+
+  it('lists volumes alone where no surfaces were fitted', () => {
+    expect(statisticsCsv(regions, { surfaces: null } as ScanStatistics).split('\n')).toEqual([
+      'measure,atlas,hemisphere,region,value,unit',
+      'volume,aseg,left,Left Thalamus,7412,mm3',
+      '',
+    ]);
+  });
+});
+
+describe('lowerAgreement', () => {
+  it('gives the test scans’ Dice of an atlas the gate failed, and nothing for one it passed or never tested', () => {
+    expect(lowerAgreement('hcp-mmp')).toEqual(reference.agreement['hcp-mmp']);
+    expect(lowerAgreement('destrieux')).toBeNull();
+    expect(lowerAgreement('yeo17')).toBeNull();
+  });
+});
+
+describe('fitOutsideTested', () => {
+  const highest = Math.max(...reference.registration.distance_error_percent.right);
+  const check = (distance_error_percent: number, folds = 0) => ({
+    left: { distance_error_percent: 18, folds: 0 },
+    right: { distance_error_percent, folds },
+  });
+
+  it('flags a distance error above the test scans’ highest as the sheet rounds it', () => {
+    expect(fitOutsideTested(check(highest + 0.04))).toBe(false);
+    expect(fitOutsideTested(check(highest + 0.1))).toBe(true);
+  });
+
+  it('flags a fold the test scans did not leave', () => {
+    expect(fitOutsideTested(check(18, 1))).toBe(true);
+  });
+});

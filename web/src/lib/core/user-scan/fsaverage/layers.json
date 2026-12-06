@@ -1,0 +1,5 @@
+{
+  "vertices": 163842,
+  "atlases": ["desikan", "destrieux", "hcp-mmp", "julich", "schaefer"],
+  "hemispheres": ["lh", "rh"]
+}

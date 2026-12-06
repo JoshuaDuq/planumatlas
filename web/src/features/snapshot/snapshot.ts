@@ -620,7 +620,7 @@ export function snapshotPlan(
   if (!rect) throw new Error('The stage has not been laid out yet.');
   const { lang, reference } = subject;
   const caption = snapshotCaption(lang, {
-    subject: subjectName(subject.anatomy),
+    subject: subjectName(subject.anatomy, lang),
     atlas: subject.atlas,
     surfaceColor: subject.surfaceColor,
     detail: subject.offersDetail ? subject.detail : null,

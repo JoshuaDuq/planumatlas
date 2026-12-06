@@ -4,6 +4,7 @@ import { readRepoJson } from '../../../../test/repo.ts';
 import type { Manifest } from '../../types/index.ts';
 import type { NeuropsychDomains } from '../catalog/neuropsych-domains.ts';
 import { loadTemplateCopy } from '../i18n/index.ts';
+import { SCAN_ANATOMY } from '../assets/local-anatomy.ts';
 import { methodsHref, oneBrainHref } from '../methods.ts';
 import {
   checkedParcels,
@@ -77,6 +78,24 @@ test('absent fields leave no empty rows and invent nothing', () => {
     ['Sujet'],
   );
   assert.equal(rows[0].items[0].note, null, 'no kind is claimed without the individual flag');
+});
+
+test('the reader’s scan names the cortical atlases its own manifest carries', async () => {
+  await loadTemplateCopy(SCAN_ANATOMY);
+  const note = (ids: string[], lang: 'en' | 'fr') =>
+    provenanceRows(
+      {
+        anatomy: { id: SCAN_ANATOMY, display_name: 'Your scan' },
+        atlases: ids.map((id) => ({ id })),
+      } as never,
+      { lang },
+    )[0]!.items[0]!.note;
+  assert.match(note(['desikan'], 'en')!, /It carries Desikan-Killiany, with FreeSurfer/);
+  assert.match(
+    note(['destrieux', 'hcp-mmp', 'desikan'], 'en')!,
+    /It carries Destrieux, HCP-MMP, and Desikan-Killiany, with/,
+  );
+  assert.match(note(['hcp-mmp', 'julich'], 'fr')!, /Elle porte HCP-MMP et Julich-Brain, avec/);
 });
 
 test('labels are translated; the data is not', () => {
@@ -422,7 +441,7 @@ test('PROV-25 registered maps lead with the landing benchmark and its rule, then
 });
 
 test('PROV-26 the MNI template says what it is, and its own space is no registered map', async () => {
-  await loadTemplateCopy();
+  await loadTemplateCopy('mni152');
   const template = readRepoJson<Manifest>('public/models/mni152/manifest.json');
   const rows = provenanceRows(template, { lang: 'en' });
   const subject = rows.find(({ label }) => label === 'Subject')!;

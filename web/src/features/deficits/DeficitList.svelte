@@ -6,7 +6,7 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte';
   import { bridgeText, type Elsewhere } from '../../lib/core/elsewhere.ts';
-  import { t, templateCopy } from '../../lib/core/i18n/index.ts';
+  import { elsewhereCopy, t } from '../../lib/core/i18n/index.ts';
   import { deficitsForRegion } from '../../lib/core/panels/clinical.ts';
   import { paintKind } from '../../lib/core/state/paint.ts';
   import { registerCurrentItem } from '../../lib/core/workspace.ts';
@@ -246,7 +246,7 @@
       <p class="scope-note">
         {text.coverage.replace('{count}', String(clinical.search('', lang).length))}{clinical
           .unavailable.length
-          ? `. ${templateCopy(lang).deficitsElsewhere(clinical.unavailable.length)}`
+          ? `. ${elsewhereCopy(lang).deficitsElsewhere(clinical.unavailable.length)}`
           : ''}
       </p>
       <AboutData place="deficits" {lang} host="list" />

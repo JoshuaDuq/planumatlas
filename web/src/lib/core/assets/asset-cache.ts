@@ -1,3 +1,4 @@
+import { localFile } from './local-anatomy.ts';
 import { AssetError, fetchPublished, publishedRecord, versionOf } from './published-assets.ts';
 
 /**
@@ -164,6 +165,12 @@ export function fetchAsset(
   }: { onProgress?: ProgressListener | undefined; priority?: RequestPriority | undefined } = {},
 ): Promise<ArrayBuffer> {
   const key = new URL(url, globalThis.location?.href).href;
+  // The reader's own anatomy is in memory; each caller gets a copy it may transfer.
+  const local = localFile(key);
+  if (local) {
+    onProgress?.({ loaded: local.byteLength, total: local.byteLength });
+    return Promise.resolve(local.slice(0));
+  }
   const existing = inflight.get(key);
   if (existing) {
     if (onProgress) existing.listeners.push(onProgress);

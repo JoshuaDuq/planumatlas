@@ -17,6 +17,7 @@
     | 'onAnatomy'
     | 'onBorders'
     | 'onPanel'
+    | 'onStatistics'
     | 'settingsOpen'
   >;
 
@@ -90,6 +91,7 @@
       onAnatomy={(id) => command(`anatomy:${id}`)}
       onBorders={(atlas) => command(`borders:${atlas}`)}
       onPanel={(right, immediate) => panels.push([right, immediate])}
+      onStatistics={() => calls.push('statistics')}
     />
   {/snippet}
 </Masthead>

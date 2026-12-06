@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+import { resample, toBytes, WHITE_MATTER_BYTE } from './conform.ts';
+import type { Dims } from './mesh.ts';
+
+const DIMS: Dims = [4, 4, 4];
+const IDENTITY = [
+  [1, 0, 0, 0],
+  [0, 1, 0, 0],
+  [0, 0, 1, 0],
+  [0, 0, 0, 1],
+];
+// A field linear in each axis, which trilinear interpolation reproduces exactly between voxels.
+const field = (x: number, y: number, z: number) => 1 + x + 10 * y + 100 * z;
+const source = Float32Array.from({ length: 64 }, (_, n) => field(n % 4, (n >> 2) % 4, n >> 4));
+const value = (data: Float32Array, i: number, j: number, k: number) => data[i + 4 * (j + 4 * k)];
+
+describe('resample', () => {
+  it('samples the source at each target voxel centre, in world millimetres', () => {
+    const shifted = [
+      [1, 0, 0, 0.5],
+      [0, 1, 0, 0.25],
+      [0, 0, 1, 0],
+      [0, 0, 0, 1],
+    ];
+    const out = resample(
+      source,
+      { dims: DIMS, voxelToWorld: IDENTITY },
+      { dims: DIMS, voxelToWorld: shifted },
+    );
+    expect(value(out, 1, 1, 2)).toBeCloseTo(field(1.5, 1.25, 2), 4);
+    // A corner beyond the source weighs as 0, as scipy's mode='constant' does.
+    expect(value(out, 3, 1, 2)).toBeCloseTo(field(3, 1.25, 2) * 0.5, 4);
+  });
+
+  it('follows each grid’s orientation: a flipped, permuted target reads the mirrored voxel', () => {
+    // Target i runs down source x, j along source z, k along source y.
+    const lia = [
+      [-1, 0, 0, 3],
+      [0, 0, 1, 0],
+      [0, 1, 0, 0],
+      [0, 0, 0, 1],
+    ];
+    const out = resample(
+      source,
+      { dims: DIMS, voxelToWorld: IDENTITY },
+      { dims: DIMS, voxelToWorld: lia },
+    );
+    expect(value(out, 0, 1, 2)).toBe(field(3, 2, 1));
+    expect(value(out, 3, 0, 3)).toBe(field(0, 3, 0));
+  });
+});
+
+describe('toBytes', () => {
+  it('scales the white voxels’ median to the white-matter byte, clipping and zeroing the rest', () => {
+    const values = Float32Array.of(100, 200, 300, 2000, -5, Number.NaN, 150);
+    const white = (voxel: number) => voxel < 3 || voxel === 4;
+    expect([...toBytes(values, white)]).toEqual([
+      WHITE_MATTER_BYTE / 2,
+      WHITE_MATTER_BYTE,
+      (WHITE_MATTER_BYTE * 3) / 2,
+      255,
+      0,
+      0,
+      Math.round((WHITE_MATTER_BYTE * 3) / 4),
+    ]);
+  });
+});

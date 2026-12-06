@@ -92,7 +92,8 @@ test('every area file is composed into both languages, once', () => {
   // Loaded on demand: the template's wording with that brain (`loadTemplateCopy`), the tour's with the
   // tour, the Linked MRI's and its serial sections' with the Linked MRI, About this data's when one opens,
   // the network matrix's with its dialog, the body map and language network panels' with the panel, a coordinate's Julich-Brain
-  // probabilities' with the coordinate report.
+  // probabilities' with the coordinate report, the Statistics sheet's with the sheet, the scan's with the data lists and
+  // the scan.
   const files = Object.keys(import.meta.glob('./areas/*.ts'))
     .map((path) => path.replace(/^\.\/areas\/(.*)\.ts$/, '$1'))
     .filter(
@@ -107,6 +108,8 @@ test('every area file is composed into both languages, once', () => {
           'bodyMapPanel',
           'languageNetworkPanel',
           'julichProbabilities',
+          'statistics',
+          'scan',
         ].includes(area),
     )
     .sort();

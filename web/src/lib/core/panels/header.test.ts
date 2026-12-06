@@ -12,13 +12,13 @@ import {
 } from './header.ts';
 
 test('subject names keep the dataset with the subject, without quotation marks', () => {
-  assert.equal(subjectName({ id: 'snail', display_name: 'SNAIL “subj_1”' }), 'SNAIL subj_1');
+  assert.equal(subjectName({ id: 'snail', display_name: 'SNAIL “subj_1”' }, 'en'), 'SNAIL subj_1');
   assert.equal(
-    subjectName({ id: 'aomic', display_name: 'AOMIC-PIOP1 “sub-0022”' }),
+    subjectName({ id: 'aomic', display_name: 'AOMIC-PIOP1 “sub-0022”' }, 'en'),
     'AOMIC-PIOP1 sub-0022',
   );
-  assert.equal(subjectName({ id: 'x', subject: 'x' }), 'x');
-  assert.equal(subjectName({ id: 'y' }), 'y');
+  assert.equal(subjectName({ id: 'x', subject: 'x' }, 'en'), 'x');
+  assert.equal(subjectName({ id: 'y' }, 'en'), 'y');
 });
 
 test('the data summary names available choices, or the tract reference alone', () => {
@@ -77,6 +77,19 @@ test('the status bar keeps the not-clinical statement in every state', () => {
   }
 });
 
+test('the reader’s scan is named and described in the reader’s language, whatever its manifest says', () => {
+  const scan = { id: 'your-scan', display_name: 'Your scan', individual: true };
+  assert.equal(subjectName(scan, 'fr'), 'Votre IRM');
+  assert.equal(
+    colophonParts('en', { anatomy: scan }).description,
+    'Your scan · segmented in this browser; not for diagnosis',
+  );
+  assert.equal(
+    colophonParts('fr', { anatomy: scan }).description,
+    'Votre IRM · segmentée dans ce navigateur\u202f; pas pour le diagnostic',
+  );
+});
+
 test('Colour groups appearance, the lobes and atlas regions, networks, blood supply and morphometry', () => {
   const all = { networks: {}, cabNp: {}, territories: {}, thickness: {}, sulc: [-14, 17] };
   assert.deepEqual(colourGroups(all), [
@@ -133,10 +146,17 @@ test('a download says how far it has come, or that it has started', () => {
 });
 
 test('MAST-28 a name loses its quotation marks and doubled spaces, and may end up empty', () => {
-  assert.equal(subjectName({ id: 'x', display_name: 'MGH CDMD “sub_013”' }), 'MGH CDMD sub_013');
-  assert.equal(subjectName({ id: 'x', display_name: ' A  "b" ' }), 'A b');
-  assert.equal(subjectName({ display_name: '””' }), '');
-  assert.equal(subjectName({ id: 'y', subject: 'sub' }), 'sub', 'the subject before the entry id');
+  assert.equal(
+    subjectName({ id: 'x', display_name: 'MGH CDMD “sub_013”' }, 'en'),
+    'MGH CDMD sub_013',
+  );
+  assert.equal(subjectName({ id: 'x', display_name: ' A  "b" ' }, 'en'), 'A b');
+  assert.equal(subjectName({ display_name: '””' }, 'en'), '');
+  assert.equal(
+    subjectName({ id: 'y', subject: 'sub' }, 'en'),
+    'sub',
+    'the subject before the entry id',
+  );
 });
 
 test('MAST-29 Colour offers only the published colourings, in fixed groups', () => {

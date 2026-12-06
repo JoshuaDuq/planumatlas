@@ -1,6 +1,7 @@
 import type { Language, LoadProgress, SurfaceColor } from '../../types/index.ts';
 import { percent } from '../format.ts';
 import { atlasSwitchLabel, t } from '../i18n/index.ts';
+import { SCAN_ANATOMY } from '../assets/local-anatomy.ts';
 
 /** The Colour field's groups, in order; the last choices stand on their own. */
 const COLOUR_GROUPS: readonly (readonly [string | null, readonly SurfaceColor[]])[] = [
@@ -18,8 +19,12 @@ interface NamedEntry {
   id?: string;
 }
 
-/** The published title without its quotation marks: "SNAIL subj_1", dataset and subject together. */
-export function subjectName(entry: NamedEntry | null | undefined): string {
+/**
+ * The published title without its quotation marks: "SNAIL subj_1", dataset and subject together. The
+ * reader's scan is named in the reader's language.
+ */
+export function subjectName(entry: NamedEntry | null | undefined, lang: string): string {
+  if (entry?.id === SCAN_ANATOMY) return t(lang, 'header').scanName;
   const name = String(entry?.display_name ?? '')
     .replace(/[“”"]/g, '')
     .replace(/\s+/g, ' ')
@@ -125,8 +130,10 @@ export function colophonParts(
   const copy = t(lang, 'footer');
   const description = reference
     ? copy.referenceColophon(reference.label)
-    : anatomy
-      ? copy.colophon(subjectName(anatomy), anatomy.individual)
-      : '';
+    : anatomy?.id === SCAN_ANATOMY
+      ? `${subjectName(anatomy, lang)} · ${copy.scanColophon}`
+      : anatomy
+        ? copy.colophon(subjectName(anatomy, lang), anatomy.individual)
+        : '';
   return { description, statement: copy.statementAlone };
 }

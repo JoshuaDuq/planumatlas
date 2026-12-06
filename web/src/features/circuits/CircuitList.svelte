@@ -10,7 +10,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { bridgeText, circuitsMatching, type Elsewhere } from '../../lib/core/elsewhere.ts';
-  import { t, templateCopy } from '../../lib/core/i18n/index.ts';
+  import { elsewhereCopy, t } from '../../lib/core/i18n/index.ts';
   import { registerCurrentItem } from '../../lib/core/workspace.ts';
   import type { Explorer } from '../../lib/types/index.ts';
   import { createDebouncedAnnouncer } from '../../lib/ui/announcer.svelte.ts';
@@ -226,7 +226,7 @@
       {copy.coverage(model.circuits.length, landmarkTotal(model.circuits))}{mapsOffered
         ? `, ${maps.mapCount(mapsOffered)}`
         : ''}{model.unavailable
-        ? `. ${templateCopy(lang).circuitsElsewhere(model.unavailable)}`
+        ? `. ${elsewhereCopy(lang).circuitsElsewhere(model.unavailable)}`
         : ''}
     </p>
     <AboutData place="circuits" {lang} host="list" />

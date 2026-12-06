@@ -42,6 +42,8 @@ import { createCorticalLayersStore } from '../lib/state/cortical-layers.svelte.t
 import { createRegionThicknessStore } from '../lib/state/cortical-thickness.svelte.ts';
 import { createNetworks17Store } from '../lib/state/networks-17.svelte.ts';
 import { createUserMapStore } from '../lib/state/user-map.svelte.ts';
+import { createUserScanStore } from '../lib/state/user-scan.svelte.ts';
+import { SCAN_ANATOMY } from '../lib/core/assets/local-anatomy.ts';
 import { createHighlights, showOverLift } from '../lib/state/highlights.svelte.ts';
 import { highlightStatus } from '../lib/core/state/paint.ts';
 import { createLink } from '../lib/state/link.svelte.ts';
@@ -121,7 +123,7 @@ export async function composeWorld(
   const regions = createCatalog(model.manifest, session.state.lang, model.cabNp, domains.units);
   // The default brain must hold everything the catalogs name; another may lack some of it.
   const complete = model.manifest.anatomy.id === published.default;
-  if (!complete) await loadTemplateCopy();
+  if (!complete) await loadTemplateCopy(model.manifest.anatomy.id);
   const clinical = await loadClinicalCatalog(model.manifest, domains.units, complete);
   const circuits = await loadCircuitCatalog(model.manifest, clinical, complete);
   // Each space's field is published beside the manifest the engine opened (boot.ts).
@@ -370,7 +372,13 @@ export async function composeWorld(
       followLanguage: language.follow,
       defaultAnatomy: published.default,
       page: globalThis,
+      reopen: app.reopen,
       embedded: app.embed !== null,
+    });
+    // A second scan replaces the first: the same anatomy, opened again on its new files.
+    const userScan = createUserScanStore({
+      open: () =>
+        view.current.anatomy === SCAN_ANATOMY ? app.reopen() : links.switchAnatomy(SCAN_ANATOMY),
     });
     return {
       ...context,
@@ -386,6 +394,7 @@ export async function composeWorld(
       lesion,
       strokeCases,
       userMap,
+      userScan,
       highlights,
       corticalLayers,
       regionThickness,

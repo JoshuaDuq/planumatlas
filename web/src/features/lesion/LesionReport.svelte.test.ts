@@ -204,7 +204,7 @@ test('LESION-2 · overlaps all under 1% are said to be slight, not absent', asyn
 });
 
 test('LESION-1 · on the MNI template the tract note credits the HCP1065 atlas', async () => {
-  await Promise.all([loadTractCatalog('mni152'), loadTemplateCopy()]);
+  await Promise.all([loadTractCatalog('mni152'), loadTemplateCopy('mni152')]);
   await mount('en', false, { anatomy: 'mni152' });
   expect(paragraph(/HCP1065/)?.textContent).toContain('A crossing does not establish');
   expect(paragraph(/this brain’s diffusion scan/)).toBeUndefined();

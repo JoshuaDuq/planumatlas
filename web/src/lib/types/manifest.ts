@@ -145,6 +145,11 @@ export interface Manifest {
   stroke_cases?: StrokeCasesRecord;
   volumes?: ManifestFile;
   tissues?: ManifestFile;
+  /**
+   * The reader's scan only: its input, stage times, surface areas and registration checks
+   * (user-scan/statistics.ts), and whether those checks went past the test scans'.
+   */
+  scan_statistics?: ManifestFile & { outside_tested: boolean };
   atlas_comparison?: ManifestFile;
   atlas_comparisons?: (ManifestFile & { atlases: readonly [string, string] })[];
   boundary_convention?: string;

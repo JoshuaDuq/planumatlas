@@ -17,6 +17,9 @@ export const en = {
     aan: 'Harvard arousal nuclei',
   },
   subject: 'Subject',
+  // The reader's own scan as a subject; in the summary while it is processed, then if it failed.
+  scanName: 'Your scan',
+  scanFailed: 'Failed',
   // What the brain on screen is, read first in the masthead's summary.
   subjectKind: { individual: 'Individual', template: 'Template' },
   atlas: 'Atlas',
@@ -123,6 +126,8 @@ export const fr: typeof en = {
     aan: 'Noyaux de l’éveil de Harvard',
   },
   subject: 'Sujet',
+  scanName: 'Votre IRM',
+  scanFailed: 'Échec',
   subjectKind: { individual: 'Individuel', template: 'Modèle' },
   atlas: 'Atlas',
   colour: 'Couleur',

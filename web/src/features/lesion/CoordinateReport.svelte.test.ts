@@ -196,7 +196,7 @@ test('on the MNI template a landing in its own space or SPM12 is a location on a
     ],
     unstated: { reads_as: 'mni152nlin2009casym', alternatives: [] },
   };
-  await loadTemplateCopy();
+  await loadTemplateCopy('mni152');
   await mount('en', 'unstated', undefined, undefined, undefined, native);
   expect(text()).toContain('A location on an average brain: not anyone’s own peak');
   expect(text()).not.toContain('A template location registered onto this brain');
@@ -211,7 +211,7 @@ test('on the MNI template a landing in its own space or SPM12 is a location on a
 });
 
 test('LESION-1 · on the MNI template the tract note credits the HCP1065 atlas', async () => {
-  await Promise.all([loadTractCatalog('mni152'), loadTemplateCopy()]);
+  await Promise.all([loadTractCatalog('mni152'), loadTemplateCopy('mni152')]);
   await mount('en', 'mni152nlin2009casym', undefined, undefined, undefined, spaces, 'mni152');
   expect(text()).toContain(
     'come from the HCP1065 population atlas. A nearby streamline does not establish',

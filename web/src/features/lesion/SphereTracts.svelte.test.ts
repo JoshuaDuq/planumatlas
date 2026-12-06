@@ -85,7 +85,7 @@ test('LESION-3 · a bundle button is named by what it shows; the action it takes
 });
 
 test('LESION-1 · on the MNI template the note credits the HCP1065 atlas; CDMD keeps its own scan’s caveat', async () => {
-  await Promise.all([loadTractCatalog('mni152'), loadTemplateCopy()]);
+  await Promise.all([loadTractCatalog('mni152'), loadTemplateCopy('mni152')]);
   const note = () => [...document.querySelectorAll('p.detail-note')].at(-1)!.textContent!.trim();
   mount('en', [], { anatomy: 'mni152' });
   expect(note()).toMatch(
@@ -100,7 +100,7 @@ test('LESION-1 · on the MNI template the note credits the HCP1065 atlas; CDMD k
 });
 
 test('LESION-4 · on the MNI template both reports say the count leaves out the corpus callosum, before and after counting', async () => {
-  await Promise.all([loadTractCatalog('mni152'), loadTemplateCopy()]);
+  await Promise.all([loadTractCatalog('mni152'), loadTemplateCopy('mni152')]);
   const note = () => [...document.querySelectorAll('p.detail-note')].at(-1)!.textContent!.trim();
   for (const kind of ['lesion', 'coordinate'] as const) {
     for (const counted of [false, true]) {

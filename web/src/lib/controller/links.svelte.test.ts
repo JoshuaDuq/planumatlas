@@ -106,6 +106,7 @@ function build({ announce }: { announce: boolean }) {
         followLanguage: createLanguage(undefined).follow,
         defaultAnatomy: published.anatomy.id,
         page: { history: window.history, location: page } as never,
+        reopen: page.reload,
       });
     }),
   );

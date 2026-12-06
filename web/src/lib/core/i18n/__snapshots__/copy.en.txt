@@ -912,6 +912,7 @@
    "[\"Alpha\",false] → \"Alpha · averaged reference template\"",
    "[\"\",true] → \" · one individual’s MRI reconstruction\""
   ],
+  "scanColophon": "segmented in this browser; not for diagnosis",
   "statementAlone": "Not clinical anatomy",
   "visibleRegions": [
    "[0] → \"0 visible regions\"",
@@ -1247,6 +1248,8 @@
    "aan": "Harvard arousal nuclei"
   },
   "subject": "Subject",
+  "scanName": "Your scan",
+  "scanFailed": "Failed",
   "subjectKind": {
    "individual": "Individual",
    "template": "Template"
@@ -3438,6 +3441,100 @@
   "source": [
    "[\"Alpha\"] → \"Julich-Brain Alpha (Amunts et al. 2020), CC BY-NC-SA 4.0\"",
    "[\"\"] → \"Julich-Brain  (Amunts et al. 2020), CC BY-NC-SA 4.0\""
+  ]
+ },
+ "statistics": {
+  "title": "Statistics",
+  "lead": "Measured on your scan in this browser. Not for diagnosis.",
+  "measurements": "Measurements",
+  "structures": "Subcortical structures",
+  "structure": "Structure",
+  "midline": "Midline structures",
+  "volume": "Volume",
+  "side": "Side",
+  "surfaces": "Cortical surfaces",
+  "white": "White",
+  "pial": "Pial",
+  "regions": [
+   "[\"Alpha\",1] → \"Alpha regions (1)\"",
+   "[\"\",2] → \" regions (2)\"",
+   "[\"Alpha\",183] → \"Alpha regions (183)\"",
+   "[\"\",12345] → \" regions (12345)\"",
+   "[\"Alpha\",0] → \"Alpha regions (0)\""
+  ],
+  "region": "Region",
+  "pialArea": "Pial area",
+  "downloadCsv": "Download CSV",
+  "csvDownloaded": "Statistics downloaded as CSV",
+  "fit": "Fit",
+  "input": "Input",
+  "inputValue": [
+   "[\"Alpha\",\"\"] → \"Alpha voxels of \"",
+   "[\"\",\"Alpha\"] → \" voxels of Alpha\""
+  ],
+  "time": "Time",
+  "stages": {
+   "segmentation": "Reading and segmentation",
+   "surfaces": "Cortical surfaces",
+   "registration": "Registration",
+   "building": "Building the 3D view"
+  },
+  "registration": "Registration",
+  "distanceError": "Sphere distance error",
+  "folds": "Folds left",
+  "testScans": [
+   "[\"Alpha\"] → \"Test scans: Alpha\"",
+   "[\"\"] → \"Test scans: \""
+  ],
+  "agreement": "Expected agreement",
+  "agreementLead": "Median Dice of each atlas’s regions against FreeSurfer 8.2 on two test scans, not yours: AOMIC-PIOP1 sub-0022 and FreeSurfer’s bert. Neither was used to develop this method. FastSurfer on the same scans shows how close a second FreeSurfer-class pipeline comes.",
+  "atlas": "Atlas",
+  "testScansColumn": "Test scans",
+  "fastsurfer": "FastSurfer",
+  "belowFastsurfer": "Below 90% of FastSurfer on a test scan",
+  "outsideTested": "The cortex registration is outside the test scans’ range. Agreement on your scan may be lower.",
+  "lowerAgreement": [
+   "[\"Alpha\",\"\"] → \"On a test scan this atlas fell below 90% of FastSurfer’s agreement with FreeSurfer (median Dice Alpha, FastSurfer ). Its borders on your scan are less certain.\"",
+   "[\"\",\"Alpha\"] → \"On a test scan this atlas fell below 90% of FastSurfer’s agreement with FreeSurfer (median Dice , FastSurfer Alpha). Its borders on your scan are less certain.\""
+  ]
+ },
+ "scan": {
+  "open": "Open your scan…",
+  "openAnother": "Open another scan…",
+  "openNote": "A T1-weighted NIfTI, segmented on this device. Nothing is uploaded.",
+  "cancel": "Cancel processing",
+  "cancelled": "Processing cancelled.",
+  "statistics": "Statistics…",
+  "note": "Gone when the page reloads. Links do not carry it.",
+  "stages": {
+   "reading": "Reading the scan…",
+   "segmenting": "Segmenting…",
+   "fitting": "Fitting the cortical surfaces…",
+   "registering": "Registering the cortex…",
+   "building": "Building the 3D view…"
+  },
+  "reasons": {
+   "device": "This browser could not run the segmentation. A recent Chrome, Edge or Safari on a computer works best.",
+   "input": "Brainchop could not segment this file. It takes one T1-weighted 3-D scan of a head.",
+   "series": "This file holds a series of volumes. Open one T1-weighted 3-D scan.",
+   "placement": "This file’s qform and sform place the scan in two positions. Save it with one and open it again.",
+   "segmentation": "The segmentation stopped partway. Try again, or in another browser."
+  },
+  "provenance": [
+   "[\"Alpha\"] → \"Your T1 scan, segmented in this browser: Brainchop MindSnap’s labels, checked on one research scan, colour its surfaces and cuts. Not for diagnosis. It carries Alpha, with FreeSurfer’s subcortical structures; the tracts are another subject’s.\"",
+   "[\"\"] → \"Your T1 scan, segmented in this browser: Brainchop MindSnap’s labels, checked on one research scan, colour its surfaces and cuts. Not for diagnosis. It carries , with FreeSurfer’s subcortical structures; the tracts are another subject’s.\""
+  ],
+  "deficitsElsewhere": [
+   "[\"Alpha\"] → \"Alpha more profiles map structures your scan’s segmentation does not label, and are on CDMD sub_013 only.\"",
+   "[\"\"] → \" more profiles map structures your scan’s segmentation does not label, and are on CDMD sub_013 only.\""
+  ],
+  "circuitsElsewhere": [
+   "[\"Alpha\"] → \"Alpha more circuits need structures your scan’s segmentation does not label, and are on CDMD sub_013 only.\"",
+   "[\"\"] → \" more circuits need structures your scan’s segmentation does not label, and are on CDMD sub_013 only.\""
+  ],
+  "tractElsewhere": [
+   "[\"Alpha\",\"\"] → \"Streamlines: Alpha, on  only; your scan has none.\"",
+   "[\"\",\"Alpha\"] → \"Streamlines: , on Alpha only; your scan has none.\""
   ]
  }
 }

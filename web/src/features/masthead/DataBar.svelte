@@ -25,6 +25,9 @@
     type SurfaceColor,
   } from '../../lib/types/index.ts';
   import type { PublishedAnatomy } from '../../lib/core/assets/published-anatomy.ts';
+  import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
+  import { percent } from '../../lib/core/format.ts';
+  import type { UserScanStore } from '../../lib/state/user-scan.svelte.ts';
   import { announce } from '../../lib/ui/announcer.svelte.ts';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
   import { dataLists, loadLists } from './data-lists.svelte.ts';
@@ -70,6 +73,12 @@
     onDetail: (id: string) => unknown;
     /** Another subject is another page: the link is rewritten and the page reloads (S4). */
     onAnatomy: (id: string) => void;
+    /** The reader's own scan, opened under Subject. */
+    scan: Pick<UserScanStore, 'state' | 'read' | 'cancel'>;
+    /** Open the Statistics sheet of the reader's scan, the subject open. */
+    onStatistics: (event: MouseEvent) => void;
+    /** The reader's scan is the subject and its registration went past the test scans' checks. */
+    scanOutsideTested: boolean;
     /**
      * The guided tour runs: a reload would end it, so the Subject list waits for it, and a press on
      * its card leaves the lists open.
@@ -104,6 +113,9 @@
     onSurfaceColor,
     onDetail,
     onAnatomy,
+    scan,
+    onStatistics,
+    scanOutsideTested,
     touring = false,
     onPanel,
   }: Props = $props();
@@ -172,12 +184,21 @@
     detail: display.internalAnatomy,
     subject: copy.subject,
   });
-  // The summary draws what the brain is, the atlas and the colour, which come first in its name.
-  const subjectKind = $derived(
-    typeof anatomy.individual === 'boolean'
+  // A failed scan is said in the summary until the lists that give its reason are open.
+  let seenFailure = $state<unknown>(null);
+  // The summary draws what the brain is, the atlas and the colour, which come first in its name; the
+  // reader's scan by name, and how far it has run while it is processed.
+  const subjectKind = $derived.by(() => {
+    const state = scan.state;
+    if (state.status === 'working') return `${copy.scanName} · ${percent(state.share, lang)}`;
+    if (state.status === 'error' && state.error !== seenFailure) {
+      return `${copy.scanName} · ${copy.scanFailed}`;
+    }
+    if (anatomy.id === SCAN_ANATOMY) return copy.scanName;
+    return typeof anatomy.individual === 'boolean'
       ? copy.subjectKind[anatomy.individual ? 'individual' : 'template']
-      : null,
-  );
+      : null;
+  });
   const summary = $derived(
     dataSummary({
       subject: subjectKind,
@@ -197,6 +218,10 @@
 
   const Lists = $derived(dataLists.component);
   let open = $state(false);
+  // Before the DOM update, so that `fit` measures the summary it draws.
+  $effect.pre(() => {
+    if (open && scan.state.status === 'error') seenFailure = scan.state.error;
+  });
   function prepareLists() {
     if (!Lists) {
       // A missing deployment chunk already offers Reload through the page's preload-error notice.
@@ -213,6 +238,10 @@
   let keyed = false;
   let root: HTMLDivElement;
   let toggle: HTMLButtonElement;
+  /** The summary, for a dialog opened from the lists to hand focus to once they have closed. */
+  export function summaryButton(): HTMLElement | null {
+    return toggle ?? null;
+  }
   let summaryNode = $state<HTMLSpanElement>();
 
   const visible = (element: HTMLElement) => element.checkVisibility();
@@ -232,15 +261,21 @@
   }
 
   // The first arrangement that leaves the atlas whole: all three, without the colour, without the
-  // subject, then the atlas alone. The atlas is never dropped.
+  // subject, then the atlas alone. The atlas is dropped only for the progress of the reader's scan,
+  // which then stands alone where the two do not fit, without its caption where it is tighter still.
   const ARRANGEMENTS = [[], ['colour'], ['subject'], ['colour', 'subject']] as const;
+  const PROCESSING = [[], ['colour'], ['colour', 'atlas'], ['colour', 'atlas', 'caption']] as const;
   function fit() {
     if (!summaryNode) return;
+    const processing = scan.state.status === 'working';
     const atlas = summaryNode.querySelector<HTMLElement>('[data-part="atlas"] .data-summary-value');
-    for (const dropped of ARRANGEMENTS) {
+    const whole = () =>
+      (!atlas || !atlas.checkVisibility() || atlas.clientWidth >= atlas.scrollWidth) &&
+      (!processing || summaryNode!.clientWidth >= summaryNode!.scrollWidth);
+    for (const dropped of processing ? PROCESSING : ARRANGEMENTS) {
       if (dropped.length) summaryNode.dataset.short = dropped.join(' ');
       else summaryNode.removeAttribute('data-short');
-      if (!atlas || atlas.clientWidth >= atlas.scrollWidth) return;
+      if (whole()) return;
     }
   }
 
@@ -414,6 +449,10 @@
         </span>{' '}
       {/each}
     </span>
+    <!-- How far the reader's scan has run, where the summary has no room to say it. -->
+    {#if scan.state.status === 'working'}
+      <span class="data-scan-progress" aria-hidden="true" style:--share={scan.state.share}></span>
+    {/if}
   </button>
   <div
     id={dataId}
@@ -454,7 +493,7 @@
         {anatomy}
         {anatomies}
         {borrowed}
-        holdsSubject={switching || touring}
+        holdsSubject={switching || touring || scan.state.status === 'working'}
         required={(colour, atlas) => requiredAtlas(colourings, colour as SurfaceColor, atlas)}
         palette={(mode) => colourPalette(mode, colourings)}
         {atlasBorders}
@@ -472,6 +511,9 @@
           )}
         {onAnatomy}
         {onAtlasIntent}
+        {scan}
+        {onStatistics}
+        {scanOutsideTested}
       />
     {:else if open}
       <p class="data-loading" role="status">{copy.loading}</p>
@@ -497,6 +539,7 @@
 
     /* The summary: caption and value for the subject, the atlas and the colour, on one line. */
     .data-bar .data-toggle {
+      position: relative;
       display: inline-flex;
       flex: 0 1 auto;
       align-items: center;
@@ -541,6 +584,23 @@
     .data-bar .data-toggle[aria-expanded='true']::after {
       transform: translateY(1px) rotate(225deg);
     }
+    .data-scan-progress {
+      position: absolute;
+      inset: auto var(--radius-control) 3px;
+      height: 2px;
+      overflow: hidden;
+      border-radius: 1px;
+      background: var(--border-subtle);
+    }
+    .data-scan-progress::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--text-primary);
+      transform: scaleX(var(--share));
+      transform-origin: left;
+      transition: transform 1s linear;
+    }
     .data-summary {
       display: flex;
       flex: 0 1 auto;
@@ -577,7 +637,9 @@
       font-variant-numeric: tabular-nums;
     }
     .data-summary:global([data-short~='colour'] [data-part='colour']),
-    .data-summary:global([data-short~='subject'] [data-part='subject']) {
+    .data-summary:global([data-short~='subject'] [data-part='subject']),
+    .data-summary:global([data-short~='atlas'] [data-part='atlas']),
+    .data-summary:global([data-short~='caption'] .data-summary-caption) {
       display: none;
     }
 
@@ -739,6 +801,14 @@
       }
       .data-bar .data-toggle:active {
         transform: none;
+      }
+      .data-scan-progress::before {
+        transition: none;
+      }
+    }
+    @media (forced-colors: active) {
+      .data-scan-progress::before {
+        background: CanvasText;
       }
     }
   }

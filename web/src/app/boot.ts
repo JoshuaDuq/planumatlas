@@ -2,6 +2,7 @@ import { flushSync } from 'svelte';
 import { ASSET_BASE } from '../../build/site.ts';
 import { keepAnatomyCached } from '../boot/keep-cached.ts';
 import { releaseUnseen } from '../lib/core/assets/asset-cache.ts';
+import { localAnatomy } from '../lib/core/assets/local-anatomy.ts';
 import { loadAnatomies, resolveAnatomy } from '../lib/core/assets/published-anatomy.ts';
 import { loadOtherAnatomyFiles } from '../lib/core/assets/published-assets.ts';
 import { loadTractCatalog } from '../lib/core/diffusion/catalogs.ts';
@@ -132,7 +133,10 @@ export async function startApp(
     const link = decodeState(arrived);
     const wanted = link.state;
     const modelsUrl = `${ASSET_BASE}models`;
-    const published = await loadAnatomies(`${modelsUrl}/anatomies.json`);
+    const index = await loadAnatomies(`${modelsUrl}/anatomies.json`);
+    // The reader's scan, once built in this page, is listed with the published anatomies.
+    const local = localAnatomy();
+    const published = local ? { ...index, anatomies: [...index.anatomies, local] } : index;
     const requested = wanted.anatomy ?? undefined;
     const unpublished =
       requested !== undefined && !published.anatomies.some(({ id }) => id === requested);

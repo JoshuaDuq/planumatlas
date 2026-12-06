@@ -2,9 +2,10 @@ import type { Language, Manifest } from '../../types/index.ts';
 import type { Translated } from '../clinical/types.ts';
 import { domainName, type NeuropsychDomains } from '../catalog/neuropsych-domains.ts';
 import { decimal, grouped, percent, withUnit } from '../format.ts';
-import { t, templateCopy } from '../i18n/index.ts';
+import { atlasSwitchLabel, scanCopy, t, templateCopy } from '../i18n/index.ts';
 import { oneBrainHref } from '../methods.ts';
 import { nativeSpace } from '../coordinates/spaces.ts';
+import { SCAN_ANATOMY } from '../assets/local-anatomy.ts';
 import { citationOf, linkOf, type ListedWork } from './citations.ts';
 
 export interface ProvenanceLink {
@@ -206,24 +207,35 @@ export function provenanceRows(
   };
 
   // One person's brain says why it is one, what that costs, and where the methods site explains it;
-  // a template says what averaging leaves out and how its own space is placed on it.
+  // a template says what averaging leaves out and how its own space is placed on it; the reader's
+  // scan says how it was segmented and what it is not for.
   const native = nativeSpace(manifest.coordinate_spaces);
+  const scan = anatomy?.id === SCAN_ANATOMY;
   add(copy.subject, [
-    anatomy?.display_name && {
+    scan && {
       text: anatomy.display_name,
-      note:
-        typeof anatomy.individual === 'boolean'
-          ? copy.kind(anatomy.individual) +
-            (anatomy.individual
-              ? `. ${copy.oneBrain}`
-              : native
-                ? `. ${templateCopy(lang).provenance(decimal(native.scale, 2, lang, { trim: true }))}`
-                : '')
-          : null,
-      ...(anatomy.individual === true && {
-        link: { href: oneBrainHref(), text: copy.oneBrainLink },
-      }),
+      note: scanCopy(lang).provenance(
+        new Intl.ListFormat(lang, { type: 'conjunction' }).format(
+          (manifest.atlases ?? []).map(({ id }) => atlasSwitchLabel(id, lang)),
+        ),
+      ),
     },
+    !scan &&
+      anatomy?.display_name && {
+        text: anatomy.display_name,
+        note:
+          typeof anatomy.individual === 'boolean'
+            ? copy.kind(anatomy.individual) +
+              (anatomy.individual
+                ? `. ${copy.oneBrain}`
+                : native
+                  ? `. ${templateCopy(lang).provenance(decimal(native.scale, 2, lang, { trim: true }))}`
+                  : '')
+            : null,
+        ...(anatomy.individual === true && {
+          link: { href: oneBrainHref(), text: copy.oneBrainLink },
+        }),
+      },
   ]);
   add(copy.sourceData, [anatomy?.source_url && { link: link(anatomy.source_url) }]);
   add(copy.reconstruction, [

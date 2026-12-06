@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { ASSET_BASE } from '../../../build/site.ts';
+  import { fetchAsset } from '../../lib/core/assets/asset-cache.ts';
   import { paintedLayerSources } from '../../lib/core/catalog/cortical-layers.ts';
   import { DISORDER_ATLAS } from '../../lib/core/catalog/disorder-effects.ts';
   import { tractCatalog, type TractCatalog } from '../../lib/core/diffusion/catalogs.ts';
@@ -16,6 +17,7 @@
   import { subjectName } from '../../lib/core/panels/header.ts';
   import type { PaletteSources } from '../../lib/core/panels/palettes.ts';
   import type { ProvenanceLink } from '../../lib/core/panels/provenance.ts';
+  import type { ScanStatistics } from '../../lib/core/user-scan/statistics.ts';
   import type { View } from '../../lib/state/view.svelte.ts';
   import { visualFieldMapOpen } from '../../lib/state/visual-field-map.svelte.ts';
   import { bodyMapOpen } from '../../lib/state/body-map.svelte.ts';
@@ -75,7 +77,7 @@
     const current = world.view.current;
     const { mode } = world.engine.sections.state;
     const title = embedTitle(current.lang, {
-      subject: subjectName(world.engine.model.manifest.anatomy),
+      subject: subjectName(world.engine.model.manifest.anatomy, current.lang),
       atlas: current.atlas,
       view: world.engine.camera.viewHeld ? (current.view as ViewName) : null,
       section: mode === 'off' ? null : mode,
@@ -164,6 +166,28 @@
     );
   }
 
+  let statisticsOpen = $state(false);
+  let statisticsInstant = $state(false);
+  // The sheet is a chunk of its own; the record is read again each time, a new scan bringing its own.
+  let Statistics =
+    $state<typeof import('../../features/statistics/StatisticsDialog.svelte').default>();
+  let statistics = $state.raw<ScanStatistics | null>(null);
+
+  /** The Subject list's Statistics button, while the reader's scan is the subject. */
+  function openStatistics(event: MouseEvent) {
+    const { anatomy, scan_statistics } = world!.engine.model.manifest;
+    statisticsInstant = isKeyboardActivation(event);
+    Promise.all([
+      Statistics ??
+        import('../../features/statistics/StatisticsDialog.svelte').then((m) => m.default),
+      fetchAsset(`${ASSET_BASE}models/${anatomy.id}/${scan_statistics!.file}`),
+    ]).then(([dialog, bytes]) => {
+      Statistics = dialog;
+      statistics = JSON.parse(new TextDecoder().decode(bytes)) as ScanStatistics;
+      statisticsOpen = true;
+    });
+  }
+
   /**
    * The reader's own atlas while an open function or deficit shows its regions on another: the
    * item open in the tab in front set it, else the one still open in the other evidence tab.
@@ -195,6 +219,7 @@
   // The ⋯ button takes focus back when the menu item that opened a dialog is gone. A dialog closed
   // as the page unmounts finds the masthead already gone, and with it any button to focus.
   const settingsButton = () => masthead?.settingsButton() ?? null;
+  let dataBar = $state<DataBar>();
 
   // Another subject reloads the page, which would end the tour: the Subject list waits for it.
   let touring = $state(false);
@@ -359,6 +384,7 @@
       {@const { anatomy, excursions, commands } = world}
       {@const tractReference = isIndependentTractReference(current)}
       <DataBar
+        bind:this={dataBar}
         lang={current.lang}
         status={current.status}
         progress={current.progress}
@@ -396,6 +422,9 @@
           )}
         onDetail={(id) => anatomy.chooseLayer(() => commands.chooseDetail(id))}
         onAnatomy={world.links.switchAnatomy}
+        scan={world.userScan}
+        onStatistics={openStatistics}
+        scanOutsideTested={model.manifest.scan_statistics?.outside_tested ?? false}
         {touring}
         onPanel={(right, immediate) => (dataPanel = { right, immediate })}
       />
@@ -416,6 +445,19 @@
   {lang}
   fallbackFocus={settingsButton}
 />
+{#if world && Statistics && statistics}
+  {@const { model } = world.engine}
+  <Statistics
+    bind:open={statisticsOpen}
+    bind:instant={statisticsInstant}
+    lang={world.view.current.lang}
+    regions={model.manifest.regions}
+    atlases={model.manifest.atlases.map(({ id }) => id)}
+    {statistics}
+    atlas={world.view.current.atlas}
+    fallbackFocus={() => dataBar?.summaryButton() ?? null}
+  />
+{/if}
 {#if world && Provenance}
   {@const { model } = world.engine}
   {@const current = world.view.current}

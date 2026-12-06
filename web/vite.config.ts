@@ -5,20 +5,50 @@ import { defineConfig } from 'vite';
 import { contentSecurityPolicy } from './build/content-security-policy.ts';
 import { publishedAssets } from './build/published-files.ts';
 import { referenceLibrary } from './build/references.ts';
+import { SCAN_TOOLS_PATH, scanTools } from './build/scan-tools.ts';
 import { ASSET_BASE } from './build/site.ts';
 import { yamlRecords } from './build/yaml-records.ts';
 
 const repositoryRoot = fileURLToPath(new URL('../', import.meta.url));
 
-export default defineConfig({
+// The scan's runtimes and weights (brainchop, onnxruntime, TopoFit) load only when a reader opens a
+// scan, so they stay out of assets/, which the service worker stores at install.
+const assetFileNames = ({ names }: { names: string[] }) =>
+  /\.(wasm|onnx|bin)$/.test(names[0] ?? '')
+    ? 'scan/[name]-[hash][extname]'
+    : 'assets/[name]-[hash][extname]';
+// TopoFit's code and onnxruntime's bundle, chunks of the scan worker's own.
+const workerChunkFileNames = ({ moduleIds }: { moduleIds: string[] }) =>
+  moduleIds.some((id) => /onnxruntime-web|user-scan[\\/]topofit/.test(id))
+    ? 'scan/[name]-[hash].js'
+    : 'assets/[name]-[hash].js';
+
+// A local folder of FreeSurfer's sphere-registration tools in WebAssembly and their folding atlases,
+// which "Your scan" registers each cortex with. Development only: builds carry neither tools nor step.
+const registrationTools = process.env['SCAN_REGISTRATION_TOOLS'];
+
+export default defineConfig(({ command }) => ({
   base: ASSET_BASE,
+  define: {
+    'import.meta.env.SCAN_TOOLS': JSON.stringify(
+      command === 'serve' && registrationTools ? SCAN_TOOLS_PATH : null,
+    ),
+  },
   // The published models and diffusion data live in the repository's public/, beside the live viewer.
   publicDir: resolve(repositoryRoot, 'public'),
   server: { fs: { allow: [repositoryRoot] } },
+  // brainchop and onnxruntime resolve their workers, weights and WebAssembly beside their own
+  // modules, which pre-bundling would move.
+  optimizeDeps: { exclude: ['@brainchop/core', 'onnxruntime-web'] },
+  worker: {
+    format: 'es',
+    rolldownOptions: { output: { assetFileNames, chunkFileNames: workerChunkFileNames } },
+  },
   build: {
     target: 'es2022',
     rolldownOptions: {
       output: {
+        assetFileNames,
         // Three.js and the BVH index change far less often than the viewer.
         // Splitting them keeps a chrome-only deploy from re-downloading 1 MB.
         codeSplitting: {
@@ -36,5 +66,6 @@ export default defineConfig({
     publishedAssets(),
     referenceLibrary(),
     contentSecurityPolicy(),
+    ...(registrationTools ? [scanTools(registrationTools)] : []),
   ],
-});
+}));

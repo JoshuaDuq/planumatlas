@@ -1,11 +1,14 @@
 <!--
   The data popover's lists: Atlas, Colour, Internal anatomy and Subject, each an APG Toolbar of
   `aria-pressed` buttons (decision 0003: a choice that downloads is not applied by arrowing past it).
+  Under Subject, the reader opens their own scan, segmented in this browser; while it is the subject,
+  an atlas the test scans failed says so, and so does a registration past their checks.
   Each atlas but the shown one has a second toggle in its row that draws its borders over the shown one.
   A chunk of its own (BUILD-15): the data bar fetches it when the reader first points at, focuses or
   opens the summary. The bar holds what is chosen; this draws it and says what each option is.
 -->
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import {
     atlasAside,
     colourAside,
@@ -17,7 +20,14 @@
   import type { PaletteSources } from '../../lib/core/panels/palettes.ts';
   import type { ModelPort } from '../../lib/core/state/ports.ts';
   import { atlasSwitchLabel, t, templateCopy } from '../../lib/core/i18n/index.ts';
+  import * as scanWords from '../../lib/core/i18n/areas/scan.ts';
   import { DEFAULTS } from '../../lib/core/state/url-state.ts';
+  import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
+  import { percent } from '../../lib/core/format.ts';
+  import { mapFileReason } from '../../lib/core/user-map/map-file-error.ts';
+  import { ScanError } from '../../lib/core/user-scan/scan-error.ts';
+  import { atlasCaveat, statisticsCopy } from '../../lib/core/panels/statistics.ts';
+  import type { UserScanStore } from '../../lib/state/user-scan.svelte.ts';
   import type {
     Language,
     LoadProgress,
@@ -26,6 +36,7 @@
     SurfaceColor,
   } from '../../lib/types/index.ts';
   import type { PublishedAnatomy } from '../../lib/core/assets/published-anatomy.ts';
+  import { announce } from '../../lib/ui/announcer.svelte.ts';
   import { iconGraphic } from '../../lib/ui/IconButton.svelte';
   import { roving } from '../../lib/ui/Toolbar.svelte';
 
@@ -85,6 +96,12 @@
     onBorders: (atlas: string | null) => void;
     onAnatomy: (id: string) => void;
     onAtlasIntent: () => void;
+    /** The reader's own scan, which opens as another subject once segmented. */
+    scan: Pick<UserScanStore, 'state' | 'read' | 'cancel'>;
+    /** Open the Statistics sheet of the reader's scan, the subject open. */
+    onStatistics: (event: MouseEvent) => void;
+    /** The reader's scan is the subject and its registration went past the test scans' checks. */
+    scanOutsideTested: boolean;
   }
 
   let {
@@ -109,6 +126,9 @@
     onBorders,
     onAnatomy,
     onAtlasIntent,
+    scan,
+    onStatistics,
+    scanOutsideTested,
   }: Props = $props();
 
   const uid = $props.id();
@@ -121,19 +141,28 @@
     (copy.notes as Record<string, string | undefined>)[id] ??
     (t(lang, 'atlases') as Record<string, string | undefined>)[id] ??
     '';
-  const notes = $derived({
-    subject:
-      anatomy.individual === false
-        ? templateCopy(lang).subjectNote
-        : typeof anatomy.individual === 'boolean'
-          ? t(lang, 'footer').kind(anatomy.individual)
-          : '',
-    atlas: borrowed
+  const scanCopy = $derived(lang === 'fr' ? scanWords.fr : scanWords.en);
+  const hasScan = $derived(anatomies.some(({ id }) => id === SCAN_ANATOMY));
+  const caveat = $derived(anatomy.id === SCAN_ANATOMY ? atlasCaveat(shown.atlas, lang) : null);
+  const atlasLine = $derived(
+    borrowed
       ? copy.borrowedNote[borrowed.by](
           atlasSwitchLabel(shown.atlas, lang),
           atlasSwitchLabel(borrowed.own, lang),
         )
       : atlasNote(shown.atlas),
+  );
+  const notes = $derived({
+    subject:
+      anatomy.id === SCAN_ANATOMY
+        ? scanCopy.note
+        : anatomy.individual === false
+          ? templateCopy(lang).subjectNote
+          : typeof anatomy.individual === 'boolean'
+            ? t(lang, 'footer').kind(anatomy.individual)
+            : '',
+    // Atlas notes are fragments: one followed by the caveat ends as a sentence.
+    atlas: caveat ? `${atlasLine.replace(/\.?$/, '.')} ${caveat}` : atlasLine,
     colour:
       (painted
         ? (display.paintTitles as Record<string, string>)[painted]
@@ -207,15 +236,80 @@
       precision: copy.precision[id],
     })),
   );
+  let scanInput: HTMLInputElement;
+  const scanNoteId = `scan-note-${uid}`;
+  const scanStatusId = `scan-status-${uid}`;
+  /** Why the scan failed: segmentation's own reasons, or the file's as the overlay words them. */
+  const scanReason = (error: unknown) =>
+    error instanceof ScanError
+      ? scanCopy.reasons[error.code]
+      : mapFileReason(t(lang, 'overlay'), t(lang, 'errors'), error);
+
   const subjectOptions = $derived<Choice[]>(
     anatomies.map((entry) => ({
       value: entry.id,
-      name: subjectName(entry),
+      name: subjectName(entry, lang),
       aside: null,
       note: line('subject', entry.id, anatomy.id, null),
     })),
   );
 </script>
+
+{#snippet scanOpener()}
+  {@const state = scan.state}
+  {@const busy = state.status === 'working'}
+  {#if anatomy.id === SCAN_ANATOMY}
+    <button type="button" class="data-scan-open" onclick={onStatistics}>
+      {scanCopy.statistics}
+    </button>
+  {/if}
+  <input
+    bind:this={scanInput}
+    class="visually-hidden"
+    type="file"
+    accept=".nii,.nii.gz,.gz"
+    tabindex="-1"
+    aria-hidden="true"
+    onchange={(event) => {
+      const file = event.currentTarget.files?.[0];
+      event.currentTarget.value = '';
+      if (file) void scan.read(file);
+    }}
+  />
+  <!-- While a scan is processed the opener cancels it, so focus stays where it was. -->
+  <button
+    type="button"
+    class="data-scan-open"
+    aria-describedby={busy ? scanStatusId : `${scanNoteId} ${scanStatusId}`}
+    aria-disabled={(!busy && holdsSubject) || undefined}
+    onclick={() => {
+      if (busy) {
+        scan.cancel();
+        announce(scanCopy.cancelled);
+      } else if (!holdsSubject) scanInput.click();
+    }}
+  >
+    {busy ? scanCopy.cancel : hasScan ? scanCopy.openAnother : scanCopy.open}
+  </button>
+  {@const warned = !busy && anatomy.id === SCAN_ANATOMY && scanOutsideTested}
+  {@const said =
+    state.status === 'working'
+      ? scanCopy.stages[state.progress.stage]
+      : warned
+        ? statisticsCopy(lang).outsideTested
+        : ''}
+  <!-- The stage is announced as it changes; the figure, which ticks every second, is not. -->
+  <p class="data-scan-status" class:data-scan-warning={warned} id={scanStatusId}>
+    <span role="status">{said}</span>
+    {#if state.status === 'working'}{percent(state.share, lang)}{/if}
+  </p>
+  {#if state.status === 'error'}
+    <p class="data-scan-error" role="alert">{scanReason(state.error)}</p>
+  {/if}
+  {#if !busy}
+    <p class="data-scan-note" id={scanNoteId}>{scanCopy.openNote}</p>
+  {/if}
+{/snippet}
 
 {#snippet list(
   name: 'subject' | Field,
@@ -224,6 +318,7 @@
   pressed: string,
   onpress: (value: string) => void,
   unavailable = false,
+  after?: Snippet,
 )}
   <div class="data-field" data-field={name}>
     <p class="data-label" id={captionId(name)}>{caption}</p>
@@ -269,6 +364,7 @@
         </div>
       {/each}
     </div>
+    {@render after?.()}
   </div>
 {/snippet}
 
@@ -326,7 +422,7 @@
 {@render list('colour', copy.colour, colourOptions, shown.colour, (value) =>
   onChoose('colour', value),
 )}
-<!-- Another subject reloads the page, so it waits for a download to land and the tour to end. -->
+<!-- Another subject reloads the page, so it waits for a download to land, a scan to finish and the tour to end. -->
 {#if anatomies.length > 1}
   {@render list(
     'subject',
@@ -335,6 +431,7 @@
     anatomy.id,
     onAnatomy,
     holdsSubject,
+    scanOpener,
   )}
 {/if}
 {#if detailLevels.length > 1}
@@ -548,6 +645,58 @@
       font-size: var(--text-caption);
       line-height: var(--lh-caption);
       color: var(--text-secondary);
+    }
+
+    /* The scan's opener under the subjects, its text in line with their names. */
+    .data-scan-open {
+      display: block;
+      width: 100%;
+      min-height: 30px;
+      margin-top: var(--space-1);
+      padding: var(--space-1) var(--space-2) var(--space-1) calc(var(--space-2) * 2 + 16px);
+      border: 0;
+      border-radius: var(--radius-small);
+      background: none;
+      color: var(--text-primary);
+      font: inherit;
+      font-size: var(--text-ui);
+      line-height: var(--lh-ui);
+      text-align: left;
+      cursor: pointer;
+    }
+    .data-scan-open[aria-disabled='true'] {
+      color: var(--text-tertiary);
+      cursor: default;
+    }
+    .data-scan-open:focus-visible {
+      outline-offset: -2px;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .data-scan-open:hover:not([aria-disabled='true']) {
+        background: var(--surface-hover);
+      }
+    }
+    .data-scan-status,
+    .data-scan-error,
+    .data-scan-note {
+      margin: 0;
+      padding: 0 var(--space-2) 0 calc(var(--space-2) * 2 + 16px);
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
+      color: var(--text-secondary);
+    }
+    .data-scan-status:empty {
+      display: none;
+    }
+    .data-scan-status {
+      font-variant-numeric: tabular-nums;
+    }
+    .data-scan-warning {
+      color: var(--text-primary);
+    }
+    .data-scan-note {
+      margin-top: var(--space-1);
+      color: var(--text-tertiary);
     }
 
     /* Touch targets: 44px options, whatever --control-height is. */

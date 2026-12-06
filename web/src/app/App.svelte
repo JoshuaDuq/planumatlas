@@ -82,11 +82,12 @@
   /** What an embedded stage's line names: the subject, and a region the reader picked. */
   const embedded = $derived.by(() => {
     const { world } = app;
-    if (!world) return { subject: subjectName(embed?.subject), selection: null };
+    if (!world)
+      return { subject: subjectName(embed?.subject, app.language.current), selection: null };
     const current = world.view.current;
     const region = current.selectedRegion;
     return {
-      subject: subjectName(world.engine.model.manifest.anatomy),
+      subject: subjectName(world.engine.model.manifest.anatomy, current.lang),
       selection:
         region &&
         `${world.catalog.label(region.id).name}, ${t(current.lang, 'sides').words[region.hemisphere]}`,

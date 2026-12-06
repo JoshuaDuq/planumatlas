@@ -3,6 +3,7 @@ import { START_DOT } from '../state/visual-field-map.svelte.ts';
 import { ALL_DOMAINS, validComparison } from '../core/catalog/neuropsych-domains.ts';
 import type { ClinicalCatalog } from '../core/clinical/catalog.ts';
 import { UNSTATED } from '../core/coordinates/spaces.ts';
+import { SCAN_ANATOMY } from '../core/assets/local-anatomy.ts';
 import { tractCatalog } from '../core/diffusion/catalogs.ts';
 import type { Coordinates } from '../core/coordinates/spaces.ts';
 import { linkNotice } from '../core/i18n/errors.ts';
@@ -109,6 +110,8 @@ export interface LinksOptions {
   defaultAnatomy: string;
   /** The page whose address bar carries the link. */
   page: Pick<Window, 'history' | 'location'>;
+  /** Opens the anatomy the address now names: another page, or this one started again (`App.reopen`). */
+  reopen: () => void;
   /** The page is a frame in a course page: its link keeps `embed=1`, so a reload stays one. */
   embedded?: boolean;
 }
@@ -139,6 +142,7 @@ export function createLinks({
   followLanguage,
   defaultAnatomy,
   page,
+  reopen,
   embedded = false,
 }: LinksOptions) {
   const { model, sections, camera } = engine;
@@ -322,10 +326,16 @@ export function createLinks({
       hiddenRegions: new Set(),
       orbit: null,
       mriWindow: null,
+      // The reader's scan publishes one atlas and one level of its own: it opens on them.
+      ...(id === SCAN_ANATOMY && {
+        atlas: undefined,
+        detail: undefined,
+        internalSystem: undefined,
+      }),
     });
     // Replaced, not pushed: Back must not return to a link for the brain just left.
     page.history.replaceState(null, '', `#${hash}`);
-    page.location.reload();
+    reopen();
   }
 
   function applyView(name: ViewName, movement: MoveOptions) {
@@ -547,7 +557,7 @@ export function createLinks({
   async function onHashChange() {
     const decoded = decodeState(page.location.hash);
     if (!sameSubject(decoded.state, view.current.anatomy, defaultAnatomy)) {
-      page.location.reload();
+      reopen();
       return;
     }
     if (decoded.state.lang) session.setLang(followLanguage(decoded.state.lang));

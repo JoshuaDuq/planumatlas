@@ -63,7 +63,7 @@ test('every tour is on the default brain, so the list says none is elsewhere', a
 
 test('a brain without a cord leaves the cord tours out and says how many are on CDMD only', async () => {
   const note = () => document.querySelector('.scope-note');
-  await loadTemplateCopy();
+  await loadTemplateCopy('mni152');
   mount('en', true, ['pam50']);
   const left = world.circuits.unavailable.map(({ id }) => id);
   expect(left).toContain('spinothalamic');
@@ -745,7 +745,7 @@ describe('a landmark’s streamlines', () => {
   ] as const)(
     'on a brain without them, the lesson stays and names the dataset that has them (%s)',
     async (lang, line) => {
-      await loadTemplateCopy();
+      await loadTemplateCopy('mni152');
       mount(lang, true, ['pam50'], []);
       await open('vestibular');
       await userEvent.click(summary(t(lang, 'circuits').mapping));

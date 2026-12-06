@@ -238,7 +238,7 @@ test('the default brain places every profile, so the list says none is elsewhere
 
 test('on a brain without the subthalamic nucleus, the list leaves hemichorea out and says one profile is on CDMD only', async () => {
   const note = () => document.querySelector('.scope-note');
-  await loadTemplateCopy();
+  await loadTemplateCopy('mni152');
   let fixture: Fixture | undefined;
   const full = manifest as unknown as Manifest;
   render(Harness, {

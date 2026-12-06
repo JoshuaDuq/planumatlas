@@ -151,6 +151,7 @@ function setup(
       return lang;
     },
     page: page as never,
+    reopen: page.location.reload,
     embedded: extras.embedded ?? false,
   });
   return {
@@ -239,6 +240,13 @@ describe('another subject', () => {
       selectedDeficit: 'aphasia',
       lang: 'fr',
     });
+  });
+
+  it('opens the reader’s scan on its own atlas and level, keeping the rest', async () => {
+    const { links, calls } = setup({ atlas: 'hcp-mmp', detail: 'learning', view: 'left' });
+    links.switchAnatomy('your-scan');
+    const { state } = decodeState(calls[1]![1] as string);
+    expect(state).toEqual({ anatomy: 'your-scan', view: 'left', lang: 'en' });
   });
 
   it('does nothing for the subject already on screen', () => {
@@ -1064,6 +1072,7 @@ describe('a link written on a whole route', () => {
       defaultAnatomy: 'cdmd',
       followLanguage: (lang) => lang,
       page: { history: { replaceState() {} }, location: { pathname: '/', search: '' } } as never,
+      reopen() {},
     });
     return { ...scene, links };
   }

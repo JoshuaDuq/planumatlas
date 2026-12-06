@@ -912,6 +912,7 @@
    "[\"Alpha\",false] → \"Alpha · gabarit de référence moyenné\"",
    "[\"\",true] → \" · reconstruction IRM d’un individu\""
   ],
+  "scanColophon": "segmentée dans ce navigateur<NNBSP>; pas pour le diagnostic",
   "statementAlone": "Pas une anatomie clinique",
   "visibleRegions": [
    "[0] → \"0 régions visibles\"",
@@ -1247,6 +1248,8 @@
    "aan": "Noyaux de l’éveil de Harvard"
   },
   "subject": "Sujet",
+  "scanName": "Votre IRM",
+  "scanFailed": "Échec",
   "subjectKind": {
    "individual": "Individuel",
    "template": "Modèle"
@@ -3438,6 +3441,100 @@
   "source": [
    "[\"Alpha\"] → \"Julich-Brain Alpha (Amunts et al. 2020), CC BY-NC-SA 4.0\"",
    "[\"\"] → \"Julich-Brain  (Amunts et al. 2020), CC BY-NC-SA 4.0\""
+  ]
+ },
+ "statistics": {
+  "title": "Statistiques",
+  "lead": "Mesurées sur votre IRM dans ce navigateur. Pas pour le diagnostic.",
+  "measurements": "Mesures",
+  "structures": "Structures sous-corticales",
+  "structure": "Structure",
+  "midline": "Structures médianes",
+  "volume": "Volume",
+  "side": "Côté",
+  "surfaces": "Surfaces corticales",
+  "white": "Blanche",
+  "pial": "Piale",
+  "regions": [
+   "[\"Alpha\",1] → \"Régions Alpha (1)\"",
+   "[\"\",2] → \"Régions  (2)\"",
+   "[\"Alpha\",183] → \"Régions Alpha (183)\"",
+   "[\"\",12345] → \"Régions  (12345)\"",
+   "[\"Alpha\",0] → \"Régions Alpha (0)\""
+  ],
+  "region": "Région",
+  "pialArea": "Aire piale",
+  "downloadCsv": "Télécharger le CSV",
+  "csvDownloaded": "Statistiques téléchargées en CSV",
+  "fit": "Ajustement",
+  "input": "Entrée",
+  "inputValue": [
+   "[\"Alpha\",\"\"] → \"Alpha voxels de \"",
+   "[\"\",\"Alpha\"] → \" voxels de Alpha\""
+  ],
+  "time": "Durée",
+  "stages": {
+   "segmentation": "Lecture et segmentation",
+   "surfaces": "Surfaces corticales",
+   "registration": "Recalage",
+   "building": "Construction de la vue 3D"
+  },
+  "registration": "Recalage",
+  "distanceError": "Erreur de distance de la sphère",
+  "folds": "Replis restants",
+  "testScans": [
+   "[\"Alpha\"] → \"IRM de test<NNBSP>: Alpha\"",
+   "[\"\"] → \"IRM de test<NNBSP>: \""
+  ],
+  "agreement": "Concordance attendue",
+  "agreementLead": "Dice médian des régions de chaque atlas face à FreeSurfer 8.2 sur deux IRM de test, pas sur la vôtre<NNBSP>: AOMIC-PIOP1 sub-0022 et bert, l’exemple de FreeSurfer. Aucune n’a servi à mettre au point cette méthode. FastSurfer sur les mêmes IRM montre jusqu’où s’approche une seconde chaîne de type FreeSurfer.",
+  "atlas": "Atlas",
+  "testScansColumn": "IRM de test",
+  "fastsurfer": "FastSurfer",
+  "belowFastsurfer": "Sous 90<NNBSP>% de FastSurfer sur une IRM de test",
+  "outsideTested": "Le recalage du cortex sort de l’intervalle des IRM de test. La concordance sur votre IRM peut être plus faible.",
+  "lowerAgreement": [
+   "[\"Alpha\",\"\"] → \"Sur une IRM de test, cet atlas est passé sous 90<NNBSP>% de la concordance de FastSurfer avec FreeSurfer (Dice médian Alpha, FastSurfer ). Ses frontières sur votre IRM sont moins sûres.\"",
+   "[\"\",\"Alpha\"] → \"Sur une IRM de test, cet atlas est passé sous 90<NNBSP>% de la concordance de FastSurfer avec FreeSurfer (Dice médian , FastSurfer Alpha). Ses frontières sur votre IRM sont moins sûres.\""
+  ]
+ },
+ "scan": {
+  "open": "Ouvrir votre IRM…",
+  "openAnother": "Ouvrir une autre IRM…",
+  "openNote": "Une IRM pondérée en T1 en NIfTI, segmentée sur cet appareil. Rien n’est envoyé.",
+  "cancel": "Annuler le traitement",
+  "cancelled": "Traitement annulé.",
+  "statistics": "Statistiques…",
+  "note": "Disparaît au rechargement de la page. Les liens ne la portent pas.",
+  "stages": {
+   "reading": "Lecture de l’IRM…",
+   "segmenting": "Segmentation…",
+   "fitting": "Ajustement des surfaces corticales…",
+   "registering": "Recalage du cortex…",
+   "building": "Construction de la vue 3D…"
+  },
+  "reasons": {
+   "device": "Ce navigateur n’a pas pu exécuter la segmentation. Un Chrome, Edge ou Safari récent sur un ordinateur convient le mieux.",
+   "input": "Brainchop n’a pas pu segmenter ce fichier. Il prend une IRM 3D pondérée en T1 d’une tête.",
+   "series": "Ce fichier contient une série de volumes. Ouvrez une seule IRM 3D pondérée en T1.",
+   "placement": "Le qform et le sform de ce fichier placent l’IRM à deux positions. Enregistrez-le avec un seul et rouvrez-le.",
+   "segmentation": "La segmentation s’est arrêtée en cours de route. Réessayez, ou dans un autre navigateur."
+  },
+  "provenance": [
+   "[\"Alpha\"] → \"Votre IRM T1, segmentée dans ce navigateur<NNBSP>: les étiquettes de Brainchop MindSnap, vérifiées sur une seule IRM de recherche, colorent ses surfaces et ses coupes. Pas pour le diagnostic. Elle porte Alpha, avec les structures sous-corticales de FreeSurfer<NNBSP>; les faisceaux sont ceux d’un autre sujet.\"",
+   "[\"\"] → \"Votre IRM T1, segmentée dans ce navigateur<NNBSP>: les étiquettes de Brainchop MindSnap, vérifiées sur une seule IRM de recherche, colorent ses surfaces et ses coupes. Pas pour le diagnostic. Elle porte , avec les structures sous-corticales de FreeSurfer<NNBSP>; les faisceaux sont ceux d’un autre sujet.\""
+  ],
+  "deficitsElsewhere": [
+   "[\"Alpha\"] → \"Alpha autres profil cartographie des structures que la segmentation de votre IRM n’étiquette pas, et ne est que sur CDMD sub_013.\"",
+   "[\"\"] → \" autres profil cartographie des structures que la segmentation de votre IRM n’étiquette pas, et ne est que sur CDMD sub_013.\""
+  ],
+  "circuitsElsewhere": [
+   "[\"Alpha\"] → \"Alpha autres parcours demande des structures que la segmentation de votre IRM n’étiquette pas, et ne est que sur CDMD sub_013.\"",
+   "[\"\"] → \" autres parcours demande des structures que la segmentation de votre IRM n’étiquette pas, et ne est que sur CDMD sub_013.\""
+  ],
+  "tractElsewhere": [
+   "[\"Alpha\",\"\"] → \"Trajectoires<NNBSP>: Alpha, sur  seulement<NNBSP>; votre IRM n’en a pas.\"",
+   "[\"\",\"Alpha\"] → \"Trajectoires<NNBSP>: , sur Alpha seulement<NNBSP>; votre IRM n’en a pas.\""
   ]
  }
 }

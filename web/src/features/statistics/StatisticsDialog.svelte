@@ -1,0 +1,261 @@
+<!--
+  The Statistics sheet of the reader's scan, opened from the Subject list while it is the subject:
+  how the fit ran, the agreement the method reached with FreeSurfer on two test scans, then the
+  measurements (with a CSV of every one). A registration past the test scans' checks is said first.
+  Native modal Dialog, as the provenance sheet.
+-->
+<script lang="ts">
+  import type { Language, Region } from '../../lib/types/index.ts';
+  import { t } from '../../lib/core/i18n/index.ts';
+  import {
+    statisticsCopy,
+    statisticsSheet,
+    type StatisticsTable,
+  } from '../../lib/core/panels/statistics.ts';
+  import { statisticsCsv, type ScanStatistics } from '../../lib/core/user-scan/statistics.ts';
+  import { announce } from '../../lib/ui/announcer.svelte.ts';
+  import Dialog from '../../lib/ui/Dialog.svelte';
+  import { downloadText } from '../../lib/ui/download.ts';
+
+  interface Props {
+    open?: boolean;
+    instant?: boolean;
+    lang: Language;
+    regions: readonly Region[];
+    atlases: readonly string[];
+    statistics: ScanStatistics;
+    /** The atlas on screen, whose regions the sheet lists. */
+    atlas: string;
+    /** Takes focus on close when the opener is hidden: the data summary that shows it again. */
+    fallbackFocus: () => HTMLElement | null;
+  }
+
+  let {
+    open = $bindable(false),
+    instant = $bindable(false),
+    lang,
+    regions,
+    atlases,
+    statistics,
+    atlas,
+    fallbackFocus,
+  }: Props = $props();
+
+  const copy = $derived(statisticsCopy(lang));
+  const sheet = $derived(statisticsSheet({ regions, atlases, statistics, atlas, lang }));
+  const uid = $props.id();
+
+  function save() {
+    downloadText(
+      statisticsCsv(regions, statistics),
+      'planum-your-scan-statistics.csv',
+      'text/csv;charset=utf-8',
+    );
+    announce(copy.csvDownloaded);
+  }
+</script>
+
+{#snippet table(shown: StatisticsTable, caption: string)}
+  <table class="statistics-table">
+    <caption class="visually-hidden">{caption}</caption>
+    <thead>
+      <tr>
+        {#each shown.columns as column}<th scope="col">{column}</th>{/each}
+      </tr>
+    </thead>
+    <tbody>
+      {#each shown.rows as row}
+        <tr>
+          {#each row as cell, index}
+            {#if index === 0}
+              <th scope="row">
+                {cell.text}
+                {#if cell.note}<span class="statistics-range">{cell.note}</span>{/if}
+              </th>
+            {:else}
+              <td>
+                {cell.text}
+                {#if cell.note}<span class="statistics-range">{cell.note}</span>{/if}
+              </td>
+            {/if}
+          {/each}
+        </tr>
+      {/each}
+    </tbody>
+  </table>
+{/snippet}
+
+<Dialog bind:open bind:instant {fallbackFocus} isolateKeys closeLabel={t(lang, 'footer').close}>
+  {#snippet heading(id)}
+    <!-- svelte-ignore a11y_autofocus -->
+    <h2 {id} class="statistics-title" tabindex="-1" autofocus>{copy.title}</h2>
+  {/snippet}
+  <p class="statistics-lead">{copy.lead}</p>
+  {#if sheet.outsideTested}
+    <p class="statistics-warning">{copy.outsideTested}</p>
+  {/if}
+
+  <section aria-labelledby="{uid}-fit">
+    <h3 id="{uid}-fit" class="statistics-heading">{copy.fit}</h3>
+    <dl class="statistics-facts">
+      <dt>{copy.input}</dt>
+      <dd>{sheet.input}</dd>
+      {#each sheet.times as { label, value }}
+        <dt>{label}</dt>
+        <dd>{value}</dd>
+      {/each}
+    </dl>
+    {#if sheet.registration}
+      <h4 class="statistics-subheading">{copy.registration}</h4>
+      {@render table(sheet.registration, copy.registration)}
+    {/if}
+  </section>
+
+  {#if sheet.agreement}
+    <section aria-labelledby="{uid}-agreement">
+      <h3 id="{uid}-agreement" class="statistics-heading">{copy.agreement}</h3>
+      <p class="statistics-note">{copy.agreementLead}</p>
+      {@render table(sheet.agreement, copy.agreement)}
+    </section>
+  {/if}
+
+  <section aria-labelledby="{uid}-measurements">
+    <h3 id="{uid}-measurements" class="statistics-heading">{copy.measurements}</h3>
+    {#if sheet.surfaces}
+      <h4 class="statistics-subheading">{copy.surfaces}</h4>
+      {@render table(sheet.surfaces, copy.surfaces)}
+    {/if}
+    <h4 class="statistics-subheading">{copy.structures}</h4>
+    {@render table(sheet.structures, copy.structures)}
+    {#if sheet.midline}
+      <h4 class="statistics-subheading">{copy.midline}</h4>
+      {@render table(sheet.midline, copy.midline)}
+    {/if}
+    {#if sheet.regions}
+      <details class="statistics-regions">
+        <summary>{sheet.regions.title}</summary>
+        {@render table(sheet.regions.table, sheet.regions.title)}
+      </details>
+    {/if}
+    <div class="statistics-actions">
+      <button type="button" onclick={save}>{copy.downloadCsv}</button>
+    </div>
+  </section>
+</Dialog>
+
+<style>
+  @layer features {
+    .statistics-title {
+      margin: 0;
+    }
+    .statistics-lead,
+    .statistics-note {
+      margin: 0 0 var(--space-2);
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
+      color: var(--text-secondary);
+    }
+    .statistics-warning {
+      margin: 0 0 var(--space-2);
+      font-size: var(--text-ui);
+      font-weight: 500;
+      line-height: var(--lh-ui);
+    }
+    .statistics-heading {
+      margin: var(--space-4) 0 var(--space-1);
+      font-size: var(--text-ui);
+      font-weight: 600;
+      line-height: var(--lh-ui);
+    }
+    .statistics-subheading {
+      margin: var(--space-3) 0 var(--space-1);
+      font-size: var(--text-caption);
+      font-weight: 600;
+      line-height: var(--lh-caption);
+      color: var(--text-secondary);
+    }
+    .statistics-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--text-ui);
+      line-height: var(--lh-ui);
+      font-variant-numeric: tabular-nums;
+    }
+    .statistics-table th,
+    .statistics-table td {
+      padding: var(--space-1) var(--space-2) var(--space-1) 0;
+      border-bottom: 1px solid var(--border-subtle);
+      text-align: left;
+      vertical-align: top;
+    }
+    .statistics-table thead th {
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+    .statistics-table tbody th {
+      font-weight: 400;
+      overflow-wrap: anywhere;
+    }
+    .statistics-table td {
+      text-align: right;
+      white-space: nowrap;
+    }
+    .statistics-table thead th:not(:first-child) {
+      text-align: right;
+    }
+    .statistics-range {
+      display: block;
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
+      color: var(--text-tertiary);
+    }
+    .statistics-regions {
+      margin-top: var(--space-3);
+      font-size: var(--text-ui);
+      line-height: var(--lh-ui);
+    }
+    .statistics-regions summary {
+      cursor: pointer;
+    }
+    .statistics-facts {
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      gap: var(--space-1) var(--space-4);
+      margin: 0;
+      font-size: var(--text-ui);
+      line-height: var(--lh-ui);
+      font-variant-numeric: tabular-nums;
+    }
+    .statistics-facts dt {
+      color: var(--text-secondary);
+    }
+    .statistics-facts dd {
+      margin: 0;
+    }
+    .statistics-actions {
+      margin-top: var(--space-3);
+    }
+    .statistics-actions button {
+      min-height: var(--control-height);
+      padding: var(--space-1) var(--space-3);
+      border: 1px solid transparent;
+      border-radius: var(--radius-control);
+      background: var(--surface-tonal);
+      color: var(--text-primary);
+      font-size: var(--text-ui);
+      font-weight: 500;
+      line-height: var(--lh-ui);
+      cursor: pointer;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .statistics-actions button:hover {
+        background: var(--surface-tonal-hover);
+      }
+    }
+    @media (pointer: coarse) {
+      .statistics-actions button {
+        min-height: 44px;
+      }
+    }
+  }
+</style>

@@ -229,7 +229,7 @@ test('FUNC-61 · a map’s colours are chosen beside its opacity, the second map
 });
 
 test('OVERLAY-1 · on the MNI template the note says a map is drawn on it directly, not registered', async () => {
-  await loadTemplateCopy();
+  await loadTemplateCopy('mni152');
   const native = {
     ...spaces,
     spaces: [{ ...spaces.spaces[0], native: {} }],

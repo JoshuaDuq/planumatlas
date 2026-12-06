@@ -1,5 +1,6 @@
 import type { StrokeCasesStore } from '../lib/state/stroke-cases.svelte.ts';
 import type { UserMapStore } from '../lib/state/user-map.svelte.ts';
+import type { UserScanStore } from '../lib/state/user-scan.svelte.ts';
 import type { HighlightsStore } from '../lib/state/highlights.svelte.ts';
 import type { CorticalLayersStore } from '../lib/state/cortical-layers.svelte.ts';
 import type { RegionThicknessStore } from '../lib/state/cortical-thickness.svelte.ts';
@@ -71,6 +72,8 @@ export interface World extends AppContext {
   strokeCases: StrokeCasesStore;
   /** The reader's own map, read from a file on their machine. */
   userMap: UserMapStore;
+  /** The reader's own scan, segmented in this browser and opened as an anatomy of the page. */
+  userScan: UserScanStore;
   /** The regions the reader highlighted, in their own colours. */
   highlights: HighlightsStore;
   /** BigBrain's cortical layers, downloaded when a cortical region's sheet first asks. */
@@ -98,7 +101,7 @@ export function effectRoot<T>(build: () => T): { value: T; stop: () => void } {
  * the download's progress and a failed start) and, once the engine has loaded, the `world`. Regions
  * read it from the context `mount` is given, and render what needs the engine under `world`.
  */
-export function createApp() {
+export function createApp(reopen: () => void = () => location.reload()) {
   const arrived = decodeState(location.hash).state;
   const language = createLanguage(arrived.lang);
   const session = createSessionStore({
@@ -135,6 +138,8 @@ export function createApp() {
     stage,
     ports,
     registerPorts: register,
+    /** Opens the anatomy the address names (`links.switchAnatomy`). */
+    reopen,
 
     get guideOffered() {
       return guideOffered;

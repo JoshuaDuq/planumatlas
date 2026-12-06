@@ -6,12 +6,15 @@ import * as julichProbabilities from './areas/julichProbabilities.ts';
 import * as languageNetworkPanel from './areas/languageNetworkPanel.ts';
 import * as networkMatrix from './areas/networkMatrix.ts';
 import * as mpr from './areas/mpr.ts';
+import * as scan from './areas/scan.ts';
 import * as serial from './areas/serial.ts';
+import * as statistics from './areas/statistics.ts';
 import * as template from './areas/template.ts';
 import { TRANSLATIONS } from './index.ts';
 
 // The tour's, the template's, the Linked MRI's, About this data's, the network matrix's, the body map and language
-// network panels' and a coordinate's Julich-Brain probabilities' wording load on demand, but are approved as the rest is.
+// network panels', a coordinate's Julich-Brain probabilities', the Statistics sheet's and the reader's scan's wording
+// load on demand, but are approved as the rest is.
 const TABLES = {
   en: {
     ...TRANSLATIONS.en,
@@ -24,6 +27,8 @@ const TABLES = {
     bodyMapPanel: bodyMapPanel.en,
     languageNetworkPanel: languageNetworkPanel.en,
     julichProbabilities: julichProbabilities.en,
+    statistics: statistics.en,
+    scan: scan.en,
   },
   fr: {
     ...TRANSLATIONS.fr,
@@ -36,6 +41,8 @@ const TABLES = {
     bodyMapPanel: bodyMapPanel.fr,
     languageNetworkPanel: languageNetworkPanel.fr,
     julichProbabilities: julichProbabilities.fr,
+    statistics: statistics.fr,
+    scan: scan.fr,
   },
 };
 
@@ -67,6 +74,7 @@ const KINDS: Record<string, string> = {
   'dissection.hiddenCount': 'n',
   'functional.section': 'n',
   'functional.contested': 'nn',
+  'statistics.regions': 'sn',
   'footer.colophon': 'sb',
   'template.deficitsElsewhere': 'n',
   'template.circuitsElsewhere': 'n',

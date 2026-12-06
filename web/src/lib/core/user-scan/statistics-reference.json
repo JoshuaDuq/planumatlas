@@ -1,0 +1,39 @@
+{
+  "agreement": {
+    "desikan": {
+      "route": [0.907, 0.902],
+      "fastsurfer": [0.933, 0.925],
+      "passed": true
+    },
+    "destrieux": {
+      "route": [0.808, 0.796],
+      "fastsurfer": [0.834, 0.827],
+      "passed": true
+    },
+    "hcp-mmp": {
+      "route": [0.83, 0.812],
+      "fastsurfer": [0.935, 0.944],
+      "passed": false
+    },
+    "julich": {
+      "route": [0.789, 0.767],
+      "fastsurfer": [0.927, 0.93],
+      "passed": false
+    },
+    "schaefer": {
+      "route": [0.849, 0.846],
+      "fastsurfer": [0.943, 0.949],
+      "passed": false
+    }
+  },
+  "registration": {
+    "distance_error_percent": {
+      "left": [18.81, 19.05],
+      "right": [18.48, 19.36]
+    },
+    "folds": {
+      "left": [0, 0],
+      "right": [0, 0]
+    }
+  }
+}

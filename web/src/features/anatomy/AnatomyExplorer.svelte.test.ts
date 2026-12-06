@@ -227,7 +227,7 @@ describe('what the brain is', () => {
   });
 
   test('the MNI template is said to be an average, and where it comes from', async () => {
-    await loadTemplateCopy();
+    await loadTemplateCopy('mni152');
     mount({ template: true });
     expect(await source()).toMatch(/^The ICBM 152 2009c nonlinear asymmetric template/);
   });
