@@ -24,10 +24,8 @@ describe('limitJunctions', () => {
   it('ends where two neighbouring points would hand a triangle back and forth', () => {
     // Vertex 0 has nine triangles over rim 1–9 and vertex 1 six, over 0, 2, 10, 11, 12 and 9. The two
     // share the first triangle (0, 1, 2) and the ninth (0, 9, 1).
-    const index = Uint32Array.of(
-      ...Array.from({ length: 9 }, (_, i) => [0, 1 + i, 1 + ((i + 1) % 9)]).flat(),
-      ...[1, 2, 10, 1, 10, 11, 1, 11, 12, 1, 12, 9],
-    );
+    const fan = Array.from({ length: 9 }, (_, i) => [0, 1 + i, 1 + ((i + 1) % 9)]).flat();
+    const index = Uint32Array.from([...fan, 1, 2, 10, 1, 10, 11, 1, 11, 12, 1, 12, 9]);
     // Vertex 0 gives its one triangle of parcel 2 to parcel 9, its most common. Vertex 1 then has one
     // triangle of 9 among four parcels and gives it back to parcel 2, its own most common.
     const labels = Int32Array.of(2, 9, 9, 9, 9, 7, 7, 5, 5, 2, 2, 7, 5);
