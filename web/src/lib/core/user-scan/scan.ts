@@ -99,8 +99,9 @@ export interface BuildListener {
 
 /** How far through the fitting stage each step ends: fetching and aligning, then a hemisphere each. */
 // A hemisphere's fit against the alignment before it, both on the same GPU: 16 to 22 s against 7 to
-// 8 s on the one integrated GPU measured, 2.3 to 2.7 times. The left hemisphere is expected to take
-// this many times the alignment, and the right as long as the left took.
+// 8 s on an integrated AMD GPU, 2.3 to 2.7 times, and 3.1 to 3.4 s against 1.2 to 1.3 s on an Apple
+// M5, 2.4 to 2.7 times. The left hemisphere is expected to take this many times the alignment, and
+// the right as long as the left took.
 const HEMISPHERE_PER_ALIGNMENT = 2.5;
 // Where each step of the fit ends, 0 to 1, in those proportions: the alignment, then each hemisphere.
 const FIT_STEPS = {
@@ -108,8 +109,8 @@ const FIT_STEPS = {
   lh: (1 + HEMISPHERE_PER_ALIGNMENT) / (1 + 2 * HEMISPHERE_PER_ALIGNMENT),
   rh: 1,
 } as const;
-// The alignment against the reading and segmentation before it: 7 to 8 s against 8 to 10 s on that
-// GPU. Where the alignment is quicker than this expects, the figure steps forward as it ends.
+// The alignment against the reading and segmentation before it: 7 to 8 s against 8 to 10 s on the
+// AMD GPU, 1.2 to 1.3 s against about 1.6 s on the M5. Where the alignment is quicker than this expects, the figure steps forward as it ends.
 const ALIGNMENT_PER_SEGMENTATION = 0.8;
 
 export type ScanCompanions = Pick<

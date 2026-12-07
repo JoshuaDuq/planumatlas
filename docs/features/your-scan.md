@@ -1,6 +1,6 @@
 # Your scan
 
-**Open your scan…**, under **Subject**, reads one T1-weighted (T1) magnetic resonance imaging (MRI) volume and opens it as the subject, in the place of CDMD `sub_013` or the MNI template. Brainchop's MindSnap model labels 68 Desikan-Killiany cortical regions and 32 subcortical structures on FreeSurfer's conformed 1 mm grid. Where the browser has WebGPU, FreeSurfer's TopoFit then fits the white and pial surface of each hemisphere, and the structures are meshed as the published anatomies' are. Every step runs in the reader's browser: the file is not uploaded, stored or carried by a link. On the one scan the method was measured on, CDMD `sub_013`, MindSnap's labels and FreeSurfer 8.2's aseg overlap at a median Dice of 0.861 over the 32 structures (0.635–0.943), and each hemisphere's fitted pial surface has 3% less area than FreeSurfer's. Two methods agreeing on one healthy adult is not accuracy, and nothing here is for diagnosis.
+**Open your scan…**, under **Subject**, reads one T1-weighted (T1) magnetic resonance imaging (MRI) volume and opens it as the subject, in the place of CDMD `sub_013` or the MNI template. Brainchop's MindSnap model labels 68 Desikan-Killiany cortical regions and 32 subcortical structures on FreeSurfer's conformed 1 mm grid. Where the browser has WebGPU, FreeSurfer's TopoFit then fits the white and pial surface of each hemisphere, and the structures are meshed as the published anatomies' are. Every step runs in the reader's browser: the file is not uploaded, stored or carried by a link. On three healthy adults, CDMD `sub_013` and two scans held out from the method's development, MindSnap's labels and FreeSurfer 8.2's aseg overlap at a median Dice of 0.843 to 0.867 over the 32 structures, and each hemisphere's fitted pial surface has 3 to 5% less area than FreeSurfer's. Two methods agreeing on three healthy adults is not accuracy, and nothing here is for diagnosis.
 
 ```{figure} figures/your-scan-1-light.webp
 :alt: Four panels. a, three planes of a head MRI, sagittal, coronal and axial, with the structures of the brain tinted in colour and the cortex outlined by two thin lines. b, the brain from the left, its cortex in the large coloured regions of the Desikan-Killiany atlas. c, a coronal cut seen from the front, the cortex coloured by region around the white matter, with the ventricles, thalamus, hippocampus, brainstem and cerebellum on the cut face. d, the Statistics sheet with the file's name and grid, the time of each stage, the white and pial surface area of each hemisphere and the first volumes of the subcortical structures.
@@ -150,7 +150,38 @@ Where TopoFit fitted the surfaces, the areas the **Statistics** sheet gives are 
 
 Per Desikan-Killiany region, the pial area on TopoFit's surface under MindSnap's labels differs from the area of FreeSurfer's own parcel by a median of −3.5%, and by a median of 8.5% in absolute value. The largest differences are in small regions: the right rostral anterior cingulate (+73%), the right temporal pole (−41%), the left frontal pole (−33%) and the left pars orbitalis (−30%).
 
-This scan is not held out for the surfaces: the route's mesh and surface model were chosen on it (`scripts/prepare_scan_statistics.py`). The input was FreeSurfer's conformed volume, so the comparison does not test resampling from another grid; the next section does, on a copy. It is one healthy adult scanned at 1 mm.
+This scan is not held out for the surfaces: the route's mesh and surface model were chosen on it (`scripts/prepare_scan_statistics.py`). The input was FreeSurfer's conformed volume, so the comparison does not test resampling from another grid. The next section measures two scans that were not used, from their own files.
+
+### Agreement with FreeSurfer on two held-out scans
+
+The registration route's [two test scans](#the-registration-routes-test-scans), which were not used to develop the method, were opened as readers' scans in Chromium 156 on WebGPU, on an Apple M5: AOMIC-PIOP1 `sub-0022`'s T1 as published (`sub-0022_T1w.nii.gz`) and FreeSurfer's `bert` as `rawavg.mgz`, which `recon-all` writes with the voxels and grid of its input. The reference is FreeSurfer 8.2 `recon-all` on the same T1, kept outside the repository under `data/cache/second-subject-gate`. The 32 structures and the two tissues were compared with its `aseg.mgz`, and the 68 Desikan-Killiany labels with its `aparc+aseg.mgz`, voxel for voxel on the conformed grid. On both scans the page's labels and those of Brainchop 1.1.7's command-line tool on the same file agree on 98.9% of the voxels either labels.
+
+| Measure | CDMD `sub_013` | AOMIC `sub-0022` | `bert` |
+| :--- | :--- | :--- | :--- |
+| 32 structures, median Dice (range) | 0.861 (0.635–0.943) | 0.843 (0.549–0.936) | 0.867 (0.574–0.948) |
+| Structures smaller in MindSnap than in FreeSurfer | 24 of 32 | 21 of 32 | 22 of 32 |
+| Median volume difference | −8.8% | −9.4% | −6.3% |
+| 68 Desikan-Killiany labels, median Dice (range) | 0.802 (0.648–0.906) | 0.794 (0.618–0.855) | 0.796 (0.643–0.903) |
+| Cerebral white matter, Dice, left and right | 0.953, 0.955 | 0.948, 0.949 | 0.949, 0.951 |
+| Cerebral cortex, Dice, left and right | 0.923, 0.927 | 0.901, 0.898 | 0.912, 0.912 |
+| White surface area relative to FreeSurfer, left and right | not compared | −3.3%, −4.0% | −2.0%, −2.2% |
+| Pial surface area relative to FreeSurfer, left and right | −3.0%, −3.1% | −4.7%, −5.0% | −3.0%, −2.8% |
+| Pial area per Desikan-Killiany region, median and median absolute difference | −3.5%, 8.5% | −3.8%, 8.4% | −4.1%, 9.7% |
+
+CDMD's Desikan-Killiany labels are compared with FreeSurfer's parcellation carried into the ribbon by the nearest vertex, the held-out scans' with `aparc+aseg.mgz`. As on CDMD, the lowest structures are the smallest: on both scans the two inferior lateral ventricles (438 to 661 mm³ in FreeSurfer) and the central segment of the corpus callosum. The lowest Desikan-Killiany labels are the right pericalcarine, left frontal pole and right temporal pole on AOMIC, and the left banks of the superior temporal sulcus, right cuneus and left temporal pole on `bert`. The largest regional area differences are +28% (left caudal middle frontal) and −27% (right pars orbitalis) on AOMIC, and +44% (right banks of the superior temporal sulcus) and +38% (right caudal middle frontal) on `bert`.
+
+The fitted surfaces were also compared with `recon-all`'s by distance. TopoFit was run natively (`dsurffe fit-cortex`) on the conformed T1 that the page builds from each file, and its four areas equal the page's to the square millimetre. Each vertex of FreeSurfer's white and pial surfaces was measured to the nearest point of TopoFit's surface of the same kind, among the triangles of its 12 nearest TopoFit vertices; a search of every triangle gave the same distances for 150 vertices of each surface.
+
+| FreeSurfer's vertices to TopoFit's surface | AOMIC, left | AOMIC, right | `bert`, left | `bert`, right |
+| :--- | ---: | ---: | ---: | ---: |
+| White, median (mm) | 0.10 | 0.10 | 0.13 | 0.13 |
+| White, 95th percentile (mm) | 0.48 | 0.54 | 0.53 | 0.51 |
+| Pial, median (mm) | 0.14 | 0.15 | 0.11 | 0.11 |
+| Pial, 95th percentile (mm) | 0.62 | 0.66 | 0.47 | 0.47 |
+
+From TopoFit's vertices to FreeSurfer's surfaces, the medians are 0.08 to 0.13 mm. By lobe, with the Desikan-Killiany regions grouped as FreeSurfer's `lobesStrict`, the 95th percentile is 0.28 to 0.81 mm outside the insula and 0.49 to 3.85 mm in it, highest on AOMIC's right white surface.
+
+These are two more healthy adults. MindSnap's training scans are not published, so either may have been among them, and `bert` is FreeSurfer's tutorial subject. TopoFit was trained to reproduce FreeSurfer's surfaces, so its distances measure that reproduction, not where the cortex lies.
 
 ### The same scan on another grid
 
@@ -164,15 +195,17 @@ To exercise the resampling, the same T1 was resampled by trilinear interpolation
 
 The copy is interpolated twice, onto the tilted grid and back to 1 mm, so it is smoother than a scan acquired on that grid would be. The comparison shows that a scan on another grid, in another axis order and data type, is placed and labelled; it does not say what a scan acquired at 1.2 mm would measure.
 
-### The same scan as a FreeSurfer volume
+### FreeSurfer volumes
 
 The conformed T1 of the first comparison was written by nibabel 5.5.0 as `orig.mgz` (unsigned 8-bit, gzipped, LIA orientation) and as an uncompressed `.mgh` of 32-bit floats. For both, `mghToNifti` followed by `readNifti` gave the 256³ values and the voxel-to-world matrix of the NIfTI file, each compared exactly in the page; the conversion took 54 ms and 112 ms. Opened as a scan in the same browser, `orig.mgz` gave the 32 volumes and the four surface areas of the tables above, to the last digit shown.
 
-Both files were written by nibabel, not by FreeSurfer, and have its short footer. No volume written by `recon-all` or `mri_convert` was opened.
+Four volumes written by FreeSurfer 8.2 `recon-all` were then converted by `mghToNifti` in Node: the `orig.mgz` of AOMIC `sub-0022` and of `bert` (unsigned 8-bit, conformed) and their `rawavg.mgz` (unsigned 8-bit for AOMIC, 32-bit float for `bert`). Each took 32 to 155 ms and gave exactly the values and voxel-to-world matrix that nibabel reads and that `mri_convert` writes to NIfTI. Their footers, 582 to 5,454 bytes, hold `recon-all`'s tags and command lines. `bert`'s `rawavg.mgz` is the file opened in the [held-out comparison](#agreement-with-freesurfer-on-two-held-out-scans).
 
-### Time and the surface fit on one laptop
+### Time and the surface fit on two laptops
 
-On a laptop with an integrated AMD GPU (RDNA 2 architecture), in Chromium 156 on Windows 11, 16 consecutive runs of the same scan took 53 to 64 s each from the file to the open anatomy: 8 to 10 s to read and segment, 36 to 46 s to fit the surfaces and about 6 s to build the files. All 16 fitted both hemispheres, and each gave the areas of the table above. Before each GPU submission was held to one dispatch, about one run in four on this laptop lost its graphics device during the right hemisphere's fit (`DXGI_ERROR_DEVICE_HUNG`) and opened with the cortex meshed from the labels. Within one fit of 50 s, the alignment model ran for 5 s and the surface model for 22 s on the left hemisphere and 17 s on the right; creating each of the three sessions took 1 to 1.5 s, and the preprocessing under 1 s. No other device was measured.
+On a laptop with an integrated AMD GPU (RDNA 2 architecture), in Chromium 156 on Windows 11, 16 consecutive runs of the same scan took 53 to 64 s each from the file to the open anatomy: 8 to 10 s to read and segment, 36 to 46 s to fit the surfaces and about 6 s to build the files. All 16 fitted both hemispheres, and each gave the areas of the table above. Before each GPU submission was held to one dispatch, about one run in four on this laptop lost its graphics device during the right hemisphere's fit (`DXGI_ERROR_DEVICE_HUNG`) and opened with the cortex meshed from the labels. Within one fit of 50 s, the alignment model ran for 5 s and the surface model for 22 s on the left hemisphere and 17 s on the right; creating each of the three sessions took 1 to 1.5 s, and the preprocessing under 1 s.
+
+On an Apple M5 laptop (Metal 3), in Chromium 156 on macOS, 10 runs of CDMD `sub_013`'s published T1 (`sub_013_t1w.nii.gz`, not the conformed volume) took 11.0 to 11.7 s each: about 1.6 s to read and segment, 7.3 to 8.1 s to fit the surfaces and 1.9 to 2.0 s to build the files. Every run fitted both hemispheres with the same areas. Five runs with one dispatch per submission and five without took a median of 7.80 and 7.74 s to fit, so the limit costs no measurable time on this device. The alignment ran for 1.2 to 1.3 s and the left hemisphere for 3.1 to 3.4 s, 2.4 to 2.7 times the alignment, where the progress figure assumes 2.5. The alignment took about 0.8 times the reading and segmentation, as the figure assumes.
 
 ### Brainchop's own evaluation
 
@@ -211,11 +244,11 @@ Brainchop's authors report, in the [`brainchop-core` README](https://github.com/
 
 The result is a research method's, on a device nobody has checked. It is not for diagnosis, treatment or any other clinical decision.
 
-MindSnap is one model, trained with FreeSurfer-convention labels, and Planum has measured it on one scan. Its agreement with FreeSurfer on that scan says nothing about a child's, an older adult's or a patient's brain, a lesion, an implant, contrast agent, a field strength other than 3 T or a sequence other than a T1-weighted one. Brainchop reports lower agreement on thick slices and on strongly tilted heads. A scan is resampled to 1 mm, so detail finer than that is lost and coarser slices are interpolated.
+MindSnap is one model, trained with FreeSurfer-convention labels, and Planum has measured it on three healthy adults' scans. Its agreement with FreeSurfer on them says nothing about a child's, an older adult's or a patient's brain, a lesion, an implant, contrast agent, a field strength other than 3 T or a sequence other than a T1-weighted one. Brainchop reports lower agreement on thick slices and on strongly tilted heads. A scan is resampled to 1 mm, so detail finer than that is lost and coarser slices are interpolated.
 
 Volumes are voxel counts at 1 mm³, without partial-volume correction, so they differ from FreeSurfer's `aseg.stats`. No intracranial volume is estimated, and no volume is compared with a norm.
 
-TopoFit's surfaces are not `recon-all`'s. They have no topology correction step of their own because the template's topology is kept, and no thickness, curvature or sulcal depth is measured on them. On CDMD their pial area is 3% below FreeSurfer's. The Desikan-Killiany parcels on them are MindSnap's volume labels read along each vertex's white-to-pial segment, not FreeSurfer's surface parcellation, and a small region's area differed from FreeSurfer's by up to 73%.
+TopoFit's surfaces are not `recon-all`'s. They have no topology correction step of their own because the template's topology is kept, and no thickness, curvature or sulcal depth is measured on them. On the three scans their pial area is 3 to 5% below FreeSurfer's, and FreeSurfer's vertices lie a median of 0.10 to 0.15 mm from them, with a 95th percentile of up to 3.85 mm in the insula. The Desikan-Killiany parcels on them are MindSnap's volume labels read along each vertex's white-to-pial segment, not FreeSurfer's surface parcellation, and a small region's area differed from FreeSurfer's by up to 73%.
 
 The cortex meshed from the labels, used where the fit cannot run, follows the 1 mm voxels and carries no measurement. The fit needs WebGPU and can fail on integrated graphics; the scan then opens with the label mesh and says so.
 
