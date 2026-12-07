@@ -111,6 +111,9 @@ export function createUserScanStore({
       };
       // A step that reports nothing until it ends counts up with time, and so does the clock.
       const ticking = setInterval(report, 1000);
+      // A reload or a closed tab ends the scan, so the browser asks before either while it runs.
+      const asks = (event: BeforeUnloadEvent) => event.preventDefault();
+      globalThis.addEventListener('beforeunload', asks);
       report();
       try {
         const files = await build(
@@ -165,6 +168,7 @@ export function createUserScanStore({
         state = { status: 'error', error, name: file.name };
       } finally {
         clearInterval(ticking);
+        globalThis.removeEventListener('beforeunload', asks);
         running = null;
       }
     },

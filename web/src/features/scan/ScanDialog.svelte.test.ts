@@ -276,6 +276,91 @@ describe('Scan dialog', () => {
     expect(scan.state.status).toBe('idle');
   });
 
+  test('takes a file dropped anywhere on the page while it is open, and only then', async () => {
+    const { scan, read } = store();
+    render(Fixture, { lang: 'en', scan });
+    const dragged = (type: 'dragover' | 'drop', dataTransfer = fileList('beside.mgz')) => {
+      const event = new DragEvent(type, { dataTransfer, bubbles: true, cancelable: true });
+      document.body.dispatchEvent(event);
+      return event;
+    };
+    // Closed, the dialog leaves a drop to the page.
+    expect(dragged('dragover').defaultPrevented).toBe(false);
+    expect(dragged('drop').defaultPrevented).toBe(false);
+    expect(read).toEqual([]);
+
+    await open();
+    expect(dragged('dragover').defaultPrevented).toBe(true);
+    await expect.poll(() => text('.scan-drop-line')).toBe('Drop the file to open it');
+    // The hint ends once the file is no longer held over the page.
+    await expect.poll(() => text('.scan-drop-line')).toMatch(/^Drop a file here, or/);
+    // Text dragged over the page is not a file.
+    expect(dragged('dragover', new DataTransfer()).defaultPrevented).toBe(false);
+    expect(dragged('drop').defaultPrevented).toBe(true);
+    expect(read).toEqual(['beside.mgz']);
+  });
+
+  test('a file dropped while a scan runs is not read, and the page does not leave for it', async () => {
+    const { scan, read } = store(working({ stage: 'segmenting', fraction: 0.5 }));
+    render(Fixture, { lang: 'en', scan });
+    await open();
+    const dataTransfer = fileList('second.nii');
+    for (const type of ['dragover', 'drop'] as const) {
+      const event = new DragEvent(type, { dataTransfer, bubbles: true, cancelable: true });
+      document.body.dispatchEvent(event);
+      expect(event.defaultPrevented, type).toBe(true);
+    }
+    expect(read).toEqual([]);
+    expect(scan.state.status).toBe('working');
+  });
+
+  test('a folder or several files dropped are told that a scan is one file', async () => {
+    const { scan, read, counts } = store({
+      status: 'error',
+      error: new ScanError('input'),
+      name: 'earlier.nii',
+    });
+    render(Fixture, { lang: 'en', scan });
+    await open();
+    const several = new DataTransfer();
+    for (const name of ['IM-0001.dcm', 'IM-0002.dcm', 'IM-0003.dcm']) {
+      several.items.add(new File([new Uint8Array(4)], name));
+    }
+    document.body.dispatchEvent(
+      new DragEvent('drop', { dataTransfer: several, bubbles: true, cancelable: true }),
+    );
+    // The earlier failure is put away: one reason is said at a time.
+    await expect
+      .element(page.getByRole('alert'))
+      .toHaveTextContent(
+        '3 files were dropped. Open one file: a scan is a single NIfTI or FreeSurfer volume. dcm2niix converts a DICOM series to NIfTI.',
+      );
+    expect(counts.dismissed).toBe(1);
+
+    // A folder arrives as one file whose entry is a directory.
+    const folder = Object.assign(new Event('drop', { bubbles: true, cancelable: true }), {
+      dataTransfer: {
+        types: ['Files'],
+        files: [new File([], 'DICOM')],
+        items: [{ webkitGetAsEntry: () => ({ isDirectory: true }) }],
+      },
+    });
+    document.body.dispatchEvent(folder);
+    await expect
+      .element(page.getByRole('alert'))
+      .toHaveTextContent(
+        'DICOM is a folder. Open one file: a scan is a single NIfTI or FreeSurfer volume. dcm2niix converts a DICOM series to NIfTI.',
+      );
+    expect(read).toEqual([]);
+
+    // One file chosen after it is read, and the refusal is put away.
+    const input = dialog().querySelector<HTMLInputElement>('input[type="file"]')!;
+    input.files = fileList('T1w.nii.gz').files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(read).toEqual(['T1w.nii.gz']);
+    await expect.poll(() => dialog().querySelector('[role="alert"]')).toBeNull();
+  });
+
   test('a file in another format is told what converts it to NIfTI', async () => {
     const { scan } = store({
       status: 'error',

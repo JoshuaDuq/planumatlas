@@ -3602,6 +3602,15 @@
     "[\"Alpha\"] → \"Alpha n’a pas pu être ouvert.\"",
     "[\"\"] → \" n’a pas pu être ouvert.\""
    ],
+   "folder": [
+    "[\"Alpha\"] → \"Alpha est un dossier.\"",
+    "[\"\"] → \" est un dossier.\""
+   ],
+   "several": [
+    "[\"Alpha\"] → \"Alpha fichiers ont été déposés.\"",
+    "[\"\"] → \" fichiers ont été déposés.\""
+   ],
+   "oneFile": "Ouvrez un seul fichier<NNBSP>: une IRM est un unique volume NIfTI ou FreeSurfer.",
    "convert": "dcm2niix convertit une série DICOM en NIfTI."
   },
   "provenance": [

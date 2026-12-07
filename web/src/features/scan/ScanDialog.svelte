@@ -68,20 +68,47 @@
   let input = $state<HTMLInputElement>();
   let title = $state<HTMLElement>();
   let dropping = $state(false);
+  /** What was dropped that is not one file: a folder, or several files, as a DICOM series is. */
+  let refused = $state<{ folder: string } | { files: number } | null>(null);
 
   function read(file: File | undefined) {
-    if (file && scan.state.status !== 'working') void scan.read(file);
+    if (!file || scan.state.status === 'working') return;
+    refused = null;
+    void scan.read(file);
+  }
+
+  // While the dialog is open the whole page takes the drop, so a file let go beside the box is
+  // read, and the browser never leaves the page for a dropped file: not while a scan runs either.
+  // `dragover` repeats for as long as a file is held over the page, so the hint ends shortly after
+  // the last one, wherever the pointer left.
+  const DRAG_ENDS_MS = 400;
+  let dragEnds: ReturnType<typeof setTimeout> | undefined;
+  const holdsFiles = (event: DragEvent) => event.dataTransfer?.types.includes('Files') ?? false;
+  function ondragover(event: DragEvent) {
+    if (!open || !holdsFiles(event)) return;
+    event.preventDefault();
+    if (scan.state.status === 'working') {
+      event.dataTransfer!.dropEffect = 'none';
+      return;
+    }
+    dropping = true;
+    clearTimeout(dragEnds);
+    dragEnds = setTimeout(() => (dropping = false), DRAG_ENDS_MS);
   }
   function ondrop(event: DragEvent) {
+    if (!open || !holdsFiles(event)) return;
     event.preventDefault();
+    clearTimeout(dragEnds);
     dropping = false;
-    read(event.dataTransfer?.files[0]);
+    if (scan.state.status === 'working') return;
+    const { files, items } = event.dataTransfer!;
+    const folder = Array.from(items).some((item) => item.webkitGetAsEntry?.()?.isDirectory);
+    if (files.length === 0) return;
+    if (!folder && files.length === 1) return read(files[0]);
+    scan.dismiss();
+    refused = folder && files.length === 1 ? { folder: files[0]!.name } : { files: files.length };
   }
-  function ondragover(event: DragEvent) {
-    if (!event.dataTransfer?.types.includes('Files')) return;
-    event.preventDefault();
-    dropping = true;
-  }
+  $effect(() => () => clearTimeout(dragEnds));
   function cancel() {
     scan.cancel();
     announce(words.cancelled);
@@ -101,7 +128,10 @@
   let wasOpen = false;
   $effect(() => {
     if (open && !wasOpen) scan.prepare();
-    if (wasOpen && !open) scan.dismiss();
+    if (wasOpen && !open) {
+      scan.dismiss();
+      refused = null;
+    }
     wasOpen = open;
   });
 
@@ -249,6 +279,8 @@
   const stageSaid = $derived(work ? words.stages[work.progress.stage as ScanStage] : '');
 </script>
 
+<svelte:window {ondragover} {ondrop} />
+
 <Dialog
   bind:open
   bind:instant
@@ -356,7 +388,15 @@
     </div>
   {:else}
     <p class="scan-lead">{copy.lead}</p>
-    {#if current.status === 'error'}
+    {#if refused}
+      <p class="scan-error" role="alert">
+        <strong>
+          {'folder' in refused ? copy.folder(refused.folder) : copy.several(refused.files)}
+        </strong>
+        {copy.oneFile}
+        {copy.convert}
+      </p>
+    {:else if current.status === 'error'}
       <p class="scan-error" role="alert">
         <strong>{copy.failed(current.name)}</strong>
         {reason(current.error)}
@@ -376,14 +416,7 @@
         read(file);
       }}
     />
-    <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div
-      class="scan-drop"
-      data-dropping={dropping ? '' : undefined}
-      {ondragover}
-      ondragleave={() => (dropping = false)}
-      {ondrop}
-    >
+    <div class="scan-drop" data-dropping={dropping ? '' : undefined}>
       <p class="scan-drop-line">
         {#if dropping}
           {copy.dropping}

@@ -3602,6 +3602,15 @@
     "[\"Alpha\"] → \"Alpha could not be opened.\"",
     "[\"\"] → \" could not be opened.\""
    ],
+   "folder": [
+    "[\"Alpha\"] → \"Alpha is a folder.\"",
+    "[\"\"] → \" is a folder.\""
+   ],
+   "several": [
+    "[\"Alpha\"] → \"Alpha files were dropped.\"",
+    "[\"\"] → \" files were dropped.\""
+   ],
+   "oneFile": "Open one file: a scan is a single NIfTI or FreeSurfer volume.",
    "convert": "dcm2niix converts a DICOM series to NIfTI."
   },
   "provenance": [

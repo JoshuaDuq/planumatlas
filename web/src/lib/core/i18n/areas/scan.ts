@@ -109,6 +109,10 @@ export const en = {
       'You can close this window. Processing continues, and the scan opens when it is ready.',
     // Before the reason, when a file could not be opened.
     failed: (name: string) => `${name} could not be opened.`,
+    // What was dropped that is not one file, then what a scan is. `convert` follows.
+    folder: (name: string) => `${name} is a folder.`,
+    several: (count: number) => `${count} files were dropped.`,
+    oneFile: 'Open one file: a scan is a single NIfTI or FreeSurfer volume.',
     // After the reason, for a file that is neither NIfTI nor a FreeSurfer volume.
     convert: 'dcm2niix converts a DICOM series to NIfTI.',
   },
@@ -218,6 +222,9 @@ export const fr: typeof en = {
     continues:
       'Vous pouvez fermer cette fenêtre. Le traitement continue, et l’IRM s’ouvre dès qu’elle est prête.',
     failed: (name: string) => `${name} n’a pas pu être ouvert.`,
+    folder: (name: string) => `${name} est un dossier.`,
+    several: (count: number) => `${count} fichiers ont été déposés.`,
+    oneFile: 'Ouvrez un seul fichier : une IRM est un unique volume NIfTI ou FreeSurfer.',
     convert: 'dcm2niix convertit une série DICOM en NIfTI.',
   },
   provenance: (atlases: string) =>

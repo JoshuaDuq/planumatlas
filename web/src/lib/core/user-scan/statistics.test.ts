@@ -65,6 +65,7 @@ describe('voxelSizes', () => {
 
 describe('statisticsCsv', () => {
   const statistics = {
+    input: { file: 'sub-01, T1w.nii.gz' },
     surfaces: {
       left: { white_mm2: 80_000.126, pial_mm2: 190_000, vertices: 245_762 },
       right: { white_mm2: 81_000, pial_mm2: 191_000.5, vertices: 245_762 },
@@ -97,23 +98,24 @@ describe('statisticsCsv', () => {
     },
   ] as Region[];
 
-  it('lists each structure’s volume, each hemisphere’s surfaces, then each region’s pial area', () => {
+  it('lists each structure’s volume, each hemisphere’s surfaces, then each region’s pial area, each row with the scan’s file', () => {
     expect(statisticsCsv(regions, statistics).split('\n')).toEqual([
-      'measure,atlas,hemisphere,region,value,unit',
-      'volume,aseg,left,Left Thalamus,7412,mm3',
-      'white surface area,,left,,80000.13,mm2',
-      'pial surface area,,left,,190000,mm2',
-      'white surface area,,right,,81000,mm2',
-      'pial surface area,,right,,191000.5,mm2',
-      'pial surface area,hcp-mmp,right,"V1, primary ""visual""",1234.57,mm2',
+      'scan,measure,atlas,hemisphere,region,value,unit',
+      '"sub-01, T1w.nii.gz",volume,aseg,left,Left Thalamus,7412,mm3',
+      '"sub-01, T1w.nii.gz",white surface area,,left,,80000.13,mm2',
+      '"sub-01, T1w.nii.gz",pial surface area,,left,,190000,mm2',
+      '"sub-01, T1w.nii.gz",white surface area,,right,,81000,mm2',
+      '"sub-01, T1w.nii.gz",pial surface area,,right,,191000.5,mm2',
+      '"sub-01, T1w.nii.gz",pial surface area,hcp-mmp,right,"V1, primary ""visual""",1234.57,mm2',
       '',
     ]);
   });
 
   it('lists volumes alone where no surfaces were fitted', () => {
-    expect(statisticsCsv(regions, { surfaces: null } as ScanStatistics).split('\n')).toEqual([
-      'measure,atlas,hemisphere,region,value,unit',
-      'volume,aseg,left,Left Thalamus,7412,mm3',
+    const unfitted = { input: { file: 'orig.mgz' }, surfaces: null } as ScanStatistics;
+    expect(statisticsCsv(regions, unfitted).split('\n')).toEqual([
+      'scan,measure,atlas,hemisphere,region,value,unit',
+      'orig.mgz,volume,aseg,left,Left Thalamus,7412,mm3',
       '',
     ]);
   });

@@ -107,27 +107,30 @@ const field = (value: string | number) =>
 
 /**
  * Every measurement as CSV: each structure's volume, then where TopoFit fitted the cortex each
- * hemisphere's surfaces and each atlas region's pial area.
+ * hemisphere's surfaces and each atlas region's pial area. Each row names the scan's file, so the
+ * sheets of several scans can be put together and still be told apart.
  */
 export function statisticsCsv(regions: readonly Region[], statistics: ScanStatistics): string {
   const rows: (string | number)[][] = [
-    ['measure', 'atlas', 'hemisphere', 'region', 'value', 'unit'],
+    ['scan', 'measure', 'atlas', 'hemisphere', 'region', 'value', 'unit'],
   ];
+  const measured: (string | number)[][] = [];
   for (const region of regions) {
     if (region.kind === 'structure' && region.segmentation_volume_mm3 !== undefined) {
       const { atlas = '', hemisphere, label, segmentation_volume_mm3: volume } = region;
-      rows.push(['volume', atlas, hemisphere, label, volume, 'mm3']);
+      measured.push(['volume', atlas, hemisphere, label, volume, 'mm3']);
     }
   }
   for (const [side, areas] of Object.entries(statistics.surfaces ?? {})) {
-    rows.push(['white surface area', '', side, '', +areas.white_mm2.toFixed(2), 'mm2']);
-    rows.push(['pial surface area', '', side, '', +areas.pial_mm2.toFixed(2), 'mm2']);
+    measured.push(['white surface area', '', side, '', +areas.white_mm2.toFixed(2), 'mm2']);
+    measured.push(['pial surface area', '', side, '', +areas.pial_mm2.toFixed(2), 'mm2']);
   }
   for (const region of statistics.surfaces ? regions : []) {
     if (region.kind === 'cortex' && region.surface_area_mm2 !== undefined) {
       const { atlas = '', hemisphere, label, surface_area_mm2: area } = region;
-      rows.push(['pial surface area', atlas, hemisphere, label, +area.toFixed(2), 'mm2']);
+      measured.push(['pial surface area', atlas, hemisphere, label, +area.toFixed(2), 'mm2']);
     }
   }
+  for (const row of measured) rows.push([statistics.input.file, ...row]);
   return rows.map((row) => row.map(field).join(',')).join('\n') + '\n';
 }

@@ -150,6 +150,26 @@ test('cancelling stops the build and leaves nothing said; a later report changes
   expect(opened).not.toHaveBeenCalled();
 });
 
+test('leaving the page asks first while a scan runs, and not once it has ended', async () => {
+  const leaves = () => {
+    const event = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(event);
+    return !event.defaultPrevented;
+  };
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+  expect(leaves()).toBe(true);
+  for (const end of ['fails', 'is cancelled'] as const) {
+    const { store, settle } = setup();
+    const reading = store.read(file());
+    expect(leaves(), end).toBe(false);
+    if (end === 'fails') settle().reject(new ScanError('input'));
+    else store.cancel();
+    await reading;
+    expect(leaves(), end).toBe(true);
+  }
+  error.mockRestore();
+});
+
 test('a scan that fails names its file and its reason until it is dismissed', async () => {
   const error = vi.spyOn(console, 'error').mockImplementation(() => {});
   const { store, opened, settle } = setup();
