@@ -20,6 +20,27 @@ describe('limitJunctions', () => {
     limitJunctions(fan, labels, 7);
     expect([...labels]).toEqual([5, 5, 7, 7, 9, 9]);
   });
+
+  it('ends where two neighbouring points would hand a triangle back and forth', () => {
+    // Vertex 0 has nine triangles over rim 1–9 and vertex 1 six, over 0, 2, 10, 11, 12 and 9. The two
+    // share the first triangle (0, 1, 2) and the ninth (0, 9, 1).
+    const index = Uint32Array.of(
+      ...Array.from({ length: 9 }, (_, i) => [0, 1 + i, 1 + ((i + 1) % 9)]).flat(),
+      ...[1, 2, 10, 1, 10, 11, 1, 11, 12, 1, 12, 9],
+    );
+    // Vertex 0 gives its one triangle of parcel 2 to parcel 9, its most common. Vertex 1 then has one
+    // triangle of 9 among four parcels and gives it back to parcel 2, its own most common.
+    const labels = Int32Array.of(2, 9, 9, 9, 9, 7, 7, 5, 5, 2, 2, 7, 5);
+    limitJunctions(index, labels, 13);
+    for (let vertex = 0; vertex < 13; vertex++) {
+      const around = new Set<number>();
+      index.forEach((corner, at) => corner === vertex && around.add(labels[(at / 3) | 0]!));
+      expect(around.size).toBeLessThanOrEqual(3);
+    }
+    // Parcel 2, the lowest code at vertex 0, keeps the triangle and takes vertex 0's two of parcel 7,
+    // the last of its four by count and code.
+    expect([...labels]).toEqual([2, 9, 9, 9, 9, 2, 2, 5, 5, 2, 2, 7, 5]);
+  });
 });
 
 describe('fittedCortex', () => {

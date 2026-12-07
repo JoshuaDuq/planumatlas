@@ -5,7 +5,8 @@
  *
  * origin defaults to http://127.0.0.1:5173/, the dev server of this working tree (npm run dev --prefix web);
  * pass https://planumatlas.com/ to render from the live site. Needs the Playwright Chromium installed for web/
- * (npx playwright install chromium) and, for the plots and the synthetic overlay map, uv.
+ * (npx playwright install chromium) and, for the plots and the synthetic overlay map, uv. The figure of
+ * a reader's scan segments and fits one in the page: about a minute a panel, on a computer with WebGPU.
  *
  * Each panel is a native capture of the viewer: the stage, a Linked MRI plane, a panel of the interface or a
  * saved image. Captures are cropped and composed, never recoloured. The script draws only what a figure
@@ -18,10 +19,11 @@
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FIGURES, MAPS } from './figure-definitions.mjs';
+import { FIGURES, MAPS, SCANS } from './figure-definitions.mjs';
 
 const require = createRequire(new URL('../web/package.json', import.meta.url));
 const { chromium } = require('@playwright/test');
@@ -51,6 +53,39 @@ const DPI = WIDTH / (183 / 25.4);
 const PLOT_TOOLS = ['matplotlib==3.11.2', 'fonttools==4.68.0', 'brotli==1.2.1', 'numpy==2.4.6', 'nibabel==5.4.2', 'scipy==1.18.1'];
 // The GPU backend of each platform; set PLANUM_ANGLE to use another.
 const ANGLE = process.env.PLANUM_ANGLE ?? { darwin: 'metal', win32: 'd3d11' }[process.platform] ?? 'gl';
+
+/**
+ * A published T1 (`<anatomy>/mri.volume`, as `volumes.json` records it) as the NIfTI-1 file a reader would
+ * open as their scan: the same bytes, placed by the record's voxel-to-world matrix as the sform.
+ */
+async function scanFile(anatomy) {
+  const read = async (name) => {
+    const response = await fetch(new URL(`models/${anatomy}/${name}`, origin));
+    if (!response.ok) throw new Error(`${origin} answered ${response.status} for ${name} of ${anatomy}`);
+    return Buffer.from(await response.arrayBuffer());
+  };
+  const { mri } = JSON.parse(await read('volumes.json'));
+  const stored = await read(mri.file);
+  // A server may already have inflated the volume.
+  const voxels = stored[0] === 0x1f && stored[1] === 0x8b ? gunzipSync(stored) : stored;
+  if (mri.dtype !== '|u1' || mri.order !== 'F' || voxels.length !== mri.byte_length) {
+    throw new Error(`${anatomy}/${mri.file} is not the 8-bit volume its record describes.`);
+  }
+  const header = Buffer.alloc(352);
+  header.writeInt32LE(348, 0);
+  [3, ...mri.shape, 1, 1, 1, 1].forEach((size, i) => header.writeInt16LE(size, 40 + 2 * i));
+  // uint8, 8 bits a voxel, millimetres; an sform (scanner) and no qform.
+  header.writeInt16LE(2, 70);
+  header.writeInt16LE(8, 72);
+  [1, ...mri.voxel_spacing_mm].forEach((size, i) => header.writeFloatLE(size, 76 + 4 * i));
+  header.writeFloatLE(352, 108);
+  header.writeFloatLE(1, 112);
+  header.writeUInt8(2, 123);
+  header.writeInt16LE(1, 254);
+  mri.voxel_to_surface_ras_mm.slice(0, 3).forEach((row, r) => row.forEach((value, c) => header.writeFloatLE(value, 280 + 16 * r + 4 * c)));
+  header.write('n+1\0', 344, 'latin1');
+  return gzipSync(Buffer.concat([header, voxels]));
+}
 
 export const hashOf = (state) => new URLSearchParams(state).toString().replaceAll('%2C', ',').replaceAll('%3A', ':');
 
@@ -143,7 +178,27 @@ async function act(page, [action, a, b], files) {
   else if (action === 'blur') await find(a).blur();
   else if (action === 'select') await find(a).selectOption(b);
   else if (action === 'file') await find(a).setInputFiles(files[b]);
-  else if (action === 'shown') await find(a).waitFor({ state: 'visible' });
+  // `b` is a wait in milliseconds, for a step the page takes a while to reach.
+  else if (action === 'shown') await find(a).waitFor({ state: 'visible', ...(b && { timeout: b }) });
+  // A subject once the viewer has opened it: the Subject summary names it, and no dialog is left over it.
+  // The link names the reader's scan before the viewer has opened it, so the link is not what is waited for.
+  else if (action === 'subject') {
+    await page.waitForFunction((name) => document.querySelector('.data-summary [data-part="subject"] .data-summary-value')?.textContent.trim() === name
+      && document.querySelector('#app')?.dataset.status === 'ready' && !document.querySelector('dialog[open]'), a, { timeout: 600_000 });
+  // The address bar: these parameters set, the others kept, as a reader edits a link. The viewer writes its
+  // own link as it opens a subject, and a link set in that moment is lost, so it is set until the viewer keeps it.
+  } else if (action === 'hash') {
+    const shown = async () => new URLSearchParams((await page.evaluate(() => location.hash)).slice(1));
+    for (let tries = 0; ; tries += 1) {
+      const state = { ...Object.fromEntries(await shown()), ...a };
+      await page.evaluate((hash) => { location.hash = hash; }, hashOf(state));
+      await page.waitForTimeout(1000);
+      const kept = await shown();
+      if (Object.entries(a).every(([key, value]) => kept.get(key) === value)) break;
+      if (tries === 4) throw new Error(`The viewer did not keep ${hashOf(a)}: ${page.url()}`);
+    }
+    await page.waitForFunction(() => document.querySelector('#app')?.dataset.status === 'ready');
+  }
   else if (action === 'attached') await find(a).waitFor({ state: 'attached' });
   else if (action === 'style') await page.addStyleTag({ content: a });
   else if (action === 'into') await find(a).scrollIntoViewIfNeeded();
@@ -178,7 +233,7 @@ async function capture(contexts, panel, theme, files) {
   const scale = scaleOf(panel);
   // A panel of the interface is captured in a window tall enough to show it without scrolling.
   const [width, height] = panel.viewport ?? { stage: [1400, 1000], mri: [1600, 1000], download: [1400, 1000] }[kind] ?? [1400, 2400];
-  const page = await (await contexts(scale, theme)).newPage();
+  const page = await (await contexts(scale, theme, Boolean(panel.scan))).newPage();
   await page.setViewportSize({ width, height });
   page.setDefaultTimeout(120_000);
   const errors = [];
@@ -213,7 +268,8 @@ async function capture(contexts, panel, theme, files) {
       result.png = await readFile(await download.path());
     } else {
       await page.waitForLoadState('networkidle');
-      result.png = await atRest(target, page, panel.pad);
+      // `once` takes the picture as it is: a view that goes on changing, caught at the step the steps waited for.
+      result.png = panel.once ? await target.screenshot({ animations: 'disabled' }) : await atRest(target, page, panel.pad);
     }
     // The key and the scale are read once the picture is at rest: a step may change the paint or move the
     // camera, and both follow it.
@@ -491,7 +547,11 @@ if (checkLinks) {
 }
 
 const temporary = await mkdtemp(join(tmpdir(), 'planum-figures-'));
-const browser = await chromium.launch({ args: [`--use-angle=${ANGLE}`, '--enable-gpu', '--ignore-gpu-blocklist'] });
+const GPU = [`--use-angle=${ANGLE}`, '--enable-gpu', '--ignore-gpu-blocklist'];
+const browser = await chromium.launch({ args: GPU });
+// A reader's scan is fitted by ONNX Runtime on WebGPU, which the headless shell above cannot give it on
+// Windows (it has no DirectX shader compiler). Those panels are captured in the full Chromium, headless.
+let fitting = null;
 try {
   const every = chosen.flatMap((figure) => figure.panels.map((panel, index) => ({ figure, panel, slot: slotsOf(figure)[index] })));
   // Maps opened in the Overlay tool: downloaded, or written by the plot script. Neither is kept.
@@ -505,9 +565,14 @@ try {
     if (!response.ok) throw new Error(`${new URL(map.url).host} answered ${response.status} for ${map.url}`);
     await writeFile(files[name], Buffer.from(await response.arrayBuffer()));
   }
+  // A reader's scan: a published T1, written as the file they would open.
+  for (const name of new Set(every.flatMap(({ panel }) => (panel.scan ? [panel.scan] : [])))) {
+    files[name] = join(temporary, SCANS[name].file);
+    await writeFile(files[name], await scanFile(SCANS[name].anatomy));
+  }
   const jobs = [
     ...every.filter(({ panel }) => panel.plot).map(({ panel, slot }) => `${panel.plot}:${slot.w}x${slot.cell * slot.down + (slot.down - 1) * (STYLE.band + GUTTER)}`),
-    ...Object.entries(files).filter(([name]) => !MAPS[name].url).map(([name, path]) => `${name}=${path}`),
+    ...Object.entries(files).filter(([name]) => MAPS[name] && !MAPS[name].url).map(([name, path]) => `${name}=${path}`),
   ];
   if (jobs.length) {
     const run = spawnSync('uv', [
@@ -518,10 +583,11 @@ try {
   }
 
   const opened = new Map();
-  const contexts = async (scale, theme) => {
-    const key = `${scale} ${theme}`;
+  const contexts = async (scale, theme, fits = false) => {
+    const key = `${scale} ${theme} ${fits}`;
     if (!opened.has(key)) {
-      const context = await browser.newContext({ deviceScaleFactor: scale, colorScheme: theme, locale: 'en-GB', timezoneId: 'UTC', acceptDownloads: true });
+      if (fits) fitting ??= await chromium.launch({ channel: 'chromium', args: GPU });
+      const context = await (fits ? fitting : browser).newContext({ deviceScaleFactor: scale, colorScheme: theme, locale: 'en-GB', timezoneId: 'UTC', acceptDownloads: true });
       await context.addInitScript(prepare, { theme, css: '.orientation,.scale-bar,.orientation-gizmo{visibility:hidden!important}.stage-keys{display:none!important}' });
       opened.set(key, context);
     }
@@ -568,5 +634,6 @@ try {
   }
 } finally {
   await browser.close();
+  await fitting?.close();
   await rm(temporary, { recursive: true });
 }

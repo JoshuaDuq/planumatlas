@@ -7,6 +7,7 @@
  *   { state, mri }             that plane of Linked MRI, whole
  *   { state, shot: selector }  a panel of the interface, whole, in each theme if `themed`
  *   { plot }                   a plot of scripts/figure_plots.py
+ * A panel with `scan` opens that T1 as the reader's scan first; no link carries a scan, so none is linked.
  * with `steps` a reader would take first, `keys` to draw the stage's colour key under the panel, `crop` as
  * fractions of the capture, and `link: false` for a state that another panel's legend link already gives.
  * `state` is exactly what the legend links: the script refuses a state the viewer rewrites.
@@ -67,6 +68,18 @@ const openMap = (map, space, threshold, max) => [
 const synthetic = openMap('synthetic', 'mni152nlin2009casym', '3.1');
 const hcp = (state, extra, after = [['press', 'Escape']]) => stage({ colors: 'mri', ...state }, {
   map: 'hcp-motor', steps: [...openMap('hcp-motor', 'unstated', '10', '25'), ...after], link: false, ...extra,
+});
+
+/** T1 volumes opened as a reader's scan: a published anatomy's own, written as NIfTI by figures.mjs. */
+export const SCANS = {
+  cdmd: { anatomy: 'cdmd', file: 'sub-013_T1w.nii.gz' },
+};
+
+// A reader opens their scan from the Subject list; the dialog takes the file and shows it being processed.
+const OPEN_SCAN = [['css', '.data-toggle'], ['click', 'button', 'Open your scan…'], ['file', 'dialog[open] input[type=file]', 'cdmd']];
+// The scan once open, then the view a panel shows of it.
+const scan = (view = {}, steps = [], extra) => ({
+  state: base, scan: 'cdmd', link: false, steps: [...OPEN_SCAN, ['subject', 'Your scan'], ['hash', view], ...steps], ...extra,
 });
 
 export const FIGURES = [
@@ -470,6 +483,28 @@ export const FIGURES = [
       surface({}, {
         map: 'synthetic', link: false, shot: '.overlay', pad: 10,
         steps: [...synthetic, ['css', '.overlay summary:has-text("Clusters and peaks")'], ['shown', '.overlay .peaks'], HIDE_TOOLBAR],
+      }),
+    ],
+  },
+  {
+    // CDMD sub_013's published T1, opened as a reader's scan: the dialog's planes once both hemispheres are
+    // fitted, the scan as the subject, a cut through it, and its Statistics sheet.
+    name: 'your-scan-1', to: 'docs', columns: 2, aspect: 1.78, grid: [[0, 0, 2, 1], [0, 1, 1, 1], [0, 2, 1, 1], [1, 1, 1, 2]],
+    panels: [
+      {
+        state: base, scan: 'cdmd', link: false, shot: '.scan-view', once: true, contain: true, viewport: [1400, 1000],
+        // The pial outline's key is drawn once a hemisphere is fitted: without it the fit did not run.
+        steps: [
+          ...OPEN_SCAN, ['shown', '.scan-step[aria-current="step"]:has-text("Build the 3D view")', 600_000],
+          ['shown', '.scan-key-line[data-surface="pial"]', 1_000],
+        ],
+      },
+      scan({ view: 'left' }),
+      scan({ cut: 'coronal', pos: '-10', view: 'anterior' }),
+      // The sheet has the surfaces' areas only where they were fitted.
+      scan({}, [['css', '.data-toggle'], ['click', 'button', 'Statistics…'], ['shown', 'dialog[open] h4:has-text("Cortical surfaces")']], {
+        // A window as tall as the panel's slot: the sheet scrolls inside its own frame.
+        shot: 'dialog[open]', themed: true, viewport: [1400, 770],
       }),
     ],
   },

@@ -784,9 +784,16 @@ const distance2 = (a: readonly number[], b: readonly number[]) =>
 /** The most parcels the border blend lets meet at one surface point (border-feather.ts). */
 const MOST_MEETING = 3;
 
+/** The passes in which a vertex's most common parcel takes the triangles of its least common ones. */
+const COMMON_PASSES = 8;
+
 /**
  * Relabel triangles until no vertex has more than MOST_MEETING parcels around it: at such a vertex,
  * the triangles of its least common parcels take its most common one (ties to the lower code).
+ *
+ * The most common parcel at one vertex can be among the least common at the next, and the two then
+ * hand the triangle between them back and forth without end. Past COMMON_PASSES the vertex's lowest
+ * code is kept and takes the triangles instead: a triangle's code then only falls, so the passes end.
  */
 export function limitJunctions(index: Uint32Array, labels: Int32Array, vertexCount: number): void {
   const starts = new Int32Array(vertexCount + 1);
@@ -798,7 +805,6 @@ export function limitJunctions(index: Uint32Array, labels: Int32Array, vertexCou
     around[next[index[corner]!]!++] = (corner / 3) | 0;
   let pending = new Set<number>(Array.from({ length: vertexCount }, (_, v) => v));
   for (let pass = 0; pending.size; pass++) {
-    if (pass === 8) throw new Error('Parcels still meet more than three at a point');
     const touched = new Set<number>();
     for (const v of pending) {
       const counts = new Map<number, number>();
@@ -808,6 +814,11 @@ export function limitJunctions(index: Uint32Array, labels: Int32Array, vertexCou
       }
       if (counts.size <= MOST_MEETING) continue;
       const ranked = [...counts].sort(([a, m], [b, n]) => n - m || a - b).map(([label]) => label);
+      if (pass >= COMMON_PASSES) {
+        const lowest = Math.min(...ranked);
+        ranked.splice(ranked.indexOf(lowest), 1);
+        ranked.unshift(lowest);
+      }
       const kept = new Set(ranked.slice(0, MOST_MEETING));
       for (let i = starts[v]!; i < starts[v + 1]!; i++) {
         const t = around[i]!;
