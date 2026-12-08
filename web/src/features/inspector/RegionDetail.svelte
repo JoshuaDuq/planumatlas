@@ -65,7 +65,7 @@
   import NetworkSection from './NetworkSection.svelte';
   import ReceptorSection from './ReceptorSection.svelte';
   import StimulationSection from './StimulationSection.svelte';
-  import FtractSection from './FtractSection.svelte';
+  import { ftractSection, loadFtractSection } from './ftract-section.svelte.ts';
   import ConnectivitySection from './ConnectivitySection.svelte';
   import DisorderSection from './DisorderSection.svelte';
   import type { DisorderEffects } from '../../lib/core/catalog/disorder-effects.ts';
@@ -248,6 +248,11 @@
     relatedDeficits,
     relatedCircuits,
   }: Props = $props();
+
+  const FtractSection = $derived(ftractSection.component);
+  $effect(() => {
+    if (ftract && region?.atlas === 'julich') void loadFtractSection();
+  });
 
   const StrokeCasesSection = $derived(strokeCasesSection.component);
   $effect(() => {
@@ -496,7 +501,9 @@
       {@render comparison?.()}
       <ReceptorSection {region} {lang} {receptors} />
       <StimulationSection {region} {lang} {stimulation} />
-      <FtractSection {region} {lang} {ftract} />
+      {#if FtractSection}
+        <FtractSection {region} {lang} {ftract} />
+      {/if}
       <ConnectivitySection
         {region}
         {lang}
