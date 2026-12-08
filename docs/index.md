@@ -76,6 +76,7 @@ Each figure is measured on CDMD `sub_013`, except where the template is named, a
 - [Internal anatomy](features/internal-anatomy.md)
 - [Boundary certainty](features/boundary-certainty.md)
 - [Segmentation agreement](features/segmentation-agreement.md)
+- [Donor tissue](features/donor-tissue.md)
 - [Registration landing](features/registration-landing.md)
 - [MNI template](features/mni-template.md)
 - [Spinal cord](features/spinal-cord.md)
@@ -181,6 +182,7 @@ features/atlas-comparison
 features/internal-anatomy
 features/boundary-certainty
 features/segmentation-agreement
+features/donor-tissue
 features/registration-landing
 features/mni-template
 features/spinal-cord

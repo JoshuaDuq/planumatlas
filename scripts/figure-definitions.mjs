@@ -39,6 +39,8 @@ const agreement = (label, pos, crop) => ({
   ...cut('coronal', pos, 'anterior', { detail: 'aseg', region: `aseg:left:${label}`, cortex: '0' }),
   steps: [...research('Segmentation agreement'), ['click', 'button', 'Show on linked MRI']], mri: 'coronal', crop, enlarge: 16,
 });
+// A NextBrain cut through the left red nucleus, the camera close on the midbrain.
+const redNucleus = { detail: 'nextbrain', region: 'nextbrain:left:385', cut: 'coronal', pos: '-7', view: 'anterior', cortex: '0', cam: '-8,12,-75,-8,12,7' };
 const layerPaint = [['css', '#inspector summary:has-text("Layers (one histological brain)")'], ['click', 'button', 'Paint layer IV across the cortex']];
 const hippocampus = { atlas: 'desikan', detail: 'aseg', region: 'aseg:left:17' };
 const disorder = [...research('In disorders'), ['css', '#inspector .evidence-section :is(button, tr, li):has-text("Schizophrenia")']];
@@ -354,6 +356,17 @@ export const FIGURES = [
       agreement('18', '10', [0.531, 0.414, 0.648, 0.531]),
       agreement('10', '-16', [0.485, 0.335, 0.625, 0.475]),
       { plot: 'segmentation-dice' },
+    ],
+  },
+  {
+    name: 'donor-tissue-1', to: 'docs', columns: 3, aspect: 0.9,
+    panels: [
+      stage(redNucleus),
+      panel(stage(redNucleus), research('Donor tissue'), { shot: section('Donor tissue') }),
+      {
+        ...stage(redNucleus), link: false, shot: '#inspector .plate-frame', scale: 4, contain: true,
+        steps: [...research('Donor tissue'), ['click', 'button', 'Zoom in'], ['style', '.plate-zoom{visibility:hidden!important}']],
+      },
     ],
   },
   {

@@ -1,0 +1,177 @@
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+import yaml
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from build_donor_sections import (
+    DEFINITION,
+    cross_tabulation,
+    display_frame,
+    group_dice,
+    label_stats,
+    path_fill,
+    planum_labels,
+    plate,
+    plate_window,
+    qualifying,
+    read_definition,
+    relabel,
+    tissue_mask,
+)
+
+PLATE = {"pixels": 120, "webp_quality": 80, "field_factor": 1.9, "min_field_mm": 0.5,
+         "label_margin": 0.1}
+SELECTION = {"min_area_mm2": 1.0, "min_on_tissue": 0.98, "bare_border_floor": 0.02,
+             "min_section_on_tissue": 0.9}
+BLUE, LABEL_BLUE = (120, 150, 230), (40, 60, 200)
+
+
+def coronal_frame():
+    """A block whose rows run inferior and columns run left (matrix.txt to MRI voxels, RAS voxels)."""
+    matrix = np.eye(4)
+    matrix[:3, :3] = [[0, -1, 0], [0, 0, 1], [-1, 0, 0]]
+    return matrix, np.eye(4)
+
+
+def test_display_frame_puts_superior_up_and_right_on_the_right():
+    mm, D = display_frame(*coronal_frame(), "coronal")
+    assert mm == pytest.approx(1)
+    # Right (+R) is the columns' negative direction; down (-S) is the rows' positive one.
+    np.testing.assert_allclose(D, [[0, 1], [-1, 0]], atol=1e-12)
+
+
+def test_an_asymmetric_label_is_outlined_where_the_picture_shows_it():
+    # An L-shaped label off the section's centre: a swapped outline axis would mirror it.
+    labels = np.zeros((200, 260), np.uint16)
+    labels[20:180, 20:240] = 7
+    labels[60:140, 150:170] = 5
+    labels[120:140, 170:220] = 5
+    section = np.zeros((*labels.shape, 3), np.uint8)
+    section[labels > 0] = BLUE
+    section[labels == 5] = LABEL_BLUE
+    mm, D = display_frame(*coronal_frame(), "coronal")
+    picture, path, field, overlap = plate(Image.fromarray(section), labels, 5, mm, D, PLATE)
+    assert overlap > 0.85
+    drawn = Image.new("L", picture.size, 0)
+    for part in path.split("M")[1:]:
+        ImageDraw.Draw(drawn).polygon([tuple(map(float, p.split(","))) for p in part.rstrip("Z").split("L")], fill=255)
+    shown = (np.abs(np.asarray(picture).astype(int) - LABEL_BLUE).sum(2) < 40)
+    filled = np.asarray(drawn) > 0
+    assert (shown & filled).sum() / (shown | filled).sum() > 0.8
+    assert field == pytest.approx(80 * 1.9, rel=0.02)
+
+
+def test_a_path_with_a_hole_leaves_the_hole_empty():
+    ring = "M10.0,10.0L90.0,10.0L90.0,90.0L10.0,90.0ZM30.0,30.0L70.0,30.0L70.0,70.0L30.0,70.0Z"
+    filled = path_fill(ring, 100)
+    assert not filled[50, 50] and filled[20, 20]
+    assert abs(int(filled.sum()) - (80 * 80 - 40 * 40)) < 200
+
+
+def test_a_label_off_the_tissue_is_refused():
+    labels = np.zeros((100, 100), np.uint16)
+    labels[30:70, 30:70] = 5
+    section = np.zeros((100, 100, 3), np.uint8)  # no stain anywhere
+    mm, D = display_frame(*coronal_frame(), "coronal")
+    with pytest.raises(ValueError, match="tissue"):
+        plate(Image.fromarray(section), labels, 5, mm, D, PLATE)
+
+
+def test_tissue_is_neither_the_black_mask_nor_bare_white_slide():
+    rgb = np.array([[[0, 0, 0], [250, 250, 252], [200, 215, 245], [120, 150, 230]]], np.uint8)
+    assert tissue_mask(rgb).tolist() == [[False, False, True, True]]
+
+
+def test_label_border_on_bare_slide_is_counted_per_label():
+    labels = np.zeros((6, 6), np.int32)
+    labels[1:5, 1:3] = 3
+    labels[1:5, 3:5] = 4
+    tissue = labels > 0
+    stats = label_stats(labels, tissue)
+    # Label 3 borders the outside on its top, left and bottom; its inner column meets only label 4.
+    assert stats[3] == (8, 8, 8, 6)
+    tissue[2, 4] = False  # a crack in label 4 makes its neighbour on the shared edge meet bare slide
+    assert label_stats(labels, tissue)[4] == (8, 7, 8, 7)
+
+
+def row(section, on=500, px=500, bare=0, integrity=1.0):
+    return {"case": "c", "block": 1, "section": section, "px": px, "on": on, "border": 100,
+            "bare": bare, "integrity": integrity}
+
+
+def test_only_whole_labels_on_intact_tissue_qualify():
+    rows = [row(1), row(2, on=50, px=50), row(3, on=480, px=500), row(4, bare=40),
+            row(5, integrity=0.8), row(6, bare=1)]
+    assert [r["section"] for r in qualifying(rows, SELECTION)] == [1, 6]
+
+
+def test_a_label_that_lines_a_ventricle_may_meet_bare_slide_as_often_as_usual():
+    rows = [row(s, bare=30) for s in range(1, 6)] + [row(6, bare=45)]
+    assert [r["section"] for r in qualifying(rows, SELECTION)] == [1, 2, 3, 4, 5]
+
+
+def test_a_label_and_a_merge_take_their_dice_from_one_cross_tabulation():
+    full = np.array([1, 1, 1, 2, 2, 0, 3])
+    simplified = np.array([1, 1, 2, 2, 0, 3, 2])
+    table = cross_tabulation(full, simplified)
+    dice = group_dice(table, {1: (1,), 2: (2,), 9: (2, 3)})
+    assert dice[1] == pytest.approx(0.8)  # 2 shared voxels of 3 + 2
+    assert dice[2] == pytest.approx(0.4)  # 1 of 2 + 3
+    assert dice[9] == pytest.approx(4 / 7)  # the merge: 2 shared of 3 + 4
+    with pytest.raises(ValueError, match="Grids differ"):
+        cross_tabulation(full, simplified[:5])
+
+
+def test_a_merge_replaces_its_parts_and_is_drawn_as_one(tmp_path):
+    lut = tmp_path / "lut.txt"
+    lut.write_text("0 Unknown 0 0 0 0\n310 Left-snr 1 1 1 0\n10310 Right-snr 1 1 1 0\n352 Left-snc 1 1 1 0\n385 Left-rn 1 1 1 0\n")
+    model = tmp_path / "model.yaml"
+    model.write_text(yaml.safe_dump({"nextbrain": {"merged_labels": [{"label": 9001, "labels": [352, 310]}]}}))
+    groups = planum_labels(lut, model)
+    assert groups == {385: (385,), 9001: (352, 310)}
+    section = np.array([[310, 352, 385, 0]])
+    assert relabel(section, groups).tolist() == [[9001, 9001, 385, 0]]
+    model.write_text(yaml.safe_dump({"nextbrain": {"merged_labels": [{"label": 9001, "labels": [352, 999]}]}}))
+    with pytest.raises(ValueError, match="needs"):
+        planum_labels(lut, model)
+    # A model that merges nothing draws each label alone.
+    model.write_text(yaml.safe_dump({"nextbrain": {}}))
+    assert planum_labels(lut, model) == {310: (310,), 352: (352,), 385: (385,)}
+
+
+def test_the_definition_pins_five_numbered_donors(tmp_path):
+    definition = yaml.safe_load(DEFINITION.read_text())
+    read_definition(DEFINITION)
+    del definition["source"]["donors"]["EX9-19"]["commit"]
+    broken = tmp_path / "donor-sections.yaml"
+    broken.write_text(yaml.safe_dump(definition))
+    with pytest.raises(KeyError):
+        read_definition(broken)
+
+
+def tissue_grid(x1, y1):
+    """Stained points every 0.1 mm over [0, x1] x [0, y1] display mm."""
+    xs, ys = np.meshgrid(np.arange(0, x1, 0.1), np.arange(0, y1, 0.1), indexing="ij")
+    return np.column_stack([xs.ravel(), ys.ravel()])
+
+
+def test_a_label_by_the_block_edge_sits_off_centre_in_a_plate_full_of_tissue():
+    # The label lies 1 mm inside the block's left edge: a centred plate would be half bare slide.
+    lo, hi = np.array([1.0, 24.0]), np.array([3.0, 26.0])
+    centre, field = plate_window(tissue_grid(50, 50), lo, hi, 20.0, PLATE)
+    assert field == 20.0
+    assert centre[0] - field / 2 <= lo[0] - 0.1 * field + 1e-6  # the label clears the left margin
+    assert centre[0] == pytest.approx(9.0, abs=0.2)  # and the plate holds no slide beyond x = -1
+    assert centre[1] == pytest.approx(25.0, abs=0.2)  # tissue all round: centred on the label
+
+
+def test_a_plate_shrinks_to_its_block_but_still_holds_the_label_inside_its_margins():
+    lo, hi = np.array([4.0, 4.0]), np.array([6.0, 6.0])
+    _, field = plate_window(tissue_grid(10, 10), lo, hi, 30.0, PLATE)
+    assert field == pytest.approx(9.9, abs=0.01)
+    _, tight = plate_window(tissue_grid(10, 10) * 0.1 + 4.5, lo, hi, 30.0, PLATE)
+    assert tight == pytest.approx(2 / 0.8)

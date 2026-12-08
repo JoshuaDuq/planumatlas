@@ -1,0 +1,56 @@
+# Donor sections: one Luxol fast blue section per NextBrain label, from NextBrain's five donor
+# hemispheres, with the donor's own label outlined (scripts/build_donor_sections.py).
+source:
+  short: NextBrain donor sections
+  citation: >-
+    Casamitjana A, Mancini M, Robinson E, et al. A probabilistic histological atlas of the human
+    brain for MRI segmentation. Nature 648, 678–685 (2025).
+  doi: https://doi.org/10.1038/s41586-025-09708-2
+  dataset: https://doi.org/10.5522/04/24243835
+  # The registered sections and their label maps, one repository per donor. The repositories state
+  # no licence. UCL's Research Data Repository, which holds the dataset above under CC0, confirmed in
+  # December 2026 that the repositories are to be treated as CC0 too.
+  licence: CC0 1.0
+  # Donor numbers follow the repositories' own case numbers; sides from each hemisphere's
+  # FreeSurfer surfaces (MRI.zip in the dataset) and the caudate's place beside the putamen.
+  donors:
+    P57-16: {number: 1, side: right, commit: 21b097d599fbeae883119c768ff7897dd438d4d2}
+    P41-16: {number: 2, side: right, commit: 9c29e15e2eef6db902296f53de636d57fc5aa6a1}
+    P58-16: {number: 3, side: right, commit: a74f3a7a679df49a2cc62a15268724b4492ad9cd}
+    P85-18: {number: 4, side: left, commit: 7cac312e766d603e82928845538f2a2996ec38cb}
+    EX9-19: {number: 5, side: left, commit: 91c191c3deddca9ef5393349dc1d55f058599b0e}
+
+# The donors' sections are drawn in NextBrain's full protocol; Planum segments with the simplified
+# atlas, whose brainstem protocol redraws some labels under the same code. A label gets a plate
+# only when its code names the same region in both atlases (Dice of the two argmax maps). A label
+# Planum merges (`nextbrain.merged_labels` in model.yaml) takes its parts together, in both atlases
+# and on the donors' sections.
+correspondence:
+  full_atlas:
+    url: https://ndownloader.figshare.com/files/42561616
+    argmax: {member: 3dAtlas/atlas.labels.argmax.nii.gz, sha256: c2cc61bb5522c21c8e0c8a2f5cffa6824a50bc318ea98903a3e7fdb5a7ee423c}
+    lut: {member: 3dAtlas/lut.freeview.txt, sha256: 69bf36a0a72c27b96796503428bd3cc5fc5a94d23153d5f832c576ea710fd443}
+  min_same_code_dice: 0.5
+
+# Which section: the widest cut (stained area of the label) among sections where the label is
+# whole and on intact tissue; one plate per label.
+selection:
+  min_area_mm2: 1.0
+  min_on_tissue: 0.98
+  # A label's border may meet bare slide (a tear, the block face, unlabelled pixels) no more
+  # often than is usual for that label: its median over all sections, never below this floor.
+  bare_border_floor: 0.02
+  min_section_on_tissue: 0.9
+
+plate:
+  # The viewer opens on the whole field, the label among its neighbours, and zooms up to 4×; at 2×
+  # it shows the label as the earlier 720-pixel plates at 1.9× did, at the same detail.
+  pixels: 1440
+  webp_quality: 80
+  # The field is the label's extent times this, never under the minimum. It shrinks to the tissue
+  # around the label (a donor's section holds one block of one hemisphere; the rest is bare slide),
+  # never under what holds the label `label_margin` of the field from each edge, and moves to hold
+  # the most tissue.
+  field_factor: 3.8
+  min_field_mm: 16.0
+  label_margin: 0.1

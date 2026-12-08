@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import * as bodyMapPanel from './areas/bodyMapPanel.ts';
+import * as donor from './areas/donor.ts';
 import * as guide from './areas/guide.ts';
 import * as info from './areas/info.ts';
 import * as julichProbabilities from './areas/julichProbabilities.ts';
@@ -11,7 +12,8 @@ import * as template from './areas/template.ts';
 import { TRANSLATIONS } from './index.ts';
 
 // The tour's, the template's, the Linked MRI's, About this data's, the network matrix's, the body map and language
-// network panels' and a coordinate's Julich-Brain probabilities' wording load on demand, but are approved as the rest is.
+// network panels', a coordinate's Julich-Brain probabilities' and the donor section's wording load on demand, but are
+// approved as the rest is.
 const TABLES = {
   en: {
     ...TRANSLATIONS.en,
@@ -24,6 +26,7 @@ const TABLES = {
     bodyMapPanel: bodyMapPanel.en,
     languageNetworkPanel: languageNetworkPanel.en,
     julichProbabilities: julichProbabilities.en,
+    donor: donor.en,
   },
   fr: {
     ...TRANSLATIONS.fr,
@@ -36,6 +39,7 @@ const TABLES = {
     bodyMapPanel: bodyMapPanel.fr,
     languageNetworkPanel: languageNetworkPanel.fr,
     julichProbabilities: julichProbabilities.fr,
+    donor: donor.fr,
   },
 };
 
@@ -106,6 +110,9 @@ const KINDS: Record<string, string> = {
   'functions.results': 'nn',
   'functions.termsMore': 'n',
   'mpr.note': 'o',
+  'donor.donor': 'ns',
+  'donor.source': 'snn',
+  'donor.picture': 'ns',
   'mpr.readout': 'ssn',
   'navigator.showingCapped': 'ns',
   'shortcuts.singleKeysNote': 'b',

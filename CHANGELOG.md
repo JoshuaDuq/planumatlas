@@ -8,6 +8,11 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Added
 
+- A NextBrain region's **Research data** has a new section, **Donor tissue**: a Luxol fast blue section
+  through that structure from one of NextBrain's five donor hemispheres, with the donor's own label
+  outlined. The caption says first that the tissue is another person's brain. The plate zooms to 4× and
+  moves by drag or arrow keys. 213 of NextBrain's labels have one, on CDMD and the MNI template; the
+  others are labels the donors' protocol draws as another region.
 - **Circuits** › **Maps** offers a **Language network**: each point of the cortex coloured by the share of
   804 people whose language areas include it, from the LanA atlas, red at 10% to yellow at 90%. The panel
   gives each hemisphere's cortex at 10, 25 and 50% of people and says the map is a group's, not this

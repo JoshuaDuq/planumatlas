@@ -3439,5 +3439,42 @@
    "[\"Alpha\"] → \"Julich-Brain Alpha (Amunts et al. 2020), CC BY-NC-SA 4.0\"",
    "[\"\"] → \"Julich-Brain  (Amunts et al. 2020), CC BY-NC-SA 4.0\""
   ]
+ },
+ "donor": {
+  "heading": "Tissu d’un donneur",
+  "notThisBrain": "Pas ce cerveau.",
+  "donor": [
+   "[0,\"\"] → \"Donneur 0 des cinq de NextBrain, un hémisphère droit étudié après le décès.\"",
+   "[1,\"Alpha\"] → \"Donneur 1 des cinq de NextBrain, un hémisphère droit étudié après le décès.\"",
+   "[2,\"\"] → \"Donneur 2 des cinq de NextBrain, un hémisphère droit étudié après le décès.\"",
+   "[183,\"Alpha\"] → \"Donneur 183 des cinq de NextBrain, un hémisphère droit étudié après le décès.\"",
+   "[12345,\"\"] → \"Donneur 12345 des cinq de NextBrain, un hémisphère droit étudié après le décès.\""
+  ],
+  "outline": "Le contour est l’étiquette de ce donneur, tracée sur cette coupe.",
+  "outlineJoined": "Le contour réunit les étiquettes de ce donneur pour les parties de cette région, tracées sur cette coupe.",
+  "stain": "Luxol fast blue (myéline)",
+  "plane": {
+   "coronal": "Coupe coronale",
+   "axial": "Coupe axiale",
+   "sagittal": "Coupe sagittale"
+  },
+  "source": [
+   "[\"Alpha\",1,2] → \"Casamitjana et al., Nature 2025 · UCL BrainAtlas Alpha, bloc 1, coupe 2\"",
+   "[\"\",2,183] → \"Casamitjana et al., Nature 2025 · UCL BrainAtlas , bloc 2, coupe 183\"",
+   "[\"Alpha\",183,12345] → \"Casamitjana et al., Nature 2025 · UCL BrainAtlas Alpha, bloc 183, coupe 12345\"",
+   "[\"\",12345,0] → \"Casamitjana et al., Nature 2025 · UCL BrainAtlas , bloc 12345, coupe 0\"",
+   "[\"Alpha\",0,1] → \"Casamitjana et al., Nature 2025 · UCL BrainAtlas Alpha, bloc 0, coupe 1\""
+  ],
+  "picture": [
+   "[0,\"\"] → \"Coupe undefined colorée au Luxol fast blue, donneur 0, avec l’étiquette du donneur en contour.\"",
+   "[1,\"Alpha\"] → \"Coupe undefined colorée au Luxol fast blue, donneur 1, avec l’étiquette du donneur en contour.\"",
+   "[2,\"\"] → \"Coupe undefined colorée au Luxol fast blue, donneur 2, avec l’étiquette du donneur en contour.\"",
+   "[183,\"Alpha\"] → \"Coupe undefined colorée au Luxol fast blue, donneur 183, avec l’étiquette du donneur en contour.\"",
+   "[12345,\"\"] → \"Coupe undefined colorée au Luxol fast blue, donneur 12345, avec l’étiquette du donneur en contour.\""
+  ],
+  "failed": "La coupe du donneur n’a pas pu être chargée.",
+  "zoomIn": "Zoom avant",
+  "zoomOut": "Zoom arrière",
+  "panHint": "Une fois la vue agrandie, faites glisser ou appuyez sur les flèches pour la déplacer."
  }
 }

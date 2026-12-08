@@ -3917,6 +3917,35 @@
       "procedure": "scripts/fetch_language_network.py: the hemisphere's map unpacked unchanged from the figshare archive",
       "citation": "https://doi.org/10.1038/s41597-022-01645-3",
       "license": "CC BY 4.0"
+    },
+    {
+      "path": "data/donor-sections.json",
+      "sha256": "44440e43be35af3550720667ce1bc6aabd4ca023f36b9975ee62c4567939afc2",
+      "derived_from": [
+        {
+          "url": "https://github.com/UCL/BrainAtlas-P57-16/tree/21b097d599fbeae883119c768ff7897dd438d4d2"
+        },
+        {
+          "url": "https://github.com/UCL/BrainAtlas-P41-16/tree/9c29e15e2eef6db902296f53de636d57fc5aa6a1"
+        },
+        {
+          "url": "https://github.com/UCL/BrainAtlas-P58-16/tree/a74f3a7a679df49a2cc62a15268724b4492ad9cd"
+        },
+        {
+          "url": "https://github.com/UCL/BrainAtlas-P85-18/tree/7cac312e766d603e82928845538f2a2996ec38cb"
+        },
+        {
+          "url": "https://github.com/UCL/BrainAtlas-EX9-19/tree/91c191c3deddca9ef5393349dc1d55f058599b0e"
+        },
+        {
+          "url": "https://ndownloader.figshare.com/files/42561616",
+          "member": "3dAtlas/atlas.labels.argmax.nii.gz",
+          "sha256": "c2cc61bb5522c21c8e0c8a2f5cffa6824a50bc318ea98903a3e7fdb5a7ee423c"
+        }
+      ],
+      "procedure": "scripts/build_donor_sections.py: one Luxol fast blue section per NextBrain label from the five donors' registered sections, cropped around the donor's own label; a label is kept when its code names the same region in the full and simplified atlases (Dice at least 0.5)",
+      "citation": "https://doi.org/10.1038/s41586-025-09708-2, https://doi.org/10.5522/04/24243835",
+      "license": "CC0 1.0"
     }
   ]
 }

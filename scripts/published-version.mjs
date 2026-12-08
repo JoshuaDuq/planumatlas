@@ -4,7 +4,7 @@ import { relative, resolve, sep } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 
 /** The published trees the viewer reads; everything under them gets its own version. */
-export const PUBLISHED_TREES = ['models', 'diffusion'];
+export const PUBLISHED_TREES = ['models', 'diffusion', 'histology'];
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 

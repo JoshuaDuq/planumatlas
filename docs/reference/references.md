@@ -35,6 +35,8 @@ Every paper here, and in the clinical and circuit data, is checked by its PMID a
 
   Puonti, O., Nolan, J., Dicamillo, R., Balbastre, Y., Casamitjana, A., Mancini, M., … Jaunmuktane, Z., & Iglesias, J. E. (2026). Fast segmentation with the NextBrain histological atlas. *Imaging Neuroscience*, 4, IMAG.a.1244. [doi:10.1162/imag.a.1244](https://doi.org/10.1162/imag.a.1244). PMID 42212221. The SuperSynth and FireANTs segmentation that `mri_histo_atlas_segment_fireants` runs.
 
+  The sections under **Donor tissue** are the Luxol fast blue sections of the paper's five donor hemispheres, with each donor's label maps, from the UCL BrainAtlas repositories ([P57-16](https://github.com/UCL/BrainAtlas-P57-16/tree/21b097d599fbeae883119c768ff7897dd438d4d2), [P41-16](https://github.com/UCL/BrainAtlas-P41-16/tree/9c29e15e2eef6db902296f53de636d57fc5aa6a1), [P58-16](https://github.com/UCL/BrainAtlas-P58-16/tree/a74f3a7a679df49a2cc62a15268724b4492ad9cd), [P85-18](https://github.com/UCL/BrainAtlas-P85-18/tree/7cac312e766d603e82928845538f2a2996ec38cb), [EX9-19](https://github.com/UCL/BrainAtlas-EX9-19/tree/91c191c3deddca9ef5393349dc1d55f058599b0e)). The study's deposit is on the [UCL Research Data Repository](https://doi.org/10.5522/04/24243835).
+
 ### Reference datasets and tools
 
 - **MGH Connectome Diffusion Microstructure Dataset (CDMD).**
@@ -201,6 +203,7 @@ Each fingerprint is its own EBRAINS dataset of receptor densities measured by Zi
 | `coordinates-mni152nlin2009casym.field` | MNI152NLin2009cAsym (McConnell Brain Imaging Centre, via TemplateFlow) | MNI template licence |
 | `coordinates-spm12.field` | SPM12 tissue probability maps, built from IXI | GPL-2.0-or-later; IXI under CC BY-SA 3.0 |
 | NextBrain-derived files | FreeSurfer 8.2 | None named beyond FreeSurfer's |
+| `public/histology/nextbrain-donors/` | NextBrain donor sections (UCL BrainAtlas repositories) | CC0 1.0 |
 | `spinal-cord.glb` | PAM50 (Spinal Cord Toolbox) on CDMD's cord | MIT |
 | Viewer and pipeline code | This repository | AGPL-3.0-or-later ([`LICENSE`](https://github.com/JoshuaDuq/planumatlas/blob/main/LICENSE), [`NOTICE`](https://github.com/JoshuaDuq/planumatlas/blob/main/NOTICE)) |
 
@@ -227,6 +230,8 @@ CDMD is dedicated to the public domain. Its T1 in `public/diffusion/cdmd-sub-013
 ### NextBrain
 
 The atlas and SuperSynth model come from FreeSurfer's distribution server; the segmentation tool ships in FreeSurfer 8.2. The NextBrain paper names no separate licence, so Planum claims none beyond FreeSurfer's. The earlier MNI-warped NextBrain source published no licence; the unpublished `fsaverage` still uses it, so that volume is not redistributed.
+
+The donor sections come from the five UCL BrainAtlas repositories, which state no licence. The study's deposit on the UCL Research Data Repository is CC0 1.0, and the repository's team confirmed in December 2026 that the BrainAtlas repositories are to be treated as CC0 too. The plates are crops of those sections at reduced resolution, with the donors' label outlines.
 
 ### HCP Open Access Data Use Terms
 

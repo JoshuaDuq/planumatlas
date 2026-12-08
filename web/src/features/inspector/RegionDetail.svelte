@@ -249,6 +249,13 @@
     relatedCircuits,
   }: Props = $props();
 
+  // Donor tissue is a chunk of its own (BUILD-15), fetched with the first NextBrain region.
+  let DonorSection = $state<typeof import('./DonorSection.svelte').default>();
+  $effect(() => {
+    if (region?.atlas === 'nextbrain')
+      void import('./DonorSection.svelte').then((module) => (DonorSection = module.default));
+  });
+
   const FtractSection = $derived(ftractSection.component);
   $effect(() => {
     if (ftract && region?.atlas === 'julich') void loadFtractSection();
@@ -498,6 +505,9 @@
         label={catalog.label}
         onshow={showAgreement}
       />
+      {#if DonorSection}
+        <DonorSection {region} {lang} />
+      {/if}
       {@render comparison?.()}
       <ReceptorSection {region} {lang} {receptors} />
       <StimulationSection {region} {lang} {stimulation} />
