@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test, vi } from 'vitest';
-import { BoxGeometry, Mesh, PerspectiveCamera, Scene, Vector2 } from 'three';
+import { BoxGeometry, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene, Vector2 } from 'three';
 import { OutlinePass } from 'three/addons/postprocessing/OutlinePass.js';
+import { drawDepthFirst } from './draw-order.ts';
 import { withOutlineOccluders } from './outline-occluders.ts';
 
 function fixture() {
@@ -9,7 +10,7 @@ function fixture() {
   const camera = new PerspectiveCamera(40, 1, 0.1, 100);
   camera.position.z = 10;
   const box = (x: number, z: number, size = 1) => {
-    const mesh = new Mesh(new BoxGeometry(size, size, size));
+    const mesh = new Mesh(new BoxGeometry(size, size, size), new MeshBasicMaterial());
     mesh.position.set(x, 0, z);
     scene.add(mesh);
     return mesh;
@@ -68,6 +69,22 @@ test('all selected objects and their possible occluders stay visible', () => {
     assert.equal(beside.visible, true);
     assert.equal(blockingSecond.visible, true);
   });
+});
+
+test('depth twins are left out, and a mesh with only its twin is culled like any other', () => {
+  const { pass, beside, blocking } = fixture();
+  drawDepthFirst(beside, true);
+  drawDepthFirst(blocking, true);
+  const [besideTwin, blockingTwin] = [beside.children[0]!, blocking.children[0]!];
+  withOutlineOccluders(pass, () => {
+    assert.equal(beside.visible, false);
+    assert.equal(blocking.visible, true);
+    assert.equal(blockingTwin.visible, false);
+  });
+  assert.deepEqual(
+    [beside.visible, besideTwin.visible, blocking.visible, blockingTwin.visible],
+    [true, true, true, true],
+  );
 });
 
 test('a parent mesh cannot hide a child that overlaps the selection', () => {

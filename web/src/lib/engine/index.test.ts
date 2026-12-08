@@ -361,6 +361,14 @@ describe('the engine facade', () => {
       );
     assert.ok(has(true, cortex), 'Focus sees through the cortex');
     assert.ok(has(true, deep), 'and through what lies under it');
+    const passes = (programKey: string) =>
+      compiled
+        .filter(
+          (material) => material.transparent && material.customProgramCacheKey() === programKey,
+        )
+        .map((material) => material.forceSinglePass);
+    assert.deepEqual(passes(cortex), [true], 'the cortex in one pass, behind its depth');
+    assert.deepEqual(passes(deep), [false], 'a deep ghost in two');
     assert.ok(has(false, `${cortex}-mri-surface-mid-thickness`), 'the T1 colour scans the cortex');
     assert.ok(has(false, `${deep}-mri-surface-inside`), 'and the deep structures');
     assert.equal(compiled.filter((material) => material instanceof LineBasicMaterial).length, 2);

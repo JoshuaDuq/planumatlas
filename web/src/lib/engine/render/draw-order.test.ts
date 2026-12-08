@@ -80,6 +80,19 @@ test('a translucent cortex draws its depth first, clipped as it is and never pic
   assert.deepEqual(mesh.children, [twin]);
 });
 
+test('a translucent cortex draws in one pass behind its depth, recompiling only when that changes', () => {
+  const mesh = new Mesh(new SphereGeometry(1), new MeshStandardMaterial());
+  const { material } = mesh;
+  drawDepthFirst(mesh, true);
+  assert.equal(material.forceSinglePass, true);
+  const version = material.version;
+  drawDepthFirst(mesh, true);
+  assert.equal(material.version, version);
+  drawDepthFirst(mesh, false);
+  assert.equal(material.forceSinglePass, false);
+  assert.ok(material.version > version);
+});
+
 const opaque = (name: string, material: number, cortical?: true, renderOrder = 0) =>
   ({
     id: id++,

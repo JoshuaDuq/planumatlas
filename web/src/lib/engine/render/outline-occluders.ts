@@ -8,6 +8,7 @@ import {
   Vector3,
 } from 'three';
 import type { OutlinePass } from 'three/addons/postprocessing/OutlinePass.js';
+import { isDepthTwin } from './draw-order.ts';
 
 // `box` is reused for the selection's bounds and then for each candidate occluder; the selection
 // bounds are consumed (the frustum is built from them) before the per-object tests overwrite it.
@@ -91,8 +92,14 @@ export function withOutlineOccluders<T>(pass: OutlinePass, render: () => T): T {
 
   const hidden: Object3D[] = [];
   scene.traverseVisible((object) => {
+    // A depth twin repeats its parent's shape, which this pass draws anyway.
+    if (isDepthTwin(object)) {
+      hidden.push(object);
+      return;
+    }
+    if (!isMesh(object) || selected.has(object)) return;
     // Hiding a parent could remove a child whose bounds overlap the selection.
-    if (!isMesh(object) || object.children.length || selected.has(object)) return;
+    if (object.children.some((child) => !isDepthTwin(child))) return;
     // Spheres cheaply reject distant objects; boxes also reject elongated
     // structures whose sphere reaches the outline but whose geometry cannot.
     if (frustum.intersectsObject(object) && frustum.intersectsBox(box.setFromObject(object)))

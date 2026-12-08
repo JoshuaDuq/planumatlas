@@ -1,5 +1,5 @@
 import { DoubleSide, Mesh, MeshBasicMaterial } from 'three';
-import type { BufferGeometry, Material, RenderItem } from 'three';
+import type { BufferGeometry, Material, Object3D, RenderItem } from 'three';
 
 /**
  * Focus draws everything but the selection as a ghost (brain-atlas.ts). Translucent layers that all
@@ -33,12 +33,22 @@ export function transparentOrder(a: RenderItem, b: RenderItem): number {
 
 const depthTwins = new WeakMap<Mesh, Mesh<BufferGeometry, MeshBasicMaterial>>();
 
+/** A translucent cortex's depth, which `drawDepthFirst` draws before it. */
+export const isDepthTwin = (object: Object3D): boolean =>
+  object.userData['translucent'] === TRANSLUCENT.cortexDepth;
+
 /**
  * While `mesh` is a translucent cortex, a child draws its depth alone just before it, so it blends
  * only its nearest fold over what lies beneath. Offset back a step: the two programs need not
- * compute the same depth to the last bit.
+ * compute the same depth to the last bit. With one fold per pixel, three's back-then-front
+ * passes order nothing, so the cortex is drawn in one.
  */
 export function drawDepthFirst(mesh: Mesh<BufferGeometry, Material>, on: boolean): void {
+  const { material } = mesh;
+  if (material.forceSinglePass !== on) {
+    material.forceSinglePass = on;
+    material.needsUpdate = true;
+  }
   let twin = depthTwins.get(mesh);
   if (!on) {
     twin?.removeFromParent();
@@ -62,7 +72,7 @@ export function drawDepthFirst(mesh: Mesh<BufferGeometry, Material>, on: boolean
     twin.raycast = () => {};
     depthTwins.set(mesh, twin);
   }
-  const { clippingPlanes } = mesh.material;
+  const { clippingPlanes } = material;
   if (twin.material.clippingPlanes !== clippingPlanes) {
     twin.material.clippingPlanes = clippingPlanes;
     twin.material.needsUpdate = true;
