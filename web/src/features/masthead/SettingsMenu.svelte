@@ -12,7 +12,13 @@
   import { tick } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
   import { t } from '../../lib/core/i18n/index.ts';
-  import { CONTACT_ADDRESS, methodsHref, SOURCE_HREF } from '../../lib/core/methods.ts';
+  import {
+    CONTACT_ADDRESS,
+    COPYRIGHT,
+    LICENCE_HREF,
+    methodsHref,
+    SOURCE_HREF,
+  } from '../../lib/core/methods.ts';
   import type { ThemeChoice } from '../../lib/state/theme.svelte.ts';
   import type { Language } from '../../lib/types/index.ts';
   import { announce } from '../../lib/ui/announcer.svelte.ts';
@@ -305,6 +311,22 @@
       {@render newTab(methodsHref(), t(lang, 'link').methods, { hreflang: 'en' })}
       {@render newTab(SOURCE_HREF, t(lang, 'link').source, { phone: true })}
       {@render item(copy.startOver, onStartOver, { disabled: !ready, reset: true })}
+      <!-- AGPL §5(d): the interface shows the copyright, the terms and the way to the licence. -->
+      <p class="menu-legal">
+        {COPYRIGHT}<br />{copy.licenceTerms}
+        <a
+          {...{ [OWN_KEYS_ATTRIBUTE]: '' }}
+          href={LICENCE_HREF}
+          hreflang="en"
+          target="_blank"
+          rel="noreferrer"
+          onclick={close}
+        >
+          {t(lang, 'link').licence}<span class="visually-hidden">
+            {` ${t(lang, 'link').newTab}`}
+          </span>
+        </a>
+      </p>
     </div>
   {/snippet}
 </Popover>
@@ -396,6 +418,21 @@
       padding-top: var(--space-2);
       border-top: 1px solid var(--border-subtle);
       color: var(--text-secondary);
+    }
+    /* Fine print: as wide as the panel, never widening it. */
+    .menu-legal {
+      grid-column: 1 / -1;
+      contain: inline-size;
+      margin: 0;
+      padding: var(--space-2) var(--space-3) var(--space-1);
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
+      color: var(--text-secondary);
+    }
+    .menu-legal a {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 2px;
     }
     .menu-item:focus-visible {
       outline-offset: -2px;

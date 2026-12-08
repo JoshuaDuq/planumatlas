@@ -441,7 +441,8 @@ describe('Masthead', () => {
   test('Tab out closes it without taking focus; an outside press closes it where the user pressed', async () => {
     await render(Fixture);
     await open();
-    el(button('Start over')).focus();
+    // The licence link is the panel's last Tab stop.
+    el(page.getByRole('link', { name: 'Licence (opens in a new tab)' })).focus();
     await userEvent.keyboard('{Tab}');
     expect(panelOpen()).toBe(false);
     expect(document.activeElement).toBe(el(button('Canvas')));
@@ -502,6 +503,26 @@ describe('Masthead', () => {
       document.removeEventListener('click', stay);
     }
     expect(panelOpen()).toBe(false);
+  });
+
+  test('AGPL §5(d): the panel shows the copyright, the terms and a link to the licence', async () => {
+    await render(Fixture);
+    await open();
+    const panel = document.querySelector('.settings-menu')!.textContent!;
+    expect(panel).toContain('© 2026 Joshua Duquette');
+    expect(panel).toContain('under the GNU AGPL 3.0 or later. It comes with no warranty.');
+    const licence = page
+      .getByRole('link', { name: 'Licence (opens in a new tab)' })
+      .element() as HTMLAnchorElement;
+    expect(licence.href).toBe('https://github.com/JoshuaDuq/planumatlas/blob/main/LICENSE');
+    expect(licence.target).toBe('_blank');
+    // Fine print, not a row: the panel is no wider than its commands make it.
+    const menu = document.querySelector<HTMLElement>('.popover.settings-menu')!;
+    const legal = licence.closest('p')!;
+    legal.hidden = true;
+    const without = menu.getBoundingClientRect().width;
+    legal.hidden = false;
+    expect(menu.getBoundingClientRect().width).toBe(without);
   });
 
   test('the GitHub link, before ⋯, opens the repository in a new tab', async () => {

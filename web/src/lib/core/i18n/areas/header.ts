@@ -91,6 +91,8 @@ export const en = {
   guideInvitation: 'Take the tour',
   guideDecline: 'Dismiss the tour',
   startOver: 'Start over',
+  licenceTerms:
+    'You may share and change Planum under the GNU AGPL 3.0 or later. It comes with no warranty.',
   shortcuts: 'Keyboard shortcuts',
   theme: 'Theme',
   systemTheme: 'System',
@@ -189,6 +191,8 @@ export const fr: typeof en = {
   guideInvitation: 'Suivre la visite guidée',
   guideDecline: 'Ignorer la visite guidée',
   startOver: 'Recommencer',
+  licenceTerms:
+    'Vous pouvez partager et modifier Planum selon la licence GNU AGPL 3.0 ou ultérieure. Il est fourni sans garantie.',
   shortcuts: 'Raccourcis clavier',
   theme: 'Thème',
   systemTheme: 'Système',

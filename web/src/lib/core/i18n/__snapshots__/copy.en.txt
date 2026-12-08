@@ -1333,6 +1333,7 @@
   "guideInvitation": "Take the tour",
   "guideDecline": "Dismiss the tour",
   "startOver": "Start over",
+  "licenceTerms": "You may share and change Planum under the GNU AGPL 3.0 or later. It comes with no warranty.",
   "shortcuts": "Keyboard shortcuts",
   "theme": "Theme",
   "systemTheme": "System",
@@ -1623,6 +1624,7 @@
    "[\"Alpha\"] → \"Alpha stars\"",
    "[\"\"] → \" stars\""
   ],
+  "licence": "Licence",
   "notApplied": [
    "[\"Alpha\"] → \"Not applied from this link: Alpha.\"",
    "[\"\"] → \"Not applied from this link: .\""
