@@ -5,6 +5,7 @@ import {
   readAnnotation as readOwnAnnotation,
   readVertexValues,
   writeAnnotation,
+  writeLabel,
   writeVertexValues,
   type ColourEntry,
 } from './annotation.ts';
@@ -127,5 +128,21 @@ describe('FreeSurfer curvature files', () => {
     const paired = bytes.slice();
     paired.set(int(2), 11);
     expect(() => readVertexValues(paired)).toThrow(refused);
+  });
+});
+
+describe('FreeSurfer label files', () => {
+  it('lists each vertex with its white-surface position to 0.001 mm, as recon-all writes cortex.label', () => {
+    const white = Float32Array.of(-11.3854, -100.8901, -0.3772, 1, 2, 3, 0.0004, -60.25, 7.5);
+    // FreeSurfer 8.2's lh.cortex.label of bert opens with this line and vertex.
+    expect(new TextDecoder().decode(writeLabel([0, 2], white))).toBe(
+      [
+        '#!ascii label , from subject vox2ras=TkReg',
+        '2',
+        '0  -11.385  -100.890  -0.377 0.0000000000',
+        '2  0.000  -60.250  7.500 0.0000000000',
+        '',
+      ].join('\n'),
+    );
   });
 });

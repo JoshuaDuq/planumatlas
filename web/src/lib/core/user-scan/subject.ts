@@ -1,16 +1,24 @@
 // A finished FreeSurfer subject folder as the reader's anatomy: recon-all's own labels, surfaces,
 // thickness and annotations, read as they are, and fsaverage's other atlases through the subject's
-// sphere.reg. Nothing is segmented, fitted or registered here, so no FreeSurfer code runs.
+// sphere.reg. Nothing is segmented, fitted or registered here, so no FreeSurfer code runs. An
+// archive Planum saved (export.ts) is such a folder, and is read back as the scan it was saved from.
 import { readNifti, type NiftiImage } from '../user-map/nifti.ts';
 import type { Region } from '../../types/index.ts';
 import { shadedAnatomy, type AtlasLayers } from './anatomy.ts';
 import { occlusionOf } from './occlusion.ts';
 import { colourTable, OWN_ANNOTATIONS, readAnnotation, readVertexValues } from './annotation.ts';
 import { toBytes } from './conform.ts';
+import {
+  EXPORT_LABELS,
+  EXPORT_README,
+  EXPORT_STATISTICS,
+  EXPORT_SUBJECT_LABELS,
+} from './export.ts';
 import { scanFiles } from './files.ts';
 import { readLayers, type AtlasId, type Fsaverage } from './fsaverage/read.ts';
 import { mghToNifti } from './mgh.ts';
 import { ASEG_LABELS, DESIKAN_LABELS, isCortex } from './mindsnap.ts';
+import { PROVENANCE_FILE, readProvenance, type ScanProvenance } from './provenance.ts';
 import { readSurface } from './register/surface-file.ts';
 import {
   isConformed,
@@ -24,6 +32,7 @@ import { ScanError } from './scan-error.ts';
 import type { Hemisphere } from './topofit/preprocess.ts';
 import type { TopoFitSurfaces } from './topofit/surfaces.ts';
 import { brainCentre, labelPlanes, surfaceOutlines } from './view.ts';
+import { unzip } from './zip.ts';
 
 const HEMISPHERES: readonly Hemisphere[] = ['lh', 'rh'];
 const SIDE = { lh: 'left', rh: 'right' } as const;
@@ -55,6 +64,8 @@ const mappedAnnotation = (hemi: Hemisphere) => `label/${hemi}.aparc.DKTatlas.map
 export interface Subject {
   name: string;
   files: Map<string, File>;
+  /** The folder is an archive Planum saved. */
+  archive?: boolean;
 }
 
 const pathOf = (file: File): string =>
@@ -67,12 +78,53 @@ const AVERAGE = /^fsaverage(\d|_sym)?$/;
 const named = (root: string): string => root.split('/').at(-2) ?? '';
 
 /**
- * The FreeSurfer subject among `files`, the folder that holds `surf/lh.white`; null where none does.
- * An average subject beside others is left out. A folder of several subjects is refused
- * (`subjects`): one is opened at a time.
+ * The files given, a lone ZIP archive's files in its place: each named by its path in the archive,
+ * under a folder named as the archive, as a chosen folder's files are.
+ */
+export async function unpacked(files: File[]): Promise<File[]> {
+  const [only] = files;
+  if (files.length !== 1 || !/\.zip$/i.test(only!.name)) return files;
+  const entries = await unzip(new Uint8Array(await only!.arrayBuffer()));
+  return entries.map(({ name, bytes }) => {
+    const file = new File([bytes as BlobPart], name.split('/').at(-1)!);
+    Object.defineProperty(file, '_webkitRelativePath', { value: `${only!.name}/${name}` });
+    return file;
+  });
+}
+
+/**
+ * The folder among `paths` that holds an archive Planum saved: its note and its measurements at
+ * the top. Null where none does. One written before an archive held what reopening needs is
+ * refused (`archiveOld`), as is one without surfaces (`archiveLabels`).
+ */
+function archiveRoot(paths: readonly string[]): string | null {
+  const roots = paths
+    .filter((path) => path === EXPORT_STATISTICS || path.endsWith(`/${EXPORT_STATISTICS}`))
+    .map((path) => path.slice(0, -EXPORT_STATISTICS.length))
+    .filter((root) => paths.includes(root + EXPORT_README));
+  if (!roots.length) return null;
+  if (roots.length > 1) throw new ScanError('subjects');
+  const root = roots[0]!;
+  if (!paths.includes(root + PROVENANCE_FILE)) throw new ScanError('archiveOld');
+  if (!paths.includes(root + MARK)) throw new ScanError('archiveLabels');
+  return root;
+}
+
+/**
+ * The FreeSurfer subject among `files`, the folder that holds `surf/lh.white`, or an archive Planum
+ * saved; null where none is. An average subject beside others is left out. A folder of several
+ * subjects is refused (`subjects`): one is opened at a time.
  */
 export function subjectFolder(files: readonly File[]): Subject | null {
   const paths = files.map(pathOf);
+  const archive = archiveRoot(paths);
+  const take = (root: string) =>
+    new Map(
+      files.flatMap((file, n) =>
+        paths[n]!.startsWith(root) ? [[paths[n]!.slice(root.length), file] as const] : [],
+      ),
+    );
+  if (archive !== null) return { name: named(archive), files: take(archive), archive: true };
   const all = paths
     .filter((path) => path === MARK || path.endsWith(`/${MARK}`))
     .map((path) => path.slice(0, -MARK.length));
@@ -81,20 +133,14 @@ export function subjectFolder(files: readonly File[]): Subject | null {
   const roots = own.length ? own : all;
   if (roots.length > 1) throw new ScanError('subjects');
   const root = roots[0]!;
-  return {
-    name: named(root),
-    files: new Map(
-      files.flatMap((file, n) =>
-        paths[n]!.startsWith(root) ? [[paths[n]!.slice(root.length), file] as const] : [],
-      ),
-    ),
-  };
+  return { name: named(root), files: take(root) };
 }
 
-type HemisphereBuffers = Record<Exclude<HemisphereFile, 'destrieux'>, ArrayBuffer> & {
-  /** Absent from a folder FastSurfer wrote without --fsaparc: Destrieux is then fsaverage's. */
-  destrieux?: ArrayBuffer;
-};
+type HemisphereBuffers = Record<'white' | 'pial' | 'thickness', ArrayBuffer> &
+  Partial<Record<'sphere' | 'sulc' | 'desikan', ArrayBuffer>> & {
+    /** Absent from a folder FastSurfer wrote without --fsaparc: Destrieux is then fsaverage's. */
+    destrieux?: ArrayBuffer;
+  };
 
 /** What is read of a subject, as its files' bytes. */
 export interface SubjectBuffers {
@@ -103,6 +149,8 @@ export interface SubjectBuffers {
   hemispheres: Record<Hemisphere, HemisphereBuffers>;
   /** The Desikan-Killiany annotation is the one FastSurfer mapped from its DKT labels. */
   desikanMapped: boolean;
+  /** Of an archive Planum saved: how the scan was made. */
+  archive?: ScanProvenance;
 }
 
 const sameBytes = (a: ArrayBuffer, b: ArrayBuffer) => {
@@ -114,15 +162,26 @@ const sameBytes = (a: ArrayBuffer, b: ArrayBuffer) => {
 /**
  * The bytes of every file the anatomy is read from. A folder without one is refused, the file named
  * (`subjectFile`): recon-all writes them all by the time it ends. FastSurfer writes the Destrieux
- * annotations only with --fsaparc, so a folder may hold neither.
+ * annotations only with --fsaparc, so a folder may hold neither. An archive holds what its
+ * provenance says the scan had (`archiveFile`): sphere.reg and the sulcal depth once registered,
+ * and as annotations only a subject folder's own; the other atlases are read through sphere.reg.
  */
-export async function readSubjectFiles({ files }: Subject): Promise<SubjectBuffers> {
+export async function readSubjectFiles({ files, archive }: Subject): Promise<SubjectBuffers> {
   const read = (path: string, linked: readonly string[] = []) => {
     const file = [path, ...linked].map((at) => files.get(at)).find(Boolean);
-    if (!file) throw new ScanError('subjectFile', { file: path });
+    if (!file) throw new ScanError(archive ? 'archiveFile' : 'subjectFile', { file: path });
     return file.arrayBuffer();
   };
+  const provenance = archive ? readProvenance(await read(PROVENANCE_FILE)) : undefined;
   const withDestrieux = HEMISPHERES.some((hemi) => files.has(hemisphereFiles(hemi).destrieux));
+  const holds = (key: HemisphereFile): boolean => {
+    if (!provenance) return key !== 'destrieux' || withDestrieux;
+    if (key === 'desikan' || key === 'destrieux')
+      return provenance.folder_atlases?.includes(key) ?? false;
+    if (key === 'sphere' || key === 'sulc')
+      return provenance.cortex === 'subject' || provenance.registration !== null;
+    return true;
+  };
   // What a file is read from where a link to it was not followed.
   const linked = (hemi: Hemisphere): Partial<Record<HemisphereFile, string[]>> => ({
     // FreeSurfer 7 and later link the pial surface to the one a T2 or FLAIR refined (-T2pial,
@@ -134,14 +193,16 @@ export async function readSubjectFiles({ files }: Subject): Promise<SubjectBuffe
     const paths = hemisphereFiles(hemi);
     const entries = await Promise.all(
       (Object.keys(paths) as HemisphereFile[])
-        .filter((key) => key !== 'destrieux' || withDestrieux)
+        .filter(holds)
         .map(async (key) => [key, await read(paths[key], linked(hemi)[key])] as const),
     );
     const mapped = await files.get(mappedAnnotation(hemi))?.arrayBuffer();
     return { read: Object.fromEntries(entries) as HemisphereBuffers, mapped };
   };
   const [labels, t1, lh, rh] = await Promise.all([
-    read(LABELS, [MAPPED_LABELS]),
+    provenance
+      ? read(provenance.cortex === 'subject' ? EXPORT_SUBJECT_LABELS : EXPORT_LABELS)
+      : read(LABELS, [MAPPED_LABELS]),
     read(T1),
     hemisphere('lh'),
     hemisphere('rh'),
@@ -150,9 +211,12 @@ export async function readSubjectFiles({ files }: Subject): Promise<SubjectBuffe
     labels,
     t1,
     hemispheres: { lh: lh.read, rh: rh.read },
-    desikanMapped: [lh, rh].every(
-      ({ read, mapped }) => mapped !== undefined && sameBytes(read.desikan, mapped),
-    ),
+    desikanMapped:
+      !provenance &&
+      [lh, rh].every(
+        ({ read, mapped }) => mapped !== undefined && sameBytes(read.desikan!, mapped),
+      ),
+    ...(provenance && { archive: provenance }),
   };
 }
 
@@ -208,24 +272,29 @@ const folderAtlases = ({ hemispheres }: SubjectBuffers) =>
     (atlas) => hemispheres.lh[atlas] !== undefined,
   );
 
-/** Both hemispheres' surfaces with FreeSurfer's thickness, each atlas's labels and the bytes of fsaverage's maps. */
+/**
+ * Both hemispheres' surfaces with FreeSurfer's thickness, and where sphere.reg is given, each
+ * atlas's labels and the bytes of fsaverage's maps. An archive of a scan not yet registered has
+ * none: its Desikan-Killiany is then its labels'.
+ */
 function readHemispheres(
   buffers: SubjectBuffers,
   fsaverage: Fsaverage,
   regions: readonly Region[],
-): { surfaces: TopoFitSurfaces } & Pick<AtlasLayers, 'labels' | 'language' | 'body'> {
+): {
+  surfaces: TopoFitSurfaces;
+  layers?: Pick<AtlasLayers, 'labels' | 'language' | 'body'>;
+} {
   const read = (hemi: Hemisphere) => {
     const files = buffers.hemispheres[hemi];
     const bytes = (key: HemisphereFile) => new Uint8Array(files[key]!);
-    const [white, pial, sphere] = (['white', 'pial', 'sphere'] as const).map((key) =>
-      readSurface(bytes(key)),
-    ) as [
-      ReturnType<typeof readSurface>,
+    const [white, pial] = (['white', 'pial'] as const).map((key) => readSurface(bytes(key))) as [
       ReturnType<typeof readSurface>,
       ReturnType<typeof readSurface>,
     ];
+    const sphere = files.sphere && readSurface(bytes('sphere'));
     const thickness = readVertexValues(bytes('thickness'));
-    const sulc = readVertexValues(bytes('sulc'));
+    const sulc = files.sulc && readVertexValues(bytes('sulc'));
     const own = Object.fromEntries(
       folderAtlases(buffers).map((atlas) => [
         atlas,
@@ -235,21 +304,33 @@ function readHemispheres(
     const count = white.vertices.length / 3;
     // Every file describes the same vertices, and both surfaces the same triangles.
     if (
-      [pial.vertices.length / 3, sphere.vertices.length / 3, thickness.length, sulc.length].some(
-        (other) => other !== count,
-      ) ||
+      [
+        pial.vertices.length / 3,
+        thickness.length,
+        ...(sphere ? [sphere.vertices.length / 3] : []),
+        ...(sulc ? [sulc.length] : []),
+      ].some((other) => other !== count) ||
       Object.values(own).some((labels) => labels.length !== count) ||
       pial.faces.length !== white.faces.length ||
       pial.faces.some((vertex, n) => vertex !== white.faces[n])
     ) {
       throw new Error(`${hemi}: the surfaces, thickness and annotations differ in their vertices`);
     }
-    const carried = readLayers(fsaverage, hemi, sphere.vertices);
+    const carried = sphere && readLayers(fsaverage, hemi, sphere.vertices);
     return {
-      surfaces: { white: white.vertices, pial: pial.vertices, faces: white.faces, thickness, sulc },
-      labels: { ...carried.labels, ...own },
-      language: carried.language,
-      body: carried.body,
+      surfaces: {
+        white: white.vertices,
+        pial: pial.vertices,
+        faces: white.faces,
+        thickness,
+        ...(sulc && { sulc }),
+        ...(sphere && { sphere: sphere.vertices }),
+      },
+      layers: carried && {
+        labels: { ...carried.labels, ...own },
+        language: carried.language,
+        body: carried.body,
+      },
     };
   };
   const [lh, rh] = HEMISPHERES.map((hemi) => {
@@ -261,9 +342,14 @@ function readHemispheres(
   }) as [ReturnType<typeof read>, ReturnType<typeof read>];
   return {
     surfaces: { lh: lh.surfaces, rh: rh.surfaces },
-    labels: { lh: lh.labels, rh: rh.labels },
-    language: { lh: lh.language, rh: rh.language },
-    body: { lh: lh.body, rh: rh.body },
+    ...(lh.layers &&
+      rh.layers && {
+        layers: {
+          labels: { lh: lh.layers.labels, rh: rh.layers.labels },
+          language: { lh: lh.layers.language, rh: rh.layers.language },
+          body: { lh: lh.layers.body, rh: rh.layers.body },
+        },
+      }),
   };
 }
 
@@ -288,7 +374,8 @@ const sameGrid = (a: NiftiImage, b: NiftiImage) =>
 
 /**
  * Every file of the anatomy of the subject named `name`. Its label volume must lie on FreeSurfer's
- * conformed grid, as recon-all leaves it without -hires (`subjectGrid`).
+ * conformed grid, as recon-all leaves it without -hires (`subjectGrid`). An archive is built again as
+ * the scan it was saved from: on the grid, bytes and statistics its provenance and files state.
  */
 export async function buildSubjectFiles(
   name: string,
@@ -298,36 +385,61 @@ export async function buildSubjectFiles(
   { onProgress, onView }: Pick<BuildListener, 'onProgress' | 'onView'>,
 ): Promise<Map<string, ArrayBuffer>> {
   const started = performance.now();
-  const [labels, orig] = (await Promise.all(
-    [buffers.labels, buffers.t1].map(async (file) => readNifti(await mghToNifti(file))),
-  )) as [NiftiImage, NiftiImage];
+  const { archive } = buffers;
+  const [labels, orig] = await Promise.all([
+    // An archive's labels are a NIfTI volume (export.ts).
+    archive ? readNifti(buffers.labels) : mghToNifti(buffers.labels).then(readNifti),
+    mghToNifti(buffers.t1).then(readNifti),
+  ]);
   if (!isConformed(labels) || !sameGrid(labels, orig)) throw new ScanError('subjectGrid');
+  // The header holds the grid in single precision; the provenance, as it was built.
+  if (archive && !sameGrid(labels, { ...labels, voxelToWorld: archive.grid.vox2ras }))
+    throw new Error('The archive’s provenance and volumes place the grid apart');
   const codes = subjectCodes(labels.volumes[0]!);
-  const t1 = toBytes(orig.volumes[0]!, (voxel) => codes[voxel] === 2 || codes[voxel] === 41);
+  // An archive's T1 holds the bytes the scan was shown in.
+  const t1 = archive
+    ? Uint8Array.from(orig.volumes[0]!)
+    : toBytes(orig.volumes[0]!, (voxel) => codes[voxel] === 2 || codes[voxel] === 41);
   const centre = brainCentre(codes);
   onView(labelPlanes(t1, codes, centre));
   const read = readHemispheres(buffers, fsaverage, atlasRecords.regions);
   for (const hemi of HEMISPHERES) onView(surfaceOutlines(SIDE[hemi], read.surfaces[hemi], centre));
   onProgress({ stage: 'building', fraction: null });
-  const layers: AtlasLayers = {
-    ...atlasRecords,
-    labels: read.labels,
-    language: read.language,
-    body: read.body,
-  };
   const anatomy = await shadedAnatomy(
     codes,
     t1,
     occlusionOf(companions.appearance),
     read.surfaces,
-    layers,
+    read.layers && { ...atlasRecords, ...read.layers },
   );
-  return scanFiles({
+  const building = () => (performance.now() - started) / 1000;
+  const common = {
     codes,
     t1,
-    voxelToWorld: labels.voxelToWorld,
     anatomy,
+    surfaces: read.surfaces,
     ...companions,
+  };
+  if (archive)
+    return scanFiles({
+      ...common,
+      voxelToWorld: archive.grid.vox2ras,
+      segmentation: `${archive.made_by}; read back from the archive ${name}`,
+      statistics: () => ({
+        schema_version: 1,
+        input: archive.input,
+        white_to_cortex: whiteToCortex(codes, t1),
+        cortex: archive.cortex,
+        seconds: { ...archive.seconds, building: building() },
+        surfaces: surfaceAreas(read.surfaces),
+        registration: archive.registration,
+        ...(archive.folder_atlases && { folder_atlases: archive.folder_atlases }),
+      }),
+      archive: { name, provenance: archive },
+    });
+  return scanFiles({
+    ...common,
+    voxelToWorld: labels.voxelToWorld,
     segmentation: `FreeSurfer subject folder: aparc+aseg, the white and pial surfaces, the thickness, the sulcal depth and ${annotations(buffers)}, Yeo’s 17 networks, the language network and the body map read from fsaverage through the subject’s sphere.reg`,
     statistics: () => ({
       schema_version: 1,
@@ -338,7 +450,7 @@ export async function buildSubjectFiles(
         segmentation: null,
         surfaces: null,
         registration: null,
-        building: (performance.now() - started) / 1000,
+        building: building(),
       },
       surfaces: surfaceAreas(read.surfaces),
       registration: null,

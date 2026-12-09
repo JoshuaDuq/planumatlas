@@ -446,7 +446,9 @@
         onScan={openScan}
         onStatistics={openStatistics}
         scanOutsideTested={model.manifest.scan_statistics?.outside_tested ?? false}
-        scanCortex={model.manifest.scan_statistics?.cortex ?? null}
+        scanCortex={model.manifest.scan_statistics?.archive
+          ? 'archive'
+          : (model.manifest.scan_statistics?.cortex ?? null)}
         scanFile={model.manifest.scan_statistics?.input_file ?? null}
         {touring}
         onPanel={(right, immediate) => (dataPanel = { right, immediate })}
@@ -486,6 +488,7 @@
     regions={model.manifest.regions}
     atlases={model.manifest.atlases.map(({ id }) => id)}
     {statistics}
+    archive={model.manifest.scan_statistics?.archive ?? null}
     atlas={world.view.current.atlas}
     fallbackFocus={() => dataBar?.summaryButton() ?? null}
   />

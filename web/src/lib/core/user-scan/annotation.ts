@@ -1,6 +1,6 @@
 // FreeSurfer's per-vertex files of a cortex: an atlas as an annotation, with fsaverage's own colour
-// table, and a value per vertex as a curvature file. Written for a fitted scan's export, read from
-// a subject's folder.
+// table, a value per vertex as a curvature file, and a set of vertices as a label file. Written for
+// a scan's export, read from a subject's folder or an archive.
 import type { AtlasId } from './fsaverage/read.ts';
 import source from './fsaverage/colortables.json';
 import type { Hemisphere } from './topofit/preprocess.ts';
@@ -92,6 +92,24 @@ export function writeVertexValues(values: Float32Array, faces: number): Uint8Arr
   view.setInt32(11, 1);
   values.forEach((value, vertex) => view.setFloat32(15 + 4 * vertex, value));
   return out;
+}
+
+/**
+ * A FreeSurfer label file of surface vertices, as recon-all writes `lh.cortex.label`: each vertex's
+ * number, its position on `white` (surface RAS mm, to 0.001) and a value of 0.
+ */
+export function writeLabel(vertices: readonly number[], white: Float32Array): Uint8Array {
+  const at = (vertex: number, axis: number) => white[vertex * 3 + axis]!.toFixed(3);
+  return new TextEncoder().encode(
+    [
+      '#!ascii label , from subject vox2ras=TkReg',
+      String(vertices.length),
+      ...vertices.map(
+        (vertex) => `${vertex}  ${at(vertex, 0)}  ${at(vertex, 1)}  ${at(vertex, 2)} 0.0000000000`,
+      ),
+      '',
+    ].join('\n'),
+  );
 }
 
 /** A FreeSurfer annotation as read: each vertex's value, and the name its colour table gives a value. */

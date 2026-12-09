@@ -158,6 +158,8 @@ export interface Manifest {
     outside_tested: boolean;
     cortex: 'fitted' | 'no-webgpu' | 'no-licence' | 'fit-failed' | 'subject';
     input_file: string;
+    /** Of a scan read back from an archive Planum saved: the archive's folder. */
+    archive?: string;
   };
   atlas_comparison?: ManifestFile;
   atlas_comparisons?: (ManifestFile & { atlases: readonly [string, string] })[];

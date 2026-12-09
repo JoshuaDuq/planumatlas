@@ -33,18 +33,17 @@ export const en = {
   pialArea: 'Pial area',
   downloadCsv: 'Download CSV',
   csvDownloaded: 'Statistics downloaded as CSV',
-  // The archive of export.ts: the label volume, and the surfaces where they were fitted.
+  // The archive of export.ts: the scan and its labels, and the surfaces where the cortex has them.
   downloadFiles: (surfaces: boolean): string =>
     surfaces ? 'Download labels and surfaces (ZIP)' : 'Download labels (ZIP)',
-  // The same archive of a FreeSurfer subject: the atlases its folder lacks.
-  downloadAnnotations: 'Download atlas annotations (ZIP)',
-  annotationsNote:
-    'HCP-MMP, Julich-Brain and Schaefer on the subject’s own surfaces, as FreeSurfer annotations for its label folder.',
   filesDownloaded: 'Files downloaded as a ZIP archive',
   filesNote: (surfaces: boolean): string =>
     surfaces
-      ? 'The labels as a NIfTI volume. The white and pial surfaces, the thickness and the atlases as FreeSurfer files. All placed on your scan.'
-      : 'The labels as a NIfTI volume, placed on your scan.',
+      ? 'A FreeSurfer subject folder: the scan and the labels as volumes, the surfaces, sphere.reg once registered, the thickness and the atlases as FreeSurfer files. Planum opens it again from Open your scan.'
+      : 'The scan and the labels as volumes, on FreeSurfer’s conformed grid.',
+  // Above the sheet, for a scan read back from such an archive.
+  readBack: (archive: string): string =>
+    `Read back from the archive ${archive}, which Planum saved. The times are those of the run that made it, but for building the 3D view.`,
   fit: 'Fit',
   file: 'File',
   input: 'Input',
@@ -109,14 +108,13 @@ export const fr: typeof en = {
     surfaces
       ? 'Télécharger les étiquettes et les surfaces (ZIP)'
       : 'Télécharger les étiquettes (ZIP)',
-  downloadAnnotations: 'Télécharger les annotations des atlas (ZIP)',
-  annotationsNote:
-    'HCP-MMP, Julich-Brain et Schaefer sur les surfaces du sujet, en annotations FreeSurfer pour son dossier label.',
   filesDownloaded: 'Fichiers téléchargés dans une archive ZIP',
   filesNote: (surfaces: boolean): string =>
     surfaces
-      ? 'Les étiquettes en volume NIfTI. Les surfaces blanche et piale, l’épaisseur et les atlas en fichiers FreeSurfer. Le tout placé sur votre IRM.'
-      : 'Les étiquettes en volume NIfTI, placées sur votre IRM.',
+      ? 'Un dossier de sujet FreeSurfer : l’IRM et les étiquettes en volumes, les surfaces, sphere.reg une fois le recalage fait, l’épaisseur et les atlas en fichiers FreeSurfer. Planum le rouvre depuis « Ouvrir votre IRM ».'
+      : 'L’IRM et les étiquettes en volumes, sur la grille conformée de FreeSurfer.',
+  readBack: (archive: string): string =>
+    `Fichiers relus depuis l’archive ${archive}, enregistrée par Planum. Les durées sont celles du traitement qui l’a produite, sauf la construction de la vue 3D.`,
   fit: 'Ajustement',
   file: 'Fichier',
   input: 'Entrée',

@@ -3492,12 +3492,14 @@
    "[\"Alpha\"] → \"Download labels and surfaces (ZIP)\"",
    "[\"\"] → \"Download labels (ZIP)\""
   ],
-  "downloadAnnotations": "Download atlas annotations (ZIP)",
-  "annotationsNote": "HCP-MMP, Julich-Brain and Schaefer on the subject’s own surfaces, as FreeSurfer annotations for its label folder.",
   "filesDownloaded": "Files downloaded as a ZIP archive",
   "filesNote": [
-   "[\"Alpha\"] → \"The labels as a NIfTI volume. The white and pial surfaces, the thickness and the atlases as FreeSurfer files. All placed on your scan.\"",
-   "[\"\"] → \"The labels as a NIfTI volume, placed on your scan.\""
+   "[\"Alpha\"] → \"A FreeSurfer subject folder: the scan and the labels as volumes, the surfaces, sphere.reg once registered, the thickness and the atlases as FreeSurfer files. Planum opens it again from Open your scan.\"",
+   "[\"\"] → \"The scan and the labels as volumes, on FreeSurfer’s conformed grid.\""
+  ],
+  "readBack": [
+   "[\"Alpha\"] → \"Read back from the archive Alpha, which Planum saved. The times are those of the run that made it, but for building the 3D view.\"",
+   "[\"\"] → \"Read back from the archive , which Planum saved. The times are those of the run that made it, but for building the 3D view.\""
   ],
   "fit": "Fit",
   "file": "File",
@@ -3538,7 +3540,7 @@
  "scan": {
   "open": "Open your scan…",
   "openAnother": "Open another scan…",
-  "openNote": "A T1-weighted NIfTI, .mgz or DICOM series, segmented on this device, or a FreeSurfer subject folder. Nothing is uploaded.",
+  "openNote": "A T1-weighted NIfTI, .mgz or DICOM series, segmented on this device, a FreeSurfer subject folder, or an archive Planum saved. Nothing is uploaded.",
   "processing": "Show processing…",
   "atlasesFollow": "Destrieux, HCP-MMP, Julich-Brain and Schaefer follow when the registration ends.",
   "atlasesReady": "Destrieux, HCP-MMP, Julich-Brain and Schaefer are registered.",
@@ -3571,7 +3573,8 @@
    "no-webgpu": "Its cortex is meshed from the labels: this browser has no WebGPU.",
    "no-licence": "Its cortex is meshed from the labels: no FreeSurfer licence was loaded.",
    "fit-failed": "Its cortex is meshed from the labels: the surface fit did not run on this device.",
-   "subject": "Its surfaces and labels are FreeSurfer’s, read from the subject folder."
+   "subject": "Its surfaces and labels are FreeSurfer’s, read from the subject folder.",
+   "archive": "Its files were read back from an archive Planum saved."
   },
   "stages": {
    "reading": "Reading the scan…",
@@ -3600,7 +3603,14 @@
     "[\"\"] → \"This FreeSurfer subject has no . recon-all writes it before it ends.\""
    ],
    "subjectGrid": "This subject’s volumes are not on FreeSurfer’s conformed grid, 256³ voxels of 1 mm. A subject run with -hires is not read.",
-   "subject": "This subject’s surfaces, thickness and annotations do not describe the same vertices."
+   "subject": "This subject’s surfaces, thickness and annotations do not describe the same vertices.",
+   "zip": "This ZIP archive cannot be read. It may be damaged, encrypted, split, 4 GB or larger, or compressed by a method other than deflate.",
+   "archiveOld": "This archive was saved by an earlier Planum, and lacks what opening it again needs. Open the scan again, then download a new archive from Statistics.",
+   "archiveLabels": "This archive holds no surfaces: the cortex was meshed from the labels. Open the T1 scan with WebGPU and a FreeSurfer licence to fit them.",
+   "archiveFile": [
+    "[\"Alpha\"] → \"This archive has no Alpha. Planum writes it into every archive it opens again.\"",
+    "[\"\"] → \"This archive has no . Planum writes it into every archive it opens again.\""
+   ]
   },
   "dialog": {
    "title": "Open your scan",
@@ -3610,7 +3620,7 @@
    "dropping": "Drop the file or folder to open it",
    "choose": "Choose a file…",
    "chooseFolder": "Choose a folder…",
-   "accepts": "One T1-weighted 3-D volume: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) or a DICOM series; or a FreeSurfer subject folder",
+   "accepts": "One T1-weighted 3-D volume: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) or a DICOM series; or a FreeSurfer subject folder, or an archive Planum saved (.zip)",
    "dicom": {
     "files": [
      "[\"Alpha\"] → \"Alpha files\"",

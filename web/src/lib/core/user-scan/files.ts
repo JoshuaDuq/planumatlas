@@ -33,6 +33,13 @@ import {
 } from './statistics.ts';
 import { scanTables, type Companion, type GroupTables } from './tables.ts';
 import { THICKNESS_ENCODING } from './thickness.ts';
+import {
+  PROVENANCE_FILE,
+  scanProvenance,
+  vertexSurfaceFile,
+  type ScanProvenance,
+} from './provenance.ts';
+import type { TopoFitSurfaces } from './topofit/surfaces.ts';
 
 /** The scan's own space: scanner RAS millimetres of the file or folder the brain was made from. */
 export const SCANNER_SPACE = 'scanner';
@@ -91,6 +98,10 @@ export interface ScanSources {
    * every file but the manifest is written.
    */
   statistics: () => Omit<ScanStatistics, 'thickness' | 'unparcelled'>;
+  /** The surfaces the cortex was built on, kept vertex for vertex for the export (export.ts). */
+  surfaces?: TopoFitSurfaces;
+  /** Of an archive read back: its folder's name, and the provenance it states, kept as it is. */
+  archive?: { name: string; provenance: ScanProvenance };
 }
 
 const pick = (object: object, keys: Iterable<string>) => {
@@ -511,6 +522,26 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
     sulc.set(right, left.length);
     files.set(VERTEX_SULC_FILE, sulc.buffer);
   }
+  if (sources.surfaces) {
+    // Per vertex of the surfaces as given, in millimetres, for the export (export.ts).
+    const { lh, rh } = sources.surfaces;
+    for (const surface of ['white', 'pial', 'sphere'] as const) {
+      const [left, right] = [lh[surface], rh[surface]];
+      if (!left && !right) continue;
+      if (!left || !right) throw new Error(`One hemisphere has no ${surface} surface`);
+      const both = new Float32Array(left.length + right.length);
+      both.set(left);
+      both.set(right, left.length);
+      files.set(vertexSurfaceFile(surface), both.buffer);
+    }
+  }
+  files.set(
+    PROVENANCE_FILE,
+    json(
+      sources.archive?.provenance ??
+        scanProvenance(measured, sources.segmentation, sources.voxelToWorld),
+    ),
+  );
   if (anatomy.thickness) {
     files.set('cortical-thickness.json', json({ regions: statistics.thickness!.regions }));
     for (const { entry, meshes } of anatomy.atlases) {
@@ -732,6 +763,7 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
           statistics.registration !== null && fitOutsideTested(statistics.registration),
         cortex: statistics.cortex,
         input_file: statistics.input.file,
+        ...(sources.archive && { archive: sources.archive.name }),
       },
     }),
   );

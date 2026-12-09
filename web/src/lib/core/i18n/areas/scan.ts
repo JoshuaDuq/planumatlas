@@ -16,7 +16,7 @@ export const en = {
   openAnother: 'Open another scan…',
   // The note under it.
   openNote:
-    'A T1-weighted NIfTI, .mgz or DICOM series, segmented on this device, or a FreeSurfer subject folder. Nothing is uploaded.',
+    'A T1-weighted NIfTI, .mgz or DICOM series, segmented on this device, a FreeSurfer subject folder, or an archive Planum saved. Nothing is uploaded.',
   // The same button while a scan is processed: it shows the dialog again.
   processing: 'Show processing…',
   // Under the Atlas list while the open scan is registered, then once its atlases wait.
@@ -54,6 +54,8 @@ export const en = {
     'fit-failed':
       'Its cortex is meshed from the labels: the surface fit did not run on this device.',
     subject: 'Its surfaces and labels are FreeSurfer’s, read from the subject folder.',
+    // A scan read back from an archive Planum saved (core/user-scan/export.ts), fitted or a subject.
+    archive: 'Its files were read back from an archive Planum saved.',
   },
   // Each stage, then how far the whole scan has run.
   stages: {
@@ -92,6 +94,14 @@ export const en = {
       'This subject’s volumes are not on FreeSurfer’s conformed grid, 256³ voxels of 1 mm. A subject run with -hires is not read.',
     subject:
       'This subject’s surfaces, thickness and annotations do not describe the same vertices.',
+    // A ZIP archive (core/user-scan/zip.ts), and an archive Planum saved (core/user-scan/export.ts).
+    zip: 'This ZIP archive cannot be read. It may be damaged, encrypted, split, 4 GB or larger, or compressed by a method other than deflate.',
+    archiveOld:
+      'This archive was saved by an earlier Planum, and lacks what opening it again needs. Open the scan again, then download a new archive from Statistics.',
+    archiveLabels:
+      'This archive holds no surfaces: the cortex was meshed from the labels. Open the T1 scan with WebGPU and a FreeSurfer licence to fit them.',
+    archiveFile: (file: string) =>
+      `This archive has no ${file}. Planum writes it into every archive it opens again.`,
   },
   // The dialog that opens a scan and shows it being processed (features/scan/ScanDialog.svelte).
   dialog: {
@@ -103,7 +113,7 @@ export const en = {
     choose: 'Choose a file…',
     chooseFolder: 'Choose a folder…',
     accepts:
-      'One T1-weighted 3-D volume: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) or a DICOM series; or a FreeSurfer subject folder',
+      'One T1-weighted 3-D volume: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) or a DICOM series; or a FreeSurfer subject folder, or an archive Planum saved (.zip)',
     // DICOM files: dcm2niix lists their series, the reader chooses one, and it is converted.
     dicom: {
       files: (files: number) => count(files, 'file', 'en'),
@@ -249,7 +259,7 @@ export const fr: typeof en = {
   open: 'Ouvrir votre IRM…',
   openAnother: 'Ouvrir une autre IRM…',
   openNote:
-    'Une IRM pondérée en T1, en NIfTI, en .mgz ou en série DICOM, segmentée sur cet appareil, ou un dossier de sujet FreeSurfer. Rien n’est envoyé.',
+    'Une IRM pondérée en T1, en NIfTI, en .mgz ou en série DICOM, segmentée sur cet appareil, un dossier de sujet FreeSurfer, ou une archive enregistrée par Planum. Rien n’est envoyé.',
   processing: 'Afficher le traitement…',
   atlasesFollow: 'Destrieux, HCP-MMP, Julich-Brain et Schaefer suivent à la fin du recalage.',
   atlasesReady: 'Destrieux, HCP-MMP, Julich-Brain et Schaefer sont recalés.',
@@ -280,6 +290,7 @@ export const fr: typeof en = {
       'Son cortex est maillé à partir des étiquettes : l’ajustement des surfaces n’a pas pu s’exécuter sur cet appareil.',
     subject:
       'Ses surfaces et ses étiquettes sont celles de FreeSurfer, lues dans le dossier du sujet.',
+    archive: 'Ses fichiers ont été relus depuis une archive enregistrée par Planum.',
   },
   stages: {
     reading: 'Lecture de l’IRM…',
@@ -316,6 +327,13 @@ export const fr: typeof en = {
       'Les volumes de ce sujet ne sont pas sur la grille conformée de FreeSurfer, 256³ voxels de 1 mm. Un sujet traité avec -hires n’est pas lu.',
     subject:
       'Les surfaces, l’épaisseur et les annotations de ce sujet ne décrivent pas les mêmes sommets.',
+    zip: 'Cette archive ZIP ne peut pas être lue. Elle est peut-être endommagée, chiffrée, découpée, de 4 Go ou plus, ou compressée par une autre méthode que deflate.',
+    archiveOld:
+      'Cette archive a été enregistrée par une version antérieure de Planum, et il lui manque ce qu’il faut pour la rouvrir. Ouvrez de nouveau l’IRM, puis téléchargez une nouvelle archive depuis Statistiques.',
+    archiveLabels:
+      'Cette archive ne contient pas de surfaces : le cortex a été maillé à partir des étiquettes. Ouvrez l’IRM T1 avec WebGPU et une licence FreeSurfer pour les ajuster.',
+    archiveFile: (file: string) =>
+      `Cette archive n’a pas de ${file}. Planum l’écrit dans toute archive qu’il rouvre.`,
   },
   dialog: {
     title: 'Ouvrir votre IRM',
@@ -326,7 +344,7 @@ export const fr: typeof en = {
     choose: 'Choisir un fichier…',
     chooseFolder: 'Choisir un dossier…',
     accepts:
-      'Un volume 3D pondéré en T1 : NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) ou une série DICOM ; ou un dossier de sujet FreeSurfer',
+      'Un volume 3D pondéré en T1 : NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) ou une série DICOM ; ou un dossier de sujet FreeSurfer, ou une archive enregistrée par Planum (.zip)',
     dicom: {
       files: (files: number) => count(files, 'file', 'fr'),
       listing: (files: number) => `Lecture de ${count(files, 'file', 'fr')}…`,

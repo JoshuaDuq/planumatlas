@@ -31,6 +31,8 @@
     regions: readonly Region[];
     atlases: readonly string[];
     statistics: ScanStatistics;
+    /** The archive the scan was read back from, if it was. */
+    archive?: string | null;
     /** The atlas on screen, whose regions the sheet lists. */
     atlas: string;
     /** Takes focus on close when the opener is hidden: the data summary that shows it again. */
@@ -44,6 +46,7 @@
     regions,
     atlases,
     statistics,
+    archive = null,
     atlas,
     fallbackFocus,
   }: Props = $props();
@@ -61,8 +64,8 @@
     announce(copy.csvDownloaded);
   }
 
-  const fitted = $derived(statistics.cortex === 'fitted');
-  const subject = $derived(statistics.cortex === 'subject');
+  // A cortex with surfaces: fitted, or a subject folder's own.
+  const surfaces = $derived(statistics.cortex === 'fitted' || statistics.cortex === 'subject');
   let exporting = $state(false);
 
   async function saveFiles() {
@@ -115,6 +118,9 @@
     <h2 {id} class="statistics-title" tabindex="-1" autofocus>{copy.title}</h2>
   {/snippet}
   <p class="statistics-lead">{copy.lead}</p>
+  {#if archive}
+    <p class="statistics-note">{copy.readBack(archive)}</p>
+  {/if}
   {#if sheet.outsideTested}
     <p class="statistics-warning">{copy.outsideTested}</p>
   {/if}
@@ -171,10 +177,10 @@
     <div class="statistics-actions">
       <button type="button" onclick={save}>{copy.downloadCsv}</button>
       <button type="button" disabled={exporting} onclick={saveFiles}>
-        {subject ? copy.downloadAnnotations : copy.downloadFiles(fitted)}
+        {copy.downloadFiles(surfaces)}
       </button>
     </div>
-    <p class="statistics-note">{subject ? copy.annotationsNote : copy.filesNote(fitted)}</p>
+    <p class="statistics-note">{copy.filesNote(surfaces)}</p>
   </section>
 </Dialog>
 

@@ -161,16 +161,18 @@ describe('Statistics sheet', () => {
   test('Download labels saves the open scan’s files as a ZIP archive and says so', async () => {
     const text = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).buffer;
     // One labelled voxel of a 2-voxel grid.
-    const labels = new Blob([Uint16Array.of(17)])
-      .stream()
-      .pipeThrough(new CompressionStream('gzip'));
+    const gzipped = (bytes: BlobPart) =>
+      new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip')));
     serveLocalAnatomy(
       { id: SCAN_ANATOMY, display_name: 'Your scan', label: 'Your scan', individual: true },
       new URL('models/your-scan/', location.href),
       new Map([
         ['statistics.json', text(unregistered)],
         ['manifest.json', text({ anatomy: { reconstruction: 'Test labels' }, regions })],
-        ['aseg.volume', await new Response(labels).arrayBuffer()],
+        ['provenance.json', text({ schema_version: 1, made_by: 'Test labels' })],
+        ['aseg.volume', await gzipped(Uint16Array.of(17)).arrayBuffer()],
+        // The T1 on the whole grid.
+        ['mri.volume', await gzipped(new Uint8Array(8).fill(144)).arrayBuffer()],
         [
           'volumes.json',
           text({
@@ -207,15 +209,14 @@ describe('Statistics sheet', () => {
     }
     const archive = new Uint8Array(await saved[0]!.bytes);
     expect([...archive.subarray(0, 4)]).toEqual([0x50, 0x4b, 3, 4]);
-    expect(new TextDecoder('latin1').decode(archive)).toContain(
-      'sub-01_T1w-planum/mri/aparc+aseg.mindsnap.nii.gz',
-    );
+    for (const file of ['provenance.json', 'mri/orig.mgz', 'mri/aparc+aseg.mindsnap.nii.gz'])
+      expect(new TextDecoder('latin1').decode(archive)).toContain(`sub-01_T1w-planum/${file}`);
     await expect
       .poll(() => document.querySelector('[role="status"]')!.textContent)
       .toBe('Files downloaded as a ZIP archive');
   });
 
-  test('a FreeSurfer subject offers the atlases its folder lacks, and shows no caution', async () => {
+  test('a FreeSurfer subject offers its archive, and shows no caution', async () => {
     const subject: ScanStatistics = {
       ...coarse,
       cortex: 'subject',
@@ -226,15 +227,25 @@ describe('Statistics sheet', () => {
     await open();
     expect(
       [...dialog().querySelectorAll('.statistics-actions button')].map((b) => b.textContent.trim()),
-    ).toEqual(['Download CSV', 'Download atlas annotations (ZIP)']);
+    ).toEqual(['Download CSV', 'Download labels and surfaces (ZIP)']);
     expect(dialog().querySelector('.statistics-note')!.textContent).toBe(
-      'HCP-MMP, Julich-Brain and Schaefer on the subject’s own surfaces, as FreeSurfer annotations for its label folder.',
+      'A FreeSurfer subject folder: the scan and the labels as volumes, the surfaces, sphere.reg once registered, the thickness and the atlases as FreeSurfer files. Planum opens it again from Open your scan.',
     );
     expect(dialog().querySelector('.statistics-warning')).toBeNull();
     expect(dialog().textContent).toContain(
       'FreeSurfer’s white and pial surfaces, read from the subject folder',
     );
     expect(headings()).not.toContain('Registration');
+  });
+
+  test('a scan read back from an archive says so above the sheet', async () => {
+    render(Fixture, { ...props(registered), archive: 'sub-01_T1w-planum' });
+    await open();
+    expect(dialog().querySelector('.statistics-note')!.textContent).toBe(
+      'Read back from the archive sub-01_T1w-planum, which Planum saved. The times are those of the run that made it, but for building the 3D view.',
+    );
+    // The archive's own statistics: its fit and registration, with their checks.
+    expect(headings()).toContain('Registration');
   });
 
   test.each([

@@ -168,7 +168,8 @@
   }
   /**
    * One volume file is read as it is, alone or beside its sidecars, and a FreeSurfer subject's folder
-   * from its own files; DICOM files are listed, and a lone series is converted.
+   * from its own files, as is an archive Planum saved, zipped or not; DICOM files are listed, and a
+   * lone series is converted.
    */
   function take(files: File[], name: string) {
     if (!files.length || busy()) return;
@@ -181,8 +182,8 @@
       return void scan.read(volumes[0]!);
     scan.dismiss();
     void run(name, async (signal) => {
-      const { subjectFolder } = await import('../../lib/core/user-scan/subject.ts');
-      const subject = subjectFolder(files);
+      const { subjectFolder, unpacked } = await import('../../lib/core/user-scan/subject.ts');
+      const subject = subjectFolder(await unpacked(files));
       if (signal.aborted) return;
       if (subject) return void scan.readSubject(subject);
       dicom = { status: 'listing', files: files.length };
@@ -529,7 +530,7 @@
       bind:this={input}
       class="visually-hidden"
       type="file"
-      accept=".nii,.nii.gz,.gz,.mgz,.mgh"
+      accept=".nii,.nii.gz,.gz,.mgz,.mgh,.zip"
       tabindex="-1"
       aria-hidden="true"
       onchange={(event) => {

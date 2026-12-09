@@ -263,8 +263,8 @@ export async function buildScanFiles(
     const surfaces =
       fitted && registered
         ? {
-            lh: { ...fitted.lh, sulc: registered.sulc.lh },
-            rh: { ...fitted.rh, sulc: registered.sulc.rh },
+            lh: { ...fitted.lh, sulc: registered.sulc.lh, sphere: registered.sphere.lh },
+            rh: { ...fitted.rh, sulc: registered.sulc.rh, sphere: registered.sphere.rh },
           }
         : fitted;
     const anatomy = shaded
@@ -275,6 +275,7 @@ export async function buildScanFiles(
       t1,
       voxelToWorld,
       anatomy,
+      surfaces,
       ...companions,
       segmentation: [
         companions.segmentation,
