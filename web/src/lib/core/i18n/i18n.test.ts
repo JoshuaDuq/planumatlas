@@ -93,7 +93,7 @@ test('every area file is composed into both languages, once', () => {
   // tour, the Linked MRI's and its serial sections' with the Linked MRI, About this data's when one opens,
   // the network matrix's with its dialog, the body map, language network and visual field panels' with the panel, a coordinate's Julich-Brain
   // probabilities' with the coordinate report, the Statistics sheet's with the sheet, the scan's with the data lists and
-  // the scan.
+  // the scan, the Overlay region table's with the Overlay tool.
   const files = Object.keys(import.meta.glob('./areas/*.ts'))
     .map((path) => path.replace(/^\.\/areas\/(.*)\.ts$/, '$1'))
     .filter(
@@ -111,6 +111,7 @@ test('every area file is composed into both languages, once', () => {
           'julichProbabilities',
           'statistics',
           'scan',
+          'overlayTable',
         ].includes(area),
     )
     .sort();

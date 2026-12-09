@@ -7,6 +7,7 @@ import type {
   MapSummary,
 } from '../../core/user-map/display.ts';
 import type { OverlapAreas } from '../../core/user-map/overlap.ts';
+import type { MapRegionTable } from '../../core/user-map/region-table.ts';
 import { MAP_SLOTS, validDisplay } from '../../core/user-map/display.ts';
 import type { EngineMapSlot, EngineUserMap } from '../api.ts';
 
@@ -39,12 +40,14 @@ export function createFakeUserMap(
   table: (threshold: number) => Cluster[] = () => [],
   courses: (region: string) => MapCourse | null = () => null,
   areas: (regions: readonly string[]) => OverlapAreas = () => ({ map: 0, function: 0, both: 0 }),
+  regionTables: () => Promise<MapRegionTable> = () =>
+    Promise.reject(new Error('This fake has no region table.')),
 ): FakeUserMap {
   let top = MAP_SLOTS - 1;
   let surface: CortexSurface = 'pial';
   let overlap: MapOverlap | null = null;
   const maps = Array.from({ length: MAP_SLOTS }, () =>
-    createFakeMapSlot(available, table, courses, areas),
+    createFakeMapSlot(available, table, courses, areas, regionTables),
   );
   return {
     available,
@@ -78,6 +81,7 @@ function createFakeMapSlot(
   table: (threshold: number) => Cluster[],
   courses: (region: string) => MapCourse | null,
   areas: (regions: readonly string[]) => OverlapAreas,
+  regionTables: () => Promise<MapRegionTable>,
 ): FakeMapSlot {
   const clusterThresholds: number[] = [];
   const clusterSizes: [number, number, number][] = [];
@@ -120,6 +124,10 @@ function createFakeMapSlot(
     async course(region) {
       if (!loaded) throw new Error('No map is loaded.');
       return courses(region);
+    },
+    async regionTable() {
+      if (!loaded) throw new Error('No map is loaded.');
+      return regionTables();
     },
     async overlapAreas(regions) {
       if (!loaded || !shown) throw new Error('No map is drawn.');

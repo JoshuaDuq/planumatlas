@@ -6,6 +6,7 @@ import * as julichProbabilities from './areas/julichProbabilities.ts';
 import * as languageNetworkPanel from './areas/languageNetworkPanel.ts';
 import * as networkMatrix from './areas/networkMatrix.ts';
 import * as mpr from './areas/mpr.ts';
+import * as overlayTable from './areas/overlayTable.ts';
 import * as scan from './areas/scan.ts';
 import * as serial from './areas/serial.ts';
 import * as statistics from './areas/statistics.ts';
@@ -14,7 +15,7 @@ import * as visualFieldPanel from './areas/visualFieldPanel.ts';
 import { TRANSLATIONS } from './index.ts';
 
 // The tour's, the template's, the Linked MRI's, About this data's, the network matrix's, the body map, language
-// network and visual field panels', a coordinate's Julich-Brain probabilities', the Statistics sheet's and the reader's scan's wording
+// network and visual field panels', a coordinate's Julich-Brain probabilities', the Statistics sheet's, the Overlay region table's and the reader's scan's wording
 // load on demand, but are approved as the rest is.
 const TABLES = {
   en: {
@@ -31,6 +32,7 @@ const TABLES = {
     julichProbabilities: julichProbabilities.en,
     statistics: statistics.en,
     scan: scan.en,
+    overlayTable: overlayTable.en,
   },
   fr: {
     ...TRANSLATIONS.fr,
@@ -46,6 +48,7 @@ const TABLES = {
     julichProbabilities: julichProbabilities.fr,
     statistics: statistics.fr,
     scan: scan.fr,
+    overlayTable: overlayTable.fr,
   },
 };
 
@@ -87,6 +90,7 @@ const KINDS: Record<string, string> = {
   'scan.dialog.several': 'n',
   'statistics.disagreement': 'a',
   'footer.kind': 'b',
+  'overlayTable.hint': 'b',
   'footer.sourceFiles': 'nb',
   'footer.visibleRegions': 'n',
   'footer.feedbackFailed.rateLimited': 'w',

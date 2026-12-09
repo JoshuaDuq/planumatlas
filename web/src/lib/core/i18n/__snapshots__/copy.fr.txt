@@ -3774,5 +3774,14 @@
    ],
    "caveat": "Un point de l’espace de cette IRM, placé sans recalage."
   }
+ },
+ "overlayTable": {
+  "download": "Télécharger le tableau des régions",
+  "hint": [
+   "[true] → \"Un CSV de la moyenne de chaque région à chaque volume, avant le seuil, pour l’atlas et les structures affichés.\"",
+   "[false] → \"Un CSV de la moyenne, de l’écart type et de la médiane de chaque région, avant le seuil, pour l’atlas et les structures affichés.\""
+  ],
+  "loading": "Lecture de chaque région…",
+  "failed": "Le tableau des régions n’a pas pu être produit."
  }
 }

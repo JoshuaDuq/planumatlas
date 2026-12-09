@@ -373,6 +373,10 @@ function createMapLayer({
     course(region: string): Promise<MapCourse | null> {
       return engine.course(region);
     },
+    /** Every region's values of the map, as each one's course reads them. */
+    regionTable(): ReturnType<EngineMapSlot['regionTable']> {
+      return engine.regionTable();
+    },
     /** An empty title gives the file's own name back. */
     setTitle(next: string): void {
       title = next.trim() || (state.status === 'ready' ? mapTitle(state.name) : '');

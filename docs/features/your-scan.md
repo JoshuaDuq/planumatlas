@@ -197,6 +197,8 @@ A scan with surfaces, fitted by TopoFit or read from a subject folder, offers **
 
 The conformed grid keeps the scanner's axes. A scanner point $\mathbf{p}$ therefore lies at $\mathbf{q} = \mathbf{p} - \mathbf{c}$ in surface RAS, where $\mathbf{c}$ is the grid centre's place in the scanner, FreeSurfer's `c_ras`. The manifest publishes this translation as the scan's one coordinate space, bounded by the box of the labelled voxels widened by 4 mm (`scannerSpaces`). The build stops if the grid's axes are not the conformed ones. The [overlay](overlays.md) then reads the map as on the [MNI template](overlays.md#on-the-mni-template), at a scale of 1 and with no field: each cortex vertex takes the mean of 10 samples from its pial to its white position, cut faces and the linked MRI read the map resampled at 1 mm, and the cluster table gives peaks in scanner millimetres. A coordinate is moved by the same translation and reported within 5 mm, as [published coordinates](published-coordinates.md) are.
 
+The overlay's [region table](overlays.md#region-table) reads the map at the whole millimetres of each structure. A scan's atlases have no ribbon solids, so its parcels have 0 points and empty cells.
+
 A scan's parcels keep whole triangles of the surface, so every parcel vertex is a surface vertex. Each atlas writes `cortex-<atlas>.vertices`, the surface vertex of each parcel-mesh vertex as a 32-bit integer, 1.1 to 1.2 MB an atlas. The viewer checks each listed vertex against the pial surface's position before it draws a map (`listedParents`). A cortex meshed from the labels has no white surface under each vertex and offers neither tool.
 
 ### Exported files
