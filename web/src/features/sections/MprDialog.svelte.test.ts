@@ -2,7 +2,7 @@
 // planes, the keyboard and the pointer, the phone's one-plane mode, the live region and the saved
 // PNG. Each test states one rule with fixed expected values; the legacy viewer is not imported.
 // The engine's own maths are proved in mpr-dialog.test.ts.
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { cdp, page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
 import manifest from '../../../test/fixtures/cdmd-manifest.json' with { type: 'json' };
@@ -324,7 +324,7 @@ describe('the three planes', () => {
       element.getAttribute('aria-label') ??
       element.textContent!.trim();
     const names: string[] = [];
-    for (let stop = 0; stop < 13; stop++) {
+    for (let stop = 0; stop < 14; stop++) {
       names.push(nameOf(document.activeElement as HTMLElement));
       await userEvent.tab();
     }
@@ -341,6 +341,7 @@ describe('the three planes', () => {
       'Level',
       '3D view',
       'Crosshair',
+      'Surface outlines',
       'Reset display',
     ]);
   });
@@ -981,6 +982,176 @@ describe('SECT-48 hiding the crosshair', () => {
     await page.getByRole('button', { name: 'Reset display' }).click();
     await expect.element(toggle).toBeChecked();
     expect(marks()).toBe(6);
+  });
+});
+
+describe('surface outlines', () => {
+  const outlines = () => page.getByRole('switch', { name: 'Surface outlines' });
+  const overlay = (plane: string) => section(plane).querySelector<HTMLCanvasElement>('.outlines')!;
+  /** Pixels the plane's outline canvas has drawn on. */
+  const inked = (plane: string) => {
+    const target = overlay(plane);
+    const { data } = target.getContext('2d')!.getImageData(0, 0, target.width, target.height);
+    return data.filter((_, n) => n % 4 === 3 && data[n]! > 0).length;
+  };
+  /** A reader's own scan, its cortex fitted or meshed from its labels. */
+  function scan(cortex: NonNullable<Manifest['scan_statistics']>['cortex']) {
+    engine = createFakeEngine({
+      manifest: {
+        ...(manifest as unknown as Manifest),
+        scan_statistics: {
+          file: 'scan.json',
+          sha256: '',
+          outside_tested: false,
+          cortex,
+          input_file: 'T1.nii.gz',
+        },
+      } as Manifest,
+      mri: { fieldOfView: 256, size: SIZE, windowCenter: 90, windowWidth: 180 },
+    });
+    mpr = createMprDialog({ engine, select: () => {}, showPlane: () => {} });
+  }
+
+  test('a published anatomy keeps its picture and downloads no surface until the reader turns them on', async () => {
+    const loads = vi.spyOn(engine.sections, 'loadOutlines');
+    await opened();
+    await expect.element(outlines()).not.toBeChecked();
+    expect(loads).not.toHaveBeenCalled();
+    expect(inked('axial')).toBe(0);
+    await outlines().click();
+    await expect.poll(() => inked('axial')).toBeGreaterThan(0);
+    expect(loads).toHaveBeenCalledOnce();
+    await expect.element(page.getByText('White surface')).toBeVisible();
+    await expect.element(page.getByText('Pial surface')).toBeVisible();
+    await outlines().click();
+    await expect.poll(() => inked('axial')).toBe(0);
+    await expect.element(page.getByText('White surface')).not.toBeInTheDocument();
+  });
+
+  test('a fitted scan shows them at once at the device’s pixels; Reset display brings them back', async () => {
+    const session = cdp();
+    await session.send('Emulation.setDeviceMetricsOverride', {
+      width: 0,
+      height: 0,
+      deviceScaleFactor: 2,
+      mobile: false,
+    });
+    onTestFinished(async () => {
+      await session.send('Emulation.clearDeviceMetricsOverride');
+    });
+    scan('fitted');
+    await opened();
+    await expect.element(outlines()).toBeChecked();
+    for (const plane of ['sagittal', 'coronal', 'axial'])
+      await expect.poll(() => inked(plane), { message: plane }).toBeGreaterThan(0);
+    const { width } = overlay('axial').getBoundingClientRect();
+    expect(overlay('axial').width).toBe(Math.round(width * 2));
+    // Opaque pixels of each surface's own ink: the light white surface and the dark pial.
+    const ink = (name: string) => {
+      const swatch = document.createElement('canvas').getContext('2d')!;
+      swatch.fillStyle = getComputedStyle(overlay('axial')).getPropertyValue(name);
+      swatch.fillRect(0, 0, 1, 1);
+      return [...swatch.getImageData(0, 0, 1, 1).data].join();
+    };
+    const target = overlay('axial');
+    const { data } = target.getContext('2d')!.getImageData(0, 0, target.width, target.height);
+    const opaque = new Set<string>();
+    for (let n = 0; n < data.length; n += 4)
+      if (data[n + 3] === 255) opaque.add([...data.subarray(n, n + 4)].join());
+    expect(ink('--outline-white')).not.toBe(ink('--outline-pial'));
+    expect(opaque).toContain(ink('--outline-white'));
+    expect(opaque).toContain(ink('--outline-pial'));
+    await outlines().click();
+    await expect.poll(() => inked('axial')).toBe(0);
+    await page.getByRole('button', { name: 'Reset display' }).click();
+    await expect.element(outlines()).toBeChecked();
+    await expect.poll(() => inked('axial')).toBeGreaterThan(0);
+  });
+
+  test('they follow the plane: a move redraws the plane it moves alone', async () => {
+    scan('subject');
+    await opened();
+    await expect.poll(() => inked('coronal')).toBeGreaterThan(0);
+    const cleared: HTMLCanvasElement[] = [];
+    const clearRect = CanvasRenderingContext2D.prototype.clearRect;
+    vi.spyOn(CanvasRenderingContext2D.prototype, 'clearRect').mockImplementation(function (
+      this: CanvasRenderingContext2D,
+      ...args
+    ) {
+      cleared.push(this.canvas);
+      clearRect.apply(this, args);
+    });
+    const before = overlay('axial').toDataURL();
+    engine.sections.setCrosshair([0, 0, 30]);
+    await expect.poll(() => overlay('axial').toDataURL()).not.toBe(before);
+    await frame();
+    expect(cleared.filter((target) => target.classList.contains('outlines'))).toEqual([
+      overlay('axial'),
+    ]);
+  });
+
+  test('a drag leaves its plane without them, and draws them again once it pauses for SETTLE_MS', async () => {
+    scan('fitted');
+    await opened();
+    await expect.poll(() => inked('axial')).toBeGreaterThan(0);
+    const sagittal = inked('sagittal');
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const position = sliderElement('Axial position');
+    for (const value of [5, 20]) {
+      position.value = String(value);
+      position.dispatchEvent(new Event('input', { bubbles: true }));
+      await frame();
+      expect(inked('axial')).toBe(0);
+    }
+    expect(inked('sagittal')).toBe(sagittal);
+    vi.advanceTimersByTime(SETTLE_MS - 1);
+    await frame();
+    expect(inked('axial')).toBe(0);
+    vi.advanceTimersByTime(1);
+    await frame();
+    expect(inked('axial')).toBeGreaterThan(0);
+  });
+
+  test('a saved PNG carries them while they are shown', async () => {
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    const saved: HTMLCanvasElement[] = [];
+    const toDataURL = HTMLCanvasElement.prototype.toDataURL;
+    vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockImplementation(function (
+      this: HTMLCanvasElement,
+      ...args
+    ) {
+      saved.push(this);
+      return toDataURL.apply(this, args);
+    });
+    scan('fitted');
+    await opened();
+    await expect.poll(() => inked('axial')).toBeGreaterThan(0);
+    const save = page.getByRole('button', { name: 'Save PNG, axial', exact: true });
+    await save.click();
+    await outlines().click();
+    await save.click();
+    const pixels = (target: HTMLCanvasElement) =>
+      target.getContext('2d')!.getImageData(0, 0, SIZE, SIZE).data;
+    const [shown, hidden] = saved.map(pixels);
+    expect(shown!.some((value, n) => value !== hidden![n])).toBe(true);
+  });
+
+  test('a cortex meshed from the scan’s labels has no white surface, so no outlines', async () => {
+    scan('no-webgpu');
+    await opened();
+    await expect.element(page.getByRole('switch', { name: 'Crosshair' })).toBeVisible();
+    await expect.element(outlines()).not.toBeInTheDocument();
+    expect(section('axial').querySelector('.outlines')).toBeNull();
+  });
+
+  test('a failed download says so and turns them off', async () => {
+    scan('fitted');
+    vi.spyOn(engine.sections, 'loadOutlines').mockRejectedValue(new Error('offline'));
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await opened();
+    await expect.element(page.getByText('The surfaces could not be loaded.')).toBeVisible();
+    await expect.element(outlines()).not.toBeChecked();
+    expect(logged).toHaveBeenCalledWith(new Error('offline'));
   });
 });
 

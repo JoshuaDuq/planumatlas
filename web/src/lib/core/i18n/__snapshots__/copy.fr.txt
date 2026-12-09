@@ -3020,6 +3020,13 @@
   "contrastWindow": "Fenêtre",
   "windowCenter": "Niveau",
   "crosshair": "Réticule",
+  "outlines": "Contours des surfaces",
+  "outlineKey": {
+   "white": "Surface blanche",
+   "pial": "Surface piale"
+  },
+  "outlinesNote": "Contours des surfaces<NNBSP>: là où les surfaces blanche et piale des deux hémisphères coupent chaque plan, découpées dans leurs triangles.",
+  "outlinesFailed": "Les surfaces n’ont pas pu être chargées.",
   "overlay": "Superposition",
   "overlays": {
    "none": "Aucune",

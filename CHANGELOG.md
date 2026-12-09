@@ -40,6 +40,10 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   is not uploaded, and links do not carry it. The scan is gone when the page reloads unless
   **Subject** › **Keep in this browser** saves its built anatomy there. A research method, not for
   diagnosis.
+- **Linked MRI** has a **Surface outlines** switch. It draws where the white and pial surfaces cross
+  each plane, cut from their triangles, the white surface light and the pial dark, and **Save PNG**
+  keeps them. It is on as a scan with fitted surfaces or a subject folder opens, and off on CDMD and
+  the MNI template.
 - **Circuits** › **Maps** offers a **Language network**: each point of the cortex coloured by the share of
   804 people whose language areas include it, from the LanA atlas, red at 10% to yellow at 90%. The panel
   gives each hemisphere's cortex at 10, 25 and 50% of people and says the map is a group's, not this

@@ -11,6 +11,7 @@ import {
   VIRIDIS,
   blendFa,
   crosshairOnPlane,
+  drawOutlines,
   drawTracts,
   edgeLetter,
   faLevels,
@@ -31,6 +32,48 @@ const sagittal: PlaneFrame = {
   v: [0, 0, 1],
   edges: ['S', 'P', 'I', 'A'],
 };
+
+describe('the surfaces outlined on a picture', () => {
+  test('each segment runs between its ends on the picture, up being up, the pial stroked over the white', () => {
+    const strokes: { ink: string; width: number; path: number[][] }[] = [];
+    let path: number[][] = [];
+    const context = {
+      lineWidth: 0,
+      lineCap: 'butt',
+      strokeStyle: '',
+      beginPath: () => (path = []),
+      moveTo: (x: number, y: number) => path.push([x, y]),
+      lineTo: (x: number, y: number) => path.push([x, y]),
+      stroke() {
+        strokes.push({ ink: this.strokeStyle, width: this.lineWidth, path });
+      },
+    };
+    drawOutlines(
+      context as unknown as CanvasRenderingContext2D,
+      { white: Float32Array.of(0, 0, 64, -32), pial: Float32Array.of(-128, 128, 128, -128) },
+      { size: 512, fieldOfView: 256, inks: { white: 'light', pial: 'dark' }, width: 2 },
+    );
+    expect(context.lineCap).toBe('round');
+    expect(strokes).toEqual([
+      {
+        ink: 'light',
+        width: 2,
+        path: [
+          [256, 256],
+          [384, 320],
+        ],
+      },
+      {
+        ink: 'dark',
+        width: 2,
+        path: [
+          [0, 0],
+          [512, 512],
+        ],
+      },
+    ]);
+  });
+});
 
 describe('a click on the picture', () => {
   test('the middle of an axial picture is the frame centre', () => {

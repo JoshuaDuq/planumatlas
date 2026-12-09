@@ -160,6 +160,7 @@ export function createEngineSections(
     const display = sections.volumes?.metadata.display;
     return display ? { center: display.window_center, width: display.window_width } : null;
   };
+  let outlines: ReturnType<EngineSections['loadOutlines']> | null = null;
 
   return {
     get state() {
@@ -227,5 +228,13 @@ export function createEngineSections(
     pixels: (slice) => sections.pixels(slice as unknown as SliceSamples),
     sample: (point): VolumeSample => sections.sample(point),
     regionAt: (point) => drawnRegionAt(sections.model, sections.metadataUrl, point),
+    // Loaded with its first use, and again after a failure.
+    loadOutlines: () =>
+      (outlines ??= Promise.all([sections.model.ensureEnvelopes(), import('./slices/outlines.ts')])
+        .then(([envelopes, { envelopeOutlines }]) => envelopeOutlines(envelopes))
+        .catch((error: unknown) => {
+          outlines = null;
+          throw error;
+        })),
   };
 }
