@@ -501,6 +501,31 @@ describe('the anatomy of a subject', () => {
     }
   });
 
+  it('gives each region every other column of aparc.stats, measured on its white surface', () => {
+    const { surface_measures, thickness } = json<ScanStatistics>('statistics.json');
+    // A region with a thickness among them; one on the medial wall's zero thickness too.
+    expect(Object.keys(surface_measures!)).toEqual(
+      expect.arrayContaining(Object.keys(thickness!.regions)),
+    );
+    for (const columns of Object.values(surface_measures!)) {
+      expect(Object.keys(columns)).toEqual([
+        'NumVert',
+        'SurfArea',
+        'MeanCurv',
+        'GausCurv',
+        'FoldInd',
+        'CurvInd',
+      ]);
+    }
+    // Two Desikan-Killiany regions a side hold every vertex but the medial wall's.
+    for (const hemi of HEMISPHERES) {
+      const side = SIDE[hemi];
+      const parcelled = vertices.filter(([x]) => !medial(hemi, x!)).length;
+      const [a, b] = [28, 11].map((code) => surface_measures![`desikan:${side}:${code}`]!);
+      expect(a!.NumVert! + b!.NumVert!).toBe(parcelled);
+    }
+  });
+
   it('draws the folder’s own surfaces', () => {
     const envelopes = new Map(readGlb(files.get('tissue-envelopes.glb')!).map((e) => [e.name, e]));
     const pial = envelopes.get('left:pial')!;

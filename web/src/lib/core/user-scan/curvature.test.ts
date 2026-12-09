@@ -146,6 +146,10 @@ describe('regionSurface', () => {
     expect(columns.CurvInd).toBeCloseTo((0.0625 * 2) / (4 * Math.PI), 7);
   });
 
+  it('gives the vertex count and the area alone from the vertices’ areas', () => {
+    expect(regionSurface({ area: curvature.area }, [0, 2])).toEqual({ NumVert: 2, SurfArea: 6 });
+  });
+
   it('counts a folding term below zero where |k2| exceeds |k1|', () => {
     expect(regionSurface(curvature, [2]).FoldInd).toBeCloseTo((4 * 1 * (1 - 2)) / (4 * Math.PI), 7);
   });
@@ -174,5 +178,11 @@ describe('givenSurface', () => {
 
   it('keeps of a scan the white surface’s area alone, the one column that agreed with FreeSurfer', () => {
     expect(givenSurface(columns, false)).toEqual({ SurfArea: 853.21 });
+  });
+
+  it('refuses a subject region without a column', () => {
+    expect(() => givenSurface({ NumVert: 1150, SurfArea: 853.21 }, true)).toThrow(
+      'MeanCurv was not measured',
+    );
   });
 });

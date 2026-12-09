@@ -33,6 +33,7 @@ import {
 import {
   regionSurface,
   surfaceCurvature,
+  vertexAreas,
   type SurfaceColumn,
   type SurfaceCurvature,
 } from './curvature.ts';
@@ -100,7 +101,7 @@ export interface ScanMesh {
     bytes: Uint8Array;
     region: [mean: number, sd: number] | null;
     volume: number | null;
-    surface: Record<SurfaceColumn, number> | null;
+    surface: Partial<Record<SurfaceColumn, number>> | null;
   };
   /** A cortex mesh: each vertex's vertex of its hemisphere's pial surface, and of a fitted white one. */
   native?: Uint32Array;
@@ -454,8 +455,11 @@ export interface HemisphereCortex {
   thickness?: Float32Array;
   /** Its grey-matter volume at each vertex, mm³ (volumes.ts `vertexGrayVolume`). */
   grayVolume?: Float64Array;
-  /** A fitted cortex's curvature on its white surface (curvature.ts). */
-  curvature?: SurfaceCurvature;
+  /**
+   * A fitted cortex's white surface: each vertex's area and, on a subject's own surfaces, its curvature
+   * (curvature.ts). A scan gives none of the curvature columns (`SCAN_SURFACE_COLUMNS`).
+   */
+  whiteMeasures?: SurfaceCurvature | Pick<SurfaceCurvature, 'area'>;
   /** Its sulcal depth at each vertex, as a share of the scan's range (`appearance.field_ranges._SULC`). */
   sulc?: Float32Array;
 }
@@ -559,7 +563,10 @@ export function fittedCortex(
     t1: t1Field,
     thickness,
     grayVolume: vertexGrayVolume(surfaces, thickness),
-    curvature: surfaceCurvature(white, faces),
+    // A subject folder's surfaces carry FreeSurfer's thickness.
+    whiteMeasures: surfaces.thickness
+      ? surfaceCurvature(white, faces)
+      : { area: vertexAreas(white, faces) },
   };
 }
 
@@ -681,7 +688,7 @@ function regionMeasures(
     bytes,
     region,
     volume: region && own.reduce((sum, vertex) => sum + cortex.grayVolume![vertex]!, 0),
-    surface: own.length ? regionSurface(cortex.curvature!, own) : null,
+    surface: own.length ? regionSurface(cortex.whiteMeasures!, own) : null,
   };
 }
 

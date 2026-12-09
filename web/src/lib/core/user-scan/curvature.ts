@@ -40,12 +40,16 @@ export const SCAN_SURFACE_COLUMNS: readonly SurfaceColumn[] = ['SurfArea'];
 
 /** A region's columns as the statistics file keeps them: at the CSV's decimals, of a scan only `SCAN_SURFACE_COLUMNS`. */
 export function givenSurface(
-  columns: Record<SurfaceColumn, number>,
+  columns: Partial<Record<SurfaceColumn, number>>,
   subject: boolean,
 ): Partial<Record<SurfaceColumn, number>> {
   const given = subject ? (Object.keys(SURFACE_COLUMNS) as SurfaceColumn[]) : SCAN_SURFACE_COLUMNS;
   return Object.fromEntries(
-    given.map((column) => [column, +columns[column].toFixed(SURFACE_COLUMNS[column].decimals)]),
+    given.map((column) => {
+      const value = columns[column];
+      if (value === undefined) throw new Error(`${column} was not measured`);
+      return [column, +value.toFixed(SURFACE_COLUMNS[column].decimals)];
+    }),
   );
 }
 
@@ -124,6 +128,10 @@ function normalsAndAreas(positions: Float32Array, faces: Uint32Array) {
   }
   return { normals, area };
 }
+
+/** A third of the area of each vertex's triangles, mm². */
+export const vertexAreas = (positions: Float32Array, faces: Uint32Array): Float32Array =>
+  normalsAndAreas(positions, faces).area;
 
 /** The eigenvalues and unit eigenvectors (rows of `vectors`) of a symmetric 3 × 3 matrix, by Jacobi rotations. */
 function symmetricEigen(m: Float64Array, values: Float64Array, vectors: Float64Array): void {
@@ -312,12 +320,17 @@ export function surfaceCurvature(positions: Float32Array, faces: Uint32Array): S
  * A region's columns of aparc.stats from the curvature of its hemisphere's white surface
  * (mris_anatomical_stats): its vertex count, its area (a third of each triangle's to each corner),
  * the mean over its vertices of |H| and of |K| times the vertex's area, the folding index
- * Σ area |k1| (|k1| − |k2|) / 4π and the intrinsic curvature index Σ area K / 4π over K > 0.
+ * Σ area |k1| (|k1| − |k2|) / 4π and the intrinsic curvature index Σ area K / 4π over K > 0. From
+ * the vertices' areas alone, the first two.
  */
 export function regionSurface(
-  curvature: SurfaceCurvature,
+  curvature: SurfaceCurvature | Pick<SurfaceCurvature, 'area'>,
   vertices: readonly number[],
-): Record<SurfaceColumn, number> {
+): Partial<Record<SurfaceColumn, number>> {
+  if (!('mean' in curvature)) {
+    const surface = vertices.reduce((sum, v) => sum + curvature.area[v]!, 0);
+    return { NumVert: vertices.length, SurfArea: surface };
+  }
   const { mean, gaussian, k1, k2, area } = curvature;
   let surface = 0;
   let meanCurv = 0;
