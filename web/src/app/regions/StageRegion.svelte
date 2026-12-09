@@ -60,6 +60,13 @@
   const app = hasContext(APP) ? getApp() : null;
   const world = $derived(app?.world ?? null);
 
+  // Once NextBrain is shown, from the tip or the masthead's list, the tip has done its work for good.
+  $effect(() => {
+    if (app?.detailTipOffered && world?.view.current.detail === 'nextbrain') {
+      untrack(() => app.dismissDetailTip());
+    }
+  });
+
   // The list and each tract profile can ask for a scan. Leaving its panel retires that request.
   const tractPanel = $derived(
     world?.view.current.explorer === 'diffusion'
@@ -468,6 +475,22 @@
         ? () => app.ports.startGuide(true)
         : undefined}
       onDeclineGuide={() => app.dismissGuideOffer()}
+      onDetailTip={current.status === 'ready' &&
+      app.detailTipOffered &&
+      // One prompt at a time: the tip waits for the drag hint to retire and the invitation to go.
+      app.stage.hintRetired &&
+      !app.guideOffered &&
+      !app.touring &&
+      !tractReference &&
+      current.detail !== 'nextbrain' &&
+      model.manifest.detail_levels.some(({ id }) => id === 'nextbrain')
+        ? () => {
+            // A failed download keeps its own notice and Retry; the tip is not offered again.
+            app.dismissDetailTip();
+            void world.anatomy.chooseLayer(() => world.commands.chooseDetail('nextbrain'));
+          }
+        : undefined}
+      onDeclineDetailTip={() => app.dismissDetailTip()}
     />
     {#snippet overlayPopover({ close }: { close: () => void })}
       {#await overlayPopoverCode() then { default: OverlayPopover }}

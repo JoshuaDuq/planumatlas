@@ -9,13 +9,14 @@ describe('prefs', () => {
     delete (globalThis as Record<string, unknown>).localStorage;
   });
 
-  test('the keys are the ones the legacy viewer wrote, the guided tour’s and the star count’s', () => {
+  test('the keys are the ones the legacy viewer wrote, the guided tour’s, the NextBrain tip’s and the star count’s', () => {
     expect(PREF_KEYS).toEqual({
       theme: 'planum.theme',
       language: 'planum-lang',
       singleKeyShortcuts: 'planum.single-key-shortcuts',
       stageHint: 'planum.stage-hint',
       guide: 'planum.guide',
+      detailTip: 'planum.detail-tip',
       stars: 'planum.stars',
     });
   });

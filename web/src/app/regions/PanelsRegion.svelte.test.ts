@@ -90,6 +90,7 @@ beforeEach(async () => {
   localStorage.clear();
   // The guided tour opens on a first visit; these cases are not one (ShellRegions.svelte.test.ts).
   localStorage.setItem('planum.guide', 'seen');
+  localStorage.setItem('planum.detail-tip', 'dismissed');
 });
 afterEach(() => {
   app.dispose();

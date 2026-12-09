@@ -25,7 +25,7 @@ import { VIEW_DIRECTIONS } from '../lib/engine/render/camera-views.ts';
 import { createLanguage } from '../lib/state/language.svelte.ts';
 import { createMedia } from '../lib/state/media.svelte.ts';
 import { createEmbed } from '../lib/state/embed.svelte.ts';
-import { PREF_KEYS, createKeyPreference, writePref } from '../lib/state/prefs.ts';
+import { PREF_KEYS, createKeyPreference, readPref, writePref } from '../lib/state/prefs.ts';
 import { createSessionStore } from '../lib/state/session.svelte.ts';
 import { createStageLayout } from '../lib/state/stage-layout.svelte.ts';
 import { SEEN, firstLaunch } from '../features/guide/first-launch.ts';
@@ -33,6 +33,8 @@ import { createTheme } from '../lib/state/theme.svelte.ts';
 import type { Language } from '../lib/types/index.ts';
 import type { announceView } from '../lib/state/view.svelte.ts';
 import { createPorts } from './ports.ts';
+
+const DISMISSED = 'dismissed';
 
 /** What the page is told when the start fails: `startFailure`'s text, or a capability error's alone. */
 export interface StartFailure {
@@ -107,6 +109,9 @@ export function createApp() {
   });
   let world = $state.raw<World | null>(null);
   let guideOffered = $state(!arrived.embed && firstLaunch(location.hash));
+  // Every reader, returning or blocking site data, sees the tip until they dismiss it.
+  let detailTipOffered = $state(!arrived.embed && readPref(PREF_KEYS.detailTip) !== DISMISSED);
+  let touring = $state(false);
   let failure = $state.raw<StartFailure | undefined>();
   // The Tracts panel's length filter, which the Linked MRI redraws its tracts by.
   let tractsMinimum = $state<number>(MINIMUM_LENGTH.min);
@@ -143,6 +148,22 @@ export function createApp() {
     dismissGuideOffer() {
       writePref(PREF_KEYS.guide, SEEN);
       guideOffered = false;
+    },
+    /** While the guided tour runs, from the invitation or the settings menu. */
+    get touring() {
+      return touring;
+    },
+    set touring(next: boolean) {
+      touring = next;
+    },
+
+    /** The stage's tip pointing to NextBrain's internal anatomy, until dismissed or NextBrain is shown. */
+    get detailTipOffered() {
+      return detailTipOffered;
+    },
+    dismissDetailTip() {
+      writePref(PREF_KEYS.detailTip, DISMISSED);
+      detailTipOffered = false;
     },
 
     /** The settings menu's choice: shown, announced and remembered. */

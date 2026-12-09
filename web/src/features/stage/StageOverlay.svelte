@@ -34,6 +34,8 @@
     sources: HoverSources;
     onGuide?: () => void;
     onDeclineGuide?: () => void;
+    onDetailTip?: () => void;
+    onDeclineDetailTip?: () => void;
   }
 
   let {
@@ -48,6 +50,8 @@
     sources,
     onGuide,
     onDeclineGuide,
+    onDetailTip,
+    onDeclineDetailTip,
   }: Props = $props();
 
   const ready = $derived(modelUsable(status));
@@ -142,6 +146,8 @@
   {tractReference}
   {onGuide}
   {onDeclineGuide}
+  {onDetailTip}
+  {onDeclineDetailTip}
 />
 
 <style>

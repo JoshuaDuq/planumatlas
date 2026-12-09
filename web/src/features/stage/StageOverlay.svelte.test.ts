@@ -82,7 +82,13 @@ function liveState(overrides: Partial<Live>): Live {
 
 async function mount(
   overrides: Partial<Live> = {},
-  options: { dock?: boolean; retired?: boolean; width?: number; height?: number } = {},
+  options: {
+    dock?: boolean;
+    retired?: boolean;
+    width?: number;
+    height?: number;
+    onDetailTip?: () => void;
+  } = {},
 ) {
   const { width = 900, height = 600 } = options;
   engine = createFakeEngine({ manifest: published, hostSize: { width, height } });
@@ -99,7 +105,15 @@ async function mount(
       });
     }),
   );
-  const result = await render(Fixture, { engine, stage, live, sources, width, height });
+  const result = await render(Fixture, {
+    engine,
+    stage,
+    live,
+    sources,
+    width,
+    height,
+    onDetailTip: options.onDetailTip,
+  });
   if (options.dock) stage.setDock({ width: 300, height: 38 });
   flushSync();
   return result;
@@ -514,6 +528,18 @@ describe('hints', () => {
     expect(getComputedStyle(help()).visibility).toBe('hidden');
     engine.camera.setChromeInsets({ right: 0 }, {});
     await vi.waitFor(() => expect(help().dataset.room).toBe('true'), { timeout: 5000 });
+  });
+
+  test('leave the NextBrain tip below the first line where it would reach the top letter (STAGE-91)', async () => {
+    await mount({}, { retired: true, onDetailTip: () => {} });
+    const offers = () => find('.viewport-offers');
+    await eventually(() => expect(stage.hintRoom).not.toBeNull());
+    await eventually(() => expect(offers().dataset.lowered).toBe('false'));
+    engine.camera.setChromeInsets({ right: 540 }, {});
+    await eventually(() => expect(offers().dataset.lowered).toBe('true'));
+    expect(find('.viewport-tip').getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      find('[data-edge="top"]').getBoundingClientRect().bottom,
+    );
   });
 
   test('take the reader contrast setting', async () => {

@@ -195,6 +195,55 @@ describe('the ports', () => {
     expect(document.activeElement?.getAttribute('role')).toBe('tab');
   });
 
+  test('the NextBrain tip reaches a returning reader once the drag hint retires, and its × keeps it away for good (STAGE-91)', async () => {
+    await shell.open({ hash: '#anatomy=cdmd&lang=en', detailTip: true });
+    const tip = page.getByRole('button', { name: 'Switch to NextBrain' });
+    expect(page.getByRole('button', { name: 'Take the tour' }).elements()).toHaveLength(0);
+    expect(tip.elements()).toHaveLength(0);
+    shell.app.stage.retireHint();
+    await expect.element(tip).toBeInTheDocument();
+    const dismiss = page.getByRole('button', { name: 'Dismiss the tip' });
+    (dismiss.element() as HTMLButtonElement).focus();
+    await userEvent.keyboard('{Enter}');
+    await expect.element(tip).not.toBeInTheDocument();
+    expect(shell.engine.model.settings.detail).toBe('learning');
+    expect(localStorage.getItem('planum.detail-tip')).toBe('dismissed');
+    expect(document.activeElement?.getAttribute('role')).toBe('tab');
+  });
+
+  test('the NextBrain tip switches the internal anatomy, and NextBrain chosen elsewhere retires it too (STAGE-91)', async () => {
+    await shell.open({ hash: '#anatomy=cdmd&lang=en', detailTip: true });
+    shell.app.stage.retireHint();
+    await page.getByRole('button', { name: 'Switch to NextBrain' }).click();
+    await vi.waitFor(() => expect(shell.engine.model.settings.detail).toBe('nextbrain'));
+    expect(localStorage.getItem('planum.detail-tip')).toBe('dismissed');
+    shell.close();
+
+    await shell.open({ hash: '#anatomy=cdmd&lang=en', detailTip: true });
+    shell.app.stage.retireHint();
+    const tip = page.getByRole('button', { name: 'Switch to NextBrain' });
+    await expect.element(tip).toBeInTheDocument();
+    await shell.app.world!.commands.chooseDetail('nextbrain');
+    await expect.element(tip).not.toBeInTheDocument();
+    expect(localStorage.getItem('planum.detail-tip')).toBe('dismissed');
+  });
+
+  test('the NextBrain tip waits for the drag hint and the tour invitation, and steps aside during the tour (STAGE-91)', async () => {
+    await shell.open({ hash: '#anatomy=cdmd&lang=en', firstVisit: true, detailTip: true });
+    const tip = page.getByRole('button', { name: 'Switch to NextBrain' });
+    const invitation = page.getByRole('button', { name: 'Take the tour' });
+    await expect.element(invitation).toBeInTheDocument();
+    expect(tip.elements()).toHaveLength(0);
+    shell.app.stage.retireHint();
+    flushSync();
+    expect(tip.elements()).toHaveLength(0);
+    await invitation.click();
+    await vi.waitFor(() => expect(document.querySelector('.driver-popover')).not.toBeNull());
+    expect(tip.elements()).toHaveLength(0);
+    document.querySelector<HTMLButtonElement>('.driver-popover-close-btn')!.click();
+    await expect.element(tip).toBeInTheDocument();
+  });
+
   test('kept tracts stay drawn on Functions, and letting them go gives the cortex back', async () => {
     await shell.open();
     const { engine } = shell;
