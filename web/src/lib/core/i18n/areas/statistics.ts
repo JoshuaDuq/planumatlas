@@ -54,6 +54,8 @@ export const en = {
   // Under a region's name, its NumVert; under its pial area, its white surface's (SurfArea).
   vertices: (count: string) => `${count} vertices`,
   whiteArea: (area: string) => `White ${area}`,
+  // Under a region's thickness, of a subject folder's own annotations.
+  thickStd: (sd: string) => `ThickStd\u00a0${sd}`,
   // Under a region's MeanCurv: aparc.stats's other curvature columns, by their names there.
   curvatureNote: (gausCurv: string, foldInd: string, curvInd: string) =>
     `GausCurv\u00a0${gausCurv}, FoldInd\u00a0${foldInd}, CurvInd\u00a0${curvInd}`,
@@ -148,6 +150,7 @@ export const fr: typeof en = {
   pialArea: 'Aire piale',
   vertices: (count: string) => `${count}\u00a0sommets`,
   whiteArea: (area: string) => `Blanche ${area}`,
+  thickStd: (sd: string) => `ThickStd\u00a0${sd}`,
   curvatureNote: (gausCurv: string, foldInd: string, curvInd: string) =>
     `GausCurv\u00a0${gausCurv}\u202f; FoldInd\u00a0${foldInd}\u202f; CurvInd\u00a0${curvInd}`,
   downloadCsv: 'Télécharger le CSV',

@@ -155,10 +155,15 @@ export interface AtlasLayers {
   networks17: Networks17Entry;
   languageNetwork: LanguageEntry;
   bodyMap: BodyEntry;
+  /**
+   * Of a subject folder: the atlases its own annotations give. Their regions' thickness counts every
+   * vertex, 0 included, as aparc.stats does; a carried atlas's leaves out the medial wall's zeros.
+   */
+  ownAnnotations?: readonly string[];
 }
 
 /** What of the layers the default anatomy records, whatever the scan. */
-export type AtlasRecords = Omit<AtlasLayers, 'labels' | 'language' | 'body'>;
+export type AtlasRecords = Omit<AtlasLayers, 'labels' | 'language' | 'body' | 'ownAnnotations'>;
 
 /** fsaverage's group maps on a scan's cortex, beside the bytes its meshes carry. */
 export interface ScanMaps {
@@ -682,8 +687,9 @@ function regionMeasures(
   cortex: HemisphereCortex,
   bytes: Uint8Array,
   own: readonly number[],
+  zeros: boolean,
 ): NonNullable<ScanMesh['thickness']> {
-  const region = regionThickness(cortex.thickness!, own);
+  const region = regionThickness(cortex.thickness!, own, zeros);
   return {
     bytes,
     region,
@@ -720,7 +726,7 @@ function desikanMeshes(
       color: code ? DESIKAN_LABELS.get(code - offset)!.color : UNKNOWN_COLOR,
       ...mesh,
       ...(thickness && {
-        thickness: regionMeasures(cortex, thickness, own),
+        thickness: regionMeasures(cortex, thickness, own, false),
       }),
     };
   });
@@ -938,7 +944,12 @@ function fittedAtlases(
           ...mesh,
           thickness:
             source.kind === 'cortex'
-              ? regionMeasures(cortices[s]!, thickness!, own)
+              ? regionMeasures(
+                  cortices[s]!,
+                  thickness!,
+                  own,
+                  layers.ownAnnotations?.includes(atlas) === true,
+                )
               : { bytes: thickness!, region: null, volume: null, surface: null },
           maps: { ...bytes, counts17: networkCounts(fields17[s]!, own, networks17) },
         };

@@ -278,6 +278,13 @@ describe('the anatomy of a subject', () => {
   const stages: string[] = [];
   const { vertices, faces } = icosphere(3);
   const medial = (hemi: Hemisphere, x: number) => (hemi === 'lh' ? x : -x) > 0.8;
+  // The folder's thickness: 0 on the medial wall and, as recon-all leaves a few, at one vertex of
+  // the right hemisphere's cortex.
+  const inCortex = vertices.findIndex(([x, y]) => !medial('rh', x!) && y! > 0);
+  const folderThickness = (hemi: Hemisphere) =>
+    Float32Array.from(vertices, ([x], v) =>
+      medial(hemi, x!) || (hemi === 'rh' && v === inCortex) ? 0 : 4.25,
+    );
   let destrieux: Record<Hemisphere, { front: number; back: number }>;
   let codes: Uint16Array;
   /** A hemisphere's shells: its white surface 18.5 mm and its pial one 23 mm in radius. */
@@ -347,10 +354,7 @@ describe('the anatomy of a subject', () => {
           faces,
         ).slice().buffer,
         // Not the 4.5 mm between the shells: the file's own values are published.
-        thickness: writeVertexValues(
-          Float32Array.from(vertices, ([x]) => (medial(hemi, x!) ? 0 : 4.25)),
-          faces.length / 3,
-        ).slice().buffer,
+        thickness: writeVertexValues(folderThickness(hemi), faces.length / 3).slice().buffer,
         sulc: writeVertexValues(
           Float32Array.from(vertices, ([, , z]) => sulcAt(hemi, z!)),
           faces.length / 3,
@@ -488,8 +492,7 @@ describe('the anatomy of a subject', () => {
     // regions hold all its grey matter but the medial wall's vertices' share.
     expect(Object.keys(gray_volumes!).sort()).toEqual(Object.keys(thickness!.regions).sort());
     for (const hemi of HEMISPHERES) {
-      const thick = Float32Array.from(vertices, ([x]) => (medial(hemi, x!) ? 0 : 4.25));
-      const shares = vertexGrayVolume(shells(hemi), thick);
+      const shares = vertexGrayVolume(shells(hemi), folderThickness(hemi));
       const parcelled = vertices.reduce(
         (sum, [x], v) => sum + (medial(hemi, x!) ? 0 : shares[v]!),
         0,
@@ -652,12 +655,38 @@ describe('the anatomy of a subject', () => {
 
   it('publishes FreeSurfer’s thickness, not the distance between the surfaces', () => {
     const thickness = new Float32Array(files.get(VERTEX_THICKNESS_FILE)!);
-    expect([...thickness]).toEqual(
-      HEMISPHERES.flatMap((hemi) => vertices.map(([x]) => (medial(hemi, x!) ? 0 : 4.25))),
-    );
+    expect([...thickness]).toEqual(HEMISPHERES.flatMap((hemi) => [...folderThickness(hemi)]));
     const statistics = json<ScanStatistics>('statistics.json');
     expect(statistics.thickness!.hemispheres).toEqual({ left: 4.25, right: 4.25 });
     expect(statistics.thickness!.regions['desikan:left:28']).toEqual([4.25, 0]);
+  });
+
+  it('counts every vertex of a region of its own annotations, 0 included, and of a carried atlas the measured ones', () => {
+    const { thickness, folder_atlases } = json<ScanStatistics>('statistics.json');
+    expect(folder_atlases).toEqual(['desikan', 'destrieux']);
+    const counted = { own: 0, carried: 0 };
+    for (const [id, [mean, sd]] of Object.entries(thickness!.regions)) {
+      const [atlas, side, label] = id.split(':') as [string, string, string];
+      const hemi: Hemisphere = side === 'left' ? 'lh' : 'rh';
+      const labels = new Int16Array(files.get(vertexLabelsFile(atlas))!);
+      const offset = hemi === 'lh' ? 0 : vertices.length;
+      const values = [...folderThickness(hemi)].filter(
+        (_, v) => labels[offset + v] === Number(label),
+      );
+      const own = folder_atlases!.includes(atlas);
+      const kept = own ? values : values.filter(Boolean);
+      if (values.some((value) => !value)) counted[own ? 'own' : 'carried']++;
+      const expected = kept.reduce((sum, value) => sum + value, 0) / kept.length;
+      // statistics.json keeps three decimals.
+      expect(mean).toBeCloseTo(expected, 3);
+      expect(sd).toBeCloseTo(
+        Math.sqrt(kept.reduce((sum, value) => sum + (value - expected) ** 2, 0) / kept.length),
+        3,
+      );
+    }
+    // Regions that hold a vertex of 0: the right front gyri of its own annotations, carried ones on the medial wall.
+    expect(counted.own).toBe(2);
+    expect(counted.carried).toBeGreaterThan(0);
   });
 
   it('exports the atlases the folder lacks as annotations, and none of the subject’s own files', async () => {

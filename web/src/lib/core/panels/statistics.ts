@@ -151,6 +151,13 @@ export function statisticsSheet({
     const area = surface?.[region.id]?.SurfArea;
     return area === undefined ? undefined : copy.whiteArea(mm(area, 'mm²'));
   };
+  // Under the thickness of a region of a subject folder's own annotation: aparc.stats' ThickStd.
+  const thickStd = (region: Region) => {
+    const measured = thickness?.regions[region.id];
+    return measured && statistics.folder_atlases?.includes(atlas)
+      ? copy.thickStd(thick(measured[1]))
+      : undefined;
+  };
   // At the decimals aparc.stats prints.
   const curvature = (region: Region): StatisticsCell => {
     const columns = surface?.[region.id];
@@ -252,7 +259,12 @@ export function statisticsSheet({
           cell(mm(region.surface_area_mm2!, 'mm²'), white(region)),
           // A region whose vertices all lie where the labels find no cortex has none.
           ...(thickness
-            ? [cell(thickness.regions[region.id] ? thick(thickness.regions[region.id]![0]) : '')]
+            ? [
+                cell(
+                  thickness.regions[region.id] ? thick(thickness.regions[region.id]![0]) : '',
+                  thickStd(region),
+                ),
+              ]
             : []),
           ...(grayVolumes
             ? [cell(region.id in grayVolumes ? mm(grayVolumes[region.id]!, 'mm³') : '')]

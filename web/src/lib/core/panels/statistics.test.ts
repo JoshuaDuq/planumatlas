@@ -164,6 +164,10 @@ describe('the Statistics sheet', () => {
         note: `GausCurv\u00a00.028${NNBSP}mm⁻², FoldInd\u00a013, CurvInd\u00a01.4`,
       },
     ]);
+    expect(sheet({ ...subject, folder_atlases: ['desikan'] }).regions!.table.rows[0]![3]).toEqual({
+      text: `2.88${NNBSP}mm`,
+      note: `ThickStd\u00a00.61${NNBSP}mm`,
+    });
     expect(sheet(subject, 'fr').regions!.table.rows[0]![4]!.note).toBe(
       `GausCurv\u00a00,028${NNBSP}mm⁻²\u202f; FoldInd\u00a013\u202f; CurvInd\u00a01,4`,
     );

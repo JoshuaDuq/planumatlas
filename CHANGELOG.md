@@ -24,7 +24,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   volume from `talairach.xfm` and each region’s grey-matter volume; a scan segmented here gives those
   within 5% of FreeSurfer’s on three test heads. A subject folder also gives each region’s other
   `aparc.stats` columns, `NumVert`, `SurfArea`, `MeanCurv`, `GausCurv`, `FoldInd` and `CurvInd`,
-  computed on its white surface as FreeSurfer 8.2 computes them; a scan gives the white area. It says where white matter is not clearly brighter than the cortex,
+  computed on its white surface as FreeSurfer 8.2 computes them; a scan gives the white area. A folder’s
+  own regions count their vertices of thickness 0 in their mean and SD, as `aparc.stats` does, and the
+  sheet gives their `ThickStd`. It says where white matter is not clearly brighter than the cortex,
   so that the file does not look T1-weighted. **Download labels and surfaces (ZIP)** saves the labels as a NIfTI
   volume and, as FreeSurfer files, the fitted surfaces, the thickness at each vertex and each atlas as an
   annotation, placed on the scan, with the sheet’s CSV. **Colour** › **Morphometry** › **Cortical thickness** colours the
