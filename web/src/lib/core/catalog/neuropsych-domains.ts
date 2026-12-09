@@ -211,7 +211,8 @@ const normalize = (value: string) =>
     .trim()
     .toLowerCase()
     .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '');
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[‘’]/g, "'");
 
 /** Kinds of searched term: one naming a function, task or stimulus, or one naming a clinical group. */
 export const TERM_KINDS = ['function', 'population'];
