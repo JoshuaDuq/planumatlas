@@ -1,6 +1,7 @@
 // What the Statistics sheet shows of the reader's scan beside its manifest's regions: the input, the
 // time each stage took, its cortical surfaces' areas and the registration's own checks.
 import type { Region } from '../../types/index.ts';
+import { SURFACE_COLUMNS, type SurfaceColumn } from './curvature.ts';
 import reference from './statistics-reference.json';
 import { BRAIN_VOLUMES, type BrainVolume } from './volumes.ts';
 
@@ -74,6 +75,12 @@ export interface ScanStatistics {
   volumes?: Partial<Record<BrainVolume, number>>;
   /** Each cortical region's grey-matter volume where its thickness is measured, mm³ (GrayVol), by region id. */
   gray_volumes?: Record<string, number> | null;
+  /**
+   * Each cortical region's columns of aparc.stats on the white surface, by region id (curvature.ts): of
+   * a scan only those that agreed with FreeSurfer on the test heads. Absent from a scan kept before
+   * they were given.
+   */
+  surface_measures?: Record<string, Partial<Record<SurfaceColumn, number>>> | null;
 }
 
 export interface TestedAgreement {
@@ -188,8 +195,8 @@ const field = (value: string | number) =>
 /**
  * Every measurement as CSV: each structure's volume, the white-to-cortex ratio, then where TopoFit fitted the cortex each
  * hemisphere's surfaces, the share of its pial area without a parcel, its mean thickness and each
- * atlas region's pial area and thickness; then the global volumes by FreeSurfer's names and each
- * region's GrayVol. Each row names the scan's file, so the sheets of several scans can be put together and still
+ * atlas region's pial area and thickness; then the global volumes by FreeSurfer's names, each
+ * region's GrayVol and its other columns of aparc.stats. Each row names the scan's file, so the sheets of several scans can be put together and still
  * be told apart.
  */
 export function statisticsCsv(regions: readonly Region[], statistics: ScanStatistics): string {
@@ -256,6 +263,13 @@ export function statisticsCsv(regions: readonly Region[], statistics: ScanStatis
   for (const region of regions) {
     const volume = statistics.gray_volumes?.[region.id];
     if (volume !== undefined) of('GrayVol', region, +volume.toFixed(2), 'mm3');
+  }
+  for (const region of regions) {
+    const columns = statistics.surface_measures?.[region.id] ?? {};
+    for (const [column, { unit }] of Object.entries(SURFACE_COLUMNS)) {
+      const value = columns[column as SurfaceColumn];
+      if (value !== undefined) of(column, region, value, unit);
+    }
   }
   for (const row of measured) rows.push([statistics.input.file, ...row]);
   return rows.map((row) => row.map(field).join(',')).join('\n') + '\n';

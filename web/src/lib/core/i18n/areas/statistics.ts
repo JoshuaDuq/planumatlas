@@ -51,6 +51,12 @@ export const en = {
   regions: (atlas: string, count: number) => `${atlas} regions (${count})`,
   region: 'Region',
   pialArea: 'Pial area',
+  // Under a region's name, its NumVert; under its pial area, its white surface's (SurfArea).
+  vertices: (count: string) => `${count} vertices`,
+  whiteArea: (area: string) => `White ${area}`,
+  // Under a region's MeanCurv: aparc.stats's other curvature columns, by their names there.
+  curvatureNote: (gausCurv: string, foldInd: string, curvInd: string) =>
+    `GausCurv\u00a0${gausCurv}, FoldInd\u00a0${foldInd}, CurvInd\u00a0${curvInd}`,
   downloadCsv: 'Download CSV',
   csvDownloaded: 'Statistics downloaded as CSV',
   // The archive of export.ts: the label volume, and the surfaces where they were fitted.
@@ -140,6 +146,10 @@ export const fr: typeof en = {
   regions: (atlas: string, count: number) => `Régions ${atlas} (${count})`,
   region: 'Région',
   pialArea: 'Aire piale',
+  vertices: (count: string) => `${count}\u00a0sommets`,
+  whiteArea: (area: string) => `Blanche ${area}`,
+  curvatureNote: (gausCurv: string, foldInd: string, curvInd: string) =>
+    `GausCurv\u00a0${gausCurv}\u202f; FoldInd\u00a0${foldInd}\u202f; CurvInd\u00a0${curvInd}`,
   downloadCsv: 'Télécharger le CSV',
   csvDownloaded: 'Statistiques téléchargées en CSV',
   downloadFiles: (surfaces: boolean): string =>

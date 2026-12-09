@@ -31,6 +31,12 @@ import {
   type AtlasLabels,
 } from './fsaverage/read.ts';
 import {
+  regionSurface,
+  surfaceCurvature,
+  type SurfaceColumn,
+  type SurfaceCurvature,
+} from './curvature.ts';
+import {
   displayRange,
   meanThickness,
   regionThickness,
@@ -87,12 +93,14 @@ export interface ScanMesh {
   attributes?: Record<string, Float32Array>;
   /**
    * On a fitted cortex: a thickness byte per vertex, and a cortical region's mean and SD in mm and its
-   * grey-matter volume in mm³ (GrayVol), where its thickness is measured.
+   * grey-matter volume in mm³ (GrayVol), where its thickness is measured; a cortical region's columns
+   * of aparc.stats on the white surface (curvature.ts).
    */
   thickness?: {
     bytes: Uint8Array;
     region: [mean: number, sd: number] | null;
     volume: number | null;
+    surface: Record<SurfaceColumn, number> | null;
   };
   /** A cortex mesh: each vertex's vertex of its hemisphere's pial surface, and of a fitted white one. */
   native?: Uint32Array;
@@ -446,6 +454,8 @@ export interface HemisphereCortex {
   thickness?: Float32Array;
   /** Its grey-matter volume at each vertex, mm³ (volumes.ts `vertexGrayVolume`). */
   grayVolume?: Float64Array;
+  /** A fitted cortex's curvature on its white surface (curvature.ts). */
+  curvature?: SurfaceCurvature;
   /** Its sulcal depth at each vertex, as a share of the scan's range (`appearance.field_ranges._SULC`). */
   sulc?: Float32Array;
 }
@@ -549,6 +559,7 @@ export function fittedCortex(
     t1: t1Field,
     thickness,
     grayVolume: vertexGrayVolume(surfaces, thickness),
+    curvature: surfaceCurvature(white, faces),
   };
 }
 
@@ -656,7 +667,10 @@ function unparcelledShare(cortex: HemisphereCortex): number {
   return meshArea(positions, corners) / meshArea(positions, index);
 }
 
-/** A cortical region's thickness bytes, mean and SD, and its grey-matter volume where its thickness is measured. */
+/**
+ * A cortical region's thickness bytes, mean and SD, and its grey-matter volume where its thickness is
+ * measured; its columns of aparc.stats where it has vertices.
+ */
 function regionMeasures(
   cortex: HemisphereCortex,
   bytes: Uint8Array,
@@ -667,6 +681,7 @@ function regionMeasures(
     bytes,
     region,
     volume: region && own.reduce((sum, vertex) => sum + cortex.grayVolume![vertex]!, 0),
+    surface: own.length ? regionSurface(cortex.curvature!, own) : null,
   };
 }
 
@@ -917,7 +932,7 @@ function fittedAtlases(
           thickness:
             source.kind === 'cortex'
               ? regionMeasures(cortices[s]!, thickness!, own)
-              : { bytes: thickness!, region: null, volume: null },
+              : { bytes: thickness!, region: null, volume: null, surface: null },
           maps: { ...bytes, counts17: networkCounts(fields17[s]!, own, networks17) },
         };
       });

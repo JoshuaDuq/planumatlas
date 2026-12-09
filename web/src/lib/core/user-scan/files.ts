@@ -20,6 +20,7 @@ import {
   languageField,
   networks17Field,
 } from './group-maps.ts';
+import { givenSurface } from './curvature.ts';
 import { boxOf, labelBoxes, SMOOTHING } from './mesh.ts';
 import { ASEG_LABELS, DESIKAN_LABELS, asegSide, isCortex, regionId } from './mindsnap.ts';
 import {
@@ -90,7 +91,10 @@ export interface ScanSources {
    * The Statistics sheet's record without the thickness and grey-matter volumes, which the anatomy
    * holds; asked for once every file but the manifest is written.
    */
-  statistics: () => Omit<ScanStatistics, 'thickness' | 'unparcelled' | 'gray_volumes'>;
+  statistics: () => Omit<
+    ScanStatistics,
+    'thickness' | 'unparcelled' | 'gray_volumes' | 'surface_measures'
+  >;
 }
 
 const pick = (object: object, keys: Iterable<string>) => {
@@ -515,6 +519,15 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
             ),
           )
         : null,
+    surface_measures: anatomy.thickness
+      ? Object.fromEntries(
+          anatomy.atlases.flatMap(({ meshes }) =>
+            meshes.flatMap(({ region, thickness }) =>
+              thickness?.surface ? [[region.id, givenSurface(thickness.surface, subject)]] : [],
+            ),
+          ),
+        )
+      : null,
   };
   if (anatomy.sulc) {
     // Per vertex of the surfaces, for the export (export.ts).

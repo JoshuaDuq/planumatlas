@@ -79,6 +79,7 @@ const STATISTICS: ScanStatistics = {
   thickness: null,
   registration: null,
   gray_volumes: null,
+  surface_measures: null,
 };
 // A fitted scan whose right hemisphere left a fold, which no test scan did.
 const FOLDED: ScanStatistics = {
@@ -988,7 +989,33 @@ describe('a scan with fitted surfaces', () => {
     const drawn = regions.filter(({ kind }) => kind === 'cortex').map(({ id }) => id);
     expect(Object.keys(thickness!.regions).sort()).toEqual(drawn.sort());
     // A scan's regional grey-matter volumes were too far from FreeSurfer's to be given.
-    expect(decoded<ScanStatistics>(fitted, 'statistics.json').gray_volumes).toBeNull();
+    const statistics = decoded<ScanStatistics>(fitted, 'statistics.json');
+    expect(statistics.gray_volumes).toBeNull();
+    // Of aparc.stats's other columns, its regions give the white surface's area alone.
+    expect(Object.keys(statistics.surface_measures!).sort()).toEqual(drawn.sort());
+    expect(
+      new Set(
+        Object.values(statistics.surface_measures!).flatMap((columns) => Object.keys(columns)),
+      ),
+    ).toEqual(new Set(['SurfArea']));
+    // SurfArea is the white shell's: a third of each white triangle to each of the region's vertices.
+    const code = regions.find(({ id }) => id === front)!.source_label_id!;
+    const label = layers.labels.rh['hcp-mmp'];
+    const { white, faces } = surfaces.rh;
+    let area = 0;
+    for (let f = 0; f < faces.length; f += 3) {
+      const [a, b, c] = [0, 1, 2].map((k) => faces[f + k]! * 3);
+      const u = [0, 1, 2].map((k) => white[b! + k]! - white[a! + k]!);
+      const w = [0, 1, 2].map((k) => white[c! + k]! - white[a! + k]!);
+      const cross = Math.hypot(
+        u[1]! * w[2]! - u[2]! * w[1]!,
+        u[2]! * w[0]! - u[0]! * w[2]!,
+        u[0]! * w[1]! - u[1]! * w[0]!,
+      );
+      const own = [a!, b!, c!].filter((corner) => label[corner / 3] === code).length;
+      area += (cross / 6) * own;
+    }
+    expect(statistics.surface_measures![front]!.SurfArea).toBeCloseTo(area, 1);
     // The model attaches the bytes as it does a published anatomy's.
     const atlas = await BrainAtlas.load(new URL('manifest.json', BASE), 'hcp-mmp');
     try {
