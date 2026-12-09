@@ -5,7 +5,7 @@ import re
 import nibabel as nib
 import numpy as np
 
-from .labels import cerebellum
+from .labels import cerebellum, nextbrain
 from .labels.segmentation_agreement import compared_groups
 from .labels.volumes import load_on_grid, resample_nearest
 from .layers.learning import combine_labels
@@ -83,6 +83,32 @@ def segmentation_agreement(config, nextbrain_source):
         "minimum_dice": settings["minimum_dice"],
         **({"exceptions": exceptions} if exceptions else {}),
         "dice": scores,
+    }
+
+
+def supersynth_qc(config, provenance):
+    """SuperSynth's predicted Dice per tissue class, as segment_nextbrain.py recorded it.
+
+    The regressor reads the label map's shapes, not the image, so it flags a
+    failed segmentation rather than measuring where a boundary lies.
+    """
+    minimum = config["validation"]["supersynth_qc"]["minimum_predicted_dice"]
+    volume_path, _ = nextbrain.paths(config)
+    relative = str(volume_path.relative_to(ROOT))
+    source = next(s for s in provenance["sources"] if s["path"] == relative)
+    if "supersynth_qc" not in source:
+        raise ValueError(
+            f"{relative} records no SuperSynth QC; run scripts/segment_nextbrain.py "
+            f"--anatomy {config['anatomy']['id']} --record"
+        )
+    record = source["supersynth_qc"]
+    low = {name: score for name, score in record["predicted_dice"].items() if score < minimum}
+    if low:
+        raise ValueError(f"SuperSynth's predicted Dice is below {minimum}: {low}")
+    return {
+        "method": record["method"],
+        "minimum_predicted_dice": minimum,
+        "predicted_dice": record["predicted_dice"],
     }
 
 

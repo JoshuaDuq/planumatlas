@@ -300,6 +300,19 @@
         "posteriors": "written by scripts/freesurfer/run_patched.py from segment_fireants.py's label loop, beside a label update it leaves unchanged",
         "near_tie_voxels": 1061305
       },
+      "supersynth_qc": {
+        "method": "SuperSynth/qc.csv: Dice of each tissue class of SuperSynth's segmentation, predicted from the label map alone by SynthSeg 2.0's QC regressor (Billot et al. 2023, https://doi.org/10.1073/pnas.2216399120), whose weights SuperSynth ships unchanged",
+        "predicted_dice": {
+          "general white matter": 0.8360991,
+          "general grey matter": 0.7577353,
+          "general csf": 0.8353429,
+          "cerebellum": 0.8986278,
+          "brainstem": 0.8795308,
+          "thalamus": 0.8621181,
+          "putamen+pallidum": 0.9049089,
+          "hippocampus+amygdala": 0.86435044
+        }
+      },
       "nextbrain_cpu_threads": [
         10
       ],
@@ -364,6 +377,19 @@
         "posteriors": "written by scripts/freesurfer/run_patched.py from segment_fireants.py's label loop, beside a label update it leaves unchanged",
         "near_tie_voxels": 1061305
       },
+      "supersynth_qc": {
+        "method": "SuperSynth/qc.csv: Dice of each tissue class of SuperSynth's segmentation, predicted from the label map alone by SynthSeg 2.0's QC regressor (Billot et al. 2023, https://doi.org/10.1073/pnas.2216399120), whose weights SuperSynth ships unchanged",
+        "predicted_dice": {
+          "general white matter": 0.8360991,
+          "general grey matter": 0.7577353,
+          "general csf": 0.8353429,
+          "cerebellum": 0.8986278,
+          "brainstem": 0.8795308,
+          "thalamus": 0.8621181,
+          "putamen+pallidum": 0.9049089,
+          "hippocampus+amygdala": 0.86435044
+        }
+      },
       "nextbrain_cpu_threads": [
         10
       ],
@@ -427,6 +453,19 @@
         "rule": "the runner-up label wherever NextBrain's winning posterior led it by less than the margin; 0 elsewhere and where the runner-up is background",
         "posteriors": "written by scripts/freesurfer/run_patched.py from segment_fireants.py's label loop, beside a label update it leaves unchanged",
         "near_tie_voxels": 1061305
+      },
+      "supersynth_qc": {
+        "method": "SuperSynth/qc.csv: Dice of each tissue class of SuperSynth's segmentation, predicted from the label map alone by SynthSeg 2.0's QC regressor (Billot et al. 2023, https://doi.org/10.1073/pnas.2216399120), whose weights SuperSynth ships unchanged",
+        "predicted_dice": {
+          "general white matter": 0.8360991,
+          "general grey matter": 0.7577353,
+          "general csf": 0.8353429,
+          "cerebellum": 0.8986278,
+          "brainstem": 0.8795308,
+          "thalamus": 0.8621181,
+          "putamen+pallidum": 0.9049089,
+          "hippocampus+amygdala": 0.86435044
+        }
       },
       "nextbrain_cpu_threads": [
         10
@@ -2745,6 +2784,19 @@
         "posteriors": "written by scripts/freesurfer/run_patched.py from segment_fireants.py's label loop, beside a label update it leaves unchanged",
         "near_tie_voxels": 1341206
       },
+      "supersynth_qc": {
+        "method": "SuperSynth/qc.csv: Dice of each tissue class of SuperSynth's segmentation, predicted from the label map alone by SynthSeg 2.0's QC regressor (Billot et al. 2023, https://doi.org/10.1073/pnas.2216399120), whose weights SuperSynth ships unchanged",
+        "predicted_dice": {
+          "general white matter": 0.86836535,
+          "general grey matter": 0.77008426,
+          "general csf": 0.8096211,
+          "cerebellum": 0.8628902,
+          "brainstem": 0.8634553,
+          "thalamus": 0.86587703,
+          "putamen+pallidum": 0.9284324,
+          "hippocampus+amygdala": 0.88485706
+        }
+      },
       "nextbrain_cpu_threads": [
         16
       ],
@@ -2809,6 +2861,19 @@
         "posteriors": "written by scripts/freesurfer/run_patched.py from segment_fireants.py's label loop, beside a label update it leaves unchanged",
         "near_tie_voxels": 1341206
       },
+      "supersynth_qc": {
+        "method": "SuperSynth/qc.csv: Dice of each tissue class of SuperSynth's segmentation, predicted from the label map alone by SynthSeg 2.0's QC regressor (Billot et al. 2023, https://doi.org/10.1073/pnas.2216399120), whose weights SuperSynth ships unchanged",
+        "predicted_dice": {
+          "general white matter": 0.86836535,
+          "general grey matter": 0.77008426,
+          "general csf": 0.8096211,
+          "cerebellum": 0.8628902,
+          "brainstem": 0.8634553,
+          "thalamus": 0.86587703,
+          "putamen+pallidum": 0.9284324,
+          "hippocampus+amygdala": 0.88485706
+        }
+      },
       "nextbrain_cpu_threads": [
         16
       ],
@@ -2872,6 +2937,19 @@
         "rule": "the runner-up label wherever NextBrain's winning posterior led it by less than the margin; 0 elsewhere and where the runner-up is background",
         "posteriors": "written by scripts/freesurfer/run_patched.py from segment_fireants.py's label loop, beside a label update it leaves unchanged",
         "near_tie_voxels": 1341206
+      },
+      "supersynth_qc": {
+        "method": "SuperSynth/qc.csv: Dice of each tissue class of SuperSynth's segmentation, predicted from the label map alone by SynthSeg 2.0's QC regressor (Billot et al. 2023, https://doi.org/10.1073/pnas.2216399120), whose weights SuperSynth ships unchanged",
+        "predicted_dice": {
+          "general white matter": 0.86836535,
+          "general grey matter": 0.77008426,
+          "general csf": 0.8096211,
+          "cerebellum": 0.8628902,
+          "brainstem": 0.8634553,
+          "thalamus": 0.86587703,
+          "putamen+pallidum": 0.9284324,
+          "hippocampus+amygdala": 0.88485706
+        }
       },
       "nextbrain_cpu_threads": [
         16

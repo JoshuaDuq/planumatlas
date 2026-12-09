@@ -24,7 +24,7 @@ The subject, called CDMD below, was chosen from the dataset's 33 published FreeS
 
 ### NextBrain segmentation
 
-`scripts/segment_nextbrain.py` ran FreeSurfer 8.2 on the central processing unit (CPU), with 10 threads. It first checked the FreeSurfer build stamp and the sha256 of the SuperSynth model and the atlas tree. It then cut `orig.mgz` to the bounding box of `brain.mgz > 0`, plus 20 voxels. SuperSynth (`--mode invivo --test_time_flipping`) segmented the crop and gave an MNI152 deformation. NextBrain's Bayesian segmentation (`segment_fireants.py --mode invivo`) ran once per hemisphere.
+`scripts/segment_nextbrain.py` ran FreeSurfer 8.2 on the central processing unit (CPU), with 10 threads. It first checked the FreeSurfer build stamp and the sha256 of the SuperSynth model and the atlas tree. It then cut `orig.mgz` to the bounding box of `brain.mgz > 0`, plus 20 voxels. SuperSynth (`--mode invivo --test_time_flipping`) segmented the crop and gave an MNI152 deformation. SuperSynth's `qc.csv` gives a predicted Dice for each of 8 tissue classes of that segmentation. The regressor behind it is SynthSeg 2.0's (Billot et al. 2023): all 44 QC tensors in `SuperSynth_August_2025.pth` equal those in FreeSurfer's `synthseg_qc_2.0.h5`. The provenance records the scores. NextBrain's Bayesian segmentation (`segment_fireants.py --mode invivo`) ran once per hemisphere.
 
 The two hemispheres were joined on one isotropic 0.4 mm grid in surface RAS (right, anterior, superior) by nearest neighbour. The grid origin snaps to a 0.8 mm lattice, so every 2-voxel cut block lies on one fixed lattice. The largest label shift was 0.30 mm (left) and 0.17 mm (right). Right-hemisphere labels are offset by 10,000. A voxel claimed by both hemispheres goes to the right where SuperSynth's MNI *x* at its centre is ≥ 0, which is FreeSurfer's hemisphere rule. On CDMD no voxel was claimed twice. The joined volume (`nextbrain-cdmd.mgz`, int32) was read back label for label.
 
@@ -100,17 +100,18 @@ A cut (`cut`, `pos` in surface RAS mm) intersects each closed solid. `solid-sect
 | Placement anchors inside their own label | every region | NextBrain 514, teaching set 110, aseg 32, wmparc 68 |
 | Teaching unit mostly inside another source | < 0.5 | max 0.241 (stria terminalis); fornix 0.165, septal 0.158, fastigial 0.155 |
 | NextBrain vs aseg, Dice on the 0.4 mm grid | ≥ 0.8, or a documented floor | 0.772–0.892; left amygdala 0.772 against its 0.77 floor ([segmentation agreement](segmentation-agreement.md)) |
+| SuperSynth QC, predicted Dice of 8 tissue classes ([Billot et al. 2023](../reference/references.md#cortical-and-subcortical-atlases)) | ≥ 0.65 per class | CDMD 0.758–0.905; MNI template 0.770–0.928; grey matter lowest on both |
 | CerebNet lobules vs aseg cerebellar cortex (8, 47), 1 mm | Dice ≥ 0.85 | 0.918 |
 | Cerebellar fissures recomputed; lobule openness recast | equal; outlier share ≤ 0.005 | equal; outlier share 1.3 × 10⁻⁴ |
 | Gyral white matter | parcel voxels identical to `wmparc.mgz` | 68 parcels, identical |
 | Native envelopes | topology identical; closed | max coordinate error 3.7 × 10⁻⁶ mm |
-| Unit tests | `test_learning`, `test_geometry`, `test_structures`, `test_nextbrain`, `test_segment_nextbrain`, `test_cerebellum`, `test_white_matter`, `test_solids` | pass |
+| Unit tests | `test_learning`, `test_geometry`, `test_structures`, `test_nextbrain`, `test_segment_nextbrain`, `test_segmentation_agreement`, `test_cerebellum`, `test_white_matter`, `test_solids` | pass |
 
 ## Limitations
 
 The anatomy is one individual's. Its folds, sizes and asymmetries are not normative. The scan is 1 mm. NextBrain's 0.4 mm grid is estimated from it, and where structures share T1 contrast, the atlas prior places the boundary.
 
-NextBrain and CerebNet are model estimates. Agreement with aseg bounds their difference, not their accuracy. The claustrum is fragmented. The medial geniculate unit is the dorsal division only (label 504).
+NextBrain and CerebNet are model estimates. Agreement with aseg bounds their difference, not their accuracy. SuperSynth's QC is predicted from the shapes in its label map, not from the scan. It flags a failed segmentation, not a misplaced boundary. The claustrum is fragmented. The medial geniculate unit is the dorsal division only (label 504).
 
 On the [MNI template](mni-template.md) CerebNet's lobule borders in the hemispheres do not follow fissures that can be seen. SUIT folds vermis I–V into lobules I–IV and V, so the anterior vermis cannot be shown alone. A fissure with no voxel more than half fluid stays filled.
 

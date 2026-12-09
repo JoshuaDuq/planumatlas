@@ -5877,6 +5877,20 @@
       }
     }
   },
+  "supersynth_qc": {
+    "method": "SuperSynth/qc.csv: Dice of each tissue class of SuperSynth's segmentation, predicted from the label map alone by SynthSeg 2.0's QC regressor (Billot et al. 2023, https://doi.org/10.1073/pnas.2216399120), whose weights SuperSynth ships unchanged",
+    "minimum_predicted_dice": 0.65,
+    "predicted_dice": {
+      "general white matter": 0.8360991,
+      "general grey matter": 0.7577353,
+      "general csf": 0.8353429,
+      "cerebellum": 0.8986278,
+      "brainstem": 0.8795308,
+      "thalamus": 0.8621181,
+      "putamen+pallidum": 0.9049089,
+      "hippocampus+amygdala": 0.86435044
+    }
+  },
   "cerebellar_agreement": {
     "method": "Dice of the union of CerebNet's 25 lobules with aseg's cerebellar cortex, both on the conformed grid",
     "cerebnet_sha256": "884ffe5c2cd9e616b5cd1bcf635ce4193f7dd60f9ba9cf76ae90502a07340ec3",

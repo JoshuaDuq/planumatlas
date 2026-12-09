@@ -8,6 +8,7 @@ directory is not run again.
 """
 
 import argparse
+import csv
 import hashlib
 import json
 import os
@@ -161,6 +162,30 @@ def logged_threads(work):
     for log in work.glob("*.log"):
         found.update(map(int, re.findall(r"Using (\d+) CPU thread", log.read_text(errors="replace"))))
     return sorted(found)
+
+
+def supersynth_qc(work):
+    """SuperSynth's predicted Dice for each tissue class of its segmentation.
+
+    NextBrain starts from that segmentation and its MNI deformation.
+    """
+    path = work / "SuperSynth/qc.csv"
+    with open(path, newline="") as file:
+        rows = list(csv.reader(file))
+    if len(rows) != 2 or len(rows[0]) != len(rows[1]) or len(set(rows[0])) != len(rows[0]):
+        raise ValueError(f"{path} is not one row of distinct tissue classes over one of scores")
+    scores = dict(zip(rows[0], map(float, rows[1])))
+    if not all(0 <= score <= 1 for score in scores.values()):
+        raise ValueError(f"{path} holds a score outside [0, 1]")
+    return {
+        "method": (
+            "SuperSynth/qc.csv: Dice of each tissue class of SuperSynth's segmentation, "
+            "predicted from the label map alone by SynthSeg 2.0's QC regressor (Billot et "
+            "al. 2023, https://doi.org/10.1073/pnas.2216399120), whose weights SuperSynth "
+            "ships unchanged"
+        ),
+        "predicted_dice": scores,
+    }
 
 
 def read_hemisphere(work, side):
@@ -376,6 +401,7 @@ def main():
     verify_runtime(config, args.freesurfer)
     image, crop = crop_input(config, work)
     run_freesurfer(args.freesurfer, work, image, args.threads)
+    qc = supersynth_qc(work)
 
     labels, grid, join = join_hemispheres(config, work)
     near_ties, near_join = join_near_ties(config, work, labels, grid)
@@ -397,6 +423,7 @@ def main():
             "crop": crop,
             "hemisphere_join": join,
             "near_ties": near_join,
+            "supersynth_qc": qc,
             "nextbrain_cpu_threads": logged_threads(work),
         })
     else:

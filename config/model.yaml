@@ -414,6 +414,12 @@ validation:
   cerebellar_agreement:
     minimum_dice: 0.85
     aseg_labels: [8, 47]
+  # SuperSynth's segmentation, which a subject NextBrain segmentation starts
+  # from: the Dice that SynthSeg 2.0's QC regressor predicts for each tissue
+  # class. Billot et al. 2023 call a class failed below 0.65. CDMD measured
+  # 0.758-0.905, the MNI template 0.770-0.928.
+  supersynth_qc:
+    minimum_predicted_dice: 0.65
 sections:
   field_of_view_mm: 256
   texture_size: 512

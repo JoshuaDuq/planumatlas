@@ -37,6 +37,8 @@ Every paper here, and in the clinical and circuit data, is checked by its PMID a
 
   The sections under **Donor tissue** are the Luxol fast blue sections of the paper's five donor hemispheres, with each donor's label maps, from the UCL BrainAtlas repositories ([P57-16](https://github.com/UCL/BrainAtlas-P57-16/tree/21b097d599fbeae883119c768ff7897dd438d4d2), [P41-16](https://github.com/UCL/BrainAtlas-P41-16/tree/9c29e15e2eef6db902296f53de636d57fc5aa6a1), [P58-16](https://github.com/UCL/BrainAtlas-P58-16/tree/a74f3a7a679df49a2cc62a15268724b4492ad9cd), [P85-18](https://github.com/UCL/BrainAtlas-P85-18/tree/7cac312e766d603e82928845538f2a2996ec38cb), [EX9-19](https://github.com/UCL/BrainAtlas-EX9-19/tree/91c191c3deddca9ef5393349dc1d55f058599b0e)). The study's deposit is on the [UCL Research Data Repository](https://doi.org/10.5522/04/24243835).
 
+  Billot, B., Magdamo, C., Cheng, Y., Arnold, S. E., Das, S., & Iglesias, J. E. (2023). Robust machine learning segmentation for large-scale analysis of heterogeneous clinical brain MRI datasets. *Proceedings of the National Academy of Sciences*, 120(9), e2216399120. [doi:10.1073/pnas.2216399120](https://doi.org/10.1073/pnas.2216399120). PMID 36802420. The QC regressor SuperSynth runs on its segmentation; the paper calls a class failed below a predicted Dice of 0.65.
+
 ### Reference datasets and tools
 
 - **MGH Connectome Diffusion Microstructure Dataset (CDMD).**

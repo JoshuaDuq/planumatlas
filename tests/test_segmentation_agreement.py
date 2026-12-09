@@ -5,12 +5,17 @@ import json
 import pytest
 
 from brain_model.labels import nextbrain
-from brain_model.sources import read_config
+from brain_model.sources import ROOT, read_config, scoped_sources
 from brain_model.validate_segmentation import (
     dice,
     segmentation_agreement,
+    supersynth_qc,
     surface_holes,
 )
+
+
+def recorded_sources(anatomy):
+    return scoped_sources(json.loads((ROOT / "data/sources.json").read_text()), anatomy)
 
 
 def test_dice_counts_overlap_against_both_sizes():
@@ -72,6 +77,31 @@ def test_a_structure_learning_does_not_define_is_refused():
     labels["pallidum"] = {"left": 13, "right": 52}
     with pytest.raises(ValueError, match="learning does not define"):
         segmentation_agreement(config, nextbrain.load(config))
+
+
+@pytest.mark.parametrize("anatomy", ["cdmd", "mni152"])
+def test_the_published_supersynth_qc_is_the_recorded_one(anatomy):
+    config = read_config(anatomy)
+    report = supersynth_qc(config, recorded_sources(anatomy))
+    assert len(report["predicted_dice"]) == 8
+    published = json.loads((config["output_directory"] / "validation.json").read_text())
+    assert published["supersynth_qc"] == report
+
+
+def test_a_predicted_dice_below_the_floor_fails_validation():
+    config = read_config("cdmd")
+    # CDMD's grey matter scores 0.758; every other class 0.835 or more.
+    config["validation"]["supersynth_qc"]["minimum_predicted_dice"] = 0.76
+    with pytest.raises(ValueError, match=r"below 0.76: \{'general grey matter'"):
+        supersynth_qc(config, recorded_sources("cdmd"))
+
+
+def test_a_segmentation_with_no_recorded_qc_is_refused():
+    provenance = recorded_sources("cdmd")
+    for source in provenance["sources"]:
+        source.pop("supersynth_qc", None)
+    with pytest.raises(ValueError, match="records no SuperSynth QC"):
+        supersynth_qc(read_config("cdmd"), provenance)
 
 
 @pytest.mark.parametrize(

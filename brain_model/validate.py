@@ -50,6 +50,7 @@ from .validate_placement import validate_placements
 from .validate_segmentation import (
     cerebellar_agreement,
     segmentation_agreement,
+    supersynth_qc,
     surface_holes,
 )
 from .validate_transforms import validate_transforms
@@ -1114,6 +1115,12 @@ def main():
         **(
             {"segmentation_agreement": segmentation_agreement(config, nextbrain_source)}
             if nextbrain.is_declared(config)
+            else {}
+        ),
+        **(
+            {"supersynth_qc": supersynth_qc(config, provenance)}
+            if nextbrain.is_declared(config)
+            and config[nextbrain.ATLAS_ID]["procedure"] == nextbrain.SUBJECT_SEGMENTATION
             else {}
         ),
         **(
