@@ -6,6 +6,7 @@ import { flushSync } from 'svelte';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { cdp, page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
+import { en as visualFieldEn } from '../../lib/core/i18n/areas/visualFieldPanel.ts';
 import { loadTemplateCopy, t } from '../../lib/core/i18n/index.ts';
 import { currentItem } from '../../lib/core/workspace.ts';
 import { expectAxeClean, withMedia } from '../../lib/ui/a11y-test-support.ts';
@@ -1406,8 +1407,7 @@ describe('the visual-field map', () => {
     const where = handle().getAttribute('aria-valuetext')!;
     const live = [...document.querySelectorAll('[aria-live]')].map((node) => node.textContent);
     expect(live.filter((text) => text!.includes(where))).toEqual([]);
-    const copy = t('en', 'visualField');
-    for (const name of [copy.dataset, copy.method]) {
+    for (const name of [visualFieldEn.dataset, visualFieldEn.method]) {
       const link = page.getByRole('link', { name: `${name} ${t('en', 'link').newTab}` });
       expect(link.element().getAttribute('target')).toBe('_blank');
       expect(link.element().querySelector('svg[aria-hidden="true"]')).not.toBeNull();

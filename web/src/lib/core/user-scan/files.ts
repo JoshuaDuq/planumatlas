@@ -1,5 +1,5 @@
 // The reader's anatomy as the files a published anatomy is served as, built in memory.
-import type { Region } from '../../types/index.ts';
+import type { CoordinateSpaces, Region } from '../../types/index.ts';
 import { SCAN_ANATOMY } from '../assets/local-anatomy.ts';
 import {
   GRID,
@@ -11,10 +11,40 @@ import {
   type ScanAtlas,
   type ScanMesh,
 } from './anatomy.ts';
+import { BODY_STRIP } from './fsaverage/read.ts';
 import { writeGlb } from './glb.ts';
+import {
+  LANGUAGE_VOLUME,
+  NETWORKS_17_FILE,
+  bodyField,
+  languageField,
+  networks17Field,
+} from './group-maps.ts';
 import { boxOf, labelBoxes, SMOOTHING } from './mesh.ts';
 import { ASEG_LABELS, DESIKAN_LABELS, asegSide, isCortex, regionId } from './mindsnap.ts';
-import { fitOutsideTested, STATISTICS_FILE, type ScanStatistics } from './statistics.ts';
+import {
+  fitOutsideTested,
+  STATISTICS_FILE,
+  unparcelledShare,
+  VERTEX_SULC_FILE,
+  VERTEX_THICKNESS_FILE,
+  vertexLabelsFile,
+  type ScanStatistics,
+} from './statistics.ts';
+import { scanTables, type Companion, type GroupTables } from './tables.ts';
+import { THICKNESS_ENCODING } from './thickness.ts';
+
+/** The scan's own space: scanner RAS millimetres of the file or folder the brain was made from. */
+export const SCANNER_SPACE = 'scanner';
+
+/** Each parcel vertex's vertex of its hemisphere's surfaces: little-endian uint32, mesh by mesh. */
+export const nativeVerticesFile = (atlas: string): string => `cortex-${atlas}.vertices`;
+
+/** A coordinate's sphere, as on the published anatomies. */
+const COORDINATE_RADIUS_MM = 5;
+
+/** How far past the labelled voxels a map is read for the cut faces, as a published field's margin. */
+const SPACE_MARGIN_MM = 4;
 
 /** CDMD's MRI window, which the scan's bytes are scaled to (`WHITE_MATTER_BYTE`). */
 const MRI_DISPLAY = {
@@ -26,18 +56,13 @@ const MRI_DISPLAY = {
 
 type Json = Record<string, unknown>;
 
-/** A published companion: its manifest entry and its file's contents. */
-export interface Companion<T = Json> {
-  entry: Json;
-  data: T;
-}
-
 interface Domains extends Json {
   regions: Record<string, unknown>;
   region_atlases: string[];
   atlas_regions: Record<string, Record<string, unknown>>;
   share_atlases: string[];
   share_regions: Record<string, Record<string, unknown>>;
+  lesion_checks: Record<string, (Json & { mappings: { region: string }[] })[]>;
 }
 
 interface Disorders extends Json {
@@ -50,15 +75,22 @@ export interface ScanSources {
   codes: Uint16Array;
   /** The scan's bytes on the same grid. */
   t1: Uint8Array;
+  /** That grid's voxels to scanner RAS, mm: the matrix of the labels' file. */
+  voxelToWorld: readonly (readonly number[])[];
   anatomy: ScanAnatomy;
-  /** The open anatomy's appearance; its field ranges are dropped, the scan's fields being raw. */
+  /** The open anatomy's appearance; its field ranges are dropped, the scan's fields being raw but for its own sulcal depth. */
   appearance: Json;
   domains: Companion<Domains>;
   disorders: Companion<Disorders>;
+  /** The default anatomy's other group tables (tables.ts). */
+  tables: GroupTables;
   /** What segmented it, for the provenance panel. */
   segmentation: string;
-  /** The Statistics sheet's record, asked for once every file but the manifest is written. */
-  statistics: () => ScanStatistics;
+  /**
+   * The Statistics sheet's record without the thickness, which the anatomy holds; asked for once
+   * every file but the manifest is written.
+   */
+  statistics: () => Omit<ScanStatistics, 'thickness' | 'unparcelled'>;
 }
 
 const pick = (object: object, keys: Iterable<string>) => {
@@ -68,7 +100,9 @@ const pick = (object: object, keys: Iterable<string>) => {
 
 /**
  * The domain partition on the scan's regions and atlases: scores and shares of the regions it draws.
- * Teaching units have no region here.
+ * Teaching units have no region here. A lesion check that names a region the scan lacks is left
+ * out, as its deficit association is (clinical/catalog.ts), and counted in
+ * `lesion_checks_elsewhere`.
  */
 export function scanDomains(
   published: Domains,
@@ -79,6 +113,14 @@ export function scanDomains(
   const shareAtlases = published.share_atlases.filter((atlas) => atlases.includes(atlas));
   const narrowed = (tables: Domains['atlas_regions'], ids: string[]) =>
     Object.fromEntries(ids.map((atlas) => [atlas, pick(tables[atlas] ?? {}, regions)]));
+  const checks = Object.entries(published.lesion_checks).map(
+    ([domain, all]) =>
+      [
+        domain,
+        all,
+        all.filter(({ mappings }) => mappings.every(({ region }) => regions.has(region))),
+      ] as const,
+  );
   return {
     ...published,
     units: {},
@@ -87,6 +129,12 @@ export function scanDomains(
     atlas_regions: narrowed(published.atlas_regions, regionAtlases),
     share_atlases: shareAtlases,
     share_regions: narrowed(published.share_regions, shareAtlases),
+    lesion_checks: Object.fromEntries(checks.map(([domain, , kept]) => [domain, kept])),
+    lesion_checks_elsewhere: Object.fromEntries(
+      checks
+        .map(([domain, all, kept]) => [domain, all.length - kept.length] as const)
+        .filter(([, count]) => count > 0),
+    ),
   };
 }
 
@@ -138,6 +186,8 @@ async function volumeFile(
         r < 3 ? [row[0], row[1], row[2], translation[r]] : [...row],
       ),
       voxel_spacing_mm: [1, 1, 1],
+      source_shape: GRID,
+      crop_corner_voxel: corner,
     },
   };
 }
@@ -238,10 +288,85 @@ function atlasCut(
   return { labels, cut };
 }
 
+/** A byte per vertex of an atlas's cortex, its meshes' bytes in their order, as the published fields are. */
+const vertexCount = (meshes: readonly ScanMesh[]) =>
+  meshes.reduce((sum, mesh) => sum + mesh.positions.length / 3, 0);
+
+function vertexField(
+  meshes: readonly ScanMesh[],
+  bytesOf: (mesh: ScanMesh) => Uint8Array | undefined,
+  what: string,
+): ArrayBuffer {
+  const field = new Uint8Array(vertexCount(meshes));
+  let at = 0;
+  for (const mesh of meshes) {
+    const bytes = bytesOf(mesh);
+    if (bytes?.length !== mesh.positions.length / 3)
+      throw new Error(`${mesh.region.id} has no ${what} at each vertex`);
+    field.set(bytes, at);
+    at += bytes.length;
+  }
+  return field.buffer;
+}
+
 const glbRegion = (region: Region) => ({
   ...pick(region, ['id', 'label', 'source_name', 'atlas', 'hemisphere', 'source_label_id', 'kind']),
   region_id: region.id,
 });
+
+/**
+ * The scan's own space, which Overlay and Coordinate read with no registration. The conformed grid
+ * keeps the scanner's axes, so scanner RAS is surface RAS moved by the grid centre's place on the
+ * scan (FreeSurfer's c_ras).
+ */
+function scannerSpaces(
+  voxelToWorld: ScanSources['voxelToWorld'],
+  { corner, shape }: Pick<ReturnType<typeof cropTo>, 'corner' | 'shape'>,
+): CoordinateSpaces {
+  const axes = [0, 1, 2] as const;
+  if (
+    !axes.every((r) =>
+      axes.every((c) => Math.abs(voxelToWorld[r]![c]! - VOXEL_TO_SURFACE[r][c]!) <= 1e-4),
+    )
+  ) {
+    throw new Error('The scan’s grid does not keep the scanner’s axes');
+  }
+  const centre = axes.map((r) => voxelToWorld[r]![3]! - VOXEL_TO_SURFACE[r][3]);
+  const ends = [corner, corner.map((low, a) => low + shape[a]! - 1)].map(([i, j, k]) =>
+    surfaceRas(i!, j!, k!),
+  );
+  const bound = (edge: (...values: number[]) => number, margin: number) =>
+    axes.map((a) => edge(ends[0]![a]!, ends[1]![a]!) + margin) as [number, number, number];
+  return {
+    label: 'Coordinates in this scan’s space',
+    radius_mm: COORDINATE_RADIUS_MM,
+    spaces: [
+      {
+        id: SCANNER_SPACE,
+        label: 'This scan’s space',
+        description: 'Scanner RAS millimetres of the file or folder this brain was made from',
+        citation: '',
+        doi: '',
+        license: '',
+        copyright: '',
+        native: {
+          scale: 1,
+          template_to_surface_ras_mm: [
+            [1, 0, 0, -centre[0]!],
+            [0, 1, 0, -centre[1]!],
+            [0, 0, 1, -centre[2]!],
+            [0, 0, 0, 1],
+          ],
+          bounds_ras_mm: [bound(Math.min, -SPACE_MARGIN_MM), bound(Math.max, SPACE_MARGIN_MM)],
+          scanner: true,
+        },
+      },
+    ],
+    unstated: { reads_as: SCANNER_SPACE, alternatives: [] },
+    method:
+      'A file’s header places each voxel in scanner RAS millimetres. The conformed grid of this scan keeps the scanner’s axes, so a scanner point is moved by the grid centre’s place on the scan (c_ras) onto surface RAS, with no registration. A map is read trilinearly: each cortex vertex takes the mean of 10 samples from its pial to its white position, and cut faces read the map resampled at 1 mm',
+  };
+}
 
 /** Every file of the reader's anatomy by name, its manifest among them. */
 export async function scanFiles(sources: ScanSources): Promise<Map<string, ArrayBuffer>> {
@@ -303,6 +428,8 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
     json({
       schema_version: 1,
       coordinate_system: 'FreeSurfer surface RAS (tkregister), millimeters',
+      // Where the conformed grid lies on the reader's scan: what the export places its files by.
+      grid_to_scanner_ras_mm: sources.voxelToWorld,
       mri: mri.record,
       segmentation: segmentation.record,
       labels: Object.fromEntries(
@@ -330,12 +457,139 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
     }),
   );
   const atlasIds = anatomy.atlases.map(({ entry }) => entry.id);
-  files.set('neuropsych-domains.json', json(scanDomains(sources.domains.data, drawn, atlasIds)));
+  const domains = scanDomains(sources.domains.data, drawn, atlasIds);
+  files.set('neuropsych-domains.json', json(domains));
+  const tables = scanTables(
+    sources.tables,
+    new Map(regions.map((region) => [region.id, region])),
+    domains,
+    Boolean(anatomy.networks),
+  );
+  for (const { entry, data } of Object.values(tables)) files.set(entry.file, json(data));
   files.set('disorder-effects.json', json(scanDisorders(sources.disorders.data, drawn)));
 
   const { field_ranges: _ranges, ...appearance } = sources.appearance;
   const structures = anatomy.structures.length;
-  const statistics = sources.statistics();
+  const millimetres = (value: number) => +value.toFixed(3);
+  const subject = sources.statistics().cortex === 'subject';
+  const measured = sources.statistics();
+  const statistics: ScanStatistics = {
+    ...measured,
+    // A subject's Desikan-Killiany is its own annotation; a scan's is fsaverage's once registered.
+    unparcelled:
+      subject && measured.surfaces
+        ? unparcelledShare(regions, measured.surfaces)
+        : (anatomy.unparcelled ?? null),
+    thickness: anatomy.thickness
+      ? {
+          hemispheres: {
+            left: millimetres(anatomy.thickness.hemispheres.left.mean_mm),
+            right: millimetres(anatomy.thickness.hemispheres.right.mean_mm),
+          },
+          regions: Object.fromEntries<[number, number]>(
+            anatomy.atlases.flatMap(({ meshes }) =>
+              meshes.flatMap(({ region, thickness }) =>
+                thickness?.region
+                  ? [
+                      [
+                        region.id,
+                        [millimetres(thickness.region[0]), millimetres(thickness.region[1])],
+                      ],
+                    ]
+                  : [],
+              ),
+            ),
+          ),
+        }
+      : null,
+  };
+  if (anatomy.sulc) {
+    // Per vertex of the surfaces, for the export (export.ts).
+    const { left, right } = anatomy.sulc.fields;
+    const sulc = new Float32Array(left.length + right.length);
+    sulc.set(left);
+    sulc.set(right, left.length);
+    files.set(VERTEX_SULC_FILE, sulc.buffer);
+  }
+  if (anatomy.thickness) {
+    files.set('cortical-thickness.json', json({ regions: statistics.thickness!.regions }));
+    for (const { entry, meshes } of anatomy.atlases) {
+      files.set(
+        `thickness-${entry.id}.field`,
+        vertexField(meshes, ({ thickness }) => thickness?.bytes, 'thickness'),
+      );
+    }
+    // Per vertex of the fitted surfaces, for the export (export.ts).
+    const { left, right } = anatomy.thickness.fields;
+    const thickness = new Float32Array(left.length + right.length);
+    thickness.set(left);
+    thickness.set(right, left.length);
+    files.set(VERTEX_THICKNESS_FILE, thickness.buffer);
+    for (const { entry, vertexLabels } of anatomy.atlases) {
+      if (!vertexLabels) throw new Error(`${entry.id} has no vertex labels on a fitted cortex`);
+      const labels = new Int16Array(vertexLabels.left.length + vertexLabels.right.length);
+      labels.set(vertexLabels.left);
+      labels.set(vertexLabels.right, vertexLabels.left.length);
+      files.set(vertexLabelsFile(entry.id), labels.buffer);
+    }
+    for (const { entry, meshes } of anatomy.atlases) {
+      const vertices = new Uint32Array(vertexCount(meshes));
+      let at = 0;
+      for (const { region, native, positions } of meshes) {
+        if (native?.length !== positions.length / 3)
+          throw new Error(`${region.id} has no surface vertex at each vertex`);
+        vertices.set(native, at);
+        at += native.length;
+      }
+      files.set(nativeVerticesFile(entry.id), vertices.buffer);
+    }
+  }
+  const fieldFiles = (name: (atlas: string) => string) =>
+    Object.fromEntries(
+      anatomy.atlases.map(({ entry, meshes }) => [
+        entry.id,
+        { file: name(entry.id), vertex_count: vertexCount(meshes) },
+      ]),
+    );
+  let languageVolume;
+  if (anatomy.maps) {
+    for (const { entry, meshes } of anatomy.atlases) {
+      files.set(
+        networks17Field(entry.id),
+        vertexField(meshes, ({ maps }) => maps?.networks17, 'Yeo 17-network'),
+      );
+      files.set(
+        languageField(entry.id),
+        vertexField(meshes, ({ maps }) => maps?.language, 'language value'),
+      );
+      files.set(
+        bodyField(entry.id),
+        vertexField(meshes, ({ maps }) => maps?.body, 'body-map code'),
+      );
+    }
+    files.set(
+      NETWORKS_17_FILE,
+      json({
+        regions: Object.fromEntries(
+          anatomy.atlases.flatMap(({ meshes }) =>
+            meshes.flatMap(({ region, maps }) =>
+              maps?.counts17.length ? [[region.id, maps.counts17]] : [],
+            ),
+          ),
+        ),
+      }),
+    );
+    const { voxels, values } = anatomy.maps.language.ribbon;
+    const grid = new Uint8Array(codes.length);
+    voxels.forEach((voxel, n) => (grid[voxel] = values[n]!));
+    languageVolume = await volumeFile(
+      LANGUAGE_VOLUME,
+      cropped.take(grid),
+      cropped.shape,
+      cropped.corner,
+    );
+    files.set(LANGUAGE_VOLUME, languageVolume.compressed);
+  }
   files.set(
     'manifest.json',
     json({
@@ -344,7 +598,7 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
         id: SCAN_ANATOMY,
         subject: 'your-scan',
         display_name: 'Your scan',
-        label: 'Your scan, segmented in this browser',
+        label: 'Your scan, processed in this browser',
         individual: true,
         reconstruction: sources.segmentation,
       },
@@ -361,11 +615,19 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
           [0, 0, 0, 1],
         ],
       },
-      appearance,
+      appearance: anatomy.sulc
+        ? { ...appearance, field_ranges: { _SULC: anatomy.sulc.range_mm } }
+        : appearance,
       atlases: anatomy.atlases.map(({ entry, meshes }) => ({
         ...entry,
         file: `cortex-${entry.id}.glb`,
         region_count: meshes.filter(({ region }) => region.kind === 'cortex').length,
+        ...(anatomy.thickness && {
+          native_vertices: {
+            file: nativeVerticesFile(entry.id),
+            vertex_count: vertexCount(meshes),
+          },
+        }),
       })),
       detail_levels: [
         {
@@ -387,9 +649,11 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
       regions,
       solid_envelopes: {
         file: 'tissue-envelopes.glb',
-        source: statistics.surfaces
-          ? 'TopoFit’s pial and white surfaces of each hemisphere'
-          : 'Marching cubes of each hemisphere’s labels with and without its cortex, smoothed as the structures are',
+        source: subject
+          ? 'FreeSurfer’s pial and white surfaces of each hemisphere, read from the subject’s folder'
+          : statistics.surfaces
+            ? 'TopoFit’s pial and white surfaces of each hemisphere'
+            : 'Marching cubes of each hemisphere’s labels with and without its cortex, smoothed as the structures are',
       },
       volumes: { file: 'volumes.json' },
       tissues: { file: 'tissue-labels.json' },
@@ -400,8 +664,68 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
         surface: true,
       })),
       ...(anatomy.networks && { networks: anatomy.networks }),
+      ...(anatomy.maps && {
+        networks_17: {
+          ...anatomy.maps.networks17.entry,
+          method:
+            'Each vertex takes the Yeo 17-network of the Schaefer2018 parcel it carries, read through the pairing of the parcellation’s 7- and 17-network orders on fsaverage; never interpolated',
+          composition:
+            'Counts of a cortical parcel’s assigned vertices per network. Unassigned vertices are left out; these are not surface areas.',
+          file: NETWORKS_17_FILE,
+          files: fieldFiles(networks17Field),
+          encoding: { unassigned: 0 },
+          assigned_vertices: anatomy.maps.networks17.assigned,
+        },
+        language_network: {
+          ...anatomy.maps.language.entry,
+          method:
+            'Each cortex vertex takes the LanA value of its nearest fsaverage vertex on its registered sphere; the medial wall, which Desikan-Killiany leaves unlabelled, is 0. On the linked MRI each cortex voxel takes the value of its nearest pial or white vertex. Areas are on the mid-thickness surface, and the left share is the left hemisphere’s part of the value summed over cortex area. The checks a published anatomy’s map must pass are not run on a scan',
+          files: fieldFiles(languageField),
+          hemispheres: anatomy.maps.language.hemispheres,
+          left_share: anatomy.maps.language.left_share,
+          validation: {},
+          volume: languageVolume!.record,
+        },
+        body_map: {
+          ...anatomy.maps.body.entry,
+          method: `Each group map is read at every fsaverage vertex’s MNI152 coordinate from registration fusion (RF-ANTs), linearly interpolated, and each vertex of this scan takes its nearest fsaverage vertex on its registered sphere. On the central strip, the cortex vertices Destrieux labels ${BODY_STRIP.slice(0, -1).join(', ')} or ${BODY_STRIP.at(-1)}, a vertex takes the movement whose z is largest among the opposite foot, the opposite hand and the tongue, where that z reaches ${anatomy.maps.body.entry.floor.z} (Cohen’s d ${anatomy.maps.body.entry.floor.d} over ${anatomy.maps.body.entry.people} people); every other vertex is 0. Areas are on the mid-thickness surface. The criteria a published anatomy’s map must pass are not run on a scan`,
+          files: fieldFiles(bodyField),
+          hemispheres: anatomy.maps.body.hemispheres,
+          validation: {},
+        },
+      }),
       neuropsych_domains: { ...sources.domains.entry, file: 'neuropsych-domains.json' },
       disorder_effects: { ...sources.disorders.entry, file: 'disorder-effects.json' },
+      ...Object.fromEntries(Object.entries(tables).map(([key, { entry }]) => [key, entry])),
+      ...(anatomy.thickness && {
+        cortical_thickness: {
+          label: 'Cortical thickness',
+          ...(subject
+            ? {
+                source: 'FreeSurfer’s thickness of this subject (surf/?h.thickness)',
+                method:
+                  'FreeSurfer’s thickness at each vertex, as recon-all wrote it; a vertex it gives none is unmeasured. Each region’s mean and standard deviation are over its measured vertices',
+              }
+            : {
+                source: 'TopoFit’s white and pial surfaces of this scan',
+                method:
+                  'At each vertex, the mean of the distance from its white position to the nearest pial vertex and from its pial position to the nearest white vertex, FreeSurfer’s measure taken between vertices; a vertex with no cortical label between the surfaces is unmeasured. Each region’s mean and standard deviation are over its measured vertices',
+              }),
+          file: 'cortical-thickness.json',
+          files: fieldFiles((atlas) => `thickness-${atlas}.field`),
+          encoding: THICKNESS_ENCODING,
+          display_range_mm: anatomy.thickness.display_range_mm,
+          measured_vertices: {
+            left: anatomy.thickness.hemispheres.left.vertices,
+            right: anatomy.thickness.hemispheres.right.vertices,
+          },
+          validation: {},
+        },
+      }),
+      // Read between the pial and white surfaces, which only a fitted cortex has vertex for vertex.
+      ...(anatomy.thickness && {
+        coordinate_spaces: scannerSpaces(sources.voxelToWorld, cropped),
+      }),
       scan_statistics: {
         file: STATISTICS_FILE,
         outside_tested:

@@ -703,6 +703,7 @@
   ],
   "network17Note": "Un second regroupement des mêmes données, et non une subdivision des 7 réseaux.",
   "thicknessNote": "Mesurée sur cet examen par FreeSurfer. Le cortex très myélinisé, comme le cortex moteur primaire, y paraît plus mince qu’au microscope.",
+  "thicknessFittedNote": "Mesurée entre les surfaces blanche et piale que TopoFit a ajustées à cet examen. Le cortex très myélinisé, comme le cortex moteur primaire, y paraît plus mince qu’au microscope.",
   "sulcNote": "Profondeur selon FreeSurfer<NNBSP>: le déplacement de chaque point quand la surface est gonflée, vers l’extérieur dans les sillons (rouge), vers l’intérieur sur les crêtes des gyrus (bleu), autour de la moyenne de l’hémisphère.",
   "highlightKey": {
    "title": "Vos surlignages",
@@ -912,7 +913,7 @@
    "[\"Alpha\",false] → \"Alpha · gabarit de référence moyenné\"",
    "[\"\",true] → \" · reconstruction IRM d’un individu\""
   ],
-  "scanColophon": "segmentée dans ce navigateur<NNBSP>; pas pour le diagnostic",
+  "scanColophon": "traitée dans ce navigateur<NNBSP>; pas pour le diagnostic",
   "statementAlone": "Pas une anatomie clinique",
   "visibleRegions": [
    "[0] → \"0 régions visibles\"",
@@ -2776,97 +2777,11 @@
   "guided": "Parcours guidés",
   "maps": "Cartes",
   "name": "Carte du champ visuel",
-  "mapHidden": "La vue de la carte n’est pas affichée.",
-  "returnToMap": "Revenir à la vue de la carte",
   "summary": "Champ visuel ↔ V1, V2, V3, prédits",
   "mapCount": [
    "[\"Alpha\"] → \"Alpha carte\"",
    "[\"\"] → \" carte\""
-  ],
-  "intro": "Déplacez le point dans le champ visuel pour voir le cortex prédit pour le représenter. Cliquez sur V1, V2 ou V3 sur le cerveau pour voir à quelle partie du champ il répondrait.",
-  "disc": "Champ visuel, fixation au centre, excentricité en échelle logarithmique",
-  "dot": "Point",
-  "dotRole": "curseur à deux dimensions",
-  "dotKeys": "Les flèches déplacent le point<NNBSP>; avec Maj, plus loin.",
-  "size": "Rayon du point",
-  "ring": [
-   "[\"Alpha\"] → \"throws value.toFixed is not a function\"",
-   "[\"\"] → \"throws value.toFixed is not a function\""
-  ],
-  "measuredRing": [
-   "[\"Alpha\"] → \"throws value.toFixed is not a function\"",
-   "[\"\"] → \"throws value.toFixed is not a function\""
-  ],
-  "place": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"throws value.toFixed is not a function\"",
-   "[\"\",\"Alpha\",\"\"] → \"throws value.toFixed is not a function\""
-  ],
-  "radius": [
-   "[\"Alpha\"] → \"throws value.toFixed is not a function\"",
-   "[\"\"] → \"throws value.toFixed is not a function\""
-  ],
-  "hemisphere": [
-   "[\"Alpha\"] → \"Représenté dans l’hémisphère droit.\"",
-   "[\"\"] → \"Sur le méridien vertical<NNBSP>: les deux hémisphères le représentent.\""
-  ],
-  "territory": "Territoire prédit",
-  "territoryNote": "Cortex dont le centre prédit du champ récepteur se trouve dans le point, mesuré sur la surface médiane du cortex.",
-  "territoryArea": [
-   "[\"Alpha\"] → \"NaN<NNBSP>mm²\"",
-   "[\"\"] → \"throws value.toFixed is not a function\""
-  ],
-  "sideHeading": [
-   "[\"Alpha\"] → \"Droit\"",
-   "[\"\"] → \"Droit\""
-  ],
-  "noTerritory": "Aucun centre prédit ne se trouve dans le point<NNBSP>; agrandissez-le.",
-  "extrapolated": [
-   "[\"Alpha\"] → \"throws value.toFixed is not a function\"",
-   "[\"\"] → \"throws value.toFixed is not a function\""
-  ],
-  "pair": "Les deux hémisphères sont vus depuis la ligne médiane, le droit tourné pour se tenir à côté du gauche, pôles occipitaux réunis<NNBSP>: chaque moitié du champ est dessinée de son côté de la scène, la fixation au milieu.",
-  "legendResponse": [
-   "[\"Alpha\"] → \"Réponse prédite, de Alpha (rouge) à 100<NNBSP>% (jaune) de la réponse au point centré sur le champ récepteur\"",
-   "[\"\"] → \"Réponse prédite, de  (rouge) à 100<NNBSP>% (jaune) de la réponse au point centré sur le champ récepteur\""
-  ],
-  "legendLine": [
-   "[\"Alpha\"] → \"throws value.toFixed is not a function\"",
-   "[\"\"] → \"throws value.toFixed is not a function\""
-  ],
-  "legendAreas": "V1, V2, V3, du plus clair au plus sombre",
-  "reading": "Cortex cliqué",
-  "readingValue": [
-   "[\"Alpha\",\"\",\"Alpha\",\"\"] → \"throws value.toFixed is not a function\"",
-   "[\"\",\"Alpha\",\"\",\"Alpha\"] → \"throws value.toFixed is not a function\""
-  ],
-  "readingNone": "Ce point est hors de V1–V3 et de toute aire visuelle nommée.",
-  "readingArea": [
-   "[\"Alpha\",\"\"] → \"Alpha droit<NNBSP>: le gabarit ne prédit ici aucune position dans le champ visuel.\"",
-   "[\"\",\"Alpha\"] → \" droit<NNBSP>: le gabarit ne prédit ici aucune position dans le champ visuel.\""
-  ],
-  "readingNamed": [
-   "[\"Alpha\"] → \" Aire nommée<NNBSP>: Alpha.\"",
-   "[\"\"] → \" Aire nommée<NNBSP>: .\""
-  ],
-  "clickHint": "Cliquez sur V1, V2 ou V3 sur le cerveau pour le lire<NNBSP>; ailleurs, un clic nomme l’aire visuelle.",
-  "loading": "Chargement des territoires…",
-  "loadFailed": "Les territoires n’ont pas pu être chargés.",
-  "provenance": "Prédit à partir des plissements de ce cerveau par le gabarit de Benson (v4.0), ajusté sur la moyenne de 181 participants du HCP. Aucune rétinotopie n’a été mesurée dans ce cerveau, et la taille de V1 varie d’environ un facteur trois d’une personne à l’autre.",
-  "agreement": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"throws hcp.toFixed is not a function\"",
-   "[\"\",\"Alpha\",\"\"] → \"throws hcp.toFixed is not a function\""
-  ],
-  "nameAreas": "Nommer les aires visuelles",
-  "areasNote": "Délimite et nomme les 25 aires d’un atlas de probabilité maximale établi chez 53 personnes (Wang et al. 2015). Il nomme seulement le cortex<NNBSP>: aucune position dans le champ visuel n’est prédite au-delà de V3, et les petites aires varient le plus d’une personne à l’autre.",
-  "areasAgreement": [
-   "[\"Alpha\",\"\",\"Alpha\",\"\"] → \"throws value.toFixed is not a function\"",
-   "[\"\",\"Alpha\",\"\",\"Alpha\"] → \"throws value.toFixed is not a function\""
-  ],
-  "legendOutlines": "Limites des aires visuelles nommées",
-  "sources": "Sources",
-  "dataset": "Rétinotopie 7T du HCP (Benson et al. 2018)",
-  "method": "Méthode du gabarit (Benson et al. 2014)",
-  "areasSource": "Aires visuelles (Wang et al. 2015)"
+  ]
  },
  "bodyMap": {
   "name": "Carte du corps",
@@ -3057,15 +2972,15 @@
   ],
   "coordinateCaveat": "Un emplacement sur un cerveau moyen<NNBSP>: ni le pic propre de quelqu’un, ni ce qu’un cerveau fait à cet endroit.",
   "deficitsElsewhere": [
-   "[0] → \"0 autres profil cartographie des structures que ce gabarit n’a pas, et ne est que sur CDMD sub_013.\"",
-   "[1] → \"1 autres profil cartographie des structures que ce gabarit n’a pas, et ne est que sur CDMD sub_013.\"",
+   "[0] → \"0 autre profil cartographie des structures que ce gabarit n’a pas, et n’est que sur CDMD sub_013.\"",
+   "[1] → \"1 autre profil cartographie des structures que ce gabarit n’a pas, et n’est que sur CDMD sub_013.\"",
    "[2] → \"2 autres profils cartographient des structures que ce gabarit n’a pas, et ne sont que sur CDMD sub_013.\"",
    "[183] → \"183 autres profils cartographient des structures que ce gabarit n’a pas, et ne sont que sur CDMD sub_013.\"",
    "[12345] → \"12345 autres profils cartographient des structures que ce gabarit n’a pas, et ne sont que sur CDMD sub_013.\""
   ],
   "circuitsElsewhere": [
-   "[0] → \"0 autres parcours demande des structures que ce gabarit n’a pas, et ne est que sur CDMD sub_013.\"",
-   "[1] → \"1 autres parcours demande des structures que ce gabarit n’a pas, et ne est que sur CDMD sub_013.\"",
+   "[0] → \"0 autre parcours demande des structures que ce gabarit n’a pas, et n’est que sur CDMD sub_013.\"",
+   "[1] → \"1 autre parcours demande des structures que ce gabarit n’a pas, et n’est que sur CDMD sub_013.\"",
    "[2] → \"2 autres parcours demandent des structures que ce gabarit n’a pas, et ne sont que sur CDMD sub_013.\"",
    "[183] → \"183 autres parcours demandent des structures que ce gabarit n’a pas, et ne sont que sur CDMD sub_013.\"",
    "[12345] → \"12345 autres parcours demandent des structures que ce gabarit n’a pas, et ne sont que sur CDMD sub_013.\""
@@ -3422,6 +3337,94 @@
   "dataset": "Atlas LanA, version de surface (figshare)",
   "paper": "Lipkin et al. 2022, l’atlas LanA"
  },
+ "visualFieldPanel": {
+  "mapHidden": "La vue de la carte n’est pas affichée.",
+  "returnToMap": "Revenir à la vue de la carte",
+  "intro": "Déplacez le point dans le champ visuel pour voir le cortex prédit pour le représenter. Cliquez sur V1, V2 ou V3 sur le cerveau pour voir à quelle partie du champ il répondrait.",
+  "disc": "Champ visuel, fixation au centre, excentricité en échelle logarithmique",
+  "dot": "Point",
+  "dotRole": "curseur à deux dimensions",
+  "dotKeys": "Les flèches déplacent le point<NNBSP>; avec Maj, plus loin.",
+  "size": "Rayon du point",
+  "ring": [
+   "[\"Alpha\"] → \"throws value.toFixed is not a function\"",
+   "[\"\"] → \"throws value.toFixed is not a function\""
+  ],
+  "measuredRing": [
+   "[\"Alpha\"] → \"throws value.toFixed is not a function\"",
+   "[\"\"] → \"throws value.toFixed is not a function\""
+  ],
+  "place": [
+   "[\"Alpha\",\"\",\"Alpha\"] → \"throws value.toFixed is not a function\"",
+   "[\"\",\"Alpha\",\"\"] → \"throws value.toFixed is not a function\""
+  ],
+  "radius": [
+   "[\"Alpha\"] → \"throws value.toFixed is not a function\"",
+   "[\"\"] → \"throws value.toFixed is not a function\""
+  ],
+  "hemisphere": [
+   "[\"Alpha\"] → \"Représenté dans l’hémisphère droit.\"",
+   "[\"\"] → \"Sur le méridien vertical<NNBSP>: les deux hémisphères le représentent.\""
+  ],
+  "territory": "Territoire prédit",
+  "territoryNote": "Cortex dont le centre prédit du champ récepteur se trouve dans le point, mesuré sur la surface médiane du cortex.",
+  "territoryArea": [
+   "[\"Alpha\"] → \"NaN<NNBSP>mm²\"",
+   "[\"\"] → \"throws value.toFixed is not a function\""
+  ],
+  "sideHeading": [
+   "[\"Alpha\"] → \"Droit\"",
+   "[\"\"] → \"Droit\""
+  ],
+  "noTerritory": "Aucun centre prédit ne se trouve dans le point<NNBSP>; agrandissez-le.",
+  "extrapolated": [
+   "[\"Alpha\"] → \"throws value.toFixed is not a function\"",
+   "[\"\"] → \"throws value.toFixed is not a function\""
+  ],
+  "pair": "Les deux hémisphères sont vus depuis la ligne médiane, le droit tourné pour se tenir à côté du gauche, pôles occipitaux réunis<NNBSP>: chaque moitié du champ est dessinée de son côté de la scène, la fixation au milieu.",
+  "legendResponse": [
+   "[\"Alpha\"] → \"Réponse prédite, de Alpha (rouge) à 100<NNBSP>% (jaune) de la réponse au point centré sur le champ récepteur\"",
+   "[\"\"] → \"Réponse prédite, de  (rouge) à 100<NNBSP>% (jaune) de la réponse au point centré sur le champ récepteur\""
+  ],
+  "legendLine": [
+   "[\"Alpha\"] → \"throws value.toFixed is not a function\"",
+   "[\"\"] → \"throws value.toFixed is not a function\""
+  ],
+  "legendAreas": "V1, V2, V3, du plus clair au plus sombre",
+  "reading": "Cortex cliqué",
+  "readingValue": [
+   "[\"Alpha\",\"\",\"Alpha\",\"\"] → \"throws value.toFixed is not a function\"",
+   "[\"\",\"Alpha\",\"\",\"Alpha\"] → \"throws value.toFixed is not a function\""
+  ],
+  "readingNone": "Ce point est hors de V1–V3 et de toute aire visuelle nommée.",
+  "readingArea": [
+   "[\"Alpha\",\"\"] → \"Alpha droit<NNBSP>: le gabarit ne prédit ici aucune position dans le champ visuel.\"",
+   "[\"\",\"Alpha\"] → \" droit<NNBSP>: le gabarit ne prédit ici aucune position dans le champ visuel.\""
+  ],
+  "readingNamed": [
+   "[\"Alpha\"] → \" Aire nommée<NNBSP>: Alpha.\"",
+   "[\"\"] → \" Aire nommée<NNBSP>: .\""
+  ],
+  "clickHint": "Cliquez sur V1, V2 ou V3 sur le cerveau pour le lire<NNBSP>; ailleurs, un clic nomme l’aire visuelle.",
+  "loading": "Chargement des territoires…",
+  "loadFailed": "Les territoires n’ont pas pu être chargés.",
+  "provenance": "Prédit à partir des plissements de ce cerveau par le gabarit de Benson (v4.0), ajusté sur la moyenne de 181 participants du HCP. Aucune rétinotopie n’a été mesurée dans ce cerveau, et la taille de V1 varie d’environ un facteur trois d’une personne à l’autre.",
+  "agreement": [
+   "[\"Alpha\",\"\",\"Alpha\"] → \"throws hcp.toFixed is not a function\"",
+   "[\"\",\"Alpha\",\"\"] → \"throws hcp.toFixed is not a function\""
+  ],
+  "nameAreas": "Nommer les aires visuelles",
+  "areasNote": "Délimite et nomme les 25 aires d’un atlas de probabilité maximale établi chez 53 personnes (Wang et al. 2015). Il nomme seulement le cortex<NNBSP>: aucune position dans le champ visuel n’est prédite au-delà de V3, et les petites aires varient le plus d’une personne à l’autre.",
+  "areasAgreement": [
+   "[\"Alpha\",\"\",\"Alpha\",\"\"] → \"throws value.toFixed is not a function\"",
+   "[\"\",\"Alpha\",\"\",\"Alpha\"] → \"throws value.toFixed is not a function\""
+  ],
+  "legendOutlines": "Limites des aires visuelles nommées",
+  "sources": "Sources",
+  "dataset": "Rétinotopie 7T du HCP (Benson et al. 2018)",
+  "method": "Méthode du gabarit (Benson et al. 2014)",
+  "areasSource": "Aires visuelles (Wang et al. 2015)"
+ },
  "julichProbabilities": {
   "heading": "À la coordonnée elle-même",
   "section": "Probabilités Julich-Brain",
@@ -3455,6 +3458,25 @@
   "surfaces": "Surfaces corticales",
   "white": "Blanche",
   "pial": "Piale",
+  "meanThickness": "Épaisseur moyenne",
+  "thickness": "Épaisseur",
+  "shareOnSide": [
+   "[\"Alpha\",\"\"] → \"Alpha de la surface piale \"",
+   "[\"\",\"Alpha\"] → \" de la surface piale Alpha\""
+  ],
+  "disagreement": [
+   "[[\"a\",\"b\"]] → \"Aucune parcelle de Desikan-Killiany n’a été trouvée sur a et b. Sur un ajustement sain, cette part est la paroi médiale. Les surfaces ajustées et les étiquettes de MindSnap divergent, comme sur un fichier qui n’est pas une IRM pondérée en T1 d’une tête entière. Ne vous fiez pas aux aires.\"",
+   "[[\"one\"]] → \"Aucune parcelle de Desikan-Killiany n’a été trouvée sur one. Sur un ajustement sain, cette part est la paroi médiale. Les surfaces ajustées et les étiquettes de MindSnap divergent, comme sur un fichier qui n’est pas une IRM pondérée en T1 d’une tête entière. Ne vous fiez pas aux aires.\"",
+   "[[]] → \"Aucune parcelle de Desikan-Killiany n’a été trouvée sur . Sur un ajustement sain, cette part est la paroi médiale. Les surfaces ajustées et les étiquettes de MindSnap divergent, comme sur un fichier qui n’est pas une IRM pondérée en T1 d’une tête entière. Ne vous fiez pas aux aires.\""
+  ],
+  "weakContrast": [
+   "[\"Alpha\"] → \"La substance blanche est Alpha fois aussi claire que le cortex dans ce fichier, moins que sur une IRM pondérée en T1. La méthode a été conçue pour des IRM pondérées en T1. Ne vous fiez ni aux étiquettes ni aux mesures.\"",
+   "[\"\"] → \"La substance blanche est  fois aussi claire que le cortex dans ce fichier, moins que sur une IRM pondérée en T1. La méthode a été conçue pour des IRM pondérées en T1. Ne vous fiez ni aux étiquettes ni aux mesures.\""
+  ],
+  "coarseVoxels": [
+   "[\"Alpha\"] → \"Des voxels de plus de Alpha sont plus grossiers que les IRM sur lesquelles cette méthode a été vérifiée, si bien que ses volumes et ses aires sont moins sûrs.\"",
+   "[\"\"] → \"Des voxels de plus de  sont plus grossiers que les IRM sur lesquelles cette méthode a été vérifiée, si bien que ses volumes et ses aires sont moins sûrs.\""
+  ],
   "regions": [
    "[\"Alpha\",1] → \"Régions Alpha (1)\"",
    "[\"\",2] → \"Régions  (2)\"",
@@ -3466,6 +3488,17 @@
   "pialArea": "Aire piale",
   "downloadCsv": "Télécharger le CSV",
   "csvDownloaded": "Statistiques téléchargées en CSV",
+  "downloadFiles": [
+   "[\"Alpha\"] → \"Télécharger les étiquettes et les surfaces (ZIP)\"",
+   "[\"\"] → \"Télécharger les étiquettes (ZIP)\""
+  ],
+  "downloadAnnotations": "Télécharger les annotations des atlas (ZIP)",
+  "annotationsNote": "HCP-MMP, Julich-Brain et Schaefer sur les surfaces du sujet, en annotations FreeSurfer pour son dossier label.",
+  "filesDownloaded": "Fichiers téléchargés dans une archive ZIP",
+  "filesNote": [
+   "[\"Alpha\"] → \"Les étiquettes en volume NIfTI. Les surfaces blanche et piale, l’épaisseur et les atlas en fichiers FreeSurfer. Le tout placé sur votre IRM.\"",
+   "[\"\"] → \"Les étiquettes en volume NIfTI, placées sur votre IRM.\""
+  ],
   "fit": "Ajustement",
   "file": "Fichier",
   "input": "Entrée",
@@ -3477,7 +3510,9 @@
   "cortexValue": {
    "fitted": "Surfaces blanche et piale ajustées par TopoFit",
    "no-webgpu": "Maillé à partir des étiquettes<NNBSP>; ce navigateur n’a pas WebGPU",
-   "fit-failed": "Maillé à partir des étiquettes<NNBSP>; l’ajustement des surfaces n’a pas pu s’exécuter sur cet appareil"
+   "no-licence": "Maillé à partir des étiquettes<NNBSP>; aucune licence FreeSurfer n’était chargée",
+   "fit-failed": "Maillé à partir des étiquettes<NNBSP>; l’ajustement des surfaces n’a pas pu s’exécuter sur cet appareil",
+   "subject": "Surfaces blanche et piale de FreeSurfer, lues dans le dossier du sujet"
   },
   "time": "Durée",
   "stages": {
@@ -3494,29 +3529,49 @@
    "[\"\"] → \"IRM de test<NNBSP>: \""
   ],
   "agreement": "Concordance attendue",
-  "agreementLead": "Dice médian des régions de chaque atlas face à FreeSurfer 8.2 sur deux IRM de test, pas sur la vôtre<NNBSP>: AOMIC-PIOP1 sub-0022 et bert, l’exemple de FreeSurfer. Aucune n’a servi à mettre au point cette méthode. FastSurfer sur les mêmes IRM montre jusqu’où s’approche une seconde chaîne de type FreeSurfer.",
+  "agreementLead": "Dice médian des régions de chaque atlas face à FreeSurfer 8.2 sur deux IRM de test, pas sur la vôtre<NNBSP>: AOMIC-PIOP1 sub-0022 et bert, l’exemple de FreeSurfer. La longueur d’arête du maillage de recalage a été choisie sur elles. FastSurfer sur les mêmes IRM montre jusqu’où s’approche une seconde chaîne de type FreeSurfer.",
   "atlas": "Atlas",
   "testScansColumn": "IRM de test",
   "fastsurfer": "FastSurfer",
-  "belowFastsurfer": "Sous 90<NNBSP>% de FastSurfer sur une IRM de test",
-  "outsideTested": "Le recalage du cortex sort de l’intervalle des IRM de test. La concordance sur votre IRM peut être plus faible.",
-  "lowerAgreement": [
-   "[\"Alpha\",\"\"] → \"Sur une IRM de test, cet atlas est passé sous 90<NNBSP>% de la concordance de FastSurfer avec FreeSurfer (Dice médian Alpha, FastSurfer ). Ses frontières sur votre IRM sont moins sûres.\"",
-   "[\"\",\"Alpha\"] → \"Sur une IRM de test, cet atlas est passé sous 90<NNBSP>% de la concordance de FastSurfer avec FreeSurfer (Dice médian , FastSurfer Alpha). Ses frontières sur votre IRM sont moins sûres.\""
-  ]
+  "outsideTested": "Le recalage du cortex sort de l’intervalle des IRM de test. La concordance sur votre IRM peut être plus faible."
  },
  "scan": {
   "open": "Ouvrir votre IRM…",
   "openAnother": "Ouvrir une autre IRM…",
-  "openNote": "Une IRM pondérée en T1, en NIfTI ou en .mgz, segmentée sur cet appareil. Rien n’est envoyé.",
+  "openNote": "Une IRM pondérée en T1, en NIfTI, en .mgz ou en série DICOM, segmentée sur cet appareil, ou un dossier de sujet FreeSurfer. Rien n’est envoyé.",
   "processing": "Afficher le traitement…",
+  "atlasesFollow": "Destrieux, HCP-MMP, Julich-Brain et Schaefer suivent à la fin du recalage.",
+  "atlasesReady": "Destrieux, HCP-MMP, Julich-Brain et Schaefer sont recalés.",
+  "showAtlases": "Afficher les atlas",
+  "registrationFailed": "Le cortex n’a pas pu être recalé. Votre IRM garde Desikan-Killiany.",
+  "registerAgain": "Réessayer",
   "cancel": "Annuler le traitement",
   "cancelled": "Traitement annulé.",
   "statistics": "Statistiques…",
   "note": "Disparaît au rechargement de la page. Les liens ne la portent pas.",
+  "keptNote": "Conservée dans ce navigateur. Les liens ne la portent pas.",
+  "keep": "Conserver dans ce navigateur",
+  "keepNote": "Enregistre l’anatomie construite, pas le fichier de l’IRM. L’IRM s’ouvre ensuite après un rechargement.",
+  "keepReplaces": [
+   "[\"Alpha\"] → \"Remplace l’IRM conservée actuellement, Alpha.\"",
+   "[\"\"] → \"Remplace l’IRM conservée actuellement, .\""
+  ],
+  "keeping": "Enregistrement…",
+  "keepFailed": "Le navigateur n’a pas enregistré l’IRM.",
+  "remove": "Retirer de ce navigateur",
+  "keptSize": [
+   "[\"Alpha\"] → \"L’anatomie construite, NaN<NNBSP>Mo. Le fichier de l’IRM n’est pas conservé.\"",
+   "[\"\"] → \"L’anatomie construite, 0<NNBSP>Mo. Le fichier de l’IRM n’est pas conservé.\""
+  ],
+  "keptElsewhere": [
+   "[\"Alpha\",\"\"] → \"L’IRM Alpha est conservée dans ce navigateur, 0<NNBSP>Mo.\"",
+   "[\"\",\"Alpha\"] → \"L’IRM  est conservée dans ce navigateur, NaN<NNBSP>Mo.\""
+  ],
   "cortex": {
    "no-webgpu": "Son cortex est maillé à partir des étiquettes<NNBSP>: ce navigateur n’a pas WebGPU.",
-   "fit-failed": "Son cortex est maillé à partir des étiquettes<NNBSP>: l’ajustement des surfaces n’a pas pu s’exécuter sur cet appareil."
+   "no-licence": "Son cortex est maillé à partir des étiquettes<NNBSP>: aucune licence FreeSurfer n’était chargée.",
+   "fit-failed": "Son cortex est maillé à partir des étiquettes<NNBSP>: l’ajustement des surfaces n’a pas pu s’exécuter sur cet appareil.",
+   "subject": "Ses surfaces et ses étiquettes sont celles de FreeSurfer, lues dans le dossier du sujet."
   },
   "stages": {
    "reading": "Lecture de l’IRM…",
@@ -3535,33 +3590,93 @@
    "mgh": "Ce fichier n’est pas un volume MGH de FreeSurfer.",
    "mghGzip": "Ce fichier .mgz n’a pas pu être décompressé<NNBSP>; il est peut-être tronqué ou endommagé.",
    "mghType": "Le type de voxel de ce volume FreeSurfer n’est pas de ceux dont une IRM est lue. mri_convert -odt float l’enregistre en flottants 32 bits.",
-   "mghGrid": "Ce volume FreeSurfer n’indique aucune orientation (son goodRASFlag vaut 0)<NNBSP>: il ne peut pas être placé."
+   "mghGrid": "Ce volume FreeSurfer n’indique aucune orientation (son goodRASFlag vaut 0)<NNBSP>: il ne peut pas être placé.",
+   "dicomNone": "Aucune image DICOM n’a été trouvée, et ce n’est pas un volume NIfTI ou FreeSurfer.",
+   "dicom": "dcm2niix n’a pas pu convertir ces fichiers DICOM.",
+   "dicomVolumes": "Cette série se convertit en plusieurs volumes. Ouvrez une seule série 3D pondérée en T1.",
+   "subjects": "Ce dossier contient plusieurs sujets FreeSurfer. Choisissez le dossier d’un seul.",
+   "subjectFile": [
+    "[\"Alpha\"] → \"Ce sujet FreeSurfer n’a pas de Alpha. recon-all l’écrit avant de se terminer.\"",
+    "[\"\"] → \"Ce sujet FreeSurfer n’a pas de . recon-all l’écrit avant de se terminer.\""
+   ],
+   "subjectGrid": "Les volumes de ce sujet ne sont pas sur la grille conformée de FreeSurfer, 256³ voxels de 1 mm. Un sujet traité avec -hires n’est pas lu.",
+   "subject": "Les surfaces, l’épaisseur et les annotations de ce sujet ne décrivent pas les mêmes sommets."
   },
   "dialog": {
    "title": "Ouvrir votre IRM",
    "working": "Traitement de votre IRM",
    "lead": "Planum segmente une IRM pondérée en T1 dans ce navigateur et l’ouvre comme sujet.",
-   "drop": "Déposez un fichier ici, ou",
-   "dropping": "Déposez le fichier pour l’ouvrir",
+   "drop": "Déposez un fichier ou un dossier ici, ou",
+   "dropping": "Déposez le fichier ou le dossier pour l’ouvrir",
    "choose": "Choisir un fichier…",
-   "accepts": "Un volume 3D pondéré en T1<NNBSP>: NIfTI (.nii, .nii.gz) ou FreeSurfer (.mgz, .mgh)",
-   "privacy": "Reste sur cet appareil",
-   "privacyBody": "Le fichier est lu et traité dans ce navigateur. Rien n’est envoyé ni conservé. L’IRM disparaît au rechargement de la page, et les liens ne la portent pas.",
+   "chooseFolder": "Choisir un dossier…",
+   "accepts": "Un volume 3D pondéré en T1<NNBSP>: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) ou une série DICOM<NNBSP>; ou un dossier de sujet FreeSurfer",
+   "dicom": {
+    "files": [
+     "[\"Alpha\"] → \"Alpha fichiers\"",
+     "[\"\"] → \" fichier\""
+    ],
+    "listing": [
+     "[\"Alpha\"] → \"Lecture de Alpha fichiers…\"",
+     "[\"\"] → \"Lecture de  fichier…\""
+    ],
+    "choose": "Choisissez la série pondérée en T1",
+    "meta": [
+     "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha fichiers,  × Alpha\"",
+     "[\"\",\"Alpha\",\"\"] → \" fichier, Alpha × \""
+    ],
+    "open": "Ouvrir la série",
+    "back": "Choisir d’autres fichiers",
+    "converting": [
+     "[\"Alpha\"] → \"Conversion de Alpha…\"",
+     "[\"\"] → \"Conversion de …\""
+    ],
+    "stop": "Annuler"
+   },
+   "privacy": "Reste sur cet appareil.",
+   "privacyBody": "L’IRM est lue et traitée dans ce navigateur. Elle n’est pas envoyée, et les liens ne la portent pas. Elle disparaît au rechargement de la page, sauf si vous la conservez dans ce navigateur une fois ouverte.",
    "result": "Ce qui s’ouvre",
-   "resultBody": [
-    "[\"Alpha\",\"\"] → \"Alpha régions corticales (Desikan-Killiany) et  structures sous-corticales, étiquetées par Brainchop MindSnap, avec le volume de chaque structure.\"",
-    "[\"\",\"Alpha\"] → \" régions corticales (Desikan-Killiany) et Alpha structures sous-corticales, étiquetées par Brainchop MindSnap, avec le volume de chaque structure.\""
-   ],
-   "device": "Ce navigateur",
+   "labels": {
+    "name": "Segmentation",
+    "body": [
+     "[\"Alpha\",\"\"] → \"Alpha régions corticales (Desikan-Killiany) et  structures sous-corticales, étiquetées par Brainchop MindSnap, avec le volume de chaque structure.\"",
+     "[\"\",\"Alpha\"] → \" régions corticales (Desikan-Killiany) et Alpha structures sous-corticales, étiquetées par Brainchop MindSnap, avec le volume de chaque structure.\""
+    ]
+   },
+   "surfaces": {
+    "name": "Surfaces corticales et quatre autres atlas",
+    "body": "TopoFit ajuste les surfaces blanche et piale, et leurs aires sont mesurées. Le cortex est recalé sur fsaverage et porte Destrieux, HCP-MMP, Julich-Brain et Schaefer."
+   },
+   "opens": {
+    "always": "Toujours",
+    "ready": "Prêt",
+    "checking": "Vérification…",
+    "licence": "Demande une licence FreeSurfer",
+    "webgpu": "Demande WebGPU"
+   },
+   "device": "WebGPU",
    "deviceBody": {
-    "checking": "Recherche de WebGPU…",
-    "fits": "A WebGPU<NNBSP>: TopoFit ajuste les surfaces blanche et piale, et leurs aires sont mesurées.",
-    "labels": "N’a pas WebGPU<NNBSP>: le cortex est maillé à partir des étiquettes, et aucune aire de surface n’est mesurée."
+    "checking": "Vérification de ce navigateur…",
+    "fits": "Disponible dans ce navigateur.",
+    "labels": "Ce navigateur n’en a pas<NNBSP>: le cortex est maillé à partir des étiquettes, et aucune aire de surface n’est mesurée."
+   },
+   "licence": {
+    "title": "Licence FreeSurfer",
+    "none": "TopoFit et les outils de recalage sont ceux de FreeSurfer et s’exécutent sous votre propre licence FreeSurfer. Sans licence, le cortex est maillé à partir des étiquettes et ne porte que Desikan-Killiany.",
+    "register": "Obtenir une licence gratuite",
+    "choose": "Choisir license.txt…",
+    "checking": "FreeSurfer vérifie la licence…",
+    "refused": "La vérification de licence de FreeSurfer n’a pas accepté ce fichier. Choisissez le license.txt que FreeSurfer vous a envoyé par courriel.",
+    "unchecked": "La licence n’a pas pu être vérifiée. Vérifiez la connexion, puis choisissez-la de nouveau.",
+    "loaded": "Chargée. Elle est conservée dans ce navigateur, et les outils de FreeSurfer la lisent sur cet appareil.",
+    "remove": "Retirer la licence"
    },
    "time": "Durée",
-   "timeBody": "Environ une minute sur un portable récent. La première IRM télécharge aussi les modèles.",
+   "timeBody": "Quelques minutes sur un portable récent, surtout pour recaler le cortex. La première IRM télécharge aussi les modèles et les outils.",
+   "subject": "Sujet FreeSurfer",
+   "subjectBody": "Un dossier recon-all terminé s’ouvre en quelques secondes avec ses propres surfaces, étiquettes et épaisseur, et les cinq atlas. Il ne demande ni licence ici ni WebGPU.",
    "limits": "Limites",
-   "limitsBody": "Une méthode de recherche, pas pour le diagnostic. Les étiquettes de MindSnap ont été vérifiées sur une seule IRM de recherche.",
+   "limitsBody": "Une méthode de recherche, pas pour le diagnostic.",
    "file": [
     "[\"Alpha\",\"\"] → \"Alpha · \"",
     "[\"\",\"Alpha\"] → \" · Alpha\""
@@ -3575,9 +3690,11 @@
    "key": {
     "scan": "Votre IRM telle que lue",
     "labels": "Étiquettes de MindSnap",
+    "subjectLabels": "Étiquettes de FreeSurfer",
     "white": "Surface blanche",
     "pial": "Surface piale"
    },
+   "readSubject": "Lire le dossier du sujet",
    "steps": {
     "reading": "Lire le fichier",
     "segmenting": "Segmenter les structures",
@@ -3592,42 +3709,70 @@
    "fitFailed": "Non exécuté",
    "fitFailedNote": "L’ajustement des surfaces s’est arrêté sur la carte graphique de cet appareil. Le cortex est maillé à partir des étiquettes, et aucune aire de surface n’est mesurée.",
    "noWebGpu": "Ce navigateur n’a pas WebGPU<NNBSP>: le cortex est maillé à partir des étiquettes, et aucune aire de surface n’est mesurée.",
+   "noLicence": "Aucune licence FreeSurfer n’est chargée<NNBSP>: le cortex est maillé à partir des étiquettes, et aucune aire de surface n’est mesurée.",
    "progress": "Traitement de votre IRM",
    "elapsed": [
     "[\"Alpha\"] → \"Temps écoulé<NNBSP>: Alpha\"",
     "[\"\"] → \"Temps écoulé<NNBSP>: \""
    ],
    "continues": "Vous pouvez fermer cette fenêtre. Le traitement continue, et l’IRM s’ouvre dès qu’elle est prête.",
+   "continuesOpen": "Votre IRM est ouverte. Destrieux, HCP-MMP, Julich-Brain et Schaefer suivent à la fin du recalage.",
    "failed": [
     "[\"Alpha\"] → \"Alpha n’a pas pu être ouvert.\"",
     "[\"\"] → \" n’a pas pu être ouvert.\""
-   ],
-   "folder": [
-    "[\"Alpha\"] → \"Alpha est un dossier.\"",
-    "[\"\"] → \" est un dossier.\""
-   ],
-   "several": [
-    "[\"Alpha\"] → \"Alpha fichiers ont été déposés.\"",
-    "[\"\"] → \" fichiers ont été déposés.\""
-   ],
-   "oneFile": "Ouvrez un seul fichier<NNBSP>: une IRM est un unique volume NIfTI ou FreeSurfer.",
-   "convert": "dcm2niix convertit une série DICOM en NIfTI."
+   ]
   },
   "provenance": [
-   "[\"Alpha\"] → \"Votre IRM T1, segmentée dans ce navigateur<NNBSP>: les étiquettes de Brainchop MindSnap, vérifiées sur une seule IRM de recherche, colorent ses surfaces et ses coupes. Pas pour le diagnostic. Elle porte Alpha, avec les structures sous-corticales de FreeSurfer<NNBSP>; les faisceaux sont ceux d’un autre sujet.\"",
-   "[\"\"] → \"Votre IRM T1, segmentée dans ce navigateur<NNBSP>: les étiquettes de Brainchop MindSnap, vérifiées sur une seule IRM de recherche, colorent ses surfaces et ses coupes. Pas pour le diagnostic. Elle porte , avec les structures sous-corticales de FreeSurfer<NNBSP>; les faisceaux sont ceux d’un autre sujet.\""
+   "[\"Alpha\"] → \"Votre IRM T1, segmentée dans ce navigateur<NNBSP>: les étiquettes de Brainchop MindSnap colorent ses surfaces et ses coupes. Pas pour le diagnostic. Elle porte Alpha, avec les structures sous-corticales de FreeSurfer<NNBSP>; les faisceaux sont ceux d’un autre sujet.\"",
+   "[\"\"] → \"Votre IRM T1, segmentée dans ce navigateur<NNBSP>: les étiquettes de Brainchop MindSnap colorent ses surfaces et ses coupes. Pas pour le diagnostic. Elle porte , avec les structures sous-corticales de FreeSurfer<NNBSP>; les faisceaux sont ceux d’un autre sujet.\""
+  ],
+  "provenanceSubject": [
+   "[\"Alpha\"] → \"Votre sujet FreeSurfer, lu dans ce navigateur<NNBSP>: les surfaces et les étiquettes sont dessinées telles que le dossier les contient. Pas pour le diagnostic. Il porte Alpha, avec les structures sous-corticales de FreeSurfer<NNBSP>; les faisceaux sont ceux d’un autre sujet.\"",
+   "[\"\"] → \"Votre sujet FreeSurfer, lu dans ce navigateur<NNBSP>: les surfaces et les étiquettes sont dessinées telles que le dossier les contient. Pas pour le diagnostic. Il porte , avec les structures sous-corticales de FreeSurfer<NNBSP>; les faisceaux sont ceux d’un autre sujet.\""
   ],
   "deficitsElsewhere": [
-   "[\"Alpha\"] → \"Alpha autres profil cartographie des structures que la segmentation de votre IRM n’étiquette pas, et ne est que sur CDMD sub_013.\"",
-   "[\"\"] → \" autres profil cartographie des structures que la segmentation de votre IRM n’étiquette pas, et ne est que sur CDMD sub_013.\""
+   "[0] → \"0 autre profil cartographie des structures que la segmentation de votre IRM n’étiquette pas, et n’est que sur CDMD sub_013.\"",
+   "[1] → \"1 autre profil cartographie des structures que la segmentation de votre IRM n’étiquette pas, et n’est que sur CDMD sub_013.\"",
+   "[2] → \"2 autres profils cartographient des structures que la segmentation de votre IRM n’étiquette pas, et ne sont que sur CDMD sub_013.\"",
+   "[183] → \"183 autres profils cartographient des structures que la segmentation de votre IRM n’étiquette pas, et ne sont que sur CDMD sub_013.\"",
+   "[12345] → \"12345 autres profils cartographient des structures que la segmentation de votre IRM n’étiquette pas, et ne sont que sur CDMD sub_013.\""
   ],
   "circuitsElsewhere": [
-   "[\"Alpha\"] → \"Alpha autres parcours demande des structures que la segmentation de votre IRM n’étiquette pas, et ne est que sur CDMD sub_013.\"",
-   "[\"\"] → \" autres parcours demande des structures que la segmentation de votre IRM n’étiquette pas, et ne est que sur CDMD sub_013.\""
+   "[0] → \"0 autre parcours demande des structures que la segmentation de votre IRM n’étiquette pas, et n’est que sur CDMD sub_013.\"",
+   "[1] → \"1 autre parcours demande des structures que la segmentation de votre IRM n’étiquette pas, et n’est que sur CDMD sub_013.\"",
+   "[2] → \"2 autres parcours demandent des structures que la segmentation de votre IRM n’étiquette pas, et ne sont que sur CDMD sub_013.\"",
+   "[183] → \"183 autres parcours demandent des structures que la segmentation de votre IRM n’étiquette pas, et ne sont que sur CDMD sub_013.\"",
+   "[12345] → \"12345 autres parcours demandent des structures que la segmentation de votre IRM n’étiquette pas, et ne sont que sur CDMD sub_013.\""
   ],
   "tractElsewhere": [
    "[\"Alpha\",\"\"] → \"Trajectoires<NNBSP>: Alpha, sur  seulement<NNBSP>; votre IRM n’en a pas.\"",
    "[\"\",\"Alpha\"] → \"Trajectoires<NNBSP>: , sur Alpha seulement<NNBSP>; votre IRM n’en a pas.\""
-  ]
+  ],
+  "checksElsewhere": [
+   "[0] → \"0 vérification lésionnelle cartographie des régions que votre IRM ne porte pas, et n’est que sur CDMD sub_013.\"",
+   "[1] → \"1 vérification lésionnelle cartographie des régions que votre IRM ne porte pas, et n’est que sur CDMD sub_013.\"",
+   "[2] → \"2 vérifications lésionnelles cartographient des régions que votre IRM ne porte pas, et ne sont que sur CDMD sub_013.\"",
+   "[183] → \"183 vérifications lésionnelles cartographient des régions que votre IRM ne porte pas, et ne sont que sur CDMD sub_013.\"",
+   "[12345] → \"12345 vérifications lésionnelles cartographient des régions que votre IRM ne porte pas, et ne sont que sur CDMD sub_013.\""
+  ],
+  "space": "Espace de cette IRM",
+  "overlay": {
+   "intro": "Dessinez sur ce cerveau une carte statistique ou un masque fait dans l’espace de cette IRM. Le fichier est lu sur cet ordinateur et n’est jamais envoyé.",
+   "caveat": "Lue là où son en-tête la place dans l’espace de cette IRM, sans recalage. Une carte dans un gabarit, ou d’une séance non alignée sur cette IRM, tombe au mauvais endroit.",
+   "clustersHint": "Comme get_clusters_table de nilearn, en millimètres du scanner de cette IRM. Choisissez un pic pour le placer comme coordonnée et voir les régions qui l’entourent.",
+   "caption": "dans l’espace de l’IRM",
+   "outside": "Cette carte n’atteint pas le cerveau<NNBSP>; vérifiez qu’elle est dans l’espace de cette IRM."
+  },
+  "coordinate": {
+   "field": "Coordonnée du scanner, mm",
+   "note": "Millimètres du scanner de cette IRM, tels qu’un en-tête NIfTI ou le «<NBSP>scanner RAS<NBSP>» de FreeSurfer les donne. Pas MNI.",
+   "outside": "Cette coordonnée se trouve hors du cerveau<NNBSP>; elle n’est pas placée.",
+   "reportTitle": "Coordonnée",
+   "entered": [
+    "[\"Alpha\"] → \"Alpha dans l’espace de cette IRM\"",
+    "[\"\"] → \" dans l’espace de cette IRM\""
+   ],
+   "caveat": "Un point de l’espace de cette IRM, placé sans recalage."
+  }
  }
 }

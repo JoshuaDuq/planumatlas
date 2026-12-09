@@ -10,10 +10,11 @@ import * as scan from './areas/scan.ts';
 import * as serial from './areas/serial.ts';
 import * as statistics from './areas/statistics.ts';
 import * as template from './areas/template.ts';
+import * as visualFieldPanel from './areas/visualFieldPanel.ts';
 import { TRANSLATIONS } from './index.ts';
 
-// The tour's, the template's, the Linked MRI's, About this data's, the network matrix's, the body map and language
-// network panels', a coordinate's Julich-Brain probabilities', the Statistics sheet's and the reader's scan's wording
+// The tour's, the template's, the Linked MRI's, About this data's, the network matrix's, the body map, language
+// network and visual field panels', a coordinate's Julich-Brain probabilities', the Statistics sheet's and the reader's scan's wording
 // load on demand, but are approved as the rest is.
 const TABLES = {
   en: {
@@ -26,6 +27,7 @@ const TABLES = {
     networkMatrix: networkMatrix.en,
     bodyMapPanel: bodyMapPanel.en,
     languageNetworkPanel: languageNetworkPanel.en,
+    visualFieldPanel: visualFieldPanel.en,
     julichProbabilities: julichProbabilities.en,
     statistics: statistics.en,
     scan: scan.en,
@@ -40,6 +42,7 @@ const TABLES = {
     networkMatrix: networkMatrix.fr,
     bodyMapPanel: bodyMapPanel.fr,
     languageNetworkPanel: languageNetworkPanel.fr,
+    visualFieldPanel: visualFieldPanel.fr,
     julichProbabilities: julichProbabilities.fr,
     statistics: statistics.fr,
     scan: scan.fr,
@@ -78,6 +81,11 @@ const KINDS: Record<string, string> = {
   'footer.colophon': 'sb',
   'template.deficitsElsewhere': 'n',
   'template.circuitsElsewhere': 'n',
+  'scan.deficitsElsewhere': 'n',
+  'scan.circuitsElsewhere': 'n',
+  'scan.checksElsewhere': 'n',
+  'scan.dialog.several': 'n',
+  'statistics.disagreement': 'a',
   'footer.kind': 'b',
   'footer.sourceFiles': 'nb',
   'footer.visibleRegions': 'n',

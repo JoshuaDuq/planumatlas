@@ -1,5 +1,12 @@
 {
   "vertices": 163842,
   "atlases": ["desikan", "destrieux", "hcp-mmp", "julich", "schaefer"],
-  "hemispheres": ["lh", "rh"]
+  "hemispheres": ["lh", "rh"],
+  "strip": [
+    "G_precentral",
+    "S_central",
+    "G_postcentral",
+    "G_and_S_paracentral",
+    "G_and_S_subcentral"
+  ]
 }

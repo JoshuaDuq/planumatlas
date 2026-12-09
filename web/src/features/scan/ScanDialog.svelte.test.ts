@@ -1,13 +1,13 @@
 // The scan dialog in Chromium: the chooser, a scan being processed with its planes and steps, a fit
 // that failed, a file that could not be opened, and axe. The pipeline itself is core/user-scan's.
-import { beforeEach, describe, expect, test } from 'vitest';
+import { beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
-import { MapFileError } from '../../lib/core/user-map/map-file-error.ts';
 import { ScanError } from '../../lib/core/user-scan/scan-error.ts';
 import type { ScanProgress, ScanStage } from '../../lib/core/user-scan/scan.ts';
+import type { Subject } from '../../lib/core/user-scan/subject.ts';
 import { VIEW_SIZE, type Planes } from '../../lib/core/user-scan/view.ts';
-import type { ScanWork, UserScanState } from '../../lib/state/user-scan.svelte.ts';
+import type { LicenceState, ScanWork, UserScanState } from '../../lib/state/user-scan.svelte.ts';
 import { expectAxeCleanOnce } from '../../lib/ui/a11y-test-support.ts';
 import '../../app/layout.css';
 import Fixture from './scan-test-support.svelte';
@@ -32,17 +32,31 @@ function working(progress: ScanProgress, change: Partial<ScanWork> = {}): ScanWo
     elapsed: 83,
     input: { file: 'sub-01_T1w.nii.gz', shape: [176, 256, 256], voxel_mm: [1, 1, 1.2] },
     fitFailed: false,
+    licensed: true,
+    subject: false,
+    opened: false,
     view: { t1: null, labels: null, surfaces: {} },
     ...change,
   };
 }
 
-function store(initial: UserScanState = { status: 'idle' }) {
+function store(initial: UserScanState = { status: 'idle' }, licence: LicenceState = 'loaded') {
   const read: string[] = [];
+  const subjects: Subject[] = [];
   const counts = { cancelled: 0, dismissed: 0, prepared: 0 };
   const scan = $state({
     state: initial,
+    licence,
+    /** What the check of the next licence chosen ends in. */
+    checks: 'loaded' as LicenceState,
+    useLicence: async (file: File) => {
+      scan.licence = 'checking';
+      await file.text();
+      scan.licence = scan.checks;
+    },
+    forgetLicence: () => void (scan.licence = 'none'),
     read: async (file: File) => void read.push(file.name),
+    readSubject: async (subject: Subject) => void subjects.push(subject),
     cancel: () => void counts.cancelled++,
     prepare: () => void counts.prepared++,
     dismiss: () => {
@@ -50,17 +64,78 @@ function store(initial: UserScanState = { status: 'idle' }) {
       if (scan.state.status === 'error') scan.state = { status: 'idle' };
     },
   });
-  return { scan, read, counts };
+  return { scan, read, subjects, counts };
 }
 
 beforeEach(() => page.viewport(1280, 800));
 
+/** The browser's answer to the dialog, which asks for a WebGPU adapter once as it opens. */
+const withAdapter = (adapter: object | null) => {
+  Object.defineProperty(navigator, 'gpu', {
+    value: { requestAdapter: async () => adapter },
+    configurable: true,
+  });
+  onTestFinished(() => void delete (navigator as { gpu?: unknown }).gpu);
+};
 const dialog = () => document.querySelector('dialog') as HTMLDialogElement;
 const text = (selector: string) => dialog().querySelector(selector)?.textContent?.trim() ?? null;
 async function open() {
   (document.querySelector('button') as HTMLElement).focus();
   await userEvent.keyboard('{Enter}');
   await expect.poll(() => dialog().open).toBe(true);
+}
+const series = (id: string, number: number, description: string, images: number, rows: number) => ({
+  id,
+  number,
+  description,
+  images,
+  rows,
+  columns: rows === 240 ? 256 : rows,
+  t1w: id === 'a1',
+  files: [] as File[],
+});
+// The second is the one dcm2niix takes for a T1-weighted series.
+const LOCALIZER = series('b2', 1, 'localizer', 3, 256);
+const T1 = series('a1', 5, 't1_mprage_sag', 176, 240);
+const BOLD = series('c3', 9, 'bold_rest', 1, 64);
+/** A dcm2niix that waits to be settled: what it was given, and each call's abort signal. */
+function dicom(series: (typeof T1)[]) {
+  const waiting = () => {
+    let settle!: { resolve: () => void; reject: (error: unknown) => void };
+    const next = () => new Promise<void>((resolve, reject) => (settle = { resolve, reject }));
+    return { next, resolve: () => settle.resolve(), reject: (e: unknown) => settle.reject(e) };
+  };
+  const [list, convert] = [waiting(), waiting()];
+  const listed: File[] = [];
+  const converted: string[] = [];
+  const signals: AbortSignal[] = [];
+  let onRead: (share: number) => void = () => {};
+  const stops = (signal: AbortSignal) =>
+    new Promise<never>((_, reject) =>
+      signal.addEventListener('abort', () => reject(signal.reason), { once: true }),
+    );
+  return {
+    list,
+    convert,
+    listed,
+    converted,
+    signals,
+    read: (share: number) => onRead(share),
+    tool: {
+      async list(files: File[], signal: AbortSignal, told: (share: number) => void) {
+        listed.splice(0, Infinity, ...files);
+        signals.push(signal);
+        onRead = told;
+        await Promise.race([list.next(), stops(signal)]);
+        return series;
+      },
+      async convert(chosen: typeof T1, signal: AbortSignal) {
+        converted.push(chosen.id);
+        await Promise.race([convert.next(), stops(signal)]);
+        return new File([new Uint8Array(4)], `${chosen.number}_${chosen.description}.nii`);
+      },
+    },
+  };
 }
 const fileList = (name: string) => {
   const chosen = new DataTransfer();
@@ -70,6 +145,7 @@ const fileList = (name: string) => {
 
 describe('Scan dialog', () => {
   test('says what a scan takes and what stays on the device, and reads the file chosen', async () => {
+    withAdapter({});
     const { scan, read, counts } = store();
     render(Fixture, { lang: 'en', scan });
     expect(counts.prepared).toBe(0);
@@ -78,21 +154,24 @@ describe('Scan dialog', () => {
     expect(counts.prepared).toBe(1);
     expect(document.activeElement).toBe(dialog().querySelector('h2'));
     expect(text('h2')).toBe('Open your scan');
+    expect(text('.scan-privacy')).toMatch(/^Stays on this device\. The scan is read and processed/);
+    expect(text('h3')).toBe('What opens');
+    expect(
+      [...dialog().querySelectorAll('.scan-part-name')].map((name) => name.textContent),
+    ).toEqual(['Segmentation', 'Cortical surfaces and four more atlases']);
     expect([...dialog().querySelectorAll('dt')].map((dt) => dt.textContent)).toEqual([
-      'Stays on this device',
-      'What opens',
-      'This browser',
+      'WebGPU',
+      'FreeSurfer licence',
       'Time',
+      'FreeSurfer subject',
       'Limits',
     ]);
     // The counts are mindsnap's own: Desikan-Killiany's regions and the aseg structures drawn.
-    expect(dialog().querySelector('dd:nth-of-type(2)')!.textContent).toMatch(
+    expect(text('.scan-part-body')).toMatch(
       /^68 cortical regions \(Desikan-Killiany\) and 32 subcortical structures/,
     );
-    // Whether TopoFit can run here is asked of the browser, and said either way.
-    await expect
-      .poll(() => dialog().querySelector('dd:nth-of-type(3)')!.textContent)
-      .toMatch(/^Has (no )?WebGPU: /);
+    // Whether TopoFit can run here is asked of the browser.
+    await expect.poll(() => text('.scan-needs dd')).toBe('Available in this browser.');
     await expect
       .element(page.getByRole('link', { name: /^Method and limits/ }))
       .toHaveAttribute('href', expect.stringMatching(/docs\/features\/your-scan\.html$/));
@@ -101,9 +180,9 @@ describe('Scan dialog', () => {
     await expect
       .element(choose)
       .toHaveAccessibleDescription(
-        'One T1-weighted 3-D volume: NIfTI (.nii, .nii.gz) or FreeSurfer (.mgz, .mgh)',
+        'One T1-weighted 3-D volume: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) or a DICOM series; or a FreeSurfer subject folder',
       );
-    const input = dialog().querySelector<HTMLInputElement>('input[type="file"]')!;
+    const input = dialog().querySelector<HTMLInputElement>('input[accept^=".nii"]')!;
     expect(input.accept.split(',')).toEqual(['.nii', '.nii.gz', '.gz', '.mgz', '.mgh']);
     let chooser = 0;
     input.click = () => void chooser++;
@@ -124,7 +203,7 @@ describe('Scan dialog', () => {
     drop.dispatchEvent(
       new DragEvent('dragover', { dataTransfer, bubbles: true, cancelable: true }),
     );
-    await expect.poll(() => text('.scan-drop-line')).toBe('Drop the file to open it');
+    await expect.poll(() => text('.scan-drop-line')).toBe('Drop the file or folder to open it');
     drop.dispatchEvent(new DragEvent('drop', { dataTransfer, bubbles: true, cancelable: true }));
     expect(read).toEqual(['dropped.nii']);
     await expect.poll(() => drop.hasAttribute('data-dropping')).toBe(false);
@@ -236,6 +315,114 @@ describe('Scan dialog', () => {
     );
   });
 
+  const part = (index: number) => {
+    const row = dialog().querySelectorAll<HTMLElement>('.scan-part')[index]!;
+    return {
+      status: row.querySelector('.scan-part-status')!.textContent,
+      mark: row.querySelector<HTMLElement>('.scan-mark')!.dataset.mark,
+    };
+  };
+
+  test('the second part needs a licence where the browser has WebGPU, and opens with both', async () => {
+    withAdapter({});
+    const { scan } = store({ status: 'idle' }, 'none');
+    render(Fixture, { lang: 'en', scan });
+    await open();
+    await expect
+      .poll(() => part(1))
+      .toEqual({ status: 'Needs a FreeSurfer licence', mark: 'pending' });
+    scan.licence = 'checking';
+    await expect.poll(() => part(1)).toEqual({ status: 'Checking…', mark: 'pending' });
+    scan.licence = 'loaded';
+    await expect.poll(() => part(1)).toEqual({ status: 'Ready', mark: 'done' });
+    // The first part opens whatever the second needs.
+    expect(part(0)).toEqual({ status: 'Always', mark: 'done' });
+  });
+
+  test('without WebGPU the second part does not open, licence or not', async () => {
+    withAdapter(null);
+    const { scan } = store({ status: 'idle' }, 'loaded');
+    render(Fixture, { lang: 'en', scan });
+    await open();
+    await expect.poll(() => part(1)).toEqual({ status: 'Needs WebGPU', mark: 'pending' });
+    expect(text('.scan-needs dd')).toBe(
+      'This browser has none: the cortex is meshed from the labels, and no surface area is measured.',
+    );
+  });
+
+  test('the licence row takes a license.txt, says what FreeSurfer answered, and removes it', async () => {
+    const { scan } = store({ status: 'idle' }, 'none');
+    render(Fixture, { lang: 'en', scan });
+    await open();
+    const row = () => dialog().querySelector<HTMLElement>('.scan-licence')!;
+    const status = () => row().querySelector('[role="status"]')!.textContent;
+    expect(status()).toMatch(/^TopoFit and the registration tools are FreeSurfer’s/);
+    await expect
+      .element(page.getByRole('link', { name: /^Get a free licence/ }))
+      .toHaveAttribute('href', 'https://surfer.nmr.mgh.harvard.edu/registration.html');
+    const input = dialog().querySelector<HTMLInputElement>('input[accept^=".txt"]')!;
+    const choose = (name: string) => {
+      input.files = fileList(name).files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    let chooser = 0;
+    input.click = () => void chooser++;
+    await userEvent.click(page.getByRole('button', { name: 'Choose license.txt…' }));
+    expect(chooser).toBe(1);
+
+    scan.checks = 'refused';
+    choose('notes.txt');
+    await expect.poll(status).toMatch(/^FreeSurfer’s licence check did not accept this file\./);
+    expect(input.value).toBe('');
+    // The command shown after the check has focus, so the keyboard stays in the row.
+    const again = page.getByRole('button', { name: 'Choose license.txt…' });
+    await expect.element(again).toHaveFocus();
+
+    scan.checks = 'loaded';
+    choose('license.txt');
+    await expect.poll(status).toMatch(/^Loaded\. It is kept in this browser/);
+    const remove = page.getByRole('button', { name: 'Remove licence' });
+    await expect.element(remove).toHaveFocus();
+    expect(row().querySelector('a')).toBeNull();
+    await userEvent.click(remove);
+    await expect.poll(status).toMatch(/^TopoFit and the registration tools/);
+    await expect.element(again).toHaveFocus();
+  });
+
+  test('a scan that is open while it is registered says that its atlases follow', async () => {
+    const registering = (opened: boolean) =>
+      working(
+        { stage: 'registering', fraction: 0.4 },
+        { stages: ['reading', 'segmenting', 'fitting', 'registering', 'building'], opened },
+      );
+    const { scan } = store(registering(false));
+    render(Fixture, { lang: 'en', scan });
+    await open();
+    expect(text('.scan-note')).toBe(
+      'You can close this window. Processing continues, and the scan opens when it is ready.',
+    );
+    scan.state = registering(true);
+    await expect
+      .poll(() => text('.scan-note'))
+      .toBe(
+        'Your scan is open. Destrieux, HCP-MMP, Julich-Brain and Schaefer follow when the registration ends.',
+      );
+  });
+
+  test('without a licence, a scan being processed says what the cortex is', async () => {
+    const { scan } = store(
+      working(
+        { stage: 'reading', fraction: null },
+        { stages: ['reading', 'segmenting', 'building'], licensed: false, input: null },
+      ),
+    );
+    render(Fixture, { lang: 'en', scan });
+    await open();
+    expect(text('.scan-caution')).toBe(
+      'No FreeSurfer licence is loaded: the cortex is meshed from the labels, and no surface area is measured.',
+    );
+  });
+
   test('without WebGPU, the steps leave the fit out and say what the cortex is', async () => {
     const { scan } = store(
       working(
@@ -291,9 +478,9 @@ describe('Scan dialog', () => {
 
     await open();
     expect(dragged('dragover').defaultPrevented).toBe(true);
-    await expect.poll(() => text('.scan-drop-line')).toBe('Drop the file to open it');
+    await expect.poll(() => text('.scan-drop-line')).toBe('Drop the file or folder to open it');
     // The hint ends once the file is no longer held over the page.
-    await expect.poll(() => text('.scan-drop-line')).toMatch(/^Drop a file here, or/);
+    await expect.poll(() => text('.scan-drop-line')).toMatch(/^Drop a file or a folder here, or/);
     // Text dragged over the page is not a file.
     expect(dragged('dragover', new DataTransfer()).defaultPrevented).toBe(false);
     expect(dragged('drop').defaultPrevented).toBe(true);
@@ -314,13 +501,14 @@ describe('Scan dialog', () => {
     expect(scan.state.status).toBe('working');
   });
 
-  test('a folder or several files dropped are told that a scan is one file', async () => {
+  test('DICOM files of one series are converted, then read as the scan', async () => {
     const { scan, read, counts } = store({
       status: 'error',
       error: new ScanError('input'),
       name: 'earlier.nii',
     });
-    render(Fixture, { lang: 'en', scan });
+    const tool = dicom([T1]);
+    render(Fixture, { lang: 'en', scan, dicomTool: tool.tool });
     await open();
     const several = new DataTransfer();
     for (const name of ['IM-0001.dcm', 'IM-0002.dcm', 'IM-0003.dcm']) {
@@ -329,54 +517,362 @@ describe('Scan dialog', () => {
     document.body.dispatchEvent(
       new DragEvent('drop', { dataTransfer: several, bubbles: true, cancelable: true }),
     );
-    // The earlier failure is put away: one reason is said at a time.
-    await expect
-      .element(page.getByRole('alert'))
-      .toHaveTextContent(
-        '3 files were dropped. Open one file: a scan is a single NIfTI or FreeSurfer volume. dcm2niix converts a DICOM series to NIfTI.',
-      );
+    // The earlier failure is put away: one thing is said at a time.
+    await expect.poll(() => text('.scan-drop-line [role="status"]')).toMatch(/^Reading 3 files…$/);
     expect(counts.dismissed).toBe(1);
-
-    // A folder arrives as one file whose entry is a directory.
-    const folder = Object.assign(new Event('drop', { bubbles: true, cancelable: true }), {
-      dataTransfer: {
-        types: ['Files'],
-        files: [new File([], 'DICOM')],
-        items: [{ webkitGetAsEntry: () => ({ isDirectory: true }) }],
-      },
-    });
-    document.body.dispatchEvent(folder);
+    expect(dialog().querySelector('[role="alert"]')).toBeNull();
+    expect(tool.listed.map(({ name }) => name)).toEqual([
+      'IM-0001.dcm',
+      'IM-0002.dcm',
+      'IM-0003.dcm',
+    ]);
+    // The share of the files read is shown once a folder of several is, and not read out.
+    const figure = () => dialog().querySelector('.scan-drop-line .scan-percent');
+    expect(figure()).toBeNull();
+    tool.read(0.4);
+    await expect.poll(() => figure()?.textContent).toBe('40%');
+    expect(figure()!.getAttribute('aria-hidden')).toBe('true');
+    // A lone series needs no choice.
+    tool.list.resolve();
     await expect
-      .element(page.getByRole('alert'))
-      .toHaveTextContent(
-        'DICOM is a folder. Open one file: a scan is a single NIfTI or FreeSurfer volume. dcm2niix converts a DICOM series to NIfTI.',
-      );
+      .poll(() => text('.scan-drop-line [role="status"]'))
+      .toBe('Converting 5 · t1_mprage_sag…');
+    expect(figure()).toBeNull();
+    expect(tool.converted).toEqual([T1.id]);
     expect(read).toEqual([]);
-
-    // One file chosen after it is read, and the refusal is put away.
-    const input = dialog().querySelector<HTMLInputElement>('input[type="file"]')!;
-    input.files = fileList('T1w.nii.gz').files;
-    input.dispatchEvent(new Event('change', { bubbles: true }));
-    expect(read).toEqual(['T1w.nii.gz']);
-    await expect.poll(() => dialog().querySelector('[role="alert"]')).toBeNull();
+    tool.convert.resolve();
+    await expect.poll(() => read).toEqual(['5_t1_mprage_sag.nii']);
+    await expect.poll(() => text('.scan-drop-line')).toMatch(/^Drop a file or a folder/);
   });
 
-  test('a file in another format is told what converts it to NIfTI', async () => {
+  test('a dropped folder’s series are listed, and the one chosen is converted', async () => {
+    const { scan, read } = store();
+    const tool = dicom([LOCALIZER, T1, BOLD]);
+    render(Fixture, { lang: 'en', scan, dicomTool: tool.tool });
+    await open();
+    const entry = (name: string) => ({
+      isFile: true,
+      isDirectory: false,
+      name,
+      file: (done: (file: File) => void) => done(new File([new Uint8Array(4)], name)),
+    });
+    const folder = (name: string, children: object[]) => ({
+      isFile: false,
+      isDirectory: true,
+      name,
+      createReader() {
+        let given = false;
+        return {
+          readEntries(done: (batch: object[]) => void) {
+            done(given ? [] : children);
+            given = true;
+          },
+        };
+      },
+    });
+    const session = folder('session', [
+      folder('a', [entry('IM1'), entry('IM2')]),
+      folder('b', [entry('IM1')]),
+    ]);
+    // A folder arrives as one file whose entry is a directory.
+    document.body.dispatchEvent(
+      Object.assign(new Event('drop', { bubbles: true, cancelable: true }), {
+        dataTransfer: {
+          types: ['Files'],
+          files: [new File([], 'session')],
+          items: [{ webkitGetAsEntry: () => session }],
+        },
+      }),
+    );
+    await expect.poll(() => text('.scan-drop-line [role="status"]')).toBe('Reading 3 files…');
+    // Each file keeps its path, so that the two IM1 stay apart.
+    expect(
+      tool.listed.map(
+        (file) => (file as File & { _webkitRelativePath: string })._webkitRelativePath,
+      ),
+    ).toEqual(['session/a/IM1', 'session/a/IM2', 'session/b/IM1']);
+    tool.list.resolve();
+
+    await expect.poll(() => text('.scan-series legend')).toBe('Choose the T1-weighted series');
+    const rows = () =>
+      [...dialog().querySelectorAll('.scan-series-row')].map((row) =>
+        row.textContent.replace(/\s+/g, ' ').trim(),
+      );
+    expect(rows()).toEqual([
+      '1 · localizer 3 files, 256 × 256',
+      '5 · t1_mprage_sag 176 files, 256 × 240',
+      '9 · bold_rest 1 file, 64 × 64',
+    ]);
+    const radios = () => [...dialog().querySelectorAll<HTMLInputElement>('.scan-series input')];
+    // The series dcm2niix takes for the T1 is the one offered; the reader's choice is the one opened.
+    expect(radios().map(({ checked }) => checked)).toEqual([false, true, false]);
+    await userEvent.click(radios()[2]!);
+    await userEvent.click(page.getByRole('button', { name: 'Open series' }));
+    await expect
+      .poll(() => text('.scan-drop-line [role="status"]'))
+      .toBe('Converting 9 · bold_rest…');
+    expect(tool.converted).toEqual([BOLD.id]);
+    tool.convert.resolve();
+    await expect.poll(() => read).toEqual(['9_bold_rest.nii']);
+  });
+
+  test('a folder chosen is listed too, and the reader can go back to choose other files', async () => {
+    const { scan, read } = store();
+    const tool = dicom([LOCALIZER, BOLD]);
+    render(Fixture, { lang: 'en', scan, dicomTool: tool.tool });
+    await open();
+    const input = dialog().querySelector<HTMLInputElement>('input[webkitdirectory]')!;
+    let chooser = 0;
+    input.click = () => void chooser++;
+    await userEvent.click(page.getByRole('button', { name: 'Choose a folder…' }));
+    expect(chooser).toBe(1);
+    const choose = () => {
+      const chosen = new DataTransfer();
+      for (const name of ['IM1', 'IM2']) {
+        const file = new File([new Uint8Array(4)], name);
+        Object.defineProperty(file, 'webkitRelativePath', { value: `session/${name}` });
+        chosen.items.add(file);
+      }
+      input.files = chosen.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    // A failure names the folder.
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    choose();
+    await expect.poll(() => tool.signals.length).toBe(1);
+    tool.list.reject(new ScanError('dicom'));
+    await expect
+      .element(page.getByRole('alert'))
+      .toHaveTextContent(
+        'session could not be opened. dcm2niix could not convert these DICOM files.',
+      );
+    logged.mockRestore();
+    choose();
+    await expect.poll(() => tool.signals.length).toBe(2);
+    tool.list.resolve();
+    await expect.poll(() => text('.scan-series legend')).toBe('Choose the T1-weighted series');
+    // Where dcm2niix names no T1-weighted series, the first is offered.
+    expect(
+      [...dialog().querySelectorAll<HTMLInputElement>('.scan-series input')].map(
+        ({ checked }) => checked,
+      ),
+    ).toEqual([true, false]);
+    await userEvent.click(page.getByRole('button', { name: 'Choose other files' }));
+    await expect.poll(() => text('.scan-drop-line')).toMatch(/^Drop a file or a folder/);
+    expect(tool.converted).toEqual([]);
+    expect(read).toEqual([]);
+  });
+
+  test('files dropped while DICOM files are read are left alone, and closing the dialog stops the reading', async () => {
+    const { scan, read } = store();
+    const tool = dicom([T1]);
+    render(Fixture, { lang: 'en', scan, dicomTool: tool.tool });
+    await open();
+    const drop = (...names: string[]) => {
+      const dropped = new DataTransfer();
+      for (const name of names) dropped.items.add(new File([new Uint8Array(4)], name));
+      document.body.dispatchEvent(
+        new DragEvent('drop', { dataTransfer: dropped, bubbles: true, cancelable: true }),
+      );
+    };
+    drop('IM1', 'IM2');
+    await expect.poll(() => tool.signals.length).toBe(1);
+    drop('scan.nii.gz');
+    drop('IM3', 'IM4', 'IM5');
+    expect(read).toEqual([]);
+    expect(tool.signals).toHaveLength(1);
+    expect(text('.scan-drop-line [role="status"]')).toMatch(/^Reading 2 files…/);
+
+    await userEvent.keyboard('{Escape}');
+    await expect.poll(() => dialog().open).toBe(false);
+    expect(tool.signals[0]!.aborted).toBe(true);
+    await open();
+    expect(text('.scan-drop-line')).toMatch(/^Drop a file or a folder/);
+    expect(dialog().querySelector('[role="alert"]')).toBeNull();
+  });
+
+  test('files that hold no DICOM image are told so, and a conversion can be cancelled', async () => {
+    const { scan, read } = store();
+    const tool = dicom([T1]);
+    render(Fixture, { lang: 'en', scan, dicomTool: tool.tool });
+    await open();
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const input = dialog().querySelector<HTMLInputElement>('input[accept^=".nii"]')!;
+    const choose = (name: string) => {
+      input.files = fileList(name).files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    // One file that is no NIfTI or FreeSurfer volume by its name is read as DICOM.
+    choose('notes.txt');
+    await expect.poll(() => text('.scan-drop-line [role="status"]')).toBe('Reading 1 file…');
+    tool.read(0.6);
+    await expect.poll(() => text('.scan-drop-line .scan-percent')).toBe('60%');
+    tool.list.reject(new ScanError('dicomNone'));
+    await expect
+      .element(page.getByRole('alert'))
+      .toHaveTextContent(
+        'notes.txt could not be opened. No DICOM image was found, and this is not a NIfTI or FreeSurfer volume.',
+      );
+    expect(logged).toHaveBeenCalledOnce();
+    logged.mockRestore();
+
+    // Cancelling stops dcm2niix and says nothing more.
+    choose('IM-0001.dcm');
+    await expect.poll(() => dialog().querySelector('[role="alert"]')).toBeNull();
+    await expect.poll(() => tool.signals.length).toBe(2);
+    // The next files start from none read.
+    expect(text('.scan-drop-line [role="status"]')).toBe('Reading 1 file…');
+    expect(dialog().querySelector('.scan-drop-line .scan-percent')).toBeNull();
+    await userEvent.click(page.getByRole('button', { name: 'Cancel', exact: true }));
+    expect(tool.signals[1]!.aborted).toBe(true);
+    await expect.poll(() => text('.scan-drop-line')).toMatch(/^Drop a file or a folder/);
+    expect(dialog().querySelector('[role="alert"]')).toBeNull();
+    expect(read).toEqual([]);
+
+    // A series that converts to several volumes is refused in its own words.
+    choose('IM-0001.dcm');
+    await expect.poll(() => tool.signals.length).toBe(3);
+    tool.list.resolve();
+    const again = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await expect.poll(() => tool.converted).toEqual([T1.id]);
+    tool.convert.reject(new ScanError('dicomVolumes'));
+    await expect
+      .element(page.getByRole('alert'))
+      .toHaveTextContent(
+        'IM-0001.dcm could not be opened. This series converts to several volumes. Open one T1-weighted 3-D series.',
+      );
+    again.mockRestore();
+    // Read once, it is not said again.
+    await userEvent.keyboard('{Escape}');
+    await expect.poll(() => dialog().open).toBe(false);
+    await open();
+    expect(dialog().querySelector('[role="alert"]')).toBeNull();
+  });
+
+  /** Chooses a folder through the dialog's folder input, each file under its path. */
+  const chooseFolder = (paths: string[]) => {
+    const input = dialog().querySelector<HTMLInputElement>('input[webkitdirectory]')!;
+    const chosen = new DataTransfer();
+    for (const path of paths) {
+      const file = new File([new Uint8Array(4)], path.slice(path.lastIndexOf('/') + 1));
+      Object.defineProperty(file, 'webkitRelativePath', { value: path });
+      chosen.items.add(file);
+    }
+    input.files = chosen.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+
+  test('a folder that holds one volume beside other files is read as that volume', async () => {
+    const { scan, read, subjects } = store();
+    const tool = dicom([T1]);
+    render(Fixture, { lang: 'en', scan, dicomTool: tool.tool });
+    await open();
+    // A BIDS anat folder as a reader's file manager gives it: the volume, its sidecar, a hidden file.
+    chooseFolder(['anat/sub-01_T1w.json', 'anat/.DS_Store', 'anat/sub-01_T1w.nii.gz']);
+    await expect.poll(() => read).toEqual(['sub-01_T1w.nii.gz']);
+    expect(tool.listed).toEqual([]);
+    expect(subjects).toEqual([]);
+  });
+
+  test('a folder of several volumes is not read as one of them', async () => {
+    const { scan, read } = store();
+    const tool = dicom([T1]);
+    render(Fixture, { lang: 'en', scan, dicomTool: tool.tool });
+    await open();
+    chooseFolder(['anat/sub-01_T1w.nii.gz', 'anat/sub-01_T2w.nii.gz']);
+    await expect.poll(() => tool.listed.length).toBe(2);
+    expect(read).toEqual([]);
+  });
+
+  test('a volume among files that may be DICOM leaves the folder to dcm2niix', async () => {
+    const { scan, read } = store();
+    const tool = dicom([T1]);
+    render(Fixture, { lang: 'en', scan, dicomTool: tool.tool });
+    await open();
+    chooseFolder(['session/old_t1.nii.gz', 'session/IM0001', 'session/IM0002']);
+    await expect.poll(() => tool.listed.length).toBe(3);
+    expect(read).toEqual([]);
+  });
+
+  test('a FreeSurfer subject’s folder is read from its own files, and dcm2niix is not asked', async () => {
+    const { scan, read, subjects } = store({ status: 'idle' }, 'none');
+    const tool = dicom([T1]);
+    render(Fixture, { lang: 'en', scan, dicomTool: tool.tool });
+    await open();
+    chooseFolder(['bert/mri/orig.mgz', 'bert/surf/lh.white', 'bert/surf/rh.white']);
+    await expect.poll(() => subjects.length).toBe(1);
+    expect(subjects[0]!.name).toBe('bert');
+    expect([...subjects[0]!.files.keys()]).toEqual([
+      'mri/orig.mgz',
+      'surf/lh.white',
+      'surf/rh.white',
+    ]);
+    expect(tool.listed).toEqual([]);
+    expect(read).toEqual([]);
+  });
+
+  test('a subject being read names its two steps and whose labels the planes show, with no word on a licence', async () => {
+    const { scan } = store({ status: 'idle' }, 'none');
+    render(Fixture, { lang: 'en', scan });
+    await open();
+    const grey = planes(() => new Uint8Array(N * N).fill(90));
+    const colours = planes(() => new Uint8ClampedArray(N * N * 4).fill(200));
+    scan.state = working(
+      { stage: 'building', fraction: null },
+      {
+        name: 'bert',
+        subject: true,
+        licensed: false,
+        input: null,
+        stages: ['reading', 'building'],
+        took: { reading: 0.4 },
+        view: { t1: grey, labels: colours, surfaces: {} },
+      },
+    );
+    await expect.poll(() => text('.scan-file')).toBe('bert');
+    expect(
+      [...dialog().querySelectorAll<HTMLElement>('.scan-step-name')].map((name) =>
+        name.textContent!.trim(),
+      ),
+    ).toEqual(['Read the subject folder', 'Build the 3D view']);
+    expect(text('.scan-key')).toContain('FreeSurfer’s labels');
+    expect(text('.scan-key')).not.toContain('MindSnap');
+    expect(dialog().textContent).not.toContain('No FreeSurfer licence is loaded');
+    // A scan without a licence still says what its cortex is.
+    scan.state = working({ stage: 'segmenting', fraction: 0.2 }, { licensed: false });
+    await expect.poll(() => dialog().textContent).toContain('No FreeSurfer licence is loaded');
+  });
+
+  test('a subject folder that lacks a file is told which one', async () => {
     const { scan } = store({
       status: 'error',
-      error: new MapFileError('notNifti'),
-      name: 'IM-0001.dcm',
+      error: new ScanError('subjectFile', { file: 'surf/rh.sphere.reg' }),
+      name: 'bert',
     });
     render(Fixture, { lang: 'en', scan });
     await open();
     await expect
       .element(page.getByRole('alert'))
       .toHaveTextContent(
-        'IM-0001.dcm could not be opened. This file is not a NIfTI image. dcm2niix converts a DICOM series to NIfTI.',
+        'bert could not be opened. This FreeSurfer subject has no surf/rh.sphere.reg. recon-all writes it before it ends.',
       );
-    // A NIfTI file that fails for another reason is not told to convert.
-    scan.state = { status: 'error', error: new MapFileError('nifti2'), name: 'T1.nii' };
-    await expect.element(page.getByRole('alert')).not.toHaveTextContent('dcm2niix');
+  });
+
+  test('a folder of several subjects is refused before anything is read', async () => {
+    const { scan, subjects } = store();
+    const tool = dicom([T1]);
+    render(Fixture, { lang: 'en', scan, dicomTool: tool.tool });
+    await open();
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    chooseFolder(['subjects/bert/surf/lh.white', 'subjects/ernie/surf/lh.white']);
+    await expect
+      .element(page.getByRole('alert'))
+      .toHaveTextContent(
+        'subjects could not be opened. This folder holds several FreeSurfer subjects. Choose the folder of one.',
+      );
+    logged.mockRestore();
+    expect(subjects).toEqual([]);
+    expect(tool.listed).toEqual([]);
   });
 
   test('a FreeSurfer volume that cannot be read is told why, in its own terms', async () => {
@@ -413,7 +909,10 @@ describe('Scan dialog', () => {
   ] as const)(
     'axe is clean on the chooser and on a scan being processed, %s, %s, %i px',
     async (lang, theme, width) => {
-      const { scan } = store({ status: 'error', error: new ScanError('input'), name: 'x.nii' });
+      const { scan } = store(
+        { status: 'error', error: new ScanError('input'), name: 'x.nii' },
+        'none',
+      );
       render(Fixture, { lang, scan });
       await open();
       await expectAxeCleanOnce(theme, width);

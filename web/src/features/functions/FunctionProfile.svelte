@@ -286,9 +286,7 @@
         {#if content.lesions}
           <div class="section">
             <h3 class="section-heading">{copy.lesionHeading}</h3>
-            {#if !content.lesions.length}
-              <p class="note">{t(lang, 'domains').noLesionCheck}</p>
-            {:else}
+            {#if content.lesions.length}
               <ul class="links">
                 {#each content.lesions as check (check.association)}
                   <li>
@@ -311,7 +309,10 @@
               <p class="note lesion-note">
                 {copy.lesionNote}{#if content.lesionsOn}{' '}{content.lesionsOn}{/if}
               </p>
+            {:else if !content.lesionsElsewhere}
+              <p class="note">{t(lang, 'domains').noLesionCheck}</p>
             {/if}
+            {#if content.lesionsElsewhere}<p class="note">{content.lesionsElsewhere}</p>{/if}
           </div>
         {/if}
       {/if}

@@ -16,7 +16,7 @@ import {
   type NeuropsychDomains,
   type NeurosynthTerms,
 } from '../../lib/core/catalog/neuropsych-domains.ts';
-import { t } from '../../lib/core/i18n/index.ts';
+import { loadTemplateCopy, t } from '../../lib/core/i18n/index.ts';
 import type { Manifest } from '../../lib/types/index.ts';
 import {
   AREAS_SHOWN,
@@ -250,6 +250,26 @@ describe('functionProfile', () => {
       /^Activation evidence: Neurosynth term “.+”, [\d,]+|\d+ studies?/,
     );
     assert.equal(profile.lesionBridge, null);
+  });
+
+  test('on a scan, the lesion checks whose parcels it lacks are counted, not listed', async () => {
+    await loadTemplateCopy('your-scan');
+    // As `scanDomains` narrows them: one of Language's six checks kept, five on CDMD alone.
+    const narrowed = {
+      ...domains,
+      lesion_checks: {
+        ...domains.lesion_checks,
+        language: (domains.lesion_checks['language'] as unknown[]).slice(0, 1),
+      },
+      lesion_checks_elsewhere: { language: 5 },
+    };
+    const profile = functionProfile({ ...deps(), domains: narrowed }, 'language', 'en');
+    expect(profile.lesions).toHaveLength(1);
+    expect(profile.lesionsElsewhere).toBe(
+      '5 lesion checks map regions your scan does not carry, and are on CDMD sub_013 only.',
+    );
+    // A published anatomy counts none.
+    expect(functionProfile(deps(), 'language', 'en').lesionsElsewhere).toBeNull();
   });
 
   test('FUNC-21 · a lesion check names its parcels as the regions they are, not by source name', () => {

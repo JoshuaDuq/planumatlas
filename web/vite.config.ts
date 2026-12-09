@@ -6,7 +6,6 @@ import { brainchopGlue } from './build/brainchop-glue.ts';
 import { contentSecurityPolicy } from './build/content-security-policy.ts';
 import { publishedAssets } from './build/published-files.ts';
 import { referenceLibrary } from './build/references.ts';
-import { SCAN_TOOLS_PATH, scanTools } from './build/scan-tools.ts';
 import { ASSET_BASE } from './build/site.ts';
 import { yamlRecords } from './build/yaml-records.ts';
 
@@ -24,23 +23,19 @@ const workerChunkFileNames = ({ moduleIds }: { moduleIds: string[] }) =>
     ? 'scan/[name]-[hash].js'
     : 'assets/[name]-[hash].js';
 
-// A local folder of FreeSurfer's sphere-registration tools in WebAssembly and their folding atlases,
-// which "Your scan" registers each cortex with. Development only: builds carry neither tools nor step.
-const registrationTools = process.env['SCAN_REGISTRATION_TOOLS'];
-
-export default defineConfig(({ command }) => ({
+export default defineConfig({
   base: ASSET_BASE,
   define: {
-    'import.meta.env.SCAN_TOOLS': JSON.stringify(
-      command === 'serve' && registrationTools ? SCAN_TOOLS_PATH : null,
-    ),
+    // FreeSurfer's sphere-registration tools in WebAssembly and their folding atlases
+    // (public/scan-tools/), which "Your scan" registers each cortex with.
+    'import.meta.env.SCAN_TOOLS': JSON.stringify(`${ASSET_BASE}scan-tools/`),
   },
   // The published models and diffusion data live in the repository's public/, beside the live viewer.
   publicDir: resolve(repositoryRoot, 'public'),
   server: { fs: { allow: [repositoryRoot] } },
-  // brainchop and onnxruntime resolve their workers, weights and WebAssembly beside their own
-  // modules, which pre-bundling would move.
-  optimizeDeps: { exclude: ['@brainchop/core', 'onnxruntime-web'] },
+  // brainchop, onnxruntime and dcm2niix resolve their workers, weights and WebAssembly beside their
+  // own modules, which pre-bundling would move.
+  optimizeDeps: { exclude: ['@brainchop/core', 'onnxruntime-web', '@niivue/dcm2niix'] },
   worker: {
     format: 'es',
     rolldownOptions: { output: { assetFileNames, chunkFileNames: workerChunkFileNames } },
@@ -68,6 +63,5 @@ export default defineConfig(({ command }) => ({
     referenceLibrary(),
     contentSecurityPolicy(),
     brainchopGlue(),
-    ...(registrationTools ? [scanTools(registrationTools)] : []),
   ],
-}));
+});

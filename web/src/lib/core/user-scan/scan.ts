@@ -1,18 +1,20 @@
 // mindsnap's labels and the reader's scan to the files of an anatomy, as the scan worker runs it.
 import { readNifti, type NiftiImage } from '../user-map/nifti.ts';
-import { buildAnatomy, GRID, meshArea, VOXEL_TO_SURFACE, type AtlasLayers } from './anatomy.ts';
+import {
+  buildAnatomy,
+  GRID,
+  meshArea,
+  shadedAnatomy,
+  VOXEL_TO_SURFACE,
+  type AtlasRecords,
+} from './anatomy.ts';
 import { ScanError } from './scan-error.ts';
 import { resample, toBytes } from './conform.ts';
 import { scanFiles, type ScanSources } from './files.ts';
-import { MINDSNAP_CODES } from './mindsnap.ts';
-import {
-  voxelSizes,
-  type RegistrationCheck,
-  type ScanStatistics,
-  type Side,
-  type SurfaceAreas,
-} from './statistics.ts';
-import type { FittedSurfaces, TopoFitSurfaces } from './topofit/surfaces.ts';
+import { isCortex, MINDSNAP_CODES } from './mindsnap.ts';
+import { occlusionOf } from './occlusion.ts';
+import { voxelSizes, type ScanStatistics, type Side, type SurfaceAreas } from './statistics.ts';
+import type { TopoFitSurfaces } from './topofit/surfaces.ts';
 import { brainCentre, labelPlanes, surfaceOutlines, type ScanViewUpdate } from './view.ts';
 
 /** The reader's scan, read once: a single 3-D volume. */
@@ -22,15 +24,20 @@ export async function readScan(buffer: ArrayBuffer): Promise<NiftiImage> {
   return scan;
 }
 
+/** Whether a volume lies on FreeSurfer's conformed grid: 256³ voxels of 1 mm, LIA. */
+export function isConformed({ shape, voxelToWorld }: Pick<NiftiImage, 'shape' | 'voxelToWorld'>) {
+  const linear = voxelToWorld.slice(0, 3).map((row) => row.slice(0, 3));
+  const conformed = VOXEL_TO_SURFACE.slice(0, 3).map((row) => row.slice(0, 3));
+  return (
+    shape.join() === GRID.join() &&
+    linear.every((row, r) => row.every((value, c) => Math.abs(value - conformed[r]![c]!) <= 1e-4))
+  );
+}
+
 /** mindsnap's classes as FreeSurfer codes, on a grid that must be FreeSurfer's conformed one. */
 export async function readLabels(buffer: ArrayBuffer) {
   const labels = await readNifti(buffer);
-  const linear = labels.voxelToWorld.slice(0, 3).map((row) => row.slice(0, 3));
-  const conformed = VOXEL_TO_SURFACE.slice(0, 3).map((row) => row.slice(0, 3));
-  if (
-    labels.shape.join() !== GRID.join() ||
-    linear.some((row, r) => row.some((value, c) => Math.abs(value - conformed[r]![c]!) > 1e-4))
-  ) {
+  if (!isConformed(labels)) {
     throw new Error('mindsnap’s labels are not on the conformed 256³ 1 mm LIA grid');
   }
   const classes = labels.volumes[0]!;
@@ -61,6 +68,51 @@ export function checkPlacement(
   if (Math.hypot(...a.map((value, axis) => value - b[axis]!)) > 0.1) {
     throw new ScanError('placement');
   }
+}
+
+/** mindsnap's classes without the background. */
+const CLASSES = MINDSNAP_CODES.filter(Boolean);
+
+/**
+ * Stops labels an anatomy cannot be built from (`input`): they must hold cerebral white matter and
+ * cortex in each hemisphere, and at least half of mindsnap's classes. A volume that is not a head
+ * leaves most classes out. The model labels whatever it is shown, so this is no test of contrast
+ * (`whiteToCortex` measures that).
+ */
+export function checkLabels(codes: Uint16Array): void {
+  const seen = new Uint8Array(1 + Math.max(...CLASSES));
+  for (let i = 0; i < codes.length; i++) seen[codes[i]!] = 1;
+  const labelled = CLASSES.filter((code) => seen[code]);
+  const hemispheres = [
+    [2, 1000],
+    [41, 2000],
+  ].every(
+    ([white, cortex]) =>
+      seen[white!] && labelled.some((code) => code > cortex! && code < cortex! + 1000),
+  );
+  if (!hemispheres || labelled.length * 2 < CLASSES.length) throw new ScanError('input');
+}
+
+/**
+ * The median byte of the cerebral white matter over that of the cerebral cortex, on mindsnap's
+ * labels: about 1.4 to 1.7 on a T1-weighted scan, and near or below 1 on another contrast. A cortex
+ * that reads 0 counts as 1, the least byte with signal.
+ */
+export function whiteToCortex(codes: Uint16Array, t1: Uint8Array): number {
+  const white = new Uint32Array(256);
+  const cortex = new Uint32Array(256);
+  for (let i = 0; i < codes.length; i++) {
+    const code = codes[i]!;
+    if (code === 2 || code === 41) white[t1[i]!]!++;
+    else if (isCortex(code)) cortex[t1[i]!]!++;
+  }
+  const median = (counts: Uint32Array) => {
+    const half = counts.reduce((sum, count) => sum + count, 0) / 2;
+    if (!half) throw new Error('The labels hold no cerebral white matter or cortex');
+    let below = 0;
+    return counts.findIndex((count) => (below += count) > half);
+  };
+  return +(median(white) / Math.max(1, median(cortex))).toFixed(3);
 }
 
 export type ScanStage = 'reading' | 'segmenting' | 'fitting' | 'registering' | 'building';
@@ -95,6 +147,8 @@ export interface BuildListener {
   onView: (update: ScanViewUpdate) => void;
   /** TopoFit failed on this device; the cortex is meshed from the labels instead. */
   onFitFailed: () => void;
+  /** The anatomy's files before its registration, which takes minutes: the scan opens on them meanwhile. */
+  onOpen: (files: Map<string, ArrayBuffer>) => void;
 }
 
 /** How far through the fitting stage each step ends: fetching and aligning, then a hemisphere each. */
@@ -115,48 +169,52 @@ const ALIGNMENT_PER_SEGMENTATION = 0.8;
 
 export type ScanCompanions = Pick<
   ScanSources,
-  'appearance' | 'domains' | 'disorders' | 'segmentation'
+  'appearance' | 'domains' | 'disorders' | 'tables' | 'segmentation'
 > & {
   /** Reading and segmenting the scan, before this worker builds it. */
   segmentationSeconds: number;
-  /** The default anatomy's entries and records of fsaverage's atlases. */
-  atlasRecords: Omit<AtlasLayers, 'labels'>;
+  /** The default anatomy's entries and records of fsaverage's atlases and group maps. */
+  atlasRecords: AtlasRecords;
 };
 
 /**
  * Every file of the reader's anatomy: their scan resampled onto the labels' grid, meshed and described.
  * Where this browser has WebGPU its cortex is fitted by TopoFit, and where the registration tools are
- * served it carries fsaverage's atlases. A fit that fails on this device is reported (`onFitFailed`,
- * the statistics' `cortex`) and the cortex is meshed from the labels, as it is without WebGPU.
+ * served it carries fsaverage's atlases. Both are FreeSurfer's and run only under the reader's
+ * `licence`. A fit that fails on this device is reported (`onFitFailed`, the statistics' `cortex`)
+ * and the cortex is meshed from the labels, as it is without WebGPU or without a licence.
+ * A scan that is registered is built twice: `onOpen` takes its files without fsaverage's atlases as
+ * the registration begins, and the files returned carry them. Null where the registration failed on
+ * this device: the files `onOpen` took stand.
  */
 export async function buildScanFiles(
   file: string,
   scan: NiftiImage,
   labelsFile: ArrayBuffer,
   { atlasRecords, segmentationSeconds, ...companions }: ScanCompanions,
-  { onProgress, onView, onFitFailed }: BuildListener,
+  { onProgress, onView, onFitFailed, onOpen }: BuildListener,
   fits: boolean,
-): Promise<Map<string, ArrayBuffer>> {
+  licence: string | null,
+): Promise<Map<string, ArrayBuffer> | null> {
   const started = performance.now();
   const seconds = (since: number) => (performance.now() - since) / 1000;
   const { codes, voxelToWorld } = await readLabels(labelsFile);
   checkPlacement(scan, voxelToWorld);
+  checkLabels(codes);
   const values = resample(
     scan.volumes[0]!,
     { dims: scan.shape, voxelToWorld: scan.voxelToWorld },
     { dims: GRID, voxelToWorld },
   );
-  if (!codes.some((code) => code === 2 || code === 41)) {
-    // No cerebral white matter was labelled: not a T1-weighted scan of a head.
-    throw new ScanError('input');
-  }
   const t1 = toBytes(values, (voxel) => codes[voxel] === 2 || codes[voxel] === 41);
+  const contrast = whiteToCortex(codes, t1);
   const centre = brainCentre(codes);
   onView(labelPlanes(t1, codes, centre));
   const fitting = performance.now();
-  let fitted: FittedSurfaces | undefined;
-  let cortex: ScanStatistics['cortex'] = fits ? 'fitted' : 'no-webgpu';
-  if (fits) {
+  let fitted: TopoFitSurfaces | undefined;
+  let cortex: ScanStatistics['cortex'] =
+    licence === null ? 'no-licence' : fits ? 'fitted' : 'no-webgpu';
+  if (fits && licence !== null) {
     onProgress({
       stage: 'fitting',
       fraction: 0,
@@ -194,47 +252,81 @@ export async function buildScanFiles(
     }
   }
   const surfacesSeconds = fitted ? seconds(fitting) : null;
+  const occlusion = occlusionOf(companions.appearance);
+  const build = async (
+    registered?: Awaited<ReturnType<typeof import('./register/register.ts').registeredLayers>> & {
+      seconds: number;
+    },
+    shaded = true,
+  ) => {
+    const building = performance.now();
+    const surfaces =
+      fitted && registered
+        ? {
+            lh: { ...fitted.lh, sulc: registered.sulc.lh },
+            rh: { ...fitted.rh, sulc: registered.sulc.rh },
+          }
+        : fitted;
+    const anatomy = shaded
+      ? await shadedAnatomy(codes, t1, occlusion, surfaces, registered?.layers)
+      : buildAnatomy(codes, t1, surfaces);
+    return scanFiles({
+      codes,
+      t1,
+      voxelToWorld,
+      anatomy,
+      ...companions,
+      segmentation: [
+        companions.segmentation,
+        fitted && 'cortical surfaces by TopoFit (FreeSurfer 8.2)',
+        registered &&
+          'cortical atlases, Yeo’s 17 networks, the language network and the body map read from fsaverage through FreeSurfer 8.2’s sphere registration',
+        registered && 'sulcal depth by FreeSurfer 8.2’s mris_inflate',
+      ]
+        .filter(Boolean)
+        .join('; '),
+      statistics: () => ({
+        schema_version: 1,
+        input: scanInput(file, scan),
+        white_to_cortex: contrast,
+        cortex,
+        seconds: {
+          segmentation: segmentationSeconds,
+          surfaces: surfacesSeconds,
+          registration: registered?.seconds ?? null,
+          // Conforming the scan before the fit, and meshing and writing after it; a fit that failed is not counted.
+          building: seconds(building) + (fitting - started) / 1000,
+        },
+        surfaces: fitted ? surfaceAreas(fitted) : null,
+        registration: registered?.registration ?? null,
+      }),
+    });
+  };
   const tools = import.meta.env.SCAN_TOOLS;
-  let layers: AtlasLayers | undefined;
-  let registration: Record<Side, RegistrationCheck> | null = null;
-  let registrationSeconds: number | null = null;
-  if (fitted && tools) {
-    const registering = performance.now();
-    const { registeredLayers } = await import('./register/register.ts');
-    ({ layers, registration } = await registeredLayers(fitted, atlasRecords, tools, (fraction) =>
-      onProgress({ stage: 'registering', fraction }),
-    ));
-    registrationSeconds = seconds(registering);
+  if (!fitted || !tools || licence === null) {
+    onProgress({ stage: 'building', fraction: null });
+    return build();
   }
-  const building = performance.now();
+  const registering = performance.now();
+  onProgress({ stage: 'registering', fraction: 0 });
+  const { registeredLayers } = await import('./register/register.ts');
+  // The registration runs on its own workers while this one builds the files the scan opens on.
+  const outcome = registeredLayers(fitted, atlasRecords, tools, licence, (fraction) =>
+    onProgress({ stage: 'registering', fraction }),
+  ).then(
+    (value) => ({ value }),
+    (error: unknown) => ({ error }),
+  );
+  // The cast of TopoFit's surfaces would hold the first view back about 5 s: it opens unshaded.
+  onOpen(await build(undefined, false));
+  const result = await outcome;
+  if ('error' in result) {
+    console.error(result.error);
+    return null;
+  }
+  const registered = { ...result.value, seconds: seconds(registering) };
   onProgress({ stage: 'building', fraction: null });
-  return scanFiles({
-    codes,
-    t1,
-    anatomy: buildAnatomy(codes, t1, fitted?.surfaces, layers),
-    ...companions,
-    segmentation: [
-      companions.segmentation,
-      fitted && 'cortical surfaces by TopoFit (FreeSurfer 8.2)',
-      layers && 'cortical atlases read from fsaverage through FreeSurfer 8.2’s sphere registration',
-    ]
-      .filter(Boolean)
-      .join('; '),
-    statistics: (): ScanStatistics => ({
-      schema_version: 1,
-      input: scanInput(file, scan),
-      cortex,
-      seconds: {
-        segmentation: segmentationSeconds,
-        surfaces: surfacesSeconds,
-        registration: registrationSeconds,
-        // Conforming the scan before the fit, and meshing and writing after it; a fit that failed is not counted.
-        building: seconds(building) + (fitting - started) / 1000,
-      },
-      surfaces: fitted ? surfaceAreas(fitted.surfaces) : null,
-      registration,
-    }),
-  });
+  return build(registered);
 }
 
 /** Each hemisphere's white and pial surface area; TopoFit's surfaces are in millimetres. */

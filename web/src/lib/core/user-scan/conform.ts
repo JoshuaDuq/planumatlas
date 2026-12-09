@@ -52,14 +52,18 @@ export function targetToSource(source: Grid, target: Grid): number[][] {
 
 /**
  * The source sampled at each target voxel centre by trilinear interpolation, as scipy's
- * map_coordinates(order=1, mode='constant'): corners outside the source count as 0.
+ * map_coordinates(order=1, mode='constant'): corners outside the source count as 0. So does a
+ * corner without a value, so a background of NaN does not take the brain's outermost voxels.
  */
 export function resample(data: ArrayLike<number>, source: Grid, target: Grid): Float32Array {
   const [sx, sy, sz] = source.dims;
   const [tx, ty, tz] = target.dims;
   const m = targetToSource(source, target);
-  const at = (x: number, y: number, z: number) =>
-    x < 0 || y < 0 || z < 0 || x >= sx || y >= sy || z >= sz ? 0 : data[x + sx * (y + sy * z)]!;
+  const at = (x: number, y: number, z: number) => {
+    if (x < 0 || y < 0 || z < 0 || x >= sx || y >= sy || z >= sz) return 0;
+    const value = data[x + sx * (y + sy * z)]!;
+    return value === value ? value : 0;
+  };
   const out = new Float32Array(tx * ty * tz);
   let n = 0;
   for (let k = 0; k < tz; k++)

@@ -2,7 +2,7 @@ import { flushSync } from 'svelte';
 import { ASSET_BASE } from '../../build/site.ts';
 import { keepAnatomyCached } from '../boot/keep-cached.ts';
 import { releaseUnseen } from '../lib/core/assets/asset-cache.ts';
-import { localAnatomy } from '../lib/core/assets/local-anatomy.ts';
+import { adoptStagedFiles, localAnatomy, SCAN_ANATOMY } from '../lib/core/assets/local-anatomy.ts';
 import { loadAnatomies, resolveAnatomy } from '../lib/core/assets/published-anatomy.ts';
 import { loadOtherAnatomyFiles } from '../lib/core/assets/published-assets.ts';
 import { loadTractCatalog } from '../lib/core/diffusion/catalogs.ts';
@@ -20,6 +20,7 @@ import type {
 } from '../lib/engine/api.ts';
 import { createEngine as createRealEngine } from '../lib/engine/index.ts';
 import { qualityProfile } from '../lib/engine/render/quality.ts';
+import { keptScan, restoreKeptScan } from '../lib/state/kept-scan.ts';
 import { APP } from './application.svelte.ts';
 import type { App } from './application.svelte.ts';
 import { bindAppLifecycle } from './lifecycle.ts';
@@ -134,10 +135,14 @@ export async function startApp(
     const wanted = link.state;
     const modelsUrl = `${ASSET_BASE}models`;
     const index = await loadAnatomies(`${modelsUrl}/anatomies.json`);
-    // The reader's scan, once built in this page, is listed with the published anatomies.
-    const local = localAnatomy();
-    const published = local ? { ...index, anatomies: [...index.anatomies, local] } : index;
+    // The reader's scan, once built in this page, is listed with the published anatomies. One kept
+    // in this browser is listed too, and read back when it is the subject asked for.
+    adoptStagedFiles();
     const requested = wanted.anatomy ?? undefined;
+    const local =
+      localAnatomy() ??
+      (requested === SCAN_ANATOMY ? await restoreKeptScan() : keptScan()?.anatomy);
+    const published = local ? { ...index, anatomies: [...index.anatomies, local] } : index;
     const unpublished =
       requested !== undefined && !published.anatomies.some(({ id }) => id === requested);
     if (unpublished) link.rejected.push('anatomy');

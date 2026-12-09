@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
   import { tick } from 'svelte';
-  import { nativeSpace, UNSTATED } from '../../lib/core/coordinates/spaces.ts';
+  import { nativeSpace } from '../../lib/core/coordinates/spaces.ts';
   import { t, templateCopy } from '../../lib/core/i18n/index.ts';
   import { mapFileReason } from '../../lib/core/user-map/map-file-error.ts';
   import type { UserMapStore } from '../../lib/state/user-map.svelte.ts';
@@ -13,6 +13,7 @@
   import ChoiceGroup from '../../lib/ui/ChoiceGroup.svelte';
   import Select from '../../lib/ui/Select.svelte';
   import MethodsLink from '../info/MethodsLink.svelte';
+  import { overlayWording, spaceOptions } from '../../lib/core/coordinates/space-wording.ts';
   import OverlayMap from './OverlayMap.svelte';
 
   let {
@@ -31,15 +32,8 @@
   const uid = $props.id();
   const spaceId = `overlay-space-${uid}`;
 
-  const copy = $derived(t(lang, 'overlay'));
-  const options = $derived([
-    ...spaces.spaces.map(({ id, label, description }) => ({
-      value: id,
-      label,
-      title: description,
-    })),
-    { value: UNSTATED, label: t(lang, 'coordinate').unstated },
-  ]);
+  const copy = $derived(overlayWording(lang, spaces));
+  const options = $derived(spaceOptions(spaces, lang));
 
   // The map shown below the choice: the one picked, else the one on top, else the first slot.
   let picked = $state<number | null>(null);
@@ -121,15 +115,17 @@
     {#if choices.length > 1}<p class="hint">{copy.hues}</p>{/if}
   {:else}
     {#if choices.length < 2}<p class="hint intro">{copy.intro}</p>{/if}
-    <div class="stage-field">
-      <label class="stage-field-label" for={spaceId}>{copy.space}</label>
-      <Select
-        id={spaceId}
-        {options}
-        bind:value={() => layer.space, (space) => void layer.setSpace(space)}
-        disabled={current.status === 'loading'}
-      />
-    </div>
+    {#if options.length > 1}
+      <div class="stage-field">
+        <label class="stage-field-label" for={spaceId}>{copy.space}</label>
+        <Select
+          id={spaceId}
+          {options}
+          bind:value={() => layer.space, (space) => void layer.setSpace(space)}
+          disabled={current.status === 'loading'}
+        />
+      </div>
+    {/if}
   {/if}
   {#if current.status === 'loading'}
     <p class="hint" role="status">{copy.reading(current.name)}</p>

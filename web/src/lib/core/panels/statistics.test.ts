@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Region } from '../../types/index.ts';
 import reference from '../user-scan/statistics-reference.json';
-import { describeRegion } from '../user-scan/mindsnap.ts';
+import { describeRegion, unknownRegion } from '../user-scan/mindsnap.ts';
 import type { ScanStatistics } from '../user-scan/statistics.ts';
-import { atlasCaveat, statisticsSheet, type StatisticsTable } from './statistics.ts';
+import { statisticsSheet, type StatisticsTable } from './statistics.ts';
 
 const NNBSP = ' ';
 const regions: Region[] = [
@@ -13,30 +13,45 @@ const regions: Region[] = [
   { ...describeRegion(17), segmentation_volume_mm3: 3517 },
   { ...describeRegion(2028), surface_area_mm2: 4321.4 },
   { ...describeRegion(1028), atlas: 'destrieux', surface_area_mm2: 99 },
+  // The left medial wall: 5.0% of the left pial area below.
+  { ...unknownRegion('left'), surface_area_mm2: 9500 },
 ];
 const unregistered: ScanStatistics = {
   schema_version: 1,
   input: { file: 'sub-01_T1w.nii.gz', shape: [176, 256, 256], voxel_mm: [1, 1, 1.2] },
+  white_to_cortex: 1.5,
   cortex: 'no-webgpu',
   seconds: { segmentation: 31.6, surfaces: null, registration: null, building: 4.2 },
   surfaces: null,
+  unparcelled: null,
+  thickness: null,
   registration: null,
 };
 const registered: ScanStatistics = {
   ...unregistered,
   cortex: 'fitted',
+  // The medial wall as MindSnap's labels left it on each surface.
+  unparcelled: { left: 0.05, right: 0.06 },
   seconds: { segmentation: 31.6, surfaces: 7, registration: 131, building: 12 },
   surfaces: {
     left: { white_mm2: 80_123.4, pial_mm2: 190_000, vertices: 245_762 },
     right: { white_mm2: 81_000, pial_mm2: 191_500.6, vertices: 245_762 },
+  },
+  thickness: {
+    hemispheres: { left: 2.486, right: 2.504 },
+    regions: { 'desikan:right:28': [2.875, 0.61] },
   },
   registration: {
     left: { distance_error_percent: 19.27, folds: 0 },
     right: { distance_error_percent: 18.04, folds: 2 },
   },
 };
-const sheet = (statistics: ScanStatistics, lang: 'en' | 'fr' = 'en', atlases = ['desikan']) =>
-  statisticsSheet({ regions, atlases, statistics, atlas: 'desikan', lang });
+const sheet = (
+  statistics: ScanStatistics,
+  lang: 'en' | 'fr' = 'en',
+  atlases = ['desikan'],
+  listed = regions,
+) => statisticsSheet({ regions: listed, atlases, statistics, atlas: 'desikan', lang });
 // A range as the sheet gives it: one value where both ends round alike.
 const range = (values: number[], comma = false) => {
   const ends = [Math.min(...values), Math.max(...values)].map((value) =>
@@ -57,13 +72,16 @@ describe('the Statistics sheet', () => {
     ]);
     expect(texts(en.midline)).toEqual([['Brainstem', `20${NNBSP}586${NNBSP}mm³`]]);
     expect(en.regions!.title).toBe('Desikan-Killiany regions (1)');
-    expect(en.regions!.table.columns).toEqual(['Region', 'Side', 'Pial area']);
+    expect(en.regions!.table.columns).toEqual(['Region', 'Side', 'Pial area', 'Thickness']);
     expect(texts(en.regions!.table)).toEqual([
-      ['Superior frontal gyrus', 'Right', `4${NNBSP}321${NNBSP}mm²`],
+      ['Superior frontal gyrus', 'Right', `4${NNBSP}321${NNBSP}mm²`, `2.88${NNBSP}mm`],
     ]);
     expect(texts(sheet(registered, 'fr').regions!.table)).toEqual([
-      ['Gyrus frontal supérieur', 'Droite', `4${NNBSP}321${NNBSP}mm²`],
+      ['Gyrus frontal supérieur', 'Droite', `4${NNBSP}321${NNBSP}mm²`, `2,88${NNBSP}mm`],
     ]);
+    // A region none of whose vertices was measured keeps its row, without a thickness.
+    const unmeasured = { ...registered, thickness: { ...registered.thickness!, regions: {} } };
+    expect(texts(sheet(unmeasured).regions!.table)![0]![3]).toBe('');
   });
 
   it('reads the input and leaves out the stages, surfaces, areas and checks that did not run', () => {
@@ -108,9 +126,10 @@ describe('the Statistics sheet', () => {
       Math.max(...reference.registration.distance_error_percent.left),
     ];
     const en = sheet(registered);
+    expect(en.surfaces!.columns).toEqual(['Side', 'White', 'Pial', 'Mean thickness']);
     expect(texts(en.surfaces)).toEqual([
-      ['Left', `80${NNBSP}123${NNBSP}mm²`, `190${NNBSP}000${NNBSP}mm²`],
-      ['Right', `81${NNBSP}000${NNBSP}mm²`, `191${NNBSP}501${NNBSP}mm²`],
+      ['Left', `80${NNBSP}123${NNBSP}mm²`, `190${NNBSP}000${NNBSP}mm²`, `2.49${NNBSP}mm`],
+      ['Right', `81${NNBSP}000${NNBSP}mm²`, `191${NNBSP}501${NNBSP}mm²`, `2.50${NNBSP}mm`],
     ]);
     expect(en.registration!.rows[0]).toEqual([
       { text: 'Left' },
@@ -127,29 +146,113 @@ describe('the Statistics sheet', () => {
     });
   });
 
-  it('gives the tested agreement of the scan’s own atlases only, marking those the gate failed', () => {
-    const { agreement } = sheet(registered, 'en', ['destrieux', 'desikan', 'learning']);
-    expect(agreement!.rows.map(([atlas]) => atlas!.note)).toEqual([undefined, undefined]);
-    expect(sheet(registered, 'en', ['hcp-mmp']).agreement!.rows[0]![0]).toEqual({
-      text: 'HCP-MMP',
-      note: 'Below 90% of FastSurfer on a test scan',
+  it('says nothing above the measurements of a sound fit on voxels of 1.5 mm or less', () => {
+    expect(sheet(registered).cautions).toEqual([]);
+    expect(sheet(unregistered).cautions).toEqual([]);
+    // The bounds as the sheet rounds them: 1.50 mm, 15.0% and a ratio of 1.15.
+    const atBounds = {
+      ...registered,
+      input: { ...registered.input, voxel_mm: [1.504, 1, 1] },
+      white_to_cortex: 1.146,
+    };
+    const wall = (area: number) => [
+      ...regions,
+      { ...unknownRegion('right'), surface_area_mm2: area },
+    ];
+    expect(sheet(atBounds, 'en', ['desikan'], wall(191_500.6 * 0.1504)).cautions).toEqual([]);
+  });
+
+  it('says where the surfaces and the labels disagree, and that coarse voxels were not checked', () => {
+    // 15.06% of the right pial surface carried no parcel of the segmentation, and one voxel side is
+    // 1.506 mm. The regions are fsaverage's by now, and their medial wall is no part of it.
+    const coarse = {
+      ...registered,
+      unparcelled: { left: 0.05, right: 0.1506 },
+      input: { ...registered.input, voxel_mm: [1, 1.506, 1] },
+    };
+    const [disagreement, voxels] = sheet(coarse, 'en').cautions;
+    expect(disagreement).toMatch(
+      /^No Desikan-Killiany parcel was found on 15\.1% of the right pial surface\. /,
+    );
+    expect(disagreement).toContain('Do not rely on the areas.');
+    expect(voxels).toMatch(/^Voxels over 1\.5 mm are coarser/);
+    // Both hemispheres, in French.
+    const both = [
+      ...regions.filter(({ kind }) => kind !== 'non-region'),
+      { ...unknownRegion('left'), surface_area_mm2: 76_000 },
+      { ...unknownRegion('right'), surface_area_mm2: 95_750.3 },
+    ];
+    const half = { ...coarse, unparcelled: { left: 0.4, right: 0.5 } };
+    const fr = sheet(half, 'fr').cautions;
+    // The regions' own unlabelled area does not make the caution.
+    expect(sheet(registered, 'en', ['desikan'], both).cautions).toEqual([]);
+    expect(fr[0]).toContain(
+      `sur 40,0${NNBSP}% de la surface piale gauche et 50,0${NNBSP}% de la surface piale droite.`,
+    );
+    expect(fr[1]).toMatch(/^Des voxels de plus de 1,5 mm/);
+    // Without fitted surfaces there is no area to doubt.
+    expect(
+      sheet({ ...unregistered, input: coarse.input }, 'en', ['desikan'], both).cautions,
+    ).toEqual([voxels]);
+  });
+
+  it('says first that a file does not look T1-weighted, with or without fitted surfaces', () => {
+    const [contrast, ...rest] = sheet({ ...unregistered, white_to_cortex: 1.144 }).cautions;
+    expect(contrast).toMatch(
+      /^White matter reads 1\.14 times as bright as the cortex in this file, less than on a T1-weighted scan\. /,
+    );
+    expect(contrast).toContain('Do not rely on the labels or the measurements.');
+    expect(rest).toEqual([]);
+    // Before the other cautions, in French.
+    const coarse = {
+      ...registered,
+      input: { ...registered.input, voxel_mm: [2, 2, 2] },
+      white_to_cortex: 0.9,
+    };
+    const fr = sheet(coarse, 'fr').cautions;
+    expect(fr).toHaveLength(2);
+    expect(fr[0]).toMatch(/^La substance blanche est 0,90 fois aussi claire que le cortex/);
+    expect(fr[1]).toMatch(/^Des voxels de plus de/);
+  });
+
+  it('a FreeSurfer subject says whose surfaces it has, and takes no caution meant for MindSnap or TopoFit', () => {
+    // A subject whose figures would caution a segmented scan on all three counts.
+    const subject: ScanStatistics = {
+      ...registered,
+      cortex: 'subject',
+      input: { ...registered.input, voxel_mm: [2, 2, 2] },
+      white_to_cortex: 0.9,
+      seconds: { segmentation: null, surfaces: null, registration: null, building: 6.4 },
+      registration: null,
+    };
+    const both = [...regions, { ...unknownRegion('right'), surface_area_mm2: 60_000 }];
+    subject.unparcelled = { left: 0.05, right: 0.31 };
+    expect(sheet({ ...subject, cortex: 'fitted' }, 'en', ['desikan'], both).cautions).toHaveLength(
+      3,
+    );
+    const en = sheet(subject, 'en', ['desikan'], both);
+    expect(en.cautions).toEqual([]);
+    expect(en.cortex).toEqual({
+      text: 'FreeSurfer’s white and pial surfaces, read from the subject folder',
+      meshed: false,
     });
+    expect(sheet(subject, 'fr').cortex.text).toBe(
+      'Surfaces blanche et piale de FreeSurfer, lues dans le dossier du sujet',
+    );
+    expect(en.times).toEqual([{ label: 'Building the 3D view', value: `6${NNBSP}s` }]);
+    // Its own registration was not run here, so no check and no tested agreement is shown.
+    expect([en.registration, en.agreement]).toEqual([null, null]);
+    expect(en.outsideTested).toBe(false);
+    expect(texts(en.surfaces)).toHaveLength(2);
+  });
+
+  it('gives the tested agreement of the scan’s own atlases only', () => {
+    const { agreement } = sheet(registered, 'en', ['destrieux', 'desikan', 'learning']);
     expect(agreement!.columns).toEqual(['Atlas', 'Test scans', 'FastSurfer']);
     const { route, fastsurfer } = reference.agreement.desikan;
     expect(texts(agreement)).toEqual([
       expect.arrayContaining(['Destrieux']),
       ['Desikan-Killiany', range(route), range(fastsurfer)],
     ]);
-  });
-
-  it('adds the test scans’ Dice to the note of an atlas the gate failed, in the reader’s language', () => {
-    const { route, fastsurfer } = reference.agreement['hcp-mmp'];
-    expect(atlasCaveat('hcp-mmp', 'en')).toContain(
-      `(median Dice ${range(route)}, FastSurfer ${range(fastsurfer)})`,
-    );
-    expect(atlasCaveat('hcp-mmp', 'fr')).toContain(
-      `(Dice médian ${range(route, true)}, FastSurfer ${range(fastsurfer, true)})`,
-    );
-    expect(atlasCaveat('desikan', 'en')).toBeNull();
   });
 });

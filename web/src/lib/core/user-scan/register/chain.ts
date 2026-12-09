@@ -1,10 +1,12 @@
 // FreeSurfer 8.2's sphere registration of one hemisphere's white surface, in WebAssembly, with
-// recon-all's commands: smoothed and inflated, its curvatures measured, mapped to a sphere, then
-// registered to the folding atlas. Each tool gets a fresh instance (FreeSurfer keeps global state);
-// files pass between them in memory.
+// recon-all's commands: remeshed, smoothed and inflated, its curvatures measured, mapped to a
+// sphere, then registered to the folding atlas. Each tool gets a fresh instance (FreeSurfer keeps global state);
+// files pass between them in memory. Each tool runs FreeSurfer's licence check on the reader's licence.
 import type { Hemisphere } from '../topofit/preprocess.ts';
+import { writeSurface } from './surface-file.ts';
 
 interface FreeSurferModule {
+  ENV: Record<string, string>;
   FS: {
     mkdirTree(path: string): void;
     writeFile(path: string, data: Uint8Array): void;
@@ -23,17 +25,30 @@ const atlas = (hemi: Hemisphere) => `${hemi}.folding.atlas.acfb40.noaparc.i12.20
  * The chain's command lines, with mris_register's `-nsurfaces 2 -tol 2`, which halves its time.
  * `seconds`: each step's rough time in a browser, for the progress bar.
  */
-export const STEPS: readonly { tool: string; seconds: number; command(h: Hemisphere): string }[] = [
+export const STEPS: readonly {
+  tool: string;
+  seconds: number;
+  /** A step of the sulcal depth drawn, on files of its own. */
+  depth?: true;
+  command(h: Hemisphere): string;
+}[] = [
+  // The inflation and the registration expect the edges of FreeSurfer's own surfaces, about 0.9 mm.
+  // TopoFit's mesh is finer (0.68 mm), and on it both held-out scans miss the fine atlases.
+  {
+    tool: 'mris_remesh',
+    seconds: 9,
+    command: (h) => `--edge-len 0.9 -i ${h}.fitted -o ${h}.white`,
+  },
   {
     tool: 'mris_smooth',
     seconds: 1,
     command: (h) => `-n 3 -nw -seed 1234 ${h}.white ${h}.smoothwm`,
   },
-  { tool: 'mris_inflate', seconds: 4, command: (h) => `${h}.smoothwm ${h}.inflated` },
+  { tool: 'mris_inflate', seconds: 6, command: (h) => `${h}.smoothwm ${h}.inflated` },
   { tool: 'mris_curvature', seconds: 1, command: (h) => `-w -seed 1234 ${h}.white` },
   {
     tool: 'mris_curvature',
-    seconds: 11,
+    seconds: 16,
     command: (h) => `-seed 1234 -thresh .999 -n -a 5 -w -distances 10 10 ${h}.inflated`,
   },
   {
@@ -43,14 +58,34 @@ export const STEPS: readonly { tool: string; seconds: number; command(h: Hemisph
   },
   {
     tool: 'mris_sphere',
-    seconds: 43,
+    seconds: 80,
     command: (h) => `-threads 1 -seed 1234 ${h}.inflated ${h}.sphere`,
   },
   {
     tool: 'mris_register',
-    seconds: 60,
+    seconds: 185,
     command: (h) =>
       `-curv -threads 1 -nsurfaces 2 -tol 2 /work/${h}.sphere /work/${atlas(h)} /work/${h}.sphere.reg`,
+  },
+  // The sulcal depth drawn. Its scale follows the mesh that is inflated: against FreeSurfer's own
+  // surfaces it is 7 to 9% too deep on the registration's mesh, and 1 to 2% too shallow at 0.75 mm edges.
+  {
+    tool: 'mris_remesh',
+    seconds: 12,
+    depth: true,
+    command: (h) => `--edge-len 0.75 -i ${h}.fitted -o ${h}.white`,
+  },
+  {
+    tool: 'mris_smooth',
+    seconds: 2,
+    depth: true,
+    command: (h) => `-n 3 -nw -seed 1234 ${h}.white ${h}.smoothwm`,
+  },
+  {
+    tool: 'mris_inflate',
+    seconds: 10,
+    depth: true,
+    command: (h) => `${h}.smoothwm ${h}.inflated`,
   },
 ];
 
@@ -67,64 +102,133 @@ async function download(url: URL): Promise<Uint8Array> {
   return new Uint8Array(await response.arrayBuffer());
 }
 
+type Tool = { factory: Factory; wasm: WebAssembly.Module };
+
+const loadTool = (tool: string, tools: URL): Promise<Tool> =>
+  Promise.all([
+    import(/* @vite-ignore */ new URL(`${tool}.js`, tools).href) as Promise<{ default: Factory }>,
+    download(new URL(`${tool}.wasm`, tools)).then((bytes) =>
+      WebAssembly.compile(bytes as BufferSource),
+    ),
+  ]).then(([{ default: factory }, wasm]) => ({ factory, wasm }));
+
+// Where each instance finds the reader's licence, as FreeSurfer looks for it.
+const FREESURFER_HOME = '/freesurfer';
+
+/** One run of a tool in /work on `files`, under `licence`: its exit status, its log and the files left. */
+async function runTool(
+  { factory, wasm }: Tool,
+  tool: string,
+  args: string[],
+  files: ReadonlyMap<string, Uint8Array>,
+  licence: string,
+): Promise<{ status: number; log: string[]; files: Map<string, Uint8Array> }> {
+  const log: string[] = [];
+  // Emscripten's factory never settles when a supplied instantiateWasm fails, so the failure races it.
+  let failed!: (error: unknown) => void;
+  const failure = new Promise<never>((_, reject) => (failed = reject));
+  const started = factory({
+    thisProgram: tool,
+    instantiateWasm(
+      imports: WebAssembly.Imports,
+      done: (instance: WebAssembly.Instance, module: WebAssembly.Module) => void,
+    ) {
+      WebAssembly.instantiate(wasm, imports).then((instance) => done(instance, wasm), failed);
+      return {};
+    },
+    preRun: [
+      ({ ENV, FS }: FreeSurferModule) => {
+        ENV.FREESURFER_HOME = FREESURFER_HOME;
+        FS.mkdirTree(FREESURFER_HOME);
+        FS.writeFile(`${FREESURFER_HOME}/license.txt`, new TextEncoder().encode(licence));
+        FS.mkdirTree('/work');
+        for (const [name, data] of files) FS.writeFile(`/work/${name}`, data);
+        FS.chdir('/work');
+      },
+    ],
+    print: (line: string) => log.push(line),
+    printErr: (line: string) => log.push(line),
+  });
+  const module = await Promise.race([started, failure]);
+  const status = module.callMain(args);
+  const left = new Map<string, Uint8Array>();
+  for (const name of module.FS.readdir('/work')) {
+    if (name !== '.' && name !== '..') left.set(name, module.FS.readFile(`/work/${name}`));
+  }
+  return { status, log, files: left };
+}
+
+// An octahedron: the smallest closed surface a tool reads.
+const CHECK_SURFACE = writeSurface(
+  Float32Array.of(1, 0, 0, -1, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 1, 0, 0, -1),
+  Uint32Array.of(0, 2, 4, 2, 1, 4, 1, 3, 4, 3, 0, 4, 2, 0, 5, 1, 2, 5, 3, 1, 5, 0, 3, 5),
+);
+
 /**
- * `?h.sphere.reg` from `?h.white` (a surface file), with the tools and atlases at `tools`, and
- * mris_sphere's final distance error (%). `onStep` hears each step's index as it ends.
+ * Whether FreeSurfer's licence check accepts `licence`, the text of a license.txt: mris_curvature
+ * reads a surface under it, and every surface read begins with the check. A file with fewer than
+ * the four values the registration form has issued since FreeSurfer 6 is refused unread.
+ */
+export async function licenceAccepted(licence: string, tools: URL): Promise<boolean> {
+  if (licence.trim().split(/\s+/).length < 4) return false;
+  const tool = 'mris_curvature';
+  const { status, log } = await runTool(
+    await loadTool(tool, tools),
+    tool,
+    ['-w', 'lh.check'],
+    new Map([['lh.check', CHECK_SURFACE]]),
+    licence,
+  );
+  if (status === 0) return true;
+  if (log.some((line) => line.includes('FreeSurfer license'))) return false;
+  throw new Error(`${tool} exited with ${status}: ${log.slice(-4).join(' | ')}`);
+}
+
+/**
+ * The remeshed `?h.white` and its `?h.sphere.reg` from the fitted white surface (a surface file),
+ * with the tools and atlases at `tools` under the reader's `licence`, and mris_sphere's final
+ * distance error (%); then the finer `?h.white` of the sulcal depth and its `?h.sulc`. `onStep`
+ * hears each step's index as it ends.
  */
 export async function runChain(
   hemi: Hemisphere,
-  white: Uint8Array,
+  fitted: Uint8Array,
   tools: URL,
+  licence: string,
   onStep: (step: number) => void,
-): Promise<{ sphereReg: Uint8Array; distanceError: number }> {
-  const files = new Map([
-    [`${hemi}.white`, white],
+): Promise<{
+  white: Uint8Array;
+  sphereReg: Uint8Array;
+  distanceError: number;
+  depth: { white: Uint8Array; sulc: Uint8Array };
+}> {
+  const registration = new Map([
+    [`${hemi}.fitted`, fitted],
     [atlas(hemi), await download(new URL(atlas(hemi), tools))],
   ]);
-  const loaded = new Map<string, Promise<{ factory: Factory; wasm: WebAssembly.Module }>>();
+  const depth = new Map([[`${hemi}.fitted`, fitted]]);
+  const loaded = new Map<string, Promise<Tool>>();
   let distanceError: number | undefined;
-  const load = (tool: string) =>
-    Promise.all([
-      import(/* @vite-ignore */ new URL(`${tool}.js`, tools).href) as Promise<{ default: Factory }>,
-      download(new URL(`${tool}.wasm`, tools)).then((bytes) =>
-        WebAssembly.compile(bytes as BufferSource),
-      ),
-    ]).then(([{ default: factory }, wasm]) => ({ factory, wasm }));
-  for (const [step, { tool, command }] of STEPS.entries()) {
-    if (!loaded.has(tool)) loaded.set(tool, load(tool));
-    const { factory, wasm } = await loaded.get(tool)!;
-    const log: string[] = [];
-    // Emscripten's factory never settles when a supplied instantiateWasm fails, so the failure races it.
-    let failed!: (error: unknown) => void;
-    const failure = new Promise<never>((_, reject) => (failed = reject));
-    const started = factory({
-      thisProgram: tool,
-      instantiateWasm(
-        imports: WebAssembly.Imports,
-        done: (instance: WebAssembly.Instance, module: WebAssembly.Module) => void,
-      ) {
-        WebAssembly.instantiate(wasm, imports).then((instance) => done(instance, wasm), failed);
-        return {};
-      },
-      preRun: [
-        ({ FS }: FreeSurferModule) => {
-          FS.mkdirTree('/work');
-          for (const [name, data] of files) FS.writeFile(`/work/${name}`, data);
-          FS.chdir('/work');
-        },
-      ],
-      print: (line: string) => log.push(line),
-      printErr: (line: string) => log.push(line),
-    });
-    const module = await Promise.race([started, failure]);
-    const status = module.callMain(command(hemi).split(' '));
-    if (status !== 0)
-      throw new Error(`${tool} exited with ${status}: ${log.slice(-4).join(' | ')}`);
-    if (tool === 'mris_sphere') distanceError = finalDistanceError(log);
-    for (const name of module.FS.readdir('/work')) {
-      if (name !== '.' && name !== '..') files.set(name, module.FS.readFile(`/work/${name}`));
-    }
+  for (const [step, { tool, command, depth: ofDepth }] of STEPS.entries()) {
+    const files = ofDepth ? depth : registration;
+    if (!loaded.has(tool)) loaded.set(tool, loadTool(tool, tools));
+    const run = await runTool(
+      await loaded.get(tool)!,
+      tool,
+      command(hemi).split(' '),
+      files,
+      licence,
+    );
+    if (run.status !== 0)
+      throw new Error(`${tool} exited with ${run.status}: ${run.log.slice(-4).join(' | ')}`);
+    if (tool === 'mris_sphere') distanceError = finalDistanceError(run.log);
+    for (const [name, data] of run.files) files.set(name, data);
     onStep(step);
   }
-  return { sphereReg: files.get(`${hemi}.sphere.reg`)!, distanceError: distanceError! };
+  return {
+    white: registration.get(`${hemi}.white`)!,
+    sphereReg: registration.get(`${hemi}.sphere.reg`)!,
+    distanceError: distanceError!,
+    depth: { white: depth.get(`${hemi}.white`)!, sulc: depth.get(`${hemi}.sulc`)! },
+  };
 }

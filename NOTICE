@@ -24,8 +24,11 @@ only. It does not cover the neuroimaging data or the assets derived from it:
 everything under data/, public/models/ and public/diffusion/, and the model
 files under web/src/lib/core/user-scan/ (TopoFit, fsaverage), stays under the
 terms of its origin, listed in README.md and docs/reference/references.md;
-public/models/licenses/ holds the licence texts shipped with the data. Those
-terms include the FreeSurfer
+public/models/licenses/ holds the licence texts shipped with the data.
+FreeSurfer's registration tools and folding atlases in public/scan-tools/, and
+the patch scripts/scan-tools/fs-wasm.patch, are under the FreeSurfer Software
+License; public/scan-tools/NOTICE.txt holds the licences of the libraries
+linked into the tools. Those terms include the FreeSurfer
 Software License, the HCP Open Access Data Use Terms, the non-commercial CAB-NP
 License, CC BY-NC-SA 4.0 (Julich-Brain, receptor fingerprints, F-TRACT),
 CC BY-NC 3.0 (Nettekoven cerebellar atlas, SUIT), CC BY-SA 4.0 (arterial
@@ -35,7 +38,8 @@ ODbL 1.0 (Neurosynth), AGPL-3.0 (Benson visual-field template, neuropythy), the
 MNI template licence (MNI152NLin2009cAsym), GPL-2.0-or-later (SPM12 tissue
 probability maps, built from IXI under CC BY-SA 3.0), MIT (Schaefer, PAM50,
 Brainchop's MindSnap weights),
-BSD-2-Clause (the Aphasia Recovery Cohort's normalised lesions, Chris Rorden),
+BSD-2-Clause (the Aphasia Recovery Cohort's normalised lesions and dcm2niix,
+Chris Rorden),
 BSD-3-Clause (ENIGMA Toolbox summary statistics) and CC0 1.0.
 
 Planum is for research and education. It is not a medical device and must

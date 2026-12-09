@@ -1,18 +1,21 @@
 <!--
   The reader's own scan, from the Subject list's opener: what it takes and what stays on the device,
-  a file to choose or drop, then the scan being processed. While it runs the dialog shows three planes
+  the reader's FreeSurfer licence, a file to choose or drop, then the scan being processed. While it runs the dialog shows three planes
   of the reader's own scan (as read, then with mindsnap's labels, then with TopoFit's surfaces drawn
   across them), each step with its time, and one progress figure. Closing it leaves the scan running;
   the masthead's summary keeps the figure. Native modal Dialog, as the Statistics sheet.
 -->
 <script lang="ts">
+  import { tick } from 'svelte';
   import { t } from '../../lib/core/i18n/index.ts';
   import * as scanWords from '../../lib/core/i18n/areas/scan.ts';
   import { decimal, percent, withUnit } from '../../lib/core/format.ts';
   import { statisticsCopy } from '../../lib/core/panels/statistics.ts';
-  import { MapFileError, mapFileReason } from '../../lib/core/user-map/map-file-error.ts';
+  import { mapFileReason } from '../../lib/core/user-map/map-file-error.ts';
+  import type { DicomSeries } from '../../lib/core/user-scan/dicom.ts';
+  import type { Subject } from '../../lib/core/user-scan/subject.ts';
   import { MINDSNAP_CODES, isCortex, regionId } from '../../lib/core/user-scan/mindsnap.ts';
-  import { ScanError } from '../../lib/core/user-scan/scan-error.ts';
+  import { ScanError, scanReason } from '../../lib/core/user-scan/scan-error.ts';
   import type { ScanStage } from '../../lib/core/user-scan/scan.ts';
   import {
     VIEW_EDGES,
@@ -23,18 +26,43 @@
   import type { UserScanStore } from '../../lib/state/user-scan.svelte.ts';
   import type { Language } from '../../lib/types/index.ts';
   import { announce } from '../../lib/ui/announcer.svelte.ts';
+  import { droppedFiles } from '../../lib/ui/dropped-files.ts';
   import Dialog from '../../lib/ui/Dialog.svelte';
   import { iconGraphic } from '../../lib/ui/IconButton.svelte';
+  import ExternalLink from '../info/ExternalLink.svelte';
   import MethodsLink from '../info/MethodsLink.svelte';
 
   interface Props {
     open?: boolean;
     instant?: boolean;
     lang: Language;
-    scan: Pick<UserScanStore, 'state' | 'read' | 'cancel' | 'dismiss' | 'prepare'>;
+    scan: Pick<
+      UserScanStore,
+      | 'state'
+      | 'read'
+      | 'readSubject'
+      | 'cancel'
+      | 'dismiss'
+      | 'prepare'
+      | 'licence'
+      | 'useLicence'
+      | 'forgetLicence'
+    >;
     /** Takes focus on close when the opener is hidden: the data summary that shows it again. */
     fallbackFocus: () => HTMLElement | null;
+    /** Lists and converts DICOM series: dcm2niix, loaded when a reader first gives it files. */
+    dicomTool?: DicomTool;
   }
+
+  interface DicomTool {
+    list: (
+      files: File[],
+      signal: AbortSignal,
+      onRead: (share: number) => void,
+    ) => Promise<DicomSeries[]>;
+    convert: (series: DicomSeries, signal: AbortSignal) => Promise<File>;
+  }
+  const loadDicom = () => import('../../lib/core/user-scan/dicom.ts');
 
   let {
     open = $bindable(false),
@@ -42,6 +70,10 @@
     lang,
     scan,
     fallbackFocus,
+    dicomTool = {
+      list: async (...given) => (await loadDicom()).listDicom(...given),
+      convert: async (...given) => (await loadDicom()).convertDicom(...given),
+    },
   }: Props = $props();
 
   const uid = $props.id();
@@ -65,17 +97,116 @@
       .then((adapter) => (device = adapter ? 'fits' : 'labels'));
   });
 
+  // Where FreeSurfer registers its users and emails each a license.txt.
+  const FREESURFER_REGISTRATION = 'https://surfer.nmr.mgh.harvard.edu/registration.html';
+  let licenceInput = $state<HTMLInputElement>();
+  let licenceRow = $state<HTMLElement>();
+  // The row's command changes with the licence, so focus follows to the one now shown.
+  const focusLicence = () => tick().then(() => licenceRow?.querySelector('button')?.focus());
+  async function useLicence(file: File | undefined) {
+    if (!file) return;
+    await scan.useLicence(file);
+    await focusLicence();
+  }
+  function forgetLicence() {
+    scan.forgetLicence();
+    void focusLicence();
+  }
+
+  // Whether the surfaces, and the atlases read through them, open for this reader, or what they need.
+  const surfaces = $derived(
+    device === 'checking' || scan.licence === 'checking'
+      ? 'checking'
+      : device === 'labels'
+        ? 'webgpu'
+        : scan.licence === 'loaded'
+          ? 'ready'
+          : 'licence',
+  );
+
   let input = $state<HTMLInputElement>();
+  let folderInput = $state<HTMLInputElement>();
   let title = $state<HTMLElement>();
   let dropping = $state(false);
-  /** What was dropped that is not one file: a folder, or several files, as a DICOM series is. */
-  let refused = $state<{ folder: string } | { files: number } | null>(null);
+  // One file of these names is a volume; anything else, or several files, is read as DICOM.
+  const VOLUME = /\.(nii|gz|mgz|mgh)$/i;
+  // What a folder holds beside its one volume: BIDS sidecars and the file manager's hidden files.
+  const BESIDE = /^\.|\.(json|tsv|bval|bvec)$/i;
+  /** DICOM files on their way to a volume: being listed, waiting for the reader's series, converted. */
+  type Dicom =
+    | { status: 'listing'; files: number }
+    | { status: 'choosing'; series: DicomSeries[]; name: string }
+    | { status: 'converting'; series: DicomSeries };
+  let dicom = $state.raw<Dicom | null>(null);
+  let chosen = $state('');
+  /** The share of the files listed so far, 0 to 1: it moves as each folder of several is read. */
+  let listed = $state(0);
+  /** What could not be read before it reached the scan: its name and why. */
+  let failed = $state.raw<{ name: string; error: unknown } | null>(null);
+  let converting: AbortController | null = null;
+  const busy = () => scan.state.status === 'working' || converting !== null;
 
-  function read(file: File | undefined) {
-    if (!file || scan.state.status === 'working') return;
-    refused = null;
+  async function run(name: string, work: (signal: AbortSignal) => Promise<void>) {
+    const controller = (converting = new AbortController());
+    listed = 0;
+    try {
+      await work(controller.signal);
+    } catch (error) {
+      dicom = null;
+      if (controller.signal.aborted) return;
+      console.error(error);
+      failed = { name, error };
+    } finally {
+      if (converting === controller) converting = null;
+    }
+  }
+  async function convertSeries(series: DicomSeries, signal: AbortSignal) {
+    dicom = { status: 'converting', series };
+    const file = await dicomTool.convert(series, signal);
+    dicom = null;
     void scan.read(file);
   }
+  /**
+   * One volume file is read as it is, alone or beside its sidecars, and a FreeSurfer subject's folder
+   * from its own files; DICOM files are listed, and a lone series is converted.
+   */
+  function take(files: File[], name: string) {
+    if (!files.length || busy()) return;
+    failed = null;
+    const volumes = files.filter(({ name }) => VOLUME.test(name));
+    if (
+      volumes.length === 1 &&
+      files.every((file) => file === volumes[0] || BESIDE.test(file.name))
+    )
+      return void scan.read(volumes[0]!);
+    scan.dismiss();
+    void run(name, async (signal) => {
+      const { subjectFolder } = await import('../../lib/core/user-scan/subject.ts');
+      const subject = subjectFolder(files);
+      if (signal.aborted) return;
+      if (subject) return void scan.readSubject(subject);
+      dicom = { status: 'listing', files: files.length };
+      const series = await dicomTool.list(files, signal, (share) => (listed = share));
+      if (series.length === 1) return convertSeries(series[0]!, signal);
+      // The series dcm2niix takes for the T1-weighted one, where it names one.
+      chosen = (series.find(({ t1w }) => t1w) ?? series[0]!).id;
+      dicom = { status: 'choosing', series, name };
+    });
+  }
+  function openChosen() {
+    if (dicom?.status !== 'choosing' || converting) return;
+    const { series, name } = dicom;
+    const picked = series.find(({ id }) => id === chosen)!;
+    void run(name, (signal) => convertSeries(picked, signal));
+  }
+  function leaveDicom() {
+    converting?.abort();
+    converting = null;
+    dicom = null;
+  }
+  /** What a failure names: the folder, the one file, or how many files. */
+  const named = (files: readonly File[], folder?: string) =>
+    folder || (files.length === 1 ? files[0]!.name : copy.dicom.files(files.length));
 
   // While the dialog is open the whole page takes the drop, so a file let go beside the box is
   // read, and the browser never leaves the page for a dropped file: not while a scan runs either.
@@ -87,7 +218,7 @@
   function ondragover(event: DragEvent) {
     if (!open || !holdsFiles(event)) return;
     event.preventDefault();
-    if (scan.state.status === 'working') {
+    if (busy()) {
       event.dataTransfer!.dropEffect = 'none';
       return;
     }
@@ -100,13 +231,16 @@
     event.preventDefault();
     clearTimeout(dragEnds);
     dropping = false;
-    if (scan.state.status === 'working') return;
     const { files, items } = event.dataTransfer!;
-    const folder = Array.from(items).some((item) => item.webkitGetAsEntry?.()?.isDirectory);
-    if (files.length === 0) return;
-    if (!folder && files.length === 1) return read(files[0]);
-    scan.dismiss();
-    refused = folder && files.length === 1 ? { folder: files[0]!.name } : { files: files.length };
+    // Entries stay readable once the handler has returned; the items do not.
+    const entries = Array.from(items).flatMap((item) => item.webkitGetAsEntry?.() ?? []);
+    const folder = entries.find((entry) => entry.isDirectory)?.name;
+    const dropped = Array.from(files);
+    if (folder === undefined) return take(dropped, named(dropped));
+    droppedFiles(entries).then(
+      (found) => take(found, folder),
+      (error: unknown) => (failed = { name: folder, error }),
+    );
   }
   $effect(() => () => clearTimeout(dragEnds));
   function cancel() {
@@ -130,7 +264,8 @@
     if (open && !wasOpen) scan.prepare();
     if (wasOpen && !open) {
       scan.dismiss();
-      refused = null;
+      leaveDicom();
+      failed = null;
     }
     wasOpen = open;
   });
@@ -138,11 +273,8 @@
   /** Why the scan failed: segmentation's own reasons, or the file's as the overlay words them. */
   const reason = (error: unknown) =>
     error instanceof ScanError
-      ? words.reasons[error.code]
+      ? scanReason(words.reasons, error)
       : mapFileReason(t(lang, 'overlay'), t(lang, 'errors'), error);
-  /** A file in a format that is not read, which a converter turns into NIfTI. */
-  const converts = (error: unknown) =>
-    error instanceof MapFileError && (error.code === 'notNifti' || error.code === 'magic');
 
   const TIMES = ' × ';
   const grid = $derived(
@@ -178,7 +310,7 @@
       return {
         stage,
         status,
-        name: copy.steps[stage],
+        name: work.subject && stage === 'reading' ? copy.readSubject : copy.steps[stage],
         detail: status === 'running' && side ? copy.side[side] : null,
         time:
           status === 'failed'
@@ -196,9 +328,13 @@
       ? null
       : work.fitFailed
         ? copy.fitFailedNote
-        : work.input && !work.stages.includes('fitting')
-          ? copy.noWebGpu
-          : null,
+        : work.subject
+          ? null
+          : !work.licensed
+            ? copy.noLicence
+            : work.input && !work.stages.includes('fitting')
+              ? copy.noWebGpu
+              : null,
   );
 
   // Each part of the view is drawn once, when it arrives: the store replaces a part, never edits it.
@@ -214,7 +350,7 @@
     coronal: {},
     axial: {},
   });
-  // Surfaces are drawn at twice the planes' resolution, so a line stays fine when the plane is enlarged.
+  // Surfaces are drawn at three times the planes' resolution, so a line stays fine when the plane is enlarged.
   const LINE_SCALE = 3;
 
   function paint(
@@ -270,12 +406,6 @@
   $effect(() => (left ? stroke('left', left) : clear('left')));
   $effect(() => (right ? stroke('right', right) : clear('right')));
 
-  const stepIcon: Record<StepState, 'check' | null> = {
-    done: 'check',
-    running: null,
-    pending: null,
-    failed: null,
-  };
   const stageSaid = $derived(work ? words.stages[work.progress.stage as ScanStage] : '');
 </script>
 
@@ -337,18 +467,29 @@
           <figcaption>{copy.planes[plane]}</figcaption>
         </figure>
       {/each}
+      <p class="scan-key">
+        {#if labels}
+          <span>{work.subject ? copy.key.subjectLabels : copy.key.labels}</span>
+        {:else if t1}
+          <span>{copy.key.scan}</span>
+        {/if}
+        {#if fitted}
+          <span><i class="scan-key-line" data-surface="white"></i>{copy.key.white}</span>
+          <span><i class="scan-key-line" data-surface="pial"></i>{copy.key.pial}</span>
+        {/if}
+      </p>
     </div>
-    <p class="scan-key">
-      {#if labels}
-        <span>{copy.key.labels}</span>
-      {:else if t1}
-        <span>{copy.key.scan}</span>
-      {/if}
-      {#if fitted}
-        <span><i class="scan-key-line" data-surface="white"></i>{copy.key.white}</span>
-        <span><i class="scan-key-line" data-surface="pial"></i>{copy.key.pial}</span>
-      {/if}
-    </p>
+
+    <div class="scan-progress">
+      <progress id="{uid}-progress" aria-label={copy.progress} value={work.share} max="1"
+      ></progress>
+      <p class="scan-figure">
+        <span class="scan-percent">{percent(work.share, lang)}</span>
+        <span>{copy.elapsed(clock(work.elapsed))}</span>
+      </p>
+    </div>
+    <!-- The stage is announced as it changes; the figures, which tick every second, are not. -->
+    <p class="visually-hidden" role="status">{stageSaid}</p>
 
     <ol class="scan-steps">
       {#each steps as step (step.stage)}
@@ -357,8 +498,8 @@
           data-status={step.status}
           aria-current={step.status === 'running' ? 'step' : undefined}
         >
-          <span class="scan-step-mark" aria-hidden="true">
-            {#if stepIcon[step.status]}{@render iconGraphic('check')}{/if}
+          <span class="scan-mark" data-mark={step.status} aria-hidden="true">
+            {#if step.status === 'done'}{@render iconGraphic('check')}{/if}
           </span>
           <span class="scan-step-name">
             {step.name}{#if step.detail}<span class="scan-step-detail">
@@ -369,38 +510,19 @@
         </li>
       {/each}
     </ol>
-    {#if note}<p class="scan-note scan-caution">{note}</p>{/if}
-
-    <div class="scan-progress">
-      <progress id="{uid}-progress" aria-label={copy.progress} value={work.share} max="1"
-      ></progress>
-      <p class="scan-figure">
-        <span>{percent(work.share, lang)}</span>
-        <span>{copy.elapsed(clock(work.elapsed))}</span>
-      </p>
-    </div>
-    <!-- The stage is announced as it changes; the figures, which tick every second, are not. -->
-    <p class="visually-hidden" role="status">{stageSaid}</p>
+    {#if note}<p class="scan-notice scan-caution">{note}</p>{/if}
 
     <div class="scan-foot">
-      <p class="scan-note">{copy.continues}</p>
+      <p class="scan-note">{work.opened ? copy.continuesOpen : copy.continues}</p>
       <button type="button" class="scan-button" onclick={cancel}>{words.cancel}</button>
     </div>
   {:else}
     <p class="scan-lead">{copy.lead}</p>
-    {#if refused}
-      <p class="scan-error" role="alert">
-        <strong>
-          {'folder' in refused ? copy.folder(refused.folder) : copy.several(refused.files)}
-        </strong>
-        {copy.oneFile}
-        {copy.convert}
-      </p>
-    {:else if current.status === 'error'}
-      <p class="scan-error" role="alert">
-        <strong>{copy.failed(current.name)}</strong>
-        {reason(current.error)}
-        {#if converts(current.error)}{copy.convert}{/if}
+    {#if failed ?? (current.status === 'error' ? current : null)}
+      {@const { name, error } = failed ?? (current as { name: string; error: unknown })}
+      <p class="scan-notice scan-error" role="alert">
+        <strong>{copy.failed(name)}</strong>
+        {reason(error)}
       </p>
     {/if}
     <input
@@ -411,38 +533,160 @@
       tabindex="-1"
       aria-hidden="true"
       onchange={(event) => {
-        const file = event.currentTarget.files?.[0];
+        const files = Array.from(event.currentTarget.files ?? []);
         event.currentTarget.value = '';
-        read(file);
+        take(files, named(files));
       }}
     />
-    <div class="scan-drop" data-dropping={dropping ? '' : undefined}>
-      <p class="scan-drop-line">
-        {#if dropping}
-          {copy.dropping}
-        {:else}
-          {copy.drop}
-          <button
-            type="button"
-            class="scan-button"
-            aria-describedby="{uid}-accepts"
-            onclick={() => input?.click()}
-          >
-            {copy.choose}
-          </button>
-        {/if}
-      </p>
-      <p class="scan-accepts" id="{uid}-accepts">{copy.accepts}</p>
-    </div>
+    <input
+      bind:this={folderInput}
+      class="visually-hidden"
+      type="file"
+      webkitdirectory
+      tabindex="-1"
+      aria-hidden="true"
+      onchange={(event) => {
+        const files = Array.from(event.currentTarget.files ?? []);
+        event.currentTarget.value = '';
+        take(files, named(files, files[0]?.webkitRelativePath.split('/')[0]));
+      }}
+    />
+    <input
+      bind:this={licenceInput}
+      class="visually-hidden"
+      type="file"
+      accept=".txt,.license,text/plain"
+      tabindex="-1"
+      aria-hidden="true"
+      onchange={(event) => {
+        const file = event.currentTarget.files?.[0];
+        event.currentTarget.value = '';
+        void useLicence(file);
+      }}
+    />
+    {#if dicom?.status === 'choosing'}
+      <!-- A folder with several series: the reader says which one is the T1-weighted scan. -->
+      <fieldset class="scan-series">
+        <legend class="scan-heading">{copy.dicom.choose}</legend>
+        <div class="scan-series-list">
+          {#each dicom.series as series (series.id)}
+            <label class="scan-series-row">
+              <input type="radio" name="{uid}-series" value={series.id} bind:group={chosen} />
+              <span class="scan-series-name">{series.number} · {series.description}</span>
+              <span class="scan-series-meta">
+                {copy.dicom.meta(series.images, series.columns, series.rows)}
+              </span>
+            </label>
+          {/each}
+        </div>
+      </fieldset>
+      <div class="scan-foot">
+        <button type="button" class="scan-button" onclick={leaveDicom}>{copy.dicom.back}</button>
+        <button type="button" class="scan-button scan-button-primary" onclick={openChosen}>
+          {copy.dicom.open}
+        </button>
+      </div>
+    {:else if dicom}
+      <div class="scan-drop">
+        <p class="scan-drop-line">
+          <span role="status">
+            {dicom.status === 'listing'
+              ? copy.dicom.listing(dicom.files)
+              : copy.dicom.converting(`${dicom.series.number} · ${dicom.series.description}`)}
+          </span>
+          {#if dicom.status === 'listing' && listed > 0}
+            <span class="scan-percent" aria-hidden="true">{percent(listed, lang)}</span>
+          {/if}
+          <button type="button" class="scan-button" onclick={leaveDicom}>{copy.dicom.stop}</button>
+        </p>
+      </div>
+    {:else}
+      <div class="scan-drop" data-dropping={dropping ? '' : undefined}>
+        <p class="scan-drop-line">
+          {#if dropping}
+            {copy.dropping}
+          {:else}
+            {copy.drop}
+            <button
+              type="button"
+              class="scan-button scan-button-primary"
+              aria-describedby="{uid}-accepts"
+              onclick={() => input?.click()}
+            >
+              {copy.choose}
+            </button>
+            <button
+              type="button"
+              class="scan-button"
+              aria-describedby="{uid}-accepts"
+              onclick={() => folderInput?.click()}
+            >
+              {copy.chooseFolder}
+            </button>
+          {/if}
+        </p>
+        <p class="scan-accepts" id="{uid}-accepts">{copy.accepts}</p>
+      </div>
+    {/if}
+    <p class="scan-privacy"><strong>{copy.privacy}</strong> {copy.privacyBody}</p>
+
+    <h3 class="scan-heading" id="{uid}-opens">{copy.result}</h3>
+    <ul class="scan-opens" aria-labelledby="{uid}-opens">
+      <li class="scan-part">
+        <span class="scan-mark" data-mark="done" aria-hidden="true">
+          {@render iconGraphic('check')}
+        </span>
+        <span class="scan-part-name">{copy.labels.name}</span>
+        <span class="scan-part-status">{copy.opens.always}</span>
+        <p class="scan-part-body">{copy.labels.body(CORTICAL, STRUCTURES)}</p>
+      </li>
+      <li class="scan-part">
+        <span
+          class="scan-mark"
+          data-mark={surfaces === 'ready' ? 'done' : 'pending'}
+          aria-hidden="true"
+        >
+          {#if surfaces === 'ready'}{@render iconGraphic('check')}{/if}
+        </span>
+        <span class="scan-part-name">{copy.surfaces.name}</span>
+        <span class="scan-part-status">{copy.opens[surfaces]}</span>
+        <p class="scan-part-body">{copy.surfaces.body}</p>
+        <dl class="scan-needs">
+          <dt>{copy.device}</dt>
+          <dd>{copy.deviceBody[device]}</dd>
+          <dt>{copy.licence.title}</dt>
+          <dd bind:this={licenceRow} class="scan-licence">
+            <span
+              role="status"
+              class:scan-licence-refused={scan.licence === 'refused' ||
+                scan.licence === 'unchecked'}
+            >
+              {copy.licence[scan.licence]}
+            </span>
+            {#if scan.licence === 'loaded'}
+              <button type="button" class="scan-button" onclick={forgetLicence}>
+                {copy.licence.remove}
+              </button>
+            {:else if scan.licence !== 'checking'}
+              <span class="scan-licence-commands">
+                <button type="button" class="scan-button" onclick={() => licenceInput?.click()}>
+                  {copy.licence.choose}
+                </button>
+                <ExternalLink href={FREESURFER_REGISTRATION} {lang} hreflang="en">
+                  {copy.licence.register}
+                </ExternalLink>
+              </span>
+            {/if}
+          </dd>
+        </dl>
+      </li>
+    </ul>
+
     <dl class="scan-facts">
-      <dt>{copy.privacy}</dt>
-      <dd>{copy.privacyBody}</dd>
-      <dt>{copy.result}</dt>
-      <dd>{copy.resultBody(CORTICAL, STRUCTURES)}</dd>
-      <dt>{copy.device}</dt>
-      <dd>{copy.deviceBody[device]}</dd>
       <dt>{copy.time}</dt>
       <dd>{copy.timeBody}</dd>
+      <dt>{copy.subject}</dt>
+      <dd>{copy.subjectBody}</dd>
       <dt>{copy.limits}</dt>
       <dd>{copy.limitsBody}</dd>
     </dl>
@@ -456,18 +700,22 @@
       margin: 0;
     }
     .scan-lead {
-      margin: var(--space-2) 0 var(--space-3);
+      margin: var(--space-2) 0 var(--space-4);
       font-size: var(--text-ui);
       line-height: var(--lh-ui);
+      color: var(--text-secondary);
     }
     .scan-file,
     .scan-note,
-    .scan-key,
-    .scan-accepts {
+    .scan-accepts,
+    .scan-privacy {
       margin: 0;
       font-size: var(--text-caption);
       line-height: var(--lh-caption);
       color: var(--text-secondary);
+    }
+    .scan-accepts {
+      text-wrap: balance;
     }
     .scan-file {
       margin-block: var(--space-2);
@@ -475,16 +723,19 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* The chooser: a ruled area that takes a dropped file, with the one command inside it. */
+    /* The chooser: a ruled area that takes a dropped file, with the one primary command inside it. */
     .scan-drop {
       display: grid;
       justify-items: center;
-      gap: var(--space-1);
+      gap: var(--space-2);
       padding: var(--space-5) var(--space-4);
       border: 1px dashed var(--border-control);
       border-radius: var(--radius-panel);
       background: var(--surface-navigation);
       text-align: center;
+      transition:
+        border-color var(--ui-transition) var(--ease-ui),
+        background-color var(--ui-transition) var(--ease-ui);
     }
     .scan-drop[data-dropping] {
       border-style: solid;
@@ -496,11 +747,53 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: var(--space-2);
+      gap: var(--space-2) var(--space-3);
       min-height: var(--control-height);
       margin: 0;
       font-size: var(--text-ui);
       line-height: var(--lh-ui);
+    }
+    /* The series of a DICOM folder: one row each, the list scrolling past a dozen. */
+    .scan-series {
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    .scan-series .scan-heading {
+      margin-top: 0;
+      padding: 0;
+    }
+    .scan-series-list {
+      max-height: 17rem;
+      overflow-y: auto;
+      border-block: 1px solid var(--border-subtle);
+    }
+    .scan-series-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--space-3);
+      min-height: var(--control-height);
+      padding: var(--space-1) var(--space-2);
+      font-size: var(--text-ui);
+      line-height: var(--lh-ui);
+      cursor: pointer;
+    }
+    .scan-series-row + .scan-series-row {
+      border-top: 1px solid var(--border-subtle);
+    }
+    .scan-series-row input {
+      margin: 0;
+      accent-color: var(--accent);
+    }
+    .scan-series-name {
+      overflow-wrap: anywhere;
+    }
+    .scan-series-meta {
+      color: var(--text-tertiary);
+      font-size: var(--text-caption);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
     .scan-button {
       min-height: var(--control-height);
@@ -514,33 +807,135 @@
       line-height: var(--lh-ui);
       white-space: nowrap;
       cursor: pointer;
+      transition:
+        background-color var(--ui-transition) var(--ease-ui),
+        transform var(--press-transition) var(--ease-ui);
+    }
+    .scan-button-primary {
+      padding-inline: var(--space-4);
+      background: var(--primary-fill);
+      color: var(--primary-ink);
     }
     .scan-button:active {
       transform: scale(var(--press-scale, 0.97));
     }
-    .scan-error {
-      margin: 0 0 var(--space-3);
+    .scan-privacy {
+      margin-top: var(--space-2);
+    }
+    .scan-privacy strong {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* What is said about the scan: a file that could not be opened, a cortex meshed from the labels. */
+    .scan-notice {
+      margin: 0;
       padding: var(--space-2) var(--space-3);
-      border-left: 2px solid var(--danger);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
       background: var(--surface-navigation);
       font-size: var(--text-ui);
       line-height: var(--lh-ui);
     }
+    .scan-error {
+      margin-bottom: var(--space-3);
+    }
     .scan-error strong {
       display: block;
       font-weight: 600;
+      color: var(--danger);
       overflow-wrap: anywhere;
     }
-    .scan-facts {
-      display: grid;
-      grid-template-columns: max-content minmax(0, 1fr);
-      gap: var(--space-2) var(--space-4);
-      margin: var(--space-4) 0 0;
+    .scan-caution {
+      margin-top: var(--space-3);
+    }
+
+    /* What opens: each part of a scan on a ruled row, marked and worded as the steps are. */
+    .scan-heading {
+      margin: var(--space-5) 0 var(--space-2);
+      font-size: var(--text-ui);
+      font-weight: 600;
+      line-height: var(--lh-ui);
+    }
+    .scan-opens {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid var(--border-subtle);
       font-size: var(--text-ui);
       line-height: var(--lh-ui);
     }
-    .scan-facts dt {
+    .scan-part {
+      display: grid;
+      grid-template-columns: 16px minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: var(--space-2);
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .scan-part-name {
+      font-weight: 600;
+    }
+    .scan-part-status {
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
       color: var(--text-secondary);
+    }
+    .scan-part-body,
+    .scan-needs {
+      grid-column: 2 / -1;
+    }
+    .scan-part-body {
+      max-width: 80ch;
+      margin: var(--space-1) 0 0;
+      color: var(--text-secondary);
+    }
+    /* What the second part needs, each with its state and the command that provides it. */
+    .scan-needs {
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      gap: var(--space-3) var(--space-4);
+      margin: var(--space-3) 0 0;
+      padding: var(--space-3);
+      border-radius: var(--radius-panel);
+      background: var(--surface-navigation);
+    }
+    .scan-needs dt {
+      font-weight: 500;
+    }
+    .scan-needs dd {
+      margin: 0;
+      color: var(--text-secondary);
+    }
+    .scan-licence {
+      display: grid;
+      justify-items: start;
+      gap: var(--space-2);
+    }
+    .scan-licence-refused {
+      color: var(--danger);
+    }
+    .scan-licence-commands {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2) var(--space-4);
+    }
+    .scan-needs .scan-button {
+      background: var(--surface-tonal-hover);
+    }
+
+    .scan-facts {
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      gap: var(--space-1) var(--space-4);
+      margin: var(--space-4) 0 0;
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
+      color: var(--text-secondary);
+    }
+    .scan-facts dt {
+      font-weight: 600;
     }
     .scan-facts dd {
       margin: 0;
@@ -558,7 +953,7 @@
       /* Apart, so that one plane's edge letter is not read with its neighbour's. */
       column-gap: var(--space-4);
       padding: var(--space-1) var(--space-2) var(--space-2);
-      border-radius: var(--radius-control);
+      border-radius: var(--radius-panel);
       background: var(--scene-background);
       color: var(--overlay-ink-muted);
       --scan-white: var(--overlay-ink);
@@ -627,26 +1022,31 @@
     .scan-edge[data-edge='right'] {
       right: 0;
     }
+    /* The key belongs to the planes: under them, on their black, ruled off from the slices. */
     .scan-key {
+      grid-column: 1 / -1;
       display: flex;
       flex-wrap: wrap;
+      justify-content: center;
       gap: var(--space-1) var(--space-4);
       min-height: var(--lh-caption);
-      margin-top: var(--space-1);
+      margin: var(--space-2) 0 0;
+      padding-top: var(--space-2);
+      border-top: 1px solid var(--overlay-border);
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
     }
     .scan-key span {
       display: inline-flex;
       align-items: center;
       gap: var(--space-2);
     }
-    /* The key's lines are drawn on the planes' black, where their inks are legible in both themes. */
     .scan-key-line {
       display: inline-block;
       width: 18px;
-      height: 6px;
+      height: 2px;
       border-radius: 1px;
-      background: linear-gradient(var(--line), var(--line)) center / 100% 2px no-repeat
-        var(--scene-background);
+      background: var(--line);
     }
     .scan-key-line[data-surface='white'] {
       --line: var(--overlay-ink);
@@ -655,10 +1055,56 @@
       --line: var(--overlay-accent);
     }
 
+    /* One figure for the whole scan, then the steps it counts. */
+    .scan-progress {
+      margin-top: var(--space-4);
+    }
+    progress {
+      appearance: none;
+      display: block;
+      width: 100%;
+      height: 4px;
+      border: 0;
+      border-radius: 2px;
+      overflow: hidden;
+      background: var(--border-subtle);
+      color: var(--text-primary);
+    }
+    progress::-webkit-progress-bar {
+      background: var(--border-subtle);
+    }
+    progress::-webkit-progress-value {
+      border-radius: 2px;
+      background: var(--text-primary);
+      transition: width 1s linear;
+    }
+    progress::-moz-progress-bar {
+      border-radius: 2px;
+      background: var(--text-primary);
+    }
+    .scan-figure {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-4);
+      margin: var(--space-2) 0 0;
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+    }
+    .scan-percent {
+      font-size: var(--text-ui);
+      font-weight: 600;
+      line-height: var(--lh-ui);
+      color: var(--text-primary);
+    }
+
     .scan-steps {
-      margin: var(--space-4) 0 0;
+      margin: var(--space-3) 0 0;
       padding: 0;
       list-style: none;
+      border-top: 1px solid var(--border-subtle);
       font-size: var(--text-ui);
       line-height: var(--lh-ui);
     }
@@ -667,7 +1113,7 @@
       grid-template-columns: 16px minmax(0, 1fr) auto;
       align-items: center;
       column-gap: var(--space-2);
-      padding: var(--space-1) 0;
+      padding: var(--space-2) 0;
       border-bottom: 1px solid var(--border-subtle);
       color: var(--text-secondary);
     }
@@ -678,24 +1124,27 @@
       color: var(--text-primary);
       font-weight: 600;
     }
-    .scan-step-mark {
+    /* A check for what is done or opens, a ring for what is to come or does not, a dot for the step running, a bar for one that did not run. */
+    .scan-mark {
       display: grid;
       place-items: center;
       width: 16px;
       height: 16px;
     }
-    /* A ring for a step to come, a dot for the one running, a bar for one that did not run. */
-    .scan-step:not([data-status='done']) .scan-step-mark::before {
+    .scan-mark:not([data-mark='done'])::before {
       content: '';
       width: 6px;
       height: 6px;
       border: 1px solid currentColor;
       border-radius: 50%;
     }
-    .scan-step[data-status='running'] .scan-step-mark::before {
+    .scan-part .scan-mark[data-mark='pending'] {
+      color: var(--text-tertiary);
+    }
+    .scan-mark[data-mark='running']::before {
       background: currentColor;
     }
-    .scan-step[data-status='failed'] .scan-step-mark::before {
+    .scan-mark[data-mark='failed']::before {
       width: 8px;
       height: 0;
       border-width: 1px 0 0;
@@ -710,45 +1159,7 @@
       font-variant-numeric: tabular-nums;
       color: var(--text-secondary);
     }
-    .scan-caution {
-      margin-top: var(--space-2);
-      color: var(--text-primary);
-    }
 
-    .scan-progress {
-      margin-top: var(--space-4);
-    }
-    progress {
-      appearance: none;
-      display: block;
-      width: 100%;
-      height: 2px;
-      border: 0;
-      border-radius: 1px;
-      overflow: hidden;
-      background: var(--border-subtle);
-      color: var(--text-primary);
-    }
-    progress::-webkit-progress-bar {
-      background: var(--border-subtle);
-    }
-    progress::-webkit-progress-value {
-      background: var(--text-primary);
-      transition: width 1s linear;
-    }
-    progress::-moz-progress-bar {
-      background: var(--text-primary);
-    }
-    .scan-figure {
-      display: flex;
-      justify-content: space-between;
-      gap: var(--space-4);
-      margin: var(--space-1) 0 0;
-      font-size: var(--text-caption);
-      line-height: var(--lh-caption);
-      font-variant-numeric: tabular-nums;
-      color: var(--text-secondary);
-    }
     .scan-foot {
       display: flex;
       align-items: center;
@@ -759,6 +1170,12 @@
     @media (hover: hover) and (pointer: fine) {
       .scan-button:hover {
         background: var(--surface-tonal-hover);
+      }
+      .scan-needs .scan-button:hover {
+        background: var(--surface-raised);
+      }
+      .scan-button-primary:hover {
+        background: var(--primary-fill-hover);
       }
     }
     @media (pointer: coarse) {
@@ -772,12 +1189,25 @@
         column-gap: var(--space-2);
         padding-inline: var(--space-1);
       }
+      /* A part's state goes under its name, and what it needs under each label. */
+      .scan-part {
+        grid-template-columns: 16px minmax(0, 1fr);
+      }
+      .scan-part-status {
+        grid-column: 2;
+      }
+      .scan-needs,
       .scan-facts {
         grid-template-columns: minmax(0, 1fr);
-        gap: 0;
+        row-gap: 0;
       }
+      .scan-needs dd,
       .scan-facts dd {
         margin-bottom: var(--space-2);
+      }
+      .scan-needs dd:last-child,
+      .scan-facts dd:last-child {
+        margin-bottom: 0;
       }
       .scan-foot {
         flex-direction: column;

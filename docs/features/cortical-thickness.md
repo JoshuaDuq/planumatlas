@@ -1,6 +1,6 @@
 # Cortical thickness
 
-The **Colour** option **Cortical thickness**, under **Morphometry**, colours the cortex by its own thickness, as FreeSurfer measured it on the T1-weighted (T1) magnetic resonance imaging (MRI) scan of sub_013 of the MGH Connectome Diffusion Microstructure Dataset (CDMD) (Fig. 1). A cortical region's **Measurements and source** gives its mean. It is one individual's measurement, not a population's, and it is published for CDMD alone.
+The **Colour** option **Cortical thickness**, under **Morphometry**, colours the cortex by its own thickness, as FreeSurfer measured it on the T1-weighted (T1) magnetic resonance imaging (MRI) scan of sub_013 of the MGH Connectome Diffusion Microstructure Dataset (CDMD) (Fig. 1). A cortical region's **Measurements and source** gives its mean. It is one individual's measurement, not a population's, and it is published for CDMD alone. A reader's [own scan](your-scan.md) is coloured in the same way, by the thickness between its fitted surfaces.
 
 ```{figure} figures/cortical-thickness-1-light.webp
 :alt: Two views of the left hemisphere of CDMD coloured by cortical thickness on viridis, dark blue for thin and yellow for thick cortex, above a key reading 1.0 to 4.0 mm. a, the lateral side. b, the medial side, where the unmeasured medial wall keeps its tissue colour.

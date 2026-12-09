@@ -92,6 +92,8 @@ export interface KeySources {
   cerebellar?: readonly CerebellarFunctionRegion[] | null;
   /** The thickness key's ends in mm, when the build publishes this brain's cortical thickness. */
   thickness?: readonly [number, number] | null;
+  /** The thickness lies between TopoFit's surfaces of the reader's scan, not FreeSurfer's. */
+  thicknessFitted?: boolean;
   /** The build publishes the network matrix (`manifest.network_matrix`). */
   networkMatrix?: boolean;
   /** The sulcal depth key's half-width in mm, centred on 0, when the cortex carries the depth's span. */
@@ -238,7 +240,7 @@ export function keyPlates(sources: KeySources): KeyPlate[] {
           ramp: THICKNESS_RAMP.map(networkCss),
         },
       ],
-      note: words.thicknessNote,
+      note: sources.thicknessFitted ? words.thicknessFittedNote : words.thicknessNote,
       pickable: false,
     });
   }

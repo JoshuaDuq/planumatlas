@@ -1,6 +1,6 @@
 # Sulcal depth
 
-The **Colour** option **Sulcal depth**, under **Morphometry**, colours the cortex by FreeSurfer's sulcal depth: blue on the gyral crowns, red in the sulci (Fig. 1). Every cortex already carries the depth, so the colour downloads nothing. It is shown on sub_013 of the MGH Connectome Diffusion Microstructure Dataset (CDMD) and on the Montreal Neurological Institute (MNI) template.
+The **Colour** option **Sulcal depth**, under **Morphometry**, colours the cortex by FreeSurfer's sulcal depth: blue on the gyral crowns, red in the sulci (Fig. 1). Every cortex already carries the depth, so the colour downloads nothing. It is shown on sub_013 of the MGH Connectome Diffusion Microstructure Dataset (CDMD) and on the Montreal Neurological Institute (MNI) template. A reader's [own scan](your-scan.md#sulcal-depth) carries its own depth where it has FreeSurfer's surfaces or was registered in the browser.
 
 ```{figure} figures/sulcal-depth-1-light.webp
 :alt: Two lateral views of the left hemisphere of CDMD coloured by sulcal depth, blue on the crowns and red in the sulci, above a key reading −18 to +18 mm. a, the pial surface, almost all blue. b, the white surface, where the opened sulci show red floors.

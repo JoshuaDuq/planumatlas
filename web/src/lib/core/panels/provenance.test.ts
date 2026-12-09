@@ -96,6 +96,20 @@ test('the reader’s scan names the cortical atlases its own manifest carries', 
     /It carries Destrieux, HCP-MMP, and Desikan-Killiany, with/,
   );
   assert.match(note(['hcp-mmp', 'julich'], 'fr')!, /Elle porte HCP-MMP et Julich-Brain, avec/);
+  // A FreeSurfer subject's folder is not said to be segmented here.
+  const subject = (lang: 'en' | 'fr') =>
+    provenanceRows(
+      {
+        anatomy: { id: SCAN_ANATOMY, display_name: 'Your scan' },
+        atlases: [{ id: 'desikan' }],
+        scan_statistics: { file: 'statistics.json', cortex: 'subject' },
+      } as never,
+      { lang },
+    )[0]!.items[0]!.note!;
+  assert.match(subject('en'), /^Your FreeSurfer subject, read in this browser/);
+  assert.match(subject('en'), /It carries Desikan-Killiany, with/);
+  assert.doesNotMatch(subject('en'), /MindSnap|segmented/);
+  assert.doesNotMatch(subject('fr'), /MindSnap|segmentée/);
 });
 
 test('labels are translated; the data is not', () => {

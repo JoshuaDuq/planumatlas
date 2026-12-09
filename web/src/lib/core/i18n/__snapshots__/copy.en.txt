@@ -703,6 +703,7 @@
   ],
   "network17Note": "A second clustering of the same data, not a subdivision of the 7 networks.",
   "thicknessNote": "Measured on this scan by FreeSurfer. Densely myelinated cortex, as in the primary motor cortex, reads thinner than under the microscope.",
+  "thicknessFittedNote": "Measured between the white and pial surfaces TopoFit fitted to this scan. Densely myelinated cortex, as in the primary motor cortex, reads thinner than under the microscope.",
   "sulcNote": "FreeSurfer’s depth: how far each point moved as the surface was inflated, outward in sulci (red), inward on gyral crowns (blue), around the hemisphere’s mean.",
   "highlightKey": {
    "title": "Your highlights",
@@ -912,7 +913,7 @@
    "[\"Alpha\",false] → \"Alpha · averaged reference template\"",
    "[\"\",true] → \" · one individual’s MRI reconstruction\""
   ],
-  "scanColophon": "segmented in this browser; not for diagnosis",
+  "scanColophon": "processed in this browser; not for diagnosis",
   "statementAlone": "Not clinical anatomy",
   "visibleRegions": [
    "[0] → \"0 visible regions\"",
@@ -2776,97 +2777,11 @@
   "guided": "Guided circuits",
   "maps": "Maps",
   "name": "Visual field map",
-  "mapHidden": "The map’s view is not shown.",
-  "returnToMap": "Return to map view",
   "summary": "Visual field ↔ V1, V2, V3, predicted",
   "mapCount": [
    "[\"Alpha\"] → \"Alpha maps\"",
    "[\"\"] → \" maps\""
-  ],
-  "intro": "Move the dot across the visual field to see the cortex predicted to represent it. Click V1, V2 or V3 on the brain to see which part of the field it is predicted to respond to.",
-  "disc": "Visual field, fixation at the centre, eccentricity on a log scale",
-  "dot": "Dot",
-  "dotRole": "two-dimensional slider",
-  "dotKeys": "Arrow keys move the dot; with Shift, further.",
-  "size": "Dot radius",
-  "ring": [
-   "[\"Alpha\"] → \"throws value.toFixed is not a function\"",
-   "[\"\"] → \"throws value.toFixed is not a function\""
-  ],
-  "measuredRing": [
-   "[\"Alpha\"] → \"throws value.toFixed is not a function\"",
-   "[\"\"] → \"throws value.toFixed is not a function\""
-  ],
-  "place": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"throws value.toFixed is not a function\"",
-   "[\"\",\"Alpha\",\"\"] → \"throws value.toFixed is not a function\""
-  ],
-  "radius": [
-   "[\"Alpha\"] → \"throws value.toFixed is not a function\"",
-   "[\"\"] → \"throws value.toFixed is not a function\""
-  ],
-  "hemisphere": [
-   "[\"Alpha\"] → \"Represented in the Alpha hemisphere.\"",
-   "[\"\"] → \"On the vertical meridian: both hemispheres represent it.\""
-  ],
-  "territory": "Predicted territory",
-  "territoryNote": "Cortex whose predicted receptive-field centre lies inside the dot, measured on the midthickness surface.",
-  "territoryArea": [
-   "[\"Alpha\"] → \"NaN<NNBSP>mm²\"",
-   "[\"\"] → \"throws value.toFixed is not a function\""
-  ],
-  "sideHeading": [
-   "[\"Alpha\"] → \"Right\"",
-   "[\"\"] → \"Right\""
-  ],
-  "noTerritory": "No vertex’s predicted centre lies inside the dot; make it larger.",
-  "extrapolated": [
-   "[\"Alpha\"] → \"throws value.toFixed is not a function\"",
-   "[\"\"] → \"throws value.toFixed is not a function\""
-  ],
-  "pair": "Both hemispheres are seen from the midline, the right one turned to stand beside the left with their occipital poles together: each half of the field is drawn on its own side of the stage, fixation in the middle.",
-  "legendResponse": [
-   "[\"Alpha\"] → \"Predicted response, Alpha (red) to 100% (yellow) of the response to the dot centred on the receptive field\"",
-   "[\"\"] → \"Predicted response,  (red) to 100% (yellow) of the response to the dot centred on the receptive field\""
-  ],
-  "legendLine": [
-   "[\"Alpha\"] → \"throws value.toFixed is not a function\"",
-   "[\"\"] → \"throws value.toFixed is not a function\""
-  ],
-  "legendAreas": "V1, V2, V3 from lightest to darkest",
-  "reading": "Clicked cortex",
-  "readingValue": [
-   "[\"Alpha\",\"\",\"Alpha\",\"\"] → \"throws value.toFixed is not a function\"",
-   "[\"\",\"Alpha\",\"\",\"Alpha\"] → \"throws value.toFixed is not a function\""
-  ],
-  "readingNone": "That point is outside V1–V3 and every named visual area.",
-  "readingArea": [
-   "[\"Alpha\",\"\"] → \"Right Alpha: the template predicts no visual field position here.\"",
-   "[\"\",\"Alpha\"] → \"Right : the template predicts no visual field position here.\""
-  ],
-  "readingNamed": [
-   "[\"Alpha\"] → \" Named area: Alpha.\"",
-   "[\"\"] → \" Named area: .\""
-  ],
-  "clickHint": "Click V1, V2 or V3 on the brain to read it; elsewhere a click names the visual area.",
-  "loading": "Loading the territories…",
-  "loadFailed": "The territories could not be loaded.",
-  "provenance": "Predicted from this brain’s folding by the Benson template (v4.0), fitted to the group average of 181 HCP participants. No retinotopy was measured in this brain, and V1’s size varies about threefold between people.",
-  "agreement": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"throws hcp.toFixed is not a function\"",
-   "[\"\",\"Alpha\",\"\"] → \"throws hcp.toFixed is not a function\""
-  ],
-  "nameAreas": "Name the visual areas",
-  "areasNote": "Outlines and names the 25 areas of a maximum-probability atlas from 53 people (Wang et al. 2015). It names the cortex only: no visual field position is predicted beyond V3, and the small areas vary most between people.",
-  "areasAgreement": [
-   "[\"Alpha\",\"\",\"Alpha\",\"\"] → \"throws v1.toFixed is not a function\"",
-   "[\"\",\"Alpha\",\"\",\"Alpha\"] → \"throws v1.toFixed is not a function\""
-  ],
-  "legendOutlines": "Borders of the named visual areas",
-  "sources": "Sources",
-  "dataset": "HCP 7T retinotopy (Benson et al. 2018)",
-  "method": "Template method (Benson et al. 2014)",
-  "areasSource": "Visual areas (Wang et al. 2015)"
+  ]
  },
  "bodyMap": {
   "name": "Body map",
@@ -3422,6 +3337,94 @@
   "dataset": "LanA atlas, surface version (figshare)",
   "paper": "Lipkin et al. 2022, the LanA atlas"
  },
+ "visualFieldPanel": {
+  "mapHidden": "The map’s view is not shown.",
+  "returnToMap": "Return to map view",
+  "intro": "Move the dot across the visual field to see the cortex predicted to represent it. Click V1, V2 or V3 on the brain to see which part of the field it is predicted to respond to.",
+  "disc": "Visual field, fixation at the centre, eccentricity on a log scale",
+  "dot": "Dot",
+  "dotRole": "two-dimensional slider",
+  "dotKeys": "Arrow keys move the dot; with Shift, further.",
+  "size": "Dot radius",
+  "ring": [
+   "[\"Alpha\"] → \"throws value.toFixed is not a function\"",
+   "[\"\"] → \"throws value.toFixed is not a function\""
+  ],
+  "measuredRing": [
+   "[\"Alpha\"] → \"throws value.toFixed is not a function\"",
+   "[\"\"] → \"throws value.toFixed is not a function\""
+  ],
+  "place": [
+   "[\"Alpha\",\"\",\"Alpha\"] → \"throws value.toFixed is not a function\"",
+   "[\"\",\"Alpha\",\"\"] → \"throws value.toFixed is not a function\""
+  ],
+  "radius": [
+   "[\"Alpha\"] → \"throws value.toFixed is not a function\"",
+   "[\"\"] → \"throws value.toFixed is not a function\""
+  ],
+  "hemisphere": [
+   "[\"Alpha\"] → \"Represented in the Alpha hemisphere.\"",
+   "[\"\"] → \"On the vertical meridian: both hemispheres represent it.\""
+  ],
+  "territory": "Predicted territory",
+  "territoryNote": "Cortex whose predicted receptive-field centre lies inside the dot, measured on the midthickness surface.",
+  "territoryArea": [
+   "[\"Alpha\"] → \"NaN<NNBSP>mm²\"",
+   "[\"\"] → \"throws value.toFixed is not a function\""
+  ],
+  "sideHeading": [
+   "[\"Alpha\"] → \"Right\"",
+   "[\"\"] → \"Right\""
+  ],
+  "noTerritory": "No vertex’s predicted centre lies inside the dot; make it larger.",
+  "extrapolated": [
+   "[\"Alpha\"] → \"throws value.toFixed is not a function\"",
+   "[\"\"] → \"throws value.toFixed is not a function\""
+  ],
+  "pair": "Both hemispheres are seen from the midline, the right one turned to stand beside the left with their occipital poles together: each half of the field is drawn on its own side of the stage, fixation in the middle.",
+  "legendResponse": [
+   "[\"Alpha\"] → \"Predicted response, Alpha (red) to 100% (yellow) of the response to the dot centred on the receptive field\"",
+   "[\"\"] → \"Predicted response,  (red) to 100% (yellow) of the response to the dot centred on the receptive field\""
+  ],
+  "legendLine": [
+   "[\"Alpha\"] → \"throws value.toFixed is not a function\"",
+   "[\"\"] → \"throws value.toFixed is not a function\""
+  ],
+  "legendAreas": "V1, V2, V3 from lightest to darkest",
+  "reading": "Clicked cortex",
+  "readingValue": [
+   "[\"Alpha\",\"\",\"Alpha\",\"\"] → \"throws value.toFixed is not a function\"",
+   "[\"\",\"Alpha\",\"\",\"Alpha\"] → \"throws value.toFixed is not a function\""
+  ],
+  "readingNone": "That point is outside V1–V3 and every named visual area.",
+  "readingArea": [
+   "[\"Alpha\",\"\"] → \"Right Alpha: the template predicts no visual field position here.\"",
+   "[\"\",\"Alpha\"] → \"Right : the template predicts no visual field position here.\""
+  ],
+  "readingNamed": [
+   "[\"Alpha\"] → \" Named area: Alpha.\"",
+   "[\"\"] → \" Named area: .\""
+  ],
+  "clickHint": "Click V1, V2 or V3 on the brain to read it; elsewhere a click names the visual area.",
+  "loading": "Loading the territories…",
+  "loadFailed": "The territories could not be loaded.",
+  "provenance": "Predicted from this brain’s folding by the Benson template (v4.0), fitted to the group average of 181 HCP participants. No retinotopy was measured in this brain, and V1’s size varies about threefold between people.",
+  "agreement": [
+   "[\"Alpha\",\"\",\"Alpha\"] → \"throws hcp.toFixed is not a function\"",
+   "[\"\",\"Alpha\",\"\"] → \"throws hcp.toFixed is not a function\""
+  ],
+  "nameAreas": "Name the visual areas",
+  "areasNote": "Outlines and names the 25 areas of a maximum-probability atlas from 53 people (Wang et al. 2015). It names the cortex only: no visual field position is predicted beyond V3, and the small areas vary most between people.",
+  "areasAgreement": [
+   "[\"Alpha\",\"\",\"Alpha\",\"\"] → \"throws v1.toFixed is not a function\"",
+   "[\"\",\"Alpha\",\"\",\"Alpha\"] → \"throws v1.toFixed is not a function\""
+  ],
+  "legendOutlines": "Borders of the named visual areas",
+  "sources": "Sources",
+  "dataset": "HCP 7T retinotopy (Benson et al. 2018)",
+  "method": "Template method (Benson et al. 2014)",
+  "areasSource": "Visual areas (Wang et al. 2015)"
+ },
  "julichProbabilities": {
   "heading": "At the coordinate itself",
   "section": "Julich-Brain probabilities",
@@ -3455,6 +3458,25 @@
   "surfaces": "Cortical surfaces",
   "white": "White",
   "pial": "Pial",
+  "meanThickness": "Mean thickness",
+  "thickness": "Thickness",
+  "shareOnSide": [
+   "[\"Alpha\",\"\"] → \"Alpha of the  pial surface\"",
+   "[\"\",\"Alpha\"] → \" of the Alpha pial surface\""
+  ],
+  "disagreement": [
+   "[[\"a\",\"b\"]] → \"No Desikan-Killiany parcel was found on a and b. On a sound fit that part is the medial wall. The fitted surfaces and MindSnap’s labels disagree, as they do on a file that is not a T1-weighted scan of a whole head. Do not rely on the areas.\"",
+   "[[\"one\"]] → \"No Desikan-Killiany parcel was found on one. On a sound fit that part is the medial wall. The fitted surfaces and MindSnap’s labels disagree, as they do on a file that is not a T1-weighted scan of a whole head. Do not rely on the areas.\"",
+   "[[]] → \"No Desikan-Killiany parcel was found on . On a sound fit that part is the medial wall. The fitted surfaces and MindSnap’s labels disagree, as they do on a file that is not a T1-weighted scan of a whole head. Do not rely on the areas.\""
+  ],
+  "weakContrast": [
+   "[\"Alpha\"] → \"White matter reads Alpha times as bright as the cortex in this file, less than on a T1-weighted scan. The method was made for T1-weighted scans. Do not rely on the labels or the measurements.\"",
+   "[\"\"] → \"White matter reads  times as bright as the cortex in this file, less than on a T1-weighted scan. The method was made for T1-weighted scans. Do not rely on the labels or the measurements.\""
+  ],
+  "coarseVoxels": [
+   "[\"Alpha\"] → \"Voxels over Alpha are coarser than the scans this method was checked on, so its volumes and areas are less certain.\"",
+   "[\"\"] → \"Voxels over  are coarser than the scans this method was checked on, so its volumes and areas are less certain.\""
+  ],
   "regions": [
    "[\"Alpha\",1] → \"Alpha regions (1)\"",
    "[\"\",2] → \" regions (2)\"",
@@ -3466,6 +3488,17 @@
   "pialArea": "Pial area",
   "downloadCsv": "Download CSV",
   "csvDownloaded": "Statistics downloaded as CSV",
+  "downloadFiles": [
+   "[\"Alpha\"] → \"Download labels and surfaces (ZIP)\"",
+   "[\"\"] → \"Download labels (ZIP)\""
+  ],
+  "downloadAnnotations": "Download atlas annotations (ZIP)",
+  "annotationsNote": "HCP-MMP, Julich-Brain and Schaefer on the subject’s own surfaces, as FreeSurfer annotations for its label folder.",
+  "filesDownloaded": "Files downloaded as a ZIP archive",
+  "filesNote": [
+   "[\"Alpha\"] → \"The labels as a NIfTI volume. The white and pial surfaces, the thickness and the atlases as FreeSurfer files. All placed on your scan.\"",
+   "[\"\"] → \"The labels as a NIfTI volume, placed on your scan.\""
+  ],
   "fit": "Fit",
   "file": "File",
   "input": "Input",
@@ -3477,7 +3510,9 @@
   "cortexValue": {
    "fitted": "White and pial surfaces fitted by TopoFit",
    "no-webgpu": "Meshed from the labels; this browser has no WebGPU",
-   "fit-failed": "Meshed from the labels; the surface fit did not run on this device"
+   "no-licence": "Meshed from the labels; no FreeSurfer licence was loaded",
+   "fit-failed": "Meshed from the labels; the surface fit did not run on this device",
+   "subject": "FreeSurfer’s white and pial surfaces, read from the subject folder"
   },
   "time": "Time",
   "stages": {
@@ -3494,29 +3529,49 @@
    "[\"\"] → \"Test scans: \""
   ],
   "agreement": "Expected agreement",
-  "agreementLead": "Median Dice of each atlas’s regions against FreeSurfer 8.2 on two test scans, not yours: AOMIC-PIOP1 sub-0022 and FreeSurfer’s bert. Neither was used to develop this method. FastSurfer on the same scans shows how close a second FreeSurfer-class pipeline comes.",
+  "agreementLead": "Median Dice of each atlas’s regions against FreeSurfer 8.2 on two test scans, not yours: AOMIC-PIOP1 sub-0022 and FreeSurfer’s bert. The registration mesh’s edge length was chosen on them. FastSurfer on the same scans shows how close a second FreeSurfer-class pipeline comes.",
   "atlas": "Atlas",
   "testScansColumn": "Test scans",
   "fastsurfer": "FastSurfer",
-  "belowFastsurfer": "Below 90% of FastSurfer on a test scan",
-  "outsideTested": "The cortex registration is outside the test scans’ range. Agreement on your scan may be lower.",
-  "lowerAgreement": [
-   "[\"Alpha\",\"\"] → \"On a test scan this atlas fell below 90% of FastSurfer’s agreement with FreeSurfer (median Dice Alpha, FastSurfer ). Its borders on your scan are less certain.\"",
-   "[\"\",\"Alpha\"] → \"On a test scan this atlas fell below 90% of FastSurfer’s agreement with FreeSurfer (median Dice , FastSurfer Alpha). Its borders on your scan are less certain.\""
-  ]
+  "outsideTested": "The cortex registration is outside the test scans’ range. Agreement on your scan may be lower."
  },
  "scan": {
   "open": "Open your scan…",
   "openAnother": "Open another scan…",
-  "openNote": "A T1-weighted NIfTI or .mgz, segmented on this device. Nothing is uploaded.",
+  "openNote": "A T1-weighted NIfTI, .mgz or DICOM series, segmented on this device, or a FreeSurfer subject folder. Nothing is uploaded.",
   "processing": "Show processing…",
+  "atlasesFollow": "Destrieux, HCP-MMP, Julich-Brain and Schaefer follow when the registration ends.",
+  "atlasesReady": "Destrieux, HCP-MMP, Julich-Brain and Schaefer are registered.",
+  "showAtlases": "Show atlases",
+  "registrationFailed": "The cortex could not be registered. Your scan keeps Desikan-Killiany.",
+  "registerAgain": "Try again",
   "cancel": "Cancel processing",
   "cancelled": "Processing cancelled.",
   "statistics": "Statistics…",
   "note": "Gone when the page reloads. Links do not carry it.",
+  "keptNote": "Kept in this browser. Links do not carry it.",
+  "keep": "Keep in this browser",
+  "keepNote": "Saves the built anatomy, not the scan file. The scan then opens after a reload.",
+  "keepReplaces": [
+   "[\"Alpha\"] → \"Replaces the scan kept now, Alpha.\"",
+   "[\"\"] → \"Replaces the scan kept now, .\""
+  ],
+  "keeping": "Saving…",
+  "keepFailed": "The browser did not save the scan.",
+  "remove": "Remove from this browser",
+  "keptSize": [
+   "[\"Alpha\"] → \"The built anatomy, NaN<NNBSP>MB. The scan file is not kept.\"",
+   "[\"\"] → \"The built anatomy, 0<NNBSP>MB. The scan file is not kept.\""
+  ],
+  "keptElsewhere": [
+   "[\"Alpha\",\"\"] → \"Alpha is kept in this browser, 0<NNBSP>MB.\"",
+   "[\"\",\"Alpha\"] → \" is kept in this browser, NaN<NNBSP>MB.\""
+  ],
   "cortex": {
    "no-webgpu": "Its cortex is meshed from the labels: this browser has no WebGPU.",
-   "fit-failed": "Its cortex is meshed from the labels: the surface fit did not run on this device."
+   "no-licence": "Its cortex is meshed from the labels: no FreeSurfer licence was loaded.",
+   "fit-failed": "Its cortex is meshed from the labels: the surface fit did not run on this device.",
+   "subject": "Its surfaces and labels are FreeSurfer’s, read from the subject folder."
   },
   "stages": {
    "reading": "Reading the scan…",
@@ -3535,33 +3590,93 @@
    "mgh": "This file is not a FreeSurfer MGH volume.",
    "mghGzip": "This .mgz file could not be decompressed; it may be truncated or damaged.",
    "mghType": "This FreeSurfer volume’s voxel type is not one a scan is read from. mri_convert -odt float saves it as 32-bit floats.",
-   "mghGrid": "This FreeSurfer volume states no orientation (its goodRASFlag is 0), so it cannot be placed."
+   "mghGrid": "This FreeSurfer volume states no orientation (its goodRASFlag is 0), so it cannot be placed.",
+   "dicomNone": "No DICOM image was found, and this is not a NIfTI or FreeSurfer volume.",
+   "dicom": "dcm2niix could not convert these DICOM files.",
+   "dicomVolumes": "This series converts to several volumes. Open one T1-weighted 3-D series.",
+   "subjects": "This folder holds several FreeSurfer subjects. Choose the folder of one.",
+   "subjectFile": [
+    "[\"Alpha\"] → \"This FreeSurfer subject has no Alpha. recon-all writes it before it ends.\"",
+    "[\"\"] → \"This FreeSurfer subject has no . recon-all writes it before it ends.\""
+   ],
+   "subjectGrid": "This subject’s volumes are not on FreeSurfer’s conformed grid, 256³ voxels of 1 mm. A subject run with -hires is not read.",
+   "subject": "This subject’s surfaces, thickness and annotations do not describe the same vertices."
   },
   "dialog": {
    "title": "Open your scan",
    "working": "Processing your scan",
    "lead": "Planum segments a T1-weighted MRI in this browser and opens it as the subject.",
-   "drop": "Drop a file here, or",
-   "dropping": "Drop the file to open it",
+   "drop": "Drop a file or a folder here, or",
+   "dropping": "Drop the file or folder to open it",
    "choose": "Choose a file…",
-   "accepts": "One T1-weighted 3-D volume: NIfTI (.nii, .nii.gz) or FreeSurfer (.mgz, .mgh)",
-   "privacy": "Stays on this device",
-   "privacyBody": "The file is read and processed in this browser. Nothing is uploaded or stored. The scan is gone when the page reloads, and links do not carry it.",
+   "chooseFolder": "Choose a folder…",
+   "accepts": "One T1-weighted 3-D volume: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) or a DICOM series; or a FreeSurfer subject folder",
+   "dicom": {
+    "files": [
+     "[\"Alpha\"] → \"Alpha files\"",
+     "[\"\"] → \" files\""
+    ],
+    "listing": [
+     "[\"Alpha\"] → \"Reading Alpha files…\"",
+     "[\"\"] → \"Reading  files…\""
+    ],
+    "choose": "Choose the T1-weighted series",
+    "meta": [
+     "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha files,  × Alpha\"",
+     "[\"\",\"Alpha\",\"\"] → \" files, Alpha × \""
+    ],
+    "open": "Open series",
+    "back": "Choose other files",
+    "converting": [
+     "[\"Alpha\"] → \"Converting Alpha…\"",
+     "[\"\"] → \"Converting …\""
+    ],
+    "stop": "Cancel"
+   },
+   "privacy": "Stays on this device.",
+   "privacyBody": "The scan is read and processed in this browser. It is not uploaded, and links do not carry it. It is gone when the page reloads, unless you keep it in this browser once it is open.",
    "result": "What opens",
-   "resultBody": [
-    "[\"Alpha\",\"\"] → \"Alpha cortical regions (Desikan-Killiany) and  subcortical structures, labelled by Brainchop MindSnap, with each structure’s volume.\"",
-    "[\"\",\"Alpha\"] → \" cortical regions (Desikan-Killiany) and Alpha subcortical structures, labelled by Brainchop MindSnap, with each structure’s volume.\""
-   ],
-   "device": "This browser",
+   "labels": {
+    "name": "Segmentation",
+    "body": [
+     "[\"Alpha\",\"\"] → \"Alpha cortical regions (Desikan-Killiany) and  subcortical structures, labelled by Brainchop MindSnap, with each structure’s volume.\"",
+     "[\"\",\"Alpha\"] → \" cortical regions (Desikan-Killiany) and Alpha subcortical structures, labelled by Brainchop MindSnap, with each structure’s volume.\""
+    ]
+   },
+   "surfaces": {
+    "name": "Cortical surfaces and four more atlases",
+    "body": "TopoFit fits the white and pial surfaces, and their areas are measured. The cortex is registered to fsaverage and carries Destrieux, HCP-MMP, Julich-Brain and Schaefer."
+   },
+   "opens": {
+    "always": "Always",
+    "ready": "Ready",
+    "checking": "Checking…",
+    "licence": "Needs a FreeSurfer licence",
+    "webgpu": "Needs WebGPU"
+   },
+   "device": "WebGPU",
    "deviceBody": {
-    "checking": "Checking for WebGPU…",
-    "fits": "Has WebGPU: TopoFit fits the white and pial surfaces, and their areas are measured.",
-    "labels": "Has no WebGPU: the cortex is meshed from the labels, and no surface area is measured."
+    "checking": "Checking this browser…",
+    "fits": "Available in this browser.",
+    "labels": "This browser has none: the cortex is meshed from the labels, and no surface area is measured."
+   },
+   "licence": {
+    "title": "FreeSurfer licence",
+    "none": "TopoFit and the registration tools are FreeSurfer’s and run under your own FreeSurfer licence. Without one, the cortex is meshed from the labels and carries Desikan-Killiany alone.",
+    "register": "Get a free licence",
+    "choose": "Choose license.txt…",
+    "checking": "FreeSurfer is checking the licence…",
+    "refused": "FreeSurfer’s licence check did not accept this file. Choose the license.txt that FreeSurfer emailed you.",
+    "unchecked": "The licence could not be checked. Check the connection, then choose it again.",
+    "loaded": "Loaded. It is kept in this browser, and FreeSurfer’s tools read it on this device.",
+    "remove": "Remove licence"
    },
    "time": "Time",
-   "timeBody": "About a minute on a recent laptop. The first scan also downloads the models.",
+   "timeBody": "A few minutes on a recent laptop, most of them to register the cortex. The first scan also downloads the models and tools.",
+   "subject": "FreeSurfer subject",
+   "subjectBody": "A finished recon-all folder opens in seconds with its own surfaces, labels and thickness, and all five atlases. It needs no licence here and no WebGPU.",
    "limits": "Limits",
-   "limitsBody": "A research method, not for diagnosis. MindSnap’s labels were checked on one research scan.",
+   "limitsBody": "A research method, not for diagnosis.",
    "file": [
     "[\"Alpha\",\"\"] → \"Alpha · \"",
     "[\"\",\"Alpha\"] → \" · Alpha\""
@@ -3575,9 +3690,11 @@
    "key": {
     "scan": "Your scan as read",
     "labels": "MindSnap’s labels",
+    "subjectLabels": "FreeSurfer’s labels",
     "white": "White surface",
     "pial": "Pial surface"
    },
+   "readSubject": "Read the subject folder",
    "steps": {
     "reading": "Read the file",
     "segmenting": "Segment the structures",
@@ -3592,42 +3709,70 @@
    "fitFailed": "Did not run",
    "fitFailedNote": "The surface fit stopped on this device’s graphics. The cortex is meshed from the labels instead, and no surface area is measured.",
    "noWebGpu": "This browser has no WebGPU: the cortex is meshed from the labels, and no surface area is measured.",
+   "noLicence": "No FreeSurfer licence is loaded: the cortex is meshed from the labels, and no surface area is measured.",
    "progress": "Processing your scan",
    "elapsed": [
     "[\"Alpha\"] → \"Alpha elapsed\"",
     "[\"\"] → \" elapsed\""
    ],
    "continues": "You can close this window. Processing continues, and the scan opens when it is ready.",
+   "continuesOpen": "Your scan is open. Destrieux, HCP-MMP, Julich-Brain and Schaefer follow when the registration ends.",
    "failed": [
     "[\"Alpha\"] → \"Alpha could not be opened.\"",
     "[\"\"] → \" could not be opened.\""
-   ],
-   "folder": [
-    "[\"Alpha\"] → \"Alpha is a folder.\"",
-    "[\"\"] → \" is a folder.\""
-   ],
-   "several": [
-    "[\"Alpha\"] → \"Alpha files were dropped.\"",
-    "[\"\"] → \" files were dropped.\""
-   ],
-   "oneFile": "Open one file: a scan is a single NIfTI or FreeSurfer volume.",
-   "convert": "dcm2niix converts a DICOM series to NIfTI."
+   ]
   },
   "provenance": [
-   "[\"Alpha\"] → \"Your T1 scan, segmented in this browser: Brainchop MindSnap’s labels, checked on one research scan, colour its surfaces and cuts. Not for diagnosis. It carries Alpha, with FreeSurfer’s subcortical structures; the tracts are another subject’s.\"",
-   "[\"\"] → \"Your T1 scan, segmented in this browser: Brainchop MindSnap’s labels, checked on one research scan, colour its surfaces and cuts. Not for diagnosis. It carries , with FreeSurfer’s subcortical structures; the tracts are another subject’s.\""
+   "[\"Alpha\"] → \"Your T1 scan, segmented in this browser: Brainchop MindSnap’s labels colour its surfaces and cuts. Not for diagnosis. It carries Alpha, with FreeSurfer’s subcortical structures; the tracts are another subject’s.\"",
+   "[\"\"] → \"Your T1 scan, segmented in this browser: Brainchop MindSnap’s labels colour its surfaces and cuts. Not for diagnosis. It carries , with FreeSurfer’s subcortical structures; the tracts are another subject’s.\""
+  ],
+  "provenanceSubject": [
+   "[\"Alpha\"] → \"Your FreeSurfer subject, read in this browser: the surfaces and labels are drawn as the folder holds them. Not for diagnosis. It carries Alpha, with FreeSurfer’s subcortical structures; the tracts are another subject’s.\"",
+   "[\"\"] → \"Your FreeSurfer subject, read in this browser: the surfaces and labels are drawn as the folder holds them. Not for diagnosis. It carries , with FreeSurfer’s subcortical structures; the tracts are another subject’s.\""
   ],
   "deficitsElsewhere": [
-   "[\"Alpha\"] → \"Alpha more profiles map structures your scan’s segmentation does not label, and are on CDMD sub_013 only.\"",
-   "[\"\"] → \" more profiles map structures your scan’s segmentation does not label, and are on CDMD sub_013 only.\""
+   "[0] → \"0 more profiles map structures your scan’s segmentation does not label, and are on CDMD sub_013 only.\"",
+   "[1] → \"1 more profile maps structures your scan’s segmentation does not label, and is on CDMD sub_013 only.\"",
+   "[2] → \"2 more profiles map structures your scan’s segmentation does not label, and are on CDMD sub_013 only.\"",
+   "[183] → \"183 more profiles map structures your scan’s segmentation does not label, and are on CDMD sub_013 only.\"",
+   "[12345] → \"12345 more profiles map structures your scan’s segmentation does not label, and are on CDMD sub_013 only.\""
   ],
   "circuitsElsewhere": [
-   "[\"Alpha\"] → \"Alpha more circuits need structures your scan’s segmentation does not label, and are on CDMD sub_013 only.\"",
-   "[\"\"] → \" more circuits need structures your scan’s segmentation does not label, and are on CDMD sub_013 only.\""
+   "[0] → \"0 more circuits need structures your scan’s segmentation does not label, and are on CDMD sub_013 only.\"",
+   "[1] → \"1 more circuit needs structures your scan’s segmentation does not label, and is on CDMD sub_013 only.\"",
+   "[2] → \"2 more circuits need structures your scan’s segmentation does not label, and are on CDMD sub_013 only.\"",
+   "[183] → \"183 more circuits need structures your scan’s segmentation does not label, and are on CDMD sub_013 only.\"",
+   "[12345] → \"12345 more circuits need structures your scan’s segmentation does not label, and are on CDMD sub_013 only.\""
   ],
   "tractElsewhere": [
    "[\"Alpha\",\"\"] → \"Streamlines: Alpha, on  only; your scan has none.\"",
    "[\"\",\"Alpha\"] → \"Streamlines: , on Alpha only; your scan has none.\""
-  ]
+  ],
+  "checksElsewhere": [
+   "[0] → \"0 lesion checks map regions your scan does not carry, and are on CDMD sub_013 only.\"",
+   "[1] → \"1 lesion check maps regions your scan does not carry, and is on CDMD sub_013 only.\"",
+   "[2] → \"2 lesion checks map regions your scan does not carry, and are on CDMD sub_013 only.\"",
+   "[183] → \"183 lesion checks map regions your scan does not carry, and are on CDMD sub_013 only.\"",
+   "[12345] → \"12345 lesion checks map regions your scan does not carry, and are on CDMD sub_013 only.\""
+  ],
+  "space": "This scan’s space",
+  "overlay": {
+   "intro": "Draw a statistical map or mask made in this scan’s space on this brain. The file is read on this computer and never sent.",
+   "caveat": "Read where its header places it in this scan’s space, with no registration. A map in a template, or from a session not aligned to this scan, lands in the wrong place.",
+   "clustersHint": "As nilearn’s get_clusters_table, in this scan’s scanner millimetres. Choose a peak to place it as a coordinate and see the regions around it.",
+   "caption": "in the scan’s own space",
+   "outside": "This map does not reach the brain; check that it is in this scan’s space."
+  },
+  "coordinate": {
+   "field": "Scanner coordinate, mm",
+   "note": "Scanner millimetres of this scan, as a NIfTI header or FreeSurfer’s scanner RAS gives them. Not MNI.",
+   "outside": "This coordinate lies beyond the brain, so it is not placed.",
+   "reportTitle": "Coordinate",
+   "entered": [
+    "[\"Alpha\"] → \"Alpha in this scan’s space\"",
+    "[\"\"] → \" in this scan’s space\""
+   ],
+   "caveat": "A point of this scan’s own space, placed with no registration."
+  }
  }
 }

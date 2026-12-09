@@ -21,7 +21,7 @@ import { loadClinicalCatalog } from '../lib/core/clinical/load.ts';
 import { createCoordinateSpaces } from '../lib/core/coordinates/spaces.ts';
 import { isIndependentTractReference } from '../lib/core/diffusion/presentation.ts';
 import { failureNotice } from '../lib/core/i18n/errors.ts';
-import { loadTemplateCopy, t } from '../lib/core/i18n/index.ts';
+import { loadTemplateCopy, scanCopy, t } from '../lib/core/i18n/index.ts';
 import { loadCircuitCatalog } from '../lib/core/learning/load.ts';
 import type { ReaderState } from '../lib/core/state/reader-state.ts';
 import { createSceneCommands } from '../lib/core/state/scene-commands.ts';
@@ -42,7 +42,7 @@ import { createCorticalLayersStore } from '../lib/state/cortical-layers.svelte.t
 import { createRegionThicknessStore } from '../lib/state/cortical-thickness.svelte.ts';
 import { createNetworks17Store } from '../lib/state/networks-17.svelte.ts';
 import { createUserMapStore } from '../lib/state/user-map.svelte.ts';
-import { createUserScanStore } from '../lib/state/user-scan.svelte.ts';
+import { pageUserScan } from '../lib/state/user-scan.svelte.ts';
 import { SCAN_ANATOMY } from '../lib/core/assets/local-anatomy.ts';
 import { createHighlights, showOverLift } from '../lib/state/highlights.svelte.ts';
 import { highlightStatus } from '../lib/core/state/paint.ts';
@@ -375,10 +375,24 @@ export async function composeWorld(
       reopen: app.reopen,
       embedded: app.embed !== null,
     });
-    // A second scan replaces the first: the same anatomy, opened again on its new files.
-    const userScan = createUserScanStore({
-      open: () =>
-        view.current.anatomy === SCAN_ANATOMY ? app.reopen() : links.switchAnatomy(SCAN_ANATOMY),
+    // The app opens again on the scan as its registration begins, so the page's one store is followed.
+    const userScan = pageUserScan({
+      open: links.openScan,
+      showAtlases: app.reopen,
+      registered() {
+        if (view.current.anatomy !== SCAN_ANATOMY) return;
+        session.notify({
+          kind: 'info',
+          text: scanCopy(view.current.lang).atlasesReady,
+          action: 'show-atlases',
+        });
+      },
+      // An app that shows another subject holds no wording for a scan, and is about to give way.
+      registrationFailed() {
+        if (view.current.anatomy !== SCAN_ANATOMY) return false;
+        session.notify({ kind: 'error', text: scanCopy(view.current.lang).registrationFailed });
+        return true;
+      },
     });
     return {
       ...context,

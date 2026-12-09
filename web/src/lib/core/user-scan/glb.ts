@@ -42,6 +42,36 @@ function bounds(positions: Float32Array) {
   return { min, max };
 }
 
+/** Each mesh of a GLB that `writeGlb` wrote: its name, positions and triangles, as views of `glb`. */
+export function readGlb(
+  glb: ArrayBuffer,
+): { name: string; positions: Float32Array; index: Uint32Array }[] {
+  const view = new DataView(glb);
+  if (view.getUint32(0, true) !== 0x46546c67) throw new Error('Not a binary glTF');
+  const jsonLength = view.getUint32(12, true);
+  const json = JSON.parse(new TextDecoder().decode(new Uint8Array(glb, 20, jsonLength))) as {
+    meshes: { name: string; primitives: [{ attributes: { POSITION: number }; indices: number }] }[];
+    accessors: { bufferView: number; count: number; type: string }[];
+    bufferViews: { byteOffset: number }[];
+  };
+  const binary = 20 + jsonLength + 8;
+  const at = (accessor: number) => {
+    const { bufferView, count, type } = json.accessors[accessor]!;
+    return {
+      offset: binary + json.bufferViews[bufferView]!.byteOffset,
+      length: count * (type === 'VEC3' ? 3 : 1),
+    };
+  };
+  return json.meshes.map(({ name, primitives: [{ attributes, indices }] }) => {
+    const [positions, index] = [at(attributes.POSITION), at(indices)];
+    return {
+      name,
+      positions: new Float32Array(glb, positions.offset, positions.length),
+      index: new Uint32Array(glb, index.offset, index.length),
+    };
+  });
+}
+
 /** One GLB holding every mesh as its own node, in order. */
 export function writeGlb(meshes: readonly GlbMesh[]): ArrayBuffer {
   const views: { buffer: number; byteOffset: number; byteLength: number; target: number }[] = [];

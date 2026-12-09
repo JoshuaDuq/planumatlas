@@ -128,6 +128,9 @@ export const en = {
   network17Note: 'A second clustering of the same data, not a subdivision of the 7 networks.',
   thicknessNote:
     'Measured on this scan by FreeSurfer. Densely myelinated cortex, as in the primary motor cortex, reads thinner than under the microscope.',
+  // The same key on the reader's own scan.
+  thicknessFittedNote:
+    'Measured between the white and pial surfaces TopoFit fitted to this scan. Densely myelinated cortex, as in the primary motor cortex, reads thinner than under the microscope.',
   sulcNote:
     'FreeSurfer’s depth: how far each point moved as the surface was inflated, outward in sulci (red), inward on gyral crowns (blue), around the hemisphere’s mean.',
   highlightKey: {
@@ -241,6 +244,8 @@ export const fr: typeof en = {
   network17Note: 'Un second regroupement des mêmes données, et non une subdivision des 7 réseaux.',
   thicknessNote:
     'Mesurée sur cet examen par FreeSurfer. Le cortex très myélinisé, comme le cortex moteur primaire, y paraît plus mince qu’au microscope.',
+  thicknessFittedNote:
+    'Mesurée entre les surfaces blanche et piale que TopoFit a ajustées à cet examen. Le cortex très myélinisé, comme le cortex moteur primaire, y paraît plus mince qu’au microscope.',
   sulcNote:
     'Profondeur selon FreeSurfer : le déplacement de chaque point quand la surface est gonflée, vers l’extérieur dans les sillons (rouge), vers l’intérieur sur les crêtes des gyrus (bleu), autour de la moyenne de l’hémisphère.',
   highlightKey: {

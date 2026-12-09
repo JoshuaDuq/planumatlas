@@ -21,27 +21,13 @@ export interface HemisphereSurfaces {
   pial: Float32Array;
   /** Triangles shared by both surfaces, wound outward. */
   faces: Uint32Array;
+  /** FreeSurfer's own thickness at each vertex, mm, where a subject's folder gives it; 0 off the cortex. */
+  thickness?: Float32Array;
+  /** FreeSurfer's sulcal depth at each vertex, mm, where a subject's folder or the registration gives it. */
+  sulc?: Float32Array;
 }
 
 export type TopoFitSurfaces = Record<Hemisphere, HemisphereSurfaces>;
-
-/** Resolution 5, the mesh sphere registration runs on: the template grows past it by edge midpoints. */
-export interface CoarseMesh {
-  /** Triangles over each surface's first `vertices` vertices, wound as its own. */
-  faces: Record<Hemisphere, Uint32Array>;
-  vertices: number;
-  /** Unique edges, whose midpoints are the next level's vertices in order (fsaverage/read.ts `carrySphere`). */
-  edges: Int32Array;
-}
-
-/** The surfaces of both hemispheres, and the coarse mesh they share. */
-export interface FittedSurfaces {
-  surfaces: TopoFitSurfaces;
-  coarse: CoarseMesh;
-}
-
-// Sphere registration runs on resolution 5, 61,442 vertices.
-const REGISTRATION_LEVEL = 5;
 
 async function download(url: URL): Promise<Uint8Array> {
   const response = await fetch(url);
@@ -91,7 +77,7 @@ export async function fitSurfaces(
   t1: Uint8Array,
   vox2world: Mat4,
   { onFitting, onFitted }: FitListener = {},
-): Promise<FittedSurfaces> {
+): Promise<TopoFitSurfaces> {
   const [ort, { default: template }, alignModel, topofitModel] = await loadTopoFit();
   // The site cannot be cross-origin isolated, so onnxruntime's WebAssembly side runs one thread.
   ort.env.wasm.numThreads = 1;
@@ -154,13 +140,5 @@ export async function fitSurfaces(
     surfaces[hemi] = fitted;
     onFitted?.(hemi, fitted);
   }
-  const coarse = topology.levels[REGISTRATION_LEVEL]!;
-  return {
-    surfaces: surfaces as TopoFitSurfaces,
-    coarse: {
-      faces: { lh: Uint32Array.from(coarse.faces), rh: reversed(coarse.faces) },
-      vertices: coarse.nv,
-      edges: topology.inputs[`edges_${REGISTRATION_LEVEL}`]!.data as Int32Array,
-    },
-  };
+  return surfaces as TopoFitSurfaces;
 }

@@ -8,15 +8,38 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Added
 
-- **Subject** › **Open your scan…** reads a T1-weighted volume, in NIfTI or as a FreeSurfer `.mgz` or
-  `.mgh`, and opens it as the subject.
+- **Subject** › **Open your scan…** reads a T1-weighted volume, in NIfTI, as a FreeSurfer `.mgz` or
+  `.mgh` or as a DICOM series, and opens it as the subject. dcm2niix, compiled to WebAssembly, converts
+  a DICOM file or folder in the browser, and a folder with several series lists them to choose from.
   Brainchop’s MindSnap labels 68 Desikan-Killiany regions and 32 subcortical structures in the browser,
-  and, where the browser has WebGPU, TopoFit fits the white and pial surfaces. While the scan is
+  and, where the browser has WebGPU, TopoFit fits the white and pial surfaces. FreeSurfer’s registration
+  tools, compiled to WebAssembly, then carry Destrieux, HCP-MMP, Julich-Brain and Schaefer onto those
+  surfaces from `fsaverage`. A registration that fails leaves the scan on Desikan-Killiany, and
+  **Try again** under **Atlas** runs it again. While the scan is
   processed, a dialog shows its three planes, then the labels and each hemisphere’s surfaces as they
   are made, with each step’s time; it can be closed, and the scan opens when it is ready.
-  **Statistics…** lists each structure’s volume and the surface areas, and saves them as CSV. The file
-  is not uploaded, the scan is gone when the page reloads, and links do not carry it. A research
-  method, not for diagnosis.
+  **Statistics…** lists each structure’s volume, the surface areas and each cortical region’s mean
+  thickness, and saves them as CSV. It says where white matter is not clearly brighter than the cortex,
+  so that the file does not look T1-weighted. **Download labels and surfaces (ZIP)** saves the labels as a NIfTI
+  volume and, as FreeSurfer files, the fitted surfaces, the thickness at each vertex and each atlas as an
+  annotation, placed on the scan, with the sheet’s CSV. **Colour** › **Morphometry** › **Cortical thickness** colours the
+  fitted cortex by its thickness. A subject folder and a registered scan carry their own sulcal
+  depth and offer **Sulcal depth** there, and the archive holds it. The sulci of a scan are shaded by the
+  openness of its own pial surfaces, as a published cortex’s are. Its regions carry the group data of a published anatomy: CAB-NP
+  networks, functional divisions, the term search, receptor fingerprints, stimulation responses,
+  functional connectivity, the network matrix and cortical layers. A finished FreeSurfer subject
+  folder (`recon-all` or FastSurfer) opens in seconds with its own surfaces, labels and thickness: Desikan-Killiany
+  and Destrieux from its annotations, HCP-MMP, Julich-Brain and Schaefer through its `sphere.reg`. A
+  FastSurfer folder written without `--fsaparc` reads Destrieux through `sphere.reg` too. A folder that
+  holds `fsaverage` beside one subject opens that subject. It
+  needs no licence in the browser and no WebGPU. A registered scan and a subject folder also carry
+  **Colour** › **Yeo 17 networks**, **Circuits** › **Maps** › **Language network**, on the cortex
+  and in the linked MRI, and **Circuits** › **Maps** › **Body map**. On a scan with surfaces,
+  **Add** › **Overlay** and **Coordinate** read a map or a coordinate in the scan’s own space,
+  scanner millimetres, with no registration. The file
+  is not uploaded, and links do not carry it. The scan is gone when the page reloads unless
+  **Subject** › **Keep in this browser** saves its built anatomy there. A research method, not for
+  diagnosis.
 - **Circuits** › **Maps** offers a **Language network**: each point of the cortex coloured by the share of
   804 people whose language areas include it, from the LanA atlas, red at 10% to yellow at 90%. The panel
   gives each hemisphere's cortex at 10, 25 and 50% of people and says the map is a group's, not this

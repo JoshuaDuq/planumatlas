@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fittedCortex, GRID, limitJunctions } from './anatomy.ts';
+import { buildAnatomy, fittedCortex, GRID, limitJunctions } from './anatomy.ts';
 
 describe('limitJunctions', () => {
   // Six triangles fanned around vertex 0, rim vertices 1–6.
@@ -19,6 +19,12 @@ describe('limitJunctions', () => {
     const labels = Int32Array.of(5, 5, 7, 7, 9, 9);
     limitJunctions(fan, labels, 7);
     expect([...labels]).toEqual([5, 5, 7, 7, 9, 9]);
+  });
+
+  it('keeps one parcel at a point the other hemisphere also holds', () => {
+    const labels = Int32Array.of(5, 5, 7, 7, 9, 9);
+    limitJunctions(fan, labels, 7, Uint8Array.of(1, 0, 0, 0, 0, 0, 0));
+    expect([...labels]).toEqual([5, 5, 5, 5, 5, 5]);
   });
 
   it('ends where two neighbouring points would hand a triangle back and forth', () => {
@@ -41,9 +47,46 @@ describe('limitJunctions', () => {
   });
 });
 
+const [nx, ny] = GRID;
+const at = (x: number, y: number, z: number) => x + nx * (y + ny * z);
+
+describe('buildAnatomy', () => {
+  // Each hemisphere a 16-voxel cube of white matter under two voxels of cortex, the left in three
+  // parcels that meet along one edge.
+  const codes = new Uint16Array(GRID[0] * GRID[1] * GRID[2]);
+  for (let z = 94; z < 114; z++)
+    for (let y = 94; y < 114; y++)
+      for (let x = 94; x < 114; x++) {
+        const white = [x, y, z].every((v) => v >= 96 && v < 112);
+        codes[at(x, y, z)] = white ? 2 : x < 104 ? 1003 : y < 104 ? 1008 : 1012;
+        codes[at(x + 46, y, z)] = white ? 41 : 2003;
+      }
+  // One voxel on that edge, inside the left cortex, is labelled as the right hemisphere's.
+  codes[at(104, 104, 112)] = 2010;
+
+  it('lets no more than three parcels meet at a point, where both hemispheres’ surfaces hold it too', () => {
+    const [desikan] = buildAnatomy(codes, new Uint8Array(codes.length)).atlases;
+    const held = new Map<string, Set<string>>();
+    for (const { region, positions } of desikan!.meshes) {
+      const bits = new Uint32Array(positions.buffer, positions.byteOffset, positions.length);
+      for (let v = 0; v < bits.length; v += 3) {
+        const point = bits.subarray(v, v + 3).join();
+        held.set(point, (held.get(point) ?? new Set()).add(region.id));
+      }
+    }
+    const parcels = [...held.values()];
+    // The voxel's six faces: the right surface around it, and the left surface's wall around it.
+    const both = parcels.filter(
+      (ids) => new Set([...ids].map((id) => id.split(':')[1])).size === 2,
+    );
+    expect(both).toHaveLength(6);
+    expect(Math.max(...parcels.map((ids) => ids.size))).toBe(3);
+    // One parcel of each hemisphere at such a point.
+    expect(new Set(both.map((ids) => ids.size))).toEqual(new Set([2]));
+  });
+});
+
 describe('fittedCortex', () => {
-  const [nx, ny] = GRID;
-  const at = (x: number, y: number, z: number) => x + nx * (y + ny * z);
   // Four vertices, each spanning voxels x = 100 (white) to 104 (pial) on its own row y, at z = 100.
   const rows = [100, 110, 120, 130];
   const ras = (x: number, y: number) => [128 - x, 100 - 128, 128 - y];
@@ -68,6 +111,12 @@ describe('fittedCortex', () => {
     expect([...left.parcels]).toEqual([1024, 1022, 1017, 0]);
     expect([...left.t1]).toEqual([102, 112, 122, 132]);
     expect([...fittedCortex(codes, t1, surfaces, 'right').parcels]).toEqual([0, 0, 2024, 0]);
+  });
+
+  it('measures a thickness where a parcel was found, and none on the medial wall', () => {
+    // White and pial lie 4 voxels apart on every row.
+    expect([...fittedCortex(codes, t1, surfaces, 'left').thickness!]).toEqual([4, 4, 4, 0]);
+    expect([...fittedCortex(codes, t1, surfaces, 'right').thickness!]).toEqual([0, 0, 4, 0]);
   });
 
   it('places surface RAS in world metres: x right, y superior, z posterior', () => {

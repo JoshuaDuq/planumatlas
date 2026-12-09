@@ -37,6 +37,7 @@ const FRENCH_NOUNS: Partial<Record<string, { one: string; other: string }>> = {
   study: { one: 'étude', other: 'études' },
   bundle: { one: 'faisceau', other: 'faisceaux' },
   finding: { one: 'constat', other: 'constats' },
+  file: { one: 'fichier', other: 'fichiers' },
 };
 
 // French takes the singular below 2: « 0 région ».

@@ -82,8 +82,12 @@ Every paper here, and in the clinical and circuit data, is checked by its PMID a
   Plis, S. M., Masoud, M., Hu, F., Hanayik, T., Ghosh, S. S., Drake, C., Newman-Norlund, R., & Rorden, C. (2024). Brainchop: Providing an edge ecosystem for deployment of neuroimaging artificial intelligence models. *Aperture Neuro*, 4. [doi:10.52294/001c.123059](https://doi.org/10.52294/001c.123059). PMID 39301517. `@brainchop/core` 1.1.7 (MIT) segments a reader's own scan in the browser with its MindSnap model ([your scan](../features/your-scan.md)); MindSnap had no published paper when it was added.
 
   Masoud, M., Hu, F., & Plis, S. (2023). Brainchop: In-browser MRI volumetric segmentation and rendering. *Journal of Open Source Software*, 8(83), 5098. [10.21105/joss.05098](https://doi.org/10.21105/joss.05098). The journal is not indexed in PubMed.
+- **dcm2niix.**
+  Li, X., Morgan, P. S., Ashburner, J., Smith, J., & Rorden, C. (2016). The first step for neuroimaging data analysis: DICOM to NIfTI conversion. *Journal of Neuroscience Methods*, 264, 47–56. [doi:10.1016/j.jneumeth.2016.03.001](https://doi.org/10.1016/j.jneumeth.2016.03.001). PMID 26945974. `@niivue/dcm2niix` 1.4.20261029 is dcm2niix compiled to WebAssembly.
 - **TopoFit.**
   Hoopes, A., Iglesias, J. E., Fischl, B., Greve, D., & Dalca, A. V. (2022). TopoFit: Rapid reconstruction of topologically-correct cortical surfaces. *Proceedings of Machine Learning Research*, 172, 508–520. [proceedings.mlr.press/v172/hoopes22a.html](https://proceedings.mlr.press/v172/hoopes22a.html). PMID 37220495; the proceedings assign no DOI. FreeSurfer 8.2's `deepsurfer` models, run as ONNX graphs on `onnxruntime-web` 1.31.1 (MIT), fit the white and pial surfaces of a reader's own scan.
+- **Cortical thickness measure.**
+  Fischl, B., & Dale, A. M. (2000). Measuring the thickness of the human cerebral cortex from magnetic resonance images. *Proceedings of the National Academy of Sciences*, 97(20), 11050–11055. [doi:10.1073/pnas.200033797](https://doi.org/10.1073/pnas.200033797). PMID 10984517.
 
 ### Group data and templates
 
@@ -210,8 +214,13 @@ Each fingerprint is its own EBRAINS dataset of receptor densities measured by Zi
 | NextBrain-derived files | FreeSurfer 8.2 | None named beyond FreeSurfer's |
 | `spinal-cord.glb` | PAM50 (Spinal Cord Toolbox) on CDMD's cord | MIT |
 | `mindsnap.bin` and Brainchop's runtime, in the viewer's bundle | `@brainchop/core` 1.1.7 | MIT; the package names no other terms for the weights |
+| dcm2niix's worker and WebAssembly, in the viewer's bundle | `@niivue/dcm2niix` 1.4.20261029 | BSD-2-Clause; OpenJPEG, CharLS, zlib, cJSON, NanoJPEG and the Emscripten runtime, compiled into it, under their own terms |
 | `web/src/lib/core/user-scan/topofit/align.onnx`, `topofit.onnx`, `template.json` | TopoFit, from FreeSurfer 8.2's `deepsurfer`, converted to ONNX | FreeSurfer Software License |
-| `web/src/lib/core/user-scan/fsaverage/sphere.bin`, `labels.bin` (development only; in no build) | `fsaverage`'s registered sphere and its five atlases' labels | FreeSurfer Software License; each atlas's own row above |
+| `web/src/lib/core/user-scan/fsaverage/sphere.bin`, `labels.bin` | `fsaverage`'s registered sphere and its five atlases' labels | FreeSurfer Software License; each atlas's own row above |
+| `web/src/lib/core/user-scan/fsaverage/language.bin` | LanA on `fsaverage` (Lipkin et al. 2022, figshare), as bytes | CC BY 4.0 |
+| `web/src/lib/core/user-scan/fsaverage/body.bin` | The HCP motor task's group maps on `fsaverage`: the winning movement at each vertex, and which movements reach the floor | HCP Open Access Data Use Terms |
+| `public/scan-tools/<tool>.js`, `<tool>.wasm` | FreeSurfer 8.2.0's `mris_smooth`, `mris_inflate`, `mris_curvature`, `mris_place_surface`, `mris_sphere` and `mris_register`, modified and compiled to WebAssembly | FreeSurfer Software License; the linked libraries' licences, in `public/scan-tools/NOTICE.txt` |
+| `public/scan-tools/lh.folding.atlas.acfb40.noaparc.i12.2016-08-02.tif` and its `rh.` counterpart | FreeSurfer 8.2.0's folding atlases, unmodified | FreeSurfer Software License |
 | Viewer and pipeline code | This repository | AGPL-3.0-or-later ([`LICENSE`](https://github.com/JoshuaDuq/planumatlas/blob/main/LICENSE), [`NOTICE`](https://github.com/JoshuaDuq/planumatlas/blob/main/NOTICE)) |
 
 The AGPL covers code only, not data. Anyone who runs a modified version for others, including as a website, must offer them its source. Code committed before 29 October 2026 was published under the MIT License, and copies obtained under it keep those terms.
@@ -230,6 +239,8 @@ The arousal nuclei (`arousal-nuclei.glb`), SegmentAAN's segmentation of this CC0
 
 The TopoFit graphs and template that fit the surfaces of a reader's own scan (`align.onnx`, `topofit.onnx`, `template.json`) are FreeSurfer 8.2's models converted to another format, and are distributed under the same terms.
 
+The tools that register a reader's cortex to `fsaverage` (`public/scan-tools/`) are modified versions of FreeSurfer 8.2.0's programs, compiled to WebAssembly. The licence check is kept: each tool reads the reader's own FreeSurfer licence file. They are distributed under the same terms, which each `.js` and `.wasm` carries. `NOTICE.txt` beside them lists the modifications and holds the licences of the libraries linked into them. The folding atlases beside them are FreeSurfer's files, unmodified.
+
 The complete agreement is in [`public/models/licenses/FreeSurfer.html`](https://github.com/JoshuaDuq/planumatlas/blob/main/public/models/licenses/FreeSurfer.html).
 
 ### CC0 1.0 (CDMD)
@@ -242,7 +253,7 @@ The atlas and SuperSynth model come from FreeSurfer's distribution server; the s
 
 ### HCP Open Access Data Use Terms
 
-`cortex-hcp-mmp.glb`, `ribbon-hcp-mmp.labels`, `tissues-hcp-mmp.volume`, `functional-regions.json` and `cab-np.json` derive from HCP-MMP1.0. `functional-connectivity.json` and `network-connectivity.json` derive from HCP S1200 data, whose terms their data descriptor says also apply. `body-map-<atlas>.field` derives from the HCP motor task's group maps, and `data/fsaverage/surf/?h.tfMRI_MOTOR_*-AVG_zstat1.mgz` are those maps carried to `fsaverage`. The terms pass to every recipient, require an acknowledgement in the wording given under [Acknowledgements](#acknowledgements) and forbid identifying or contacting participants. Full terms: [`HCP-Data-Use-Terms.txt`](https://github.com/JoshuaDuq/planumatlas/blob/main/public/models/licenses/HCP-Data-Use-Terms.txt).
+`cortex-hcp-mmp.glb`, `ribbon-hcp-mmp.labels`, `tissues-hcp-mmp.volume`, `functional-regions.json` and `cab-np.json` derive from HCP-MMP1.0. `functional-connectivity.json` and `network-connectivity.json` derive from HCP S1200 data, whose terms their data descriptor says also apply. `body-map-<atlas>.field` derives from the HCP motor task's group maps, `data/fsaverage/surf/?h.tfMRI_MOTOR_*-AVG_zstat1.mgz` are those maps carried to `fsaverage`, and `web/src/lib/core/user-scan/fsaverage/body.bin` is the winning movement there. The terms pass to every recipient, require an acknowledgement in the wording given under [Acknowledgements](#acknowledgements) and forbid identifying or contacting participants. Full terms: [`HCP-Data-Use-Terms.txt`](https://github.com/JoshuaDuq/planumatlas/blob/main/public/models/licenses/HCP-Data-Use-Terms.txt).
 
 ### CAB-NP licence
 
@@ -289,6 +300,10 @@ neuropythy distributes the Benson template under the [GNU AGPL 3.0](https://www.
 ### CC0 1.0 and BSD-2-Clause (stroke cases)
 
 The Aphasia Recovery Cohort is dedicated to the public domain. The normalised lesion maps and the cohort's mean T1 come from Chris Rorden's demonstration repository under the BSD-2-Clause licence, whose notice ships as [`ARC-normalised-lesions-BSD-2-Clause.txt`](https://github.com/JoshuaDuq/planumatlas/blob/main/public/models/licenses/ARC-normalised-lesions-BSD-2-Clause.txt). The change: each lesion carried onto this brain through a registration of that mean T1, and counted on its regions.
+
+### BSD-2-Clause (dcm2niix)
+
+**Open your scan…** reads a DICOM series with dcm2niix, which Planum runs unmodified as the WebAssembly build of `@niivue/dcm2niix`. Its copyright notice, conditions and disclaimer, and those of the libraries compiled into it, ship as [`dcm2niix-BSD-2-Clause.txt`](https://github.com/JoshuaDuq/planumatlas/blob/main/public/models/licenses/dcm2niix-BSD-2-Clause.txt).
 
 ### BSD-3-Clause (disorder effects)
 

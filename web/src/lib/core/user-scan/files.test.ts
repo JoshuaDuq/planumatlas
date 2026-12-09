@@ -1,92 +1,67 @@
-import { readFile } from 'node:fs/promises';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Box3, Mesh, Vector3 } from 'three';
 import { BrainAtlas } from '../../engine/model/brain-atlas.ts';
 import { readManifest } from '../../engine/model/test-support.ts';
 import { loadVolume, type VolumeFile } from '../../engine/slices/volume.ts';
 import { SCAN_ANATOMY, serveLocalAnatomy } from '../assets/local-anatomy.ts';
-import { buildAnatomy, GRID, type AtlasLayers } from './anatomy.ts';
+import {
+  buildAnatomy,
+  GRID,
+  NEUTRAL_SHADING,
+  scanCortices,
+  shadeCortex,
+  shadedAnatomy,
+  type AtlasLayers,
+} from './anatomy.ts';
 import { FSAVERAGE_ATLASES, type AtlasLabels } from './fsaverage/read.ts';
-import { scanFiles, type Companion, type ScanSources } from './files.ts';
-import type { ScanStatistics } from './statistics.ts';
+import { annotationName } from './annotation.ts';
+import { stubOcclusionWorkers } from './occlusion-test-support.ts';
+import { annotationNames } from './annotation-test-support.ts';
+import { EXPORT_LABELS, EXPORT_STATISTICS, scanExport } from './export.ts';
+import { scanFiles, type ScanSources } from './files.ts';
+import {
+  companions,
+  glbField,
+  GRID_TO_SCANNER,
+  icosphere,
+  readJson,
+  syntheticScan,
+} from './files-test-support.ts';
+import { readGlb } from './glb.ts';
+import { GROUP_TABLES } from './tables.ts';
+import type {
+  BodyMap,
+  CoordinateSpaces,
+  CorticalThickness,
+  LanguageNetwork,
+  ManifestAtlas,
+  Networks17,
+  Region,
+} from '../../types/index.ts';
+import { readNetworks17Shares } from '../catalog/networks-17.ts';
+import { validateCorticalLayers, type CorticalLayers } from '../catalog/cortical-layers.ts';
+import { partnersOf, type FunctionalConnectivity } from '../catalog/functional-connectivity.ts';
+import type { FunctionalRegions } from '../catalog/functional-regions.ts';
+import type { NeurosynthTerms } from '../catalog/neuropsych-domains.ts';
+import type { CabNpPartition } from '../catalog/networks.ts';
+import type { StimulationResponses } from '../catalog/stimulation-responses.ts';
+import { UNSTATED, nativeSpace, placeNative, readIn, scannerSpace } from '../coordinates/spaces.ts';
+import { carryVolume } from '../user-map/carry.ts';
+import { nativeInverse } from '../user-map/inverse-field.ts';
+import { readNifti } from '../user-map/nifti.ts';
+import { readSurface } from './register/surface-file.ts';
+import {
+  STATISTICS_FILE,
+  statisticsCsv,
+  VERTEX_SULC_FILE,
+  type ScanStatistics,
+} from './statistics.ts';
+import { readZip } from './zip-test-support.ts';
 import type { Hemisphere } from './topofit/preprocess.ts';
 import type { TopoFitSurfaces } from './topofit/surfaces.ts';
 
 const ORIGIN = 'https://planum.test/';
 const BASE = new URL(`models/${SCAN_ANATOMY}/`, ORIGIN);
-const [NX, NY] = GRID;
-
-/**
- * Two hemispheres on the conformed grid: a white-matter ball in a cortex shell split front and back
- * between two Desikan parcels, around a thalamus. Left is i > 128, front k > 128.
- */
-function syntheticScan() {
-  const codes = new Uint16Array(GRID[0] * GRID[1] * GRID[2]);
-  const t1 = new Uint8Array(codes.length);
-  const hemispheres = [
-    { centre: 168, white: 2, thalamus: 10, cortex: 1000 },
-    { centre: 88, white: 41, thalamus: 49, cortex: 2000 },
-  ];
-  for (const { centre, white, thalamus, cortex } of hemispheres) {
-    for (let k = 100; k < 156; k++)
-      for (let j = 100; j < 156; j++)
-        for (let i = centre - 28; i < centre + 28; i++) {
-          const r = Math.hypot(i - centre, j - 128, k - 128);
-          const at = i + NX * (j + NY * k);
-          if (r <= 6) [codes[at], t1[at]] = [thalamus, 120];
-          else if (r <= 18) [codes[at], t1[at]] = [white, 144];
-          else if (r <= 23) [codes[at], t1[at]] = [cortex + (k >= 128 ? 28 : 11), 96];
-        }
-  }
-  return { codes, t1 };
-}
-
-/** A unit sphere: the icosahedron's faces split in four `levels` times. */
-function icosphere(levels: number) {
-  const g = (1 + Math.sqrt(5)) / 2;
-  const vertices = [
-    [-1, g, 0],
-    [1, g, 0],
-    [-1, -g, 0],
-    [1, -g, 0],
-    [0, -1, g],
-    [0, 1, g],
-    [0, -1, -g],
-    [0, 1, -g],
-    [g, 0, -1],
-    [g, 0, 1],
-    [-g, 0, -1],
-    [-g, 0, 1],
-  ].map((v) => v.map((x) => x / Math.hypot(...v)));
-  let faces = [
-    0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1,
-    8, 3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1,
-  ];
-  for (let level = 0; level < levels; level++) {
-    const middle = new Map<string, number>();
-    const split = (a: number, b: number) => {
-      const key = a < b ? `${a},${b}` : `${b},${a}`;
-      if (!middle.has(key)) {
-        const m = vertices[a]!.map((x, k) => x + vertices[b]![k]!);
-        vertices.push(m.map((x) => x / Math.hypot(...m)));
-        middle.set(key, vertices.length - 1);
-      }
-      return middle.get(key)!;
-    };
-    faces = faces.flatMap((_, f) => {
-      if (f % 3) return [];
-      const [a, b, c] = faces.slice(f, f + 3) as [number, number, number];
-      const [ab, bc, ca] = [split(a, b), split(b, c), split(c, a)];
-      return [a, ab, ca, b, bc, ab, c, ca, bc, ab, bc, ca];
-    });
-  }
-  return { vertices, faces: Uint32Array.from(faces) };
-}
-
-const readJson = async <T>(file: string) =>
-  JSON.parse(
-    await readFile(new URL(`../../../../../public/models/cdmd/${file}`, import.meta.url), 'utf8'),
-  ) as T;
 
 const decoded = <T>(files: Map<string, ArrayBuffer>, file: string) =>
   JSON.parse(new TextDecoder().decode(files.get(file))) as T;
@@ -96,9 +71,12 @@ const json = <T>(file: string) => decoded<T>(files, file);
 const STATISTICS: ScanStatistics = {
   schema_version: 1,
   input: { file: 'sub-01_T1w.nii.gz', shape: [176, 256, 256], voxel_mm: [1, 1, 1.2] },
+  white_to_cortex: 1.5,
   cortex: 'no-webgpu',
   seconds: { segmentation: 30, surfaces: null, registration: null, building: 4 },
   surfaces: null,
+  unparcelled: null,
+  thickness: null,
   registration: null,
 };
 // A fitted scan whose right hemisphere left a fold, which no test scan did.
@@ -115,21 +93,18 @@ const FOLDED: ScanStatistics = {
   },
 };
 
-/** The companions a scan reads from the default anatomy, CDMD here. */
-async function companions(): Promise<Omit<ScanSources, 'codes' | 't1' | 'anatomy'>> {
-  const manifest = await readManifest('cdmd');
-  const companion = async (entry: { file: string }): Promise<Companion<never>> => ({
-    entry,
-    data: await readJson<never>(entry.file),
-  });
-  return {
-    appearance: manifest.appearance as never,
-    domains: await companion(manifest.neuropsych_domains!),
-    disorders: await companion(manifest.disorder_effects!),
-    segmentation: 'Synthetic labels',
-    statistics: () => STATISTICS,
-  };
-}
+/** What a scan is built from beside its labels: CDMD's companions, and this test's own records. */
+const sources = async (): Promise<Omit<ScanSources, 'codes' | 't1' | 'anatomy'>> => ({
+  ...(await companions()),
+  voxelToWorld: GRID_TO_SCANNER,
+  segmentation: 'Synthetic labels',
+  statistics: () => STATISTICS,
+});
+
+const gunzipped = (bytes: Uint8Array) =>
+  new Response(
+    new Blob([bytes as BlobPart]).stream().pipeThrough(new DecompressionStream('gzip')),
+  ).arrayBuffer();
 
 const serve = (built: Map<string, ArrayBuffer>) => {
   const entry = { id: SCAN_ANATOMY, label: 'Your scan', manifest: `${SCAN_ANATOMY}/manifest.json` };
@@ -141,7 +116,7 @@ beforeEach(() => vi.stubGlobal('location', new URL(ORIGIN)));
 
 beforeAll(async () => {
   const { codes, t1 } = syntheticScan();
-  files = await scanFiles({ codes, t1, anatomy: buildAnatomy(codes, t1), ...(await companions()) });
+  files = await scanFiles({ codes, t1, anatomy: buildAnatomy(codes, t1), ...(await sources()) });
   serve(files);
 }, 60_000);
 
@@ -183,10 +158,142 @@ describe('the scan anatomy', () => {
       expect(atlas.domains, 'the domain partition validated').not.toBeNull();
       expect(atlas.domains!.region_atlases).toEqual([]);
       expect(atlas.domains!.share_atlases).toEqual(['desikan']);
+      // A function's profile names each lesion check's parcels: none the scan lacks is kept, and
+      // the checks that list no parcel are.
+      const checks = Object.values(
+        atlas.domains!.lesion_checks as Record<string, { mappings: { region: string }[] }[]>,
+      ).flat();
+      expect(
+        checks.flatMap(({ mappings }) => mappings).every(({ region }) => drawn.has(region)),
+      ).toBe(true);
+      expect(checks.filter(({ mappings }) => mappings.length === 0)).toHaveLength(3);
+      // Attention's five checks all name Destrieux parcels, which this scan does not carry.
+      expect(atlas.domains!.lesion_checks['attention']).toEqual([]);
+      expect(
+        (atlas.domains!['lesion_checks_elsewhere'] as Record<string, number>)['attention'],
+      ).toBe(5);
       expect(atlas.disorders!.regions.every((id) => drawn.has(id))).toBe(true);
     } finally {
       atlas.dispose();
     }
+  });
+
+  it('carries no sulcal depth on a cortex meshed from the labels: no range, and the neutral value', async () => {
+    expect(json<{ appearance: object }>('manifest.json').appearance).not.toHaveProperty(
+      'field_ranges',
+    );
+    expect(files.has(VERTEX_SULC_FILE)).toBe(false);
+    const atlas = await BrainAtlas.load(new URL('manifest.json', BASE), 'desikan');
+    try {
+      const depths = new Set<number>();
+      atlas.group.traverse((object) => {
+        if (!(object instanceof Mesh) || !object.geometry.hasAttribute('_sulc')) return;
+        for (const value of object.geometry.getAttribute('_sulc').array) depths.add(value);
+      });
+      expect([...depths]).toEqual([NEUTRAL_SHADING.sulc]);
+    } finally {
+      atlas.dispose();
+    }
+  });
+
+  it('shades a cortex by the openness cast on its pial surfaces, and is fully open without one', async () => {
+    const { codes, t1 } = syntheticScan();
+    const anatomy = buildAnatomy(codes, t1);
+    // World metres, y superior: more open higher up, and the right hemisphere more than the left.
+    const opennessAt = (side: number, y: number) => Math.fround(0.4 + 5 * y + 0.2 * side);
+    shadeCortex(
+      anatomy,
+      scanCortices(codes, t1).map(({ pial: { positions } }, side) =>
+        Float32Array.from({ length: positions.length / 3 }, (_, v) =>
+          opennessAt(side, positions[v * 3 + 1]!),
+        ),
+      ),
+    );
+    const shaded = await scanFiles({ codes, t1, anatomy, ...(await sources()) });
+    const shares = (built: Map<string, ArrayBuffer>) =>
+      glbField(built.get('cortex-desikan.glb')!, '_OPENNESS');
+    // Both hemispheres' parcels, and enough vertices to span the field.
+    expect(shares(shaded).map(({ name }) => name.split(':')[1])).toEqual(
+      expect.arrayContaining(['left', 'right']),
+    );
+    expect(new Set(shares(shaded).flatMap(({ values }) => [...values])).size).toBeGreaterThan(100);
+    for (const { name, positions, values } of shares(shaded))
+      values.forEach((share, v) =>
+        expect(share).toBe(opennessAt(name.includes(':right:') ? 1 : 0, positions[v * 3 + 1]!)),
+      );
+    expect(new Set(shares(files).flatMap(({ values }) => [...values]))).toEqual(
+      new Set([NEUTRAL_SHADING.openness]),
+    );
+  });
+
+  it('casts each pial surface with the occlusion given, and shades the cortex it builds', async () => {
+    const { codes, t1 } = syntheticScan();
+    const occlusion = { radius_mm: 10, direction_count: 256 };
+    const pials = scanCortices(codes, t1).map(({ pial }) => pial);
+    const casts = stubOcclusionWorkers(({ surfaces, first, stride }) => ({
+      openness: surfaces.map(({ positions }, side) => {
+        const count = Math.ceil(Math.max(positions.length / 3 - first, 0) / stride);
+        return new Float32Array(count).fill(0.25 + 0.5 * side);
+      }),
+    }));
+    try {
+      const anatomy = await shadedAnatomy(codes, t1, occlusion);
+      expect(casts.jobs.length).toBeGreaterThanOrEqual(1);
+      for (const job of casts.jobs) {
+        expect(job.occlusion).toEqual(occlusion);
+        expect(job.surfaces).toEqual(pials);
+      }
+      const shares = anatomy.atlases[0]!.meshes.map(
+        ({ region, attributes }) =>
+          [region.hemisphere, [...new Set(attributes!['_OPENNESS'])]] as const,
+      );
+      expect(new Set(shares.map(([side]) => side))).toEqual(new Set(['left', 'right']));
+      for (const [side, values] of shares) expect(values).toEqual([side === 'left' ? 0.25 : 0.75]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('refuses an openness that is not one share per vertex of each pial surface', () => {
+    const { codes, t1 } = syntheticScan();
+    const anatomy = buildAnatomy(codes, t1);
+    const counts = scanCortices(codes, t1).map(({ pial }) => pial.positions.length / 3);
+    const open = () => counts.map((count) => new Float32Array(count).fill(0.5));
+    expect(() => shadeCortex(anatomy, open())).not.toThrow();
+    expect(() => shadeCortex(anatomy, [open()[0]!])).toThrow(
+      'right: the openness does not hold a value per vertex',
+    );
+    expect(() => shadeCortex(anatomy, [open()[0]!.subarray(1), open()[1]!])).toThrow(
+      'left: the openness does not hold a value per vertex',
+    );
+    for (const bad of [NaN, -0.01, 1.01])
+      expect(() => shadeCortex(anatomy, [open()[0]!, open()[1]!.fill(bad, 3, 4)])).toThrow(
+        'right: the openness is not a share',
+      );
+    expect(() =>
+      shadeCortex(anatomy, [open()[0]!.fill(0, 3, 4), open()[1]!.fill(1)]),
+    ).not.toThrow();
+  });
+
+  it('carries the group tables that name its regions, and no other', async () => {
+    const manifest = json<Record<string, { file: string } | undefined>>('manifest.json');
+    // Its thalami are stimulated structures and its parcels have layers; it has no other atlas, and no Yeo networks.
+    expect(GROUP_TABLES.filter((key) => manifest[key])).toEqual([
+      'stimulation_responses',
+      'cortical_layers',
+    ]);
+    const stimulation = json<StimulationResponses>(manifest['stimulation_responses']!.file);
+    expect(Object.keys(stimulation.regions)).toEqual(['aseg:left:10', 'aseg:right:49']);
+    const published = await readJson<CorticalLayers>('cortical-layers.json');
+    const layers = json<CorticalLayers>(manifest['cortical_layers']!.file);
+    const parcels = ['desikan:left:11', 'desikan:left:28', 'desikan:right:11', 'desikan:right:28'];
+    expect(Object.keys(layers.regions)).toEqual(parcels);
+    for (const id of parcels) expect(layers.regions[id], id).toEqual(published.regions[id]);
+    expect(layers.cells.regions).toEqual({});
+    const { regions } = json<{ regions: Region[] }>('manifest.json');
+    expect(() =>
+      validateCorticalLayers(layers, new Map(regions.map((region) => [region.id, region]))),
+    ).not.toThrow();
   });
 
   it('serves the MRI, segmentation and cut volumes their metadata names', async () => {
@@ -218,10 +325,71 @@ describe('the scan anatomy', () => {
       solid_envelopes: { source: string };
     }>('manifest.json');
     expect(json(scan_statistics.file)).toEqual(STATISTICS);
+    // A cortex without fsaverage's atlases carries no group map.
+    const maps = json<{ networks_17?: unknown; language_network?: unknown; body_map?: unknown }>(
+      'manifest.json',
+    );
+    expect(maps.networks_17).toBeUndefined();
+    expect(maps.language_network).toBeUndefined();
+    expect(maps.body_map).toBeUndefined();
+    expect(files.has('body-map-desikan.field')).toBe(false);
+    expect(files.has('networks-17.json')).toBe(false);
+    expect(files.has('language-network.volume')).toBe(false);
+    // Its pial and white surfaces do not share vertices, so no map is read between them.
+    const own = json<{ coordinate_spaces?: unknown; atlases: ManifestAtlas[] }>('manifest.json');
+    expect(own.coordinate_spaces).toBeUndefined();
+    expect(own.atlases.map(({ native_vertices }) => native_vertices)).toEqual([undefined]);
+    expect(files.has('cortex-desikan.vertices')).toBe(false);
+    // A cortex meshed from the labels has no thickness.
+    expect(
+      json<{ cortical_thickness?: unknown }>('manifest.json').cortical_thickness,
+    ).toBeUndefined();
+    expect(files.has('cortical-thickness.json')).toBe(false);
     expect(scan_statistics.outside_tested).toBe(false);
     // The Subject list reads how the cortex was made from the manifest, without the record.
     expect(scan_statistics.cortex).toBe('no-webgpu');
     expect(solid_envelopes.source).toMatch(/^Marching cubes/);
+  });
+});
+
+describe('the export of a scan without fitted surfaces', () => {
+  it('holds the labels on the whole conformed grid as a NIfTI volume placed on the scan, and no surface', async () => {
+    const { bytes } = await scanExport(files, new Date(2026, 11, 8));
+    const entries = readZip(bytes);
+    expect(entries.map(({ name }) => name)).toEqual([
+      'sub-01_T1w-planum/README.txt',
+      `sub-01_T1w-planum/${EXPORT_LABELS}`,
+      `sub-01_T1w-planum/${EXPORT_STATISTICS}`,
+    ]);
+    // The sheet's CSV, as Statistics downloads it.
+    const csv = new TextDecoder().decode(entries[2]!.bytes);
+    expect(csv).toBe(
+      statisticsCsv(json<{ regions: Region[] }>('manifest.json').regions, STATISTICS),
+    );
+    expect(csv).toMatch(
+      /^sub-01_T1w\.nii\.gz,volume,aseg,left,Left Thalamus Proper,Left-Thalamus-Proper,10,\d+,mm3$/m,
+    );
+    const readme = new TextDecoder().decode(entries[0]!.bytes);
+    expect(readme).toContain('Exported: 2026-12-08');
+    expect(readme).toContain(`${EXPORT_STATISTICS}\n  The measurements of the Statistics sheet`);
+    const nifti = entries[1]!.bytes;
+    const labels = await readNifti(nifti.buffer.slice(nifti.byteOffset) as ArrayBuffer);
+    expect(labels.shape).toEqual(GRID);
+    expect(labels.voxelToWorld).toEqual(GRID_TO_SCANNER);
+    const { codes } = syntheticScan();
+    const values = labels.volumes[0]!;
+    expect(values.length).toBe(codes.length);
+    let differing = 0;
+    for (let n = 0; n < codes.length; n++) differing += Number(values[n] !== codes[n]);
+    expect(differing).toBe(0);
+    // 16-bit integers, with an sform and no qform.
+    const header = new DataView(await gunzipped(nifti));
+    expect([
+      header.getInt16(70, true),
+      header.getInt16(252, true),
+      header.getInt16(254, true),
+    ]).toEqual([4, 0, 1]);
+    expect(new TextDecoder().decode(entries[0]!.bytes)).not.toContain('surf/');
   });
 });
 
@@ -232,15 +400,37 @@ describe('a scan with fitted surfaces', () => {
    * front is a Default parcel, its back a visual one.
    */
   let fitted: Map<string, ArrayBuffer>;
+  let surfaces: TopoFitSurfaces;
+  let layers: AtlasLayers;
   let picks: Record<string, { front: string; back: string; medial: string; wall: string }>;
+  /** fsaverage's body byte of a part: its code, and its own bit above the floor. */
+  const bodyByte = (z: number) => {
+    const code = z > 0.3 ? 1 : z < -0.3 ? 3 : 2;
+    return code | (1 << (1 + code));
+  };
   const SIDE = { lh: 'left', rh: 'right' } as const;
+  /** The fixture's sulcal depth where the pial surface is `superior` mm high: half of it, 3 mm lower on the right. */
+  const sulcAt = (side: 'left' | 'right', superior: number) =>
+    0.5 * superior - (side === 'right' ? 3 : 0);
+  /** The surfaces as TopoFit leaves them, before the registration measured their depth. */
+  const unregistered = (): TopoFitSurfaces => {
+    const { sulc: _left, ...lh } = surfaces.lh;
+    const { sulc: _right, ...rh } = surfaces.rh;
+    return { lh, rh };
+  };
 
   beforeAll(async () => {
     const { codes, t1 } = syntheticScan();
     const manifest = await readManifest('cdmd');
     const { vertices, faces } = icosphere(3);
-    const surfaces = {} as TopoFitSurfaces;
+    surfaces = {} as TopoFitSurfaces;
     const labels = {} as Record<Hemisphere, AtlasLabels>;
+    const published = await readJson<{
+      networks: AtlasLayers['networks'];
+      networks_17: AtlasLayers['networks17'];
+      language_network: AtlasLayers['languageNetwork'];
+      body_map: AtlasLayers['bodyMap'];
+    }>('manifest.json');
     picks = {};
     for (const [hemi, side] of Object.entries(SIDE) as [Hemisphere, 'left' | 'right'][]) {
       const centre = side === 'left' ? -40 : 40;
@@ -248,12 +438,23 @@ describe('a scan with fitted surfaces', () => {
         Float32Array.from(
           vertices.flatMap(([x, y, z]) => [centre + radius * x!, radius * y!, radius * z!]),
         );
-      surfaces[hemi] = { white: shell(18.5), pial: shell(23), faces };
+      surfaces[hemi] = {
+        white: shell(18.5),
+        pial: shell(23),
+        faces,
+        sulc: Float32Array.from(vertices, ([, , z]) => sulcAt(side, 23 * z!)),
+      };
       labels[hemi] = Object.fromEntries(
         FSAVERAGE_ATLASES.map((atlas) => {
           const own = manifest.regions.filter((r) => r.atlas === atlas && r.hemisphere === side);
           const cortex = own.filter((r) => r.kind === 'cortex');
-          const [back, front] = [cortex[0]!, cortex.at(-1)!];
+          // Destrieux's front half is the precentral gyrus, a label of the body map's strip.
+          const [back, front] = [
+            cortex[0]!,
+            atlas === 'destrieux'
+              ? cortex.find((r) => r.source_name === 'G_precentral')!
+              : cortex.at(-1)!,
+          ];
           const medial = own.find((r) => r.kind !== 'cortex')!;
           picks[`${atlas}:${side}`] = {
             front: front.id,
@@ -274,8 +475,19 @@ describe('a scan with fitted surfaces', () => {
         }),
       ) as AtlasLabels;
     }
-    const layers: AtlasLayers = {
+    layers = {
       labels,
+      // 0.8 of LanA's group at every left vertex and 0.2 at every right one, the medial wall's included.
+      language: {
+        lh: new Uint8Array(vertices.length).fill(204),
+        rh: new Uint8Array(vertices.length).fill(51),
+      },
+      // The foot wins above z 0.3, the tongue below -0.3 and the hand between, at every left vertex;
+      // on the right the bands are upside down, and only where y > 0, the strip's half.
+      body: {
+        lh: Uint8Array.from(vertices, ([, , z]) => bodyByte(z!)),
+        rh: Uint8Array.from(vertices, ([, y, z]) => (y! > 0 ? bodyByte(-z!) : 0)),
+      },
       atlases: manifest.atlases.map(({ id, label, citation, annotation, license_file }) => ({
         id,
         label,
@@ -284,17 +496,283 @@ describe('a scan with fitted surfaces', () => {
         license_file,
       })),
       regions: manifest.regions,
-      networks: (await readJson<{ networks: AtlasLayers['networks'] }>('manifest.json')).networks,
+      networks: published.networks,
+      networks17: published.networks_17,
+      languageNetwork: published.language_network,
+      bodyMap: published.body_map,
     };
     fitted = await scanFiles({
       codes,
       t1,
       anatomy: buildAnatomy(codes, t1, surfaces, layers),
-      ...(await companions()),
+      ...(await sources()),
       statistics: () => FOLDED,
     });
     serve(fitted);
   }, 60_000);
+
+  it('exports its labels, its four surfaces, its thickness and each atlas, placed on the scan', async () => {
+    const { name, bytes } = await scanExport(fitted, new Date(2026, 11, 8));
+    expect(name).toBe('sub-01_T1w-planum.zip');
+    const entries = new Map(readZip(bytes).map((entry) => [entry.name, entry.bytes]));
+    const folder = 'sub-01_T1w-planum/';
+    expect([...entries.keys()]).toEqual(
+      [
+        'README.txt',
+        EXPORT_LABELS,
+        'surf/lh.pial',
+        'surf/lh.white',
+        'surf/rh.pial',
+        'surf/rh.white',
+        'surf/lh.thickness',
+        'surf/rh.thickness',
+        'surf/lh.sulc',
+        'surf/rh.sulc',
+        // The atlases in the scan's own order.
+        ...[
+          'aparc.a2009s',
+          'HCPMMP1',
+          'JulichBrain3.1',
+          'Schaefer2018_400Parcels_7Networks_order',
+          'aparc',
+        ].flatMap((annotation) => [`label/lh.${annotation}.annot`, `label/rh.${annotation}.annot`]),
+        EXPORT_STATISTICS,
+      ].map((file) => folder + file),
+    );
+    // Each atlas's regions with their pial area, as the sheet lists them.
+    const csv = new TextDecoder().decode(entries.get(folder + EXPORT_STATISTICS));
+    for (const atlas of ['desikan', 'destrieux', 'hcp-mmp', 'julich', 'schaefer']) {
+      expect(csv, atlas).toContain(`sub-01_T1w.nii.gz,pial surface area,${atlas},left,`);
+    }
+    for (const hemi of ['lh', 'rh'] as const) {
+      for (const boundary of ['white', 'pial'] as const) {
+        const file = entries.get(`${folder}surf/${hemi}.${boundary}`)!;
+        const { vertices, faces } = readSurface(file);
+        // Surface RAS millimetres again, after the anatomy's metres.
+        const fittedTo = surfaces[hemi][boundary];
+        expect(vertices.length).toBe(fittedTo.length);
+        expect(
+          Math.max(...vertices.map((value, n) => Math.abs(value - fittedTo[n]!))),
+        ).toBeLessThan(1e-4);
+        expect([...faces]).toEqual([...surfaces[hemi].faces]);
+        // The grid's centre on the scan, which places the surface in scanner RAS.
+        expect(new TextDecoder().decode(file.subarray(-80))).toMatch(/\ncras {3}= 3 -4 5\n$/);
+      }
+    }
+    const { vertices: sphere, faces } = icosphere(3);
+    const { regions } = decoded<{ regions: Region[] }>(fitted, 'manifest.json');
+    const named = (id: string) => regions.find((region) => region.id === id)!.source_name!;
+    for (const [hemi, side] of Object.entries(SIDE)) {
+      // A value per vertex after the counts: the shells lie 4.5 mm apart everywhere.
+      const thickness = entries.get(`${folder}surf/${hemi}.thickness`)!;
+      const view = new DataView(thickness.buffer, thickness.byteOffset, thickness.byteLength);
+      expect([view.getInt32(3), view.getInt32(7)]).toEqual([sphere.length, faces.length / 3]);
+      const values = sphere.map((_, vertex) => view.getFloat32(15 + 4 * vertex));
+      expect(Math.max(...values.map((value) => Math.abs(value - 4.5)))).toBeLessThan(1e-3);
+      // The depth the registration measured at each fitted vertex.
+      const sulc = entries.get(`${folder}surf/${hemi}.sulc`)!;
+      const depths = new DataView(sulc.buffer, sulc.byteOffset, sulc.byteLength);
+      expect([depths.getInt32(3), depths.getInt32(7)]).toEqual([sphere.length, faces.length / 3]);
+      expect(sphere.map((_, vertex) => depths.getFloat32(15 + 4 * vertex))).toEqual([
+        ...surfaces[hemi as Hemisphere].sulc!,
+      ]);
+      // Each vertex names the region the fixture gave it, in the atlas's own names.
+      for (const atlas of FSAVERAGE_ATLASES) {
+        const { front, back, wall } = picks[`${atlas}:${side}`]!;
+        const file = entries.get(`${folder}label/${hemi}.${annotationName(atlas)}.annot`)!;
+        expect(annotationNames(file), `${atlas} ${hemi}`).toEqual(
+          sphere.map(([x, y]) =>
+            (side === 'left' ? x! : -x!) > 0.8
+              ? // The unlabelled surface has no entry.
+                wall === 'Unknown'
+                ? null
+                : wall
+              : named(y! > 0 ? front : back),
+          ),
+        );
+      }
+    }
+    const readme = new TextDecoder().decode(entries.get(`${folder}README.txt`));
+    expect(readme).toContain('Source file: sub-01_T1w.nii.gz');
+    expect(readme).toContain('surf/lh.pial, surf/lh.white, surf/rh.pial, surf/rh.white');
+    expect(readme).toContain('642 vertices each');
+    expect(readme).toContain(
+      "surf/lh.sulc, surf/rh.sulc\n  FreeSurfer's sulcal depth at each vertex",
+    );
+    expect(readme).toContain('label/lh.aparc.a2009s.annot, label/rh.aparc.a2009s.annot');
+    expect(readme).toContain('carried from fsaverage');
+  });
+
+  it('records the share of each pial surface without a parcel of the segmentation, and keeps it once fsaverage’s atlases are read', async () => {
+    const { codes, t1 } = syntheticScan();
+    // The segmentation labels no cortex on one half of each surface.
+    for (let at = 0; at < codes.length; at++) {
+      if (codes[at]! >= 1000 && Math.floor(at / GRID[0]) % GRID[1] < 128) codes[at] = 0;
+    }
+    const built = async (anatomy: ReturnType<typeof buildAnatomy>) =>
+      scanFiles({ codes, t1, anatomy, ...(await sources()), statistics: () => FOLDED });
+    const first = await built(buildAnatomy(codes, t1, unregistered()));
+    const { unparcelled } = decoded<ScanStatistics>(first, STATISTICS_FILE);
+    const desikan = decoded<{ regions: Region[] }>(first, 'manifest.json').regions.filter(
+      ({ atlas }) => atlas === 'desikan',
+    );
+    for (const side of ['left', 'right'] as const) {
+      const area = (kept: (region: Region) => boolean) =>
+        desikan
+          .filter((region) => region.hemisphere === side && kept(region))
+          .reduce((sum, region) => sum + region.surface_area_mm2!, 0);
+      const share = area(({ kind }) => kind === 'non-region') / area(() => true);
+      expect(share).toBeGreaterThan(0.3);
+      expect(unparcelled![side]).toBeCloseTo(share, 6);
+    }
+    // Registered, Desikan-Killiany is fsaverage's and its medial wall another surface.
+    const registered = await built(buildAnatomy(codes, t1, surfaces, layers));
+    expect(decoded<ScanStatistics>(registered, STATISTICS_FILE).unparcelled).toEqual(unparcelled);
+    // A cortex meshed from the labels has no surface to compare them with.
+    expect(json<ScanStatistics>(STATISTICS_FILE).unparcelled).toBeNull();
+  });
+
+  it('before the registration, exports MindSnap’s Desikan-Killiany parcel at each vertex', async () => {
+    const { codes, t1 } = syntheticScan();
+    const first = await scanFiles({
+      codes,
+      t1,
+      anatomy: buildAnatomy(codes, t1, unregistered()),
+      ...(await sources()),
+      statistics: () => ({ ...FOLDED, registration: null }),
+    });
+    // The depth comes with the registration: none is published or exported before it.
+    expect(decoded<{ appearance: object }>(first, 'manifest.json').appearance).not.toHaveProperty(
+      'field_ranges',
+    );
+    expect(first.has(VERTEX_SULC_FILE)).toBe(false);
+    const entries = new Map(
+      readZip((await scanExport(first, new Date(2026, 11, 8))).bytes).map((entry) => [
+        entry.name,
+        entry.bytes,
+      ]),
+    );
+    expect([...entries.keys()].filter((name) => name.endsWith('.sulc'))).toEqual([]);
+    const annotations = [...entries.keys()].filter((name) => name.includes('/label/'));
+    expect(annotations).toEqual(
+      ['lh', 'rh'].map((hemi) => `sub-01_T1w-planum/label/${hemi}.aparc.annot`),
+    );
+    const { vertices: sphere } = icosphere(3);
+    for (const file of annotations) {
+      // The synthetic cortex is superior frontal in front and lateral occipital behind.
+      const names = annotationNames(entries.get(file)!);
+      sphere.forEach(([, anterior], vertex) => {
+        if (Math.abs(anterior!) * 18.5 < 1.5) return;
+        expect(names[vertex], `${file} ${vertex}`).toBe(
+          anterior! > 0 ? 'superiorfrontal' : 'lateraloccipital',
+        );
+      });
+    }
+    expect(new TextDecoder().decode(entries.get('sub-01_T1w-planum/README.txt'))).toContain(
+      'MindSnap’s Desikan-Killiany label at each vertex'.replace('’', "'"),
+    );
+  }, 60_000);
+
+  it('publishes the scanner’s space as its own, placed by the grid’s centre on the scan', () => {
+    const { coordinate_spaces: spaces } = decoded<{ coordinate_spaces: CoordinateSpaces }>(
+      fitted,
+      'manifest.json',
+    );
+    const own = scannerSpace(spaces)!;
+    expect(own.id).toBe('scanner');
+    expect(readIn(spaces, UNSTATED)).toBe(own);
+    expect(nativeSpace(spaces)).toBeNull();
+    const native = own.native!;
+    // The grid's centre lies at (3, −4, 5) mm of scanner RAS, the origin of surface RAS.
+    expect(native.scale).toBe(1);
+    expect(placeNative(native, [3, -4, 5])).toEqual([0, 0, 0]);
+    expect(placeNative(native, [-37, 16, 5])).toEqual([-40, 20, 0]);
+    // Voxel (i, j, k) lies at surface RAS (128 − i, k − 128, 128 − j); the labelled ones, 4 mm wider.
+    const { codes } = syntheticScan();
+    const low = [Infinity, Infinity, Infinity];
+    const high = [-Infinity, -Infinity, -Infinity];
+    codes.forEach((code, n) => {
+      if (!code) return;
+      const [i, j, k] = [n % 256, Math.floor(n / 256) % 256, Math.floor(n / 65536)];
+      [128 - i, k - 128, 128 - j].forEach((value, axis) => {
+        low[axis] = Math.min(low[axis]!, value - 4);
+        high[axis] = Math.max(high[axis]!, value + 4);
+      });
+    });
+    expect(native.bounds_ras_mm).toEqual([low, high]);
+    expect(placeNative(native, [3 + high[0]! + 1, -4, 5])).toBeNull();
+  });
+
+  it('lists each parcel vertex’s surface vertex, and a map in scanner millimetres is read there', () => {
+    const { atlases, regions, coordinate_spaces } = decoded<{
+      atlases: ManifestAtlas[];
+      regions: Region[];
+      coordinate_spaces: CoordinateSpaces;
+    }>(fitted, 'manifest.json');
+    const envelopes = new Map(
+      readGlb(fitted.get('tissue-envelopes.glb')!).map(({ name, positions }) => [name, positions]),
+    );
+    const hemisphere = new Map(
+      regions.map(({ id, hemisphere }) => [id, hemisphere as 'left' | 'right']),
+    );
+    // Surface RAS millimetres from the files' metres: (x, −z, y).
+    const ras = (positions: Float32Array) =>
+      positions.map((_, n) =>
+        n % 3 === 0
+          ? positions[n]! * 1000
+          : n % 3 === 1
+            ? -positions[n + 1]! * 1000
+            : positions[n - 1]! * 1000,
+      );
+    const cortex = Object.fromEntries(
+      (['left', 'right'] as const).map((side) => [
+        side,
+        { pial: ras(envelopes.get(`${side}:pial`)!), white: ras(envelopes.get(`${side}:white`)!) },
+      ]),
+    ) as Parameters<typeof carryVolume>[2];
+    // A map of scanner x on a 4 mm grid over the brain, its first voxel at scanner (−77, −64, −55).
+    const shape: [number, number, number] = [41, 31, 31];
+    const map = {
+      shape,
+      voxelToWorld: [
+        [4, 0, 0, -77],
+        [0, 4, 0, -64],
+        [0, 0, 4, -55],
+        [0, 0, 0, 1],
+      ],
+      intent: 0,
+      description: '',
+      data: Float32Array.from(
+        { length: shape[0] * shape[1] * shape[2] },
+        (_, n) => 4 * (n % shape[0]) - 77,
+      ),
+    };
+    const carried = carryVolume(
+      map,
+      nativeInverse(scannerSpace(coordinate_spaces)!.native!),
+      cortex,
+    );
+    for (const { id, native_vertices: record } of atlases) {
+      const listed = new Uint32Array(fitted.get(record!.file)!);
+      expect(record!.file, id).toBe(`cortex-${id}.vertices`);
+      expect(listed.length, id).toBe(record!.vertex_count);
+      let at = 0;
+      for (const { name, positions } of readGlb(fitted.get(`cortex-${id}.glb`)!)) {
+        const side = hemisphere.get(name)!;
+        const pial = envelopes.get(`${side}:pial`)!;
+        for (let v = 0; v < positions.length / 3; v++, at++) {
+          const vertex = listed[at]!;
+          expect([...pial.subarray(3 * vertex, 3 * vertex + 3)], `${name} ${v}`).toEqual([
+            ...positions.subarray(3 * v, 3 * v + 3),
+          ]);
+          // Scanner x is surface RAS x and 3 mm, at the middle of the vertex's 10 depths.
+          const middle = (cortex[side].pial[3 * vertex]! + cortex[side].white[3 * vertex]!) / 2;
+          expect(carried.cortex[side][vertex]).toBeCloseTo(middle + 3, 3);
+        }
+      }
+      expect(at, id).toBe(listed.length);
+    }
+  });
 
   it('warns in its manifest when the registration went past the test scans, and names TopoFit’s envelopes', () => {
     const { scan_statistics, solid_envelopes } = decoded<{
@@ -350,6 +828,320 @@ describe('a scan with fitted surfaces', () => {
       expect(Object.keys(atlas.domains!.regions).some((id) => id.startsWith('hcp-mmp:'))).toBe(
         true,
       );
+    } finally {
+      atlas.dispose();
+    }
+  });
+
+  it('carries every group table on the areas it draws, as the model checks them', async () => {
+    const manifest = decoded<Record<string, { file: string } | undefined>>(fitted, 'manifest.json');
+    expect(GROUP_TABLES.filter((key) => manifest[key])).toEqual([...GROUP_TABLES]);
+    // The model refuses a table that names a region it does not hold.
+    const atlas = await BrainAtlas.load(new URL('manifest.json', BASE), 'hcp-mmp');
+    try {
+      const { front, back } = picks['hcp-mmp:right']!;
+      const cabNp = await readJson<CabNpPartition>('cab-np.json');
+      expect(atlas.cabNp!.regions).toEqual(
+        Object.fromEntries(
+          ['left', 'right'].flatMap((side) =>
+            Object.values(picks[`hcp-mmp:${side}`]!)
+              .filter((id) => cabNp.regions[id])
+              .map((id) => [id, cabNp.regions[id]]),
+          ),
+        ),
+      );
+      expect(atlas.cabNp!.regions[front]).toBe(cabNp.regions[front]);
+      expect(atlas.functionalRegions!.regions.sections[back]).toBe(
+        (await readJson<FunctionalRegions>('functional-regions.json')).regions.sections[back],
+      );
+
+      // A term keeps the areas of the scan it reached, by region and not by its published index.
+      const published = await readJson<NeurosynthTerms>('neurosynth-terms.json');
+      const search = atlas.domains!.search!;
+      expect(search.terms.size).toBeGreaterThan(0);
+      expect(search.terms.size).toBeLessThan(published.terms.length);
+      for (const record of search.terms.values()) {
+        const [, , , reached] = published.terms.find(([term]) => term === record.term)!;
+        expect(record.areas, record.term).toEqual(
+          reached
+            .map(([index, z]) => ({ region: published.regions[index]!, z }))
+            .filter(({ region }) => atlas.regions.has(region)),
+        );
+      }
+      expect(search.atlases).toEqual(['julich', 'schaefer']);
+
+      // Two of Julich-Brain's areas on each side: their pairs keep the published correlations.
+      const connectivity = await readJson<FunctionalConnectivity>('functional-connectivity.json');
+      const areas = atlas.connectivity!.atlases['julich']!.regions;
+      expect([...areas].sort()).toEqual(
+        ['left', 'right']
+          .flatMap((side) => [picks[`julich:${side}`]!.front, picks[`julich:${side}`]!.back])
+          .sort(),
+      );
+      for (const seed of areas) {
+        const expected = partnersOf(connectivity, seed).filter(({ region }) =>
+          areas.includes(region),
+        );
+        expect(partnersOf(atlas.connectivity!, seed), seed).toEqual(expected);
+      }
+
+      // F-TRACT's parcels take the scan's areas of the same name, and the rest take none.
+      const placed = atlas.ftract!.parcels.filter(({ region }) => region !== null);
+      expect(placed.map(({ region }) => region).sort()).toEqual(
+        [picks['julich:left']!.back, picks['julich:right']!.back].sort(),
+      );
+      expect(
+        atlas.ftract!.parcels.every(({ region, area }) => (region === null) === (area === null)),
+      ).toBe(true);
+      expect(Object.keys(atlas.receptors!.regions).every((id) => atlas.regions.has(id))).toBe(true);
+
+      expect(decoded(fitted, manifest['network_matrix']!.file)).toEqual(
+        await readJson('network-connectivity.json'),
+      );
+      const layers = decoded<CorticalLayers>(fitted, manifest['cortical_layers']!.file);
+      expect(Object.keys(layers.regions)).toHaveLength(20);
+      expect(() => validateCorticalLayers(layers, atlas.regions)).not.toThrow();
+    } finally {
+      atlas.dispose();
+    }
+  });
+
+  it('publishes the sulcal depth its surfaces carry: its span, and each parcel vertex’s depth as the viewer decodes it', async () => {
+    const { appearance } = decoded<{
+      appearance: { field_ranges: { _SULC: [number, number] }; folds: object };
+    }>(fitted, 'manifest.json');
+    // Lowest at the foot of the right hemisphere, highest at the top of the left.
+    const [low, high] = [sulcAt('right', -23), sulcAt('left', 23)];
+    expect(appearance.field_ranges).toEqual({ _SULC: [low, high] });
+    expect(appearance.folds).toBeDefined();
+    const atlas = await BrainAtlas.load(new URL('manifest.json', BASE), 'hcp-mmp');
+    try {
+      let checked = 0;
+      atlas.group.traverse((object) => {
+        const id = object.userData['region_id'] as string | undefined;
+        if (!(object instanceof Mesh) || !id?.startsWith('hcp-mmp:')) return;
+        const side = id.includes(':left:') ? 'left' : 'right';
+        const position = object.geometry.getAttribute('position');
+        const depth = object.geometry.getAttribute('_sulc');
+        for (let v = 0; v < position.count; v++, checked++) {
+          // Metres, y superior: the vertex's height on the pial surface.
+          expect(low + depth.getX(v) * (high - low)).toBeCloseTo(
+            sulcAt(side, position.getY(v) * 1000),
+            3,
+          );
+        }
+      });
+      // Every vertex of both hemispheres at least once.
+      expect(checked).toBeGreaterThanOrEqual(2 * 642);
+    } finally {
+      atlas.dispose();
+    }
+  });
+
+  it('refuses a sulcal depth that one hemisphere lacks, that is not one per vertex, not finite or flat', () => {
+    const { codes, t1 } = syntheticScan();
+    const withLeft = (sulc: Float32Array | null): TopoFitSurfaces => ({
+      lh: sulc ? { ...surfaces.lh, sulc } : unregistered().lh,
+      rh: surfaces.rh,
+    });
+    const flat = new Float32Array(642).fill(2);
+    expect(() => buildAnatomy(codes, t1, withLeft(null))).toThrow(
+      'lh: the sulcal depth does not hold a value per vertex',
+    );
+    expect(() => buildAnatomy(codes, t1, withLeft(flat.subarray(1)))).toThrow(
+      'lh: the sulcal depth does not hold a value per vertex',
+    );
+    expect(() => buildAnatomy(codes, t1, withLeft(flat.map((v, n) => (n ? v : NaN))))).toThrow(
+      'lh: the sulcal depth is not finite',
+    );
+    expect(() =>
+      buildAnatomy(codes, t1, {
+        lh: { ...surfaces.lh, sulc: flat },
+        rh: { ...surfaces.rh, sulc: flat },
+      }),
+    ).toThrow('The sulcal depth does not vary');
+  });
+
+  it('publishes the thickness between its surfaces: a byte per vertex of each atlas, and each cortical region’s mean', async () => {
+    const { cortical_thickness: record, regions } = decoded<{
+      cortical_thickness: CorticalThickness;
+      regions: Region[];
+    }>(fitted, 'manifest.json');
+    // The shells are 18.5 and 23 mm in radius, with cortex labelled between them everywhere.
+    // 4.5 mm in 32-bit floats falls a hair to either side, and the key's ends go out to the half millimetre.
+    expect(record.display_range_mm).toEqual([4, 5]);
+    expect(record.measured_vertices).toEqual({ left: 642, right: 642 });
+    for (const id of FSAVERAGE_ATLASES) {
+      const bytes = new Uint8Array(fitted.get(record.files[id]!.file)!);
+      expect(bytes.length, id).toBe(record.files[id]!.vertex_count);
+      // 4.5 mm is byte 229.5 of 255 over 5 mm.
+      expect([...new Set(bytes)].sort(), id).toEqual([229, 230]);
+    }
+    const { thickness } = decoded<ScanStatistics>(fitted, 'statistics.json');
+    expect(thickness!.hemispheres).toEqual({ left: 4.5, right: 4.5 });
+    expect(decoded(fitted, record.file)).toEqual({ regions: thickness!.regions });
+    const { front, medial } = picks['hcp-mmp:right']!;
+    expect(thickness!.regions[front]).toEqual([4.5, 0]);
+    // The atlas's medial wall is no cortical region, and takes no mean.
+    expect(thickness!.regions[medial]).toBeUndefined();
+    const drawn = regions.filter(({ kind }) => kind === 'cortex').map(({ id }) => id);
+    expect(Object.keys(thickness!.regions).sort()).toEqual(drawn.sort());
+    // The model attaches the bytes as it does a published anatomy's.
+    const atlas = await BrainAtlas.load(new URL('manifest.json', BASE), 'hcp-mmp');
+    try {
+      await atlas.ensureThickness('hcp-mmp', BASE);
+      expect(atlas.carriesThickness('hcp-mmp')).toBe(true);
+    } finally {
+      atlas.dispose();
+    }
+  });
+
+  it('publishes Yeo’s 17 networks: a byte per vertex of each atlas, and each region’s counts', async () => {
+    const { networks_17: record, regions } = decoded<{
+      networks_17: Networks17;
+      regions: Region[];
+    }>(fitted, 'manifest.json');
+    expect(record.id).toBe('yeo17');
+    expect(record.encoding).toEqual({ unassigned: 0 });
+    // Schaefer's back parcel is DorsAttnA (5) and its front one DefaultA (16) on the left, ContC (11) on the right.
+    for (const id of FSAVERAGE_ATLASES) {
+      const bytes = new Uint8Array(fitted.get(record.files[id]!.file)!);
+      expect(bytes.length, id).toBe(record.files[id]!.vertex_count);
+      expect(
+        [...new Set(bytes)].sort((a, b) => a - b),
+        id,
+      ).toEqual([0, 5, 11, 16]);
+    }
+    const counts = decoded<{ regions: Record<string, [string, number][]> }>(fitted, record.file);
+    const left = picks['hcp-mmp:left']!;
+    const right = picks['hcp-mmp:right']!;
+    const vertices = (id: string) =>
+      regions.find((region) => region.id === id)!.source_vertex_count;
+    expect(counts.regions[left.front]).toEqual([['DefaultA', vertices(left.front)]]);
+    expect(counts.regions[right.front]).toEqual([['ContC', vertices(right.front)]]);
+    expect(counts.regions[right.back]).toEqual([['DorsAttnA', vertices(right.back)]]);
+    // A region with no assigned vertex is left out.
+    expect(counts.regions[right.medial]).toBeUndefined();
+    const assigned = (side: string) =>
+      regions
+        .filter(
+          ({ atlas, hemisphere, kind }) =>
+            atlas === 'schaefer' && hemisphere === side && kind === 'cortex',
+        )
+        .reduce((sum, region) => sum + region.source_vertex_count!, 0);
+    expect(record.assigned_vertices).toEqual({ left: assigned('left'), right: assigned('right') });
+    // The viewer reads the counts and attaches the bytes as it does a published anatomy's.
+    const shares = readNetworks17Shares(
+      counts,
+      new Map(regions.map((region) => [region.id, region])),
+      record,
+    );
+    expect(shares.get(left.front)).toEqual([{ network: 'DefaultA', fraction: 1 }]);
+    const atlas = await BrainAtlas.load(new URL('manifest.json', BASE), 'hcp-mmp');
+    try {
+      await atlas.ensureNetworks17('hcp-mmp', BASE);
+      expect(atlas.networks17!.shares.get(right.back)).toEqual([
+        { network: 'DorsAttnA', fraction: 1 },
+      ]);
+    } finally {
+      atlas.dispose();
+    }
+  });
+
+  it('publishes the language network: a byte per vertex of each atlas, its figures, and its cut', async () => {
+    const { language_network: record } = decoded<{ language_network: LanguageNetwork }>(
+      fitted,
+      'manifest.json',
+    );
+    expect(record.people).toBe(804);
+    expect(record.display).toEqual([0.1, 0.9]);
+    // Every cortex vertex holds its side's value, and the medial wall none.
+    expect(record.hemispheres).toEqual({
+      left: { share_at_least: { '0.1': 1, '0.25': 1, '0.5': 1 }, maximum: 0.8 },
+      right: { share_at_least: { '0.1': 1, '0.25': 0, '0.5': 0 }, maximum: 0.2 },
+    });
+    expect(record.left_share).toBe(0.8);
+    for (const id of FSAVERAGE_ATLASES) {
+      const bytes = new Uint8Array(fitted.get(record.files[id]!.file)!);
+      expect(bytes.length, id).toBe(record.files[id]!.vertex_count);
+      expect(
+        [...new Set(bytes)].sort((a, b) => a - b),
+        id,
+      ).toEqual([0, 51, 204]);
+    }
+    const volume = await loadVolume(record.volume, BASE);
+    const at = (ras: [number, number, number]) => {
+      const [i, j, k] = volume.voxel(ras).map(Math.round) as [number, number, number];
+      return volume.data[i + volume.shape[0] * (j + volume.shape[1] * k)];
+    };
+    expect(at([-40, 20, 0])).toBe(204);
+    expect(at([40, 20, 0])).toBe(51);
+    // Cortex beside the medial wall's vertices, the white matter and the thalamus take none.
+    expect(at([-20, 0, 0])).toBe(0);
+    expect(at([-40, 10, 0])).toBe(0);
+    expect(at([-40, 0, 0])).toBe(0);
+    const atlas = await BrainAtlas.load(new URL('manifest.json', BASE), 'hcp-mmp');
+    try {
+      await atlas.showCircuitMap('language', 'all', BASE);
+      expect(atlas.circuitMap).toBe('language');
+    } finally {
+      atlas.dispose();
+    }
+  });
+
+  it('publishes the body map: a code per vertex of each atlas on the strip, and its areas', async () => {
+    const { body_map: record } = decoded<{ body_map: BodyMap }>(fitted, 'manifest.json');
+    expect(record.people).toBe(486);
+    expect(record.parts.map(({ id }) => id)).toEqual(['foot', 'hand', 'tongue']);
+    expect(record.method).toContain('G_and_S_paracentral or G_and_S_subcentral');
+    for (const id of FSAVERAGE_ATLASES) {
+      const bytes = new Uint8Array(fitted.get(record.files[id]!.file)!);
+      expect(bytes.length, id).toBe(record.files[id]!.vertex_count);
+      expect(
+        [...new Set(bytes)].sort((a, b) => a - b),
+        id,
+      ).toEqual([0, 1, 2, 3]);
+    }
+    // Each vertex of each atlas's meshes holds its band's part on the strip, the front half outside
+    // the medial cap that Destrieux labels the precentral gyrus, and none elsewhere.
+    const envelopes = readGlb(fitted.get('tissue-envelopes.glb')!);
+    const { vertices } = icosphere(3);
+    const at = (positions: Float32Array, v: number) => positions.subarray(v * 3, v * 3 + 3).join();
+    const expected = new Map<string, number>();
+    for (const side of ['left', 'right'] as const) {
+      const { positions } = envelopes.find(({ name }) => name === `${side}:pial`)!;
+      vertices.forEach(([x, y, z], v) => {
+        const strip = y! > 0 && (side === 'left' ? x! : -x!) <= 0.8;
+        expected.set(at(positions, v), strip ? bodyByte(side === 'left' ? z! : -z!) & 3 : 0);
+      });
+    }
+    for (const id of FSAVERAGE_ATLASES) {
+      const codes = new Uint8Array(fitted.get(record.files[id]!.file)!);
+      const drawn = readGlb(fitted.get(`cortex-${id}.glb`)!).flatMap(({ positions }) =>
+        Array.from({ length: positions.length / 3 }, (_, v) => expected.get(at(positions, v))),
+      );
+      expect([...codes], id).toEqual(drawn);
+    }
+    const { left, right } = record.hemispheres;
+    expect([left.moves, right.moves]).toEqual(['right', 'left']);
+    for (const side of [left, right]) {
+      // The strip is the front half of the cortex outside the medial cap, a tenth of the sphere, midway
+      // between the shells (radius 20.75 mm): 0.45 · 4π · 20.75².
+      expect(side.strip_mm2 / 2434.8).toBeCloseTo(1, 1);
+      expect(side.assigned_share).toBe(1);
+      const { foot, hand, tongue } = side.area_mm2;
+      expect(foot + hand + tongue).toBeCloseTo(side.strip_mm2, 0);
+      // The foot's and the tongue's caps are each 0.35 of the sphere's height, the hand's band 0.3.
+      expect(foot / hand).toBeCloseTo(0.35 / 0.3, 0);
+      expect(tongue / foot).toBeCloseTo(1, 1);
+    }
+    // On the left each part reaches the floor on the back half too; on the right nowhere off the strip.
+    for (const share of Object.values(left.off_strip_share)) expect(share).toBeCloseTo(0.5, 1);
+    expect(right.off_strip_share).toEqual({ foot: 0, hand: 0, tongue: 0 });
+    const atlas = await BrainAtlas.load(new URL('manifest.json', BASE), 'hcp-mmp');
+    try {
+      await atlas.showCircuitMap('body', 'foot', BASE);
+      expect(atlas.circuitMap).toBe('body');
     } finally {
       atlas.dispose();
     }

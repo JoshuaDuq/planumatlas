@@ -1,6 +1,6 @@
-import { UNSTATED, readIn } from '../../lib/core/coordinates/spaces.ts';
+import { UNSTATED, readIn, scannerSpace } from '../../lib/core/coordinates/spaces.ts';
 import { percent } from '../../lib/core/format.ts';
-import { t } from '../../lib/core/i18n/index.ts';
+import { scanCopy, t } from '../../lib/core/i18n/index.ts';
 import {
   COLOUR_SCALES,
   mapNumber,
@@ -87,7 +87,11 @@ function mapCaption(
     title: map.title,
     details: [
       ...(map.title === mapTitle(state.name) ? [] : [state.name]),
-      map.space === UNSTATED ? copy.captionUnstated(label) : copy.captionTemplate(label),
+      scannerSpace(spaces)
+        ? scanCopy(lang).overlay.caption
+        : map.space === UNSTATED
+          ? copy.captionUnstated(label)
+          : copy.captionTemplate(label),
       ...(state.summary.volumes > 1
         ? [copy.captionVolume(...volumeParts(state.summary, map.volume, lang))]
         : []),

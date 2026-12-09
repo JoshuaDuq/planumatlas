@@ -5,7 +5,6 @@
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { UNSTATED } from '../../lib/core/coordinates/spaces.ts';
   import { formatRas, grouped, parseDecimal, percent, withUnit } from '../../lib/core/format.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import { readIn } from '../../lib/core/coordinates/spaces.ts';
@@ -26,6 +25,7 @@
   import { downloadText } from '../../lib/ui/download.ts';
   import Select from '../../lib/ui/Select.svelte';
   import Switch from '../../lib/ui/Switch.svelte';
+  import { overlayWording, spaceOptions } from '../../lib/core/coordinates/space-wording.ts';
 
   let {
     layer,
@@ -67,15 +67,8 @@
   const hintId = `overlay-hint-${uid}`;
   const invalidId = `overlay-invalid-${uid}`;
 
-  const copy = $derived(t(lang, 'overlay'));
-  const options = $derived([
-    ...spaces.spaces.map(({ id, label, description }) => ({
-      value: id,
-      label,
-      title: description,
-    })),
-    { value: UNSTATED, label: t(lang, 'coordinate').unstated },
-  ]);
+  const copy = $derived(overlayWording(lang, spaces));
+  const options = $derived(spaceOptions(spaces, lang));
   const statistics = $derived([
     { value: '', label: copy.value },
     ...STATISTICS.map((statistic) => ({ value: statistic, label: statistic })),
@@ -288,14 +281,16 @@
 <!-- Set once for a map, so folded; the closed line still says what each is. -->
 <div class="stage-field" bind:this={settingsSection}>
   <Disclosure summary={copy.settings} bind:open={settingsOpen}>
-    <div class="stage-field">
-      <label class="stage-field-label" for={spaceId}>{copy.space}</label>
-      <Select
-        id={spaceId}
-        {options}
-        bind:value={() => layer.space, (space) => void layer.setSpace(space)}
-      />
-    </div>
+    {#if options.length > 1}
+      <div class="stage-field">
+        <label class="stage-field-label" for={spaceId}>{copy.space}</label>
+        <Select
+          id={spaceId}
+          {options}
+          bind:value={() => layer.space, (space) => void layer.setSpace(space)}
+        />
+      </div>
+    {/if}
     <div class="stage-field">
       <label class="stage-field-label" for={titleId}>{copy.title}</label>
       <input

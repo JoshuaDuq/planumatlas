@@ -1,10 +1,18 @@
-import { ASSET_BASE } from '../../../build/site.ts';
-import { SCAN_ANATOMY, serveLocalAnatomy } from '../core/assets/local-anatomy.ts';
-import type { PublishedAnatomy } from '../core/assets/published-anatomy.ts';
+import { stageLocalFiles } from '../core/assets/local-anatomy.ts';
 import type { ScanListener } from '../core/user-scan/open.ts';
-import { scanShare, scanStages } from '../core/user-scan/progress.ts';
+import { scanShare, scanStages, SUBJECT_STAGES } from '../core/user-scan/progress.ts';
 import type { ScanInput, ScanProgress, ScanStage } from '../core/user-scan/scan.ts';
+import type { Subject } from '../core/user-scan/subject.ts';
 import type { Planes, ScanViewUpdate } from '../core/user-scan/view.ts';
+import {
+  forgetScan,
+  keepScan,
+  keepsOpenScan,
+  keptScan,
+  serveScan,
+  type KeptScan,
+} from './kept-scan.ts';
+import { defaultStorage, PREF_KEYS, readPref, writePref } from './prefs.ts';
 
 type Outlines = Pick<Extract<ScanViewUpdate, { kind: 'surfaces' }>, 'white' | 'pial'>;
 
@@ -36,141 +44,371 @@ export interface ScanWork {
   input: ScanInput | null;
   /** TopoFit failed on this device, so the cortex is meshed from the labels. */
   fitFailed: boolean;
+  /** The scan runs under a FreeSurfer licence; without one the cortex is meshed from the labels. */
+  licensed: boolean;
+  /** A FreeSurfer subject's folder, read as it is: no licence or WebGPU bears on it. */
+  subject: boolean;
+  /** The scan is open as the subject while its cortex is still registered to fsaverage. */
+  opened: boolean;
   view: ScanView;
 }
+
+/** What the app does for the scan: the app opens again on each anatomy, the scan's store does not. */
+export interface ScanFollower {
+  /** Open the scan just built as the subject. */
+  open: () => void;
+  /** Open the scan again on its staged atlases, the view kept. */
+  showAtlases: () => void;
+  /** The open scan's registered atlases are staged: they are drawn when the app next opens. */
+  registered: () => void;
+  /**
+   * The registration failed; the scan stays open without fsaverage's atlases. False where this app
+   * shows another subject and said nothing: the app that next follows the scan is told.
+   */
+  registrationFailed: () => boolean;
+}
+
+/**
+ * The reader's FreeSurfer licence: none, one FreeSurfer's check is reading, one it refused, one
+ * that could not be checked (the tools did not load), or one it accepted, kept in this browser.
+ */
+export type LicenceState = 'none' | 'checking' | 'refused' | 'unchecked' | 'loaded';
 
 export type UserScanState =
   { status: 'idle' } | ScanWork | { status: 'error'; error: unknown; name: string };
 
-/** Builds the files of the reader's anatomy from their scan, reporting to `listener` until `signal` aborts. */
+/**
+ * Builds the files of the reader's anatomy from their scan, reporting to `listener` until `signal`
+ * aborts. FreeSurfer's code runs only under `licence`.
+ */
 export type BuildScan = (
   file: File,
+  licence: string | null,
   listener: ScanListener,
   signal: AbortSignal,
-) => Promise<Map<string, ArrayBuffer>>;
+) => Promise<Map<string, ArrayBuffer> | null>;
 
 /** The scan's own chunk: what reads the file, runs brainchop and starts the scan worker. */
 const loadPipeline = () => import('../core/user-scan/open.ts');
 
-const buildInBrowser: BuildScan = async (file, listener, signal) => {
+const buildInBrowser: BuildScan = async (file, licence, listener, signal) => {
   const { buildScan, scanCompanions } = await loadPipeline();
-  return buildScan(file, await scanCompanions(), listener, signal);
+  return buildScan(file, await scanCompanions(), licence, listener, signal);
 };
+
+/** Builds the files of the anatomy of a FreeSurfer subject from its folder's own files. */
+export type BuildSubject = (
+  subject: Subject,
+  listener: ScanListener,
+  signal: AbortSignal,
+) => Promise<Map<string, ArrayBuffer>>;
+
+const buildSubjectInBrowser: BuildSubject = async (subject, listener, signal) => {
+  const { buildSubject, scanCompanions } = await loadPipeline();
+  return buildSubject(subject, await scanCompanions(), listener, signal);
+};
+
+/** Whether FreeSurfer's own check accepts the text of a license.txt. */
+export type CheckLicence = (licence: string) => Promise<boolean>;
+
+const checkInBrowser: CheckLicence = async (licence) =>
+  (await loadPipeline()).checkLicence(licence);
+
+/** Keeps the open scan's built files in this browser, and deletes them (kept-scan.ts). */
+export interface ScanKeeper {
+  kept: () => KeptScan | null;
+  keepsOpen: () => boolean;
+  keep: () => Promise<KeptScan>;
+  forget: () => Promise<void>;
+}
+
+// A license.txt is five short lines; a larger file is not read.
+const LICENCE_BYTES = 4096;
 
 /**
  * The reader's own T1 scan: segmented and meshed in this browser, then opened as an anatomy of this
- * page by `open`. Its files stay in memory; nothing is uploaded, stored or carried in a link.
+ * page by `follower.open`. Its files stay in memory; nothing is uploaded or carried in a link, and
+ * nothing is stored unless the reader keeps the built anatomy in this browser (`keep`).
+ * FreeSurfer's surface fit and registration run under the reader's own licence, which `check` has
+ * FreeSurfer accept before `storage` keeps it. A registered scan opens as its registration begins
+ * and the atlases it gives are staged for the app's next opening.
  */
 export function createUserScanStore({
-  open,
+  follower,
   build = buildInBrowser,
+  buildSubject = buildSubjectInBrowser,
+  check = checkInBrowser,
+  storage = defaultStorage(),
+  keeper = {
+    kept: () => keptScan(storage),
+    keepsOpen: () => keepsOpenScan(storage),
+    keep: () => keepScan(storage),
+    forget: () => forgetScan(storage),
+  },
 }: {
-  open: () => void;
+  follower: ScanFollower;
   build?: BuildScan;
+  buildSubject?: BuildSubject;
+  check?: CheckLicence;
+  storage?: Storage | null;
+  keeper?: ScanKeeper;
 }) {
   let state = $state.raw<UserScanState>({ status: 'idle' });
+  let atlasesStaged = $state(false);
   let running: AbortController | null = null;
+  /** The file of the open scan whose registration failed: `registerAgain` runs on it. */
+  let unregistered = $state.raw<File | null>(null);
+  /** No app has yet said that the registration failed. */
+  let failureUnsaid = false;
+  let licence = $state(readPref(PREF_KEYS.freesurferLicence, storage));
+  let checked = $state<Exclude<LicenceState, 'none' | 'loaded'> | null>(null);
+  let kept = $state.raw(keeper.kept());
+  let keepsOpen = $state(keeper.keepsOpen());
+  let keeping = $state<'saving' | 'failed' | null>(null);
+  // Another tab kept a scan in this one's place, or removed the kept one.
+  globalThis.addEventListener('storage', ({ key }) => {
+    if (key !== PREF_KEYS.keptScan) return;
+    kept = keeper.kept();
+    keepsOpen = keeper.keepsOpen();
+  });
+  const keep = async () => {
+    keeping = 'saving';
+    try {
+      kept = await keeper.keep();
+      keepsOpen = true;
+      keeping = null;
+    } catch (error) {
+      console.error(error);
+      keeping = 'failed';
+    }
+  };
+  /**
+   * Runs one scan to its open anatomy: `start` builds its files, reporting to the listener it is given.
+   * A scan `opened` already keeps the files it is open on, and only its registration is awaited.
+   * Says how it ended: `built`, `unregistered` where the registration failed, or `stopped`.
+   */
+  const run = async (
+    name: string,
+    { licensed, subject, opened }: Pick<ScanWork, 'licensed' | 'subject' | 'opened'>,
+    stages: (fits: boolean) => readonly ScanStage[],
+    start: (
+      listener: ScanListener,
+      signal: AbortSignal,
+    ) => Promise<Map<string, ArrayBuffer> | null>,
+  ) => {
+    if (running) throw new Error('A scan is already being segmented.');
+    const { signal } = (running = new AbortController());
+    unregistered = null;
+    const started = performance.now();
+    // When the stage began, and when its step now running did.
+    let stageStarted = started;
+    let since = started;
+    const secondsSince = (from: number) => (performance.now() - from) / 1000;
+    let work: ScanWork = {
+      status: 'working',
+      name,
+      progress: { stage: 'reading', fraction: null },
+      share: 0,
+      // Until the worker has asked for a WebGPU adapter, the page's own answer stands in.
+      stages: stages('gpu' in navigator),
+      took: {},
+      stageSeconds: 0,
+      elapsed: 0,
+      input: null,
+      fitFailed: false,
+      licensed,
+      subject,
+      opened,
+      view: { t1: null, labels: null, surfaces: {} },
+    };
+    const report = (change: Partial<ScanWork> = {}) => {
+      if (signal.aborted) return;
+      work = { ...work, ...change };
+      const share = scanShare(work.stages, work.progress, secondsSince(since));
+      work = {
+        ...work,
+        share: Math.max(work.share, share),
+        stageSeconds: secondsSince(stageStarted),
+        elapsed: secondsSince(started),
+      };
+      state = work;
+    };
+    // A step that reports nothing until it ends counts up with time, and so does the clock.
+    const ticking = setInterval(report, 1000);
+    // A reload or a closed tab ends the scan, so the browser asks before either while it runs.
+    const asks = (event: BeforeUnloadEvent) => event.preventDefault();
+    globalThis.addEventListener('beforeunload', asks);
+    report();
+    const serve = (files: Map<string, ArrayBuffer>) => {
+      serveScan(files);
+      keepsOpen = false;
+      keeping = null;
+    };
+    try {
+      const files = await start(
+        {
+          onRead: ({ input, fits }) => report({ input, stages: stages(fits) }),
+          onProgress: (next) => {
+            const { stage, fraction } = work.progress;
+            const took =
+              next.stage === stage
+                ? work.took
+                : { ...work.took, [stage]: secondsSince(stageStarted) };
+            if (next.stage !== stage) stageStarted = performance.now();
+            if (next.stage !== stage || next.fraction !== fraction) since = performance.now();
+            report({ progress: next, took });
+          },
+          onView: (update) => {
+            const { view } = work;
+            report({
+              view:
+                update.kind === 'surfaces'
+                  ? { ...view, surfaces: { ...view.surfaces, [update.side]: update } }
+                  : {
+                      ...view,
+                      t1: update.t1,
+                      labels: update.kind === 'labels' ? update.labels : null,
+                    },
+            });
+          },
+          // A hemisphere fitted before the failure is not used: its outlines leave the planes.
+          onFitFailed: () => report({ fitFailed: true, view: { ...work.view, surfaces: {} } }),
+          onOpen: (first) => {
+            if (signal.aborted || work.opened) return;
+            serve(first);
+            report({ opened: true });
+            follower.open();
+          },
+        },
+        signal,
+      );
+      // The clock stops with the scan: a later tick would say it is still being processed.
+      clearInterval(ticking);
+      state = { status: 'idle' };
+      if (!files) return 'unregistered';
+      if (!work.opened) {
+        serve(files);
+        follower.open();
+        return 'built';
+      }
+      stageLocalFiles(files);
+      atlasesStaged = true;
+      follower.registered();
+      // A kept scan is kept with its atlases, before the reader asks to see them.
+      if (keepsOpen) await keep();
+      return 'built';
+    } catch (error) {
+      if (signal.aborted) {
+        state = { status: 'idle' };
+        return 'stopped';
+      }
+      console.error(error);
+      state = { status: 'error', error, name };
+      return 'stopped';
+    } finally {
+      clearInterval(ticking);
+      globalThis.removeEventListener('beforeunload', asks);
+      running = null;
+    }
+  };
+  /** Reads `file` as the scan; `again` on the scan already open, whose registration failed. */
+  const read = async (file: File, again = false) => {
+    const registers = Boolean(import.meta.env.SCAN_TOOLS);
+    // The licence as the scan begins: one loaded or removed meanwhile is the next scan's.
+    const held = licence;
+    const ended = await run(
+      file.name,
+      { licensed: held !== null, subject: false, opened: again },
+      (fits) => scanStages(fits && held !== null, registers),
+      (listener, signal) => build(file, held, listener, signal),
+    );
+    // A scan left open without its atlases can be registered again.
+    if (ended === 'unregistered' || (again && ended === 'stopped')) unregistered = file;
+    if (ended === 'unregistered') failureUnsaid = !follower.registrationFailed();
+  };
   return {
     get state() {
       return state;
     },
-    async read(file: File) {
-      if (running) throw new Error('A scan is already being segmented.');
-      const { signal } = (running = new AbortController());
-      const registers = Boolean(import.meta.env.SCAN_TOOLS);
-      const started = performance.now();
-      // When the stage began, and when its step now running did.
-      let stageStarted = started;
-      let since = started;
-      const secondsSince = (from: number) => (performance.now() - from) / 1000;
-      let work: ScanWork = {
-        status: 'working',
-        name: file.name,
-        progress: { stage: 'reading', fraction: null },
-        share: 0,
-        // Until the worker has asked for a WebGPU adapter, the page's own answer stands in.
-        stages: scanStages('gpu' in navigator, registers),
-        took: {},
-        stageSeconds: 0,
-        elapsed: 0,
-        input: null,
-        fitFailed: false,
-        view: { t1: null, labels: null, surfaces: {} },
-      };
-      const report = (change: Partial<ScanWork> = {}) => {
-        if (signal.aborted) return;
-        work = { ...work, ...change };
-        const share = scanShare(work.stages, work.progress, secondsSince(since));
-        work = {
-          ...work,
-          share: Math.max(work.share, share),
-          stageSeconds: secondsSince(stageStarted),
-          elapsed: secondsSince(started),
-        };
-        state = work;
-      };
-      // A step that reports nothing until it ends counts up with time, and so does the clock.
-      const ticking = setInterval(report, 1000);
-      // A reload or a closed tab ends the scan, so the browser asks before either while it runs.
-      const asks = (event: BeforeUnloadEvent) => event.preventDefault();
-      globalThis.addEventListener('beforeunload', asks);
-      report();
+    /** Registered atlases wait for the app's next opening. */
+    get atlasesStaged() {
+      return atlasesStaged;
+    },
+    /** The app opened again: it follows the scan from here, and has adopted any staged atlases. */
+    follow(next: ScanFollower) {
+      follower = next;
+      atlasesStaged = false;
+      if (failureUnsaid) failureUnsaid = !follower.registrationFailed();
+    },
+    /** Opens the app again on the scan, with the atlases its registration staged. */
+    showAtlases() {
+      follower.showAtlases();
+    },
+    /** The scan kept in this browser, the open one or an earlier one. */
+    get kept() {
+      return kept;
+    },
+    /** The open scan is the kept one. */
+    get keepsOpen() {
+      return keepsOpen;
+    },
+    /** The open scan is being saved, or the browser did not save it. */
+    get keeping() {
+      return keeping;
+    },
+    /** Keeps the open scan's built anatomy in this browser, in place of any kept before. */
+    keep,
+    /** Deletes the kept scan from this browser. */
+    async forget() {
+      await keeper.forget();
+      kept = null;
+      keepsOpen = false;
+      keeping = null;
+    },
+    get licence(): LicenceState {
+      return checked ?? (licence === null ? 'none' : 'loaded');
+    },
+    /** Has FreeSurfer check the reader's license.txt, and keeps it in this browser once accepted. */
+    async useLicence(file: File) {
+      if (checked === 'checking') throw new Error('A licence is already being checked.');
+      checked = 'checking';
       try {
-        const files = await build(
-          file,
-          {
-            onRead: ({ input, fits }) => report({ input, stages: scanStages(fits, registers) }),
-            onProgress: (next) => {
-              const { stage, fraction } = work.progress;
-              const took =
-                next.stage === stage
-                  ? work.took
-                  : { ...work.took, [stage]: secondsSince(stageStarted) };
-              if (next.stage !== stage) stageStarted = performance.now();
-              if (next.stage !== stage || next.fraction !== fraction) since = performance.now();
-              report({ progress: next, took });
-            },
-            onView: (update) => {
-              const { view } = work;
-              report({
-                view:
-                  update.kind === 'surfaces'
-                    ? { ...view, surfaces: { ...view.surfaces, [update.side]: update } }
-                    : {
-                        ...view,
-                        t1: update.t1,
-                        labels: update.kind === 'labels' ? update.labels : null,
-                      },
-              });
-            },
-            // A hemisphere fitted before the failure is not used: its outlines leave the planes.
-            onFitFailed: () => report({ fitFailed: true, view: { ...work.view, surfaces: {} } }),
-          },
-          signal,
-        );
-        const { anatomy } = JSON.parse(new TextDecoder().decode(files.get('manifest.json'))) as {
-          anatomy: PublishedAnatomy;
-        };
-        const { id, display_name, label, individual } = anatomy;
-        serveLocalAnatomy(
-          { id, display_name, label, individual },
-          new URL(`${ASSET_BASE}models/${SCAN_ANATOMY}/`, globalThis.location.href),
-          files,
-        );
-        state = { status: 'idle' };
-        open();
-      } catch (error) {
-        if (signal.aborted) {
-          state = { status: 'idle' };
+        const text = file.size > LICENCE_BYTES ? null : await file.text();
+        if (text === null || !(await check(text))) {
+          checked = 'refused';
           return;
         }
+        licence = text;
+        writePref(PREF_KEYS.freesurferLicence, text, storage);
+        checked = null;
+      } catch (error) {
         console.error(error);
-        state = { status: 'error', error, name: file.name };
-      } finally {
-        clearInterval(ticking);
-        globalThis.removeEventListener('beforeunload', asks);
-        running = null;
+        checked = 'unchecked';
       }
+    },
+    forgetLicence() {
+      licence = null;
+      checked = null;
+      writePref(PREF_KEYS.freesurferLicence, null, storage);
+    },
+    read,
+    /** The open scan's registration failed, and can run again. */
+    get registrationFailed() {
+      return unregistered !== null;
+    },
+    /** Processes the scan's file again for its registration; the scan stays open as it is. */
+    registerAgain() {
+      if (!unregistered) throw new Error('No registration failed.');
+      return read(unregistered, true);
+    },
+    /** Opens a FreeSurfer subject's folder as the scan: its own surfaces and labels, read as they are. */
+    async readSubject(subject: Subject) {
+      await run(
+        subject.name,
+        { licensed: licence !== null, subject: true, opened: false },
+        () => SUBJECT_STAGES,
+        (listener, signal) => buildSubject(subject, listener, signal),
+      );
     },
     /**
      * Fetches the scan's chunk ahead of a file, as the dialog opens. A chunk a deploy has replaced
@@ -191,3 +429,12 @@ export function createUserScanStore({
 }
 
 export type UserScanStore = ReturnType<typeof createUserScanStore>;
+
+let page: UserScanStore | undefined;
+
+/** The page's one scan, followed by the app now open: it keeps registering while the app opens again. */
+export function pageUserScan(follower: ScanFollower): UserScanStore {
+  if (page) page.follow(follower);
+  else page = createUserScanStore({ follower });
+  return page;
+}

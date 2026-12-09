@@ -27,6 +27,14 @@ const anatomy = (id: string, individual = true): ManifestAnatomy => ({
   individual,
 });
 const subjects = [anatomy('sub_013'), anatomy('sub_014')];
+/** A scan store that keeps nothing in this browser. */
+const NOT_KEPT = {
+  kept: null,
+  keepsOpen: false,
+  keeping: null,
+  keep: async () => {},
+  forget: async () => {},
+} satisfies Partial<Bar['scan']>;
 
 function barProps(overrides: Record<string, unknown> = {}) {
   const props: Bar = {
@@ -50,7 +58,14 @@ function barProps(overrides: Record<string, unknown> = {}) {
     anatomies: subjects,
     reference: null,
     borrowed: null,
-    scan: { state: { status: 'idle' } },
+    scan: {
+      state: { status: 'idle' },
+      atlasesStaged: false,
+      showAtlases() {},
+      registrationFailed: false,
+      registerAgain: async () => {},
+      ...NOT_KEPT,
+    },
     scanOutsideTested: false,
     scanCortex: null,
     scanFile: null,
@@ -60,8 +75,9 @@ function barProps(overrides: Record<string, unknown> = {}) {
 }
 
 /** The reader's scan part-way: the stage it is in and how far the whole has run. */
-const working = (progress: ScanProgress, share: number): UserScanState => ({
+const working = (progress: ScanProgress, share: number, opened = false): UserScanState => ({
   status: 'working',
+  opened,
   name: 'T1w.nii.gz',
   progress,
   share,
@@ -71,6 +87,8 @@ const working = (progress: ScanProgress, share: number): UserScanState => ({
   elapsed: 0,
   input: null,
   fitFailed: false,
+  licensed: true,
+  subject: false,
   view: { t1: null, labels: null, surfaces: {} },
 });
 const failed = (): UserScanState => ({
@@ -546,7 +564,7 @@ describe('DataBar lists', () => {
     await expect
       .element(opener)
       .toHaveAccessibleDescription(
-        'A T1-weighted NIfTI or .mgz, segmented on this device. Nothing is uploaded.',
+        'A T1-weighted NIfTI, .mgz or DICOM series, segmented on this device, or a FreeSurfer subject folder. Nothing is uploaded.',
       );
     // The dialog takes the file: the list holds no file input of its own.
     expect(bar().querySelector('input[type="file"]')).toBeNull();
@@ -694,17 +712,164 @@ describe('DataBar lists', () => {
       .toBe('sub-01_T1w.nii.gz · Gone when the page reloads. Links do not carry it.');
   });
 
-  test('while the reader’s scan is the subject, an atlas the test scans failed says so in its note', async () => {
+  test('the open scan is kept in this browser at the reader’s word, and removed the same way', async () => {
     const yours = { ...anatomy('your-scan'), display_name: 'Your scan' };
-    const props = $state(barProps({ anatomies: [...subjects, yours], atlas: 'hcp-mmp' }));
+    const calls: string[] = [];
+    const scan = $state<{ -readonly [K in keyof Bar['scan']]: Bar['scan'][K] }>({
+      state: { status: 'idle' },
+      atlasesStaged: false,
+      showAtlases() {},
+      registrationFailed: false,
+      registerAgain: async () => {},
+      ...NOT_KEPT,
+      keep: async () => void calls.push('keep'),
+      forget: async () => void calls.push('forget'),
+    });
+    const props = $state(
+      barProps({ anatomies: [...subjects, yours], anatomy: yours, scan, scanFile: 'T1w.nii.gz' }),
+    );
     await wide(props);
-    const caveat =
-      /\(Glasser 2016\)\. On a test scan this atlas fell below 90% of FastSurfer’s agreement with FreeSurfer/;
-    expect(note('Atlas')).not.toMatch(caveat);
-    props.anatomy = yours;
-    await expect.poll(() => note('Atlas')).toMatch(caveat);
-    props.atlas = 'destrieux';
-    await expect.poll(() => note('Atlas')).not.toMatch(caveat);
+    const control = () =>
+      [...bar().querySelectorAll<HTMLButtonElement>('[data-field="subject"] .data-scan-open')][1]!;
+    const said = () => document.getElementById(control().getAttribute('aria-describedby')!)!;
+    expect(control().textContent.trim()).toBe('Keep in this browser');
+    expect(said().textContent.trim()).toBe(
+      'Saves the built anatomy, not the scan file. The scan then opens after a reload.',
+    );
+    control().click();
+    expect(calls).toEqual(['keep']);
+
+    // While the browser writes, the control waits.
+    scan.keeping = 'saving';
+    await expect.poll(() => control().textContent.trim()).toBe('Saving…');
+    control().click();
+    expect(calls).toEqual(['keep']);
+
+    scan.keeping = null;
+    scan.keepsOpen = true;
+    scan.kept = { anatomy: yours, name: 'T1w.nii.gz', bytes: 239_075_328, id: 'a' };
+    await expect.poll(() => control().textContent.trim()).toBe('Remove from this browser');
+    expect(said().textContent.trim()).toMatch(
+      /^The built anatomy, 228\s?MB\. The scan file is not kept\.$/,
+    );
+    expect(note('Subject')).toBe('T1w.nii.gz · Kept in this browser. Links do not carry it.');
+    control().click();
+    expect(calls).toEqual(['keep', 'forget']);
+
+    // Another scan is the kept one: keeping this one replaces it.
+    scan.keepsOpen = false;
+    scan.kept = { anatomy: yours, name: 'earlier.mgz', bytes: 1, id: 'b' };
+    await expect.poll(() => control().textContent.trim()).toBe('Keep in this browser');
+    expect(said().textContent.trim()).toBe('Replaces the scan kept now, earlier.mgz.');
+    expect(bar().querySelector('[data-field="subject"] [role="alert"]')).toBeNull();
+    scan.keeping = 'failed';
+    await expect
+      .poll(() => bar().querySelector('[data-field="subject"] [role="alert"]')?.textContent)
+      .toBe('The browser did not save the scan.');
+
+    // Another subject offers none of it where no scan is kept.
+    scan.kept = null;
+    props.anatomy = subjects[0]!;
+    await expect
+      .poll(() => bar().querySelectorAll('[data-field="subject"] .data-scan-open').length)
+      .toBe(1);
+  });
+
+  test('an open scan still being registered is a subject like another; its atlases are said to follow, then offered', async () => {
+    const yours = { ...anatomy('your-scan'), display_name: 'Your scan' };
+    let shown = 0;
+    const scan = $state({
+      state: working({ stage: 'registering', fraction: 0.3 }, 0.63, true),
+      atlasesStaged: false,
+      showAtlases: () => void shown++,
+      registrationFailed: false,
+      registerAgain: async () => {},
+      ...NOT_KEPT,
+    });
+    const props = $state(barProps({ anatomies: [...subjects, yours], anatomy: yours, scan }));
+    await wide(props);
+    // Named as any subject, and the other subjects are free: the registration follows the reader.
+    await expect.element(summary()).toHaveAccessibleName(/^Subject Your scan, Atlas /);
+    expect(option('Subject', 'CDMD sub_014').hasAttribute('aria-disabled')).toBe(false);
+    const said = () => bar().querySelector('[data-field="atlas"] .data-scan-note')?.textContent;
+    expect(said()).toMatch(
+      /^Destrieux, HCP-MMP, Julich-Brain and Schaefer follow when the registration ends\. 63\s?%$/,
+    );
+    expect(bar().querySelector('[data-field="atlas"] .data-scan-open')).toBeNull();
+
+    scan.state = { status: 'idle' };
+    scan.atlasesStaged = true;
+    await expect.poll(said).toBe('Destrieux, HCP-MMP, Julich-Brain and Schaefer are registered.');
+    bar().querySelector<HTMLButtonElement>('[data-field="atlas"] .data-scan-open')!.click();
+    expect(shown).toBe(1);
+    // Another subject's Atlas list says nothing of the scan.
+    props.anatomy = subjects[0]!;
+    await expect.poll(said).toBeUndefined();
+  });
+
+  test('a scan whose registration failed says so under Atlas and offers to try again', async () => {
+    const yours = { ...anatomy('your-scan'), display_name: 'Your scan' };
+    let tried = 0;
+    const scan = $state({
+      state: { status: 'idle' } as UserScanState,
+      atlasesStaged: false,
+      showAtlases() {},
+      registrationFailed: true,
+      registerAgain: async () => void tried++,
+      ...NOT_KEPT,
+    });
+    const props = $state(barProps({ anatomies: [...subjects, yours], anatomy: yours, scan }));
+    await wide(props);
+    const said = () => bar().querySelector('[data-field="atlas"] .data-scan-note')?.textContent;
+    const again = () =>
+      bar().querySelector<HTMLButtonElement>('[data-field="atlas"] .data-scan-open');
+    await expect
+      .poll(said)
+      .toBe('The cortex could not be registered. Your scan keeps Desikan-Killiany.');
+    expect(again()!.textContent.trim()).toBe('Try again');
+    again()!.click();
+    expect(tried).toBe(1);
+    // The second run is the registration under way, with nothing to try meanwhile.
+    scan.registrationFailed = false;
+    scan.state = working({ stage: 'registering', fraction: 0.1 }, 0.4, true);
+    await expect.poll(said).toMatch(/follow when the registration ends/);
+    expect(again()).toBeNull();
+  });
+
+  test('a kept scan can be removed from under Subject while another subject is open', async () => {
+    let forgotten = 0;
+    const scan = $state<{ -readonly [K in keyof Bar['scan']]: Bar['scan'][K] }>({
+      state: { status: 'idle' },
+      atlasesStaged: false,
+      showAtlases() {},
+      registrationFailed: false,
+      registerAgain: async () => {},
+      ...NOT_KEPT,
+      kept: {
+        anatomy: anatomy('your-scan'),
+        name: 'sub-01_T1w.nii.gz',
+        bytes: 12_582_912,
+        id: 'a',
+      },
+      forget: async () => {
+        forgotten++;
+        scan.kept = null;
+      },
+    });
+    await wide(barProps({ scan }));
+    const subject = () => bar().querySelector('[data-field="subject"]')!;
+    const remove = () =>
+      [...subject().querySelectorAll<HTMLButtonElement>('.data-scan-open')].find(
+        (button) => button.textContent.trim() === 'Remove from this browser',
+      );
+    await expect.poll(() => remove()).toBeDefined();
+    expect(subject().textContent).toMatch(
+      /sub-01_T1w\.nii\.gz is kept in this browser, 12(\.0)?\sMB\./,
+    );
+    remove()!.click();
+    expect(forgotten).toBe(1);
+    await expect.poll(() => remove()).toBeUndefined();
+    expect(subject().textContent).not.toContain('is kept in this browser');
   });
 
   test('another subject waits while the tour runs, then is free again', async () => {

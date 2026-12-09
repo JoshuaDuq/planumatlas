@@ -6,6 +6,7 @@
 -->
 <script lang="ts">
   import { percent } from '../../lib/core/format.ts';
+  import * as words from '../../lib/core/i18n/areas/visualFieldPanel.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import {
     VISUAL_AREAS,
@@ -28,7 +29,7 @@
 
   let { model }: { model: VisualFieldExplorer } = $props();
 
-  const copy = $derived(t(model.lang, 'visualField'));
+  const copy = $derived(model.lang === 'fr' ? words.fr : words.en);
   const record = $derived(model.retinotopy);
   const maximum = $derived(record.maximum_eccentricity_deg);
   const measured = $derived(record.measured_eccentricity_deg);
@@ -129,7 +130,7 @@
 {#if model.open}
   <section class="visual-field" aria-labelledby="visual-field-title">
     <h3 id="visual-field-title" class="title" data-circuit-title tabindex="-1" bind:this={title}>
-      {copy.name}
+      {t(model.lang, 'visualField').name}
     </h3>
     <p class="intro">{copy.intro}</p>
     {#if model.hidden}

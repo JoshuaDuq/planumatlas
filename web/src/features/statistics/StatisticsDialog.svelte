@@ -1,7 +1,8 @@
 <!--
   The Statistics sheet of the reader's scan, opened from the Subject list while it is the subject:
   how the fit ran, the agreement the method reached with FreeSurfer on two test scans, then the
-  measurements (with a CSV of every one). A registration past the test scans' checks is said first.
+  measurements (with a CSV of every one, and the labels and surfaces as files). A registration past
+  the test scans' checks is said first.
   Native modal Dialog, as the provenance sheet.
 -->
 <script lang="ts">
@@ -19,7 +20,9 @@
   } from '../../lib/core/user-scan/statistics.ts';
   import { announce } from '../../lib/ui/announcer.svelte.ts';
   import Dialog from '../../lib/ui/Dialog.svelte';
-  import { downloadText } from '../../lib/ui/download.ts';
+  import { localFiles } from '../../lib/core/assets/local-anatomy.ts';
+  import { scanExport } from '../../lib/core/user-scan/export.ts';
+  import { downloadBytes, downloadText } from '../../lib/ui/download.ts';
 
   interface Props {
     open?: boolean;
@@ -56,6 +59,23 @@
       'text/csv;charset=utf-8',
     );
     announce(copy.csvDownloaded);
+  }
+
+  const fitted = $derived(statistics.cortex === 'fitted');
+  const subject = $derived(statistics.cortex === 'subject');
+  let exporting = $state(false);
+
+  async function saveFiles() {
+    const files = localFiles();
+    if (!files) throw new Error('No scan is open.');
+    exporting = true;
+    try {
+      const { name, bytes } = await scanExport(files, new Date());
+      downloadBytes(bytes, name, 'application/zip');
+      announce(copy.filesDownloaded);
+    } finally {
+      exporting = false;
+    }
   }
 </script>
 
@@ -98,6 +118,9 @@
   {#if sheet.outsideTested}
     <p class="statistics-warning">{copy.outsideTested}</p>
   {/if}
+  {#each sheet.cautions as caution}
+    <p class="statistics-warning">{caution}</p>
+  {/each}
 
   <section aria-labelledby="{uid}-fit">
     <h3 id="{uid}-fit" class="statistics-heading">{copy.fit}</h3>
@@ -147,7 +170,11 @@
     {/if}
     <div class="statistics-actions">
       <button type="button" onclick={save}>{copy.downloadCsv}</button>
+      <button type="button" disabled={exporting} onclick={saveFiles}>
+        {subject ? copy.downloadAnnotations : copy.downloadFiles(fitted)}
+      </button>
     </div>
+    <p class="statistics-note">{subject ? copy.annotationsNote : copy.filesNote(fitted)}</p>
   </section>
 </Dialog>
 
@@ -244,7 +271,13 @@
       overflow-wrap: anywhere;
     }
     .statistics-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
       margin-top: var(--space-3);
+    }
+    .statistics-actions + .statistics-note {
+      margin-top: var(--space-2);
     }
     .statistics-actions button {
       min-height: var(--control-height);

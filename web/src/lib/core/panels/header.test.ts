@@ -82,11 +82,11 @@ test('the reader’s scan is named and described in the reader’s language, wha
   assert.equal(subjectName(scan, 'fr'), 'Votre IRM');
   assert.equal(
     colophonParts('en', { anatomy: scan }).description,
-    'Your scan · segmented in this browser; not for diagnosis',
+    'Your scan · processed in this browser; not for diagnosis',
   );
   assert.equal(
     colophonParts('fr', { anatomy: scan }).description,
-    'Votre IRM · segmentée dans ce navigateur\u202f; pas pour le diagnostic',
+    'Votre IRM · traitée dans ce navigateur\u202f; pas pour le diagnostic',
   );
 });
 

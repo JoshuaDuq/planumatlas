@@ -21,7 +21,11 @@ export function readIn(metadata: CoordinateSpaces, space: string): CoordinateSpa
 
 /** The template this brain is itself (the MNI template), or null for a person's brain. */
 export const nativeSpace = (metadata: CoordinateSpaces | undefined): NativeSpace | null =>
-  metadata?.spaces.find((space) => space.native)?.native ?? null;
+  metadata?.spaces.find(({ native }) => native && !native.scanner)?.native ?? null;
+
+/** The scanner space of the reader's scan, or null on a published brain. */
+export const scannerSpace = (metadata: CoordinateSpaces | undefined): CoordinateSpace | null =>
+  metadata?.spaces.find(({ native }) => native?.scanner) ?? null;
 
 /** Where a point of the template lands on its own reconstruction, or null beyond its brain's extent. */
 export function placeNative(

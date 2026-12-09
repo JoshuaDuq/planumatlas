@@ -4,6 +4,8 @@ import { tick } from 'svelte';
 import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, render } from 'vitest-browser-svelte';
 import { page, userEvent } from 'vitest/browser';
+import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
+import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
 import type { LesionStore } from '../../lib/state/lesion.svelte.ts';
 import type { CoordinateSpaces } from '../../lib/types/index.ts';
 import CoordinatePopover from './CoordinatePopover.svelte';
@@ -24,11 +26,14 @@ const lesion = {
 
 afterEach(() => cleanup());
 
-function mount(place: (entered: number[], space: string) => Promise<boolean>) {
+function mount(
+  place: (entered: number[], space: string) => Promise<boolean>,
+  spaces: CoordinateSpaces = metadata,
+) {
   const spy = vi.fn(place);
   render(CoordinatePopover, {
     lesion,
-    placement: { metadata, place: spy },
+    placement: { metadata: spaces, place: spy },
     lang: 'en',
     reportShown: () => false,
     onReport() {},
@@ -125,4 +130,25 @@ test('Remove leaves focus on the field, not the page', async () => {
   await expect
     .poll(() => document.activeElement)
     .toBe(document.querySelector('input[type="text"]'));
+});
+
+test('on the reader’s scan it asks for a scanner coordinate and no template, and says what lies beyond the brain', async () => {
+  await loadTemplateCopy(SCAN_ANATOMY);
+  const own = {
+    spaces: [
+      { id: 'scanner', label: 'This scan’s space', description: '', native: { scanner: true } },
+    ],
+    unstated: { reads_as: 'scanner', alternatives: [] },
+  } as unknown as CoordinateSpaces;
+  const { spy, field, select, button } = mount(async () => false, own);
+  expect(select).toBe(null);
+  expect(document.querySelector(`label[for="${field.id}"]`)!.textContent).toBe(
+    'Scanner coordinate, mm',
+  );
+  expect(document.querySelector('.hint')!.textContent).toContain('Not MNI.');
+  await userEvent.fill(field, '3, -4, 5');
+  await userEvent.click(button);
+  // The scan's one space is what a coordinate with no template stated reads as.
+  expect(spy).toHaveBeenCalledWith([3, -4, 5], 'unstated');
+  await expect.poll(alert).toBe('This coordinate lies beyond the brain, so it is not placed.');
 });

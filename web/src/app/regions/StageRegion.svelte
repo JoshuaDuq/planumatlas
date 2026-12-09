@@ -639,6 +639,7 @@
       territories={model.manifest.arterial_territories?.territories ?? null}
       cerebellar={model.manifest.cerebellar_functions?.regions ?? null}
       thickness={model.manifest.cortical_thickness?.display_range_mm ?? null}
+      thicknessFitted={Boolean(model.manifest.scan_statistics)}
       sulc={sulcExtent(model.manifest.appearance.field_ranges)}
       {lobes}
       legend={tractReference || (mapsDrawn.length && !againstMap)

@@ -9,7 +9,7 @@ describe('prefs', () => {
     delete (globalThis as Record<string, unknown>).localStorage;
   });
 
-  test('the keys are the ones the legacy viewer wrote, the guided tour’s and the star count’s', () => {
+  test('the keys are the ones the legacy viewer wrote, the guided tour’s, the star count’s, the licence’s and the kept scan’s', () => {
     expect(PREF_KEYS).toEqual({
       theme: 'planum.theme',
       language: 'planum-lang',
@@ -17,6 +17,8 @@ describe('prefs', () => {
       stageHint: 'planum.stage-hint',
       guide: 'planum.guide',
       stars: 'planum.stars',
+      freesurferLicence: 'planum.freesurfer-licence',
+      keptScan: 'planum.kept-scan',
     });
   });
 

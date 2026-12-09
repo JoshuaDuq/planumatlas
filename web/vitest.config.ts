@@ -12,6 +12,8 @@ const shared = {
   // As vite.config.ts serves them: a test that fetches a published file gets the file, not the page.
   publicDir: resolve(repositoryRoot, 'public'),
   server: { fs: { allow: [repositoryRoot] } },
+  // dcm2niix resolves its worker and WebAssembly beside its own module, which pre-bundling would move.
+  optimizeDeps: { exclude: ['@niivue/dcm2niix'] },
 };
 
 export default defineConfig({

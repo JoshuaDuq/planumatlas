@@ -36,6 +36,10 @@ The published field $F$ maps template millimetres to surface RAS. For each node 
 
 The template's space is an affine, $\mathbf{q} = 0.9\,\mathbf{p} + \mathbf{t}$ with $\mathbf{t} = (-0.45, +15.75, -16.65)$ mm, so its inverse is exact. Each node of a 1 mm surface RAS grid over aseg's brain widened by 4 mm reads the map at $(\mathbf{q} - \mathbf{t})/0.9$, and a node outside that box has none (`nativeInverse`). No field is downloaded or solved. A map in SPM12's space goes through the template's own SPM12 field, inverted as on CDMD ([MNI template](mni-template.md#its-own-coordinate-space)). Sampling, colour, clusters and series then proceed as below.
 
+### On a reader's scan
+
+[Your scan](your-scan.md#maps-and-coordinates-on-a-scan) has no template registration. A map is read in the scan's own space, scanner RAS millimetres, which a translation by the grid centre's place in the scanner carries to surface RAS. The map is then read as on the MNI template, at a scale of 1. A scan's parcel meshes keep whole triangles, and a file lists each parcel vertex's native vertex in place of the parent order below.
+
 ### Sampling
 
 The map is read by trilinear interpolation between voxel centres over the voxels with a value. A zero or NaN voxel has none. A point carries $(\sum w_i v_i, \sum w_i)$ over those of its eight surrounding voxels that have a value and shows $\sum w_i v_i / \sum w_i$ where $\sum w_i \ge \tfrac{1}{2}$, as the parcel meshes below do. The edge of a masked or thresholded map therefore lies halfway between voxel centres with rounded corners, and its colours come from its own voxels. A map with a value everywhere reads as plain trilinear interpolation. A point beyond the outermost centres has no value. Where every voxel has a value this matches nilearn. Elsewhere nilearn gives no value next to a NaN and reads zeros as values.
@@ -115,6 +119,7 @@ A selected region's sheet adds **Map over time**: the course against time with t
 | `sampling.test.ts`, coverage | A 2 mm map of ones over the whole template reaches > 99.5% of cortical vertices | 99.85% left, 99.98% right (MNI152NLin2009cAsym) |
 | `sampling.test.ts`, blobs | Gaussian blobs of σ = 4 mm at (−42, 22, 6), (38, −22, 56), (−24, −4, −20) peak on the 1 mm grid within 0.9 mm of **Coordinate**'s landing | passes |
 | `partition.test.ts` | Every parcel vertex of the five published atlases where the native pial and ribbon labels put it | passes |
+| `user-map-scan.test.ts`, `partition.test.ts`, listed vertices | A scan's map is drawn from the native vertex its file lists for each parcel vertex, with no field; a list that does not fit the cortex drawn is refused | passes |
 | `clusters.test.ts` | 12 tables on 5 maps from nilearn 0.12.1 | equal; peak coordinates within $10^{-9}$ mm |
 | `display.test.ts`, `key.test.ts`, `user-map.svelte.test.ts` | Threshold masking, saturating scales, three-digit default top, statistic detection, caption and key; table follows the drawn threshold | passes |
 | `nifti.test.ts`, series | Volume order, spacing and size limits of a series | passes |
@@ -148,7 +153,7 @@ The node counts and the coverage were measured on the published CDMD fields with
 
 The overlay is a template map carried by a registration of the template to this brain. It shows where the map falls on these folds and says nothing about this person's activity or anatomy.
 
-Only template space is supported. A native-space or Talairach map lands in the wrong place, and no NIfTI header states which MNI template a map is in. On the MNI template only MNI152NLin2009cAsym is placed correctly; a map in FSL's MNI152 opened as an unstated MNI map is read as MNI152NLin2009cAsym.
+On a published anatomy only template space is supported, and a reader's scan reads its own space alone. A native-space or Talairach map lands in the wrong place, and no NIfTI header states which MNI template a map is in. On the MNI template only MNI152NLin2009cAsym is placed correctly; a map in FSL's MNI152 opened as an unstated MNI map is read as MNI152NLin2009cAsym.
 
 Interpolation is trilinear, so a label atlas with more than two values is blended between labels. Deep surfaces are sampled where they lie, which mixes a structure with its surroundings; cut faces show the volume itself.
 

@@ -4737,6 +4737,24 @@
    "pages": "884-889",
    "corrections": []
   },
+  "pmid:10984517": {
+   "pmid": "10984517",
+   "pmcid": "PMC27146",
+   "doi": "10.1073/pnas.200033797",
+   "doi_source": "pubmed",
+   "title": "Measuring the thickness of the human cerebral cortex from magnetic resonance images",
+   "authors": [
+    "Fischl B",
+    "Dale AM"
+   ],
+   "year": 2000,
+   "pubdate": "2000 Sep 26",
+   "journal": "Proceedings of the National Academy of Sciences",
+   "volume": "97",
+   "issue": "20",
+   "pages": "11050-11055",
+   "corrections": []
+  },
   "pmid:10990523": {
    "pmid": "10990523",
    "pmcid": "PMC1737123",
@@ -17700,6 +17718,27 @@
    "volume": "85",
    "issue": null,
    "pages": "44-61",
+   "corrections": []
+  },
+  "pmid:26945974": {
+   "pmid": "26945974",
+   "pmcid": null,
+   "doi": "10.1016/j.jneumeth.2016.03.001",
+   "doi_source": "pubmed",
+   "title": "The first step for neuroimaging data analysis: DICOM to NIfTI conversion",
+   "authors": [
+    "Li X",
+    "Morgan PS",
+    "Ashburner J",
+    "Smith J",
+    "Rorden C"
+   ],
+   "year": 2016,
+   "pubdate": "2016 May 01",
+   "journal": "Journal of Neuroscience Methods",
+   "volume": "264",
+   "issue": null,
+   "pages": "47-56",
    "corrections": []
   },
   "pmid:26948071": {

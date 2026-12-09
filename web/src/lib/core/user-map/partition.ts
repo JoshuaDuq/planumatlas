@@ -75,22 +75,48 @@ export function partitionParents(
       ...(edgesOf.get(label) ?? []).map((key) => [Math.floor(key / count), key % count]),
       ...(centresOf.get(label) ?? []).map((f) => [faces[f]!, faces[f + 1]!, faces[f + 2]!]),
     ];
-    if (parents.length * 3 !== position.length) {
-      throw new Error(
-        `Parcel ${label} has ${position.length / 3} vertices; its native surface gives ${parents.length}.`,
-      );
-    }
-    for (const [at, group] of parents.entries()) {
-      for (let axis = 0; axis < 3; axis++) {
-        let mean = 0;
-        for (const vertex of group) mean += pial[3 * vertex + axis]!;
-        if (Math.abs(mean / group.length - position[3 * at + axis]!) > POSITION_TOLERANCE) {
-          throw new Error(
-            `Parcel ${label}'s vertex ${at} is not where its native surface puts it.`,
-          );
-        }
+    checkParents(label, parents, position, pial);
+    result.set(label, parents);
+  }
+  return result;
+}
+
+/** Every parcel vertex must sit at the mean of its parents' pial positions. */
+function checkParents(
+  label: number,
+  parents: readonly number[][],
+  position: ArrayLike<number>,
+  pial: ArrayLike<number>,
+): void {
+  if (parents.length * 3 !== position.length) {
+    throw new Error(
+      `Parcel ${label} has ${position.length / 3} vertices; its native surface gives ${parents.length}.`,
+    );
+  }
+  for (const [at, group] of parents.entries()) {
+    for (let axis = 0; axis < 3; axis++) {
+      let mean = 0;
+      for (const vertex of group) mean += pial[3 * vertex + axis]!;
+      if (!(Math.abs(mean / group.length - position[3 * at + axis]!) <= POSITION_TOLERANCE)) {
+        throw new Error(`Parcel ${label}'s vertex ${at} is not where its native surface puts it.`);
       }
     }
+  }
+}
+
+/**
+ * Where each parcel mesh of the reader's scan comes from: a scan's parcels keep whole triangles, so
+ * every parcel vertex is one vertex of its hemisphere's surface, which the scan lists
+ * (`native_vertices`). Each is checked against the pial as `partitionParents` checks.
+ */
+export function listedParents(
+  pial: ArrayLike<number>,
+  parcels: ReadonlyMap<number, { position: ArrayLike<number>; vertices: ArrayLike<number> }>,
+): Parents {
+  const result: Parents = new Map();
+  for (const [label, { position, vertices }] of parcels) {
+    const parents = Array.from(vertices, (vertex) => [vertex]);
+    checkParents(label, parents, position, pial);
     result.set(label, parents);
   }
   return result;

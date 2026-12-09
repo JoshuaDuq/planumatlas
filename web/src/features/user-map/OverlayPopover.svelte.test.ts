@@ -2,7 +2,8 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
 import { AssetError } from '../../lib/core/assets/published-assets.ts';
-import { loadTemplateCopy, t, templateCopy } from '../../lib/core/i18n/index.ts';
+import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
+import { loadTemplateCopy, scanCopy, t, templateCopy } from '../../lib/core/i18n/index.ts';
 import type { Cluster } from '../../lib/core/user-map/clusters.ts';
 import type { MapSummary } from '../../lib/core/user-map/display.ts';
 import { MapFileError } from '../../lib/core/user-map/map-file-error.ts';
@@ -278,4 +279,48 @@ test('OVERLAY-3 · a cluster table that failed is announced, and Retry finds it 
     [3, 0, 0],
     [3, 0, 0],
   ]);
+});
+
+test('on the reader’s scan a map is read in the scan’s own space: no template is asked, and each note says so', async () => {
+  await loadTemplateCopy(SCAN_ANATOMY);
+  const scan = scanCopy('fr');
+  const own = {
+    spaces: [
+      { id: 'scanner', label: 'This scan’s space', description: '', native: { scanner: true } },
+    ],
+    unstated: { reads_as: 'scanner', alternatives: [] },
+  } as unknown as CoordinateSpaces;
+  const maps = createUserMapStore({
+    engine: createFakeUserMap(true),
+    display: { color: 'atlas', setColor() {} },
+  });
+  await render(OverlayPopover, { map: maps, spaces: own, lang: 'fr', onPlace() {} });
+  await expect.element(page.getByText(scan.overlay.intro)).toBeInTheDocument();
+  await expect.element(page.getByText(fr.intro)).not.toBeInTheDocument();
+  await expect.element(page.getByLabelText(fr.space, { exact: true })).not.toBeInTheDocument();
+  cleanup();
+
+  const map = await opened(
+    summary,
+    () => [{ id: 1, sign: 1, voxels: 10, sizeMm3: 80, peaks: [{ mm: [-38, -22, 56], value: 6 }] }],
+    own,
+  );
+  await expect.element(page.getByText(scan.overlay.caveat)).toBeInTheDocument();
+  await expect.element(page.getByText(fr.caveat)).not.toBeInTheDocument();
+  await expect
+    .element(page.getByText(fr.settingsLine(scan.space, 'z', fr.everyCluster, 'piale')))
+    .toBeVisible();
+  await userEvent.click(page.getByText(fr.settings, { exact: true }));
+  await expect.element(page.getByLabelText(fr.title, { exact: true })).toBeVisible();
+  await expect.element(page.getByLabelText(fr.space, { exact: true })).not.toBeInTheDocument();
+  map.setSettings({ ...map.settings, threshold: 3 });
+  await expect.element(page.getByText(fr.clusters(1))).toBeInTheDocument();
+  await expect.element(page.getByText(scan.overlay.clustersHint)).toBeInTheDocument();
+  await expect.element(page.getByText(fr.clustersHint)).not.toBeInTheDocument();
+  cleanup();
+
+  await opened(new MapFileError('outside'), undefined, own);
+  await expect
+    .element(page.getByRole('alert'))
+    .toHaveTextContent(said(`${fr.failed('zstat1.nii')} ${scan.overlay.outside}`));
 });

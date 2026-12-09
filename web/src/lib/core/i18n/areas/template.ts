@@ -69,9 +69,9 @@ export const fr: typeof en = {
   coordinateCaveat:
     'Un emplacement sur un cerveau moyen : ni le pic propre de quelqu’un, ni ce qu’un cerveau fait à cet endroit.',
   deficitsElsewhere: (count: number) =>
-    `${count} autres ${count > 1 ? 'profils cartographient' : 'profil cartographie'} des structures que ce gabarit n’a pas, et ne ${count > 1 ? 'sont' : 'est'} que sur CDMD sub_013.`,
+    `${count} ${count > 1 ? 'autres profils cartographient' : 'autre profil cartographie'} des structures que ce gabarit n’a pas, et ${count > 1 ? 'ne sont' : 'n’est'} que sur CDMD sub_013.`,
   circuitsElsewhere: (count: number) =>
-    `${count} autres ${count > 1 ? 'parcours demandent' : 'parcours demande'} des structures que ce gabarit n’a pas, et ne ${count > 1 ? 'sont' : 'est'} que sur CDMD sub_013.`,
+    `${count} ${count > 1 ? 'autres parcours demandent' : 'autre parcours demande'} des structures que ce gabarit n’a pas, et ${count > 1 ? 'ne sont' : 'n’est'} que sur CDMD sub_013.`,
   tractElsewhere: (bundle: string, dataset: string) =>
     `Trajectoires\u202f: ${bundle}, sur ${dataset} seulement\u202f; ce gabarit n’en a pas.`,
   anatomy: {

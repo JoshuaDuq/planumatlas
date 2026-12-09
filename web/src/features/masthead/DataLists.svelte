@@ -26,8 +26,8 @@
   import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
   import { percent } from '../../lib/core/format.ts';
   import { mapFileReason } from '../../lib/core/user-map/map-file-error.ts';
-  import { ScanError } from '../../lib/core/user-scan/scan-error.ts';
-  import { atlasCaveat, statisticsCopy } from '../../lib/core/panels/statistics.ts';
+  import { ScanError, scanReason as reasonOf } from '../../lib/core/user-scan/scan-error.ts';
+  import { statisticsCopy } from '../../lib/core/panels/statistics.ts';
   import type { ScanStatistics } from '../../lib/core/user-scan/statistics.ts';
   import type { UserScanStore } from '../../lib/state/user-scan.svelte.ts';
   import type {
@@ -98,7 +98,19 @@
     onAnatomy: (id: string) => void;
     onAtlasIntent: () => void;
     /** The reader's own scan, which opens as another subject once segmented. */
-    scan: Pick<UserScanStore, 'state'>;
+    scan: Pick<
+      UserScanStore,
+      | 'state'
+      | 'atlasesStaged'
+      | 'showAtlases'
+      | 'registrationFailed'
+      | 'registerAgain'
+      | 'kept'
+      | 'keepsOpen'
+      | 'keeping'
+      | 'keep'
+      | 'forget'
+    >;
     /** Open the dialog that takes a scan and shows it being processed. */
     onScan: (event: MouseEvent) => void;
     /** Open the Statistics sheet of the reader's scan, the subject open. */
@@ -153,7 +165,6 @@
     '';
   const scanCopy = $derived(lang === 'fr' ? scanWords.fr : scanWords.en);
   const hasScan = $derived(anatomies.some(({ id }) => id === SCAN_ANATOMY));
-  const caveat = $derived(anatomy.id === SCAN_ANATOMY ? atlasCaveat(shown.atlas, lang) : null);
   const atlasLine = $derived(
     borrowed
       ? copy.borrowedNote[borrowed.by](
@@ -167,7 +178,9 @@
       anatomy.id === SCAN_ANATOMY
         ? [
             // Which file is open, then what becomes of it.
-            scanFile ? `${scanFile} · ${scanCopy.note}` : scanCopy.note,
+            [scanFile, scan.keepsOpen ? scanCopy.keptNote : scanCopy.note]
+              .filter(Boolean)
+              .join(' · '),
             ...(scanCortex && scanCortex !== 'fitted' ? [scanCopy.cortex[scanCortex]] : []),
           ].join(' ')
         : anatomy.individual === false
@@ -175,8 +188,7 @@
           : typeof anatomy.individual === 'boolean'
             ? t(lang, 'footer').kind(anatomy.individual)
             : '',
-    // Atlas notes are fragments: one followed by the caveat ends as a sentence.
-    atlas: caveat ? `${atlasLine.replace(/\.?$/, '.')} ${caveat}` : atlasLine,
+    atlas: atlasLine,
     colour:
       (painted
         ? (display.paintTitles as Record<string, string>)[painted]
@@ -252,10 +264,11 @@
   );
   const scanNoteId = `scan-note-${uid}`;
   const scanStatusId = `scan-status-${uid}`;
+  const scanKeepId = `scan-keep-${uid}`;
   /** Why the scan failed: segmentation's own reasons, or the file's as the overlay words them. */
   const scanReason = (error: unknown) =>
     error instanceof ScanError
-      ? scanCopy.reasons[error.code]
+      ? reasonOf(scanCopy.reasons, error)
       : mapFileReason(t(lang, 'overlay'), t(lang, 'errors'), error);
 
   const subjectOptions = $derived<Choice[]>(
@@ -275,6 +288,36 @@
     <button type="button" class="data-scan-open" onclick={onStatistics}>
       {scanCopy.statistics}
     </button>
+    <!-- The built anatomy is kept across reloads only at the reader's word, and removed the same way. -->
+    {@const saving = scan.keeping === 'saving'}
+    <button
+      type="button"
+      class="data-scan-open"
+      aria-disabled={saving || undefined}
+      aria-describedby={scanKeepId}
+      onclick={() => {
+        if (saving) return;
+        void (scan.keepsOpen ? scan.forget() : scan.keep());
+      }}
+    >
+      {saving ? scanCopy.keeping : scan.keepsOpen ? scanCopy.remove : scanCopy.keep}
+    </button>
+    {#if scan.keeping === 'failed'}
+      <p class="data-scan-error" role="alert">{scanCopy.keepFailed}</p>
+    {/if}
+    <p class="data-scan-note" id={scanKeepId}>
+      {scan.keepsOpen && scan.kept
+        ? scanCopy.keptSize(scan.kept.bytes)
+        : scan.kept
+          ? scanCopy.keepReplaces(scan.kept.name)
+          : scanCopy.keepNote}
+    </p>
+  {:else if scan.kept}
+    <!-- A scan kept in this browser can be removed without opening it. -->
+    <button type="button" class="data-scan-open" onclick={() => void scan.forget()}>
+      {scanCopy.remove}
+    </button>
+    <p class="data-scan-note">{scanCopy.keptElsewhere(scan.kept.name, scan.kept.bytes)}</p>
   {/if}
   <!-- The dialog takes the file, and shows the scan being processed and what stopped it. -->
   <button
@@ -413,8 +456,33 @@
   </button>
 {/snippet}
 
-{@render list('atlas', copy.atlas, [{ options: atlasOptions }], shown.atlas, (value) =>
-  onChoose('atlas', value),
+{#snippet scanAtlases()}
+  {@const state = scan.state}
+  {#if anatomy.id === SCAN_ANATOMY}
+    {#if scan.atlasesStaged}
+      <button type="button" class="data-scan-open" onclick={() => scan.showAtlases()}>
+        {scanCopy.showAtlases}
+      </button>
+      <p class="data-scan-note">{scanCopy.atlasesReady}</p>
+    {:else if state.status === 'working' && state.opened}
+      <p class="data-scan-note">{scanCopy.atlasesFollow} {percent(state.share, lang)}</p>
+    {:else if scan.registrationFailed}
+      <button type="button" class="data-scan-open" onclick={() => void scan.registerAgain()}>
+        {scanCopy.registerAgain}
+      </button>
+      <p class="data-scan-note">{scanCopy.registrationFailed}</p>
+    {/if}
+  {/if}
+{/snippet}
+
+{@render list(
+  'atlas',
+  copy.atlas,
+  [{ options: atlasOptions }],
+  shown.atlas,
+  (value) => onChoose('atlas', value),
+  false,
+  scanAtlases,
 )}
 {@render list('colour', copy.colour, colourOptions, shown.colour, (value) =>
   onChoose('colour', value),

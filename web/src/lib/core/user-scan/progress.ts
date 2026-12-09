@@ -6,7 +6,7 @@ const SECONDS: Record<ScanStage, number> = {
   reading: 1,
   segmenting: 10,
   fitting: 8,
-  registering: 100,
+  registering: 260,
   building: 4,
 };
 
@@ -20,6 +20,9 @@ export function scanStages(fits: boolean, registers: boolean): ScanStage[] {
     'building',
   ];
 }
+
+/** A FreeSurfer subject's folder is read and built: nothing is segmented, fitted or registered. */
+export const SUBJECT_STAGES: readonly ScanStage[] = ['reading', 'building'];
 
 /**
  * How much of a step that reports nothing until it ends is counted, `ratio` being the time it has run

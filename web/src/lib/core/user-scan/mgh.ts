@@ -7,7 +7,7 @@ import { ScanError } from './scan-error.ts';
 
 /** The MGH header: big-endian, the values after it. */
 const HEADER_BYTES = 284;
-const NIFTI_HEADER_BYTES = 352;
+export const NIFTI_HEADER_BYTES = 352;
 /** The most a .mgz may hold after its values: FreeSurfer's footer is the scan's parameters and tags. */
 const FOOTER_BYTES = 16 * 2 ** 20;
 
@@ -91,6 +91,36 @@ async function inflate(buffer: ArrayBuffer): Promise<Uint8Array<ArrayBuffer>> {
 }
 
 /**
+ * The header of a single-file little-endian NIfTI-1 volume, written at the start of `out`: its shape,
+ * voxel sizes in millimetres, data type, and an sform to scanner RAS with no qform.
+ */
+export function writeNiftiHeader(
+  out: Uint8Array,
+  shape: readonly number[],
+  size: readonly number[],
+  type: { nifti: number; bytes: number },
+  affine: readonly (readonly number[])[],
+): void {
+  const header = new DataView(out.buffer, out.byteOffset, NIFTI_HEADER_BYTES);
+  const LITTLE = true;
+  header.setInt32(0, 348, LITTLE);
+  [3, ...shape, 1, 1, 1, 1].forEach((n, i) => header.setInt16(40 + 2 * i, n, LITTLE));
+  header.setInt16(70, type.nifti, LITTLE);
+  header.setInt16(72, type.bytes * 8, LITTLE);
+  // pixdim holds each voxel's size; an axis's direction is the sform's.
+  [1, ...size].forEach((v, i) => header.setFloat32(76 + 4 * i, v, LITTLE));
+  header.setFloat32(108, NIFTI_HEADER_BYTES, LITTLE);
+  header.setFloat32(112, 1, LITTLE);
+  // Millimetres; the sform is the scanner's.
+  header.setUint8(123, 2);
+  header.setInt16(254, 1, LITTLE);
+  affine
+    .slice(0, 3)
+    .forEach((row, r) => row.forEach((v, c) => header.setFloat32(280 + 16 * r + 4 * c, v, LITTLE)));
+  out.set([0x6e, 0x2b, 0x31, 0], 344);
+}
+
+/**
  * The volume as an uncompressed little-endian NIfTI-1 file with an sform and no qform. The grid is
  * nibabel's (`MGHHeader.get_affine`): each axis's direction cosines times its voxel size, placed so
  * that the centre voxel, `shape / 2`, lies at the header's `c_ras`.
@@ -116,23 +146,7 @@ export async function mghToNifti(buffer: ArrayBuffer): Promise<ArrayBuffer> {
 
   const voxels = shape[0] * shape[1] * shape[2];
   const out = new Uint8Array(NIFTI_HEADER_BYTES + voxels * type.bytes);
-  const header = new DataView(out.buffer);
-  const LITTLE = true;
-  header.setInt32(0, 348, LITTLE);
-  [3, ...shape, 1, 1, 1, 1].forEach((n, i) => header.setInt16(40 + 2 * i, n, LITTLE));
-  header.setInt16(70, type.nifti, LITTLE);
-  header.setInt16(72, type.bytes * 8, LITTLE);
-  // pixdim holds each voxel's size; an axis's direction is the sform's.
-  [1, ...size.map(Math.abs)].forEach((v, i) => header.setFloat32(76 + 4 * i, v, LITTLE));
-  header.setFloat32(108, NIFTI_HEADER_BYTES, LITTLE);
-  header.setFloat32(112, 1, LITTLE);
-  // Millimetres; the sform is the scanner's.
-  header.setUint8(123, 2);
-  header.setInt16(254, 1, LITTLE);
-  affine.forEach((row, r) =>
-    row.forEach((v, c) => header.setFloat32(280 + 16 * r + 4 * c, v, LITTLE)),
-  );
-  out.set([0x6e, 0x2b, 0x31, 0], 344);
+  writeNiftiHeader(out, shape, size.map(Math.abs), type, affine);
 
   // MGH stores its values big-endian; each one's bytes are reversed.
   const values = file.subarray(HEADER_BYTES, end);

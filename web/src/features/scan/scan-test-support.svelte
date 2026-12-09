@@ -5,7 +5,11 @@
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
   import ScanDialog from './ScanDialog.svelte';
 
-  let { lang, scan }: Pick<ComponentProps<typeof ScanDialog>, 'lang' | 'scan'> = $props();
+  let {
+    lang,
+    scan,
+    dicomTool,
+  }: Pick<ComponentProps<typeof ScanDialog>, 'lang' | 'scan' | 'dicomTool'> = $props();
 
   let open = $state(false);
   let instant = $state(false);
@@ -31,4 +35,4 @@
   Open your scan…
 </button>
 <button type="button" bind:this={more}>More</button>
-<ScanDialog bind:open bind:instant {lang} {scan} fallbackFocus={() => more} />
+<ScanDialog bind:open bind:instant {lang} {scan} {dicomTool} fallbackFocus={() => more} />

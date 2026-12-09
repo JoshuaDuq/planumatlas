@@ -214,7 +214,9 @@ export function provenanceRows(
   add(copy.subject, [
     scan && {
       text: anatomy.display_name,
-      note: scanCopy(lang).provenance(
+      note: scanCopy(lang)[
+        manifest.scan_statistics?.cortex === 'subject' ? 'provenanceSubject' : 'provenance'
+      ](
         new Intl.ListFormat(lang, { type: 'conjunction' }).format(
           (manifest.atlases ?? []).map(({ id }) => atlasSwitchLabel(id, lang)),
         ),

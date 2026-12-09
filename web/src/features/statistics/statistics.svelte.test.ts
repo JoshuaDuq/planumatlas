@@ -3,6 +3,7 @@
 import { beforeEach, describe, expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
+import { SCAN_ANATOMY, serveLocalAnatomy } from '../../lib/core/assets/local-anatomy.ts';
 import { describeRegion } from '../../lib/core/user-scan/mindsnap.ts';
 import type { ScanStatistics } from '../../lib/core/user-scan/statistics.ts';
 import { expectAxeCleanOnce } from '../../lib/ui/a11y-test-support.ts';
@@ -17,12 +18,15 @@ const regions = [
 const registered: ScanStatistics = {
   schema_version: 1,
   input: { file: 'sub-01_T1w.nii.gz', shape: [176, 256, 256], voxel_mm: [1, 1, 1] },
+  white_to_cortex: 1.5,
   cortex: 'fitted',
   seconds: { segmentation: 31, surfaces: 7, registration: 131, building: 12 },
   surfaces: {
     left: { white_mm2: 80_000, pial_mm2: 190_000, vertices: 245_762 },
     right: { white_mm2: 81_000, pial_mm2: 191_000, vertices: 245_762 },
   },
+  unparcelled: { left: 0.05, right: 0.06 },
+  thickness: { hemispheres: { left: 2.49, right: 2.5 }, regions: {} },
   registration: {
     left: { distance_error_percent: 18.5, folds: 0 },
     right: { distance_error_percent: 18.0, folds: 0 },
@@ -37,7 +41,16 @@ const unregistered: ScanStatistics = {
   ...registered,
   cortex: 'no-webgpu',
   surfaces: null,
+  thickness: null,
   registration: null,
+};
+// A fit whose left pial surface the labels mostly leave without a parcel, on 2 mm voxels of another contrast.
+// The scan's own record: 60,000 of the left hemisphere's 190,000 mm² took no parcel.
+const coarse: ScanStatistics = {
+  ...folded,
+  unparcelled: { left: 60_000 / 190_000, right: 0.06 },
+  input: { ...folded.input, shape: [88, 128, 128], voxel_mm: [2, 2, 2] },
+  white_to_cortex: 0.82,
 };
 const props = (statistics: ScanStatistics, lang: 'en' | 'fr' = 'en') => ({
   lang,
@@ -88,6 +101,26 @@ describe('Statistics sheet', () => {
     ).toBeTruthy();
   });
 
+  test('another contrast, surfaces the labels disagree with, and coarse voxels are said before the measurements', async () => {
+    render(Fixture, props(coarse));
+    await open();
+    const warnings = [...dialog().querySelectorAll('.statistics-warning')].map(
+      (p) => p.textContent,
+    );
+    // After the fold the registration left.
+    expect(warnings).toHaveLength(4);
+    expect(warnings[1]).toMatch(/^White matter reads 0\.82 times as bright as the cortex/);
+    expect(warnings[2]).toMatch(
+      /^No Desikan-Killiany parcel was found on 31\.6% of the left pial surface\. /,
+    );
+    expect(warnings[3]).toMatch(/^Voxels over 1\.5 mm are coarser/);
+    expect(
+      dialog()
+        .querySelectorAll('.statistics-warning')[3]!
+        .compareDocumentPosition(dialog().querySelector('h3')!) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   test('without fitted surfaces, the sections that did not run and the region areas are absent', async () => {
     render(Fixture, props(unregistered));
     await open();
@@ -113,6 +146,10 @@ describe('Statistics sheet', () => {
     } finally {
       HTMLAnchorElement.prototype.click = click;
     }
+    // Fitted surfaces go in the archive, and the control says so.
+    expect(
+      [...dialog().querySelectorAll('.statistics-actions button')].map((b) => b.textContent.trim()),
+    ).toEqual(['Download CSV', 'Download labels and surfaces (ZIP)']);
     // The sheet names the file it measured, and its CSV is named after it.
     expect(dialog().querySelector('.statistics-file')!.textContent).toBe('sub-01_T1w.nii.gz');
     expect(saved).toEqual(['sub-01_T1w-planum-statistics.csv']);
@@ -121,11 +158,90 @@ describe('Statistics sheet', () => {
       .toBe('Statistics downloaded as CSV');
   });
 
+  test('Download labels saves the open scan’s files as a ZIP archive and says so', async () => {
+    const text = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).buffer;
+    // One labelled voxel of a 2-voxel grid.
+    const labels = new Blob([Uint16Array.of(17)])
+      .stream()
+      .pipeThrough(new CompressionStream('gzip'));
+    serveLocalAnatomy(
+      { id: SCAN_ANATOMY, display_name: 'Your scan', label: 'Your scan', individual: true },
+      new URL('models/your-scan/', location.href),
+      new Map([
+        ['statistics.json', text(unregistered)],
+        ['manifest.json', text({ anatomy: { reconstruction: 'Test labels' }, regions })],
+        ['aseg.volume', await new Response(labels).arrayBuffer()],
+        [
+          'volumes.json',
+          text({
+            grid_to_scanner_ras_mm: [
+              [-1, 0, 0, 1],
+              [0, 0, 1, -1],
+              [0, -1, 0, 1],
+              [0, 0, 0, 1],
+            ],
+            segmentation: {
+              shape: [1, 1, 1],
+              crop_corner_voxel: [1, 0, 1],
+              source_shape: [2, 2, 2],
+            },
+          }),
+        ],
+      ]),
+    );
+    render(Fixture, props(unregistered));
+    await open();
+    const saved: { name: string; bytes: Promise<ArrayBuffer> }[] = [];
+    const click = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () {
+      saved.push({
+        name: this.download,
+        bytes: fetch(this.href).then((file) => file.arrayBuffer()),
+      });
+    };
+    try {
+      await userEvent.click(page.getByRole('button', { name: 'Download labels (ZIP)' }));
+      await expect.poll(() => saved.map(({ name }) => name)).toEqual(['sub-01_T1w-planum.zip']);
+    } finally {
+      HTMLAnchorElement.prototype.click = click;
+    }
+    const archive = new Uint8Array(await saved[0]!.bytes);
+    expect([...archive.subarray(0, 4)]).toEqual([0x50, 0x4b, 3, 4]);
+    expect(new TextDecoder('latin1').decode(archive)).toContain(
+      'sub-01_T1w-planum/mri/aparc+aseg.mindsnap.nii.gz',
+    );
+    await expect
+      .poll(() => document.querySelector('[role="status"]')!.textContent)
+      .toBe('Files downloaded as a ZIP archive');
+  });
+
+  test('a FreeSurfer subject offers the atlases its folder lacks, and shows no caution', async () => {
+    const subject: ScanStatistics = {
+      ...coarse,
+      cortex: 'subject',
+      seconds: { segmentation: null, surfaces: null, registration: null, building: 6 },
+      registration: null,
+    };
+    render(Fixture, props(subject));
+    await open();
+    expect(
+      [...dialog().querySelectorAll('.statistics-actions button')].map((b) => b.textContent.trim()),
+    ).toEqual(['Download CSV', 'Download atlas annotations (ZIP)']);
+    expect(dialog().querySelector('.statistics-note')!.textContent).toBe(
+      'HCP-MMP, Julich-Brain and Schaefer on the subject’s own surfaces, as FreeSurfer annotations for its label folder.',
+    );
+    expect(dialog().querySelector('.statistics-warning')).toBeNull();
+    expect(dialog().textContent).toContain(
+      'FreeSurfer’s white and pial surfaces, read from the subject folder',
+    );
+    expect(headings()).not.toContain('Registration');
+  });
+
   test.each([
     ['en', 'light', 1280],
     ['fr', 'dark', 390],
   ] as const)('axe is clean with the sheet open, %s, %s, %i px', async (lang, theme, width) => {
-    render(Fixture, props(folded, lang));
+    render(Fixture, props(coarse, lang));
     await open();
     (dialog().querySelector('details') as HTMLDetailsElement).open = true;
     await expectAxeCleanOnce(theme, width);

@@ -1,14 +1,15 @@
 """What the Statistics sheet compares a reader's scan with: the browser surface route on two test scans.
 
 The scans are the second-subject gate's, AOMIC-PIOP1 sub-0022 and FreeSurfer's bert. CDMD sub_013 is left
-out: the route's mesh, registration settings and surface model were chosen on it.
+out: the route's registration settings and surface model were chosen on it. The registration mesh's edge
+length was chosen on the two test scans themselves.
 
 Writes web/src/lib/core/user-scan/statistics-reference.json:
 - agreement: per atlas, the median Dice of its regions against FreeSurfer 8.2 recon-all on the same T1,
-  for the route and for FastSurfer 2.6 (v2c-flow-gate/scripts/score.py --labels sphere-reg), and whether
-  it passed the gate's G2 on both scans;
+  for the route and for FastSurfer 2.6 (v2c-flow-gate/scripts/score.py --labels sphere-reg). Every
+  atlas must pass the gate's G2 on both scans (verdict.py --route remesh);
 - registration: per hemisphere, mris_sphere's final distance error (its own log) and the folds
-  (inward-facing triangles) left on the resolution-5 sphere.reg, from the WebAssembly chain.
+  (inward-facing triangles) left on the remeshed surface's sphere.reg, from the WebAssembly chain.
 """
 
 import json
@@ -43,30 +44,34 @@ def folds(path):
 
 
 def main():
-    verdicts = json.loads((GATE / "results.json").read_text())["subjects"]
+    verdicts = json.loads((GATE / "results-remesh.json").read_text())["subjects"]
     scores = {
         (s, pipeline): json.loads((GATE / f"scores/{s}-{file}.json").read_text())[
             "atlases"
         ]
         for s in SUBJECTS
-        for pipeline, file in (("route", "candidate"), ("fastsurfer", "floor"))
+        for pipeline, file in (("route", "remesh"), ("fastsurfer", "floor"))
     }
+    failed = [
+        f"{key} on {s}"
+        for key in ATLASES.values()
+        for s in SUBJECTS
+        if not verdicts[s]["verdict"]["G2_atlases"][key]
+    ]
+    if failed:
+        raise ValueError(f"the route fails the gate's G2: {', '.join(failed)}")
     agreement = {
         atlas: {
-            **{
-                pipeline: [
-                    round(scores[s, pipeline][key]["median_area_dice"], 3)
-                    for s in SUBJECTS
-                ]
-                for pipeline in ("route", "fastsurfer")
-            },
-            "passed": all(verdicts[s]["verdict"]["G2_atlases"][key] for s in SUBJECTS),
+            pipeline: [
+                round(scores[s, pipeline][key]["median_area_dice"], 3) for s in SUBJECTS
+            ]
+            for pipeline in ("route", "fastsurfer")
         }
         for atlas, key in ATLASES.items()
     }
     registration = {"distance_error_percent": {}, "folds": {}}
     for hemi, side in (("lh", "left"), ("rh", "right")):
-        runs = [GATE / f"candidate/{s}/res5" for s in SUBJECTS]
+        runs = [GATE / f"candidate/{s}/remesh" for s in SUBJECTS]
         logs = [
             DISTANCE.findall((run / f"wasm-{hemi}-sphere.log").read_text())
             for run in runs

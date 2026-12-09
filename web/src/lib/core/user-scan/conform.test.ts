@@ -50,6 +50,26 @@ describe('resample', () => {
   });
 });
 
+describe('resample, of a volume whose background is not a number', () => {
+  it('counts a corner without a value as 0, as one outside the volume', () => {
+    const dims: Dims = [4, 1, 1];
+    const millimetre = (x: number) => ({
+      dims,
+      voxelToWorld: [
+        [1, 0, 0, x],
+        [0, 1, 0, 0],
+        [0, 0, 1, 0],
+      ],
+    });
+    const masked = Float32Array.of(NaN, 100, 100, NaN);
+    const zeroed = Float32Array.of(0, 100, 100, 0);
+    // Half a voxel over: each sample lies between two voxels.
+    const shifted = resample(masked, millimetre(0), millimetre(0.5));
+    expect([...shifted]).toEqual([...resample(zeroed, millimetre(0), millimetre(0.5))]);
+    expect([...shifted]).toEqual([50, 100, 50, 0]);
+  });
+});
+
 describe('toBytes', () => {
   it('scales the white voxels’ median to the white-matter byte, clipping and zeroing the rest', () => {
     const values = Float32Array.of(100, 200, 300, 2000, -5, Number.NaN, 150);

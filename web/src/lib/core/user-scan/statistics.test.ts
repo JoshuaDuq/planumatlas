@@ -3,8 +3,8 @@ import type { Region } from '../../types/index.ts';
 import reference from './statistics-reference.json';
 import {
   countFolds,
+  DISTANCE_ERROR_MARGIN,
   fitOutsideTested,
-  lowerAgreement,
   statisticsCsv,
   statisticsCsvName,
   voxelSizes,
@@ -66,15 +66,23 @@ describe('voxelSizes', () => {
 describe('statisticsCsv', () => {
   const statistics = {
     input: { file: 'sub-01, T1w.nii.gz' },
+    white_to_cortex: 1.532,
     surfaces: {
       left: { white_mm2: 80_000.126, pial_mm2: 190_000, vertices: 245_762 },
       right: { white_mm2: 81_000, pial_mm2: 191_000.5, vertices: 245_762 },
     },
-  } as ScanStatistics;
+    unparcelled: { left: 0.0731, right: 0 },
+    thickness: {
+      hemispheres: { left: 2.486, right: 2.504 },
+      regions: { b: [1.812, 0.433] },
+    },
+  } as unknown as ScanStatistics;
   const regions = [
     {
       id: 'a',
       label: 'Left Thalamus',
+      source_name: 'Left-Thalamus',
+      source_label_id: 10,
       hemisphere: 'left',
       kind: 'structure',
       atlas: 'aseg',
@@ -83,6 +91,8 @@ describe('statisticsCsv', () => {
     {
       id: 'b',
       label: 'V1, primary "visual"',
+      source_name: 'R_V1_ROI',
+      source_label_id: 1,
       hemisphere: 'right',
       kind: 'cortex',
       atlas: 'hcp-mmp',
@@ -94,28 +104,41 @@ describe('statisticsCsv', () => {
       hemisphere: 'left',
       kind: 'non-region',
       atlas: 'desikan',
-      surface_area_mm2: 9,
+      surface_area_mm2: 9_500,
     },
   ] as Region[];
 
-  it('lists each structure’s volume, each hemisphere’s surfaces, then each region’s pial area, each row with the scan’s file', () => {
+  it('lists each structure’s volume, each hemisphere’s surfaces and thickness, then each region’s pial area and thickness, each row with the scan’s file and each region with its atlas’s own name and code', () => {
     expect(statisticsCsv(regions, statistics).split('\n')).toEqual([
-      'scan,measure,atlas,hemisphere,region,value,unit',
-      '"sub-01, T1w.nii.gz",volume,aseg,left,Left Thalamus,7412,mm3',
-      '"sub-01, T1w.nii.gz",white surface area,,left,,80000.13,mm2',
-      '"sub-01, T1w.nii.gz",pial surface area,,left,,190000,mm2',
-      '"sub-01, T1w.nii.gz",white surface area,,right,,81000,mm2',
-      '"sub-01, T1w.nii.gz",pial surface area,,right,,191000.5,mm2',
-      '"sub-01, T1w.nii.gz",pial surface area,hcp-mmp,right,"V1, primary ""visual""",1234.57,mm2',
+      'scan,measure,atlas,hemisphere,region,source_name,source_code,value,unit',
+      '"sub-01, T1w.nii.gz",volume,aseg,left,Left Thalamus,Left-Thalamus,10,7412,mm3',
+      '"sub-01, T1w.nii.gz",white matter to cortex intensity,,,,,,1.532,ratio',
+      '"sub-01, T1w.nii.gz",white surface area,,left,,,,80000.13,mm2',
+      '"sub-01, T1w.nii.gz",pial surface area,,left,,,,190000,mm2',
+      '"sub-01, T1w.nii.gz",white surface area,,right,,,,81000,mm2',
+      '"sub-01, T1w.nii.gz",pial surface area,,right,,,,191000.5,mm2',
+      // As the scan recorded it, not the 9,500 of 190,000 mm² this list leaves without a parcel.
+      '"sub-01, T1w.nii.gz",pial surface without a parcel,desikan,left,,,,7.31,%',
+      '"sub-01, T1w.nii.gz",pial surface without a parcel,desikan,right,,,,0,%',
+      '"sub-01, T1w.nii.gz",mean cortical thickness,,left,,,,2.486,mm',
+      '"sub-01, T1w.nii.gz",mean cortical thickness,,right,,,,2.504,mm',
+      '"sub-01, T1w.nii.gz",pial surface area,hcp-mmp,right,"V1, primary ""visual""",R_V1_ROI,1,1234.57,mm2',
+      '"sub-01, T1w.nii.gz","cortical thickness, mean",hcp-mmp,right,"V1, primary ""visual""",R_V1_ROI,1,1.812,mm',
+      '"sub-01, T1w.nii.gz","cortical thickness, SD",hcp-mmp,right,"V1, primary ""visual""",R_V1_ROI,1,0.433,mm',
       '',
     ]);
   });
 
-  it('lists volumes alone where no surfaces were fitted', () => {
-    const unfitted = { input: { file: 'orig.mgz' }, surfaces: null } as ScanStatistics;
+  it('lists the volumes and the contrast alone where no surfaces were fitted', () => {
+    const unfitted = {
+      input: { file: 'orig.mgz' },
+      white_to_cortex: 0.96,
+      surfaces: null,
+    } as ScanStatistics;
     expect(statisticsCsv(regions, unfitted).split('\n')).toEqual([
-      'scan,measure,atlas,hemisphere,region,value,unit',
-      'orig.mgz,volume,aseg,left,Left Thalamus,7412,mm3',
+      'scan,measure,atlas,hemisphere,region,source_name,source_code,value,unit',
+      'orig.mgz,volume,aseg,left,Left Thalamus,Left-Thalamus,10,7412,mm3',
+      'orig.mgz,white matter to cortex intensity,,,,,,0.96,ratio',
       '',
     ]);
   });
@@ -134,14 +157,6 @@ describe('statisticsCsvName', () => {
   });
 });
 
-describe('lowerAgreement', () => {
-  it('gives the test scans’ Dice of an atlas the gate failed, and nothing for one it passed or never tested', () => {
-    expect(lowerAgreement('hcp-mmp')).toEqual(reference.agreement['hcp-mmp']);
-    expect(lowerAgreement('destrieux')).toBeNull();
-    expect(lowerAgreement('yeo17')).toBeNull();
-  });
-});
-
 describe('fitOutsideTested', () => {
   const highest = Math.max(...reference.registration.distance_error_percent.right);
   const check = (distance_error_percent: number, folds = 0) => ({
@@ -149,9 +164,11 @@ describe('fitOutsideTested', () => {
     right: { distance_error_percent, folds },
   });
 
-  it('flags a distance error above the test scans’ highest as the sheet rounds it', () => {
-    expect(fitOutsideTested(check(highest + 0.04))).toBe(false);
-    expect(fitOutsideTested(check(highest + 0.1))).toBe(true);
+  it('flags a distance error past the test scans’ highest by more than two runs of one scan differ', () => {
+    // bert's right hemisphere run again: 20.1 against the 19.99 in the reference.
+    expect(fitOutsideTested(check(highest + 0.11))).toBe(false);
+    expect(fitOutsideTested(check(highest + DISTANCE_ERROR_MARGIN))).toBe(false);
+    expect(fitOutsideTested(check(highest + DISTANCE_ERROR_MARGIN + 0.01))).toBe(true);
   });
 
   it('flags a fold the test scans did not leave', () => {

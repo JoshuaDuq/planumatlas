@@ -14,6 +14,7 @@ import type {
 } from '../../core/user-map/display.ts';
 import { MapFileError } from '../../core/user-map/map-file-error.ts';
 import {
+  listedParents,
   partitionField,
   partitionParents,
   partitionPoints,
@@ -22,6 +23,7 @@ import type { Parents } from '../../core/user-map/partition.ts';
 import { overlapAreas, vertexAreas } from '../../core/user-map/overlap.ts';
 import type { OverlapAreas } from '../../core/user-map/overlap.ts';
 import { gridSampler } from '../../core/user-map/sampling.ts';
+import type { ManifestAtlas } from '../../types/index.ts';
 import type { BrainAtlas, Layer } from '../model/brain-atlas.ts';
 import type { BrainSections } from '../slices/sections.ts';
 import type { SliceMap } from '../slices/sampling.ts';
@@ -207,6 +209,58 @@ export function createUserMap({
   };
 
   /**
+   * The reader's scan: its file lists each parcel vertex's surface vertex, region by region in the
+   * manifest's order, as the scan writes its per-vertex bytes (vertex-codes.ts).
+   */
+  const listedLayout = async (
+    layer: Layer,
+    id: string,
+    record: NonNullable<ManifestAtlas['native_vertices']>,
+  ) => {
+    const [buffer, envelopes] = await Promise.all([
+      fetchAsset(new URL(record.file, baseUrl)),
+      atlas.ensureEnvelopes(),
+    ]);
+    const listed = new Uint32Array(buffer);
+    if (listed.length !== record.vertex_count) {
+      throw new Error(`${record.file} does not list every vertex of the ${id} cortex.`);
+    }
+    const byRegion = new Map(
+      layer.meshes.map((mesh) => [mesh.userData['region_id'] as string, mesh as Mesh]),
+    );
+    const sides = new Map(
+      HEMISPHERES.map((hemisphere) => [
+        hemisphere,
+        {
+          parcels: new Map<number, { position: ArrayLike<number>; vertices: Uint32Array }>(),
+          meshes: new Map<number, Mesh>(),
+        },
+      ]),
+    );
+    let at = 0;
+    for (const [index, region] of atlas.manifest.regions.entries()) {
+      const mesh = region.atlas === id ? byRegion.get(region.id) : undefined;
+      const side = mesh && sides.get(mesh.userData['hemisphere'] as Hemisphere);
+      if (!mesh || !side) continue;
+      const position = pialOf(mesh);
+      const count = position.length / 3;
+      side.parcels.set(index, { position, vertices: listed.subarray(at, at + count) });
+      side.meshes.set(index, mesh);
+      at += count;
+    }
+    if (at !== listed.length) {
+      throw new Error(`${record.file} does not list the ${id} cortex drawn.`);
+    }
+    return new Map(
+      HEMISPHERES.map((hemisphere) => {
+        const { parcels, meshes } = sides.get(hemisphere)!;
+        const pial = surface(envelopes, hemisphere, 'pial').getAttribute('position').array;
+        return [hemisphere, { parents: listedParents(pial, parcels), meshes }];
+      }),
+    );
+  };
+
+  /**
    * Each hemisphere's parcels of an atlas and their native parents, found once from the pial positions the
    * atlas was published with: a parcel moved onto another surface still has the same parents. Kept by
    * layer, so an atlas released and loaded again (ATLAS-10) is laid out on its new meshes.
@@ -220,8 +274,9 @@ export function createUserMap({
     let found = layer && layouts.get(layer);
     if (!found) {
       found = (async () => {
-        const record = atlas.manifest.atlases.find((entry) => entry.id === id)?.ribbon_labels as
-          RibbonLabels | undefined;
+        const entry = atlas.manifest.atlases.find((entry) => entry.id === id);
+        if (layer && entry?.native_vertices) return listedLayout(layer, id, entry.native_vertices);
+        const record = entry?.ribbon_labels as RibbonLabels | undefined;
         if (!layer || !record) throw new Error(`No native labels for the ${id} cortex.`);
         const [labels, envelopes] = await Promise.all([ribbon(record), atlas.ensureEnvelopes()]);
         const byRegion = new Map(

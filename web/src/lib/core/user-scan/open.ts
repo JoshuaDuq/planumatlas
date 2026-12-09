@@ -5,13 +5,16 @@ import { fetchAsset } from '../assets/asset-cache.ts';
 import { loadAnatomies } from '../assets/published-anatomy.ts';
 import { MapFileError } from '../user-map/map-file-error.ts';
 import { readMapFile } from '../user-map/nifti.ts';
-import type { Companion } from './files.ts';
+import { GROUP_TABLES, type Companion, type GroupTables } from './tables.ts';
 import { isMgh, mghToNifti } from './mgh.ts';
 import { ScanError, type ScanFailure } from './scan-error.ts';
+import type { BodyMap, LanguageNetwork, Networks17 } from '../../types/index.ts';
 import type { AtlasEntry } from './anatomy.ts';
 import { FSAVERAGE_ATLASES } from './fsaverage/read.ts';
+import type { LicenceJob, RegisterReply } from './register/worker.ts';
 import type { BuildListener, ScanCompanions } from './scan.ts';
 import type { ScanJob, ScanRead, ScanReply } from './scan-worker.ts';
+import { readSubjectFiles, subjectBuffers, type Subject } from './subject.ts';
 
 /** What the page hears of a scan being processed: the worker's reports, and what it read first. */
 export interface ScanListener extends BuildListener {
@@ -33,25 +36,36 @@ export async function scanCompanions(): Promise<
     JSON.parse(new TextDecoder().decode(await fetchAsset(new URL(file, base)))) as T;
   const manifest = await readJson<
     Pick<ScanCompanions['atlasRecords'], 'regions' | 'networks'> & {
+      networks_17: Networks17;
+      language_network: LanguageNetwork;
+      body_map: BodyMap;
       appearance: Record<string, unknown>;
       atlases: AtlasEntry[];
       neuropsych_domains: { file: string };
       disorder_effects: { file: string };
-    }
+    } & Partial<Record<keyof GroupTables, { file: string }>>
   >('manifest.json');
   const fitted = (atlas?: string) => (FSAVERAGE_ATLASES as (string | undefined)[]).includes(atlas);
   const companion = async <T>(entry: { file: string }): Promise<Companion<T>> => ({
     entry,
     data: await readJson<T>(entry.file),
   });
-  const [domains, disorders] = await Promise.all([
+  const [domains, disorders, ...tables] = await Promise.all([
     companion<ScanCompanions['domains']['data']>(manifest.neuropsych_domains),
     companion<ScanCompanions['disorders']['data']>(manifest.disorder_effects),
+    ...GROUP_TABLES.map((key) => {
+      const entry = manifest[key];
+      if (!entry) throw new Error(`The default anatomy publishes no ${key}`);
+      return companion(entry);
+    }),
   ]);
   return {
     appearance: manifest.appearance,
     domains,
     disorders,
+    tables: Object.fromEntries(
+      GROUP_TABLES.map((key, index) => [key, tables[index]]),
+    ) as unknown as GroupTables,
     atlasRecords: {
       atlases: manifest.atlases
         .filter(({ id }) => fitted(id))
@@ -64,6 +78,36 @@ export async function scanCompanions(): Promise<
         })),
       regions: manifest.regions.filter(({ atlas }) => fitted(atlas)),
       networks: manifest.networks,
+      networks17: (({ id, label, networks, colors, citation, parcellation, pairing }) => ({
+        id,
+        label,
+        networks,
+        colors,
+        citation,
+        parcellation,
+        pairing,
+      }))(manifest.networks_17),
+      languageNetwork: (({
+        label,
+        source,
+        dataset,
+        citations,
+        license,
+        people,
+        levels,
+        display,
+      }) => ({ label, source, dataset, citations, license, people, levels, display }))(
+        manifest.language_network,
+      ),
+      bodyMap: (({ label, source, citations, license, parts, people, floor }) => ({
+        label,
+        source,
+        citations,
+        license,
+        parts,
+        people,
+        floor,
+      }))(manifest.body_map),
     },
   };
 }
@@ -77,6 +121,7 @@ function scanWorker(listener: BuildListener) {
           if (data.kind === 'progress') return listener.onProgress(data.progress);
           if (data.kind === 'view') return listener.onView(data.view);
           if (data.kind === 'fit-failed') return listener.onFitFailed();
+          if (data.kind === 'open') return listener.onOpen(new Map(data.files));
         } catch (error) {
           // A listener that throws would otherwise leave the scan waiting for ever.
           return reject(error instanceof Error ? error : new Error(String(error)));
@@ -86,7 +131,7 @@ function scanWorker(listener: BuildListener) {
           data.file
             ? new MapFileError(data.file.code, data.file.params)
             : data.scan
-              ? new ScanError(data.scan)
+              ? new ScanError(data.scan, { file: data.scanFile })
               : new Error(data.error),
         );
       };
@@ -106,18 +151,38 @@ function abortable<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
   });
 }
 
+/** Whether FreeSurfer's licence check accepts `licence`, the text of a license.txt (register/chain.ts). */
+export function checkLicence(licence: string): Promise<boolean> {
+  const tools = import.meta.env.SCAN_TOOLS;
+  if (!tools) throw new Error('FreeSurfer’s tools are not served.');
+  const worker = new Worker(new URL('./register/worker.ts', import.meta.url), { type: 'module' });
+  return new Promise<boolean>((resolve, reject) => {
+    worker.onmessage = ({ data }: MessageEvent<RegisterReply>) => {
+      if (data.kind === 'licence') return resolve(data.accepted);
+      reject(
+        new Error(data.kind === 'error' ? data.error : `The licence check replied ${data.kind}`),
+      );
+    };
+    worker.onerror = (event) => reject(new Error(event.message || 'The licence check failed'));
+    worker.postMessage({ kind: 'licence', tools, licence } satisfies LicenceJob);
+  }).finally(() => worker.terminate());
+}
+
 /**
  * The files of the reader's anatomy: their scan read (so a bad file fails first; a FreeSurfer
  * .mgz or .mgh as NIfTI, mgh.ts), segmented by
  * brainchop's mindsnap on its conformed grid, then meshed and described in a worker. brainchop's
  * worker and GPU device are released once it has segmented, and every worker once `signal` aborts.
+ * FreeSurfer's surface fit and registration run only under the reader's `licence`. A registered scan
+ * gives its files twice (scan.ts `buildScanFiles`): to `onOpen` first, then here, or null.
  */
 export async function buildScan(
   file: File,
   companions: Omit<ScanCompanions, 'segmentation' | 'segmentationSeconds'>,
+  licence: string | null,
   listener: ScanListener,
   signal: AbortSignal,
-): Promise<Map<string, ArrayBuffer>> {
+): Promise<Map<string, ArrayBuffer> | null> {
   const started = performance.now();
   const { onProgress } = listener;
   onProgress({ stage: 'reading', fraction: null });
@@ -128,7 +193,7 @@ export async function buildScan(
   try {
     const copy = buffer.slice(0);
     const read = await abortable(
-      worker.ask({ kind: 'read', file: file.name, scan: copy }, [copy]),
+      worker.ask({ kind: 'read', file: file.name, scan: copy, licence }, [copy]),
       signal,
     );
     if (read.kind !== 'read') throw new Error('The scan worker did not read the scan');
@@ -178,6 +243,37 @@ export async function buildScan(
       signal,
     );
     if (reply.kind !== 'build') throw new Error('The scan worker did not build the anatomy');
+    return reply.files && new Map(reply.files);
+  } finally {
+    worker.terminate();
+  }
+}
+
+/**
+ * The files of the anatomy of a FreeSurfer subject (subject.ts): its folder's own files read here,
+ * so one that is missing fails first, then parsed, meshed and described in a worker. No model is
+ * fetched and no FreeSurfer code runs.
+ */
+export async function buildSubject(
+  subject: Subject,
+  companions: Omit<ScanCompanions, 'segmentation' | 'segmentationSeconds'>,
+  listener: BuildListener,
+  signal: AbortSignal,
+): Promise<Map<string, ArrayBuffer>> {
+  listener.onProgress({ stage: 'reading', fraction: null });
+  const buffers = await abortable(readSubjectFiles(subject), signal);
+  const worker = scanWorker(listener);
+  try {
+    const reply = await abortable(
+      worker.ask(
+        { kind: 'subject', name: subject.name, buffers, ...companions },
+        subjectBuffers(buffers),
+      ),
+      signal,
+    );
+    if (reply.kind !== 'build' || !reply.files) {
+      throw new Error('The scan worker did not build the anatomy');
+    }
     return new Map(reply.files);
   } finally {
     worker.terminate();

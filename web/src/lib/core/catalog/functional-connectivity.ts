@@ -70,20 +70,21 @@ export const hasConnectivity = (
   regionId: string,
 ) => rowOf(data, regionId) !== null;
 
+/** Where pair (i, j), i < j, of `n` areas sits in the triangle: after the earlier rows' pairs, at j − i − 1 within row i. */
+export const pairAt = (n: number, i: number, j: number) => i * n - (i * (i + 1)) / 2 + (j - i - 1);
+
 /** Every other area's correlation with `seed`, strongest first; the published order breaks ties. */
 export function partnersOf(data: FunctionalConnectivity, seed: string): Partner[] {
   const row = rowOf(data, seed);
   if (!row) throw new Error(`${seed} has no functional connectivity.`);
   const { table, index } = row;
   const n = table.regions.length;
-  // Pair (i, j), i < j, sits after the earlier rows' pairs, at j − i − 1 within row i.
-  const at = (i: number, j: number) => i * n - (i * (i + 1)) / 2 + (j - i - 1);
   return table.regions
     .map((region, other) => ({ region, other }))
     .filter(({ other }) => other !== index)
     .map(({ region, other }) => ({
       region,
-      r: table.r[index < other ? at(index, other) : at(other, index)]! / 100,
+      r: table.r[index < other ? pairAt(n, index, other) : pairAt(n, other, index)]! / 100,
     }))
     .sort((a, b) => b.r - a.r);
 }

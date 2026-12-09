@@ -4,6 +4,7 @@ import { afterEach, expect, test } from 'vitest';
 import { flushSync } from 'svelte';
 import { page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
+import { en as panelEn } from '../../lib/core/i18n/areas/visualFieldPanel.ts';
 import { t } from '../../lib/core/i18n/index.ts';
 import { parseVisualFieldTerritories } from '../../lib/core/learning/visual-field.ts';
 import type { Language } from '../../lib/types/index.ts';
@@ -14,6 +15,7 @@ import type { ViewStore } from '../../lib/state/view.svelte.ts';
 import '../../styles/index.css';
 import VisualFieldMap from './VisualFieldMap.svelte';
 import { createVisualFieldExplorer } from './visual-field-explorer.svelte.ts';
+import LazyPanel from './visual-field-panel-test-support.svelte';
 
 const hemisphere = (wang: [number, number, number]) => ({
   area_mm2: { V1: 2235, V2: 2230, V3: 1745 },
@@ -90,7 +92,7 @@ function mount(lang: Language = 'en') {
 
 test('the areas start unnamed; the switch names them and brings their agreement and key', async () => {
   const store = mount();
-  const copy = t('en', 'visualField');
+  const copy = panelEn;
   const toggle = page.getByRole('switch', { name: copy.nameAreas });
   await expect.element(toggle).toHaveAttribute('aria-checked', 'false');
   await expect.element(page.getByText(copy.areasNote)).toBeVisible();
@@ -112,7 +114,7 @@ test('the areas start unnamed; the switch names them and brings their agreement 
 
 test('the atlas is cited among the sources, opening in a new tab', () => {
   mount();
-  const copy = t('en', 'visualField');
+  const copy = panelEn;
   const link = page.getByRole('link', { name: `${copy.areasSource} ${t('en', 'link').newTab}` });
   expect(link.element().getAttribute('href')).toBe('https://doi.org/10.1093/cercor/bhu277');
   expect(link.element().getAttribute('target')).toBe('_blank');
@@ -145,5 +147,28 @@ test('the reading at a clicked point names its visual area, alone beyond V1–V3
   expect(reading()).toBe('Left LO1: the template predicts no visual field position here.');
   store.read(null, null);
   flushSync();
-  expect(reading()).toBe(t('en', 'visualField').readingNone);
+  expect(reading()).toBe(panelEn.readingNone);
+});
+
+test('on its first opening the panel is mounted before the map opens, so its title takes focus', async () => {
+  const closed = { circuit: null, step: 0, visited: [], route: false };
+  const current = $state({ explorer: 'circuits', lang: 'en', hemisphere: 'both', lesson: closed });
+  const model = createVisualFieldExplorer({
+    view: { current } as unknown as Pick<ViewStore, 'current'>,
+    excursions: {
+      openMap: async (dot) => {
+        current.lesson = { ...closed, map: 'visual-field', dot } as typeof closed;
+      },
+      showMapScene: async () => undefined,
+    },
+    lesson: { moveDot: () => undefined },
+    store: createVisualFieldMapStore({ moveDot: () => undefined }),
+    visualField: { territories: async () => territories, follow: () => undefined },
+    retinotopy: record,
+    tours: [],
+    openTour: () => undefined,
+  });
+  render(LazyPanel, { props: { model } });
+  await model.openMap();
+  expect(document.activeElement?.id).toBe('visual-field-title');
 });

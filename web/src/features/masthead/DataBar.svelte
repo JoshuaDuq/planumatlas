@@ -75,7 +75,19 @@
     /** Another subject is another page: the link is rewritten and the page reloads (S4). */
     onAnatomy: (id: string) => void;
     /** The reader's own scan, opened under Subject. */
-    scan: Pick<UserScanStore, 'state'>;
+    scan: Pick<
+      UserScanStore,
+      | 'state'
+      | 'atlasesStaged'
+      | 'showAtlases'
+      | 'registrationFailed'
+      | 'registerAgain'
+      | 'kept'
+      | 'keepsOpen'
+      | 'keeping'
+      | 'keep'
+      | 'forget'
+    >;
     /** Open the dialog that takes a scan and shows it being processed. */
     onScan: (event: MouseEvent) => void;
     /** Open the Statistics sheet of the reader's scan, the subject open. */
@@ -200,7 +212,10 @@
   // reader's scan by name, and how far it has run while it is processed.
   const subjectKind = $derived.by(() => {
     const state = scan.state;
-    if (state.status === 'working') return `${copy.scanName} · ${percent(state.share, lang)}`;
+    // An open scan still being registered is named as any subject; the bar under the summary runs on.
+    if (state.status === 'working' && !state.opened) {
+      return `${copy.scanName} · ${percent(state.share, lang)}`;
+    }
     if (state.status === 'error' && state.error !== seenFailure) {
       return `${copy.scanName} · ${copy.scanFailed}`;
     }
@@ -282,7 +297,7 @@
   const PROCESSING = [[], ['colour'], ['colour', 'atlas'], ['colour', 'atlas', 'caption']] as const;
   function fit() {
     if (!summaryNode) return;
-    const processing = scan.state.status === 'working';
+    const processing = scan.state.status === 'working' && !scan.state.opened;
     const atlas = summaryNode.querySelector<HTMLElement>('[data-part="atlas"] .data-summary-value');
     const whole = () =>
       (!atlas || !atlas.checkVisibility() || atlas.clientWidth >= atlas.scrollWidth) &&
@@ -508,7 +523,9 @@
         {anatomy}
         {anatomies}
         {borrowed}
-        holdsSubject={switching || touring || scan.state.status === 'working'}
+        holdsSubject={switching ||
+          touring ||
+          (scan.state.status === 'working' && !scan.state.opened)}
         required={(colour, atlas) => requiredAtlas(colourings, colour as SurfaceColor, atlas)}
         palette={(mode) => colourPalette(mode, colourings)}
         {atlasBorders}

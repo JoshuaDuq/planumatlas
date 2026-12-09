@@ -2,6 +2,7 @@
 // only a deep structure at the landing point is named, and nothing functional or clinical is attached.
 import { afterEach, expect, test, vi } from 'vitest';
 import { loadTractCatalog } from '../../lib/core/diffusion/catalogs.ts';
+import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
 import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
 import { flushSync } from 'svelte';
 import { page } from 'vitest/browser';
@@ -437,4 +438,59 @@ test('a failed read of the maps says so, and Retry reads them again', async () =
   await page.getByRole('button', { name: 'Retry', exact: true }).click();
   await expect.poll(() => text()).toContain('Area Op8 (Frontal Operculum)');
   expect(listed()).toBe(rows + 2);
+});
+
+test('on the reader’s scan the report is of a point in the scan’s own space, in its words and its CSV', async () => {
+  const { field: _field, registration: _registration, ...record } = spaces.spaces[0];
+  const own: CoordinateSpaces = {
+    ...spaces,
+    spaces: [
+      {
+        ...record,
+        id: 'scanner',
+        label: 'This scan’s space',
+        native: {
+          scale: 1,
+          template_to_surface_ras_mm: [
+            [1, 0, 0, -3],
+            [0, 1, 0, 4],
+            [0, 0, 1, -5],
+            [0, 0, 0, 1],
+          ],
+          bounds_ras_mm: [
+            [-80, -110, -70],
+            [80, 80, 90],
+          ],
+          scanner: true,
+        },
+      },
+    ],
+    unstated: { reads_as: 'scanner', alternatives: [] },
+  };
+  await loadTemplateCopy(SCAN_ANATOMY);
+  await mount('en', 'unstated', undefined, undefined, undefined, own, SCAN_ANATOMY);
+  expect(document.querySelector('.region-name')!.textContent).toBe('Coordinate');
+  expect(text()).toContain('−42, 22, 6\u202fmm in this scan’s space');
+  expect(text()).toContain('A point of this scan’s own space, placed with no registration.');
+  expect(text()).not.toContain('A template location registered onto this brain');
+  expect(text()).not.toContain('Template not stated');
+  const files: Blob[] = [];
+  vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+    files.push(blob as Blob);
+    return 'blob:coordinate';
+  });
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  [...document.querySelectorAll('button')].find((b) => b.textContent === 'Download CSV')!.click();
+  const lines = (await files[0]!.text()).split('\r\n');
+  expect(lines).toEqual(
+    expect.arrayContaining([
+      'entered_scanner_mm,,,,"-42, 22, 6"',
+      'space,,,,scanner',
+      'space_label,,,,This scan’s space',
+      'native.scanner,,,,true',
+    ]),
+  );
+  expect(lines.some((line) => line.startsWith('read_as') || line.startsWith('entered_mni'))).toBe(
+    false,
+  );
 });

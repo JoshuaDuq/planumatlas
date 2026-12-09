@@ -5,8 +5,11 @@ import { atlasSwitchLabel, t } from '../i18n/index.ts';
 import * as words from '../i18n/areas/statistics.ts';
 import reference from '../user-scan/statistics-reference.json';
 import {
+  COARSE_VOXEL_MM,
+  coarseVoxels,
+  disagreeingSides,
   fitOutsideTested,
-  lowerAgreement,
+  weakT1Contrast,
   type ScanStatistics,
   type Side,
   type TestedAgreement,
@@ -29,7 +32,7 @@ export interface StatisticsSheet {
   structures: StatisticsTable;
   midline: StatisticsTable | null;
   surfaces: StatisticsTable | null;
-  /** The pial areas of the atlas on screen's regions, where TopoFit fitted the cortex. */
+  /** The pial area and mean thickness of the atlas on screen's regions, where TopoFit fitted the cortex. */
   regions: { title: string; table: StatisticsTable } | null;
   /** The name of the file the reader opened, then its grid. */
   file: string;
@@ -40,6 +43,11 @@ export interface StatisticsSheet {
   registration: StatisticsTable | null;
   /** Whether the registration went past the test scans' checks. */
   outsideTested: boolean;
+  /**
+   * What the reader is told above the measurements: a contrast that does not look T1-weighted,
+   * surfaces and labels that disagree, and voxels coarser than the scans the method was checked on.
+   */
+  cautions: string[];
   agreement: StatisticsTable | null;
 }
 
@@ -58,18 +66,6 @@ function span(values: number[], digits: number, lang: Language, unit?: string): 
   );
   const text = low === high ? low! : `${low}–${high}`;
   return unit ? withUnit(text, unit, lang) : text;
-}
-
-/** What the note of an atlas the test scans failed adds while the reader's scan is the subject; null for any other. */
-export function atlasCaveat(atlas: string, lang: Language): string | null {
-  const tested = lowerAgreement(atlas);
-  return (
-    tested &&
-    statisticsCopy(lang).lowerAgreement(
-      span(tested.route, 2, lang),
-      span(tested.fastsurfer, 2, lang),
-    )
-  );
 }
 
 function nameOf(region: Region, lang: Language): string {
@@ -101,6 +97,7 @@ export function statisticsSheet({
   const cell = (text: string, note?: string): StatisticsCell => (note ? { text, note } : { text });
   const mm = (value: number, unit: string) => withUnit(grouped(Math.round(value)), unit, lang);
   const percent = (value: number) => withUnit(decimal(value, 1, lang), '%', lang);
+  const thick = (value: number) => withUnit(decimal(value, 2, lang), 'mm', lang);
 
   const shown = regions.filter((region) => region.atlas === atlas && region.kind === 'cortex');
   // Each structure's volume by side, in the manifest's order.
@@ -119,7 +116,7 @@ export function statisticsSheet({
   }
   const lateral = [...volumes].filter(([, sides]) => sides.midline === undefined);
   const midline = [...volumes].filter(([, sides]) => sides.midline !== undefined);
-  const { input, seconds, surfaces, registration } = statistics;
+  const { input, seconds, surfaces, thickness, registration } = statistics;
   const times: { label: string; value: string }[] = [];
   for (const stage of ['segmentation', 'surfaces', 'registration', 'building'] as const) {
     const value = seconds[stage];
@@ -130,6 +127,25 @@ export function statisticsSheet({
       });
   }
   const tested = reference.agreement as Record<string, TestedAgreement | undefined>;
+  const { unparcelled } = statistics;
+  // A subject's labels and surfaces are FreeSurfer's: the cautions on MindSnap's and TopoFit's do not bear.
+  const subject = statistics.cortex === 'subject';
+  const cautions: string[] = [];
+  if (!subject && weakT1Contrast(statistics.white_to_cortex)) {
+    cautions.push(copy.weakContrast(decimal(statistics.white_to_cortex, 2, lang)));
+  }
+  const disagreeing = unparcelled && !subject ? disagreeingSides(unparcelled) : [];
+  if (disagreeing.length) {
+    const words = t(lang, 'sides').words;
+    cautions.push(
+      copy.disagreement(
+        disagreeing.map((s) => copy.shareOnSide(percent(unparcelled![s] * 100), words[s])),
+      ),
+    );
+  }
+  if (!subject && coarseVoxels(input.voxel_mm)) {
+    cautions.push(copy.coarseVoxels(withUnit(decimal(COARSE_VOXEL_MM, 1, lang), 'mm', lang)));
+  }
 
   return {
     structures: {
@@ -146,21 +162,26 @@ export function statisticsSheet({
         }
       : null,
     surfaces: surfaces && {
-      columns: [copy.side, copy.white, copy.pial],
+      columns: [copy.side, copy.white, copy.pial, ...(thickness ? [copy.meanThickness] : [])],
       rows: SIDES.map((s) => [
         cell(side[s]),
         cell(mm(surfaces[s].white_mm2, 'mm²')),
         cell(mm(surfaces[s].pial_mm2, 'mm²')),
+        ...(thickness ? [cell(thick(thickness.hemispheres[s]))] : []),
       ]),
     },
     regions: surfaces && {
       title: copy.regions(atlasSwitchLabel(atlas, lang), shown.length),
       table: {
-        columns: [copy.region, copy.side, copy.pialArea],
+        columns: [copy.region, copy.side, copy.pialArea, ...(thickness ? [copy.thickness] : [])],
         rows: shown.map((region) => [
           cell(nameOf(region, lang)),
           cell(side[region.hemisphere]),
           cell(mm(region.surface_area_mm2!, 'mm²')),
+          // A region whose vertices all lie where the labels find no cortex has none.
+          ...(thickness
+            ? [cell(thickness.regions[region.id] ? thick(thickness.regions[region.id]![0]) : '')]
+            : []),
         ]),
       },
     },
@@ -173,7 +194,10 @@ export function statisticsSheet({
         lang,
       ),
     ),
-    cortex: { text: copy.cortexValue[statistics.cortex], meshed: statistics.cortex !== 'fitted' },
+    cortex: {
+      text: copy.cortexValue[statistics.cortex],
+      meshed: statistics.cortex !== 'fitted' && !subject,
+    },
     times,
     registration: registration && {
       columns: [copy.side, copy.distanceError, copy.folds],
@@ -190,12 +214,13 @@ export function statisticsSheet({
       ]),
     },
     outsideTested: registration !== null && fitOutsideTested(registration),
+    cautions,
     agreement: registration && {
       columns: [copy.atlas, copy.testScansColumn, copy.fastsurfer],
       rows: atlases
         .filter((id) => tested[id])
         .map((id) => [
-          cell(atlasSwitchLabel(id, lang), tested[id]!.passed ? undefined : copy.belowFastsurfer),
+          cell(atlasSwitchLabel(id, lang)),
           cell(span(tested[id]!.route, 2, lang)),
           cell(span(tested[id]!.fastsurfer, 2, lang)),
         ]),

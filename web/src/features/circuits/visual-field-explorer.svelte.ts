@@ -15,6 +15,7 @@ import { START_DOT } from '../../lib/state/visual-field-map.svelte.ts';
 import type { Translated } from '../../lib/core/clinical/types.ts';
 import { scrollToTop } from '../../lib/ui/scroll.ts';
 import type { Retinotopy } from '../../lib/types/manifest.ts';
+import { loadVisualFieldPanel } from './visual-field-panel.svelte.ts';
 
 export interface VisualFieldExplorerDeps {
   view: Pick<ViewStore, 'current'>;
@@ -107,6 +108,8 @@ export function createVisualFieldExplorer(deps: VisualFieldExplorerDeps) {
      */
     async openMap() {
       store.forgetReading();
+      // The panel's code first, so its title is there to take focus once the map opens.
+      await loadVisualFieldPanel();
       await excursions.openMap(dot);
       await tick();
       // A newer scene command overtook the opening: no map, nothing to focus.

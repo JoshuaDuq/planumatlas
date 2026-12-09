@@ -6,7 +6,7 @@ export const en = {
   colophon: (name: string, individual: boolean) =>
     `${name} · ${individual ? 'one individual’s MRI reconstruction' : 'averaged reference template'}`,
   // After the reader's scan's name.
-  scanColophon: 'segmented in this browser; not for diagnosis',
+  scanColophon: 'processed in this browser; not for diagnosis',
   statementAlone: 'Not clinical anatomy',
   visibleRegions: (n: number) => `${n} visible ${n === 1 ? 'region' : 'regions'}`,
   provenance: 'Provenance',
@@ -130,7 +130,7 @@ export const fr: typeof en = {
   referenceColophon: (name: string) => `${name} · données de référence`,
   colophon: (name: string, individual: boolean) =>
     `${name} · ${individual ? 'reconstruction IRM d’un individu' : 'gabarit de référence moyenné'}`,
-  scanColophon: 'segmentée dans ce navigateur\u202f; pas pour le diagnostic',
+  scanColophon: 'traitée dans ce navigateur\u202f; pas pour le diagnostic',
   statementAlone: 'Pas une anatomie clinique',
   visibleRegions: (n: number) => `${n} ${n === 1 ? 'région visible' : 'régions visibles'}`,
   provenance: 'Provenance',

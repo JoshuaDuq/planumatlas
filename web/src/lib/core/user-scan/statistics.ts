@@ -4,6 +4,12 @@ import type { Region } from '../../types/index.ts';
 import reference from './statistics-reference.json';
 
 export const STATISTICS_FILE = 'statistics.json';
+/** A fitted scan's thickness at every vertex of its surfaces, float32 mm, left then right. */
+export const VERTEX_THICKNESS_FILE = 'vertex-thickness.bin';
+/** A scan's sulcal depth at every vertex of its surfaces, float32 mm, left then right. */
+export const VERTEX_SULC_FILE = 'vertex-sulc.bin';
+/** A fitted scan's label of `atlas` at every vertex of its surfaces, int16, left then right. */
+export const vertexLabelsFile = (atlas: string): string => `vertex-labels-${atlas}.bin`;
 
 export type Side = 'left' | 'right';
 
@@ -24,49 +30,110 @@ export interface ScanStatistics {
   /** The file as read: its name, voxels per axis and their size in millimetres. */
   input: { file: string; shape: number[]; voxel_mm: number[] };
   /**
-   * How the cortex was made: `fitted` by TopoFit, or meshed from the labels because this browser has
-   * no WebGPU (`no-webgpu`) or because the fit failed on this device (`fit-failed`).
+   * The median intensity of the cerebral white matter over that of the cerebral cortex, on MindSnap's
+   * labels (scan.ts `whiteToCortex`). White matter is the brighter of the two on a T1-weighted scan.
    */
-  cortex: 'fitted' | 'no-webgpu' | 'fit-failed';
+  white_to_cortex: number;
+  /**
+   * How the cortex was made: `fitted` by TopoFit, or meshed from the labels because this browser has
+   * no WebGPU (`no-webgpu`), because the reader loaded no FreeSurfer licence (`no-licence`) or because
+   * the fit failed on this device (`fit-failed`); or read from a FreeSurfer subject's folder
+   * (`subject`), whose labels are then recon-all's and not MindSnap's.
+   */
+  cortex: 'fitted' | 'no-webgpu' | 'no-licence' | 'fit-failed' | 'subject';
   /** Wall time of each stage; null for a stage that did not run. */
   seconds: {
-    segmentation: number;
+    segmentation: number | null;
     surfaces: number | null;
     registration: number | null;
     building: number;
   };
   surfaces: Record<Side, SurfaceAreas> | null;
+  /**
+   * On surfaces: the share of each hemisphere's pial area without a Desikan-Killiany parcel. Of a
+   * scan it is measured on the segmentation's labels and kept through the registration; of a
+   * FreeSurfer subject it is its annotation's (`unparcelledShare`).
+   */
+  unparcelled: Record<Side, number> | null;
+  /**
+   * Where the cortex was fitted: each hemisphere's mean thickness, and each cortical region's mean
+   * and standard deviation by region id, mm (thickness.ts).
+   */
+  thickness: {
+    hemispheres: Record<Side, number>;
+    regions: Record<string, [mean: number, sd: number]>;
+  } | null;
   registration: Record<Side, RegistrationCheck> | null;
+  /** Of a FreeSurfer subject: the atlases its folder gave as annotations. The others are fsaverage's. */
+  folder_atlases?: string[];
 }
 
 export interface TestedAgreement {
   /** Median Dice on each test scan. */
   route: number[];
   fastsurfer: number[];
-  /** Whether the atlas passed G2 of the second-subject gate on both of its subjects. */
-  passed: boolean;
 }
 
-/** An atlas the second-subject gate failed, with the test scans' Dice; null for one that passed or was not tested. */
-export function lowerAgreement(atlas: string): TestedAgreement | null {
-  const tested = (reference.agreement as Record<string, TestedAgreement | undefined>)[atlas];
-  return tested && !tested.passed ? tested : null;
-}
+// Two runs of one scan differ by up to 0.11 points of distance error (bert's right hemisphere, 19.99
+// and 20.1), so a test scan run again would pass its own highest. The margin is five times that.
+export const DISTANCE_ERROR_MARGIN = 0.5;
 
 /**
- * Whether either hemisphere's registration went past the test scans: a distance error above their
- * highest at the sheet's one decimal, or more folds than they left.
+ * Whether either hemisphere's registration went past the test scans: a distance error more than
+ * `DISTANCE_ERROR_MARGIN` points above their highest, or more folds than they left.
  */
 export function fitOutsideTested(registration: Record<Side, RegistrationCheck>): boolean {
-  const tenths = (value: number) => Math.round(value * 10);
   const { distance_error_percent, folds } = reference.registration;
   return (['left', 'right'] as const).some(
     (side) =>
-      tenths(registration[side].distance_error_percent) >
-        tenths(Math.max(...distance_error_percent[side])) ||
+      registration[side].distance_error_percent >
+        Math.max(...distance_error_percent[side]) + DISTANCE_ERROR_MARGIN ||
       registration[side].folds > Math.max(...folds[side]),
   );
 }
+
+/**
+ * The share of each hemisphere's pial area that the listed Desikan-Killiany regions leave without a
+ * parcel: of a FreeSurfer subject, its annotation's medial wall. A scan records its own share
+ * (anatomy.ts `unparcelled`), since its regions are fsaverage's once it is registered.
+ */
+export function unparcelledShare(
+  regions: readonly Region[],
+  surfaces: Record<Side, SurfaceAreas>,
+): Record<Side, number> {
+  const share = (side: Side) =>
+    regions
+      .filter((r) => r.atlas === 'desikan' && r.kind === 'non-region' && r.hemisphere === side)
+      .reduce((sum, region) => sum + (region.surface_area_mm2 ?? 0), 0) / surfaces[side].pial_mm2;
+  return { left: share('left'), right: share('right') };
+}
+
+/** Above this share, in either hemisphere, the surface and the labels are said to disagree. Not derived. */
+export const UNPARCELLED_LIMIT = 0.15;
+
+/** The hemispheres whose share is over the limit, at the sheet's one decimal of a percent. */
+export function disagreeingSides(share: Record<Side, number>): Side[] {
+  return (['left', 'right'] as const).filter(
+    (side) => Math.round(share[side] * 1000) > UNPARCELLED_LIMIT * 1000,
+  );
+}
+
+/**
+ * The white-to-cortex ratio below which a scan is said not to look T1-weighted. Set before the ratio
+ * was measured on any file (docs/features/your-scan.md › Contrast).
+ */
+export const T1_CONTRAST_LIMIT = 1.15;
+
+/** Whether the sheet cautions about the contrast, at its two decimals. */
+export const weakT1Contrast = (whiteToCortex: number): boolean =>
+  Math.round(whiteToCortex * 100) < T1_CONTRAST_LIMIT * 100;
+
+/** The voxel side above which a scan is said to be coarse, mm. Both models were made for 1 mm voxels. Not derived. */
+export const COARSE_VOXEL_MM = 1.5;
+
+/** Whether a voxel side is over the bound, at the sheet's two decimals. */
+export const coarseVoxels = (voxel_mm: readonly number[]): boolean =>
+  Math.round(Math.max(...voxel_mm) * 100) > COARSE_VOXEL_MM * 100;
 
 /** Each axis's voxel size, mm: the lengths of the voxel-to-world matrix's columns. */
 export function voxelSizes(voxelToWorld: readonly (readonly number[])[]): number[] {
@@ -91,44 +158,84 @@ export function countFolds(vertices: Float32Array, faces: Uint32Array): number {
   return folds;
 }
 
-/**
- * The CSV's file name: the scan's own without its NIfTI or MGH extension, so that the sheets of
- * several scans stay apart once saved.
- */
-export function statisticsCsvName(file: string): string {
+/** The scan's file name without its NIfTI or MGH extension, as a name a saved file can start with. */
+export function scanStem(file: string): string {
   const stem = file
     .replace(/\.(nii(\.gz)?|mgz|mgh(\.gz)?)$/i, '')
     .replace(/[^\p{L}\p{N}._-]+/gu, '_');
-  return `${stem || 'scan'}-planum-statistics.csv`;
+  return stem || 'scan';
+}
+
+/**
+ * The CSV's file name: the scan's own without its extension, so that the sheets of several scans
+ * stay apart once saved.
+ */
+export function statisticsCsvName(file: string): string {
+  return `${scanStem(file)}-planum-statistics.csv`;
 }
 
 const field = (value: string | number) =>
   typeof value === 'string' && /[",\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
 
 /**
- * Every measurement as CSV: each structure's volume, then where TopoFit fitted the cortex each
- * hemisphere's surfaces and each atlas region's pial area. Each row names the scan's file, so the
- * sheets of several scans can be put together and still be told apart.
+ * Every measurement as CSV: each structure's volume, the white-to-cortex ratio, then where TopoFit fitted the cortex each
+ * hemisphere's surfaces, the share of its pial area without a parcel, its mean thickness and each
+ * atlas region's pial area and thickness. Each row names the scan's file, so the sheets of several scans can be put together and still
+ * be told apart.
  */
 export function statisticsCsv(regions: readonly Region[], statistics: ScanStatistics): string {
   const rows: (string | number)[][] = [
-    ['scan', 'measure', 'atlas', 'hemisphere', 'region', 'value', 'unit'],
+    [
+      'scan',
+      'measure',
+      'atlas',
+      'hemisphere',
+      'region',
+      'source_name',
+      'source_code',
+      'value',
+      'unit',
+    ],
   ];
   const measured: (string | number)[][] = [];
+  // A region's row names it as its atlas's own files do, to join it with their tables.
+  const of = (measure: string, region: Region, value: number, unit: string) =>
+    measured.push([
+      measure,
+      region.atlas ?? '',
+      region.hemisphere,
+      region.label,
+      region.source_name ?? '',
+      region.source_label_id ?? '',
+      value,
+      unit,
+    ]);
+  const whole = (measure: string, atlas: string, side: string, value: number, unit: string) =>
+    measured.push([measure, atlas, side, '', '', '', value, unit]);
   for (const region of regions) {
     if (region.kind === 'structure' && region.segmentation_volume_mm3 !== undefined) {
-      const { atlas = '', hemisphere, label, segmentation_volume_mm3: volume } = region;
-      measured.push(['volume', atlas, hemisphere, label, volume, 'mm3']);
+      of('volume', region, region.segmentation_volume_mm3, 'mm3');
     }
   }
+  whole('white matter to cortex intensity', '', '', statistics.white_to_cortex, 'ratio');
   for (const [side, areas] of Object.entries(statistics.surfaces ?? {})) {
-    measured.push(['white surface area', '', side, '', +areas.white_mm2.toFixed(2), 'mm2']);
-    measured.push(['pial surface area', '', side, '', +areas.pial_mm2.toFixed(2), 'mm2']);
+    whole('white surface area', '', side, +areas.white_mm2.toFixed(2), 'mm2');
+    whole('pial surface area', '', side, +areas.pial_mm2.toFixed(2), 'mm2');
+  }
+  for (const [side, share] of Object.entries(statistics.unparcelled ?? {})) {
+    whole('pial surface without a parcel', 'desikan', side, +(share * 100).toFixed(2), '%');
+  }
+  for (const [side, mean] of Object.entries(statistics.thickness?.hemispheres ?? {})) {
+    whole('mean cortical thickness', '', side, mean, 'mm');
   }
   for (const region of statistics.surfaces ? regions : []) {
     if (region.kind === 'cortex' && region.surface_area_mm2 !== undefined) {
-      const { atlas = '', hemisphere, label, surface_area_mm2: area } = region;
-      measured.push(['pial surface area', atlas, hemisphere, label, +area.toFixed(2), 'mm2']);
+      of('pial surface area', region, +region.surface_area_mm2.toFixed(2), 'mm2');
+      const thickness = statistics.thickness?.regions[region.id];
+      if (thickness) {
+        of('cortical thickness, mean', region, thickness[0], 'mm');
+        of('cortical thickness, SD', region, thickness[1], 'mm');
+      }
     }
   }
   for (const row of measured) rows.push([statistics.input.file, ...row]);

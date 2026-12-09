@@ -221,6 +221,7 @@
     else if (action === 'restore') void world!.anatomy.restoreBeforeReveal();
     else if (action === 'undo-pick') world!.anatomy.undoPick();
     else if (action === 'focus-region') world!.excursions.focusListedRegion();
+    else if (action === 'show-atlases') world!.userScan.showAtlases();
     else world!.coordinates!.undoReplacement();
   }
 

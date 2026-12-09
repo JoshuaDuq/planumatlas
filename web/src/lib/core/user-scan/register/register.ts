@@ -1,13 +1,15 @@
 // fsaverage's atlases on the reader's surfaces: each hemisphere registered to FreeSurfer's folding
-// atlas in a worker of its own, its sphere carried to TopoFit's full resolution, the atlases read.
-import type { AtlasLayers } from '../anatomy.ts';
-import { carrySphere, readAtlases, type Fsaverage } from '../fsaverage/read.ts';
+// atlas in a worker of its own, its sphere carried back to TopoFit's vertices, the atlases read.
+// The same worker measures the hemisphere's sulcal depth.
+import type { AtlasLayers, AtlasRecords } from '../anatomy.ts';
+import { readVertexValues } from '../annotation.ts';
+import { carrySphere, carryValues, readLayers, type Fsaverage } from '../fsaverage/read.ts';
 import layers from '../fsaverage/layers.json';
 import type { Hemisphere } from '../topofit/preprocess.ts';
-import type { FittedSurfaces } from '../topofit/surfaces.ts';
+import type { TopoFitSurfaces } from '../topofit/surfaces.ts';
 import { countFolds, type RegistrationCheck, type Side } from '../statistics.ts';
 import { STEPS } from './chain.ts';
-import { readSurfaceVertices, writeSurface } from './surface-file.ts';
+import { readSurface, writeSurface } from './surface-file.ts';
 import type { RegisterJob, RegisterReply } from './worker.ts';
 
 const HEMISPHERES: readonly Hemisphere[] = ['lh', 'rh'];
@@ -18,44 +20,76 @@ async function download(url: URL): Promise<ArrayBuffer> {
   return response.arrayBuffer();
 }
 
-/** fsaverage's sphere.reg and atlas labels (scripts/prepare_scan_fsaverage.py). */
-async function loadFsaverage(): Promise<Fsaverage> {
-  const [sphere, labels] = await Promise.all([
+/** fsaverage's sphere.reg, atlas labels, language atlas and body map (scripts/prepare_scan_fsaverage.py). */
+export async function loadFsaverage(): Promise<Fsaverage> {
+  const [sphere, labels, language, body] = await Promise.all([
     download(new URL('../fsaverage/sphere.bin', import.meta.url)).then((b) => new Float32Array(b)),
     download(new URL('../fsaverage/labels.bin', import.meta.url)).then((b) => new Int16Array(b)),
+    download(new URL('../fsaverage/language.bin', import.meta.url)).then((b) => new Uint8Array(b)),
+    download(new URL('../fsaverage/body.bin', import.meta.url)).then((b) => new Uint8Array(b)),
   ]);
   const count = layers.vertices;
-  if (sphere.length !== count * 3 || labels.length !== count * 2 * layers.atlases.length) {
+  if (
+    sphere.length !== count * 3 ||
+    labels.length !== count * 2 * layers.atlases.length ||
+    language.length !== count * 2 ||
+    body.length !== count * 2
+  ) {
     throw new Error('fsaverage’s files do not match layers.json');
   }
-  return { sphere, labels };
+  return { sphere, labels, language, body };
 }
 
-/** One hemisphere's resolution-5 sphere.reg, x y z per coarse vertex, and its checks. */
+interface Registered {
+  /** sphere.reg at the fitted vertices, x y z each. */
+  sphere: Float32Array;
+  /** FreeSurfer's sulcal depth at the fitted vertices, mm. */
+  sulc: Float32Array;
+  check: RegistrationCheck;
+}
+
+/**
+ * One hemisphere's sphere.reg and sulcal depth at its fitted vertices, and its checks. `stopped`
+ * ends its worker.
+ */
 function registerHemisphere(
   hemi: Hemisphere,
-  { surfaces, coarse }: FittedSurfaces,
+  surfaces: TopoFitSurfaces,
   tools: string,
+  licence: string,
   onStep: (step: number) => void,
-): Promise<{ sphere: Float32Array; check: RegistrationCheck }> {
-  const white = writeSurface(
-    surfaces[hemi].white.subarray(0, coarse.vertices * 3),
-    coarse.faces[hemi],
-  );
+  stopped: AbortSignal,
+): Promise<Registered> {
+  const { white, faces } = surfaces[hemi];
+  const fitted = writeSurface(white, faces);
   const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
-  return new Promise<{ sphere: Float32Array; check: RegistrationCheck }>((resolve, reject) => {
+  return new Promise<Registered>((resolve, reject) => {
     worker.onmessage = ({ data }: MessageEvent<RegisterReply>) => {
       if (data.kind === 'step') return onStep(data.step);
       if (data.kind === 'error') return reject(new Error(`${hemi} registration: ${data.error}`));
-      const sphere = readSurfaceVertices(data.sphereReg);
-      if (sphere.length !== coarse.vertices * 3) {
-        return reject(new Error(`${hemi}.sphere.reg has ${sphere.length / 3} vertices`));
+      if (data.kind !== 'done')
+        return reject(new Error(`${hemi} registration replied ${data.kind}`));
+      const remeshed = readSurface(data.white);
+      const registered = readSurface(data.sphereReg);
+      if (registered.vertices.length !== remeshed.vertices.length) {
+        return reject(
+          new Error(`${hemi}.sphere.reg has ${registered.vertices.length / 3} vertices`),
+        );
       }
-      const folds = countFolds(sphere, coarse.faces[hemi]);
-      resolve({ sphere, check: { distance_error_percent: data.distanceError, folds } });
+      const folds = countFolds(registered.vertices, registered.faces);
+      resolve({
+        sphere: carrySphere(white, remeshed, registered.vertices),
+        sulc: carryValues(white, readSurface(data.depth.white), readVertexValues(data.depth.sulc)),
+        check: { distance_error_percent: data.distanceError, folds },
+      });
     };
     worker.onerror = (event) => reject(new Error(event.message || 'A registration worker failed'));
-    worker.postMessage({ hemi, white, tools } satisfies RegisterJob, [white.buffer]);
+    stopped.addEventListener('abort', () => reject(new Error(`${hemi} registration stopped`)), {
+      once: true,
+    });
+    worker.postMessage({ kind: 'register', hemi, fitted, tools, licence } satisfies RegisterJob, [
+      fitted.buffer,
+    ]);
   }).finally(() => worker.terminate());
 }
 
@@ -80,36 +114,61 @@ export function registrationShare(clocks: readonly Clock[], now: number): number
 
 /**
  * Each atlas's labels at every vertex of the reader's surfaces, with the default anatomy's entries
- * and records, and each hemisphere's registration checks. `onProgress` hears the share of the
- * registration done, 0 to 1, as each step ends and every few seconds within one.
+ * and records, each hemisphere's sulcal depth and its registration checks, under the reader's
+ * FreeSurfer `licence`.
+ * `onProgress` hears the share of the registration done, 0 to 1, as each step ends and every few
+ * seconds within one.
  */
 export async function registeredLayers(
-  fitted: FittedSurfaces,
-  records: Omit<AtlasLayers, 'labels'>,
+  fitted: TopoFitSurfaces,
+  records: AtlasRecords,
   tools: string,
+  licence: string,
   onProgress: (fraction: number) => void,
-): Promise<{ layers: AtlasLayers; registration: Record<Side, RegistrationCheck> }> {
+): Promise<{
+  layers: AtlasLayers;
+  sulc: Record<Hemisphere, Float32Array>;
+  registration: Record<Side, RegistrationCheck>;
+}> {
   const clocks: Clock[] = HEMISPHERES.map(() => ({ done: 0, step: 0, since: performance.now() }));
   const report = () => onProgress(registrationShare(clocks, performance.now()));
   const ticking = setInterval(report, 3000);
+  // One hemisphere's failure ends the registration, so the other's worker is not left to run on.
+  const ended = new AbortController();
   const [fsaverage, ...registered] = await Promise.all([
     loadFsaverage(),
     ...HEMISPHERES.map((hemi, h) =>
-      registerHemisphere(hemi, fitted, tools, (step) => {
-        const clock = clocks[h]!;
-        clock.done += STEPS[step]!.seconds;
-        clock.step = step + 1;
-        clock.since = performance.now();
-        report();
-      }),
+      registerHemisphere(
+        hemi,
+        fitted,
+        tools,
+        licence,
+        (step) => {
+          const clock = clocks[h]!;
+          clock.done += STEPS[step]!.seconds;
+          clock.step = step + 1;
+          clock.since = performance.now();
+          report();
+        },
+        ended.signal,
+      ),
     ),
-  ]).finally(() => clearInterval(ticking));
-  const labels = Object.fromEntries(
-    HEMISPHERES.map((hemi, h) => [
-      hemi,
-      readAtlases(fsaverage, hemi, carrySphere(registered[h]!.sphere, fitted.coarse.edges)),
-    ]),
-  ) as AtlasLayers['labels'];
+  ]).finally(() => {
+    clearInterval(ticking);
+    ended.abort();
+  });
+  const [lh, rh] = registered.map(({ sphere }, h) =>
+    readLayers(fsaverage, HEMISPHERES[h]!, sphere),
+  );
   const [left, right] = registered.map(({ check }) => check);
-  return { layers: { ...records, labels }, registration: { left: left!, right: right! } };
+  return {
+    layers: {
+      ...records,
+      labels: { lh: lh!.labels, rh: rh!.labels },
+      language: { lh: lh!.language, rh: rh!.language },
+      body: { lh: lh!.body, rh: rh!.body },
+    },
+    sulc: { lh: registered[0]!.sulc, rh: registered[1]!.sulc },
+    registration: { left: left!, right: right! },
+  };
 }

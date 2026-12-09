@@ -317,6 +317,13 @@ export function createLinks({
    */
   function switchAnatomy(id: string) {
     if (id === view.current.anatomy) return;
+    openAnatomy(id);
+  }
+
+  /** Opens the scan the reader's file was just built into: another brain, also over an earlier scan. */
+  const openScan = () => openAnatomy(SCAN_ANATOMY);
+
+  function openAnatomy(id: string) {
     link.cancel();
     const hash = encodeState({
       ...linkState(),
@@ -574,6 +581,7 @@ export function createLinks({
     linkState,
     write,
     switchAnatomy,
+    openScan,
     captureReaderState,
     applyReaderState,
     restore,

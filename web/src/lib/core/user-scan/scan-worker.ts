@@ -10,6 +10,7 @@ import {
   type ScanProgress,
 } from './scan.ts';
 import { ScanError, type ScanFailure } from './scan-error.ts';
+import type { SubjectBuffers } from './subject.ts';
 import { scanPlanes, viewBuffers, type ScanViewUpdate } from './view.ts';
 
 /** Read the reader's scan and keep it; sent first, so a file that cannot be read fails before segmenting. */
@@ -18,6 +19,8 @@ export interface ReadJob {
   /** The file's name, which the scan's statistics and their CSV carry. */
   file: string;
   scan: ArrayBuffer;
+  /** The reader's FreeSurfer licence, which TopoFit and the registration run under; null without one. */
+  licence: string | null;
 }
 
 /** Build the anatomy from mindsnap's labels and the scan kept. */
@@ -26,7 +29,15 @@ export interface BuildJob extends ScanCompanions {
   labels: ArrayBuffer;
 }
 
-export type ScanJob = ReadJob | BuildJob;
+/** Build the anatomy from a FreeSurfer subject's own files (subject.ts). */
+export interface SubjectJob extends Omit<ScanCompanions, 'segmentation' | 'segmentationSeconds'> {
+  kind: 'subject';
+  /** The folder's name, which the statistics and their CSV carry. */
+  name: string;
+  buffers: SubjectBuffers;
+}
+
+export type ScanJob = ReadJob | BuildJob | SubjectJob;
 
 /** What the worker knows once it has read the scan: the file, and whether this device fits surfaces. */
 export interface ScanRead {
@@ -40,12 +51,17 @@ export type ScanReply =
   | { kind: 'progress'; progress: ScanProgress }
   | { kind: 'view'; view: ScanViewUpdate }
   | { kind: 'fit-failed' }
-  | { kind: 'build'; files: [string, ArrayBuffer][] }
+  /** The files the scan opens on while it is registered. */
+  | { kind: 'open'; files: [string, ArrayBuffer][] }
+  /** Every file of the anatomy; null where the registration failed and the opened files stand. */
+  | { kind: 'build'; files: [string, ArrayBuffer][] | null }
   | {
       kind: 'error';
       error: string;
       file?: Pick<MapFileError, 'code' | 'params'>;
       scan?: ScanFailure;
+      /** The file a `subjectFile` failure names. */
+      scanFile?: string;
     };
 
 interface WorkerScope {
@@ -54,7 +70,7 @@ interface WorkerScope {
 }
 
 const scope = globalThis as unknown as WorkerScope;
-let read: { file: string; scan: NiftiImage; fits: boolean } | null = null;
+let read: { file: string; scan: NiftiImage; fits: boolean; licence: string | null } | null = null;
 
 const showView = (view: ScanViewUpdate) =>
   scope.postMessage({ kind: 'view', view }, viewBuffers(view));
@@ -64,37 +80,67 @@ scope.onmessage = async ({ data: job }) => {
     if (job.kind === 'read') {
       const scan = await readScan(job.scan);
       const fits = await hasWebGpu();
-      read = { file: job.file, scan, fits };
+      read = { file: job.file, scan, fits, licence: job.licence };
       scope.postMessage({ kind: 'read', input: scanInput(job.file, scan), fits }, []);
       showView({ kind: 'scan', t1: scanPlanes(scan) });
       // The fit's runtime and weights come down while the scan is segmented, on its own worker.
-      if (fits) {
+      if (fits && job.licence !== null) {
         void import('./topofit/surfaces.ts')
           .then(({ loadTopoFit }) => loadTopoFit())
           .catch(() => {});
       }
       return;
     }
+    const onProgress = (progress: ScanProgress) =>
+      scope.postMessage({ kind: 'progress', progress }, []);
+    if (job.kind === 'subject') {
+      const { kind: _, name, buffers, ...companions } = job;
+      const [{ buildSubjectFiles }, { loadFsaverage }] = await Promise.all([
+        import('./subject.ts'),
+        import('./register/register.ts'),
+      ]);
+      const files = await buildSubjectFiles(name, buffers, companions, await loadFsaverage(), {
+        onProgress,
+        onView: showView,
+      });
+      scope.postMessage({ kind: 'build', files: [...files] }, [...files.values()]);
+      return;
+    }
     if (!read) throw new Error('No scan has been read.');
-    const { appearance, domains, disorders, segmentation, atlasRecords, segmentationSeconds } = job;
+    const {
+      appearance,
+      domains,
+      disorders,
+      tables,
+      segmentation,
+      atlasRecords,
+      segmentationSeconds,
+    } = job;
     const files = await buildScanFiles(
       read.file,
       read.scan,
       job.labels,
-      { appearance, domains, disorders, segmentation, atlasRecords, segmentationSeconds },
+      { appearance, domains, disorders, tables, segmentation, atlasRecords, segmentationSeconds },
       {
-        onProgress: (progress) => scope.postMessage({ kind: 'progress', progress }, []),
+        onProgress,
         onView: showView,
         onFitFailed: () => scope.postMessage({ kind: 'fit-failed' }, []),
+        onOpen: (opened) =>
+          scope.postMessage({ kind: 'open', files: [...opened] }, [...opened.values()]),
       },
       read.fits,
+      read.licence,
     );
-    scope.postMessage({ kind: 'build', files: [...files] }, [...files.values()]);
+    scope.postMessage(
+      { kind: 'build', files: files && [...files] },
+      files ? [...files.values()] : [],
+    );
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     const file =
       error instanceof MapFileError ? { code: error.code, params: error.params } : undefined;
     const scan = error instanceof ScanError ? error.code : undefined;
-    scope.postMessage({ kind: 'error', error: message, file, scan }, []);
+    const scanFile = error instanceof ScanError ? error.file : undefined;
+    scope.postMessage({ kind: 'error', error: message, file, scan, scanFile }, []);
   }
 };

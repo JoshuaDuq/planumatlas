@@ -1,6 +1,19 @@
 // The reader's brain as an anatomy's meshes and regions, from mindsnap's labels on FreeSurfer's conformed grid.
-import type { ManifestAtlas, Region } from '../../types/index.ts';
+import type { BodyMap, LanguageNetwork, ManifestAtlas, Region } from '../../types/index.ts';
+import {
+  bodyCodes,
+  bodySummary,
+  centralStrip,
+  languageSummary,
+  midThicknessAreas,
+  network17Of,
+  networkCounts,
+  type BodyEntry,
+  type LanguageEntry,
+  type Networks17Entry,
+} from './group-maps.ts';
 import { boxOf, crop, labelBoxes, march, meshLabels, smoothDisplay, type Dims } from './mesh.ts';
+import { castSurfaces, type Occlusion } from './occlusion.ts';
 import {
   ASEG_LABELS,
   DESIKAN_LABELS,
@@ -13,9 +26,17 @@ import {
 import {
   FSAVERAGE_ATLASES,
   nearestPoints,
+  BODY_STRIP,
   type AtlasId,
   type AtlasLabels,
 } from './fsaverage/read.ts';
+import {
+  displayRange,
+  meanThickness,
+  regionThickness,
+  thicknessByte,
+  vertexThickness,
+} from './thickness.ts';
 import type { Hemisphere } from './topofit/preprocess.ts';
 import type { HemisphereSurfaces, TopoFitSurfaces } from './topofit/surfaces.ts';
 
@@ -38,7 +59,8 @@ export const MID_THICKNESS_MM = 1.25;
 
 /**
  * Shading values the cortex material reads as neutral: below the fold range, fully open, and the
- * middle of the intensity range. No sulcal depth or openness is measured on the reader's brain.
+ * middle of the intensity range. A cortex is fully open until an openness cast on its pial surfaces
+ * is written (`shadeCortex`), and carries a sulcal depth only where its surfaces carry one.
  */
 export const NEUTRAL_SHADING = { sulc: -1, openness: 1 } as const;
 
@@ -62,6 +84,20 @@ export interface ScanMesh {
   index: Uint32Array;
   /** Named per-vertex fields, as glTF custom attributes. */
   attributes?: Record<string, Float32Array>;
+  /** On a fitted cortex: a thickness byte per vertex, and a cortical region's mean and SD in mm. */
+  thickness?: { bytes: Uint8Array; region: [mean: number, sd: number] | null };
+  /** A cortex mesh: each vertex's vertex of its hemisphere's pial surface, and of a fitted white one. */
+  native?: Uint32Array;
+  /**
+   * Where fsaverage's group maps are carried: a byte per vertex of each, and the region's assigned
+   * vertices by Yeo 17-network (group-maps.ts).
+   */
+  maps?: {
+    networks17: Uint8Array;
+    language: Uint8Array;
+    body: Uint8Array;
+    counts17: [network: string, vertices: number][];
+  };
 }
 
 export interface Envelope {
@@ -88,13 +124,34 @@ export const DESIKAN: AtlasEntry = {
   annotation: 'aparc',
 };
 
-/** fsaverage's atlases on TopoFit's surfaces, and the default anatomy's entries for them. */
+/** fsaverage's atlases and group maps on a scan's surfaces, and the default anatomy's entries for them. */
 export interface AtlasLayers {
-  /** Per hemisphere, each atlas's source_label_id at every TopoFit vertex (fsaverage/read.ts). */
+  /** Per hemisphere, each atlas's source_label_id at every vertex (fsaverage/read.ts). */
   labels: Record<Hemisphere, AtlasLabels>;
+  /** Per hemisphere, the language atlas's byte at every vertex's nearest fsaverage vertex. */
+  language: Record<Hemisphere, Uint8Array>;
+  /** Per hemisphere, the body map's byte at every vertex's nearest fsaverage vertex. */
+  body: Record<Hemisphere, Uint8Array>;
   atlases: readonly AtlasEntry[];
   regions: readonly Region[];
   networks: NetworksEntry;
+  networks17: Networks17Entry;
+  languageNetwork: LanguageEntry;
+  bodyMap: BodyEntry;
+}
+
+/** What of the layers the default anatomy records, whatever the scan. */
+export type AtlasRecords = Omit<AtlasLayers, 'labels' | 'language' | 'body'>;
+
+/** fsaverage's group maps on a scan's cortex, beside the bytes its meshes carry. */
+export interface ScanMaps {
+  networks17: { entry: Networks17Entry; assigned: Record<Side, number> };
+  language: Pick<LanguageNetwork, 'hemispheres' | 'left_share'> & {
+    entry: LanguageEntry;
+    /** Each cortical voxel of the grid, and its nearest pial or white vertex's byte. */
+    ribbon: { voxels: Int32Array; values: Uint8Array };
+  };
+  body: Pick<BodyMap, 'hemispheres'> & { entry: BodyEntry };
 }
 
 /** One entry of a cut's label table (`tissue-labels.json`). */
@@ -115,14 +172,32 @@ export interface ScanAtlas {
    * label, an entry of `labels`.
    */
   ribbon?: { voxels: Int32Array; values: Uint16Array; labels: CutLabel[] };
+  /** On a fitted cortex: the atlas's source_label_id at every vertex of TopoFit's surfaces, -1 for none. */
+  vertexLabels?: Record<Side, Int16Array>;
 }
 
 export interface ScanAnatomy {
   atlases: ScanAtlas[];
   /** Present when the atlases carry `_NETWORK`. */
   networks?: NetworksEntry;
+  /** Present when the atlases are fsaverage's. */
+  maps?: ScanMaps;
   structures: ScanMesh[];
   envelopes: Envelope[];
+  /**
+   * On surfaces: the share of each hemisphere's pial area whose triangles took no cortical label of
+   * the volume, whichever atlases the surfaces then carry.
+   */
+  unparcelled?: Record<Side, number>;
+  /** On a fitted cortex: the thickness key's range, and each hemisphere's mean over its measured vertices. */
+  thickness?: {
+    display_range_mm: [number, number];
+    hemispheres: Record<Side, { mean_mm: number; vertices: number }>;
+    /** The thickness at every vertex of TopoFit's surfaces, mm; 0 where none was measured. */
+    fields: Record<Side, Float32Array>;
+  };
+  /** Where the surfaces carry FreeSurfer's sulcal depth: its lowest and highest value, and every vertex's, mm. */
+  sulc?: { range_mm: [number, number]; fields: Record<Side, Float32Array> };
 }
 
 const linear = (x: number, y: number, z: number, row: readonly number[]) =>
@@ -352,13 +427,17 @@ function insideCodes(
 }
 
 /** One hemisphere's cortex before it is split: its pial surface in world metres, read per vertex. */
-interface HemisphereCortex {
+export interface HemisphereCortex {
   pial: { positions: Float32Array; index: Uint32Array };
   white: { positions: Float32Array; index: Uint32Array };
   /** Each pial vertex's cortical code, or 0 where no cortical voxel is beside it (the medial wall). */
   parcels: Uint16Array;
   /** The scan at each pial vertex's mid-thickness. */
   t1: Float32Array;
+  /** A fitted cortex's thickness at each vertex, mm; 0 on the medial wall. */
+  thickness?: Float32Array;
+  /** Its sulcal depth at each vertex, as a share of the scan's range (`appearance.field_ranges._SULC`). */
+  sulc?: Float32Array;
 }
 
 /**
@@ -456,6 +535,8 @@ export function fittedCortex(
     white: { positions: rasToWorld(white), index: faces },
     parcels,
     t1: t1Field,
+    thickness:
+      surfaces.thickness ?? vertexThickness(white, pial).map((mm, v) => (parcels[v] ? mm : 0)),
   };
 }
 
@@ -473,13 +554,13 @@ interface Parcel {
  * its corners, or its first corner's. Parcels share their border vertices, so the border blend
  * joins them.
  */
-function splitCortex(index: Uint32Array, labelOf: ArrayLike<number>): Parcel[] {
+function splitCortex(index: Uint32Array, labelOf: ArrayLike<number>, alone?: Uint8Array): Parcel[] {
   const labels = new Int32Array(index.length / 3);
   for (let t = 0; t < labels.length; t++) {
     const [a, b, c] = [0, 1, 2].map((k) => labelOf[index[t * 3 + k]!]!);
     labels[t] = a === b || a === c ? a! : b === c ? b! : a!;
   }
-  limitJunctions(index, labels, labelOf.length);
+  limitJunctions(index, labels, labelOf.length, alone);
   const triangles = new Map<number, number[]>();
   labels.forEach((label, t) => {
     const list = triangles.get(label);
@@ -503,12 +584,16 @@ function splitCortex(index: Uint32Array, labelOf: ArrayLike<number>): Parcel[] {
     });
 }
 
-/** A parcel's mesh, its shading fields and `fields` taken from the hemisphere's vertices. */
-function parcelMesh(
+/**
+ * A parcel's mesh, its shading fields and `fields` taken from the hemisphere's vertices; `bytes`
+ * taken there too, beside the mesh.
+ */
+function parcelMesh<Bytes extends string = never>(
   cortex: HemisphereCortex,
   normals: Float32Array,
   { index, vertices }: Parcel,
   fields: Record<string, ArrayLike<number>> = {},
+  bytes = {} as Record<Bytes, Uint8Array>,
 ) {
   const count = vertices.length;
   const positions = new Float32Array(count * 3);
@@ -523,16 +608,40 @@ function parcelMesh(
     positions.set(cortex.pial.positions.subarray(vertex * 3, vertex * 3 + 3), at * 3);
     parcelNormals.set(normals.subarray(vertex * 3, vertex * 3 + 3), at * 3);
     attributes['_T1']![at] = cortex.t1[vertex]!;
+    if (cortex.sulc) attributes['_SULC']![at] = cortex.sulc[vertex]!;
     for (const [name, field] of Object.entries(fields)) attributes[name]![at] = field[vertex]!;
   });
   return {
-    mesh: { positions, normals: parcelNormals, index, attributes },
+    mesh: {
+      positions,
+      normals: parcelNormals,
+      index,
+      attributes,
+      native: vertices,
+    },
+    thickness:
+      cortex.thickness && Uint8Array.from(vertices, (v) => thicknessByte(cortex.thickness![v]!)),
+    bytes: Object.fromEntries(
+      Object.entries<Uint8Array>(bytes).map(([name, field]) => [
+        name,
+        Uint8Array.from(vertices, (v) => field[v]!),
+      ]),
+    ) as Record<Bytes, Uint8Array>,
     surface: {
       vertex_count: count,
       triangle_count: index.length / 3,
       surface_area_mm2: areaMm2(positions, index),
     },
   };
+}
+
+/** The share of a hemisphere's pial area on the triangles `splitCortex` gives no label of the volume. */
+function unparcelledShare(cortex: HemisphereCortex): number {
+  const { positions, index } = cortex.pial;
+  const none = splitCortex(index, cortex.parcels).find(({ label }) => label === 0);
+  if (!none) return 0;
+  const corners = Uint32Array.from(none.index, (local) => none.vertices[local]!);
+  return meshArea(positions, corners) / meshArea(positions, index);
 }
 
 /**
@@ -544,11 +653,14 @@ function desikanMeshes(
   normals: Float32Array,
   placed: Placed,
   side: Side,
+  alone?: Uint8Array,
 ): ScanMesh[] {
   const offset = CORTEX_OFFSET[side];
-  return splitCortex(cortex.pial.index, cortex.parcels).map((parcel) => {
-    const { mesh, surface } = parcelMesh(cortex, normals, parcel);
+  return splitCortex(cortex.pial.index, cortex.parcels, alone).map((parcel) => {
+    const { mesh, surface, thickness } = parcelMesh(cortex, normals, parcel);
     const code = parcel.label;
+    const own: number[] = [];
+    if (code) cortex.parcels.forEach((label, vertex) => label === code && own.push(vertex));
     const region: Region = code
       ? (() => {
           const { centroid_ras_mm, anchor_ras_mm } = placed.get(code)!;
@@ -559,6 +671,9 @@ function desikanMeshes(
       region,
       color: code ? DESIKAN_LABELS.get(code - offset)!.color : UNKNOWN_COLOR,
       ...mesh,
+      ...(thickness && {
+        thickness: { bytes: thickness, region: regionThickness(cortex.thickness!, own) },
+      }),
     };
   });
 }
@@ -645,7 +760,9 @@ function ribbonOf(codes: Uint16Array, surfaces: TopoFitSurfaces) {
  * anatomy's record with this brain's counts: its vertices, its Yeo network shares (from Schaefer's
  * parcel names, as brain_model/layers/networks.py), its mesh, and its place: the mean of its ribbon
  * voxels and its own voxel nearest that, or its mid-ribbon points where no voxel takes it
- * (brain_model/build.py).
+ * (brain_model/build.py). With them, fsaverage's group maps: each vertex's Yeo 17-network from its
+ * Schaefer parcel, its language byte where Desikan-Killiany labels it cortex, and its body-map code
+ * on the central strip, that cortex under Destrieux's strip labels.
  */
 function fittedAtlases(
   codes: Uint16Array,
@@ -653,7 +770,7 @@ function fittedAtlases(
   cortices: readonly HemisphereCortex[],
   normals: readonly Float32Array[],
   layers: AtlasLayers,
-): ScanAtlas[] {
+): { atlases: ScanAtlas[]; maps: ScanMaps } {
   const records = new Map(layers.regions.map((region) => [region.id, region]));
   const record = (atlas: string, side: Side, label: number) => {
     const found = records.get(`${atlas}:${side}:${label}`);
@@ -675,6 +792,35 @@ function fittedAtlases(
       networkOf(record('schaefer', side, label).source_name!),
     ),
   );
+  const networks17 = layers.networks17.networks;
+  const fields17 = SIDES.map((side) =>
+    Uint8Array.from(layers.labels[HEMI[side]].schaefer, (label) =>
+      network17Of(record('schaefer', side, label), networks17),
+    ),
+  );
+  // The medial wall, which Desikan-Killiany labels as no region, takes no value.
+  const cortical = SIDES.map((side) =>
+    Uint8Array.from(
+      layers.labels[HEMI[side]].desikan,
+      (label) => +(record('desikan', side, label).kind === 'cortex'),
+    ),
+  );
+  const language = SIDES.map((side, s) => {
+    const bytes = layers.language[HEMI[side]];
+    if (bytes.length !== cortical[s]!.length)
+      throw new Error(`The ${side} language map does not describe this surface’s vertices`);
+    return bytes.map((byte, vertex) => (cortical[s]![vertex] ? byte : 0));
+  });
+  const strip = SIDES.map((side, s) =>
+    centralStrip(
+      layers.regions,
+      side,
+      BODY_STRIP,
+      layers.labels[HEMI[side]].destrieux,
+      cortical[s]!,
+    ),
+  );
+  const body = SIDES.map((side, s) => bodyCodes(layers.body[HEMI[side]], strip[s]!));
   const entries = layers.atlases.filter(({ id }) => (FSAVERAGE_ATLASES as string[]).includes(id));
   if (entries.length !== FSAVERAGE_ATLASES.length) {
     throw new Error('The default anatomy lacks one of fsaverage’s atlases');
@@ -683,7 +829,7 @@ function fittedAtlases(
   const [nx, ny] = GRID;
   const voxelRas = (i: number) =>
     surfaceRas(i % nx, Math.floor(i / nx) % ny, Math.floor(i / (nx * ny)));
-  return entries.map((entry) => {
+  const atlases = entries.map((entry): ScanAtlas => {
     const atlas = entry.id as AtlasId;
     const ribbonLabels = Int16Array.from(
       ribbon.vertices,
@@ -701,9 +847,13 @@ function fittedAtlases(
       const { pial, white } = surfaces[HEMI[side]];
       return splitCortex(cortices[s]!.pial.index, labels).map((parcel): ScanMesh => {
         const source = record(atlas, side, parcel.label);
-        const { mesh, surface } = parcelMesh(cortices[s]!, normals[s]!, parcel, {
-          _NETWORK: networkFields[s]!,
-        });
+        const { mesh, surface, thickness, bytes } = parcelMesh(
+          cortices[s]!,
+          normals[s]!,
+          parcel,
+          { _NETWORK: networkFields[s]! },
+          { networks17: fields17[s]!, language: language[s]!, body: body[s]! },
+        );
         const own: number[] = [];
         labels.forEach((label, vertex) => label === parcel.label && own.push(vertex));
         const counts = new Uint32Array(networks.length + 1);
@@ -738,6 +888,11 @@ function fittedAtlases(
           },
           color: labelColor(source),
           ...mesh,
+          thickness: {
+            bytes: thickness!,
+            region: source.kind === 'cortex' ? regionThickness(cortices[s]!.thickness!, own) : null,
+          },
+          maps: { ...bytes, counts17: networkCounts(fields17[s]!, own, networks17) },
         };
       });
     });
@@ -770,8 +925,60 @@ function fittedAtlases(
         ),
         labels: cutLabels,
       },
+      vertexLabels: { left: layers.labels.lh[atlas], right: layers.labels.rh[atlas] },
     };
   });
+  const areas = SIDES.map((side) => {
+    const { white, pial, faces } = surfaces[HEMI[side]];
+    return midThicknessAreas(white, pial, faces);
+  });
+  const hemisphere = (s: number) => ({
+    bytes: language[s]!,
+    area: areas[s]!,
+    cortex: cortical[s]!,
+  });
+  const bodyHemisphere = (s: number, moves: Side) => ({
+    moves,
+    ...bodySummary(
+      {
+        bytes: layers.body[HEMI[SIDES[s]!]],
+        area: areas[s]!,
+        cortex: cortical[s]!,
+        strip: strip[s]!,
+      },
+      layers.bodyMap.parts,
+    ),
+  });
+  return {
+    atlases,
+    maps: {
+      networks17: {
+        entry: layers.networks17,
+        assigned: {
+          left: fields17[0]!.filter(Boolean).length,
+          right: fields17[1]!.filter(Boolean).length,
+        },
+      },
+      language: {
+        entry: layers.languageNetwork,
+        ...languageSummary(
+          { left: hemisphere(0), right: hemisphere(1) },
+          layers.languageNetwork.levels,
+        ),
+        ribbon: {
+          voxels: ribbon.voxels,
+          values: Uint8Array.from(
+            ribbon.vertices,
+            (vertex, n) => language[ribbon.sides[n]!]![vertex]!,
+          ),
+        },
+      },
+      body: {
+        entry: layers.bodyMap,
+        hemispheres: { left: bodyHemisphere(0, 'right'), right: bodyHemisphere(1, 'left') },
+      },
+    },
+  };
 }
 
 /** A record's colour: its annotation value's, grey for the unlabelled surface (-1). */
@@ -788,14 +995,41 @@ const MOST_MEETING = 3;
 const COMMON_PASSES = 8;
 
 /**
+ * Each surface's vertices that sit on a vertex of the other, by equal float bits as the border blend
+ * compares them. Two surfaces meshed from one grid hold the same points where one side's labels lie
+ * against the other's.
+ */
+function facingVertices(left: Float32Array, right: Float32Array): [Uint8Array, Uint8Array] {
+  const points = (positions: Float32Array) => {
+    const words = new Uint16Array(positions.buffer, positions.byteOffset, positions.length * 2);
+    return Array.from({ length: positions.length / 3 }, (_, v) =>
+      String.fromCharCode(...words.subarray(v * 6, v * 6 + 6)),
+    );
+  };
+  const [ofLeft, ofRight] = [points(left), points(right)];
+  const [inLeft, inRight] = [new Set(ofLeft), new Set(ofRight)];
+  return [
+    Uint8Array.from(ofLeft, (point) => +inRight.has(point)),
+    Uint8Array.from(ofRight, (point) => +inLeft.has(point)),
+  ];
+}
+
+/**
  * Relabel triangles until no vertex has more than MOST_MEETING parcels around it: at such a vertex,
  * the triangles of its least common parcels take its most common one (ties to the lower code).
+ * A vertex marked in `alone` keeps one parcel: the other hemisphere's surface holds its point too,
+ * and the blend counts the parcels of both.
  *
  * The most common parcel at one vertex can be among the least common at the next, and the two then
  * hand the triangle between them back and forth without end. Past COMMON_PASSES the vertex's lowest
  * code is kept and takes the triangles instead: a triangle's code then only falls, so the passes end.
  */
-export function limitJunctions(index: Uint32Array, labels: Int32Array, vertexCount: number): void {
+export function limitJunctions(
+  index: Uint32Array,
+  labels: Int32Array,
+  vertexCount: number,
+  alone?: Uint8Array,
+): void {
   const starts = new Int32Array(vertexCount + 1);
   for (const vertex of index) starts[vertex + 1]!++;
   for (let v = 0; v < vertexCount; v++) starts[v + 1]! += starts[v]!;
@@ -812,14 +1046,15 @@ export function limitJunctions(index: Uint32Array, labels: Int32Array, vertexCou
         const label = labels[around[i]!]!;
         counts.set(label, (counts.get(label) ?? 0) + 1);
       }
-      if (counts.size <= MOST_MEETING) continue;
+      const most = alone?.[v] ? 1 : MOST_MEETING;
+      if (counts.size <= most) continue;
       const ranked = [...counts].sort(([a, m], [b, n]) => n - m || a - b).map(([label]) => label);
       if (pass >= COMMON_PASSES) {
         const lowest = Math.min(...ranked);
         ranked.splice(ranked.indexOf(lowest), 1);
         ranked.unshift(lowest);
       }
-      const kept = new Set(ranked.slice(0, MOST_MEETING));
+      const kept = new Set(ranked.slice(0, most));
       for (let i = starts[v]!; i < starts[v + 1]!; i++) {
         const t = around[i]!;
         if (kept.has(labels[t]!)) continue;
@@ -831,45 +1066,158 @@ export function limitJunctions(index: Uint32Array, labels: Int32Array, vertexCou
   }
 }
 
+const parcelIndex = (code: number) => (code ? code % 1000 : -1);
+
+/** Both hemispheres' sulcal depth and its span, where the surfaces carry it. */
+function sulcalDepth(surfaces: TopoFitSurfaces | undefined): ScanAnatomy['sulc'] {
+  if (!surfaces?.lh.sulc && !surfaces?.rh.sulc) return undefined;
+  let low = Infinity;
+  let high = -Infinity;
+  const [left, right] = (['lh', 'rh'] as const).map((hemi) => {
+    const { sulc, white } = surfaces[hemi];
+    if (sulc?.length !== white.length / 3)
+      throw new Error(`${hemi}: the sulcal depth does not hold a value per vertex`);
+    for (const mm of sulc) {
+      if (!Number.isFinite(mm)) throw new Error(`${hemi}: the sulcal depth is not finite`);
+      low = Math.min(low, mm);
+      high = Math.max(high, mm);
+    }
+    return sulc;
+  });
+  if (!(low < high)) throw new Error('The sulcal depth does not vary');
+  return { range_mm: [low, high], fields: { left: left!, right: right! } };
+}
+
 /**
  * Every mesh and region of the reader's brain: FreeSurfer codes and the scan's bytes on the grid.
  * The cortex is TopoFit's surfaces when given, otherwise meshed from the labels; with fsaverage's
  * atlases read through its registration it carries those, otherwise Desikan from the labels.
  */
+/** Each hemisphere's cortex, left then right: on the surfaces given, or meshed from the labels. */
+export function scanCortices(
+  codes: Uint16Array,
+  t1: Uint8Array,
+  surfaces?: TopoFitSurfaces,
+): HemisphereCortex[] {
+  const voxels = GRID[0] * GRID[1] * GRID[2];
+  if (codes.length !== voxels || t1.length !== voxels) throw new Error('Expected 256³ volumes');
+  if (surfaces) return SIDES.map((side) => fittedCortex(codes, t1, surfaces[HEMI[side]], side));
+  const boxes = labelBoxes(codes, GRID);
+  return SIDES.map((side) => marchedCortex(codes, t1, boxes, side));
+}
+
+/** `cortices` are `scanCortices` of the same volumes and surfaces. */
 export function buildAnatomy(
   codes: Uint16Array,
   t1: Uint8Array,
   surfaces?: TopoFitSurfaces,
   layers?: AtlasLayers,
+  cortices = scanCortices(codes, t1, surfaces),
 ): ScanAnatomy {
-  const voxels = GRID[0] * GRID[1] * GRID[2];
-  if (codes.length !== voxels || t1.length !== voxels) throw new Error('Expected 256³ volumes');
   if (layers && !surfaces) throw new Error('fsaverage’s atlases are read on TopoFit’s surfaces');
-  const boxes = labelBoxes(codes, GRID);
+  const sulc = sulcalDepth(surfaces);
   const placed = placements(codes, GRID);
-  const cortices = SIDES.map((side) =>
-    surfaces
-      ? fittedCortex(codes, t1, surfaces[HEMI[side]], side)
-      : marchedCortex(codes, t1, boxes, side),
-  );
+  if (sulc) {
+    const [low, high] = sulc.range_mm;
+    SIDES.forEach((side, s) => {
+      cortices[s]!.sulc = sulc.fields[side].map((mm) => (mm - low) / (high - low));
+    });
+  }
   const normals = cortices.map(({ pial }) => vertexNormals(pial.positions, pial.index));
+  const facing = surfaces
+    ? []
+    : facingVertices(cortices[0]!.pial.positions, cortices[1]!.pial.positions);
+  const measured = cortices.flatMap(({ thickness }) => (thickness ? [thickness] : []));
+  const hemisphere = (thickness: Float32Array) => {
+    const vertices = thickness.keys();
+    return {
+      mean_mm: meanThickness(thickness, vertices)![0],
+      vertices: thickness.filter(Boolean).length,
+    };
+  };
   return {
     ...(surfaces && layers
-      ? {
-          atlases: fittedAtlases(codes, surfaces, cortices, normals, layers),
-          networks: layers.networks,
-        }
+      ? { ...fittedAtlases(codes, surfaces, cortices, normals, layers), networks: layers.networks }
       : {
           atlases: [
             {
               entry: DESIKAN,
               meshes: SIDES.flatMap((side, s) =>
-                desikanMeshes(cortices[s]!, normals[s]!, placed, side),
+                desikanMeshes(cortices[s]!, normals[s]!, placed, side, facing[s]),
               ),
+              // aparc's index of each vertex's code (1000 or 2000 more).
+              ...(surfaces && {
+                vertexLabels: {
+                  left: Int16Array.from(cortices[0]!.parcels, parcelIndex),
+                  right: Int16Array.from(cortices[1]!.parcels, parcelIndex),
+                },
+              }),
             },
           ],
         }),
+    ...(surfaces && {
+      unparcelled: {
+        left: unparcelledShare(cortices[0]!),
+        right: unparcelledShare(cortices[1]!),
+      },
+    }),
     structures: structureMeshes(codes, placed),
     envelopes: SIDES.flatMap((side, s) => hemisphereEnvelopes(cortices[s]!, normals[s]!, side)),
+    ...(measured.length && {
+      thickness: {
+        display_range_mm: displayRange(measured),
+        hemispheres: { left: hemisphere(measured[0]!), right: hemisphere(measured[1]!) },
+        fields: { left: measured[0]!, right: measured[1]! },
+      },
+    }),
+    ...(sulc && { sulc }),
   };
+}
+
+/**
+ * Writes the openness cast on each hemisphere's pial surface, left then right, into the cortex
+ * meshes of every atlas (occlusion.ts).
+ */
+export function shadeCortex(anatomy: ScanAnatomy, openness: readonly Float32Array[]): void {
+  SIDES.forEach((side, s) => {
+    const pial = anatomy.envelopes.find(
+      ({ hemisphere, boundary }) => hemisphere === side && boundary === 'pial',
+    )!;
+    if (openness[s]?.length !== pial.positions.length / 3)
+      throw new Error(`${side}: the openness does not hold a value per vertex`);
+    if (!openness[s].every((share) => share >= 0 && share <= 1))
+      throw new Error(`${side}: the openness is not a share`);
+  });
+  for (const { meshes } of anatomy.atlases) {
+    for (const { region, native, attributes } of meshes) {
+      const side = SIDES.indexOf(region.hemisphere as Side);
+      const shares = attributes?.['_OPENNESS'];
+      if (side < 0 || !native || !shares) throw new Error(`${region.id} is not a cortex mesh`);
+      native.forEach((vertex, at) => (shares[at] = openness[side]![vertex]!));
+    }
+  }
+}
+
+/**
+ * The anatomy with its cortex shaded. This thread builds it once the workers have started on the
+ * openness of its pial surfaces, so the two run side by side.
+ */
+export async function shadedAnatomy(
+  codes: Uint16Array,
+  t1: Uint8Array,
+  occlusion: Occlusion,
+  surfaces?: TopoFitSurfaces,
+  layers?: AtlasLayers,
+): Promise<ScanAnatomy> {
+  const cortices = scanCortices(codes, t1, surfaces);
+  const { started, openness } = castSurfaces(
+    cortices.map(({ pial }) => pial),
+    occlusion,
+  );
+  const [anatomy, shares] = await Promise.all([
+    started.then(() => buildAnatomy(codes, t1, surfaces, layers, cortices)),
+    openness,
+  ]);
+  shadeCortex(anatomy, shares);
+  return anatomy;
 }

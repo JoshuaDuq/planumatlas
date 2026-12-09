@@ -7,7 +7,7 @@ import { test } from 'vitest';
 import { modelDirectory } from '../../engine/model/test-support.ts';
 import type { Manifest } from '../../types/index.ts';
 import { anatomies, readModel } from '../catalog/test-support.ts';
-import { partitionField, partitionParents, partitionPoints } from './partition.ts';
+import { listedParents, partitionField, partitionParents, partitionPoints } from './partition.ts';
 
 // One triangle whose corners are parcels 1, 1 and 2: its three edges and its centre are added.
 const corners = [
@@ -122,4 +122,29 @@ test('a parcel vertex lies on another native surface where its parents do, and i
   const unit = partitionPoints(parents, normals, true).get(2)!;
   assert.deepEqual(Array.from(unit.slice(0, 3)), [0, 0, 1]);
   assert.deepEqual(Array.from(unit.slice(6, 9)), [Math.SQRT1_2, 0, Math.SQRT1_2].map(Math.fround));
+});
+
+test('a scan’s parcel takes each vertex from the surface vertex listed for it', () => {
+  // Whole triangles: the parcel holds vertices 2 and 0 of the surface, in its own order.
+  const parcels = new Map([
+    [7, { position: [...corners[2]!, ...corners[0]!], vertices: Uint32Array.of(2, 0) }],
+  ]);
+  const parents = listedParents(surface.pial, parcels);
+  assert.deepEqual(parents, new Map([[7, [[2], [0]]]]));
+  assert.deepEqual([...partitionField(parents, [4, NaN, 10]).get(7)!], [10, 1, 4, 1]);
+});
+
+test('a listed vertex away from its parcel’s, beyond the surface, or one too few is refused', () => {
+  const position = [...corners[2]!, ...corners[0]!];
+  const listed = (vertices: number[]) =>
+    listedParents(surface.pial, new Map([[7, { position, vertices }]]));
+  assert.throws(
+    () => listed([2, 1]),
+    /Parcel 7's vertex 1 is not where its native surface puts it/,
+  );
+  assert.throws(
+    () => listed([2, 3]),
+    /Parcel 7's vertex 1 is not where its native surface puts it/,
+  );
+  assert.throws(() => listed([2]), /Parcel 7 has 2 vertices; its native surface gives 1/);
 });

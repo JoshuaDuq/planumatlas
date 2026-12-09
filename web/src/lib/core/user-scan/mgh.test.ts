@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { test } from 'vitest';
-import { readRepoJson } from '../../../../test/repo.ts';
+import { readRepoJson, repoRoot } from '../../../../test/repo.ts';
 import { MapFileError } from '../user-map/map-file-error.ts';
 import { MAX_VOXELS, readNifti } from '../user-map/nifti.ts';
 import { isMgh, mghToNifti } from './mgh.ts';
@@ -19,10 +22,27 @@ interface Case {
   values: number[];
 }
 
-/** Small MGH volumes with the shape, grid and values nibabel reads from each, from make-mgh.py. */
-const { cases } = readRepoJson<{ nibabel: string; cases: Case[] }>(
-  'web/test/fixtures/user-scan/mgh.json',
-);
+interface Written {
+  /** A volume of the repository, by path from its root. */
+  path: string;
+  dtype: 'uint8' | 'int32';
+  shape: number[];
+  affine: number[][];
+  /** Of the values, little-endian with x fastest. */
+  sha256: string;
+  /** What the file holds after its values: FreeSurfer's scan parameters and tags. */
+  footer_bytes: number;
+}
+
+/**
+ * Small MGH volumes with the shape, grid and values nibabel reads from each, and what nibabel reads
+ * from volumes FreeSurfer wrote, from make-mgh.py.
+ */
+const { cases, freesurfer } = readRepoJson<{
+  nibabel: string;
+  cases: Case[];
+  freesurfer: Written[];
+}>('web/test/fixtures/user-scan/mgh.json');
 
 const bytes = (file: string): Uint8Array<ArrayBuffer> => {
   const read = Buffer.from(file, 'base64');
@@ -75,6 +95,38 @@ for (const wanted of cases.filter((one) => one.placed)) {
     assert.equal(data.length, wanted.values.length);
     wanted.values.forEach((target, i) => {
       assert.ok(Math.abs(data[i]! - target) <= F32 * Math.abs(target), `voxel ${i}`);
+    });
+  });
+}
+
+/** NIfTI-1's code for each type FreeSurfer wrote these volumes in, and its bytes per voxel. */
+const STORED = { uint8: [2, 1], int32: [8, 4] } as const;
+
+for (const wanted of freesurfer) {
+  test(`a volume FreeSurfer wrote reads as nibabel reads it: ${wanted.path}`, async () => {
+    const file = readFileSync(resolve(repoRoot, wanted.path));
+    const nifti = await mghToNifti(
+      file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength),
+    );
+    const [datatype, size] = STORED[wanted.dtype];
+    const voxels = wanted.shape.reduce((count, side) => count * side, 1);
+    // The scan parameters and tags after the values are read past and left out.
+    assert.ok(wanted.footer_bytes > 1000);
+    assert.equal(nifti.byteLength, 352 + voxels * size);
+    assert.equal(new DataView(nifti).getInt16(70, true), datatype);
+    assert.equal(
+      createHash('sha256').update(new Uint8Array(nifti, 352)).digest('hex'),
+      wanted.sha256,
+    );
+
+    const image = await readNifti(nifti);
+    assert.deepEqual(image.shape, wanted.shape);
+    image.voxelToWorld.flat().forEach((value, i) => {
+      const target = wanted.affine.flat()[i]!;
+      assert.ok(
+        Math.abs(value - target) <= 4 * F32 * Math.max(1, Math.abs(target)),
+        `affine ${i}: ${value} ≠ ${target}`,
+      );
     });
   });
 }

@@ -17,7 +17,12 @@
   } from '../../lib/core/coordinates/report.ts';
   import type { ShareRow, SphereShares } from '../../lib/core/coordinates/report.ts';
   import { loadJulichField } from '../../lib/core/coordinates/julich-probabilities.ts';
-  import { UNSTATED, nativeSpace, readIn } from '../../lib/core/coordinates/spaces.ts';
+  import {
+    UNSTATED,
+    nativeSpace,
+    readIn,
+    scannerSpace,
+  } from '../../lib/core/coordinates/spaces.ts';
   import { decimal, formatRas, grouped, withUnit } from '../../lib/core/format.ts';
   import { t, templateCopy } from '../../lib/core/i18n/index.ts';
   import { sharePercent } from '../../lib/core/lesion/report.ts';
@@ -29,6 +34,7 @@
   import Swatch from '../../lib/ui/Swatch.svelte';
   import { downloadText } from '../../lib/ui/download.ts';
   import SphereTracts from './SphereTracts.svelte';
+  import { coordinateWording } from '../../lib/core/coordinates/space-wording.ts';
   import ReportFailure from './ReportFailure.svelte';
   import JulichSection, { type JulichReading } from './JulichProbabilities.svelte';
 
@@ -63,11 +69,13 @@
     networksOf: (id: string) => readonly { network: string; fraction: number }[] | undefined;
   } = $props();
 
-  const copy = $derived(t(lang, 'coordinate'));
+  const copy = $derived(coordinateWording(lang, spaces));
   const lesionCopy = $derived(t(lang, 'lesion'));
   const sphere = $derived(lesion.sphere!);
   const coordinate = $derived(lesion.coordinate!);
-  const unstated = $derived(coordinate.space === UNSTATED);
+  // The reader's scan has one space, its own, so none is left unstated.
+  const own = $derived(scannerSpace(spaces) !== null);
+  const unstated = $derived(coordinate.space === UNSTATED && !own);
   const space = $derived(readIn(spaces, coordinate.space));
   const spaceLabel = $derived(unstated ? copy.unstated : space.label);
   const radius = $derived(withUnit(grouped(sphere.radius), 'mm', lang));
@@ -168,8 +176,8 @@
     const probabilities = julichReading?.status === 'ready' ? julichReading : null;
     const csv = coordinateCsv(
       [
-        ['entered_mni_mm', coordinate.entered.join(', ')],
-        ['space', coordinate.space],
+        [own ? 'entered_scanner_mm' : 'entered_mni_mm', coordinate.entered.join(', ')],
+        ['space', own ? space.id : coordinate.space],
         ['space_label', spaceLabel],
         ...(unstated ? [['read_as', space.id] as const] : []),
         ['landing_surface_ras_mm', sphere.centre.join(', ')],

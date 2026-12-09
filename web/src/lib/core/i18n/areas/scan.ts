@@ -4,14 +4,28 @@
  * Loaded with the data lists and with the scan (`loadTemplateCopy`), off the first visit (BUILD-15);
  * its name is `header.scanName`.
  */
+import { count, withUnit } from '../../format.ts';
+
+// The page's megabytes (2^20 bytes), whole.
+const megabytes = (bytes: number, unit: 'MB' | 'Mo', lang: 'en' | 'fr') =>
+  withUnit(Math.round(bytes / 1_048_576), unit, lang);
+
 export const en = {
   open: 'Open your scan…',
   // The same button once a scan is open.
   openAnother: 'Open another scan…',
   // The note under it.
-  openNote: 'A T1-weighted NIfTI or .mgz, segmented on this device. Nothing is uploaded.',
+  openNote:
+    'A T1-weighted NIfTI, .mgz or DICOM series, segmented on this device, or a FreeSurfer subject folder. Nothing is uploaded.',
   // The same button while a scan is processed: it shows the dialog again.
   processing: 'Show processing…',
+  // Under the Atlas list while the open scan is registered, then once its atlases wait.
+  atlasesFollow: 'Destrieux, HCP-MMP, Julich-Brain and Schaefer follow when the registration ends.',
+  atlasesReady: 'Destrieux, HCP-MMP, Julich-Brain and Schaefer are registered.',
+  showAtlases: 'Show atlases',
+  registrationFailed: 'The cortex could not be registered. Your scan keeps Desikan-Killiany.',
+  // Under the Atlas list after that: processes the scan's file again for its registration.
+  registerAgain: 'Try again',
   // The dialog's button while a scan is processed, and what it says once pressed.
   cancel: 'Cancel processing',
   cancelled: 'Processing cancelled.',
@@ -19,11 +33,27 @@ export const en = {
   statistics: 'Statistics…',
   // The Subject list's note under the scan once it is open.
   note: 'Gone when the page reloads. Links do not carry it.',
+  // The same note once the scan is kept.
+  keptNote: 'Kept in this browser. Links do not carry it.',
+  // Under Statistics while the scan is the subject: keeps its built anatomy across reloads.
+  keep: 'Keep in this browser',
+  keepNote: 'Saves the built anatomy, not the scan file. The scan then opens after a reload.',
+  keepReplaces: (name: string) => `Replaces the scan kept now, ${name}.`,
+  keeping: 'Saving…',
+  keepFailed: 'The browser did not save the scan.',
+  remove: 'Remove from this browser',
+  keptSize: (bytes: number) =>
+    `The built anatomy, ${megabytes(bytes, 'MB', 'en')}. The scan file is not kept.`,
+  // Beside **Remove from this browser** while another subject is open.
+  keptElsewhere: (name: string, bytes: number) =>
+    `${name} is kept in this browser, ${megabytes(bytes, 'MB', 'en')}.`,
   // Added to it where the cortex is not TopoFit's (statistics.ts `cortex`); the Statistics sheet says it too.
   cortex: {
     'no-webgpu': 'Its cortex is meshed from the labels: this browser has no WebGPU.',
+    'no-licence': 'Its cortex is meshed from the labels: no FreeSurfer licence was loaded.',
     'fit-failed':
       'Its cortex is meshed from the labels: the surface fit did not run on this device.',
+    subject: 'Its surfaces and labels are FreeSurfer’s, read from the subject folder.',
   },
   // Each stage, then how far the whole scan has run.
   stages: {
@@ -50,34 +80,94 @@ export const en = {
       'This FreeSurfer volume’s voxel type is not one a scan is read from. mri_convert -odt float saves it as 32-bit floats.',
     mghGrid:
       'This FreeSurfer volume states no orientation (its goodRASFlag is 0), so it cannot be placed.',
+    // DICOM files (core/user-scan/dicom.ts).
+    dicomNone: 'No DICOM image was found, and this is not a NIfTI or FreeSurfer volume.',
+    dicom: 'dcm2niix could not convert these DICOM files.',
+    dicomVolumes: 'This series converts to several volumes. Open one T1-weighted 3-D series.',
+    // A FreeSurfer subject folder (core/user-scan/subject.ts).
+    subjects: 'This folder holds several FreeSurfer subjects. Choose the folder of one.',
+    subjectFile: (file: string) =>
+      `This FreeSurfer subject has no ${file}. recon-all writes it before it ends.`,
+    subjectGrid:
+      'This subject’s volumes are not on FreeSurfer’s conformed grid, 256³ voxels of 1 mm. A subject run with -hires is not read.',
+    subject:
+      'This subject’s surfaces, thickness and annotations do not describe the same vertices.',
   },
   // The dialog that opens a scan and shows it being processed (features/scan/ScanDialog.svelte).
   dialog: {
     title: 'Open your scan',
     working: 'Processing your scan',
     lead: 'Planum segments a T1-weighted MRI in this browser and opens it as the subject.',
-    drop: 'Drop a file here, or',
-    dropping: 'Drop the file to open it',
+    drop: 'Drop a file or a folder here, or',
+    dropping: 'Drop the file or folder to open it',
     choose: 'Choose a file…',
-    accepts: 'One T1-weighted 3-D volume: NIfTI (.nii, .nii.gz) or FreeSurfer (.mgz, .mgh)',
-    privacy: 'Stays on this device',
+    chooseFolder: 'Choose a folder…',
+    accepts:
+      'One T1-weighted 3-D volume: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) or a DICOM series; or a FreeSurfer subject folder',
+    // DICOM files: dcm2niix lists their series, the reader chooses one, and it is converted.
+    dicom: {
+      files: (files: number) => count(files, 'file', 'en'),
+      listing: (files: number) => `Reading ${count(files, 'file', 'en')}…`,
+      choose: 'Choose the T1-weighted series',
+      meta: (files: number, columns: number, rows: number) =>
+        `${count(files, 'file', 'en')}, ${columns} × ${rows}`,
+      open: 'Open series',
+      back: 'Choose other files',
+      converting: (series: string) => `Converting ${series}…`,
+      stop: 'Cancel',
+    },
+    // Under the chooser: the lead-in, then its sentence.
+    privacy: 'Stays on this device.',
     privacyBody:
-      'The file is read and processed in this browser. Nothing is uploaded or stored. The scan is gone when the page reloads, and links do not carry it.',
+      'The scan is read and processed in this browser. It is not uploaded, and links do not carry it. It is gone when the page reloads, unless you keep it in this browser once it is open.',
+    // The two parts of a scan, each with whether it opens for this reader.
     result: 'What opens',
-    resultBody: (cortical: number, structures: number) =>
-      `${cortical} cortical regions (Desikan-Killiany) and ${structures} subcortical structures, labelled by Brainchop MindSnap, with each structure’s volume.`,
-    device: 'This browser',
+    labels: {
+      name: 'Segmentation',
+      body: (cortical: number, structures: number) =>
+        `${cortical} cortical regions (Desikan-Killiany) and ${structures} subcortical structures, labelled by Brainchop MindSnap, with each structure’s volume.`,
+    },
+    surfaces: {
+      name: 'Cortical surfaces and four more atlases',
+      body: 'TopoFit fits the white and pial surfaces, and their areas are measured. The cortex is registered to fsaverage and carries Destrieux, HCP-MMP, Julich-Brain and Schaefer.',
+    },
+    opens: {
+      always: 'Always',
+      ready: 'Ready',
+      checking: 'Checking…',
+      licence: 'Needs a FreeSurfer licence',
+      webgpu: 'Needs WebGPU',
+    },
+    // What the second part needs: WebGPU in this browser, then the reader's licence.
+    device: 'WebGPU',
     deviceBody: {
-      checking: 'Checking for WebGPU…',
-      fits: 'Has WebGPU: TopoFit fits the white and pial surfaces, and their areas are measured.',
+      checking: 'Checking this browser…',
+      fits: 'Available in this browser.',
       labels:
-        'Has no WebGPU: the cortex is meshed from the labels, and no surface area is measured.',
+        'This browser has none: the cortex is meshed from the labels, and no surface area is measured.',
+    },
+    // FreeSurfer's licence: TopoFit and the registration tools run under the reader's own.
+    licence: {
+      title: 'FreeSurfer licence',
+      none: 'TopoFit and the registration tools are FreeSurfer’s and run under your own FreeSurfer licence. Without one, the cortex is meshed from the labels and carries Desikan-Killiany alone.',
+      register: 'Get a free licence',
+      choose: 'Choose license.txt…',
+      checking: 'FreeSurfer is checking the licence…',
+      refused:
+        'FreeSurfer’s licence check did not accept this file. Choose the license.txt that FreeSurfer emailed you.',
+      unchecked: 'The licence could not be checked. Check the connection, then choose it again.',
+      loaded: 'Loaded. It is kept in this browser, and FreeSurfer’s tools read it on this device.',
+      remove: 'Remove licence',
     },
     time: 'Time',
-    timeBody: 'About a minute on a recent laptop. The first scan also downloads the models.',
+    timeBody:
+      'A few minutes on a recent laptop, most of them to register the cortex. The first scan also downloads the models and tools.',
+    // A finished recon-all folder is read as it is (core/user-scan/subject.ts).
+    subject: 'FreeSurfer subject',
+    subjectBody:
+      'A finished recon-all folder opens in seconds with its own surfaces, labels and thickness, and all five atlases. It needs no licence here and no WebGPU.',
     limits: 'Limits',
-    limitsBody:
-      'A research method, not for diagnosis. MindSnap’s labels were checked on one research scan.',
+    limitsBody: 'A research method, not for diagnosis.',
     // Above the planes: the file's name, then its grid as the Statistics sheet words it.
     file: (name: string, grid: string) => `${name} · ${grid}`,
     planes: { sagittal: 'Sagittal', coronal: 'Coronal', axial: 'Axial' },
@@ -86,9 +176,12 @@ export const en = {
     key: {
       scan: 'Your scan as read',
       labels: 'MindSnap’s labels',
+      subjectLabels: 'FreeSurfer’s labels',
       white: 'White surface',
       pial: 'Pial surface',
     },
+    // A subject folder's first step.
+    readSubject: 'Read the subject folder',
     steps: {
       reading: 'Read the file',
       segmenting: 'Segment the structures',
@@ -103,22 +196,23 @@ export const en = {
       'The surface fit stopped on this device’s graphics. The cortex is meshed from the labels instead, and no surface area is measured.',
     noWebGpu:
       'This browser has no WebGPU: the cortex is meshed from the labels, and no surface area is measured.',
+    noLicence:
+      'No FreeSurfer licence is loaded: the cortex is meshed from the labels, and no surface area is measured.',
     progress: 'Processing your scan',
     elapsed: (time: string) => `${time} elapsed`,
     continues:
       'You can close this window. Processing continues, and the scan opens when it is ready.',
+    continuesOpen:
+      'Your scan is open. Destrieux, HCP-MMP, Julich-Brain and Schaefer follow when the registration ends.',
     // Before the reason, when a file could not be opened.
     failed: (name: string) => `${name} could not be opened.`,
-    // What was dropped that is not one file, then what a scan is. `convert` follows.
-    folder: (name: string) => `${name} is a folder.`,
-    several: (count: number) => `${count} files were dropped.`,
-    oneFile: 'Open one file: a scan is a single NIfTI or FreeSurfer volume.',
-    // After the reason, for a file that is neither NIfTI nor a FreeSurfer volume.
-    convert: 'dcm2niix converts a DICOM series to NIfTI.',
   },
   // The provenance sheet's note on the subject, with its cortical atlases' short names as a list.
   provenance: (atlases: string) =>
-    `Your T1 scan, segmented in this browser: Brainchop MindSnap’s labels, checked on one research scan, colour its surfaces and cuts. Not for diagnosis. It carries ${atlases}, with FreeSurfer’s subcortical structures; the tracts are another subject’s.`,
+    `Your T1 scan, segmented in this browser: Brainchop MindSnap’s labels colour its surfaces and cuts. Not for diagnosis. It carries ${atlases}, with FreeSurfer’s subcortical structures; the tracts are another subject’s.`,
+  // The same note for a FreeSurfer subject's folder (core/user-scan/subject.ts).
+  provenanceSubject: (atlases: string) =>
+    `Your FreeSurfer subject, read in this browser: the surfaces and labels are drawn as the folder holds them. Not for diagnosis. It carries ${atlases}, with FreeSurfer’s subcortical structures; the tracts are another subject’s.`,
   // What the default brain has and the scan lacks (world.ts `complete`), in the template's place.
   deficitsElsewhere: (count: number) =>
     `${count} more ${count === 1 ? 'profile maps' : 'profiles map'} structures your scan’s segmentation does not label, and ${count === 1 ? 'is' : 'are'} on CDMD sub_013 only.`,
@@ -126,22 +220,66 @@ export const en = {
     `${count} more ${count === 1 ? 'circuit needs' : 'circuits need'} structures your scan’s segmentation does not label, and ${count === 1 ? 'is' : 'are'} on CDMD sub_013 only.`,
   tractElsewhere: (bundle: string, dataset: string) =>
     `Streamlines: ${bundle}, on ${dataset} only; your scan has none.`,
+  // Under a function's lesion checks, for those whose parcels the scan lacks (files.ts `scanDomains`).
+  checksElsewhere: (count: number) =>
+    `${count} lesion ${count === 1 ? 'check maps' : 'checks map'} regions your scan does not carry, and ${count === 1 ? 'is' : 'are'} on CDMD sub_013 only.`,
+  // Overlay and Coordinate on a scan read its own space; each entry replaces the default's (space-wording.ts).
+  space: 'This scan’s space',
+  overlay: {
+    intro:
+      'Draw a statistical map or mask made in this scan’s space on this brain. The file is read on this computer and never sent.',
+    caveat:
+      'Read where its header places it in this scan’s space, with no registration. A map in a template, or from a session not aligned to this scan, lands in the wrong place.',
+    clustersHint:
+      'As nilearn’s get_clusters_table, in this scan’s scanner millimetres. Choose a peak to place it as a coordinate and see the regions around it.',
+    caption: 'in the scan’s own space',
+    outside: 'This map does not reach the brain; check that it is in this scan’s space.',
+  },
+  coordinate: {
+    field: 'Scanner coordinate, mm',
+    note: 'Scanner millimetres of this scan, as a NIfTI header or FreeSurfer’s scanner RAS gives them. Not MNI.',
+    outside: 'This coordinate lies beyond the brain, so it is not placed.',
+    reportTitle: 'Coordinate',
+    entered: (point: string) => `${point} in this scan’s space`,
+    caveat: 'A point of this scan’s own space, placed with no registration.',
+  },
 };
 
 export const fr: typeof en = {
   open: 'Ouvrir votre IRM…',
   openAnother: 'Ouvrir une autre IRM…',
   openNote:
-    'Une IRM pondérée en T1, en NIfTI ou en .mgz, segmentée sur cet appareil. Rien n’est envoyé.',
+    'Une IRM pondérée en T1, en NIfTI, en .mgz ou en série DICOM, segmentée sur cet appareil, ou un dossier de sujet FreeSurfer. Rien n’est envoyé.',
   processing: 'Afficher le traitement…',
+  atlasesFollow: 'Destrieux, HCP-MMP, Julich-Brain et Schaefer suivent à la fin du recalage.',
+  atlasesReady: 'Destrieux, HCP-MMP, Julich-Brain et Schaefer sont recalés.',
+  showAtlases: 'Afficher les atlas',
+  registrationFailed: 'Le cortex n’a pas pu être recalé. Votre IRM garde Desikan-Killiany.',
+  registerAgain: 'Réessayer',
   cancel: 'Annuler le traitement',
   cancelled: 'Traitement annulé.',
   statistics: 'Statistiques…',
   note: 'Disparaît au rechargement de la page. Les liens ne la portent pas.',
+  keptNote: 'Conservée dans ce navigateur. Les liens ne la portent pas.',
+  keep: 'Conserver dans ce navigateur',
+  keepNote:
+    'Enregistre l’anatomie construite, pas le fichier de l’IRM. L’IRM s’ouvre ensuite après un rechargement.',
+  keepReplaces: (name: string) => `Remplace l’IRM conservée actuellement, ${name}.`,
+  keeping: 'Enregistrement…',
+  keepFailed: 'Le navigateur n’a pas enregistré l’IRM.',
+  remove: 'Retirer de ce navigateur',
+  keptSize: (bytes: number) =>
+    `L’anatomie construite, ${megabytes(bytes, 'Mo', 'fr')}. Le fichier de l’IRM n’est pas conservé.`,
+  keptElsewhere: (name: string, bytes: number) =>
+    `L’IRM ${name} est conservée dans ce navigateur, ${megabytes(bytes, 'Mo', 'fr')}.`,
   cortex: {
     'no-webgpu': 'Son cortex est maillé à partir des étiquettes : ce navigateur n’a pas WebGPU.',
+    'no-licence':
+      'Son cortex est maillé à partir des étiquettes : aucune licence FreeSurfer n’était chargée.',
     'fit-failed':
       'Son cortex est maillé à partir des étiquettes : l’ajustement des surfaces n’a pas pu s’exécuter sur cet appareil.',
+    subject:
+      'Ses surfaces et ses étiquettes sont celles de FreeSurfer, lues dans le dossier du sujet.',
   },
   stages: {
     reading: 'Lecture de l’IRM…',
@@ -167,43 +305,99 @@ export const fr: typeof en = {
       'Le type de voxel de ce volume FreeSurfer n’est pas de ceux dont une IRM est lue. mri_convert -odt float l’enregistre en flottants 32 bits.',
     mghGrid:
       'Ce volume FreeSurfer n’indique aucune orientation (son goodRASFlag vaut 0) : il ne peut pas être placé.',
+    dicomNone: 'Aucune image DICOM n’a été trouvée, et ce n’est pas un volume NIfTI ou FreeSurfer.',
+    dicom: 'dcm2niix n’a pas pu convertir ces fichiers DICOM.',
+    dicomVolumes:
+      'Cette série se convertit en plusieurs volumes. Ouvrez une seule série 3D pondérée en T1.',
+    subjects: 'Ce dossier contient plusieurs sujets FreeSurfer. Choisissez le dossier d’un seul.',
+    subjectFile: (file: string) =>
+      `Ce sujet FreeSurfer n’a pas de ${file}. recon-all l’écrit avant de se terminer.`,
+    subjectGrid:
+      'Les volumes de ce sujet ne sont pas sur la grille conformée de FreeSurfer, 256³ voxels de 1 mm. Un sujet traité avec -hires n’est pas lu.',
+    subject:
+      'Les surfaces, l’épaisseur et les annotations de ce sujet ne décrivent pas les mêmes sommets.',
   },
   dialog: {
     title: 'Ouvrir votre IRM',
     working: 'Traitement de votre IRM',
     lead: 'Planum segmente une IRM pondérée en T1 dans ce navigateur et l’ouvre comme sujet.',
-    drop: 'Déposez un fichier ici, ou',
-    dropping: 'Déposez le fichier pour l’ouvrir',
+    drop: 'Déposez un fichier ou un dossier ici, ou',
+    dropping: 'Déposez le fichier ou le dossier pour l’ouvrir',
     choose: 'Choisir un fichier…',
-    accepts: 'Un volume 3D pondéré en T1 : NIfTI (.nii, .nii.gz) ou FreeSurfer (.mgz, .mgh)',
-    privacy: 'Reste sur cet appareil',
+    chooseFolder: 'Choisir un dossier…',
+    accepts:
+      'Un volume 3D pondéré en T1 : NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) ou une série DICOM ; ou un dossier de sujet FreeSurfer',
+    dicom: {
+      files: (files: number) => count(files, 'file', 'fr'),
+      listing: (files: number) => `Lecture de ${count(files, 'file', 'fr')}…`,
+      choose: 'Choisissez la série pondérée en T1',
+      meta: (files: number, columns: number, rows: number) =>
+        `${count(files, 'file', 'fr')}, ${columns} × ${rows}`,
+      open: 'Ouvrir la série',
+      back: 'Choisir d’autres fichiers',
+      converting: (series: string) => `Conversion de ${series}…`,
+      stop: 'Annuler',
+    },
+    privacy: 'Reste sur cet appareil.',
     privacyBody:
-      'Le fichier est lu et traité dans ce navigateur. Rien n’est envoyé ni conservé. L’IRM disparaît au rechargement de la page, et les liens ne la portent pas.',
+      'L’IRM est lue et traitée dans ce navigateur. Elle n’est pas envoyée, et les liens ne la portent pas. Elle disparaît au rechargement de la page, sauf si vous la conservez dans ce navigateur une fois ouverte.',
     result: 'Ce qui s’ouvre',
-    resultBody: (cortical: number, structures: number) =>
-      `${cortical} régions corticales (Desikan-Killiany) et ${structures} structures sous-corticales, étiquetées par Brainchop MindSnap, avec le volume de chaque structure.`,
-    device: 'Ce navigateur',
+    labels: {
+      name: 'Segmentation',
+      body: (cortical: number, structures: number) =>
+        `${cortical} régions corticales (Desikan-Killiany) et ${structures} structures sous-corticales, étiquetées par Brainchop MindSnap, avec le volume de chaque structure.`,
+    },
+    surfaces: {
+      name: 'Surfaces corticales et quatre autres atlas',
+      body: 'TopoFit ajuste les surfaces blanche et piale, et leurs aires sont mesurées. Le cortex est recalé sur fsaverage et porte Destrieux, HCP-MMP, Julich-Brain et Schaefer.',
+    },
+    opens: {
+      always: 'Toujours',
+      ready: 'Prêt',
+      checking: 'Vérification…',
+      licence: 'Demande une licence FreeSurfer',
+      webgpu: 'Demande WebGPU',
+    },
+    device: 'WebGPU',
     deviceBody: {
-      checking: 'Recherche de WebGPU…',
-      fits: 'A WebGPU : TopoFit ajuste les surfaces blanche et piale, et leurs aires sont mesurées.',
+      checking: 'Vérification de ce navigateur…',
+      fits: 'Disponible dans ce navigateur.',
       labels:
-        'N’a pas WebGPU : le cortex est maillé à partir des étiquettes, et aucune aire de surface n’est mesurée.',
+        'Ce navigateur n’en a pas : le cortex est maillé à partir des étiquettes, et aucune aire de surface n’est mesurée.',
+    },
+    licence: {
+      title: 'Licence FreeSurfer',
+      none: 'TopoFit et les outils de recalage sont ceux de FreeSurfer et s’exécutent sous votre propre licence FreeSurfer. Sans licence, le cortex est maillé à partir des étiquettes et ne porte que Desikan-Killiany.',
+      register: 'Obtenir une licence gratuite',
+      choose: 'Choisir license.txt…',
+      checking: 'FreeSurfer vérifie la licence…',
+      refused:
+        'La vérification de licence de FreeSurfer n’a pas accepté ce fichier. Choisissez le license.txt que FreeSurfer vous a envoyé par courriel.',
+      unchecked:
+        'La licence n’a pas pu être vérifiée. Vérifiez la connexion, puis choisissez-la de nouveau.',
+      loaded:
+        'Chargée. Elle est conservée dans ce navigateur, et les outils de FreeSurfer la lisent sur cet appareil.',
+      remove: 'Retirer la licence',
     },
     time: 'Durée',
     timeBody:
-      'Environ une minute sur un portable récent. La première IRM télécharge aussi les modèles.',
+      'Quelques minutes sur un portable récent, surtout pour recaler le cortex. La première IRM télécharge aussi les modèles et les outils.',
+    subject: 'Sujet FreeSurfer',
+    subjectBody:
+      'Un dossier recon-all terminé s’ouvre en quelques secondes avec ses propres surfaces, étiquettes et épaisseur, et les cinq atlas. Il ne demande ni licence ici ni WebGPU.',
     limits: 'Limites',
-    limitsBody:
-      'Une méthode de recherche, pas pour le diagnostic. Les étiquettes de MindSnap ont été vérifiées sur une seule IRM de recherche.',
+    limitsBody: 'Une méthode de recherche, pas pour le diagnostic.',
     file: (name: string, grid: string) => `${name} · ${grid}`,
     planes: { sagittal: 'Sagittal', coronal: 'Coronal', axial: 'Axial' },
     view: 'Trois plans de votre IRM',
     key: {
       scan: 'Votre IRM telle que lue',
       labels: 'Étiquettes de MindSnap',
+      subjectLabels: 'Étiquettes de FreeSurfer',
       white: 'Surface blanche',
       pial: 'Surface piale',
     },
+    readSubject: 'Lire le dossier du sujet',
     steps: {
       reading: 'Lire le fichier',
       segmenting: 'Segmenter les structures',
@@ -217,22 +411,46 @@ export const fr: typeof en = {
       'L’ajustement des surfaces s’est arrêté sur la carte graphique de cet appareil. Le cortex est maillé à partir des étiquettes, et aucune aire de surface n’est mesurée.',
     noWebGpu:
       'Ce navigateur n’a pas WebGPU : le cortex est maillé à partir des étiquettes, et aucune aire de surface n’est mesurée.',
+    noLicence:
+      'Aucune licence FreeSurfer n’est chargée : le cortex est maillé à partir des étiquettes, et aucune aire de surface n’est mesurée.',
     progress: 'Traitement de votre IRM',
     elapsed: (time: string) => `Temps écoulé : ${time}`,
     continues:
       'Vous pouvez fermer cette fenêtre. Le traitement continue, et l’IRM s’ouvre dès qu’elle est prête.',
+    continuesOpen:
+      'Votre IRM est ouverte. Destrieux, HCP-MMP, Julich-Brain et Schaefer suivent à la fin du recalage.',
     failed: (name: string) => `${name} n’a pas pu être ouvert.`,
-    folder: (name: string) => `${name} est un dossier.`,
-    several: (count: number) => `${count} fichiers ont été déposés.`,
-    oneFile: 'Ouvrez un seul fichier : une IRM est un unique volume NIfTI ou FreeSurfer.',
-    convert: 'dcm2niix convertit une série DICOM en NIfTI.',
   },
   provenance: (atlases: string) =>
-    `Votre IRM T1, segmentée dans ce navigateur : les étiquettes de Brainchop MindSnap, vérifiées sur une seule IRM de recherche, colorent ses surfaces et ses coupes. Pas pour le diagnostic. Elle porte ${atlases}, avec les structures sous-corticales de FreeSurfer ; les faisceaux sont ceux d’un autre sujet.`,
+    `Votre IRM T1, segmentée dans ce navigateur : les étiquettes de Brainchop MindSnap colorent ses surfaces et ses coupes. Pas pour le diagnostic. Elle porte ${atlases}, avec les structures sous-corticales de FreeSurfer ; les faisceaux sont ceux d’un autre sujet.`,
+  provenanceSubject: (atlases: string) =>
+    `Votre sujet FreeSurfer, lu dans ce navigateur : les surfaces et les étiquettes sont dessinées telles que le dossier les contient. Pas pour le diagnostic. Il porte ${atlases}, avec les structures sous-corticales de FreeSurfer ; les faisceaux sont ceux d’un autre sujet.`,
   deficitsElsewhere: (count: number) =>
-    `${count} autres ${count > 1 ? 'profils cartographient' : 'profil cartographie'} des structures que la segmentation de votre IRM n’étiquette pas, et ne ${count > 1 ? 'sont' : 'est'} que sur CDMD sub_013.`,
+    `${count} ${count > 1 ? 'autres profils cartographient' : 'autre profil cartographie'} des structures que la segmentation de votre IRM n’étiquette pas, et ${count > 1 ? 'ne sont' : 'n’est'} que sur CDMD sub_013.`,
   circuitsElsewhere: (count: number) =>
-    `${count} autres ${count > 1 ? 'parcours demandent' : 'parcours demande'} des structures que la segmentation de votre IRM n’étiquette pas, et ne ${count > 1 ? 'sont' : 'est'} que sur CDMD sub_013.`,
+    `${count} ${count > 1 ? 'autres parcours demandent' : 'autre parcours demande'} des structures que la segmentation de votre IRM n’étiquette pas, et ${count > 1 ? 'ne sont' : 'n’est'} que sur CDMD sub_013.`,
   tractElsewhere: (bundle: string, dataset: string) =>
     `Trajectoires : ${bundle}, sur ${dataset} seulement ; votre IRM n’en a pas.`,
+  checksElsewhere: (count: number) =>
+    `${count} ${count > 1 ? 'vérifications lésionnelles cartographient' : 'vérification lésionnelle cartographie'} des régions que votre IRM ne porte pas, et ${count > 1 ? 'ne sont' : 'n’est'} que sur CDMD sub_013.`,
+  space: 'Espace de cette IRM',
+  overlay: {
+    intro:
+      'Dessinez sur ce cerveau une carte statistique ou un masque fait dans l’espace de cette IRM. Le fichier est lu sur cet ordinateur et n’est jamais envoyé.',
+    caveat:
+      'Lue là où son en-tête la place dans l’espace de cette IRM, sans recalage. Une carte dans un gabarit, ou d’une séance non alignée sur cette IRM, tombe au mauvais endroit.',
+    clustersHint:
+      'Comme get_clusters_table de nilearn, en millimètres du scanner de cette IRM. Choisissez un pic pour le placer comme coordonnée et voir les régions qui l’entourent.',
+    caption: 'dans l’espace de l’IRM',
+    outside:
+      'Cette carte n’atteint pas le cerveau ; vérifiez qu’elle est dans l’espace de cette IRM.',
+  },
+  coordinate: {
+    field: 'Coordonnée du scanner, mm',
+    note: 'Millimètres du scanner de cette IRM, tels qu’un en-tête NIfTI ou le « scanner RAS » de FreeSurfer les donne. Pas MNI.',
+    outside: 'Cette coordonnée se trouve hors du cerveau ; elle n’est pas placée.',
+    reportTitle: 'Coordonnée',
+    entered: (point: string) => `${point} dans l’espace de cette IRM`,
+    caveat: 'Un point de l’espace de cette IRM, placé sans recalage.',
+  },
 };

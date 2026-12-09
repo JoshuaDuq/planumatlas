@@ -1,0 +1,752 @@
+import { readFile } from 'node:fs/promises';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { readManifest } from '../../engine/model/test-support.ts';
+import { GRID } from './anatomy.ts';
+import { colourTable, writeAnnotation, writeVertexValues } from './annotation.ts';
+import { readAnnotation } from './annotation-test-support.ts';
+import { EXPORT_STATISTICS, scanExport } from './export.ts';
+import { companions, glbField, icosphere, readJson, syntheticScan } from './files-test-support.ts';
+import { FSAVERAGE_ATLASES, readLayers, type Fsaverage } from './fsaverage/read.ts';
+import { readGlb } from './glb.ts';
+import { stubOcclusionWorkers } from './occlusion-test-support.ts';
+import { writeSurface } from './register/surface-file.ts';
+import type { ScanCompanions } from './scan.ts';
+import { ScanError } from './scan-error.ts';
+import {
+  vertexLabelsFile,
+  VERTEX_SULC_FILE,
+  VERTEX_THICKNESS_FILE,
+  type ScanStatistics,
+} from './statistics.ts';
+import {
+  annotationLabels,
+  buildSubjectFiles,
+  readSubjectFiles,
+  subjectBuffers,
+  subjectCodes,
+  subjectFolder,
+  type SubjectBuffers,
+} from './subject.ts';
+import type { Hemisphere } from './topofit/preprocess.ts';
+import type { ScanViewUpdate } from './view.ts';
+import { readZip } from './zip-test-support.ts';
+import type { BodyMap, LanguageNetwork, Networks17, Region } from '../../types/index.ts';
+
+const SIDE = { lh: 'left', rh: 'right' } as const;
+const HEMISPHERES = Object.keys(SIDE) as Hemisphere[];
+/** The folder's sulcal depth at a vertex of height z on the unit sphere, 1 mm lower on the right. */
+const sulcAt = (hemi: Hemisphere, z: number) => 6 * z - (hemi === 'rh' ? 1 : 0);
+
+/** A file as a chosen folder gives it: its path from the folder's parent. */
+function placed(path: string, bytes: BlobPart = ''): File {
+  const file = new File([bytes], path.slice(path.lastIndexOf('/') + 1));
+  Object.defineProperty(file, 'webkitRelativePath', { value: path });
+  return file;
+}
+
+/** An uncompressed MGH volume of `size` mm voxels in LIA order, its centre at (3, −4, 5) mm. */
+function mgh(values: Uint16Array | Uint8Array, shape: readonly number[] = GRID, size = 1) {
+  const short = values instanceof Uint16Array;
+  const out = new Uint8Array(284 + values.length * (short ? 2 : 1));
+  const view = new DataView(out.buffer);
+  // Version, shape, frames, voxel type (MRI_SHORT or MRI_UCHAR), degrees of freedom.
+  [1, ...shape, 1, short ? 4 : 0, 0].forEach((value, n) => view.setInt32(4 * n, value));
+  view.setInt16(28, 1);
+  [size, size, size, -1, 0, 0, 0, 0, -1, 0, 1, 0, 3, -4, 5].forEach((value, n) =>
+    view.setFloat32(30 + 4 * n, value),
+  );
+  if (short) values.forEach((value, n) => view.setInt16(284 + 2 * n, value));
+  else out.set(values, 284);
+  return out.buffer;
+}
+
+const FILES = [
+  'mri/aparc+aseg.mgz',
+  'mri/orig.mgz',
+  ...HEMISPHERES.flatMap((hemi) => [
+    `surf/${hemi}.white`,
+    `surf/${hemi}.pial`,
+    `surf/${hemi}.sphere.reg`,
+    `surf/${hemi}.thickness`,
+    `surf/${hemi}.sulc`,
+    `label/${hemi}.aparc.annot`,
+    `label/${hemi}.aparc.a2009s.annot`,
+  ]),
+];
+
+describe('a FreeSurfer subject among the files of a folder', () => {
+  it('is the folder that holds surf/lh.white, with its files by their path in it', () => {
+    const files = [
+      placed('study/notes.txt'),
+      placed('study/bert/surf/lh.white'),
+      placed('study/bert/mri/orig.mgz'),
+      placed('study/bert/mri/orig/001.mgz'),
+    ];
+    const subject = subjectFolder(files)!;
+    expect(subject.name).toBe('bert');
+    expect([...subject.files.keys()]).toEqual([
+      'surf/lh.white',
+      'mri/orig.mgz',
+      'mri/orig/001.mgz',
+    ]);
+    expect(subject.files.get('mri/orig.mgz')).toBe(files[2]);
+    // The folder itself, chosen or dropped.
+    expect(subjectFolder([placed('bert/surf/lh.white')])!.name).toBe('bert');
+  });
+
+  it('is none among DICOM files, or files that only end like the mark', () => {
+    expect(
+      subjectFolder([placed('session/t1/0001.dcm'), placed('session/t1/0002.dcm')]),
+    ).toBeNull();
+    expect(
+      subjectFolder([placed('bert/oldsurf/lh.white'), placed('bert/surf/lh.white.H')]),
+    ).toBeNull();
+  });
+
+  it('refuses a folder of several subjects', () => {
+    const several = [placed('subjects/bert/surf/lh.white'), placed('subjects/ernie/surf/lh.white')];
+    expect(() => subjectFolder(several)).toThrow(
+      expect.objectContaining({ name: 'ScanError', code: 'subjects' }),
+    );
+  });
+
+  it('leaves fsaverage out where the folder holds one subject beside it', () => {
+    // A SUBJECTS_DIR, or the folder fMRIPrep writes, holds a copy of fsaverage beside the subject.
+    const beside = [
+      placed('freesurfer/fsaverage/surf/lh.white'),
+      placed('freesurfer/fsaverage6/surf/lh.white'),
+      placed('freesurfer/sub-01/surf/lh.white'),
+      placed('freesurfer/sub-01/mri/orig.mgz'),
+    ];
+    const subject = subjectFolder(beside)!;
+    expect(subject.name).toBe('sub-01');
+    expect([...subject.files.keys()]).toEqual(['surf/lh.white', 'mri/orig.mgz']);
+    // fsaverage alone is a subject's folder like another, and two subjects beside it are still two.
+    expect(subjectFolder([placed('fsaverage/surf/lh.white')])!.name).toBe('fsaverage');
+    expect(() => subjectFolder([...beside, placed('freesurfer/sub-02/surf/lh.white')])).toThrow(
+      expect.objectContaining({ code: 'subjects' }),
+    );
+  });
+
+  it('reads each file the anatomy is made from, and names the first one missing', async () => {
+    const all = FILES.map((path) => placed(`bert/${path}`, path));
+    const text = (buffer: ArrayBuffer) => new TextDecoder().decode(buffer);
+    const read = await readSubjectFiles(subjectFolder(all)!);
+    expect(text(read.labels)).toBe('mri/aparc+aseg.mgz');
+    expect(text(read.t1)).toBe('mri/orig.mgz');
+    expect(
+      Object.fromEntries(Object.entries(read.hemispheres.rh).map(([k, v]) => [k, text(v)])),
+    ).toEqual({
+      white: 'surf/rh.white',
+      pial: 'surf/rh.pial',
+      sphere: 'surf/rh.sphere.reg',
+      thickness: 'surf/rh.thickness',
+      sulc: 'surf/rh.sulc',
+      desikan: 'label/rh.aparc.annot',
+      destrieux: 'label/rh.aparc.a2009s.annot',
+    });
+    expect(subjectBuffers(read)).toHaveLength(16);
+    expect(read.desikanMapped).toBe(false);
+    for (const missing of [
+      'mri/aparc+aseg.mgz',
+      'surf/rh.sphere.reg',
+      'label/lh.aparc.a2009s.annot',
+    ]) {
+      const without = subjectFolder(
+        all.filter((file) => file.webkitRelativePath !== `bert/${missing}`),
+      )!;
+      await expect(readSubjectFiles(without), missing).rejects.toMatchObject({
+        name: 'ScanError',
+        code: 'subjectFile',
+        file: missing,
+      });
+    }
+  });
+
+  it('reads a folder FastSurfer wrote without --fsaparc: no Destrieux annotation, and a Desikan-Killiany one mapped from its DKT labels', async () => {
+    const own = FILES.filter((path) => !path.endsWith('.aparc.a2009s.annot'));
+    const mapped = HEMISPHERES.map((hemi) => `label/${hemi}.aparc.DKTatlas.mapped.annot`);
+    // FastSurfer links aparc.annot to its mapped annotation, and a folder is read through its links.
+    const bytes = (path: string) => (path.endsWith('.annot') ? `DKT ${path.slice(6, 8)}` : path);
+    const fast = [...own, ...mapped].map((path) => placed(`sub-01/${path}`, bytes(path)));
+    const read = await readSubjectFiles(subjectFolder(fast)!);
+    expect(read.desikanMapped).toBe(true);
+    expect(Object.keys(read.hemispheres.lh)).toEqual([
+      'white',
+      'pial',
+      'sphere',
+      'thickness',
+      'sulc',
+      'desikan',
+    ]);
+    expect(subjectBuffers(read)).toHaveLength(14);
+
+    // With --fsaparc the folder holds FreeSurfer's own annotation beside the mapped one.
+    const both = fast.map((file) =>
+      file.name === 'rh.aparc.annot' ? placed('sub-01/label/rh.aparc.annot', 'recon-all’s') : file,
+    );
+    expect((await readSubjectFiles(subjectFolder(both)!)).desikanMapped).toBe(false);
+    expect(
+      (await readSubjectFiles(subjectFolder(FILES.map((f) => placed(`bert/${f}`, f)))!))
+        .desikanMapped,
+    ).toBe(false);
+  });
+
+  it('reads FastSurfer’s mapped files where its links to them were not followed', async () => {
+    const unlinked = [
+      ...FILES.filter((path) => !/aparc/.test(path)),
+      'mri/aparc.DKTatlas+aseg.mapped.mgz',
+      ...HEMISPHERES.map((hemi) => `label/${hemi}.aparc.DKTatlas.mapped.annot`),
+    ].map((path) => placed(`sub-01/${path}`, path));
+    const read = await readSubjectFiles(subjectFolder(unlinked)!);
+    const text = (buffer: ArrayBuffer) => new TextDecoder().decode(buffer);
+    expect(text(read.labels)).toBe('mri/aparc.DKTatlas+aseg.mapped.mgz');
+    expect(text(read.hemispheres.rh.desikan)).toBe('label/rh.aparc.DKTatlas.mapped.annot');
+    expect(read.desikanMapped).toBe(true);
+  });
+
+  it('reads the pial surface FreeSurfer 7 links to, where the link was not followed', async () => {
+    const linked = [
+      ...FILES.filter((path) => path !== 'surf/lh.pial').map((path) =>
+        placed(`bert/${path}`, path),
+      ),
+      placed('bert/surf/lh.pial.T1', 'the linked surface'),
+    ];
+    const read = await readSubjectFiles(subjectFolder(linked)!);
+    expect(new TextDecoder().decode(read.hemispheres.lh.pial)).toBe('the linked surface');
+    // recon-all -T2pial and -FLAIRpial link the pial surface to the refined one, and keep pial.T1.
+    for (const refined of ['T2', 'FLAIR']) {
+      const withRefined = [
+        ...linked,
+        placed(`bert/surf/lh.pial.${refined}`, `refined on ${refined}`),
+      ];
+      const read = await readSubjectFiles(subjectFolder(withRefined)!);
+      expect(new TextDecoder().decode(read.hemispheres.lh.pial)).toBe(`refined on ${refined}`);
+    }
+    // The file itself is read where both are there.
+    const both = [...linked, placed('bert/surf/lh.pial', 'the surface')];
+    const own = await readSubjectFiles(subjectFolder(both)!);
+    expect(new TextDecoder().decode(own.hemispheres.lh.pial)).toBe('the surface');
+  });
+});
+
+describe('a subject’s labels', () => {
+  it('keeps the codes the anatomy draws or reads, and no other', () => {
+    // Thalamus, white matter, CSF, a parcel of each side; hypointensities, choroid plexus, the
+    // unknown cortex and the callosal "parcel" are not drawn.
+    const codes = Float32Array.of(0, 10, 2, 41, 24, 1028, 2035, 251, 77, 31, 63, 1000, 2004, 85);
+    expect([...subjectCodes(codes)]).toEqual([0, 10, 2, 41, 24, 1028, 2035, 251, 0, 0, 0, 0, 0, 0]);
+  });
+
+  it('reads an annotation as the default anatomy’s labels, the medial wall as none', () => {
+    const table = colourTable('desikan', 'lh');
+    const regions = [
+      { atlas: 'desikan', hemisphere: 'left', source_name: 'superiorfrontal', source_label_id: 28 },
+      { atlas: 'desikan', hemisphere: 'left', source_name: 'Unknown', source_label_id: -1 },
+      // Another side's and another atlas's regions of the same name are not this annotation's.
+      { atlas: 'desikan', hemisphere: 'right', source_name: 'cuneus', source_label_id: 99 },
+      { atlas: 'destrieux', hemisphere: 'left', source_name: 'cuneus', source_label_id: 98 },
+      { atlas: 'desikan', hemisphere: 'left', source_name: 'cuneus', source_label_id: 5 },
+    ] as Region[];
+    // superiorfrontal, no value, "unknown", "corpuscallosum", cuneus.
+    const bytes = writeAnnotation(Int16Array.of(28, -1, 0, 4, 5), table);
+    expect([...annotationLabels(bytes, 'desikan', 'lh', regions)]).toEqual([28, -1, -1, -1, 5]);
+  });
+
+  it('refuses an annotation of another atlas', () => {
+    const other = writeAnnotation(Int16Array.of(1), colourTable('destrieux', 'lh'));
+    expect(() => annotationLabels(other, 'desikan', 'lh', [])).toThrow(
+      'G_and_S_frontomargin is no entry of fsaverage’s desikan table',
+    );
+  });
+});
+
+describe('the anatomy of a subject', () => {
+  const NAME = 'bert';
+  let buffers: SubjectBuffers;
+  let given: Omit<ScanCompanions, 'segmentation' | 'segmentationSeconds'>;
+  let fsaverage: Fsaverage;
+  let files: Map<string, ArrayBuffer>;
+  const views: ScanViewUpdate['kind'][] = [];
+  const stages: string[] = [];
+  const { vertices, faces } = icosphere(3);
+  const medial = (hemi: Hemisphere, x: number) => (hemi === 'lh' ? x : -x) > 0.8;
+  let destrieux: Record<Hemisphere, { front: number; back: number }>;
+  const json = <T>(file: string) => JSON.parse(new TextDecoder().decode(files.get(file))) as T;
+  /** What the stand-in workers answer at a vertex, world metres: higher up is more open, the right more than the left. */
+  const opennessAt = (x: number, y: number) => Math.fround(0.4 + 5 * y + (x > 0 ? 0.2 : 0));
+  let casts: ReturnType<typeof stubOcclusionWorkers>;
+  const cast: Parameters<typeof stubOcclusionWorkers>[0] = ({ surfaces, first, stride }) => ({
+    openness: surfaces.map(({ positions }) => {
+      const openness: number[] = [];
+      for (let v = first; v < positions.length / 3; v += stride)
+        openness.push(opennessAt(positions[v * 3]!, positions[v * 3 + 1]!));
+      return Float32Array.from(openness);
+    }),
+  });
+  const listener = {
+    onView: (update: ScanViewUpdate) => void views.push(update.kind),
+    onProgress: ({ stage }: { stage: string }) => void stages.push(stage),
+  };
+
+  beforeAll(async () => {
+    const { codes, t1 } = syntheticScan();
+    // White-matter hypointensities inside the left white matter, which the anatomy does not draw.
+    codes[168 + GRID[0] * (128 + GRID[1] * 140)] = 77;
+    const manifest = await readManifest('cdmd');
+    destrieux = {} as typeof destrieux;
+    const hemisphere = (hemi: Hemisphere) => {
+      const centre = hemi === 'lh' ? -40 : 40;
+      const shell = (radius: number) =>
+        Float32Array.from(
+          vertices.flatMap(([x, y, z]) => [centre + radius * x!, radius * y!, radius * z!]),
+        );
+      const cortex = manifest.regions.filter(
+        (r) => r.atlas === 'destrieux' && r.hemisphere === SIDE[hemi] && r.kind === 'cortex',
+      );
+      // The folder's own Destrieux labels all its cortex as the central strip's two gyri.
+      const gyrus = (name: string) => cortex.find((r) => r.source_name === name)!.source_label_id!;
+      destrieux[hemi] = { front: gyrus('G_precentral'), back: gyrus('G_postcentral') };
+      const wall = colourTable('destrieux', hemi).findIndex(({ name }) => name === 'Medial_wall');
+      const annotation = (
+        atlas: 'desikan' | 'destrieux',
+        front: number,
+        back: number,
+        none: number,
+      ) =>
+        writeAnnotation(
+          Int16Array.from(vertices, ([x, y]) => (medial(hemi, x!) ? none : y! > 0 ? front : back)),
+          colourTable(atlas, hemi),
+        ).slice().buffer;
+      return {
+        white: writeSurface(shell(18.5), faces).slice().buffer,
+        pial: writeSurface(shell(23), faces).slice().buffer,
+        sphere: writeSurface(
+          Float32Array.from(vertices.flat(), (x) => 100 * x!),
+          faces,
+        ).slice().buffer,
+        // Not the 4.5 mm between the shells: the file's own values are published.
+        thickness: writeVertexValues(
+          Float32Array.from(vertices, ([x]) => (medial(hemi, x!) ? 0 : 4.25)),
+          faces.length / 3,
+        ).slice().buffer,
+        sulc: writeVertexValues(
+          Float32Array.from(vertices, ([, , z]) => sulcAt(hemi, z!)),
+          faces.length / 3,
+        ).slice().buffer,
+        desikan: annotation('desikan', 28, 11, -1),
+        destrieux: annotation('destrieux', destrieux[hemi].front, destrieux[hemi].back, wall),
+      };
+    };
+    buffers = {
+      labels: mgh(codes),
+      t1: mgh(t1),
+      hemispheres: { lh: hemisphere('lh'), rh: hemisphere('rh') },
+      desikanMapped: false,
+    };
+    const fitted = (atlas?: string) =>
+      (FSAVERAGE_ATLASES as (string | undefined)[]).includes(atlas);
+    given = {
+      ...(await companions()),
+      atlasRecords: {
+        atlases: manifest.atlases
+          .filter(({ id }) => fitted(id))
+          .map(({ id, label, citation, annotation, license_file }) => ({
+            id,
+            label,
+            citation,
+            annotation,
+            license_file,
+          })),
+        regions: manifest.regions.filter(({ atlas }) => fitted(atlas)),
+        ...(({ networks, networks_17, language_network, body_map }) => ({
+          networks,
+          networks17: networks_17,
+          languageNetwork: language_network,
+          bodyMap: body_map,
+        }))(
+          await readJson<{
+            networks: never;
+            networks_17: never;
+            language_network: never;
+            body_map: never;
+          }>('manifest.json'),
+        ),
+      },
+    } as typeof given;
+    const binary = async (name: string) =>
+      (await readFile(new URL(`./fsaverage/${name}`, import.meta.url))).buffer as ArrayBuffer;
+    fsaverage = {
+      sphere: new Float32Array(await binary('sphere.bin')),
+      labels: new Int16Array(await binary('labels.bin')),
+      language: new Uint8Array(await binary('language.bin')),
+      body: new Uint8Array(await binary('body.bin')),
+    };
+    casts = stubOcclusionWorkers(cast);
+    files = await buildSubjectFiles(NAME, buffers, given, fsaverage, listener);
+  }, 120_000);
+
+  it('shows the labels, then each hemisphere’s surfaces, and builds', () => {
+    expect(views).toEqual(['labels', 'surfaces', 'surfaces']);
+    expect(stages).toEqual(['building']);
+  });
+
+  it('opens on all five atlases, and says where its cortex comes from', () => {
+    const manifest = json<{
+      atlases: { id: string }[];
+      anatomy: { reconstruction: string };
+      scan_statistics: { cortex: string; outside_tested: boolean; input_file: string };
+      solid_envelopes: { source: string };
+      cortical_thickness: { source: string; method: string };
+      regions: Region[];
+    }>('manifest.json');
+    expect(manifest.atlases.map(({ id }) => id)).toEqual(
+      given.atlasRecords.atlases.map(({ id }) => id),
+    );
+    expect(manifest.atlases).toHaveLength(5);
+    expect(manifest.scan_statistics).toMatchObject({
+      cortex: 'subject',
+      outside_tested: false,
+      input_file: NAME,
+    });
+    expect(manifest.anatomy.reconstruction).toMatch(/^FreeSurfer subject folder/);
+    expect(manifest.solid_envelopes.source).toMatch(/^FreeSurfer’s pial and white surfaces/);
+    expect(manifest.cortical_thickness.source).toBe(
+      'FreeSurfer’s thickness of this subject (surf/?h.thickness)',
+    );
+    expect(manifest.cortical_thickness.method).toMatch(/^FreeSurfer’s thickness at each vertex/);
+    // The hypointensities are no region, and their voxels no label.
+    expect(manifest.regions.some(({ id }) => id.endsWith(':77') && id.startsWith('aseg'))).toBe(
+      false,
+    );
+    expect(manifest.regions.some(({ id }) => id === 'aseg:left:10')).toBe(true);
+    expect(Object.keys(json<{ labels: object }>('volumes.json').labels)).not.toContain('77');
+  });
+
+  it('records what was read: no segmentation, fit or registration ran', () => {
+    const statistics = json<ScanStatistics>('statistics.json');
+    expect(statistics).toMatchObject({
+      input: { file: NAME, shape: [256, 256, 256], voxel_mm: [1, 1, 1] },
+      cortex: 'subject',
+      // The synthetic scan's white matter reads 144 and its cortex 96.
+      white_to_cortex: 1.5,
+      registration: null,
+    });
+    expect(statistics.seconds).toMatchObject({
+      segmentation: null,
+      surfaces: null,
+      registration: null,
+    });
+    expect(statistics.folder_atlases).toEqual(['desikan', 'destrieux']);
+    expect(statistics.surfaces!.left.vertices).toBe(vertices.length);
+    expect(statistics.surfaces!.left.pial_mm2 / statistics.surfaces!.left.white_mm2).toBeCloseTo(
+      (23 / 18.5) ** 2,
+      6,
+    );
+  });
+
+  it('draws the folder’s own surfaces', () => {
+    const envelopes = new Map(readGlb(files.get('tissue-envelopes.glb')!).map((e) => [e.name, e]));
+    const pial = envelopes.get('left:pial')!;
+    expect(pial.positions.length).toBe(vertices.length * 3);
+    expect([...pial.index]).toEqual([...faces]);
+    // World metres: x right, y superior, z posterior, from surface RAS millimetres.
+    vertices.slice(0, 50).forEach(([x, y, z], v) => {
+      expect(pial.positions[v * 3]! * 1000).toBeCloseTo(-40 + 23 * x!, 3);
+      expect(pial.positions[v * 3 + 1]! * 1000).toBeCloseTo(23 * z!, 3);
+      expect(pial.positions[v * 3 + 2]! * 1000).toBeCloseTo(-23 * y!, 3);
+    });
+  });
+
+  it('takes Desikan-Killiany and Destrieux from the folder’s annotations, and the other atlases from fsaverage through sphere.reg', () => {
+    const labels = (atlas: string) => new Int16Array(files.get(vertexLabelsFile(atlas))!);
+    const expected = (front: (hemi: Hemisphere) => number, back: (hemi: Hemisphere) => number) =>
+      HEMISPHERES.flatMap((hemi) =>
+        vertices.map(([x, y]) => (medial(hemi, x!) ? -1 : y! > 0 ? front(hemi) : back(hemi))),
+      );
+    expect([...labels('desikan')]).toEqual(
+      expected(
+        () => 28,
+        () => 11,
+      ),
+    );
+    expect([...labels('destrieux')]).toEqual(
+      expected(
+        (hemi) => destrieux[hemi].front,
+        (hemi) => destrieux[hemi].back,
+      ),
+    );
+    const sphere = Float32Array.from(vertices.flat(), (x) => 100 * x!);
+    const carried = HEMISPHERES.map((hemi) => readLayers(fsaverage, hemi, sphere).labels);
+    for (const atlas of ['hcp-mmp', 'julich', 'schaefer'] as const) {
+      expect([...labels(atlas)], atlas).toEqual(carried.flatMap((side) => [...side[atlas]]));
+    }
+    // fsaverage's own Desikan-Killiany on that sphere is another labelling, and is not used.
+    expect([...labels('desikan')]).not.toEqual(carried.flatMap((side) => [...side.desikan]));
+  });
+
+  it('carries Yeo’s 17 networks and the language atlas from fsaverage through sphere.reg', () => {
+    const manifest = json<{ networks_17: Networks17; language_network: LanguageNetwork }>(
+      'manifest.json',
+    );
+    const atlases = given.atlasRecords.atlases.map(({ id }) => id);
+    expect(Object.keys(manifest.networks_17.files)).toEqual(atlases);
+    expect(Object.keys(manifest.language_network.files)).toEqual(atlases);
+    expect(files.has(manifest.language_network.volume.file)).toBe(true);
+    const sphere = Float32Array.from(vertices.flat(), (x) => 100 * x!);
+    for (const hemi of HEMISPHERES) {
+      const { language, labels } = readLayers(fsaverage, hemi, sphere);
+      // The largest value where the folder's own aparc labels cortex: its medial wall takes none.
+      const cortex = language.filter((_, v) => !medial(hemi, vertices[v]![0]!));
+      expect(manifest.language_network.hemispheres[SIDE[hemi]].maximum, hemi).toBe(
+        +(Math.max(...cortex) / 255).toFixed(3),
+      );
+      // Every vertex in a Schaefer parcel is assigned one of the 17.
+      expect(manifest.networks_17.assigned_vertices[SIDE[hemi]], hemi).toBe(
+        labels.schaefer.filter((label) => label > 0).length,
+      );
+    }
+  });
+
+  it('carries the body map from fsaverage onto the strip the folder’s own Destrieux labels', () => {
+    const { body_map: record } = json<{ body_map: BodyMap }>('manifest.json');
+    expect(Object.keys(record.files)).toEqual(given.atlasRecords.atlases.map(({ id }) => id));
+    const sphere = Float32Array.from(vertices.flat(), (x) => 100 * x!);
+    for (const hemi of HEMISPHERES) {
+      const { body } = readLayers(fsaverage, hemi, sphere);
+      const figures = record.hemispheres[SIDE[hemi]];
+      expect(figures.moves).toBe(hemi === 'lh' ? 'right' : 'left');
+      // The folder labels every cortex vertex as the strip, so no part's map lies off it: fsaverage's
+      // own Destrieux on that sphere would leave most of the foot's off.
+      expect(figures.off_strip_share, hemi).toEqual({ foot: 0, hand: 0, tongue: 0 });
+      // Vertices are near enough equal in area for the assigned share to be the share of vertices.
+      const cortex = body.filter((_, v) => !medial(hemi, vertices[v]![0]!));
+      expect(figures.assigned_share, hemi).toBeCloseTo(
+        cortex.filter((byte) => byte & 3).length / cortex.length,
+        1,
+      );
+    }
+  });
+
+  it('publishes the folder’s sulcal depth at each vertex, and its span as the cortex’s range', () => {
+    const expected = HEMISPHERES.flatMap((hemi) =>
+      vertices.map(([, , z]) => Math.fround(sulcAt(hemi, z!))),
+    );
+    expect([...new Float32Array(files.get(VERTEX_SULC_FILE)!)]).toEqual(expected);
+    const { appearance } = json<{ appearance: { field_ranges: Record<string, number[]> } }>(
+      'manifest.json',
+    );
+    // The right hemisphere's lowest value and the left's highest.
+    expect(appearance.field_ranges).toEqual({
+      _SULC: [Math.min(...expected), Math.max(...expected)],
+    });
+    expect(appearance.field_ranges['_SULC']![0]).toBeLessThan(-6);
+  });
+
+  it('casts each hemisphere’s pial surface with the appearance’s occlusion, and shades every parcel vertex by it', () => {
+    const { appearance } = json<{ appearance: { occlusion: object } }>('manifest.json');
+    expect(appearance.occlusion).toEqual({ radius_mm: 10, direction_count: 256 });
+    expect(casts.jobs.length).toBeGreaterThanOrEqual(1);
+    for (const { surfaces, occlusion } of casts.jobs) {
+      expect(occlusion).toEqual(appearance.occlusion);
+      // The left pial surface, then the right.
+      expect(surfaces.map(({ positions }) => positions.length)).toEqual([
+        vertices.length * 3,
+        vertices.length * 3,
+      ]);
+      expect(surfaces[0]!.positions[0]).toBeLessThan(0);
+      expect(surfaces[1]!.positions[0]).toBeGreaterThan(0);
+    }
+    for (const atlas of ['desikan', 'hcp-mmp']) {
+      const meshes = glbField(files.get(`cortex-${atlas}.glb`)!, '_OPENNESS');
+      const shares = new Set<number>();
+      for (const { positions, values } of meshes)
+        values.forEach((share, v) => {
+          expect(share).toBe(opennessAt(positions[v * 3]!, positions[v * 3 + 1]!));
+          shares.add(share);
+        });
+      expect(shares.size).toBeGreaterThan(100);
+    }
+  });
+
+  it('publishes FreeSurfer’s thickness, not the distance between the surfaces', () => {
+    const thickness = new Float32Array(files.get(VERTEX_THICKNESS_FILE)!);
+    expect([...thickness]).toEqual(
+      HEMISPHERES.flatMap((hemi) => vertices.map(([x]) => (medial(hemi, x!) ? 0 : 4.25))),
+    );
+    const statistics = json<ScanStatistics>('statistics.json');
+    expect(statistics.thickness!.hemispheres).toEqual({ left: 4.25, right: 4.25 });
+    expect(statistics.thickness!.regions['desikan:left:28']).toEqual([4.25, 0]);
+  });
+
+  it('exports the atlases the folder lacks as annotations, and none of the subject’s own files', async () => {
+    const { name, bytes } = await scanExport(files, new Date(2026, 11, 8));
+    expect(name).toBe('bert-planum.zip');
+    const entries = new Map(readZip(bytes).map((entry) => [entry.name, entry.bytes]));
+    expect([...entries.keys()]).toEqual(
+      [
+        'README.txt',
+        ...['HCPMMP1', 'JulichBrain3.1', 'Schaefer2018_400Parcels_7Networks_order'].flatMap(
+          (annotation) => HEMISPHERES.map((hemi) => `label/${hemi}.${annotation}.annot`),
+        ),
+        EXPORT_STATISTICS,
+      ].map((entry) => `bert-planum/${entry}`),
+    );
+    const readme = new TextDecoder().decode(entries.get('bert-planum/README.txt'));
+    expect(readme).toContain('Subject: bert');
+    expect(readme).toContain('Exported: 2026-12-08');
+    // The areas and thickness of the atlases the folder has no table of.
+    expect(new TextDecoder().decode(entries.get(`bert-planum/${EXPORT_STATISTICS}`))).toContain(
+      'bert,pial surface area,hcp-mmp,left,',
+    );
+    expect(readme).toContain('label/lh.HCPMMP1.annot, label/rh.HCPMMP1.annot');
+    expect(readme).not.toContain('MindSnap');
+    expect(readAnnotation(entries.get('bert-planum/label/rh.HCPMMP1.annot')!).values).toHaveLength(
+      vertices.length,
+    );
+  });
+
+  describe('of a folder FastSurfer wrote without --fsaparc', () => {
+    let fast: Map<string, ArrayBuffer>;
+
+    beforeAll(async () => {
+      const without = (hemisphere: SubjectBuffers['hemispheres']['lh']) => {
+        const { destrieux: _, ...rest } = hemisphere;
+        return rest;
+      };
+      stubOcclusionWorkers(cast);
+      fast = await buildSubjectFiles(
+        NAME,
+        {
+          ...buffers,
+          hemispheres: { lh: without(buffers.hemispheres.lh), rh: without(buffers.hemispheres.rh) },
+          desikanMapped: true,
+        },
+        given,
+        fsaverage,
+        { onView() {}, onProgress() {} },
+      );
+    }, 120_000);
+
+    it('takes Destrieux from fsaverage through sphere.reg, and Desikan-Killiany from the folder', () => {
+      const labels = (atlas: string) => [...new Int16Array(fast.get(vertexLabelsFile(atlas))!)];
+      const sphere = Float32Array.from(vertices.flat(), (x) => 100 * x!);
+      expect(labels('destrieux')).toEqual(
+        HEMISPHERES.flatMap((hemi) => [...readLayers(fsaverage, hemi, sphere).labels.destrieux]),
+      );
+      expect(labels('desikan')).toEqual([
+        ...new Int16Array(files.get(vertexLabelsFile('desikan'))!),
+      ]);
+    });
+
+    it('says whose labels its Desikan-Killiany regions are, and which atlases the folder gave', () => {
+      const read = <T>(file: string) => JSON.parse(new TextDecoder().decode(fast.get(file))) as T;
+      const made = read<{ anatomy: { reconstruction: string } }>('manifest.json').anatomy
+        .reconstruction;
+      expect(made).toContain(
+        'the Desikan-Killiany annotation, which FastSurfer mapped from its DKT labels',
+      );
+      expect(made).toContain('Destrieux and the other cortical atlases');
+      expect(read<ScanStatistics>('statistics.json').folder_atlases).toEqual(['desikan']);
+      // The folder's own reads otherwise.
+      expect(
+        json<{ anatomy: { reconstruction: string } }>('manifest.json').anatomy.reconstruction,
+      ).toContain(
+        'the Desikan-Killiany and Destrieux annotations as recon-all wrote them; the other cortical atlases',
+      );
+    });
+
+    it('exports Destrieux with the other atlases the folder lacks', async () => {
+      const { bytes } = await scanExport(fast, new Date(2026, 11, 8));
+      expect(readZip(bytes).map(({ name }) => name)).toEqual(
+        [
+          'README.txt',
+          ...[
+            'aparc.a2009s',
+            'HCPMMP1',
+            'JulichBrain3.1',
+            'Schaefer2018_400Parcels_7Networks_order',
+          ].flatMap((annotation) => HEMISPHERES.map((hemi) => `label/${hemi}.${annotation}.annot`)),
+          EXPORT_STATISTICS,
+        ].map((entry) => `bert-planum/${entry}`),
+      );
+    });
+  });
+
+  it('refuses volumes off the conformed grid, whichever of the two it is', async () => {
+    const small = (values: Uint16Array | Uint8Array) => mgh(values, [2, 2, 2]);
+    const refused = { name: 'ScanError', code: 'subjectGrid' };
+    await expect(
+      buildSubjectFiles(
+        NAME,
+        { ...buffers, labels: small(new Uint16Array(8)) },
+        given,
+        fsaverage,
+        listener,
+      ),
+    ).rejects.toMatchObject(refused);
+    await expect(
+      buildSubjectFiles(
+        NAME,
+        { ...buffers, t1: small(new Uint8Array(8)) },
+        given,
+        fsaverage,
+        listener,
+      ),
+    ).rejects.toMatchObject(refused);
+    // Both on 256³ voxels of 0.8 mm, as recon-all -hires leaves them.
+    const { codes, t1 } = syntheticScan();
+    await expect(
+      buildSubjectFiles(
+        NAME,
+        { ...buffers, labels: mgh(codes, GRID, 0.8), t1: mgh(t1, GRID, 0.8) },
+        given,
+        fsaverage,
+        listener,
+      ),
+    ).rejects.toMatchObject(refused);
+  });
+
+  it('refuses files that do not describe the same vertices', async () => {
+    const lh = (change: Partial<SubjectBuffers['hemispheres']['lh']>): SubjectBuffers => ({
+      ...buffers,
+      hemispheres: { ...buffers.hemispheres, lh: { ...buffers.hemispheres.lh, ...change } },
+    });
+    const fewer = icosphere(2);
+    const mismatched = {
+      thickness: writeVertexValues(new Float32Array(10), 20).slice().buffer,
+      sulc: writeVertexValues(new Float32Array(10), 20).slice().buffer,
+      sphere: writeSurface(
+        Float32Array.from(fewer.vertices.flat(), (x) => 100 * x!),
+        fewer.faces,
+      ).slice().buffer,
+      desikan: writeAnnotation(new Int16Array(10).fill(-1), colourTable('desikan', 'lh')).slice()
+        .buffer,
+      // The same vertices under other triangles.
+      pial: writeSurface(
+        new Float32Array(vertices.length * 3),
+        faces.map((_, n) => faces[n - (n % 3) + ((n + 1) % 3)]!),
+      ).slice().buffer,
+    };
+    const cases = [
+      // A pial surface that ends a triangle early.
+      {
+        pial: writeSurface(new Float32Array(vertices.length * 3), faces.slice(0, -3)).slice()
+          .buffer,
+      },
+      ...Object.entries(mismatched).map(([key, value]) => ({ [key]: value })),
+    ];
+    for (const change of cases) {
+      const key = Object.keys(change)[0]!;
+      const failure: unknown = await buildSubjectFiles(
+        NAME,
+        lh(change),
+        given,
+        fsaverage,
+        listener,
+      ).catch((error: unknown) => error);
+      expect(failure, key).toBeInstanceOf(ScanError);
+      expect((failure as ScanError).code, key).toBe('subject');
+    }
+  });
+});
