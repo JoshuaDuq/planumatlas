@@ -9,7 +9,7 @@ import {
   type ScanInput,
   type ScanProgress,
 } from './scan.ts';
-import { ScanError, type ScanFailure } from './scan-error.ts';
+import { ScanError, type RegistrationFailure, type ScanFailure } from './scan-error.ts';
 import type { SubjectBuffers } from './subject.ts';
 import { scanPlanes, viewBuffers, type ScanViewUpdate } from './view.ts';
 
@@ -21,6 +21,8 @@ export interface ReadJob {
   scan: ArrayBuffer;
   /** The reader's FreeSurfer licence, which TopoFit and the registration run under; null without one. */
   licence: string | null;
+  /** The Web Lock the worker holds while it lives (open.ts `scanWorker`). */
+  lock: string;
 }
 
 /** Build the anatomy from mindsnap's labels and the scan kept. */
@@ -35,6 +37,7 @@ export interface SubjectJob extends Omit<ScanCompanions, 'segmentation' | 'segme
   /** The folder's name, which the statistics and their CSV carry. */
   name: string;
   buffers: SubjectBuffers;
+  lock: string;
 }
 
 export type ScanJob = ReadJob | BuildJob | SubjectJob;
@@ -51,6 +54,7 @@ export type ScanReply =
   | { kind: 'progress'; progress: ScanProgress }
   | { kind: 'view'; view: ScanViewUpdate }
   | { kind: 'fit-failed' }
+  | { kind: 'registration-failed'; failure: RegistrationFailure }
   /** The files the scan opens on while it is registered. */
   | { kind: 'open'; files: [string, ArrayBuffer][] }
   /** Every file of the anatomy; null where the registration failed and the opened files stand. */
@@ -72,11 +76,22 @@ interface WorkerScope {
 const scope = globalThis as unknown as WorkerScope;
 let read: { file: string; scan: NiftiImage; fits: boolean; licence: string | null } | null = null;
 
+let living: Promise<void> | null = null;
+/** Holds `lock` until the worker ends, however it ends, so the page waiting on it learns of the end. */
+const live = (lock: string) =>
+  (living ??= new Promise((held) => {
+    void navigator.locks.request(lock, () => {
+      held();
+      return new Promise<never>(() => {});
+    });
+  }));
+
 const showView = (view: ScanViewUpdate) =>
   scope.postMessage({ kind: 'view', view }, viewBuffers(view));
 
 scope.onmessage = async ({ data: job }) => {
   try {
+    if (job.kind !== 'build') await live(job.lock);
     if (job.kind === 'read') {
       const scan = await readScan(job.scan);
       const fits = await hasWebGpu();
@@ -125,6 +140,8 @@ scope.onmessage = async ({ data: job }) => {
         onProgress,
         onView: showView,
         onFitFailed: () => scope.postMessage({ kind: 'fit-failed' }, []),
+        onRegistrationFailed: (failure) =>
+          scope.postMessage({ kind: 'registration-failed', failure }, []),
         onOpen: (opened) =>
           scope.postMessage({ kind: 'open', files: [...opened] }, [...opened.values()]),
       },

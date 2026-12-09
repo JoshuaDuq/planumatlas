@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { RegistrationError, type RegistrationFailure } from '../scan-error.ts';
 import { finalDistanceError, licenceAccepted, runChain, STEPS } from './chain.ts';
 
 describe('finalDistanceError', () => {
@@ -118,4 +119,103 @@ describe('runChain', () => {
       runChain('lh', new Uint8Array(0), pathToFileURL(`${tools}/`), 'licence', () => {}),
     ).rejects.toThrow('WebAssembly.instantiate()');
   }, 2000);
+
+  /** How the chain on the fake tools fails with `tool` replaced by `failing`, served as `fetched` says. */
+  const chainError = async (
+    tool: string,
+    failing: string,
+    fetched: (url: URL) => Response = () => new Response(new Uint8Array(0)),
+  ) => {
+    const tools = mkdtempSync(join(tmpdir(), 'chain-'));
+    for (const each of new Set(STEPS.map((step) => step.tool))) {
+      if (each !== tool) writeFileSync(join(tools, `${each}.js`), FAKE_TOOL);
+    }
+    if (failing) writeFileSync(join(tools, `${tool}.js`), failing);
+    const wasm = Buffer.from('0061736d01000000', 'hex');
+    vi.stubGlobal('fetch', async (url: URL) =>
+      url.pathname.endsWith('.wasm') ? new Response(wasm) : fetched(url),
+    );
+    return runChain(
+      'rh',
+      new TextEncoder().encode('fitted'),
+      pathToFileURL(`${tools}/`),
+      'licence',
+      () => {},
+    ).then(
+      () => null,
+      (error: unknown) => error,
+    );
+  };
+  const failureOf = async (error: Promise<unknown>) => {
+    const thrown = await error;
+    expect(thrown).toBeInstanceOf(RegistrationError);
+    return (thrown as RegistrationError).failure;
+  };
+  /** A tool that prints `lines`, then exits with `status`, or throws `thrown`. */
+  const ending = (lines: string[], status: number, thrown?: string) => `
+export default async (options) => {
+  const module = {
+    ENV: {},
+    FS: { mkdirTree() {}, chdir() {}, writeFile() {}, readFile() {}, readdir: () => [] },
+    callMain() {
+      for (const line of ${JSON.stringify(lines)}) options.printErr(line);
+      ${thrown ? `throw ${thrown};` : ''}
+      return ${status};
+    },
+  };
+  await new Promise((resolve) => options.instantiateWasm({}, resolve));
+  for (const run of options.preRun) run(module);
+  return module;
+};`;
+
+  it('names a tool that exits, its status and its hemisphere', async () => {
+    const exited = chainError('mris_inflate', ending(['mris_inflate: bad surface'], 3));
+    expect(await failureOf(exited)).toEqual({
+      cause: 'exit',
+      tool: 'mris_inflate',
+      status: 3,
+      side: 'right',
+    } satisfies RegistrationFailure);
+  });
+
+  it('tells the licence FreeSurfer refused from another exit', async () => {
+    const refused = ['ERROR: FreeSurfer license file /freesurfer/license.txt not valid'];
+    expect(await failureOf(chainError('mris_remesh', ending(refused, 1)))).toEqual({
+      cause: 'licence',
+    });
+  });
+
+  it('tells memory that ran out, reported by the tool or as Emscripten aborts', async () => {
+    const memory = { cause: 'memory', tool: 'mris_sphere', side: 'right' };
+    const allocated = ['MRISalloc(163842, 327680): could not allocate faces'];
+    expect(await failureOf(chainError('mris_sphere', ending(allocated, 1)))).toEqual(memory);
+    for (const thrown of [
+      `new WebAssembly.RuntimeError('Aborted(OOM). Build with -sASSERTIONS for more info.')`,
+      `new RangeError('Array buffer allocation failed')`,
+    ]) {
+      expect(await failureOf(chainError('mris_sphere', ending([], 0, thrown)))).toEqual(memory);
+    }
+    // Another abort is Planum's to explain, not the reader's.
+    const other = `new WebAssembly.RuntimeError('Aborted(native code called abort())')`;
+    expect(await chainError('mris_sphere', ending([], 0, other))).toBeInstanceOf(
+      WebAssembly.RuntimeError,
+    );
+  });
+
+  it('names a file of the tools that could not be downloaded', async () => {
+    const atlas = chainError(
+      'mris_remesh',
+      FAKE_TOOL,
+      (url) => new Response('', { status: url.pathname.endsWith('.tif') ? 503 : 200 }),
+    );
+    expect(await failureOf(atlas)).toEqual({
+      cause: 'download',
+      file: 'rh.folding.atlas.acfb40.noaparc.i12.2016-08-02.tif',
+    });
+    // A tool's script that cannot be imported, as one the server no longer has.
+    expect(await failureOf(chainError('mris_smooth', ''))).toEqual({
+      cause: 'download',
+      file: 'mris_smooth.js',
+    });
+  });
 });

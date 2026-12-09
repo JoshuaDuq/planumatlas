@@ -43,7 +43,8 @@ import { createRegionThicknessStore } from '../lib/state/cortical-thickness.svel
 import { createNetworks17Store } from '../lib/state/networks-17.svelte.ts';
 import { createUserMapStore } from '../lib/state/user-map.svelte.ts';
 import { pageUserScan } from '../lib/state/user-scan.svelte.ts';
-import { SCAN_ANATOMY } from '../lib/core/assets/local-anatomy.ts';
+import { localAnatomy, SCAN_ANATOMY } from '../lib/core/assets/local-anatomy.ts';
+import { registrationReason } from '../lib/core/user-scan/scan-error.ts';
 import { createHighlights, showOverLift } from '../lib/state/highlights.svelte.ts';
 import { highlightStatus } from '../lib/core/state/paint.ts';
 import { createLink } from '../lib/state/link.svelte.ts';
@@ -388,15 +389,21 @@ export async function composeWorld(
         });
       },
       // An app that shows another subject holds no wording for a scan, and is about to give way.
-      registrationFailed() {
+      registrationFailed(failure) {
         if (view.current.anatomy !== SCAN_ANATOMY) return false;
-        session.notify({ kind: 'error', text: scanCopy(view.current.lang).registrationFailed });
+        const text = registrationReason(scanCopy(view.current.lang), failure);
+        session.notify({ kind: 'error', text });
         return true;
       },
     });
     return {
       ...context,
-      anatomies: published.anatomies,
+      // A kept scan removed, in this page or another tab, leaves the list; a scan open here stays.
+      get anatomies() {
+        return localAnatomy() || userScan.kept
+          ? published.anatomies
+          : published.anatomies.filter(({ id }) => id !== SCAN_ANATOMY);
+      },
       regions,
       clinical,
       circuits,

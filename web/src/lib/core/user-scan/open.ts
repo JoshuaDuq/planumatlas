@@ -114,13 +114,40 @@ export async function scanCompanions(): Promise<
 
 function scanWorker(listener: BuildListener) {
   const worker = new Worker(new URL('./scan-worker.ts', import.meta.url), { type: 'module' });
+  // An error the worker did not catch, a reply it could not send, or its end (the lock it held is
+  // released) ends the scan, between jobs too.
+  let stopped: ScanError | null = null;
+  let stop = (error: ScanError) => void (stopped = error);
+  let terminated = false;
+  const lock = `planum-scan-worker-${crypto.randomUUID()}`;
+  let watched = false;
+  /** Asked once the worker has replied, so it holds the lock by then. */
+  const watch = () => {
+    if (watched) return;
+    watched = true;
+    void navigator.locks.request(lock, () => {
+      if (!terminated) stop(new ScanError('worker'));
+    });
+  };
+  worker.onerror = (event) =>
+    stop(new ScanError('worker', { cause: event.error ?? event.message }));
+  worker.onmessageerror = () => stop(new ScanError('worker'));
   const ask = (job: ScanJob, transfer: Transferable[]) =>
     new Promise<Extract<ScanReply, { kind: 'read' | 'build' }>>((resolve, reject) => {
+      if (stopped) return reject(stopped);
+      stop = (error) => {
+        stopped = error;
+        reject(error);
+      };
       worker.onmessage = ({ data }: MessageEvent<ScanReply>) => {
+        watch();
         try {
           if (data.kind === 'progress') return listener.onProgress(data.progress);
           if (data.kind === 'view') return listener.onView(data.view);
           if (data.kind === 'fit-failed') return listener.onFitFailed();
+          if (data.kind === 'registration-failed') {
+            return listener.onRegistrationFailed(data.failure);
+          }
           if (data.kind === 'open') return listener.onOpen(new Map(data.files));
         } catch (error) {
           // A listener that throws would otherwise leave the scan waiting for ever.
@@ -135,11 +162,20 @@ function scanWorker(listener: BuildListener) {
               : new Error(data.error),
         );
       };
-      worker.onerror = (event) => reject(new Error(event.message || 'The scan worker failed'));
       worker.postMessage(job, transfer);
     });
-  return { ask, terminate: () => worker.terminate() };
+  return {
+    ask,
+    lock,
+    terminate() {
+      terminated = true;
+      worker.terminate();
+    },
+  };
 }
+
+/** How brainchop words weights it could not fetch (its own WEBGPU_NON_RUNTIME_RE). */
+const WEIGHTS_FAILED = /failed to load .* weights|fetching weights for/i;
 
 /** `work`, or the abort's reason as soon as `signal` fires. */
 function abortable<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
@@ -193,7 +229,7 @@ export async function buildScan(
   try {
     const copy = buffer.slice(0);
     const read = await abortable(
-      worker.ask({ kind: 'read', file: file.name, scan: copy, licence }, [copy]),
+      worker.ask({ kind: 'read', file: file.name, scan: copy, licence, lock: worker.lock }, [copy]),
       signal,
     );
     if (read.kind !== 'read') throw new Error('The scan worker did not read the scan');
@@ -216,13 +252,14 @@ export async function buildScan(
       if (!(error instanceof brainchop.BrainchopError) || error.code === 'unsupported-option') {
         throw error;
       }
-      // Offline, the model that could not be fetched is the reason, whatever the device can run.
+      // Weights that could not be fetched are the reason, whatever the device can run: brainchop
+      // words them so, and offline no model comes down.
       const code: ScanFailure =
         error.code === 'bad-input'
           ? 'input'
           : error.code === 'inference-failed'
             ? 'segmentation'
-            : navigator.onLine === false
+            : navigator.onLine === false || WEIGHTS_FAILED.test(error.message)
               ? 'download'
               : 'device';
       throw new ScanError(code, { cause: error });
@@ -266,7 +303,7 @@ export async function buildSubject(
   try {
     const reply = await abortable(
       worker.ask(
-        { kind: 'subject', name: subject.name, buffers, ...companions },
+        { kind: 'subject', name: subject.name, buffers, lock: worker.lock, ...companions },
         subjectBuffers(buffers),
       ),
       signal,

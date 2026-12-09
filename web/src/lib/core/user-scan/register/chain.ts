@@ -2,6 +2,7 @@
 // recon-all's commands: remeshed, smoothed and inflated, its curvatures measured, mapped to a
 // sphere, then registered to the folding atlas. Each tool gets a fresh instance (FreeSurfer keeps global state);
 // files pass between them in memory. Each tool runs FreeSurfer's licence check on the reader's licence.
+import { RegistrationError, type RegistrationFailure } from '../scan-error.ts';
 import type { Hemisphere } from '../topofit/preprocess.ts';
 import { writeSurface } from './surface-file.ts';
 
@@ -96,21 +97,34 @@ export function finalDistanceError(log: readonly string[]): number {
   return Number(found[1]);
 }
 
-async function download(url: URL): Promise<Uint8Array> {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`${url.pathname}: HTTP ${response.status}`);
-  return new Uint8Array(await response.arrayBuffer());
+const fileOf = (url: URL) => url.pathname.slice(url.pathname.lastIndexOf('/') + 1);
+
+/** A file of the tools or of fsaverage; one that cannot be fetched is a `download` failure. */
+export async function download(url: URL): Promise<Uint8Array> {
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return new Uint8Array(await response.arrayBuffer());
+  } catch (cause) {
+    throw new RegistrationError({ cause: 'download', file: fileOf(url) }, { cause });
+  }
 }
 
 type Tool = { factory: Factory; wasm: WebAssembly.Module };
 
-const loadTool = (tool: string, tools: URL): Promise<Tool> =>
-  Promise.all([
-    import(/* @vite-ignore */ new URL(`${tool}.js`, tools).href) as Promise<{ default: Factory }>,
+const loadTool = (tool: string, tools: URL): Promise<Tool> => {
+  const script = new URL(`${tool}.js`, tools);
+  return Promise.all([
+    (import(/* @vite-ignore */ script.href) as Promise<{ default: Factory }>).catch(
+      (cause: unknown) => {
+        throw new RegistrationError({ cause: 'download', file: fileOf(script) }, { cause });
+      },
+    ),
     download(new URL(`${tool}.wasm`, tools)).then((bytes) =>
       WebAssembly.compile(bytes as BufferSource),
     ),
   ]).then(([{ default: factory }, wasm]) => ({ factory, wasm }));
+};
 
 // Where each instance finds the reader's licence, as FreeSurfer looks for it.
 const FREESURFER_HOME = '/freesurfer';
@@ -184,6 +198,27 @@ export async function licenceAccepted(licence: string, tools: URL): Promise<bool
   throw new Error(`${tool} exited with ${status}: ${log.slice(-4).join(' | ')}`);
 }
 
+// Emscripten aborts so when memory cannot grow; a RangeError is a buffer or a memory not allocated.
+const OUT_OF_MEMORY = /\bOOM\b|enlarge memory|out of memory|could not allocate/i;
+
+const outOfMemory = (error: unknown) =>
+  error instanceof RangeError ||
+  (error instanceof WebAssembly.RuntimeError && OUT_OF_MEMORY.test(error.message));
+
+/**
+ * Why a tool exited without success on `side`: FreeSurfer refused the licence, it could not
+ * allocate memory, or another status.
+ */
+function exitFailure(
+  tool: string,
+  side: 'left' | 'right',
+  { status, log }: { status: number; log: readonly string[] },
+): RegistrationFailure {
+  if (log.some((line) => line.includes('FreeSurfer license'))) return { cause: 'licence' };
+  if (log.some((line) => OUT_OF_MEMORY.test(line))) return { cause: 'memory', tool, side };
+  return { cause: 'exit', tool, status, side };
+}
+
 /**
  * The remeshed `?h.white` and its `?h.sphere.reg` from the fitted white surface (a surface file),
  * with the tools and atlases at `tools` under the reader's `licence`, and mris_sphere's final
@@ -202,6 +237,7 @@ export async function runChain(
   distanceError: number;
   depth: { white: Uint8Array; sulc: Uint8Array };
 }> {
+  const side = hemi === 'lh' ? 'left' : 'right';
   const registration = new Map([
     [`${hemi}.fitted`, fitted],
     [atlas(hemi), await download(new URL(atlas(hemi), tools))],
@@ -212,15 +248,18 @@ export async function runChain(
   for (const [step, { tool, command, depth: ofDepth }] of STEPS.entries()) {
     const files = ofDepth ? depth : registration;
     if (!loaded.has(tool)) loaded.set(tool, loadTool(tool, tools));
-    const run = await runTool(
-      await loaded.get(tool)!,
-      tool,
-      command(hemi).split(' '),
-      files,
-      licence,
+    const loadedTool = await loaded.get(tool)!;
+    const run = await runTool(loadedTool, tool, command(hemi).split(' '), files, licence).catch(
+      (error: unknown) => {
+        if (!outOfMemory(error)) throw error;
+        throw new RegistrationError({ cause: 'memory', tool, side }, { cause: error });
+      },
     );
-    if (run.status !== 0)
-      throw new Error(`${tool} exited with ${run.status}: ${run.log.slice(-4).join(' | ')}`);
+    if (run.status !== 0) {
+      throw new RegistrationError(exitFailure(tool, side, run), {
+        cause: new Error(`${tool} exited with ${run.status}: ${run.log.slice(-4).join(' | ')}`),
+      });
+    }
     if (tool === 'mris_sphere') distanceError = finalDistanceError(run.log);
     for (const [name, data] of run.files) files.set(name, data);
     onStep(step);

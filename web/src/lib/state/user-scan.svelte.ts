@@ -2,6 +2,7 @@ import { stageLocalFiles } from '../core/assets/local-anatomy.ts';
 import type { ScanListener } from '../core/user-scan/open.ts';
 import { scanShare, scanStages, SUBJECT_STAGES } from '../core/user-scan/progress.ts';
 import type { ScanInput, ScanProgress, ScanStage } from '../core/user-scan/scan.ts';
+import { ScanError, type RegistrationFailure } from '../core/user-scan/scan-error.ts';
 import type { Subject } from '../core/user-scan/subject.ts';
 import type { Planes, ScanViewUpdate } from '../core/user-scan/view.ts';
 import {
@@ -62,10 +63,10 @@ export interface ScanFollower {
   /** The open scan's registered atlases are staged: they are drawn when the app next opens. */
   registered: () => void;
   /**
-   * The registration failed; the scan stays open without fsaverage's atlases. False where this app
-   * shows another subject and said nothing: the app that next follows the scan is told.
+   * The registration failed, for `failure`; the scan stays open without fsaverage's atlases. False
+   * where this app shows another subject and said nothing: the app that next follows the scan is told.
    */
-  registrationFailed: () => boolean;
+  registrationFailed: (failure: RegistrationFailure) => boolean;
 }
 
 /**
@@ -156,15 +157,15 @@ export function createUserScanStore({
   let state = $state.raw<UserScanState>({ status: 'idle' });
   let atlasesStaged = $state(false);
   let running: AbortController | null = null;
-  /** The file of the open scan whose registration failed: `registerAgain` runs on it. */
-  let unregistered = $state.raw<File | null>(null);
-  /** No app has yet said that the registration failed. */
-  let failureUnsaid = false;
+  /** The file of the open scan whose registration failed, and why: `registerAgain` runs on it. */
+  let unregistered = $state.raw<{ file: File; failure: RegistrationFailure } | null>(null);
+  /** A failed registration no app has yet said. */
+  let unsaid: RegistrationFailure | null = null;
   let licence = $state(readPref(PREF_KEYS.freesurferLicence, storage));
   let checked = $state<Exclude<LicenceState, 'none' | 'loaded'> | null>(null);
   let kept = $state.raw(keeper.kept());
   let keepsOpen = $state(keeper.keepsOpen());
-  let keeping = $state<'saving' | 'failed' | null>(null);
+  let keeping = $state.raw<'saving' | ScanError | null>(null);
   // Another tab kept a scan in this one's place, or removed the kept one.
   globalThis.addEventListener('storage', ({ key }) => {
     if (key !== PREF_KEYS.keptScan) return;
@@ -175,17 +176,21 @@ export function createUserScanStore({
     keeping = 'saving';
     try {
       kept = await keeper.keep();
-      keepsOpen = true;
       keeping = null;
     } catch (error) {
-      console.error(error);
-      keeping = 'failed';
+      // A write the browser refused leaves the scan kept before it, or none.
+      kept = keeper.kept();
+      keeping = error instanceof ScanError ? error : null;
+      if (!(error instanceof ScanError)) throw error;
+    } finally {
+      // Another scan may have opened meanwhile.
+      keepsOpen = keeper.keepsOpen();
     }
   };
   /**
    * Runs one scan to its open anatomy: `start` builds its files, reporting to the listener it is given.
    * A scan `opened` already keeps the files it is open on, and only its registration is awaited.
-   * Says how it ended: `built`, `unregistered` where the registration failed, or `stopped`.
+   * Says how it ended: `built`, `stopped`, or why the registration of the open scan failed.
    */
   const run = async (
     name: string,
@@ -195,7 +200,7 @@ export function createUserScanStore({
       listener: ScanListener,
       signal: AbortSignal,
     ) => Promise<Map<string, ArrayBuffer> | null>,
-  ) => {
+  ): Promise<'built' | 'stopped' | RegistrationFailure> => {
     if (running) throw new Error('A scan is already being segmented.');
     const { signal } = (running = new AbortController());
     unregistered = null;
@@ -244,6 +249,10 @@ export function createUserScanStore({
       keepsOpen = false;
       keeping = null;
     };
+    // Why the registration failed, as the worker says it.
+    let failure: RegistrationFailure = { cause: 'unexpected' };
+    // The build gave the files a registered scan opens on.
+    let offered = false;
     try {
       const files = await start(
         {
@@ -273,7 +282,9 @@ export function createUserScanStore({
           },
           // A hemisphere fitted before the failure is not used: its outlines leave the planes.
           onFitFailed: () => report({ fitFailed: true, view: { ...work.view, surfaces: {} } }),
+          onRegistrationFailed: (said) => (failure = said),
           onOpen: (first) => {
+            offered = true;
             if (signal.aborted || work.opened) return;
             serve(first);
             report({ opened: true });
@@ -285,24 +296,30 @@ export function createUserScanStore({
       // The clock stops with the scan: a later tick would say it is still being processed.
       clearInterval(ticking);
       state = { status: 'idle' };
-      if (!files) return 'unregistered';
+      if (!files) return failure;
       if (!work.opened) {
         serve(files);
         follower.open();
         return 'built';
       }
+      // Registered again, a fit that did not run this time gives no atlases: the open scan stands.
+      if (!offered) return { cause: 'fit' };
       stageLocalFiles(files);
       atlasesStaged = true;
       follower.registered();
-      // A kept scan is kept with its atlases, before the reader asks to see them.
-      if (keepsOpen) await keep();
+      // A kept scan is kept with its atlases, before the reader asks to see them. The scan has
+      // ended: another may begin while they are saved.
+      if (keepsOpen) void keep();
       return 'built';
     } catch (error) {
-      if (signal.aborted) {
-        state = { status: 'idle' };
-        return 'stopped';
+      state = { status: 'idle' };
+      // An open scan stays open, without the atlases its registration would have given.
+      if (signal.aborted) return work.opened ? { cause: 'cancelled' } : 'stopped';
+      if (work.opened && error instanceof ScanError && error.code === 'worker') {
+        return { cause: 'worker' };
       }
       console.error(error);
+      if (work.opened) return { cause: 'unexpected' };
       state = { status: 'error', error, name };
       return 'stopped';
     } finally {
@@ -322,9 +339,16 @@ export function createUserScanStore({
       (fits) => scanStages(fits && held !== null, registers),
       (listener, signal) => build(file, held, listener, signal),
     );
-    // A scan left open without its atlases can be registered again.
-    if (ended === 'unregistered' || (again && ended === 'stopped')) unregistered = file;
-    if (ended === 'unregistered') failureUnsaid = !follower.registrationFailed();
+    if (ended === 'built' || ended === 'stopped') return;
+    // A scan left open without its atlases can be registered again, under a licence FreeSurfer takes.
+    unregistered = { file, failure: ended };
+    if (ended.cause === 'licence') {
+      licence = null;
+      writePref(PREF_KEYS.freesurferLicence, null, storage);
+      checked = 'refused';
+    }
+    // The reader's own cancel is not said again.
+    if (ended.cause !== 'cancelled') unsaid = follower.registrationFailed(ended) ? null : ended;
   };
   return {
     get state() {
@@ -338,7 +362,7 @@ export function createUserScanStore({
     follow(next: ScanFollower) {
       follower = next;
       atlasesStaged = false;
-      if (failureUnsaid) failureUnsaid = !follower.registrationFailed();
+      if (unsaid && follower.registrationFailed(unsaid)) unsaid = null;
     },
     /** Opens the app again on the scan, with the atlases its registration staged. */
     showAtlases() {
@@ -352,7 +376,7 @@ export function createUserScanStore({
     get keepsOpen() {
       return keepsOpen;
     },
-    /** The open scan is being saved, or the browser did not save it. */
+    /** The open scan is being saved, or why the browser did not keep it. */
     get keeping() {
       return keeping;
     },
@@ -396,10 +420,15 @@ export function createUserScanStore({
     get registrationFailed() {
       return unregistered !== null;
     },
+    /** Why the open scan's registration failed. */
+    get registrationFailure() {
+      return unregistered?.failure ?? null;
+    },
     /** Processes the scan's file again for its registration; the scan stays open as it is. */
     registerAgain() {
       if (!unregistered) throw new Error('No registration failed.');
-      return read(unregistered, true);
+      if (licence === null) throw new Error('No FreeSurfer licence is loaded.');
+      return read(unregistered.file, true);
     },
     /** Opens a FreeSurfer subject's folder as the scan: its own surfaces and labels, read as they are. */
     async readSubject(subject: Subject) {

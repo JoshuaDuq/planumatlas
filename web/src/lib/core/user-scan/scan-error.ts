@@ -6,7 +6,10 @@
  * or a FreeSurfer subject folder (subject.ts) that holds several subjects, lacks a file, is not on
  * the conformed grid, or whose files do not describe one subject, or a ZIP archive (zip.ts) that
  * cannot be read, or an archive Planum saved (export.ts) that cannot be opened again: written before
- * it held what reopening needs, without fitted surfaces, or lacking a file.
+ * it held what reopening needs, without fitted surfaces, or lacking a file. Or the worker processing
+ * the scan stopped, or a scan kept in this browser (state/kept-scan.ts) cannot be opened, kept under
+ * an earlier format or with files the browser has lost, or the browser refused to keep one: its
+ * storage for the site full, or another refusal.
  */
 export type ScanFailure =
   | 'device'
@@ -29,12 +32,20 @@ export type ScanFailure =
   | 'zip'
   | 'archiveOld'
   | 'archiveLabels'
-  | 'archiveFile';
+  | 'archiveFile'
+  | 'worker'
+  | 'keptOld'
+  | 'keptFiles'
+  | 'keepFull'
+  | 'keepFailed';
 
 /** A scan that could not be segmented; its code crosses the worker boundary and names the reason. */
 export class ScanError extends Error {
   readonly code: ScanFailure;
-  /** The file a `subjectFile` or `archiveFile` failure names, by its path in the folder. */
+  /**
+   * The file a `subjectFile` or `archiveFile` failure names, by its path in the folder; the scan's
+   * file a kept scan's failure names.
+   */
   readonly file?: string;
 
   constructor(code: ScanFailure, options?: ErrorOptions & { file?: string }) {
@@ -53,3 +64,72 @@ export const scanReason = (
   const reason = reasons[error.code];
   return typeof reason === 'string' ? reason : reason(error.file ?? '');
 };
+
+type Side = 'left' | 'right';
+
+/**
+ * Why the open scan's cortex was not registered: a FreeSurfer tool's exit or its want of memory on
+ * a hemisphere, a file of the tools that could not be downloaded, the licence FreeSurfer refused, a
+ * worker the browser stopped (a hemisphere's, or the scan's own without `side`), a fit that did not
+ * run when the registration ran again, the reader's cancel, or an error of Planum's own.
+ */
+export type RegistrationFailure =
+  | { cause: 'exit'; tool: string; status: number; side: Side }
+  | { cause: 'memory'; tool: string; side: Side }
+  | { cause: 'download'; file: string }
+  | { cause: 'licence' }
+  | { cause: 'worker'; side?: Side }
+  | { cause: 'fit' }
+  | { cause: 'cancelled' }
+  | { cause: 'unexpected' };
+
+/** A registration that failed for a cause the reader is told; it crosses the workers as its failure. */
+export class RegistrationError extends Error {
+  readonly failure: RegistrationFailure;
+
+  constructor(failure: RegistrationFailure, options?: ErrorOptions) {
+    super(`The cortex was not registered (${JSON.stringify(failure)})`, options);
+    this.name = 'RegistrationError';
+    this.failure = failure;
+  }
+}
+
+/** The words a failed registration is said in (i18n/areas/scan.ts). */
+interface RegistrationCopy {
+  registrationFailed: (cause: string) => string;
+  registrationCancelled: string;
+  registration: {
+    exit: (tool: string, status: number, side: string) => string;
+    memory: (tool: string, side: string) => string;
+    download: (file: string) => string;
+    licence: string;
+    worker: (side: string) => string;
+    scanWorker: string;
+    fit: string;
+    unexpected: string;
+  };
+  dialog: { side: Record<Side, string> };
+}
+
+/** A failed registration's reason in the reader's language. */
+export function registrationReason(copy: RegistrationCopy, failure: RegistrationFailure): string {
+  const { registration: said, dialog } = copy;
+  switch (failure.cause) {
+    case 'cancelled':
+      return copy.registrationCancelled;
+    case 'exit':
+      return copy.registrationFailed(
+        said.exit(failure.tool, failure.status, dialog.side[failure.side]),
+      );
+    case 'memory':
+      return copy.registrationFailed(said.memory(failure.tool, dialog.side[failure.side]));
+    case 'download':
+      return copy.registrationFailed(said.download(failure.file));
+    case 'worker':
+      return copy.registrationFailed(
+        failure.side ? said.worker(dialog.side[failure.side]) : said.scanWorker,
+      );
+    default:
+      return copy.registrationFailed(said[failure.cause]);
+  }
+}

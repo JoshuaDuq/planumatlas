@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { RegistrationError } from '../scan-error.ts';
 import { STEPS } from './chain.ts';
-import { registeredLayers, registrationShare } from './register.ts';
+import { loadFsaverage, registeredLayers, registrationShare } from './register.ts';
 
 const chain = STEPS.reduce((sum, { seconds }) => sum + seconds, 0);
 const sphere = STEPS.findIndex(({ tool }) => tool === 'mris_sphere');
@@ -29,9 +30,11 @@ describe('registrationShare', () => {
 describe('registeredLayers', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('a hemisphere that fails stops the other hemisphere’s worker', async () => {
+  /** Two registration workers that never reply on their own, and the registration waiting on them. */
+  const registering = () => {
     const workers: {
       terminated: boolean;
+      onmessage: ((event: { data: unknown }) => void) | null;
       onerror: ((event: { message: string }) => void) | null;
     }[] = [];
     vi.stubGlobal(
@@ -39,7 +42,7 @@ describe('registeredLayers', () => {
       class {
         terminated = false;
         onmessage = null;
-        onerror: ((event: { message: string }) => void) | null = null;
+        onerror = null;
         constructor() {
           workers.push(this);
         }
@@ -52,16 +55,56 @@ describe('registeredLayers', () => {
     // fsaverage's files never arrive: the registration is what ends the wait.
     vi.stubGlobal('fetch', () => new Promise(() => {}));
     const surface = { white: new Float32Array(9), faces: new Uint32Array([0, 1, 2]) };
-    const registering = registeredLayers(
+    const ended = registeredLayers(
       { lh: surface, rh: surface } as never,
       {} as never,
       '/scan-tools/',
       'licence',
       () => {},
+    ).then(
+      () => null,
+      (error: unknown) => error,
     );
+    return { workers, ended };
+  };
+
+  it('a hemisphere whose worker the browser stopped is named, and stops the other’s', async () => {
+    const { workers, ended } = registering();
     expect(workers).toHaveLength(2);
     workers[0]!.onerror!({ message: 'out of memory' });
-    await expect(registering).rejects.toThrow('out of memory');
+    const error = await ended;
+    expect(error).toBeInstanceOf(RegistrationError);
+    expect((error as RegistrationError).failure).toEqual({ cause: 'worker', side: 'left' });
     expect(workers.map(({ terminated }) => terminated)).toEqual([true, true]);
+  });
+
+  it('carries the cause a worker gives, and an error without one as it is', async () => {
+    const failure = { cause: 'exit', tool: 'mris_register', status: 1, side: 'right' };
+    const given = registering();
+    given.workers[1]!.onmessage!({ data: { kind: 'error', error: 'exited', failure } });
+    expect(((await given.ended) as RegistrationError).failure).toEqual(failure);
+
+    const plain = registering();
+    plain.workers[0]!.onmessage!({
+      data: { kind: 'error', error: 'mris_sphere gave no final distance error' },
+    });
+    const error = await plain.ended;
+    expect(error).not.toBeInstanceOf(RegistrationError);
+    expect(error).toEqual(new Error('lh registration: mris_sphere gave no final distance error'));
+  });
+});
+
+describe('loadFsaverage', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('names a file of fsaverage that could not be downloaded', async () => {
+    vi.stubGlobal('fetch', async (url: URL) =>
+      url.pathname.endsWith('labels.bin') ? new Response('', { status: 404 }) : new Response(''),
+    );
+    const error = await loadFsaverage().then(
+      () => null,
+      (thrown: unknown) => thrown,
+    );
+    expect((error as RegistrationError).failure).toEqual({ cause: 'download', file: 'labels.bin' });
   });
 });

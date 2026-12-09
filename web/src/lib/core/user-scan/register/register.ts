@@ -7,26 +7,25 @@ import { carrySphere, carryValues, readLayers, type Fsaverage } from '../fsavera
 import layers from '../fsaverage/layers.json';
 import type { Hemisphere } from '../topofit/preprocess.ts';
 import type { TopoFitSurfaces } from '../topofit/surfaces.ts';
+import { RegistrationError } from '../scan-error.ts';
 import { countFolds, type RegistrationCheck, type Side } from '../statistics.ts';
-import { STEPS } from './chain.ts';
+import { download, STEPS } from './chain.ts';
 import { readSurface, writeSurface } from './surface-file.ts';
 import type { RegisterJob, RegisterReply } from './worker.ts';
 
 const HEMISPHERES: readonly Hemisphere[] = ['lh', 'rh'];
 
-async function download(url: URL): Promise<ArrayBuffer> {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`${url.pathname}: HTTP ${response.status}`);
-  return response.arrayBuffer();
-}
-
 /** fsaverage's sphere.reg, atlas labels, language atlas and body map (scripts/prepare_scan_fsaverage.py). */
 export async function loadFsaverage(): Promise<Fsaverage> {
   const [sphere, labels, language, body] = await Promise.all([
-    download(new URL('../fsaverage/sphere.bin', import.meta.url)).then((b) => new Float32Array(b)),
-    download(new URL('../fsaverage/labels.bin', import.meta.url)).then((b) => new Int16Array(b)),
-    download(new URL('../fsaverage/language.bin', import.meta.url)).then((b) => new Uint8Array(b)),
-    download(new URL('../fsaverage/body.bin', import.meta.url)).then((b) => new Uint8Array(b)),
+    download(new URL('../fsaverage/sphere.bin', import.meta.url)).then(
+      (b) => new Float32Array(b.buffer),
+    ),
+    download(new URL('../fsaverage/labels.bin', import.meta.url)).then(
+      (b) => new Int16Array(b.buffer),
+    ),
+    download(new URL('../fsaverage/language.bin', import.meta.url)),
+    download(new URL('../fsaverage/body.bin', import.meta.url)),
   ]);
   const count = layers.vertices;
   if (
@@ -62,11 +61,18 @@ function registerHemisphere(
 ): Promise<Registered> {
   const { white, faces } = surfaces[hemi];
   const fitted = writeSurface(white, faces);
+  const side = hemi === 'lh' ? 'left' : 'right';
   const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
   return new Promise<Registered>((resolve, reject) => {
     worker.onmessage = ({ data }: MessageEvent<RegisterReply>) => {
       if (data.kind === 'step') return onStep(data.step);
-      if (data.kind === 'error') return reject(new Error(`${hemi} registration: ${data.error}`));
+      if (data.kind === 'error') {
+        return reject(
+          data.failure
+            ? new RegistrationError(data.failure, { cause: data.error })
+            : new Error(`${hemi} registration: ${data.error}`),
+        );
+      }
       if (data.kind !== 'done')
         return reject(new Error(`${hemi} registration replied ${data.kind}`));
       const remeshed = readSurface(data.white);
@@ -83,7 +89,8 @@ function registerHemisphere(
         check: { distance_error_percent: data.distanceError, folds },
       });
     };
-    worker.onerror = (event) => reject(new Error(event.message || 'A registration worker failed'));
+    worker.onerror = (event) =>
+      reject(new RegistrationError({ cause: 'worker', side }, { cause: event.message }));
     stopped.addEventListener('abort', () => reject(new Error(`${hemi} registration stopped`)), {
       once: true,
     });
