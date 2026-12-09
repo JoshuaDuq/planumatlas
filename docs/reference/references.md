@@ -39,6 +39,8 @@ Every paper here, and in the clinical and circuit data, is checked by its PMID a
 
   Billot, B., Magdamo, C., Cheng, Y., Arnold, S. E., Das, S., & Iglesias, J. E. (2023). Robust machine learning segmentation for large-scale analysis of heterogeneous clinical brain MRI datasets. *Proceedings of the National Academy of Sciences*, 120(9), e2216399120. [doi:10.1073/pnas.2216399120](https://doi.org/10.1073/pnas.2216399120). PMID 36802420. The QC regressor SuperSynth runs on its segmentation; the paper calls a class failed below a predicted Dice of 0.65.
 
+  Pauli, W. M., Nili, A. N., & Tyszka, J. M. (2018). A high-resolution probabilistic in vivo atlas of human subcortical brain nuclei. *Scientific Data*, 5, 180063. [doi:10.1038/sdata.2018.63](https://doi.org/10.1038/sdata.2018.63). PMID 29664465. CIT168 v1.1.0 (CC BY 4.0), not published by Planum. On the MNI template its nigral labels show NextBrain's pars compacta lying on the pars reticulata, so Planum draws the two as one.
+
 ### Reference datasets and tools
 
 - **MGH Connectome Diffusion Microstructure Dataset (CDMD).**

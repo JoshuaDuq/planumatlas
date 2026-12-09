@@ -10,9 +10,9 @@
   "method": "Every labelled voxel of the template's own NextBrain segmentation carried through the published field and painted on this brain's NextBrain grid; each structure scored against this brain's structure of the same label by Dice and by the distance between centres. An upper bound on registration error: it includes the disagreement between two segmentations",
   "template_voxels_outside_field": 742,
   "summary": {
-    "structures": 510,
+    "structures": 508,
     "centroid_mm": {
-      "median": 1.16,
+      "median": 1.17,
       "p90": 2.93
     },
     "dice_median": 0.37,
@@ -24,12 +24,12 @@
       },
       {
         "under_mm3": 100,
-        "structures": 130,
+        "structures": 129,
         "dice_median": 0.36
       },
       {
         "under_mm3": 500,
-        "structures": 83,
+        "structures": 82,
         "dice_median": 0.53
       },
       {
@@ -704,13 +704,6 @@
       "centroid_mm": 2.436
     },
     {
-      "index": 310,
-      "name": "Left-substantia_nigra__reticular_part",
-      "volume_mm3": 131.65,
-      "dice": 0.3082,
-      "centroid_mm": 1.768
-    },
-    {
       "index": 312,
       "name": "Left-central_part_of_medial_division_of_md",
       "volume_mm3": 53.44,
@@ -849,13 +842,6 @@
       "volume_mm3": 134.46,
       "dice": 0.5995,
       "centroid_mm": 0.801
-    },
-    {
-      "index": 352,
-      "name": "Left-substantia_nigra__compact_part",
-      "volume_mm3": 93.95,
-      "dice": 0.5245,
-      "centroid_mm": 0.773
     },
     {
       "index": 354,
@@ -1845,6 +1831,13 @@
       "centroid_mm": 1.269
     },
     {
+      "index": 9001,
+      "name": "Left-substantia_nigra",
+      "volume_mm3": 225.6,
+      "dice": 0.5505,
+      "centroid_mm": 1.412
+    },
+    {
       "index": 10007,
       "name": "Right-white_matter_of_forebrain",
       "volume_mm3": 166392.97,
@@ -2489,13 +2482,6 @@
       "centroid_mm": 1.889
     },
     {
-      "index": 10310,
-      "name": "Right-substantia_nigra__reticular_part",
-      "volume_mm3": 150.59,
-      "dice": 0.3485,
-      "centroid_mm": 1.359
-    },
-    {
       "index": 10312,
       "name": "Right-central_part_of_medial_division_of_md",
       "volume_mm3": 40.51,
@@ -2634,13 +2620,6 @@
       "volume_mm3": 155.2,
       "dice": 0.5815,
       "centroid_mm": 0.792
-    },
-    {
-      "index": 10352,
-      "name": "Right-substantia_nigra__compact_part",
-      "volume_mm3": 102.02,
-      "dice": 0.5027,
-      "centroid_mm": 0.953
     },
     {
       "index": 10354,
@@ -3614,6 +3593,13 @@
       "volume_mm3": 4823.42,
       "dice": 0.7848,
       "centroid_mm": 0.667
+    },
+    {
+      "index": 19001,
+      "name": "Right-substantia_nigra",
+      "volume_mm3": 252.61,
+      "dice": 0.551,
+      "centroid_mm": 1.277
     }
   ]
 }

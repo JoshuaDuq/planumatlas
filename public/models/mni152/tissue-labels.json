@@ -25011,8 +25011,8 @@
       "order": "F",
       "compression": "gzip",
       "byte_length": 11158560,
-      "sha256": "a79fd6a403f670d40cb9d79733bca191e92ec8b5d06136808d3dee86dc2d62aa",
-      "decoded_sha256": "7b5eae5ba14db4f92a5ce44fee1f92bb7cd90934d196c0856f6faeebc7820658",
+      "sha256": "7e7c95b3ca24a81d7aaffa97e4c640e22ee9f5044080563b0a57cf6920f93f3c",
+      "decoded_sha256": "954811f5bba157cd7ad5526bfba7596d8acdb5a38a8009923125fb870664b9dc",
       "voxel_to_surface_ras_mm": [
         [
           0.800000011920929,
@@ -26124,18 +26124,6 @@
           "region_id": "nextbrain:left:309"
         },
         {
-          "source_label_id": 310,
-          "name": "Left-substantia_nigra__reticular_part",
-          "color": [
-            108,
-            169,
-            191
-          ],
-          "hemisphere": "left",
-          "kind": "tissue",
-          "region_id": "nextbrain:left:310"
-        },
-        {
           "source_label_id": 312,
           "name": "Left-central_part_of_medial_division_of_md",
           "color": [
@@ -26374,18 +26362,6 @@
           "hemisphere": "left",
           "kind": "tissue",
           "region_id": "nextbrain:left:350"
-        },
-        {
-          "source_label_id": 352,
-          "name": "Left-substantia_nigra__compact_part",
-          "color": [
-            67,
-            128,
-            143
-          ],
-          "hemisphere": "left",
-          "kind": "tissue",
-          "region_id": "nextbrain:left:352"
         },
         {
           "source_label_id": 354,
@@ -28008,6 +27984,18 @@
           "region_id": "nextbrain:left:2035"
         },
         {
+          "source_label_id": 9001,
+          "name": "Left-substantia_nigra",
+          "color": [
+            67,
+            128,
+            143
+          ],
+          "hemisphere": "left",
+          "kind": "tissue",
+          "region_id": "nextbrain:left:9001"
+        },
+        {
           "source_label_id": 10007,
           "name": "Right-white_matter_of_forebrain",
           "color": [
@@ -29076,18 +29064,6 @@
           "region_id": "nextbrain:right:10309"
         },
         {
-          "source_label_id": 10310,
-          "name": "Right-substantia_nigra__reticular_part",
-          "color": [
-            108,
-            169,
-            191
-          ],
-          "hemisphere": "right",
-          "kind": "tissue",
-          "region_id": "nextbrain:right:10310"
-        },
-        {
           "source_label_id": 10312,
           "name": "Right-central_part_of_medial_division_of_md",
           "color": [
@@ -29326,18 +29302,6 @@
           "hemisphere": "right",
           "kind": "tissue",
           "region_id": "nextbrain:right:10350"
-        },
-        {
-          "source_label_id": 10352,
-          "name": "Right-substantia_nigra__compact_part",
-          "color": [
-            67,
-            128,
-            143
-          ],
-          "hemisphere": "right",
-          "kind": "tissue",
-          "region_id": "nextbrain:right:10352"
         },
         {
           "source_label_id": 10354,
@@ -30958,6 +30922,18 @@
           "hemisphere": "right",
           "kind": "tissue",
           "region_id": "nextbrain:right:12035"
+        },
+        {
+          "source_label_id": 19001,
+          "name": "Right-substantia_nigra",
+          "color": [
+            67,
+            128,
+            143
+          ],
+          "hemisphere": "right",
+          "kind": "tissue",
+          "region_id": "nextbrain:right:19001"
         }
       ],
       "label_method": "NextBrain labels from this brain's own Bayesian segmentation (FreeSurfer 8.2, 0.4 mm), reduced to 2x2x2 blocks for cut faces: each block takes its most frequent label, a tie going to the label rarer in the whole volume. No label value is invented; surfaces and region measurements use the source grid.",

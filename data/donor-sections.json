@@ -1699,16 +1699,6 @@
       },
       "skipped": []
     },
-    "310": {
-      "same_code_dice": 0.421,
-      "donor_codes": [
-        310
-      ],
-      "qualifying_sections": 104,
-      "donors": 5,
-      "plate": null,
-      "reason": "the donors' label under this code is another region in the full protocol"
-    },
     "312": {
       "same_code_dice": 0.88,
       "donor_codes": [
@@ -2046,16 +2036,6 @@
         "outline_iou": 0.984
       },
       "skipped": []
-    },
-    "352": {
-      "same_code_dice": 0.193,
-      "donor_codes": [
-        352
-      ],
-      "qualifying_sections": 104,
-      "donors": 5,
-      "plate": null,
-      "reason": "the donors' label under this code is another region in the full protocol"
     },
     "354": {
       "same_code_dice": 0.821,
@@ -4314,6 +4294,27 @@
         "outline_iou": 0.993
       },
       "skipped": []
+    },
+    "9001": {
+      "same_code_dice": 0.535,
+      "donor_codes": [
+        352,
+        310
+      ],
+      "qualifying_sections": 120,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 40,
+        "block_name": "P1.2",
+        "section": 10,
+        "area_mm2": 33.58,
+        "outline_iou": 0.988
+      },
+      "skipped": [
+        "P57-16 block 16 section 6: label 9001: outline IoU 0.99, on tissue 0.83",
+        "P57-16 block 16 section 10: label 9001: outline IoU 0.98, on tissue 0.83"
+      ]
     }
   }
 }

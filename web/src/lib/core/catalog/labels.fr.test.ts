@@ -201,10 +201,7 @@ test('NextBrain source names with French entries expand to their verified French
     core_of_nucleus_accumbens: { name: 'Cœur du noyau accumbens', group: 'Ganglions de la base' },
     optic_chiasm: { name: 'Chiasma optique', group: 'Voies visuelles' },
     pineal_body: { name: 'Corps pinéal', group: 'Diencéphale' },
-    substantia_nigra__compact_part: {
-      name: 'Substance noire, partie compacte',
-      group: 'Tronc cérébral',
-    },
+    substantia_nigra: { name: 'Substance noire', group: 'Tronc cérébral' },
     periaqueductal_gray_substance: {
       name: 'Substance grise périaqueducale',
       group: 'Tronc cérébral',
@@ -223,7 +220,7 @@ test('NextBrain source names with French entries expand to their verified French
       core_of_nucleus_accumbens: 101,
       optic_chiasm: 161,
       pineal_body: 506,
-      substantia_nigra__compact_part: 352,
+      substantia_nigra: 9001,
       periaqueductal_gray_substance: 465,
       stratum_oriens_of_caudal_ca1: 565,
       granular_layer_of_caudal_dentate_gyrus: 559,

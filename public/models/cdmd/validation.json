@@ -1014,8 +1014,8 @@
       "cerebral_tissue_unassigned": 0.0122,
       "hemisphere_agreement": 0.996
     },
-    "regions_with_shares": 1616,
-    "small_structures_named": 345
+    "regions_with_shares": 1615,
+    "small_structures_named": 344
   },
   "cerebellar_functions": {
     "checks": {
@@ -1444,9 +1444,17 @@
   },
   "nextbrain_structures": {
     "file": "nextbrain.glb",
-    "sha256": "94a2d117188a684a6d86d38be252bc03a8999894b6d6be808d48e514522c9283",
+    "sha256": "1ceedf91dec97b23b97b39e6731318eeb4272b90fcd357bf5eed4752c987b1b0",
     "maximum_allowed_displacement_mm": 0.6,
     "regions": [
+      {
+        "id": "nextbrain:right:19001",
+        "boundary_edges": 0,
+        "pinch_edges": 0,
+        "maximum_display_displacement_mm": 0.1941663336531956,
+        "misclassified_voxel_centres": 0,
+        "mesh_volume_mm3": 251.14121971115375
+      },
       {
         "id": "nextbrain:right:10843",
         "boundary_edges": 0,
@@ -1960,14 +1968,6 @@
         "mesh_volume_mm3": 333.1742123207785
       },
       {
-        "id": "nextbrain:right:10352",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.19360064343769579,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 100.45855651568937
-      },
-      {
         "id": "nextbrain:right:10350",
         "boundary_edges": 0,
         "pinch_edges": 0,
@@ -2110,14 +2110,6 @@
         "maximum_display_displacement_mm": 0.19643972964248135,
         "misclassified_voxel_centres": 0,
         "mesh_volume_mm3": 38.73304102825517
-      },
-      {
-        "id": "nextbrain:right:10310",
-        "boundary_edges": 0,
-        "pinch_edges": 3,
-        "maximum_display_displacement_mm": 0.4109509034564448,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 147.6183633809293
       },
       {
         "id": "nextbrain:right:10306",
@@ -2598,6 +2590,14 @@
         "maximum_display_displacement_mm": 0.21599178764202664,
         "misclassified_voxel_centres": 0,
         "mesh_volume_mm3": 2369.118152623528
+      },
+      {
+        "id": "nextbrain:left:9001",
+        "boundary_edges": 0,
+        "pinch_edges": 0,
+        "maximum_display_displacement_mm": 0.2034714854167803,
+        "misclassified_voxel_centres": 0,
+        "mesh_volume_mm3": 223.69851511742374
       },
       {
         "id": "nextbrain:left:843",
@@ -3144,14 +3144,6 @@
         "mesh_volume_mm3": 290.15443139708725
       },
       {
-        "id": "nextbrain:left:352",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.20910593960647675,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 92.02257783804369
-      },
-      {
         "id": "nextbrain:left:350",
         "boundary_edges": 0,
         "pinch_edges": 0,
@@ -3294,14 +3286,6 @@
         "maximum_display_displacement_mm": 0.1903483888488141,
         "misclassified_voxel_centres": 0,
         "mesh_volume_mm3": 50.582441902050235
-      },
-      {
-        "id": "nextbrain:left:310",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.2034714854167803,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 127.70904394173067
       },
       {
         "id": "nextbrain:left:309",
@@ -3787,7 +3771,7 @@
   },
   "nextbrain_cut_labels": {
     "file": "tissues-nextbrain.volume",
-    "sha256": "7fa8b930e98c40c2d176e25b1b42adad4c254fd413ddc22916323f56a6af1bee",
+    "sha256": "36c378299555b4a559d26d9b8ae2068f958c05c37211398d37d81bc13bf28b71",
     "block": 2,
     "voxel_spacing_mm": [
       0.800000011920929,
@@ -3795,8 +3779,8 @@
       0.800000011920929
     ],
     "every_block_is_its_majority": true,
-    "tied_blocks": 110382,
-    "source_voxels_matching_their_cut_label": 0.9638355722019699,
+    "tied_blocks": 110374,
+    "source_voxels_matching_their_cut_label": 0.9638453741985518,
     "labels_absent_from_cut": [
       100,
       160,
@@ -3833,7 +3817,7 @@
   },
   "learning_structures": {
     "file": "learning.glb",
-    "sha256": "87f8704112020daa3318a12a5cafc8de94dc4988054fe90dd4463f9a31979085",
+    "sha256": "04cd15ca39c04a2f2a8ed56b03ad8d6ed57407d65e551768d4ee64f9a5f615c5",
     "regions": [
       {
         "id": "learning:left:caudate",
@@ -4970,13 +4954,13 @@
   },
   "boundary_certainty": {
     "file": "boundary-certainty.json",
-    "rated_pairs": 1738,
-    "pairs_below_minimum": 2387,
-    "share_of_interface_voxels_rated": 0.9910316142042483,
-    "median_near_tie_share": 0.19384888786975463,
-    "interface_weighted_near_tie_share": 0.2610112711981798,
-    "near_tie_voxels": 1061305,
-    "share_of_near_ties_against_a_face_neighbour": 0.9315267524415696
+    "rated_pairs": 1728,
+    "pairs_below_minimum": 2383,
+    "share_of_interface_voxels_rated": 0.9910413220009345,
+    "median_near_tie_share": 0.19482860903579838,
+    "interface_weighted_near_tie_share": 0.26105825364891705,
+    "near_tie_voxels": 1061035,
+    "share_of_near_ties_against_a_face_neighbour": 0.9315206378677423
   },
   "white_matter": {
     "file": "white-matter.volume",
@@ -5297,9 +5281,9 @@
   },
   "landing": {
     "space": "mni152nlin2009casym",
-    "structures": 510,
+    "structures": 508,
     "centroid_mm": {
-      "median": 1.16,
+      "median": 1.17,
       "p90": 2.93
     },
     "dice_median": 0.37,
@@ -5311,12 +5295,12 @@
       },
       {
         "under_mm3": 100,
-        "structures": 130,
+        "structures": 129,
         "dice_median": 0.36
       },
       {
         "under_mm3": 500,
-        "structures": 83,
+        "structures": 82,
         "dice_median": 0.53
       },
       {
@@ -5587,7 +5571,7 @@
       "julich": 275,
       "schaefer": 400,
       "desikan": 68,
-      "nextbrain": 514,
+      "nextbrain": 512,
       "learning": 110,
       "pam50": 34,
       "aan": 16,

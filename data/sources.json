@@ -3937,6 +3937,26 @@
       "citation": "https://surfer.nmr.mgh.harvard.edu/fswiki/recon-all"
     },
     {
+      "path": "data/cdmd/coordinate-landing.json",
+      "sha256": "0bb4af375b6397f6e3300ec36dfe83150e3bbf0a4572a984845b7679f3bf46c3",
+      "anatomy": "cdmd",
+      "derived_from": [
+        {
+          "path": "data/cdmd/coordinates/mni152nlin2009casym-field.nii.gz",
+          "sha256": "2c20d8cbcdc31bb41e2acb875fef6f11bb5fb402af3f6000a03d4baf4d9104db"
+        },
+        {
+          "path": "data/nextbrain-cdmd/nextbrain-cdmd.mgz",
+          "sha256": "960e602c4c8aa885c5c3421928c9edc7198905706958ce0441d331b881bdd673"
+        },
+        {
+          "path": "data/nextbrain-mni152/nextbrain-mni152.mgz",
+          "sha256": "75af070440a4c04700c4089816166e00c872c4468534a2dffbcebf456034273e"
+        }
+      ],
+      "procedure": "scripts/measure_landing.py: the template's own NextBrain structures carried through the published coordinate field and scored against this brain's"
+    },
+    {
       "path": "public/models/mni152nlin2009casym/julich-probabilities.field",
       "sha256": "49dc465bc55adcbdcdda48045c2e8439075a9d39d1c60b13d84d36b9076d5da4",
       "derived_from": [
@@ -3998,7 +4018,7 @@
     },
     {
       "path": "data/donor-sections.json",
-      "sha256": "44440e43be35af3550720667ce1bc6aabd4ca023f36b9975ee62c4567939afc2",
+      "sha256": "aadc6256a2f6dcefa04773ee8fa9452849f668926001c889fd78ea7fbf4f6c01",
       "derived_from": [
         {
           "url": "https://github.com/UCL/BrainAtlas-P57-16/tree/21b097d599fbeae883119c768ff7897dd438d4d2"

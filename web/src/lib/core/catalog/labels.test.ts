@@ -276,7 +276,7 @@ test('the picture hides deep structures and what lies inside the brainstem and c
   assert.equal(hidden('nextbrain:left:580'), false, 'pons');
   assert.equal(hidden('learning:left:dentate'), true, 'inside the cerebellum');
   assert.equal(hidden('aseg:left:7'), true, 'cerebellar white matter');
-  assert.equal(hidden('nextbrain:left:352'), true, 'substantia nigra, inside the midbrain');
+  assert.equal(hidden('nextbrain:left:9001'), true, 'substantia nigra, inside the midbrain');
   assert.equal(hidden('learning:left:red-nucleus'), true);
   assert.equal(hidden('aan:midline:dorsal-raphe'), true);
   assert.equal(hidden('destrieux:left:38'), false);

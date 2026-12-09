@@ -1,6 +1,6 @@
 # Internal anatomy
 
-Planum draws the deep anatomy of one brain, `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD), at three exclusive levels of detail (Fig. 1a–c). The levels are the teaching set (110 solids, each an explicit union of source labels), FreeSurfer's aseg (32 structures) and the brain's own NextBrain histological segmentation (514 labels, of which 292 are meshed). Every solid is smoothed by at most 0.6 mm and leaves every source voxel centre on its own side. Cut faces read the NextBrain labels (Fig. 1c) and FreeSurfer's 68 gyral white-matter parcels. Every segmentation is a model estimate from one 1 mm T1-weighted magnetic resonance imaging (MRI) scan, the T1.
+Planum draws the deep anatomy of one brain, `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD), at three exclusive levels of detail (Fig. 1a–c). The levels are the teaching set (110 solids, each an explicit union of source labels), FreeSurfer's aseg (32 structures) and the brain's own NextBrain histological segmentation (512 labels, of which 290 are meshed). Every solid is smoothed by at most 0.6 mm and leaves every source voxel centre on its own side. Cut faces read the NextBrain labels (Fig. 1c) and FreeSurfer's 68 gyral white-matter parcels. Every segmentation is a model estimate from one 1 mm T1-weighted magnetic resonance imaging (MRI) scan, the T1.
 
 ```{figure} figures/internal-anatomy-1-light.webp
 :alt: Three views of the same coronal cut through the deep anatomy, seen from the front with the cortex hidden. The first shows a few large teaching units, the second FreeSurfer's coarser structures, and the third NextBrain's many fine nuclei and layers with the teaching set's cerebellar lobules below them.
@@ -43,7 +43,7 @@ Each structure was cropped to its box and padded by one voxel. `skimage.measure.
 3. The voxel centres that the surface had crossed were found. Rays ran along the first voxel axis, offset $(1.3, 2.7) \times 10^{-4}$ voxel from the lattice, and the crossing parity was compared with the source mask.
 4. The displacement of every vertex within 1.75 voxel of a crossed centre was halved. Steps 3 and 4 were repeated for up to 12 halvings, and the build fails if a centre is still crossed.
 
-Reported volumes are voxel counts × voxel volume, never mesh volumes. aseg publishes the 32 labels in the anatomy's `structures.labels` (Fig. 1b). This FreeSurfer 8.2 aseg has no choroid-plexus (31, 63) or optic-chiasm (85) label. NextBrain meshes each label of ≥ 10 mm³ that is not bulk tissue. Bulk tissue is any name containing `ctx-`, `white_matter` or `_of_pva`. That leaves 292 of 514 labels as solids and 222 as cut labels only.
+Reported volumes are voxel counts × voxel volume, never mesh volumes. aseg publishes the 32 labels in the anatomy's `structures.labels` (Fig. 1b). This FreeSurfer 8.2 aseg has no choroid-plexus (31, 63) or optic-chiasm (85) label. NextBrain meshes each label of ≥ 10 mm³ that is not bulk tissue. Bulk tissue is any name containing `ctx-`, `white_matter` or `_of_pva`. That leaves 290 of 512 labels as solids and 222 as cut labels only. NextBrain's pars compacta (352) and pars reticulata (310) of the substantia nigra are drawn as one substantia nigra on each side (label 9001, right 19001; `merged_labels` in `config/model.yaml`). The simplified atlas places its pars compacta about 2 mm too ventral, on the pars reticulata: on the MNI template, CIT168's ([Pauli et al. 2018](../reference/references.md#cortical-and-subcortical-atlases)) SNc:SNr probability over its voxels is 0.5, against 1.5 for the full atlas's.
 
 ### Teaching-set unions
 
@@ -65,7 +65,7 @@ The NextBrain level draws the unit too, so the medulla meets the spinal cord the
 
 ### What the NextBrain level borrows from the teaching set
 
-NextBrain leaves some tissue without a surface of its own. It meshes none of its cerebellar cortical layers (the `_of_pva` labels are bulk tissue), its corpus callosum lies inside the forebrain white matter it also leaves unmeshed, and it labels no cerebrospinal fluid, so it has no ventricles. Its level alone would show the cerebellar nuclei with no cerebellum around them, and an empty medial wall where the callosum and the lateral ventricles lie. The level therefore draws these teaching-set units as it draws the caudal medulla: CerebNet's 25 lobules where they are published (aseg's two cerebellar-cortex units elsewhere), the corpus callosum, both lateral ventricles and the third and fourth ventricles (`drawn_in_nextbrain` in `config/learning-anatomy.yaml`). Each record carries `also_drawn_in: [nextbrain]` and `nextbrain.glb` holds the same mesh, with the lobules' openness quantized over the span `learning.glb` uses. The level's `region_count` is therefore 327 on CDMD: 292 NextBrain solids, the caudal medulla, 25 lobules, five callosal segments and four ventricles. These units enclose or touch NextBrain's own as they do in the teaching set (the lobules hold the cerebellar nuclei, the callosum meets the fornix); hiding or isolating a region, or a cut, shows what lies inside.
+NextBrain leaves some tissue without a surface of its own. It meshes none of its cerebellar cortical layers (the `_of_pva` labels are bulk tissue), its corpus callosum lies inside the forebrain white matter it also leaves unmeshed, and it labels no cerebrospinal fluid, so it has no ventricles. Its level alone would show the cerebellar nuclei with no cerebellum around them, and an empty medial wall where the callosum and the lateral ventricles lie. The level therefore draws these teaching-set units as it draws the caudal medulla: CerebNet's 25 lobules where they are published (aseg's two cerebellar-cortex units elsewhere), the corpus callosum, both lateral ventricles and the third and fourth ventricles (`drawn_in_nextbrain` in `config/learning-anatomy.yaml`). Each record carries `also_drawn_in: [nextbrain]` and `nextbrain.glb` holds the same mesh, with the lobules' openness quantized over the span `learning.glb` uses. The level's `region_count` is therefore 325 on CDMD: 290 NextBrain solids, the caudal medulla, 25 lobules, five callosal segments and four ventricles. These units enclose or touch NextBrain's own as they do in the teaching set (the lobules hold the cerebellar nuclei, the callosum meets the fornix); hiding or isolating a region, or a cut, shows what lies inside.
 
 ### Cerebellar lobules
 
@@ -93,11 +93,11 @@ A cut (`cut`, `pos` in surface RAS mm) intersects each closed solid. `solid-sect
 
 | Test | Criterion | Result |
 | :--- | :--- | :--- |
-| Display displacement, every solid (`validate`) | ≤ 0.6 mm | max 0.600 mm: aseg (32), NextBrain (292), teaching set (110) |
+| Display displacement, every solid (`validate`) | ≤ 0.6 mm | max 0.600 mm: aseg (32), NextBrain (290), teaching set (110) |
 | Misclassified voxel centres, every solid | 0 | 0 |
 | Teaching-set source volumes | unchanged by display | unchanged |
 | Cut blocks recounted from the source grid | every block its majority; ties to the rarer label | holds; 110,382 tied blocks; 96.4% of source voxels match their cut label |
-| Placement anchors inside their own label | every region | NextBrain 514, teaching set 110, aseg 32, wmparc 68 |
+| Placement anchors inside their own label | every region | NextBrain 512, teaching set 110, aseg 32, wmparc 68 |
 | Teaching unit mostly inside another source | < 0.5 | max 0.241 (stria terminalis); fornix 0.165, septal 0.158, fastigial 0.155 |
 | NextBrain vs aseg, Dice on the 0.4 mm grid | ≥ 0.8, or a documented floor | 0.772–0.892; left amygdala 0.772 against its 0.77 floor ([segmentation agreement](segmentation-agreement.md)) |
 | SuperSynth QC, predicted Dice of 8 tissue classes ([Billot et al. 2023](../reference/references.md#cortical-and-subcortical-atlases)) | ≥ 0.65 per class | CDMD 0.758–0.905; MNI template 0.770–0.928; grey matter lowest on both |

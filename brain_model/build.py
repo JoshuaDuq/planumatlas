@@ -339,7 +339,7 @@ def build_nextbrain_structures(config, bridges, field_ranges=None):
         published, color = table[index]
         name = nextbrain.structure_name_of(published)
         hemisphere = nextbrain.hemisphere_of(index)
-        return {
+        region = {
             "id": nextbrain.region_id_of(index),
             "label": f"{name.replace('_', ' ')} · {hemisphere}",
             "source_name": name,
@@ -348,7 +348,11 @@ def build_nextbrain_structures(config, bridges, field_ranges=None):
             "hemisphere": hemisphere,
             "source_label_id": index,
             "kind": "structure",
-        }, color
+        }
+        notes = nextbrain.merge_notes(config, index)
+        if notes:
+            region["notes"] = notes
+        return region, color
 
     return build_structure_layer(
         config, grid, chosen, describe, "nextbrain.glb", bridges, field_ranges

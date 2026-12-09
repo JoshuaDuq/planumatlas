@@ -20239,6 +20239,25 @@
    "pages": "398-416",
    "corrections": []
   },
+  "pmid:29664465": {
+   "pmid": "29664465",
+   "pmcid": "PMC5903366",
+   "doi": "10.1038/sdata.2018.63",
+   "doi_source": "pubmed",
+   "title": "A high-resolution probabilistic in vivo atlas of human subcortical brain nuclei",
+   "authors": [
+    "Pauli WM",
+    "Nili AN",
+    "Tyszka JM"
+   ],
+   "year": 2018,
+   "pubdate": "2018 Apr 17",
+   "journal": "Scientific Data",
+   "volume": "5",
+   "issue": "1",
+   "pages": "180063",
+   "corrections": []
+  },
   "pmid:29669447": {
    "pmid": "29669447",
    "pmcid": "PMC6803070",

@@ -79,8 +79,8 @@ test('CAT-07: a region without a label stops the catalogue from building', () =>
 });
 
 describe('the published cdmd anatomy', () => {
-  test('CAT-07: all 2130 regions have a non-empty name and group in English and French', () => {
-    assert.equal(manifest.regions.length, 2130);
+  test('CAT-07: all 2128 regions have a non-empty name and group in English and French', () => {
+    assert.equal(manifest.regions.length, 2128);
     for (const region of manifest.regions) {
       for (const lang of ['en', 'fr'] as const) {
         const label = labelOf(region, lang);
@@ -96,7 +96,7 @@ describe('the published cdmd anatomy', () => {
       'aseg:left:12',
       'aseg:midline:253',
       'learning:left:fornix',
-      'nextbrain:left:352',
+      'nextbrain:left:9001',
       'learning:left:dentate',
     ])
       assert.ok(beneath.includes(id), id);
@@ -159,16 +159,16 @@ describe('the published cdmd anatomy', () => {
   test('CAT-22: the published search totals are fixed', () => {
     const total = (query: string, lang: Language) =>
       catalogs[lang].search(query, settings({ lang })).total;
-    assert.equal(total('s', 'en'), 1454);
+    assert.equal(total('s', 'en'), 1452);
     assert.equal(total('noyau', 'fr'), 247);
     assert.equal(total('zzz', 'en'), 0);
     assert.equal(total('', 'en'), 0);
   });
 
-  test('CAT-24: a search for "s" is capped at 50 rows of 1454', () => {
+  test('CAT-24: a search for "s" is capped at 50 rows of 1452', () => {
     const found = catalogs.en.search('s', settings());
     assert.equal(found.rows.length, 50);
-    assert.equal(found.total, 1454);
+    assert.equal(found.total, 1452);
     assert.equal(catalogs.en.search('s', settings(), 5).rows.length, 5);
   });
 

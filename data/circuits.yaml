@@ -2468,16 +2468,16 @@ circuits:
     clinical_references: [clinical-fearnley-1991, clinical-kordower-2013, clinical-holm-2025]
     steps:
       - id: snc
-        region: nextbrain:left:352
-        source_name: substantia_nigra__compact_part
-        name: { en: Left substantia nigra pars compacta · SNc, fr: Pars compacta de la substance noire gauche · SNc }
+        region: nextbrain:left:9001
+        source_name: substantia_nigra
+        name: { en: Left substantia nigra, fr: Substance noire gauche }
         role: { en: Origin of the dopaminergic projection, fr: Origine de la projection dopaminergique }
         explanation:
           en: In long-tailed macaques, retrograde tracing from the putamen labelled dopaminergic neurons in the dorsal and ventral tiers of the pars compacta on the same side.
           fr: Chez le macaque crabier, le traçage rétrograde depuis le putamen a marqué des neurones dopaminergiques dans les étages dorsal et ventral de la pars compacta du même côté.
         mapping:
-          en: NextBrain shows the pars compacta as a single volume. The label does not distinguish the dorsal and ventral tiers.
-          fr: NextBrain représente la pars compacta par un seul volume. L’étiquette ne distingue pas les étages dorsal et ventral.
+          en: Planum shows the substantia nigra as one volume. NextBrain’s simplified atlas places its pars compacta on the pars reticulata. The pars compacta forms the dorsal part of the nigra.
+          fr: Planum représente la substance noire par un seul volume. L’atlas simplifié de NextBrain place sa pars compacta sur la pars reticulata. La pars compacta forme la partie dorsale de la substance noire.
         view: anterior
         plane: axial
       - id: putamen

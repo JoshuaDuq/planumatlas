@@ -28,7 +28,7 @@ Three donors are right hemispheres (P57-16, P41-16, P58-16) and two are left (P8
 
 The donors' labels follow NextBrain's full protocol. Planum segments with the simplified atlas, whose brainstem protocol redraws some labels under the same code. For each code, the Dice coefficient was computed between the full atlas's argmax and the argmax of the simplified atlas's priors on their shared grid. A label has a plate only when that Dice is at least 0.5 (`min_same_code_dice`).
 
-Of the 264 labels, 213 pass (median Dice 0.89). The 51 others name another region in the full protocol, among them the pons (0.01), the ventral tegmental area (0.02) and the periaqueductal grey (0.40).
+Of the 263 labels, 214 pass (median Dice 0.89). The 49 others name another region in the full protocol, among them the pons (0.01), the ventral tegmental area (0.02) and the periaqueductal grey (0.40). The substantia nigra, which Planum draws as one structure (label 9001), is compared as the union of the pars compacta and pars reticulata (0.54).
 
 ### Section index
 
@@ -51,7 +51,7 @@ The high-resolution section was cropped around the label and turned so that supe
 
 Two checks refuse a plate, and the next widest section is tried: the path must overlap the label placed by the same transform (intersection over union at least 0.85), and at least 90% of the label must lie on stained tissue in the plate. Fourteen labels took a later section.
 
-The 213 plates are 205 coronal, 6 sagittal and 2 axial sections. Their fields run from 16 to 81 mm (median 34 mm). They hold 28.4 MB in all (median 123 KB).
+The 214 plates are 206 coronal, 6 sagittal and 2 axial sections. Their fields run from 16 to 81 mm (median 34 mm). They hold 28.6 MB in all (median 123 KB).
 
 ## Display
 
@@ -70,7 +70,7 @@ The plates, their code and their wording stay off the first visit.
 | Orientation | A section's superior edge is drawn up and its right on the right | pass (`tests/test_build_donor_sections.py`) |
 | Outline placement | An asymmetric label is outlined where the picture shows it | pass |
 | Tissue | A label off the stained tissue is refused | pass |
-| Outline overlap of the built plates | Intersection over union ≥ 0.85 | 0.86 at least, 213 plates |
+| Outline overlap of the built plates | Intersection over union ≥ 0.85 | 0.86 at least, 214 plates |
 | Reader | A malformed index or plate is refused | pass (`donor-sections.test.ts`) |
 | Section | Caption, marks, zoom, drag, arrow keys and a failed load | pass (`DonorSection.svelte.test.ts`) |
 

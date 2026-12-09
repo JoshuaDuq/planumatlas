@@ -20222,11 +20222,11 @@ associations:
       en: Both studies examined neurodegeneration post mortem. Fearnley and Lees counted cells on one section per person and estimated progression from people with different disease durations. Their model placed mean loss at symptom onset at 68% in the lateral ventral tier. The later study examined the sampled pars compacta as a whole and found no significant relationship between neuronal density and disease duration.
       fr: Les deux études ont examiné la neurodégénérescence post mortem. Fearnley et Lees ont compté les cellules sur une coupe par personne et ont estimé la progression à partir de personnes dont la maladie évoluait depuis des durées différentes. Leur modèle estimait à 68 % la perte moyenne au début des symptômes dans la partie latérale de l’étage ventral. L’étude ultérieure a examiné la pars compacta dans son ensemble sur les coupes étudiées et n’a pas trouvé d’association statistiquement significative entre la densité neuronale et la durée de la maladie.
     mapping_note:
-      en: Both pars compacta parcels illustrate the territory affected by neurodegeneration. The tissue comparisons used selected sections and leave side-to-side differences unresolved. The parcels include several tiers.
-      fr: Les deux parcelles de la pars compacta illustrent le territoire touché par la neurodégénérescence. Les comparaisons tissulaires portaient sur des coupes sélectionnées et ne permettent pas de préciser les différences d’un côté à l’autre. Les parcelles comprennent plusieurs étages.
+      en: Both substantia nigra parcels contain the territory affected by neurodegeneration. Planum shows each nigra as one volume, because NextBrain’s simplified atlas places its pars compacta on the pars reticulata. The pars compacta forms the dorsal part. The tissue comparisons used selected sections and leave side-to-side differences unresolved.
+      fr: Les deux parcelles de la substance noire contiennent le territoire touché par la neurodégénérescence. Planum représente chaque substance noire par un seul volume, car l’atlas simplifié de NextBrain place sa pars compacta sur la pars reticulata. La pars compacta en forme la partie dorsale. Les comparaisons tissulaires portaient sur des coupes sélectionnées et ne permettent pas de préciser les différences d’un côté à l’autre.
     mappings:
-      - {region: 'nextbrain:left:352', source_name: substantia_nigra__compact_part}
-      - {region: 'nextbrain:right:10352', source_name: substantia_nigra__compact_part}
+      - {region: 'nextbrain:left:9001', source_name: substantia_nigra}
+      - {region: 'nextbrain:right:19001', source_name: substantia_nigra}
     evidence:
       - {reference: fearnley-1991, role: supporting}
       - {reference: heng-2026, role: supporting}

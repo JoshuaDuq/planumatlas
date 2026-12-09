@@ -11,7 +11,7 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - A NextBrain region's **Research data** has a new section, **Donor tissue**: a Luxol fast blue section
   through that structure from one of NextBrain's five donor hemispheres, with the donor's own label
   outlined. The caption says first that the tissue is another person's brain. The plate zooms to 4× and
-  moves by drag or arrow keys. 213 of NextBrain's labels have one, on CDMD and the MNI template; the
+  moves by drag or arrow keys. 214 of NextBrain's labels have one, on CDMD and the MNI template; the
   others are labels the donors' protocol draws as another region.
 - **Circuits** › **Maps** offers a **Language network**: each point of the cortex coloured by the share of
   804 people whose language areas include it, from the LanA atlas, red at 10% to yellow at 90%. The panel
@@ -62,6 +62,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   hippocampus, amygdala and fornix each move apart, where most of each side moved as one block. Each
   structure moves out along its own direction from the centre, as far as it must to stand at least 2 mm
   clear of the structures inside it. The striatum stays whole, and the lateral ventricle stays with it.
+- NextBrain shows the substantia nigra as one structure on each side. Its atlas places the pars compacta
+  about 2 mm too ventral, on the pars reticulata, against the CIT168 atlas. The nigrostriatal tour and
+  the Parkinson’s disease nigral finding mark the whole substantia nigra.
 - The teaching set shows the corpus callosum as FreeSurfer’s five segments, from anterior to posterior.
   The tour between primary auditory cortices marks the posterior segment, and the tour between
   supplementary motor areas marks the central segment.

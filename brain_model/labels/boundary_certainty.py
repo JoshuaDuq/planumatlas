@@ -72,6 +72,9 @@ def load(config, grid):
     # Each hemisphere is segmented on its own, so its runner-up is its own too.
     if not np.all(same_hemisphere(winners, runners)):
         raise ValueError("A NextBrain near tie crosses the midline")
+    # A tie between two labels drawn as one is no tie.
+    near_ties = nextbrain.relabel(near_ties, nextbrain.merges(config))
+    near_ties[near_ties == grid.labels] = nextbrain.BACKGROUND
     return near_ties
 
 

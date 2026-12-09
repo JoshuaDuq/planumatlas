@@ -72,6 +72,44 @@ def read_lut(path):
     return table
 
 
+def merges(config):
+    return config[ATLAS_ID]["merged_labels"]
+
+
+def merge_notes(config, index):
+    """The reader's note on a label drawn from several NextBrain labels; None for any other."""
+    base = index - HEMISPHERE_OFFSET if index > HEMISPHERE_OFFSET else index
+    return next((merge["notes"] for merge in merges(config) if merge["label"] == base), None)
+
+
+def relabel(labels, merges):
+    """Each merge's constituents, in each hemisphere, under the merge's own label."""
+    merged = labels.copy()
+    for merge in merges:
+        for offset in (0, HEMISPHERE_OFFSET):
+            parts = [label + offset for label in merge["labels"]]
+            merged[np.isin(labels, parts)] = merge["label"] + offset
+    return merged
+
+
+def merged_table(table, merges):
+    """The LUT with each merge's constituents replaced by one entry, coloured as its first."""
+    merged = dict(table)
+    for merge in merges:
+        for offset, side in ((0, "Left"), (HEMISPHERE_OFFSET, "Right")):
+            parts = [label + offset for label in merge["labels"]]
+            missing = [part for part in parts if part not in merged]
+            if missing or merge["label"] + offset in merged:
+                raise ValueError(
+                    f"NextBrain merge {merge['name']} needs {missing or parts} in the LUT and "
+                    f"{merge['label'] + offset} free"
+                )
+            merged[merge["label"] + offset] = (f"{side}-{merge['name']}", merged[parts[0]][1])
+            for part in parts:
+                del merged[part]
+    return merged
+
+
 def paths(config):
     settings = config[ATLAS_ID]
     directory = settings["directory"]
@@ -133,6 +171,8 @@ def load(config):
     unknown = sorted(set(np.unique(labels).tolist()) - set(table))
     if unknown:
         raise ValueError(f"NextBrain labels absent from the published LUT: {unknown}")
+    labels = relabel(labels, merges(config))
+    table = merged_table(table, merges(config))
     # An MGH header's own tkregister matrix is centred on that volume, so it is
     # the subject's surface RAS only for the conformed grid. The scanner affine,
     # through orig.mgz, places a volume on any grid.
@@ -258,6 +298,9 @@ def build_regions(config, skip=()):
             "segmentation_volume_mm3": count * grid.voxel_volume_mm3,
             **placed[index],
         }
+        notes = merge_notes(config, index)
+        if notes:
+            region["notes"] = notes
         composition = shares.get(region["id"])
         if composition is not None:
             region["networks"] = composition
