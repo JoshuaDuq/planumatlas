@@ -315,6 +315,10 @@ function addFoldShading(
   // Thickness, the 17 networks and the circuit maps pass their colour through one varying: one of them is
   // drawn at a time, and a circuit map over tissue grey.
   const withCodes = withThickness || withNetwork17 || withCircuitMap;
+  // A looked-up colour can change completely across one thin triangle at a border. Under MSAA a pixel
+  // whose centre lies outside that triangle would extrapolate it past both colours, into a bright speck:
+  // centroid reads it inside.
+  const colour = (name: string) => `centroid varying vec4 ${name};`;
   const extent = sulcExtent(ranges);
   const withSulc = extent !== null;
   const variation = { value: intensity.surface_strength };
@@ -412,9 +416,9 @@ varying float vOpenness;
 varying float vT1;
 varying float vSulcalDepth;
 varying vec4 vUserMap;
-${withNetworks ? 'attribute float _network;\nuniform highp sampler2D networkPalette;\nvarying vec4 vNetworkColor;' : ''}
-${withTerritories ? 'attribute float _territory;\nuniform highp sampler2D territoryPalette;\nvarying vec4 vTerritoryColor;' : ''}
-${withCodes ? 'varying vec4 vCodeColor;' : ''}
+${withNetworks ? `attribute float _network;\nuniform highp sampler2D networkPalette;\n${colour('vNetworkColor')}` : ''}
+${withTerritories ? `attribute float _territory;\nuniform highp sampler2D territoryPalette;\n${colour('vTerritoryColor')}` : ''}
+${withCodes ? colour('vCodeColor') : ''}
 ${withThickness ? 'uniform highp sampler2D thicknessPalette;\nuniform highp sampler2D thicknessCodes;\nuniform int thicknessWidth;\nuniform bool thicknessReady;' : ''}
 ${withNetwork17 ? NETWORK_17_VERTEX_DECLARATIONS : ''}
 ${withCircuitMap ? CIRCUIT_MAP_VERTEX_DECLARATIONS : ''}
@@ -452,9 +456,9 @@ uniform bool userMapReady0;
 uniform bool userMapReady1;
 uniform vec3 userMapBase;
 ${USER_MAP_COLOUR}
-${withNetworks ? 'varying vec4 vNetworkColor;\nuniform float networkMix;' : ''}
-${withTerritories ? 'varying vec4 vTerritoryColor;\nuniform float territoryMix;' : ''}
-${withCodes ? 'varying vec4 vCodeColor;' : ''}
+${withNetworks ? `${colour('vNetworkColor')}\nuniform float networkMix;` : ''}
+${withTerritories ? `${colour('vTerritoryColor')}\nuniform float territoryMix;` : ''}
+${withCodes ? colour('vCodeColor') : ''}
 ${withThickness ? 'uniform float thicknessMix;' : ''}
 ${withNetwork17 ? 'uniform float network17Mix;' : ''}
 ${withCircuitMap ? 'uniform float circuitMapMix;\nuniform vec3 circuitMapBase;' : ''}

@@ -3,9 +3,11 @@ import {
   BufferAttribute,
   Color,
   DataTexture,
+  DataUtils,
   DirectionalLight,
   DoubleSide,
   FloatType,
+  HalfFloatType,
   Mesh,
   MeshStandardMaterial,
   OrthographicCamera,
@@ -22,6 +24,7 @@ import { arterial_territories, networks } from '../../../../test/fixtures/cdmd-m
 import { SULC_RAMP, sulcExtent } from '../../core/catalog/sulcal-depth.ts';
 import type { Region, Rgb } from '../../types/index.ts';
 import { attachNetworks17 } from '../model/networks-17.ts';
+import { addBorderFeather, createFeatherPalette } from './border-feather.ts';
 import { createAnatomicalMaterial } from './materials.ts';
 import type { AnatomicalUserData, SurfacePalettes } from './materials.ts';
 import { networkPalette, paletteTexture } from './network-colors.ts';
@@ -140,8 +143,11 @@ ${shader.vertexShader.replace(lookup, `${field}Color`)}`;
   material.customProgramCacheKey = () => `${key}-attribute`;
 }
 
-/** Every pixel of the patch, lit by one light, in linear float. */
-function draw(geometry: BufferGeometry, material: Material): Float32Array {
+/**
+ * Every pixel of the patch, lit by one light, in linear float. With `samples`, an MSAA frame
+ * resolved from half floats, as the stage draws (renderer.ts).
+ */
+function draw(geometry: BufferGeometry, material: Material, samples = 0): Float32Array {
   const renderer = new WebGLRenderer({ canvas: document.createElement('canvas') });
   const scene = new Scene();
   scene.add(new Mesh(geometry, material));
@@ -150,11 +156,21 @@ function draw(geometry: BufferGeometry, material: Material): Float32Array {
   scene.add(light);
   const camera = new OrthographicCamera(-0.005, 0.005, 0.005, -0.005, 0.001, 1);
   camera.position.z = 0.1;
-  const target = new WebGLRenderTarget(SIZE, SIZE, { type: FloatType });
+  const target = new WebGLRenderTarget(
+    SIZE,
+    SIZE,
+    samples ? { type: HalfFloatType, samples } : { type: FloatType },
+  );
   renderer.setRenderTarget(target);
   renderer.render(scene, camera);
-  const pixels = new Float32Array(SIZE * SIZE * 4);
-  renderer.readRenderTargetPixels(target, 0, 0, SIZE, SIZE, pixels);
+  let pixels = new Float32Array(SIZE * SIZE * 4);
+  if (samples) {
+    const halves = new Uint16Array(pixels.length);
+    renderer.readRenderTargetPixels(target, 0, 0, SIZE, SIZE, halves);
+    pixels = Float32Array.from(halves, (half) => DataUtils.fromHalfFloat(half));
+  } else {
+    renderer.readRenderTargetPixels(target, 0, 0, SIZE, SIZE, pixels);
+  }
   target.dispose();
   material.dispose();
   renderer.dispose();
@@ -268,6 +284,171 @@ test(
     expect(largestDifference(draw(geometry, both.material), carried)).toBe(0);
     palette.dispose();
     geometry.dispose();
+  },
+);
+
+/**
+ * Columns 0.06 px wide on the frame, narrower than 4× MSAA's samples are apart: border triangles
+ * seen edge-on or from afar. At 0.44 px neither SwiftShader nor an Apple GPU extrapolated.
+ */
+const COLUMNS = 1000;
+
+/**
+ * A flat patch past the frame's edges whose vertices alternate between `pair`'s values column by
+ * column, in `field` when one is named: every triangle crosses from one colour to the other.
+ */
+function striped(pair: readonly [number[], number[]], field?: string) {
+  const geometry = new PlaneGeometry(0.012, 0.012, COLUMNS, 1);
+  const count = geometry.getAttribute('position').count;
+  const constant = (value: number) => new BufferAttribute(new Float32Array(count).fill(value), 1);
+  geometry.setAttribute('_sulc', constant(0.5));
+  geometry.setAttribute('_openness', constant(0.8));
+  geometry.setAttribute('_t1', constant(0.5));
+  const values = Array.from({ length: count }, (_, vertex) => pair[(vertex % (COLUMNS + 1)) % 2]!);
+  if (field) {
+    geometry.setAttribute(
+      field,
+      new BufferAttribute(Float32Array.from(values.flat()), pair[0].length),
+    );
+  }
+  return { geometry, values };
+}
+
+test(
+  'SHADER-37 under MSAA every colour looked up per vertex stays between the two that meet: no speck on a border',
+  { timeout: SHADER_COMPILE_TIMEOUT_MS },
+  () => {
+    const network = networkPalette(networks as never);
+    const territory = paletteTexture(TERRITORY_COLORS);
+    // The feather's two slots hold the first and last networks' colours, as a parcel's are written.
+    const feather = createFeatherPalette(2);
+    const linear = ([red, green, blue]: Rgb) =>
+      new Color().setRGB(red / 255, green / 255, blue / 255, SRGBColorSpace).toArray();
+    (feather.image.data as Float32Array).set([
+      ...linear(NETWORK_COLORS[0]!),
+      1,
+      ...linear(NETWORK_COLORS.at(-1)!),
+      1,
+    ]);
+    feather.needsUpdate = true;
+    const none: SurfacePalettes = {
+      network: null,
+      territory: null,
+      thickness: null,
+      network17: null,
+      circuitMap: null,
+    };
+    const tissue = (geometry: BufferGeometry, palettes: SurfacePalettes) => {
+      const region = {
+        id: 'r',
+        kind: 'cortex',
+        atlas: 'a',
+        vertex_count: geometry.getAttribute('position').count,
+      } as Region;
+      const mesh = new Mesh(
+        geometry,
+        new MeshStandardMaterial({ color: '#8a7f78', roughness: 0.6, side: DoubleSide }),
+      );
+      mesh.userData['region_id'] = region.id;
+      const material = createAnatomicalMaterial(
+        mesh,
+        region,
+        appearance,
+        null,
+        undefined,
+        palettes,
+      );
+      const userData = material.userData as AnatomicalUserData;
+      userData.tissueVariation.value = 0;
+      return { mesh: Object.assign(mesh, { material }), region, userData };
+    };
+    // Every route a looked-up colour takes to the surface: the two values whose colours meet, and the
+    // patch dressed with them alternating column by column.
+    const routes: Record<
+      string,
+      { ends: [number, number]; dress: (a: number, b: number) => Mesh }
+    > = {
+      networks: {
+        ends: [1, NETWORK_COLORS.length],
+        dress: (a, b) => {
+          const { geometry } = striped([[a], [b]], '_network');
+          const { mesh, userData } = tissue(geometry, { ...none, network });
+          userData.networkMix!.value = 1;
+          return mesh;
+        },
+      },
+      territories: {
+        ends: [1, TERRITORY_COLORS.length],
+        dress: (a, b) => {
+          const { geometry } = striped([[a], [b]], '_territory');
+          const { mesh, userData } = tissue(geometry, { ...none, territory });
+          userData.territoryMix!.value = 1;
+          return mesh;
+        },
+      },
+      // Through the varying thickness and the circuit maps share.
+      '17 networks': {
+        ends: [1, NETWORK_COLORS.length],
+        dress: (a, b) => {
+          const { geometry, values } = striped([[a], [b]]);
+          const { mesh, region, userData } = tissue(geometry, { ...none, network17: network });
+          const codes = Uint8Array.from(values.flat());
+          attachNetworks17({ meshes: [mesh as never] }, codes, [region], 'a', 255);
+          userData.network17Mix!.value = 1;
+          return mesh;
+        },
+      },
+      // A slot at full weight, so the parcel's own colour is mixed out.
+      'border feather': {
+        ends: [0, 1],
+        dress: (a, b) => {
+          const { geometry } = striped(
+            [
+              [a, 1, 0, 0],
+              [b, 1, 0, 0],
+            ],
+            '_feather',
+          );
+          const { mesh } = tissue(geometry, none);
+          addBorderFeather(mesh.material, feather);
+          return mesh;
+        },
+      },
+    };
+    for (const [route, { ends, dress }] of Object.entries(routes)) {
+      const frame = (a: number, b: number) => {
+        const mesh = dress(a, b);
+        const pixels = draw(mesh.geometry, mesh.material as Material, 4);
+        mesh.geometry.dispose();
+        return pixels;
+      };
+      // Each colour drawn alone bounds, channel by channel, what the two may draw together.
+      const alone = ends.map((value) => frame(value, value));
+      const low = [Infinity, Infinity, Infinity];
+      const high = [-Infinity, -Infinity, -Infinity];
+      for (const pixels of alone) {
+        pixels.forEach((value, at) => {
+          if (at % 4 === 3) return;
+          low[at % 4] = Math.min(low[at % 4]!, value);
+          high[at % 4] = Math.max(high[at % 4]!, value);
+        });
+      }
+      const together = frame(...ends);
+      const overshoot = together.reduce(
+        (largest, value, at) =>
+          at % 4 === 3 ? largest : Math.max(largest, low[at % 4]! - value, value - high[at % 4]!),
+        0,
+      );
+      // Half floats: a few units in the last place. Extrapolated, 0.5 to 1.2.
+      expect(overshoot, route).toBeLessThan(2e-3);
+      // Both colours are drawn, blended: the patch is neither alone.
+      for (const pixels of alone) {
+        expect(largestDifference(together, pixels), route).toBeGreaterThan(0.05);
+      }
+    }
+    network.dispose();
+    territory.dispose();
+    feather.dispose();
   },
 );
 

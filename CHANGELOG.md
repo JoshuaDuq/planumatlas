@@ -147,6 +147,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   a save runs.
 - Feedback edited while it sends keeps the edits, and the form says the earlier message was sent.
 - Under reduced motion, buttons no longer shrink when pressed.
+- Borders between network, territory or map colours on the cortex no longer show bright one-pixel
+  specks.
 
 ## [0.1.3] - 2026-11-27
 
