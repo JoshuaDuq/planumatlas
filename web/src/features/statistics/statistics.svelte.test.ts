@@ -62,6 +62,17 @@ const coarse: ScanStatistics = {
   input: { ...folded.input, shape: [88, 128, 128], voxel_mm: [2, 2, 2] },
   white_to_cortex: 0.82,
 };
+// FreeSurfer's quality measures of a subject folder that lacks one file.
+const quality: NonNullable<ScanStatistics['quality']> = {
+  contrast: { hemispheres: { left: 19.1, right: 18.65 }, regions: {} },
+  cnr: {
+    left: { gray_white: 1.892, gray_csf: 0.838 },
+    right: { gray_white: 1.832, gray_csf: 0.886 },
+  },
+  wm_snr: { snr: 21.448, mean: 102.861, sd: 4.796, voxels: 51_816 },
+  euler: { left: -30, right: -32 },
+  defects: { missing: 'surf/rh.defect_labels' },
+};
 const props = (statistics: ScanStatistics, lang: 'en' | 'fr' = 'en') => ({
   lang,
   regions,
@@ -234,6 +245,7 @@ describe('Statistics sheet', () => {
       seconds: { segmentation: null, surfaces: null, registration: null, building: 6 },
       registration: null,
       volumes: { ...coarse.volumes, EstimatedTotalIntraCranialVol: 1_654_070.7 },
+      quality,
     };
     render(Fixture, props(subject));
     await open();
@@ -253,13 +265,42 @@ describe('Statistics sheet', () => {
       'FreeSurfer’s white and pial surfaces, read from the subject folder',
     );
     expect(headings()).not.toContain('Registration');
+    // Last, its quality measures: each over FreeSurfer's file or tool, the SNR apart, and the file it lacks.
+    expect(headings().at(-1)).toBe('Quality measures');
+    const table =
+      dialog().querySelectorAll('table')[dialog().querySelectorAll('table').length - 1]!;
+    expect(
+      [...table.querySelectorAll('tbody tr')].map((row) =>
+        [...row.querySelectorAll('th, td')].map((cell) => cell.textContent.trim()),
+      ),
+    ).toEqual([
+      ['Grey–white contrast pctsurfcon', '19.10%', '18.65%'],
+      ['Grey/white CNR mri_cnr', '1.89', '1.83'],
+      ['Grey/CSF CNR mri_cnr', '0.84', '0.89'],
+      ['Euler number orig.nofix', '−30', '−32'],
+    ]);
+    const snr = [...dialog().querySelectorAll('.statistics-facts')].at(-1)!;
+    expect(snr.querySelector('dt')!.textContent).toBe('White-matter SNRwm-anat-snr');
+    expect(snr.querySelector('dd')!.textContent).toBe('21.45');
+    expect(dialog().textContent).toContain(
+      'Topological defects: the folder has no surf/rh.defect_labels.',
+    );
   });
 
   test.each([
     ['en', 'light', 1280],
     ['fr', 'dark', 390],
   ] as const)('axe is clean with the sheet open, %s, %s, %i px', async (lang, theme, width) => {
-    render(Fixture, props(coarse, lang));
+    render(
+      Fixture,
+      props(
+        {
+          ...coarse,
+          quality: { ...quality, cnr: { absent: 'scan' }, euler: { absent: 'template' } },
+        },
+        lang,
+      ),
+    );
     await open();
     (dialog().querySelector('details') as HTMLDetailsElement).open = true;
     await expectAxeCleanOnce(theme, width);

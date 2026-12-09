@@ -97,6 +97,41 @@ export const en = {
   fastsurfer: 'FastSurfer',
   outsideTested:
     'The cortex registration is outside the test scans’ range. Agreement on your scan may be lower.',
+  // FreeSurfer's quality measures (quality.ts), each row over the file or tool it is FreeSurfer's of.
+  quality: 'Quality measures',
+  qualityNames: {
+    contrast: 'Grey–white contrast',
+    grayWhite: 'Grey/white CNR',
+    grayCsf: 'Grey/CSF CNR',
+    euler: 'Euler number',
+    defects: 'Topological defects',
+    snr: 'White-matter SNR',
+  },
+  qualityNote: (subject: boolean, regions: boolean): string =>
+    (subject
+      ? 'As FreeSurfer 8.2 defines them, read or computed from the folder’s files.'
+      : 'As FreeSurfer 8.2 defines them, computed on your scan’s intensities and TopoFit’s surfaces.') +
+    (regions ? ' The CSV gives each Desikan-Killiany region’s contrast.' : ''),
+  // Why measures are not given, after their names.
+  qualityAbsentNames: {
+    contrast: 'grey–white contrast',
+    cnr: 'contrast-to-noise ratios',
+    wm_snr: 'white-matter SNR',
+    euler: 'Euler number',
+    defects: 'topological defects',
+  },
+  qualityAbsentAs: (names: string[], reason: string): string => {
+    const list = new Intl.ListFormat('en-GB', { type: 'conjunction' }).format(names);
+    return `${list.charAt(0).toUpperCase()}${list.slice(1)}: ${reason}`;
+  },
+  qualityAbsent: {
+    meshed:
+      'the cortex was meshed from the labels, so there are no white and pial surfaces to sample.',
+    template:
+      'TopoFit deforms a template whose topology is fixed, so its surfaces have no defects to correct.',
+    scan: 'not given for a scan processed in this browser. On two of three test heads they differed from FreeSurfer’s by more than 20%.',
+  },
+  qualityMissing: (file: string): string => `the folder has no ${file}.`,
 };
 
 export const fr: typeof en = {
@@ -186,4 +221,37 @@ export const fr: typeof en = {
   fastsurfer: 'FastSurfer',
   outsideTested:
     'Le recalage du cortex sort de l’intervalle des IRM de test. La concordance sur votre IRM peut être plus faible.',
+  quality: 'Mesures de qualité',
+  qualityNames: {
+    contrast: 'Contraste gris–blanc',
+    grayWhite: 'RCB gris/blanc',
+    grayCsf: 'RCB gris/LCS',
+    euler: 'Nombre d’Euler',
+    defects: 'Défauts topologiques',
+    snr: 'RSB de la substance blanche',
+  },
+  qualityNote: (subject: boolean, regions: boolean): string =>
+    (subject
+      ? 'Selon les définitions de FreeSurfer 8.2, lues ou calculées à partir des fichiers du dossier.'
+      : 'Selon les définitions de FreeSurfer 8.2, calculées sur les intensités de votre IRM et les surfaces de TopoFit.') +
+    (regions ? ' Le CSV donne le contraste de chaque région de Desikan-Killiany.' : ''),
+  qualityAbsentNames: {
+    contrast: 'contraste gris–blanc',
+    cnr: 'rapports contraste sur bruit',
+    wm_snr: 'RSB de la substance blanche',
+    euler: 'nombre d’Euler',
+    defects: 'défauts topologiques',
+  },
+  qualityAbsentAs: (names: string[], reason: string): string => {
+    const list = new Intl.ListFormat('fr', { type: 'conjunction' }).format(names);
+    return `${list.charAt(0).toUpperCase()}${list.slice(1)}\u202f: ${reason}`;
+  },
+  qualityAbsent: {
+    meshed:
+      'le cortex a été maillé à partir des étiquettes, si bien qu’il n’y a pas de surfaces blanche et piale où mesurer.',
+    template:
+      'TopoFit déforme un gabarit dont la topologie est fixe, si bien que ses surfaces n’ont pas de défauts à corriger.',
+    scan: 'non indiqués pour une IRM traitée dans ce navigateur. Sur deux des trois têtes de test, ils s’écartaient de ceux de FreeSurfer de plus de 20\u202f%.',
+  },
+  qualityMissing: (file: string): string => `le dossier n’a pas de fichier ${file}.`,
 };

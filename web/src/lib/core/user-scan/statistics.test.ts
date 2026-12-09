@@ -197,3 +197,66 @@ describe('fitOutsideTested', () => {
     expect(fitOutsideTested(check(18, 1))).toBe(true);
   });
 });
+
+describe('statisticsCsv’s quality rows', () => {
+  const region = {
+    id: 'desikan:right:28',
+    label: 'Superior frontal gyrus',
+    source_name: 'superiorfrontal',
+    source_label_id: 28,
+    hemisphere: 'right',
+    kind: 'cortex',
+    atlas: 'desikan',
+  } as Region;
+  const statistics = {
+    input: { file: 'bert' },
+    white_to_cortex: 1.4,
+    surfaces: null,
+    quality: {
+      contrast: {
+        hemispheres: { left: 19.174196, right: 18.713188 },
+        regions: { 'desikan:right:28': [17.123456, 6.987654] },
+      },
+      cnr: {
+        left: { gray_white: 1.9457461, gray_csf: 0.830287 },
+        right: { gray_white: 1.848964, gray_csf: 0.890973 },
+      },
+      wm_snr: { snr: 37.575603, mean: 107.769875, sd: 2.868081, voxels: 53_601 },
+      euler: { left: -24, right: -22 },
+      defects: { left: 18, right: 17 },
+    },
+  } as unknown as ScanStatistics;
+
+  it('names each quality row after FreeSurfer’s file or tool, at the decimals it prints, after the volumes', () => {
+    expect(statisticsCsv([region], statistics).split('\n').slice(2)).toEqual([
+      'bert,w-g.pct Mean,desikan,left,,,,19.1742,%',
+      'bert,w-g.pct Mean,desikan,right,,,,18.7132,%',
+      'bert,w-g.pct Mean,desikan,right,Superior frontal gyrus,superiorfrontal,28,17.1235,%',
+      'bert,w-g.pct StdDev,desikan,right,Superior frontal gyrus,superiorfrontal,28,6.9877,%',
+      'bert,mri_cnr gray/white CNR,,left,,,,1.945746,ratio',
+      'bert,mri_cnr gray/csf CNR,,left,,,,0.830287,ratio',
+      'bert,mri_cnr gray/white CNR,,right,,,,1.848964,ratio',
+      'bert,mri_cnr gray/csf CNR,,right,,,,0.890973,ratio',
+      'bert,wm-anat-snr SNR,,,,,,37.5756,ratio',
+      'bert,orig.nofix Euler number,,left,,,,-24,',
+      'bert,orig.nofix Euler number,,right,,,,-22,',
+      'bert,orig.nofix defects,,left,,,,18,count',
+      'bert,orig.nofix defects,,right,,,,17,count',
+      '',
+    ]);
+  });
+
+  it('writes no row for an absent measure', () => {
+    const absent = {
+      ...statistics,
+      quality: {
+        contrast: { absent: 'meshed' },
+        cnr: { absent: 'meshed' },
+        wm_snr: { missing: 'mri/norm.mgz' },
+        euler: { absent: 'meshed' },
+        defects: { absent: 'meshed' },
+      },
+    } as ScanStatistics;
+    expect(statisticsCsv([region], absent).split('\n')).toHaveLength(3);
+  });
+});

@@ -88,6 +88,12 @@ Every paper here, and in the clinical and circuit data, is checked by its PMID a
   Hoopes, A., Iglesias, J. E., Fischl, B., Greve, D., & Dalca, A. V. (2022). TopoFit: Rapid reconstruction of topologically-correct cortical surfaces. *Proceedings of Machine Learning Research*, 172, 508–520. [proceedings.mlr.press/v172/hoopes22a.html](https://proceedings.mlr.press/v172/hoopes22a.html). PMID 37220495; the proceedings assign no DOI. FreeSurfer 8.2's `deepsurfer` models, run as ONNX graphs on `onnxruntime-web` 1.31.1 (MIT), fit the white and pial surfaces of a reader's own scan.
 - **Cortical thickness measure.**
   Fischl, B., & Dale, A. M. (2000). Measuring the thickness of the human cerebral cortex from magnetic resonance images. *Proceedings of the National Academy of Sciences*, 97(20), 11050–11055. [doi:10.1073/pnas.200033797](https://doi.org/10.1073/pnas.200033797). PMID 10984517.
+- **Grey–white contrast (`pctsurfcon`).**
+  Salat, D. H., Lee, S. Y., van der Kouwe, A. J., Greve, D. N., Fischl, B., & Rosas, H. D. (2009). Age-associated alterations in cortical gray and white matter signal intensity and gray to white matter contrast. *NeuroImage*, 48(1), 21–28. [doi:10.1016/j.neuroimage.2009.06.074](https://doi.org/10.1016/j.neuroimage.2009.06.074). PMID 19580876.
+- **Topological defects (`mris_fix_topology`).**
+  Ségonne, F., Pacheco, J., & Fischl, B. (2007). Geometrically accurate topology-correction of cortical surfaces using nonseparating loops. *IEEE Transactions on Medical Imaging*, 26(4), 518–529. [doi:10.1109/TMI.2006.887364](https://doi.org/10.1109/TMI.2006.887364). PMID 17427739.
+- **Euler number of the uncorrected surface.**
+  Rosen, A. F. G., Roalf, D. R., Ruparel, K., Blake, J., Seelaus, K., Villa, L. P., Ciric, R., Cook, P. A., Davatzikos, C., Elliott, M. A., Garcia de La Garza, A., Gennatas, E. D., Quarmley, M., Schmitt, J. E., Shinohara, R. T., Tisdall, M. D., Craddock, R. C., Gur, R. E., Gur, R. C., & Satterthwaite, T. D. (2018). Quantitative assessment of structural image quality. *NeuroImage*, 169, 407–418. [doi:10.1016/j.neuroimage.2017.12.059](https://doi.org/10.1016/j.neuroimage.2017.12.059). PMID 29278774.
 
 ### Group data and templates
 

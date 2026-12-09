@@ -87,6 +87,8 @@ const KINDS: Record<string, string> = {
   'scan.checksElsewhere': 'n',
   'scan.dialog.several': 'n',
   'statistics.disagreement': 'a',
+  'statistics.qualityNote': 'bb',
+  'statistics.qualityAbsentAs': 'as',
   'footer.kind': 'b',
   'footer.sourceFiles': 'nb',
   'footer.visibleRegions': 'n',

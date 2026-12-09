@@ -312,3 +312,106 @@ describe('the Statistics sheet', () => {
     ]);
   });
 });
+
+describe('the Statistics sheet’s quality measures', () => {
+  const quality: NonNullable<ScanStatistics['quality']> = {
+    contrast: {
+      hemispheres: { left: 19.174196, right: 18.713188 },
+      regions: { 'desikan:right:28': [17.1, 6.2] },
+    },
+    cnr: {
+      left: { gray_white: 1.945746, gray_csf: 0.830287 },
+      right: { gray_white: 1.848964, gray_csf: 0.890973 },
+    },
+    wm_snr: { snr: 37.575603, mean: 107.769875, sd: 2.868081, voxels: 53_601 },
+    euler: { left: -24, right: -22 },
+    defects: { left: 18, right: 17 },
+  };
+  const subject: ScanStatistics = { ...registered, cortex: 'subject', quality };
+
+  it('gives each hemisphere’s measure over the name of FreeSurfer’s file or tool, and the SNR apart', () => {
+    const en = sheet(subject).quality!;
+    expect(en.table!.columns).toEqual(['Measure', 'Left', 'Right']);
+    expect(
+      en.table!.rows.map((row) => row.map(({ text, note }) => (note ? `${text} | ${note}` : text))),
+    ).toEqual([
+      ['Grey–white contrast | pctsurfcon', '19.17%', '18.71%'],
+      ['Grey/white CNR | mri_cnr', '1.95', '1.85'],
+      ['Grey/CSF CNR | mri_cnr', '0.83', '0.89'],
+      ['Euler number | orig.nofix', '−24', '−22'],
+      ['Topological defects | defect_labels', '18', '17'],
+    ]);
+    expect(en.snr).toBe('37.58');
+    expect(en.absent).toEqual([]);
+    expect(en.note).toBe(
+      'As FreeSurfer 8.2 defines them, read or computed from the folder’s files. The CSV gives each Desikan-Killiany region’s contrast.',
+    );
+    expect(sheet(subject, 'fr').quality!.snr).toBe('37,58');
+  });
+
+  it('says once why the measures of one reason are absent, naming them', () => {
+    const fitted = sheet({
+      ...registered,
+      quality: { ...quality, euler: { absent: 'template' }, defects: { absent: 'template' } },
+    }).quality!;
+    expect(texts(fitted.table)!.map(([name]) => name)).toEqual([
+      'Grey–white contrast',
+      'Grey/white CNR',
+      'Grey/CSF CNR',
+    ]);
+    expect(fitted.absent).toEqual([
+      'Euler number and topological defects: TopoFit deforms a template whose topology is fixed, so its surfaces have no defects to correct.',
+    ]);
+    // A scan processed here gives the contrast alone.
+    const scan = sheet({
+      ...registered,
+      quality: {
+        ...quality,
+        cnr: { absent: 'scan' },
+        wm_snr: { absent: 'scan' },
+        euler: { absent: 'template' },
+        defects: { absent: 'template' },
+      },
+    }).quality!;
+    expect(texts(scan.table)!.map(([name]) => name)).toEqual(['Grey–white contrast']);
+    expect(scan.snr).toBeNull();
+    expect(scan.absent[0]).toBe(
+      'Contrast-to-noise ratios and white-matter SNR: not given for a scan processed in this browser. On two of three test heads they differed from FreeSurfer’s by more than 20%.',
+    );
+    expect(scan.note).toMatch(
+      /^As FreeSurfer 8.2 defines them, computed on your scan’s intensities/,
+    );
+    const meshed = sheet({
+      ...unregistered,
+      quality: {
+        contrast: { absent: 'meshed' },
+        cnr: { absent: 'scan' },
+        wm_snr: { absent: 'scan' },
+        euler: { absent: 'meshed' },
+        defects: { absent: 'meshed' },
+      },
+    }).quality!;
+    expect(meshed.table).toBeNull();
+    expect(meshed.absent).toHaveLength(2);
+    expect(meshed.absent[0]).toMatch(
+      /^Grey–white contrast, Euler number and topological defects: the cortex was meshed/,
+    );
+    // Nothing measured, so nothing to say what it was measured on.
+    expect(meshed.note).toBeNull();
+    const missing = sheet(
+      {
+        ...subject,
+        quality: { ...quality, wm_snr: { missing: 'mri/norm.mgz' } },
+      },
+      'fr',
+    ).quality!;
+    expect(missing.snr).toBeNull();
+    expect(missing.absent).toEqual([
+      `RSB de la substance blanche${NNBSP}: le dossier n’a pas de fichier mri/norm.mgz.`,
+    ]);
+  });
+
+  it('has no quality block for a scan kept before the measures were given', () => {
+    expect(sheet(registered).quality).toBeNull();
+  });
+});
