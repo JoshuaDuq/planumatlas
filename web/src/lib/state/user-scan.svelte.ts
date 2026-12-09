@@ -1,4 +1,5 @@
 import { stageLocalFiles } from '../core/assets/local-anatomy.ts';
+import type { BatchScan, BatchState } from '../core/user-scan/batch.ts';
 import type { ScanListener } from '../core/user-scan/open.ts';
 import { scanShare, scanStages, SUBJECT_STAGES } from '../core/user-scan/progress.ts';
 import type { ScanInput, ScanProgress, ScanStage } from '../core/user-scan/scan.ts';
@@ -79,21 +80,22 @@ export type UserScanState =
 
 /**
  * Builds the files of the reader's anatomy from their scan, reporting to `listener` until `signal`
- * aborts. FreeSurfer's code runs only under `licence`.
+ * aborts. FreeSurfer's code runs only under `licence`, its registration only where `register` holds.
  */
 export type BuildScan = (
   file: File,
   licence: string | null,
   listener: ScanListener,
   signal: AbortSignal,
+  register: boolean,
 ) => Promise<Map<string, ArrayBuffer> | null>;
 
 /** The scan's own chunk: what reads the file, runs brainchop and starts the scan worker. */
 const loadPipeline = () => import('../core/user-scan/open.ts');
 
-const buildInBrowser: BuildScan = async (file, licence, listener, signal) => {
+const buildInBrowser: BuildScan = async (file, licence, listener, signal, register) => {
   const { buildScan, scanCompanions } = await loadPipeline();
-  return buildScan(file, await scanCompanions(), licence, listener, signal);
+  return buildScan(file, await scanCompanions(), licence, listener, signal, register);
 };
 
 /** Builds the files of the anatomy of a FreeSurfer subject from its folder's own files. */
@@ -165,6 +167,9 @@ export function createUserScanStore({
   let kept = $state.raw(keeper.kept());
   let keepsOpen = $state(keeper.keepsOpen());
   let keeping = $state<'saving' | 'failed' | null>(null);
+  let batch = $state.raw<BatchState | null>(null);
+  // A reload or a closed tab ends the scan, so the browser asks before either while it runs.
+  const asks = (event: BeforeUnloadEvent) => event.preventDefault();
   // Another tab kept a scan in this one's place, or removed the kept one.
   globalThis.addEventListener('storage', ({ key }) => {
     if (key !== PREF_KEYS.keptScan) return;
@@ -235,8 +240,6 @@ export function createUserScanStore({
     };
     // A step that reports nothing until it ends counts up with time, and so does the clock.
     const ticking = setInterval(report, 1000);
-    // A reload or a closed tab ends the scan, so the browser asks before either while it runs.
-    const asks = (event: BeforeUnloadEvent) => event.preventDefault();
     globalThis.addEventListener('beforeunload', asks);
     report();
     const serve = (files: Map<string, ArrayBuffer>) => {
@@ -320,7 +323,7 @@ export function createUserScanStore({
       file.name,
       { licensed: held !== null, subject: false, opened: again },
       (fits) => scanStages(fits && held !== null, registers),
-      (listener, signal) => build(file, held, listener, signal),
+      (listener, signal) => build(file, held, listener, signal, registers),
     );
     // A scan left open without its atlases can be registered again.
     if (ended === 'unregistered' || (again && ended === 'stopped')) unregistered = file;
@@ -409,6 +412,62 @@ export function createUserScanStore({
         () => SUBJECT_STAGES,
         (listener, signal) => buildSubject(subject, listener, signal),
       );
+    },
+    /** Several scans measured into one table, while they run and once they have. */
+    get batch() {
+      return batch;
+    },
+    /**
+     * Measures `scans` one at a time into one table (batch.ts), each through this route without the
+     * registration. Nothing is opened; the masthead follows the queue's figure.
+     */
+    async readBatch(scans: readonly BatchScan[]) {
+      if (running) throw new Error('A scan is already being segmented.');
+      const { signal } = (running = new AbortController());
+      const held = licence;
+      globalThis.addEventListener('beforeunload', asks);
+      try {
+        const { runBatch } = await import('../core/user-scan/batch.ts');
+        await runBatch(
+          scans,
+          {
+            scan: (file, listener, aborts) => build(file, held, listener, aborts, false),
+            subject: buildSubject,
+          },
+          held !== null,
+          (next) => {
+            batch = next;
+            const scan = next.scans.find((entry) => entry.status === 'working');
+            state =
+              scan?.status === 'working'
+                ? {
+                    status: 'working',
+                    name: scan.name,
+                    progress: scan.progress,
+                    share: next.share,
+                    stages: scan.stages,
+                    took: {},
+                    stageSeconds: 0,
+                    elapsed: next.elapsed,
+                    input: null,
+                    fitFailed: false,
+                    licensed: held !== null,
+                    subject: 'subject' in scan,
+                    opened: false,
+                    view: { t1: null, labels: null, surfaces: {} },
+                  }
+                : { status: 'idle' };
+          },
+          signal,
+        );
+      } finally {
+        globalThis.removeEventListener('beforeunload', asks);
+        running = null;
+      }
+    },
+    /** Puts an ended batch's table away. */
+    dismissBatch() {
+      if (!batch?.running) batch = null;
     },
     /**
      * Fetches the scan's chunk ahead of a file, as the dialog opens. A chunk a deploy has replaced

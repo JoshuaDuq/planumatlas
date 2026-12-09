@@ -57,7 +57,8 @@ export interface Subject {
   files: Map<string, File>;
 }
 
-const pathOf = (file: File): string =>
+/** A file's path under the folder chosen or dropped, or its name where it was given alone. */
+export const pathOf = (file: File): string =>
   file.webkitRelativePath ||
   (file as File & { _webkitRelativePath?: string })._webkitRelativePath ||
   file.name;
@@ -67,28 +68,23 @@ const AVERAGE = /^fsaverage(\d|_sym)?$/;
 const named = (root: string): string => root.split('/').at(-2) ?? '';
 
 /**
- * The FreeSurfer subject among `files`, the folder that holds `surf/lh.white`; null where none does.
- * An average subject beside others is left out. A folder of several subjects is refused
- * (`subjects`): one is opened at a time.
+ * The FreeSurfer subjects among `files`, each the folder that holds `surf/lh.white`, as a
+ * SUBJECTS_DIR holds them; none where no folder does. Average subjects beside others are left out.
  */
-export function subjectFolder(files: readonly File[]): Subject | null {
+export function subjectFolders(files: readonly File[]): Subject[] {
   const paths = files.map(pathOf);
   const all = paths
     .filter((path) => path === MARK || path.endsWith(`/${MARK}`))
     .map((path) => path.slice(0, -MARK.length));
-  if (!all.length) return null;
   const own = all.filter((root) => !AVERAGE.test(named(root)));
-  const roots = own.length ? own : all;
-  if (roots.length > 1) throw new ScanError('subjects');
-  const root = roots[0]!;
-  return {
+  return (own.length ? own : all).map((root) => ({
     name: named(root),
     files: new Map(
       files.flatMap((file, n) =>
         paths[n]!.startsWith(root) ? [[paths[n]!.slice(root.length), file] as const] : [],
       ),
     ),
-  };
+  }));
 }
 
 type HemisphereBuffers = Record<Exclude<HemisphereFile, 'destrieux'>, ArrayBuffer> & {

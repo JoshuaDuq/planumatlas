@@ -12,8 +12,8 @@
   import { decimal, percent, withUnit } from '../../lib/core/format.ts';
   import { statisticsCopy } from '../../lib/core/panels/statistics.ts';
   import { mapFileReason } from '../../lib/core/user-map/map-file-error.ts';
+  import type { BatchScan } from '../../lib/core/user-scan/batch.ts';
   import type { DicomSeries } from '../../lib/core/user-scan/dicom.ts';
-  import type { Subject } from '../../lib/core/user-scan/subject.ts';
   import { MINDSNAP_CODES, isCortex, regionId } from '../../lib/core/user-scan/mindsnap.ts';
   import { ScanError, scanReason } from '../../lib/core/user-scan/scan-error.ts';
   import type { ScanStage } from '../../lib/core/user-scan/scan.ts';
@@ -47,6 +47,9 @@
       | 'licence'
       | 'useLicence'
       | 'forgetLicence'
+      | 'batch'
+      | 'readBatch'
+      | 'dismissBatch'
     >;
     /** Takes focus on close when the opener is hidden: the data summary that shows it again. */
     fallbackFocus: () => HTMLElement | null;
@@ -81,6 +84,13 @@
   const copy = $derived(words.dialog);
   const current = $derived(scan.state);
   const work = $derived(current.status === 'working' ? current : null);
+  // Several scans measured into one table: shown while they run, and once they have unless a scan
+  // opened from the table is processed or failed.
+  const batch = $derived(scan.batch?.running || current.status === 'idle' ? scan.batch : null);
+  let ScanBatch = $state<typeof import('./ScanBatch.svelte').default>();
+  $effect(() => {
+    if (batch && !ScanBatch) void import('./ScanBatch.svelte').then((m) => (ScanBatch = m.default));
+  });
 
   // What mindsnap labels and Planum draws: the Desikan-Killiany cortex, and the aseg structures but
   // white matter and CSF.
@@ -168,11 +178,13 @@
   }
   /**
    * One volume file is read as it is, alone or beside its sidecars, and a FreeSurfer subject's folder
-   * from its own files; DICOM files are listed, and a lone series is converted.
+   * from its own files. Several volumes, a BIDS dataset's T1w files or a SUBJECTS_DIR's subjects are
+   * measured into one table (batch.ts). DICOM files are listed, and a lone series is converted.
    */
   function take(files: File[], name: string) {
     if (!files.length || busy()) return;
     failed = null;
+    scan.dismissBatch();
     const volumes = files.filter(({ name }) => VOLUME.test(name));
     if (
       volumes.length === 1 &&
@@ -181,10 +193,11 @@
       return void scan.read(volumes[0]!);
     scan.dismiss();
     void run(name, async (signal) => {
-      const { subjectFolder } = await import('../../lib/core/user-scan/subject.ts');
-      const subject = subjectFolder(files);
+      const { batchScans } = await import('../../lib/core/user-scan/batch.ts');
+      const scans = batchScans(files);
       if (signal.aborted) return;
-      if (subject) return void scan.readSubject(subject);
+      if (scans.length > 1) return void scan.readBatch(scans);
+      if (scans[0]) return void openScan(scans[0]);
       dicom = { status: 'listing', files: files.length };
       const series = await dicomTool.list(files, signal, (share) => (listed = share));
       if (series.length === 1) return convertSeries(series[0]!, signal);
@@ -198,6 +211,14 @@
     const { series, name } = dicom;
     const picked = series.find(({ id }) => id === chosen)!;
     void run(name, (signal) => convertSeries(picked, signal));
+  }
+  /** A scan of a batch opened as the subject: read again by the single scan's route. */
+  function openScan(one: BatchScan) {
+    void ('file' in one ? scan.read(one.file) : scan.readSubject(one.subject));
+  }
+  function leaveBatch() {
+    scan.dismissBatch();
+    void tick().then(() => title?.focus());
   }
   function leaveDicom() {
     converting?.abort();
@@ -271,10 +292,11 @@
   });
 
   /** Why the scan failed: segmentation's own reasons, or the file's as the overlay words them. */
-  const reason = (error: unknown) =>
+  const reasonIn = (error: unknown, language: Language) =>
     error instanceof ScanError
-      ? scanReason(words.reasons, error)
-      : mapFileReason(t(lang, 'overlay'), t(lang, 'errors'), error);
+      ? scanReason((language === 'fr' ? scanWords.fr : scanWords.en).reasons, error)
+      : mapFileReason(t(language, 'overlay'), t(language, 'errors'), error);
+  const reason = (error: unknown) => reasonIn(error, lang);
 
   const TIMES = ' × ';
   const grid = $derived(
@@ -422,11 +444,22 @@
   {#snippet heading(id)}
     <!-- svelte-ignore a11y_autofocus -->
     <h2 {id} bind:this={title} class="scan-title" tabindex="-1" autofocus>
-      {work ? copy.working : copy.title}
+      {batch ? (batch.running ? copy.measuring : copy.measured) : work ? copy.working : copy.title}
     </h2>
   {/snippet}
 
-  {#if work}
+  {#if batch}
+    {#if ScanBatch}
+      <ScanBatch
+        {lang}
+        {batch}
+        reason={reasonIn}
+        onCancel={cancel}
+        onOpen={openScan}
+        onBack={leaveBatch}
+      />
+    {/if}
+  {:else if work}
     <p class="scan-file">{grid ? copy.file(work.name, grid) : work.name}</p>
     <div class="scan-view" role="group" aria-label={copy.view}>
       {#each VIEW_PLANES as plane (plane)}
@@ -530,6 +563,7 @@
       class="visually-hidden"
       type="file"
       accept=".nii,.nii.gz,.gz,.mgz,.mgh"
+      multiple
       tabindex="-1"
       aria-hidden="true"
       onchange={(event) => {

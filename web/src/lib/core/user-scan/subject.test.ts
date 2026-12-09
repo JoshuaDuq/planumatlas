@@ -24,7 +24,7 @@ import {
   readSubjectFiles,
   subjectBuffers,
   subjectCodes,
-  subjectFolder,
+  subjectFolders,
   type SubjectBuffers,
 } from './subject.ts';
 import type { Hemisphere } from './topofit/preprocess.ts';
@@ -36,6 +36,13 @@ const SIDE = { lh: 'left', rh: 'right' } as const;
 const HEMISPHERES = Object.keys(SIDE) as Hemisphere[];
 /** The folder's sulcal depth at a vertex of height z on the unit sphere, 1 mm lower on the right. */
 const sulcAt = (hemi: Hemisphere, z: number) => 6 * z - (hemi === 'rh' ? 1 : 0);
+
+/** The one subject among `files`, or none. */
+function subjectFolder(files: File[]) {
+  const subjects = subjectFolders(files);
+  expect(subjects.length).toBeLessThan(2);
+  return subjects[0] ?? null;
+}
 
 /** A file as a chosen folder gives it: its path from the folder's parent. */
 function placed(path: string, bytes: BlobPart = ''): File {
@@ -103,11 +110,17 @@ describe('a FreeSurfer subject among the files of a folder', () => {
     ).toBeNull();
   });
 
-  it('refuses a folder of several subjects', () => {
-    const several = [placed('subjects/bert/surf/lh.white'), placed('subjects/ernie/surf/lh.white')];
-    expect(() => subjectFolder(several)).toThrow(
-      expect.objectContaining({ name: 'ScanError', code: 'subjects' }),
-    );
+  it('are each folder of a SUBJECTS_DIR that holds surf/lh.white, each with its own files', () => {
+    const several = [
+      placed('subjects/bert/surf/lh.white'),
+      placed('subjects/ernie/mri/orig.mgz'),
+      placed('subjects/ernie/surf/lh.white'),
+      placed('subjects/bert/mri/orig.mgz'),
+    ];
+    expect(subjectFolders(several).map(({ name, files }) => [name, [...files.values()]])).toEqual([
+      ['bert', [several[0], several[3]]],
+      ['ernie', [several[1], several[2]]],
+    ]);
   });
 
   it('leaves fsaverage out where the folder holds one subject beside it', () => {
@@ -123,9 +136,11 @@ describe('a FreeSurfer subject among the files of a folder', () => {
     expect([...subject.files.keys()]).toEqual(['surf/lh.white', 'mri/orig.mgz']);
     // fsaverage alone is a subject's folder like another, and two subjects beside it are still two.
     expect(subjectFolder([placed('fsaverage/surf/lh.white')])!.name).toBe('fsaverage');
-    expect(() => subjectFolder([...beside, placed('freesurfer/sub-02/surf/lh.white')])).toThrow(
-      expect.objectContaining({ code: 'subjects' }),
-    );
+    expect(
+      subjectFolders([...beside, placed('freesurfer/sub-02/surf/lh.white')]).map(
+        ({ name }) => name,
+      ),
+    ).toEqual(['sub-01', 'sub-02']);
   });
 
   it('reads each file the anatomy is made from, and names the first one missing', async () => {

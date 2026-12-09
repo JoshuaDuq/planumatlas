@@ -1,7 +1,8 @@
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterEach, expect, onTestFinished, test, vi } from 'vitest';
 import { adoptStagedFiles, localAnatomy, localFile } from '../core/assets/local-anatomy.ts';
 import type { ScanListener } from '../core/user-scan/open.ts';
 import { ScanError } from '../core/user-scan/scan-error.ts';
+import { STATISTICS_FILE } from '../core/user-scan/statistics.ts';
 import type { Subject } from '../core/user-scan/subject.ts';
 import type { Planes } from '../core/user-scan/view.ts';
 import { PREF_KEYS } from './prefs.ts';
@@ -49,6 +50,7 @@ function setup({
   let signal!: AbortSignal;
   let ranUnder: string | null | undefined;
   const ranOn: string[] = [];
+  const registers: boolean[] = [];
   const storage = fakeStorage(licence === null ? {} : { [PREF_KEYS.freesurferLicence]: licence });
   let settle!: {
     resolve: (files: Map<string, ArrayBuffer> | null) => void;
@@ -73,9 +75,10 @@ function setup({
     check,
     storage: storage as unknown as Storage,
     ...(keeper && { keeper }),
-    build: (given, under, on, aborts) => {
+    build: (given, under, on, aborts, register) => {
       ranOn.push(given.name);
       ranUnder = under;
+      registers.push(register);
       return waits(on, aborts);
     },
     buildSubject: (subject, on, aborts) => {
@@ -94,6 +97,7 @@ function setup({
     kept: storage.store,
     ranUnder: () => ranUnder,
     ranOn,
+    registers,
     builtSubjects,
     on: () => listener,
     signal: () => signal,
@@ -361,6 +365,68 @@ test('leaving the page asks first while a scan runs, and not once it has ended',
     await reading;
     expect(leaves(), end).toBe(true);
   }
+  error.mockRestore();
+});
+
+test('a batch runs each scan without the registration, one at a time, opens none, and keeps its measurements', async () => {
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+  // Where the registration's tools are served.
+  vi.stubEnv('SCAN_TOOLS', '/scan-tools/');
+  onTestFinished(() => void vi.unstubAllEnvs());
+  const { store, opened, settle, ranOn, ranUnder, registers, builtSubjects, signal } = setup();
+  const subject: Subject = { name: 'bert', files: new Map() };
+  const bytes = (value: object) => new TextEncoder().encode(JSON.stringify(value)).buffer;
+  const sheet = (name: string) =>
+    new Map([
+      ['manifest.json', bytes({ ...MANIFEST, regions: [] })],
+      [
+        STATISTICS_FILE,
+        bytes({ input: { file: name }, white_to_cortex: 1, surfaces: null, cortex: 'fitted' }),
+      ],
+    ]);
+  const measuring = store.readBatch([
+    { name: 'a.nii', file: file('a.nii') },
+    { name: 'bert', subject },
+    { name: 'c.nii', file: file('c.nii') },
+  ]);
+  await vi.waitFor(() => expect(ranOn).toEqual(['a.nii']));
+  expect(ranUnder()).toBe(LICENCE);
+  // The masthead follows the queue as it follows a scan: its name, its figure, nothing opened.
+  expect(store.state).toMatchObject({ status: 'working', name: 'a.nii', opened: false });
+  expect(store.batch).toMatchObject({ running: true });
+  await expect(store.read(file())).rejects.toThrow('already being segmented');
+  const leaves = () => {
+    const event = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(event);
+    return !event.defaultPrevented;
+  };
+  expect(leaves()).toBe(false);
+  settle().resolve(sheet('a.nii'));
+  await vi.waitFor(() => expect(builtSubjects).toEqual([subject]));
+  expect(store.state).toMatchObject({ name: 'bert', subject: true });
+  store.cancel();
+  await measuring;
+  expect(signal().aborted).toBe(true);
+  expect(registers).toEqual([false]);
+  expect(store.state).toEqual({ status: 'idle' });
+  expect(store.batch!.running).toBe(false);
+  expect(store.batch!.scans.map(({ status }) => status)).toEqual([
+    'measured',
+    'cancelled',
+    'cancelled',
+  ]);
+  expect(opened).not.toHaveBeenCalled();
+  expect(leaves()).toBe(true);
+  expect(error).not.toHaveBeenCalled();
+  // A scan read alone afterwards is registered where the tools are.
+  const reading = store.read(file('d.nii'));
+  expect(registers).toEqual([false, true]);
+  store.cancel();
+  await reading;
+  // The table stays until it is put away.
+  expect(store.batch!.scans).toHaveLength(3);
+  store.dismissBatch();
+  expect(store.batch).toBeNull();
   error.mockRestore();
 });
 

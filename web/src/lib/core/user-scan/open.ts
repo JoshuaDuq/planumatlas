@@ -173,8 +173,9 @@ export function checkLicence(licence: string): Promise<boolean> {
  * .mgz or .mgh as NIfTI, mgh.ts), segmented by
  * brainchop's mindsnap on its conformed grid, then meshed and described in a worker. brainchop's
  * worker and GPU device are released once it has segmented, and every worker once `signal` aborts.
- * FreeSurfer's surface fit and registration run only under the reader's `licence`. A registered scan
- * gives its files twice (scan.ts `buildScanFiles`): to `onOpen` first, then here, or null.
+ * FreeSurfer's surface fit and registration run only under the reader's `licence`, the registration
+ * where `register` holds. A registered scan gives its files twice (scan.ts `buildScanFiles`): to
+ * `onOpen` first, then here, or null.
  */
 export async function buildScan(
   file: File,
@@ -182,6 +183,7 @@ export async function buildScan(
   licence: string | null,
   listener: ScanListener,
   signal: AbortSignal,
+  register: boolean,
 ): Promise<Map<string, ArrayBuffer> | null> {
   const started = performance.now();
   const { onProgress } = listener;
@@ -193,7 +195,7 @@ export async function buildScan(
   try {
     const copy = buffer.slice(0);
     const read = await abortable(
-      worker.ask({ kind: 'read', file: file.name, scan: copy, licence }, [copy]),
+      worker.ask({ kind: 'read', file: file.name, scan: copy, licence, register }, [copy]),
       signal,
     );
     if (read.kind !== 'read') throw new Error('The scan worker did not read the scan');

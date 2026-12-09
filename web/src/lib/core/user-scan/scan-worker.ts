@@ -21,6 +21,8 @@ export interface ReadJob {
   scan: ArrayBuffer;
   /** The reader's FreeSurfer licence, which TopoFit and the registration run under; null without one. */
   licence: string | null;
+  /** Whether a fitted cortex is registered to fsaverage; a batch (batch.ts) measures without. */
+  register: boolean;
 }
 
 /** Build the anatomy from mindsnap's labels and the scan kept. */
@@ -70,7 +72,7 @@ interface WorkerScope {
 }
 
 const scope = globalThis as unknown as WorkerScope;
-let read: { file: string; scan: NiftiImage; fits: boolean; licence: string | null } | null = null;
+let read: (Omit<ReadJob, 'kind' | 'scan'> & { scan: NiftiImage; fits: boolean }) | null = null;
 
 const showView = (view: ScanViewUpdate) =>
   scope.postMessage({ kind: 'view', view }, viewBuffers(view));
@@ -80,7 +82,7 @@ scope.onmessage = async ({ data: job }) => {
     if (job.kind === 'read') {
       const scan = await readScan(job.scan);
       const fits = await hasWebGpu();
-      read = { file: job.file, scan, fits, licence: job.licence };
+      read = { ...job, scan, fits };
       scope.postMessage({ kind: 'read', input: scanInput(job.file, scan), fits }, []);
       showView({ kind: 'scan', t1: scanPlanes(scan) });
       // The fit's runtime and weights come down while the scan is segmented, on its own worker.
@@ -130,6 +132,7 @@ scope.onmessage = async ({ data: job }) => {
       },
       read.fits,
       read.licence,
+      read.register,
     );
     scope.postMessage(
       { kind: 'build', files: files && [...files] },

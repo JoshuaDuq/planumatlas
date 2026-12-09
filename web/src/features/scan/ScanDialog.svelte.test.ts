@@ -3,6 +3,7 @@
 import { beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
+import type { BatchScan, BatchState } from '../../lib/core/user-scan/batch.ts';
 import { ScanError } from '../../lib/core/user-scan/scan-error.ts';
 import type { ScanProgress, ScanStage } from '../../lib/core/user-scan/scan.ts';
 import type { Subject } from '../../lib/core/user-scan/subject.ts';
@@ -43,9 +44,11 @@ function working(progress: ScanProgress, change: Partial<ScanWork> = {}): ScanWo
 function store(initial: UserScanState = { status: 'idle' }, licence: LicenceState = 'loaded') {
   const read: string[] = [];
   const subjects: Subject[] = [];
+  const batches: (readonly BatchScan[])[] = [];
   const counts = { cancelled: 0, dismissed: 0, prepared: 0 };
   const scan = $state({
     state: initial,
+    batch: null as BatchState | null,
     licence,
     /** What the check of the next licence chosen ends in. */
     checks: 'loaded' as LicenceState,
@@ -57,6 +60,8 @@ function store(initial: UserScanState = { status: 'idle' }, licence: LicenceStat
     forgetLicence: () => void (scan.licence = 'none'),
     read: async (file: File) => void read.push(file.name),
     readSubject: async (subject: Subject) => void subjects.push(subject),
+    readBatch: async (scans: readonly BatchScan[]) => void batches.push(scans),
+    dismissBatch: () => void (scan.batch = null),
     cancel: () => void counts.cancelled++,
     prepare: () => void counts.prepared++,
     dismiss: () => {
@@ -64,7 +69,7 @@ function store(initial: UserScanState = { status: 'idle' }, licence: LicenceStat
       if (scan.state.status === 'error') scan.state = { status: 'idle' };
     },
   });
-  return { scan, read, subjects, counts };
+  return { scan, read, subjects, batches, counts };
 }
 
 beforeEach(() => page.viewport(1280, 800));
@@ -137,6 +142,35 @@ function dicom(series: (typeof T1)[]) {
     },
   };
 }
+const volume = (name: string) => new File([new Uint8Array(4)], name);
+/** Three scans measured: the first measured, the second as `second`, the third waiting. */
+function queue(second: BatchState['scans'][number], running: boolean): BatchState {
+  return {
+    scans: [
+      { name: 'a.nii.gz', file: volume('a.nii.gz'), status: 'measured', cortex: 'fitted', csv: '' },
+      second,
+      { name: 'c.nii.gz', file: volume('c.nii.gz'), status: running ? 'waiting' : 'cancelled' },
+    ],
+    share: running ? 0.5 : 1,
+    elapsed: 125,
+    running,
+  };
+}
+const RUNNING = queue(
+  {
+    name: 'b.nii.gz',
+    file: volume('b.nii.gz'),
+    status: 'working',
+    progress: { stage: 'segmenting', fraction: 0.4 },
+    stages: FITTED,
+    share: 0.5,
+  },
+  true,
+);
+const ENDED = queue(
+  { name: 'b.nii.gz', file: volume('b.nii.gz'), status: 'failed', error: new ScanError('input') },
+  false,
+);
 const fileList = (name: string) => {
   const chosen = new DataTransfer();
   chosen.items.add(new File([new Uint8Array(4)], name));
@@ -180,7 +214,7 @@ describe('Scan dialog', () => {
     await expect
       .element(choose)
       .toHaveAccessibleDescription(
-        'One T1-weighted 3-D volume: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) or a DICOM series; or a FreeSurfer subject folder',
+        'One T1-weighted 3-D volume: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) or a DICOM series; or a FreeSurfer subject folder. Several volumes, a BIDS dataset or a SUBJECTS_DIR are measured into one table.',
       );
     const input = dialog().querySelector<HTMLInputElement>('input[accept^=".nii"]')!;
     expect(input.accept.split(',')).toEqual(['.nii', '.nii.gz', '.gz', '.mgz', '.mgh']);
@@ -774,14 +808,33 @@ describe('Scan dialog', () => {
     expect(subjects).toEqual([]);
   });
 
-  test('a folder of several volumes is not read as one of them', async () => {
-    const { scan, read } = store();
+  test('a folder of several volumes is measured into one table, not read as one of them', async () => {
+    const { scan, read, batches } = store();
     const tool = dicom([T1]);
     render(Fixture, { lang: 'en', scan, dicomTool: tool.tool });
     await open();
-    chooseFolder(['anat/sub-01_T1w.nii.gz', 'anat/sub-01_T2w.nii.gz']);
-    await expect.poll(() => tool.listed.length).toBe(2);
+    chooseFolder(['anat/sub-01_T2w.nii.gz', 'anat/sub-01_T1w.nii.gz']);
+    await expect.poll(() => batches.length).toBe(1);
+    expect(batches[0]!.map(({ name }) => name)).toEqual(['sub-01_T1w.nii.gz', 'sub-01_T2w.nii.gz']);
+    expect(tool.listed).toEqual([]);
     expect(read).toEqual([]);
+  });
+
+  test('several files chosen together are measured into one table', async () => {
+    const { scan, batches } = store();
+    render(Fixture, { lang: 'en', scan });
+    await open();
+    const input = dialog().querySelector<HTMLInputElement>(
+      'input[type="file"]:not([webkitdirectory])',
+    )!;
+    expect(input.multiple).toBe(true);
+    const chosen = new DataTransfer();
+    for (const name of ['b.mgz', 'a.nii.gz', 'notes.txt'])
+      chosen.items.add(new File([new Uint8Array(4)], name));
+    input.files = chosen.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    await expect.poll(() => batches.length).toBe(1);
+    expect(batches[0]!.map(({ name }) => name)).toEqual(['a.nii.gz', 'b.mgz']);
   });
 
   test('a volume among files that may be DICOM leaves the folder to dcm2niix', async () => {
@@ -858,20 +911,40 @@ describe('Scan dialog', () => {
       );
   });
 
-  test('a folder of several subjects is refused before anything is read', async () => {
-    const { scan, subjects } = store();
+  test('a SUBJECTS_DIR’s subjects are measured into one table, fsaverage left out', async () => {
+    const { scan, subjects, batches } = store();
+    const tool = dicom([T1]);
+    render(Fixture, { lang: 'en', scan, dicomTool: tool.tool });
+    await open();
+    chooseFolder([
+      'subjects/fsaverage/surf/lh.white',
+      'subjects/ernie/surf/lh.white',
+      'subjects/bert/surf/lh.white',
+    ]);
+    await expect.poll(() => batches.length).toBe(1);
+    expect(batches[0]!.map(({ name }) => name)).toEqual(['bert', 'ernie']);
+    expect(subjects).toEqual([]);
+    expect(tool.listed).toEqual([]);
+  });
+
+  test('a BIDS dataset without a T1-weighted scan is refused in its own words', async () => {
+    const { scan, batches } = store();
     const tool = dicom([T1]);
     render(Fixture, { lang: 'en', scan, dicomTool: tool.tool });
     await open();
     const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
-    chooseFolder(['subjects/bert/surf/lh.white', 'subjects/ernie/surf/lh.white']);
+    chooseFolder([
+      'ds/dataset_description.json',
+      'ds/sub-01/anat/sub-01_T2w.nii.gz',
+      'ds/sub-01/func/sub-01_task-rest_bold.nii.gz',
+    ]);
     await expect
       .element(page.getByRole('alert'))
       .toHaveTextContent(
-        'subjects could not be opened. This folder holds several FreeSurfer subjects. Choose the folder of one.',
+        'ds could not be opened. This BIDS dataset holds no T1-weighted scan (anat/sub-…_T1w.nii.gz).',
       );
     logged.mockRestore();
-    expect(subjects).toEqual([]);
+    expect(batches).toEqual([]);
     expect(tool.listed).toEqual([]);
   });
 
@@ -893,6 +966,79 @@ describe('Scan dialog', () => {
     await expect.element(page.getByRole('alert')).not.toHaveTextContent('dcm2niix');
   });
 
+  test('a batch shows the queue’s figure and each scan’s state, says each scan as it begins, and cancels', async () => {
+    const { scan, counts } = store(working({ stage: 'segmenting', fraction: 0.4 }));
+    scan.batch = RUNNING;
+    render(Fixture, { lang: 'en', scan });
+    await open();
+    await expect.poll(() => text('.scan-title')).toBe('Measuring your scans');
+    // The single scan's planes are not shown: the batch keeps no view.
+    expect(dialog().querySelector('.scan-view')).toBeNull();
+    await expect
+      .element(page.getByRole('progressbar', { name: 'Scans measured' }))
+      .toHaveValue(0.5);
+    expect(text('.batch-figure')).toBe('50% 1 of 3 scans · 2:05 elapsed');
+    const rows = () =>
+      [...dialog().querySelectorAll('.batch-row')].map((row) => [
+        row.querySelector('.batch-name')!.textContent!.trim(),
+        row.querySelector('.batch-state')!.textContent!.replace(/\s+/g, ' ').trim(),
+      ]);
+    expect(rows()).toEqual([
+      ['a.nii.gz', 'White and pial surfaces fitted by TopoFit'],
+      ['b.nii.gz', 'Segmenting… 50%'],
+      ['c.nii.gz', 'Waiting'],
+    ]);
+    expect(dialog().querySelector('[aria-current="step"] .batch-name')!.textContent).toBe(
+      'b.nii.gz',
+    );
+    expect(text('.batch-progress ~ [role="status"]')).toBe('Scan 2 of 3: b.nii.gz');
+    // Nothing is opened or downloaded while the queue runs.
+    expect(dialog().querySelectorAll('.batch-open')).toHaveLength(0);
+    expect(page.getByRole('button', { name: 'Download CSV' }).elements()).toEqual([]);
+    await userEvent.click(page.getByRole('button', { name: 'Cancel processing' }));
+    expect(counts.cancelled).toBe(1);
+  });
+
+  test('an ended batch gives its table, names why a scan was not measured, and opens a measured one', async () => {
+    const { scan, read } = store();
+    scan.batch = ENDED;
+    render(Fixture, { lang: 'en', scan });
+    await open();
+    await expect.poll(() => text('.scan-title')).toBe('Measurements of your scans');
+    expect(text('.batch-progress ~ [role="status"]')).toBe('1 of 3 scans measured.');
+    expect(text('.batch-row[data-status="failed"] .batch-state')).toBe(
+      'Not measured. Brainchop could not segment this file. It takes one T1-weighted 3-D scan of a head.',
+    );
+    expect(text('.batch-row[data-status="cancelled"] .batch-state')).toBe('Cancelled');
+    const saved: string[] = [];
+    const click = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () {
+      saved.push(this.download);
+    };
+    try {
+      await userEvent.click(page.getByRole('button', { name: 'Download CSV' }));
+    } finally {
+      HTMLAnchorElement.prototype.click = click;
+    }
+    expect(saved).toEqual(['planum-statistics-3-scans.csv']);
+    await expect
+      .poll(() => document.querySelector('#announcer')!.textContent)
+      .toBe('Statistics downloaded as CSV');
+    // Only the measured scan opens; while it is processed the single scan's view is shown.
+    await userEvent.click(page.getByRole('button', { name: 'Open a.nii.gz' }));
+    expect(read).toEqual(['a.nii.gz']);
+    expect(dialog().querySelectorAll('.batch-open')).toHaveLength(1);
+    scan.state = working({ stage: 'reading', fraction: null }, { name: 'a.nii.gz', input: null });
+    await expect.poll(() => text('.scan-file')).toBe('a.nii.gz');
+    scan.state = { status: 'idle' };
+    await expect.poll(() => text('.scan-title')).toBe('Measurements of your scans');
+    // Choosing other files puts the table away and keeps focus in the dialog.
+    await userEvent.click(page.getByRole('button', { name: 'Choose other files' }));
+    expect(scan.batch).toBeNull();
+    await expect.poll(() => document.activeElement?.className).toContain('scan-title');
+    expect(text('.scan-title')).toBe('Open your scan');
+  });
+
   test('closing it leaves a scan running', async () => {
     const { scan, counts } = store(working({ stage: 'segmenting', fraction: 0.5 }));
     render(Fixture, { lang: 'en', scan });
@@ -907,7 +1053,7 @@ describe('Scan dialog', () => {
     ['en', 'light', 1280],
     ['fr', 'dark', 390],
   ] as const)(
-    'axe is clean on the chooser and on a scan being processed, %s, %s, %i px',
+    'axe is clean on the chooser, a scan being processed and a batch, %s, %s, %i px',
     async (lang, theme, width) => {
       const { scan } = store(
         { status: 'error', error: new ScanError('input'), name: 'x.nii' },
@@ -924,6 +1070,13 @@ describe('Scan dialog', () => {
         },
       );
       await expect.poll(() => dialog().querySelector('progress')).not.toBeNull();
+      await expectAxeCleanOnce(theme, width);
+      scan.batch = RUNNING;
+      await expect.poll(() => dialog().querySelector('.batch-list')).not.toBeNull();
+      await expectAxeCleanOnce(theme, width);
+      scan.state = { status: 'idle' };
+      scan.batch = ENDED;
+      await expect.poll(() => dialog().querySelector('.batch-open')).not.toBeNull();
       await expectAxeCleanOnce(theme, width);
     },
   );

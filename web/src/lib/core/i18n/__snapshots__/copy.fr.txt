@@ -3594,7 +3594,7 @@
    "dicomNone": "Aucune image DICOM n’a été trouvée, et ce n’est pas un volume NIfTI ou FreeSurfer.",
    "dicom": "dcm2niix n’a pas pu convertir ces fichiers DICOM.",
    "dicomVolumes": "Cette série se convertit en plusieurs volumes. Ouvrez une seule série 3D pondérée en T1.",
-   "subjects": "Ce dossier contient plusieurs sujets FreeSurfer. Choisissez le dossier d’un seul.",
+   "bids": "Ce jeu de données BIDS ne contient aucune IRM pondérée en T1 (anat/sub-…_T1w.nii.gz).",
    "subjectFile": [
     "[\"Alpha\"] → \"Ce sujet FreeSurfer n’a pas de Alpha. recon-all l’écrit avant de se terminer.\"",
     "[\"\"] → \"Ce sujet FreeSurfer n’a pas de . recon-all l’écrit avant de se terminer.\""
@@ -3605,12 +3605,14 @@
   "dialog": {
    "title": "Ouvrir votre IRM",
    "working": "Traitement de votre IRM",
+   "measuring": "Mesure de vos IRM",
+   "measured": "Mesures de vos IRM",
    "lead": "Planum segmente une IRM pondérée en T1 dans ce navigateur et l’ouvre comme sujet.",
    "drop": "Déposez un fichier ou un dossier ici, ou",
    "dropping": "Déposez le fichier ou le dossier pour l’ouvrir",
    "choose": "Choisir un fichier…",
    "chooseFolder": "Choisir un dossier…",
-   "accepts": "Un volume 3D pondéré en T1<NNBSP>: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) ou une série DICOM<NNBSP>; ou un dossier de sujet FreeSurfer",
+   "accepts": "Un volume 3D pondéré en T1<NNBSP>: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) ou une série DICOM<NNBSP>; ou un dossier de sujet FreeSurfer. Plusieurs volumes, un jeu de données BIDS ou un SUBJECTS_DIR sont mesurés en un seul tableau.",
    "dicom": {
     "files": [
      "[\"Alpha\"] → \"Alpha fichiers\"",
@@ -3774,5 +3776,37 @@
    ],
    "caveat": "Un point de l’espace de cette IRM, placé sans recalage."
   }
+ },
+ "scanBatch": {
+  "lead": "Chaque IRM est segmentée et ajustée comme lorsqu’elle est ouverte seule, l’une après l’autre et sans recalage. Seules ses mesures sont conservées.",
+  "progress": "IRM mesurées",
+  "ended": [
+   "[0,1] → \"0 sur 1 IRM\"",
+   "[1,2] → \"1 sur 2 IRM\"",
+   "[2,183] → \"2 sur 183 IRM\"",
+   "[183,12345] → \"183 sur 12345 IRM\"",
+   "[12345,0] → \"12345 sur 0 IRM\""
+  ],
+  "scans": "IRM",
+  "waiting": "En attente",
+  "failed": "Non mesurée",
+  "cancelled": "Annulée",
+  "open": "Ouvrir",
+  "openNote": "Ouvrir traite de nouveau une IRM et l’ouvre comme sujet.",
+  "continues": "Vous pouvez fermer cette fenêtre. Les IRM sont mesurées pendant ce temps.",
+  "begun": [
+   "[0,1,\"Alpha\"] → \"IRM 0 sur 1<NNBSP>: Alpha\"",
+   "[1,2,\"\"] → \"IRM 1 sur 2<NNBSP>: \"",
+   "[2,183,\"Alpha\"] → \"IRM 2 sur 183<NNBSP>: Alpha\"",
+   "[183,12345,\"\"] → \"IRM 183 sur 12345<NNBSP>: \"",
+   "[12345,0,\"Alpha\"] → \"IRM 12345 sur 0<NNBSP>: Alpha\""
+  ],
+  "done": [
+   "[0,1] → \"0 IRM mesurée sur 1.\"",
+   "[1,2] → \"1 IRM mesurée sur 2.\"",
+   "[2,183] → \"2 IRM mesurées sur 183.\"",
+   "[183,12345] → \"183 IRM mesurées sur 12345.\"",
+   "[12345,0] → \"12345 IRM mesurées sur 0.\""
+  ]
  }
 }

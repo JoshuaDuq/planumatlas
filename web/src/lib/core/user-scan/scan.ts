@@ -180,9 +180,10 @@ export type ScanCompanions = Pick<
 /**
  * Every file of the reader's anatomy: their scan resampled onto the labels' grid, meshed and described.
  * Where this browser has WebGPU its cortex is fitted by TopoFit, and where the registration tools are
- * served it carries fsaverage's atlases. Both are FreeSurfer's and run only under the reader's
- * `licence`. A fit that fails on this device is reported (`onFitFailed`, the statistics' `cortex`)
- * and the cortex is meshed from the labels, as it is without WebGPU or without a licence.
+ * served and `register` holds it carries fsaverage's atlases. Both are FreeSurfer's and run only
+ * under the reader's `licence`. A fit that fails on this device is reported (`onFitFailed`, the
+ * statistics' `cortex`) and the cortex is meshed from the labels, as it is without WebGPU or without
+ * a licence.
  * A scan that is registered is built twice: `onOpen` takes its files without fsaverage's atlases as
  * the registration begins, and the files returned carry them. Null where the registration failed on
  * this device: the files `onOpen` took stand.
@@ -195,6 +196,7 @@ export async function buildScanFiles(
   { onProgress, onView, onFitFailed, onOpen }: BuildListener,
   fits: boolean,
   licence: string | null,
+  register: boolean,
 ): Promise<Map<string, ArrayBuffer> | null> {
   const started = performance.now();
   const seconds = (since: number) => (performance.now() - since) / 1000;
@@ -303,7 +305,7 @@ export async function buildScanFiles(
     });
   };
   const tools = import.meta.env.SCAN_TOOLS;
-  if (!fitted || !tools || licence === null) {
+  if (!fitted || !tools || licence === null || !register) {
     onProgress({ stage: 'building', fraction: null });
     return build();
   }
