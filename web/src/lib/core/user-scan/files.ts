@@ -372,7 +372,7 @@ function scannerSpaces(
       'A file’s header places each voxel in scanner RAS millimetres. The conformed grid of this scan keeps the scanner’s axes, so a scanner point is moved by the grid centre’s place on the scan (c_ras) onto surface RAS, with no registration. A map is read trilinearly: each cortex vertex takes the mean of 10 samples from its pial to its white position, and cut faces read the map resampled at 1 mm',
       ...(template?.space
         ? [
-            'MNI152NLin2009cAsym comes from the folder’s own SynthMorph registration (FreeSurfer 8.2’s recon-all), which Planum reads and does not run. Its warp is sampled trilinearly at 1.5 mm nodes inside FreeSurfer’s crop box and kept where a node lands within 4 mm of a voxel aparc+aseg labels; a coordinate needing another node is not placed',
+            'MNI152NLin2009cAsym comes from the folder’s own SynthMorph registration (FreeSurfer 8.2’s recon-all), which Planum reads and does not run. Its warp is sampled trilinearly at 1.5 mm nodes inside FreeSurfer’s crop box and kept where a node lands within 4 mm of a voxel aparc+aseg labels; a coordinate needing another node is not placed. A map in the template is read through the field inverted by Newton’s method, with the step halved where the full one cycles',
           ]
         : []),
     ].join('. '),

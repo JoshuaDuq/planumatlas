@@ -32,7 +32,6 @@
   const uid = $props.id();
   const spaceId = `overlay-space-${uid}`;
 
-  const copy = $derived(overlayWording(lang, spaces));
   const options = $derived(spaceOptions(spaces, lang));
 
   // The map shown below the choice: the one picked, else the one on top, else the first slot.
@@ -42,6 +41,7 @@
     return listed.find((entry) => entry.slot === picked) ?? listed[0] ?? map.maps[0]!;
   });
   const current = $derived(layer.state);
+  const copy = $derived(overlayWording(lang, spaces, layer.space));
   // In slot order, so a choice keeps its place when the other map is drawn on top.
   const choices = $derived(
     map.maps

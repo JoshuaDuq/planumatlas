@@ -30,7 +30,7 @@ A series' spacing is nibabel's `get_zooms()[3]` in seconds when `xyzt_units` giv
 
 ### Field inversion
 
-The published field $F$ maps template millimetres to surface RAS. For each node $\mathbf{q}$ of a surface RAS grid at the field's 1.5 mm spacing, Newton's method, started from an affine fit of $F$, solves $F(\mathbf{p}) = \mathbf{q}$ to 0.001 mm in at most 20 iterations. A node whose solution needs a field node outside the template's dilated brain has none. Overlay and coordinate placement therefore share one registration.
+The published field $F$ maps template millimetres to surface RAS. For each node $\mathbf{q}$ of a surface RAS grid at the field's 1.5 mm spacing, Newton's method, started from an affine fit of $F$, solves $F(\mathbf{p}) = \mathbf{q}$ to 0.001 mm in at most 20 iterations. A node whose solution needs a field node outside the template's dilated brain has none. Where the full Newton step cycles, which a strongly compressed field can cause, the node is solved again from its seed. Each step is then halved, at most 10 times, until it stays where the field has values and lowers the residual, again to 0.001 mm in at most 20 steps. A node that neither pass solves refuses the map, and **Overlay** says that the registration cannot be inverted. Overlay and coordinate placement therefore share one registration.
 
 ### On the MNI template
 
@@ -39,6 +39,8 @@ The template's space is an affine, $\mathbf{q} = 0.9\,\mathbf{p} + \mathbf{t}$ w
 ### On a reader's scan
 
 [Your scan](your-scan.md#maps-and-coordinates-on-a-scan) has no template registration. A map is read in the scan's own space, scanner RAS millimetres, which a translation by the grid centre's place in the scanner carries to surface RAS. The map is then read as on the MNI template, at a scale of 1. A scan's parcel meshes keep whole triangles, and a file lists each parcel vertex's native vertex in place of the parent order below.
+
+A FreeSurfer 8.2 subject folder also publishes MNI152NLin2009cAsym, a field built in the browser from the folder's own SynthMorph warp ([Your scan](your-scan.md#mni152nlin2009casym-on-a-subject-folder)). A map in that template is read through the field, inverted as above. Its nodes are kept where they land within 4 mm of the folder's labelled brain, not the template's.
 
 ### Sampling
 
@@ -94,7 +96,7 @@ For a selected region, the whole-millimetre surface RAS points inside its closed
 
 ## Display
 
-**Overlay**, under **Add** in the stage dock, is not offered on stages narrower than 480 px. It offers **Template**, **Title**, **Statistic**, **Threshold**, **Colours up to**, **Minimum cluster size, voxels**, **Opacity** (10–100%), **Cortex surface** and **Clusters and peaks** (Fig. 1c). **Template** is MNI152NLin2009cAsym, SPM12 (TPM), or **MNI, template not stated**, which is read as MNI152NLin2009cAsym. On the MNI template it is MNI152NLin2009cAsym or **MNI, template not stated** only. **Cortex surface** is pial, mid-thickness or white. While a cut is open the pial is drawn, whichever is chosen. The control is also in **Display**, where it applies without a map.
+**Overlay**, under **Add** in the stage dock, is not offered on stages narrower than 480 px. It offers **Template**, **Title**, **Statistic**, **Threshold**, **Colours up to**, **Minimum cluster size, voxels**, **Opacity** (10–100%), **Cortex surface** and **Clusters and peaks** (Fig. 1c). **Template** is MNI152NLin2009cAsym, SPM12 (TPM), or **MNI, template not stated**, which is read as MNI152NLin2009cAsym. On the MNI template it is MNI152NLin2009cAsym or **MNI, template not stated** only. A scan offers none, and a subject folder with its SynthMorph warp offers **Space**: the scan's own space, chosen first, or MNI152NLin2009cAsym. **Cortex surface** is pial, mid-thickness or white. While a cut is open the pial is drawn, whichever is chosen. The control is also in **Display**, where it applies without a map.
 
 Once a map is open, the controls adjusted while looking come first: **Show on the brain**, then for a series **Volume** (a slider named by the volume's place and time) and **Play**/**Pause**, then **Threshold**, **Colours up to**, **Opacity** and **Colours** (red–yellow and blue–light blue, or green and magenta). **Template**, **Title**, **Statistic**, **Minimum cluster size, voxels** and **Cortex surface** fold under **Map settings**, whose closed line names the template, the statistic, the minimum cluster size and the surface.
 
@@ -116,6 +118,7 @@ A selected region's sheet adds **Map over time**: the course against time with t
 | `inverse-field.test.ts`, solved nodes | The published field carries each solved node back within 0.002 mm | passes; 352,704 nodes (MNI152NLin2009cAsym), 392,346 (SPM12) |
 | `inverse-field.test.ts`, brain points | 20,000 random points read through the inverse and forward fields | 95th percentile ≤ 0.1 mm, maximum < 1 mm |
 | `inverse-field.test.ts`, `carry.test.ts`, template | The template's own space is read back and a map placed in it, with no field | passes |
+| `inverse-field.test.ts`, constructed fields | A field steep within 1 mm of its centre and shallow beyond, on which the full Newton step cycles at 20 nodes, is inverted with every node carried back within 0.001 mm; a field folded on itself, with nodes it cannot reach, is refused with its reason | passes |
 | `sampling.test.ts`, coverage | A 2 mm map of ones over the whole template reaches > 99.5% of cortical vertices | 99.85% left, 99.98% right (MNI152NLin2009cAsym) |
 | `sampling.test.ts`, blobs | Gaussian blobs of σ = 4 mm at (−42, 22, 6), (38, −22, 56), (−24, −4, −20) peak on the 1 mm grid within 0.9 mm of **Coordinate**'s landing | passes |
 | `partition.test.ts` | Every parcel vertex of the five published atlases where the native pial and ribbon labels put it | passes |
@@ -153,7 +156,7 @@ The node counts and the coverage were measured on the published CDMD fields with
 
 The overlay is a template map carried by a registration of the template to this brain. It shows where the map falls on these folds and says nothing about this person's activity or anatomy.
 
-On a published anatomy only template space is supported, and a reader's scan reads its own space alone. A native-space or Talairach map lands in the wrong place, and no NIfTI header states which MNI template a map is in. On the MNI template only MNI152NLin2009cAsym is placed correctly; a map in FSL's MNI152 opened as an unstated MNI map is read as MNI152NLin2009cAsym.
+On a published anatomy only template space is supported, and a reader's scan reads its own space alone, or MNI152NLin2009cAsym on a FreeSurfer 8.2 subject folder through the registration `recon-all` left there. A native-space or Talairach map lands in the wrong place, and no NIfTI header states which MNI template a map is in. On the MNI template only MNI152NLin2009cAsym is placed correctly; a map in FSL's MNI152 opened as an unstated MNI map is read as MNI152NLin2009cAsym.
 
 Interpolation is trilinear, so a label atlas with more than two values is blended between labels. Deep surfaces are sampled where they lie, which mixes a structure with its surroundings; cut faces show the volume itself.
 

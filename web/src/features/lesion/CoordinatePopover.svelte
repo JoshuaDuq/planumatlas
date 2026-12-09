@@ -13,10 +13,7 @@
   import type { Language } from '../../lib/types/index.ts';
   import Select from '../../lib/ui/Select.svelte';
   import MethodsLink from '../info/MethodsLink.svelte';
-  import {
-    coordinateOptions,
-    coordinateWording,
-  } from '../../lib/core/coordinates/space-wording.ts';
+  import { coordinateWording, spaceOptions } from '../../lib/core/coordinates/space-wording.ts';
 
   let {
     lesion,
@@ -40,7 +37,7 @@
   const noteId = `coordinate-note-${uid}`;
   const errorId = `coordinate-error-${uid}`;
 
-  const options = $derived(coordinateOptions(placement.metadata, lang));
+  const options = $derived(spaceOptions(placement.metadata, lang));
   const placed = $derived(lesion.kind === 'coordinate' ? lesion.sphere : null);
 
   // A coordinate a link placed opens in the field as it was entered.

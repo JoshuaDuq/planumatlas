@@ -251,6 +251,10 @@ export const en = {
       'This coordinate lies beyond what the folder’s registration carries, so it is not placed.',
     caveat:
       'A template location placed on this brain by the folder’s own SynthMorph registration, which Planum reads and does not run: not this person’s own peak, nor what this brain does here.',
+    overlayIntro:
+      'Draw a statistical map or mask made in this scan’s space or in MNI152NLin2009cAsym on this brain. The file is read on this computer and never sent.',
+    overlayCaveat:
+      'A map in MNI152NLin2009cAsym carried onto this brain by the folder’s own SynthMorph registration, which Planum reads and does not run: its place on this person’s folds, not this person’s data.',
     provenance: (agreement: string) =>
       `From the folder’s own SynthMorph registration (FreeSurfer 8.2’s), which Planum reads and does not run. Its nodes land on the matching hemisphere at ${agreement}.`,
   },
@@ -485,6 +489,10 @@ export const fr: typeof en = {
       'Cette coordonnée se trouve au-delà de ce que porte le recalage du dossier\u202f; elle n’est pas placée.',
     caveat:
       'Une position du gabarit placée sur ce cerveau par le recalage SynthMorph propre au dossier, que Planum lit et n’exécute pas\u202f: ni le pic propre à cette personne, ni ce que fait ce cerveau ici.',
+    overlayIntro:
+      'Dessinez sur ce cerveau une carte statistique ou un masque fait dans l’espace de cette IRM ou dans MNI152NLin2009cAsym. Le fichier est lu sur cet ordinateur et n’est jamais envoyé.',
+    overlayCaveat:
+      'Une carte dans MNI152NLin2009cAsym, portée sur ce cerveau par le recalage SynthMorph propre au dossier, que Planum lit et n’exécute pas\u202f: sa place sur les plis de cette personne, pas des données de cette personne.',
     provenance: (agreement: string) =>
       `Issu du recalage SynthMorph propre au dossier (celui de FreeSurfer 8.2), que Planum lit et n’exécute pas. Ses nœuds tombent dans l’hémisphère correspondant pour ${agreement}.`,
   },

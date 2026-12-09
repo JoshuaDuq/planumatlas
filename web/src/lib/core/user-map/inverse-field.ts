@@ -1,9 +1,12 @@
 import type { CoordinateField, NativeSpace } from '../../types/index.ts';
 import { createField } from '../coordinates/field.ts';
+import { MapFileError } from './map-file-error.ts';
 
 /** Newton stops once the forward field carries a node's solution to within this of the node (mm). */
 const TOLERANCE_MM = 1e-3;
 const MAX_ITERATIONS = 20;
+/** A step that leaves the field or raises the residual is halved at most this often (down to 1/1024). */
+const MAX_HALVINGS = 10;
 
 /**
  * A template's published field inverted: where a point of this brain lies in the template.
@@ -183,15 +186,60 @@ export function invertField(
     return true;
   };
 
+  // The Newton step at the point last evaluated, for residual r.
+  const step = new Float64Array(3);
+  const newtonStep = (r0: number, r1: number, r2: number) => {
+    const a = jacobian[0]!,
+      b = jacobian[1]!,
+      c = jacobian[2]!,
+      d = jacobian[3]!,
+      e = jacobian[4]!,
+      f = jacobian[5]!,
+      g = jacobian[6]!,
+      h = jacobian[7]!,
+      l = jacobian[8]!;
+    const det = a * (e * l - f * h) - b * (d * l - f * g) + c * (d * h - e * g);
+    step[0] = ((e * l - f * h) * r0 - (b * l - c * h) * r1 + (b * f - c * e) * r2) / det;
+    step[1] = (-(d * l - f * g) * r0 + (a * l - c * g) * r1 - (a * f - c * d) * r2) / det;
+    step[2] = ((d * h - e * g) * r0 - (a * h - b * g) * r1 + (a * e - b * d) * r2) / det;
+  };
+  const seedAt = (q: readonly number[], p: Float64Array) => {
+    for (let c = 0; c < 3; c++) {
+      p[c] = q[0]! * seed[c]! + q[1]! * seed[3 + c]! + q[2]! * seed[6 + c]! + seed[9 + c]!;
+    }
+  };
+  const residualAt = (q: readonly number[]) =>
+    Math.hypot(forward[0]! - q[0]!, forward[1]! - q[1]!, forward[2]! - q[2]!);
+
+  // Where the full step cycles (a strongly compressed field overshoots), the node is solved again from
+  // its seed with the step halved until it stays on the field and lowers the residual.
+  const trial = new Float64Array(3);
+  const damped = (q: readonly number[], p: Float64Array): boolean => {
+    seedAt(q, p);
+    // The first pass evaluated this seed.
+    evaluate(p);
+    let residual = residualAt(q);
+    for (let iteration = 0; iteration < MAX_ITERATIONS && residual >= TOLERANCE_MM; iteration++) {
+      newtonStep(forward[0]! - q[0]!, forward[1]! - q[1]!, forward[2]! - q[2]!);
+      const last = residual;
+      for (let halving = 0; halving <= MAX_HALVINGS && residual === last; halving++) {
+        for (let c = 0; c < 3; c++) trial[c] = p[c]! - step[c]! / 2 ** halving;
+        if (!evaluate(trial) || residualAt(q) >= residual) continue;
+        p.set(trial);
+        residual = residualAt(q);
+      }
+      if (residual === last) break;
+    }
+    return residual < TOLERANCE_MM;
+  };
+
   const p = new Float64Array(3);
   let unconverged = 0;
   for (let k = 0; k < mz; k++) {
     for (let j = 0; j < my; j++) {
       for (let i = 0; i < mx; i++) {
         const q = [origin[0] + spacing * i, origin[1] + spacing * j, origin[2] + spacing * k];
-        for (let c = 0; c < 3; c++) {
-          p[c] = q[0]! * seed[c]! + q[1]! * seed[3 + c]! + q[2]! * seed[6 + c]! + seed[9 + c]!;
-        }
+        seedAt(q, p);
         // A node whose seed lies beyond the template's brain is beyond what the field carries.
         let solved = false;
         for (let iteration = 0; iteration < MAX_ITERATIONS; iteration++) {
@@ -204,29 +252,19 @@ export function invertField(
             break;
           }
           if (iteration === MAX_ITERATIONS - 1) {
-            unconverged++;
+            solved = damped(q, p);
+            if (!solved) unconverged++;
             break;
           }
-          const a = jacobian[0]!,
-            b = jacobian[1]!,
-            c = jacobian[2]!,
-            d = jacobian[3]!,
-            e = jacobian[4]!,
-            f = jacobian[5]!,
-            g = jacobian[6]!,
-            h = jacobian[7]!,
-            l = jacobian[8]!;
-          const det = a * (e * l - f * h) - b * (d * l - f * g) + c * (d * h - e * g);
-          p[0]! -= ((e * l - f * h) * r0 - (b * l - c * h) * r1 + (b * f - c * e) * r2) / det;
-          p[1]! -= (-(d * l - f * g) * r0 + (a * l - c * g) * r1 - (a * f - c * d) * r2) / det;
-          p[2]! -= ((d * h - e * g) * r0 - (a * h - b * g) * r1 + (a * e - b * d) * r2) / det;
+          newtonStep(r0, r1, r2);
+          for (let c = 0; c < 3; c++) p[c]! -= step[c]!;
         }
         if (solved) nodes.set(p, 3 * (i + mx * (j + my * k)));
       }
     }
   }
   if (unconverged) {
-    throw new Error(`The coordinate field could not be inverted at ${unconverged} nodes.`);
+    throw new MapFileError('inversion', [unconverged]);
   }
 
   return {

@@ -2117,6 +2117,10 @@
    "quaternion": "Le quaternion qform de ce fichier n’est pas une rotation (b² + c² + d² > 1).",
    "slice": "Cette carte n’est qu’une seule coupe selon un axe<NNBSP>; il lui faut trois dimensions.",
    "noFinite": "Cette carte ne contient aucune valeur finie.",
+   "inversion": [
+    "[\"Alpha\"] → \"Le recalage vers ce gabarit ne peut pas être inversé en Alpha points<NNBSP>; une carte dans ce gabarit ne peut pas être placée sur ce cerveau.\"",
+    "[\"\"] → \"Le recalage vers ce gabarit ne peut pas être inversé en  point<NNBSP>; une carte dans ce gabarit ne peut pas être placée sur ce cerveau.\""
+   ],
    "zeros": "Cette carte ne contient que des zéros.",
    "outside": "Cette carte n’atteint pas le cerveau<NNBSP>; vérifiez le gabarit dans lequel elle est.",
    "secondSeries": "L’autre carte est déjà une série de volumes, et une seule carte peut l’être<NNBSP>; retirez-la pour parcourir celle-ci."
@@ -3799,6 +3803,8 @@
    "note": "Millimètres de MNI152NLin2009cAsym, placés par le recalage SynthMorph propre à ce dossier (celui de FreeSurfer 8.2), que Planum lit et n’exécute pas.",
    "outside": "Cette coordonnée se trouve au-delà de ce que porte le recalage du dossier<NNBSP>; elle n’est pas placée.",
    "caveat": "Une position du gabarit placée sur ce cerveau par le recalage SynthMorph propre au dossier, que Planum lit et n’exécute pas<NNBSP>: ni le pic propre à cette personne, ni ce que fait ce cerveau ici.",
+   "overlayIntro": "Dessinez sur ce cerveau une carte statistique ou un masque fait dans l’espace de cette IRM ou dans MNI152NLin2009cAsym. Le fichier est lu sur cet ordinateur et n’est jamais envoyé.",
+   "overlayCaveat": "Une carte dans MNI152NLin2009cAsym, portée sur ce cerveau par le recalage SynthMorph propre au dossier, que Planum lit et n’exécute pas<NNBSP>: sa place sur les plis de cette personne, pas des données de cette personne.",
    "provenance": [
     "[\"Alpha\"] → \"Issu du recalage SynthMorph propre au dossier (celui de FreeSurfer 8.2), que Planum lit et n’exécute pas. Ses nœuds tombent dans l’hémisphère correspondant pour Alpha.\"",
     "[\"\"] → \"Issu du recalage SynthMorph propre au dossier (celui de FreeSurfer 8.2), que Planum lit et n’exécute pas. Ses nœuds tombent dans l’hémisphère correspondant pour .\""

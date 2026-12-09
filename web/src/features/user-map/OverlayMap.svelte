@@ -67,7 +67,7 @@
   const hintId = `overlay-hint-${uid}`;
   const invalidId = `overlay-invalid-${uid}`;
 
-  const copy = $derived(overlayWording(lang, spaces));
+  const copy = $derived(overlayWording(lang, spaces, layer.space));
   const options = $derived(spaceOptions(spaces, lang));
   const statistics = $derived([
     { value: '', label: copy.value },

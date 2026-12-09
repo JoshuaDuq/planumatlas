@@ -9,31 +9,17 @@ export const share = (fraction: number, lang: Language): string =>
 
 /**
  * The spaces Coordinate and Overlay offer: each published template, then a template not stated. The
- * reader's scan has its own space alone, so one option and nothing to choose.
+ * reader's scan offers its own space first, then the template its FreeSurfer folder registered to.
  */
 export function spaceOptions(spaces: CoordinateSpaces, lang: Language) {
   const own = scannerSpace(spaces);
-  if (own) return [{ value: UNSTATED, label: scanCopy(lang).space, title: own.description }];
-  return [
-    ...spaces.spaces.map(({ id, label, description }) => ({
-      value: id,
-      label,
-      title: description,
-    })),
-    { value: UNSTATED, label: t(lang, 'coordinate').unstated },
-  ];
-}
-
-/** Coordinate's spaces: a FreeSurfer folder adds the template its own warp reaches after its own space. */
-export function coordinateOptions(spaces: CoordinateSpaces, lang: Language) {
-  const options = spaceOptions(spaces, lang);
-  if (!scannerSpace(spaces)) return options;
-  return [
-    ...options,
-    ...spaces.spaces
-      .filter(({ native }) => !native)
-      .map(({ id, label, description }) => ({ value: id, label, title: description })),
-  ];
+  const templates = spaces.spaces
+    .filter(({ native }) => !own || !native)
+    .map(({ id, label, description }) => ({ value: id, label, title: description }));
+  if (own) {
+    return [{ value: UNSTATED, label: scanCopy(lang).space, title: own.description }, ...templates];
+  }
+  return [...templates, { value: UNSTATED, label: t(lang, 'coordinate').unstated }];
 }
 
 /** Why a FreeSurfer folder's warp to MNI was not read, as one sentence. */
@@ -56,12 +42,19 @@ export function warpRefusal(lang: Language, refusal: WarpRefusal): string {
 const refusedNote = (lang: Language, spaces: CoordinateSpaces) =>
   spaces.warp_refused ? ` ${warpRefusal(lang, spaces.warp_refused)}` : '';
 
-/** Overlay's wording; on the reader's scan, a map is in the scan's own space, not a template. */
-export function overlayWording(lang: Language, spaces: CoordinateSpaces) {
+/** Overlay's wording for a map in `space`; on the reader's scan, its own space is scanner millimetres. */
+export function overlayWording(lang: Language, spaces: CoordinateSpaces, space: string) {
   const copy = t(lang, 'overlay');
   if (!scannerSpace(spaces)) return copy;
-  const { outside, caption: _caption, ...own } = scanCopy(lang).overlay;
-  return { ...copy, ...own, reasons: { ...copy.reasons, outside } };
+  const scan = scanCopy(lang);
+  const intro =
+    (spaces.spaces.length > 1 ? scan.template.overlayIntro : scan.overlay.intro) +
+    refusedNote(lang, spaces);
+  if (!inScannerSpace(spaces, space)) {
+    return { ...copy, space: scan.spaceChoice, intro, caveat: scan.template.overlayCaveat };
+  }
+  const { outside, caption: _caption, ...own } = scan.overlay;
+  return { ...copy, ...own, space: scan.spaceChoice, intro, reasons: { ...copy.reasons, outside } };
 }
 
 /** Coordinate's wording for a coordinate in `space`; on the reader's scan, its own space is scanner millimetres. */

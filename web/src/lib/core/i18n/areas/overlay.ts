@@ -138,6 +138,8 @@ export const en = {
     quaternion: 'This file’s qform quaternion is not a rotation (b² + c² + d² > 1).',
     slice: 'This map is a single slice along one axis; it needs three dimensions.',
     noFinite: 'This map holds no finite values.',
+    inversion: (points: number) =>
+      `The registration to this template cannot be inverted at ${grouped(points)} ${points === 1 ? 'point' : 'points'}, so a map in it cannot be placed on this brain.`,
     zeros: 'This map holds only zeros.',
     outside: 'This map does not reach the brain; check the template it is in.',
     secondSeries:
@@ -288,6 +290,8 @@ export const fr: typeof en = {
     quaternion: 'Le quaternion qform de ce fichier n’est pas une rotation (b² + c² + d² > 1).',
     slice: 'Cette carte n’est qu’une seule coupe selon un axe ; il lui faut trois dimensions.',
     noFinite: 'Cette carte ne contient aucune valeur finie.',
+    inversion: (points: number) =>
+      `Le recalage vers ce gabarit ne peut pas être inversé en ${grouped(points)} ${points < 2 ? 'point' : 'points'}\u202f; une carte dans ce gabarit ne peut pas être placée sur ce cerveau.`,
     zeros: 'Cette carte ne contient que des zéros.',
     outside: 'Cette carte n’atteint pas le cerveau ; vérifiez le gabarit dans lequel elle est.',
     secondSeries:

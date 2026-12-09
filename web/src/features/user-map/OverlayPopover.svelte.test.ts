@@ -6,10 +6,11 @@ import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
 import { loadTemplateCopy, scanCopy, t, templateCopy } from '../../lib/core/i18n/index.ts';
 import type { Cluster } from '../../lib/core/user-map/clusters.ts';
 import type { MapSummary } from '../../lib/core/user-map/display.ts';
+import { invertField } from '../../lib/core/user-map/inverse-field.ts';
 import { MapFileError } from '../../lib/core/user-map/map-file-error.ts';
 import { createFakeUserMap } from '../../lib/engine/fake/user-map.ts';
 import { createUserMapStore } from '../../lib/state/user-map.svelte.ts';
-import type { CoordinateSpaces } from '../../lib/types/index.ts';
+import type { CoordinateField, CoordinateSpaces } from '../../lib/types/index.ts';
 import OverlayPopover from './OverlayPopover.svelte';
 
 const fr = t('fr', 'overlay');
@@ -323,4 +324,83 @@ test('on the reader’s scan a map is read in the scan’s own space: no templat
   await expect
     .element(page.getByRole('alert'))
     .toHaveTextContent(said(`${fr.failed('zstat1.nii')} ${scan.overlay.outside}`));
+});
+
+const folder = {
+  spaces: [
+    { id: 'scanner', label: 'This scan’s space', description: '', native: { scanner: true } },
+    { id: 'mni152nlin2009casym', label: 'MNI152NLin2009cAsym', description: 'fMRIPrep' },
+  ],
+  unstated: { reads_as: 'scanner', alternatives: [] },
+} as unknown as CoordinateSpaces;
+
+test('on a FreeSurfer folder registered to MNI the list returns with the scan’s own space first and chosen, and a map in MNI is carried by the folder’s registration', async () => {
+  await loadTemplateCopy(SCAN_ANATOMY);
+  const scan = scanCopy('fr');
+  const engines = createFakeUserMap(true);
+  const maps = createUserMapStore({ engine: engines, display: { color: 'atlas', setColor() {} } });
+  await render(OverlayPopover, { map: maps, spaces: folder, lang: 'fr', onPlace() {} });
+  await expect.element(page.getByText(scan.template.overlayIntro)).toBeInTheDocument();
+  const list = page.getByLabelText(scan.spaceChoice, { exact: true });
+  await expect.element(list).toHaveValue('unstated');
+  expect([...(list.element() as HTMLSelectElement).options].map((option) => option.text)).toEqual([
+    scan.space,
+    'MNI152NLin2009cAsym',
+  ]);
+  await userEvent.selectOptions(list, 'mni152nlin2009casym');
+  const map = maps.maps[0]!;
+  expect(map.space).toBe('mni152nlin2009casym');
+  const reading = map.open(new File([new Uint8Array(4)], 'zstat1.nii'));
+  await expect.poll(() => engines.maps[0]!.loading).toBe(true);
+  engines.maps[0]!.settle(summary);
+  await reading;
+  await expect.element(page.getByText(scan.template.overlayCaveat)).toBeInTheDocument();
+  await expect.element(page.getByText(scan.overlay.caveat)).not.toBeInTheDocument();
+  await expect
+    .element(page.getByText(fr.settingsLine('MNI152NLin2009cAsym', 'z', fr.everyCluster, 'piale')))
+    .toBeVisible();
+});
+
+test('a map in MNI on a folder whose registration cannot be inverted says why', async () => {
+  await loadTemplateCopy(SCAN_ANATOMY);
+  // A field folded on itself, forward x = |x − 20| + 2 over 41 × 3 × 3 nodes: nothing reaches x < 2.
+  const data = new Int16Array(41 * 3 * 3 * 3);
+  for (let n = 0; n < 41 * 3 * 3; n++) data[3 * n] = (Math.abs((n % 41) - 20) + 2 - (n % 41)) * 100;
+  const record = {
+    shape: [41, 3, 3],
+    components: 3,
+    dtype: '<i2',
+    order: 'F',
+    interleaved: true,
+    node_to_template_mm: [0, 1, 2, 3].map((r) => [0, 1, 2, 3].map((c) => +(r === c))),
+    unit_mm: 0.01,
+    outside: -32768,
+  } as unknown as CoordinateField;
+  const thrown = (() => {
+    try {
+      invertField(record, data);
+    } catch (error) {
+      return error;
+    }
+  })();
+  if (!(thrown instanceof MapFileError)) throw new Error('The folded field was inverted.');
+  const engines = createFakeUserMap(true);
+  const maps = createUserMapStore({ engine: engines, display: { color: 'atlas', setColor() {} } });
+  await render(OverlayPopover, { map: maps, spaces: folder, lang: 'fr', onPlace() {} });
+  await userEvent.selectOptions(
+    page.getByLabelText(scanCopy('fr').spaceChoice, { exact: true }),
+    'mni152nlin2009casym',
+  );
+  const map = maps.maps[0]!;
+  const reading = map.open(new File([new Uint8Array(4)], 'zstat1.nii'));
+  await expect.poll(() => engines.maps[0]!.loading).toBe(true);
+  // As the worker posts it and the engine builds it again.
+  const { code, params } = structuredClone({ code: thrown.code, params: thrown.params });
+  engines.maps[0]!.settle(new MapFileError(code, params));
+  await reading;
+  await expect
+    .element(page.getByRole('alert'))
+    .toHaveTextContent(
+      said(`${fr.failed('zstat1.nii')} ${fr.reasons.inversion(params[0] as number)}`),
+    );
 });

@@ -2117,6 +2117,10 @@
    "quaternion": "This file’s qform quaternion is not a rotation (b² + c² + d² > 1).",
    "slice": "This map is a single slice along one axis; it needs three dimensions.",
    "noFinite": "This map holds no finite values.",
+   "inversion": [
+    "[\"Alpha\"] → \"The registration to this template cannot be inverted at Alpha points, so a map in it cannot be placed on this brain.\"",
+    "[\"\"] → \"The registration to this template cannot be inverted at  points, so a map in it cannot be placed on this brain.\""
+   ],
    "zeros": "This map holds only zeros.",
    "outside": "This map does not reach the brain; check the template it is in.",
    "secondSeries": "The other map is already a series of volumes, and only one map can be; remove it to step through this one."
@@ -3799,6 +3803,8 @@
    "note": "MNI152NLin2009cAsym millimetres, placed by this folder’s own SynthMorph registration (FreeSurfer 8.2’s), which Planum reads and does not run.",
    "outside": "This coordinate lies beyond what the folder’s registration carries, so it is not placed.",
    "caveat": "A template location placed on this brain by the folder’s own SynthMorph registration, which Planum reads and does not run: not this person’s own peak, nor what this brain does here.",
+   "overlayIntro": "Draw a statistical map or mask made in this scan’s space or in MNI152NLin2009cAsym on this brain. The file is read on this computer and never sent.",
+   "overlayCaveat": "A map in MNI152NLin2009cAsym carried onto this brain by the folder’s own SynthMorph registration, which Planum reads and does not run: its place on this person’s folds, not this person’s data.",
    "provenance": [
     "[\"Alpha\"] → \"From the folder’s own SynthMorph registration (FreeSurfer 8.2’s), which Planum reads and does not run. Its nodes land on the matching hemisphere at Alpha.\"",
     "[\"\"] → \"From the folder’s own SynthMorph registration (FreeSurfer 8.2’s), which Planum reads and does not run. Its nodes land on the matching hemisphere at .\""

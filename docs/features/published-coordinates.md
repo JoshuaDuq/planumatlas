@@ -64,7 +64,7 @@ The template publishes one affine in place of a field (`coordinate_spaces.native
 
 ### On a subject folder
 
-A FreeSurfer 8.2 subject folder opened as [Your scan](your-scan.md#mni152nlin2009casym-on-a-subject-folder) publishes MNI152NLin2009cAsym in the same format, built in the browser from the SynthMorph warp `recon-all` left in the folder. Its nodes are kept where they land within 4 mm of the voxels the folder's `aparc+aseg.mgz` labels, so a point is refused beyond the folder's brain rather than the template's. A point is placed as above. The scan's own space, scanner millimetres, comes first, and a folder offers neither SPM12 nor an unstated MNI. **Overlay** does not read maps in it.
+A FreeSurfer 8.2 subject folder opened as [Your scan](your-scan.md#mni152nlin2009casym-on-a-subject-folder) publishes MNI152NLin2009cAsym in the same format, built in the browser from the SynthMorph warp `recon-all` left in the folder. Its nodes are kept where they land within 4 mm of the voxels the folder's `aparc+aseg.mgz` labels, so a point is refused beyond the folder's brain rather than the template's. A point is placed as above. The scan's own space, scanner millimetres, comes first, and a folder offers neither SPM12 nor an unstated MNI. **Overlay** reads a map in it through the field inverted ([overlays](overlays.md#field-inversion)).
 
 ### Julich-Brain probabilities
 
