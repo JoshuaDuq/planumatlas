@@ -2,12 +2,12 @@
 // thickness and annotations, read as they are, and fsaverage's other atlases through the subject's
 // sphere.reg. Nothing is segmented, fitted or registered here, so no FreeSurfer code runs. An
 // archive Planum saved (export.ts) is such a folder, and is read back as the scan it was saved from.
-import { readNifti, type NiftiImage } from '../user-map/nifti.ts';
+import { readNifti } from '../user-map/nifti.ts';
 import type { Region } from '../../types/index.ts';
 import { shadedAnatomy, type AtlasLayers } from './anatomy.ts';
 import { occlusionOf } from './occlusion.ts';
 import { colourTable, OWN_ANNOTATIONS, readAnnotation, readVertexValues } from './annotation.ts';
-import { toBytes } from './conform.ts';
+import { sameGrid, toBytes } from './conform.ts';
 import {
   EXPORT_LABELS,
   EXPORT_README,
@@ -29,6 +29,7 @@ import {
   type ScanCompanions,
 } from './scan.ts';
 import { ScanError } from './scan-error.ts';
+import { CEREBNET_FILE, subregionLevel } from './subregions.ts';
 import type { Hemisphere } from './topofit/preprocess.ts';
 import type { TopoFitSurfaces } from './topofit/surfaces.ts';
 import { brainCentre, labelPlanes, surfaceOutlines } from './view.ts';
@@ -151,6 +152,8 @@ export interface SubjectBuffers {
   desikanMapped: boolean;
   /** Of an archive Planum saved: how the scan was made. */
   archive?: ScanProvenance;
+  /** FastSurfer's CerebNet lobules, where the folder holds them (subregions.ts); an archive has none. */
+  cerebnet?: ArrayBuffer;
 }
 
 const sameBytes = (a: ArrayBuffer, b: ArrayBuffer) => {
@@ -199,13 +202,14 @@ export async function readSubjectFiles({ files, archive }: Subject): Promise<Sub
     const mapped = await files.get(mappedAnnotation(hemi))?.arrayBuffer();
     return { read: Object.fromEntries(entries) as HemisphereBuffers, mapped };
   };
-  const [labels, t1, lh, rh] = await Promise.all([
+  const [labels, t1, lh, rh, cerebnet] = await Promise.all([
     provenance
       ? read(provenance.cortex === 'subject' ? EXPORT_SUBJECT_LABELS : EXPORT_LABELS)
       : read(LABELS, [MAPPED_LABELS]),
     read(T1),
     hemisphere('lh'),
     hemisphere('rh'),
+    archive ? undefined : files.get(CEREBNET_FILE)?.arrayBuffer(),
   ]);
   return {
     labels,
@@ -217,13 +221,20 @@ export async function readSubjectFiles({ files, archive }: Subject): Promise<Sub
         ({ read, mapped }) => mapped !== undefined && sameBytes(read.desikan!, mapped),
       ),
     ...(provenance && { archive: provenance }),
+    ...(cerebnet && { cerebnet }),
   };
 }
 
-export const subjectBuffers = ({ labels, t1, hemispheres }: SubjectBuffers): ArrayBuffer[] => [
+export const subjectBuffers = ({
+  labels,
+  t1,
+  hemispheres,
+  cerebnet,
+}: SubjectBuffers): ArrayBuffer[] => [
   labels,
   t1,
   ...HEMISPHERES.flatMap((hemi) => Object.values(hemispheres[hemi])),
+  ...(cerebnet ? [cerebnet] : []),
 ];
 
 /**
@@ -366,12 +377,6 @@ function annotations(buffers: SubjectBuffers): string {
     : `${desikan}; Destrieux and the other cortical atlases`;
 }
 
-const sameGrid = (a: NiftiImage, b: NiftiImage) =>
-  a.shape.join() === b.shape.join() &&
-  a.voxelToWorld.every((row, r) =>
-    row.every((value, c) => Math.abs(value - b.voxelToWorld[r]![c]!) < 1e-4),
-  );
-
 /**
  * Every file of the anatomy of the subject named `name`. Its label volume must lie on FreeSurfer's
  * conformed grid, as recon-all leaves it without -hires (`subjectGrid`). An archive is built again as
@@ -405,6 +410,8 @@ export async function buildSubjectFiles(
   const read = readHemispheres(buffers, fsaverage, atlasRecords.regions);
   for (const hemi of HEMISPHERES) onView(surfaceOutlines(SIDE[hemi], read.surfaces[hemi], centre));
   onProgress({ stage: 'building', fraction: null });
+  // Read before the anatomy is built, so a file that cannot be read is refused at once.
+  const subregions = await subregionLevel(buffers.cerebnet, labels);
   const anatomy = await shadedAnatomy(
     codes,
     t1,
@@ -440,7 +447,8 @@ export async function buildSubjectFiles(
   return scanFiles({
     ...common,
     voxelToWorld: labels.voxelToWorld,
-    segmentation: `FreeSurfer subject folder: aparc+aseg, the white and pial surfaces, the thickness, the sulcal depth and ${annotations(buffers)}, Yeo’s 17 networks, the language network and the body map read from fsaverage through the subject’s sphere.reg`,
+    segmentation: `FreeSurfer subject folder: aparc+aseg, the white and pial surfaces, the thickness, the sulcal depth and ${annotations(buffers)}, Yeo’s 17 networks, the language network and the body map read from fsaverage through the subject’s sphere.reg${subregions ? `; ${subregions.source}` : ''}`,
+    ...(subregions && { subregions }),
     statistics: () => ({
       schema_version: 1,
       input: scanInput(name, orig),

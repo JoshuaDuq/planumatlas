@@ -1246,7 +1246,8 @@
    "arterial": "Arterial territories",
    "nettekoven": "Cerebellar functions",
    "choi": "Striatal networks",
-   "aan": "Harvard arousal nuclei"
+   "aan": "Harvard arousal nuclei",
+   "subregions": "CerebNet lobules"
   },
   "subject": "Subject",
   "scanName": "Your scan",
@@ -1310,7 +1311,8 @@
    "desikan": "Gyral regions, 34 per hemisphere (Desikan 2006), the atlas ENIGMA reports disorders on",
    "learning": "Overview structures grouped from NextBrain and aseg labels, with CerebNet cerebellar lobules where published",
    "aseg": "FreeSurfer’s standard automatic subcortical segmentation",
-   "nextbrain": "Histology-based atlas, segmented on this subject at 0.4<NNBSP>mm"
+   "nextbrain": "Histology-based atlas, segmented on this subject at 0.4<NNBSP>mm",
+   "subregions": "FastSurfer’s CerebNet lobules of this subject, as its file labels them"
   },
   "briefs": {
    "destrieux": "Sulcal and gyral regions, 74 per hemisphere",
@@ -1321,7 +1323,8 @@
    "lobe": "One colour per lobe",
    "learning": "Overview structures for teaching",
    "aseg": "FreeSurfer’s standard subcortical segmentation",
-   "nextbrain": "Histology-based atlas at 0.4<NNBSP>mm"
+   "nextbrain": "Histology-based atlas at 0.4<NNBSP>mm",
+   "subregions": "Cerebellar lobules from the subject folder"
   },
   "skipToModel": "Skip to model",
   "copyLink": "Copy link to this view",
@@ -3604,6 +3607,18 @@
    ],
    "subjectGrid": "This subject’s volumes are not on FreeSurfer’s conformed grid, 256³ voxels of 1 mm. A subject run with -hires is not read.",
    "subject": "This subject’s surfaces, thickness and annotations do not describe the same vertices.",
+   "subregionFile": [
+    "[\"Alpha\"] → \"This subject’s Alpha cannot be read as a NIfTI volume.\"",
+    "[\"\"] → \"This subject’s  cannot be read as a NIfTI volume.\""
+   ],
+   "subregionGrid": [
+    "[\"Alpha\"] → \"This subject’s Alpha is not on the grid of its aparc+aseg.mgz.\"",
+    "[\"\"] → \"This subject’s  is not on the grid of its aparc+aseg.mgz.\""
+   ],
+   "subregionLabels": [
+    "[\"Alpha\"] → \"This subject’s Alpha holds a label CerebNet does not write.\"",
+    "[\"\"] → \"This subject’s  holds a label CerebNet does not write.\""
+   ],
    "zip": "This ZIP archive cannot be read. It may be damaged, encrypted, split, 4 GB or larger, or compressed by a method other than deflate.",
    "archiveOld": "This archive was saved by an earlier Planum, and lacks what opening it again needs. Open the scan again, then download a new archive from Statistics.",
    "archiveLabels": "This archive holds no surfaces: the cortex was meshed from the labels. Open the T1 scan with WebGPU and a FreeSurfer licence to fit them.",

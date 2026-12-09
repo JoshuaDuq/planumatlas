@@ -94,6 +94,12 @@ export const en = {
       'This subject’s volumes are not on FreeSurfer’s conformed grid, 256³ voxels of 1 mm. A subject run with -hires is not read.',
     subject:
       'This subject’s surfaces, thickness and annotations do not describe the same vertices.',
+    // Its CerebNet lobules (core/user-scan/subregions.ts).
+    subregionFile: (file: string) => `This subject’s ${file} cannot be read as a NIfTI volume.`,
+    subregionGrid: (file: string) =>
+      `This subject’s ${file} is not on the grid of its aparc+aseg.mgz.`,
+    subregionLabels: (file: string) =>
+      `This subject’s ${file} holds a label CerebNet does not write.`,
     // A ZIP archive (core/user-scan/zip.ts), and an archive Planum saved (core/user-scan/export.ts).
     zip: 'This ZIP archive cannot be read. It may be damaged, encrypted, split, 4 GB or larger, or compressed by a method other than deflate.',
     archiveOld:
@@ -327,6 +333,12 @@ export const fr: typeof en = {
       'Les volumes de ce sujet ne sont pas sur la grille conformée de FreeSurfer, 256³ voxels de 1 mm. Un sujet traité avec -hires n’est pas lu.',
     subject:
       'Les surfaces, l’épaisseur et les annotations de ce sujet ne décrivent pas les mêmes sommets.',
+    subregionFile: (file: string) =>
+      `Le fichier ${file} de ce sujet ne peut pas être lu comme un volume NIfTI.`,
+    subregionGrid: (file: string) =>
+      `Le fichier ${file} de ce sujet n’est pas sur la grille de son aparc+aseg.mgz.`,
+    subregionLabels: (file: string) =>
+      `Le fichier ${file} de ce sujet contient une étiquette que CerebNet n’écrit pas.`,
     zip: 'Cette archive ZIP ne peut pas être lue. Elle est peut-être endommagée, chiffrée, découpée, de 4 Go ou plus, ou compressée par une autre méthode que deflate.',
     archiveOld:
       'Cette archive a été enregistrée par une version antérieure de Planum, et il lui manque ce qu’il faut pour la rouvrir. Ouvrez de nouveau l’IRM, puis téléchargez une nouvelle archive depuis Statistiques.',

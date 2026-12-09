@@ -55,12 +55,14 @@ const OUTSIDE_CEREBRUM = new Set(['Cerebellum', 'Brainstem']);
 
 /**
  * The source labels of those outer parts: aseg's brainstem and cerebellar cortex, NextBrain's midbrain,
- * pons and medulla, and every CerebNet lobule. A teaching structure built on one of them is outer too.
+ * pons and medulla, and every CerebNet lobule. A teaching structure built on one of them is outer too,
+ * as is a subject folder's own lobule (user-scan/subregions.ts).
  */
 const OUTER_LABELS: Readonly<Record<string, ReadonlySet<number> | 'all'>> = {
   aseg: new Set([8, 16, 47]),
   nextbrain: new Set([384, 580, 662]),
   cerebnet: 'all',
+  subregions: new Set(Array.from({ length: 31 }, (_, n) => 601 + n)),
 };
 
 function outerPart(region: Region): boolean {
@@ -105,6 +107,7 @@ export function labelOf(region: Region, lang: Language = 'en'): RegionLabel | nu
     region.atlas === 'arterial' ||
     region.atlas === 'nettekoven' ||
     region.atlas === 'choi' ||
+    region.atlas === 'subregions' ||
     region.supplemental
   ) {
     return {

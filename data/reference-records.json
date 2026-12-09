@@ -16644,6 +16644,32 @@
    "pages": "3-25",
    "corrections": []
   },
+  "pmid:25776214": {
+   "pmid": "25776214",
+   "pmcid": "PMC4434226",
+   "doi": "10.1016/j.neuroimage.2015.02.065",
+   "doi_source": "pubmed",
+   "title": "Bayesian segmentation of brainstem structures in MRI",
+   "authors": [
+    "Iglesias JE",
+    "Van Leemput K",
+    "Bhatt P",
+    "Casillas C",
+    "Dutt S",
+    "Schuff N",
+    "Truran-Sacrey D",
+    "Boxer A",
+    "Fischl B",
+    "Alzheimer's Disease Neuroimaging Initiative"
+   ],
+   "year": 2015,
+   "pubdate": "2015 Jun",
+   "journal": "NeuroImage",
+   "volume": "113",
+   "issue": null,
+   "pages": "184-195",
+   "corrections": []
+  },
   "pmid:25828567": {
    "pmid": "25828567",
    "pmcid": "PMC4830295",
@@ -16723,6 +16749,35 @@
    "volume": "17",
    "issue": "8",
    "pages": "1121-1131",
+   "corrections": []
+  },
+  "pmid:25936807": {
+   "pmid": "25936807",
+   "pmcid": "PMC4461537",
+   "doi": "10.1016/j.neuroimage.2015.04.042",
+   "doi_source": "pubmed",
+   "title": "A computational atlas of the hippocampal formation using ex vivo, ultra-high resolution MRI: Application to adaptive segmentation of in vivo MRI",
+   "authors": [
+    "Iglesias JE",
+    "Augustinack JC",
+    "Nguyen K",
+    "Player CM",
+    "Player A",
+    "Wright M",
+    "Roy N",
+    "Frosch MP",
+    "McKee AC",
+    "Wald LL",
+    "Fischl B",
+    "Van Leemput K",
+    "Alzheimer's Disease Neuroimaging Initiative"
+   ],
+   "year": 2015,
+   "pubdate": "2015 Jul 15",
+   "journal": "NeuroImage",
+   "volume": "115",
+   "issue": null,
+   "pages": "117-137",
    "corrections": []
   },
   "pmid:25939335": {
@@ -18946,6 +19001,35 @@
    "pages": "507-518",
    "corrections": []
   },
+  "pmid:28479476": {
+   "pmid": "28479476",
+   "pmcid": "PMC5557007",
+   "doi": "10.1016/j.neuroimage.2017.04.046",
+   "doi_source": "pubmed",
+   "title": "High-resolution magnetic resonance imaging reveals nuclei of the human amygdala: manual segmentation to automatic atlas",
+   "authors": [
+    "Saygin ZM",
+    "Kliemann D",
+    "Iglesias JE",
+    "van der Kouwe AJW",
+    "Boyd E",
+    "Reuter M",
+    "Stevens A",
+    "Van Leemput K",
+    "McKee A",
+    "Frosch MP",
+    "Fischl B",
+    "Augustinack JC",
+    "Alzheimer's Disease Neuroimaging Initiative"
+   ],
+   "year": 2017,
+   "pubdate": "2017 Jul 15",
+   "journal": "NeuroImage",
+   "volume": "155",
+   "issue": null,
+   "pages": "370-382",
+   "corrections": []
+  },
   "pmid:28499557": {
    "pmid": "28499557",
    "pmcid": null,
@@ -20649,6 +20733,33 @@
    "volume": "223",
    "issue": "9",
    "pages": "3959-3973",
+   "corrections": []
+  },
+  "pmid:30121337": {
+   "pmid": "30121337",
+   "pmcid": "PMC6215335",
+   "doi": "10.1016/j.neuroimage.2018.08.012",
+   "doi_source": "pubmed",
+   "title": "A probabilistic atlas of the human thalamic nuclei combining ex vivo MRI and histology",
+   "authors": [
+    "Iglesias JE",
+    "Insausti R",
+    "Lerma-Usabiaga G",
+    "Bocchetta M",
+    "Van Leemput K",
+    "Greve DN",
+    "van der Kouwe A",
+    "Alzheimer's Disease Neuroimaging Initiative",
+    "Fischl B",
+    "Caballero-Gaudes C",
+    "Paz-Alonso PM"
+   ],
+   "year": 2018,
+   "pubdate": "2018 Dec",
+   "journal": "NeuroImage",
+   "volume": "183",
+   "issue": null,
+   "pages": "314-326",
    "corrections": []
   },
   "pmid:30140592": {

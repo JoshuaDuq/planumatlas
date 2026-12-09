@@ -1246,7 +1246,8 @@
    "arterial": "Territoires artériels",
    "nettekoven": "Fonctions cérébelleuses",
    "choi": "Réseaux striataux",
-   "aan": "Noyaux de l’éveil de Harvard"
+   "aan": "Noyaux de l’éveil de Harvard",
+   "subregions": "Lobules CerebNet"
   },
   "subject": "Sujet",
   "scanName": "Votre IRM",
@@ -1310,7 +1311,8 @@
    "desikan": "Régions gyrales, 34 par hémisphère (Desikan 2006), l’atlas sur lequel ENIGMA rapporte les troubles",
    "learning": "Grandes structures regroupant des étiquettes NextBrain et aseg, avec les lobules cérébelleux CerebNet là où ils sont publiés",
    "aseg": "Segmentation sous-corticale automatique standard de FreeSurfer",
-   "nextbrain": "Atlas d’origine histologique, segmenté sur ce sujet à 0,4<NNBSP>mm"
+   "nextbrain": "Atlas d’origine histologique, segmenté sur ce sujet à 0,4<NNBSP>mm",
+   "subregions": "Les lobules CerebNet de FastSurfer pour ce sujet, tels que son fichier les étiquette"
   },
   "briefs": {
    "destrieux": "Régions des sillons et des gyrus, 74 par hémisphère",
@@ -1321,7 +1323,8 @@
    "lobe": "Une couleur par lobe",
    "learning": "Grandes structures pour l’enseignement",
    "aseg": "Segmentation sous-corticale standard de FreeSurfer",
-   "nextbrain": "Atlas d’origine histologique à 0,4<NNBSP>mm"
+   "nextbrain": "Atlas d’origine histologique à 0,4<NNBSP>mm",
+   "subregions": "Lobules cérébelleux du dossier du sujet"
   },
   "skipToModel": "Aller au modèle",
   "copyLink": "Copier le lien de cette vue",
@@ -3604,6 +3607,18 @@
    ],
    "subjectGrid": "Les volumes de ce sujet ne sont pas sur la grille conformée de FreeSurfer, 256³ voxels de 1 mm. Un sujet traité avec -hires n’est pas lu.",
    "subject": "Les surfaces, l’épaisseur et les annotations de ce sujet ne décrivent pas les mêmes sommets.",
+   "subregionFile": [
+    "[\"Alpha\"] → \"Le fichier Alpha de ce sujet ne peut pas être lu comme un volume NIfTI.\"",
+    "[\"\"] → \"Le fichier  de ce sujet ne peut pas être lu comme un volume NIfTI.\""
+   ],
+   "subregionGrid": [
+    "[\"Alpha\"] → \"Le fichier Alpha de ce sujet n’est pas sur la grille de son aparc+aseg.mgz.\"",
+    "[\"\"] → \"Le fichier  de ce sujet n’est pas sur la grille de son aparc+aseg.mgz.\""
+   ],
+   "subregionLabels": [
+    "[\"Alpha\"] → \"Le fichier Alpha de ce sujet contient une étiquette que CerebNet n’écrit pas.\"",
+    "[\"\"] → \"Le fichier  de ce sujet contient une étiquette que CerebNet n’écrit pas.\""
+   ],
    "zip": "Cette archive ZIP ne peut pas être lue. Elle est peut-être endommagée, chiffrée, découpée, de 4 Go ou plus, ou compressée par une autre méthode que deflate.",
    "archiveOld": "Cette archive a été enregistrée par une version antérieure de Planum, et il lui manque ce qu’il faut pour la rouvrir. Ouvrez de nouveau l’IRM, puis téléchargez une nouvelle archive depuis Statistiques.",
    "archiveLabels": "Cette archive ne contient pas de surfaces<NNBSP>: le cortex a été maillé à partir des étiquettes. Ouvrez l’IRM T1 avec WebGPU et une licence FreeSurfer pour les ajuster.",

@@ -34,7 +34,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   and Destrieux from its annotations, HCP-MMP, Julich-Brain and Schaefer through its `sphere.reg`. A
   FastSurfer folder written without `--fsaparc` reads Destrieux through `sphere.reg` too. A folder that
   holds `fsaverage` beside one subject opens that subject. It
-  needs no licence in the browser and no WebGPU. A registered scan and a subject folder also carry
+  needs no licence in the browser and no WebGPU. A FastSurfer folder that holds CerebNet’s cerebellar
+  lobules draws them under **Internal anatomy** › **CerebNet lobules**, with their volumes in
+  **Statistics…**. A registered scan and a subject folder also carry
   **Colour** › **Yeo 17 networks**, **Circuits** › **Maps** › **Language network**, on the cortex
   and in the linked MRI, and **Circuits** › **Maps** › **Body map**. On a scan with surfaces,
   **Add** › **Overlay** and **Coordinate** read a map or a coordinate in the scan’s own space,

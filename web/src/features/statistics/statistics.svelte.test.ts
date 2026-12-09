@@ -6,6 +6,7 @@ import { render } from 'vitest-browser-svelte';
 import { SCAN_ANATOMY, serveLocalAnatomy } from '../../lib/core/assets/local-anatomy.ts';
 import { describeRegion } from '../../lib/core/user-scan/mindsnap.ts';
 import type { ScanStatistics } from '../../lib/core/user-scan/statistics.ts';
+import type { Region } from '../../lib/types/index.ts';
 import { expectAxeCleanOnce } from '../../lib/ui/a11y-test-support.ts';
 import '../../app/layout.css';
 import Fixture from './statistics-test-support.svelte';
@@ -131,6 +132,49 @@ describe('Statistics sheet', () => {
       'Midline structures',
     ]);
     expect(dialog().querySelector('details')).toBeNull();
+  });
+
+  test('a subject folder’s CerebNet lobules follow the aseg structures, under their family', async () => {
+    const cerebellum = { en: 'Cerebellum', fr: 'Cervelet' };
+    const lobule = (side: Region['hemisphere'], code: number, en: string, volume: number) =>
+      ({
+        id: `subregions:${side}:${code}`,
+        label: en,
+        atlas: 'subregions',
+        hemisphere: side,
+        source_label_id: code,
+        kind: 'structure',
+        display_names: { en, fr: en },
+        system_names: cerebellum,
+        family_names: cerebellum,
+        segmentation_volume_mm3: volume,
+      }) as Region;
+    render(Fixture, {
+      ...props(unregistered),
+      regions: [
+        ...regions,
+        lobule('left', 603, 'Lobule V', 64),
+        lobule('right', 604, 'Lobule V', 70),
+        lobule('midline', 606, 'Vermis VI (declive)', 50),
+      ],
+    });
+    await open();
+    expect(headings()).toEqual([
+      'Fit',
+      'Measurements',
+      'Subcortical structures',
+      'Midline structures',
+      'Cerebellum',
+    ]);
+    const rows = (table: Element) =>
+      [...table.querySelectorAll('tbody tr')].map((row) =>
+        [...row.children].map((cell) => cell.textContent!.replace(/\s+/gu, ' ').trim()),
+      );
+    const tables = [...dialog().querySelectorAll('table')].slice(-2);
+    expect(tables.map(rows)).toEqual([
+      [['Lobule V', '64 mm³', '70 mm³']],
+      [['Vermis VI (declive)', '50 mm³']],
+    ]);
   });
 
   test('Download CSV saves every measurement and says so', async () => {

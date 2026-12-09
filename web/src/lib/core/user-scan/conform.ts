@@ -7,6 +7,16 @@ export interface Grid {
   voxelToWorld: readonly (readonly number[])[];
 }
 
+/** Whether two volumes share a grid: shape, and voxels to world within a header's precision. */
+export const sameGrid = (
+  a: { shape: readonly number[]; voxelToWorld: readonly (readonly number[])[] },
+  b: { shape: readonly number[]; voxelToWorld: readonly (readonly number[])[] },
+) =>
+  a.shape.join() === b.shape.join() &&
+  a.voxelToWorld.every((row, r) =>
+    row.every((value, c) => Math.abs(value - b.voxelToWorld[r]![c]!) < 1e-4),
+  );
+
 function invert(m: readonly (readonly number[])[]): number[][] {
   const [a, b, c] = m as number[][];
   const det =
