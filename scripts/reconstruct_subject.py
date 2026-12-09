@@ -77,13 +77,22 @@ class RemoteFile(io.RawIOBase):
         return len(data)
 
 
-def fetch_input(settings):
-    """The T1 from the zip it is published in, read by HTTP range; zipfile checks its CRC."""
-    download, path = settings["input_download"], ROOT / settings["input"]
-    path.parent.mkdir(parents=True, exist_ok=True)
+def open_download(download):
+    """The published T1: the file itself, or one member of a zip read by HTTP range (zipfile checks its CRC)."""
+    if "member" not in download:
+        return urlopen(download["url"])
     archive = zipfile.ZipFile(io.BufferedReader(RemoteFile(download["url"]), buffer_size=1 << 24))
-    with archive.open(download["member"]) as source, path.open("wb") as target:
+    return archive.open(download["member"])
+
+
+def fetch_input(settings):
+    """The T1 at its configured path, renamed into place only once complete."""
+    path = ROOT / settings["input"]
+    partial = path.with_name(path.name + ".part")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open_download(settings["input_download"]) as source, partial.open("wb") as target:
         shutil.copyfileobj(source, target)
+    partial.rename(path)
 
 
 def main():
