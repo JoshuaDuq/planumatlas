@@ -36,7 +36,10 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   **Colour** › **Yeo 17 networks**, **Circuits** › **Maps** › **Language network**, on the cortex
   and in the linked MRI, and **Circuits** › **Maps** › **Body map**. On a scan with surfaces,
   **Add** › **Overlay** and **Coordinate** read a map or a coordinate in the scan’s own space,
-  scanner millimetres, with no registration. The file
+  scanner millimetres, with no registration. Several volumes chosen or dropped together, a BIDS
+  dataset’s T1-weighted scans or a FreeSurfer `SUBJECTS_DIR` are measured one at a time into one table,
+  without the registration; a scan that fails is listed with its reason and **Download CSV** saves the
+  table. The file
   is not uploaded, and links do not carry it. The scan is gone when the page reloads unless
   **Subject** › **Keep in this browser** saves its built anatomy there. A research method, not for
   diagnosis.
