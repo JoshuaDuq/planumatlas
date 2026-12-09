@@ -243,6 +243,31 @@ export const en = {
     entered: (point: string) => `${point} in this scan’s space`,
     caveat: 'A point of this scan’s own space, placed with no registration.',
   },
+  // A FreeSurfer 8.2 folder adds MNI152NLin2009cAsym from its own warp (core/user-scan/mni.ts).
+  spaceChoice: 'Space',
+  template: {
+    note: 'MNI152NLin2009cAsym millimetres, placed by this folder’s own SynthMorph registration (FreeSurfer 8.2’s), which Planum reads and does not run.',
+    outside:
+      'This coordinate lies beyond what the folder’s registration carries, so it is not placed.',
+    caveat:
+      'A template location placed on this brain by the folder’s own SynthMorph registration, which Planum reads and does not run: not this person’s own peak, nor what this brain does here.',
+    provenance: (agreement: string) =>
+      `From the folder’s own SynthMorph registration (FreeSurfer 8.2’s), which Planum reads and does not run. Its nodes land on the matching hemisphere at ${agreement}.`,
+  },
+  // Why the folder's warp was refused; the folder opens without the template.
+  warp: {
+    refused: (reason: string) =>
+      `The folder’s SynthMorph warp to MNI152NLin2009cAsym is not read: ${reason}`,
+    gzip: 'it is not a whole gzip file.',
+    size: 'it is shorter or longer than its header states.',
+    range: 'a displacement is not finite or is too large.',
+    header: (field: string) => `its header’s ${field} is not FreeSurfer 8.2’s.`,
+    crop: (voxels: string) =>
+      `${voxels} voxels do not match FreeSurfer’s crop box on this folder’s grid.`,
+    folded: (cells: string) => `it folds ${cells} cells of the grid.`,
+    hemispheres: (share: string, mark: string) =>
+      `its nodes land on the matching hemisphere at ${share}, under ${mark}.`,
+  },
 };
 
 export const fr: typeof en = {
@@ -452,5 +477,29 @@ export const fr: typeof en = {
     reportTitle: 'Coordonnée',
     entered: (point: string) => `${point} dans l’espace de cette IRM`,
     caveat: 'Un point de l’espace de cette IRM, placé sans recalage.',
+  },
+  spaceChoice: 'Espace',
+  template: {
+    note: 'Millimètres de MNI152NLin2009cAsym, placés par le recalage SynthMorph propre à ce dossier (celui de FreeSurfer 8.2), que Planum lit et n’exécute pas.',
+    outside:
+      'Cette coordonnée se trouve au-delà de ce que porte le recalage du dossier\u202f; elle n’est pas placée.',
+    caveat:
+      'Une position du gabarit placée sur ce cerveau par le recalage SynthMorph propre au dossier, que Planum lit et n’exécute pas\u202f: ni le pic propre à cette personne, ni ce que fait ce cerveau ici.',
+    provenance: (agreement: string) =>
+      `Issu du recalage SynthMorph propre au dossier (celui de FreeSurfer 8.2), que Planum lit et n’exécute pas. Ses nœuds tombent dans l’hémisphère correspondant pour ${agreement}.`,
+  },
+  warp: {
+    refused: (reason: string) =>
+      `Le champ de déformation SynthMorph du dossier vers MNI152NLin2009cAsym n’est pas lu\u202f: ${reason}`,
+    gzip: 'ce n’est pas un fichier gzip complet.',
+    size: 'il est plus court ou plus long que ne l’indique son en-tête.',
+    range: 'un déplacement n’est pas fini ou est trop grand.',
+    header: (field: string) =>
+      `le champ ${field} de son en-tête n’est pas celui de FreeSurfer 8.2.`,
+    crop: (voxels: string) =>
+      `${voxels} voxels ne correspondent pas à la boîte de recadrage de FreeSurfer sur la grille de ce dossier.`,
+    folded: (cells: string) => `il replie ${cells} cellules de la grille.`,
+    hemispheres: (share: string, mark: string) =>
+      `ses nœuds tombent dans l’hémisphère correspondant pour ${share}, sous ${mark}.`,
   },
 };

@@ -494,3 +494,60 @@ test('on the reader’s scan the report is of a point in the scan’s own space,
     false,
   );
 });
+
+test('on a FreeSurfer folder a coordinate in MNI is placed by the folder’s own registration, in its words and its CSV', async () => {
+  const { field: _field, registration: _registration, ...record } = spaces.spaces[0];
+  const folder: CoordinateSpaces = {
+    ...spaces,
+    spaces: [
+      {
+        ...record,
+        id: 'scanner',
+        label: 'This scan’s space',
+        native: {
+          scale: 1,
+          template_to_surface_ras_mm: [
+            [1, 0, 0, -3],
+            [0, 1, 0, 4],
+            [0, 0, 1, -5],
+            [0, 0, 0, 1],
+          ],
+          bounds_ras_mm: [
+            [-80, -110, -70],
+            [80, 80, 90],
+          ],
+          scanner: true,
+        },
+      },
+      {
+        ...spaces.spaces[0],
+        registration: { hemisphere_agreement: 0.9995, jacobian_min: 0.037 },
+      },
+    ],
+    unstated: { reads_as: 'scanner', alternatives: [] },
+  };
+  await loadTemplateCopy(SCAN_ANATOMY);
+  await mount('en', 'mni152nlin2009casym', undefined, undefined, undefined, folder, SCAN_ANATOMY);
+  expect(text()).toContain('−42, 22, 6 mm in MNI152NLin2009cAsym');
+  expect(text()).toContain(
+    'A template location placed on this brain by the folder’s own SynthMorph registration, which Planum reads and does not run',
+  );
+  expect(text()).not.toContain('placed with no registration');
+  const files: Blob[] = [];
+  vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+    files.push(blob as Blob);
+    return 'blob:coordinate';
+  });
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  [...document.querySelectorAll('button')].find((b) => b.textContent === 'Download CSV')!.click();
+  const lines = (await files[0]!.text()).split('\r\n');
+  expect(lines).toEqual(
+    expect.arrayContaining([
+      'entered_mni_mm,,,,"-42, 22, 6"',
+      'space,,,,mni152nlin2009casym',
+      'registration.hemisphere_agreement,,,,0.9995',
+      'registration.jacobian_min,,,,0.037',
+    ]),
+  );
+  expect(lines.some((line) => line.startsWith('entered_scanner'))).toBe(false);
+});

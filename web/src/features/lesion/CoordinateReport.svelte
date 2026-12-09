@@ -19,6 +19,7 @@
   import { loadJulichField } from '../../lib/core/coordinates/julich-probabilities.ts';
   import {
     UNSTATED,
+    inScannerSpace,
     nativeSpace,
     readIn,
     scannerSpace,
@@ -69,13 +70,13 @@
     networksOf: (id: string) => readonly { network: string; fraction: number }[] | undefined;
   } = $props();
 
-  const copy = $derived(coordinateWording(lang, spaces));
   const lesionCopy = $derived(t(lang, 'lesion'));
   const sphere = $derived(lesion.sphere!);
   const coordinate = $derived(lesion.coordinate!);
-  // The reader's scan has one space, its own, so none is left unstated.
-  const own = $derived(scannerSpace(spaces) !== null);
-  const unstated = $derived(coordinate.space === UNSTATED && !own);
+  const copy = $derived(coordinateWording(lang, spaces, coordinate.space));
+  // On the reader's scan an unstated coordinate is in the scan's own space.
+  const own = $derived(inScannerSpace(spaces, coordinate.space));
+  const unstated = $derived(coordinate.space === UNSTATED && !scannerSpace(spaces));
   const space = $derived(readIn(spaces, coordinate.space));
   const spaceLabel = $derived(unstated ? copy.unstated : space.label);
   const radius = $derived(withUnit(grouped(sphere.radius), 'mm', lang));

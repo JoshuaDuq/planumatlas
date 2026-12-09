@@ -152,3 +152,65 @@ test('on the reader’s scan it asks for a scanner coordinate and no template, a
   expect(spy).toHaveBeenCalledWith([3, -4, 5], 'unstated');
   await expect.poll(alert).toBe('This coordinate lies beyond the brain, so it is not placed.');
 });
+
+/** A FreeSurfer folder's scan: its own space, then MNI152NLin2009cAsym from the folder's warp. */
+const folder = {
+  spaces: [
+    {
+      id: 'scanner',
+      label: 'This scan’s space',
+      description: 'Scanner RAS',
+      native: { scanner: true },
+    },
+    {
+      id: 'mni152nlin2009casym',
+      label: 'MNI152NLin2009cAsym',
+      description: 'fMRIPrep',
+      field: {},
+      registration: {},
+    },
+  ],
+  unstated: { reads_as: 'scanner', alternatives: [] },
+} as unknown as CoordinateSpaces;
+
+test('on a FreeSurfer folder registered to MNI it offers the scan’s own space first and chosen, then the template, each with its note', async () => {
+  await loadTemplateCopy(SCAN_ANATOMY);
+  const { spy, field, select, button } = mount(async () => false, folder);
+  expect([...select.options].map((option) => [option.value, option.text])).toEqual([
+    ['unstated', 'This scan’s space'],
+    ['mni152nlin2009casym', 'MNI152NLin2009cAsym'],
+  ]);
+  expect(select.value).toBe('unstated');
+  expect(document.querySelector(`label[for="${select.id}"]`)!.textContent).toBe('Space');
+  const label = () => document.querySelector(`label[for="${field.id}"]`)!.textContent;
+  const hint = () => document.querySelector('.hint')!.textContent;
+  expect(label()).toBe('Scanner coordinate, mm');
+  expect(hint()).toContain('Not MNI.');
+  await userEvent.selectOptions(select, 'mni152nlin2009casym');
+  expect(label()).toBe('MNI coordinate, mm');
+  expect(hint()).toBe(
+    'MNI152NLin2009cAsym millimetres, placed by this folder’s own SynthMorph registration (FreeSurfer 8.2’s), which Planum reads and does not run.',
+  );
+  await userEvent.fill(field, '-42, 22, 6');
+  await userEvent.click(button);
+  expect(spy).toHaveBeenCalledWith([-42, 22, 6], 'mni152nlin2009casym');
+  await expect
+    .poll(alert)
+    .toBe(
+      'This coordinate lies beyond what the folder’s registration carries, so it is not placed.',
+    );
+});
+
+test('on a folder whose warp was refused it offers the scan’s own space alone and says why', async () => {
+  await loadTemplateCopy(SCAN_ANATOMY);
+  const refused = {
+    spaces: folder.spaces.slice(0, 1),
+    unstated: folder.unstated,
+    warp_refused: { reason: 'folded', cells: 1234 },
+  } as unknown as CoordinateSpaces;
+  const { select } = mount(async () => false, refused);
+  expect(select).toBe(null);
+  expect(document.querySelector('.hint')!.textContent).toContain(
+    'Not MNI. The folder’s SynthMorph warp to MNI152NLin2009cAsym is not read: it folds 1 234 cells of the grid.',
+  );
+});

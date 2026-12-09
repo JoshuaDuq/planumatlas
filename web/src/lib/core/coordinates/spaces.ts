@@ -27,6 +27,10 @@ export const nativeSpace = (metadata: CoordinateSpaces | undefined): NativeSpace
 export const scannerSpace = (metadata: CoordinateSpaces | undefined): CoordinateSpace | null =>
   metadata?.spaces.find(({ native }) => native?.scanner) ?? null;
 
+/** Whether a coordinate or map given in `space` is in the reader's scan's own space. */
+export const inScannerSpace = (metadata: CoordinateSpaces, space: string): boolean =>
+  readIn(metadata, space).native?.scanner === true;
+
 /** Where a point of the template lands on its own reconstruction, or null beyond its brain's extent. */
 export function placeNative(
   { template_to_surface_ras_mm: affine, bounds_ras_mm: [low, high] }: NativeSpace,

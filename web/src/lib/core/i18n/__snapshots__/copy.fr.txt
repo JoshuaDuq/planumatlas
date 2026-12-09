@@ -3793,6 +3793,41 @@
     "[\"\"] → \" dans l’espace de cette IRM\""
    ],
    "caveat": "Un point de l’espace de cette IRM, placé sans recalage."
+  },
+  "spaceChoice": "Espace",
+  "template": {
+   "note": "Millimètres de MNI152NLin2009cAsym, placés par le recalage SynthMorph propre à ce dossier (celui de FreeSurfer 8.2), que Planum lit et n’exécute pas.",
+   "outside": "Cette coordonnée se trouve au-delà de ce que porte le recalage du dossier<NNBSP>; elle n’est pas placée.",
+   "caveat": "Une position du gabarit placée sur ce cerveau par le recalage SynthMorph propre au dossier, que Planum lit et n’exécute pas<NNBSP>: ni le pic propre à cette personne, ni ce que fait ce cerveau ici.",
+   "provenance": [
+    "[\"Alpha\"] → \"Issu du recalage SynthMorph propre au dossier (celui de FreeSurfer 8.2), que Planum lit et n’exécute pas. Ses nœuds tombent dans l’hémisphère correspondant pour Alpha.\"",
+    "[\"\"] → \"Issu du recalage SynthMorph propre au dossier (celui de FreeSurfer 8.2), que Planum lit et n’exécute pas. Ses nœuds tombent dans l’hémisphère correspondant pour .\""
+   ]
+  },
+  "warp": {
+   "refused": [
+    "[\"Alpha\"] → \"Le champ de déformation SynthMorph du dossier vers MNI152NLin2009cAsym n’est pas lu<NNBSP>: Alpha\"",
+    "[\"\"] → \"Le champ de déformation SynthMorph du dossier vers MNI152NLin2009cAsym n’est pas lu<NNBSP>: \""
+   ],
+   "gzip": "ce n’est pas un fichier gzip complet.",
+   "size": "il est plus court ou plus long que ne l’indique son en-tête.",
+   "range": "un déplacement n’est pas fini ou est trop grand.",
+   "header": [
+    "[\"Alpha\"] → \"le champ Alpha de son en-tête n’est pas celui de FreeSurfer 8.2.\"",
+    "[\"\"] → \"le champ  de son en-tête n’est pas celui de FreeSurfer 8.2.\""
+   ],
+   "crop": [
+    "[\"Alpha\"] → \"Alpha voxels ne correspondent pas à la boîte de recadrage de FreeSurfer sur la grille de ce dossier.\"",
+    "[\"\"] → \" voxels ne correspondent pas à la boîte de recadrage de FreeSurfer sur la grille de ce dossier.\""
+   ],
+   "folded": [
+    "[\"Alpha\"] → \"il replie Alpha cellules de la grille.\"",
+    "[\"\"] → \"il replie  cellules de la grille.\""
+   ],
+   "hemispheres": [
+    "[\"Alpha\",\"\"] → \"ses nœuds tombent dans l’hémisphère correspondant pour Alpha, sous .\"",
+    "[\"\",\"Alpha\"] → \"ses nœuds tombent dans l’hémisphère correspondant pour , sous Alpha.\""
+   ]
   }
  }
 }

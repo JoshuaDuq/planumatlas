@@ -1,7 +1,9 @@
 import { readFile } from 'node:fs/promises';
+import { gunzipSync } from 'node:zlib';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readManifest } from '../../engine/model/test-support.ts';
-import { GRID } from './anatomy.ts';
+import { createField } from '../coordinates/field.ts';
+import { GRID, VOXEL_TO_SURFACE } from './anatomy.ts';
 import { colourTable, writeAnnotation, writeVertexValues } from './annotation.ts';
 import { readAnnotation } from './annotation-test-support.ts';
 import { EXPORT_STATISTICS, scanExport } from './export.ts';
@@ -10,6 +12,9 @@ import { FSAVERAGE_ATLASES, readLayers, type Fsaverage } from './fsaverage/read.
 import { readGlb } from './glb.ts';
 import { stubOcclusionWorkers } from './occlusion-test-support.ts';
 import { writeSurface } from './register/surface-file.ts';
+import { createCoordinateSpaces, UNSTATED } from '../coordinates/spaces.ts';
+import { gzipped, warpBytes } from './mni-test-support.ts';
+import { WARP_FILE } from './mni.ts';
 import type { ScanCompanions } from './scan.ts';
 import { ScanError } from './scan-error.ts';
 import {
@@ -31,9 +36,17 @@ import type { Hemisphere } from './topofit/preprocess.ts';
 import { cortexVolume, vertexGrayVolume } from './volumes.ts';
 import type { ScanViewUpdate } from './view.ts';
 import { readZip } from './zip-test-support.ts';
-import type { BodyMap, LanguageNetwork, Networks17, Region } from '../../types/index.ts';
+import type {
+  BodyMap,
+  CoordinateSpaces,
+  LanguageNetwork,
+  Networks17,
+  Region,
+} from '../../types/index.ts';
 
 const SIDE = { lh: 'left', rh: 'right' } as const;
+/** Where the synthetic scans' grid centre lies in scanner RAS (`mgh`). */
+const CENTRE = [3, -4, 5];
 const HEMISPHERES = Object.keys(SIDE) as Hemisphere[];
 /** The folder's sulcal depth at a vertex of height z on the unit sphere, 1 mm lower on the right. */
 const sulcAt = (hemi: Hemisphere, z: number) => 6 * z - (hemi === 'rh' ? 1 : 0);
@@ -154,6 +167,12 @@ describe('a FreeSurfer subject among the files of a folder', () => {
     expect((await readSubjectFiles(subjectFolder([...all, transform])!)).talairach).toBe(
       'Linear_Transform =',
     );
+    // So is FreeSurfer 8.2's warp to MNI, sent to the worker with the other files.
+    expect(read).not.toHaveProperty('warp');
+    const warp = placed(`bert/${WARP_FILE}`, 'warp');
+    const withWarp = await readSubjectFiles(subjectFolder([...all, warp])!);
+    expect(text(withWarp.warp!)).toBe('warp');
+    expect(subjectBuffers(withWarp)).toContain(withWarp.warp);
     for (const missing of [
       'mri/aparc+aseg.mgz',
       'surf/rh.sphere.reg',
@@ -365,6 +384,13 @@ describe('the anatomy of a subject', () => {
       hemispheres: { lh: hemisphere('lh'), rh: hemisphere('rh') },
       desikanMapped: false,
       talairach: TALAIRACH,
+      // FreeSurfer 8.2's SynthMorph warp: MNI is this brain's surface RAS.
+      warp: gzipped(
+        warpBytes(
+          (m, out) => m.forEach((value, axis) => (out[axis] = value + CENTRE[axis]!)),
+          CENTRE.map((value, axis) => value + VOXEL_TO_SURFACE[axis]![3]!),
+        ),
+      ),
     };
     const fitted = (atlas?: string) =>
       (FSAVERAGE_ATLASES as (string | undefined)[]).includes(atlas);
@@ -407,6 +433,25 @@ describe('the anatomy of a subject', () => {
     casts = stubOcclusionWorkers(cast);
     files = await buildSubjectFiles(NAME, buffers, given, fsaverage, listener);
   }, 120_000);
+
+  it('publishes MNI152NLin2009cAsym from the folder’s warp after the scan’s own space, which an unstated coordinate still reads as', async () => {
+    const { coordinate_spaces: spaces } = json<{ coordinate_spaces: CoordinateSpaces }>(
+      'manifest.json',
+    );
+    expect(spaces.spaces.map(({ id }) => id)).toEqual(['scanner', 'mni152nlin2009casym']);
+    expect(spaces.unstated.reads_as).toBe('scanner');
+    expect(spaces).not.toHaveProperty('warp_refused');
+    const placed = createCoordinateSpaces(spaces, 'https://planum.test/', async (record) => {
+      expect(files.has(record.file)).toBe(true);
+      const bytes = gunzipSync(new Uint8Array(files.get(record.file)!));
+      return createField(record, new Int16Array(bytes.buffer, bytes.byteOffset, bytes.length / 2));
+    });
+    // The left thalamus, on the left of MNI as of this brain.
+    const point = [-40, 0, 0] as [number, number, number];
+    const landed = (await placed.map(point, 'mni152nlin2009casym'))!;
+    expect(Math.hypot(...landed.map((value, axis) => value - point[axis]!))).toBeLessThan(0.01);
+    expect(await placed.map(point, UNSTATED)).toEqual([-43, 4, -5]);
+  });
 
   it('shows the labels, then each hemisphere’s surfaces, and builds', () => {
     expect(views).toEqual(['labels', 'surfaces', 'surfaces']);
@@ -677,12 +722,23 @@ describe('the anatomy of a subject', () => {
           ...buffers,
           hemispheres: { lh: without(buffers.hemispheres.lh), rh: without(buffers.hemispheres.rh) },
           desikanMapped: true,
+          warp: undefined,
         },
         given,
         fsaverage,
         { onView() {}, onProgress() {} },
       );
     }, 120_000);
+
+    it('opens with the scan’s own space alone, without FreeSurfer 8.2’s warp', () => {
+      const read = <T>(file: string) => JSON.parse(new TextDecoder().decode(fast.get(file))) as T;
+      const { coordinate_spaces: spaces } = read<{ coordinate_spaces: CoordinateSpaces }>(
+        'manifest.json',
+      );
+      expect(spaces.spaces.map(({ id }) => id)).toEqual(['scanner']);
+      expect(spaces).not.toHaveProperty('warp_refused');
+      expect([...fast.keys()].some((file) => file.startsWith('coordinates-'))).toBe(false);
+    });
 
     it('takes Destrieux from fsaverage through sphere.reg, and Desikan-Killiany from the folder', () => {
       const labels = (atlas: string) => [...new Int16Array(fast.get(vertexLabelsFile(atlas))!)];

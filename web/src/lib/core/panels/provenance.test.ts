@@ -112,6 +112,46 @@ test('the reader’s scan names the cortical atlases its own manifest carries', 
   assert.doesNotMatch(subject('fr'), /MindSnap|segmentée/);
 });
 
+test('a FreeSurfer folder’s MNI space is its own SynthMorph registration, read and not run; a refused warp says why', async () => {
+  await loadTemplateCopy(SCAN_ANATOMY);
+  const scanned = (coordinate_spaces: unknown) =>
+    items(
+      provenanceRows(
+        {
+          anatomy: { id: SCAN_ANATOMY, display_name: 'Your scan' },
+          atlases: [{ id: 'desikan' }],
+          coordinate_spaces,
+        } as never,
+        { lang: 'en' },
+      ),
+    );
+  const own = { id: 'scanner', label: 'This scan’s space', native: { scanner: true } };
+  const registered = scanned({
+    label: 'Coordinates on this scan',
+    spaces: [
+      own,
+      {
+        id: 'mni152nlin2009casym',
+        label: 'MNI152NLin2009cAsym',
+        registration: { hemisphere_agreement: 0.9995 },
+      },
+    ],
+  }).find((item) => item.text === 'Coordinates on this scan · MNI152NLin2009cAsym');
+  assert.equal(
+    registered?.note,
+    'From the folder’s own SynthMorph registration (FreeSurfer 8.2’s), which Planum reads and does not run. Its nodes land on the matching hemisphere at 99.95%.',
+  );
+  const refused = scanned({
+    label: 'Coordinates on this scan',
+    spaces: [own],
+    warp_refused: { reason: 'hemispheres', agreement: 0.9712, mark: 0.98 },
+  }).find((item) => item.text === 'Coordinates on this scan');
+  assert.equal(
+    refused?.note,
+    'The folder’s SynthMorph warp to MNI152NLin2009cAsym is not read: its nodes land on the matching hemisphere at 97.12%, under 98%.',
+  );
+});
+
 test('labels are translated; the data is not', () => {
   const en = provenanceRows(manifest, { lang: 'en', ...urls }).map((row) => row.label);
   const fr = provenanceRows(manifest, { lang: 'fr', ...urls }).map((row) => row.label);

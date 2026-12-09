@@ -3793,6 +3793,41 @@
     "[\"\"] → \" in this scan’s space\""
    ],
    "caveat": "A point of this scan’s own space, placed with no registration."
+  },
+  "spaceChoice": "Space",
+  "template": {
+   "note": "MNI152NLin2009cAsym millimetres, placed by this folder’s own SynthMorph registration (FreeSurfer 8.2’s), which Planum reads and does not run.",
+   "outside": "This coordinate lies beyond what the folder’s registration carries, so it is not placed.",
+   "caveat": "A template location placed on this brain by the folder’s own SynthMorph registration, which Planum reads and does not run: not this person’s own peak, nor what this brain does here.",
+   "provenance": [
+    "[\"Alpha\"] → \"From the folder’s own SynthMorph registration (FreeSurfer 8.2’s), which Planum reads and does not run. Its nodes land on the matching hemisphere at Alpha.\"",
+    "[\"\"] → \"From the folder’s own SynthMorph registration (FreeSurfer 8.2’s), which Planum reads and does not run. Its nodes land on the matching hemisphere at .\""
+   ]
+  },
+  "warp": {
+   "refused": [
+    "[\"Alpha\"] → \"The folder’s SynthMorph warp to MNI152NLin2009cAsym is not read: Alpha\"",
+    "[\"\"] → \"The folder’s SynthMorph warp to MNI152NLin2009cAsym is not read: \""
+   ],
+   "gzip": "it is not a whole gzip file.",
+   "size": "it is shorter or longer than its header states.",
+   "range": "a displacement is not finite or is too large.",
+   "header": [
+    "[\"Alpha\"] → \"its header’s Alpha is not FreeSurfer 8.2’s.\"",
+    "[\"\"] → \"its header’s  is not FreeSurfer 8.2’s.\""
+   ],
+   "crop": [
+    "[\"Alpha\"] → \"Alpha voxels do not match FreeSurfer’s crop box on this folder’s grid.\"",
+    "[\"\"] → \" voxels do not match FreeSurfer’s crop box on this folder’s grid.\""
+   ],
+   "folded": [
+    "[\"Alpha\"] → \"it folds Alpha cells of the grid.\"",
+    "[\"\"] → \"it folds  cells of the grid.\""
+   ],
+   "hemispheres": [
+    "[\"Alpha\",\"\"] → \"its nodes land on the matching hemisphere at Alpha, under .\"",
+    "[\"\",\"Alpha\"] → \"its nodes land on the matching hemisphere at , under Alpha.\""
+   ]
   }
  }
 }

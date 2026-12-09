@@ -11,6 +11,7 @@ import { scanFiles } from './files.ts';
 import { readLayers, type AtlasId, type Fsaverage } from './fsaverage/read.ts';
 import { mghToNifti } from './mgh.ts';
 import { ASEG_LABELS, DESIKAN_LABELS, isCortex } from './mindsnap.ts';
+import { templateSpace, WARP_FILE } from './mni.ts';
 import { readSurface } from './register/surface-file.ts';
 import {
   isConformed,
@@ -106,6 +107,8 @@ export interface SubjectBuffers {
   desikanMapped: boolean;
   /** recon-all's affine to MNI305 (mri/transforms/talairach.xfm), where the folder holds it. */
   talairach?: string;
+  /** FreeSurfer 8.2's SynthMorph warp to MNI152NLin2009cAsym (mni.ts `WARP_FILE`), where the folder holds it. */
+  warp?: ArrayBuffer;
 }
 
 const sameBytes = (a: ArrayBuffer, b: ArrayBuffer) => {
@@ -143,12 +146,13 @@ export async function readSubjectFiles({ files }: Subject): Promise<SubjectBuffe
     const mapped = await files.get(mappedAnnotation(hemi))?.arrayBuffer();
     return { read: Object.fromEntries(entries) as HemisphereBuffers, mapped };
   };
-  const [labels, t1, lh, rh, talairach] = await Promise.all([
+  const [labels, t1, lh, rh, talairach, warp] = await Promise.all([
     read(LABELS, [MAPPED_LABELS]),
     read(T1),
     hemisphere('lh'),
     hemisphere('rh'),
     readTalairachFile(files),
+    files.get(WARP_FILE)?.arrayBuffer(),
   ]);
   return {
     labels,
@@ -158,6 +162,7 @@ export async function readSubjectFiles({ files }: Subject): Promise<SubjectBuffe
       ({ read, mapped }) => mapped !== undefined && sameBytes(read.desikan, mapped),
     ),
     ...(talairach !== undefined && { talairach }),
+    ...(warp !== undefined && { warp }),
   };
 }
 
@@ -165,10 +170,16 @@ export async function readSubjectFiles({ files }: Subject): Promise<SubjectBuffe
 const readTalairachFile = (files: Subject['files']): Promise<string> | undefined =>
   files.get('mri/transforms/talairach.xfm')?.text();
 
-export const subjectBuffers = ({ labels, t1, hemispheres }: SubjectBuffers): ArrayBuffer[] => [
+export const subjectBuffers = ({
+  labels,
+  t1,
+  hemispheres,
+  warp,
+}: SubjectBuffers): ArrayBuffer[] => [
   labels,
   t1,
   ...HEMISPHERES.flatMap((hemi) => Object.values(hemispheres[hemi])),
+  ...(warp ? [warp] : []),
 ];
 
 /**
@@ -325,18 +336,16 @@ export async function buildSubjectFiles(
     language: read.language,
     body: read.body,
   };
-  const anatomy = await shadedAnatomy(
-    codes,
-    t1,
-    occlusionOf(companions.appearance),
-    read.surfaces,
-    layers,
-  );
+  const [anatomy, template] = await Promise.all([
+    shadedAnatomy(codes, t1, occlusionOf(companions.appearance), read.surfaces, layers),
+    buffers.warp && templateSpace(buffers.warp, labels.volumes[0]!, labels.voxelToWorld),
+  ]);
   return scanFiles({
     codes,
     t1,
     voxelToWorld: labels.voxelToWorld,
     anatomy,
+    ...(template && { template }),
     ...companions,
     segmentation: `FreeSurfer subject folder: aparc+aseg, the white and pial surfaces, the thickness, the sulcal depth and ${annotations(buffers)}, Yeo’s 17 networks, the language network and the body map read from fsaverage through the subject’s sphere.reg`,
     statistics: () => ({

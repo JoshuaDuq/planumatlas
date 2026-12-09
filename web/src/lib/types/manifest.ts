@@ -510,8 +510,18 @@ export interface JulichTable {
   method: string;
 }
 
+/** Why a FreeSurfer folder's SynthMorph warp to MNI152NLin2009cAsym was not read (core/user-scan/mni.ts). */
+export type WarpRefusal =
+  | { reason: 'gzip' | 'size' | 'range' }
+  | { reason: 'header'; field: string }
+  | { reason: 'crop'; voxels: number }
+  | { reason: 'folded'; cells: number }
+  | { reason: 'hemispheres'; agreement: number; mark: number };
+
 /** `manifest.coordinate_spaces`: published MNI coordinates placed on this brain by registration. */
 export interface CoordinateSpaces {
+  /** The reader's FreeSurfer folder held a warp to MNI that was refused. */
+  warp_refused?: WarpRefusal;
   label: string;
   radius_mm: number;
   spaces: CoordinateSpace[];

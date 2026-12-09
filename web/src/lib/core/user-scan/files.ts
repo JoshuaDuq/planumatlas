@@ -22,6 +22,7 @@ import {
 } from './group-maps.ts';
 import { boxOf, labelBoxes, SMOOTHING } from './mesh.ts';
 import { ASEG_LABELS, DESIKAN_LABELS, asegSide, isCortex, regionId } from './mindsnap.ts';
+import type { TemplateSpace } from './mni.ts';
 import {
   fitOutsideTested,
   STATISTICS_FILE,
@@ -86,6 +87,8 @@ export interface ScanSources {
   tables: GroupTables;
   /** What segmented it, for the provenance panel. */
   segmentation: string;
+  /** MNI152NLin2009cAsym from a FreeSurfer folder's own warp, or why the warp was refused. */
+  template?: TemplateSpace;
   /**
    * The Statistics sheet's record without the thickness and grey-matter volumes, which the anatomy
    * holds; asked for once every file but the manifest is written.
@@ -322,6 +325,7 @@ const glbRegion = (region: Region) => ({
 function scannerSpaces(
   voxelToWorld: ScanSources['voxelToWorld'],
   { corner, shape }: Pick<ReturnType<typeof cropTo>, 'corner' | 'shape'>,
+  template: TemplateSpace | undefined,
 ): CoordinateSpaces {
   const axes = [0, 1, 2] as const;
   if (
@@ -338,7 +342,7 @@ function scannerSpaces(
   const bound = (edge: (...values: number[]) => number, margin: number) =>
     axes.map((a) => edge(ends[0]![a]!, ends[1]![a]!) + margin) as [number, number, number];
   return {
-    label: 'Coordinates in this scan’s space',
+    label: 'Coordinates on this scan',
     radius_mm: COORDINATE_RADIUS_MM,
     spaces: [
       {
@@ -361,10 +365,18 @@ function scannerSpaces(
           scanner: true,
         },
       },
+      ...(template?.space ? [template.space] : []),
     ],
     unstated: { reads_as: SCANNER_SPACE, alternatives: [] },
-    method:
+    method: [
       'A file’s header places each voxel in scanner RAS millimetres. The conformed grid of this scan keeps the scanner’s axes, so a scanner point is moved by the grid centre’s place on the scan (c_ras) onto surface RAS, with no registration. A map is read trilinearly: each cortex vertex takes the mean of 10 samples from its pial to its white position, and cut faces read the map resampled at 1 mm',
+      ...(template?.space
+        ? [
+            'MNI152NLin2009cAsym comes from the folder’s own SynthMorph registration (FreeSurfer 8.2’s recon-all), which Planum reads and does not run. Its warp is sampled trilinearly at 1.5 mm nodes inside FreeSurfer’s crop box and kept where a node lands within 4 mm of a voxel aparc+aseg labels; a coordinate needing another node is not placed',
+          ]
+        : []),
+    ].join('. '),
+    ...(template?.refused && { warp_refused: template.refused }),
   };
 }
 
@@ -418,6 +430,7 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
       return { id: atlas.entry.id, file, ...volume, labels: [...tissues, ...labels] };
     }),
   ]);
+  if (sources.template?.space) files.set(sources.template.space.field.file, sources.template.file);
   files.set('mri.volume', mri.compressed);
   files.set('aseg.volume', segmentation.compressed);
   for (const { file, compressed } of cuts) files.set(file, compressed);
@@ -737,7 +750,7 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
       }),
       // Read between the pial and white surfaces, which only a fitted cortex has vertex for vertex.
       ...(anatomy.thickness && {
-        coordinate_spaces: scannerSpaces(sources.voxelToWorld, cropped),
+        coordinate_spaces: scannerSpaces(sources.voxelToWorld, cropped, sources.template),
       }),
       scan_statistics: {
         file: STATISTICS_FILE,

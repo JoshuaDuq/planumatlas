@@ -4,6 +4,7 @@ import { domainName, type NeuropsychDomains } from '../catalog/neuropsych-domain
 import { decimal, grouped, percent, withUnit } from '../format.ts';
 import { atlasSwitchLabel, scanCopy, t, templateCopy } from '../i18n/index.ts';
 import { oneBrainHref } from '../methods.ts';
+import { share, warpRefusal } from '../coordinates/space-wording.ts';
 import { nativeSpace } from '../coordinates/spaces.ts';
 import { SCAN_ANATOMY } from '../assets/local-anatomy.ts';
 import { citationOf, linkOf, type ListedWork } from './citations.ts';
@@ -171,9 +172,20 @@ function registeredMaps(manifest: Partial<Manifest>, lang: Language): Provenance
         dice((striatal.registration as { striatum_dice_mean: number }).striatum_dice_mean),
       ),
     });
+  // The reader's FreeSurfer folder registered itself; what Planum checked of it is the hemispheres.
+  const scan = manifest.anatomy?.id === SCAN_ANATOMY;
   for (const space of spaces?.spaces ?? [])
     if (!space.native)
-      items.push({ text: `${spaces!.label} · ${space.label}`, note: deep(space.registration) });
+      items.push({
+        text: `${spaces!.label} · ${space.label}`,
+        note: scan
+          ? scanCopy(lang).template.provenance(
+              share(space.registration['hemisphere_agreement'] as number, lang),
+            )
+          : deep(space.registration),
+      });
+  if (spaces?.warp_refused)
+    items.push({ text: spaces.label, note: warpRefusal(lang, spaces.warp_refused) });
   const strokeCases = manifest.stroke_cases;
   if (strokeCases) items.push({ text: strokeCases.label, note: deep(strokeCases.registration) });
   return items;
