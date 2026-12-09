@@ -3,7 +3,7 @@
 // sphere.reg. Nothing is segmented, fitted or registered here, so no FreeSurfer code runs.
 import { readNifti, type NiftiImage } from '../user-map/nifti.ts';
 import type { Region } from '../../types/index.ts';
-import { shadedAnatomy, type AtlasLayers } from './anatomy.ts';
+import { GRID, shadedAnatomy, type AtlasLayers } from './anatomy.ts';
 import { occlusionOf } from './occlusion.ts';
 import { colourTable, OWN_ANNOTATIONS, readAnnotation, readVertexValues } from './annotation.ts';
 import { toBytes } from './conform.ts';
@@ -24,6 +24,7 @@ import { ScanError } from './scan-error.ts';
 import type { Hemisphere } from './topofit/preprocess.ts';
 import type { TopoFitSurfaces } from './topofit/surfaces.ts';
 import { brainCentre, labelPlanes, surfaceOutlines } from './view.ts';
+import { brainVolumes, estimatedTiv, mniX, readTalairach } from './volumes.ts';
 
 const HEMISPHERES: readonly Hemisphere[] = ['lh', 'rh'];
 const SIDE = { lh: 'left', rh: 'right' } as const;
@@ -103,6 +104,8 @@ export interface SubjectBuffers {
   hemispheres: Record<Hemisphere, HemisphereBuffers>;
   /** The Desikan-Killiany annotation is the one FastSurfer mapped from its DKT labels. */
   desikanMapped: boolean;
+  /** recon-all's affine to MNI305 (mri/transforms/talairach.xfm), where the folder holds it. */
+  talairach?: string;
 }
 
 const sameBytes = (a: ArrayBuffer, b: ArrayBuffer) => {
@@ -140,11 +143,12 @@ export async function readSubjectFiles({ files }: Subject): Promise<SubjectBuffe
     const mapped = await files.get(mappedAnnotation(hemi))?.arrayBuffer();
     return { read: Object.fromEntries(entries) as HemisphereBuffers, mapped };
   };
-  const [labels, t1, lh, rh] = await Promise.all([
+  const [labels, t1, lh, rh, talairach] = await Promise.all([
     read(LABELS, [MAPPED_LABELS]),
     read(T1),
     hemisphere('lh'),
     hemisphere('rh'),
+    readTalairachFile(files),
   ]);
   return {
     labels,
@@ -153,8 +157,13 @@ export async function readSubjectFiles({ files }: Subject): Promise<SubjectBuffe
     desikanMapped: [lh, rh].every(
       ({ read, mapped }) => mapped !== undefined && sameBytes(read.desikan, mapped),
     ),
+    ...(talairach !== undefined && { talairach }),
   };
 }
+
+/** The text of the folder's talairach.xfm, which sides its hypointensities and gives its eTIV. */
+const readTalairachFile = (files: Subject['files']): Promise<string> | undefined =>
+  files.get('mri/transforms/talairach.xfm')?.text();
 
 export const subjectBuffers = ({ labels, t1, hemispheres }: SubjectBuffers): ArrayBuffer[] => [
   labels,
@@ -309,6 +318,7 @@ export async function buildSubjectFiles(
   const read = readHemispheres(buffers, fsaverage, atlasRecords.regions);
   for (const hemi of HEMISPHERES) onView(surfaceOutlines(SIDE[hemi], read.surfaces[hemi], centre));
   onProgress({ stage: 'building', fraction: null });
+  const talairach = buffers.talairach === undefined ? null : readTalairach(buffers.talairach);
   const layers: AtlasLayers = {
     ...atlasRecords,
     labels: read.labels,
@@ -343,6 +353,15 @@ export async function buildSubjectFiles(
       surfaces: surfaceAreas(read.surfaces),
       registration: null,
       folder_atlases: folderAtlases(buffers),
+      volumes: {
+        ...brainVolumes(
+          labels.volumes[0]!,
+          GRID,
+          read.surfaces,
+          talairach && mniX(talairach, labels.voxelToWorld),
+        ),
+        ...(talairach && { EstimatedTotalIntraCranialVol: estimatedTiv(talairach) }),
+      },
     }),
   });
 }

@@ -78,6 +78,7 @@ const STATISTICS: ScanStatistics = {
   unparcelled: null,
   thickness: null,
   registration: null,
+  gray_volumes: null,
 };
 // A fitted scan whose right hemisphere left a fold, which no test scan did.
 const FOLDED: ScanStatistics = {
@@ -986,6 +987,8 @@ describe('a scan with fitted surfaces', () => {
     expect(thickness!.regions[medial]).toBeUndefined();
     const drawn = regions.filter(({ kind }) => kind === 'cortex').map(({ id }) => id);
     expect(Object.keys(thickness!.regions).sort()).toEqual(drawn.sort());
+    // A scan's regional grey-matter volumes were too far from FreeSurfer's to be given.
+    expect(decoded<ScanStatistics>(fitted, 'statistics.json').gray_volumes).toBeNull();
     // The model attaches the bytes as it does a published anatomy's.
     const atlas = await BrainAtlas.load(new URL('manifest.json', BASE), 'hcp-mmp');
     try {

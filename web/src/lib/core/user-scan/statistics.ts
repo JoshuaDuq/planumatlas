@@ -2,6 +2,7 @@
 // time each stage took, its cortical surfaces' areas and the registration's own checks.
 import type { Region } from '../../types/index.ts';
 import reference from './statistics-reference.json';
+import { BRAIN_VOLUMES, type BrainVolume } from './volumes.ts';
 
 export const STATISTICS_FILE = 'statistics.json';
 /** A fitted scan's thickness at every vertex of its surfaces, float32 mm, left then right. */
@@ -66,6 +67,13 @@ export interface ScanStatistics {
   registration: Record<Side, RegistrationCheck> | null;
   /** Of a FreeSurfer subject: the atlases its folder gave as annotations. The others are fsaverage's. */
   folder_atlases?: string[];
+  /**
+   * The global volumes of FreeSurfer's aseg.stats, mm³, by its names (volumes.ts): of a scan only
+   * those that agreed with FreeSurfer on the test heads. Absent from a scan kept before they were given.
+   */
+  volumes?: Partial<Record<BrainVolume, number>>;
+  /** Each cortical region's grey-matter volume where its thickness is measured, mm³ (GrayVol), by region id. */
+  gray_volumes?: Record<string, number> | null;
 }
 
 export interface TestedAgreement {
@@ -180,7 +188,8 @@ const field = (value: string | number) =>
 /**
  * Every measurement as CSV: each structure's volume, the white-to-cortex ratio, then where TopoFit fitted the cortex each
  * hemisphere's surfaces, the share of its pial area without a parcel, its mean thickness and each
- * atlas region's pial area and thickness. Each row names the scan's file, so the sheets of several scans can be put together and still
+ * atlas region's pial area and thickness; then the global volumes by FreeSurfer's names and each
+ * region's GrayVol. Each row names the scan's file, so the sheets of several scans can be put together and still
  * be told apart.
  */
 export function statisticsCsv(regions: readonly Region[], statistics: ScanStatistics): string {
@@ -237,6 +246,16 @@ export function statisticsCsv(regions: readonly Region[], statistics: ScanStatis
         of('cortical thickness, SD', region, thickness[1], 'mm');
       }
     }
+  }
+  for (const measure of BRAIN_VOLUMES) {
+    const value = statistics.volumes?.[measure];
+    if (value === undefined) continue;
+    const side = measure.startsWith('lh') ? 'left' : measure.startsWith('rh') ? 'right' : '';
+    whole(measure, '', side, +value.toFixed(2), 'mm3');
+  }
+  for (const region of regions) {
+    const volume = statistics.gray_volumes?.[region.id];
+    if (volume !== undefined) of('GrayVol', region, +volume.toFixed(2), 'mm3');
   }
   for (const row of measured) rows.push([statistics.input.file, ...row]);
   return rows.map((row) => row.map(field).join(',')).join('\n') + '\n';

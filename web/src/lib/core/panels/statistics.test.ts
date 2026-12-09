@@ -84,6 +84,62 @@ describe('the Statistics sheet', () => {
     expect(texts(sheet(unmeasured).regions!.table)![0]![3]).toBe('');
   });
 
+  it('lists FreeSurfer’s global volumes it carries in aseg.stats’ order, each under its name there, a hemispheric one with its sides', () => {
+    const subject: ScanStatistics = {
+      ...registered,
+      cortex: 'subject',
+      volumes: {
+        EstimatedTotalIntraCranialVol: 1_654_070.7,
+        lhCortexVol: 247_328.4,
+        rhCortexVol: 245_580.5,
+        CortexVol: 492_909,
+        BrainSegVol: 1_507_133,
+      },
+      gray_volumes: { 'desikan:right:28': 11_046.6 },
+    };
+    const en = sheet(subject);
+    expect(en.volumes!.columns).toEqual(['Measure', 'Volume']);
+    const mm3 = (value: string) => `${value.replaceAll(',', NNBSP)}${NNBSP}mm³`;
+    expect(en.volumes!.rows).toEqual([
+      [{ text: 'Brain segmentation', note: 'BrainSegVol' }, { text: mm3('1,507,133') }],
+      [
+        { text: 'Cortical grey matter', note: 'CortexVol' },
+        {
+          text: mm3('492,909'),
+          note: `Left ${mm3('247,328')}, right ${mm3('245,581')}`,
+        },
+      ],
+      [
+        { text: 'Estimated intracranial volume', note: 'EstimatedTotalIntraCranialVol' },
+        { text: mm3('1,654,071') },
+      ],
+    ]);
+    expect(texts(sheet(subject, 'fr').volumes)![1]![0]).toBe('Substance grise corticale');
+    // Where a region's GrayVol is given, the regions take a column for it.
+    expect(en.regions!.table.columns).toEqual([
+      'Region',
+      'Side',
+      'Pial area',
+      'Thickness',
+      'Volume',
+    ]);
+    expect(texts(en.regions!.table)![0]![4]).toBe(mm3('11,047'));
+    expect(texts(sheet({ ...subject, gray_volumes: {} }).regions!.table)![0]![4]).toBe('');
+    // A total without both of its sides stands alone.
+    const { rhCortexVol: _right, ...oneSide } = subject.volumes!;
+    expect(sheet({ ...subject, volumes: oneSide }).volumes!.rows[1]![1]).toEqual({
+      text: mm3('492,909'),
+    });
+  });
+
+  it('shows no global volumes or regional ones of a scan that carries none', () => {
+    // A scan kept before they were measured, and a scan whose GrayVol is not given.
+    const en = sheet(registered);
+    expect(en.volumes).toBeNull();
+    expect(en.regions!.table.columns).not.toContain('Volume');
+    expect(sheet({ ...registered, volumes: {}, gray_volumes: null }).volumes).toBeNull();
+  });
+
   it('reads the input and leaves out the stages, surfaces, areas and checks that did not run', () => {
     const en = sheet(unregistered);
     expect(en.file).toBe('sub-01_T1w.nii.gz');

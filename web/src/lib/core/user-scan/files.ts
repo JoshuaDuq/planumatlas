@@ -87,10 +87,10 @@ export interface ScanSources {
   /** What segmented it, for the provenance panel. */
   segmentation: string;
   /**
-   * The Statistics sheet's record without the thickness, which the anatomy holds; asked for once
-   * every file but the manifest is written.
+   * The Statistics sheet's record without the thickness and grey-matter volumes, which the anatomy
+   * holds; asked for once every file but the manifest is written.
    */
-  statistics: () => Omit<ScanStatistics, 'thickness' | 'unparcelled'>;
+  statistics: () => Omit<ScanStatistics, 'thickness' | 'unparcelled' | 'gray_volumes'>;
 }
 
 const pick = (object: object, keys: Iterable<string>) => {
@@ -502,6 +502,19 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
           ),
         }
       : null,
+    // A scan's regional volumes were too far from FreeSurfer's on the test heads to be given.
+    gray_volumes:
+      subject && anatomy.thickness
+        ? Object.fromEntries<number>(
+            anatomy.atlases.flatMap(({ meshes }) =>
+              meshes.flatMap(({ region, thickness }) =>
+                thickness && thickness.volume !== null
+                  ? [[region.id, millimetres(thickness.volume)]]
+                  : [],
+              ),
+            ),
+          )
+        : null,
   };
   if (anatomy.sulc) {
     // Per vertex of the surfaces, for the export (export.ts).

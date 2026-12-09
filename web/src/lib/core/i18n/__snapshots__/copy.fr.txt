@@ -3450,6 +3450,26 @@
   "title": "Statistiques",
   "lead": "Mesurées sur votre IRM dans ce navigateur. Pas pour le diagnostic.",
   "measurements": "Mesures",
+  "volumes": "Volumes cérébraux",
+  "measure": "Mesure",
+  "volumeNames": {
+   "BrainSegVol": "Cerveau segmenté",
+   "BrainSegVolNotVent": "Cerveau sans les ventricules",
+   "CortexVol": "Substance grise corticale",
+   "CerebralWhiteMatterVol": "Substance blanche cérébrale",
+   "SubCortGrayVol": "Substance grise sous-corticale",
+   "TotalGrayVol": "Substance grise totale",
+   "SupraTentorialVol": "Étage sus-tentoriel",
+   "EstimatedTotalIntraCranialVol": "Volume intracrânien estimé"
+  },
+  "bySide": [
+   "[\"Alpha\",\"\"] → \"Gauche<NBSP>Alpha, droite<NBSP>\"",
+   "[\"\",\"Alpha\"] → \"Gauche<NBSP>, droite<NBSP>Alpha\""
+  ],
+  "volumesNote": [
+   "[true] → \"Comme dans le fichier aseg.stats de FreeSurfer 8.2, calculés à partir des étiquettes et des surfaces du dossier.\"",
+   "[false] → \"Comme dans le fichier aseg.stats de FreeSurfer 8.2, calculés sur les étiquettes de MindSnap et les surfaces de TopoFit. Seules les mesures à moins de 5<NNBSP>% de celles de FreeSurfer sur trois têtes de test sont affichées.\""
+  ],
   "structures": "Structures sous-corticales",
   "structure": "Structure",
   "midline": "Structures médianes",

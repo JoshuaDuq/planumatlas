@@ -16,6 +16,7 @@ import { occlusionOf } from './occlusion.ts';
 import { voxelSizes, type ScanStatistics, type Side, type SurfaceAreas } from './statistics.ts';
 import type { TopoFitSurfaces } from './topofit/surfaces.ts';
 import { brainCentre, labelPlanes, surfaceOutlines, type ScanViewUpdate } from './view.ts';
+import { scanVolumes } from './volumes.ts';
 
 /** The reader's scan, read once: a single 3-D volume. */
 export async function readScan(buffer: ArrayBuffer): Promise<NiftiImage> {
@@ -299,6 +300,7 @@ export async function buildScanFiles(
         },
         surfaces: fitted ? surfaceAreas(fitted) : null,
         registration: registered?.registration ?? null,
+        volumes: scanVolumes(codes, GRID, fitted ?? null),
       }),
     });
   };

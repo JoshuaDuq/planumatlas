@@ -31,6 +31,15 @@ const registered: ScanStatistics = {
     left: { distance_error_percent: 18.5, folds: 0 },
     right: { distance_error_percent: 18.0, folds: 0 },
   },
+  volumes: {
+    BrainSegVolNotVent: 1_181_641,
+    lhCortexVol: 262_892.8,
+    rhCortexVol: 261_848.3,
+    CortexVol: 524_741,
+    CerebralWhiteMatterVol: 466_968,
+    TotalGrayVol: 689_945,
+  },
+  gray_volumes: null,
 };
 // A fold on the right, which no test scan left.
 const folded: ScanStatistics = {
@@ -43,6 +52,7 @@ const unregistered: ScanStatistics = {
   surfaces: null,
   thickness: null,
   registration: null,
+  volumes: { BrainSegVolNotVent: 1_181_641, CerebralWhiteMatterVol: 466_968 },
 };
 // A fit whose left pial surface the labels mostly leave without a parcel, on 2 mm voxels of another contrast.
 // The scan's own record: 60,000 of the left hemisphere's 190,000 mm² took no parcel.
@@ -79,6 +89,7 @@ describe('Statistics sheet', () => {
       'Registration',
       'Expected agreement',
       'Measurements',
+      'Brain volumes',
       'Cortical surfaces',
       'Subcortical structures',
       'Midline structures',
@@ -127,6 +138,7 @@ describe('Statistics sheet', () => {
     expect(headings()).toEqual([
       'Fit',
       'Measurements',
+      'Brain volumes',
       'Subcortical structures',
       'Midline structures',
     ]);
@@ -221,15 +233,21 @@ describe('Statistics sheet', () => {
       cortex: 'subject',
       seconds: { segmentation: null, surfaces: null, registration: null, building: 6 },
       registration: null,
+      volumes: { ...coarse.volumes, EstimatedTotalIntraCranialVol: 1_654_070.7 },
     };
     render(Fixture, props(subject));
     await open();
     expect(
       [...dialog().querySelectorAll('.statistics-actions button')].map((b) => b.textContent.trim()),
     ).toEqual(['Download CSV', 'Download atlas annotations (ZIP)']);
-    expect(dialog().querySelector('.statistics-note')!.textContent).toBe(
+    expect(dialog().querySelector('.statistics-actions + .statistics-note')!.textContent).toBe(
       'HCP-MMP, Julich-Brain and Schaefer on the subject’s own surfaces, as FreeSurfer annotations for its label folder.',
     );
+    // Its volumes are FreeSurfer's own computation on its own files, with the intracranial volume.
+    expect(dialog().textContent).toContain(
+      'As in FreeSurfer 8.2’s aseg.stats, computed from the folder’s labels and surfaces.',
+    );
+    expect(dialog().textContent).toContain('EstimatedTotalIntraCranialVol');
     expect(dialog().querySelector('.statistics-warning')).toBeNull();
     expect(dialog().textContent).toContain(
       'FreeSurfer’s white and pial surfaces, read from the subject folder',

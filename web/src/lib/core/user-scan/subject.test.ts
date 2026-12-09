@@ -28,6 +28,7 @@ import {
   type SubjectBuffers,
 } from './subject.ts';
 import type { Hemisphere } from './topofit/preprocess.ts';
+import { cortexVolume, vertexGrayVolume } from './volumes.ts';
 import type { ScanViewUpdate } from './view.ts';
 import { readZip } from './zip-test-support.ts';
 import type { BodyMap, LanguageNetwork, Networks17, Region } from '../../types/index.ts';
@@ -147,6 +148,12 @@ describe('a FreeSurfer subject among the files of a folder', () => {
     });
     expect(subjectBuffers(read)).toHaveLength(16);
     expect(read.desikanMapped).toBe(false);
+    // talairach.xfm is read where the folder holds it, and its absence refuses nothing.
+    expect(read).not.toHaveProperty('talairach');
+    const transform = placed('bert/mri/transforms/talairach.xfm', 'Linear_Transform =');
+    expect((await readSubjectFiles(subjectFolder([...all, transform])!)).talairach).toBe(
+      'Linear_Transform =',
+    );
     for (const missing of [
       'mri/aparc+aseg.mgz',
       'surf/rh.sphere.reg',
@@ -272,6 +279,22 @@ describe('the anatomy of a subject', () => {
   const { vertices, faces } = icosphere(3);
   const medial = (hemi: Hemisphere, x: number) => (hemi === 'lh' ? x : -x) > 0.8;
   let destrieux: Record<Hemisphere, { front: number; back: number }>;
+  let codes: Uint16Array;
+  /** A hemisphere's shells: its white surface 18.5 mm and its pial one 23 mm in radius. */
+  const shells = (hemi: Hemisphere) => {
+    const shell = (radius: number) =>
+      Float32Array.from(
+        vertices.flatMap(([x, y, z]) => [
+          (hemi === 'lh' ? -40 : 40) + radius * x!,
+          radius * y!,
+          radius * z!,
+        ]),
+      );
+    return { white: shell(18.5), pial: shell(23), faces };
+  };
+  // recon-all's affine to MNI305: 5% larger than the scanner's millimetres, 2 mm to the right.
+  const TALAIRACH =
+    'MNI Transform File\n\nTransform_Type = Linear;\nLinear_Transform =\n1.05 0 0 2\n0 1.05 0 0\n0 0 1.05 0;\n';
   const json = <T>(file: string) => JSON.parse(new TextDecoder().decode(files.get(file))) as T;
   /** What the stand-in workers answer at a vertex, world metres: higher up is more open, the right more than the left. */
   const opennessAt = (x: number, y: number) => Math.fround(0.4 + 5 * y + (x > 0 ? 0.2 : 0));
@@ -290,17 +313,15 @@ describe('the anatomy of a subject', () => {
   };
 
   beforeAll(async () => {
-    const { codes, t1 } = syntheticScan();
+    const scan = syntheticScan();
+    codes = scan.codes;
+    const { t1 } = scan;
     // White-matter hypointensities inside the left white matter, which the anatomy does not draw.
     codes[168 + GRID[0] * (128 + GRID[1] * 140)] = 77;
     const manifest = await readManifest('cdmd');
     destrieux = {} as typeof destrieux;
     const hemisphere = (hemi: Hemisphere) => {
-      const centre = hemi === 'lh' ? -40 : 40;
-      const shell = (radius: number) =>
-        Float32Array.from(
-          vertices.flatMap(([x, y, z]) => [centre + radius * x!, radius * y!, radius * z!]),
-        );
+      const { white, pial } = shells(hemi);
       const cortex = manifest.regions.filter(
         (r) => r.atlas === 'destrieux' && r.hemisphere === SIDE[hemi] && r.kind === 'cortex',
       );
@@ -319,8 +340,8 @@ describe('the anatomy of a subject', () => {
           colourTable(atlas, hemi),
         ).slice().buffer;
       return {
-        white: writeSurface(shell(18.5), faces).slice().buffer,
-        pial: writeSurface(shell(23), faces).slice().buffer,
+        white: writeSurface(white, faces).slice().buffer,
+        pial: writeSurface(pial, faces).slice().buffer,
         sphere: writeSurface(
           Float32Array.from(vertices.flat(), (x) => 100 * x!),
           faces,
@@ -343,6 +364,7 @@ describe('the anatomy of a subject', () => {
       t1: mgh(t1),
       hemispheres: { lh: hemisphere('lh'), rh: hemisphere('rh') },
       desikanMapped: false,
+      talairach: TALAIRACH,
     };
     const fitted = (atlas?: string) =>
       (FSAVERAGE_ATLASES as (string | undefined)[]).includes(atlas);
@@ -443,6 +465,40 @@ describe('the anatomy of a subject', () => {
       (23 / 18.5) ** 2,
       6,
     );
+  });
+
+  it('gives FreeSurfer’s global volumes of its labels and surfaces, its eTIV, and each region’s GrayVol', () => {
+    const { volumes, gray_volumes, thickness } = json<ScanStatistics>('statistics.json');
+    const count = (code: number) => codes.filter((label) => label === code).length;
+    // The hypointensity lies in the left white matter, at x −37 mm: left of MNI305's midline too.
+    expect(count(77)).toBe(1);
+    expect(volumes).toMatchObject({
+      BrainSegVol: codes.filter(Boolean).length,
+      lhCerebralWhiteMatterVol: count(2) + 1,
+      rhCerebralWhiteMatterVol: count(41),
+      SubCortGrayVol: count(10) + count(49),
+    });
+    expect(volumes!.EstimatedTotalIntraCranialVol).toBeCloseTo(1_948_106 / 1.05 ** 3, 4);
+    expect(volumes!.lhCortexVol).toBeCloseTo(cortexVolume(shells('lh')), 6);
+    expect(volumes!.TotalGrayVol).toBeCloseTo(
+      volumes!.SubCortGrayVol! + volumes!.lhCortexVol! + volumes!.rhCortexVol!,
+      6,
+    );
+    // Every cortical region with a thickness has a volume, and a hemisphere's Desikan-Killiany
+    // regions hold all its grey matter but the medial wall's vertices' share.
+    expect(Object.keys(gray_volumes!).sort()).toEqual(Object.keys(thickness!.regions).sort());
+    for (const hemi of HEMISPHERES) {
+      const thick = Float32Array.from(vertices, ([x]) => (medial(hemi, x!) ? 0 : 4.25));
+      const shares = vertexGrayVolume(shells(hemi), thick);
+      const parcelled = vertices.reduce(
+        (sum, [x], v) => sum + (medial(hemi, x!) ? 0 : shares[v]!),
+        0,
+      );
+      const side = SIDE[hemi];
+      expect(
+        gray_volumes![`desikan:${side}:28`]! + gray_volumes![`desikan:${side}:11`]!,
+      ).toBeCloseTo(parcelled, 2);
+    }
   });
 
   it('draws the folder’s own surfaces', () => {

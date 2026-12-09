@@ -14,6 +14,7 @@ import {
   type Side,
   type TestedAgreement,
 } from '../user-scan/statistics.ts';
+import type { BrainVolume } from '../user-scan/volumes.ts';
 
 export interface StatisticsCell {
   text: string;
@@ -28,6 +29,8 @@ export interface StatisticsTable {
 
 /** What the Statistics sheet shows, in the reader's language. */
 export interface StatisticsSheet {
+  /** FreeSurfer's global volumes the scan carries, each under its aseg.stats name; null where it has none. */
+  volumes: StatisticsTable | null;
   /** Paired structures' volumes by side, then midline structures', where there are any. */
   structures: StatisticsTable;
   midline: StatisticsTable | null;
@@ -52,6 +55,20 @@ export interface StatisticsSheet {
 }
 
 const SIDES: readonly Side[] = ['left', 'right'];
+/** The global volumes as rows, the two sides of a hemispheric one under its total. */
+const VOLUME_ROWS: readonly [
+  measure: keyof typeof words.en.volumeNames,
+  sides?: [BrainVolume, BrainVolume],
+][] = [
+  ['BrainSegVol'],
+  ['BrainSegVolNotVent'],
+  ['CortexVol', ['lhCortexVol', 'rhCortexVol']],
+  ['CerebralWhiteMatterVol', ['lhCerebralWhiteMatterVol', 'rhCerebralWhiteMatterVol']],
+  ['SubCortGrayVol'],
+  ['TotalGrayVol'],
+  ['SupraTentorialVol'],
+  ['EstimatedTotalIntraCranialVol'],
+];
 // Shape and voxel size stay on one line each.
 const TIMES = '\u00a0×\u00a0';
 
@@ -117,6 +134,8 @@ export function statisticsSheet({
   const lateral = [...volumes].filter(([, sides]) => sides.midline === undefined);
   const midline = [...volumes].filter(([, sides]) => sides.midline !== undefined);
   const { input, seconds, surfaces, thickness, registration } = statistics;
+  const grayVolumes = statistics.gray_volumes ?? null;
+  const given = VOLUME_ROWS.filter(([measure]) => statistics.volumes?.[measure] !== undefined);
   const times: { label: string; value: string }[] = [];
   for (const stage of ['segmentation', 'surfaces', 'registration', 'building'] as const) {
     const value = seconds[stage];
@@ -148,6 +167,23 @@ export function statisticsSheet({
   }
 
   return {
+    volumes: given.length
+      ? {
+          columns: [copy.measure, copy.volume],
+          rows: given.map(([measure, sides]) => {
+            const [left, right] = (sides ?? []).map((side) => statistics.volumes![side]);
+            return [
+              cell(copy.volumeNames[measure], measure),
+              cell(
+                mm(statistics.volumes![measure]!, 'mm³'),
+                left !== undefined && right !== undefined
+                  ? copy.bySide(mm(left, 'mm³'), mm(right, 'mm³'))
+                  : undefined,
+              ),
+            ];
+          }),
+        }
+      : null,
     structures: {
       columns: [copy.structure, side.left, side.right],
       rows: lateral.map(([name, { left, right }]) => [
@@ -173,7 +209,13 @@ export function statisticsSheet({
     regions: surfaces && {
       title: copy.regions(atlasSwitchLabel(atlas, lang), shown.length),
       table: {
-        columns: [copy.region, copy.side, copy.pialArea, ...(thickness ? [copy.thickness] : [])],
+        columns: [
+          copy.region,
+          copy.side,
+          copy.pialArea,
+          ...(thickness ? [copy.thickness] : []),
+          ...(grayVolumes ? [copy.volume] : []),
+        ],
         rows: shown.map((region) => [
           cell(nameOf(region, lang)),
           cell(side[region.hemisphere]),
@@ -181,6 +223,9 @@ export function statisticsSheet({
           // A region whose vertices all lie where the labels find no cortex has none.
           ...(thickness
             ? [cell(thickness.regions[region.id] ? thick(thickness.regions[region.id]![0]) : '')]
+            : []),
+          ...(grayVolumes
+            ? [cell(region.id in grayVolumes ? mm(grayVolumes[region.id]!, 'mm³') : '')]
             : []),
         ]),
       },

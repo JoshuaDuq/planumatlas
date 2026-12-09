@@ -3450,6 +3450,26 @@
   "title": "Statistics",
   "lead": "Measured on your scan in this browser. Not for diagnosis.",
   "measurements": "Measurements",
+  "volumes": "Brain volumes",
+  "measure": "Measure",
+  "volumeNames": {
+   "BrainSegVol": "Brain segmentation",
+   "BrainSegVolNotVent": "Brain without ventricles",
+   "CortexVol": "Cortical grey matter",
+   "CerebralWhiteMatterVol": "Cerebral white matter",
+   "SubCortGrayVol": "Subcortical grey matter",
+   "TotalGrayVol": "Total grey matter",
+   "SupraTentorialVol": "Supratentorial",
+   "EstimatedTotalIntraCranialVol": "Estimated intracranial volume"
+  },
+  "bySide": [
+   "[\"Alpha\",\"\"] → \"Left<NBSP>Alpha, right<NBSP>\"",
+   "[\"\",\"Alpha\"] → \"Left<NBSP>, right<NBSP>Alpha\""
+  ],
+  "volumesNote": [
+   "[true] → \"As in FreeSurfer 8.2’s aseg.stats, computed from the folder’s labels and surfaces.\"",
+   "[false] → \"As in FreeSurfer 8.2’s aseg.stats, computed on MindSnap’s labels and TopoFit’s surfaces. Only measures within 5% of FreeSurfer’s on three test heads are shown.\""
+  ],
   "structures": "Subcortical structures",
   "structure": "Structure",
   "midline": "Midline structures",

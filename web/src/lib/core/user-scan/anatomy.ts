@@ -39,6 +39,7 @@ import {
 } from './thickness.ts';
 import type { Hemisphere } from './topofit/preprocess.ts';
 import type { HemisphereSurfaces, TopoFitSurfaces } from './topofit/surfaces.ts';
+import { vertexGrayVolume } from './volumes.ts';
 
 type Rgb = readonly [number, number, number];
 type Side = 'left' | 'right';
@@ -84,8 +85,15 @@ export interface ScanMesh {
   index: Uint32Array;
   /** Named per-vertex fields, as glTF custom attributes. */
   attributes?: Record<string, Float32Array>;
-  /** On a fitted cortex: a thickness byte per vertex, and a cortical region's mean and SD in mm. */
-  thickness?: { bytes: Uint8Array; region: [mean: number, sd: number] | null };
+  /**
+   * On a fitted cortex: a thickness byte per vertex, and a cortical region's mean and SD in mm and its
+   * grey-matter volume in mm³ (GrayVol), where its thickness is measured.
+   */
+  thickness?: {
+    bytes: Uint8Array;
+    region: [mean: number, sd: number] | null;
+    volume: number | null;
+  };
   /** A cortex mesh: each vertex's vertex of its hemisphere's pial surface, and of a fitted white one. */
   native?: Uint32Array;
   /**
@@ -436,6 +444,8 @@ export interface HemisphereCortex {
   t1: Float32Array;
   /** A fitted cortex's thickness at each vertex, mm; 0 on the medial wall. */
   thickness?: Float32Array;
+  /** Its grey-matter volume at each vertex, mm³ (volumes.ts `vertexGrayVolume`). */
+  grayVolume?: Float64Array;
   /** Its sulcal depth at each vertex, as a share of the scan's range (`appearance.field_ranges._SULC`). */
   sulc?: Float32Array;
 }
@@ -530,13 +540,15 @@ export function fittedCortex(
     }
     t1Field[v] = trilinear(t1, GRID, ...at(0.5));
   }
+  const thickness =
+    surfaces.thickness ?? vertexThickness(white, pial).map((mm, v) => (parcels[v] ? mm : 0));
   return {
     pial: { positions: rasToWorld(pial), index: faces },
     white: { positions: rasToWorld(white), index: faces },
     parcels,
     t1: t1Field,
-    thickness:
-      surfaces.thickness ?? vertexThickness(white, pial).map((mm, v) => (parcels[v] ? mm : 0)),
+    thickness,
+    grayVolume: vertexGrayVolume(surfaces, thickness),
   };
 }
 
@@ -644,6 +656,20 @@ function unparcelledShare(cortex: HemisphereCortex): number {
   return meshArea(positions, corners) / meshArea(positions, index);
 }
 
+/** A cortical region's thickness bytes, mean and SD, and its grey-matter volume where its thickness is measured. */
+function regionMeasures(
+  cortex: HemisphereCortex,
+  bytes: Uint8Array,
+  own: readonly number[],
+): NonNullable<ScanMesh['thickness']> {
+  const region = regionThickness(cortex.thickness!, own);
+  return {
+    bytes,
+    region,
+    volume: region && own.reduce((sum, vertex) => sum + cortex.grayVolume![vertex]!, 0),
+  };
+}
+
 /**
  * One hemisphere's cortex split into Desikan parcels by its labels; surface beside no cortical voxel
  * is the medial wall ("Unknown").
@@ -672,7 +698,7 @@ function desikanMeshes(
       color: code ? DESIKAN_LABELS.get(code - offset)!.color : UNKNOWN_COLOR,
       ...mesh,
       ...(thickness && {
-        thickness: { bytes: thickness, region: regionThickness(cortex.thickness!, own) },
+        thickness: regionMeasures(cortex, thickness, own),
       }),
     };
   });
@@ -888,10 +914,10 @@ function fittedAtlases(
           },
           color: labelColor(source),
           ...mesh,
-          thickness: {
-            bytes: thickness!,
-            region: source.kind === 'cortex' ? regionThickness(cortices[s]!.thickness!, own) : null,
-          },
+          thickness:
+            source.kind === 'cortex'
+              ? regionMeasures(cortices[s]!, thickness!, own)
+              : { bytes: thickness!, region: null, volume: null },
           maps: { ...bytes, counts17: networkCounts(fields17[s]!, own, networks17) },
         };
       });

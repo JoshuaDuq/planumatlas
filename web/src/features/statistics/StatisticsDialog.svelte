@@ -1,8 +1,8 @@
 <!--
   The Statistics sheet of the reader's scan, opened from the Subject list while it is the subject:
   how the fit ran, the agreement the method reached with FreeSurfer on two test scans, then the
-  measurements (with a CSV of every one, and the labels and surfaces as files). A registration past
-  the test scans' checks is said first.
+  measurements, FreeSurfer's global volumes first (with a CSV of every one, and the labels and
+  surfaces as files). A registration past the test scans' checks is said first.
   Native modal Dialog, as the provenance sheet.
 -->
 <script lang="ts">
@@ -152,6 +152,11 @@
 
   <section aria-labelledby="{uid}-measurements">
     <h3 id="{uid}-measurements" class="statistics-heading">{copy.measurements}</h3>
+    {#if sheet.volumes}
+      <h4 class="statistics-subheading">{copy.volumes}</h4>
+      {@render table(sheet.volumes, copy.volumes)}
+      <p class="statistics-note statistics-after">{copy.volumesNote(subject)}</p>
+    {/if}
     {#if sheet.surfaces}
       <h4 class="statistics-subheading">{copy.surfaces}</h4>
       {@render table(sheet.surfaces, copy.surfaces)}
@@ -243,6 +248,8 @@
       font-size: var(--text-caption);
       line-height: var(--lh-caption);
       color: var(--text-tertiary);
+      /* A note under a value wraps before it crowds the row's name. */
+      white-space: normal;
     }
     .statistics-regions {
       margin-top: var(--space-3);
@@ -276,7 +283,8 @@
       gap: var(--space-2);
       margin-top: var(--space-3);
     }
-    .statistics-actions + .statistics-note {
+    .statistics-actions + .statistics-note,
+    .statistics-after {
       margin-top: var(--space-2);
     }
     .statistics-actions button {

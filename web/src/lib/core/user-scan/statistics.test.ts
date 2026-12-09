@@ -76,6 +76,15 @@ describe('statisticsCsv', () => {
       hemispheres: { left: 2.486, right: 2.504 },
       regions: { b: [1.812, 0.433] },
     },
+    // Out of FreeSurfer's order, which the rows keep.
+    volumes: {
+      EstimatedTotalIntraCranialVol: 1_654_070.712,
+      CortexVol: 492_908.9876,
+      rhCortexVol: 245_580.548,
+      lhCortexVol: 247_328.4396,
+      BrainSegVol: 1_507_133,
+    },
+    gray_volumes: { b: 3_372.9934 },
   } as unknown as ScanStatistics;
   const regions = [
     {
@@ -108,7 +117,7 @@ describe('statisticsCsv', () => {
     },
   ] as Region[];
 
-  it('lists each structure’s volume, each hemisphere’s surfaces and thickness, then each region’s pial area and thickness, each row with the scan’s file and each region with its atlas’s own name and code', () => {
+  it('lists each structure’s volume, each hemisphere’s surfaces and thickness, each region’s pial area and thickness, then the global volumes by FreeSurfer’s names and each region’s GrayVol, each row with the scan’s file and each region with its atlas’s own name and code', () => {
     expect(statisticsCsv(regions, statistics).split('\n')).toEqual([
       'scan,measure,atlas,hemisphere,region,source_name,source_code,value,unit',
       '"sub-01, T1w.nii.gz",volume,aseg,left,Left Thalamus,Left-Thalamus,10,7412,mm3',
@@ -125,6 +134,12 @@ describe('statisticsCsv', () => {
       '"sub-01, T1w.nii.gz",pial surface area,hcp-mmp,right,"V1, primary ""visual""",R_V1_ROI,1,1234.57,mm2',
       '"sub-01, T1w.nii.gz","cortical thickness, mean",hcp-mmp,right,"V1, primary ""visual""",R_V1_ROI,1,1.812,mm',
       '"sub-01, T1w.nii.gz","cortical thickness, SD",hcp-mmp,right,"V1, primary ""visual""",R_V1_ROI,1,0.433,mm',
+      '"sub-01, T1w.nii.gz",BrainSegVol,,,,,,1507133,mm3',
+      '"sub-01, T1w.nii.gz",lhCortexVol,,left,,,,247328.44,mm3',
+      '"sub-01, T1w.nii.gz",rhCortexVol,,right,,,,245580.55,mm3',
+      '"sub-01, T1w.nii.gz",CortexVol,,,,,,492908.99,mm3',
+      '"sub-01, T1w.nii.gz",EstimatedTotalIntraCranialVol,,,,,,1654070.71,mm3',
+      '"sub-01, T1w.nii.gz",GrayVol,hcp-mmp,right,"V1, primary ""visual""",R_V1_ROI,1,3372.99,mm3',
       '',
     ]);
   });
@@ -134,13 +149,20 @@ describe('statisticsCsv', () => {
       input: { file: 'orig.mgz' },
       white_to_cortex: 0.96,
       surfaces: null,
+      volumes: { BrainSegVolNotVent: 1_181_641, CerebralWhiteMatterVol: 466_968 },
+      gray_volumes: null,
     } as ScanStatistics;
     expect(statisticsCsv(regions, unfitted).split('\n')).toEqual([
       'scan,measure,atlas,hemisphere,region,source_name,source_code,value,unit',
       'orig.mgz,volume,aseg,left,Left Thalamus,Left-Thalamus,10,7412,mm3',
       'orig.mgz,white matter to cortex intensity,,,,,,0.96,ratio',
+      'orig.mgz,BrainSegVolNotVent,,,,,,1181641,mm3',
+      'orig.mgz,CerebralWhiteMatterVol,,,,,,466968,mm3',
       '',
     ]);
+    // A scan kept before the global volumes were measured has none.
+    const { volumes: _volumes, gray_volumes: _gray, ...kept } = unfitted;
+    expect(statisticsCsv(regions, kept).split('\n')).toHaveLength(4);
   });
 });
 
