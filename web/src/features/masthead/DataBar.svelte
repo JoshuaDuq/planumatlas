@@ -1,10 +1,11 @@
 <!--
-  The masthead's data group: one button reading "Subject <kind> Atlas <atlas> Colour <colour>", which
-  opens every choice of Atlas, Colour, Internal anatomy and Subject as lists (DataLists.svelte, a chunk
-  of its own fetched when the reader first points at, focuses or opens the summary: BUILD-15).
+  The masthead's data group: one button reading "Subject <kind> Atlas <atlas> Colour <colour> Internal
+  anatomy <level>", which opens every choice of Atlas, Colour, Internal anatomy and Subject as lists
+  (DataLists.svelte, a chunk of its own fetched when the reader first points at, focuses or opens the
+  summary: BUILD-15).
   APG Disclosure: the summary keeps focus when it opens, Tab enters the lists,
   Escape, a press elsewhere or focus leaving closes it.
-  - where the atlas would be cut short, the colour yields, then the subject; internal anatomy is in the name only;
+  - where the atlas would be cut short, the internal anatomy yields, then the colour, then the subject;
   - `data-reference` on the root: the tract reference shows its name alone, with no popover;
   - a download started from a list is announced (WCAG 4.1.3, deviation h3-load-announcements).
 -->
@@ -172,7 +173,7 @@
     detail: display.internalAnatomy,
     subject: copy.subject,
   });
-  // The summary draws what the brain is, the atlas and the colour, which come first in its name.
+  // The summary draws what the brain is, the atlas, the colour and the internal anatomy, as its name does.
   const subjectKind = $derived(
     typeof anatomy.individual === 'boolean'
       ? copy.subjectKind[anatomy.individual ? 'individual' : 'template']
@@ -187,7 +188,6 @@
       reference: reference?.label,
     }),
   );
-  const summaryShown = $derived(summary.filter(({ part }) => part !== 'detail'));
   const summaryLabel = $derived(
     summary.map(({ part, text }) => `${captions[part]} ${text}`).join(', '),
   );
@@ -231,9 +231,15 @@
     );
   }
 
-  // The first arrangement that leaves the atlas whole: all three, without the colour, without the
-  // subject, then the atlas alone. The atlas is never dropped.
-  const ARRANGEMENTS = [[], ['colour'], ['subject'], ['colour', 'subject']] as const;
+  // The first arrangement that leaves the atlas whole: every part, without the internal anatomy, then
+  // also without the colour, without the subject, then the atlas alone. The atlas is never dropped.
+  const ARRANGEMENTS = [
+    [],
+    ['detail'],
+    ['detail', 'colour'],
+    ['detail', 'subject'],
+    ['detail', 'colour', 'subject'],
+  ] as const;
   function fit() {
     if (!summaryNode) return;
     const atlas = summaryNode.querySelector<HTMLElement>('[data-part="atlas"] .data-summary-value');
@@ -407,7 +413,7 @@
   >
     <span bind:this={summaryNode} class="data-summary">
       <!-- The space keeps the parts apart as words, where the flex gap only parts them on screen. -->
-      {#each summaryShown as { part, text } (part)}
+      {#each summary as { part, text } (part)}
         <span class="data-summary-part" data-part={part}>
           <span class="data-summary-caption">{captions[part]}</span>
           <span class="data-summary-value">{text}</span>
@@ -495,7 +501,7 @@
       visibility: hidden;
     }
 
-    /* The summary: caption and value for the subject, the atlas and the colour, on one line. */
+    /* The summary: caption and value for the subject, the atlas, the colour and the internal anatomy, on one line. */
     .data-bar .data-toggle {
       display: inline-flex;
       flex: 0 1 auto;
@@ -576,6 +582,7 @@
       /* Loading progress counts up inside the value without shaking it. */
       font-variant-numeric: tabular-nums;
     }
+    .data-summary:global([data-short~='detail'] [data-part='detail']),
     .data-summary:global([data-short~='colour'] [data-part='colour']),
     .data-summary:global([data-short~='subject'] [data-part='subject']) {
       display: none;
