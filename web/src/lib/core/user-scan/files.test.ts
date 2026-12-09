@@ -2,7 +2,9 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Box3, Mesh, Vector3 } from 'three';
 import { BrainAtlas } from '../../engine/model/brain-atlas.ts';
 import { readManifest } from '../../engine/model/test-support.ts';
+import { BrainSections } from '../../engine/slices/sections.ts';
 import { loadVolume, type VolumeFile } from '../../engine/slices/volume.ts';
+import { tableRows } from '../../engine/user-map/table-solids.ts';
 import { SCAN_ANATOMY, serveLocalAnatomy } from '../assets/local-anatomy.ts';
 import {
   buildAnatomy,
@@ -673,6 +675,36 @@ describe('a scan with fitted surfaces', () => {
     );
   }, 60_000);
 
+  it('before the registration, labels each vertex with MindSnap’s Desikan-Killiany parcel for its solids', async () => {
+    const { codes, t1 } = syntheticScan();
+    const first = await scanFiles({
+      codes,
+      t1,
+      anatomy: buildAnatomy(codes, t1, unregistered()),
+      ...(await sources()),
+      statistics: () => ({ ...FOLDED, registration: null }),
+    });
+    const [{ ribbon_labels }] = decoded<{ atlases: ManifestAtlas[] }>(first, 'manifest.json')
+      .atlases as [ManifestAtlas];
+    const record = ribbon_labels as {
+      file: string;
+      vertex_counts: Record<'left' | 'right', number>;
+      region_ids: string[];
+    };
+    const labels = new Uint16Array(first.get(record.file)!);
+    const { vertices: sphere } = icosphere(3);
+    expect(record.vertex_counts).toEqual({ left: sphere.length, right: sphere.length });
+    (['left', 'right'] as const).forEach((side, s) => {
+      // The synthetic cortex is superior frontal (28) in front and lateral occipital (11) behind.
+      sphere.forEach(([, anterior], vertex) => {
+        if (Math.abs(anterior!) * 18.5 < 1.5) return;
+        expect(record.region_ids[labels[s * sphere.length + vertex]!], `${side} ${vertex}`).toBe(
+          `desikan:${side}:${anterior! > 0 ? 28 : 11}`,
+        );
+      });
+    });
+  }, 60_000);
+
   it('publishes the scanner’s space as its own, placed by the grid’s centre on the scan', () => {
     const { coordinate_spaces: spaces } = decoded<{ coordinate_spaces: CoordinateSpaces }>(
       fitted,
@@ -829,6 +861,61 @@ describe('a scan with fitted surfaces', () => {
         true,
       );
     } finally {
+      atlas.dispose();
+    }
+  });
+
+  it('cuts each parcel’s solid from its labels on the fitted surfaces, and none for the medial wall', async () => {
+    const atlas = await BrainAtlas.load(new URL('manifest.json', BASE), 'hcp-mmp');
+    try {
+      const wedges = await atlas.ensureRibbonWedges('hcp-mmp', BASE);
+      const { regions, solids } = tableRows(atlas, wedges);
+      const rows = regions.flatMap(({ id, kind }, row) =>
+        kind === 'cortex' ? [[id, solids[row]!.length] as const] : [],
+      );
+      const centre = (id: string) =>
+        new Box3()
+          .setFromBufferAttribute(
+            wedges
+              .find((wedge) => wedge.userData['region_id'] === id)!
+              .geometry.getAttribute('position') as never,
+          )
+          .getCenter(new Vector3());
+      const parcels: string[] = [];
+      for (const side of ['left', 'right'] as const) {
+        const { front, back, medial } = picks[`hcp-mmp:${side}`]!;
+        parcels.push(front, back);
+        // World metres: x right, z posterior.
+        for (const [id, anterior] of [
+          [front, true],
+          [back, false],
+        ] as const) {
+          expect(Math.sign(centre(id).x), id).toBe(side === 'left' ? -1 : 1);
+          expect(centre(id).z < 0, id).toBe(anterior);
+        }
+        // The medial wall has its solid, 40 mm from the midline less the shell's 23 mm.
+        expect(Math.abs(centre(medial).x)).toBeLessThan(0.025);
+        expect(rows.map(([id]) => id)).not.toContain(medial);
+      }
+      // Every parcel drawn is a row with a solid.
+      expect(rows.map(([id]) => id).sort()).toEqual(parcels.sort());
+      expect(rows.every(([, count]) => count === 1)).toBe(true);
+    } finally {
+      atlas.dispose();
+    }
+  });
+
+  it('caps its cuts from its label volumes, not from its parcel solids', async () => {
+    const atlas = await BrainAtlas.load(new URL('manifest.json', BASE), 'hcp-mmp');
+    const sections = new BrainSections(atlas, new URL('volumes.json', BASE));
+    try {
+      await sections.setMode('coronal');
+      const capped = sections.tissues.solids.solids.map(({ source }) => source.userData['kind']);
+      expect(capped.length).toBeGreaterThan(0);
+      expect(capped).not.toContain('ribbon');
+      expect(atlas.ribbonWedges.size).toBe(0);
+    } finally {
+      sections.dispose();
       atlas.dispose();
     }
   });

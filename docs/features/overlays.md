@@ -38,7 +38,7 @@ The template's space is an affine, $\mathbf{q} = 0.9\,\mathbf{p} + \mathbf{t}$ w
 
 ### On a reader's scan
 
-[Your scan](your-scan.md#maps-and-coordinates-on-a-scan) has no template registration. A map is read in the scan's own space, scanner RAS millimetres, which a translation by the grid centre's place in the scanner carries to surface RAS. The map is then read as on the MNI template, at a scale of 1. A scan's parcel meshes keep whole triangles, and a file lists each parcel vertex's native vertex in place of the parent order below.
+[Your scan](your-scan.md#maps-and-coordinates-on-a-scan) has no template registration. A map is read in the scan's own space, scanner RAS millimetres, which a translation by the grid centre's place in the scanner carries to surface RAS. The map is then read as on the MNI template, at a scale of 1. A scan's parcel meshes keep whole triangles, and a file lists each parcel vertex's native vertex in place of the parent order below. Its parcels' ribbon solids are cut, as a published anatomy's are, from each atlas's label at every vertex of its pial and white surfaces.
 
 ### Sampling
 
@@ -144,6 +144,7 @@ A selected region's sheet adds **Map over time**: the course against time with t
 | `shader-programs.svelte.test.ts` | Every patched program links under WebGL; the cortex uses at most 13 vertex attributes | passes |
 | `region-table.test.ts`, `region-csv.test.ts` | A map linear in x over regions inside, across and beyond the outermost voxel centres: counts, mean, population SD, median, coverage and empty cells; a series' means equal the region course's | passes |
 | `table-solids.test.ts`, `user-map.test.ts`, `user-map-worker.test.ts`, `OverlayPopover.svelte.test.ts` | Solids copied to the worker hold the same points however they are drawn; one row per parcel and shown structure, in the manifest's order; the slot's own map; a table asked for before a newer map is refused; the saved file, its status line and its failure | passes |
+| `ribbon-labels.test.ts`, `files.test.ts`, parcel solids | A scan's region index at each surface vertex; a solid for each parcel of a fitted scan, each a row, and none for the medial wall; the scan's cuts capped from its label volumes | passes |
 
 The NIfTI fixtures cover all eight stored types, both byte orders, scaling, sform over qform, a qform-only file with qfac −1 and nibabel's header fixes. For a series, the volumes are read in the file's order. The spacing is read from `xyzt_units` (s, ms), and there is none without a time unit or a positive spacing. Axes past the fourth and series over $64 \times 2^{20}$ values are refused.
 
@@ -167,6 +168,8 @@ Means of the linear maps equalled the formula at the mean of their points within
 
 In headless Chrome on an Apple M5, the 300-volume table took 5.2 to 14.3 s from the click to the file, at load averages of 5.8 to 23 from other work. No main-thread task during a table lasted over 100 ms; the longest was 98 ms. On bert, the aseg rows matched `mri_segstats` on `rawavg.mgz`, which counts voxel labels rather than points in meshes. 30 of 32 structures had as many points as voxels, each cerebellar cortex had one fewer, and every mean was within 0.0005 of the one `mri_segstats` gives.
 
+On scans, every parcel row has points: 148 Destrieux rows on bert's and aomic's folders, 360 HCP-MMP rows on bert's, and 68 Desikan-Killiany rows on bert's T1 fitted in the browser. Each row equalled the same rule read in Python within $0.013\,\tau$, with every count equal. A parcel's course equalled its row. Over the 296 Destrieux parcels of the two folders, the T1 means agreed with `mri_segstats` over FreeSurfer's own parcellation of the ribbon (`aparc.a2009s+aseg.mgz`) at r = 0.9994. The median difference was 0.8% of the white-to-cortex contrast, and point counts differed from voxel counts by a median of 2.8%. The criteria are in [Your scan](your-scan.md#parcel-solids-on-a-scan).
+
 The node counts and the coverage were measured on the published CDMD fields with the functions those tests call. The tests assert the criteria in the table and, for the solved nodes, that they fill more than $10^{6}$ mm³ of this brain. SPM12 coverage is 99.98% left and 99.996% right.
 
 ## Limitations
@@ -183,7 +186,7 @@ The frames between two volumes are linear interpolations, not data. Between volu
 
 The region course is the mean of the map's values in the region, not a statistic of the region. A structure's points come from its mesh at whole millimetres, so a solid thinner than 1 mm may have none. An all-zero volume has no value, not a mean of 0.
 
-The region table has the course's limits. Points near a region's border read voxels on both sides, so in a coarse map a small region takes in its neighbours' values. A scan's cortical atlas has no ribbon solids, so on [Your scan](your-scan.md) its parcels have 0 points and empty cells: the table measures the structures only, and the course has no parcel either.
+The region table has the course's limits. Points near a region's border read voxels on both sides, so in a coarse map a small region takes in its neighbours' values. On [Your scan](your-scan.md) a parcel's points lie in its ribbon solid, while a cut face gives each cortical voxel its nearest surface vertex's label. At a parcel's border the two can name different parcels.
 
 With two maps, the top one covers the other where both pass their thresholds, so their overlap is hidden unless the top one is made see-through, and then it is drawn in mixed colours that neither key gives. The two colour scales differ in hue, which protan and deutan vision lose, and tritan vision brings the green close to blue–cyan: for such readers the maps are told apart by their keys and by switching one off, not by colour. Only one map can be a series.
 

@@ -554,7 +554,11 @@ interface Parcel {
  * its corners, or its first corner's. Parcels share their border vertices, so the border blend
  * joins them.
  */
-function splitCortex(index: Uint32Array, labelOf: ArrayLike<number>, alone?: Uint8Array): Parcel[] {
+export function splitCortex(
+  index: Uint32Array,
+  labelOf: ArrayLike<number>,
+  alone?: Uint8Array,
+): Parcel[] {
   const labels = new Int32Array(index.length / 3);
   for (let t = 0; t < labels.length; t++) {
     const [a, b, c] = [0, 1, 2].map((k) => labelOf[index[t * 3 + k]!]!);
