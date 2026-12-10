@@ -113,6 +113,7 @@
   // Steps are taken on the disc, so a press moves finely near fixation and coarsely in the periphery.
   const STEP = { small: 0.02, large: 0.08 };
   function onkeydown(event: KeyboardEvent) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
     const step = event.shiftKey ? STEP.large : STEP.small;
     const delta = {
       ArrowLeft: [-step, 0],
