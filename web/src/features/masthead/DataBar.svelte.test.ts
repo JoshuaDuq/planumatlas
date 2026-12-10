@@ -823,13 +823,23 @@ describe('DataBar summary and popover', () => {
     );
   });
 
-  test('landscape ≤ 480 px tall lays the popover out in two columns', async () => {
+  test('landscape places Atlas and Colour side by side only while both columns fit', async () => {
     await page.viewport(844, 390);
     await render(Fixture, { bar: barProps() });
     await settle();
     await summary().click();
-    const columns = getComputedStyle(bar().querySelector('.masthead-data')!).gridTemplateColumns;
-    expect(columns.split(' ')).toHaveLength(2);
+    const atlas = bar().querySelector<HTMLElement>('[data-field=atlas]')!;
+    const colour = bar().querySelector<HTMLElement>('[data-field=colour]')!;
+    expect(colour.offsetTop).toBe(atlas.offsetTop);
+    expect(colour.offsetLeft).toBeGreaterThan(atlas.offsetLeft);
+    try {
+      await page.viewport(480, 320);
+      document.documentElement.style.fontSize = '200%';
+      await expect.poll(() => colour.offsetTop >= atlas.offsetTop + atlas.offsetHeight).toBe(true);
+      expect(colour.offsetLeft).toBe(atlas.offsetLeft);
+    } finally {
+      document.documentElement.style.fontSize = '';
+    }
   });
 
   test('the lists fit at 320 px with spaced, enlarged text (WCAG 1.4.10, 1.4.12)', async () => {

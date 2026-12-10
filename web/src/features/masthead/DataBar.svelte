@@ -712,6 +712,9 @@
     }
 
     @media (min-width: 801px), (max-height: 480px) and (orientation: landscape) {
+      .masthead-data[data-open] {
+        container: data-columns / inline-size;
+      }
       .masthead-data {
         /* The Colour list spans all three rows. The first two size to Atlas and Subject. */
         grid-template-rows: max-content max-content 1fr;

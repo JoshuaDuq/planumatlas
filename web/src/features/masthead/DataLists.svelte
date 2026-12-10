@@ -351,6 +351,7 @@
   @layer features {
     /* One list under another, in the order they are read; two columns where there is width (below). */
     .data-field {
+      grid-column: 1 / -1;
       min-width: 0;
       padding: var(--space-3) var(--space-2);
     }
@@ -358,7 +359,7 @@
       border-top: 1px solid var(--border-subtle);
     }
     /* Atlas and Colour start together. Subject and Internal anatomy stack under Atlas. */
-    @media (min-width: 801px), (max-height: 480px) and (orientation: landscape) {
+    @container data-columns (min-width: 20rem) {
       .data-field {
         padding-block: var(--space-2);
       }
