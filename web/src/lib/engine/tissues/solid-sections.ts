@@ -27,6 +27,7 @@ import type { Intersection, Material, MeshPhysicalMaterial, StencilOp, WebGLRend
 import { MeshBVH, acceleratedRaycast, computeBoundsTree } from 'three-mesh-bvh';
 import { RestingGroup } from '../render/resting-group.ts';
 import { liftFor } from './highlight.ts';
+import { boundVertices } from './vertex-box.ts';
 import { sectionTriangles } from './plane-section.ts';
 import type { BvhGeometry, SectionResult } from './plane-section.ts';
 import type { CutJobResult, CutReply, WorkerMessage } from './section-worker.ts';
@@ -249,7 +250,7 @@ export class SolidSections {
     cap.onAfterRender = clearWindings;
     group.add(back, front, cap);
     this.group.add(group);
-    source.geometry.computeBoundingBox();
+    boundVertices(source.geometry);
     const bounds = source.geometry.boundingBox!.clone().applyMatrix4(source.matrixWorld);
     this.solids.push({
       source,

@@ -1,4 +1,5 @@
 import { BufferAttribute, BufferGeometry } from 'three';
+import { boundVertices } from './vertex-box.ts';
 
 /** A hemisphere's pial and white surfaces, which share triangles and vertex indexing, and a label per vertex. */
 export interface RibbonSurfaces {
@@ -109,7 +110,7 @@ function wedge(
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(position, 3));
   geometry.setIndex(new BufferAttribute(index, 1));
-  geometry.computeBoundingBox();
+  boundVertices(geometry);
   return geometry;
 }
 
