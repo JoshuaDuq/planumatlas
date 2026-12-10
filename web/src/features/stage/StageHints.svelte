@@ -138,10 +138,12 @@
     {/if}
     {#if onDetailTip}
       <p class="viewport-tip">
-        <button type="button" class="viewport-tip-switch" onclick={() => closing(onDetailTip!)}>
-          {header.detailTipSwitch}
-        </button>
-        {header.detailTip}
+        <span>
+          <button type="button" class="viewport-tip-switch" onclick={() => closing(onDetailTip!)}>
+            {header.detailTipSwitch}
+          </button>
+          {header.detailTip}
+        </span>
         <IconButton
           icon="close"
           class="viewport-tip-close"
@@ -195,6 +197,10 @@
       flex-direction: column;
       align-items: flex-start;
       gap: var(--space-2);
+      max-width: calc(
+        100% - var(--vis-left) - var(--vis-right) - var(--key-right) - 2 * var(--stage-gutter) -
+          var(--gizmo-size) + var(--gizmo-spill) - var(--space-2)
+      );
       /* A retiring hint fades first; then the offers rise into its place, never over it. */
       transition: translate var(--ui-transition) var(--ease-ui) var(--camera-transition);
     }
@@ -232,6 +238,8 @@
       align-items: center;
       gap: 0.25em;
       margin: 0;
+      max-width: 100%;
+      white-space: normal;
       /* It fades in once the retiring hint has faded out, never over it. */
       transition: opacity var(--ui-transition) var(--ease-ui) var(--camera-transition);
     }
@@ -255,6 +263,7 @@
       pointer-events: auto;
     }
     .viewport-tip :global(.viewport-tip-close) {
+      flex: none;
       width: 24px;
       height: 24px;
       color: var(--overlay-ink-muted);
