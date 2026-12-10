@@ -267,6 +267,12 @@
     .feedback textarea {
       resize: vertical;
     }
+    @media (max-height: 480px) and (orientation: landscape) {
+      /* Keep five rows where they fit, leaving the label and validation message in view. */
+      .feedback textarea {
+        height: min(30dvh, calc(5lh + 2 * var(--space-1) + 2px));
+      }
+    }
     .feedback :is(input:not([type='checkbox']), textarea):focus {
       border-color: var(--accent);
       background: var(--surface-base);
