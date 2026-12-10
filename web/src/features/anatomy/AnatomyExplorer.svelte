@@ -327,8 +327,8 @@
       scrollbar-gutter: stable;
       padding-bottom: var(--space-3);
     }
-    /* In a short landscape panel, a pinned field and system picker can hide the entire tree. */
-    @media (max-height: 480px) and (orientation: landscape) {
+    /* A short panel cannot pin the field and scope and still show a tree row. */
+    @container anatomy-list (max-height: 12rem) {
       .explorer:not([data-searching]) {
         display: block;
         overflow-y: auto;

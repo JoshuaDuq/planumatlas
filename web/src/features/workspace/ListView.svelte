@@ -153,7 +153,7 @@
   settings={current}
 />
 
-<div class="mode" hidden={current.explorer !== 'anatomy'}>
+<div class="mode anatomy" hidden={current.explorer !== 'anatomy'}>
   <AnatomyExplorer
     bind:this={tree}
     lang={current.lang}
@@ -316,6 +316,9 @@
     }
     .diffusion {
       container: tract-list / size;
+    }
+    .anatomy {
+      container: anatomy-list / size;
     }
     /* Share the panel with search when pinning the field would leave barely one result line. */
     @container explorer-list (max-height: 12rem) {
