@@ -185,6 +185,7 @@ describe('Statistics sheet', () => {
     expect(headings()).toEqual([
       'Fit',
       'Measurements',
+      'Brain volumes',
       'Subcortical structures',
       'Midline structures',
       'Cerebellum',
