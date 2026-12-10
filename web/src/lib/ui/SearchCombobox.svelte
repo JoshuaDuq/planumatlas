@@ -90,7 +90,17 @@
     armed = value;
     if (value === null) return;
     await tick();
-    document.getElementById(optionId(value))?.scrollIntoView({ block });
+    const row = document.getElementById(optionId(value));
+    if (!row) return;
+    row.scrollIntoView({ block });
+    // A tall row can land by its foot, leaving its name behind the pinned field.
+    if (
+      block === 'nearest' &&
+      input &&
+      row.getBoundingClientRect().top < input.getBoundingClientRect().bottom
+    ) {
+      row.scrollIntoView({ block: 'start' });
+    }
   }
 
   // Every render arms the first enabled option, so Enter works from the first keystroke (navigator.js:452-461).

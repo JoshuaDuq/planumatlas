@@ -279,6 +279,20 @@ describe('SearchCombobox', () => {
     await expect.poll(() => Math.round(gap().top)).toBe(0);
   });
 
+  test('returning to a match taller than the scroll area leaves its name below the field', async () => {
+    render(Fixture, { picks: [], tall: true });
+    const scroller = document.querySelector<HTMLElement>('[data-scroller]')!;
+    scroller.style.height = '120px';
+    scroller.style.scrollPaddingTop = '44px';
+    await type('h');
+    await expect.poll(() => armed()?.textContent).toBe('Hypothalamus');
+    await userEvent.keyboard('{ArrowDown}{ArrowUp}');
+    expect(armed()?.textContent).toBe('Hypothalamus');
+    await expect
+      .poll(() => armed()!.getBoundingClientRect().top - scroller.getBoundingClientRect().top)
+      .toBe(44);
+  });
+
   test('axe is clean with the listbox expanded, in both themes at 1280 and 390 px', async () => {
     render(Fixture, { picks: [] });
     await type('h');
