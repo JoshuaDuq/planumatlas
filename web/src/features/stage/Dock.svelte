@@ -513,7 +513,7 @@
     }
     /*
      * A phone's stage holds the three tools on one row, in French too, down to a 360px screen, while
-     * keeping a 4px gap and inset focus rings so adjacent focus outlines never collide.
+     * keeping a 4px gap for the focus ring even when the labels use the whole button.
      */
     @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       .stage-dock:has(> :global(.section-bar[data-shown])) {
@@ -525,9 +525,6 @@
       :global(.stage-tool) {
         gap: var(--space-1);
         padding: 0 var(--space-2);
-      }
-      :global(.stage-tool:focus-visible) {
-        outline-offset: -2px;
       }
       /* The uncut dock hugs its labels. Spend less on padding before wrapping a tool. */
       @media (orientation: portrait) {
