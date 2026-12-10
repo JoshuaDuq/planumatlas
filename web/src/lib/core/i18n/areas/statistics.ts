@@ -23,10 +23,11 @@ export const en = {
   // Under a hemispheric total; each side stays on one line.
   bySide: (left: string, right: string) => `Left\u00a0${left}, right\u00a0${right}`,
   // Under the volumes: of a subject folder, or of a scan segmented and fitted here.
-  volumesNote: (subject: boolean): string =>
-    subject
+  // A subject folder's, a fitted scan's, or one whose cortex is meshed from its labels.
+  volumesNote: (source: 'subject' | 'fitted' | 'labels'): string =>
+    source === 'subject'
       ? 'As in FreeSurfer 8.2’s aseg.stats, computed from the folder’s labels and surfaces.'
-      : 'As in FreeSurfer 8.2’s aseg.stats, computed on MindSnap’s labels and TopoFit’s surfaces. Only measures within 5% of FreeSurfer’s on three test heads are shown.',
+      : `As in FreeSurfer 8.2’s aseg.stats, computed on MindSnap’s labels${source === 'fitted' ? ' and TopoFit’s surfaces' : ''}. Only measures within 5% of FreeSurfer’s on three test heads are shown.`,
   structures: 'Subcortical structures',
   structure: 'Structure',
   midline: 'Midline structures',
@@ -160,10 +161,10 @@ export const fr: typeof en = {
     EstimatedTotalIntraCranialVol: 'Volume intracrânien estimé',
   },
   bySide: (left: string, right: string) => `Gauche\u00a0${left}, droite\u00a0${right}`,
-  volumesNote: (subject: boolean): string =>
-    subject
+  volumesNote: (source: 'subject' | 'fitted' | 'labels'): string =>
+    source === 'subject'
       ? 'Comme dans le fichier aseg.stats de FreeSurfer 8.2, calculés à partir des étiquettes et des surfaces du dossier.'
-      : 'Comme dans le fichier aseg.stats de FreeSurfer 8.2, calculés sur les étiquettes de MindSnap et les surfaces de TopoFit. Seules les mesures à moins de 5\u202f% de celles de FreeSurfer sur trois têtes de test sont affichées.',
+      : `Comme dans le fichier aseg.stats de FreeSurfer 8.2, calculés sur les étiquettes de MindSnap${source === 'fitted' ? ' et les surfaces de TopoFit' : ''}. Seules les mesures à moins de 5\u202f% de celles de FreeSurfer sur trois têtes de test sont affichées.`,
   structures: 'Structures sous-corticales',
   structure: 'Structure',
   midline: 'Structures médianes',

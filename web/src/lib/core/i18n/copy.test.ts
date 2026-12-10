@@ -70,6 +70,7 @@ const POOLS = {
   a: [['a', 'b'], ['one'], []],
   l: [null, '3.5'],
   o: [{ individual: true }, { individual: false }],
+  v: ['subject', 'fitted', 'labels'],
   d: [
     [1, 2, 3],
     [182, 218, 182],
@@ -84,7 +85,7 @@ const KINDS: Record<string, string> = {
   'functional.section': 'n',
   'functional.contested': 'nn',
   'statistics.regions': 'sn',
-  'statistics.volumesNote': 'b',
+  'statistics.volumesNote': 'v',
   'footer.colophon': 'sb',
   'template.deficitsElsewhere': 'n',
   'template.circuitsElsewhere': 'n',

@@ -109,6 +109,9 @@ describe('Statistics sheet', () => {
     expect(document.activeElement).toBe(dialog().querySelector('h2'));
     expect(dialog().querySelector('.statistics-warning')).toBeNull();
     expect(dialog().querySelector('summary')!.textContent).toBe('Desikan-Killiany regions (1)');
+    expect(dialog().querySelector('.statistics-after')!.textContent!.trim()).toBe(
+      'As in FreeSurfer 8.2’s aseg.stats, computed on MindSnap’s labels and TopoFit’s surfaces. Only measures within 5% of FreeSurfer’s on three test heads are shown.',
+    );
   });
 
   test('a registration past the test scans is said before the measurements', async () => {
@@ -155,6 +158,10 @@ describe('Statistics sheet', () => {
       'Midline structures',
     ]);
     expect(dialog().querySelector('details')).toBeNull();
+    // Its volumes are measured on the labels alone.
+    expect(dialog().querySelector('.statistics-after')!.textContent!.trim()).toBe(
+      'As in FreeSurfer 8.2’s aseg.stats, computed on MindSnap’s labels. Only measures within 5% of FreeSurfer’s on three test heads are shown.',
+    );
   });
 
   test('a subject folder’s CerebNet lobules follow the aseg structures, under their family', async () => {

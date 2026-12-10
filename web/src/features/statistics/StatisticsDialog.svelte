@@ -162,7 +162,11 @@
       <h4 class="statistics-subheading">{copy.volumes}</h4>
       {@render table(sheet.volumes, copy.volumes)}
       <p class="statistics-note statistics-after">
-        {copy.volumesNote(statistics.cortex === 'subject')}
+        {copy.volumesNote(
+          statistics.cortex === 'subject' || statistics.cortex === 'fitted'
+            ? statistics.cortex
+            : 'labels',
+        )}
       </p>
     {/if}
     {#if sheet.surfaces}
