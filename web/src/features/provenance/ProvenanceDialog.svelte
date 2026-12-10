@@ -252,7 +252,6 @@
           : copy.referencesLoading}
     </p>
     {#if listed}
-      {@render facts(references, referencesEnglish)}
       <div class="provenance-actions">
         <button
           type="button"
@@ -288,6 +287,7 @@
           {copy.downloadRis}
         </button>
       </div>
+      {@render facts(references, referencesEnglish)}
     {:else if loading === 'failed'}
       <div class="provenance-actions">
         <button type="button" onclick={retry}>{copy.referencesRetry}</button>
