@@ -124,11 +124,22 @@ export function createDeficitsExplorer(deps: DeficitsDeps) {
     const running = run(() => deps.excursions.openDeficit(id));
     await tick();
     const { heading } = refs;
-    if (heading?.dataset.deficit === id) {
-      scrollToTop(heading);
-      focusHeading(heading);
+    if (heading?.dataset.deficit !== id) return running;
+    scrollToTop(heading);
+    focusHeading(heading);
+    heading.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const initialTop = heading.getBoundingClientRect().top;
+    const opened = await running;
+    await tick();
+    // A notice can push the title down after preparation. Keep a reader who moved on in place.
+    if (
+      heading.dataset.deficit === id &&
+      document.activeElement === heading &&
+      heading.getBoundingClientRect().top > initialTop
+    ) {
+      heading.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }
-    return running;
+    return opened;
   }
 
   /** Open a mapped region at the top of the inspector and hold the profile's reading position. */
