@@ -69,6 +69,7 @@ function prepare({ theme, css }) {
   localStorage.clear();
   localStorage.setItem('planum.guide', 'seen');
   localStorage.setItem('planum.stage-hint', 'retired');
+  localStorage.setItem('planum.detail-tip', 'dismissed');
   localStorage.setItem('planum.theme', theme);
   // The viewer draws fewer pixels on an integrated GPU. A figure is drawn as a desktop with a discrete card
   // draws it, at two device pixels per CSS pixel, whatever machine renders it, so the GPU is named as one.
