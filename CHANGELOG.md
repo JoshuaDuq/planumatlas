@@ -46,6 +46,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - Planum opens without a network after a first visit, with every view whose data was already
   downloaded. Browsers offer to install it as an app.
 - A link to planumatlas.com/play/ shared on X plays the opening view in the post.
+- **Provenance** has a **References for this view** link under its title that moves focus to those
+  references. Their **Copy as text**, **Download .bib** and **Download .ris** buttons sit under the
+  heading.
 
 ### Changed
 
@@ -110,6 +113,17 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - The Tracts direction key names each axis's colour: red, green and blue.
 - The section bar's **Linked MRI** button closes the MRI while it is open. The Linked MRI overlay note
   names the colours each overlay uses.
+- On a phone the **Section** menu spells out **Sagittal**, **Coronal**, **Axial** and **Oblique**.
+- A new search in **Functions**, **Circuits** or **Deficits** starts at the first match. Clearing a search
+  there or in **Tracts** returns the list to where it was.
+- While a second function or term is chosen for a comparison, the comparison bar names the first. Once
+  the pair is complete, Tab skips the other rows. The arrow keys still reach them.
+- On a portrait phone, the search button and **/** raise the sheet to full height. The skip link lowers
+  the sheet and focuses the brain.
+- **Keyboard shortcuts** sets each key beside its description when the dialog is wide enough, and
+  gesture names are bold. It opens at its first group.
+- The guided tour's first card has one exit, **Skip tour**.
+- A finding whose regions take no colour in the view shows a hatched swatch in the stage key.
 
 ### Removed
 
@@ -158,6 +172,23 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - Under reduced motion, buttons no longer shrink when pressed.
 - Borders between network, territory or map colours on the cortex no longer show bright one-pixel
   specks.
+- With enlarged text, on narrow phones and on short landscape screens, labels stay inside their controls
+  and in view: the atlas selector and its chooser, the tab strip, **Settings**, the image and share menus,
+  the stage key and scale bar, the section bar, the tract side buttons, the body map and language network
+  tables, dialog titles and the breadcrumbs. In short panels, list headings scroll with their rows, so the
+  focused row and its description stay visible below the search field.
+- Focus moves to an available control when the one holding it disappears: **Share**, **Contact** and
+  **Feedback** moving into **Settings**, the section bar's **More**, and a notice's **Restore**. An
+  unreadable coordinate returns focus to its field, and its format hint stays until the entry parses.
+- Arrow keys in the Tracts search reach the matching rows. The guided tour and the visual-field map leave
+  modified keys and input-method composition to the browser, and arrow keys scroll an overflowing tour
+  card.
+- A screen reader names an open popover after its button and announces each stage tool as one dialog.
+  Single-key shortcuts are announced only while **Settings** enables them.
+- **Feedback** keeps its draft across the phone and desktop layouts. Its errors stay until the message or
+  email is valid.
+- Dialogs and the atlas chooser reopen at the top. Page Up and Page Down in a dialog move by the height
+  below its sticky heading.
 
 ## [0.1.3] - 2026-11-27
 
