@@ -60,9 +60,10 @@
   const messageId = `feedback-message-${uid}`;
   const deviceId = `feedback-device-${uid}`;
 
-  // Said at the field from Send until the field is edited.
+  // Said at the field from Send until the entry is corrected.
   let emailInvalid = $state(false);
   let messageEmpty = $state(false);
+  const invalidReplyAddress = (email: string) => email !== '' && !isEmail(email);
   let said = $state<HTMLElement | null>(null);
   let form = $state<HTMLFormElement>();
   let modalStatus = $state('');
@@ -97,7 +98,7 @@
     const submitted = { name: draft.name, email: draft.email, message: draft.message };
     const email = submitted.email.trim();
     const message = submitted.message.trim();
-    emailInvalid = email !== '' && !isEmail(email);
+    emailInvalid = invalidReplyAddress(email);
     messageEmpty = message === '';
     if (emailInvalid || messageEmpty) {
       await tick();
@@ -159,7 +160,9 @@
         ? `feedback-message-error-${uid} feedback-message-note-${uid}`
         : `feedback-message-note-${uid}`}
       bind:value={draft.message}
-      oninput={() => (messageEmpty = false)}></textarea>
+      oninput={(event) => {
+        if (event.currentTarget.value.trim()) messageEmpty = false;
+      }}></textarea>
     {#if messageEmpty}
       <p id="feedback-message-error-{uid}" class="feedback-error">{copy.feedbackMessageEmpty}</p>
     {/if}
@@ -184,7 +187,9 @@
         ? `feedback-email-error-${uid} feedback-email-note-${uid}`
         : `feedback-email-note-${uid}`}
       bind:value={draft.email}
-      oninput={() => (emailInvalid = false)}
+      oninput={(event) => {
+        if (emailInvalid) emailInvalid = invalidReplyAddress(event.currentTarget.value.trim());
+      }}
     />
     {#if emailInvalid}
       <p id="feedback-email-error-{uid}" class="feedback-error">{copy.feedbackEmailInvalid}</p>
