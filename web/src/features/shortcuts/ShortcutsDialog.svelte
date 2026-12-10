@@ -1,6 +1,6 @@
 <!--
   The keyboard shortcuts sheet (ui/chrome/shortcuts.js, index.html:679-687): the keys grouped by
-  area, what a mouse or finger does on the model, then the note on turning single-key shortcuts off.
+  area and what a mouse or finger does on the model. A disabled shortcut preference is noted first.
   Opened by the settings menu's item and by `?` through `open`; mounted only by I3b (decision 0008).
   Native modal Dialog: trap, Escape, inert page, `data-instant` and focus return are U5's. It does
   not isolate keys: `?` must reach the page keymap to close it.
@@ -86,11 +86,16 @@
     <!-- svelte-ignore a11y_autofocus -->
     <h2 {id} class="shortcuts-title" tabindex="-1" autofocus>{copy.title}</h2>
   {/snippet}
+  {#if !singleKeys}
+    <p class="shortcuts-note">{copy.singleKeysNote(false)}</p>
+  {/if}
   {#each copy.groups as keys}
     {@render group(keys, true)}
   {/each}
   {@render group(copy.gestures, false)}
-  <p class="shortcuts-note">{copy.singleKeysNote(singleKeys)}</p>
+  {#if singleKeys}
+    <p class="shortcuts-note">{copy.singleKeysNote(true)}</p>
+  {/if}
 </Dialog>
 
 <style>
