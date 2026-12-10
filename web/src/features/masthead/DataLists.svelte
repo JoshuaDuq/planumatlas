@@ -565,6 +565,19 @@
       .data-option-row .data-option-note {
         grid-column: 2;
       }
+      .data-field[data-field='atlas'] .data-options {
+        container: atlas-options / inline-size;
+      }
+      /* In a narrow column, start the description below the touch target and use its full line. */
+      @container atlas-options (max-width: 16rem) {
+        .data-option-row > .data-option {
+          grid-template-rows: minmax(calc(44px - var(--space-1)), auto);
+        }
+        .data-option-row .data-option-aside,
+        .data-option-row .data-option-note {
+          grid-column: 2 / -1;
+        }
+      }
     }
   }
 
