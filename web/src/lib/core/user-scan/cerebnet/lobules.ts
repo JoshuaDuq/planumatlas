@@ -5,6 +5,7 @@
 // Each session submits one dispatch at a time and is released before the next view's is made, as
 // TopoFit's are.
 import type { InferenceSession, Tensor } from 'onnxruntime-web/webgpu';
+import { sha256Hex } from '../../assets/asset-cache.ts';
 import type { Grid } from '../conform.ts';
 import {
   cerebellarLobules,
@@ -37,11 +38,6 @@ const MODELS: Record<Plane, { url: URL; sha256: string }> = {
   },
 };
 
-async function sha256(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
-  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-  return [...digest].map((value) => value.toString(16).padStart(2, '0')).join('');
-}
-
 /** A model's bytes, or why they cannot be used: not fetched, or not the bytes published. */
 async function model(plane: Plane): Promise<Uint8Array<ArrayBuffer> | 'download' | 'checksum'> {
   const { url, sha256: expected } = MODELS[plane];
@@ -54,7 +50,7 @@ async function model(plane: Plane): Promise<Uint8Array<ArrayBuffer> | 'download'
   }
   if (!response.ok) return 'download';
   const bytes = new Uint8Array(await response.arrayBuffer());
-  return (await sha256(bytes)) === expected ? bytes : 'checksum';
+  return (await sha256Hex(bytes)) === expected ? bytes : 'checksum';
 }
 
 const fetchCerebNet = async () => {
