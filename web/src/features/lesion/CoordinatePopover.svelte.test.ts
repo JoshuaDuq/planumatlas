@@ -81,6 +81,8 @@ test('says what it could not read, and does not place it', async () => {
   await userEvent.click(button);
   expect(alert()).toBe('Enter three numbers, x, y, z, in millimetres.');
   expect(field.getAttribute('aria-invalid')).toBe('true');
+  expect(document.activeElement).toBe(field);
+  expect(field.nextElementSibling).toBe(document.querySelector('[role="alert"]'));
   expect(spy).not.toHaveBeenCalled();
 });
 

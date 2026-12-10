@@ -58,6 +58,8 @@
     const entered = parseCoordinate(text);
     if (!entered) {
       error = 'unreadable';
+      await tick();
+      document.getElementById(fieldId)?.focus();
       return;
     }
     error = null;
@@ -100,12 +102,15 @@
     bind:value={text}
     oninput={() => (error = null)}
   />
+  {#if error === 'unreadable'}
+    <p id={errorId} class="error" role="alert">{copy.unreadable}</p>
+  {/if}
   <div class="stage-field">
     <label class="stage-field-label" for={spaceId}>{copy.space}</label>
     <Select id={spaceId} {options} bind:value={space} onchange={() => (error = null)} />
   </div>
   <p id={noteId} class="hint">{copy.note}</p>
-  {#if error}
+  {#if error && error !== 'unreadable'}
     <p id={errorId} class="error" role="alert">{copy[error]}</p>
   {/if}
   <div class="place">
