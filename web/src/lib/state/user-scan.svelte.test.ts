@@ -280,6 +280,27 @@ test('the lobules follow the open scan: staged for the app’s next opening, and
   expect(store.lobulesStaged).toBe(false);
 });
 
+test('a first scan whose fit fails where the registration would run ends built, with its lobules', async () => {
+  vi.stubEnv('SCAN_TOOLS', '/scan-tools/');
+  const { store, opened, registered, registrationFailed, on, settle } = setup();
+  const reading = store.read(file());
+  on().onRead({ input: { file: 'T1w.nii.gz', shape: [1, 1, 1], voxel_mm: [1, 1, 1] }, fits: true });
+  on().onProgress({ stage: 'fitting', fraction: 0 });
+  on().onFitFailed();
+  // The labels' meshed cortex opens, then its lobules; nothing is registered.
+  on().onProgress({ stage: 'building', fraction: null });
+  on().onOpen(built(['desikan']));
+  on().onProgress({ stage: 'lobules', fraction: null });
+  on().onLobules(built(['desikan', 'lobules']));
+  settle().resolve(null);
+  await reading;
+  expect(opened).toHaveBeenCalledOnce();
+  expect(registered).toHaveBeenCalledExactlyOnceWith('lobules');
+  expect(registrationFailed).not.toHaveBeenCalled();
+  expect(store.registrationFailed).toBe(false);
+  expect(store.lobulesStaged).toBe(true);
+});
+
 test('beside the registration the lobules keep a row of their own, and the registration its stage', async () => {
   vi.stubEnv('SCAN_TOOLS', '/scan-tools/');
   const { store, registered, work, on, settle } = setup();

@@ -338,8 +338,8 @@ export function createUserScanStore({
       state = { status: 'idle' };
       if (!files) {
         if (failure) return failure;
-        // Run again, a fit that failed this time gives no atlases: the open scan stands.
-        if (opened && work.fitFailed) return { cause: 'fit' };
+        // A fit that failed registers nothing: run again, the open scan stands without atlases.
+        if (work.fitFailed) return opened ? { cause: 'fit' } : 'built';
         // Nothing follows the open scan: the lobules were its last stage.
         return work.progress.stage === 'lobules' ? 'built' : { cause: 'unexpected' };
       }
