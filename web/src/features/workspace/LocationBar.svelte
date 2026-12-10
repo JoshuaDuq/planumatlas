@@ -216,6 +216,15 @@
     .detail-stepper {
       display: contents;
     }
+    .detail-location:has(:global(.start-route)) {
+      flex-wrap: wrap;
+      height: auto;
+      min-height: var(--tab-height);
+    }
+    .detail-location:has(:global(.start-route)) .detail-path {
+      flex-basis: 0;
+      min-height: var(--tab-height);
+    }
     /* The bar's full height, its glyph on the panel's inset. */
     .detail-location > :global(.detail-search) {
       flex: none;
@@ -246,6 +255,19 @@
       text-wrap: balance;
     }
     @container detail-location (max-width: 13rem) {
+      .detail-location:has(:global(.start-route)) .detail-path {
+        flex-basis: 100%;
+        min-height: var(--control-height);
+      }
+      .detail-stepper > :global(.circuit-stepper:has(.start-route)) {
+        flex: 1;
+        min-width: 0;
+        grid-template-columns: minmax(0, 1fr);
+        margin: 0 0 var(--space-1) var(--panel-inset);
+      }
+      .detail-stepper :global(.start-route) {
+        padding-inline: var(--space-2);
+      }
       /* The selected tab above already names the mode. Keep its back arrow and show the place. */
       .mode-back .detail-back-label,
       .mode-back li + li > .chevron {
