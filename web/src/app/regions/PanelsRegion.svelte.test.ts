@@ -251,8 +251,12 @@ describe('a brain without retinotopy (the MNI template)', () => {
   const asked = () =>
     engine.calls.filter((call) => call.domain === 'visualField' && call.method === 'territories');
 
-  test('where retinotopy is published, the visual-field map asks for its territories', async () => {
+  test('where retinotopy is published, opening the visual-field map asks for its territories', async () => {
     await boot();
+    await userEvent.click(page.getByRole('tab', { name: 'Circuits' }));
+    // The panel and its territories are fetched on the map's first showing, not with the page.
+    expect(asked()).toEqual([]);
+    await userEvent.click(document.querySelector<HTMLElement>('[data-map="visual-field"]')!);
     await expect.poll(() => asked().length).toBeGreaterThan(0);
   });
 
