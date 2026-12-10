@@ -223,10 +223,10 @@
       />
     </div>
 
-    <h4 class="heading">{copy.territory}</h4>
+    <h4 id="visual-field-territory-title" class="heading">{copy.territory}</h4>
     {#if model.territory}
       {@const territory = model.territory}
-      <table class="territory">
+      <table class="territory" aria-labelledby="visual-field-territory-title">
         <thead>
           <tr>
             <td></td>

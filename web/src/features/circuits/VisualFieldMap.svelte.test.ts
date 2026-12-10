@@ -116,6 +116,7 @@ test('the dot handles plain and Shift arrows and leaves browser shortcuts and co
 test('the areas start unnamed; the switch names them and brings their agreement and key', async () => {
   const store = mount();
   const copy = t('en', 'visualField');
+  await expect.element(page.getByRole('table', { name: copy.territory })).toBeVisible();
   const toggle = page.getByRole('switch', { name: copy.nameAreas });
   await expect.element(toggle).toHaveAttribute('aria-checked', 'false');
   await expect.element(page.getByText(copy.areasNote)).toBeVisible();
