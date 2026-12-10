@@ -95,6 +95,7 @@
     emailInvalid = email !== '' && !isEmail(email);
     messageEmpty = message === '';
     if (emailInvalid || messageEmpty) {
+      await tick();
       document.getElementById(messageEmpty ? messageId : emailId)!.focus();
       return;
     }
@@ -149,13 +150,15 @@
       required
       maxlength="10000"
       aria-invalid={messageEmpty}
-      aria-describedby={messageEmpty ? `feedback-message-error-${uid}` : undefined}
+      aria-describedby={messageEmpty
+        ? `feedback-message-error-${uid} feedback-message-note-${uid}`
+        : `feedback-message-note-${uid}`}
       bind:value={draft.message}
       oninput={() => (messageEmpty = false)}></textarea>
     {#if messageEmpty}
       <p id="feedback-message-error-{uid}" class="feedback-error">{copy.feedbackMessageEmpty}</p>
     {/if}
-    <p class="feedback-note">{copy.feedbackNote}</p>
+    <p id="feedback-message-note-{uid}" class="feedback-note">{copy.feedbackNote}</p>
     <label for="feedback-name-{uid}">{copy.feedbackName}</label>
     <!-- The Worker's limits (workers/feedback). -->
     <input

@@ -156,12 +156,12 @@ describe('COLO-09 · a message of spaces alone is refused at its field', () => {
     await send();
     expect(fetch).not.toHaveBeenCalled();
     await expect.element(message).toHaveAttribute('aria-invalid', 'true');
-    expect(described(message.element())).toEqual([en.feedbackMessageEmpty]);
+    expect(described(message.element())).toEqual([en.feedbackMessageEmpty, en.feedbackNote]);
     expect(document.activeElement).toBe(message.element());
     // Editing the field takes the error away.
     await userEvent.type(message, 'Hi');
     await expect.element(message).toHaveAttribute('aria-invalid', 'false');
-    expect(message.element().hasAttribute('aria-describedby')).toBe(false);
+    expect(described(message.element())).toEqual([en.feedbackNote]);
     expect(document.body.textContent).not.toContain(en.feedbackMessageEmpty);
   });
 
@@ -170,7 +170,10 @@ describe('COLO-09 · a message of spaces alone is refused at its field', () => {
     mount('fr');
     await send('fr');
     expect(fetch).not.toHaveBeenCalled();
-    expect(described(field(fr.feedbackMessage).element())).toEqual([fr.feedbackMessageEmpty]);
+    expect(described(field(fr.feedbackMessage).element())).toEqual([
+      fr.feedbackMessageEmpty,
+      fr.feedbackNote,
+    ]);
   });
 
   test('the message is sent trimmed', async () => {
