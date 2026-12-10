@@ -3,6 +3,7 @@
   hemisphere, which is also the map's key, and what the map leaves out. The stage draws it (`syncBodyMap`).
 -->
 <script lang="ts">
+  import './hemisphere-table.css';
   import { t } from '../../lib/core/i18n/index.ts';
   import * as words from '../../lib/core/i18n/areas/bodyMapPanel.ts';
   import { BODY_PART_COLORS } from '../../lib/core/learning/body-map.ts';
@@ -50,7 +51,7 @@
       bind:value={() => model.part, (next: BodyPart | 'all') => model.choose(next)}
     />
 
-    <table class="areas">
+    <table class="hemisphere-table">
       <caption>{copy.table}</caption>
       <thead>
         <tr>
@@ -105,7 +106,7 @@
 <style>
   @layer features {
     .body-map {
-      container: body-map / inline-size;
+      container: hemisphere-panel / inline-size;
       padding: var(--panel-inset);
       font-size: var(--text-ui);
       line-height: var(--lh-prose);
@@ -123,60 +124,10 @@
     .body-map :global(.parts) {
       margin-top: var(--space-4);
     }
-    @container body-map (max-width: 15rem) {
+    @container hemisphere-panel (max-width: 15rem) {
       .body-map :global(.parts) {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-    .areas {
-      margin-top: var(--space-4);
-      border-collapse: collapse;
-      font-variant-numeric: tabular-nums;
-    }
-    .areas caption {
-      padding-bottom: var(--space-1);
-      font-weight: 600;
-      text-align: start;
-    }
-    .areas th,
-    .areas td {
-      padding: var(--space-1) var(--space-4) var(--space-1) 0;
-      text-align: start;
-    }
-    .areas thead th {
-      color: var(--text-secondary);
-      font-size: var(--text-caption);
-      font-weight: 500;
-    }
-    .areas tbody th {
-      font-weight: 400;
-    }
-    /* On a narrow panel each part labels its pair of measurements from above. */
-    @container body-map (max-width: 15rem) {
-      .areas {
-        width: 100%;
-      }
-      .areas tr {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        column-gap: var(--space-2);
-      }
-      .areas th,
-      .areas td {
-        padding-inline-end: 0;
-        overflow-wrap: anywhere;
-      }
-      .areas thead th:first-child {
-        position: absolute;
-        clip-path: inset(50%);
-      }
-      .areas tbody tr {
-        border-top: 1px solid var(--border-subtle);
-      }
-      .areas tbody th {
-        grid-column: 1 / -1;
-        padding-block-end: 0;
       }
     }
     .part {
