@@ -1138,6 +1138,26 @@ describe('legacy cases ported, and the notice', () => {
     await vi.waitFor(() => expect(span()).toBe(bare));
   });
 
+  test('a tall notice scrolls within the open sheet and leaves room for the panel', async () => {
+    const { world } = await mount();
+    handle().focus();
+    await userEvent.keyboard('{Enter}');
+    await rested();
+    world.notice = { kind: 'info', text: 'The display settings were restored. '.repeat(30) };
+    const notice = page.getByRole('button', { name: 'Dismiss' });
+    await expect.element(notice).toBeVisible();
+    const message = notice.element().closest<HTMLElement>('.notice')!;
+    expect(message.scrollHeight).toBeGreaterThan(message.clientHeight);
+    expect(el('navigator').clientHeight).toBeGreaterThan(44);
+    const finger = grip(message);
+    finger.move(24, 30);
+    expect(dragging()).toBe('false');
+    finger.release(24, 60);
+    (notice.element() as HTMLButtonElement).focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.poll(() => message.scrollTop).toBeGreaterThan(0);
+  });
+
   test('only the primary button presses the grip', async () => {
     await mount();
     await rested();

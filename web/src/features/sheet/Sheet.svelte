@@ -309,7 +309,10 @@
   function onPointerDown(event: PointerEvent) {
     // A second finger mid-drag would make the sheet jump to it.
     if (!media.phone || press || !event.isPrimary || event.button !== 0) return;
-    if (!(event.target as Element).closest(GRIP_SELECTOR)) return;
+    const grip = (event.target as Element).closest<HTMLElement>(GRIP_SELECTOR);
+    if (!grip) return;
+    // A tall notice in the open sheet scrolls under the finger.
+    if (grip.matches('.notice') && grip.scrollHeight > grip.clientHeight) return;
     // Caught mid-spring, the sheet stops where it is drawn, and so does the stage that rides it.
     const caught = spring !== 0;
     if (caught) {
@@ -907,6 +910,14 @@
       /* In the grip the notice is on screen at every rest; its ground, not a rule, sets it off. */
       #sheet :global(.notice) {
         border-bottom: 0;
+      }
+      @media (orientation: portrait) {
+        #sheet[data-panel='shown'] :global(.notice) {
+          max-height: max(44px, 25%);
+          overflow-y: auto;
+          overscroll-behavior: contain;
+          touch-action: pan-y pinch-zoom;
+        }
       }
 
       /* The panels inside the sheet scroll under the grip, clear of the home indicator. */
