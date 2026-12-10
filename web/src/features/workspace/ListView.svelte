@@ -311,7 +311,7 @@
       }
     }
 
-    :global(#navigator):has(> :is(.circuits, .deficits):not([hidden])) {
+    :global(#navigator):has(> :is(.functions, .circuits, .deficits):not([hidden])) {
       container: explorer-list / size;
     }
     .diffusion {

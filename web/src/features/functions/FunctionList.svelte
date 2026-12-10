@@ -724,6 +724,14 @@
     .browser {
       overflow-anchor: none;
     }
+    @container explorer-list (max-height: 12rem) {
+      .group-heading {
+        position: static;
+      }
+      .function-row {
+        scroll-margin-block-start: 0;
+      }
+    }
     /* In a shallow comparison panel the search scrolls with the picks, leaving the action in view. */
     @media (max-height: 480px) and (orientation: landscape) {
       .function-picker:has(+ .compare-bar) {
