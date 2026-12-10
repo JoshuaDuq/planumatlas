@@ -108,6 +108,7 @@
   );
 
   const full = $derived(model.picked.length === COMPARE_MAX);
+  const pickedId = $derived(full ? compareId(model.picked) : model.picked[0]);
 
   let input = $state<HTMLInputElement | null>(null);
   let listElement = $state<HTMLElement | null>(null);
@@ -325,10 +326,10 @@
 {#if model.exploring && model.comparing}
   <div class="compare-bar">
     <p class="compare-picked" aria-live="polite">
-      {full
-        ? functionName(model.domains, compareId(model.picked), lang)
-        : copy.comparePrompt(model.picked.length)}
-      {#if full}<span class="compare-limit">{copy.compareFull}</span>{/if}
+      {pickedId ? functionName(model.domains, pickedId, lang) : copy.comparePrompt(0)}
+      {#if pickedId}
+        <span class="compare-hint">{full ? copy.compareFull : copy.comparePrompt(1)}</span>
+      {/if}
     </p>
     <button
       type="button"
@@ -680,7 +681,7 @@
       overflow-wrap: anywhere;
       text-wrap: pretty;
     }
-    .compare-limit {
+    .compare-hint {
       display: block;
       color: var(--text-tertiary);
     }

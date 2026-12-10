@@ -1035,6 +1035,10 @@ describe('compare', () => {
 
     await userEvent.click(first);
     expect(first.getAttribute('aria-checked')).toBe('true');
+    expect(document.querySelector('.compare-picked')!.textContent).toContain('Working memory');
+    expect(document.querySelector('.compare-hint')!.textContent).toBe(
+      'Choose one more function or term',
+    );
     expect(world.session.state.selectedFunction).toBeNull();
     await userEvent.click(second);
     expect(world.explorer.picked).toEqual(pair);
@@ -1042,7 +1046,7 @@ describe('compare', () => {
     expect(document.querySelector('.compare-picked')!.firstChild!.textContent!.trim()).toBe(
       'Working memory · Attention',
     );
-    expect(document.querySelector('.compare-limit')!.textContent).toBe(
+    expect(document.querySelector('.compare-hint')!.textContent).toBe(
       'Compare takes two. Uncheck one to swap it.',
     );
     await expectAxeCleanOnce('dark', 390);
