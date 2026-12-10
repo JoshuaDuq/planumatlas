@@ -100,7 +100,9 @@
     aria-invalid={error === 'unreadable'}
     aria-describedby={error ? `${errorId} ${noteId}` : noteId}
     bind:value={text}
-    oninput={() => (error = null)}
+    oninput={(event) => {
+      if (error !== 'unreadable' || parseCoordinate(event.currentTarget.value)) error = null;
+    }}
   />
   {#if error === 'unreadable'}
     <p id={errorId} class="error" role="alert">{copy.unreadable}</p>

@@ -86,7 +86,11 @@ test('says what it could not read, and does not place it', async () => {
   await userEvent.selectOptions(select, 'spm12');
   expect(field.getAttribute('aria-invalid')).toBe('true');
   expect(alert()).toBe('Enter three numbers, x, y, z, in millimetres.');
+  await userEvent.fill(field, '-42, 22,');
+  expect(field.getAttribute('aria-invalid')).toBe('true');
+  expect(alert()).toBe('Enter three numbers, x, y, z, in millimetres.');
   await userEvent.fill(field, '-42, 22, 6');
+  expect(field.getAttribute('aria-invalid')).toBe('false');
   expect(alert()).toBeNull();
   expect(spy).not.toHaveBeenCalled();
 });
