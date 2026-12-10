@@ -407,13 +407,7 @@
    "axial": "Axial",
    "oblique": "Oblique"
   },
-  "modesShort": {
-   "off": "Full",
-   "sagittal": "Sag",
-   "coronal": "Cor",
-   "axial": "Ax",
-   "oblique": "Obl"
-  },
+  "fullShort": "Full",
   "axes": {
    "off": "Position (mm)",
    "sagittal": "R coordinate (mm): − left / + right",

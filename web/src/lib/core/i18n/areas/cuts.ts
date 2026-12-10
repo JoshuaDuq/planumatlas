@@ -7,14 +7,8 @@ export const en = {
     axial: 'Axial',
     oblique: 'Oblique',
   },
-  // The phone's single-row chooser; the full names stay in title and aria-label.
-  modesShort: {
-    off: 'Full',
-    sagittal: 'Sag',
-    coronal: 'Cor',
-    axial: 'Ax',
-    oblique: 'Obl',
-  },
+  // Full brain in the phone's single-row chooser; its accessible name stays the full one.
+  fullShort: 'Full',
   axes: {
     off: 'Position (mm)',
     sagittal: 'R coordinate (mm): − left / + right',
@@ -81,13 +75,7 @@ export const fr: typeof en = {
     axial: 'Axial',
     oblique: 'Oblique',
   },
-  modesShort: {
-    off: 'Entier',
-    sagittal: 'Sag',
-    coronal: 'Cor',
-    axial: 'Ax',
-    oblique: 'Obl',
-  },
+  fullShort: 'Entier',
   axes: {
     off: 'Position (mm)',
     sagittal: 'Coordonnée D (mm) : − gauche / + droite',

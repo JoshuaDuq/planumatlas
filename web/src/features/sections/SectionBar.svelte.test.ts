@@ -214,22 +214,24 @@ describe('the Section popover', () => {
     expect(position()).not.toBeNull();
   });
 
-  test('CUT-5: on a phone the planes show short names, named by the short word then the full one', async () => {
-    await page.viewport(390, 844);
-    await mount({ phone: true }, { width: 390, height: 700 });
+  test('CUT-5: a narrow phone spells out the cutting planes in a single row', async () => {
+    await page.viewport(320, 740);
+    await mount({ phone: true }, { width: 320, height: 700 });
     await openSection();
-    expect(control('button', 'Sag (Sagittal)').offsetHeight).toBeGreaterThanOrEqual(44);
-    // WCAG 2.5.3: the drawn abbreviation is a word of each accessible name.
+    expect(control('button', 'Full brain').textContent!.trim()).toBe('Full');
     const planes = [...locate('toolbar', 'Cutting plane').element().querySelectorAll('button')];
-    expect(
-      planes.map((plane) => [plane.textContent!.trim(), plane.getAttribute('aria-label')]),
-    ).toEqual([
-      ['Full', 'Full brain'],
-      ['Sag', 'Sag (Sagittal)'],
-      ['Cor', 'Cor (Coronal)'],
-      ['Ax', 'Ax (Axial)'],
-      ['Obl', 'Obl (Oblique)'],
+    expect(planes.map((plane) => plane.textContent!.trim())).toEqual([
+      'Full',
+      'Sagittal',
+      'Coronal',
+      'Axial',
+      'Oblique',
     ]);
+    for (const plane of planes) {
+      expect(plane.offsetHeight).toBeGreaterThanOrEqual(44);
+      expect(plane.offsetWidth).toBeGreaterThanOrEqual(44);
+      expect(plane.scrollWidth).toBeLessThanOrEqual(plane.clientWidth);
+    }
     // One row of five: every plane on the same line.
     expect(new Set(planes.map((plane) => Math.round(plane.getBoundingClientRect().top))).size).toBe(
       1,
