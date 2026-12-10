@@ -260,7 +260,11 @@
       if (!atlas || atlas.clientWidth >= atlas.scrollWidth) return;
     }
     // The chooser still names the tab that set the atlas when only the atlas name fits here.
-    if (atlasSource) summaryNode.dataset.short += ' atlas-source';
+    if (atlasSource) {
+      summaryNode.dataset.short += ' atlas-source';
+      if (atlas && atlas.clientWidth >= atlas.scrollWidth) return;
+    }
+    summaryNode.dataset.short += ' truncate';
   }
 
   // A new summary or language changes the width; so do the window, the font and the room.
@@ -601,11 +605,13 @@
     .data-summary-value {
       min-width: 0;
       overflow: hidden;
-      text-overflow: ellipsis;
       color: var(--text-primary);
       font-weight: 600;
       /* Loading progress counts up inside the value without shaking it. */
       font-variant-numeric: tabular-nums;
+    }
+    .data-summary:global([data-short~='truncate']) .data-summary-value {
+      text-overflow: ellipsis;
     }
     .data-summary:global([data-short~='detail'] [data-part='detail']),
     .data-summary:global([data-short~='colour'] [data-part='colour']),

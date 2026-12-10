@@ -829,6 +829,11 @@ describe('DataBar summary and popover', () => {
     expect(node().dataset.short).toBe('detail colour subject');
     expect(visible()).toEqual(['atlas']);
     expect(whole()).toBe(true);
+    const value = node().querySelector<HTMLElement>('[data-part=atlas] .data-summary-value')!;
+    expect(getComputedStyle(value).textOverflow).toBe('clip');
+    bar().style.maxWidth = '70px';
+    await expect.poll(() => getComputedStyle(value).textOverflow).toBe('ellipsis');
+    expect(whole()).toBe(false);
     expect(el(summary()).getAttribute('aria-label')).toMatch(
       /^Subject Individual, .*Colour Tissue/,
     );
