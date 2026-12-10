@@ -124,6 +124,7 @@
     }).destroy;
   });
   let revealQuery = false;
+  let browseTop = 0;
   let query = $state('');
   export const searchQuery = () => query.trim();
   let busy = $state(false);
@@ -386,11 +387,9 @@
   }
 
   function clearSearch() {
-    revealQuery = false;
-    query = '';
     results.reset();
+    search('');
     searchInput?.focus();
-    say();
   }
 
   function restore() {
@@ -420,10 +419,14 @@
     announce(text.exported);
   }
 
-  /** The field stays pinned while the list scrolls. Bring the first match back into its own scrollport. */
+  /** Show the first match, or restore the unfiltered list to the reader's place. */
   function revealResult() {
     if (!revealQuery || !listBody?.checkVisibility()) return;
     revealQuery = false;
+    if (!query.trim()) {
+      listBody.scrollTop = browseTop;
+      return;
+    }
     const first = listBody.querySelector(
       '.group:not([hidden]) .bundle:not([hidden]), .empty-title',
     );
@@ -438,8 +441,9 @@
 
   /** Filters by words from this field or another tab. A hidden list reveals the result when it opens. */
   export function search(words: string) {
+    if (!query.trim()) browseTop = listBody?.scrollTop ?? 0;
     query = words;
-    revealQuery = Boolean(words.trim());
+    revealQuery = true;
     say();
     void tick().then(revealResult);
   }

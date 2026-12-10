@@ -527,6 +527,18 @@ describe('a link’s bundles', () => {
 });
 
 describe('the search', () => {
+  test('clearing a tract search restores the place where browsing left off', async () => {
+    await ready();
+    await stage(390, 550);
+    const body = document.querySelector<HTMLElement>('.tracts .body')!;
+    body.scrollTop = 180;
+    expect(body.scrollTop).toBe(180);
+    await search().fill('cingul');
+    expect(body.scrollTop).toBeLessThan(180);
+    await page.getByRole('button', { name: 'Clear search' }).click();
+    await expect.poll(() => body.scrollTop).toBe(180);
+  });
+
   test('filters on the tract name and any member name, without needing Enter', async () => {
     await ready();
     await search().fill('cingul');
