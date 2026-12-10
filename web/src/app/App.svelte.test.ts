@@ -80,9 +80,11 @@ describe('landmarks', () => {
     const message = page.getByRole('textbox', { name: 'Your feedback' });
     await feedback.click();
     await message.fill('Draft from the footer');
-    await userEvent.keyboard('{Escape}');
     await page.viewport(390, 844);
     try {
+      await expect
+        .poll(() => target.querySelector('footer [aria-expanded]')?.getAttribute('aria-expanded'))
+        .toBe('false');
       await page.getByRole('button', { name: 'More settings' }).click();
       await feedback.click();
       await expect.element(message).toHaveValue('Draft from the footer');

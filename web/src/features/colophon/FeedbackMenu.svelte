@@ -3,7 +3,9 @@
   the status bar and offer the same form from the ⋯ menu as a dialog (FeedbackDialog).
 -->
 <script lang="ts">
+  import { MediaQuery } from 'svelte/reactivity';
   import { t } from '../../lib/core/i18n/index.ts';
+  import { PHONE_QUERY } from '../../lib/types/index.ts';
   import type { Language } from '../../lib/types/index.ts';
   import Popover from '../../lib/ui/Popover.svelte';
   import FeedbackForm, { getFeedbackDraft } from './FeedbackForm.svelte';
@@ -11,10 +13,13 @@
   let { lang }: { lang: Language } = $props();
 
   let open = $state(false);
+  const phone = new MediaQuery(PHONE_QUERY);
   const draft = getFeedbackDraft();
 
   $effect(() => {
-    if (open) draft.reopen();
+    if (!open) return;
+    if (phone.current) open = false;
+    else draft.reopen();
   });
 </script>
 
