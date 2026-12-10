@@ -500,7 +500,7 @@
       display: flex;
       flex-direction: column;
       width: max-content;
-      min-width: 12rem;
+      min-width: min(12rem, 100vw - var(--space-6));
     }
     .menu-item {
       display: flex;
@@ -515,7 +515,8 @@
       font: inherit;
       font-size: var(--text-ui);
       text-align: left;
-      white-space: nowrap;
+      white-space: normal;
+      overflow-wrap: anywhere;
       cursor: pointer;
     }
     .menu-item:not(:last-child) {
