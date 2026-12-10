@@ -3,9 +3,14 @@ import { afterAll, afterEach, beforeAll, test, vi } from 'vitest';
 import {
   Box3,
   BoxGeometry,
+  BufferAttribute,
+  BufferGeometry,
   DoubleSide,
+  InterleavedBuffer,
+  InterleavedBufferAttribute,
   Matrix4,
   Mesh,
+  MeshBasicMaterial,
   Ray,
   Raycaster,
   TorusGeometry,
@@ -390,6 +395,56 @@ test('the brain’s left–right axis is the scan’s x turned as the head lay, 
   assert.ok(Math.abs(degrees(Math.atan2(-axis.y, axis.x)) - 2.61) < 0.05, 'roll');
   assert.ok(Math.abs(degrees(Math.atan2(axis.z, axis.x)) - 1.87) < 0.05, 'yaw');
   close(new Vector3(1, 0, 0).applyQuaternion(model.anatomicalFrame), axis, 'the frame', 1e-12);
+});
+
+test('the axis is the same to the last bit however a mesh holds its vertices', () => {
+  // Awkward numbers, so a sum taken in another order or width would differ.
+  let seed = 12345;
+  const next = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const vertices = (count: number, around: number) =>
+    Float32Array.from({ length: count * 3 }, (_, index) =>
+      index % 3 === 0 ? around + 70 * (next() - 0.5) : 180 * (next() - 0.5),
+    );
+  const sides = { left: [vertices(4001, -33), vertices(977, -41)], right: [vertices(5003, 35)] };
+  /** The same numbers as a plain attribute, as a wider one, and interleaved with another. */
+  const layouts: Record<string, (positions: Float32Array) => BufferGeometry['attributes'][string]> =
+    {
+      plain: (positions) => new BufferAttribute(positions, 3),
+      wide: (positions) =>
+        new BufferAttribute(
+          Float32Array.from({ length: (positions.length / 3) * 4 }, (_, index) =>
+            index % 4 === 3 ? 1e9 : positions[(index >> 2) * 3 + (index % 4)]!,
+          ),
+          4,
+        ),
+      double: (positions) => new BufferAttribute(Float64Array.from(positions), 3),
+      interleaved: (positions) =>
+        new InterleavedBufferAttribute(
+          new InterleavedBuffer(
+            Float32Array.from({ length: positions.length * 2 }, (_, index) =>
+              index % 6 < 3 ? -7 : positions[Math.floor(index / 6) * 3 + (index % 6) - 3]!,
+            ),
+            6,
+          ),
+          3,
+          3,
+        ),
+    };
+  const axisOf = (layout: keyof typeof layouts) => {
+    const mesh = (positions: Float32Array, index: number) => {
+      const geometry = new BufferGeometry().setAttribute('position', layouts[layout]!(positions));
+      const made = new Mesh(geometry, new MeshBasicMaterial());
+      made.position.set(index, -2 * index, 0.5);
+      made.rotation.set(0.1 * index, 0.2, -0.3);
+      return made;
+    };
+    return leftRightAxis(sides.left.map(mesh), sides.right.map(mesh)).toArray();
+  };
+  const plain = axisOf('plain');
+  assert.ok(plain[0]! > 0.9, 'toward the right');
+  for (const layout of ['wide', 'double', 'interleaved']) {
+    assert.deepEqual(axisOf(layout), plain, layout);
+  }
 });
 
 test('each hemisphere slides whole along the brain’s own axis, only far enough to clear the internal anatomy', () => {

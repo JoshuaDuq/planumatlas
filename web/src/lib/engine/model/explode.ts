@@ -1,4 +1,4 @@
-import { Box3, DoubleSide, Matrix4, Ray, Vector3 } from 'three';
+import { Box3, BufferAttribute, DoubleSide, Matrix4, Ray, Vector3 } from 'three';
 import type { IUniform, Material, Mesh, Object3D } from 'three';
 import type { MeshBVH } from 'three-mesh-bvh';
 
@@ -248,10 +248,26 @@ export function leftRightAxis(left: readonly Mesh[], right: readonly Mesh[]): Ve
     for (const mesh of meshes) {
       const position = mesh.geometry.getAttribute('position');
       const mean = new Vector3();
-      for (let i = 0; i < position.count; i++) {
-        mean.x += position.getX(i);
-        mean.y += position.getY(i);
-        mean.z += position.getZ(i);
+      if (position instanceof BufferAttribute && position.array instanceof Float32Array) {
+        // The numbers its accessors would hand back, in their order, read where they lie: three
+        // calls a vertex over the whole cortex were twenty milliseconds of the first cortex frame.
+        const { array, itemSize } = position;
+        const end = position.count * itemSize;
+        let x = 0;
+        let y = 0;
+        let z = 0;
+        for (let at = 0; at < end; at += itemSize) {
+          x += array[at]!;
+          y += array[at + 1]!;
+          z += array[at + 2]!;
+        }
+        mean.set(x, y, z);
+      } else {
+        for (let i = 0; i < position.count; i++) {
+          mean.x += position.getX(i);
+          mean.y += position.getY(i);
+          mean.z += position.getZ(i);
+        }
       }
       mean.divideScalar(position.count).applyMatrix4(anatomicalMatrixWorld(mesh, matrix));
       sum.addScaledVector(mean, position.count);
