@@ -93,6 +93,10 @@
       line-height: var(--lh-prose);
       overflow-wrap: anywhere;
     }
+    /* The Landmarks heading below the route supplies its own section spacing. */
+    .circuit-content:has(.circuit-route) {
+      padding-bottom: 0;
+    }
     /* The landmark's own commands follow its prose at the section gap. */
     [data-landmark-selected='true'] > .circuit-content {
       padding-bottom: var(--space-2);
