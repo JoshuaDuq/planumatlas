@@ -48,7 +48,7 @@ export function createBodyMapExplorer({ view, excursions, store, record }: BodyM
       if (!open) return;
       if (!title) throw new Error('The body map is not mounted.');
       scrollToTop(title);
-      title.focus({ preventScroll: true });
+      title.focus();
     },
 
     attachTitle(element: HTMLElement) {

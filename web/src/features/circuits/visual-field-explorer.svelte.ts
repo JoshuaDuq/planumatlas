@@ -113,7 +113,7 @@ export function createVisualFieldExplorer(deps: VisualFieldExplorerDeps) {
       if (!open) return;
       if (!title) throw new Error('The visual field map is not mounted.');
       scrollToTop(title);
-      title.focus({ preventScroll: true });
+      title.focus();
     },
 
     attachTitle(element: HTMLElement) {
