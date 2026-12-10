@@ -2,7 +2,7 @@
   The Functions tab's list (viewer/ui/panels/functions.js:384-390, 405-456, index.html:258-277,301-304):
   the search field, the functions under their groups, the Neurosynth terms a search finds, the
   bridges to the other tabs that find the same words (U1) and the list's scope. A list of buttons, not a listbox:
-  each row opens a profile, and every row is a Tab stop. In compare mode each row is a
+  each row opens a profile, and every available row is a Tab stop. In compare mode each row is a
   checkbox instead, and a bar under the list opens the comparison of the two picked. The field's
   Down and Enter and the rows' Up and Down are `listNav`, which leaves every other key alone.
   - the field has a visible label (WCAG 3.3.2, deviations/x1-search-label.md);
@@ -348,6 +348,7 @@
   <!-- A function listed twice (under the region and in its group) is current only in its group. -->
   {@const current = own && !model.comparing && item.id === model.selected}
   {@const checked = model.comparing && model.picked.includes(item.id)}
+  {@const unavailable = model.comparing && full && !checked}
   <button
     type="button"
     class="function-row"
@@ -355,7 +356,8 @@
     data-function={item.id}
     role={model.comparing ? 'checkbox' : undefined}
     aria-checked={model.comparing ? checked : undefined}
-    aria-disabled={model.comparing && full && !checked ? 'true' : undefined}
+    aria-disabled={unavailable ? 'true' : undefined}
+    tabindex={unavailable ? -1 : undefined}
     aria-current={current ? 'true' : undefined}
     data-selected={String(current)}
     onclick={() => (model.comparing ? model.togglePick(item.id) : model.openFunction(item.id))}
