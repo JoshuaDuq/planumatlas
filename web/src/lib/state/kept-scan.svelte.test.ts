@@ -1,5 +1,10 @@
 import { afterEach, expect, test } from 'vitest';
-import { localAnatomy, localFile, stageLocalFiles } from '../core/assets/local-anatomy.ts';
+import {
+  completeLocalFiles,
+  localAnatomy,
+  localFile,
+  stageLocalFiles,
+} from '../core/assets/local-anatomy.ts';
 import { ScanError } from '../core/user-scan/scan-error.ts';
 import { forgetScan, keepScan, openKeptScan, SCAN_FORMAT } from './kept-files.ts';
 import { keepsOpenScan, keptScan, serveScan } from './kept-scan.ts';
@@ -91,6 +96,21 @@ test('keeps the registered build once it is staged, and none of an earlier scanâ
   await openKeptScan(true, kept);
   expect(served('cortex-desikan.glb')).toBe('registered');
   expect(served('cortex-julich.glb')).toBeUndefined();
+});
+
+test('keeps a folder once it is measured, with the files its measures give', async () => {
+  const kept = storage();
+  serveScan(built('bert', { 'cortex-desikan.glb': 'drawn' }), false);
+  const keeping = keepScan(kept);
+  completeLocalFiles(new Map([['statistics.json', bytes('measured')]]));
+  expect(Object.keys((await keeping).files!).sort()).toEqual([
+    'cortex-desikan.glb',
+    'manifest.json',
+    'statistics.json',
+  ]);
+  serveScan(built('other.nii.gz'));
+  await openKeptScan(true, kept);
+  expect(served('statistics.json')).toBe('measured');
 });
 
 test('a scan kept from another tab takes the place: this pageâ€™s scan is no longer the kept one', async () => {

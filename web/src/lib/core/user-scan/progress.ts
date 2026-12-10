@@ -9,6 +9,7 @@ const SECONDS: Record<ScanStage, number> = {
   registering: 260,
   building: 4,
   lobules: 8,
+  measuring: 3,
 };
 
 /**
@@ -28,8 +29,11 @@ export function scanStages(webGpu: boolean, licensed: boolean, registers: boolea
   ];
 }
 
-/** A FreeSurfer subject's folder is read and built: nothing is segmented, fitted or registered. */
-export const SUBJECT_STAGES: readonly ScanStage[] = ['reading', 'building'];
+/**
+ * A FreeSurfer subject's folder is read and built, then measured once open: nothing is segmented,
+ * fitted or registered.
+ */
+export const SUBJECT_STAGES: readonly ScanStage[] = ['reading', 'building', 'measuring'];
 
 /**
  * How much of a step that reports nothing until it ends is counted, `ratio` being the time it has run

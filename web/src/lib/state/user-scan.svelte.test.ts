@@ -1,5 +1,10 @@
 import { afterEach, expect, onTestFinished, test, vi } from 'vitest';
-import { adoptStagedFiles, localAnatomy, localFile } from '../core/assets/local-anatomy.ts';
+import {
+  adoptStagedFiles,
+  localAnatomy,
+  localFile,
+  measuredLocalFile,
+} from '../core/assets/local-anatomy.ts';
 import type { ScanListener } from '../core/user-scan/open.ts';
 import { ScanError, type RegistrationFailure } from '../core/user-scan/scan-error.ts';
 import { STATISTICS_FILE } from '../core/user-scan/statistics.ts';
@@ -70,8 +75,10 @@ function setup({
   const registered = vi.fn();
   // The app open shows the scan, so it says a failed registration itself.
   const registrationFailed = vi.fn(() => true);
+  const measured = vi.fn();
+  const subjectOpens: boolean[] = [];
   const store = createUserScanStore({
-    follower: { open: opened, showAtlases: shown, registered, registrationFailed },
+    follower: { open: opened, showAtlases: shown, registered, registrationFailed, measured },
     check,
     storage: storage as unknown as Storage,
     ...(keeper && { keeper }),
@@ -81,8 +88,9 @@ function setup({
       opens.push(opening);
       return waits(on, aborts);
     },
-    buildSubject: (subject, on, aborts) => {
+    buildSubject: (subject, on, aborts, opening) => {
       builtSubjects.push(subject);
+      subjectOpens.push(opening);
       return waits(on, aborts) as Promise<Map<string, ArrayBuffer>>;
     },
   });
@@ -93,6 +101,8 @@ function setup({
     shown,
     registered,
     registrationFailed,
+    measured,
+    subjectOpens,
     work,
     kept: storage.store,
     ranUnder: () => ranUnder,
@@ -232,6 +242,7 @@ test('a registered scan opens as its registration begins; its atlases wait for t
     showAtlases: shown,
     registered,
     registrationFailed: vi.fn(() => true),
+    measured: vi.fn(),
   });
   expect(servedAtlases()).toEqual(['desikan', 'destrieux']);
   expect(store.atlasesStaged).toBe(false);
@@ -240,10 +251,18 @@ test('a registered scan opens as its registration begins; its atlases wait for t
 test('the lobules follow the open scan: staged for the app’s next opening, and kept with it', async () => {
   vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'performance'] });
   const { keeper, calls } = fakeKeeper();
-  const { store, opened, shown, registered, registrationFailed, work, on, settle, opens } = setup({
-    licence: null,
-    keeper,
-  });
+  const {
+    store,
+    opened,
+    shown,
+    registered,
+    registrationFailed,
+    measured,
+    work,
+    on,
+    settle,
+    opens,
+  } = setup({ licence: null, keeper });
   const reading = store.read(file());
   // Without the registration's tools the scan still opens, so its lobules are labelled.
   expect(opens).toEqual([true]);
@@ -275,7 +294,7 @@ test('the lobules follow the open scan: staged for the app’s next opening, and
   store.showAtlases();
   expect(shown).toHaveBeenCalledOnce();
   adoptStagedFiles();
-  store.follow({ open: opened, showAtlases: shown, registered, registrationFailed });
+  store.follow({ open: opened, showAtlases: shown, registered, registrationFailed, measured });
   expect(servedAtlases()).toEqual(['desikan', 'lobules']);
   expect(store.lobulesStaged).toBe(false);
 });
@@ -391,7 +410,13 @@ test('a registration that fails before the app shows the scan is said once, by t
   expect(registrationFailed).toHaveBeenCalledOnce();
 
   const says = vi.fn(() => true);
-  const next = { open: opened, showAtlases: shown, registered, registrationFailed: says };
+  const next = {
+    open: opened,
+    showAtlases: shown,
+    registered,
+    registrationFailed: says,
+    measured: vi.fn(),
+  };
   store.follow(next);
   expect(says).toHaveBeenCalledExactlyOnceWith({ cause: 'unexpected' });
   store.follow(next);
@@ -582,7 +607,8 @@ test('a batch runs each scan without the registration, one at a time, opens none
   // Where the registration's tools are served.
   vi.stubEnv('SCAN_TOOLS', '/scan-tools/');
   onTestFinished(() => void vi.unstubAllEnvs());
-  const { store, opened, settle, ranOn, ranUnder, opens, builtSubjects, signal } = setup();
+  const { store, opened, settle, ranOn, ranUnder, opens, builtSubjects, subjectOpens, signal } =
+    setup();
   const subject: Subject = { name: 'bert', files: new Map() };
   const bytes = (value: object) => new TextEncoder().encode(JSON.stringify(value)).buffer;
   const sheet = (name: string) =>
@@ -617,6 +643,7 @@ test('a batch runs each scan without the registration, one at a time, opens none
   await measuring;
   expect(signal().aborted).toBe(true);
   expect(opens).toEqual([false]);
+  expect(subjectOpens).toEqual([false]);
   expect(store.state).toEqual({ status: 'idle' });
   expect(store.batch!.running).toBe(false);
   expect(store.batch!.scans.map(({ status }) => status)).toEqual([
@@ -690,38 +717,69 @@ test('without a FreeSurfer licence, the scan is built without one and runs no Fr
   await reading;
 });
 
-test('a FreeSurfer subject’s folder is read and built, with no licence and no other stage', async () => {
+test('a FreeSurfer subject’s folder opens once built, its measures completing its files in place', async () => {
   const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-  const { store, opened, work, on, settle, ranUnder, builtSubjects } = setup({ licence: null });
+  const { store, opened, measured, work, on, settle, ranUnder, builtSubjects, subjectOpens } =
+    setup({ licence: null });
   const subject: Subject = { name: 'bert', files: new Map([['surf/lh.white', file('lh.white')]]) };
   const reading = store.readSubject(subject);
   expect(builtSubjects).toEqual([subject]);
+  expect(subjectOpens).toEqual([true]);
   // The scan's own build is not started.
   expect(ranUnder()).toBeUndefined();
   expect(work()).toMatchObject({
     status: 'working',
     name: 'bert',
     subject: true,
-    stages: ['reading', 'building'],
+    stages: ['reading', 'building', 'measuring'],
     progress: { stage: 'reading' },
   });
   // A second one waits, as a second file does.
   await expect(store.readSubject(subject)).rejects.toThrow('already being segmented');
   on().onProgress({ stage: 'building', fraction: null });
   expect(Object.keys(work().took)).toEqual(['reading']);
-  settle().resolve(built(['desikan', 'destrieux']));
-  await reading;
-  expect(store.state).toEqual({ status: 'idle' });
+  on().onOpen(built(['desikan', 'destrieux']));
   expect(opened).toHaveBeenCalledOnce();
   expect(servedAtlases()).toEqual(['desikan', 'destrieux']);
+  expect(store.measuring).toBe(true);
+  on().onProgress({ stage: 'measuring', fraction: null });
+  // What the measures give is waited for, and nothing else of the scan is.
+  const url = new URL(`models/your-scan/${STATISTICS_FILE}`, location.href);
+  const statistics = measuredLocalFile(url)!;
+  expect(
+    measuredLocalFile(new URL('models/your-scan/manifest.json', location.href)),
+  ).toBeUndefined();
+  const sheet = new TextEncoder().encode('{}').buffer;
+  settle().resolve(new Map([[STATISTICS_FILE, sheet]]));
+  await reading;
+  expect(await statistics).toBe(sheet);
+  expect(localFile(url)).toBe(sheet);
+  expect(measured).toHaveBeenCalledOnce();
+  expect(store.measuring).toBe(false);
+  expect(store.state).toEqual({ status: 'idle' });
+  expect(opened).toHaveBeenCalledOnce();
+
+  // A folder whose measures fail stays open without them; what waits on them is told.
+  const failing = store.readSubject(subject);
+  on().onOpen(built(['desikan']));
+  const waiting = measuredLocalFile(url)!;
+  const reason = new Error('The ribbon labels do not cut the parcels drawn');
+  settle().reject(reason);
+  await failing;
+  await expect(waiting).rejects.toBe(reason);
+  expect(error).toHaveBeenCalledWith(reason);
+  expect(store.measuring).toBe(false);
+  expect(store.state).toEqual({ status: 'idle' });
+  expect(measured).toHaveBeenCalledOnce();
+  expect(servedAtlases()).toEqual(['desikan']);
 
   // A folder that lacks a file fails as a scan does, with the file named.
   const again = store.readSubject(subject);
-  const reason = new ScanError('subjectFile', { file: 'surf/rh.sphere.reg' });
-  settle().reject(reason);
+  const missing = new ScanError('subjectFile', { file: 'surf/rh.sphere.reg' });
+  settle().reject(missing);
   await again;
-  expect(store.state).toEqual({ status: 'error', error: reason, name: 'bert' });
-  expect(opened).toHaveBeenCalledOnce();
+  expect(store.state).toEqual({ status: 'error', error: missing, name: 'bert' });
+  expect(opened).toHaveBeenCalledTimes(2);
   error.mockRestore();
 });
 

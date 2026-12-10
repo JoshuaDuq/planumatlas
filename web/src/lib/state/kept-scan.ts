@@ -36,12 +36,16 @@ export function describe(files: ReadonlyMap<string, ArrayBuffer>) {
   return { anatomy: { id, display_name, label, individual }, name: scan_statistics?.input_file };
 }
 
-/** Serves a scan's built files as this page's anatomy: one just built, not the kept one. */
-export function serveScan(files: ReadonlyMap<string, ArrayBuffer>): void {
+/**
+ * Serves a scan's built files as this page's anatomy: one just built, not the kept one; files still
+ * to be `measured` follow (local-anatomy.ts `completeLocalFiles`).
+ */
+export function serveScan(files: ReadonlyMap<string, ArrayBuffer>, measured = true): void {
   serveLocalAnatomy(
     describe(files).anatomy,
     new URL(`${ASSET_BASE}models/${SCAN_ANATOMY}/`, globalThis.location.href),
     files,
+    measured,
   );
   openKept = null;
 }

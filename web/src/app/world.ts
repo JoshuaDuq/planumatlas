@@ -43,7 +43,12 @@ import { createRegionThicknessStore } from '../lib/state/cortical-thickness.svel
 import { createNetworks17Store } from '../lib/state/networks-17.svelte.ts';
 import { createUserMapStore } from '../lib/state/user-map.svelte.ts';
 import { pageUserScan } from '../lib/state/user-scan.svelte.ts';
-import { localAnatomy, SCAN_ANATOMY } from '../lib/core/assets/local-anatomy.ts';
+import {
+  localAnatomy,
+  localFiles,
+  measuringLocalFiles,
+  SCAN_ANATOMY,
+} from '../lib/core/assets/local-anatomy.ts';
 import { createHighlights, showOverLift } from '../lib/state/highlights.svelte.ts';
 import { highlightStatus } from '../lib/core/state/paint.ts';
 import { createLink } from '../lib/state/link.svelte.ts';
@@ -126,6 +131,16 @@ export async function composeWorld(
   if (!complete) await loadTemplateCopy(model.manifest.anatomy.id);
   const clinical = await loadClinicalCatalog(model.manifest, domains.units, complete);
   const circuits = await loadCircuitCatalog(model.manifest, clinical, complete);
+  // A folder opens before it is measured: the MNI152 space, or why its warp was refused, completes
+  // the coordinate spaces in place, which the Coordinate and Overlay tools read as they open.
+  const measured = () => {
+    if (model.manifest.anatomy.id !== SCAN_ANATOMY || measuringLocalFiles()) return;
+    const { coordinate_spaces: whole } = JSON.parse(
+      new TextDecoder().decode(localFiles()!.get('manifest.json')),
+    ) as Pick<typeof model.manifest, 'coordinate_spaces'>;
+    if (whole) Object.assign(model.manifest.coordinate_spaces!, whole);
+  };
+  measured();
   // Each space's field is published beside the manifest the engine opened (boot.ts).
   const spaces = model.manifest.coordinate_spaces;
   const coordinates = spaces
@@ -397,6 +412,7 @@ export async function composeWorld(
         );
         return true;
       },
+      measured,
     });
     return {
       ...context,

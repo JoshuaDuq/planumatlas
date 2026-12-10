@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { buildAnatomy, fittedCortex, GRID, limitJunctions } from './anatomy.ts';
+import {
+  buildAnatomy,
+  fittedCortex,
+  GRID,
+  limitJunctions,
+  surfaceMeasures,
+  type ScanAnatomy,
+} from './anatomy.ts';
+import { SURFACE_COLUMNS } from './curvature.ts';
+import type { TopoFitSurfaces } from './topofit/surfaces.ts';
 
 describe('limitJunctions', () => {
   // Six triangles fanned around vertex 0, rim vertices 1–6.
@@ -119,19 +128,6 @@ describe('fittedCortex', () => {
     expect([...fittedCortex(codes, t1, surfaces, 'right').thickness!]).toEqual([0, 0, 4, 0]);
   });
 
-  it('measures the white surface’s curvature on a subject’s own surfaces, its areas alone on TopoFit’s', () => {
-    // A scan gives no curvature column (SCAN_SURFACE_COLUMNS); a subject's surfaces carry FreeSurfer's thickness.
-    expect(Object.keys(fittedCortex(codes, t1, surfaces, 'left').whiteMeasures!)).toEqual(['area']);
-    const own = { ...surfaces, thickness: new Float32Array(4).fill(2) };
-    expect(Object.keys(fittedCortex(codes, t1, own, 'left').whiteMeasures!).sort()).toEqual([
-      'area',
-      'gaussian',
-      'k1',
-      'k2',
-      'mean',
-    ]);
-  });
-
   it('places surface RAS in world metres: x right, y superior, z posterior', () => {
     const { pial, white } = fittedCortex(codes, t1, surfaces, 'left');
     // Vertex 0's pial point is surface RAS (24, -28, 28).
@@ -142,5 +138,37 @@ describe('fittedCortex', () => {
     ]);
     expect(pial.index).toBe(surfaces.faces);
     expect(white.positions.length).toBe(pial.positions.length);
+  });
+});
+
+describe('surfaceMeasures', () => {
+  // A white surface of 1 mm²: two triangles over a unit square.
+  const square = {
+    white: Float32Array.of(0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0),
+    pial: Float32Array.of(0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1),
+    faces: Uint32Array.of(0, 1, 2, 0, 2, 3),
+  };
+  const surfaces = { lh: square, rh: square } as unknown as TopoFitSurfaces;
+  const anatomy = {
+    atlases: [
+      {
+        meshes: [
+          {
+            region: { id: 'a', hemisphere: 'left' },
+            thickness: { vertices: Uint32Array.of(0, 1, 2, 3) },
+          },
+          { region: { id: 'b', hemisphere: 'right' }, thickness: { vertices: null } },
+          { region: { id: 'c', hemisphere: 'right' } },
+        ],
+      },
+    ],
+  } as unknown as ScanAnatomy;
+
+  it('gives every column of aparc.stats on a subject’s own surfaces, of a scan its area alone', () => {
+    const subject = surfaceMeasures(anatomy, surfaces, true);
+    expect(Object.keys(subject)).toEqual(['a']);
+    expect(Object.keys(subject['a']!)).toEqual(Object.keys(SURFACE_COLUMNS));
+    expect(subject['a']).toMatchObject({ NumVert: 4, SurfArea: 1 });
+    expect(surfaceMeasures(anatomy, surfaces, false)).toEqual({ a: { SurfArea: 1 } });
   });
 });

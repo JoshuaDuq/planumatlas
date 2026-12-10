@@ -198,9 +198,12 @@ export function createLinks({
       ...(model.manifest.language_network ? ['language-network'] : []),
     ]),
     spinalCord: publishesSpinalCord(model.manifest),
-    coordinateSpaces: new Set(
-      coordinates ? [...coordinates.metadata.spaces.map(({ id }) => id), UNSTATED] : [],
-    ),
+    // Read as a link is checked: a folder's measures add its MNI152 space after it opens.
+    coordinateSpaces: {
+      has: (id: string) =>
+        coordinates !== null &&
+        (id === UNSTATED || coordinates.metadata.spaces.some((space) => space.id === id)),
+    },
     tracts: new Set(tractBundles.map(({ id }) => id)),
     lesionBundles: (sphere) => engine.lesion.tractBundles(sphere),
   };

@@ -1,4 +1,9 @@
-import { stageLocalFiles } from '../core/assets/local-anatomy.ts';
+import {
+  completeLocalFiles,
+  failLocalFiles,
+  measuringLocalFiles,
+  stageLocalFiles,
+} from '../core/assets/local-anatomy.ts';
 import type { BatchScan, BatchState } from '../core/user-scan/batch.ts';
 import type { LobuleRefusal } from '../core/user-scan/cerebnet/lobules.ts';
 import type { ScanListener } from '../core/user-scan/open.ts';
@@ -44,7 +49,7 @@ export interface ScanWork {
   licensed: boolean;
   /** A FreeSurfer subject's folder, read as it is: no licence or WebGPU bears on it. */
   subject: boolean;
-  /** The scan is open as the subject while its cortex is still registered to fsaverage. */
+  /** The scan is open as the subject while its cortex is still registered, or a folder measured. */
   opened: boolean;
   /**
    * The cerebellar lobules, which run once the scan is open: when they began, then how long they
@@ -70,6 +75,8 @@ export interface ScanFollower {
    * where this app shows another subject and said nothing: the app that next follows the scan is told.
    */
   registrationFailed: (failure: RegistrationFailure) => boolean;
+  /** The open folder's measures are among its files, its manifest whole (local-anatomy.ts). */
+  measured: () => void;
 }
 
 /**
@@ -102,16 +109,20 @@ const buildInBrowser: BuildScan = async (file, licence, listener, signal, opens)
   return buildScan(file, await scanCompanions(), licence, listener, signal, opens);
 };
 
-/** Builds the files of the anatomy of a FreeSurfer subject from its folder's own files. */
+/**
+ * Builds the files of the anatomy of a FreeSurfer subject from its folder's own files. One that
+ * `opens` gives `onOpen` its first files and returns those its measures give (open.ts `buildSubject`).
+ */
 export type BuildSubject = (
   subject: Subject,
   listener: ScanListener,
   signal: AbortSignal,
+  opens: boolean,
 ) => Promise<Map<string, ArrayBuffer>>;
 
-const buildSubjectInBrowser: BuildSubject = async (subject, listener, signal) => {
+const buildSubjectInBrowser: BuildSubject = async (subject, listener, signal, opens) => {
   const { buildSubject, scanCompanions } = await loadPipeline();
-  return buildSubject(subject, await scanCompanions(), listener, signal);
+  return buildSubject(subject, await scanCompanions(), listener, signal, opens);
 };
 
 /** Whether FreeSurfer's own check accepts the text of a license.txt. */
@@ -260,7 +271,8 @@ export function createUserScanStore({
     globalThis.addEventListener('beforeunload', asks);
     report();
     const serve = (files: Map<string, ArrayBuffer>) => {
-      serveScan(files);
+      // A folder's measures follow its first view.
+      serveScan(files, !subject);
       keepsOpen = false;
       keeping = null;
     };
@@ -333,9 +345,15 @@ export function createUserScanStore({
         },
         signal,
       );
+      // A folder is measured once it reads so: its consumers then find what they wait for.
+      if (subject) {
+        completeLocalFiles(files!);
+        follower.measured();
+      }
       // The clock stops with the scan: a later tick would say it is still being processed.
       clearInterval(ticking);
       state = { status: 'idle' };
+      if (subject) return 'built';
       if (!files) {
         if (failure) return failure;
         // A fit that failed registers nothing: run again, the open scan stands without atlases.
@@ -359,6 +377,12 @@ export function createUserScanStore({
       return 'built';
     } catch (error) {
       state = { status: 'idle' };
+      // A folder that opened stays open without its measures; what waits on them is given the error.
+      if (subject && measuringLocalFiles()) {
+        failLocalFiles(error);
+        console.error(error);
+        return { cause: 'unexpected' };
+      }
       // An open scan stays open, without the atlases its registration would have given.
       if (signal.aborted) return work.opened ? { cause: 'cancelled' } : 'stopped';
       if (work.opened && isScanError(error) && error.code === 'worker') {
@@ -411,6 +435,10 @@ export function createUserScanStore({
     /** Why the open scan has no lobules, or null. */
     get lobulesRefused() {
       return lobulesRefused;
+    },
+    /** The open folder is being measured: its statistics, MNI152 space and ribbon labels follow. */
+    get measuring() {
+      return state.status === 'working' && state.subject && state.opened;
     },
     /** The app opened again: it follows the scan from here, and has adopted any staged build. */
     follow(next: ScanFollower) {
@@ -490,7 +518,7 @@ export function createUserScanStore({
         subject.name,
         { licensed: licence !== null, subject: true, opened: false },
         () => SUBJECT_STAGES,
-        (listener, signal) => buildSubject(subject, listener, signal),
+        (listener, signal) => buildSubject(subject, listener, signal, true),
       );
     },
     /** Several scans measured into one table, while they run and once they have. */
@@ -512,7 +540,7 @@ export function createUserScanStore({
           scans,
           {
             scan: (file, listener, aborts) => build(file, held, listener, aborts, false),
-            subject: buildSubject,
+            subject: (subject, listener, aborts) => buildSubject(subject, listener, aborts, false),
           },
           held !== null,
           (next) => {

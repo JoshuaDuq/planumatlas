@@ -894,7 +894,7 @@ describe('Scan dialog', () => {
     expect(read).toEqual([]);
   });
 
-  test('a subject being read names its two steps and whose labels the planes show, with no word on a licence', async () => {
+  test('a subject being read names its three steps and whose labels the planes show, with no word on a licence', async () => {
     const { scan } = store({ status: 'idle' }, 'none');
     render(Fixture, { lang: 'en', scan });
     await open();
@@ -907,7 +907,7 @@ describe('Scan dialog', () => {
         subject: true,
         licensed: false,
         input: null,
-        stages: ['reading', 'building'],
+        stages: ['reading', 'building', 'measuring'],
         took: { reading: 0.4 },
         view: { t1: grey, labels: colours, surfaces: {} },
       },
@@ -917,10 +917,21 @@ describe('Scan dialog', () => {
       [...dialog().querySelectorAll<HTMLElement>('.scan-step-name')].map((name) =>
         name.textContent!.trim(),
       ),
-    ).toEqual(['Read the subject folder', 'Build the 3D view']);
+    ).toEqual(['Read the subject folder', 'Build the 3D view', 'Measure the folder']);
+    expect(dialog().querySelector('.scan-foot button')).not.toBeNull();
     expect(text('.scan-key')).toContain('FreeSurfer’s labels');
     expect(text('.scan-key')).not.toContain('MindSnap');
     expect(dialog().textContent).not.toContain('No FreeSurfer licence is loaded');
+    // Open, it is measured in a few seconds and cannot be cancelled.
+    scan.state = {
+      ...(scan.state as ScanWork),
+      opened: true,
+      progress: { stage: 'measuring', fraction: null },
+    };
+    await expect
+      .poll(() => text('.scan-note'))
+      .toBe('The folder is open. Its statistics and coordinate spaces follow.');
+    expect(dialog().querySelector('.scan-foot button')).toBeNull();
     // A scan without a licence still says what its cortex is.
     scan.state = working({ stage: 'segmenting', fraction: 0.2 }, { licensed: false });
     await expect.poll(() => dialog().textContent).toContain('No FreeSurfer licence is loaded');

@@ -31,11 +31,11 @@ import {
   type AtlasLabels,
 } from './fsaverage/read.ts';
 import {
+  givenSurface,
   regionSurface,
   surfaceCurvature,
   vertexAreas,
   type SurfaceColumn,
-  type SurfaceCurvature,
 } from './curvature.ts';
 import {
   displayRange,
@@ -94,14 +94,14 @@ export interface ScanMesh {
   attributes?: Record<string, Float32Array>;
   /**
    * On a fitted cortex: a thickness byte per vertex, and a cortical region's mean and SD in mm and its
-   * grey-matter volume in mm³ (GrayVol), where its thickness is measured; a cortical region's columns
-   * of aparc.stats on the white surface (curvature.ts).
+   * grey-matter volume in mm³ (GrayVol), where its thickness is measured; a cortical region's vertices
+   * of its hemisphere's surfaces, which `surfaceMeasures` measures.
    */
   thickness?: {
     bytes: Uint8Array;
     region: [mean: number, sd: number] | null;
     volume: number | null;
-    surface: Partial<Record<SurfaceColumn, number>> | null;
+    vertices: Uint32Array | null;
   };
   /** A cortex mesh: each vertex's vertex of its hemisphere's pial surface, and of a fitted white one. */
   native?: Uint32Array;
@@ -460,11 +460,6 @@ export interface HemisphereCortex {
   thickness?: Float32Array;
   /** Its grey-matter volume at each vertex, mm³ (volumes.ts `vertexGrayVolume`). */
   grayVolume?: Float64Array;
-  /**
-   * A fitted cortex's white surface: each vertex's area and, on a subject's own surfaces, its curvature
-   * (curvature.ts). A scan gives none of the curvature columns (`SCAN_SURFACE_COLUMNS`).
-   */
-  whiteMeasures?: SurfaceCurvature | Pick<SurfaceCurvature, 'area'>;
   /** Its sulcal depth at each vertex, as a share of the scan's range (`appearance.field_ranges._SULC`). */
   sulc?: Float32Array;
 }
@@ -568,10 +563,6 @@ export function fittedCortex(
     t1: t1Field,
     thickness,
     grayVolume: vertexGrayVolume(surfaces, thickness),
-    // A subject folder's surfaces carry FreeSurfer's thickness.
-    whiteMeasures: surfaces.thickness
-      ? surfaceCurvature(white, faces)
-      : { area: vertexAreas(white, faces) },
   };
 }
 
@@ -685,7 +676,7 @@ function unparcelledShare(cortex: HemisphereCortex): number {
 
 /**
  * A cortical region's thickness bytes, mean and SD, and its grey-matter volume where its thickness is
- * measured; its columns of aparc.stats where it has vertices.
+ * measured; its vertices where it has any.
  */
 function regionMeasures(
   cortex: HemisphereCortex,
@@ -698,7 +689,7 @@ function regionMeasures(
     bytes,
     region,
     volume: region && own.reduce((sum, vertex) => sum + cortex.grayVolume![vertex]!, 0),
-    surface: own.length ? regionSurface(cortex.whiteMeasures!, own) : null,
+    vertices: own.length ? Uint32Array.from(own) : null,
   };
 }
 
@@ -954,7 +945,7 @@ function fittedAtlases(
                   own,
                   layers.ownAnnotations?.includes(atlas) === true,
                 )
-              : { bytes: thickness!, region: null, volume: null, surface: null },
+              : { bytes: thickness!, region: null, volume: null, vertices: null },
           maps: { ...bytes, counts17: networkCounts(fields17[s]!, own, networks17) },
         };
       });
@@ -1235,6 +1226,38 @@ export function buildAnatomy(
     }),
     ...(sulc && { sulc }),
   };
+}
+
+/**
+ * Each cortical region's columns of aparc.stats on the white surface `surfaces` built the cortex on,
+ * by region id (curvature.ts): all of them on a subject's own surfaces, of a scan only
+ * `SCAN_SURFACE_COLUMNS`, for which the vertex areas suffice.
+ */
+export function surfaceMeasures(
+  anatomy: ScanAnatomy,
+  surfaces: TopoFitSurfaces,
+  subject: boolean,
+): Record<string, Partial<Record<SurfaceColumn, number>>> {
+  const white = Object.fromEntries(
+    SIDES.map((side) => {
+      const { white, faces } = surfaces[HEMI[side]];
+      return [side, subject ? surfaceCurvature(white, faces) : { area: vertexAreas(white, faces) }];
+    }),
+  );
+  return Object.fromEntries(
+    anatomy.atlases.flatMap(({ meshes }) =>
+      meshes.flatMap(({ region, thickness }) =>
+        thickness?.vertices
+          ? [
+              [
+                region.id,
+                givenSurface(regionSurface(white[region.hemisphere]!, thickness.vertices), subject),
+              ],
+            ]
+          : [],
+      ),
+    ),
+  );
 }
 
 /**

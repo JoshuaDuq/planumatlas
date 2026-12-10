@@ -19,14 +19,79 @@ let opened: {
 /** Files that replace the anatomy's when the app next opens: a scene never reads two builds. */
 let staged: ReadonlyMap<string, ArrayBuffer> | null = null;
 
-/** Serve `files` by name under `base` (a directory URL), as the anatomy `anatomy`. */
+/** While the open anatomy's measures are made: settled once their files are served too. */
+let measuring: {
+  done: Promise<void>;
+  resolve: () => void;
+  reject: (error: unknown) => void;
+} | null = null;
+
+/**
+ * Serve `files` by name under `base` (a directory URL), as the anatomy `anatomy`. Files still to be
+ * `measured` follow (`completeLocalFiles`), and a fetch of one waits for them (`measuredLocalFile`).
+ */
 export function serveLocalAnatomy(
   anatomy: PublishedAnatomy,
   base: URL,
   files: ReadonlyMap<string, ArrayBuffer>,
+  measured = true,
 ): void {
+  if (measuring) throw new Error('The open local anatomy is still being measured.');
   opened = { anatomy, base: base.href, files };
   staged = null;
+  if (measured) return;
+  let resolve!: () => void;
+  let reject!: (error: unknown) => void;
+  const done = new Promise<void>((yes, no) => ((resolve = yes), (reject = no)));
+  // A failure reaches each file waited for (`measuredLocalFile`); the store reports it.
+  done.catch(() => {});
+  measuring = { done, resolve, reject };
+}
+
+const parsedManifest = (bytes: ArrayBuffer | undefined) => {
+  if (!bytes) throw new Error('The local anatomy has no manifest.');
+  const { coordinate_spaces: _spaces, ...rest } = JSON.parse(new TextDecoder().decode(bytes)) as {
+    coordinate_spaces?: unknown;
+  };
+  return JSON.stringify(rest);
+};
+
+/**
+ * The open anatomy's measures are made: `given` joins its files. Those it opened on stay as they
+ * were, but for the manifest, which a template's space adds to (user-scan/files.ts `ScanBuild`).
+ */
+export function completeLocalFiles(given: ReadonlyMap<string, ArrayBuffer>): void {
+  if (!opened || !measuring) throw new Error('No local anatomy is being measured.');
+  for (const name of given.keys()) {
+    if (name !== 'manifest.json' && opened.files.has(name))
+      throw new Error(`The measures give ${name} again`);
+  }
+  if (
+    given.has('manifest.json') &&
+    parsedManifest(given.get('manifest.json')) !== parsedManifest(opened.files.get('manifest.json'))
+  ) {
+    throw new Error('The measures change the manifest beyond its coordinate spaces');
+  }
+  opened = { ...opened, files: new Map([...opened.files, ...given]) };
+  measuring.resolve();
+  measuring = null;
+}
+
+/** The open anatomy's measures failed: what waits on them is given `error`. */
+export function failLocalFiles(error: unknown): void {
+  if (!measuring) throw new Error('No local anatomy is being measured.');
+  measuring.reject(error);
+  measuring = null;
+}
+
+/** The open local anatomy is still being measured. */
+export const measuringLocalFiles = (): boolean => measuring !== null;
+
+/** The open anatomy's files once its measures are among them. */
+export async function measuredLocalFiles(): Promise<ReadonlyMap<string, ArrayBuffer>> {
+  await measuring?.done;
+  if (!opened) throw new Error('No local anatomy is open.');
+  return opened.files;
 }
 
 /** Keep the anatomy's later build, with its registered atlases, for `adoptStagedFiles`. */
@@ -51,11 +116,35 @@ export const localAnatomy = (): PublishedAnatomy | null => opened?.anatomy ?? nu
 /** The open local anatomy's files by name, or null without one. */
 export const localFiles = (): ReadonlyMap<string, ArrayBuffer> | null => opened?.files ?? null;
 
-/** A local file's bytes, or undefined for any other URL. */
-export function localFile(url: string | URL): ArrayBuffer | undefined {
+/** A local file's name, or undefined for any other URL. */
+function localName(url: string | URL): string | undefined {
   if (!opened) return undefined;
   const href = new URL(url, globalThis.location?.href).href;
-  return href.startsWith(opened.base)
-    ? opened.files.get(href.slice(opened.base.length))
-    : undefined;
+  return href.startsWith(opened.base) ? href.slice(opened.base.length) : undefined;
+}
+
+/** A local file's bytes, or undefined for any other URL. */
+export function localFile(url: string | URL): ArrayBuffer | undefined {
+  const name = localName(url);
+  return name === undefined ? undefined : opened!.files.get(name);
+}
+
+/** The URL names a file of the open anatomy that its measures are still to give. */
+export function awaitsMeasures(url: string | URL): boolean {
+  const name = localName(url);
+  return measuring !== null && name !== undefined && !opened!.files.has(name);
+}
+
+/**
+ * A file the open anatomy's measures give, once they have; undefined for any other URL, or where
+ * no measures are being made.
+ */
+export function measuredLocalFile(url: string | URL): Promise<ArrayBuffer> | undefined {
+  if (!awaitsMeasures(url)) return undefined;
+  const name = localName(url)!;
+  return measuring!.done.then(() => {
+    const bytes = opened?.files.get(name);
+    if (!bytes) throw new Error(`${name} is not a file of the local anatomy`);
+    return bytes;
+  });
 }

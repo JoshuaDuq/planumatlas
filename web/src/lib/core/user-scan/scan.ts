@@ -10,7 +10,7 @@ import {
 } from './anatomy.ts';
 import { RegistrationError, ScanError, type RegistrationFailure } from './scan-error.ts';
 import { resample, toBytes } from './conform.ts';
-import { scanFiles, type ScanSources } from './files.ts';
+import { scanFiles, wholeFiles, type ScanSources } from './files.ts';
 import { isCortex, MINDSNAP_CODES } from './mindsnap.ts';
 import { occlusionOf } from './occlusion.ts';
 import { scanQuality } from './quality.ts';
@@ -123,7 +123,7 @@ export function whiteToCortex(codes: Uint16Array, t1: Uint8Array): number {
 }
 
 export type ScanStage =
-  'reading' | 'segmenting' | 'fitting' | 'registering' | 'building' | 'lobules';
+  'reading' | 'segmenting' | 'fitting' | 'registering' | 'building' | 'lobules' | 'measuring';
 
 export interface ScanProgress {
   stage: ScanStage;
@@ -363,44 +363,46 @@ export async function buildScanFiles(
     });
     // The building's own seconds, as its first files were written; files written again keep them.
     let built: number | undefined;
-    return (lobules?: Lobules) =>
-      scanFiles({
-        codes,
-        t1,
-        voxelToWorld,
-        anatomy,
-        surfaces,
-        ...companions,
-        ...(lobules && { subregions: lobules.level }),
-        segmentation: [
-          companions.segmentation,
-          fitted && 'cortical surfaces by TopoFit (FreeSurfer 8.2)',
-          registered &&
-            'cortical atlases, Yeo’s 17 networks, the language network and the body map read from fsaverage through FreeSurfer 8.2’s sphere registration',
-          registered && 'sulcal depth by FreeSurfer 8.2’s mris_inflate',
-          lobules && lobules.level.source,
-        ]
-          .filter(Boolean)
-          .join('; '),
-        statistics: () => ({
-          schema_version: 1,
-          input: scanInput(file, scan),
-          white_to_cortex: contrast,
-          cortex,
-          seconds: {
-            segmentation: segmentationSeconds,
-            surfaces: surfacesSeconds,
-            registration: registered?.seconds ?? null,
-            // Conforming the scan before the fit, and meshing and writing after it; a fit that failed is not counted.
-            building: (built ??= seconds(building)) + (fitting - started) / 1000,
-            ...(lobules && { lobules: lobules.seconds }),
-          },
-          surfaces: fitted ? surfaceAreas(fitted) : null,
-          registration: registered?.registration ?? null,
-          volumes: scanVolumes(codes, GRID, fitted ?? null),
-          quality,
+    return async (lobules?: Lobules) =>
+      wholeFiles(
+        await scanFiles({
+          codes,
+          t1,
+          voxelToWorld,
+          anatomy,
+          surfaces,
+          ...companions,
+          ...(lobules && { subregions: lobules.level }),
+          segmentation: [
+            companions.segmentation,
+            fitted && 'cortical surfaces by TopoFit (FreeSurfer 8.2)',
+            registered &&
+              'cortical atlases, Yeo’s 17 networks, the language network and the body map read from fsaverage through FreeSurfer 8.2’s sphere registration',
+            registered && 'sulcal depth by FreeSurfer 8.2’s mris_inflate',
+            lobules && lobules.level.source,
+          ]
+            .filter(Boolean)
+            .join('; '),
+          statistics: () => ({
+            schema_version: 1,
+            input: scanInput(file, scan),
+            white_to_cortex: contrast,
+            cortex,
+            seconds: {
+              segmentation: segmentationSeconds,
+              surfaces: surfacesSeconds,
+              registration: registered?.seconds ?? null,
+              // Conforming the scan before the fit, and meshing and writing after it; a fit that failed is not counted.
+              building: (built ??= seconds(building)) + (fitting - started) / 1000,
+              ...(lobules && { lobules: lobules.seconds }),
+            },
+            surfaces: fitted ? surfaceAreas(fitted) : null,
+            registration: registered?.registration ?? null,
+            volumes: scanVolumes(codes, GRID, fitted ?? null),
+          }),
         }),
-      });
+        { quality },
+      );
   };
   // The lobules are labelled after the scan opens, on the GPU TopoFit has released.
   const labelLobules = async (worker: LobuleWorker): Promise<Lobules | LobuleRefusal> => {

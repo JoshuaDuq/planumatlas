@@ -13,7 +13,7 @@ import {
   EXPORT_T1,
   scanExport,
 } from './export.ts';
-import { scanFiles } from './files.ts';
+import { scanFiles, wholeFiles } from './files.ts';
 import {
   companions,
   glbField,
@@ -36,6 +36,7 @@ import { WARP_FILE } from './mni.ts';
 import { surfaceAreas, whiteToCortex, type ScanCompanions } from './scan.ts';
 import { ScanError } from './scan-error.ts';
 import {
+  STATISTICS_FILE,
   statisticsCsv,
   vertexLabelsFile,
   VERTEX_SULC_FILE,
@@ -67,6 +68,12 @@ import type {
   Networks17,
   Region,
 } from '../../types/index.ts';
+
+/** A subject's files of its first view and of its measures, as one. */
+async function subjectFiles(...args: Parameters<typeof buildSubjectFiles>) {
+  const { files, measure } = await buildSubjectFiles(...args);
+  return new Map([...files, ...(await measure())]);
+}
 
 const SIDE = { lh: 'left', rh: 'right' } as const;
 /** Where the synthetic scans' grid centre lies in scanner RAS (`mgh`). */
@@ -494,6 +501,9 @@ describe('the anatomy of a subject', () => {
   let given: Omit<ScanCompanions, 'segmentation' | 'segmentationSeconds'>;
   let fsaverage: Fsaverage;
   let files: Map<string, ArrayBuffer>;
+  /** The files the folder opens on, and those its measures give after. */
+  let opening: Map<string, ArrayBuffer>;
+  let measures: Map<string, ArrayBuffer>;
   const views: ScanViewUpdate['kind'][] = [];
   const stages: string[] = [];
   const { vertices, faces } = icosphere(3);
@@ -638,8 +648,30 @@ describe('the anatomy of a subject', () => {
       body: new Uint8Array(await binary('body.bin')),
     };
     casts = stubOcclusionWorkers(cast);
-    files = await buildSubjectFiles(NAME, buffers, given, fsaverage, listener);
+    const build = await buildSubjectFiles(NAME, buffers, given, fsaverage, listener);
+    opening = build.files;
+    measures = await build.measure();
+    files = new Map([...opening, ...measures]);
   }, 120_000);
+
+  it('opens on the files it draws; its statistics, MNI field and ribbon labels follow', () => {
+    const { coordinate_spaces: spaces } = json<{ coordinate_spaces: CoordinateSpaces }>(
+      'manifest.json',
+    );
+    const field = spaces.spaces.find(({ id }) => id === 'mni152nlin2009casym')!.field!.file;
+    const ribbons = json<{ atlases: { ribbon_labels: { file: string } }[] }>(
+      'manifest.json',
+    ).atlases.map(({ ribbon_labels }) => ribbon_labels.file);
+    expect([...measures.keys()].sort()).toEqual(
+      ['manifest.json', STATISTICS_FILE, field, ...ribbons].sort(),
+    );
+    for (const name of measures.keys()) expect(opening.has(name)).toBe(name === 'manifest.json');
+    // The first manifest offers the scan's own space alone.
+    const first = JSON.parse(new TextDecoder().decode(opening.get('manifest.json'))) as {
+      coordinate_spaces: CoordinateSpaces;
+    };
+    expect(first.coordinate_spaces.spaces.map(({ id }) => id)).toEqual(['scanner']);
+  });
 
   it('publishes MNI152NLin2009cAsym from the folder’s warp after the scan’s own space, which an unstated coordinate still reads as', async () => {
     const { coordinate_spaces: spaces } = json<{ coordinate_spaces: CoordinateSpaces }>(
@@ -997,7 +1029,7 @@ describe('the anatomy of a subject', () => {
     const subject = subjectFolder(await unpacked([new File([bytes as BlobPart], name)]))!;
     expect(subject).toMatchObject({ name: 'bert-planum', archive: true });
     stubOcclusionWorkers(cast);
-    const reopened = await buildSubjectFiles(
+    const reopened = await subjectFiles(
       subject.name,
       await readSubjectFiles(subject),
       given,
@@ -1021,7 +1053,7 @@ describe('the anatomy of a subject', () => {
         return rest;
       };
       stubOcclusionWorkers(cast);
-      fast = await buildSubjectFiles(
+      fast = await subjectFiles(
         NAME,
         {
           ...buffers,
@@ -1107,7 +1139,7 @@ describe('the anatomy of a subject', () => {
       return cube(values, 606, [120, 130, 160]);
     };
     const build = async (cerebnet: ArrayBuffer) =>
-      buildSubjectFiles(NAME, { ...buffers, labels: mgh(labels), cerebnet }, given, fsaverage, {
+      subjectFiles(NAME, { ...buffers, labels: mgh(labels), cerebnet }, given, fsaverage, {
         onView() {},
         onProgress() {},
       });
@@ -1250,7 +1282,7 @@ describe('the anatomy of a subject', () => {
       const reopen = async (files: File[]) => {
         stubOcclusionWorkers(cast);
         const subject = subjectFolder(await unpacked(files))!;
-        return buildSubjectFiles(subject.name, await readSubjectFiles(subject), given, fsaverage, {
+        return subjectFiles(subject.name, await readSubjectFiles(subject), given, fsaverage, {
           onView() {},
           onProgress() {},
         });
@@ -1290,7 +1322,7 @@ describe('the anatomy of a subject', () => {
     const small = (values: Uint16Array | Uint8Array) => mgh(values, [2, 2, 2]);
     const refused = { name: 'ScanError', code: 'subjectGrid' };
     await expect(
-      buildSubjectFiles(
+      subjectFiles(
         NAME,
         { ...buffers, labels: small(new Uint16Array(8)) },
         given,
@@ -1299,16 +1331,10 @@ describe('the anatomy of a subject', () => {
       ),
     ).rejects.toMatchObject(refused);
     await expect(
-      buildSubjectFiles(
-        NAME,
-        { ...buffers, t1: small(new Uint8Array(8)) },
-        given,
-        fsaverage,
-        listener,
-      ),
+      subjectFiles(NAME, { ...buffers, t1: small(new Uint8Array(8)) }, given, fsaverage, listener),
     ).rejects.toMatchObject(refused);
     await expect(
-      buildSubjectFiles(
+      subjectFiles(
         NAME,
         { ...buffers, quality: { 'mri/norm.mgz': small(new Uint8Array(8)) } },
         given,
@@ -1319,7 +1345,7 @@ describe('the anatomy of a subject', () => {
     // Both on 256³ voxels of 0.8 mm, as recon-all -hires leaves them.
     const { codes, t1 } = syntheticScan();
     await expect(
-      buildSubjectFiles(
+      subjectFiles(
         NAME,
         { ...buffers, labels: mgh(codes, GRID, 0.8), t1: mgh(t1, GRID, 0.8) },
         given,
@@ -1360,7 +1386,7 @@ describe('the anatomy of a subject', () => {
     ];
     for (const change of cases) {
       const key = Object.keys(change)[0]!;
-      const failure: unknown = await buildSubjectFiles(
+      const failure: unknown = await subjectFiles(
         NAME,
         lh(change),
         given,
@@ -1421,7 +1447,7 @@ describe('the anatomy of a subject', () => {
             }
           : undefined,
       );
-      return scanFiles({
+      const build = await scanFiles({
         codes,
         t1,
         // Placed where single precision cannot hold the scan's offsets exactly.
@@ -1451,18 +1477,20 @@ describe('the anatomy of a subject', () => {
               }
             : null,
           volumes: scanVolumes(codes, GRID, surfaces),
-          // The contrast read on the scan as acquired, which the archive does not hold.
-          quality: {
-            contrast: {
-              hemispheres: { left: 21.5, right: 20.25 },
-              regions: { 'desikan:left:28': [21.5, 3.25] },
-            },
-            cnr: { absent: 'scan' },
-            wm_snr: { absent: 'scan' },
-            euler: { absent: 'template' },
-            defects: { absent: 'template' },
-          },
         }),
+      });
+      return wholeFiles(build, {
+        // The contrast read on the scan as acquired, which the archive does not hold.
+        quality: {
+          contrast: {
+            hemispheres: { left: 21.5, right: 20.25 },
+            regions: { 'desikan:left:28': [21.5, 3.25] },
+          },
+          cnr: { absent: 'scan' },
+          wm_snr: { absent: 'scan' },
+          euler: { absent: 'template' },
+          defects: { absent: 'template' },
+        },
       });
     };
 
@@ -1476,7 +1504,7 @@ describe('the anatomy of a subject', () => {
         expect(read.hemispheres.lh.sphere !== undefined).toBe(registered);
         expect(read.hemispheres.lh.desikan).toBeUndefined();
         stubOcclusionWorkers(cast);
-        const reopened = await buildSubjectFiles(subject.name, read, given, fsaverage, {
+        const reopened = await subjectFiles(subject.name, read, given, fsaverage, {
           onView() {},
           onProgress() {},
         });

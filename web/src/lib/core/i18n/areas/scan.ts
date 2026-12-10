@@ -46,6 +46,8 @@ export const en = {
   lobulesFollow: 'The CerebNet lobules follow in a few seconds.',
   lobulesReady: 'The CerebNet lobules are ready.',
   showLobules: 'Show lobules',
+  // In the Coordinate and Overlay tools while an open folder is measured.
+  spacesFollow: 'This folder’s coordinate spaces follow in a few seconds.',
   // There, and under the dialog's steps, where the scan has none (core/user-scan/cerebnet/lobules.ts).
   lobulesRefused: {
     'no-webgpu': 'No CerebNet lobules: this browser has no WebGPU.',
@@ -95,6 +97,7 @@ export const en = {
     registering: 'Registering the cortex…',
     building: 'Building the 3D view…',
     lobules: 'Labelling the cerebellar lobules…',
+    measuring: 'Measuring the folder…',
   },
   // Why a scan could not be segmented, by ScanError code (core/user-scan/scan-error.ts).
   reasons: {
@@ -252,6 +255,7 @@ export const en = {
       registering: 'Register the cortex to fsaverage',
       building: 'Build the 3D view',
       lobules: 'Label the cerebellar lobules',
+      measuring: 'Measure the folder',
     },
     side: { left: 'left hemisphere', right: 'right hemisphere' },
     // In the place of the fitting step's time, and under the steps, when the fit fails on this device.
@@ -268,8 +272,9 @@ export const en = {
       'You can close this window. Processing continues, and the scan opens when it is ready.',
     continuesOpen:
       'Your scan is open. Destrieux, HCP-MMP, Julich-Brain and Schaefer follow when the registration ends.',
-    // The same, of a scan that is not registered.
+    // The same, of a scan that is not registered, and of a folder.
     continuesLobules: 'Your scan is open. Its cerebellar lobules follow.',
+    continuesMeasures: 'The folder is open. Its statistics and coordinate spaces follow.',
     // Before the reason, when a file could not be opened.
     failed: (name: string) => `${name} could not be opened.`,
   },
@@ -370,6 +375,7 @@ export const fr: typeof en = {
   lobulesFollow: 'Les lobules CerebNet suivent dans quelques secondes.',
   lobulesReady: 'Les lobules CerebNet sont prêts.',
   showLobules: 'Afficher les lobules',
+  spacesFollow: 'Les espaces de coordonnées de ce dossier suivent dans quelques secondes.',
   lobulesRefused: {
     'no-webgpu': 'Pas de lobules CerebNet : ce navigateur n’a pas WebGPU.',
     'field-of-view':
@@ -413,6 +419,7 @@ export const fr: typeof en = {
     registering: 'Recalage du cortex…',
     building: 'Construction de la vue 3D…',
     lobules: 'Étiquetage des lobules cérébelleux…',
+    measuring: 'Mesure du dossier…',
   },
   reasons: {
     device:
@@ -557,6 +564,7 @@ export const fr: typeof en = {
       registering: 'Recaler le cortex sur fsaverage',
       building: 'Construire la vue 3D',
       lobules: 'Étiqueter les lobules cérébelleux',
+      measuring: 'Mesurer le dossier',
     },
     side: { left: 'hémisphère gauche', right: 'hémisphère droit' },
     fitFailed: 'Non exécuté',
@@ -573,6 +581,8 @@ export const fr: typeof en = {
     continuesOpen:
       'Votre IRM est ouverte. Destrieux, HCP-MMP, Julich-Brain et Schaefer suivent à la fin du recalage.',
     continuesLobules: 'Votre IRM est ouverte. Ses lobules cérébelleux suivent.',
+    continuesMeasures:
+      'Le dossier est ouvert. Ses statistiques et ses espaces de coordonnées suivent.',
     failed: (name: string) => `${name} n’a pas pu être ouvert.`,
   },
   provenance: (atlases: string) =>

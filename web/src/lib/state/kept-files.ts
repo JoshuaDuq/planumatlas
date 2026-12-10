@@ -1,4 +1,9 @@
-import { localFiles, stagedFiles } from '../core/assets/local-anatomy.ts';
+import {
+  localFiles,
+  measuredLocalFiles,
+  measuringLocalFiles,
+  stagedFiles,
+} from '../core/assets/local-anatomy.ts';
 import type { PublishedAnatomy } from '../core/assets/published-anatomy.ts';
 import { ScanError } from '../core/user-scan/scan-error.ts';
 import { describe, keptScan, serveScan, setOpenKept, type KeptScan } from './kept-scan.ts';
@@ -49,12 +54,15 @@ async function inStore<T>(
 
 /**
  * Keeps the open scan's built files in this browser, in place of any scan kept before: its staged
- * build, with the registered atlases, once there is one. The scan file itself is not kept. A write
- * the browser refuses throws a `keepFull` or `keepFailed` ScanError, and leaves no part of the scan.
+ * build, with the registered atlases, once there is one; a folder's once it is measured. The scan
+ * file itself is not kept. A write the browser refuses throws a `keepFull` or `keepFailed`
+ * ScanError, and leaves no part of the scan.
  */
 export async function keepScan(storage: Storage | null = defaultStorage()): Promise<KeptScan> {
-  const files = stagedFiles() ?? localFiles();
-  if (!files) throw new Error('No scan is open.');
+  const open = localFiles();
+  if (!open) throw new Error('No scan is open.');
+  // Read now unless measures are due: a scan opened meanwhile is not the one kept.
+  const files = stagedFiles() ?? (measuringLocalFiles() ? await measuredLocalFiles() : open);
   const { anatomy, name } = describe(files);
   if (name === undefined) throw new Error('The open anatomy is not a scan.');
   if (!storage) throw new ScanError('keepFailed', { file: name });

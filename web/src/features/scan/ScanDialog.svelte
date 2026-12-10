@@ -573,12 +573,17 @@
     <div class="scan-foot">
       <p class="scan-note">
         {work.opened
-          ? work.stages.includes('registering')
-            ? copy.continuesOpen
-            : copy.continuesLobules
+          ? work.subject
+            ? copy.continuesMeasures
+            : work.stages.includes('registering')
+              ? copy.continuesOpen
+              : copy.continuesLobules
           : copy.continues}
       </p>
-      <button type="button" class="scan-button" onclick={cancel}>{words.cancel}</button>
+      <!-- An open folder's files are whole only once measured, in a few seconds. -->
+      {#if !(work.opened && work.subject)}
+        <button type="button" class="scan-button" onclick={cancel}>{words.cancel}</button>
+      {/if}
     </div>
   {:else}
     <p class="scan-lead">{copy.lead}</p>

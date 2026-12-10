@@ -46,6 +46,8 @@ export interface SubjectJob extends Omit<ScanCompanions, 'segmentation' | 'segme
   name: string;
   buffers: SubjectBuffers;
   lock: string;
+  /** The folder opens on its first files, then is measured (subject.ts); a batch's is built whole. */
+  opens: boolean;
 }
 
 export type ScanJob = ReadJob | BuildJob | SubjectJob;
@@ -63,13 +65,13 @@ export type ScanReply =
   | { kind: 'view'; view: ScanViewUpdate }
   | { kind: 'fit-failed' }
   | { kind: 'registration-failed'; failure: RegistrationFailure }
-  /** The files the scan opens on while it is registered. */
+  /** The files the scan opens on while it is registered, or a folder's while it is measured. */
   | { kind: 'open'; files: [string, ArrayBuffer][] }
   /** The open scan's files with its cerebellar lobules, or why it has none. */
   | { kind: 'lobules'; lobules: [string, ArrayBuffer][] | LobuleRefusal }
   /**
    * Every file of the anatomy; null where the opened files stand: the registration failed, or the
-   * lobules ended the scan.
+   * lobules ended the scan. Of a folder that opened, those its measures give.
    */
   | { kind: 'build'; files: [string, ArrayBuffer][] | null }
   | {
@@ -130,16 +132,24 @@ scope.onmessage = async ({ data: job }) => {
     const onProgress = (progress: ScanProgress) =>
       scope.postMessage({ kind: 'progress', progress }, []);
     if (job.kind === 'subject') {
-      const { kind: _, name, buffers, ...companions } = job;
+      const { kind: _, name, buffers, opens, ...companions } = job;
       const [{ buildSubjectFiles }, { loadFsaverage }] = await Promise.all([
         import('./subject.ts'),
         import('./register/register.ts'),
       ]);
-      const files = await buildSubjectFiles(name, buffers, companions, await loadFsaverage(), {
-        onProgress,
-        onView: showView,
-      });
-      scope.postMessage({ kind: 'build', files: [...files] }, [...files.values()]);
+      const { files, measure } = await buildSubjectFiles(
+        name,
+        buffers,
+        companions,
+        await loadFsaverage(),
+        { onProgress, onView: showView },
+      );
+      if (opens) {
+        scope.postMessage({ kind: 'open', files: [...files] }, [...files.values()]);
+        onProgress({ stage: 'measuring', fraction: null });
+      }
+      const given = opens ? await measure() : new Map([...files, ...(await measure())]);
+      scope.postMessage({ kind: 'build', files: [...given] }, [...given.values()]);
       return;
     }
     if (!read) throw new Error('No scan has been read.');

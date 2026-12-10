@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { Envelope, ScanAtlas } from './anatomy.ts';
-import { scanRibbonLabels } from './ribbon-labels.ts';
+import { checkRibbonCut, scanRibbonLabels } from './ribbon-labels.ts';
 
 /** Two triangles a hemisphere, over vertices 0–2 and 3–5. */
 const envelope = (hemisphere: 'left' | 'right', boundary: 'pial' | 'white', count: number) =>
@@ -61,11 +61,12 @@ test('refuses labels that do not hold one value per vertex of both envelopes', (
 });
 
 test('refuses labels that do not cut the parcels drawn: another vertex order, or another id', () => {
-  expect(() => scanRibbonLabels(atlas([9, 9, 9, 5, 5, 5]), envelopes(6))).toThrow(
+  expect(() => checkRibbonCut(atlas([5, 5, 5, 9, 9, 9]), envelopes(6))).not.toThrow();
+  expect(() => checkRibbonCut(atlas([9, 9, 9, 5, 5, 5]), envelopes(6))).toThrow(
     'x: the left labels do not cut the parcels drawn',
   );
   expect(() =>
-    scanRibbonLabels(
+    checkRibbonCut(
       atlas([5, 5, 5, 9, 9, 9], mesh('x:left:other', 'left', [0, 1, 2])),
       envelopes(6),
     ),

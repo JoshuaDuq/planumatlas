@@ -297,13 +297,15 @@ export async function buildScan(
 /**
  * The files of the anatomy of a FreeSurfer subject (subject.ts): its folder's own files read here,
  * so one that is missing fails first, then parsed, meshed and described in a worker. No model is
- * fetched and no FreeSurfer code runs.
+ * fetched and no FreeSurfer code runs. A subject that `opens` gives `onOpen` the files of its first
+ * view, and those its measures give are returned; a batch's are returned whole.
  */
 export async function buildSubject(
   subject: Subject,
   companions: Omit<ScanCompanions, 'segmentation' | 'segmentationSeconds'>,
   listener: BuildListener,
   signal: AbortSignal,
+  opens: boolean,
 ): Promise<Map<string, ArrayBuffer>> {
   listener.onProgress({ stage: 'reading', fraction: null });
   const buffers = await abortable(readSubjectFiles(subject), signal);
@@ -311,7 +313,7 @@ export async function buildSubject(
   try {
     const reply = await abortable(
       worker.ask(
-        { kind: 'subject', name: subject.name, buffers, lock: worker.lock, ...companions },
+        { kind: 'subject', name: subject.name, buffers, lock: worker.lock, opens, ...companions },
         subjectBuffers(buffers),
       ),
       signal,

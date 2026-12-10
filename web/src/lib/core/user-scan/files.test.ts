@@ -14,6 +14,7 @@ import {
   shadeCortex,
   shadedAnatomy,
   type AtlasLayers,
+  type ScanAtlas,
 } from './anatomy.ts';
 import { FSAVERAGE_ATLASES, type AtlasLabels } from './fsaverage/read.ts';
 import { annotationName } from './annotation.ts';
@@ -23,7 +24,7 @@ import { EXPORT_LABELS, EXPORT_STATISTICS, EXPORT_T1, scanExport } from './expor
 import { mghToNifti } from './mgh.ts';
 import { PROVENANCE_FILE, vertexSurfaceFile, type ScanProvenance } from './provenance.ts';
 import { version } from '../../../../package.json';
-import { scanFiles, type ScanSources } from './files.ts';
+import { scanFiles, wholeFiles, type ScanSources } from './files.ts';
 import {
   companions,
   glbField,
@@ -33,6 +34,7 @@ import {
   syntheticScan,
 } from './files-test-support.ts';
 import { readGlb } from './glb.ts';
+import type { ScanQuality } from './quality.ts';
 import { GROUP_TABLES } from './tables.ts';
 import type {
   BodyMap,
@@ -100,6 +102,19 @@ const FOLDED: ScanStatistics = {
   },
 };
 
+// A cortex meshed from the labels: no surface to read the contrast along, none before correction.
+const QUALITY: ScanQuality = {
+  contrast: { absent: 'meshed' },
+  cnr: { absent: 'scan' },
+  wm_snr: { absent: 'scan' },
+  euler: { absent: 'meshed' },
+  defects: { absent: 'meshed' },
+};
+
+/** A scan's files of its first view and of its measures, as one. */
+const built = async (sources: ScanSources) =>
+  wholeFiles(await scanFiles(sources), { quality: QUALITY });
+
 /** What a scan is built from beside its labels: CDMD's companions, and this test's own records. */
 const sources = async (): Promise<Omit<ScanSources, 'codes' | 't1' | 'anatomy'>> => ({
   ...(await companions()),
@@ -123,7 +138,7 @@ beforeEach(() => vi.stubGlobal('location', new URL(ORIGIN)));
 
 beforeAll(async () => {
   const { codes, t1 } = syntheticScan();
-  files = await scanFiles({ codes, t1, anatomy: buildAnatomy(codes, t1), ...(await sources()) });
+  files = await built({ codes, t1, anatomy: buildAnatomy(codes, t1), ...(await sources()) });
   serve(files);
 }, 60_000);
 
@@ -216,7 +231,7 @@ describe('the scan anatomy', () => {
         ),
       ),
     );
-    const shaded = await scanFiles({ codes, t1, anatomy, ...(await sources()) });
+    const shaded = await built({ codes, t1, anatomy, ...(await sources()) });
     const shares = (built: Map<string, ArrayBuffer>) =>
       glbField(built.get('cortex-desikan.glb')!, '_OPENNESS');
     // Both hemispheres' parcels, and enough vertices to span the field.
@@ -331,7 +346,7 @@ describe('the scan anatomy', () => {
       scan_statistics: { file: string; outside_tested: boolean; cortex: string };
       solid_envelopes: { source: string };
     }>('manifest.json');
-    expect(json(scan_statistics.file)).toEqual(STATISTICS);
+    expect(json(scan_statistics.file)).toEqual({ ...STATISTICS, quality: QUALITY });
     // A cortex without fsaverage's atlases carries no group map.
     const maps = json<{ networks_17?: unknown; language_network?: unknown; body_map?: unknown }>(
       'manifest.json',
@@ -374,7 +389,10 @@ describe('the export of a scan without fitted surfaces', () => {
     // The sheet's CSV, as Statistics downloads it.
     const csv = new TextDecoder().decode(csvFile);
     expect(csv).toBe(
-      statisticsCsv(json<{ regions: Region[] }>('manifest.json').regions, STATISTICS),
+      statisticsCsv(json<{ regions: Region[] }>('manifest.json').regions, {
+        ...STATISTICS,
+        quality: QUALITY,
+      }),
     );
     expect(csv).toMatch(
       /^sub-01_T1w\.nii\.gz,volume,aseg,left,Left Thalamus Proper,Left-Thalamus-Proper,10,\d+,mm3$/m,
@@ -529,7 +547,7 @@ describe('a scan with fitted surfaces', () => {
       languageNetwork: published.language_network,
       bodyMap: published.body_map,
     };
-    fitted = await scanFiles({
+    fitted = await built({
       codes,
       t1,
       anatomy: buildAnatomy(codes, t1, surfaces, layers),
@@ -697,9 +715,19 @@ describe('a scan with fitted surfaces', () => {
     for (let at = 0; at < codes.length; at++) {
       if (codes[at]! >= 1000 && Math.floor(at / GRID[0]) % GRID[1] < 128) codes[at] = 0;
     }
-    const built = async (anatomy: ReturnType<typeof buildAnatomy>) =>
-      scanFiles({ codes, t1, anatomy, ...(await sources()), statistics: () => FOLDED });
-    const first = await built(buildAnatomy(codes, t1, unregistered()));
+    const withAnatomy = async (
+      given: TopoFitSurfaces,
+      layers?: Parameters<typeof buildAnatomy>[3],
+    ) =>
+      built({
+        codes,
+        t1,
+        anatomy: buildAnatomy(codes, t1, given, layers),
+        surfaces: given,
+        ...(await sources()),
+        statistics: () => FOLDED,
+      });
+    const first = await withAnatomy(unregistered());
     const { unparcelled } = decoded<ScanStatistics>(first, STATISTICS_FILE);
     const desikan = decoded<{ regions: Region[] }>(first, 'manifest.json').regions.filter(
       ({ atlas }) => atlas === 'desikan',
@@ -714,7 +742,7 @@ describe('a scan with fitted surfaces', () => {
       expect(unparcelled![side]).toBeCloseTo(share, 6);
     }
     // Registered, Desikan-Killiany is fsaverage's and its medial wall another surface.
-    const registered = await built(buildAnatomy(codes, t1, surfaces, layers));
+    const registered = await withAnatomy(surfaces, layers);
     expect(decoded<ScanStatistics>(registered, STATISTICS_FILE).unparcelled).toEqual(unparcelled);
     // A cortex meshed from the labels has no surface to compare them with.
     expect(json<ScanStatistics>(STATISTICS_FILE).unparcelled).toBeNull();
@@ -722,7 +750,7 @@ describe('a scan with fitted surfaces', () => {
 
   it('before the registration, exports MindSnap’s Desikan-Killiany parcel at each vertex', async () => {
     const { codes, t1 } = syntheticScan();
-    const first = await scanFiles({
+    const first = await built({
       codes,
       t1,
       anatomy: buildAnatomy(codes, t1, unregistered()),
@@ -764,12 +792,57 @@ describe('a scan with fitted surfaces', () => {
     );
   }, 60_000);
 
+  it('opens on the files it draws; its measures give the statistics, the ribbon labels and the spaces', async () => {
+    const { codes, t1 } = syntheticScan();
+    const anatomy = buildAnatomy(codes, t1, unregistered());
+    const build = await scanFiles({
+      codes,
+      t1,
+      anatomy,
+      surfaces: unregistered(),
+      ...(await sources()),
+      statistics: () => ({ ...FOLDED, registration: null }),
+    });
+    const manifest = decoded<{ atlases: ManifestAtlas[]; coordinate_spaces: object }>(
+      build.files,
+      'manifest.json',
+    );
+    const ribbons = manifest.atlases.map(
+      ({ ribbon_labels }) => (ribbon_labels as { file: string }).file,
+    );
+    expect(ribbons).toHaveLength(anatomy.atlases.length);
+    for (const file of [STATISTICS_FILE, ...ribbons]) expect(build.files.has(file)).toBe(false);
+    // Without a template, the manifest of the first view stands.
+    const measures = build.measure({ quality: QUALITY });
+    expect([...measures.keys()].sort()).toEqual([STATISTICS_FILE, ...ribbons].sort());
+    const statistics = decoded<ScanStatistics>(measures, STATISTICS_FILE);
+    expect(statistics.quality).toEqual(QUALITY);
+    expect(Object.keys(statistics.surface_measures!)).toHaveLength(
+      anatomy.atlases.flatMap(({ meshes }) => meshes.filter(({ thickness }) => thickness?.vertices))
+        .length,
+    );
+    // A template refused changes the manifest in its coordinate spaces alone.
+    const refused = { reason: 'folded', cells: 3 } as const;
+    const spaced = build.measure({ quality: QUALITY, template: { refused } });
+    const { coordinate_spaces: first, ...drawn } = manifest;
+    const { coordinate_spaces, ...rest } = decoded<typeof manifest>(spaced, 'manifest.json');
+    expect(rest).toEqual(drawn);
+    expect(coordinate_spaces).toEqual({ ...first, warp_refused: refused });
+    // The labels are checked against the parcels drawn as they are given.
+    const [{ entry, vertexLabels }] = anatomy.atlases as [ScanAtlas];
+    vertexLabels!.left.reverse();
+    expect(() => build.measure({ quality: QUALITY })).toThrow(
+      `${entry.id}: the left labels do not cut the parcels drawn`,
+    );
+  });
+
   it('before the registration, labels each vertex with MindSnap’s Desikan-Killiany parcel for its solids', async () => {
     const { codes, t1 } = syntheticScan();
-    const first = await scanFiles({
+    const first = await built({
       codes,
       t1,
       anatomy: buildAnatomy(codes, t1, unregistered()),
+      surfaces: unregistered(),
       ...(await sources()),
       statistics: () => ({ ...FOLDED, registration: null }),
     });

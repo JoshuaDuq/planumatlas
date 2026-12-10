@@ -5,6 +5,7 @@ import {
   GRID,
   STRUCTURE_CODES,
   VOXEL_TO_SURFACE,
+  surfaceMeasures,
   surfaceRas,
   type CutLabel,
   type ScanAnatomy,
@@ -20,11 +21,10 @@ import {
   languageField,
   networks17Field,
 } from './group-maps.ts';
-import { givenSurface } from './curvature.ts';
 import { boxOf, labelBoxes, SMOOTHING } from './mesh.ts';
 import { ASEG_LABELS, DESIKAN_LABELS, asegSide, isCortex, regionId } from './mindsnap.ts';
 import type { TemplateSpace } from './mni.ts';
-import { ribbonLabelsFile, scanRibbonLabels } from './ribbon-labels.ts';
+import { checkRibbonCut, ribbonLabelsFile, scanRibbonLabels } from './ribbon-labels.ts';
 import {
   fitOutsideTested,
   STATISTICS_FILE,
@@ -106,15 +106,13 @@ export interface ScanSources {
   tables: GroupTables;
   /** What segmented it, for the provenance panel. */
   segmentation: string;
-  /** MNI152NLin2009cAsym from a FreeSurfer folder's own warp, or why the warp was refused. */
-  template?: TemplateSpace;
   /**
-   * The Statistics sheet's record without the thickness and grey-matter volumes, which the anatomy
-   * holds; asked for once every file but the manifest is written.
+   * The Statistics sheet's record without what the anatomy and the measures (`ScanMeasures`) give;
+   * asked for once every file but the manifest is written.
    */
   statistics: () => Omit<
     ScanStatistics,
-    'thickness' | 'unparcelled' | 'gray_volumes' | 'surface_measures'
+    'thickness' | 'unparcelled' | 'gray_volumes' | 'surface_measures' | 'quality'
   >;
   /** The surfaces the cortex was built on, kept vertex for vertex for the export (export.ts). */
   surfaces?: TopoFitSurfaces;
@@ -411,8 +409,33 @@ function scannerSpaces(
   };
 }
 
+/** What the anatomy is measured with once its first files are written (`ScanBuild`). */
+export interface ScanMeasures {
+  quality: NonNullable<ScanStatistics['quality']>;
+  /** MNI152NLin2009cAsym from a FreeSurfer folder's own warp, or why the warp was refused. */
+  template?: TemplateSpace;
+}
+
+/**
+ * The files of the reader's anatomy by name: those its first view opens on, then those its measures
+ * give. A folder opens on the first (subject.ts); a scan is built with both at once.
+ */
+export interface ScanBuild {
+  /** Every file but `measure`'s, the manifest among them. */
+  files: Map<string, ArrayBuffer>;
+  /**
+   * The Statistics sheet's record, with the surface columns measured here; each atlas's ribbon labels
+   * once they are checked; and, with a template, its field and the manifest again with its space.
+   */
+  measure(measures: ScanMeasures): Map<string, ArrayBuffer>;
+}
+
+/** Both of a build's sets of files, as one. */
+export const wholeFiles = (build: ScanBuild, measures: ScanMeasures): Map<string, ArrayBuffer> =>
+  new Map([...build.files, ...build.measure(measures)]);
+
 /** Every file of the reader's anatomy by name, its manifest among them. */
-export async function scanFiles(sources: ScanSources): Promise<Map<string, ArrayBuffer>> {
+export async function scanFiles(sources: ScanSources): Promise<ScanBuild> {
   const { codes, t1, anatomy, subregions: level } = sources;
   const files = new Map<string, ArrayBuffer>();
   // The aseg structures the lobules do not refine are drawn on their level too.
@@ -472,7 +495,6 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
       return { id: atlas.entry.id, file, ...volume, labels: [...tissues, ...labels] };
     }),
   ]);
-  if (sources.template?.space) files.set(sources.template.space.field.file, sources.template.file);
   files.set('mri.volume', mri.compressed);
   files.set('aseg.volume', segmentation.compressed);
   if (level) {
@@ -545,7 +567,7 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
   const millimetres = (value: number) => +value.toFixed(3);
   const measured = sources.statistics();
   const subject = measured.cortex === 'subject';
-  const statistics: ScanStatistics = {
+  const statistics = {
     ...measured,
     // A subject's Desikan-Killiany is its own annotation; a scan's is fsaverage's once registered.
     unparcelled:
@@ -588,15 +610,6 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
             ),
           )
         : null,
-    surface_measures: anatomy.thickness
-      ? Object.fromEntries(
-          anatomy.atlases.flatMap(({ meshes }) =>
-            meshes.flatMap(({ region, thickness }) =>
-              thickness?.surface ? [[region.id, givenSurface(thickness.surface, subject)]] : [],
-            ),
-          ),
-        )
-      : null,
   };
   if (anatomy.sulc) {
     // Per vertex of the surfaces, for the export (export.ts).
@@ -626,8 +639,10 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
         scanProvenance(measured, sources.segmentation, sources.voxelToWorld),
     ),
   );
-  // Each atlas's label at every surface vertex, from which the viewer cuts its parcel solids.
+  // Each atlas's label at every surface vertex, from which the viewer cuts its parcel solids: the
+  // labels are given with the measures, once checked against the parcels drawn.
   const ribbons = new Map<string, Record<string, unknown>>();
+  const ribbonLabels = new Map<string, { atlas: ScanAtlas; labels: ArrayBuffer }>();
   if (anatomy.thickness) {
     files.set('cortical-thickness.json', json({ regions: statistics.thickness!.regions }));
     for (const { entry, meshes } of anatomy.atlases) {
@@ -652,7 +667,7 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
     for (const atlas of anatomy.atlases) {
       const { labels, ...record } = scanRibbonLabels(atlas, anatomy.envelopes);
       const file = ribbonLabelsFile(atlas.entry.id);
-      files.set(file, labels.buffer);
+      ribbonLabels.set(file, { atlas, labels: labels.buffer });
       ribbons.set(atlas.entry.id, {
         file,
         ...record,
@@ -718,8 +733,7 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
     );
     files.set(LANGUAGE_VOLUME, languageVolume.compressed);
   }
-  files.set(
-    'manifest.json',
+  const manifest = (template?: TemplateSpace) =>
     json({
       schema_version: 1,
       anatomy: {
@@ -873,7 +887,7 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
       }),
       // Read between the pial and white surfaces, which only a fitted cortex has vertex for vertex.
       ...(anatomy.thickness && {
-        coordinate_spaces: scannerSpaces(sources.voxelToWorld, cropped, sources.template),
+        coordinate_spaces: scannerSpaces(sources.voxelToWorld, cropped, template),
       }),
       scan_statistics: {
         file: STATISTICS_FILE,
@@ -883,11 +897,36 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
         input_file: statistics.input.file,
         ...(sources.archive && { archive: sources.archive.name }),
       },
-    }),
-  );
+    });
+  files.set('manifest.json', manifest());
   if (structures !== new Set(STRUCTURE_CODES.filter((code) => present.has(code))).size) {
     throw new Error('A labelled structure has no mesh');
   }
-  files.set(STATISTICS_FILE, json(statistics));
-  return files;
+  return {
+    files,
+    measure({ quality, template }) {
+      const given = new Map<string, ArrayBuffer>();
+      for (const [file, { atlas, labels }] of ribbonLabels) {
+        checkRibbonCut(atlas, anatomy.envelopes);
+        given.set(file, labels);
+      }
+      if (template?.space) given.set(template.space.field.file, template.file);
+      if (template) given.set('manifest.json', manifest(template));
+      const { unparcelled, thickness, gray_volumes, ...rest } = statistics;
+      given.set(
+        STATISTICS_FILE,
+        json({
+          ...rest,
+          quality,
+          unparcelled,
+          thickness,
+          gray_volumes,
+          surface_measures: anatomy.thickness
+            ? surfaceMeasures(anatomy, sources.surfaces!, subject)
+            : null,
+        } satisfies ScanStatistics),
+      );
+      return given;
+    },
+  };
 }

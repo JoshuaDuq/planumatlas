@@ -173,11 +173,12 @@ export async function runBatch(
     for (; at < entries.length && !signal.aborted; at++) {
       const scan = entries[at]!;
       const index = at;
-      // A batch's scan is neither registered nor given its lobules (scan.ts `buildScanFiles`).
+      // A batch's scan is neither registered nor given its lobules (scan.ts `buildScanFiles`), and
+      // a folder is measured as it is built.
       const stages = (fits: boolean) =>
         'file' in scan
           ? scanStages(fits, licensed, false).filter((stage) => stage !== 'lobules')
-          : SUBJECT_STAGES;
+          : SUBJECT_STAGES.filter((stage) => stage !== 'measuring');
       const change = (next: Partial<Extract<BatchEntry, { status: 'working' }>>) => {
         const entry = entries[index]!;
         // A report that arrives once its scan has ended changes nothing.

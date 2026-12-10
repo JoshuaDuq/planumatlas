@@ -1,4 +1,4 @@
-import { localFile } from './local-anatomy.ts';
+import { awaitsMeasures, localFile } from './local-anatomy.ts';
 import PUBLISHED, { type PublishedRecord } from './published-files.ts';
 
 export type AssetErrorCode = 'asset-fetch' | 'asset-updated';
@@ -29,12 +29,12 @@ const REVALIDATE = { cache: 'no-cache', priority: 'high' } as const;
 
 /**
  * The build's record of a published file, or null when there is no published
- * map or the file is the reader's own (`local-anatomy.ts`). A file the map does
+ * map or the file is the reader's own, measured or not (`local-anatomy.ts`). A file the map does
  * not list is an error: the viewer only asks for what the manifests name, and
  * those are in the map.
  */
 export function publishedRecord(url: string | URL): PublishedRecord | null {
-  if (!PUBLISHED.files || localFile(url)) return null;
+  if (!PUBLISHED.files || localFile(url) || awaitsMeasures(url)) return null;
   const address = new URL(url, globalThis.location?.href);
   const path = address.pathname.startsWith(PUBLISHED.base)
     ? decodeURIComponent(address.pathname.slice(PUBLISHED.base.length))

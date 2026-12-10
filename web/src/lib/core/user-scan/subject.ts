@@ -470,9 +470,12 @@ async function qualityFiles(
 }
 
 /**
- * Every file of the anatomy of the subject named `name`. Its label volume must lie on FreeSurfer's
- * conformed grid, as recon-all leaves it without -hires (`subjectGrid`). An archive is built again as
- * the scan it was saved from: on the grid, bytes and statistics its provenance and files state.
+ * The files of the anatomy of the subject named `name`: those its first view opens on, and `measure`,
+ * which gives the rest once they are written (files.ts `ScanBuild`): the quality measures, the
+ * surface columns, the checked ribbon labels and the folder's MNI152 space. Its label volume must lie
+ * on FreeSurfer's conformed grid, as recon-all leaves it without -hires (`subjectGrid`). An archive is
+ * built again as the scan it was saved from: on the grid, bytes and statistics its provenance and
+ * files state.
  */
 export async function buildSubjectFiles(
   name: string,
@@ -480,7 +483,7 @@ export async function buildSubjectFiles(
   { atlasRecords, ...companions }: Omit<ScanCompanions, 'segmentation' | 'segmentationSeconds'>,
   fsaverage: Fsaverage,
   { onProgress, onView }: Pick<BuildListener, 'onProgress' | 'onView'>,
-): Promise<Map<string, ArrayBuffer>> {
+): Promise<{ files: Map<string, ArrayBuffer>; measure: () => Promise<Map<string, ArrayBuffer>> }> {
   const started = performance.now();
   const { archive } = buffers;
   const [labels, orig] = await Promise.all([
@@ -511,16 +514,13 @@ export async function buildSubjectFiles(
     archive?.steps.some(({ step }) => step === 'lobules') ? BROWSER_LOBULES : undefined,
   );
   const talairach = buffers.talairach === undefined ? null : readTalairach(buffers.talairach);
-  const [anatomy, template] = await Promise.all([
-    shadedAnatomy(
-      codes,
-      t1,
-      occlusionOf(companions.appearance),
-      read.surfaces,
-      read.layers && { ...atlasRecords, ...read.layers, ownAnnotations: folderAtlases(buffers) },
-    ),
-    buffers.warp && templateSpace(buffers.warp, labels.volumes[0]!, labels.voxelToWorld),
-  ]);
+  const anatomy = await shadedAnatomy(
+    codes,
+    t1,
+    occlusionOf(companions.appearance),
+    read.surfaces,
+    read.layers && { ...atlasRecords, ...read.layers, ownAnnotations: folderAtlases(buffers) },
+  );
   const building = () => (performance.now() - started) / 1000;
   const common = {
     codes,
@@ -529,8 +529,8 @@ export async function buildSubjectFiles(
     surfaces: read.surfaces,
     ...companions,
   };
-  if (archive)
-    return scanFiles({
+  if (archive) {
+    const build = await scanFiles({
       ...common,
       voxelToWorld: archive.grid.vox2ras,
       segmentation: `${archive.made_by}; read back from the archive ${name}`,
@@ -550,22 +550,17 @@ export async function buildSubjectFiles(
           read.surfaces,
           archive.cortex === 'subject' ? SUBJECT_ARCHIVE_VOLUMES : SCAN_VOLUMES,
         ),
-        quality: archiveQuality(archive.cortex),
       }),
       archive: { name, provenance: archive },
     });
-  const quality = subjectQuality({
-    files: qualityRead!,
-    dims: GRID,
-    codes: labels.volumes[0]!,
-    orig: orig.volumes[0]!,
-    surfaces: read.surfaces,
-    anatomy,
-  });
-  return scanFiles({
+    return {
+      files: build.files,
+      measure: async () => build.measure({ quality: archiveQuality(archive.cortex) }),
+    };
+  }
+  const build = await scanFiles({
     ...common,
     voxelToWorld: labels.voxelToWorld,
-    ...(template && { template }),
     segmentation: `FreeSurfer subject folder: aparc+aseg, the white and pial surfaces, the thickness, the sulcal depth and ${annotations(buffers)}, Yeo’s 17 networks, the language network and the body map read from fsaverage through the subject’s sphere.reg${subregions ? `; ${subregions.source}` : ''}`,
     ...(subregions && { subregions }),
     statistics: () => ({
@@ -591,7 +586,23 @@ export async function buildSubjectFiles(
         ),
         ...(talairach && { EstimatedTotalIntraCranialVol: estimatedTiv(talairach) }),
       },
-      quality,
     }),
   });
+  return {
+    files: build.files,
+    measure: async () => {
+      const template =
+        buffers.warp &&
+        (await templateSpace(buffers.warp, labels.volumes[0]!, labels.voxelToWorld));
+      const quality = subjectQuality({
+        files: qualityRead!,
+        dims: GRID,
+        codes: labels.volumes[0]!,
+        orig: orig.volumes[0]!,
+        surfaces: read.surfaces,
+        anatomy,
+      });
+      return build.measure({ quality, ...(template && { template }) });
+    },
+  };
 }

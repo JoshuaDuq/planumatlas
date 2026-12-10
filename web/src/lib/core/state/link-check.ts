@@ -20,7 +20,7 @@ export interface KnownLinkIds {
   maps: ReadonlySet<string>;
   spinalCord: boolean;
   /** The coordinate spaces published, `unstated` among them; none on an anatomy without them. */
-  coordinateSpaces: ReadonlySet<string>;
+  coordinateSpaces: Pick<ReadonlySet<string>, 'has'>;
   /** The anatomy's own tract bundles a lesion reaches; none on an anatomy without tracts of its own. */
   /** The bundles the Tracts tab lists. */
   tracts: ReadonlySet<string>;

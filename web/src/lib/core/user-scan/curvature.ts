@@ -325,10 +325,11 @@ export function surfaceCurvature(positions: Float32Array, faces: Uint32Array): S
  */
 export function regionSurface(
   curvature: SurfaceCurvature | Pick<SurfaceCurvature, 'area'>,
-  vertices: readonly number[],
+  vertices: readonly number[] | Uint32Array,
 ): Partial<Record<SurfaceColumn, number>> {
   if (!('mean' in curvature)) {
-    const surface = vertices.reduce((sum, v) => sum + curvature.area[v]!, 0);
+    let surface = 0;
+    for (const v of vertices) surface += curvature.area[v]!;
     return { NumVert: vertices.length, SurfArea: surface };
   }
   const { mean, gaussian, k1, k2, area } = curvature;

@@ -6,7 +6,8 @@
   import { isIndependentTractReference } from '../../lib/core/diffusion/presentation.ts';
   import { sulcExtent } from '../../lib/core/catalog/sulcal-depth.ts';
   import { visibilityOf } from '../../lib/core/catalog/visibility.ts';
-  import { t } from '../../lib/core/i18n/index.ts';
+  import { scanCopy, t } from '../../lib/core/i18n/index.ts';
+  import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
   import { codeOf, TractViewerLoadError } from '../../lib/core/i18n/errors.ts';
   import { mapFileReason } from '../../lib/core/user-map/map-file-error.ts';
   import { comparesMap, legendFor, paintFor, paintKind } from '../../lib/core/state/paint.ts';
@@ -469,30 +470,43 @@
         : undefined}
       onDeclineGuide={() => app.dismissGuideOffer()}
     />
+    <!-- A folder's coordinate spaces are whole once it is measured (world.ts `measured`). -->
+    {@const measuring = world.userScan.measuring && model.manifest.anatomy.id === SCAN_ANATOMY}
+    {#snippet spacesFollow()}
+      <p class="spaces-follow" role="status">{scanCopy(current.lang).spacesFollow}</p>
+    {/snippet}
     {#snippet overlayPopover({ close }: { close: () => void })}
-      {#await overlayPopoverCode() then { default: OverlayPopover }}
-        <OverlayPopover
-          map={world.userMap}
-          spaces={model.manifest.coordinate_spaces!}
-          lang={current.lang}
-          onPlace={async (mm, space) => {
-            if (await world.coordinates!.place(mm, space)) showReport(close);
-          }}
-        />
-      {:catch error}
-        <p class="overlay-failed" role="alert">
-          {mapFileReason(t(current.lang, 'overlay'), t(current.lang, 'errors'), error)}
-        </p>
-      {/await}
+      {#if measuring}
+        {@render spacesFollow()}
+      {:else}
+        {#await overlayPopoverCode() then { default: OverlayPopover }}
+          <OverlayPopover
+            map={world.userMap}
+            spaces={model.manifest.coordinate_spaces!}
+            lang={current.lang}
+            onPlace={async (mm, space) => {
+              if (await world.coordinates!.place(mm, space)) showReport(close);
+            }}
+          />
+        {:catch error}
+          <p class="overlay-failed" role="alert">
+            {mapFileReason(t(current.lang, 'overlay'), t(current.lang, 'errors'), error)}
+          </p>
+        {/await}
+      {/if}
     {/snippet}
     {#snippet coordinatePopover({ close }: { close: () => void })}
-      <CoordinatePopover
-        lesion={world.lesion}
-        placement={world.coordinates!}
-        lang={current.lang}
-        {reportShown}
-        onReport={() => showReport(close)}
-      />
+      {#if measuring}
+        {@render spacesFollow()}
+      {:else}
+        <CoordinatePopover
+          lesion={world.lesion}
+          placement={world.coordinates!}
+          lang={current.lang}
+          {reportShown}
+          onReport={() => showReport(close)}
+        />
+      {/if}
     {/snippet}
     {#if app.embed}
       <!-- A frame has no tools: the row of a section its link opened, on the dock's plate and in its place. -->
@@ -769,6 +783,13 @@
           var(--stage-gutter) + 2 * var(--lh-caption) + var(--space-1) + var(--space-2)
         );
       }
+    }
+    /* In the Coordinate and Overlay tools' place while a folder is measured. */
+    .spaces-follow {
+      margin: 0;
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
+      color: var(--overlay-ink-muted);
     }
     /* As the Overlay words a file it cannot read. */
     .overlay-failed {
