@@ -96,6 +96,10 @@
   let library = $state.raw<ReferenceLibrary | null>(null);
   let loading = $state<'idle' | 'loading' | 'failed'>('idle');
   let referencesHeading: HTMLElement;
+  function showReferences() {
+    referencesHeading.focus({ preventScroll: true });
+    referencesHeading.scrollIntoView({ block: 'start' });
+  }
   function retry(event: MouseEvent) {
     if (document.activeElement === event.currentTarget) referencesHeading.focus();
     load();
@@ -234,6 +238,9 @@
       {copy.provenance}
     </h2>
   {/snippet}
+  <button type="button" class="references-jump" onclick={showReferences}>
+    {copy.references} <span aria-hidden="true">↓</span>
+  </button>
   {@render facts(rows, english)}
   <section class="provenance-references" aria-labelledby="{uid}-references">
     <h3
@@ -309,6 +316,20 @@
     .provenance-title {
       margin: 0;
     }
+    .references-jump {
+      min-height: var(--control-height);
+      margin-top: var(--space-2);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--accent);
+      font: inherit;
+      font-size: var(--text-ui);
+      text-align: start;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
     @media (min-width: 801px) and (min-height: 481px),
       (min-width: 801px) and (orientation: portrait) {
       :global(.dialog):has(.provenance-title) {
@@ -378,6 +399,7 @@
     }
     .provenance-subtitle {
       margin: 0 0 var(--space-1);
+      scroll-margin-block-start: var(--space-3);
       font-size: var(--text-ui);
       font-weight: 600;
       line-height: var(--lh-ui);
