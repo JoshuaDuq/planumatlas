@@ -3548,8 +3548,8 @@
    "[\"\"] → \"The scan and the labels as volumes, on FreeSurfer’s conformed grid.\""
   ],
   "readBack": [
-   "[\"Alpha\"] → \"Read back from the archive Alpha, which Planum saved. The times are those of the run that made it, but for building the 3D view.\"",
-   "[\"\"] → \"Read back from the archive , which Planum saved. The times are those of the run that made it, but for building the 3D view.\""
+   "[\"Alpha\"] → \"Read back from the archive Alpha, which Planum saved. The times are those of the run that made it, but for building the 3D view. Measures from files the archive does not hold are not given.\"",
+   "[\"\"] → \"Read back from the archive , which Planum saved. The times are those of the run that made it, but for building the 3D view. Measures from files the archive does not hold are not given.\""
   ],
   "fit": "Fit",
   "file": "File",
@@ -3617,7 +3617,8 @@
   "qualityAbsent": {
    "meshed": "the cortex was meshed from the labels, so there are no white and pial surfaces to sample.",
    "template": "TopoFit deforms a template whose topology is fixed, so its surfaces have no defects to correct.",
-   "scan": "not given for a scan processed in this browser. On two of three test heads they differed from FreeSurfer’s by more than 20%."
+   "scan": "not given for a scan processed in this browser. On two of three test heads they differed from FreeSurfer’s by more than 20%.",
+   "archive": "an archive Planum saved does not hold the files they are read or computed from."
   },
   "qualityMissing": [
    "[\"Alpha\"] → \"the folder has no Alpha.\"",
@@ -3724,7 +3725,7 @@
    "dicomNone": "No DICOM image was found, and this is not a NIfTI or FreeSurfer volume.",
    "dicom": "dcm2niix could not convert these DICOM files.",
    "dicomVolumes": "This series converts to several volumes. Open one T1-weighted 3-D series.",
-   "subjects": "This folder holds several FreeSurfer subjects. Choose the folder of one.",
+   "bids": "This BIDS dataset holds no T1-weighted scan (anat/sub-…_T1w.nii.gz).",
    "subjectFile": [
     "[\"Alpha\"] → \"This FreeSurfer subject has no Alpha. recon-all writes it before it ends.\"",
     "[\"\"] → \"This FreeSurfer subject has no . recon-all writes it before it ends.\""
@@ -3750,6 +3751,7 @@
     "[\"Alpha\"] → \"This archive has no Alpha. Planum writes it into every archive it opens again.\"",
     "[\"\"] → \"This archive has no . Planum writes it into every archive it opens again.\""
    ],
+   "archiveAlone": "An archive is opened alone. Choose its ZIP file or its folder without other scans, subjects or archives.",
    "worker": "The browser stopped the worker processing the scan. Open the scan again, or in another browser.",
    "keptOld": [
     "[\"Alpha\"] → \"Alpha, kept in this browser by an earlier Planum, cannot be opened and is removed. Open the scan again, then keep it.\"",
@@ -3771,12 +3773,14 @@
   "dialog": {
    "title": "Open your scan",
    "working": "Processing your scan",
+   "measuring": "Measuring your scans",
+   "measured": "Measurements of your scans",
    "lead": "Planum segments a T1-weighted MRI in this browser and opens it as the subject.",
    "drop": "Drop a file or a folder here, or",
    "dropping": "Drop the file or folder to open it",
    "choose": "Choose a file…",
    "chooseFolder": "Choose a folder…",
-   "accepts": "One T1-weighted 3-D volume: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) or a DICOM series; or a FreeSurfer subject folder, or an archive Planum saved (.zip)",
+   "accepts": "One T1-weighted 3-D volume: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) or a DICOM series; or a FreeSurfer subject folder, or an archive Planum saved (.zip). Several volumes, a BIDS dataset or a SUBJECTS_DIR are measured into one table.",
    "dicom": {
     "files": [
      "[\"Alpha\"] → \"Alpha files\"",
@@ -3979,6 +3983,38 @@
     "[\"\",\"Alpha\"] → \"its nodes land on the matching hemisphere at , under Alpha.\""
    ]
   }
+ },
+ "scanBatch": {
+  "lead": "Each scan is segmented and fitted as when it is opened alone, one at a time and without the registration. Only its measurements are kept.",
+  "progress": "Scans measured",
+  "ended": [
+   "[0,1] → \"0 of 1 scans\"",
+   "[1,2] → \"1 of 2 scans\"",
+   "[2,183] → \"2 of 183 scans\"",
+   "[183,12345] → \"183 of 12345 scans\"",
+   "[12345,0] → \"12345 of 0 scans\""
+  ],
+  "scans": "Scans",
+  "waiting": "Waiting",
+  "failed": "Not measured",
+  "cancelled": "Cancelled",
+  "open": "Open",
+  "openNote": "Open processes a scan again and opens it as the subject.",
+  "continues": "You can close this window. The scans are measured meanwhile.",
+  "begun": [
+   "[0,1,\"Alpha\"] → \"Scan 0 of 1: Alpha\"",
+   "[1,2,\"\"] → \"Scan 1 of 2: \"",
+   "[2,183,\"Alpha\"] → \"Scan 2 of 183: Alpha\"",
+   "[183,12345,\"\"] → \"Scan 183 of 12345: \"",
+   "[12345,0,\"Alpha\"] → \"Scan 12345 of 0: Alpha\""
+  ],
+  "done": [
+   "[0,1] → \"0 of 1 scans measured.\"",
+   "[1,2] → \"1 of 2 scans measured.\"",
+   "[2,183] → \"2 of 183 scans measured.\"",
+   "[183,12345] → \"183 of 12345 scans measured.\"",
+   "[12345,0] → \"12345 of 0 scans measured.\""
+  ]
  },
  "overlayTable": {
   "download": "Download region table",
