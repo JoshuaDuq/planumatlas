@@ -930,10 +930,10 @@
         height: 20px;
       }
     }
-    /* At the narrowest phone widths, the position field keeps its spoken unit while the slider keeps room. */
+    /* Use one small gap between the value and its unit on the narrowest phones. */
     @media (max-width: 360px) {
       .section-bar[data-compact='true'] .cut-unit {
-        display: none;
+        margin-left: 0;
       }
       .section-bar[data-compact='true'][data-pending='false'] .section-bar-row:first-child {
         column-gap: var(--space-1);
