@@ -327,6 +327,22 @@
       scrollbar-gutter: stable;
       padding-bottom: var(--space-3);
     }
+    /* In a short landscape panel, a pinned field and system picker can hide the entire tree. */
+    @media (max-height: 480px) and (orientation: landscape) {
+      .explorer:not([data-searching]) {
+        display: block;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
+      }
+      .explorer:not([data-searching]) :global(.search-box) {
+        position: relative;
+        top: auto;
+      }
+      .tree-pane {
+        overflow: visible;
+      }
+    }
     /* Browse scope: 13px at its words' widths so Expand all fits beside it (navigator.css:226-228). */
     .tree-head :global(.tree-scope) {
       flex: none;
