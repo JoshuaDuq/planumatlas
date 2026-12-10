@@ -123,7 +123,7 @@ At load, `validateFunctionalRegions` (`functional-regions.ts`) rejects a file th
 | `test_named_regions_keep_the_published_area_lists` | Area lists as published | exact |
 | Rejection tests (`test_an_area_in_two_sections_is_rejected` and 9 others) | Duplicated, missing, non-HCP or integer-typed areas, misordered sections, missing PMID, contradictory contested record, wrong hemisphere, missing area all fail | passes |
 | `test_export_publishes_both_levels_and_their_sources`; `functional_regions.validate` | Published file equals the rebuild from the manifest's regions | 360 areas in sections, 114 in named regions |
-| `test_regions_that_share_a_surface_edge_differ_in_colour_for_dichromats_too` | Edge-sharing regions on CDMD and `fsaverage`, normal, protan and deutan vision (Machado et al. 2009, severity 1) | OKLab ΔE ≥ 15, both levels |
+| `test_regions_that_share_a_surface_edge_differ_in_colour_for_dichromats_too` | Edge-sharing regions on CDMD and `fsaverage`, normal, protan and deutan vision (Machado, Oliveira & Fernandes 2009, severity 1; IEEE Trans. Vis. Comput. Graph. 15, 1291–1298, [doi:10.1109/TVCG.2009.113](https://doi.org/10.1109/TVCG.2009.113)) | OKLab ΔE ≥ 15, both levels |
 | `web/src/lib/core/learning/references.test.ts` | DOIs and PMIDs name the cited works (fetched records) | passes |
 
 The colour test takes ΔE as 100 times the Euclidean distance between two colours in OKLab.
