@@ -265,9 +265,14 @@ describe('search', () => {
     expect(headings.some((h) => h.startsWith('Neurosynth terms'))).toBe(true);
   });
 
-  test('typing never moves focus', async () => {
-    mount();
+  test('a new query starts at the first match and keeps focus in the field', async () => {
+    await mount();
+    const scroller = document.querySelector<HTMLElement>('.browser')!;
+    Object.assign(scroller.style, { height: '150px', overflowY: 'auto' });
+    scroller.scrollTop = 200;
+    expect(scroller.scrollTop).toBe(200);
     await search('lang');
+    expect(scroller.scrollTop).toBe(0);
     expect(document.activeElement).toBe(fieldElement());
   });
 

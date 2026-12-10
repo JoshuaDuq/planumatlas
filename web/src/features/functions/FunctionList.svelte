@@ -94,6 +94,10 @@
     if (anchor !== null && scroller && group) scroller.scrollTop += group.offsetTop - anchor;
     anchor = null;
   });
+  $effect(() => {
+    void query;
+    if (scroller) scroller.scrollTop = 0;
+  });
   const others = $derived(elsewhere(query));
   const empty = $derived(
     query !== '' && content.matches.functions === 0 && content.matches.terms === 0,
