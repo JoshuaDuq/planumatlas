@@ -1,4 +1,4 @@
-import { Group, Plane, Vector3 } from 'three';
+import { Plane, Vector3 } from 'three';
 import type { Mesh, Raycaster } from 'three';
 import type { CutMode, LanguageNetwork, Paint, Region, Rgb, SliceCrop } from '../../types/index.ts';
 import { MAP_ATLASES, cutAtlasFor } from '../../core/catalog/cut-labels.ts';
@@ -10,6 +10,7 @@ import type {
 } from '../../core/catalog/segmentation-agreement.ts';
 import { hitRegion } from '../model/picking.ts';
 import type { CircuitMapKind } from '../render/materials.ts';
+import { RestingGroup } from '../render/resting-group.ts';
 import { loadOtherAnatomyFiles } from '../../core/assets/published-assets.ts';
 import type { StageHit } from '../model/picking.ts';
 import { TissueSections } from '../tissues/gpu-sections.ts';
@@ -132,7 +133,8 @@ export class BrainSections extends EventTarget {
   readonly model: SectionsModel;
   readonly metadataUrl: string | URL;
   readonly tissues: TissueSections;
-  readonly group = new Group();
+  /** Hidden while there is no cut: the hundreds of solids it holds then rest (`RestingGroup`). */
+  readonly group = new RestingGroup();
   volumes: LoadedVolumes | null = null;
   /** NextBrain's compared structures on aseg's grid, loaded the first time agreement is shown. */
   private compared: Promise<Volume> | null = null;

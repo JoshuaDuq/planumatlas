@@ -25,6 +25,7 @@ import {
 } from 'three';
 import type { Intersection, Material, MeshPhysicalMaterial, StencilOp, WebGLRenderer } from 'three';
 import { MeshBVH, acceleratedRaycast, computeBoundsTree } from 'three-mesh-bvh';
+import { RestingGroup } from '../render/resting-group.ts';
 import { liftFor } from './highlight.ts';
 import { sectionTriangles } from './plane-section.ts';
 import type { BvhGeometry, SectionResult } from './plane-section.ts';
@@ -219,7 +220,8 @@ export class SolidSections {
     probe.matrix.copy(source.matrixWorld);
     probe.matrixWorld.copy(source.matrixWorld);
     probe.raycast = acceleratedRaycast;
-    const group = new Group();
+    // Most solids are hidden in any one cut, and each pick walks them all.
+    const group = new RestingGroup();
     const back = new Mesh(
       source.geometry,
       stencilMaterial(this.plane, BackSide, IncrementWrapStencilOp),
