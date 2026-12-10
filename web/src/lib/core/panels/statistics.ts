@@ -36,7 +36,7 @@ export interface StatisticsSheet {
   /** Paired aseg structures' volumes by side, then midline structures', where there are any. */
   structures: StatisticsTable;
   midline: StatisticsTable | null;
-  /** The same of each family of a subject folder's subregion files (user-scan/subregions.ts). */
+  /** The same of each family of subregions: CerebNet's lobules, a folder's or this browser's (user-scan/subregions.ts). */
   subregions: {
     title: string;
     structures: StatisticsTable | null;

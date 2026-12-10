@@ -1,6 +1,6 @@
-// The cerebellar lobules FastSurfer's CerebNet writes in a subject folder beside aparc+aseg, drawn as
-// its file labels the conformed grid, every code a structure of its own, on a detail level beside
-// the aseg one.
+// The cerebellar lobules of FastSurfer's CerebNet, from a subject folder's file beside aparc+aseg or
+// run in this browser (cerebnet/), drawn on the conformed grid, every code a structure of its own, on
+// a detail level beside the aseg one.
 import type { Region } from '../../types/index.ts';
 import { readNifti, type NiftiImage } from '../user-map/nifti.ts';
 import {
