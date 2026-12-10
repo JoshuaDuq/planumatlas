@@ -15,7 +15,7 @@ Planum draws the deep anatomy of one brain, `sub_013` of the MGH Connectome Diff
 | :--- | :--- | :--- |
 | T1 | MGH CDMD `sub_013` (figshare collection 5315474, file 30790102; CC0), defaced before release | `input_sha256: 16e91371…730b` in `config/model.yaml` |
 | Reconstruction (`orig`, `brain`, `aseg`, `wmparc`, `ribbon`) | FreeSurfer 8.2 (`freesurfer-macOS-darwin_arm64-8.2.0-20260314-d932c45`), `scripts/reconstruct_subject.py` | `data/sources.json`, `reconstruction.json` |
-| NextBrain labels | [NextBrain](../reference/references.md#cortical-and-subcortical-atlases) (Casamitjana et al. 2025) `atlas_simplified.zip`, segmented as in Puonti et al. 2026 through SuperSynth (`SuperSynth_August_2025.pth`) | zip sha256 `8ea7c5aa…8f19`, extracted tree `20d9c58f…35e2`, model `7f759267…fd1d` |
+| NextBrain labels | [NextBrain](../reference/references.md#cortical-and-subcortical-atlases) (Casamitjana et al. 2025) `atlas_simplified.zip`, segmented as in Puonti et al. 2026 through SuperSynth (`SuperSynth_August_2025.pth`; FreeSurfer's name for what the paper calls the segmentation module of its BrainFM model) | zip sha256 `8ea7c5aa…8f19`, extracted tree `20d9c58f…35e2`, model `7f759267…fd1d` |
 | Cerebellar lobules | [CerebNet](../reference/references.md#reference-datasets-and-tools), FastSurfer v2.6.0 (commit `1dc02473…4f21`; Apache-2.0) | commit and six checkpoint sha256 values in `scripts/segment_cerebellum.py` |
 
 The subject, called CDMD below, was chosen from the dataset's 33 published FreeSurfer 6 reconstructions (26 participants and seven rescans) for the fewest surface defect holes (14); `config/model.yaml` records the choice, and no published file repeats the count. It was reconstructed again with FreeSurfer 8.2 from the same T1. With the FreeSurfer 6 aseg, NextBrain's left amygdala met aseg at Dice 0.793, below the 0.8 floor (also recorded in `config/model.yaml`). The FreeSurfer 8.2 reconstruction has 8 defect holes before repair (3 left, 5 right; `stats/aseg.stats`).
@@ -113,7 +113,7 @@ The anatomy is one individual's. Its folds, sizes and asymmetries are not normat
 
 NextBrain and CerebNet are model estimates. Agreement with aseg bounds their difference, not their accuracy. SuperSynth's QC is predicted from the shapes in its label map, not from the scan. It flags a failed segmentation, not a misplaced boundary. The claustrum is fragmented. The medial geniculate unit is the dorsal division only (label 504).
 
-On the [MNI template](mni-template.md) CerebNet's lobule borders in the hemispheres do not follow fissures that can be seen. SUIT folds vermis I–V into lobules I–IV and V, so the anterior vermis cannot be shown alone. A fissure with no voxel more than half fluid stays filled.
+On the [MNI template](mni-template.md) CerebNet's lobule borders in the hemispheres do not follow fissures that can be seen. CerebNet's protocol subdivides the vermis as it does the hemispheres except in the anterior lobe (Faber et al. 2022), so the anterior vermis cannot be shown alone. A fissure with no voxel more than half fluid stays filled.
 
 Cut faces are coarser than surfaces (0.8 mm blocks), and 31 small labels appear on no cut. Of the 322 aseg and NextBrain solids, 115 touch themselves across voxel corners (non-manifold edges; 1 of aseg's and 114 of NextBrain's). Their enclosed volume stays definite. The 0.6 mm smoothing is a display bound and adds no resolution.
 
