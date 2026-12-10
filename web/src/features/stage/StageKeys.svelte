@@ -621,6 +621,14 @@
       .stage-key-toggle {
         min-height: 44px;
       }
+      /* The direction key has three read-only rows. Let its wrapped title scroll with them. */
+      .stage-key[data-name='direction'] {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+      .stage-key[data-name='direction'] > div {
+        flex-shrink: 0;
+      }
       .stage-key:not([data-name='direction']) .stage-key-list {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         column-gap: var(--space-3);
