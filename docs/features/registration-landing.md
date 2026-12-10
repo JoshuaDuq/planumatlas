@@ -102,7 +102,7 @@ The values of the table are those of `landing` in `validation.json`, of `data/cd
 
 ## Limitations
 
-The benchmark measures one registration (MNI152NLin2009cAsym, SynthMorph). The arterial atlas, the striatal atlas, the cerebellar atlas and the stroke lesions each use their own SynthMorph registration from another template. None of those templates has fine structures of its own to carry, so their landing on fine structures is not measured. The radius is applied to them as the same method's measured error, and each map's own check is published beside it.
+The benchmark measures one registration (MNI152NLin2009cAsym, SynthMorph; Hoffmann et al. 2024, [doi:10.1162/imag_a_00197](https://doi.org/10.1162/imag_a_00197)). The arterial atlas, the striatal atlas, the cerebellar atlas and the stroke lesions each use their own SynthMorph registration from another template. None of those templates has fine structures of its own to carry, so their landing on fine structures is not measured. The radius is applied to them as the same method's measured error, and each map's own check is published beside it.
 
 Dice punishes a small structure for a miss that a large one absorbs: the median miss of 1.17 mm is most of the radius of a 20 mm³ sphere (1.7 mm). The classes describe overlap, not a different registration quality by size.
 
