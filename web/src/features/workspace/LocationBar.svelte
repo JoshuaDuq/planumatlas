@@ -49,7 +49,7 @@
   const group = $derived(crumbs[1]);
 </script>
 
-<div class="detail-location">
+<div class="detail-location" class:named-back={backLabel && !group}>
   <nav class="detail-path" class:mode-back={group && !backLabel} aria-label={copy.path}>
     <ol>
       <li>
@@ -209,6 +209,11 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    .named-back:has(.detail-trailing > :global(button)) .detail-back-label {
+      white-space: normal;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+    }
     .detail-back[aria-disabled='true'] {
       color: var(--text-tertiary);
       cursor: default;
@@ -253,6 +258,21 @@
       line-height: var(--lh-caption);
       text-align: start;
       text-wrap: balance;
+    }
+    /* Give a named return destination its own row when Restore also needs the space. */
+    @container detail-panel (max-width: 13rem) {
+      .named-back:has(.detail-trailing > :global(button)) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+      }
+      .named-back .detail-path:has(~ .detail-trailing > :global(button)) {
+        grid-column: 1 / -1;
+        min-height: var(--control-height);
+      }
+      .named-back .detail-trailing > :global(button) {
+        min-height: var(--control-height);
+        padding-left: var(--panel-inset);
+      }
     }
     @container detail-location (max-width: 13rem) {
       .detail-location:has(:global(.start-route)) .detail-path {

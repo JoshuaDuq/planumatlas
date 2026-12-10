@@ -427,6 +427,9 @@
 
 <style>
   @layer features {
+    #inspector {
+      container: detail-panel / inline-size;
+    }
     /*
      * One task panel beside the anatomy; its parts are the panel's own flex items (layout.css:13-21).
      * :where keeps this at zero specificity, so H1a's phone rule (#workspace-panel { display: contents })
