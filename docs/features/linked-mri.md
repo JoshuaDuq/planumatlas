@@ -19,7 +19,7 @@ Linked MRI shows the subject's own T1-weighted (T1) magnetic resonance imaging (
 | `fa.nii.gz` ([tracts](tracts.md#data); MGH Connectome Diffusion Microstructure Dataset (CDMD) only) | Fractional anisotropy (FA) on the diffusion T1's grid, placed in surface RAS (right, anterior, superior) by `surface-space.json`; downloaded the first time **FA opacity** leaves 0 |
 | `language-network.volume` ([language network](language-network.md#data)) | The network's share in each voxel of the grey ribbon, `uint8`; downloaded the first time the map is shown with the planes open |
 
-Each volume record carries `shape`, `dtype`, `order: "F"`, `compression: "gzip"`, `byte_length`, `sha256` (file), `decoded_sha256` (payload), `voxel_to_surface_ras_mm` and `voxel_spacing_mm`. The cropped record adds `source_shape` and `crop_corner_voxel`. `display` holds `field_of_view_mm` = 256, `texture_size` = 512 and the measured window (`window_center`, `window_width`), level 94 and width 188 on CDMD. The T1 is `orig.mgz`, conformed to $256^3$ at 1 mm but not intensity-normalised.
+Each volume record carries `shape`, `dtype`, `order: "F"`, `compression: "gzip"`, `byte_length`, `sha256` (file), `decoded_sha256` (payload), `voxel_to_surface_ras_mm` and `voxel_spacing_mm`. The cropped record adds `source_shape` and `crop_corner_voxel`. `display` holds `field_of_view_mm` = 256, `texture_size` = 512 and the measured window (`window_center`, `window_width`), level 97.45 and width 181.1 on CDMD. The T1 is `orig.mgz`, conformed to $256^3$ at 1 mm but not intensity-normalised.
 
 ## Method
 
@@ -33,9 +33,9 @@ Each volume record carries `shape`, `dtype`, `order: "F"`, `compression: "gzip"`
 
 The window was measured from the T1 inside every non-zero voxel of FreeSurfer's subcortical segmentation, aseg (`display_window`). With $P_{99.9}$ the 99.9th percentile of that signal,
 
-$$h = 2\left\lceil P_{99.9}/2 \right\rceil, \qquad \text{level} = h/2, \qquad \text{width} = h,$$
+$$h = 2\left\lceil P_{99.9}/2 \right\rceil, \qquad \text{level} = (z + h)/2, \qquad \text{width} = h - z,$$
 
-so the window runs from 0 to an even ceiling $h$. The floor stays at 0 so that displayed grey is proportional to T1 signal, and so that surfaces, cut faces and planes show the same tissue at the same grey. The window is per subject because `orig.mgz` carries no common scale: white-matter medians were 144 in CDMD and 221 in the subject Planum published before it (DIPY's SNAIL example dataset, since retired). On the published files $h$ is 188 for CDMD and 256 for the MNI template, whose averaged T1 reaches the top of `orig.mgz`'s 8-bit range. An empty segmentation or $h \le 0$ fails the build.
+so the window runs from $z$ to an even ceiling $h$. The floor $z$ is where the scan recon-all read has zero signal (`scan_zero`). Conforming to `uint8` maps that scan's minimum to 0, so on a scan with negative values `orig.mgz`'s 0 lies below its zero. `scan_zero` fits `orig.mgz` $= a\,(S - \min S)$ over the segmented voxels that are neither 0 nor 255, with $S$ the scan read trilinearly at each voxel, and takes $z = -a \min S$, rounded to hundredths. The fit must hold to one 8-bit step at the 99th percentile, or the build fails. On CDMD the scan's minimum is −5.48 and $a$ = 1.258, so $z$ = 6.9; the 99th-percentile error is 0.50, the rounding of `orig.mgz` itself. On the MNI template the minimum is 0, so $z$ = 0. `fsaverage` publishes no scan, and its $z$ is 0. With the floor at the scan's zero, displayed grey is proportional to T1 signal, and surfaces, cut faces and planes show the same tissue at the same grey. A floor at `orig.mgz`'s 0 had shown the CDMD ventricles at 0.39 of white matter's grey, against 0.36 in the scan. The window is per subject because `orig.mgz` carries no common scale: white-matter medians were 144 in CDMD and 221 in the subject Planum published before it (DIPY's SNAIL example dataset, since retired). On the published files $h$ is 188 for CDMD and 256 for the MNI template, whose averaged T1 reaches the top of `orig.mgz`'s 8-bit range. An empty segmentation or $h \le z$ fails the build.
 
 ### Plane resampling
 
@@ -93,7 +93,8 @@ On a desktop or tablet the planes dock beside the stage. The column runs from 24
 | Round trip (`validate_volumes.py`; `test_volumes.py::test_actual_source_round_trip`) | Both volumes decode, match both checksums, and placed by their affines equal `orig.mgz` and `aseg.mgz` voxel for voxel | passes |
 | Grid registration (`test_volumes.py`) | A differing shape, scanner affine or tkregister matrix fails before writing | passes |
 | Window ceiling (`test_volumes.py`) | Fewer than 0.5% of segmented T1 voxels at or above the ceiling | passes |
-| Window floor (`test_volumes.py`) | $\text{level} - \text{width}/2 = 0$ | passes |
+| Window floor (`test_volumes.py`) | Mean ventricle grey over mean white-matter grey equals the same ratio in the scan recon-all read, within 0.1% | passes |
+| Linear rescale (`test_volumes.py`) | An `orig.mgz` that is not a linear rescale of its scan fails the build | passes |
 | Per-subject window (`test_volumes.py`) | CDMD and `fsaverage` windows differ | passes |
 | Sampling (`sampling.test.ts`, `volume.test.ts`) | Grey is the windowed T1 clamped to 0–255; overlay blends 0.55/0.45; labels never invented; voxel centres keep their label; the reader's map is drawn by its opacity where it passes its threshold, mixed in linear light to the bytes a cut face draws | passes |
 | GPU–CPU labels (`label-sampling.svelte.test.ts`) | `labelAt` names the label `Volume.label` names | passes |

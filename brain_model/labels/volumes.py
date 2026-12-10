@@ -7,8 +7,16 @@ from typing import NamedTuple
 
 import nibabel as nib
 import numpy as np
+from scipy.ndimage import map_coordinates
 
-from ..sources import read_color_table, read_config, sha256, verify_sources, write_json
+from ..sources import (
+    ROOT,
+    read_color_table,
+    read_config,
+    sha256,
+    verify_sources,
+    write_json,
+)
 
 
 class LabelGrid(NamedTuple):
@@ -149,7 +157,30 @@ def encode_array(data, affine, spacing, path, dtype):
     }
 
 
-def display_window(mri, labels, ceiling=99.9):
+def scan_zero(mri, labels, scan):
+    """Where zero signal in the scan recon-all read lies in orig.mgz.
+
+    Conforming to uint8 maps the scan's minimum to 0, so a scan with negative
+    values (CDMD's reaches -5.5) has its zero above orig's. The scale is fitted
+    over unsaturated tissue and must hold to orig's own rounding.
+    """
+    voxels = np.argwhere(np.asarray(labels.dataobj) != 0)
+    stored = np.asarray(mri.dataobj)[tuple(voxels.T)].astype(np.float64)
+    data = np.asarray(scan.dataobj, dtype=np.float64)
+    in_scan = nib.affines.apply_affine(np.linalg.inv(scan.affine) @ mri.affine, voxels)
+    above = map_coordinates(data, in_scan.T, order=1) - data.min()
+    kept = (stored > 0) & (stored < 255)
+    scale = above[kept] @ stored[kept] / (above[kept] @ above[kept])
+    error = float(np.percentile(np.abs(stored[kept] - scale * above[kept]), 99))
+    if error > 1:
+        raise ValueError(
+            f"orig.mgz is not a linear rescale of its scan: 99th-percentile error {error:.2f}."
+        )
+    # Hundredths of an 8-bit step, so the window is the same on every platform.
+    return round(-scale * data.min(), 2)
+
+
+def display_window(mri, labels, scan, ceiling=99.9):
     """The default contrast window, measured from the tissue the viewer draws.
 
     orig.mgz is conformed but not intensity normalised, so white matter sits
@@ -157,19 +188,27 @@ def display_window(mri, labels, ceiling=99.9):
     constant ceiling clipped half of a brighter subject's white matter to flat
     white, which is measured signal thrown away.
 
-    The floor stays at zero so displayed grey is proportional to T1 signal:
-    a raised floor would buy contrast by adding an offset, and surfaces and
-    cut faces would no longer report the same tissue at the same grey. Only
-    the ceiling is fitted, high enough to leave the bright tail intact.
+    The floor is the scan's zero signal, so displayed grey is proportional to
+    it: a raised floor would buy contrast by adding an offset, and surfaces and
+    cut faces would no longer report the same tissue at the same grey. An
+    anatomy published without its scan (fsaverage) keeps orig's 0. Only the
+    ceiling is fitted, high enough to leave the bright tail intact.
     """
     signal = np.asarray(mri.dataobj)[np.asarray(labels.dataobj) != 0]
     if not signal.size:
         raise ValueError("Segmentation covers no voxels; cannot measure a window.")
-    # Even, so the window runs from exactly zero to an integer ceiling.
+    low = 0 if scan is None else scan_zero(mri, labels, scan)
+    # P99.9 rounded up to an even integer, as first published.
     high = 2 * math.ceil(float(np.percentile(signal, ceiling)) / 2)
-    if high <= 0:
+    if high <= low:
         raise ValueError("Source MRI has no dynamic range inside the segmentation.")
-    return {"window_center": high // 2, "window_width": high}
+    return {"window_center": (low + high) / 2, "window_width": high - low}
+
+
+def reconstruction_scan(config):
+    """The scan recon-all conformed into orig.mgz, or None for an anatomy published without one."""
+    settings = config["anatomy"].get("reconstruction")
+    return nib.load(ROOT / settings["input"]) if settings else None
 
 
 def validate_same_grid(image, reference):
@@ -216,7 +255,10 @@ def export_volumes(config):
             str(label): {"name": table[label][0], "color": table[label][1]}
             for label in present
         },
-        "display": {**config["sections"], **display_window(mri, labels)},
+        "display": {
+            **config["sections"],
+            **display_window(mri, labels, reconstruction_scan(config)),
+        },
         "limitations": [
             "One individual's 1 mm MRI and segmentation; not the viewer's anatomy."
             if config["anatomy"]["individual"]

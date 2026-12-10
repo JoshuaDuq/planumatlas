@@ -93,7 +93,7 @@ On this brain **Coordinate** and **Overlay** offer MNI152NLin2009cAsym, SPM12 (T
 
 **Tracts** lists 18 association, 4 projection and 1 commissural bundle; the cerebellar peduncles drawn on CDMD failed their gate on this atlas ({ref}`tracts <tracts-template>`). It offers **MRI with tracts** with no fractional anisotropy (FA) layer and no tract profile. A [lesion](lesion-report.md#streamlines) counts streamlines in the 22 lateral bundles; the whole callosum is not counted.
 
-**Linked MRI** shows the template's T1, windowed 0–256 (CDMD's 0–188; Fig. 1c, f). The visual field map is not offered on the template.
+**Linked MRI** shows the template's T1, windowed 0–256 (CDMD's 6.9–188; Fig. 1c, f). The visual field map is not offered on the template.
 
 ## Validation
 
