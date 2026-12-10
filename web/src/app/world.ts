@@ -58,6 +58,9 @@ import { FOCUS_TARGETS, rescueFocus } from '../lib/ui/focus.ts';
 import { effectRoot } from './application.svelte.ts';
 import type { App, World } from './application.svelte.ts';
 
+/** The lobules' stage notice, which the registration's takes the place of. */
+const LOBULES_NOTICE = 'scan-lobules';
+
 /** Reader gestures on the 3D canvas can supersede the camera held for a scene return. */
 function trackCameraGestures(engine: Engine, moved: () => void) {
   const { canvas, model } = engine;
@@ -397,15 +400,19 @@ export async function composeWorld(
       registered(staged) {
         if (view.current.anatomy !== SCAN_ANATOMY) return;
         const copy = scanCopy(view.current.lang);
-        session.notify({
-          kind: 'info',
-          text: staged === 'lobules' ? copy.lobulesReady : copy.atlasesReady,
-          action: staged === 'lobules' ? 'show-lobules' : 'show-atlases',
-        });
+        // The registration's notice takes the lobules' place: its build holds them too.
+        if (staged === 'atlases') session.resolveNotice(LOBULES_NOTICE);
+        session.notify(
+          staged === 'lobules'
+            ? { kind: 'info', text: copy.lobulesReady, action: 'show-lobules', key: LOBULES_NOTICE }
+            : { kind: 'info', text: copy.atlasesReady, action: 'show-atlases' },
+        );
       },
       // An app that shows another subject holds no wording for a scan, and is about to give way.
+      // The lobules stay offered in the Internal anatomy list.
       registrationFailed(failure) {
         if (view.current.anatomy !== SCAN_ANATOMY) return false;
+        session.resolveNotice(LOBULES_NOTICE);
         const copy = scanCopy(view.current.lang);
         void import('../lib/core/user-scan/scan-error.ts').then(({ registrationReason }) =>
           session.notify({ kind: 'error', text: registrationReason(copy, failure) }),
