@@ -543,8 +543,8 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
   const { field_ranges: _ranges, ...appearance } = sources.appearance;
   const structures = anatomy.structures.length;
   const millimetres = (value: number) => +value.toFixed(3);
-  const subject = sources.statistics().cortex === 'subject';
   const measured = sources.statistics();
+  const subject = measured.cortex === 'subject';
   const statistics: ScanStatistics = {
     ...measured,
     // A subject's Desikan-Killiany is its own annotation; a scan's is fsaverage's once registered.

@@ -29,7 +29,6 @@ export function scanRibbonLabels(
 ): ScanRibbonLabels {
   if (!vertexLabels) throw new Error(`${entry.id} has no vertex labels`);
   const regionIds: string[] = [];
-  const indexOf = new Map<string, number>();
   const labels = new Uint16Array(vertexLabels.left.length + vertexLabels.right.length);
   let at = 0;
   for (const side of SIDES) {
@@ -57,12 +56,12 @@ export function scanRibbonLabels(
     if (!cut || parcels.length !== drawn.size) {
       throw new Error(`${entry.id}: the ${side} labels do not cut the parcels drawn`);
     }
+    const indexOf = new Map<number, number>();
     for (const label of own) {
-      const id = `${entry.id}:${side}:${label}`;
-      let index = indexOf.get(id);
+      let index = indexOf.get(label);
       if (index === undefined) {
-        indexOf.set(id, (index = regionIds.length));
-        regionIds.push(id);
+        indexOf.set(label, (index = regionIds.length));
+        regionIds.push(`${entry.id}:${side}:${label}`);
       }
       labels[at++] = index;
     }
