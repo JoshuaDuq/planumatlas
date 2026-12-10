@@ -969,13 +969,20 @@
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto 44px;
         /* A wrapped selection or notice can take most of a short rail. Let it scroll above the panel. */
-        grid-template-rows: repeat(4, max-content) minmax(min(100%, 3lh), 1fr);
+        grid-template-rows: repeat(4, max-content) minmax(
+            min(100%, var(--rail-panel-min, 3lh)),
+            1fr
+          );
         overflow-y: auto;
         /* Its right edge is the stage's, not the screen's. */
         padding-right: 0;
         border-top: 0;
         border-right: 1px solid var(--border-subtle);
         border-radius: 0 var(--radius-panel) var(--radius-panel) 0;
+      }
+      #sheet[data-view='list']:has(.sheet-search-label.filled) {
+        /* Leave the results their reading space below the active field. */
+        --rail-panel-min: calc(3lh + var(--control-height) + 2 * var(--space-3));
       }
       :global(#viewport :is(.stage-dock, .orientation, .scale-bar)) {
         margin-bottom: 0;
