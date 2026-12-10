@@ -150,8 +150,8 @@
   onDestroy(copier.dispose);
   const copyLabels = $derived({
     idle: copy.copyReferences,
-    copied: copy.referencesCopied,
-    failed: copy.referencesCopyFailed,
+    copied: t(lang, 'inspector').copyValue.copied,
+    failed: t(lang, 'inspector').copyValue.failed,
   });
   function save(text: string, extension: 'bib' | 'ris', type: string, said: string) {
     downloadText(text, `planum-references.${extension}`, type);
