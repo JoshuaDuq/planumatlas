@@ -50,13 +50,14 @@
 </script>
 
 <div class="detail-location">
-  <nav class="detail-path" aria-label={copy.path}>
+  <nav class="detail-path" class:mode-back={group && !backLabel} aria-label={copy.path}>
     <ol>
       <li>
         <button
           type="button"
           class="detail-back"
           aria-label={backLabel ?? copy.back(list.label)}
+          data-tooltip={group && !backLabel ? copy.back(list.label) : undefined}
           aria-disabled={backBusy || undefined}
           bind:this={back}
           onclick={onBack}
@@ -146,10 +147,10 @@
     li:has(+ li) {
       flex: none;
     }
-    /* With Restore beside two crumbs, Back can shorten before the group loses its target. */
-    .detail-location:has(.detail-trailing > :global(button)):has(.detail-crumb) {
-      container: restore-location / inline-size;
+    .detail-location:has(.detail-crumb) {
+      container: detail-location / inline-size;
     }
+    /* With Restore beside two crumbs, Back can shorten before the group loses its target. */
     .detail-location:has(.detail-trailing > :global(button)) .detail-path:has(li + li) {
       --group-slot: calc(2 * var(--space-8) + var(--space-3));
       min-width: calc(var(--control-height) + var(--group-slot));
@@ -244,7 +245,15 @@
       text-align: start;
       text-wrap: balance;
     }
-    @container restore-location (max-width: 13rem) {
+    @container detail-location (max-width: 13rem) {
+      /* The selected tab above already names the mode. Keep its back arrow and show the place. */
+      .mode-back .detail-back-label,
+      .mode-back li + li > .chevron {
+        display: none;
+      }
+      .mode-back .detail-back {
+        min-width: var(--control-height);
+      }
       .detail-crumb {
         padding-inline: var(--space-1);
       }
