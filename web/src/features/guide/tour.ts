@@ -630,7 +630,7 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
             isMniTemplate && (id === 'welcome' || id === 'tracts') ? copy.template[id] : body,
           side,
           align,
-          ...(id === 'welcome' && { nextBtnText: copy.start }),
+          ...(id === 'welcome' && { nextBtnText: copy.start, showButtons: ['next'] }),
           ...(kind === 'first' && { doneBtnText: copy.explore }),
         },
         onHighlightStarted: () => {
@@ -919,7 +919,7 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
     line.textContent = copy.yourTurn;
     return line;
   }
-  /** The first card's way out in words, beside Next: the close button is only a cross. */
+  /** The welcome card's exit sits beside Start tour. */
   function skipButton() {
     const button = document.createElement('button');
     button.type = 'button';

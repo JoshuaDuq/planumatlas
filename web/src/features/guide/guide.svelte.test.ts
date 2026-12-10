@@ -89,7 +89,10 @@ beforeEach(async () => {
   sheetCalls = [];
 });
 afterEach(() => {
-  document.querySelector<HTMLButtonElement>('.driver-popover-close-btn')?.click();
+  const exit =
+    document.querySelector<HTMLButtonElement>('.guide-skip') ??
+    document.querySelector<HTMLButtonElement>('.driver-popover-close-btn');
+  exit?.click();
   removeEventListener('hashchange', recordHash);
   dataEvents.abort();
   document.getElementById('fixture')?.remove();
@@ -472,6 +475,7 @@ test('every stop leaves the page live, the welcome too, and a press outside the 
 
 test('the close says whether a pointer or the keyboard ended the tour', async () => {
   start();
+  next().click();
   await userEvent.click(card().querySelector('.driver-popover-close-btn')!);
   start();
   next().focus();
@@ -485,7 +489,7 @@ test('starting the tour again ends the one under way first, so the reader’s vi
   start();
   expect(closed).toBe(1);
   expect(title()).toBe('Welcome to Planum');
-  card().querySelector<HTMLButtonElement>('.driver-popover-close-btn')!.click();
+  card().querySelector<HTMLButtonElement>('.guide-skip')!.click();
   expect(location.hash).toBe(READER);
 });
 
@@ -823,6 +827,7 @@ test('the first card offers Skip tour, by pointer or keyboard, which closes it f
   start();
   const skip = () => card().querySelector<HTMLButtonElement>('.guide-skip');
   expect(skip()!.textContent).toBe('Skip tour');
+  expect(card().querySelector('.driver-popover-close-btn')?.checkVisibility()).toBeFalsy();
   await userEvent.click(skip()!);
   expect([closed, closedBy, location.hash]).toEqual([1, [{ pointer: true }], READER]);
   expect(document.querySelector('.driver-popover')).toBeNull();

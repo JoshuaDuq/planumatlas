@@ -45,6 +45,9 @@
     font-weight: 600;
     line-height: var(--lh-title);
   }
+  .guide-card:has(.guide-skip) .driver-popover-title {
+    padding-inline-end: 0;
+  }
   .guide-card .driver-popover-description {
     margin-top: var(--space-2);
     font-size: var(--text-ui);
