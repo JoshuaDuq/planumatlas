@@ -850,6 +850,35 @@ describe('DataBar summary and popover', () => {
     await expect.poll(() => value.innerText).toBe('Destrieux · via Deficits');
   });
 
+  test('the summary is fitted again for new words or another language, not for the same ones given again', async () => {
+    await page.viewport(300, 800);
+    const view = await render(Fixture, { bar: barProps() });
+    await settle();
+    const node = bar().querySelector<HTMLElement>('.data-summary')!;
+    expect(node.dataset.short).toBe('detail colour subject');
+    // The fit the size observer asks for as the bar first takes its place has run.
+    await settle();
+    // Each fit writes the arrangements it tries on the summary.
+    let fits = 0;
+    const observer = new MutationObserver((records) => (fits += records.length));
+    observer.observe(node, { attributes: true, attributeFilter: ['data-short'] });
+    try {
+      await view.rerender({ bar: barProps() });
+      await settle();
+      expect(fits).toBe(0);
+      await view.rerender({ bar: barProps({ atlas: 'hcp-mmp' }) });
+      await settle();
+      expect(fits).toBeGreaterThan(0);
+      fits = 0;
+      await view.rerender({ bar: barProps({ atlas: 'hcp-mmp', lang: 'fr' }) });
+      await settle();
+      expect(fits).toBeGreaterThan(0);
+    } finally {
+      observer.disconnect();
+    }
+    expect(node.dataset.short).toBe('detail colour subject');
+  });
+
   test('landscape places Atlas and Colour side by side only while both columns fit', async () => {
     await page.viewport(844, 390);
     await render(Fixture, { bar: barProps() });

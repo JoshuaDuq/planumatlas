@@ -268,8 +268,12 @@
   }
 
   // A new summary or language changes the width; so do the window, the font and the room.
+  // The language and the reference are followed by value: given again unchanged, as each change of
+  // the view gives them, they ask for no fit, which is a forced layout per arrangement tried.
+  const fittedLanguage = $derived(lang);
+  const fittedReference = $derived(reference);
   $effect(() => {
-    void [summaryLabel, lang, reference];
+    void [summaryLabel, fittedLanguage, fittedReference];
     untrack(fit);
   });
   $effect(() => {
