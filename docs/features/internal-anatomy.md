@@ -16,7 +16,7 @@ Planum draws the deep anatomy of one brain, `sub_013` of the MGH Connectome Diff
 | T1 | MGH CDMD `sub_013` (figshare collection 5315474, file 30790102; CC0), defaced before release | `input_sha256: 16e91371…730b` in `config/model.yaml` |
 | Reconstruction (`orig`, `brain`, `aseg`, `wmparc`, `ribbon`) | FreeSurfer 8.2 (`freesurfer-macOS-darwin_arm64-8.2.0-20260314-d932c45`), `scripts/reconstruct_subject.py` | `data/sources.json`, `reconstruction.json` |
 | NextBrain labels | [NextBrain](../reference/references.md#cortical-and-subcortical-atlases) (Casamitjana et al. 2025) `atlas_simplified.zip`, segmented as in Puonti et al. 2026 through SuperSynth (`SuperSynth_August_2025.pth`) | zip sha256 `8ea7c5aa…8f19`, extracted tree `20d9c58f…35e2`, model `7f759267…fd1d` |
-| Cerebellar lobules | [CerebNet](../reference/references.md#reference-datasets-and-tools), FastSurfer v2.6.0 (commit `1dc02473…4f21`; Apache-2.0) | commit and six checkpoint sha256 values in `scripts/segment_cerebellum.py` |
+| Cerebellar lobules | [CerebNet](../reference/references.md#reference-datasets-and-tools), FastSurfer v2.6.0 (commit `1dc02473…4f21`; Apache-2.0), CerebNet checkpoints v1.0.0 (Zenodo `10.5281/zenodo.10390742`; CC BY 4.0) | commit and six checkpoint sha256 values in `scripts/segment_cerebellum.py` |
 
 The subject, called CDMD below, was chosen from the dataset's 33 published FreeSurfer 6 reconstructions (26 participants and seven rescans) for the fewest surface defect holes (14). It was reconstructed again with FreeSurfer 8.2 from the same T1. With the FreeSurfer 6 aseg, NextBrain's left amygdala met aseg at Dice 0.793, below the 0.8 floor. The FreeSurfer 8.2 reconstruction has 8 defect holes before repair (3 left, 5 right; `stats/aseg.stats`).
 
