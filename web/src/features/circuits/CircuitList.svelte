@@ -91,7 +91,11 @@
   /** Update the query and start at the top of the results. */
   export function search(value: string) {
     query = value;
-    if (scroller) scroller.scrollTop = 0;
+    if (scroller) {
+      scroller.scrollTop = 0;
+      // On short side sheets the surrounding mode scrolls the search and results together.
+      scroller.parentElement?.scrollTo({ top: 0 });
+    }
   }
 
   /** The location bar's search and the `/` key both put the field in focus. */

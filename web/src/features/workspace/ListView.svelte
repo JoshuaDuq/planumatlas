@@ -310,6 +310,21 @@
       }
     }
 
+    /* Give a focused circuit and its description the full panel height on short side sheets. */
+    @media (max-height: 22.5em) and (orientation: landscape) {
+      .circuits {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
+        scroll-timeline: --list-scroll block;
+      }
+      .circuits > :global(.browser) {
+        flex: none;
+        overflow: visible;
+        scroll-timeline: none;
+      }
+    }
+
     /* The phone sheet: H6's #navigator carries the home-indicator padding, so there is one rule (phone.css:226-231). */
     @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       .functions :global(.browser),
