@@ -157,20 +157,24 @@
   /*
    * Peek hugs the grip in both orientations, so a drag from rest starts where the sheet is. Upright it
    * ends where the grip does, which is where the panel in front begins, with the home indicator's band it
-   * pads only at peek; sideways it is as wide as the one row of tabs, from the sheet's safe-area edge.
+   * pads only at peek. Sideways the tabs set the width until they would crowd the working rest.
    */
   function peekSpan(sideways: boolean): number {
     const { tabs, panel } = workspace();
     const box = root.getBoundingClientRect();
     if (!sideways) return Math.round(panel.getBoundingClientRect().top - box.top + safe.bottom);
     const last = tabs.lastElementChild!.getBoundingClientRect();
-    const row = last.right + parseFloat(getComputedStyle(tabs).paddingRight) - box.left;
-    return Math.ceil(
+    const row =
+      last.right + tabs.scrollLeft + parseFloat(getComputedStyle(tabs).paddingRight) - box.left;
+    const natural = Math.ceil(
       Math.max(
         SIDEWAYS_DETENTS.peek + safe.left,
         row + parseFloat(getComputedStyle(root).borderRightWidth),
       ),
     );
+    // Keep a handle's width between peek and half. The tab strip scrolls any remaining labels.
+    const half = Math.round(innerWidth * SIDEWAYS_DETENTS.half);
+    return Math.min(natural, Math.max(handle.offsetWidth, half - handle.offsetWidth));
   }
 
   function heights(): DetentHeights {
@@ -311,6 +315,8 @@
     if (!media.phone || press || !event.isPrimary || event.button !== 0) return;
     const grip = (event.target as Element).closest<HTMLElement>(GRIP_SELECTOR);
     if (!grip) return;
+    if (media.sideways && grip.matches('[role="tablist"]') && grip.scrollWidth > grip.clientWidth)
+      return;
     // A tall notice in the open sheet scrolls under the finger.
     if (grip.matches('.notice') && grip.scrollHeight > grip.clientHeight) return;
     // Caught mid-spring, the sheet stops where it is drawn, and so does the stage that rides it.
@@ -1044,19 +1050,18 @@
         width: 4px;
         height: 36px;
       }
-      /*
-       * Measure the labels at their natural width so peek never squeezes words into fragments. The first
-       * label stands on the column above it, and the rule beneath runs to the sheet's edge once it is wider.
-       */
+      /* Each tab keeps its full label; the strip can scroll inside a narrower rail. */
       #sheet :global(.workspace-tabs) {
         grid-column: 1 / -1;
         grid-row: 3;
-        width: max-content;
-        min-width: 100%;
+        min-width: 0;
         flex-wrap: nowrap;
         justify-content: flex-start;
         padding-inline: calc(var(--panel-inset) - var(--space-3));
         touch-action: pan-y pinch-zoom;
+      }
+      #sheet :global(.workspace-tabs[data-scrollable]) {
+        touch-action: pan-x pan-y pinch-zoom;
       }
       #sheet :global(.workspace-tab) {
         flex: 0 0 auto;

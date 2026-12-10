@@ -257,6 +257,30 @@ describe('the shell', () => {
     expect(seen.filter(({ rail, panel }) => rail !== (panel === 'shown'))).toEqual([]);
   });
 
+  test('oversized landscape tabs scroll while the sheet keeps three distinct widths', async () => {
+    document.documentElement.style.fontSize = '200%';
+    await mount([690, 320]);
+    await rested();
+    const peek = span();
+    expect(peek).toBeLessThan(halfSpan());
+    const tabs = tablist();
+    expect(tabs.scrollWidth).toBeGreaterThan(tabs.clientWidth);
+    const last = tabs.lastElementChild as HTMLElement;
+    last.focus();
+    expect(box(last).right).toBeLessThanOrEqual(box(tabs).right);
+    const finger = grip(last);
+    finger.move(60, 10);
+    expect(dragging()).toBe('false');
+    finger.release(60, 30);
+    expect(span()).toBe(peek);
+    await expect.poll(() => tabs.hasAttribute('data-scrollable')).toBe(true);
+    handle().focus();
+    await userEvent.keyboard('{Enter}');
+    expect(span()).toBe(halfSpan());
+    await userEvent.keyboard('{Enter}');
+    expect(span()).toBe(fullSpan());
+  });
+
   test('a narrow landscape window taller than 480 px keeps the bottom sheet', async () => {
     await mount([780, 700]);
     expect(sheet().style.height).not.toBe('');

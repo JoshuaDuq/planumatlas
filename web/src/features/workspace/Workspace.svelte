@@ -129,7 +129,9 @@
     const bar = selected?.parentElement;
     if (!selected || !bar) return;
     const observer = new ResizeObserver(() => {
-      if (bar.scrollWidth <= bar.clientWidth) return;
+      const overflowing = bar.scrollWidth > bar.clientWidth;
+      bar.toggleAttribute('data-scrollable', overflowing);
+      if (!overflowing) return;
       const focused = document.activeElement;
       const target = focused?.parentElement === bar ? focused : selected;
       const tabBox = target.getBoundingClientRect();
