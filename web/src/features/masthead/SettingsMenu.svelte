@@ -285,7 +285,7 @@
         onclick={(event) => command(close, onShortcuts, event)}
       >
         <span>{copy.shortcuts}</span>
-        <kbd aria-hidden="true">?</kbd>
+        {#if singleKeys}<kbd aria-hidden="true">?</kbd>{/if}
       </button>
       <!-- The English methods site and, on phones, the source, in a new tab so the view stays here. -->
       {#snippet newTab(
