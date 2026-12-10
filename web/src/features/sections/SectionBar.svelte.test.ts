@@ -887,6 +887,23 @@ describe('the compact row', () => {
     expect(dock.getBoundingClientRect().width).toBeCloseTo(390 - 2 * gutter, 0);
   });
 
+  test('a focused oblique angle stays visible when the phone layout folds the section', async () => {
+    await mount();
+    await cutPlane('oblique');
+    const tilt = control('slider', 'Tilt');
+    tilt.focus();
+    live.phone = true;
+    await page.viewport(390, 844);
+    const more = control('button', 'More section controls');
+    await expect.poll(() => more.getAttribute('aria-expanded')).toBe('true');
+    expect(tilt.checkVisibility()).toBe(true);
+    expect(active()).toBe(tilt);
+    more.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(tilt.checkVisibility()).toBe(false);
+    expect(active()).toBe(more);
+  });
+
   test('a sideways French phone keeps the slider on the first line, so the dock stays one row tall', async () => {
     await page.viewport(844, 390);
     await mount({ phone: true, lang: 'fr' }, { width: 844, height: 390 });

@@ -21,6 +21,7 @@
 -->
 <script lang="ts">
   import { tick, untrack } from 'svelte';
+  import { MediaQuery } from 'svelte/reactivity';
   import type { Attachment } from 'svelte/attachments';
   import { on } from 'svelte/events';
   import { ARIA_KEYSHORTCUTS } from '../../lib/controller/keymap.ts';
@@ -29,7 +30,7 @@
   import { t } from '../../lib/core/i18n/index.ts';
   import type { StageLayout } from '../../lib/state/stage-layout.svelte.ts';
   import type { View } from '../../lib/state/view.svelte.ts';
-  import type { Language } from '../../lib/types/index.ts';
+  import { PHONE_QUERY, type Language } from '../../lib/types/index.ts';
   import { trackDrag } from '../../lib/ui/drag.ts';
   import IconButton from '../../lib/ui/IconButton.svelte';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
@@ -94,6 +95,11 @@
   let tilt = $state(0);
   let azimuth = $state(0);
   let angleFocused = $state(false);
+  const phone = new MediaQuery(PHONE_QUERY);
+  // When the phone layout folds the angles, keep the slider the reader is using exposed.
+  $effect.pre(() => {
+    if (phone.current && untrack(() => angleFocused)) expanded = true;
+  });
   // The slider a wheel is moving, held until the pointer leaves it: the cut lags a fast wheel.
   let wheeling = $state<'position' | 'angles' | null>(null);
 
@@ -460,7 +466,7 @@
         <p id={errorId} class="cut-error">{rangeMessage([minimum, maximum], lang)}</p>
       {/if}
       {#if controls.state.mode === 'oblique' && !pending}
-        <div class="section-bar-row cut-angles">
+        <div class="section-bar-row cut-angles" hidden={phone.current && !expanded}>
           <label class="cut-angle">
             <span>{copy.tiltShort}</span>
             <input
@@ -869,9 +875,6 @@
         .section-bar[data-compact='true'] .cut-mri {
           justify-self: start;
         }
-      }
-      .section-bar:not([data-expanded='true']) .cut-angles {
-        display: none;
       }
       .cut-angles {
         flex-wrap: wrap;
