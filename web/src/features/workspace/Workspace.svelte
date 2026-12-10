@@ -153,6 +153,7 @@
   /** Where focus was when the view changed, read before the page changes under it. */
   let handoff: { active: HTMLElement | null; fromList: boolean; fromDetail: boolean } | null = null;
   let settled: WorkspaceView = 'list';
+  let regionBeforeList: string | null = null;
 
   let wasAvailable = false;
   let previousSelection: string | null = null;
@@ -196,9 +197,12 @@
       settled = now;
       if (!moved) throw new Error('The view changed without its focus handoff.');
       if (now === 'detail') {
+        if (mode === 'anatomy' && selectedId && selectedId !== regionBeforeList)
+          restoreReadingPlace({ scrollTop: 0 });
         opener = moved.fromList ? moved.active : null;
         if (moved.fromList) backButton?.focus({ preventScroll: true });
       } else {
+        regionBeforeList = mode === 'anatomy' ? selectedId : null;
         void revealListItem(moved.fromDetail);
       }
       onViewChange(now);

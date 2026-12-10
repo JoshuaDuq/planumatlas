@@ -544,6 +544,29 @@ describe('a tract’s profile (4.3)', () => {
   });
 });
 
+test('a different region opened from the anatomy list starts at its heading', async () => {
+  const world = await boot();
+  world.anatomy.selectRegion(REGION);
+  flushSync();
+  const body = detail().querySelector<HTMLElement>('.detail-body')!;
+  const section = body.querySelector('details > summary') as HTMLElement;
+  section.click();
+  flushSync();
+  body.scrollTop = 160;
+  const place = body.scrollTop;
+  expect(place).toBeGreaterThan(0);
+
+  const back = page.getByRole('button', { name: 'Back to Anatomy', exact: true });
+  await userEvent.click(back);
+  world.anatomy.selectRegion(REGION);
+  flushSync();
+  expect(body.scrollTop).toBe(place);
+  await userEvent.click(back);
+  world.anatomy.selectRegion('destrieux:left:12');
+  flushSync();
+  expect(body.scrollTop).toBe(0);
+});
+
 describe('a stage pick that replaces a region being read', () => {
   const OTHER = 'destrieux:left:12';
   const selected = () => app.world!.view.current.selectedRegion?.id ?? null;
