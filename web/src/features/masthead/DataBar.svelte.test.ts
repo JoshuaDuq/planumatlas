@@ -820,6 +820,42 @@ describe('DataBar lists', () => {
     await expect.poll(said).toBeUndefined();
   });
 
+  test('an open scan labelling its lobules says its atlases follow only while a registration is due', async () => {
+    const yours = { ...anatomy('your-scan'), display_name: 'Your scan' };
+    const lobules = (change: Partial<UserScanState> = {}) =>
+      ({
+        ...working({ stage: 'lobules', fraction: null }, 0.8, true),
+        lobules: { started: 0 },
+        ...change,
+      }) as UserScanState;
+    const scan = $state({
+      state: lobules(),
+      atlasesStaged: false,
+      lobulesStaged: false,
+      lobulesRefused: null,
+      showAtlases() {},
+      registrationFailure: null,
+      licence: 'loaded' as const,
+      registerAgain: async () => {},
+      ...NOT_KEPT,
+    });
+    await wide(barProps({ anatomies: [...subjects, yours], anatomy: yours, scan }));
+    const said = () => bar().querySelector('[data-field="atlas"] .data-scan-note')?.textContent;
+    // The lobules run beside the registration.
+    expect(said()).toMatch(/follow when the registration ends\. 80\s?%$/);
+    // A fit that failed registers nothing.
+    scan.state = lobules({ fitFailed: true });
+    await expect.poll(said).toBeUndefined();
+    scan.state = lobules();
+    await expect.poll(said).toMatch(/follow when the registration ends/);
+    // Without a licence the lobules follow the building, and nothing is registered.
+    scan.state = lobules({
+      stages: ['reading', 'segmenting', 'building', 'lobules'],
+      licensed: false,
+    });
+    await expect.poll(said).toBeUndefined();
+  });
+
   test('a scan’s lobules are said under Internal anatomy as they run, offered once staged, or said to be missing', async () => {
     const yours = { ...anatomy('your-scan'), display_name: 'Your scan' };
     let shown = 0;

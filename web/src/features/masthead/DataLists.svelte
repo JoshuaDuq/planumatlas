@@ -491,7 +491,8 @@
         {scanCopy.showAtlases}
       </button>
       <p class="data-scan-note">{scanCopy.atlasesReady}</p>
-    {:else if state.status === 'working' && state.opened}
+    {:else if state.status === 'working' && state.opened && state.stages.includes('registering') && !state.fitFailed}
+      <!-- An open scan labelling its lobules has a registration to come only where it fitted. -->
       <p class="data-scan-note">{scanCopy.atlasesFollow} {percent(state.share, lang)}</p>
     {:else if scan.registrationFailure}
       <!-- It runs again under a licence FreeSurfer accepts: one it refused is loaded again first. -->
