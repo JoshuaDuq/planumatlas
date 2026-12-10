@@ -278,10 +278,7 @@
     if (!retryButton || (focus !== opener && focus !== retryButton && focus !== document.body))
       return;
     retryButton.focus({ preventScroll: true });
-    listBody.scrollTop = Math.max(
-      0,
-      retryButton.offsetTop + retryButton.offsetHeight - listBody.clientHeight,
-    );
+    retryButton.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 
   async function loadSide(id: string, opener: HTMLInputElement) {
@@ -744,6 +741,19 @@
       /* A focused key scrolls clear of the docked command (WCAG 2.4.11). */
       scroll-padding-block-end: calc(var(--control-height) + var(--space-6));
       padding-bottom: var(--space-6);
+    }
+
+    /* In a short panel the search and MRI button leave too little room for a tract row. */
+    @container tract-list (max-height: 15rem) {
+      .tracts {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
+      }
+      .body {
+        flex: none;
+        overflow: visible;
+      }
     }
 
     .status,

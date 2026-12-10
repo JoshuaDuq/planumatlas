@@ -235,7 +235,7 @@
   />
 </div>
 
-<div class="mode" hidden={current.explorer !== 'diffusion'}>
+<div class="mode diffusion" hidden={current.explorer !== 'diffusion'}>
   <TractsExplorer
     bind:this={tracts}
     {engine}
@@ -312,6 +312,9 @@
 
     :global(#navigator):has(> .circuits:not([hidden])) {
       container: circuit-list / size;
+    }
+    .diffusion {
+      container: tract-list / size;
     }
     /* Share the panel with search when pinning the field would leave barely one result line. */
     @container circuit-list (max-height: 12rem) {
