@@ -1,4 +1,5 @@
 import { Box3, Group, Vector3 } from 'three';
+import type { Object3D } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { fetchAsset, sha256Hex } from '../core/assets/asset-cache.ts';
 import { AssetError } from '../core/assets/published-assets.ts';
@@ -121,6 +122,20 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
    * the map is rendered as the cortex is first drawn, while the workers build what follows.
    */
   let lit = false;
+  /**
+   * The internal anatomy's materials are made long before its geometry is indexed for cuts, and its
+   * programs take the GPU about as long to link. They are sent to it once the materials exist and
+   * the cortex's programs, which are drawn first, are on their way under the same light rig: the
+   * compile that precedes the internal anatomy's first frame then finds them linked. The meshes are
+   * not on the stage, so nothing drawn changes.
+   */
+  let internalAhead: Object3D | null = null;
+  let cortexSent = false;
+  const compileAhead = () => {
+    if (!cortexSent || !internalAhead || stopped) return;
+    void scene.compile(internalAhead);
+    internalAhead = null;
+  };
   const light = (manifest: BrainAtlas['manifest']) => {
     if (lit || stopped) return;
     const { lighting } = manifest.appearance as { lighting?: SceneAppearance['lighting'] };
@@ -144,7 +159,10 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
     scene.applyTheme();
     scene.setSize();
     light(model.manifest);
-    await scene.compile(model.group);
+    const compiled = scene.compile(model.group);
+    cortexSent = true;
+    compileAhead();
+    await compiled;
     if (stopped) return;
     scene.scene.add(model.group);
     // The brain turns on, and opens squared to, its own left–right axis rather than the scanner's.
@@ -176,6 +194,10 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
         ...(options.detail !== undefined && { detail: options.detail }),
         onProgress: report,
         onManifest: lightAtIdle,
+        onInternalMaterials: (root) => {
+          internalAhead = root;
+          compileAhead();
+        },
         onCortex: (model) => {
           // A start that fails after this frees the model with the scene.
           cleanups.push(() => model.dispose());

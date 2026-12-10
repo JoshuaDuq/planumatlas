@@ -9,6 +9,7 @@ import { t } from '../core/i18n/index.ts';
 import type { LoadProgress } from '../types/index.ts';
 import type { Engine } from './api.ts';
 import { createEngine } from './index.ts';
+import { GeometryJobs } from './model/geometry-jobs.ts';
 import { createMriUniforms } from './render/mri-material.ts';
 import { modelDirectory, publishedLoader, readManifest } from './model/test-support.ts';
 import type { Outlined } from './render/scene.ts';
@@ -43,6 +44,8 @@ const stage = vi.hoisted(() => ({
   uncompiledDraws: 0,
   /** Holds the internal anatomy's download while set. */
   detailHeld: null as Promise<void> | null,
+  /** Holds the cortex's download while set. */
+  cortexHeld: null as Promise<void> | null,
   /** The layers in the model each time the light rig and its environment were made. */
   litWith: [] as string[][],
 }));
@@ -162,7 +165,7 @@ vi.mock('./model/brain-atlas.ts', async (importOriginal) => {
       options?.onManifest?.(manifest);
       const model = new original.BrainAtlas(manifest, {
         async loadAsync(file, onProgress) {
-          if (file === 'learning.glb') await stage.detailHeld;
+          await (file === 'learning.glb' ? stage.detailHeld : stage.cortexHeld);
           const scene = await published.loadAsync(file);
           onProgress?.({ loaded: 1, total: 1 });
           return scene;
@@ -220,6 +223,7 @@ beforeEach(() => {
   stage.compileHeld = null;
   stage.uncompiledDraws = 0;
   stage.detailHeld = null;
+  stage.cortexHeld = null;
   stage.litWith = [];
   vi.spyOn(EffectComposer.prototype, 'render').mockImplementation(() => {});
   vi.stubGlobal(
@@ -339,8 +343,9 @@ describe('the engine facade', () => {
       meshes.map(({ material }) => [material.transparent, material.customProgramCacheKey()]);
     const before = drawn();
     const atStart = stage.compiled.length;
+    const internal = stage.model!.layers.get('learning')!.scene;
     assert.ok(
-      stage.compiled.every((root) => root === stage.model!.group),
+      stage.compiled.every((root) => root === stage.model!.group || root === internal),
       'until the page is idle, only what is drawn is compiled',
     );
     for (const run of idle.splice(0)) run();
@@ -403,6 +408,42 @@ describe('the engine facade', () => {
     assert.ok(
       stage.model!.layers.get('learning')!.meshes.every((mesh) => mesh.geometry.boundsTree),
     );
+    engine.dispose();
+  });
+
+  it('sends the internal anatomy’s programs behind the cortex’s, before its geometry is indexed', async () => {
+    let release!: () => void;
+    stage.detailHeld = new Promise((resolve) => (release = resolve));
+    const starting = boot();
+    await vi.waitFor(() => assert.equal(stage.compiled.length, 1));
+    assert.equal(stage.compiled[0], stage.model!.group, 'the cortex’s are sent on their own');
+    release();
+    const engine = await starting;
+    const { group, layers } = stage.model!;
+    assert.deepEqual(stage.compiled.slice(0, 3), [group, layers.get('learning')!.scene, group]);
+    assert.deepEqual(
+      stage.compiledLayers[1],
+      ['destrieux'],
+      'while the layer is not yet in the model',
+    );
+    assert.equal(stage.compiledOnStage[1], false, 'and its meshes are not on the stage');
+    assert.equal(stage.uncompiledDraws, 0);
+    engine.dispose();
+  });
+
+  it('holds the internal anatomy’s programs until the cortex’s are sent, when its materials come first', async () => {
+    let release!: () => void;
+    stage.cortexHeld = new Promise((resolve) => (release = resolve));
+    // A layer's geometry is indexed right after its materials are handed over.
+    const indexed = vi.spyOn(GeometryJobs.prototype, 'bvhs');
+    const starting = boot();
+    await vi.waitFor(() => assert.equal(indexed.mock.calls.length, 1));
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.deepEqual(stage.compiled, [], 'nothing is sent ahead of the cortex');
+    release();
+    const engine = await starting;
+    const { group, layers } = stage.model!;
+    assert.deepEqual(stage.compiled.slice(0, 3), [group, layers.get('learning')!.scene, group]);
     engine.dispose();
   });
 

@@ -295,12 +295,14 @@ export class ModelLayers {
   /**
    * One layer, resolved once it is whole. A cortex is drawable before its border blend is back from
    * the worker: it is drawn with none until then (`drawable`), and `initialize` redraws it (`onBlended`).
+   * `onMaterials` is given the layer once its materials are made, before its geometry is indexed.
    */
   async loadLayer(
     id: string,
     file: string,
     onProgress?: ProgressCallback,
     priority?: RequestPriority,
+    onMaterials?: (root: Object3D) => void,
   ): Promise<Layer> {
     const host = this.host;
     if (host.disposed) throw new Error('BrainAtlas has been disposed.');
@@ -360,6 +362,7 @@ export class ModelLayers {
       } finally {
         for (const material of originalMaterials) material.dispose();
       }
+      onMaterials?.(scene);
       const geometries = meshes.map((mesh) => mesh.geometry);
       // A cortical atlas tiles one surface, so its parcels meet at shared borders. Its parcels are
       // picked, never cut: their BVHs follow the picture, and a ray that arrives first builds its own.
