@@ -43,6 +43,7 @@
   const uid = $props.id();
   const headingId = `dialog-heading-${uid}`;
   let dialog: HTMLDialogElement;
+  let headerHeight = $state(0);
   let returnToOpener: (() => boolean) | null = null;
 
   $effect(() => setInstant(dialog, instant));
@@ -88,6 +89,7 @@
 <dialog
   bind:this={dialog}
   class="dialog"
+  style:scroll-padding-block-start={`${headerHeight}px`}
   data-variant={variant}
   aria-labelledby={headingId}
   {onclose}
@@ -95,7 +97,7 @@
   {onkeydown}
   {onfocusin}
 >
-  <div class="dialog-header">
+  <div class="dialog-header" bind:offsetHeight={headerHeight}>
     <div>{@render heading(headingId)}</div>
     <IconButton class="dialog-close" icon="close" label={closeLabel} onclick={onclosebutton} />
   </div>

@@ -291,6 +291,9 @@ describe('size, reflow and media', () => {
     dialog().scrollTop = dialog().scrollHeight;
     const header = dialog().querySelector('.dialog-header')!.getBoundingClientRect();
     expect(header.top).toBeGreaterThanOrEqual(0);
+    await expect
+      .poll(() => parseFloat(getComputedStyle(dialog()).scrollPaddingBlockStart))
+      .toBe(Math.round(header.height));
     const close = dialog().querySelector('.dialog-close')!.getBoundingClientRect();
     expect(close.top).toBeGreaterThanOrEqual(header.top);
     expect(close.bottom).toBeLessThanOrEqual(header.bottom);
