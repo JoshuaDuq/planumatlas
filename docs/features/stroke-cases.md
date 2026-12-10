@@ -49,7 +49,7 @@ A pair is two cases with a volume ratio ≤ 1.25 and a WAB-AQ difference ≥ 25.
 
 An exception is a case with a share ≥ 0.40 of the region and a WAB-AQ ≥ 76. At most 3 are shown, highest WAB-AQ first.
 
-The severity bands (Kertesz 2007) start at WAB-AQ 0 for very severe, 26 for severe, 51 for moderate, 76 for mild and 93.8 for within normal limits.
+The severity bands start at WAB-AQ 0 for very severe, 26 for severe, 51 for moderate, 76 for mild and 93.8 for within normal limits. They are set in `config/stroke-cases.yaml`, which attributes them to the manual of the Western Aphasia Battery–Revised (Kertesz 2007); the attribution was not checked against the manual, and the cohort's own paper (Gibson et al. 2024) defines the quotient without bands.
 
 The differences between two cases are listed in at most 6 rows. The selected region comes first, then the regions of the same atlas or `aseg` that either lesion reaches, by absolute share difference.
 
