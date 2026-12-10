@@ -1,6 +1,7 @@
 // The Tracts panel against the fake engine (F2): keyboard paths, focus hand-offs, live regions,
 // event order. Ported from viewer/diffusion/native-ui.test.js (source-text checks became DOM checks)
 // and chrome.contract.test.js:226.
+import { tick } from 'svelte';
 import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { cdp, page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
@@ -586,6 +587,16 @@ describe('the search', () => {
     document.addEventListener('keydown', outer);
     searchEl().focus();
     await userEvent.keyboard('cing');
+    const composing = new KeyboardEvent('keydown', {
+      key: 'Escape',
+      isComposing: true,
+      cancelable: true,
+      bubbles: true,
+    });
+    searchEl().dispatchEvent(composing);
+    await tick();
+    expect(composing.defaultPrevented).toBe(false);
+    expect(searchEl().value).toBe('cing');
     await userEvent.keyboard('{Escape}');
     expect(searchEl().value).toBe('');
     expect(document.activeElement).toBe(searchEl());

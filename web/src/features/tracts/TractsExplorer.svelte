@@ -476,7 +476,7 @@
         value={query}
         oninput={(event) => search(event.currentTarget.value)}
         onkeydown={(event) => {
-          if (event.key === 'Escape' && query !== '') {
+          if (!event.isComposing && event.key === 'Escape' && query !== '') {
             event.preventDefault();
             clearSearch();
           }
