@@ -1,12 +1,12 @@
 # Cortical thickness
 
-The **Colour** option **Cortical thickness**, under **Morphometry**, colours the cortex by its own thickness, as FreeSurfer measured it on the T1-weighted (T1) magnetic resonance imaging (MRI) scan of sub_013 of the MGH Connectome Diffusion Microstructure Dataset (CDMD) (Fig. 1). A cortical region's **Measurements and source** gives its mean. It is one individual's measurement, not a population's, and it is published for CDMD alone.
+The **Colour** option **Cortical thickness**, under **Morphometry**, colours the cortex by its own thickness, as FreeSurfer measured it on the T1-weighted (T1) magnetic resonance imaging (MRI) scan of sub_013 of the MGH Connectome Diffusion Microstructure Dataset (CDMD) (Fig. 1). A cortical region's **Measurements and source** gives its mean. The published region means and standard deviations equal FreeSurfer's own tables to within 0.0005 mm ([Validation](#validation)). It is one individual's measurement, not a population's, and it is published for CDMD alone.
 
 ```{figure} figures/cortical-thickness-1-light.webp
 :alt: Two views of the left hemisphere of CDMD coloured by cortical thickness on viridis, dark blue for thin and yellow for thick cortex, above a key reading 1.0 to 4.0 mm. a, the lateral side. b, the medial side, where the unmeasured medial wall keeps its tissue colour.
 :name: fig-cortical-thickness-1
 
-**The cortex is coloured by its own thickness, vertex by vertex.** **a**, [The left hemisphere](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=learning&view=left&hemi=left&internal=0&colors=thickness) from its lateral side, with **Colour** set to **Cortical thickness** and the internal anatomy hidden. The precentral gyrus is mid-range and the temporal pole is among the thickest cortex. **b**, [The same hemisphere](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=learning&view=right&hemi=left&internal=0&colors=thickness) from its medial side. The banks of the calcarine sulcus are the thinnest cortex, and the medial wall, which FreeSurfer does not measure, keeps its tissue colour. The key spans the measured vertices' 1st to 99th percentiles, out to the half millimetre. Subject CDMD `sub_013`. Scale bars apply at the depth of the camera's target.
+**Cortical thickness of the left hemisphere, vertex by vertex.** **a**, [The left hemisphere](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=learning&view=left&hemi=left&internal=0&colors=thickness) from its lateral side, with **Colour** set to **Cortical thickness** and the internal anatomy hidden. The precentral gyrus is mid-range and the temporal pole is among the thickest cortex. **b**, [The same hemisphere](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=learning&view=right&hemi=left&internal=0&colors=thickness) from its medial side. The banks of the calcarine sulcus are the thinnest cortex, and the medial wall, which FreeSurfer does not measure, keeps its tissue colour. The key spans the measured vertices' 1st to 99th percentiles, out to the half millimetre. Both panels show CDMD `sub_013`, and scale bars are valid at the depth of the camera's target.
 ```
 
 ## Data
@@ -20,13 +20,13 @@ The six files were copied from that run's tree after its report was written; its
 
 | Published | Content |
 | :--- | :--- |
-| `thickness-<atlas>.field` | One byte per vertex of `cortex-<atlas>.glb`, region by region in the manifest's region order, each region's in its mesh's vertex order: 0 unmeasured, else the nearest of 255 levels over 0–5 mm (0.02 mm steps). Destrieux 358,511 bytes (293,650 gzipped), HCP-MMP 447,870, Julich-Brain 422,464, Schaefer 434,569, Desikan-Killiany 296,804 |
+| `thickness-<atlas>.field` | One byte per vertex of `cortex-<atlas>.glb`, region by region in the manifest's region order, each region's in its mesh's vertex order: 0 unmeasured, else the nearest of 255 levels over 0–5 mm (0.02 mm steps). Destrieux 358,511 bytes (about 292 kB gzipped), HCP-MMP 447,870, Julich-Brain 422,464, Schaefer 434,569, Desikan-Killiany 296,804 |
 | `cortical-thickness.json` | Each cortical region's mean and standard deviation, in mm to three decimals |
 | `manifest.json` › `cortical_thickness` | Files, encoding, the key's range and the validation below |
 
 ## Method
 
-`brain_model/layers/cortical_thickness.py` partitions each hemisphere's pial surface by each atlas's annotation, as the cortex meshes are built. A vertex the partition adds on a parcel border takes the mean of the measured source vertices it is made from, so a parcel's rim along the unmeasured medial wall keeps its own thickness rather than one pulled toward 0. A region's mean and standard deviation are over its source vertices, unweighted, which is how FreeSurfer's tables give them (an area-weighted mean differs from them by up to 0.12 mm).
+`brain_model/layers/cortical_thickness.py` partitions each hemisphere's pial surface by each atlas's annotation, as the cortex meshes are built. A vertex the partition adds on a parcel border takes the mean of the measured source vertices it is made from, so a parcel's rim along the unmeasured medial wall keeps its own thickness rather than one pulled toward 0. A region's mean and standard deviation are over its source vertices, unweighted, which is how FreeSurfer's tables give them (an area-weighted mean differed from them by up to 0.12 mm when the layer was built; no file records that comparison).
 
 The key spans the measured vertices' 1st and 99th percentiles, out to the half millimetre: 1.0 to 4.0 mm on CDMD. Thickness is drawn on matplotlib's viridis from 0.2 to 1 (lightness L\* 32 to 91), so the thinnest cortex stays legible on the dark stage; beyond the key's ends the ramp holds its end colours.
 
