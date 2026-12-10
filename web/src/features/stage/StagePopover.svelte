@@ -2,7 +2,7 @@
   One tool of the stage dock and the popover it opens (index.html:436-489, stage-tools.js). U5's non-modal
   `Popover` (stage variant) does the opening: one open at a time, Escape returns focus to the tool, it stays
   open through a press on the stage or a Tab out until its tool closes it, a keyboard open or close is instant. Its
-  content has no role of its own, so the body is one `role="dialog"` named by `dialogLabelledby`
+  content is one `role="dialog"` named by `dialogLabelledby`
   (the trigger says `aria-haspopup="dialog"`).
   - The popover is placed by the dock (`style`), above it, on its start edge (place-popover.ts).
   - It closes when its tool goes (`hidden`: the tract reference has no sections or display settings) or the
@@ -119,7 +119,13 @@
   }
 </script>
 
-<Popover variant="stage" bind:open class="stage-popover scroll-edge" {style}>
+<Popover
+  variant="stage"
+  bind:open
+  class="stage-popover scroll-edge"
+  {style}
+  labelledby={dialogLabelledby}
+>
   {#snippet trigger({ props })}
     <button
       {...props}
@@ -137,12 +143,7 @@
     </button>
   {/snippet}
   {#snippet children({ close })}
-    <div
-      role="dialog"
-      aria-labelledby={dialogLabelledby}
-      bind:this={dialog}
-      onpointerdowncapture={scrub}
-    >
+    <div bind:this={dialog} onpointerdowncapture={scrub}>
       {@render body({ close, scrubbing })}
     </div>
   {/snippet}

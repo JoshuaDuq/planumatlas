@@ -400,6 +400,7 @@ describe('a tool and its popover', () => {
   test.each(['Section', 'Display', 'Add'])('the %s popover is named by its tool', async (name) => {
     await mount();
     await open(name);
+    expect(dialogs()).toHaveLength(1);
     expect(page.getByRole('dialog', { name, exact: true }).elements()).toHaveLength(1);
   });
 
@@ -1128,7 +1129,7 @@ describe('scrubbing a slider clears the plate off the picture', () => {
   /** Every element beside the held row, at each level up to the popover's body. */
   function beside(): Element[] {
     const found: Element[] = [];
-    const body = popover().querySelector('[role="dialog"]')!;
+    const body = popover();
     for (let node: Element = row(); node !== body; node = node.parentElement!) {
       found.push(...[...node.parentElement!.children].filter((other) => other !== node));
     }
