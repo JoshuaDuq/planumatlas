@@ -25,6 +25,7 @@
   import { createDebouncedAnnouncer } from '../../lib/ui/announcer.svelte.ts';
   import EmptyState from '../../lib/ui/EmptyState.svelte';
   import { listNav } from '../../lib/ui/list-nav.ts';
+  import { maintainSearchScroll } from '../../lib/ui/search-scroll.svelte.ts';
   import SearchBridge from '../../lib/ui/SearchBridge.svelte';
   import AboutData from '../info/AboutData.svelte';
   import type { FunctionExplorer } from './functions-explorer.svelte.ts';
@@ -97,14 +98,12 @@
     if (anchor !== null && list && group) list.scrollTop += group.offsetTop - anchor;
     anchor = null;
   });
-  // Remember the unfiltered list before its rows are replaced by search matches.
-  let browseTop: number | null = null;
-  $effect.pre(() => {
-    if (query && browseTop === null) browseTop = scroller?.scrollTop ?? 0;
-  });
+  maintainSearchScroll(
+    () => query,
+    () => scroller,
+  );
   $effect(() => {
-    if (scroller) scroller.scrollTop = query ? 0 : (browseTop ?? 0);
-    if (!query) browseTop = null;
+    void query;
     if (picker) picker.scrollTop = 0;
   });
   const others = $derived(elsewhere(query));

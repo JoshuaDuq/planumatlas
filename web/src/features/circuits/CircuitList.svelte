@@ -16,6 +16,7 @@
   import { createDebouncedAnnouncer } from '../../lib/ui/announcer.svelte.ts';
   import EmptyState from '../../lib/ui/EmptyState.svelte';
   import { listNav } from '../../lib/ui/list-nav.ts';
+  import { maintainSearchScroll } from '../../lib/ui/search-scroll.svelte.ts';
   import SearchBridge from '../../lib/ui/SearchBridge.svelte';
   import SearchField from '../../lib/ui/SearchField.svelte';
   import type { CircuitExplorer } from './circuits-explorer.svelte.ts';
@@ -56,6 +57,10 @@
   let input = $state<HTMLInputElement | null>(null);
   let listElement = $state<HTMLElement | null>(null);
   let scroller = $state<HTMLElement | null>(null);
+  maintainSearchScroll(
+    () => words,
+    () => scroller,
+  );
 
   $effect(() => {
     if (!input || !listElement) return;
@@ -88,14 +93,12 @@
     );
   });
 
-  /** Update the query and start at the top of the results. */
+  /** A repeated search from another tab also returns to the first match. */
   export function search(value: string) {
+    if (scroller && query === value) scroller.scrollTop = 0;
     query = value;
-    if (scroller) {
-      scroller.scrollTop = 0;
-      // In short panels the surrounding mode scrolls the search and results together.
-      scroller.parentElement?.scrollTo({ top: 0 });
-    }
+    // In short panels the surrounding mode scrolls the search and results together.
+    scroller?.parentElement?.scrollTo({ top: 0 });
   }
 
   /** The location bar's search and the `/` key both put the field in focus. */

@@ -17,6 +17,7 @@
   import LinkRow from '../../lib/ui/LinkRow.svelte';
   import EmptyState from '../../lib/ui/EmptyState.svelte';
   import { listNav } from '../../lib/ui/list-nav.ts';
+  import { maintainSearchScroll } from '../../lib/ui/search-scroll.svelte.ts';
   import SearchBridge from '../../lib/ui/SearchBridge.svelte';
   import SearchField from '../../lib/ui/SearchField.svelte';
   import ShowAll from '../../lib/ui/ShowAll.svelte';
@@ -116,6 +117,16 @@
   });
 
   let list = $state<HTMLElement>();
+  let scroller = $state<HTMLElement | null>(null);
+  let contentScroller = $state<HTMLElement | null>(null);
+  maintainSearchScroll(
+    () => query,
+    () => scroller,
+  );
+  maintainSearchScroll(
+    () => query,
+    () => contentScroller,
+  );
   $effect(() => {
     explorer.refs.list = list ?? null;
     return () => (explorer.refs.list = null);
@@ -149,7 +160,7 @@
     onquery={(value) => explorer.setQuery(value)}
   />
 </div>
-<div class="deficit-content scroll-fade">
+<div class="deficit-content scroll-fade" bind:this={contentScroller}>
   {#if activeMap}
     {@const id = activeMap.id}
     <div class="active-map">
@@ -176,7 +187,7 @@
       </div>
     </div>
   {/if}
-  <div class="deficit-body scroll-fade">
+  <div class="deficit-body scroll-fade" bind:this={scroller}>
     <div id="{uid}-list" role="group" aria-label={text.deficits} bind:this={list}>
       {#if explorer.clinicalLinks && !query}
         {@const links = explorer.clinicalLinks}
