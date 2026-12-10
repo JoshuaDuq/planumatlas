@@ -10,6 +10,8 @@ import type { LoadProgress } from '../types/index.ts';
 import type { Engine } from './api.ts';
 import { createEngine } from './index.ts';
 import { GeometryJobs } from './model/geometry-jobs.ts';
+import { BrainSections } from './slices/sections.ts';
+import { SolidSections } from './tissues/solid-sections.ts';
 import { createMriUniforms } from './render/mri-material.ts';
 import { modelDirectory, publishedLoader, readManifest } from './model/test-support.ts';
 import type { Outlined } from './render/scene.ts';
@@ -333,6 +335,64 @@ describe('the engine facade', () => {
     assert.deepEqual(positions, [1, 2]);
     assert.equal(stage.outlined.length, 0);
     engine.dispose();
+  });
+
+  it('sends the cut’s programs ahead in parts, each after the page has had a turn', async () => {
+    vi.stubGlobal('requestIdleCallback', () => 0);
+    vi.stubGlobal('cancelIdleCallback', () => {});
+    const engine = await boot();
+    const solids = Array.from({ length: 110 }, () => new Mesh());
+    vi.spyOn(BrainSections.prototype, 'prefetch').mockResolvedValue();
+    vi.spyOn(SolidSections.prototype, 'programSamples').mockReturnValue(solids);
+    const own = stage.model!.cutProgramSamples().length;
+    const atStart = stage.compiled.length;
+    const parts = () => stage.compiled.slice(atStart);
+    vi.useFakeTimers();
+    try {
+      let done = false;
+      void engine.sections.prefetch().then(() => (done = true));
+      const sizes: number[] = [];
+      for (let turn = 0; !done && turn < 20; turn++) {
+        // Nothing more is sent until the page's next turn, and one part in it.
+        await Promise.resolve();
+        assert.equal(parts().length, sizes.length);
+        await vi.runOnlyPendingTimersAsync();
+        if (parts().length > sizes.length) sizes.push(parts().at(-1)!.children.length);
+        assert.equal(parts().length, sizes.length);
+      }
+      assert.ok(done);
+      assert.ok(sizes.length >= 3 && Math.max(...sizes) <= 48, `parts of ${sizes.join(', ')}`);
+      // Every sample once, in the order one compile would have taken them.
+      const sent = parts().flatMap((part) => part.children);
+      assert.equal(sent.length, own + solids.length);
+      assert.deepEqual(sent.slice(own), solids);
+      assert.ok(parts().every((part) => part.parent === null));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('sends no more of the cut’s programs once the engine is disposed', async () => {
+    vi.stubGlobal('requestIdleCallback', () => 0);
+    vi.stubGlobal('cancelIdleCallback', () => {});
+    const engine = await boot();
+    vi.spyOn(BrainSections.prototype, 'prefetch').mockResolvedValue();
+    vi.spyOn(SolidSections.prototype, 'programSamples').mockReturnValue(
+      Array.from({ length: 110 }, () => new Mesh()),
+    );
+    const atStart = stage.compiled.length;
+    vi.useFakeTimers();
+    try {
+      const prefetched = engine.sections.prefetch();
+      await vi.runOnlyPendingTimersAsync();
+      assert.equal(stage.compiled.length, atStart + 1);
+      engine.dispose();
+      await vi.runAllTimersAsync();
+      await prefetched;
+      assert.equal(stage.compiled.length, atStart + 1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('compiles a first Focus’s, T1 colour’s and Tracts tab’s programs at idle, drawing nothing new', async () => {

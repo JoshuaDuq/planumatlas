@@ -50,6 +50,8 @@ import type { LoadProgress } from '../types/index.ts';
 
 /** How long the camera must rest before its move counts as settled and the link follows it. */
 const CAMERA_REST_MS = 250;
+/** How many of the cut's program samples are prepared before the page is given a turn. */
+const CUT_PROGRAMS_PART = 48;
 
 type Listener = (event: unknown) => void;
 
@@ -487,9 +489,19 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
     const prefetchCut = async () => {
       await sections.prefetch();
       if (disposed) return;
-      const samples = new Group();
-      samples.add(...atlas.cutProgramSamples(), ...sections.tissues.solids.programSamples());
-      await scene.compile(samples);
+      // Every solid brings three materials of its own, some nine hundred in all, and preparing each
+      // is a few tenths of a millisecond: sent in one go they held the page for the sum. They go in
+      // parts, with the page free to draw and to answer between two.
+      const samples = [...atlas.cutProgramSamples(), ...sections.tissues.solids.programSamples()];
+      const compiled: Promise<void>[] = [];
+      for (let at = 0; at < samples.length; at += CUT_PROGRAMS_PART) {
+        await new Promise((resolve) => setTimeout(resolve));
+        if (disposed) return;
+        const part = new Group();
+        part.add(...samples.slice(at, at + CUT_PROGRAMS_PART));
+        compiled.push(scene.compile(part));
+      }
+      await Promise.all(compiled);
     };
     const engineSections = createEngineSections(sections, prefetchCut, scene.markMotion);
     const redrawStage = () => {
