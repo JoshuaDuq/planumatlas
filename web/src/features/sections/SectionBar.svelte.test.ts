@@ -364,9 +364,14 @@ describe('the section row', () => {
     // Kept for correcting, also once the field is left.
     await userEvent.keyboard('{Tab}');
     expect(field.value).toBe('900');
-    await typeExact('12');
+    field.focus();
+    await userEvent.fill(field, '901');
+    expect(field.getAttribute('aria-invalid')).toBe('true');
+    await userEvent.fill(field, '12');
     expect(field.getAttribute('aria-invalid')).toBe('false');
     expect(field.hasAttribute('aria-describedby')).toBe(false);
+    expect(setOffset).not.toHaveBeenCalled();
+    await userEvent.keyboard('{Enter}');
     expect(setOffset.mock.calls).toEqual([[12]]);
   });
 

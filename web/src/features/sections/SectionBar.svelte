@@ -308,6 +308,10 @@
     void controls.close();
   }
 
+  function inPositionRange(value: number) {
+    return Number.isFinite(value) && value >= minimum && value <= maximum;
+  }
+
   function commitNumber(field: HTMLInputElement) {
     if (field.value.trim() === '') {
       numberText = cutPosition(readout(controls.offset), lang);
@@ -315,7 +319,7 @@
       return;
     }
     const typed = parseDecimal(field.value);
-    if (!Number.isFinite(typed) || typed < minimum || typed > maximum) {
+    if (!inPositionRange(typed)) {
       invalid = true;
       return;
     }
@@ -385,6 +389,10 @@
             aria-invalid={invalid}
             aria-describedby={invalid ? errorId : undefined}
             bind:value={numberText}
+            oninput={(event) => {
+              if (invalid && inPositionRange(parseDecimal(event.currentTarget.value)))
+                invalid = false;
+            }}
             onfocus={() => {
               numberFocused = true;
               if (!invalid) numberText = cutPosition(controls.offset, lang);
