@@ -417,12 +417,27 @@ export class SolidSections {
     );
   }
 
-  /** Copy geometry to the worker ahead of the first drag. */
+  /**
+   * Copy geometry to the worker ahead of the first drag. The copies are some seventy megabytes on the
+   * published brain: they are made while the page stays idle, and from its next idle time once it
+   * has something else to do. A solid added meanwhile is copied when a cut first needs it.
+   */
   warm(): void {
-    const run = () => {
+    let waiting: Solid[] | null = null;
+    let next = 0;
+    const run = (deadline?: IdleDeadline) => {
       // A failed worker is the next build's rejection to report; a warm-up has nothing to add.
       if (this.workerError || !this.ensureWorker()) return;
-      for (const solid of this.solids) this.postSolid(solid);
+      waiting ??= [...this.solids];
+      while (next < waiting.length) {
+        const solid = waiting[next++]!;
+        // One removed since is no longer the worker's to hold.
+        if (this.solids.includes(solid)) this.postSolid(solid);
+        if (next < waiting.length && deadline && deadline.timeRemaining() <= 0) {
+          requestIdleCallback(run);
+          return;
+        }
+      }
     };
     if (typeof requestIdleCallback === 'function') requestIdleCallback(run);
     else setTimeout(run, 0);

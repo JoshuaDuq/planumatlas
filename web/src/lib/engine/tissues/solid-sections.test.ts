@@ -439,6 +439,74 @@ test('a warm-up after a worker failure does nothing, leaving the failure to the 
   sections.dispose();
 });
 
+test('a warm-up copies while the page stays idle, and carries on at its next idle time', async () => {
+  const stored: number[] = [];
+  vi.stubGlobal(
+    'Worker',
+    class {
+      postMessage(message: WorkerMessage) {
+        if (message.type === 'store') stored.push(message.id);
+      }
+      terminate() {}
+    },
+  );
+  onTestFinished(() => {
+    vi.unstubAllGlobals();
+  });
+  const idle: ((deadline?: IdleDeadline) => void)[] = [];
+  vi.stubGlobal('requestIdleCallback', (run: (deadline?: IdleDeadline) => void) => idle.push(run));
+  const { sections, source } = fixture();
+  for (let i = 0; i < 5; i++) {
+    const another = source.clone();
+    another.geometry = source.geometry.clone();
+    sections.add(another, new MeshBasicMaterial(), 0);
+  }
+  const ids = sections.solids.map(({ id }) => id);
+  /** An idle period with time for `copies` solids. */
+  const period = (copies: number): IdleDeadline => ({
+    didTimeout: false,
+    timeRemaining: () => (stored.length < copies ? 10 : 0),
+  });
+  sections.warm();
+  assert.equal(idle.length, 1);
+  assert.deepEqual(stored, [], 'nothing is copied before the page is idle');
+  idle[0]!(period(2));
+  assert.deepEqual(stored, ids.slice(0, 2));
+  assert.equal(idle.length, 2, 'the rest waits for the next idle time');
+  // A solid taken away meanwhile is not sent after it; one added is left to the cut that needs it.
+  const gone = sections.solids.find(({ id }) => id === ids[2])!.source;
+  sections.remove((candidate) => candidate === gone);
+  const late = source.clone();
+  late.geometry = source.geometry.clone();
+  sections.add(late, new MeshBasicMaterial(), 0);
+  // With no time left at all, an idle period still moves on by one solid: past the one taken
+  // away, then with a copy.
+  idle[1]!(period(0));
+  assert.deepEqual(stored, ids.slice(0, 2));
+  idle[2]!(period(0));
+  assert.deepEqual(stored, [...ids.slice(0, 2), ids[3]]);
+  idle[3]!(period(Infinity));
+  assert.deepEqual(stored, [...ids.slice(0, 2), ...ids.slice(3)]);
+  assert.equal(idle.length, 4, 'and asks for no more idle time once all are copied');
+  // The one added since is copied by the build that cuts it.
+  void sections.build(plane);
+  assert.equal(stored.length, ids.length);
+  // Without a deadline, as where the platform has no idle callback, every solid is copied at once.
+  stored.length = 0;
+  const { sections: plain } = fixture();
+  const twin = source.clone();
+  twin.geometry = source.geometry.clone();
+  plain.add(twin, new MeshBasicMaterial(), 0);
+  plain.warm();
+  idle.at(-1)!();
+  assert.deepEqual(
+    stored,
+    plain.solids.map(({ id }) => id),
+  );
+  plain.dispose();
+  sections.dispose();
+});
+
 test('without a Worker the build declines and the caller cuts on its own thread', async () => {
   const { sections } = fixture();
   assert.equal(await sections.build(plane), null);
