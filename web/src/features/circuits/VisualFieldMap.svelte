@@ -200,7 +200,7 @@
         {onkeydown}
       />
     </svg>
-    <p id="visual-field-keys" class="visually-hidden">{copy.dotKeys}</p>
+    <p id="visual-field-keys" class="note">{copy.dotKeys}</p>
 
     <p class="place">{where} · {copy.radius(dot.radius)}</p>
     <p class="note">{copy.hemisphere(hemisphereFor(dot))}</p>
@@ -382,6 +382,9 @@
       outline: none;
       stroke: var(--text-primary);
       stroke-width: 0.02;
+    }
+    .disc:not(:has(.handle:focus-visible)) + #visual-field-keys {
+      display: none;
     }
     .place {
       font-variant-numeric: tabular-nums;
