@@ -980,8 +980,9 @@
         border-right: 1px solid var(--border-subtle);
         border-radius: 0 var(--radius-panel) var(--radius-panel) 0;
       }
-      #sheet[data-view='list']:has(.sheet-search-label.filled) {
-        /* Leave the results their reading space below the active field. */
+      #sheet[data-view='list']:has(.sheet-search-label.filled),
+      #sheet[data-view='detail'] {
+        /* Keep reading space below a search field or the detail's location bar. */
         --rail-panel-min: calc(3lh + var(--control-height) + 2 * var(--space-3));
       }
       :global(#viewport :is(.stage-dock, .orientation, .scale-bar)) {
