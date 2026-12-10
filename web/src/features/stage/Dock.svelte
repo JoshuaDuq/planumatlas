@@ -468,6 +468,13 @@
     .stage-dock[data-shown='false'] {
       visibility: hidden;
     }
+    .stage-dock:has(> :global(.section-bar:is([data-shown], [data-failed]))) {
+      max-height: calc(100% - var(--vis-top) - var(--vis-bottom) - 2 * var(--stage-gutter));
+    }
+    .stage-dock > :global(.section-bar:is([data-shown], [data-failed])) {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
     /* Static, so the popovers inside it are placed against the whole dock and open above the section row. */
     .stage-toolbar {
       display: flex;
