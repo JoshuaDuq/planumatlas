@@ -1,19 +1,14 @@
-import {
-  completeLocalFiles,
-  failLocalFiles,
-  measuringLocalFiles,
-  stageLocalFiles,
-} from '../core/assets/local-anatomy.ts';
 import type { BatchScan, BatchState } from '../core/user-scan/batch.ts';
 import type { LobuleRefusal } from '../core/user-scan/cerebnet/lobules.ts';
 import type { ScanListener } from '../core/user-scan/open.ts';
-import { scanShare, scanStages, SUBJECT_STAGES } from '../core/user-scan/progress.ts';
 import type { ScanInput, ScanProgress, ScanStage } from '../core/user-scan/scan.ts';
-import type { RegistrationFailure, ScanError } from '../core/user-scan/scan-error.ts';
+import type { RegistrationFailure } from '../core/user-scan/scan-error.ts';
+import { ScanError } from '../core/user-scan/scan-failure.ts';
 import type { Subject } from '../core/user-scan/subject.ts';
 import type { Planes, ScanViewUpdate } from '../core/user-scan/view.ts';
-import { keepsOpenScan, keptFiles, keptScan, serveScan, type KeptScan } from './kept-scan.ts';
+import { keepsOpenScan, keptFiles, keptScan, type KeptScan } from './kept-scan.ts';
 import { defaultStorage, PREF_KEYS, readPref, writePref } from './prefs.ts';
+import type { ScanHost } from './scan-run.ts';
 
 type Outlines = Pick<Extract<ScanViewUpdate, { kind: 'surfaces' }>, 'white' | 'pial'>;
 
@@ -139,9 +134,10 @@ export interface ScanKeeper {
   forget: () => Promise<void>;
 }
 
-/** A ScanError, told apart by its name: its module loads with the scan, not with the page. */
-const isScanError = (error: unknown): error is ScanError =>
-  error instanceof Error && error.name === 'ScanError';
+/** What runs a scan (scan-run.ts), loaded as the dialog opens and awaited as a scan starts. */
+export type RunScan = typeof import('./scan-run.ts');
+
+const loadRunScan = () => import('./scan-run.ts');
 
 // A license.txt is five short lines; a larger file is not read.
 const LICENCE_BYTES = 4096;
@@ -166,6 +162,7 @@ export function createUserScanStore({
     keep: async () => (await keptFiles()).keepScan(storage),
     forget: async () => (await keptFiles()).forgetScan(storage),
   },
+  runScan = loadRunScan,
 }: {
   follower: ScanFollower;
   build?: BuildScan;
@@ -173,6 +170,7 @@ export function createUserScanStore({
   check?: CheckLicence;
   storage?: Storage | null;
   keeper?: ScanKeeper;
+  runScan?: () => Promise<RunScan>;
 }) {
   let state = $state.raw<UserScanState>({ status: 'idle' });
   /** What the build staged for the app's next opening adds to the open scan. */
@@ -180,6 +178,8 @@ export function createUserScanStore({
   /** Why the scan last processed has no lobules, until another is. */
   let lobulesRefused = $state<LobuleRefusal | null>(null);
   let running: AbortController | null = null;
+  let runs: RunScan | undefined;
+  const loaded = async () => (runs ??= await runScan());
   /** The file of the open scan whose registration failed, and why: `registerAgain` runs on it. */
   let unregistered = $state.raw<{ file: File; failure: RegistrationFailure } | null>(null);
   /** A failed registration no app has yet said. */
@@ -190,8 +190,6 @@ export function createUserScanStore({
   let keepsOpen = $state(keeper.keepsOpen());
   let keeping = $state.raw<'saving' | ScanError | null>(null);
   let batch = $state.raw<BatchState | null>(null);
-  // A reload or a closed tab ends the scan, so the browser asks before either while it runs.
-  const asks = (event: BeforeUnloadEvent) => event.preventDefault();
   // Another tab kept a scan in this one's place, or removed the kept one.
   globalThis.addEventListener('storage', ({ key }) => {
     if (key !== PREF_KEYS.keptScan) return;
@@ -206,207 +204,81 @@ export function createUserScanStore({
     } catch (error) {
       // A write the browser refused leaves the scan kept before it, or none.
       kept = keeper.kept();
-      keeping = isScanError(error) ? error : null;
-      if (!isScanError(error)) throw error;
+      keeping = error instanceof ScanError ? error : null;
+      if (!(error instanceof ScanError)) throw error;
     } finally {
       // Another scan may have opened meanwhile.
       keepsOpen = keeper.keepsOpen();
     }
   };
+  const host: ScanHost = {
+    get follower() {
+      return follower;
+    },
+    set state(next: UserScanState) {
+      state = next;
+    },
+    set batch(next: BatchState | null) {
+      batch = next;
+    },
+    set staged(next: ScanHost['staged']) {
+      staged = next;
+    },
+    set lobulesRefused(next: LobuleRefusal | null) {
+      lobulesRefused = next;
+    },
+    set unregistered(next: null) {
+      unregistered = next;
+    },
+    get keepsOpen() {
+      return keepsOpen;
+    },
+    set keepsOpen(next) {
+      keepsOpen = next;
+    },
+    set keeping(next: ScanHost['keeping']) {
+      keeping = next;
+    },
+    get running() {
+      return running;
+    },
+    set running(next) {
+      running = next;
+    },
+    keep,
+  };
+  /** The code that runs a scan; null where it cannot be fetched, the scan `name` ended for that. */
+  const ready = async (name: string) => {
+    try {
+      return await loaded();
+    } catch (cause) {
+      console.error(cause);
+      state = { status: 'error', error: new ScanError('chunk', { cause }), name };
+      return null;
+    }
+  };
   /**
-   * Runs one scan to its open anatomy: `start` builds its files, reporting to the listener it is given.
-   * A scan `opened` already keeps the files it is open on, and only its registration is awaited.
-   * Says how it ended: `built`, `stopped`, or why the registration of the open scan failed.
+   * Runs one scan to its open anatomy (scan-run.ts `run`): at once where `prepare` has fetched the
+   * code that runs it, `stopped` where that code cannot be fetched.
    */
   const run = async (
     name: string,
-    { licensed, subject, opened }: Pick<ScanWork, 'licensed' | 'subject' | 'opened'>,
-    stages: (fits: boolean) => readonly ScanStage[],
+    flags: Pick<ScanWork, 'licensed' | 'subject' | 'opened'>,
     start: (
       listener: ScanListener,
       signal: AbortSignal,
     ) => Promise<Map<string, ArrayBuffer> | null>,
-  ): Promise<'built' | 'stopped' | RegistrationFailure> => {
-    if (running) throw new Error('A scan is already being segmented.');
-    const { signal } = (running = new AbortController());
-    unregistered = null;
-    const started = performance.now();
-    // When the stage began, and when its step now running did.
-    let stageStarted = started;
-    let since = started;
-    const secondsSince = (from: number) => (performance.now() - from) / 1000;
-    let work: ScanWork = {
-      status: 'working',
-      name,
-      progress: { stage: 'reading', fraction: null },
-      share: 0,
-      // Until the worker has asked for a WebGPU adapter, the page's own answer stands in.
-      stages: stages('gpu' in navigator),
-      took: {},
-      stageSeconds: 0,
-      elapsed: 0,
-      input: null,
-      fitFailed: false,
-      licensed,
-      subject,
-      opened,
-      lobules: null,
-      view: { t1: null, labels: null, surfaces: {} },
-    };
-    lobulesRefused = null;
-    const report = (change: Partial<ScanWork> = {}) => {
-      if (signal.aborted) return;
-      work = { ...work, ...change };
-      const share = scanShare(work.stages, work.progress, secondsSince(since));
-      work = {
-        ...work,
-        share: Math.max(work.share, share),
-        stageSeconds: secondsSince(stageStarted),
-        elapsed: secondsSince(started),
-      };
-      state = work;
-    };
-    // A step that reports nothing until it ends counts up with time, and so does the clock.
-    const ticking = setInterval(report, 1000);
-    globalThis.addEventListener('beforeunload', asks);
-    report();
-    const serve = (files: Map<string, ArrayBuffer>) => {
-      // A folder's measures follow its first view.
-      serveScan(files, !subject);
-      keepsOpen = false;
-      keeping = null;
-    };
-    // Why the registration failed, as the worker says it; null where it did not.
-    let failure: RegistrationFailure | null = null;
-    // The build gave the files a registered scan opens on.
-    let offered = false;
-    try {
-      const files = await start(
-        {
-          onRead: ({ input, fits }) => {
-            if (!subject && !fits) lobulesRefused = 'no-webgpu';
-            report({ input, stages: stages(fits) });
-          },
-          onProgress: (next) => {
-            const { stage, fraction } = work.progress;
-            if (next.stage === 'lobules') {
-              // Beside the registration they have a row of their own; after the building, the stage.
-              const after = work.stages.indexOf('lobules') > work.stages.indexOf(stage);
-              report({ lobules: { started: performance.now() } });
-              if (!after || stage === 'registering') return;
-            }
-            const took =
-              next.stage === stage
-                ? work.took
-                : { ...work.took, [stage]: secondsSince(stageStarted) };
-            if (next.stage !== stage) stageStarted = performance.now();
-            if (next.stage !== stage || next.fraction !== fraction) since = performance.now();
-            report({ progress: next, took });
-          },
-          onView: (update) => {
-            const { view } = work;
-            report({
-              view:
-                update.kind === 'surfaces'
-                  ? { ...view, surfaces: { ...view.surfaces, [update.side]: update } }
-                  : {
-                      ...view,
-                      t1: update.t1,
-                      labels: update.kind === 'labels' ? update.labels : null,
-                    },
-            });
-          },
-          // A hemisphere fitted before the failure is not used: its outlines leave the planes.
-          onFitFailed: () => report({ fitFailed: true, view: { ...work.view, surfaces: {} } }),
-          onRegistrationFailed: (said) => (failure = said),
-          onOpen: (first) => {
-            offered = true;
-            if (signal.aborted || work.opened) return;
-            serve(first);
-            report({ opened: true });
-            follower.open();
-          },
-          onLobules: (lobules) => {
-            if (signal.aborted || !work.lobules) return;
-            const took = secondsSince(work.lobules.started);
-            if (typeof lobules === 'string') {
-              lobulesRefused = lobules;
-              report({ lobules: { ...work.lobules, seconds: took, refused: lobules } });
-              return;
-            }
-            report({ lobules: { ...work.lobules, seconds: took } });
-            // Run again with a fit that failed, they would replace the open scan's fitted cortex.
-            if (opened && work.fitFailed) return;
-            stageLocalFiles(lobules);
-            staged = 'lobules';
-            follower.registered('lobules');
-            if (keepsOpen) void keep();
-          },
-        },
-        signal,
-      );
-      // A folder is measured once it reads so: its consumers then find what they wait for.
-      if (subject) {
-        completeLocalFiles(files!);
-        follower.measured();
-      }
-      // The clock stops with the scan: a later tick would say it is still being processed.
-      clearInterval(ticking);
-      state = { status: 'idle' };
-      if (subject) return 'built';
-      if (!files) {
-        if (failure) return failure;
-        // A fit that failed registers nothing: run again, the open scan stands without atlases.
-        if (work.fitFailed) return opened ? { cause: 'fit' } : 'built';
-        // Nothing follows the open scan: the lobules were its last stage.
-        return work.progress.stage === 'lobules' ? 'built' : { cause: 'unexpected' };
-      }
-      if (!work.opened) {
-        serve(files);
-        follower.open();
-        return 'built';
-      }
-      // Registered again, a fit that did not run this time gives no atlases: the open scan stands.
-      if (!offered) return { cause: 'fit' };
-      stageLocalFiles(files);
-      staged = 'atlases';
-      follower.registered('atlases');
-      // A kept scan is kept with its atlases, before the reader asks to see them. The scan has
-      // ended: another may begin while they are saved.
-      if (keepsOpen) void keep();
-      return 'built';
-    } catch (error) {
-      state = { status: 'idle' };
-      // A folder that opened stays open without its measures; what waits on them is given the error.
-      if (subject && measuringLocalFiles()) {
-        failLocalFiles(error);
-        console.error(error);
-        return { cause: 'unexpected' };
-      }
-      // An open scan stays open, without the atlases its registration would have given.
-      if (signal.aborted) return work.opened ? { cause: 'cancelled' } : 'stopped';
-      if (work.opened && isScanError(error) && error.code === 'worker') {
-        return { cause: 'worker' };
-      }
-      console.error(error);
-      if (work.opened) return { cause: 'unexpected' };
-      state = { status: 'error', error, name };
-      return 'stopped';
-    } finally {
-      clearInterval(ticking);
-      globalThis.removeEventListener('beforeunload', asks);
-      running = null;
-    }
+  ) => {
+    const code = runs ?? (await ready(name));
+    return code ? code.run(host, name, flags, start) : 'stopped';
   };
   /** Reads `file` as the scan; `again` on the scan already open, whose registration failed. */
   const read = async (file: File, again = false) => {
-    const registers = Boolean(import.meta.env.SCAN_TOOLS);
     // The licence as the scan begins: one loaded or removed meanwhile is the next scan's.
     const held = licence;
     const ended = await run(
       file.name,
       { licensed: held !== null, subject: false, opened: again },
-      (fits) => scanStages(fits, held !== null, registers),
       (listener, signal) => build(file, held, listener, signal, true),
     );
     if (ended === 'built' || ended === 'stopped') return;
@@ -517,7 +389,6 @@ export function createUserScanStore({
       await run(
         subject.name,
         { licensed: licence !== null, subject: true, opened: false },
-        () => SUBJECT_STAGES,
         (listener, signal) => buildSubject(subject, listener, signal, true),
       );
     },
@@ -527,63 +398,25 @@ export function createUserScanStore({
     },
     /**
      * Measures `scans` one at a time into one table (batch.ts), each through this route without the
-     * registration. Nothing is opened; the masthead follows the queue's figure.
+     * registration. Nothing is opened; the masthead follows the queue's figure. `name` names them
+     * where the code that runs them cannot be fetched.
      */
-    async readBatch(scans: readonly BatchScan[]) {
-      if (running) throw new Error('A scan is already being segmented.');
-      const { signal } = (running = new AbortController());
-      const held = licence;
-      globalThis.addEventListener('beforeunload', asks);
-      try {
-        const { runBatch } = await import('../core/user-scan/batch.ts');
-        await runBatch(
-          scans,
-          {
-            scan: (file, listener, aborts) => build(file, held, listener, aborts, false),
-            subject: (subject, listener, aborts) => buildSubject(subject, listener, aborts, false),
-          },
-          held !== null,
-          (next) => {
-            batch = next;
-            const scan = next.scans.find((entry) => entry.status === 'working');
-            state =
-              scan?.status === 'working'
-                ? {
-                    status: 'working',
-                    name: scan.name,
-                    progress: scan.progress,
-                    share: next.share,
-                    stages: scan.stages,
-                    took: {},
-                    stageSeconds: 0,
-                    elapsed: next.elapsed,
-                    input: null,
-                    fitFailed: false,
-                    licensed: held !== null,
-                    subject: 'subject' in scan,
-                    opened: false,
-                    view: { t1: null, labels: null, surfaces: {} },
-                    lobules: null,
-                  }
-                : { status: 'idle' };
-          },
-          signal,
-        );
-      } finally {
-        globalThis.removeEventListener('beforeunload', asks);
-        running = null;
-      }
+    async readBatch(scans: readonly BatchScan[], name: string) {
+      const code = runs ?? (await ready(name));
+      await code?.runBatch(host, scans, licence, build, buildSubject);
     },
     /** Puts an ended batch's table away. */
     dismissBatch() {
       if (!batch?.running) batch = null;
     },
     /**
-     * Fetches the scan's chunk ahead of a file, as the dialog opens. A chunk a deploy has replaced
-     * is said when a scan is read, by the page's own preload-error notice.
+     * Fetches the scan's code ahead of a file, as the dialog opens: the pipeline, and what runs a
+     * scan, which settles once that is in or failed. A chunk a deploy has replaced is said when a
+     * scan is read, by the page's own preload-error notice.
      */
-    prepare() {
+    async prepare() {
       void loadPipeline().catch(() => {});
+      await loaded().catch(() => {});
     },
     /** Stops the scan being segmented, with every worker it runs. */
     cancel() {

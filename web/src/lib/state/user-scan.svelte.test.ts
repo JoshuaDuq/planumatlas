@@ -15,6 +15,7 @@ import { fakeStorage } from './test-support.ts';
 import {
   createUserScanStore,
   type CheckLicence,
+  type RunScan,
   type ScanKeeper,
   type ScanWork,
 } from './user-scan.svelte.ts';
@@ -46,11 +47,17 @@ const licenceFile = (text = LICENCE) => new File([text], 'license.txt');
  * A scan whose build waits to be driven: its listener, its abort signal, and how it ends. The
  * reader holds a FreeSurfer licence from an earlier visit unless `licence` is null.
  */
-function setup({
+async function setup({
   licence = LICENCE,
   check = async () => true,
   keeper,
-}: { licence?: string | null; check?: CheckLicence; keeper?: ScanKeeper } = {}) {
+  runScan,
+}: {
+  licence?: string | null;
+  check?: CheckLicence;
+  keeper?: ScanKeeper;
+  runScan?: () => Promise<RunScan>;
+} = {}) {
   let listener!: ScanListener;
   let signal!: AbortSignal;
   let ranUnder: string | null | undefined;
@@ -82,6 +89,7 @@ function setup({
     check,
     storage: storage as unknown as Storage,
     ...(keeper && { keeper }),
+    ...(runScan && { runScan }),
     build: (given, under, on, aborts, opening) => {
       ranOn.push(given.name);
       ranUnder = under;
@@ -94,6 +102,8 @@ function setup({
       return waits(on, aborts) as Promise<Map<string, ArrayBuffer>>;
     },
   });
+  // As the dialog opens: a scan then starts at once.
+  await store.prepare();
   const work = () => store.state as ScanWork;
   return {
     store,
@@ -122,7 +132,7 @@ afterEach(() => {
 
 test('a scan runs its stages once, each with its time, and opens when it is built', async () => {
   vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'performance'] });
-  const { store, opened, work, on, settle } = setup();
+  const { store, opened, work, on, settle } = await setup();
   expect(store.state).toEqual({ status: 'idle' });
   const reading = store.read(file('sub-01_T1w.nii.gz'));
   expect(work()).toMatchObject({
@@ -175,7 +185,7 @@ test('a scan runs its stages once, each with its time, and opens when it is buil
 });
 
 test('the figure never falls, even when the worker finds no WebGPU where the page expected it', async () => {
-  const { store, work, on, settle } = setup();
+  const { store, work, on, settle } = await setup();
   const reading = store.read(file());
   on().onProgress({ stage: 'segmenting', fraction: 0.5 });
   const before = work().share;
@@ -189,7 +199,7 @@ test('the figure never falls, even when the worker finds no WebGPU where the pag
 });
 
 test('keeps what the dialog draws: the scan as read, then its labels, then each hemisphere’s surfaces', async () => {
-  const { store, work, on, settle } = setup();
+  const { store, work, on, settle } = await setup();
   const reading = store.read(file());
   const asRead = planes(() => new Uint8Array(4));
   on().onView({ kind: 'scan', t1: asRead });
@@ -217,7 +227,7 @@ test('keeps what the dialog draws: the scan as read, then its labels, then each 
 });
 
 test('a registered scan opens as its registration begins; its atlases wait for the app’s next opening', async () => {
-  const { store, opened, shown, registered, work, on, settle } = setup();
+  const { store, opened, shown, registered, work, on, settle } = await setup();
   const reading = store.read(file());
   on().onOpen(built(['desikan']));
   expect(opened).toHaveBeenCalledOnce();
@@ -262,7 +272,7 @@ test('the lobules follow the open scan: staged for the app’s next opening, and
     on,
     settle,
     opens,
-  } = setup({ licence: null, keeper });
+  } = await setup({ licence: null, keeper });
   const reading = store.read(file());
   // Without the registration's tools the scan still opens, so its lobules are labelled.
   expect(opens).toEqual([true]);
@@ -301,7 +311,7 @@ test('the lobules follow the open scan: staged for the app’s next opening, and
 
 test('a first scan whose fit fails where the registration would run ends built, with its lobules', async () => {
   vi.stubEnv('SCAN_TOOLS', '/scan-tools/');
-  const { store, opened, registered, registrationFailed, on, settle } = setup();
+  const { store, opened, registered, registrationFailed, on, settle } = await setup();
   const reading = store.read(file());
   on().onRead({ input: { file: 'T1w.nii.gz', shape: [1, 1, 1], voxel_mm: [1, 1, 1] }, fits: true });
   on().onProgress({ stage: 'fitting', fraction: 0 });
@@ -322,7 +332,7 @@ test('a first scan whose fit fails where the registration would run ends built, 
 
 test('beside the registration the lobules keep a row of their own, and the registration its stage', async () => {
   vi.stubEnv('SCAN_TOOLS', '/scan-tools/');
-  const { store, registered, work, on, settle } = setup();
+  const { store, registered, work, on, settle } = await setup();
   const reading = store.read(file());
   on().onRead({ input: { file: 'T1w.nii.gz', shape: [1, 1, 1], voxel_mm: [1, 1, 1] }, fits: true });
   expect(work().stages).toEqual([
@@ -348,7 +358,7 @@ test('beside the registration the lobules keep a row of their own, and the regis
 });
 
 test('a scan whose lobules are refused stays open as it is and says why, until the next scan', async () => {
-  const { store, opened, registered, registrationFailed, work, on, settle } = setup({
+  const { store, opened, registered, registrationFailed, work, on, settle } = await setup({
     licence: null,
   });
   const reading = store.read(file());
@@ -383,7 +393,7 @@ test('a scan whose lobules are refused stays open as it is and says why, until t
 const EXITED: RegistrationFailure = { cause: 'exit', tool: 'mris_sphere', status: 1, side: 'left' };
 
 test('a registration that fails leaves the scan open on the files it has, and says why', async () => {
-  const { store, opened, registered, registrationFailed, on, settle } = setup();
+  const { store, opened, registered, registrationFailed, on, settle } = await setup();
   const reading = store.read(file());
   on().onOpen(built(['desikan']));
   on().onRegistrationFailed(EXITED);
@@ -399,7 +409,7 @@ test('a registration that fails leaves the scan open on the files it has, and sa
 });
 
 test('a registration that fails before the app shows the scan is said once, by the app that then follows', async () => {
-  const { store, opened, shown, registered, registrationFailed, on, settle } = setup();
+  const { store, opened, shown, registered, registrationFailed, on, settle } = await setup();
   // The app open as the scan opens still shows the subject before it, and has no word for a scan.
   registrationFailed.mockReturnValue(false);
   const reading = store.read(file());
@@ -424,7 +434,7 @@ test('a registration that fails before the app shows the scan is said once, by t
 });
 
 test('a failed registration runs again from the scan’s file, on the scan as it is open', async () => {
-  const { store, opened, registered, ranOn, work, on, settle } = setup();
+  const { store, opened, registered, ranOn, work, on, settle } = await setup();
   expect(store.registrationFailed).toBe(false);
   expect(() => store.registerAgain()).toThrow('No registration failed');
   const reading = store.read(file('sub-01_T1w.nii.gz'));
@@ -451,7 +461,7 @@ test('a failed registration runs again from the scan’s file, on the scan as it
 });
 
 test('a second run that is cancelled or fails leaves the registration failed', async () => {
-  const { store, on, settle } = setup();
+  const { store, on, settle } = await setup();
   const reading = store.read(file());
   on().onOpen(built(['desikan']));
   settle().resolve(null);
@@ -470,7 +480,7 @@ test('a second run that is cancelled or fails leaves the registration failed', a
 });
 
 test('another scan puts a failed registration away', async () => {
-  const { store, on, settle } = setup();
+  const { store, on, settle } = await setup();
   const reading = store.read(file('first.nii.gz'));
   on().onOpen(built(['desikan']));
   settle().resolve(null);
@@ -482,7 +492,7 @@ test('another scan puts a failed registration away', async () => {
 });
 
 test('cancelling the registration of an open scan keeps the scan, and it can run again', async () => {
-  const { store, registered, registrationFailed, on } = setup();
+  const { store, registered, registrationFailed, on } = await setup();
   const reading = store.read(file());
   on().onOpen(built(['desikan']));
   store.cancel();
@@ -496,7 +506,7 @@ test('cancelling the registration of an open scan keeps the scan, and it can run
 });
 
 test('a licence FreeSurfer refused as the cortex is registered is no longer kept, nor run under again', async () => {
-  const { store, kept, on, settle } = setup();
+  const { store, kept, on, settle } = await setup();
   const reading = store.read(file());
   on().onOpen(built(['desikan']));
   on().onRegistrationFailed({ cause: 'licence' });
@@ -514,7 +524,7 @@ test('a licence FreeSurfer refused as the cortex is registered is no longer kept
 });
 
 test('a registration run again whose fit does not run this time gives no atlases', async () => {
-  const { store, registered, on, settle } = setup();
+  const { store, registered, on, settle } = await setup();
   const reading = store.read(file());
   on().onOpen(built(['desikan']));
   settle().resolve(null);
@@ -530,7 +540,7 @@ test('a registration run again whose fit does not run this time gives no atlases
 });
 
 test('a registration run again whose fit fails this time stages no lobules over the open scan', async () => {
-  const { store, registered, on, settle } = setup();
+  const { store, registered, on, settle } = await setup();
   const reading = store.read(file());
   on().onOpen(built(['desikan']));
   settle().resolve(null);
@@ -551,7 +561,7 @@ test('a registration run again whose fit fails this time stages no lobules over 
 
 test('an open scan whose worker stops during its registration stays open, the reason named', async () => {
   const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-  const { store, on, settle } = setup();
+  const { store, on, settle } = await setup();
   const reading = store.read(file());
   on().onOpen(built(['desikan']));
   settle().reject(new ScanError('worker'));
@@ -571,7 +581,7 @@ test('an open scan whose worker stops during its registration stays open, the re
 });
 
 test('cancelling stops the build and leaves nothing said; a later report changes nothing', async () => {
-  const { store, opened, on, signal } = setup();
+  const { store, opened, on, signal } = await setup();
   const reading = store.read(file());
   store.cancel();
   await reading;
@@ -591,7 +601,7 @@ test('leaving the page asks first while a scan runs, and not once it has ended',
   const error = vi.spyOn(console, 'error').mockImplementation(() => {});
   expect(leaves()).toBe(true);
   for (const end of ['fails', 'is cancelled'] as const) {
-    const { store, settle } = setup();
+    const { store, settle } = await setup();
     const reading = store.read(file());
     expect(leaves(), end).toBe(false);
     if (end === 'fails') settle().reject(new ScanError('input'));
@@ -602,13 +612,44 @@ test('leaving the page asks first while a scan runs, and not once it has ended',
   error.mockRestore();
 });
 
+test('a scan whose running code cannot be fetched ends with that reason, and the next scan fetches it again', async () => {
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const unfetched = new TypeError('Failed to fetch dynamically imported module');
+  const runScan = vi.fn<() => Promise<RunScan>>().mockRejectedValue(unfetched);
+  const { store, ranOn, work, on, settle } = await setup({ runScan });
+  const chunk = () => {
+    const ended = store.state as { status: 'error'; error: ScanError; name: string };
+    expect(ended.error).toBeInstanceOf(ScanError);
+    expect(ended.error).toMatchObject({ code: 'chunk', cause: unfetched });
+    return ended.name;
+  };
+  await store.read(file('sub-01_T1w.nii.gz'));
+  expect(chunk()).toBe('sub-01_T1w.nii.gz');
+  await store.readSubject({ name: 'bert', files: new Map() });
+  expect(chunk()).toBe('bert');
+  // A batch is named as the reader chose it.
+  await store.readBatch([{ name: 'a.nii', file: file('a.nii') }], 'scans');
+  expect(chunk()).toBe('scans');
+  expect(ranOn).toEqual([]);
+  runScan.mockImplementation(() => import('./scan-run.ts'));
+  const reading = store.read(file());
+  await vi.waitFor(() => expect(ranOn).toEqual(['T1w.nii.gz']));
+  expect(work()).toMatchObject({ status: 'working', name: 'T1w.nii.gz' });
+  on().onOpen(built());
+  settle().resolve(built());
+  await reading;
+  expect(store.state).toEqual({ status: 'idle' });
+  expect(runScan).toHaveBeenCalledTimes(5);
+  error.mockRestore();
+});
+
 test('a batch runs each scan without the registration, one at a time, opens none, and keeps its measurements', async () => {
   const error = vi.spyOn(console, 'error').mockImplementation(() => {});
   // Where the registration's tools are served.
   vi.stubEnv('SCAN_TOOLS', '/scan-tools/');
   onTestFinished(() => void vi.unstubAllEnvs());
   const { store, opened, settle, ranOn, ranUnder, opens, builtSubjects, subjectOpens, signal } =
-    setup();
+    await setup();
   const subject: Subject = { name: 'bert', files: new Map() };
   const bytes = (value: object) => new TextEncoder().encode(JSON.stringify(value)).buffer;
   const sheet = (name: string) =>
@@ -633,11 +674,14 @@ test('a batch runs each scan without the registration, one at a time, opens none
         }),
       ],
     ]);
-  const measuring = store.readBatch([
-    { name: 'a.nii', file: file('a.nii') },
-    { name: 'bert', subject },
-    { name: 'c.nii', file: file('c.nii') },
-  ]);
+  const measuring = store.readBatch(
+    [
+      { name: 'a.nii', file: file('a.nii') },
+      { name: 'bert', subject },
+      { name: 'c.nii', file: file('c.nii') },
+    ],
+    'scans',
+  );
   await vi.waitFor(() => expect(ranOn).toEqual(['a.nii']));
   expect(ranUnder()).toBe(LICENCE);
   // The masthead follows the queue as it follows a scan: its name, its figure, nothing opened.
@@ -682,7 +726,7 @@ test('a batch runs each scan without the registration, one at a time, opens none
 
 test('a scan that fails names its file and its reason until it is dismissed', async () => {
   const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-  const { store, opened, settle } = setup();
+  const { store, opened, settle } = await setup();
   const reading = store.read(file('bold.nii.gz'));
   const reason = new ScanError('series');
   settle().reject(reason);
@@ -702,7 +746,7 @@ test('a scan that fails names its file and its reason until it is dismissed', as
 
 test('a stage the scan does not run stops it, rather than leaving it waiting', async () => {
   const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-  const { store, on, settle } = setup();
+  const { store, on, settle } = await setup();
   const reading = store.read(file());
   on().onRead({ input: { file: 'scan.nii', shape: [1, 1, 1], voxel_mm: [1, 1, 1] }, fits: false });
   // open.ts turns a listener that throws into the build's failure.
@@ -720,7 +764,7 @@ test('a stage the scan does not run stops it, rather than leaving it waiting', a
 });
 
 test('without a FreeSurfer licence, the scan is built without one and runs no FreeSurfer stage', async () => {
-  const { store, work, on, settle, ranUnder } = setup({ licence: null });
+  const { store, work, on, settle, ranUnder } = await setup({ licence: null });
   expect(store.licence).toBe('none');
   const reading = store.read(file());
   expect(ranUnder()).toBeNull();
@@ -734,7 +778,7 @@ test('without a FreeSurfer licence, the scan is built without one and runs no Fr
 test('a FreeSurfer subject’s folder opens once built, its measures completing its files in place', async () => {
   const error = vi.spyOn(console, 'error').mockImplementation(() => {});
   const { store, opened, measured, work, on, settle, ranUnder, builtSubjects, subjectOpens } =
-    setup({ licence: null });
+    await setup({ licence: null });
   const subject: Subject = { name: 'bert', files: new Map([['surf/lh.white', file('lh.white')]]) };
   const reading = store.readSubject(subject);
   expect(builtSubjects).toEqual([subject]);
@@ -800,7 +844,7 @@ test('a FreeSurfer subject’s folder opens once built, its measures completing 
 test('a licence FreeSurfer accepts is kept in this browser and the next scan runs under it', async () => {
   let accept!: (accepted: boolean) => void;
   const check = vi.fn<CheckLicence>(() => new Promise((resolve) => (accept = resolve)));
-  const { store, kept, settle, ranUnder } = setup({ licence: null, check });
+  const { store, kept, settle, ranUnder } = await setup({ licence: null, check });
   const using = store.useLicence(licenceFile());
   expect(store.licence).toBe('checking');
   await expect(store.useLicence(licenceFile())).rejects.toThrow('already being checked');
@@ -822,7 +866,7 @@ test('a licence FreeSurfer accepts is kept in this browser and the next scan run
 
 test('a licence FreeSurfer refuses, or a file too large to be one, is not kept', async () => {
   const check = vi.fn<CheckLicence>(async () => false);
-  const { store, kept, settle, ranUnder } = setup({ licence: null, check });
+  const { store, kept, settle, ranUnder } = await setup({ licence: null, check });
   await store.useLicence(licenceFile());
   expect(store.licence).toBe('refused');
   expect(check).toHaveBeenCalledOnce();
@@ -839,7 +883,7 @@ test('a licence FreeSurfer refuses, or a file too large to be one, is not kept',
 test('a licence that could not be checked is not kept, and says so', async () => {
   const error = vi.spyOn(console, 'error').mockImplementation(() => {});
   const offline = new Error('mris_curvature.wasm: HTTP 503');
-  const { store, kept } = setup({ licence: null, check: () => Promise.reject(offline) });
+  const { store, kept } = await setup({ licence: null, check: () => Promise.reject(offline) });
   await store.useLicence(licenceFile());
   expect(store.licence).toBe('unchecked');
   expect(error).toHaveBeenCalledWith(offline);
@@ -879,7 +923,7 @@ function fakeKeeper(before: { name: string; open: boolean } | null = null) {
 
 test('a scan kept or removed in another tab is read again, and its own no longer saved again', async () => {
   const { keeper, calls, elsewhere } = fakeKeeper();
-  const { store, on, settle } = setup({ keeper });
+  const { store, on, settle } = await setup({ keeper });
   const reading = store.read(file());
   on().onOpen(built(['desikan']));
   await store.keep();
@@ -902,7 +946,7 @@ test('a scan kept or removed in another tab is read again, and its own no longer
 
 test('the open scan is kept at the reader’s word, kept again with its atlases, and removed', async () => {
   const { keeper, calls } = fakeKeeper();
-  const { store, on, settle } = setup({ keeper });
+  const { store, on, settle } = await setup({ keeper });
   expect([store.kept, store.keepsOpen, store.keeping]).toEqual([null, false, null]);
   const reading = store.read(file());
   on().onOpen(built(['desikan']));
@@ -940,7 +984,7 @@ test('a kept scan saved again as its registration ends is no longer being proces
       ),
     forget: async () => {},
   };
-  const { store, on, settle } = setup({ keeper });
+  const { store, on, settle } = await setup({ keeper });
   const reading = store.read(file());
   on().onOpen(built(['desikan']));
   const keeping = store.keep();
@@ -959,7 +1003,7 @@ test('a kept scan saved again as its registration ends is no longer being proces
 
 test('a scan that is not kept is not saved when its registration ends', async () => {
   const { keeper, calls } = fakeKeeper();
-  const { store, on, settle } = setup({ keeper });
+  const { store, on, settle } = await setup({ keeper });
   const reading = store.read(file());
   on().onOpen(built(['desikan']));
   settle().resolve(built(['desikan', 'destrieux']));
@@ -969,7 +1013,7 @@ test('a scan that is not kept is not saved when its registration ends', async ()
 
 test('a scan read back from this browser is the kept one, until another scan opens', async () => {
   const { keeper, calls } = fakeKeeper({ name: 'earlier.mgz', open: true });
-  const { store, settle } = setup({ keeper });
+  const { store, settle } = await setup({ keeper });
   expect(store.kept).toMatchObject({ name: 'earlier.mgz' });
   expect(store.keepsOpen).toBe(true);
   const reading = store.read(file());
@@ -983,7 +1027,7 @@ test('a scan read back from this browser is the kept one, until another scan ope
 
 test('a scan the browser does not keep is named with why, and the scan kept before stands', async () => {
   const { keeper, fail } = fakeKeeper({ name: 'earlier.mgz', open: false });
-  const { store, settle } = setup({ keeper });
+  const { store, settle } = await setup({ keeper });
   const reading = store.read(file());
   settle().resolve(built(['desikan']));
   await reading;
@@ -1002,7 +1046,7 @@ test('a keeper’s own mistake is thrown, not said as the browser’s refusal', 
     keep: () => Promise.reject(new Error('No scan is open.')),
     forget: async () => {},
   };
-  const { store } = setup({ keeper });
+  const { store } = await setup({ keeper });
   await expect(store.keep()).rejects.toThrow('No scan is open.');
   expect(store.keeping).toBeNull();
 });
@@ -1024,7 +1068,7 @@ test('another scan can be read while a kept scan is saved again as its registrat
       ),
     forget: async () => {},
   };
-  const { store, on, settle } = setup({ keeper });
+  const { store, on, settle } = await setup({ keeper });
   const reading = store.read(file('first.nii.gz'));
   on().onOpen(built(['desikan']));
   const keeping = store.keep();

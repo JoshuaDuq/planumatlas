@@ -3757,6 +3757,7 @@
    ],
    "archiveAlone": "Une archive s’ouvre seule. Choisissez son fichier ZIP ou son dossier sans autre IRM, sujet ni archive.",
    "worker": "Le navigateur a arrêté le processus qui traitait l’IRM. Rouvrez l’IRM, ou dans un autre navigateur.",
+   "chunk": "Le code qui traite l’IRM n’a pas pu être téléchargé. Vérifiez la connexion, puis rechargez la page.",
    "keptOld": [
     "[\"Alpha\"] → \"L’IRM Alpha, conservée dans ce navigateur par une version antérieure de Planum, ne peut pas être ouverte et est retirée. Rouvrez l’IRM, puis conservez-la.\"",
     "[\"\"] → \"L’IRM , conservée dans ce navigateur par une version antérieure de Planum, ne peut pas être ouverte et est retirée. Rouvrez l’IRM, puis conservez-la.\""

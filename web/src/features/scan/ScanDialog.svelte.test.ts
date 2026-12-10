@@ -64,7 +64,7 @@ function store(initial: UserScanState = { status: 'idle' }, licence: LicenceStat
     readBatch: async (scans: readonly BatchScan[]) => void batches.push(scans),
     dismissBatch: () => void (scan.batch = null),
     cancel: () => void counts.cancelled++,
-    prepare: () => void counts.prepared++,
+    prepare: async () => void counts.prepared++,
     dismiss: () => {
       counts.dismissed++;
       if (scan.state.status === 'error') scan.state = { status: 'idle' };

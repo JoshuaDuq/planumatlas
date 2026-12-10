@@ -147,6 +147,8 @@ export const en = {
       'An archive is opened alone. Choose its ZIP file or its folder without other scans, subjects or archives.',
     worker:
       'The browser stopped the worker processing the scan. Open the scan again, or in another browser.',
+    chunk:
+      'The code that processes the scan could not be downloaded. Check the connection, then reload the page.',
     // A scan kept in this browser (state/kept-scan.ts), by the name of its file.
     keptOld: (name: string) =>
       `${name}, kept in this browser by an earlier Planum, cannot be opened and is removed. Open the scan again, then keep it.`,
@@ -466,6 +468,8 @@ export const fr: typeof en = {
       'Une archive s’ouvre seule. Choisissez son fichier ZIP ou son dossier sans autre IRM, sujet ni archive.',
     worker:
       'Le navigateur a arrêté le processus qui traitait l’IRM. Rouvrez l’IRM, ou dans un autre navigateur.',
+    chunk:
+      'Le code qui traite l’IRM n’a pas pu être téléchargé. Vérifiez la connexion, puis rechargez la page.',
     keptOld: (name: string) =>
       `L’IRM ${name}, conservée dans ce navigateur par une version antérieure de Planum, ne peut pas être ouverte et est retirée. Rouvrez l’IRM, puis conservez-la.`,
     keptFiles: (name: string) =>

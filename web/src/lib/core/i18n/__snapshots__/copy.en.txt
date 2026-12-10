@@ -3757,6 +3757,7 @@
    ],
    "archiveAlone": "An archive is opened alone. Choose its ZIP file or its folder without other scans, subjects or archives.",
    "worker": "The browser stopped the worker processing the scan. Open the scan again, or in another browser.",
+   "chunk": "The code that processes the scan could not be downloaded. Check the connection, then reload the page.",
    "keptOld": [
     "[\"Alpha\"] → \"Alpha, kept in this browser by an earlier Planum, cannot be opened and is removed. Open the scan again, then keep it.\"",
     "[\"\"] → \", kept in this browser by an earlier Planum, cannot be opened and is removed. Open the scan again, then keep it.\""

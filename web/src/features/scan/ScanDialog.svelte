@@ -200,7 +200,7 @@
       ]);
       const scans = batchScans(await unpacked(files));
       if (signal.aborted) return;
-      if (scans.length > 1) return void scan.readBatch(scans);
+      if (scans.length > 1) return void scan.readBatch(scans, name);
       if (scans[0]) return void openScan(scans[0]);
       dicom = { status: 'listing', files: files.length };
       const series = await dicomTool.list(files, signal, (share) => (listed = share));
@@ -286,7 +286,7 @@
   // saying again in the masthead and the Subject list.
   let wasOpen = false;
   $effect(() => {
-    if (open && !wasOpen) scan.prepare();
+    if (open && !wasOpen) void scan.prepare();
     if (wasOpen && !open) {
       scan.dismiss();
       leaveDicom();
