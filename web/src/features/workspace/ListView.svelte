@@ -219,7 +219,7 @@
   <DeficitList
     explorer={deficits}
     view={current}
-    showShortcut={app.keyPreference.enabled}
+    showShortcut
     elsewhere={othersOf('deficits')}
     onElsewhere={(mode, query) => carry(mode, query)}
   />
@@ -229,7 +229,7 @@
   <CircuitList
     bind:this={circuitList}
     model={circuits}
-    showShortcut={app.keyPreference.enabled}
+    showShortcut
     elsewhere={othersOf('circuits')}
     onElsewhere={(mode, query) => carry(mode, query)}
   />
