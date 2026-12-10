@@ -226,7 +226,7 @@
   unavailable = false,
 )}
   <div class="data-field" data-field={name}>
-    <p class="data-label" id={captionId(name)}>{caption}</p>
+    <h2 class="data-label" id={captionId(name)}>{caption}</h2>
     <div
       role="toolbar"
       aria-orientation="vertical"
@@ -242,7 +242,7 @@
           aria-labelledby={groupId}
         >
           {#if group.label}
-            <p id={groupId} class="data-group-label">{group.label}</p>
+            <h3 id={groupId} class="data-group-label">{group.label}</h3>
           {/if}
           {#each group.options as option (option.value)}
             {#if name === 'atlas'}
@@ -384,10 +384,10 @@
     .data-label {
       margin: 0 0 var(--space-1);
       padding: 0 var(--space-2);
-      font-size: var(--text-caption);
-      font-weight: 500;
-      line-height: var(--lh-caption);
-      color: var(--text-secondary);
+      font-size: var(--text-ui);
+      font-weight: 600;
+      line-height: var(--lh-ui);
+      color: var(--text-primary);
     }
     .data-options {
       display: flex;
