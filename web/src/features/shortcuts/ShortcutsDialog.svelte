@@ -50,7 +50,7 @@
 {#snippet group([title, rows]: ShortcutGroup, keys: boolean)}
   <div class="shortcuts-section">
     <h3 class="shortcuts-group">{title}</h3>
-    <dl class="shortcuts-list">
+    <dl class="shortcuts-list" class:gestures={!keys}>
       {#each rows as [term, description]}
         <dt>
           {#if keys}
@@ -142,6 +142,9 @@
     }
     .shortcuts-list dd {
       overflow-wrap: anywhere;
+    }
+    .gestures dt {
+      font-weight: 600;
     }
     .shortcuts-note {
       margin: var(--space-4) 0 0;
