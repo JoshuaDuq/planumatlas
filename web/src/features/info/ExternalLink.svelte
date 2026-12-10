@@ -30,8 +30,8 @@
   </span><svg
     class="new-tab"
     viewBox="0 0 24 24"
-    width="11"
-    height="11"
+    width="0.85em"
+    height="0.85em"
     fill="none"
     stroke="currentColor"
     stroke-width="2"
@@ -52,8 +52,8 @@
       overflow-wrap: anywhere;
     }
     .new-tab {
-      margin-left: 3px;
-      vertical-align: -1px;
+      margin-inline-start: 0.23em;
+      vertical-align: -0.08em;
     }
     /* Touch (WCAG 2.5.8, phone.css:316-320): a link on its own line is a 44px target. */
     @media (pointer: coarse) {
