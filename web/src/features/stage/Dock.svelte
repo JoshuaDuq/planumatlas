@@ -432,7 +432,6 @@
             bind:value={() => placeTool, (next) => (placeChoice = next)}
           />
         {/if}
-        {#if overlayNarrow}<p class="place-note">{copy.overlayNarrow}</p>{/if}
         <div class="place-body" data-place={placeTool}>
           {#if placeTool === 'lesion'}
             {@render lesionPopover({ close, placing, setPlacing: (next) => (placing = next) })}
@@ -442,6 +441,7 @@
             {@render overlayPopover?.({ close })}
           {/if}
         </div>
+        {#if overlayNarrow}<p class="place-note">{copy.overlayNarrow}</p>{/if}
       {/snippet}
     </StagePopover>
   </div>
@@ -565,7 +565,7 @@
       font-size: var(--text-caption);
     }
     .place-note {
-      margin: 0 0 var(--space-3);
+      margin: var(--space-3) 0 0;
       font-size: var(--text-caption);
       line-height: var(--lh-caption);
       color: var(--overlay-ink-muted);
