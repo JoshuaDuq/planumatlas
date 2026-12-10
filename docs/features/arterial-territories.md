@@ -19,7 +19,7 @@ All files are from Chin-Fu-Liu/Acute-stroke_Detection_Segmentation at commit `15
 | Label table | `data/template/ArterialAtlasLables.txt` | `480ffc17764e` |
 | Template b0 | `data/template/JHU_SS_b0_ss_padding.nii.gz` | `445c077024e4` |
 
-The atlas and the template are 192 × 224 × 192 voxels of 1 mm. The template is the skull-stripped b0 image of the JHU single-subject template, the volume acquired without diffusion weighting. Values 1–30 code 15 branches, each with an odd value on the left and the next even value on the right. Values 31 and 32 are the lateral ventricles, which are used only to score the registration. The atlas is published in Sci Data 10:74, [doi:10.1038/s41597-022-01923-0](https://doi.org/10.1038/s41597-022-01923-0).
+The files used are padded copies, 192 × 224 × 192 voxels of 1 mm (read from the pinned files; no repository file records the shape). The paper describes the atlas on the JHU template with a 181 × 217 × 181 matrix in MNI coordinates (Liu et al. 2023, Data Records). The template is the skull-stripped b0 image of the JHU single-subject template, the volume acquired without diffusion weighting. Values 1–30 code 15 branches, each with an odd value on the left and the next even value on the right. Values 31 and 32 are the lateral ventricles, which are used only to score the registration. The atlas is published in Sci Data 10:74, [doi:10.1038/s41597-022-01923-0](https://doi.org/10.1038/s41597-022-01923-0).
 
 The atlas's second level groups the branches under four major arteries: the anterior cerebral artery (ACA), the middle cerebral artery (MCA), the posterior cerebral artery (PCA) and the vertebro-basilar arteries.
 
@@ -38,7 +38,7 @@ The atlas places the anterior choroidal and thalamoperforating territory under t
 
 The label table miscodes several rows. The right parietal, temporal, occipital and insular MCA rows (values 10, 12, 14, 16) repeat the left codes (`MCAPL`, `MCATL`, `MCAOL`, `MCAIL`). At level two the temporal PCA rows are swapped (left `PCAR`, right `PCAL`), and the left ventricle is coded `LVR`. Names, sides and levels are therefore taken from the values and the YAML, not the codes. These rows were read in the pinned label table, which the repository caches but does not keep; `read_definition` and `check_atlas_sides` test the values, not the codes.
 
-The template's header does not place it in Montreal Neurological Institute (MNI) space. Its brain centroid lies about 17 mm anterior and 20 mm inferior of the MNI152NLin6Asym brain-mask centroid (measured once; no file records it). The template was therefore registered image to image, not through CDMD's MNI field.
+The paper describes the template as being in Montreal Neurological Institute (MNI) coordinates. In the padded file used here, the brain centroid lay about 17 mm anterior and 20 mm inferior of the MNI152NLin6Asym brain-mask centroid (measured once; no file records it). The template was therefore registered image to image, not through CDMD's MNI field.
 
 The label file names CC BY-SA 4.0 but links the CC BY legal code. Planum takes the stricter reading, CC BY-SA 4.0. Files derived for each brain stay under it, with the changes stated ([references](../reference/references.md)).
 
@@ -112,7 +112,7 @@ The territories are typical, not this brain's vessels. Collateral flow and varia
 
 The ACA territory rests on 29 cases. The medial lenticulostriate and anterior thalamoperforating territories rest on anatomical knowledge rather than lesions.
 
-Borders are where one territory's lesions give way to another's, not watershed zones. Border-zone probabilities are not published.
+Borders are where one territory's lesions give way to another's, not watershed zones. The authors also publish probability maps and border-zone probability-ratio maps (Liu et al. 2023, Data Records); Planum uses only the hard-bordered atlas, so it shows no border-zone probability.
 
 On CDMD the superior cerebellar territory holds 46% of the left and 33% of the right lateral occipitotemporal (fusiform) gyrus and 31% and 18% of the lingual gyri (Destrieux; Fig. 1b). These gyri lie on the tentorium above the cerebellum. Whether the label reaches them in the atlas itself or through the registration was not determined.
 
