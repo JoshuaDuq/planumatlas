@@ -145,6 +145,7 @@
 
   /* A section's caption stands in the list as a row of its own; it is not a control. */
   .anatomy-tree .row:has(.section-label) {
+    grid-template-columns: minmax(0, 1fr) repeat(3, 0);
     margin-top: var(--space-2);
     border-top: 1px solid var(--border-subtle);
     cursor: default;
