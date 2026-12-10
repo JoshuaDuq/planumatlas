@@ -107,7 +107,14 @@
   {/if}
   <div class="stage-field">
     <label class="stage-field-label" for={spaceId}>{copy.space}</label>
-    <Select id={spaceId} {options} bind:value={space} onchange={() => (error = null)} />
+    <Select
+      id={spaceId}
+      {options}
+      bind:value={space}
+      onchange={() => {
+        if (error !== 'unreadable') error = null;
+      }}
+    />
   </div>
   <p id={noteId} class="hint">{copy.note}</p>
   {#if error && error !== 'unreadable'}
