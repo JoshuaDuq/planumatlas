@@ -132,6 +132,58 @@ describe('the Statistics sheet', () => {
     });
   });
 
+  it('gives a subject’s regions aparc.stats’s NumVert under the name, SurfArea under the pial area and a MeanCurv column, the other curvature columns under it', () => {
+    const columns = {
+      NumVert: 1150,
+      SurfArea: 853.21,
+      MeanCurv: 0.1328,
+      GausCurv: 0.0281,
+      FoldInd: 12.84,
+      CurvInd: 1.42,
+    };
+    const subject: ScanStatistics = {
+      ...registered,
+      cortex: 'subject',
+      surface_measures: { 'desikan:right:28': columns },
+    };
+    const en = sheet(subject);
+    expect(en.regions!.table.columns).toEqual([
+      'Region',
+      'Side',
+      'Pial area',
+      'Thickness',
+      'MeanCurv',
+    ]);
+    expect(en.regions!.table.rows[0]).toEqual([
+      { text: 'Superior frontal gyrus', note: `1${NNBSP}150 vertices` },
+      { text: 'Right' },
+      { text: `4${NNBSP}321${NNBSP}mm²`, note: `White 853${NNBSP}mm²` },
+      { text: `2.88${NNBSP}mm` },
+      {
+        text: `0.133${NNBSP}mm⁻¹`,
+        note: `GausCurv\u00a00.028${NNBSP}mm⁻², FoldInd\u00a013, CurvInd\u00a01.4`,
+      },
+    ]);
+    expect(sheet({ ...subject, folder_atlases: ['desikan'] }).regions!.table.rows[0]![3]).toEqual({
+      text: `2.88${NNBSP}mm`,
+      note: `ThickStd\u00a00.61${NNBSP}mm`,
+    });
+    expect(sheet(subject, 'fr').regions!.table.rows[0]![4]!.note).toBe(
+      `GausCurv\u00a00,028${NNBSP}mm⁻²\u202f; FoldInd\u00a013\u202f; CurvInd\u00a01,4`,
+    );
+    // A scan gives the white surface's area alone: no vertex count and no curvature column.
+    const scan = sheet({
+      ...registered,
+      surface_measures: { 'desikan:right:28': { SurfArea: 853.21 } },
+    });
+    expect(scan.regions!.table.columns).toEqual(['Region', 'Side', 'Pial area', 'Thickness']);
+    expect(scan.regions!.table.rows[0]!.slice(0, 3)).toEqual([
+      { text: 'Superior frontal gyrus' },
+      { text: 'Right' },
+      { text: `4${NNBSP}321${NNBSP}mm²`, note: `White 853${NNBSP}mm²` },
+    ]);
+  });
+
   it('shows no global volumes or regional ones of a scan that carries none', () => {
     // A scan kept before they were measured, and a scan whose GrayVol is not given.
     const en = sheet(registered);

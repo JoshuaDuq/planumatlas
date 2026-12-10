@@ -3510,6 +3510,22 @@
   ],
   "region": "Région",
   "pialArea": "Aire piale",
+  "vertices": [
+   "[\"Alpha\"] → \"Alpha<NBSP>sommets\"",
+   "[\"\"] → \"<NBSP>sommets\""
+  ],
+  "whiteArea": [
+   "[\"Alpha\"] → \"Blanche Alpha\"",
+   "[\"\"] → \"Blanche \""
+  ],
+  "thickStd": [
+   "[\"Alpha\"] → \"ThickStd<NBSP>Alpha\"",
+   "[\"\"] → \"ThickStd<NBSP>\""
+  ],
+  "curvatureNote": [
+   "[\"Alpha\",\"\",\"Alpha\"] → \"GausCurv<NBSP>Alpha<NNBSP>; FoldInd<NBSP><NNBSP>; CurvInd<NBSP>Alpha\"",
+   "[\"\",\"Alpha\",\"\"] → \"GausCurv<NBSP><NNBSP>; FoldInd<NBSP>Alpha<NNBSP>; CurvInd<NBSP>\""
+  ],
   "downloadCsv": "Télécharger le CSV",
   "csvDownloaded": "Statistiques téléchargées en CSV",
   "downloadFiles": [

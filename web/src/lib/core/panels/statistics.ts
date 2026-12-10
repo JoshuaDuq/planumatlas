@@ -37,7 +37,10 @@ export interface StatisticsSheet {
   structures: StatisticsTable;
   midline: StatisticsTable | null;
   surfaces: StatisticsTable | null;
-  /** The pial area and mean thickness of the atlas on screen's regions, where TopoFit fitted the cortex. */
+  /**
+   * The pial area and mean thickness of the atlas on screen's regions, where TopoFit fitted the cortex;
+   * a subject folder's GrayVol and curvature columns of aparc.stats.
+   */
   regions: { title: string; table: StatisticsTable } | null;
   /** The name of the file the reader opened, then its grid. */
   file: string;
@@ -148,6 +151,39 @@ export function statisticsSheet({
   const midline = [...volumes].filter(([, sides]) => sides.midline !== undefined);
   const { input, seconds, surfaces, thickness, registration } = statistics;
   const grayVolumes = statistics.gray_volumes ?? null;
+  const surface = statistics.surface_measures ?? null;
+  // FreeSurfer's curvature columns: of a subject folder alone (curvature.ts SCAN_SURFACE_COLUMNS).
+  const curved =
+    surface !== null && Object.values(surface).some((columns) => columns.MeanCurv !== undefined);
+  // Under a region's name, its NumVert; under its pial area, the white surface's (SurfArea).
+  const vertices = (region: Region) => {
+    const count = surface?.[region.id]?.NumVert;
+    return count === undefined ? undefined : copy.vertices(grouped(count));
+  };
+  const white = (region: Region) => {
+    const area = surface?.[region.id]?.SurfArea;
+    return area === undefined ? undefined : copy.whiteArea(mm(area, 'mm²'));
+  };
+  // Under the thickness of a region of a subject folder's own annotation: aparc.stats' ThickStd.
+  const thickStd = (region: Region) => {
+    const measured = thickness?.regions[region.id];
+    return measured && statistics.folder_atlases?.includes(atlas)
+      ? copy.thickStd(thick(measured[1]))
+      : undefined;
+  };
+  // At the decimals aparc.stats prints.
+  const curvature = (region: Region): StatisticsCell => {
+    const columns = surface?.[region.id];
+    if (columns?.MeanCurv === undefined) return cell('');
+    return cell(
+      withUnit(decimal(columns.MeanCurv, 3, lang), 'mm⁻¹', lang),
+      copy.curvatureNote(
+        withUnit(decimal(columns.GausCurv!, 3, lang), 'mm⁻²', lang),
+        decimal(columns.FoldInd!, 0, lang),
+        decimal(columns.CurvInd!, 1, lang),
+      ),
+    );
+  };
   const given = VOLUME_ROWS.filter(([measure]) => statistics.volumes?.[measure] !== undefined);
   const times: { label: string; value: string }[] = [];
   for (const stage of ['segmentation', 'surfaces', 'registration', 'building'] as const) {
@@ -228,18 +264,25 @@ export function statisticsSheet({
           copy.pialArea,
           ...(thickness ? [copy.thickness] : []),
           ...(grayVolumes ? [copy.volume] : []),
+          ...(curved ? ['MeanCurv'] : []),
         ],
         rows: shown.map((region) => [
-          cell(nameOf(region, lang)),
+          cell(nameOf(region, lang), vertices(region)),
           cell(side[region.hemisphere]),
-          cell(mm(region.surface_area_mm2!, 'mm²')),
+          cell(mm(region.surface_area_mm2!, 'mm²'), white(region)),
           // A region whose vertices all lie where the labels find no cortex has none.
           ...(thickness
-            ? [cell(thickness.regions[region.id] ? thick(thickness.regions[region.id]![0]) : '')]
+            ? [
+                cell(
+                  thickness.regions[region.id] ? thick(thickness.regions[region.id]![0]) : '',
+                  thickStd(region),
+                ),
+              ]
             : []),
           ...(grayVolumes
             ? [cell(region.id in grayVolumes ? mm(grayVolumes[region.id]!, 'mm³') : '')]
             : []),
+          ...(curved ? [curvature(region)] : []),
         ]),
       },
     },

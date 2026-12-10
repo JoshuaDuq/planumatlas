@@ -383,6 +383,7 @@ export async function buildSubjectFiles(
     labels: read.labels,
     language: read.language,
     body: read.body,
+    ownAnnotations: folderAtlases(buffers),
   };
   const [anatomy, template] = await Promise.all([
     shadedAnatomy(codes, t1, occlusionOf(companions.appearance), read.surfaces, layers),

@@ -36,17 +36,22 @@ export function vertexThickness(white: Float32Array, pial: Float32Array): Float3
 /** The share of a region's vertices that must be measured for its mean to be given. Not derived. */
 export const MEASURED_SHARE = 0.5;
 
-/** The mean and standard deviation of the measured vertices among `vertices`, mm; null where none is. */
+/**
+ * The mean and standard deviation of the measured vertices among `vertices`, mm; null where none is.
+ * With `zeros`, every vertex counts, 0 included, as mris_anatomical_stats counts a region's ThickAvg
+ * and ThickStd. The SD divides by the count, as FreeSurfer's does.
+ */
 export function meanThickness(
   thickness: Float32Array,
   vertices: Iterable<number>,
+  zeros = false,
 ): [mean: number, sd: number] | null {
   let count = 0;
   let sum = 0;
   let squares = 0;
   for (const vertex of vertices) {
     const value = thickness[vertex]!;
-    if (!value) continue;
+    if (!value && !zeros) continue;
     count++;
     sum += value;
     squares += value * value;
@@ -57,17 +62,21 @@ export function meanThickness(
 }
 
 /**
- * A region's mean and standard deviation over its measured vertices, mm; null where fewer than
- * `MEASURED_SHARE` of them are measured, as in an atlas's region over the hippocampus, which the
- * segmentation does not label as cortex.
+ * A region's mean and standard deviation, mm; null where fewer than `MEASURED_SHARE` of its vertices
+ * are measured, as in an atlas's region over the hippocampus, which the segmentation does not label
+ * as cortex, or over a subject's medial wall. With `zeros`, for a region of a subject folder's own
+ * annotation, every vertex counts as in aparc.stats; otherwise the measured vertices alone.
  */
 export function regionThickness(
   thickness: Float32Array,
   vertices: readonly number[],
+  zeros: boolean,
 ): [mean: number, sd: number] | null {
   let measured = 0;
   for (const vertex of vertices) if (thickness[vertex]) measured++;
-  return measured < vertices.length * MEASURED_SHARE ? null : meanThickness(thickness, vertices);
+  return measured < vertices.length * MEASURED_SHARE
+    ? null
+    : meanThickness(thickness, vertices, zeros);
 }
 
 /** A thickness as its published byte: 1 to `levels` over 0 to `maximum_mm`, 0 for the unmeasured. */

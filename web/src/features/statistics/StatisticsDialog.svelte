@@ -170,7 +170,9 @@
     {#if sheet.regions}
       <details class="statistics-regions">
         <summary>{sheet.regions.title}</summary>
-        {@render table(sheet.regions.table, sheet.regions.title)}
+        <div class="statistics-scroll">
+          {@render table(sheet.regions.table, sheet.regions.title)}
+        </div>
       </details>
     {/if}
     {#if sheet.quality}
@@ -278,6 +280,16 @@
     }
     .statistics-regions summary {
       cursor: pointer;
+    }
+    /* A table wider than the sheet scrolls on its own, each row's name kept in view. */
+    .statistics-scroll {
+      overflow-x: auto;
+    }
+    .statistics-scroll th:first-child {
+      position: sticky;
+      left: 0;
+      min-width: 8em;
+      background: var(--surface-base);
     }
     .statistics-facts {
       display: grid;

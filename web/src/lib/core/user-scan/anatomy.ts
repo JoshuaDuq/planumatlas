@@ -31,6 +31,13 @@ import {
   type AtlasLabels,
 } from './fsaverage/read.ts';
 import {
+  regionSurface,
+  surfaceCurvature,
+  vertexAreas,
+  type SurfaceColumn,
+  type SurfaceCurvature,
+} from './curvature.ts';
+import {
   displayRange,
   meanThickness,
   regionThickness,
@@ -87,12 +94,14 @@ export interface ScanMesh {
   attributes?: Record<string, Float32Array>;
   /**
    * On a fitted cortex: a thickness byte per vertex, and a cortical region's mean and SD in mm and its
-   * grey-matter volume in mm³ (GrayVol), where its thickness is measured.
+   * grey-matter volume in mm³ (GrayVol), where its thickness is measured; a cortical region's columns
+   * of aparc.stats on the white surface (curvature.ts).
    */
   thickness?: {
     bytes: Uint8Array;
     region: [mean: number, sd: number] | null;
     volume: number | null;
+    surface: Partial<Record<SurfaceColumn, number>> | null;
   };
   /** A cortex mesh: each vertex's vertex of its hemisphere's pial surface, and of a fitted white one. */
   native?: Uint32Array;
@@ -146,10 +155,15 @@ export interface AtlasLayers {
   networks17: Networks17Entry;
   languageNetwork: LanguageEntry;
   bodyMap: BodyEntry;
+  /**
+   * Of a subject folder: the atlases its own annotations give. Their regions' thickness counts every
+   * vertex, 0 included, as aparc.stats does; a carried atlas's leaves out the medial wall's zeros.
+   */
+  ownAnnotations?: readonly string[];
 }
 
 /** What of the layers the default anatomy records, whatever the scan. */
-export type AtlasRecords = Omit<AtlasLayers, 'labels' | 'language' | 'body'>;
+export type AtlasRecords = Omit<AtlasLayers, 'labels' | 'language' | 'body' | 'ownAnnotations'>;
 
 /** fsaverage's group maps on a scan's cortex, beside the bytes its meshes carry. */
 export interface ScanMaps {
@@ -446,6 +460,11 @@ export interface HemisphereCortex {
   thickness?: Float32Array;
   /** Its grey-matter volume at each vertex, mm³ (volumes.ts `vertexGrayVolume`). */
   grayVolume?: Float64Array;
+  /**
+   * A fitted cortex's white surface: each vertex's area and, on a subject's own surfaces, its curvature
+   * (curvature.ts). A scan gives none of the curvature columns (`SCAN_SURFACE_COLUMNS`).
+   */
+  whiteMeasures?: SurfaceCurvature | Pick<SurfaceCurvature, 'area'>;
   /** Its sulcal depth at each vertex, as a share of the scan's range (`appearance.field_ranges._SULC`). */
   sulc?: Float32Array;
 }
@@ -549,6 +568,10 @@ export function fittedCortex(
     t1: t1Field,
     thickness,
     grayVolume: vertexGrayVolume(surfaces, thickness),
+    // A subject folder's surfaces carry FreeSurfer's thickness.
+    whiteMeasures: surfaces.thickness
+      ? surfaceCurvature(white, faces)
+      : { area: vertexAreas(white, faces) },
   };
 }
 
@@ -656,17 +679,22 @@ function unparcelledShare(cortex: HemisphereCortex): number {
   return meshArea(positions, corners) / meshArea(positions, index);
 }
 
-/** A cortical region's thickness bytes, mean and SD, and its grey-matter volume where its thickness is measured. */
+/**
+ * A cortical region's thickness bytes, mean and SD, and its grey-matter volume where its thickness is
+ * measured; its columns of aparc.stats where it has vertices.
+ */
 function regionMeasures(
   cortex: HemisphereCortex,
   bytes: Uint8Array,
   own: readonly number[],
+  zeros: boolean,
 ): NonNullable<ScanMesh['thickness']> {
-  const region = regionThickness(cortex.thickness!, own);
+  const region = regionThickness(cortex.thickness!, own, zeros);
   return {
     bytes,
     region,
     volume: region && own.reduce((sum, vertex) => sum + cortex.grayVolume![vertex]!, 0),
+    surface: own.length ? regionSurface(cortex.whiteMeasures!, own) : null,
   };
 }
 
@@ -698,7 +726,7 @@ function desikanMeshes(
       color: code ? DESIKAN_LABELS.get(code - offset)!.color : UNKNOWN_COLOR,
       ...mesh,
       ...(thickness && {
-        thickness: regionMeasures(cortex, thickness, own),
+        thickness: regionMeasures(cortex, thickness, own, false),
       }),
     };
   });
@@ -916,8 +944,13 @@ function fittedAtlases(
           ...mesh,
           thickness:
             source.kind === 'cortex'
-              ? regionMeasures(cortices[s]!, thickness!, own)
-              : { bytes: thickness!, region: null, volume: null },
+              ? regionMeasures(
+                  cortices[s]!,
+                  thickness!,
+                  own,
+                  layers.ownAnnotations?.includes(atlas) === true,
+                )
+              : { bytes: thickness!, region: null, volume: null, surface: null },
           maps: { ...bytes, counts17: networkCounts(fields17[s]!, own, networks17) },
         };
       });

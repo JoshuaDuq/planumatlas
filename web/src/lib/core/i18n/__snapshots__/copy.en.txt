@@ -3510,6 +3510,22 @@
   ],
   "region": "Region",
   "pialArea": "Pial area",
+  "vertices": [
+   "[\"Alpha\"] → \"Alpha vertices\"",
+   "[\"\"] → \" vertices\""
+  ],
+  "whiteArea": [
+   "[\"Alpha\"] → \"White Alpha\"",
+   "[\"\"] → \"White \""
+  ],
+  "thickStd": [
+   "[\"Alpha\"] → \"ThickStd<NBSP>Alpha\"",
+   "[\"\"] → \"ThickStd<NBSP>\""
+  ],
+  "curvatureNote": [
+   "[\"Alpha\",\"\",\"Alpha\"] → \"GausCurv<NBSP>Alpha, FoldInd<NBSP>, CurvInd<NBSP>Alpha\"",
+   "[\"\",\"Alpha\",\"\"] → \"GausCurv<NBSP>, FoldInd<NBSP>Alpha, CurvInd<NBSP>\""
+  ],
   "downloadCsv": "Download CSV",
   "csvDownloaded": "Statistics downloaded as CSV",
   "downloadFiles": [

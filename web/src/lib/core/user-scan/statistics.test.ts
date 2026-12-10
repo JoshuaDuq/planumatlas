@@ -85,6 +85,8 @@ describe('statisticsCsv', () => {
       BrainSegVol: 1_507_133,
     },
     gray_volumes: { b: 3_372.9934 },
+    // Out of aparc.stats's order, which the rows keep.
+    surface_measures: { b: { MeanCurv: 0.1328, NumVert: 1150, SurfArea: 853.21 } },
   } as unknown as ScanStatistics;
   const regions = [
     {
@@ -117,7 +119,7 @@ describe('statisticsCsv', () => {
     },
   ] as Region[];
 
-  it('lists each structure’s volume, each hemisphere’s surfaces and thickness, each region’s pial area and thickness, then the global volumes by FreeSurfer’s names and each region’s GrayVol, each row with the scan’s file and each region with its atlas’s own name and code', () => {
+  it('lists each structure’s volume, each hemisphere’s surfaces and thickness, each region’s pial area and thickness, then the global volumes by FreeSurfer’s names and each region’s GrayVol and other columns of aparc.stats, each row with the scan’s file and each region with its atlas’s own name and code', () => {
     expect(statisticsCsv(regions, statistics).split('\n')).toEqual([
       'scan,measure,atlas,hemisphere,region,source_name,source_code,value,unit',
       '"sub-01, T1w.nii.gz",volume,aseg,left,Left Thalamus,Left-Thalamus,10,7412,mm3',
@@ -140,6 +142,9 @@ describe('statisticsCsv', () => {
       '"sub-01, T1w.nii.gz",CortexVol,,,,,,492908.99,mm3',
       '"sub-01, T1w.nii.gz",EstimatedTotalIntraCranialVol,,,,,,1654070.71,mm3',
       '"sub-01, T1w.nii.gz",GrayVol,hcp-mmp,right,"V1, primary ""visual""",R_V1_ROI,1,3372.99,mm3',
+      '"sub-01, T1w.nii.gz",NumVert,hcp-mmp,right,"V1, primary ""visual""",R_V1_ROI,1,1150,unitless',
+      '"sub-01, T1w.nii.gz",SurfArea,hcp-mmp,right,"V1, primary ""visual""",R_V1_ROI,1,853.21,mm2',
+      '"sub-01, T1w.nii.gz",MeanCurv,hcp-mmp,right,"V1, primary ""visual""",R_V1_ROI,1,0.1328,mm-1',
       '',
     ]);
   });

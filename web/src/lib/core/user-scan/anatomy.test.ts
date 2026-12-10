@@ -119,6 +119,19 @@ describe('fittedCortex', () => {
     expect([...fittedCortex(codes, t1, surfaces, 'right').thickness!]).toEqual([0, 0, 4, 0]);
   });
 
+  it('measures the white surface’s curvature on a subject’s own surfaces, its areas alone on TopoFit’s', () => {
+    // A scan gives no curvature column (SCAN_SURFACE_COLUMNS); a subject's surfaces carry FreeSurfer's thickness.
+    expect(Object.keys(fittedCortex(codes, t1, surfaces, 'left').whiteMeasures!)).toEqual(['area']);
+    const own = { ...surfaces, thickness: new Float32Array(4).fill(2) };
+    expect(Object.keys(fittedCortex(codes, t1, own, 'left').whiteMeasures!).sort()).toEqual([
+      'area',
+      'gaussian',
+      'k1',
+      'k2',
+      'mean',
+    ]);
+  });
+
   it('places surface RAS in world metres: x right, y superior, z posterior', () => {
     const { pial, white } = fittedCortex(codes, t1, surfaces, 'left');
     // Vertex 0's pial point is surface RAS (24, -28, 28).

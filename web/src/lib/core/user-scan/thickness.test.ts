@@ -58,12 +58,21 @@ describe('meanThickness', () => {
 
 describe('regionThickness', () => {
   it('is the mean of a region measured on half of its vertices or more, and null below', () => {
-    expect(regionThickness(Float32Array.of(0, 0, 3, 5), [0, 1, 2, 3])).toEqual([4, 1]);
+    expect(regionThickness(Float32Array.of(0, 0, 3, 5), [0, 1, 2, 3], false)).toEqual([4, 1]);
     // An atlas's region over the hippocampus, where the segmentation labels no cortex.
-    expect(regionThickness(Float32Array.of(0, 0, 0, 3), [0, 1, 2, 3])).toBeNull();
-    expect(regionThickness(Float32Array.of(0, 0), [0, 1])).toBeNull();
+    expect(regionThickness(Float32Array.of(0, 0, 0, 3), [0, 1, 2, 3], false)).toBeNull();
+    expect(regionThickness(Float32Array.of(0, 0), [0, 1], false)).toBeNull();
     // A hemisphere's mean is over whatever was measured.
     expect(meanThickness(Float32Array.of(0, 0, 0, 3), [0, 1, 2, 3])).toEqual([3, 0]);
+  });
+
+  it('counts every vertex, 0 included, as aparc.stats’ ThickAvg and ThickStd, where asked', () => {
+    // The SD over the count: sqrt(((0 − 3)² + (2 − 3)² + (4 − 3)² + (6 − 3)²) / 4).
+    const [mean, sd] = regionThickness(Float32Array.of(0, 2, 4, 6), [0, 1, 2, 3], true)!;
+    expect(mean).toBeCloseTo(3, 6);
+    expect(sd).toBeCloseTo(Math.sqrt(5), 6);
+    // A region mostly over the medial wall still has none.
+    expect(regionThickness(Float32Array.of(0, 0, 0, 3), [0, 1, 2, 3], true)).toBeNull();
   });
 });
 
