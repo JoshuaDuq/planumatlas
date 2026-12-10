@@ -888,6 +888,14 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
       wrapper.addEventListener('keydown', (event) => {
         if (event.defaultPrevented || event.isComposing || !CARD_KEYS.has(event.key)) return;
         if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (
+          wrapper.hasAttribute('data-scrollable') &&
+          (event.key === 'ArrowUp' || event.key === 'ArrowDown')
+        ) {
+          // Leave native scrolling to the card and keep the arrow out of the atlas keymap.
+          event.stopPropagation();
+          return;
+        }
         event.preventDefault();
         if (event.key === 'Escape') finish();
         else if (event.key === 'ArrowRight') nextButton.click();

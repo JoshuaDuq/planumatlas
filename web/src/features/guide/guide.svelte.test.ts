@@ -941,4 +941,9 @@ test('a card taller than a short window stays inside it, scrolls its words, and 
   expect(card().hasAttribute('data-scrollable')).toBe(true);
   expect(document.activeElement).toBe(next());
   expect(card().scrollTop).toBe(0);
+  await userEvent.keyboard('{ArrowDown}');
+  await expect.poll(() => card().scrollTop).toBeGreaterThan(0);
+  await userEvent.keyboard('{ArrowUp}');
+  await expect.poll(() => card().scrollTop).toBe(0);
+  expect(document.activeElement).toBe(next());
 });
