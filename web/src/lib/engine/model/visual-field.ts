@@ -1,5 +1,5 @@
 import { Box3, BufferAttribute, Triangle, Vector3 } from 'three';
-import type { BufferGeometry, TypedArray } from 'three';
+import type { BufferGeometry, InterleavedBufferAttribute, TypedArray } from 'three';
 import type { Region } from '../../types/index.ts';
 import { VISUAL_RESPONSE_THRESHOLD, predictedResponse } from '../../core/learning/visual-field.ts';
 import { VISUAL_CODES, VISUAL_FIELD, fieldDecode } from '../render/materials.ts';
@@ -16,6 +16,23 @@ import type { AtlasManifest } from './manifest.ts';
 export function packVisualField(geometry: BufferGeometry, regionId: string): void {
   pack(geometry, ['_field_x', '_field_y', '_prf_sigma'], VISUAL_FIELD, regionId);
   pack(geometry, ['_visual_area', '_wang_area'], VISUAL_CODES, regionId);
+}
+
+/**
+ * Whether reading a one-wide attribute's value and writing it to another of its type gives the number
+ * its array holds: so for a plain attribute, and for a normalised one of an unsigned 8- or 16-bit type,
+ * every value of which three's decoding and encoding return unchanged.
+ */
+function heldAsRead(
+  source: BufferAttribute | InterleavedBufferAttribute,
+): source is BufferAttribute {
+  return (
+    source instanceof BufferAttribute &&
+    source.getX === BufferAttribute.prototype.getX &&
+    (!source.normalized ||
+      source.array instanceof Uint8Array ||
+      source.array instanceof Uint16Array)
+  );
 }
 
 function pack(
@@ -44,7 +61,16 @@ function pack(
   }
   const Typed = array.constructor as new (length: number) => TypedArray;
   const attribute = new BufferAttribute(new Typed(count * names.length), names.length, normalized);
+  const values = attribute.array;
   sources.forEach((source, component) => {
+    if (heldAsRead(source)) {
+      // A million and more values on a cortex: copied where they lie, not through an accessor each.
+      const held = source.array;
+      for (let vertex = 0, at = component; vertex < count; vertex += 1, at += names.length) {
+        values[at] = held[vertex]!;
+      }
+      return;
+    }
     for (let vertex = 0; vertex < count; vertex += 1) {
       attribute.setComponent(vertex, component, source.getX(vertex));
     }
