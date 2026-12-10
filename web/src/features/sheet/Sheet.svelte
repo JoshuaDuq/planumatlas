@@ -962,7 +962,9 @@
         width: 56px;
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto 44px;
-        grid-template-rows: auto auto auto auto minmax(0, 1fr);
+        /* A wrapped selection or notice can take most of a short rail. Let it scroll above the panel. */
+        grid-template-rows: repeat(4, max-content) minmax(min(100%, 3lh), 1fr);
+        overflow-y: auto;
         /* Its right edge is the stage's, not the screen's. */
         padding-right: 0;
         border-top: 0;
@@ -975,6 +977,10 @@
       }
       .sheet-grip-row {
         display: contents;
+      }
+      #sheet .sheet-grip-row,
+      #sheet :global(.notice) {
+        touch-action: pan-y pinch-zoom;
       }
       /* The name above the statement, as upright. */
       .sheet-selection {
@@ -1050,7 +1056,7 @@
         flex-wrap: nowrap;
         justify-content: flex-start;
         padding-inline: calc(var(--panel-inset) - var(--space-3));
-        touch-action: none;
+        touch-action: pan-y pinch-zoom;
       }
       #sheet :global(.workspace-tab) {
         flex: 0 0 auto;

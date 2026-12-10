@@ -1158,6 +1158,26 @@ describe('legacy cases ported, and the notice', () => {
     await expect.poll(() => message.scrollTop).toBeGreaterThan(0);
   });
 
+  test('a short landscape rail scrolls a wrapped selection above the focused list row', async () => {
+    document.documentElement.style.fontSize = '200%';
+    await mount([690, 320], {
+      selection: {
+        ...SELECTION,
+        label: 'A long region name that wraps over two lines in the grip',
+      },
+      notice: { kind: 'info', text: 'The view was restored' },
+    });
+    await rested();
+    expect(box(strip()).bottom).toBeLessThanOrEqual(
+      box(document.querySelector('.sheet-disclaimer')!).top,
+    );
+    const row = el('navigator').querySelector<HTMLButtonElement>('[data-row]')!;
+    row.focus();
+    expect(sheet().scrollTop).toBeGreaterThan(0);
+    expect(box(row).top).toBeGreaterThanOrEqual(box(sheet()).top);
+    expect(box(row).bottom).toBeLessThanOrEqual(box(sheet()).bottom);
+  });
+
   test('only the primary button presses the grip', async () => {
     await mount();
     await rested();
