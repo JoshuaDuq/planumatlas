@@ -3481,8 +3481,9 @@
    "[\"\",\"Alpha\"] → \"Gauche<NBSP>, droite<NBSP>Alpha\""
   ],
   "volumesNote": [
-   "[true] → \"Comme dans le fichier aseg.stats de FreeSurfer 8.2, calculés à partir des étiquettes et des surfaces du dossier.\"",
-   "[false] → \"Comme dans le fichier aseg.stats de FreeSurfer 8.2, calculés sur les étiquettes de MindSnap et les surfaces de TopoFit. Seules les mesures à moins de 5<NNBSP>% de celles de FreeSurfer sur trois têtes de test sont affichées.\""
+   "[\"subject\"] → \"Comme dans le fichier aseg.stats de FreeSurfer 8.2, calculés à partir des étiquettes et des surfaces du dossier.\"",
+   "[\"fitted\"] → \"Comme dans le fichier aseg.stats de FreeSurfer 8.2, calculés sur les étiquettes de MindSnap et les surfaces de TopoFit. Seules les mesures à moins de 5<NNBSP>% de celles de FreeSurfer sur trois têtes de test sont affichées.\"",
+   "[\"labels\"] → \"Comme dans le fichier aseg.stats de FreeSurfer 8.2, calculés sur les étiquettes de MindSnap. Seules les mesures à moins de 5<NNBSP>% de celles de FreeSurfer sur trois têtes de test sont affichées.\""
   ],
   "structures": "Structures sous-corticales",
   "structure": "Structure",
@@ -3667,13 +3668,15 @@
   "lobulesFollow": "Les lobules CerebNet suivent dans quelques secondes.",
   "lobulesReady": "Les lobules CerebNet sont prêts.",
   "showLobules": "Afficher les lobules",
+  "spacesFollow": "Les espaces de coordonnées de ce dossier suivent dans quelques secondes.",
   "lobulesRefused": {
    "no-webgpu": "Pas de lobules CerebNet<NNBSP>: ce navigateur n’a pas WebGPU.",
    "field-of-view": "Pas de lobules CerebNet<NNBSP>: le cervelet passe à moins de 5 mm du bord de l’IRM.",
    "no-cerebellum": "Pas de lobules CerebNet<NNBSP>: la segmentation n’étiquette aucun cervelet.",
    "download": "Pas de lobules CerebNet<NNBSP>: le modèle n’a pas pu être téléchargé.",
    "checksum": "Pas de lobules CerebNet<NNBSP>: le modèle n’a pas été téléchargé intact.",
-   "failed": "Pas de lobules CerebNet<NNBSP>: CerebNet s’est arrêté sur la carte graphique de cet appareil."
+   "failed": "Pas de lobules CerebNet<NNBSP>: CerebNet s’est arrêté sur la carte graphique de cet appareil.",
+   "stopped": "Pas de lobules CerebNet<NNBSP>: CerebNet a cessé de répondre."
   },
   "cancel": "Annuler le traitement",
   "cancelled": "Traitement annulé.",
@@ -3709,7 +3712,8 @@
    "fitting": "Ajustement des surfaces corticales…",
    "registering": "Recalage du cortex…",
    "building": "Construction de la vue 3D…",
-   "lobules": "Étiquetage des lobules cérébelleux…"
+   "lobules": "Étiquetage des lobules cérébelleux…",
+   "measuring": "Mesure du dossier…"
   },
   "reasons": {
    "device": "Ce navigateur n’a pas pu exécuter la segmentation. Un Chrome, Edge ou Safari récent sur un ordinateur convient le mieux.",
@@ -3871,7 +3875,8 @@
     "fitting": "Ajuster les surfaces corticales",
     "registering": "Recaler le cortex sur fsaverage",
     "building": "Construire la vue 3D",
-    "lobules": "Étiqueter les lobules cérébelleux"
+    "lobules": "Étiqueter les lobules cérébelleux",
+    "measuring": "Mesurer le dossier"
    },
    "side": {
     "left": "hémisphère gauche",
@@ -3889,6 +3894,7 @@
    "continues": "Vous pouvez fermer cette fenêtre. Le traitement continue, et l’IRM s’ouvre dès qu’elle est prête.",
    "continuesOpen": "Votre IRM est ouverte. Destrieux, HCP-MMP, Julich-Brain et Schaefer suivent à la fin du recalage.",
    "continuesLobules": "Votre IRM est ouverte. Ses lobules cérébelleux suivent.",
+   "continuesMeasures": "Le dossier est ouvert. Ses statistiques et ses espaces de coordonnées suivent.",
    "failed": [
     "[\"Alpha\"] → \"Alpha n’a pas pu être ouvert.\"",
     "[\"\"] → \" n’a pas pu être ouvert.\""
