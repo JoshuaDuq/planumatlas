@@ -918,6 +918,15 @@
           overscroll-behavior: contain;
           touch-action: pan-y pinch-zoom;
         }
+        /* Let the location bar scroll away when it would squeeze the detail down to a few lines. */
+        #sheet[data-panel='shown'] :global(#inspector) {
+          overflow-y: auto;
+          overscroll-behavior: contain;
+        }
+        #sheet[data-panel='shown'] :global(#inspector .detail-body) {
+          min-height: min(100%, 3lh);
+          overscroll-behavior-y: auto;
+        }
       }
 
       /* The panels inside the sheet scroll under the grip, clear of the home indicator. */
