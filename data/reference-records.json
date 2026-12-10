@@ -8697,6 +8697,25 @@
    "pages": "436-441",
    "corrections": []
   },
+  "pmid:17427739": {
+   "pmid": "17427739",
+   "pmcid": null,
+   "doi": "10.1109/tmi.2006.887364",
+   "doi_source": "pubmed",
+   "title": "Geometrically accurate topology-correction of cortical surfaces using nonseparating loops",
+   "authors": [
+    "Ségonne F",
+    "Pacheco J",
+    "Fischl B"
+   ],
+   "year": 2007,
+   "pubdate": "2007 Apr",
+   "journal": "IEEE Transactions on Medical Imaging",
+   "volume": "26",
+   "issue": "4",
+   "pages": "518-529",
+   "corrections": []
+  },
   "pmid:17431404": {
    "pmid": "17431404",
    "pmcid": null,
@@ -10647,6 +10666,28 @@
    "volume": "132",
    "issue": "8",
    "pages": "2114-2124",
+   "corrections": []
+  },
+  "pmid:19580876": {
+   "pmid": "19580876",
+   "pmcid": "PMC2750073",
+   "doi": "10.1016/j.neuroimage.2009.06.074",
+   "doi_source": "pubmed",
+   "title": "Age-associated alterations in cortical gray and white matter signal intensity and gray to white matter contrast",
+   "authors": [
+    "Salat DH",
+    "Lee SY",
+    "van der Kouwe AJ",
+    "Greve DN",
+    "Fischl B",
+    "Rosas HD"
+   ],
+   "year": 2009,
+   "pubdate": "2009 Oct 15",
+   "journal": "NeuroImage",
+   "volume": "48",
+   "issue": "1",
+   "pages": "21-28",
    "corrections": []
   },
   "pmid:19586770": {
@@ -20000,6 +20041,42 @@
    "volume": "129",
    "issue": "3",
    "pages": "752-769",
+   "corrections": []
+  },
+  "pmid:29278774": {
+   "pmid": "29278774",
+   "pmcid": "PMC5856621",
+   "doi": "10.1016/j.neuroimage.2017.12.059",
+   "doi_source": "pubmed",
+   "title": "Quantitative assessment of structural image quality",
+   "authors": [
+    "Rosen AFG",
+    "Roalf DR",
+    "Ruparel K",
+    "Blake J",
+    "Seelaus K",
+    "Villa LP",
+    "Ciric R",
+    "Cook PA",
+    "Davatzikos C",
+    "Elliott MA",
+    "Garcia de La Garza A",
+    "Gennatas ED",
+    "Quarmley M",
+    "Schmitt JE",
+    "Shinohara RT",
+    "Tisdall MD",
+    "Craddock RC",
+    "Gur RE",
+    "Gur RC",
+    "Satterthwaite TD"
+   ],
+   "year": 2018,
+   "pubdate": "2018 Apr 01",
+   "journal": "NeuroImage",
+   "volume": "169",
+   "issue": null,
+   "pages": "407-418",
    "corrections": []
   },
   "pmid:29351584": {

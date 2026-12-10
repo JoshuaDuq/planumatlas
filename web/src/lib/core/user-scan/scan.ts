@@ -13,6 +13,7 @@ import { resample, toBytes } from './conform.ts';
 import { scanFiles, type ScanSources } from './files.ts';
 import { isCortex, MINDSNAP_CODES } from './mindsnap.ts';
 import { occlusionOf } from './occlusion.ts';
+import { scanQuality } from './quality.ts';
 import { voxelSizes, type ScanStatistics, type Side, type SurfaceAreas } from './statistics.ts';
 import type { TopoFitSurfaces } from './topofit/surfaces.ts';
 import { brainCentre, labelPlanes, surfaceOutlines, type ScanViewUpdate } from './view.ts';
@@ -271,6 +272,14 @@ export async function buildScanFiles(
     const anatomy = shaded
       ? await shadedAnatomy(codes, t1, occlusion, surfaces, registered?.layers)
       : buildAnatomy(codes, t1, surfaces);
+    const quality = scanQuality({
+      scan: { data: scan.volumes[0]!, dims: scan.shape, voxelToWorld: scan.voxelToWorld },
+      conformed: { dims: GRID, voxelToWorld },
+      codes,
+      t1,
+      surfaces: fitted,
+      anatomy,
+    });
     return scanFiles({
       codes,
       t1,
@@ -301,6 +310,7 @@ export async function buildScanFiles(
         surfaces: fitted ? surfaceAreas(fitted) : null,
         registration: registered?.registration ?? null,
         volumes: scanVolumes(codes, GRID, fitted ?? null),
+        quality,
       }),
     });
   };

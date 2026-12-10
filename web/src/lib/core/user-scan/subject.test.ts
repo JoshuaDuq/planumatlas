@@ -173,6 +173,12 @@ describe('a FreeSurfer subject among the files of a folder', () => {
     const withWarp = await readSubjectFiles(subjectFolder([...all, warp])!);
     expect(text(withWarp.warp!)).toBe('warp');
     expect(subjectBuffers(withWarp)).toContain(withWarp.warp);
+    // So is a quality measure's file, and it travels to the worker with the others.
+    expect(read.quality).toEqual({});
+    const contrast = placed('bert/surf/lh.w-g.pct.mgh', 'surf/lh.w-g.pct.mgh');
+    const withContrast = await readSubjectFiles(subjectFolder([...all, contrast])!);
+    expect(Object.keys(withContrast.quality)).toEqual(['surf/lh.w-g.pct.mgh']);
+    expect(subjectBuffers(withContrast)).toHaveLength(17);
     for (const missing of [
       'mri/aparc+aseg.mgz',
       'surf/rh.sphere.reg',
@@ -391,6 +397,8 @@ describe('the anatomy of a subject', () => {
           CENTRE.map((value, axis) => value + VOXEL_TO_SURFACE[axis]![3]!),
         ),
       ),
+      // norm.mgz, the scan with some noise, and none of the surface files the other measures read.
+      quality: { 'mri/norm.mgz': mgh(Uint8Array.from(t1, (value, n) => value && value + (n % 3))) },
     };
     const fitted = (atlas?: string) =>
       (FSAVERAGE_ATLASES as (string | undefined)[]).includes(atlas);
@@ -544,6 +552,21 @@ describe('the anatomy of a subject', () => {
         gray_volumes![`desikan:${side}:28`]! + gray_volumes![`desikan:${side}:11`]!,
       ).toBeCloseTo(parcelled, 2);
     }
+  });
+
+  it('gives the quality measures the folder’s files allow, and names each file it lacks', () => {
+    const { quality } = json<ScanStatistics>('statistics.json');
+    expect(quality).toMatchObject({
+      contrast: { missing: 'surf/lh.w-g.pct.mgh' },
+      euler: { missing: 'surf/lh.orig.nofix' },
+      defects: { missing: 'surf/lh.defect_labels' },
+    });
+    // mri_cnr on orig.mgz and wm-anat-snr on norm.mgz are computed, recon-all running neither.
+    for (const side of ['left', 'right'] as const) {
+      const cnr = (quality!.cnr as Record<typeof side, { gray_white: number }>)[side];
+      expect(cnr.gray_white).toBeGreaterThan(0);
+    }
+    expect((quality!.wm_snr as { voxels: number }).voxels).toBeGreaterThan(0);
   });
 
   it('draws the folder’s own surfaces', () => {
@@ -801,6 +824,15 @@ describe('the anatomy of a subject', () => {
       buildSubjectFiles(
         NAME,
         { ...buffers, t1: small(new Uint8Array(8)) },
+        given,
+        fsaverage,
+        listener,
+      ),
+    ).rejects.toMatchObject(refused);
+    await expect(
+      buildSubjectFiles(
+        NAME,
+        { ...buffers, quality: { 'mri/norm.mgz': small(new Uint8Array(8)) } },
         given,
         fsaverage,
         listener,

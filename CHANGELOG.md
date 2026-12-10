@@ -22,7 +22,10 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   thickness, and saves them as CSV. It also lists FreeSurfer’s global volumes under their `aseg.stats`
   names, computed as FreeSurfer 8.2 computes them. A subject folder gives all of them, its intracranial
   volume from `talairach.xfm` and each region’s grey-matter volume; a scan segmented here gives those
-  within 5% of FreeSurfer’s on three test heads. It says where white matter is not clearly brighter than the cortex,
+  within 5% of FreeSurfer’s on three test heads. **Quality measures** lists FreeSurfer’s
+  grey–white contrast (`pctsurfcon`) by hemisphere, with each region’s in the CSV. A subject folder
+  also gives `mri_cnr`’s contrast-to-noise ratios, `wm-anat-snr`’s white-matter SNR, and the Euler
+  number and topological defects of each `?h.orig.nofix`. It says where white matter is not clearly brighter than the cortex,
   so that the file does not look T1-weighted. **Download labels and surfaces (ZIP)** saves the labels as a NIfTI
   volume and, as FreeSurfer files, the fitted surfaces, the thickness at each vertex and each atlas as an
   annotation, placed on the scan, with the sheet’s CSV. **Colour** › **Morphometry** › **Cortical thickness** colours the

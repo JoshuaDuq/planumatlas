@@ -9,11 +9,13 @@ import {
   coarseVoxels,
   disagreeingSides,
   fitOutsideTested,
+  measuredValue,
   weakT1Contrast,
   type ScanStatistics,
   type Side,
   type TestedAgreement,
 } from '../user-scan/statistics.ts';
+import type { Absent, ScanQuality } from '../user-scan/quality.ts';
 import type { BrainVolume } from '../user-scan/volumes.ts';
 
 export interface StatisticsCell {
@@ -52,6 +54,17 @@ export interface StatisticsSheet {
    */
   cautions: string[];
   agreement: StatisticsTable | null;
+  /**
+   * FreeSurfer's quality measures by hemisphere, the white-matter SNR, and why any measure is absent;
+   * null for a scan kept before they were given.
+   */
+  quality: {
+    table: StatisticsTable | null;
+    snr: string | null;
+    absent: string[];
+    /** What the given measures are computed on; none where no measure is given. */
+    note: string | null;
+  } | null;
 }
 
 const SIDES: readonly Side[] = ['left', 'right'];
@@ -259,6 +272,7 @@ export function statisticsSheet({
       ]),
     },
     outsideTested: registration !== null && fitOutsideTested(registration),
+    quality: statistics.quality ? qualitySection(statistics.quality, subject, lang) : null,
     cautions,
     agreement: registration && {
       columns: [copy.atlas, copy.testScansColumn, copy.fastsurfer],
@@ -270,5 +284,84 @@ export function statisticsSheet({
           cell(span(tested[id]!.fastsurfer, 2, lang)),
         ]),
     },
+  };
+}
+
+/** The quality measures as rows by hemisphere, each over the name of its FreeSurfer file or tool. */
+function qualitySection(
+  quality: ScanQuality,
+  subject: boolean,
+  lang: Language,
+): NonNullable<StatisticsSheet['quality']> {
+  const copy = statisticsCopy(lang);
+  const names = copy.qualityNames;
+  const side = t(lang, 'sides').capitalized;
+  const contrast = measuredValue(quality.contrast);
+  const cnr = measuredValue(quality.cnr);
+  const euler = measuredValue(quality.euler);
+  const defects = measuredValue(quality.defects);
+  const snr = measuredValue(quality.wm_snr);
+  const row = (name: keyof typeof names, source: string, values: Record<Side, string>) => [
+    { text: names[name], note: source },
+    ...SIDES.map((s) => ({ text: values[s] })),
+  ];
+  const each = (of: (s: Side) => string) => ({ left: of('left'), right: of('right') });
+  const rows = [
+    ...(contrast
+      ? [
+          row(
+            'contrast',
+            'pctsurfcon',
+            each((s) => withUnit(decimal(contrast.hemispheres[s], 2, lang), '%', lang)),
+          ),
+        ]
+      : []),
+    ...(cnr
+      ? [
+          row(
+            'grayWhite',
+            'mri_cnr',
+            each((s) => decimal(cnr[s].gray_white, 2, lang)),
+          ),
+          row(
+            'grayCsf',
+            'mri_cnr',
+            each((s) => decimal(cnr[s].gray_csf, 2, lang)),
+          ),
+        ]
+      : []),
+    ...(euler
+      ? [
+          row(
+            'euler',
+            'orig.nofix',
+            each((s) => decimal(euler[s], 0, lang)),
+          ),
+        ]
+      : []),
+    ...(defects
+      ? [
+          row(
+            'defects',
+            'defect_labels',
+            each((s) => decimal(defects[s], 0, lang)),
+          ),
+        ]
+      : []),
+  ];
+  // One sentence per reason, naming the measures it holds back.
+  const reasons = new Map<string, string[]>();
+  for (const measure of ['contrast', 'cnr', 'wm_snr', 'euler', 'defects'] as const) {
+    if (measuredValue(quality[measure])) continue;
+    const reason = quality[measure] as Absent;
+    const text =
+      'missing' in reason ? copy.qualityMissing(reason.missing) : copy.qualityAbsent[reason.absent];
+    reasons.set(text, [...(reasons.get(text) ?? []), copy.qualityAbsentNames[measure]]);
+  }
+  return {
+    table: rows.length ? { columns: [copy.measure, side.left, side.right], rows } : null,
+    snr: snr && decimal(snr.snr, 2, lang),
+    absent: [...reasons].map(([reason, measures]) => copy.qualityAbsentAs(measures, reason)),
+    note: rows.length || snr ? copy.qualityNote(subject, contrast !== null) : null,
   };
 }

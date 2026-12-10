@@ -1,8 +1,8 @@
 <!--
   The Statistics sheet of the reader's scan, opened from the Subject list while it is the subject:
   how the fit ran, the agreement the method reached with FreeSurfer on two test scans, then the
-  measurements, FreeSurfer's global volumes first (with a CSV of every one, and the labels and
-  surfaces as files). A registration past the test scans' checks is said first.
+  measurements, FreeSurfer's global volumes first and its quality measures last (with a CSV of every
+  one, and the labels and surfaces as files). A registration past the test scans' checks is said first.
   Native modal Dialog, as the provenance sheet.
 -->
 <script lang="ts">
@@ -172,6 +172,26 @@
         <summary>{sheet.regions.title}</summary>
         {@render table(sheet.regions.table, sheet.regions.title)}
       </details>
+    {/if}
+    {#if sheet.quality}
+      <h4 class="statistics-subheading">{copy.quality}</h4>
+      {#if sheet.quality.table}
+        {@render table(sheet.quality.table, copy.quality)}
+      {/if}
+      {#if sheet.quality.snr}
+        <dl class="statistics-facts statistics-after">
+          <dt>
+            {copy.qualityNames.snr}<span class="statistics-range">wm-anat-snr</span>
+          </dt>
+          <dd>{sheet.quality.snr}</dd>
+        </dl>
+      {/if}
+      {#each sheet.quality.absent as reason}
+        <p class="statistics-note statistics-after">{reason}</p>
+      {/each}
+      {#if sheet.quality.note}
+        <p class="statistics-note statistics-after">{sheet.quality.note}</p>
+      {/if}
     {/if}
     <div class="statistics-actions">
       <button type="button" onclick={save}>{copy.downloadCsv}</button>

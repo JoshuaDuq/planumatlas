@@ -5,6 +5,7 @@ import { readNifti, type NiftiImage } from '../user-map/nifti.ts';
 import type { Region } from '../../types/index.ts';
 import { GRID, shadedAnatomy, type AtlasLayers } from './anatomy.ts';
 import { occlusionOf } from './occlusion.ts';
+import { QUALITY_PATHS, readVertexMgh, subjectQuality, type QualityFiles } from './quality.ts';
 import { colourTable, OWN_ANNOTATIONS, readAnnotation, readVertexValues } from './annotation.ts';
 import { toBytes } from './conform.ts';
 import { scanFiles } from './files.ts';
@@ -109,6 +110,8 @@ export interface SubjectBuffers {
   talairach?: string;
   /** FreeSurfer 8.2's SynthMorph warp to MNI152NLin2009cAsym (mni.ts `WARP_FILE`), where the folder holds it. */
   warp?: ArrayBuffer;
+  /** The files of the quality measures the folder holds, by their path in it (quality.ts). */
+  quality: Record<string, ArrayBuffer>;
 }
 
 const sameBytes = (a: ArrayBuffer, b: ArrayBuffer) => {
@@ -146,13 +149,14 @@ export async function readSubjectFiles({ files }: Subject): Promise<SubjectBuffe
     const mapped = await files.get(mappedAnnotation(hemi))?.arrayBuffer();
     return { read: Object.fromEntries(entries) as HemisphereBuffers, mapped };
   };
-  const [labels, t1, lh, rh, talairach, warp] = await Promise.all([
+  const [labels, t1, lh, rh, talairach, warp, quality] = await Promise.all([
     read(LABELS, [MAPPED_LABELS]),
     read(T1),
     hemisphere('lh'),
     hemisphere('rh'),
     readTalairachFile(files),
     files.get(WARP_FILE)?.arrayBuffer(),
+    readQualityFiles(files),
   ]);
   return {
     labels,
@@ -163,8 +167,26 @@ export async function readSubjectFiles({ files }: Subject): Promise<SubjectBuffe
     ),
     ...(talairach !== undefined && { talairach }),
     ...(warp !== undefined && { warp }),
+    quality,
   };
 }
+
+const QUALITY_FILES = [
+  ...HEMISPHERES.flatMap((hemi) =>
+    [QUALITY_PATHS.contrast, QUALITY_PATHS.nofix, QUALITY_PATHS.defects].map((path) => path(hemi)),
+  ),
+  QUALITY_PATHS.norm,
+];
+
+/** The bytes of each file of the quality measures that the folder holds. */
+const readQualityFiles = async (files: Subject['files']): Promise<Record<string, ArrayBuffer>> =>
+  Object.fromEntries(
+    (
+      await Promise.all(
+        QUALITY_FILES.map(async (path) => [path, await files.get(path)?.arrayBuffer()] as const),
+      )
+    ).filter((entry): entry is readonly [string, ArrayBuffer] => entry[1] !== undefined),
+  );
 
 /** The text of the folder's talairach.xfm, which sides its hypointensities and gives its eTIV. */
 const readTalairachFile = (files: Subject['files']): Promise<string> | undefined =>
@@ -175,11 +197,13 @@ export const subjectBuffers = ({
   t1,
   hemispheres,
   warp,
+  quality,
 }: SubjectBuffers): ArrayBuffer[] => [
   labels,
   t1,
   ...HEMISPHERES.flatMap((hemi) => Object.values(hemispheres[hemi])),
   ...(warp ? [warp] : []),
+  ...Object.values(quality),
 ];
 
 /**
@@ -306,6 +330,29 @@ const sameGrid = (a: NiftiImage, b: NiftiImage) =>
     row.every((value, c) => Math.abs(value - b.voxelToWorld[r]![c]!) < 1e-4),
   );
 
+/** The quality measures' files the folder holds, read; norm.mgz must lie on the labels' grid. */
+async function qualityFiles(
+  quality: SubjectBuffers['quality'],
+  labels: NiftiImage,
+): Promise<QualityFiles> {
+  const perHemisphere = <T>(path: (hemi: Hemisphere) => string, read: (bytes: Uint8Array) => T) => {
+    const of = (hemi: Hemisphere) => {
+      const buffer = quality[path(hemi)];
+      return buffer && read(new Uint8Array(buffer));
+    };
+    return { lh: of('lh'), rh: of('rh') };
+  };
+  const buffer = quality[QUALITY_PATHS.norm];
+  const norm = buffer && (await readNifti(await mghToNifti(buffer)));
+  if (norm && !sameGrid(norm, labels)) throw new ScanError('subjectGrid');
+  return {
+    contrast: perHemisphere(QUALITY_PATHS.contrast, readVertexMgh),
+    nofix: perHemisphere(QUALITY_PATHS.nofix, readSurface),
+    defects: perHemisphere(QUALITY_PATHS.defects, readVertexValues),
+    norm: norm?.volumes[0],
+  };
+}
+
 /**
  * Every file of the anatomy of the subject named `name`. Its label volume must lie on FreeSurfer's
  * conformed grid, as recon-all leaves it without -hires (`subjectGrid`).
@@ -322,6 +369,7 @@ export async function buildSubjectFiles(
     [buffers.labels, buffers.t1].map(async (file) => readNifti(await mghToNifti(file))),
   )) as [NiftiImage, NiftiImage];
   if (!isConformed(labels) || !sameGrid(labels, orig)) throw new ScanError('subjectGrid');
+  const qualityRead = await qualityFiles(buffers.quality, labels);
   const codes = subjectCodes(labels.volumes[0]!);
   const t1 = toBytes(orig.volumes[0]!, (voxel) => codes[voxel] === 2 || codes[voxel] === 41);
   const centre = brainCentre(codes);
@@ -340,6 +388,14 @@ export async function buildSubjectFiles(
     shadedAnatomy(codes, t1, occlusionOf(companions.appearance), read.surfaces, layers),
     buffers.warp && templateSpace(buffers.warp, labels.volumes[0]!, labels.voxelToWorld),
   ]);
+  const quality = subjectQuality({
+    files: qualityRead,
+    dims: GRID,
+    codes: labels.volumes[0]!,
+    orig: orig.volumes[0]!,
+    surfaces: read.surfaces,
+    anatomy,
+  });
   return scanFiles({
     codes,
     t1,
@@ -371,6 +427,7 @@ export async function buildSubjectFiles(
         ),
         ...(talairach && { EstimatedTotalIntraCranialVol: estimatedTiv(talairach) }),
       },
+      quality,
     }),
   });
 }

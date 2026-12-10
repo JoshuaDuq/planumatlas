@@ -1,6 +1,7 @@
 // What the Statistics sheet shows of the reader's scan beside its manifest's regions: the input, the
 // time each stage took, its cortical surfaces' areas and the registration's own checks.
 import type { Region } from '../../types/index.ts';
+import type { Measured, ScanQuality } from './quality.ts';
 import reference from './statistics-reference.json';
 import { BRAIN_VOLUMES, type BrainVolume } from './volumes.ts';
 
@@ -74,7 +75,13 @@ export interface ScanStatistics {
   volumes?: Partial<Record<BrainVolume, number>>;
   /** Each cortical region's grey-matter volume where its thickness is measured, mm³ (GrayVol), by region id. */
   gray_volumes?: Record<string, number> | null;
+  /** FreeSurfer's quality measures (quality.ts). Absent from a scan kept before they were given. */
+  quality?: ScanQuality;
 }
+
+/** A quality measure's value; null where it is absent, its reason then in the measure. */
+export const measuredValue = <T extends object>(measure: Measured<T>): T | null =>
+  'absent' in measure || 'missing' in measure ? null : (measure as T);
 
 export interface TestedAgreement {
   /** Median Dice on each test scan. */
@@ -188,8 +195,8 @@ const field = (value: string | number) =>
 /**
  * Every measurement as CSV: each structure's volume, the white-to-cortex ratio, then where TopoFit fitted the cortex each
  * hemisphere's surfaces, the share of its pial area without a parcel, its mean thickness and each
- * atlas region's pial area and thickness; then the global volumes by FreeSurfer's names and each
- * region's GrayVol. Each row names the scan's file, so the sheets of several scans can be put together and still
+ * atlas region's pial area and thickness; then the global volumes by FreeSurfer's names, each
+ * region's GrayVol and the quality measures. Each row names the scan's file, so the sheets of several scans can be put together and still
  * be told apart.
  */
 export function statisticsCsv(regions: readonly Region[], statistics: ScanStatistics): string {
@@ -257,6 +264,41 @@ export function statisticsCsv(regions: readonly Region[], statistics: ScanStatis
     const volume = statistics.gray_volumes?.[region.id];
     if (volume !== undefined) of('GrayVol', region, +volume.toFixed(2), 'mm3');
   }
+  if (statistics.quality) qualityRows(statistics.quality, regions, of, whole);
   for (const row of measured) rows.push([statistics.input.file, ...row]);
   return rows.map((row) => row.map(field).join(',')).join('\n') + '\n';
+}
+
+/**
+ * The quality measures' rows under the names of FreeSurfer's files and tools, at the decimals they
+ * print: ?h.w-g.pct.stats, mri_cnr's log, wm-anat-snr's sum file. An absent measure has no row.
+ */
+function qualityRows(
+  quality: ScanQuality,
+  regions: readonly Region[],
+  of: (measure: string, region: Region, value: number, unit: string) => void,
+  whole: (measure: string, atlas: string, side: string, value: number, unit: string) => void,
+) {
+  const contrast = measuredValue(quality.contrast);
+  for (const [side, mean] of Object.entries(contrast?.hemispheres ?? {})) {
+    whole('w-g.pct Mean', 'desikan', side, +mean.toFixed(4), '%');
+  }
+  for (const region of contrast ? regions : []) {
+    const row = contrast!.regions[region.id];
+    if (!row) continue;
+    of('w-g.pct Mean', region, +row[0].toFixed(4), '%');
+    of('w-g.pct StdDev', region, +row[1].toFixed(4), '%');
+  }
+  for (const [side, cnr] of Object.entries(measuredValue(quality.cnr) ?? {})) {
+    whole('mri_cnr gray/white CNR', '', side, +cnr.gray_white.toFixed(6), 'ratio');
+    whole('mri_cnr gray/csf CNR', '', side, +cnr.gray_csf.toFixed(6), 'ratio');
+  }
+  const snr = measuredValue(quality.wm_snr);
+  if (snr) whole('wm-anat-snr SNR', '', '', +snr.snr.toFixed(4), 'ratio');
+  for (const [side, euler] of Object.entries(measuredValue(quality.euler) ?? {})) {
+    whole('orig.nofix Euler number', '', side, euler, '');
+  }
+  for (const [side, defects] of Object.entries(measuredValue(quality.defects) ?? {})) {
+    whole('orig.nofix defects', '', side, defects, 'count');
+  }
 }

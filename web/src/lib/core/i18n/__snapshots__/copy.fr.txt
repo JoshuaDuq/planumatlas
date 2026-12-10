@@ -3557,7 +3557,43 @@
   "atlas": "Atlas",
   "testScansColumn": "IRM de test",
   "fastsurfer": "FastSurfer",
-  "outsideTested": "Le recalage du cortex sort de l’intervalle des IRM de test. La concordance sur votre IRM peut être plus faible."
+  "outsideTested": "Le recalage du cortex sort de l’intervalle des IRM de test. La concordance sur votre IRM peut être plus faible.",
+  "quality": "Mesures de qualité",
+  "qualityNames": {
+   "contrast": "Contraste gris–blanc",
+   "grayWhite": "RCB gris/blanc",
+   "grayCsf": "RCB gris/LCS",
+   "euler": "Nombre d’Euler",
+   "defects": "Défauts topologiques",
+   "snr": "RSB de la substance blanche"
+  },
+  "qualityNote": [
+   "[true,false] → \"Selon les définitions de FreeSurfer 8.2, lues ou calculées à partir des fichiers du dossier.\"",
+   "[false,true] → \"Selon les définitions de FreeSurfer 8.2, calculées sur les intensités de votre IRM et les surfaces de TopoFit. Le CSV donne le contraste de chaque région de Desikan-Killiany.\""
+  ],
+  "qualityAbsentNames": {
+   "contrast": "contraste gris–blanc",
+   "cnr": "rapports contraste sur bruit",
+   "wm_snr": "RSB de la substance blanche",
+   "euler": "nombre d’Euler",
+   "defects": "défauts topologiques"
+  },
+  "qualityAbsentAs": [
+   "[[\"a\",\"b\"],\"\"] → \"A et b<NNBSP>: \"",
+   "[[\"one\"],\"Alpha\"] → \"One<NNBSP>: Alpha\"",
+   "[[],\"\"] → \"<NNBSP>: \"",
+   "[[\"a\",\"b\"],\"Alpha\"] → \"A et b<NNBSP>: Alpha\"",
+   "[[\"one\"],\"\"] → \"One<NNBSP>: \""
+  ],
+  "qualityAbsent": {
+   "meshed": "le cortex a été maillé à partir des étiquettes, si bien qu’il n’y a pas de surfaces blanche et piale où mesurer.",
+   "template": "TopoFit déforme un gabarit dont la topologie est fixe, si bien que ses surfaces n’ont pas de défauts à corriger.",
+   "scan": "non indiqués pour une IRM traitée dans ce navigateur. Sur deux des trois têtes de test, ils s’écartaient de ceux de FreeSurfer de plus de 20<NNBSP>%."
+  },
+  "qualityMissing": [
+   "[\"Alpha\"] → \"le dossier n’a pas de fichier Alpha.\"",
+   "[\"\"] → \"le dossier n’a pas de fichier .\""
+  ]
  },
  "scan": {
   "open": "Ouvrir votre IRM…",
