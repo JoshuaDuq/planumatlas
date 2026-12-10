@@ -196,12 +196,15 @@ export type ScanCompanions = Pick<
 /**
  * Every file of the reader's anatomy: their scan resampled onto the labels' grid, meshed and described.
  * Where this browser has WebGPU its cortex is fitted by TopoFit, and where the registration tools are
- * served it carries fsaverage's atlases. Both are FreeSurfer's and run only under the reader's
- * `licence`. A fit that fails on this device is reported (`onFitFailed`, the statistics' `cortex`)
- * and the cortex is meshed from the labels, as it is without WebGPU or without a licence.
- * A scan that is registered is built twice: `onOpen` takes its files without fsaverage's atlases as
- * the registration begins, and the files returned carry them. Null where the registration failed on
- * this device: the files `onOpen` took stand.
+ * served and the scan `opens` it carries fsaverage's atlases. Both are FreeSurfer's and run only
+ * under the reader's `licence`. A fit that fails on this device is reported (`onFitFailed`, the
+ * statistics' `cortex`) and the cortex is meshed from the labels, as it is without WebGPU or without
+ * a licence.
+ * A scan that opens where this browser has WebGPU is built more than once: `onOpen` takes its first
+ * files, then `onLobules` them with CerebNet's lobules or why there are none, and the files returned
+ * carry fsaverage's atlases. Null where it is not registered, or the registration failed on this
+ * device: the files given before stand. A scan that does not open, a batch's (batch.ts), is built
+ * once and returned, without the registration or the lobules.
  */
 export async function buildScanFiles(
   file: string,
@@ -211,6 +214,7 @@ export async function buildScanFiles(
   { onProgress, onView, onFitFailed, onOpen, onLobules, onRegistrationFailed }: BuildListener,
   fits: boolean,
   licence: string | null,
+  opens: boolean,
 ): Promise<Map<string, ArrayBuffer> | null> {
   const started = performance.now();
   const seconds = (since: number) => (performance.now() - since) / 1000;
@@ -351,10 +355,10 @@ export async function buildScanFiles(
     return { level: lobuleLevel(lobules, BROWSER_LOBULES), seconds: seconds(since) };
   };
   const tools = import.meta.env.SCAN_TOOLS;
-  if (!fitted || !tools || licence === null) {
+  if (!fitted || !tools || licence === null || !opens) {
     onProgress({ stage: 'building', fraction: null });
     const write = await build();
-    if (!fits) return write();
+    if (!fits || !opens) return write();
     onOpen(await write());
     const lobules = await labelLobules();
     onLobules(typeof lobules === 'string' ? lobules : await write(lobules));

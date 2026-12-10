@@ -86,7 +86,8 @@ export interface Subject {
   archive?: boolean;
 }
 
-const pathOf = (file: File): string =>
+/** A file's path under the folder chosen or dropped, or its name where it was given alone. */
+export const pathOf = (file: File): string =>
   file.webkitRelativePath ||
   (file as File & { _webkitRelativePath?: string })._webkitRelativePath ||
   file.name;
@@ -100,8 +101,17 @@ const named = (root: string): string => root.split('/').at(-2) ?? '';
  * under a folder named as the archive, as a chosen folder's files are.
  */
 export async function unpacked(files: File[]): Promise<File[]> {
+  const zip = (file: File) => /\.zip$/i.test(file.name);
+  if (files.length > 1) {
+    // A ZIP file chosen or dropped beside other files is refused; one within a chosen folder is
+    // not read, as other files the folder holds are not.
+    if (files.some((file) => zip(file) && !pathOf(file).includes('/'))) {
+      throw new ScanError('archiveAlone');
+    }
+    return files;
+  }
   const [only] = files;
-  if (files.length !== 1 || !/\.zip$/i.test(only!.name)) return files;
+  if (!zip(only!)) return files;
   const entries = await unzip(new Uint8Array(await only!.arrayBuffer()));
   return entries.map(({ name, bytes }) => {
     const file = new File([bytes as BlobPart], name.split('/').at(-1)!);
@@ -121,7 +131,7 @@ function archiveRoot(paths: readonly string[]): string | null {
     .map((path) => path.slice(0, -EXPORT_STATISTICS.length))
     .filter((root) => paths.includes(root + EXPORT_README));
   if (!roots.length) return null;
-  if (roots.length > 1) throw new ScanError('subjects');
+  if (roots.length > 1) throw new ScanError('archiveAlone');
   const root = roots[0]!;
   if (!paths.includes(root + PROVENANCE_FILE)) throw new ScanError('archiveOld');
   if (!paths.includes(root + MARK)) throw new ScanError('archiveLabels');
@@ -129,11 +139,12 @@ function archiveRoot(paths: readonly string[]): string | null {
 }
 
 /**
- * The FreeSurfer subject among `files`, the folder that holds `surf/lh.white`, or an archive Planum
- * saved; null where none is. An average subject beside others is left out. A folder of several
- * subjects is refused (`subjects`): one is opened at a time.
+ * The FreeSurfer subjects among `files`, each the folder that holds `surf/lh.white`, as a
+ * SUBJECTS_DIR holds them; none where no folder does. Average subjects beside others are left out.
+ * An archive Planum saved is found first, and is the one subject: beside another subject, or
+ * another archive, it is refused (`archiveAlone`).
  */
-export function subjectFolder(files: readonly File[]): Subject | null {
+export function subjectFolders(files: readonly File[]): Subject[] {
   const paths = files.map(pathOf);
   const archive = archiveRoot(paths);
   const take = (root: string) =>
@@ -142,16 +153,16 @@ export function subjectFolder(files: readonly File[]): Subject | null {
         paths[n]!.startsWith(root) ? [[paths[n]!.slice(root.length), file] as const] : [],
       ),
     );
-  if (archive !== null) return { name: named(archive), files: take(archive), archive: true };
   const all = paths
     .filter((path) => path === MARK || path.endsWith(`/${MARK}`))
     .map((path) => path.slice(0, -MARK.length));
-  if (!all.length) return null;
   const own = all.filter((root) => !AVERAGE.test(named(root)));
   const roots = own.length ? own : all;
-  if (roots.length > 1) throw new ScanError('subjects');
-  const root = roots[0]!;
-  return { name: named(root), files: take(root) };
+  if (archive !== null) {
+    if (roots.some((root) => root !== archive)) throw new ScanError('archiveAlone');
+    return [{ name: named(archive), files: take(archive), archive: true }];
+  }
+  return roots.map((root) => ({ name: named(root), files: take(root) }));
 }
 
 type HemisphereBuffers = Record<'white' | 'pial' | 'thickness', ArrayBuffer> &

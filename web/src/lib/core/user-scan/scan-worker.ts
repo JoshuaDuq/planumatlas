@@ -24,6 +24,11 @@ export interface ReadJob {
   licence: string | null;
   /** The Web Lock the worker holds while it lives (open.ts `scanWorker`). */
   lock: string;
+  /**
+   * The scan opens: it is registered to fsaverage where the tools are served, then its cerebellar
+   * lobules are labelled. A batch (batch.ts) only measures it.
+   */
+  opens: boolean;
 }
 
 /** Build the anatomy from mindsnap's labels and the scan kept. */
@@ -80,7 +85,7 @@ interface WorkerScope {
 }
 
 const scope = globalThis as unknown as WorkerScope;
-let read: { file: string; scan: NiftiImage; fits: boolean; licence: string | null } | null = null;
+let read: (Omit<ReadJob, 'kind' | 'scan'> & { scan: NiftiImage; fits: boolean }) | null = null;
 
 let living: Promise<void> | null = null;
 /** Holds `lock` until the worker ends, however it ends, so the page waiting on it learns of the end. */
@@ -101,7 +106,7 @@ scope.onmessage = async ({ data: job }) => {
     if (job.kind === 'read') {
       const scan = await readScan(job.scan);
       const fits = await hasWebGpu();
-      read = { file: job.file, scan, fits, licence: job.licence };
+      read = { ...job, scan, fits };
       scope.postMessage({ kind: 'read', input: scanInput(job.file, scan), fits }, []);
       showView({ kind: 'scan', t1: scanPlanes(scan) });
       // The fit's runtime and weights come down while the scan is segmented, on its own worker.
@@ -110,8 +115,9 @@ scope.onmessage = async ({ data: job }) => {
           .then(({ loadTopoFit }) => loadTopoFit())
           .catch(() => {});
       }
-      // So do CerebNet's, which need no licence; the lobules fetch them again if this fails.
-      if (fits) {
+      // So do CerebNet's, which need no licence, for a scan that opens; the lobules fetch them again
+      // if this fails.
+      if (fits && job.opens) {
         void import('./cerebnet/lobules.ts')
           .then(({ loadCerebNet }) => loadCerebNet())
           .catch(() => {});
@@ -163,6 +169,7 @@ scope.onmessage = async ({ data: job }) => {
       },
       read.fits,
       read.licence,
+      read.opens,
     );
     scope.postMessage(
       { kind: 'build', files: files && [...files] },

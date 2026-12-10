@@ -48,7 +48,7 @@ import {
   readSubjectFiles,
   subjectBuffers,
   subjectCodes,
-  subjectFolder,
+  subjectFolders,
   unpacked,
   type SubjectBuffers,
 } from './subject.ts';
@@ -74,6 +74,13 @@ const CENTRE = [3, -4, 5];
 const HEMISPHERES = Object.keys(SIDE) as Hemisphere[];
 /** The folder's sulcal depth at a vertex of height z on the unit sphere, 1 mm lower on the right. */
 const sulcAt = (hemi: Hemisphere, z: number) => 6 * z - (hemi === 'rh' ? 1 : 0);
+
+/** The one subject among `files`, or none. */
+function subjectFolder(files: File[]) {
+  const subjects = subjectFolders(files);
+  expect(subjects.length).toBeLessThan(2);
+  return subjects[0] ?? null;
+}
 
 /** A file as a chosen folder gives it: its path from the folder's parent. */
 function placed(path: string, bytes: BlobPart = ''): File {
@@ -226,11 +233,17 @@ describe('a FreeSurfer subject among the files of a folder', () => {
     ).toBeNull();
   });
 
-  it('refuses a folder of several subjects', () => {
-    const several = [placed('subjects/bert/surf/lh.white'), placed('subjects/ernie/surf/lh.white')];
-    expect(() => subjectFolder(several)).toThrow(
-      expect.objectContaining({ name: 'ScanError', code: 'subjects' }),
-    );
+  it('are each folder of a SUBJECTS_DIR that holds surf/lh.white, each with its own files', () => {
+    const several = [
+      placed('subjects/bert/surf/lh.white'),
+      placed('subjects/ernie/mri/orig.mgz'),
+      placed('subjects/ernie/surf/lh.white'),
+      placed('subjects/bert/mri/orig.mgz'),
+    ];
+    expect(subjectFolders(several).map(({ name, files }) => [name, [...files.values()]])).toEqual([
+      ['bert', [several[0], several[3]]],
+      ['ernie', [several[1], several[2]]],
+    ]);
   });
 
   it('leaves fsaverage out where the folder holds one subject beside it', () => {
@@ -246,9 +259,11 @@ describe('a FreeSurfer subject among the files of a folder', () => {
     expect([...subject.files.keys()]).toEqual(['surf/lh.white', 'mri/orig.mgz']);
     // fsaverage alone is a subject's folder like another, and two subjects beside it are still two.
     expect(subjectFolder([placed('fsaverage/surf/lh.white')])!.name).toBe('fsaverage');
-    expect(() => subjectFolder([...beside, placed('freesurfer/sub-02/surf/lh.white')])).toThrow(
-      expect.objectContaining({ code: 'subjects' }),
-    );
+    expect(
+      subjectFolders([...beside, placed('freesurfer/sub-02/surf/lh.white')]).map(
+        ({ name }) => name,
+      ),
+    ).toEqual(['sub-01', 'sub-02']);
   });
 
   it('is an archive Planum saved, as a ZIP file or its folder, unless it cannot be opened again', async () => {
@@ -275,9 +290,19 @@ describe('a FreeSurfer subject among the files of a folder', () => {
       name: 'bert',
       files: expect.any(Map) as unknown,
     });
+    // An archive is opened alone: beside another, or beside a subject of a SUBJECTS_DIR.
     expect(() =>
-      subjectFolder([...folder, ...folder.map((file) => placed(`copy/${pathOf(file)}`))]),
-    ).toThrow(expect.objectContaining({ code: 'subjects' }));
+      subjectFolders([...folder, ...folder.map((file) => placed(`copy/${pathOf(file)}`))]),
+    ).toThrow(expect.objectContaining({ code: 'archiveAlone' }));
+    const beside = (path: string) =>
+      folder.map((file) => placed(`subjects/${pathOf(file)}`)).concat(placed(path));
+    expect(() => subjectFolders(beside('subjects/bert/surf/lh.white'))).toThrow(
+      expect.objectContaining({ code: 'archiveAlone' }),
+    );
+    // fsaverage beside it is left out, as beside a subject.
+    expect(subjectFolders(beside('subjects/fsaverage/surf/lh.white'))).toEqual([
+      expect.objectContaining({ name: 'sub-01_T1w-planum', archive: true }),
+    ]);
     // A ZIP archive's entries under a folder named as the file; other files as they are.
     const bytes = await zip(
       [EXPORT_README, PROVENANCE_FILE, 'surf/lh.white', EXPORT_STATISTICS].map((path) => ({
@@ -294,8 +319,15 @@ describe('a FreeSurfer subject among the files of a folder', () => {
     );
     expect(await files[2]!.text()).toBe('surf/lh.white');
     expect(subjectFolder(files)).toMatchObject({ name: 'sub-01_T1w-planum', archive: true });
-    for (const given of [folder, [new File([bytes as BlobPart], 'saved.zip'), folder[0]!]])
-      expect(await unpacked(given)).toBe(given);
+    // Files that hold no lone ZIP file are as given: a ZIP file within a chosen folder is not read.
+    const within = [placed('subjects/saved.zip'), placed('subjects/bert/surf/lh.white')];
+    for (const given of [folder, within]) expect(await unpacked(given)).toBe(given);
+    // A ZIP file given beside other files is refused, whichever they are.
+    for (const other of [folder[0]!, new File([], 'T1w.nii.gz'), new File([], 'other.zip')]) {
+      await expect(unpacked([new File([bytes as BlobPart], 'saved.zip'), other])).rejects.toThrow(
+        expect.objectContaining({ code: 'archiveAlone' }),
+      );
+    }
   });
 
   it('reads each file the anatomy is made from, and names the first one missing', async () => {

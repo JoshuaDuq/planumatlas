@@ -55,7 +55,10 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   **Add** › **Overlay** and **Coordinate** read a map or a coordinate in the scan’s own space,
   scanner millimetres, with no registration. On a FreeSurfer 8.2 subject folder, both also take
   MNI152NLin2009cAsym, placed by the SynthMorph registration `recon-all` left in the folder, which
-  Planum reads and does not run. The file
+  Planum reads and does not run. Several volumes chosen or dropped together, a BIDS
+  dataset’s T1-weighted scans or a FreeSurfer `SUBJECTS_DIR` are measured one at a time into one table,
+  without the registration or the cerebellar lobules; a scan that fails is listed with its reason and
+  **Download CSV** saves the table. The file
   is not uploaded, and links do not carry it. The scan is gone when the page reloads unless
   **Subject** › **Keep in this browser** saves its built anatomy there. A kept scan that this Planum
   cannot open, or whose files the browser cleared, is removed with a notice that names it. A research method, not for

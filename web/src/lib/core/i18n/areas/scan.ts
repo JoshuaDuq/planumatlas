@@ -116,8 +116,9 @@ export const en = {
     dicomNone: 'No DICOM image was found, and this is not a NIfTI or FreeSurfer volume.',
     dicom: 'dcm2niix could not convert these DICOM files.',
     dicomVolumes: 'This series converts to several volumes. Open one T1-weighted 3-D series.',
+    // A BIDS dataset (core/user-scan/batch.ts).
+    bids: 'This BIDS dataset holds no T1-weighted scan (anat/sub-…_T1w.nii.gz).',
     // A FreeSurfer subject folder (core/user-scan/subject.ts).
-    subjects: 'This folder holds several FreeSurfer subjects. Choose the folder of one.',
     subjectFile: (file: string) =>
       `This FreeSurfer subject has no ${file}. recon-all writes it before it ends.`,
     subjectGrid:
@@ -138,6 +139,8 @@ export const en = {
       'This archive holds no surfaces: the cortex was meshed from the labels. Open the T1 scan with WebGPU and a FreeSurfer licence to fit them.',
     archiveFile: (file: string) =>
       `This archive has no ${file}. Planum writes it into every archive it opens again.`,
+    archiveAlone:
+      'An archive is opened alone. Choose its ZIP file or its folder without other scans, subjects or archives.',
     worker:
       'The browser stopped the worker processing the scan. Open the scan again, or in another browser.',
     // A scan kept in this browser (state/kept-scan.ts), by the name of its file.
@@ -153,13 +156,16 @@ export const en = {
   dialog: {
     title: 'Open your scan',
     working: 'Processing your scan',
+    // Several scans measured into one table (ScanBatch.svelte), then once the queue has ended.
+    measuring: 'Measuring your scans',
+    measured: 'Measurements of your scans',
     lead: 'Planum segments a T1-weighted MRI in this browser and opens it as the subject.',
     drop: 'Drop a file or a folder here, or',
     dropping: 'Drop the file or folder to open it',
     choose: 'Choose a file…',
     chooseFolder: 'Choose a folder…',
     accepts:
-      'One T1-weighted 3-D volume: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) or a DICOM series; or a FreeSurfer subject folder, or an archive Planum saved (.zip)',
+      'One T1-weighted 3-D volume: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) or a DICOM series; or a FreeSurfer subject folder, or an archive Planum saved (.zip). Several volumes, a BIDS dataset or a SUBJECTS_DIR are measured into one table.',
     // DICOM files: dcm2niix lists their series, the reader chooses one, and it is converted.
     dicom: {
       files: (files: number) => count(files, 'file', 'en'),
@@ -427,7 +433,7 @@ export const fr: typeof en = {
     dicom: 'dcm2niix n’a pas pu convertir ces fichiers DICOM.',
     dicomVolumes:
       'Cette série se convertit en plusieurs volumes. Ouvrez une seule série 3D pondérée en T1.',
-    subjects: 'Ce dossier contient plusieurs sujets FreeSurfer. Choisissez le dossier d’un seul.',
+    bids: 'Ce jeu de données BIDS ne contient aucune IRM pondérée en T1 (anat/sub-…_T1w.nii.gz).',
     subjectFile: (file: string) =>
       `Ce sujet FreeSurfer n’a pas de ${file}. recon-all l’écrit avant de se terminer.`,
     subjectGrid:
@@ -447,6 +453,8 @@ export const fr: typeof en = {
       'Cette archive ne contient pas de surfaces : le cortex a été maillé à partir des étiquettes. Ouvrez l’IRM T1 avec WebGPU et une licence FreeSurfer pour les ajuster.',
     archiveFile: (file: string) =>
       `Cette archive n’a pas de ${file}. Planum l’écrit dans toute archive qu’il rouvre.`,
+    archiveAlone:
+      'Une archive s’ouvre seule. Choisissez son fichier ZIP ou son dossier sans autre IRM, sujet ni archive.',
     worker:
       'Le navigateur a arrêté le processus qui traitait l’IRM. Rouvrez l’IRM, ou dans un autre navigateur.',
     keptOld: (name: string) =>
@@ -460,13 +468,15 @@ export const fr: typeof en = {
   dialog: {
     title: 'Ouvrir votre IRM',
     working: 'Traitement de votre IRM',
+    measuring: 'Mesure de vos IRM',
+    measured: 'Mesures de vos IRM',
     lead: 'Planum segmente une IRM pondérée en T1 dans ce navigateur et l’ouvre comme sujet.',
     drop: 'Déposez un fichier ou un dossier ici, ou',
     dropping: 'Déposez le fichier ou le dossier pour l’ouvrir',
     choose: 'Choisir un fichier…',
     chooseFolder: 'Choisir un dossier…',
     accepts:
-      'Un volume 3D pondéré en T1 : NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) ou une série DICOM ; ou un dossier de sujet FreeSurfer, ou une archive enregistrée par Planum (.zip)',
+      'Un volume 3D pondéré en T1 : NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) ou une série DICOM ; ou un dossier de sujet FreeSurfer, ou une archive enregistrée par Planum (.zip). Plusieurs volumes, un jeu de données BIDS ou un SUBJECTS_DIR sont mesurés en un seul tableau.',
     dicom: {
       files: (files: number) => count(files, 'file', 'fr'),
       listing: (files: number) => `Lecture de ${count(files, 'file', 'fr')}…`,
