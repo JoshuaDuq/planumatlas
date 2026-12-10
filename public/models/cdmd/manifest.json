@@ -105308,7 +105308,7 @@
         ],
         "procedure": "scripts/segment_cerebellum.py: FastSurfer run_fastsurfer.sh --seg_only --no_hypothal --no_cc --no_biasfield --device cpu --threads 4 on orig.mgz; mri/cerebellum.CerebNet.nii.gz rewritten with orig.mgz's header, labels unchanged",
         "citation": "https://doi.org/10.1016/j.neuroimage.2022.119703",
-        "license": "FastSurfer and its CerebNet models are Apache-2.0."
+        "license": "FastSurfer is Apache-2.0; its CerebNet checkpoints v1.0.0 (doi:10.5281/zenodo.10390742) are CC BY 4.0."
       },
       {
         "path": "data/nextbrain-cdmd/nextbrain-cdmd.mgz",
