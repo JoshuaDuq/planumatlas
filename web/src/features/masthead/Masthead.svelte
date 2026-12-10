@@ -360,12 +360,21 @@
     /* One compact instrument bar; task navigation belongs to the panel below. */
     #masthead {
       --masthead-gap: var(--panel-inset);
+      /* Align with the rail while there is room. At large text sizes the chooser can use
+         the space beside the wordmark, leaving room for the six actions at the end. */
+      --masthead-rail-width: clamp(
+        6.5rem,
+        100vw - 6 * var(--control-height) - 10rem,
+        var(--rail-width)
+      );
       /* The last icon's glyph, not its ground, ends on the stage gutter, over the stage's own right-hand chrome. */
       --masthead-end: calc(var(--stage-gutter) - (var(--control-height) - 16px) / 2);
       position: relative;
       grid-column: 1 / -1;
       display: grid;
-      grid-template-columns: calc(var(--rail-width) - 2 * var(--panel-inset)) minmax(0, 1fr) auto;
+      grid-template-columns:
+        calc(var(--masthead-rail-width) - 2 * var(--panel-inset)) minmax(0, 1fr)
+        auto;
       grid-template-rows: minmax(0, 1fr);
       align-items: center;
       column-gap: var(--masthead-gap);

@@ -239,6 +239,7 @@
     ['detail', 'colour'],
     ['detail', 'subject'],
     ['detail', 'colour', 'subject'],
+    ['detail', 'colour', 'subject', 'atlas-caption'],
   ] as const;
   function fit() {
     if (!summaryNode) return;
@@ -584,7 +585,8 @@
     }
     .data-summary:global([data-short~='detail'] [data-part='detail']),
     .data-summary:global([data-short~='colour'] [data-part='colour']),
-    .data-summary:global([data-short~='subject'] [data-part='subject']) {
+    .data-summary:global([data-short~='subject'] [data-part='subject']),
+    .data-summary:global([data-short~='atlas-caption'] [data-part='atlas'] .data-summary-caption) {
       display: none;
     }
 
@@ -685,7 +687,10 @@
         right: auto;
         left: min(
           calc(var(--stage-gutter) - 1px - var(--space-2)),
-          calc(100vw - var(--rail-width) - var(--data-width) - var(--space-3))
+          calc(
+            100vw - var(--masthead-rail-width, var(--rail-width)) - var(--data-width) -
+              var(--space-3)
+          )
         );
         transform-origin: top left;
       }
