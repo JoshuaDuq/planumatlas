@@ -411,6 +411,15 @@
       padding-block: var(--space-2);
       scroll-margin-block-start: calc(var(--lh-caption) + var(--space-6));
     }
+    /* A short side sheet has room for a two-line result once its heading scrolls away. */
+    @media (max-height: 22.5em) and (orientation: landscape) {
+      .group-heading {
+        position: static;
+      }
+      .rows :global(.row) {
+        scroll-margin-block-start: 0;
+      }
+    }
     .rows :global(.row[data-selected='true']) {
       background: var(--accent-wash);
       color: var(--accent);
