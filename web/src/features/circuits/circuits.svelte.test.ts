@@ -338,6 +338,21 @@ describe('the list', () => {
 });
 
 describe('opening a lesson', () => {
+  test('the focused route heading scrolls into a short detail panel', async () => {
+    mount();
+    const detail = document.querySelector<HTMLElement>('.detail')!;
+    detail.style.cssText = 'height: 96px; overflow-y: auto';
+    const header = document.createElement('div');
+    header.style.height = '110px';
+    detail.prepend(header);
+
+    await openRoute('vision');
+    const heading = title().getBoundingClientRect();
+    const panel = detail.getBoundingClientRect();
+    expect(heading.top).toBeGreaterThanOrEqual(panel.top);
+    expect(heading.bottom).toBeLessThanOrEqual(panel.bottom);
+  });
+
   test('marks the circuit open, shows its first landmark and puts the title in focus', async () => {
     mount();
     expect(currentItem()).toBeNull();

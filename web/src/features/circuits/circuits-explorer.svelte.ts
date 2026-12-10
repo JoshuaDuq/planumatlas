@@ -100,7 +100,7 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
         stepper?.querySelector<HTMLElement>('[data-step-direction]:not([hidden])'));
     const target = control || profile.querySelector<HTMLElement>('[data-circuit-title]');
     if (!target) throw new Error('The lesson profile has no title to focus.');
-    target.focus({ preventScroll: true });
+    target.focus();
   }
 
   /**
