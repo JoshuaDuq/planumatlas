@@ -93,9 +93,7 @@
   $effect(() => {
     const box = explorer.querySelector<HTMLElement>('.search-box')!;
     const measure = () => {
-      // Its sticky offset above, and as much ground below while searching.
-      const top = parseFloat(getComputedStyle(box).top);
-      explorer.style.setProperty('--field-clearance', `${box.offsetHeight + 2 * top}px`);
+      explorer.style.setProperty('--field-height', `${box.offsetHeight}px`);
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -194,7 +192,7 @@
       overflow-y: auto;
       overscroll-behavior: contain;
       scrollbar-gutter: stable;
-      scroll-padding-block-start: var(--field-clearance, 0px);
+      scroll-padding-block-start: calc(var(--field-height, 0px) + 2 * var(--space-3));
     }
     /*
      * The field is the head of the panel (layout.css:120-132): on the inset, with a ground behind it
