@@ -159,6 +159,23 @@
     }
   }
 
+  function keepFocusOnResize(event: FocusEvent & { currentTarget: HTMLDivElement }) {
+    const item = event.target;
+    if (
+      !open ||
+      event.relatedTarget ||
+      !(item instanceof HTMLElement) ||
+      !item.matches('.phone-only') ||
+      item.checkVisibility()
+    )
+      return;
+    const commands = [...event.currentTarget.querySelectorAll<HTMLElement>('.menu-item')];
+    const next = commands
+      .slice(commands.indexOf(item) + 1)
+      .find((command) => command.checkVisibility() && !command.matches(':disabled'));
+    (next ?? moreButton)?.focus();
+  }
+
   // Close, then act once focus is back on ⋯: the dialog a command opens takes ⋯ as its invoker.
   async function command(
     close: () => void,
@@ -190,7 +207,12 @@
   {/snippet}
   {#snippet children({ close })}
     <!-- Presses bubble up from the radios; the panel itself is not interactive. -->
-    <div role="presentation" class="menu" onclick={(event) => onclick(event, close)}>
+    <div
+      role="presentation"
+      class="menu"
+      onclick={(event) => onclick(event, close)}
+      onfocusout={keepFocusOnResize}
+    >
       <div class="menu-row">
         <span id={labelId('lang')} class="menu-label">{copy.languageSwitch}</span>
         <div

@@ -579,6 +579,17 @@ describe('Masthead', () => {
     },
   );
 
+  test('a phone command hidden on resize hands focus to the next available Settings command', async () => {
+    await page.viewport(390, 844);
+    await render(Fixture, { ready: false });
+    await open();
+    (page.getByRole('link', { name: 'Contact' }).element() as HTMLElement).focus();
+    await page.viewport(1280, 800);
+    const shortcuts = page.getByRole('button', { name: /Keyboard shortcuts/ });
+    await expect.poll(() => document.activeElement).toBe(shortcuts.element());
+    expect(panelOpen()).toBe(true);
+  });
+
   test('Contact offers the maintainer’s address to copy and to write to', async () => {
     await render(Fixture);
     const contact = el(button('Contact'));
