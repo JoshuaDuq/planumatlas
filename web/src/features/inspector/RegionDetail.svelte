@@ -22,7 +22,7 @@
   I1 mounts it inside the panel landmark, which carries `data-own-keys` (decision 7).
 -->
 <script lang="ts">
-  import type { Snippet } from 'svelte';
+  import { tick, type Snippet } from 'svelte';
   import type {
     ArterialTerritories,
     CerebellarFunctions,
@@ -274,6 +274,13 @@
   const copy = $derived(t(lang, 'inspector'));
   // Isolate and Hide wait behind More; once shown they stay for the next regions, and Restore always shows.
   let moreOpen = $state(false);
+  let moreRow = $state<HTMLDivElement>();
+  async function toggleMore() {
+    moreOpen = !moreOpen;
+    if (!moreOpen) return;
+    await tick();
+    moreRow?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
   // The research data is one closed row; a section inside that opens itself (a linked stroke case, the
   // reader's map) opens it.
   let researchOpen = $state(false);
@@ -395,11 +402,11 @@
         aria-controls={isolated
           ? `${uid}-hide-command${highlight ? ` ${uid}-highlight-command` : ''}`
           : `${uid}-more`}
-        onclick={() => (moreOpen = !moreOpen)}
+        onclick={toggleMore}
       >
         {copy.moreActions}<span class="more-chevron" aria-hidden="true"></span>
       </button>
-      <div id="{uid}-more" class="more-row" hidden={!moreOpen && !isolated}>
+      <div bind:this={moreRow} id="{uid}-more" class="more-row" hidden={!moreOpen && !isolated}>
         <button
           type="button"
           data-active={isolated}
