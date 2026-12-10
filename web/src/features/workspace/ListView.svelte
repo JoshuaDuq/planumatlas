@@ -121,7 +121,8 @@
     if (mode === 'anatomy') return current.query.trim();
     if (mode === 'functions') return current.functionQuery.trim();
     if (mode === 'deficits') return current.clinicalQuery.trim();
-    return mode === 'circuits' ? (circuitList?.searchQuery() ?? '') : '';
+    if (mode === 'circuits') return circuitList?.searchQuery() ?? '';
+    return tracts?.searchQuery() ?? '';
   }
 
   /** The `/` key: the search of the list in front. */

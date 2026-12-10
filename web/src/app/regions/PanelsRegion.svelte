@@ -319,7 +319,11 @@
 -->
 {#if app && world && panels}
   {@const current = world.view.current}
-  {@const label = searchLabel(current.explorer, lang)}
+  {@const query = lists?.searchQuery(current.explorer)}
+  {@const label =
+    current.explorer === 'diffusion' && query
+      ? t(lang, 'diffusion').search
+      : searchLabel(current.explorer, lang)}
   <Sheet
     bind:this={sheet}
     {lang}
@@ -335,7 +339,7 @@
     search={label
       ? {
           label,
-          query: lists?.searchQuery(current.explorer),
+          query,
           onopen: () => openSearch(current.explorer),
         }
       : null}

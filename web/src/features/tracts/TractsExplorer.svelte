@@ -125,6 +125,7 @@
   });
   let revealQuery = false;
   let query = $state('');
+  export const searchQuery = () => query.trim();
   let busy = $state(false);
   let failure = $state<{ error: unknown } | null>(null);
   let failedLoad = $state<(() => Promise<unknown>) | null>(null);

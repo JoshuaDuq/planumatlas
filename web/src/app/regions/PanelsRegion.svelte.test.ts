@@ -925,6 +925,22 @@ describe('the phone sheet', () => {
     );
   });
 
+  test('a collapsed tract search shows its filter and reopens it for editing', async () => {
+    await boot();
+    await userEvent.click(page.getByRole('tab', { name: 'Tracts' }));
+    const field = page.getByRole('searchbox', { name: t('en', 'diffusion').search });
+    await field.fill('cingulum');
+    app.ports.lowerSheet();
+    const resume = page.getByRole('button', { name: `${t('en', 'diffusion').search} (cingulum)` });
+    await expect.element(resume).toBeVisible();
+    await userEvent.click(resume);
+    expect(document.activeElement).toBe(field.element());
+    expect(sheet().dataset.detent).toBe('full');
+    await field.fill('');
+    app.ports.lowerSheet();
+    expect(document.querySelector('.sheet-search')).toBeNull();
+  });
+
   test('a held view is reframed where the sheet comes to rest', async () => {
     await boot();
     expect(app.world!.engine.camera.viewHeld).toBe(true);
