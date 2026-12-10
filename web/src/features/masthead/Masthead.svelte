@@ -368,7 +368,10 @@
         var(--rail-width)
       );
       /* The last icon's glyph, not its ground, ends on the stage gutter, over the stage's own right-hand chrome. */
-      --masthead-end: calc(var(--stage-gutter) - (var(--control-height) - 16px) / 2);
+      --masthead-end: max(
+        var(--space-1),
+        calc(var(--stage-gutter) - (var(--control-height) - max(16px, 1rem)) / 2)
+      );
       position: relative;
       grid-column: 1 / -1;
       display: grid;
