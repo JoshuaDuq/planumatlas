@@ -310,8 +310,11 @@
       }
     }
 
-    /* Give a focused circuit and its description the full panel height on short side sheets. */
-    @media (max-height: 22.5em) and (orientation: landscape) {
+    :global(#navigator):has(> .circuits:not([hidden])) {
+      container: circuit-list / size;
+    }
+    /* Share the panel with search when pinning the field would leave barely one result line. */
+    @container circuit-list (max-height: 12rem) {
       .circuits {
         overflow-y: auto;
         overscroll-behavior: contain;

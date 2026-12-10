@@ -93,7 +93,7 @@
     query = value;
     if (scroller) {
       scroller.scrollTop = 0;
-      // On short side sheets the surrounding mode scrolls the search and results together.
+      // In short panels the surrounding mode scrolls the search and results together.
       scroller.parentElement?.scrollTo({ top: 0 });
     }
   }
