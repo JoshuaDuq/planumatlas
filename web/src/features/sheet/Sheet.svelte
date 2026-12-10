@@ -693,7 +693,7 @@
         position: relative;
         flex: none;
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 44px;
+        grid-template-columns: minmax(0, 1fr) auto;
         grid-template-rows: var(--handle-row) auto;
       }
       .sheet-grip-row[data-selection='true'] {
