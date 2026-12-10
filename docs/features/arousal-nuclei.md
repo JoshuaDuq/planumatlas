@@ -13,8 +13,8 @@ The Harvard Ascending Arousal Network Atlas 2.0 traces ten brainstem nuclei that
 
 | Input | Content | Version or pin | Licence |
 | :--- | :--- | :--- | :--- |
-| Harvard Ascending Arousal Network Atlas 2.0 (Edlow and Kinney 2023) | Ten nuclei, traced by hand in FSL's MNI152 at 1 mm from histology and ex-vivo MRI of other brains | Dryad [doi:10.5061/dryad.zw3r228d2](https://doi.org/10.5061/dryad.zw3r228d2), version 245119 (2023-07-18); each file used by SHA-256 in `config/arousal-nuclei.yaml` | CC0 1.0 |
-| FSL's MNI152 (MNI152NLin6Asym), T1-weighted image and brain mask | The template the masks are drawn in; the moving image of the registration | TemplateFlow, by SHA-256, as `config/striatal-networks.yaml` pins it | |
+| Harvard Ascending Arousal Network Atlas 2.0 (Edlow and Kinney 2023) | Ten nuclei, traced by hand in "MNI152_1mm" space, as the release names it, from histology and ex-vivo MRI of other brains | Dryad [doi:10.5061/dryad.zw3r228d2](https://doi.org/10.5061/dryad.zw3r228d2), version id 245119 in Dryad's interface (2023-07-18); each file used by SHA-256 in `config/arousal-nuclei.yaml` | CC0 1.0 |
+| FSL's MNI152 (MNI152NLin6Asym), T1-weighted image and brain mask | The template the masks are taken to be drawn in (the release names its space only as MNI152 at 1 mm); the moving image of the registration | TemplateFlow, by SHA-256, as `config/striatal-networks.yaml` pins it | |
 | CDMD reconstruction | `mri/brain.mgz` and `mri/aseg.mgz` for the registration and the checks; the full reconstruction for SegmentAAN | FreeSurfer 8.2; `data/sources.json` | CC0 subject |
 | NextBrain segmentation of CDMD | Three nuclei the placement check compares, on a 0.4 mm grid | `data/sources.json` | |
 
