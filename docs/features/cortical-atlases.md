@@ -1,12 +1,12 @@
 # Cortical atlases
 
-Five parcellations of the cortex are drawn on one brain's native pial surface, on solid ribbon wedges and on cut faces (Fig. 1): Destrieux, Desikan-Killiany, HCP-MMP1.0 (Human Connectome Project multimodal parcellation), Julich-Brain 3.1 and Schaefer 2018. Destrieux and Desikan-Killiany are the subject's own FreeSurfer annotations. The other three are group atlases carried from `fsaverage` to the subject by nearest vertex on registered spheres. Their boundaries are therefore projected estimates, not boundaries measured in this brain.
+Five parcellations of the cortex are drawn on one brain's native pial surface, on solid ribbon wedges and on cut faces (Fig. 1): Destrieux, Desikan-Killiany, HCP-MMP1.0 (Human Connectome Project multimodal parcellation), Julich-Brain 3.1 and Schaefer 2018. Destrieux and Desikan-Killiany are the subject's own FreeSurfer annotations. The other three are group atlases carried from `fsaverage` to the subject by nearest vertex on registered spheres. Their boundaries are therefore projected estimates, not boundaries measured in this brain. The published anatomy holds 148 Destrieux parcels, 68 Desikan-Killiany regions, 360 HCP-MMP areas, 278 Julich-Brain areas and 400 Schaefer parcels. Each projection kept every source label and was reproduced byte for byte at validation. Julich-Brain leaves 24% of the pial area unassigned.
 
 ```{figure} figures/cortical-atlases-1-light.webp
 :alt: Five views of the same left hemisphere from its lateral side, each coloured by a different cortical atlas: Destrieux gyri and sulci, Desikan-Killiany regions, HCP-MMP areas, Julich-Brain areas with large beige unmapped patches, and Schaefer parcels in seven network colours.
 :name: fig-cortical-atlases-1
 
-**One native pial surface carries all five atlases.** **a**, [Destrieux](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=learning&view=left&hemi=left&internal=0), 74 parcels per hemisphere. **b**, [Desikan-Killiany](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=desikan&detail=learning&view=left&hemi=left&internal=0), 34 regions. **c**, [HCP-MMP1.0](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=hcp-mmp&detail=learning&view=left&hemi=left&internal=0), 180 areas. **d**, [Julich-Brain 3.1](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=julich&detail=learning&view=left&hemi=left&internal=0), 139 areas. Beige is the unassigned gap-map cortex. **e**, [Schaefer 2018](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=schaefer&detail=learning&view=left&hemi=left&internal=0), 200 parcels in its published 7-network colours. All panels show the left hemisphere of CDMD `sub_013` from its lateral side, with the internal anatomy hidden and one camera, surface and scale. Scale bars apply at the depth of the camera's target.
+**Five cortical atlases on one native pial surface.** Each atlas is drawn in its own published colours, and counts are per hemisphere. **a**, [Destrieux](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=learning&view=left&hemi=left&internal=0), 74 parcels per hemisphere. **b**, [Desikan-Killiany](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=desikan&detail=learning&view=left&hemi=left&internal=0), 34 regions. **c**, [HCP-MMP1.0](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=hcp-mmp&detail=learning&view=left&hemi=left&internal=0), 180 areas. **d**, [Julich-Brain 3.1](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=julich&detail=learning&view=left&hemi=left&internal=0), 139 areas. Beige is the unassigned gap-map cortex. **e**, [Schaefer 2018](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=schaefer&detail=learning&view=left&hemi=left&internal=0), 200 parcels in its published 7-network colours. All panels show the left hemisphere of CDMD `sub_013` from its lateral side, with the internal anatomy hidden and one camera, surface and scale. Scale bars are valid at the depth of the camera's target.
 ```
 
 ## Data
@@ -41,7 +41,7 @@ The atlases are those of Destrieux et al. (2010), Desikan et al. (2006), Glasser
 3. The annotation was written with the source colours and names and read back unchanged.
 4. 512 evenly spaced target vertices (`annotation_projection.verify_samples`) were re-derived by brute-force nearest neighbour.
 
-Each hemisphere kept every label: 181 for HCP-MMP (180 areas and the unlabelled entry), 148 for Julich-Brain (139 areas, 7 gap maps and 2 medial masks) and 201 for Schaefer (200 parcels and the medial wall). HCP-MMP's `fsaverage` source is itself the published Mills projection from `fs_LR`, so its labels are two registrations from HCP space.
+Each hemisphere kept every label: 181 for HCP-MMP (180 areas and the unlabelled entry), 148 for Julich-Brain (139 areas, 7 gap maps and 2 medial masks) and 201 for Schaefer (200 parcels and the medial wall). HCP-MMP's `fsaverage` source is itself a published projection from `fs_LR` (the figshare record of the Data table, which the manifest's limitations name as the Mills projection), so its labels are two registrations from HCP space.
 
 ### Barycentric partition of the pial surface
 
@@ -53,7 +53,7 @@ The exported meshes hold these triangles, left and right: Destrieux 287,890 and 
 
 ### Schaefer names and colours
 
-`seventeen_network_names` (`brain_model/layers/networks.py`) pairs each 7-network parcel with its 17-network parcel on `fsaverage` and fails unless the pairing is one to one. The 17-network names carry a location for 175 left and 170 right parcels. No 7-network visual or somatomotor parcel has one. `verify_palette` requires each parcel colour to lie within 12 per channel (`networks.maximum_color_jitter`) of its published Yeo colour. On CDMD every parcel survived projection. The largest share of a parcel's vertices outside its largest connected patch is 1.6% (right hemisphere).
+`seventeen_network_names` (`brain_model/layers/networks.py`) pairs each 7-network parcel with its 17-network parcel on `fsaverage` and fails unless the pairing is one to one. The 17-network names carry a location for 175 left and 170 right parcels. No 7-network visual or somatomotor parcel has one. `verify_palette` requires each parcel colour to lie within 12 per channel (`networks.maximum_color_jitter`) of its published Yeo colour. On CDMD every parcel survived projection. The largest share of a parcel's vertices outside its largest connected patch was 1.6% (right hemisphere), a value reported from the projection run and stored in no published file.
 
 ### Ribbon wedges
 
