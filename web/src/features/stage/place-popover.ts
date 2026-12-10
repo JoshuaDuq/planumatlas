@@ -3,11 +3,14 @@ import type { Rect } from '../../lib/engine/api.ts';
 /** The popovers' width in CSS pixels when the stage has room (stage.css:410). */
 export const POPOVER_WIDTH = 272;
 
+/** Room for a field label, one touch control and the plate's padding at enlarged text sizes. */
+const FIRST_CONTROL_HEIGHT = 112;
+
 /**
  * A popover opening upward above the whole dock, on the dock's start edge whichever tool opened it, kept
  * inside the visible stage (stage-tools.js:18-31). Rectangles are in stage coordinates; `toolbar` is the
  * dock's outer top left corner, and the returned `left` is relative to it. A full-width phone popover stops
- * a third of the stage short of the top, so the anatomy it adjusts stays in sight; past that it scrolls.
+ * a third of the stage short of the top when room permits, keeping its first control in view on short stages.
  */
 export function placePopover({
   toolbar,
@@ -30,7 +33,9 @@ export function placePopover({
   const max = Math.max(min, visible.x + visible.width - gutter - span);
   const left = Math.min(Math.max(toolbar.left, min), max);
   const stage = toolbar.top - visible.y;
-  const keep = fill ? Math.max(gutter, stage / 3) : gutter;
+  const keep = fill
+    ? Math.max(gutter, Math.min(stage / 3, stage - gap - FIRST_CONTROL_HEIGHT))
+    : gutter;
   return {
     left: Math.round(left - toolbar.left),
     width: Math.round(span),
