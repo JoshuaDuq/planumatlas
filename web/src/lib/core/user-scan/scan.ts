@@ -17,6 +17,8 @@ import { scanQuality } from './quality.ts';
 import { voxelSizes, type ScanStatistics, type Side, type SurfaceAreas } from './statistics.ts';
 import { BROWSER_LOBULES, lobuleLevel, type SubregionLevel } from './subregions.ts';
 import type { LobuleRefusal } from './cerebnet/lobules.ts';
+import type { LobuleJob, LobuleReply } from './cerebnet/worker.ts';
+import type { Grid } from './conform.ts';
 import type { Dims } from './mesh.ts';
 import type { TopoFitSurfaces } from './topofit/surfaces.ts';
 import { brainCentre, labelPlanes, surfaceOutlines, type ScanViewUpdate } from './view.ts';
@@ -193,16 +195,76 @@ export type ScanCompanions = Pick<
   atlasRecords: AtlasRecords;
 };
 
+/** CerebNet's worker (cerebnet/worker.ts), started as the scan is read so its models come down meanwhile. */
+export interface LobuleWorker {
+  /** The lobules, or why there are none. The worker ends with the run. */
+  label(
+    t1: Uint8Array,
+    codes: Uint16Array,
+    scan: Grid,
+    labels: Pick<Grid, 'voxelToWorld'>,
+  ): Promise<Uint16Array | LobuleRefusal>;
+}
+
+// A thread onnxruntime has blocked answers nothing and raises nothing, so CerebNet's worker has
+// stopped once it leaves a ping unanswered this long.
+const UNANSWERED_MS = 30_000;
+
+export function lobuleWorker(): LobuleWorker {
+  const worker = new Worker(new URL('./cerebnet/worker.ts', import.meta.url), { type: 'module' });
+  let failure: unknown = null;
+  let stop = (cause: unknown) => void (failure ??= cause);
+  // Kept from the scan worker, which an uncaught error of its own would end.
+  worker.onerror = (event) => {
+    event.preventDefault();
+    stop(event.error ?? new Error(event.message || 'CerebNet’s worker stopped'));
+  };
+  worker.onmessageerror = () => stop(new Error('A reply of CerebNet’s worker could not be read'));
+  const ask = (job: LobuleJob) => worker.postMessage(job);
+  return {
+    label: (t1, codes, scan, labels) =>
+      new Promise((resolve, reject) => {
+        let asked: number | null = null;
+        const watch = setInterval(() => {
+          if (asked === null) {
+            asked = performance.now();
+            ask({ kind: 'ping' });
+          } else if (performance.now() - asked >= UNANSWERED_MS) {
+            stop(new Error(`CerebNet’s worker left a ping unanswered for ${UNANSWERED_MS} ms`));
+          }
+        }, UNANSWERED_MS / 3);
+        const end = () => {
+          clearInterval(watch);
+          worker.terminate();
+        };
+        stop = (cause) => {
+          end();
+          console.error(cause);
+          resolve('stopped');
+        };
+        if (failure) return stop(failure);
+        worker.onmessage = ({ data }: MessageEvent<LobuleReply>) => {
+          if (data.kind === 'pong') return void (asked = null);
+          end();
+          if (data.kind === 'error') reject(new Error(data.error));
+          else resolve(data.lobules);
+        };
+        // Copied: the build goes on with both.
+        ask({ kind: 'label', t1, codes, scan, labels });
+      }),
+  };
+}
+
 /**
  * Every file of the reader's anatomy: their scan resampled onto the labels' grid, meshed and described.
  * Where this browser has WebGPU its cortex is fitted by TopoFit, and where the registration tools are
- * served and the scan `opens` it carries fsaverage's atlases. Both are FreeSurfer's and run only
- * under the reader's `licence`. A fit that fails on this device is reported (`onFitFailed`, the
- * statistics' `cortex`) and the cortex is meshed from the labels, as it is without WebGPU or without
- * a licence.
+ * served and the scan opens (`cerebnet` is given) it carries fsaverage's atlases. Both are
+ * FreeSurfer's and run only under the reader's `licence`. A fit that fails on this device is reported
+ * (`onFitFailed`, the statistics' `cortex`) and the cortex is meshed from the labels, as it is without
+ * WebGPU or without a licence.
  * A scan that opens where this browser has WebGPU is built more than once: `onOpen` takes its first
- * files, then `onLobules` them with CerebNet's lobules or why there are none, and the files returned
- * carry fsaverage's atlases. Null where it is not registered, or the registration failed on this
+ * files, then `onLobules` them with the lobules `cerebnet` labels or why there are none, and the files
+ * returned carry fsaverage's atlases. Null where it is not registered, or the registration failed on this
  * device: the files given before stand. A scan that does not open, a batch's (batch.ts), is built
  * once and returned, without the registration or the lobules.
  */
@@ -214,7 +276,7 @@ export async function buildScanFiles(
   { onProgress, onView, onFitFailed, onOpen, onLobules, onRegistrationFailed }: BuildListener,
   fits: boolean,
   licence: string | null,
-  opens: boolean,
+  cerebnet: LobuleWorker | null,
 ): Promise<Map<string, ArrayBuffer> | null> {
   const started = performance.now();
   const seconds = (since: number) => (performance.now() - since) / 1000;
@@ -341,26 +403,25 @@ export async function buildScanFiles(
       });
   };
   // The lobules are labelled after the scan opens, on the GPU TopoFit has released.
-  const labelLobules = async (): Promise<Lobules | LobuleRefusal> => {
+  const labelLobules = async (worker: LobuleWorker): Promise<Lobules | LobuleRefusal> => {
     const since = performance.now();
     onProgress({ stage: 'lobules', fraction: null });
-    const { scanLobules } = await import('./cerebnet/lobules.ts');
-    const lobules = await scanLobules(
+    const labelled = await worker.label(
       t1,
       codes,
       { dims: scan.shape as Dims, voxelToWorld: scan.voxelToWorld },
       { voxelToWorld },
     );
-    if (typeof lobules === 'string') return lobules;
-    return { level: lobuleLevel(lobules, BROWSER_LOBULES), seconds: seconds(since) };
+    if (typeof labelled === 'string') return labelled;
+    return { level: lobuleLevel(labelled, BROWSER_LOBULES), seconds: seconds(since) };
   };
   const tools = import.meta.env.SCAN_TOOLS;
-  if (!fitted || !tools || licence === null || !opens) {
+  if (!fitted || !tools || licence === null || !cerebnet) {
     onProgress({ stage: 'building', fraction: null });
     const write = await build();
-    if (!fits || !opens) return write();
+    if (!cerebnet) return write();
     onOpen(await write());
-    const lobules = await labelLobules();
+    const lobules = await labelLobules(cerebnet);
     onLobules(typeof lobules === 'string' ? lobules : await write(lobules));
     return null;
   }
@@ -378,7 +439,7 @@ export async function buildScanFiles(
   // The cast of TopoFit's surfaces would hold the first view back about 5 s: it opens unshaded.
   const write = await build(undefined, false);
   onOpen(await write());
-  const lobules = await labelLobules();
+  const lobules = await labelLobules(cerebnet);
   onLobules(typeof lobules === 'string' ? lobules : await write(lobules));
   const result = await outcome;
   if ('error' in result) {

@@ -4,8 +4,10 @@ import type { NiftiImage } from '../user-map/nifti.ts';
 import {
   buildScanFiles,
   hasWebGpu,
+  lobuleWorker,
   readScan,
   scanInput,
+  type LobuleWorker,
   type ScanCompanions,
   type ScanInput,
   type ScanProgress,
@@ -85,7 +87,13 @@ interface WorkerScope {
 }
 
 const scope = globalThis as unknown as WorkerScope;
-let read: (Omit<ReadJob, 'kind' | 'scan'> & { scan: NiftiImage; fits: boolean }) | null = null;
+let read:
+  | (Omit<ReadJob, 'kind' | 'scan'> & {
+      scan: NiftiImage;
+      fits: boolean;
+      cerebnet: LobuleWorker | null;
+    })
+  | null = null;
 
 let living: Promise<void> | null = null;
 /** Holds `lock` until the worker ends, however it ends, so the page waiting on it learns of the end. */
@@ -106,20 +114,15 @@ scope.onmessage = async ({ data: job }) => {
     if (job.kind === 'read') {
       const scan = await readScan(job.scan);
       const fits = await hasWebGpu();
-      read = { ...job, scan, fits };
+      // CerebNet's runtime and models come down on its own worker, which needs no licence, for a
+      // scan that opens.
+      read = { ...job, scan, fits, cerebnet: fits && job.opens ? lobuleWorker() : null };
       scope.postMessage({ kind: 'read', input: scanInput(job.file, scan), fits }, []);
       showView({ kind: 'scan', t1: scanPlanes(scan) });
       // The fit's runtime and weights come down while the scan is segmented, on its own worker.
       if (fits && job.licence !== null) {
         void import('./topofit/surfaces.ts')
           .then(({ loadTopoFit }) => loadTopoFit())
-          .catch(() => {});
-      }
-      // So do CerebNet's, which need no licence, for a scan that opens; the lobules fetch them again
-      // if this fails.
-      if (fits && job.opens) {
-        void import('./cerebnet/lobules.ts')
-          .then(({ loadCerebNet }) => loadCerebNet())
           .catch(() => {});
       }
       return;
@@ -169,7 +172,7 @@ scope.onmessage = async ({ data: job }) => {
       },
       read.fits,
       read.licence,
-      read.opens,
+      read.cerebnet,
     );
     scope.postMessage(
       { kind: 'build', files: files && [...files] },

@@ -55,6 +55,7 @@ export const en = {
     download: 'No CerebNet lobules: the model could not be downloaded.',
     checksum: 'No CerebNet lobules: the model did not download intact.',
     failed: 'No CerebNet lobules: CerebNet stopped on this device’s graphics.',
+    stopped: 'No CerebNet lobules: CerebNet stopped responding.',
   },
   // The dialog's button while a scan is processed, and what it says once pressed.
   cancel: 'Cancel processing',
@@ -378,6 +379,7 @@ export const fr: typeof en = {
     checksum: 'Pas de lobules CerebNet : le modèle n’a pas été téléchargé intact.',
     failed:
       'Pas de lobules CerebNet : CerebNet s’est arrêté sur la carte graphique de cet appareil.',
+    stopped: 'Pas de lobules CerebNet : CerebNet a cessé de répondre.',
   },
   cancel: 'Annuler le traitement',
   cancelled: 'Traitement annulé.',

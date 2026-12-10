@@ -1,4 +1,4 @@
-// CerebNet's networks on onnxruntime-web's WebGPU in the scan worker, after the scan has opened. The
+// CerebNet's networks on onnxruntime-web's WebGPU in their own worker, after the scan has opened. The
 // models are FastSurfer's CerebNet checkpoints v1.0.0 (Kügler, Faber, Bahrami-Rad and Reuter,
 // doi:10.5281/zenodo.10390742, CC BY 4.0), changed by Planum: converted to ONNX with each max
 // pooling's indices and max unpooling rewritten as strided maxima, and weights stored as float16.
@@ -15,9 +15,12 @@ import {
   type ViewNetwork,
 } from './cerebnet.ts';
 
-/** Why a scan has no lobules: the stage did not run, was refused, or failed on this device. */
+/**
+ * Why a scan has no lobules: the stage did not run, was refused, failed on this device, or its worker
+ * stopped (scan.ts `lobuleWorker`).
+ */
 export type LobuleRefusal =
-  'no-webgpu' | 'field-of-view' | 'no-cerebellum' | 'download' | 'checksum' | 'failed';
+  'no-webgpu' | 'field-of-view' | 'no-cerebellum' | 'download' | 'checksum' | 'failed' | 'stopped';
 
 const MODELS: Record<Plane, { url: URL; sha256: string }> = {
   axial: {
@@ -73,9 +76,9 @@ const fetchCerebNet = async () => {
 let loading: ReturnType<typeof fetchCerebNet> | null = null;
 
 /**
- * onnxruntime and the three models, fetched once and checked. The scan worker asks for them while
- * the scan is segmented; models that could not be fetched or did not check are fetched again by the
- * run.
+ * onnxruntime and the three models, fetched once and checked. The worker asks for them as it starts,
+ * while the scan is segmented; models that could not be fetched or did not check are fetched again by
+ * the run.
  */
 export function loadCerebNet(): ReturnType<typeof fetchCerebNet> {
   loading ??= fetchCerebNet().then((loaded) => {
