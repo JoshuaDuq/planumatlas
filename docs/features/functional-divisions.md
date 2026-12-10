@@ -11,7 +11,7 @@ Each HCP-MMP1.0 (Human Connectome Project multimodal parcellation) area is assig
 
 ## Data
 
-No image, surface or volume is read. Every region is a list of HCP-MMP area names transcribed into `config/functional-regions.yaml`, with its source page noted in the file. Glasser's lists come from Glasser et al. (2016), Neuroanatomical Supplementary Results, pp. 19–36 and 73 and Table 1. Rolls's lists come from Rolls et al. (2022), Methods, p. 333 and their Fig. 1, and from Rolls et al. (2023), Methods 2.3, their Fig. 1 and the headings of sections 3.2–3.5. Each source is recorded with its digital object identifier (DOI) and PubMed identifier (PMID).
+No image, surface or volume is read. Every region is a list of HCP-MMP area names transcribed into `config/functional-regions.yaml`, with its source page noted in the file. Glasser's lists come from Glasser et al. (2016), Neuroanatomical Supplementary Results, pp. 8–10 (V1), 19–36 and 73, and Table 1 (pp. 81–86). Rolls's lists come from Rolls et al. (2022), Methods, p. 333 and their Fig. 1, and from Rolls et al. (2023), Methods 2.3, their Fig. 1 and the headings of sections 3.2–3.5. Each source is recorded with its digital object identifier (DOI) and PubMed identifier (PMID).
 
 | Key | Source | DOI | PMID |
 | :--- | :--- | :--- | ---: |
@@ -74,7 +74,7 @@ The 21 named regions hold 57 areas per hemisphere (Fig. 1c). The other 123 areas
 
 Three of Rolls's groups take areas from two sections: lateral orbitofrontal cortex from sections 20 and 21, and medial orbitofrontal cortex and area 10 from sections 19 and 20. Every other named region lies within one section.
 
-Six areas sit in one section in Table 1 and another in the section texts of Glasser's supplement. Planum follows Table 1's primary column, as HCPex v1.1 does. MNE's `fetch_hcp_mmp_parcellation(combine=True)` follows the section texts.
+Six areas sit in one section in Table 1 and another in the section texts of Glasser's supplement. Planum follows Table 1's primary column. `config/functional-regions.yaml` records that HCPex v1.1 does the same; that was not checked again for this page. MNE's `fetch_hcp_mmp_parcellation(combine=True)` follows the section texts.
 
 | Area | Section in Table 1 (used) | Section in the section text |
 | :--- | ---: | ---: |
