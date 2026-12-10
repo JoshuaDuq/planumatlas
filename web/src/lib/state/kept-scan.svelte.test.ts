@@ -1,15 +1,8 @@
 import { afterEach, expect, test } from 'vitest';
 import { localAnatomy, localFile, stageLocalFiles } from '../core/assets/local-anatomy.ts';
 import { ScanError } from '../core/user-scan/scan-error.ts';
-import {
-  forgetScan,
-  keepScan,
-  keepsOpenScan,
-  keptScan,
-  openKeptScan,
-  SCAN_FORMAT,
-  serveScan,
-} from './kept-scan.ts';
+import { forgetScan, keepScan, openKeptScan, SCAN_FORMAT } from './kept-files.ts';
+import { keepsOpenScan, keptScan, serveScan } from './kept-scan.ts';
 import { PREF_KEYS, writePref } from './prefs.ts';
 import { fakeStorage } from './test-support.ts';
 

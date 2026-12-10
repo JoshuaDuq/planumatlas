@@ -2,17 +2,10 @@ import { stageLocalFiles } from '../core/assets/local-anatomy.ts';
 import type { ScanListener } from '../core/user-scan/open.ts';
 import { scanShare, scanStages, SUBJECT_STAGES } from '../core/user-scan/progress.ts';
 import type { ScanInput, ScanProgress, ScanStage } from '../core/user-scan/scan.ts';
-import { ScanError, type RegistrationFailure } from '../core/user-scan/scan-error.ts';
+import type { RegistrationFailure, ScanError } from '../core/user-scan/scan-error.ts';
 import type { Subject } from '../core/user-scan/subject.ts';
 import type { Planes, ScanViewUpdate } from '../core/user-scan/view.ts';
-import {
-  forgetScan,
-  keepScan,
-  keepsOpenScan,
-  keptScan,
-  serveScan,
-  type KeptScan,
-} from './kept-scan.ts';
+import { keepsOpenScan, keptFiles, keptScan, serveScan, type KeptScan } from './kept-scan.ts';
 import { defaultStorage, PREF_KEYS, readPref, writePref } from './prefs.ts';
 
 type Outlines = Pick<Extract<ScanViewUpdate, { kind: 'surfaces' }>, 'white' | 'pial'>;
@@ -123,6 +116,10 @@ export interface ScanKeeper {
   forget: () => Promise<void>;
 }
 
+/** A ScanError, told apart by its name: its module loads with the scan, not with the page. */
+const isScanError = (error: unknown): error is ScanError =>
+  error instanceof Error && error.name === 'ScanError';
+
 // A license.txt is five short lines; a larger file is not read.
 const LICENCE_BYTES = 4096;
 
@@ -143,8 +140,8 @@ export function createUserScanStore({
   keeper = {
     kept: () => keptScan(storage),
     keepsOpen: () => keepsOpenScan(storage),
-    keep: () => keepScan(storage),
-    forget: () => forgetScan(storage),
+    keep: async () => (await keptFiles()).keepScan(storage),
+    forget: async () => (await keptFiles()).forgetScan(storage),
   },
 }: {
   follower: ScanFollower;
@@ -180,8 +177,8 @@ export function createUserScanStore({
     } catch (error) {
       // A write the browser refused leaves the scan kept before it, or none.
       kept = keeper.kept();
-      keeping = error instanceof ScanError ? error : null;
-      if (!(error instanceof ScanError)) throw error;
+      keeping = isScanError(error) ? error : null;
+      if (!isScanError(error)) throw error;
     } finally {
       // Another scan may have opened meanwhile.
       keepsOpen = keeper.keepsOpen();
@@ -315,7 +312,7 @@ export function createUserScanStore({
       state = { status: 'idle' };
       // An open scan stays open, without the atlases its registration would have given.
       if (signal.aborted) return work.opened ? { cause: 'cancelled' } : 'stopped';
-      if (work.opened && error instanceof ScanError && error.code === 'worker') {
+      if (work.opened && isScanError(error) && error.code === 'worker') {
         return { cause: 'worker' };
       }
       console.error(error);

@@ -11,7 +11,6 @@ import { startFailure } from '../lib/core/i18n/errors.ts';
 import { prefetchAtlas } from '../lib/core/state/boot.ts';
 import type { ConnectionHints } from '../lib/core/state/boot.ts';
 import { decodeState } from '../lib/core/state/url-state.ts';
-import { ScanError, scanReason } from '../lib/core/user-scan/scan-error.ts';
 import type {
   CreateEngine,
   Engine,
@@ -21,7 +20,7 @@ import type {
 } from '../lib/engine/api.ts';
 import { createEngine as createRealEngine } from '../lib/engine/index.ts';
 import { qualityProfile } from '../lib/engine/render/quality.ts';
-import { openKeptScan } from '../lib/state/kept-scan.ts';
+import { keptFiles, keptScan } from '../lib/state/kept-scan.ts';
 import { APP } from './application.svelte.ts';
 import type { App } from './application.svelte.ts';
 import { bindAppLifecycle } from './lifecycle.ts';
@@ -141,9 +140,13 @@ export async function startApp(
     adoptStagedFiles();
     const requested = wanted.anatomy ?? undefined;
     const opened = localAnatomy();
-    const kept = opened ? null : await openKeptScan(requested === SCAN_ANATOMY);
-    const refused = kept instanceof ScanError ? kept : null;
-    const local = opened ?? (kept instanceof ScanError ? null : kept);
+    // Only a note that a scan was kept loads the checks of its files.
+    const kept =
+      opened || !keptScan()
+        ? null
+        : await (await keptFiles()).openKeptScan(requested === SCAN_ANATOMY);
+    const refused = kept instanceof Error ? kept : null;
+    const local = opened ?? (kept instanceof Error ? null : kept);
     const published = local ? { ...index, anatomies: [...index.anatomies, local] } : index;
     const unpublished =
       requested !== undefined && !published.anatomies.some(({ id }) => id === requested);
@@ -178,7 +181,10 @@ export async function startApp(
     app.session.setLoaded();
     world.links.report(notApplied);
     if (refused) {
-      const { en, fr } = await import('../lib/core/i18n/areas/scan.ts');
+      const [{ en, fr }, { scanReason }] = await Promise.all([
+        import('../lib/core/i18n/areas/scan.ts'),
+        import('../lib/core/user-scan/scan-error.ts'),
+      ]);
       const reasons = app.language.current === 'fr' ? fr.reasons : en.reasons;
       app.session.notify({ kind: 'error', text: scanReason(reasons, refused) });
     }

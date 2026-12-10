@@ -18,7 +18,7 @@ import type { CreateEngine, EngineOptions } from '../lib/engine/api.ts';
 import { createFakeEngine } from '../lib/engine/fake.ts';
 import type { FakeEngine } from '../lib/engine/fake.ts';
 import type { Manifest } from '../lib/types/index.ts';
-import { SCAN_FORMAT } from '../lib/state/kept-scan.ts';
+import { SCAN_FORMAT } from '../lib/state/kept-files.ts';
 import { PREF_KEYS } from '../lib/state/prefs.ts';
 import { attachAnnouncer } from '../lib/ui/announcer.svelte.ts';
 import { createApp } from './application.svelte.ts';
@@ -59,7 +59,7 @@ const YOUR_SCAN = {
 };
 
 /**
- * A scan kept as kept-scan.ts keeps one: its files in IndexedDB, its note in local storage. The
+ * A scan kept as kept-files.ts keeps one: its files in IndexedDB, its note in local storage. The
  * page's one scan store outlives each app, and reads the note again as another tab's keeping tells it.
  */
 async function keepFiles(sizes: Record<string, number>) {

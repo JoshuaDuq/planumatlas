@@ -44,7 +44,6 @@ import { createNetworks17Store } from '../lib/state/networks-17.svelte.ts';
 import { createUserMapStore } from '../lib/state/user-map.svelte.ts';
 import { pageUserScan } from '../lib/state/user-scan.svelte.ts';
 import { localAnatomy, SCAN_ANATOMY } from '../lib/core/assets/local-anatomy.ts';
-import { registrationReason } from '../lib/core/user-scan/scan-error.ts';
 import { createHighlights, showOverLift } from '../lib/state/highlights.svelte.ts';
 import { highlightStatus } from '../lib/core/state/paint.ts';
 import { createLink } from '../lib/state/link.svelte.ts';
@@ -391,8 +390,10 @@ export async function composeWorld(
       // An app that shows another subject holds no wording for a scan, and is about to give way.
       registrationFailed(failure) {
         if (view.current.anatomy !== SCAN_ANATOMY) return false;
-        const text = registrationReason(scanCopy(view.current.lang), failure);
-        session.notify({ kind: 'error', text });
+        const copy = scanCopy(view.current.lang);
+        void import('../lib/core/user-scan/scan-error.ts').then(({ registrationReason }) =>
+          session.notify({ kind: 'error', text: registrationReason(copy, failure) }),
+        );
         return true;
       },
     });
