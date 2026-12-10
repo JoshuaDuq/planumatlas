@@ -475,6 +475,9 @@
         flex: 1 1 11.5rem;
         min-width: 0;
       }
+      .menu-row:nth-child(2) :global(.choice-group) {
+        flex-wrap: wrap;
+      }
       .menu-row :global(.choice-group [role='radio']) {
         padding: var(--space-1) var(--space-2);
         white-space: normal;
