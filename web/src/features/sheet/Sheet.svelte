@@ -885,14 +885,11 @@
         gap: 0;
         padding-inline: calc(var(--panel-inset) - var(--space-1));
         background: var(--surface-base);
+        touch-action: pan-x pinch-zoom;
       }
-      /* Each label is its tab, as legacy's sheet tabs were: no pull-in margin, the underline as wide as the label, long labels wrap. */
+      /* Keep each label whole. At large text sizes the shared tab strip scrolls horizontally. */
       #sheet :global(.workspace-tab) {
-        flex: 0 1 auto;
-        min-width: 0;
         margin-inline: 0;
-        white-space: normal;
-        overflow-wrap: anywhere;
       }
       #sheet :global(.workspace-tab[aria-selected='true'])::before {
         inset: auto 0 0;
@@ -1018,6 +1015,7 @@
         flex-wrap: nowrap;
         justify-content: flex-start;
         padding-inline: calc(var(--panel-inset) - var(--space-3));
+        touch-action: none;
       }
       #sheet :global(.workspace-tab) {
         flex: 0 0 auto;

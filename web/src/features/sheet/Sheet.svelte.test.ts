@@ -1159,7 +1159,7 @@ describe('legacy cases ported, and the notice', () => {
 });
 
 describe('the tab row matches the legacy sheet tabs', () => {
-  test('ground, label column, underline and wrapping, measured at 390 px', async () => {
+  test('ground, label column, underline and whole labels, measured at 390 px', async () => {
     await mount();
     await rested();
     const tabs = [...tablist().children] as HTMLElement[];
@@ -1172,7 +1172,9 @@ describe('the tab row matches the legacy sheet tabs', () => {
     const selected = tabs.find((t) => t.getAttribute('aria-selected') === 'true')!;
     const underline = getComputedStyle(selected, '::before');
     expect([underline.left, underline.right]).toEqual(['0px', '0px']);
-    expect(getComputedStyle(selected).whiteSpace).toBe('normal');
+    // Labels stay whole: at enlarged text sizes the strip scrolls rather than wrapping them.
+    expect(getComputedStyle(selected).whiteSpace).toBe('nowrap');
+    expect(getComputedStyle(tablist()).overflowX).toBe('auto');
   });
 
   test('held sideways the one row of tabs is 352 px from the label column, and a label never wraps', async () => {
