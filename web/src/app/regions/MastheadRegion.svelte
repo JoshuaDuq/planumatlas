@@ -185,6 +185,7 @@
 
   // The skip link: the model's canvas, else the stage, which takes focus when no canvas can (header.js:167-170).
   function skipToModel() {
+    if (world && app.media.phone) app.ports.lowerSheet({ instant: true });
     const canvas = world?.engine.canvas;
     canvas?.focus({ focusVisible: true });
     if (canvas && document.activeElement === canvas) return;

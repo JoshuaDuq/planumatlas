@@ -295,8 +295,8 @@
   }
 
   /** The stage wants its room back (the guided tour, past a region's detail): the sheet rests at peek. */
-  export function lower() {
-    if (media.phone && detent !== 'peek') setDetent('peek');
+  export function lower({ instant = false } = {}) {
+    if (media.phone && detent !== 'peek') setDetent('peek', { quick: instant });
   }
 
   // ---- dragging ----------------------------------------------------------------------------

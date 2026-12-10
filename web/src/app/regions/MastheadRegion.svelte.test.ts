@@ -162,6 +162,21 @@ describe('skip to model', () => {
     expect(location.hash).not.toBe('#viewport');
   });
 
+  test('uncovers the model when the phone sheet was fully raised', async () => {
+    await shell.open();
+    await page.viewport(390, 844);
+    const sheet = document.getElementById('sheet')!;
+    await expect.poll(() => sheet.dataset.detent).toBe('peek');
+    const handle = sheet.querySelector<HTMLButtonElement>('.sheet-handle')!;
+    handle.focus();
+    await userEvent.keyboard('{Enter}{Enter}');
+    expect(sheet.dataset.detent).toBe('full');
+    (page.getByRole('link', { name: 'Skip to model' }).element() as HTMLElement).focus();
+    await userEvent.keyboard('{Enter}');
+    expect(sheet.dataset.detent).toBe('peek');
+    expect(document.activeElement).toBe(shell.engine.canvas);
+  });
+
   test('focuses the stage while there is no canvas', async () => {
     await shell.open({ start: false });
     await userEvent.tab();
