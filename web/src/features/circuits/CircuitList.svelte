@@ -49,6 +49,7 @@
   const language = $derived(t(lang, 'languageNetwork'));
   let query = $state('');
   const words = $derived(query.trim());
+  export const searchQuery = () => words;
   const circuits = $derived(words ? circuitsMatching(model.circuits, words, lang) : model.circuits);
   const count = $derived(circuits.length);
   const others = $derived(elsewhere(words));

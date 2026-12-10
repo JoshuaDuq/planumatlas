@@ -116,6 +116,14 @@
     focusSearch(mode);
   }
 
+  /** The query shown in the collapsed sheet's search button. */
+  export function searchQuery(mode: Explorer): string {
+    if (mode === 'anatomy') return current.query.trim();
+    if (mode === 'functions') return current.functionQuery.trim();
+    if (mode === 'deficits') return current.clinicalQuery.trim();
+    return mode === 'circuits' ? (circuitList?.searchQuery() ?? '') : '';
+  }
+
   /** The `/` key: the search of the list in front. */
   export function focusSearch(mode: Explorer) {
     if (mode === 'functions') functions.focusSearch();

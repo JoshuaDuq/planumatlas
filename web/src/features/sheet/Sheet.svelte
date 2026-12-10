@@ -74,7 +74,7 @@
      * The search of the tab in front, offered at rest (2026-11-20 review); `onopen` shows its list and
      * focuses its field once the sheet has risen. None on a tab without a search.
      */
-    search?: { label: string; onopen: () => void } | null;
+    search?: { label: string; query?: string; onopen: () => void } | null;
     /** The panel `<aside>` with the workspace in it. */
     children: Snippet;
   };
@@ -578,9 +578,16 @@
       {/if}
     {/if}
     {#if search}
-      <button type="button" class="sheet-search" onclick={openSearch}>
+      <button
+        type="button"
+        class="sheet-search"
+        aria-label={search.query ? `${search.label} (${search.query})` : undefined}
+        onclick={openSearch}
+      >
         {@render iconGraphic('search')}
-        <span class="sheet-search-label">{search.label}</span>
+        <span class="sheet-search-label" class:filled={search.query}>
+          {search.query || search.label}
+        </span>
       </button>
     {/if}
     <p class="sheet-disclaimer">{t(lang, 'footer').statementAlone}</p>
@@ -821,6 +828,9 @@
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+      }
+      .sheet-search-label.filled {
+        color: var(--text-primary);
       }
       .sheet-search:focus-visible {
         outline-offset: 2px;

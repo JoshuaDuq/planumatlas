@@ -319,6 +319,7 @@
 -->
 {#if app && world && panels}
   {@const current = world.view.current}
+  {@const label = searchLabel(current.explorer, lang)}
   <Sheet
     bind:this={sheet}
     {lang}
@@ -331,9 +332,13 @@
     {onDetent}
     onSelection={() => workspace!.showDetail()}
     onClear={clearContext}
-    search={searchLabel(current.explorer, lang) === null
-      ? null
-      : { label: searchLabel(current.explorer, lang)!, onopen: () => openSearch(current.explorer) }}
+    search={label
+      ? {
+          label,
+          query: lists?.searchQuery(current.explorer),
+          onopen: () => openSearch(current.explorer),
+        }
+      : null}
   >
     <aside
       id="workspace-panel"
