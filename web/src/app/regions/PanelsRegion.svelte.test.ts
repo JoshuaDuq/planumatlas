@@ -1026,6 +1026,6 @@ describe('the phone sheet', () => {
     flushSync();
     await userEvent.click(page.getByRole('tab', { name: 'Functions' }));
     expect(bottom(list())).toBeGreaterThan(0);
-    expect(bottom(detailOrList('.functions > .browser'))).toBe(0);
+    expect(bottom(detailOrList('.functions > .function-picker > .browser'))).toBe(0);
   });
 });

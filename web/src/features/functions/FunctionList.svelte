@@ -81,22 +81,26 @@
   // The group coming or going keeps a scrolled list where the reader left it: the first of the
   // curated groups stays put. A list at its top shows the group.
   let scroller = $state<HTMLElement | null>(null);
+  let picker = $state<HTMLElement | null>(null);
+  const scrolledList = () => (picker?.scrollTop ? picker : scroller);
   let anchor: number | null = null;
   const firstGroup = () => scroller?.querySelector<HTMLElement>('[data-global-group]') ?? null;
   const hereKey = $derived(content.atRegion ? (region?.id ?? null) : null);
   $effect.pre(() => {
     void hereKey;
-    anchor = scroller && scroller.scrollTop > 0 ? (firstGroup()?.offsetTop ?? null) : null;
+    anchor = scrolledList()?.scrollTop ? (firstGroup()?.offsetTop ?? null) : null;
   });
   $effect(() => {
     void hereKey;
     const group = firstGroup();
-    if (anchor !== null && scroller && group) scroller.scrollTop += group.offsetTop - anchor;
+    const list = scrolledList();
+    if (anchor !== null && list && group) list.scrollTop += group.offsetTop - anchor;
     anchor = null;
   });
   $effect(() => {
     void query;
     if (scroller) scroller.scrollTop = 0;
+    if (picker) picker.scrollTop = 0;
   });
   const others = $derived(elsewhere(query));
   const empty = $derived(
@@ -109,7 +113,7 @@
   let listElement = $state<HTMLElement | null>(null);
 
   $effect(() => {
-    if (input && scroller?.parentElement) return model.attachSearch(input, scroller.parentElement);
+    if (input && picker?.parentElement) return model.attachSearch(input, picker.parentElement);
   });
   $effect(() => {
     if (input && listElement) {
@@ -168,150 +172,155 @@
   }
 </script>
 
-<div class="head" hidden={!model.exploring}>
-  <h2 class="visually-hidden">{t(lang, 'workspace').modes.functions}</h2>
-  <div class="head-row">
-    <label class="search-label" for="{uid}-search">{copy.search}</label>
-    <button
-      type="button"
-      class="compare-toggle"
-      aria-pressed={model.comparing}
-      onclick={() => model.toggleComparing()}
-    >
-      {model.comparing ? copy.compareCancel : copy.compare}
-    </button>
-  </div>
-  <div class="search-box">
-    <svg
-      class="search-affordance"
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      aria-hidden="true"
-    >
-      <circle cx="11" cy="11" r="7" />
-      <path d="m20 20-3.5-3.5" />
-    </svg>
-    <input
-      bind:this={input}
-      id="{uid}-search"
-      type="search"
-      aria-controls="{uid}-list"
-      autocomplete="off"
-      spellcheck="false"
-      bind:value={() => model.query, (value) => model.setQuery(value)}
-      {onkeydown}
-    />
-    {#if query !== ''}
+<div class="function-picker" bind:this={picker}>
+  <div class="head" hidden={!model.exploring}>
+    <h2 class="visually-hidden">{t(lang, 'workspace').modes.functions}</h2>
+    <div class="head-row">
+      <label class="search-label" for="{uid}-search">{copy.search}</label>
       <button
         type="button"
-        class="search-clear"
-        aria-label={t(lang, 'navigator').clearSearch}
-        onclick={clear}
+        class="compare-toggle"
+        aria-pressed={model.comparing}
+        onclick={() => model.toggleComparing()}
       >
-        <svg
-          width="12"
-          height="12"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          aria-hidden="true"
-        >
-          <path d="M6 6l12 12M18 6 6 18" />
-        </svg>
+        {model.comparing ? copy.compareCancel : copy.compare}
       </button>
-    {:else}
-      <kbd class="search-shortcut" aria-hidden="true">/</kbd>
-    {/if}
+    </div>
+    <div class="search-box">
+      <svg
+        class="search-affordance"
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <input
+        bind:this={input}
+        id="{uid}-search"
+        type="search"
+        aria-controls="{uid}-list"
+        autocomplete="off"
+        spellcheck="false"
+        bind:value={() => model.query, (value) => model.setQuery(value)}
+        {onkeydown}
+      />
+      {#if query !== ''}
+        <button
+          type="button"
+          class="search-clear"
+          aria-label={t(lang, 'navigator').clearSearch}
+          onclick={clear}
+        >
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+      {:else}
+        <kbd class="search-shortcut" aria-hidden="true">/</kbd>
+      {/if}
+    </div>
   </div>
-</div>
 
-<div class="browser scroll-fade" hidden={!model.exploring} bind:this={scroller}>
-  <div id="{uid}-list" role="group" aria-label={copy.list} bind:this={listElement}>
-    {#if content.atRegion}
-      {@const here = content.atRegion}
-      <div role="group" aria-labelledby="{uid}-here" class="group" data-region-functions>
-        <h3 id="{uid}-here" class="group-heading">
-          <span>{copy.reportedHere}</span>
-          {#if here.rows.length}<span class="column-head" aria-hidden="true">
-              {here.share ? copy.shareColumn : 'z'}
-            </span>{/if}
-        </h3>
-        {#if here.rows.length}
-          <ul class="rows" role="list" bind:this={hereList}>
-            {#each hereRows as item (item.id)}
-              <li>{@render row(item, false, false)}</li>
+  <div class="browser scroll-fade" hidden={!model.exploring} bind:this={scroller}>
+    <div id="{uid}-list" role="group" aria-label={copy.list} bind:this={listElement}>
+      {#if content.atRegion}
+        {@const here = content.atRegion}
+        <div role="group" aria-labelledby="{uid}-here" class="group" data-region-functions>
+          <h3 id="{uid}-here" class="group-heading">
+            <span>{copy.reportedHere}</span>
+            {#if here.rows.length}<span class="column-head" aria-hidden="true">
+                {here.share ? copy.shareColumn : 'z'}
+              </span>{/if}
+          </h3>
+          {#if here.rows.length}
+            <ul class="rows" role="list" bind:this={hereList}>
+              {#each hereRows as item (item.id)}
+                <li>{@render row(item, false, false)}</li>
+              {/each}
+            </ul>
+            {#if hereRows.length < here.rows.length}
+              <ShowAll
+                label={t(lang, 'navigator').showAll(here.rows.length)}
+                onclick={showAllHere}
+              />
+            {/if}
+            <p class="note here-note">
+              {copy.reportedNote}{#if here.unit}{' '}{t(lang, 'domains')
+                  .noteUnit}{/if}{#if here.share}{' '}{copy.shareNote}{/if}
+            </p>
+          {:else}
+            <p class="note here-note">
+              {here.share
+                ? t(lang, 'domains').noneShare(percent(model.domains.share_floor, lang))
+                : copy.noneHere(decimal(model.domains.threshold_z, 0, lang))}
+            </p>
+          {/if}
+        </div>
+      {/if}
+      {#if content.overview && !model.comparing}
+        <ul class="rows" role="list">
+          <li>{@render row(content.overview, true)}</li>
+        </ul>
+      {/if}
+      {#each [...content.groups, ...content.termGroups] as group, index (group.id)}
+        <div
+          role="group"
+          aria-labelledby="{uid}-{group.id}"
+          class="group"
+          data-global-group={index === 0 ? '' : undefined}
+        >
+          <h3 id="{uid}-{group.id}" class="group-heading">
+            <span>{group.name}</span>
+            <span class="column-head" aria-hidden="true">{copy.studiesColumn}</span>
+          </h3>
+          <ul class="rows" role="list">
+            {#each group.rows as item (item.id)}
+              <li>{@render row(item)}</li>
             {/each}
           </ul>
-          {#if hereRows.length < here.rows.length}
-            <ShowAll label={t(lang, 'navigator').showAll(here.rows.length)} onclick={showAllHere} />
-          {/if}
-          <p class="note here-note">
-            {copy.reportedNote}{#if here.unit}{' '}{t(lang, 'domains')
-                .noteUnit}{/if}{#if here.share}{' '}{copy.shareNote}{/if}
-          </p>
-        {:else}
-          <p class="note here-note">
-            {here.share
-              ? t(lang, 'domains').noneShare(percent(model.domains.share_floor, lang))
-              : copy.noneHere(decimal(model.domains.threshold_z, 0, lang))}
-          </p>
-        {/if}
-      </div>
-    {/if}
-    {#if content.overview && !model.comparing}
-      <ul class="rows" role="list">
-        <li>{@render row(content.overview, true)}</li>
-      </ul>
-    {/if}
-    {#each [...content.groups, ...content.termGroups] as group, index (group.id)}
-      <div
-        role="group"
-        aria-labelledby="{uid}-{group.id}"
-        class="group"
-        data-global-group={index === 0 ? '' : undefined}
-      >
-        <h3 id="{uid}-{group.id}" class="group-heading">
-          <span>{group.name}</span>
-          <span class="column-head" aria-hidden="true">{copy.studiesColumn}</span>
-        </h3>
-        <ul class="rows" role="list">
-          {#each group.rows as item (item.id)}
-            <li>{@render row(item)}</li>
-          {/each}
-        </ul>
-      </div>
-    {/each}
-    {#if content.termsMore}
-      <p class="note">{copy.termsMore(content.termsMore)}</p>
-    {/if}
-    {#if empty}
-      <EmptyState title={t(lang, 'navigator').noMatch(query)} message={copy.noResults} />
-      {#if content.suggestion}
-        <SearchBridge
-          text={copy.suggest(content.suggestion)}
-          onclick={() => suggest(content.suggestion!)}
-        />
+        </div>
+      {/each}
+      {#if content.termsMore}
+        <p class="note">{copy.termsMore(content.termsMore)}</p>
       {/if}
-    {/if}
-    {#each others as other (other.mode)}
-      <SearchBridge
-        text={bridgeText(lang, other, query)}
-        onclick={() => onElsewhere(other.mode, query)}
-      />
-    {/each}
+      {#if empty}
+        <EmptyState title={t(lang, 'navigator').noMatch(query)} message={copy.noResults} />
+        {#if content.suggestion}
+          <SearchBridge
+            text={copy.suggest(content.suggestion)}
+            onclick={() => suggest(content.suggestion!)}
+          />
+        {/if}
+      {/if}
+      {#each others as other (other.mode)}
+        <SearchBridge
+          text={bridgeText(lang, other, query)}
+          onclick={() => onElsewhere(other.mode, query)}
+        />
+      {/each}
+    </div>
+    <!-- The list's scope stands under the whole list; a search says its count instead. -->
+    <p class="scope-note" hidden={query !== ''}>
+      {copy.coverage(model.domains.domains.length, model.domains.search?.terms.size ?? 0)}
+    </p>
+    {#if !query}<AboutData place="functions" {lang} host="list" />{/if}
   </div>
-  <!-- The list's scope stands under the whole list; a search says its count instead. -->
-  <p class="scope-note" hidden={query !== ''}>
-    {copy.coverage(model.domains.domains.length, model.domains.search?.terms.size ?? 0)}
-  </p>
-  {#if !query}<AboutData place="functions" {lang} host="list" />{/if}
 </div>
 {#if model.exploring && model.comparing}
   <div class="compare-bar">
@@ -368,6 +377,9 @@
 
 <style>
   @layer features {
+    .function-picker {
+      display: contents;
+    }
     .head {
       display: flex;
       flex-direction: column;
@@ -711,6 +723,30 @@
      */
     .browser {
       overflow-anchor: none;
+    }
+    /* In a shallow comparison panel the search scrolls with the picks, leaving the action in view. */
+    @media (max-height: 480px) and (orientation: landscape) {
+      .function-picker:has(+ .compare-bar) {
+        display: block;
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-anchor: none;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
+        scroll-timeline: --list-scroll block;
+      }
+      .function-picker:has(+ .compare-bar) > .browser {
+        overflow: visible;
+        scroll-timeline: none;
+      }
+      .function-picker:has(+ .compare-bar) .group-heading {
+        position: static;
+      }
+      .function-picker:has(+ .compare-bar) .function-row {
+        scroll-margin-block-start: 0;
+      }
     }
     /* The region's note follows its rows, not before: data first, then what it does not mean. */
     .here-note {

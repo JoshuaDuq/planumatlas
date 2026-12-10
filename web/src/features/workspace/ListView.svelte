@@ -269,7 +269,7 @@
       min-height: 0;
     }
     /* The scrolling bodies of the lists that have no scroller of their own (layout.css:140-149). */
-    .functions > :global(.browser),
+    .functions :global(.browser),
     .deficits :global(.deficit-body),
     .circuits > :global(.browser) {
       /* Keep absolutely positioned accessibility text inside its scrolling panel. */
@@ -284,7 +284,7 @@
     .deficits > :global(.deficit-head) {
       flex: none;
     }
-    .functions > :global(.head),
+    .functions :global(.head),
     .circuits > :global(.head) {
       flex: none;
     }
@@ -295,12 +295,12 @@
       .circuits {
         timeline-scope: --list-scroll;
       }
-      .functions > :global(.browser),
+      .functions :global(.browser),
       .deficits :global(.deficit-body),
       .circuits > :global(.browser) {
         scroll-timeline: --list-scroll block;
       }
-      .functions > :global(.head),
+      .functions :global(.head),
       .deficits > :global(.deficit-head),
       .circuits > :global(.head) {
         border-bottom-color: transparent;
@@ -312,7 +312,7 @@
 
     /* The phone sheet: H6's #navigator carries the home-indicator padding, so there is one rule (phone.css:226-231). */
     @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
-      .functions > :global(.browser),
+      .functions :global(.browser),
       .deficits :global(.deficit-body),
       .circuits > :global(.browser) {
         -webkit-overflow-scrolling: touch;
