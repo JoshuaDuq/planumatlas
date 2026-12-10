@@ -52,6 +52,14 @@
         --gizmo-drop: 0px;
         --scale-inset: var(--space-2);
       }
+      /* A wide scale can reach under the gizmo when the legend beside it is shorter. */
+      #viewport[data-key-top][data-chrome='stacked']:not(:fullscreen, [data-sheet-full='true']) {
+        --scale-inset: max(
+          var(--space-2),
+          var(--stage-gutter) + var(--gizmo-size) - var(--gizmo-spill) + var(--space-2) -
+            var(--key-top)
+        );
+      }
       #viewport[data-key-top]:not(:fullscreen, [data-sheet-full='true']) .stage-keys {
         left: calc(var(--vis-left) + var(--stage-gutter));
         right: auto;
