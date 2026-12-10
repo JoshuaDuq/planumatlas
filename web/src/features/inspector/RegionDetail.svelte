@@ -43,6 +43,7 @@
   import type { StimulationResponses } from '../../lib/core/catalog/stimulation-responses.ts';
   import type { StimulationFtract } from '../../lib/core/catalog/stimulation-ftract.ts';
   import { ARIA_KEYSHORTCUTS } from '../../lib/controller/keymap.ts';
+  import { singleKeyShortcut } from '../../lib/ui/single-key-shortcut.ts';
   import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
   import { MAX_HIGHLIGHTS } from '../../lib/types/constants.ts';
   import { inspectorEmptyChrome, regionLead } from '../../lib/core/panels/inspector.ts';
@@ -356,7 +357,7 @@
         type="button"
         data-active={focused}
         aria-pressed={focused}
-        aria-keyshortcuts={ARIA_KEYSHORTCUTS.focusSelection}
+        aria-keyshortcuts={singleKeyShortcut(ARIA_KEYSHORTCUTS.focusSelection)}
         aria-describedby="{uid}-focus"
         data-tooltip={hints.focus}
         onclick={(event) => onfocus({ immediate: isKeyboardActivation(event) })}
@@ -402,7 +403,7 @@
         <button
           type="button"
           data-active={isolated}
-          aria-keyshortcuts={ARIA_KEYSHORTCUTS.isolate}
+          aria-keyshortcuts={singleKeyShortcut(ARIA_KEYSHORTCUTS.isolate)}
           aria-describedby="{uid}-isolate"
           data-tooltip={hints.isolate}
           onclick={(event) => {

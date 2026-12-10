@@ -24,6 +24,7 @@
   import type { Attachment } from 'svelte/attachments';
   import { on } from 'svelte/events';
   import { ARIA_KEYSHORTCUTS } from '../../lib/controller/keymap.ts';
+  import { singleKeyShortcut } from '../../lib/ui/single-key-shortcut.ts';
   import { cutPosition, parseDecimal, withUnit } from '../../lib/core/format.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import type { StageLayout } from '../../lib/state/stage-layout.svelte.ts';
@@ -411,7 +412,7 @@
             type="button"
             class="stage-command cut-mri"
             aria-pressed={mriOpen}
-            aria-keyshortcuts={ARIA_KEYSHORTCUTS.linkedMri}
+            aria-keyshortcuts={singleKeyShortcut(ARIA_KEYSHORTCUTS.linkedMri)}
             aria-disabled={controls.opening ? 'true' : undefined}
             data-tooltip={mriOpen ? copy.closeMprTitle : copy.openMprTitle}
             onclick={(event) =>

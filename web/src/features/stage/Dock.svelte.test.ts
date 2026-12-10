@@ -498,9 +498,13 @@ describe('the Display popover', () => {
     document.documentElement.dataset.singleKeys = 'off';
     try {
       expect(shown()).toEqual([]);
+      await expect.poll(() => popover().querySelector('[aria-keyshortcuts]')).toBeNull();
     } finally {
       delete document.documentElement.dataset.singleKeys;
     }
+    await expect
+      .poll(() => control('checkbox', 'Show cortex').getAttribute('aria-keyshortcuts'))
+      .toBe('C');
   });
 
   test('the checkboxes show the display they are given', async () => {

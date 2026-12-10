@@ -13,6 +13,7 @@
   import type { Crumb } from '../../lib/core/workspace.ts';
   import type { Language } from '../../lib/types/index.ts';
   import { ARIA_KEYSHORTCUTS } from '../../lib/controller/keymap.ts';
+  import { singleKeyShortcut } from '../../lib/ui/single-key-shortcut.ts';
   import IconButton from '../../lib/ui/IconButton.svelte';
 
   type Props = {
@@ -93,7 +94,7 @@
       icon="search"
       label={search.label}
       data-tooltip={search.label}
-      aria-keyshortcuts={ARIA_KEYSHORTCUTS.search}
+      aria-keyshortcuts={singleKeyShortcut(ARIA_KEYSHORTCUTS.search)}
       onclick={search.onclick}
     />
   {/if}

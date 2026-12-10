@@ -19,6 +19,7 @@
   import { t } from '../../lib/core/i18n/index.ts';
   import { percent } from '../../lib/core/format.ts';
   import { ARIA_KEYSHORTCUTS, SHORTCUT_KEYS } from '../../lib/controller/keymap.ts';
+  import { singleKeyShortcut } from '../../lib/ui/single-key-shortcut.ts';
   import { CORTEX_SURFACES } from '../../lib/core/user-map/display.ts';
   import type { CortexSurface } from '../../lib/core/user-map/display.ts';
   import type { Hemisphere, Language } from '../../lib/types/index.ts';
@@ -133,7 +134,7 @@
     <input
       type="checkbox"
       checked={cortexVisible}
-      aria-keyshortcuts={ARIA_KEYSHORTCUTS.cortex}
+      aria-keyshortcuts={singleKeyShortcut(ARIA_KEYSHORTCUTS.cortex)}
       onchange={(event) => onCortexVisible(event.currentTarget.checked)}
     />
     <span>{copy.showCortex}</span>
@@ -168,7 +169,7 @@
     <input
       type="checkbox"
       checked={internalVisible}
-      aria-keyshortcuts={ARIA_KEYSHORTCUTS.internal}
+      aria-keyshortcuts={singleKeyShortcut(ARIA_KEYSHORTCUTS.internal)}
       onchange={(event) => onInternalVisible(event.currentTarget.checked)}
     />
     <span>{copy.showInternal}</span>
@@ -179,7 +180,7 @@
       <input
         type="checkbox"
         checked={spinalCordVisible}
-        aria-keyshortcuts={ARIA_KEYSHORTCUTS.spinalCord}
+        aria-keyshortcuts={singleKeyShortcut(ARIA_KEYSHORTCUTS.spinalCord)}
         onchange={(event) => onSpinalCordVisible(event.currentTarget.checked)}
       />
       <span>{copy.showSpinalCord}</span>
@@ -195,7 +196,7 @@
         type="checkbox"
         checked={exploded}
         aria-describedby={explodeHintId}
-        aria-keyshortcuts={ARIA_KEYSHORTCUTS.explode}
+        aria-keyshortcuts={singleKeyShortcut(ARIA_KEYSHORTCUTS.explode)}
         onchange={(event) => onExploded(event.currentTarget.checked)}
       />
       <span>{copy.explode}</span>
@@ -208,7 +209,7 @@
       type="checkbox"
       checked={namesShown}
       aria-describedby={namesHintId}
-      aria-keyshortcuts={ARIA_KEYSHORTCUTS.names}
+      aria-keyshortcuts={singleKeyShortcut(ARIA_KEYSHORTCUTS.names)}
       onchange={(event) => onNamesShown(event.currentTarget.checked)}
     />
     <span>{copy.names}</span>
