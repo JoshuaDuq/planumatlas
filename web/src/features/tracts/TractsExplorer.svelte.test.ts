@@ -581,6 +581,24 @@ describe('the search', () => {
       .toEqual(['Faisceaux cérébelleux, 3']);
   });
 
+  test.each([true, false])(
+    'the arrow keys reach a matching tract and return to search (profiles %s)',
+    async (profiles) => {
+      const onOpenTract = vi.fn();
+      await ready(undefined, { onOpenTract: profiles ? onOpenTract : undefined });
+      await userEvent.fill(searchEl(), 'cingulum');
+      await userEvent.keyboard('{ArrowDown}');
+      const result = document.activeElement as HTMLElement;
+      expect(result.closest('.bundle')?.querySelector('.name')?.textContent?.trim()).toBe(
+        'Cingulum',
+      );
+      expect(result.matches(profiles ? 'button.drill' : 'input[type="checkbox"]')).toBe(true);
+      expect(onOpenTract).not.toHaveBeenCalled();
+      await userEvent.keyboard('{ArrowUp}');
+      expect(document.activeElement).toBe(searchEl());
+    },
+  );
+
   test('Escape with text clears it and keeps focus in the field; on an empty field it bubbles', async () => {
     await ready();
     const outer = vi.fn();

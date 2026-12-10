@@ -41,6 +41,7 @@
   import StatusLine from '../../lib/ui/StatusLine.svelte';
   import { announce, createDebouncedAnnouncer } from '../../lib/ui/announcer.svelte.ts';
   import { downloadText } from '../../lib/ui/download.ts';
+  import { listNav } from '../../lib/ui/list-nav.ts';
   import TractMetrics from './TractMetrics.svelte';
   import TractRow from './TractRow.svelte';
 
@@ -114,6 +115,14 @@
   let searchInput = $state<HTMLInputElement>();
   let retryButton = $state<HTMLButtonElement>();
   let listBody: HTMLDivElement;
+  $effect(() => {
+    if (!searchInput || !listBody) return;
+    const control = onOpenTract ? '.drill' : '.part:first-child input';
+    return listNav(listBody, {
+      field: searchInput,
+      rows: `.bundle:not([hidden]) ${control}:enabled, .search-bridge:enabled`,
+    }).destroy;
+  });
   let revealQuery = false;
   let query = $state('');
   let busy = $state(false);
