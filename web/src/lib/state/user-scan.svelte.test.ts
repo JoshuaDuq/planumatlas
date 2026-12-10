@@ -101,7 +101,10 @@ function setup({
   };
 }
 
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
+});
 
 test('a scan runs its stages once, each with its time, and opens when it is built', async () => {
   vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'performance'] });
@@ -125,7 +128,7 @@ test('a scan runs its stages once, each with its time, and opens when it is buil
     input: { file: 'sub-01_T1w.nii.gz', shape: [176, 256, 256], voxel_mm: [1, 1, 1.2] },
     fits: true,
   });
-  expect(work().stages).toEqual(['reading', 'segmenting', 'fitting', 'building']);
+  expect(work().stages).toEqual(['reading', 'segmenting', 'fitting', 'building', 'lobules']);
   expect(work().input).toEqual({
     file: 'sub-01_T1w.nii.gz',
     shape: [176, 256, 256],
@@ -228,6 +231,107 @@ test('a registered scan opens as its registration begins; its atlases wait for t
   });
   expect(servedAtlases()).toEqual(['desikan', 'destrieux']);
   expect(store.atlasesStaged).toBe(false);
+});
+
+test('the lobules follow the open scan: staged for the app’s next opening, and kept with it', async () => {
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'performance'] });
+  const { keeper, calls } = fakeKeeper();
+  const { store, opened, shown, registered, registrationFailed, work, on, settle } = setup({
+    licence: null,
+    keeper,
+  });
+  const reading = store.read(file());
+  on().onRead({ input: { file: 'T1w.nii.gz', shape: [1, 1, 1], voxel_mm: [1, 1, 1] }, fits: true });
+  expect(work().stages).toEqual(['reading', 'segmenting', 'building', 'lobules']);
+  on().onProgress({ stage: 'building', fraction: null });
+  on().onOpen(built(['desikan']));
+  expect(opened).toHaveBeenCalledOnce();
+  await store.keep();
+  on().onProgress({ stage: 'lobules', fraction: null });
+  expect(work().progress.stage).toBe('lobules');
+  expect(work().lobules).toEqual({ started: expect.any(Number) });
+  vi.advanceTimersByTime(6000);
+  on().onLobules(built(['desikan', 'lobules']));
+  expect(work().lobules?.seconds).toBeCloseTo(6, 3);
+  expect(registered).toHaveBeenCalledExactlyOnceWith('lobules');
+  expect(store.lobulesStaged).toBe(true);
+  expect(store.atlasesStaged).toBe(false);
+  expect(servedAtlases()).toEqual(['desikan']);
+
+  // Nothing follows the lobules: the scan ends built, its registration not failed.
+  settle().resolve(null);
+  await reading;
+  expect(store.state).toEqual({ status: 'idle' });
+  expect(registrationFailed).not.toHaveBeenCalled();
+  expect(store.registrationFailed).toBe(false);
+  // A scan kept as it opens is kept again with its lobules.
+  expect(calls).toEqual(['keep', 'keep']);
+  store.showAtlases();
+  expect(shown).toHaveBeenCalledOnce();
+  adoptStagedFiles();
+  store.follow({ open: opened, showAtlases: shown, registered, registrationFailed });
+  expect(servedAtlases()).toEqual(['desikan', 'lobules']);
+  expect(store.lobulesStaged).toBe(false);
+});
+
+test('beside the registration the lobules keep a row of their own, and the registration its stage', async () => {
+  vi.stubEnv('SCAN_TOOLS', '/scan-tools/');
+  const { store, registered, work, on, settle } = setup();
+  const reading = store.read(file());
+  on().onRead({ input: { file: 'T1w.nii.gz', shape: [1, 1, 1], voxel_mm: [1, 1, 1] }, fits: true });
+  expect(work().stages).toEqual([
+    'reading',
+    'segmenting',
+    'fitting',
+    'registering',
+    'lobules',
+    'building',
+  ]);
+  on().onOpen(built(['desikan']));
+  on().onProgress({ stage: 'registering', fraction: 0 });
+  on().onProgress({ stage: 'lobules', fraction: null });
+  expect(work().progress.stage).toBe('registering');
+  expect(work().lobules).toEqual({ started: expect.any(Number) });
+  on().onLobules(built(['desikan', 'lobules']));
+  expect(registered).toHaveBeenCalledExactlyOnceWith('lobules');
+  // The registration that then fails leaves the scan open with its lobules staged.
+  settle().resolve(null);
+  await reading;
+  expect(store.registrationFailed).toBe(true);
+  expect(store.lobulesStaged).toBe(true);
+});
+
+test('a scan whose lobules are refused stays open as it is and says why, until the next scan', async () => {
+  const { store, opened, registered, registrationFailed, work, on, settle } = setup({
+    licence: null,
+  });
+  const reading = store.read(file());
+  on().onRead({ input: { file: 'T1w.nii.gz', shape: [1, 1, 1], voxel_mm: [1, 1, 1] }, fits: true });
+  on().onOpen(built(['desikan']));
+  on().onProgress({ stage: 'lobules', fraction: null });
+  on().onLobules('field-of-view');
+  expect(work().lobules?.refused).toBe('field-of-view');
+  expect(store.lobulesRefused).toBe('field-of-view');
+  expect(store.lobulesStaged).toBe(false);
+  expect(registered).not.toHaveBeenCalled();
+  settle().resolve(null);
+  await reading;
+  expect(store.state).toEqual({ status: 'idle' });
+  expect(registrationFailed).not.toHaveBeenCalled();
+  expect(opened).toHaveBeenCalledOnce();
+  expect(servedAtlases()).toEqual(['desikan']);
+
+  // Without WebGPU no lobules run: the next scan says so as soon as it is read.
+  const next = store.read(file());
+  expect(store.lobulesRefused).toBeNull();
+  on().onRead({
+    input: { file: 'T1w.nii.gz', shape: [1, 1, 1], voxel_mm: [1, 1, 1] },
+    fits: false,
+  });
+  expect(store.lobulesRefused).toBe('no-webgpu');
+  expect(work().stages).toEqual(['reading', 'segmenting', 'building']);
+  settle().resolve(built(['desikan']));
+  await next;
 });
 
 test('a registration that fails leaves the scan open on the files it has, and says so', async () => {
@@ -410,7 +514,7 @@ test('without a FreeSurfer licence, the scan is built without one and runs no Fr
   expect(ranUnder()).toBeNull();
   expect(work().licensed).toBe(false);
   on().onRead({ input: { file: 'scan.nii', shape: [1, 1, 1], voxel_mm: [1, 1, 1] }, fits: true });
-  expect(work().stages).toEqual(['reading', 'segmenting', 'building']);
+  expect(work().stages).toEqual(['reading', 'segmenting', 'building', 'lobules']);
   settle().resolve(built());
   await reading;
 });

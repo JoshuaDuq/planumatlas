@@ -11,7 +11,7 @@ export const vertexSurfaceFile = (surface: 'white' | 'pial' | 'sphere'): string 
 
 type Step =
   | { step: 'segmentation'; tool: string; version: string }
-  | { step: 'surfaces'; tool: string; model: string; runtime: string }
+  | { step: 'surfaces' | 'lobules'; tool: string; model: string; runtime: string }
   | {
       step: 'registration';
       tool: string;
@@ -70,6 +70,14 @@ export function scanProvenance(
       step: 'surfaces',
       tool: 'TopoFit',
       model: 'FreeSurfer 8.2 (deepsurfer)',
+      runtime: `onnxruntime-web ${dependencies['onnxruntime-web']}, WebGPU`,
+    });
+  if (seconds.lobules != null)
+    steps.push({
+      step: 'lobules',
+      tool: 'FastSurfer CerebNet',
+      model:
+        'CerebNet checkpoints v1.0.0 (doi:10.5281/zenodo.10390742, CC BY 4.0), converted by Planum to ONNX with max unpooling rewritten as strided maxima and weights stored as float16',
       runtime: `onnxruntime-web ${dependencies['onnxruntime-web']}, WebGPU`,
     });
   if (registration)

@@ -202,6 +202,12 @@ describe('the Statistics sheet', () => {
       { label: 'Reading and segmentation', value: `32${NNBSP}s` },
       { label: 'Building the 3D view', value: `4${NNBSP}s` },
     ]);
+    // The cerebellar lobules, labelled after the scan opened, where they ran.
+    const lobules = { ...registered, seconds: { ...registered.seconds, lobules: 5.4 } };
+    expect(sheet(lobules).times.at(-1)).toEqual({
+      label: 'Cerebellar lobules',
+      value: `5${NNBSP}s`,
+    });
     // Without TopoFit the cortex is the hemisphere's envelope, whose area is no pial area.
     expect([en.surfaces, en.regions, en.registration, en.agreement]).toEqual([
       null,

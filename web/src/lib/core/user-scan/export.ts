@@ -17,6 +17,8 @@ import { readGlb } from './glb.ts';
 import { NIFTI_HEADER_BYTES, writeNiftiHeader } from './mgh.ts';
 import { PROVENANCE_FILE, vertexSurfaceFile, type ScanProvenance } from './provenance.ts';
 import { writeSurface, type SurfaceGrid } from './register/surface-file.ts';
+import { CEREBNET_FILE, SUBREGION_LEVEL } from './subregions.ts';
+import type { CutLabel } from './anatomy.ts';
 import {
   scanStem,
   STATISTICS_FILE,
@@ -222,6 +224,7 @@ function readme(
   labels: string,
   surfaces: Surfaces | null,
   folderAtlases: readonly AtlasId[],
+  lobules: boolean,
 ) {
   const subject = statistics.cortex === 'subject';
   const registered = subject || statistics.registration !== null;
@@ -259,6 +262,17 @@ function readme(
       ? '  and the Desikan-Killiany cortical parcels. Every other code reads 0. On the same grid.'
       : '  Desikan-Killiany cortical parcels, on the same grid. The sform places it on the scan.',
   ];
+  if (lobules)
+    lines.push(
+      '',
+      CEREBNET_FILE,
+      subject
+        ? '  The cerebellar lobules of the subject folder’s file of the same name, as FastSurfer’s CerebNet'
+        : "  The cerebellar lobules FastSurfer's CerebNet labelled on this scan, run in the browser after",
+      subject
+        ? '  wrote them: FreeSurfer’s codes (FreeSurferColorLUT.txt) on the same grid.'
+        : "  MindSnap: FreeSurfer's codes (FreeSurferColorLUT.txt) on the same grid, as FastSurfer writes them.",
+    );
   if (surfaces) {
     lines.push(
       '',
@@ -382,6 +396,17 @@ export async function scanExport(
         )
       : null;
   const [cropped, t1] = await Promise.all([gunzip('aseg.volume'), gunzip('mri.volume')]);
+  // The lobules' cut holds their labels where they lie, on the segmentation's crop (files.ts).
+  const lobules = json<{ atlases: Record<string, { file: string; labels: CutLabel[] }> }>(
+    'tissue-labels.json',
+  ).atlases[SUBREGION_LEVEL];
+  const lobuleCodes =
+    lobules &&
+    Uint16Array.from(new Uint16Array(await gunzip(lobules.file)), (index) =>
+      lobules.labels[index]!.region_id?.startsWith(`${SUBREGION_LEVEL}:`)
+        ? lobules.labels[index]!.source_label_id
+        : 0,
+    );
   const folder = `${scanStem(statistics.input.file)}-planum`;
   const entries: ZipEntry[] = [
     {
@@ -393,6 +418,7 @@ export async function scanExport(
         labels,
         surfaces,
         (statistics.folder_atlases ?? []) as AtlasId[],
+        Boolean(lobules),
       ),
     },
     {
@@ -403,6 +429,9 @@ export async function scanExport(
     },
     { name: EXPORT_T1, bytes: await origMgz(new Uint8Array(t1), volumes) },
     { name: labels, bytes: await labelsNifti(new Uint16Array(cropped), volumes) },
+    ...(lobuleCodes
+      ? [{ name: CEREBNET_FILE, bytes: await labelsNifti(lobuleCodes, volumes) }]
+      : []),
     ...(surfaces
       ? [
           ...surfaces.white,

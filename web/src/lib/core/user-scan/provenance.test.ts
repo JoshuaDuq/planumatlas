@@ -33,6 +33,27 @@ describe('provenance.json', () => {
     ]);
   });
 
+  it('names CerebNet’s run where the scan’s lobules were labelled in the browser', () => {
+    const steps = (lobules: number | null) =>
+      scanProvenance(
+        { ...FITTED, seconds: { ...FITTED.seconds, lobules } },
+        'Made by',
+        GRID_TO_SCANNER,
+      ).steps.map(({ step }) => step);
+    expect(steps(5.4)).toEqual(['segmentation', 'surfaces', 'lobules']);
+    expect(steps(null)).toEqual(['segmentation', 'surfaces']);
+    const written = scanProvenance(
+      { ...FITTED, seconds: { ...FITTED.seconds, lobules: 5.4 } },
+      'Made by',
+      GRID_TO_SCANNER,
+    );
+    expect(written.steps[2]).toMatchObject({
+      tool: 'FastSurfer CerebNet',
+      model: expect.stringContaining('doi:10.5281/zenodo.10390742, CC BY 4.0'),
+    });
+    expect(readProvenance(bytes(written))).toEqual(written);
+  });
+
   it('refuses one of another version, of a cortex meshed from the labels, or that contradicts itself', () => {
     const fitted = scanProvenance(FITTED, 'Made by', GRID_TO_SCANNER);
     const subject = scanProvenance(SUBJECT, 'Made by', GRID_TO_SCANNER);

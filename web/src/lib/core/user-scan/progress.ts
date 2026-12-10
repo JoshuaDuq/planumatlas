@@ -8,16 +8,23 @@ const SECONDS: Record<ScanStage, number> = {
   fitting: 8,
   registering: 260,
   building: 4,
+  lobules: 8,
 };
 
-/** The stages a scan runs: TopoFit's fit where WebGPU is, then the registration where its tools are. */
-export function scanStages(fits: boolean, registers: boolean): ScanStage[] {
+/**
+ * The stages a scan runs: TopoFit's fit where WebGPU is and a licence is loaded, then the
+ * registration where its tools are, and the cerebellar lobules where WebGPU is. The lobules run once
+ * the scan opens: beside the registration, or after the building.
+ */
+export function scanStages(webGpu: boolean, licensed: boolean, registers: boolean): ScanStage[] {
+  const fits = webGpu && licensed;
   return [
     'reading',
     'segmenting',
     ...(fits ? (['fitting'] as const) : []),
-    ...(fits && registers ? (['registering'] as const) : []),
+    ...(fits && registers ? (['registering', 'lobules'] as const) : []),
     'building',
+    ...(webGpu && !(fits && registers) ? (['lobules'] as const) : []),
   ];
 }
 

@@ -6,7 +6,7 @@
 import type { ScanAnatomy } from './anatomy.ts';
 import { targetToSource, type Grid } from './conform.ts';
 import type { Dims } from './mesh.ts';
-import type { Side } from './statistics.ts';
+import type { ScanStatistics, Side } from './statistics.ts';
 import type { HemisphereSurfaces, TopoFitSurfaces } from './topofit/surfaces.ts';
 
 /** A measure's value, or why there is none. */
@@ -531,9 +531,9 @@ export function scanQuality({
  * The quality of an archive read back (export.ts). It holds neither the scan as acquired, which the
  * contrast reads, nor FreeSurfer's orig.mgz, norm.mgz, ?h.w-g.pct.mgh, ?h.orig.nofix or
  * ?h.defect_labels: its orig.mgz is the scan as the anatomy shows it. A fitted scan's other measures
- * are absent as they were.
+ * are absent as they were (provenance.ts reads back no other cortex).
  */
-export function archiveQuality(cortex: 'fitted' | 'subject'): ScanQuality {
+export function archiveQuality(cortex: ScanStatistics['cortex']): ScanQuality {
   const archive = { absent: 'archive' } as const;
   return cortex === 'subject'
     ? { contrast: archive, cnr: archive, wm_snr: archive, euler: archive, defects: archive }

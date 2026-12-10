@@ -14,7 +14,7 @@ import {
   type QualityFiles,
 } from './quality.ts';
 import { colourTable, OWN_ANNOTATIONS, readAnnotation, readVertexValues } from './annotation.ts';
-import { toBytes } from './conform.ts';
+import { sameGrid, toBytes } from './conform.ts';
 import {
   EXPORT_LABELS,
   EXPORT_README,
@@ -37,6 +37,7 @@ import {
   type ScanCompanions,
 } from './scan.ts';
 import { ScanError } from './scan-error.ts';
+import { BROWSER_LOBULES, CEREBNET_FILE, subregionLevel } from './subregions.ts';
 import type { Hemisphere } from './topofit/preprocess.ts';
 import type { TopoFitSurfaces } from './topofit/surfaces.ts';
 import { brainCentre, labelPlanes, surfaceOutlines } from './view.ts';
@@ -174,6 +175,11 @@ export interface SubjectBuffers {
   quality: Record<string, ArrayBuffer>;
   /** Of an archive Planum saved: how the scan was made. */
   archive?: ScanProvenance;
+  /**
+   * FastSurfer's CerebNet lobules, where the folder holds them (subregions.ts), or those an archive
+   * holds (export.ts).
+   */
+  cerebnet?: ArrayBuffer;
 }
 
 const sameBytes = (a: ArrayBuffer, b: ArrayBuffer) => {
@@ -222,7 +228,7 @@ export async function readSubjectFiles({ files, archive }: Subject): Promise<Sub
     const mapped = await files.get(mappedAnnotation(hemi))?.arrayBuffer();
     return { read: Object.fromEntries(entries) as HemisphereBuffers, mapped };
   };
-  const [labels, t1, lh, rh, talairach, warp, quality] = await Promise.all([
+  const [labels, t1, lh, rh, talairach, warp, quality, cerebnet] = await Promise.all([
     provenance
       ? read(provenance.cortex === 'subject' ? EXPORT_SUBJECT_LABELS : EXPORT_LABELS)
       : read(LABELS, [MAPPED_LABELS]),
@@ -233,6 +239,7 @@ export async function readSubjectFiles({ files, archive }: Subject): Promise<Sub
     provenance ? undefined : readTalairachFile(files),
     provenance ? undefined : files.get(WARP_FILE)?.arrayBuffer(),
     provenance ? {} : readQualityFiles(files),
+    files.get(CEREBNET_FILE)?.arrayBuffer(),
   ]);
   return {
     labels,
@@ -247,6 +254,7 @@ export async function readSubjectFiles({ files, archive }: Subject): Promise<Sub
     ...(warp !== undefined && { warp }),
     quality,
     ...(provenance && { archive: provenance }),
+    ...(cerebnet && { cerebnet }),
   };
 }
 
@@ -277,12 +285,14 @@ export const subjectBuffers = ({
   hemispheres,
   warp,
   quality,
+  cerebnet,
 }: SubjectBuffers): ArrayBuffer[] => [
   labels,
   t1,
   ...HEMISPHERES.flatMap((hemi) => Object.values(hemispheres[hemi])),
   ...(warp ? [warp] : []),
   ...Object.values(quality),
+  ...(cerebnet ? [cerebnet] : []),
 ];
 
 /**
@@ -425,12 +435,6 @@ function annotations(buffers: SubjectBuffers): string {
     : `${desikan}; Destrieux and the other cortical atlases`;
 }
 
-const sameGrid = (a: NiftiImage, b: NiftiImage) =>
-  a.shape.join() === b.shape.join() &&
-  a.voxelToWorld.every((row, r) =>
-    row.every((value, c) => Math.abs(value - b.voxelToWorld[r]![c]!) < 1e-4),
-  );
-
 /** The quality measures' files the folder holds, read; norm.mgz must lie on the labels' grid. */
 async function qualityFiles(
   quality: SubjectBuffers['quality'],
@@ -488,6 +492,13 @@ export async function buildSubjectFiles(
   const read = readHemispheres(buffers, fsaverage, atlasRecords.regions);
   for (const hemi of HEMISPHERES) onView(surfaceOutlines(SIDE[hemi], read.surfaces[hemi], centre));
   onProgress({ stage: 'building', fraction: null });
+  // Read before the anatomy is built, so a file that cannot be read is refused at once.
+  // An archive's lobules were labelled in the browser where its provenance says so.
+  const subregions = await subregionLevel(
+    buffers.cerebnet,
+    labels,
+    archive?.steps.some(({ step }) => step === 'lobules') ? BROWSER_LOBULES : undefined,
+  );
   const talairach = buffers.talairach === undefined ? null : readTalairach(buffers.talairach);
   const [anatomy, template] = await Promise.all([
     shadedAnatomy(
@@ -512,6 +523,7 @@ export async function buildSubjectFiles(
       ...common,
       voxelToWorld: archive.grid.vox2ras,
       segmentation: `${archive.made_by}; read back from the archive ${name}`,
+      ...(subregions && { subregions }),
       statistics: () => ({
         schema_version: 1,
         input: archive.input,
@@ -543,7 +555,8 @@ export async function buildSubjectFiles(
     ...common,
     voxelToWorld: labels.voxelToWorld,
     ...(template && { template }),
-    segmentation: `FreeSurfer subject folder: aparc+aseg, the white and pial surfaces, the thickness, the sulcal depth and ${annotations(buffers)}, Yeo’s 17 networks, the language network and the body map read from fsaverage through the subject’s sphere.reg`,
+    segmentation: `FreeSurfer subject folder: aparc+aseg, the white and pial surfaces, the thickness, the sulcal depth and ${annotations(buffers)}, Yeo’s 17 networks, the language network and the body map read from fsaverage through the subject’s sphere.reg${subregions ? `; ${subregions.source}` : ''}`,
+    ...(subregions && { subregions }),
     statistics: () => ({
       schema_version: 1,
       input: scanInput(name, orig),

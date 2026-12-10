@@ -161,7 +161,7 @@
     {#if sheet.volumes}
       <h4 class="statistics-subheading">{copy.volumes}</h4>
       {@render table(sheet.volumes, copy.volumes)}
-      <p class="statistics-note statistics-after">{copy.volumesNote(subject)}</p>
+      <p class="statistics-note statistics-after">{copy.volumesNote(statistics.cortex === 'subject')}</p>
     {/if}
     {#if sheet.surfaces}
       <h4 class="statistics-subheading">{copy.surfaces}</h4>
@@ -173,6 +173,11 @@
       <h4 class="statistics-subheading">{copy.midline}</h4>
       {@render table(sheet.midline, copy.midline)}
     {/if}
+    {#each sheet.subregions as family}
+      <h4 class="statistics-subheading">{family.title}</h4>
+      {#if family.structures}{@render table(family.structures, family.title)}{/if}
+      {#if family.midline}{@render table(family.midline, family.title)}{/if}
+    {/each}
     {#if sheet.regions}
       <details class="statistics-regions">
         <summary>{sheet.regions.title}</summary>

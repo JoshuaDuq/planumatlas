@@ -41,6 +41,7 @@ import {
   vertexSurfaceFile,
   type ScanProvenance,
 } from './provenance.ts';
+import { SUBREGION_LEVEL, type SubregionLevel } from './subregions.ts';
 import type { TopoFitSurfaces } from './topofit/surfaces.ts';
 
 /** The scan's own space: scanner RAS millimetres of the file or folder the brain was made from. */
@@ -54,6 +55,15 @@ const COORDINATE_RADIUS_MM = 5;
 
 /** How far past the labelled voxels a map is read for the cut faces, as a published field's margin. */
 const SPACE_MARGIN_MM = 4;
+
+/** How a level's structures are meshed from their labels. */
+const DISPLAY_GEOMETRY = {
+  method:
+    'Marching cubes, then bounded Taubin smoothing that moves no voxel centre across the surface',
+  iterations: SMOOTHING.iterations,
+  maximum_displacement_mm: SMOOTHING.maximumDisplacement,
+  source_volumes_unchanged: true,
+};
 
 /** CDMD's MRI window, which the scan's bytes are scaled to (`WHITE_MATTER_BYTE`). */
 const MRI_DISPLAY = {
@@ -109,6 +119,8 @@ export interface ScanSources {
   surfaces?: TopoFitSurfaces;
   /** Of an archive read back: its folder's name, and the provenance it states, kept as it is. */
   archive?: { name: string; provenance: ScanProvenance };
+  /** A subject folder's CerebNet lobules, as a level of their own. */
+  subregions?: SubregionLevel;
 }
 
 const pick = (object: object, keys: Iterable<string>) => {
@@ -210,9 +222,12 @@ async function volumeFile(
   };
 }
 
-/** The labelled box of the grid, and a volume's voxels inside it. */
-function cropTo(codes: Uint16Array) {
-  const box = boxOf(labelBoxes(codes, GRID).values());
+/** The box the labels and any lobules label on the grid, and a volume's voxels inside it. */
+function cropTo(codes: Uint16Array, lobules?: Uint16Array) {
+  const box = boxOf([
+    ...labelBoxes(codes, GRID).values(),
+    ...(lobules ? labelBoxes(lobules, GRID).values() : []),
+  ]);
   if (!box) throw new Error('The segmentation labels no voxel');
   const shape = box.upper.map((upper, a) => upper - box.lower[a]! + 1) as [number, number, number];
   const [nx, ny] = GRID;
@@ -397,10 +412,19 @@ function scannerSpaces(
 
 /** Every file of the reader's anatomy by name, its manifest among them. */
 export async function scanFiles(sources: ScanSources): Promise<Map<string, ArrayBuffer>> {
-  const { codes, t1, anatomy } = sources;
+  const { codes, t1, anatomy, subregions: level } = sources;
   const files = new Map<string, ArrayBuffer>();
-  const regions = [...anatomy.atlases.flatMap(({ meshes }) => meshes), ...anatomy.structures].map(
-    ({ region }) => region,
+  // The aseg structures the lobules do not refine are drawn on their level too.
+  const borrowed = level
+    ? anatomy.structures.filter(({ region }) => !level.refines.has(region.source_label_id!))
+    : [];
+  const borrows = new Set(borrowed.map(({ region }) => region.id));
+  const regions = [
+    ...anatomy.atlases.flatMap(({ meshes }) => meshes),
+    ...anatomy.structures,
+    ...(level?.meshes ?? []),
+  ].map(({ region }) =>
+    borrows.has(region.id) ? { ...region, also_drawn_in: [SUBREGION_LEVEL] } : region,
   );
   const drawn = new Set(regions.map(({ id }) => id));
 
@@ -419,6 +443,7 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
   for (const { entry, meshes } of anatomy.atlases)
     files.set(`cortex-${entry.id}.glb`, layer(meshes));
   files.set('structures.glb', layer(anatomy.structures));
+  if (level) files.set(`${SUBREGION_LEVEL}.glb`, layer([...level.meshes, ...borrowed]));
   files.set(
     'tissue-envelopes.glb',
     writeGlb(
@@ -433,7 +458,8 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
     ),
   );
 
-  const cropped = cropTo(codes);
+  // CerebNet may label a voxel the segmentation leaves out, so the box holds the lobules too.
+  const cropped = cropTo(codes, level?.cut);
   const tissues = tissueLabels(drawn);
   const [mri, segmentation, ...cuts] = await Promise.all([
     volumeFile('mri.volume', t1, GRID, [0, 0, 0]),
@@ -448,6 +474,23 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
   if (sources.template?.space) files.set(sources.template.space.field.file, sources.template.file);
   files.set('mri.volume', mri.compressed);
   files.set('aseg.volume', segmentation.compressed);
+  if (level) {
+    // The Desikan-Killiany cut, and the lobules' labels where they lie.
+    const desikan = anatomy.atlases.find(({ entry }) => entry.id === 'desikan');
+    if (!desikan) throw new Error('The anatomy has no Desikan-Killiany atlas');
+    const { labels, cut } = atlasCut(desikan, codes, tissues, drawn);
+    const offset = tissues.length + labels.length - 1;
+    for (let voxel = 0; voxel < cut.length; voxel++)
+      if (level.cut[voxel]) cut[voxel] = offset + level.cut[voxel]!;
+    const file = `tissues-${SUBREGION_LEVEL}.volume`;
+    const volume = await volumeFile(file, cropped.take(cut), cropped.shape, cropped.corner);
+    cuts.push({
+      id: SUBREGION_LEVEL,
+      file,
+      ...volume,
+      labels: [...tissues, ...labels, ...level.labels],
+    });
+  }
   for (const { file, compressed } of cuts) files.set(file, compressed);
   const present = new Set(codes);
   const json = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).buffer;
@@ -708,14 +751,21 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
           region_count: structures,
           voxel_to_surface_ras_mm: VOXEL_TO_SURFACE,
           voxel_size_mm: [1, 1, 1],
-          display_geometry: {
-            method:
-              'Marching cubes, then bounded Taubin smoothing that moves no voxel centre across the surface',
-            iterations: SMOOTHING.iterations,
-            maximum_displacement_mm: SMOOTHING.maximumDisplacement,
-            source_volumes_unchanged: true,
-          },
+          display_geometry: DISPLAY_GEOMETRY,
         },
+        ...(level
+          ? [
+              {
+                id: SUBREGION_LEVEL,
+                label: level.label,
+                file: `${SUBREGION_LEVEL}.glb`,
+                region_count: level.meshes.length + borrowed.length,
+                voxel_to_surface_ras_mm: VOXEL_TO_SURFACE,
+                voxel_size_mm: [1, 1, 1],
+                display_geometry: DISPLAY_GEOMETRY,
+              },
+            ]
+          : []),
       ],
       regions,
       solid_envelopes: {
@@ -728,12 +778,25 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
       },
       volumes: { file: 'volumes.json' },
       tissues: { file: 'tissue-labels.json' },
-      cut_atlases: anatomy.atlases.map(({ entry: { id, label, citation } }) => ({
-        id,
-        label,
-        citation,
-        surface: true,
-      })),
+      cut_atlases: [
+        ...anatomy.atlases.map(({ entry: { id, label, citation } }) => ({
+          id,
+          label,
+          citation,
+          surface: true,
+        })),
+        ...(level
+          ? [
+              {
+                id: SUBREGION_LEVEL,
+                label: level.label,
+                citation: level.citation,
+                surface: false,
+                procedure: 'subject-segmentation',
+              },
+            ]
+          : []),
+      ],
       ...(anatomy.networks && { networks: anatomy.networks }),
       ...(anatomy.maps && {
         networks_17: {

@@ -122,6 +122,10 @@ function scanWorker(listener: BuildListener) {
           if (data.kind === 'view') return listener.onView(data.view);
           if (data.kind === 'fit-failed') return listener.onFitFailed();
           if (data.kind === 'open') return listener.onOpen(new Map(data.files));
+          if (data.kind === 'lobules')
+            return listener.onLobules(
+              typeof data.lobules === 'string' ? data.lobules : new Map(data.lobules),
+            );
         } catch (error) {
           // A listener that throws would otherwise leave the scan waiting for ever.
           return reject(error instanceof Error ? error : new Error(String(error)));

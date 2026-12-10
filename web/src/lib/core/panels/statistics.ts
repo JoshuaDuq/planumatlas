@@ -33,9 +33,15 @@ export interface StatisticsTable {
 export interface StatisticsSheet {
   /** FreeSurfer's global volumes the scan carries, each under its aseg.stats name; null where it has none. */
   volumes: StatisticsTable | null;
-  /** Paired structures' volumes by side, then midline structures', where there are any. */
+  /** Paired aseg structures' volumes by side, then midline structures', where there are any. */
   structures: StatisticsTable;
   midline: StatisticsTable | null;
+  /** The same of each family of a subject folder's subregion files (user-scan/subregions.ts). */
+  subregions: {
+    title: string;
+    structures: StatisticsTable | null;
+    midline: StatisticsTable | null;
+  }[];
   surfaces: StatisticsTable | null;
   /**
    * The pial area and mean thickness of the atlas on screen's regions, where TopoFit fitted the cortex;
@@ -133,22 +139,48 @@ export function statisticsSheet({
   const thick = (value: number) => withUnit(decimal(value, 2, lang), 'mm', lang);
 
   const shown = regions.filter((region) => region.atlas === atlas && region.kind === 'cortex');
+  const measured = regions.filter(
+    (region) => region.kind === 'structure' && region.segmentation_volume_mm3 !== undefined,
+  );
   // Each structure's volume by side, in the manifest's order.
-  const volumes = new Map<string, Partial<Record<Region['hemisphere'], number>>>();
-  for (const region of regions) {
-    if (region.kind !== 'structure' || region.segmentation_volume_mm3 === undefined) continue;
-    const name = nameOf(region, lang);
-    const sides = volumes.get(name) ?? {};
-    if (sides[region.hemisphere] !== undefined)
-      throw new Error(`${name} has two ${region.hemisphere} volumes`);
-    sides[region.hemisphere] = region.segmentation_volume_mm3;
-    if (sides.midline !== undefined && (sides.left ?? sides.right) !== undefined) {
-      throw new Error(`${name} is both midline and lateral`);
+  const tables = (structures: readonly Region[]) => {
+    const volumes = new Map<string, Partial<Record<Region['hemisphere'], number>>>();
+    for (const region of structures) {
+      const name = nameOf(region, lang);
+      const sides = volumes.get(name) ?? {};
+      if (sides[region.hemisphere] !== undefined)
+        throw new Error(`${name} has two ${region.hemisphere} volumes`);
+      sides[region.hemisphere] = region.segmentation_volume_mm3;
+      if (sides.midline !== undefined && (sides.left ?? sides.right) !== undefined) {
+        throw new Error(`${name} is both midline and lateral`);
+      }
+      volumes.set(name, sides);
     }
-    volumes.set(name, sides);
+    const lateral = [...volumes].filter(([, sides]) => sides.midline === undefined);
+    const midline = [...volumes].filter(([, sides]) => sides.midline !== undefined);
+    return {
+      structures: {
+        columns: [copy.structure, side.left, side.right],
+        rows: lateral.map(([name, { left, right }]) => [
+          cell(name),
+          ...[left, right].map((volume) => cell(volume === undefined ? '' : mm(volume, 'mm³'))),
+        ]),
+      },
+      midline: midline.length
+        ? {
+            columns: [copy.structure, copy.volume],
+            rows: midline.map(([name, sides]) => [cell(name), cell(mm(sides.midline!, 'mm³'))]),
+          }
+        : null,
+    };
+  };
+  // A subject folder's subregions by family, each family's structures in the manifest's order.
+  const families = new Map<string, Region[]>();
+  for (const region of measured) {
+    if (region.atlas === 'aseg') continue;
+    const family = labelOf(region, lang)!.subgroup!;
+    families.set(family, [...(families.get(family) ?? []), region]);
   }
-  const lateral = [...volumes].filter(([, sides]) => sides.midline === undefined);
-  const midline = [...volumes].filter(([, sides]) => sides.midline !== undefined);
   const { input, seconds, surfaces, thickness, registration } = statistics;
   const grayVolumes = statistics.gray_volumes ?? null;
   const surface = statistics.surface_measures ?? null;
@@ -186,9 +218,15 @@ export function statisticsSheet({
   };
   const given = VOLUME_ROWS.filter(([measure]) => statistics.volumes?.[measure] !== undefined);
   const times: { label: string; value: string }[] = [];
-  for (const stage of ['segmentation', 'surfaces', 'registration', 'building'] as const) {
+  for (const stage of [
+    'segmentation',
+    'surfaces',
+    'registration',
+    'building',
+    'lobules',
+  ] as const) {
     const value = seconds[stage];
-    if (value !== null)
+    if (value !== null && value !== undefined)
       times.push({
         label: copy.stages[stage],
         value: withUnit(decimal(value, 0, lang), 's', lang),
@@ -233,19 +271,15 @@ export function statisticsSheet({
           }),
         }
       : null,
-    structures: {
-      columns: [copy.structure, side.left, side.right],
-      rows: lateral.map(([name, { left, right }]) => [
-        cell(name),
-        ...[left, right].map((volume) => cell(volume === undefined ? '' : mm(volume, 'mm³'))),
-      ]),
-    },
-    midline: midline.length
-      ? {
-          columns: [copy.structure, copy.volume],
-          rows: midline.map(([name, sides]) => [cell(name), cell(mm(sides.midline!, 'mm³'))]),
-        }
-      : null,
+    ...tables(measured.filter((region) => region.atlas === 'aseg')),
+    subregions: [...families].map(([title, structures]) => {
+      const family = tables(structures);
+      return {
+        title,
+        structures: family.structures.rows.length ? family.structures : null,
+        midline: family.midline,
+      };
+    }),
     surfaces: surfaces && {
       columns: [copy.side, copy.white, copy.pial, ...(thickness ? [copy.meanThickness] : [])],
       rows: SIDES.map((s) => [

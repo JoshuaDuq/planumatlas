@@ -245,7 +245,7 @@
       ],
       "procedure": "scripts/segment_cerebellum.py: FastSurfer run_fastsurfer.sh --seg_only --no_hypothal --no_cc --no_biasfield --device cpu --threads 4 on orig.mgz; mri/cerebellum.CerebNet.nii.gz rewritten with orig.mgz's header, labels unchanged",
       "citation": "https://doi.org/10.1016/j.neuroimage.2022.119703",
-      "license": "FastSurfer and its CerebNet models are Apache-2.0."
+      "license": "FastSurfer is Apache-2.0; its CerebNet checkpoints v1.0.0 (doi:10.5281/zenodo.10390742) are CC BY 4.0."
     },
     {
       "path": "data/nextbrain-cdmd/nextbrain-cdmd.mgz",
@@ -2926,7 +2926,7 @@
       ],
       "procedure": "scripts/segment_cerebellum.py: FastSurfer run_fastsurfer.sh --seg_only --no_hypothal --no_cc --no_biasfield --device cpu --threads 4 on orig.mgz; mri/cerebellum.CerebNet.nii.gz rewritten with orig.mgz's header, labels unchanged",
       "citation": "https://doi.org/10.1016/j.neuroimage.2022.119703",
-      "license": "FastSurfer and its CerebNet models are Apache-2.0."
+      "license": "FastSurfer is Apache-2.0; its CerebNet checkpoints v1.0.0 (doi:10.5281/zenodo.10390742) are CC BY 4.0."
     },
     {
       "path": "data/mni152/mri/striatal-networks.mgz",
@@ -3917,6 +3917,63 @@
       "procedure": "scripts/fetch_language_network.py: the hemisphere's map unpacked unchanged from the figshare archive",
       "citation": "https://doi.org/10.1038/s41597-022-01645-3",
       "license": "CC BY 4.0"
+    },
+    {
+      "path": "web/src/lib/core/user-scan/cerebnet/cerebnet-axial.onnx",
+      "sha256": "84e2461c8217b72a68748164e6cd09237d7af7953f7d2131df2d0bda577f3b3e",
+      "derived_from": [
+        {
+          "url": "https://github.com/Deep-MI/FastSurfer",
+          "tag": "v2.6.0",
+          "commit": "1dc024735371f65bc4b94a272cf596be6ddf4f21"
+        },
+        {
+          "checkpoint": "CerebNet_axial_v1.0.0.pkl",
+          "sha256": "7e93f3e69dc6a8e7b11d223b59069a9f09f7f48474eb3bd31ea70cee3f603e33",
+          "url": "https://doi.org/10.5281/zenodo.10390742"
+        }
+      ],
+      "procedure": "scripts/prepare_scan_cerebnet.py: FastSurferCNN as CerebNet builds it, converted to ONNX with max pooling and max unpooling rewritten as strided maxima and masks, maxout as elementwise maxima and PReLU as LeakyReLU; float32 weights stored as float16",
+      "citation": "https://doi.org/10.1016/j.neuroimage.2022.119703",
+      "license": "CC BY 4.0: CerebNet Checkpoints v1.0.0 by David K\u00fcgler, Jenny Faber, Emad Bahrami-Rad and Martin Reuter (doi:10.5281/zenodo.10390742), changed by Planum as the procedure states"
+    },
+    {
+      "path": "web/src/lib/core/user-scan/cerebnet/cerebnet-coronal.onnx",
+      "sha256": "5499491078073db9cde7d661b8782a1e1e74dc80e7dc4ab167a4b7efe9396665",
+      "derived_from": [
+        {
+          "url": "https://github.com/Deep-MI/FastSurfer",
+          "tag": "v2.6.0",
+          "commit": "1dc024735371f65bc4b94a272cf596be6ddf4f21"
+        },
+        {
+          "checkpoint": "CerebNet_coronal_v1.0.0.pkl",
+          "sha256": "3a6fb6c3ea1b5f549d00f99840cc9dd406dd1c0552213c7871f5fc0ef5ca9036",
+          "url": "https://doi.org/10.5281/zenodo.10390742"
+        }
+      ],
+      "procedure": "scripts/prepare_scan_cerebnet.py: FastSurferCNN as CerebNet builds it, converted to ONNX with max pooling and max unpooling rewritten as strided maxima and masks, maxout as elementwise maxima and PReLU as LeakyReLU; float32 weights stored as float16",
+      "citation": "https://doi.org/10.1016/j.neuroimage.2022.119703",
+      "license": "CC BY 4.0: CerebNet Checkpoints v1.0.0 by David K\u00fcgler, Jenny Faber, Emad Bahrami-Rad and Martin Reuter (doi:10.5281/zenodo.10390742), changed by Planum as the procedure states"
+    },
+    {
+      "path": "web/src/lib/core/user-scan/cerebnet/cerebnet-sagittal.onnx",
+      "sha256": "dd7e01262549c3a09476ec74bfcdebc7859c58372a4fd5881338bc47604cfcd1",
+      "derived_from": [
+        {
+          "url": "https://github.com/Deep-MI/FastSurfer",
+          "tag": "v2.6.0",
+          "commit": "1dc024735371f65bc4b94a272cf596be6ddf4f21"
+        },
+        {
+          "checkpoint": "CerebNet_sagittal_v1.0.0.pkl",
+          "sha256": "182a3984905035dd99eac640943292ce5a5872e77e0ba87823622758bc3fc495",
+          "url": "https://doi.org/10.5281/zenodo.10390742"
+        }
+      ],
+      "procedure": "scripts/prepare_scan_cerebnet.py: FastSurferCNN as CerebNet builds it, converted to ONNX with max pooling and max unpooling rewritten as strided maxima and masks, maxout as elementwise maxima and PReLU as LeakyReLU; float32 weights stored as float16",
+      "citation": "https://doi.org/10.1016/j.neuroimage.2022.119703",
+      "license": "CC BY 4.0: CerebNet Checkpoints v1.0.0 by David K\u00fcgler, Jenny Faber, Emad Bahrami-Rad and Martin Reuter (doi:10.5281/zenodo.10390742), changed by Planum as the procedure states"
     }
   ]
 }

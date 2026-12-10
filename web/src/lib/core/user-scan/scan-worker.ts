@@ -1,4 +1,5 @@
 import { MapFileError } from '../user-map/map-file-error.ts';
+import type { LobuleRefusal } from './cerebnet/lobules.ts';
 import type { NiftiImage } from '../user-map/nifti.ts';
 import {
   buildScanFiles,
@@ -53,7 +54,12 @@ export type ScanReply =
   | { kind: 'fit-failed' }
   /** The files the scan opens on while it is registered. */
   | { kind: 'open'; files: [string, ArrayBuffer][] }
-  /** Every file of the anatomy; null where the registration failed and the opened files stand. */
+  /** The open scan's files with its cerebellar lobules, or why it has none. */
+  | { kind: 'lobules'; lobules: [string, ArrayBuffer][] | LobuleRefusal }
+  /**
+   * Every file of the anatomy; null where the opened files stand: the registration failed, or the
+   * lobules ended the scan.
+   */
   | { kind: 'build'; files: [string, ArrayBuffer][] | null }
   | {
       kind: 'error';
@@ -87,6 +93,12 @@ scope.onmessage = async ({ data: job }) => {
       if (fits && job.licence !== null) {
         void import('./topofit/surfaces.ts')
           .then(({ loadTopoFit }) => loadTopoFit())
+          .catch(() => {});
+      }
+      // So do CerebNet's, which need no licence; the lobules fetch them again if this fails.
+      if (fits) {
+        void import('./cerebnet/lobules.ts')
+          .then(({ loadCerebNet }) => loadCerebNet())
           .catch(() => {});
       }
       return;
@@ -127,6 +139,10 @@ scope.onmessage = async ({ data: job }) => {
         onFitFailed: () => scope.postMessage({ kind: 'fit-failed' }, []),
         onOpen: (opened) =>
           scope.postMessage({ kind: 'open', files: [...opened] }, [...opened.values()]),
+        onLobules: (lobules) =>
+          typeof lobules === 'string'
+            ? scope.postMessage({ kind: 'lobules', lobules }, [])
+            : scope.postMessage({ kind: 'lobules', lobules: [...lobules] }, [...lobules.values()]),
       },
       read.fits,
       read.licence,

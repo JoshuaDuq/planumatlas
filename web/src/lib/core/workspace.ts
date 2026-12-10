@@ -173,6 +173,8 @@ export function noticeActionLabel(lang: Language, action: NonNullable<Notice['ac
       return t(lang, 'clinical').focusRegion;
     case 'show-atlases':
       return scanCopy(lang).showAtlases;
+    case 'show-lobules':
+      return scanCopy(lang).showLobules;
     default:
       throw new Error(`Unknown notice action: ${action}`);
   }

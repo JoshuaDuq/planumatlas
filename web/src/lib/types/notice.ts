@@ -1,7 +1,7 @@
 /**
  * What a notice offers beside its text (ui/chrome/notice.js:36): a reload, the failed command again,
  * the view before a reveal, the lesion a placed coordinate replaced, the region a stage click
- * replaced, or the registered atlases of the reader's scan.
+ * replaced, or the registered atlases or cerebellar lobules of the reader's scan.
  */
 export type NoticeAction =
   | 'reload'
@@ -11,7 +11,8 @@ export type NoticeAction =
   | 'restore-lesion'
   | 'undo-pick'
   | 'focus-region'
-  | 'show-atlases';
+  | 'show-atlases'
+  | 'show-lobules';
 
 /**
  * One standing message (state/session.js:139). An error stands until the reader dismisses or

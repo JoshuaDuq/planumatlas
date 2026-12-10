@@ -50,6 +50,8 @@ export interface ScanStatistics {
     surfaces: number | null;
     registration: number | null;
     building: number;
+    /** CerebNet's cerebellar lobules, labelled and meshed once the scan opened; absent before they ran. */
+    lobules?: number | null;
   };
   surfaces: Record<Side, SurfaceAreas> | null;
   /**
