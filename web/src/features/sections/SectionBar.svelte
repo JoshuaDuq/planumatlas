@@ -888,6 +888,10 @@
       .cut-number {
         font-size: var(--text-title);
       }
+      /* The field meets the scrollport's top edge. Keep its ring inside the validation border. */
+      .cut-number:focus-visible {
+        outline-offset: -4px;
+      }
     }
     /* A short landscape stage uses one row when the dock has room for the slider and its ends. */
     @media (max-height: 480px) and (orientation: landscape) {
