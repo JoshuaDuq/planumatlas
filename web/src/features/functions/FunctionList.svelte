@@ -105,7 +105,7 @@
   let listElement = $state<HTMLElement | null>(null);
 
   $effect(() => {
-    if (input && listElement) return model.attachSearch(input, listElement);
+    if (input && scroller?.parentElement) return model.attachSearch(input, scroller.parentElement);
   });
   $effect(() => {
     if (input && listElement) {
@@ -308,26 +308,26 @@
     {copy.coverage(model.domains.domains.length, model.domains.search?.terms.size ?? 0)}
   </p>
   {#if !query}<AboutData place="functions" {lang} host="list" />{/if}
-  {#if model.comparing}
-    <div class="compare-bar">
-      <p class="compare-picked" aria-live="polite">
-        {full
-          ? functionName(model.domains, compareId(model.picked), lang)
-          : copy.comparePrompt(model.picked.length)}
-        {#if full}<span class="compare-limit">{copy.compareFull}</span>{/if}
-      </p>
-      <button
-        type="button"
-        class="compare-open"
-        data-compare-open
-        aria-disabled={full ? undefined : 'true'}
-        onclick={() => full && model.compare()}
-      >
-        {copy.compareOpen}
-      </button>
-    </div>
-  {/if}
 </div>
+{#if model.exploring && model.comparing}
+  <div class="compare-bar">
+    <p class="compare-picked" aria-live="polite">
+      {full
+        ? functionName(model.domains, compareId(model.picked), lang)
+        : copy.comparePrompt(model.picked.length)}
+      {#if full}<span class="compare-limit">{copy.compareFull}</span>{/if}
+    </p>
+    <button
+      type="button"
+      class="compare-open"
+      data-compare-open
+      aria-disabled={full ? undefined : 'true'}
+      onclick={() => full && model.compare()}
+    >
+      {copy.compareOpen}
+    </button>
+  </div>
+{/if}
 
 <!-- The overview is the whole list, not a coloured function: it starts on the inset, like the captions. -->
 {#snippet row(item: FunctionRow, overview = false, own = true)}
@@ -647,9 +647,7 @@
 
     /* The picks and the Compare button stay in view under the list while it scrolls. */
     .compare-bar {
-      position: sticky;
-      bottom: 0;
-      z-index: 2;
+      flex: none;
       display: flex;
       align-items: center;
       gap: var(--space-3);
