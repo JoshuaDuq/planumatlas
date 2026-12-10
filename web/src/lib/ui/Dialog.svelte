@@ -213,6 +213,13 @@
     .dialog-header > :first-child {
       min-width: 0;
     }
+    .dialog-header :global(h2) {
+      font-size: var(--text-title);
+      font-weight: 600;
+      line-height: var(--lh-title);
+      letter-spacing: -0.01em;
+      overflow-wrap: anywhere;
+    }
     /* The glyph, not its ground, meets the content edge; a ground grown with reader text stops at the dialog's. */
     .dialog-header :global(.dialog-close) {
       flex: none;
