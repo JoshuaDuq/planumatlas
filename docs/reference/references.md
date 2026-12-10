@@ -1,8 +1,10 @@
 # References and licensing
 
+This page lists the primary source of every layer Planum draws, the version of each dataset used, the terms under which its data are redistributed and the acknowledgements those terms require.
+
 ## Bibliography
 
-Every paper here, and in the clinical and circuit data, is checked by its PMID and DOI against the PubMed, Bookshelf and Crossref records that `scripts/fetch_references.py` writes to `data/reference-records.json`; dataset DOIs are not. Years are PubMed's journal-issue year.
+Entries are grouped by the layer they serve; the sentence after an entry states the version used and what was taken from it. Every paper here, and in the clinical and circuit data, is checked by its PMID and DOI against the PubMed, Bookshelf and Crossref records that `scripts/fetch_references.py` writes to `data/reference-records.json`, and a test compares each entry's first author, title, year and DOI with its record. Dataset DOIs are not checked in this way. Years are PubMed's journal-issue year.
 
 ### Cortical and subcortical atlases
 
@@ -54,7 +56,7 @@ Every paper here, and in the clinical and circuit data, is checked by its PMID a
 - **HCP1065 tract atlas.**
   Yeh, F.-C. (2022). Population-based tract-to-region connectome of the human brain and its hierarchical topology. *Nature Communications*, 13(1), 4933. [doi:10.1038/s41467-022-32595-4](https://doi.org/10.1038/s41467-022-32595-4). PMID 35995773. Its population-averaged streamlines ([release `hcp1065`](https://github.com/data-others/atlas/releases/tag/hcp1065), CC BY-SA 4.0) are the tracts drawn on the MNI template.
 - **TractSeg.**
-  Wasserthal, J., Neher, P., & Maier-Hein, K. H. (2018). TractSeg - Fast and accurate white matter tract segmentation. *NeuroImage*, 183, 239–253. [doi:10.1016/j.neuroimage.2018.07.070](https://doi.org/10.1016/j.neuroimage.2018.07.070). PMID 30086412. CDMD's SLF I–III and seven callosal segments are TractSeg 2.10's (Apache-2.0), with its pretrained weights (CC BY 4.0, Zenodo).
+  Wasserthal, J., Neher, P., & Maier-Hein, K. H. (2018). TractSeg - Fast and accurate white matter tract segmentation. *NeuroImage*, 183, 239–253. [doi:10.1016/j.neuroimage.2018.07.070](https://doi.org/10.1016/j.neuroimage.2018.07.070). PMID 30086412. CDMD's SLF I–III, seven callosal segments, middle and inferior cerebellar peduncles and anterior thalamic radiations, 18 bundles in all, are TractSeg 2.10's (Apache-2.0), with its pretrained weights (CC BY 4.0, Zenodo).
 - **MRtrix3.**
   Tournier, J.-D., Smith, R., Raffelt, D., Tabbara, R., Dhollander, T., Pietsch, M., Christiaens, D., Jeurissen, B., Yeh, C.-H., & Connelly, A. (2019). MRtrix3: A fast, flexible and open software framework for medical image processing and visualisation. *NeuroImage*, 202, 116137. [doi:10.1016/j.neuroimage.2019.116137](https://doi.org/10.1016/j.neuroimage.2019.116137). PMID 31473352. Version 3.0.8 (MPL-2.0) fits the CSD peaks TractSeg reads, aligns them to its template and fits CDMD's tensor FA.
 - **CerebNet.**
@@ -107,13 +109,13 @@ Nothing here was measured in the brain shown. Each source reaches it by an area'
 
   Lemaréchal, J.-D., Jedynak, M., Trebaul, L., Boyer, A., Tadel, F., Bhattacharjee, M., … David, O., & F-TRACT consortium (2022). A brain atlas of axonal and synaptic delays based on modelling of cortico-cortical evoked potentials. *Brain*, 145(5), 1653–1667. [doi:10.1093/brain/awab362](https://doi.org/10.1093/brain/awab362). PMID 35416942. Cited for the lengthening of delays with distance that the peak-delay check tests; its modelled axonal delays are not shown.
 - **Thalamocortical stimulation responses.**
-  Lyu, D., Stiger, J. R., Lusk, Z., Buch, V., & Parvizi, J. (2025). Mapping human thalamocortical connectivity with electrical stimulation and recording. *Nature Neuroscience*, 28(8), 1797–1809. [doi:10.1038/s41593-025-02009-x](https://doi.org/10.1038/s41593-025-02009-x). PMID 40664975. The data are the authors' Zenodo record ([10.5281/zenodo.16939708](https://doi.org/10.5281/zenodo.16939708)); contacts reach Destrieux areas through HCP's `fs_LR`-to-`fsaverage` sphere deformations.
+  Lyu, D., Stiger, J. R., Lusk, Z., Buch, V., & Parvizi, J. (2025). Mapping human thalamocortical connectivity with electrical stimulation and recording. *Nature Neuroscience*, 28(8), 1797–1809. [doi:10.1038/s41593-025-02009-x](https://doi.org/10.1038/s41593-025-02009-x). PMID 40664975. The data are the authors' Zenodo record ([10.5281/zenodo.16939708](https://doi.org/10.5281/zenodo.16939708)), a later version of the deposit the paper cites ([10.5281/zenodo.15330862](https://doi.org/10.5281/zenodo.15330862)); contacts reach Destrieux areas through HCP's `fs_LR`-to-`fsaverage` sphere deformations.
 - **Visual field map.**
   Benson, N. C., Jamison, K. W., Arcaro, M. J., Vu, A. T., Glasser, M. F., Coalson, T. S., Van Essen, D. C., Yacoub, E., Ugurbil, K., Winawer, J., & Kay, K. (2018). The Human Connectome Project 7 Tesla retinotopy dataset: Description and population receptive field analysis. *Journal of Vision*, 18(13), 23. [doi:10.1167/18.13.23](https://doi.org/10.1167/18.13.23). PMID 30593068.
 
   Benson, N. C., Butt, O. H., Brainard, D. H., & Aguirre, G. K. (2014). Correction of distortion in flattened representations of the cortical surface allows prediction of V1–V3 functional organization from anatomy. *PLoS Computational Biology*, 10(3), e1003538. [doi:10.1371/journal.pcbi.1003538](https://doi.org/10.1371/journal.pcbi.1003538). PMID 24676149. The template is version 4.0, fitted to the HCP 7T group average, from [neuropythy](https://github.com/noahbenson/neuropythy) at commit `a3d240f`.
 
-  Wang, L., Mruczek, R. E., Arcaro, M. J., & Kastner, S. (2015). Probabilistic maps of visual topography in human cortex. *Cerebral Cortex*, 25(10), 3911–3931. [doi:10.1093/cercor/bhu277](https://doi.org/10.1093/cercor/bhu277). PMID 25452571. The 25 named visual areas: the maximum-probability atlas on `fsaverage` that the HCP 7T retinotopy dataset distributes in `atlasmgz.zip` ([OSF bw9ec](https://osf.io/bw9ec/)).
+  Wang, L., Mruczek, R. E., Arcaro, M. J., & Kastner, S. (2015). Probabilistic maps of visual topography in human cortex. *Cerebral Cortex*, 25(10), 3911–3931. [doi:10.1093/cercor/bhu277](https://doi.org/10.1093/cercor/bhu277). PMID 25452571. The 25 topographic maps the viewer names, which cover 22 visual areas because V1, V2 and V3 are each mapped in a dorsal and a ventral part: the maximum-probability atlas on `fsaverage` that the HCP 7T retinotopy dataset distributes in `atlasmgz.zip` ([OSF bw9ec](https://osf.io/bw9ec/)).
 - **Body map.**
   Barch, D. M., Burgess, G. C., Harms, M. P., Petersen, S. E., Schlaggar, B. L., Corbetta, M., … Van Essen, D. C., & WU-Minn HCP Consortium (2013). Function in the human connectome: Task-fMRI and individual differences in behavior. *NeuroImage*, 80, 169–189. [doi:10.1016/j.neuroimage.2013.05.033](https://doi.org/10.1016/j.neuroimage.2013.05.033). PMID 23684877. The data are the motor task's group z maps of 486 people, foot, hand and tongue each minus the average of the movements, from [NeuroVault collection 457](https://neurovault.org/collections/457/).
 
@@ -181,7 +183,7 @@ Each fingerprint is its own EBRAINS dataset of receptor densities measured by Zi
 | `fsaverage` assets (built locally, not published) | FreeSurfer distribution | FreeSurfer Software License |
 | `cdmd` assets and tracts | MGH CDMD, figshare | CC0 1.0 |
 | `cortical-thickness.json`, `thickness-destrieux.field`, `thickness-desikan.field` | FreeSurfer 8.2 thickness of CDMD sub_013 | CC0 1.0; the HCP-MMP, Julich-Brain and Schaefer means in `cortical-thickness.json` follow those atlases' rows |
-| `cdmd` SLF I–III and callosal segments | TractSeg pretrained weights | CC BY 4.0 (attribution) |
+| `cdmd` SLF I–III, callosal segments, cerebellar peduncles and anterior thalamic radiations | TractSeg pretrained weights | CC BY 4.0 (attribution) |
 | `mni152` tracts (`public/diffusion/mni152-hcp1065/`) | HCP1065 population-averaged tract atlas (Yeh 2022) | CC BY-SA 4.0, with the HCP acknowledgment |
 | HCP-MMP-derived files | Human Connectome Project | WU-Minn HCP Open Access Data Use Terms |
 | `cab-np.json` | CAB-NP (Rutgers, Yale) | Non-commercial |
@@ -229,7 +231,7 @@ The complete agreement is in [`public/models/licenses/FreeSurfer.html`](https://
 
 ### CC0 1.0 (CDMD)
 
-CDMD is dedicated to the public domain. Its T1 in `public/diffusion/cdmd-sub-013/` is the file its reconstruction imported, stored as int16 with a scale and offset on the same header, grid and affine; its 30 TRK bundles were tracked here from its own diffusion data (17 by RecoBundles, 13 by TractSeg), had their ends trimmed back inside the brain and were resampled to 0.5 mm steps, and its FA map is the tensor FA of that diffusion data resampled onto the T1, as `provenance.json` records.
+CDMD is dedicated to the public domain. Its T1 in `public/diffusion/cdmd-sub-013/` is the file its reconstruction imported, stored as int16 with a scale and offset on the same header, grid and affine; its 35 TRK bundles were tracked here from its own diffusion data (17 by RecoBundles, 18 by TractSeg), had their ends trimmed back inside the brain and were resampled to 0.5 mm steps, and its FA map is the tensor FA of that diffusion data resampled onto the T1, as `provenance.json` records.
 
 ### NextBrain
 
@@ -251,11 +253,11 @@ Non-commercial, and shared alike: the Julich-Brain files derived for each brain 
 
 ### CC BY-SA 4.0 (arterial territories)
 
-Attribution, and shared alike: the arterial territory files derived for each brain stay under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), with Liu et al. (2023) credited and the changes stated (registration of the atlas's template to the subject, nearest-neighbour transfer, and per-vertex and per-region territories drawn from it). The atlas's label file names CC BY-SA 4.0 but links the CC BY legal code; Planum takes the stricter reading. The rest of each cortex mesh keeps its own source's terms.
+Attribution, and shared alike: the arterial territory files derived for each brain stay under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), with Liu et al. (2023) credited and the changes stated (registration of the atlas's template to the subject, nearest-neighbour transfer, and per-vertex and per-region territories drawn from it). The atlas's label file names CC BY-SA 4.0 but links the CC BY legal code, and the atlas's NITRC project page lists its licence as Attribution; Planum takes the stricter reading. The rest of each cortex mesh keeps its own source's terms.
 
 ### CC BY-SA 4.0 (HCP1065 tract atlas)
 
-Attribution, and shared alike: the 21 TRK files in `public/diffusion/mni152-hcp1065/` stay under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), with Yeh (2022) credited and the changes stated in `provenance.json`: every fourth streamline of each atlas file kept, the points read at their voxel centres and multiplied by the template's scale of 0.9, the cingulum's five parts joined into one bundle per side, each end trimmed back inside the template's brain, and the lines resampled to 0.5 mm steps. The atlas is derived from Human Connectome Project data, whose acknowledgment `provenance.json` carries. The brain outline beside them is the template's own.
+Attribution, and shared alike: the 23 TRK files in `public/diffusion/mni152-hcp1065/` stay under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), with Yeh (2022) credited and the changes stated in `provenance.json`: every fourth streamline of each atlas file kept, the points read at their voxel centres and multiplied by the template's scale of 0.9, the cingulum's five parts joined into one bundle per side, each end trimmed back inside the template's brain, and the lines resampled to 0.5 mm steps. The atlas is derived from Human Connectome Project data, whose acknowledgment `provenance.json` carries. The brain outline beside them is the template's own.
 
 ### CC BY-NC 3.0 (functional cerebellar atlas)
 
@@ -277,7 +279,7 @@ Non-commercial, and shared alike, as for Julich-Brain. `receptor-fingerprints.js
 
 ### CC BY 4.0 (stimulation responses)
 
-Attribution: `stimulation-responses.json` credits Lyu et al. (2025) and its Zenodo record and states the changes: the authors' per-pair classifications pooled into response rates for each pair of their labels, by side, and contacts assigned to Destrieux areas through HCP's sphere deformations. `functional-connectivity.json` credits Domhof et al. (2021) and its EBRAINS dataset; the change: each Julich-Brain area's correlations given to the parcel of its name. `network-connectivity.json` credits the same; the change: the 200 subjects' matrices averaged in Fisher z, each Schaefer parcel given its 7-network label, and the parcels sorted by network. TractSeg's pretrained weights, behind the SLF I–III and callosal segments, are under the same licence and credited in the bibliography. So are the visual areas of Wang et al. (2015), credited with the HCP 7T retinotopy dataset that distributes them; the change: each area carried from `fsaverage` onto this brain from the nearest vertex of the registered spheres, with a name's anchor chosen in each.
+Attribution: `stimulation-responses.json` credits Lyu et al. (2025) and its Zenodo record and states the changes: the authors' per-pair classifications pooled into response rates for each pair of their labels, by side, and contacts assigned to Destrieux areas through HCP's sphere deformations. `functional-connectivity.json` credits Domhof et al. (2021) and its EBRAINS dataset; the change: each Julich-Brain area's correlations given to the parcel of its name. `network-connectivity.json` credits the same; the change: the 200 subjects' matrices averaged in Fisher z, each Schaefer parcel given its 7-network label, and the parcels sorted by network. TractSeg's pretrained weights, behind the 18 TractSeg bundles, are under the same licence and credited in the bibliography. So are the visual areas of Wang et al. (2015), credited with the HCP 7T retinotopy dataset that distributes them; the change: each area carried from `fsaverage` onto this brain from the nearest vertex of the registered spheres, with a name's anchor chosen in each.
 
 ### AGPL-3.0 (visual field map)
 
