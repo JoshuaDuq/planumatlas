@@ -197,11 +197,21 @@
 
   const Lists = $derived(dataLists.component);
   let open = $state(false);
-  function prepareLists() {
-    if (!Lists) {
+  let panel: HTMLDivElement;
+  async function prepareLists() {
+    if (Lists) return;
+    try {
+      await loadLists();
+    } catch {
       // A missing deployment chunk already offers Reload through the page's preload-error notice.
-      void loadLists().catch(() => (open = false));
+      if (document.activeElement === panel) toggle.focus();
+      open = false;
+      return;
     }
+    // Tab can enter the panel before its toolbars arrive. Follow their normal tab order once ready.
+    await tick();
+    if (open && document.activeElement === panel)
+      panel.querySelector<HTMLButtonElement>('button[tabindex="0"]')?.focus();
   }
   function intent() {
     onAtlasIntent();
@@ -320,7 +330,6 @@
   $effect(() => {
     if (!open || reference || !onPanel) return;
     const report = onPanel;
-    const panel = root.querySelector<HTMLElement>('.masthead-data')!;
     const measure = () =>
       report(
         (panel.offsetParent as HTMLElement).getBoundingClientRect().left +
@@ -422,9 +431,15 @@
       {/each}
     </span>
   </button>
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div
+    bind:this={panel}
     id={dataId}
     class="masthead-data scroll-edge"
+    role="group"
+    aria-label={copy.dataSummary}
+    aria-describedby={open && !Lists ? `${dataId}-loading` : undefined}
+    tabindex={open && !Lists ? 0 : -1}
     data-open={open ? '' : undefined}
     data-instant={instant ? '' : undefined}
   >
@@ -481,7 +496,7 @@
         {onAtlasIntent}
       />
     {:else if open}
-      <p class="data-loading" role="status">{copy.loading}</p>
+      <p class="data-loading" id={`${dataId}-loading`} role="status">{copy.loading}</p>
     {/if}
   </div>
 </div>
