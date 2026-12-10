@@ -1,12 +1,12 @@
 # Donor tissue
 
-The region detail of a NextBrain region shows a Luxol fast blue (LFB) section through that structure, with the structure outlined. The section comes from one of the five donor hemispheres NextBrain was built from (Casamitjana et al. 2025), and the outline is that donor's own label. The tissue is another person's brain, not the brain shown, and the caption says so first. Of Planum's 264 NextBrain labels, 213 have a plate.
+The region detail of a NextBrain region shows a Luxol fast blue (LFB) section through that structure, with the structure outlined. The section comes from one of the five donor hemispheres NextBrain was built from (Casamitjana et al. 2025), and the outline is that donor's own label. The tissue is another person's brain, not the brain shown, and the caption says so first. Of the 263 NextBrain labels Planum draws, 214 have a plate; the 49 others name a different region in the donors' labelling protocol and have none.
 
 ```{figure} figures/donor-tissue-1-light.webp
 :alt: Three panels. a, a coronal cut through the midbrain of the brain shown, NextBrain's labels in colour and the left red nucleus outlined. b, the Donor tissue section of the region detail: a blue-stained tissue section with a rounded structure outlined in white at its lower left, the letters S, L and R at its edges, a 10 mm scale bar, zoom buttons, and a caption that begins "Not this brain." c, the same section closer, the outlined structure filling a third of the picture, with a 5 mm scale bar.
 :name: fig-donor-tissue-1
 
-**The tissue under a NextBrain label, in one of the atlas's donors.** **a**, The left red nucleus (outlined) in the brain shown, on a coronal NextBrain cut at surface RAS (right, anterior, superior) y = −7 mm ([live view](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=nextbrain&region=nextbrain:left:385&cut=coronal&pos=-7&view=anterior&cortex=0&cam=-8,12,-75,-8,12,7)). **b**, The **Donor tissue** section of that region detail: a Luxol fast blue section of donor 3, a right hemisphere, with that donor's own red nucleus outlined. The plate is on its whole field of 32.9 mm. **c**, The same plate after one **Zoom in**, a field 16.5 mm wide.
+**Tissue under a NextBrain label in one of the atlas's donors.** **a**, The left red nucleus (outlined) in the brain shown, on a coronal NextBrain cut at surface RAS (right, anterior, superior) y = −7 mm ([live view](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=nextbrain&region=nextbrain:left:385&cut=coronal&pos=-7&view=anterior&cortex=0&cam=-8,12,-75,-8,12,7)). **b**, The **Donor tissue** section of that region detail: a Luxol fast blue section of donor 3, a right hemisphere, with that donor's own red nucleus outlined in white. The stain colours myelin blue, and black is bare slide. The plate is on its whole field of 32.9 mm. **c**, The same plate after one **Zoom in**, a field 16.5 mm wide. The letters S, L and R mark the superior, left and right edges of the section. The scale bar in **a** is valid at the depth of the camera's target.
 ```
 
 ## Data
@@ -49,7 +49,7 @@ The plate is the qualifying section with the widest cut of the label, over all f
 
 The high-resolution section was cropped around the label and turned so that superior is up, or anterior on axial blocks. The turn comes from the block's `matrix.txt` and the donor MRI's header. The field is 3.8 times the label's extent and at least 16 mm. It shrinks to the tissue around the label, keeps the label a tenth of the field from each edge, and moves to hold the most tissue. Each plate is a 1,440-pixel WebP with the label's contour as an SVG path.
 
-Two checks refuse a plate, and the next widest section is tried: the path must overlap the label placed by the same transform (intersection over union at least 0.85), and at least 90% of the label must lie on stained tissue in the plate. Fourteen labels took a later section.
+Two checks refuse a plate, and the next widest section is tried: the path must overlap the label placed by the same transform (intersection over union at least 0.85), and at least 90% of the label must lie on stained tissue in the plate. Fifteen labels took a later section (`skipped` in `data/donor-sections.json`): six after one of these two checks, the others after a section whose label did not fit its plate or whose high-resolution image and label map differ in size.
 
 The 214 plates are 206 coronal, 6 sagittal and 2 axial sections. Their fields run from 16 to 81 mm (median 34 mm). They hold 28.6 MB in all (median 123 KB).
 
@@ -79,7 +79,7 @@ The plates, their code and their wording stay off the first visit.
 - The section is from another person. Three donors are right hemispheres, so a left region can show a right hemisphere, and the reverse.
 - One section in one stain cannot show a structure's whole extent.
 - The outline is the donor's label under NextBrain's full protocol. It is not Planum's segmentation of the brain shown.
-- Fifty-one labels have no plate, most of them in the brainstem, the hypothalamus and the thalamus.
+- Forty-nine labels have no plate, most of them in the brainstem, the hypothalamus and the thalamus.
 - The planes are those the blocks were cut in, which are close to the anatomical planes, not exact.
 
 ## Code availability
