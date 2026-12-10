@@ -858,7 +858,7 @@ describe('the compact row', () => {
     expect(dock.right).toBeLessThanOrEqual(400);
   });
 
-  test('a row that folds with focus in its details hands focus to More', async () => {
+  test('focus follows Reverse side to More and back as the row changes width', async () => {
     await mount({}, { width: 900, height: 600 });
     await cutPlane('coronal');
     await vi.waitFor(() => expect(bar().dataset.compact).toBe('false'));
@@ -867,6 +867,10 @@ describe('the compact row', () => {
     flushSync();
     expect(bar().dataset.compact).toBe('true');
     await vi.waitFor(() => expect(active()).toBe(control('button', 'More section controls')));
+    stage.setViewport({ x: 0, y: 0, width: 900, height: 600 }, { width: 900, height: 600 });
+    flushSync();
+    expect(bar().dataset.compact).toBe('false');
+    await vi.waitFor(() => expect(active()).toBe(control('checkbox', 'Reverse side')));
   });
 
   test('a phone always folds the row, under the plane’s full name', async () => {

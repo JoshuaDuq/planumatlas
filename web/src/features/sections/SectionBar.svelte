@@ -262,11 +262,19 @@
     if (group?.contains(document.activeElement)) focusTool();
   });
 
-  // Folding the details away with focus inside them hands it to the disclosure that opens them again.
+  // Keep focus in the section when the compact layout trades the checkbox for its disclosure.
   $effect.pre(() => {
-    if (!compact || expanded) return;
-    if (!untrack(() => details)?.contains(document.activeElement)) return;
-    tick().then(() => more?.focus({ preventScroll: true }));
+    const active = document.activeElement;
+    const disappearing = compact ? details : more;
+    if ((compact && expanded) || !disappearing?.contains(active)) return;
+    tick().then(() => {
+      if (document.activeElement !== active && document.activeElement !== document.body) return;
+      const target = compact
+        ? more
+        : (details?.querySelector<HTMLInputElement>('input:enabled') ??
+          bar.querySelector<HTMLButtonElement>('.cut-mri'));
+      if (target?.checkVisibility()) target.focus();
+    });
   });
 
   /**
