@@ -309,10 +309,16 @@
     .provenance-title {
       margin: 0;
     }
+    @media (min-width: 801px) and (min-height: 481px),
+      (min-width: 801px) and (orientation: portrait) {
+      :global(.dialog):has(.provenance-title) {
+        width: min(35rem, calc(100vw - var(--space-8)));
+      }
+    }
     /* dialogs.css:112-133 */
     .provenance-facts {
       display: grid;
-      grid-template-columns: 148px minmax(0, 1fr);
+      grid-template-columns: min(9.25rem, 32%) minmax(0, 1fr);
       margin: 0;
       font-size: var(--text-ui);
       line-height: var(--lh-ui);
