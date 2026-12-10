@@ -22,6 +22,7 @@ import {
 import type { Parents } from '../../core/user-map/partition.ts';
 import { overlapAreas, vertexAreas } from '../../core/user-map/overlap.ts';
 import type { OverlapAreas } from '../../core/user-map/overlap.ts';
+import type { MapRegionTable, RegionTable } from '../../core/user-map/region-table.ts';
 import { gridSampler } from '../../core/user-map/sampling.ts';
 import type { ManifestAtlas } from '../../types/index.ts';
 import type { BrainAtlas, Layer } from '../model/brain-atlas.ts';
@@ -43,6 +44,7 @@ import type {
   ClusterJob,
   CourseJob,
   ExtentJob,
+  TableJob,
   UserMapJob,
   UserMapReply,
 } from './user-map-worker.ts';
@@ -616,6 +618,21 @@ export function createUserMap({
           const { course } = (await post(job, [job.points.buffer])) as { course: MapCourse };
           if (loaded !== request) throw new SupersededError('A newer map was opened.');
           return course;
+        },
+        async regionTable(): Promise<MapRegionTable> {
+          if (!carried) throw new Error('No map is loaded.');
+          const loaded = request;
+          const id = atlas.settings.atlas;
+          const [wedges, { tableRows }] = await Promise.all([
+            atlas.ensureRibbonWedges(id, baseUrl),
+            import('./table-solids.ts'),
+          ]);
+          if (loaded !== request) throw new SupersededError('A newer map was opened.');
+          const { regions, solids, transfer } = tableRows(atlas, wedges);
+          const job: TableJob = { kind: 'table', token: ++token, slot, regions: solids };
+          const { table } = (await post(job, transfer)) as { table: RegionTable };
+          if (loaded !== request) throw new SupersededError('A newer map was opened.');
+          return { anatomy: atlas.manifest.anatomy.id, atlas: id, regions, table };
         },
         show(display: MapDisplay | null): void {
           if (display && !carried) throw new Error('No map is loaded.');

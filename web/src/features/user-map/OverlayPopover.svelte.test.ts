@@ -3,11 +3,13 @@ import { page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
 import { AssetError } from '../../lib/core/assets/published-assets.ts';
 import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
+import * as overlayTable from '../../lib/core/i18n/areas/overlayTable.ts';
 import { loadTemplateCopy, scanCopy, t, templateCopy } from '../../lib/core/i18n/index.ts';
 import type { Cluster } from '../../lib/core/user-map/clusters.ts';
 import type { MapSummary } from '../../lib/core/user-map/display.ts';
 import { invertField } from '../../lib/core/user-map/inverse-field.ts';
 import { MapFileError } from '../../lib/core/user-map/map-file-error.ts';
+import type { MapRegionTable } from '../../lib/core/user-map/region-table.ts';
 import { createFakeUserMap } from '../../lib/engine/fake/user-map.ts';
 import { createUserMapStore } from '../../lib/state/user-map.svelte.ts';
 import type { CoordinateField, CoordinateSpaces } from '../../lib/types/index.ts';
@@ -42,8 +44,9 @@ async function opened(
   result: MapSummary | Error,
   table?: (threshold: number) => Cluster[],
   published: CoordinateSpaces = spaces,
+  regionTables?: () => Promise<MapRegionTable>,
 ) {
-  const engines = createFakeUserMap(true, table);
+  const engines = createFakeUserMap(true, table, undefined, undefined, regionTables);
   const maps = createUserMapStore({ engine: engines, display: { color: 'atlas', setColor() {} } });
   await render(OverlayPopover, { map: maps, spaces: published, lang: 'fr', onPlace() {} });
   const map = maps.maps[0]!;
@@ -115,6 +118,61 @@ test('a series offers its volumes by time, and plays once it is drawn', async ()
   expect(map.playing).toBe(false);
   map.setVolume(4);
   await expect.element(slider).toHaveAttribute('aria-valuetext', fr.volumeOf('5', '20', '6 s'));
+});
+
+test('Download region table saves every region’s values as CSV, saying so while the regions are read', async () => {
+  const words = overlayTable.fr;
+  let made!: (table: MapRegionTable) => void;
+  await opened(
+    { ...summary, volumes: 2, secondsPerVolume: 1.5 },
+    undefined,
+    spaces,
+    () => new Promise((resolve) => (made = resolve)),
+  );
+  await expect.element(page.getByText(words.hint(true))).toBeVisible();
+  const saved: { name: string; text: Promise<string> }[] = [];
+  const click = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () {
+    saved.push({ name: this.download, text: fetch(this.href).then((file) => file.text()) });
+  };
+  try {
+    const button = page.getByRole('button', { name: words.download });
+    await userEvent.click(button);
+    await expect.element(page.getByRole('status')).toHaveTextContent(words.loading);
+    await expect.element(button).toHaveAttribute('aria-disabled', 'true');
+    made({
+      anatomy: 'cdmd',
+      atlas: 'hcp-mmp',
+      regions: [
+        { id: 'v1', label: 'L V1 ROI', hemisphere: 'left', kind: 'cortex', atlas: 'hcp-mmp' },
+      ],
+      table: {
+        volumes: 2,
+        points: Uint32Array.of(4),
+        counts: Uint32Array.of(4, 4),
+        means: Float64Array.of(1.5, 2.5),
+        spread: null,
+      },
+    });
+    await expect
+      .poll(() => saved.map(({ name }) => name))
+      .toEqual(['planum-map-regions-hcp-mmp-zstat1.csv']);
+  } finally {
+    HTMLAnchorElement.prototype.click = click;
+  }
+  // The file read, its template and its repetition time name every row.
+  expect((await saved[0]!.text).split('\r\n')[1]).toBe(
+    'hcp-mmp,left,L V1 ROI,,,4,4,1,cdmd,mni,zstat1.nii,1.5,1.5,2.5',
+  );
+  await expect.element(page.getByRole('status')).not.toBeInTheDocument();
+});
+
+test('a region table that could not be made is announced', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  await opened(summary, undefined, spaces, () => Promise.reject(new Error('The worker stopped.')));
+  await expect.element(page.getByText(overlayTable.fr.hint(false))).toBeVisible();
+  await userEvent.click(page.getByRole('button', { name: overlayTable.fr.download }));
+  await expect.element(page.getByRole('alert')).toHaveTextContent(overlayTable.fr.failed);
 });
 
 test('a single map has no volume control', async () => {

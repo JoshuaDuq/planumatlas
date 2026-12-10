@@ -3972,5 +3972,14 @@
     "[\"\",\"Alpha\"] → \"its nodes land on the matching hemisphere at , under Alpha.\""
    ]
   }
+ },
+ "overlayTable": {
+  "download": "Download region table",
+  "hint": [
+   "[true] → \"A CSV of each region’s mean in every volume, before the threshold, for the atlas and structures shown.\"",
+   "[false] → \"A CSV of each region’s mean, SD and median, before the threshold, for the atlas and structures shown.\""
+  ],
+  "loading": "Reading every region…",
+  "failed": "The region table could not be made."
  }
 }

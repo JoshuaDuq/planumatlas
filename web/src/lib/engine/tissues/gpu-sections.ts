@@ -20,6 +20,7 @@ import {
 import type { Intersection, IUniform, Material, Raycaster } from 'three';
 import type { Region } from '../../types/index.ts';
 import type { Frame } from '../slices/coordinates.ts';
+import { SCAN_ANATOMY } from '../../core/assets/local-anatomy.ts';
 import { CORTICAL_MAPS } from '../../core/catalog/cut-labels.ts';
 import { clippingPlane, worldToRas, worldToVoxelMatrix } from '../slices/coordinates.ts';
 import { fetchAsset } from '../../core/assets/asset-cache.ts';
@@ -135,6 +136,7 @@ export interface TissueLayer {
  */
 export interface CutModel extends EventTarget {
   readonly manifest: {
+    anatomy: { id: string };
     appearance: Appearance;
     networks?: PaletteLookup['networks'];
     arterial_territories?: { territories: NonNullable<PaletteLookup['territories']> };
@@ -536,7 +538,11 @@ export class TissueSections {
     if (!metadata) throw new Error(`Missing tissue atlas: ${atlas}`);
     const pending = Promise.all([
       loadVolume(metadata, this.baseUrl, priority),
-      this.model.ensureRibbonWedges(atlas, this.baseUrl, priority),
+      // A scan caps its cortex from its label volumes (user-scan/files.ts); its parcel solids
+      // serve region lookups and the overlay's table.
+      this.model.manifest.anatomy.id === SCAN_ANATOMY
+        ? []
+        : this.model.ensureRibbonWedges(atlas, this.baseUrl, priority),
       metadata.confidence ? this.loadStriatalConfidence(metadata.confidence, priority) : null,
     ])
       .then(([volume, wedges]) => {

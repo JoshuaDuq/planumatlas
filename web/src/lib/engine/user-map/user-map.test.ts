@@ -74,6 +74,13 @@ class FakeWorker {
       this.reply({ token, course });
       return;
     }
+    if (job.kind === 'table') {
+      // Each row's count of solids as its points.
+      const points = Uint32Array.from(job.regions, (solids) => solids.length);
+      const table = { volumes: 1, points, counts: points, means: new Float64Array(), spread: null };
+      this.reply({ token, table });
+      return;
+    }
     const map: CarriedMap = {
       grid: { shape: [1, 1, 1], origin: [0, 0, 0], spacing: 1 },
       volume: new Float32Array(2),
@@ -166,7 +173,7 @@ function setup() {
     },
     settings: { atlas: 'hcp', cutActive: false },
     ensureEnvelopes: async () => envelopes,
-    ensureRibbonWedges: async () => [],
+    ensureRibbonWedges: async (_atlas: string): Promise<Mesh[]> => [],
   });
   atlas.addEventListener('loaderror', (event) => {
     throw (event as CustomEvent).detail;
@@ -397,6 +404,73 @@ test('a structure’s course is read at its whole millimetres; a region without 
   const sent = FakeWorker.jobs.filter((job) => job.kind === 'course');
   assert.equal(sent.length, 2);
   assert.notEqual(sent[0]!.points, sent[1]!.points);
+});
+
+test('the table has a row per parcel of the shown atlas and per structure of the shown level, in the manifest’s order', async () => {
+  const { first, atlas, layers } = setup();
+  // Another level's structure, loaded but not shown.
+  layers.set('nextbrain', {
+    meshes: [
+      Object.assign(new Mesh(new BoxGeometry(0.002, 0.002, 0.002)), {
+        userData: { region_id: 'pons', kind: 'structure' },
+      }),
+    ],
+  });
+  const wedge = (region: string) =>
+    Object.assign(new Mesh(new BoxGeometry(0.002, 0.002, 0.002)), {
+      userData: { region_id: region, kind: 'ribbon' },
+    });
+  const wedges = [wedge('a'), wedge('a'), wedge('wall')];
+  const asked: string[] = [];
+  Object.assign(atlas.settings, { detail: 'structures' });
+  Object.assign(atlas.manifest, {
+    anatomy: { id: 'cdmd' },
+    regions: [
+      { id: 'a', kind: 'cortex', atlas: 'hcp' },
+      { id: 'wall', kind: 'non-region', atlas: 'hcp' },
+      { id: 'thalamus', kind: 'structure', atlas: 'aseg' },
+      { id: 'pons', kind: 'structure', atlas: 'nextbrain' },
+      { id: 'b', kind: 'cortex', atlas: 'hcp' },
+      { id: 'c', kind: 'cortex', atlas: 'julich' },
+    ],
+  });
+  atlas.ensureRibbonWedges = async (id: string) => {
+    asked.push(id);
+    return wedges;
+  };
+  await first.load(new ArrayBuffer(4), 'mni', 0);
+  const { anatomy, atlas: shown, regions, table } = await first.regionTable();
+  assert.deepEqual(asked, ['hcp']);
+  assert.equal(anatomy, 'cdmd');
+  assert.equal(shown, 'hcp');
+  // The medial wall, another level's structure and another atlas's parcel have no row; a parcel
+  // without a ribbon solid has one, with nothing to read.
+  assert.deepEqual(
+    regions.map(({ id }) => id),
+    ['a', 'thalamus', 'b'],
+  );
+  assert.deepEqual([...table.points], [2, 1, 0]);
+});
+
+test('a table asked for before a newer map is opened is not that map’s', async () => {
+  const { first, atlas } = setup();
+  Object.assign(atlas.settings, { detail: 'structures' });
+  Object.assign(atlas.manifest, { anatomy: { id: 'cdmd' }, regions: [] });
+  await first.load(new ArrayBuffer(4), 'mni', 0);
+  FakeWorker.held = [];
+  const table = first.regionTable().then(
+    () => 'made',
+    (error: Error) => error.name,
+  );
+  await vi.waitFor(() => assert.ok(FakeWorker.jobs.some((job) => job.kind === 'table')));
+  const opened = first.load(new ArrayBuffer(4), 'mni', 0);
+  for (const send of FakeWorker.held.splice(0)) send();
+  FakeWorker.held = null;
+  await vi.waitFor(() =>
+    assert.ok(FakeWorker.jobs.filter((job) => job.kind === 'carry').length > 1),
+  );
+  await opened;
+  assert.equal(await table, 'AbortError');
 });
 
 test('volumes asked for while one is carried are sent only if still the newest when it is done', async () => {

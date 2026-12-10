@@ -7,8 +7,10 @@
   import { untrack } from 'svelte';
   import { formatRas, grouped, parseDecimal, percent, withUnit } from '../../lib/core/format.ts';
   import { t } from '../../lib/core/i18n/index.ts';
+  import * as tableWords from '../../lib/core/i18n/areas/overlayTable.ts';
   import { readIn } from '../../lib/core/coordinates/spaces.ts';
   import { clusterCsv, peakLabel } from '../../lib/core/user-map/cluster-csv.ts';
+  import { regionCsv } from '../../lib/core/user-map/region-csv.ts';
   import {
     COLOUR_SCALE_IDS,
     CORTEX_SURFACES,
@@ -62,6 +64,7 @@
   const sizeInvalidId = `overlay-size-invalid-${uid}`;
   const surfaceId = `overlay-surface-${uid}`;
   const surfaceHintId = `overlay-surface-hint-${uid}`;
+  const tableHintId = `overlay-table-hint-${uid}`;
   const thresholdId = `overlay-threshold-${uid}`;
   const maxId = `overlay-max-${uid}`;
   const hintId = `overlay-hint-${uid}`;
@@ -161,6 +164,39 @@
       `planum-clusters-${layer.title.replace(/[^\w.-]+/g, '_')}.csv`,
       'text/csv;charset=utf-8',
     );
+  }
+
+  // Loaded with the tool rather than with the page (BUILD-15).
+  const tableCopy = $derived(lang === 'fr' ? tableWords.fr : tableWords.en);
+  let tabling = $state<'idle' | 'loading' | 'error'>('idle');
+
+  /** Every region's values of the map as it is now, saved once the worker has read them. */
+  async function downloadTable() {
+    if (tabling === 'loading') return;
+    tabling = 'loading';
+    const named = {
+      file: ready.name,
+      template: readIn(spaces, layer.space).id,
+      secondsPerVolume: ready.summary.secondsPerVolume,
+    };
+    const title = layer.title;
+    try {
+      const made = await layer.regionTable();
+      downloadText(
+        regionCsv(made, named),
+        `planum-map-regions-${made.atlas}-${title.replace(/[^\w.-]+/g, '_')}.csv`,
+        'text/csv;charset=utf-8',
+      );
+      tabling = 'idle';
+    } catch (error) {
+      // A newer map in this slot: the table it asked for is not this one's.
+      if ((error as Error).name === 'AbortError') {
+        tabling = 'idle';
+        return;
+      }
+      console.error(error);
+      tabling = 'error';
+    }
   }
 
   function summary(): string {
@@ -394,6 +430,23 @@
     {t(lang, 'viewport').retry}
   </button>
 {/if}
+<div class="stage-field">
+  <button
+    type="button"
+    class="stage-command stage-command-quiet"
+    aria-describedby={tableHintId}
+    aria-disabled={tabling === 'loading' || undefined}
+    onclick={downloadTable}
+  >
+    {tableCopy.download}
+  </button>
+  <p id={tableHintId} class="hint">{tableCopy.hint(ready.summary.volumes > 1)}</p>
+  {#if tabling === 'loading'}
+    <p class="hint" role="status">{tableCopy.loading}</p>
+  {:else if tabling === 'error'}
+    <p class="error" role="alert">{tableCopy.failed}</p>
+  {/if}
+</div>
 
 <style>
   @layer features {

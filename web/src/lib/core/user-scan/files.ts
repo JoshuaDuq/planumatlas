@@ -24,6 +24,7 @@ import { givenSurface } from './curvature.ts';
 import { boxOf, labelBoxes, SMOOTHING } from './mesh.ts';
 import { ASEG_LABELS, DESIKAN_LABELS, asegSide, isCortex, regionId } from './mindsnap.ts';
 import type { TemplateSpace } from './mni.ts';
+import { ribbonLabelsFile, scanRibbonLabels } from './ribbon-labels.ts';
 import {
   fitOutsideTested,
   STATISTICS_FILE,
@@ -625,6 +626,8 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
         scanProvenance(measured, sources.segmentation, sources.voxelToWorld),
     ),
   );
+  // Each atlas's label at every surface vertex, from which the viewer cuts its parcel solids.
+  const ribbons = new Map<string, Record<string, unknown>>();
   if (anatomy.thickness) {
     files.set('cortical-thickness.json', json({ regions: statistics.thickness!.regions }));
     for (const { entry, meshes } of anatomy.atlases) {
@@ -645,6 +648,17 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
       labels.set(vertexLabels.left);
       labels.set(vertexLabels.right, vertexLabels.left.length);
       files.set(vertexLabelsFile(entry.id), labels.buffer);
+    }
+    for (const atlas of anatomy.atlases) {
+      const { labels, ...record } = scanRibbonLabels(atlas, anatomy.envelopes);
+      const file = ribbonLabelsFile(atlas.entry.id);
+      files.set(file, labels.buffer);
+      ribbons.set(atlas.entry.id, {
+        file,
+        ...record,
+        source:
+          'The atlas’s label at each vertex of the pial and white surfaces; a triangle belongs to the parcel holding most of its vertices',
+      });
     }
     for (const { entry, meshes } of anatomy.atlases) {
       const vertices = new Uint32Array(vertexCount(meshes));
@@ -741,6 +755,7 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
             file: nativeVerticesFile(entry.id),
             vertex_count: vertexCount(meshes),
           },
+          ribbon_labels: ribbons.get(entry.id),
         }),
       })),
       detail_levels: [

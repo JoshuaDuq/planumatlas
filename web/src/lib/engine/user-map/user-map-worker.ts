@@ -10,7 +10,10 @@ import { MapFileError } from '../../core/user-map/map-file-error.ts';
 import type { InverseField } from '../../core/user-map/inverse-field.ts';
 import { readNifti, volumeOf } from '../../core/user-map/nifti.ts';
 import type { NiftiImage } from '../../core/user-map/nifti.ts';
+import { regionTable } from '../../core/user-map/region-table.ts';
+import type { RegionTable } from '../../core/user-map/region-table.ts';
 import type { CoordinateField, NativeSpace } from '../../types/index.ts';
+import type { SolidCopy } from './table-solids.ts';
 
 /** Read a file and carry one of its volumes onto this brain through a template's field. */
 export interface CarryJob {
@@ -58,12 +61,22 @@ export interface CourseJob {
   points: Float32Array;
 }
 
-export type UserMapJob = CarryJob | ClusterJob | ExtentJob | CourseJob;
+/** Every listed region's values in each volume of a slot's map, over the whole millimetres of its solids. */
+export interface TableJob {
+  kind: 'table';
+  token: number;
+  slot: number;
+  /** Each row's closed solids; a row without any has no points. */
+  regions: SolidCopy[][];
+}
+
+export type UserMapJob = CarryJob | ClusterJob | ExtentJob | CourseJob | TableJob;
 
 export type UserMapReply =
   | { token: number; map: CarriedMap; summary?: MapSummary }
   | { token: number; clusters: Cluster[] }
   | { token: number; course: MapCourse }
+  | { token: number; table: RegionTable }
   | { token: number; error: string; file?: Pick<MapFileError, 'code' | 'params'> };
 
 interface WorkerScope {
@@ -98,6 +111,26 @@ scope.onmessage = async ({ data: job }) => {
         scope.postMessage({ token: job.token, course }, [
           course.means.buffer,
           course.counts.buffer,
+        ]);
+        return;
+      }
+      if (job.kind === 'table') {
+        // Loaded with the first table: the carry needs neither.
+        const [{ regionPoints }, { solidFrom }, { MeshBVH }] = await Promise.all([
+          import('./region-points.ts'),
+          import('./table-solids.ts'),
+          import('three-mesh-bvh'),
+        ]);
+        const points = job.regions.map((solids) =>
+          regionPoints(solids.map((solid) => solidFrom(solid, MeshBVH))),
+        );
+        const table = regionTable(image, inverse, points);
+        const { counts, means, spread } = table;
+        scope.postMessage({ token: job.token, table }, [
+          table.points.buffer,
+          counts.buffer,
+          means.buffer,
+          ...(spread ? [spread.sd.buffer, spread.median.buffer] : []),
         ]);
         return;
       }
