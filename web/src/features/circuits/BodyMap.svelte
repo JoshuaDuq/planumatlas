@@ -105,6 +105,7 @@
 <style>
   @layer features {
     .body-map {
+      container: body-map / inline-size;
       padding: var(--panel-inset);
       font-size: var(--text-ui);
       line-height: var(--lh-prose);
@@ -144,6 +145,33 @@
     }
     .areas tbody th {
       font-weight: 400;
+    }
+    /* On a narrow panel each part labels its pair of measurements from above. */
+    @container body-map (max-width: 15rem) {
+      .areas {
+        width: 100%;
+      }
+      .areas tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: var(--space-2);
+      }
+      .areas th,
+      .areas td {
+        padding-inline-end: 0;
+        overflow-wrap: anywhere;
+      }
+      .areas thead th:first-child {
+        position: absolute;
+        clip-path: inset(50%);
+      }
+      .areas tbody tr {
+        border-top: 1px solid var(--border-subtle);
+      }
+      .areas tbody th {
+        grid-column: 1 / -1;
+        padding-block-end: 0;
+      }
     }
     .part {
       display: flex;
