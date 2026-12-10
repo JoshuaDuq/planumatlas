@@ -65,14 +65,18 @@
         right: auto;
         align-items: flex-start;
       }
-      /* Leave a row of anatomy between the scale, the orientation letters and the dock. */
+      /* Reserve reading room for an open list; a folded title only needs to clear the scale. */
+      .stage-keys:has(.stage-key-toggle[aria-expanded='true']) {
+        --key-reading-room: calc(3 * var(--lh-caption) + var(--space-5) + var(--control-height));
+      }
       #viewport[data-key-top]:not(:fullscreen, [data-sheet-full='true'])
         .stage-keys:has(> .stage-key:only-child) {
         max-height: max(
           2 * var(--control-height) + var(--space-1),
           calc(
             100% - var(--vis-top) - var(--vis-bottom) - var(--dock-height) - 3 *
-              var(--stage-gutter) - 3 * var(--lh-caption) - var(--space-5) - var(--control-height)
+              var(--stage-gutter) -
+              var(--key-reading-room, calc(var(--lh-caption) + var(--space-2)))
           )
         );
       }
