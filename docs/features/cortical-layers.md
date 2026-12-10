@@ -75,7 +75,7 @@ The datasets' own reports compute it this way, and siibra reproduces them. The u
 
 In the **Anatomy** tab, **Paint layer IV across the cortex** colours every parcel of the shown atlas by its layer IV share on one sequential scale, with a key. As for a disorder's paint, a ruled strip in the section names the paint and holds **Restore previous view**, which ends it. Painting ends a connectivity or disorder paint and sets the reader's highlights aside until it ends. Another tab ends it.
 
-The scale has four steps, from 0, 7, 9 and 12%, lilac to deep crimson: sRGB (231, 225, 239), (185, 120, 205), (165, 0, 95) and (80, 0, 28). It was chosen after the shares were measured (per published parcel, n = 1,220: median 8.0%, 90th percentile 10.3%; primary visual cortex, V1, 20–25%) so that area 4, area 3b and V1 fall in different steps (Fig. 1d). Its hue is one that the functions' blue, connectivity's violet and the disorders' blue and orange do not use. Each colour differs from the cortex, deep grey and ventricle tissue colours by an OKLab colour difference (ΔE) of at least 14.5 under normal vision, 12.7 under simulated protanopia and 7.8 under deuteranopia (against the ventricle, seen only on a cut), and from the others by at least 17.1 (Machado 2009, severity 1). Green ramps were measured and rejected: under deuteranopia a middle step fell within ΔE 4 of the cortex or deep grey. Published parcels per step: 332, 528, 314 and 46.
+The scale has four steps, from 0, 7, 9 and 12%, lilac to deep crimson: sRGB (231, 225, 239), (185, 120, 205), (165, 0, 95) and (80, 0, 28). It was chosen after the shares were measured (per published parcel, n = 1,220: median 8.0%, 90th percentile 10.3%; primary visual cortex, V1, 20–25%) so that area 4, area 3b and V1 fall in different steps (Fig. 1d). Its hue is one that the functions' blue, connectivity's violet and the disorders' blue and orange do not use. Each colour differs from the cortex, deep grey and ventricle tissue colours by an OKLab colour difference (ΔE) of at least 14.5 under normal vision, 12.7 under simulated protanopia and 7.8 under deuteranopia (against the ventricle, seen only on a cut), and from the others by at least 17.1 (Machado 2009, severity 1). Green ramps were measured and rejected: under deuteranopia a middle step fell within ΔE 4 of the cortex or deep grey. These colour differences are recorded in a comment of `config/cortical-layers.yaml` and checked by no test. Published parcels per step: 332, 528, 314 and 46.
 
 ## Validation
 
@@ -89,7 +89,7 @@ The scale has four steps, from 0, 7, 9 and 12%, lilac to deep crimson: sRGB (231
 
 Every criterion was fixed before the run. Every published parcel's thousandths sum to 1000. V1's layer IV share lies above that of 99.4% of the 175 published HCP-MMP areas on the left, and of 99.4% of the 177 on the right.
 
-Three checks stand behind the reproduction row. Two runs gave the same file. An independent per-vertex recomputation of every HCP-MMP parcel differed by at most 0.7 thousandths (rounding). `brain_model.validate` recomputes the file and the manifest record from the pinned files.
+Three checks stand behind the reproduction row. Two runs gave the same file, and an independent per-vertex recomputation of every HCP-MMP parcel differed by at most 0.7 thousandths (rounding); both were done once when the layer was built and are recorded in no file. `brain_model.validate` recomputes the file and the manifest record from the pinned files.
 
 Published parcels by atlas:
 
