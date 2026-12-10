@@ -122,11 +122,12 @@
       color: var(--text-secondary);
     }
     .body-map :global(.parts) {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       margin-top: var(--space-4);
     }
     @container hemisphere-panel (max-width: 15rem) {
       .body-map :global(.parts) {
-        display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
