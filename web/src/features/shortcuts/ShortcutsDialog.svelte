@@ -84,7 +84,15 @@
   {#snippet heading(id)}
     <!-- Native modal dialogs focus an `autofocus` descendant on open (HTML standard, dialog focusing steps). -->
     <!-- svelte-ignore a11y_autofocus -->
-    <h2 {id} class="shortcuts-title" tabindex="-1" autofocus>{copy.title}</h2>
+    <h2
+      {id}
+      class="shortcuts-title"
+      tabindex="-1"
+      autofocus
+      onfocus={(event) => event.currentTarget.closest('dialog')?.scrollTo(0, 0)}
+    >
+      {copy.title}
+    </h2>
   {/snippet}
   {#if !singleKeys}
     <p class="shortcuts-note">{copy.singleKeysNote(false)}</p>

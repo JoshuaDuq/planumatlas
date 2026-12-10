@@ -153,11 +153,14 @@ describe('keyboard, focus and instant', () => {
     await opener().click();
     await expect.poll(() => dialog().open).toBe(true);
     expect(dialog().hasAttribute('data-instant')).toBe(false);
+    dialog().scrollTop = dialog().scrollHeight;
+    expect(dialog().scrollTop).toBeGreaterThan(0);
     await closing(() => userEvent.keyboard('{Escape}'));
 
     await openFromKeyboard();
     expect(dialog().hasAttribute('data-instant')).toBe(true);
     expect(document.activeElement).toBe(title());
+    expect(dialog().scrollTop).toBe(0);
   });
 
   test('Escape closes instantly and returns focus to the opener', async () => {
