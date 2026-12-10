@@ -6,12 +6,12 @@
   import { t } from '../../lib/core/i18n/index.ts';
   import type { Language } from '../../lib/types/index.ts';
   import Popover from '../../lib/ui/Popover.svelte';
-  import FeedbackForm, { FeedbackDraft } from './FeedbackForm.svelte';
+  import FeedbackForm, { getFeedbackDraft } from './FeedbackForm.svelte';
 
   let { lang }: { lang: Language } = $props();
 
   let open = $state(false);
-  const draft = new FeedbackDraft();
+  const draft = getFeedbackDraft();
 
   $effect(() => {
     if (open) draft.reopen();

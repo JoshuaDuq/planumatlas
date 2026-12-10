@@ -108,11 +108,11 @@ describe('feedback', () => {
     await userEvent.click(page.getByRole('button', { name: 'Send' }));
     // Said in the panel, in place of the form, not only by the announcer.
     await expect
-      .poll(() => document.querySelector('.feedback-said')?.textContent)
+      .poll(() => document.querySelector('.feedback-panel .feedback-said')?.textContent)
       .toBe('Thank you, your feedback was sent.');
     expect(page.getByRole('textbox', { name: 'Your feedback' }).elements()).toHaveLength(0);
     // The thanks takes focus from the Send button it replaced, so it stays in the panel (COLO-12).
-    expect(document.activeElement).toBe(document.querySelector('.feedback-said'));
+    expect(document.activeElement).toBe(document.querySelector('.feedback-panel .feedback-said'));
     const sends = fetch.mock.calls.filter(([url]) => url === RELAY);
     expect(sends).toHaveLength(1);
     const [url, init] = sends[0]!;

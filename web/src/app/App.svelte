@@ -1,5 +1,6 @@
 <script lang="ts">
   import './layout.css';
+  import { setContext } from 'svelte';
   import { getApp } from './application.svelte.ts';
   import { withEmbed } from '../lib/core/embed.ts';
   import { t } from '../lib/core/i18n/index.ts';
@@ -10,6 +11,7 @@
   import { PREF_KEYS, readPref } from '../lib/state/prefs.ts';
   import type { Language, SessionState } from '../lib/types/index.ts';
   import Tooltip from '../lib/ui/Tooltip.svelte';
+  import { FeedbackDraft } from '../features/colophon/FeedbackForm.svelte';
   import EmbedLine from '../features/embed/EmbedLine.svelte';
   import EmbedPoster from '../features/embed/EmbedPoster.svelte';
   import StageStatus from '../features/stage/StageStatus.svelte';
@@ -33,6 +35,7 @@
   } = $props();
 
   const app = getApp();
+  setContext(FeedbackDraft, new FeedbackDraft());
   const { embed } = app;
 
   let stage = $state<StageRegion>();

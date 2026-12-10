@@ -7,7 +7,7 @@
   replaces the form (COLO-12).
 -->
 <script module lang="ts">
-  import { untrack } from 'svelte';
+  import { getContext, untrack } from 'svelte';
   import { CONTACT_ADDRESS } from '../../lib/core/methods.ts';
   import { deviceDetails } from './device-details.ts';
   import { FeedbackError, MAX_EMAIL, isEmail, sendFeedback } from './feedback.ts';
@@ -32,6 +32,11 @@
         if (this.device !== null) this.device = deviceDetails();
       });
     }
+  }
+
+  /** Desktop and phone share the app's draft. An independently mounted form owns its own. */
+  export function getFeedbackDraft(): FeedbackDraft {
+    return getContext<FeedbackDraft | undefined>(FeedbackDraft) ?? new FeedbackDraft();
   }
 </script>
 
