@@ -60,6 +60,18 @@
             var(--key-top)
         );
       }
+      /* A tall toolbar leaves a shallow strip below the legend. Keep the number under the rule,
+         beside the gizmo, so the toolbar cannot cover the end of the measurement. */
+      #viewport[data-key-top][data-dock-tall='true']:not(:fullscreen, [data-sheet-full='true']) {
+        --scale-inset: var(--space-1);
+        --scale-rule-row: 6px;
+      }
+      #viewport[data-key-top][data-dock-tall='true']:not(:fullscreen, [data-sheet-full='true'])
+        .scale-bar {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0;
+      }
       #viewport[data-key-top]:not(:fullscreen, [data-sheet-full='true']) .stage-keys {
         left: calc(var(--vis-left) + var(--stage-gutter));
         right: auto;
