@@ -80,7 +80,7 @@
     }
     /* Its one action is a text link, as Restore previous view is. */
     .notice-action {
-      grid-column: 1;
+      grid-column: 1 / -1;
       grid-row: 2;
       justify-self: start;
       min-height: 24px;
