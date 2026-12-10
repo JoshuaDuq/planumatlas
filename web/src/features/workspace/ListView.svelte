@@ -311,21 +311,23 @@
       }
     }
 
-    :global(#navigator):has(> .circuits:not([hidden])) {
-      container: circuit-list / size;
+    :global(#navigator):has(> :is(.circuits, .deficits):not([hidden])) {
+      container: explorer-list / size;
     }
     .diffusion {
       container: tract-list / size;
     }
     /* Share the panel with search when pinning the field would leave barely one result line. */
-    @container circuit-list (max-height: 12rem) {
-      .circuits {
+    @container explorer-list (max-height: 12rem) {
+      .circuits,
+      .deficits {
         overflow-y: auto;
         overscroll-behavior: contain;
         scrollbar-gutter: stable;
         scroll-timeline: --list-scroll block;
       }
-      .circuits > :global(.browser) {
+      .circuits > :global(.browser),
+      .deficits :global(.deficit-body) {
         flex: none;
         overflow: visible;
         scroll-timeline: none;

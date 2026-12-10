@@ -420,6 +420,18 @@
         scroll-margin-block-start: 0;
       }
     }
+    /* In a short list the field, map commands and group headings scroll past together. */
+    @container explorer-list (max-height: 12rem) {
+      .deficit-content:has(> .active-map) {
+        display: contents;
+      }
+      .group-heading {
+        position: static;
+      }
+      .rows :global(.row) {
+        scroll-margin-block-start: 0;
+      }
+    }
     .rows :global(.row[data-selected='true']) {
       background: var(--accent-wash);
       color: var(--accent);
