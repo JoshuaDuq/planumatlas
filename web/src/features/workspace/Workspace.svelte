@@ -124,6 +124,26 @@
   // The tab in front is where focus goes when the control that had it is gone.
   $effect(() => registerFocusTarget(FOCUS_TARGETS.activeTab, () => tabs[mode] ?? null));
 
+  $effect(() => {
+    const selected = tabs[mode];
+    const bar = selected?.parentElement;
+    if (!selected || !bar) return;
+    const observer = new ResizeObserver(() => {
+      if (bar.scrollWidth <= bar.clientWidth) return;
+      const focused = document.activeElement;
+      const target = focused?.parentElement === bar ? focused : selected;
+      const tabBox = target.getBoundingClientRect();
+      const barBox = bar.getBoundingClientRect();
+      const inset = parseFloat(getComputedStyle(bar).paddingInlineStart);
+      if (tabBox.left < barBox.left + inset) bar.scrollLeft += tabBox.left - barBox.left - inset;
+      else if (tabBox.right > barBox.right - inset)
+        bar.scrollLeft += tabBox.right - barBox.right + inset;
+    });
+    observer.observe(bar);
+    for (const tab of bar.children) observer.observe(tab);
+    return () => observer.disconnect();
+  });
+
   // ---- list and detail ---------------------------------------------------------------------
 
   /** The control that opened the detail, which Back returns to. */
