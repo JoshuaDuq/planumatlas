@@ -217,8 +217,11 @@
     const active = document.activeElement;
     // Returning to the list can restore a taller selection grip above the scrollport.
     await tick();
-    if (view === 'list' && active === document.activeElement && onScreen(target))
+    if (view === 'list' && active === document.activeElement && onScreen(target)) {
       target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      // A row taller than the panel can land halfway through its description.
+      target.querySelector('.row-name')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
   }
 
   function returnToList() {
