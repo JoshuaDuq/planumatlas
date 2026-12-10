@@ -63,17 +63,14 @@ export interface StatisticsSheet {
    */
   cautions: string[];
   agreement: StatisticsTable | null;
-  /**
-   * FreeSurfer's quality measures by hemisphere, the white-matter SNR, and why any measure is absent;
-   * null for a scan kept before they were given.
-   */
+  /** FreeSurfer's quality measures by hemisphere, the white-matter SNR, and why any measure is absent. */
   quality: {
     table: StatisticsTable | null;
     snr: string | null;
     absent: string[];
     /** What the given measures are computed on; none where no measure is given. */
     note: string | null;
-  } | null;
+  };
 }
 
 const SIDES: readonly Side[] = ['left', 'right'];
@@ -183,7 +180,7 @@ export function statisticsSheet({
   }
   const { input, seconds, surfaces, thickness, registration } = statistics;
   const grayVolumes = statistics.gray_volumes ?? null;
-  const surface = statistics.surface_measures ?? null;
+  const surface = statistics.surface_measures;
   // FreeSurfer's curvature columns: of a subject folder alone (curvature.ts SCAN_SURFACE_COLUMNS).
   const curved =
     surface !== null && Object.values(surface).some((columns) => columns.MeanCurv !== undefined);
@@ -216,7 +213,7 @@ export function statisticsSheet({
       ),
     );
   };
-  const given = VOLUME_ROWS.filter(([measure]) => statistics.volumes?.[measure] !== undefined);
+  const given = VOLUME_ROWS.filter(([measure]) => statistics.volumes[measure] !== undefined);
   const times: { label: string; value: string }[] = [];
   for (const stage of [
     'segmentation',
@@ -258,11 +255,11 @@ export function statisticsSheet({
       ? {
           columns: [copy.measure, copy.volume],
           rows: given.map(([measure, sides]) => {
-            const [left, right] = (sides ?? []).map((side) => statistics.volumes![side]);
+            const [left, right] = (sides ?? []).map((side) => statistics.volumes[side]);
             return [
               cell(copy.volumeNames[measure], measure),
               cell(
-                mm(statistics.volumes![measure]!, 'mm³'),
+                mm(statistics.volumes[measure]!, 'mm³'),
                 left !== undefined && right !== undefined
                   ? copy.bySide(mm(left, 'mm³'), mm(right, 'mm³'))
                   : undefined,
@@ -349,7 +346,7 @@ export function statisticsSheet({
       ]),
     },
     outsideTested: registration !== null && fitOutsideTested(registration),
-    quality: statistics.quality ? qualitySection(statistics.quality, subject, lang) : null,
+    quality: qualitySection(statistics.quality, subject, lang),
     cautions,
     agreement: registration && {
       columns: [copy.atlas, copy.testScansColumn, copy.fastsurfer],

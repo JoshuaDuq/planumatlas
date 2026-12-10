@@ -192,25 +192,23 @@
         </div>
       </details>
     {/if}
-    {#if sheet.quality}
-      <h4 class="statistics-subheading">{copy.quality}</h4>
-      {#if sheet.quality.table}
-        {@render table(sheet.quality.table, copy.quality)}
-      {/if}
-      {#if sheet.quality.snr}
-        <dl class="statistics-facts statistics-after">
-          <dt>
-            {copy.qualityNames.snr}<span class="statistics-range">wm-anat-snr</span>
-          </dt>
-          <dd>{sheet.quality.snr}</dd>
-        </dl>
-      {/if}
-      {#each sheet.quality.absent as reason}
-        <p class="statistics-note statistics-after">{reason}</p>
-      {/each}
-      {#if sheet.quality.note}
-        <p class="statistics-note statistics-after">{sheet.quality.note}</p>
-      {/if}
+    <h4 class="statistics-subheading">{copy.quality}</h4>
+    {#if sheet.quality.table}
+      {@render table(sheet.quality.table, copy.quality)}
+    {/if}
+    {#if sheet.quality.snr}
+      <dl class="statistics-facts statistics-after">
+        <dt>
+          {copy.qualityNames.snr}<span class="statistics-range">wm-anat-snr</span>
+        </dt>
+        <dd>{sheet.quality.snr}</dd>
+      </dl>
+    {/if}
+    {#each sheet.quality.absent as reason}
+      <p class="statistics-note statistics-after">{reason}</p>
+    {/each}
+    {#if sheet.quality.note}
+      <p class="statistics-note statistics-after">{sheet.quality.note}</p>
     {/if}
     <div class="statistics-actions">
       <button type="button" onclick={save}>{copy.downloadCsv}</button>

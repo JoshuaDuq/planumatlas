@@ -26,6 +26,16 @@ const unregistered: ScanStatistics = {
   unparcelled: null,
   thickness: null,
   registration: null,
+  volumes: {},
+  // A cortex meshed from the labels.
+  quality: {
+    contrast: { absent: 'meshed' },
+    cnr: { absent: 'scan' },
+    wm_snr: { absent: 'scan' },
+    euler: { absent: 'meshed' },
+    defects: { absent: 'meshed' },
+  },
+  surface_measures: null,
 };
 const registered: ScanStatistics = {
   ...unregistered,
@@ -185,11 +195,9 @@ describe('the Statistics sheet', () => {
   });
 
   it('shows no global volumes or regional ones of a scan that carries none', () => {
-    // A scan kept before they were measured, and a scan whose GrayVol is not given.
-    const en = sheet(registered);
+    const en = sheet({ ...registered, volumes: {}, gray_volumes: null });
     expect(en.volumes).toBeNull();
     expect(en.regions!.table.columns).not.toContain('Volume');
-    expect(sheet({ ...registered, volumes: {}, gray_volumes: null }).volumes).toBeNull();
   });
 
   it('reads the input and leaves out the stages, surfaces, areas and checks that did not run', () => {
@@ -467,9 +475,5 @@ describe('the Statistics sheet’s quality measures', () => {
     expect(missing.absent).toEqual([
       `RSB de la substance blanche${NNBSP}: le dossier n’a pas de fichier mri/norm.mgz.`,
     ]);
-  });
-
-  it('has no quality block for a scan kept before the measures were given', () => {
-    expect(sheet(registered).quality).toBeNull();
   });
 });

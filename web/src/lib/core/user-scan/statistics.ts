@@ -73,19 +73,18 @@ export interface ScanStatistics {
   folder_atlases?: string[];
   /**
    * The global volumes of FreeSurfer's aseg.stats, mm³, by its names (volumes.ts): of a scan only
-   * those that agreed with FreeSurfer on the test heads. Absent from a scan kept before they were given.
+   * those that agreed with FreeSurfer on the test heads.
    */
-  volumes?: Partial<Record<BrainVolume, number>>;
+  volumes: Partial<Record<BrainVolume, number>>;
   /** Each cortical region's grey-matter volume where its thickness is measured, mm³ (GrayVol), by region id. */
   gray_volumes?: Record<string, number> | null;
-  /** FreeSurfer's quality measures (quality.ts). Absent from a scan kept before they were given. */
-  quality?: ScanQuality;
+  /** FreeSurfer's quality measures (quality.ts). */
+  quality: ScanQuality;
   /**
    * Each cortical region's columns of aparc.stats on the white surface, by region id (curvature.ts): of
-   * a scan only those that agreed with FreeSurfer on the test heads. Absent from a scan kept before
-   * they were given.
+   * a scan only those that agreed with FreeSurfer on the test heads; null without surfaces.
    */
-  surface_measures?: Record<string, Partial<Record<SurfaceColumn, number>>> | null;
+  surface_measures: Record<string, Partial<Record<SurfaceColumn, number>>> | null;
 }
 
 /** A quality measure's value; null where it is absent, its reason then in the measure. */
@@ -264,7 +263,7 @@ export function statisticsCsv(regions: readonly Region[], statistics: ScanStatis
     }
   }
   for (const measure of BRAIN_VOLUMES) {
-    const value = statistics.volumes?.[measure];
+    const value = statistics.volumes[measure];
     if (value === undefined) continue;
     const side = measure.startsWith('lh') ? 'left' : measure.startsWith('rh') ? 'right' : '';
     whole(measure, '', side, +value.toFixed(2), 'mm3');
@@ -280,7 +279,7 @@ export function statisticsCsv(regions: readonly Region[], statistics: ScanStatis
       if (value !== undefined) of(column, region, value, unit);
     }
   }
-  if (statistics.quality) qualityRows(statistics.quality, regions, of, whole);
+  qualityRows(statistics.quality, regions, of, whole);
   for (const row of measured) rows.push([statistics.input.file, ...row]);
   return rows.map((row) => row.map(field).join(',')).join('\n') + '\n';
 }

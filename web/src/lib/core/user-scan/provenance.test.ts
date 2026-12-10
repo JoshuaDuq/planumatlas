@@ -1,15 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { GRID_TO_SCANNER } from './files-test-support.ts';
 import { readProvenance, scanProvenance } from './provenance.ts';
-import type { ScanStatistics } from './statistics.ts';
 
-const FITTED: Omit<ScanStatistics, 'thickness' | 'unparcelled'> = {
-  schema_version: 1,
+const FITTED: Parameters<typeof scanProvenance>[0] = {
   input: { file: 'sub-01_T1w.nii.gz', shape: [176, 256, 256], voxel_mm: [1, 1, 1.2] },
-  white_to_cortex: 1.5,
   cortex: 'fitted',
   seconds: { segmentation: 30, surfaces: 12, registration: null, building: 4 },
-  surfaces: null,
   registration: null,
 };
 const SUBJECT = {

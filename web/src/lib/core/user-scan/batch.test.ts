@@ -145,7 +145,22 @@ const REGIONS = [
 /** A built scan's files: its manifest and statistics, as the scan worker gives them. */
 function built(file: string, cortex: ScanStatistics['cortex'] = 'fitted') {
   const bytes = (value: object) => new TextEncoder().encode(JSON.stringify(value)).buffer;
-  const statistics = { input: { file }, white_to_cortex: 1.5, surfaces: null, cortex };
+  // No global volume, curvature or quality measure: no row beside the structure's and the ratio's.
+  const statistics = {
+    input: { file },
+    white_to_cortex: 1.5,
+    surfaces: null,
+    cortex,
+    volumes: {},
+    surface_measures: null,
+    quality: {
+      contrast: { absent: 'meshed' },
+      cnr: { absent: 'scan' },
+      wm_snr: { absent: 'scan' },
+      euler: { absent: 'meshed' },
+      defects: { absent: 'meshed' },
+    },
+  };
   return new Map([
     ['manifest.json', bytes({ regions: REGIONS })],
     [STATISTICS_FILE, bytes(statistics)],

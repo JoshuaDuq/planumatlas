@@ -616,7 +616,21 @@ test('a batch runs each scan without the registration, one at a time, opens none
       ['manifest.json', bytes({ ...MANIFEST, regions: [] })],
       [
         STATISTICS_FILE,
-        bytes({ input: { file: name }, white_to_cortex: 1, surfaces: null, cortex: 'fitted' }),
+        bytes({
+          input: { file: name },
+          white_to_cortex: 1,
+          surfaces: null,
+          cortex: 'fitted',
+          volumes: {},
+          surface_measures: null,
+          quality: {
+            contrast: { absent: 'meshed' },
+            cnr: { absent: 'scan' },
+            wm_snr: { absent: 'scan' },
+            euler: { absent: 'meshed' },
+            defects: { absent: 'meshed' },
+          },
+        }),
       ],
     ]);
   const measuring = store.readBatch([

@@ -75,7 +75,7 @@ const decoded = <T>(files: Map<string, ArrayBuffer>, file: string) =>
 let files: Map<string, ArrayBuffer>;
 const json = <T>(file: string) => decoded<T>(files, file);
 
-const STATISTICS: ScanStatistics = {
+const STATISTICS: Omit<ScanStatistics, 'quality'> = {
   schema_version: 1,
   input: { file: 'sub-01_T1w.nii.gz', shape: [176, 256, 256], voxel_mm: [1, 1, 1.2] },
   white_to_cortex: 1.5,
@@ -85,11 +85,12 @@ const STATISTICS: ScanStatistics = {
   unparcelled: null,
   thickness: null,
   registration: null,
+  volumes: {},
   gray_volumes: null,
   surface_measures: null,
 };
 // A fitted scan whose right hemisphere left a fold, which no test scan did.
-const FOLDED: ScanStatistics = {
+const FOLDED: Omit<ScanStatistics, 'quality'> = {
   ...STATISTICS,
   cortex: 'fitted',
   surfaces: {

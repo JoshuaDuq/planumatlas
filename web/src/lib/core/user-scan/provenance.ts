@@ -50,7 +50,10 @@ const command = ({ tool, command }: (typeof STEPS)[number]) => `${tool} ${comman
 
 /** The provenance of an anatomy built from `statistics`, its `reconstruction` and grid. */
 export function scanProvenance(
-  statistics: Omit<ScanStatistics, 'thickness' | 'unparcelled'>,
+  statistics: Pick<
+    ScanStatistics,
+    'input' | 'cortex' | 'seconds' | 'registration' | 'folder_atlases'
+  >,
   reconstruction: string,
   voxelToWorld: readonly (readonly number[])[],
 ): ScanProvenance {

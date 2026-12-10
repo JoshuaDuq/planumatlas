@@ -41,6 +41,14 @@ const registered: ScanStatistics = {
     TotalGrayVol: 689_945,
   },
   gray_volumes: null,
+  quality: {
+    contrast: { hemispheres: { left: 21.5, right: 20.25 }, regions: {} },
+    cnr: { absent: 'scan' },
+    wm_snr: { absent: 'scan' },
+    euler: { absent: 'template' },
+    defects: { absent: 'template' },
+  },
+  surface_measures: null,
 };
 // A fold on the right, which no test scan left.
 const folded: ScanStatistics = {
@@ -54,6 +62,13 @@ const unregistered: ScanStatistics = {
   thickness: null,
   registration: null,
   volumes: { BrainSegVolNotVent: 1_181_641, CerebralWhiteMatterVol: 466_968 },
+  quality: {
+    contrast: { absent: 'meshed' },
+    cnr: { absent: 'scan' },
+    wm_snr: { absent: 'scan' },
+    euler: { absent: 'meshed' },
+    defects: { absent: 'meshed' },
+  },
 };
 // A fit whose left pial surface the labels mostly leave without a parcel, on 2 mm voxels of another contrast.
 // The scan's own record: 60,000 of the left hemisphere's 190,000 mm² took no parcel.
@@ -105,6 +120,7 @@ describe('Statistics sheet', () => {
       'Cortical surfaces',
       'Subcortical structures',
       'Midline structures',
+      'Quality measures',
     ]);
     expect(document.activeElement).toBe(dialog().querySelector('h2'));
     expect(dialog().querySelector('.statistics-warning')).toBeNull();
@@ -156,6 +172,7 @@ describe('Statistics sheet', () => {
       'Brain volumes',
       'Subcortical structures',
       'Midline structures',
+      'Quality measures',
     ]);
     expect(dialog().querySelector('details')).toBeNull();
     // Its volumes are measured on the labels alone.
@@ -196,6 +213,7 @@ describe('Statistics sheet', () => {
       'Subcortical structures',
       'Midline structures',
       'Cerebellum',
+      'Quality measures',
     ]);
     const rows = (table: Element) =>
       [...table.querySelectorAll('tbody tr')].map((row) =>

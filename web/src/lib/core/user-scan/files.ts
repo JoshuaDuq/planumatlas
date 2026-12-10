@@ -411,7 +411,7 @@ function scannerSpaces(
 
 /** What the anatomy is measured with once its first files are written (`ScanBuild`). */
 export interface ScanMeasures {
-  quality: NonNullable<ScanStatistics['quality']>;
+  quality: ScanStatistics['quality'];
   /** MNI152NLin2009cAsym from a FreeSurfer folder's own warp, or why the warp was refused. */
   template?: TemplateSpace;
 }

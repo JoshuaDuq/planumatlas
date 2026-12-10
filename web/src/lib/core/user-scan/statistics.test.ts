@@ -63,6 +63,15 @@ describe('voxelSizes', () => {
   });
 });
 
+// No measure given, so no quality row.
+const ABSENT = {
+  contrast: { absent: 'meshed' },
+  cnr: { absent: 'meshed' },
+  wm_snr: { missing: 'mri/norm.mgz' },
+  euler: { absent: 'meshed' },
+  defects: { absent: 'meshed' },
+} as const;
+
 describe('statisticsCsv', () => {
   const statistics = {
     input: { file: 'sub-01, T1w.nii.gz' },
@@ -87,6 +96,7 @@ describe('statisticsCsv', () => {
     gray_volumes: { b: 3_372.9934 },
     // Out of aparc.stats's order, which the rows keep.
     surface_measures: { b: { MeanCurv: 0.1328, NumVert: 1150, SurfArea: 853.21 } },
+    quality: ABSENT,
   } as unknown as ScanStatistics;
   const regions = [
     {
@@ -156,6 +166,7 @@ describe('statisticsCsv', () => {
       surfaces: null,
       volumes: { BrainSegVolNotVent: 1_181_641, CerebralWhiteMatterVol: 466_968 },
       gray_volumes: null,
+      quality: ABSENT,
     } as ScanStatistics;
     expect(statisticsCsv(regions, unfitted).split('\n')).toEqual([
       'scan,measure,atlas,hemisphere,region,source_name,source_code,value,unit',
@@ -165,9 +176,6 @@ describe('statisticsCsv', () => {
       'orig.mgz,CerebralWhiteMatterVol,,,,,,466968,mm3',
       '',
     ]);
-    // A scan kept before the global volumes were measured has none.
-    const { volumes: _volumes, gray_volumes: _gray, ...kept } = unfitted;
-    expect(statisticsCsv(regions, kept).split('\n')).toHaveLength(4);
   });
 });
 
@@ -217,6 +225,7 @@ describe('statisticsCsv’s quality rows', () => {
     input: { file: 'bert' },
     white_to_cortex: 1.4,
     surfaces: null,
+    volumes: {},
     quality: {
       contrast: {
         hemispheres: { left: 19.174196, right: 18.713188 },
@@ -252,16 +261,7 @@ describe('statisticsCsv’s quality rows', () => {
   });
 
   it('writes no row for an absent measure', () => {
-    const absent = {
-      ...statistics,
-      quality: {
-        contrast: { absent: 'meshed' },
-        cnr: { absent: 'meshed' },
-        wm_snr: { missing: 'mri/norm.mgz' },
-        euler: { absent: 'meshed' },
-        defects: { absent: 'meshed' },
-      },
-    } as ScanStatistics;
+    const absent = { ...statistics, quality: ABSENT } as ScanStatistics;
     expect(statisticsCsv([region], absent).split('\n')).toHaveLength(3);
   });
 });
