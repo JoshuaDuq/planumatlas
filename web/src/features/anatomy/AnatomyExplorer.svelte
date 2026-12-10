@@ -210,7 +210,7 @@
       top: var(--space-3);
       z-index: 2;
       flex: none;
-      margin: var(--space-2) var(--panel-inset);
+      margin: var(--space-3) var(--panel-inset) var(--space-2);
       width: auto;
     }
     /* It stops at the field while browsing, clear of the focus rings on the scope's row below. */
@@ -229,7 +229,7 @@
       z-index: auto;
     }
     .explorer[data-searching] :global(.search-box) {
-      margin-block: var(--space-3);
+      margin-bottom: var(--space-3);
     }
     .explorer[data-searching] :global(.search-box)::before {
       inset-block-end: calc(-1 * var(--space-3));

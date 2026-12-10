@@ -85,19 +85,20 @@
     else announcer.say(status);
   });
 
-  /** Arms `value` and brings it into view: at the top when results change, else the nearest edge. */
+  /** Keep a visible match in place. Bring an offscreen match to the top when results change. */
   async function arm(value: string | null, block: ScrollLogicalPosition) {
     armed = value;
     if (value === null) return;
     await tick();
     const row = document.getElementById(optionId(value));
     if (!row) return;
-    row.scrollIntoView({ block });
+    const before = row.getBoundingClientRect().top;
+    row.scrollIntoView({ block: 'nearest' });
+    const top = row.getBoundingClientRect().top;
     // A tall row can land by its foot, leaving its name behind the pinned field.
     if (
-      block === 'nearest' &&
-      input &&
-      row.getBoundingClientRect().top < input.getBoundingClientRect().bottom
+      (block === 'start' && top !== before) ||
+      (input && top < input.getBoundingClientRect().bottom)
     ) {
       row.scrollIntoView({ block: 'start' });
     }
