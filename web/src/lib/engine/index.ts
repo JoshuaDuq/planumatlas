@@ -117,9 +117,10 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
   };
   /**
    * The light rig and its environment map need the manifest alone, and rendering the map holds this
-   * thread for a few hundred milliseconds. While the cortex downloads the thread is idle, and the map
-   * is rendered then. With the cortex already at hand (a repeat visit) there is no such wait, and
-   * the map is rendered as the cortex is first drawn, while the workers build what follows.
+   * thread, for a few hundred milliseconds if the programs the scene sent ahead for it have yet to
+   * link. While the cortex downloads the thread is idle, and the map is rendered then. With the
+   * cortex already at hand (a repeat visit) there is no such wait, and the map is rendered as the
+   * cortex is first drawn, while the workers build what follows.
    */
   let lit = false;
   /**

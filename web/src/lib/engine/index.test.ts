@@ -95,6 +95,8 @@ vi.mock('../core/assets/diffusion-assets.ts', async () => {
 });
 
 vi.mock('./render/lighting.ts', () => ({
+  prepareEnvironment: () => undefined,
+  disposeEnvironment: () => {},
   createAnatomicalLighting: () => {
     stage.litWith.push([...(stage.model?.layers.keys() ?? [])]);
     return { texture: null, dispose() {} };

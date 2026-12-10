@@ -52,10 +52,37 @@ const calls = vi.hoisted(() => ({
   opaqueSort: null as unknown,
   transparentSort: null as unknown,
   after: [] as unknown[],
+  // What the scene asks of the lighting, in order.
+  lighting: [] as string[],
   // The GPU the context names (none by default), and what a one-pixel read back costs the clock.
   gpu: '',
   readPixels: () => {},
 }));
+
+// The studio environment is drawn on the GPU too; what the scene asks of it is recorded.
+vi.mock('./lighting.ts', () => {
+  const prepared = { studio: 'prepared' };
+  return {
+    prepareEnvironment: () => {
+      calls.lighting.push('prepare');
+      return prepared;
+    },
+    disposeEnvironment: (studio: unknown) => {
+      calls.lighting.push(studio === prepared ? 'free the prepared studio' : 'free another');
+    },
+    createAnatomicalLighting: (
+      _renderer: unknown,
+      _camera: unknown,
+      _settings: unknown,
+      studio: unknown,
+    ) => {
+      calls.lighting.push(
+        studio === prepared ? 'light with the prepared studio' : 'light with its own',
+      );
+      return { texture: null, dispose: () => calls.lighting.push('unlight') };
+    },
+  };
+});
 
 vi.mock('three', async (importOriginal) => {
   const original = await importOriginal<typeof import('three')>();
@@ -416,6 +443,7 @@ const host = {
 describe('scene lifecycle', () => {
   beforeEach(() => {
     calls.order = [];
+    calls.lighting = [];
     vi.stubGlobal(
       'ResizeObserver',
       class {
@@ -437,6 +465,23 @@ describe('scene lifecycle', () => {
     assert.deepEqual(calls.order, ['dispose', 'forceContextLoss']);
     calls.canvas!.dispatchEvent(new Event('webglcontextlost', { cancelable: true }));
     assert.equal(onContextLost.mock.calls.length, 0);
+  });
+
+  it('sends the environment map’s programs ahead as it is made, lights with that studio once, and frees it if never lit', () => {
+    const lighting = { hemisphere: 0.28, key: 1.8, fill: 0.5, rim: 0.7, environment: 1 };
+    const stage = createScene(host);
+    assert.deepEqual(calls.lighting, ['prepare']);
+    stage.setAppearance({ lighting });
+    assert.deepEqual(calls.lighting.slice(1), ['light with the prepared studio']);
+    // The prepared studio is spent: lighting again, as a restored context does, makes its own.
+    stage.setAppearance({ lighting });
+    assert.deepEqual(calls.lighting.slice(2), ['unlight', 'light with its own']);
+    stage.dispose();
+    assert.deepEqual(calls.lighting.slice(4), ['unlight']);
+
+    calls.lighting = [];
+    createScene(host).dispose();
+    assert.deepEqual(calls.lighting, ['prepare', 'free the prepared studio']);
   });
 
   it('draws translucent surfaces in the order that keeps focus ghosts from piling into a fog', () => {
