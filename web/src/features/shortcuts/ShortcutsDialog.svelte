@@ -103,6 +103,9 @@
     .shortcuts-title {
       margin: 0;
     }
+    .shortcuts-section {
+      container: shortcut-group / inline-size;
+    }
     /* Key column then description; the keycaps carry the rows, so only each group is ruled. */
     .shortcuts-group {
       margin: 0;
@@ -119,7 +122,7 @@
     /* The key column holds its longest row, Shift and the four arrows, on one line. */
     .shortcuts-list {
       display: grid;
-      grid-template-columns: 164px minmax(0, 1fr);
+      grid-template-columns: 10.25rem minmax(0, 1fr);
       margin: 0;
       padding-top: var(--space-1);
       font-size: var(--text-ui);
@@ -146,8 +149,8 @@
       line-height: var(--lh-caption);
       color: var(--text-secondary);
     }
-    /* dialogs.css:289-294 */
-    @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
+    /* Stack only when the key column would leave too little room for the description. */
+    @container shortcut-group (max-width: 28rem) {
       .shortcuts-list {
         grid-template-columns: minmax(0, 1fr);
       }
