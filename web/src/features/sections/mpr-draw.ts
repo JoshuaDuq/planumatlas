@@ -5,7 +5,14 @@
  */
 import { decimal } from '../../lib/core/format.ts';
 import { t } from '../../lib/core/i18n/index.ts';
-import type { MprPlane, PlaneFrame, PlaneTracts, SliceCrop, Vec3 } from '../../lib/engine/api.ts';
+import type {
+  MprPlane,
+  PlaneFrame,
+  PlaneOutlines,
+  PlaneTracts,
+  SliceCrop,
+  Vec3,
+} from '../../lib/engine/api.ts';
 import type { Language } from '../../lib/types/index.ts';
 import { AXES } from './mpr-geometry.ts';
 import { mprCopy, sideConvention } from './mpr-words.ts';
@@ -102,6 +109,39 @@ export function drawTracts(
   }
 }
 
+/** The inks of the two surfaces: one light and one dark, so that they differ in lightness, not hue. */
+export type OutlineInks = Record<keyof PlaneOutlines, string>;
+
+/**
+ * The white and pial outlines over a square picture of `size` pixels spanning the field of view, as
+ * lines `width` pixels wide, the pial over the white.
+ */
+export function drawOutlines(
+  context: CanvasRenderingContext2D,
+  outlines: PlaneOutlines,
+  {
+    size,
+    fieldOfView,
+    inks,
+    width,
+  }: { size: number; fieldOfView: number; inks: OutlineInks; width: number },
+): void {
+  const scale = size / fieldOfView;
+  const half = size / 2;
+  context.lineWidth = width;
+  context.lineCap = 'round';
+  for (const boundary of ['white', 'pial'] as const) {
+    const ends = outlines[boundary];
+    context.beginPath();
+    for (let s = 0; s < ends.length; s += 4) {
+      context.moveTo(half + ends[s]! * scale, half - ends[s + 1]! * scale);
+      context.lineTo(half + ends[s + 2]! * scale, half - ends[s + 3]! * scale);
+    }
+    context.strokeStyle = inks[boundary];
+    context.stroke();
+  }
+}
+
 /** The crosshair's ink and the dark ring that holds it off bright tissue, on screen and in a saved picture. */
 export const CROSSHAIR_INK = '#4fb6e0';
 export const CROSSHAIR_RING = '#0e1116';
@@ -156,21 +196,25 @@ export interface PanelMarks {
   crosshair: Vec3;
   /** The crosshair is drawn only as the panel shows it. */
   crosshairShown: boolean;
+  /** The surfaces' outlines while the panel shows them, else null. */
+  outlines: { value: PlaneOutlines; inks: OutlineInks } | null;
   lang: Language;
 }
 
 /**
- * The panel as saved: the drawn slice with the crosshair, the edge letters, the side convention of
- * an axial or coronal panel and the plane's offset in the bitmap.
+ * The panel as saved: the drawn slice with the surfaces' outlines, the crosshair, the edge letters,
+ * the side convention of an axial or coronal panel and the plane's offset in the bitmap.
  */
 export function annotatedCopy(slice: HTMLCanvasElement, marks: PanelMarks): HTMLCanvasElement {
-  const { plane, frame, fieldOfView, crosshair, crosshairShown, lang } = marks;
+  const { plane, frame, fieldOfView, crosshair, crosshairShown, outlines, lang } = marks;
   const size = slice.width;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const context = canvas.getContext('2d')!;
   context.drawImage(slice, 0, 0);
+  if (outlines)
+    drawOutlines(context, outlines.value, { size, fieldOfView, inks: outlines.inks, width: 1 });
 
   if (crosshairShown) {
     const [across, down] = crosshairOnPlane(frame, crosshair, fieldOfView);

@@ -66,6 +66,7 @@ import type {
   OrbitTurn,
   Paint,
   PlaneFrame,
+  PlaneOutlines,
   PlaneSlice,
   PlaneTracts,
   Presentation,
@@ -401,6 +402,12 @@ export interface EngineSections {
   sample(point: Vec3): VolumeSample;
   /** The region whose drawn 3D solid holds a point; null where none does. */
   regionAt(point: Vec3): Promise<Region | null>;
+  /**
+   * The white and pial surfaces (the envelopes a cut caps, downloaded with the first call unless a cut
+   * has) where they cross a plane. The function throws a `RangeError` for a plane that is not sagittal,
+   * coronal or axial.
+   */
+  loadOutlines(): Promise<(frame: PlaneFrame) => PlaneOutlines>;
 }
 
 // ---------------------------------------------------------------------------

@@ -4,6 +4,7 @@ import type { NiftiImage } from '../user-map/nifti.ts';
 import { targetToSource } from './conform.ts';
 import { ASEG_LABELS, DESIKAN_LABELS, isCortex } from './mindsnap.ts';
 import type { Dims } from './mesh.ts';
+import { sectionMesh } from './section-mesh.ts';
 import type { HemisphereSurfaces } from './topofit/surfaces.ts';
 
 export type ViewPlane = 'sagittal' | 'coronal' | 'axial';
@@ -188,32 +189,16 @@ function crossings(positions: Float32Array, faces: Uint32Array, at: Dims): Plane
     voxels[p + 1] = N / 2 - positions[p + 2]!;
     voxels[p + 2] = positions[p + 1]! + N / 2;
   }
-  const segments = emptyPlanes<number[]>(() => []);
+  const segments = emptyPlanes(() => new Float32Array());
   for (const plane of VIEW_PLANES) {
     const axis = AXIS_OF[plane];
-    const level = at[axis];
-    const out = segments[plane];
-    const cross = (p: number, q: number) => {
-      const [dp, dq] = [voxels[p + axis]! - level, voxels[q + axis]! - level];
-      const t = dp / (dp - dq);
-      const point = [0, 1, 2].map((c) => voxels[p + c]! + t * (voxels[q + c]! - voxels[p + c]!));
-      out.push(...PIXEL_OF[plane](point[0]!, point[1]!, point[2]!));
-    };
-    for (let f = 0; f < faces.length; f += 3) {
-      const [a, b, c] = [faces[f]! * 3, faces[f + 1]! * 3, faces[f + 2]! * 3];
-      const [above, bove, cove] = [a, b, c].map((v) => voxels[v + axis]! >= level);
-      if (above === bove && bove === cove) continue;
-      // The corner alone on its side of the plane, and the two edges that leave it.
-      const [lone, p, q] = above === bove ? [c, a, b] : above === cove ? [b, c, a] : [a, b, c];
-      cross(lone, p);
-      cross(lone, q);
-    }
+    const points = sectionMesh(voxels, faces, axis, at[axis]);
+    const pixels = new Float32Array((points.length / 3) * 2);
+    for (let p = 0; p < points.length; p += 3)
+      pixels.set(PIXEL_OF[plane](points[p]!, points[p + 1]!, points[p + 2]!), (p / 3) * 2);
+    segments[plane] = pixels;
   }
-  return {
-    sagittal: Float32Array.from(segments.sagittal),
-    coronal: Float32Array.from(segments.coronal),
-    axial: Float32Array.from(segments.axial),
-  };
+  return segments;
 }
 
 /** One hemisphere's white and pial surfaces where they cross the planes through `at`. */

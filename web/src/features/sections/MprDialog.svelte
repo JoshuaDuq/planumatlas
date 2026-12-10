@@ -31,10 +31,12 @@
   import { mapNumber } from '../../lib/core/user-map/display.ts';
   import type { Statistic } from '../../lib/core/user-map/display.ts';
   import type {
+    EngineModel,
     EngineSections,
     EngineTracts,
     MprPlane,
     PlaneFrame,
+    PlaneOutlines,
     SectionsState,
     Vec3,
   } from '../../lib/engine/api.ts';
@@ -60,8 +62,10 @@
     PLANES,
     annotatedCopy,
     crosshairOnPlane,
+    drawOutlines,
     edgeLetter,
   } from './mpr-draw.ts';
+  import type { OutlineInks } from './mpr-draw.ts';
   import { createPlaneCache } from './mpr-plane-cache.ts';
   import { SERIES_COUNT } from './mpr-series.ts';
   import {
@@ -80,9 +84,10 @@
   interface Props {
     mpr: MprDialogController;
     engine: {
+      model: Pick<EngineModel, 'manifest'>;
       sections: Pick<
         EngineSections,
-        'display' | 'sample' | 'mprFrame' | 'slice' | 'pixels' | 'labelBox'
+        'display' | 'sample' | 'mprFrame' | 'slice' | 'pixels' | 'labelBox' | 'loadOutlines'
       >;
       tracts: Pick<EngineTracts, 'onPlane' | 'onPlanes' | 'loadFa' | 'hasFa'>;
     };
@@ -183,10 +188,32 @@
     );
   }
 
-  /** Window, Level, FA and the overlay as the scan opens; FA stays downloaded for its next use. */
+  // The white and pial surfaces where they cross each plane. A cortex meshed from a scan's labels has
+  // no white surface to outline. A reader's own scan shows them at first, to check its fit.
+  const cortex = $derived(engine.model.manifest.scan_statistics?.cortex);
+  const outlinable = $derived(cortex === undefined || cortex === 'fitted' || cortex === 'subject');
+  let outlinesChosen = $state<boolean | null>(null);
+  const outlinesShown = $derived(outlinable && (outlinesChosen ?? cortex !== undefined));
+  let outline = $state.raw<((frame: PlaneFrame) => PlaneOutlines) | null>(null);
+  let outlinesFailed = $state(false);
+  $effect(() => {
+    if (!mpr.open || !outlinesShown || outline) return;
+    outlinesFailed = false;
+    engine.sections.loadOutlines().then(
+      (loaded) => (outline = loaded),
+      (error: unknown) => {
+        console.error(error);
+        outlinesFailed = true;
+        outlinesChosen = false;
+      },
+    );
+  });
+
+  /** Window, Level, FA, the overlay and the outlines as the scan opens; FA stays downloaded for its next use. */
   function resetDisplay() {
     mpr.resetDisplay();
     faOpacity = 0;
+    outlinesChosen = null;
   }
 
   let root = $state<HTMLElement>();
@@ -265,6 +292,66 @@
     });
   }
   $effect(() => drawPlanes(mpr.previewPlane));
+
+  // Each plane's outlines are drawn over its picture at the device's own pixels, so a line stays one
+  // CSS pixel wide and on the mesh at any panel size. A plane is cut again only when it moves.
+  let outlineCanvases = $state<Partial<Record<MprPlane, HTMLCanvasElement>>>({});
+  let outlineSizes = $state<Partial<Record<MprPlane, number>>>({});
+  let inks: OutlineInks | null = null;
+  const cut = new Map<MprPlane, { place: string; value: PlaneOutlines }>();
+  const outlined = new Map<MprPlane, { canvas: HTMLCanvasElement; key: string }>();
+  function outlineCanvas(plane: MprPlane) {
+    return (canvas: HTMLCanvasElement) => {
+      const style = getComputedStyle(canvas);
+      inks = {
+        white: style.getPropertyValue('--outline-white').trim(),
+        pial: style.getPropertyValue('--outline-pial').trim(),
+      };
+      outlineCanvases[plane] = canvas;
+      const observer = new ResizeObserver(([entry]) => {
+        outlineSizes[plane] = Math.round(entry!.contentRect.width * devicePixelRatio);
+      });
+      observer.observe(canvas);
+      return () => {
+        observer.disconnect();
+        delete outlineCanvases[plane];
+      };
+    };
+  }
+  function planeOutlines(plane: MprPlane): PlaneOutlines {
+    const frame = frames[plane];
+    const place = JSON.stringify([frame.center, frame.u, frame.v]);
+    const made = cut.get(plane);
+    if (made?.place === place) return made.value;
+    const value = outline!(frame);
+    cut.set(plane, { place, value });
+    return value;
+  }
+  $effect(() => {
+    for (const plane of PLANES) {
+      const canvas = outlineCanvases[plane];
+      const size = outlineSizes[plane];
+      if (!canvas || !size) continue;
+      const frame = frames[plane];
+      const shown = Boolean(outline && outlinesShown && reading && visible.includes(plane));
+      const key = shown ? JSON.stringify([frame.center, frame.u, frame.v, size]) : '';
+      const last = outlined.get(plane);
+      if (last?.canvas === canvas && last.key === key) continue;
+      outlined.set(plane, { canvas, key });
+      untrack(() => {
+        if (canvas.width !== size) canvas.width = canvas.height = size;
+        const context = canvas.getContext('2d')!;
+        context.clearRect(0, 0, size, size);
+        if (!shown) return;
+        drawOutlines(context, planeOutlines(plane), {
+          size,
+          fieldOfView: reading!.display.fieldOfView,
+          inks: inks!,
+          width: devicePixelRatio,
+        });
+      });
+    }
+  });
 
   // Opening says nothing (the region's name does); a later change of what is under the crosshair is
   // said once it has rested.
@@ -437,6 +524,7 @@
       fieldOfView: reading!.display.fieldOfView,
       crosshair,
       crosshairShown: mpr.crosshairShown,
+      outlines: outline && outlinesShown ? { value: planeOutlines(plane), inks: inks! } : null,
       lang,
     }).toDataURL('image/png');
     link.click();
@@ -528,6 +616,9 @@
               bind:this={canvases[plane]}
               {@attach pointer(plane)}
             ></canvas>
+            {#if outlinable}
+              <canvas class="outlines" aria-hidden="true" {@attach outlineCanvas(plane)}></canvas>
+            {/if}
             {#if reading}
               {@const [across, down] = crosshairOnPlane(
                 frame,
@@ -656,11 +747,30 @@
             label={copy.crosshair}
             bind:checked={mpr.crosshairShown}
           />
+          {#if outlinable && !series}
+            <div class="outlines-control">
+              <Switch
+                label={copy.outlines}
+                bind:checked={() => outlinesShown, (shown) => (outlinesChosen = shown)}
+              />
+              {#if outlinesShown}
+                <ul class="outline-key">
+                  {#each ['white', 'pial'] as const as boundary (boundary)}
+                    <li>
+                      <span class="outline-swatch" data-boundary={boundary} aria-hidden="true"
+                      ></span>{copy.outlineKey[boundary]}
+                    </li>
+                  {/each}
+                </ul>
+              {/if}
+            </div>
+          {/if}
           <button type="button" class="save reset" onclick={resetDisplay}>
             {copy.resetDisplay}
           </button>
         </div>
         {#if faFailed}<p class="alert" role="alert">{copy.faFailed}</p>{/if}
+        {#if outlinesFailed}<p class="alert" role="alert">{copy.outlinesFailed}</p>{/if}
       </div>
     </div>
 
@@ -671,6 +781,7 @@
           <p>{copy.subtitle}</p>
           <p>{copy.note(anatomy)}</p>
           <p>{copy.coloursNote}</p>
+          {#if outlinable}<p>{copy.outlinesNote}</p>{/if}
           <p>{serial.note(SERIES_COUNT)}</p>
           {#if tracts}<p>{copy.tracts}{engine.tracts.hasFa ? ` ${copy.faNote}` : ''}</p>{/if}
         </div>
@@ -741,6 +852,9 @@
   @layer components {
     /* dialogs.css:135-204 */
     .mpr {
+      /* Light and dark, so the two surfaces differ in lightness, not hue, over the scan and its colours. */
+      --outline-white: var(--overlay-ink);
+      --outline-pial: var(--overlay-halo-core);
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-4);
@@ -831,6 +945,12 @@
       width: 100%;
       height: auto;
       cursor: crosshair;
+    }
+    .outlines {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      pointer-events: none;
     }
     /* The crosshair at one screen pixel, ringed in dark, however small the panel draws the slice. */
     .crosshair-across,
@@ -1008,6 +1128,44 @@
     .display :global(.crosshair-switch) {
       grid-column: 1 / -1;
       justify-self: start;
+    }
+    /* The switch, then while it is on the key of its two lines. */
+    .outlines-control {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-1) var(--space-4);
+    }
+    .outline-key {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-1) var(--space-4);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      color: var(--text-secondary);
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
+    }
+    .outline-key li {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+    /* Each line on a grey of the scan, where both inks show. */
+    .outline-swatch {
+      width: 18px;
+      height: 10px;
+      border-radius: var(--radius-mark);
+      background: linear-gradient(var(--line), var(--line)) center / 100% 2px no-repeat
+        var(--overlay-ink-faint);
+    }
+    .outline-swatch[data-boundary='white'] {
+      --line: var(--outline-white);
+    }
+    .outline-swatch[data-boundary='pial'] {
+      --line: var(--outline-pial);
     }
     .display .reset {
       grid-column: 1 / -1;

@@ -67,6 +67,10 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   region of the shown atlas and every structure, or a series' mean in each volume with its repetition
   time. Each row gives its points and the share of them the map covers; a region outside the map has
   empty cells, not zeros.
+- **Linked MRI** has a **Surface outlines** switch. It draws where the white and pial surfaces cross
+  each plane, cut from their triangles, the white surface light and the pial dark, and **Save PNG**
+  keeps them. It is on as a scan with fitted surfaces or a subject folder opens, and off on CDMD and
+  the MNI template.
 - **Circuits** › **Maps** offers a **Language network**: each point of the cortex coloured by the share of
   804 people whose language areas include it, from the LanA atlas, red at 10% to yellow at 90%. The panel
   gives each hemisphere's cortex at 10, 25 and 50% of people and says the map is a group's, not this

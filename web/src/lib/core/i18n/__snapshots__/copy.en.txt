@@ -3027,6 +3027,13 @@
   "contrastWindow": "Window",
   "windowCenter": "Level",
   "crosshair": "Crosshair",
+  "outlines": "Surface outlines",
+  "outlineKey": {
+   "white": "White surface",
+   "pial": "Pial surface"
+  },
+  "outlinesNote": "Surface outlines: where the white and pial surfaces of both hemispheres cross each plane, cut from their triangles.",
+  "outlinesFailed": "The surfaces could not be loaded.",
   "overlay": "Overlay",
   "overlays": {
    "none": "None",
