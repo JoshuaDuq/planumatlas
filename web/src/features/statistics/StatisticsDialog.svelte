@@ -161,7 +161,9 @@
     {#if sheet.volumes}
       <h4 class="statistics-subheading">{copy.volumes}</h4>
       {@render table(sheet.volumes, copy.volumes)}
-      <p class="statistics-note statistics-after">{copy.volumesNote(statistics.cortex === 'subject')}</p>
+      <p class="statistics-note statistics-after">
+        {copy.volumesNote(statistics.cortex === 'subject')}
+      </p>
     {/if}
     {#if sheet.surfaces}
       <h4 class="statistics-subheading">{copy.surfaces}</h4>

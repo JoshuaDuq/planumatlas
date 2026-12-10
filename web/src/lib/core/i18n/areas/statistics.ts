@@ -266,7 +266,8 @@ export const fr: typeof en = {
     template:
       'TopoFit déforme un gabarit dont la topologie est fixe, si bien que ses surfaces n’ont pas de défauts à corriger.',
     scan: 'non indiqués pour une IRM traitée dans ce navigateur. Sur deux des trois têtes de test, ils s’écartaient de ceux de FreeSurfer de plus de 20\u202f%.',
-    archive: 'une archive enregistrée par Planum ne contient pas les fichiers dont ils sont lus ou calculés.',
+    archive:
+      'une archive enregistrée par Planum ne contient pas les fichiers dont ils sont lus ou calculés.',
   },
   qualityMissing: (file: string): string => `le dossier n’a pas de fichier ${file}.`,
 };
