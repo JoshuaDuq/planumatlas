@@ -158,7 +158,7 @@
     padding-top: var(--space-3);
   }
   /* 16px under its rule and 4px over its rows, as the other modes' captions. */
-  .section-label {
+  .anatomy-tree .section-label {
     padding-block: var(--space-4) var(--space-1);
     overflow-wrap: anywhere;
     font-size: var(--text-caption);
