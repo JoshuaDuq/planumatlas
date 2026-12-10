@@ -68,6 +68,34 @@ export interface FtractRows {
   untested: number;
 }
 
+const written = (from: unknown, to: unknown) => `${from}|${to}`;
+
+/**
+ * What tells one pair of parcels from another, equal exactly when the two written out are: one
+ * number for a pair of parcel indices, as every pair of a valid file is, so that checking the file
+ * writes out none of its fifty thousand pairs. Anything else is written out, and takes the number
+ * of the indices it spells if it spells two.
+ */
+function pairKey(from: unknown, to: unknown, parcels: number): number | string {
+  if (
+    typeof from === 'number' &&
+    typeof to === 'number' &&
+    Number.isInteger(from) &&
+    Number.isInteger(to) &&
+    from >= 0 &&
+    to >= 0 &&
+    from < parcels &&
+    to < parcels
+  ) {
+    return from * parcels + to;
+  }
+  const text = written(from, to);
+  const spelt = /^(0|[1-9]\d*)\|(0|[1-9]\d*)$/.exec(text);
+  return spelt && Number(spelt[1]) < parcels && Number(spelt[2]) < parcels
+    ? Number(spelt[1]) * parcels + Number(spelt[2])
+    : text;
+}
+
 /** The published file, checked against the regions it names. */
 export function validateStimulationFtract(
   data: StimulationFtract,
@@ -109,10 +137,10 @@ export function validateStimulationFtract(
     named.add(key);
     if (parcel.region) taken.add(parcel.region);
   }
-  const pairs = new Set<string>();
-  const drawn = new Set<string>();
+  const pairs = new Set<number | string>();
+  const drawn = new Set<number | string>();
   for (const [from, to, tested, implantations, probability] of data.pairs) {
-    const key = `${from}|${to}`;
+    const key = pairKey(from, to, data.parcels.length);
     if (
       pairs.has(key) ||
       !data.parcels[from] ||
@@ -121,14 +149,14 @@ export function validateStimulationFtract(
       (probability === null) !== tested < data.min_pairs ||
       (probability !== null && !(probability >= 0 && probability <= 1))
     ) {
-      throw new Error(`Invalid F-TRACT pair: ${key}`);
+      throw new Error(`Invalid F-TRACT pair: ${written(from, to)}`);
     }
     pairs.add(key);
     if (probability !== null && implantations >= data.min_implantations) drawn.add(key);
   }
-  const timed = new Set<string>();
+  const timed = new Set<number | string>();
   for (const [from, to, peak, mad, distance] of data.delays) {
-    const key = `${from}|${to}`;
+    const key = pairKey(from, to, data.parcels.length);
     const placed = from !== to && !!data.parcels[from]?.region && !!data.parcels[to]?.region;
     if (
       timed.has(key) ||
@@ -138,7 +166,7 @@ export function validateStimulationFtract(
       (distance === null) === placed ||
       (distance !== null && !(distance > 0 && Number.isFinite(distance)))
     ) {
-      throw new Error(`Invalid F-TRACT delay: ${key}`);
+      throw new Error(`Invalid F-TRACT delay: ${written(from, to)}`);
     }
     timed.add(key);
   }
