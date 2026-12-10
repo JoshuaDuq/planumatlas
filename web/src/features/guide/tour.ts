@@ -7,6 +7,7 @@ import type { GuideStop } from '../../lib/core/i18n/areas/guide.ts';
 import { CAMERA_KEYS } from '../../lib/engine/held-view.ts';
 import { encodeState } from '../../lib/core/state/url-state.ts';
 import { PREF_KEYS, writePref } from '../../lib/state/prefs.ts';
+import { SIDEWAYS_QUERY } from '../../lib/state/media.svelte.ts';
 import { HOME_PARAMS, SEEN, parameters } from './first-launch.ts';
 import { PHONE_QUERY } from '../../lib/types/index.ts';
 import type { Language, Vec3 } from '../../lib/types/index.ts';
@@ -91,7 +92,7 @@ function placedBox(card: HTMLElement) {
 /** The space a card in the stage takes off its right: the card and a gap either side. */
 const stageBand = (card: HTMLElement) => card.offsetWidth + 2 * PANEL_GAP;
 
-/** The top of the stage's dock, under which a phone's cards never sit. */
+/** The top of the dock marks the bottom of the usable stage. */
 const dockTop = () => document.querySelector('.stage-dock')?.getBoundingClientRect().top;
 
 /**
@@ -100,9 +101,12 @@ const dockTop = () => document.querySelector('.stage-dock')?.getBoundingClientRe
  */
 function placeAtSeat(card: HTMLElement, at: Seat, selector?: string) {
   const c = placedBox(card);
-  const tabs = at === 'underTabs' && document.querySelector(selector!)?.getBoundingClientRect();
-  if (tabs && tabs.bottom + 2 * PANEL_GAP + c.height <= innerHeight) {
-    setAside(card, c, c.left, tabs.bottom + PANEL_GAP);
+  let tabs = at === 'underTabs' ? document.querySelector(selector!) : null;
+  if (selector === STAGE && !matchMedia(SIDEWAYS_QUERY).matches)
+    tabs = document.querySelector('#sheet[data-panel="shown"] .workspace-tabs');
+  const tabBottom = tabs?.getBoundingClientRect().bottom;
+  if (tabBottom !== undefined && tabBottom + 2 * PANEL_GAP + c.height <= innerHeight) {
+    setAside(card, c, c.left, tabBottom + PANEL_GAP);
     return;
   }
   const top = dockTop();

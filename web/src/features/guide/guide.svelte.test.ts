@@ -768,6 +768,29 @@ test('a phone’s first cards sit above the dock, in a band the anatomy is frame
   expect(reserved.at(-1)).toEqual({ right: 0, bottom: 0 });
 });
 
+test('the opening cards leave the stage clear when they fit on a raised phone sheet', async () => {
+  await page.viewport(390, 844);
+  const sheet = document.getElementById('sheet')!;
+  const tabs = document.querySelector<HTMLElement>('.workspace-tabs')!;
+  sheet.dataset.panel = 'shown';
+  sheet.append(tabs);
+  Object.assign(tabs.style, { position: 'fixed', top: '480px' });
+  Object.assign(document.querySelector<HTMLElement>('.stage-dock')!.style, {
+    position: 'fixed',
+    top: '380px',
+    bottom: 'auto',
+  });
+  start();
+  for (const stop of ['Welcome to Planum', 'Turn the brain']) {
+    expect(title()).toBe(stop);
+    await expect
+      .poll(() => Math.round(card().getBoundingClientRect().top))
+      .toBe(Math.round(tabs.getBoundingClientRect().bottom + 8));
+    expect(reserved.at(-1)).toEqual({ right: 0, bottom: 0 });
+    next().click();
+  }
+});
+
 test('a phone’s panel tab cards sit under the tabs, over the raised sheet, else above the dock', async () => {
   await page.viewport(390, 800);
   Object.assign(document.querySelector<HTMLElement>('#viewport')!.style, { height: '600px' });
