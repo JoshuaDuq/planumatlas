@@ -37,13 +37,18 @@ export type Companions = [
   disorders: DisorderEffects | null,
 ];
 
-/** The published manifest at `url`, then every companion file it names, read together. */
+/**
+ * The published manifest at `url`, then every companion file it names, read together. `onManifest`
+ * is given the manifest as soon as it is read, while the companions are still on their way.
+ */
 export async function fetchManifest(
   url: URL,
+  onManifest?: (manifest: AtlasManifest) => void,
 ): Promise<{ manifest: AtlasManifest; companions: Companions }> {
   const readJson = async <T>(address: string | URL) =>
     JSON.parse(new TextDecoder().decode(await fetchAsset(address))) as T;
   const manifest = await readJson<AtlasManifest>(url.href);
+  onManifest?.(manifest);
   const companions = await Promise.all([
     manifest.cab_np ? readJson<CabNpPartition>(new URL(manifest.cab_np.file, url)) : null,
     manifest.functional_regions

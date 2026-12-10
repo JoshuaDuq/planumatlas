@@ -96,7 +96,10 @@ export interface LoadOptions {
   onProgress?: ProgressCallback;
   /** The detail level to open; the published default when absent. */
   detail?: string;
-  /** The manifest is read and no layer is in yet: what needs it alone can be made ready meanwhile. */
+  /**
+   * The manifest is read, its companion files are not, and no layer is in yet: what needs the
+   * manifest alone can be made ready meanwhile.
+   */
   onManifest?: (manifest: AtlasManifest) => void;
   /** The cortex is in and shown, its borders not yet blended; the internal anatomy may still be loading. */
   onCortex?: (model: BrainAtlas) => void;
@@ -141,8 +144,7 @@ export class BrainAtlas extends EventTarget {
   ): Promise<BrainAtlas> {
     const options = asOptions(onProgressOrOptions);
     const url = new URL(manifestUrl, globalThis.location.href);
-    const { manifest, companions } = await fetchManifest(url);
-    options.onManifest?.(manifest);
+    const { manifest, companions } = await fetchManifest(url, options.onManifest);
     // The site serves the layers meshopt-compressed (web/build/meshopt-glb.ts); public/ does not.
     const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     const path = new URL('.', url).href;
