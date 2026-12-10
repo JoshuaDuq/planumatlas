@@ -1339,6 +1339,23 @@ describe('CIRC-30 · the signed diagram of the basal ganglia loops', () => {
     }
   });
 
+  test('a narrow diagram reveals the focused column without widening the surrounding detail', async () => {
+    mount('fr');
+    await openLoops();
+    const figureBox = figure()!;
+    figureBox.style.width = '224px';
+    const grid = figureBox.querySelector<HTMLElement>('.grid')!;
+    const right = nodes()[4]!;
+    nodes()[3]!.focus();
+    await userEvent.keyboard('{Tab}');
+    expect(document.activeElement).toBe(right);
+    expect(grid.scrollWidth).toBeGreaterThan(grid.clientWidth);
+    expect(figureBox.scrollWidth).toBe(figureBox.clientWidth);
+    expect(right.getBoundingClientRect().right).toBeLessThanOrEqual(
+      grid.getBoundingClientRect().right,
+    );
+  });
+
   test('a box opens its landmark and is marked current', async () => {
     mount();
     await openLoops();
