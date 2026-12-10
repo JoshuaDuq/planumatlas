@@ -398,8 +398,13 @@
   }
 
   /** The search at rest: the sheet rises full, clear of the keyboard, and the list's field takes focus. */
+  export function expandForSearch({ instant = true, say = false } = {}) {
+    if (media.phone && !media.sideways && detent !== 'full')
+      setDetent('full', { quick: instant, say });
+  }
+
   function openSearch(event: MouseEvent) {
-    setDetent('full', { quick: isKeyboardActivation(event), say: true });
+    expandForSearch({ instant: isKeyboardActivation(event), say: true });
     search!.onopen();
   }
 

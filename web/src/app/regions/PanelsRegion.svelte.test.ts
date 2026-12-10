@@ -925,6 +925,16 @@ describe('the phone sheet', () => {
     );
   });
 
+  test('the search shortcut opens the full portrait sheet and focuses the field', async () => {
+    await boot();
+    expect(sheet().dataset.detent).toBe('peek');
+    await userEvent.keyboard('/');
+    expect(sheet().dataset.detent).toBe('full');
+    expect(document.activeElement).toBe(
+      page.getByRole('combobox', { name: 'Search regions' }).element(),
+    );
+  });
+
   test('a collapsed tract search shows its filter and reopens it for editing', async () => {
     await boot();
     await userEvent.click(page.getByRole('tab', { name: 'Tracts' }));

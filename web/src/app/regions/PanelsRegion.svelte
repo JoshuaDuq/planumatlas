@@ -280,6 +280,8 @@
       detailShown: () => shell.detailShown(),
       focusSearch(mode) {
         cancelCatalogueRoute();
+        shell.showList();
+        raised.expandForSearch();
         // The list was hidden a moment ago: its field is focusable once the page shows it.
         flushSync();
         explorer.focusSearch(mode);
@@ -292,12 +294,6 @@
       openLessonStep: (index) => panels.circuits.openStep(index),
     });
   });
-
-  /** The tab's search, from the location bar's icon or the sheet at rest: its list, its field in focus. */
-  function openSearch(mode: Explorer) {
-    app!.ports.showList();
-    app!.ports.focusSearch(mode);
-  }
 
   // A selection cleared by the loading atlas can also show the list. Only a reader's exit cancels it.
   function cancelCatalogueRoute() {
@@ -340,7 +336,7 @@
       ? {
           label,
           query,
-          onopen: () => openSearch(current.explorer),
+          onopen: () => app.ports.focusSearch(current.explorer),
         }
       : null}
   >
@@ -384,7 +380,7 @@
         anatomyRestorable(current)
           ? trailing
           : undefined}
-        onSearch={() => openSearch(current.explorer)}
+        onSearch={() => app.ports.focusSearch(current.explorer)}
         onMode={(mode) => {
           cancelCatalogueRoute();
           void world.excursions.chooseMode(mode);
