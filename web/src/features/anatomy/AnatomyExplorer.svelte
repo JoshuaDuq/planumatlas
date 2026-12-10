@@ -330,12 +330,15 @@
     /* Browse scope: 13px at its words' widths so Expand all fits beside it (navigator.css:226-228). */
     .tree-head :global(.tree-scope) {
       flex: none;
+      max-width: 100%;
     }
     .tree-head :global(.tree-scope [role='radio']) {
       height: auto;
       min-height: calc(var(--control-height) - 4px);
       padding-inline: var(--space-2);
       font-size: var(--text-caption);
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
     @media (pointer: coarse) {
       .tree-head :global(.tree-scope [role='radio']) {
