@@ -77,7 +77,7 @@ Of the 70 functions, 44 name lesion associations from `data/neuropsychology.yaml
 
 ### Colours
 
-Colours distinguish functions and are not a published palette. Distances are OKLab $\Delta E$ (× 100), computed in normal vision and in protanopia and deuteranopia simulated after Machado et al. (2009) at severity 1. They were computed when the colours were chosen; `config/neuropsych-domains.yaml` records the bounds of the $z$ scale, and no test recomputes the others. Unless a condition is named, each value below is the minimum over the three.
+Colours distinguish functions and are not a published palette. Distances are OKLab $\Delta E$ (× 100), computed in normal vision and in protanopia and deuteranopia simulated after Machado, Oliveira & Fernandes (2009; IEEE Trans. Vis. Comput. Graph. 15, 1291–1298, [doi:10.1109/TVCG.2009.113](https://doi.org/10.1109/TVCG.2009.113)) at severity 1. They were computed when the colours were chosen; `config/neuropsych-domains.yaml` records the bounds of the $z$ scale, and no test recomputes the others. Unless a condition is named, each value below is the minimum over the three.
 
 Any two overview functions differ by at least 11.3. Overview functions whose areas share an `fsaverage` edge differ by at least 11.6. That minimum is the pair emotion and auditory perception under simulated deuteranopia: on the current scores left areas PoI2 and Pir (emotion) border left PoI1 (auditory perception). Every other bordering pair differs by at least 14.1. Any function outside the overview differs from the cortex tissue colour (196, 168, 151) by at least 15.9 in normal vision and 8.2 under simulated deficiency.
 
