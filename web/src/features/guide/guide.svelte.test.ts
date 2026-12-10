@@ -144,8 +144,13 @@ const start = (lang: 'en' | 'fr' = 'en', short = false) =>
 const card = () => document.querySelector<HTMLElement>('.driver-popover')!;
 const title = () => card().querySelector('.driver-popover-title')!.textContent;
 const next = () => card().querySelector<HTMLButtonElement>('.driver-popover-next-btn')!;
-const key = (target: Element, type: 'keydown' | 'keyup', name: string) => {
-  const event = new KeyboardEvent(type, { key: name, bubbles: true, cancelable: true });
+const key = (
+  target: Element,
+  type: 'keydown' | 'keyup',
+  name: string,
+  init?: KeyboardEventInit,
+) => {
+  const event = new KeyboardEvent(type, { key: name, bubbles: true, cancelable: true, ...init });
   target.dispatchEvent(event);
   return event;
 };
@@ -871,6 +876,10 @@ test('a target re-rendered after the tour starts is still the one highlighted', 
 
 test('the card answers the arrows and Escape, claimed from the page keymap; elsewhere they stay the page’s', () => {
   start();
+  for (const modifier of ['altKey', 'ctrlKey', 'metaKey', 'shiftKey', 'isComposing']) {
+    expect(key(next(), 'keydown', 'ArrowRight', { [modifier]: true }).defaultPrevented).toBe(false);
+  }
+  expect(title()).toBe('Welcome to Planum');
   for (const name of ['ArrowUp', 'ArrowDown']) {
     expect(key(next(), 'keydown', name).defaultPrevented, name).toBe(true);
   }

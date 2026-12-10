@@ -886,7 +886,8 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
       title.setAttribute('role', 'heading');
       title.setAttribute('aria-level', '2');
       wrapper.addEventListener('keydown', (event) => {
-        if (!CARD_KEYS.has(event.key)) return;
+        if (event.defaultPrevented || event.isComposing || !CARD_KEYS.has(event.key)) return;
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
         event.preventDefault();
         if (event.key === 'Escape') finish();
         else if (event.key === 'ArrowRight') nextButton.click();
