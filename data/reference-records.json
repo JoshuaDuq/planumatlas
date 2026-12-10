@@ -16866,6 +16866,24 @@
    "pages": "193-198",
    "corrections": []
   },
+  "pmid:25977808": {
+   "pmid": "25977808",
+   "pmcid": "PMC4412149",
+   "doi": "10.1038/sdata.2015.1",
+   "doi_source": "pubmed",
+   "title": "A multi-subject, multi-modal human neuroimaging dataset",
+   "authors": [
+    "Wakeman DG",
+    "Henson RN"
+   ],
+   "year": 2015,
+   "pubdate": "2015",
+   "journal": "Scientific Data",
+   "volume": "2",
+   "issue": "1",
+   "pages": "150001",
+   "corrections": []
+  },
   "pmid:25983697": {
    "pmid": "25983697",
    "pmcid": "PMC4416458",
@@ -22968,6 +22986,28 @@
    "pages": "768-779",
    "corrections": []
   },
+  "pmid:32526386": {
+   "pmid": "32526386",
+   "pmcid": "PMC7898243",
+   "doi": "10.1016/j.neuroimage.2020.117012",
+   "doi_source": "pubmed",
+   "title": "FastSurfer - A fast and accurate deep learning based neuroimaging pipeline",
+   "authors": [
+    "Henschel L",
+    "Conjeti S",
+    "Estrada S",
+    "Diers K",
+    "Fischl B",
+    "Reuter M"
+   ],
+   "year": 2020,
+   "pubdate": "2020 Oct 01",
+   "journal": "NeuroImage",
+   "volume": "219",
+   "issue": null,
+   "pages": "117012",
+   "corrections": []
+  },
   "pmid:32576080": {
    "pmid": "32576080",
    "pmcid": null,
@@ -24151,6 +24191,28 @@
    "volume": "30",
    "issue": null,
    "pages": "102612",
+   "corrections": []
+  },
+  "pmid:33741990": {
+   "pmid": "33741990",
+   "pmcid": "PMC7979787",
+   "doi": "10.1038/s41597-021-00870-6",
+   "doi_source": "pubmed",
+   "title": "The Amsterdam Open MRI Collection, a set of multimodal MRI datasets for individual difference analyses",
+   "authors": [
+    "Snoek L",
+    "van der Miesen MM",
+    "Beemsterboer T",
+    "van der Leij A",
+    "Eigenhuis A",
+    "Steven Scholte H"
+   ],
+   "year": 2021,
+   "pubdate": "2021 Mar 19",
+   "journal": "Scientific Data",
+   "volume": "8",
+   "issue": "1",
+   "pages": "85",
    "corrections": []
   },
   "pmid:33745486": {
