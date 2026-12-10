@@ -157,6 +157,7 @@
     {#if variant === 'stage'}
       <Popover.ContentStatic
         bind:ref={content}
+        aria-labelledby={triggerId}
         class={['popover', className]}
         data-variant="stage"
         data-instant={instant ? '' : undefined}
@@ -172,6 +173,7 @@
     {:else}
       <Popover.Content
         bind:ref={content}
+        aria-labelledby={triggerId}
         class={['popover', className]}
         data-variant="menu"
         data-instant={instant ? '' : undefined}
