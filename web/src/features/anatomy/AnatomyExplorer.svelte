@@ -340,6 +340,10 @@
       .tree-pane {
         overflow: visible;
       }
+      .tree-pane :global(.row[aria-expanded='true']) {
+        position: relative;
+        top: auto;
+      }
     }
     /* Browse scope: 13px at its words' widths so Expand all fits beside it (navigator.css:226-228). */
     .tree-head :global(.tree-scope) {
