@@ -178,6 +178,10 @@
       font-size: var(--text-ui);
       line-height: var(--lh-prose);
     }
+    /* The notes supply their own panel inset, including inside a landmark's region detail. */
+    :global(.region-index) > .circuit-notes {
+      margin-inline: calc(-1 * var(--panel-inset));
+    }
     .landmarks-heading {
       padding: var(--space-5) var(--panel-inset) var(--space-1);
       font-size: var(--text-ui);
