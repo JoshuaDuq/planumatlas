@@ -19,7 +19,7 @@ Choi et al.'s (2012) seven-network map of the striatum assigns each striatal vox
 | `tpl-MNI152NLin6Asym_res-01_T1w.nii.gz` (TemplateFlow) | Template T1-weighted image (T1) | `f675946c0a07` |
 | `tpl-MNI152NLin6Asym_res-01_desc-brain_mask.nii.gz` (TemplateFlow) | Template brain mask | `6d540075dac0` |
 
-The atlas files were read from the FreeSurfer 8.2 installation (`average/Choi_JNeurophysiol12_MNI152`) and checked against the pinned sha256. They are not redistributed separately and are covered by the FreeSurfer Software License. The template is pinned as `config/coordinate-spaces.yaml` pins it and cached in `data/cache/striatal-networks/`. Atlas values 1–7 are Yeo's networks in published order. The loose mask reaches past the group striatum so that this brain's own striatum can cut it. The tight mask leaves about a third of the caudate out. Confidence is the fraction of a voxel's 25 most correlated cortical vertices that belong to its assigned network.
+The atlas files were read from the FreeSurfer 8.2 installation (`average/Choi_JNeurophysiol12_MNI152`) and checked against the pinned sha256. They are not redistributed separately. The paper and the atlas's FreeSurfer wiki page name no separate licence, so Planum treats the files as covered by the FreeSurfer Software License they are distributed under (`config/striatal-networks.yaml`). The template is pinned as `config/coordinate-spaces.yaml` pins it and cached in `data/cache/striatal-networks/`. Atlas values 1–7 are Yeo's networks in published order. The loose mask reaches past the group striatum so that this brain's own striatum can cut it. The tight mask leaves about a third of the caudate out (a measurement recorded in `config/striatal-networks.yaml`). Confidence is the fraction of a voxel's 25 most correlated cortical vertices that belong to its assigned network.
 
 ## Method
 
@@ -94,7 +94,7 @@ Registration from a group template places network borders a few millimetres off.
 
 Choi et al. are least confident around the dorsal putamen, where signal from the adjacent insula is only partly removed. A putamen's salience share may therefore partly reflect the insula.
 
-The atlas is distributed with FreeSurfer under its software licence.
+The atlas is distributed with FreeSurfer and names no licence of its own; Planum applies FreeSurfer's software licence to it.
 
 ## Code availability
 
