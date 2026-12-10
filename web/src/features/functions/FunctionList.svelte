@@ -97,9 +97,14 @@
     if (anchor !== null && list && group) list.scrollTop += group.offsetTop - anchor;
     anchor = null;
   });
+  // Remember the unfiltered list before its rows are replaced by search matches.
+  let browseTop: number | null = null;
+  $effect.pre(() => {
+    if (query && browseTop === null) browseTop = scroller?.scrollTop ?? 0;
+  });
   $effect(() => {
-    void query;
-    if (scroller) scroller.scrollTop = 0;
+    if (scroller) scroller.scrollTop = query ? 0 : (browseTop ?? 0);
+    if (!query) browseTop = null;
     if (picker) picker.scrollTop = 0;
   });
   const others = $derived(elsewhere(query));
