@@ -79,6 +79,8 @@
       UserScanStore,
       | 'state'
       | 'atlasesStaged'
+      | 'lobulesStaged'
+      | 'lobulesRefused'
       | 'showAtlases'
       | 'registrationFailed'
       | 'registerAgain'

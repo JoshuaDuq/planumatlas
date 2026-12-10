@@ -215,9 +215,12 @@ async function volumeFile(
   };
 }
 
-/** The labelled box of the grid, and a volume's voxels inside it. */
-function cropTo(codes: Uint16Array) {
-  const box = boxOf(labelBoxes(codes, GRID).values());
+/** The box the labels and any lobules label on the grid, and a volume's voxels inside it. */
+function cropTo(codes: Uint16Array, lobules?: Uint16Array) {
+  const box = boxOf([
+    ...labelBoxes(codes, GRID).values(),
+    ...(lobules ? labelBoxes(lobules, GRID).values() : []),
+  ]);
   if (!box) throw new Error('The segmentation labels no voxel');
   const shape = box.upper.map((upper, a) => upper - box.lower[a]! + 1) as [number, number, number];
   const [nx, ny] = GRID;
@@ -439,7 +442,8 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
     ),
   );
 
-  const cropped = cropTo(codes);
+  // CerebNet may label a voxel the segmentation leaves out, so the box holds the lobules too.
+  const cropped = cropTo(codes, level?.cut);
   const tissues = tissueLabels(drawn);
   const [mri, segmentation, ...cuts] = await Promise.all([
     volumeFile('mri.volume', t1, GRID, [0, 0, 0]),
@@ -456,16 +460,13 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
   if (level) {
     // The Desikan-Killiany cut, and the lobules' labels where they lie.
     const desikan = anatomy.atlases.find(({ entry }) => entry.id === 'desikan');
-    if (!desikan) throw new Error('A subject folder has no Desikan-Killiany atlas');
+    if (!desikan) throw new Error('The anatomy has no Desikan-Killiany atlas');
     const { labels, cut } = atlasCut(desikan, codes, tissues, drawn);
     const offset = tissues.length + labels.length - 1;
     for (let voxel = 0; voxel < cut.length; voxel++)
       if (level.cut[voxel]) cut[voxel] = offset + level.cut[voxel]!;
     const file = `tissues-${SUBREGION_LEVEL}.volume`;
-    const taken = cropped.take(cut);
-    if (taken.filter((value) => value > offset).length !== level.cut.filter(Boolean).length)
-      throw new Error('A CerebNet label lies outside the labelled box');
-    const volume = await volumeFile(file, taken, cropped.shape, cropped.corner);
+    const volume = await volumeFile(file, cropped.take(cut), cropped.shape, cropped.corner);
     cuts.push({
       id: SUBREGION_LEVEL,
       file,
@@ -716,7 +717,7 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
           ? [
               {
                 id: SUBREGION_LEVEL,
-                label: 'CerebNet lobules from the subject folder',
+                label: level.label,
                 file: `${SUBREGION_LEVEL}.glb`,
                 region_count: level.meshes.length + borrowed.length,
                 voxel_to_surface_ras_mm: VOXEL_TO_SURFACE,
@@ -748,7 +749,7 @@ export async function scanFiles(sources: ScanSources): Promise<Map<string, Array
           ? [
               {
                 id: SUBREGION_LEVEL,
-                label: 'CerebNet lobules from the subject folder',
+                label: level.label,
                 citation: level.citation,
                 surface: false,
                 procedure: 'subject-segmentation',

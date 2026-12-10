@@ -48,6 +48,7 @@ import {
   type SubjectBuffers,
 } from './subject.ts';
 import { CEREBNET_FILE } from './subregions.ts';
+import { readNifti } from '../user-map/nifti.ts';
 import type { Hemisphere } from './topofit/preprocess.ts';
 import type { HemisphereSurfaces } from './topofit/surfaces.ts';
 import type { ScanViewUpdate } from './view.ts';
@@ -827,11 +828,14 @@ describe('the anatomy of a subject', () => {
       return values;
     };
     let labels: Uint16Array;
-    /** Lobule V where aseg has the left cerebellar cortex, and vermis VI beside it. */
+    /**
+     * Lobule V where aseg has the left cerebellar cortex, and vermis VI beyond the box aseg labels
+     * (k up to 151), as CerebNet may label what the segmentation leaves out.
+     */
     const lobules = () => {
       const values = new Uint16Array(labels.length);
       cube(values, 603, [130, 120, 120]);
-      return cube(values, 606, [120, 130, 120]);
+      return cube(values, 606, [120, 130, 160]);
     };
     const build = async (cerebnet: ArrayBuffer) =>
       buildSubjectFiles(NAME, { ...buffers, labels: mgh(labels), cerebnet }, given, fsaverage, {
@@ -842,7 +846,7 @@ describe('the anatomy of a subject', () => {
       JSON.parse(new TextDecoder().decode(files.get('manifest.json'))) as {
         anatomy: { reconstruction: string };
         regions: Region[];
-        detail_levels: { id: string; file: string; region_count: number }[];
+        detail_levels: { id: string; label: string; file: string; region_count: number }[];
         cut_atlases: { id: string; citation: string; surface: boolean }[];
       };
     const count = (code: number) => labels.filter((value) => value === code).length;
@@ -964,6 +968,41 @@ describe('the anatomy of a subject', () => {
         `${NAME},volume,subregions,midline,Vermis VI (declive),Cbm_Vermis_VI,606,64,mm3`,
       ]);
     });
+
+    it('exports them as CerebNet’s file, and reads them back from the archive as the same level', async () => {
+      const { name, bytes } = await scanExport(level, new Date(2026, 11, 9));
+      const entries = new Map(readZip(bytes).map((entry) => [entry.name, entry.bytes]));
+      const exported = await readNifti(entries.get(`bert-planum/${CEREBNET_FILE}`)!.slice().buffer);
+      expect(exported.shape).toEqual(GRID);
+      expect([...exported.volumes[0]!]).toEqual([...lobules()]);
+      expect(new TextDecoder().decode(entries.get('bert-planum/README.txt'))).toContain(
+        `${CEREBNET_FILE}\n  The cerebellar lobules of the subject folder’s file`,
+      );
+      const reopen = async (files: File[]) => {
+        stubOcclusionWorkers(cast);
+        const subject = subjectFolder(await unpacked(files))!;
+        return buildSubjectFiles(subject.name, await readSubjectFiles(subject), given, fsaverage, {
+          onView() {},
+          onProgress() {},
+        });
+      };
+      const archive = [new File([bytes as BlobPart], name)];
+      expectReadBack(level, await reopen(archive), 'bert-planum');
+
+      // An archive whose provenance says this browser labelled them names them so.
+      const unzipped = await unpacked(archive);
+      const provenance = unzipped.find((file) => pathOf(file).endsWith(PROVENANCE_FILE))!;
+      const written = JSON.parse(await provenance.text()) as { steps: { step: string }[] };
+      written.steps.push({ step: 'lobules' });
+      const browser = await reopen(
+        unzipped.map((file) =>
+          file === provenance ? placed(pathOf(file), JSON.stringify(written)) : file,
+        ),
+      );
+      expect(manifestOf(browser).detail_levels.find(({ id }) => id === 'subregions')).toMatchObject(
+        { label: 'CerebNet lobules run in this browser' },
+      );
+    }, 120_000);
 
     it('refuses a file it cannot read, off the subject’s grid, or with a label CerebNet does not write, naming it', async () => {
       const refused = (code: string) => ({ name: 'ScanError', code, file: CEREBNET_FILE });

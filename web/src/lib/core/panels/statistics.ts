@@ -150,9 +150,15 @@ export function statisticsSheet({
   }
   const { input, seconds, surfaces, thickness, registration } = statistics;
   const times: { label: string; value: string }[] = [];
-  for (const stage of ['segmentation', 'surfaces', 'registration', 'building'] as const) {
+  for (const stage of [
+    'segmentation',
+    'surfaces',
+    'registration',
+    'building',
+    'lobules',
+  ] as const) {
     const value = seconds[stage];
-    if (value !== null)
+    if (value !== null && value !== undefined)
       times.push({
         label: copy.stages[stage],
         value: withUnit(decimal(value, 0, lang), 's', lang),

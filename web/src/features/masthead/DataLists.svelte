@@ -102,6 +102,8 @@
       UserScanStore,
       | 'state'
       | 'atlasesStaged'
+      | 'lobulesStaged'
+      | 'lobulesRefused'
       | 'showAtlases'
       | 'registrationFailed'
       | 'registerAgain'
@@ -261,6 +263,12 @@
       isDefault: id === defaultDetail,
       precision: copy.precision[id],
     })),
+  );
+  const lobulesSaid = $derived(
+    anatomy.id === SCAN_ANATOMY &&
+      (scan.lobulesStaged ||
+        scan.lobulesRefused !== null ||
+        (scan.state.status === 'working' && scan.state.lobules !== null)),
   );
   const scanNoteId = `scan-note-${uid}`;
   const scanStatusId = `scan-status-${uid}`;
@@ -456,6 +464,20 @@
   </button>
 {/snippet}
 
+{#snippet scanLobules()}
+  {@const state = scan.state}
+  {#if scan.lobulesStaged}
+    <button type="button" class="data-scan-open" onclick={() => scan.showAtlases()}>
+      {scanCopy.showLobules}
+    </button>
+    <p class="data-scan-note">{scanCopy.lobulesReady}</p>
+  {:else if state.status === 'working' && state.lobules && state.lobules.seconds === undefined}
+    <p class="data-scan-note">{scanCopy.lobulesFollow}</p>
+  {:else if scan.lobulesRefused}
+    <p class="data-scan-note">{scanCopy.lobulesRefused[scan.lobulesRefused]}</p>
+  {/if}
+{/snippet}
+
 {#snippet scanAtlases()}
   {@const state = scan.state}
   {#if anatomy.id === SCAN_ANATOMY}
@@ -499,13 +521,16 @@
     scanOpener,
   )}
 {/if}
-{#if detailLevels.length > 1}
+<!-- The scan's lobules are said where its levels are, while they run, once they wait or why there are none. -->
+{#if detailLevels.length > 1 || lobulesSaid}
   {@render list(
     'detail',
     display.internalAnatomy,
     [{ options: detailOptions }],
     shown.detail,
     (value) => onChoose('detail', value),
+    false,
+    anatomy.id === SCAN_ANATOMY ? scanLobules : undefined,
   )}
 {/if}
 

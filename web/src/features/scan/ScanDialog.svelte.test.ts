@@ -35,6 +35,7 @@ function working(progress: ScanProgress, change: Partial<ScanWork> = {}): ScanWo
     licensed: true,
     subject: false,
     opened: false,
+    lobules: null,
     view: { t1: null, labels: null, surfaces: {} },
     ...change,
   };
@@ -407,6 +408,35 @@ describe('Scan dialog', () => {
       .toBe(
         'Your scan is open. Destrieux, HCP-MMP, Julich-Brain and Schaefer follow when the registration ends.',
       );
+  });
+
+  test('the lobules of an open scan have their own step, and say why where there are none', async () => {
+    const lobules = (change: Partial<NonNullable<ScanWork['lobules']>> = {}) =>
+      working(
+        { stage: 'lobules', fraction: null },
+        {
+          stages: ['reading', 'segmenting', 'fitting', 'building', 'lobules'],
+          took: { reading: 1, segmenting: 9, fitting: 20, building: 4 },
+          opened: true,
+          lobules: { started: performance.now(), ...change },
+        },
+      );
+    const { scan } = store(lobules());
+    render(Fixture, { lang: 'en', scan });
+    await open();
+    const step = () => {
+      const last = [...dialog().querySelectorAll<HTMLElement>('.scan-step')].at(-1)!;
+      return [last.dataset.status, last.querySelector('.scan-step-name')!.textContent!.trim()];
+    };
+    expect(step()).toEqual(['running', 'Label the cerebellar lobules']);
+    expect(text('.scan-note')).toBe('Your scan is open. Its cerebellar lobules follow.');
+    expect(dialog().querySelector('.scan-caution')).toBeNull();
+
+    scan.state = lobules({ seconds: 2, refused: 'field-of-view' });
+    await expect.poll(step).toEqual(['failed', 'Label the cerebellar lobules']);
+    expect(text('.scan-caution')).toBe(
+      'No CerebNet lobules: the cerebellum comes within 5 mm of the edge of the scan.',
+    );
   });
 
   test('without a licence, a scan being processed says what the cortex is', async () => {

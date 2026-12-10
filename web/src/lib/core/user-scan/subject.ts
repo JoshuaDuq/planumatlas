@@ -29,7 +29,7 @@ import {
   type ScanCompanions,
 } from './scan.ts';
 import { ScanError } from './scan-error.ts';
-import { CEREBNET_FILE, subregionLevel } from './subregions.ts';
+import { BROWSER_LOBULES, CEREBNET_FILE, subregionLevel } from './subregions.ts';
 import type { Hemisphere } from './topofit/preprocess.ts';
 import type { TopoFitSurfaces } from './topofit/surfaces.ts';
 import { brainCentre, labelPlanes, surfaceOutlines } from './view.ts';
@@ -152,7 +152,10 @@ export interface SubjectBuffers {
   desikanMapped: boolean;
   /** Of an archive Planum saved: how the scan was made. */
   archive?: ScanProvenance;
-  /** FastSurfer's CerebNet lobules, where the folder holds them (subregions.ts); an archive has none. */
+  /**
+   * FastSurfer's CerebNet lobules, where the folder holds them (subregions.ts), or those an archive
+   * holds (export.ts).
+   */
   cerebnet?: ArrayBuffer;
 }
 
@@ -209,7 +212,7 @@ export async function readSubjectFiles({ files, archive }: Subject): Promise<Sub
     read(T1),
     hemisphere('lh'),
     hemisphere('rh'),
-    archive ? undefined : files.get(CEREBNET_FILE)?.arrayBuffer(),
+    files.get(CEREBNET_FILE)?.arrayBuffer(),
   ]);
   return {
     labels,
@@ -411,7 +414,12 @@ export async function buildSubjectFiles(
   for (const hemi of HEMISPHERES) onView(surfaceOutlines(SIDE[hemi], read.surfaces[hemi], centre));
   onProgress({ stage: 'building', fraction: null });
   // Read before the anatomy is built, so a file that cannot be read is refused at once.
-  const subregions = await subregionLevel(buffers.cerebnet, labels);
+  // An archive's lobules were labelled in the browser where its provenance says so.
+  const subregions = await subregionLevel(
+    buffers.cerebnet,
+    labels,
+    archive?.steps.some(({ step }) => step === 'lobules') ? BROWSER_LOBULES : undefined,
+  );
   const anatomy = await shadedAnatomy(
     codes,
     t1,
@@ -432,6 +440,7 @@ export async function buildSubjectFiles(
       ...common,
       voxelToWorld: archive.grid.vox2ras,
       segmentation: `${archive.made_by}; read back from the archive ${name}`,
+      ...(subregions && { subregions }),
       statistics: () => ({
         schema_version: 1,
         input: archive.input,

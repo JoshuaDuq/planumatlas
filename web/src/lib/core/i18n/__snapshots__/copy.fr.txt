@@ -1312,7 +1312,7 @@
    "learning": "Grandes structures regroupant des étiquettes NextBrain et aseg, avec les lobules cérébelleux CerebNet là où ils sont publiés",
    "aseg": "Segmentation sous-corticale automatique standard de FreeSurfer",
    "nextbrain": "Atlas d’origine histologique, segmenté sur ce sujet à 0,4<NNBSP>mm",
-   "subregions": "Les lobules CerebNet de FastSurfer pour ce sujet, tels que son fichier les étiquette"
+   "subregions": "Les lobules CerebNet de FastSurfer pour ce sujet, lus dans son dossier ou calculés dans ce navigateur"
   },
   "briefs": {
    "destrieux": "Régions des sillons et des gyrus, 74 par hémisphère",
@@ -1324,7 +1324,7 @@
    "learning": "Grandes structures pour l’enseignement",
    "aseg": "Segmentation sous-corticale standard de FreeSurfer",
    "nextbrain": "Atlas d’origine histologique à 0,4<NNBSP>mm",
-   "subregions": "Lobules cérébelleux du dossier du sujet"
+   "subregions": "Lobules cérébelleux par CerebNet de FastSurfer"
   },
   "skipToModel": "Aller au modèle",
   "copyLink": "Copier le lien de cette vue",
@@ -3524,7 +3524,8 @@
    "segmentation": "Lecture et segmentation",
    "surfaces": "Surfaces corticales",
    "registration": "Recalage",
-   "building": "Construction de la vue 3D"
+   "building": "Construction de la vue 3D",
+   "lobules": "Lobules cérébelleux"
   },
   "registration": "Recalage",
   "distanceError": "Erreur de distance de la sphère",
@@ -3550,6 +3551,17 @@
   "showAtlases": "Afficher les atlas",
   "registrationFailed": "Le cortex n’a pas pu être recalé. Votre IRM garde Desikan-Killiany.",
   "registerAgain": "Réessayer",
+  "lobulesFollow": "Les lobules CerebNet suivent dans quelques secondes.",
+  "lobulesReady": "Les lobules CerebNet sont prêts.",
+  "showLobules": "Afficher les lobules",
+  "lobulesRefused": {
+   "no-webgpu": "Pas de lobules CerebNet<NNBSP>: ce navigateur n’a pas WebGPU.",
+   "field-of-view": "Pas de lobules CerebNet<NNBSP>: le cervelet passe à moins de 5 mm du bord de l’IRM.",
+   "no-cerebellum": "Pas de lobules CerebNet<NNBSP>: la segmentation n’étiquette aucun cervelet.",
+   "download": "Pas de lobules CerebNet<NNBSP>: le modèle n’a pas pu être téléchargé.",
+   "checksum": "Pas de lobules CerebNet<NNBSP>: le modèle n’a pas été téléchargé intact.",
+   "failed": "Pas de lobules CerebNet<NNBSP>: CerebNet s’est arrêté sur la carte graphique de cet appareil."
+  },
   "cancel": "Annuler le traitement",
   "cancelled": "Traitement annulé.",
   "statistics": "Statistiques…",
@@ -3584,7 +3596,8 @@
    "segmenting": "Segmentation…",
    "fitting": "Ajustement des surfaces corticales…",
    "registering": "Recalage du cortex…",
-   "building": "Construction de la vue 3D…"
+   "building": "Construction de la vue 3D…",
+   "lobules": "Étiquetage des lobules cérébelleux…"
   },
   "reasons": {
    "device": "Ce navigateur n’a pas pu exécuter la segmentation. Un Chrome, Edge ou Safari récent sur un ordinateur convient le mieux.",
@@ -3725,7 +3738,8 @@
     "segmenting": "Segmenter les structures",
     "fitting": "Ajuster les surfaces corticales",
     "registering": "Recaler le cortex sur fsaverage",
-    "building": "Construire la vue 3D"
+    "building": "Construire la vue 3D",
+    "lobules": "Étiqueter les lobules cérébelleux"
    },
    "side": {
     "left": "hémisphère gauche",
@@ -3742,6 +3756,7 @@
    ],
    "continues": "Vous pouvez fermer cette fenêtre. Le traitement continue, et l’IRM s’ouvre dès qu’elle est prête.",
    "continuesOpen": "Votre IRM est ouverte. Destrieux, HCP-MMP, Julich-Brain et Schaefer suivent à la fin du recalage.",
+   "continuesLobules": "Votre IRM est ouverte. Ses lobules cérébelleux suivent.",
    "failed": [
     "[\"Alpha\"] → \"Alpha n’a pas pu être ouvert.\"",
     "[\"\"] → \" n’a pas pu être ouvert.\""

@@ -1,4 +1,5 @@
 import { stageLocalFiles } from '../core/assets/local-anatomy.ts';
+import type { LobuleRefusal } from '../core/user-scan/cerebnet/lobules.ts';
 import type { ScanListener } from '../core/user-scan/open.ts';
 import { scanShare, scanStages, SUBJECT_STAGES } from '../core/user-scan/progress.ts';
 import type { ScanInput, ScanProgress, ScanStage } from '../core/user-scan/scan.ts';
@@ -50,6 +51,11 @@ export interface ScanWork {
   subject: boolean;
   /** The scan is open as the subject while its cortex is still registered to fsaverage. */
   opened: boolean;
+  /**
+   * The cerebellar lobules, which run once the scan is open: when they began, then how long they
+   * took and why there are none, where there are none.
+   */
+  lobules: { started: number; seconds?: number; refused?: LobuleRefusal } | null;
   view: ScanView;
 }
 
@@ -59,8 +65,11 @@ export interface ScanFollower {
   open: () => void;
   /** Open the scan again on its staged atlases, the view kept. */
   showAtlases: () => void;
-  /** The open scan's registered atlases are staged: they are drawn when the app next opens. */
-  registered: () => void;
+  /**
+   * A later build of the open scan is staged, to be drawn when the app next opens: its registered
+   * atlases, or its cerebellar lobules alone.
+   */
+  registered: (staged: 'atlases' | 'lobules') => void;
   /**
    * The registration failed; the scan stays open without fsaverage's atlases. False where this app
    * shows another subject and said nothing: the app that next follows the scan is told.
@@ -154,7 +163,10 @@ export function createUserScanStore({
   keeper?: ScanKeeper;
 }) {
   let state = $state.raw<UserScanState>({ status: 'idle' });
-  let atlasesStaged = $state(false);
+  /** What the build staged for the app's next opening adds to the open scan. */
+  let staged = $state<'atlases' | 'lobules' | null>(null);
+  /** Why the scan last processed has no lobules, until another is. */
+  let lobulesRefused = $state<LobuleRefusal | null>(null);
   let running: AbortController | null = null;
   /** The file of the open scan whose registration failed: `registerAgain` runs on it. */
   let unregistered = $state.raw<File | null>(null);
@@ -219,8 +231,10 @@ export function createUserScanStore({
       licensed,
       subject,
       opened,
+      lobules: null,
       view: { t1: null, labels: null, surfaces: {} },
     };
+    lobulesRefused = null;
     const report = (change: Partial<ScanWork> = {}) => {
       if (signal.aborted) return;
       work = { ...work, ...change };
@@ -247,9 +261,18 @@ export function createUserScanStore({
     try {
       const files = await start(
         {
-          onRead: ({ input, fits }) => report({ input, stages: stages(fits) }),
+          onRead: ({ input, fits }) => {
+            if (!subject && !fits) lobulesRefused = 'no-webgpu';
+            report({ input, stages: stages(fits) });
+          },
           onProgress: (next) => {
             const { stage, fraction } = work.progress;
+            if (next.stage === 'lobules') {
+              // Beside the registration they have a row of their own; after the building, the stage.
+              const after = work.stages.indexOf('lobules') > work.stages.indexOf(stage);
+              report({ lobules: { started: performance.now() } });
+              if (!after || stage === 'registering') return;
+            }
             const took =
               next.stage === stage
                 ? work.took
@@ -279,21 +302,36 @@ export function createUserScanStore({
             report({ opened: true });
             follower.open();
           },
+          onLobules: (lobules) => {
+            if (signal.aborted || !work.lobules) return;
+            const took = secondsSince(work.lobules.started);
+            if (typeof lobules === 'string') {
+              lobulesRefused = lobules;
+              report({ lobules: { ...work.lobules, seconds: took, refused: lobules } });
+              return;
+            }
+            report({ lobules: { ...work.lobules, seconds: took } });
+            stageLocalFiles(lobules);
+            staged = 'lobules';
+            follower.registered('lobules');
+            if (keepsOpen) void keep();
+          },
         },
         signal,
       );
       // The clock stops with the scan: a later tick would say it is still being processed.
       clearInterval(ticking);
       state = { status: 'idle' };
-      if (!files) return 'unregistered';
+      // Nothing follows the open scan: the lobules were its last stage, or the registration failed.
+      if (!files) return work.progress.stage === 'lobules' ? 'built' : 'unregistered';
       if (!work.opened) {
         serve(files);
         follower.open();
         return 'built';
       }
       stageLocalFiles(files);
-      atlasesStaged = true;
-      follower.registered();
+      staged = 'atlases';
+      follower.registered('atlases');
       // A kept scan is kept with its atlases, before the reader asks to see them.
       if (keepsOpen) await keep();
       return 'built';
@@ -319,7 +357,7 @@ export function createUserScanStore({
     const ended = await run(
       file.name,
       { licensed: held !== null, subject: false, opened: again },
-      (fits) => scanStages(fits && held !== null, registers),
+      (fits) => scanStages(fits, held !== null, registers),
       (listener, signal) => build(file, held, listener, signal),
     );
     // A scan left open without its atlases can be registered again.
@@ -332,12 +370,20 @@ export function createUserScanStore({
     },
     /** Registered atlases wait for the app's next opening. */
     get atlasesStaged() {
-      return atlasesStaged;
+      return staged === 'atlases';
     },
-    /** The app opened again: it follows the scan from here, and has adopted any staged atlases. */
+    /** The cerebellar lobules alone wait for the app's next opening. */
+    get lobulesStaged() {
+      return staged === 'lobules';
+    },
+    /** Why the open scan has no lobules, or null. */
+    get lobulesRefused() {
+      return lobulesRefused;
+    },
+    /** The app opened again: it follows the scan from here, and has adopted any staged build. */
     follow(next: ScanFollower) {
       follower = next;
-      atlasesStaged = false;
+      staged = null;
       if (failureUnsaid) failureUnsaid = !follower.registrationFailed();
     },
     /** Opens the app again on the scan, with the atlases its registration staged. */

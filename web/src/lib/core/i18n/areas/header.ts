@@ -67,7 +67,8 @@ export const en = {
       'Overview structures grouped from NextBrain and aseg labels, with CerebNet cerebellar lobules where published',
     aseg: 'FreeSurfer’s standard automatic subcortical segmentation',
     nextbrain: 'Histology-based atlas, segmented on this subject at 0.4\u202fmm',
-    subregions: 'FastSurfer’s CerebNet lobules of this subject, as its file labels them',
+    subregions:
+      'FastSurfer’s CerebNet lobules of this subject, from its folder or run in this browser',
   },
   // Each atlas and detail level in a few words, under its option, so they can be compared before choosing.
   briefs: {
@@ -80,7 +81,7 @@ export const en = {
     learning: 'Overview structures for teaching',
     aseg: 'FreeSurfer’s standard subcortical segmentation',
     nextbrain: 'Histology-based atlas at 0.4\u202fmm',
-    subregions: 'Cerebellar lobules from the subject folder',
+    subregions: 'Cerebellar lobules by FastSurfer’s CerebNet',
   },
   skipToModel: 'Skip to model',
   copyLink: 'Copy link to this view',
@@ -173,7 +174,7 @@ export const fr: typeof en = {
     aseg: 'Segmentation sous-corticale automatique standard de FreeSurfer',
     nextbrain: 'Atlas d’origine histologique, segmenté sur ce sujet à 0,4\u202fmm',
     subregions:
-      'Les lobules CerebNet de FastSurfer pour ce sujet, tels que son fichier les étiquette',
+      'Les lobules CerebNet de FastSurfer pour ce sujet, lus dans son dossier ou calculés dans ce navigateur',
   },
   briefs: {
     destrieux: 'Régions des sillons et des gyrus, 74 par hémisphère',
@@ -185,7 +186,7 @@ export const fr: typeof en = {
     learning: 'Grandes structures pour l’enseignement',
     aseg: 'Segmentation sous-corticale standard de FreeSurfer',
     nextbrain: 'Atlas d’origine histologique à 0,4\u202fmm',
-    subregions: 'Lobules cérébelleux du dossier du sujet',
+    subregions: 'Lobules cérébelleux par CerebNet de FastSurfer',
   },
   skipToModel: 'Aller au modèle',
   copyLink: 'Copier le lien de cette vue',

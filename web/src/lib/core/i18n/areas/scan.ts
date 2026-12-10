@@ -26,6 +26,20 @@ export const en = {
   registrationFailed: 'The cortex could not be registered. Your scan keeps Desikan-Killiany.',
   // Under the Atlas list after that: processes the scan's file again for its registration.
   registerAgain: 'Try again',
+  // Under the Internal anatomy list while the open scan's cerebellar lobules run, then once they wait.
+  lobulesFollow: 'The CerebNet lobules follow in a few seconds.',
+  lobulesReady: 'The CerebNet lobules are ready.',
+  showLobules: 'Show lobules',
+  // There, and under the dialog's steps, where the scan has none (core/user-scan/cerebnet/lobules.ts).
+  lobulesRefused: {
+    'no-webgpu': 'No CerebNet lobules: this browser has no WebGPU.',
+    'field-of-view':
+      'No CerebNet lobules: the cerebellum comes within 5 mm of the edge of the scan.',
+    'no-cerebellum': 'No CerebNet lobules: the segmentation labels no cerebellum.',
+    download: 'No CerebNet lobules: the model could not be downloaded.',
+    checksum: 'No CerebNet lobules: the model did not download intact.',
+    failed: 'No CerebNet lobules: CerebNet stopped on this device’s graphics.',
+  },
   // The dialog's button while a scan is processed, and what it says once pressed.
   cancel: 'Cancel processing',
   cancelled: 'Processing cancelled.',
@@ -64,6 +78,7 @@ export const en = {
     fitting: 'Fitting the cortical surfaces…',
     registering: 'Registering the cortex…',
     building: 'Building the 3D view…',
+    lobules: 'Labelling the cerebellar lobules…',
   },
   // Why a scan could not be segmented, by ScanError code (core/user-scan/scan-error.ts).
   reasons: {
@@ -204,6 +219,7 @@ export const en = {
       fitting: 'Fit the cortical surfaces',
       registering: 'Register the cortex to fsaverage',
       building: 'Build the 3D view',
+      lobules: 'Label the cerebellar lobules',
     },
     side: { left: 'left hemisphere', right: 'right hemisphere' },
     // In the place of the fitting step's time, and under the steps, when the fit fails on this device.
@@ -220,6 +236,8 @@ export const en = {
       'You can close this window. Processing continues, and the scan opens when it is ready.',
     continuesOpen:
       'Your scan is open. Destrieux, HCP-MMP, Julich-Brain and Schaefer follow when the registration ends.',
+    // The same, of a scan that is not registered.
+    continuesLobules: 'Your scan is open. Its cerebellar lobules follow.',
     // Before the reason, when a file could not be opened.
     failed: (name: string) => `${name} could not be opened.`,
   },
@@ -272,6 +290,19 @@ export const fr: typeof en = {
   showAtlases: 'Afficher les atlas',
   registrationFailed: 'Le cortex n’a pas pu être recalé. Votre IRM garde Desikan-Killiany.',
   registerAgain: 'Réessayer',
+  lobulesFollow: 'Les lobules CerebNet suivent dans quelques secondes.',
+  lobulesReady: 'Les lobules CerebNet sont prêts.',
+  showLobules: 'Afficher les lobules',
+  lobulesRefused: {
+    'no-webgpu': 'Pas de lobules CerebNet : ce navigateur n’a pas WebGPU.',
+    'field-of-view':
+      'Pas de lobules CerebNet : le cervelet passe à moins de 5 mm du bord de l’IRM.',
+    'no-cerebellum': 'Pas de lobules CerebNet : la segmentation n’étiquette aucun cervelet.',
+    download: 'Pas de lobules CerebNet : le modèle n’a pas pu être téléchargé.',
+    checksum: 'Pas de lobules CerebNet : le modèle n’a pas été téléchargé intact.',
+    failed:
+      'Pas de lobules CerebNet : CerebNet s’est arrêté sur la carte graphique de cet appareil.',
+  },
   cancel: 'Annuler le traitement',
   cancelled: 'Traitement annulé.',
   statistics: 'Statistiques…',
@@ -304,6 +335,7 @@ export const fr: typeof en = {
     fitting: 'Ajustement des surfaces corticales…',
     registering: 'Recalage du cortex…',
     building: 'Construction de la vue 3D…',
+    lobules: 'Étiquetage des lobules cérébelleux…',
   },
   reasons: {
     device:
@@ -434,6 +466,7 @@ export const fr: typeof en = {
       fitting: 'Ajuster les surfaces corticales',
       registering: 'Recaler le cortex sur fsaverage',
       building: 'Construire la vue 3D',
+      lobules: 'Étiqueter les lobules cérébelleux',
     },
     side: { left: 'hémisphère gauche', right: 'hémisphère droit' },
     fitFailed: 'Non exécuté',
@@ -449,6 +482,7 @@ export const fr: typeof en = {
       'Vous pouvez fermer cette fenêtre. Le traitement continue, et l’IRM s’ouvre dès qu’elle est prête.',
     continuesOpen:
       'Votre IRM est ouverte. Destrieux, HCP-MMP, Julich-Brain et Schaefer suivent à la fin du recalage.',
+    continuesLobules: 'Votre IRM est ouverte. Ses lobules cérébelleux suivent.',
     failed: (name: string) => `${name} n’a pas pu être ouvert.`,
   },
   provenance: (atlases: string) =>

@@ -379,12 +379,13 @@ export async function composeWorld(
     const userScan = pageUserScan({
       open: links.openScan,
       showAtlases: app.reopen,
-      registered() {
+      registered(staged) {
         if (view.current.anatomy !== SCAN_ANATOMY) return;
+        const copy = scanCopy(view.current.lang);
         session.notify({
           kind: 'info',
-          text: scanCopy(view.current.lang).atlasesReady,
-          action: 'show-atlases',
+          text: staged === 'lobules' ? copy.lobulesReady : copy.atlasesReady,
+          action: staged === 'lobules' ? 'show-lobules' : 'show-atlases',
         });
       },
       // An app that shows another subject holds no wording for a scan, and is about to give way.

@@ -2,21 +2,29 @@ import { describe, expect, it } from 'vitest';
 import { scanShare, scanStages } from './progress.ts';
 
 describe('scanStages', () => {
-  it('fits only with WebGPU and registers only a fitted cortex', () => {
-    expect(scanStages(true, true)).toEqual([
+  it('fits only with WebGPU and a licence, registers only a fitted cortex, and labels the lobules with WebGPU', () => {
+    expect(scanStages(true, true, true)).toEqual([
       'reading',
       'segmenting',
       'fitting',
       'registering',
+      'lobules',
       'building',
     ]);
-    expect(scanStages(true, false)).toEqual(['reading', 'segmenting', 'fitting', 'building']);
-    expect(scanStages(false, true)).toEqual(['reading', 'segmenting', 'building']);
+    expect(scanStages(true, true, false)).toEqual([
+      'reading',
+      'segmenting',
+      'fitting',
+      'building',
+      'lobules',
+    ]);
+    expect(scanStages(true, false, true)).toEqual(['reading', 'segmenting', 'building', 'lobules']);
+    expect(scanStages(false, true, true)).toEqual(['reading', 'segmenting', 'building']);
   });
 });
 
 describe('scanShare', () => {
-  const stages = scanStages(true, true);
+  const stages = scanStages(true, true, true);
   const share = (stage: Parameters<typeof scanShare>[1]['stage'], fraction: number | null, s = 0) =>
     scanShare(stages, { stage, fraction }, s);
 
@@ -78,13 +86,13 @@ describe('scanShare', () => {
 
   it('weighs a scan without registration on its own stages', () => {
     expect(
-      scanShare(scanStages(false, false), { stage: 'building', fraction: null }, 0),
+      scanShare(scanStages(false, false, false), { stage: 'building', fraction: null }, 0),
     ).toBeCloseTo(11 / 15, 10);
   });
 
   it('refuses a stage the scan does not run', () => {
     expect(() =>
-      scanShare(scanStages(false, false), { stage: 'fitting', fraction: null }, 0),
+      scanShare(scanStages(false, false, false), { stage: 'fitting', fraction: null }, 0),
     ).toThrow('fitting is not a stage of this scan');
   });
 });

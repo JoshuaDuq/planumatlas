@@ -298,15 +298,27 @@
   const steps = $derived.by(() => {
     if (!work) return [];
     const at = work.stages.indexOf(work.progress.stage);
+    // The lobules run once the scan is open, beside the registration where it runs: their own state.
+    const { lobules } = work;
+    const lobuleStatus: StepState = !lobules
+      ? 'pending'
+      : lobules.refused
+        ? 'failed'
+        : lobules.seconds === undefined
+          ? 'running'
+          : 'done';
     return work.stages.map((stage, index) => {
       const failed = stage === 'fitting' && work.fitFailed;
-      const status: StepState = failed
-        ? 'failed'
-        : index < at
-          ? 'done'
-          : index === at
-            ? 'running'
-            : 'pending';
+      const status: StepState =
+        stage === 'lobules'
+          ? lobuleStatus
+          : failed
+            ? 'failed'
+            : index < at
+              ? 'done'
+              : index === at
+                ? 'running'
+                : 'pending';
       const { side } = work.progress;
       return {
         stage,
@@ -317,9 +329,13 @@
           status === 'failed'
             ? copy.fitFailed
             : status === 'done'
-              ? seconds(work.took[stage] ?? 0)
+              ? seconds(stage === 'lobules' ? lobules!.seconds! : (work.took[stage] ?? 0))
               : status === 'running'
-                ? seconds(work.stageSeconds)
+                ? seconds(
+                    stage === 'lobules'
+                      ? (performance.now() - lobules!.started) / 1000
+                      : work.stageSeconds,
+                  )
                 : '',
       };
     });
@@ -336,6 +352,10 @@
             : work.input && !work.stages.includes('fitting')
               ? copy.noWebGpu
               : null,
+  );
+
+  const lobulesNote = $derived(
+    work?.lobules?.refused ? words.lobulesRefused[work.lobules.refused] : null,
   );
 
   // Each part of the view is drawn once, when it arrives: the store replaces a part, never edits it.
@@ -512,9 +532,16 @@
       {/each}
     </ol>
     {#if note}<p class="scan-notice scan-caution">{note}</p>{/if}
+    {#if lobulesNote}<p class="scan-notice scan-caution">{lobulesNote}</p>{/if}
 
     <div class="scan-foot">
-      <p class="scan-note">{work.opened ? copy.continuesOpen : copy.continues}</p>
+      <p class="scan-note">
+        {work.opened
+          ? work.stages.includes('registering')
+            ? copy.continuesOpen
+            : copy.continuesLobules
+          : copy.continues}
+      </p>
       <button type="button" class="scan-button" onclick={cancel}>{words.cancel}</button>
     </div>
   {:else}

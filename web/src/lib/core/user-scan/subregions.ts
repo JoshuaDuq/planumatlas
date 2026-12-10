@@ -127,9 +127,26 @@ export interface SubregionLevel {
   labels: CutLabel[];
   cut: Uint16Array;
   citation: string;
-  /** What wrote the file. */
+  /** What made the lobules, as the manifest's level and the provenance name it. */
+  label: string;
   source: string;
 }
+
+/** Where a level's lobules come from: the subject folder's file, or CerebNet run in this browser. */
+export type LobuleOrigin = Pick<SubregionLevel, 'label' | 'source'>;
+
+const FOLDER: LobuleOrigin = {
+  label: 'CerebNet lobules from the subject folder',
+  source: CEREBNET_SOURCE,
+};
+
+export const BROWSER_LOBULES: LobuleOrigin = {
+  label: 'CerebNet lobules run in this browser',
+  source:
+    'cerebellar lobules by FastSurfer’s CerebNet (checkpoints v1.0.0, as ONNX with float16 weights) on onnxruntime-web’s WebGPU',
+};
+
+const BY_CODE = new Map(CEREBNET_LABELS.map((entry) => [entry.code, entry]));
 
 async function readVolume(buffer: ArrayBuffer): Promise<NiftiImage> {
   try {
@@ -153,23 +170,28 @@ function fileCodes(values: Float32Array, known: ReadonlySet<number>): Uint16Arra
 
 /**
  * The level of CerebNet's file `buffer`, on the conformed grid of the subject's labels `grid`
- * (`subregionGrid`). Null where the folder holds none.
+ * (`subregionGrid`), made as `origin` says: by FastSurfer in the folder unless an archive says the
+ * browser labelled them. Null where the folder holds none.
  */
 export async function subregionLevel(
   buffer: ArrayBuffer | undefined,
   grid: Pick<NiftiImage, 'shape' | 'voxelToWorld'>,
+  origin: LobuleOrigin = FOLDER,
 ): Promise<SubregionLevel | null> {
   if (!buffer) return null;
   const volume = await readVolume(buffer);
   if (!sameGrid(volume, grid)) throw new ScanError('subregionGrid', { file: CEREBNET_FILE });
-  const byCode = new Map(CEREBNET_LABELS.map((entry) => [entry.code, entry]));
-  const codes = fileCodes(volume.volumes[0]!, new Set(byCode.keys()));
+  return lobuleLevel(fileCodes(volume.volumes[0]!, new Set(BY_CODE.keys())), origin);
+}
+
+/** The level of lobule `codes` on the conformed grid (FreeSurfer's, 0 elsewhere), from `origin`. */
+export function lobuleLevel(codes: Uint16Array, origin: LobuleOrigin): SubregionLevel {
   const placed = placements(codes, GRID);
   const meshes: ScanMesh[] = [];
   const labels: CutLabel[] = [];
   const cutIndex = new Map<number, number>();
-  for (const mesh of meshLabels(codes, GRID, byCode.keys())) {
-    const entry = byCode.get(mesh.label)!;
+  for (const mesh of meshLabels(codes, GRID, BY_CODE.keys())) {
+    const entry = BY_CODE.get(mesh.label)!;
     const { code, side } = entry;
     const id = `${SUBREGION_LEVEL}:${side}:${code}`;
     const { positions, index } = toWorld(mesh.positions, mesh.index);
@@ -218,6 +240,6 @@ export async function subregionLevel(
     labels,
     cut,
     citation: CEREBNET_CITATION,
-    source: CEREBNET_SOURCE,
+    ...origin,
   };
 }

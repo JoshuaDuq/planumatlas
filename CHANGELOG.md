@@ -36,7 +36,10 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   holds `fsaverage` beside one subject opens that subject. It
   needs no licence in the browser and no WebGPU. A FastSurfer folder that holds CerebNet’s cerebellar
   lobules draws them under **Internal anatomy** › **CerebNet lobules**, with their volumes in
-  **Statistics…**. A registered scan and a subject folder also carry
+  **Statistics…**. Where the browser has WebGPU, CerebNet labels the lobules of a scan once it is
+  open, and **Show lobules** adds them to the same level; the archive holds them as
+  `cerebellum.CerebNet.nii.gz`. A scan whose cerebellum comes within 5 mm of its edge has none, and
+  **Internal anatomy** says why. A registered scan and a subject folder also carry
   **Colour** › **Yeo 17 networks**, **Circuits** › **Maps** › **Language network**, on the cortex
   and in the linked MRI, and **Circuits** › **Maps** › **Body map**. On a scan with surfaces,
   **Add** › **Overlay** and **Coordinate** read a map or a coordinate in the scan’s own space,

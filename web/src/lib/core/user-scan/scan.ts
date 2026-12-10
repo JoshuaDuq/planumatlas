@@ -14,6 +14,9 @@ import { scanFiles, type ScanSources } from './files.ts';
 import { isCortex, MINDSNAP_CODES } from './mindsnap.ts';
 import { occlusionOf } from './occlusion.ts';
 import { voxelSizes, type ScanStatistics, type Side, type SurfaceAreas } from './statistics.ts';
+import { BROWSER_LOBULES, lobuleLevel, type SubregionLevel } from './subregions.ts';
+import type { LobuleRefusal } from './cerebnet/lobules.ts';
+import type { Dims } from './mesh.ts';
 import type { TopoFitSurfaces } from './topofit/surfaces.ts';
 import { brainCentre, labelPlanes, surfaceOutlines, type ScanViewUpdate } from './view.ts';
 
@@ -115,7 +118,8 @@ export function whiteToCortex(codes: Uint16Array, t1: Uint8Array): number {
   return +(median(white) / Math.max(1, median(cortex))).toFixed(3);
 }
 
-export type ScanStage = 'reading' | 'segmenting' | 'fitting' | 'registering' | 'building';
+export type ScanStage =
+  'reading' | 'segmenting' | 'fitting' | 'registering' | 'building' | 'lobules';
 
 export interface ScanProgress {
   stage: ScanStage;
@@ -149,6 +153,8 @@ export interface BuildListener {
   onFitFailed: () => void;
   /** The anatomy's files before its registration, which takes minutes: the scan opens on them meanwhile. */
   onOpen: (files: Map<string, ArrayBuffer>) => void;
+  /** After the scan opened: its files with the cerebellar lobules, or why it has none. */
+  onLobules: (lobules: Map<string, ArrayBuffer> | LobuleRefusal) => void;
 }
 
 /** How far through the fitting stage each step ends: fetching and aligning, then a hemisphere each. */
@@ -166,6 +172,12 @@ const FIT_STEPS = {
 // The alignment against the reading and segmentation before it: 7 to 8 s against 8 to 10 s on the
 // AMD GPU, 1.2 to 1.3 s against about 1.6 s on the M5. Where the alignment is quicker than this expects, the figure steps forward as it ends.
 const ALIGNMENT_PER_SEGMENTATION = 0.8;
+
+/** The cerebellar lobules' level, and the seconds CerebNet took to label them and Planum to mesh them. */
+interface Lobules {
+  level: SubregionLevel;
+  seconds: number;
+}
 
 export type ScanCompanions = Pick<
   ScanSources,
@@ -192,7 +204,7 @@ export async function buildScanFiles(
   scan: NiftiImage,
   labelsFile: ArrayBuffer,
   { atlasRecords, segmentationSeconds, ...companions }: ScanCompanions,
-  { onProgress, onView, onFitFailed, onOpen }: BuildListener,
+  { onProgress, onView, onFitFailed, onOpen, onLobules }: BuildListener,
   fits: boolean,
   licence: string | null,
 ): Promise<Map<string, ArrayBuffer> | null> {
@@ -253,6 +265,7 @@ export async function buildScanFiles(
   }
   const surfacesSeconds = fitted ? seconds(fitting) : null;
   const occlusion = occlusionOf(companions.appearance);
+  /** The anatomy built once, and a writer of its files, which adds the lobules once they are labelled. */
   const build = async (
     registered?: Awaited<ReturnType<typeof import('./register/register.ts').registeredLayers>> & {
       seconds: number;
@@ -270,48 +283,74 @@ export async function buildScanFiles(
     const anatomy = shaded
       ? await shadedAnatomy(codes, t1, occlusion, surfaces, registered?.layers)
       : buildAnatomy(codes, t1, surfaces);
-    return scanFiles({
-      codes,
+    // The building's own seconds, as its first files were written; files written again keep them.
+    let built: number | undefined;
+    return (lobules?: Lobules) =>
+      scanFiles({
+        codes,
+        t1,
+        voxelToWorld,
+        anatomy,
+        surfaces,
+        ...companions,
+        ...(lobules && { subregions: lobules.level }),
+        segmentation: [
+          companions.segmentation,
+          fitted && 'cortical surfaces by TopoFit (FreeSurfer 8.2)',
+          registered &&
+            'cortical atlases, Yeo’s 17 networks, the language network and the body map read from fsaverage through FreeSurfer 8.2’s sphere registration',
+          registered && 'sulcal depth by FreeSurfer 8.2’s mris_inflate',
+          lobules && lobules.level.source,
+        ]
+          .filter(Boolean)
+          .join('; '),
+        statistics: () => ({
+          schema_version: 1,
+          input: scanInput(file, scan),
+          white_to_cortex: contrast,
+          cortex,
+          seconds: {
+            segmentation: segmentationSeconds,
+            surfaces: surfacesSeconds,
+            registration: registered?.seconds ?? null,
+            // Conforming the scan before the fit, and meshing and writing after it; a fit that failed is not counted.
+            building: (built ??= seconds(building)) + (fitting - started) / 1000,
+            ...(lobules && { lobules: lobules.seconds }),
+          },
+          surfaces: fitted ? surfaceAreas(fitted) : null,
+          registration: registered?.registration ?? null,
+        }),
+      });
+  };
+  // The lobules are labelled after the scan opens, on the GPU TopoFit has released.
+  const labelLobules = async (): Promise<Lobules | LobuleRefusal> => {
+    const since = performance.now();
+    onProgress({ stage: 'lobules', fraction: null });
+    const { scanLobules } = await import('./cerebnet/lobules.ts');
+    const lobules = await scanLobules(
       t1,
-      voxelToWorld,
-      anatomy,
-      surfaces,
-      ...companions,
-      segmentation: [
-        companions.segmentation,
-        fitted && 'cortical surfaces by TopoFit (FreeSurfer 8.2)',
-        registered &&
-          'cortical atlases, Yeo’s 17 networks, the language network and the body map read from fsaverage through FreeSurfer 8.2’s sphere registration',
-        registered && 'sulcal depth by FreeSurfer 8.2’s mris_inflate',
-      ]
-        .filter(Boolean)
-        .join('; '),
-      statistics: () => ({
-        schema_version: 1,
-        input: scanInput(file, scan),
-        white_to_cortex: contrast,
-        cortex,
-        seconds: {
-          segmentation: segmentationSeconds,
-          surfaces: surfacesSeconds,
-          registration: registered?.seconds ?? null,
-          // Conforming the scan before the fit, and meshing and writing after it; a fit that failed is not counted.
-          building: seconds(building) + (fitting - started) / 1000,
-        },
-        surfaces: fitted ? surfaceAreas(fitted) : null,
-        registration: registered?.registration ?? null,
-      }),
-    });
+      codes,
+      { dims: scan.shape as Dims, voxelToWorld: scan.voxelToWorld },
+      { voxelToWorld },
+    );
+    if (typeof lobules === 'string') return lobules;
+    return { level: lobuleLevel(lobules, BROWSER_LOBULES), seconds: seconds(since) };
   };
   const tools = import.meta.env.SCAN_TOOLS;
   if (!fitted || !tools || licence === null) {
     onProgress({ stage: 'building', fraction: null });
-    return build();
+    const write = await build();
+    if (!fits) return write();
+    onOpen(await write());
+    const lobules = await labelLobules();
+    onLobules(typeof lobules === 'string' ? lobules : await write(lobules));
+    return null;
   }
   const registering = performance.now();
   onProgress({ stage: 'registering', fraction: 0 });
   const { registeredLayers } = await import('./register/register.ts');
-  // The registration runs on its own workers while this one builds the files the scan opens on.
+  // The registration runs on its own workers while this one builds the files the scan opens on,
+  // then labels the lobules.
   const outcome = registeredLayers(fitted, atlasRecords, tools, licence, (fraction) =>
     onProgress({ stage: 'registering', fraction }),
   ).then(
@@ -319,7 +358,10 @@ export async function buildScanFiles(
     (error: unknown) => ({ error }),
   );
   // The cast of TopoFit's surfaces would hold the first view back about 5 s: it opens unshaded.
-  onOpen(await build(undefined, false));
+  const write = await build(undefined, false);
+  onOpen(await write());
+  const lobules = await labelLobules();
+  onLobules(typeof lobules === 'string' ? lobules : await write(lobules));
   const result = await outcome;
   if ('error' in result) {
     console.error(result.error);
@@ -327,7 +369,7 @@ export async function buildScanFiles(
   }
   const registered = { ...result.value, seconds: seconds(registering) };
   onProgress({ stage: 'building', fraction: null });
-  return build(registered);
+  return (await build(registered))(typeof lobules === 'string' ? undefined : lobules);
 }
 
 /** Each hemisphere's white and pial surface area; TopoFit's surfaces are in millimetres. */

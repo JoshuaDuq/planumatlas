@@ -214,6 +214,7 @@ describe('Statistics sheet', () => {
         ['statistics.json', text(unregistered)],
         ['manifest.json', text({ anatomy: { reconstruction: 'Test labels' }, regions })],
         ['provenance.json', text({ schema_version: 1, made_by: 'Test labels' })],
+        ['tissue-labels.json', text({ schema_version: 1, atlases: {} })],
         ['aseg.volume', await gzipped(Uint16Array.of(17)).arrayBuffer()],
         // The T1 on the whole grid.
         ['mri.volume', await gzipped(new Uint8Array(8).fill(144)).arrayBuffer()],
