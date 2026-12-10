@@ -563,6 +563,22 @@ describe('Masthead', () => {
     }
   });
 
+  test.each(['Share this view', 'Contact'])(
+    '%s closes and returns focus to Settings when its trigger moves to the phone menu',
+    async (name) => {
+      await render(Fixture);
+      const trigger = el(button(name));
+      await userEvent.click(trigger);
+      await userEvent.keyboard('{Tab}');
+      expect(document.activeElement?.closest('.popover')).not.toBeNull();
+      await page.viewport(390, 844);
+      await expect.poll(() => document.activeElement).toBe(el(more()));
+      await page.viewport(1280, 800);
+      expect(trigger.getAttribute('aria-expanded')).toBe('false');
+      await expect.poll(() => document.querySelector('.popover')).toBeNull();
+    },
+  );
+
   test('Contact offers the maintainer’s address to copy and to write to', async () => {
     await render(Fixture);
     const contact = el(button('Contact'));

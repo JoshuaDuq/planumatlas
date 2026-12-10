@@ -8,8 +8,10 @@
 -->
 <script lang="ts">
   import { onDestroy, tick, type Snippet } from 'svelte';
+  import { MediaQuery } from 'svelte/reactivity';
   import { t } from '../../lib/core/i18n/index.ts';
   import type { ThemeChoice } from '../../lib/state/theme.svelte.ts';
+  import { PHONE_QUERY } from '../../lib/types/index.ts';
   import type { Language } from '../../lib/types/index.ts';
   import { createCopier } from '../../lib/ui/clipboard.svelte.ts';
   import IconButton, { iconGraphic } from '../../lib/ui/IconButton.svelte';
@@ -103,6 +105,22 @@
   const SCALES = [2, 3] as const;
   let saveOpen = $state(false);
   let shareOpen = $state(false);
+  let contactOpen = $state(false);
+  const phone = new MediaQuery(PHONE_QUERY);
+
+  // Share and Contact move into Settings on phones. Keep the reader at that control on resize.
+  $effect(() => {
+    if ((!shareOpen && !contactOpen) || !phone.current) return;
+    shareOpen = false;
+    contactOpen = false;
+    const active = document.activeElement;
+    if (
+      active === document.body ||
+      active?.closest('.popover-host:has(.copy-link-button, .contact-button)')
+    ) {
+      settingsButton()?.focus({ preventScroll: true });
+    }
+  });
 
   const viewport = $derived(t(lang, 'viewport'));
   const header = $derived(t(lang, 'header'));
@@ -297,7 +315,7 @@
         {@render iconGraphic('star')}{#if stars !== null}{stars.toLocaleString(lang)}{/if}
       </span>
     </a>
-    <ContactMenu {lang} />
+    <ContactMenu {lang} bind:open={contactOpen} />
     <SettingsMenu
       bind:this={menu}
       disabled={settingsDisabled}
