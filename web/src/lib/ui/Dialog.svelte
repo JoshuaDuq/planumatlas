@@ -75,6 +75,10 @@
   const onkeydown = (event: KeyboardEvent) => {
     if (isolateKeys) event.stopPropagation();
   };
+  function onfocusin() {
+    // A sticky heading can receive focus while the body still shows the end of the previous visit.
+    if (document.activeElement?.id === headingId) dialog.scrollTop = 0;
+  }
   function onclosebutton(event: MouseEvent) {
     instant = isKeyboardActivation(event);
     open = false;
@@ -89,6 +93,7 @@
   {onclose}
   {oncancel}
   {onkeydown}
+  {onfocusin}
 >
   <div class="dialog-header">
     <div>{@render heading(headingId)}</div>
