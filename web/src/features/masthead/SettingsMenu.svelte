@@ -277,7 +277,7 @@
       {#if provenanceReady}
         {@render item(t(lang, 'footer').provenance, onProvenance, { phone: true, dialog: true })}
       {/if}
-      {@render item(copy.guide, onGuide, { dialog: true })}
+      {@render item(copy.guide, onGuide, { dialog: true, disabled: !ready })}
       <button
         type="button"
         class="menu-item"

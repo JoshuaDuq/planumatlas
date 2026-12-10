@@ -598,10 +598,12 @@ describe('Masthead', () => {
     expect(panelOpen()).toBe(false);
   });
 
-  test('How to use Planum closes the panel and acts with focus already on ⋯', async () => {
+  test('How to use Planum waits for the atlas, then acts with focus already on ⋯', async () => {
     const calls: string[] = [];
-    await render(Fixture, { calls });
+    const { rerender } = await render(Fixture, { calls, ready: false });
     await open();
+    await expect.element(button('How to use Planum')).toBeDisabled();
+    await rerender({ calls, ready: true });
     await button('How to use Planum').click();
     expect(calls).toEqual(['guide:More settings']);
     expect(panelOpen()).toBe(false);
