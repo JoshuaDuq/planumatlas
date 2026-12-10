@@ -896,6 +896,10 @@ describe('the compact row', () => {
     await page.viewport(390, 844);
     const more = control('button', 'More section controls');
     await expect.poll(() => more.getAttribute('aria-expanded')).toBe('true');
+    expect(more.ariaControlsElements).toEqual([
+      bar().querySelector('.cut-details'),
+      tilt.closest('.cut-angles'),
+    ]);
     expect(tilt.checkVisibility()).toBe(true);
     expect(active()).toBe(tilt);
     more.focus();

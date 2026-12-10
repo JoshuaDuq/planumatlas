@@ -63,6 +63,7 @@
   const uid = $props.id();
   const positionId = `cut-position-${uid}`;
   const detailsId = `cut-details-${uid}`;
+  const anglesId = `cut-angles-${uid}`;
   const errorId = `cut-error-${uid}`;
 
   const copy = $derived(t(lang, 'cuts'));
@@ -423,7 +424,9 @@
             type="button"
             class="stage-icon-button cut-more"
             aria-expanded={expanded}
-            aria-controls={detailsId}
+            aria-controls={phone.current && plane === 'oblique'
+              ? `${detailsId} ${anglesId}`
+              : detailsId}
             aria-label={copy.moreControls}
             onclick={() => (expanded = !expanded)}
           >
@@ -466,7 +469,7 @@
         <p id={errorId} class="cut-error">{rangeMessage([minimum, maximum], lang)}</p>
       {/if}
       {#if controls.state.mode === 'oblique' && !pending}
-        <div class="section-bar-row cut-angles" hidden={phone.current && !expanded}>
+        <div id={anglesId} class="section-bar-row cut-angles" hidden={phone.current && !expanded}>
           <label class="cut-angle">
             <span>{copy.tiltShort}</span>
             <input
