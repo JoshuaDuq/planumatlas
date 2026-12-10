@@ -306,6 +306,7 @@
     touring && target instanceof Element && target.closest('.guide-card') !== null;
   $effect(() => {
     if (!open) return;
+    panel.scrollTop = 0;
     const outside = (event: PointerEvent) => {
       if (root.contains(event.target as Node) || onTourCard(event.target)) return;
       instant = keyed = false;

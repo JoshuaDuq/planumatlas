@@ -627,6 +627,17 @@ describe('DataBar summary and popover', () => {
     ).toBeLessThan(2);
   });
 
+  test('reopening a scrolled chooser starts at the Atlas heading', async () => {
+    await phone();
+    await summary().click();
+    const panel = bar().querySelector<HTMLElement>('.masthead-data')!;
+    panel.scrollTop = panel.scrollHeight;
+    expect(panel.scrollTop).toBeGreaterThan(0);
+    await userEvent.keyboard('{Escape}{Enter}');
+    await expect.element(list('Atlas')).toBeVisible();
+    expect(panel.scrollTop).toBe(0);
+  });
+
   test('Tab leaves the summary into the lists in order, one stop each, then onward; leaving closes it', async () => {
     await phone();
     el(summary()).focus();
