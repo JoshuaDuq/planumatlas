@@ -79,6 +79,32 @@ export function footprint(
   return { positions: new Float32Array(positions), normals: new Float32Array(normals) };
 }
 
+/**
+ * All that a footprint is computed from, in a row: the same row again gives the same triangles. An
+ * attribute's version rises with every change to its values; one that keeps none never matches.
+ */
+function footprintInputs(
+  meshes: readonly SurfaceMesh[],
+  centre: Vector3,
+  radius: number,
+): unknown[] {
+  const inputs: unknown[] = [centre.x, centre.y, centre.z, radius];
+  for (const { geometry, matrixWorld } of meshes) {
+    const box = geometry.boundingBox;
+    inputs.push(geometry, box?.min.x, box?.min.y, box?.min.z, box?.max.x, box?.max.y, box?.max.z);
+    for (const attribute of [
+      geometry.getAttribute('position'),
+      geometry.getAttribute('normal'),
+      geometry.getIndex(),
+    ]) {
+      const version = attribute && ((attribute as BufferAttribute).version ?? Number.NaN);
+      inputs.push(attribute, attribute?.array, version);
+    }
+    inputs.push(...matrixWorld.elements);
+  }
+  return inputs;
+}
+
 const RING_SEGMENTS = 128;
 const DASH_FRACTION_OF_RADIUS = 0.11;
 const DOT_RADIUS_M = 0.0009;
@@ -188,6 +214,8 @@ transformed.xy += normalize(position.xy) * side * halfWidth;`,
   };
   group.add(surface, ringHalo, dotHalo, ring, dot);
   group.visible = false;
+  // The footprint last drawn with what it came from: the stage is redrawn far more often than those change.
+  let drawn: { inputs: unknown[]; made: ReturnType<typeof footprint> } | null = null;
 
   function applyTheme(): void {
     ink.set(token('--overlay-ink'));
@@ -218,11 +246,21 @@ transformed.xy += normalize(position.xy) * side * halfWidth;`,
         ring.geometry = new BufferGeometry();
         ringHalo.geometry = new BufferGeometry();
         group.visible = false;
+        drawn = null;
         return;
       }
       const centre = rasToWorld(sphere.centre);
       const radius = sphere.radius / 1000;
-      const { positions, normals } = footprint(cortex, centre, radius);
+      const inputs = footprintInputs(cortex, centre, radius);
+      if (
+        drawn?.inputs.length !== inputs.length ||
+        !drawn.inputs.every((input, at) => input === inputs[at])
+      ) {
+        const made = footprint(cortex, centre, radius);
+        // Read again: the footprint gives a box to a geometry that had none.
+        drawn = { inputs: footprintInputs(cortex, centre, radius), made };
+      }
+      const { positions, normals } = drawn.made;
       const geometry = new BufferGeometry();
       geometry.setAttribute('position', new BufferAttribute(positions, 3));
       if (normals.length) geometry.setAttribute('normal', new BufferAttribute(normals, 3));
@@ -250,6 +288,7 @@ transformed.xy += normalize(position.xy) * side * halfWidth;`,
       group.visible = true;
     },
     dispose(): void {
+      drawn = null;
       surface.geometry.dispose();
       ring.geometry.dispose();
       ringHalo.geometry.dispose();

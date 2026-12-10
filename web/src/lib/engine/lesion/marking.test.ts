@@ -13,6 +13,7 @@ import {
 import type { WebGLRenderer } from 'three';
 import { test } from 'vitest';
 import type { LesionSphere } from '../api.ts';
+import { rasToWorld } from '../slices/coordinates.ts';
 import { createLesionMarking, cssPixelAt, footprint } from './marking.ts';
 
 /** Two triangles side by side: one centred at x = 0, one at x = 10. */
@@ -110,6 +111,106 @@ test('each marking faces the camera in the frame that draws it, not the next', (
     (object.onBeforeRender as (...args: unknown[]) => void)(renderer, new Scene(), camera);
     object.matrixWorld.decompose(new Vector3(), facing, new Vector3());
     assert.ok(facing.angleTo(camera.quaternion) < 1e-6, object.constructor.name);
+  }
+  marking.dispose();
+});
+
+/** The paint's triangles as the marking holds them. */
+const painted = (marking: ReturnType<typeof createLesionMarking>) =>
+  (marking.group.children[0] as Mesh).geometry.getAttribute('position').array;
+
+test('a redraw of the same lesion on the same cortex keeps the footprint it has', () => {
+  const marking = createLesionMarking();
+  // Two metres about the origin: the strip's first triangle.
+  const sphere: LesionSphere = { centre: [0, 0, 0], radius: 2000 };
+  const cortex = [strip()];
+  marking.show(sphere, cortex, [], 1);
+  const first = painted(marking);
+  assert.deepEqual([...first], [-1, -1, 0, 1, -1, 0, 0, 2, 0]);
+  // As a cut, a colouring or the cortex's opacity redraws the stage.
+  marking.show({ ...sphere }, [...cortex], [], 0.5);
+  assert.equal(painted(marking), first);
+  marking.show(null, cortex, [], 1);
+  marking.show(sphere, cortex, [], 1);
+  assert.notEqual(painted(marking), first);
+  assert.deepEqual([...painted(marking)], [...first]);
+  marking.dispose();
+});
+
+test('the footprint is taken afresh when the lesion, the cortex or where the cortex lies changes', () => {
+  const marking = createLesionMarking();
+  let sphere: LesionSphere = { centre: [0, 0, 0], radius: 2000 };
+  const mesh = strip();
+  const other = strip(new Matrix4().makeTranslation(0, 0.5, 0));
+  let cortex = [mesh];
+  const changes: [string, () => void][] = [
+    ['the lesion moves', () => (sphere = { ...sphere, centre: [10000, 0, 0] })],
+    ['the lesion grows', () => (sphere = { ...sphere, radius: 12000 })],
+    [
+      'the mesh moves',
+      () => {
+        mesh.matrix.makeTranslation(0, 0, 1);
+        mesh.updateMatrixWorld(true);
+      },
+    ],
+    [
+      // Within the box the geometry holds, as a map written over a parcel leaves it until it is bounded again.
+      'vertices are written over where they lie',
+      () => {
+        const position = mesh.geometry.getAttribute('position');
+        (position.array as Float32Array).set([0, 1, 0], 6);
+        position.needsUpdate = true;
+      },
+    ],
+    // The footprint passes over a surface whose box lies beyond the lesion.
+    [
+      'the geometry is bounded elsewhere',
+      () => mesh.geometry.boundingBox!.translate(new Vector3(0, 99, 0)),
+    ],
+    ['the geometry is bounded again', () => mesh.geometry.computeBoundingBox()],
+    ['the triangles are indexed', () => mesh.geometry.setIndex([3, 4, 5, 0, 1, 2])],
+    ['another surface joins the cortex', () => (cortex = [mesh, other])],
+    ['the surfaces change places', () => (cortex = [other, mesh])],
+    [
+      'a surface takes another geometry',
+      () => (other.geometry = strip().geometry.translate(1, 0, 0)),
+    ],
+    [
+      // Alike in bounds and in versions: only that it is another geometry tells the two apart.
+      'a surface takes a geometry of the same bounds',
+      () => {
+        const [first, second] = [strip().geometry, strip().geometry];
+        (second.getAttribute('position').array as Float32Array).set([0, 1, 0], 6);
+        first.computeBoundingBox();
+        second.computeBoundingBox();
+        other.geometry = first;
+        marking.show(sphere, cortex, [], 1);
+        other.geometry = second;
+      },
+    ],
+    [
+      'the surface gains normals',
+      () => {
+        const normals = new Float32Array(18);
+        for (let i = 0; i < 6; i++) normals.set([0, 0, 1], i * 3);
+        other.geometry.setAttribute('normal', new Float32BufferAttribute(normals, 3));
+      },
+    ],
+  ];
+  marking.show(sphere, cortex, [], 1);
+  for (const [name, change] of changes) {
+    const before = [...painted(marking)];
+    change();
+    marking.show(sphere, cortex, [], 1);
+    const afresh = footprint(cortex, rasToWorld(sphere.centre), sphere.radius / 1000);
+    assert.deepEqual([...painted(marking)], [...afresh.positions], name);
+    // Each change here moves, adds or removes a painted triangle, so a footprint kept would show.
+    if (name !== 'the surface gains normals')
+      assert.notDeepEqual([...afresh.positions], before, name);
+    else {
+      const normal = (marking.group.children[0] as Mesh).geometry.getAttribute('normal');
+      assert.deepEqual([...normal.array], [...afresh.normals], name);
+    }
   }
   marking.dispose();
 });
