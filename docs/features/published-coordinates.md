@@ -1,12 +1,12 @@
 # Published coordinates
 
-A coordinate reported in a named Montreal Neurological Institute (MNI) template is carried onto one brain, subject sub_013 of the MGH Connectome Diffusion Microstructure Dataset (CDMD), through that template's registration and marked with a sphere of 5 mm radius (Fig. 1a). Each template was registered to this brain with SynthMorph (FreeSurfer 8.2), and the inverse warp is published as a displacement field on a 1.5 mm grid. The report gives each region's share of the sphere, never a single cortical parcel, because a single-parcel lookup from template space agreed with this brain's own parcellation for only about 60% of template cortex. The landing is a template location on one brain, not that person's activation. On the [MNI template](mni-template.md), which is MNI152NLin2009cAsym itself, a coordinate in that space is placed by the template's scale alone, with no field. The report then lists Julich-Brain's probabilities at the coordinate itself, read from its MNI152 maps.
+A coordinate reported in a named Montreal Neurological Institute (MNI) template is carried onto one brain, subject `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD), through that template's registration and marked with a sphere of 5 mm radius (Fig. 1a). Two templates, MNI152NLin2009cAsym and SPM12's tissue probability maps, were registered to this brain with SynthMorph (FreeSurfer 8.2), and each inverse warp is published as a displacement field on a 1.5 mm grid. After registration, 14 deep structures overlap this brain's own at a Dice overlap coefficient (Dice) of 0.80–0.92 and the cerebral cortex at 0.72–0.74, and a point carried to this brain and back returns within 0.06 mm at the median. The report gives each region's share of the sphere, never a single cortical parcel, because a single-parcel lookup from template space agreed with this brain's own parcellation for only about 60% of template cortex. The landing is a template location on one brain, not that person's activation. On the [MNI template](mni-template.md), which is MNI152NLin2009cAsym itself, a coordinate in that space is placed by the template's scale alone, with no field. The report then lists Julich-Brain's probabilities at the coordinate itself, read from its MNI152NLin2009cAsym maps.
 
 ```{figure} figures/published-coordinates-1-light.webp
 :alt: Three panels. a, an oblique view of the left side of a brain coloured by Destrieux regions with a small dashed ring and centre dot on the inferior frontal gyrus. b, a coronal cut seen from the front with the same ring on the left hemisphere's cut face. c, the report panel listing the entered coordinate, its landing, and the share of the sphere in each Destrieux region.
 :name: fig-published-coordinates-1
 
-**The coordinate (−42, 22, 6) of MNI152NLin2009cAsym is placed on this brain and reported as shares of a sphere.** **a**, [The coordinate](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=learning&coord=-42,22,6&space=mni152nlin2009casym) in the default oblique view, from the left, above and in front. The ring marks the sphere of 5 mm radius and the dot its centre, on the triangular part of the left inferior frontal gyrus. **b**, [Coronal cut at y = 23.4 mm](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=learning&coord=-42,22,6&space=mni152nlin2009casym&cut=coronal&pos=23.4&view=anterior) through the landing, seen from the front (the left hemisphere on the image's right). The cut faces carry the Destrieux labels the sphere is measured against. **c**, The report. The coordinate lands at (−33.4, +23.4, +38.2) mm surface RAS, in cortex. The Destrieux shares of the sphere are 37% for the triangular part of the inferior frontal gyrus (192 mm³), 21% for the opercular part (110 mm³), 6.3% for the vertical ramus of the anterior lateral fissure (33 mm³) and 36% in none of these regions. Subject CDMD `sub_013`; **Atlas** Destrieux; **Colour** **Regions**. Scale bars apply at the depth of the camera's target.
+**A coordinate of MNI152NLin2009cAsym placed on one brain and reported as shares of a sphere.** The coordinate is (−42, 22, 6) mm, placed on CDMD `sub_013` with the Destrieux atlas, each region in its own colour. **a**, [The coordinate](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=learning&coord=-42,22,6&space=mni152nlin2009casym) in the default oblique view, from the left, above and in front. The ring marks the sphere of 5 mm radius and the dot its centre, on the triangular part of the left inferior frontal gyrus. **b**, [Coronal cut at y = 23.4 mm](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=learning&coord=-42,22,6&space=mni152nlin2009casym&cut=coronal&pos=23.4&view=anterior) through the landing, seen from the front (the left hemisphere on the image's right). The cut faces carry the Destrieux labels the sphere is measured against. **c**, The report. The coordinate lands at (−33.4, +23.4, +38.2) mm surface RAS, in cortex. The Destrieux shares of the sphere are 37% for the triangular part of the inferior frontal gyrus (192 mm³), 21% for the opercular part (110 mm³), 6.3% for the vertical ramus of the anterior lateral fissure (33 mm³) and 36% in none of these regions; one further region holds under 1%. Scale bars in **a** and **b** are valid at the depth of the camera's target.
 ```
 
 ## Data
@@ -17,7 +17,7 @@ A coordinate reported in a named Montreal Neurological Institute (MNI) template 
 | SPM12 tissue probability maps (TPM; `tpm/TPM.nii`), 1.5 mm | SPM12 r7771, pinned commit ([Ashburner and Friston 2005](../reference/references.md#group-data-and-templates)) | Published space |
 | MNI152NLin6Asym, MNI152Lin, 1 mm | TemplateFlow, pinned | Measured only, no field published |
 | CDMD `brain.mgz`, `aseg.mgz` (FreeSurfer's automatic segmentation volume, aseg), Schaefer-400 7-network annotations | FreeSurfer 8.2 reconstruction | Registration target and scoring |
-| Julich-Brain 3.1 probability maps (207 areas, each hemisphere) and maximum-probability maps, MNI152NLin2009cAsym 1 mm | EBRAINS, [doi:10.25493/KNSN-XB4](https://doi.org/10.25493/KNSN-XB4) ([Amunts et al. 2020](../reference/references.md#cortical-and-subcortical-atlases)); both folders' tree digests pinned in `config/julich-probabilities.yaml` | Probabilities at the coordinate |
+| Julich-Brain 3.1 probability maps (207 maps in each hemisphere: 200 areas and 7 gap maps) and maximum-probability maps, MNI152NLin2009cAsym 1 mm | EBRAINS, [doi:10.25493/KNSN-XB4](https://doi.org/10.25493/KNSN-XB4) ([Amunts et al. 2020](../reference/references.md#cortical-and-subcortical-atlases)); both folders' tree digests pinned in `config/julich-probabilities.yaml` | Probabilities at the coordinate |
 
 The registration script writes each published space's field as the NIfTI `data/<anatomy>/coordinates/<space>-field.nii.gz` and the measurements of all four templates as one report, `data/<anatomy>/coordinate-registration.json`; both are committed. The build writes the field the viewer reads, `public/models/<anatomy>/coordinates-<space>.field`. That file holds gzipped `int16` displacements in hundredths of a millimetre, with `−32768` at nodes outside the brain. In `manifest.json`, `coordinate_spaces` carries `radius_mm`, each field record, the checks, the citation and licence of each space, and the measured offsets of the alternatives.
 
@@ -44,7 +44,7 @@ Each template's files were downloaded and checked against their SHA-256 checksum
 
 ### Field sampling
 
-Nodes were laid on a 1.5 mm grid over the template's brain bounding box plus 4 mm. A node is valid within 4 mm (Euclidean, k-d tree) of a brain voxel. The inverse warp was evaluated at the nodes, converted from scanner coordinates to surface RAS (right, anterior, superior), and stored at each valid node as a displacement in units of 0.01 mm. Grid error was measured on 20,000 brain points (random voxels jittered by ±0.5 voxel, seed 0) against the full warp. A 2 mm grid reproduced SPM12's full field with a 95th-percentile (p95) error of 0.1008 mm, above the 0.1 mm limit.
+Nodes were laid on a 1.5 mm grid over the template's brain bounding box plus 4 mm. A node is valid within 4 mm (Euclidean, k-d tree) of a brain voxel. The inverse warp was evaluated at the nodes, converted from scanner coordinates to surface RAS (right, anterior, superior), and stored at each valid node as a displacement in units of 0.01 mm. Grid error was measured on 20,000 brain points (random voxels jittered by ±0.5 voxel, seed 0) against the full warp. A 2 mm grid reproduced SPM12's full field with a 95th-percentile (p95) error of 0.1008 mm, above the 0.1 mm limit, a measurement that `config/coordinate-spaces.yaml` records.
 
 ### Unstated template
 
@@ -64,7 +64,7 @@ The template publishes one affine in place of a field (`coordinate_spaces.native
 
 ### Julich-Brain probabilities
 
-Julich-Brain 3.1 publishes a probability map for each of its 207 areas and each hemisphere, on TemplateFlow's MNI152NLin2009cAsym 1 mm grid. A map's value at a voxel is the share of its post-mortem brains in which the area covered that voxel after registration to the template. Each area was mapped in 10 brains, and each of the 7 gap maps in 25. A gap map marks cortex Julich-Brain has not yet assigned to an area.
+Julich-Brain 3.1 publishes 207 probability maps for each hemisphere, 200 areas and 7 gap maps, on TemplateFlow's MNI152NLin2009cAsym 1 mm grid. A map's value at a voxel is the share of its post-mortem brains in which the area covered that voxel after registration to the template. The published table (`julich-probabilities.json`) records 10 brains for each area and 25 for each gap map. A gap map marks cortex Julich-Brain has not yet assigned to an area.
 
 The script stores every value of at least 1/255, rounded to 1/255. For each voxel of the crop, x fastest, the field holds the number of values stored there (`uint8`). Every stored value's map index (`uint16`, little-endian) follows, then the value (`uint8`), voxel by voxel and in map order. A coordinate reads the voxel nearest to it, each voxel index rounded half up. The areas with a probability of at least 0.1 are listed. A coordinate in MNI152NLin2009cAsym, or an unstated MNI read as it, is read. A coordinate in SPM12's space is not.
 
@@ -98,7 +98,7 @@ SPM12's 1.5 mm nodes coincide with the TPM voxel lattice, so its grid error is r
 | 5 mm sphere Schaefer-parcel overlap, median | ≥ 0.8 | 0.90 | 0.89 |
 | Hemisphere agreement, cortex Dice | as above | 99.8%, 0.74 | 99.8%, 0.71 |
 
-SPM12 read as MNI152NLin2009cAsym landed a median 2.35 mm away, above the 2 mm limit, so it is a separate space. `coordinate_spaces.validate` (run by `brain_model.validate`) re-applies the limits to the committed report and decodes each published field to the committed NIfTI.
+The values of both tables are those of `data/cdmd/coordinate-registration.json`, which `coordinate_spaces` in `manifest.json` repeats. SPM12 read as MNI152NLin2009cAsym landed a median of 2.35 mm away, above the 2 mm limit, so it is a separate space (`config/coordinate-spaces.yaml` records the measurement). `coordinate_spaces.validate` (run by `brain_model.validate`) re-applies the limits to the committed report and decodes each published field to the committed NIfTI.
 
 | Test | Criterion | Result |
 | :--- | :--- | :--- |
@@ -116,7 +116,7 @@ For the MNI template, the same file and `spaces.test.ts` check five things. The 
 
 The remaining viewer tests check that the print forms are parsed and anything but three numbers is refused, that one `outside` component refuses a point, that checksums are verified before and after inflation, and that the shares are shares of the sphere.
 
-The Julich-Brain probabilities passed a gate fixed on 2026-12-03, before any map was read. The sample is 2,000 Neurosynth v7 peaks from studies in MNI space (seed 0), read as MNI152NLin2009cAsym. A peak is confident when its top probability is at least 0.5 and its top area is not a gap map.
+The Julich-Brain probabilities passed a gate fixed on 2026-12-03, before any map was read. The sample is 2,000 Neurosynth v7 peaks from studies in MNI space (seed 0), read as MNI152NLin2009cAsym. A peak is confident when its top probability is at least 0.5 and its top area is not a gap map. The side and maximum-probability results are recorded in `validation.json` (`julich_probabilities`) and recomputed at each validation. The gate's other results (landmarks, peaks, payload) were written to `data/cache/julich-pm/gate-2026-12-03`, which is outside the repository; they are reported here from that run and are stored in no published file.
 
 | Test | Criterion | Result |
 | :--- | :--- | :--- |
@@ -139,11 +139,11 @@ A map's core is its voxels at 90% of its maximum or more. Area 4a fails the land
 
 ## Limitations
 
-An unstated "MNI" is read as MNI152NLin2009cAsym. Read as MNI152NLin6Asym or MNI152Lin, the same numbers land a median 1.56 or 1.70 mm away at the cortex.
+An unstated "MNI" is read as MNI152NLin2009cAsym. Read as MNI152NLin6Asym or MNI152Lin, the same numbers land a median of 1.56 or 1.70 mm away at the cortex (95th percentile 3.20 and 3.19 mm).
 
 MNI152NLin6Asym's field is not published, because TemplateFlow publishes no licence for it.
 
-Where a single Schaefer parcel from an MNI-space lookup disagreed with this brain's projection, the miss lay a median 2.2 mm (90th percentile 5.9 mm) from the parcel named.
+A single Schaefer parcel from an MNI-space lookup agreed with this brain's projection at about 60% of template cortex, and a miss lay a median of 2.2 mm (90th percentile 5.9 mm) from the parcel named. These values were measured on CDMD on 2026-10-31 and are recorded in `config/coordinate-spaces.yaml`; no published file or test repeats them.
 
 The landing is a template location carried onto one brain. It is not where this person's peak would be and not what this brain does there. The registrations were measured on CDMD only.
 
@@ -157,7 +157,7 @@ The licences differ by space. MNI152NLin2009cAsym is under the MNI template lice
 
 Julich-Brain's probabilities belong to MNI152NLin2009cAsym, not to this brain. The sphere's Julich-Brain shares count the atlas's surface map on this brain, made from the same brains another way. For a third of confident cortical peaks, the most probable area is not the sphere's largest share.
 
-Gap maps overlap mapped areas. At (−24, −4, −20) the Frontal-to-Temporal-II gap map reads 0.99 and amygdala LB 0.63, and Julich-Brain's maximum-probability map labels the voxel LB. Over all voxels where a gap map is most probable and a mapped area has any probability, that map labels the gap at 92% (left) and 90% (right) of them.
+Gap maps overlap mapped areas. At (−24, −4, −20) the Frontal-to-Temporal-II gap map reads 0.99 and amygdala LB 0.63, and Julich-Brain's maximum-probability map labels the voxel LB. Over all voxels where a gap map is most probable and a mapped area has any probability, that map labels the gap at 92% (left) and 90% (right) of them, by the gate's count.
 
 ## Code availability
 
