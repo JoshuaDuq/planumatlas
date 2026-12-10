@@ -3985,7 +3985,7 @@
   }
  },
  "scanBatch": {
-  "lead": "Chaque IRM est segmentée et ajustée comme lorsqu’elle est ouverte seule, l’une après l’autre et sans recalage. Seules ses mesures sont conservées.",
+  "lead": "Chaque IRM est segmentée et ajustée comme lorsqu’elle est ouverte seule, l’une après l’autre, sans recalage ni lobules cérébelleux. Seules ses mesures sont conservées.",
   "progress": "IRM mesurées",
   "ended": [
    "[0,1] → \"0 sur 1 IRM\"",

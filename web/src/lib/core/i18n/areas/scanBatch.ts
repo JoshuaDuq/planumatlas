@@ -3,7 +3,7 @@
  * heading is `scan.dialog.measuring`. Loaded with that view, off the first visit (BUILD-15).
  */
 export const en = {
-  lead: 'Each scan is segmented and fitted as when it is opened alone, one at a time and without the registration. Only its measurements are kept.',
+  lead: 'Each scan is segmented and fitted as when it is opened alone, one at a time, without the registration or the cerebellar lobules. Only its measurements are kept.',
   // The queue's progress bar, then the scans ended of all beside its figure.
   progress: 'Scans measured',
   ended: (ended: number, total: number) => `${ended} of ${total} scans`,
@@ -23,7 +23,7 @@ export const en = {
 };
 
 export const fr: typeof en = {
-  lead: 'Chaque IRM est segmentée et ajustée comme lorsqu’elle est ouverte seule, l’une après l’autre et sans recalage. Seules ses mesures sont conservées.',
+  lead: 'Chaque IRM est segmentée et ajustée comme lorsqu’elle est ouverte seule, l’une après l’autre, sans recalage ni lobules cérébelleux. Seules ses mesures sont conservées.',
   progress: 'IRM mesurées',
   ended: (ended: number, total: number) => `${ended} sur ${total} IRM`,
   scans: 'IRM',

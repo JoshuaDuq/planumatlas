@@ -3985,7 +3985,7 @@
   }
  },
  "scanBatch": {
-  "lead": "Each scan is segmented and fitted as when it is opened alone, one at a time and without the registration. Only its measurements are kept.",
+  "lead": "Each scan is segmented and fitted as when it is opened alone, one at a time, without the registration or the cerebellar lobules. Only its measurements are kept.",
   "progress": "Scans measured",
   "ended": [
    "[0,1] → \"0 of 1 scans\"",
