@@ -404,6 +404,17 @@
             onchange={(event) => commitNumber(event.currentTarget)}
           />
           <span class="cut-unit" aria-hidden="true">mm</span>
+          <button
+            bind:this={more}
+            type="button"
+            class="stage-icon-button cut-more"
+            aria-expanded={expanded}
+            aria-controls={detailsId}
+            aria-label={copy.moreControls}
+            onclick={() => (expanded = !expanded)}
+          >
+            <span class="stage-tool-chevron" aria-hidden="true"></span>
+          </button>
           <div bind:this={details} id={detailsId} class="cut-details">
             <label class="check">
               <input
@@ -427,17 +438,6 @@
               (onToggleMri ?? controls.openLinkedMri)({ instant: isKeyboardActivation(event) })}
           >
             {copy.openLinkedMpr}
-          </button>
-          <button
-            bind:this={more}
-            type="button"
-            class="stage-icon-button cut-more"
-            aria-expanded={expanded}
-            aria-controls={detailsId}
-            aria-label={copy.moreControls}
-            onclick={() => (expanded = !expanded)}
-          >
-            <span class="stage-tool-chevron" aria-hidden="true"></span>
           </button>
         {/if}
         <IconButton

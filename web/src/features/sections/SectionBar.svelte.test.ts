@@ -849,6 +849,10 @@ describe('the compact row', () => {
     await userEvent.keyboard('{Enter}');
     expect(more.getAttribute('aria-expanded')).toBe('true');
     expect(control('checkbox', 'Reverse side').checkVisibility()).toBe(true);
+    await userEvent.keyboard('{Tab}');
+    expect(active()).toBe(control('checkbox', 'Reverse side'));
+    await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+    expect(active()).toBe(more);
     // The row stays inside the stage.
     const dock = document.querySelector('.stage-dock')!.getBoundingClientRect();
     expect(dock.right).toBeLessThanOrEqual(400);
