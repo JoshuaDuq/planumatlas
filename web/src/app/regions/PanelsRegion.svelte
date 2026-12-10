@@ -218,7 +218,7 @@
     if (action === 'reload') void reloadWithoutStoredModels();
     else if (action === 'reload-page') window.location.reload();
     else if (action === 'retry') world!.session.retryNotice();
-    else if (action === 'restore') void world!.anatomy.restoreBeforeReveal();
+    else if (action === 'restore') return world!.anatomy.restoreBeforeReveal();
     else if (action === 'undo-pick') world!.anatomy.undoPick();
     else if (action === 'focus-region') world!.excursions.focusListedRegion();
     else world!.coordinates!.undoReplacement();

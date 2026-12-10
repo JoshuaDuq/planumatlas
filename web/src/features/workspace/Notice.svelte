@@ -16,7 +16,7 @@
   type Props = {
     lang: Language;
     notice: Notice | null;
-    onAction: (action: NonNullable<Notice['action']>) => void;
+    onAction: (action: NonNullable<Notice['action']>) => unknown;
     onDismiss: () => void;
   };
 
@@ -25,10 +25,13 @@
   const dismissLabel = $derived(t(lang, 'errors').dismiss);
 
   // A control gone with what it did (a dismiss, a retry) leaves focus to the tab in front (app.js:1479-1486).
-  async function rescuing(done: () => void) {
-    done();
-    await tick();
-    rescueFocus(FOCUS_TARGETS.activeTab);
+  async function rescuing(done: () => unknown) {
+    try {
+      await done();
+    } finally {
+      await tick();
+      rescueFocus(FOCUS_TARGETS.activeTab);
+    }
   }
 </script>
 

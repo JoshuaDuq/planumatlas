@@ -68,7 +68,7 @@
     onLocate: () => void;
     /** The layout changed with the view. */
     onViewChange: (view: WorkspaceView) => void;
-    onNoticeAction: (action: NonNullable<NoticeState['action']>) => void;
+    onNoticeAction: (action: NonNullable<NoticeState['action']>) => unknown;
     onDismiss: () => void;
   };
 
