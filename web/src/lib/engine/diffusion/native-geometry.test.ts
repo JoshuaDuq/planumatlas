@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
-import { test } from 'vitest';
-import { Color, ColorManagement, LinearSRGBColorSpace, SRGBColorSpace, Vector3 } from 'three';
+import { test, vi } from 'vitest';
+import {
+  BufferAttribute,
+  BufferGeometry,
+  Color,
+  ColorManagement,
+  LinearSRGBColorSpace,
+  SRGBColorSpace,
+  Vector3,
+} from 'three';
 import {
   MOTION_STRIDE,
   RAS_MM_TO_WORLD,
@@ -258,4 +266,58 @@ test('runs skip only segments the slab would drop: what is kept is what testing 
     });
   }
   assert.throws(() => segmentsNearPlanes(points, index.subarray(0, 64), plane, [0], runs), /runs/);
+});
+
+test('the lines’ box and sphere are three’s own for the same points, to the last bit', () => {
+  // A generator with a fixed seed: the same points every run.
+  let seed = 0x2545f491;
+  const random = () =>
+    ((seed = Math.imul(seed ^ (seed >>> 15), 0x2c1b3c6d) >>> 0) / 2 ** 32) * 2 - 1;
+  const scattered = Float32Array.from({ length: 3 * 4000 }, (_, at) =>
+    at % 3 === 0 ? 90 * random() : at % 3 === 1 ? 110 * random() - 18 : 75 * random() + 1e-3,
+  );
+  const cases: Record<string, Float32Array> = {
+    scattered,
+    'one point twice': Float32Array.of(3.25, -7.5, 0.1, 3.25, -7.5, 0.1),
+    'zeros of both signs': Float32Array.of(0, -0, 0, -0, 0, -0, 0, 0, -0),
+    'far from the origin': Float32Array.of(1e30, -1e30, 3e38, 1e30, 1e-40, -3e38),
+    'a point that is no number': Float32Array.of(1, 2, 3, NaN, 5, 6, 7, 8, 9),
+    'a point at infinity': Float32Array.of(1, 2, 3, Infinity, 5, 6),
+  };
+  const reported = vi.spyOn(console, 'error').mockImplementation(() => {});
+  try {
+    for (const [name, values] of Object.entries(cases)) {
+      const offsets = Uint32Array.of(0, values.length / 3);
+      reported.mockClear();
+      // Lengths and colours are given: only the bounds are read here.
+      const { geometry } = createTractGeometry(
+        values.slice(),
+        offsets,
+        Float64Array.of(5),
+        new Uint16Array(values.length),
+      );
+      const mine = reported.mock.calls.length;
+      const theirs = new BufferGeometry();
+      theirs.setAttribute('position', new BufferAttribute(values.slice(), 3));
+      reported.mockClear();
+      theirs.computeBoundingBox();
+      theirs.computeBoundingSphere();
+      assert.equal(mine, reported.mock.calls.length, `${name}: what three reports`);
+      const numbers = ({ boundingBox, boundingSphere }: BufferGeometry) => [
+        ...boundingBox!.min.toArray(),
+        ...boundingBox!.max.toArray(),
+        ...boundingSphere!.center.toArray(),
+        boundingSphere!.radius,
+      ];
+      const [got, wanted] = [numbers(geometry), numbers(theirs)];
+      got.forEach((value, at) =>
+        assert.ok(
+          Object.is(value, wanted[at]),
+          `${name}: number ${at} is ${value}, not ${wanted[at]}`,
+        ),
+      );
+    }
+  } finally {
+    reported.mockRestore();
+  }
 });

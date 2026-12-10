@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry, Matrix4 } from 'three';
+import { Box3, BufferAttribute, BufferGeometry, Matrix4, Sphere, Vector3 } from 'three';
 import { TRACT_SLAB_MM } from '../api.ts';
 import type { PlaneTracts } from '../api.ts';
 import { streamlineLengths } from './streamlines.ts';
@@ -88,6 +88,49 @@ export function createMotionGeometry(
 }
 
 /**
+ * The box and the sphere `computeBoundingBox` and `computeBoundingSphere` give a geometry of these
+ * points, to the last bit: the same minima, centre and largest squared distance, read where the
+ * points lie. three reads every point three times through an accessor, a tenth of a second for the
+ * million points of the bundles a first look at the tracts brings.
+ */
+function boundPoints(geometry: BufferGeometry, points: Float32Array): void {
+  let minX = Infinity;
+  let minY = Infinity;
+  let minZ = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  let maxZ = -Infinity;
+  for (let at = 0; at < points.length; at += 3) {
+    const x = points[at]!;
+    const y = points[at + 1]!;
+    const z = points[at + 2]!;
+    minX = Math.min(minX, x);
+    minY = Math.min(minY, y);
+    minZ = Math.min(minZ, z);
+    maxX = Math.max(maxX, x);
+    maxY = Math.max(maxY, y);
+    maxZ = Math.max(maxZ, z);
+  }
+  const box = new Box3(new Vector3(minX, minY, minZ), new Vector3(maxX, maxY, maxZ));
+  const center = box.getCenter(new Vector3());
+  let radiusSq = 0;
+  for (let at = 0; at < points.length; at += 3) {
+    const dx = center.x - points[at]!;
+    const dy = center.y - points[at + 1]!;
+    const dz = center.z - points[at + 2]!;
+    radiusSq = Math.max(radiusSq, dx * dx + dy * dy + dz * dz);
+  }
+  // A point that is no number is three's to report, as it does.
+  if (Number.isNaN(radiusSq)) {
+    geometry.computeBoundingBox();
+    geometry.computeBoundingSphere();
+    return;
+  }
+  geometry.boundingBox = box;
+  geometry.boundingSphere = new Sphere(center, Math.sqrt(radiusSq));
+}
+
+/**
  * Lines over the source points themselves, in RAS millimeters: draw them with RAS_MM_TO_WORLD as
  * their matrix. The points are shared, never copied: the linked MRI's planes read the same decode.
  */
@@ -104,8 +147,7 @@ export function createTractGeometry(
   const segments = points.length / 3 - lengths.length;
   geometry.setIndex(new BufferAttribute(new Uint32Array(segments * 2), 1));
   filterTractGeometry(geometry, offsets, lengths, minimum);
-  geometry.computeBoundingBox();
-  geometry.computeBoundingSphere();
+  boundPoints(geometry, points);
   return { geometry, lengths };
 }
 
