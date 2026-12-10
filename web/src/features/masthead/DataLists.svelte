@@ -26,7 +26,11 @@
   import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
   import { percent } from '../../lib/core/format.ts';
   import { mapFileReason } from '../../lib/core/user-map/map-file-error.ts';
-  import { ScanError, scanReason as reasonOf } from '../../lib/core/user-scan/scan-error.ts';
+  import {
+    registrationReason,
+    ScanError,
+    scanReason as reasonOf,
+  } from '../../lib/core/user-scan/scan-error.ts';
   import { statisticsCopy } from '../../lib/core/panels/statistics.ts';
   import type { ScanStatistics } from '../../lib/core/user-scan/statistics.ts';
   import type { UserScanStore } from '../../lib/state/user-scan.svelte.ts';
@@ -105,8 +109,9 @@
       | 'lobulesStaged'
       | 'lobulesRefused'
       | 'showAtlases'
-      | 'registrationFailed'
+      | 'registrationFailure'
       | 'registerAgain'
+      | 'licence'
       | 'kept'
       | 'keepsOpen'
       | 'keeping'
@@ -310,8 +315,8 @@
     >
       {saving ? scanCopy.keeping : scan.keepsOpen ? scanCopy.remove : scanCopy.keep}
     </button>
-    {#if scan.keeping === 'failed'}
-      <p class="data-scan-error" role="alert">{scanCopy.keepFailed}</p>
+    {#if scan.keeping instanceof ScanError}
+      <p class="data-scan-error" role="alert">{reasonOf(scanCopy.reasons, scan.keeping)}</p>
     {/if}
     <p class="data-scan-note" id={scanKeepId}>
       {scan.keepsOpen && scan.kept
@@ -488,11 +493,14 @@
       <p class="data-scan-note">{scanCopy.atlasesReady}</p>
     {:else if state.status === 'working' && state.opened}
       <p class="data-scan-note">{scanCopy.atlasesFollow} {percent(state.share, lang)}</p>
-    {:else if scan.registrationFailed}
-      <button type="button" class="data-scan-open" onclick={() => void scan.registerAgain()}>
-        {scanCopy.registerAgain}
-      </button>
-      <p class="data-scan-note">{scanCopy.registrationFailed}</p>
+    {:else if scan.registrationFailure}
+      <!-- It runs again under a licence FreeSurfer accepts: one it refused is loaded again first. -->
+      {#if scan.licence === 'loaded'}
+        <button type="button" class="data-scan-open" onclick={() => void scan.registerAgain()}>
+          {scanCopy.registerAgain}
+        </button>
+      {/if}
+      <p class="data-scan-note">{registrationReason(scanCopy, scan.registrationFailure)}</p>
     {/if}
   {/if}
 {/snippet}

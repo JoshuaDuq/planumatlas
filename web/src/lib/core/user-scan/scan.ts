@@ -8,7 +8,7 @@ import {
   VOXEL_TO_SURFACE,
   type AtlasRecords,
 } from './anatomy.ts';
-import { ScanError } from './scan-error.ts';
+import { RegistrationError, ScanError, type RegistrationFailure } from './scan-error.ts';
 import { resample, toBytes } from './conform.ts';
 import { scanFiles, type ScanSources } from './files.ts';
 import { isCortex, MINDSNAP_CODES } from './mindsnap.ts';
@@ -157,6 +157,8 @@ export interface BuildListener {
   onOpen: (files: Map<string, ArrayBuffer>) => void;
   /** After the scan opened: its files with the cerebellar lobules, or why it has none. */
   onLobules: (lobules: Map<string, ArrayBuffer> | LobuleRefusal) => void;
+  /** Why the registration failed; the files given to `onOpen` stand. */
+  onRegistrationFailed: (failure: RegistrationFailure) => void;
 }
 
 /** How far through the fitting stage each step ends: fetching and aligning, then a hemisphere each. */
@@ -206,7 +208,7 @@ export async function buildScanFiles(
   scan: NiftiImage,
   labelsFile: ArrayBuffer,
   { atlasRecords, segmentationSeconds, ...companions }: ScanCompanions,
-  { onProgress, onView, onFitFailed, onOpen, onLobules }: BuildListener,
+  { onProgress, onView, onFitFailed, onOpen, onLobules, onRegistrationFailed }: BuildListener,
   fits: boolean,
   licence: string | null,
 ): Promise<Map<string, ArrayBuffer> | null> {
@@ -376,7 +378,11 @@ export async function buildScanFiles(
   onLobules(typeof lobules === 'string' ? lobules : await write(lobules));
   const result = await outcome;
   if ('error' in result) {
-    console.error(result.error);
+    const { error } = result;
+    if (!(error instanceof RegistrationError)) console.error(error);
+    onRegistrationFailed(
+      error instanceof RegistrationError ? error.failure : { cause: 'unexpected' },
+    );
     return null;
   }
   const registered = { ...result.value, seconds: seconds(registering) };

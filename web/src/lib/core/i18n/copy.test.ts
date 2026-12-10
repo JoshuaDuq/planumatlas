@@ -86,6 +86,7 @@ const KINDS: Record<string, string> = {
   'scan.circuitsElsewhere': 'n',
   'scan.checksElsewhere': 'n',
   'scan.dialog.several': 'n',
+  'scan.registration.exit': 'sns',
   'statistics.disagreement': 'a',
   'statistics.qualityNote': 'bb',
   'statistics.qualityAbsentAs': 'as',

@@ -1,4 +1,5 @@
 // One hemisphere's sphere registration, or the check of a licence, off the caller's thread.
+import { RegistrationError, type RegistrationFailure } from '../scan-error.ts';
 import type { Hemisphere } from '../topofit/preprocess.ts';
 import { licenceAccepted, runChain } from './chain.ts';
 
@@ -31,7 +32,7 @@ export type RegisterReply =
       depth: { white: Uint8Array; sulc: Uint8Array };
     }
   | { kind: 'licence'; accepted: boolean }
-  | { kind: 'error'; error: string };
+  | { kind: 'error'; error: string; failure?: RegistrationFailure };
 
 interface WorkerScope {
   onmessage: ((event: MessageEvent<RegisterJob | LicenceJob>) => void) | null;
@@ -63,7 +64,11 @@ scope.onmessage = async ({ data: job }) => {
     ]);
   } catch (error) {
     scope.postMessage(
-      { kind: 'error', error: error instanceof Error ? error.message : String(error) },
+      {
+        kind: 'error',
+        error: error instanceof Error ? error.message : String(error),
+        failure: error instanceof RegistrationError ? error.failure : undefined,
+      },
       [],
     );
   }

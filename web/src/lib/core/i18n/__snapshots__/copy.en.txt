@@ -3625,7 +3625,36 @@
   "atlasesFollow": "Destrieux, HCP-MMP, Julich-Brain and Schaefer follow when the registration ends.",
   "atlasesReady": "Destrieux, HCP-MMP, Julich-Brain and Schaefer are registered.",
   "showAtlases": "Show atlases",
-  "registrationFailed": "The cortex could not be registered. Your scan keeps Desikan-Killiany.",
+  "registrationFailed": [
+   "[\"Alpha\"] → \"The cortex could not be registered. Alpha Your scan keeps Desikan-Killiany.\"",
+   "[\"\"] → \"The cortex could not be registered.  Your scan keeps Desikan-Killiany.\""
+  ],
+  "registrationCancelled": "The registration was cancelled. Your scan keeps Desikan-Killiany.",
+  "registration": {
+   "exit": [
+    "[\"Alpha\",1,\"Alpha\"] → \"Alpha exited with status 1 on the Alpha.\"",
+    "[\"\",2,\"\"] → \" exited with status 2 on the .\"",
+    "[\"Alpha\",183,\"Alpha\"] → \"Alpha exited with status 183 on the Alpha.\"",
+    "[\"\",12345,\"\"] → \" exited with status 12345 on the .\"",
+    "[\"Alpha\",0,\"Alpha\"] → \"Alpha exited with status 0 on the Alpha.\""
+   ],
+   "memory": [
+    "[\"Alpha\",\"\"] → \"The browser ran out of memory for Alpha on the .\"",
+    "[\"\",\"Alpha\"] → \"The browser ran out of memory for  on the Alpha.\""
+   ],
+   "download": [
+    "[\"Alpha\"] → \"Alpha could not be downloaded; check the connection.\"",
+    "[\"\"] → \" could not be downloaded; check the connection.\""
+   ],
+   "licence": "FreeSurfer’s licence check refused the licence. Choose license.txt again in Open your scan.",
+   "worker": [
+    "[\"Alpha\"] → \"The browser stopped the Alpha’s worker.\"",
+    "[\"\"] → \"The browser stopped the ’s worker.\""
+   ],
+   "scanWorker": "The browser stopped the worker processing the scan.",
+   "fit": "The surface fit stopped on this device’s graphics.",
+   "unexpected": "Something unexpected stopped it; the details are in the browser’s console."
+  },
   "registerAgain": "Try again",
   "lobulesFollow": "The CerebNet lobules follow in a few seconds.",
   "lobulesReady": "The CerebNet lobules are ready.",
@@ -3650,7 +3679,6 @@
    "[\"\"] → \"Replaces the scan kept now, .\""
   ],
   "keeping": "Saving…",
-  "keepFailed": "The browser did not save the scan.",
   "remove": "Remove from this browser",
   "keptSize": [
    "[\"Alpha\"] → \"The built anatomy, NaN<NNBSP>MB. The scan file is not kept.\"",
@@ -3714,6 +3742,23 @@
    "archiveFile": [
     "[\"Alpha\"] → \"This archive has no Alpha. Planum writes it into every archive it opens again.\"",
     "[\"\"] → \"This archive has no . Planum writes it into every archive it opens again.\""
+   ],
+   "worker": "The browser stopped the worker processing the scan. Open the scan again, or in another browser.",
+   "keptOld": [
+    "[\"Alpha\"] → \"Alpha, kept in this browser by an earlier Planum, cannot be opened and is removed. Open the scan again, then keep it.\"",
+    "[\"\"] → \", kept in this browser by an earlier Planum, cannot be opened and is removed. Open the scan again, then keep it.\""
+   ],
+   "keptFiles": [
+    "[\"Alpha\"] → \"Alpha, kept in this browser, cannot be opened: the browser has cleared or damaged its files. It is removed. Open the scan again, then keep it.\"",
+    "[\"\"] → \", kept in this browser, cannot be opened: the browser has cleared or damaged its files. It is removed. Open the scan again, then keep it.\""
+   ],
+   "keepFull": [
+    "[\"Alpha\"] → \"Alpha was not kept: this browser’s storage for the site is full.\"",
+    "[\"\"] → \" was not kept: this browser’s storage for the site is full.\""
+   ],
+   "keepFailed": [
+    "[\"Alpha\"] → \"The browser did not save Alpha.\"",
+    "[\"\"] → \"The browser did not save .\""
    ]
   },
   "dialog": {

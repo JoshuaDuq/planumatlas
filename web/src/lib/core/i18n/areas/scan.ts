@@ -23,7 +23,23 @@ export const en = {
   atlasesFollow: 'Destrieux, HCP-MMP, Julich-Brain and Schaefer follow when the registration ends.',
   atlasesReady: 'Destrieux, HCP-MMP, Julich-Brain and Schaefer are registered.',
   showAtlases: 'Show atlases',
-  registrationFailed: 'The cortex could not be registered. Your scan keeps Desikan-Killiany.',
+  registrationFailed: (cause: string) =>
+    `The cortex could not be registered. ${cause} Your scan keeps Desikan-Killiany.`,
+  registrationCancelled: 'The registration was cancelled. Your scan keeps Desikan-Killiany.',
+  // Why, by RegistrationFailure cause (core/user-scan/scan-error.ts).
+  registration: {
+    exit: (tool: string, status: number, side: string) =>
+      `${tool} exited with status ${status} on the ${side}.`,
+    memory: (tool: string, side: string) =>
+      `The browser ran out of memory for ${tool} on the ${side}.`,
+    download: (file: string) => `${file} could not be downloaded; check the connection.`,
+    licence:
+      'FreeSurfer’s licence check refused the licence. Choose license.txt again in Open your scan.',
+    worker: (side: string) => `The browser stopped the ${side}’s worker.`,
+    scanWorker: 'The browser stopped the worker processing the scan.',
+    fit: 'The surface fit stopped on this device’s graphics.',
+    unexpected: 'Something unexpected stopped it; the details are in the browser’s console.',
+  },
   // Under the Atlas list after that: processes the scan's file again for its registration.
   registerAgain: 'Try again',
   // Under the Internal anatomy list while the open scan's cerebellar lobules run, then once they wait.
@@ -54,7 +70,6 @@ export const en = {
   keepNote: 'Saves the built anatomy, not the scan file. The scan then opens after a reload.',
   keepReplaces: (name: string) => `Replaces the scan kept now, ${name}.`,
   keeping: 'Saving…',
-  keepFailed: 'The browser did not save the scan.',
   remove: 'Remove from this browser',
   keptSize: (bytes: number) =>
     `The built anatomy, ${megabytes(bytes, 'MB', 'en')}. The scan file is not kept.`,
@@ -123,6 +138,16 @@ export const en = {
       'This archive holds no surfaces: the cortex was meshed from the labels. Open the T1 scan with WebGPU and a FreeSurfer licence to fit them.',
     archiveFile: (file: string) =>
       `This archive has no ${file}. Planum writes it into every archive it opens again.`,
+    worker:
+      'The browser stopped the worker processing the scan. Open the scan again, or in another browser.',
+    // A scan kept in this browser (state/kept-scan.ts), by the name of its file.
+    keptOld: (name: string) =>
+      `${name}, kept in this browser by an earlier Planum, cannot be opened and is removed. Open the scan again, then keep it.`,
+    keptFiles: (name: string) =>
+      `${name}, kept in this browser, cannot be opened: the browser has cleared or damaged its files. It is removed. Open the scan again, then keep it.`,
+    keepFull: (name: string) =>
+      `${name} was not kept: this browser’s storage for the site is full.`,
+    keepFailed: (name: string) => `The browser did not save ${name}.`,
   },
   // The dialog that opens a scan and shows it being processed (features/scan/ScanDialog.svelte).
   dialog: {
@@ -317,7 +342,23 @@ export const fr: typeof en = {
   atlasesFollow: 'Destrieux, HCP-MMP, Julich-Brain et Schaefer suivent à la fin du recalage.',
   atlasesReady: 'Destrieux, HCP-MMP, Julich-Brain et Schaefer sont recalés.',
   showAtlases: 'Afficher les atlas',
-  registrationFailed: 'Le cortex n’a pas pu être recalé. Votre IRM garde Desikan-Killiany.',
+  registrationFailed: (cause: string) =>
+    `Le cortex n’a pas pu être recalé. ${cause} Votre IRM garde Desikan-Killiany.`,
+  registrationCancelled: 'Le recalage a été annulé. Votre IRM garde Desikan-Killiany.',
+  registration: {
+    exit: (tool: string, status: number, side: string) =>
+      `${tool} s’est terminé avec le code ${status} sur l’${side}.`,
+    memory: (tool: string, side: string) =>
+      `Le navigateur a manqué de mémoire pour ${tool} sur l’${side}.`,
+    download: (file: string) => `${file} n’a pas pu être téléchargé ; vérifiez la connexion.`,
+    licence:
+      'La vérification de licence de FreeSurfer a refusé la licence. Choisissez de nouveau license.txt dans Ouvrir votre IRM.',
+    worker: (side: string) => `Le navigateur a arrêté le processus de l’${side}.`,
+    scanWorker: 'Le navigateur a arrêté le processus qui traitait l’IRM.',
+    fit: 'L’ajustement des surfaces s’est arrêté sur la carte graphique de cet appareil.',
+    unexpected:
+      'Une erreur inattendue l’en a empêché ; le détail figure dans la console du navigateur.',
+  },
   registerAgain: 'Réessayer',
   lobulesFollow: 'Les lobules CerebNet suivent dans quelques secondes.',
   lobulesReady: 'Les lobules CerebNet sont prêts.',
@@ -342,7 +383,6 @@ export const fr: typeof en = {
     'Enregistre l’anatomie construite, pas le fichier de l’IRM. L’IRM s’ouvre ensuite après un rechargement.',
   keepReplaces: (name: string) => `Remplace l’IRM conservée actuellement, ${name}.`,
   keeping: 'Enregistrement…',
-  keepFailed: 'Le navigateur n’a pas enregistré l’IRM.',
   remove: 'Retirer de ce navigateur',
   keptSize: (bytes: number) =>
     `L’anatomie construite, ${megabytes(bytes, 'Mo', 'fr')}. Le fichier de l’IRM n’est pas conservé.`,
@@ -407,6 +447,15 @@ export const fr: typeof en = {
       'Cette archive ne contient pas de surfaces : le cortex a été maillé à partir des étiquettes. Ouvrez l’IRM T1 avec WebGPU et une licence FreeSurfer pour les ajuster.',
     archiveFile: (file: string) =>
       `Cette archive n’a pas de ${file}. Planum l’écrit dans toute archive qu’il rouvre.`,
+    worker:
+      'Le navigateur a arrêté le processus qui traitait l’IRM. Rouvrez l’IRM, ou dans un autre navigateur.',
+    keptOld: (name: string) =>
+      `L’IRM ${name}, conservée dans ce navigateur par une version antérieure de Planum, ne peut pas être ouverte et est retirée. Rouvrez l’IRM, puis conservez-la.`,
+    keptFiles: (name: string) =>
+      `L’IRM ${name}, conservée dans ce navigateur, ne peut pas être ouverte : le navigateur a effacé ou endommagé ses fichiers. Elle est retirée. Rouvrez l’IRM, puis conservez-la.`,
+    keepFull: (name: string) =>
+      `L’IRM ${name} n’a pas été conservée : le stockage de ce navigateur pour le site est plein.`,
+    keepFailed: (name: string) => `Le navigateur n’a pas enregistré l’IRM ${name}.`,
   },
   dialog: {
     title: 'Ouvrir votre IRM',

@@ -10,9 +10,10 @@ import axe from 'axe-core';
 import type { ComponentProps } from 'svelte';
 import { withMedia } from '../../lib/ui/a11y-test-support.ts';
 import { loadLists } from './data-lists.svelte.ts';
-import { ScanError } from '../../lib/core/user-scan/scan-error.ts';
+import { ScanError, type RegistrationFailure } from '../../lib/core/user-scan/scan-error.ts';
+import type { LobuleRefusal } from '../../lib/core/user-scan/cerebnet/lobules.ts';
 import type { ScanProgress } from '../../lib/core/user-scan/scan.ts';
-import type { UserScanState } from '../../lib/state/user-scan.svelte.ts';
+import type { LicenceState, UserScanState } from '../../lib/state/user-scan.svelte.ts';
 import Fixture from './data-bar-test-support.svelte';
 
 type Bar = ComponentProps<typeof Fixture>['bar'];
@@ -64,7 +65,8 @@ function barProps(overrides: Record<string, unknown> = {}) {
       lobulesStaged: false,
       lobulesRefused: null,
       showAtlases() {},
-      registrationFailed: false,
+      registrationFailure: null,
+      licence: 'loaded' as const,
       registerAgain: async () => {},
       ...NOT_KEPT,
     },
@@ -724,7 +726,8 @@ describe('DataBar lists', () => {
       lobulesStaged: false,
       lobulesRefused: null,
       showAtlases() {},
-      registrationFailed: false,
+      registrationFailure: null,
+      licence: 'loaded' as const,
       registerAgain: async () => {},
       ...NOT_KEPT,
       keep: async () => void calls.push('keep'),
@@ -767,10 +770,12 @@ describe('DataBar lists', () => {
     await expect.poll(() => control().textContent.trim()).toBe('Keep in this browser');
     expect(said().textContent.trim()).toBe('Replaces the scan kept now, earlier.mgz.');
     expect(bar().querySelector('[data-field="subject"] [role="alert"]')).toBeNull();
-    scan.keeping = 'failed';
+    // A write the browser refused names the scan not kept; the one kept before stands.
+    scan.keeping = new ScanError('keepFull', { file: 'T1w.nii.gz' });
     await expect
       .poll(() => bar().querySelector('[data-field="subject"] [role="alert"]')?.textContent)
-      .toBe('The browser did not save the scan.');
+      .toBe('T1w.nii.gz was not kept: this browser’s storage for the site is full.');
+    expect(said().textContent.trim()).toBe('Replaces the scan kept now, earlier.mgz.');
 
     // Another subject offers none of it where no scan is kept.
     scan.kept = null;
@@ -789,7 +794,8 @@ describe('DataBar lists', () => {
       lobulesStaged: false,
       lobulesRefused: null,
       showAtlases: () => void shown++,
-      registrationFailed: false,
+      registrationFailure: null,
+      licence: 'loaded' as const,
       registerAgain: async () => {},
       ...NOT_KEPT,
     });
@@ -826,7 +832,8 @@ describe('DataBar lists', () => {
       lobulesStaged: false,
       lobulesRefused: null,
       showAtlases: () => void shown++,
-      registrationFailed: false,
+      registrationFailure: null,
+      licence: 'loaded' as const,
       registerAgain: async () => {},
       ...NOT_KEPT,
     });
@@ -858,7 +865,7 @@ describe('DataBar lists', () => {
     await expect.poll(field).toBeNull();
   });
 
-  test('a scan whose registration failed says so under Atlas and offers to try again', async () => {
+  test('a scan whose registration failed says why under Atlas and offers to try again', async () => {
     const yours = { ...anatomy('your-scan'), display_name: 'Your scan' };
     let tried = 0;
     const scan = $state({
@@ -867,7 +874,8 @@ describe('DataBar lists', () => {
       lobulesStaged: false,
       lobulesRefused: null,
       showAtlases() {},
-      registrationFailed: true,
+      registrationFailure: { cause: 'licence' } as RegistrationFailure | null,
+      licence: 'refused' as LicenceState,
       registerAgain: async () => void tried++,
       ...NOT_KEPT,
     });
@@ -876,17 +884,71 @@ describe('DataBar lists', () => {
     const said = () => bar().querySelector('[data-field="atlas"] .data-scan-note')?.textContent;
     const again = () =>
       bar().querySelector<HTMLButtonElement>('[data-field="atlas"] .data-scan-open');
+    // A licence FreeSurfer refused is loaded again before the registration runs again.
     await expect
       .poll(said)
-      .toBe('The cortex could not be registered. Your scan keeps Desikan-Killiany.');
+      .toBe(
+        'The cortex could not be registered. FreeSurfer’s licence check refused the licence. Choose license.txt again in Open your scan. Your scan keeps Desikan-Killiany.',
+      );
+    expect(again()).toBeNull();
+    scan.licence = 'loaded';
+    scan.registrationFailure = { cause: 'exit', tool: 'mris_sphere', status: 1, side: 'left' };
+    await expect
+      .poll(said)
+      .toBe(
+        'The cortex could not be registered. mris_sphere exited with status 1 on the left hemisphere. Your scan keeps Desikan-Killiany.',
+      );
     expect(again()!.textContent.trim()).toBe('Try again');
     again()!.click();
     expect(tried).toBe(1);
     // The second run is the registration under way, with nothing to try meanwhile.
-    scan.registrationFailed = false;
+    scan.registrationFailure = null;
     scan.state = working({ stage: 'registering', fraction: 0.1 }, 0.4, true);
     await expect.poll(said).toMatch(/follow when the registration ends/);
     expect(again()).toBeNull();
+  });
+
+  test('refused lobules and a failed registration each say their own reason, in either language', async () => {
+    const yours = { ...anatomy('your-scan'), display_name: 'Your scan' };
+    const scan = $state({
+      state: { status: 'idle' } as UserScanState,
+      atlasesStaged: false,
+      lobulesStaged: false,
+      lobulesRefused: 'failed' as LobuleRefusal,
+      showAtlases() {},
+      registrationFailure: {
+        cause: 'memory',
+        tool: 'mris_register',
+        side: 'right',
+      } as RegistrationFailure | null,
+      licence: 'loaded' as LicenceState,
+      registerAgain: async () => {},
+      ...NOT_KEPT,
+    });
+    const props = $state(
+      barProps({
+        anatomies: [...subjects, yours],
+        anatomy: yours,
+        detailLevels: ['learning'],
+        scan,
+      }),
+    );
+    await wide(props);
+    const said = (field: string) =>
+      bar().querySelector(`[data-field="${field}"] .data-scan-note`)?.textContent;
+    await expect
+      .poll(() => [said('detail'), said('atlas')])
+      .toEqual([
+        'No CerebNet lobules: CerebNet stopped on this device’s graphics.',
+        'The cortex could not be registered. The browser ran out of memory for mris_register on the right hemisphere. Your scan keeps Desikan-Killiany.',
+      ]);
+    props.lang = 'fr';
+    await expect
+      .poll(() => [said('detail'), said('atlas')])
+      .toEqual([
+        'Pas de lobules CerebNet : CerebNet s’est arrêté sur la carte graphique de cet appareil.',
+        'Le cortex n’a pas pu être recalé. Le navigateur a manqué de mémoire pour mris_register sur l’hémisphère droit. Votre IRM garde Desikan-Killiany.',
+      ]);
   });
 
   test('a kept scan can be removed from under Subject while another subject is open', async () => {
@@ -897,7 +959,8 @@ describe('DataBar lists', () => {
       lobulesStaged: false,
       lobulesRefused: null,
       showAtlases() {},
-      registrationFailed: false,
+      registrationFailure: null,
+      licence: 'loaded' as const,
       registerAgain: async () => {},
       ...NOT_KEPT,
       kept: {

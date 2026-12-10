@@ -14,8 +14,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   Brainchop’s MindSnap labels 68 Desikan-Killiany regions and 32 subcortical structures in the browser,
   and, where the browser has WebGPU, TopoFit fits the white and pial surfaces. FreeSurfer’s registration
   tools, compiled to WebAssembly, then carry Destrieux, HCP-MMP, Julich-Brain and Schaefer onto those
-  surfaces from `fsaverage`. A registration that fails leaves the scan on Desikan-Killiany, and
-  **Try again** under **Atlas** runs it again. While the scan is
+  surfaces from `fsaverage`. A registration that fails leaves the scan on Desikan-Killiany, says
+  which tool, hemisphere or file stopped it, and **Try again** under **Atlas** runs it again. While the scan is
   processed, a dialog shows its three planes, then the labels and each hemisphere’s surfaces as they
   are made, with each step’s time; it can be closed, and the scan opens when it is ready.
   **Statistics…** lists each structure’s volume, the surface areas and each cortical region’s mean
@@ -57,7 +57,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   MNI152NLin2009cAsym, placed by the SynthMorph registration `recon-all` left in the folder, which
   Planum reads and does not run. The file
   is not uploaded, and links do not carry it. The scan is gone when the page reloads unless
-  **Subject** › **Keep in this browser** saves its built anatomy there. A research method, not for
+  **Subject** › **Keep in this browser** saves its built anatomy there. A kept scan that this Planum
+  cannot open, or whose files the browser cleared, is removed with a notice that names it. A research method, not for
   diagnosis.
 - **Circuits** › **Maps** offers a **Language network**: each point of the cortex coloured by the share of
   804 people whose language areas include it, from the LanA atlas, red at 10% to yellow at 90%. The panel

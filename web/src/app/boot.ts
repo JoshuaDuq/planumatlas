@@ -20,7 +20,7 @@ import type {
 } from '../lib/engine/api.ts';
 import { createEngine as createRealEngine } from '../lib/engine/index.ts';
 import { qualityProfile } from '../lib/engine/render/quality.ts';
-import { keptScan, restoreKeptScan } from '../lib/state/kept-scan.ts';
+import { keptFiles, keptScan } from '../lib/state/kept-scan.ts';
 import { APP } from './application.svelte.ts';
 import type { App } from './application.svelte.ts';
 import { bindAppLifecycle } from './lifecycle.ts';
@@ -139,13 +139,19 @@ export async function startApp(
     // in this browser is listed too, and read back when it is the subject asked for.
     adoptStagedFiles();
     const requested = wanted.anatomy ?? undefined;
-    const local =
-      localAnatomy() ??
-      (requested === SCAN_ANATOMY ? await restoreKeptScan() : keptScan()?.anatomy);
+    const opened = localAnatomy();
+    // Only a note that a scan was kept loads the checks of its files.
+    const kept =
+      opened || !keptScan()
+        ? null
+        : await (await keptFiles()).openKeptScan(requested === SCAN_ANATOMY);
+    const refused = kept instanceof Error ? kept : null;
+    const local = opened ?? (kept instanceof Error ? null : kept);
     const published = local ? { ...index, anatomies: [...index.anatomies, local] } : index;
     const unpublished =
       requested !== undefined && !published.anatomies.some(({ id }) => id === requested);
-    if (unpublished) link.rejected.push('anatomy');
+    // A kept scan refused is said by its own notice, not as a subject the link could not apply.
+    if (unpublished && !refused) link.rejected.push('anatomy');
     // Resolve the requested subject before constructing a scene for it.
     const anatomy = resolveAnatomy(published, unpublished ? undefined : requested);
     if (anatomy !== published.default) {
@@ -174,6 +180,14 @@ export async function startApp(
     const notApplied = await world.links.restore(link, { immediate: true });
     app.session.setLoaded();
     world.links.report(notApplied);
+    if (refused) {
+      const [{ en, fr }, { scanReason }] = await Promise.all([
+        import('../lib/core/i18n/areas/scan.ts'),
+        import('../lib/core/user-scan/scan-error.ts'),
+      ]);
+      const reasons = app.language.current === 'fr' ? fr.reasons : en.reasons;
+      app.session.notify({ kind: 'error', text: scanReason(reasons, refused) });
+    }
     // The stage took focus while it had no canvas (the skip link, a frame's Load): the keys are the canvas's.
     if (document.activeElement === document.getElementById('viewport')) engine.canvas.focus();
     // A frame was asked for the brain alone: a cut it did not open is not fetched ahead.

@@ -3625,7 +3625,36 @@
   "atlasesFollow": "Destrieux, HCP-MMP, Julich-Brain et Schaefer suivent à la fin du recalage.",
   "atlasesReady": "Destrieux, HCP-MMP, Julich-Brain et Schaefer sont recalés.",
   "showAtlases": "Afficher les atlas",
-  "registrationFailed": "Le cortex n’a pas pu être recalé. Votre IRM garde Desikan-Killiany.",
+  "registrationFailed": [
+   "[\"Alpha\"] → \"Le cortex n’a pas pu être recalé. Alpha Votre IRM garde Desikan-Killiany.\"",
+   "[\"\"] → \"Le cortex n’a pas pu être recalé.  Votre IRM garde Desikan-Killiany.\""
+  ],
+  "registrationCancelled": "Le recalage a été annulé. Votre IRM garde Desikan-Killiany.",
+  "registration": {
+   "exit": [
+    "[\"Alpha\",1,\"Alpha\"] → \"Alpha s’est terminé avec le code 1 sur l’Alpha.\"",
+    "[\"\",2,\"\"] → \" s’est terminé avec le code 2 sur l’.\"",
+    "[\"Alpha\",183,\"Alpha\"] → \"Alpha s’est terminé avec le code 183 sur l’Alpha.\"",
+    "[\"\",12345,\"\"] → \" s’est terminé avec le code 12345 sur l’.\"",
+    "[\"Alpha\",0,\"Alpha\"] → \"Alpha s’est terminé avec le code 0 sur l’Alpha.\""
+   ],
+   "memory": [
+    "[\"Alpha\",\"\"] → \"Le navigateur a manqué de mémoire pour Alpha sur l’.\"",
+    "[\"\",\"Alpha\"] → \"Le navigateur a manqué de mémoire pour  sur l’Alpha.\""
+   ],
+   "download": [
+    "[\"Alpha\"] → \"Alpha n’a pas pu être téléchargé<NNBSP>; vérifiez la connexion.\"",
+    "[\"\"] → \" n’a pas pu être téléchargé<NNBSP>; vérifiez la connexion.\""
+   ],
+   "licence": "La vérification de licence de FreeSurfer a refusé la licence. Choisissez de nouveau license.txt dans Ouvrir votre IRM.",
+   "worker": [
+    "[\"Alpha\"] → \"Le navigateur a arrêté le processus de l’Alpha.\"",
+    "[\"\"] → \"Le navigateur a arrêté le processus de l’.\""
+   ],
+   "scanWorker": "Le navigateur a arrêté le processus qui traitait l’IRM.",
+   "fit": "L’ajustement des surfaces s’est arrêté sur la carte graphique de cet appareil.",
+   "unexpected": "Une erreur inattendue l’en a empêché<NNBSP>; le détail figure dans la console du navigateur."
+  },
   "registerAgain": "Réessayer",
   "lobulesFollow": "Les lobules CerebNet suivent dans quelques secondes.",
   "lobulesReady": "Les lobules CerebNet sont prêts.",
@@ -3650,7 +3679,6 @@
    "[\"\"] → \"Remplace l’IRM conservée actuellement, .\""
   ],
   "keeping": "Enregistrement…",
-  "keepFailed": "Le navigateur n’a pas enregistré l’IRM.",
   "remove": "Retirer de ce navigateur",
   "keptSize": [
    "[\"Alpha\"] → \"L’anatomie construite, NaN<NNBSP>Mo. Le fichier de l’IRM n’est pas conservé.\"",
@@ -3714,6 +3742,23 @@
    "archiveFile": [
     "[\"Alpha\"] → \"Cette archive n’a pas de Alpha. Planum l’écrit dans toute archive qu’il rouvre.\"",
     "[\"\"] → \"Cette archive n’a pas de . Planum l’écrit dans toute archive qu’il rouvre.\""
+   ],
+   "worker": "Le navigateur a arrêté le processus qui traitait l’IRM. Rouvrez l’IRM, ou dans un autre navigateur.",
+   "keptOld": [
+    "[\"Alpha\"] → \"L’IRM Alpha, conservée dans ce navigateur par une version antérieure de Planum, ne peut pas être ouverte et est retirée. Rouvrez l’IRM, puis conservez-la.\"",
+    "[\"\"] → \"L’IRM , conservée dans ce navigateur par une version antérieure de Planum, ne peut pas être ouverte et est retirée. Rouvrez l’IRM, puis conservez-la.\""
+   ],
+   "keptFiles": [
+    "[\"Alpha\"] → \"L’IRM Alpha, conservée dans ce navigateur, ne peut pas être ouverte<NNBSP>: le navigateur a effacé ou endommagé ses fichiers. Elle est retirée. Rouvrez l’IRM, puis conservez-la.\"",
+    "[\"\"] → \"L’IRM , conservée dans ce navigateur, ne peut pas être ouverte<NNBSP>: le navigateur a effacé ou endommagé ses fichiers. Elle est retirée. Rouvrez l’IRM, puis conservez-la.\""
+   ],
+   "keepFull": [
+    "[\"Alpha\"] → \"L’IRM Alpha n’a pas été conservée<NNBSP>: le stockage de ce navigateur pour le site est plein.\"",
+    "[\"\"] → \"L’IRM  n’a pas été conservée<NNBSP>: le stockage de ce navigateur pour le site est plein.\""
+   ],
+   "keepFailed": [
+    "[\"Alpha\"] → \"Le navigateur n’a pas enregistré l’IRM Alpha.\"",
+    "[\"\"] → \"Le navigateur n’a pas enregistré l’IRM .\""
    ]
   },
   "dialog": {

@@ -10,6 +10,7 @@ import { validateNeuropsychDomains } from '../lib/core/catalog/neuropsych-domain
 import type { NeuropsychDomains } from '../lib/core/catalog/neuropsych-domains.ts';
 import { loadClinicalCatalog } from '../lib/core/clinical/load.ts';
 import { t } from '../lib/core/i18n/index.ts';
+import { en as scanCopy } from '../lib/core/i18n/areas/scan.ts';
 import { loadCircuitCatalog } from '../lib/core/learning/load.ts';
 import { decodeState } from '../lib/core/state/url-state.ts';
 import { ASSET_BASE } from '../../build/site.ts';
@@ -17,6 +18,8 @@ import type { CreateEngine, EngineOptions } from '../lib/engine/api.ts';
 import { createFakeEngine } from '../lib/engine/fake.ts';
 import type { FakeEngine } from '../lib/engine/fake.ts';
 import type { Manifest } from '../lib/types/index.ts';
+import { SCAN_FORMAT } from '../lib/state/kept-files.ts';
+import { PREF_KEYS } from '../lib/state/prefs.ts';
 import { attachAnnouncer } from '../lib/ui/announcer.svelte.ts';
 import { createApp } from './application.svelte.ts';
 import type { App } from './application.svelte.ts';
@@ -48,6 +51,39 @@ const domains = validateNeuropsychDomains(
 const hiddenRegion = manifest.regions.find((region) => region.kind !== 'non-region')!.id;
 const PICKED = 'destrieux:left:30';
 const assetError = Object.assign(new Error('offline'), { code: 'asset-fetch' });
+const YOUR_SCAN = {
+  id: 'your-scan',
+  display_name: 'Your scan',
+  label: 'Your scan',
+  individual: true,
+};
+
+/**
+ * A scan kept as kept-files.ts keeps one: its files in IndexedDB, its note in local storage. The
+ * page's one scan store outlives each app, and reads the note again as another tab's keeping tells it.
+ */
+async function keepFiles(sizes: Record<string, number>) {
+  const opening = indexedDB.open('planum-kept-scan', 1);
+  opening.onupgradeneeded = () => opening.result.createObjectStore('files');
+  const database = await new Promise<IDBDatabase>((resolve) => {
+    opening.onsuccess = () => resolve(opening.result);
+  });
+  const transaction = database.transaction('files', 'readwrite');
+  for (const [name, size] of Object.entries(sizes)) {
+    transaction.objectStore('files').put(new ArrayBuffer(size), name);
+  }
+  await new Promise((resolve) => (transaction.oncomplete = resolve));
+  database.close();
+  const note = {
+    anatomy: YOUR_SCAN,
+    name: 'kept.mgz',
+    bytes: 6,
+    format: SCAN_FORMAT,
+    files: sizes,
+  };
+  localStorage.setItem(PREF_KEYS.keptScan, JSON.stringify({ ...note, id: 'kept' }));
+  globalThis.dispatchEvent(new StorageEvent('storage', { key: PREF_KEYS.keptScan }));
+}
 
 let apps: App[];
 let engine: FakeEngine;
@@ -262,6 +298,31 @@ describe('the start', () => {
     expect(app.session.state.notice!.text).toBe(
       t('en', 'link').notApplied(t('en', 'link').fields.anatomy),
     );
+  });
+
+  test('a kept scan that cannot be opened is said, removed and not listed; the published brain opens', async () => {
+    const note = { anatomy: YOUR_SCAN, name: 'old.mgz', bytes: 6, id: 'old' };
+    localStorage.setItem(PREF_KEYS.keptScan, JSON.stringify(note));
+    const { app } = await boot('#anatomy=your-scan');
+    expect(createEngine.mock.calls[0]![0].manifestUrl).toMatch(/\/models\/cdmd\/manifest\.json$/);
+    expect(app.session.state.notice!.text).toBe(scanCopy.reasons.keptOld('old.mgz'));
+    expect(localStorage.getItem(PREF_KEYS.keptScan)).toBeNull();
+    expect(app.world!.anatomies.map(({ id }) => id)).toEqual(['cdmd']);
+  });
+
+  test('a kept scan removed, here or in another tab, leaves the Subject list at once', async () => {
+    await keepFiles({ 'manifest.json': 6 });
+    const { app } = await boot();
+    expect(app.world!.anatomies.map(({ id }) => id)).toEqual(['cdmd', 'your-scan']);
+    await app.world!.userScan.forget();
+    expect(app.world!.anatomies.map(({ id }) => id)).toEqual(['cdmd']);
+
+    await keepFiles({ 'manifest.json': 6 });
+    const listed = await boot();
+    expect(listed.app.world!.anatomies.map(({ id }) => id)).toEqual(['cdmd', 'your-scan']);
+    localStorage.removeItem(PREF_KEYS.keptScan);
+    globalThis.dispatchEvent(new StorageEvent('storage', { key: PREF_KEYS.keptScan }));
+    expect(listed.app.world!.anatomies.map(({ id }) => id)).toEqual(['cdmd']);
   });
 
   test('opens the defaults when the link names a layer the anatomy does not publish', async () => {
