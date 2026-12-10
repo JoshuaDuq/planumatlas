@@ -90,4 +90,11 @@ test('the measures give no file of the first view again, and change the manifest
   await expect(statistics).rejects.toBe(reason);
   expect(measuringLocalFiles()).toBe(false);
   expect(() => completeLocalFiles(new Map())).toThrow('No local anatomy is being measured');
+  // Asked for later, a file the measures were to give is refused with their reason; those opened on
+  // stay, and another anatomy served forgets it.
+  await expect(measuredLocalFile(url('statistics.json'))).rejects.toBe(reason);
+  expect(measuredLocalFile(url('a.glb'))).toBeUndefined();
+  expect(measuredLocalFile('https://planum.test/models/cdmd/statistics.json')).toBeUndefined();
+  serveLocalAnatomy(ANATOMY, BASE, new Map([['manifest.json', manifest(['scanner'])]]));
+  expect(measuredLocalFile(url('statistics.json'))).toBeUndefined();
 });

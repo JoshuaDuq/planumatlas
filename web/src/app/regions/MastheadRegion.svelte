@@ -173,11 +173,14 @@
     $state<typeof import('../../features/statistics/StatisticsDialog.svelte').default>();
   let statistics = $state.raw<ScanStatistics | null>(null);
 
-  /** The Subject list's Statistics button, while the reader's scan is the subject. */
+  /**
+   * The Subject list's Statistics button, while the reader's scan is the subject. Rejects with why
+   * the sheet could not open: a folder's failed measures among the reasons, which the list says.
+   */
   function openStatistics(event: MouseEvent) {
     const { anatomy, scan_statistics } = world!.engine.model.manifest;
     statisticsInstant = isKeyboardActivation(event);
-    Promise.all([
+    return Promise.all([
       Statistics ??
         import('../../features/statistics/StatisticsDialog.svelte').then((m) => m.default),
       fetchAsset(`${ASSET_BASE}models/${anatomy.id}/${scan_statistics!.file}`),

@@ -3681,6 +3681,10 @@
   "cancel": "Cancel processing",
   "cancelled": "Processing cancelled.",
   "statistics": "Statistics…",
+  "statisticsFailed": [
+   "[\"Alpha\"] → \"Statistics could not be opened. Alpha\"",
+   "[\"\"] → \"Statistics could not be opened. \""
+  ],
   "note": "Gone when the page reloads. Links do not carry it.",
   "keptNote": "Kept in this browser. Links do not carry it.",
   "keep": "Keep in this browser",

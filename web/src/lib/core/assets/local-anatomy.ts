@@ -25,6 +25,8 @@ let measuring: {
   resolve: () => void;
   reject: (error: unknown) => void;
 } | null = null;
+/** Why the open anatomy's measures failed: a file they were to give is refused with it. */
+let unmeasured: { error: unknown } | null = null;
 
 /**
  * Serve `files` by name under `base` (a directory URL), as the anatomy `anatomy`. Files still to be
@@ -39,6 +41,7 @@ export function serveLocalAnatomy(
   if (measuring) throw new Error('The open local anatomy is still being measured.');
   opened = { anatomy, base: base.href, files };
   staged = null;
+  unmeasured = null;
   if (measured) return;
   let resolve!: () => void;
   let reject!: (error: unknown) => void;
@@ -77,11 +80,12 @@ export function completeLocalFiles(given: ReadonlyMap<string, ArrayBuffer>): voi
   measuring = null;
 }
 
-/** The open anatomy's measures failed: what waits on them is given `error`. */
+/** The open anatomy's measures failed: what waits on them, or asks for them later, gets `error`. */
 export function failLocalFiles(error: unknown): void {
   if (!measuring) throw new Error('No local anatomy is being measured.');
   measuring.reject(error);
   measuring = null;
+  unmeasured = { error };
 }
 
 /** The open local anatomy is still being measured. */
@@ -136,14 +140,17 @@ export function awaitsMeasures(url: string | URL): boolean {
 }
 
 /**
- * A file the open anatomy's measures give, once they have; undefined for any other URL, or where
- * no measures are being made.
+ * A file the open anatomy's measures give, once they have, or their failure where they failed;
+ * undefined for any other URL, or where no measures are being made.
  */
 export function measuredLocalFile(url: string | URL): Promise<ArrayBuffer> | undefined {
+  const name = localName(url);
+  if (unmeasured && name !== undefined && !opened!.files.has(name)) {
+    return Promise.reject(unmeasured.error);
+  }
   if (!awaitsMeasures(url)) return undefined;
-  const name = localName(url)!;
   return measuring!.done.then(() => {
-    const bytes = opened?.files.get(name);
+    const bytes = opened?.files.get(name!);
     if (!bytes) throw new Error(`${name} is not a file of the local anatomy`);
     return bytes;
   });

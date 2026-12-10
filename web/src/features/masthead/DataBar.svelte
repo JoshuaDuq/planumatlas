@@ -93,8 +93,8 @@
     >;
     /** Open the dialog that takes a scan and shows it being processed. */
     onScan: (event: MouseEvent) => void;
-    /** Open the Statistics sheet of the reader's scan, the subject open. */
-    onStatistics: (event: MouseEvent) => void;
+    /** Open the Statistics sheet of the reader's scan, the subject open; rejects with why not. */
+    onStatistics: (event: MouseEvent) => Promise<void>;
     /** The reader's scan is the subject and its registration went past the test scans' checks. */
     scanOutsideTested: boolean;
     /** How the cortex of the reader's scan was made, or that it was read back from an archive. */

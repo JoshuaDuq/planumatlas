@@ -1,7 +1,7 @@
 // The data bar against the APG Disclosure table and the legacy header.js cases
 // (chrome.contract.test.js:167-200, 249-273, header.test.js), as behaviour in a real browser.
 import { tick } from 'svelte';
-import { afterEach, beforeAll, beforeEach, describe, expect, test } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
 import { cdp, page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
@@ -690,6 +690,36 @@ describe('DataBar lists', () => {
       .toBe(
         'The cortex registration is outside the test scans’ range. Agreement on your scan may be lower.',
       );
+  });
+
+  test('while the reader’s scan is the subject, Statistics… says why its sheet could not open', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const yours = { ...anatomy('your-scan'), display_name: 'Your scan' };
+    const props = $state(barProps({ anatomy: yours, anatomies: [...subjects, yours] }));
+    // A folder whose measures failed: the sheet's file is refused with their reason.
+    let opens: () => Promise<void> = () => Promise.reject(new ScanError('worker'));
+    await wide(props, { statistics: () => opens() });
+    const said = () => bar().querySelector('.data-scan-error')?.textContent?.trim() ?? null;
+    el(page.getByRole('button', { name: 'Statistics…' })).click();
+    await expect
+      .poll(said)
+      .toBe(
+        'Statistics could not be opened. The browser stopped the worker processing the scan. Open the scan again, or in another browser.',
+      );
+    expect(error).toHaveBeenCalledWith(expect.any(ScanError));
+    props.lang = 'fr';
+    await expect.element(page.getByRole('button', { name: 'Statistiques…' })).toBeVisible();
+    el(page.getByRole('button', { name: 'Statistiques…' })).click();
+    await expect
+      .poll(said)
+      .toBe(
+        'Les statistiques n’ont pas pu être ouvertes. Le navigateur a arrêté le processus qui traitait l’IRM. Rouvrez l’IRM, ou dans un autre navigateur.',
+      );
+    // Asked for again, the sheet opens and the reason goes.
+    opens = async () => {};
+    el(page.getByRole('button', { name: 'Statistiques…' })).click();
+    await expect.poll(said).toBeNull();
+    error.mockRestore();
   });
 
   test('while the reader’s scan is the subject, a cortex meshed from the labels is said in its note', async () => {

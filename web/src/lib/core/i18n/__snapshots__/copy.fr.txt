@@ -3681,6 +3681,10 @@
   "cancel": "Annuler le traitement",
   "cancelled": "Traitement annulé.",
   "statistics": "Statistiques…",
+  "statisticsFailed": [
+   "[\"Alpha\"] → \"Les statistiques n’ont pas pu être ouvertes. Alpha\"",
+   "[\"\"] → \"Les statistiques n’ont pas pu être ouvertes. \""
+  ],
   "note": "Disparaît au rechargement de la page. Les liens ne la portent pas.",
   "keptNote": "Conservée dans ce navigateur. Les liens ne la portent pas.",
   "keep": "Conserver dans ce navigateur",

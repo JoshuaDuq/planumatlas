@@ -121,7 +121,8 @@
     /** Open the dialog that takes a scan and shows it being processed. */
     onScan: (event: MouseEvent) => void;
     /** Open the Statistics sheet of the reader's scan, the subject open. */
-    onStatistics: (event: MouseEvent) => void;
+    /** Opens the Statistics sheet; rejects with why it could not. */
+    onStatistics: (event: MouseEvent) => Promise<void>;
     /** The reader's scan is the subject and its registration went past the test scans' checks. */
     scanOutsideTested: boolean;
     /** How the cortex of the reader's scan was made, or that it was read back from an archive. */
@@ -278,6 +279,8 @@
   const scanNoteId = `scan-note-${uid}`;
   const scanStatusId = `scan-status-${uid}`;
   const scanKeepId = `scan-keep-${uid}`;
+  /** Why the Statistics sheet last failed to open, until it is asked for again. */
+  let statisticsFailure = $state.raw<{ error: unknown } | null>(null);
   /** Why the scan failed: segmentation's own reasons, or the file's as the overlay words them. */
   const scanReason = (error: unknown) =>
     error instanceof ScanError
@@ -298,9 +301,24 @@
   {@const state = scan.state}
   {@const busy = state.status === 'working'}
   {#if anatomy.id === SCAN_ANATOMY}
-    <button type="button" class="data-scan-open" onclick={onStatistics}>
+    <button
+      type="button"
+      class="data-scan-open"
+      onclick={(event) => {
+        statisticsFailure = null;
+        onStatistics(event).catch((error: unknown) => {
+          console.error(error);
+          statisticsFailure = { error };
+        });
+      }}
+    >
       {scanCopy.statistics}
     </button>
+    {#if statisticsFailure}
+      <p class="data-scan-error" role="alert">
+        {scanCopy.statisticsFailed(scanReason(statisticsFailure.error))}
+      </p>
+    {/if}
     <!-- The built anatomy is kept across reloads only at the reader's word, and removed the same way. -->
     {@const saving = scan.keeping === 'saving'}
     <button

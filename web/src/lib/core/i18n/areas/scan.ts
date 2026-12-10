@@ -64,6 +64,8 @@ export const en = {
   cancelled: 'Processing cancelled.',
   // Opens the Statistics sheet while the scan is the subject.
   statistics: 'Statistics…',
+  // Under it, when the sheet could not be opened: why, as a scan's failure is said.
+  statisticsFailed: (reason: string) => `Statistics could not be opened. ${reason}`,
   // The Subject list's note under the scan once it is open.
   note: 'Gone when the page reloads. Links do not carry it.',
   // The same note once the scan is kept.
@@ -392,6 +394,7 @@ export const fr: typeof en = {
   cancel: 'Annuler le traitement',
   cancelled: 'Traitement annulé.',
   statistics: 'Statistiques…',
+  statisticsFailed: (reason: string) => `Les statistiques n’ont pas pu être ouvertes. ${reason}`,
   note: 'Disparaît au rechargement de la page. Les liens ne la portent pas.',
   keptNote: 'Conservée dans ce navigateur. Les liens ne la portent pas.',
   keep: 'Conserver dans ce navigateur',

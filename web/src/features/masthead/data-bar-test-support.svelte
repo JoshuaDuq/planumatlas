@@ -28,6 +28,7 @@
     onCommand,
     panels = [],
     dialogs = false,
+    statistics = async () => {},
   }: {
     bar: Bar;
     calls?: string[];
@@ -36,6 +37,8 @@
     panels?: [number | null, boolean][];
     /** The scan dialog and the Statistics sheet close the lists as they open, as the masthead region has them. */
     dialogs?: boolean;
+    /** How the Statistics sheet opens: at once, or with why it could not. */
+    statistics?: () => Promise<void>;
   } = $props();
   let dataBar = $state<DataBar>();
   const dialog = (name: string) => {
@@ -102,7 +105,10 @@
       onBorders={(atlas) => command(`borders:${atlas}`)}
       onPanel={(right, immediate) => panels.push([right, immediate])}
       onScan={() => dialog('scan')}
-      onStatistics={() => dialog('statistics')}
+      onStatistics={() => {
+        dialog('statistics');
+        return statistics();
+      }}
     />
   {/snippet}
 </Masthead>
