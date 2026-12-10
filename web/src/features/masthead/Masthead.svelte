@@ -387,6 +387,10 @@
       background: var(--surface-base);
       z-index: 40;
     }
+    /* An open header panel can extend over the footer when the reader enlarges the text. */
+    #masthead:has(:global([aria-expanded='true'])) {
+      z-index: 41;
+    }
     .identity {
       grid-column: 1;
       grid-row: 1;
