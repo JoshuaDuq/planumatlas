@@ -14,6 +14,7 @@
   import { PHONE_QUERY } from '../../lib/types/index.ts';
   import type { Language } from '../../lib/types/index.ts';
   import { createCopier } from '../../lib/ui/clipboard.svelte.ts';
+  import { FOCUS_TARGETS, registerFocusTarget } from '../../lib/ui/focus.ts';
   import IconButton, { iconGraphic } from '../../lib/ui/IconButton.svelte';
   import { OWN_KEYS_ATTRIBUTE } from '../../lib/core/keyboard.ts';
   import { SOURCE_HREF } from '../../lib/core/methods.ts';
@@ -95,6 +96,7 @@
   export function settingsButton(): HTMLElement | null {
     return menu.button();
   }
+  $effect(() => registerFocusTarget(FOCUS_TARGETS.settings, settingsButton));
 
   // Asked once, as legacy does (header.js:192).
   const fullscreenAvailable = document.fullscreenEnabled;

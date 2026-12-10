@@ -3,9 +3,11 @@
   the status bar and offer the same form from the ⋯ menu as a dialog (FeedbackDialog).
 -->
 <script lang="ts">
+  import { tick } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
   import { t } from '../../lib/core/i18n/index.ts';
   import { PHONE_QUERY } from '../../lib/types/index.ts';
+  import { FOCUS_TARGETS, rescueFocus } from '../../lib/ui/focus.ts';
   import type { Language } from '../../lib/types/index.ts';
   import Popover from '../../lib/ui/Popover.svelte';
   import FeedbackForm, { getFeedbackDraft } from './FeedbackForm.svelte';
@@ -18,8 +20,10 @@
 
   $effect(() => {
     if (!open) return;
-    if (phone.current) open = false;
-    else draft.reopen();
+    if (phone.current) {
+      open = false;
+      void tick().then(() => rescueFocus(FOCUS_TARGETS.settings, { preventScroll: true }));
+    } else draft.reopen();
   });
 </script>
 

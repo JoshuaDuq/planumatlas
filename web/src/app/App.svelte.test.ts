@@ -85,7 +85,9 @@ describe('landmarks', () => {
       await expect
         .poll(() => target.querySelector('footer [aria-expanded]')?.getAttribute('aria-expanded'))
         .toBe('false');
-      await page.getByRole('button', { name: 'More settings' }).click();
+      const settings = page.getByRole('button', { name: 'More settings' });
+      await expect.element(settings).toHaveFocus();
+      await userEvent.keyboard('{Enter}');
       await feedback.click();
       await expect.element(message).toHaveValue('Draft from the footer');
       await message.fill('Edited on the phone');
