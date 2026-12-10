@@ -57,6 +57,10 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - The brain appears a few tenths of a second sooner on a first visit: its lighting is prepared while
   the cortex downloads. Turning the brain or pointing at it while a region is outlined, choosing a
   region, typing in a search field and switching tabs each do less work.
+- The brain is ready sooner on a first visit: the internal anatomy's and the lighting's shaders compile
+  while the cortex loads. The first cut is prepared in the background in short steps, without long
+  pauses. Turning the brain, opening **Tracts**, placing the first lesion and moving a cut with a lesion
+  shown each do less work.
 - The page carries its full description as plain HTML, with links to the methods page of each layer
   and kind of evidence, for crawlers that run no script. The app removes it on load. Methods page
   titles end with "Planum brain atlas". Each deploy submits to IndexNow the pages changed since the
@@ -134,6 +138,12 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Fixed
 
+- The README and the methods pages match the published validation files again. Drifted counts are
+  corrected, among them the registration landing's 508 structures and NextBrain's 482 cut labels.
+  SynthMorph and the colour-vision model of Machado et al. (2009) are cited in full. HCP1065's
+  streamline atlas, the arousal atlas and the cerebellar atlas's fusion space are described as their
+  sources describe them. Values that no published file records are marked as such. The figures are
+  rendered again.
 - A control's spoken name now holds the words it shows, so voice control finds it by what is on screen
   (WCAG 2.5.3, Label in Name). This covers:
   - a side key's and an eye's **L**, **R** or **Mid** in the Anatomy list and in Tracts
