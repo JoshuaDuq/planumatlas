@@ -209,6 +209,51 @@ test.each(['destrieux', 'hcp-mmp'])(
   120_000,
 );
 
+test('built ahead at low priority, the ribbon’s solids are the same ones, with turns given to the page between them', async () => {
+  const meshes = await envelopes;
+  vi.spyOn(assetCache, 'fetchAsset').mockImplementation(async (url) =>
+    bytes(String(url).split('/').pop()!),
+  );
+  const turns = vi.spyOn(globalThis, 'setTimeout');
+  const waited = await loadRibbonSources(manifest, 'http://x/', 'destrieux', meshes);
+  assert.equal(turns.mock.calls.length, 0, 'a cut that waits is built in one go');
+
+  // A clock on which every piece of the work outlasts a slice: a turn follows each.
+  let clock = 0;
+  vi.spyOn(performance, 'now').mockImplementation(() => (clock += 20));
+  const ahead = await loadRibbonSources(manifest, 'http://x/', 'destrieux', meshes, 'low');
+  // After each hemisphere's two surfaces and each solid.
+  assert.equal(turns.mock.calls.length, 4 + ahead.length);
+  // A clock that never reaches a slice asks for none.
+  vi.spyOn(performance, 'now').mockReturnValue(0);
+  turns.mockClear();
+  const quick = await loadRibbonSources(manifest, 'http://x/', 'destrieux', meshes, 'low');
+  assert.equal(turns.mock.calls.length, 0);
+
+  const bytesOf = ({ buffer, byteOffset, byteLength }: ArrayBufferView) =>
+    Buffer.from(buffer, byteOffset, byteLength);
+  for (const built of [ahead, quick]) {
+    assert.equal(built.length, waited.length);
+    for (const [at, source] of built.entries()) {
+      const twin = waited[at]!;
+      assert.deepEqual(source.userData, twin.userData);
+      const [index, twinIndex] = [
+        source.geometry.getIndex()!.array,
+        twin.geometry.getIndex()!.array,
+      ];
+      assert.equal(index.constructor, twinIndex.constructor);
+      assert.ok(bytesOf(index).equals(bytesOf(twinIndex)), `solid ${at}: triangles`);
+      assert.ok(
+        bytesOf(source.geometry.getAttribute('position').array).equals(
+          bytesOf(twin.geometry.getAttribute('position').array),
+        ),
+        `solid ${at}: vertices`,
+      );
+      assert.ok(source.geometry.boundingBox!.equals(twin.geometry.boundingBox!));
+    }
+  }
+}, 120_000);
+
 test('TISSUE-12 an atlas without ribbon labels gets no parcel solids, and a missing envelope is named', async () => {
   const meshes = await envelopes;
   assert.deepEqual(await loadRibbonSources(manifest, 'http://x/', 'nextbrain', meshes), []);
