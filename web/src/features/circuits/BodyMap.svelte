@@ -123,6 +123,12 @@
     .body-map :global(.parts) {
       margin-top: var(--space-4);
     }
+    @container body-map (max-width: 15rem) {
+      .body-map :global(.parts) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
     .areas {
       margin-top: var(--space-4);
       border-collapse: collapse;
