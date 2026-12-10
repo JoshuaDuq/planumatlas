@@ -12,7 +12,7 @@
     <span style:width="{Math.min(1, Math.max(0, props.share)) * 100}%"></span>
   </span>
 {:else}
-  <span class="network-swatch" aria-hidden="true" style:background={props.colour}></span>
+  <span class="network-swatch" aria-hidden="true" style:--swatch-fill={props.colour}></span>
 {/if}
 
 <style>
@@ -24,6 +24,7 @@
       height: 10px;
       margin-top: 5px;
       border-radius: var(--radius-mark);
+      background: var(--swatch-fill);
     }
     .network-bar {
       display: block;
