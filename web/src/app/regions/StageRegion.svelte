@@ -880,7 +880,7 @@
       top: calc(var(--vis-top) + var(--exit-top) + var(--control-height) + var(--space-2));
       max-height: calc(
         100% - var(--vis-top) - var(--vis-bottom) - 2 * var(--stage-gutter) - var(--dock-height) -
-          var(--exit-top) - var(--control-height) - var(--space-2)
+          var(--exit-top) - var(--control-height) - var(--space-2) - var(--key-scale-room, 0px)
       );
     }
     /* A raised phone sheet leaves the picture a strip: the tools and markings would collide in it (stage.css:720-721). */

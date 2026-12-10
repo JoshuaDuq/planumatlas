@@ -408,7 +408,8 @@
       gap: var(--space-2);
       max-width: calc(100% - var(--vis-left) - var(--vis-right) - 2 * var(--stage-gutter));
       max-height: calc(
-        100% - var(--vis-top) - var(--vis-bottom) - 3 * var(--stage-gutter) - var(--dock-height)
+        100% - var(--vis-top) - var(--vis-bottom) - 3 * var(--stage-gutter) - var(--dock-height) -
+          var(--key-scale-room, 0px)
       );
     }
     /* One flat plate. Bounded in pixels, so a note runs in a few full lines. */

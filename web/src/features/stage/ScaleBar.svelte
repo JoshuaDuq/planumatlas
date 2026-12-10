@@ -103,15 +103,27 @@
         drop-shadow(0 0 1px var(--overlay-halo-core));
     }
     /* When the dock and the bar cannot share the bottom line, the bar sits above the dock. */
-    :global(#viewport:is([data-chrome='tight'], [data-chrome='stacked'])) .scale-bar {
-      bottom: calc(var(--vis-bottom) + var(--stage-gutter) + var(--dock-height) + var(--space-2));
-      right: calc(var(--vis-right) + var(--space-3));
+    :global(#viewport[data-chrome='tight']) {
+      --scale-dock-gap: var(--space-2);
     }
     /* Too wide to sit beside the bottom letter: one line higher. */
-    :global(#viewport[data-chrome='stacked']) .scale-bar {
+    :global(#viewport[data-chrome='stacked']) {
+      --scale-dock-gap: calc(2 * var(--space-2) + 16px);
+    }
+    :global(#viewport:is([data-chrome='tight'], [data-chrome='stacked'])) .scale-bar {
       bottom: calc(
-        var(--vis-bottom) + var(--stage-gutter) + var(--dock-height) + 2 * var(--space-2) + 16px
+        var(--vis-bottom) + var(--stage-gutter) + var(--dock-height) + var(--scale-dock-gap)
       );
+      right: calc(var(--vis-right) + var(--space-3));
+    }
+    /* The right-hand legend scrolls before it reaches this raised scale. */
+    @media (min-width: 801px) and (min-height: 481px),
+      (min-width: 801px) and (orientation: portrait) {
+      :global(
+        #viewport:is([data-chrome='tight'], [data-chrome='stacked']):has(#scale-bar:not([hidden]))
+      ) {
+        --key-scale-room: calc(var(--scale-dock-gap) + var(--lh-caption));
+      }
     }
     /*
      * Above the dock the bar stands where an open popover's plate opens, and a rule cut short by the plate
