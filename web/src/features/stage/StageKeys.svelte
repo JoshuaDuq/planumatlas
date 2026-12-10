@@ -621,12 +621,12 @@
       .stage-key-toggle {
         min-height: 44px;
       }
-      /* The direction key has three read-only rows. Let its wrapped title scroll with them. */
-      .stage-key[data-name='direction'] {
+      /* Wrapped direction and deficit titles share the scrolling space with their rows. */
+      .stage-key:is([data-name='direction'], [data-map='deficit']) {
         overflow-y: auto;
         overscroll-behavior: contain;
       }
-      .stage-key[data-name='direction'] > div {
+      .stage-key:is([data-name='direction'], [data-map='deficit']) > div {
         flex-shrink: 0;
       }
       .stage-key:not([data-name='direction']) .stage-key-list {
