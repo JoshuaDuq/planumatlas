@@ -294,8 +294,7 @@
   $effect(() => drawPlanes(mpr.previewPlane));
 
   // Each plane's outlines are drawn over its picture at the device's own pixels, so a line stays one
-  // CSS pixel wide and on the mesh at any panel size. A plane is cut again only when it moves, and a
-  // dragged plane only once the drag pauses or ends, so that the drag keeps its frame time.
+  // CSS pixel wide and on the mesh at any panel size. A plane is cut again only when it moves.
   let outlineCanvases = $state<Partial<Record<MprPlane, HTMLCanvasElement>>>({});
   let outlineSizes = $state<Partial<Record<MprPlane, number>>>({});
   let inks: OutlineInks | null = null;
@@ -334,13 +333,7 @@
       const size = outlineSizes[plane];
       if (!canvas || !size) continue;
       const frame = frames[plane];
-      const shown = Boolean(
-        outline &&
-        outlinesShown &&
-        reading &&
-        visible.includes(plane) &&
-        mpr.previewPlane !== plane,
-      );
+      const shown = Boolean(outline && outlinesShown && reading && visible.includes(plane));
       const key = shown ? JSON.stringify([frame.center, frame.u, frame.v, size]) : '';
       const last = outlined.get(plane);
       if (last?.canvas === canvas && last.key === key) continue;

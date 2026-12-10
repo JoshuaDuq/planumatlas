@@ -13,7 +13,7 @@ import { createEngineSync } from '../../lib/state/engine-sync.svelte.ts';
 import type { Language, Manifest } from '../../lib/types/index.ts';
 import { expectAxeClean, withMedia } from '../../lib/ui/a11y-test-support.ts';
 import { createMprDialog } from './mpr-dialog.svelte.ts';
-import { VIRIDIS, pointOnPlane } from './mpr-draw.ts';
+import { VIRIDIS, drawOutlines, pointOnPlane } from './mpr-draw.ts';
 import type { MprDialogController } from './mpr-dialog.svelte.ts';
 import Fixture from './mpr-test-support.svelte';
 
@@ -988,7 +988,10 @@ describe('SECT-48 hiding the crosshair', () => {
 describe('surface outlines', () => {
   const outlines = () => page.getByRole('switch', { name: 'Surface outlines' });
   const overlay = (plane: string) => section(plane).querySelector<HTMLCanvasElement>('.outlines')!;
-  /** Pixels the plane's outline canvas has drawn on. */
+  /**
+   * Pixels the plane's outline canvas has drawn on. Chromium draws a canvas read back on the CPU, so
+   * no test that times frames reads one.
+   */
   const inked = (plane: string) => {
     const target = overlay(plane);
     const { data } = target.getContext('2d')!.getImageData(0, 0, target.width, target.height);
@@ -1090,26 +1093,52 @@ describe('surface outlines', () => {
     ]);
   });
 
-  test('a drag leaves its plane without them, and draws them again once it pauses for SETTLE_MS', async () => {
+  test('a drag draws them on its plane at each step, at the slice the step shows', async () => {
     scan('fitted');
     await opened();
     await expect.poll(() => inked('axial')).toBeGreaterThan(0);
-    const sagittal = inked('sagittal');
+    const cut = await engine.sections.loadOutlines();
+    const points = new Map<HTMLCanvasElement, number[]>();
+    for (const name of ['moveTo', 'lineTo'] as const) {
+      const original = CanvasRenderingContext2D.prototype[name];
+      vi.spyOn(CanvasRenderingContext2D.prototype, name).mockImplementation(function (
+        this: CanvasRenderingContext2D,
+        x: number,
+        y: number,
+      ) {
+        if (!points.has(this.canvas)) points.set(this.canvas, []);
+        points.get(this.canvas)!.push(x, y);
+        original.call(this, x, y);
+      });
+    }
+    const target = overlay('axial');
+    /** The points drawOutlines draws for the axial plane where the crosshair now puts it. */
+    const expected = () => {
+      const scratch = document.createElement('canvas');
+      drawOutlines(scratch.getContext('2d')!, cut(engine.sections.mprFrame('axial')), {
+        size: target.width,
+        fieldOfView: 256,
+        inks: { white: '#fff', pial: '#000' },
+        width: 1,
+      });
+      return points.get(scratch);
+    };
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const position = sliderElement('Axial position');
+    let previous: number[] | undefined = [];
     for (const value of [5, 20]) {
+      points.set(target, []);
       position.value = String(value);
       position.dispatchEvent(new Event('input', { bubbles: true }));
       await frame();
-      expect(inked('axial')).toBe(0);
+      expect(mpr.previewPlane).toBe('axial');
+      expect(engine.sections.mprFrame('axial').center[2]).toBe(value);
+      const drawn = points.get(target);
+      expect(drawn!.length).toBeGreaterThan(0);
+      expect(drawn).toEqual(expected());
+      expect(drawn).not.toEqual(previous);
+      previous = drawn;
     }
-    expect(inked('sagittal')).toBe(sagittal);
-    vi.advanceTimersByTime(SETTLE_MS - 1);
-    await frame();
-    expect(inked('axial')).toBe(0);
-    vi.advanceTimersByTime(1);
-    await frame();
-    expect(inked('axial')).toBeGreaterThan(0);
   });
 
   test('a saved PNG carries them while they are shown', async () => {
