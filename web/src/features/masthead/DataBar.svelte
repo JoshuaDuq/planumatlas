@@ -150,7 +150,7 @@
   const paintLabel = $derived(
     painted ? display.paints[painted as keyof typeof display.paints] : '',
   );
-  // A value as its list names it, then how far a choice has loaded or the tab that set an atlas.
+  // A value as its list names it, including the progress of an outstanding choice.
   const selectedText = (field: Field): string => {
     const value = shown(field);
     const name =
@@ -159,13 +159,13 @@
         : field === 'colour'
           ? display.surfaceColors[value as SurfaceColor]
           : atlasSwitchLabel(value, lang);
-    const extra = chosen[field]
-      ? loadingText(lang, progress)
-      : field === 'atlas' && borrowed
-        ? copy.borrowedBy[borrowed.by]
-        : null;
+    const extra = chosen[field] ? loadingText(lang, progress) : null;
     return [name, extra].filter(Boolean).join(' · ');
   };
+  const atlasValue = $derived(selectedText('atlas'));
+  const atlasSource = $derived(
+    borrowed && !chosen.atlas ? ` · ${copy.borrowedBy[borrowed.by]}` : '',
+  );
 
   const captions = $derived<Record<SummaryPart, string>>({
     atlas: copy.atlas,
@@ -182,7 +182,7 @@
   const summary = $derived(
     dataSummary({
       subject: subjectKind,
-      atlas: selectedText('atlas'),
+      atlas: atlasValue + atlasSource,
       colour: selectedText('colour'),
       detail: offersDetail ? selectedText('detail') : null,
       reference: reference?.label,
@@ -259,6 +259,8 @@
       else summaryNode.removeAttribute('data-short');
       if (!atlas || atlas.clientWidth >= atlas.scrollWidth) return;
     }
+    // The chooser still names the tab that set the atlas when only the atlas name fits here.
+    if (atlasSource) summaryNode.dataset.short += ' atlas-source';
   }
 
   // A new summary or language changes the width; so do the window, the font and the room.
@@ -426,7 +428,13 @@
       {#each summary as { part, text } (part)}
         <span class="data-summary-part" data-part={part}>
           <span class="data-summary-caption">{captions[part]}</span>
-          <span class="data-summary-value">{text}</span>
+          <span class="data-summary-value">
+            {#if part === 'atlas' && atlasSource}
+              {atlasValue}<span class="atlas-source">{atlasSource}</span>
+            {:else}
+              {text}
+            {/if}
+          </span>
         </span>{' '}
       {/each}
     </span>
@@ -601,7 +609,8 @@
     .data-summary:global([data-short~='detail'] [data-part='detail']),
     .data-summary:global([data-short~='colour'] [data-part='colour']),
     .data-summary:global([data-short~='subject'] [data-part='subject']),
-    .data-summary:global([data-short~='atlas-caption'] [data-part='atlas'] .data-summary-caption) {
+    .data-summary:global([data-short~='atlas-caption'] [data-part='atlas'] .data-summary-caption),
+    .data-summary:global([data-short~='atlas-source']) .atlas-source {
       display: none;
     }
 

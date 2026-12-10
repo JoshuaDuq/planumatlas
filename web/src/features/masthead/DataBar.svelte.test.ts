@@ -823,6 +823,17 @@ describe('DataBar summary and popover', () => {
     );
   });
 
+  test('a borrowed atlas keeps its full name when its source tab no longer fits', async () => {
+    await phone(barProps({ atlas: 'destrieux', borrowed: { own: 'hcp-mmp', by: 'deficits' } }));
+    const value = bar().querySelector<HTMLElement>('[data-part=atlas] .data-summary-value')!;
+    bar().style.maxWidth = '120px';
+    await expect.poll(() => value.innerText).toBe('Destrieux');
+    expect(value.scrollWidth).toBeLessThanOrEqual(value.clientWidth);
+    expect(el(summary()).getAttribute('aria-label')).toContain('Destrieux · via Deficits');
+    bar().style.maxWidth = '';
+    await expect.poll(() => value.innerText).toBe('Destrieux · via Deficits');
+  });
+
   test('landscape places Atlas and Colour side by side only while both columns fit', async () => {
     await page.viewport(844, 390);
     await render(Fixture, { bar: barProps() });
