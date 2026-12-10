@@ -3,24 +3,41 @@ import { gunzipSync } from 'node:zlib';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readManifest } from '../../engine/model/test-support.ts';
 import { createField } from '../coordinates/field.ts';
-import { GRID, VOXEL_TO_SURFACE } from './anatomy.ts';
-import { colourTable, writeAnnotation, writeVertexValues } from './annotation.ts';
+import { GRID, shadedAnatomy, VOXEL_TO_SURFACE } from './anatomy.ts';
+import { annotationName, colourTable, writeAnnotation, writeVertexValues } from './annotation.ts';
 import { readAnnotation } from './annotation-test-support.ts';
-import { EXPORT_STATISTICS, scanExport } from './export.ts';
-import { companions, glbField, icosphere, readJson, syntheticScan } from './files-test-support.ts';
+import {
+  EXPORT_README,
+  EXPORT_STATISTICS,
+  EXPORT_SUBJECT_LABELS,
+  EXPORT_T1,
+  scanExport,
+} from './export.ts';
+import { scanFiles } from './files.ts';
+import {
+  companions,
+  glbField,
+  GRID_TO_SCANNER,
+  icosphere,
+  readJson,
+  syntheticScan,
+} from './files-test-support.ts';
 import { FSAVERAGE_ATLASES, readLayers, type Fsaverage } from './fsaverage/read.ts';
 import { readGlb } from './glb.ts';
+import { occlusionOf } from './occlusion.ts';
 import { stubOcclusionWorkers } from './occlusion-test-support.ts';
-import { writeSurface } from './register/surface-file.ts';
+import { PROVENANCE_FILE } from './provenance.ts';
+import { readSurface, writeSurface } from './register/surface-file.ts';
 import { createCoordinateSpaces, UNSTATED } from '../coordinates/spaces.ts';
 import { gzipped, warpBytes } from './mni-test-support.ts';
 import { WARP_FILE } from './mni.ts';
-import type { ScanCompanions } from './scan.ts';
+import { surfaceAreas, whiteToCortex, type ScanCompanions } from './scan.ts';
 import { ScanError } from './scan-error.ts';
 import {
   vertexLabelsFile,
   VERTEX_SULC_FILE,
   VERTEX_THICKNESS_FILE,
+  statisticsCsv,
   type ScanStatistics,
 } from './statistics.ts';
 import {
@@ -30,11 +47,14 @@ import {
   subjectBuffers,
   subjectCodes,
   subjectFolder,
+  unpacked,
   type SubjectBuffers,
 } from './subject.ts';
 import type { Hemisphere } from './topofit/preprocess.ts';
-import { cortexVolume, vertexGrayVolume } from './volumes.ts';
+import type { HemisphereSurfaces } from './topofit/surfaces.ts';
+import { cortexVolume, scanVolumes, vertexGrayVolume } from './volumes.ts';
 import type { ScanViewUpdate } from './view.ts';
+import { zip } from './zip.ts';
 import { readZip } from './zip-test-support.ts';
 import type {
   BodyMap,
@@ -56,6 +76,91 @@ function placed(path: string, bytes: BlobPart = ''): File {
   const file = new File([bytes], path.slice(path.lastIndexOf('/') + 1));
   Object.defineProperty(file, 'webkitRelativePath', { value: path });
   return file;
+}
+
+/** A file's path, as a chosen folder or an unpacked archive gives it. */
+const pathOf = (file: File) =>
+  file.webkitRelativePath || (file as File & { _webkitRelativePath: string })._webkitRelativePath;
+
+/** The files of the scan `saved` other than the two that record its reading, which differ. */
+function expectReadBack(
+  saved: ReadonlyMap<string, ArrayBuffer>,
+  read: ReadonlyMap<string, ArrayBuffer>,
+  archive: string,
+  cortex: 'fitted' | 'subject',
+) {
+  // No archive holds a folder's warp to MNI, so none gives its field.
+  const field = (name: string) => name.startsWith('coordinates-');
+  expect([...read.keys()].sort()).toEqual([...saved.keys()].filter((name) => !field(name)).sort());
+  const differing = [...read].filter(([name, bytes]) => {
+    if (name === 'manifest.json' || name === 'statistics.json') return false;
+    const [a, b] = [new Uint8Array(saved.get(name)!), new Uint8Array(bytes)];
+    return a.length !== b.length || a.some((byte, n) => byte !== b[n]);
+  });
+  expect(differing.map(([name]) => name)).toEqual([]);
+  type Manifest = {
+    anatomy: { reconstruction: string };
+    scan_statistics: { archive?: string };
+    coordinate_spaces?: CoordinateSpaces;
+    regions: Region[];
+  };
+  const parsed = <T>(files: ReadonlyMap<string, ArrayBuffer>, name: string) =>
+    JSON.parse(new TextDecoder().decode(files.get(name))) as T;
+  const [before, after] = [saved, read].map((files) => parsed<Manifest>(files, 'manifest.json'));
+  // The panels say where it was read from; the statistics, how long building it took this time.
+  expect(after!.scan_statistics.archive).toBe(archive);
+  expect(after!.anatomy.reconstruction).toBe(
+    `${before!.anatomy.reconstruction}; read back from the archive ${archive}`,
+  );
+  delete after!.scan_statistics.archive;
+  after!.anatomy.reconstruction = before!.anatomy.reconstruction;
+  // The scan's own space, without the template a folder's warp gave.
+  const spaces = before!.coordinate_spaces;
+  if (spaces) {
+    expect(after!.coordinate_spaces!.spaces).toEqual(
+      spaces.spaces.filter(({ id }) => id === 'scanner'),
+    );
+    expect(spaces.method.startsWith(after!.coordinate_spaces!.method)).toBe(true);
+    after!.coordinate_spaces = spaces;
+  }
+  expect(after).toEqual(before);
+  const [first, second] = [saved, read].map((files) =>
+    parsed<ScanStatistics>(files, 'statistics.json'),
+  );
+  second!.seconds.building = first!.seconds.building;
+  // The measures read or computed from files no archive holds are absent, and say so; a subject
+  // folder's intracranial volume, its volumes that count labels the anatomy does not draw, and its
+  // GrayVol among them.
+  const absent = { absent: 'archive' };
+  const volumes =
+    cortex === 'subject' ? ['lhCortexVol', 'rhCortexVol', 'CortexVol', 'TotalGrayVol'] : null;
+  expect(second!.volumes).toEqual(
+    volumes
+      ? Object.fromEntries(volumes.map((measure) => [measure, first!.volumes![measure as never]]))
+      : first!.volumes,
+  );
+  expect(second!.gray_volumes).toBeNull();
+  expect(second!.quality).toEqual(
+    cortex === 'subject'
+      ? { contrast: absent, cnr: absent, wm_snr: absent, euler: absent, defects: absent }
+      : { ...first!.quality, contrast: absent },
+  );
+  expect({
+    ...second,
+    volumes: first!.volumes,
+    gray_volumes: first!.gray_volumes,
+    quality: first!.quality,
+  }).toEqual(first);
+  // Its CSV is the scan's without the rows of those measures, every other row as it was.
+  const rows = (statistics: ScanStatistics) =>
+    statisticsCsv(before!.regions, statistics).split('\n');
+  const lacking =
+    cortex === 'subject'
+      ? /^[^,]*,(BrainSegVol|BrainSegVolNotVent|[lr]?h?CerebralWhiteMatterVol|SubCortGrayVol|SupraTentorialVol|EstimatedTotalIntraCranialVol|GrayVol|w-g\.pct [^,]+|mri_cnr [^,]+|wm-anat-snr SNR|orig\.nofix [^,]+),/
+      : /^[^,]*,w-g\.pct [^,]+,/;
+  const kept = rows(first!).filter((row) => !lacking.test(row));
+  expect(kept.length).toBeLessThan(rows(first!).length);
+  expect(rows(second!)).toEqual(kept);
 }
 
 /** An uncompressed MGH volume of `size` mm voxels in LIA order, its centre at (3, −4, 5) mm. */
@@ -140,6 +245,53 @@ describe('a FreeSurfer subject among the files of a folder', () => {
     expect(() => subjectFolder([...beside, placed('freesurfer/sub-02/surf/lh.white')])).toThrow(
       expect.objectContaining({ code: 'subjects' }),
     );
+  });
+
+  it('is an archive Planum saved, as a ZIP file or its folder, unless it cannot be opened again', async () => {
+    const archive = (...paths: string[]) =>
+      paths.map((path) => placed(`sub-01_T1w-planum/${path}`));
+    const top = [EXPORT_README, PROVENANCE_FILE, EXPORT_STATISTICS];
+    const folder = archive(...top, EXPORT_T1, 'surf/lh.white');
+    const subject = subjectFolder(folder)!;
+    expect(subject).toMatchObject({ name: 'sub-01_T1w-planum', archive: true });
+    expect([...subject.files.keys()]).toEqual([...top, EXPORT_T1, 'surf/lh.white']);
+    // One saved before the archive held its provenance, with or without surfaces.
+    for (const old of [
+      archive(EXPORT_README, EXPORT_STATISTICS, 'surf/lh.white'),
+      archive(EXPORT_README, EXPORT_STATISTICS),
+    ])
+      expect(() => subjectFolder(old)).toThrow(expect.objectContaining({ code: 'archiveOld' }));
+    // One of a cortex meshed from the labels, which holds no surfaces.
+    expect(() => subjectFolder(archive(...top, EXPORT_T1))).toThrow(
+      expect.objectContaining({ code: 'archiveLabels' }),
+    );
+    // A subject's folder that a CSV of Planum's measurements was put in, without the note, is none.
+    const kept = [placed(`bert/${EXPORT_STATISTICS}`), placed('bert/surf/lh.white')];
+    expect(subjectFolder(kept)).toEqual({
+      name: 'bert',
+      files: expect.any(Map) as unknown,
+    });
+    expect(() =>
+      subjectFolder([...folder, ...folder.map((file) => placed(`copy/${pathOf(file)}`))]),
+    ).toThrow(expect.objectContaining({ code: 'subjects' }));
+    // A ZIP archive's entries under a folder named as the file; other files as they are.
+    const bytes = await zip(
+      [EXPORT_README, PROVENANCE_FILE, 'surf/lh.white', EXPORT_STATISTICS].map((path) => ({
+        name: `sub-01_T1w-planum/${path}`,
+        bytes: new TextEncoder().encode(path),
+      })),
+      new Date(2026, 11, 9),
+    );
+    const files = await unpacked([new File([bytes as BlobPart], 'saved.ZIP')]);
+    expect(files.map(pathOf)).toEqual(
+      [EXPORT_README, PROVENANCE_FILE, 'surf/lh.white', EXPORT_STATISTICS].map(
+        (path) => `saved.ZIP/sub-01_T1w-planum/${path}`,
+      ),
+    );
+    expect(await files[2]!.text()).toBe('surf/lh.white');
+    expect(subjectFolder(files)).toMatchObject({ name: 'sub-01_T1w-planum', archive: true });
+    for (const given of [folder, [new File([bytes as BlobPart], 'saved.zip'), folder[0]!]])
+      expect(await unpacked(given)).toBe(given);
   });
 
   it('reads each file the anatomy is made from, and names the first one missing', async () => {
@@ -233,7 +385,7 @@ describe('a FreeSurfer subject among the files of a folder', () => {
     const read = await readSubjectFiles(subjectFolder(unlinked)!);
     const text = (buffer: ArrayBuffer) => new TextDecoder().decode(buffer);
     expect(text(read.labels)).toBe('mri/aparc.DKTatlas+aseg.mapped.mgz');
-    expect(text(read.hemispheres.rh.desikan)).toBe('label/rh.aparc.DKTatlas.mapped.annot');
+    expect(text(read.hemispheres.rh.desikan!)).toBe('label/rh.aparc.DKTatlas.mapped.annot');
     expect(read.desikanMapped).toBe(true);
   });
 
@@ -757,16 +909,24 @@ describe('the anatomy of a subject', () => {
     expect(counted.carried).toBeGreaterThan(0);
   });
 
-  it('exports the atlases the folder lacks as annotations, and none of the subject’s own files', async () => {
+  it('exports a subject folder Planum reads back: its files as the scan shows them, and the atlases it lacks', async () => {
     const { name, bytes } = await scanExport(files, new Date(2026, 11, 8));
     expect(name).toBe('bert-planum.zip');
     const entries = new Map(readZip(bytes).map((entry) => [entry.name, entry.bytes]));
+    const both = (file: string) => HEMISPHERES.map((hemi) => `${hemi}.${file}`);
     expect([...entries.keys()]).toEqual(
       [
-        'README.txt',
-        ...['HCPMMP1', 'JulichBrain3.1', 'Schaefer2018_400Parcels_7Networks_order'].flatMap(
-          (annotation) => HEMISPHERES.map((hemi) => `label/${hemi}.${annotation}.annot`),
-        ),
+        EXPORT_README,
+        PROVENANCE_FILE,
+        EXPORT_T1,
+        EXPORT_SUBJECT_LABELS,
+        ...['white', 'pial', 'sphere.reg', 'thickness', 'sulc']
+          .flatMap(both)
+          .map((f) => `surf/${f}`),
+        ...given.atlasRecords.atlases
+          .flatMap(({ id }) => both(`${annotationName(id as never)}.annot`))
+          .map((f) => `label/${f}`),
+        ...both('cortex.label').map((f) => `label/${f}`),
         EXPORT_STATISTICS,
       ].map((entry) => `bert-planum/${entry}`),
     );
@@ -778,11 +938,36 @@ describe('the anatomy of a subject', () => {
       'bert,pial surface area,hcp-mmp,left,',
     );
     expect(readme).toContain('label/lh.HCPMMP1.annot, label/rh.HCPMMP1.annot');
+    expect(readme).toContain('aparc and aparc.a2009s are the folder’s own');
     expect(readme).not.toContain('MindSnap');
     expect(readAnnotation(entries.get('bert-planum/label/rh.HCPMMP1.annot')!).values).toHaveLength(
       vertices.length,
     );
+    // The folder's own sphere.reg, to the bit.
+    expect(readSurface(entries.get('bert-planum/surf/lh.sphere.reg')!).vertices).toEqual(
+      readSurface(new Uint8Array(buffers.hemispheres.lh.sphere!)).vertices,
+    );
   });
+
+  it('reads its archive back as the same anatomy, and names the file an archive lacks', async () => {
+    const { name, bytes } = await scanExport(files, new Date(2026, 11, 8));
+    const subject = subjectFolder(await unpacked([new File([bytes as BlobPart], name)]))!;
+    expect(subject).toMatchObject({ name: 'bert-planum', archive: true });
+    stubOcclusionWorkers(cast);
+    const reopened = await buildSubjectFiles(
+      subject.name,
+      await readSubjectFiles(subject),
+      given,
+      fsaverage,
+      { onView() {}, onProgress() {} },
+    );
+    expectReadBack(files, reopened, 'bert-planum', 'subject');
+    subject.files.delete('surf/rh.sulc');
+    await expect(readSubjectFiles(subject)).rejects.toMatchObject({
+      code: 'archiveFile',
+      file: 'surf/rh.sulc',
+    });
+  }, 120_000);
 
   describe('of a folder FastSurfer wrote without --fsaparc', () => {
     let fast: Map<string, ArrayBuffer>;
@@ -845,19 +1030,15 @@ describe('the anatomy of a subject', () => {
       );
     });
 
-    it('exports Destrieux with the other atlases the folder lacks', async () => {
+    it('exports Destrieux from fsaverage beside its own Desikan-Killiany', async () => {
       const { bytes } = await scanExport(fast, new Date(2026, 11, 8));
-      expect(readZip(bytes).map(({ name }) => name)).toEqual(
-        [
-          'README.txt',
-          ...[
-            'aparc.a2009s',
-            'HCPMMP1',
-            'JulichBrain3.1',
-            'Schaefer2018_400Parcels_7Networks_order',
-          ].flatMap((annotation) => HEMISPHERES.map((hemi) => `label/${hemi}.${annotation}.annot`)),
-          EXPORT_STATISTICS,
-        ].map((entry) => `bert-planum/${entry}`),
+      const entries = new Map(readZip(bytes).map((entry) => [entry.name, entry.bytes]));
+      expect(entries.has('bert-planum/label/lh.aparc.a2009s.annot')).toBe(true);
+      expect(new TextDecoder().decode(entries.get('bert-planum/README.txt'))).toContain(
+        'aparc is the folder’s own',
+      );
+      expect(new TextDecoder().decode(entries.get(`bert-planum/${PROVENANCE_FILE}`))).toContain(
+        '"folder_atlases": [\n    "desikan"\n  ]',
       );
     });
   });
@@ -946,5 +1127,117 @@ describe('the anatomy of a subject', () => {
       expect(failure, key).toBeInstanceOf(ScanError);
       expect((failure as ScanError).code, key).toBe('subject');
     }
+  });
+
+  describe('of a fitted scan’s archive', () => {
+    /** TopoFit's two shells around a hemisphere, with the registration's sphere and depth. */
+    const fittedSurfaces = (hemi: Hemisphere, registered: boolean): HemisphereSurfaces => {
+      const centre = hemi === 'lh' ? -40 : 40;
+      const shell = (radius: number) =>
+        Float32Array.from(
+          vertices.flatMap(([x, y, z]) => [centre + radius * x!, radius * y!, radius * z!]),
+        );
+      return {
+        white: shell(18.5),
+        pial: shell(23),
+        faces,
+        ...(registered && {
+          sphere: Float32Array.from(vertices.flat(), (x) => 100 * x!),
+          sulc: Float32Array.from(vertices, ([, , z]) => sulcAt(hemi, z!)),
+        }),
+      };
+    };
+    /** The scan as scan.ts builds it from MindSnap's labels and TopoFit's surfaces. */
+    const fittedScan = async (registered: boolean) => {
+      const { codes, t1 } = syntheticScan();
+      // White matter off the byte toBytes would scale it to: an archive's bytes are read as they are.
+      t1.forEach((byte, voxel) => void (byte === 144 && (t1[voxel] = 150)));
+      const surfaces = {
+        lh: fittedSurfaces('lh', registered),
+        rh: fittedSurfaces('rh', registered),
+      };
+      const carried = (layer: 'labels' | 'language' | 'body') =>
+        Object.fromEntries(
+          HEMISPHERES.map((hemi) => [
+            hemi,
+            readLayers(fsaverage, hemi, surfaces[hemi].sphere!)[layer],
+          ]),
+        ) as never;
+      stubOcclusionWorkers(cast);
+      const anatomy = await shadedAnatomy(
+        codes,
+        t1,
+        occlusionOf(given.appearance),
+        surfaces,
+        registered
+          ? {
+              ...given.atlasRecords,
+              labels: carried('labels'),
+              language: carried('language'),
+              body: carried('body'),
+            }
+          : undefined,
+      );
+      return scanFiles({
+        codes,
+        t1,
+        // Placed where single precision cannot hold the scan's offsets exactly.
+        voxelToWorld: GRID_TO_SCANNER.map((row, r) =>
+          row.map((v, c) => (c === 3 && r < 3 ? v + 0.3 : v)),
+        ),
+        anatomy,
+        surfaces,
+        ...given,
+        segmentation: 'MindSnap; cortical surfaces by TopoFit (FreeSurfer 8.2)',
+        statistics: () => ({
+          schema_version: 1,
+          input: { file: 'sub-01_T1w.nii.gz', shape: [176, 256, 256], voxel_mm: [1, 1, 1.2] },
+          white_to_cortex: whiteToCortex(codes, t1),
+          cortex: 'fitted',
+          seconds: {
+            segmentation: 30,
+            surfaces: 12,
+            registration: registered ? 250 : null,
+            building: 4,
+          },
+          surfaces: surfaceAreas(surfaces),
+          registration: registered
+            ? {
+                left: { distance_error_percent: 18, folds: 0 },
+                right: { distance_error_percent: 17, folds: 1 },
+              }
+            : null,
+          volumes: scanVolumes(codes, GRID, surfaces),
+          // The contrast read on the scan as acquired, which the archive does not hold.
+          quality: {
+            contrast: {
+              hemispheres: { left: 21.5, right: 20.25 },
+              regions: { 'desikan:left:28': [21.5, 3.25] },
+            },
+            cnr: { absent: 'scan' },
+            wm_snr: { absent: 'scan' },
+            euler: { absent: 'template' },
+            defects: { absent: 'template' },
+          },
+        }),
+      });
+    };
+
+    for (const registered of [true, false])
+      it(`reads back as the scan it was saved from, ${registered ? 'registered' : 'before the registration'}`, async () => {
+        const saved = await fittedScan(registered);
+        const { name, bytes } = await scanExport(saved, new Date(2026, 11, 8));
+        const subject = subjectFolder(await unpacked([new File([bytes as BlobPart], name)]))!;
+        const read = await readSubjectFiles(subject);
+        // Without sphere.reg, its atlases are its labels' Desikan-Killiany alone.
+        expect(read.hemispheres.lh.sphere !== undefined).toBe(registered);
+        expect(read.hemispheres.lh.desikan).toBeUndefined();
+        stubOcclusionWorkers(cast);
+        const reopened = await buildSubjectFiles(subject.name, read, given, fsaverage, {
+          onView() {},
+          onProgress() {},
+        });
+        expectReadBack(saved, reopened, 'sub-01_T1w-planum', 'fitted');
+      }, 120_000);
   });
 });

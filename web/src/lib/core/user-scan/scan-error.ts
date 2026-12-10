@@ -4,7 +4,9 @@
  * volume (mgh.ts) that is not one, is damaged, stores a type the scan is not read from, or states no
  * grid, or DICOM files (dicom.ts) that hold no image, do not convert, or convert to several volumes,
  * or a FreeSurfer subject folder (subject.ts) that holds several subjects, lacks a file, is not on
- * the conformed grid, or whose files do not describe one subject.
+ * the conformed grid, or whose files do not describe one subject, or a ZIP archive (zip.ts) that
+ * cannot be read, or an archive Planum saved (export.ts) that cannot be opened again: written before
+ * it held what reopening needs, without fitted surfaces, or lacking a file.
  */
 export type ScanFailure =
   | 'device'
@@ -23,12 +25,16 @@ export type ScanFailure =
   | 'subjects'
   | 'subjectFile'
   | 'subjectGrid'
-  | 'subject';
+  | 'subject'
+  | 'zip'
+  | 'archiveOld'
+  | 'archiveLabels'
+  | 'archiveFile';
 
 /** A scan that could not be segmented; its code crosses the worker boundary and names the reason. */
 export class ScanError extends Error {
   readonly code: ScanFailure;
-  /** The file a `subjectFile` failure names, by its path in the subject's folder. */
+  /** The file a `subjectFile` or `archiveFile` failure names, by its path in the folder. */
   readonly file?: string;
 
   constructor(code: ScanFailure, options?: ErrorOptions & { file?: string }) {

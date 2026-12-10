@@ -25,6 +25,8 @@ export interface HemisphereSurfaces {
   thickness?: Float32Array;
   /** FreeSurfer's sulcal depth at each vertex, mm, where a subject's folder or the registration gives it. */
   sulc?: Float32Array;
+  /** sphere.reg at each vertex, where a subject's folder or the registration gives it. */
+  sphere?: Float32Array;
 }
 
 export type TopoFitSurfaces = Record<Hemisphere, HemisphereSurfaces>;

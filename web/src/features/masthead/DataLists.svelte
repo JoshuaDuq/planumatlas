@@ -117,8 +117,8 @@
     onStatistics: (event: MouseEvent) => void;
     /** The reader's scan is the subject and its registration went past the test scans' checks. */
     scanOutsideTested: boolean;
-    /** How the cortex of the reader's scan was made, while it is the subject. */
-    scanCortex: ScanStatistics['cortex'] | null;
+    /** How the cortex of the reader's scan was made, or that it was read back from an archive. */
+    scanCortex: ScanStatistics['cortex'] | 'archive' | null;
     /** The name of the file the reader opened, while their scan is the subject. */
     scanFile: string | null;
   }

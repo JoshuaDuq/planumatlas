@@ -17,7 +17,10 @@ import { FSAVERAGE_ATLASES, type AtlasLabels } from './fsaverage/read.ts';
 import { annotationName } from './annotation.ts';
 import { stubOcclusionWorkers } from './occlusion-test-support.ts';
 import { annotationNames } from './annotation-test-support.ts';
-import { EXPORT_LABELS, EXPORT_STATISTICS, scanExport } from './export.ts';
+import { EXPORT_LABELS, EXPORT_STATISTICS, EXPORT_T1, scanExport } from './export.ts';
+import { mghToNifti } from './mgh.ts';
+import { PROVENANCE_FILE, vertexSurfaceFile, type ScanProvenance } from './provenance.ts';
+import { version } from '../../../../package.json';
 import { scanFiles, type ScanSources } from './files.ts';
 import {
   companions,
@@ -355,43 +358,63 @@ describe('the scan anatomy', () => {
 });
 
 describe('the export of a scan without fitted surfaces', () => {
-  it('holds the labels on the whole conformed grid as a NIfTI volume placed on the scan, and no surface', async () => {
+  it('holds the scan and its labels on the whole conformed grid, placed on the scan, and no surface', async () => {
     const { bytes } = await scanExport(files, new Date(2026, 11, 8));
     const entries = readZip(bytes);
-    expect(entries.map(({ name }) => name)).toEqual([
-      'sub-01_T1w-planum/README.txt',
-      `sub-01_T1w-planum/${EXPORT_LABELS}`,
-      `sub-01_T1w-planum/${EXPORT_STATISTICS}`,
-    ]);
+    expect(entries.map(({ name }) => name)).toEqual(
+      ['README.txt', PROVENANCE_FILE, EXPORT_T1, EXPORT_LABELS, EXPORT_STATISTICS].map(
+        (name) => `sub-01_T1w-planum/${name}`,
+      ),
+    );
+    const [readmeFile, provenanceFile, origFile, labelsFile, csvFile] = entries.map(
+      ({ bytes }) => bytes,
+    ) as Uint8Array[];
     // The sheet's CSV, as Statistics downloads it.
-    const csv = new TextDecoder().decode(entries[2]!.bytes);
+    const csv = new TextDecoder().decode(csvFile);
     expect(csv).toBe(
       statisticsCsv(json<{ regions: Region[] }>('manifest.json').regions, STATISTICS),
     );
     expect(csv).toMatch(
       /^sub-01_T1w\.nii\.gz,volume,aseg,left,Left Thalamus Proper,Left-Thalamus-Proper,10,\d+,mm3$/m,
     );
-    const readme = new TextDecoder().decode(entries[0]!.bytes);
+    const readme = new TextDecoder().decode(readmeFile);
     expect(readme).toContain('Exported: 2026-12-08');
     expect(readme).toContain(`${EXPORT_STATISTICS}\n  The measurements of the Statistics sheet`);
-    const nifti = entries[1]!.bytes;
-    const labels = await readNifti(nifti.buffer.slice(nifti.byteOffset) as ArrayBuffer);
+    expect(readme).toContain('Planum does not open this archive again');
+    expect(readme).not.toContain('surf/');
+    const { codes, t1 } = syntheticScan();
+    const labels = await readNifti(labelsFile.buffer.slice(labelsFile.byteOffset) as ArrayBuffer);
     expect(labels.shape).toEqual(GRID);
     expect(labels.voxelToWorld).toEqual(GRID_TO_SCANNER);
-    const { codes } = syntheticScan();
     const values = labels.volumes[0]!;
     expect(values.length).toBe(codes.length);
     let differing = 0;
     for (let n = 0; n < codes.length; n++) differing += Number(values[n] !== codes[n]);
     expect(differing).toBe(0);
     // 16-bit integers, with an sform and no qform.
-    const header = new DataView(await gunzipped(nifti));
+    const header = new DataView(await gunzipped(labelsFile));
     expect([
       header.getInt16(70, true),
       header.getInt16(252, true),
       header.getInt16(254, true),
     ]).toEqual([4, 0, 1]);
-    expect(new TextDecoder().decode(entries[0]!.bytes)).not.toContain('surf/');
+    // The scan's bytes as a gzipped MGH volume of unsigned bytes on the same grid.
+    const mgh = await gunzipped(origFile);
+    const view = new DataView(mgh);
+    expect([0, 4, 8, 12, 16, 20].map((at) => view.getInt32(at))).toEqual([1, 256, 256, 256, 1, 0]);
+    // TR, flip angle, TE and TI unknown, and the grid's field of view, as recon-all's orig.mgz has it.
+    const footer = [4, 3, 2, 1, 0].map((n) => view.getFloat32(mgh.byteLength - 4 * (n + 1)));
+    expect(footer).toEqual([0, 0, 0, 0, 256]);
+    const orig = await readNifti(await mghToNifti(mgh));
+    orig.voxelToWorld.forEach((row, r) =>
+      row.forEach((value, c) => expect(value).toBeCloseTo(GRID_TO_SCANNER[r]![c]!, 5)),
+    );
+    expect(orig.volumes[0]!.every((value, n) => value === t1[n])).toBe(true);
+    // The provenance the anatomy was built with, stamped with the export.
+    const provenance = JSON.parse(new TextDecoder().decode(provenanceFile)) as ScanProvenance;
+    const { exported, ...built } = provenance;
+    expect(exported).toEqual({ date: '2026-12-08', planum: version });
+    expect(built).toEqual(json<ScanProvenance>(PROVENANCE_FILE));
   });
 });
 
@@ -414,10 +437,10 @@ describe('a scan with fitted surfaces', () => {
   /** The fixture's sulcal depth where the pial surface is `superior` mm high: half of it, 3 mm lower on the right. */
   const sulcAt = (side: 'left' | 'right', superior: number) =>
     0.5 * superior - (side === 'right' ? 3 : 0);
-  /** The surfaces as TopoFit leaves them, before the registration measured their depth. */
+  /** The surfaces as TopoFit leaves them, before the registration measured their depth and sphere. */
   const unregistered = (): TopoFitSurfaces => {
-    const { sulc: _left, ...lh } = surfaces.lh;
-    const { sulc: _right, ...rh } = surfaces.rh;
+    const { sulc: _left, sphere: _leftSphere, ...lh } = surfaces.lh;
+    const { sulc: _right, sphere: _rightSphere, ...rh } = surfaces.rh;
     return { lh, rh };
   };
 
@@ -445,6 +468,7 @@ describe('a scan with fitted surfaces', () => {
         pial: shell(23),
         faces,
         sulc: Float32Array.from(vertices, ([, , z]) => sulcAt(side, 23 * z!)),
+        sphere: Float32Array.from(vertices.flat(), (x) => 100 * x!),
       };
       labels[hemi] = Object.fromEntries(
         FSAVERAGE_ATLASES.map((atlas) => {
@@ -507,29 +531,66 @@ describe('a scan with fitted surfaces', () => {
       codes,
       t1,
       anatomy: buildAnatomy(codes, t1, surfaces, layers),
+      surfaces,
       ...(await sources()),
       statistics: () => FOLDED,
     });
     serve(fitted);
   }, 60_000);
 
-  it('exports its labels, its four surfaces, its thickness and each atlas, placed on the scan', async () => {
+  it('keeps the surfaces it was built on vertex for vertex, and how it was made', () => {
+    for (const surface of ['white', 'pial', 'sphere'] as const) {
+      expect([...new Float32Array(fitted.get(vertexSurfaceFile(surface))!)], surface).toEqual([
+        ...surfaces.lh[surface]!,
+        ...surfaces.rh[surface]!,
+      ]);
+    }
+    const provenance = decoded<ScanProvenance>(fitted, PROVENANCE_FILE);
+    expect(provenance).toMatchObject({
+      schema_version: 1,
+      planum: version,
+      input: FOLDED.input,
+      cortex: 'fitted',
+      made_by: 'Synthetic labels',
+      grid: { shape: GRID, voxel_mm: [1, 1, 1], orientation: 'LIA', vox2ras: GRID_TO_SCANNER },
+      seconds: FOLDED.seconds,
+      registration: FOLDED.registration,
+    });
+    expect(provenance.steps.map(({ step }) => step)).toEqual([
+      'segmentation',
+      'surfaces',
+      'registration',
+    ]);
+    expect(provenance.steps[2]).toMatchObject({
+      commands: expect.arrayContaining([
+        'mris_remesh --edge-len 0.9 -i lh.fitted -o lh.white',
+      ]) as unknown,
+      sulcal_depth: expect.arrayContaining([
+        'mris_remesh --edge-len 0.75 -i lh.fitted -o lh.white',
+      ]) as unknown,
+    });
+    // A scan meshed from the labels ran the segmentation alone, and keeps no surface.
+    expect(json<ScanProvenance>(PROVENANCE_FILE).steps.map(({ step }) => step)).toEqual([
+      'segmentation',
+    ]);
+    expect(files.has(vertexSurfaceFile('white'))).toBe(false);
+  });
+
+  it('exports a FreeSurfer subject folder: its scan, labels, surfaces, sphere.reg, thickness, depth, atlases and cortex, placed on the scan', async () => {
     const { name, bytes } = await scanExport(fitted, new Date(2026, 11, 8));
     expect(name).toBe('sub-01_T1w-planum.zip');
     const entries = new Map(readZip(bytes).map((entry) => [entry.name, entry.bytes]));
     const folder = 'sub-01_T1w-planum/';
+    const both = (file: string) => [`lh.${file}`, `rh.${file}`];
     expect([...entries.keys()]).toEqual(
       [
         'README.txt',
+        PROVENANCE_FILE,
+        EXPORT_T1,
         EXPORT_LABELS,
-        'surf/lh.pial',
-        'surf/lh.white',
-        'surf/rh.pial',
-        'surf/rh.white',
-        'surf/lh.thickness',
-        'surf/rh.thickness',
-        'surf/lh.sulc',
-        'surf/rh.sulc',
+        ...['white', 'pial', 'sphere.reg', 'thickness', 'sulc']
+          .flatMap(both)
+          .map((f) => `surf/${f}`),
         // The atlases in the scan's own order.
         ...[
           'aparc.a2009s',
@@ -537,7 +598,8 @@ describe('a scan with fitted surfaces', () => {
           'JulichBrain3.1',
           'Schaefer2018_400Parcels_7Networks_order',
           'aparc',
-        ].flatMap((annotation) => [`label/lh.${annotation}.annot`, `label/rh.${annotation}.annot`]),
+        ].flatMap((annotation) => both(`${annotation}.annot`).map((f) => `label/${f}`)),
+        ...both('cortex.label').map((f) => `label/${f}`),
         EXPORT_STATISTICS,
       ].map((file) => folder + file),
     );
@@ -547,18 +609,20 @@ describe('a scan with fitted surfaces', () => {
       expect(csv, atlas).toContain(`sub-01_T1w.nii.gz,pial surface area,${atlas},left,`);
     }
     for (const hemi of ['lh', 'rh'] as const) {
-      for (const boundary of ['white', 'pial'] as const) {
-        const file = entries.get(`${folder}surf/${hemi}.${boundary}`)!;
-        const { vertices, faces } = readSurface(file);
-        // Surface RAS millimetres again, after the anatomy's metres.
-        const fittedTo = surfaces[hemi][boundary];
-        expect(vertices.length).toBe(fittedTo.length);
-        expect(
-          Math.max(...vertices.map((value, n) => Math.abs(value - fittedTo[n]!))),
-        ).toBeLessThan(1e-4);
+      for (const [file, surface] of [
+        ['white', 'white'],
+        ['pial', 'pial'],
+        ['sphere.reg', 'sphere'],
+      ] as const) {
+        const bytes = entries.get(`${folder}surf/${hemi}.${file}`)!;
+        const { vertices, faces } = readSurface(bytes);
+        // The surface RAS millimetres the anatomy was built on, to the bit.
+        expect([...vertices], `${hemi}.${file}`).toEqual([...surfaces[hemi][surface]!]);
         expect([...faces]).toEqual([...surfaces[hemi].faces]);
-        // The grid's centre on the scan, which places the surface in scanner RAS.
-        expect(new TextDecoder().decode(file.subarray(-80))).toMatch(/\ncras {3}= 3 -4 5\n$/);
+        // The grid's centre on the scan, which places the surface in scanner RAS, and its volume.
+        const geometry = new TextDecoder().decode(bytes.subarray(-200));
+        expect(geometry).toMatch(/\ncras {3}= 3 -4 5\n$/);
+        expect(geometry).toContain(`filename = ../${EXPORT_T1}\n`);
       }
     }
     const { vertices: sphere, faces } = icosphere(3);
@@ -593,16 +657,36 @@ describe('a scan with fitted surfaces', () => {
           ),
         );
       }
+      // The cortex: every vertex but the medial side's, which Desikan-Killiany labels no region.
+      const [header, count, ...rows] = new TextDecoder()
+        .decode(entries.get(`${folder}label/${hemi}.cortex.label`))
+        .trimEnd()
+        .split('\n');
+      expect(header).toBe('#!ascii label , from subject vox2ras=TkReg');
+      const cortex = [...sphere.keys()].filter(
+        (v) => (side === 'left' ? sphere[v]![0]! : -sphere[v]![0]!) <= 0.8,
+      );
+      expect(Number(count)).toBe(cortex.length);
+      const white = surfaces[hemi as Hemisphere].white;
+      expect(rows).toEqual(
+        cortex.map(
+          (v) =>
+            `${v}  ${[0, 1, 2].map((k) => white[v * 3 + k]!.toFixed(3)).join('  ')} 0.0000000000`,
+        ),
+      );
     }
     const readme = new TextDecoder().decode(entries.get(`${folder}README.txt`));
     expect(readme).toContain('Source file: sub-01_T1w.nii.gz');
-    expect(readme).toContain('surf/lh.pial, surf/lh.white, surf/rh.pial, surf/rh.white');
+    expect(readme).toContain('surf/lh.white, surf/rh.white, surf/lh.pial, surf/rh.pial');
     expect(readme).toContain('642 vertices each');
+    expect(readme).toContain('surf/lh.sphere.reg, surf/rh.sphere.reg\n  Each white-surface vertex');
     expect(readme).toContain(
       "surf/lh.sulc, surf/rh.sulc\n  FreeSurfer's sulcal depth at each vertex",
     );
     expect(readme).toContain('label/lh.aparc.a2009s.annot, label/rh.aparc.a2009s.annot');
     expect(readme).toContain('carried from fsaverage');
+    expect(readme).toContain('label/lh.cortex.label, label/rh.cortex.label\n  The cortex');
+    expect(readme).toContain('Planum opens it again');
   });
 
   it('records the share of each pial surface without a parcel of the segmentation, and keeps it once fsaverage’s atlases are read', async () => {
@@ -640,6 +724,7 @@ describe('a scan with fitted surfaces', () => {
       codes,
       t1,
       anatomy: buildAnatomy(codes, t1, unregistered()),
+      surfaces: unregistered(),
       ...(await sources()),
       statistics: () => ({ ...FOLDED, registration: null }),
     });
@@ -654,8 +739,10 @@ describe('a scan with fitted surfaces', () => {
         entry.bytes,
       ]),
     );
-    expect([...entries.keys()].filter((name) => name.endsWith('.sulc'))).toEqual([]);
-    const annotations = [...entries.keys()].filter((name) => name.includes('/label/'));
+    expect(
+      [...entries.keys()].filter((name) => name.endsWith('.sulc') || name.endsWith('.sphere.reg')),
+    ).toEqual([]);
+    const annotations = [...entries.keys()].filter((name) => name.endsWith('.annot'));
     expect(annotations).toEqual(
       ['lh', 'rh'].map((hemi) => `sub-01_T1w-planum/label/${hemi}.aparc.annot`),
     );

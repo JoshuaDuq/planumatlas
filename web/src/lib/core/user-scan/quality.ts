@@ -15,10 +15,11 @@ export type Measured<T> = T | Absent;
 /**
  * Why a measure is not given: the cortex was meshed from the labels, so there is no white or pial
  * surface (`meshed`); TopoFit keeps its template's topology, so there is no surface before
- * correction (`template`); a scan processed here does not give it (`scan`); or the folder lacks the
- * file it is read from (`missing`, the path in the folder).
+ * correction (`template`); a scan processed here does not give it (`scan`); an archive Planum saved
+ * holds none of the files it is read or computed from (`archive`); or the folder lacks the file it is
+ * read from (`missing`, the path in the folder).
  */
-export type Absent = { absent: 'meshed' | 'template' | 'scan' } | { missing: string };
+export type Absent = { absent: 'meshed' | 'template' | 'scan' | 'archive' } | { missing: string };
 
 export interface ScanQuality {
   /**
@@ -524,6 +525,25 @@ export function scanQuality({
     euler: surfaces ? { absent: 'template' } : meshed,
     defects: surfaces ? { absent: 'template' } : meshed,
   };
+}
+
+/**
+ * The quality of an archive read back (export.ts). It holds neither the scan as acquired, which the
+ * contrast reads, nor FreeSurfer's orig.mgz, norm.mgz, ?h.w-g.pct.mgh, ?h.orig.nofix or
+ * ?h.defect_labels: its orig.mgz is the scan as the anatomy shows it. A fitted scan's other measures
+ * are absent as they were.
+ */
+export function archiveQuality(cortex: 'fitted' | 'subject'): ScanQuality {
+  const archive = { absent: 'archive' } as const;
+  return cortex === 'subject'
+    ? { contrast: archive, cnr: archive, wm_snr: archive, euler: archive, defects: archive }
+    : {
+        contrast: archive,
+        cnr: { absent: 'scan' },
+        wm_snr: { absent: 'scan' },
+        euler: { absent: 'template' },
+        defects: { absent: 'template' },
+      };
 }
 
 /** The bytes of the files a subject folder gives the measures from; undefined where it lacks one. */

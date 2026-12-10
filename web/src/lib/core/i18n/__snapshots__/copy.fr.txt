@@ -3532,12 +3532,14 @@
    "[\"Alpha\"] → \"Télécharger les étiquettes et les surfaces (ZIP)\"",
    "[\"\"] → \"Télécharger les étiquettes (ZIP)\""
   ],
-  "downloadAnnotations": "Télécharger les annotations des atlas (ZIP)",
-  "annotationsNote": "HCP-MMP, Julich-Brain et Schaefer sur les surfaces du sujet, en annotations FreeSurfer pour son dossier label.",
   "filesDownloaded": "Fichiers téléchargés dans une archive ZIP",
   "filesNote": [
-   "[\"Alpha\"] → \"Les étiquettes en volume NIfTI. Les surfaces blanche et piale, l’épaisseur et les atlas en fichiers FreeSurfer. Le tout placé sur votre IRM.\"",
-   "[\"\"] → \"Les étiquettes en volume NIfTI, placées sur votre IRM.\""
+   "[\"Alpha\"] → \"Un dossier de sujet FreeSurfer<NNBSP>: l’IRM et les étiquettes en volumes, les surfaces, sphere.reg une fois le recalage fait, l’épaisseur et les atlas en fichiers FreeSurfer. Planum le rouvre depuis «<NBSP>Ouvrir votre IRM<NBSP>».\"",
+   "[\"\"] → \"L’IRM et les étiquettes en volumes, sur la grille conformée de FreeSurfer.\""
+  ],
+  "readBack": [
+   "[\"Alpha\"] → \"Fichiers relus depuis l’archive Alpha, enregistrée par Planum. Les durées sont celles du traitement qui l’a produite, sauf la construction de la vue 3D.\"",
+   "[\"\"] → \"Fichiers relus depuis l’archive , enregistrée par Planum. Les durées sont celles du traitement qui l’a produite, sauf la construction de la vue 3D.\""
   ],
   "fit": "Ajustement",
   "file": "Fichier",
@@ -3614,7 +3616,7 @@
  "scan": {
   "open": "Ouvrir votre IRM…",
   "openAnother": "Ouvrir une autre IRM…",
-  "openNote": "Une IRM pondérée en T1, en NIfTI, en .mgz ou en série DICOM, segmentée sur cet appareil, ou un dossier de sujet FreeSurfer. Rien n’est envoyé.",
+  "openNote": "Une IRM pondérée en T1, en NIfTI, en .mgz ou en série DICOM, segmentée sur cet appareil, un dossier de sujet FreeSurfer, ou une archive enregistrée par Planum. Rien n’est envoyé.",
   "processing": "Afficher le traitement…",
   "atlasesFollow": "Destrieux, HCP-MMP, Julich-Brain et Schaefer suivent à la fin du recalage.",
   "atlasesReady": "Destrieux, HCP-MMP, Julich-Brain et Schaefer sont recalés.",
@@ -3647,7 +3649,8 @@
    "no-webgpu": "Son cortex est maillé à partir des étiquettes<NNBSP>: ce navigateur n’a pas WebGPU.",
    "no-licence": "Son cortex est maillé à partir des étiquettes<NNBSP>: aucune licence FreeSurfer n’était chargée.",
    "fit-failed": "Son cortex est maillé à partir des étiquettes<NNBSP>: l’ajustement des surfaces n’a pas pu s’exécuter sur cet appareil.",
-   "subject": "Ses surfaces et ses étiquettes sont celles de FreeSurfer, lues dans le dossier du sujet."
+   "subject": "Ses surfaces et ses étiquettes sont celles de FreeSurfer, lues dans le dossier du sujet.",
+   "archive": "Ses fichiers ont été relus depuis une archive enregistrée par Planum."
   },
   "stages": {
    "reading": "Lecture de l’IRM…",
@@ -3676,7 +3679,14 @@
     "[\"\"] → \"Ce sujet FreeSurfer n’a pas de . recon-all l’écrit avant de se terminer.\""
    ],
    "subjectGrid": "Les volumes de ce sujet ne sont pas sur la grille conformée de FreeSurfer, 256³ voxels de 1 mm. Un sujet traité avec -hires n’est pas lu.",
-   "subject": "Les surfaces, l’épaisseur et les annotations de ce sujet ne décrivent pas les mêmes sommets."
+   "subject": "Les surfaces, l’épaisseur et les annotations de ce sujet ne décrivent pas les mêmes sommets.",
+   "zip": "Cette archive ZIP ne peut pas être lue. Elle est peut-être endommagée, chiffrée, découpée, de 4 Go ou plus, ou compressée par une autre méthode que deflate.",
+   "archiveOld": "Cette archive a été enregistrée par une version antérieure de Planum, et il lui manque ce qu’il faut pour la rouvrir. Ouvrez de nouveau l’IRM, puis téléchargez une nouvelle archive depuis Statistiques.",
+   "archiveLabels": "Cette archive ne contient pas de surfaces<NNBSP>: le cortex a été maillé à partir des étiquettes. Ouvrez l’IRM T1 avec WebGPU et une licence FreeSurfer pour les ajuster.",
+   "archiveFile": [
+    "[\"Alpha\"] → \"Cette archive n’a pas de Alpha. Planum l’écrit dans toute archive qu’il rouvre.\"",
+    "[\"\"] → \"Cette archive n’a pas de . Planum l’écrit dans toute archive qu’il rouvre.\""
+   ]
   },
   "dialog": {
    "title": "Ouvrir votre IRM",
@@ -3686,7 +3696,7 @@
    "dropping": "Déposez le fichier ou le dossier pour l’ouvrir",
    "choose": "Choisir un fichier…",
    "chooseFolder": "Choisir un dossier…",
-   "accepts": "Un volume 3D pondéré en T1<NNBSP>: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) ou une série DICOM<NNBSP>; ou un dossier de sujet FreeSurfer",
+   "accepts": "Un volume 3D pondéré en T1<NNBSP>: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) ou une série DICOM<NNBSP>; ou un dossier de sujet FreeSurfer, ou une archive enregistrée par Planum (.zip)",
    "dicom": {
     "files": [
      "[\"Alpha\"] → \"Alpha fichiers\"",

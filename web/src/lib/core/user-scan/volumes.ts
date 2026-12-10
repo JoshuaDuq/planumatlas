@@ -39,6 +39,18 @@ export const SCAN_VOLUMES: readonly BrainVolume[] = [
   'TotalGrayVol',
 ];
 
+/**
+ * The measures an archive of a subject folder gives (export.ts), equal to the folder's: its labels hold
+ * only the codes the anatomy draws (subject.ts `subjectCodes`), without the hypointensities and vessels
+ * that BrainSegVolNotVent and the cerebral white matter count, and it holds no talairach.xfm.
+ */
+export const SUBJECT_ARCHIVE_VOLUMES: readonly BrainVolume[] = [
+  'lhCortexVol',
+  'rhCortexVol',
+  'CortexVol',
+  'TotalGrayVol',
+];
+
 // FreeSurfer's ASegStatsLUT.txt, without Brain-Stem (16) and Optic-Chiasm (85).
 const BRAIN = [
   2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 14, 15, 17, 18, 24, 26, 28, 30, 31, 41, 42, 43, 44, 46, 47, 49,
@@ -203,14 +215,15 @@ export function brainVolumes(
   };
 }
 
-/** The measures of `SCAN_VOLUMES` that a scan's labels, and its surfaces where it was fitted, give. */
+/** The measures of `given` that a scan's labels, and its surfaces where it was fitted, give. */
 export function scanVolumes(
   labels: Uint16Array,
   dims: readonly [number, number, number],
   surfaces: TopoFitSurfaces | null,
+  given: readonly BrainVolume[] = SCAN_VOLUMES,
 ): Partial<Record<BrainVolume, number>> {
   const all = brainVolumes(labels, dims, surfaces, null);
   return Object.fromEntries(
-    SCAN_VOLUMES.flatMap((measure) => (measure in all ? [[measure, all[measure]]] : [])),
+    given.flatMap((measure) => (measure in all ? [[measure, all[measure]]] : [])),
   );
 }

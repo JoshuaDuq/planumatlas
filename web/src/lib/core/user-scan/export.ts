@@ -1,13 +1,21 @@
-// The reader's scan as files other software opens: MindSnap's labels as a NIfTI volume and, where
-// TopoFit fitted them, the white and pial surfaces, the thickness and each atlas as FreeSurfer files,
-// in one ZIP archive with the Statistics sheet's measurements. Made from the anatomy's own files when
-// asked for. A FreeSurfer subject's archive holds only what its folder lacks: the atlases read from
-// fsaverage, as annotations, and the measurements.
+// The reader's scan as a FreeSurfer subject folder other software reads and Planum opens again: the
+// scan and its labels on the conformed grid, and where the cortex has surfaces (TopoFit's, or a
+// subject folder's own) the white and pial surfaces, sphere.reg once registered, the thickness, the
+// sulcal depth, each atlas as an annotation and the cortex as a label, with the Statistics sheet's
+// measurements and provenance.json, in one ZIP archive. Made from the anatomy's own files when asked
+// for.
 import type { Region } from '../../types/index.ts';
-import { annotationName, colourTable, writeAnnotation, writeVertexValues } from './annotation.ts';
+import {
+  annotationName,
+  colourTable,
+  writeAnnotation,
+  writeLabel,
+  writeVertexValues,
+} from './annotation.ts';
 import type { AtlasId } from './fsaverage/read.ts';
 import { readGlb } from './glb.ts';
 import { NIFTI_HEADER_BYTES, writeNiftiHeader } from './mgh.ts';
+import { PROVENANCE_FILE, vertexSurfaceFile, type ScanProvenance } from './provenance.ts';
 import { writeSurface, type SurfaceGrid } from './register/surface-file.ts';
 import {
   scanStem,
@@ -19,12 +27,19 @@ import {
   type ScanStatistics,
 } from './statistics.ts';
 import { zip, type ZipEntry } from './zip.ts';
+import { version } from '../../../../package.json';
 
-/** The labels' path in the archive, as FreeSurfer lays a subject out. */
+/** A scan's labels in its archive, as FreeSurfer lays a subject out. */
 export const EXPORT_LABELS = 'mri/aparc+aseg.mindsnap.nii.gz';
+/** A FreeSurfer subject's labels in its archive: its aparc+aseg, with the codes the anatomy draws. */
+export const EXPORT_SUBJECT_LABELS = 'mri/aparc+aseg.planum.nii.gz';
+/** The scan on the conformed grid, as the anatomy shows it. */
+export const EXPORT_T1 = 'mri/orig.mgz';
 /** The Statistics sheet's measurements in the archive. */
 export const EXPORT_STATISTICS = 'stats/planum-statistics.csv';
+export const EXPORT_README = 'README.txt';
 const HEMI = { left: 'lh', right: 'rh' } as const;
+const SIDES = ['left', 'right'] as const;
 // NIfTI-1 DT_INT16: FreeSurfer's codes reach 2035.
 const INT16 = { nifti: 4, bytes: 2 };
 
@@ -54,76 +69,141 @@ async function labelsNifti(cropped: Uint16Array, volumes: Volumes): Promise<Uint
   return new Uint8Array(await through(out, new CompressionStream('gzip')));
 }
 
-/** Each fitted surface as a FreeSurfer triangle file: the envelopes' world metres back in surface RAS mm. */
-function surfaceFiles(envelopes: ReturnType<typeof readGlb>, grid: SurfaceGrid): ZipEntry[] {
-  return envelopes.map(({ name, positions, index }) => {
-    const [hemisphere, boundary] = name.split(':') as [keyof typeof HEMI, string];
-    const vertices = new Float32Array(positions.length);
-    // World is right, superior, posterior (manifest `from_surface_ras_mm`).
-    for (let v = 0; v < positions.length; v += 3) {
-      vertices[v] = positions[v]! * 1000;
-      vertices[v + 1] = -positions[v + 2]! * 1000;
-      vertices[v + 2] = positions[v + 1]! * 1000;
-    }
-    return {
-      name: `surf/${HEMI[hemisphere]}.${boundary}`,
-      bytes: writeSurface(vertices, index, grid),
-    };
-  });
+// FreeSurfer's MGH layout: a 284-byte big-endian header, the values with x fastest, then the scan
+// parameters (TR, flip angle, TE, TI, field of view).
+const MGH_HEADER_BYTES = 284;
+const MGH_UCHAR = 0;
+
+/**
+ * The scan's bytes on the conformed grid as a gzipped MGH volume of unsigned bytes. Its header
+ * states the grid as FreeSurfer does: each axis's voxel size and direction cosines, and where the
+ * centre voxel (`shape / 2`) lies in scanner RAS (c_ras).
+ */
+async function origMgz(t1: Uint8Array, volumes: Volumes): Promise<Uint8Array> {
+  const shape = volumes.segmentation.source_shape;
+  const matrix = volumes.grid_to_scanner_ras_mm;
+  if (t1.length !== shape[0] * shape[1] * shape[2]) throw new Error('The scan is not on its grid');
+  const out = new Uint8Array(MGH_HEADER_BYTES + t1.length + 5 * 4);
+  const view = new DataView(out.buffer);
+  [1, ...shape, 1, MGH_UCHAR, 0].forEach((value, i) => view.setInt32(4 * i, value));
+  view.setInt16(28, 1);
+  const sizes = [0, 1, 2].map((axis) => Math.hypot(...[0, 1, 2].map((r) => matrix[r]![axis]!)));
+  sizes.forEach((size, axis) => view.setFloat32(30 + 4 * axis, size));
+  [0, 1, 2].forEach((axis) =>
+    [0, 1, 2].forEach((r) =>
+      view.setFloat32(42 + 12 * axis + 4 * r, matrix[r]![axis]! / sizes[axis]!),
+    ),
+  );
+  matrix
+    .slice(0, 3)
+    .forEach((row, r) =>
+      view.setFloat32(
+        78 + 4 * r,
+        row[0]! * (shape[0] / 2) + row[1]! * (shape[1] / 2) + row[2]! * (shape[2] / 2) + row[3]!,
+      ),
+    );
+  out.set(t1, MGH_HEADER_BYTES);
+  // TR, flip angle, TE and TI are not known; the field of view is the grid's.
+  view.setFloat32(out.length - 4, shape[0] * sizes[0]!);
+  return new Uint8Array(await through(out, new CompressionStream('gzip')));
+}
+
+/** The grid's centre in scanner RAS, which a surface file states as its c_ras. */
+const centreOf = ({ grid_to_scanner_ras_mm: matrix, segmentation }: Volumes) =>
+  matrix
+    .slice(0, 3)
+    .map(
+      (row) =>
+        row[0]! * (segmentation.source_shape[0] / 2) +
+        row[1]! * (segmentation.source_shape[1] / 2) +
+        row[2]! * (segmentation.source_shape[2] / 2) +
+        row[3]!,
+    ) as Triple;
+
+interface Surfaces {
+  white: ZipEntry[];
+  pial: ZipEntry[];
+  sphere: ZipEntry[];
+  thickness: ZipEntry[];
+  sulc: ZipEntry[];
+  annotations: ZipEntry[];
+  cortex: ZipEntry[];
+  vertices: number;
 }
 
 /**
- * Per hemisphere, the thickness and, `withSulc`, the sulcal depth as FreeSurfer curvature files, and
- * each atlas as an annotation. The scan's per-vertex files hold the left hemisphere's vertices, then
- * the right's.
+ * Per hemisphere, each surface as a FreeSurfer triangle file, in the surface RAS millimetres the
+ * anatomy was built from, the thickness as a curvature file, each atlas as an annotation, and the
+ * cortex as a label: the vertices whose Desikan-Killiany region is cortical. A cortex `registered`
+ * to fsaverage, by the scan's registration or the subject's recon-all, adds its sphere.reg and its
+ * sulcal depth. The scan's per-vertex files hold the left hemisphere's vertices, then the right's.
  */
-function vertexFiles(
-  envelopes: ReturnType<typeof readGlb>,
-  atlases: readonly AtlasId[],
+function surfaceFiles(
   file: (name: string) => ArrayBuffer,
-  withSulc: boolean,
-): { thickness: ZipEntry[]; sulc: ZipEntry[]; annotations: ZipEntry[] } {
-  const sides = (['left', 'right'] as const).map((side) => {
+  atlases: readonly AtlasId[],
+  regions: readonly Region[],
+  grid: SurfaceGrid,
+  registered: boolean,
+): Surfaces {
+  const envelopes = readGlb(file('tissue-envelopes.glb'));
+  const sides = SIDES.map((side) => {
     const pial = envelopes.find(({ name }) => name === `${side}:pial`);
     if (!pial) throw new Error(`The scan has no ${side} pial surface`);
-    return { hemi: HEMI[side], vertices: pial.positions.length / 3, faces: pial.index.length / 3 };
+    return { side, hemi: HEMI[side], vertices: pial.positions.length / 3, faces: pial.index };
   });
   const [left, right] = sides as [(typeof sides)[number], (typeof sides)[number]];
-  const halves = <T extends Float32Array | Int16Array>(values: T, name: string) => {
-    if (values.length !== left.vertices + right.vertices)
+  const halves = <T extends Float32Array | Int16Array>(values: T, name: string, per = 1) => {
+    if (values.length !== per * (left.vertices + right.vertices))
       throw new Error(`${name} does not hold a value per vertex`);
-    return [values.subarray(0, left.vertices), values.subarray(left.vertices)] as [T, T];
+    return [values.subarray(0, per * left.vertices), values.subarray(per * left.vertices)] as [
+      T,
+      T,
+    ];
+  };
+  const positions = (surface: 'white' | 'pial' | 'sphere') =>
+    halves(new Float32Array(file(vertexSurfaceFile(surface))), vertexSurfaceFile(surface), 3);
+  const surface = (surface: 'white' | 'pial' | 'sphere', name: string) => {
+    const vertices = positions(surface);
+    return sides.map(({ hemi, faces }, s) => ({
+      name: `surf/${hemi}.${name}`,
+      bytes: writeSurface(vertices[s]!, faces, grid),
+    }));
   };
   const curvature = (name: string, source: string) => {
     const values = halves(new Float32Array(file(source)), source);
     return sides.map(({ hemi, faces }, s) => ({
       name: `surf/${hemi}.${name}`,
-      bytes: writeVertexValues(values[s]!, faces),
+      bytes: writeVertexValues(values[s]!, faces.length / 3),
     }));
   };
+  const labels = (atlas: AtlasId) => halves(new Int16Array(file(vertexLabelsFile(atlas))), atlas);
+  const white = positions('white');
+  const desikan = labels('desikan');
+  // Both sides' Desikan-Killiany regions share their codes.
+  const cortical = new Set(
+    regions
+      .filter((r) => r.atlas === 'desikan' && r.kind === 'cortex')
+      .map((r) => r.source_label_id),
+  );
   return {
+    white: surface('white', 'white'),
+    pial: surface('pial', 'pial'),
+    sphere: registered ? surface('sphere', 'sphere.reg') : [],
     thickness: curvature('thickness', VERTEX_THICKNESS_FILE),
-    sulc: withSulc ? curvature('sulc', VERTEX_SULC_FILE) : [],
+    sulc: registered ? curvature('sulc', VERTEX_SULC_FILE) : [],
     annotations: atlases.flatMap((atlas) => {
-      const name = vertexLabelsFile(atlas);
-      const labels = halves(new Int16Array(file(name)), name);
+      const values = labels(atlas);
       return sides.map(({ hemi }, s) => ({
         name: `label/${hemi}.${annotationName(atlas)}.annot`,
-        bytes: writeAnnotation(labels[s]!, colourTable(atlas, hemi)),
+        bytes: writeAnnotation(values[s]!, colourTable(atlas, hemi)),
       }));
     }),
+    cortex: sides.map(({ hemi }, s) => {
+      const vertices = [...desikan[s]!.keys()].filter((v) => cortical.has(desikan[s]![v]!));
+      return { name: `label/${hemi}.cortex.label`, bytes: writeLabel(vertices, white[s]!) };
+    }),
+    vertices: left.vertices,
   };
-}
-
-interface Contents {
-  surfaces: readonly ZipEntry[];
-  vertices: number;
-  thickness: readonly ZipEntry[];
-  /** The sulcal depth, measured with the registration. */
-  sulc: readonly ZipEntry[];
-  annotations: readonly ZipEntry[];
-  /** Whether the atlases were carried from fsaverage; otherwise Desikan-Killiany is MindSnap's. */
-  registered: boolean;
 }
 
 const names = (entries: readonly ZipEntry[]) => entries.map(({ name }) => name).join(', ');
@@ -134,102 +214,139 @@ const day = (at: Date) =>
     .map((part) => String(part).padStart(2, '0'))
     .join('-');
 
-const MEASUREMENTS = [
-  EXPORT_STATISTICS,
-  '  The measurements of the Statistics sheet, one per row, with the name and the code each',
-  "  region has in its atlas's own files.",
-];
-
+/** What each file of the archive is. */
 function readme(
-  file: string,
+  statistics: ScanStatistics,
   made: string,
   at: Date,
-  { surfaces, vertices, thickness, sulc, annotations, registered }: Contents,
+  labels: string,
+  surfaces: Surfaces | null,
+  folderAtlases: readonly AtlasId[],
 ) {
+  const subject = statistics.cortex === 'subject';
+  const registered = subject || statistics.registration !== null;
   const lines = [
-    'Planum, your scan',
+    subject ? 'Planum, your FreeSurfer subject' : 'Planum, your scan',
     '',
-    `Source file: ${file}`,
+    `${subject ? 'Subject' : 'Source file'}: ${statistics.input.file}`,
     `Made by: ${made}`,
     `Exported: ${day(at)}`,
     '',
-    EXPORT_LABELS,
-    "  MindSnap's labels in FreeSurfer's codes (FreeSurferColorLUT.txt): the aseg structures and the",
-    "  Desikan-Killiany cortical parcels. FreeSurfer's conformed grid, 256 x 256 x 256 voxels of 1 mm",
-    '  in LIA order. The sform places it on the scan, in scanner RAS.',
+    surfaces
+      ? 'The folder is laid out as a FreeSurfer subject: in SUBJECTS_DIR, FreeSurfer’s tools read it as one.\nPlanum opens it again from Open your scan, as this ZIP archive or as the folder.'
+      : 'Planum does not open this archive again: the cortex was meshed from the labels, and the archive\nholds no surfaces.',
+    '',
+    PROVENANCE_FILE,
+    '  How the scan was made, for a program to read: the Planum that built it, each step with its tool',
+    '  and version, the grid, the time each stage took and the registration’s checks.',
+    '',
+    EXPORT_T1,
+    subject
+      ? '  The subject’s orig.mgz as Planum shows it, not as recon-all wrote it: bytes in proportion to its'
+      : '  The scan on FreeSurfer’s conformed grid, 256 x 256 x 256 voxels of 1 mm in LIA order, as Planum',
+    subject
+      ? '  values, the median of the cerebral white matter at 144 and brighter voxels at 255.'
+      : '  shows it: bytes in proportion to the signal, the median of the cerebral white matter at 144 and',
+    ...(subject
+      ? []
+      : ['  brighter voxels at 255. The header places the grid on the scan, in scanner RAS.']),
+    '',
+    labels,
+    subject
+      ? '  The subject’s aparc+aseg with the codes Planum reads (FreeSurferColorLUT.txt): the aseg structures'
+      : "  MindSnap's labels in FreeSurfer's codes (FreeSurferColorLUT.txt): the aseg structures and the",
+    subject
+      ? '  and the Desikan-Killiany cortical parcels. Every other code reads 0. On the same grid.'
+      : '  Desikan-Killiany cortical parcels, on the same grid. The sform places it on the scan.',
   ];
-  if (surfaces.length) {
+  if (surfaces) {
     lines.push(
       '',
-      names(surfaces),
-      `  TopoFit's white and pial surfaces as FreeSurfer triangle files, ${vertices} vertices each, in the`,
-      '  surface RAS (tkregister) of that grid. Each file states where the grid lies in scanner RAS (c_ras).',
+      names([...surfaces.white, ...surfaces.pial]),
+      subject
+        ? '  The subject’s white and pial surfaces as its folder holds them, in the surface RAS (tkregister)'
+        : `  TopoFit's white and pial surfaces as FreeSurfer triangle files, ${surfaces.vertices} vertices each, in the`,
+      subject
+        ? '  of that grid. Each file states where the grid lies in scanner RAS (c_ras).'
+        : '  surface RAS (tkregister) of that grid. Each file states where the grid lies in scanner RAS (c_ras).',
+    );
+    if (surfaces.sphere.length)
+      lines.push(
+        '',
+        names(surfaces.sphere),
+        subject
+          ? '  The subject’s sphere.reg: each white-surface vertex on the sphere recon-all registered to'
+          : '  Each white-surface vertex on the sphere FreeSurfer 8.2’s mris_register aligned with its',
+        subject
+          ? '  fsaverage. mri_surf2surf and mris_apply_reg map values between the subject and fsaverage.'
+          : '  folding atlas, as recon-all registers a subject to fsaverage. mri_surf2surf and mris_apply_reg',
+        ...(subject ? [] : ['  map values between this scan and fsaverage through it.']),
+      );
+    lines.push(
       '',
-      names(thickness),
-      '  The cortical thickness at each vertex, mm, as FreeSurfer curvature files: the mean of the distance',
-      '  from the white surface to the pial surface and of the distance back. 0 where no parcel was found.',
-      '',
-      ...(sulc.length
-        ? [
-            names(sulc),
-            "  FreeSurfer's sulcal depth at each vertex, mm, as FreeSurfer curvature files: how far the point",
-            '  moved as mris_inflate inflated the white surface, positive in sulci, around a mean of 0 over',
-            '  the vertices of the mesh that was inflated (the white surface remeshed to 0.75 mm edges).',
-            '',
-          ]
-        : []),
-      names(annotations),
-      ...(registered
-        ? [
-            "  Each atlas at each vertex, as FreeSurfer annotations with fsaverage's colour tables. The atlases",
-            "  were carried from fsaverage by FreeSurfer's registration of the surfaces.",
-          ]
+      names(surfaces.thickness),
+      subject
+        ? '  The cortical thickness at each vertex, mm, as recon-all measured it.'
+        : '  The cortical thickness at each vertex, mm, as FreeSurfer curvature files: the mean of the distance',
+      ...(subject
+        ? []
         : [
-            "  MindSnap's Desikan-Killiany label at each vertex, as FreeSurfer annotations with aparc's colour",
-            '  table. The archive holds the other atlases once the scan shows them.',
+            '  from the white surface to the pial surface and of the distance back. 0 where no parcel was found.',
           ]),
+    );
+    if (surfaces.sulc.length)
+      lines.push(
+        '',
+        names(surfaces.sulc),
+        ...(subject
+          ? ['  The sulcal depth at each vertex, mm, as recon-all measured it.']
+          : [
+              "  FreeSurfer's sulcal depth at each vertex, mm, as FreeSurfer curvature files: how far the point",
+              '  moved as mris_inflate inflated the white surface, positive in sulci, around a mean of 0 over',
+              '  the vertices of the mesh that was inflated (the white surface remeshed to 0.75 mm edges).',
+            ]),
+      );
+    lines.push(
+      '',
+      names(surfaces.annotations),
+      ...(subject
+        ? [
+            "  Each atlas at each vertex, as FreeSurfer annotations with fsaverage's colour tables.",
+            `  ${folderAtlases.map((atlas) => annotationName(atlas)).join(' and ')} ${folderAtlases.length > 1 ? 'are' : 'is'} the folder’s own, a label fsaverage’s table lacks left out; the`,
+            '  others were read from fsaverage, a vertex taking the label of its nearest fsaverage vertex on',
+            '  sphere.reg.',
+          ]
+        : registered
+          ? [
+              "  Each atlas at each vertex, as FreeSurfer annotations with fsaverage's colour tables. The atlases",
+              "  were carried from fsaverage by FreeSurfer's registration of the surfaces.",
+            ]
+          : [
+              "  MindSnap's Desikan-Killiany label at each vertex, as FreeSurfer annotations with aparc's colour",
+              '  table. The archive holds the other atlases once the scan shows them.',
+            ]),
+      '',
+      names(surfaces.cortex),
+      '  The cortex as FreeSurfer label files: the vertices whose Desikan-Killiany label is a cortical',
+      '  region, at their white-surface position. The medial wall is left out.',
     );
   }
   lines.push(
     '',
-    ...MEASUREMENTS,
+    EXPORT_STATISTICS,
+    '  The measurements of the Statistics sheet, one per row, with the name and the code each',
+    "  region has in its atlas's own files.",
     '',
-    'Measured in a browser by a research method. Not for diagnosis, treatment or any clinical decision.',
+    `${subject ? 'Read' : 'Measured'} in a browser by a research method. Not for diagnosis, treatment or any clinical decision.`,
     'https://planumatlas.com/docs/features/your-scan.html',
     '',
   );
   return new TextEncoder().encode(lines.join('\n'));
 }
 
-/** What a FreeSurfer subject's archive holds, and where its files go. */
-function subjectReadme(subject: string, made: string, at: Date, annotations: readonly ZipEntry[]) {
-  return new TextEncoder().encode(
-    [
-      'Planum, your FreeSurfer subject',
-      '',
-      `Subject: ${subject}`,
-      `Made by: ${made}`,
-      `Exported: ${day(at)}`,
-      '',
-      names(annotations),
-      "  Each atlas at each vertex of the subject's own surfaces, as FreeSurfer annotations with",
-      "  fsaverage's colour tables. A vertex takes the label of its nearest fsaverage vertex on the",
-      "  subject's sphere.reg. Copy the files into the subject's label folder to use them with",
-      "  FreeSurfer. The subject's own files are not copied here.",
-      '',
-      ...MEASUREMENTS,
-      '',
-      'Read in a browser by a research method. Not for diagnosis, treatment or any clinical decision.',
-      'https://planumatlas.com/docs/features/your-scan.html',
-      '',
-    ].join('\n'),
-  );
-}
-
 /**
- * The archive of the open scan, from the anatomy's `files` (files.ts): the labels, where the cortex
- * was fitted its four surfaces, thickness and atlases, and a note of what each file is. Its entries lie in one folder named
- * after the scan, so that several scans' archives unpack side by side.
+ * The archive of the open scan, from the anatomy's `files` (files.ts). Its entries lie in one folder
+ * named after the scan, so that several scans' archives unpack side by side.
  */
 export async function scanExport(
   files: ReadonlyMap<string, ArrayBuffer>,
@@ -241,81 +358,72 @@ export async function scanExport(
     return bytes;
   };
   const json = <T>(name: string) => JSON.parse(new TextDecoder().decode(file(name))) as T;
+  const gunzip = (name: string) =>
+    through(new Uint8Array(file(name)), new DecompressionStream('gzip'));
   const volumes = json<Volumes>('volumes.json');
   const statistics = json<ScanStatistics>(STATISTICS_FILE);
+  const provenance = json<ScanProvenance>(PROVENANCE_FILE);
   const { anatomy, atlases, regions } = json<{
     anatomy: { reconstruction: string };
     atlases: { id: AtlasId }[];
     regions: Region[];
   }>('manifest.json');
-  const measurements = {
-    name: EXPORT_STATISTICS,
-    bytes: new TextEncoder().encode(statisticsCsv(regions, statistics)),
-  };
-  const { reconstruction } = anatomy;
+  const subject = statistics.cortex === 'subject';
+  const labels = subject ? EXPORT_SUBJECT_LABELS : EXPORT_LABELS;
+  // A cortex meshed from the labels follows the voxels and is no surface to hand on.
+  const surfaces =
+    statistics.cortex === 'fitted' || subject
+      ? surfaceFiles(
+          file,
+          atlases.map(({ id }) => id),
+          regions,
+          { volume: `../${EXPORT_T1}`, centre: centreOf(volumes) },
+          subject || statistics.registration !== null,
+        )
+      : null;
+  const [cropped, t1] = await Promise.all([gunzip('aseg.volume'), gunzip('mri.volume')]);
   const folder = `${scanStem(statistics.input.file)}-planum`;
-  const archive = async (entries: readonly ZipEntry[]) => ({
+  const entries: ZipEntry[] = [
+    {
+      name: EXPORT_README,
+      bytes: readme(
+        statistics,
+        anatomy.reconstruction,
+        at,
+        labels,
+        surfaces,
+        (statistics.folder_atlases ?? []) as AtlasId[],
+      ),
+    },
+    {
+      name: PROVENANCE_FILE,
+      bytes: new TextEncoder().encode(
+        `${JSON.stringify({ ...provenance, exported: { date: day(at), planum: version } }, null, 2)}\n`,
+      ),
+    },
+    { name: EXPORT_T1, bytes: await origMgz(new Uint8Array(t1), volumes) },
+    { name: labels, bytes: await labelsNifti(new Uint16Array(cropped), volumes) },
+    ...(surfaces
+      ? [
+          ...surfaces.white,
+          ...surfaces.pial,
+          ...surfaces.sphere,
+          ...surfaces.thickness,
+          ...surfaces.sulc,
+          ...surfaces.annotations,
+          ...surfaces.cortex,
+        ]
+      : []),
+    {
+      name: EXPORT_STATISTICS,
+      bytes: new TextEncoder().encode(statisticsCsv(regions, statistics)),
+    },
+  ];
+  return {
     name: `${folder}.zip`,
     bytes: await zip(
       entries.map(({ name, bytes }) => ({ name: `${folder}/${name}`, bytes })),
       at,
     ),
-  });
-  if (statistics.cortex === 'subject') {
-    const own = statistics.folder_atlases;
-    if (!own) throw new Error('The subject does not record its folder’s annotations');
-    const { annotations } = vertexFiles(
-      readGlb(file('tissue-envelopes.glb')),
-      atlases.map(({ id }) => id).filter((id) => !own.includes(id)),
-      file,
-      false,
-    );
-    return archive([
-      {
-        name: 'README.txt',
-        bytes: subjectReadme(statistics.input.file, reconstruction, at, annotations),
-      },
-      ...annotations,
-      measurements,
-    ]);
-  }
-
-  const cropped = new Uint16Array(
-    await through(new Uint8Array(file('aseg.volume')), new DecompressionStream('gzip')),
-  );
-  const half = volumes.segmentation.source_shape.map((n) => n / 2);
-  const centre = volumes.grid_to_scanner_ras_mm
-    .slice(0, 3)
-    .map((row) => row[0]! * half[0]! + row[1]! * half[1]! + row[2]! * half[2]! + row[3]!) as Triple;
-  // A cortex meshed from the labels follows the voxels and is no surface to hand on.
-  const envelopes = statistics.cortex === 'fitted' ? readGlb(file('tissue-envelopes.glb')) : [];
-  const surfaces = surfaceFiles(envelopes, { volume: `../${EXPORT_LABELS}`, centre });
-  const vertices = (envelopes[0]?.positions.length ?? 0) / 3;
-  const { thickness, sulc, annotations } = envelopes.length
-    ? vertexFiles(
-        envelopes,
-        atlases.map(({ id }) => id),
-        file,
-        statistics.registration !== null,
-      )
-    : { thickness: [], sulc: [], annotations: [] };
-  return archive([
-    {
-      name: 'README.txt',
-      bytes: readme(statistics.input.file, reconstruction, at, {
-        surfaces,
-        vertices,
-        thickness,
-        sulc,
-        annotations,
-        registered: statistics.registration !== null,
-      }),
-    },
-    { name: EXPORT_LABELS, bytes: await labelsNifti(cropped, volumes) },
-    ...surfaces,
-    ...thickness,
-    ...sulc,
-    ...annotations,
-    measurements,
-  ]);
+  };
 }

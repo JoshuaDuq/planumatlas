@@ -1,5 +1,7 @@
 // A ZIP archive of files held in memory: each entry deflated, with the CRC-32 of its bytes, then the
 // central directory (PKWARE APPNOTE 4.3). Names are UTF-8; no entry or archive reaches 4 GB.
+// An archive is read back from its central directory, as unzip programs read one.
+import { ScanError } from './scan-error.ts';
 
 const CRC_TABLE = Uint32Array.from({ length: 256 }, (_, n) => {
   let c = n;
@@ -19,6 +21,7 @@ export interface ZipEntry {
   bytes: Uint8Array;
 }
 
+const STORED = 0;
 const DEFLATE = 8;
 const VERSION = 20;
 // General-purpose bit 11: the name is UTF-8.
@@ -78,4 +81,93 @@ export async function zip(entries: readonly ZipEntry[], at: Date): Promise<Uint8
   view.setUint32(record + 12, directory, true);
   view.setUint32(record + 16, local, true);
   return out;
+}
+
+const LOCAL = 0x04034b50;
+const DIRECTORY = 0x02014b50;
+const END = 0x06054b50;
+const END_BYTES = 22;
+// What may follow the end record: the archive's comment.
+const COMMENT_BYTES = 0xffff;
+// ZIP64's locator, which lies just before the end record of an archive of 4 GB or more.
+const ZIP64_LOCATOR = 0x07064b50;
+const ZIP64_LOCATOR_BYTES = 20;
+// A field ZIP64 moved to its own record.
+const ZIP64_FIELD = 0xffffffff;
+const ENCRYPTED = 0x0001;
+
+/**
+ * Every file of a ZIP archive, with its path in it; a folder's own entry is left out. An entry is
+ * stored or deflated, as this module and unzip programs write it, and must match its size and CRC-32.
+ * An archive that is split, ZIP64, encrypted, compressed another way or damaged is refused (`zip`).
+ */
+export async function unzip(archive: Uint8Array): Promise<ZipEntry[]> {
+  const refuse = (cause?: unknown): never => {
+    throw new ScanError('zip', cause === undefined ? undefined : { cause });
+  };
+  const view = new DataView(archive.buffer, archive.byteOffset, archive.byteLength);
+  const within = (at: number, length: number) => {
+    if (at < 0 || at + length > archive.length) refuse();
+    return at;
+  };
+  const u16 = (at: number) => view.getUint16(within(at, 2), true);
+  const u32 = (at: number) => view.getUint32(within(at, 4), true);
+  const bytes = (at: number, length: number) => archive.subarray(within(at, length), at + length);
+
+  let end = archive.length - END_BYTES;
+  const first = Math.max(0, end - COMMENT_BYTES);
+  while (end >= first && view.getUint32(end, true) !== END) end--;
+  if (end < first) refuse();
+  if (end >= ZIP64_LOCATOR_BYTES && u32(end - ZIP64_LOCATOR_BYTES) === ZIP64_LOCATOR) refuse();
+  const [disk, directoryDisk, onDisk, count, size, offset] = [
+    u16(end + 4),
+    u16(end + 6),
+    u16(end + 8),
+    u16(end + 10),
+    u32(end + 12),
+    u32(end + 16),
+  ];
+  if (disk || directoryDisk || onDisk !== count || offset + size > end) refuse();
+
+  const entries: ZipEntry[] = [];
+  let at = offset;
+  for (let n = 0; n < count; n++) {
+    if (u32(at) !== DIRECTORY) refuse();
+    const [flags, method, crc, packed, length, nameLength, local] = [
+      u16(at + 8),
+      u16(at + 10),
+      u32(at + 16),
+      u32(at + 20),
+      u32(at + 24),
+      u16(at + 28),
+      u32(at + 42),
+    ];
+    const name = new TextDecoder().decode(bytes(at + 46, nameLength));
+    at += 46 + nameLength + u16(at + 30) + u16(at + 32);
+    if (name.endsWith('/')) continue;
+    if (
+      flags & ENCRYPTED ||
+      (method !== STORED && method !== DEFLATE) ||
+      [packed, length, local].includes(ZIP64_FIELD) ||
+      u32(local) !== LOCAL
+    )
+      refuse();
+    // The local header's name and extra field may differ in length from the directory's.
+    const data = bytes(local + 30 + u16(local + 26) + u16(local + 28), packed);
+    const content =
+      method === STORED
+        ? data.slice()
+        : new Uint8Array(
+            await new Response(
+              new Blob([data as BlobPart])
+                .stream()
+                .pipeThrough(new DecompressionStream('deflate-raw')),
+            )
+              .arrayBuffer()
+              .catch(refuse),
+          );
+    if (content.length !== length || crc32(content) !== crc) refuse();
+    entries.push({ name, bytes: content });
+  }
+  return entries;
 }

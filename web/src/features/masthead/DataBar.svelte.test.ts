@@ -564,7 +564,7 @@ describe('DataBar lists', () => {
     await expect
       .element(opener)
       .toHaveAccessibleDescription(
-        'A T1-weighted NIfTI, .mgz or DICOM series, segmented on this device, or a FreeSurfer subject folder. Nothing is uploaded.',
+        'A T1-weighted NIfTI, .mgz or DICOM series, segmented on this device, a FreeSurfer subject folder, or an archive Planum saved. Nothing is uploaded.',
       );
     // The dialog takes the file: the list holds no file input of its own.
     expect(bar().querySelector('input[type="file"]')).toBeNull();

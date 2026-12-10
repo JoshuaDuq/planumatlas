@@ -128,6 +128,7 @@ export async function registeredLayers(
 ): Promise<{
   layers: AtlasLayers;
   sulc: Record<Hemisphere, Float32Array>;
+  sphere: Record<Hemisphere, Float32Array>;
   registration: Record<Side, RegistrationCheck>;
 }> {
   const clocks: Clock[] = HEMISPHERES.map(() => ({ done: 0, step: 0, since: performance.now() }));
@@ -169,6 +170,7 @@ export async function registeredLayers(
       body: { lh: lh!.body, rh: rh!.body },
     },
     sulc: { lh: registered[0]!.sulc, rh: registered[1]!.sulc },
+    sphere: { lh: registered[0]!.sphere, rh: registered[1]!.sphere },
     registration: { left: left!, right: right! },
   };
 }

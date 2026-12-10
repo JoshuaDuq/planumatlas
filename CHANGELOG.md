@@ -30,9 +30,11 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   grey–white contrast (`pctsurfcon`) by hemisphere, with each region’s in the CSV. A subject folder
   also gives `mri_cnr`’s contrast-to-noise ratios, `wm-anat-snr`’s white-matter SNR, and the Euler
   number and topological defects of each `?h.orig.nofix`. It says where white matter is not clearly brighter than the cortex,
-  so that the file does not look T1-weighted. **Download labels and surfaces (ZIP)** saves the labels as a NIfTI
-  volume and, as FreeSurfer files, the fitted surfaces, the thickness at each vertex and each atlas as an
-  annotation, placed on the scan, with the sheet’s CSV. **Colour** › **Morphometry** › **Cortical thickness** colours the
+  so that the file does not look T1-weighted. **Download labels and surfaces (ZIP)** saves a FreeSurfer subject folder:
+  `orig.mgz`, the labels as a NIfTI volume and, as FreeSurfer files, the fitted surfaces, `sphere.reg`
+  once registered, the thickness at each vertex, each atlas as an annotation and `cortex.label`, placed
+  on the scan, with the sheet’s CSV and a `provenance.json`. **Open your scan…** opens that archive
+  again, as the `.zip` or its folder, in seconds and without WebGPU or a licence. **Colour** › **Morphometry** › **Cortical thickness** colours the
   fitted cortex by its thickness. A subject folder and a registered scan carry their own sulcal
   depth and offer **Sulcal depth** there, and the archive holds it. The sulci of a scan are shaded by the
   openness of its own pial surfaces, as a published cortex’s are. Its regions carry the group data of a published anatomy: CAB-NP
