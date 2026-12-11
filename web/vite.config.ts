@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
@@ -11,6 +12,19 @@ import { ASSET_BASE } from './build/site.ts';
 import { yamlRecords } from './build/yaml-records.ts';
 
 const repositoryRoot = fileURLToPath(new URL('../', import.meta.url));
+
+/** The commit checked out; a tree without git, as a source archive unpacks, names its version. */
+function commit(): string {
+  try {
+    return execFileSync('git', ['describe', '--always', '--dirty', '--abbrev=40', '--exclude=*'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  } catch {
+    const { version } = JSON.parse(readFileSync(new URL('package.json', import.meta.url), 'utf8'));
+    return `no-git-${version}`;
+  }
+}
 
 // The scan's runtimes and weights (brainchop, onnxruntime, TopoFit) load only when a reader opens a
 // scan, so they stay out of assets/, which the service worker stores at install.
@@ -31,11 +45,7 @@ export default defineConfig({
     // (public/scan-tools/), which "Your scan" registers each cortex with.
     'import.meta.env.SCAN_TOOLS': JSON.stringify(`${ASSET_BASE}scan-tools/`),
     // The commit the site is built from, which a scan's provenance.json names.
-    'import.meta.env.PLANUM_COMMIT': JSON.stringify(
-      execFileSync('git', ['describe', '--always', '--dirty', '--abbrev=40', '--exclude=*'], {
-        encoding: 'utf8',
-      }).trim(),
-    ),
+    'import.meta.env.PLANUM_COMMIT': JSON.stringify(commit()),
   },
   // The published models and diffusion data live in the repository's public/, beside the live viewer.
   publicDir: resolve(repositoryRoot, 'public'),

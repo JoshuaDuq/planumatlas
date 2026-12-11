@@ -67,7 +67,10 @@ export interface BrowserRuntime {
 
 export interface ScanProvenance {
   schema_version: typeof PROVENANCE_SCHEMA;
-  /** The Planum that built the anatomy, and the commit it was built from (`-dirty` with changes). */
+  /**
+   * The Planum that built the anatomy, and the commit it was built from (`-dirty` with changes,
+   * `no-git-<version>` without git).
+   */
   planum: string;
   commit?: string;
   /** The local day the anatomy was built, ISO 8601. */
