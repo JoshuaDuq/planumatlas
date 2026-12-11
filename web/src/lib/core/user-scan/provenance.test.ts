@@ -174,6 +174,8 @@ describe('provenance.json', () => {
         grid: { ...fitted.grid, vox2ras: GRID_TO_SCANNER.map((row) => row.map(String)) },
       },
       'no building time': { ...fitted, seconds: { ...fitted.seconds, building: null } },
+      'no cautions': { ...fitted, cautions: undefined },
+      'a caution not named': { ...fitted, cautions: [1] },
       'a fitted scan with folder atlases': { ...fitted, folder_atlases: ['desikan'] },
       'a subject without them': { ...subject, folder_atlases: undefined },
       'a registered subject': { ...subject, registration: {} },

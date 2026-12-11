@@ -271,7 +271,8 @@ export function readProvenance(bytes: ArrayBuffer): ScanProvenance {
   const { exported: _, ...provenance } = JSON.parse(
     new TextDecoder().decode(bytes),
   ) as ScanProvenance;
-  const { schema_version, input, cortex, grid, seconds, registration, folder_atlases } = provenance;
+  const { schema_version, input, cortex, grid, seconds, registration, folder_atlases, cautions } =
+    provenance;
   if (typeof schema_version === 'number' && schema_version < PROVENANCE_SCHEMA)
     throw new ScanError('archiveOld');
   if (
@@ -280,6 +281,8 @@ export function readProvenance(bytes: ArrayBuffer): ScanProvenance {
     !CORTICES.includes(cortex) ||
     !isMatrix(grid?.vox2ras) ||
     typeof seconds?.building !== 'number' ||
+    !Array.isArray(cautions) ||
+    !cautions.every((caution) => typeof caution === 'string') ||
     (cortex === 'subject') !== Array.isArray(folder_atlases) ||
     (cortex !== 'fitted' && registration !== null)
   )
