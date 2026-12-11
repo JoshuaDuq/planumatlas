@@ -21,7 +21,12 @@ import { readLayers, type AtlasId, type Fsaverage } from './fsaverage/read.ts';
 import { mghGrid, mghToNifti } from './mgh.ts';
 import { ASEG_LABELS, DESIKAN_LABELS, isCortex } from './mindsnap.ts';
 import { templateSpace, WARP_FILE } from './mni.ts';
-import { PROVENANCE_FILE, readProvenance, type ScanProvenance } from './provenance.ts';
+import {
+  LABELS_AT_EDGE,
+  PROVENANCE_FILE,
+  readProvenance,
+  type ScanProvenance,
+} from './provenance.ts';
 import { readSurface } from './register/surface-file.ts';
 import {
   isConformed,
@@ -635,6 +640,7 @@ export async function buildSubjectFiles(
         schema_version: 1,
         input: scan.input,
         white_to_cortex: whiteToCortex(codes, t1),
+        labels_at_edge: scan.cautions.includes(LABELS_AT_EDGE),
         cortex: scan.cortex,
         seconds: { ...scan.seconds, building: building() },
         surfaces: read ? surfaceAreas(read.surfaces) : null,

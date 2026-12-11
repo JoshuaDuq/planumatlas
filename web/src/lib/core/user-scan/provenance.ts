@@ -15,6 +15,8 @@ import {
 export const PROVENANCE_FILE = 'provenance.json';
 /** The provenance's form; an archive of an earlier one is refused as an earlier Planum's. */
 export const PROVENANCE_SCHEMA = 2;
+/** The caution of a scan whose labels reach its field of view's edge, which an archive cannot measure again. */
+export const LABELS_AT_EDGE = 'labels-at-edge';
 /** The exact surface RAS millimetres of each fitted or read surface, float32 x y z, left then right. */
 export const vertexSurfaceFile = (surface: 'white' | 'pial' | 'sphere'): string =>
   `vertex-${surface}.bin`;
@@ -112,6 +114,7 @@ type Described = Pick<
   | 'folder_atlases'
   | 'white_to_cortex'
   | 'unparcelled'
+  | 'labels_at_edge'
 >;
 
 /** Where an atlas's label at each vertex comes from. */
@@ -127,13 +130,15 @@ function atlasSource(id: string, { cortex, registration, folder_atlases }: Descr
 }
 
 /** The sheet's cautions; none of a subject, whose labels and surfaces are FreeSurfer's. */
-function cautions({ cortex, input, white_to_cortex, unparcelled, registration }: Described) {
+function cautions(statistics: Described) {
+  const { cortex, input, white_to_cortex, unparcelled, registration } = statistics;
   if (cortex === 'subject') return [];
   return [
     ...(weakT1Contrast(white_to_cortex) ? ['weak-t1-contrast'] : []),
     ...(unparcelled ? disagreeingSides(unparcelled).map((side) => `unparcelled-${side}`) : []),
     ...(coarseVoxels(input.voxel_mm) ? ['coarse-voxels'] : []),
     ...(registration && fitOutsideTested(registration) ? ['registration-outside-tested'] : []),
+    ...(statistics.labels_at_edge ? [LABELS_AT_EDGE] : []),
   ];
 }
 

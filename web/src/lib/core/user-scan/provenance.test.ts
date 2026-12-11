@@ -34,7 +34,7 @@ const RUNTIME = {
   user_agent: 'Mozilla/5.0 Chrome/143',
   webgpu: { vendor: 'apple', architecture: 'metal-3' },
 };
-const made = (statistics: typeof FITTED) =>
+const made = (statistics: Parameters<typeof scanProvenance>[0]) =>
   scanProvenance(statistics, 'Made by', GRID_TO_SCANNER, ATLASES, RUNTIME);
 
 const bytes = (provenance: object) => new TextEncoder().encode(JSON.stringify(provenance)).buffer;
@@ -115,13 +115,16 @@ describe('provenance.json', () => {
         white_to_cortex: 1.1,
         unparcelled: { left: 0.1, right: 0.2 },
         registration,
+        labels_at_edge: true,
       }).cautions,
     ).toEqual([
       'weak-t1-contrast',
       'unparcelled-right',
       'coarse-voxels',
       'registration-outside-tested',
+      'labels-at-edge',
     ]);
+    expect(made({ ...FITTED, labels_at_edge: false }).cautions).toEqual([]);
     // A subject's labels and surfaces are FreeSurfer's: the sheet's cautions do not bear on them.
     expect(made({ ...SUBJECT, white_to_cortex: 1.1 }).cautions).toEqual([]);
   });

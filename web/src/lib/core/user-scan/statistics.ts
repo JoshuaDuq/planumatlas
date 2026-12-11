@@ -42,7 +42,8 @@ export interface ScanStatistics {
   white_to_cortex: number;
   /**
    * Of a scan segmented here: whether mindsnap's labels reach the edge of its field of view
-   * (scan.ts `labelsAtEdge`). Absent of a FreeSurfer subject and of an archive read back.
+   * (scan.ts `labelsAtEdge`), and of its archive as its provenance's cautions say. Absent of a
+   * FreeSurfer subject.
    */
   labels_at_edge?: boolean;
   /**

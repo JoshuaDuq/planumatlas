@@ -1758,6 +1758,8 @@ describe('the anatomy of a subject', () => {
           schema_version: 1,
           input: { file: 'sub-01_T1w.nii.gz', shape: [176, 256, 256], voxel_mm: [1, 1, 1.2] },
           white_to_cortex: whiteToCortex(codes, t1),
+          // The scan's field of view is not in the archive: its provenance's cautions give it back.
+          labels_at_edge: registered,
           cortex: 'fitted',
           seconds: {
             segmentation: 30,
@@ -1825,6 +1827,7 @@ describe('the anatomy of a subject', () => {
           schema_version: 1,
           input: { file: 'sub-01_T1w.nii.gz', shape: [176, 256, 256], voxel_mm: [1, 1, 1.2] },
           white_to_cortex: whiteToCortex(codes, t1),
+          labels_at_edge: true,
           cortex: 'no-licence',
           seconds: { segmentation: 30, surfaces: null, registration: null, building: 4 },
           surfaces: null,
