@@ -641,7 +641,14 @@
         <div class="scan-series-list">
           {#each dicom.series as series (series.id)}
             <label class="scan-series-row">
-              <input type="radio" name="{uid}-series" value={series.id} bind:group={chosen} />
+              <!-- Not bind:group, whose runtime would join the first visit's entry (BUILD-15). -->
+              <input
+                type="radio"
+                name="{uid}-series"
+                value={series.id}
+                checked={chosen === series.id}
+                onchange={() => (chosen = series.id)}
+              />
               <span class="scan-series-name">{series.number} · {series.description}</span>
               <span class="scan-series-meta">
                 {copy.dicom.meta(series.images, series.columns, series.rows)}
