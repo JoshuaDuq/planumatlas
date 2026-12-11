@@ -56,6 +56,17 @@ function byFolder(files: File[]): File[][] {
 }
 
 /**
+ * The first line of dcm2niix's log that refuses to decode a transfer syntax (nii_dicom.cpp's three
+ * wordings), not its warning that a file states none.
+ */
+export const undecodedLine = (log: readonly string[]): string | undefined =>
+  log.find((line) =>
+    /Unsupported transfer syntax|Unable to decompress DICOM transfer syntax|Unable to decode .* Transfer Syntax/.test(
+      line,
+    ),
+  );
+
+/**
  * A folder's series as dcm2niix lists them. A folder without one gives the line of the log that
  * refused a transfer syntax, if one did: those files are DICOM that dcm2niix cannot decode.
  */
@@ -67,7 +78,7 @@ async function listed(
   if (exitCode === exitCodes.noValidFiles) {
     return {
       listing: [],
-      undecoded: log.find((line) => line.includes('Unsupported transfer syntax')),
+      undecoded: undecodedLine(log),
     };
   }
   const listing = written.find(({ name }) => name === 'dcm2niix_series.json');
