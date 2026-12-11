@@ -390,7 +390,7 @@ describe('the export of a scan without fitted surfaces', () => {
     ) as Uint8Array[];
     const readme = new TextDecoder().decode(readmeFile);
     expect(readme).toContain('Exported: 2026-12-08');
-    expect(readme).not.toContain('CSV');
+    expect(readme).not.toMatch(/csv/i);
     expect(readme).toContain('Estimated in a browser by a research method.');
     expect(readme).toContain('Planum opens it again from Open your scan');
     expect(readme).not.toContain('surf/');
