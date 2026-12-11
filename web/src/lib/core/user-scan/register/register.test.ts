@@ -86,6 +86,48 @@ describe('registeredLayers', () => {
     expect(workers.map(({ terminated }) => terminated)).toEqual([true, true]);
   });
 
+  it('ends once both workers have ended, not when it stops them', async () => {
+    // Each worker holds its lock as the real one does, and is gone a task after it is stopped.
+    const workers: { onmessage: ((event: { data: unknown }) => void) | null; alive: boolean }[] =
+      [];
+    vi.stubGlobal(
+      'Worker',
+      class {
+        onmessage = null;
+        onerror = null;
+        alive = false;
+        end = () => {};
+        constructor() {
+          workers.push(this);
+        }
+        postMessage({ lock }: { lock: string }) {
+          void navigator.locks.request(lock, () => {
+            this.alive = true;
+            return new Promise<void>((end) => (this.end = end));
+          });
+        }
+        terminate() {
+          setTimeout(() => {
+            this.alive = false;
+            this.end();
+          });
+        }
+      },
+    );
+    vi.stubGlobal('fetch', () => new Promise(() => {}));
+    const surface = { white: new Float32Array(9), faces: new Uint32Array([0, 1, 2]) };
+    const alive = registeredLayers(
+      { lh: surface, rh: surface } as never,
+      {} as never,
+      '/scan-tools/',
+      'licence',
+      () => {},
+    ).catch(() => workers.map((worker) => worker.alive));
+    await vi.waitFor(() => expect(workers.every((worker) => worker.alive)).toBe(true));
+    workers[0]!.onmessage!({ data: { kind: 'error', error: 'exited' } });
+    expect(await alive).toEqual([false, false]);
+  });
+
   it('carries the cause a worker gives, and an error without one as it is', async () => {
     const failure = { cause: 'exit', tool: 'mris_register', status: 1, side: 'right' };
     const given = registering();
