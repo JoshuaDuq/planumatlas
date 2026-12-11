@@ -64,6 +64,12 @@ export function batchScans(files: readonly File[]): BatchScan[] {
   return apart(subjects);
 }
 
+/** The one volume among `files`, whatever else they hold, as a BIDS dataset of one T1; or null. */
+export function loneVolume(files: readonly File[]): File | null {
+  const volumes = files.filter(({ name }) => VOLUME.test(name));
+  return volumes.length === 1 ? volumes[0]! : null;
+}
+
 /** A subject of the batch as it stands. */
 export type BatchEntry = BatchScan &
   (

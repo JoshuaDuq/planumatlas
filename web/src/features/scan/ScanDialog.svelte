@@ -183,7 +183,9 @@
   /**
    * One volume file is read as it is, alone or beside its sidecars, and a FreeSurfer subject's folder
    * from its own files, as is an archive Planum saved, zipped or not. A SUBJECTS_DIR's subjects are
-   * measured into one table (batch.ts). DICOM files are listed, and a lone series is converted.
+   * measured into one table (batch.ts). Files that hold no subject and exactly one volume, unpacked
+   * from a ZIP or not, are read as that volume, whatever else they hold; two or more are refused.
+   * DICOM files without a volume are listed, and a lone series is converted.
    */
   function take(files: File[], name: string) {
     if (!files.length || busy()) return;
@@ -197,19 +199,22 @@
       return void scan.read(volumes[0]!);
     scan.dismiss();
     void run(name, async (signal) => {
-      const [{ batchScans }, { unpacked }] = await scanChunk(
+      const [{ batchScans, loneVolume }, { unpacked }] = await scanChunk(
         Promise.all([
           import('../../lib/core/user-scan/batch.ts'),
           import('../../lib/core/user-scan/subject.ts'),
         ]),
       );
-      const scans = batchScans(await unpacked(files));
+      const found = await unpacked(files);
+      const scans = batchScans(found);
       if (signal.aborted) return;
       if (scans.length > 1) {
         await loadBatchView();
         return void scan.readBatch(scans, name);
       }
       if (scans[0]) return void scan.readSubject(scans[0].subject);
+      const volume = loneVolume(found);
+      if (volume) return void scan.read(volume);
       dicom = { status: 'listing', files: files.length };
       const series = await dicomTool.list(files, signal, (share) => (listed = share));
       if (series.length === 1) return convertSeries(series[0]!, signal);

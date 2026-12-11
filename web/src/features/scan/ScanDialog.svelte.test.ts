@@ -848,6 +848,25 @@ describe('Scan dialog', () => {
     expect(subjects).toEqual([]);
   });
 
+  test('a folder that holds no subject and one volume among other files, as a BIDS dataset of one T1, is read as that volume', async () => {
+    const { scan, read, subjects, batches } = store();
+    const tool = dicom([T1]);
+    render(Fixture, { lang: 'en', scan, dicomTool: tool.tool });
+    await open();
+    chooseFolder([
+      'ds/README',
+      'ds/CHANGES',
+      'ds/dataset_description.json',
+      'ds/participants.tsv',
+      'ds/sub-01/anat/sub-01_T1w.json',
+      'ds/sub-01/anat/sub-01_T1w.nii.gz',
+    ]);
+    await expect.poll(() => read).toEqual(['sub-01_T1w.nii.gz']);
+    expect(tool.listed).toEqual([]);
+    expect(subjects).toEqual([]);
+    expect(batches).toEqual([]);
+  });
+
   test('a .hdr/.img pair is read from its header, which says what it is, and not listed as DICOM', async () => {
     const { scan, read } = store();
     const tool = dicom([T1]);
@@ -899,12 +918,12 @@ describe('Scan dialog', () => {
     expect(batches).toEqual([]);
   });
 
-  test('a volume among files that may be DICOM leaves the folder to dcm2niix', async () => {
+  test('a folder of DICOM files without a volume is left to dcm2niix', async () => {
     const { scan, read } = store();
     const tool = dicom([T1]);
     render(Fixture, { lang: 'en', scan, dicomTool: tool.tool });
     await open();
-    chooseFolder(['session/old_t1.nii.gz', 'session/IM0001', 'session/IM0002']);
+    chooseFolder(['session/README', 'session/IM0001', 'session/IM0002']);
     await expect.poll(() => tool.listed.length).toBe(3);
     expect(read).toEqual([]);
   });
