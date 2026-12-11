@@ -366,7 +366,7 @@ function qualityRows(
   const snr = measuredValue(quality.wm_snr);
   if (snr) whole('wm-anat-snr SNR', '', '', +snr.snr.toFixed(4), 'ratio');
   for (const [side, euler] of Object.entries(measuredValue(quality.euler) ?? {})) {
-    whole('orig.nofix Euler number', '', side, euler, '');
+    whole('orig.nofix Euler number', '', side, euler, 'unitless');
   }
   for (const [side, defects] of Object.entries(measuredValue(quality.defects) ?? {})) {
     whole('orig.nofix defects', '', side, defects, 'count');
