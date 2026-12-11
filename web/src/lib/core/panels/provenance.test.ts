@@ -7,12 +7,7 @@ import { loadTemplateCopy } from '../i18n/index.ts';
 import { SCAN_ANATOMY } from '../assets/local-anatomy.ts';
 import { methodsHref, oneBrainHref } from '../methods.ts';
 import { checkedParcels } from './checked-parcels.ts';
-import {
-  provenanceRows,
-  referenceRows,
-  shortUrl,
-  type ProvenanceRow,
-} from './provenance.ts';
+import { provenanceRows, referenceRows, shortUrl, type ProvenanceRow } from './provenance.ts';
 
 const manifest = readRepoJson<Manifest>('public/models/cdmd/manifest.json');
 const domains = readRepoJson<NeuropsychDomains>('public/models/cdmd/neuropsych-domains.json');
