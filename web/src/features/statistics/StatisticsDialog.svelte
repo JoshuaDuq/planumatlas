@@ -179,6 +179,7 @@
       <h4 class="statistics-subheading">{copy.midline}</h4>
       {@render table(sheet.midline, copy.midline)}
     {/if}
+    <p class="statistics-note statistics-after">{sheet.structuresNote}</p>
     {#each sheet.subregions as family}
       <h4 class="statistics-subheading">{family.title}</h4>
       {#if family.structures}{@render table(family.structures, family.title)}{/if}

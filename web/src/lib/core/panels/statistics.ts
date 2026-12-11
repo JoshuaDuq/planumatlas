@@ -37,6 +37,8 @@ export interface StatisticsSheet {
   /** Paired aseg structures' volumes by side, then midline structures', where there are any. */
   structures: StatisticsTable;
   midline: StatisticsTable | null;
+  /** Whether the aseg structures' volumes are corrected for partial volume or voxel counts. */
+  structuresNote: string;
   /** The same of each family of subregions: CerebNet's lobules, a folder's or this browser's (user-scan/subregions.ts). */
   subregions: {
     title: string;
@@ -140,15 +142,23 @@ export function statisticsSheet({
   const measured = regions.filter(
     (region) => region.kind === 'structure' && region.segmentation_volume_mm3 !== undefined,
   );
+  // A subject folder's aseg structures at aseg.stats' tenth of a mm³; other structures' voxel counts.
+  const corrected = statistics.partial_volumes;
+  const volumeOf = (region: Region) => {
+    const volume = corrected?.[region.id];
+    return volume === undefined
+      ? mm(region.segmentation_volume_mm3!, 'mm³')
+      : withUnit(grouped(decimal(volume, 1, lang)), 'mm³', lang);
+  };
   // Each structure's volume by side, in the manifest's order.
   const tables = (structures: readonly Region[]) => {
-    const volumes = new Map<string, Partial<Record<Region['hemisphere'], number>>>();
+    const volumes = new Map<string, Partial<Record<Region['hemisphere'], string>>>();
     for (const region of structures) {
       const name = nameOf(region, lang);
       const sides = volumes.get(name) ?? {};
       if (sides[region.hemisphere] !== undefined)
         throw new Error(`${name} has two ${region.hemisphere} volumes`);
-      sides[region.hemisphere] = region.segmentation_volume_mm3;
+      sides[region.hemisphere] = volumeOf(region);
       if (sides.midline !== undefined && (sides.left ?? sides.right) !== undefined) {
         throw new Error(`${name} is both midline and lateral`);
       }
@@ -161,13 +171,13 @@ export function statisticsSheet({
         columns: [copy.structure, side.left, side.right],
         rows: lateral.map(([name, { left, right }]) => [
           cell(name),
-          ...[left, right].map((volume) => cell(volume === undefined ? '' : mm(volume, 'mm³'))),
+          ...[left, right].map((volume) => cell(volume ?? '')),
         ]),
       },
       midline: midline.length
         ? {
             columns: [copy.structure, copy.volume],
-            rows: midline.map(([name, sides]) => [cell(name), cell(mm(sides.midline!, 'mm³'))]),
+            rows: midline.map(([name, sides]) => [cell(name), cell(sides.midline!)]),
           }
         : null,
     };
@@ -271,6 +281,7 @@ export function statisticsSheet({
         }
       : null,
     ...tables(measured.filter((region) => region.atlas === 'aseg')),
+    structuresNote: copy.structuresNote(corrected !== undefined),
     subregions: [...families].map(([title, structures]) => {
       const family = tables(structures);
       return {

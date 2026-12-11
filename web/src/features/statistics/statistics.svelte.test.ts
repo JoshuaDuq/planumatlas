@@ -128,6 +128,13 @@ describe('Statistics sheet', () => {
     expect(dialog().querySelector('.statistics-after')!.textContent!.trim()).toBe(
       'As in FreeSurfer 8.2’s aseg.stats, computed on MindSnap’s labels and TopoFit’s surfaces. Only measures within 5% of FreeSurfer’s on three test heads are shown.',
     );
+    // Under the midline structures: which volumes they are.
+    const midline = [...dialog().querySelectorAll('h4')].find(
+      (h) => h.textContent === 'Midline structures',
+    )!;
+    expect(midline.nextElementSibling!.nextElementSibling!.textContent).toBe(
+      'Voxel counts at 1\u202fmm³, without the partial-volume correction of aseg.stats’ Volume_mm3.',
+    );
   });
 
   test('a registration past the test scans is said before the measurements', async () => {

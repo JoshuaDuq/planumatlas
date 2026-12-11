@@ -91,6 +91,7 @@ const KINDS: Record<string, string> = {
   'statistics.regions': 'sn',
   'statistics.volumesNote': 'v',
   'statistics.olderFolder': 'l',
+  'statistics.structuresNote': 'b',
   'footer.colophon': 'sb',
   'template.deficitsElsewhere': 'n',
   'template.circuitsElsewhere': 'n',

@@ -420,6 +420,8 @@ export interface ScanMeasures {
   quality: ScanStatistics['quality'];
   /** MNI152NLin2009cAsym from a FreeSurfer folder's own warp, or why the warp was refused. */
   template?: TemplateSpace;
+  /** A FreeSurfer folder's structure volumes corrected for partial volume (volumes.ts `structureVolumes`). */
+  partial_volumes?: Record<string, number>;
 }
 
 /**
@@ -910,7 +912,7 @@ export async function scanFiles(sources: ScanSources): Promise<ScanBuild> {
   }
   return {
     files,
-    measure({ quality, template }) {
+    measure({ quality, template, partial_volumes }) {
       const given = new Map<string, ArrayBuffer>();
       for (const [file, { atlas, labels }] of ribbonLabels) {
         checkRibbonCut(atlas, anatomy.envelopes);
@@ -923,6 +925,7 @@ export async function scanFiles(sources: ScanSources): Promise<ScanBuild> {
         STATISTICS_FILE,
         json({
           ...rest,
+          ...(partial_volumes && { partial_volumes }),
           quality,
           unparcelled,
           thickness,

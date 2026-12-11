@@ -3529,6 +3529,10 @@
   "structure": "Structure",
   "midline": "Midline structures",
   "volume": "Volume",
+  "structuresNote": [
+   "[true] → \"Corrected for partial volume on norm.mgz, as FreeSurfer 8.2’s mri_segstats gives aseg.stats’ Volume_mm3.\"",
+   "[false] → \"Voxel counts at 1<NNBSP>mm³, without the partial-volume correction of aseg.stats’ Volume_mm3.\""
+  ],
   "side": "Side",
   "surfaces": "Cortical surfaces",
   "white": "White",

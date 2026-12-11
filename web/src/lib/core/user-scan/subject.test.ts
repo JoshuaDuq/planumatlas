@@ -58,7 +58,7 @@ import { CEREBNET_FILE } from './subregions.ts';
 import { readNifti } from '../user-map/nifti.ts';
 import type { Hemisphere } from './topofit/preprocess.ts';
 import type { HemisphereSurfaces } from './topofit/surfaces.ts';
-import { cortexVolume, scanVolumes, vertexGrayVolume } from './volumes.ts';
+import { cortexVolume, scanVolumes, structureVolumes, vertexGrayVolume } from './volumes.ts';
 import type { ScanViewUpdate } from './view.ts';
 import { zip } from './zip.ts';
 import { readZip } from './zip-test-support.ts';
@@ -159,6 +159,8 @@ function expectReadBack(
       : first!.volumes,
   );
   expect(second!.gray_volumes).toBeNull();
+  // Its structures are voxel counts: it holds neither aseg.mgz nor norm.mgz.
+  expect(second).not.toHaveProperty('partial_volumes');
   expect(second!.quality).toEqual(
     cortex === 'subject'
       ? { contrast: absent, cnr: absent, wm_snr: absent, euler: absent, defects: absent }
@@ -169,13 +171,14 @@ function expectReadBack(
     volumes: first!.volumes,
     gray_volumes: first!.gray_volumes,
     quality: first!.quality,
+    ...(first!.partial_volumes && { partial_volumes: first!.partial_volumes }),
   }).toEqual(first);
   // Its CSV is the scan's without the rows of those measures, every other row as it was.
   const rows = (statistics: ScanStatistics) =>
     statisticsCsv(before!.regions, statistics).split('\n');
   const lacking =
     cortex === 'subject'
-      ? /^[^,]*,(BrainSegVol|BrainSegVolNotVent|[lr]?h?CerebralWhiteMatterVol|SubCortGrayVol|SupraTentorialVol|EstimatedTotalIntraCranialVol|GrayVol|w-g\.pct [^,]+|mri_cnr [^,]+|wm-anat-snr SNR|orig\.nofix [^,]+),/
+      ? /^[^,]*,(Volume_mm3|BrainSegVol|BrainSegVolNotVent|[lr]?h?CerebralWhiteMatterVol|SubCortGrayVol|SupraTentorialVol|EstimatedTotalIntraCranialVol|GrayVol|w-g\.pct [^,]+|mri_cnr [^,]+|wm-anat-snr SNR|orig\.nofix [^,]+),/
       : /^[^,]*,w-g\.pct [^,]+,/;
   const kept = rows(first!).filter((row) => !lacking.test(row));
   expect(kept.length).toBeLessThan(rows(first!).length);
@@ -387,6 +390,12 @@ describe('a FreeSurfer subject among the files of a folder', () => {
     const withWarp = await readSubjectFiles(subjectFolder([...all, warp])!);
     expect(text(withWarp.warp!)).toBe('warp');
     expect(subjectBuffers(withWarp)).toContain(withWarp.warp);
+    // So is aseg.mgz, whose structures are corrected for partial volume.
+    expect(read).not.toHaveProperty('aseg');
+    const aseg = placed('bert/mri/aseg.mgz', 'aseg');
+    const withAseg = await readSubjectFiles(subjectFolder([...all, aseg])!);
+    expect(text(withAseg.aseg!)).toBe('aseg');
+    expect(subjectBuffers(withAseg)).toContain(withAseg.aseg);
     // So is a quality measure's file, and it travels to the worker with the others.
     expect(read.quality).toEqual({});
     const contrast = placed('bert/surf/lh.w-g.pct.mgh', 'surf/lh.w-g.pct.mgh');
@@ -602,6 +611,8 @@ describe('the anatomy of a subject', () => {
     );
   let destrieux: Record<Hemisphere, { front: number; back: number }>;
   let codes: Uint16Array;
+  let aseg: Uint16Array;
+  let norm: Uint8Array;
   /** A hemisphere's shells: its white surface 18.5 mm and its pial one 23 mm in radius. */
   const shells = (hemi: Hemisphere) => {
     const shell = (radius: number) =>
@@ -640,6 +651,17 @@ describe('the anatomy of a subject', () => {
     const { t1 } = scan;
     // White-matter hypointensities inside the left white matter, which the anatomy does not draw.
     codes[168 + GRID[0] * (128 + GRID[1] * 140)] = 77;
+    norm = Uint8Array.from(t1, (value, n) => value && value + (n % 3));
+    // aseg.mgz: the cortex without parcels, and a left thalamus 2 mm wider than aparc+aseg's.
+    aseg = Uint16Array.from(codes, (code, at) => {
+      const [i, j, k] = [
+        at % GRID[0],
+        ((at / GRID[0]) % GRID[1]) | 0,
+        (at / GRID[0] / GRID[1]) | 0,
+      ];
+      if (Math.hypot(i - 168, j - 128, k - 128) <= 8) return 10;
+      return code >= 2000 ? 42 : code >= 1000 ? 3 : code;
+    });
     const manifest = await readManifest('cdmd');
     destrieux = {} as typeof destrieux;
     const hemisphere = (hemi: Hemisphere) => {
@@ -692,8 +714,9 @@ describe('the anatomy of a subject', () => {
           CENTRE.map((value, axis) => value + VOXEL_TO_SURFACE[axis]![3]!),
         ),
       ),
+      aseg: mgh(aseg),
       // norm.mgz, the scan with some noise, and none of the surface files the other measures read.
-      quality: { 'mri/norm.mgz': mgh(Uint8Array.from(t1, (value, n) => value && value + (n % 3))) },
+      quality: { 'mri/norm.mgz': mgh(norm) },
     };
     const fitted = (atlas?: string) =>
       (FSAVERAGE_ATLASES as (string | undefined)[]).includes(atlas);
@@ -868,6 +891,17 @@ describe('the anatomy of a subject', () => {
         gray_volumes![`desikan:${side}:28`]! + gray_volumes![`desikan:${side}:11`]!,
       ).toBeCloseTo(parcelled, 2);
     }
+  });
+
+  it('corrects each structure it draws for partial volume as aseg.stats does, on aseg.mgz and norm.mgz', () => {
+    const { partial_volumes } = json<ScanStatistics>('statistics.json');
+    const structures = json<{ regions: Region[] }>('manifest.json').regions.filter(
+      ({ atlas, kind }) => atlas === 'aseg' && kind === 'structure',
+    );
+    expect(partial_volumes).toEqual(structureVolumes(aseg, norm, GRID, structures));
+    // aseg.mgz's wider left thalamus, not aparc+aseg's.
+    const drawn = structureVolumes(codes, norm, GRID, structures)['aseg:left:10']!;
+    expect(partial_volumes!['aseg:left:10']).toBeGreaterThan(drawn + 500);
   });
 
   it('gives the quality measures the folder’s files allow, and names each file it lacks', () => {

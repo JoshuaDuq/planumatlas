@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import { readRepoJson } from '../../../../test/repo.ts';
 import type { HemisphereSurfaces } from './topofit/surfaces.ts';
 import {
   brainVolumes,
   cortexVolume,
   estimatedTiv,
   mniX,
+  partialVolumes,
+  printedTenths,
   readTalairach,
   scanVolumes,
   vertexGrayVolume,
@@ -241,5 +244,55 @@ describe('the global volumes', () => {
     expect(volumes.CortexVol).toBeCloseTo(82, 10);
     // Subcortical grey matter, the cortex and the cerebellar cortex.
     expect(volumes.TotalGrayVol).toBeCloseTo(33 + 82 + 21, 10);
+  });
+});
+
+/**
+ * A 30 × 34 × 38 label volume, its intensities, and each code's Volume_mm3 as FreeSurfer 8.2's
+ * mri_segstats --pv printed it for them (make-partial-volume.py).
+ */
+const fixture = readRepoJson<{
+  shape: [number, number, number];
+  labels: string;
+  intensities: string;
+  mri_segstats: Record<string, { voxels: number; volume_mm3: string }>;
+}>('web/test/fixtures/user-scan/partial-volume.json');
+const decoded = (text: string) => Uint8Array.from(Buffer.from(text, 'base64'));
+
+describe('volumes corrected for partial volume', () => {
+  const labels = decoded(fixture.labels);
+  const intensities = decoded(fixture.intensities);
+  const codes = Object.keys(fixture.mri_segstats).map(Number);
+  const printed = (volumes: Map<number, number>) =>
+    Object.fromEntries([...volumes].map(([code, mm3]) => [code, printedTenths(mm3).toFixed(1)]));
+  const expected = Object.fromEntries(
+    Object.entries(fixture.mri_segstats).map(([code, { volume_mm3 }]) => [code, volume_mm3]),
+  );
+
+  it('equal mri_segstats --pv to the tenth of a mm³ it prints', () => {
+    expect(printed(partialVolumes(labels, intensities, fixture.shape, codes))).toEqual(expected);
+  });
+
+  it('read aparc+aseg’s parcels as cortex', () => {
+    const parcels = Uint16Array.from(labels, (code, voxel) =>
+      code === 3 ? 1000 + (voxel % 35) : code,
+    );
+    expect(printed(partialVolumes(parcels, intensities, fixture.shape, codes))).toEqual(expected);
+  });
+
+  it('are 0 for a code the labels lack', () => {
+    expect(partialVolumes(labels, intensities, fixture.shape, [53]).get(53)).toBe(0);
+  });
+
+  it('refuse labels and intensities that do not fill the grid', () => {
+    expect(() => partialVolumes(labels, intensities.subarray(1), fixture.shape, codes)).toThrow(
+      'do not fill the grid',
+    );
+  });
+
+  it('print as C does, half to even on the value’s exact expansion', () => {
+    expect([0.25, 0.75, 1.05, 8431.7001953125, 566.25].map(printedTenths)).toEqual([
+      0.2, 0.8, 1, 8431.7, 566.2,
+    ]);
   });
 });

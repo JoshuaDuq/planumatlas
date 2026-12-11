@@ -94,6 +94,35 @@ describe('the Statistics sheet', () => {
     expect(texts(sheet(unmeasured).regions!.table)![0]![3]).toBe('');
   });
 
+  it('gives a subject folder’s structures aseg.stats’ corrected volumes to the tenth, and says which volumes it shows', () => {
+    const counted = sheet(registered);
+    expect(counted.structuresNote).toBe(
+      `Voxel counts at 1${NNBSP}mm³, without the partial-volume correction of aseg.stats’ Volume_mm3.`,
+    );
+    const corrected: ScanStatistics = {
+      ...registered,
+      cortex: 'subject',
+      // The right thalamus has none: its row keeps the voxel count.
+      partial_volumes: {
+        'aseg:left:10': 7781.9,
+        'aseg:left:17': 4672.4,
+        'aseg:midline:16': 24_853.7,
+      },
+    };
+    const en = sheet(corrected);
+    expect(texts(en.structures)).toEqual([
+      ['Thalamus', `7${NNBSP}781.9${NNBSP}mm³`, `7${NNBSP}390${NNBSP}mm³`],
+      ['Hippocampus', `4${NNBSP}672.4${NNBSP}mm³`, ''],
+    ]);
+    expect(texts(en.midline)).toEqual([['Brainstem', `24${NNBSP}853.7${NNBSP}mm³`]]);
+    expect(en.structuresNote).toBe(
+      'Corrected for partial volume on norm.mgz, as FreeSurfer 8.2’s mri_segstats gives aseg.stats’ Volume_mm3.',
+    );
+    const fr = sheet(corrected, 'fr');
+    expect(texts(fr.midline)).toEqual([['Tronc cérébral', `24${NNBSP}853,7${NNBSP}mm³`]]);
+    expect(fr.structuresNote).toContain('Corrigés de l’effet de volume partiel');
+  });
+
   it('lists FreeSurfer’s global volumes it carries in aseg.stats’ order, each under its name there, a hemispheric one with its sides', () => {
     const subject: ScanStatistics = {
       ...registered,

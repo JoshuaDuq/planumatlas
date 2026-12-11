@@ -177,6 +177,15 @@ describe('statisticsCsv', () => {
       '',
     ]);
   });
+
+  it('follows a subject folder’s voxel count with aseg.stats’ Volume_mm3 where it is corrected', () => {
+    const corrected = { ...statistics, partial_volumes: { a: 7_781.9 } } as ScanStatistics;
+    expect(statisticsCsv(regions, corrected).split('\n').slice(1, 4)).toEqual([
+      '"sub-01, T1w.nii.gz",volume,aseg,left,Left Thalamus,Left-Thalamus,10,7412,mm3',
+      '"sub-01, T1w.nii.gz",Volume_mm3,aseg,left,Left Thalamus,Left-Thalamus,10,7781.9,mm3',
+      '"sub-01, T1w.nii.gz",white matter to cortex intensity,,,,,,1.532,ratio',
+    ]);
+  });
 });
 
 describe('statisticsCsvName', () => {

@@ -79,6 +79,13 @@ export interface ScanStatistics {
    * those that agreed with FreeSurfer on the test heads.
    */
   volumes: Partial<Record<BrainVolume, number>>;
+  /**
+   * Of a FreeSurfer subject with mri/aseg.mgz and mri/norm.mgz: each aseg structure's volume corrected
+   * for partial volume as mri_segstats gives aseg.stats' Volume_mm3, to its tenth of a mm³, by region
+   * id (volumes.ts `structureVolumes`). Absent where a structure's volume is its voxel count, the
+   * manifest's `segmentation_volume_mm3`.
+   */
+  partial_volumes?: Record<string, number>;
   /** Each cortical region's grey-matter volume where its thickness is measured, mm³ (GrayVol), by region id. */
   gray_volumes?: Record<string, number> | null;
   /** FreeSurfer's quality measures (quality.ts). */
@@ -213,7 +220,8 @@ const field = (value: string | number) =>
   typeof value === 'string' && /[",\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
 
 /**
- * Every measurement as CSV: each structure's volume, the white-to-cortex ratio, then where TopoFit fitted the cortex each
+ * Every measurement as CSV: each structure's volume (its voxel count) and, of a subject folder,
+ * aseg.stats' Volume_mm3, the white-to-cortex ratio, then where TopoFit fitted the cortex each
  * hemisphere's surfaces, the share of its pial area without a parcel, its mean thickness and each
  * atlas region's pial area and thickness; then the global volumes by FreeSurfer's names, each
  * region's GrayVol and its other columns of aparc.stats, then the quality measures. Each row names the scan's file, so the sheets of several scans can be put together and still
@@ -251,6 +259,8 @@ export function statisticsCsv(regions: readonly Region[], statistics: ScanStatis
   for (const region of regions) {
     if (region.kind === 'structure' && region.segmentation_volume_mm3 !== undefined) {
       of('volume', region, region.segmentation_volume_mm3, 'mm3');
+      const corrected = statistics.partial_volumes?.[region.id];
+      if (corrected !== undefined) of('Volume_mm3', region, corrected, 'mm3');
     }
   }
   whole('white matter to cortex intensity', '', '', statistics.white_to_cortex, 'ratio');

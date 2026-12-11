@@ -3529,6 +3529,10 @@
   "structure": "Structure",
   "midline": "Structures médianes",
   "volume": "Volume",
+  "structuresNote": [
+   "[true] → \"Corrigés de l’effet de volume partiel sur norm.mgz, comme mri_segstats de FreeSurfer 8.2 donne le Volume_mm3 d’aseg.stats.\"",
+   "[false] → \"Nombres de voxels de 1<NNBSP>mm³, sans la correction de volume partiel du Volume_mm3 d’aseg.stats.\""
+  ],
   "side": "Côté",
   "surfaces": "Surfaces corticales",
   "white": "Blanche",

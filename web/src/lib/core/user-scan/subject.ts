@@ -49,6 +49,7 @@ import {
   readTalairach,
   SCAN_VOLUMES,
   scanVolumes,
+  structureVolumes,
   SUBJECT_ARCHIVE_VOLUMES,
   type BrainVolume,
 } from './volumes.ts';
@@ -74,6 +75,7 @@ const hemisphereFiles = (hemi: Hemisphere): Record<HemisphereFile, string> => ({
   destrieux: `label/${hemi}.${OWN_ANNOTATIONS.destrieux}.annot`,
 });
 const LABELS = 'mri/aparc+aseg.mgz';
+const ASEG = 'mri/aseg.mgz';
 const T1 = 'mri/orig.mgz';
 // What FastSurfer, run without --fsaparc, links aparc+aseg.mgz and ?h.aparc.annot to: its DKT labels
 // under Desikan-Killiany's names and codes.
@@ -199,6 +201,8 @@ export interface SubjectBuffers {
   stamp?: string;
   /** FreeSurfer 8.2's SynthMorph warp to MNI152NLin2009cAsym (mni.ts `WARP_FILE`), where the folder holds it. */
   warp?: ArrayBuffer;
+  /** recon-all's mri/aseg.mgz, whose structures aseg.stats corrects for partial volume, where the folder holds it. */
+  aseg?: ArrayBuffer;
   /** The files of the quality measures the folder holds, by their path in it (quality.ts). */
   quality: Record<string, ArrayBuffer>;
   /** Of an archive Planum saved: how the scan was made. */
@@ -262,7 +266,7 @@ export async function readSubjectFiles({ files, archive }: Subject): Promise<Sub
     : read(LABELS, [MAPPED_LABELS]));
   // A subject run with -hires is refused before its other files are read.
   if (!provenance && !isConformed(await mghGrid(labels))) throw new ScanError('subjectGrid');
-  const [t1, lh, rh, talairach, stamp, warp, quality, cerebnet] = await Promise.all([
+  const [t1, lh, rh, talairach, stamp, warp, aseg, quality, cerebnet] = await Promise.all([
     read(T1),
     hemisphere('lh'),
     hemisphere('rh'),
@@ -270,6 +274,7 @@ export async function readSubjectFiles({ files, archive }: Subject): Promise<Sub
     provenance ? undefined : readTalairachFile(files),
     provenance ? undefined : files.get(BUILD_STAMP)?.text(),
     provenance ? undefined : files.get(WARP_FILE)?.arrayBuffer(),
+    provenance ? undefined : files.get(ASEG)?.arrayBuffer(),
     provenance ? {} : readQualityFiles(files),
     files.get(CEREBNET_FILE)?.arrayBuffer(),
   ]);
@@ -285,6 +290,7 @@ export async function readSubjectFiles({ files, archive }: Subject): Promise<Sub
     ...(talairach !== undefined && { talairach }),
     ...(stamp !== undefined && { stamp }),
     ...(warp !== undefined && { warp }),
+    ...(aseg !== undefined && { aseg }),
     quality,
     ...(provenance && { archive: provenance }),
     ...(cerebnet && { cerebnet }),
@@ -317,6 +323,7 @@ export const subjectBuffers = ({
   t1,
   hemispheres,
   warp,
+  aseg,
   quality,
   cerebnet,
 }: SubjectBuffers): ArrayBuffer[] => [
@@ -324,6 +331,7 @@ export const subjectBuffers = ({
   t1,
   ...HEMISPHERES.flatMap((hemi) => Object.values(hemispheres[hemi])),
   ...(warp ? [warp] : []),
+  ...(aseg ? [aseg] : []),
   ...Object.values(quality),
   ...(cerebnet ? [cerebnet] : []),
 ];
@@ -537,6 +545,8 @@ export async function buildSubjectFiles(
   if (archive && !sameGrid(labels, { ...labels, voxelToWorld: archive.grid.vox2ras }))
     throw new Error('The archive’s provenance and volumes place the grid apart');
   const qualityRead = archive ? null : await qualityFiles(buffers.quality, labels);
+  const aseg = buffers.aseg && (await readNifti(await mghToNifti(buffers.aseg)));
+  if (aseg && !sameGrid(aseg, labels)) throw new ScanError('subjectGrid');
   const codes = subjectCodes(labels.volumes[0]!);
   // An archive's T1 holds the bytes the scan was shown in.
   const t1 = archive
@@ -656,7 +666,21 @@ export async function buildSubjectFiles(
         surfaces: read.surfaces,
         anatomy,
       });
-      return build.measure({ quality, ...(template && { template }) });
+      const norm = qualityRead!.norm;
+      const partial =
+        aseg &&
+        norm &&
+        structureVolumes(
+          aseg.volumes[0]!,
+          norm,
+          GRID,
+          anatomy.structures.map(({ region }) => region),
+        );
+      return build.measure({
+        quality,
+        ...(template && { template }),
+        ...(partial && { partial_volumes: partial }),
+      });
     },
   };
 }

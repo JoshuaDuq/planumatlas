@@ -32,6 +32,11 @@ export const en = {
   structure: 'Structure',
   midline: 'Midline structures',
   volume: 'Volume',
+  // Under the subcortical and midline structures: a subject folder's corrected volumes, or voxel counts.
+  structuresNote: (corrected: boolean): string =>
+    corrected
+      ? 'Corrected for partial volume on norm.mgz, as FreeSurfer 8.2’s mri_segstats gives aseg.stats’ Volume_mm3.'
+      : 'Voxel counts at 1\u202fmm³, without the partial-volume correction of aseg.stats’ Volume_mm3.',
   side: 'Side',
   surfaces: 'Cortical surfaces',
   white: 'White',
@@ -173,6 +178,10 @@ export const fr: typeof en = {
   structure: 'Structure',
   midline: 'Structures médianes',
   volume: 'Volume',
+  structuresNote: (corrected: boolean): string =>
+    corrected
+      ? 'Corrigés de l’effet de volume partiel sur norm.mgz, comme mri_segstats de FreeSurfer 8.2 donne le Volume_mm3 d’aseg.stats.'
+      : 'Nombres de voxels de 1\u202fmm³, sans la correction de volume partiel du Volume_mm3 d’aseg.stats.',
   side: 'Côté',
   surfaces: 'Surfaces corticales',
   white: 'Blanche',
