@@ -55,13 +55,25 @@ function byFolder(files: File[]): File[][] {
   return folders.size > MOST_FOLDERS ? [files] : [...folders.values()];
 }
 
-async function listed(files: File[], signal: AbortSignal): Promise<SeriesListing[]> {
+/**
+ * A folder's series as dcm2niix lists them. A folder without one gives the line of the log that
+ * refused a transfer syntax, if one did: those files are DICOM that dcm2niix cannot decode.
+ */
+async function listed(
+  files: File[],
+  signal: AbortSignal,
+): Promise<{ listing: SeriesListing[]; undecoded?: string }> {
   const { exitCode, files: written, log } = await convert(files, { args: ['-n', '-2'], signal });
-  if (exitCode === exitCodes.noValidFiles) return [];
+  if (exitCode === exitCodes.noValidFiles) {
+    return {
+      listing: [],
+      undecoded: log.find((line) => line.includes('Unsupported transfer syntax')),
+    };
+  }
   const listing = written.find(({ name }) => name === 'dcm2niix_series.json');
   if (exitCode !== exitCodes.ok || !listing)
     throw new ScanError('dicom', { cause: new Error(log.slice(-3).join(' ')) });
-  return JSON.parse(await listing.text()) as SeriesListing[];
+  return { listing: JSON.parse(await listing.text()) as SeriesListing[] };
 }
 
 /**
@@ -76,8 +88,11 @@ export async function listDicom(
 ): Promise<DicomSeries[]> {
   const found = new Map<string, DicomSeries>();
   let read = 0;
+  let undecoded: string | undefined;
   for (const folder of byFolder(files)) {
-    for (const series of imageSeries(await listed(folder, signal))) {
+    const listing = await listed(folder, signal);
+    undecoded ??= listing.undecoded;
+    for (const series of imageSeries(listing.listing)) {
       const held = found.get(series.id);
       if (!held) found.set(series.id, { ...series, files: [...folder] });
       else {
@@ -88,7 +103,11 @@ export async function listDicom(
     read += folder.length;
     onRead(read / files.length);
   }
-  if (!found.size) throw new ScanError('dicomNone');
+  if (!found.size) {
+    throw undecoded
+      ? new ScanError('dicom', { cause: new Error(undecoded) })
+      : new ScanError('dicomNone');
+  }
   return [...found.values()].sort((a, b) => a.number - b.number || a.id.localeCompare(b.id));
 }
 

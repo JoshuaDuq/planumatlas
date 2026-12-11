@@ -11,6 +11,8 @@ export interface SeriesVolume {
   voxels: Uint16Array;
   number: number;
   description: string;
+  /** The transfer syntax the file meta states; the data set is written uncompressed whatever it says. */
+  transferSyntax?: string;
 }
 
 const MR_IMAGE_STORAGE = '1.2.840.10008.5.1.4.1.1.4';
@@ -56,7 +58,14 @@ function encode(elements: Element[]): Uint8Array {
 const numbers = (values: readonly number[]) => values.map((value) => +value.toFixed(6)).join('\\');
 
 /** The series' files in slice order, named `IM0001.dcm` onwards. */
-export function writeSeries({ shape, toRas, voxels, number, description }: SeriesVolume) {
+export function writeSeries({
+  shape,
+  toRas,
+  voxels,
+  number,
+  description,
+  transferSyntax = EXPLICIT_LITTLE_ENDIAN,
+}: SeriesVolume) {
   const [columns, rows, slices] = shape;
   if (voxels.length !== columns * rows * slices)
     throw new Error('The voxels do not fill the shape');
@@ -72,7 +81,7 @@ export function writeSeries({ shape, toRas, voxels, number, description }: Serie
       [0x0002, 0x0001, 'OB', Uint8Array.of(0, 1)],
       [0x0002, 0x0002, 'UI', MR_IMAGE_STORAGE],
       [0x0002, 0x0003, 'UI', instance],
-      [0x0002, 0x0010, 'UI', EXPLICIT_LITTLE_ENDIAN],
+      [0x0002, 0x0010, 'UI', transferSyntax],
       [0x0002, 0x0012, 'UI', `${UID_ROOT}.0`],
     ]);
     const slice = voxels.subarray(k * rows * columns, (k + 1) * rows * columns);

@@ -137,6 +137,14 @@ test('says that files hold no DICOM image', async () => {
   expect((failure as ScanError).code).toBe('dicomNone');
 });
 
+test('says that DICOM files of a transfer syntax dcm2niix does not decode could not be converted', async () => {
+  // Deflated explicit VR little endian: DICOM, which dcm2niix lists as no valid file.
+  const deflated = files({ ...T1, transferSyntax: '1.2.840.10008.1.2.1.99' }, 'b');
+  const failure = await listDicom(deflated, never, () => {}).catch((error: unknown) => error);
+  expect(failure).toBeInstanceOf(ScanError);
+  expect((failure as ScanError).code).toBe('dicom');
+});
+
 test('stops when the reader cancels', async () => {
   const cancelled = new AbortController();
   const listing = listDicom(files(T1, 'b'), cancelled.signal, () => {});
