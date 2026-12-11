@@ -3560,6 +3560,7 @@
    "[null] → \"This folder does not name the FreeSurfer that wrote it. Planum measures it as FreeSurfer 8.2 does, so the folder’s own stats files may differ. Cortical and total grey matter and the curvature columns are left out: FreeSurfer 8.2 measures them otherwise than FreeSurfer 5.2 did.\"",
    "[\"3.5\"] → \"FreeSurfer 3.5 wrote this folder. Planum measures it as FreeSurfer 8.2 does, so the folder’s own stats files may differ. Cortical and total grey matter and the curvature columns are left out: FreeSurfer 8.2 measures them otherwise than FreeSurfer 5.2 did.\""
   ],
+  "labelsAtEdge": "MindSnap’s labels reach the edge of the scan’s field of view, so the head is cut there. Volumes and areas count only the part inside.",
   "regions": [
    "[\"Alpha\",1] → \"Alpha regions (1)\"",
    "[\"\",2] → \" regions (2)\"",

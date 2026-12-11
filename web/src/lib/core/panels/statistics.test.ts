@@ -366,6 +366,19 @@ describe('the Statistics sheet', () => {
     expect(fr[1]).toMatch(/^Des voxels de plus de/);
   });
 
+  it('says last that the labels reach the edge of the field of view, in either language', () => {
+    const cut = { ...registered, labels_at_edge: true, white_to_cortex: 1.1 };
+    const [contrast, edge] = sheet(cut).cautions;
+    expect(contrast).toMatch(/^White matter reads/);
+    expect(edge).toBe(
+      'MindSnap’s labels reach the edge of the scan’s field of view, so the head is cut there. Volumes and areas count only the part inside.',
+    );
+    expect(sheet({ ...registered, labels_at_edge: true }, 'fr').cautions).toEqual([
+      'Les étiquettes de MindSnap atteignent le bord du champ de vue de l’IRM, si bien que la tête y est coupée. Les volumes et les aires n’en comptent que la part intérieure.',
+    ]);
+    expect(sheet({ ...registered, labels_at_edge: false }).cautions).toEqual([]);
+  });
+
   it('a FreeSurfer subject says whose surfaces it has, and takes no caution meant for MindSnap or TopoFit', () => {
     // A subject whose figures would caution a segmented scan on all three counts.
     const subject: ScanStatistics = {

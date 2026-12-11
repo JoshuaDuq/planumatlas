@@ -3560,6 +3560,7 @@
    "[null] → \"Ce dossier ne nomme pas la version de FreeSurfer qui l’a produit. Planum le mesure comme FreeSurfer 8.2, si bien que les fichiers stats du dossier peuvent différer. La substance grise corticale et totale et les colonnes de courbure sont omises<NNBSP>: FreeSurfer 8.2 les mesure autrement que FreeSurfer 5.2.\"",
    "[\"3.5\"] → \"FreeSurfer 3.5 a produit ce dossier. Planum le mesure comme FreeSurfer 8.2, si bien que les fichiers stats du dossier peuvent différer. La substance grise corticale et totale et les colonnes de courbure sont omises<NNBSP>: FreeSurfer 8.2 les mesure autrement que FreeSurfer 5.2.\""
   ],
+  "labelsAtEdge": "Les étiquettes de MindSnap atteignent le bord du champ de vue de l’IRM, si bien que la tête y est coupée. Les volumes et les aires n’en comptent que la part intérieure.",
   "regions": [
    "[\"Alpha\",1] → \"Régions Alpha (1)\"",
    "[\"\",2] → \"Régions  (2)\"",

@@ -9,7 +9,7 @@ import {
   type AtlasRecords,
 } from './anatomy.ts';
 import { RegistrationError, ScanError, type RegistrationFailure } from './scan-error.ts';
-import { scanBytes } from './conform.ts';
+import { scanBytes, targetToSource } from './conform.ts';
 import { scanFiles, wholeFiles, type ScanSources } from './files.ts';
 import { isCortex, MINDSNAP_CODES } from './mindsnap.ts';
 import { occlusionOf } from './occlusion.ts';
@@ -121,6 +121,29 @@ export function checkLabels(codes: Uint16Array): void {
       seen[white!] && labelled.some((code) => code > cortex! && code < cortex! + 1000),
   );
   if (!hemispheres || labelled.length * 2 < CLASSES.length) throw new ScanError('input');
+}
+
+/**
+ * Whether mindsnap's labels reach the edge of the scan's field of view: a labelled voxel of the
+ * conformed grid lies on or beside one whose centre the scan does not cover, beyond its first or last
+ * voxel on an axis or beyond the grid. The head is then cut there, and volumes count the part inside.
+ */
+export function labelsAtEdge(codes: Uint16Array, scan: Grid, labels: number[][]): boolean {
+  const [n] = GRID;
+  const toScan = targetToSource(scan, { dims: GRID, voxelToWorld: labels });
+  // How far a voxel's six neighbours lie from it along each of the scan's axes, at most.
+  const reach = toScan.map((row) => Math.max(...row.slice(0, 3).map(Math.abs)));
+  for (let v = 0; v < codes.length; v++) {
+    if (!codes[v]) continue;
+    const [x, y, z] = [v % n, Math.floor(v / n) % n, Math.floor(v / (n * n))];
+    if (Math.min(x, y, z) < 1 || Math.max(x, y, z) > n - 2) return true;
+    for (let r = 0; r < 3; r++) {
+      const row = toScan[r]!;
+      const at = row[0]! * x + row[1]! * y + row[2]! * z + row[3]!;
+      if (at - reach[r]! < -1e-3 || at + reach[r]! > scan.dims[r]! - 1 + 1e-3) return true;
+    }
+  }
+  return false;
 }
 
 /**
@@ -313,6 +336,11 @@ export async function buildScanFiles(
     (voxel) => codes[voxel] === 2 || codes[voxel] === 41,
   );
   const contrast = whiteToCortex(codes, t1);
+  const atEdge = labelsAtEdge(
+    codes,
+    { dims: scan.shape, voxelToWorld: scan.voxelToWorld },
+    voxelToWorld,
+  );
   const centre = brainCentre(codes);
   onView(labelPlanes(t1, codes, centre));
   const fitting = performance.now();
@@ -417,6 +445,7 @@ export async function buildScanFiles(
             schema_version: 1,
             input: scanInput(file, scan),
             white_to_cortex: contrast,
+            labels_at_edge: atEdge,
             cortex,
             seconds: {
               segmentation: segmentationSeconds,

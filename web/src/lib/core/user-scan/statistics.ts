@@ -41,6 +41,11 @@ export interface ScanStatistics {
    */
   white_to_cortex: number;
   /**
+   * Of a scan segmented here: whether mindsnap's labels reach the edge of its field of view
+   * (scan.ts `labelsAtEdge`). Absent of a FreeSurfer subject and of an archive read back.
+   */
+  labels_at_edge?: boolean;
+  /**
    * How the cortex was made: `fitted` by TopoFit, or meshed from the labels because this browser has
    * no WebGPU (`no-webgpu`), because the reader loaded no FreeSurfer licence (`no-licence`) or because
    * the fit failed on this device (`fit-failed`); or read from a FreeSurfer subject's folder

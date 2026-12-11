@@ -4,7 +4,14 @@ import { VOXEL_TO_SURFACE } from './anatomy.ts';
 import { NIFTI_HEADER_BYTES, writeNiftiHeader } from './mgh.ts';
 import { MINDSNAP_CODES } from './mindsnap.ts';
 import { ScanError } from './scan-error.ts';
-import { checkLabels, checkPlacement, readScan, surfaceAreas, whiteToCortex } from './scan.ts';
+import {
+  checkLabels,
+  checkPlacement,
+  labelsAtEdge,
+  readScan,
+  surfaceAreas,
+  whiteToCortex,
+} from './scan.ts';
 
 // A right triangle with 10 mm legs (50 mm²) as the white surface, scaled 2× (200 mm²) as the pial.
 const white = Float32Array.of(0, 0, 0, 10, 0, 0, 0, 10, 0);
@@ -150,5 +157,48 @@ describe('checkPlacement', () => {
     expect(() => checkPlacement(scan, labels([10, -20, 31]))).toThrow(
       expect.objectContaining({ constructor: ScanError, code: 'placement' }),
     );
+  });
+});
+
+describe('labelsAtEdge', () => {
+  const identity = [
+    [1, 0, 0, 0],
+    [0, 1, 0, 0],
+    [0, 0, 1, 0],
+    [0, 0, 0, 1],
+  ];
+  // One labelled voxel of the conformed grid, at (x, y, 100).
+  const labelled = (x: number, y: number) => {
+    const codes = new Uint16Array(256 ** 3);
+    codes[x + 256 * (y + 256 * 100)] = 17;
+    return codes;
+  };
+
+  it('says where a label lies on or beyond the last voxel the scan covers', () => {
+    // A scan that covers the grid's first 200 planes along y.
+    const scan = { dims: [256, 200, 256] as [number, number, number], voxelToWorld: identity };
+    expect(labelsAtEdge(labelled(100, 198), scan, identity)).toBe(false);
+    expect(labelsAtEdge(labelled(100, 199), scan, identity)).toBe(true);
+    expect(labelsAtEdge(labelled(100, 230), scan, identity)).toBe(true);
+  });
+
+  it('takes the neighbours along the labels’ axes, whatever the scan’s', () => {
+    // A scan whose first axis runs along x + y: it covers the voxels where x + y is under its length.
+    const sheared = {
+      dims: [227, 256, 256] as [number, number, number],
+      voxelToWorld: [[1, -1, 0, 0], ...identity.slice(1)],
+    };
+    expect(labelsAtEdge(labelled(100, 125), sheared, identity)).toBe(false);
+    expect(labelsAtEdge(labelled(100, 126), sheared, identity)).toBe(true);
+  });
+
+  it('counts the voxels beyond the grid as outside the scan', () => {
+    // A scan that reaches 20 voxels past the grid on each side of x.
+    const wide = {
+      dims: [296, 256, 256] as [number, number, number],
+      voxelToWorld: [[1, 0, 0, -20], ...identity.slice(1)],
+    };
+    expect(labelsAtEdge(labelled(254, 100), wide, identity)).toBe(false);
+    expect(labelsAtEdge(labelled(255, 100), wide, identity)).toBe(true);
   });
 });

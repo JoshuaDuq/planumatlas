@@ -261,6 +261,7 @@ export function statisticsSheet({
     cautions.push(copy.coarseVoxels(withUnit(decimal(COARSE_VOXEL_MM, 1, lang), 'mm', lang)));
   }
   if (olderFolder(statistics)) cautions.push(copy.olderFolder(input.freesurfer ?? null));
+  if (statistics.labels_at_edge) cautions.push(copy.labelsAtEdge);
 
   return {
     volumes: given.length
