@@ -374,12 +374,28 @@ export const subjectBuffers = ({
 
 /**
  * The folder's own files that its measures and MNI152 space are read from, by their path in it, as
- * it holds them: its archive holds them too (export.ts), and is read back as the folder.
+ * it holds them, and its own annotations: its archive holds them too (export.ts), and is read back
+ * as the folder.
  */
-const folderFiles = ({ labels, t1, talairach, warp, aseg, cortex, quality }: SubjectBuffers) =>
+const folderFiles = ({
+  labels,
+  t1,
+  hemispheres,
+  talairach,
+  warp,
+  aseg,
+  cortex,
+  quality,
+}: SubjectBuffers) =>
   new Map<string, ArrayBuffer>([
     [T1, t1],
     [LABELS, labels],
+    ...HEMISPHERES.flatMap((hemi) =>
+      (['desikan', 'destrieux'] as const).flatMap((atlas) => {
+        const bytes = hemispheres?.[hemi][atlas];
+        return bytes ? [[hemisphereFiles(hemi)[atlas], bytes] as const] : [];
+      }),
+    ),
     ...(talairach === undefined
       ? []
       : [[TALAIRACH, new TextEncoder().encode(talairach).buffer] as const]),

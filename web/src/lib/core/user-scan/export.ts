@@ -398,10 +398,10 @@ function readme(
       names(surfaces.annotations),
       ...(subject
         ? [
-            "  Each atlas at each vertex, as FreeSurfer annotations with fsaverage's colour tables.",
-            `  ${folderAtlases.map((atlas) => annotationName(atlas)).join(' and ')} ${folderAtlases.length > 1 ? 'are' : 'is'} the folder’s own, a label fsaverage’s table lacks left out; the`,
-            '  others were read from fsaverage, a vertex taking the label of its nearest fsaverage vertex on',
-            '  sphere.reg.',
+            '  Each atlas at each vertex, as FreeSurfer annotations.',
+            `  ${folderAtlases.map((atlas) => annotationName(atlas)).join(' and ')} ${folderAtlases.length > 1 ? 'are' : 'is'} the folder’s own, as it holds ${folderAtlases.length > 1 ? 'them' : 'it'}. The others were`,
+            '  read from fsaverage, a vertex taking the label of its nearest fsaverage vertex on sphere.reg,',
+            "  with fsaverage's colour tables.",
           ]
         : registered
           ? [
@@ -519,11 +519,15 @@ export async function scanExport(
           subject || statistics.registration !== null,
         )
       : null;
-  // A subject's cortex labels are the folder's own, where it holds them: its MeanThickness is read
-  // over them (subject.ts).
+  // A subject's cortex labels and own annotations are the folder's files, where it holds them: its
+  // MeanThickness is read over the labels and the Desikan-Killiany annotation (subject.ts).
   const surfaces =
     built && subject
-      ? { ...built, cortex: built.cortex.flatMap(({ name }) => own(name) ?? []) }
+      ? {
+          ...built,
+          annotations: built.annotations.map((entry) => own(entry.name) ?? entry),
+          cortex: built.cortex.flatMap(({ name }) => own(name) ?? []),
+        }
       : built;
   const scan = async () => {
     const [cropped, t1] = await Promise.all([gunzip('aseg.volume'), gunzip('mri.volume')]);
@@ -540,7 +544,10 @@ export async function scanExport(
       })
     : await scan();
   const carried = freesurfer.filter(
-    (entry) => !volumeEntries.includes(entry) && !surfaces?.cortex.includes(entry),
+    (entry) =>
+      !volumeEntries.includes(entry) &&
+      !surfaces?.cortex.includes(entry) &&
+      !surfaces?.annotations.includes(entry),
   );
   // The lobules' cut holds their labels where they lie, on the segmentation's crop (files.ts).
   const lobules = json<{ atlases: Record<string, { file: string; labels: CutLabel[] }> }>(

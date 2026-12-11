@@ -803,6 +803,12 @@ describe('the anatomy of a subject', () => {
       'mri/aseg.mgz': buffers.aseg!,
       'label/lh.cortex.label': buffers.cortex!.lh,
       'label/rh.cortex.label': buffers.cortex!.rh,
+      ...Object.fromEntries(
+        HEMISPHERES.flatMap((hemi) => [
+          [`label/${hemi}.aparc.annot`, buffers.hemispheres![hemi].desikan!],
+          [`label/${hemi}.aparc.a2009s.annot`, buffers.hemispheres![hemi].destrieux!],
+        ]),
+      ),
     };
     const talairach = 'mri/transforms/talairach.xfm';
     expect([...measures.keys()].sort()).toEqual(
@@ -1196,7 +1202,14 @@ describe('the anatomy of a subject', () => {
     own(WARP_FILE, warp);
     own('mri/norm.mgz', buffers.quality['mri/norm.mgz']!);
     own('mri/aseg.mgz', buffers.aseg!);
-    for (const hemi of HEMISPHERES) own(`label/${hemi}.cortex.label`, buffers.cortex![hemi]);
+    for (const hemi of HEMISPHERES) {
+      own(`label/${hemi}.cortex.label`, buffers.cortex![hemi]);
+      // Its own Desikan-Killiany and Destrieux annotations, as it holds them.
+      own(`label/${hemi}.aparc.annot`, buffers.hemispheres![hemi].desikan!);
+      own(`label/${hemi}.aparc.a2009s.annot`, buffers.hemispheres![hemi].destrieux!);
+    }
+    for (const [path, bytes] of entries)
+      expect(Buffer.from(inflated(bytes)).includes('someone'), path).toBe(false);
     const readme = new TextDecoder().decode(entries.get('bert-planum/README.txt'));
     expect(readme).toContain('Subject: bert');
     expect(readme).toContain(
@@ -1223,9 +1236,20 @@ describe('the anatomy of a subject', () => {
   });
 
   it('reads its archive back as the same anatomy, every measure and MNI152 with it, and names the file an archive lacks', async () => {
-    // The folder with every file of the quality measures.
+    // The folder with every file of the quality measures, and a vertex of its right cortex label
+    // under Desikan-Killiany's `unknown`, which aparc.stats' MeanThickness counts, as on AOMIC.
+    const desikan = new Uint8Array(buffers.hemispheres!.rh.desikan!.slice(0));
+    const unknown = vertices.findIndex(
+      ([x, y], v) => !medial('rh', x!) && y! < 0 && v !== inCortex,
+    );
+    const [r, g, b] = colourTable('desikan', 'rh')[0]!.rgbt;
+    new DataView(desikan.buffer).setInt32(4 + 8 * unknown + 4, r + 256 * g + 65536 * b);
     const complete: SubjectBuffers = {
       ...buffers,
+      hemispheres: {
+        ...buffers.hemispheres!,
+        rh: { ...buffers.hemispheres!.rh, desikan: desikan.buffer },
+      },
       quality: {
         ...buffers.quality,
         ...Object.fromEntries(
@@ -1267,6 +1291,11 @@ describe('the anatomy of a subject', () => {
       new TextDecoder().decode(saved.get(STATISTICS_FILE)),
     ) as ScanStatistics;
     for (const measure of Object.values(quality)) expect(measure).not.toHaveProperty('missing');
+    // The `unknown` vertex is counted, as aparc.stats counts it.
+    expect(
+      (JSON.parse(new TextDecoder().decode(saved.get(STATISTICS_FILE))) as ScanStatistics)
+        .thickness!.hemispheres,
+    ).toEqual(json<ScanStatistics>(STATISTICS_FILE).thickness!.hemispheres);
     const { name, bytes } = await scanExport(saved, new Date(2026, 11, 8));
     const subject = subjectFolder(await unpacked([new File([bytes as BlobPart], name)]))!;
     expect(subject).toMatchObject({ name: 'bert-planum', archive: true });
