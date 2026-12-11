@@ -125,6 +125,7 @@ describe('provenance.json', () => {
       'labels-at-edge',
     ]);
     expect(made({ ...FITTED, labels_at_edge: false }).cautions).toEqual([]);
+    expect(made({ ...FITTED, background_hidden: true }).cautions).toEqual(['background-hidden']);
     // A subject's labels and surfaces are FreeSurfer's: the sheet's cautions on them do not bear.
     expect(made({ ...SUBJECT, white_to_cortex: 1.1 }).cautions).toEqual([]);
     // Its FreeSurfer's does.

@@ -3561,6 +3561,7 @@
    "[\"3.5\"] → \"FreeSurfer 3.5 wrote this folder. Planum measures it as FreeSurfer 8.2 does, so the folder’s own stats files may differ. Cortical and total grey matter and the curvature columns are left out: FreeSurfer 8.2 measures them otherwise than FreeSurfer 5.2 did.\""
   ],
   "labelsAtEdge": "MindSnap’s labels reach the edge of the scan’s field of view, so the head is cut there. Volumes and areas count only the part inside.",
+  "backgroundHidden": "The scan’s values are offset from 0 and some of its voxels hold none, so its background may be hidden. Planum scaled it from its dimmest voxels, which may be tissue: the intensities shown and the surfaces may be off.",
   "regions": [
    "[\"Alpha\",1] → \"Alpha regions (1)\"",
    "[\"\",2] → \" regions (2)\"",

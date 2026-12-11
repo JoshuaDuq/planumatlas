@@ -329,7 +329,7 @@ export async function buildScanFiles(
   const { codes, voxelToWorld } = await readLabels(labelsFile);
   checkPlacement(scan, voxelToWorld);
   checkLabels(codes);
-  const t1 = scanBytes(
+  const { bytes: t1, backgroundHidden } = scanBytes(
     scan.volumes[0]!,
     { dims: scan.shape, voxelToWorld: scan.voxelToWorld },
     { dims: GRID, voxelToWorld },
@@ -446,6 +446,7 @@ export async function buildScanFiles(
             input: scanInput(file, scan),
             white_to_cortex: contrast,
             labels_at_edge: atEdge,
+            ...(backgroundHidden && { background_hidden: true }),
             cortex,
             seconds: {
               segmentation: segmentationSeconds,

@@ -262,6 +262,7 @@ export function statisticsSheet({
   }
   if (olderFolder(statistics)) cautions.push(copy.olderFolder(input.freesurfer ?? null));
   if (statistics.labels_at_edge) cautions.push(copy.labelsAtEdge);
+  if (statistics.background_hidden) cautions.push(copy.backgroundHidden);
 
   return {
     volumes: given.length

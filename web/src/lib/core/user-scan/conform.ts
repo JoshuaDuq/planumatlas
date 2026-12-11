@@ -1,5 +1,6 @@
 // The reader's T1 on the labels' grid, as the bytes the MRI texture takes.
 import type { Dims } from './mesh.ts';
+import { ScanError } from './scan-error.ts';
 
 export interface Grid {
   dims: Dims;
@@ -105,28 +106,82 @@ export function resample(data: ArrayLike<number>, source: Grid, target: Grid): F
 export const WHITE_MATTER_BYTE = 144;
 
 /**
- * The reader's scan on the labels' grid as bytes (`toBytes`). Zero is no signal, as in a magnitude
- * image, unless the scan never reaches it or none of its white matter lies above it: then its
- * minimum is, so a scan offset by a constant reads as the scan.
+ * The share of a scan's values below its floor (`scanFloor`). Background, the zero a mask or
+ * defacing leaves, or noise about either fills far more of a head scan; ringing or an outlier, less.
+ */
+export const FLOOR_SHARE = 0.01;
+
+/**
+ * The value `FLOOR_SHARE` of the scan's values lie below, NaN left out: one voxel's value, so a
+ * scan offset by a constant has its floor offset by the same constant. Selected exactly on the
+ * float32 bits, ordered as their values, 16 bits at a time.
+ */
+export function scanFloor(scan: Float32Array): number {
+  const bits = new Uint32Array(scan.buffer, scan.byteOffset, scan.length);
+  const key = (b: number) => (b & 0x80000000 ? ~b : b | 0x80000000) >>> 0;
+  const counts = new Uint32Array(0x10000);
+  let finite = 0;
+  for (let i = 0; i < scan.length; i++)
+    if (scan[i] === scan[i]) {
+      counts[key(bits[i]!) >>> 16]!++;
+      finite++;
+    }
+  if (!finite) throw new ScanError('input');
+  let rank = Math.floor(FLOOR_SHARE * finite);
+  const select = () => {
+    let at = 0;
+    while (rank >= counts[at]!) rank -= counts[at++]!;
+    return at;
+  };
+  const high = select();
+  counts.fill(0);
+  for (let i = 0; i < scan.length; i++)
+    if (scan[i] === scan[i] && key(bits[i]!) >>> 16 === high) counts[key(bits[i]!) & 0xffff]!++;
+  const floor = ((high << 16) | select()) >>> 0;
+  return new Float32Array(
+    Uint32Array.of(floor & 0x80000000 ? floor & 0x7fffffff : ~floor).buffer,
+  )[0]!;
+}
+
+/**
+ * The reader's scan on the labels' grid as bytes (`toBytes`), in proportion to the signal above the
+ * scan's background. A magnitude image's background is 0. The scan is read as one where its floor
+ * lies at 0: no further below it than 1% of the white matter's signal above the floor, as noise or
+ * ringing reach, and no brighter than half the white matter, as a masked background's cerebrospinal
+ * fluid reads. Then 0 is no signal, or the minimum where the scan never reaches 0, a voxel without a
+ * value counting as 0. Otherwise the floor is no signal, so a scan offset by a constant reads as the
+ * scan. A scan whose white matter is not brighter than its floor is refused (`input`).
+ *
+ * `backgroundHidden`: the floor is no signal and some voxels hold no value. Where those are the
+ * background, the floor is the dimmest tissue's.
  */
 export function scanBytes(
   scan: Float32Array,
   source: Grid,
   target: Grid,
   white: (voxel: number) => boolean,
-): Uint8Array {
-  // A voxel without a value counts as 0, as `resample` reads it.
-  let minimum = Infinity;
-  for (const value of scan) minimum = Math.min(minimum, value === value ? value : 0);
-  const lowered = () =>
+): { bytes: Uint8Array; backgroundHidden: boolean } {
+  const values = resample(scan, source, target);
+  const lowered = (by: number) =>
     resample(
-      scan.map((value) => value - minimum),
+      scan.map((value) => value - by),
       source,
       target,
     );
-  let values = minimum > 0 ? lowered() : resample(scan, source, target);
-  if (minimum < 0 && !values.some((value, voxel) => value > 0 && white(voxel))) values = lowered();
-  return toBytes(values, white);
+  const inWhite: number[] = [];
+  for (let i = 0; i < values.length; i++) if (white(i)) inWhite.push(values[i]!);
+  inWhite.sort((a, b) => a - b);
+  const floor = scanFloor(scan);
+  const signal = inWhite[inWhite.length >> 1]! - floor;
+  if (!(signal > 0)) throw new ScanError('input');
+  let minimum = Infinity;
+  for (const value of scan) minimum = Math.min(minimum, value === value ? value : 0);
+  if (floor < -signal / 100 || floor > signal)
+    return { bytes: toBytes(lowered(floor), white), backgroundHidden: scan.some((v) => v !== v) };
+  return {
+    bytes: toBytes(minimum > 0 ? lowered(minimum) : values, white),
+    backgroundHidden: false,
+  };
 }
 
 /**

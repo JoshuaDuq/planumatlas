@@ -18,6 +18,7 @@ export const PROVENANCE_FILE = 'provenance.json';
 export const PROVENANCE_SCHEMA = 2;
 /** The caution of a scan whose labels reach its field of view's edge, which an archive cannot measure again. */
 export const LABELS_AT_EDGE = 'labels-at-edge';
+export const BACKGROUND_HIDDEN = 'background-hidden';
 /** The exact surface RAS millimetres of each fitted or read surface, float32 x y z, left then right. */
 export const vertexSurfaceFile = (surface: 'white' | 'pial' | 'sphere'): string =>
   `vertex-${surface}.bin`;
@@ -116,6 +117,7 @@ type Described = Pick<
   | 'white_to_cortex'
   | 'unparcelled'
   | 'labels_at_edge'
+  | 'background_hidden'
 >;
 
 /** Where an atlas's label at each vertex comes from. */
@@ -143,6 +145,7 @@ function cautions(statistics: Described) {
     ...(coarseVoxels(input.voxel_mm) ? ['coarse-voxels'] : []),
     ...(registration && fitOutsideTested(registration) ? ['registration-outside-tested'] : []),
     ...(statistics.labels_at_edge ? [LABELS_AT_EDGE] : []),
+    ...(statistics.background_hidden ? [BACKGROUND_HIDDEN] : []),
   ];
 }
 

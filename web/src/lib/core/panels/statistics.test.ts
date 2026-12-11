@@ -379,6 +379,12 @@ describe('the Statistics sheet', () => {
     expect(sheet({ ...registered, labels_at_edge: false }).cautions).toEqual([]);
   });
 
+  it('says where the scan’s background may be hidden, in either language', () => {
+    const hidden = { ...registered, labels_at_edge: true, background_hidden: true } as const;
+    expect(sheet(hidden).cautions[1]).toMatch(/^The scan’s values are offset from 0 and some/);
+    expect(sheet(hidden, 'fr').cautions[1]).toMatch(/^Les valeurs de l’IRM sont décalées de 0/);
+  });
+
   it('a FreeSurfer subject says whose surfaces it has, and takes no caution meant for MindSnap or TopoFit', () => {
     // A subject whose figures would caution a segmented scan on all three counts.
     const subject: ScanStatistics = {

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { resample, scanBytes, toBytes, WHITE_MATTER_BYTE } from './conform.ts';
+import {
+  FLOOR_SHARE,
+  resample,
+  scanBytes,
+  scanFloor,
+  toBytes,
+  WHITE_MATTER_BYTE,
+} from './conform.ts';
+import { ScanError } from './scan-error.ts';
 import type { Dims } from './mesh.ts';
 
 const DIMS: Dims = [4, 4, 4];
@@ -96,9 +104,9 @@ describe('scanBytes', () => {
       [0, 0, 1, 0],
     ],
   });
-  const bytes = (scan: Float32Array) => [
-    ...scanBytes(scan, grid([4, 1, 1], 0), grid([6, 1, 1], -1), (voxel) => voxel >= 3),
-  ];
+  const read = (scan: Float32Array) =>
+    scanBytes(scan, grid([4, 1, 1], 0), grid([6, 1, 1], -1), (voxel) => voxel >= 3);
+  const bytes = (scan: Float32Array) => [...read(scan).bytes];
   const scan = Float32Array.of(0, 100, 200, 200);
 
   it('reads the scan on the labels’ grid, outside it as no signal', () => {
@@ -120,12 +128,52 @@ describe('scanBytes', () => {
     expect(bytes(scan.map((value) => value - 1000))).toEqual(bytes(scan));
   });
 
+  it('reads a scan offset below 0 whose white matter lies above it as the scan', () => {
+    expect(bytes(scan.map((value) => value - 150))).toEqual(bytes(scan));
+  });
+
   it('counts a voxel without a value as 0, as resample does: a NaN background is no offset', () => {
     expect(bytes(Float32Array.of(Number.NaN, 100, 200, 200))).toEqual(bytes(scan));
   });
 
-  it('keeps 0 as no signal where the scan reaches below it and its white matter lies above', () => {
+  it('reads a scan with a NaN background offset above 0 from its floor, and says the background may be hidden', () => {
+    const masked = Float32Array.of(Number.NaN, 0, 200, 200);
+    const offset = masked.map((value) => value + 1000);
+    expect(bytes(offset)).toEqual(bytes(masked));
+    expect(read(offset).backgroundHidden).toBe(true);
+    expect(read(masked).backgroundHidden).toBe(false);
+    // Without NaN, the floor is the scan's own.
+    expect(read(scan.map((value) => value + 1000)).backgroundHidden).toBe(false);
+  });
+
+  it('keeps 0 as no signal where the scan reaches below it by no more than 1% of the white matter', () => {
     // Ringing below 0, as in CDMD sub_013 as acquired.
-    expect(bytes(Float32Array.of(-5, 100, 200, 200))).toEqual(bytes(scan));
+    expect(bytes(Float32Array.of(-1, 100, 200, 200))).toEqual(bytes(scan));
+  });
+
+  it('refuses a scan whose white matter is no brighter than its floor', () => {
+    expect(() => read(Float32Array.of(200, 200, 0, 0))).toThrow(
+      expect.objectContaining({ constructor: ScanError, code: 'input' }),
+    );
+    expect(() => read(Float32Array.of(Number.NaN, Number.NaN, Number.NaN, Number.NaN))).toThrow(
+      expect.objectContaining({ constructor: ScanError, code: 'input' }),
+    );
+  });
+});
+
+describe('scanFloor', () => {
+  // A fixed sequence of values of both signs and NaN, as a scan's voxels might hold.
+  const values = Float32Array.from({ length: 4000 }, (_, n) =>
+    n % 97 === 0 ? Number.NaN : ((n * 7919) % 4001) * 0.37 - 300,
+  );
+  const sorted = [...values].filter((value) => value === value).sort((a, b) => a - b);
+
+  it('is the value FLOOR_SHARE of the values lie below, NaN left out', () => {
+    expect(scanFloor(values)).toBe(sorted[Math.floor(FLOOR_SHARE * sorted.length)]);
+    expect(scanFloor(Float32Array.of(-0, 0, 5))).toBe(-0);
+  });
+
+  it('moves with a constant added to every value', () => {
+    expect(scanFloor(values.map((value) => value + 1024))).toBe(scanFloor(values) + 1024);
   });
 });

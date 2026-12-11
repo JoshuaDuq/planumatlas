@@ -22,6 +22,7 @@ import { mghGrid, mghToNifti } from './mgh.ts';
 import { ASEG_LABELS, DESIKAN_LABELS, isCortex } from './mindsnap.ts';
 import { templateSpace, WARP_FILE } from './mni.ts';
 import {
+  BACKGROUND_HIDDEN,
   LABELS_AT_EDGE,
   PROVENANCE_FILE,
   readProvenance,
@@ -641,6 +642,7 @@ export async function buildSubjectFiles(
         input: scan.input,
         white_to_cortex: whiteToCortex(codes, t1),
         labels_at_edge: scan.cautions.includes(LABELS_AT_EDGE),
+        ...(scan.cautions.includes(BACKGROUND_HIDDEN) && { background_hidden: true }),
         cortex: scan.cortex,
         seconds: { ...scan.seconds, building: building() },
         surfaces: read ? surfaceAreas(read.surfaces) : null,

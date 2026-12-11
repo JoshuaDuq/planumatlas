@@ -3561,6 +3561,7 @@
    "[\"3.5\"] → \"FreeSurfer 3.5 a produit ce dossier. Planum le mesure comme FreeSurfer 8.2, si bien que les fichiers stats du dossier peuvent différer. La substance grise corticale et totale et les colonnes de courbure sont omises<NNBSP>: FreeSurfer 8.2 les mesure autrement que FreeSurfer 5.2.\""
   ],
   "labelsAtEdge": "Les étiquettes de MindSnap atteignent le bord du champ de vue de l’IRM, si bien que la tête y est coupée. Les volumes et les aires n’en comptent que la part intérieure.",
+  "backgroundHidden": "Les valeurs de l’IRM sont décalées de 0 et certains de ses voxels n’en ont aucune, si bien que son fond peut être masqué. Planum l’a mise à l’échelle depuis ses voxels les plus sombres, qui peuvent être du tissu<NNBSP>: les intensités affichées et les surfaces peuvent en être faussées.",
   "regions": [
    "[\"Alpha\",1] → \"Régions Alpha (1)\"",
    "[\"\",2] → \"Régions  (2)\"",

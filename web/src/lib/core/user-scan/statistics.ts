@@ -47,6 +47,12 @@ export interface ScanStatistics {
    */
   labels_at_edge?: boolean;
   /**
+   * Of a scan segmented here: its values are offset from 0 and some of its voxels hold none, so the
+   * background its intensities are scaled from may be the dimmest tissue (conform.ts `scanBytes`).
+   * Of its archive, as its provenance's cautions say.
+   */
+  background_hidden?: true;
+  /**
    * How the cortex was made: `fitted` by TopoFit, or meshed from the labels because this browser has
    * no WebGPU (`no-webgpu`), because the reader loaded no FreeSurfer licence (`no-licence`) or because
    * the fit failed on this device (`fit-failed`); or read from a FreeSurfer subject's folder

@@ -60,6 +60,9 @@ export const en = {
   // Above the measurements, where MindSnap's labels reach the edge of the scan's field of view.
   labelsAtEdge:
     'MindSnap’s labels reach the edge of the scan’s field of view, so the head is cut there. Volumes and areas count only the part inside.',
+  // Above the measurements, where the scan's values are offset from 0 and some voxels hold none.
+  backgroundHidden:
+    'The scan’s values are offset from 0 and some of its voxels hold none, so its background may be hidden. Planum scaled it from its dimmest voxels, which may be tissue: the intensities shown and the surfaces may be off.',
   // A collapsed list: the atlas on screen and how many regions it has.
   regions: (atlas: string, count: number) => `${atlas} regions (${count})`,
   region: 'Region',
@@ -201,6 +204,8 @@ export const fr: typeof en = {
     `${version ? `FreeSurfer ${version} a produit ce dossier.` : 'Ce dossier ne nomme pas la version de FreeSurfer qui l’a produit.'} Planum le mesure comme FreeSurfer 8.2, si bien que les fichiers stats du dossier peuvent différer. La substance grise corticale et totale et les colonnes de courbure sont omises\u202f: FreeSurfer 8.2 les mesure autrement que FreeSurfer 5.2.`,
   labelsAtEdge:
     'Les étiquettes de MindSnap atteignent le bord du champ de vue de l’IRM, si bien que la tête y est coupée. Les volumes et les aires n’en comptent que la part intérieure.',
+  backgroundHidden:
+    'Les valeurs de l’IRM sont décalées de 0 et certains de ses voxels n’en ont aucune, si bien que son fond peut être masqué. Planum l’a mise à l’échelle depuis ses voxels les plus sombres, qui peuvent être du tissu\u202f: les intensités affichées et les surfaces peuvent en être faussées.',
   regions: (atlas: string, count: number) => `Régions ${atlas} (${count})`,
   region: 'Région',
   pialArea: 'Aire piale',
