@@ -290,12 +290,17 @@ describe('a FreeSurfer subject among the files of a folder', () => {
       name: 'sub-01_T1w-planum',
       archive: true,
     });
-    // A subject's folder that a CSV of Planum's measurements was put in, without the note, is none.
-    const kept = [placed(`bert/${EXPORT_STATISTICS}`), placed('bert/surf/lh.white')];
-    expect(subjectFolder(kept)).toEqual({
-      name: 'bert',
-      files: expect.any(Map) as unknown,
+    // A T1's, which holds no table of its estimates.
+    expect(subjectFolder(archive(EXPORT_README, PROVENANCE_FILE, EXPORT_T1))).toMatchObject({
+      name: 'sub-01_T1w-planum',
+      archive: true,
     });
+    // A subject's folder that a CSV of Planum's measurements, or a note, was put in alone is none.
+    for (const kept of [EXPORT_STATISTICS, EXPORT_README])
+      expect(subjectFolder([placed(`bert/${kept}`), placed('bert/surf/lh.white')])).toEqual({
+        name: 'bert',
+        files: expect.any(Map) as unknown,
+      });
     // An archive is opened alone: beside another, or beside a subject of a SUBJECTS_DIR.
     expect(() =>
       subjectFolders([...folder, ...folder.map((file) => placed(`copy/${pathOf(file)}`))]),

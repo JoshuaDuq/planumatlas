@@ -135,15 +135,17 @@ export async function unpacked(files: File[]): Promise<File[]> {
 }
 
 /**
- * The folder among `paths` that holds an archive Planum saved: its note and its measurements at
- * the top. Null where none does. One written before an archive held what reopening needs is
- * refused (`archiveOld`).
+ * The folder among `paths` that holds an archive Planum saved: its note at the top, beside its
+ * provenance or, as every archive of an earlier Planum, its measurements. Null where none does. One
+ * written before an archive held what reopening needs is refused (`archiveOld`).
  */
 function archiveRoot(paths: readonly string[]): string | null {
   const roots = paths
-    .filter((path) => path === EXPORT_STATISTICS || path.endsWith(`/${EXPORT_STATISTICS}`))
-    .map((path) => path.slice(0, -EXPORT_STATISTICS.length))
-    .filter((root) => paths.includes(root + EXPORT_README));
+    .filter((path) => path === EXPORT_README || path.endsWith(`/${EXPORT_README}`))
+    .map((path) => path.slice(0, -EXPORT_README.length))
+    .filter(
+      (root) => paths.includes(root + PROVENANCE_FILE) || paths.includes(root + EXPORT_STATISTICS),
+    );
   if (!roots.length) return null;
   if (roots.length > 1) throw new ScanError('archiveAlone');
   const root = roots[0]!;
