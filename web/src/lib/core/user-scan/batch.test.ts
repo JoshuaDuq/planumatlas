@@ -144,6 +144,10 @@ describe('the scans among the files given', () => {
     expect(() =>
       batchScans(segmented.slice(0, 3).map((file) => placed(file.webkitRelativePath.slice(7)))),
     ).toThrow(expect.objectContaining({ code: 'subjectFile' }));
+    // Beside other volumes, its own are left out.
+    const study = [placed('study/a.nii.gz'), placed('study/b.nii.gz')];
+    const beside = segmented.map((file) => placed(`study/old/${file.webkitRelativePath}`));
+    expect(names(batchScans([...study, ...beside]))).toEqual(['a.nii.gz', 'b.nii.gz']);
     const dataset = [
       placed('ds/dataset_description.json'),
       placed('ds/sub-01/anat/sub-01_T1w.nii.gz'),

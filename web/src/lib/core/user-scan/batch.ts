@@ -74,8 +74,9 @@ function folderOf({ files }: Subject): string {
 /**
  * The scans among `files`: the FreeSurfer subjects of a SUBJECTS_DIR (subject.ts), else the T1w files
  * of a BIDS dataset, else the volumes where there are several. None where the files hold one volume
- * or none, as DICOM files do. A BIDS dataset without a T1w file is refused (`bids`), and so is a
- * subject's folder without surfaces, as FastSurfer's --seg_only writes it (`subjectFile`).
+ * or none, as DICOM files do. A BIDS dataset without a T1w file is refused (`bids`). The volumes of a
+ * subject's folder without surfaces, as FastSurfer's --seg_only writes it, are no scans; files that
+ * hold nothing else are refused (`subjectFile`).
  */
 export function batchScans(files: readonly File[]): BatchScan[] {
   const subjects = subjectFolders(files);
@@ -90,9 +91,19 @@ export function batchScans(files: readonly File[]): BatchScan[] {
   }
   const bids = bidsT1w(files);
   if (bids?.length === 0) throw new ScanError('bids');
-  if (!bids && files.some((file) => SUBJECT_VOLUME.test(pathOf(file))))
+  // The folders that hold mri/orig.mgz, each by its path with its slash.
+  const segmented = files
+    .map(pathOf)
+    .filter((path) => SUBJECT_VOLUME.test(path))
+    .map((path) => path.slice(0, path.length - 'mri/orig.mgz'.length));
+  const volumes =
+    bids ??
+    files.filter(
+      (file) =>
+        VOLUME.test(file.name) && !segmented.some((folder) => pathOf(file).startsWith(folder)),
+    );
+  if (!bids && segmented.length && !volumes.length)
     throw new ScanError('subjectFile', { file: SUBJECT_MARK.slice(1) });
-  const volumes = bids ?? files.filter(({ name }) => VOLUME.test(name));
   if (!bids && volumes.length < 2) return [];
   return apart(volumes.map((file) => ({ name: file.name, file, path: pathOf(file) })));
 }
