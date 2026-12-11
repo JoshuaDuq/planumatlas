@@ -52,8 +52,8 @@
     onElsewhere: (mode: Explorer) => void | Promise<void>;
     /** A3's picker of one internal system, shown while inside the anatomy. */
     systemPicker?: Snippet;
-    /** The shown atlas and level, for the header's region table. */
-    table: () => RegionTableScope;
+    /** The shown atlas and level, for the header's region table; none of a T1's estimates. */
+    table: (() => RegionTableScope) | null;
   }
 
   let {

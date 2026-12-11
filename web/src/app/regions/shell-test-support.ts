@@ -31,9 +31,11 @@ export interface Shell {
   /**
    * Mounts the shell; with `start`, runs the app's start on the link, as main.ts does. The reader
    * has seen the guided tour unless `firstVisit`, and dismissed the NextBrain tip unless
-   * `detailTip`, so each shows only where a case asks for it.
+   * `detailTip`, so each shows only where a case asks for it. `manifest` is the brain's, CDMD's
+   * unless given.
    */
   open(options?: {
+    manifest?: Manifest;
     hash?: string;
     start?: boolean;
     tractAnatomy?: string;
@@ -51,6 +53,7 @@ export function createShell(): Shell {
 
   Object.assign(shell, {
     async open({
+      manifest: shown = manifest,
       hash = '',
       start = true,
       tractAnatomy,
@@ -70,7 +73,7 @@ export function createShell(): Shell {
       const canvas = document.createElement('canvas');
       canvas.tabIndex = 0;
       shell.engine = createFakeEngine({
-        manifest,
+        manifest: shown,
         domains: domains as never,
         canvas,
         ...(tractAnatomy && { tractAnatomy }),

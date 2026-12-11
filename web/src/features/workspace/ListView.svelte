@@ -49,6 +49,8 @@
   const { engine, session, view, catalog, anatomy, excursions, speech } = $derived(world);
   const current = $derived(view.current);
   const manifest = $derived(engine.model.manifest);
+  // A T1's region areas and volumes are estimates: a subject folder's and a published brain's are tabled.
+  const tabled = $derived((manifest.scan_statistics?.cortex ?? 'subject') === 'subject');
   // A camera preset, a selection or a moved cut makes a new view. What the searches and the system
   // picker read is the catalog's (its language, settings and search) or read alone, as the brain on
   // screen is here, so none of them walks the regions or builds its rows again (WORK-31).
@@ -178,12 +180,14 @@
     onAtlas={(id) => excursions.chooseAtlas(id)}
     elsewhere={othersOf('anatomy')}
     onElsewhere={(mode) => carry(mode, current.query)}
-    table={() => ({
-      anatomy: brain,
-      atlas: current.atlas,
-      detail: current.detail,
-      regions: manifest.regions,
-    })}
+    table={tabled
+      ? () => ({
+          anatomy: brain,
+          atlas: current.atlas,
+          detail: current.detail,
+          regions: manifest.regions,
+        })
+      : null}
   >
     {#snippet systemPicker()}
       <!-- Its options walk every region: they read the catalog's language and settings (WORK-31). -->
