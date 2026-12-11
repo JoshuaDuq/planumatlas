@@ -215,7 +215,7 @@ describe('Scan dialog', () => {
     await expect
       .element(choose)
       .toHaveAccessibleDescription(
-        'One T1-weighted 3-D volume: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) or a DICOM series; or a FreeSurfer subject folder, or an archive Planum saved (.zip). Several volumes, a BIDS dataset or a SUBJECTS_DIR are measured into one table.',
+        'One T1-weighted 3-D volume: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) or a DICOM series; or a FreeSurfer subject folder, or an archive Planum saved (.zip). Several volumes, a BIDS dataset or a SUBJECTS_DIR are measured into one table, a T1 without the registration or the cerebellar lobules.',
       );
     const input = dialog().querySelector<HTMLInputElement>('input[accept^=".nii"]')!;
     expect(input.accept.split(',')).toEqual(['.nii', '.nii.gz', '.gz', '.mgz', '.mgh', '.zip']);
