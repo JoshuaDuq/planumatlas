@@ -89,6 +89,16 @@ const quality: NonNullable<ScanStatistics['quality']> = {
   euler: { left: -30, right: -32 },
   defects: { missing: 'surf/rh.defect_labels' },
 };
+// A FreeSurfer 8.2 subject folder, with coarse voxels and FreeSurfer's quality measures.
+const subject: ScanStatistics = {
+  ...coarse,
+  input: { ...coarse.input, file: 'bert', freesurfer: '8.2.0' },
+  cortex: 'subject',
+  seconds: { segmentation: null, surfaces: null, registration: null, building: 6 },
+  registration: null,
+  volumes: { ...coarse.volumes, EstimatedTotalIntraCranialVol: 1_654_070.7 },
+  quality,
+};
 const props = (statistics: ScanStatistics, lang: 'en' | 'fr' = 'en') => ({
   lang,
   regions,
@@ -128,6 +138,10 @@ describe('Statistics sheet', () => {
       'Estimates from your T1, made in this browser. On three test heads, the structure volumes were a median 6 to 9% below FreeSurfer’s and the pial areas 3 to 5% below. Not for diagnosis.',
     );
     expect(dialog().querySelector('.statistics-warning')).toBeNull();
+    // Its estimates leave in no table: the archive alone, with its labels and surfaces.
+    expect(
+      [...dialog().querySelectorAll('.statistics-actions button')].map((b) => b.textContent.trim()),
+    ).toEqual(['Download labels and surfaces (ZIP)']);
     expect(dialog().querySelector('summary')!.textContent).toBe('Desikan-Killiany regions (1)');
     expect(dialog().querySelector('.statistics-after')!.textContent!.trim()).toBe(
       'As in FreeSurfer 8.2’s aseg.stats, computed on MindSnap’s labels and TopoFit’s surfaces. Only measures within 5% of FreeSurfer’s on three test heads are shown.',
@@ -237,8 +251,8 @@ describe('Statistics sheet', () => {
     ]);
   });
 
-  test('Download CSV saves every measurement and says so', async () => {
-    render(Fixture, props(registered));
+  test('Download CSV saves a subject folder’s every measurement and says so', async () => {
+    render(Fixture, props(subject));
     await open();
     const saved: string[] = [];
     const click = HTMLAnchorElement.prototype.click;
@@ -250,13 +264,13 @@ describe('Statistics sheet', () => {
     } finally {
       HTMLAnchorElement.prototype.click = click;
     }
-    // Fitted surfaces go in the archive, and the control says so.
+    // The folder's surfaces go in the archive, and the control says so.
     expect(
       [...dialog().querySelectorAll('.statistics-actions button')].map((b) => b.textContent.trim()),
     ).toEqual(['Download CSV', 'Download labels and surfaces (ZIP)']);
-    // The sheet names the file it measured, and its CSV is named after it.
-    expect(dialog().querySelector('.statistics-file')!.textContent).toBe('sub-01_T1w.nii.gz');
-    expect(saved).toEqual(['sub-01_T1w-planum-statistics.csv']);
+    // The sheet names the folder it measured, and its CSV is named after it.
+    expect(dialog().querySelector('.statistics-file')!.textContent).toBe('bert');
+    expect(saved).toEqual(['bert-planum-statistics.csv']);
     await expect
       .poll(() => document.querySelector('[role="status"]')!.textContent)
       .toBe('Statistics downloaded as CSV');
@@ -322,15 +336,6 @@ describe('Statistics sheet', () => {
   });
 
   test('a FreeSurfer subject offers its archive, and shows no caution', async () => {
-    const subject: ScanStatistics = {
-      ...coarse,
-      input: { ...coarse.input, freesurfer: '8.2.0' },
-      cortex: 'subject',
-      seconds: { segmentation: null, surfaces: null, registration: null, building: 6 },
-      registration: null,
-      volumes: { ...coarse.volumes, EstimatedTotalIntraCranialVol: 1_654_070.7 },
-      quality,
-    };
     render(Fixture, props(subject));
     await open();
     // A folder's figures are measured from its files.
