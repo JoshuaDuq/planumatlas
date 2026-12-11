@@ -1248,7 +1248,7 @@ Nine fetch faults were written down the same way, each a chunk or file the scan 
 
 Eleven failures that nobody injected were written down the same way before any was run: the page frozen for 60 s during the registration, a second scan chosen while one registers, a cancel at each stage, the same file chosen twice, no WebGPU adapter, the GPU device lost before the fit, a kept scan of a later format, the licence removed in another tab, and the **Subject**, the dialog and the language changed during a run. Seven match. With the licence removed in another tab, the first tab's scan ended registered, but its dialog still said a licence was loaded. A page now reads the licence again when another tab loads or removes it. A kept scan of a later format is left in the browser, and a link to it opens on the out-of-date panel. The **Subject** list says the scan is kept but does not list it or say why. Two were not run as written: the cancel at each stage timed out before a step it waited for, and the **Subject** switch chose the subject already open.
 
-The checks of a kept scan, the keeping and the failures' wording load with the scan, not with the page. The first-visit entry is 1,372,373 bytes, 135 more than before this change.
+The checks of a kept scan, the keeping and the failures' wording load with the scan, not with the page. The first-visit entry is 1,368,273 bytes, 135 more than before this change.
 
 ### Several scans
 
