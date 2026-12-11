@@ -92,7 +92,7 @@ function mount(lang: Language = 'en') {
 
 test('the dot handles plain and Shift arrows and leaves browser shortcuts and composition available', () => {
   mount();
-  const dot = page.getByRole('slider', { name: t('en', 'visualField').dot }).element();
+  const dot = page.getByRole('slider', { name: panelEn.dot }).element();
   const arrow = (modifiers: KeyboardEventInit) => {
     const event = new KeyboardEvent('keydown', {
       key: 'ArrowLeft',
