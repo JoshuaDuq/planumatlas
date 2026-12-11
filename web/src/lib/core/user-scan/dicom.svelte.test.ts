@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { writeSeries, type SeriesVolume } from './dicom-test-support.ts';
 import { convertDicom, imageSeries, listDicom, MOST_FOLDERS } from './dicom.ts';
 import { ScanError } from './scan-error.ts';
@@ -143,6 +143,22 @@ test('says that DICOM files of a transfer syntax dcm2niix does not decode could 
   const failure = await listDicom(deflated, never, () => {}).catch((error: unknown) => error);
   expect(failure).toBeInstanceOf(ScanError);
   expect((failure as ScanError).code).toBe('dicom');
+});
+
+test('says the scan’s code where dcm2niix’s worker could not be fetched', async () => {
+  const BrowserWorker = Worker;
+  vi.stubGlobal(
+    'Worker',
+    class extends BrowserWorker {
+      constructor(_: URL, options: WorkerOptions) {
+        super('/assets/gone-worker-0000.js', options);
+      }
+    },
+  );
+  const failure = await listDicom(files(T1, 'b'), never, () => {}).catch((error: unknown) => error);
+  vi.unstubAllGlobals();
+  expect(failure).toBeInstanceOf(ScanError);
+  expect((failure as ScanError).code).toBe('chunk');
 });
 
 test('stops when the reader cancels', async () => {

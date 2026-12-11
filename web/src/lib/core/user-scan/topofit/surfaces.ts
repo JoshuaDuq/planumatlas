@@ -13,6 +13,7 @@ import {
   type Mat4,
   type Template,
 } from './preprocess.ts';
+import { scanChunk } from '../scan-error.ts';
 import { LEVELS, templateTopology } from './topology.ts';
 
 export interface HemisphereSurfaces {
@@ -37,10 +38,11 @@ async function download(url: URL): Promise<Uint8Array> {
   return new Uint8Array(await response.arrayBuffer());
 }
 
+// onnxruntime and the template are the scan's code; the models are its weights.
 const fetchTopoFit = () =>
   Promise.all([
-    import('onnxruntime-web/webgpu'),
-    import('./template.json') as Promise<{ default: Template }>,
+    scanChunk(import('onnxruntime-web/webgpu')),
+    scanChunk(import('./template.json') as Promise<{ default: Template }>),
     download(new URL('./align.onnx', import.meta.url)),
     download(new URL('./topofit.onnx', import.meta.url)),
   ]);

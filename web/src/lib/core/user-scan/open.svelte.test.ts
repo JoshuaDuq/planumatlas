@@ -25,7 +25,11 @@ function workerThat(
     setTimeout(() => { ${end} }, 50);
     return new Promise(() => {});
   });`;
-  const url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
+  workerAt(URL.createObjectURL(new Blob([source], { type: 'text/javascript' })));
+}
+
+/** The scan worker started from `url`, in place of its own script. */
+function workerAt(url: string) {
   vi.stubGlobal(
     'Worker',
     class extends Worker {
@@ -80,12 +84,33 @@ test('an error the scan worker does not catch ends the scan with the worker name
   expect((error as ScanError).code).toBe('worker');
 });
 
+test('a scan worker whose script could not be fetched ends the scan with its code named', async () => {
+  // As a deploy that replaced the script, or a connection lost: its URL no longer answers.
+  workerAt('/assets/gone-worker-0000.js');
+  const error = await ended(listener());
+  expect(error).toBeInstanceOf(ScanError);
+  expect((error as ScanError).code).toBe('chunk');
+});
+
 test('a segmentation brainchop refuses is named by its cause: the file, the model, its download or the device', async () => {
   // The scan worker reads the scan; brainchop then refuses it.
   workerThat('', `postMessage({ kind: 'read', input: {}, fits: false });`);
   const cases: [string, string, boolean, string][] = [
     ['bad-input', 'The volume is not 3D.', true, 'input'],
     ['inference-failed', 'The model stopped.', true, 'segmentation'],
+    // Its worker's error event without a message: the script did not load.
+    [
+      'inference-failed',
+      'the segmentation worker failed to start or threw: unknown',
+      true,
+      'chunk',
+    ],
+    [
+      'inference-failed',
+      'the segmentation worker failed to start or threw: a bug',
+      true,
+      'segmentation',
+    ],
     ['initialization-failed', 'failed to load mindsnap weights from /models/x', true, 'download'],
     ['initialization-failed', 'Error fetching weights for mindsnap', true, 'download'],
     ['initialization-failed', 'The session could not be made.', false, 'download'],

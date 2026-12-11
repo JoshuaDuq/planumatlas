@@ -3,6 +3,7 @@
  * cast on a scan's own pial surface: the cosine-weighted share of the sky a vertex sees past the
  * folds of its hemisphere. A ray blocked at distance d counts as d / radius open.
  */
+import { ScanError, workerUnloaded } from './scan-error.ts';
 
 export interface Occlusion {
   radius_mm: number;
@@ -357,7 +358,13 @@ export function castSurfaces(
         if ('error' in data) return reject(new Error(`Occlusion: ${data.error}`));
         resolve(data.openness);
       };
-      worker.onerror = (event) => reject(new Error(event.message || 'An occlusion worker failed'));
+      // A script that did not load is the scan's code; an error it threw fails the cast.
+      worker.onerror = (event) =>
+        reject(
+          workerUnloaded(event)
+            ? new ScanError('chunk')
+            : new Error(event.message || 'An occlusion worker failed'),
+        );
       worker.postMessage({ surfaces, occlusion, first, stride: workers } satisfies OcclusionJob);
     }).finally(() => worker.terminate());
     // A worker that fails before it starts fails the start too.

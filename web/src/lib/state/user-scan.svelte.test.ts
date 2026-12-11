@@ -579,6 +579,13 @@ test('an open scan whose worker stops during its registration stays open, the re
   expect(store.state).toEqual({ status: 'idle' });
   expect(store.registrationFailure).toEqual({ cause: 'unexpected' });
   expect(error).toHaveBeenCalledWith(unexpected);
+
+  // Code it fetches once the scan is open, as the shading's workers, names the code.
+  const third = store.registerAgain();
+  settle().reject(new ScanError('chunk'));
+  await third;
+  expect(store.state).toEqual({ status: 'idle' });
+  expect(store.registrationFailure).toEqual({ cause: 'chunk' });
   error.mockRestore();
 });
 

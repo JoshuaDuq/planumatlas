@@ -53,11 +53,19 @@ async function model(plane: Plane): Promise<Uint8Array<ArrayBuffer> | 'download'
   return (await sha256Hex(bytes)) === expected ? bytes : 'checksum';
 }
 
+/** onnxruntime's code, or `download` where it could not be fetched, as a model that was not. */
+async function runtime() {
+  try {
+    return await import('onnxruntime-web/webgpu');
+  } catch (error) {
+    console.error(error);
+    return 'download' as const;
+  }
+}
+
 const fetchCerebNet = async () => {
-  const [ort, ...models] = await Promise.all([
-    import('onnxruntime-web/webgpu'),
-    ...PLANES.map(model),
-  ]);
+  const [ort, ...models] = await Promise.all([runtime(), ...PLANES.map(model)]);
+  if (typeof ort === 'string') return ort;
   const failed = models.find((bytes) => typeof bytes === 'string');
   if (failed) return failed;
   return {

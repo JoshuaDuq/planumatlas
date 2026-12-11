@@ -1,6 +1,7 @@
 import { ASSET_BASE } from '../../../build/site.ts';
 import { SCAN_ANATOMY, serveLocalAnatomy } from '../core/assets/local-anatomy.ts';
 import type { PublishedAnatomy } from '../core/assets/published-anatomy.ts';
+import { scanChunk } from '../core/user-scan/scan-failure.ts';
 import { defaultStorage, PREF_KEYS, readPref } from './prefs.ts';
 
 /** The scan kept in this browser: how it is listed, the file it was built from, and its size. */
@@ -25,7 +26,7 @@ export const setOpenKept = (id: string | null): void => {
 };
 
 /** The kept scan's files and their checks (kept-files.ts), loaded once a scan is kept or found kept. */
-export const keptFiles = () => import('./kept-files.ts');
+export const keptFiles = () => scanChunk(import('./kept-files.ts'));
 
 /** The anatomy a scan's built files open as, and the name of the file it was built from. */
 export function describe(files: ReadonlyMap<string, ArrayBuffer>) {

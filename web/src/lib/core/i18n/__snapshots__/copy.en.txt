@@ -3705,6 +3705,7 @@
     "[\"Alpha\"] → \"Alpha could not be downloaded; check the connection.\"",
     "[\"\"] → \" could not be downloaded; check the connection.\""
    ],
+   "chunk": "The code that registers it could not be downloaded. Check the connection, then reload the page.",
    "licence": "FreeSurfer’s licence check refused the licence. Choose license.txt again in Open your scan.",
    "worker": [
     "[\"Alpha\"] → \"The browser stopped the Alpha’s worker.\"",

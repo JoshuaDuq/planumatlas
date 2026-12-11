@@ -7,7 +7,7 @@ import { MapFileError } from '../user-map/map-file-error.ts';
 import { readMapFile } from '../user-map/nifti.ts';
 import { GROUP_TABLES, type Companion, type GroupTables } from './tables.ts';
 import { isMgh, mghToNifti } from './mgh.ts';
-import { ScanError, type ScanFailure } from './scan-error.ts';
+import { ScanError, scanChunk, workerUnloaded, type ScanFailure } from './scan-error.ts';
 import type { BodyMap, LanguageNetwork, Networks17 } from '../../types/index.ts';
 import type { AtlasEntry } from './anatomy.ts';
 import { FSAVERAGE_ATLASES } from './fsaverage/read.ts';
@@ -115,7 +115,7 @@ export async function scanCompanions(): Promise<
 function scanWorker(listener: BuildListener) {
   const worker = new Worker(new URL('./scan-worker.ts', import.meta.url), { type: 'module' });
   // An error the worker did not catch, a reply it could not send, or its end (the lock it held is
-  // released) ends the scan, between jobs too.
+  // released) ends the scan, between jobs too. A script that did not load is the scan's code.
   let stopped: ScanError | null = null;
   let stop = (error: ScanError) => void (stopped = error);
   let terminated = false;
@@ -130,7 +130,11 @@ function scanWorker(listener: BuildListener) {
     });
   };
   worker.onerror = (event) =>
-    stop(new ScanError('worker', { cause: event.error ?? event.message }));
+    stop(
+      new ScanError(workerUnloaded(event) ? 'chunk' : 'worker', {
+        cause: event.error ?? event.message,
+      }),
+    );
   worker.onmessageerror = () => stop(new ScanError('worker'));
   const ask = (job: ScanJob, transfer: Transferable[]) =>
     new Promise<Extract<ScanReply, { kind: 'read' | 'build' }>>((resolve, reject) => {
@@ -180,6 +184,8 @@ function scanWorker(listener: BuildListener) {
 
 /** How brainchop words weights it could not fetch (its own WEBGPU_NON_RUNTIME_RE). */
 const WEIGHTS_FAILED = /failed to load .* weights|fetching weights for/i;
+/** How brainchop words a worker whose script did not load: an error event without a message. */
+const WORKER_UNLOADED = /worker failed to start or threw: unknown$/;
 
 /** `work`, or the abort's reason as soon as `signal` fires. */
 function abortable<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
@@ -243,7 +249,7 @@ export async function buildScan(
     if (read.kind !== 'read') throw new Error('The scan worker did not read the scan');
     listener.onRead({ input: read.input, fits: read.fits });
     onProgress({ stage: 'segmenting', fraction: 0 });
-    const brainchop = await import('@brainchop/core/mindsnap');
+    const brainchop = await scanChunk(import('@brainchop/core/mindsnap'));
     let result;
     try {
       result = await abortable(
@@ -266,7 +272,9 @@ export async function buildScan(
         error.code === 'bad-input'
           ? 'input'
           : error.code === 'inference-failed'
-            ? 'segmentation'
+            ? WORKER_UNLOADED.test(error.message)
+              ? 'chunk'
+              : 'segmentation'
             : navigator.onLine === false || WEIGHTS_FAILED.test(error.message)
               ? 'download'
               : 'device';

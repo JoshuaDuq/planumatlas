@@ -7,7 +7,7 @@ import { carrySphere, carryValues, readLayers, type Fsaverage } from '../fsavera
 import layers from '../fsaverage/layers.json';
 import type { Hemisphere } from '../topofit/preprocess.ts';
 import type { TopoFitSurfaces } from '../topofit/surfaces.ts';
-import { RegistrationError } from '../scan-error.ts';
+import { RegistrationError, workerUnloaded } from '../scan-error.ts';
 import { countFolds, type RegistrationCheck, type Side } from '../statistics.ts';
 import { download, STEPS } from './chain.ts';
 import { readSurface, writeSurface } from './surface-file.ts';
@@ -89,8 +89,16 @@ function registerHemisphere(
         check: { distance_error_percent: data.distanceError, folds },
       });
     };
+    // A script that did not load is the registration's code; an error it threw stops the worker.
     worker.onerror = (event) =>
-      reject(new RegistrationError({ cause: 'worker', side }, { cause: event.message }));
+      reject(
+        new RegistrationError(
+          workerUnloaded(event) ? { cause: 'chunk' } : { cause: 'worker', side },
+          {
+            cause: event.message,
+          },
+        ),
+      );
     stopped.addEventListener('abort', () => reject(new Error(`${hemi} registration stopped`)), {
       once: true,
     });

@@ -33,6 +33,8 @@ export const en = {
     memory: (tool: string, side: string) =>
       `The browser ran out of memory for ${tool} on the ${side}.`,
     download: (file: string) => `${file} could not be downloaded; check the connection.`,
+    chunk:
+      'The code that registers it could not be downloaded. Check the connection, then reload the page.',
     licence:
       'FreeSurfer’s licence check refused the licence. Choose license.txt again in Open your scan.',
     worker: (side: string) => `The browser stopped the ${side}’s worker.`,
@@ -368,6 +370,8 @@ export const fr: typeof en = {
     memory: (tool: string, side: string) =>
       `Le navigateur a manqué de mémoire pour ${tool} sur l’${side}.`,
     download: (file: string) => `${file} n’a pas pu être téléchargé ; vérifiez la connexion.`,
+    chunk:
+      'Le code qui le recale n’a pas pu être téléchargé. Vérifiez la connexion, puis rechargez la page.',
     licence:
       'La vérification de licence de FreeSurfer a refusé la licence. Choisissez de nouveau license.txt dans Ouvrir votre IRM.',
     worker: (side: string) => `Le navigateur a arrêté le processus de l’${side}.`,

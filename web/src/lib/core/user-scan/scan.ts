@@ -8,7 +8,13 @@ import {
   VOXEL_TO_SURFACE,
   type AtlasRecords,
 } from './anatomy.ts';
-import { RegistrationError, ScanError, type RegistrationFailure } from './scan-error.ts';
+import {
+  RegistrationError,
+  ScanError,
+  scanChunk,
+  workerUnloaded,
+  type RegistrationFailure,
+} from './scan-error.ts';
 import { scanBytes, targetToSource } from './conform.ts';
 import { scanFiles, wholeFiles, type ScanSources } from './files.ts';
 import { isCortex, MINDSNAP_CODES } from './mindsnap.ts';
@@ -258,11 +264,14 @@ const UNANSWERED_MS = 30_000;
 
 export function lobuleWorker(): LobuleWorker {
   const worker = new Worker(new URL('./cerebnet/worker.ts', import.meta.url), { type: 'module' });
-  let failure: unknown = null;
-  let stop = (cause: unknown) => void (failure ??= cause);
-  // Kept from the scan worker, which an uncaught error of its own would end.
+  let failure: { cause: unknown; refusal: LobuleRefusal } | null = null;
+  let stop = (cause: unknown, refusal: LobuleRefusal = 'stopped') =>
+    void (failure ??= { cause, refusal });
+  // Kept from the scan worker, which an uncaught error of its own would end. A script that did not
+  // load is a download that failed.
   worker.onerror = (event) => {
     event.preventDefault();
+    if (workerUnloaded(event)) return stop(new Error('CerebNet’s worker did not load'), 'download');
     stop(event.error ?? new Error(event.message || 'CerebNet’s worker stopped'));
   };
   worker.onmessageerror = () => stop(new Error('A reply of CerebNet’s worker could not be read'));
@@ -283,12 +292,12 @@ export function lobuleWorker(): LobuleWorker {
           clearInterval(watch);
           worker.terminate();
         };
-        stop = (cause) => {
+        stop = (cause, refusal = 'stopped') => {
           end();
           console.error(cause);
-          resolve('stopped');
+          resolve(refusal);
         };
-        if (failure) return stop(failure);
+        if (failure) return stop(failure.cause, failure.refusal);
         worker.onmessage = ({ data }: MessageEvent<LobuleReply>) => {
           if (data.kind === 'pong') return void (asked = null);
           end();
@@ -354,10 +363,11 @@ export async function buildScanFiles(
       until: FIT_STEPS.align,
       expect: segmentationSeconds * ALIGNMENT_PER_SEGMENTATION,
     });
-    const { fitSurfaces, loadTopoFit } = await import('./topofit/surfaces.ts');
-    // Weights that cannot be fetched stop the scan; only a fit that fails on this device falls back.
+    const { fitSurfaces, loadTopoFit } = await scanChunk(import('./topofit/surfaces.ts'));
+    // Code or weights that cannot be fetched stop the scan; only a fit that fails on this device
+    // falls back.
     await loadTopoFit().catch((cause: unknown) => {
-      throw new ScanError('download', { cause });
+      throw cause instanceof ScanError ? cause : new ScanError('download', { cause });
     });
     // When the step now running began: the alignment, then each hemisphere.
     let began = performance.now();
@@ -490,15 +500,21 @@ export async function buildScanFiles(
   }
   const registering = performance.now();
   onProgress({ stage: 'registering', fraction: 0 });
-  const { registeredLayers } = await import('./register/register.ts');
   // The registration runs on its own workers while this one builds the files the scan opens on,
-  // then labels the lobules.
-  const outcome = registeredLayers(fitted, atlasRecords, tools, licence, (fraction) =>
-    onProgress({ stage: 'registering', fraction }),
-  ).then(
-    (value) => ({ value }),
-    (error: unknown) => ({ error }),
-  );
+  // then labels the lobules. Its code not fetched fails it, and the scan opens without it.
+  const outcome = import('./register/register.ts')
+    .catch((cause: unknown) => {
+      throw new RegistrationError({ cause: 'chunk' }, { cause });
+    })
+    .then(({ registeredLayers }) =>
+      registeredLayers(fitted, atlasRecords, tools, licence, (fraction) =>
+        onProgress({ stage: 'registering', fraction }),
+      ),
+    )
+    .then(
+      (value) => ({ value }),
+      (error: unknown) => ({ error }),
+    );
   // The cast of TopoFit's surfaces would hold the first view back about 5 s: it opens unshaded.
   const write = await build(undefined, false);
   onOpen(await write());

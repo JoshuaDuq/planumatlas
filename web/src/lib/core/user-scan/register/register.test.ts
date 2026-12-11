@@ -35,7 +35,7 @@ describe('registeredLayers', () => {
     const workers: {
       terminated: boolean;
       onmessage: ((event: { data: unknown }) => void) | null;
-      onerror: ((event: { message: string }) => void) | null;
+      onerror: ((event: Event | { message: string }) => void) | null;
     }[] = [];
     vi.stubGlobal(
       'Worker',
@@ -75,6 +75,14 @@ describe('registeredLayers', () => {
     const error = await ended;
     expect(error).toBeInstanceOf(RegistrationError);
     expect((error as RegistrationError).failure).toEqual({ cause: 'worker', side: 'left' });
+    expect(workers.map(({ terminated }) => terminated)).toEqual([true, true]);
+  });
+
+  it('a hemisphere whose worker script could not be fetched names the registration’s code', async () => {
+    const { workers, ended } = registering();
+    // The browser's error event for a script it did not load carries no message.
+    workers[1]!.onerror!(new Event('error'));
+    expect(((await ended) as RegistrationError).failure).toEqual({ cause: 'chunk' });
     expect(workers.map(({ terminated }) => terminated)).toEqual([true, true]);
   });
 

@@ -1,5 +1,12 @@
-export { ScanError, type ScanFailure } from './scan-failure.ts';
+export { ScanError, scanChunk, type ScanFailure } from './scan-failure.ts';
 import type { ScanError, ScanFailure } from './scan-failure.ts';
+
+/**
+ * Whether a worker's `error` event says its script was not fetched or did not load: the browser
+ * fires a plain Event then, and an ErrorEvent, with its message, for an error the script threw
+ * (as lib/engine/worker-load.ts reads it).
+ */
+export const workerUnloaded = (event: Event): boolean => !('message' in event);
 
 /** A failure's reason in the reader's language; one that names a file takes it. */
 export const scanReason = (
@@ -14,14 +21,16 @@ type Side = 'left' | 'right';
 
 /**
  * Why the open scan's cortex was not registered: a FreeSurfer tool's exit or its want of memory on
- * a hemisphere, a file of the tools that could not be downloaded, the licence FreeSurfer refused, a
- * worker the browser stopped (a hemisphere's, or the scan's own without `side`), a fit that did not
- * run when the registration ran again, the reader's cancel, or an error of Planum's own.
+ * a hemisphere, a file of the tools that could not be downloaded, the code that registers it that
+ * could not be fetched, the licence FreeSurfer refused, a worker the browser stopped (a
+ * hemisphere's, or the scan's own without `side`), a fit that did not run when the registration ran
+ * again, the reader's cancel, or an error of Planum's own.
  */
 export type RegistrationFailure =
   | { cause: 'exit'; tool: string; status: number; side: Side }
   | { cause: 'memory'; tool: string; side: Side }
   | { cause: 'download'; file: string }
+  | { cause: 'chunk' }
   | { cause: 'licence' }
   | { cause: 'worker'; side?: Side }
   | { cause: 'fit' }
@@ -47,6 +56,7 @@ interface RegistrationCopy {
     exit: (tool: string, status: number, side: string) => string;
     memory: (tool: string, side: string) => string;
     download: (file: string) => string;
+    chunk: string;
     licence: string;
     worker: (side: string) => string;
     scanWorker: string;

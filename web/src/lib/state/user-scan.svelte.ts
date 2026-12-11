@@ -3,7 +3,7 @@ import type { LobuleRefusal } from '../core/user-scan/cerebnet/lobules.ts';
 import type { ScanListener } from '../core/user-scan/open.ts';
 import type { ScanInput, ScanProgress, ScanStage } from '../core/user-scan/scan.ts';
 import type { RegistrationFailure } from '../core/user-scan/scan-error.ts';
-import { ScanError } from '../core/user-scan/scan-failure.ts';
+import { ScanError, scanChunk } from '../core/user-scan/scan-failure.ts';
 import type { Subject } from '../core/user-scan/subject.ts';
 import type { Planes, ScanViewUpdate } from '../core/user-scan/view.ts';
 import { keepsOpenScan, keptFiles, keptScan, type KeptScan } from './kept-scan.ts';
@@ -97,7 +97,7 @@ export type BuildScan = (
 ) => Promise<Map<string, ArrayBuffer> | null>;
 
 /** The scan's own chunk: what reads the file, runs brainchop and starts the scan worker. */
-const loadPipeline = () => import('../core/user-scan/open.ts');
+const loadPipeline = () => scanChunk(import('../core/user-scan/open.ts'));
 
 const buildInBrowser: BuildScan = async (file, licence, listener, signal, opens) => {
   const { buildScan, scanCompanions } = await loadPipeline();

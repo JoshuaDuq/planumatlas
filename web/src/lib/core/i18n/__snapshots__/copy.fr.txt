@@ -3705,6 +3705,7 @@
     "[\"Alpha\"] → \"Alpha n’a pas pu être téléchargé<NNBSP>; vérifiez la connexion.\"",
     "[\"\"] → \" n’a pas pu être téléchargé<NNBSP>; vérifiez la connexion.\""
    ],
+   "chunk": "Le code qui le recale n’a pas pu être téléchargé. Vérifiez la connexion, puis rechargez la page.",
    "licence": "La vérification de licence de FreeSurfer a refusé la licence. Choisissez de nouveau license.txt dans Ouvrir votre IRM.",
    "worker": [
     "[\"Alpha\"] → \"Le navigateur a arrêté le processus de l’Alpha.\"",

@@ -12,7 +12,13 @@ import {
   type ScanInput,
   type ScanProgress,
 } from './scan.ts';
-import { ScanError, type RegistrationFailure, type ScanFailure } from './scan-error.ts';
+import {
+  RegistrationError,
+  ScanError,
+  scanChunk,
+  type RegistrationFailure,
+  type ScanFailure,
+} from './scan-error.ts';
 import type { SubjectBuffers } from './subject.ts';
 import { scanPlanes, viewBuffers, type ScanViewUpdate } from './view.ts';
 
@@ -134,16 +140,17 @@ scope.onmessage = async ({ data: job }) => {
     if (job.kind === 'subject') {
       const { kind: _, name, buffers, opens, ...companions } = job;
       const [{ buildSubjectFiles }, { loadFsaverage }] = await Promise.all([
-        import('./subject.ts'),
-        import('./register/register.ts'),
+        scanChunk(import('./subject.ts')),
+        scanChunk(import('./register/register.ts')),
       ]);
-      const { files, measure } = await buildSubjectFiles(
-        name,
-        buffers,
-        companions,
-        await loadFsaverage(),
-        { onProgress, onView: showView },
-      );
+      // fsaverage's files carry the atlases a folder lacks: one not downloaded stops it.
+      const fsaverage = await loadFsaverage().catch((cause: unknown) => {
+        throw cause instanceof RegistrationError ? new ScanError('download', { cause }) : cause;
+      });
+      const { files, measure } = await buildSubjectFiles(name, buffers, companions, fsaverage, {
+        onProgress,
+        onView: showView,
+      });
       if (opens) {
         scope.postMessage({ kind: 'open', files: [...files] }, [...files.values()]);
         onProgress({ stage: 'measuring', fraction: null });

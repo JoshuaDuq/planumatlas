@@ -5,8 +5,11 @@ const BrowserWorker = Worker;
 const GRID = { dims: [2, 2, 2] as [number, number, number], voxelToWorld: [] as number[][] };
 
 /** CerebNet's worker replaced by one running `source`; the workers made are kept to see them end. */
-function workerRunning(source: string) {
-  const url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
+const workerRunning = (source: string) =>
+  workersAt(URL.createObjectURL(new Blob([source], { type: 'text/javascript' })));
+
+/** CerebNet's worker started from `url`, in place of its own script. */
+function workersAt(url: string) {
   const made: Worker[] = [];
   vi.stubGlobal(
     'Worker',
@@ -60,6 +63,15 @@ test('a worker that stopped before the lobules were asked for gives the reason a
   const worker = lobuleWorker();
   await new Promise((resolve) => made[0]!.addEventListener('error', resolve));
   expect(await settled(label(worker))).toBe('stopped');
+  expect(made[0]!.terminate).toHaveBeenCalled();
+});
+
+test('a worker whose script could not be fetched gives no lobules, as a model not downloaded', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  const made = workersAt('/assets/gone-worker-0000.js');
+  const worker = lobuleWorker();
+  await new Promise((resolve) => made[0]!.addEventListener('error', resolve));
+  expect(await settled(label(worker))).toBe('download');
   expect(made[0]!.terminate).toHaveBeenCalled();
 });
 

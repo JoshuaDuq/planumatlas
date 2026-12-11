@@ -15,7 +15,7 @@
   import type { BatchScan } from '../../lib/core/user-scan/batch.ts';
   import type { DicomSeries } from '../../lib/core/user-scan/dicom.ts';
   import { MINDSNAP_CODES, isCortex, regionId } from '../../lib/core/user-scan/mindsnap.ts';
-  import { ScanError, scanReason } from '../../lib/core/user-scan/scan-error.ts';
+  import { ScanError, scanChunk, scanReason } from '../../lib/core/user-scan/scan-error.ts';
   import type { ScanStage } from '../../lib/core/user-scan/scan.ts';
   import {
     VIEW_EDGES,
@@ -65,7 +65,7 @@
     ) => Promise<DicomSeries[]>;
     convert: (series: DicomSeries, signal: AbortSignal) => Promise<File>;
   }
-  const loadDicom = () => import('../../lib/core/user-scan/dicom.ts');
+  const loadDicom = () => scanChunk(import('../../lib/core/user-scan/dicom.ts'));
 
   let {
     open = $bindable(false),
@@ -88,8 +88,11 @@
   // opened from the table is processed or failed.
   const batch = $derived(scan.batch?.running || current.status === 'idle' ? scan.batch : null);
   let ScanBatch = $state<typeof import('./ScanBatch.svelte').default>();
+  /** The batch's view, fetched before its queue starts: a chunk not fetched starts none. */
+  const loadBatchView = async () =>
+    (ScanBatch ??= (await scanChunk(import('./ScanBatch.svelte'))).default);
   $effect(() => {
-    if (batch && !ScanBatch) void import('./ScanBatch.svelte').then((m) => (ScanBatch = m.default));
+    if (batch && !ScanBatch) void loadBatchView();
   });
 
   // What mindsnap labels and Planum draws: the Desikan-Killiany cortex, and the aseg structures but
@@ -196,13 +199,18 @@
       return void scan.read(volumes[0]!);
     scan.dismiss();
     void run(name, async (signal) => {
-      const [{ batchScans }, { unpacked }] = await Promise.all([
-        import('../../lib/core/user-scan/batch.ts'),
-        import('../../lib/core/user-scan/subject.ts'),
-      ]);
+      const [{ batchScans }, { unpacked }] = await scanChunk(
+        Promise.all([
+          import('../../lib/core/user-scan/batch.ts'),
+          import('../../lib/core/user-scan/subject.ts'),
+        ]),
+      );
       const scans = batchScans(await unpacked(files));
       if (signal.aborted) return;
-      if (scans.length > 1) return void scan.readBatch(scans, name);
+      if (scans.length > 1) {
+        await loadBatchView();
+        return void scan.readBatch(scans, name);
+      }
       if (scans[0]) return void openScan(scans[0]);
       dicom = { status: 'listing', files: files.length };
       const series = await dicomTool.list(files, signal, (share) => (listed = share));

@@ -9,6 +9,7 @@ import {
   type OcclusionSurface,
 } from './occlusion.ts';
 import { octahedron, roofedFloor, stubOcclusionWorkers } from './occlusion-test-support.ts';
+import { ScanError } from './scan-error.ts';
 
 const CDMD = { radius_mm: 10, direction_count: 256 };
 
@@ -254,6 +255,23 @@ describe('a cast split over workers', () => {
     expect(ready).toBe(false);
     await started;
     expect(ready).toBe(true);
+  });
+
+  it('names the scan’s code where a worker’s script could not be fetched', async () => {
+    vi.stubGlobal(
+      'Worker',
+      class {
+        onerror: ((event: Event) => void) | null = null;
+        postMessage() {
+          // The browser's error event for a script it did not load carries no message.
+          queueMicrotask(() => this.onerror?.(new Event('error')));
+        }
+        terminate() {}
+      },
+    );
+    const { started, openness } = castSurfaces(surfaces, CDMD, 2);
+    await expect(started).rejects.toEqual(new ScanError('chunk'));
+    await expect(openness).rejects.toEqual(new ScanError('chunk'));
   });
 
   it('fails its start where a worker fails before it has its job', async () => {

@@ -1,4 +1,4 @@
-import { convert, exitCodes, type SeriesListing } from '@niivue/dcm2niix';
+import { convert as dcm2niix, exitCodes, type SeriesListing } from '@niivue/dcm2niix';
 import { ScanError } from './scan-error.ts';
 
 /** One image series among DICOM files, as dcm2niix lists it without reading pixels. */
@@ -34,6 +34,17 @@ export function imageSeries(listing: SeriesListing[]): Omit<DicomSeries, 'files'
       }))
   );
 }
+
+/** How dcm2niix words a worker or WebAssembly it could not load. */
+const UNLOADED = /^dcm2niix (worker|WASM) failed to load/;
+
+/** dcm2niix's run; its code not loaded is the scan's code. */
+const convert: typeof dcm2niix = (files, options) =>
+  dcm2niix(files, options).catch((cause: unknown) => {
+    throw cause instanceof Error && UNLOADED.test(cause.message)
+      ? new ScanError('chunk', { cause })
+      : cause;
+  });
 
 /**
  * A tree of more folders than this is listed as one, and each of its series converted from every

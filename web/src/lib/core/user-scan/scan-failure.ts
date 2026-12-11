@@ -65,3 +65,9 @@ export class ScanError extends Error {
     this.file = options?.file;
   }
 }
+
+/** A chunk of the scan's code as it loads; one the browser could not fetch is a `chunk` failure. */
+export const scanChunk = <T>(loading: Promise<T>): Promise<T> =>
+  loading.catch((cause: unknown) => {
+    throw new ScanError('chunk', { cause });
+  });

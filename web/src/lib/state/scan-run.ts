@@ -219,8 +219,13 @@ export async function run(
     }
     // An open scan stays open, without the atlases its registration would have given.
     if (signal.aborted) return work.opened ? { cause: 'cancelled' } : 'stopped';
-    if (work.opened && error instanceof ScanError && error.code === 'worker') {
-      return { cause: 'worker' };
+    // The scan's worker stopped, or code it fetched once the scan opened could not be fetched.
+    if (
+      work.opened &&
+      error instanceof ScanError &&
+      (error.code === 'worker' || error.code === 'chunk')
+    ) {
+      return { cause: error.code };
     }
     console.error(error);
     if (work.opened) return { cause: 'unexpected' };
