@@ -140,7 +140,8 @@ function archiveRoot(paths: readonly string[]): string | null {
 
 /**
  * The FreeSurfer subjects among `files`, each the folder that holds `surf/lh.white`, as a
- * SUBJECTS_DIR holds them; none where no folder does. Average subjects beside others are left out.
+ * SUBJECTS_DIR holds them; none where no folder does. A folder within a subject's, as xhemireg's
+ * xhemi, is part of it. Average subjects beside others are left out.
  * An archive Planum saved is found first, and is the one subject: beside another subject, or
  * another archive, it is refused (`archiveAlone`).
  */
@@ -153,9 +154,12 @@ export function subjectFolders(files: readonly File[]): Subject[] {
         paths[n]!.startsWith(root) ? [[paths[n]!.slice(root.length), file] as const] : [],
       ),
     );
-  const all = paths
+  const marked = paths
     .filter((path) => path === MARK || path.endsWith(`/${MARK}`))
     .map((path) => path.slice(0, -MARK.length));
+  const all = marked.filter(
+    (root) => !marked.some((other) => other !== root && root.startsWith(other)),
+  );
   const own = all.filter((root) => !AVERAGE.test(named(root)));
   const roots = own.length ? own : all;
   if (archive !== null) {

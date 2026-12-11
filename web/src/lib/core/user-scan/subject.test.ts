@@ -505,6 +505,23 @@ describe('a FreeSurfer subject among the files of a folder', () => {
     expect(read.sort()).toEqual(FILES.map((path) => `bert/${path}`).sort());
   });
 
+  it('takes a folder within a subject’s, as xhemireg’s xhemi, for part of it', () => {
+    const xhemi = [placed('bert/surf/lh.white'), placed('bert/xhemi/surf/lh.white')];
+    expect(subjectFolder(xhemi)).toMatchObject({ name: 'bert' });
+    expect([...subjectFolder(xhemi)!.files.keys()]).toEqual([
+      'surf/lh.white',
+      'xhemi/surf/lh.white',
+    ]);
+    // fsaverage, which FreeSurfer installs with one, is fsaverage; a SUBJECTS_DIR's subjects stay apart.
+    const average = [placed('fsaverage/surf/lh.white'), placed('fsaverage/xhemi/surf/lh.white')];
+    expect(subjectFolder(average)).toMatchObject({ name: 'fsaverage' });
+    expect(
+      subjectFolders([
+        ...xhemi.map((file) => placed(`subjects/${pathOf(file)}`)),
+        placed('subjects/ernie/surf/lh.white'),
+      ]).map(({ name }) => name),
+    ).toEqual(['bert', 'ernie']);
+  });
 });
 
 describe('a subject’s labels', () => {
