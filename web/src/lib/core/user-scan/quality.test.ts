@@ -2,17 +2,21 @@ import { describe, expect, it } from 'vitest';
 import type { ScanAnatomy } from './anatomy.ts';
 import {
   contrastByRegion,
+  contrastFiles,
   contrastToNoise,
   defectCount,
   eulerNumber,
   freesurferNormals,
   grayWhiteContrast,
+  readVertexMgh,
   sampleVolume,
+  scanContrast,
   scanQuality,
   segStats,
   subjectQuality,
   surfaceToVoxel,
   whiteMatterSnr,
+  writeVertexMgh,
   type QualityFiles,
 } from './quality.ts';
 
@@ -376,7 +380,12 @@ describe('scanQuality', () => {
   } as unknown as ScanAnatomy;
   const quality = (surfaces?: { lh: typeof surface; rh: typeof surface }) =>
     scanQuality({
-      scan: { data: t1, dims: GRID_DIMS, voxelToWorld: SURFACE_GRID },
+      contrast: scanContrast({
+        scan: { data: t1, dims: GRID_DIMS, voxelToWorld: SURFACE_GRID },
+        conformed,
+        surfaces,
+        anatomy,
+      }),
       conformed,
       codes: new Uint8Array(256 ** 3),
       t1,
@@ -410,5 +419,24 @@ describe('scanQuality', () => {
       euler: { absent: 'meshed' },
       defects: { absent: 'meshed' },
     });
+  });
+});
+
+describe('?h.w-g.pct.mgh', () => {
+  it('holds a float per vertex, read back to the bit, under FreeSurfer’s path', () => {
+    const left = Float32Array.of(21.5, -0.1, 0, Math.fround(1 / 3));
+    const files = contrastFiles({ left, right: Float32Array.of(7) });
+    expect([...files.keys()]).toEqual(['surf/lh.w-g.pct.mgh', 'surf/rh.w-g.pct.mgh']);
+    const bytes = new Uint8Array(files.get('surf/lh.w-g.pct.mgh')!);
+    expect(readVertexMgh(bytes)).toEqual(left);
+    // Voxel sizes of 1 and FreeSurfer's direction cosines, its good-RAS flag set.
+    const view = new DataView(bytes.buffer);
+    expect(view.getInt16(28)).toBe(1);
+    expect(Array.from({ length: 12 }, (_, n) => view.getFloat32(30 + 4 * n))).toEqual([
+      1, 1, 1, -1, 0, 0, 0, 0, -1, 0, 1, 0,
+    ]);
+    expect(readVertexMgh(new Uint8Array(writeVertexMgh(new Float32Array())))).toEqual(
+      new Float32Array(),
+    );
   });
 });

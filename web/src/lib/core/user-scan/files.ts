@@ -44,6 +44,7 @@ import { scanTables, type Companion, type GroupTables } from './tables.ts';
 import { THICKNESS_ENCODING } from './thickness.ts';
 import {
   browserRuntime,
+  freesurferFile,
   PROVENANCE_FILE,
   scanProvenance,
   vertexSurfaceFile,
@@ -425,6 +426,8 @@ export interface ScanMeasures {
   partial_volumes?: Record<string, number>;
   /** A FreeSurfer folder's MeanThickness of each hemisphere (statistics.ts `cortexMeanThickness`). */
   mean_thickness?: Record<'left' | 'right', number>;
+  /** FreeSurfer's files the measures were read from, by their path in a subject, for the archive. */
+  freesurfer?: ReadonlyMap<string, ArrayBuffer>;
 }
 
 /**
@@ -607,10 +610,9 @@ export async function scanFiles(sources: ScanSources): Promise<ScanBuild> {
           ),
         }
       : null,
-    // A scan's regional volumes were too far from FreeSurfer's on the test heads to be given, and an
-    // archive gives the volumes of a scan (volumes.ts SUBJECT_ARCHIVE_VOLUMES).
+    // A scan's regional volumes were too far from FreeSurfer's on the test heads to be given.
     gray_volumes:
-      subject && !sources.archive && anatomy.thickness
+      subject && anatomy.thickness
         ? Object.fromEntries<number>(
             anatomy.atlases.flatMap(({ meshes }) =>
               meshes.flatMap(({ region, thickness }) =>
@@ -921,8 +923,9 @@ export async function scanFiles(sources: ScanSources): Promise<ScanBuild> {
   }
   return {
     files,
-    measure({ quality, template, partial_volumes, mean_thickness }) {
+    measure({ quality, template, partial_volumes, mean_thickness, freesurfer }) {
       const given = new Map<string, ArrayBuffer>();
+      for (const [path, bytes] of freesurfer ?? []) given.set(freesurferFile(path), bytes);
       for (const [file, { atlas, labels }] of ribbonLabels) {
         checkRibbonCut(atlas, anatomy.envelopes);
         given.set(file, labels);

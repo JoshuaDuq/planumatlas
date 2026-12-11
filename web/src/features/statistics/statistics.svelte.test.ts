@@ -371,7 +371,7 @@ describe('Statistics sheet', () => {
     render(Fixture, { ...props(registered), archive: 'sub-01_T1w-planum' });
     await open();
     expect(dialog().querySelector('.statistics-note')!.textContent).toBe(
-      'Read back from the archive sub-01_T1w-planum, which Planum saved. The times are those of the run that made it, but for building the 3D view. Measures from files the archive does not hold are not given.',
+      'Read back from the archive sub-01_T1w-planum, which Planum saved. The times are those of the run that made it, but for building the 3D view.',
     );
     // The archive's own statistics: its fit and registration, with their checks.
     expect(headings()).toContain('Registration');

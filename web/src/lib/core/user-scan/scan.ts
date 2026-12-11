@@ -13,7 +13,7 @@ import { resample, toBytes } from './conform.ts';
 import { scanFiles, wholeFiles, type ScanSources } from './files.ts';
 import { isCortex, MINDSNAP_CODES } from './mindsnap.ts';
 import { occlusionOf } from './occlusion.ts';
-import { scanQuality } from './quality.ts';
+import { contrastFiles, scanContrast, scanQuality } from './quality.ts';
 import { voxelSizes, type ScanStatistics, type Side, type SurfaceAreas } from './statistics.ts';
 import { BROWSER_LOBULES, lobuleLevel, type SubregionLevel } from './subregions.ts';
 import type { LobuleRefusal } from './cerebnet/lobules.ts';
@@ -353,9 +353,16 @@ export async function buildScanFiles(
     const anatomy = shaded
       ? await shadedAnatomy(codes, t1, occlusion, surfaces, registered?.layers)
       : buildAnatomy(codes, t1, surfaces);
-    const quality = scanQuality({
+    const conformed = { dims: GRID, voxelToWorld };
+    const grayWhite = scanContrast({
       scan: { data: scan.volumes[0]!, dims: scan.shape, voxelToWorld: scan.voxelToWorld },
-      conformed: { dims: GRID, voxelToWorld },
+      conformed,
+      surfaces: fitted,
+      anatomy,
+    });
+    const quality = scanQuality({
+      contrast: grayWhite,
+      conformed,
       codes,
       t1,
       surfaces: fitted,
@@ -401,7 +408,8 @@ export async function buildScanFiles(
             volumes: scanVolumes(codes, GRID, fitted ?? null),
           }),
         }),
-        { quality },
+        // The contrast at each vertex, which the archive holds as FreeSurfer's files.
+        { quality, ...(grayWhite && { freesurfer: contrastFiles(grayWhite) }) },
       );
   };
   // The lobules are labelled after the scan opens, on the GPU TopoFit has released.

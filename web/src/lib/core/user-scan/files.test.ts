@@ -406,7 +406,7 @@ describe('the export of a scan without fitted surfaces', () => {
     const readme = new TextDecoder().decode(readmeFile);
     expect(readme).toContain('Exported: 2026-12-08');
     expect(readme).toContain(`${EXPORT_STATISTICS}\n  The measurements of the Statistics sheet`);
-    expect(readme).toContain('Planum does not open this archive again');
+    expect(readme).toContain('Planum opens it again from Open your scan');
     expect(readme).not.toContain('surf/');
     const { codes, t1 } = syntheticScan();
     const labels = await readNifti(labelsFile.buffer.slice(labelsFile.byteOffset) as ArrayBuffer);

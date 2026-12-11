@@ -3594,11 +3594,11 @@
   "filesDownloaded": "Files downloaded as a ZIP archive",
   "filesNote": [
    "[\"Alpha\"] → \"A FreeSurfer subject folder: the scan and the labels as volumes, the surfaces, sphere.reg once registered, the thickness and the atlases as FreeSurfer files. Planum opens it again from Open your scan.\"",
-   "[\"\"] → \"The scan and the labels as volumes, on FreeSurfer’s conformed grid.\""
+   "[\"\"] → \"The scan and the labels as volumes, on FreeSurfer’s conformed grid. Planum opens the archive again from Open your scan.\""
   ],
   "readBack": [
-   "[\"Alpha\"] → \"Read back from the archive Alpha, which Planum saved. The times are those of the run that made it, but for building the 3D view. Measures from files the archive does not hold are not given.\"",
-   "[\"\"] → \"Read back from the archive , which Planum saved. The times are those of the run that made it, but for building the 3D view. Measures from files the archive does not hold are not given.\""
+   "[\"Alpha\"] → \"Read back from the archive Alpha, which Planum saved. The times are those of the run that made it, but for building the 3D view.\"",
+   "[\"\"] → \"Read back from the archive , which Planum saved. The times are those of the run that made it, but for building the 3D view.\""
   ],
   "fit": "Fit",
   "file": "File",
@@ -3666,8 +3666,7 @@
   "qualityAbsent": {
    "meshed": "the cortex was meshed from the labels, so there are no white and pial surfaces to sample.",
    "template": "TopoFit deforms a template whose topology is fixed, so its surfaces have no defects to correct.",
-   "scan": "not given for a scan processed in this browser. On two of three test heads they differed from FreeSurfer’s by more than 20%.",
-   "archive": "an archive Planum saved does not hold the files they are read or computed from."
+   "scan": "not given for a scan processed in this browser. On two of three test heads they differed from FreeSurfer’s by more than 20%."
   },
   "qualityMissing": [
    "[\"Alpha\"] → \"the folder has no Alpha.\"",
@@ -3802,7 +3801,6 @@
    ],
    "zip": "This ZIP archive cannot be read. It may be damaged, encrypted, split, 4 GB or larger, or compressed by a method other than deflate.",
    "archiveOld": "This archive was saved by an earlier Planum, and lacks what opening it again needs. Open the scan again, then download a new archive from Statistics.",
-   "archiveLabels": "This archive holds no surfaces: the cortex was meshed from the labels. Open the T1 scan with WebGPU and a FreeSurfer licence to fit them.",
    "archiveFile": [
     "[\"Alpha\"] → \"This archive has no Alpha. Planum writes it into every archive it opens again.\"",
     "[\"\"] → \"This archive has no . Planum writes it into every archive it opens again.\""

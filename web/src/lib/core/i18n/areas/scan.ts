@@ -141,8 +141,6 @@ export const en = {
     zip: 'This ZIP archive cannot be read. It may be damaged, encrypted, split, 4 GB or larger, or compressed by a method other than deflate.',
     archiveOld:
       'This archive was saved by an earlier Planum, and lacks what opening it again needs. Open the scan again, then download a new archive from Statistics.',
-    archiveLabels:
-      'This archive holds no surfaces: the cortex was meshed from the labels. Open the T1 scan with WebGPU and a FreeSurfer licence to fit them.',
     archiveFile: (file: string) =>
       `This archive has no ${file}. Planum writes it into every archive it opens again.`,
     archiveAlone:
@@ -466,8 +464,6 @@ export const fr: typeof en = {
     zip: 'Cette archive ZIP ne peut pas être lue. Elle est peut-être endommagée, chiffrée, découpée, de 4 Go ou plus, ou compressée par une autre méthode que deflate.',
     archiveOld:
       'Cette archive a été enregistrée par une version antérieure de Planum, et il lui manque ce qu’il faut pour la rouvrir. Ouvrez de nouveau l’IRM, puis téléchargez une nouvelle archive depuis Statistiques.',
-    archiveLabels:
-      'Cette archive ne contient pas de surfaces : le cortex a été maillé à partir des étiquettes. Ouvrez l’IRM T1 avec WebGPU et une licence FreeSurfer pour les ajuster.',
     archiveFile: (file: string) =>
       `Cette archive n’a pas de ${file}. Planum l’écrit dans toute archive qu’il rouvre.`,
     archiveAlone:

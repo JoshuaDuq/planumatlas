@@ -16,7 +16,7 @@ const STORE = 'files';
  * The format of a scan's built files (core/user-scan/files.ts). Raise it with any change to what a
  * scan builds: a scan kept under an earlier format is then refused and removed, not opened.
  */
-export const SCAN_FORMAT = 1;
+export const SCAN_FORMAT = 2;
 
 const settled = <T>(request: IDBRequest<T>) =>
   new Promise<T>((resolve, reject) => {

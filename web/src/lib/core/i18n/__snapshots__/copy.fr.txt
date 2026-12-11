@@ -3594,11 +3594,11 @@
   "filesDownloaded": "Fichiers téléchargés dans une archive ZIP",
   "filesNote": [
    "[\"Alpha\"] → \"Un dossier de sujet FreeSurfer<NNBSP>: l’IRM et les étiquettes en volumes, les surfaces, sphere.reg une fois le recalage fait, l’épaisseur et les atlas en fichiers FreeSurfer. Planum le rouvre depuis «<NBSP>Ouvrir votre IRM<NBSP>».\"",
-   "[\"\"] → \"L’IRM et les étiquettes en volumes, sur la grille conformée de FreeSurfer.\""
+   "[\"\"] → \"L’IRM et les étiquettes en volumes, sur la grille conformée de FreeSurfer. Planum rouvre l’archive depuis «<NBSP>Ouvrir votre IRM<NBSP>».\""
   ],
   "readBack": [
-   "[\"Alpha\"] → \"Fichiers relus depuis l’archive Alpha, enregistrée par Planum. Les durées sont celles du traitement qui l’a produite, sauf la construction de la vue 3D. Les mesures tirées de fichiers que l’archive ne contient pas ne sont pas indiquées.\"",
-   "[\"\"] → \"Fichiers relus depuis l’archive , enregistrée par Planum. Les durées sont celles du traitement qui l’a produite, sauf la construction de la vue 3D. Les mesures tirées de fichiers que l’archive ne contient pas ne sont pas indiquées.\""
+   "[\"Alpha\"] → \"Fichiers relus depuis l’archive Alpha, enregistrée par Planum. Les durées sont celles du traitement qui l’a produite, sauf la construction de la vue 3D.\"",
+   "[\"\"] → \"Fichiers relus depuis l’archive , enregistrée par Planum. Les durées sont celles du traitement qui l’a produite, sauf la construction de la vue 3D.\""
   ],
   "fit": "Ajustement",
   "file": "Fichier",
@@ -3666,8 +3666,7 @@
   "qualityAbsent": {
    "meshed": "le cortex a été maillé à partir des étiquettes, si bien qu’il n’y a pas de surfaces blanche et piale où mesurer.",
    "template": "TopoFit déforme un gabarit dont la topologie est fixe, si bien que ses surfaces n’ont pas de défauts à corriger.",
-   "scan": "non indiqués pour une IRM traitée dans ce navigateur. Sur deux des trois têtes de test, ils s’écartaient de ceux de FreeSurfer de plus de 20<NNBSP>%.",
-   "archive": "une archive enregistrée par Planum ne contient pas les fichiers dont ils sont lus ou calculés."
+   "scan": "non indiqués pour une IRM traitée dans ce navigateur. Sur deux des trois têtes de test, ils s’écartaient de ceux de FreeSurfer de plus de 20<NNBSP>%."
   },
   "qualityMissing": [
    "[\"Alpha\"] → \"le dossier n’a pas de fichier Alpha.\"",
@@ -3802,7 +3801,6 @@
    ],
    "zip": "Cette archive ZIP ne peut pas être lue. Elle est peut-être endommagée, chiffrée, découpée, de 4 Go ou plus, ou compressée par une autre méthode que deflate.",
    "archiveOld": "Cette archive a été enregistrée par une version antérieure de Planum, et il lui manque ce qu’il faut pour la rouvrir. Ouvrez de nouveau l’IRM, puis téléchargez une nouvelle archive depuis Statistiques.",
-   "archiveLabels": "Cette archive ne contient pas de surfaces<NNBSP>: le cortex a été maillé à partir des étiquettes. Ouvrez l’IRM T1 avec WebGPU et une licence FreeSurfer pour les ajuster.",
    "archiveFile": [
     "[\"Alpha\"] → \"Cette archive n’a pas de Alpha. Planum l’écrit dans toute archive qu’il rouvre.\"",
     "[\"\"] → \"Cette archive n’a pas de . Planum l’écrit dans toute archive qu’il rouvre.\""

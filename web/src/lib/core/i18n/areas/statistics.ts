@@ -78,10 +78,10 @@ export const en = {
   filesNote: (surfaces: boolean): string =>
     surfaces
       ? 'A FreeSurfer subject folder: the scan and the labels as volumes, the surfaces, sphere.reg once registered, the thickness and the atlases as FreeSurfer files. Planum opens it again from Open your scan.'
-      : 'The scan and the labels as volumes, on FreeSurfer’s conformed grid.',
+      : 'The scan and the labels as volumes, on FreeSurfer’s conformed grid. Planum opens the archive again from Open your scan.',
   // Above the sheet, for a scan read back from such an archive.
   readBack: (archive: string): string =>
-    `Read back from the archive ${archive}, which Planum saved. The times are those of the run that made it, but for building the 3D view. Measures from files the archive does not hold are not given.`,
+    `Read back from the archive ${archive}, which Planum saved. The times are those of the run that made it, but for building the 3D view.`,
   fit: 'Fit',
   file: 'File',
   input: 'Input',
@@ -148,7 +148,6 @@ export const en = {
     template:
       'TopoFit deforms a template whose topology is fixed, so its surfaces have no defects to correct.',
     scan: 'not given for a scan processed in this browser. On two of three test heads they differed from FreeSurfer’s by more than 20%.',
-    archive: 'an archive Planum saved does not hold the files they are read or computed from.',
   },
   qualityMissing: (file: string): string => `the folder has no ${file}.`,
 };
@@ -215,9 +214,9 @@ export const fr: typeof en = {
   filesNote: (surfaces: boolean): string =>
     surfaces
       ? 'Un dossier de sujet FreeSurfer : l’IRM et les étiquettes en volumes, les surfaces, sphere.reg une fois le recalage fait, l’épaisseur et les atlas en fichiers FreeSurfer. Planum le rouvre depuis « Ouvrir votre IRM ».'
-      : 'L’IRM et les étiquettes en volumes, sur la grille conformée de FreeSurfer.',
+      : 'L’IRM et les étiquettes en volumes, sur la grille conformée de FreeSurfer. Planum rouvre l’archive depuis «\u00a0Ouvrir votre IRM\u00a0».',
   readBack: (archive: string): string =>
-    `Fichiers relus depuis l’archive ${archive}, enregistrée par Planum. Les durées sont celles du traitement qui l’a produite, sauf la construction de la vue 3D. Les mesures tirées de fichiers que l’archive ne contient pas ne sont pas indiquées.`,
+    `Fichiers relus depuis l’archive ${archive}, enregistrée par Planum. Les durées sont celles du traitement qui l’a produite, sauf la construction de la vue 3D.`,
   fit: 'Ajustement',
   file: 'Fichier',
   input: 'Entrée',
@@ -282,8 +281,6 @@ export const fr: typeof en = {
     template:
       'TopoFit déforme un gabarit dont la topologie est fixe, si bien que ses surfaces n’ont pas de défauts à corriger.',
     scan: 'non indiqués pour une IRM traitée dans ce navigateur. Sur deux des trois têtes de test, ils s’écartaient de ceux de FreeSurfer de plus de 20\u202f%.',
-    archive:
-      'une archive enregistrée par Planum ne contient pas les fichiers dont ils sont lus ou calculés.',
   },
   qualityMissing: (file: string): string => `le dossier n’a pas de fichier ${file}.`,
 };

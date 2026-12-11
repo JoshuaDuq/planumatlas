@@ -1,9 +1,9 @@
 // The reader's scan as a FreeSurfer subject folder other software reads and Planum opens again: the
 // scan and its labels on the conformed grid, and where the cortex has surfaces (TopoFit's, or a
 // subject folder's own) the white and pial surfaces, sphere.reg once registered, the thickness, the
-// sulcal depth, each atlas as an annotation and the cortex as a label, with the Statistics sheet's
-// measurements and provenance.json, in one ZIP archive. Made from the anatomy's own files when asked
-// for.
+// sulcal depth, each atlas as an annotation and the cortex as a label, with FreeSurfer's files the
+// measures were read from, the Statistics sheet's measurements and provenance.json, in one ZIP
+// archive. Made from the anatomy's own files when asked for.
 import type { Region } from '../../types/index.ts';
 import {
   annotationName,
@@ -15,7 +15,13 @@ import {
 import type { AtlasId } from './fsaverage/read.ts';
 import { readGlb } from './glb.ts';
 import { NIFTI_HEADER_BYTES, writeNiftiHeader } from './mgh.ts';
-import { PROVENANCE_FILE, vertexSurfaceFile, type ScanProvenance } from './provenance.ts';
+import {
+  freesurferFile,
+  isoDay,
+  PROVENANCE_FILE,
+  vertexSurfaceFile,
+  type ScanProvenance,
+} from './provenance.ts';
 import { writeSurface, type SurfaceGrid } from './register/surface-file.ts';
 import { CEREBNET_FILE, SUBREGION_LEVEL } from './subregions.ts';
 import type { CutLabel } from './anatomy.ts';
@@ -33,9 +39,9 @@ import { version } from '../../../../package.json';
 
 /** A scan's labels in its archive, as FreeSurfer lays a subject out. */
 export const EXPORT_LABELS = 'mri/aparc+aseg.mindsnap.nii.gz';
-/** A FreeSurfer subject's labels in its archive: its aparc+aseg, with the codes the anatomy draws. */
-export const EXPORT_SUBJECT_LABELS = 'mri/aparc+aseg.planum.nii.gz';
-/** The scan on the conformed grid, as the anatomy shows it. */
+/** A FreeSurfer subject's labels in its archive: its own aparc+aseg. */
+const SUBJECT_LABELS = 'mri/aparc+aseg.mgz';
+/** The scan on the conformed grid, as the anatomy shows it; a subject's own orig.mgz. */
 export const EXPORT_T1 = 'mri/orig.mgz';
 /** The Statistics sheet's measurements in the archive. */
 export const EXPORT_STATISTICS = 'stats/planum-statistics.csv';
@@ -210,12 +216,6 @@ function surfaceFiles(
 
 const names = (entries: readonly ZipEntry[]) => entries.map(({ name }) => name).join(', ');
 
-/** The local day of an export, as ISO 8601 writes it. */
-const day = (at: Date) =>
-  [at.getFullYear(), at.getMonth() + 1, at.getDate()]
-    .map((part) => String(part).padStart(2, '0'))
-    .join('-');
-
 /** What each file of the archive is. */
 function readme(
   statistics: ScanStatistics,
@@ -225,6 +225,7 @@ function readme(
   surfaces: Surfaces | null,
   folderAtlases: readonly AtlasId[],
   lobules: boolean,
+  carried: readonly ZipEntry[],
 ) {
   const subject = statistics.cortex === 'subject';
   const registered = subject || statistics.registration !== null;
@@ -233,34 +234,35 @@ function readme(
     '',
     `${subject ? 'Subject' : 'Source file'}: ${statistics.input.file}`,
     `Made by: ${made}`,
-    `Exported: ${day(at)}`,
+    `Exported: ${isoDay(at)}`,
     '',
     surfaces
-      ? 'The folder is laid out as a FreeSurfer subject: in SUBJECTS_DIR, FreeSurfer’s tools read it as one.\nPlanum opens it again from Open your scan, as this ZIP archive or as the folder.'
-      : 'Planum does not open this archive again: the cortex was meshed from the labels, and the archive\nholds no surfaces.',
+      ? 'The folder is laid out as a FreeSurfer subject: in SUBJECTS_DIR, FreeSurfer’s tools read it as one.'
+      : 'The cortex was meshed from the labels, and the archive holds no surfaces.',
+    'Planum opens it again from Open your scan, as this ZIP archive or as the folder.',
     '',
     PROVENANCE_FILE,
-    '  How the scan was made, for a program to read: the Planum that built it, each step with its tool',
-    '  and version, the grid, the time each stage took and the registration’s checks.',
+    '  How the scan was made, for a program to read: the Planum and the commit that built it, each step',
+    '  with its tool, version and the SHA-256 of its weights, the grid and how the scan was resampled',
+    '  onto it, where each atlas’s labels come from, the time each stage took, the registration’s',
+    '  checks, the Statistics sheet’s cautions and the browser.',
     '',
     EXPORT_T1,
-    subject
-      ? '  The subject’s orig.mgz as Planum shows it, not as recon-all wrote it: bytes in proportion to its'
-      : '  The scan on FreeSurfer’s conformed grid, 256 x 256 x 256 voxels of 1 mm in LIA order, as Planum',
-    subject
-      ? '  values, the median of the cerebral white matter at 144 and brighter voxels at 255.'
-      : '  shows it: bytes in proportion to the signal, the median of the cerebral white matter at 144 and',
     ...(subject
-      ? []
-      : ['  brighter voxels at 255. The header places the grid on the scan, in scanner RAS.']),
+      ? ['  The subject’s orig.mgz, as the folder holds it.']
+      : [
+          '  The scan on FreeSurfer’s conformed grid, 256 x 256 x 256 voxels of 1 mm in LIA order, as Planum',
+          '  shows it: bytes in proportion to the signal, the median of the cerebral white matter at 144 and',
+          '  brighter voxels at 255. The header places the grid on the scan, in scanner RAS.',
+        ]),
     '',
     labels,
-    subject
-      ? '  The subject’s aparc+aseg with the codes Planum reads (FreeSurferColorLUT.txt): the aseg structures'
-      : "  MindSnap's labels in FreeSurfer's codes (FreeSurferColorLUT.txt): the aseg structures and the",
-    subject
-      ? '  and the Desikan-Killiany cortical parcels. Every other code reads 0. On the same grid.'
-      : '  Desikan-Killiany cortical parcels, on the same grid. The sform places it on the scan.',
+    ...(subject
+      ? ['  The subject’s aparc+aseg, as the folder holds it.']
+      : [
+          "  MindSnap's labels in FreeSurfer's codes (FreeSurferColorLUT.txt): the aseg structures and the",
+          '  Desikan-Killiany cortical parcels, on the same grid. The sform places it on the scan.',
+        ]),
   ];
   if (lobules)
     lines.push(
@@ -345,6 +347,20 @@ function readme(
       '  region, at their white-surface position. The medial wall is left out.',
     );
   }
+  if (carried.length)
+    lines.push(
+      '',
+      names(carried),
+      ...(subject
+        ? [
+            '  The subject folder’s own files, as it holds them: Planum reads the intracranial volume, the',
+            '  quality measures and MNI152NLin2009cAsym from them.',
+          ]
+        : [
+            '  The grey–white contrast at each vertex, percent, as FreeSurfer’s pctsurfcon defines it, read on',
+            '  the scan as given: the Statistics sheet gives each Desikan-Killiany region’s mean and SD.',
+          ]),
+    );
   lines.push(
     '',
     EXPORT_STATISTICS,
@@ -383,7 +399,7 @@ export async function scanExport(
     regions: Region[];
   }>('manifest.json');
   const subject = statistics.cortex === 'subject';
-  const labels = subject ? EXPORT_SUBJECT_LABELS : EXPORT_LABELS;
+  const labels = subject ? SUBJECT_LABELS : EXPORT_LABELS;
   // A cortex meshed from the labels follows the voxels and is no surface to hand on.
   const surfaces =
     statistics.cortex === 'fitted' || subject
@@ -395,7 +411,30 @@ export async function scanExport(
           subject || statistics.registration !== null,
         )
       : null;
-  const [cropped, t1] = await Promise.all([gunzip('aseg.volume'), gunzip('mri.volume')]);
+  // FreeSurfer's files the measures were read from, by their paths; a subject's scan and labels
+  // among them.
+  const prefix = freesurferFile('');
+  const freesurfer = [...files.keys()]
+    .filter((name) => name.startsWith(prefix))
+    .map((name) => name.slice(prefix.length))
+    .sort()
+    .map((name) => ({ name, bytes: new Uint8Array(file(freesurferFile(name))) }));
+  const own = (name: string) => freesurfer.find((entry) => entry.name === name);
+  const scan = async () => {
+    const [cropped, t1] = await Promise.all([gunzip('aseg.volume'), gunzip('mri.volume')]);
+    return [
+      { name: EXPORT_T1, bytes: await origMgz(new Uint8Array(t1), volumes) },
+      { name: EXPORT_LABELS, bytes: await labelsNifti(new Uint16Array(cropped), volumes) },
+    ];
+  };
+  const volumeEntries = subject
+    ? [EXPORT_T1, SUBJECT_LABELS].map((name) => {
+        const entry = own(name);
+        if (!entry) throw new Error(`The scan has no file ${freesurferFile(name)}`);
+        return entry;
+      })
+    : await scan();
+  const carried = freesurfer.filter((entry) => !volumeEntries.includes(entry));
   // The lobules' cut holds their labels where they lie, on the segmentation's crop (files.ts).
   const lobules = json<{ atlases: Record<string, { file: string; labels: CutLabel[] }> }>(
     'tissue-labels.json',
@@ -419,16 +458,16 @@ export async function scanExport(
         surfaces,
         (statistics.folder_atlases ?? []) as AtlasId[],
         Boolean(lobules),
+        carried,
       ),
     },
     {
       name: PROVENANCE_FILE,
       bytes: new TextEncoder().encode(
-        `${JSON.stringify({ ...provenance, exported: { date: day(at), planum: version } }, null, 2)}\n`,
+        `${JSON.stringify({ ...provenance, exported: { date: isoDay(at), planum: version } }, null, 2)}\n`,
       ),
     },
-    { name: EXPORT_T1, bytes: await origMgz(new Uint8Array(t1), volumes) },
-    { name: labels, bytes: await labelsNifti(new Uint16Array(cropped), volumes) },
+    ...volumeEntries,
     ...(lobuleCodes
       ? [{ name: CEREBNET_FILE, bytes: await labelsNifti(lobuleCodes, volumes) }]
       : []),
@@ -443,6 +482,7 @@ export async function scanExport(
           ...surfaces.cortex,
         ]
       : []),
+    ...carried,
     {
       name: EXPORT_STATISTICS,
       bytes: new TextEncoder().encode(statisticsCsv(regions, statistics)),

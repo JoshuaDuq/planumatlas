@@ -7,7 +7,7 @@
  * whose files do not describe one subject, or a CerebNet file (subregions.ts) that is not a volume,
  * lies off the subject's grid or holds a label CerebNet does not write, or a ZIP archive (zip.ts)
  * that cannot be read, or an archive Planum saved (export.ts) that cannot be opened again: written
- * before it held what reopening needs, without fitted surfaces, or lacking a file. Or the worker
+ * before it held what reopening needs, or lacking a file. Or the worker
  * processing the scan stopped, or the page could not fetch the code that runs a scan
  * (state/scan-run.ts), or a scan kept in this browser (state/kept-scan.ts) cannot be opened, kept
  * under an earlier format or with files the browser has lost, or the browser refused to keep one:
@@ -36,7 +36,6 @@ export type ScanFailure =
   | 'subregionLabels'
   | 'zip'
   | 'archiveOld'
-  | 'archiveLabels'
   | 'archiveFile'
   | 'worker'
   | 'chunk'

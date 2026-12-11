@@ -41,18 +41,6 @@ export const SCAN_VOLUMES: readonly BrainVolume[] = [
   'TotalGrayVol',
 ];
 
-/**
- * The measures an archive of a subject folder gives (export.ts), equal to the folder's: its labels hold
- * only the codes the anatomy draws (subject.ts `subjectCodes`), without the hypointensities and vessels
- * that BrainSegVolNotVent and the cerebral white matter count, and it holds no talairach.xfm.
- */
-export const SUBJECT_ARCHIVE_VOLUMES: readonly BrainVolume[] = [
-  'lhCortexVol',
-  'rhCortexVol',
-  'CortexVol',
-  'TotalGrayVol',
-];
-
 // FreeSurfer's ASegStatsLUT.txt, without Brain-Stem (16) and Optic-Chiasm (85).
 const BRAIN = [
   2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 14, 15, 17, 18, 24, 26, 28, 30, 31, 41, 42, 43, 44, 46, 47, 49,

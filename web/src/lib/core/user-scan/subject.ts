@@ -15,12 +15,7 @@ import {
 } from './quality.ts';
 import { colourTable, OWN_ANNOTATIONS, readAnnotation, readVertexValues } from './annotation.ts';
 import { sameGrid, toBytes } from './conform.ts';
-import {
-  EXPORT_LABELS,
-  EXPORT_README,
-  EXPORT_STATISTICS,
-  EXPORT_SUBJECT_LABELS,
-} from './export.ts';
+import { EXPORT_LABELS, EXPORT_README, EXPORT_STATISTICS } from './export.ts';
 import { scanFiles } from './files.ts';
 import { readLayers, type AtlasId, type Fsaverage } from './fsaverage/read.ts';
 import { mghGrid, mghToNifti } from './mgh.ts';
@@ -47,10 +42,8 @@ import {
   estimatedTiv,
   mniX,
   readTalairach,
-  SCAN_VOLUMES,
   scanVolumes,
   structureVolumes,
-  SUBJECT_ARCHIVE_VOLUMES,
   type BrainVolume,
 } from './volumes.ts';
 import { unzip } from './zip.ts';
@@ -77,6 +70,7 @@ const hemisphereFiles = (hemi: Hemisphere): Record<HemisphereFile, string> => ({
 const LABELS = 'mri/aparc+aseg.mgz';
 const ASEG = 'mri/aseg.mgz';
 const T1 = 'mri/orig.mgz';
+const TALAIRACH = 'mri/transforms/talairach.xfm';
 // What FastSurfer, run without --fsaparc, links aparc+aseg.mgz and ?h.aparc.annot to: its DKT labels
 // under Desikan-Killiany's names and codes.
 const MAPPED_LABELS = 'mri/aparc.DKTatlas+aseg.mapped.mgz';
@@ -136,7 +130,7 @@ export async function unpacked(files: File[]): Promise<File[]> {
 /**
  * The folder among `paths` that holds an archive Planum saved: its note and its measurements at
  * the top. Null where none does. One written before an archive held what reopening needs is
- * refused (`archiveOld`), as is one without surfaces (`archiveLabels`).
+ * refused (`archiveOld`).
  */
 function archiveRoot(paths: readonly string[]): string | null {
   const roots = paths
@@ -147,7 +141,6 @@ function archiveRoot(paths: readonly string[]): string | null {
   if (roots.length > 1) throw new ScanError('archiveAlone');
   const root = roots[0]!;
   if (!paths.includes(root + PROVENANCE_FILE)) throw new ScanError('archiveOld');
-  if (!paths.includes(root + MARK)) throw new ScanError('archiveLabels');
   return root;
 }
 
@@ -192,7 +185,8 @@ type HemisphereBuffers = Record<'white' | 'pial' | 'thickness', ArrayBuffer> &
 export interface SubjectBuffers {
   labels: ArrayBuffer;
   t1: ArrayBuffer;
-  hemispheres: Record<Hemisphere, HemisphereBuffers>;
+  /** None in the archive of a cortex meshed from the labels. */
+  hemispheres: Record<Hemisphere, HemisphereBuffers> | null;
   /** The Desikan-Killiany annotation is the one FastSurfer mapped from its DKT labels. */
   desikanMapped: boolean;
   /** recon-all's affine to MNI305 (mri/transforms/talairach.xfm), where the folder holds it. */
@@ -205,7 +199,10 @@ export interface SubjectBuffers {
   aseg?: ArrayBuffer;
   /** recon-all's ?h.cortex.label, over which aparc.stats gives MeanThickness, where the folder holds both. */
   cortex?: Record<Hemisphere, ArrayBuffer>;
-  /** The files of the quality measures the folder holds, by their path in it (quality.ts). */
+  /**
+   * The files of the quality measures the folder holds, by their path in it (quality.ts); of a fitted
+   * scan's archive, its ?h.w-g.pct.mgh.
+   */
   quality: Record<string, ArrayBuffer>;
   /** Of an archive Planum saved: how the scan was made. */
   archive?: ScanProvenance;
@@ -228,7 +225,9 @@ const sameBytes = (a: ArrayBuffer, b: ArrayBuffer) => {
  * annotations only with --fsaparc, so a folder may hold neither. Labels off the conformed grid are
  * refused from their header (`subjectGrid`), the other files unread. An archive holds what its
  * provenance says the scan had (`archiveFile`): sphere.reg and the sulcal depth once registered,
- * and as annotations only a subject folder's own; the other atlases are read through sphere.reg.
+ * and as annotations only a subject folder's own; the other atlases are read through sphere.reg. A
+ * subject's archive holds the folder's own files, read as the folder's are; a fitted scan's, its
+ * contrast; a cortex meshed from the labels, no surfaces.
  */
 export async function readSubjectFiles({ files, archive }: Subject): Promise<SubjectBuffers> {
   const read = (path: string, linked: readonly string[] = []) => {
@@ -237,6 +236,8 @@ export async function readSubjectFiles({ files, archive }: Subject): Promise<Sub
     return file.arrayBuffer();
   };
   const provenance = archive ? readProvenance(await read(PROVENANCE_FILE)) : undefined;
+  const folder = !provenance || provenance.cortex === 'subject';
+  const fitted = provenance?.cortex === 'fitted';
   const withDestrieux = HEMISPHERES.some((hemi) => files.has(hemisphereFiles(hemi).destrieux));
   const holds = (key: HemisphereFile): boolean => {
     if (!provenance) return key !== 'destrieux' || withDestrieux;
@@ -263,31 +264,39 @@ export async function readSubjectFiles({ files, archive }: Subject): Promise<Sub
     const mapped = await files.get(mappedAnnotation(hemi))?.arrayBuffer();
     return { read: Object.fromEntries(entries) as HemisphereBuffers, mapped };
   };
-  const labels = await (provenance
-    ? read(provenance.cortex === 'subject' ? EXPORT_SUBJECT_LABELS : EXPORT_LABELS)
-    : read(LABELS, [MAPPED_LABELS]));
+  const contrast = async () =>
+    Object.fromEntries(
+      await Promise.all(
+        HEMISPHERES.map(async (hemi) => {
+          const path = QUALITY_PATHS.contrast(hemi);
+          return [path, await read(path)] as const;
+        }),
+      ),
+    );
+  const labels = await (folder ? read(LABELS, [MAPPED_LABELS]) : read(EXPORT_LABELS));
   // A subject run with -hires is refused before its other files are read.
   if (!provenance && !isConformed(await mghGrid(labels))) throw new ScanError('subjectGrid');
+  const surfaces = folder || fitted;
   const [t1, lh, rh, talairach, stamp, warp, aseg, cortex, quality, cerebnet] = await Promise.all([
     read(T1),
-    hemisphere('lh'),
-    hemisphere('rh'),
-    // An archive holds none of the files these are read from (export.ts).
-    provenance ? undefined : readTalairachFile(files),
+    surfaces ? hemisphere('lh') : null,
+    surfaces ? hemisphere('rh') : null,
+    folder ? readTalairachFile(files) : undefined,
+    // A subject's archive gives the version its provenance states (`buildSubjectFiles`).
     provenance ? undefined : files.get(BUILD_STAMP)?.text(),
-    provenance ? undefined : files.get(WARP_FILE)?.arrayBuffer(),
+    folder ? files.get(WARP_FILE)?.arrayBuffer() : undefined,
     provenance ? undefined : files.get(ASEG)?.arrayBuffer(),
     provenance ? undefined : readCortexLabels(files),
-    provenance ? {} : readQualityFiles(files),
+    folder ? readQualityFiles(files) : fitted ? contrast() : {},
     files.get(CEREBNET_FILE)?.arrayBuffer(),
   ]);
   return {
     labels,
     t1,
-    hemispheres: { lh: lh.read, rh: rh.read },
+    hemispheres: lh && rh && { lh: lh.read, rh: rh.read },
     desikanMapped:
       !provenance &&
-      [lh, rh].every(
+      [lh!, rh!].every(
         ({ read, mapped }) => mapped !== undefined && sameBytes(read.desikan!, mapped),
       ),
     ...(talairach !== undefined && { talairach }),
@@ -330,7 +339,7 @@ async function readCortexLabels(
 
 /** The text of the folder's talairach.xfm, which sides its hypointensities and gives its eTIV. */
 const readTalairachFile = (files: Subject['files']): Promise<string> | undefined =>
-  files.get('mri/transforms/talairach.xfm')?.text();
+  files.get(TALAIRACH)?.text();
 
 export const subjectBuffers = ({
   labels,
@@ -344,13 +353,28 @@ export const subjectBuffers = ({
 }: SubjectBuffers): ArrayBuffer[] => [
   labels,
   t1,
-  ...HEMISPHERES.flatMap((hemi) => Object.values(hemispheres[hemi])),
+  ...(hemispheres ? HEMISPHERES.flatMap((hemi) => Object.values(hemispheres[hemi])) : []),
   ...(warp ? [warp] : []),
   ...(aseg ? [aseg] : []),
   ...(cortex ? [cortex.lh, cortex.rh] : []),
   ...Object.values(quality),
   ...(cerebnet ? [cerebnet] : []),
 ];
+
+/**
+ * The folder's own files that its measures and MNI152 space are read from, by their path in it, as
+ * it holds them: its archive holds them too (export.ts), and is read back as the folder.
+ */
+const folderFiles = ({ labels, t1, talairach, warp, quality }: SubjectBuffers) =>
+  new Map<string, ArrayBuffer>([
+    [T1, t1],
+    [LABELS, labels],
+    ...(talairach === undefined
+      ? []
+      : [[TALAIRACH, new TextEncoder().encode(talairach).buffer] as const]),
+    ...(warp ? [[WARP_FILE, warp] as const] : []),
+    ...Object.entries(quality),
+  ]);
 
 /**
  * aparc+aseg's codes the anatomy draws or reads (the aseg structures, white matter, CSF and the
@@ -395,7 +419,7 @@ export function annotationLabels(
 /** The atlases a subject's folder gives as its own annotations. */
 const folderAtlases = ({ hemispheres }: SubjectBuffers) =>
   (Object.keys(OWN_ANNOTATIONS) as (keyof typeof OWN_ANNOTATIONS)[]).filter(
-    (atlas) => hemispheres.lh[atlas] !== undefined,
+    (atlas) => hemispheres?.lh[atlas] !== undefined,
   );
 
 /**
@@ -412,7 +436,7 @@ function readHemispheres(
   layers?: Pick<AtlasLayers, 'labels' | 'language' | 'body'>;
 } {
   const read = (hemi: Hemisphere) => {
-    const files = buffers.hemispheres[hemi];
+    const files = buffers.hemispheres![hemi];
     const bytes = (key: HemisphereFile) => new Uint8Array(files[key]!);
     const [white, pial] = (['white', 'pial'] as const).map((key) => readSurface(bytes(key))) as [
       ReturnType<typeof readSurface>,
@@ -508,8 +532,6 @@ const OLDER_FOLDER_VOLUMES: readonly BrainVolume[] = [
   'SupraTentorialVol',
   'EstimatedTotalIntraCranialVol',
 ];
-const olderVolumes = (given: readonly BrainVolume[]) =>
-  given.filter((measure) => OLDER_FOLDER_VOLUMES.includes(measure));
 
 /** The quality measures' files the folder holds, read; norm.mgz must lie on the labels' grid. */
 async function qualityFiles(
@@ -540,7 +562,7 @@ async function qualityFiles(
  * surface columns, the checked ribbon labels and the folder's MNI152 space. Its label volume must lie
  * on FreeSurfer's conformed grid, as recon-all leaves it without -hires (`subjectGrid`). An archive is
  * built again as the scan it was saved from: on the grid, bytes and statistics its provenance and
- * files state.
+ * files state; a subject's from the folder's own files, as the folder was.
  */
 export async function buildSubjectFiles(
   name: string,
@@ -551,27 +573,30 @@ export async function buildSubjectFiles(
 ): Promise<{ files: Map<string, ArrayBuffer>; measure: () => Promise<Map<string, ArrayBuffer>> }> {
   const started = performance.now();
   const { archive } = buffers;
+  // A scan's archive, not a subject's: its labels are a NIfTI volume and its T1 the bytes the scan
+  // was shown in (export.ts).
+  const scan = archive?.cortex === 'subject' ? undefined : archive;
   const [labels, orig] = await Promise.all([
-    // An archive's labels are a NIfTI volume (export.ts).
-    archive ? readNifti(buffers.labels) : mghToNifti(buffers.labels).then(readNifti),
+    scan ? readNifti(buffers.labels) : mghToNifti(buffers.labels).then(readNifti),
     mghToNifti(buffers.t1).then(readNifti),
   ]);
   if (!isConformed(labels) || !sameGrid(labels, orig)) throw new ScanError('subjectGrid');
   // The header holds the grid in single precision; the provenance, as it was built.
   if (archive && !sameGrid(labels, { ...labels, voxelToWorld: archive.grid.vox2ras }))
     throw new Error('The archive’s provenance and volumes place the grid apart');
-  const qualityRead = archive ? null : await qualityFiles(buffers.quality, labels);
+  const qualityRead = await qualityFiles(buffers.quality, labels);
   const aseg = buffers.aseg && (await readNifti(await mghToNifti(buffers.aseg)));
   if (aseg && !sameGrid(aseg, labels)) throw new ScanError('subjectGrid');
   const codes = subjectCodes(labels.volumes[0]!);
-  // An archive's T1 holds the bytes the scan was shown in.
-  const t1 = archive
+  const t1 = scan
     ? Uint8Array.from(orig.volumes[0]!)
     : toBytes(orig.volumes[0]!, (voxel) => codes[voxel] === 2 || codes[voxel] === 41);
   const centre = brainCentre(codes);
   onView(labelPlanes(t1, codes, centre));
-  const read = readHemispheres(buffers, fsaverage, atlasRecords.regions);
-  for (const hemi of HEMISPHERES) onView(surfaceOutlines(SIDE[hemi], read.surfaces[hemi], centre));
+  const read = buffers.hemispheres && readHemispheres(buffers, fsaverage, atlasRecords.regions);
+  if (read)
+    for (const hemi of HEMISPHERES)
+      onView(surfaceOutlines(SIDE[hemi], read.surfaces[hemi], centre));
   onProgress({ stage: 'building', fraction: null });
   // Read before the anatomy is built, so a file that cannot be read is refused at once.
   // An archive's lobules were labelled in the browser where its provenance says so.
@@ -585,62 +610,62 @@ export async function buildSubjectFiles(
     codes,
     t1,
     occlusionOf(companions.appearance),
-    read.surfaces,
-    read.layers && { ...atlasRecords, ...read.layers, ownAnnotations: folderAtlases(buffers) },
+    read?.surfaces,
+    read?.layers && { ...atlasRecords, ...read.layers, ownAnnotations: folderAtlases(buffers) },
   );
   const building = () => (performance.now() - started) / 1000;
   const common = {
     codes,
     t1,
     anatomy,
-    surfaces: read.surfaces,
+    ...(read && { surfaces: read.surfaces }),
     ...companions,
+    ...(subregions && { subregions }),
+    ...(archive && { archive: { name, provenance: archive } }),
   };
-  if (archive) {
+  if (scan) {
     const build = await scanFiles({
       ...common,
-      voxelToWorld: archive.grid.vox2ras,
-      segmentation: `${archive.made_by}; read back from the archive ${name}`,
-      ...(subregions && { subregions }),
+      voxelToWorld: scan.grid.vox2ras,
+      segmentation: `${scan.made_by}; read back from the archive ${name}`,
       statistics: () => ({
         schema_version: 1,
-        input: archive.input,
+        input: scan.input,
         white_to_cortex: whiteToCortex(codes, t1),
-        cortex: archive.cortex,
-        seconds: { ...archive.seconds, building: building() },
-        surfaces: surfaceAreas(read.surfaces),
-        registration: archive.registration,
-        ...(archive.folder_atlases && { folder_atlases: archive.folder_atlases }),
-        volumes: scanVolumes(
-          codes,
-          GRID,
-          read.surfaces,
-          archive.cortex !== 'subject'
-            ? SCAN_VOLUMES
-            : olderFolder(archive)
-              ? olderVolumes(SUBJECT_ARCHIVE_VOLUMES)
-              : SUBJECT_ARCHIVE_VOLUMES,
-        ),
+        cortex: scan.cortex,
+        seconds: { ...scan.seconds, building: building() },
+        surfaces: read ? surfaceAreas(read.surfaces) : null,
+        registration: scan.registration,
+        volumes: scanVolumes(codes, GRID, read?.surfaces ?? null),
       }),
-      archive: { name, provenance: archive },
     });
     return {
       files: build.files,
-      measure: async () => build.measure({ quality: archiveQuality(archive.cortex) }),
+      measure: async () =>
+        build.measure({
+          quality: archiveQuality(scan.cortex, qualityRead.contrast, anatomy),
+          freesurfer: new Map(Object.entries(buffers.quality)),
+        }),
     };
   }
+  const { surfaces } = read!;
   const build = await scanFiles({
     ...common,
     voxelToWorld: labels.voxelToWorld,
-    segmentation: `FreeSurfer subject folder: aparc+aseg, the white and pial surfaces, the thickness, the sulcal depth and ${annotations(buffers)}, Yeo’s 17 networks, the language network and the body map read from fsaverage through the subject’s sphere.reg${subregions ? `; ${subregions.source}` : ''}`,
-    ...(subregions && { subregions }),
+    segmentation: archive
+      ? `${archive.made_by}; read back from the archive ${name}`
+      : `FreeSurfer subject folder: aparc+aseg, the white and pial surfaces, the thickness, the sulcal depth and ${annotations(buffers)}, Yeo’s 17 networks, the language network and the body map read from fsaverage through the subject’s sphere.reg${subregions ? `; ${subregions.source}` : ''}`,
     statistics: () => {
-      const input = { ...scanInput(name, orig), freesurfer: stampedVersion(buffers.stamp) };
+      // A subject's archive gives the folder's input, its FreeSurfer version among it.
+      const input = archive?.input ?? {
+        ...scanInput(name, orig),
+        freesurfer: stampedVersion(buffers.stamp),
+      };
       const volumes = {
         ...brainVolumes(
           labels.volumes[0]!,
           GRID,
-          read.surfaces,
+          surfaces,
           talairach && mniX(talairach, labels.voxelToWorld),
         ),
         ...(talairach && { EstimatedTotalIntraCranialVol: estimatedTiv(talairach) }),
@@ -657,7 +682,7 @@ export async function buildSubjectFiles(
           registration: null,
           building: building(),
         },
-        surfaces: surfaceAreas(read.surfaces),
+        surfaces: surfaceAreas(surfaces),
         registration: null,
         folder_atlases: folderAtlases(buffers),
         volumes: Object.fromEntries(
@@ -675,14 +700,14 @@ export async function buildSubjectFiles(
         buffers.warp &&
         (await templateSpace(buffers.warp, labels.volumes[0]!, labels.voxelToWorld));
       const quality = subjectQuality({
-        files: qualityRead!,
+        files: qualityRead,
         dims: GRID,
         codes: labels.volumes[0]!,
         orig: orig.volumes[0]!,
-        surfaces: read.surfaces,
+        surfaces,
         anatomy,
       });
-      const norm = qualityRead!.norm;
+      const { norm } = qualityRead;
       const partial =
         aseg &&
         norm &&
@@ -700,8 +725,8 @@ export async function buildSubjectFiles(
             SIDE[hemi],
             cortexMeanThickness(
               new TextDecoder().decode(cortex[hemi]),
-              readAnnotation(new Uint8Array(buffers.hemispheres[hemi].desikan!)).values,
-              read.surfaces[hemi].thickness!,
+              readAnnotation(new Uint8Array(buffers.hemispheres![hemi].desikan!)).values,
+              surfaces[hemi].thickness!,
             ),
           ]),
         ) as Record<'left' | 'right', number>);
@@ -710,6 +735,7 @@ export async function buildSubjectFiles(
         ...(template && { template }),
         ...(partial && { partial_volumes: partial }),
         ...(meanThickness && { mean_thickness: meanThickness }),
+        freesurfer: folderFiles(buffers),
       });
     },
   };

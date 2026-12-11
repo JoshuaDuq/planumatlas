@@ -19,7 +19,7 @@ export type Measured<T> = T | Absent;
  * holds none of the files it is read or computed from (`archive`); or the folder lacks the file it is
  * read from (`missing`, the path in the folder).
  */
-export type Absent = { absent: 'meshed' | 'template' | 'scan' | 'archive' } | { missing: string };
+export type Absent = { absent: 'meshed' | 'template' | 'scan' } | { missing: string };
 
 export interface ScanQuality {
   /**
@@ -465,6 +465,19 @@ export function readVertexMgh(bytes: Uint8Array): Float32Array {
   return Float32Array.from({ length: count! }, (_, v) => view.getFloat32(284 + 4 * v));
 }
 
+/**
+ * One float per vertex as readVertexMgh reads it, with the voxel sizes and direction cosines
+ * FreeSurfer gives a surface's values.
+ */
+export function writeVertexMgh(values: Float32Array): ArrayBuffer {
+  const view = new DataView(new ArrayBuffer(284 + 4 * values.length));
+  [1, values.length, 1, 1, 1, 3, 0].forEach((value, n) => view.setInt32(4 * n, value));
+  view.setInt16(28, 1);
+  [1, 1, 1, -1, 0, 0, 0, 0, -1, 0, 1, 0].forEach((value, n) => view.setFloat32(30 + 4 * n, value));
+  values.forEach((value, v) => view.setFloat32(284 + 4 * v, value));
+  return view.buffer;
+}
+
 /** The defects of ?h.defect_labels: its distinct positive labels, 0 marking a vertex outside any. */
 export function defectCount(labels: Float32Array): number {
   return new Set(labels.filter((label) => label > 0)).size;
@@ -475,17 +488,48 @@ const bySide = <T>(of: (side: Side, hemi: 'lh' | 'rh') => T): Record<Side, T> =>
   right: of('right', HEMI.right),
 });
 
+/**
+ * pctsurfcon's w-g.pct at each vertex of TopoFit's surfaces, read on the reader's file as acquired
+ * (rawavg.mgz); none where the cortex was meshed from the labels.
+ */
+export function scanContrast({
+  scan,
+  conformed,
+  surfaces,
+  anatomy,
+}: {
+  /** The reader's file as read, in its own voxels: pctsurfcon's rawavg.mgz. */
+  scan: { data: ArrayLike<number>; dims: Dims; voxelToWorld: Rows };
+  /** The conformed grid, the labels'. */
+  conformed: Grid;
+  surfaces: TopoFitSurfaces | undefined;
+  anatomy: ScanAnatomy;
+}): Record<Side, Float32Array> | null {
+  const thickness = anatomy.thickness?.fields;
+  if (!surfaces || !thickness) return null;
+  const toVoxel = surfaceToVoxel(scan.voxelToWorld, conformed.voxelToWorld);
+  return bySide((side, hemi) =>
+    grayWhiteContrast(
+      surfaces[hemi],
+      thickness[side],
+      (v) => thickness[side][v]! > 0,
+      scan,
+      toVoxel,
+    ),
+  );
+}
+
 /** The quality of a scan segmented in the browser, on its fitted surfaces where TopoFit ran. */
 export function scanQuality({
-  scan,
+  contrast,
   conformed,
   codes,
   t1,
   surfaces,
   anatomy,
 }: {
-  /** The reader's file as read, in its own voxels: pctsurfcon's rawavg.mgz. */
-  scan: { data: ArrayLike<number>; dims: Dims; voxelToWorld: Rows };
+  /** The w-g.pct at each vertex (`scanContrast`). */
+  contrast: Record<Side, Float32Array> | null;
   /** The conformed grid, the labels'. */
   conformed: Grid;
   codes: ArrayLike<number>;
@@ -497,24 +541,11 @@ export function scanQuality({
   const given = (measure: (typeof SCAN_QUALITY)[number]) => SCAN_QUALITY.includes(measure);
   const meshed = { absent: 'meshed' } as const;
   const notGiven = { absent: 'scan' } as const;
-  const thickness = anatomy.thickness?.fields;
-  const toVoxel = surfaceToVoxel(scan.voxelToWorld, conformed.voxelToWorld);
   return {
     contrast: !given('contrast')
       ? notGiven
-      : surfaces && thickness
-        ? contrastByRegion(
-            bySide((side, hemi) =>
-              grayWhiteContrast(
-                surfaces[hemi],
-                thickness[side],
-                (v) => thickness[side][v]! > 0,
-                scan,
-                toVoxel,
-              ),
-            ),
-            anatomy,
-          )
+      : contrast
+        ? contrastByRegion(contrast, anatomy)
         : meshed,
     cnr: !given('cnr')
       ? notGiven
@@ -527,23 +558,41 @@ export function scanQuality({
   };
 }
 
+/** Each hemisphere's w-g.pct as the ?h.w-g.pct.mgh FreeSurfer writes, by its path in a subject. */
+export const contrastFiles = (contrast: Record<Side, Float32Array>): Map<string, ArrayBuffer> =>
+  new Map(
+    SIDES.map((side) => [QUALITY_PATHS.contrast(HEMI[side]), writeVertexMgh(contrast[side])]),
+  );
+
 /**
- * The quality of an archive read back (export.ts). It holds neither the scan as acquired, which the
- * contrast reads, nor FreeSurfer's orig.mgz, norm.mgz, ?h.w-g.pct.mgh, ?h.orig.nofix or
- * ?h.defect_labels: its orig.mgz is the scan as the anatomy shows it. A fitted scan's other measures
- * are absent as they were (provenance.ts reads back no other cortex).
+ * The quality of a fitted or meshed scan's archive read back (export.ts), as the scan's was: a fitted
+ * scan's contrast from the ?h.w-g.pct.mgh it holds, its other measures absent as they were.
  */
-export function archiveQuality(cortex: ScanStatistics['cortex']): ScanQuality {
-  const archive = { absent: 'archive' } as const;
-  return cortex === 'subject'
-    ? { contrast: archive, cnr: archive, wm_snr: archive, euler: archive, defects: archive }
-    : {
-        contrast: archive,
-        cnr: { absent: 'scan' },
-        wm_snr: { absent: 'scan' },
-        euler: { absent: 'template' },
-        defects: { absent: 'template' },
-      };
+export function archiveQuality(
+  cortex: ScanStatistics['cortex'],
+  contrast: QualityFiles['contrast'],
+  anatomy: ScanAnatomy,
+): ScanQuality {
+  const notGiven = { absent: 'scan' } as const;
+  if (cortex !== 'fitted') {
+    const meshed = { absent: 'meshed' } as const;
+    return { contrast: meshed, cnr: notGiven, wm_snr: notGiven, euler: meshed, defects: meshed };
+  }
+  const template = { absent: 'template' } as const;
+  return {
+    contrast: contrastByRegion(
+      bySide((_, hemi) => {
+        const values = contrast[hemi];
+        if (!values) throw new Error(`The archive has no ${QUALITY_PATHS.contrast(hemi)}`);
+        return values;
+      }),
+      anatomy,
+    ),
+    cnr: notGiven,
+    wm_snr: notGiven,
+    euler: template,
+    defects: template,
+  };
 }
 
 /** The bytes of the files a subject folder gives the measures from; undefined where it lacks one. */
