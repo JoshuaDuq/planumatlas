@@ -68,14 +68,21 @@ describe('registeredLayers', () => {
     return { workers, ended };
   };
 
-  it('a hemisphere whose worker the browser stopped is named, and stops the other’s', async () => {
+  it('a hemisphere whose worker the browser stopped is named, and the other’s is no longer heard', async () => {
     const { workers, ended } = registering();
     expect(workers).toHaveLength(2);
     workers[0]!.onerror!({ message: 'out of memory' });
     const error = await ended;
     expect(error).toBeInstanceOf(RegistrationError);
     expect((error as RegistrationError).failure).toEqual({ cause: 'worker', side: 'left' });
-    expect(workers.map(({ terminated }) => terminated)).toEqual([true, true]);
+    expect(workers[1]!.onmessage).toBeNull();
+  });
+
+  it('leaves both workers of a failed registration to end with the worker it runs in', async () => {
+    const { workers, ended } = registering();
+    workers[0]!.onmessage!({ data: { kind: 'error', error: 'exited' } });
+    await ended;
+    expect(workers.map(({ terminated }) => terminated)).toEqual([false, false]);
   });
 
   it('a hemisphere whose worker script could not be fetched names the registration’s code', async () => {
@@ -83,49 +90,6 @@ describe('registeredLayers', () => {
     // The browser's error event for a script it did not load carries no message.
     workers[1]!.onerror!(new Event('error'));
     expect(((await ended) as RegistrationError).failure).toEqual({ cause: 'chunk' });
-    expect(workers.map(({ terminated }) => terminated)).toEqual([true, true]);
-  });
-
-  it('ends once both workers have ended, not when it stops them', async () => {
-    // Each worker holds its lock as the real one does, and is gone a task after it is stopped.
-    const workers: { onmessage: ((event: { data: unknown }) => void) | null; alive: boolean }[] =
-      [];
-    vi.stubGlobal(
-      'Worker',
-      class {
-        onmessage = null;
-        onerror = null;
-        alive = false;
-        end = () => {};
-        constructor() {
-          workers.push(this);
-        }
-        postMessage({ lock }: { lock: string }) {
-          void navigator.locks.request(lock, () => {
-            this.alive = true;
-            return new Promise<void>((end) => (this.end = end));
-          });
-        }
-        terminate() {
-          setTimeout(() => {
-            this.alive = false;
-            this.end();
-          });
-        }
-      },
-    );
-    vi.stubGlobal('fetch', () => new Promise(() => {}));
-    const surface = { white: new Float32Array(9), faces: new Uint32Array([0, 1, 2]) };
-    const alive = registeredLayers(
-      { lh: surface, rh: surface } as never,
-      {} as never,
-      '/scan-tools/',
-      'licence',
-      () => {},
-    ).catch(() => workers.map((worker) => worker.alive));
-    await vi.waitFor(() => expect(workers.every((worker) => worker.alive)).toBe(true));
-    workers[0]!.onmessage!({ data: { kind: 'error', error: 'exited' } });
-    expect(await alive).toEqual([false, false]);
   });
 
   it('carries the cause a worker gives, and an error without one as it is', async () => {

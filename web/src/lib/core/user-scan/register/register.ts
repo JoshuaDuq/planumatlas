@@ -48,8 +48,8 @@ interface Registered {
 }
 
 /**
- * One hemisphere's sphere.reg and sulcal depth at its fitted vertices, and its checks. `stopped`
- * ends its worker.
+ * One hemisphere's sphere.reg and sulcal depth at its fitted vertices, and its checks. Its worker
+ * ends once it has replied. One that failed, or that `stopped` stops hearing, ends with this worker.
  */
 function registerHemisphere(
   hemi: Hemisphere,
@@ -63,7 +63,6 @@ function registerHemisphere(
   const fitted = writeSurface(white, faces);
   const side = hemi === 'lh' ? 'left' : 'right';
   const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
-  const lock = `planum-register-${crypto.randomUUID()}`;
   return new Promise<Registered>((resolve, reject) => {
     worker.onmessage = ({ data }: MessageEvent<RegisterReply>) => {
       if (data.kind === 'step') return onStep(data.step);
@@ -100,18 +99,20 @@ function registerHemisphere(
           },
         ),
       );
-    stopped.addEventListener('abort', () => reject(new Error(`${hemi} registration stopped`)), {
-      once: true,
-    });
-    worker.postMessage(
-      { kind: 'register', hemi, fitted, tools, licence, lock } satisfies RegisterJob,
-      [fitted.buffer],
+    stopped.addEventListener(
+      'abort',
+      () => {
+        worker.onmessage = null;
+        reject(new Error(`${hemi} registration stopped`));
+      },
+      { once: true },
     );
-  }).finally(() => {
+    worker.postMessage({ kind: 'register', hemi, fitted, tools, licence } satisfies RegisterJob, [
+      fitted.buffer,
+    ]);
+  }).then((registered) => {
     worker.terminate();
-    // Chrome stops a worker busy in WASM 2 s later, by a task on this thread: a thread that ended
-    // first would leave it running to the end of its tool. Its lock is released when it has ended.
-    return navigator.locks.request(lock, () => {});
+    return registered;
   });
 }
 
@@ -156,32 +157,32 @@ export async function registeredLayers(
   const clocks: Clock[] = HEMISPHERES.map(() => ({ done: 0, step: 0, since: performance.now() }));
   const report = () => onProgress(registrationShare(clocks, performance.now()));
   const ticking = setInterval(report, 3000);
-  // One hemisphere's failure ends the registration, so the other's worker is not left to run on.
+  // One hemisphere's failure ends the registration, and the other is no longer heard. Neither
+  // worker is stopped: a worker that ends while a worker it stopped is still shutting down stays in
+  // Chrome's page with its memory, and this one ends once the failure is said.
   const ended = new AbortController();
-  const hemispheres = HEMISPHERES.map((hemi, h) =>
-    registerHemisphere(
-      hemi,
-      fitted,
-      tools,
-      licence,
-      (step) => {
-        const clock = clocks[h]!;
-        clock.done += STEPS[step]!.seconds;
-        clock.step = step + 1;
-        clock.since = performance.now();
-        report();
-      },
-      ended.signal,
+  const [fsaverage, ...registered] = await Promise.all([
+    loadFsaverage(),
+    ...HEMISPHERES.map((hemi, h) =>
+      registerHemisphere(
+        hemi,
+        fitted,
+        tools,
+        licence,
+        (step) => {
+          const clock = clocks[h]!;
+          clock.done += STEPS[step]!.seconds;
+          clock.step = step + 1;
+          clock.since = performance.now();
+          report();
+        },
+        ended.signal,
+      ),
     ),
-  );
-  // The registration ends once both workers have.
-  const [fsaverage, ...registered] = await Promise.all([loadFsaverage(), ...hemispheres]).finally(
-    () => {
-      clearInterval(ticking);
-      ended.abort();
-      return Promise.allSettled(hemispheres);
-    },
-  );
+  ]).finally(() => {
+    clearInterval(ticking);
+    ended.abort();
+  });
   const [lh, rh] = registered.map(({ sphere }, h) =>
     readLayers(fsaverage, HEMISPHERES[h]!, sphere),
   );
