@@ -422,6 +422,8 @@ export interface ScanMeasures {
   template?: TemplateSpace;
   /** A FreeSurfer folder's structure volumes corrected for partial volume (volumes.ts `structureVolumes`). */
   partial_volumes?: Record<string, number>;
+  /** A FreeSurfer folder's MeanThickness of each hemisphere (statistics.ts `cortexMeanThickness`). */
+  mean_thickness?: Record<'left' | 'right', number>;
 }
 
 /**
@@ -912,7 +914,7 @@ export async function scanFiles(sources: ScanSources): Promise<ScanBuild> {
   }
   return {
     files,
-    measure({ quality, template, partial_volumes }) {
+    measure({ quality, template, partial_volumes, mean_thickness }) {
       const given = new Map<string, ArrayBuffer>();
       for (const [file, { atlas, labels }] of ribbonLabels) {
         checkRibbonCut(atlas, anatomy.envelopes);
@@ -928,7 +930,8 @@ export async function scanFiles(sources: ScanSources): Promise<ScanBuild> {
           ...(partial_volumes && { partial_volumes }),
           quality,
           unparcelled,
-          thickness,
+          thickness:
+            thickness && mean_thickness ? { ...thickness, hemispheres: mean_thickness } : thickness,
           gray_volumes,
           surface_measures: anatomy.thickness
             ? surfaceMeasures(

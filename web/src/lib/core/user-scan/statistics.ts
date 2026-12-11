@@ -65,7 +65,9 @@ export interface ScanStatistics {
   unparcelled: Record<Side, number> | null;
   /**
    * Where the cortex was fitted: each hemisphere's mean thickness, and each cortical region's mean
-   * and standard deviation by region id, mm (thickness.ts).
+   * and standard deviation by region id, mm (thickness.ts). A hemisphere's mean is over its vertices
+   * above 0; of a subject folder with ?h.cortex.label it is aparc.stats' MeanThickness
+   * (`cortexMeanThickness`).
    */
   thickness: {
     hemispheres: Record<Side, number>;
@@ -180,6 +182,37 @@ export const coarseVoxels = (voxel_mm: readonly number[]): boolean =>
 /** Each axis's voxel size, mm: the lengths of the voxel-to-world matrix's columns. */
 export function voxelSizes(voxelToWorld: readonly (readonly number[])[]): number[] {
   return [0, 1, 2].map((c) => Math.hypot(...[0, 1, 2].map((r) => voxelToWorld[r]![c]!)));
+}
+
+/**
+ * aparc.stats' MeanThickness as mris_anatomical_stats -cortex gives it (FreeSurfer v8.2.0): over the
+ * vertices of a label file such as ?h.cortex.label, each once, whose annotation value is above 0, the
+ * thickness summed in single precision in vertex order and divided by their count, to the six
+ * significant digits it prints (%g).
+ */
+export function cortexMeanThickness(
+  label: string,
+  annotation: Int32Array,
+  thickness: Float32Array,
+): number {
+  const [, count, ...rows] = label.trimEnd().split('\n');
+  if (Number(count) !== rows.length) throw new Error('The label file’s count is not its rows’');
+  const marked = new Uint8Array(thickness.length);
+  for (const row of rows) {
+    const vertex = Number(row.trim().split(/\s+/)[0]);
+    if (!Number.isInteger(vertex) || vertex < 0 || vertex >= marked.length)
+      throw new Error(`${row} names no vertex of the surface`);
+    marked[vertex] = 1;
+  }
+  let sum = 0;
+  let counted = 0;
+  for (let vertex = 0; vertex < marked.length; vertex++) {
+    if (!marked[vertex] || annotation[vertex]! <= 0) continue;
+    sum = Math.fround(sum + thickness[vertex]!);
+    counted++;
+  }
+  if (!counted) throw new Error('No vertex of the label carries an annotation');
+  return +Math.fround(sum / counted).toPrecision(6);
 }
 
 /** Triangles of a sphere centred on the origin that face inward, for faces wound outward. */

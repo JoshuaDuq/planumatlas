@@ -37,7 +37,7 @@ import {
   type ScanCompanions,
 } from './scan.ts';
 import { ScanError } from './scan-error.ts';
-import { olderFolder } from './statistics.ts';
+import { cortexMeanThickness, olderFolder } from './statistics.ts';
 import { BROWSER_LOBULES, CEREBNET_FILE, subregionLevel } from './subregions.ts';
 import type { Hemisphere } from './topofit/preprocess.ts';
 import type { TopoFitSurfaces } from './topofit/surfaces.ts';
@@ -203,6 +203,8 @@ export interface SubjectBuffers {
   warp?: ArrayBuffer;
   /** recon-all's mri/aseg.mgz, whose structures aseg.stats corrects for partial volume, where the folder holds it. */
   aseg?: ArrayBuffer;
+  /** recon-all's ?h.cortex.label, over which aparc.stats gives MeanThickness, where the folder holds both. */
+  cortex?: Record<Hemisphere, ArrayBuffer>;
   /** The files of the quality measures the folder holds, by their path in it (quality.ts). */
   quality: Record<string, ArrayBuffer>;
   /** Of an archive Planum saved: how the scan was made. */
@@ -266,7 +268,7 @@ export async function readSubjectFiles({ files, archive }: Subject): Promise<Sub
     : read(LABELS, [MAPPED_LABELS]));
   // A subject run with -hires is refused before its other files are read.
   if (!provenance && !isConformed(await mghGrid(labels))) throw new ScanError('subjectGrid');
-  const [t1, lh, rh, talairach, stamp, warp, aseg, quality, cerebnet] = await Promise.all([
+  const [t1, lh, rh, talairach, stamp, warp, aseg, cortex, quality, cerebnet] = await Promise.all([
     read(T1),
     hemisphere('lh'),
     hemisphere('rh'),
@@ -275,6 +277,7 @@ export async function readSubjectFiles({ files, archive }: Subject): Promise<Sub
     provenance ? undefined : files.get(BUILD_STAMP)?.text(),
     provenance ? undefined : files.get(WARP_FILE)?.arrayBuffer(),
     provenance ? undefined : files.get(ASEG)?.arrayBuffer(),
+    provenance ? undefined : readCortexLabels(files),
     provenance ? {} : readQualityFiles(files),
     files.get(CEREBNET_FILE)?.arrayBuffer(),
   ]);
@@ -291,6 +294,7 @@ export async function readSubjectFiles({ files, archive }: Subject): Promise<Sub
     ...(stamp !== undefined && { stamp }),
     ...(warp !== undefined && { warp }),
     ...(aseg !== undefined && { aseg }),
+    ...(cortex && { cortex }),
     quality,
     ...(provenance && { archive: provenance }),
     ...(cerebnet && { cerebnet }),
@@ -314,6 +318,16 @@ const readQualityFiles = async (files: Subject['files']): Promise<Record<string,
     ).filter((entry): entry is readonly [string, ArrayBuffer] => entry[1] !== undefined),
   );
 
+/** Both hemispheres' ?h.cortex.label, where the folder holds the two. */
+async function readCortexLabels(
+  files: Subject['files'],
+): Promise<Record<Hemisphere, ArrayBuffer> | undefined> {
+  const [lh, rh] = await Promise.all(
+    HEMISPHERES.map((hemi) => files.get(`label/${hemi}.cortex.label`)?.arrayBuffer()),
+  );
+  return lh && rh && { lh, rh };
+}
+
 /** The text of the folder's talairach.xfm, which sides its hypointensities and gives its eTIV. */
 const readTalairachFile = (files: Subject['files']): Promise<string> | undefined =>
   files.get('mri/transforms/talairach.xfm')?.text();
@@ -324,6 +338,7 @@ export const subjectBuffers = ({
   hemispheres,
   warp,
   aseg,
+  cortex,
   quality,
   cerebnet,
 }: SubjectBuffers): ArrayBuffer[] => [
@@ -332,6 +347,7 @@ export const subjectBuffers = ({
   ...HEMISPHERES.flatMap((hemi) => Object.values(hemispheres[hemi])),
   ...(warp ? [warp] : []),
   ...(aseg ? [aseg] : []),
+  ...(cortex ? [cortex.lh, cortex.rh] : []),
   ...Object.values(quality),
   ...(cerebnet ? [cerebnet] : []),
 ];
@@ -676,10 +692,24 @@ export async function buildSubjectFiles(
           GRID,
           anatomy.structures.map(({ region }) => region),
         );
+      const { cortex } = buffers;
+      const meanThickness =
+        cortex &&
+        (Object.fromEntries(
+          HEMISPHERES.map((hemi) => [
+            SIDE[hemi],
+            cortexMeanThickness(
+              new TextDecoder().decode(cortex[hemi]),
+              readAnnotation(new Uint8Array(buffers.hemispheres[hemi].desikan!)).values,
+              read.surfaces[hemi].thickness!,
+            ),
+          ]),
+        ) as Record<'left' | 'right', number>);
       return build.measure({
         quality,
         ...(template && { template }),
         ...(partial && { partial_volumes: partial }),
+        ...(meanThickness && { mean_thickness: meanThickness }),
       });
     },
   };

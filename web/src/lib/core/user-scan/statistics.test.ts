@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Region } from '../../types/index.ts';
 import reference from './statistics-reference.json';
 import {
+  cortexMeanThickness,
   countFolds,
   DISTANCE_ERROR_MARGIN,
   fitOutsideTested,
@@ -185,6 +186,41 @@ describe('statisticsCsv', () => {
       '"sub-01, T1w.nii.gz",Volume_mm3,aseg,left,Left Thalamus,Left-Thalamus,10,7781.9,mm3',
       '"sub-01, T1w.nii.gz",white matter to cortex intensity,,,,,,1.532,ratio',
     ]);
+  });
+});
+
+describe('cortexMeanThickness', () => {
+  const label = (vertices: number[]) =>
+    [
+      '#!ascii label',
+      String(vertices.length),
+      ...vertices.map((v) => `${v}  1.000  2.000  3.000 0.0000000000`),
+      '',
+    ].join('\n');
+
+  it('averages the label’s vertices that carry an annotation, each once and zeros included, as aparc.stats’ MeanThickness', () => {
+    const thickness = Float32Array.of(2, 0, 3, 5, 7);
+    // Vertex 2 listed twice, vertex 3 without an annotation, vertex 4 outside the label.
+    const annotation = Int32Array.of(1639705, 1639705, 9182740, 0, 9182740);
+    expect(cortexMeanThickness(label([0, 1, 2, 2, 3]), annotation, thickness)).toBe(1.66667);
+  });
+
+  it('sums in single precision, as FreeSurfer does', () => {
+    // 2⁻²⁴ added to 1 is lost in single precision; a hundred of them move the sixth digit in double.
+    const thickness = Float32Array.from({ length: 101 }, (_, v) => (v ? 2 ** -24 : 1));
+    const all = Array.from({ length: 101 }, (_, v) => v);
+    const mean = cortexMeanThickness(label(all), new Int32Array(101).fill(1), thickness);
+    expect(mean).toBe(0.00990099);
+    expect(+((1 + 100 * 2 ** -24) / 101).toPrecision(6)).not.toBe(mean);
+  });
+
+  it('refuses a label whose count is not its rows’, or a row that names no vertex of the surface', () => {
+    const thickness = new Float32Array(3).fill(2);
+    const annotation = new Int32Array(3).fill(1);
+    expect(() =>
+      cortexMeanThickness(label([0, 1]).replace('\n2\n', '\n3\n'), annotation, thickness),
+    ).toThrow('count');
+    expect(() => cortexMeanThickness(label([0, 3]), annotation, thickness)).toThrow('no vertex');
   });
 });
 

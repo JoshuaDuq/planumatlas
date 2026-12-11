@@ -4,7 +4,13 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { readManifest } from '../../engine/model/test-support.ts';
 import { createField } from '../coordinates/field.ts';
 import { GRID, shadedAnatomy, VOXEL_TO_SURFACE } from './anatomy.ts';
-import { annotationName, colourTable, writeAnnotation, writeVertexValues } from './annotation.ts';
+import {
+  annotationName,
+  colourTable,
+  writeAnnotation,
+  writeLabel,
+  writeVertexValues,
+} from './annotation.ts';
 import { readAnnotation } from './annotation-test-support.ts';
 import {
   EXPORT_README,
@@ -159,8 +165,13 @@ function expectReadBack(
       : first!.volumes,
   );
   expect(second!.gray_volumes).toBeNull();
-  // Its structures are voxel counts: it holds neither aseg.mgz nor norm.mgz.
+  // Its structures are voxel counts: it holds neither aseg.mgz nor norm.mgz. A subject's hemisphere
+  // means are over their vertices above 0: it holds no cortex label of recon-all's.
   expect(second).not.toHaveProperty('partial_volumes');
+  if (cortex === 'subject' && second!.thickness) {
+    expect(second!.thickness.regions).toEqual(first!.thickness!.regions);
+    second!.thickness.hemispheres = first!.thickness!.hemispheres;
+  }
   expect(second!.quality).toEqual(
     cortex === 'subject'
       ? { contrast: absent, cnr: absent, wm_snr: absent, euler: absent, defects: absent }
@@ -178,11 +189,12 @@ function expectReadBack(
     statisticsCsv(before!.regions, statistics).split('\n');
   const lacking =
     cortex === 'subject'
-      ? /^[^,]*,(Volume_mm3|BrainSegVol|BrainSegVolNotVent|[lr]?h?CerebralWhiteMatterVol|SubCortGrayVol|SupraTentorialVol|EstimatedTotalIntraCranialVol|GrayVol|w-g\.pct [^,]+|mri_cnr [^,]+|wm-anat-snr SNR|orig\.nofix [^,]+),/
+      ? /^[^,]*,(Volume_mm3|mean cortical thickness|BrainSegVol|BrainSegVolNotVent|[lr]?h?CerebralWhiteMatterVol|SubCortGrayVol|SupraTentorialVol|EstimatedTotalIntraCranialVol|GrayVol|w-g\.pct [^,]+|mri_cnr [^,]+|wm-anat-snr SNR|orig\.nofix [^,]+),/
       : /^[^,]*,w-g\.pct [^,]+,/;
   const kept = rows(first!).filter((row) => !lacking.test(row));
   expect(kept.length).toBeLessThan(rows(first!).length);
-  expect(rows(second!)).toEqual(kept);
+  const meanRows = /^[^,]*,mean cortical thickness,/;
+  expect(rows(second!).filter((row) => cortex !== 'subject' || !meanRows.test(row))).toEqual(kept);
 }
 
 /** An uncompressed MGH volume of `size` mm voxels in LIA order, its centre at (3, −4, 5) mm. */
@@ -390,6 +402,19 @@ describe('a FreeSurfer subject among the files of a folder', () => {
     const withWarp = await readSubjectFiles(subjectFolder([...all, warp])!);
     expect(text(withWarp.warp!)).toBe('warp');
     expect(subjectBuffers(withWarp)).toContain(withWarp.warp);
+    // So are both hemispheres' cortex labels, and not one alone.
+    expect(read).not.toHaveProperty('cortex');
+    const labelOf = (hemi: string) => placed(`bert/label/${hemi}.cortex.label`, `${hemi} cortex`);
+    expect(await readSubjectFiles(subjectFolder([...all, labelOf('lh')])!)).not.toHaveProperty(
+      'cortex',
+    );
+    const withCortex = await readSubjectFiles(
+      subjectFolder([...all, labelOf('lh'), labelOf('rh')])!,
+    );
+    expect(text(withCortex.cortex!.rh)).toBe('rh cortex');
+    expect(subjectBuffers(withCortex)).toEqual(
+      expect.arrayContaining([withCortex.cortex!.lh, withCortex.cortex!.rh]),
+    );
     // So is aseg.mgz, whose structures are corrected for partial volume.
     expect(read).not.toHaveProperty('aseg');
     const aseg = placed('bert/mri/aseg.mgz', 'aseg');
@@ -605,6 +630,8 @@ describe('the anatomy of a subject', () => {
   // The folder's thickness: 0 on the medial wall and, as recon-all leaves a few, at one vertex of
   // the right hemisphere's cortex.
   const inCortex = vertices.findIndex(([x, y]) => !medial('rh', x!) && y! > 0);
+  const cortexVertices = (hemi: Hemisphere) =>
+    vertices.flatMap(([x], v) => (medial(hemi, x!) ? [] : [v]));
   const folderThickness = (hemi: Hemisphere) =>
     Float32Array.from(vertices, ([x], v) =>
       medial(hemi, x!) || (hemi === 'rh' && v === inCortex) ? 0 : 4.25,
@@ -715,6 +742,10 @@ describe('the anatomy of a subject', () => {
         ),
       ),
       aseg: mgh(aseg),
+      cortex: {
+        lh: writeLabel(cortexVertices('lh'), shells('lh').white).slice().buffer,
+        rh: writeLabel(cortexVertices('rh'), shells('rh').white).slice().buffer,
+      },
       // norm.mgz, the scan with some noise, and none of the surface files the other measures read.
       quality: { 'mri/norm.mgz': mgh(norm) },
     };
@@ -904,6 +935,16 @@ describe('the anatomy of a subject', () => {
     expect(partial_volumes!['aseg:left:10']).toBeGreaterThan(drawn + 500);
   });
 
+  it('gives each hemisphere aparc.stats’ MeanThickness over its cortex label, the vertex of 0 there counted', () => {
+    const { thickness } = json<ScanStatistics>('statistics.json');
+    const cortex = cortexVertices('rh').length;
+    // The medial wall's zeros lie outside the label; the right cortex's one vertex of 0 lowers its mean.
+    expect(thickness!.hemispheres).toEqual({
+      left: 4.25,
+      right: +Math.fround((4.25 * (cortex - 1)) / cortex).toPrecision(6),
+    });
+  });
+
   it('gives the quality measures the folder’s files allow, and names each file it lacks', () => {
     const { quality } = json<ScanStatistics>('statistics.json');
     expect(quality).toMatchObject({
@@ -1072,7 +1113,6 @@ describe('the anatomy of a subject', () => {
     const thickness = new Float32Array(files.get(VERTEX_THICKNESS_FILE)!);
     expect([...thickness]).toEqual(HEMISPHERES.flatMap((hemi) => [...folderThickness(hemi)]));
     const statistics = json<ScanStatistics>('statistics.json');
-    expect(statistics.thickness!.hemispheres).toEqual({ left: 4.25, right: 4.25 });
     expect(statistics.thickness!.regions['desikan:left:28']).toEqual([4.25, 0]);
   });
 
@@ -1157,6 +1197,13 @@ describe('the anatomy of a subject', () => {
       { onView() {}, onProgress() {} },
     );
     expectReadBack(files, reopened, 'bert-planum', 'subject');
+    const { thickness } = JSON.parse(
+      new TextDecoder().decode(reopened.get('statistics.json')),
+    ) as ScanStatistics;
+    // Over the vertices above 0: the archive's cortex label is the page's, not recon-all's, and is not read.
+    expect(thickness!.hemispheres).toEqual({ left: 4.25, right: 4.25 });
+    expect(subject.files.has('label/rh.cortex.label')).toBe(true);
+    expect(await readSubjectFiles(subject)).not.toHaveProperty('cortex');
     subject.files.delete('surf/rh.sulc');
     await expect(readSubjectFiles(subject)).rejects.toMatchObject({
       code: 'archiveFile',
