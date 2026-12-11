@@ -781,7 +781,7 @@ describe('a landmark’s streamlines', () => {
   ] as const)(
     'on a brain whose bundle misses the landmarks, it is not drawn and the dataset that draws it is named (%s)',
     async (lang, line) => {
-      await loadTemplateCopy();
+      await loadTemplateCopy('mni152');
       mount(lang, true, ['pam50'], ['slf3-left']);
       await open('slf3-opercular');
       await userEvent.click(summary(t(lang, 'circuits').mapping));
