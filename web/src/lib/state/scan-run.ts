@@ -56,8 +56,8 @@ export async function run(
   host.unregistered = null;
   // A folder is read and built, then measured; a scan's stages follow its device and licence.
   const registers = Boolean(import.meta.env.SCAN_TOOLS);
-  const stages = (fits: boolean) =>
-    subject ? SUBJECT_STAGES : scanStages(fits, licensed, registers);
+  const stages = (fits: boolean, registered = registers) =>
+    subject ? SUBJECT_STAGES : scanStages(fits, licensed, registered);
   const started = performance.now();
   // When the stage began, and when its step now running did.
   let stageStarted = started;
@@ -144,8 +144,14 @@ export async function run(
                   },
           });
         },
-        // A hemisphere fitted before the failure is not used: its outlines leave the planes.
-        onFitFailed: () => report({ fitFailed: true, view: { ...work.view, surfaces: {} } }),
+        // A hemisphere fitted before the failure is not used: its outlines leave the planes. A fit
+        // that failed registers nothing, so the registration is not listed.
+        onFitFailed: () =>
+          report({
+            fitFailed: true,
+            stages: stages(true, false),
+            view: { ...work.view, surfaces: {} },
+          }),
         onRegistrationFailed: (said) => (failure = said),
         onOpen: (first) => {
           offered = true;

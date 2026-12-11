@@ -311,12 +311,14 @@ test('the lobules follow the open scan: staged for the app’s next opening, and
 
 test('a first scan whose fit fails where the registration would run ends built, with its lobules', async () => {
   vi.stubEnv('SCAN_TOOLS', '/scan-tools/');
-  const { store, opened, registered, registrationFailed, on, settle } = await setup();
+  const { store, opened, registered, registrationFailed, work, on, settle } = await setup();
   const reading = store.read(file());
   on().onRead({ input: { file: 'T1w.nii.gz', shape: [1, 1, 1], voxel_mm: [1, 1, 1] }, fits: true });
   on().onProgress({ stage: 'fitting', fraction: 0 });
+  expect(work().stages).toContain('registering');
   on().onFitFailed();
-  // The labels' meshed cortex opens, then its lobules; nothing is registered.
+  // The labels' meshed cortex opens, then its lobules; nothing is registered, so no step says so.
+  expect(work().stages).toEqual(['reading', 'segmenting', 'fitting', 'building', 'lobules']);
   on().onProgress({ stage: 'building', fraction: null });
   on().onOpen(built(['desikan']));
   on().onProgress({ stage: 'lobules', fraction: null });
