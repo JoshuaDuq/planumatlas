@@ -43,7 +43,7 @@ export function createLanguageNetworkExplorer({
       if (!open) return;
       if (!title) throw new Error('The language network is not mounted.');
       scrollToTop(title);
-      title.focus({ preventScroll: true });
+      title.focus();
     },
 
     attachTitle(element: HTMLElement) {

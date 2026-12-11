@@ -8,10 +8,13 @@
 -->
 <script lang="ts">
   import { onDestroy, tick, type Snippet } from 'svelte';
+  import { MediaQuery } from 'svelte/reactivity';
   import { t } from '../../lib/core/i18n/index.ts';
   import type { ThemeChoice } from '../../lib/state/theme.svelte.ts';
+  import { PHONE_QUERY } from '../../lib/types/index.ts';
   import type { Language } from '../../lib/types/index.ts';
   import { createCopier } from '../../lib/ui/clipboard.svelte.ts';
+  import { FOCUS_TARGETS, registerFocusTarget } from '../../lib/ui/focus.ts';
   import IconButton, { iconGraphic } from '../../lib/ui/IconButton.svelte';
   import { OWN_KEYS_ATTRIBUTE } from '../../lib/core/keyboard.ts';
   import { SOURCE_HREF } from '../../lib/core/methods.ts';
@@ -93,6 +96,7 @@
   export function settingsButton(): HTMLElement | null {
     return menu.button();
   }
+  $effect(() => registerFocusTarget(FOCUS_TARGETS.settings, settingsButton));
 
   // Asked once, as legacy does (header.js:192).
   const fullscreenAvailable = document.fullscreenEnabled;
@@ -103,6 +107,22 @@
   const SCALES = [2, 3] as const;
   let saveOpen = $state(false);
   let shareOpen = $state(false);
+  let contactOpen = $state(false);
+  const phone = new MediaQuery(PHONE_QUERY);
+
+  // Share and Contact move into Settings on phones. Keep the reader at that control on resize.
+  $effect(() => {
+    if ((!shareOpen && !contactOpen) || !phone.current) return;
+    shareOpen = false;
+    contactOpen = false;
+    const active = document.activeElement;
+    if (
+      active === document.body ||
+      active?.closest('.popover-host:has(.copy-link-button, .contact-button)')
+    ) {
+      settingsButton()?.focus({ preventScroll: true });
+    }
+  });
 
   const viewport = $derived(t(lang, 'viewport'));
   const header = $derived(t(lang, 'header'));
@@ -297,7 +317,7 @@
         {@render iconGraphic('star')}{#if stars !== null}{stars.toLocaleString(lang)}{/if}
       </span>
     </a>
-    <ContactMenu {lang} />
+    <ContactMenu {lang} bind:open={contactOpen} />
     <SettingsMenu
       bind:this={menu}
       disabled={settingsDisabled}
@@ -360,12 +380,24 @@
     /* One compact instrument bar; task navigation belongs to the panel below. */
     #masthead {
       --masthead-gap: var(--panel-inset);
+      /* Align with the rail while there is room. At large text sizes the chooser can use
+         the space beside the wordmark, leaving room for the six actions at the end. */
+      --masthead-rail-width: clamp(
+        6.5rem,
+        100vw - 6 * var(--control-height) - 10rem,
+        var(--rail-width)
+      );
       /* The last icon's glyph, not its ground, ends on the stage gutter, over the stage's own right-hand chrome. */
-      --masthead-end: calc(var(--stage-gutter) - (var(--control-height) - 16px) / 2);
+      --masthead-end: max(
+        var(--space-1),
+        calc(var(--stage-gutter) - (var(--control-height) - max(16px, 1rem)) / 2)
+      );
       position: relative;
       grid-column: 1 / -1;
       display: grid;
-      grid-template-columns: calc(var(--rail-width) - 2 * var(--panel-inset)) minmax(0, 1fr) auto;
+      grid-template-columns:
+        calc(var(--masthead-rail-width) - 2 * var(--panel-inset)) minmax(0, 1fr)
+        auto;
       grid-template-rows: minmax(0, 1fr);
       align-items: center;
       column-gap: var(--masthead-gap);
@@ -374,6 +406,10 @@
       border-bottom: 1px solid var(--border-subtle);
       background: var(--surface-base);
       z-index: 40;
+    }
+    /* An open header panel can extend over the footer when the reader enlarges the text. */
+    #masthead:has(:global([aria-expanded='true'])) {
+      z-index: 41;
     }
     .identity {
       grid-column: 1;
@@ -484,7 +520,7 @@
       display: flex;
       flex-direction: column;
       width: max-content;
-      min-width: 12rem;
+      min-width: min(12rem, 100vw - var(--space-6));
     }
     .menu-item {
       display: flex;
@@ -499,7 +535,8 @@
       font: inherit;
       font-size: var(--text-ui);
       text-align: left;
-      white-space: nowrap;
+      white-space: normal;
+      overflow-wrap: anywhere;
       cursor: pointer;
     }
     .menu-item:not(:last-child) {

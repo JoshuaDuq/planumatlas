@@ -44,6 +44,14 @@ function programCopy(material: Material): Material {
   return copy;
 }
 
+/** A copy of `mesh`'s material, see-through or not, drawn as it would be: a see-through cortex in one pass (`drawDepthFirst`). */
+function seeThroughCopy(mesh: Mesh<BufferGeometry, Material>, transparent: boolean): Material {
+  const copy = programCopy(mesh.material);
+  copy.transparent = transparent;
+  copy.forceSinglePass = transparent && Boolean(mesh.userData['cortical']);
+  return copy;
+}
+
 /**
  * The materials every surface of the model draws with, the uniforms and palettes they share, and
  * the programs they compile ahead of the frame that first shows them.
@@ -238,9 +246,7 @@ export class SurfaceMaterials {
     });
     return this.programKinds(layers, whiteMatter).flatMap((kind) => {
       const { geometry, material } = kind;
-      const seeThrough = programCopy(material);
-      seeThrough.transparent = true;
-      const samples = [new Mesh(geometry, seeThrough)];
+      const samples = [new Mesh(geometry, seeThroughCopy(kind, true))];
       if (!this.mri) {
         const scanned = programCopy(material);
         addMriSurfaceAppearance(scanned, scan, this.sampleOf(kind, whiteMatter));
@@ -256,12 +262,11 @@ export class SurfaceMaterials {
    */
   cutProgramSamples(layers: Iterable<Layer>, whiteMatter: WhiteMatterSurfaces | null): Mesh[] {
     const planes = [new Plane()];
-    return this.programKinds(layers, whiteMatter).flatMap(({ geometry, material }) =>
+    return this.programKinds(layers, whiteMatter).flatMap((kind) =>
       [false, true].map((transparent) => {
-        const clipped = programCopy(material);
+        const clipped = seeThroughCopy(kind, transparent);
         clipped.clippingPlanes = planes;
-        clipped.transparent = transparent;
-        return new Mesh(geometry, clipped);
+        return new Mesh(kind.geometry, clipped);
       }),
     );
   }

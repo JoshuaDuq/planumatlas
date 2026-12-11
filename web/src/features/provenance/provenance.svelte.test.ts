@@ -116,12 +116,15 @@ describe('Provenance dialog', () => {
     await opener().click();
     await expect.poll(() => dialog().open).toBe(true);
     expect(dialog().hasAttribute('data-instant')).toBe(false);
+    dialog().scrollTop = 500;
+    expect(dialog().scrollTop).toBeGreaterThan(0);
     await closing(() => userEvent.keyboard('{Escape}'));
     expect(dialog().open).toBe(false);
 
     await openFromKeyboard();
     expect(dialog().hasAttribute('data-instant')).toBe(true);
     expect(document.activeElement).toBe(title());
+    expect(dialog().scrollTop).toBe(0);
     await expect.element(page.getByRole('dialog', { name: 'Provenance' })).toBeVisible();
     await expect.element(page.getByRole('heading', { name: 'Provenance', level: 2 })).toBeVisible();
   });

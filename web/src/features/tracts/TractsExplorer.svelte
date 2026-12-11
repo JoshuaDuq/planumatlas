@@ -41,6 +41,7 @@
   import StatusLine from '../../lib/ui/StatusLine.svelte';
   import { announce, createDebouncedAnnouncer } from '../../lib/ui/announcer.svelte.ts';
   import { downloadText } from '../../lib/ui/download.ts';
+  import { listNav } from '../../lib/ui/list-nav.ts';
   import TractMetrics from './TractMetrics.svelte';
   import TractRow from './TractRow.svelte';
 
@@ -114,8 +115,18 @@
   let searchInput = $state<HTMLInputElement>();
   let retryButton = $state<HTMLButtonElement>();
   let listBody: HTMLDivElement;
+  $effect(() => {
+    if (!searchInput || !listBody) return;
+    const control = onOpenTract ? '.drill' : '.part:first-child input';
+    return listNav(listBody, {
+      field: searchInput,
+      rows: `.bundle:not([hidden]) ${control}:enabled, .search-bridge:enabled`,
+    }).destroy;
+  });
   let revealQuery = false;
+  let browseTop = 0;
   let query = $state('');
+  export const searchQuery = () => query.trim();
   let busy = $state(false);
   let failure = $state<{ error: unknown } | null>(null);
   let failedLoad = $state<(() => Promise<unknown>) | null>(null);
@@ -269,10 +280,7 @@
     if (!retryButton || (focus !== opener && focus !== retryButton && focus !== document.body))
       return;
     retryButton.focus({ preventScroll: true });
-    listBody.scrollTop = Math.max(
-      0,
-      retryButton.offsetTop + retryButton.offsetHeight - listBody.clientHeight,
-    );
+    retryButton.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 
   async function loadSide(id: string, opener: HTMLInputElement) {
@@ -379,11 +387,9 @@
   }
 
   function clearSearch() {
-    revealQuery = false;
-    query = '';
     results.reset();
+    search('');
     searchInput?.focus();
-    say();
   }
 
   function restore() {
@@ -413,10 +419,14 @@
     announce(text.exported);
   }
 
-  /** The field stays pinned while the list scrolls. Bring the first match back into its own scrollport. */
+  /** Show the first match, or restore the unfiltered list to the reader's place. */
   function revealResult() {
     if (!revealQuery || !listBody?.checkVisibility()) return;
     revealQuery = false;
+    if (!query.trim()) {
+      listBody.scrollTop = browseTop;
+      return;
+    }
     const first = listBody.querySelector(
       '.group:not([hidden]) .bundle:not([hidden]), .empty-title',
     );
@@ -431,8 +441,9 @@
 
   /** Filters by words from this field or another tab. A hidden list reveals the result when it opens. */
   export function search(words: string) {
+    if (!query.trim()) browseTop = listBody?.scrollTop ?? 0;
     query = words;
-    revealQuery = Boolean(words.trim());
+    revealQuery = true;
     say();
     void tick().then(revealResult);
   }
@@ -476,7 +487,7 @@
         value={query}
         oninput={(event) => search(event.currentTarget.value)}
         onkeydown={(event) => {
-          if (event.key === 'Escape' && query !== '') {
+          if (!event.isComposing && event.key === 'Escape' && query !== '') {
             event.preventDefault();
             clearSearch();
           }
@@ -735,6 +746,19 @@
       /* A focused key scrolls clear of the docked command (WCAG 2.4.11). */
       scroll-padding-block-end: calc(var(--control-height) + var(--space-6));
       padding-bottom: var(--space-6);
+    }
+
+    /* In a short panel the search and MRI button leave too little room for a tract row. */
+    @container tract-list (max-height: 15rem) {
+      .tracts {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
+      }
+      .body {
+        flex: none;
+        overflow: visible;
+      }
     }
 
     .status,

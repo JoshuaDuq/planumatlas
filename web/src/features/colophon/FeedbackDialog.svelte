@@ -7,7 +7,7 @@
   import { t } from '../../lib/core/i18n/index.ts';
   import type { Language } from '../../lib/types/index.ts';
   import Dialog from '../../lib/ui/Dialog.svelte';
-  import FeedbackForm, { FeedbackDraft } from './FeedbackForm.svelte';
+  import FeedbackForm, { getFeedbackDraft } from './FeedbackForm.svelte';
 
   interface Props {
     open?: boolean;
@@ -24,7 +24,7 @@
     fallbackFocus,
   }: Props = $props();
 
-  const draft = new FeedbackDraft();
+  const draft = getFeedbackDraft();
   const copy = $derived(t(lang, 'footer'));
 
   $effect(() => {

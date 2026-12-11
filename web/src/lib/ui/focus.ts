@@ -4,6 +4,7 @@
  * registers how to find its element; anyone else asks for it by name.
  */
 export const FOCUS_TARGETS = {
+  settings: 'settings',
   dissectionUndo: 'dissection-undo',
   regionTitle: 'region-title',
   treeStop: 'tree-stop',

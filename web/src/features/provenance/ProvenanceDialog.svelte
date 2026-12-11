@@ -96,6 +96,10 @@
   let library = $state.raw<ReferenceLibrary | null>(null);
   let loading = $state<'idle' | 'loading' | 'failed'>('idle');
   let referencesHeading: HTMLElement;
+  function showReferences() {
+    referencesHeading.focus({ preventScroll: true });
+    referencesHeading.scrollIntoView({ block: 'start' });
+  }
   function retry(event: MouseEvent) {
     if (document.activeElement === event.currentTarget) referencesHeading.focus();
     load();
@@ -150,8 +154,8 @@
   onDestroy(copier.dispose);
   const copyLabels = $derived({
     idle: copy.copyReferences,
-    copied: copy.referencesCopied,
-    failed: copy.referencesCopyFailed,
+    copied: t(lang, 'inspector').copyValue.copied,
+    failed: t(lang, 'inspector').copyValue.failed,
   });
   function save(text: string, extension: 'bib' | 'ris', type: string, said: string) {
     downloadText(text, `planum-references.${extension}`, type);
@@ -234,6 +238,9 @@
       {copy.provenance}
     </h2>
   {/snippet}
+  <button type="button" class="references-jump" onclick={showReferences}>
+    {copy.references} <span aria-hidden="true">↓</span>
+  </button>
   {@render facts(rows, english)}
   <section class="provenance-references" aria-labelledby="{uid}-references">
     <h3
@@ -252,7 +259,6 @@
           : copy.referencesLoading}
     </p>
     {#if listed}
-      {@render facts(references, referencesEnglish)}
       <div class="provenance-actions">
         <button
           type="button"
@@ -288,6 +294,7 @@
           {copy.downloadRis}
         </button>
       </div>
+      {@render facts(references, referencesEnglish)}
     {:else if loading === 'failed'}
       <div class="provenance-actions">
         <button type="button" onclick={retry}>{copy.referencesRetry}</button>
@@ -309,10 +316,30 @@
     .provenance-title {
       margin: 0;
     }
+    .references-jump {
+      min-height: var(--control-height);
+      margin-top: var(--space-2);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--accent);
+      font: inherit;
+      font-size: var(--text-ui);
+      text-align: start;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+    @media (min-width: 801px) and (min-height: 481px),
+      (min-width: 801px) and (orientation: portrait) {
+      :global(.dialog):has(.provenance-title) {
+        width: min(35rem, calc(100vw - var(--space-8)));
+      }
+    }
     /* dialogs.css:112-133 */
     .provenance-facts {
       display: grid;
-      grid-template-columns: 148px minmax(0, 1fr);
+      grid-template-columns: min(9.25rem, 32%) minmax(0, 1fr);
       margin: 0;
       font-size: var(--text-ui);
       line-height: var(--lh-ui);
@@ -372,6 +399,7 @@
     }
     .provenance-subtitle {
       margin: 0 0 var(--space-1);
+      scroll-margin-block-start: var(--space-3);
       font-size: var(--text-ui);
       font-weight: 600;
       line-height: var(--lh-ui);

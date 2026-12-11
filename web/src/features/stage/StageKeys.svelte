@@ -411,7 +411,8 @@
       gap: var(--space-2);
       max-width: calc(100% - var(--vis-left) - var(--vis-right) - 2 * var(--stage-gutter));
       max-height: calc(
-        100% - var(--vis-top) - var(--vis-bottom) - 3 * var(--stage-gutter) - var(--dock-height)
+        100% - var(--vis-top) - var(--vis-bottom) - 3 * var(--stage-gutter) - var(--dock-height) -
+          var(--key-scale-room, 0px)
       );
     }
     /* One flat plate. Bounded in pixels, so a note runs in a few full lines. */
@@ -622,6 +623,14 @@
       .stage-key-head,
       .stage-key-toggle {
         min-height: 44px;
+      }
+      /* Wrapped direction and deficit titles share the scrolling space with their rows. */
+      .stage-key:is([data-name='direction'], [data-map='deficit']) {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+      .stage-key:is([data-name='direction'], [data-map='deficit']) > div {
+        flex-shrink: 0;
       }
       .stage-key:not([data-name='direction']) .stage-key-list {
         grid-template-columns: repeat(2, minmax(0, 1fr));

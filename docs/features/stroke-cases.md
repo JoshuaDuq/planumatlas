@@ -1,19 +1,19 @@
 # Stroke cases
 
-For a selected region, the viewer plots lesion volume against Western Aphasia Battery Aphasia Quotient (WAB-AQ) for every person in the Aphasia Recovery Cohort (ARC) whose lesion covers at least 5% of the region, and draws one or two chosen lesions on the brain. The 228 lesions are the cohort authors' SPM12-normalised maps. They were carried onto Planum's individual brain, a subject of the Connectome Diffusion Microstructure Dataset (CDMD), through a SynthMorph registration of the cohort's mean brain. The cohort is selected for aphasia; no case is a prognosis.
+For a selected region, the viewer plots lesion volume against Western Aphasia Battery Aphasia Quotient (WAB-AQ) for every person in the Aphasia Recovery Cohort (ARC) whose lesion covers at least 5% of the region, and draws one or two chosen lesions on the brain (Fig. 1). The 228 lesions are the cohort authors' SPM12-normalised maps, and together they reach 642 regions. They were carried onto Planum's individual brain, a subject of the Connectome Diffusion Microstructure Dataset (CDMD), through a SynthMorph (Hoffmann et al. 2024, [doi:10.1162/imag_a_00197](https://doi.org/10.1162/imag_a_00197)) registration of the cohort's mean brain. Each person has one score, and for 76 of the 228 it was taken more than 90 days from the scan. The cohort is selected for aphasia; no case is a prognosis.
 
 ```{figure} figures/stroke-cases-1-light.webp
 :alt: Two panels. a, the Stroke cases section for the left subcentral gyrus and sulci, with a scatter of lesion volume on a log axis against WAB-AQ, 94 grey dots and one blue and one pink dot. b, a brain seen from the left at low cortex opacity with one lesion in blue, the other in pink and their overlap in green, the subcentral region outlined in white, above a key of the three colours.
 :name: fig-stroke-cases-1
 
-**Two lesions of equal volume reach one region with opposite language outcomes.** **a**, The **Stroke cases** section of the left subcentral gyrus and sulci (`destrieux:left:4`) for the 90-day test window, in which the strokes of 94 people reach the region. Each dot is one person, by lesion volume (log axis) and WAB-AQ, and the dashed line marks 93.8 (within normal limits). Blue is ARC M2295 (Broca's aphasia, WAB-AQ 15.5, 110.0 cm³, 80% of the region) and pink is ARC M2272 (no aphasia, WAB-AQ 93.9, 112.2 cm³, 26% of the region). They are the first of 30 pairs under **Similar size, different score** (78 points apart). **b**, [The two lesions](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=learning&view=left&region=destrieux:left:4&cases=M2295,M2272) on CDMD `sub_013` in the default oblique view from the left, inside a see-through cortex with the region outlined. The key gives M2295 alone (blue), M2272 alone (pink) and the voxels both share (green). Scale bars apply at the depth of the camera's target.
+**Two lesions of similar volume in one region, with opposite language outcomes.** **a**, The **Stroke cases** section of the left subcentral gyrus and sulci (`destrieux:left:4`) for the 90-day test window, in which the strokes of 94 people reach the region. Each dot is one person, by lesion volume (log axis) and WAB-AQ, and the dashed line marks 93.8 (within normal limits). Blue is ARC M2295 (Broca's aphasia, WAB-AQ 15.5, 110.0 cm³, 80% of the region) and pink is ARC M2272 (no aphasia, WAB-AQ 93.9, 112.2 cm³, 26% of the region). They are the first of 30 pairs under **Similar size, different score** (78 points apart). **b**, [The two lesions](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=learning&view=left&region=destrieux:left:4&cases=M2295,M2272) on CDMD `sub_013` in the default oblique view from the left, inside a see-through cortex with the region outlined. The key gives M2295 alone (blue), M2272 alone (pink) and the voxels both share (green). The lists of pairs and of differences lie below the part of the section shown in **a**. Scale bars are valid at the depth of the camera's target.
 ```
 
 ## Data
 
 | Input | Content | Source, pin and licence |
 | :--- | :--- | :--- |
-| Cohort | ARC ([Gibson et al. 2024](../reference/references.md#group-data-and-templates)): 228 adults with chronic left-hemisphere stroke recruited for aphasia studies | OpenNeuro ds004884 v1.0.2, CC0 |
+| Cohort | ARC ([Gibson et al. 2024](../reference/references.md#group-data-and-templates)), which describes 230 chronic stroke survivors with aphasia; the 228 with a normalised lesion map are used. Their lesions are left-sided (Validation) | OpenNeuro ds004884 v1.0.2, CC0 |
 | Scores | One Western Aphasia Battery–Revised (WAB-R) score per person, with its aphasia type and its day after stroke | `participants.tsv` at dataset commit `0885e59`, SHA-256 pinned |
 | Lesions | 228 binary maps on SPM12's 1 mm grid, drawn on each person's T2-weighted image and normalised by the authors (SPM12 unified segmentation with enantiomorphic healing) | [AphasiaRecoveryCohortDemo](https://github.com/neurolabusc/AphasiaRecoveryCohortDemo) commit `1d24ad4`, BSD-2-Clause, each SHA-256 pinned in `config/stroke-cases-lesions.sha256` |
 | Mean brain | `T1_mean_228.nii.gz`, mean of the 228 healed, brain-extracted T1-weighted images on the same grid; it keeps the stroke side's ex vacuo ventricle | Same repository and commit as the lesions, SHA-256 pinned in `config/stroke-cases.yaml` |
@@ -27,7 +27,7 @@ A lesion file is named `wsub-<id>_ses-<T1 day>x<T2 day>_lesion.nii.gz`, or carri
 
 ### Registration
 
-`scripts/register_stroke_cases.py` (FreeSurfer 8.2) registered the mean brain to `brain.mgz` with `mri_synthmorph register -m joint` (affine and deformable). The mean, not SPM12's template, was registered. It lies in the lesions' space, and it keeps the ex vacuo left ventricle that SPM12's template lacks. Registered directly, the mean reached a left caudate Dice coefficient of 0.85, against 0.66 through SPM12's template. SynthMorph ran on the central processing unit (CPU). Its output is recorded by checksum, not expected to reproduce bit for bit.
+`scripts/register_stroke_cases.py` (FreeSurfer 8.2) registered the mean brain to `brain.mgz` with `mri_synthmorph register -m joint` (affine and deformable). The mean, not SPM12's template, was registered. It lies in the lesions' space, and it keeps the ex vacuo left ventricle that SPM12's template lacks. Registered directly, the mean reached a left caudate Dice coefficient of 0.85, against 0.66 through SPM12's template (the second value is recorded only in `config/stroke-cases.yaml`). SynthMorph ran on the central processing unit (CPU). Its output is recorded by checksum, not expected to reproduce bit for bit.
 
 ### Lesion transfer
 
@@ -39,7 +39,7 @@ A lesion file is named `wsub-<id>_ses-<T1 day>x<T2 day>_lesion.nii.gz`, or carri
 
 ### Regional shares
 
-At build, `stroke_cases.partition` decoded each surface atlas's cut labels onto `aseg`'s grid. For each case and region, it computed the share of the region's cut voxels the lesion covers. A region present on several atlases' cuts must measure the same on each, which is checked before any share is dropped. Several codes of one region are summed. Shares below 1% (`SHARE_FLOOR`) are dropped. A case *reaches* a region at ≥ 5% (`reaches_min`), the threshold the authors' demonstration repository applies. Lesion volume is the authors' own, $n_\text{voxels} \times 1\ \text{mm}^3$ on SPM12's grid, because the carried volume is smaller (median ratio of carried to authors' volume 0.66 over the 228 cases).
+At build, `stroke_cases.partition` decoded each surface atlas's cut labels onto `aseg`'s grid. For each case and region, it computed the share of the region's cut voxels the lesion covers. A region present on several atlases' cuts must measure the same on each, which is checked before any share is dropped. Several codes of one region are summed. Shares below 1% (`SHARE_FLOOR`) are dropped. A case *reaches* a region at ≥ 5% (`reaches_min`), the threshold the authors' demonstration repository applies. Lesion volume is the authors' own, $n_\text{voxels} \times 1\ \text{mm}^3$ on SPM12's grid, because the carried volume is smaller (median ratio of carried to authors' volume 0.66 over the 228 cases, as measured at the build and stored in no published file).
 
 ### Selection rules
 
@@ -49,7 +49,7 @@ A pair is two cases with a volume ratio ≤ 1.25 and a WAB-AQ difference ≥ 25.
 
 An exception is a case with a share ≥ 0.40 of the region and a WAB-AQ ≥ 76. At most 3 are shown, highest WAB-AQ first.
 
-The severity bands (Kertesz 2007) start at WAB-AQ 0 for very severe, 26 for severe, 51 for moderate, 76 for mild and 93.8 for within normal limits.
+The severity bands start at WAB-AQ 0 for very severe, 26 for severe, 51 for moderate, 76 for mild and 93.8 for within normal limits. They are set in `config/stroke-cases.yaml`, which attributes them to the manual of the Western Aphasia Battery–Revised (Kertesz 2007); the attribution was not checked against the manual, and the cohort's own paper (Gibson et al. 2024) defines the quotient without bands.
 
 The differences between two cases are listed in at most 6 rows. The selected region comes first, then the regions of the same atlas or `aseg` that either lesion reaches, by absolute share difference.
 
@@ -75,7 +75,7 @@ One lesion is drawn in the overlay ink colour. Two are drawn as first-only, seco
 | `stroke_cases.validate` | Shares and masks rebuilt from stored lesions equal the published files; acceptance re-applied | Passes; 228 cases reach 642 regions |
 | `tests/test_stroke_cases.py` | Definition, lesion files, shares, reader, acceptance and placement behave as specified | Passes |
 
-The first six rows are the `acceptance` limits of `config/stroke-cases.yaml`, as measured on CDMD. Subcortical Dice (left / right) is thalamus 0.862 / 0.877, caudate 0.850 / 0.854, putamen 0.880 / 0.911, pallidum 0.739 / 0.880, hippocampus 0.845 / 0.862, amygdala 0.861 / 0.900 and lateral ventricle 0.873 / 0.897.
+The first six rows are the `acceptance` limits of `config/stroke-cases.yaml`, as measured on CDMD and stored in `data/cdmd/stroke-registration.json`; the manifest's `stroke_cases.registration` repeats the registration scores. Subcortical Dice (left / right) is thalamus 0.862 / 0.877, caudate 0.850 / 0.854, putamen 0.880 / 0.911, pallidum 0.739 / 0.880, hippocampus 0.845 / 0.862, amygdala 0.861 / 0.900 and lateral ventricle 0.873 / 0.897.
 
 `tests/test_stroke_cases.py` covers the definition and lesion list, malformed definitions, T2 dating, an unrecorded type, Fortran-order runs, shares and floor, cross-cut consistency, the reader on another grid, acceptance and placement.
 
@@ -83,7 +83,7 @@ The front end has three test files. `web/src/lib/core/catalog/stroke-cases.test.
 
 ## Limitations
 
-The cohort is selected: adults with chronic left-hemisphere stroke, recruited for aphasia studies. Lesions without aphasia are under-sampled.
+The cohort is selected: adults with chronic left-hemisphere stroke, recruited for aphasia studies. Lesions without aphasia are under-sampled: 31 of the 228 people have no aphasia recorded at testing.
 
 Each person has one WAB-R score. The scan–test gap exceeds 90 days for 76 of 228 people (152 in the default window) and 365 days for 55. It reaches 5,528 days (15.1 years), and 47 people were tested before their scan.
 

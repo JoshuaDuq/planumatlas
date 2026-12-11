@@ -71,14 +71,15 @@ nextbrain:
     name_fr: Substance noire
     system: Basal ganglia
     system_fr: Ganglions de la base
-    labels: [310, 352]
+    labels: [9001]
     notes:
       en: >-
-        Combines the pars compacta and pars reticulata. Their separate labels are available
-        among the constituents in NextBrain.
+        Shows the pars compacta and pars reticulata as one structure. NextBrain’s simplified
+        atlas places its pars compacta about 2 mm too ventral, on the pars reticulata.
       fr: >-
-        Réunit la pars compacta et la pars reticulata. Leurs étiquettes distinctes figurent
-        parmi les constituants dans NextBrain.
+        Représente la pars compacta et la pars reticulata comme une seule structure. L’atlas
+        simplifié de NextBrain place sa pars compacta environ 2 mm trop en position ventrale,
+        sur la pars reticulata.
   - id: claustrum
     color: [135, 166, 104]
     name: Claustrum

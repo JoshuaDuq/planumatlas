@@ -462,6 +462,7 @@ describe('paint rows', () => {
     const absent = swatch('Wernicke');
     const style = getComputedStyle(absent);
     expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+    expect(style.backgroundImage).toContain('repeating-linear-gradient');
     expect(style.boxShadow).toContain('inset');
     expect(getComputedStyle(swatch('Broca')).boxShadow).toBe('none');
     // Its name starts with the visible label (2.5.3) and ends with why it is faint (1.4.1).

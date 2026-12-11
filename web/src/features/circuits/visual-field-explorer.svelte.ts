@@ -107,16 +107,16 @@ export function createVisualFieldExplorer(deps: VisualFieldExplorerDeps) {
      * have been scrolled by another tab's profile, and the list's handoff would leave focus on Back.
      */
     async openMap() {
-      store.forgetReading();
       // The panel's code first, so its title is there to take focus once the map opens.
       await loadVisualFieldPanel();
+      store.forgetReading();
       await excursions.openMap(dot);
       await tick();
       // A newer scene command overtook the opening: no map, nothing to focus.
       if (!open) return;
       if (!title) throw new Error('The visual field map is not mounted.');
       scrollToTop(title);
-      title.focus({ preventScroll: true });
+      title.focus();
     },
 
     attachTitle(element: HTMLElement) {

@@ -5,14 +5,16 @@ import gzip
 import nibabel as nib
 import numpy as np
 import pytest
+from scipy.ndimage import map_coordinates
 
 from brain_model.labels.volumes import (
+    display_window,
     encode_volume,
     export_volumes,
     load_on_grid,
     validate_same_grid,
 )
-from brain_model.sources import read_config
+from brain_model.sources import ROOT, read_config
 from tests.support import read_published
 
 
@@ -180,13 +182,43 @@ def test_published_window_does_not_clip_the_measured_signal(anatomy, published):
     assert (displayed_signal(config) >= high).mean() < 0.005
 
 
+def tissue_signal(config, labels):
+    """orig.mgz over the voxels with these aseg labels, and the mean of the scan recon-all read there."""
+    orig = nib.load(config["source_directory"] / "mri/orig.mgz")
+    scan = nib.load(ROOT / config["anatomy"]["reconstruction"]["input"])
+    aseg = np.asarray(nib.load(config["source_directory"] / "mri/aseg.mgz").dataobj)
+    voxels = np.argwhere(np.isin(aseg, labels))
+    in_scan = nib.affines.apply_affine(np.linalg.inv(scan.affine) @ orig.affine, voxels)
+    signal = map_coordinates(np.asarray(scan.dataobj, dtype=np.float64), in_scan.T, order=1)
+    return np.asarray(orig.dataobj)[tuple(voxels.T)], signal.mean()
+
+
 @pytest.mark.parametrize("anatomy", ["cdmd", "mni152"])
-def test_published_window_maps_signal_to_grey_proportionally(anatomy, published):
-    # Floor at zero, so a tissue twice as bright on T1 is twice as bright on
-    # screen. A raised floor would add an offset and break that on every
-    # surface and cut face at once.
-    display = published(anatomy)[1]["display"]
-    assert display["window_center"] - display["window_width"] / 2 == 0
+def test_published_window_maps_scan_signal_to_grey_proportionally(anatomy, published):
+    # A tissue twice as bright in the scan is twice as bright on screen. orig.mgz
+    # rescaled the scan from its minimum, so orig's 0 is not the scan's zero.
+    config, records = published(anatomy)
+    display = records["display"]
+    low = display["window_center"] - display["window_width"] / 2
+
+    def grey(values):
+        return np.clip((values - low) / display["window_width"], 0, 1).mean()
+
+    ventricle, ventricle_signal = tissue_signal(config, [4, 43])
+    white, white_signal = tissue_signal(config, [2, 41])
+    assert grey(ventricle) / grey(white) == pytest.approx(
+        ventricle_signal / white_signal, rel=1e-3
+    )
+
+
+def test_window_refuses_an_orig_that_is_not_a_linear_rescale_of_its_scan():
+    signal = np.random.default_rng(0).uniform(-5, 200, (6, 6, 6))
+    curved = np.rint(np.sqrt(signal - signal.min()) * 15).astype(np.uint8)
+    labels = nib.MGHImage(np.ones(signal.shape, np.int32), np.eye(4))
+    with pytest.raises(ValueError, match="linear rescale"):
+        display_window(
+            nib.MGHImage(curved, np.eye(4)), labels, nib.Nifti1Image(signal, np.eye(4))
+        )
 
 
 def test_window_follows_the_subject_rather_than_the_configuration(published):

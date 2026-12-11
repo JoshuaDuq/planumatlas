@@ -112,6 +112,7 @@
     /* Headline, a close meta line, then the definition and its attached caveat (clinical.css:176-196). */
     .clinical-profile-name {
       margin: 0;
+      scroll-margin-block: var(--space-1);
       font-size: var(--text-headline);
       font-weight: 600;
       letter-spacing: -0.02em;

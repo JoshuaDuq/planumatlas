@@ -9,6 +9,7 @@ import { relative, resolve, sep } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { gzipSync } from 'node:zlib';
 import { modelLayers } from '../../web/build/meshopt-glb.ts';
+import { PUBLISHED_TREES } from '../../scripts/published-version.mjs';
 
 const dist = resolve('web/dist');
 const published = resolve('public');
@@ -112,7 +113,7 @@ const walk = (directory) =>
       (entry) =>
         `${directory}/${relative(resolve(published, directory), resolve(entry.parentPath, entry.name)).split(sep).join('/')}`,
     );
-assert.deepEqual(Object.keys(map.files).sort(), [...walk('models'), ...walk('diffusion')].sort());
+assert.deepEqual(Object.keys(map.files).sort(), PUBLISHED_TREES.flatMap(walk).sort());
 // BUILD-14: each version is that of the bytes the site serves: a model layer's meshopt-compressed
 // GLB, which a reader without the decoder must refuse, and every other file as published.
 const layers = new Set(modelLayers(published));

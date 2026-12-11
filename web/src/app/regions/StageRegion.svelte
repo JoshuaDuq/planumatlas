@@ -61,6 +61,13 @@
   const app = hasContext(APP) ? getApp() : null;
   const world = $derived(app?.world ?? null);
 
+  // Once NextBrain is shown, from the tip or the masthead's list, the tip has done its work for good.
+  $effect(() => {
+    if (app?.detailTipOffered && world?.view.current.detail === 'nextbrain') {
+      untrack(() => app.dismissDetailTip());
+    }
+  });
+
   // The list and each tract profile can ask for a scan. Leaving its panel retires that request.
   const tractPanel = $derived(
     world?.view.current.explorer === 'diffusion'
@@ -469,6 +476,22 @@
         ? () => app.ports.startGuide(true)
         : undefined}
       onDeclineGuide={() => app.dismissGuideOffer()}
+      onDetailTip={current.status === 'ready' &&
+      app.detailTipOffered &&
+      // One prompt at a time: the tip waits for the drag hint to retire and the invitation to go.
+      app.stage.hintRetired &&
+      !app.guideOffered &&
+      !app.touring &&
+      !tractReference &&
+      current.detail !== 'nextbrain' &&
+      model.manifest.detail_levels.some(({ id }) => id === 'nextbrain')
+        ? () => {
+            // A failed download keeps its own notice and Retry; the tip is not offered again.
+            app.dismissDetailTip();
+            void world.anatomy.chooseLayer(() => world.commands.chooseDetail('nextbrain'));
+          }
+        : undefined}
+      onDeclineDetailTip={() => app.dismissDetailTip()}
     />
     <!-- A folder's coordinate spaces are whole once it is measured (world.ts `measured`). -->
     {@const measuring = world.userScan.measuring && model.manifest.anatomy.id === SCAN_ANATOMY}
@@ -879,7 +902,7 @@
       top: calc(var(--vis-top) + var(--exit-top) + var(--control-height) + var(--space-2));
       max-height: calc(
         100% - var(--vis-top) - var(--vis-bottom) - 2 * var(--stage-gutter) - var(--dock-height) -
-          var(--exit-top) - var(--control-height) - var(--space-2)
+          var(--exit-top) - var(--control-height) - var(--space-2) - var(--key-scale-room, 0px)
       );
     }
     /* A raised phone sheet leaves the picture a strip: the tools and markings would collide in it (stage.css:720-721). */

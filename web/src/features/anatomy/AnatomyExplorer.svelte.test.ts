@@ -498,9 +498,11 @@ describe('layout and accessibility', () => {
 
   test('the field stays pinned above a long result list that scrolls', async () => {
     mount({ crowd: 60 });
+    const fieldTop = input().getBoundingClientRect().top;
     await search('v1');
     await expect.poll(() => options().length).toBe(50);
     const scroller = document.querySelector<HTMLElement>('.explorer')!;
+    expect(input().getBoundingClientRect().top).toBe(fieldTop);
     expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
     scroller.scrollTop = 400;
     const box = document.querySelector('.search-box')!.getBoundingClientRect();

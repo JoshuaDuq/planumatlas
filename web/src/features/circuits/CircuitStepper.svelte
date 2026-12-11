@@ -102,7 +102,6 @@
     .progress {
       grid-column: 2;
       margin: 0;
-      padding: 0 var(--space-1);
       color: var(--text-secondary);
       font-size: var(--text-caption);
       line-height: var(--lh-caption);

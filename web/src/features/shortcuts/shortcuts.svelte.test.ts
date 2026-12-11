@@ -153,11 +153,14 @@ describe('keyboard, focus and instant', () => {
     await opener().click();
     await expect.poll(() => dialog().open).toBe(true);
     expect(dialog().hasAttribute('data-instant')).toBe(false);
+    dialog().scrollTop = dialog().scrollHeight;
+    expect(dialog().scrollTop).toBeGreaterThan(0);
     await closing(() => userEvent.keyboard('{Escape}'));
 
     await openFromKeyboard();
     expect(dialog().hasAttribute('data-instant')).toBe(true);
     expect(document.activeElement).toBe(title());
+    expect(dialog().scrollTop).toBe(0);
   });
 
   test('Escape closes instantly and returns focus to the opener', async () => {
@@ -288,6 +291,9 @@ describe('size, reflow and media', () => {
     dialog().scrollTop = dialog().scrollHeight;
     const header = dialog().querySelector('.dialog-header')!.getBoundingClientRect();
     expect(header.top).toBeGreaterThanOrEqual(0);
+    await expect
+      .poll(() => parseFloat(getComputedStyle(dialog()).scrollPaddingBlockStart))
+      .toBe(Math.round(header.height));
     const close = dialog().querySelector('.dialog-close')!.getBoundingClientRect();
     expect(close.top).toBeGreaterThanOrEqual(header.top);
     expect(close.bottom).toBeLessThanOrEqual(header.bottom);

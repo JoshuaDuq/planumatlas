@@ -241,6 +241,7 @@ export function writeFeatherPalette(
  * Mix the parcels across each border into this material's colour. Chained like
  * the MRI appearance, so it composes with whatever the material already draws.
  * The vertex stage looks the colours up, because a slot cannot be interpolated.
+ * They are read at the centroid, as the network colours are (materials.ts).
  */
 export function addBorderFeather(material: Material, palette: DataTexture): void {
   const compile = material.onBeforeCompile;
@@ -254,7 +255,7 @@ export function addBorderFeather(material: Material, palette: DataTexture): void
     shader.uniforms.featherPalette = uniform;
     shader.vertexShader = `attribute vec4 _feather;
 uniform highp sampler2D featherPalette;
-varying vec4 vFeather;
+centroid varying vec4 vFeather;
 ${shader.vertexShader}`.replace(
       '#include <begin_vertex>',
       `#include <begin_vertex>
@@ -264,7 +265,7 @@ float weightA = _feather.y * featherA.a;
 float weightB = _feather.w * featherB.a;
 vFeather = vec4(featherA.rgb * weightA + featherB.rgb * weightB, weightA + weightB);`,
     );
-    shader.fragmentShader = `varying vec4 vFeather;
+    shader.fragmentShader = `centroid varying vec4 vFeather;
 ${shader.fragmentShader}`.replace(
       '#include <color_fragment>',
       `#include <color_fragment>

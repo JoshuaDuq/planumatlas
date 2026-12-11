@@ -105,6 +105,30 @@ test('BODY-06 in French the areas take a no-break space and the decimal comma', 
   await expect.element(page.getByText(/d de Cohen ≥ 0,5/)).toBeVisible();
 });
 
+test('both hemisphere measurements fit beneath the row header at enlarged phone text sizes', async () => {
+  mount('fr');
+  const panel = document.querySelector<HTMLElement>('.body-map')!;
+  panel.style.width = '320px';
+  const root = document.documentElement;
+  const fontSize = root.style.fontSize;
+  root.style.fontSize = '200%';
+  try {
+    const table = page.getByRole('table', { name: 'Aire sur la bande' });
+    const part = table.getByRole('rowheader', { name: 'Pied' }).element();
+    const [left, right] = table.getByRole('cell').elements();
+    expect(left!.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      part.getBoundingClientRect().bottom,
+    );
+    expect(right!.getBoundingClientRect().top).toBe(left!.getBoundingClientRect().top);
+    expect(right!.getBoundingClientRect().right).toBeLessThanOrEqual(
+      panel.getBoundingClientRect().right,
+    );
+    expect(table.getByRole('columnheader').elements()).toHaveLength(3);
+  } finally {
+    root.style.fontSize = fontSize;
+  }
+});
+
 test('BODY-06 the sources open in a new tab, the HCP data first', () => {
   mount();
   const copy = panelEn;

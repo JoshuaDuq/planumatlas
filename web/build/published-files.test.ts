@@ -233,11 +233,29 @@ describe('the dev server watcher', () => {
     }
   });
 
+  it('BUILD-15 leaves the donor sections to that chunk too', () => {
+    const path = 'histology/nextbrain-donors/385.webp';
+    mkdirSync(resolve(fixture, 'histology/nextbrain-donors'), { recursive: true });
+    writeFileSync(resolve(fixture, path), 'plate');
+    try {
+      const { plugin, server } = startServer();
+      server.watcher.emit('all', 'add', resolve(publicDirectory, path));
+      const elsewhere = JSON.parse(
+        (hook(plugin, 'load')(elsewhereModule) as string).replace(/^export default |;$/g, ''),
+      ) as Record<string, unknown>;
+      expect(elsewhere).toHaveProperty(path);
+      expect(loadedFiles(plugin)).not.toHaveProperty(path);
+    } finally {
+      rmSync(resolve(fixture, 'histology/nextbrain-donors'), { recursive: true, force: true });
+    }
+  });
+
   it('BUILD-08 watches the published trees, which lie outside the app root', () => {
     const { server } = startServer();
     expect(server.watcher.add).toHaveBeenCalledWith([
       resolve(publicDirectory, 'models'),
       resolve(publicDirectory, 'diffusion'),
+      resolve(publicDirectory, 'histology'),
     ]);
   });
 

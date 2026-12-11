@@ -560,7 +560,6 @@ export async function composeWorld(
         closeDeficit: world.excursions.closeDeficit,
         rescueFocus: () => void rescueFocus(FOCUS_TARGETS.activeTab),
         toggleShortcuts: ports.toggleShortcuts,
-        showList: ports.showList,
         focusSearch: ports.focusSearch,
         walkTree: ports.walkTree,
         chooseView(name, options) {

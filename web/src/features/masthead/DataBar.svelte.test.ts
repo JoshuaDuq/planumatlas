@@ -1129,7 +1129,7 @@ describe('DataBar summary and popover', () => {
       'Subject Individual, Atlas Destrieux, Colour Tissue, Internal anatomy Teaching set. Atlas and display settings',
     );
     expect(toggle.innerText.split(/\s+/).join(' ')).toBe(
-      'Subject Individual Atlas Destrieux Colour Tissue',
+      'Subject Individual Atlas Destrieux Colour Tissue Internal anatomy Teaching set',
     );
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(toggle.getAttribute('aria-controls')).toBe(bar().querySelector('.masthead-data')!.id);
@@ -1173,6 +1173,17 @@ describe('DataBar summary and popover', () => {
           (window.innerWidth - 12),
       ),
     ).toBeLessThan(2);
+  });
+
+  test('reopening a scrolled chooser starts at the Atlas heading', async () => {
+    await phone();
+    await summary().click();
+    const panel = bar().querySelector<HTMLElement>('.masthead-data')!;
+    panel.scrollTop = panel.scrollHeight;
+    expect(panel.scrollTop).toBeGreaterThan(0);
+    await userEvent.keyboard('{Escape}{Enter}');
+    await expect.element(list('Atlas')).toBeVisible();
+    expect(panel.scrollTop).toBe(0);
   });
 
   test('Tab leaves the summary into the lists in order, one stop each, then onward; leaving closes it', async () => {
@@ -1319,7 +1330,7 @@ describe('DataBar summary and popover', () => {
     expect(document.activeElement).toBe(option('Atlas', 'HCP-MMP'));
   });
 
-  test('on a wide window the summary shows the subject, the atlas and the colour; the rest is in its name', async () => {
+  test('on a wide window the summary shows the subject, the atlas, the colour and the internal anatomy', async () => {
     await wide(barProps(), { fields: false });
     const node = bar().querySelector<HTMLElement>('.data-summary')!;
     expect(node.dataset.short).toBeUndefined();
@@ -1332,8 +1343,21 @@ describe('DataBar summary and popover', () => {
       ['subject', true],
       ['atlas', true],
       ['colour', true],
+      ['detail', true],
     ]);
-    expect(el(summary()).getAttribute('aria-label')).toContain('Teaching set');
+  });
+
+  test('short of room, the internal anatomy is the first part to yield', async () => {
+    await wide(barProps(), { fields: false });
+    const node = bar().querySelector<HTMLElement>('.data-summary')!;
+    const detail = node.querySelector<HTMLElement>('[data-part=detail]')!;
+    bar().style.maxWidth = `${el(summary()).getBoundingClientRect().width - detail.offsetWidth / 2}px`;
+    await expect.poll(() => node.dataset.short).toBe('detail');
+    expect(
+      [...node.querySelectorAll<HTMLElement>('.data-summary-part')]
+        .filter((part) => part.checkVisibility())
+        .map((part) => part.dataset.part),
+    ).toEqual(['subject', 'atlas', 'colour']);
   });
 
   test('where the atlas would be cut short, the first arrangement that keeps it whole is drawn', async () => {
@@ -1346,7 +1370,8 @@ describe('DataBar summary and popover', () => {
       const atlas = node().querySelector<HTMLElement>('[data-part=atlas] .data-summary-value')!;
       return atlas.scrollWidth <= atlas.clientWidth;
     };
-    // A phone has room for the atlas and the colour: the subject yields, and is in the popover.
+    // A phone has room for the atlas and the colour: the internal anatomy and the subject yield, and
+    // are in the popover.
     await phone();
     expect(visible()).toEqual(['atlas', 'colour']);
     expect(whole()).toBe(true);
@@ -1355,9 +1380,14 @@ describe('DataBar summary and popover', () => {
     await page.viewport(300, 800);
     await render(Fixture, { bar: barProps() });
     await settle();
-    expect(node().dataset.short).toBe('colour subject');
+    expect(node().dataset.short).toBe('detail colour subject');
     expect(visible()).toEqual(['atlas']);
     expect(whole()).toBe(true);
+    const value = node().querySelector<HTMLElement>('[data-part=atlas] .data-summary-value')!;
+    expect(getComputedStyle(value).textOverflow).toBe('clip');
+    bar().style.maxWidth = '70px';
+    await expect.poll(() => getComputedStyle(value).textOverflow).toBe('ellipsis');
+    expect(whole()).toBe(false);
     expect(el(summary()).getAttribute('aria-label')).toMatch(
       /^Subject Individual, .*Colour Tissue/,
     );
@@ -1380,13 +1410,63 @@ describe('DataBar summary and popover', () => {
     await expect.poll(visible).toEqual(['atlas', 'colour']);
   });
 
-  test('landscape ≤ 480 px tall lays the popover out in two columns', async () => {
+  test('a borrowed atlas keeps its full name when its source tab no longer fits', async () => {
+    await phone(barProps({ atlas: 'destrieux', borrowed: { own: 'hcp-mmp', by: 'deficits' } }));
+    const value = bar().querySelector<HTMLElement>('[data-part=atlas] .data-summary-value')!;
+    bar().style.maxWidth = '120px';
+    await expect.poll(() => value.innerText).toBe('Destrieux');
+    expect(value.scrollWidth).toBeLessThanOrEqual(value.clientWidth);
+    expect(el(summary()).getAttribute('aria-label')).toContain('Destrieux · via Deficits');
+    bar().style.maxWidth = '';
+    await expect.poll(() => value.innerText).toBe('Destrieux · via Deficits');
+  });
+
+  test('the summary is fitted again for new words or another language, not for the same ones given again', async () => {
+    await page.viewport(300, 800);
+    const view = await render(Fixture, { bar: barProps() });
+    await settle();
+    const node = bar().querySelector<HTMLElement>('.data-summary')!;
+    expect(node.dataset.short).toBe('detail colour subject');
+    // The fit the size observer asks for as the bar first takes its place has run.
+    await settle();
+    // Each fit writes the arrangements it tries on the summary.
+    let fits = 0;
+    const observer = new MutationObserver((records) => (fits += records.length));
+    observer.observe(node, { attributes: true, attributeFilter: ['data-short'] });
+    try {
+      await view.rerender({ bar: barProps() });
+      await settle();
+      expect(fits).toBe(0);
+      await view.rerender({ bar: barProps({ atlas: 'hcp-mmp' }) });
+      await settle();
+      expect(fits).toBeGreaterThan(0);
+      fits = 0;
+      await view.rerender({ bar: barProps({ atlas: 'hcp-mmp', lang: 'fr' }) });
+      await settle();
+      expect(fits).toBeGreaterThan(0);
+    } finally {
+      observer.disconnect();
+    }
+    expect(node.dataset.short).toBe('detail colour subject');
+  });
+
+  test('landscape places Atlas and Colour side by side only while both columns fit', async () => {
     await page.viewport(844, 390);
     await render(Fixture, { bar: barProps() });
     await settle();
     await summary().click();
-    const columns = getComputedStyle(bar().querySelector('.masthead-data')!).gridTemplateColumns;
-    expect(columns.split(' ')).toHaveLength(2);
+    const atlas = bar().querySelector<HTMLElement>('[data-field=atlas]')!;
+    const colour = bar().querySelector<HTMLElement>('[data-field=colour]')!;
+    expect(colour.offsetTop).toBe(atlas.offsetTop);
+    expect(colour.offsetLeft).toBeGreaterThan(atlas.offsetLeft);
+    try {
+      await page.viewport(480, 320);
+      document.documentElement.style.fontSize = '200%';
+      await expect.poll(() => colour.offsetTop >= atlas.offsetTop + atlas.offsetHeight).toBe(true);
+      expect(colour.offsetLeft).toBe(atlas.offsetLeft);
+    } finally {
+      document.documentElement.style.fontSize = '';
+    }
   });
 
   test('the lists fit at 320 px with spaced, enlarged text (WCAG 1.4.10, 1.4.12)', async () => {
@@ -1432,7 +1512,7 @@ describe('DataBar touch and refit', () => {
       await wide(barProps(), { fields: false });
       expect(el(summary()).offsetHeight).toBeGreaterThanOrEqual(44);
       // As wide as its words, not the whole column.
-      expect(box(el(summary())).width).toBeLessThan(500);
+      expect(box(el(summary())).width).toBeLessThan(600);
       await summary().click();
       for (const button of bar().querySelectorAll<HTMLElement>('.data-option')) {
         expect(button.offsetHeight).toBeGreaterThanOrEqual(44);

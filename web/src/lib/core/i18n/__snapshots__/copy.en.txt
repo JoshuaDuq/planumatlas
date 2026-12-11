@@ -139,7 +139,7 @@
    "bodyMap": "Opening the body map…",
    "languageNetwork": "Opening the language network…"
   },
-  "mriNote": "The linked MRI opens at a point in the landmark near its centroid. MRI labels can use a different atlas.",
+  "mriNote": "The linked MRI opens at a point in the landmark near its centroid, in the 3D view’s colours. MRI labels can use a different atlas.",
   "streamlines": [
    "[\"Alpha\",\"\"] → \"Streamlines: Alpha, \"",
    "[\"\",\"Alpha\"] → \"Streamlines: , Alpha\""
@@ -407,13 +407,7 @@
    "axial": "Axial",
    "oblique": "Oblique"
   },
-  "modesShort": {
-   "off": "Full",
-   "sagittal": "Sag",
-   "coronal": "Cor",
-   "axial": "Ax",
-   "oblique": "Obl"
-  },
+  "fullShort": "Full",
   "axes": {
    "off": "Position (mm)",
    "sagittal": "R coordinate (mm): − left / + right",
@@ -1339,7 +1333,11 @@
   "guide": "How to use Planum",
   "guideInvitation": "Take the tour",
   "guideDecline": "Dismiss the tour",
+  "detailTipSwitch": "Switch to NextBrain",
+  "detailTip": "for more precise internal anatomy",
+  "detailTipDismiss": "Dismiss the tip",
   "startOver": "Start over",
+  "licenceTerms": "You may share and change Planum under the GNU AGPL 3.0 or later. It comes with no warranty.",
   "shortcuts": "Keyboard shortcuts",
   "theme": "Theme",
   "systemTheme": "System",
@@ -1630,6 +1628,7 @@
    "[\"Alpha\"] → \"Alpha stars\"",
    "[\"\"] → \" stars\""
   ],
+  "licence": "Licence",
   "notApplied": [
    "[\"Alpha\"] → \"Not applied from this link: Alpha.\"",
    "[\"\"] → \"Not applied from this link: .\""
@@ -2996,6 +2995,10 @@
    "[\"Alpha\",\"\"] → \"Streamlines: Alpha, on  only; this template has none.\"",
    "[\"\",\"Alpha\"] → \"Streamlines: , on Alpha only; this template has none.\""
   ],
+  "tractMissesLandmarks": [
+   "[\"Alpha\",\"\"] → \"Streamlines: Alpha, on  only; this template’s averaged bundle does not join these landmarks.\"",
+   "[\"\",\"Alpha\"] → \"Streamlines: , on Alpha only; this template’s averaged bundle does not join these landmarks.\""
+  ],
   "anatomy": {
    "scope": "An average of 152 adults’ brains and the atlases drawn on it.",
    "shows": "Five cortical atlases, Destrieux, Desikan-Killiany, HCP-MMP1.0, Julich-Brain 3.1 and Schaefer 2018, drawn on the template’s pial surface and on cut faces, with a teaching set, FreeSurfer’s aseg and NextBrain inside. Its tracts are an averaged atlas’s, and it has no spinal cord.",
@@ -3459,6 +3462,43 @@
    "[\"Alpha\"] → \"Julich-Brain Alpha (Amunts et al. 2020), CC BY-NC-SA 4.0\"",
    "[\"\"] → \"Julich-Brain  (Amunts et al. 2020), CC BY-NC-SA 4.0\""
   ]
+ },
+ "donor": {
+  "heading": "Donor tissue",
+  "notThisBrain": "Not this brain.",
+  "donor": [
+   "[0,\"\"] → \"Donor 0 of NextBrain’s five, a  hemisphere studied after death.\"",
+   "[1,\"Alpha\"] → \"Donor 1 of NextBrain’s five, a Alpha hemisphere studied after death.\"",
+   "[2,\"\"] → \"Donor 2 of NextBrain’s five, a  hemisphere studied after death.\"",
+   "[183,\"Alpha\"] → \"Donor 183 of NextBrain’s five, a Alpha hemisphere studied after death.\"",
+   "[12345,\"\"] → \"Donor 12345 of NextBrain’s five, a  hemisphere studied after death.\""
+  ],
+  "outline": "The outline is that donor’s own label, drawn on this section.",
+  "outlineJoined": "The outline joins that donor’s own labels for this region’s parts, drawn on this section.",
+  "stain": "Luxol fast blue (myelin)",
+  "plane": {
+   "coronal": "Coronal section",
+   "axial": "Axial section",
+   "sagittal": "Sagittal section"
+  },
+  "source": [
+   "[\"Alpha\",1,2] → \"Casamitjana et al., Nature 2025 · UCL BrainAtlas Alpha, block 1, slice 2\"",
+   "[\"\",2,183] → \"Casamitjana et al., Nature 2025 · UCL BrainAtlas , block 2, slice 183\"",
+   "[\"Alpha\",183,12345] → \"Casamitjana et al., Nature 2025 · UCL BrainAtlas Alpha, block 183, slice 12345\"",
+   "[\"\",12345,0] → \"Casamitjana et al., Nature 2025 · UCL BrainAtlas , block 12345, slice 0\"",
+   "[\"Alpha\",0,1] → \"Casamitjana et al., Nature 2025 · UCL BrainAtlas Alpha, block 0, slice 1\""
+  ],
+  "picture": [
+   "[0,\"\"] → \"Luxol fast blue  section from donor 0, with the donor’s label outlined.\"",
+   "[1,\"Alpha\"] → \"Luxol fast blue Alpha section from donor 1, with the donor’s label outlined.\"",
+   "[2,\"\"] → \"Luxol fast blue  section from donor 2, with the donor’s label outlined.\"",
+   "[183,\"Alpha\"] → \"Luxol fast blue Alpha section from donor 183, with the donor’s label outlined.\"",
+   "[12345,\"\"] → \"Luxol fast blue  section from donor 12345, with the donor’s label outlined.\""
+  ],
+  "failed": "The donor section could not be loaded.",
+  "zoomIn": "Zoom in",
+  "zoomOut": "Zoom out",
+  "panHint": "When zoomed in, drag or press the arrow keys to move the view."
  },
  "statistics": {
   "title": "Statistics",

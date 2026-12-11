@@ -12,7 +12,13 @@
   import { tick } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
   import { t } from '../../lib/core/i18n/index.ts';
-  import { CONTACT_ADDRESS, methodsHref, SOURCE_HREF } from '../../lib/core/methods.ts';
+  import {
+    CONTACT_ADDRESS,
+    COPYRIGHT,
+    LICENCE_HREF,
+    methodsHref,
+    SOURCE_HREF,
+  } from '../../lib/core/methods.ts';
   import type { ThemeChoice } from '../../lib/state/theme.svelte.ts';
   import type { Language } from '../../lib/types/index.ts';
   import { announce } from '../../lib/ui/announcer.svelte.ts';
@@ -153,6 +159,23 @@
     }
   }
 
+  function keepFocusOnResize(event: FocusEvent & { currentTarget: HTMLDivElement }) {
+    const item = event.target;
+    if (
+      !open ||
+      event.relatedTarget ||
+      !(item instanceof HTMLElement) ||
+      !item.matches('.phone-only') ||
+      item.checkVisibility()
+    )
+      return;
+    const commands = [...event.currentTarget.querySelectorAll<HTMLElement>('.menu-item')];
+    const next = commands
+      .slice(commands.indexOf(item) + 1)
+      .find((command) => command.checkVisibility() && !command.matches(':disabled'));
+    (next ?? moreButton)?.focus();
+  }
+
   // Close, then act once focus is back on ⋯: the dialog a command opens takes ⋯ as its invoker.
   async function command(
     close: () => void,
@@ -184,7 +207,12 @@
   {/snippet}
   {#snippet children({ close })}
     <!-- Presses bubble up from the radios; the panel itself is not interactive. -->
-    <div role="presentation" class="menu" onclick={(event) => onclick(event, close)}>
+    <div
+      role="presentation"
+      class="menu"
+      onclick={(event) => onclick(event, close)}
+      onfocusout={keepFocusOnResize}
+    >
       <div class="menu-row">
         <span id={labelId('lang')} class="menu-label">{copy.languageSwitch}</span>
         <div
@@ -271,7 +299,7 @@
       {#if provenanceReady}
         {@render item(t(lang, 'footer').provenance, onProvenance, { phone: true, dialog: true })}
       {/if}
-      {@render item(copy.guide, onGuide, { dialog: true })}
+      {@render item(copy.guide, onGuide, { dialog: true, disabled: !ready })}
       <button
         type="button"
         class="menu-item"
@@ -279,7 +307,7 @@
         onclick={(event) => command(close, onShortcuts, event)}
       >
         <span>{copy.shortcuts}</span>
-        <kbd aria-hidden="true">?</kbd>
+        {#if singleKeys}<kbd aria-hidden="true">?</kbd>{/if}
       </button>
       <!-- The English methods site and, on phones, the source, in a new tab so the view stays here. -->
       {#snippet newTab(
@@ -305,6 +333,22 @@
       {@render newTab(methodsHref(), t(lang, 'link').methods, { hreflang: 'en' })}
       {@render newTab(SOURCE_HREF, t(lang, 'link').source, { phone: true })}
       {@render item(copy.startOver, onStartOver, { disabled: !ready, reset: true })}
+      <!-- AGPL §5(d): the interface shows the copyright, the terms and the way to the licence. -->
+      <p class="menu-legal">
+        {COPYRIGHT}<br />{copy.licenceTerms}
+        <a
+          {...{ [OWN_KEYS_ATTRIBUTE]: '' }}
+          href={LICENCE_HREF}
+          hreflang="en"
+          target="_blank"
+          rel="noreferrer"
+          onclick={close}
+        >
+          {t(lang, 'link').licence}<span class="visually-hidden">
+            {` ${t(lang, 'link').newTab}`}
+          </span>
+        </a>
+      </p>
     </div>
   {/snippet}
 </Popover>
@@ -397,6 +441,21 @@
       border-top: 1px solid var(--border-subtle);
       color: var(--text-secondary);
     }
+    /* Fine print: as wide as the panel, never widening it. */
+    .menu-legal {
+      grid-column: 1 / -1;
+      contain: inline-size;
+      margin: 0;
+      padding: var(--space-2) var(--space-3) var(--space-1);
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
+      color: var(--text-secondary);
+    }
+    .menu-legal a {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
     .menu-item:focus-visible {
       outline-offset: -2px;
     }
@@ -429,7 +488,7 @@
         display: flex;
         flex-wrap: wrap;
         gap: var(--space-2) var(--space-4);
-        padding: var(--space-3);
+        padding: var(--space-1) var(--space-3);
       }
       .menu-label {
         flex: 1 0 8ch;
@@ -437,6 +496,9 @@
       .menu-row > :global(div:has(.choice-group)) {
         flex: 1 1 11.5rem;
         min-width: 0;
+      }
+      .menu-row:nth-child(2) :global(.choice-group) {
+        flex-wrap: wrap;
       }
       .menu-row :global(.choice-group [role='radio']) {
         padding: var(--space-1) var(--space-2);

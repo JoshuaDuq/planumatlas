@@ -1,19 +1,19 @@
 # Sulcal depth
 
-The **Colour** option **Sulcal depth**, under **Morphometry**, colours the cortex by FreeSurfer's sulcal depth: blue on the gyral crowns, red in the sulci (Fig. 1). Every cortex already carries the depth, so the colour downloads nothing. It is shown on sub_013 of the MGH Connectome Diffusion Microstructure Dataset (CDMD) and on the Montreal Neurological Institute (MNI) template. A reader's [own scan](your-scan.md#sulcal-depth) carries its own depth where it has FreeSurfer's surfaces or was registered in the browser.
+The **Colour** option **Sulcal depth**, under **Morphometry**, colours the cortex by FreeSurfer's sulcal depth: blue on the gyral crowns, red in the sulci (Fig. 1). Every cortex already carries the depth, so the colour downloads nothing. A browser test in real WebGL confirms that a surface at five known depths draws the key's colour for each, within 0.001 ([Validation](#validation)). It is shown on sub_013 of the MGH Connectome Diffusion Microstructure Dataset (CDMD) and on the Montreal Neurological Institute (MNI) template. A reader's [own scan](your-scan.md#sulcal-depth) carries its own depth where it has FreeSurfer's surfaces or was registered in the browser.
 
 ```{figure} figures/sulcal-depth-1-light.webp
 :alt: Two lateral views of the left hemisphere of CDMD coloured by sulcal depth, blue on the crowns and red in the sulci, above a key reading −18 to +18 mm. a, the pial surface, almost all blue. b, the white surface, where the opened sulci show red floors.
 :name: fig-sulcal-depth-1
 
-**Sulcal depth is blue on the crowns and red in the sulci, which the white surface opens.** **a**, [The left hemisphere](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=learning&view=left&hemi=left&internal=0&colors=sulc) from its lateral side on the pial surface, with **Colour** set to **Sulcal depth** and the internal anatomy hidden. What shows is mostly gyral crowns, so the brain reads blue. **b**, The same view after **Display** › **Cortex surface** › **White**, which a link does not carry. The sulci open and show their red floors, deepest in the insula. Subject CDMD `sub_013`; key centred on the hemisphere's mean depth. Scale bars apply at the depth of the camera's target.
+**Sulcal depth of the left hemisphere on its pial and white surfaces.** **a**, [The left hemisphere](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=destrieux&detail=learning&view=left&hemi=left&internal=0&colors=sulc) from its lateral side on the pial surface, with **Colour** set to **Sulcal depth** and the internal anatomy hidden. What shows is mostly gyral crowns, so the brain reads blue. **b**, The same view after **Display** › **Cortex surface** › **White**, which a link does not carry. The sulci open and show their red floors, deepest in the insula. The key is centred on the hemisphere's mean depth. Both panels show CDMD `sub_013`, and scale bars are valid at the depth of the camera's target.
 ```
 
 ## Data
 
 | Input | Detail |
 | :--- | :--- |
-| Depth | `surf/lh.sulc`, `surf/rh.sulc` of each anatomy's FreeSurfer 8.2 reconstruction. FreeSurfer measures it as "the signed distance each points moves to get from the white to the inflated surface", outward positive ([B. Fischl, FreeSurfer list, 6 February 2024](https://mail.nmr.mgh.harvard.edu/archives/list/freesurfer@nmr.mgh.harvard.edu/message/TTBM7NHDAERVRINLE4WN5FRVZ3MCC32N/)), so sulci are positive and gyral crowns negative |
+| Depth | `surf/lh.sulc`, `surf/rh.sulc` of each anatomy's FreeSurfer 8.2 reconstruction. FreeSurfer measures it as "the signed distance each points moves to get from the white to the inflated surface", outward positive ([B. Fischl, FreeSurfer list, 6 February 2024](https://mail.nmr.mgh.harvard.edu/archives/list/freesurfer@nmr.mgh.harvard.edu/message/TTBM7NHDAERVRINLE4WN5FRVZ3MCC32N/)), so sulci, which move outward as the surface inflates, are positive and gyral crowns negative |
 
 The values are millimetres around each hemisphere's mean: on both brains each hemisphere's mean is 0.000 and its standard deviation 5.4 to 5.5 mm.
 
@@ -23,7 +23,7 @@ The build already bakes the depth into every cortical vertex as `_SULC` for the 
 
 The key is centred on 0 and spans the published depths' larger end, out to the whole millimetre, so no vertex lies beyond it: ±18 mm on CDMD (−14.0 to 17.4 mm published) and ±17 mm on the template (−12.2 to 16.3 mm).
 
-The ramp is Kenneth Moreland's cool–warm diverging map, matplotlib's `coolwarm`, all 33 of its control points (`web/src/lib/core/catalog/sulcal-depth.ts`), interpolated in sRGB as the key's gradient is. It was designed for signed values on shaded 3D surfaces: its ends are equally light (L\* 37.7), so neither sign reads as more, and its neutral centre (221, 221, 221; L\* 88.1) marks the hemisphere's mean. Fewer stops would miss the curve: nine stops differ from matplotlib's table by up to 13 of 255 per channel.
+The ramp is Kenneth Moreland's cool–warm diverging map, matplotlib's `coolwarm`, all 33 of its control points (`web/src/lib/core/catalog/sulcal-depth.ts`), interpolated in sRGB as the key's gradient is. It was designed for signed values on shaded 3D surfaces: its ends are equally light (L\* 37.7), so neither sign reads as more, and its neutral centre (221, 221, 221; L\* 88.1) marks the hemisphere's mean. Fewer stops would miss the curve: nine stops differed from matplotlib's table by up to 13 of 255 per channel (compared once when the ramp was chosen; no file records it).
 
 The fragment shader reads the depth the fold shading already decodes, so the colour adds no vertex attribute and no texture.
 

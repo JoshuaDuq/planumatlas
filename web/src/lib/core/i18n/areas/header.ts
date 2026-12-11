@@ -97,7 +97,13 @@ export const en = {
   guide: 'How to use Planum',
   guideInvitation: 'Take the tour',
   guideDecline: 'Dismiss the tour',
+  // Under the tour invitation until dismissed or NextBrain is shown: the finer internal anatomy.
+  detailTipSwitch: 'Switch to NextBrain',
+  detailTip: 'for more precise internal anatomy',
+  detailTipDismiss: 'Dismiss the tip',
   startOver: 'Start over',
+  licenceTerms:
+    'You may share and change Planum under the GNU AGPL 3.0 or later. It comes with no warranty.',
   shortcuts: 'Keyboard shortcuts',
   theme: 'Theme',
   systemTheme: 'System',
@@ -201,7 +207,12 @@ export const fr: typeof en = {
   guide: 'Utiliser Planum',
   guideInvitation: 'Suivre la visite guidée',
   guideDecline: 'Ignorer la visite guidée',
+  detailTipSwitch: 'Passer à NextBrain',
+  detailTip: 'pour une anatomie interne plus précise',
+  detailTipDismiss: 'Ignorer l’astuce',
   startOver: 'Recommencer',
+  licenceTerms:
+    'Vous pouvez partager et modifier Planum selon la licence GNU AGPL 3.0 ou ultérieure. Il est fourni sans garantie.',
   shortcuts: 'Raccourcis clavier',
   theme: 'Thème',
   systemTheme: 'Système',

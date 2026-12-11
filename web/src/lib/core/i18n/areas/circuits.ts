@@ -34,7 +34,7 @@ export const en = {
     languageNetwork: 'Opening the language network…',
   },
   mriNote:
-    'The linked MRI opens at a point in the landmark near its centroid. MRI labels can use a different atlas.',
+    'The linked MRI opens at a point in the landmark near its centroid, in the 3D view’s colours. MRI labels can use a different atlas.',
   streamlines: (bundle: string, dataset: string) => `Streamlines: ${bundle}, ${dataset}`,
   step: (index: number, total: number) => `Landmark ${index + 1} of ${total}`,
   stepShort: (index: number, total: number) => `${index + 1} of ${total}`,
@@ -94,7 +94,7 @@ export const fr: typeof en = {
     languageNetwork: 'Ouverture du réseau du langage…',
   },
   mriNote:
-    'À l’ouverture de l’IRM liée, le réticule se trouve dans le repère, près de son centroïde. Les étiquettes IRM peuvent utiliser un autre atlas.',
+    'À l’ouverture de l’IRM liée, le réticule se trouve dans le repère, près de son centroïde, et les coupes prennent les couleurs de la vue 3D. Les étiquettes IRM peuvent utiliser un autre atlas.',
   streamlines: (bundle: string, dataset: string) => `Trajectoires\u202f: ${bundle}, ${dataset}`,
   step: (index: number, total: number) => `Repère ${index + 1} sur ${total}`,
   stepShort: (index: number, total: number) => `${index + 1} sur ${total}`,

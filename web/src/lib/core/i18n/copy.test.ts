@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import * as bodyMapPanel from './areas/bodyMapPanel.ts';
+import * as donor from './areas/donor.ts';
 import * as guide from './areas/guide.ts';
 import * as info from './areas/info.ts';
 import * as julichProbabilities from './areas/julichProbabilities.ts';
@@ -16,8 +17,9 @@ import * as visualFieldPanel from './areas/visualFieldPanel.ts';
 import { TRANSLATIONS } from './index.ts';
 
 // The tour's, the template's, the Linked MRI's, About this data's, the network matrix's, the body map, language
-// network and visual field panels', a coordinate's Julich-Brain probabilities', the Statistics sheet's, the Overlay region table's, the reader's scan's and its batch's wording
-// load on demand, but are approved as the rest is.
+// network and visual field panels', a coordinate's Julich-Brain probabilities', the donor section's, the Statistics
+// sheet's, the Overlay region table's, the reader's scan's and its batch's wording load on demand, but are approved as
+// the rest is.
 const TABLES = {
   en: {
     ...TRANSLATIONS.en,
@@ -31,6 +33,7 @@ const TABLES = {
     languageNetworkPanel: languageNetworkPanel.en,
     visualFieldPanel: visualFieldPanel.en,
     julichProbabilities: julichProbabilities.en,
+    donor: donor.en,
     statistics: statistics.en,
     scan: scan.en,
     scanBatch: scanBatch.en,
@@ -48,6 +51,7 @@ const TABLES = {
     languageNetworkPanel: languageNetworkPanel.fr,
     visualFieldPanel: visualFieldPanel.fr,
     julichProbabilities: julichProbabilities.fr,
+    donor: donor.fr,
     statistics: statistics.fr,
     scan: scan.fr,
     scanBatch: scanBatch.fr,
@@ -137,6 +141,9 @@ const KINDS: Record<string, string> = {
   'functions.results': 'nn',
   'functions.termsMore': 'n',
   'mpr.note': 'o',
+  'donor.donor': 'ns',
+  'donor.source': 'snn',
+  'donor.picture': 'ns',
   'mpr.readout': 'ssn',
   'navigator.showingCapped': 'ns',
   'shortcuts.singleKeysNote': 'b',

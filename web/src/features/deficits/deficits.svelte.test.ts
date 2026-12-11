@@ -299,6 +299,27 @@ describe('opening a deficit', () => {
     await expect.poll(() => rail.scrollTop).toBe(0);
   });
 
+  test('a notice arriving after preparation keeps the focused profile heading in view', async () => {
+    let release!: (value: boolean) => void;
+    const { explorer } = await mount({
+      hold: [{ id: 'aphasia', release: new Promise((resolve) => (release = resolve)) }],
+    });
+    const opened = explorer.openDeficit('aphasia');
+    await expect.poll(() => document.activeElement).toBe(heading());
+    const rail = document.querySelector<HTMLElement>('[data-testid="detail"]')!;
+    const notice = document.createElement('p');
+    notice.style.height = `${rail.clientHeight}px`;
+    rail.prepend(notice);
+    expect(heading().getBoundingClientRect().bottom).toBeGreaterThan(
+      rail.getBoundingClientRect().bottom,
+    );
+    release(true);
+    await opened;
+    expect(heading().getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      rail.getBoundingClientRect().bottom,
+    );
+  });
+
   test('the meta line says what is opening, then the side and what the stage shows', async () => {
     let release!: (value: boolean) => void;
     const { view } = await mount({

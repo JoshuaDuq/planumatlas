@@ -32,7 +32,6 @@ const COMMAND_NAMES = [
   'closeDeficit',
   'rescueFocus',
   'toggleShortcuts',
-  'showList',
   'focusSearch',
   'walkTree',
   'chooseView',
@@ -593,7 +592,7 @@ describe('keymap outcomes', () => {
   it('KEY-09 / shows the list and focuses the search of the explorer in front', () => {
     for (const explorer of ['anatomy', 'functions', 'deficits', 'circuits', 'diffusion'] as const) {
       assert.deepEqual(outcome({ explorer }, '/'), {
-        log: ['showList', `focusSearch(["${explorer}"])`],
+        log: [`focusSearch(["${explorer}"])`],
         prevented: true,
       });
     }

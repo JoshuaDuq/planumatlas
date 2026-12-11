@@ -257,6 +257,30 @@ describe('the shell', () => {
     expect(seen.filter(({ rail, panel }) => rail !== (panel === 'shown'))).toEqual([]);
   });
 
+  test('oversized landscape tabs scroll while the sheet keeps three distinct widths', async () => {
+    document.documentElement.style.fontSize = '200%';
+    await mount([690, 320]);
+    await rested();
+    const peek = span();
+    expect(peek).toBeLessThan(halfSpan());
+    const tabs = tablist();
+    expect(tabs.scrollWidth).toBeGreaterThan(tabs.clientWidth);
+    const last = tabs.lastElementChild as HTMLElement;
+    last.focus();
+    expect(box(last).right).toBeLessThanOrEqual(box(tabs).right);
+    const finger = grip(last);
+    finger.move(60, 10);
+    expect(dragging()).toBe('false');
+    finger.release(60, 30);
+    expect(span()).toBe(peek);
+    await expect.poll(() => tabs.hasAttribute('data-scrollable')).toBe(true);
+    handle().focus();
+    await userEvent.keyboard('{Enter}');
+    expect(span()).toBe(halfSpan());
+    await userEvent.keyboard('{Enter}');
+    expect(span()).toBe(fullSpan());
+  });
+
   test('a narrow landscape window taller than 480 px keeps the bottom sheet', async () => {
     await mount([780, 700]);
     expect(sheet().style.height).not.toBe('');
@@ -1138,6 +1162,46 @@ describe('legacy cases ported, and the notice', () => {
     await vi.waitFor(() => expect(span()).toBe(bare));
   });
 
+  test('a tall notice scrolls within the open sheet and leaves room for the panel', async () => {
+    const { world } = await mount();
+    handle().focus();
+    await userEvent.keyboard('{Enter}');
+    await rested();
+    world.notice = { kind: 'info', text: 'The display settings were restored. '.repeat(30) };
+    const notice = page.getByRole('button', { name: 'Dismiss' });
+    await expect.element(notice).toBeVisible();
+    const message = notice.element().closest<HTMLElement>('.notice')!;
+    expect(message.scrollHeight).toBeGreaterThan(message.clientHeight);
+    expect(el('navigator').clientHeight).toBeGreaterThan(44);
+    const finger = grip(message);
+    finger.move(24, 30);
+    expect(dragging()).toBe('false');
+    finger.release(24, 60);
+    (notice.element() as HTMLButtonElement).focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.poll(() => message.scrollTop).toBeGreaterThan(0);
+  });
+
+  test('a short landscape rail scrolls a wrapped selection above the focused list row', async () => {
+    document.documentElement.style.fontSize = '200%';
+    await mount([690, 320], {
+      selection: {
+        ...SELECTION,
+        label: 'A long region name that wraps over two lines in the grip',
+      },
+      notice: { kind: 'info', text: 'The view was restored' },
+    });
+    await rested();
+    expect(box(strip()).bottom).toBeLessThanOrEqual(
+      box(document.querySelector('.sheet-disclaimer')!).top,
+    );
+    const row = el('navigator').querySelector<HTMLButtonElement>('[data-row]')!;
+    row.focus();
+    expect(sheet().scrollTop).toBeGreaterThan(0);
+    expect(box(row).top).toBeGreaterThanOrEqual(box(sheet()).top);
+    expect(box(row).bottom).toBeLessThanOrEqual(box(sheet()).bottom);
+  });
+
   test('only the primary button presses the grip', async () => {
     await mount();
     await rested();
@@ -1159,7 +1223,7 @@ describe('legacy cases ported, and the notice', () => {
 });
 
 describe('the tab row matches the legacy sheet tabs', () => {
-  test('ground, label column, underline and wrapping, measured at 390 px', async () => {
+  test('ground, label column, underline and whole labels, measured at 390 px', async () => {
     await mount();
     await rested();
     const tabs = [...tablist().children] as HTMLElement[];
@@ -1172,7 +1236,9 @@ describe('the tab row matches the legacy sheet tabs', () => {
     const selected = tabs.find((t) => t.getAttribute('aria-selected') === 'true')!;
     const underline = getComputedStyle(selected, '::before');
     expect([underline.left, underline.right]).toEqual(['0px', '0px']);
-    expect(getComputedStyle(selected).whiteSpace).toBe('normal');
+    // Labels stay whole: at enlarged text sizes the strip scrolls rather than wrapping them.
+    expect(getComputedStyle(selected).whiteSpace).toBe('nowrap');
+    expect(getComputedStyle(tablist()).overflowX).toBe('auto');
   });
 
   test('held sideways the one row of tabs is 352 px from the label column, and a label never wraps', async () => {

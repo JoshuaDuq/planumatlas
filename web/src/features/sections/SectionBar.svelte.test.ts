@@ -214,22 +214,24 @@ describe('the Section popover', () => {
     expect(position()).not.toBeNull();
   });
 
-  test('CUT-5: on a phone the planes show short names, named by the short word then the full one', async () => {
-    await page.viewport(390, 844);
-    await mount({ phone: true }, { width: 390, height: 700 });
+  test('CUT-5: a narrow phone spells out the cutting planes in a single row', async () => {
+    await page.viewport(320, 740);
+    await mount({ phone: true }, { width: 320, height: 700 });
     await openSection();
-    expect(control('button', 'Sag (Sagittal)').offsetHeight).toBeGreaterThanOrEqual(44);
-    // WCAG 2.5.3: the drawn abbreviation is a word of each accessible name.
+    expect(control('button', 'Full brain').textContent!.trim()).toBe('Full');
     const planes = [...locate('toolbar', 'Cutting plane').element().querySelectorAll('button')];
-    expect(
-      planes.map((plane) => [plane.textContent!.trim(), plane.getAttribute('aria-label')]),
-    ).toEqual([
-      ['Full', 'Full brain'],
-      ['Sag', 'Sag (Sagittal)'],
-      ['Cor', 'Cor (Coronal)'],
-      ['Ax', 'Ax (Axial)'],
-      ['Obl', 'Obl (Oblique)'],
+    expect(planes.map((plane) => plane.textContent!.trim())).toEqual([
+      'Full',
+      'Sagittal',
+      'Coronal',
+      'Axial',
+      'Oblique',
     ]);
+    for (const plane of planes) {
+      expect(plane.offsetHeight).toBeGreaterThanOrEqual(44);
+      expect(plane.offsetWidth).toBeGreaterThanOrEqual(44);
+      expect(plane.scrollWidth).toBeLessThanOrEqual(plane.clientWidth);
+    }
     // One row of five: every plane on the same line.
     expect(new Set(planes.map((plane) => Math.round(plane.getBoundingClientRect().top))).size).toBe(
       1,
@@ -364,9 +366,14 @@ describe('the section row', () => {
     // Kept for correcting, also once the field is left.
     await userEvent.keyboard('{Tab}');
     expect(field.value).toBe('900');
-    await typeExact('12');
+    field.focus();
+    await userEvent.fill(field, '901');
+    expect(field.getAttribute('aria-invalid')).toBe('true');
+    await userEvent.fill(field, '12');
     expect(field.getAttribute('aria-invalid')).toBe('false');
     expect(field.hasAttribute('aria-describedby')).toBe(false);
+    expect(setOffset).not.toHaveBeenCalled();
+    await userEvent.keyboard('{Enter}');
     expect(setOffset.mock.calls).toEqual([[12]]);
   });
 
@@ -844,12 +851,16 @@ describe('the compact row', () => {
     await userEvent.keyboard('{Enter}');
     expect(more.getAttribute('aria-expanded')).toBe('true');
     expect(control('checkbox', 'Reverse side').checkVisibility()).toBe(true);
+    await userEvent.keyboard('{Tab}');
+    expect(active()).toBe(control('checkbox', 'Reverse side'));
+    await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+    expect(active()).toBe(more);
     // The row stays inside the stage.
     const dock = document.querySelector('.stage-dock')!.getBoundingClientRect();
     expect(dock.right).toBeLessThanOrEqual(400);
   });
 
-  test('a row that folds with focus in its details hands focus to More', async () => {
+  test('focus follows Reverse side to More and back as the row changes width', async () => {
     await mount({}, { width: 900, height: 600 });
     await cutPlane('coronal');
     await vi.waitFor(() => expect(bar().dataset.compact).toBe('false'));
@@ -858,6 +869,10 @@ describe('the compact row', () => {
     flushSync();
     expect(bar().dataset.compact).toBe('true');
     await vi.waitFor(() => expect(active()).toBe(control('button', 'More section controls')));
+    stage.setViewport({ x: 0, y: 0, width: 900, height: 600 }, { width: 900, height: 600 });
+    flushSync();
+    expect(bar().dataset.compact).toBe('false');
+    await vi.waitFor(() => expect(active()).toBe(control('checkbox', 'Reverse side')));
   });
 
   test('a phone always folds the row, under the plane’s full name', async () => {
@@ -872,6 +887,27 @@ describe('the compact row', () => {
     const dock = document.querySelector<HTMLElement>('.stage-dock')!;
     const gutter = parseFloat(getComputedStyle(dock).getPropertyValue('--stage-gutter'));
     expect(dock.getBoundingClientRect().width).toBeCloseTo(390 - 2 * gutter, 0);
+  });
+
+  test('a focused oblique angle stays visible when the phone layout folds the section', async () => {
+    await mount();
+    await cutPlane('oblique');
+    const tilt = control('slider', 'Tilt');
+    tilt.focus();
+    live.phone = true;
+    await page.viewport(390, 844);
+    const more = control('button', 'More section controls');
+    await expect.poll(() => more.getAttribute('aria-expanded')).toBe('true');
+    expect(more.ariaControlsElements).toEqual([
+      bar().querySelector('.cut-details'),
+      tilt.closest('.cut-angles'),
+    ]);
+    expect(tilt.checkVisibility()).toBe(true);
+    expect(active()).toBe(tilt);
+    more.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(tilt.checkVisibility()).toBe(false);
+    expect(active()).toBe(more);
   });
 
   test('a sideways French phone keeps the slider on the first line, so the dock stays one row tall', async () => {

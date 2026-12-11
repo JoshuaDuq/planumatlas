@@ -18,7 +18,7 @@ const PRIMARY_AUDITORY: Names = {
   en: ['primary auditory cortex', 'A1'],
   fr: ['cortex auditif primaire', 'A1'],
 };
-const BROCA: Names = { en: ["Broca's area"], fr: ['aire de Broca'] };
+const BROCA: Names = { en: ['Broca’s area'], fr: ['aire de Broca'] };
 
 const brodmann = (area: number): Names => ({
   en: [`Brodmann area ${area}`, `Brodmann ${area}`, `BA ${area}`, `BA${area}`],

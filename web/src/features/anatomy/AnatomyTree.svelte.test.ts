@@ -69,6 +69,18 @@ describe('structure', () => {
     expect(row('cortex:Frontal').hasAttribute('aria-selected')).toBe(false);
   });
 
+  test('reordering sections changes the initial tab stop and keeps a previously focused row', async () => {
+    const view = await render(Fixture, { groups: GROUPS });
+    expect(tabStops()).toEqual([row('section:cortex')]);
+    await view.rerender({ groups: GROUPS.toReversed() });
+    expect(tabStops()).toEqual([row('section:tissue')]);
+
+    row('cortex:Frontal').focus();
+    document.getElementById('before')!.focus();
+    await view.rerender({ groups: GROUPS });
+    expect(tabStops()).toEqual([row('cortex:Frontal')]);
+  });
+
   test('a section names the settings that hide its rows, so a screen reader hears them too', () => {
     mount();
     expect(row('section:cortex').getAttribute('aria-label')).toBe(

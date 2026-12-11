@@ -1,10 +1,11 @@
 <!--
-  The masthead's data group: one button reading "Subject <kind> Atlas <atlas> Colour <colour>", which
-  opens every choice of Atlas, Colour, Internal anatomy and Subject as lists (DataLists.svelte, a chunk
-  of its own fetched when the reader first points at, focuses or opens the summary: BUILD-15).
+  The masthead's data group: one button reading "Subject <kind> Atlas <atlas> Colour <colour> Internal
+  anatomy <level>", which opens every choice of Atlas, Colour, Internal anatomy and Subject as lists
+  (DataLists.svelte, a chunk of its own fetched when the reader first points at, focuses or opens the
+  summary: BUILD-15).
   APG Disclosure: the summary keeps focus when it opens, Tab enters the lists,
   Escape, a press elsewhere or focus leaving closes it.
-  - where the atlas would be cut short, the colour yields, then the subject; internal anatomy is in the name only;
+  - where the atlas would be cut short, the internal anatomy yields, then the colour, then the subject;
   - `data-reference` on the root: the tract reference shows its name alone, with no popover;
   - a download started from a list is announced (WCAG 4.1.3, deviation h3-load-announcements).
 -->
@@ -186,7 +187,7 @@
   const paintLabel = $derived(
     painted ? display.paints[painted as keyof typeof display.paints] : '',
   );
-  // A value as its list names it, then how far a choice has loaded or the tab that set an atlas.
+  // A value as its list names it, including the progress of an outstanding choice.
   const selectedText = (field: Field): string => {
     const value = shown(field);
     const name =
@@ -195,13 +196,13 @@
         : field === 'colour'
           ? display.surfaceColors[value as SurfaceColor]
           : atlasSwitchLabel(value, lang);
-    const extra = chosen[field]
-      ? loadingText(lang, progress)
-      : field === 'atlas' && borrowed
-        ? copy.borrowedBy[borrowed.by]
-        : null;
+    const extra = chosen[field] ? loadingText(lang, progress) : null;
     return [name, extra].filter(Boolean).join(' · ');
   };
+  const atlasValue = $derived(selectedText('atlas'));
+  const atlasSource = $derived(
+    borrowed && !chosen.atlas ? ` · ${copy.borrowedBy[borrowed.by]}` : '',
+  );
 
   const captions = $derived<Record<SummaryPart, string>>({
     atlas: copy.atlas,
@@ -211,8 +212,8 @@
   });
   // A failed scan is said in the summary until the lists that give its reason are open.
   let seenFailure = $state<unknown>(null);
-  // The summary draws what the brain is, the atlas and the colour, which come first in its name; the
-  // reader's scan by name, and how far it has run while it is processed.
+  // The summary draws what the brain is, the atlas, the colour and the internal anatomy, as its name
+  // does; the reader's scan by name, and how far it has run while it is processed.
   const subjectKind = $derived.by(() => {
     const state = scan.state;
     // An open scan still being registered is named as any subject; the bar under the summary runs on.
@@ -230,13 +231,12 @@
   const summary = $derived(
     dataSummary({
       subject: subjectKind,
-      atlas: selectedText('atlas'),
+      atlas: atlasValue + atlasSource,
       colour: selectedText('colour'),
       detail: offersDetail ? selectedText('detail') : null,
       reference: reference?.label,
     }),
   );
-  const summaryShown = $derived(summary.filter(({ part }) => part !== 'detail'));
   const summaryLabel = $derived(
     summary.map(({ part, text }) => `${captions[part]} ${text}`).join(', '),
   );
@@ -250,11 +250,21 @@
   $effect.pre(() => {
     if (open && scan.state.status === 'error') seenFailure = scan.state.error;
   });
-  function prepareLists() {
-    if (!Lists) {
+  let panel: HTMLDivElement;
+  async function prepareLists() {
+    if (Lists) return;
+    try {
+      await loadLists();
+    } catch {
       // A missing deployment chunk already offers Reload through the page's preload-error notice.
-      void loadLists().catch(() => (open = false));
+      if (document.activeElement === panel) toggle.focus();
+      open = false;
+      return;
     }
+    // Tab can enter the panel before its toolbars arrive. Follow their normal tab order once ready.
+    await tick();
+    if (open && document.activeElement === panel)
+      panel.querySelector<HTMLButtonElement>('button[tabindex="0"]')?.focus();
   }
   function intent() {
     onAtlasIntent();
@@ -293,11 +303,25 @@
     );
   }
 
-  // The first arrangement that leaves the atlas whole: all three, without the colour, without the
-  // subject, then the atlas alone. The atlas is dropped only for the progress of the reader's scan,
-  // which then stands alone where the two do not fit, without its caption where it is tighter still.
-  const ARRANGEMENTS = [[], ['colour'], ['subject'], ['colour', 'subject']] as const;
-  const PROCESSING = [[], ['colour'], ['colour', 'atlas'], ['colour', 'atlas', 'caption']] as const;
+  // The first arrangement that leaves the atlas whole: every part, without the internal anatomy, then
+  // also without the colour, without the subject, then the atlas alone. The atlas is dropped only for
+  // the progress of the reader's scan, which then stands alone where the two do not fit, without its
+  // caption where it is tighter still.
+  const ARRANGEMENTS = [
+    [],
+    ['detail'],
+    ['detail', 'colour'],
+    ['detail', 'subject'],
+    ['detail', 'colour', 'subject'],
+    ['detail', 'colour', 'subject', 'atlas-caption'],
+  ] as const;
+  const PROCESSING = [
+    [],
+    ['detail'],
+    ['detail', 'colour'],
+    ['detail', 'colour', 'atlas'],
+    ['detail', 'colour', 'atlas', 'caption'],
+  ] as const;
   function fit() {
     if (!summaryNode) return;
     const processing = scan.state.status === 'working' && !scan.state.opened;
@@ -310,11 +334,21 @@
       else summaryNode.removeAttribute('data-short');
       if (whole()) return;
     }
+    // The chooser still names the tab that set the atlas when only the atlas name fits here.
+    if (atlasSource) {
+      summaryNode.dataset.short += ' atlas-source';
+      if (whole()) return;
+    }
+    summaryNode.dataset.short += ' truncate';
   }
 
   // A new summary or language changes the width; so do the window, the font and the room.
+  // The language and the reference are followed by value: given again unchanged, as each change of
+  // the view gives them, they ask for no fit, which is a forced layout per arrangement tried.
+  const fittedLanguage = $derived(lang);
+  const fittedReference = $derived(reference);
   $effect(() => {
-    void [summaryLabel, lang, reference];
+    void [summaryLabel, fittedLanguage, fittedReference];
     untrack(fit);
   });
   $effect(() => {
@@ -355,6 +389,7 @@
     touring && target instanceof Element && target.closest('.guide-card') !== null;
   $effect(() => {
     if (!open) return;
+    panel.scrollTop = 0;
     const outside = (event: PointerEvent) => {
       if (root.contains(event.target as Node) || onTourCard(event.target)) return;
       instant = keyed = false;
@@ -381,7 +416,6 @@
   $effect(() => {
     if (!open || reference || !onPanel) return;
     const report = onPanel;
-    const panel = root.querySelector<HTMLElement>('.masthead-data')!;
     const measure = () =>
       report(
         (panel.offsetParent as HTMLElement).getBoundingClientRect().left +
@@ -475,10 +509,16 @@
   >
     <span bind:this={summaryNode} class="data-summary">
       <!-- The space keeps the parts apart as words, where the flex gap only parts them on screen. -->
-      {#each summaryShown as { part, text } (part)}
+      {#each summary as { part, text } (part)}
         <span class="data-summary-part" data-part={part}>
           <span class="data-summary-caption">{captions[part]}</span>
-          <span class="data-summary-value">{text}</span>
+          <span class="data-summary-value">
+            {#if part === 'atlas' && atlasSource}
+              {atlasValue}<span class="atlas-source">{atlasSource}</span>
+            {:else}
+              {text}
+            {/if}
+          </span>
         </span>{' '}
       {/each}
     </span>
@@ -487,9 +527,15 @@
       <span class="data-scan-progress" aria-hidden="true" style:--share={scan.state.share}></span>
     {/if}
   </button>
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div
+    bind:this={panel}
     id={dataId}
     class="masthead-data scroll-edge"
+    role="group"
+    aria-label={copy.dataSummary}
+    aria-describedby={open && !Lists ? `${dataId}-loading` : undefined}
+    tabindex={open && !Lists ? 0 : -1}
     data-open={open ? '' : undefined}
     data-instant={instant ? '' : undefined}
   >
@@ -554,7 +600,7 @@
         {scanFile}
       />
     {:else if open}
-      <p class="data-loading" role="status">{copy.loading}</p>
+      <p class="data-loading" id={`${dataId}-loading`} role="status">{copy.loading}</p>
     {/if}
   </div>
 </div>
@@ -575,7 +621,7 @@
       visibility: hidden;
     }
 
-    /* The summary: caption and value for the subject, the atlas and the colour, on one line. */
+    /* The summary: caption and value for the subject, the atlas, the colour and the internal anatomy, on one line. */
     .data-bar .data-toggle {
       position: relative;
       display: inline-flex;
@@ -668,16 +714,21 @@
     .data-summary-value {
       min-width: 0;
       overflow: hidden;
-      text-overflow: ellipsis;
       color: var(--text-primary);
       font-weight: 600;
       /* Loading progress counts up inside the value without shaking it. */
       font-variant-numeric: tabular-nums;
     }
+    .data-summary:global([data-short~='truncate']) .data-summary-value {
+      text-overflow: ellipsis;
+    }
+    .data-summary:global([data-short~='detail'] [data-part='detail']),
     .data-summary:global([data-short~='colour'] [data-part='colour']),
     .data-summary:global([data-short~='subject'] [data-part='subject']),
     .data-summary:global([data-short~='atlas'] [data-part='atlas']),
-    .data-summary:global([data-short~='caption'] .data-summary-caption) {
+    .data-summary:global([data-short~='caption'] .data-summary-caption),
+    .data-summary:global([data-short~='atlas-caption'] [data-part='atlas'] .data-summary-caption),
+    .data-summary:global([data-short~='atlas-source']) .atlas-source {
       display: none;
     }
 
@@ -778,13 +829,19 @@
         right: auto;
         left: min(
           calc(var(--stage-gutter) - 1px - var(--space-2)),
-          calc(100vw - var(--rail-width) - var(--data-width) - var(--space-3))
+          calc(
+            100vw - var(--masthead-rail-width, var(--rail-width)) - var(--data-width) -
+              var(--space-3)
+          )
         );
         transform-origin: top left;
       }
     }
 
     @media (min-width: 801px), (max-height: 480px) and (orientation: landscape) {
+      .masthead-data[data-open] {
+        container: data-columns / inline-size;
+      }
       .masthead-data {
         /* The Colour list spans all three rows. The first two size to Atlas and Subject. */
         grid-template-rows: max-content max-content 1fr;

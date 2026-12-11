@@ -25,7 +25,9 @@ import {
 } from 'three';
 import type { Intersection, Material, MeshPhysicalMaterial, StencilOp, WebGLRenderer } from 'three';
 import { MeshBVH, acceleratedRaycast, computeBoundsTree } from 'three-mesh-bvh';
+import { RestingGroup } from '../render/resting-group.ts';
 import { liftFor } from './highlight.ts';
+import { boundVertices } from './vertex-box.ts';
 import { sectionTriangles } from './plane-section.ts';
 import type { BvhGeometry, SectionResult } from './plane-section.ts';
 import type { CutJobResult, CutReply, WorkerMessage } from './section-worker.ts';
@@ -219,7 +221,8 @@ export class SolidSections {
     probe.matrix.copy(source.matrixWorld);
     probe.matrixWorld.copy(source.matrixWorld);
     probe.raycast = acceleratedRaycast;
-    const group = new Group();
+    // Most solids are hidden in any one cut, and each pick walks them all.
+    const group = new RestingGroup();
     const back = new Mesh(
       source.geometry,
       stencilMaterial(this.plane, BackSide, IncrementWrapStencilOp),
@@ -247,7 +250,7 @@ export class SolidSections {
     cap.onAfterRender = clearWindings;
     group.add(back, front, cap);
     this.group.add(group);
-    source.geometry.computeBoundingBox();
+    boundVertices(source.geometry);
     const bounds = source.geometry.boundingBox!.clone().applyMatrix4(source.matrixWorld);
     this.solids.push({
       source,
@@ -415,12 +418,27 @@ export class SolidSections {
     );
   }
 
-  /** Copy geometry to the worker ahead of the first drag. */
+  /**
+   * Copy geometry to the worker ahead of the first drag. The copies are some seventy megabytes on the
+   * published brain: they are made while the page stays idle, and from its next idle time once it
+   * has something else to do. A solid added meanwhile is copied when a cut first needs it.
+   */
   warm(): void {
-    const run = () => {
+    let waiting: Solid[] | null = null;
+    let next = 0;
+    const run = (deadline?: IdleDeadline) => {
       // A failed worker is the next build's rejection to report; a warm-up has nothing to add.
       if (this.workerError || !this.ensureWorker()) return;
-      for (const solid of this.solids) this.postSolid(solid);
+      waiting ??= [...this.solids];
+      while (next < waiting.length) {
+        const solid = waiting[next++]!;
+        // One removed since is no longer the worker's to hold.
+        if (this.solids.includes(solid)) this.postSolid(solid);
+        if (next < waiting.length && deadline && deadline.timeRemaining() <= 0) {
+          requestIdleCallback(run);
+          return;
+        }
+      }
     };
     if (typeof requestIdleCallback === 'function') requestIdleCallback(run);
     else setTimeout(run, 0);

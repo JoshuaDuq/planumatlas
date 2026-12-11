@@ -78,6 +78,11 @@ vi.mock('three', async (importOriginal) => {
   }
   return { ...original, WebGLRenderer: FakeRenderer };
 });
+// The scene compiles its environment map's programs as it is made, which the fake renderer cannot do.
+vi.mock('./render/lighting.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./render/lighting.ts')>()),
+  prepareEnvironment: () => undefined,
+}));
 
 beforeEach(() => {
   fakes.observers = [];

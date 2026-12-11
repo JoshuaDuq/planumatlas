@@ -89,6 +89,14 @@ def test_a_near_tie_that_could_not_come_from_one_hemispheres_posteriors_is_refus
         boundary_certainty.load(config, place(config, near_ties, labels))
 
 
+def test_a_near_tie_between_two_labels_drawn_as_one_is_dropped(config):
+    labels = slab(9001, 7)
+    near_ties = np.zeros_like(labels)
+    near_ties[0, 0, 0], near_ties[0, 0, 1] = 310, 7
+    loaded = boundary_certainty.load(config, place(config, near_ties, labels))
+    assert loaded[0, 0, 0] == 0 and loaded[0, 0, 1] == 7
+
+
 def test_a_near_tie_volume_off_the_label_grid_is_refused(config):
     labels = slab(7, 8)
     grid = place(config, np.zeros_like(labels), labels)

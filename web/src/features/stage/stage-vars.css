@@ -52,19 +52,43 @@
         --gizmo-drop: 0px;
         --scale-inset: var(--space-2);
       }
+      /* A wide scale can reach under the gizmo when the legend beside it is shorter. */
+      #viewport[data-key-top][data-chrome='stacked']:not(:fullscreen, [data-sheet-full='true']) {
+        --scale-inset: max(
+          var(--space-2),
+          var(--stage-gutter) + var(--gizmo-size) - var(--gizmo-spill) + var(--space-2) -
+            var(--key-top)
+        );
+      }
+      /* A tall toolbar leaves a shallow strip below the legend. Keep the number under the rule,
+         beside the gizmo, so the toolbar cannot cover the end of the measurement. */
+      #viewport[data-key-top][data-dock-tall='true']:not(:fullscreen, [data-sheet-full='true']) {
+        --scale-inset: var(--space-1);
+        --scale-rule-row: 6px;
+      }
+      #viewport[data-key-top][data-dock-tall='true']:not(:fullscreen, [data-sheet-full='true'])
+        .scale-bar {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0;
+      }
       #viewport[data-key-top]:not(:fullscreen, [data-sheet-full='true']) .stage-keys {
         left: calc(var(--vis-left) + var(--stage-gutter));
         right: auto;
         align-items: flex-start;
       }
-      /* Leave a row of anatomy between the scale, the orientation letters and the dock. */
+      /* Reserve reading room for an open list; a folded title only needs to clear the scale. */
+      .stage-keys:has(.stage-key-toggle[aria-expanded='true']) {
+        --key-reading-room: calc(3 * var(--lh-caption) + var(--space-5) + var(--control-height));
+      }
       #viewport[data-key-top]:not(:fullscreen, [data-sheet-full='true'])
         .stage-keys:has(> .stage-key:only-child) {
         max-height: max(
           2 * var(--control-height) + var(--space-1),
           calc(
             100% - var(--vis-top) - var(--vis-bottom) - var(--dock-height) - 3 *
-              var(--stage-gutter) - 3 * var(--lh-caption) - var(--space-5) - var(--control-height)
+              var(--stage-gutter) -
+              var(--key-reading-room, calc(var(--lh-caption) + var(--space-2)))
           )
         );
       }

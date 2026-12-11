@@ -116,6 +116,15 @@
     focusSearch(mode);
   }
 
+  /** The query shown in the collapsed sheet's search button. */
+  export function searchQuery(mode: Explorer): string {
+    if (mode === 'anatomy') return current.query.trim();
+    if (mode === 'functions') return current.functionQuery.trim();
+    if (mode === 'deficits') return current.clinicalQuery.trim();
+    if (mode === 'circuits') return circuitList?.searchQuery() ?? '';
+    return tracts?.searchQuery() ?? '';
+  }
+
   /** The `/` key: the search of the list in front. */
   export function focusSearch(mode: Explorer) {
     if (mode === 'functions') functions.focusSearch();
@@ -144,7 +153,7 @@
   settings={current}
 />
 
-<div class="mode" hidden={current.explorer !== 'anatomy'}>
+<div class="mode anatomy" hidden={current.explorer !== 'anatomy'}>
   <AnatomyExplorer
     bind:this={tree}
     lang={current.lang}
@@ -211,7 +220,7 @@
   <DeficitList
     explorer={deficits}
     view={current}
-    showShortcut={app.keyPreference.enabled}
+    showShortcut
     elsewhere={othersOf('deficits')}
     onElsewhere={(mode, query) => carry(mode, query)}
   />
@@ -221,13 +230,13 @@
   <CircuitList
     bind:this={circuitList}
     model={circuits}
-    showShortcut={app.keyPreference.enabled}
+    showShortcut
     elsewhere={othersOf('circuits')}
     onElsewhere={(mode, query) => carry(mode, query)}
   />
 </div>
 
-<div class="mode" hidden={current.explorer !== 'diffusion'}>
+<div class="mode diffusion" hidden={current.explorer !== 'diffusion'}>
   <TractsExplorer
     bind:this={tracts}
     {engine}
@@ -261,7 +270,7 @@
       min-height: 0;
     }
     /* The scrolling bodies of the lists that have no scroller of their own (layout.css:140-149). */
-    .functions > :global(.browser),
+    .functions :global(.browser),
     .deficits :global(.deficit-body),
     .circuits > :global(.browser) {
       /* Keep absolutely positioned accessibility text inside its scrolling panel. */
@@ -276,7 +285,7 @@
     .deficits > :global(.deficit-head) {
       flex: none;
     }
-    .functions > :global(.head),
+    .functions :global(.head),
     .circuits > :global(.head) {
       flex: none;
     }
@@ -287,12 +296,12 @@
       .circuits {
         timeline-scope: --list-scroll;
       }
-      .functions > :global(.browser),
+      .functions :global(.browser),
       .deficits :global(.deficit-body),
       .circuits > :global(.browser) {
         scroll-timeline: --list-scroll block;
       }
-      .functions > :global(.head),
+      .functions :global(.head),
       .deficits > :global(.deficit-head),
       .circuits > :global(.head) {
         border-bottom-color: transparent;
@@ -302,9 +311,35 @@
       }
     }
 
+    :global(#navigator):has(> :is(.functions, .circuits, .deficits):not([hidden])) {
+      container: explorer-list / size;
+    }
+    .diffusion {
+      container: tract-list / size;
+    }
+    .anatomy {
+      container: anatomy-list / size;
+    }
+    /* Share the panel with search when pinning the field would leave barely one result line. */
+    @container explorer-list (max-height: 12rem) {
+      .circuits,
+      .deficits {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
+        scroll-timeline: --list-scroll block;
+      }
+      .circuits > :global(.browser),
+      .deficits :global(.deficit-body) {
+        flex: none;
+        overflow: visible;
+        scroll-timeline: none;
+      }
+    }
+
     /* The phone sheet: H6's #navigator carries the home-indicator padding, so there is one rule (phone.css:226-231). */
     @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
-      .functions > :global(.browser),
+      .functions :global(.browser),
       .deficits :global(.deficit-body),
       .circuits > :global(.browser) {
         -webkit-overflow-scrolling: touch;

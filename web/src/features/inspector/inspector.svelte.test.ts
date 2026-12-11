@@ -33,6 +33,7 @@ import '../../app/layout.css';
 import ConnectivitySection from './ConnectivitySection.svelte';
 import DomainSection from './DomainSection.svelte';
 import NetworkSection from './NetworkSection.svelte';
+import { loadFtractSection } from './ftract-section.svelte.ts';
 import Fixture from './inspector-test-support.svelte';
 
 const V1 = 'hcp-mmp:left:1';
@@ -1591,6 +1592,8 @@ describe('F-TRACT stimulation responses', () => {
 
   test('a Julich-Brain area lists its drawn rates, the first ten in view, and counts the rest', async () => {
     render(Fixture, { regionId: AREA_45 });
+    // The section is a chunk of its own, which the first Julich-Brain area fetches.
+    await expect.poll(() => section('Stimulation responses')).toBeDefined();
     const responses = section('Stimulation responses');
     expect(responses.open).toBe(false);
     responses.open = true;
@@ -1625,6 +1628,7 @@ describe('F-TRACT stimulation responses', () => {
   });
 
   test('an area F-TRACT does not have, and a region of another atlas, show no F-TRACT section', async () => {
+    await loadFtractSection();
     const screen = await render(Fixture, { regionId: AREA_6V1 });
     expect(section('Stimulation responses')).toBeUndefined();
     await screen.rerender({ regionId: V1 });
@@ -1640,6 +1644,7 @@ describe('F-TRACT stimulation responses', () => {
   });
 
   test('French', async () => {
+    await loadFtractSection();
     render(Fixture, { regionId: AREA_45, lang: 'fr' });
     const responses = section('Réponses à la stimulation');
     responses.open = true;

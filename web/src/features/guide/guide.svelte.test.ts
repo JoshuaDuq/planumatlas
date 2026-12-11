@@ -89,7 +89,10 @@ beforeEach(async () => {
   sheetCalls = [];
 });
 afterEach(() => {
-  document.querySelector<HTMLButtonElement>('.driver-popover-close-btn')?.click();
+  const exit =
+    document.querySelector<HTMLButtonElement>('.guide-skip') ??
+    document.querySelector<HTMLButtonElement>('.driver-popover-close-btn');
+  exit?.click();
   removeEventListener('hashchange', recordHash);
   dataEvents.abort();
   document.getElementById('fixture')?.remove();
@@ -144,8 +147,13 @@ const start = (lang: 'en' | 'fr' = 'en', short = false) =>
 const card = () => document.querySelector<HTMLElement>('.driver-popover')!;
 const title = () => card().querySelector('.driver-popover-title')!.textContent;
 const next = () => card().querySelector<HTMLButtonElement>('.driver-popover-next-btn')!;
-const key = (target: Element, type: 'keydown' | 'keyup', name: string) => {
-  const event = new KeyboardEvent(type, { key: name, bubbles: true, cancelable: true });
+const key = (
+  target: Element,
+  type: 'keydown' | 'keyup',
+  name: string,
+  init?: KeyboardEventInit,
+) => {
+  const event = new KeyboardEvent(type, { key: name, bubbles: true, cancelable: true, ...init });
   target.dispatchEvent(event);
   return event;
 };
@@ -467,6 +475,7 @@ test('every stop leaves the page live, the welcome too, and a press outside the 
 
 test('the close says whether a pointer or the keyboard ended the tour', async () => {
   start();
+  next().click();
   await userEvent.click(card().querySelector('.driver-popover-close-btn')!);
   start();
   next().focus();
@@ -480,7 +489,7 @@ test('starting the tour again ends the one under way first, so the reader’s vi
   start();
   expect(closed).toBe(1);
   expect(title()).toBe('Welcome to Planum');
-  card().querySelector<HTMLButtonElement>('.driver-popover-close-btn')!.click();
+  card().querySelector<HTMLButtonElement>('.guide-skip')!.click();
   expect(location.hash).toBe(READER);
 });
 
@@ -759,6 +768,29 @@ test('a phone’s first cards sit above the dock, in a band the anatomy is frame
   expect(reserved.at(-1)).toEqual({ right: 0, bottom: 0 });
 });
 
+test('the opening cards leave the stage clear when they fit on a raised phone sheet', async () => {
+  await page.viewport(390, 844);
+  const sheet = document.getElementById('sheet')!;
+  const tabs = document.querySelector<HTMLElement>('.workspace-tabs')!;
+  sheet.dataset.panel = 'shown';
+  sheet.append(tabs);
+  Object.assign(tabs.style, { position: 'fixed', top: '480px' });
+  Object.assign(document.querySelector<HTMLElement>('.stage-dock')!.style, {
+    position: 'fixed',
+    top: '380px',
+    bottom: 'auto',
+  });
+  start();
+  for (const stop of ['Welcome to Planum', 'Turn the brain']) {
+    expect(title()).toBe(stop);
+    await expect
+      .poll(() => Math.round(card().getBoundingClientRect().top))
+      .toBe(Math.round(tabs.getBoundingClientRect().bottom + 8));
+    expect(reserved.at(-1)).toEqual({ right: 0, bottom: 0 });
+    next().click();
+  }
+});
+
 test('a phone’s panel tab cards sit under the tabs, over the raised sheet, else above the dock', async () => {
   await page.viewport(390, 800);
   Object.assign(document.querySelector<HTMLElement>('#viewport')!.style, { height: '600px' });
@@ -818,6 +850,7 @@ test('the first card offers Skip tour, by pointer or keyboard, which closes it f
   start();
   const skip = () => card().querySelector<HTMLButtonElement>('.guide-skip');
   expect(skip()!.textContent).toBe('Skip tour');
+  expect(card().querySelector('.driver-popover-close-btn')?.checkVisibility()).toBeFalsy();
   await userEvent.click(skip()!);
   expect([closed, closedBy, location.hash]).toEqual([1, [{ pointer: true }], READER]);
   expect(document.querySelector('.driver-popover')).toBeNull();
@@ -871,6 +904,10 @@ test('a target re-rendered after the tour starts is still the one highlighted', 
 
 test('the card answers the arrows and Escape, claimed from the page keymap; elsewhere they stay the page’s', () => {
   start();
+  for (const modifier of ['altKey', 'ctrlKey', 'metaKey', 'shiftKey', 'isComposing']) {
+    expect(key(next(), 'keydown', 'ArrowRight', { [modifier]: true }).defaultPrevented).toBe(false);
+  }
+  expect(title()).toBe('Welcome to Planum');
   for (const name of ['ArrowUp', 'ArrowDown']) {
     expect(key(next(), 'keydown', name).defaultPrevented, name).toBe(true);
   }
@@ -932,4 +969,9 @@ test('a card taller than a short window stays inside it, scrolls its words, and 
   expect(card().hasAttribute('data-scrollable')).toBe(true);
   expect(document.activeElement).toBe(next());
   expect(card().scrollTop).toBe(0);
+  await userEvent.keyboard('{ArrowDown}');
+  await expect.poll(() => card().scrollTop).toBeGreaterThan(0);
+  await userEvent.keyboard('{ArrowUp}');
+  await expect.poll(() => card().scrollTop).toBe(0);
+  expect(document.activeElement).toBe(next());
 });

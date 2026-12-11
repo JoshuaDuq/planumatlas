@@ -22,7 +22,8 @@ const surface = (state, extra) => stage({ view: 'left', ...state }, extra);
 const lateral = (state, extra) => surface({ hemi: 'left', internal: '0', ...state }, extra);
 const cut = (plane, pos, view, state, extra) => stage({ ...state, cut: plane, pos, view }, extra);
 const tracts = (view, ids, state) => stage({ ...state, tab: 'diffusion', view, opacity: '0.16', tracts: ids });
-const mri = (plane, pos, view, state, extra) => ({ ...cut(plane, pos, view, state), mri: plane, ...extra });
+// That plane of Linked MRI, the scan alone unless `extra` gives other steps.
+const mri = (plane, pos, view, state, extra) => ({ ...cut(plane, pos, view, state), mri: plane, steps: [['click', 'button', 'Linked MRI'], NO_OVERLAY], ...extra });
 
 // A panel of the interface for the state another panel links: the region detail or a profile, in each theme.
 const panel = (view, steps = [], extra) => ({ ...view, steps, shot: '#inspector .detail-body', themed: true, link: false, ...extra });
@@ -40,12 +41,15 @@ const agreement = (label, pos, crop) => ({
   ...cut('coronal', pos, 'anterior', { detail: 'aseg', region: `aseg:left:${label}`, cortex: '0' }),
   steps: [...research('Segmentation agreement'), ['click', 'button', 'Show on linked MRI']], mri: 'coronal', crop, enlarge: 16,
 });
+// A NextBrain cut through the left red nucleus, the camera close on the midbrain.
+const redNucleus = { detail: 'nextbrain', region: 'nextbrain:left:385', cut: 'coronal', pos: '-7', view: 'anterior', cortex: '0', cam: '-8,12,-75,-8,12,7' };
 const layerPaint = [['css', '#inspector summary:has-text("Layers (one histological brain)")'], ['click', 'button', 'Paint layer IV across the cortex']];
 const hippocampus = { atlas: 'desikan', detail: 'aseg', region: 'aseg:left:17' };
 const disorder = [...research('In disorders'), ['css', '#inspector .evidence-section :is(button, tr, li):has-text("Schizophrenia")']];
 const connectivity = [...research('Functional connectivity'), ['click', 'button', 'Paint on the brain']];
 const HIDE_TOOLBAR = ['style', '.stage-toolbar>.popover-host>button{visibility:hidden!important}'];
 const VIEW_3D = ['css', '.mpr-dock .mpr-overlay [role="radio"]:has-text("3D view")'];
+const NO_OVERLAY = ['css', '.mpr-dock .mpr-overlay [role="radio"]:has-text("None")'];
 const putamen = { region: 'learning:left:putamen' };
 
 /** Maps opened in the Overlay tool. A map with a url is downloaded; the other is written by figure_plots.py. */
@@ -339,7 +343,7 @@ export const FIGURES = [
   },
   {
     name: 'linked-mri-1', to: 'docs', columns: 2, aspect: 0.652,
-    panels: [[], [['css', '.mpr-dock .mpr-overlay [role="radio"]:has-text("Segmentation")']]].map((steps, index) => ({
+    panels: [[NO_OVERLAY], [['css', '.mpr-dock .mpr-overlay [role="radio"]:has-text("Segmentation")']]].map((steps, index) => ({
       ...cut('coronal', '-10', 'anterior'), steps: [['click', 'button', 'Linked MRI'], ...steps],
       shot: '.mpr-dock', contain: true, scale: 3, viewport: [1900, 1000], link: index === 0,
     })),
@@ -367,6 +371,17 @@ export const FIGURES = [
       agreement('18', '10', [0.531, 0.414, 0.648, 0.531]),
       agreement('10', '-16', [0.485, 0.335, 0.625, 0.475]),
       { plot: 'segmentation-dice' },
+    ],
+  },
+  {
+    name: 'donor-tissue-1', to: 'docs', columns: 3, aspect: 0.9,
+    panels: [
+      stage(redNucleus),
+      panel(stage(redNucleus), research('Donor tissue'), { shot: section('Donor tissue') }),
+      {
+        ...stage(redNucleus), link: false, shot: '#inspector .plate-frame', scale: 4, contain: true,
+        steps: [...research('Donor tissue'), ['click', 'button', 'Zoom in'], ['style', '.plate-zoom{visibility:hidden!important}']],
+      },
     ],
   },
   {

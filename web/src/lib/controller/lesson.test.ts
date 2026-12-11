@@ -374,6 +374,8 @@ describe('the Linked MRI', () => {
     const [step] = circuit.steps;
     await onFirstLandmark(scene, circuit.id);
     scene.session.setExplorer('circuits');
+    // A reader's Segmentation choice is replaced by the 3D view's colours.
+    scene.engine.sections.setDisplay({ overlay: true });
     const mark = scene.engine.calls.length;
     await scene.excursions.openLinkedMri({ atRegion: true, instant: true });
     await scene.settled();
@@ -400,7 +402,8 @@ describe('the Linked MRI', () => {
       scene.engine.model.anchorOf(step!.region),
     );
     assert.equal(scene.engine.sections.state.mode, step!.plane);
-    assert.equal(scene.engine.sections.state.overlay, true);
+    assert.equal(scene.engine.sections.state.overlay, false);
+    assert.equal(scene.engine.sections.state.colours, true);
   });
 
   test('the prepared plane waits for nothing a reader has moved on from', async () => {

@@ -195,6 +195,32 @@ describe('mode tabs', () => {
     }
   });
 
+  test('enlarging the text keeps the selected tab or the keyboard-focused tab in view', async () => {
+    await mount({ explorer: 'diffusion' });
+    const bar = document.querySelector<HTMLElement>('[role=tablist]')!;
+    const tracts = el(tab('Tracts'));
+    const anatomy = el(tab('Anatomy'));
+    const fits = (item: HTMLElement) => {
+      const box = item.getBoundingClientRect();
+      const strip = bar.getBoundingClientRect();
+      return box.left >= strip.left && box.right <= strip.right;
+    };
+    const before = focused();
+    try {
+      document.documentElement.style.fontSize = '24px';
+      await expect.poll(() => bar.scrollWidth > bar.clientWidth && fits(tracts)).toBe(true);
+      expect(focused()).toBe(before);
+      tracts.focus();
+      await userEvent.keyboard('{Home}');
+      document.documentElement.style.fontSize = '32px';
+      await expect.poll(() => fits(anatomy)).toBe(true);
+      expect(focused()).toBe(anatomy);
+      expect(tracts.getAttribute('aria-selected')).toBe('true');
+    } finally {
+      document.documentElement.style.fontSize = '';
+    }
+  });
+
   test('the tab in front is the registered "active tab" focus target', async () => {
     await mount({ explorer: 'deficits' });
     expect(requestFocus(FOCUS_TARGETS.activeTab)).toBe(true);

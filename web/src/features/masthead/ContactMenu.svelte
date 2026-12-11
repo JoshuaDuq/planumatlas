@@ -11,12 +11,12 @@
   import IconButton from '../../lib/ui/IconButton.svelte';
   import Popover from '../../lib/ui/Popover.svelte';
 
-  let { lang }: { lang: Language } = $props();
+  let { lang, open = $bindable(false) }: { lang: Language; open?: boolean } = $props();
 
   const copy = $derived(t(lang, 'footer'));
 </script>
 
-<Popover class="contact-menu">
+<Popover class="contact-menu" bind:open>
   {#snippet trigger({ props })}
     <!-- Bits adds aria-haspopup="dialog"; this is a disclosure, as Share is. -->
     <IconButton

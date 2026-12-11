@@ -116,6 +116,22 @@ test('the first opening asks for the library once and lists Planum, then each wo
   expect(shown.loadReferences).toHaveBeenCalledTimes(1);
 });
 
+test('the jump near the title leads to the references and their export actions', async () => {
+  render(Fixture, props());
+  await open();
+  const heading = page.getByRole('heading', { name: 'References for this view' }).element();
+  const jump = page.getByRole('button', { name: 'References for this view' }).element();
+  expect(jump.getBoundingClientRect().top).toBeLessThan(dialog().getBoundingClientRect().bottom);
+  (jump as HTMLButtonElement).focus();
+  await userEvent.keyboard('{Enter}');
+  expect(document.activeElement).toBe(heading);
+  expect(heading.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+    dialog().querySelector('.dialog-header')!.getBoundingClientRect().bottom - 1,
+  );
+  await userEvent.keyboard('{Tab}');
+  expect(document.activeElement).toBe(page.getByRole('button', { name: 'Copy as text' }).element());
+});
+
 test('Copy as text puts the list on the clipboard, a work a line with its link, and says so', async () => {
   const write = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
   render(Fixture, props());

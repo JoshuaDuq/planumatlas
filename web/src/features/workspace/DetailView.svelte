@@ -20,11 +20,11 @@
   import type { CircuitExplorer } from '../circuits/circuits-explorer.svelte.ts';
   import RelatedCircuits from '../circuits/RelatedCircuits.svelte';
   import { bodyMapPanel, loadBodyMapPanel } from '../circuits/body-map-panel.svelte.ts';
+  import { loadVisualFieldPanel, visualFieldPanel } from '../circuits/visual-field-panel.svelte.ts';
   import {
     languageNetworkPanel,
     loadLanguageNetworkPanel,
   } from '../circuits/language-network-panel.svelte.ts';
-  import { loadVisualFieldPanel, visualFieldPanel } from '../circuits/visual-field-panel.svelte.ts';
   import DeficitProfile from '../deficits/DeficitProfile.svelte';
   import type { DeficitsExplorer } from '../deficits/explorer.svelte.ts';
   import RelatedDeficits from '../deficits/RelatedDeficits.svelte';
@@ -85,12 +85,6 @@
   const VisualFieldMap = $derived(visualFieldPanel.component);
   $effect(() => {
     if (circuits.map.open) void loadVisualFieldPanel();
-  });
-  // The map's territories download with the page, ahead of its panel, which asks again as it mounts.
-  $effect(() => {
-    if (circuits.map.available) {
-      circuits.map.loadTerritories().catch((error: unknown) => console.error(error));
-    }
   });
   const BodyMap = $derived(bodyMapPanel.component);
   $effect(() => {

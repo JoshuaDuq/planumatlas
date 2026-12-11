@@ -8,6 +8,7 @@ export const PREF_KEYS = {
   singleKeyShortcuts: 'planum.single-key-shortcuts',
   stageHint: 'planum.stage-hint',
   guide: 'planum.guide',
+  detailTip: 'planum.detail-tip',
   stars: 'planum.stars',
   freesurferLicence: 'planum.freesurfer-licence',
   keptScan: 'planum.kept-scan',

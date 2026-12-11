@@ -13,6 +13,7 @@
   import type { Crumb } from '../../lib/core/workspace.ts';
   import type { Language } from '../../lib/types/index.ts';
   import { ARIA_KEYSHORTCUTS } from '../../lib/controller/keymap.ts';
+  import { singleKeyShortcut } from '../../lib/ui/single-key-shortcut.ts';
   import IconButton from '../../lib/ui/IconButton.svelte';
 
   type Props = {
@@ -48,14 +49,15 @@
   const group = $derived(crumbs[1]);
 </script>
 
-<div class="detail-location">
-  <nav class="detail-path" aria-label={copy.path}>
+<div class="detail-location" class:named-back={backLabel && !group}>
+  <nav class="detail-path" class:mode-back={group && !backLabel} aria-label={copy.path}>
     <ol>
       <li>
         <button
           type="button"
           class="detail-back"
           aria-label={backLabel ?? copy.back(list.label)}
+          data-tooltip={group && !backLabel ? copy.back(list.label) : undefined}
           aria-disabled={backBusy || undefined}
           bind:this={back}
           onclick={onBack}
@@ -93,7 +95,7 @@
       icon="search"
       label={search.label}
       data-tooltip={search.label}
-      aria-keyshortcuts={ARIA_KEYSHORTCUTS.search}
+      aria-keyshortcuts={singleKeyShortcut(ARIA_KEYSHORTCUTS.search)}
       onclick={search.onclick}
     />
   {/if}
@@ -145,10 +147,10 @@
     li:has(+ li) {
       flex: none;
     }
-    /* With Restore beside two crumbs, Back can shorten before the group loses its target. */
-    .detail-location:has(.detail-trailing > :global(button)):has(.detail-crumb) {
-      container: restore-location / inline-size;
+    .detail-location:has(.detail-crumb) {
+      container: detail-location / inline-size;
     }
+    /* With Restore beside two crumbs, Back can shorten before the group loses its target. */
     .detail-location:has(.detail-trailing > :global(button)) .detail-path:has(li + li) {
       --group-slot: calc(2 * var(--space-8) + var(--space-3));
       min-width: calc(var(--control-height) + var(--group-slot));
@@ -207,12 +209,26 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    .named-back:has(.detail-trailing > :global(button)) .detail-back-label {
+      white-space: normal;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+    }
     .detail-back[aria-disabled='true'] {
       color: var(--text-tertiary);
       cursor: default;
     }
     .detail-stepper {
       display: contents;
+    }
+    .detail-location:has(:global(.start-route)) {
+      flex-wrap: wrap;
+      height: auto;
+      min-height: var(--tab-height);
+    }
+    .detail-location:has(:global(.start-route)) .detail-path {
+      flex-basis: 0;
+      min-height: var(--tab-height);
     }
     /* The bar's full height, its glyph on the panel's inset. */
     .detail-location > :global(.detail-search) {
@@ -243,7 +259,43 @@
       text-align: start;
       text-wrap: balance;
     }
-    @container restore-location (max-width: 13rem) {
+    /* Give a named return destination its own row when Restore also needs the space. */
+    @container detail-panel (max-width: 13rem) {
+      .named-back:has(.detail-trailing > :global(button)) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+      }
+      .named-back .detail-path:has(~ .detail-trailing > :global(button)) {
+        grid-column: 1 / -1;
+        min-height: var(--control-height);
+      }
+      .named-back .detail-trailing > :global(button) {
+        min-height: var(--control-height);
+        padding-left: var(--panel-inset);
+      }
+    }
+    @container detail-location (max-width: 13rem) {
+      .detail-location:has(:global(.start-route)) .detail-path {
+        flex-basis: 100%;
+        min-height: var(--control-height);
+      }
+      .detail-stepper > :global(.circuit-stepper:has(.start-route)) {
+        flex: 1;
+        min-width: 0;
+        grid-template-columns: minmax(0, 1fr);
+        margin: 0 0 var(--space-1) var(--panel-inset);
+      }
+      .detail-stepper :global(.start-route) {
+        padding-inline: var(--space-2);
+      }
+      /* The selected tab above already names the mode. Keep its back arrow and show the place. */
+      .mode-back .detail-back-label,
+      .mode-back li + li > .chevron {
+        display: none;
+      }
+      .mode-back .detail-back {
+        min-width: var(--control-height);
+      }
       .detail-crumb {
         padding-inline: var(--space-1);
       }

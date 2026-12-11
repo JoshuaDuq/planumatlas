@@ -32,6 +32,7 @@
     align?: 'start' | 'center' | 'end';
     class?: string;
     style?: string;
+    labelledby?: string;
     /** Renders the trigger element; spread `props` on it. */
     trigger: Snippet<[{ props: Record<string, unknown> }]>;
     /** `close` shuts the popover and returns focus to the trigger, for a command chosen inside. */
@@ -44,6 +45,7 @@
     align = 'end',
     class: className,
     style,
+    labelledby,
     trigger,
     children,
   }: Props = $props();
@@ -157,6 +159,7 @@
     {#if variant === 'stage'}
       <Popover.ContentStatic
         bind:ref={content}
+        aria-labelledby={labelledby ?? triggerId}
         class={['popover', className]}
         data-variant="stage"
         data-instant={instant ? '' : undefined}
@@ -172,6 +175,7 @@
     {:else}
       <Popover.Content
         bind:ref={content}
+        aria-labelledby={labelledby ?? triggerId}
         class={['popover', className]}
         data-variant="menu"
         data-instant={instant ? '' : undefined}

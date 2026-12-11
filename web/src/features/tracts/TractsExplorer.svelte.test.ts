@@ -1,6 +1,7 @@
 // The Tracts panel against the fake engine (F2): keyboard paths, focus hand-offs, live regions,
 // event order. Ported from viewer/diffusion/native-ui.test.js (source-text checks became DOM checks)
 // and chrome.contract.test.js:226.
+import { tick } from 'svelte';
 import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { cdp, page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
@@ -526,6 +527,18 @@ describe('a link’s bundles', () => {
 });
 
 describe('the search', () => {
+  test('clearing a tract search restores the place where browsing left off', async () => {
+    await ready();
+    await stage(390, 550);
+    const body = document.querySelector<HTMLElement>('.tracts .body')!;
+    body.scrollTop = 180;
+    expect(body.scrollTop).toBe(180);
+    await search().fill('cingul');
+    expect(body.scrollTop).toBeLessThan(180);
+    await page.getByRole('button', { name: 'Clear search' }).click();
+    await expect.poll(() => body.scrollTop).toBe(180);
+  });
+
   test('filters on the tract name and any member name, without needing Enter', async () => {
     await ready();
     await search().fill('cingul');
@@ -580,12 +593,40 @@ describe('the search', () => {
       .toEqual(['Faisceaux cérébelleux, 3']);
   });
 
+  test.each([true, false])(
+    'the arrow keys reach a matching tract and return to search (profiles %s)',
+    async (profiles) => {
+      const onOpenTract = vi.fn();
+      await ready(undefined, { onOpenTract: profiles ? onOpenTract : undefined });
+      await userEvent.fill(searchEl(), 'cingulum');
+      await userEvent.keyboard('{ArrowDown}');
+      const result = document.activeElement as HTMLElement;
+      expect(result.closest('.bundle')?.querySelector('.name')?.textContent?.trim()).toBe(
+        'Cingulum',
+      );
+      expect(result.matches(profiles ? 'button.drill' : 'input[type="checkbox"]')).toBe(true);
+      expect(onOpenTract).not.toHaveBeenCalled();
+      await userEvent.keyboard('{ArrowUp}');
+      expect(document.activeElement).toBe(searchEl());
+    },
+  );
+
   test('Escape with text clears it and keeps focus in the field; on an empty field it bubbles', async () => {
     await ready();
     const outer = vi.fn();
     document.addEventListener('keydown', outer);
     searchEl().focus();
     await userEvent.keyboard('cing');
+    const composing = new KeyboardEvent('keydown', {
+      key: 'Escape',
+      isComposing: true,
+      cancelable: true,
+      bubbles: true,
+    });
+    searchEl().dispatchEvent(composing);
+    await tick();
+    expect(composing.defaultPrevented).toBe(false);
+    expect(searchEl().value).toBe('cing');
     await userEvent.keyboard('{Escape}');
     expect(searchEl().value).toBe('');
     expect(document.activeElement).toBe(searchEl());

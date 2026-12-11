@@ -22,6 +22,8 @@ export const en = {
     `${count} more ${count === 1 ? 'circuit needs' : 'circuits need'} structures this template does not have, and ${count === 1 ? 'is' : 'are'} on CDMD sub_013 only.`,
   tractElsewhere: (bundle: string, dataset: string) =>
     `Streamlines: ${bundle}, on ${dataset} only; this template has none.`,
+  tractMissesLandmarks: (bundle: string, dataset: string) =>
+    `Streamlines: ${bundle}, on ${dataset} only; this template’s averaged bundle does not join these landmarks.`,
   anatomy: {
     scope: 'An average of 152 adults’ brains and the atlases drawn on it.',
     shows:
@@ -74,6 +76,8 @@ export const fr: typeof en = {
     `${count} ${count > 1 ? 'autres parcours demandent' : 'autre parcours demande'} des structures que ce gabarit n’a pas, et ${count > 1 ? 'ne sont' : 'n’est'} que sur CDMD sub_013.`,
   tractElsewhere: (bundle: string, dataset: string) =>
     `Trajectoires\u202f: ${bundle}, sur ${dataset} seulement\u202f; ce gabarit n’en a pas.`,
+  tractMissesLandmarks: (bundle: string, dataset: string) =>
+    `Trajectoires\u202f: ${bundle}, sur ${dataset} seulement\u202f; le faisceau moyen de ce gabarit ne relie pas ces repères.`,
   anatomy: {
     scope: 'La moyenne des cerveaux de 152 adultes et les atlas tracés dessus.',
     shows:

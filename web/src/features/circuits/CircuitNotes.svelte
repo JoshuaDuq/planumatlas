@@ -178,6 +178,10 @@
       font-size: var(--text-ui);
       line-height: var(--lh-prose);
     }
+    /* The notes supply their own panel inset, including inside a landmark's region detail. */
+    :global(.region-index) > .circuit-notes {
+      margin-inline: calc(-1 * var(--panel-inset));
+    }
     .landmarks-heading {
       padding: var(--space-5) var(--panel-inset) var(--space-1);
       font-size: var(--text-ui);
@@ -320,14 +324,17 @@
       overflow-wrap: anywhere;
     }
     .source > a {
-      display: inline-flex;
-      align-items: center;
+      display: inline-block;
+      align-content: center;
+      text-wrap: pretty;
       max-width: 100%;
       min-height: var(--control-height);
     }
     .source a :global(.control-icon) {
-      margin-left: var(--space-1);
-      vertical-align: -1px;
+      width: 0.85em;
+      height: 0.85em;
+      margin-inline-start: 0.23em;
+      vertical-align: -0.08em;
     }
     .source > span:not(.visually-hidden) {
       display: block;

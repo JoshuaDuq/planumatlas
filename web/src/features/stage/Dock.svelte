@@ -432,7 +432,6 @@
             bind:value={() => placeTool, (next) => (placeChoice = next)}
           />
         {/if}
-        {#if overlayNarrow}<p class="place-note">{copy.overlayNarrow}</p>{/if}
         <div class="place-body" data-place={placeTool}>
           {#if placeTool === 'lesion'}
             {@render lesionPopover({ close, placing, setPlacing: (next) => (placing = next) })}
@@ -442,6 +441,7 @@
             {@render overlayPopover?.({ close })}
           {/if}
         </div>
+        {#if overlayNarrow}<p class="place-note">{copy.overlayNarrow}</p>{/if}
       {/snippet}
     </StagePopover>
   </div>
@@ -467,6 +467,13 @@
     }
     .stage-dock[data-shown='false'] {
       visibility: hidden;
+    }
+    .stage-dock:has(> :global(.section-bar:is([data-shown], [data-failed]))) {
+      max-height: calc(100% - var(--vis-top) - var(--vis-bottom) - 2 * var(--stage-gutter));
+    }
+    .stage-dock > :global(.section-bar:is([data-shown], [data-failed])) {
+      overflow-y: auto;
+      overscroll-behavior: contain;
     }
     /* Static, so the popovers inside it are placed against the whole dock and open above the section row. */
     .stage-toolbar {
@@ -506,7 +513,7 @@
     }
     /*
      * A phone's stage holds the three tools on one row, in French too, down to a 360px screen, while
-     * keeping a 4px gap and inset focus rings so adjacent focus outlines never collide.
+     * keeping a 4px gap for the focus ring even when the labels use the whole button.
      */
     @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       .stage-dock:has(> :global(.section-bar[data-shown])) {
@@ -518,9 +525,6 @@
       :global(.stage-tool) {
         gap: var(--space-1);
         padding: 0 var(--space-2);
-      }
-      :global(.stage-tool:focus-visible) {
-        outline-offset: -2px;
       }
       /* The uncut dock hugs its labels. Spend less on padding before wrapping a tool. */
       @media (orientation: portrait) {
@@ -565,7 +569,7 @@
       font-size: var(--text-caption);
     }
     .place-note {
-      margin: 0 0 var(--space-3);
+      margin: var(--space-3) 0 0;
       font-size: var(--text-caption);
       line-height: var(--lh-caption);
       color: var(--overlay-ink-muted);

@@ -84,6 +84,7 @@ describe('Popover', () => {
     expect(attr('Settings', 'aria-expanded')).toBe('false');
     await button('Settings').click();
     expect(attr('Settings', 'aria-expanded')).toBe('true');
+    await expect.element(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
     await expect.element(button('Light')).toBeInTheDocument();
     expect(document.activeElement).toBe(el('Settings'));
     expect(document.querySelector('.popover')?.hasAttribute('data-instant')).toBe(false);
@@ -245,6 +246,7 @@ describe('Popover keys and stage variant', () => {
   test('the stage popover moves focus to the pressed control and ↑ ↓ on a checkbox are handled', async () => {
     render(Fixture);
     await button('Stage').click();
+    await expect.element(page.getByRole('dialog', { name: 'Stage', exact: true })).toBeVisible();
     await vi.waitFor(() => expect(document.activeElement).toBe(el('Orbit')));
     const seen: boolean[] = [];
     const listener = (event: KeyboardEvent) => seen.push(event.defaultPrevented);

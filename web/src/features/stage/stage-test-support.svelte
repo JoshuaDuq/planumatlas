@@ -23,9 +23,10 @@
     /** The stage's size in CSS pixels. */
     width?: number;
     height?: number;
+    onDetailTip?: () => void;
   }
 
-  let { engine, stage, live, sources, width = 900, height = 600 }: Props = $props();
+  let { engine, stage, live, sources, width = 900, height = 600, onDetailTip }: Props = $props();
 </script>
 
 <main id="viewport" tabindex="-1" style:width="{width}px" style:height="{height}px">
@@ -40,6 +41,8 @@
     selectedId={live.selectedId}
     view={live.view}
     {sources}
+    {onDetailTip}
+    onDeclineDetailTip={() => {}}
   />
 </main>
 <dialog id="modal"><button type="button">Close</button></dialog>

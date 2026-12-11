@@ -74,7 +74,7 @@
      * The search of the tab in front, offered at rest (2026-11-20 review); `onopen` shows its list and
      * focuses its field once the sheet has risen. None on a tab without a search.
      */
-    search?: { label: string; onopen: () => void } | null;
+    search?: { label: string; query?: string; onopen: () => void } | null;
     /** The panel `<aside>` with the workspace in it. */
     children: Snippet;
   };
@@ -157,20 +157,24 @@
   /*
    * Peek hugs the grip in both orientations, so a drag from rest starts where the sheet is. Upright it
    * ends where the grip does, which is where the panel in front begins, with the home indicator's band it
-   * pads only at peek; sideways it is as wide as the one row of tabs, from the sheet's safe-area edge.
+   * pads only at peek. Sideways the tabs set the width until they would crowd the working rest.
    */
   function peekSpan(sideways: boolean): number {
     const { tabs, panel } = workspace();
     const box = root.getBoundingClientRect();
     if (!sideways) return Math.round(panel.getBoundingClientRect().top - box.top + safe.bottom);
     const last = tabs.lastElementChild!.getBoundingClientRect();
-    const row = last.right + parseFloat(getComputedStyle(tabs).paddingRight) - box.left;
-    return Math.ceil(
+    const row =
+      last.right + tabs.scrollLeft + parseFloat(getComputedStyle(tabs).paddingRight) - box.left;
+    const natural = Math.ceil(
       Math.max(
         SIDEWAYS_DETENTS.peek + safe.left,
         row + parseFloat(getComputedStyle(root).borderRightWidth),
       ),
     );
+    // Keep a handle's width between peek and half. The tab strip scrolls any remaining labels.
+    const half = Math.round(innerWidth * SIDEWAYS_DETENTS.half);
+    return Math.min(natural, Math.max(handle.offsetWidth, half - handle.offsetWidth));
   }
 
   function heights(): DetentHeights {
@@ -295,8 +299,8 @@
   }
 
   /** The stage wants its room back (the guided tour, past a region's detail): the sheet rests at peek. */
-  export function lower() {
-    if (media.phone && detent !== 'peek') setDetent('peek');
+  export function lower({ instant = false } = {}) {
+    if (media.phone && detent !== 'peek') setDetent('peek', { quick: instant });
   }
 
   // ---- dragging ----------------------------------------------------------------------------
@@ -309,7 +313,12 @@
   function onPointerDown(event: PointerEvent) {
     // A second finger mid-drag would make the sheet jump to it.
     if (!media.phone || press || !event.isPrimary || event.button !== 0) return;
-    if (!(event.target as Element).closest(GRIP_SELECTOR)) return;
+    const grip = (event.target as Element).closest<HTMLElement>(GRIP_SELECTOR);
+    if (!grip) return;
+    if (media.sideways && grip.matches('[role="tablist"]') && grip.scrollWidth > grip.clientWidth)
+      return;
+    // A tall notice in the open sheet scrolls under the finger.
+    if (grip.matches('.notice') && grip.scrollHeight > grip.clientHeight) return;
     // Caught mid-spring, the sheet stops where it is drawn, and so does the stage that rides it.
     const caught = spring !== 0;
     if (caught) {
@@ -395,8 +404,13 @@
   }
 
   /** The search at rest: the sheet rises full, clear of the keyboard, and the list's field takes focus. */
+  export function expandForSearch({ instant = true, say = false } = {}) {
+    if (media.phone && !media.sideways && detent !== 'full')
+      setDetent('full', { quick: instant, say });
+  }
+
   function openSearch(event: MouseEvent) {
-    setDetent('full', { quick: isKeyboardActivation(event), say: true });
+    expandForSearch({ instant: isKeyboardActivation(event), say: true });
     search!.onopen();
   }
 
@@ -578,9 +592,16 @@
       {/if}
     {/if}
     {#if search}
-      <button type="button" class="sheet-search" onclick={openSearch}>
+      <button
+        type="button"
+        class="sheet-search"
+        aria-label={search.query ? `${search.label} (${search.query})` : undefined}
+        onclick={openSearch}
+      >
         {@render iconGraphic('search')}
-        <span class="sheet-search-label">{search.label}</span>
+        <span class="sheet-search-label" class:filled={search.query}>
+          {search.query || search.label}
+        </span>
       </button>
     {/if}
     <p class="sheet-disclaimer">{t(lang, 'footer').statementAlone}</p>
@@ -678,7 +699,7 @@
         position: relative;
         flex: none;
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 44px;
+        grid-template-columns: minmax(0, 1fr) auto;
         grid-template-rows: var(--handle-row) auto;
       }
       .sheet-grip-row[data-selection='true'] {
@@ -822,6 +843,9 @@
         text-overflow: ellipsis;
         white-space: nowrap;
       }
+      .sheet-search-label.filled {
+        color: var(--text-primary);
+      }
       .sheet-search:focus-visible {
         outline-offset: 2px;
       }
@@ -885,14 +909,11 @@
         gap: 0;
         padding-inline: calc(var(--panel-inset) - var(--space-1));
         background: var(--surface-base);
+        touch-action: pan-x pinch-zoom;
       }
-      /* Each label is its tab, as legacy's sheet tabs were: no pull-in margin, the underline as wide as the label, long labels wrap. */
+      /* Keep each label whole. At large text sizes the shared tab strip scrolls horizontally. */
       #sheet :global(.workspace-tab) {
-        flex: 0 1 auto;
-        min-width: 0;
         margin-inline: 0;
-        white-space: normal;
-        overflow-wrap: anywhere;
       }
       #sheet :global(.workspace-tab[aria-selected='true'])::before {
         inset: auto 0 0;
@@ -900,6 +921,23 @@
       /* In the grip the notice is on screen at every rest; its ground, not a rule, sets it off. */
       #sheet :global(.notice) {
         border-bottom: 0;
+      }
+      @media (orientation: portrait) {
+        #sheet[data-panel='shown'] :global(.notice) {
+          max-height: max(44px, 25%);
+          overflow-y: auto;
+          overscroll-behavior: contain;
+          touch-action: pan-y pinch-zoom;
+        }
+        /* Let the location bar scroll away when it would squeeze the detail down to a few lines. */
+        #sheet[data-panel='shown'] :global(#inspector) {
+          overflow-y: auto;
+          overscroll-behavior: contain;
+        }
+        #sheet[data-panel='shown'] :global(#inspector .detail-body) {
+          min-height: min(100%, 3lh);
+          overscroll-behavior-y: auto;
+        }
       }
 
       /* The panels inside the sheet scroll under the grip, clear of the home indicator. */
@@ -930,12 +968,22 @@
         width: 56px;
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto 44px;
-        grid-template-rows: auto auto auto auto minmax(0, 1fr);
+        /* A wrapped selection or notice can take most of a short rail. Let it scroll above the panel. */
+        grid-template-rows: repeat(4, max-content) minmax(
+            min(100%, var(--rail-panel-min, 3lh)),
+            1fr
+          );
+        overflow-y: auto;
         /* Its right edge is the stage's, not the screen's. */
         padding-right: 0;
         border-top: 0;
         border-right: 1px solid var(--border-subtle);
         border-radius: 0 var(--radius-panel) var(--radius-panel) 0;
+      }
+      #sheet[data-view='list']:has(.sheet-search-label.filled),
+      #sheet[data-view='detail'] {
+        /* Keep reading space below a search field or the detail's location bar. */
+        --rail-panel-min: calc(3lh + var(--control-height) + 2 * var(--space-3));
       }
       :global(#viewport :is(.stage-dock, .orientation, .scale-bar)) {
         margin-bottom: 0;
@@ -943,6 +991,10 @@
       }
       .sheet-grip-row {
         display: contents;
+      }
+      #sheet .sheet-grip-row,
+      #sheet :global(.notice) {
+        touch-action: pan-y pinch-zoom;
       }
       /* The name above the statement, as upright. */
       .sheet-selection {
@@ -1006,18 +1058,18 @@
         width: 4px;
         height: 36px;
       }
-      /*
-       * Measure the labels at their natural width so peek never squeezes words into fragments. The first
-       * label stands on the column above it, and the rule beneath runs to the sheet's edge once it is wider.
-       */
+      /* Each tab keeps its full label; the strip can scroll inside a narrower rail. */
       #sheet :global(.workspace-tabs) {
         grid-column: 1 / -1;
         grid-row: 3;
-        width: max-content;
-        min-width: 100%;
+        min-width: 0;
         flex-wrap: nowrap;
         justify-content: flex-start;
         padding-inline: calc(var(--panel-inset) - var(--space-3));
+        touch-action: pan-y pinch-zoom;
+      }
+      #sheet :global(.workspace-tabs[data-scrollable]) {
+        touch-action: pan-x pan-y pinch-zoom;
       }
       #sheet :global(.workspace-tab) {
         flex: 0 0 auto;

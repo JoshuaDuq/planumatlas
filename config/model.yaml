@@ -354,6 +354,25 @@ nextbrain:
   label: NextBrain histological atlas
   citation: https://doi.org/10.1038/s41586-025-09708-2; https://doi.org/10.1162/imag.a.1244
   lut: nextbrain-lut.txt
+  # NextBrain labels drawn as one ROI, under a label outside NextBrain's codes
+  # (right = +10000). The simplified atlas's pars compacta lies about 2 mm
+  # ventral, on the pars reticulata: on the MNI template, CIT168's SNc:SNr
+  # probability over its voxels is 0.5, against 1.5 for the full atlas's. The
+  # two together pass (centroid within 2.3 mm of CIT168's).
+  # A merge takes its first label's colour.
+  merged_labels:
+    - label: 9001
+      name: substantia_nigra
+      labels: [352, 310]
+      notes:
+        en: >-
+          Draws NextBrain’s pars compacta (352) and pars reticulata (310) as one structure,
+          label 9001. NextBrain’s simplified atlas places its pars compacta about 2 mm too
+          ventral, on the pars reticulata.
+        fr: >-
+          Représente la pars compacta (352) et la pars reticulata (310) de NextBrain comme une
+          seule structure, l’étiquette 9001. L’atlas simplifié de NextBrain place sa pars
+          compacta environ 2 mm trop en position ventrale, sur la pars reticulata.
   # Below this, an ROI stays a cut label: a marching-cubes surface over a few
   # voxels claims a shape the grid cannot support. In mm³ so that it means the
   # same whatever the grid.
@@ -414,6 +433,12 @@ validation:
   cerebellar_agreement:
     minimum_dice: 0.85
     aseg_labels: [8, 47]
+  # SuperSynth's segmentation, which a subject NextBrain segmentation starts
+  # from: the Dice that SynthSeg 2.0's QC regressor predicts for each tissue
+  # class. Billot et al. 2023 call a class failed below 0.65. CDMD measured
+  # 0.758-0.905, the MNI template 0.770-0.928.
+  supersynth_qc:
+    minimum_predicted_dice: 0.65
 sections:
   field_of_view_mm: 256
   texture_size: 512

@@ -28,7 +28,7 @@ import {
   usesPaint,
 } from './palette.ts';
 import type { Label, PaletteLookup, PaletteState } from './palette.ts';
-import { buildRibbonWedges } from './ribbon-wedges.ts';
+import { ribbonWedges } from './ribbon-wedges.ts';
 import { addStriatalOverlay } from './striatal-overlay.ts';
 import { addUserMapToCap } from '../user-map/overlay.ts';
 import type { UserMapUniforms } from '../user-map/overlay.ts';
@@ -152,6 +152,9 @@ function envelopeSurface(
   return { position: position.array, index: mesh.geometry.getIndex()!.array };
 }
 
+/** How long the ribbon's solids are built for, ahead of a cut, before the page is given a turn. */
+const RIBBON_SLICE_MS = 16;
+
 /**
  * One closed solid per parcel of an atlas.
  *
@@ -178,6 +181,15 @@ export async function loadRibbonSources(
     );
   }
   const published = new Uint16Array(bytes);
+  // Built ahead of a cut, at low priority, the solids are a few tenths of a second of work that
+  // nobody is waiting for: the page gets a turn to draw and to answer after each slice of it.
+  // A cut that is waiting builds them in one go.
+  let since = performance.now();
+  const pause = async () => {
+    if (priority !== 'low' || performance.now() - since < RIBBON_SLICE_MS) return;
+    await new Promise((resolve) => setTimeout(resolve));
+    since = performance.now();
+  };
   const sources: Mesh<BufferGeometry>[] = [];
   let at = 0;
   for (const hemisphere of HEMISPHERES) {
@@ -185,8 +197,10 @@ export async function loadRibbonSources(
     const labels = published.subarray(at, at + count);
     at += count;
     const pial = envelopeSurface(envelopes, hemisphere, 'pial');
+    await pause();
     const white = envelopeSurface(envelopes, hemisphere, 'white');
-    const wedges = buildRibbonWedges({
+    await pause();
+    const wedges = ribbonWedges({
       faces: pial.index,
       pial: pial.position as Float32Array,
       white: white.position as Float32Array,
@@ -201,6 +215,7 @@ export async function loadRibbonSources(
         region_id: record.region_ids[index],
       };
       sources.push(mesh);
+      await pause();
     }
   }
   return sources;

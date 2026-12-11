@@ -1,4 +1,5 @@
 import { BufferAttribute, BufferGeometry } from 'three';
+import { boundVertices } from './vertex-box.ts';
 
 /** A hemisphere's pial and white surfaces, which share triangles and vertex indexing, and a label per vertex. */
 export interface RibbonSurfaces {
@@ -109,27 +110,16 @@ function wedge(
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(position, 3));
   geometry.setIndex(new BufferAttribute(index, 1));
-  geometry.computeBoundingBox();
+  boundVertices(geometry);
   return geometry;
 }
 
-/**
- * Close the cortical ribbon into one solid per parcel.
- *
- * Pial and white share triangles and vertex indexing, so a patch taken from one
- * is the same patch on the other and the wall is a quad per boundary edge. The
- * parcel boundary is therefore geometry, not a sampled 1 mm grid.
- */
-export function buildRibbonWedges({
-  faces,
-  pial,
-  white,
-  labels,
-}: RibbonSurfaces): Map<number, BufferGeometry> {
+/** Each parcel's triangles in face order; parcels in the order they first appear. */
+function parcelTriangles({ faces, pial, white, labels }: RibbonSurfaces): Map<number, Uint32Array> {
   if (pial.length !== white.length || pial.length !== labels.length * 3) {
     throw new Error('Ribbon surfaces must share one labelled vertex set.');
   }
-  // Each triangle's parcel, and each parcel's triangles in face order; parcels in the order they first appear.
+  // Each triangle's parcel, then each parcel's triangles.
   const owners = new Uint16Array(faces.length / 3);
   const sizes = new Uint32Array(1 << 16);
   const order: number[] = [];
@@ -148,8 +138,28 @@ export function buildRibbonWedges({
       triangles[filled[label]!++] = faces[corner]!;
     }
   }
+  return parcels;
+}
+
+/**
+ * The cortical ribbon closed into one solid per parcel, a parcel at a time: `buildRibbonWedges` for a
+ * caller that has other work to let through between two.
+ */
+export function* ribbonWedges(surfaces: RibbonSurfaces): Generator<[number, BufferGeometry]> {
+  const { pial, white, labels } = surfaces;
   const local = new Int32Array(labels.length).fill(-1);
-  return new Map(
-    [...parcels].map(([label, triangles]) => [label, wedge(triangles, pial, white, local)]),
-  );
+  for (const [label, triangles] of parcelTriangles(surfaces)) {
+    yield [label, wedge(triangles, pial, white, local)];
+  }
+}
+
+/**
+ * Close the cortical ribbon into one solid per parcel.
+ *
+ * Pial and white share triangles and vertex indexing, so a patch taken from one
+ * is the same patch on the other and the wall is a quad per boundary edge. The
+ * parcel boundary is therefore geometry, not a sampled 1 mm grid.
+ */
+export function buildRibbonWedges(surfaces: RibbonSurfaces): Map<number, BufferGeometry> {
+  return new Map(ribbonWedges(surfaces));
 }

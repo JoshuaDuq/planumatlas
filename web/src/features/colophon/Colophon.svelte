@@ -103,8 +103,9 @@
     .colophon-text {
       display: flex;
       flex: 1 1 0;
+      flex-wrap: wrap;
       align-items: center;
-      gap: var(--space-3);
+      gap: 0 var(--space-3);
       margin: 0;
     }
     /* The statement never gives way; the description does. */
@@ -112,9 +113,9 @@
       flex: none;
       font-weight: 500;
     }
-    /* No width of its own: it takes what the readout and count leave, so it gives way before them. */
+    /* Move below the statement when the subject identifier would be reduced to a few characters. */
     .colophon-description {
-      flex: 1 1 auto;
+      flex: 1 1 16ch;
       width: 0;
       min-width: 0;
       padding-left: var(--space-3);

@@ -22,7 +22,7 @@
   I1 mounts it inside the panel landmark, which carries `data-own-keys` (decision 7).
 -->
 <script lang="ts">
-  import type { Snippet } from 'svelte';
+  import { tick, type Snippet } from 'svelte';
   import type {
     ArterialTerritories,
     CerebellarFunctions,
@@ -43,6 +43,7 @@
   import type { StimulationResponses } from '../../lib/core/catalog/stimulation-responses.ts';
   import type { StimulationFtract } from '../../lib/core/catalog/stimulation-ftract.ts';
   import { ARIA_KEYSHORTCUTS } from '../../lib/controller/keymap.ts';
+  import { singleKeyShortcut } from '../../lib/ui/single-key-shortcut.ts';
   import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
   import { MAX_HIGHLIGHTS } from '../../lib/types/constants.ts';
   import { inspectorEmptyChrome, regionLead } from '../../lib/core/panels/inspector.ts';
@@ -65,7 +66,7 @@
   import NetworkSection from './NetworkSection.svelte';
   import ReceptorSection from './ReceptorSection.svelte';
   import StimulationSection from './StimulationSection.svelte';
-  import FtractSection from './FtractSection.svelte';
+  import { ftractSection, loadFtractSection } from './ftract-section.svelte.ts';
   import ConnectivitySection from './ConnectivitySection.svelte';
   import DisorderSection from './DisorderSection.svelte';
   import type { DisorderEffects } from '../../lib/core/catalog/disorder-effects.ts';
@@ -249,6 +250,18 @@
     relatedCircuits,
   }: Props = $props();
 
+  // Donor tissue is a chunk of its own (BUILD-15), fetched with the first NextBrain region.
+  let DonorSection = $state<typeof import('./DonorSection.svelte').default>();
+  $effect(() => {
+    if (region?.atlas === 'nextbrain')
+      void import('./DonorSection.svelte').then((module) => (DonorSection = module.default));
+  });
+
+  const FtractSection = $derived(ftractSection.component);
+  $effect(() => {
+    if (ftract && region?.atlas === 'julich') void loadFtractSection();
+  });
+
   const StrokeCasesSection = $derived(strokeCasesSection.component);
   $effect(() => {
     if (strokeCases?.available) void loadStrokeCasesSection();
@@ -261,6 +274,13 @@
   const copy = $derived(t(lang, 'inspector'));
   // Isolate and Hide wait behind More; once shown they stay for the next regions, and Restore always shows.
   let moreOpen = $state(false);
+  let moreRow = $state<HTMLDivElement>();
+  async function toggleMore() {
+    moreOpen = !moreOpen;
+    if (!moreOpen) return;
+    await tick();
+    moreRow?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
   // The research data is one closed row; a section inside that opens itself (a linked stroke case, the
   // reader's map) opens it.
   let researchOpen = $state(false);
@@ -344,7 +364,7 @@
         type="button"
         data-active={focused}
         aria-pressed={focused}
-        aria-keyshortcuts={ARIA_KEYSHORTCUTS.focusSelection}
+        aria-keyshortcuts={singleKeyShortcut(ARIA_KEYSHORTCUTS.focusSelection)}
         aria-describedby="{uid}-focus"
         data-tooltip={hints.focus}
         onclick={(event) => onfocus({ immediate: isKeyboardActivation(event) })}
@@ -382,15 +402,15 @@
         aria-controls={isolated
           ? `${uid}-hide-command${highlight ? ` ${uid}-highlight-command` : ''}`
           : `${uid}-more`}
-        onclick={() => (moreOpen = !moreOpen)}
+        onclick={toggleMore}
       >
         {copy.moreActions}<span class="more-chevron" aria-hidden="true"></span>
       </button>
-      <div id="{uid}-more" class="more-row" hidden={!moreOpen && !isolated}>
+      <div bind:this={moreRow} id="{uid}-more" class="more-row" hidden={!moreOpen && !isolated}>
         <button
           type="button"
           data-active={isolated}
-          aria-keyshortcuts={ARIA_KEYSHORTCUTS.isolate}
+          aria-keyshortcuts={singleKeyShortcut(ARIA_KEYSHORTCUTS.isolate)}
           aria-describedby="{uid}-isolate"
           data-tooltip={hints.isolate}
           onclick={(event) => {
@@ -493,10 +513,15 @@
         label={catalog.label}
         onshow={showAgreement}
       />
+      {#if DonorSection}
+        <DonorSection {region} {lang} />
+      {/if}
       {@render comparison?.()}
       <ReceptorSection {region} {lang} {receptors} />
       <StimulationSection {region} {lang} {stimulation} />
-      <FtractSection {region} {lang} {ftract} />
+      {#if FtractSection}
+        <FtractSection {region} {lang} {ftract} />
+      {/if}
       <ConnectivitySection
         {region}
         {lang}

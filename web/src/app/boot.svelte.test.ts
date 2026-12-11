@@ -193,6 +193,22 @@ describe('the start', () => {
     expect(later.app.guideOffered).toBe(false);
   });
 
+  test('offers the NextBrain tip to returning readers until they dismiss it, and never in a frame (STAGE-91)', async () => {
+    localStorage.setItem('planum.guide', 'seen');
+    const shared = await boot('#region=destrieux:left:29');
+    expect(shared.app.guideOffered).toBe(false);
+    expect(shared.app.detailTipOffered).toBe(true);
+
+    history.replaceState(null, '', `${location.pathname}#embed=1`);
+    const framed = createApp();
+    apps.push(framed);
+    expect(framed.detailTipOffered).toBe(false);
+
+    shared.app.dismissDetailTip();
+    expect(localStorage.getItem('planum.detail-tip')).toBe('dismissed');
+    expect((await boot('')).app.detailTipOffered).toBe(false);
+  });
+
   test("opens a plain page on Destrieux's regions, and keeps the colour of any link (CAT-03a)", async () => {
     localStorage.setItem('planum.guide', 'seen');
     await boot('');

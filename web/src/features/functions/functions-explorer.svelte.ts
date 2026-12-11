@@ -78,7 +78,7 @@ export function createFunctionExplorer(deps: FunctionExplorerDeps) {
 
   let search: HTMLInputElement | null = null;
   let profile: HTMLElement | null = null;
-  let list: HTMLElement | null = null;
+  let listPanel: HTMLElement | null = null;
 
   /** The open function's id, in the Functions tab. */
   const selected = (): string | null =>
@@ -240,12 +240,12 @@ export function createFunctionExplorer(deps: FunctionExplorerDeps) {
       search?.focus();
       search?.select();
     },
-    attachSearch(input: HTMLInputElement, listRoot: HTMLElement) {
+    attachSearch(input: HTMLInputElement, panel: HTMLElement) {
       search = input;
-      list = listRoot;
+      listPanel = panel;
       return () => {
         if (search === input) search = null;
-        if (list === listRoot) list = null;
+        if (listPanel === panel) listPanel = null;
       };
     },
     attachProfile(root: HTMLElement) {
@@ -299,7 +299,7 @@ export function createFunctionExplorer(deps: FunctionExplorerDeps) {
       const opener = comparedIds(id)
         ? '[data-compare-open]'
         : id && `[data-function="${CSS.escape(id)}"]`;
-      const row = opener && list?.parentElement?.querySelector<HTMLElement>(opener);
+      const row = opener && listPanel?.querySelector<HTMLElement>(opener);
       (row || search)?.focus();
     },
   };

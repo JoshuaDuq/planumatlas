@@ -57,19 +57,22 @@ export function voxelsInSphere(volume: Volume, { centre, radius }: Sphere): Map<
   return counts;
 }
 
-/** How many voxels hold each stored value. */
+/** How many voxels hold each stored value, the values in the order the volume first stores them. */
 export function labelTotals(volume: Volume): Map<number, number> {
-  const totals = new Map<number, number>();
-  // Contiguous voxels often share a label, especially in the background.
   const { data } = volume;
+  // One counter for each value the stored type can hold: a run is added to it without a look-up.
+  const counts = new Float64Array(2 ** (8 * data.BYTES_PER_ELEMENT));
+  const met: number[] = [];
+  // Contiguous voxels often share a label, especially in the background.
   for (let start = 0; start < data.length;) {
     const value = data[start]!;
     let end = start + 1;
     while (end < data.length && data[end] === value) end++;
-    totals.set(value, (totals.get(value) ?? 0) + (end - start));
+    if (counts[value] === 0) met.push(value);
+    counts[value]! += end - start;
     start = end;
   }
-  return totals;
+  return new Map(met.map((value) => [value, counts[value]!]));
 }
 
 /** FreeSurfer's aseg names, by tissue: the cortex is known by its `kind`. */

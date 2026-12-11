@@ -212,7 +212,7 @@
       appearance: none;
       width: 100%;
       min-width: 28px;
-      height: 24px;
+      height: max(24px, var(--lh-caption));
       margin: 0;
       border: 1px solid transparent;
       border-radius: var(--radius-small);
@@ -261,7 +261,7 @@
       }
       .part input {
         min-width: 44px;
-        height: 44px;
+        height: max(44px, calc(var(--lh-caption) + 16px));
         border: 8px solid transparent;
         border-radius: calc(var(--radius-small) + 8px);
         background-clip: padding-box;

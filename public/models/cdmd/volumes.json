@@ -418,8 +418,8 @@
   "display": {
     "field_of_view_mm": 256,
     "texture_size": 512,
-    "window_center": 94,
-    "window_width": 188
+    "window_center": 97.45,
+    "window_width": 181.1
   },
   "limitations": [
     "One individual's 1 mm MRI and segmentation; not the viewer's anatomy.",

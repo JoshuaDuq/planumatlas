@@ -5,7 +5,10 @@ import { test } from 'vitest';
 import {
   BufferAttribute,
   BufferGeometry,
+  Float16BufferAttribute,
   Float32BufferAttribute,
+  InterleavedBuffer,
+  InterleavedBufferAttribute,
   Mesh,
   MeshPhysicalMaterial,
 } from 'three';
@@ -95,5 +98,71 @@ test('packing keeps every published retinotopy value exactly, in its type and in
   assert.deepEqual([...codes.array], [0, 25, 1, 0, 3, 9]);
   for (const name of [...Object.keys(fields), '_visual_area', '_wang_area']) {
     assert.equal(geometry.getAttribute(name), undefined);
+  }
+});
+
+test('every way a field can be published packs to the values three reads from it and writes back', () => {
+  /** The packed arrays of one-wide `sources`, published as the three fields. */
+  const packed = (sources: (BufferAttribute | InterleavedBufferAttribute)[]) => {
+    const geometry = new BufferGeometry();
+    ['_field_x', '_field_y', '_prf_sigma'].forEach((name, at) =>
+      geometry.setAttribute(name, sources[at]!),
+    );
+    for (const name of ['_visual_area', '_wang_area']) {
+      geometry.setAttribute(name, new BufferAttribute(new Uint8Array(sources[0]!.count), 1));
+    }
+    packVisualField(geometry, 'a-left');
+    return geometry.getAttribute(VISUAL_FIELD) as BufferAttribute;
+  };
+  /** The same, an accessor at a time: what three itself makes of each value. */
+  const byAccessor = (sources: (BufferAttribute | InterleavedBufferAttribute)[]) => {
+    const { array, normalized, count } = sources[0]!;
+    const Typed = array.constructor as new (length: number) => typeof array;
+    const attribute = new BufferAttribute(new Typed(count * 3), 3, normalized);
+    sources.forEach((source, component) => {
+      for (let vertex = 0; vertex < count; vertex += 1) {
+        attribute.setComponent(vertex, component, source.getX(vertex));
+      }
+    });
+    return attribute;
+  };
+  /** An array holding every value of its type. */
+  const every = <T extends Uint8Array | Uint16Array | Int16Array>(
+    Typed: new (length: number) => T,
+  ) => {
+    const values = new Typed(
+      2 ** (8 * (Typed as unknown as Uint8ArrayConstructor).BYTES_PER_ELEMENT),
+    );
+    values.forEach((_, at) => (values[at] = at));
+    return values;
+  };
+  const interleaved = (values: Uint16Array) =>
+    new InterleavedBufferAttribute(new InterleavedBuffer(values, 2), 1, 1, true);
+  const cases: Record<string, () => (BufferAttribute | InterleavedBufferAttribute)[]> = {
+    // Every value of the published type, and of the other unsigned one.
+    'normalised Uint16': () =>
+      [0, 1, 2].map(() => new BufferAttribute(every(Uint16Array), 1, true)),
+    'normalised Uint8': () => [0, 1, 2].map(() => new BufferAttribute(every(Uint8Array), 1, true)),
+    'plain Uint16': () => [0, 1, 2].map(() => new BufferAttribute(every(Uint16Array), 1)),
+    // Three's signed decoding stops at -1, so its lowest value does not come back: not copied.
+    'normalised Int16': () => [0, 1, 2].map(() => new BufferAttribute(every(Int16Array), 1, true)),
+    'plain Float32': () =>
+      [0, 1, 2].map(
+        (at) => new BufferAttribute(Float32Array.of(-0, 0.1 + at, 1e-40, Infinity, -3.5e38), 1),
+      ),
+    'half floats': () =>
+      [0, 1, 2].map((at) => new Float16BufferAttribute(Float32Array.of(0, 0.5, -2, 1024 + at), 1)),
+    interleaved: () =>
+      [0, 1, 2].map((at) => interleaved(Uint16Array.of(0, 9, 65535, 9, 1 + at, 9, 32768, 9))),
+  };
+  for (const [name, sources] of Object.entries(cases)) {
+    const [mine, theirs] = [packed(sources()), byAccessor(sources())];
+    assert.equal(mine.array.constructor, theirs.array.constructor, name);
+    assert.equal(mine.normalized, theirs.normalized, name);
+    assert.equal(mine.itemSize, 3, name);
+    assert.ok(
+      Buffer.from(mine.array.buffer).equals(Buffer.from(theirs.array.buffer)),
+      `${name}: packed values`,
+    );
   }
 });

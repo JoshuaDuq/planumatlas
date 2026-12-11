@@ -21,14 +21,16 @@
 -->
 <script lang="ts">
   import { tick, untrack } from 'svelte';
+  import { MediaQuery } from 'svelte/reactivity';
   import type { Attachment } from 'svelte/attachments';
   import { on } from 'svelte/events';
   import { ARIA_KEYSHORTCUTS } from '../../lib/controller/keymap.ts';
+  import { singleKeyShortcut } from '../../lib/ui/single-key-shortcut.ts';
   import { cutPosition, parseDecimal, withUnit } from '../../lib/core/format.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import type { StageLayout } from '../../lib/state/stage-layout.svelte.ts';
   import type { View } from '../../lib/state/view.svelte.ts';
-  import type { Language } from '../../lib/types/index.ts';
+  import { PHONE_QUERY, type Language } from '../../lib/types/index.ts';
   import { trackDrag } from '../../lib/ui/drag.ts';
   import IconButton from '../../lib/ui/IconButton.svelte';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
@@ -61,6 +63,7 @@
   const uid = $props.id();
   const positionId = `cut-position-${uid}`;
   const detailsId = `cut-details-${uid}`;
+  const anglesId = `cut-angles-${uid}`;
   const errorId = `cut-error-${uid}`;
 
   const copy = $derived(t(lang, 'cuts'));
@@ -93,6 +96,11 @@
   let tilt = $state(0);
   let azimuth = $state(0);
   let angleFocused = $state(false);
+  const phone = new MediaQuery(PHONE_QUERY);
+  // When the phone layout folds the angles, keep the slider the reader is using exposed.
+  $effect.pre(() => {
+    if (phone.current && untrack(() => angleFocused)) expanded = true;
+  });
   // The slider a wheel is moving, held until the pointer leaves it: the cut lags a fast wheel.
   let wheeling = $state<'position' | 'angles' | null>(null);
 
@@ -261,11 +269,19 @@
     if (group?.contains(document.activeElement)) focusTool();
   });
 
-  // Folding the details away with focus inside them hands it to the disclosure that opens them again.
+  // Keep focus in the section when the compact layout trades the checkbox for its disclosure.
   $effect.pre(() => {
-    if (!compact || expanded) return;
-    if (!untrack(() => details)?.contains(document.activeElement)) return;
-    tick().then(() => more?.focus({ preventScroll: true }));
+    const active = document.activeElement;
+    const disappearing = compact ? details : more;
+    if ((compact && expanded) || !disappearing?.contains(active)) return;
+    tick().then(() => {
+      if (document.activeElement !== active && document.activeElement !== document.body) return;
+      const target = compact
+        ? more
+        : (details?.querySelector<HTMLInputElement>('input:enabled') ??
+          bar.querySelector<HTMLButtonElement>('.cut-mri'));
+      if (target?.checkVisibility()) target.focus();
+    });
   });
 
   /**
@@ -307,6 +323,10 @@
     void controls.close();
   }
 
+  function inPositionRange(value: number) {
+    return Number.isFinite(value) && value >= minimum && value <= maximum;
+  }
+
   function commitNumber(field: HTMLInputElement) {
     if (field.value.trim() === '') {
       numberText = cutPosition(readout(controls.offset), lang);
@@ -314,7 +334,7 @@
       return;
     }
     const typed = parseDecimal(field.value);
-    if (!Number.isFinite(typed) || typed < minimum || typed > maximum) {
+    if (!inPositionRange(typed)) {
       invalid = true;
       return;
     }
@@ -384,6 +404,10 @@
             aria-invalid={invalid}
             aria-describedby={invalid ? errorId : undefined}
             bind:value={numberText}
+            oninput={(event) => {
+              if (invalid && inPositionRange(parseDecimal(event.currentTarget.value)))
+                invalid = false;
+            }}
             onfocus={() => {
               numberFocused = true;
               if (!invalid) numberText = cutPosition(controls.offset, lang);
@@ -395,6 +419,19 @@
             onchange={(event) => commitNumber(event.currentTarget)}
           />
           <span class="cut-unit" aria-hidden="true">mm</span>
+          <button
+            bind:this={more}
+            type="button"
+            class="stage-icon-button cut-more"
+            aria-expanded={expanded}
+            aria-controls={phone.current && plane === 'oblique'
+              ? `${detailsId} ${anglesId}`
+              : detailsId}
+            aria-label={copy.moreControls}
+            onclick={() => (expanded = !expanded)}
+          >
+            <span class="stage-tool-chevron" aria-hidden="true"></span>
+          </button>
           <div bind:this={details} id={detailsId} class="cut-details">
             <label class="check">
               <input
@@ -411,24 +448,13 @@
             type="button"
             class="stage-command cut-mri"
             aria-pressed={mriOpen}
-            aria-keyshortcuts={ARIA_KEYSHORTCUTS.linkedMri}
+            aria-keyshortcuts={singleKeyShortcut(ARIA_KEYSHORTCUTS.linkedMri)}
             aria-disabled={controls.opening ? 'true' : undefined}
             data-tooltip={mriOpen ? copy.closeMprTitle : copy.openMprTitle}
             onclick={(event) =>
               (onToggleMri ?? controls.openLinkedMri)({ instant: isKeyboardActivation(event) })}
           >
             {copy.openLinkedMpr}
-          </button>
-          <button
-            bind:this={more}
-            type="button"
-            class="stage-icon-button cut-more"
-            aria-expanded={expanded}
-            aria-controls={detailsId}
-            aria-label={copy.moreControls}
-            onclick={() => (expanded = !expanded)}
-          >
-            <span class="stage-tool-chevron" aria-hidden="true"></span>
           </button>
         {/if}
         <IconButton
@@ -443,7 +469,7 @@
         <p id={errorId} class="cut-error">{rangeMessage([minimum, maximum], lang)}</p>
       {/if}
       {#if controls.state.mode === 'oblique' && !pending}
-        <div class="section-bar-row cut-angles">
+        <div id={anglesId} class="section-bar-row cut-angles" hidden={phone.current && !expanded}>
           <label class="cut-angle">
             <span>{copy.tiltShort}</span>
             <input
@@ -853,9 +879,6 @@
           justify-self: start;
         }
       }
-      .section-bar:not([data-expanded='true']) .cut-angles {
-        display: none;
-      }
       .cut-angles {
         flex-wrap: wrap;
         padding-bottom: var(--space-1);
@@ -878,6 +901,10 @@
       /* 16px, so a phone does not zoom the page into the field (phone.css:347). */
       .cut-number {
         font-size: var(--text-title);
+      }
+      /* The field meets the scrollport's top edge. Keep its ring inside the validation border. */
+      .cut-number:focus-visible {
+        outline-offset: -4px;
       }
     }
     /* A short landscape stage uses one row when the dock has room for the slider and its ends. */
@@ -929,10 +956,10 @@
         height: 20px;
       }
     }
-    /* At the narrowest phone widths, the position field keeps its spoken unit while the slider keeps room. */
+    /* Use one small gap between the value and its unit on the narrowest phones. */
     @media (max-width: 360px) {
       .section-bar[data-compact='true'] .cut-unit {
-        display: none;
+        margin-left: 0;
       }
       .section-bar[data-compact='true'][data-pending='false'] .section-bar-row:first-child {
         column-gap: var(--space-1);

@@ -46,6 +46,8 @@ export const ICONS = {
   },
   close: { shapes: [path('m7 7 10 10M7 17 17 7')] },
   'close-small': { shapes: [path('m6 6 12 12M6 18 18 6')], size: 14, strokeWidth: 1.6 },
+  plus: { shapes: [path('M12 5v14M5 12h14')] },
+  minus: { shapes: [path('M5 12h14')] },
   'chevron-right': { shapes: [path('m9 6 6 6-6 6')], size: 14 },
   search: { shapes: [circle(11, 11, 7), path('M20 20l-3.5-3.5')], size: 14, strokeWidth: 2 },
   // A link that opens a new tab (T1).

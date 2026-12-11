@@ -1,6 +1,6 @@
 <!--
   The keyboard shortcuts sheet (ui/chrome/shortcuts.js, index.html:679-687): the keys grouped by
-  area, what a mouse or finger does on the model, then the note on turning single-key shortcuts off.
+  area and what a mouse or finger does on the model. A disabled shortcut preference is noted first.
   Opened by the settings menu's item and by `?` through `open`; mounted only by I3b (decision 0008).
   Native modal Dialog: trap, Escape, inert page, `data-instant` and focus return are U5's. It does
   not isolate keys: `?` must reach the page keymap to close it.
@@ -50,7 +50,7 @@
 {#snippet group([title, rows]: ShortcutGroup, keys: boolean)}
   <div class="shortcuts-section">
     <h3 class="shortcuts-group">{title}</h3>
-    <dl class="shortcuts-list">
+    <dl class="shortcuts-list" class:gestures={!keys}>
       {#each rows as [term, description]}
         <dt>
           {#if keys}
@@ -86,17 +86,25 @@
     <!-- svelte-ignore a11y_autofocus -->
     <h2 {id} class="shortcuts-title" tabindex="-1" autofocus>{copy.title}</h2>
   {/snippet}
+  {#if !singleKeys}
+    <p class="shortcuts-note">{copy.singleKeysNote(false)}</p>
+  {/if}
   {#each copy.groups as keys}
     {@render group(keys, true)}
   {/each}
   {@render group(copy.gestures, false)}
-  <p class="shortcuts-note">{copy.singleKeysNote(singleKeys)}</p>
+  {#if singleKeys}
+    <p class="shortcuts-note">{copy.singleKeysNote(true)}</p>
+  {/if}
 </Dialog>
 
 <style>
   @layer features {
     .shortcuts-title {
       margin: 0;
+    }
+    .shortcuts-section {
+      container: shortcut-group / inline-size;
     }
     /* Key column then description; the keycaps carry the rows, so only each group is ruled. */
     .shortcuts-group {
@@ -114,7 +122,7 @@
     /* The key column holds its longest row, Shift and the four arrows, on one line. */
     .shortcuts-list {
       display: grid;
-      grid-template-columns: 164px minmax(0, 1fr);
+      grid-template-columns: 10.25rem minmax(0, 1fr);
       margin: 0;
       padding-top: var(--space-1);
       font-size: var(--text-ui);
@@ -135,14 +143,17 @@
     .shortcuts-list dd {
       overflow-wrap: anywhere;
     }
+    .gestures dt {
+      font-weight: 600;
+    }
     .shortcuts-note {
       margin: var(--space-4) 0 0;
       font-size: var(--text-caption);
       line-height: var(--lh-caption);
       color: var(--text-secondary);
     }
-    /* dialogs.css:289-294 */
-    @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
+    /* Stack only when the key column would leave too little room for the description. */
+    @container shortcut-group (max-width: 28rem) {
       .shortcuts-list {
         grid-template-columns: minmax(0, 1fr);
       }

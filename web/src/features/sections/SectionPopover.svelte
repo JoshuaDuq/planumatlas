@@ -5,8 +5,8 @@
   - The planes are U3's toolbar of `aria-pressed` toggles (decision 6): a cut is an expensive choice, so
     the arrows only move. Pressing one chooses it, closes the popover and returns focus to the Section
     tool; it reads as pressed at once, while its anatomy is still being prepared.
-  - On a phone the five planes share one row. Their accessible names include the short label
-    under the icon and the full name. Elsewhere the icon sits beside the full name.
+  - On a phone the five choices share one row with the plane names below their icons.
+    Only the full-brain option uses its short label.
 -->
 <script lang="ts">
   import { t } from '../../lib/core/i18n/index.ts';
@@ -19,7 +19,7 @@
   interface Props {
     controls: SectionControls;
     lang: Language;
-    /** The phone layout: short names under the icons. */
+    /** The phone layout uses the short label for the uncut brain. */
     phone: boolean;
     /** Closes the popover and returns focus to the Section tool. */
     close: () => void;
@@ -35,12 +35,8 @@
     CUTS.map((plane) => ({
       value: plane,
       icon: `cut-${plane}` as const,
-      label: phone ? copy.modesShort[plane] : copy.modes[plane],
-      name: phone
-        ? plane === 'off'
-          ? copy.modes.off
-          : `${copy.modesShort[plane]} (${copy.modes[plane]})`
-        : undefined,
+      label: phone && plane === 'off' ? copy.fullShort : copy.modes[plane],
+      name: phone && plane === 'off' ? copy.modes.off : undefined,
     })),
   );
 </script>
@@ -82,7 +78,7 @@
     :global(.toggle-toolbar.cut-mode button:first-child) {
       flex-basis: 100%;
     }
-    /* The phone's single row: the icon over the short name, each a full 44 px target (stage.css:681-685). */
+    /* On a phone the icon sits above its name (stage.css:681-685). */
     @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       :global(.toggle-toolbar.cut-mode button:first-child) {
         flex-basis: 0;
@@ -93,7 +89,7 @@
         justify-content: center;
         gap: 2px;
         min-height: 44px;
-        padding: 0 var(--space-1);
+        padding: 0 2px;
         font-size: var(--text-caption);
         line-height: var(--lh-caption);
         text-align: center;

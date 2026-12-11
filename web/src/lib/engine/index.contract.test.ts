@@ -22,6 +22,8 @@ vi.mock('three', async (importOriginal) =>
   ),
 );
 vi.mock('./render/lighting.ts', () => ({
+  prepareEnvironment: () => undefined,
+  disposeEnvironment: () => {},
   createAnatomicalLighting: () => ({ texture: null, dispose() {} }),
 }));
 

@@ -33,6 +33,12 @@ describe('placePopover', () => {
     expect(spot.maxHeight).toBe(258);
   });
 
+  test('a short phone stage uses the space above the dock down to the top gutter', () => {
+    const visible = { x: 0, y: 0, width: 320, height: 250 };
+    const spot = placePopover({ toolbar: { left: 16, top: 132 }, visible, width: 272, fill: true });
+    expect(spot.maxHeight).toBe(108);
+  });
+
   test('a stage too narrow for the popover never yields a negative size', () => {
     const spot = placePopover({
       toolbar: { left: 0, top: 10 },

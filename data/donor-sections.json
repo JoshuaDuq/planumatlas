@@ -1,0 +1,4320 @@
+{
+  "source": {
+    "citation": "Casamitjana A, Mancini M, Robinson E, et al. A probabilistic histological atlas of the human brain for MRI segmentation. Nature 648, 678\u2013685 (2025).",
+    "doi": "https://doi.org/10.1038/s41586-025-09708-2",
+    "dataset": "https://doi.org/10.5522/04/24243835",
+    "licence": "CC0 1.0",
+    "repositories": {
+      "P57-16": "https://github.com/UCL/BrainAtlas-P57-16/tree/21b097d599fbeae883119c768ff7897dd438d4d2",
+      "P41-16": "https://github.com/UCL/BrainAtlas-P41-16/tree/9c29e15e2eef6db902296f53de636d57fc5aa6a1",
+      "P58-16": "https://github.com/UCL/BrainAtlas-P58-16/tree/a74f3a7a679df49a2cc62a15268724b4492ad9cd",
+      "P85-18": "https://github.com/UCL/BrainAtlas-P85-18/tree/7cac312e766d603e82928845538f2a2996ec38cb",
+      "EX9-19": "https://github.com/UCL/BrainAtlas-EX9-19/tree/91c191c3deddca9ef5393349dc1d55f058599b0e"
+    }
+  },
+  "correspondence_floor": 0.5,
+  "selection": {
+    "min_area_mm2": 1.0,
+    "min_on_tissue": 0.98,
+    "bare_border_floor": 0.02,
+    "min_section_on_tissue": 0.9
+  },
+  "skipped_sections": [
+    "P57-16 34 0: LFB (222, 212) vs labels (218, 212)",
+    "P57-16 34 1: LFB (222, 212) vs labels (218, 212)",
+    "P57-16 34 2: LFB (222, 212) vs labels (218, 212)",
+    "P57-16 34 3: LFB (222, 212) vs labels (218, 212)",
+    "P57-16 34 4: LFB (222, 212) vs labels (218, 212)",
+    "P57-16 34 5: LFB (222, 212) vs labels (218, 212)",
+    "P57-16 34 6: LFB (222, 212) vs labels (218, 212)",
+    "P57-16 34 7: LFB (222, 212) vs labels (218, 212)",
+    "P57-16 42 18: no LFB image",
+    "P57-16 42 19: no LFB image",
+    "P57-16 42 20: no LFB image",
+    "P57-16 42 21: no LFB image",
+    "P57-16 42 22: no LFB image",
+    "P57-16 42 23: no LFB image",
+    "P57-16 42 24: no LFB image",
+    "P57-16 42 25: no LFB image",
+    "P57-16 42 26: no LFB image",
+    "P57-16 42 27: no LFB image",
+    "P57-16 42 28: no LFB image",
+    "P57-16 42 29: no LFB image",
+    "P57-16 42 30: no LFB image",
+    "P57-16 42 31: no LFB image",
+    "P57-16 42 32: no LFB image",
+    "P57-16 42 33: no LFB image",
+    "P57-16 42 34: no LFB image",
+    "P57-16 42 35: no LFB image",
+    "EX9-19 48 0: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 1: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 2: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 3: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 4: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 5: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 6: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 7: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 8: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 9: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 10: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 11: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 12: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 13: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 14: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 15: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 16: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 17: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 18: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 19: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 20: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 21: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 22: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 23: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 24: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 25: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 26: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 27: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 28: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 29: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 30: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 31: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 32: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 48 33: LFB (992, 1049) vs labels (435, 288)",
+    "EX9-19 49 0: LFB (205, 153) vs labels (93, 113)",
+    "EX9-19 49 1: LFB (205, 153) vs labels (93, 113)",
+    "EX9-19 49 2: LFB (205, 153) vs labels (93, 113)",
+    "EX9-19 49 3: LFB (205, 153) vs labels (93, 113)",
+    "EX9-19 49 4: LFB (205, 153) vs labels (93, 113)",
+    "EX9-19 49 5: LFB (205, 153) vs labels (93, 113)",
+    "EX9-19 49 6: LFB (205, 153) vs labels (93, 113)",
+    "EX9-19 49 7: LFB (205, 153) vs labels (93, 113)",
+    "EX9-19 49 8: LFB (205, 153) vs labels (93, 113)",
+    "EX9-19 49 9: LFB (205, 153) vs labels (93, 113)",
+    "EX9-19 49 10: LFB (205, 153) vs labels (93, 113)",
+    "EX9-19 49 11: LFB (205, 153) vs labels (93, 113)",
+    "EX9-19 49 12: LFB (205, 153) vs labels (93, 113)",
+    "EX9-19 49 13: LFB (205, 153) vs labels (93, 113)",
+    "EX9-19 49 14: LFB (205, 153) vs labels (93, 113)",
+    "EX9-19 49 15: LFB (205, 153) vs labels (93, 113)",
+    "EX9-19 49 16: LFB (205, 153) vs labels (93, 113)",
+    "EX9-19 49 17: LFB (205, 153) vs labels (93, 113)",
+    "EX9-19 49 18: LFB (205, 153) vs labels (93, 113)",
+    "EX9-19 49 19: LFB (205, 153) vs labels (93, 113)",
+    "EX9-19 49 20: LFB (205, 153) vs labels (93, 113)",
+    "EX9-19 49 21: LFB (205, 153) vs labels (93, 113)",
+    "EX9-19 49 22: LFB (205, 153) vs labels (93, 113)",
+    "EX9-19 49 23: LFB (205, 153) vs labels (93, 113)",
+    "EX9-19 49 24: LFB (205, 153) vs labels (93, 113)",
+    "EX9-19 49 25: LFB (205, 153) vs labels (93, 113)",
+    "EX9-19 49 26: LFB (205, 153) vs labels (93, 113)",
+    "EX9-19 49 27: LFB (205, 153) vs labels (93, 113)",
+    "EX9-19 49 28: LFB (205, 153) vs labels (93, 113)",
+    "EX9-19 49 29: LFB (205, 153) vs labels (93, 113)",
+    "EX9-19 49 30: LFB (205, 153) vs labels (93, 113)"
+  ],
+  "labels": {
+    "7": {
+      "same_code_dice": 0.961,
+      "donor_codes": [
+        7
+      ],
+      "qualifying_sections": 1627,
+      "donors": 5,
+      "plate": {
+        "case": "P41-16",
+        "block": 41,
+        "block_name": "A1.2",
+        "section": 6,
+        "area_mm2": 1061.27,
+        "outline_iou": 0.977
+      },
+      "skipped": [
+        "P58-16 block 1 section 9: the label does not fit its plate",
+        "P58-16 block 1 section 10: the label does not fit its plate",
+        "P58-16 block 1 section 11: the label does not fit its plate",
+        "P58-16 block 1 section 8: the label does not fit its plate",
+        "P41-16 block 41 section 5: the label does not fit its plate",
+        "P58-16 block 1 section 7: the label does not fit its plate"
+      ]
+    },
+    "48": {
+      "same_code_dice": 0.984,
+      "donor_codes": [
+        48
+      ],
+      "qualifying_sections": 114,
+      "donors": 5,
+      "plate": {
+        "case": "EX9-19",
+        "block": 47,
+        "block_name": "A2.2",
+        "section": 19,
+        "area_mm2": 237.16,
+        "outline_iou": 0.988
+      },
+      "skipped": [
+        "P85-18 block 35 section 21: image and labels differ in size",
+        "P85-18 block 35 section 25: image and labels differ in size",
+        "P85-18 block 35 section 23: image and labels differ in size",
+        "P85-18 block 35 section 22: image and labels differ in size",
+        "P85-18 block 35 section 27: image and labels differ in size",
+        "P85-18 block 35 section 18: image and labels differ in size",
+        "P85-18 block 35 section 17: image and labels differ in size",
+        "P85-18 block 35 section 26: image and labels differ in size",
+        "P85-18 block 35 section 24: image and labels differ in size",
+        "P85-18 block 35 section 28: image and labels differ in size"
+      ]
+    },
+    "50": {
+      "same_code_dice": 0.0,
+      "donor_codes": [
+        50
+      ],
+      "qualifying_sections": 0,
+      "donors": 0,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "68": {
+      "same_code_dice": 0.03,
+      "donor_codes": [
+        68
+      ],
+      "qualifying_sections": 13,
+      "donors": 4,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "79": {
+      "same_code_dice": 0.986,
+      "donor_codes": [
+        79
+      ],
+      "qualifying_sections": 390,
+      "donors": 5,
+      "plate": {
+        "case": "EX9-19",
+        "block": 24,
+        "block_name": "A1.4",
+        "section": 36,
+        "area_mm2": 227.71,
+        "outline_iou": 0.992
+      },
+      "skipped": [
+        "P85-18 block 35 section 2: image and labels differ in size",
+        "P85-18 block 35 section 3: image and labels differ in size",
+        "P85-18 block 35 section 4: image and labels differ in size",
+        "P85-18 block 35 section 6: image and labels differ in size",
+        "P85-18 block 35 section 5: image and labels differ in size",
+        "P85-18 block 35 section 7: image and labels differ in size",
+        "P85-18 block 35 section 8: image and labels differ in size",
+        "P85-18 block 35 section 9: image and labels differ in size"
+      ]
+    },
+    "99": {
+      "same_code_dice": 0.53,
+      "donor_codes": [
+        99
+      ],
+      "qualifying_sections": 66,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 7,
+        "block_name": "A2.2",
+        "section": 7,
+        "area_mm2": 17.12,
+        "outline_iou": 0.979
+      },
+      "skipped": []
+    },
+    "100": {
+      "same_code_dice": 0.615,
+      "donor_codes": [
+        100
+      ],
+      "qualifying_sections": 23,
+      "donors": 4,
+      "plate": {
+        "case": "P41-16",
+        "block": 2,
+        "block_name": "A2.2",
+        "section": 22,
+        "area_mm2": 4.21,
+        "outline_iou": 0.917
+      },
+      "skipped": []
+    },
+    "101": {
+      "same_code_dice": 0.973,
+      "donor_codes": [
+        101
+      ],
+      "qualifying_sections": 97,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 7,
+        "block_name": "A2.2",
+        "section": 7,
+        "area_mm2": 71.13,
+        "outline_iou": 0.991
+      },
+      "skipped": [
+        "P85-18 block 35 section 3: image and labels differ in size",
+        "P85-18 block 35 section 4: image and labels differ in size",
+        "P85-18 block 35 section 2: image and labels differ in size",
+        "P85-18 block 35 section 5: image and labels differ in size"
+      ]
+    },
+    "102": {
+      "same_code_dice": 0.907,
+      "donor_codes": [
+        102
+      ],
+      "qualifying_sections": 345,
+      "donors": 5,
+      "plate": {
+        "case": "P57-16",
+        "block": 45,
+        "block_name": "A1.3",
+        "section": 0,
+        "area_mm2": 49.04,
+        "outline_iou": 0.951
+      },
+      "skipped": [
+        "P85-18 block 35 section 3: image and labels differ in size",
+        "P85-18 block 35 section 2: image and labels differ in size",
+        "P85-18 block 35 section 4: image and labels differ in size"
+      ]
+    },
+    "103": {
+      "same_code_dice": 0.893,
+      "donor_codes": [
+        103
+      ],
+      "qualifying_sections": 25,
+      "donors": 4,
+      "plate": {
+        "case": "P85-18",
+        "block": 32,
+        "block_name": "A1.4",
+        "section": 31,
+        "area_mm2": 37.49,
+        "outline_iou": 0.964
+      },
+      "skipped": []
+    },
+    "108": {
+      "same_code_dice": 0.933,
+      "donor_codes": [
+        108
+      ],
+      "qualifying_sections": 102,
+      "donors": 5,
+      "plate": {
+        "case": "P41-16",
+        "block": 41,
+        "block_name": "A1.2",
+        "section": 25,
+        "area_mm2": 8.6,
+        "outline_iou": 0.981
+      },
+      "skipped": []
+    },
+    "111": {
+      "same_code_dice": 0.923,
+      "donor_codes": [
+        111
+      ],
+      "qualifying_sections": 27,
+      "donors": 5,
+      "plate": {
+        "case": "P41-16",
+        "block": 41,
+        "block_name": "A1.2",
+        "section": 20,
+        "area_mm2": 13.53,
+        "outline_iou": 0.98
+      },
+      "skipped": []
+    },
+    "113": {
+      "same_code_dice": 0.252,
+      "donor_codes": [
+        113
+      ],
+      "qualifying_sections": 48,
+      "donors": 5,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "114": {
+      "same_code_dice": 0.177,
+      "donor_codes": [
+        114
+      ],
+      "qualifying_sections": 46,
+      "donors": 5,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "117": {
+      "same_code_dice": 0.958,
+      "donor_codes": [
+        117
+      ],
+      "qualifying_sections": 27,
+      "donors": 4,
+      "plate": {
+        "case": "P85-18",
+        "block": 32,
+        "block_name": "A1.4",
+        "section": 21,
+        "area_mm2": 37.66,
+        "outline_iou": 0.973
+      },
+      "skipped": []
+    },
+    "118": {
+      "same_code_dice": 0.971,
+      "donor_codes": [
+        118
+      ],
+      "qualifying_sections": 190,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 32,
+        "block_name": "A1.4",
+        "section": 17,
+        "area_mm2": 75.58,
+        "outline_iou": 0.983
+      },
+      "skipped": []
+    },
+    "119": {
+      "same_code_dice": 0.972,
+      "donor_codes": [
+        119
+      ],
+      "qualifying_sections": 249,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 40,
+        "block_name": "P1.2",
+        "section": 32,
+        "area_mm2": 102.81,
+        "outline_iou": 0.982
+      },
+      "skipped": []
+    },
+    "120": {
+      "same_code_dice": 0.931,
+      "donor_codes": [
+        120
+      ],
+      "qualifying_sections": 54,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 22,
+        "block_name": "A1.2",
+        "section": 30,
+        "area_mm2": 28.49,
+        "outline_iou": 0.988
+      },
+      "skipped": []
+    },
+    "125": {
+      "same_code_dice": 0.902,
+      "donor_codes": [
+        125
+      ],
+      "qualifying_sections": 32,
+      "donors": 4,
+      "plate": {
+        "case": "P41-16",
+        "block": 41,
+        "block_name": "A1.2",
+        "section": 32,
+        "area_mm2": 32.22,
+        "outline_iou": 0.987
+      },
+      "skipped": []
+    },
+    "128": {
+      "same_code_dice": 0.955,
+      "donor_codes": [
+        128
+      ],
+      "qualifying_sections": 91,
+      "donors": 5,
+      "plate": {
+        "case": "P41-16",
+        "block": 41,
+        "block_name": "A1.2",
+        "section": 22,
+        "area_mm2": 64.56,
+        "outline_iou": 0.973
+      },
+      "skipped": []
+    },
+    "130": {
+      "same_code_dice": 0.952,
+      "donor_codes": [
+        130
+      ],
+      "qualifying_sections": 89,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 22,
+        "block_name": "A1.2",
+        "section": 24,
+        "area_mm2": 40.5,
+        "outline_iou": 0.979
+      },
+      "skipped": []
+    },
+    "147": {
+      "same_code_dice": 0.875,
+      "donor_codes": [
+        147
+      ],
+      "qualifying_sections": 39,
+      "donors": 4,
+      "plate": {
+        "case": "P85-18",
+        "block": 32,
+        "block_name": "A1.4",
+        "section": 22,
+        "area_mm2": 14.38,
+        "outline_iou": 0.978
+      },
+      "skipped": []
+    },
+    "149": {
+      "same_code_dice": 0.951,
+      "donor_codes": [
+        149
+      ],
+      "qualifying_sections": 44,
+      "donors": 4,
+      "plate": {
+        "case": "P58-16",
+        "block": 22,
+        "block_name": "A1.2",
+        "section": 16,
+        "area_mm2": 16.36,
+        "outline_iou": 0.972
+      },
+      "skipped": []
+    },
+    "150": {
+      "same_code_dice": 0.435,
+      "donor_codes": [
+        150
+      ],
+      "qualifying_sections": 9,
+      "donors": 3,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "157": {
+      "same_code_dice": 0.891,
+      "donor_codes": [
+        157
+      ],
+      "qualifying_sections": 23,
+      "donors": 3,
+      "plate": {
+        "case": "P58-16",
+        "block": 6,
+        "block_name": "A1.3",
+        "section": 36,
+        "area_mm2": 11.62,
+        "outline_iou": 0.98
+      },
+      "skipped": []
+    },
+    "160": {
+      "same_code_dice": 0.133,
+      "donor_codes": [
+        160
+      ],
+      "qualifying_sections": 2,
+      "donors": 1,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "161": {
+      "same_code_dice": 0.281,
+      "donor_codes": [
+        161
+      ],
+      "qualifying_sections": 28,
+      "donors": 5,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "174": {
+      "same_code_dice": 0.924,
+      "donor_codes": [
+        174
+      ],
+      "qualifying_sections": 124,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 6,
+        "block_name": "A1.3",
+        "section": 20,
+        "area_mm2": 78.2,
+        "outline_iou": 0.984
+      },
+      "skipped": []
+    },
+    "181": {
+      "same_code_dice": 0.826,
+      "donor_codes": [
+        181
+      ],
+      "qualifying_sections": 29,
+      "donors": 4,
+      "plate": {
+        "case": "EX9-19",
+        "block": 24,
+        "block_name": "A1.4",
+        "section": 23,
+        "area_mm2": 25.01,
+        "outline_iou": 0.976
+      },
+      "skipped": []
+    },
+    "184": {
+      "same_code_dice": 0.842,
+      "donor_codes": [
+        184
+      ],
+      "qualifying_sections": 129,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 10,
+        "block_name": "P3.2",
+        "section": 22,
+        "area_mm2": 20.55,
+        "outline_iou": 0.962
+      },
+      "skipped": []
+    },
+    "190": {
+      "same_code_dice": 0.85,
+      "donor_codes": [
+        190
+      ],
+      "qualifying_sections": 35,
+      "donors": 4,
+      "plate": {
+        "case": "P85-18",
+        "block": 32,
+        "block_name": "A1.4",
+        "section": 13,
+        "area_mm2": 26.45,
+        "outline_iou": 0.977
+      },
+      "skipped": []
+    },
+    "191": {
+      "same_code_dice": 0.77,
+      "donor_codes": [
+        191
+      ],
+      "qualifying_sections": 38,
+      "donors": 4,
+      "plate": {
+        "case": "P85-18",
+        "block": 32,
+        "block_name": "A1.4",
+        "section": 11,
+        "area_mm2": 29.52,
+        "outline_iou": 0.969
+      },
+      "skipped": []
+    },
+    "192": {
+      "same_code_dice": 0.924,
+      "donor_codes": [
+        192
+      ],
+      "qualifying_sections": 43,
+      "donors": 4,
+      "plate": {
+        "case": "P58-16",
+        "block": 22,
+        "block_name": "A1.2",
+        "section": 19,
+        "area_mm2": 7.67,
+        "outline_iou": 0.982
+      },
+      "skipped": []
+    },
+    "193": {
+      "same_code_dice": 0.8,
+      "donor_codes": [
+        193
+      ],
+      "qualifying_sections": 33,
+      "donors": 4,
+      "plate": {
+        "case": "EX9-19",
+        "block": 24,
+        "block_name": "A1.4",
+        "section": 31,
+        "area_mm2": 5.02,
+        "outline_iou": 0.972
+      },
+      "skipped": []
+    },
+    "194": {
+      "same_code_dice": 0.684,
+      "donor_codes": [
+        194
+      ],
+      "qualifying_sections": 23,
+      "donors": 3,
+      "plate": {
+        "case": "P58-16",
+        "block": 22,
+        "block_name": "A1.2",
+        "section": 13,
+        "area_mm2": 3.8,
+        "outline_iou": 0.916
+      },
+      "skipped": []
+    },
+    "196": {
+      "same_code_dice": 0.843,
+      "donor_codes": [
+        196
+      ],
+      "qualifying_sections": 13,
+      "donors": 4,
+      "plate": {
+        "case": "EX9-19",
+        "block": 24,
+        "block_name": "A1.4",
+        "section": 24,
+        "area_mm2": 4.24,
+        "outline_iou": 0.95
+      },
+      "skipped": []
+    },
+    "199": {
+      "same_code_dice": 0.859,
+      "donor_codes": [
+        199
+      ],
+      "qualifying_sections": 121,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 32,
+        "block_name": "A1.4",
+        "section": 20,
+        "area_mm2": 31.32,
+        "outline_iou": 0.953
+      },
+      "skipped": []
+    },
+    "201": {
+      "same_code_dice": 0.606,
+      "donor_codes": [
+        201
+      ],
+      "qualifying_sections": 81,
+      "donors": 5,
+      "plate": {
+        "case": "P41-16",
+        "block": 41,
+        "block_name": "A1.2",
+        "section": 19,
+        "area_mm2": 9.9,
+        "outline_iou": 0.968
+      },
+      "skipped": []
+    },
+    "206": {
+      "same_code_dice": 0.971,
+      "donor_codes": [
+        206
+      ],
+      "qualifying_sections": 173,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 22,
+        "block_name": "A1.2",
+        "section": 2,
+        "area_mm2": 55.25,
+        "outline_iou": 0.992
+      },
+      "skipped": []
+    },
+    "207": {
+      "same_code_dice": 0.599,
+      "donor_codes": [
+        207
+      ],
+      "qualifying_sections": 10,
+      "donors": 3,
+      "plate": {
+        "case": "P58-16",
+        "block": 22,
+        "block_name": "A1.2",
+        "section": 15,
+        "area_mm2": 2.85,
+        "outline_iou": 0.957
+      },
+      "skipped": []
+    },
+    "208": {
+      "same_code_dice": 0.905,
+      "donor_codes": [
+        208
+      ],
+      "qualifying_sections": 127,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 40,
+        "block_name": "P1.2",
+        "section": 29,
+        "area_mm2": 15.45,
+        "outline_iou": 0.982
+      },
+      "skipped": []
+    },
+    "209": {
+      "same_code_dice": 0.434,
+      "donor_codes": [
+        209
+      ],
+      "qualifying_sections": 10,
+      "donors": 2,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "214": {
+      "same_code_dice": 0.956,
+      "donor_codes": [
+        214
+      ],
+      "qualifying_sections": 86,
+      "donors": 5,
+      "plate": {
+        "case": "P41-16",
+        "block": 41,
+        "block_name": "A1.2",
+        "section": 12,
+        "area_mm2": 31.1,
+        "outline_iou": 0.973
+      },
+      "skipped": []
+    },
+    "215": {
+      "same_code_dice": 0.949,
+      "donor_codes": [
+        215
+      ],
+      "qualifying_sections": 72,
+      "donors": 5,
+      "plate": {
+        "case": "EX9-19",
+        "block": 19,
+        "block_name": "A1.3",
+        "section": 18,
+        "area_mm2": 64.12,
+        "outline_iou": 0.989
+      },
+      "skipped": []
+    },
+    "216": {
+      "same_code_dice": 0.974,
+      "donor_codes": [
+        216
+      ],
+      "qualifying_sections": 121,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 16,
+        "block_name": "P1.3",
+        "section": 30,
+        "area_mm2": 72.33,
+        "outline_iou": 0.984
+      },
+      "skipped": []
+    },
+    "217": {
+      "same_code_dice": 0.976,
+      "donor_codes": [
+        217
+      ],
+      "qualifying_sections": 113,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 16,
+        "block_name": "P1.3",
+        "section": 26,
+        "area_mm2": 34.24,
+        "outline_iou": 0.988
+      },
+      "skipped": []
+    },
+    "218": {
+      "same_code_dice": 0.803,
+      "donor_codes": [
+        218
+      ],
+      "qualifying_sections": 131,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 40,
+        "block_name": "P1.2",
+        "section": 24,
+        "area_mm2": 63.87,
+        "outline_iou": 0.932
+      },
+      "skipped": []
+    },
+    "219": {
+      "same_code_dice": 0.507,
+      "donor_codes": [
+        219
+      ],
+      "qualifying_sections": 10,
+      "donors": 4,
+      "plate": {
+        "case": "EX9-19",
+        "block": 45,
+        "block_name": "P1.4",
+        "section": 16,
+        "area_mm2": 1.65,
+        "outline_iou": 0.959
+      },
+      "skipped": []
+    },
+    "220": {
+      "same_code_dice": 0.929,
+      "donor_codes": [
+        220
+      ],
+      "qualifying_sections": 106,
+      "donors": 5,
+      "plate": {
+        "case": "P57-16",
+        "block": 45,
+        "block_name": "A1.3",
+        "section": 3,
+        "area_mm2": 23.7,
+        "outline_iou": 0.99
+      },
+      "skipped": []
+    },
+    "221": {
+      "same_code_dice": 0.621,
+      "donor_codes": [
+        221
+      ],
+      "qualifying_sections": 14,
+      "donors": 4,
+      "plate": {
+        "case": "P41-16",
+        "block": 19,
+        "block_name": "P2.4",
+        "section": 33,
+        "area_mm2": 2.79,
+        "outline_iou": 0.975
+      },
+      "skipped": []
+    },
+    "222": {
+      "same_code_dice": 0.969,
+      "donor_codes": [
+        222
+      ],
+      "qualifying_sections": 162,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 33,
+        "block_name": "P1.4",
+        "section": 25,
+        "area_mm2": 105.17,
+        "outline_iou": 0.99
+      },
+      "skipped": []
+    },
+    "223": {
+      "same_code_dice": 0.862,
+      "donor_codes": [
+        223
+      ],
+      "qualifying_sections": 67,
+      "donors": 5,
+      "plate": {
+        "case": "P57-16",
+        "block": 45,
+        "block_name": "A1.3",
+        "section": 16,
+        "area_mm2": 14.72,
+        "outline_iou": 0.974
+      },
+      "skipped": []
+    },
+    "224": {
+      "same_code_dice": 0.636,
+      "donor_codes": [
+        224
+      ],
+      "qualifying_sections": 17,
+      "donors": 4,
+      "plate": {
+        "case": "P85-18",
+        "block": 33,
+        "block_name": "P1.4",
+        "section": 24,
+        "area_mm2": 3.15,
+        "outline_iou": 0.977
+      },
+      "skipped": []
+    },
+    "225": {
+      "same_code_dice": 0.835,
+      "donor_codes": [
+        225
+      ],
+      "qualifying_sections": 71,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 33,
+        "block_name": "P1.4",
+        "section": 15,
+        "area_mm2": 11.47,
+        "outline_iou": 0.96
+      },
+      "skipped": []
+    },
+    "226": {
+      "same_code_dice": 0.834,
+      "donor_codes": [
+        226
+      ],
+      "qualifying_sections": 191,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 33,
+        "block_name": "P1.4",
+        "section": 21,
+        "area_mm2": 12.58,
+        "outline_iou": 0.972
+      },
+      "skipped": []
+    },
+    "227": {
+      "same_code_dice": 0.745,
+      "donor_codes": [
+        227
+      ],
+      "qualifying_sections": 13,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 22,
+        "block_name": "A1.2",
+        "section": 10,
+        "area_mm2": 4.62,
+        "outline_iou": 0.953
+      },
+      "skipped": []
+    },
+    "228": {
+      "same_code_dice": 0.903,
+      "donor_codes": [
+        228
+      ],
+      "qualifying_sections": 28,
+      "donors": 3,
+      "plate": {
+        "case": "P41-16",
+        "block": 41,
+        "block_name": "A1.2",
+        "section": 26,
+        "area_mm2": 12.58,
+        "outline_iou": 0.968
+      },
+      "skipped": []
+    },
+    "229": {
+      "same_code_dice": 0.855,
+      "donor_codes": [
+        229
+      ],
+      "qualifying_sections": 32,
+      "donors": 4,
+      "plate": {
+        "case": "P85-18",
+        "block": 32,
+        "block_name": "A1.4",
+        "section": 13,
+        "area_mm2": 4.01,
+        "outline_iou": 0.978
+      },
+      "skipped": []
+    },
+    "230": {
+      "same_code_dice": 0.796,
+      "donor_codes": [
+        230
+      ],
+      "qualifying_sections": 16,
+      "donors": 3,
+      "plate": {
+        "case": "P57-16",
+        "block": 45,
+        "block_name": "A1.3",
+        "section": 20,
+        "area_mm2": 14.67,
+        "outline_iou": 0.967
+      },
+      "skipped": []
+    },
+    "232": {
+      "same_code_dice": 0.916,
+      "donor_codes": [
+        232
+      ],
+      "qualifying_sections": 39,
+      "donors": 5,
+      "plate": {
+        "case": "P41-16",
+        "block": 41,
+        "block_name": "A1.2",
+        "section": 17,
+        "area_mm2": 20.25,
+        "outline_iou": 0.979
+      },
+      "skipped": []
+    },
+    "234": {
+      "same_code_dice": 0.868,
+      "donor_codes": [
+        234
+      ],
+      "qualifying_sections": 9,
+      "donors": 5,
+      "plate": {
+        "case": "P57-16",
+        "block": 45,
+        "block_name": "A1.3",
+        "section": 17,
+        "area_mm2": 3.74,
+        "outline_iou": 0.962
+      },
+      "skipped": []
+    },
+    "238": {
+      "same_code_dice": 0.865,
+      "donor_codes": [
+        238
+      ],
+      "qualifying_sections": 50,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 6,
+        "block_name": "A1.3",
+        "section": 25,
+        "area_mm2": 9.09,
+        "outline_iou": 0.988
+      },
+      "skipped": []
+    },
+    "240": {
+      "same_code_dice": 0.751,
+      "donor_codes": [
+        240
+      ],
+      "qualifying_sections": 58,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 6,
+        "block_name": "A1.3",
+        "section": 12,
+        "area_mm2": 7.51,
+        "outline_iou": 0.977
+      },
+      "skipped": []
+    },
+    "242": {
+      "same_code_dice": 0.934,
+      "donor_codes": [
+        242
+      ],
+      "qualifying_sections": 74,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 6,
+        "block_name": "A1.3",
+        "section": 16,
+        "area_mm2": 43.47,
+        "outline_iou": 0.984
+      },
+      "skipped": []
+    },
+    "243": {
+      "same_code_dice": 0.816,
+      "donor_codes": [
+        243
+      ],
+      "qualifying_sections": 30,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 22,
+        "block_name": "A1.2",
+        "section": 16,
+        "area_mm2": 6.13,
+        "outline_iou": 0.97
+      },
+      "skipped": []
+    },
+    "244": {
+      "same_code_dice": 0.76,
+      "donor_codes": [
+        244
+      ],
+      "qualifying_sections": 28,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 22,
+        "block_name": "A1.2",
+        "section": 10,
+        "area_mm2": 4.91,
+        "outline_iou": 0.982
+      },
+      "skipped": []
+    },
+    "245": {
+      "same_code_dice": 0.58,
+      "donor_codes": [
+        245
+      ],
+      "qualifying_sections": 9,
+      "donors": 3,
+      "plate": {
+        "case": "P58-16",
+        "block": 22,
+        "block_name": "A1.2",
+        "section": 5,
+        "area_mm2": 10.47,
+        "outline_iou": 0.986
+      },
+      "skipped": [
+        "P58-16 block 22 section 10: label 245: outline IoU 0.98, on tissue 0.88"
+      ]
+    },
+    "246": {
+      "same_code_dice": 0.885,
+      "donor_codes": [
+        246
+      ],
+      "qualifying_sections": 57,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 33,
+        "block_name": "P1.4",
+        "section": 24,
+        "area_mm2": 14.56,
+        "outline_iou": 0.986
+      },
+      "skipped": []
+    },
+    "252": {
+      "same_code_dice": 0.798,
+      "donor_codes": [
+        252
+      ],
+      "qualifying_sections": 33,
+      "donors": 4,
+      "plate": {
+        "case": "P85-18",
+        "block": 33,
+        "block_name": "P1.4",
+        "section": 24,
+        "area_mm2": 10.12,
+        "outline_iou": 0.979
+      },
+      "skipped": []
+    },
+    "253": {
+      "same_code_dice": 0.773,
+      "donor_codes": [
+        253
+      ],
+      "qualifying_sections": 40,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 33,
+        "block_name": "P1.4",
+        "section": 25,
+        "area_mm2": 5.88,
+        "outline_iou": 0.983
+      },
+      "skipped": []
+    },
+    "254": {
+      "same_code_dice": 0.893,
+      "donor_codes": [
+        254
+      ],
+      "qualifying_sections": 308,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 32,
+        "block_name": "A1.4",
+        "section": 4,
+        "area_mm2": 27.94,
+        "outline_iou": 0.969
+      },
+      "skipped": []
+    },
+    "255": {
+      "same_code_dice": 0.813,
+      "donor_codes": [
+        255
+      ],
+      "qualifying_sections": 30,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 22,
+        "block_name": "A1.2",
+        "section": 12,
+        "area_mm2": 4.35,
+        "outline_iou": 0.979
+      },
+      "skipped": []
+    },
+    "256": {
+      "same_code_dice": 0.742,
+      "donor_codes": [
+        256
+      ],
+      "qualifying_sections": 44,
+      "donors": 4,
+      "plate": {
+        "case": "EX9-19",
+        "block": 24,
+        "block_name": "A1.4",
+        "section": 15,
+        "area_mm2": 8.98,
+        "outline_iou": 0.972
+      },
+      "skipped": []
+    },
+    "268": {
+      "same_code_dice": 0.652,
+      "donor_codes": [
+        268
+      ],
+      "qualifying_sections": 14,
+      "donors": 5,
+      "plate": {
+        "case": "EX9-19",
+        "block": 24,
+        "block_name": "A1.4",
+        "section": 10,
+        "area_mm2": 6.37,
+        "outline_iou": 0.98
+      },
+      "skipped": []
+    },
+    "274": {
+      "same_code_dice": 0.809,
+      "donor_codes": [
+        274
+      ],
+      "qualifying_sections": 89,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 40,
+        "block_name": "P1.2",
+        "section": 15,
+        "area_mm2": 19.09,
+        "outline_iou": 0.988
+      },
+      "skipped": []
+    },
+    "275": {
+      "same_code_dice": 0.91,
+      "donor_codes": [
+        275
+      ],
+      "qualifying_sections": 33,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 32,
+        "block_name": "A1.4",
+        "section": 8,
+        "area_mm2": 32.29,
+        "outline_iou": 0.985
+      },
+      "skipped": []
+    },
+    "276": {
+      "same_code_dice": 0.881,
+      "donor_codes": [
+        276
+      ],
+      "qualifying_sections": 55,
+      "donors": 5,
+      "plate": {
+        "case": "P41-16",
+        "block": 37,
+        "block_name": "P1.3",
+        "section": 30,
+        "area_mm2": 17.56,
+        "outline_iou": 0.918
+      },
+      "skipped": []
+    },
+    "277": {
+      "same_code_dice": 0.958,
+      "donor_codes": [
+        277
+      ],
+      "qualifying_sections": 58,
+      "donors": 5,
+      "plate": {
+        "case": "P41-16",
+        "block": 41,
+        "block_name": "A1.2",
+        "section": 2,
+        "area_mm2": 11.07,
+        "outline_iou": 0.984
+      },
+      "skipped": []
+    },
+    "278": {
+      "same_code_dice": 0.912,
+      "donor_codes": [
+        278
+      ],
+      "qualifying_sections": 52,
+      "donors": 5,
+      "plate": {
+        "case": "EX9-19",
+        "block": 41,
+        "block_name": "P1.3",
+        "section": 26,
+        "area_mm2": 5.39,
+        "outline_iou": 0.971
+      },
+      "skipped": []
+    },
+    "279": {
+      "same_code_dice": 0.942,
+      "donor_codes": [
+        279
+      ],
+      "qualifying_sections": 63,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 6,
+        "block_name": "A1.3",
+        "section": 7,
+        "area_mm2": 6.16,
+        "outline_iou": 0.986
+      },
+      "skipped": []
+    },
+    "282": {
+      "same_code_dice": 0.938,
+      "donor_codes": [
+        282
+      ],
+      "qualifying_sections": 138,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 33,
+        "block_name": "P1.4",
+        "section": 12,
+        "area_mm2": 59.67,
+        "outline_iou": 0.985
+      },
+      "skipped": []
+    },
+    "283": {
+      "same_code_dice": 0.936,
+      "donor_codes": [
+        283
+      ],
+      "qualifying_sections": 78,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 33,
+        "block_name": "P1.4",
+        "section": 14,
+        "area_mm2": 70.31,
+        "outline_iou": 0.985
+      },
+      "skipped": []
+    },
+    "284": {
+      "same_code_dice": 0.843,
+      "donor_codes": [
+        284
+      ],
+      "qualifying_sections": 34,
+      "donors": 3,
+      "plate": {
+        "case": "P58-16",
+        "block": 40,
+        "block_name": "P1.2",
+        "section": 14,
+        "area_mm2": 4.64,
+        "outline_iou": 0.977
+      },
+      "skipped": []
+    },
+    "285": {
+      "same_code_dice": 0.86,
+      "donor_codes": [
+        285
+      ],
+      "qualifying_sections": 70,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 33,
+        "block_name": "P1.4",
+        "section": 10,
+        "area_mm2": 20.79,
+        "outline_iou": 0.955
+      },
+      "skipped": []
+    },
+    "286": {
+      "same_code_dice": 0.602,
+      "donor_codes": [
+        286
+      ],
+      "qualifying_sections": 4,
+      "donors": 2,
+      "plate": {
+        "case": "P41-16",
+        "block": 41,
+        "block_name": "A1.2",
+        "section": 0,
+        "area_mm2": 3.05,
+        "outline_iou": 0.924
+      },
+      "skipped": []
+    },
+    "295": {
+      "same_code_dice": 0.929,
+      "donor_codes": [
+        295
+      ],
+      "qualifying_sections": 58,
+      "donors": 5,
+      "plate": {
+        "case": "EX9-19",
+        "block": 41,
+        "block_name": "P1.3",
+        "section": 28,
+        "area_mm2": 20.43,
+        "outline_iou": 0.978
+      },
+      "skipped": []
+    },
+    "297": {
+      "same_code_dice": 0.789,
+      "donor_codes": [
+        297
+      ],
+      "qualifying_sections": 39,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 33,
+        "block_name": "P1.4",
+        "section": 23,
+        "area_mm2": 14.66,
+        "outline_iou": 0.972
+      },
+      "skipped": []
+    },
+    "298": {
+      "same_code_dice": 0.458,
+      "donor_codes": [
+        298
+      ],
+      "qualifying_sections": 24,
+      "donors": 5,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "301": {
+      "same_code_dice": 0.816,
+      "donor_codes": [
+        301
+      ],
+      "qualifying_sections": 39,
+      "donors": 4,
+      "plate": {
+        "case": "P58-16",
+        "block": 6,
+        "block_name": "A1.3",
+        "section": 7,
+        "area_mm2": 15.09,
+        "outline_iou": 0.983
+      },
+      "skipped": []
+    },
+    "303": {
+      "same_code_dice": 0.616,
+      "donor_codes": [
+        303
+      ],
+      "qualifying_sections": 21,
+      "donors": 5,
+      "plate": {
+        "case": "P57-16",
+        "block": 33,
+        "block_name": "P1.3",
+        "section": 12,
+        "area_mm2": 3.07,
+        "outline_iou": 0.963
+      },
+      "skipped": []
+    },
+    "304": {
+      "same_code_dice": 0.361,
+      "donor_codes": [
+        304
+      ],
+      "qualifying_sections": 1,
+      "donors": 1,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "305": {
+      "same_code_dice": 0.628,
+      "donor_codes": [
+        305
+      ],
+      "qualifying_sections": 39,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 32,
+        "block_name": "A1.4",
+        "section": 3,
+        "area_mm2": 4.66,
+        "outline_iou": 0.975
+      },
+      "skipped": []
+    },
+    "306": {
+      "same_code_dice": 0.675,
+      "donor_codes": [
+        306
+      ],
+      "qualifying_sections": 38,
+      "donors": 5,
+      "plate": {
+        "case": "P57-16",
+        "block": 45,
+        "block_name": "A1.3",
+        "section": 2,
+        "area_mm2": 7.4,
+        "outline_iou": 0.946
+      },
+      "skipped": []
+    },
+    "307": {
+      "same_code_dice": 0.401,
+      "donor_codes": [
+        307
+      ],
+      "qualifying_sections": 24,
+      "donors": 4,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "308": {
+      "same_code_dice": 0.193,
+      "donor_codes": [
+        308
+      ],
+      "qualifying_sections": 4,
+      "donors": 3,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "309": {
+      "same_code_dice": 0.883,
+      "donor_codes": [
+        309
+      ],
+      "qualifying_sections": 52,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 40,
+        "block_name": "P1.2",
+        "section": 22,
+        "area_mm2": 16.15,
+        "outline_iou": 0.979
+      },
+      "skipped": []
+    },
+    "312": {
+      "same_code_dice": 0.88,
+      "donor_codes": [
+        312
+      ],
+      "qualifying_sections": 82,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 40,
+        "block_name": "P1.2",
+        "section": 0,
+        "area_mm2": 23.94,
+        "outline_iou": 0.984
+      },
+      "skipped": []
+    },
+    "313": {
+      "same_code_dice": 0.92,
+      "donor_codes": [
+        313
+      ],
+      "qualifying_sections": 125,
+      "donors": 5,
+      "plate": {
+        "case": "EX9-19",
+        "block": 17,
+        "block_name": "P2.4",
+        "section": 28,
+        "area_mm2": 67.58,
+        "outline_iou": 0.991
+      },
+      "skipped": []
+    },
+    "314": {
+      "same_code_dice": 0.921,
+      "donor_codes": [
+        314
+      ],
+      "qualifying_sections": 53,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 40,
+        "block_name": "P1.2",
+        "section": 13,
+        "area_mm2": 37.82,
+        "outline_iou": 0.982
+      },
+      "skipped": []
+    },
+    "315": {
+      "same_code_dice": 0.227,
+      "donor_codes": [
+        315
+      ],
+      "qualifying_sections": 79,
+      "donors": 5,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "316": {
+      "same_code_dice": 0.715,
+      "donor_codes": [
+        316
+      ],
+      "qualifying_sections": 71,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 40,
+        "block_name": "P1.2",
+        "section": 8,
+        "area_mm2": 12.76,
+        "outline_iou": 0.988
+      },
+      "skipped": []
+    },
+    "320": {
+      "same_code_dice": 0.702,
+      "donor_codes": [
+        320
+      ],
+      "qualifying_sections": 18,
+      "donors": 3,
+      "plate": {
+        "case": "P58-16",
+        "block": 6,
+        "block_name": "A1.3",
+        "section": 10,
+        "area_mm2": 18.22,
+        "outline_iou": 0.985
+      },
+      "skipped": []
+    },
+    "321": {
+      "same_code_dice": 0.566,
+      "donor_codes": [
+        321
+      ],
+      "qualifying_sections": 78,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 40,
+        "block_name": "P1.2",
+        "section": 11,
+        "area_mm2": 24.4,
+        "outline_iou": 0.99
+      },
+      "skipped": []
+    },
+    "322": {
+      "same_code_dice": 0.665,
+      "donor_codes": [
+        322
+      ],
+      "qualifying_sections": 27,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 40,
+        "block_name": "P1.2",
+        "section": 4,
+        "area_mm2": 9.4,
+        "outline_iou": 0.961
+      },
+      "skipped": []
+    },
+    "326": {
+      "same_code_dice": 0.899,
+      "donor_codes": [
+        326
+      ],
+      "qualifying_sections": 24,
+      "donors": 4,
+      "plate": {
+        "case": "P85-18",
+        "block": 16,
+        "block_name": "P1.3",
+        "section": 19,
+        "area_mm2": 38.04,
+        "outline_iou": 0.988
+      },
+      "skipped": []
+    },
+    "339": {
+      "same_code_dice": 0.887,
+      "donor_codes": [
+        339
+      ],
+      "qualifying_sections": 32,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 16,
+        "block_name": "P1.3",
+        "section": 17,
+        "area_mm2": 27.49,
+        "outline_iou": 0.953
+      },
+      "skipped": []
+    },
+    "340": {
+      "same_code_dice": 0.671,
+      "donor_codes": [
+        340
+      ],
+      "qualifying_sections": 35,
+      "donors": 4,
+      "plate": {
+        "case": "P85-18",
+        "block": 16,
+        "block_name": "P1.3",
+        "section": 16,
+        "area_mm2": 7.84,
+        "outline_iou": 0.86
+      },
+      "skipped": [
+        "P41-16 block 37 section 19: label 340: outline IoU 0.83, on tissue 0.98"
+      ]
+    },
+    "341": {
+      "same_code_dice": 0.921,
+      "donor_codes": [
+        341
+      ],
+      "qualifying_sections": 47,
+      "donors": 5,
+      "plate": {
+        "case": "P41-16",
+        "block": 37,
+        "block_name": "P1.3",
+        "section": 19,
+        "area_mm2": 34.69,
+        "outline_iou": 0.96
+      },
+      "skipped": []
+    },
+    "342": {
+      "same_code_dice": 0.645,
+      "donor_codes": [
+        342
+      ],
+      "qualifying_sections": 59,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 16,
+        "block_name": "P1.3",
+        "section": 15,
+        "area_mm2": 7.29,
+        "outline_iou": 0.916
+      },
+      "skipped": []
+    },
+    "343": {
+      "same_code_dice": 0.927,
+      "donor_codes": [
+        343
+      ],
+      "qualifying_sections": 253,
+      "donors": 5,
+      "plate": {
+        "case": "EX9-19",
+        "block": 41,
+        "block_name": "P1.3",
+        "section": 13,
+        "area_mm2": 17.11,
+        "outline_iou": 0.985
+      },
+      "skipped": []
+    },
+    "344": {
+      "same_code_dice": 0.779,
+      "donor_codes": [
+        344
+      ],
+      "qualifying_sections": 237,
+      "donors": 5,
+      "plate": {
+        "case": "EX9-19",
+        "block": 41,
+        "block_name": "P1.3",
+        "section": 15,
+        "area_mm2": 7.42,
+        "outline_iou": 0.953
+      },
+      "skipped": []
+    },
+    "345": {
+      "same_code_dice": 0.928,
+      "donor_codes": [
+        345
+      ],
+      "qualifying_sections": 253,
+      "donors": 5,
+      "plate": {
+        "case": "EX9-19",
+        "block": 41,
+        "block_name": "P1.3",
+        "section": 16,
+        "area_mm2": 22.2,
+        "outline_iou": 0.984
+      },
+      "skipped": []
+    },
+    "346": {
+      "same_code_dice": 0.603,
+      "donor_codes": [
+        346
+      ],
+      "qualifying_sections": 308,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 5,
+        "block_name": "P2.3",
+        "section": 20,
+        "area_mm2": 7.67,
+        "outline_iou": 0.917
+      },
+      "skipped": []
+    },
+    "347": {
+      "same_code_dice": 0.949,
+      "donor_codes": [
+        347
+      ],
+      "qualifying_sections": 176,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 6,
+        "block_name": "A1.3",
+        "section": 14,
+        "area_mm2": 56.22,
+        "outline_iou": 0.988
+      },
+      "skipped": []
+    },
+    "349": {
+      "same_code_dice": 0.933,
+      "donor_codes": [
+        349
+      ],
+      "qualifying_sections": 65,
+      "donors": 4,
+      "plate": {
+        "case": "EX9-19",
+        "block": 41,
+        "block_name": "P1.3",
+        "section": 20,
+        "area_mm2": 24.82,
+        "outline_iou": 0.981
+      },
+      "skipped": [
+        "EX9-19 block 41 section 17: label 349: outline IoU 0.98, on tissue 0.80",
+        "EX9-19 block 41 section 19: label 349: outline IoU 0.98, on tissue 0.77"
+      ]
+    },
+    "350": {
+      "same_code_dice": 0.956,
+      "donor_codes": [
+        350
+      ],
+      "qualifying_sections": 158,
+      "donors": 5,
+      "plate": {
+        "case": "P57-16",
+        "block": 33,
+        "block_name": "P1.3",
+        "section": 13,
+        "area_mm2": 36.81,
+        "outline_iou": 0.984
+      },
+      "skipped": []
+    },
+    "354": {
+      "same_code_dice": 0.821,
+      "donor_codes": [
+        354
+      ],
+      "qualifying_sections": 211,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 16,
+        "block_name": "P1.3",
+        "section": 24,
+        "area_mm2": 50.23,
+        "outline_iou": 0.969
+      },
+      "skipped": []
+    },
+    "364": {
+      "same_code_dice": 0.669,
+      "donor_codes": [
+        364
+      ],
+      "qualifying_sections": 14,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 16,
+        "block_name": "P1.3",
+        "section": 2,
+        "area_mm2": 9.93,
+        "outline_iou": 0.924
+      },
+      "skipped": []
+    },
+    "365": {
+      "same_code_dice": 0.208,
+      "donor_codes": [
+        365
+      ],
+      "qualifying_sections": 16,
+      "donors": 4,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "367": {
+      "same_code_dice": 0.72,
+      "donor_codes": [
+        367
+      ],
+      "qualifying_sections": 17,
+      "donors": 4,
+      "plate": {
+        "case": "P58-16",
+        "block": 14,
+        "block_name": "P1.3",
+        "section": 3,
+        "area_mm2": 9.33,
+        "outline_iou": 0.977
+      },
+      "skipped": []
+    },
+    "368": {
+      "same_code_dice": 0.728,
+      "donor_codes": [
+        368
+      ],
+      "qualifying_sections": 32,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 16,
+        "block_name": "P1.3",
+        "section": 1,
+        "area_mm2": 22.91,
+        "outline_iou": 0.966
+      },
+      "skipped": []
+    },
+    "369": {
+      "same_code_dice": 0.582,
+      "donor_codes": [
+        369
+      ],
+      "qualifying_sections": 46,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 16,
+        "block_name": "P1.3",
+        "section": 10,
+        "area_mm2": 7.83,
+        "outline_iou": 0.898
+      },
+      "skipped": []
+    },
+    "370": {
+      "same_code_dice": 0.832,
+      "donor_codes": [
+        370
+      ],
+      "qualifying_sections": 60,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 16,
+        "block_name": "P1.3",
+        "section": 10,
+        "area_mm2": 20.77,
+        "outline_iou": 0.961
+      },
+      "skipped": []
+    },
+    "371": {
+      "same_code_dice": 0.726,
+      "donor_codes": [
+        371
+      ],
+      "qualifying_sections": 59,
+      "donors": 5,
+      "plate": {
+        "case": "P41-16",
+        "block": 37,
+        "block_name": "P1.3",
+        "section": 26,
+        "area_mm2": 8.41,
+        "outline_iou": 0.976
+      },
+      "skipped": []
+    },
+    "372": {
+      "same_code_dice": 0.706,
+      "donor_codes": [
+        372
+      ],
+      "qualifying_sections": 22,
+      "donors": 4,
+      "plate": {
+        "case": "EX9-19",
+        "block": 9,
+        "block_name": "P2.3",
+        "section": 31,
+        "area_mm2": 8.08,
+        "outline_iou": 0.972
+      },
+      "skipped": []
+    },
+    "373": {
+      "same_code_dice": 0.553,
+      "donor_codes": [
+        373
+      ],
+      "qualifying_sections": 26,
+      "donors": 4,
+      "plate": {
+        "case": "P41-16",
+        "block": 19,
+        "block_name": "P2.4",
+        "section": 28,
+        "area_mm2": 6.27,
+        "outline_iou": 0.935
+      },
+      "skipped": []
+    },
+    "374": {
+      "same_code_dice": 0.762,
+      "donor_codes": [
+        374
+      ],
+      "qualifying_sections": 40,
+      "donors": 4,
+      "plate": {
+        "case": "P41-16",
+        "block": 19,
+        "block_name": "P2.4",
+        "section": 30,
+        "area_mm2": 20.59,
+        "outline_iou": 0.959
+      },
+      "skipped": []
+    },
+    "375": {
+      "same_code_dice": 0.694,
+      "donor_codes": [
+        375
+      ],
+      "qualifying_sections": 24,
+      "donors": 4,
+      "plate": {
+        "case": "P58-16",
+        "block": 14,
+        "block_name": "P1.3",
+        "section": 3,
+        "area_mm2": 10.57,
+        "outline_iou": 0.965
+      },
+      "skipped": []
+    },
+    "377": {
+      "same_code_dice": 0.979,
+      "donor_codes": [
+        377
+      ],
+      "qualifying_sections": 98,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 6,
+        "block_name": "A1.3",
+        "section": 4,
+        "area_mm2": 110.36,
+        "outline_iou": 0.985
+      },
+      "skipped": []
+    },
+    "378": {
+      "same_code_dice": 0.886,
+      "donor_codes": [
+        378
+      ],
+      "qualifying_sections": 64,
+      "donors": 5,
+      "plate": {
+        "case": "P57-16",
+        "block": 33,
+        "block_name": "P1.3",
+        "section": 28,
+        "area_mm2": 22.4,
+        "outline_iou": 0.989
+      },
+      "skipped": []
+    },
+    "379": {
+      "same_code_dice": 0.917,
+      "donor_codes": [
+        379
+      ],
+      "qualifying_sections": 49,
+      "donors": 5,
+      "plate": {
+        "case": "P57-16",
+        "block": 33,
+        "block_name": "P1.3",
+        "section": 3,
+        "area_mm2": 27.29,
+        "outline_iou": 0.986
+      },
+      "skipped": []
+    },
+    "380": {
+      "same_code_dice": 0.937,
+      "donor_codes": [
+        380
+      ],
+      "qualifying_sections": 129,
+      "donors": 5,
+      "plate": {
+        "case": "P57-16",
+        "block": 41,
+        "block_name": "P2.2",
+        "section": 28,
+        "area_mm2": 35.32,
+        "outline_iou": 0.989
+      },
+      "skipped": []
+    },
+    "381": {
+      "same_code_dice": 0.967,
+      "donor_codes": [
+        381
+      ],
+      "qualifying_sections": 39,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 32,
+        "block_name": "P2.2",
+        "section": 31,
+        "area_mm2": 49.23,
+        "outline_iou": 0.989
+      },
+      "skipped": []
+    },
+    "382": {
+      "same_code_dice": 0.955,
+      "donor_codes": [
+        382
+      ],
+      "qualifying_sections": 31,
+      "donors": 4,
+      "plate": {
+        "case": "P85-18",
+        "block": 33,
+        "block_name": "P1.4",
+        "section": 8,
+        "area_mm2": 48.0,
+        "outline_iou": 0.984
+      },
+      "skipped": []
+    },
+    "384": {
+      "same_code_dice": 0.35,
+      "donor_codes": [
+        384
+      ],
+      "qualifying_sections": 124,
+      "donors": 5,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "385": {
+      "same_code_dice": 0.781,
+      "donor_codes": [
+        385
+      ],
+      "qualifying_sections": 60,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 32,
+        "block_name": "P2.2",
+        "section": 30,
+        "area_mm2": 44.26,
+        "outline_iou": 0.991
+      },
+      "skipped": []
+    },
+    "393": {
+      "same_code_dice": 0.896,
+      "donor_codes": [
+        393
+      ],
+      "qualifying_sections": 138,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 10,
+        "block_name": "P3.2",
+        "section": 21,
+        "area_mm2": 15.36,
+        "outline_iou": 0.984
+      },
+      "skipped": []
+    },
+    "394": {
+      "same_code_dice": 0.947,
+      "donor_codes": [
+        394
+      ],
+      "qualifying_sections": 41,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 33,
+        "block_name": "P1.4",
+        "section": 2,
+        "area_mm2": 64.86,
+        "outline_iou": 0.989
+      },
+      "skipped": []
+    },
+    "395": {
+      "same_code_dice": 0.76,
+      "donor_codes": [
+        395
+      ],
+      "qualifying_sections": 69,
+      "donors": 5,
+      "plate": {
+        "case": "P41-16",
+        "block": 19,
+        "block_name": "P2.4",
+        "section": 27,
+        "area_mm2": 11.54,
+        "outline_iou": 0.985
+      },
+      "skipped": []
+    },
+    "396": {
+      "same_code_dice": 0.843,
+      "donor_codes": [
+        396
+      ],
+      "qualifying_sections": 78,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 32,
+        "block_name": "P2.2",
+        "section": 21,
+        "area_mm2": 14.33,
+        "outline_iou": 0.982
+      },
+      "skipped": []
+    },
+    "397": {
+      "same_code_dice": 0.916,
+      "donor_codes": [
+        397
+      ],
+      "qualifying_sections": 79,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 32,
+        "block_name": "P2.2",
+        "section": 17,
+        "area_mm2": 26.93,
+        "outline_iou": 0.987
+      },
+      "skipped": []
+    },
+    "398": {
+      "same_code_dice": 0.839,
+      "donor_codes": [
+        398
+      ],
+      "qualifying_sections": 86,
+      "donors": 5,
+      "plate": {
+        "case": "EX9-19",
+        "block": 17,
+        "block_name": "P2.4",
+        "section": 32,
+        "area_mm2": 16.53,
+        "outline_iou": 0.986
+      },
+      "skipped": []
+    },
+    "399": {
+      "same_code_dice": 0.707,
+      "donor_codes": [
+        399
+      ],
+      "qualifying_sections": 35,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 32,
+        "block_name": "P2.2",
+        "section": 21,
+        "area_mm2": 8.06,
+        "outline_iou": 0.976
+      },
+      "skipped": []
+    },
+    "400": {
+      "same_code_dice": 0.197,
+      "donor_codes": [
+        400
+      ],
+      "qualifying_sections": 18,
+      "donors": 3,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "404": {
+      "same_code_dice": 0.891,
+      "donor_codes": [
+        404
+      ],
+      "qualifying_sections": 126,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 14,
+        "block_name": "P1.3",
+        "section": 13,
+        "area_mm2": 14.02,
+        "outline_iou": 0.954
+      },
+      "skipped": []
+    },
+    "405": {
+      "same_code_dice": 0.493,
+      "donor_codes": [
+        405
+      ],
+      "qualifying_sections": 193,
+      "donors": 5,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "407": {
+      "same_code_dice": 0.872,
+      "donor_codes": [
+        407
+      ],
+      "qualifying_sections": 255,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 14,
+        "block_name": "P1.3",
+        "section": 12,
+        "area_mm2": 20.04,
+        "outline_iou": 0.984
+      },
+      "skipped": []
+    },
+    "408": {
+      "same_code_dice": 0.923,
+      "donor_codes": [
+        408
+      ],
+      "qualifying_sections": 194,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 16,
+        "block_name": "P1.3",
+        "section": 11,
+        "area_mm2": 4.08,
+        "outline_iou": 0.981
+      },
+      "skipped": []
+    },
+    "409": {
+      "same_code_dice": 0.709,
+      "donor_codes": [
+        409
+      ],
+      "qualifying_sections": 2,
+      "donors": 1,
+      "plate": {
+        "case": "P57-16",
+        "block": 33,
+        "block_name": "P1.3",
+        "section": 28,
+        "area_mm2": 1.18,
+        "outline_iou": 0.952
+      },
+      "skipped": []
+    },
+    "410": {
+      "same_code_dice": 0.787,
+      "donor_codes": [
+        410
+      ],
+      "qualifying_sections": 118,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 16,
+        "block_name": "P1.3",
+        "section": 12,
+        "area_mm2": 3.73,
+        "outline_iou": 0.976
+      },
+      "skipped": []
+    },
+    "411": {
+      "same_code_dice": 0.343,
+      "donor_codes": [
+        411
+      ],
+      "qualifying_sections": 6,
+      "donors": 5,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "412": {
+      "same_code_dice": 0.474,
+      "donor_codes": [
+        412
+      ],
+      "qualifying_sections": 33,
+      "donors": 5,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "414": {
+      "same_code_dice": 0.349,
+      "donor_codes": [
+        414
+      ],
+      "qualifying_sections": 168,
+      "donors": 4,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "418": {
+      "same_code_dice": 0.888,
+      "donor_codes": [
+        418
+      ],
+      "qualifying_sections": 139,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 14,
+        "block_name": "P1.3",
+        "section": 11,
+        "area_mm2": 11.19,
+        "outline_iou": 0.957
+      },
+      "skipped": []
+    },
+    "419": {
+      "same_code_dice": 0.756,
+      "donor_codes": [
+        419
+      ],
+      "qualifying_sections": 76,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 14,
+        "block_name": "P1.3",
+        "section": 11,
+        "area_mm2": 3.86,
+        "outline_iou": 0.885
+      },
+      "skipped": []
+    },
+    "420": {
+      "same_code_dice": 0.884,
+      "donor_codes": [
+        420
+      ],
+      "qualifying_sections": 236,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 14,
+        "block_name": "P1.3",
+        "section": 11,
+        "area_mm2": 13.09,
+        "outline_iou": 0.963
+      },
+      "skipped": []
+    },
+    "421": {
+      "same_code_dice": 0.817,
+      "donor_codes": [
+        421
+      ],
+      "qualifying_sections": 175,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 14,
+        "block_name": "P1.3",
+        "section": 5,
+        "area_mm2": 7.2,
+        "outline_iou": 0.972
+      },
+      "skipped": []
+    },
+    "422": {
+      "same_code_dice": 0.645,
+      "donor_codes": [
+        422
+      ],
+      "qualifying_sections": 16,
+      "donors": 4,
+      "plate": {
+        "case": "P85-18",
+        "block": 16,
+        "block_name": "P1.3",
+        "section": 0,
+        "area_mm2": 5.97,
+        "outline_iou": 0.97
+      },
+      "skipped": []
+    },
+    "423": {
+      "same_code_dice": 0.897,
+      "donor_codes": [
+        423
+      ],
+      "qualifying_sections": 84,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 32,
+        "block_name": "P2.2",
+        "section": 20,
+        "area_mm2": 29.73,
+        "outline_iou": 0.98
+      },
+      "skipped": []
+    },
+    "424": {
+      "same_code_dice": 0.898,
+      "donor_codes": [
+        424
+      ],
+      "qualifying_sections": 73,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 32,
+        "block_name": "P2.2",
+        "section": 29,
+        "area_mm2": 21.24,
+        "outline_iou": 0.987
+      },
+      "skipped": []
+    },
+    "425": {
+      "same_code_dice": 0.877,
+      "donor_codes": [
+        425
+      ],
+      "qualifying_sections": 143,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 30,
+        "block_name": "P2.2",
+        "section": 24,
+        "area_mm2": 9.96,
+        "outline_iou": 0.953
+      },
+      "skipped": []
+    },
+    "426": {
+      "same_code_dice": 0.249,
+      "donor_codes": [
+        426
+      ],
+      "qualifying_sections": 22,
+      "donors": 3,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "430": {
+      "same_code_dice": 0.712,
+      "donor_codes": [
+        430
+      ],
+      "qualifying_sections": 49,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 32,
+        "block_name": "P2.2",
+        "section": 9,
+        "area_mm2": 11.65,
+        "outline_iou": 0.984
+      },
+      "skipped": []
+    },
+    "432": {
+      "same_code_dice": 0.932,
+      "donor_codes": [
+        432
+      ],
+      "qualifying_sections": 240,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 16,
+        "block_name": "P1.3",
+        "section": 1,
+        "area_mm2": 8.27,
+        "outline_iou": 0.979
+      },
+      "skipped": []
+    },
+    "433": {
+      "same_code_dice": 0.025,
+      "donor_codes": [
+        433
+      ],
+      "qualifying_sections": 6,
+      "donors": 4,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "435": {
+      "same_code_dice": 0.024,
+      "donor_codes": [
+        435
+      ],
+      "qualifying_sections": 23,
+      "donors": 4,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "441": {
+      "same_code_dice": 0.976,
+      "donor_codes": [
+        441
+      ],
+      "qualifying_sections": 168,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 32,
+        "block_name": "P2.2",
+        "section": 12,
+        "area_mm2": 86.71,
+        "outline_iou": 0.987
+      },
+      "skipped": []
+    },
+    "442": {
+      "same_code_dice": 0.21,
+      "donor_codes": [
+        442
+      ],
+      "qualifying_sections": 18,
+      "donors": 4,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "443": {
+      "same_code_dice": 0.316,
+      "donor_codes": [
+        443
+      ],
+      "qualifying_sections": 12,
+      "donors": 4,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "444": {
+      "same_code_dice": 0.21,
+      "donor_codes": [
+        444
+      ],
+      "qualifying_sections": 17,
+      "donors": 4,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "451": {
+      "same_code_dice": 0.0,
+      "donor_codes": [
+        451
+      ],
+      "qualifying_sections": 2,
+      "donors": 1,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "454": {
+      "same_code_dice": 0.947,
+      "donor_codes": [
+        454
+      ],
+      "qualifying_sections": 112,
+      "donors": 5,
+      "plate": {
+        "case": "P41-16",
+        "block": 19,
+        "block_name": "P2.4",
+        "section": 13,
+        "area_mm2": 64.02,
+        "outline_iou": 0.99
+      },
+      "skipped": []
+    },
+    "458": {
+      "same_code_dice": 0.973,
+      "donor_codes": [
+        458
+      ],
+      "qualifying_sections": 98,
+      "donors": 5,
+      "plate": {
+        "case": "P57-16",
+        "block": 41,
+        "block_name": "P2.2",
+        "section": 25,
+        "area_mm2": 56.69,
+        "outline_iou": 0.985
+      },
+      "skipped": []
+    },
+    "461": {
+      "same_code_dice": 0.912,
+      "donor_codes": [
+        461
+      ],
+      "qualifying_sections": 91,
+      "donors": 5,
+      "plate": {
+        "case": "P41-16",
+        "block": 27,
+        "block_name": "P3.3",
+        "section": 24,
+        "area_mm2": 15.69,
+        "outline_iou": 0.988
+      },
+      "skipped": []
+    },
+    "465": {
+      "same_code_dice": 0.402,
+      "donor_codes": [
+        465
+      ],
+      "qualifying_sections": 57,
+      "donors": 4,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "478": {
+      "same_code_dice": 0.841,
+      "donor_codes": [
+        478
+      ],
+      "qualifying_sections": 56,
+      "donors": 5,
+      "plate": {
+        "case": "P57-16",
+        "block": 41,
+        "block_name": "P2.2",
+        "section": 20,
+        "area_mm2": 35.91,
+        "outline_iou": 0.988
+      },
+      "skipped": []
+    },
+    "479": {
+      "same_code_dice": 0.765,
+      "donor_codes": [
+        479
+      ],
+      "qualifying_sections": 38,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 32,
+        "block_name": "P2.2",
+        "section": 16,
+        "area_mm2": 21.39,
+        "outline_iou": 0.987
+      },
+      "skipped": []
+    },
+    "484": {
+      "same_code_dice": 0.933,
+      "donor_codes": [
+        484
+      ],
+      "qualifying_sections": 76,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 32,
+        "block_name": "P2.2",
+        "section": 2,
+        "area_mm2": 45.47,
+        "outline_iou": 0.991
+      },
+      "skipped": []
+    },
+    "492": {
+      "same_code_dice": 0.739,
+      "donor_codes": [
+        492
+      ],
+      "qualifying_sections": 26,
+      "donors": 4,
+      "plate": {
+        "case": "P85-18",
+        "block": 30,
+        "block_name": "P2.2",
+        "section": 12,
+        "area_mm2": 13.72,
+        "outline_iou": 0.979
+      },
+      "skipped": []
+    },
+    "493": {
+      "same_code_dice": 0.324,
+      "donor_codes": [
+        493
+      ],
+      "qualifying_sections": 6,
+      "donors": 3,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "496": {
+      "same_code_dice": 0.702,
+      "donor_codes": [
+        496
+      ],
+      "qualifying_sections": 30,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 32,
+        "block_name": "P2.2",
+        "section": 8,
+        "area_mm2": 17.92,
+        "outline_iou": 0.946
+      },
+      "skipped": []
+    },
+    "498": {
+      "same_code_dice": 0.424,
+      "donor_codes": [
+        498
+      ],
+      "qualifying_sections": 14,
+      "donors": 4,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "504": {
+      "same_code_dice": 0.817,
+      "donor_codes": [
+        504
+      ],
+      "qualifying_sections": 31,
+      "donors": 4,
+      "plate": {
+        "case": "P41-16",
+        "block": 19,
+        "block_name": "P2.4",
+        "section": 8,
+        "area_mm2": 24.01,
+        "outline_iou": 0.989
+      },
+      "skipped": []
+    },
+    "506": {
+      "same_code_dice": 0.0,
+      "donor_codes": [
+        506
+      ],
+      "qualifying_sections": 2,
+      "donors": 2,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "508": {
+      "same_code_dice": 0.952,
+      "donor_codes": [
+        508
+      ],
+      "qualifying_sections": 53,
+      "donors": 5,
+      "plate": {
+        "case": "P57-16",
+        "block": 41,
+        "block_name": "P2.2",
+        "section": 12,
+        "area_mm2": 157.43,
+        "outline_iou": 0.991
+      },
+      "skipped": []
+    },
+    "510": {
+      "same_code_dice": 0.328,
+      "donor_codes": [
+        510
+      ],
+      "qualifying_sections": 14,
+      "donors": 4,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "512": {
+      "same_code_dice": 0.314,
+      "donor_codes": [
+        512
+      ],
+      "qualifying_sections": 29,
+      "donors": 5,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "517": {
+      "same_code_dice": 0.943,
+      "donor_codes": [
+        517
+      ],
+      "qualifying_sections": 61,
+      "donors": 5,
+      "plate": {
+        "case": "P57-16",
+        "block": 41,
+        "block_name": "P2.2",
+        "section": 16,
+        "area_mm2": 55.25,
+        "outline_iou": 0.987
+      },
+      "skipped": []
+    },
+    "519": {
+      "same_code_dice": 0.877,
+      "donor_codes": [
+        519
+      ],
+      "qualifying_sections": 34,
+      "donors": 5,
+      "plate": {
+        "case": "P41-16",
+        "block": 19,
+        "block_name": "P2.4",
+        "section": 1,
+        "area_mm2": 26.44,
+        "outline_iou": 0.986
+      },
+      "skipped": []
+    },
+    "521": {
+      "same_code_dice": 0.005,
+      "donor_codes": [
+        521
+      ],
+      "qualifying_sections": 26,
+      "donors": 3,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "531": {
+      "same_code_dice": 0.633,
+      "donor_codes": [
+        531
+      ],
+      "qualifying_sections": 122,
+      "donors": 5,
+      "plate": {
+        "case": "EX9-19",
+        "block": 18,
+        "block_name": "B2.1",
+        "section": 9,
+        "area_mm2": 33.83,
+        "outline_iou": 0.986
+      },
+      "skipped": []
+    },
+    "541": {
+      "same_code_dice": 0.348,
+      "donor_codes": [
+        541
+      ],
+      "qualifying_sections": 44,
+      "donors": 4,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "558": {
+      "same_code_dice": 0.846,
+      "donor_codes": [
+        558
+      ],
+      "qualifying_sections": 10,
+      "donors": 3,
+      "plate": {
+        "case": "P85-18",
+        "block": 22,
+        "block_name": "P3.2",
+        "section": 18,
+        "area_mm2": 28.86,
+        "outline_iou": 0.943
+      },
+      "skipped": []
+    },
+    "559": {
+      "same_code_dice": 0.492,
+      "donor_codes": [
+        559
+      ],
+      "qualifying_sections": 14,
+      "donors": 3,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "561": {
+      "same_code_dice": 0.764,
+      "donor_codes": [
+        561
+      ],
+      "qualifying_sections": 10,
+      "donors": 2,
+      "plate": {
+        "case": "P85-18",
+        "block": 22,
+        "block_name": "P3.2",
+        "section": 24,
+        "area_mm2": 10.9,
+        "outline_iou": 0.907
+      },
+      "skipped": []
+    },
+    "562": {
+      "same_code_dice": 0.841,
+      "donor_codes": [
+        562
+      ],
+      "qualifying_sections": 20,
+      "donors": 3,
+      "plate": {
+        "case": "P85-18",
+        "block": 22,
+        "block_name": "P3.2",
+        "section": 16,
+        "area_mm2": 15.32,
+        "outline_iou": 0.955
+      },
+      "skipped": []
+    },
+    "563": {
+      "same_code_dice": 0.706,
+      "donor_codes": [
+        563
+      ],
+      "qualifying_sections": 34,
+      "donors": 3,
+      "plate": {
+        "case": "P85-18",
+        "block": 22,
+        "block_name": "P3.2",
+        "section": 12,
+        "area_mm2": 18.42,
+        "outline_iou": 0.909
+      },
+      "skipped": []
+    },
+    "564": {
+      "same_code_dice": 0.866,
+      "donor_codes": [
+        564
+      ],
+      "qualifying_sections": 22,
+      "donors": 3,
+      "plate": {
+        "case": "P85-18",
+        "block": 22,
+        "block_name": "P3.2",
+        "section": 14,
+        "area_mm2": 66.81,
+        "outline_iou": 0.969
+      },
+      "skipped": []
+    },
+    "565": {
+      "same_code_dice": 0.565,
+      "donor_codes": [
+        565
+      ],
+      "qualifying_sections": 35,
+      "donors": 3,
+      "plate": {
+        "case": "P85-18",
+        "block": 22,
+        "block_name": "P3.2",
+        "section": 8,
+        "area_mm2": 19.03,
+        "outline_iou": 0.916
+      },
+      "skipped": []
+    },
+    "566": {
+      "same_code_dice": 0.872,
+      "donor_codes": [
+        566
+      ],
+      "qualifying_sections": 11,
+      "donors": 3,
+      "plate": {
+        "case": "P41-16",
+        "block": 27,
+        "block_name": "P3.3",
+        "section": 4,
+        "area_mm2": 4.77,
+        "outline_iou": 0.946
+      },
+      "skipped": []
+    },
+    "567": {
+      "same_code_dice": 0.735,
+      "donor_codes": [
+        567
+      ],
+      "qualifying_sections": 9,
+      "donors": 3,
+      "plate": {
+        "case": "P41-16",
+        "block": 27,
+        "block_name": "P3.3",
+        "section": 4,
+        "area_mm2": 3.98,
+        "outline_iou": 0.917
+      },
+      "skipped": []
+    },
+    "568": {
+      "same_code_dice": 0.772,
+      "donor_codes": [
+        568
+      ],
+      "qualifying_sections": 12,
+      "donors": 3,
+      "plate": {
+        "case": "P85-18",
+        "block": 22,
+        "block_name": "P3.2",
+        "section": 16,
+        "area_mm2": 7.51,
+        "outline_iou": 0.943
+      },
+      "skipped": []
+    },
+    "569": {
+      "same_code_dice": 0.282,
+      "donor_codes": [
+        569
+      ],
+      "qualifying_sections": 7,
+      "donors": 2,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "571": {
+      "same_code_dice": 0.784,
+      "donor_codes": [
+        571
+      ],
+      "qualifying_sections": 13,
+      "donors": 3,
+      "plate": {
+        "case": "P85-18",
+        "block": 22,
+        "block_name": "P3.2",
+        "section": 18,
+        "area_mm2": 5.42,
+        "outline_iou": 0.961
+      },
+      "skipped": []
+    },
+    "572": {
+      "same_code_dice": 0.704,
+      "donor_codes": [
+        572
+      ],
+      "qualifying_sections": 7,
+      "donors": 3,
+      "plate": {
+        "case": "P85-18",
+        "block": 22,
+        "block_name": "P3.2",
+        "section": 18,
+        "area_mm2": 3.15,
+        "outline_iou": 0.904
+      },
+      "skipped": []
+    },
+    "573": {
+      "same_code_dice": 0.804,
+      "donor_codes": [
+        573
+      ],
+      "qualifying_sections": 13,
+      "donors": 3,
+      "plate": {
+        "case": "P85-18",
+        "block": 22,
+        "block_name": "P3.2",
+        "section": 22,
+        "area_mm2": 8.13,
+        "outline_iou": 0.958
+      },
+      "skipped": []
+    },
+    "574": {
+      "same_code_dice": 0.621,
+      "donor_codes": [
+        574
+      ],
+      "qualifying_sections": 8,
+      "donors": 2,
+      "plate": {
+        "case": "P85-18",
+        "block": 22,
+        "block_name": "P3.2",
+        "section": 24,
+        "area_mm2": 4.28,
+        "outline_iou": 0.948
+      },
+      "skipped": []
+    },
+    "575": {
+      "same_code_dice": 0.918,
+      "donor_codes": [
+        575
+      ],
+      "qualifying_sections": 12,
+      "donors": 3,
+      "plate": {
+        "case": "P85-18",
+        "block": 22,
+        "block_name": "P3.2",
+        "section": 21,
+        "area_mm2": 21.19,
+        "outline_iou": 0.963
+      },
+      "skipped": []
+    },
+    "576": {
+      "same_code_dice": 0.936,
+      "donor_codes": [
+        576
+      ],
+      "qualifying_sections": 5,
+      "donors": 2,
+      "plate": {
+        "case": "P85-18",
+        "block": 22,
+        "block_name": "P3.2",
+        "section": 16,
+        "area_mm2": 54.58,
+        "outline_iou": 0.988
+      },
+      "skipped": []
+    },
+    "578": {
+      "same_code_dice": 0.381,
+      "donor_codes": [
+        578
+      ],
+      "qualifying_sections": 5,
+      "donors": 3,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "580": {
+      "same_code_dice": 0.007,
+      "donor_codes": [
+        580
+      ],
+      "qualifying_sections": 110,
+      "donors": 5,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "595": {
+      "same_code_dice": 0.852,
+      "donor_codes": [
+        595
+      ],
+      "qualifying_sections": 123,
+      "donors": 4,
+      "plate": {
+        "case": "P85-18",
+        "block": 5,
+        "block_name": "C2.1",
+        "section": 27,
+        "area_mm2": 836.38,
+        "outline_iou": 0.934
+      },
+      "skipped": [
+        "P85-18 block 5 section 18: the label does not fit its plate",
+        "P85-18 block 5 section 12: the label does not fit its plate",
+        "P85-18 block 5 section 5: the label does not fit its plate",
+        "P85-18 block 5 section 26: the label does not fit its plate",
+        "P85-18 block 5 section 20: the label does not fit its plate",
+        "P85-18 block 5 section 6: the label does not fit its plate",
+        "P85-18 block 5 section 21: the label does not fit its plate",
+        "P85-18 block 5 section 7: the label does not fit its plate",
+        "P85-18 block 5 section 28: the label does not fit its plate",
+        "P85-18 block 5 section 22: the label does not fit its plate"
+      ]
+    },
+    "597": {
+      "same_code_dice": 0.843,
+      "donor_codes": [
+        597
+      ],
+      "qualifying_sections": 273,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 25,
+        "block_name": "C2.1",
+        "section": 12,
+        "area_mm2": 668.6,
+        "outline_iou": 0.921
+      },
+      "skipped": [
+        "P58-16 block 25 section 8: the label does not fit its plate",
+        "P58-16 block 25 section 4: the label does not fit its plate"
+      ]
+    },
+    "611": {
+      "same_code_dice": 0.034,
+      "donor_codes": [
+        611
+      ],
+      "qualifying_sections": 475,
+      "donors": 5,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "654": {
+      "same_code_dice": 0.055,
+      "donor_codes": [
+        654
+      ],
+      "qualifying_sections": 114,
+      "donors": 4,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "662": {
+      "same_code_dice": 0.309,
+      "donor_codes": [
+        662
+      ],
+      "qualifying_sections": 39,
+      "donors": 5,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "666": {
+      "same_code_dice": 0.087,
+      "donor_codes": [
+        666
+      ],
+      "qualifying_sections": 84,
+      "donors": 5,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "687": {
+      "same_code_dice": 0.0,
+      "donor_codes": [
+        687
+      ],
+      "qualifying_sections": 0,
+      "donors": 0,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "697": {
+      "same_code_dice": 0.56,
+      "donor_codes": [
+        697
+      ],
+      "qualifying_sections": 114,
+      "donors": 5,
+      "plate": {
+        "case": "P57-16",
+        "block": 9,
+        "block_name": "B3.1",
+        "section": 12,
+        "area_mm2": 27.0,
+        "outline_iou": 0.987
+      },
+      "skipped": []
+    },
+    "715": {
+      "same_code_dice": 0.864,
+      "donor_codes": [
+        715
+      ],
+      "qualifying_sections": 17,
+      "donors": 4,
+      "plate": {
+        "case": "EX9-19",
+        "block": 1,
+        "block_name": "C1.1",
+        "section": 27,
+        "area_mm2": 10.62,
+        "outline_iou": 0.992
+      },
+      "skipped": []
+    },
+    "721": {
+      "same_code_dice": 0.91,
+      "donor_codes": [
+        721
+      ],
+      "qualifying_sections": 174,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 5,
+        "block_name": "C2.1",
+        "section": 24,
+        "area_mm2": 70.24,
+        "outline_iou": 0.947
+      },
+      "skipped": []
+    },
+    "751": {
+      "same_code_dice": 0.942,
+      "donor_codes": [
+        751
+      ],
+      "qualifying_sections": 39,
+      "donors": 4,
+      "plate": {
+        "case": "P85-18",
+        "block": 23,
+        "block_name": "C1.1",
+        "section": 14,
+        "area_mm2": 13.88,
+        "outline_iou": 0.993
+      },
+      "skipped": []
+    },
+    "752": {
+      "same_code_dice": 0.945,
+      "donor_codes": [
+        752
+      ],
+      "qualifying_sections": 46,
+      "donors": 4,
+      "plate": {
+        "case": "P58-16",
+        "block": 28,
+        "block_name": "C1.1",
+        "section": 6,
+        "area_mm2": 15.39,
+        "outline_iou": 0.971
+      },
+      "skipped": []
+    },
+    "765": {
+      "same_code_dice": 0.0,
+      "donor_codes": [
+        765
+      ],
+      "qualifying_sections": 19,
+      "donors": 2,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "811": {
+      "same_code_dice": 0.435,
+      "donor_codes": [
+        811
+      ],
+      "qualifying_sections": 15,
+      "donors": 4,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "813": {
+      "same_code_dice": 0.25,
+      "donor_codes": [
+        813
+      ],
+      "qualifying_sections": 14,
+      "donors": 4,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "843": {
+      "same_code_dice": 0.05,
+      "donor_codes": [
+        843
+      ],
+      "qualifying_sections": 7,
+      "donors": 2,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "846": {
+      "same_code_dice": 0.0,
+      "donor_codes": [
+        846
+      ],
+      "qualifying_sections": 0,
+      "donors": 0,
+      "plate": null,
+      "reason": "the donors' label under this code is another region in the full protocol"
+    },
+    "2001": {
+      "same_code_dice": 0.942,
+      "donor_codes": [
+        2001
+      ],
+      "qualifying_sections": 118,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 27,
+        "block_name": "P3.3",
+        "section": 2,
+        "area_mm2": 202.69,
+        "outline_iou": 0.992
+      },
+      "skipped": []
+    },
+    "2002": {
+      "same_code_dice": 0.938,
+      "donor_codes": [
+        2002
+      ],
+      "qualifying_sections": 117,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 18,
+        "block_name": "A4.1",
+        "section": 1,
+        "area_mm2": 112.03,
+        "outline_iou": 0.981
+      },
+      "skipped": []
+    },
+    "2003": {
+      "same_code_dice": 0.939,
+      "donor_codes": [
+        2003
+      ],
+      "qualifying_sections": 158,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 17,
+        "block_name": "A3.1",
+        "section": 3,
+        "area_mm2": 389.52,
+        "outline_iou": 0.988
+      },
+      "skipped": [
+        "P41-16 block 11 section 14: label 2003: outline IoU 0.99, on tissue 0.69"
+      ]
+    },
+    "2005": {
+      "same_code_dice": 0.906,
+      "donor_codes": [
+        2005
+      ],
+      "qualifying_sections": 139,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 34,
+        "block_name": "P7.1",
+        "section": 32,
+        "area_mm2": 251.23,
+        "outline_iou": 0.98
+      },
+      "skipped": []
+    },
+    "2006": {
+      "same_code_dice": 0.943,
+      "donor_codes": [
+        2006
+      ],
+      "qualifying_sections": 139,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 6,
+        "block_name": "A1.3",
+        "section": 24,
+        "area_mm2": 203.88,
+        "outline_iou": 0.986
+      },
+      "skipped": []
+    },
+    "2007": {
+      "same_code_dice": 0.955,
+      "donor_codes": [
+        2007
+      ],
+      "qualifying_sections": 403,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 15,
+        "block_name": "P5.2",
+        "section": 5,
+        "area_mm2": 227.19,
+        "outline_iou": 0.982
+      },
+      "skipped": []
+    },
+    "2008": {
+      "same_code_dice": 0.948,
+      "donor_codes": [
+        2008
+      ],
+      "qualifying_sections": 211,
+      "donors": 5,
+      "plate": {
+        "case": "P57-16",
+        "block": 38,
+        "block_name": "P5.1",
+        "section": 12,
+        "area_mm2": 454.0,
+        "outline_iou": 0.984
+      },
+      "skipped": []
+    },
+    "2009": {
+      "same_code_dice": 0.948,
+      "donor_codes": [
+        2009
+      ],
+      "qualifying_sections": 394,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 24,
+        "block_name": "P4.2",
+        "section": 6,
+        "area_mm2": 361.24,
+        "outline_iou": 0.976
+      },
+      "skipped": []
+    },
+    "2010": {
+      "same_code_dice": 0.937,
+      "donor_codes": [
+        2010
+      ],
+      "qualifying_sections": 76,
+      "donors": 5,
+      "plate": {
+        "case": "P57-16",
+        "block": 44,
+        "block_name": "P4.2",
+        "section": 6,
+        "area_mm2": 188.11,
+        "outline_iou": 0.983
+      },
+      "skipped": []
+    },
+    "2011": {
+      "same_code_dice": 0.931,
+      "donor_codes": [
+        2011
+      ],
+      "qualifying_sections": 153,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 34,
+        "block_name": "P7.1",
+        "section": 24,
+        "area_mm2": 647.6,
+        "outline_iou": 0.982
+      },
+      "skipped": [
+        "EX9-19 block 30 section 3: the label does not fit its plate",
+        "EX9-19 block 30 section 4: the label does not fit its plate",
+        "EX9-19 block 30 section 6: the label does not fit its plate",
+        "EX9-19 block 30 section 5: the label does not fit its plate",
+        "EX9-19 block 30 section 10: the label does not fit its plate",
+        "EX9-19 block 30 section 11: the label does not fit its plate"
+      ]
+    },
+    "2012": {
+      "same_code_dice": 0.952,
+      "donor_codes": [
+        2012
+      ],
+      "qualifying_sections": 232,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 1,
+        "block_name": "A3.2",
+        "section": 29,
+        "area_mm2": 341.85,
+        "outline_iou": 0.983
+      },
+      "skipped": []
+    },
+    "2013": {
+      "same_code_dice": 0.941,
+      "donor_codes": [
+        2013
+      ],
+      "qualifying_sections": 129,
+      "donors": 5,
+      "plate": {
+        "case": "EX9-19",
+        "block": 20,
+        "block_name": "P6.2",
+        "section": 13,
+        "area_mm2": 251.4,
+        "outline_iou": 0.98
+      },
+      "skipped": []
+    },
+    "2014": {
+      "same_code_dice": 0.95,
+      "donor_codes": [
+        2014
+      ],
+      "qualifying_sections": 185,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 33,
+        "block_name": "A5.2",
+        "section": 5,
+        "area_mm2": 200.57,
+        "outline_iou": 0.98
+      },
+      "skipped": []
+    },
+    "2015": {
+      "same_code_dice": 0.945,
+      "donor_codes": [
+        2015
+      ],
+      "qualifying_sections": 386,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 5,
+        "block_name": "P2.3",
+        "section": 20,
+        "area_mm2": 303.81,
+        "outline_iou": 0.987
+      },
+      "skipped": []
+    },
+    "2016": {
+      "same_code_dice": 0.95,
+      "donor_codes": [
+        2016
+      ],
+      "qualifying_sections": 142,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 22,
+        "block_name": "P3.2",
+        "section": 17,
+        "area_mm2": 137.64,
+        "outline_iou": 0.981
+      },
+      "skipped": []
+    },
+    "2017": {
+      "same_code_dice": 0.958,
+      "donor_codes": [
+        2017
+      ],
+      "qualifying_sections": 115,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 31,
+        "block_name": "P2.1",
+        "section": 15,
+        "area_mm2": 241.17,
+        "outline_iou": 0.985
+      },
+      "skipped": []
+    },
+    "2018": {
+      "same_code_dice": 0.944,
+      "donor_codes": [
+        2018
+      ],
+      "qualifying_sections": 145,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 1,
+        "block_name": "A3.2",
+        "section": 2,
+        "area_mm2": 410.59,
+        "outline_iou": 0.989
+      },
+      "skipped": []
+    },
+    "2019": {
+      "same_code_dice": 0.935,
+      "donor_codes": [
+        2019
+      ],
+      "qualifying_sections": 120,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 27,
+        "block_name": "A5.2",
+        "section": 5,
+        "area_mm2": 167.84,
+        "outline_iou": 0.984
+      },
+      "skipped": []
+    },
+    "2020": {
+      "same_code_dice": 0.924,
+      "donor_codes": [
+        2020
+      ],
+      "qualifying_sections": 125,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 21,
+        "block_name": "A4.2",
+        "section": 4,
+        "area_mm2": 264.36,
+        "outline_iou": 0.983
+      },
+      "skipped": []
+    },
+    "2021": {
+      "same_code_dice": 0.931,
+      "donor_codes": [
+        2021
+      ],
+      "qualifying_sections": 98,
+      "donors": 5,
+      "plate": {
+        "case": "EX9-19",
+        "block": 30,
+        "block_name": "P8.1",
+        "section": 15,
+        "area_mm2": 217.29,
+        "outline_iou": 0.984
+      },
+      "skipped": []
+    },
+    "2022": {
+      "same_code_dice": 0.943,
+      "donor_codes": [
+        2022
+      ],
+      "qualifying_sections": 272,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 31,
+        "block_name": "P2.1",
+        "section": 2,
+        "area_mm2": 572.9,
+        "outline_iou": 0.985
+      },
+      "skipped": []
+    },
+    "2023": {
+      "same_code_dice": 0.943,
+      "donor_codes": [
+        2023
+      ],
+      "qualifying_sections": 161,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 12,
+        "block_name": "P1.1",
+        "section": 4,
+        "area_mm2": 143.77,
+        "outline_iou": 0.984
+      },
+      "skipped": []
+    },
+    "2024": {
+      "same_code_dice": 0.961,
+      "donor_codes": [
+        2024
+      ],
+      "qualifying_sections": 280,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 11,
+        "block_name": "P2.1",
+        "section": 4,
+        "area_mm2": 564.18,
+        "outline_iou": 0.986
+      },
+      "skipped": []
+    },
+    "2025": {
+      "same_code_dice": 0.947,
+      "donor_codes": [
+        2025
+      ],
+      "qualifying_sections": 160,
+      "donors": 5,
+      "plate": {
+        "case": "P41-16",
+        "block": 22,
+        "block_name": "P6.1",
+        "section": 14,
+        "area_mm2": 408.56,
+        "outline_iou": 0.985
+      },
+      "skipped": []
+    },
+    "2026": {
+      "same_code_dice": 0.938,
+      "donor_codes": [
+        2026
+      ],
+      "qualifying_sections": 113,
+      "donors": 5,
+      "plate": {
+        "case": "P41-16",
+        "block": 10,
+        "block_name": "A5.1",
+        "section": 3,
+        "area_mm2": 209.96,
+        "outline_iou": 0.985
+      },
+      "skipped": []
+    },
+    "2027": {
+      "same_code_dice": 0.95,
+      "donor_codes": [
+        2027
+      ],
+      "qualifying_sections": 213,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 3,
+        "block_name": "A6.1",
+        "section": 7,
+        "area_mm2": 556.01,
+        "outline_iou": 0.981
+      },
+      "skipped": []
+    },
+    "2028": {
+      "same_code_dice": 0.96,
+      "donor_codes": [
+        2028
+      ],
+      "qualifying_sections": 244,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 29,
+        "block_name": "A1.1",
+        "section": 6,
+        "area_mm2": 517.27,
+        "outline_iou": 0.989
+      },
+      "skipped": []
+    },
+    "2029": {
+      "same_code_dice": 0.939,
+      "donor_codes": [
+        2029
+      ],
+      "qualifying_sections": 162,
+      "donors": 5,
+      "plate": {
+        "case": "EX9-19",
+        "block": 23,
+        "block_name": "P5.1",
+        "section": 11,
+        "area_mm2": 556.61,
+        "outline_iou": 0.981
+      },
+      "skipped": []
+    },
+    "2030": {
+      "same_code_dice": 0.957,
+      "donor_codes": [
+        2030
+      ],
+      "qualifying_sections": 385,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 14,
+        "block_name": "P1.3",
+        "section": 7,
+        "area_mm2": 318.36,
+        "outline_iou": 0.986
+      },
+      "skipped": [
+        "P58-16 block 37 section 0: the label does not fit its plate"
+      ]
+    },
+    "2031": {
+      "same_code_dice": 0.948,
+      "donor_codes": [
+        2031
+      ],
+      "qualifying_sections": 215,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 38,
+        "block_name": "P3.1",
+        "section": 13,
+        "area_mm2": 552.32,
+        "outline_iou": 0.989
+      },
+      "skipped": []
+    },
+    "2032": {
+      "same_code_dice": 0.918,
+      "donor_codes": [
+        2032
+      ],
+      "qualifying_sections": 38,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 24,
+        "block_name": "A6.1",
+        "section": 16,
+        "area_mm2": 142.88,
+        "outline_iou": 0.985
+      },
+      "skipped": [
+        "P41-16 block 39 section 18: label 2032: outline IoU 0.99, on tissue 0.47",
+        "P41-16 block 39 section 17: label 2032: outline IoU 0.99, on tissue 0.68"
+      ]
+    },
+    "2033": {
+      "same_code_dice": 0.946,
+      "donor_codes": [
+        2033
+      ],
+      "qualifying_sections": 90,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 3,
+        "block_name": "A3.2",
+        "section": 18,
+        "area_mm2": 219.97,
+        "outline_iou": 0.985
+      },
+      "skipped": []
+    },
+    "2034": {
+      "same_code_dice": 0.921,
+      "donor_codes": [
+        2034
+      ],
+      "qualifying_sections": 142,
+      "donors": 5,
+      "plate": {
+        "case": "P85-18",
+        "block": 30,
+        "block_name": "P2.2",
+        "section": 10,
+        "area_mm2": 120.45,
+        "outline_iou": 0.984
+      },
+      "skipped": []
+    },
+    "2035": {
+      "same_code_dice": 0.962,
+      "donor_codes": [
+        2035
+      ],
+      "qualifying_sections": 374,
+      "donors": 5,
+      "plate": {
+        "case": "P57-16",
+        "block": 8,
+        "block_name": "A2.3",
+        "section": 14,
+        "area_mm2": 299.03,
+        "outline_iou": 0.993
+      },
+      "skipped": []
+    },
+    "9001": {
+      "same_code_dice": 0.535,
+      "donor_codes": [
+        352,
+        310
+      ],
+      "qualifying_sections": 120,
+      "donors": 5,
+      "plate": {
+        "case": "P58-16",
+        "block": 40,
+        "block_name": "P1.2",
+        "section": 10,
+        "area_mm2": 33.58,
+        "outline_iou": 0.988
+      },
+      "skipped": [
+        "P57-16 block 16 section 6: label 9001: outline IoU 0.99, on tissue 0.83",
+        "P57-16 block 16 section 10: label 9001: outline IoU 0.98, on tissue 0.83"
+      ]
+    }
+  }
+}

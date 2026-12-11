@@ -26,7 +26,7 @@
 <details class={variant} bind:open>
   <summary>
     {#if value}<span class="summary-text">
-        {summary}<span class="visually-hidden">{', '}</span><span class="summary-value">
+        {summary}<span class="visually-hidden">,</span>{' '}<span class="summary-value">
           {value}
         </span>
       </span>{:else}{summary}{/if}
@@ -91,13 +91,12 @@
     }
     /* The value follows the name in quieter ink; both wrap, the chevron stays at the end. */
     .summary-text {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      column-gap: var(--space-2);
       min-width: 0;
+      overflow-wrap: anywhere;
     }
     .summary-value {
+      display: inline-block;
+      max-width: 100%;
       color: var(--text-secondary);
       font-size: var(--text-caption);
       font-weight: 400;

@@ -3,6 +3,7 @@
   hemisphere, which is also the map's key, and what the map leaves out. The stage draws it (`syncBodyMap`).
 -->
 <script lang="ts">
+  import './hemisphere-table.css';
   import { t } from '../../lib/core/i18n/index.ts';
   import * as words from '../../lib/core/i18n/areas/bodyMapPanel.ts';
   import { BODY_PART_COLORS } from '../../lib/core/learning/body-map.ts';
@@ -50,7 +51,7 @@
       bind:value={() => model.part, (next: BodyPart | 'all') => model.choose(next)}
     />
 
-    <table class="areas">
+    <table class="hemisphere-table">
       <caption>{copy.table}</caption>
       <thead>
         <tr>
@@ -105,6 +106,7 @@
 <style>
   @layer features {
     .body-map {
+      container: hemisphere-panel / inline-size;
       padding: var(--panel-inset);
       font-size: var(--text-ui);
       line-height: var(--lh-prose);
@@ -120,30 +122,14 @@
       color: var(--text-secondary);
     }
     .body-map :global(.parts) {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       margin-top: var(--space-4);
     }
-    .areas {
-      margin-top: var(--space-4);
-      border-collapse: collapse;
-      font-variant-numeric: tabular-nums;
-    }
-    .areas caption {
-      padding-bottom: var(--space-1);
-      font-weight: 600;
-      text-align: start;
-    }
-    .areas th,
-    .areas td {
-      padding: var(--space-1) var(--space-4) var(--space-1) 0;
-      text-align: start;
-    }
-    .areas thead th {
-      color: var(--text-secondary);
-      font-size: var(--text-caption);
-      font-weight: 500;
-    }
-    .areas tbody th {
-      font-weight: 400;
+    @container hemisphere-panel (max-width: 15rem) {
+      .body-map :global(.parts) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
     .part {
       display: flex;

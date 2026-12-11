@@ -232,6 +232,7 @@
 
   // The skip link: the model's canvas, else the stage, which takes focus when no canvas can (header.js:167-170).
   function skipToModel() {
+    if (world && app.media.phone) app.ports.lowerSheet({ instant: true });
     const canvas = world?.engine.canvas;
     canvas?.focus({ focusVisible: true });
     if (canvas && document.activeElement === canvas) return;
@@ -244,9 +245,6 @@
   const settingsButton = () => masthead?.settingsButton() ?? null;
   let dataBar = $state<DataBar>();
 
-  // Another subject reloads the page, which would end the tour: the Subject list waits for it.
-  let touring = $state(false);
-
   async function guide(short = false) {
     // The tour and driver.js are a chunk of their own, fetched the first time the tour starts.
     let tour: typeof import('../../features/guide/tour.ts');
@@ -257,7 +255,7 @@
       app.session.notify(failureNotice(error, lang, 'guide'));
       return;
     }
-    if (!world || touring) return;
+    if (!world || app.touring) return;
     // Save the live picture and tree before the tour starts changing either of them.
     currentLink();
     const expanded = new Set(app.session.state.expanded);
@@ -265,7 +263,7 @@
       short,
       animate: !app.media.reducedMotion,
       onClose: ({ pointer }) => {
-        touring = false;
+        app.touring = false;
         app.session.setExpanded(expanded);
         // A tap or click that ended the tour leaves no ring, and so no tooltip, over the stage.
         settingsButton()?.focus({ focusVisible: !pointer });
@@ -287,7 +285,7 @@
       anchorOf: (region) => world!.engine.model.anchorOf(region),
       sheet: { raise: () => app.ports.revealOnSelect(), lower: () => app.ports.lowerSheet() },
     });
-    touring = true;
+    app.touring = true;
     app.dismissGuideOffer();
   }
 
@@ -453,7 +451,7 @@
           ? 'archive'
           : (model.manifest.scan_statistics?.cortex ?? null)}
         scanFile={model.manifest.scan_statistics?.input_file ?? null}
-        {touring}
+        touring={app.touring}
         onPanel={(right, immediate) => (dataPanel = { right, immediate })}
       />
     {/if}

@@ -1,17 +1,17 @@
 # Functional divisions
 
-Each HCP-MMP1.0 (Human Connectome Project multimodal parcellation) area is assigned, by name, to published groupings at two levels: one of Glasser's 22 cortical sections, and, where a source lists it, one of 21 named regions from Glasser et al. (2016) and Rolls et al. (2022, 2023). The levels are kept apart because Rolls's groups cross Glasser's sections. The groupings reach this brain only through its HCP-MMP projection. They are named in the region detail and the **Functions** tab, not drawn on the surface.
+Each HCP-MMP1.0 (Human Connectome Project multimodal parcellation) area is assigned, by name, to published groupings at two levels: one of Glasser's 22 cortical sections, and, where a source lists it, one of 21 named regions from Glasser et al. (2016) and Rolls et al. (2022, 2023). The levels are kept apart because Rolls's groups cross Glasser's sections (Fig. 1c). All 360 areas take a section and 114 take a named region, and the published file equals a rebuild from the manifest's regions ([Validation](#validation)). The groupings reach this brain only through its HCP-MMP projection. They are named in the region detail and the **Functions** tab, not drawn on the surface.
 
 ```{figure} figures/functional-divisions-1-light.webp
 :alt: Three panels. a, the medial surface of the left hemisphere in HCP-MMP area colours with the small area 23c outlined in white above the corpus callosum. b, the Functional division section of that area, naming its named region, midcingulate cortex, and its section, section 7, with a note on its contested placement. c, a dot matrix of the 21 named regions against Glasser's 22 sections, in which several named regions have dots in two sections.
 :name: fig-functional-divisions-1
 
-**Named regions cross Glasser's sections.** **a**, [HCP-MMP area 23c](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=hcp-mmp&detail=learning&view=right&hemi=left&internal=0&region=hcp-mmp:left:38) (`hcp-mmp:left:38`, outlined) on the medial surface of the left hemisphere of CDMD `sub_013`, with the internal anatomy hidden. **b**, The **Functional division** section of the area's region detail. Its named region is the midcingulate cortex (Rolls et al. 2023) and its section is section 7, and the note gives its contested placement in the section text. **c**, The number of left-hemisphere HCP-MMP areas that each of the 21 named regions takes from each of the 22 sections (`functional-regions.json`; n = 57 areas with a named region). Dot area and the figure beside each dot give the count. A named region with dots in two columns crosses a section border, as lateral OFC, medial OFC and area 10 do, and the midcingulate cortex shares section 7 with the supplementary motor area (SMA). Scale bars apply at the depth of the camera's target.
+**Named regions and Glasser's sections for one area and for the left hemisphere.** **a**, [HCP-MMP area 23c](https://planumatlas.com/#anatomy=cdmd&lang=en&atlas=hcp-mmp&detail=learning&view=right&hemi=left&internal=0&region=hcp-mmp:left:38) (`hcp-mmp:left:38`, outlined) on the medial surface of the left hemisphere of CDMD `sub_013`, with the internal anatomy hidden. **b**, The **Functional division** section of the area's region detail. Its named region is the midcingulate cortex (Rolls et al. 2023) and its section is section 7, and the note gives its contested placement in the section text. **c**, The number of left-hemisphere HCP-MMP areas that each of the 21 named regions takes from each of the 22 sections (`functional-regions.json`; n = 57 areas with a named region). Dot area and the figure beside each dot give the count. A named region with dots in two columns crosses a section border, as lateral OFC, medial OFC and area 10 do, and the midcingulate cortex shares section 7 with the supplementary motor area (SMA). The scale bar in **a** is valid at the depth of the camera's target.
 ```
 
 ## Data
 
-No image, surface or volume is read. Every region is a list of HCP-MMP area names transcribed into `config/functional-regions.yaml`, with its source page noted in the file. Glasser's lists come from Glasser et al. (2016), Neuroanatomical Supplementary Results, pp. 19–36 and 73 and Table 1. Rolls's lists come from Rolls et al. (2022), Methods, p. 333 and their Fig. 1, and from Rolls et al. (2023), Methods 2.3, their Fig. 1 and the headings of sections 3.2–3.5. Each source is recorded with its digital object identifier (DOI) and PubMed identifier (PMID).
+No image, surface or volume is read. Every region is a list of HCP-MMP area names transcribed into `config/functional-regions.yaml`, with its source page noted in the file. Glasser's lists come from Glasser et al. (2016), Neuroanatomical Supplementary Results, pp. 8–10 (V1), 19–36 and 73, and Table 1 (pp. 81–86). Rolls's lists come from Rolls et al. (2022), Methods, p. 333 and their Fig. 1, and from Rolls et al. (2023), Methods 2.3, their Fig. 1 and the headings of sections 3.2–3.5. Each source is recorded with its digital object identifier (DOI) and PubMed identifier (PMID).
 
 | Key | Source | DOI | PMID |
 | :--- | :--- | :--- | ---: |
@@ -74,7 +74,7 @@ The 21 named regions hold 57 areas per hemisphere (Fig. 1c). The other 123 areas
 
 Three of Rolls's groups take areas from two sections: lateral orbitofrontal cortex from sections 20 and 21, and medial orbitofrontal cortex and area 10 from sections 19 and 20. Every other named region lies within one section.
 
-Six areas sit in one section in Table 1 and another in the section texts of Glasser's supplement. Planum follows Table 1's primary column, as HCPex v1.1 does. MNE's `fetch_hcp_mmp_parcellation(combine=True)` follows the section texts.
+Six areas sit in one section in Table 1 and another in the section texts of Glasser's supplement. Planum follows Table 1's primary column. `config/functional-regions.yaml` records that HCPex v1.1 does the same; that was not checked again for this page. MNE's `fetch_hcp_mmp_parcellation(combine=True)` follows the section texts.
 
 | Area | Section in Table 1 (used) | Section in the section text |
 | :--- | ---: | ---: |
@@ -110,7 +110,7 @@ The region detail of an HCP-MMP area has a **Functional division** disclosure (`
 
 The divisions are named in three other places. The **Functions** tab names each listed area's named region, else its section (`functions-view.ts`). In the region detail's atlas comparison, each HCP-MMP row carries the name of its section (`AtlasComparison.svelte`). **Provenance** lists the layer and its DOIs under **Functional divisions**.
 
-No surface colour mode or cut label draws the divisions. The surface colour modes are `tissue`, `mri`, `lobe`, `atlas`, `network`, `cab-np`, `territory`, `striatal` and `cerebellar`. A link carrying `colors=functional` keeps its other fields and has its `colors` field rejected (`web/src/lib/core/state/url-state.test.ts`).
+No surface colour mode or cut label draws the divisions. The surface colour modes are `tissue`, `mri`, `lobe`, `atlas`, `network`, `network-17`, `cab-np`, `territory`, `striatal`, `cerebellar`, `thickness` and `sulc` (`SURFACE_COLORS` in `web/src/lib/types/constants.ts`). A link carrying `colors=functional` keeps its other fields and has its `colors` field rejected (`web/src/lib/core/state/url-state.test.ts`).
 
 At load, `validateFunctionalRegions` (`functional-regions.ts`) rejects a file that assigns a division to a region of another atlas, or a region to a division the file does not define. It also rejects a division without an id, names, a colour, a listed source or areas.
 
@@ -123,7 +123,7 @@ At load, `validateFunctionalRegions` (`functional-regions.ts`) rejects a file th
 | `test_named_regions_keep_the_published_area_lists` | Area lists as published | exact |
 | Rejection tests (`test_an_area_in_two_sections_is_rejected` and 9 others) | Duplicated, missing, non-HCP or integer-typed areas, misordered sections, missing PMID, contradictory contested record, wrong hemisphere, missing area all fail | passes |
 | `test_export_publishes_both_levels_and_their_sources`; `functional_regions.validate` | Published file equals the rebuild from the manifest's regions | 360 areas in sections, 114 in named regions |
-| `test_regions_that_share_a_surface_edge_differ_in_colour_for_dichromats_too` | Edge-sharing regions on CDMD and `fsaverage`, normal, protan and deutan vision (Machado et al. 2009, severity 1) | OKLab ΔE ≥ 15, both levels |
+| `test_regions_that_share_a_surface_edge_differ_in_colour_for_dichromats_too` | Edge-sharing regions on CDMD and `fsaverage`, normal, protan and deutan vision (Machado, Oliveira & Fernandes 2009, severity 1; IEEE Trans. Vis. Comput. Graph. 15, 1291–1298, [doi:10.1109/TVCG.2009.113](https://doi.org/10.1109/TVCG.2009.113)) | OKLab ΔE ≥ 15, both levels |
 | `web/src/lib/core/learning/references.test.ts` | DOIs and PMIDs name the cited works (fetched records) | passes |
 
 The colour test takes ΔE as 100 times the Euclidean distance between two colours in OKLab.

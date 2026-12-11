@@ -3,6 +3,7 @@
   covers, and what the map leaves out. The stage draws it (`syncLanguageNetwork`).
 -->
 <script lang="ts">
+  import './hemisphere-table.css';
   import { t } from '../../lib/core/i18n/index.ts';
   import * as words from '../../lib/core/i18n/areas/languageNetworkPanel.ts';
   import { UNDER_FLOOR, languageColour } from '../../lib/core/learning/language-network.ts';
@@ -62,7 +63,7 @@
       </li>
     </ul>
 
-    <table class="shares">
+    <table class="hemisphere-table">
       <caption>{copy.table}</caption>
       <thead>
         <tr>
@@ -75,7 +76,7 @@
       <tbody>
         {#each FLOORS as floor (floor)}
           <tr>
-            <th scope="row">{copy.atLeast(Number(floor))}</th>
+            <th scope="row" data-label={copy.shareColumn}>{copy.atLeast(Number(floor))}</th>
             {#each SIDES as side (side)}
               <td>{copy.percent(record.hemispheres[side].share_at_least[floor])}</td>
             {/each}
@@ -113,6 +114,7 @@
 <style>
   @layer features {
     .language-network {
+      container: hemisphere-panel / inline-size;
       padding: var(--panel-inset);
       font-size: var(--text-ui);
       line-height: var(--lh-prose);
@@ -146,28 +148,13 @@
       height: 0.875rem;
       border-radius: 2px;
     }
-    .shares {
-      margin-top: var(--space-4);
-      border-collapse: collapse;
-      font-variant-numeric: tabular-nums;
-    }
-    .shares caption {
-      padding-bottom: var(--space-1);
-      font-weight: 600;
-      text-align: start;
-    }
-    .shares th,
-    .shares td {
-      padding: var(--space-1) var(--space-4) var(--space-1) 0;
-      text-align: start;
-    }
-    .shares thead th {
-      color: var(--text-secondary);
-      font-size: var(--text-caption);
-      font-weight: 500;
-    }
-    .shares tbody th {
-      font-weight: 400;
+    @container hemisphere-panel (max-width: 15rem) {
+      th[scope='row']::before {
+        display: block;
+        content: attr(data-label) / '';
+        color: var(--text-secondary);
+        font-size: var(--text-caption);
+      }
     }
     .note {
       margin-top: var(--space-2);

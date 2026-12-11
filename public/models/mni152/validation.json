@@ -637,7 +637,7 @@
       "cerebral_tissue_unassigned": 0.0113,
       "hemisphere_agreement": 0.997
     },
-    "regions_with_shares": 1643,
+    "regions_with_shares": 1641,
     "small_structures_named": 0
   },
   "cerebellar_functions": {
@@ -987,9 +987,17 @@
   },
   "nextbrain_structures": {
     "file": "nextbrain.glb",
-    "sha256": "ec8c012b218f9a98720a381b40e7270a69a9b0f286441a44eb226e1d6704aa46",
+    "sha256": "74da5c942ca4d35bfeace61bbe6b209ea16371efa5913de7c78e608b9b3fba7e",
     "maximum_allowed_displacement_mm": 0.6,
     "regions": [
+      {
+        "id": "nextbrain:right:19001",
+        "boundary_edges": 0,
+        "pinch_edges": 0,
+        "maximum_display_displacement_mm": 0.1938590624749302,
+        "misclassified_voxel_centres": 0,
+        "mesh_volume_mm3": 293.72391946564125
+      },
       {
         "id": "nextbrain:right:10843",
         "boundary_edges": 0,
@@ -1567,14 +1575,6 @@
         "mesh_volume_mm3": 188.0686940134581
       },
       {
-        "id": "nextbrain:right:10352",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.20526850206389918,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 132.05747716544212
-      },
-      {
         "id": "nextbrain:right:10350",
         "boundary_edges": 0,
         "pinch_edges": 0,
@@ -1717,14 +1717,6 @@
         "maximum_display_displacement_mm": 0.1812490668978099,
         "misclassified_voxel_centres": 0,
         "mesh_volume_mm3": 13.725006224929496
-      },
-      {
-        "id": "nextbrain:right:10310",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.20078151177126208,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 159.34032321733326
       },
       {
         "id": "nextbrain:right:10309",
@@ -2277,6 +2269,14 @@
         "maximum_display_displacement_mm": 0.20321601074447954,
         "misclassified_voxel_centres": 0,
         "mesh_volume_mm3": 3012.9606734735726
+      },
+      {
+        "id": "nextbrain:left:9001",
+        "boundary_edges": 0,
+        "pinch_edges": 0,
+        "maximum_display_displacement_mm": 0.2033732499549646,
+        "misclassified_voxel_centres": 0,
+        "mesh_volume_mm3": 268.2243572302776
       },
       {
         "id": "nextbrain:left:843",
@@ -2847,14 +2847,6 @@
         "mesh_volume_mm3": 153.57568045728024
       },
       {
-        "id": "nextbrain:left:352",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.2098629104738251,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 119.30617777593301
-      },
-      {
         "id": "nextbrain:left:350",
         "boundary_edges": 0,
         "pinch_edges": 0,
@@ -2989,14 +2981,6 @@
         "maximum_display_displacement_mm": 0.18882170030241366,
         "misclassified_voxel_centres": 0,
         "mesh_volume_mm3": 12.80533953625974
-      },
-      {
-        "id": "nextbrain:left:310",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.20336918910989743,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 146.160423666586
       },
       {
         "id": "nextbrain:left:309",
@@ -3522,7 +3506,7 @@
   },
   "nextbrain_cut_labels": {
     "file": "tissues-nextbrain.volume",
-    "sha256": "a79fd6a403f670d40cb9d79733bca191e92ec8b5d06136808d3dee86dc2d62aa",
+    "sha256": "7e7c95b3ca24a81d7aaffa97e4c640e22ee9f5044080563b0a57cf6920f93f3c",
     "block": 2,
     "voxel_spacing_mm": [
       0.800000011920929,
@@ -3530,8 +3514,8 @@
       0.800000011920929
     ],
     "every_block_is_its_majority": true,
-    "tied_blocks": 134482,
-    "source_voxels_matching_their_cut_label": 0.9644879087497766,
+    "tied_blocks": 134457,
+    "source_voxels_matching_their_cut_label": 0.9644980475661585,
     "labels_absent_from_cut": [
       68,
       100,
@@ -3560,7 +3544,7 @@
   },
   "learning_structures": {
     "file": "learning.glb",
-    "sha256": "7f378e085052ac8448db2ce5366c7c388d50c506beb6319c1f9afb3895426110",
+    "sha256": "fdc361f64577408e7e860ab5468028801e5f27fffc85444e10f061151af20d35",
     "regions": [
       {
         "id": "learning:left:caudate",
@@ -4697,13 +4681,13 @@
   },
   "boundary_certainty": {
     "file": "boundary-certainty.json",
-    "rated_pairs": 1852,
-    "pairs_below_minimum": 2463,
-    "share_of_interface_voxels_rated": 0.9915308753958931,
-    "median_near_tie_share": 0.20624712167265358,
-    "interface_weighted_near_tie_share": 0.29884595510133777,
-    "near_tie_voxels": 1341206,
-    "share_of_near_ties_against_a_face_neighbour": 0.9355639625829291
+    "rated_pairs": 1843,
+    "pairs_below_minimum": 2460,
+    "share_of_interface_voxels_rated": 0.9915399867812293,
+    "median_near_tie_share": 0.20704845814977973,
+    "interface_weighted_near_tie_share": 0.29892339908239646,
+    "near_tie_voxels": 1340908,
+    "share_of_near_ties_against_a_face_neighbour": 0.9355526255343394
   },
   "white_matter": {
     "file": "white-matter.volume",
@@ -5269,7 +5253,7 @@
       "julich": 274,
       "schaefer": 400,
       "desikan": 68,
-      "nextbrain": 514,
+      "nextbrain": 512,
       "learning": 110,
       "aan": 16,
       "wmparc": 68,
@@ -5520,6 +5504,20 @@
         "left": 0.8439378162620339,
         "right": 0.8313826411901573
       }
+    }
+  },
+  "supersynth_qc": {
+    "method": "SuperSynth/qc.csv: Dice of each tissue class of SuperSynth's segmentation, predicted from the label map alone by SynthSeg 2.0's QC regressor (Billot et al. 2023, https://doi.org/10.1073/pnas.2216399120), whose weights SuperSynth ships unchanged",
+    "minimum_predicted_dice": 0.65,
+    "predicted_dice": {
+      "general white matter": 0.86836535,
+      "general grey matter": 0.77008426,
+      "general csf": 0.8096211,
+      "cerebellum": 0.8628902,
+      "brainstem": 0.8634553,
+      "thalamus": 0.86587703,
+      "putamen+pallidum": 0.9284324,
+      "hippocampus+amygdala": 0.88485706
     }
   },
   "cerebellar_agreement": {

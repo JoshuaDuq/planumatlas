@@ -90,9 +90,35 @@ function mount(lang: Language = 'en') {
   return store;
 }
 
+test('the dot handles plain and Shift arrows and leaves browser shortcuts and composition available', () => {
+  mount();
+  const dot = page.getByRole('slider', { name: t('en', 'visualField').dot }).element();
+  const arrow = (modifiers: KeyboardEventInit) => {
+    const event = new KeyboardEvent('keydown', {
+      key: 'ArrowLeft',
+      bubbles: true,
+      cancelable: true,
+      ...modifiers,
+    });
+    dot.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  for (const modifiers of [
+    { altKey: true },
+    { ctrlKey: true },
+    { metaKey: true },
+    { isComposing: true },
+  ]) {
+    expect(arrow(modifiers)).toBe(false);
+  }
+  expect(arrow({})).toBe(true);
+  expect(arrow({ shiftKey: true })).toBe(true);
+});
+
 test('the areas start unnamed; the switch names them and brings their agreement and key', async () => {
   const store = mount();
   const copy = panelEn;
+  await expect.element(page.getByRole('table', { name: copy.territory })).toBeVisible();
   const toggle = page.getByRole('switch', { name: copy.nameAreas });
   await expect.element(toggle).toHaveAttribute('aria-checked', 'false');
   await expect.element(page.getByText(copy.areasNote)).toBeVisible();

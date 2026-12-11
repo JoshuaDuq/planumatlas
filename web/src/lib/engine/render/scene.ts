@@ -2,8 +2,8 @@ import { Color, NeutralToneMapping, NoToneMapping, PerspectiveCamera, Scene } fr
 import type { Box3, Object3D, Plane, Vector3 } from 'three';
 import type { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { token } from './tokens.ts';
-import { createAnatomicalLighting } from './lighting.ts';
-import type { LightingSettings } from './lighting.ts';
+import { createAnatomicalLighting, disposeEnvironment, prepareEnvironment } from './lighting.ts';
+import type { EnvironmentSource, LightingSettings } from './lighting.ts';
 import type { Rect, Size } from './effective-viewport.ts';
 import type { FitScale } from './camera-views.ts';
 import { createCameraMotion } from './camera-motion.ts';
@@ -156,6 +156,8 @@ export function createScene(
 
   scene.add(camera);
   let lighting: ReturnType<typeof createAnatomicalLighting> | null = null;
+  // The environment map's programs link from now, while the manifest that says how to light is read.
+  let studio: EnvironmentSource | undefined = prepareEnvironment(renderer);
   let appearance: Appearance | null = null;
   let mriAppearance = false;
 
@@ -193,7 +195,8 @@ export function createScene(
   function setAppearance(next: Appearance) {
     appearance = next;
     lighting?.dispose();
-    lighting = createAnatomicalLighting(renderer, camera, appearance.lighting);
+    lighting = createAnatomicalLighting(renderer, camera, appearance.lighting, studio);
+    studio = undefined;
     scene.environment = lighting.texture;
     scene.environmentIntensity = appearance.lighting.environment;
     invalidate();
@@ -421,6 +424,7 @@ export function createScene(
       renderer.domElement.removeEventListener('webglcontextlost', handleLost);
       renderer.domElement.removeEventListener('webglcontextrestored', handleRestored);
       lighting?.dispose();
+      if (studio) disposeEnvironment(studio);
       rendering.dispose();
     },
   };

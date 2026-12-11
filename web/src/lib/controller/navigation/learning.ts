@@ -24,6 +24,6 @@ export async function prepareCircuitMri(
     throw new Error(`Missing landmark anchor: ${step.region}`);
   }
   sections.setCrosshair(anchor);
-  sections.setDisplay({ reverse: false, overlay: true });
+  sections.setDisplay({ reverse: false, overlay: false, colours: true });
   await sections.setMode(step.plane);
 }

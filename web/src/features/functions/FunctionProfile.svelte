@@ -431,7 +431,7 @@
       overflow-wrap: normal;
     }
     .profile-name {
-      padding-top: var(--panel-inset);
+      margin-top: var(--panel-inset);
       font-size: var(--text-headline);
       font-weight: 600;
       letter-spacing: -0.02em;
@@ -695,7 +695,7 @@
     }
     @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       .profile-name {
-        padding-top: var(--space-3);
+        margin-top: var(--space-3);
       }
       .meta:not(:empty),
       .kind {

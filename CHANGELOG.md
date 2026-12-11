@@ -71,6 +71,11 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   each plane, cut from their triangles, the white surface light and the pial dark, and **Save PNG**
   keeps them. It is on as a scan with fitted surfaces or a subject folder opens, and off on CDMD and
   the MNI template.
+- A NextBrain region's **Research data** has a new section, **Donor tissue**: a Luxol fast blue section
+  through that structure from one of NextBrain's five donor hemispheres, with the donor's own label
+  outlined. The caption says first that the tissue is another person's brain. The plate zooms to 4× and
+  moves by drag or arrow keys. 214 of NextBrain's labels have one, on CDMD and the MNI template; the
+  others are labels the donors' protocol draws as another region.
 - **Circuits** › **Maps** offers a **Language network**: each point of the cortex coloured by the share of
   804 people whose language areas include it, from the LanA atlas, red at 10% to yellow at 90%. The panel
   gives each hemisphere's cortex at 10, 25 and 50% of people and says the map is a group's, not this
@@ -90,6 +95,12 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   and the projection between the primary auditory cortices across the corpus callosum.
 - The masthead's GitHub link shows the repository's star count, read from GitHub at most once an hour.
   Its tooltip reads **Star Planum on GitHub**.
+- Four more guided circuits draw a tract tracked in CDMD sub_013 at their landmarks: SLF III on the
+  supramarginal-to-area 44 tour, the right uncinate fasciculus on the orbitofrontal-to-temporal pole tour,
+  the left middle longitudinal fasciculus on the angular gyrus-to-superior temporal sulcus tour, and the
+  fourth callosal segment on the tour between supplementary motor areas. On the MNI template the uncinate
+  tour draws HCP1065's bundle. The template has no callosal segments, and its SLF III and middle
+  longitudinal fasciculus do not join their tours' landmarks, so those tours draw none there.
 - **Deficits** has 177 profiles, 477 findings and 1,286 references, up from 149, 271 and 472, among them
   optic aphasia, heautoscopy, autotopagnosia, symptomatic palatal tremor, ocular bobbing, Foix–Chavany–Marie
   syndrome and acquired central hypoventilation.
@@ -98,6 +109,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - Planum opens without a network after a first visit, with every view whose data was already
   downloaded. Browsers offer to install it as an app.
 - A link to planumatlas.com/play/ shared on X plays the opening view in the post.
+- **Provenance** has a **References for this view** link under its title that moves focus to those
+  references. Their **Copy as text**, **Download .bib** and **Download .ris** buttons sit under the
+  heading.
 
 ### Changed
 
@@ -106,6 +120,10 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - The brain appears a few tenths of a second sooner on a first visit: its lighting is prepared while
   the cortex downloads. Turning the brain or pointing at it while a region is outlined, choosing a
   region, typing in a search field and switching tabs each do less work.
+- The brain is ready sooner on a first visit: the internal anatomy's and the lighting's shaders compile
+  while the cortex loads. The first cut is prepared in the background in short steps, without long
+  pauses. Turning the brain, opening **Tracts**, placing the first lesion and moving a cut with a lesion
+  shown each do less work.
 - The page carries its full description as plain HTML, with links to the methods page of each layer
   and kind of evidence, for crawlers that run no script. The app removes it on load. Methods page
   titles end with "Planum brain atlas". Each deploy submits to IndexNow the pages changed since the
@@ -114,6 +132,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   hippocampus, amygdala and fornix each move apart, where most of each side moved as one block. Each
   structure moves out along its own direction from the centre, as far as it must to stand at least 2 mm
   clear of the structures inside it. The striatum stays whole, and the lateral ventricle stays with it.
+- NextBrain shows the substantia nigra as one structure on each side. Its atlas places the pars compacta
+  about 2 mm too ventral, on the pars reticulata, against the CIT168 atlas. The nigrostriatal tour and
+  the Parkinson’s disease nigral finding mark the whole substantia nigra.
 - The teaching set shows the corpus callosum as FreeSurfer’s five segments, from anterior to posterior.
   The tour between primary auditory cortices marks the posterior segment, and the tour between
   supplementary motor areas marks the central segment.
@@ -159,6 +180,17 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - The Tracts direction key names each axis's colour: red, green and blue.
 - The section bar's **Linked MRI** button closes the MRI while it is open. The Linked MRI overlay note
   names the colours each overlay uses.
+- On a phone the **Section** menu spells out **Sagittal**, **Coronal**, **Axial** and **Oblique**.
+- A new search in **Functions**, **Circuits** or **Deficits** starts at the first match. Clearing a search
+  there or in **Tracts** returns the list to where it was.
+- While a second function or term is chosen for a comparison, the comparison bar names the first. Once
+  the pair is complete, Tab skips the other rows. The arrow keys still reach them.
+- On a portrait phone, the search button and **/** raise the sheet to full height. The skip link lowers
+  the sheet and focuses the brain.
+- **Keyboard shortcuts** sets each key beside its description when the dialog is wide enough, and
+  gesture names are bold. It opens at its first group.
+- The guided tour's first card has one exit, **Skip tour**.
+- A finding whose regions take no colour in the view shows a hatched swatch in the stage key.
 
 ### Removed
 
@@ -169,6 +201,12 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Fixed
 
+- The README and the methods pages match the published validation files again. Drifted counts are
+  corrected, among them the registration landing's 508 structures and NextBrain's 482 cut labels.
+  SynthMorph and the colour-vision model of Machado et al. (2009) are cited in full. HCP1065's
+  streamline atlas, the arousal atlas and the cerebellar atlas's fusion space are described as their
+  sources describe them. Values that no published file records are marked as such. The figures are
+  rendered again.
 - A control's spoken name now holds the words it shows, so voice control finds it by what is on screen
   (WCAG 2.5.3, Label in Name). This covers:
   - a side key's and an eye's **L**, **R** or **Mid** in the Anatomy list and in Tracts
@@ -205,6 +243,25 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   a save runs.
 - Feedback edited while it sends keeps the edits, and the form says the earlier message was sent.
 - Under reduced motion, buttons no longer shrink when pressed.
+- Borders between network, territory or map colours on the cortex no longer show bright one-pixel
+  specks.
+- With enlarged text, on narrow phones and on short landscape screens, labels stay inside their controls
+  and in view: the atlas selector and its chooser, the tab strip, **Settings**, the image and share menus,
+  the stage key and scale bar, the section bar, the tract side buttons, the body map and language network
+  tables, dialog titles and the breadcrumbs. In short panels, list headings scroll with their rows, so the
+  focused row and its description stay visible below the search field.
+- Focus moves to an available control when the one holding it disappears: **Share**, **Contact** and
+  **Feedback** moving into **Settings**, the section bar's **More**, and a notice's **Restore**. An
+  unreadable coordinate returns focus to its field, and its format hint stays until the entry parses.
+- Arrow keys in the Tracts search reach the matching rows. The guided tour and the visual-field map leave
+  modified keys and input-method composition to the browser, and arrow keys scroll an overflowing tour
+  card.
+- A screen reader names an open popover after its button and announces each stage tool as one dialog.
+  Single-key shortcuts are announced only while **Settings** enables them.
+- **Feedback** keeps its draft across the phone and desktop layouts. Its errors stay until the message or
+  email is valid.
+- Dialogs and the atlas chooser reopen at the top. Page Up and Page Down in a dialog move by the height
+  below its sticky heading.
 
 ## [0.1.3] - 2026-11-27
 

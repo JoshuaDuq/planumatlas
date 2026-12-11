@@ -5,6 +5,7 @@
   the same dot on the cortex (`syncVisualFieldMap`).
 -->
 <script lang="ts">
+  import { tick } from 'svelte';
   import { percent } from '../../lib/core/format.ts';
   import * as words from '../../lib/core/i18n/areas/visualFieldPanel.ts';
   import { t } from '../../lib/core/i18n/index.ts';
@@ -113,7 +114,8 @@
 
   // Steps are taken on the disc, so a press moves finely near fixation and coarsely in the periphery.
   const STEP = { small: 0.02, large: 0.08 };
-  function onkeydown(event: KeyboardEvent) {
+  async function onkeydown(event: KeyboardEvent) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
     const step = event.shiftKey ? STEP.large : STEP.small;
     const delta = {
       ArrowLeft: [-step, 0],
@@ -123,7 +125,12 @@
     }[event.key];
     if (!delta) return;
     event.preventDefault();
+    const handle = event.currentTarget as SVGCircleElement;
     move({ x: centre.x + delta[0]!, y: centre.y + delta[1]! });
+    await tick();
+    if (document.activeElement === handle) {
+      handle.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
   }
 </script>
 
@@ -200,7 +207,7 @@
         {onkeydown}
       />
     </svg>
-    <p id="visual-field-keys" class="visually-hidden">{copy.dotKeys}</p>
+    <p id="visual-field-keys" class="note">{copy.dotKeys}</p>
 
     <p class="place">{where} · {copy.radius(dot.radius)}</p>
     <p class="note">{copy.hemisphere(hemisphereFor(dot))}</p>
@@ -217,10 +224,10 @@
       />
     </div>
 
-    <h4 class="heading">{copy.territory}</h4>
+    <h4 id="visual-field-territory-title" class="heading">{copy.territory}</h4>
     {#if model.territory}
       {@const territory = model.territory}
-      <table class="territory">
+      <table class="territory" aria-labelledby="visual-field-territory-title">
         <thead>
           <tr>
             <td></td>
@@ -380,8 +387,12 @@
     }
     .handle:focus-visible {
       outline: none;
+      scroll-margin: var(--space-1);
       stroke: var(--text-primary);
       stroke-width: 0.02;
+    }
+    .disc:not(:has(.handle:focus-visible)) + #visual-field-keys {
+      display: none;
     }
     .place {
       font-variant-numeric: tabular-nums;

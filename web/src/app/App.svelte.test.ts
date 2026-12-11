@@ -73,6 +73,31 @@ describe('landmarks', () => {
       await page.viewport(1280, 800);
     }
   });
+
+  test('the same feedback draft opens from the desktop footer and the phone settings', async () => {
+    mountShell({ lang: 'en' });
+    const feedback = page.getByRole('button', { name: 'Feedback', exact: true });
+    const message = page.getByRole('textbox', { name: 'Your feedback' });
+    await feedback.click();
+    await message.fill('Draft from the footer');
+    await page.viewport(390, 844);
+    try {
+      await expect
+        .poll(() => target.querySelector('footer [aria-expanded]')?.getAttribute('aria-expanded'))
+        .toBe('false');
+      const settings = page.getByRole('button', { name: 'More settings' });
+      await expect.element(settings).toHaveFocus();
+      await userEvent.keyboard('{Enter}');
+      await feedback.click();
+      await expect.element(message).toHaveValue('Draft from the footer');
+      await message.fill('Edited on the phone');
+      await userEvent.keyboard('{Escape}');
+    } finally {
+      await page.viewport(1280, 800);
+    }
+    await feedback.click();
+    await expect.element(message).toHaveValue('Edited on the phone');
+  });
 });
 
 describe('the phone frame before the engine', () => {

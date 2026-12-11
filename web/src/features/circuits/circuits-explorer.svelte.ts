@@ -100,7 +100,7 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
         stepper?.querySelector<HTMLElement>('[data-step-direction]:not([hidden])'));
     const target = control || profile.querySelector<HTMLElement>('[data-circuit-title]');
     if (!target) throw new Error('The lesson profile has no title to focus.');
-    target.focus({ preventScroll: true });
+    target.focus();
   }
 
   /**
@@ -206,7 +206,7 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
     },
     /**
      * The landmark's streamlines and their dataset, named as the Tracts tab names them; on a brain
-     * without them, the dataset that has them.
+     * without them, or whose bundle misses the landmarks, the dataset that draws them.
      */
     get streamlines(): string | null {
       const { lang, anatomy } = view.current;
@@ -216,7 +216,9 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
       }
       if (!step?.tractElsewhere) return null;
       const { catalog, bundle } = bundleIn(step.tractElsewhere, TRACT_CATALOGS);
-      return elsewhereCopy(lang).tractElsewhere(bundle.name[lang], catalog.text[lang].dataset);
+      const copy = elsewhereCopy(lang);
+      const line = step.tract_default_only ? copy.tractMissesLandmarks : copy.tractElsewhere;
+      return line(bundle.name[lang], catalog.text[lang].dataset);
     },
     /** The lessons through the selected region, outside the Circuits tab. */
     get related() {

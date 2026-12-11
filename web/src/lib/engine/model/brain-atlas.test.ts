@@ -14,7 +14,7 @@ import {
   SRGBColorSpace,
   Vector3,
 } from 'three';
-import type { RenderItem } from 'three';
+import type { Object3D, RenderItem } from 'three';
 import { readRepoYaml } from '../../../../test/repo.ts';
 import type { Region } from '../../types/index.ts';
 import { visibilityOf } from '../../core/catalog/visibility.ts';
@@ -1493,6 +1493,41 @@ test('load progress is reported while a layer downloads', async () => {
     [{ loaded: 20, total: 20, internal: true }],
     'then the bar is the internal anatomy’s alone',
   );
+  atlas.dispose();
+});
+
+test('the internal anatomy’s materials are handed over before its geometry is indexed, once', async () => {
+  const { atlas } = fixture();
+  const bvhs = GeometryJobs.prototype.bvhs;
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  vi.spyOn(GeometryJobs.prototype, 'bvhs').mockImplementation(async function (
+    this: GeometryJobs,
+    ...job
+  ) {
+    await held;
+    return bvhs.apply(this, job);
+  });
+  const handed: { root: Object3D; inModel: boolean; parent: Object3D | null }[] = [];
+  const opening = atlas.initialize('a', {
+    onInternalMaterials: (root) =>
+      handed.push({ root, inModel: atlas.layers.has('aseg'), parent: root.parent }),
+  });
+  await vi.waitFor(() => assert.equal(handed.length, 1));
+  const { root, inModel, parent } = handed[0]!;
+  assert.equal(inModel, false, 'the layer is not in the model yet');
+  assert.equal(parent, null, 'and its meshes are on no stage');
+  const materials = new Set<unknown>();
+  root.traverse((object) => {
+    if ((object as Mesh).isMesh) materials.add((object as Mesh).material);
+  });
+  release();
+  await opening;
+  const layer = atlas.layers.get('aseg')!;
+  assert.equal(layer.scene, root);
+  // The materials handed over are the ones the layer is drawn with.
+  assert.ok(layer.meshes.length > 0 && layer.meshes.every((mesh) => materials.has(mesh.material)));
+  assert.equal(handed.length, 1, 'not for the cortex, and not twice');
   atlas.dispose();
 });
 

@@ -43,6 +43,7 @@
   const uid = $props.id();
   const headingId = `dialog-heading-${uid}`;
   let dialog: HTMLDialogElement;
+  let headerHeight = $state(0);
   let returnToOpener: (() => boolean) | null = null;
 
   $effect(() => setInstant(dialog, instant));
@@ -75,6 +76,10 @@
   const onkeydown = (event: KeyboardEvent) => {
     if (isolateKeys) event.stopPropagation();
   };
+  function onfocusin() {
+    // A sticky heading can receive focus while the body still shows the end of the previous visit.
+    if (document.activeElement?.id === headingId) dialog.scrollTop = 0;
+  }
   function onclosebutton(event: MouseEvent) {
     instant = isKeyboardActivation(event);
     open = false;
@@ -84,13 +89,15 @@
 <dialog
   bind:this={dialog}
   class="dialog"
+  style:scroll-padding-block-start={`${headerHeight}px`}
   data-variant={variant}
   aria-labelledby={headingId}
   {onclose}
   {oncancel}
   {onkeydown}
+  {onfocusin}
 >
-  <div class="dialog-header">
+  <div class="dialog-header" bind:offsetHeight={headerHeight}>
     <div>{@render heading(headingId)}</div>
     <IconButton class="dialog-close" icon="close" label={closeLabel} onclick={onclosebutton} />
   </div>
@@ -208,6 +215,13 @@
     }
     .dialog-header > :first-child {
       min-width: 0;
+    }
+    .dialog-header :global(h2) {
+      font-size: var(--text-title);
+      font-weight: 600;
+      line-height: var(--lh-title);
+      letter-spacing: -0.01em;
+      overflow-wrap: anywhere;
     }
     /* The glyph, not its ground, meets the content edge; a ground grown with reader text stops at the dialog's. */
     .dialog-header :global(.dialog-close) {

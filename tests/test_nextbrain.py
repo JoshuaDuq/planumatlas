@@ -44,8 +44,15 @@ def on_grid(config, labels):
 
 
 def use_volume(config, directory, image, lut):
+    """The volume and a LUT that also lists the configured merges' constituents, as load requires."""
     nib.save(image, directory / "volume.mgz")
-    (directory / "lut.txt").write_text(lut)
+    parts = "".join(
+        f"{label + offset} part 0 0 0 0\n"
+        for merge in nextbrain.merges(config)
+        for label in merge["labels"]
+        for offset in (0, nextbrain.HEMISPHERE_OFFSET)
+    )
+    (directory / "lut.txt").write_text(lut + parts)
     config["nextbrain"] = {**config["nextbrain"], "directory": directory,
                            "volume": "volume.mgz", "lut": "lut.txt"}
 
@@ -99,6 +106,35 @@ def test_a_label_absent_from_the_published_table_is_refused(config, tmp_path):
 
     with pytest.raises(ValueError, match=r"absent from the published LUT: \[4242\]"):
         nextbrain.load(config)
+
+
+SN_MERGE = [{"label": 9001, "name": "substantia_nigra", "labels": [310, 352]}]
+SN_TABLE = {
+    0: ("Unknown", [0, 0, 0]), 385: ("Left-red_nucleus", [7, 8, 9]),
+    310: ("Left-snr", [1, 2, 3]), 352: ("Left-snc", [4, 5, 6]),
+    10310: ("Right-snr", [1, 2, 3]), 10352: ("Right-snc", [4, 5, 6]),
+}
+
+
+def test_merged_labels_become_one_label_in_each_hemisphere():
+    labels = np.array([310, 352, 10310, 10352, 385])
+    assert nextbrain.relabel(labels, SN_MERGE).tolist() == [9001, 9001, 19001, 19001, 385]
+    merged = nextbrain.merged_table(SN_TABLE, SN_MERGE)
+    assert sorted(merged) == [0, 385, 9001, 19001]
+    assert merged[19001] == ("Right-substantia_nigra", [1, 2, 3])
+
+
+def test_a_merge_onto_a_label_already_in_the_table_is_refused():
+    with pytest.raises(ValueError, match="9001 free"):
+        nextbrain.merged_table({**SN_TABLE, 9001: ("Left-other", [0, 0, 0])}, SN_MERGE)
+
+
+def test_this_brains_substantia_nigra_is_one_region_per_side(published):
+    _, _, regions, _ = published
+    merged = [region for region in regions if region["source_name"] == "substantia_nigra"]
+    assert {region["source_label_id"] for region in merged} == {9001, 19001}
+    assert all("352" in region["notes"]["en"] and "352" in region["notes"]["fr"] for region in merged)
+    assert not {310, 352, 10310, 10352} & {region["source_label_id"] for region in regions}
 
 
 def test_a_procedure_its_provenance_does_not_record_is_refused(config):

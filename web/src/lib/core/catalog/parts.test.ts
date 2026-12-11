@@ -35,7 +35,7 @@ test('CAT-71 · the published units that make up most of a NextBrain system', ()
 });
 
 test('CAT-71 · a unit that is a small share of its system, or has no drawn parts, has no parts view', () => {
-  // The substantia nigra is 2 of the brainstem's structures.
+  // The substantia nigra is 1 of the brainstem's structures.
   assert.equal(partsSystem(unit('learning:left:substantia-nigra'), regions), null);
   const whole = manifest.regions.find(
     (region) => region.atlas === 'learning' && !region.constituent_regions,

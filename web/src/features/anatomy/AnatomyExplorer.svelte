@@ -93,9 +93,7 @@
   $effect(() => {
     const box = explorer.querySelector<HTMLElement>('.search-box')!;
     const measure = () => {
-      // Its sticky offset above, and as much ground below while searching.
-      const top = parseFloat(getComputedStyle(box).top);
-      explorer.style.setProperty('--field-clearance', `${box.offsetHeight + 2 * top}px`);
+      explorer.style.setProperty('--field-height', `${box.offsetHeight}px`);
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -194,7 +192,7 @@
       overflow-y: auto;
       overscroll-behavior: contain;
       scrollbar-gutter: stable;
-      scroll-padding-block-start: var(--field-clearance, 0px);
+      scroll-padding-block-start: calc(var(--field-height, 0px) + 2 * var(--space-3));
     }
     /*
      * The field is the head of the panel (layout.css:120-132): on the inset, with a ground behind it
@@ -212,7 +210,7 @@
       top: var(--space-3);
       z-index: 2;
       flex: none;
-      margin: var(--space-2) var(--panel-inset);
+      margin: var(--space-3) var(--panel-inset) var(--space-2);
       width: auto;
     }
     /* It stops at the field while browsing, clear of the focus rings on the scope's row below. */
@@ -231,7 +229,7 @@
       z-index: auto;
     }
     .explorer[data-searching] :global(.search-box) {
-      margin-block: var(--space-3);
+      margin-bottom: var(--space-3);
     }
     .explorer[data-searching] :global(.search-box)::before {
       inset-block-end: calc(-1 * var(--space-3));
@@ -327,15 +325,38 @@
       scrollbar-gutter: stable;
       padding-bottom: var(--space-3);
     }
+    /* A short panel cannot pin the field and scope and still show a tree row. */
+    @container anatomy-list (max-height: 12rem) {
+      .explorer:not([data-searching]) {
+        display: block;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
+      }
+      .explorer:not([data-searching]) :global(.search-box) {
+        position: relative;
+        top: auto;
+      }
+      .tree-pane {
+        overflow: visible;
+      }
+      .tree-pane :global(.row[aria-expanded='true']) {
+        position: relative;
+        top: auto;
+      }
+    }
     /* Browse scope: 13px at its words' widths so Expand all fits beside it (navigator.css:226-228). */
     .tree-head :global(.tree-scope) {
       flex: none;
+      max-width: 100%;
     }
     .tree-head :global(.tree-scope [role='radio']) {
       height: auto;
       min-height: calc(var(--control-height) - 4px);
       padding-inline: var(--space-2);
       font-size: var(--text-caption);
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
     @media (pointer: coarse) {
       .tree-head :global(.tree-scope [role='radio']) {

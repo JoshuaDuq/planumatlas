@@ -16,8 +16,11 @@ export interface MapSlotUniforms {
   threshold: IUniform<number>;
   max: IUniform<number>;
   opacity: IUniform<number>;
-  /** The colour scale's sRGB ends: positive low and high, then negative low and high. */
-  ramp: IUniform<Vector3[]>;
+  /**
+   * The colour scale's sRGB ends, three numbers each: positive low and high, then negative low and
+   * high. Flat, as the renderer sends it: it sends an array on every draw.
+   */
+  ramp: IUniform<Float32Array>;
   volume: IUniform<Data3DTexture | null>;
   worldToMap: IUniform<Matrix4>;
   shape: IUniform<Vector3>;
@@ -64,7 +67,7 @@ export function createUserMapUniforms(): UserMapUniforms {
       [`userMapThreshold${slot}`]: { value: 0 },
       [`userMapMax${slot}`]: { value: 1 },
       [`userMapOpacity${slot}`]: { value: 1 },
-      [`userMapRamp${slot}`]: { value: Array.from({ length: 4 }, () => new Vector3()) },
+      [`userMapRamp${slot}`]: { value: new Float32Array(12) },
       [`userMapVolume${slot}`]: { value: null },
       [`worldToUserMap${slot}`]: { value: new Matrix4() },
       [`userMapShape${slot}`]: { value: new Vector3() },
@@ -113,7 +116,7 @@ export function setUserMapDisplay(
   own.max.value = display.max;
   own.opacity.value = display.opacity;
   const { positive, negative } = COLOUR_SCALES[display.colours];
-  [...positive, ...negative].forEach(([r, g, b], end) => own.ramp.value[end]!.set(r, g, b));
+  [...positive, ...negative].forEach((colour, end) => own.ramp.value.set(colour, end * 3));
 }
 
 /**

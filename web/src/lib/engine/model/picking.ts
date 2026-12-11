@@ -74,6 +74,9 @@ export function nearestHit(
       // The world box is a little loose after the matrix, so a hair of slack
       // keeps a triangle that lands on the box face.
       if (entry > bestDistance + 1e-5) break;
+      // Nor can a box that starts beyond the ray's reach hold a hit within it. A short ray, as the
+      // camera's clearance casts, then walks no mesh behind its reach, and builds no BVH for one.
+      if (entry > raycaster.far + 1e-5) break;
       rayHits.length = 0;
       mesh.raycast(raycaster, rayHits);
       for (let h = 0; h < rayHits.length; h++) {

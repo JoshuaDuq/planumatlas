@@ -90,6 +90,7 @@ beforeEach(async () => {
   localStorage.clear();
   // The guided tour opens on a first visit; these cases are not one (ShellRegions.svelte.test.ts).
   localStorage.setItem('planum.guide', 'seen');
+  localStorage.setItem('planum.detail-tip', 'dismissed');
 });
 afterEach(() => {
   app.dispose();
@@ -250,8 +251,12 @@ describe('a brain without retinotopy (the MNI template)', () => {
   const asked = () =>
     engine.calls.filter((call) => call.domain === 'visualField' && call.method === 'territories');
 
-  test('where retinotopy is published, the visual-field map asks for its territories', async () => {
+  test('where retinotopy is published, opening the visual-field map asks for its territories', async () => {
     await boot();
+    await userEvent.click(page.getByRole('tab', { name: 'Circuits' }));
+    // The panel and its territories are fetched on the map's first showing, not with the page.
+    expect(asked()).toEqual([]);
+    await userEvent.click(document.querySelector<HTMLElement>('[data-map="visual-field"]')!);
     await expect.poll(() => asked().length).toBeGreaterThan(0);
   });
 
@@ -541,6 +546,29 @@ describe('a tract’s profile (4.3)', () => {
       .element(page.getByRole('heading', { level: 2, name: nameOf(REGION) }))
       .toBeVisible();
   });
+});
+
+test('a different region opened from the anatomy list starts at its heading', async () => {
+  const world = await boot();
+  world.anatomy.selectRegion(REGION);
+  flushSync();
+  const body = detail().querySelector<HTMLElement>('.detail-body')!;
+  const section = body.querySelector('details > summary') as HTMLElement;
+  section.click();
+  flushSync();
+  body.scrollTop = 160;
+  const place = body.scrollTop;
+  expect(place).toBeGreaterThan(0);
+
+  const back = page.getByRole('button', { name: 'Back to Anatomy', exact: true });
+  await userEvent.click(back);
+  world.anatomy.selectRegion(REGION);
+  flushSync();
+  expect(body.scrollTop).toBe(place);
+  await userEvent.click(back);
+  world.anatomy.selectRegion('destrieux:left:12');
+  flushSync();
+  expect(body.scrollTop).toBe(0);
 });
 
 describe('a stage pick that replaces a region being read', () => {
@@ -924,6 +952,32 @@ describe('the phone sheet', () => {
     );
   });
 
+  test('the search shortcut opens the full portrait sheet and focuses the field', async () => {
+    await boot();
+    expect(sheet().dataset.detent).toBe('peek');
+    await userEvent.keyboard('/');
+    expect(sheet().dataset.detent).toBe('full');
+    expect(document.activeElement).toBe(
+      page.getByRole('combobox', { name: 'Search regions' }).element(),
+    );
+  });
+
+  test('a collapsed tract search shows its filter and reopens it for editing', async () => {
+    await boot();
+    await userEvent.click(page.getByRole('tab', { name: 'Tracts' }));
+    const field = page.getByRole('searchbox', { name: t('en', 'diffusion').search });
+    await field.fill('cingulum');
+    app.ports.lowerSheet();
+    const resume = page.getByRole('button', { name: `${t('en', 'diffusion').search} (cingulum)` });
+    await expect.element(resume).toBeVisible();
+    await userEvent.click(resume);
+    expect(document.activeElement).toBe(field.element());
+    expect(sheet().dataset.detent).toBe('full');
+    await field.fill('');
+    app.ports.lowerSheet();
+    expect(document.querySelector('.sheet-search')).toBeNull();
+  });
+
   test('a held view is reframed where the sheet comes to rest', async () => {
     await boot();
     expect(app.world!.engine.camera.viewHeld).toBe(true);
@@ -1025,6 +1079,6 @@ describe('the phone sheet', () => {
     flushSync();
     await userEvent.click(page.getByRole('tab', { name: 'Functions' }));
     expect(bottom(list())).toBeGreaterThan(0);
-    expect(bottom(detailOrList('.functions > .browser'))).toBe(0);
+    expect(bottom(detailOrList('.functions > .function-picker > .browser'))).toBe(0);
   });
 });

@@ -114,7 +114,8 @@
   function sync() {
     rememberParents(nodes, null);
     const id = survivingRowId(rows, stop.id, parents);
-    if (id !== stop.id) stop = { id, cell: null };
+    // Before the first visit, let the default stop follow the first row when the view is reordered.
+    if (id !== stop.id && (stop.id !== null || focusWithin)) stop = { id, cell: null };
     for (const element of grid.querySelectorAll<HTMLElement>(`[role="row"], ${CONTROL}`)) {
       element.tabIndex = -1;
     }

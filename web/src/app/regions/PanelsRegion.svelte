@@ -218,7 +218,7 @@
     if (action === 'reload') void reloadWithoutStoredModels();
     else if (action === 'reload-page') window.location.reload();
     else if (action === 'retry') world!.session.retryNotice();
-    else if (action === 'restore') void world!.anatomy.restoreBeforeReveal();
+    else if (action === 'restore') return world!.anatomy.restoreBeforeReveal();
     else if (action === 'undo-pick') world!.anatomy.undoPick();
     else if (action === 'focus-region') world!.excursions.focusListedRegion();
     else if (action === 'show-atlases' || action === 'show-lobules') world!.userScan.showAtlases();
@@ -264,7 +264,7 @@
         raised.raise();
       },
       revealOnSelect: () => raised.raise(),
-      lowerSheet: () => raised.lower(),
+      lowerSheet: (options) => raised.lower(options),
       readingPlace: () => shell.readingPlace(),
       // After the new region's sections are drawn, so one coming back open is not the reader's doing.
       markReadingPlace() {
@@ -281,6 +281,8 @@
       detailShown: () => shell.detailShown(),
       focusSearch(mode) {
         cancelCatalogueRoute();
+        shell.showList();
+        raised.expandForSearch();
         // The list was hidden a moment ago: its field is focusable once the page shows it.
         flushSync();
         explorer.focusSearch(mode);
@@ -293,12 +295,6 @@
       openLessonStep: (index) => panels.circuits.openStep(index),
     });
   });
-
-  /** The tab's search, from the location bar's icon or the sheet at rest: its list, its field in focus. */
-  function openSearch(mode: Explorer) {
-    app!.ports.showList();
-    app!.ports.focusSearch(mode);
-  }
 
   // A selection cleared by the loading atlas can also show the list. Only a reader's exit cancels it.
   function cancelCatalogueRoute() {
@@ -320,6 +316,11 @@
 -->
 {#if app && world && panels}
   {@const current = world.view.current}
+  {@const query = lists?.searchQuery(current.explorer)}
+  {@const label =
+    current.explorer === 'diffusion' && query
+      ? t(lang, 'diffusion').search
+      : searchLabel(current.explorer, lang)}
   <Sheet
     bind:this={sheet}
     {lang}
@@ -332,9 +333,13 @@
     {onDetent}
     onSelection={() => workspace!.showDetail()}
     onClear={clearContext}
-    search={searchLabel(current.explorer, lang) === null
-      ? null
-      : { label: searchLabel(current.explorer, lang)!, onopen: () => openSearch(current.explorer) }}
+    search={label
+      ? {
+          label,
+          query,
+          onopen: () => app.ports.focusSearch(current.explorer),
+        }
+      : null}
   >
     <aside
       id="workspace-panel"
@@ -376,7 +381,7 @@
         anatomyRestorable(current)
           ? trailing
           : undefined}
-        onSearch={() => openSearch(current.explorer)}
+        onSearch={() => app.ports.focusSearch(current.explorer)}
         onMode={(mode) => {
           cancelCatalogueRoute();
           void world.excursions.chooseMode(mode);

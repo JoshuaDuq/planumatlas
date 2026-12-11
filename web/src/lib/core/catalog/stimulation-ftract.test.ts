@@ -210,6 +210,97 @@ test('a pair or parcel the file cannot support is refused', () => {
   );
 });
 
+test('a pair is told from another by its two parcels, however the file writes them', () => {
+  const rate = [20, 4, 0.5] as const;
+  const loose = (pairs: unknown[], delays: unknown[] = []) =>
+    catalog(pairs as FtractPair[], PARCELS, delays as FtractDelayEntry[]);
+  // Either direction of a pair is its own pair; the same direction twice is refused.
+  const both = loose([
+    [0, 1, ...rate],
+    [1, 0, ...rate],
+  ]);
+  assert.equal(validateStimulationFtract(both, regions), both);
+  assert.throws(
+    () =>
+      validateStimulationFtract(
+        loose([
+          [0, 1, ...rate],
+          [2, 3, ...rate],
+          [0, 1, ...rate],
+        ]),
+        regions,
+      ),
+    /pair: 0\|1/,
+  );
+  // An index past the last parcel names no pair: it is refused for itself, not taken for another.
+  assert.throws(
+    () =>
+      validateStimulationFtract(
+        loose([
+          [1, 0, ...rate],
+          [0, 4, ...rate],
+        ]),
+        regions,
+      ),
+    /pair: 0\|4/,
+  );
+  // An index written as text reads as the number it spells, alone and against the number itself.
+  assert.doesNotThrow(() => validateStimulationFtract(loose([['0', 1, ...rate]]), regions));
+  for (const again of [
+    ['0', 1],
+    [0, '1'],
+    ['0', '1'],
+    [[0], 1],
+  ]) {
+    assert.throws(
+      () =>
+        validateStimulationFtract(
+          loose([
+            [0, 1, ...rate],
+            [...again, ...rate],
+          ]),
+          regions,
+        ),
+      /pair: 0\|1/,
+    );
+  }
+  // Text that spells no index is another pair than the index it resembles, and is refused as itself.
+  assert.throws(
+    () =>
+      validateStimulationFtract(
+        loose([
+          [0, 1, ...rate],
+          ['00', 1, ...rate],
+        ]),
+        regions,
+      ),
+    /pair: 00\|1/,
+  );
+  // A delay finds the rate of its pair, and its own double, the same way.
+  const placed = [0, 2, ...rate];
+  assert.doesNotThrow(() =>
+    validateStimulationFtract(loose([placed], [['0', '2', 20, 3, 92.4]]), regions),
+  );
+  assert.throws(
+    () =>
+      validateStimulationFtract(
+        loose(
+          [placed],
+          [
+            [0, 2, 20, 3, 92.4],
+            ['0', 2, 21, 3, 92.4],
+          ],
+        ),
+        regions,
+      ),
+    /delay: 0\|2/,
+  );
+  assert.throws(
+    () => validateStimulationFtract(loose([placed], [[2, 0, 20, 3, 92.4]]), regions),
+    /delay: 2\|0/,
+  );
+});
+
 test('French calls an area "Aire" and keeps other names', () => {
   assert.equal(ftractParcelName(parcel('Area 45 (IFG)', 'left', 'r'), 'fr'), 'Aire 45 (IFG)');
   assert.equal(ftractParcelName(parcel('STN (Subthalamus)', 'left'), 'fr'), 'STN (Subthalamus)');

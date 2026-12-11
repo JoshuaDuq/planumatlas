@@ -10,7 +10,7 @@ import { publishedFiles, publishedRecord } from './published-version.mjs';
 function publishedTree(t) {
   const directory = mkdtempSync(join(tmpdir(), 'planum-version-'));
   t.after(() => rmSync(directory, { recursive: true }));
-  for (const name of ['models/bert', 'diffusion', 'assets']) mkdirSync(join(directory, name), { recursive: true });
+  for (const name of ['models/bert', 'diffusion', 'histology', 'assets']) mkdirSync(join(directory, name), { recursive: true });
   writeFileSync(join(directory, 'models', 'bert', 'anatomy.glb'), 'anatomy');
   writeFileSync(join(directory, 'models', 'bert', 'validation.json'), '{}');
   writeFileSync(join(directory, 'diffusion', 'bundle.trk.gz'), gzipSync('tract'));

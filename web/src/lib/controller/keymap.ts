@@ -93,8 +93,7 @@ export interface KeymapCommands {
   /** Gives the tab in front the focus that a control hiding or disabling itself dropped. */
   rescueFocus(): void;
   toggleShortcuts(options: { instant: true }): void;
-  showList(): void;
-  /** Focuses the search field of the explorer in front, or its list where it has none. */
+  /** Shows the explorer's list and focuses its search field. */
   focusSearch(explorer: KeymapState['explorer']): void;
   /** Moves focus to the next (1) or previous (-1) row of the region tree. */
   walkTree(step: 1 | -1): void;
@@ -150,7 +149,6 @@ const COMMANDS: readonly Command[] = [
     keys: (key) => key === SHORTCUT_KEYS.search,
     run: (press, commands, state) => {
       press.preventDefault();
-      commands.showList();
       commands.focusSearch(state.explorer);
     },
   },

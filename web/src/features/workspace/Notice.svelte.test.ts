@@ -84,6 +84,28 @@ describe('WORK-27 an error is set apart in danger ink and offers Retry', () => {
     expect(document.activeElement).toBe(tab);
   });
 
+  test('finishing a delayed restore returns focus to the tab when its action disappears', async () => {
+    let finish!: () => void;
+    const pending = new Promise<void>((resolve) => (finish = resolve));
+    const props = $state({
+      lang: 'en' as const,
+      notice: { kind: 'info', text: 'Display reset.', action: 'restore' } as NoticeState,
+      async onAction() {
+        await pending;
+        props.notice = { kind: 'info', text: 'Previous view restored.' };
+      },
+      onDismiss() {},
+    });
+    render(Notice, props);
+    const restore = document.querySelector<HTMLButtonElement>('.notice-action')!;
+    restore.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(document.activeElement).toBe(restore);
+    finish();
+    await expect.element(page.getByText('Previous view restored.')).toBeVisible();
+    expect(document.activeElement).toBe(tab);
+  });
+
   test('in French the action is Réessayer and the dismiss Fermer', async () => {
     mount({ ...offline, text: 'Impossible de charger HCP-MMP.' }, 'fr');
     await expect.element(button('Réessayer')).toBeVisible();

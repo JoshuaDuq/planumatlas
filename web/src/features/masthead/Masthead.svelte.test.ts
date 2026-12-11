@@ -441,7 +441,8 @@ describe('Masthead', () => {
   test('Tab out closes it without taking focus; an outside press closes it where the user pressed', async () => {
     await render(Fixture);
     await open();
-    el(button('Start over')).focus();
+    // The licence link is the panel's last Tab stop.
+    el(page.getByRole('link', { name: 'Licence (opens in a new tab)' })).focus();
     await userEvent.keyboard('{Tab}');
     expect(panelOpen()).toBe(false);
     expect(document.activeElement).toBe(el(button('Canvas')));
@@ -504,6 +505,26 @@ describe('Masthead', () => {
     expect(panelOpen()).toBe(false);
   });
 
+  test('AGPL §5(d): the panel shows the copyright, the terms and a link to the licence', async () => {
+    await render(Fixture);
+    await open();
+    const panel = document.querySelector('.settings-menu')!.textContent!;
+    expect(panel).toContain('© 2026 Joshua Duquette');
+    expect(panel).toContain('under the GNU AGPL 3.0 or later. It comes with no warranty.');
+    const licence = page
+      .getByRole('link', { name: 'Licence (opens in a new tab)' })
+      .element() as HTMLAnchorElement;
+    expect(licence.href).toBe('https://github.com/JoshuaDuq/planumatlas/blob/main/LICENSE');
+    expect(licence.target).toBe('_blank');
+    // Fine print, not a row: the panel is no wider than its commands make it.
+    const menu = document.querySelector<HTMLElement>('.popover.settings-menu')!;
+    const legal = licence.closest('p')!;
+    legal.hidden = true;
+    const without = menu.getBoundingClientRect().width;
+    legal.hidden = false;
+    expect(menu.getBoundingClientRect().width).toBe(without);
+  });
+
   test('the GitHub link, before ⋯, opens the repository in a new tab', async () => {
     await render(Fixture);
     const source = page.getByRole('link', { name: STAR }).element() as HTMLAnchorElement;
@@ -542,6 +563,33 @@ describe('Masthead', () => {
     }
   });
 
+  test.each(['Share this view', 'Contact'])(
+    '%s closes and returns focus to Settings when its trigger moves to the phone menu',
+    async (name) => {
+      await render(Fixture);
+      const trigger = el(button(name));
+      await userEvent.click(trigger);
+      await userEvent.keyboard('{Tab}');
+      expect(document.activeElement?.closest('.popover')).not.toBeNull();
+      await page.viewport(390, 844);
+      await expect.poll(() => document.activeElement).toBe(el(more()));
+      await page.viewport(1280, 800);
+      expect(trigger.getAttribute('aria-expanded')).toBe('false');
+      await expect.poll(() => document.querySelector('.popover')).toBeNull();
+    },
+  );
+
+  test('a phone command hidden on resize hands focus to the next available Settings command', async () => {
+    await page.viewport(390, 844);
+    await render(Fixture, { ready: false });
+    await open();
+    (page.getByRole('link', { name: 'Contact' }).element() as HTMLElement).focus();
+    await page.viewport(1280, 800);
+    const shortcuts = page.getByRole('button', { name: /Keyboard shortcuts/ });
+    await expect.poll(() => document.activeElement).toBe(shortcuts.element());
+    expect(panelOpen()).toBe(true);
+  });
+
   test('Contact offers the maintainer’s address to copy and to write to', async () => {
     await render(Fixture);
     const contact = el(button('Contact'));
@@ -577,10 +625,12 @@ describe('Masthead', () => {
     expect(panelOpen()).toBe(false);
   });
 
-  test('How to use Planum closes the panel and acts with focus already on ⋯', async () => {
+  test('How to use Planum waits for the atlas, then acts with focus already on ⋯', async () => {
     const calls: string[] = [];
-    await render(Fixture, { calls });
+    const { rerender } = await render(Fixture, { calls, ready: false });
     await open();
+    await expect.element(button('How to use Planum')).toBeDisabled();
+    await rerender({ calls, ready: true });
     await button('How to use Planum').click();
     expect(calls).toEqual(['guide:More settings']);
     expect(panelOpen()).toBe(false);

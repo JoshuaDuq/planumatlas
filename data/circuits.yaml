@@ -2468,16 +2468,16 @@ circuits:
     clinical_references: [clinical-fearnley-1991, clinical-kordower-2013, clinical-holm-2025]
     steps:
       - id: snc
-        region: nextbrain:left:352
-        source_name: substantia_nigra__compact_part
-        name: { en: Left substantia nigra pars compacta · SNc, fr: Pars compacta de la substance noire gauche · SNc }
+        region: nextbrain:left:9001
+        source_name: substantia_nigra
+        name: { en: Left substantia nigra, fr: Substance noire gauche }
         role: { en: Origin of the dopaminergic projection, fr: Origine de la projection dopaminergique }
         explanation:
           en: In long-tailed macaques, retrograde tracing from the putamen labelled dopaminergic neurons in the dorsal and ventral tiers of the pars compacta on the same side.
           fr: Chez le macaque crabier, le traçage rétrograde depuis le putamen a marqué des neurones dopaminergiques dans les étages dorsal et ventral de la pars compacta du même côté.
         mapping:
-          en: NextBrain shows the pars compacta as a single volume. The label does not distinguish the dorsal and ventral tiers.
-          fr: NextBrain représente la pars compacta par un seul volume. L’étiquette ne distingue pas les étages dorsal et ventral.
+          en: Planum shows the substantia nigra as one volume. NextBrain’s simplified atlas places its pars compacta on the pars reticulata. The pars compacta forms the dorsal part of the nigra.
+          fr: Planum représente la substance noire par un seul volume. L’atlas simplifié de NextBrain place sa pars compacta sur la pars reticulata. La pars compacta forme la partie dorsale de la substance noire.
         view: anterior
         plane: axial
       - id: putamen
@@ -2837,8 +2837,8 @@ circuits:
       en: Left caudal supplementary motor area → corpus callosum (midline crossing) → right caudal supplementary motor area
       fr: Partie caudale de l’aire motrice supplémentaire gauche → corps calleux (passage de la ligne médiane) → partie caudale de l’aire motrice supplémentaire droite
     scope:
-      en: The tour leaves out the pre-SMA’s callosal projections and the SMA’s connections with other motor areas. Human dissection shows the gross course of fibres from the supplementary motor complex. Human diffusion tractography estimates paths between the caudal SMA regions, and macaque tracing shows connections of the hand representation.
-      fr: Le parcours laisse de côté les projections calleuses de la pré-AMS et les connexions de l’AMS avec d’autres aires motrices. La dissection chez l’humain montre le trajet macroscopique des fibres du complexe moteur supplémentaire. La tractographie de diffusion chez l’humain permet d’estimer des trajets entre les deux AMS caudales, et le traçage chez le macaque montre les connexions de la représentation de la main.
+      en: The tour leaves out the pre-SMA’s callosal projections and the SMA’s connections with other motor areas. Human dissection shows the gross course of fibres from the supplementary motor complex. Human diffusion tractography estimates paths between the caudal SMA regions, and macaque tracing shows connections of the hand representation. On CDMD, the streamlines drawn are TractSeg’s fourth callosal segment, Witelson’s anterior midbody. Of the seven segments, it holds the most streamlines between the two 6mp parcels.
+      fr: Le parcours laisse de côté les projections calleuses de la pré-AMS et les connexions de l’AMS avec d’autres aires motrices. La dissection chez l’humain montre le trajet macroscopique des fibres du complexe moteur supplémentaire. La tractographie de diffusion chez l’humain permet d’estimer des trajets entre les deux AMS caudales, et le traçage chez le macaque montre les connexions de la représentation de la main. Sur CDMD, les trajectoires affichées sont le quatrième segment calleux de TractSeg, la partie antérieure du tronc selon Witelson. Des sept segments, c’est lui qui réunit le plus de trajectoires entre les deux parcelles 6mp.
     clinical:
       en: The clinical link is partial at the caudal supplementary motor area. After medial frontal surgery, 11 of 23 adults showed reduced spontaneous movement opposite the operated side. Their resection cavities involved the posterior supplementary motor area identified by a preoperative finger-movement task. In a separate series of 24 adults operated on for glioma near the supplementary motor area, five of the eight whose resections included the supplementary motor area, cingulate gyrus and corpus callosum had severe upper-limb paresis. None of the five whose resections were confined to the supplementary motor area did. The resection groups were small, no operation interrupted this callosal branch alone, and its own contribution remains unresolved.
       fr: Le lien clinique est partiel au niveau de la partie caudale de l’aire motrice supplémentaire. Après une chirurgie frontale médiale, onze adultes sur vingt-trois présentaient une réduction des mouvements spontanés du côté opposé à l’intervention. Leurs cavités de résection touchaient la partie postérieure de l’aire motrice supplémentaire repérée par une tâche préopératoire de mouvements des doigts. Dans une autre série de 24 adultes opérés d’un gliome proche de l’aire motrice supplémentaire, cinq des huit patients dont la résection incluait l’aire motrice supplémentaire, le gyrus cingulaire et le corps calleux avaient une parésie sévère du membre supérieur. Aucun des cinq dont la résection se limitait à l’aire motrice supplémentaire n’en avait. Les groupes de résection étaient petits, aucune intervention n’interrompait cette seule branche calleuse, et sa contribution propre reste indéterminée.
@@ -2849,6 +2849,7 @@ circuits:
       - id: left-sma-proper
         region: hcp-mmp:left:55
         source_name: L_6mp_ROI
+        tract: callosum-4
         name: { en: Left caudal supplementary motor area, fr: Partie caudale de l’aire motrice supplémentaire gauche }
         role: { en: Cortical origin of the branch, fr: Origine corticale de la branche }
         explanation:
@@ -2862,6 +2863,7 @@ circuits:
       - id: corpus-callosum
         region: learning:corpus-callosum-central
         source_name: Corpus callosum, central
+        tract: callosum-4
         name: { en: Corpus callosum, fr: Corps calleux }
         role: { en: Midline crossing of the fibres, fr: Franchissement de la ligne médiane }
         explanation:
@@ -2875,6 +2877,7 @@ circuits:
       - id: right-sma-proper
         region: hcp-mmp:right:55
         source_name: R_6mp_ROI
+        tract: callosum-4
         name: { en: Right caudal supplementary motor area, fr: Partie caudale de l’aire motrice supplémentaire droite }
         role: { en: Contralateral cortical target, fr: Cible corticale controlatérale }
         explanation:
@@ -2998,8 +3001,8 @@ circuits:
       en: Left supramarginal area PF → left inferior frontal area 44 via SLF III
       fr: Aire supramarginale PF gauche → aire 44 du gyrus frontal inférieur gauche par le FLS III
     scope:
-      en: The tour focuses on the frontal opercular endpoint. Other SLF III fibres reach the ventral precentral gyrus. In the human dissections, the arcuate fasciculus ran deeper and medial to SLF III. The arrow follows the direction shown by tracing in macaques. Human fibre dissection and diffusion tractography support the regional comparison. The precise human endpoints and direction of the traced branch remain unresolved.
-      fr: Le parcours se limite à la terminaison dans l’opercule frontal. D’autres fibres du FLS III atteignent la partie ventrale du gyrus précentral. Dans les dissections humaines, le faisceau arqué cheminait plus en profondeur, médialement au FLS III. La flèche indique le sens de la projection établi par traçage chez le macaque. La dissection de fibres et la tractographie de diffusion étayent la comparaison régionale chez l’humain. Les terminaisons précises et le sens de cette branche chez l’humain restent indéterminés.
+      en: The tour focuses on the frontal opercular endpoint. Other SLF III fibres reach the ventral precentral gyrus. In the human dissections, the arcuate fasciculus ran deeper and medial to SLF III. The arrow follows the direction shown by tracing in macaques. Human fibre dissection and diffusion tractography support the regional comparison. The precise human endpoints and direction of the traced branch remain unresolved. On CDMD, the streamlines drawn are the whole left SLF III, not this branch alone.
+      fr: Le parcours se limite à la terminaison dans l’opercule frontal. D’autres fibres du FLS III atteignent la partie ventrale du gyrus précentral. Dans les dissections humaines, le faisceau arqué cheminait plus en profondeur, médialement au FLS III. La flèche indique le sens de la projection établi par traçage chez le macaque. La dissection de fibres et la tractographie de diffusion étayent la comparaison régionale chez l’humain. Les terminaisons précises et le sens de cette branche chez l’humain restent indéterminés. Sur CDMD, les trajectoires affichées sont l’ensemble du FLS III gauche, et non cette seule branche.
     clinical:
       en: The link to limb apraxia is partial. A meta-analysis linked impaired tool-use pantomime on visual cues, sometimes paired with verbal instructions, to lesions that included the left supramarginal and middle temporal gyri. Across three lesion-mapping studies of tool-use pantomime on verbal command alone, the meta-analysis reported a lesion cluster labelled as the opercular part of the left inferior frontal gyrus. The archived analysis places most of the cluster in white matter. The synthesis included a longitudinal study of 90 patients after left-hemisphere stroke. In that study’s lesion-volume-adjusted analysis of chronic performance, pantomime production errors were associated with lesions of the left supramarginal, postcentral and posterior superior temporal gyri. The effect of injury confined to this branch of SLF III remains unresolved.
       fr: Le lien avec l’apraxie gestuelle est partiel. Une méta-analyse a associé les difficultés à mimer l’utilisation d’outils sur présentation visuelle, parfois accompagnée d’une consigne verbale, à des lésions touchant notamment les gyri supramarginal et temporal moyen gauches. Dans trois études de cartographie lésionnelle de la pantomime d’utilisation d’outils sur seule consigne verbale, la méta-analyse a rapporté un amas lésionnel attribué à la partie operculaire du gyrus frontal inférieur gauche. Dans l’analyse archivée, l’amas se situe principalement dans la substance blanche. La synthèse incluait une étude longitudinale portant sur 90 patients après un AVC de l’hémisphère gauche. Dans l’analyse des performances en phase chronique, ajustée sur le volume lésionnel, les erreurs d’exécution de la pantomime étaient associées à des lésions du gyrus supramarginal, du gyrus postcentral et de la partie postérieure du gyrus temporal supérieur, dans l’hémisphère gauche. L’effet d’une lésion limitée à cette branche du FLS III reste indéterminé.
@@ -3010,6 +3013,8 @@ circuits:
       - id: supramarginal-gyrus
         region: hcp-mmp:left:148
         source_name: L_PF_ROI
+        tract: slf3-left
+        tract_default_only: true
         name: { en: Left supramarginal area PF, fr: Aire supramarginale PF gauche }
         role: { en: Parietal origin in the tracer study, fr: Origine pariétale dans l’étude de traçage }
         explanation:
@@ -3023,6 +3028,8 @@ circuits:
       - id: inferior-frontal-area-44
         region: hcp-mmp:left:74
         source_name: L_44_ROI
+        tract: slf3-left
+        tract_default_only: true
         name: { en: Left inferior frontal area 44, fr: Aire 44 du gyrus frontal inférieur gauche }
         role: { en: Frontal target in the tracer study, fr: Cible frontale dans l’étude de traçage }
         explanation:
@@ -3088,8 +3095,8 @@ circuits:
       en: In macaques, orbitofrontal area 11 → uncinate fasciculus around the limen of the insula → temporopolar proisocortex
       fr: Chez le macaque, aire orbitofrontale 11 → faisceau unciné contournant le seuil de l’insula → pro-isocortex temporopolaire
     scope:
-      en: The tour follows one macaque projection and leaves out the other destinations of the uncinate fasciculus and the separate temporal–frontal projections through the extreme capsule. The two human landmarks approximate the regions identified by tracing. Human fibre dissection shows the gross course of the uncinate around the limen of the insula between the orbital gyri and the temporal pole. The human diffusion tractography study treated the dorsal and ventral temporal-pole areas (TGd and TGv) together as the regional counterpart to macaque temporopolar proisocortex. Among the region pairs tested with human diffusion tractography, the greatest mean proportion of estimated uncinate streamlines linked dorsal temporal pole area TGd to the middle orbitofrontal region combining areas 11l and 13l. The precise cortical endpoints and direction of the corresponding human projection remain unresolved.
-      fr: Le parcours suit une projection décrite chez le macaque. Il laisse de côté les autres destinations du faisceau unciné et les projections temporo-frontales distinctes qui empruntent la capsule extrême. Les deux repères humains situent approximativement les régions étudiées par traçage. La dissection chez l’humain montre le trajet macroscopique du faisceau unciné autour du seuil de l’insula, entre les gyri orbitaires et le pôle temporal. L’étude de tractographie de diffusion chez l’humain a considéré les aires dorsale et ventrale du pôle temporal (TGd et TGv) comme l’équivalent régional du pro-isocortex temporopolaire du macaque. Parmi les paires de régions étudiées en tractographie de diffusion chez l’humain, la proportion moyenne de trajectoires estimées du faisceau unciné était la plus élevée entre l’aire TGd, dans la partie dorsale du pôle temporal, et la région orbitofrontale moyenne regroupant les aires 11l et 13l. Les extrémités corticales précises et le sens de la projection correspondante chez l’humain restent indéterminés.
+      en: The tour follows one macaque projection and leaves out the other destinations of the uncinate fasciculus and the separate temporal–frontal projections through the extreme capsule. The two human landmarks approximate the regions identified by tracing. Human fibre dissection shows the gross course of the uncinate around the limen of the insula between the orbital gyri and the temporal pole. The human diffusion tractography study treated the dorsal and ventral temporal-pole areas (TGd and TGv) together as the regional counterpart to macaque temporopolar proisocortex. Among the region pairs tested with human diffusion tractography, the greatest mean proportion of estimated uncinate streamlines linked dorsal temporal pole area TGd to the middle orbitofrontal region combining areas 11l and 13l. The precise cortical endpoints and direction of the corresponding human projection remain unresolved. The streamlines drawn are the whole right uncinate fasciculus, not this projection alone.
+      fr: Le parcours suit une projection décrite chez le macaque. Il laisse de côté les autres destinations du faisceau unciné et les projections temporo-frontales distinctes qui empruntent la capsule extrême. Les deux repères humains situent approximativement les régions étudiées par traçage. La dissection chez l’humain montre le trajet macroscopique du faisceau unciné autour du seuil de l’insula, entre les gyri orbitaires et le pôle temporal. L’étude de tractographie de diffusion chez l’humain a considéré les aires dorsale et ventrale du pôle temporal (TGd et TGv) comme l’équivalent régional du pro-isocortex temporopolaire du macaque. Parmi les paires de régions étudiées en tractographie de diffusion chez l’humain, la proportion moyenne de trajectoires estimées du faisceau unciné était la plus élevée entre l’aire TGd, dans la partie dorsale du pôle temporal, et la région orbitofrontale moyenne regroupant les aires 11l et 13l. Les extrémités corticales précises et le sens de la projection correspondante chez l’humain restent indéterminés. Les trajectoires affichées sont l’ensemble du faisceau unciné droit, et non cette seule projection.
     clinical:
       en: The clinical link with impaired cognitive estimation is partial and rests on lesions involving the right temporal pole. In a study of 55 patients with left spatial neglect after a first right-hemisphere stroke and 55 healthy controls, the patients made less plausible estimates of everyday quantities on the Cognitive Estimation Test (CET-A). For overall estimation performance, voxel-based lesion mapping found a cluster in the right anterior temporal lobe. A separate region-based analysis associated impaired performance with lesions overlapping the right uncinate fasciculus, right superior temporal pole, orbital part of the right inferior frontal gyrus and right half of the anterior commissure after correction for multiple comparisons. No lesion-volume adjustment was reported for that analysis. The frontal result concerns the atlas region for the orbital inferior frontal gyrus and leaves involvement of area 11l unresolved. In a separate study of adults with lesions due to stroke or tumour, the 34 patients with frontal lesions had higher adjusted CET-A error scores than the 19 patients with posterior lesions and the 39 healthy controls. The study found no significant difference in overall scores between left and right frontal lesion groups. The contribution of selective damage to the displayed branch and the functional laterality of this ability remain unresolved.
       fr: Le lien clinique avec le trouble de l’estimation cognitive est partiel et repose sur des lésions touchant le pôle temporal droit. Dans une étude comparant 55 patients présentant une négligence spatiale gauche après un premier AVC de l’hémisphère droit à 55 témoins sains, les patients ont donné des estimations moins plausibles de grandeurs quotidiennes au test d’estimation cognitive (CET-A). Pour la performance globale, la cartographie lésionnelle par voxels a révélé un amas dans le lobe temporal antérieur droit. Une analyse distincte par régions a associé les difficultés d’estimation à des lésions chevauchant le faisceau unciné droit, la partie supérieure du pôle temporal droit, la partie orbitaire du gyrus frontal inférieur droit et la moitié droite de la commissure antérieure, après correction pour comparaisons multiples. Aucun ajustement en fonction du volume des lésions n’a été rapporté pour cette analyse. Le résultat frontal concerne la région d’atlas correspondant à la partie orbitaire du gyrus frontal inférieur et laisse indéterminée l’implication de l’aire 11l. Dans une autre étude menée chez des adultes présentant une lésion due à un AVC ou à une tumeur, les 34 patients présentant une lésion frontale ont obtenu des scores d’erreur ajustés au CET-A plus élevés que ceux des 19 patients présentant une lésion postérieure et des 39 témoins sains. L’étude n’a pas relevé de différence significative entre les scores globaux des groupes présentant une lésion frontale gauche ou droite. La contribution d’une atteinte sélective de la branche illustrée et la latéralisation fonctionnelle de cette capacité restent indéterminées.
@@ -3100,6 +3107,7 @@ circuits:
       - id: orbitofrontal-area-11
         region: hcp-mmp:right:91
         source_name: R_11l_ROI
+        tract: uf-right
         name: { en: Right lateral orbitofrontal area 11l, fr: Aire orbitofrontale latérale 11l droite }
         role: { en: Landmark for the orbitofrontal origin, fr: Repère de l’origine orbitofrontale }
         explanation:
@@ -3113,6 +3121,7 @@ circuits:
       - id: temporal-pole
         region: hcp-mmp:right:131
         source_name: R_TGd_ROI
+        tract: uf-right
         name: { en: Right dorsal temporal pole area TGd, fr: Aire TGd du pôle temporal dorsal droit }
         role: { en: Landmark for the traced temporopolar target, fr: Repère de la terminaison temporopolaire tracée }
         explanation:
@@ -3612,8 +3621,8 @@ circuits:
       en: Caudal inferior parietal lobule (PG–Opt injection region) → area TPO in the upper bank of the superior temporal sulcus via the middle longitudinal fasciculus (ipsilateral projection traced in a rhesus macaque)
       fr: Partie caudale du lobule pariétal inférieur (site d’injection PG–Opt) → aire TPO de la berge supérieure du sillon temporal supérieur, par le faisceau longitudinal moyen (projection ipsilatérale étudiée par traçage chez un macaque rhésus)
     scope:
-      en: One human dissection study described fibres of the middle longitudinal fasciculus between the angular gyrus and the superior and middle temporal gyri. A second dissection study found fibres of the fasciculus above the superior temporal sulcus, at the level of the superior part of the angular gyrus. A third dissection study reported superior parietal and occipital endpoints. The exact cortical endpoints and direction of the displayed branch in humans remain unresolved. The tour shows the two cortical landmarks and leaves out the connecting white matter and the other branches.
-      fr: Une étude de dissection chez l’humain a décrit des fibres du faisceau longitudinal moyen entre le gyrus angulaire et les gyrus temporaux supérieur et moyen. Une deuxième étude de dissection a situé des fibres du faisceau au-dessus du sillon temporal supérieur, à hauteur de la partie supérieure du gyrus angulaire. Une troisième étude de dissection a décrit des terminaisons dans le lobule pariétal supérieur et le cortex occipital. Les extrémités corticales précises et le sens de la branche illustrée restent indéterminés chez l’humain. Le parcours présente les deux repères corticaux et laisse de côté la substance blanche qui les relie ainsi que les autres branches.
+      en: One human dissection study described fibres of the middle longitudinal fasciculus between the angular gyrus and the superior and middle temporal gyri. A second dissection study found fibres of the fasciculus above the superior temporal sulcus, at the level of the superior part of the angular gyrus. A third dissection study reported superior parietal and occipital endpoints. The exact cortical endpoints and direction of the displayed branch in humans remain unresolved. On CDMD, the streamlines drawn are the whole left middle longitudinal fasciculus, not this branch alone.
+      fr: Une étude de dissection chez l’humain a décrit des fibres du faisceau longitudinal moyen entre le gyrus angulaire et les gyrus temporaux supérieur et moyen. Une deuxième étude de dissection a situé des fibres du faisceau au-dessus du sillon temporal supérieur, à hauteur de la partie supérieure du gyrus angulaire. Une troisième étude de dissection a décrit des terminaisons dans le lobule pariétal supérieur et le cortex occipital. Les extrémités corticales précises et le sens de la branche illustrée restent indéterminés chez l’humain. Sur CDMD, les trajectoires affichées sont l’ensemble du faisceau longitudinal moyen gauche, et non cette seule branche.
     clinical:
       en: Dronkers and colleagues studied 64 people with chronic left-hemisphere stroke. In their voxelwise analysis, poorer sentence comprehension was associated with lesions in several left-hemisphere regions, including a region spanning the posterior superior temporal sulcus and the angular gyrus. The effect of injury confined to this branch remains unresolved.
       fr: Dronkers et ses collègues ont étudié 64 personnes en phase chronique après un AVC de l’hémisphère gauche. Dans leur analyse voxel par voxel, de moins bons résultats à une épreuve de compréhension de phrases étaient associés à des lésions de plusieurs régions de l’hémisphère gauche, dont une région qui s’étend de la partie postérieure du sillon temporal supérieur au gyrus angulaire. L’effet d’une atteinte limitée à cette branche reste indéterminé.
@@ -3624,6 +3633,8 @@ circuits:
       - id: caudal-inferior-parietal
         region: destrieux:left:25
         source_name: G_pariet_inf-Angular
+        tract: mdlf-left
+        tract_default_only: true
         name: { en: Left angular gyrus, fr: Gyrus angulaire gauche }
         role: { en: Parietal landmark for the source of the traced projection, fr: Repère pariétal de l’origine de la projection tracée }
         explanation:
@@ -3637,6 +3648,8 @@ circuits:
       - id: superior-temporal-sulcus
         region: destrieux:left:74
         source_name: S_temporal_sup
+        tract: mdlf-left
+        tract_default_only: true
         name: { en: Left superior temporal sulcus, fr: Sillon temporal supérieur gauche }
         role: { en: Temporal landmark for the receiving field, fr: Repère temporal du champ cible }
         explanation:

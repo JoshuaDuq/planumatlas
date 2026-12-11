@@ -37,8 +37,8 @@ export interface UiPorts
   openStageTool(tool: 'lesion'): void;
   /** The masthead's guided tour, with the short route offered on the opening stage. */
   startGuide(short?: boolean): void;
-  /** A phone's sheet back to peek, so the stage has its room (the guided tour's). */
-  lowerSheet(): void;
+  /** Return the phone sheet to peek so the reader can use the stage. */
+  lowerSheet(options?: { instant?: boolean }): void;
   /**
    * Shows the detail without raising a phone's sheet over the camera: a link restores a view
    * (`links.hooks.showDetail`), and a new pick on the model is named in the grip (REGION-25).

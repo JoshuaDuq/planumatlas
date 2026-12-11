@@ -102,6 +102,25 @@ test('totals count every voxel of each stored value', () => {
   );
 });
 
+test('totals list the values as the volume first stores them, whatever the stored type', () => {
+  // A value met again after others, the ends of each type's range, and runs of one and of many.
+  const stored = [7, 7, 0, 3, 7, 0, 0, 0, 1, 3, 3, 7, 2, 2, 2, 2, 1, 0, 5, 5, 4, 4, 4, 7, 6, 6, 0];
+  for (const [Stored, top] of [
+    [Uint8Array, 0xff],
+    [Uint16Array, 0xffff],
+  ] as const) {
+    const data = Stored.from([top, ...stored, top, 300 % (top + 1)]);
+    const volume = new Volume(
+      { shape: [data.length, 1, 1], order: 'F', voxel_to_surface_ras_mm: identity },
+      data,
+    );
+    // Counted one voxel at a time, as the totals' meaning has it.
+    const counted = new Map<number, number>();
+    for (const value of data) counted.set(value, (counted.get(value) ?? 0) + 1);
+    assert.deepEqual([...labelTotals(volume)], [...counted]);
+  }
+});
+
 test('classes FreeSurfer labels as cortex, white matter, fluid, deep grey or outside the brain', () => {
   const label = (name: string, kind = 'tissue', region_id: string | null = null) => ({
     name,

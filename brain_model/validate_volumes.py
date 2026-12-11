@@ -10,7 +10,13 @@ from nibabel.freesurfer.io import read_annot, read_geometry
 from scipy.spatial import cKDTree
 
 from .labels.tissue_labels import describe_source_label
-from .labels.volumes import display_window, offset_by, place_crop, validate_same_grid
+from .labels.volumes import (
+    display_window,
+    offset_by,
+    place_crop,
+    reconstruction_scan,
+    validate_same_grid,
+)
 from .sources import HEMISPHERES, read_color_table, sha256
 
 # FreeSurfer's ctx_lh_ / ctx_rh_ Destrieux blocks and the ribbon label of each
@@ -95,7 +101,9 @@ def validate_volumes(config):
     if metadata["labels"] != expected:
         raise ValueError("Volume label names or colors differ from the source LUT.")
     window = display_window(
-        nib.load(config["source_directory"] / "mri" / "orig.mgz"), image
+        nib.load(config["source_directory"] / "mri" / "orig.mgz"),
+        image,
+        reconstruction_scan(config),
     )
     if metadata["display"] != {**config["sections"], **window}:
         raise ValueError("Volume display metadata differs from build configuration.")

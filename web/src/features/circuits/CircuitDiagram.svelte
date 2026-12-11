@@ -28,6 +28,17 @@
     onopen: (index: number) => Promise<boolean>;
   } = $props();
 
+  function revealColumn(box: HTMLElement) {
+    const grid = box.parentElement!;
+    if (grid.scrollWidth <= grid.clientWidth) return;
+    const bounds = grid.getBoundingClientRect();
+    const node = box.getBoundingClientRect();
+    const inset = parseFloat(getComputedStyle(grid).paddingInlineStart);
+    if (node.left < bounds.left + inset) grid.scrollLeft += node.left - bounds.left - inset;
+    else if (node.right > bounds.right - inset)
+      grid.scrollLeft += node.right - bounds.right + inset;
+  }
+
   /**
    * A pressed box stays where it stood and keeps focus, though what is above it changes height and the
    * notes may be drawn again for the new landmark: then the box under the same id takes its place.
@@ -47,6 +58,7 @@
       }
     }
     box.focus({ preventScroll: true });
+    revealColumn(box);
   }
 
   const SIGN_MARK = { excitatory: '+', inhibitory: '−' } as const;
@@ -117,6 +129,9 @@
         data-tooltip={circuit.steps[node.index]!.name[lang]}
         aria-current={node.index === current ? 'step' : undefined}
         aria-disabled={busy ? 'true' : undefined}
+        onfocus={({ currentTarget }) => {
+          if (currentTarget.matches(':focus-visible')) revealColumn(currentTarget);
+        }}
         onclick={(event) => open(node.index, event.currentTarget)}
       >
         <span class="node-number">{node.index + 1}</span>
@@ -171,6 +186,11 @@
     }
     .grid {
       display: grid;
+      overflow-x: auto;
+      /* Keep a wide diagram and its keyboard rings inside the detail column. */
+      margin: calc(-1 * var(--space-1));
+      padding: var(--space-1);
+      scroll-padding: var(--space-1);
     }
     /* A box reads as its row in the sequence: the same ringed number, then the name. */
     .node {

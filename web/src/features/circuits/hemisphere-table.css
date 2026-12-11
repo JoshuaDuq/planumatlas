@@ -1,0 +1,55 @@
+@layer features {
+  .hemisphere-table {
+    margin-top: var(--space-4);
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  .hemisphere-table caption {
+    padding-bottom: var(--space-1);
+    font-weight: 600;
+    text-align: start;
+  }
+  .hemisphere-table th,
+  .hemisphere-table td {
+    padding: var(--space-1) var(--space-4) var(--space-1) 0;
+    text-align: start;
+  }
+  .hemisphere-table tr > :not(:first-child) {
+    text-align: end;
+  }
+  .hemisphere-table thead th {
+    color: var(--text-secondary);
+    font-size: var(--text-caption);
+    font-weight: 500;
+  }
+  .hemisphere-table tbody th {
+    font-weight: 400;
+  }
+  /* When three columns cannot fit, the row header labels the pair from above. */
+  @container hemisphere-panel (max-width: 15rem) {
+    .hemisphere-table {
+      width: 100%;
+    }
+    .hemisphere-table tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-2);
+    }
+    .hemisphere-table th,
+    .hemisphere-table td {
+      padding-inline-end: 0;
+      overflow-wrap: anywhere;
+    }
+    .hemisphere-table thead th:first-child {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+    .hemisphere-table tbody tr {
+      border-top: 1px solid var(--border-subtle);
+    }
+    .hemisphere-table tbody th {
+      grid-column: 1 / -1;
+      padding-block-end: 0;
+    }
+  }
+}

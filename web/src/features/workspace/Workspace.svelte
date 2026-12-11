@@ -68,7 +68,7 @@
     onLocate: () => void;
     /** The layout changed with the view. */
     onViewChange: (view: WorkspaceView) => void;
-    onNoticeAction: (action: NonNullable<NoticeState['action']>) => void;
+    onNoticeAction: (action: NonNullable<NoticeState['action']>) => unknown;
     onDismiss: () => void;
   };
 
@@ -124,6 +124,28 @@
   // The tab in front is where focus goes when the control that had it is gone.
   $effect(() => registerFocusTarget(FOCUS_TARGETS.activeTab, () => tabs[mode] ?? null));
 
+  $effect(() => {
+    const selected = tabs[mode];
+    const bar = selected?.parentElement;
+    if (!selected || !bar) return;
+    const observer = new ResizeObserver(() => {
+      const overflowing = bar.scrollWidth > bar.clientWidth;
+      bar.toggleAttribute('data-scrollable', overflowing);
+      if (!overflowing) return;
+      const focused = document.activeElement;
+      const target = focused?.parentElement === bar ? focused : selected;
+      const tabBox = target.getBoundingClientRect();
+      const barBox = bar.getBoundingClientRect();
+      const inset = parseFloat(getComputedStyle(bar).paddingInlineStart);
+      if (tabBox.left < barBox.left + inset) bar.scrollLeft += tabBox.left - barBox.left - inset;
+      else if (tabBox.right > barBox.right - inset)
+        bar.scrollLeft += tabBox.right - barBox.right + inset;
+    });
+    observer.observe(bar);
+    for (const tab of bar.children) observer.observe(tab);
+    return () => observer.disconnect();
+  });
+
   // ---- list and detail ---------------------------------------------------------------------
 
   /** The control that opened the detail, which Back returns to. */
@@ -131,6 +153,7 @@
   /** Where focus was when the view changed, read before the page changes under it. */
   let handoff: { active: HTMLElement | null; fromList: boolean; fromDetail: boolean } | null = null;
   let settled: WorkspaceView = 'list';
+  let regionBeforeList: string | null = null;
 
   let wasAvailable = false;
   let previousSelection: string | null = null;
@@ -174,9 +197,12 @@
       settled = now;
       if (!moved) throw new Error('The view changed without its focus handoff.');
       if (now === 'detail') {
+        if (mode === 'anatomy' && selectedId && selectedId !== regionBeforeList)
+          restoreReadingPlace({ scrollTop: 0 });
         opener = moved.fromList ? moved.active : null;
         if (moved.fromList) backButton?.focus({ preventScroll: true });
       } else {
+        regionBeforeList = mode === 'anatomy' ? selectedId : null;
         void revealListItem(moved.fromDetail);
       }
       onViewChange(now);
@@ -195,8 +221,11 @@
     const active = document.activeElement;
     // Returning to the list can restore a taller selection grip above the scrollport.
     await tick();
-    if (view === 'list' && active === document.activeElement && onScreen(target))
+    if (view === 'list' && active === document.activeElement && onScreen(target)) {
       target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      // A row taller than the panel can land halfway through its description.
+      target.querySelector('.row-name')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
   }
 
   function returnToList() {
@@ -407,6 +436,9 @@
 
 <style>
   @layer features {
+    #inspector {
+      container: detail-panel / inline-size;
+    }
     /*
      * One task panel beside the anatomy; its parts are the panel's own flex items (layout.css:13-21).
      * :where keeps this at zero specificity, so H1a's phone rule (#workspace-panel { display: contents })

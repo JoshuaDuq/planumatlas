@@ -7,7 +7,7 @@
   replaces the form (COLO-12).
 -->
 <script module lang="ts">
-  import { untrack } from 'svelte';
+  import { getContext, untrack } from 'svelte';
   import { CONTACT_ADDRESS } from '../../lib/core/methods.ts';
   import { deviceDetails } from './device-details.ts';
   import { FeedbackError, MAX_EMAIL, isEmail, sendFeedback } from './feedback.ts';
@@ -33,6 +33,11 @@
       });
     }
   }
+
+  /** Desktop and phone share the app's draft. An independently mounted form owns its own. */
+  export function getFeedbackDraft(): FeedbackDraft {
+    return getContext<FeedbackDraft | undefined>(FeedbackDraft) ?? new FeedbackDraft();
+  }
 </script>
 
 <script lang="ts">
@@ -55,9 +60,10 @@
   const messageId = `feedback-message-${uid}`;
   const deviceId = `feedback-device-${uid}`;
 
-  // Said at the field from Send until the field is edited.
+  // Said at the field from Send until the entry is corrected.
   let emailInvalid = $state(false);
   let messageEmpty = $state(false);
+  const invalidReplyAddress = (email: string) => email !== '' && !isEmail(email);
   let said = $state<HTMLElement | null>(null);
   let form = $state<HTMLFormElement>();
   let modalStatus = $state('');
@@ -92,9 +98,10 @@
     const submitted = { name: draft.name, email: draft.email, message: draft.message };
     const email = submitted.email.trim();
     const message = submitted.message.trim();
-    emailInvalid = email !== '' && !isEmail(email);
+    emailInvalid = invalidReplyAddress(email);
     messageEmpty = message === '';
     if (emailInvalid || messageEmpty) {
+      await tick();
       document.getElementById(messageEmpty ? messageId : emailId)!.focus();
       return;
     }
@@ -149,13 +156,17 @@
       required
       maxlength="10000"
       aria-invalid={messageEmpty}
-      aria-describedby={messageEmpty ? `feedback-message-error-${uid}` : undefined}
+      aria-describedby={messageEmpty
+        ? `feedback-message-error-${uid} feedback-message-note-${uid}`
+        : `feedback-message-note-${uid}`}
       bind:value={draft.message}
-      oninput={() => (messageEmpty = false)}></textarea>
+      oninput={(event) => {
+        if (event.currentTarget.value.trim()) messageEmpty = false;
+      }}></textarea>
     {#if messageEmpty}
       <p id="feedback-message-error-{uid}" class="feedback-error">{copy.feedbackMessageEmpty}</p>
     {/if}
-    <p class="feedback-note">{copy.feedbackNote}</p>
+    <p id="feedback-message-note-{uid}" class="feedback-note">{copy.feedbackNote}</p>
     <label for="feedback-name-{uid}">{copy.feedbackName}</label>
     <!-- The Worker's limits (workers/feedback). -->
     <input
@@ -176,7 +187,9 @@
         ? `feedback-email-error-${uid} feedback-email-note-${uid}`
         : `feedback-email-note-${uid}`}
       bind:value={draft.email}
-      oninput={() => (emailInvalid = false)}
+      oninput={(event) => {
+        if (emailInvalid) emailInvalid = invalidReplyAddress(event.currentTarget.value.trim());
+      }}
     />
     {#if emailInvalid}
       <p id="feedback-email-error-{uid}" class="feedback-error">{copy.feedbackEmailInvalid}</p>
@@ -253,6 +266,12 @@
     }
     .feedback textarea {
       resize: vertical;
+    }
+    @media (max-height: 480px) and (orientation: landscape) {
+      /* Keep five rows where they fit, leaving the label and validation message in view. */
+      .feedback textarea {
+        height: min(30dvh, calc(5lh + 2 * var(--space-1) + 2px));
+      }
     }
     .feedback :is(input:not([type='checkbox']), textarea):focus {
       border-color: var(--accent);

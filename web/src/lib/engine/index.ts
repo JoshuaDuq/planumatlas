@@ -1,4 +1,5 @@
 import { Box3, Group, Vector3 } from 'three';
+import type { Object3D } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { fetchAsset, sha256Hex } from '../core/assets/asset-cache.ts';
 import { AssetError } from '../core/assets/published-assets.ts';
@@ -49,6 +50,8 @@ import type { LoadProgress } from '../types/index.ts';
 
 /** How long the camera must rest before its move counts as settled and the link follows it. */
 const CAMERA_REST_MS = 250;
+/** How many of the cut's program samples are prepared before the page is given a turn. */
+const CUT_PROGRAMS_PART = 48;
 
 type Listener = (event: unknown) => void;
 
@@ -116,11 +119,26 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
   };
   /**
    * The light rig and its environment map need the manifest alone, and rendering the map holds this
-   * thread for a few hundred milliseconds. While the cortex downloads the thread is idle, and the map
-   * is rendered then. With the cortex already at hand (a repeat visit) there is no such wait, and
-   * the map is rendered as the cortex is first drawn, while the workers build what follows.
+   * thread, for a few hundred milliseconds if the programs the scene sent ahead for it have yet to
+   * link. While the cortex downloads the thread is idle, and the map is rendered then. With the
+   * cortex already at hand (a repeat visit) there is no such wait, and the map is rendered as the
+   * cortex is first drawn, while the workers build what follows.
    */
   let lit = false;
+  /**
+   * The internal anatomy's materials are made long before its geometry is indexed for cuts, and its
+   * programs take the GPU about as long to link. They are sent to it once the materials exist and
+   * the cortex's programs, which are drawn first, are on their way under the same light rig: the
+   * compile that precedes the internal anatomy's first frame then finds them linked. The meshes are
+   * not on the stage, so nothing drawn changes.
+   */
+  let internalAhead: Object3D | null = null;
+  let cortexSent = false;
+  const compileAhead = () => {
+    if (!cortexSent || !internalAhead || stopped) return;
+    void scene.compile(internalAhead);
+    internalAhead = null;
+  };
   const light = (manifest: BrainAtlas['manifest']) => {
     if (lit || stopped) return;
     const { lighting } = manifest.appearance as { lighting?: SceneAppearance['lighting'] };
@@ -144,7 +162,10 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
     scene.applyTheme();
     scene.setSize();
     light(model.manifest);
-    await scene.compile(model.group);
+    const compiled = scene.compile(model.group);
+    cortexSent = true;
+    compileAhead();
+    await compiled;
     if (stopped) return;
     scene.scene.add(model.group);
     // The brain turns on, and opens squared to, its own left–right axis rather than the scanner's.
@@ -176,6 +197,10 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
         ...(options.detail !== undefined && { detail: options.detail }),
         onProgress: report,
         onManifest: lightAtIdle,
+        onInternalMaterials: (root) => {
+          internalAhead = root;
+          compileAhead();
+        },
         onCortex: (model) => {
           // A start that fails after this frees the model with the scene.
           cleanups.push(() => model.dispose());
@@ -464,9 +489,19 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
     const prefetchCut = async () => {
       await sections.prefetch();
       if (disposed) return;
-      const samples = new Group();
-      samples.add(...atlas.cutProgramSamples(), ...sections.tissues.solids.programSamples());
-      await scene.compile(samples);
+      // Every solid brings three materials of its own, some nine hundred in all, and preparing each
+      // is a few tenths of a millisecond: sent in one go they held the page for the sum. They go in
+      // parts, with the page free to draw and to answer between two.
+      const samples = [...atlas.cutProgramSamples(), ...sections.tissues.solids.programSamples()];
+      const compiled: Promise<void>[] = [];
+      for (let at = 0; at < samples.length; at += CUT_PROGRAMS_PART) {
+        await new Promise((resolve) => setTimeout(resolve));
+        if (disposed) return;
+        const part = new Group();
+        part.add(...samples.slice(at, at + CUT_PROGRAMS_PART));
+        compiled.push(scene.compile(part));
+      }
+      await Promise.all(compiled);
     };
     const engineSections = createEngineSections(sections, prefetchCut, scene.markMotion);
     const redrawStage = () => {

@@ -52,6 +52,8 @@
     const entered = parseCoordinate(text);
     if (!entered) {
       error = 'unreadable';
+      await tick();
+      document.getElementById(fieldId)?.focus();
       return;
     }
     error = null;
@@ -92,16 +94,28 @@
     aria-invalid={error === 'unreadable'}
     aria-describedby={error ? `${errorId} ${noteId}` : noteId}
     bind:value={text}
-    oninput={() => (error = null)}
+    oninput={(event) => {
+      if (error !== 'unreadable' || parseCoordinate(event.currentTarget.value)) error = null;
+    }}
   />
+  {#if error === 'unreadable'}
+    <p id={errorId} class="error" role="alert">{copy.unreadable}</p>
+  {/if}
   {#if options.length > 1}
     <div class="stage-field">
       <label class="stage-field-label" for={spaceId}>{copy.space}</label>
-      <Select id={spaceId} {options} bind:value={space} onchange={() => (error = null)} />
+      <Select
+        id={spaceId}
+        {options}
+        bind:value={space}
+        onchange={() => {
+          if (error !== 'unreadable') error = null;
+        }}
+      />
     </div>
   {/if}
   <p id={noteId} class="hint">{copy.note}</p>
-  {#if error}
+  {#if error && error !== 'unreadable'}
     <p id={errorId} class="error" role="alert">{copy[error]}</p>
   {/if}
   <div class="place">

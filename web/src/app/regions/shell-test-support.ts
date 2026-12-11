@@ -30,13 +30,15 @@ export interface Shell {
   announcer: HTMLElement;
   /**
    * Mounts the shell; with `start`, runs the app's start on the link, as main.ts does. The reader
-   * has seen the guided tour unless `firstVisit`, so the tour starts only where a case asks for it.
+   * has seen the guided tour unless `firstVisit`, and dismissed the NextBrain tip unless
+   * `detailTip`, so each shows only where a case asks for it.
    */
   open(options?: {
     hash?: string;
     start?: boolean;
     tractAnatomy?: string;
     firstVisit?: boolean;
+    detailTip?: boolean;
   }): Promise<void>;
   close(): void;
 }
@@ -53,10 +55,12 @@ export function createShell(): Shell {
       start = true,
       tractAnatomy,
       firstVisit = false,
+      detailTip = false,
     }: Parameters<Shell['open']>[0] = {}) {
       await page.viewport(1280, 800);
       localStorage.clear();
       if (!firstVisit) localStorage.setItem('planum.guide', 'seen');
+      if (!detailTip) localStorage.setItem('planum.detail-tip', 'dismissed');
       history.replaceState(null, '', `${location.pathname}${hash}`);
       shell.target = document.body.appendChild(document.createElement('div'));
       shell.target.id = 'app';

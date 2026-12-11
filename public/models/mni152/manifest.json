@@ -3223,7 +3223,7 @@
       "id": "nextbrain",
       "label": "NextBrain histological atlas",
       "file": "nextbrain.glb",
-      "region_count": 351,
+      "region_count": 349,
       "voxel_to_surface_ras_mm": [
         [
           0.4000000059604645,
@@ -69144,48 +69144,6 @@
       ]
     },
     {
-      "id": "nextbrain:left:310",
-      "label": "substantia nigra  reticular part \u00b7 left",
-      "source_name": "substantia_nigra__reticular_part",
-      "source_published_name": "Left-substantia_nigra__reticular_part",
-      "atlas": "nextbrain",
-      "hemisphere": "left",
-      "source_label_id": 310,
-      "kind": "structure",
-      "voxel_count": 2325,
-      "voxel_size_mm": [
-        0.4000000059604645,
-        0.4000000059604645,
-        0.4000000059604645
-      ],
-      "display_maximum_displacement_mm": 0.20336949268684515,
-      "vertex_count": 2633,
-      "triangle_count": 5322,
-      "surface_area_mm2": 279.764063276368,
-      "segmentation_volume_mm3": 148.80000665187842,
-      "centroid_ras_mm": [
-        -9.60395921851999,
-        2.506497402819254,
-        -28.098238110324388
-      ],
-      "anchor_ras_mm": [
-        -9.600002229213715,
-        2.4000027775764465,
-        -28.000001549720764
-      ],
-      "territories": [
-        {
-          "territory": "posterior-choroidal-thalamoperforating",
-          "fraction": 0.9875268817204301
-        },
-        {
-          "territory": "basilar",
-          "fraction": 0.012473118279569893
-        }
-      ],
-      "territory_unassigned": 0.0
-    },
-    {
       "id": "nextbrain:left:312",
       "label": "central part of medial division of md \u00b7 left",
       "source_name": "central_part_of_medial_division_of_md",
@@ -69803,48 +69761,6 @@
         }
       ],
       "territory_unassigned": 0.0
-    },
-    {
-      "id": "nextbrain:left:352",
-      "label": "substantia nigra  compact part \u00b7 left",
-      "source_name": "substantia_nigra__compact_part",
-      "source_published_name": "Left-substantia_nigra__compact_part",
-      "atlas": "nextbrain",
-      "hemisphere": "left",
-      "source_label_id": 352,
-      "kind": "structure",
-      "voxel_count": 1894,
-      "voxel_size_mm": [
-        0.4000000059604645,
-        0.4000000059604645,
-        0.4000000059604645
-      ],
-      "display_maximum_displacement_mm": 0.2098623340849591,
-      "vertex_count": 2045,
-      "triangle_count": 4090,
-      "surface_area_mm2": 213.2554237520339,
-      "segmentation_volume_mm3": 121.21600541877751,
-      "centroid_ras_mm": [
-        -7.459981078000733,
-        2.1005307562185065,
-        -29.603803051971962
-      ],
-      "anchor_ras_mm": [
-        -7.600002199411392,
-        2.000002771615982,
-        -29.600001573562622
-      ],
-      "territories": [
-        {
-          "territory": "posterior-choroidal-thalamoperforating",
-          "fraction": 0.9577613516367476
-        },
-        {
-          "territory": "basilar",
-          "fraction": 0.030623020063357972
-        }
-      ],
-      "territory_unassigned": 0.011615628299894404
     },
     {
       "id": "nextbrain:left:354",
@@ -72330,6 +72246,52 @@
         18.80000302195549,
         -36.000001668930054
       ]
+    },
+    {
+      "id": "nextbrain:left:9001",
+      "label": "substantia nigra \u00b7 left",
+      "source_name": "substantia_nigra",
+      "source_published_name": "Left-substantia_nigra",
+      "atlas": "nextbrain",
+      "hemisphere": "left",
+      "source_label_id": 9001,
+      "kind": "structure",
+      "notes": {
+        "en": "Draws NextBrain\u2019s pars compacta (352) and pars reticulata (310) as one structure, label 9001. NextBrain\u2019s simplified atlas places its pars compacta about 2 mm too ventral, on the pars reticulata.",
+        "fr": "Repr\u00e9sente la pars compacta (352) et la pars reticulata (310) de NextBrain comme une seule structure, l\u2019\u00e9tiquette 9001. L\u2019atlas simplifi\u00e9 de NextBrain place sa pars compacta environ 2 mm trop en position ventrale, sur la pars reticulata."
+      },
+      "voxel_count": 4219,
+      "voxel_size_mm": [
+        0.4000000059604645,
+        0.4000000059604645,
+        0.4000000059604645
+      ],
+      "display_maximum_displacement_mm": 0.20337309183549182,
+      "vertex_count": 3085,
+      "triangle_count": 6170,
+      "surface_area_mm2": 323.93893709282105,
+      "segmentation_volume_mm3": 270.01601207065596,
+      "centroid_ras_mm": [
+        -8.641481238395915,
+        2.32425022845049,
+        -28.774118650613676
+      ],
+      "anchor_ras_mm": [
+        -8.800002217292786,
+        2.4000027775764465,
+        -28.800001561641693
+      ],
+      "territories": [
+        {
+          "territory": "posterior-choroidal-thalamoperforating",
+          "fraction": 0.9741644939559138
+        },
+        {
+          "territory": "basilar",
+          "fraction": 0.020621000237022992
+        }
+      ],
+      "territory_unassigned": 0.0052145058070632855
     },
     {
       "id": "nextbrain:right:10048",
@@ -74856,48 +74818,6 @@
       ]
     },
     {
-      "id": "nextbrain:right:10310",
-      "label": "substantia nigra  reticular part \u00b7 right",
-      "source_name": "substantia_nigra__reticular_part",
-      "source_published_name": "Right-substantia_nigra__reticular_part",
-      "atlas": "nextbrain",
-      "hemisphere": "right",
-      "source_label_id": 10310,
-      "kind": "structure",
-      "voxel_count": 2532,
-      "voxel_size_mm": [
-        0.4000000059604645,
-        0.4000000059604645,
-        0.4000000059604645
-      ],
-      "display_maximum_displacement_mm": 0.2007814263450101,
-      "vertex_count": 2890,
-      "triangle_count": 5804,
-      "surface_area_mm2": 301.56923861587285,
-      "segmentation_volume_mm3": 162.04800724411018,
-      "centroid_ras_mm": [
-        8.799998044967651,
-        2.1740944013823453,
-        -27.999527616064412
-      ],
-      "anchor_ras_mm": [
-        8.799998044967651,
-        2.000002771615982,
-        -28.000001549720764
-      ],
-      "territories": [
-        {
-          "territory": "posterior-choroidal-thalamoperforating",
-          "fraction": 0.9395734597156398
-        },
-        {
-          "territory": "basilar",
-          "fraction": 0.06042654028436019
-        }
-      ],
-      "territory_unassigned": 0.0
-    },
-    {
       "id": "nextbrain:right:10312",
       "label": "central part of medial division of md \u00b7 right",
       "source_name": "central_part_of_medial_division_of_md",
@@ -75539,48 +75459,6 @@
         {
           "territory": "posterior-choroidal-thalamoperforating",
           "fraction": 1.0
-        }
-      ],
-      "territory_unassigned": 0.0
-    },
-    {
-      "id": "nextbrain:right:10352",
-      "label": "substantia nigra  compact part \u00b7 right",
-      "source_name": "substantia_nigra__compact_part",
-      "source_published_name": "Right-substantia_nigra__compact_part",
-      "atlas": "nextbrain",
-      "hemisphere": "right",
-      "source_label_id": 10352,
-      "kind": "structure",
-      "voxel_count": 2091,
-      "voxel_size_mm": [
-        0.4000000059604645,
-        0.4000000059604645,
-        0.4000000059604645
-      ],
-      "display_maximum_displacement_mm": 0.20526853348586913,
-      "vertex_count": 2251,
-      "triangle_count": 4510,
-      "surface_area_mm2": 232.44691588096768,
-      "segmentation_volume_mm3": 133.82400598239903,
-      "centroid_ras_mm": [
-        6.737444212224596,
-        1.5795340900755226,
-        -29.49804078772956
-      ],
-      "anchor_ras_mm": [
-        6.799998015165329,
-        1.6000027656555176,
-        -29.600001573562622
-      ],
-      "territories": [
-        {
-          "territory": "posterior-choroidal-thalamoperforating",
-          "fraction": 0.8512673362027738
-        },
-        {
-          "territory": "basilar",
-          "fraction": 0.14873266379722622
         }
       ],
       "territory_unassigned": 0.0
@@ -78117,6 +77995,52 @@
       ]
     },
     {
+      "id": "nextbrain:right:19001",
+      "label": "substantia nigra \u00b7 right",
+      "source_name": "substantia_nigra",
+      "source_published_name": "Right-substantia_nigra",
+      "atlas": "nextbrain",
+      "hemisphere": "right",
+      "source_label_id": 19001,
+      "kind": "structure",
+      "notes": {
+        "en": "Draws NextBrain\u2019s pars compacta (352) and pars reticulata (310) as one structure, label 9001. NextBrain\u2019s simplified atlas places its pars compacta about 2 mm too ventral, on the pars reticulata.",
+        "fr": "Repr\u00e9sente la pars compacta (352) et la pars reticulata (310) de NextBrain comme une seule structure, l\u2019\u00e9tiquette 9001. L\u2019atlas simplifi\u00e9 de NextBrain place sa pars compacta environ 2 mm trop en position ventrale, sur la pars reticulata."
+      },
+      "voxel_count": 4623,
+      "voxel_size_mm": [
+        0.4000000059604645,
+        0.4000000059604645,
+        0.4000000059604645
+      ],
+      "display_maximum_displacement_mm": 0.19385884496781325,
+      "vertex_count": 3299,
+      "triangle_count": 6594,
+      "surface_area_mm2": 343.1510198663077,
+      "segmentation_volume_mm3": 295.87201322650924,
+      "centroid_ras_mm": [
+        7.867097317244154,
+        1.9051725733610245,
+        -28.677310666454165
+      ],
+      "anchor_ras_mm": [
+        7.999998033046722,
+        2.000002771615982,
+        -28.800001561641693
+      ],
+      "territories": [
+        {
+          "territory": "posterior-choroidal-thalamoperforating",
+          "fraction": 0.8996322734155311
+        },
+        {
+          "territory": "basilar",
+          "fraction": 0.10036772658446896
+        }
+      ],
+      "territory_unassigned": 0.0
+    },
+    {
       "id": "learning:left:caudate",
       "atlas": "learning",
       "kind": "structure",
@@ -79092,12 +79016,10 @@
       "source_label_id": null,
       "source_atlas": "nextbrain",
       "source_label_ids": [
-        310,
-        352
+        9001
       ],
       "constituent_regions": [
-        "nextbrain:left:310",
-        "nextbrain:left:352"
+        "nextbrain:left:9001"
       ],
       "display_names": {
         "en": "Substantia nigra",
@@ -79108,8 +79030,8 @@
         "fr": "Ganglions de la base"
       },
       "notes": {
-        "en": "Combines the pars compacta and pars reticulata. Their separate labels are available among the constituents in NextBrain.",
-        "fr": "R\u00e9unit la pars compacta et la pars reticulata. Leurs \u00e9tiquettes distinctes figurent parmi les constituants dans NextBrain."
+        "en": "Shows the pars compacta and pars reticulata as one structure. NextBrain\u2019s simplified atlas places its pars compacta about 2 mm too ventral, on the pars reticulata.",
+        "fr": "Repr\u00e9sente la pars compacta et la pars reticulata comme une seule structure. L\u2019atlas simplifi\u00e9 de NextBrain place sa pars compacta environ 2 mm trop en position ventrale, sur la pars reticulata."
       },
       "display_color": [
         83,
@@ -79159,12 +79081,10 @@
       "source_label_id": null,
       "source_atlas": "nextbrain",
       "source_label_ids": [
-        10310,
-        10352
+        19001
       ],
       "constituent_regions": [
-        "nextbrain:right:10310",
-        "nextbrain:right:10352"
+        "nextbrain:right:19001"
       ],
       "display_names": {
         "en": "Substantia nigra",
@@ -79175,8 +79095,8 @@
         "fr": "Ganglions de la base"
       },
       "notes": {
-        "en": "Combines the pars compacta and pars reticulata. Their separate labels are available among the constituents in NextBrain.",
-        "fr": "R\u00e9unit la pars compacta et la pars reticulata. Leurs \u00e9tiquettes distinctes figurent parmi les constituants dans NextBrain."
+        "en": "Shows the pars compacta and pars reticulata as one structure. NextBrain\u2019s simplified atlas places its pars compacta about 2 mm too ventral, on the pars reticulata.",
+        "fr": "Repr\u00e9sente la pars compacta et la pars reticulata comme une seule structure. L\u2019atlas simplifi\u00e9 de NextBrain place sa pars compacta environ 2 mm trop en position ventrale, sur la pars reticulata."
       },
       "display_color": [
         83,
@@ -102394,6 +102314,19 @@
           "posteriors": "written by scripts/freesurfer/run_patched.py from segment_fireants.py's label loop, beside a label update it leaves unchanged",
           "near_tie_voxels": 1341206
         },
+        "supersynth_qc": {
+          "method": "SuperSynth/qc.csv: Dice of each tissue class of SuperSynth's segmentation, predicted from the label map alone by SynthSeg 2.0's QC regressor (Billot et al. 2023, https://doi.org/10.1073/pnas.2216399120), whose weights SuperSynth ships unchanged",
+          "predicted_dice": {
+            "general white matter": 0.86836535,
+            "general grey matter": 0.77008426,
+            "general csf": 0.8096211,
+            "cerebellum": 0.8628902,
+            "brainstem": 0.8634553,
+            "thalamus": 0.86587703,
+            "putamen+pallidum": 0.9284324,
+            "hippocampus+amygdala": 0.88485706
+          }
+        },
         "nextbrain_cpu_threads": [
           16
         ],
@@ -102458,6 +102391,19 @@
           "posteriors": "written by scripts/freesurfer/run_patched.py from segment_fireants.py's label loop, beside a label update it leaves unchanged",
           "near_tie_voxels": 1341206
         },
+        "supersynth_qc": {
+          "method": "SuperSynth/qc.csv: Dice of each tissue class of SuperSynth's segmentation, predicted from the label map alone by SynthSeg 2.0's QC regressor (Billot et al. 2023, https://doi.org/10.1073/pnas.2216399120), whose weights SuperSynth ships unchanged",
+          "predicted_dice": {
+            "general white matter": 0.86836535,
+            "general grey matter": 0.77008426,
+            "general csf": 0.8096211,
+            "cerebellum": 0.8628902,
+            "brainstem": 0.8634553,
+            "thalamus": 0.86587703,
+            "putamen+pallidum": 0.9284324,
+            "hippocampus+amygdala": 0.88485706
+          }
+        },
         "nextbrain_cpu_threads": [
           16
         ],
@@ -102521,6 +102467,19 @@
           "rule": "the runner-up label wherever NextBrain's winning posterior led it by less than the margin; 0 elsewhere and where the runner-up is background",
           "posteriors": "written by scripts/freesurfer/run_patched.py from segment_fireants.py's label loop, beside a label update it leaves unchanged",
           "near_tie_voxels": 1341206
+        },
+        "supersynth_qc": {
+          "method": "SuperSynth/qc.csv: Dice of each tissue class of SuperSynth's segmentation, predicted from the label map alone by SynthSeg 2.0's QC regressor (Billot et al. 2023, https://doi.org/10.1073/pnas.2216399120), whose weights SuperSynth ships unchanged",
+          "predicted_dice": {
+            "general white matter": 0.86836535,
+            "general grey matter": 0.77008426,
+            "general csf": 0.8096211,
+            "cerebellum": 0.8628902,
+            "brainstem": 0.8634553,
+            "thalamus": 0.86587703,
+            "putamen+pallidum": 0.9284324,
+            "hippocampus+amygdala": 0.88485706
+          }
         },
         "nextbrain_cpu_threads": [
           16

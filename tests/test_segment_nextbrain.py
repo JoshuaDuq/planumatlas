@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import os
 import subprocess
 from pathlib import Path
@@ -166,7 +167,35 @@ def test_a_near_tie_names_the_runner_up_of_the_hemisphere_its_label_came_from(tm
     assert record["near_tie_voxels"] == 2 * 5 * 21 * 21
 
 
-FREESURFER = Path(os.environ.get("FREESURFER_HOME", "/Applications/freesurfer/8.2.0"))
+@pytest.mark.parametrize("anatomy", ["cdmd", "mni152"])
+def test_the_recorded_supersynth_qc_is_the_file_supersynth_wrote(anatomy):
+    work = segment.CACHE / f"nextbrain-seg-{anatomy}"
+    if not (work / "SuperSynth/qc.csv").exists():
+        pytest.skip(f"{work} is not on this machine")
+    recorded = [
+        source["supersynth_qc"]
+        for source in json.loads((ROOT / "data/sources.json").read_text())["sources"]
+        if source.get("anatomy") == anatomy
+        and source.get("procedure", "").startswith("scripts/segment_nextbrain.py:")
+    ]
+    assert len(recorded) == 3
+    assert all(record == segment.supersynth_qc(work) for record in recorded)
+
+
+@pytest.mark.parametrize("text", [
+    "white,grey\n0.8,0.7\n0.8,0.7\n",
+    "white,grey\n0.8\n",
+    "white,white\n0.8,0.7\n",
+    "white,grey\n0.8,1.2\n",
+])
+def test_a_qc_file_that_is_not_one_score_per_class_is_refused(tmp_path, text):
+    (tmp_path / "SuperSynth").mkdir()
+    (tmp_path / "SuperSynth/qc.csv").write_text(text)
+    with pytest.raises(ValueError, match="qc.csv"):
+        segment.supersynth_qc(tmp_path)
+
+
+FREESURFER =Path(os.environ.get("FREESURFER_HOME", "/Applications/freesurfer/8.2.0"))
 
 
 @pytest.mark.skipif(not (FREESURFER / "bin/fspython").exists(), reason="needs FreeSurfer 8.2")

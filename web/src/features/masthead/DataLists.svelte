@@ -392,7 +392,7 @@
   after?: Snippet,
 )}
   <div class="data-field" data-field={name}>
-    <p class="data-label" id={captionId(name)}>{caption}</p>
+    <h2 class="data-label" id={captionId(name)}>{caption}</h2>
     <div
       role="toolbar"
       aria-orientation="vertical"
@@ -408,7 +408,7 @@
           aria-labelledby={groupId}
         >
           {#if group.label}
-            <p id={groupId} class="data-group-label">{group.label}</p>
+            <h3 id={groupId} class="data-group-label">{group.label}</h3>
           {/if}
           {#each group.options as option (option.value)}
             {#if name === 'atlas'}
@@ -565,6 +565,7 @@
   @layer features {
     /* One list under another, in the order they are read; two columns where there is width (below). */
     .data-field {
+      grid-column: 1 / -1;
       min-width: 0;
       padding: var(--space-3) var(--space-2);
     }
@@ -572,7 +573,7 @@
       border-top: 1px solid var(--border-subtle);
     }
     /* Atlas and Colour start together. Subject and Internal anatomy stack under Atlas. */
-    @media (min-width: 801px), (max-height: 480px) and (orientation: landscape) {
+    @container data-columns (min-width: 20rem) {
       .data-field {
         padding-block: var(--space-2);
       }
@@ -598,10 +599,10 @@
     .data-label {
       margin: 0 0 var(--space-1);
       padding: 0 var(--space-2);
-      font-size: var(--text-caption);
-      font-weight: 500;
-      line-height: var(--lh-caption);
-      color: var(--text-secondary);
+      font-size: var(--text-ui);
+      font-weight: 600;
+      line-height: var(--lh-ui);
+      color: var(--text-primary);
     }
     .data-options {
       display: flex;
@@ -830,6 +831,19 @@
       .data-option-row .data-option-aside,
       .data-option-row .data-option-note {
         grid-column: 2;
+      }
+      .data-field[data-field='atlas'] .data-options {
+        container: atlas-options / inline-size;
+      }
+      /* In a narrow column, start the description below the touch target and use its full line. */
+      @container atlas-options (max-width: 16rem) {
+        .data-option-row > .data-option {
+          grid-template-rows: minmax(calc(44px - var(--space-1)), auto);
+        }
+        .data-option-row .data-option-aside,
+        .data-option-row .data-option-note {
+          grid-column: 2 / -1;
+        }
       }
     }
   }

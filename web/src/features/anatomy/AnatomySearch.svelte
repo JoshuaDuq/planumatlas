@@ -265,5 +265,11 @@
     .anatomy-search > :global(.search) {
       display: contents;
     }
+    .anatomy-search :global(.empty:has(+ .empty)) {
+      padding-bottom: 0;
+    }
+    .anatomy-search :global(.empty + .empty) {
+      padding-top: var(--space-4);
+    }
   }
 </style>

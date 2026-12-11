@@ -29,11 +29,16 @@
   } = $props();
 
   let open = $state(false);
+  let root: HTMLDivElement;
   let area = $state.raw<typeof infoArea | null>(null);
   // The wording comes when the reader first opens it: none of it is needed before (BUILD-15).
   $effect(() => {
     if (open && !area)
       void import('../../lib/core/i18n/areas/info.ts').then((loaded) => (area = loaded));
+  });
+  $effect(() => {
+    if (open && area && root.querySelector('summary') === document.activeElement)
+      root.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   });
   const copy = $derived(area && (lang === 'fr' ? area.fr : area.en));
   const entry = $derived(
@@ -44,7 +49,7 @@
   );
 </script>
 
-<div class="about-data" data-host={host} data-about={place}>
+<div class="about-data" data-host={host} data-about={place} bind:this={root}>
   <Disclosure summary={t(lang, 'link').aboutData} variant="section" bind:open>
     {#if copy && entry}
       <dl class="about-parts">

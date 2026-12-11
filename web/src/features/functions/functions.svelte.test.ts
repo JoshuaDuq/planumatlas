@@ -265,9 +265,17 @@ describe('search', () => {
     expect(headings.some((h) => h.startsWith('Neurosynth terms'))).toBe(true);
   });
 
-  test('typing never moves focus', async () => {
-    mount();
+  test('a new query starts at the first match and clearing it restores the browse position', async () => {
+    await mount();
+    const scroller = document.querySelector<HTMLElement>('.browser')!;
+    Object.assign(scroller.style, { height: '150px', overflowY: 'auto' });
+    scroller.scrollTop = 200;
+    expect(scroller.scrollTop).toBe(200);
     await search('lang');
+    expect(scroller.scrollTop).toBe(0);
+    expect(document.activeElement).toBe(fieldElement());
+    await userEvent.keyboard('{Escape}');
+    expect(scroller.scrollTop).toBe(200);
     expect(document.activeElement).toBe(fieldElement());
   });
 
@@ -1030,6 +1038,10 @@ describe('compare', () => {
 
     await userEvent.click(first);
     expect(first.getAttribute('aria-checked')).toBe('true');
+    expect(document.querySelector('.compare-picked')!.textContent).toContain('Working memory');
+    expect(document.querySelector('.compare-hint')!.textContent).toBe(
+      'Choose one more function or term',
+    );
     expect(world.session.state.selectedFunction).toBeNull();
     await userEvent.click(second);
     expect(world.explorer.picked).toEqual(pair);
@@ -1037,13 +1049,16 @@ describe('compare', () => {
     expect(document.querySelector('.compare-picked')!.firstChild!.textContent!.trim()).toBe(
       'Working memory · Attention',
     );
-    expect(document.querySelector('.compare-limit')!.textContent).toBe(
+    expect(document.querySelector('.compare-hint')!.textContent).toBe(
       'Compare takes two. Uncheck one to swap it.',
     );
     await expectAxeCleanOnce('dark', 390);
     // A full pair takes no third; unticking frees a place.
     const third = rowOf(few().id);
     expect(third.getAttribute('aria-disabled')).toBe('true');
+    expect(third.tabIndex).toBe(-1);
+    expect(first.tabIndex).toBe(0);
+    expect(second.tabIndex).toBe(0);
     // Playwright refuses to click a control marked disabled, so the press is dispatched directly.
     third.click();
     flushSync();
@@ -1051,6 +1066,7 @@ describe('compare', () => {
     await userEvent.click(first);
     expect(world.explorer.picked).toEqual([pair[1]]);
     expect(third.getAttribute('aria-disabled')).toBeNull();
+    expect(third.tabIndex).toBe(0);
 
     await userEvent.click(compareToggle());
     expect(world.explorer.picked).toEqual([]);
