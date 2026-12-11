@@ -2,8 +2,9 @@
 // scan and its labels on the conformed grid, and where the cortex has surfaces (TopoFit's, or a
 // subject folder's own) the white and pial surfaces, sphere.reg once registered, the thickness, the
 // sulcal depth, each atlas as an annotation and the cortex as a label, with FreeSurfer's files the
-// measures were read from, the Statistics sheet's measurements and provenance.json, in one ZIP
-// archive. Made from the anatomy's own files when asked for.
+// measures were read from and provenance.json, in one ZIP archive; a subject folder's adds the
+// Statistics sheet's measurements, which of a T1 are estimates shown on screen alone. Made from the
+// anatomy's own files when asked for.
 import type { Region } from '../../types/index.ts';
 import {
   annotationName,
@@ -43,7 +44,7 @@ export const EXPORT_LABELS = 'mri/aparc+aseg.mindsnap.nii.gz';
 const SUBJECT_LABELS = 'mri/aparc+aseg.mgz';
 /** The scan on the conformed grid, as the anatomy shows it; a subject's own orig.mgz. */
 export const EXPORT_T1 = 'mri/orig.mgz';
-/** The Statistics sheet's measurements in the archive. */
+/** The Statistics sheet's measurements in a subject folder's archive. */
 export const EXPORT_STATISTICS = 'stats/planum-statistics.csv';
 export const EXPORT_README = 'README.txt';
 const HEMI = { left: 'lh', right: 'rh' } as const;
@@ -439,11 +440,14 @@ function readme(
             '  the scan as given: the Statistics sheet gives each Desikan-Killiany region’s mean and SD.',
           ]),
     );
+  if (subject)
+    lines.push(
+      '',
+      EXPORT_STATISTICS,
+      '  The measurements of the Statistics sheet, one per row, with the name and the code each',
+      "  region has in its atlas's own files.",
+    );
   lines.push(
-    '',
-    EXPORT_STATISTICS,
-    '  The measurements of the Statistics sheet, one per row, with the name and the code each',
-    "  region has in its atlas's own files.",
     '',
     ...(subject
       ? [
@@ -456,11 +460,11 @@ function readme(
           'wrote one.',
         ]
       : [
-          'What names something: the source file, here, in provenance.json and in each row of the CSV;',
-          'and the browser and its GPU adapter, in provenance.json.',
+          'What names something: the source file, here and in provenance.json; and the browser and its',
+          'GPU adapter, in provenance.json.',
         ]),
     '',
-    `${subject ? 'Read' : 'Measured'} in a browser by a research method. Not for diagnosis, treatment or any clinical decision.`,
+    `${subject ? 'Read' : 'Estimated'} in a browser by a research method. Not for diagnosis, treatment or any clinical decision.`,
     'https://planumatlas.com/docs/features/your-scan.html',
     '',
   );
@@ -597,10 +601,15 @@ export async function scanExport(
         ]
       : []),
     ...carried,
-    {
-      name: EXPORT_STATISTICS,
-      bytes: new TextEncoder().encode(statisticsCsv(regions, statistics)),
-    },
+    // A T1's figures are estimates, and its archive holds no table of them.
+    ...(subject
+      ? [
+          {
+            name: EXPORT_STATISTICS,
+            bytes: new TextEncoder().encode(statisticsCsv(regions, statistics)),
+          },
+        ]
+      : []),
   ];
   return {
     name: `${folder}.zip`,

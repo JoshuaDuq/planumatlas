@@ -20,7 +20,7 @@ import { FSAVERAGE_ATLASES, type AtlasLabels } from './fsaverage/read.ts';
 import { annotationName } from './annotation.ts';
 import { stubOcclusionWorkers } from './occlusion-test-support.ts';
 import { annotationNames } from './annotation-test-support.ts';
-import { EXPORT_LABELS, EXPORT_STATISTICS, EXPORT_T1, scanExport } from './export.ts';
+import { EXPORT_LABELS, EXPORT_T1, scanExport } from './export.ts';
 import { mghToNifti } from './mgh.ts';
 import {
   PROVENANCE_FILE,
@@ -62,12 +62,7 @@ import { carryVolume } from '../user-map/carry.ts';
 import { nativeInverse } from '../user-map/inverse-field.ts';
 import { readNifti } from '../user-map/nifti.ts';
 import { readSurface } from './register/surface-file.ts';
-import {
-  STATISTICS_FILE,
-  statisticsCsv,
-  VERTEX_SULC_FILE,
-  type ScanStatistics,
-} from './statistics.ts';
+import { STATISTICS_FILE, VERTEX_SULC_FILE, type ScanStatistics } from './statistics.ts';
 import { readZip } from './zip-test-support.ts';
 import type { Hemisphere } from './topofit/preprocess.ts';
 import type { TopoFitSurfaces } from './topofit/surfaces.ts';
@@ -384,28 +379,19 @@ describe('the export of a scan without fitted surfaces', () => {
   it('holds the scan and its labels on the whole conformed grid, placed on the scan, and no surface', async () => {
     const { bytes } = await scanExport(files, new Date(2026, 11, 8));
     const entries = readZip(bytes);
+    // A T1's figures are estimates: its archive holds what reopening needs, and no table of them.
     expect(entries.map(({ name }) => name)).toEqual(
-      ['README.txt', PROVENANCE_FILE, EXPORT_T1, EXPORT_LABELS, EXPORT_STATISTICS].map(
+      ['README.txt', PROVENANCE_FILE, EXPORT_T1, EXPORT_LABELS].map(
         (name) => `sub-01_T1w-planum/${name}`,
       ),
     );
-    const [readmeFile, provenanceFile, origFile, labelsFile, csvFile] = entries.map(
+    const [readmeFile, provenanceFile, origFile, labelsFile] = entries.map(
       ({ bytes }) => bytes,
     ) as Uint8Array[];
-    // The sheet's CSV, as Statistics downloads it.
-    const csv = new TextDecoder().decode(csvFile);
-    expect(csv).toBe(
-      statisticsCsv(json<{ regions: Region[] }>('manifest.json').regions, {
-        ...STATISTICS,
-        quality: QUALITY,
-      }),
-    );
-    expect(csv).toMatch(
-      /^sub-01_T1w\.nii\.gz,volume,aseg,left,Left Thalamus Proper,Left-Thalamus-Proper,10,\d+,mm3$/m,
-    );
     const readme = new TextDecoder().decode(readmeFile);
     expect(readme).toContain('Exported: 2026-12-08');
-    expect(readme).toContain(`${EXPORT_STATISTICS}\n  The measurements of the Statistics sheet`);
+    expect(readme).not.toContain('CSV');
+    expect(readme).toContain('Estimated in a browser by a research method.');
     expect(readme).toContain('Planum opens it again from Open your scan');
     expect(readme).not.toContain('surf/');
     const { codes, t1 } = syntheticScan();
@@ -633,14 +619,8 @@ describe('a scan with fitted surfaces', () => {
           'aparc',
         ].flatMap((annotation) => both(`${annotation}.annot`).map((f) => `label/${f}`)),
         ...both('cortex.label').map((f) => `label/${f}`),
-        EXPORT_STATISTICS,
       ].map((file) => folder + file),
     );
-    // Each atlas's regions with their pial area, as the sheet lists them.
-    const csv = new TextDecoder().decode(entries.get(folder + EXPORT_STATISTICS));
-    for (const atlas of ['desikan', 'destrieux', 'hcp-mmp', 'julich', 'schaefer']) {
-      expect(csv, atlas).toContain(`sub-01_T1w.nii.gz,pial surface area,${atlas},left,`);
-    }
     for (const hemi of ['lh', 'rh'] as const) {
       for (const [file, surface] of [
         ['white', 'white'],
