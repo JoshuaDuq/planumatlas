@@ -647,7 +647,7 @@ describe('DataBar lists', () => {
     await settle();
     const node = bar().querySelector<HTMLElement>('.data-summary')!;
     const arranged = node.dataset.short;
-    expect(arranged).toBe('colour');
+    expect(arranged).toBe('detail colour');
     el(summary()).click();
     await expect.poll(() => el(summary()).getAttribute('aria-expanded')).toBe('true');
     scan.state = working({ stage: 'reading', fraction: null }, 0);
@@ -1402,7 +1402,7 @@ describe('DataBar summary and popover', () => {
     expect(node().innerText.trim()).toMatch(/^Your scan · 60\s?%$/);
     expect(node().scrollWidth).toBeLessThanOrEqual(node().clientWidth);
     await page.viewport(...WIDE);
-    await expect.poll(visible).toEqual(['subject', 'atlas', 'colour']);
+    await expect.poll(visible).toEqual(['subject', 'atlas', 'colour', 'detail']);
     expect(whole()).toBe(true);
     await page.viewport(...PHONE);
     await expect.poll(visible).toEqual(['subject']);
