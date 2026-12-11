@@ -1,7 +1,8 @@
 <!--
-  Several scans measured into one table, in the scan dialog: the queue's figure, each scan with its
-  state (the step running, how its cortex was made, or why it was not measured), Cancel while it runs,
-  then the table to download and each measured scan to open as the subject. A chunk of its own.
+  Several subject folders measured into one table, in the scan dialog: the queue's figure, each
+  folder with its state (the step running, how its cortex was made, or why it was not measured),
+  Cancel while it runs, then the table to download and each measured folder to open as the subject. A
+  chunk of its own.
 -->
 <script lang="ts">
   import * as batchWords from '../../lib/core/i18n/areas/scanBatch.ts';

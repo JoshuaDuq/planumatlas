@@ -11,8 +11,9 @@
  * processing the scan stopped, or the page could not fetch the code that runs a scan
  * (state/scan-run.ts), or a scan kept in this browser (state/kept-scan.ts) cannot be opened, kept
  * under an earlier format or with files the browser has lost, or the browser refused to keep one:
- * its storage for the site full, or another refusal. Or a BIDS dataset (batch.ts) without a
- * T1-weighted scan, or an archive given beside other files or subjects: it is opened alone.
+ * its storage for the site full, or another refusal. Or volumes given as a batch (batch.ts), which
+ * measures subject folders alone, or an archive given beside other files or subjects: it is opened
+ * alone.
  */
 export type ScanFailure =
   | 'device'
@@ -43,7 +44,7 @@ export type ScanFailure =
   | 'keptFiles'
   | 'keepFull'
   | 'keepFailed'
-  | 'bids'
+  | 'batchVolumes'
   | 'archiveAlone';
 
 /**

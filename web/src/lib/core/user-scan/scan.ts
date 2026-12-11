@@ -313,15 +313,14 @@ export function lobuleWorker(): LobuleWorker {
 /**
  * Every file of the reader's anatomy: their scan resampled onto the labels' grid, meshed and described.
  * Where this browser has WebGPU its cortex is fitted by TopoFit, and where the registration tools are
- * served and the scan opens (`cerebnet` is given) it carries fsaverage's atlases. Both are
- * FreeSurfer's and run only under the reader's `licence`. A fit that fails on this device is reported
+ * served it carries fsaverage's atlases. Both are FreeSurfer's and run only under the reader's
+ * `licence`. A fit that fails on this device is reported
  * (`onFitFailed`, the statistics' `cortex`) and the cortex is meshed from the labels, as it is without
  * WebGPU or without a licence.
- * A scan that opens where this browser has WebGPU is built more than once: `onOpen` takes its first
- * files, then `onLobules` them with the lobules `cerebnet` labels or why there are none, and the files
- * returned carry fsaverage's atlases. Null where it is not registered, or the registration failed on this
- * device: the files given before stand. A scan that does not open, a batch's (batch.ts), is built
- * once and returned, without the registration or the lobules.
+ * Where this browser has WebGPU (`cerebnet` is given) a scan is built more than once: `onOpen` takes
+ * its first files, then `onLobules` them with the lobules `cerebnet` labels or why there are none, and
+ * the files returned carry fsaverage's atlases. Null where it is not registered, or the registration
+ * failed on this device: the files given before stand. Without WebGPU it is built once and returned.
  */
 export async function buildScanFiles(
   file: string,

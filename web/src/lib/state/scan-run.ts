@@ -15,13 +15,7 @@ import type { ScanListener } from '../core/user-scan/open.ts';
 import { scanShare, scanStages, SUBJECT_STAGES } from '../core/user-scan/progress.ts';
 import { ScanError, type RegistrationFailure } from '../core/user-scan/scan-error.ts';
 import { serveScan } from './kept-scan.ts';
-import type {
-  BuildScan,
-  BuildSubject,
-  ScanFollower,
-  ScanWork,
-  UserScanState,
-} from './user-scan.svelte.ts';
+import type { BuildSubject, ScanFollower, ScanWork, UserScanState } from './user-scan.svelte.ts';
 
 /** What a run reads and sets of its store. */
 export interface ScanHost {
@@ -239,15 +233,12 @@ export async function run(
 }
 
 /**
- * Measures `scans` one at a time into one table (batch.ts), each through `build` or `buildSubject`
- * without the registration, under `licence`. Nothing is opened; the masthead follows the queue's
- * figure.
+ * Measures the subject folders `scans` one at a time into one table (batch.ts), each through
+ * `buildSubject`. Nothing is opened; the masthead follows the queue's figure.
  */
 export async function runBatch(
   host: ScanHost,
   scans: readonly BatchScan[],
-  licence: string | null,
-  build: BuildScan,
   buildSubject: BuildSubject,
 ): Promise<void> {
   if (host.running) throw new Error('A scan is already being segmented.');
@@ -257,11 +248,7 @@ export async function runBatch(
     const batch = await import('../core/user-scan/batch.ts');
     await batch.runBatch(
       scans,
-      {
-        scan: (file, listener, aborts) => build(file, licence, listener, aborts, false),
-        subject: (subject, listener, aborts) => buildSubject(subject, listener, aborts, false),
-      },
-      licence !== null,
+      (subject, listener, aborts) => buildSubject(subject, listener, aborts, false),
       (next) => {
         host.batch = next;
         const scan = next.scans.find((entry) => entry.status === 'working');
@@ -278,8 +265,8 @@ export async function runBatch(
                 elapsed: next.elapsed,
                 input: null,
                 fitFailed: false,
-                licensed: licence !== null,
-                subject: 'subject' in scan,
+                licensed: false,
+                subject: true,
                 opened: false,
                 view: { t1: null, labels: null, surfaces: {} },
                 lobules: null,

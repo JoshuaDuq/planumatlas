@@ -3787,7 +3787,7 @@
    "dicomNone": "Aucune image DICOM n’a été trouvée, et ce n’est pas un volume NIfTI ou FreeSurfer.",
    "dicom": "dcm2niix n’a pas pu convertir ces fichiers DICOM.",
    "dicomVolumes": "Cette série se convertit en plusieurs volumes. Ouvrez une seule série 3D pondérée en T1.",
-   "bids": "Ce jeu de données BIDS ne contient aucune IRM pondérée en T1 (anat/sub-…_T1w.nii.gz).",
+   "batchVolumes": "Seuls les dossiers de sujet FreeSurfer ou FastSurfer sont mesurés dans un même tableau<NNBSP>: les valeurs d’une IRM T1 sont des estimations. Choisissez les dossiers sans autres volumes, ou ouvrez une IRM T1 seule.",
    "subjectFile": [
     "[\"Alpha\"] → \"Ce sujet FreeSurfer n’a pas de Alpha. recon-all l’écrit avant de se terminer.\"",
     "[\"\"] → \"Ce sujet FreeSurfer n’a pas de . recon-all l’écrit avant de se terminer.\""
@@ -3842,7 +3842,7 @@
    "dropping": "Déposez le fichier ou le dossier pour l’ouvrir",
    "choose": "Choisir un fichier…",
    "chooseFolder": "Choisir un dossier…",
-   "accepts": "Un volume 3D pondéré en T1<NNBSP>: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) ou une série DICOM<NNBSP>; ou un dossier de sujet FreeSurfer, ou une archive enregistrée par Planum (.zip). Plusieurs volumes, un jeu de données BIDS ou un SUBJECTS_DIR sont mesurés en un seul tableau, une IRM T1 sans recalage ni lobules cérébelleux.",
+   "accepts": "Un volume 3D pondéré en T1<NNBSP>: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) ou une série DICOM<NNBSP>; ou un dossier de sujet FreeSurfer, ou une archive enregistrée par Planum (.zip). Les sujets d’un SUBJECTS_DIR sont mesurés en un seul tableau.",
    "dicom": {
     "files": [
      "[\"Alpha\"] → \"Alpha fichiers\"",
@@ -4053,7 +4053,7 @@
   }
  },
  "scanBatch": {
-  "lead": "Chaque IRM est segmentée et ajustée comme lorsqu’elle est ouverte seule, l’une après l’autre, sans recalage ni lobules cérébelleux. Seules ses mesures sont conservées.",
+  "lead": "Chaque dossier de sujet est mesuré comme lorsqu’il est ouvert seul, l’un après l’autre. Seules ses mesures sont conservées.",
   "progress": "IRM mesurées",
   "ended": [
    "[0,1] → \"0 sur 1 IRM\"",

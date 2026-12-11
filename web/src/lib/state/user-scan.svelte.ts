@@ -85,23 +85,22 @@ export type UserScanState =
 
 /**
  * Builds the files of the reader's anatomy from their scan, reporting to `listener` until `signal`
- * aborts. FreeSurfer's code runs only under `licence`. A scan that `opens` is registered and its
- * lobules labelled after it opens; a batch's only measures (open.ts `buildScan`).
+ * aborts. FreeSurfer's code runs only under `licence`. A scan is registered and its lobules
+ * labelled after it opens (open.ts `buildScan`).
  */
 export type BuildScan = (
   file: File,
   licence: string | null,
   listener: ScanListener,
   signal: AbortSignal,
-  opens: boolean,
 ) => Promise<Map<string, ArrayBuffer> | null>;
 
 /** The scan's own chunk: what reads the file, runs brainchop and starts the scan worker. */
 const loadPipeline = () => scanChunk(import('../core/user-scan/open.ts'));
 
-const buildInBrowser: BuildScan = async (file, licence, listener, signal, opens) => {
+const buildInBrowser: BuildScan = async (file, licence, listener, signal) => {
   const { buildScan, scanCompanions } = await loadPipeline();
-  return buildScan(file, await scanCompanions(), licence, listener, signal, opens);
+  return buildScan(file, await scanCompanions(), licence, listener, signal);
 };
 
 /**
@@ -283,7 +282,7 @@ export function createUserScanStore({
     const ended = await run(
       file.name,
       { licensed: held !== null, subject: false, opened: again },
-      (listener, signal) => build(file, held, listener, signal, true),
+      (listener, signal) => build(file, held, listener, signal),
     );
     if (ended === 'built' || ended === 'stopped') return;
     // A scan left open without its atlases can be registered again, under a licence FreeSurfer takes.
@@ -401,13 +400,13 @@ export function createUserScanStore({
       return batch;
     },
     /**
-     * Measures `scans` one at a time into one table (batch.ts), each through this route without the
-     * registration. Nothing is opened; the masthead follows the queue's figure. `name` names them
-     * where the code that runs them cannot be fetched.
+     * Measures the subject folders `scans` one at a time into one table (batch.ts). Nothing is
+     * opened; the masthead follows the queue's figure. `name` names them where the code that runs
+     * them cannot be fetched.
      */
     async readBatch(scans: readonly BatchScan[], name: string) {
       const code = runs ?? (await ready(name));
-      await code?.runBatch(host, scans, licence, build, buildSubject);
+      await code?.runBatch(host, scans, buildSubject);
     },
     /** Puts an ended batch's table away. */
     dismissBatch() {

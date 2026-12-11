@@ -12,7 +12,6 @@
   import { decimal, percent, withUnit } from '../../lib/core/format.ts';
   import { statisticsCopy } from '../../lib/core/panels/statistics.ts';
   import { mapFileReason } from '../../lib/core/user-map/map-file-error.ts';
-  import type { BatchScan } from '../../lib/core/user-scan/batch.ts';
   import type { DicomSeries } from '../../lib/core/user-scan/dicom.ts';
   import { MINDSNAP_CODES, isCortex, regionId } from '../../lib/core/user-scan/mindsnap.ts';
   import { ScanError, scanChunk, scanReason } from '../../lib/core/user-scan/scan-error.ts';
@@ -183,9 +182,8 @@
   }
   /**
    * One volume file is read as it is, alone or beside its sidecars, and a FreeSurfer subject's folder
-   * from its own files, as is an archive Planum saved, zipped or not. Several volumes, a BIDS
-   * dataset's T1w files or a SUBJECTS_DIR's subjects are measured into one table (batch.ts). DICOM
-   * files are listed, and a lone series is converted.
+   * from its own files, as is an archive Planum saved, zipped or not. A SUBJECTS_DIR's subjects are
+   * measured into one table (batch.ts). DICOM files are listed, and a lone series is converted.
    */
   function take(files: File[], name: string) {
     if (!files.length || busy()) return;
@@ -211,7 +209,7 @@
         await loadBatchView();
         return void scan.readBatch(scans, name);
       }
-      if (scans[0]) return void openScan(scans[0]);
+      if (scans[0]) return void scan.readSubject(scans[0].subject);
       dicom = { status: 'listing', files: files.length };
       const series = await dicomTool.list(files, signal, (share) => (listed = share));
       if (series.length === 1) return convertSeries(series[0]!, signal);
@@ -225,10 +223,6 @@
     const { series, name } = dicom;
     const picked = series.find(({ id }) => id === chosen)!;
     void run(name, (signal) => convertSeries(picked, signal));
-  }
-  /** A scan of a batch opened as the subject: read again by the single scan's route. */
-  function openScan(one: BatchScan) {
-    void ('file' in one ? scan.read(one.file) : scan.readSubject(one.subject));
   }
   function leaveBatch() {
     scan.dismissBatch();
@@ -489,7 +483,7 @@
         {batch}
         reason={reasonIn}
         onCancel={cancel}
-        onOpen={openScan}
+        onOpen={(one) => void scan.readSubject(one.subject)}
         onBack={leaveBatch}
       />
     {/if}

@@ -3787,7 +3787,7 @@
    "dicomNone": "No DICOM image was found, and this is not a NIfTI or FreeSurfer volume.",
    "dicom": "dcm2niix could not convert these DICOM files.",
    "dicomVolumes": "This series converts to several volumes. Open one T1-weighted 3-D series.",
-   "bids": "This BIDS dataset holds no T1-weighted scan (anat/sub-…_T1w.nii.gz).",
+   "batchVolumes": "Only FreeSurfer or FastSurfer subject folders are measured into one table: a T1’s figures are estimates. Choose the folders without other volumes, or open one T1 alone.",
    "subjectFile": [
     "[\"Alpha\"] → \"This FreeSurfer subject has no Alpha. recon-all writes it before it ends.\"",
     "[\"\"] → \"This FreeSurfer subject has no . recon-all writes it before it ends.\""
@@ -3842,7 +3842,7 @@
    "dropping": "Drop the file or folder to open it",
    "choose": "Choose a file…",
    "chooseFolder": "Choose a folder…",
-   "accepts": "One T1-weighted 3-D volume: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) or a DICOM series; or a FreeSurfer subject folder, or an archive Planum saved (.zip). Several volumes, a BIDS dataset or a SUBJECTS_DIR are measured into one table, a T1 without the registration or the cerebellar lobules.",
+   "accepts": "One T1-weighted 3-D volume: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) or a DICOM series; or a FreeSurfer subject folder, or an archive Planum saved (.zip). The subjects of a SUBJECTS_DIR are measured into one table.",
    "dicom": {
     "files": [
      "[\"Alpha\"] → \"Alpha files\"",
@@ -4053,7 +4053,7 @@
   }
  },
  "scanBatch": {
-  "lead": "Each scan is segmented and fitted as when it is opened alone, one at a time, without the registration or the cerebellar lobules. Only its measurements are kept.",
+  "lead": "Each subject folder is measured as when it is opened alone, one at a time. Only its measurements are kept.",
   "progress": "Scans measured",
   "ended": [
    "[0,1] → \"0 of 1 scans\"",

@@ -143,14 +143,14 @@ function dicom(series: (typeof T1)[]) {
     },
   };
 }
-const volume = (name: string) => new File([new Uint8Array(4)], name);
-/** Three scans measured: the first measured, the second as `second`, the third waiting. */
+const folder = (name: string): Subject => ({ name, files: new Map() });
+/** Three subjects measured: the first measured, the second as `second`, the third waiting. */
 function queue(second: BatchState['scans'][number], running: boolean): BatchState {
   return {
     scans: [
-      { name: 'a.nii.gz', file: volume('a.nii.gz'), status: 'measured', cortex: 'fitted', csv: '' },
+      { name: 'bert', subject: folder('bert'), status: 'measured', cortex: 'subject', csv: '' },
       second,
-      { name: 'c.nii.gz', file: volume('c.nii.gz'), status: running ? 'waiting' : 'cancelled' },
+      { name: 'fred', subject: folder('fred'), status: running ? 'waiting' : 'cancelled' },
     ],
     share: running ? 0.5 : 1,
     elapsed: 125,
@@ -159,17 +159,22 @@ function queue(second: BatchState['scans'][number], running: boolean): BatchStat
 }
 const RUNNING = queue(
   {
-    name: 'b.nii.gz',
-    file: volume('b.nii.gz'),
+    name: 'ernie',
+    subject: folder('ernie'),
     status: 'working',
-    progress: { stage: 'segmenting', fraction: 0.4 },
-    stages: FITTED,
+    progress: { stage: 'building', fraction: 0.4 },
+    stages: ['reading', 'building'],
     share: 0.5,
   },
   true,
 );
 const ENDED = queue(
-  { name: 'b.nii.gz', file: volume('b.nii.gz'), status: 'failed', error: new ScanError('input') },
+  {
+    name: 'ernie',
+    subject: folder('ernie'),
+    status: 'failed',
+    error: new ScanError('subjectGrid'),
+  },
   false,
 );
 const fileList = (name: string) => {
@@ -220,7 +225,7 @@ describe('Scan dialog', () => {
     await expect
       .element(choose)
       .toHaveAccessibleDescription(
-        'One T1-weighted 3-D volume: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) or a DICOM series; or a FreeSurfer subject folder, or an archive Planum saved (.zip). Several volumes, a BIDS dataset or a SUBJECTS_DIR are measured into one table, a T1 without the registration or the cerebellar lobules.',
+        'One T1-weighted 3-D volume: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) or a DICOM series; or a FreeSurfer subject folder, or an archive Planum saved (.zip). The subjects of a SUBJECTS_DIR are measured into one table.',
       );
     const input = dialog().querySelector<HTMLInputElement>('input[accept^=".nii"]')!;
     expect(input.accept.split(',')).toEqual(['.nii', '.nii.gz', '.gz', '.mgz', '.mgh', '.zip']);
@@ -853,19 +858,25 @@ describe('Scan dialog', () => {
     expect(tool.listed).toEqual([]);
   });
 
-  test('a folder of several volumes is measured into one table, not read as one of them', async () => {
+  test('a folder of several volumes is refused in the batch’s words, not read as one of them', async () => {
     const { scan, read, batches } = store();
     const tool = dicom([T1]);
     render(Fixture, { lang: 'en', scan, dicomTool: tool.tool });
     await open();
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
     chooseFolder(['anat/sub-01_T2w.nii.gz', 'anat/sub-01_T1w.nii.gz']);
-    await expect.poll(() => batches.length).toBe(1);
-    expect(batches[0]!.map(({ name }) => name)).toEqual(['sub-01_T1w.nii.gz', 'sub-01_T2w.nii.gz']);
+    await expect
+      .element(page.getByRole('alert'))
+      .toHaveTextContent(
+        'anat could not be opened. Only FreeSurfer or FastSurfer subject folders are measured into one table: a T1’s figures are estimates. Choose the folders without other volumes, or open one T1 alone.',
+      );
+    logged.mockRestore();
+    expect(batches).toEqual([]);
     expect(tool.listed).toEqual([]);
     expect(read).toEqual([]);
   });
 
-  test('several files chosen together are measured into one table', async () => {
+  test('several volumes chosen together are refused in the batch’s words', async () => {
     const { scan, batches } = store();
     render(Fixture, { lang: 'en', scan });
     await open();
@@ -873,13 +884,19 @@ describe('Scan dialog', () => {
       'input[type="file"]:not([webkitdirectory])',
     )!;
     expect(input.multiple).toBe(true);
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
     const chosen = new DataTransfer();
     for (const name of ['b.mgz', 'a.nii.gz', 'notes.txt'])
       chosen.items.add(new File([new Uint8Array(4)], name));
     input.files = chosen.files;
     input.dispatchEvent(new Event('change', { bubbles: true }));
-    await expect.poll(() => batches.length).toBe(1);
-    expect(batches[0]!.map(({ name }) => name)).toEqual(['a.nii.gz', 'b.mgz']);
+    await expect
+      .element(page.getByRole('alert'))
+      .toHaveTextContent(
+        '3 files could not be opened. Only FreeSurfer or FastSurfer subject folders are measured into one table: a T1’s figures are estimates. Choose the folders without other volumes, or open one T1 alone.',
+      );
+    logged.mockRestore();
+    expect(batches).toEqual([]);
   });
 
   test('a volume among files that may be DICOM leaves the folder to dcm2niix', async () => {
@@ -983,25 +1000,24 @@ describe('Scan dialog', () => {
     expect(tool.listed).toEqual([]);
   });
 
-  test('a BIDS dataset without a T1-weighted scan is refused in its own words', async () => {
-    const { scan, batches } = store();
-    const tool = dicom([T1]);
-    render(Fixture, { lang: 'en', scan, dicomTool: tool.tool });
+  test('a SUBJECTS_DIR with a T1 beside its subjects is refused whole', async () => {
+    const { scan, subjects, batches } = store();
+    render(Fixture, { lang: 'en', scan });
     await open();
     const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
     chooseFolder([
-      'ds/dataset_description.json',
-      'ds/sub-01/anat/sub-01_T2w.nii.gz',
-      'ds/sub-01/func/sub-01_task-rest_bold.nii.gz',
+      'subjects/ernie/surf/lh.white',
+      'subjects/bert/surf/lh.white',
+      'subjects/sub-01_T1w.nii.gz',
     ]);
     await expect
       .element(page.getByRole('alert'))
       .toHaveTextContent(
-        'ds could not be opened. This BIDS dataset holds no T1-weighted scan (anat/sub-…_T1w.nii.gz).',
+        'subjects could not be opened. Only FreeSurfer or FastSurfer subject folders are measured into one table: a T1’s figures are estimates. Choose the folders without other volumes, or open one T1 alone.',
       );
     logged.mockRestore();
     expect(batches).toEqual([]);
-    expect(tool.listed).toEqual([]);
+    expect(subjects).toEqual([]);
   });
 
   test('a FreeSurfer volume that cannot be read is told why, in its own terms', async () => {
@@ -1040,14 +1056,12 @@ describe('Scan dialog', () => {
         row.querySelector('.batch-state')!.textContent!.replace(/\s+/g, ' ').trim(),
       ]);
     expect(rows()).toEqual([
-      ['a.nii.gz', 'White and pial surfaces fitted by TopoFit'],
-      ['b.nii.gz', 'Segmenting… 50%'],
-      ['c.nii.gz', 'Waiting'],
+      ['bert', 'FreeSurfer’s white and pial surfaces, read from the subject folder'],
+      ['ernie', 'Building the 3D view… 50%'],
+      ['fred', 'Waiting'],
     ]);
-    expect(dialog().querySelector('[aria-current="step"] .batch-name')!.textContent).toBe(
-      'b.nii.gz',
-    );
-    expect(text('.batch-progress ~ [role="status"]')).toBe('Scan 2 of 3: b.nii.gz');
+    expect(dialog().querySelector('[aria-current="step"] .batch-name')!.textContent).toBe('ernie');
+    expect(text('.batch-progress ~ [role="status"]')).toBe('Scan 2 of 3: ernie');
     // Nothing is opened or downloaded while the queue runs.
     expect(dialog().querySelectorAll('.batch-open')).toHaveLength(0);
     expect(page.getByRole('button', { name: 'Download CSV' }).elements()).toEqual([]);
@@ -1055,15 +1069,15 @@ describe('Scan dialog', () => {
     expect(counts.cancelled).toBe(1);
   });
 
-  test('an ended batch gives its table, names why a scan was not measured, and opens a measured one', async () => {
-    const { scan, read } = store();
+  test('an ended batch gives its table, names why a subject was not measured, and opens a measured one', async () => {
+    const { scan, read, subjects } = store();
     scan.batch = ENDED;
     render(Fixture, { lang: 'en', scan });
     await open();
     await expect.poll(() => text('.scan-title')).toBe('Measurements of your scans');
     expect(text('.batch-progress ~ [role="status"]')).toBe('1 of 3 scans measured.');
     expect(text('.batch-row[data-status="failed"] .batch-state')).toBe(
-      'Not measured. Brainchop could not segment this file. It takes one T1-weighted 3-D scan of a head.',
+      'Not measured. This subject’s volumes are not on FreeSurfer’s conformed grid, 256³ voxels of 1 mm. A subject run with -hires is not read.',
     );
     expect(text('.batch-row[data-status="cancelled"] .batch-state')).toBe('Cancelled');
     const saved: string[] = [];
@@ -1080,12 +1094,16 @@ describe('Scan dialog', () => {
     await expect
       .poll(() => document.querySelector('#announcer')!.textContent)
       .toBe('Statistics downloaded as CSV');
-    // Only the measured scan opens; while it is processed the single scan's view is shown.
-    await userEvent.click(page.getByRole('button', { name: 'Open a.nii.gz' }));
-    expect(read).toEqual(['a.nii.gz']);
+    // Only the measured subject opens, read as a subject folder; while it is read its view is shown.
+    await userEvent.click(page.getByRole('button', { name: 'Open bert' }));
+    expect(subjects).toEqual([ENDED.scans[0]!.subject]);
+    expect(read).toEqual([]);
     expect(dialog().querySelectorAll('.batch-open')).toHaveLength(1);
-    scan.state = working({ stage: 'reading', fraction: null }, { name: 'a.nii.gz', input: null });
-    await expect.poll(() => text('.scan-file')).toBe('a.nii.gz');
+    scan.state = working(
+      { stage: 'reading', fraction: null },
+      { name: 'bert', input: null, subject: true, stages: ['reading', 'building', 'measuring'] },
+    );
+    await expect.poll(() => text('.scan-file')).toBe('bert');
     scan.state = { status: 'idle' };
     await expect.poll(() => text('.scan-title')).toBe('Measurements of your scans');
     // Choosing other files puts the table away and keeps focus in the dialog.

@@ -32,11 +32,6 @@ export interface ReadJob {
   licence: string | null;
   /** The Web Lock the worker holds while it lives (open.ts `scanWorker`). */
   lock: string;
-  /**
-   * The scan opens: it is registered to fsaverage where the tools are served, then its cerebellar
-   * lobules are labelled. A batch (batch.ts) only measures it.
-   */
-  opens: boolean;
 }
 
 /** Build the anatomy from mindsnap's labels and the scan kept. */
@@ -122,9 +117,8 @@ scope.onmessage = async ({ data: job }) => {
     if (job.kind === 'read') {
       const scan = await readScan(job.scan);
       const fits = await hasWebGpu();
-      // CerebNet's runtime and models come down on its own worker, which needs no licence, for a
-      // scan that opens.
-      read = { ...job, scan, fits, cerebnet: fits && job.opens ? lobuleWorker() : null };
+      // CerebNet's runtime and models come down on its own worker, which needs no licence.
+      read = { ...job, scan, fits, cerebnet: fits ? lobuleWorker() : null };
       scope.postMessage({ kind: 'read', input: scanInput(job.file, scan), fits }, []);
       showView({ kind: 'scan', t1: scanPlanes(scan) });
       // The fit's runtime and weights come down while the scan is segmented, on its own worker.

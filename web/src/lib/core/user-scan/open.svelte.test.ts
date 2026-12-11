@@ -59,7 +59,6 @@ const ended = (listening: ReturnType<typeof listener>) =>
       null,
       listening,
       new AbortController().signal,
-      true,
     ),
     new Promise((resolve) => setTimeout(() => resolve('still waiting'), 5000)),
   ]).catch((error: unknown) => error);

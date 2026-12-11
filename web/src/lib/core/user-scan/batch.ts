@@ -1,68 +1,35 @@
-// Several scans measured into one table: the scans the files a reader gives hold, the queue that runs
-// each through the single scan's route without the registration, one at a time, and the table.
+// Several FreeSurfer subjects measured into one table: the subjects the files a reader gives hold, the
+// queue that measures each as the subject folder's route does, one at a time, and the table.
 import type { Region } from '../../types/index.ts';
 import type { ScanListener } from './open.ts';
-import { scanShare, scanStages, SUBJECT_STAGES } from './progress.ts';
+import { scanShare, SUBJECT_STAGES } from './progress.ts';
 import type { ScanProgress, ScanStage } from './scan.ts';
 import { ScanError } from './scan-error.ts';
 import { STATISTICS_FILE, statisticsCsv, type ScanStatistics } from './statistics.ts';
 import { pathOf, subjectFolders, type Subject } from './subject.ts';
 
-/** One scan of a batch: the name its rows carry, and the volume or FreeSurfer subject it is read from. */
-export type BatchScan = { name: string } & ({ file: File } | { subject: Subject });
-
-// The volumes a batch reads: NIfTI and FreeSurfer's MGH.
-const VOLUME = /\.(nii(\.gz)?|mgz|mgh(\.gz)?)$/i;
-const DATASET = 'dataset_description.json';
-const LABEL = '[0-9a-zA-Z]+';
-const INDEX = '[0-9]+';
-// BIDS 1.10, anatomy imaging data: a non-parametric structural image's entities, in their order.
-const T1W = new RegExp(
-  `^sub-(${LABEL})(?:_ses-(${LABEL}))?(?:_task-${LABEL})?(?:_acq-${LABEL})?(?:_ce-${LABEL})?` +
-    `(?:_rec-${LABEL})?(?:_run-${INDEX})?(?:_echo-${INDEX})?(?:_part-(?:mag|phase|real|imag))?` +
-    `(?:_chunk-${INDEX})?_T1w\\.nii(?:\\.gz)?$`,
-);
-const ANAT = new RegExp(`^sub-(${LABEL})/(?:ses-(${LABEL})/)?anat/([^/]+)$`);
-const SUBJECT_MARK = '/surf/lh.white';
-// The conformed volume recon-all and FastSurfer both write first.
-const SUBJECT_VOLUME = /(^|\/)mri\/orig\.mgz$/;
-
-/**
- * The T1w files of the BIDS datasets among `files`, each dataset the folder that holds
- * dataset_description.json; a dataset within another, as derivatives are, is not read. Null where
- * no folder is a dataset.
- */
-function bidsT1w(files: readonly File[]): File[] | null {
-  const paths = files.map(pathOf);
-  const roots = paths
-    .filter((path) => path === DATASET || path.endsWith(`/${DATASET}`))
-    .map((path) => path.slice(0, -DATASET.length));
-  const top = roots.filter(
-    (root) => !roots.some((other) => other !== root && root.startsWith(other)),
-  );
-  if (!top.length) return null;
-  return files.filter((_, n) =>
-    top.some((root) => {
-      const path = paths[n]!;
-      const anat = path.startsWith(root) ? ANAT.exec(path.slice(root.length)) : null;
-      const name = anat && T1W.exec(anat[3]!);
-      // A file names the subject and session of its folders.
-      return Boolean(name && name[1] === anat[1] && name[2] === anat[2]);
-    }),
-  );
+/** One subject of a batch: the name its rows carry, and its folder. */
+export interface BatchScan {
+  name: string;
+  subject: Subject;
 }
 
-/** The scans, in the order of their paths, each named by its own name or, where another shares it, its path. */
-function apart(scans: (BatchScan & { path: string })[]): BatchScan[] {
-  const shared = (name: string) => scans.filter((other) => other.name === name).length > 1;
-  return scans
+// The volumes files hold: NIfTI and FreeSurfer's MGH.
+const VOLUME = /\.(nii(\.gz)?|mgz|mgh(\.gz)?)$/i;
+// A FreeSurfer or FastSurfer folder, by the conformed volume both write first or by its surfaces.
+const FOLDER_MARK = /(^|\/)(mri\/orig\.mgz|surf\/lh\.white)$/;
+
+/** The subjects, in the order of their folders' paths, each named by its own name or, where another shares it, its path. */
+function apart(subjects: readonly Subject[]): BatchScan[] {
+  const shared = (name: string) => subjects.filter((other) => other.name === name).length > 1;
+  return subjects
+    .map((subject) => ({ subject, path: folderOf(subject) }))
     .sort((a, b) => a.path.localeCompare(b.path, 'en', { numeric: true }))
-    .map(({ path, ...scan }) => {
-      if (!shared(scan.name)) return scan;
-      return 'file' in scan
-        ? { name: path, file: new File([scan.file], path, { type: scan.file.type }) }
-        : { name: path, subject: { ...scan.subject, name: path } };
-    });
+    .map(({ subject, path }) =>
+      shared(subject.name)
+        ? { name: path, subject: { ...subject, name: path } }
+        : { name: subject.name, subject },
+    );
 }
 
 /** A subject's folder: the path of any of its files, less that file's path in the folder. */
@@ -72,43 +39,32 @@ function folderOf({ files }: Subject): string {
 }
 
 /**
- * The scans among `files`: the FreeSurfer subjects of a SUBJECTS_DIR (subject.ts), else the T1w files
- * of a BIDS dataset, else the volumes where there are several. None where the files hold one volume
- * or none, as DICOM files do. A BIDS dataset without a T1w file is refused (`bids`). The volumes of a
- * subject's folder without surfaces, as FastSurfer's --seg_only writes it, are no scans; files that
- * hold nothing else are refused (`subjectFile`).
+ * The scans among `files`: the FreeSurfer subjects of a SUBJECTS_DIR (subject.ts), or the one subject;
+ * none where the files hold no subject, as DICOM files or one volume do. A T1's figures are estimates,
+ * and are measured into no table: a volume outside the folders of two or more subjects, or two or
+ * more volumes without a subject, are refused (`batchVolumes`). The volumes of a subject's folder
+ * without surfaces, as FastSurfer's --seg_only writes it, are no scans; files that hold nothing else
+ * are refused (`subjectFile`).
  */
 export function batchScans(files: readonly File[]): BatchScan[] {
   const subjects = subjectFolders(files);
-  if (subjects.length) {
-    return apart(
-      subjects.map((subject) => ({
-        name: subject.name,
-        subject,
-        path: folderOf(subject),
-      })),
-    );
-  }
-  const bids = bidsT1w(files);
-  if (bids?.length === 0) throw new ScanError('bids');
-  // The folders that hold mri/orig.mgz, each by its path with its slash.
-  const segmented = files
-    .map(pathOf)
-    .filter((path) => SUBJECT_VOLUME.test(path))
-    .map((path) => path.slice(0, path.length - 'mri/orig.mgz'.length));
-  const volumes =
-    bids ??
-    files.filter(
-      (file) =>
-        VOLUME.test(file.name) && !segmented.some((folder) => pathOf(file).startsWith(folder)),
-    );
-  if (!bids && segmented.length && !volumes.length)
-    throw new ScanError('subjectFile', { file: SUBJECT_MARK.slice(1) });
-  if (!bids && volumes.length < 2) return [];
-  return apart(volumes.map((file) => ({ name: file.name, file, path: pathOf(file) })));
+  const paths = files.map(pathOf);
+  // The folders of FreeSurfer and FastSurfer, each by its path with its slash.
+  const folders = paths.flatMap((path) => {
+    const mark = FOLDER_MARK.exec(path);
+    return mark ? [path.slice(0, mark.index + mark[1]!.length)] : [];
+  });
+  const volumes = paths.filter(
+    (path) => VOLUME.test(path) && !folders.some((folder) => path.startsWith(folder)),
+  );
+  if (subjects.length > 1 ? volumes.length > 0 : !subjects.length && volumes.length > 1)
+    throw new ScanError('batchVolumes');
+  if (!subjects.length && folders.length && !volumes.length)
+    throw new ScanError('subjectFile', { file: 'surf/lh.white' });
+  return apart(subjects);
 }
 
-/** A scan of the batch as it stands. */
+/** A subject of the batch as it stands. */
 export type BatchEntry = BatchScan &
   (
     | { status: 'waiting' | 'cancelled' }
@@ -123,23 +79,16 @@ export interface BatchState {
   share: number;
   /** Seconds since the queue began. */
   elapsed: number;
-  /** The queue runs, one scan `working`; once it has ended each scan is measured, failed or cancelled. */
+  /** The queue runs, one subject `working`; once it has ended each is measured, failed or cancelled. */
   running: boolean;
 }
 
-/** The single scan's route, without the registration (open.ts): a volume, or a subject's folder. */
-export interface BatchRoute {
-  scan: (
-    file: File,
-    listener: ScanListener,
-    signal: AbortSignal,
-  ) => Promise<Map<string, ArrayBuffer> | null>;
-  subject: (
-    subject: Subject,
-    listener: ScanListener,
-    signal: AbortSignal,
-  ) => Promise<Map<string, ArrayBuffer>>;
-}
+/** The subject folder's route (open.ts), which measures the folder as it builds it. */
+export type BatchRoute = (
+  subject: Subject,
+  listener: ScanListener,
+  signal: AbortSignal,
+) => Promise<Map<string, ArrayBuffer>>;
 
 /** A built scan's measurements: how its cortex was made, and its Statistics sheet as CSV. */
 export function measuredScan(files: ReadonlyMap<string, ArrayBuffer>) {
@@ -154,15 +103,14 @@ export function measuredScan(files: ReadonlyMap<string, ArrayBuffer>) {
 }
 
 /**
- * Runs `scans` one at a time through `route`, each fitted where this device and `licensed` allow it,
- * and keeps of each only its measurements, so that its workers and files are released before the
- * next. A scan that fails is kept with its error and the queue goes on. `report` hears each change,
- * and the time every second; once `signal` aborts the scan running and those after it are cancelled.
+ * Runs `scans` one at a time through `route`, and keeps of each only its measurements, so that its
+ * workers and files are released before the next. A subject that fails is kept with its error and
+ * the queue goes on. `report` hears each change, and the time every second; once `signal` aborts the
+ * subject running and those after it are cancelled.
  */
 export async function runBatch(
   scans: readonly BatchScan[],
   route: BatchRoute,
-  licensed: boolean,
   report: (state: BatchState) => void,
   signal: AbortSignal,
 ): Promise<void> {
@@ -191,16 +139,12 @@ export async function runBatch(
     });
   };
   const ticking = setInterval(tell, 1000);
+  // A folder is measured as it is built.
+  const stages = SUBJECT_STAGES.filter((stage) => stage !== 'measuring');
   try {
     for (; at < entries.length && !signal.aborted; at++) {
       const scan = entries[at]!;
       const index = at;
-      // A batch's scan is neither registered nor given its lobules (scan.ts `buildScanFiles`), and
-      // a folder is measured as it is built.
-      const stages = (fits: boolean) =>
-        'file' in scan
-          ? scanStages(fits, licensed, false).filter((stage) => stage !== 'lobules')
-          : SUBJECT_STAGES.filter((stage) => stage !== 'measuring');
       const change = (next: Partial<Extract<BatchEntry, { status: 'working' }>>) => {
         const entry = entries[index]!;
         // A report that arrives once its scan has ended changes nothing.
@@ -213,11 +157,11 @@ export async function runBatch(
         tell();
       };
       const listener: ScanListener = {
-        onRead: ({ fits }) => change({ stages: stages(fits) }),
+        onRead: () => {},
         onProgress: (progress) => change({ progress }),
         onView: () => {},
         onFitFailed: () => {},
-        // A batch's scan does not open: it is neither registered nor given its lobules.
+        // A batch's subject does not open.
         onOpen: () => {},
         onLobules: () => {},
         onRegistrationFailed: () => {},
@@ -227,17 +171,12 @@ export async function runBatch(
         ...scan,
         status: 'working',
         progress: { stage: 'reading', fraction: null },
-        // Until the worker has asked for a WebGPU adapter, the page's own answer stands in.
-        stages: stages('gpu' in navigator),
+        stages,
         share: 0,
       };
       tell();
       try {
-        const files =
-          'file' in scan
-            ? await route.scan(scan.file, listener, signal)
-            : await route.subject(scan.subject, listener, signal);
-        if (!files) throw new Error('A scan of a batch is not registered');
+        const files = await route(scan.subject, listener, signal);
         entries[at] = { ...scan, status: 'measured', ...measuredScan(files) };
       } catch (error) {
         if (signal.aborted) break;
@@ -295,5 +234,5 @@ export function batchCsv(
   return lines.join('\n') + '\n';
 }
 
-/** The table's file name: how many scans it was made from. */
+/** The table's file name: how many subjects it was made from. */
 export const batchCsvName = (scans: number): string => `planum-statistics-${scans}-scans.csv`;

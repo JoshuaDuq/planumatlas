@@ -124,8 +124,9 @@ export const en = {
     dicomNone: 'No DICOM image was found, and this is not a NIfTI or FreeSurfer volume.',
     dicom: 'dcm2niix could not convert these DICOM files.',
     dicomVolumes: 'This series converts to several volumes. Open one T1-weighted 3-D series.',
-    // A BIDS dataset (core/user-scan/batch.ts).
-    bids: 'This BIDS dataset holds no T1-weighted scan (anat/sub-…_T1w.nii.gz).',
+    // Volumes given as a batch (core/user-scan/batch.ts).
+    batchVolumes:
+      'Only FreeSurfer or FastSurfer subject folders are measured into one table: a T1’s figures are estimates. Choose the folders without other volumes, or open one T1 alone.',
     // A FreeSurfer subject folder (core/user-scan/subject.ts).
     subjectFile: (file: string) =>
       `This FreeSurfer subject has no ${file}. recon-all writes it before it ends.`,
@@ -173,7 +174,7 @@ export const en = {
     choose: 'Choose a file…',
     chooseFolder: 'Choose a folder…',
     accepts:
-      'One T1-weighted 3-D volume: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) or a DICOM series; or a FreeSurfer subject folder, or an archive Planum saved (.zip). Several volumes, a BIDS dataset or a SUBJECTS_DIR are measured into one table, a T1 without the registration or the cerebellar lobules.',
+      'One T1-weighted 3-D volume: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) or a DICOM series; or a FreeSurfer subject folder, or an archive Planum saved (.zip). The subjects of a SUBJECTS_DIR are measured into one table.',
     // DICOM files: dcm2niix lists their series, the reader chooses one, and it is converted.
     dicom: {
       files: (files: number) => count(files, 'file', 'en'),
@@ -453,7 +454,8 @@ export const fr: typeof en = {
     dicom: 'dcm2niix n’a pas pu convertir ces fichiers DICOM.',
     dicomVolumes:
       'Cette série se convertit en plusieurs volumes. Ouvrez une seule série 3D pondérée en T1.',
-    bids: 'Ce jeu de données BIDS ne contient aucune IRM pondérée en T1 (anat/sub-…_T1w.nii.gz).',
+    batchVolumes:
+      'Seuls les dossiers de sujet FreeSurfer ou FastSurfer sont mesurés dans un même tableau\u202f: les valeurs d’une IRM T1 sont des estimations. Choisissez les dossiers sans autres volumes, ou ouvrez une IRM T1 seule.',
     subjectFile: (file: string) =>
       `Ce sujet FreeSurfer n’a pas de ${file}. recon-all l’écrit avant de se terminer.`,
     subjectGrid:
@@ -496,7 +498,7 @@ export const fr: typeof en = {
     choose: 'Choisir un fichier…',
     chooseFolder: 'Choisir un dossier…',
     accepts:
-      'Un volume 3D pondéré en T1 : NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) ou une série DICOM ; ou un dossier de sujet FreeSurfer, ou une archive enregistrée par Planum (.zip). Plusieurs volumes, un jeu de données BIDS ou un SUBJECTS_DIR sont mesurés en un seul tableau, une IRM T1 sans recalage ni lobules cérébelleux.',
+      'Un volume 3D pondéré en T1 : NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) ou une série DICOM ; ou un dossier de sujet FreeSurfer, ou une archive enregistrée par Planum (.zip). Les sujets d’un SUBJECTS_DIR sont mesurés en un seul tableau.',
     dicom: {
       files: (files: number) => count(files, 'file', 'fr'),
       listing: (files: number) => `Lecture de ${count(files, 'file', 'fr')}…`,

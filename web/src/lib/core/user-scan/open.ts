@@ -219,9 +219,10 @@ export function checkLicence(licence: string): Promise<boolean> {
  * .mgz or .mgh as NIfTI, mgh.ts), segmented by
  * brainchop's mindsnap on its conformed grid, then meshed and described in a worker. brainchop's
  * worker and GPU device are released once it has segmented, and every worker once `signal` aborts.
- * FreeSurfer's surface fit and registration run only under the reader's `licence`. A scan that
- * `opens` gives its files to `onOpen` first, then is registered and its lobules labelled (scan.ts
- * `buildScanFiles`): its files come here, or null. One that does not, a batch's, comes here once.
+ * FreeSurfer's surface fit and registration run only under the reader's `licence`. Where this
+ * browser has WebGPU the scan gives its files to `onOpen` first, then is registered and its lobules
+ * labelled (scan.ts `buildScanFiles`): its files come here, or null. Without WebGPU they come here
+ * once.
  */
 export async function buildScan(
   file: File,
@@ -229,7 +230,6 @@ export async function buildScan(
   licence: string | null,
   listener: ScanListener,
   signal: AbortSignal,
-  opens: boolean,
 ): Promise<Map<string, ArrayBuffer> | null> {
   const started = performance.now();
   const { onProgress } = listener;
@@ -241,9 +241,7 @@ export async function buildScan(
   try {
     const copy = buffer.slice(0);
     const read = await abortable(
-      worker.ask({ kind: 'read', file: file.name, scan: copy, licence, lock: worker.lock, opens }, [
-        copy,
-      ]),
+      worker.ask({ kind: 'read', file: file.name, scan: copy, licence, lock: worker.lock }, [copy]),
       signal,
     );
     if (read.kind !== 'read') throw new Error('The scan worker did not read the scan');

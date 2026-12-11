@@ -1,9 +1,9 @@
 /**
- * Several scans measured into one table, in the scan dialog (features/scan/ScanBatch.svelte), whose
+ * Several subject folders measured into one table, in the scan dialog (features/scan/ScanBatch.svelte), whose
  * heading is `scan.dialog.measuring`. Loaded with that view, off the first visit (BUILD-15).
  */
 export const en = {
-  lead: 'Each scan is segmented and fitted as when it is opened alone, one at a time, without the registration or the cerebellar lobules. Only its measurements are kept.',
+  lead: 'Each subject folder is measured as when it is opened alone, one at a time. Only its measurements are kept.',
   // The queue's progress bar, then the scans ended of all beside its figure.
   progress: 'Scans measured',
   ended: (ended: number, total: number) => `${ended} of ${total} scans`,
@@ -23,7 +23,7 @@ export const en = {
 };
 
 export const fr: typeof en = {
-  lead: 'Chaque IRM est segmentée et ajustée comme lorsqu’elle est ouverte seule, l’une après l’autre, sans recalage ni lobules cérébelleux. Seules ses mesures sont conservées.',
+  lead: 'Chaque dossier de sujet est mesuré comme lorsqu’il est ouvert seul, l’un après l’autre. Seules ses mesures sont conservées.',
   progress: 'IRM mesurées',
   ended: (ended: number, total: number) => `${ended} sur ${total} IRM`,
   scans: 'IRM',

@@ -1,4 +1,4 @@
-import { afterEach, expect, onTestFinished, test, vi } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import {
   adoptStagedFiles,
   localAnatomy,
@@ -62,7 +62,6 @@ async function setup({
   let signal!: AbortSignal;
   let ranUnder: string | null | undefined;
   const ranOn: string[] = [];
-  const opens: boolean[] = [];
   const storage = fakeStorage(licence === null ? {} : { [PREF_KEYS.freesurferLicence]: licence });
   let settle!: {
     resolve: (files: Map<string, ArrayBuffer> | null) => void;
@@ -90,10 +89,9 @@ async function setup({
     storage: storage as unknown as Storage,
     ...(keeper && { keeper }),
     ...(runScan && { runScan }),
-    build: (given, under, on, aborts, opening) => {
+    build: (given, under, on, aborts) => {
       ranOn.push(given.name);
       ranUnder = under;
-      opens.push(opening);
       return waits(on, aborts);
     },
     buildSubject: (subject, on, aborts, opening) => {
@@ -117,7 +115,6 @@ async function setup({
     kept: storage.store,
     ranUnder: () => ranUnder,
     ranOn,
-    opens,
     builtSubjects,
     on: () => listener,
     signal: () => signal,
@@ -261,21 +258,10 @@ test('a registered scan opens as its registration begins; its atlases wait for t
 test('the lobules follow the open scan: staged for the app’s next opening, and kept with it', async () => {
   vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'performance'] });
   const { keeper, calls } = fakeKeeper();
-  const {
-    store,
-    opened,
-    shown,
-    registered,
-    registrationFailed,
-    measured,
-    work,
-    on,
-    settle,
-    opens,
-  } = await setup({ licence: null, keeper });
+  const { store, opened, shown, registered, registrationFailed, measured, work, on, settle } =
+    await setup({ licence: null, keeper });
   const reading = store.read(file());
   // Without the registration's tools the scan still opens, so its lobules are labelled.
-  expect(opens).toEqual([true]);
   on().onRead({ input: { file: 'T1w.nii.gz', shape: [1, 1, 1], voxel_mm: [1, 1, 1] }, fits: true });
   expect(work().stages).toEqual(['reading', 'segmenting', 'building', 'lobules']);
   on().onProgress({ stage: 'building', fraction: null });
@@ -637,7 +623,7 @@ test('a scan whose running code cannot be fetched ends with that reason, and the
   await store.readSubject({ name: 'bert', files: new Map() });
   expect(chunk()).toBe('bert');
   // A batch is named as the reader chose it.
-  await store.readBatch([{ name: 'a.nii', file: file('a.nii') }], 'scans');
+  await store.readBatch([{ name: 'bert', subject: { name: 'bert', files: new Map() } }], 'scans');
   expect(chunk()).toBe('scans');
   expect(ranOn).toEqual([]);
   runScan.mockImplementation(() => import('./scan-run.ts'));
@@ -652,14 +638,13 @@ test('a scan whose running code cannot be fetched ends with that reason, and the
   error.mockRestore();
 });
 
-test('a batch runs each scan without the registration, one at a time, opens none, and keeps its measurements', async () => {
+test('a batch measures each subject folder, one at a time, opens none, and keeps its measurements', async () => {
   const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-  // Where the registration's tools are served.
-  vi.stubEnv('SCAN_TOOLS', '/scan-tools/');
-  onTestFinished(() => void vi.unstubAllEnvs());
-  const { store, opened, settle, ranOn, ranUnder, opens, builtSubjects, subjectOpens, signal } =
-    await setup();
-  const subject: Subject = { name: 'bert', files: new Map() };
+  const { store, opened, settle, ranOn, builtSubjects, subjectOpens, signal } = await setup();
+  const [bert, ernie, fred] = ['bert', 'ernie', 'fred'].map((name): Subject => ({
+    name,
+    files: new Map(),
+  }));
   const bytes = (value: object) => new TextEncoder().encode(JSON.stringify(value)).buffer;
   const sheet = (name: string) =>
     new Map([
@@ -670,7 +655,7 @@ test('a batch runs each scan without the registration, one at a time, opens none
           input: { file: name },
           white_to_cortex: 1,
           surfaces: null,
-          cortex: 'fitted',
+          cortex: 'subject',
           volumes: {},
           surface_measures: null,
           quality: {
@@ -685,16 +670,20 @@ test('a batch runs each scan without the registration, one at a time, opens none
     ]);
   const measuring = store.readBatch(
     [
-      { name: 'a.nii', file: file('a.nii') },
-      { name: 'bert', subject },
-      { name: 'c.nii', file: file('c.nii') },
+      { name: 'bert', subject: bert! },
+      { name: 'ernie', subject: ernie! },
+      { name: 'fred', subject: fred! },
     ],
-    'scans',
+    'subjects',
   );
-  await vi.waitFor(() => expect(ranOn).toEqual(['a.nii']));
-  expect(ranUnder()).toBe(LICENCE);
+  await vi.waitFor(() => expect(builtSubjects).toEqual([bert]));
   // The masthead follows the queue as it follows a scan: its name, its figure, nothing opened.
-  expect(store.state).toMatchObject({ status: 'working', name: 'a.nii', opened: false });
+  expect(store.state).toMatchObject({
+    status: 'working',
+    name: 'bert',
+    subject: true,
+    opened: false,
+  });
   expect(store.batch).toMatchObject({ running: true });
   await expect(store.read(file())).rejects.toThrow('already being segmented');
   const leaves = () => {
@@ -703,14 +692,13 @@ test('a batch runs each scan without the registration, one at a time, opens none
     return !event.defaultPrevented;
   };
   expect(leaves()).toBe(false);
-  settle().resolve(sheet('a.nii'));
-  await vi.waitFor(() => expect(builtSubjects).toEqual([subject]));
-  expect(store.state).toMatchObject({ name: 'bert', subject: true });
+  settle().resolve(sheet('bert'));
+  await vi.waitFor(() => expect(builtSubjects).toEqual([bert, ernie]));
+  expect(store.state).toMatchObject({ name: 'ernie', subject: true });
   store.cancel();
   await measuring;
   expect(signal().aborted).toBe(true);
-  expect(opens).toEqual([false]);
-  expect(subjectOpens).toEqual([false]);
+  expect(subjectOpens).toEqual([false, false]);
   expect(store.state).toEqual({ status: 'idle' });
   expect(store.batch!.running).toBe(false);
   expect(store.batch!.scans.map(({ status }) => status)).toEqual([
@@ -721,9 +709,9 @@ test('a batch runs each scan without the registration, one at a time, opens none
   expect(opened).not.toHaveBeenCalled();
   expect(leaves()).toBe(true);
   expect(error).not.toHaveBeenCalled();
-  // A scan read alone afterwards opens: it is registered where the tools are, and given its lobules.
+  // A scan is read alone afterwards.
   const reading = store.read(file('d.nii'));
-  expect(opens).toEqual([false, true]);
+  await vi.waitFor(() => expect(ranOn).toEqual(['d.nii']));
   store.cancel();
   await reading;
   // The table stays until it is put away.

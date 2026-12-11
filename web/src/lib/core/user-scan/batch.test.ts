@@ -24,41 +24,7 @@ function placed(path: string): File {
 const names = (scans: readonly BatchScan[]) => scans.map(({ name }) => name);
 
 describe('the scans among the files given', () => {
-  it('are the volumes where there are several, in the order of their paths', () => {
-    const files = [
-      placed('study/sub-10.nii.gz'),
-      placed('study/notes.txt'),
-      placed('study/sub-2.mgz'),
-      placed('study/sub-1.nii'),
-      placed('study/sub-1.json'),
-      placed('study/archive.tar.gz'),
-      placed('study/orig.mgh.gz'),
-    ];
-    const scans = batchScans(files);
-    expect(names(scans)).toEqual(['orig.mgh.gz', 'sub-1.nii', 'sub-2.mgz', 'sub-10.nii.gz']);
-    expect(scans.map((scan) => 'file' in scan && scan.file)).toEqual([
-      files[6],
-      files[3],
-      files[2],
-      files[0],
-    ]);
-    // One volume, or none as DICOM files are, is no batch.
-    expect(batchScans([placed('s/t1.nii.gz'), placed('s/IM0001')])).toEqual([]);
-    expect(batchScans([placed('s/IM0001'), placed('s/IM0002')])).toEqual([]);
-  });
-
-  it('are named by their path where two share a name', () => {
-    const scans = batchScans([
-      placed('study/b/T1.nii.gz'),
-      placed('study/a/T1.nii.gz'),
-      placed('study/c/orig.mgz'),
-    ]);
-    expect(names(scans)).toEqual(['study/a/T1.nii.gz', 'study/b/T1.nii.gz', 'orig.mgz']);
-    // The scan's own name is the one its rows carry.
-    expect(scans.map((scan) => 'file' in scan && scan.file.name)).toEqual(names(scans));
-  });
-
-  it('are the subjects of a SUBJECTS_DIR, fsaverage left out, before its volumes', () => {
+  it('are the subjects of a SUBJECTS_DIR, fsaverage left out, in the order of their paths', () => {
     const scans = batchScans([
       placed('subjects/fsaverage/surf/lh.white'),
       placed('subjects/ernie/surf/lh.white'),
@@ -67,67 +33,54 @@ describe('the scans among the files given', () => {
       placed('subjects/bert/surf/lh.white'),
     ]);
     expect(names(scans)).toEqual(['bert', 'ernie']);
-    expect(scans.map((scan) => 'subject' in scan && [...scan.subject.files.keys()].sort())).toEqual(
-      [
-        ['mri/orig.mgz', 'surf/lh.white'],
-        ['mri/orig.mgz', 'surf/lh.white'],
-      ],
-    );
+    expect(scans.map((scan) => [...scan.subject.files.keys()].sort())).toEqual([
+      ['mri/orig.mgz', 'surf/lh.white'],
+      ['mri/orig.mgz', 'surf/lh.white'],
+    ]);
     // Two sites' subjects of the same name are told apart by their path.
     const sites = batchScans([
       placed('data/site2/bert/surf/lh.white'),
       placed('data/site1/bert/surf/lh.white'),
     ]);
     expect(names(sites)).toEqual(['data/site1/bert', 'data/site2/bert']);
-    expect(sites.map((scan) => 'subject' in scan && scan.subject.name)).toEqual(names(sites));
+    expect(sites.map((scan) => scan.subject.name)).toEqual(names(sites));
   });
 
   it('are the archive Planum saved, alone, whether or not it holds surfaces', () => {
     const meshed = ['README.txt', 'provenance.json', 'mri/orig.mgz', 'stats/planum-statistics.csv'];
     const scans = batchScans(meshed.map((path) => placed(`t1-planum.zip/t1-planum/${path}`)));
     expect(names(scans)).toEqual(['t1-planum']);
-    expect(scans.map((scan) => 'subject' in scan && scan.subject.archive)).toEqual([true]);
+    expect(scans.map((scan) => scan.subject.archive)).toEqual([true]);
   });
 
-  it('are a BIDS dataset’s T1w files, named by their entities as BIDS names them, and no other', () => {
+  it('refuses T1s given as a batch: two volumes without a subject, or one beside several subjects', () => {
+    const refused = expect.objectContaining({ code: 'batchVolumes' });
+    expect(() => batchScans([placed('study/a.nii.gz'), placed('study/b.mgz')])).toThrow(refused);
+    // A BIDS dataset's T1w files.
     const dataset = [
       'ds/dataset_description.json',
-      'ds/participants.tsv',
-      'ds/T1.nii.gz',
       'ds/sub-01/anat/sub-01_T1w.nii.gz',
-      'ds/sub-01/anat/sub-01_T1w.json',
-      'ds/sub-01/anat/sub-01_T2w.nii.gz',
-      'ds/sub-01/func/sub-01_task-rest_bold.nii.gz',
-      'ds/sub-10/anat/sub-10_T1w.nii',
-      'ds/sub-02/ses-2/anat/sub-02_ses-2_acq-mprage_run-1_T1w.nii.gz',
-      'ds/sub-02/ses-1/anat/sub-02_ses-1_T1w.nii.gz',
-      'ds/sub-02/ses-1/anat/sub-02_ses-1_rec-norm_echo-1_part-mag_chunk-2_T1w.nii.gz',
-      // Not BIDS names: an entity out of order or unknown, a suffix after T1w, a label with a hyphen.
-      'ds/sub-03/anat/sub-03_run-1_acq-fast_T1w.nii.gz',
-      'ds/sub-03/anat/sub-03_desc-preproc_T1w.nii.gz',
-      'ds/sub-03/anat/sub-03_T1w_defaced.nii.gz',
-      'ds/sub-03/anat/sub-03_acq-mp-rage_T1w.nii.gz',
-      'ds/sub-03/anat/sub-03_T1w.mgz',
-      // A file whose subject or session is not its folder's.
-      'ds/sub-04/anat/sub-05_T1w.nii.gz',
-      'ds/sub-04/ses-1/anat/sub-04_ses-2_T1w.nii.gz',
-      'ds/sub-04/anat/sub-04_ses-1_T1w.nii.gz',
-      'ds/sub-04/ses-1/sub-04_ses-1_T1w.nii.gz',
-      // Derivatives are a dataset of their own, within this one.
-      'ds/derivatives/fmriprep/dataset_description.json',
-      'ds/derivatives/fmriprep/sub-01/anat/sub-01_T1w.nii.gz',
+      'ds/sub-02/anat/sub-02_T1w.nii.gz',
     ].map(placed);
-    expect(names(batchScans(dataset))).toEqual([
-      'sub-01_T1w.nii.gz',
-      'sub-02_ses-1_rec-norm_echo-1_part-mag_chunk-2_T1w.nii.gz',
-      'sub-02_ses-1_T1w.nii.gz',
-      'sub-02_ses-2_acq-mprage_run-1_T1w.nii.gz',
-      'sub-10_T1w.nii',
-    ]);
-    // The dataset itself, chosen or dropped, and a dataset with one T1w file.
-    expect(
-      names(batchScans([placed('dataset_description.json'), placed('sub-01/anat/sub-01_T1w.nii')])),
-    ).toEqual(['sub-01_T1w.nii']);
+    expect(() => batchScans(dataset)).toThrow(refused);
+    const subjects = [
+      placed('subjects/bert/surf/lh.white'),
+      placed('subjects/ernie/surf/lh.white'),
+    ];
+    expect(() => batchScans([...subjects, placed('subjects/sub-01_T1w.nii.gz')])).toThrow(refused);
+    // The volumes of a subject's, fsaverage's or a segmented folder are theirs.
+    const own = [
+      'subjects/bert/mri/T1.mgz',
+      'subjects/fsaverage/surf/lh.white',
+      'subjects/fsaverage/mri/brain.mgz',
+      'subjects/seg/mri/orig.mgz',
+      'subjects/seg/mri/aseg.mgz',
+    ].map(placed);
+    expect(names(batchScans([...subjects, ...own]))).toEqual(['bert', 'ernie']);
+    // One subject beside a volume is opened alone; one volume, or none as DICOM files are, is no batch.
+    expect(names(batchScans([subjects[0]!, placed('subjects/t1.nii.gz')]))).toEqual(['bert']);
+    expect(batchScans([placed('s/t1.nii.gz'), placed('s/IM0001')])).toEqual([]);
+    expect(batchScans([placed('s/IM0001'), placed('s/IM0002')])).toEqual([]);
   });
 
   it('refuses a subject’s folder without surfaces, as FastSurfer’s --seg_only writes it, naming the file', () => {
@@ -140,26 +93,13 @@ describe('the scans among the files given', () => {
     expect(() => batchScans(segmented)).toThrow(
       expect.objectContaining({ code: 'subjectFile', file: 'surf/lh.white' }),
     );
-    // Its mri folder chosen alone; a BIDS dataset's T1w files are measured as before.
+    // Its mri folder chosen alone.
     expect(() =>
       batchScans(segmented.slice(0, 3).map((file) => placed(file.webkitRelativePath.slice(7)))),
     ).toThrow(expect.objectContaining({ code: 'subjectFile' }));
-    // Beside other volumes, its own are left out.
-    const study = [placed('study/a.nii.gz'), placed('study/b.nii.gz')];
+    // Beside a volume, its own are left out.
     const beside = segmented.map((file) => placed(`study/old/${file.webkitRelativePath}`));
-    expect(names(batchScans([...study, ...beside]))).toEqual(['a.nii.gz', 'b.nii.gz']);
-    const dataset = [
-      placed('ds/dataset_description.json'),
-      placed('ds/sub-01/anat/sub-01_T1w.nii.gz'),
-      ...segmented.map((file) => placed(`ds/derivatives/fastsurfer/${file.webkitRelativePath}`)),
-    ];
-    expect(names(batchScans(dataset))).toEqual(['sub-01_T1w.nii.gz']);
-  });
-
-  it('refuses a BIDS dataset that holds no T1w file', () => {
-    const t2 = [placed('ds/dataset_description.json'), placed('ds/sub-01/anat/sub-01_T2w.nii.gz')];
-    expect(() => batchScans(t2)).toThrow(expect.objectContaining({ code: 'bids' }));
-    expect(() => batchScans(t2)).toThrow(ScanError);
+    expect(batchScans([placed('study/a.nii.gz'), ...beside])).toEqual([]);
   });
 });
 
@@ -176,7 +116,7 @@ const REGIONS = [
   },
 ] as Region[];
 /** A built scan's files: its manifest and statistics, as the scan worker gives them. */
-function built(file: string, cortex: ScanStatistics['cortex'] = 'fitted') {
+function built(file: string, cortex: ScanStatistics['cortex'] = 'subject') {
   const bytes = (value: object) => new TextEncoder().encode(JSON.stringify(value)).buffer;
   // No global volume, curvature or quality measure: no row beside the structure's and the ratio's.
   const statistics = {
@@ -218,7 +158,7 @@ describe('a built scan’s measurements', () => {
 describe('a batch run', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  const file = (name: string): BatchScan => ({ name, file: new File([], name) });
+  const folder = (name: string): BatchScan => ({ name, subject: { name, files: new Map() } });
   /** A route whose scans each wait to be settled: how many ran at once, and the listener of each. */
   function route() {
     const settle: {
@@ -236,58 +176,52 @@ describe('a batch run', () => {
         signal.addEventListener('abort', () => reject(signal.reason), { once: true });
       }).finally(() => running--);
     };
-    const given: BatchRoute = {
-      scan: (_, listener, signal) => start(listener, signal),
-      subject: (_, listener, signal) => start(listener, signal),
-    };
+    const given: BatchRoute = (_, listener, signal) => start(listener, signal);
     return { given, settle, listeners, most: () => most };
   }
   const statuses = (state: BatchState) => state.scans.map(({ status }) => status);
 
-  it('runs one scan at a time, keeps each one’s measurements, and goes on past one that fails', async () => {
+  it('runs one subject at a time, keeps each one’s measurements, and goes on past one that fails', async () => {
     const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
     const { given, settle, most } = route();
     const told: BatchState[] = [];
     const ran = runBatch(
-      [file('a.nii'), file('b.nii'), file('c.nii')],
+      [folder('a'), folder('b'), folder('c')],
       given,
-      true,
       (state) => told.push(state),
       new AbortController().signal,
     );
     await vi.waitFor(() => expect(settle).toHaveLength(1));
     expect(statuses(told.at(-1)!)).toEqual(['working', 'waiting', 'waiting']);
-    settle[0]!.resolve(built('a.nii'));
+    settle[0]!.resolve(built('a'));
     await vi.waitFor(() => expect(settle).toHaveLength(2));
-    const refused = new ScanError('input');
+    const refused = new ScanError('subjectGrid');
     settle[1]!.reject(refused);
     await vi.waitFor(() => expect(settle).toHaveLength(3));
-    settle[2]!.resolve(built('c.nii', 'no-licence'));
+    settle[2]!.resolve(built('c'));
     await ran;
     expect(most()).toBe(1);
     const last = told.at(-1)!;
     expect(last).toMatchObject({ running: false, share: 1 });
     expect(statuses(last)).toEqual(['measured', 'failed', 'measured']);
-    expect(last.scans[1]).toMatchObject({ name: 'b.nii', error: refused });
+    expect(last.scans[1]).toMatchObject({ name: 'b', error: refused });
     expect(logged).toHaveBeenCalledWith(refused);
     expect(last.scans.map((scan) => scan.status === 'measured' && scan.cortex)).toEqual([
-      'fitted',
+      'subject',
       false,
-      'no-licence',
+      'subject',
     ]);
     // Its figure never falls.
     const shares = told.map(({ share }) => share);
     expect(shares).toEqual([...shares].sort((a, b) => a - b));
   });
 
-  it('follows each scan’s stages: a volume’s by its fit, a subject’s read and built', async () => {
+  it('follows each subject’s stages, read and built', async () => {
     const { given, settle, listeners } = route();
     const told: BatchState[] = [];
-    const subject: Subject = { name: 'bert', files: new Map() };
     const ran = runBatch(
-      [file('a.nii'), { name: 'bert', subject }],
+      [folder('bert'), folder('ernie')],
       given,
-      false,
       (state) => told.push(state),
       new AbortController().signal,
     );
@@ -298,49 +232,39 @@ describe('a batch run', () => {
         .scans.find(
           (scan): scan is Extract<BatchEntry, { status: 'working' }> => scan.status === 'working',
         )!;
-    // Without a licence nothing is fitted, wherever WebGPU is; nothing is registered, and no lobules
-    // are labelled.
-    listeners[0]!.onRead({
-      input: { file: 'a.nii', shape: [1, 1, 1], voxel_mm: [1, 1, 1] },
-      fits: true,
-    });
-    expect(working().stages).toEqual(['reading', 'segmenting', 'building']);
-    listeners[0]!.onProgress({ stage: 'segmenting', fraction: 0.5 });
-    expect(working().progress).toEqual({ stage: 'segmenting', fraction: 0.5 });
+    // A folder is measured as it is built.
+    expect(working()).toMatchObject({ name: 'bert', stages: ['reading', 'building'] });
+    listeners[0]!.onProgress({ stage: 'building', fraction: 0.5 });
+    expect(working().progress).toEqual({ stage: 'building', fraction: 0.5 });
     const halfway = told.at(-1)!.share;
     expect(halfway).toBeGreaterThan(0.1);
     expect(halfway).toBeLessThan(0.5);
-    settle[0]!.resolve(built('a.nii', 'no-licence'));
+    settle[0]!.resolve(built('bert'));
     await vi.waitFor(() => expect(listeners).toHaveLength(2));
-    expect(working()).toMatchObject({ name: 'bert', stages: ['reading', 'building'] });
-    // The first scan is whole, the second's reading counts up with time.
+    expect(working()).toMatchObject({ name: 'ernie', stages: ['reading', 'building'] });
+    // The first subject is whole, the second's reading counts up with time.
     expect(told.at(-1)!.share).toBeCloseTo(0.5, 3);
-    // A report from a scan that has ended changes nothing.
+    // A report from a subject that has ended changes nothing.
     const before = told.length;
     listeners[0]!.onProgress({ stage: 'building', fraction: null });
-    listeners[0]!.onRead({
-      input: { file: 'a.nii', shape: [1, 1, 1], voxel_mm: [1, 1, 1] },
-      fits: false,
-    });
     expect(told).toHaveLength(before);
-    settle[1]!.resolve(built('bert', 'subject'));
+    settle[1]!.resolve(built('ernie'));
     await ran;
   });
 
-  it('cancels the scan running and those after it once aborted, and keeps what was measured', async () => {
+  it('cancels the subject running and those after it once aborted, and keeps what was measured', async () => {
     const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
     const { given, settle } = route();
     const told: BatchState[] = [];
     const stop = new AbortController();
     const ran = runBatch(
-      [file('a.nii'), file('b.nii'), file('c.nii')],
+      [folder('a'), folder('b'), folder('c')],
       given,
-      true,
       (state) => told.push(state),
       stop.signal,
     );
     await vi.waitFor(() => expect(settle).toHaveLength(1));
-    settle[0]!.resolve(built('a.nii'));
+    settle[0]!.resolve(built('a'));
     await vi.waitFor(() => expect(settle).toHaveLength(2));
     stop.abort();
     await ran;
@@ -356,46 +280,45 @@ describe('a batch run', () => {
 });
 
 describe('a batch’s table', () => {
-  const measured = (name: string, cortex: ScanStatistics['cortex']): BatchEntry => ({
+  const subject = (name: string): Subject => ({ name, files: new Map() });
+  const measured = (name: string): BatchEntry => ({
     name,
-    file: new File([], name),
+    subject: subject(name),
     status: 'measured',
-    ...measuredScan(built(name, cortex)),
+    ...measuredScan(built(name)),
   });
   const failed = (name: string, error: unknown): BatchEntry => ({
     name,
-    file: new File([], name),
+    subject: subject(name),
     status: 'failed',
     error,
   });
   const reason = (error: unknown) =>
     error instanceof ScanError ? `refused, ${error.code}` : 'other';
 
-  it('puts each scan’s sheet under one header, after a row of how its cortex was made, and a row for each scan that failed, their words outside the values', () => {
+  it('puts each subject’s sheet under one header, after a row of how its cortex was made, and a row for each subject that failed, their words outside the values', () => {
     const scans = [
-      measured('a.nii', 'fitted'),
-      failed('b, "copy".nii', new ScanError('input')),
-      { name: 'c.nii', file: new File([], 'c.nii'), status: 'cancelled' },
-      measured('d.nii', 'fit-failed'),
+      measured('bert'),
+      failed('b, "copy"', new ScanError('subjectGrid')),
+      { name: 'c', subject: subject('c'), status: 'cancelled' },
+      measured('ernie'),
     ] as BatchEntry[];
     expect(batchCsv(scans, reason)!.split('\n')).toEqual([
       'scan,measure,atlas,hemisphere,region,source_name,source_code,value,unit',
-      'a.nii,cortex,,,,fitted,,,',
-      'a.nii,volume,aseg,left,Left Thalamus,Left-Thalamus,10,7412,mm3',
-      'a.nii,white matter to cortex intensity,,,,,,1.5,ratio',
-      '"b, ""copy"".nii",failed,,,,"refused, input",,,',
-      'd.nii,cortex,,,,fit-failed,,,',
-      'd.nii,volume,aseg,left,Left Thalamus,Left-Thalamus,10,7412,mm3',
-      'd.nii,white matter to cortex intensity,,,,,,1.5,ratio',
+      'bert,cortex,,,,subject,,,',
+      'bert,volume,aseg,left,Left Thalamus,Left-Thalamus,10,7412,mm3',
+      'bert,white matter to cortex intensity,,,,,,1.5,ratio',
+      '"b, ""copy""",failed,,,,"refused, subjectGrid",,,',
+      'ernie,cortex,,,,subject,,,',
+      'ernie,volume,aseg,left,Left Thalamus,Left-Thalamus,10,7412,mm3',
+      'ernie,white matter to cortex intensity,,,,,,1.5,ratio',
       '',
     ]);
   });
 
-  it('is none until a scan is measured, and refuses sheets of other columns', () => {
-    expect(batchCsv([failed('a.nii', new Error('x'))], reason)).toBeNull();
-    const other = { ...measured('b.nii', 'fitted'), csv: 'scan,value\nb.nii,1\n' } as BatchEntry;
-    expect(() => batchCsv([measured('a.nii', 'fitted'), other], reason)).toThrow(
-      'b.nii’s sheet has another header',
-    );
+  it('is none until a subject is measured, and refuses sheets of other columns', () => {
+    expect(batchCsv([failed('a', new Error('x'))], reason)).toBeNull();
+    const other = { ...measured('b'), csv: 'scan,value\nb,1\n' } as BatchEntry;
+    expect(() => batchCsv([measured('a'), other], reason)).toThrow('b’s sheet has another header');
   });
 });
