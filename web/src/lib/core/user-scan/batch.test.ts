@@ -123,6 +123,28 @@ describe('the scans among the files given', () => {
     ).toEqual(['sub-01_T1w.nii']);
   });
 
+  it('refuses a subject’s folder without surfaces, as FastSurfer’s --seg_only writes it, naming the file', () => {
+    const segmented = [
+      'sub-01/mri/orig.mgz',
+      'sub-01/mri/mask.mgz',
+      'sub-01/mri/aparc.DKTatlas+aseg.deep.mgz',
+      'sub-01/scripts/deep-seg.log',
+    ].map(placed);
+    expect(() => batchScans(segmented)).toThrow(
+      expect.objectContaining({ code: 'subjectFile', file: 'surf/lh.white' }),
+    );
+    // Its mri folder chosen alone; a BIDS dataset's T1w files are measured as before.
+    expect(() =>
+      batchScans(segmented.slice(0, 3).map((file) => placed(file.webkitRelativePath.slice(7)))),
+    ).toThrow(expect.objectContaining({ code: 'subjectFile' }));
+    const dataset = [
+      placed('ds/dataset_description.json'),
+      placed('ds/sub-01/anat/sub-01_T1w.nii.gz'),
+      ...segmented.map((file) => placed(`ds/derivatives/fastsurfer/${file.webkitRelativePath}`)),
+    ];
+    expect(names(batchScans(dataset))).toEqual(['sub-01_T1w.nii.gz']);
+  });
+
   it('refuses a BIDS dataset that holds no T1w file', () => {
     const t2 = [placed('ds/dataset_description.json'), placed('ds/sub-01/anat/sub-01_T2w.nii.gz')];
     expect(() => batchScans(t2)).toThrow(expect.objectContaining({ code: 'bids' }));

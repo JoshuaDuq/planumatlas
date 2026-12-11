@@ -24,6 +24,8 @@ const T1W = new RegExp(
 );
 const ANAT = new RegExp(`^sub-(${LABEL})/(?:ses-(${LABEL})/)?anat/([^/]+)$`);
 const SUBJECT_MARK = '/surf/lh.white';
+// The conformed volume recon-all and FastSurfer both write first.
+const SUBJECT_VOLUME = /(^|\/)mri\/orig\.mgz$/;
 
 /**
  * The T1w files of the BIDS datasets among `files`, each dataset the folder that holds
@@ -66,7 +68,8 @@ function apart(scans: (BatchScan & { path: string })[]): BatchScan[] {
 /**
  * The scans among `files`: the FreeSurfer subjects of a SUBJECTS_DIR (subject.ts), else the T1w files
  * of a BIDS dataset, else the volumes where there are several. None where the files hold one volume
- * or none, as DICOM files do. A BIDS dataset without a T1w file is refused (`bids`).
+ * or none, as DICOM files do. A BIDS dataset without a T1w file is refused (`bids`), and so is a
+ * subject's folder without surfaces, as FastSurfer's --seg_only writes it (`subjectFile`).
  */
 export function batchScans(files: readonly File[]): BatchScan[] {
   const subjects = subjectFolders(files);
@@ -81,6 +84,8 @@ export function batchScans(files: readonly File[]): BatchScan[] {
   }
   const bids = bidsT1w(files);
   if (bids?.length === 0) throw new ScanError('bids');
+  if (!bids && files.some((file) => SUBJECT_VOLUME.test(pathOf(file))))
+    throw new ScanError('subjectFile', { file: SUBJECT_MARK.slice(1) });
   const volumes = bids ?? files.filter(({ name }) => VOLUME.test(name));
   if (!bids && volumes.length < 2) return [];
   return apart(volumes.map((file) => ({ name: file.name, file, path: pathOf(file) })));
