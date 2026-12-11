@@ -341,11 +341,18 @@ function readme(
               "  MindSnap's Desikan-Killiany label at each vertex, as FreeSurfer annotations with aparc's colour",
               '  table. The archive holds the other atlases once the scan shows them.',
             ]),
-      '',
-      names(surfaces.cortex),
-      '  The cortex as FreeSurfer label files: the vertices whose Desikan-Killiany label is a cortical',
-      '  region, at their white-surface position. The medial wall is left out.',
     );
+    if (surfaces.cortex.length)
+      lines.push(
+        '',
+        names(surfaces.cortex),
+        ...(subject
+          ? ['  The subject’s cortex labels, as the folder holds them.']
+          : [
+              '  The cortex as FreeSurfer label files: the vertices whose Desikan-Killiany label is a cortical',
+              '  region, at their white-surface position. The medial wall is left out.',
+            ]),
+      );
   }
   if (carried.length)
     lines.push(
@@ -400,8 +407,17 @@ export async function scanExport(
   }>('manifest.json');
   const subject = statistics.cortex === 'subject';
   const labels = subject ? SUBJECT_LABELS : EXPORT_LABELS;
+  // FreeSurfer's files the measures were read from, by their paths; a subject's scan, labels and
+  // cortex labels among them.
+  const prefix = freesurferFile('');
+  const freesurfer = [...files.keys()]
+    .filter((name) => name.startsWith(prefix))
+    .map((name) => name.slice(prefix.length))
+    .sort()
+    .map((name) => ({ name, bytes: new Uint8Array(file(freesurferFile(name))) }));
+  const own = (name: string) => freesurfer.find((entry) => entry.name === name);
   // A cortex meshed from the labels follows the voxels and is no surface to hand on.
-  const surfaces =
+  const built =
     statistics.cortex === 'fitted' || subject
       ? surfaceFiles(
           file,
@@ -411,15 +427,12 @@ export async function scanExport(
           subject || statistics.registration !== null,
         )
       : null;
-  // FreeSurfer's files the measures were read from, by their paths; a subject's scan and labels
-  // among them.
-  const prefix = freesurferFile('');
-  const freesurfer = [...files.keys()]
-    .filter((name) => name.startsWith(prefix))
-    .map((name) => name.slice(prefix.length))
-    .sort()
-    .map((name) => ({ name, bytes: new Uint8Array(file(freesurferFile(name))) }));
-  const own = (name: string) => freesurfer.find((entry) => entry.name === name);
+  // A subject's cortex labels are the folder's own, where it holds them: its MeanThickness is read
+  // over them (subject.ts).
+  const surfaces =
+    built && subject
+      ? { ...built, cortex: built.cortex.flatMap(({ name }) => own(name) ?? []) }
+      : built;
   const scan = async () => {
     const [cropped, t1] = await Promise.all([gunzip('aseg.volume'), gunzip('mri.volume')]);
     return [
@@ -434,7 +447,9 @@ export async function scanExport(
         return entry;
       })
     : await scan();
-  const carried = freesurfer.filter((entry) => !volumeEntries.includes(entry));
+  const carried = freesurfer.filter(
+    (entry) => !volumeEntries.includes(entry) && !surfaces?.cortex.includes(entry),
+  );
   // The lobules' cut holds their labels where they lie, on the segmentation's crop (files.ts).
   const lobules = json<{ atlases: Record<string, { file: string; labels: CutLabel[] }> }>(
     'tissue-labels.json',

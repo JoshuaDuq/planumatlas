@@ -69,6 +69,7 @@ const hemisphereFiles = (hemi: Hemisphere): Record<HemisphereFile, string> => ({
 });
 const LABELS = 'mri/aparc+aseg.mgz';
 const ASEG = 'mri/aseg.mgz';
+const cortexLabel = (hemi: Hemisphere) => `label/${hemi}.cortex.label`;
 const T1 = 'mri/orig.mgz';
 const TALAIRACH = 'mri/transforms/talairach.xfm';
 // What FastSurfer, run without --fsaparc, links aparc+aseg.mgz and ?h.aparc.annot to: its DKT labels
@@ -285,8 +286,8 @@ export async function readSubjectFiles({ files, archive }: Subject): Promise<Sub
     // A subject's archive gives the version its provenance states (`buildSubjectFiles`).
     provenance ? undefined : files.get(BUILD_STAMP)?.text(),
     folder ? files.get(WARP_FILE)?.arrayBuffer() : undefined,
-    provenance ? undefined : files.get(ASEG)?.arrayBuffer(),
-    provenance ? undefined : readCortexLabels(files),
+    folder ? files.get(ASEG)?.arrayBuffer() : undefined,
+    folder ? readCortexLabels(files) : undefined,
     folder ? readQualityFiles(files) : fitted ? contrast() : {},
     files.get(CEREBNET_FILE)?.arrayBuffer(),
   ]);
@@ -332,7 +333,7 @@ async function readCortexLabels(
   files: Subject['files'],
 ): Promise<Record<Hemisphere, ArrayBuffer> | undefined> {
   const [lh, rh] = await Promise.all(
-    HEMISPHERES.map((hemi) => files.get(`label/${hemi}.cortex.label`)?.arrayBuffer()),
+    HEMISPHERES.map((hemi) => files.get(cortexLabel(hemi))?.arrayBuffer()),
   );
   return lh && rh && { lh, rh };
 }
@@ -365,7 +366,7 @@ export const subjectBuffers = ({
  * The folder's own files that its measures and MNI152 space are read from, by their path in it, as
  * it holds them: its archive holds them too (export.ts), and is read back as the folder.
  */
-const folderFiles = ({ labels, t1, talairach, warp, quality }: SubjectBuffers) =>
+const folderFiles = ({ labels, t1, talairach, warp, aseg, cortex, quality }: SubjectBuffers) =>
   new Map<string, ArrayBuffer>([
     [T1, t1],
     [LABELS, labels],
@@ -373,6 +374,8 @@ const folderFiles = ({ labels, t1, talairach, warp, quality }: SubjectBuffers) =
       ? []
       : [[TALAIRACH, new TextEncoder().encode(talairach).buffer] as const]),
     ...(warp ? [[WARP_FILE, warp] as const] : []),
+    ...(aseg ? [[ASEG, aseg] as const] : []),
+    ...(cortex ? HEMISPHERES.map((hemi) => [cortexLabel(hemi), cortex[hemi]] as const) : []),
     ...Object.entries(quality),
   ]);
 

@@ -140,12 +140,7 @@ function expectReadBack(
   expect(second!.cortex).toBe(cortex);
   // Every measure, value for value; only building the anatomy is timed again.
   second!.seconds.building = first!.seconds.building;
-  // Every measure but those of aseg.mgz and the cortex labels, which the archive does not hold: its
-  // structures are voxel counts, and a subject's hemisphere means are over their vertices above 0.
-  expect(second).not.toHaveProperty('partial_volumes');
-  if (cortex === 'subject' && second!.thickness)
-    second!.thickness.hemispheres = first!.thickness!.hemispheres;
-  expect(second).toEqual({ ...first, partial_volumes: undefined });
+  expect(second).toEqual(first);
 }
 
 /** An uncompressed MGH volume of `size` mm voxels in LIA order, its centre at (3, −4, 5) mm. */
@@ -759,6 +754,9 @@ describe('the anatomy of a subject', () => {
       'mri/aparc+aseg.mgz': buffers.labels,
       [WARP_FILE]: buffers.warp!,
       'mri/norm.mgz': buffers.quality['mri/norm.mgz']!,
+      'mri/aseg.mgz': buffers.aseg!,
+      'label/lh.cortex.label': buffers.cortex!.lh,
+      'label/rh.cortex.label': buffers.cortex!.rh,
     };
     const talairach = 'mri/transforms/talairach.xfm';
     expect([...measures.keys()].sort()).toEqual(
@@ -1132,6 +1130,7 @@ describe('the anatomy of a subject', () => {
           .map((f) => `label/${f}`),
         ...both('cortex.label').map((f) => `label/${f}`),
         // In the order of their paths.
+        'mri/aseg.mgz',
         'mri/norm.mgz',
         WARP_FILE,
         'mri/transforms/talairach.xfm',
@@ -1148,11 +1147,16 @@ describe('the anatomy of a subject', () => {
     own('mri/transforms/talairach.xfm', new TextEncoder().encode(TALAIRACH));
     own(WARP_FILE, buffers.warp!);
     own('mri/norm.mgz', buffers.quality['mri/norm.mgz']!);
+    own('mri/aseg.mgz', buffers.aseg!);
+    for (const hemi of HEMISPHERES) own(`label/${hemi}.cortex.label`, buffers.cortex![hemi]);
     const readme = new TextDecoder().decode(entries.get('bert-planum/README.txt'));
     expect(readme).toContain('Subject: bert');
+    expect(readme).toContain(
+      'label/lh.cortex.label, label/rh.cortex.label\n  The subject’s cortex labels',
+    );
     expect(readme).toContain('Exported: 2026-12-08');
     expect(readme).toContain(
-      `mri/norm.mgz, ${WARP_FILE}, mri/transforms/talairach.xfm\n  The subject folder’s own files`,
+      `mri/aseg.mgz, mri/norm.mgz, ${WARP_FILE}, mri/transforms/talairach.xfm\n  The subject folder’s own files`,
     );
     // The areas and thickness of the atlases the folder has no table of.
     expect(new TextDecoder().decode(entries.get(`bert-planum/${EXPORT_STATISTICS}`))).toContain(
@@ -1214,14 +1218,11 @@ describe('the anatomy of a subject', () => {
       { onView() {}, onProgress() {} },
     );
     expectReadBack(saved, reopened, 'bert-planum', 'subject');
-    // Its archive holds the files it was read from; the README adds that it was read back, and the
-    // CSV lacks the measures of aseg.mgz and the cortex labels.
+    // Its archive holds the files it was read from; the README adds that it was read back.
     const again = await scanExport(reopened, new Date(2026, 11, 8));
     expect(again.name).toBe(name);
     const [first, second] = [bytes, again.bytes].map((zipped) =>
-      readZip(zipped).filter(
-        ({ name }) => !name.endsWith(EXPORT_README) && !name.endsWith(EXPORT_STATISTICS),
-      ),
+      readZip(zipped).filter(({ name }) => !name.endsWith(EXPORT_README)),
     );
     expect(second!.map(({ name }) => name)).toEqual(first!.map(({ name }) => name));
     second!.forEach((entry, n) =>
@@ -1294,9 +1295,43 @@ describe('the anatomy of a subject', () => {
           onProgress() {},
         }),
       );
+      const before = statisticsOf(older);
       expect(reopened.input.freesurfer).toBe('5.2.0');
-      expect(reopened.volumes).toEqual(statisticsOf(older).volumes);
-      expect(reopened.surface_measures).toEqual(statisticsOf(older).surface_measures);
+      expect({ ...reopened, seconds: before.seconds }).toEqual(before);
+      const { regions } = JSON.parse(new TextDecoder().decode(older.get('manifest.json'))) as {
+        regions: Region[];
+      };
+      const cautions = (statistics: ScanStatistics) =>
+        statisticsSheet({ regions, atlases: [], statistics, atlas: 'desikan', lang: 'en' })
+          .cautions;
+      expect(cautions(reopened)).toEqual(cautions(before));
+    }, 120_000);
+
+    it('reads back the archive of a folder that names no version and holds no cortex labels as such', async () => {
+      stubOcclusionWorkers(cast);
+      const listener = { onView() {}, onProgress() {} };
+      const bare = await subjectFiles(
+        NAME,
+        { ...buffers, stamp: undefined, cortex: undefined },
+        given,
+        fsaverage,
+        listener,
+      );
+      const { name, bytes } = await scanExport(bare, new Date(2026, 11, 10));
+      expect(readZip(bytes).some(({ name }) => name.endsWith('.cortex.label'))).toBe(false);
+      const subject = subjectFolder(await unpacked([new File([bytes as BlobPart], name)]))!;
+      const reopened = statisticsOf(
+        await subjectFiles(
+          subject.name,
+          await readSubjectFiles(subject),
+          given,
+          fsaverage,
+          listener,
+        ),
+      );
+      const before = statisticsOf(bare);
+      expect(before.input.freesurfer).toBeNull();
+      expect({ ...reopened, seconds: before.seconds }).toEqual(before);
     }, 120_000);
   });
 
