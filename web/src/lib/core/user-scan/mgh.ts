@@ -90,6 +90,58 @@ async function inflate(buffer: ArrayBuffer): Promise<Uint8Array<ArrayBuffer>> {
   }
 }
 
+/** The header alone, of a .mgz inflated no further than its end. */
+async function head(buffer: ArrayBuffer): Promise<DataView> {
+  const bytes = new Uint8Array(buffer);
+  if (bytes[0] !== 0x1f || bytes[1] !== 0x8b)
+    return new DataView(bytes.slice(0, HEADER_BYTES).buffer);
+  const reader = slices(buffer).pipeThrough(new DecompressionStream('gzip')).getReader();
+  const damaged = (cause: unknown): never => {
+    throw new ScanError('mghGzip', { cause });
+  };
+  const header = new Uint8Array(HEADER_BYTES);
+  let length = 0;
+  while (length < HEADER_BYTES) {
+    const { value } = await reader.read().catch(damaged);
+    if (!value) break;
+    const part = value.subarray(0, HEADER_BYTES - length);
+    header.set(part, length);
+    length += part.length;
+  }
+  await reader.cancel().catch(damaged);
+  return new DataView(header.buffer, 0, length);
+}
+
+/**
+ * The grid nibabel reads from the header (`MGHHeader.get_affine`): each axis's direction cosines
+ * times its voxel size, placed so that the centre voxel, `shape / 2`, lies at the header's `c_ras`.
+ */
+function gridOf(view: DataView, shape: readonly number[]) {
+  const float = (at: number) => view.getFloat32(at);
+  const size = [30, 34, 38].map(float);
+  // x_r x_a x_s, then y's and z's: one axis's direction in world RAS after another.
+  const cosines = Array.from({ length: 9 }, (_, i) => float(42 + 4 * i));
+  const centre = [78, 82, 86].map(float);
+  const affine = [0, 1, 2].map((row) => {
+    const linear = [0, 1, 2].map((axis) => cosines[axis * 3 + row]! * size[axis]!);
+    const offset = centre[row]! - linear.reduce((sum, v, axis) => sum + (v * shape[axis]!) / 2, 0);
+    return [...linear, offset];
+  });
+  return { size, affine };
+}
+
+/**
+ * A volume's shape and grid, from its header alone: what `mghToNifti` places its values on. A
+ * subject's labels are checked on it before the folder's other files are read (subject.ts).
+ */
+export async function mghGrid(
+  buffer: ArrayBuffer,
+): Promise<{ shape: [number, number, number]; voxelToWorld: number[][] }> {
+  const view = await head(buffer);
+  const { shape } = layout(view);
+  return { shape, voxelToWorld: gridOf(view, shape).affine };
+}
+
 /**
  * The header of a single-file little-endian NIfTI-1 volume, written at the start of `out`: its shape,
  * voxel sizes in millimetres, data type, and an sform to scanner RAS with no qform.
@@ -120,11 +172,7 @@ export function writeNiftiHeader(
   out.set([0x6e, 0x2b, 0x31, 0], 344);
 }
 
-/**
- * The volume as an uncompressed little-endian NIfTI-1 file with an sform and no qform. The grid is
- * nibabel's (`MGHHeader.get_affine`): each axis's direction cosines times its voxel size, placed so
- * that the centre voxel, `shape / 2`, lies at the header's `c_ras`.
- */
+/** The volume as an uncompressed little-endian NIfTI-1 file with an sform and no qform, on `gridOf`'s grid. */
 export async function mghToNifti(buffer: ArrayBuffer): Promise<ArrayBuffer> {
   const head = new Uint8Array(buffer, 0, Math.min(2, buffer.byteLength));
   const file =
@@ -133,16 +181,7 @@ export async function mghToNifti(buffer: ArrayBuffer): Promise<ArrayBuffer> {
   const { shape, type, end } = layout(view);
   if (file.byteLength < end) throw new MapFileError('truncated', [end, file.byteLength]);
 
-  const float = (at: number) => view.getFloat32(at);
-  const size = [30, 34, 38].map(float);
-  // x_r x_a x_s, then y's and z's: one axis's direction in world RAS after another.
-  const cosines = Array.from({ length: 9 }, (_, i) => float(42 + 4 * i));
-  const centre = [78, 82, 86].map(float);
-  const affine = [0, 1, 2].map((row) => {
-    const linear = [0, 1, 2].map((axis) => cosines[axis * 3 + row]! * size[axis]!);
-    const offset = centre[row]! - linear.reduce((sum, v, axis) => sum + (v * shape[axis]!) / 2, 0);
-    return [...linear, offset];
-  });
+  const { size, affine } = gridOf(view, shape);
 
   const voxels = shape[0] * shape[1] * shape[2];
   const out = new Uint8Array(NIFTI_HEADER_BYTES + voxels * type.bytes);

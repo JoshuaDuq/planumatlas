@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { gunzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readManifest } from '../../engine/model/test-support.ts';
 import { createField } from '../coordinates/field.ts';
@@ -197,6 +197,16 @@ function mgh(values: Uint16Array | Uint8Array, shape: readonly number[] = GRID, 
   return out.buffer;
 }
 
+/** A label volume's header on FreeSurfer's conformed grid, then `marker`: all that is read of it before the worker. */
+const conformed = (marker = '') =>
+  new Uint8Array([...new Uint8Array(mgh(new Uint8Array(0))), ...new TextEncoder().encode(marker)]);
+/** A folder's file: a label volume's conformed header and its path, any other file its path. */
+const folderFile = (root: string, path: string) =>
+  placed(`${root}/${path}`, /aseg[^/]*\.mgz$/.test(path) ? conformed(path) : path);
+/** The path a file of `folderFile` holds. */
+const markerOf = (buffer: ArrayBuffer, label = false) =>
+  new TextDecoder().decode(label ? buffer.slice(284) : buffer);
+
 const FILES = [
   'mri/aparc+aseg.mgz',
   'mri/orig.mgz',
@@ -338,10 +348,10 @@ describe('a FreeSurfer subject among the files of a folder', () => {
   });
 
   it('reads each file the anatomy is made from, and names the first one missing', async () => {
-    const all = FILES.map((path) => placed(`bert/${path}`, path));
+    const all = FILES.map((path) => folderFile('bert', path));
     const text = (buffer: ArrayBuffer) => new TextDecoder().decode(buffer);
     const read = await readSubjectFiles(subjectFolder(all)!);
-    expect(text(read.labels)).toBe('mri/aparc+aseg.mgz');
+    expect(markerOf(read.labels, true)).toBe('mri/aparc+aseg.mgz');
     expect(text(read.t1)).toBe('mri/orig.mgz');
     expect(
       Object.fromEntries(Object.entries(read.hemispheres.rh).map(([k, v]) => [k, text(v)])),
@@ -402,7 +412,9 @@ describe('a FreeSurfer subject among the files of a folder', () => {
     const mapped = HEMISPHERES.map((hemi) => `label/${hemi}.aparc.DKTatlas.mapped.annot`);
     // FastSurfer links aparc.annot to its mapped annotation, and a folder is read through its links.
     const bytes = (path: string) => (path.endsWith('.annot') ? `DKT ${path.slice(6, 8)}` : path);
-    const fast = [...own, ...mapped].map((path) => placed(`sub-01/${path}`, bytes(path)));
+    const fast = [...own, ...mapped].map((path) =>
+      path.endsWith('.annot') ? placed(`sub-01/${path}`, bytes(path)) : folderFile('sub-01', path),
+    );
     const read = await readSubjectFiles(subjectFolder(fast)!);
     expect(read.desikanMapped).toBe(true);
     expect(Object.keys(read.hemispheres.lh)).toEqual([
@@ -421,7 +433,7 @@ describe('a FreeSurfer subject among the files of a folder', () => {
     );
     expect((await readSubjectFiles(subjectFolder(both)!)).desikanMapped).toBe(false);
     expect(
-      (await readSubjectFiles(subjectFolder(FILES.map((f) => placed(`bert/${f}`, f)))!))
+      (await readSubjectFiles(subjectFolder(FILES.map((f) => folderFile('bert', f)))!))
         .desikanMapped,
     ).toBe(false);
   });
@@ -431,19 +443,17 @@ describe('a FreeSurfer subject among the files of a folder', () => {
       ...FILES.filter((path) => !/aparc/.test(path)),
       'mri/aparc.DKTatlas+aseg.mapped.mgz',
       ...HEMISPHERES.map((hemi) => `label/${hemi}.aparc.DKTatlas.mapped.annot`),
-    ].map((path) => placed(`sub-01/${path}`, path));
+    ].map((path) => folderFile('sub-01', path));
     const read = await readSubjectFiles(subjectFolder(unlinked)!);
     const text = (buffer: ArrayBuffer) => new TextDecoder().decode(buffer);
-    expect(text(read.labels)).toBe('mri/aparc.DKTatlas+aseg.mapped.mgz');
+    expect(markerOf(read.labels, true)).toBe('mri/aparc.DKTatlas+aseg.mapped.mgz');
     expect(text(read.hemispheres.rh.desikan!)).toBe('label/rh.aparc.DKTatlas.mapped.annot');
     expect(read.desikanMapped).toBe(true);
   });
 
   it('reads the pial surface FreeSurfer 7 links to, where the link was not followed', async () => {
     const linked = [
-      ...FILES.filter((path) => path !== 'surf/lh.pial').map((path) =>
-        placed(`bert/${path}`, path),
-      ),
+      ...FILES.filter((path) => path !== 'surf/lh.pial').map((path) => folderFile('bert', path)),
       placed('bert/surf/lh.pial.T1', 'the linked surface'),
     ];
     const read = await readSubjectFiles(subjectFolder(linked)!);
@@ -462,6 +472,39 @@ describe('a FreeSurfer subject among the files of a folder', () => {
     const own = await readSubjectFiles(subjectFolder(both)!);
     expect(new TextDecoder().decode(own.hemispheres.lh.pial)).toBe('the surface');
   });
+
+  it('refuses labels off the conformed grid, as -hires leaves them, before reading the other files', async () => {
+    const read: string[] = [];
+    // Each file read is recorded.
+    const watched = (file: File) => {
+      for (const method of ['arrayBuffer', 'text'] as const) {
+        const own = file[method].bind(file);
+        Object.defineProperty(file, method, {
+          value: () => (read.push(pathOf(file)), own()),
+        });
+      }
+      return file;
+    };
+    const gzip = (bytes: Uint8Array) => new Uint8Array(gzipSync(bytes));
+    const hires = gzip(new Uint8Array(mgh(new Uint8Array(0), [320, 320, 320], 0.8)));
+    const folder = (labels: Uint8Array<ArrayBuffer>) =>
+      subjectFolder(
+        FILES.map((path) =>
+          watched(
+            path === 'mri/aparc+aseg.mgz'
+              ? placed(`bert/${path}`, labels)
+              : folderFile('bert', path),
+          ),
+        ),
+      )!;
+    await expect(readSubjectFiles(folder(hires))).rejects.toMatchObject({ code: 'subjectGrid' });
+    expect(read).toEqual(['bert/mri/aparc+aseg.mgz']);
+    // Gzipped on the grid, as recon-all writes it, every file is read.
+    read.length = 0;
+    await readSubjectFiles(folder(gzip(conformed())));
+    expect(read.sort()).toEqual(FILES.map((path) => `bert/${path}`).sort());
+  });
+
 });
 
 describe('a subject’s labels', () => {

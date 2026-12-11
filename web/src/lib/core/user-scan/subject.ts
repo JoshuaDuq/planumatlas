@@ -23,7 +23,7 @@ import {
 } from './export.ts';
 import { scanFiles } from './files.ts';
 import { readLayers, type AtlasId, type Fsaverage } from './fsaverage/read.ts';
-import { mghToNifti } from './mgh.ts';
+import { mghGrid, mghToNifti } from './mgh.ts';
 import { ASEG_LABELS, DESIKAN_LABELS, isCortex } from './mindsnap.ts';
 import { templateSpace, WARP_FILE } from './mni.ts';
 import { PROVENANCE_FILE, readProvenance, type ScanProvenance } from './provenance.ts';
@@ -202,7 +202,8 @@ const sameBytes = (a: ArrayBuffer, b: ArrayBuffer) => {
 /**
  * The bytes of every file the anatomy is read from. A folder without one is refused, the file named
  * (`subjectFile`): recon-all writes them all by the time it ends. FastSurfer writes the Destrieux
- * annotations only with --fsaparc, so a folder may hold neither. An archive holds what its
+ * annotations only with --fsaparc, so a folder may hold neither. Labels off the conformed grid are
+ * refused from their header (`subjectGrid`), the other files unread. An archive holds what its
  * provenance says the scan had (`archiveFile`): sphere.reg and the sulcal depth once registered,
  * and as annotations only a subject folder's own; the other atlases are read through sphere.reg.
  */
@@ -239,10 +240,12 @@ export async function readSubjectFiles({ files, archive }: Subject): Promise<Sub
     const mapped = await files.get(mappedAnnotation(hemi))?.arrayBuffer();
     return { read: Object.fromEntries(entries) as HemisphereBuffers, mapped };
   };
-  const [labels, t1, lh, rh, talairach, warp, quality, cerebnet] = await Promise.all([
-    provenance
-      ? read(provenance.cortex === 'subject' ? EXPORT_SUBJECT_LABELS : EXPORT_LABELS)
-      : read(LABELS, [MAPPED_LABELS]),
+  const labels = await (provenance
+    ? read(provenance.cortex === 'subject' ? EXPORT_SUBJECT_LABELS : EXPORT_LABELS)
+    : read(LABELS, [MAPPED_LABELS]));
+  // A subject run with -hires is refused before its other files are read.
+  if (!provenance && !isConformed(await mghGrid(labels))) throw new ScanError('subjectGrid');
+  const [t1, lh, rh, talairach, warp, quality, cerebnet] = await Promise.all([
     read(T1),
     hemisphere('lh'),
     hemisphere('rh'),

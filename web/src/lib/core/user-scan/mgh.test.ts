@@ -7,7 +7,7 @@ import { test } from 'vitest';
 import { readRepoJson, repoRoot } from '../../../../test/repo.ts';
 import { MapFileError } from '../user-map/map-file-error.ts';
 import { MAX_VOXELS, readNifti } from '../user-map/nifti.ts';
-import { isMgh, mghToNifti } from './mgh.ts';
+import { isMgh, mghGrid, mghToNifti } from './mgh.ts';
 import { ScanError } from './scan-error.ts';
 
 interface Case {
@@ -155,6 +155,37 @@ test('a volume whose header states no grid is refused, not placed on an assumed 
   const unplaced = cases.filter((one) => !one.placed);
   assert.equal(unplaced.length, 1);
   await assert.rejects(mghToNifti(bytes(unplaced[0]!.file).buffer), refusedAs('mghGrid'));
+  await assert.rejects(mghGrid(bytes(unplaced[0]!.file).buffer), refusedAs('mghGrid'));
+});
+
+test('a volume’s header alone gives the grid nibabel reads, a .mgz inflated only that far', async () => {
+  const volumes = [
+    ...cases
+      .filter((one) => one.placed)
+      .map(({ file, shape, affine }) => ({ buffer: bytes(file).buffer, shape, affine })),
+    ...freesurfer.map(({ path, shape, affine }) => {
+      const file = readFileSync(resolve(repoRoot, path));
+      return {
+        buffer: file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength),
+        shape,
+        affine,
+      };
+    }),
+  ];
+  for (const { buffer, shape, affine } of volumes) {
+    const grid = await mghGrid(buffer);
+    assert.deepEqual(grid.shape, shape);
+    grid.voxelToWorld.flat().forEach((value, i) => {
+      const target = affine.flat()[i]!;
+      assert.ok(
+        Math.abs(value - target) <= 4 * F32 * Math.max(1, Math.abs(target)),
+        `affine ${i}: ${value} ≠ ${target}`,
+      );
+    });
+  }
+  // A gzipped header cut short is refused as one.
+  const header = gzip(bytes(named('int32').file).slice(0, 200));
+  await assert.rejects(mghGrid(header), refusedAs('mgh'));
 });
 
 test('a file that is not an MGH volume is refused, gzipped or not', async () => {
