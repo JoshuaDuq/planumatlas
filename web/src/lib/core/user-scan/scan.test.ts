@@ -125,6 +125,13 @@ describe('readScan', () => {
     ).rejects.toThrow(placement);
   });
 
+  it('stops a higher-coded qform 1 mm from the sform, and reads one within 0.1 mm of it', async () => {
+    await expect(readScan(file(2, 1, [-2, -3, -3]))).rejects.toThrow(placement);
+    await expect(readScan(file(2, 1, [-2, -3, -4.09]))).resolves.toMatchObject({
+      shape: [4, 5, 6],
+    });
+  });
+
   it('reads a higher-coded qform that agrees with the sform, and a lower-coded one that does not', async () => {
     await expect(readScan(file(2, 1, [-2, -3, -4]))).resolves.toMatchObject({ shape: [4, 5, 6] });
     // Under qform_code 1 = sform_code, brainchop also takes the sform.
