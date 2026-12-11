@@ -173,7 +173,7 @@ export const en = {
     choose: 'Choose a file…',
     chooseFolder: 'Choose a folder…',
     accepts:
-      'One T1-weighted 3-D volume: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) or a DICOM series; or a FreeSurfer subject folder, or an archive Planum saved (.zip). Several volumes, a BIDS dataset or a SUBJECTS_DIR are measured into one table.',
+      'One T1-weighted 3-D volume: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) or a DICOM series; or a FreeSurfer subject folder, or an archive Planum saved (.zip). Several volumes, a BIDS dataset or a SUBJECTS_DIR are measured into one table, a T1 without the registration or the cerebellar lobules.',
     // DICOM files: dcm2niix lists their series, the reader chooses one, and it is converted.
     dicom: {
       files: (files: number) => count(files, 'file', 'en'),
@@ -495,7 +495,7 @@ export const fr: typeof en = {
     choose: 'Choisir un fichier…',
     chooseFolder: 'Choisir un dossier…',
     accepts:
-      'Un volume 3D pondéré en T1 : NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) ou une série DICOM ; ou un dossier de sujet FreeSurfer, ou une archive enregistrée par Planum (.zip). Plusieurs volumes, un jeu de données BIDS ou un SUBJECTS_DIR sont mesurés en un seul tableau.',
+      'Un volume 3D pondéré en T1 : NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) ou une série DICOM ; ou un dossier de sujet FreeSurfer, ou une archive enregistrée par Planum (.zip). Plusieurs volumes, un jeu de données BIDS ou un SUBJECTS_DIR sont mesurés en un seul tableau, une IRM T1 sans le recalage ni les lobules du cervelet.',
     dicom: {
       files: (files: number) => count(files, 'file', 'fr'),
       listing: (files: number) => `Lecture de ${count(files, 'file', 'fr')}…`,

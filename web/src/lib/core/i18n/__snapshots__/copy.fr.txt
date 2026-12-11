@@ -3837,7 +3837,7 @@
    "dropping": "Déposez le fichier ou le dossier pour l’ouvrir",
    "choose": "Choisir un fichier…",
    "chooseFolder": "Choisir un dossier…",
-   "accepts": "Un volume 3D pondéré en T1<NNBSP>: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) ou une série DICOM<NNBSP>; ou un dossier de sujet FreeSurfer, ou une archive enregistrée par Planum (.zip). Plusieurs volumes, un jeu de données BIDS ou un SUBJECTS_DIR sont mesurés en un seul tableau.",
+   "accepts": "Un volume 3D pondéré en T1<NNBSP>: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) ou une série DICOM<NNBSP>; ou un dossier de sujet FreeSurfer, ou une archive enregistrée par Planum (.zip). Plusieurs volumes, un jeu de données BIDS ou un SUBJECTS_DIR sont mesurés en un seul tableau, une IRM T1 sans le recalage ni les lobules du cervelet.",
    "dicom": {
     "files": [
      "[\"Alpha\"] → \"Alpha fichiers\"",
