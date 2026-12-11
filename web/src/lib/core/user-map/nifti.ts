@@ -338,6 +338,31 @@ function bestAffine(view: DataView, little: boolean): number[][] {
   return affine;
 }
 
+/**
+ * The qform of a NIfTI-1 file whose stored qform_code exceeds a set sform_code: there nifti-reader-js
+ * and brainchop place the volume with it, where `readNifti` takes the sform. Null otherwise. Only the
+ * header of a .nii.gz is inflated; the file must have been read by `readNifti`.
+ */
+export async function qformOverSform(buffer: ArrayBuffer): Promise<number[][] | null> {
+  let view = new DataView(buffer);
+  if (view.getUint8(0) === 0x1f && view.getUint8(1) === 0x8b) {
+    const reader = slices(buffer).pipeThrough(new DecompressionStream('gzip')).getReader();
+    const header = new Uint8Array(HEADER_BYTES);
+    for (let length = 0; length < HEADER_BYTES;) {
+      const { value } = await reader.read();
+      if (!value) throw new Error('The header was read before');
+      header.set(value.subarray(0, HEADER_BYTES - length), length);
+      length += value.length;
+    }
+    await reader.cancel();
+    view = new DataView(header.buffer);
+  }
+  const little = byteOrder(view);
+  const [qformCode, sformCode] = [252, 254].map((offset) => view.getInt16(offset, little));
+  if (!(sformCode! >= 1 && sformCode! <= 5 && qformCode! > sformCode!)) return null;
+  return [...qform((offset) => view.getFloat32(offset, little)), [0, 0, 0, 1]];
+}
+
 /** nibabel's `get_qform()`: `fillpositive` for w, then `quat2mat`, zooms and qfac. */
 function qform(float: (offset: number) => number): number[][] {
   const [x, y, z] = [256, 260, 264].map(float) as [number, number, number];

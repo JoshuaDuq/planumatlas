@@ -1,8 +1,10 @@
+import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { VOXEL_TO_SURFACE } from './anatomy.ts';
+import { NIFTI_HEADER_BYTES, writeNiftiHeader } from './mgh.ts';
 import { MINDSNAP_CODES } from './mindsnap.ts';
 import { ScanError } from './scan-error.ts';
-import { checkLabels, checkPlacement, surfaceAreas, whiteToCortex } from './scan.ts';
+import { checkLabels, checkPlacement, readScan, surfaceAreas, whiteToCortex } from './scan.ts';
 
 // A right triangle with 10 mm legs (50 mm²) as the white surface, scaled 2× (200 mm²) as the pial.
 const white = Float32Array.of(0, 0, 0, 10, 0, 0, 0, 10, 0);
@@ -85,6 +87,41 @@ describe('checkLabels', () => {
       expect(() => checkLabels(without(lacking))).toThrow(refused);
     }
     expect(() => checkLabels(new Uint16Array(8))).toThrow(refused);
+  });
+});
+
+describe('readScan', () => {
+  // A 4 × 5 × 6 int16 volume whose sform (code 1) puts voxel (0, 0, 0) at (-2, -3, -4) mm, with a
+  // qform of the identity rotation, `qfac` and `offset` under `code`.
+  const file = (code: number, qfac: number, offset: number[]) => {
+    const out = new Uint8Array(NIFTI_HEADER_BYTES + 4 * 5 * 6 * 2);
+    const sform = [
+      [1, 0, 0, -2],
+      [0, 1, 0, -3],
+      [0, 0, 1, -4],
+    ];
+    writeNiftiHeader(out, [4, 5, 6], [1, 1, 1], { nifti: 4, bytes: 2 }, sform);
+    const view = new DataView(out.buffer);
+    view.setInt16(252, code, true);
+    view.setFloat32(76, qfac, true);
+    offset.forEach((value, axis) => view.setFloat32(268 + 4 * axis, value, true));
+    return out.buffer;
+  };
+  // The sform's z mirrored about the centre brainchop takes, shape / 2: z = -k + 2 for z = k - 4.
+  const mirrored = () => file(2, -1, [-2, -3, 2]);
+  const placement = expect.objectContaining({ constructor: ScanError, code: 'placement' });
+
+  it('stops a higher-coded qform that mirrors the sform about the scan’s centre', async () => {
+    await expect(readScan(mirrored())).rejects.toThrow(placement);
+    await expect(
+      readScan(Uint8Array.from(gzipSync(new Uint8Array(mirrored()))).buffer),
+    ).rejects.toThrow(placement);
+  });
+
+  it('reads a higher-coded qform that agrees with the sform, and a lower-coded one that does not', async () => {
+    await expect(readScan(file(2, 1, [-2, -3, -4]))).resolves.toMatchObject({ shape: [4, 5, 6] });
+    // Under qform_code 1 = sform_code, brainchop also takes the sform.
+    await expect(readScan(file(1, -1, [-2, -3, 2]))).resolves.toMatchObject({ shape: [4, 5, 6] });
   });
 });
 

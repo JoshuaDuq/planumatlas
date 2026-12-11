@@ -1,5 +1,5 @@
 // mindsnap's labels and the reader's scan to the files of an anatomy, as the scan worker runs it.
-import { readNifti, type NiftiImage } from '../user-map/nifti.ts';
+import { qformOverSform, readNifti, type NiftiImage } from '../user-map/nifti.ts';
 import {
   buildAnatomy,
   GRID,
@@ -24,10 +24,33 @@ import type { TopoFitSurfaces } from './topofit/surfaces.ts';
 import { brainCentre, labelPlanes, surfaceOutlines, type ScanViewUpdate } from './view.ts';
 import { scanVolumes } from './volumes.ts';
 
-/** The reader's scan, read once: a single 3-D volume. */
+/**
+ * The reader's scan, read once: a single 3-D volume. Brainchop places it with a qform coded above
+ * the sform; one that puts a corner of the volume elsewhere than the sform does is refused, since
+ * the labels would not lie on the scan Planum reads.
+ */
 export async function readScan(buffer: ArrayBuffer): Promise<NiftiImage> {
   const scan = await readNifti(buffer);
   if (scan.volumes.length !== 1) throw new ScanError('series');
+  const qform = await qformOverSform(buffer);
+  if (qform) {
+    const corners = [0, 1, 2, 3, 4, 5, 6, 7].map((n) =>
+      scan.shape.map((size, axis) => ((n >> axis) & 1) * (size - 1)),
+    );
+    const at = (affine: number[][], voxel: number[]) =>
+      [0, 1, 2].map(
+        (r) =>
+          affine[r]![0]! * voxel[0]! +
+          affine[r]![1]! * voxel[1]! +
+          affine[r]![2]! * voxel[2]! +
+          affine[r]![3]!,
+      );
+    const apart = corners.map((voxel) => {
+      const [a, b] = [at(scan.voxelToWorld, voxel), at(qform, voxel)];
+      return Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!, a[2]! - b[2]!);
+    });
+    if (Math.max(...apart) > 0.1) throw new ScanError('placement');
+  }
   return scan;
 }
 
