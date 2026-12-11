@@ -32,9 +32,16 @@ export interface ScanStatistics {
   schema_version: 1;
   /**
    * The file as read: its name, voxels per axis and their size in millimetres. Of a FreeSurfer
-   * subject, the FreeSurfer version its scripts/build-stamp.txt names, null where it names none.
+   * subject, the FreeSurfer version its scripts/build-stamp.txt names, null where it names none, and
+   * of one FastSurfer wrote, `fastsurfer`: its stats files are FastSurfer's.
    */
-  input: { file: string; shape: number[]; voxel_mm: number[]; freesurfer?: string | null };
+  input: {
+    file: string;
+    shape: number[];
+    voxel_mm: number[];
+    freesurfer?: string | null;
+    fastsurfer?: true;
+  };
   /**
    * The median intensity of the cerebral white matter over that of the cerebral cortex, on MindSnap's
    * labels (scan.ts `whiteToCortex`). White matter is the brighter of the two on a T1-weighted scan.
@@ -95,8 +102,9 @@ export interface ScanStatistics {
   volumes: Partial<Record<BrainVolume, number>>;
   /**
    * Of a FreeSurfer subject with mri/aseg.mgz and mri/norm.mgz: each aseg structure's volume corrected
-   * for partial volume as mri_segstats gives aseg.stats' Volume_mm3, to its tenth of a mm³, by region
-   * id (volumes.ts `structureVolumes`). Absent where a structure's volume is its voxel count, the
+   * for partial volume as FreeSurfer 8.2's mri_segstats --pv gives aseg.stats' Volume_mm3, to its
+   * tenth of a mm³, by region id (volumes.ts `structureVolumes`). A FastSurfer folder's own aseg.stats
+   * is segstats.py's, which differs. Absent where a structure's volume is its voxel count, the
    * manifest's `segmentation_volume_mm3`.
    */
   partial_volumes?: Record<string, number>;
@@ -265,8 +273,15 @@ const field = (value: string | number) =>
   typeof value === 'string' && /[",\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
 
 /**
- * Every measurement as CSV: each structure's volume (its voxel count) and, of a subject folder,
- * aseg.stats' Volume_mm3, the white-to-cortex ratio, then where TopoFit fitted the cortex each
+ * The CSV's measure of a structure's volume corrected for partial volume: aseg.stats' Volume_mm3,
+ * or of a FastSurfer folder, whose aseg.stats segstats.py wrote, mri_segstats' on its files.
+ */
+export const correctedVolumeMeasure = ({ input }: Pick<ScanStatistics, 'input'>): string =>
+  input.fastsurfer ? 'mri_segstats Volume_mm3' : 'Volume_mm3';
+
+/**
+ * Every measurement as CSV: each structure's volume (its voxel count) and, of a subject folder, its
+ * volume corrected for partial volume (`correctedVolumeMeasure`), the white-to-cortex ratio, then where TopoFit fitted the cortex each
  * hemisphere's surfaces, the share of its pial area without a parcel, its mean thickness and each
  * atlas region's pial area and thickness; then the global volumes by FreeSurfer's names, each
  * region's GrayVol and its other columns of aparc.stats, then the quality measures. Each row names the scan's file, so the sheets of several scans can be put together and still
@@ -305,7 +320,7 @@ export function statisticsCsv(regions: readonly Region[], statistics: ScanStatis
     if (region.kind === 'structure' && region.segmentation_volume_mm3 !== undefined) {
       of('volume', region, region.segmentation_volume_mm3, 'mm3');
       const corrected = statistics.partial_volumes?.[region.id];
-      if (corrected !== undefined) of('Volume_mm3', region, corrected, 'mm3');
+      if (corrected !== undefined) of(correctedVolumeMeasure(statistics), region, corrected, 'mm3');
     }
   }
   whole('white matter to cortex intensity', '', '', statistics.white_to_cortex, 'ratio');

@@ -3533,6 +3533,7 @@
    "[true] → \"Corrected for partial volume on norm.mgz, as FreeSurfer 8.2’s mri_segstats gives aseg.stats’ Volume_mm3.\"",
    "[false] → \"Voxel counts at 1<NNBSP>mm³, without the partial-volume correction of aseg.stats’ Volume_mm3.\""
   ],
+  "fastsurferStructuresNote": "Corrected for partial volume on norm.mgz, as FreeSurfer 8.2’s mri_segstats --pv gives them. This folder’s aseg.stats is FastSurfer’s segstats.py’s, which differs.",
   "side": "Side",
   "surfaces": "Cortical surfaces",
   "white": "White",

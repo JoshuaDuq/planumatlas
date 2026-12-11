@@ -406,6 +406,7 @@ describe('a FreeSurfer subject among the files of a folder', () => {
       path.endsWith('.annot') ? placed(`sub-01/${path}`, bytes(path)) : folderFile('sub-01', path),
     );
     const read = await readSubjectFiles(subjectFolder(fast)!);
+    expect(read.fastsurfer).toBe(true);
     expect(read.desikanMapped).toBe(true);
     expect(Object.keys(read.hemispheres!.lh)).toEqual([
       'white',
@@ -421,11 +422,13 @@ describe('a FreeSurfer subject among the files of a folder', () => {
     const both = fast.map((file) =>
       file.name === 'rh.aparc.annot' ? placed('sub-01/label/rh.aparc.annot', 'recon-all’s') : file,
     );
-    expect((await readSubjectFiles(subjectFolder(both)!)).desikanMapped).toBe(false);
+    expect(await readSubjectFiles(subjectFolder(both)!)).toMatchObject({
+      fastsurfer: true,
+      desikanMapped: false,
+    });
     expect(
-      (await readSubjectFiles(subjectFolder(FILES.map((f) => folderFile('bert', f)))!))
-        .desikanMapped,
-    ).toBe(false);
+      await readSubjectFiles(subjectFolder(FILES.map((f) => folderFile('bert', f)))!),
+    ).toMatchObject({ fastsurfer: false, desikanMapped: false });
   });
 
   it('reads FastSurfer’s mapped files where its links to them were not followed', async () => {
@@ -678,6 +681,7 @@ describe('the anatomy of a subject', () => {
       labels: mgh(codes),
       t1: mgh(t1),
       hemispheres: { lh: hemisphere('lh'), rh: hemisphere('rh') },
+      fastsurfer: false,
       desikanMapped: false,
       talairach: TALAIRACH,
       stamp: STAMP_8_2,
@@ -1352,6 +1356,7 @@ describe('the anatomy of a subject', () => {
             lh: without(buffers.hemispheres!.lh),
             rh: without(buffers.hemispheres!.rh),
           },
+          fastsurfer: true,
           desikanMapped: true,
           warp: undefined,
         },
@@ -1392,11 +1397,34 @@ describe('the anatomy of a subject', () => {
       expect(made).toContain('Destrieux and the other cortical atlases');
       expect(read<ScanStatistics>('statistics.json').folder_atlases).toEqual(['desikan']);
       // The folder's own reads otherwise.
+      expect(json<ScanStatistics>(STATISTICS_FILE).input).not.toHaveProperty('fastsurfer');
       expect(
         json<{ anatomy: { reconstruction: string } }>('manifest.json').anatomy.reconstruction,
       ).toContain(
         'the Desikan-Killiany and Destrieux annotations as recon-all wrote them; the other cortical atlases',
       );
+    });
+
+    it('says its structure volumes are mri_segstats’ on its files, not its own aseg.stats’, which FastSurfer wrote', () => {
+      const read = <T>(file: string) => JSON.parse(new TextDecoder().decode(fast.get(file))) as T;
+      const statistics = read<ScanStatistics>(STATISTICS_FILE);
+      expect(statistics.input.fastsurfer).toBe(true);
+      const own = json<ScanStatistics>(STATISTICS_FILE);
+      // The same figures.
+      expect(statistics.partial_volumes).toEqual(own.partial_volumes);
+      const { regions } = read<{ regions: Region[] }>('manifest.json');
+      const rows = (of: ScanStatistics) =>
+        statisticsCsv(regions, of)
+          .split('\n')
+          .filter((row) => row.includes('Volume_mm3'));
+      expect(rows(statistics).length).toBeGreaterThan(0);
+      expect(rows(statistics).every((row) => row.includes(',mri_segstats Volume_mm3,'))).toBe(true);
+      expect(rows(own).some((row) => row.includes('mri_segstats'))).toBe(false);
+      const note = (of: ScanStatistics) =>
+        statisticsSheet({ regions, atlases: [], statistics: of, atlas: 'desikan', lang: 'en' })
+          .structuresNote;
+      expect(note(statistics)).toContain('FastSurfer’s segstats.py');
+      expect(note(own)).not.toContain('FastSurfer');
     });
 
     it('exports Destrieux from fsaverage beside its own Desikan-Killiany', async () => {

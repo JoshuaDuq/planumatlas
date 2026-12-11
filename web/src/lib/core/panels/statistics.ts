@@ -283,7 +283,10 @@ export function statisticsSheet({
         }
       : null,
     ...tables(measured.filter((region) => region.atlas === 'aseg')),
-    structuresNote: copy.structuresNote(corrected !== undefined),
+    structuresNote:
+      corrected !== undefined && statistics.input.fastsurfer
+        ? copy.fastsurferStructuresNote
+        : copy.structuresNote(corrected !== undefined),
     subregions: [...families].map(([title, structures]) => {
       const family = tables(structures);
       return {

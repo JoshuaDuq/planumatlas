@@ -37,6 +37,9 @@ export const en = {
     corrected
       ? 'Corrected for partial volume on norm.mgz, as FreeSurfer 8.2’s mri_segstats gives aseg.stats’ Volume_mm3.'
       : 'Voxel counts at 1\u202fmm³, without the partial-volume correction of aseg.stats’ Volume_mm3.',
+  // Of a FastSurfer folder: its aseg.stats is FastSurfer's segstats.py's.
+  fastsurferStructuresNote:
+    'Corrected for partial volume on norm.mgz, as FreeSurfer 8.2’s mri_segstats --pv gives them. This folder’s aseg.stats is FastSurfer’s segstats.py’s, which differs.',
   side: 'Side',
   surfaces: 'Cortical surfaces',
   white: 'White',
@@ -187,6 +190,8 @@ export const fr: typeof en = {
     corrected
       ? 'Corrigés de l’effet de volume partiel sur norm.mgz, comme mri_segstats de FreeSurfer 8.2 donne le Volume_mm3 d’aseg.stats.'
       : 'Nombres de voxels de 1\u202fmm³, sans la correction de volume partiel du Volume_mm3 d’aseg.stats.',
+  fastsurferStructuresNote:
+    'Corrigés de l’effet de volume partiel sur norm.mgz, comme les donne mri_segstats --pv de FreeSurfer 8.2. L’aseg.stats de ce dossier est celui de segstats.py de FastSurfer, qui en diffère.',
   side: 'Côté',
   surfaces: 'Surfaces corticales',
   white: 'Blanche',

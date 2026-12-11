@@ -194,6 +194,11 @@ export interface SubjectBuffers {
   t1: ArrayBuffer;
   /** None in the archive of a cortex meshed from the labels. */
   hemispheres: Record<Hemisphere, HemisphereBuffers> | null;
+  /**
+   * FastSurfer wrote the folder: it holds the annotations FastSurfer alone maps from its DKT labels.
+   * Its stats files are then FastSurfer's (segstats.py), not FreeSurfer's.
+   */
+  fastsurfer: boolean;
   /** The Desikan-Killiany annotation is the one FastSurfer mapped from its DKT labels. */
   desikanMapped: boolean;
   /** recon-all's affine to MNI305 (mri/transforms/talairach.xfm), where the folder holds it. */
@@ -297,15 +302,14 @@ export async function readSubjectFiles({ files, archive }: Subject): Promise<Sub
     folder ? readQualityFiles(files) : fitted ? contrast() : {},
     files.get(CEREBNET_FILE)?.arrayBuffer(),
   ]);
+  const fastsurfer = !provenance && [lh!, rh!].every(({ mapped }) => mapped !== undefined);
   return {
     labels,
     t1,
     hemispheres: lh && rh && { lh: lh.read, rh: rh.read },
+    fastsurfer,
     desikanMapped:
-      !provenance &&
-      [lh!, rh!].every(
-        ({ read, mapped }) => mapped !== undefined && sameBytes(read.desikan!, mapped),
-      ),
+      fastsurfer && [lh!, rh!].every(({ read, mapped }) => sameBytes(read.desikan!, mapped!)),
     ...(talairach !== undefined && { talairach }),
     ...(stamp !== undefined && { stamp }),
     ...(warp !== undefined && { warp }),
@@ -671,6 +675,7 @@ export async function buildSubjectFiles(
       const input = archive?.input ?? {
         ...scanInput(name, orig),
         freesurfer: stampedVersion(buffers.stamp),
+        ...(buffers.fastsurfer && { fastsurfer: true }),
       };
       const volumes = {
         ...brainVolumes(
