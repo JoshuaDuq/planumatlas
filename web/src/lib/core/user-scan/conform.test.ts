@@ -120,6 +120,10 @@ describe('scanBytes', () => {
     expect(bytes(scan.map((value) => value - 1000))).toEqual(bytes(scan));
   });
 
+  it('counts a voxel without a value as 0, as resample does: a NaN background is no offset', () => {
+    expect(bytes(Float32Array.of(Number.NaN, 100, 200, 200))).toEqual(bytes(scan));
+  });
+
   it('keeps 0 as no signal where the scan reaches below it and its white matter lies above', () => {
     // Ringing below 0, as in CDMD sub_013 as acquired.
     expect(bytes(Float32Array.of(-5, 100, 200, 200))).toEqual(bytes(scan));

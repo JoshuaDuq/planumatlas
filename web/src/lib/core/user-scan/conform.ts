@@ -115,8 +115,9 @@ export function scanBytes(
   target: Grid,
   white: (voxel: number) => boolean,
 ): Uint8Array {
+  // A voxel without a value counts as 0, as `resample` reads it.
   let minimum = Infinity;
-  for (const value of scan) if (value < minimum) minimum = value;
+  for (const value of scan) minimum = Math.min(minimum, value === value ? value : 0);
   const lowered = () =>
     resample(
       scan.map((value) => value - minimum),
