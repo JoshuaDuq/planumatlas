@@ -6,8 +6,8 @@ import type { NeuropsychDomains } from '../catalog/neuropsych-domains.ts';
 import { loadTemplateCopy } from '../i18n/index.ts';
 import { SCAN_ANATOMY } from '../assets/local-anatomy.ts';
 import { methodsHref, oneBrainHref } from '../methods.ts';
+import { checkedParcels } from './checked-parcels.ts';
 import {
-  checkedParcels,
   provenanceRows,
   referenceRows,
   shortUrl,

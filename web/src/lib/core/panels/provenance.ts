@@ -1,12 +1,12 @@
 import type { Language, Manifest } from '../../types/index.ts';
-import type { Translated } from '../clinical/types.ts';
 import { domainName, type NeuropsychDomains } from '../catalog/neuropsych-domains.ts';
-import { decimal, grouped, percent, withUnit } from '../format.ts';
+import { decimal, grouped, withUnit } from '../format.ts';
 import { atlasSwitchLabel, scanCopy, t, templateCopy } from '../i18n/index.ts';
 import { oneBrainHref } from '../methods.ts';
 import { share, warpRefusal } from '../coordinates/space-wording.ts';
 import { nativeSpace } from '../coordinates/spaces.ts';
 import { SCAN_ANATOMY } from '../assets/local-anatomy.ts';
+import { checkedParcels, type LesionCheck } from './checked-parcels.ts';
 import { citationOf, linkOf, type ListedWork } from './citations.ts';
 
 export interface ProvenanceLink {
@@ -38,13 +38,6 @@ interface Described {
   citations?: string[];
 }
 
-/** One lesion check of a domain (`neuropsych-domains.json`'s `lesion_checks`). */
-interface LesionCheck {
-  deficit_name: Translated;
-  references: string[];
-  mappings: { source_name: string; region: string; coverage: number | null }[];
-}
-
 /** A URL as a reader scans it: no scheme, no trailing slash. */
 export const shortUrl = (url: unknown): string =>
   String(url)
@@ -52,29 +45,6 @@ export const shortUrl = (url: unknown): string =>
     .replace(/\/$/, '');
 
 const link = (href: string | undefined) => (href ? { href, text: shortUrl(href) } : null);
-
-/**
- * How much of each parcel one lesion check maps a domain's coloured areas cover, each parcel called
- * what `name` gives it: its source name in the provenance record, the region's name in a panel.
- */
-export function checkedParcels(
-  check: LesionCheck,
-  lang: Language,
-  name: (mapping: LesionCheck['mappings'][number]) => string,
-): string {
-  const copy = t(lang, 'domains');
-  if (!check.mappings.length) return copy.noParcelsListed;
-  const glyphs: Record<string, string | undefined> = t(lang, 'sides').glyphs;
-  return check.mappings
-    .map((mapping) => {
-      // Bilateral findings name one parcel twice; the side tells them apart.
-      const parcel = `${name(mapping)} (${glyphs[mapping.region.split(':')[1]]})`;
-      return mapping.coverage === null
-        ? copy.parcelOffSurface(parcel)
-        : copy.parcelCoverage(parcel, percent(mapping.coverage, lang));
-    })
-    .join(', ');
-}
 
 /** Every lesion check of a domain, as one note. */
 function lesionCheck(checks: readonly LesionCheck[], lang: Language): string {

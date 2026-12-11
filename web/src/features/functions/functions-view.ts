@@ -29,7 +29,7 @@ import {
 } from '../../lib/core/catalog/neuropsych-domains.ts';
 import { count, decimal, percent } from '../../lib/core/format.ts';
 import { scanCopy, t } from '../../lib/core/i18n/index.ts';
-import { checkedParcels } from '../../lib/core/panels/provenance.ts';
+import { checkedParcels } from '../../lib/core/panels/checked-parcels.ts';
 import type { Region, Language, Rgb } from '../../lib/types/index.ts';
 
 /** Areas listed before the rest fold under a disclosure. */
