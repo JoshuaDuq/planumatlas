@@ -313,6 +313,7 @@ describe('Statistics sheet', () => {
   test('a FreeSurfer subject offers its archive, and shows no caution', async () => {
     const subject: ScanStatistics = {
       ...coarse,
+      input: { ...coarse.input, freesurfer: '8.2.0' },
       cortex: 'subject',
       seconds: { segmentation: null, surfaces: null, registration: null, building: 6 },
       registration: null,
