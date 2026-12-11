@@ -187,7 +187,10 @@ export function templateCopy(lang: string): typeof templateArea.en {
 /** What the open brain lacks that the default has, in its own wording (`loadTemplateCopy`). */
 export function elsewhereCopy(
   lang: string,
-): Pick<typeof templateArea.en, 'deficitsElsewhere' | 'circuitsElsewhere' | 'tractElsewhere'> {
+): Pick<
+  typeof templateArea.en,
+  'deficitsElsewhere' | 'circuitsElsewhere' | 'tractElsewhere' | 'tractMissesLandmarks'
+> {
   return scanOpen ? scanCopy(lang) : templateCopy(lang);
 }
 

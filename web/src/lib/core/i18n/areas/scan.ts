@@ -295,6 +295,9 @@ export const en = {
     `${count} more ${count === 1 ? 'circuit needs' : 'circuits need'} structures your scan’s segmentation does not label, and ${count === 1 ? 'is' : 'are'} on CDMD sub_013 only.`,
   tractElsewhere: (bundle: string, dataset: string) =>
     `Streamlines: ${bundle}, on ${dataset} only; your scan has none.`,
+  // A scan has no bundles, so a landmark only the default brain draws lacks one as any other does.
+  tractMissesLandmarks: (bundle: string, dataset: string) =>
+    `Streamlines: ${bundle}, on ${dataset} only; your scan has none.`,
   // Under a function's lesion checks, for those whose parcels the scan lacks (files.ts `scanDomains`).
   checksElsewhere: (count: number) =>
     `${count} lesion ${count === 1 ? 'check maps' : 'checks map'} regions your scan does not carry, and ${count === 1 ? 'is' : 'are'} on CDMD sub_013 only.`,
@@ -601,6 +604,8 @@ export const fr: typeof en = {
   circuitsElsewhere: (count: number) =>
     `${count} ${count > 1 ? 'autres parcours demandent' : 'autre parcours demande'} des structures que la segmentation de votre IRM n’étiquette pas, et ${count > 1 ? 'ne sont' : 'n’est'} que sur CDMD sub_013.`,
   tractElsewhere: (bundle: string, dataset: string) =>
+    `Trajectoires : ${bundle}, sur ${dataset} seulement ; votre IRM n’en a pas.`,
+  tractMissesLandmarks: (bundle: string, dataset: string) =>
     `Trajectoires : ${bundle}, sur ${dataset} seulement ; votre IRM n’en a pas.`,
   checksElsewhere: (count: number) =>
     `${count} ${count > 1 ? 'vérifications lésionnelles cartographient' : 'vérification lésionnelle cartographie'} des régions que votre IRM ne porte pas, et ${count > 1 ? 'ne sont' : 'n’est'} que sur CDMD sub_013.`,

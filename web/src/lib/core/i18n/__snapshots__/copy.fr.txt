@@ -3971,6 +3971,10 @@
    "[\"Alpha\",\"\"] → \"Trajectoires<NNBSP>: Alpha, sur  seulement<NNBSP>; votre IRM n’en a pas.\"",
    "[\"\",\"Alpha\"] → \"Trajectoires<NNBSP>: , sur Alpha seulement<NNBSP>; votre IRM n’en a pas.\""
   ],
+  "tractMissesLandmarks": [
+   "[\"Alpha\",\"\"] → \"Trajectoires<NNBSP>: Alpha, sur  seulement<NNBSP>; votre IRM n’en a pas.\"",
+   "[\"\",\"Alpha\"] → \"Trajectoires<NNBSP>: , sur Alpha seulement<NNBSP>; votre IRM n’en a pas.\""
+  ],
   "checksElsewhere": [
    "[0] → \"0 vérification lésionnelle cartographie des régions que votre IRM ne porte pas, et n’est que sur CDMD sub_013.\"",
    "[1] → \"1 vérification lésionnelle cartographie des régions que votre IRM ne porte pas, et n’est que sur CDMD sub_013.\"",
