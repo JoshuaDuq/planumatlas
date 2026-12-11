@@ -3552,6 +3552,10 @@
    "[\"Alpha\"] → \"Voxels over Alpha are coarser than the scans this method was checked on, so its volumes and areas are less certain.\"",
    "[\"\"] → \"Voxels over  are coarser than the scans this method was checked on, so its volumes and areas are less certain.\""
   ],
+  "olderFolder": [
+   "[null] → \"This folder does not name the FreeSurfer that wrote it. Planum measures it as FreeSurfer 8.2 does, so the folder’s own stats files may differ. Cortical and total grey matter and the curvature columns are left out: FreeSurfer 8.2 measures them otherwise than FreeSurfer 5.2 did.\"",
+   "[\"3.5\"] → \"FreeSurfer 3.5 wrote this folder. Planum measures it as FreeSurfer 8.2 does, so the folder’s own stats files may differ. Cortical and total grey matter and the curvature columns are left out: FreeSurfer 8.2 measures them otherwise than FreeSurfer 5.2 did.\""
+  ],
   "regions": [
    "[\"Alpha\",1] → \"Alpha regions (1)\"",
    "[\"\",2] → \" regions (2)\"",

@@ -342,7 +342,7 @@ describe('the Statistics sheet', () => {
     const subject: ScanStatistics = {
       ...registered,
       cortex: 'subject',
-      input: { ...registered.input, voxel_mm: [2, 2, 2] },
+      input: { ...registered.input, voxel_mm: [2, 2, 2], freesurfer: '8.2.0' },
       white_to_cortex: 0.9,
       seconds: { segmentation: null, surfaces: null, registration: null, building: 6.4 },
       registration: null,
@@ -366,6 +366,28 @@ describe('the Statistics sheet', () => {
     expect([en.registration, en.agreement]).toEqual([null, null]);
     expect(en.outsideTested).toBe(false);
     expect(texts(en.surfaces)).toHaveLength(2);
+  });
+
+  it('says of a subject folder an earlier FreeSurfer wrote, or one it does not name, how it is measured and what it leaves out', () => {
+    const subject: ScanStatistics = {
+      ...registered,
+      cortex: 'subject',
+      registration: null,
+      input: { ...registered.input, freesurfer: '5.2.0' },
+    };
+    expect(sheet(subject).cautions).toEqual([
+      'FreeSurfer 5.2.0 wrote this folder. Planum measures it as FreeSurfer 8.2 does, so the folder’s own stats files may differ. Cortical and total grey matter and the curvature columns are left out: FreeSurfer 8.2 measures them otherwise than FreeSurfer 5.2 did.',
+    ]);
+    // A build stamp that names no version, and an archive saved before Planum read the stamp.
+    const unnamed = { ...subject, input: { ...subject.input, freesurfer: null } };
+    expect(sheet(unnamed, 'fr').cautions).toEqual([
+      `Ce dossier ne nomme pas la version de FreeSurfer qui l’a produit. Planum le mesure comme FreeSurfer 8.2, si bien que les fichiers stats du dossier peuvent différer. La substance grise corticale et totale et les colonnes de courbure sont omises${NNBSP}: FreeSurfer 8.2 les mesure autrement que FreeSurfer 5.2.`,
+    ]);
+    expect(sheet({ ...subject, input: registered.input }).cautions[0]).toMatch(
+      /^This folder does not name the FreeSurfer that wrote it\. /,
+    );
+    for (const freesurfer of ['8.2.0', '10.0.1'])
+      expect(sheet({ ...subject, input: { ...subject.input, freesurfer } }).cautions).toEqual([]);
   });
 
   it('gives the tested agreement of the scan’s own atlases only', () => {

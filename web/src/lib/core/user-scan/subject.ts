@@ -37,6 +37,7 @@ import {
   type ScanCompanions,
 } from './scan.ts';
 import { ScanError } from './scan-error.ts';
+import { olderFolder } from './statistics.ts';
 import { BROWSER_LOBULES, CEREBNET_FILE, subregionLevel } from './subregions.ts';
 import type { Hemisphere } from './topofit/preprocess.ts';
 import type { TopoFitSurfaces } from './topofit/surfaces.ts';
@@ -49,6 +50,7 @@ import {
   SCAN_VOLUMES,
   scanVolumes,
   SUBJECT_ARCHIVE_VOLUMES,
+  type BrainVolume,
 } from './volumes.ts';
 import { unzip } from './zip.ts';
 
@@ -77,6 +79,15 @@ const T1 = 'mri/orig.mgz';
 // under Desikan-Killiany's names and codes.
 const MAPPED_LABELS = 'mri/aparc.DKTatlas+aseg.mapped.mgz';
 const mappedAnnotation = (hemi: Hemisphere) => `label/${hemi}.aparc.DKTatlas.mapped.annot`;
+/** The build of FreeSurfer that last ran recon-all on the folder. FastSurfer writes its FreeSurfer's. */
+const BUILD_STAMP = 'scripts/build-stamp.txt';
+
+/**
+ * The FreeSurfer version a build stamp names, as `freesurfer-…-stable-pub-v6.0.0-2beb96c` or
+ * `freesurfer-…-7.4.1-20230614-7eb8460` do; null where it names none, as a development build's.
+ */
+export const stampedVersion = (stamp: string | undefined): string | null =>
+  /-v?(\d+\.\d+\.\d+)(?:-|$)/.exec(stamp?.trim() ?? '')?.[1] ?? null;
 
 /** One subject's folder among the files a reader gave: its name, and its files by their path in it. */
 export interface Subject {
@@ -184,6 +195,8 @@ export interface SubjectBuffers {
   desikanMapped: boolean;
   /** recon-all's affine to MNI305 (mri/transforms/talairach.xfm), where the folder holds it. */
   talairach?: string;
+  /** The folder's scripts/build-stamp.txt, where it holds one. */
+  stamp?: string;
   /** FreeSurfer 8.2's SynthMorph warp to MNI152NLin2009cAsym (mni.ts `WARP_FILE`), where the folder holds it. */
   warp?: ArrayBuffer;
   /** The files of the quality measures the folder holds, by their path in it (quality.ts). */
@@ -249,12 +262,13 @@ export async function readSubjectFiles({ files, archive }: Subject): Promise<Sub
     : read(LABELS, [MAPPED_LABELS]));
   // A subject run with -hires is refused before its other files are read.
   if (!provenance && !isConformed(await mghGrid(labels))) throw new ScanError('subjectGrid');
-  const [t1, lh, rh, talairach, warp, quality, cerebnet] = await Promise.all([
+  const [t1, lh, rh, talairach, stamp, warp, quality, cerebnet] = await Promise.all([
     read(T1),
     hemisphere('lh'),
     hemisphere('rh'),
     // An archive holds none of the files these are read from (export.ts).
     provenance ? undefined : readTalairachFile(files),
+    provenance ? undefined : files.get(BUILD_STAMP)?.text(),
     provenance ? undefined : files.get(WARP_FILE)?.arrayBuffer(),
     provenance ? {} : readQualityFiles(files),
     files.get(CEREBNET_FILE)?.arrayBuffer(),
@@ -269,6 +283,7 @@ export async function readSubjectFiles({ files, archive }: Subject): Promise<Sub
         ({ read, mapped }) => mapped !== undefined && sameBytes(read.desikan!, mapped),
       ),
     ...(talairach !== undefined && { talairach }),
+    ...(stamp !== undefined && { stamp }),
     ...(warp !== undefined && { warp }),
     quality,
     ...(provenance && { archive: provenance }),
@@ -453,6 +468,25 @@ function annotations(buffers: SubjectBuffers): string {
     : `${desikan}; Destrieux and the other cortical atlases`;
 }
 
+/**
+ * The global volumes a subject folder of an earlier FreeSurfer gives (statistics.ts `olderFolder`).
+ * FreeSurfer 8.2 measures CortexVol, and the TotalGrayVol it adds to, between the white and pial
+ * surfaces, which it takes to meet off the cortex label (utils/cma.cpp ComputeBrainVolumeStats2).
+ * Off the label they lie 0.002 mm apart on average on 8.2's bert, 1.0 to 1.1 mm on 5.2's.
+ */
+const OLDER_FOLDER_VOLUMES: readonly BrainVolume[] = [
+  'BrainSegVol',
+  'BrainSegVolNotVent',
+  'lhCerebralWhiteMatterVol',
+  'rhCerebralWhiteMatterVol',
+  'CerebralWhiteMatterVol',
+  'SubCortGrayVol',
+  'SupraTentorialVol',
+  'EstimatedTotalIntraCranialVol',
+];
+const olderVolumes = (given: readonly BrainVolume[]) =>
+  given.filter((measure) => OLDER_FOLDER_VOLUMES.includes(measure));
+
 /** The quality measures' files the folder holds, read; norm.mgz must lie on the labels' grid. */
 async function qualityFiles(
   quality: SubjectBuffers['quality'],
@@ -555,7 +589,11 @@ export async function buildSubjectFiles(
           codes,
           GRID,
           read.surfaces,
-          archive.cortex === 'subject' ? SUBJECT_ARCHIVE_VOLUMES : SCAN_VOLUMES,
+          archive.cortex !== 'subject'
+            ? SCAN_VOLUMES
+            : olderFolder(archive)
+              ? olderVolumes(SUBJECT_ARCHIVE_VOLUMES)
+              : SUBJECT_ARCHIVE_VOLUMES,
         ),
       }),
       archive: { name, provenance: archive },
@@ -570,21 +608,9 @@ export async function buildSubjectFiles(
     voxelToWorld: labels.voxelToWorld,
     segmentation: `FreeSurfer subject folder: aparc+aseg, the white and pial surfaces, the thickness, the sulcal depth and ${annotations(buffers)}, Yeo’s 17 networks, the language network and the body map read from fsaverage through the subject’s sphere.reg${subregions ? `; ${subregions.source}` : ''}`,
     ...(subregions && { subregions }),
-    statistics: () => ({
-      schema_version: 1,
-      input: scanInput(name, orig),
-      white_to_cortex: whiteToCortex(codes, t1),
-      cortex: 'subject',
-      seconds: {
-        segmentation: null,
-        surfaces: null,
-        registration: null,
-        building: building(),
-      },
-      surfaces: surfaceAreas(read.surfaces),
-      registration: null,
-      folder_atlases: folderAtlases(buffers),
-      volumes: {
+    statistics: () => {
+      const input = { ...scanInput(name, orig), freesurfer: stampedVersion(buffers.stamp) };
+      const volumes = {
         ...brainVolumes(
           labels.volumes[0]!,
           GRID,
@@ -592,8 +618,29 @@ export async function buildSubjectFiles(
           talairach && mniX(talairach, labels.voxelToWorld),
         ),
         ...(talairach && { EstimatedTotalIntraCranialVol: estimatedTiv(talairach) }),
-      },
-    }),
+      };
+      const older = olderFolder({ cortex: 'subject', input });
+      return {
+        schema_version: 1,
+        input,
+        white_to_cortex: whiteToCortex(codes, t1),
+        cortex: 'subject',
+        seconds: {
+          segmentation: null,
+          surfaces: null,
+          registration: null,
+          building: building(),
+        },
+        surfaces: surfaceAreas(read.surfaces),
+        registration: null,
+        folder_atlases: folderAtlases(buffers),
+        volumes: Object.fromEntries(
+          Object.entries(volumes).filter(
+            ([measure]) => !older || OLDER_FOLDER_VOLUMES.includes(measure as BrainVolume),
+          ),
+        ),
+      };
+    },
   });
   return {
     files: build.files,

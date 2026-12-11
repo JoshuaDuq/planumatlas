@@ -1229,19 +1229,20 @@ export function buildAnatomy(
 }
 
 /**
- * Each cortical region's columns of aparc.stats on the white surface `surfaces` built the cortex on,
- * by region id (curvature.ts): all of them on a subject's own surfaces, of a scan only
- * `SCAN_SURFACE_COLUMNS`, for which the vertex areas suffice.
+ * Each cortical region's `given` columns of aparc.stats on the white surface `surfaces` built the
+ * cortex on, by region id (curvature.ts). The curvature is computed only where a curvature column is
+ * given; NumVert and SurfArea need the vertex areas alone.
  */
 export function surfaceMeasures(
   anatomy: ScanAnatomy,
   surfaces: TopoFitSurfaces,
-  subject: boolean,
+  given: readonly SurfaceColumn[],
 ): Record<string, Partial<Record<SurfaceColumn, number>>> {
+  const curved = given.includes('MeanCurv');
   const white = Object.fromEntries(
     SIDES.map((side) => {
       const { white, faces } = surfaces[HEMI[side]];
-      return [side, subject ? surfaceCurvature(white, faces) : { area: vertexAreas(white, faces) }];
+      return [side, curved ? surfaceCurvature(white, faces) : { area: vertexAreas(white, faces) }];
     }),
   );
   return Object.fromEntries(
@@ -1251,7 +1252,7 @@ export function surfaceMeasures(
           ? [
               [
                 region.id,
-                givenSurface(regionSurface(white[region.hemisphere]!, thickness.vertices), subject),
+                givenSurface(regionSurface(white[region.hemisphere]!, thickness.vertices), given),
               ],
             ]
           : [],

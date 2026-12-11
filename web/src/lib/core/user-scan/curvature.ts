@@ -38,12 +38,21 @@ export type SurfaceColumn = keyof typeof SURFACE_COLUMNS;
  */
 export const SCAN_SURFACE_COLUMNS: readonly SurfaceColumn[] = ['SurfArea'];
 
-/** A region's columns as the statistics file keeps them: at the CSV's decimals, of a scan only `SCAN_SURFACE_COLUMNS`. */
+/** The columns a subject folder FreeSurfer 8 or later wrote gives: all of them. */
+export const SUBJECT_SURFACE_COLUMNS = Object.keys(SURFACE_COLUMNS) as readonly SurfaceColumn[];
+
+/**
+ * The columns a subject folder of an earlier FreeSurfer gives (statistics.ts `olderFolder`). On
+ * FreeSurfer 5.2's bert, FreeSurfer 8.2 gave MeanCurv, GausCurv, FoldInd and CurvInd a median 10–44%
+ * apart from the folder's own aparc.stats, NumVert and SurfArea equal to it.
+ */
+export const OLDER_FOLDER_COLUMNS: readonly SurfaceColumn[] = ['NumVert', 'SurfArea'];
+
+/** A region's `given` columns as the statistics file keeps them: at the CSV's decimals. */
 export function givenSurface(
   columns: Partial<Record<SurfaceColumn, number>>,
-  subject: boolean,
+  given: readonly SurfaceColumn[],
 ): Partial<Record<SurfaceColumn, number>> {
-  const given = subject ? (Object.keys(SURFACE_COLUMNS) as SurfaceColumn[]) : SCAN_SURFACE_COLUMNS;
   return Object.fromEntries(
     given.map((column) => {
       const value = columns[column];

@@ -12,6 +12,11 @@ import {
   type ScanAtlas,
   type ScanMesh,
 } from './anatomy.ts';
+import {
+  OLDER_FOLDER_COLUMNS,
+  SCAN_SURFACE_COLUMNS,
+  SUBJECT_SURFACE_COLUMNS,
+} from './curvature.ts';
 import { BODY_STRIP } from './fsaverage/read.ts';
 import { writeGlb } from './glb.ts';
 import {
@@ -27,6 +32,7 @@ import type { TemplateSpace } from './mni.ts';
 import { checkRibbonCut, ribbonLabelsFile, scanRibbonLabels } from './ribbon-labels.ts';
 import {
   fitOutsideTested,
+  olderFolder,
   STATISTICS_FILE,
   unparcelledShare,
   VERTEX_SULC_FILE,
@@ -922,7 +928,15 @@ export async function scanFiles(sources: ScanSources): Promise<ScanBuild> {
           thickness,
           gray_volumes,
           surface_measures: anatomy.thickness
-            ? surfaceMeasures(anatomy, sources.surfaces!, subject)
+            ? surfaceMeasures(
+                anatomy,
+                sources.surfaces!,
+                olderFolder(measured)
+                  ? OLDER_FOLDER_COLUMNS
+                  : subject
+                    ? SUBJECT_SURFACE_COLUMNS
+                    : SCAN_SURFACE_COLUMNS,
+              )
             : null,
         } satisfies ScanStatistics),
       );

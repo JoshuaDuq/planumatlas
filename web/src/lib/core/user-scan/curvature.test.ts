@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   givenSurface,
+  OLDER_FOLDER_COLUMNS,
   regionSurface,
+  SCAN_SURFACE_COLUMNS,
+  SUBJECT_SURFACE_COLUMNS,
   surfaceCurvature,
   type SurfaceCurvature,
 } from './curvature.ts';
@@ -166,7 +169,7 @@ describe('givenSurface', () => {
   };
 
   it('keeps every column of a subject at the CSV’s decimals', () => {
-    expect(givenSurface(columns, true)).toEqual({
+    expect(givenSurface(columns, SUBJECT_SURFACE_COLUMNS)).toEqual({
       NumVert: 1150,
       SurfArea: 853.21,
       MeanCurv: 0.1328,
@@ -177,12 +180,19 @@ describe('givenSurface', () => {
   });
 
   it('keeps of a scan the white surface’s area alone, the one column that agreed with FreeSurfer', () => {
-    expect(givenSurface(columns, false)).toEqual({ SurfArea: 853.21 });
+    expect(givenSurface(columns, SCAN_SURFACE_COLUMNS)).toEqual({ SurfArea: 853.21 });
+  });
+
+  it('keeps of a folder an earlier FreeSurfer wrote the vertex count and the area, without curvature', () => {
+    expect(givenSurface(columns, OLDER_FOLDER_COLUMNS)).toEqual({
+      NumVert: 1150,
+      SurfArea: 853.21,
+    });
   });
 
   it('refuses a subject region without a column', () => {
-    expect(() => givenSurface({ NumVert: 1150, SurfArea: 853.21 }, true)).toThrow(
-      'MeanCurv was not measured',
-    );
+    expect(() =>
+      givenSurface({ NumVert: 1150, SurfArea: 853.21 }, SUBJECT_SURFACE_COLUMNS),
+    ).toThrow('MeanCurv was not measured');
   });
 });

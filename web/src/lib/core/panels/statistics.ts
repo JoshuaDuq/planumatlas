@@ -10,6 +10,7 @@ import {
   disagreeingSides,
   fitOutsideTested,
   measuredValue,
+  olderFolder,
   weakT1Contrast,
   type ScanStatistics,
   type Side,
@@ -249,6 +250,7 @@ export function statisticsSheet({
   if (!subject && coarseVoxels(input.voxel_mm)) {
     cautions.push(copy.coarseVoxels(withUnit(decimal(COARSE_VOXEL_MM, 1, lang), 'mm', lang)));
   }
+  if (olderFolder(statistics)) cautions.push(copy.olderFolder(input.freesurfer ?? null));
 
   return {
     volumes: given.length

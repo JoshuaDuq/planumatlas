@@ -90,6 +90,7 @@ const KINDS: Record<string, string> = {
   'functional.contested': 'nn',
   'statistics.regions': 'sn',
   'statistics.volumesNote': 'v',
+  'statistics.olderFolder': 'l',
   'footer.colophon': 'sb',
   'template.deficitsElsewhere': 'n',
   'template.circuitsElsewhere': 'n',

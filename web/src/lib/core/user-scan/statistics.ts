@@ -30,8 +30,11 @@ export interface RegistrationCheck {
 
 export interface ScanStatistics {
   schema_version: 1;
-  /** The file as read: its name, voxels per axis and their size in millimetres. */
-  input: { file: string; shape: number[]; voxel_mm: number[] };
+  /**
+   * The file as read: its name, voxels per axis and their size in millimetres. Of a FreeSurfer
+   * subject, the FreeSurfer version its scripts/build-stamp.txt names, null where it names none.
+   */
+  input: { file: string; shape: number[]; voxel_mm: number[]; freesurfer?: string | null };
   /**
    * The median intensity of the cerebral white matter over that of the cerebral cortex, on MindSnap's
    * labels (scan.ts `whiteToCortex`). White matter is the brighter of the two on a T1-weighted scan.
@@ -140,6 +143,15 @@ export function disagreeingSides(share: Record<Side, number>): Side[] {
     (side) => Math.round(share[side] * 1000) > UNPARCELLED_LIMIT * 1000,
   );
 }
+
+/**
+ * Whether a FreeSurfer subject's folder names no FreeSurfer 8 or later in its build stamp. Planum
+ * measures every folder as FreeSurfer 8.2 does, which on FreeSurfer 5.2's bert put the cortical
+ * volumes up to 1.6% and the curvature columns up to 100% from the folder's own stats files
+ * (docs/features/your-scan.md › Earlier FreeSurfer versions).
+ */
+export const olderFolder = ({ cortex, input }: Pick<ScanStatistics, 'cortex' | 'input'>): boolean =>
+  cortex === 'subject' && !(Number(input.freesurfer?.split('.')[0]) >= 8);
 
 /**
  * The white-to-cortex ratio below which a scan is said not to look T1-weighted. Set before the ratio

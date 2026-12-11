@@ -7,7 +7,12 @@ import {
   surfaceMeasures,
   type ScanAnatomy,
 } from './anatomy.ts';
-import { SURFACE_COLUMNS } from './curvature.ts';
+import {
+  OLDER_FOLDER_COLUMNS,
+  SCAN_SURFACE_COLUMNS,
+  SUBJECT_SURFACE_COLUMNS,
+  SURFACE_COLUMNS,
+} from './curvature.ts';
 import type { TopoFitSurfaces } from './topofit/surfaces.ts';
 
 describe('limitJunctions', () => {
@@ -164,11 +169,16 @@ describe('surfaceMeasures', () => {
     ],
   } as unknown as ScanAnatomy;
 
-  it('gives every column of aparc.stats on a subject’s own surfaces, of a scan its area alone', () => {
-    const subject = surfaceMeasures(anatomy, surfaces, true);
+  it('gives the columns of aparc.stats asked for: every one on a subject’s own surfaces, of a scan its area alone', () => {
+    const subject = surfaceMeasures(anatomy, surfaces, SUBJECT_SURFACE_COLUMNS);
     expect(Object.keys(subject)).toEqual(['a']);
     expect(Object.keys(subject['a']!)).toEqual(Object.keys(SURFACE_COLUMNS));
     expect(subject['a']).toMatchObject({ NumVert: 4, SurfArea: 1 });
-    expect(surfaceMeasures(anatomy, surfaces, false)).toEqual({ a: { SurfArea: 1 } });
+    expect(surfaceMeasures(anatomy, surfaces, SCAN_SURFACE_COLUMNS)).toEqual({
+      a: { SurfArea: 1 },
+    });
+    expect(surfaceMeasures(anatomy, surfaces, OLDER_FOLDER_COLUMNS)).toEqual({
+      a: { NumVert: 4, SurfArea: 1 },
+    });
   });
 });

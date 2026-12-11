@@ -50,6 +50,7 @@ import {
   subjectBuffers,
   subjectCodes,
   subjectFolders,
+  stampedVersion,
   unpacked,
   type SubjectBuffers,
 } from './subject.ts';
@@ -196,6 +197,10 @@ function mgh(values: Uint16Array | Uint8Array, shape: readonly number[] = GRID, 
   else out.set(values, 284);
   return out.buffer;
 }
+
+// scripts/build-stamp.txt as FreeSurfer 8.2 and FreeSurfer 5.2 write it.
+const STAMP_8_2 = 'freesurfer-macOS-darwin_arm64-8.2.0-20260314-d932c45\n';
+const STAMP_5_2 = 'freesurfer-Linux-centos4_x86_64-stable-v5.2.0-20130111\n';
 
 /** A label volume's header on FreeSurfer's conformed grid, then `marker`: all that is read of it before the worker. */
 const conformed = (marker = '') =>
@@ -368,6 +373,10 @@ describe('a FreeSurfer subject among the files of a folder', () => {
     expect(read.desikanMapped).toBe(false);
     // talairach.xfm is read where the folder holds it, and its absence refuses nothing.
     expect(read).not.toHaveProperty('talairach');
+    // So is the build stamp that names the FreeSurfer which wrote the folder.
+    expect(read).not.toHaveProperty('stamp');
+    const stamp = placed('bert/scripts/build-stamp.txt', STAMP_5_2);
+    expect((await readSubjectFiles(subjectFolder([...all, stamp])!)).stamp).toBe(STAMP_5_2);
     const transform = placed('bert/mri/transforms/talairach.xfm', 'Linear_Transform =');
     expect((await readSubjectFiles(subjectFolder([...all, transform])!)).talairach).toBe(
       'Linear_Transform =',
@@ -524,6 +533,22 @@ describe('a FreeSurfer subject among the files of a folder', () => {
   });
 });
 
+describe('a subject folder’s FreeSurfer version', () => {
+  it('is the one its build stamp names, and none where a development build wrote it', () => {
+    expect(
+      [
+        STAMP_8_2,
+        STAMP_5_2,
+        'freesurfer-Linux-centos4_x86_64-stable-pub-v5.3.0',
+        'freesurfer-Linux-centos6_x86_64-stable-pub-v6.0.0-2beb96c',
+        'freesurfer-linux-ubuntu22_x86_64-7.4.1-20230614-7eb8460',
+        'freesurfer-Linux-centos4_x86_64-dev-20100420',
+        undefined,
+      ].map(stampedVersion),
+    ).toEqual(['8.2.0', '5.2.0', '5.3.0', '6.0.0', '7.4.1', null, null]);
+  });
+});
+
 describe('a subject’s labels', () => {
   it('keeps the codes the anatomy draws or reads, and no other', () => {
     // Thalamus, white matter, CSF, a parcel of each side; hypointensities, choroid plexus, the
@@ -659,6 +684,7 @@ describe('the anatomy of a subject', () => {
       hemispheres: { lh: hemisphere('lh'), rh: hemisphere('rh') },
       desikanMapped: false,
       talairach: TALAIRACH,
+      stamp: STAMP_8_2,
       // FreeSurfer 8.2's SynthMorph warp: MNI is this brain's surface RAS.
       warp: gzipped(
         warpBytes(
@@ -1103,6 +1129,72 @@ describe('the anatomy of a subject', () => {
       file: 'surf/rh.sulc',
     });
   }, 120_000);
+
+  describe('of a folder an earlier FreeSurfer wrote', () => {
+    let older: Map<string, ArrayBuffer>;
+    const statisticsOf = (built: ReadonlyMap<string, ArrayBuffer>) =>
+      JSON.parse(new TextDecoder().decode(built.get(STATISTICS_FILE))) as ScanStatistics;
+    // The measures FreeSurfer 8.2 gives otherwise on such a folder than its own FreeSurfer did.
+    const CORTICAL = ['lhCortexVol', 'rhCortexVol', 'CortexVol', 'TotalGrayVol'];
+
+    beforeAll(async () => {
+      stubOcclusionWorkers(cast);
+      older = await subjectFiles(NAME, { ...buffers, stamp: STAMP_5_2 }, given, fsaverage, {
+        onView() {},
+        onProgress() {},
+      });
+    }, 120_000);
+
+    it('leaves out the cortical volumes and the curvature columns, gives the rest as of FreeSurfer 8.2’s, and says why', () => {
+      const [current, earlier] = [files, older].map(statisticsOf);
+      expect(earlier!.input).toEqual({ ...current!.input, freesurfer: '5.2.0' });
+      expect(current!.input.freesurfer).toBe('8.2.0');
+      expect(Object.keys(current!.volumes)).toEqual(expect.arrayContaining(CORTICAL));
+      expect(earlier!.volumes).toEqual(
+        Object.fromEntries(
+          Object.entries(current!.volumes).filter(([measure]) => !CORTICAL.includes(measure)),
+        ),
+      );
+      expect(Object.keys(earlier!.surface_measures!)).toEqual(
+        Object.keys(current!.surface_measures!),
+      );
+      for (const [id, columns] of Object.entries(earlier!.surface_measures!)) {
+        const { NumVert, SurfArea } = current!.surface_measures![id]!;
+        expect(columns).toEqual({ NumVert, SurfArea });
+      }
+      // The CSV lacks their rows, every other row as it was.
+      const { regions } = JSON.parse(new TextDecoder().decode(older.get('manifest.json'))) as {
+        regions: Region[];
+      };
+      const left =
+        /^[^,]*,([lr]hCortexVol|CortexVol|TotalGrayVol|MeanCurv|GausCurv|FoldInd|CurvInd),/;
+      const rows = (statistics: ScanStatistics) => statisticsCsv(regions, statistics).split('\n');
+      const kept = rows(current!).filter((row) => !left.test(row));
+      expect(kept.length).toBeLessThan(rows(current!).length);
+      expect(rows(earlier!)).toEqual(kept);
+      const sheet = (statistics: ScanStatistics) =>
+        statisticsSheet({ regions, atlases: [], statistics, atlas: 'desikan', lang: 'en' });
+      expect(sheet(current!).cautions).toEqual([]);
+      expect(sheet(earlier!).cautions).toEqual([
+        expect.stringMatching(/^FreeSurfer 5\.2\.0 wrote this folder\. /),
+      ]);
+    });
+
+    it('reads its archive back without them', async () => {
+      const { name, bytes } = await scanExport(older, new Date(2026, 11, 10));
+      const subject = subjectFolder(await unpacked([new File([bytes as BlobPart], name)]))!;
+      stubOcclusionWorkers(cast);
+      const reopened = statisticsOf(
+        await subjectFiles(subject.name, await readSubjectFiles(subject), given, fsaverage, {
+          onView() {},
+          onProgress() {},
+        }),
+      );
+      expect(reopened.input.freesurfer).toBe('5.2.0');
+      expect(reopened.volumes).toEqual({});
+      expect(reopened.surface_measures).toEqual(statisticsOf(older).surface_measures);
+    }, 120_000);
+  });
 
   describe('of a folder FastSurfer wrote without --fsaparc', () => {
     let fast: Map<string, ArrayBuffer>;

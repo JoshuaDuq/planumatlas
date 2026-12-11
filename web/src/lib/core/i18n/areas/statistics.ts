@@ -48,6 +48,10 @@ export const en = {
   // Above the measurements, for a scan with a voxel side over the bound.
   coarseVoxels: (bound: string) =>
     `Voxels over ${bound} are coarser than the scans this method was checked on, so its volumes and areas are less certain.`,
+  // Above the measurements, of a subject folder whose build stamp names no FreeSurfer 8 or later:
+  // the version it names, or null.
+  olderFolder: (version: string | null): string =>
+    `${version ? `FreeSurfer ${version} wrote this folder.` : 'This folder does not name the FreeSurfer that wrote it.'} Planum measures it as FreeSurfer 8.2 does, so the folder’s own stats files may differ. Cortical and total grey matter and the curvature columns are left out: FreeSurfer 8.2 measures them otherwise than FreeSurfer 5.2 did.`,
   // A collapsed list: the atlas on screen and how many regions it has.
   regions: (atlas: string, count: number) => `${atlas} regions (${count})`,
   region: 'Region',
@@ -182,6 +186,8 @@ export const fr: typeof en = {
     `La substance blanche est ${ratio} fois aussi claire que le cortex dans ce fichier, moins que sur une IRM pondérée en T1. La méthode a été conçue pour des IRM pondérées en T1. Ne vous fiez ni aux étiquettes ni aux mesures.`,
   coarseVoxels: (bound: string) =>
     `Des voxels de plus de ${bound} sont plus grossiers que les IRM sur lesquelles cette méthode a été vérifiée, si bien que ses volumes et ses aires sont moins sûrs.`,
+  olderFolder: (version: string | null): string =>
+    `${version ? `FreeSurfer ${version} a produit ce dossier.` : 'Ce dossier ne nomme pas la version de FreeSurfer qui l’a produit.'} Planum le mesure comme FreeSurfer 8.2, si bien que les fichiers stats du dossier peuvent différer. La substance grise corticale et totale et les colonnes de courbure sont omises\u202f: FreeSurfer 8.2 les mesure autrement que FreeSurfer 5.2.`,
   regions: (atlas: string, count: number) => `Régions ${atlas} (${count})`,
   region: 'Région',
   pialArea: 'Aire piale',
