@@ -5,7 +5,12 @@
  */
 export const en = {
   title: 'Statistics',
-  lead: 'Measured on your scan in this browser. Not for diagnosis.',
+  // The sheet's first line: a subject folder's figures are measured from its files, a T1's are
+  // estimates (docs/features/your-scan.md › Agreement with FreeSurfer on two held-out scans).
+  lead: (subject: boolean): string =>
+    subject
+      ? 'Measured in this browser from your subject folder’s FreeSurfer files. Not for diagnosis.'
+      : 'Estimates from your T1, made in this browser. On three test heads, the structure volumes were a median 6 to 9% below FreeSurfer’s and the pial areas 3 to 5% below. Not for diagnosis.',
   measurements: 'Measurements',
   // FreeSurfer's global measures (aseg.stats), each over its name there.
   volumes: 'Brain volumes',
@@ -134,11 +139,11 @@ export const en = {
     defects: 'Topological defects',
     snr: 'White-matter SNR',
   },
+  // A subject folder's CSV gives each region's contrast; a T1 has no CSV.
   qualityNote: (subject: boolean, regions: boolean): string =>
-    (subject
-      ? 'As FreeSurfer 8.2 defines them, read or computed from the folder’s files.'
-      : 'As FreeSurfer 8.2 defines them, computed on your scan’s intensities and TopoFit’s surfaces.') +
-    (regions ? ' The CSV gives each Desikan-Killiany region’s contrast.' : ''),
+    subject
+      ? `As FreeSurfer 8.2 defines them, read or computed from the folder’s files.${regions ? ' The CSV gives each Desikan-Killiany region’s contrast.' : ''}`
+      : 'As FreeSurfer 8.2 defines them, computed on your scan’s intensities and TopoFit’s surfaces.',
   // Why measures are not given, after their names.
   qualityAbsentNames: {
     contrast: 'grey–white contrast',
@@ -163,7 +168,10 @@ export const en = {
 
 export const fr: typeof en = {
   title: 'Statistiques',
-  lead: 'Mesurées sur votre IRM dans ce navigateur. Pas pour le diagnostic.',
+  lead: (subject: boolean): string =>
+    subject
+      ? 'Mesurées dans ce navigateur à partir des fichiers FreeSurfer de votre dossier de sujet. Pas pour le diagnostic.'
+      : 'Estimations tirées de votre IRM T1, faites dans ce navigateur. Sur trois têtes de test, les volumes des structures étaient inférieurs de 6 à 9\u202f% en médiane à ceux de FreeSurfer, et les aires piales de 3 à 5\u202f%. Pas pour le diagnostic.',
   measurements: 'Mesures',
   volumes: 'Volumes cérébraux',
   measure: 'Mesure',
@@ -275,10 +283,9 @@ export const fr: typeof en = {
     snr: 'RSB de la substance blanche',
   },
   qualityNote: (subject: boolean, regions: boolean): string =>
-    (subject
-      ? 'Selon les définitions de FreeSurfer 8.2, lues ou calculées à partir des fichiers du dossier.'
-      : 'Selon les définitions de FreeSurfer 8.2, calculées sur les intensités de votre IRM et les surfaces de TopoFit.') +
-    (regions ? ' Le CSV donne le contraste de chaque région de Desikan-Killiany.' : ''),
+    subject
+      ? `Selon les définitions de FreeSurfer 8.2, lues ou calculées à partir des fichiers du dossier.${regions ? ' Le CSV donne le contraste de chaque région de Desikan-Killiany.' : ''}`
+      : 'Selon les définitions de FreeSurfer 8.2, calculées sur les intensités de votre IRM et les surfaces de TopoFit.',
   qualityAbsentNames: {
     contrast: 'contraste gris–blanc',
     cnr: 'rapports contraste sur bruit',

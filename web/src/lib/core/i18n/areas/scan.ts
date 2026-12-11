@@ -237,7 +237,8 @@ export const en = {
     subjectBody:
       'A finished recon-all folder opens in seconds with its own surfaces, labels and thickness, and all five atlases. It needs no licence here and no WebGPU.',
     limits: 'Limits',
-    limitsBody: 'A research method, not for diagnosis.',
+    limitsBody:
+      'A T1’s figures are estimates; a subject folder’s are measured from its FreeSurfer files. A research method, not for diagnosis.',
     // Above the planes: the file's name, then its grid as the Statistics sheet words it.
     file: (name: string, grid: string) => `${name} · ${grid}`,
     planes: { sagittal: 'Sagittal', coronal: 'Coronal', axial: 'Axial' },
@@ -555,7 +556,8 @@ export const fr: typeof en = {
     subjectBody:
       'Un dossier recon-all terminé s’ouvre en quelques secondes avec ses propres surfaces, étiquettes et épaisseur, et les cinq atlas. Il ne demande ni licence ici ni WebGPU.',
     limits: 'Limites',
-    limitsBody: 'Une méthode de recherche, pas pour le diagnostic.',
+    limitsBody:
+      'Les valeurs d’une IRM T1 sont des estimations\u202f; celles d’un dossier de sujet sont mesurées à partir de ses fichiers FreeSurfer. Une méthode de recherche, pas pour le diagnostic.',
     file: (name: string, grid: string) => `${name} · ${grid}`,
     planes: { sagittal: 'Sagittal', coronal: 'Coronal', axial: 'Axial' },
     view: 'Trois plans de votre IRM',

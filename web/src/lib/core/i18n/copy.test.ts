@@ -105,6 +105,7 @@ const KINDS: Record<string, string> = {
   'scanBatch.done': 'nn',
   'statistics.disagreement': 'a',
   'statistics.qualityNote': 'bb',
+  'statistics.lead': 'b',
   'statistics.qualityAbsentAs': 'as',
   'footer.kind': 'b',
   'overlayTable.hint': 'b',

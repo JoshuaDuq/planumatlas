@@ -3502,7 +3502,10 @@
  },
  "statistics": {
   "title": "Statistiques",
-  "lead": "Mesurées sur votre IRM dans ce navigateur. Pas pour le diagnostic.",
+  "lead": [
+   "[true] → \"Mesurées dans ce navigateur à partir des fichiers FreeSurfer de votre dossier de sujet. Pas pour le diagnostic.\"",
+   "[false] → \"Estimations tirées de votre IRM T1, faites dans ce navigateur. Sur trois têtes de test, les volumes des structures étaient inférieurs de 6 à 9<NNBSP>% en médiane à ceux de FreeSurfer, et les aires piales de 3 à 5<NNBSP>%. Pas pour le diagnostic.\""
+  ],
   "measurements": "Mesures",
   "volumes": "Volumes cérébraux",
   "measure": "Mesure",
@@ -3650,7 +3653,7 @@
   },
   "qualityNote": [
    "[true,false] → \"Selon les définitions de FreeSurfer 8.2, lues ou calculées à partir des fichiers du dossier.\"",
-   "[false,true] → \"Selon les définitions de FreeSurfer 8.2, calculées sur les intensités de votre IRM et les surfaces de TopoFit. Le CSV donne le contraste de chaque région de Desikan-Killiany.\""
+   "[false,true] → \"Selon les définitions de FreeSurfer 8.2, calculées sur les intensités de votre IRM et les surfaces de TopoFit.\""
   ],
   "qualityAbsentNames": {
    "contrast": "contraste gris–blanc",
@@ -3905,7 +3908,7 @@
    "subject": "Sujet FreeSurfer",
    "subjectBody": "Un dossier recon-all terminé s’ouvre en quelques secondes avec ses propres surfaces, étiquettes et épaisseur, et les cinq atlas. Il ne demande ni licence ici ni WebGPU.",
    "limits": "Limites",
-   "limitsBody": "Une méthode de recherche, pas pour le diagnostic.",
+   "limitsBody": "Les valeurs d’une IRM T1 sont des estimations<NNBSP>; celles d’un dossier de sujet sont mesurées à partir de ses fichiers FreeSurfer. Une méthode de recherche, pas pour le diagnostic.",
    "file": [
     "[\"Alpha\",\"\"] → \"Alpha · \"",
     "[\"\",\"Alpha\"] → \" · Alpha\""

@@ -514,8 +514,9 @@ describe('the Statistics sheet’s quality measures', () => {
     expect(scan.absent[0]).toBe(
       'Contrast-to-noise ratios and white-matter SNR: not given for a scan processed in this browser. On two of three test heads they differed from FreeSurfer’s by more than 20%.',
     );
-    expect(scan.note).toMatch(
-      /^As FreeSurfer 8.2 defines them, computed on your scan’s intensities/,
+    // A scan has no CSV to give each region's contrast.
+    expect(scan.note).toBe(
+      'As FreeSurfer 8.2 defines them, computed on your scan’s intensities and TopoFit’s surfaces.',
     );
     const meshed = sheet({
       ...unregistered,

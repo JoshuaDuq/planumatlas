@@ -64,8 +64,10 @@
     announce(copy.csvDownloaded);
   }
 
+  // A subject folder's figures are measured from its files; a T1's are estimates.
+  const subject = $derived(statistics.cortex === 'subject');
   // A cortex with surfaces: fitted, or a subject folder's own.
-  const surfaces = $derived(statistics.cortex === 'fitted' || statistics.cortex === 'subject');
+  const surfaces = $derived(statistics.cortex === 'fitted' || subject);
   let exporting = $state(false);
 
   async function saveFiles() {
@@ -117,7 +119,7 @@
     <!-- svelte-ignore a11y_autofocus -->
     <h2 {id} class="statistics-title" tabindex="-1" autofocus>{copy.title}</h2>
   {/snippet}
-  <p class="statistics-lead">{copy.lead}</p>
+  <p class="statistics-lead">{copy.lead(subject)}</p>
   {#if archive}
     <p class="statistics-note">{copy.readBack(archive)}</p>
   {/if}

@@ -123,6 +123,10 @@ describe('Statistics sheet', () => {
       'Quality measures',
     ]);
     expect(document.activeElement).toBe(dialog().querySelector('h2'));
+    // A T1's figures are estimates, and the sheet says so first.
+    expect(dialog().querySelector('.statistics-lead')!.textContent).toBe(
+      'Estimates from your T1, made in this browser. On three test heads, the structure volumes were a median 6 to 9% below FreeSurfer’s and the pial areas 3 to 5% below. Not for diagnosis.',
+    );
     expect(dialog().querySelector('.statistics-warning')).toBeNull();
     expect(dialog().querySelector('summary')!.textContent).toBe('Desikan-Killiany regions (1)');
     expect(dialog().querySelector('.statistics-after')!.textContent!.trim()).toBe(
@@ -329,6 +333,10 @@ describe('Statistics sheet', () => {
     };
     render(Fixture, props(subject));
     await open();
+    // A folder's figures are measured from its files.
+    expect(dialog().querySelector('.statistics-lead')!.textContent).toBe(
+      'Measured in this browser from your subject folder’s FreeSurfer files. Not for diagnosis.',
+    );
     expect(
       [...dialog().querySelectorAll('.statistics-actions button')].map((b) => b.textContent.trim()),
     ).toEqual(['Download CSV', 'Download labels and surfaces (ZIP)']);

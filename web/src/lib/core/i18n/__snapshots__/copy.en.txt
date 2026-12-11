@@ -3502,7 +3502,10 @@
  },
  "statistics": {
   "title": "Statistics",
-  "lead": "Measured on your scan in this browser. Not for diagnosis.",
+  "lead": [
+   "[true] → \"Measured in this browser from your subject folder’s FreeSurfer files. Not for diagnosis.\"",
+   "[false] → \"Estimates from your T1, made in this browser. On three test heads, the structure volumes were a median 6 to 9% below FreeSurfer’s and the pial areas 3 to 5% below. Not for diagnosis.\""
+  ],
   "measurements": "Measurements",
   "volumes": "Brain volumes",
   "measure": "Measure",
@@ -3650,7 +3653,7 @@
   },
   "qualityNote": [
    "[true,false] → \"As FreeSurfer 8.2 defines them, read or computed from the folder’s files.\"",
-   "[false,true] → \"As FreeSurfer 8.2 defines them, computed on your scan’s intensities and TopoFit’s surfaces. The CSV gives each Desikan-Killiany region’s contrast.\""
+   "[false,true] → \"As FreeSurfer 8.2 defines them, computed on your scan’s intensities and TopoFit’s surfaces.\""
   ],
   "qualityAbsentNames": {
    "contrast": "grey–white contrast",
@@ -3905,7 +3908,7 @@
    "subject": "FreeSurfer subject",
    "subjectBody": "A finished recon-all folder opens in seconds with its own surfaces, labels and thickness, and all five atlases. It needs no licence here and no WebGPU.",
    "limits": "Limits",
-   "limitsBody": "A research method, not for diagnosis.",
+   "limitsBody": "A T1’s figures are estimates; a subject folder’s are measured from its FreeSurfer files. A research method, not for diagnosis.",
    "file": [
     "[\"Alpha\",\"\"] → \"Alpha · \"",
     "[\"\",\"Alpha\"] → \" · Alpha\""

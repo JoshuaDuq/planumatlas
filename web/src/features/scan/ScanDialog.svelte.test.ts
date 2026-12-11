@@ -201,6 +201,11 @@ describe('Scan dialog', () => {
       'FreeSurfer subject',
       'Limits',
     ]);
+    // What a T1 and a subject folder give.
+    const limits = [...dialog().querySelectorAll('dt')].find((dt) => dt.textContent === 'Limits')!;
+    expect(limits.nextElementSibling!.textContent).toBe(
+      'A T1’s figures are estimates; a subject folder’s are measured from its FreeSurfer files. A research method, not for diagnosis.',
+    );
     // The counts are mindsnap's own: Desikan-Killiany's regions and the aseg structures drawn.
     expect(text('.scan-part-body')).toMatch(
       /^68 cortical regions \(Desikan-Killiany\) and 32 subcortical structures/,
