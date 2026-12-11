@@ -9,11 +9,7 @@
   import { embedCode, embedTitle } from '../../lib/core/embed.ts';
   import { failureNotice } from '../../lib/core/i18n/errors.ts';
   import { t } from '../../lib/core/i18n/index.ts';
-  import {
-    fetchReferenceLibrary,
-    viewCitations,
-    type OnScreen,
-  } from '../../lib/core/panels/citations.ts';
+  import type { OnScreen } from '../../lib/core/panels/citations.ts';
   import { subjectName } from '../../lib/core/panels/header.ts';
   import type { PaletteSources } from '../../lib/core/panels/palettes.ts';
   import type { ProvenanceLink } from '../../lib/core/panels/provenance.ts';
@@ -137,6 +133,7 @@
   // The dialog and the sources it lists are a chunk of their own (BUILD-15), fetched when first asked for.
   let Provenance =
     $state<typeof import('../../features/provenance/ProvenanceDialog.svelte').default>();
+  let citing = $state<typeof import('../../lib/core/panels/citations.ts')>();
 
   /** The colophon's Provenance button, and the phone menu's item. */
   export function openProvenance(event: MouseEvent) {
@@ -148,8 +145,12 @@
     provenanceInstant = instant;
     provenanceOpen = true;
     if (Provenance) return;
-    import('../../features/provenance/ProvenanceDialog.svelte').then(
-      (module) => {
+    Promise.all([
+      import('../../features/provenance/ProvenanceDialog.svelte'),
+      import('../../lib/core/panels/citations.ts'),
+    ]).then(
+      ([module, citations]) => {
+        citing = citations;
         Provenance = module.default;
         app.session.resolveNotice('provenance');
       },
@@ -494,10 +495,11 @@
     fallbackFocus={() => dataBar?.summaryButton() ?? null}
   />
 {/if}
-{#if world && Provenance}
+{#if world && Provenance && citing}
   {@const { model } = world.engine}
   {@const current = world.view.current}
   {@const tractReference = isIndependentTractReference(current)}
+  {@const { fetchReferenceLibrary, viewCitations } = citing}
   <Provenance
     bind:open={provenanceOpen}
     bind:instant={provenanceInstant}
