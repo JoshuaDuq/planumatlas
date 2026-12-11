@@ -367,7 +367,7 @@ describe('a batch’s table', () => {
   const reason = (error: unknown) =>
     error instanceof ScanError ? `refused, ${error.code}` : 'other';
 
-  it('puts each scan’s sheet under one header, after a row of how its cortex was made, and a row for each scan that failed', () => {
+  it('puts each scan’s sheet under one header, after a row of how its cortex was made, and a row for each scan that failed, their words outside the values', () => {
     const scans = [
       measured('a.nii', 'fitted'),
       failed('b, "copy".nii', new ScanError('input')),
@@ -376,11 +376,11 @@ describe('a batch’s table', () => {
     ] as BatchEntry[];
     expect(batchCsv(scans, reason)!.split('\n')).toEqual([
       'scan,measure,atlas,hemisphere,region,source_name,source_code,value,unit',
-      'a.nii,cortex,,,,,,fitted,',
+      'a.nii,cortex,,,,fitted,,,',
       'a.nii,volume,aseg,left,Left Thalamus,Left-Thalamus,10,7412,mm3',
       'a.nii,white matter to cortex intensity,,,,,,1.5,ratio',
-      '"b, ""copy"".nii",failed,,,,,,"refused, input",',
-      'd.nii,cortex,,,,,,fit-failed,',
+      '"b, ""copy"".nii",failed,,,,"refused, input",,,',
+      'd.nii,cortex,,,,fit-failed,,,',
       'd.nii,volume,aseg,left,Left Thalamus,Left-Thalamus,10,7412,mm3',
       'd.nii,white matter to cortex intensity,,,,,,1.5,ratio',
       '',

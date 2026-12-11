@@ -247,7 +247,8 @@ const field = (value: string) =>
 /**
  * The batch's table: under the header its scans' sheets share, each measured scan's `cortex` row
  * (statistics.ts `cortex`) and its sheet's rows, and a `failed` row for each scan that failed, with
- * the reason `reason` gives. Null until a scan is measured: the header is a sheet's.
+ * the reason `reason` gives. Those words go in `source_name`, so that `value` holds numbers alone.
+ * Null until a scan is measured: the header is a sheet's.
  */
 export function batchCsv(
   scans: readonly BatchEntry[],
@@ -257,7 +258,7 @@ export function batchCsv(
   if (!measured.length) return null;
   const header = measured[0]!.csv.slice(0, measured[0]!.csv.indexOf('\n'));
   const columns = header.split(',');
-  const row = (scan: string, measure: string, value: string) =>
+  const row = (scan: string, measure: string, words: string) =>
     columns
       .map((column) =>
         field(
@@ -265,8 +266,8 @@ export function batchCsv(
             ? scan
             : column === 'measure'
               ? measure
-              : column === 'value'
-                ? value
+              : column === 'source_name'
+                ? words
                 : '',
         ),
       )
