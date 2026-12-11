@@ -790,21 +790,19 @@ These are two more healthy adults. MindSnap's training scans are not published, 
 
 ### Cortical thickness on the two test scans
 
-Each region's mean thickness was compared with FreeSurfer 8.2's on the same two scans. The reference is the mean of `recon-all`'s `?h.thickness` over each region of its own annotation. The route's thickness was measured as above on natively fitted TopoFit surfaces, with each atlas carried through the route's registration. FastSurfer 2.6's thickness, under its own registration, was scored against the same reference. Two criteria were set before any thickness was measured: a correlation across regions of at least 0.9 times FastSurfer's, and a median absolute difference of at most 0.20 mm. Each pair of values is AOMIC, then `bert`.
+Each region's mean thickness was compared with FreeSurfer 8.2's on the same two scans. The reference is the mean of `recon-all`'s `?h.thickness` over each region of its own annotation. The route's thickness is the page's: each T1 was opened once in headless Chromium on the M5 under the licence, fitted and registered, and each atlas's regional means were read from its `statistics.json`. FastSurfer 2.6's thickness, under its own registration, was scored against the same reference over the same regions. Two criteria were set before any thickness was measured: a correlation across regions of at least 0.9 times FastSurfer's, and a median absolute difference of at most 0.20 mm. Each pair of values is AOMIC, then `bert`.
 
 | Atlas | Regions | Route, r | FastSurfer, r | Route, median absolute difference (mm) | FastSurfer (mm) | Route, mean difference (mm) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Desikan-Killiany | 68 | 0.976, 0.972 | 0.980, 0.975 | 0.056, 0.062 | 0.041, 0.032 | +0.019, −0.021 |
-| Destrieux | 148 | 0.879, 0.912 | 0.877, 0.931 | 0.080, 0.083 | 0.073, 0.051 | +0.040, −0.010 |
-| HCP-MMP | 360 | 0.956, 0.951 | 0.986, 0.983 | 0.080, 0.077 | 0.042, 0.034 | −0.005, −0.040 |
-| Julich-Brain | 291, 292 | 0.919, 0.929 | 0.966, 0.951 | 0.081, 0.081 | 0.047, 0.033 | +0.008, −0.049 |
-| Schaefer | 400 | 0.965, 0.951 | 0.986, 0.985 | 0.079, 0.088 | 0.044, 0.039 | −0.002, −0.053 |
+| Desikan-Killiany | 68 | 0.977, 0.972 | 0.980, 0.975 | 0.050, 0.060 | 0.041, 0.032 | +0.017, −0.022 |
+| Destrieux | 148 | 0.879, 0.912 | 0.877, 0.931 | 0.081, 0.090 | 0.073, 0.051 | +0.037, −0.011 |
+| HCP-MMP | 358 | 0.959, 0.951 | 0.986, 0.985 | 0.077, 0.076 | 0.042, 0.033 | −0.004, −0.039 |
+| Julich-Brain | 271 | 0.951, 0.927 | 0.982, 0.971 | 0.083, 0.080 | 0.047, 0.033 | −0.005, −0.052 |
+| Schaefer | 400 | 0.964, 0.951 | 0.986, 0.985 | 0.079, 0.086 | 0.044, 0.039 | −0.003, −0.053 |
 
-Every atlas meets both criteria on both scans. The largest difference in one region is +1.62 mm, in the right subcallosal gyrus of Destrieux on AOMIC, and at most 0.77 mm in any other cortical region. Julich-Brain's count includes its annotation's brain-stem mask, which is no cortical area (+1.56 mm on AOMIC).
+Every atlas meets both criteria on both scans. The largest difference in one region is +1.61 mm, in the right subcallosal gyrus of Destrieux on AOMIC (+1.41 mm on the left). In any other region it is at most 0.90 mm, in Julich-Brain's left Te 1.0 on `bert`. The page gives no mean to a region measured on fewer than half its vertices: HCP-MMP's hippocampus (`H`) on both sides, and Julich-Brain's CA1 on both sides and right DG, with its right CA2 on `bert`. Julich-Brain's brain-stem and callosal masks and its seven gap maps a side are no cortical areas and are not scored.
 
-A scan first opens on Desikan-Killiany from MindSnap's labels, before the registration ends. Its regional means were scored in the same way, with the page's own code (`fittedCortex`, `meanThickness`) run under Node: r is 0.973 and 0.971 (FastSurfer 0.988 and 0.978), the median absolute difference 0.063 and 0.069 mm, and the mean difference +0.026 and −0.008 mm.
-
-These figures were measured before the thickness stopped at 5 mm and before a region measured on fewer than half of its vertices was given no mean. They have not been measured again. CDMD `sub_013`'s T1 was opened in headless Chromium before and after the two rules: 429 of 463,877 measured vertices were over 5 mm before, up to 6.55 mm, and none after, and the hemisphere means moved from 2.477 and 2.466 mm to 2.476 and 2.465 mm. Registered, HCP-MMP's hippocampus (`H`) was unmeasured on 99.2% and 94.2% of its vertices, left and right. The share of pial surface without a parcel was recorded as 5.94% and 6.06% before and after the registration; read from the registered regions, as the sheet did before, it was 5.85% and 6.05%, `fsaverage`'s medial wall. No criterion was set beforehand.
+A scan first opens on Desikan-Killiany from MindSnap's labels, before the registration ends. Its regional means were read from the page at that point and scored in the same way: r is 0.974 and 0.971 (FastSurfer 0.988 and 0.978), the median absolute difference 0.063 and 0.073 mm, and the mean difference +0.024 and −0.009 mm. The scorer and the results are in `data/cache/your-scan-ready/volumes/` (`score_thickness.py`, `results-thickness-page.json`).
 
 TopoFit was trained to reproduce FreeSurfer's surfaces, so these figures measure that reproduction, not the thickness of the cortex.
 
@@ -1096,13 +1094,13 @@ Regional thickness met both [thickness criteria](#cortical-thickness-on-the-two-
 
 | Atlas | Regions | Route, r | FastSurfer, r | Route, median absolute difference (mm) | FastSurfer (mm) |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| Desikan-Killiany | 68 | 0.967 | 0.956 | 0.047 | 0.041 |
-| Destrieux | 148 | 0.894 | 0.899 | 0.080 | 0.051 |
-| HCP-MMP | 360 | 0.963 | 0.975 | 0.060 | 0.030 |
-| Julich-Brain | 292 | 0.962 | 0.941 | 0.066 | 0.035 |
-| Schaefer | 400 | 0.964 | 0.979 | 0.064 | 0.032 |
+| Desikan-Killiany | 68 | 0.968 | 0.956 | 0.046 | 0.041 |
+| Destrieux | 148 | 0.895 | 0.899 | 0.081 | 0.051 |
+| HCP-MMP | 358 | 0.960 | 0.973 | 0.060 | 0.030 |
+| Julich-Brain | 271 | 0.967 | 0.963 | 0.065 | 0.035 |
+| Schaefer | 400 | 0.964 | 0.979 | 0.066 | 0.032 |
 
-On MindSnap's Desikan-Killiany labels, before the registration, r is 0.968 and the median absolute difference 0.053 mm. The largest regional difference is +1.08 mm, in the left subcallosal gyrus of Destrieux. This is a third healthy adult.
+These are the page's figures, measured as for the two test scans. On MindSnap's Desikan-Killiany labels, before the registration, r is 0.968 and the median absolute difference 0.054 mm. The largest regional difference is +1.06 mm, in the left subcallosal gyrus of Destrieux. This is a third healthy adult.
 
 ### Failures and interruptions
 
@@ -1179,7 +1177,7 @@ MindSnap is one model, trained with FreeSurfer-convention labels, and Planum has
 
 Structure volumes are voxel counts at 1 mm³, without partial-volume correction, so they differ from the structure rows of FreeSurfer's `aseg.stats`. The global volumes follow FreeSurfer 8.2's definitions, which use none. A scan segmented here gives those that came within 5% of FreeSurfer's on three heads, which are few. It gives no `BrainSegVol`, `SupraTentorialVol`, `SubCortGrayVol` or regional `GrayVol`, and no intracranial volume, since it has no affine to MNI305. No volume is compared with a norm.
 
-TopoFit's surfaces are not `recon-all`'s. They have no topology correction step of their own because the template's topology is kept. Their mesh is about twice as dense as FreeSurfer's, so a region's vertex count and curvature columns differ by 45 to 83% from FreeSurfer's, and a scan gives its white area alone among them. Their sulcal depth is FreeSurfer's measure on a remeshed copy, not `recon-all`'s on its own surface. Thickness is measured between their nearest vertices. On the two test scans a region's mean differed from FreeSurfer's by a median of 0.06 to 0.09 mm, and by up to 1.62 mm in one region. On the three scans their pial area is 3 to 5% below FreeSurfer's, on the MNI template 1 to 2%, and FreeSurfer's vertices lie a median of 0.10 to 0.15 mm from them, with a 95th percentile of up to 3.85 mm in the insula. The Desikan-Killiany parcels on them are MindSnap's volume labels read along each vertex's white-to-pial segment, not FreeSurfer's surface parcellation, and a small region's area differed from FreeSurfer's by up to 73%.
+TopoFit's surfaces are not `recon-all`'s. They have no topology correction step of their own because the template's topology is kept. Their mesh is about twice as dense as FreeSurfer's, so a region's vertex count and curvature columns differ by 45 to 83% from FreeSurfer's, and a scan gives its white area alone among them. Their sulcal depth is FreeSurfer's measure on a remeshed copy, not `recon-all`'s on its own surface. Thickness is measured between their nearest vertices. On the three test scans a region's mean differed from FreeSurfer's by a median of 0.05 to 0.09 mm, and by up to 1.61 mm in one region. On the three scans their pial area is 3 to 5% below FreeSurfer's, on the MNI template 1 to 2%, and FreeSurfer's vertices lie a median of 0.10 to 0.15 mm from them, with a 95th percentile of up to 3.85 mm in the insula. The Desikan-Killiany parcels on them are MindSnap's volume labels read along each vertex's white-to-pial segment, not FreeSurfer's surface parcellation, and a small region's area differed from FreeSurfer's by up to 73%.
 
 The fold shading is cast on each hemisphere's own pial surface, so neither the other hemisphere nor the cerebellum shades it, as on a published anatomy. A scan whose registration fails stays unshaded. The cerebellum is one surface a side, without the fissures the published lobules open.
 
