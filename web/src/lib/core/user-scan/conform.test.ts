@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resample, toBytes, WHITE_MATTER_BYTE } from './conform.ts';
+import { resample, scanBytes, toBytes, WHITE_MATTER_BYTE } from './conform.ts';
 import type { Dims } from './mesh.ts';
 
 const DIMS: Dims = [4, 4, 4];
@@ -83,5 +83,45 @@ describe('toBytes', () => {
       0,
       Math.round((WHITE_MATTER_BYTE * 3) / 4),
     ]);
+  });
+});
+
+describe('scanBytes', () => {
+  // Four voxels of a scan, on labels' grid one voxel wider at each end; the last two are white matter.
+  const grid = (dims: Dims, x: number) => ({
+    dims,
+    voxelToWorld: [
+      [1, 0, 0, x],
+      [0, 1, 0, 0],
+      [0, 0, 1, 0],
+    ],
+  });
+  const bytes = (scan: Float32Array) => [
+    ...scanBytes(scan, grid([4, 1, 1], 0), grid([6, 1, 1], -1), (voxel) => voxel >= 3),
+  ];
+  const scan = Float32Array.of(0, 100, 200, 200);
+
+  it('reads the scan on the labels’ grid, outside it as no signal', () => {
+    expect(bytes(scan)).toEqual([
+      0,
+      0,
+      WHITE_MATTER_BYTE / 2,
+      WHITE_MATTER_BYTE,
+      WHITE_MATTER_BYTE,
+      0,
+    ]);
+  });
+
+  it('reads a scan offset above 0 as the scan: its minimum is no signal', () => {
+    expect(bytes(scan.map((value) => value + 1000))).toEqual(bytes(scan));
+  });
+
+  it('reads a scan whose white matter lies below 0 as the scan, outside it as no signal', () => {
+    expect(bytes(scan.map((value) => value - 1000))).toEqual(bytes(scan));
+  });
+
+  it('keeps 0 as no signal where the scan reaches below it and its white matter lies above', () => {
+    // Ringing below 0, as in CDMD sub_013 as acquired.
+    expect(bytes(Float32Array.of(-5, 100, 200, 200))).toEqual(bytes(scan));
   });
 });

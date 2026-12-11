@@ -105,6 +105,30 @@ export function resample(data: ArrayLike<number>, source: Grid, target: Grid): F
 export const WHITE_MATTER_BYTE = 144;
 
 /**
+ * The reader's scan on the labels' grid as bytes (`toBytes`). Zero is no signal, as in a magnitude
+ * image, unless the scan never reaches it or none of its white matter lies above it: then its
+ * minimum is, so a scan offset by a constant reads as the scan.
+ */
+export function scanBytes(
+  scan: Float32Array,
+  source: Grid,
+  target: Grid,
+  white: (voxel: number) => boolean,
+): Uint8Array {
+  let minimum = Infinity;
+  for (const value of scan) if (value < minimum) minimum = value;
+  const lowered = () =>
+    resample(
+      scan.map((value) => value - minimum),
+      source,
+      target,
+    );
+  let values = minimum > 0 ? lowered() : resample(scan, source, target);
+  if (minimum < 0 && !values.some((value, voxel) => value > 0 && white(voxel))) values = lowered();
+  return toBytes(values, white);
+}
+
+/**
  * Bytes proportional to signal, scaled so the median of the `white` voxels reads WHITE_MATTER_BYTE;
  * brighter than 255 is clipped, and NaN and negative values become 0.
  */

@@ -9,7 +9,7 @@ import {
   type AtlasRecords,
 } from './anatomy.ts';
 import { RegistrationError, ScanError, type RegistrationFailure } from './scan-error.ts';
-import { resample, toBytes } from './conform.ts';
+import { scanBytes } from './conform.ts';
 import { scanFiles, wholeFiles, type ScanSources } from './files.ts';
 import { isCortex, MINDSNAP_CODES } from './mindsnap.ts';
 import { occlusionOf } from './occlusion.ts';
@@ -306,12 +306,12 @@ export async function buildScanFiles(
   const { codes, voxelToWorld } = await readLabels(labelsFile);
   checkPlacement(scan, voxelToWorld);
   checkLabels(codes);
-  const values = resample(
+  const t1 = scanBytes(
     scan.volumes[0]!,
     { dims: scan.shape, voxelToWorld: scan.voxelToWorld },
     { dims: GRID, voxelToWorld },
+    (voxel) => codes[voxel] === 2 || codes[voxel] === 41,
   );
-  const t1 = toBytes(values, (voxel) => codes[voxel] === 2 || codes[voxel] === 41);
   const contrast = whiteToCortex(codes, t1);
   const centre = brainCentre(codes);
   onView(labelPlanes(t1, codes, centre));
