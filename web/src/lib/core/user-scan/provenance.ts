@@ -8,6 +8,7 @@ import {
   coarseVoxels,
   disagreeingSides,
   fitOutsideTested,
+  olderFolder,
   weakT1Contrast,
   type ScanStatistics,
 } from './statistics.ts';
@@ -129,10 +130,13 @@ function atlasSource(id: string, { cortex, registration, folder_atlases }: Descr
     : 'MindSnap’s labels, meshed with the cortex';
 }
 
-/** The sheet's cautions; none of a subject, whose labels and surfaces are FreeSurfer's. */
+/**
+ * The sheet's cautions. A subject's labels and surfaces are FreeSurfer's, so of a subject only its
+ * FreeSurfer's version is cautioned.
+ */
 function cautions(statistics: Described) {
   const { cortex, input, white_to_cortex, unparcelled, registration } = statistics;
-  if (cortex === 'subject') return [];
+  if (cortex === 'subject') return olderFolder(statistics) ? ['earlier-freesurfer'] : [];
   return [
     ...(weakT1Contrast(white_to_cortex) ? ['weak-t1-contrast'] : []),
     ...(unparcelled ? disagreeingSides(unparcelled).map((side) => `unparcelled-${side}`) : []),

@@ -125,8 +125,13 @@ describe('provenance.json', () => {
       'labels-at-edge',
     ]);
     expect(made({ ...FITTED, labels_at_edge: false }).cautions).toEqual([]);
-    // A subject's labels and surfaces are FreeSurfer's: the sheet's cautions do not bear on them.
+    // A subject's labels and surfaces are FreeSurfer's: the sheet's cautions on them do not bear.
     expect(made({ ...SUBJECT, white_to_cortex: 1.1 }).cautions).toEqual([]);
+    // Its FreeSurfer's does.
+    for (const freesurfer of ['5.2.0', null])
+      expect(made({ ...SUBJECT, input: { ...SUBJECT.input, freesurfer } }).cautions).toEqual([
+        'earlier-freesurfer',
+      ]);
   });
 
   it('names CerebNet’s run where the scan’s lobules were labelled in the browser', () => {
