@@ -172,6 +172,29 @@ export function writeNiftiHeader(
   out.set([0x6e, 0x2b, 0x31, 0], 344);
 }
 
+/** The scan's parameters after an MGH volume's values: TR, flip angle, TE, TI and field of view. */
+const SCAN_PARAMETER_BYTES = 5 * 4;
+
+/**
+ * An MGH volume without the tags FreeSurfer writes after its scan parameters: the command lines that
+ * made it, with the paths of the files they read, the user and the host, the talairach.xfm's path and
+ * a colour table's file name. Its header, values and scan parameters are kept byte for byte, and a
+ * .mgz is gzipped again.
+ */
+export async function mghWithoutTags(buffer: ArrayBuffer): Promise<Uint8Array> {
+  const bytes = new Uint8Array(buffer);
+  const gzipped = bytes[0] === 0x1f && bytes[1] === 0x8b;
+  const through = async (stream: CompressionStream | DecompressionStream, from: Uint8Array) =>
+    new Uint8Array(
+      await new Response(new Blob([from as BlobPart]).stream().pipeThrough(stream)).arrayBuffer(),
+    );
+  const file = gzipped ? await through(new DecompressionStream('gzip'), bytes) : bytes;
+  const { end } = layout(new DataView(file.buffer, file.byteOffset, file.byteLength));
+  if (file.length < end) throw new MapFileError('truncated', [end, file.length]);
+  const kept = file.slice(0, Math.min(file.length, end + SCAN_PARAMETER_BYTES));
+  return gzipped ? through(new CompressionStream('gzip'), kept) : kept;
+}
+
 /** The volume as an uncompressed little-endian NIfTI-1 file with an sform and no qform, on `gridOf`'s grid. */
 export async function mghToNifti(buffer: ArrayBuffer): Promise<ArrayBuffer> {
   const head = new Uint8Array(buffer, 0, Math.min(2, buffer.byteLength));

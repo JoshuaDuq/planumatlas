@@ -14,7 +14,7 @@ import {
 } from './annotation.ts';
 import type { AtlasId } from './fsaverage/read.ts';
 import { readGlb } from './glb.ts';
-import { NIFTI_HEADER_BYTES, writeNiftiHeader } from './mgh.ts';
+import { isMgh, mghWithoutTags, NIFTI_HEADER_BYTES, writeNiftiHeader } from './mgh.ts';
 import {
   freesurferFile,
   isoDay,
@@ -22,7 +22,7 @@ import {
   vertexSurfaceFile,
   type ScanProvenance,
 } from './provenance.ts';
-import { writeSurface, type SurfaceGrid } from './register/surface-file.ts';
+import { readSurface, writeSurface, type SurfaceGrid } from './register/surface-file.ts';
 import { CEREBNET_FILE, SUBREGION_LEVEL } from './subregions.ts';
 import type { CutLabel } from './anatomy.ts';
 import {
@@ -114,6 +114,77 @@ async function origMgz(t1: Uint8Array, volumes: Volumes): Promise<Uint8Array> {
   // TR, flip angle, TE and TI are not known; the field of view is the grid's.
   view.setFloat32(out.length - 4, shape[0] * sizes[0]!);
   return new Uint8Array(await through(out, new CompressionStream('gzip')));
+}
+
+/**
+ * A gzipped NIfTI-1 volume without its header extensions: FreeSurfer's, in a SynthMorph warp, holds
+ * the paths of the volumes it was made from. The header but its extension flag and offset, and the
+ * values, are kept byte for byte, a slice at a time.
+ */
+async function niftiWithoutExtensions(gzipped: Uint8Array): Promise<Uint8Array> {
+  const header = new Uint8Array(NIFTI_HEADER_BYTES);
+  let at = 0;
+  let offset = Infinity;
+  const strip = new TransformStream<Uint8Array<ArrayBuffer>, Uint8Array<ArrayBuffer>>({
+    transform(chunk, out) {
+      let rest = chunk;
+      if (at < NIFTI_HEADER_BYTES) {
+        const part = chunk.subarray(0, NIFTI_HEADER_BYTES - at);
+        header.set(part, at);
+        at += part.length;
+        rest = chunk.subarray(part.length);
+        if (at < NIFTI_HEADER_BYTES) return;
+        const view = new DataView(header.buffer);
+        const little = view.getInt32(0, true) === 348;
+        if (!little && view.getInt32(0) !== 348) throw new Error('The warp is not a NIfTI-1 file');
+        offset = view.getFloat32(108, little);
+        view.setFloat32(108, NIFTI_HEADER_BYTES, little);
+        header.fill(0, 348);
+        out.enqueue(header);
+      }
+      const skip = Math.min(rest.length, Math.max(0, offset - at));
+      at += rest.length;
+      if (skip < rest.length) out.enqueue(rest.subarray(skip));
+    },
+  });
+  return new Uint8Array(
+    await new Response(
+      new Blob([gzipped as BlobPart])
+        .stream()
+        .pipeThrough(new DecompressionStream('gzip'))
+        .pipeThrough(strip)
+        .pipeThrough(new CompressionStream('gzip')),
+    ).arrayBuffer(),
+  );
+}
+
+/**
+ * A subject folder's file as its archive holds it, without the text FreeSurfer and FastSurfer write
+ * of how, where and by whom it was made: an MGH volume's tags, a transform's comment lines, a
+ * surface's creation line and tags (written again on the archive's grid), a NIfTI's extensions. Its
+ * grid and values are kept byte for byte. Label files, curvature files and annotations hold no such
+ * text, and are kept whole.
+ */
+async function withoutMaker(
+  name: string,
+  bytes: Uint8Array,
+  grid: SurfaceGrid,
+): Promise<Uint8Array> {
+  if (isMgh(name)) return mghWithoutTags(bytes.slice().buffer);
+  if (name.endsWith('.xfm'))
+    return new TextEncoder().encode(
+      new TextDecoder()
+        .decode(bytes)
+        .split('\n')
+        .filter((line) => !line.startsWith('%'))
+        .join('\n'),
+    );
+  if (name.endsWith('.nii.gz')) return niftiWithoutExtensions(bytes);
+  if (name.endsWith('.orig.nofix')) {
+    const { vertices, faces } = readSurface(bytes);
+    return writeSurface(vertices, faces, grid);
+  }
+  return bytes;
 }
 
 /** The grid's centre in scanner RAS, which a surface file states as its c_ras. */
@@ -249,7 +320,7 @@ function readme(
     '',
     EXPORT_T1,
     ...(subject
-      ? ['  The subject’s orig.mgz, as the folder holds it.']
+      ? ['  The subject’s orig.mgz: its grid and voxels as the folder holds them.']
       : [
           '  The scan on FreeSurfer’s conformed grid, 256 x 256 x 256 voxels of 1 mm in LIA order, as Planum',
           '  shows it: bytes in proportion to the signal, the median of the cerebral white matter at 144 and',
@@ -258,7 +329,7 @@ function readme(
     '',
     labels,
     ...(subject
-      ? ['  The subject’s aparc+aseg, as the folder holds it.']
+      ? ['  The subject’s aparc+aseg: its grid and labels as the folder holds them.']
       : [
           "  MindSnap's labels in FreeSurfer's codes (FreeSurferColorLUT.txt): the aseg structures and the",
           '  Desikan-Killiany cortical parcels, on the same grid. The sform places it on the scan.',
@@ -360,8 +431,8 @@ function readme(
       names(carried),
       ...(subject
         ? [
-            '  The subject folder’s own files, as it holds them: Planum reads the intracranial volume, the',
-            '  quality measures and MNI152NLin2009cAsym from them.',
+            '  The subject folder’s own files: Planum reads the intracranial volume, the structure volumes',
+            '  corrected for partial volume, the quality measures and MNI152NLin2009cAsym from them.',
           ]
         : [
             '  The grey–white contrast at each vertex, percent, as FreeSurfer’s pctsurfcon defines it, read on',
@@ -373,6 +444,21 @@ function readme(
     EXPORT_STATISTICS,
     '  The measurements of the Statistics sheet, one per row, with the name and the code each',
     "  region has in its atlas's own files.",
+    '',
+    ...(subject
+      ? [
+          'Of the folder’s files, the archive leaves out what FreeSurfer writes of how, where and by whom',
+          'each was made: a volume’s command lines and paths, a transform’s comments, a surface’s creation',
+          'line and the FreeSurfer extension of the SynthMorph warp. Their grids and values are the',
+          'folder’s. What still names something: the subject, here, in provenance.json and in each row of',
+          'the CSV; the browser and its GPU adapter, in provenance.json; an annotation’s colour table,',
+          'the file FreeSurfer read it from; and a label file’s first line, the subject where FreeSurfer',
+          'wrote one.',
+        ]
+      : [
+          'What names something: the source file, here, in provenance.json and in each row of the CSV;',
+          'and the browser and its GPU adapter, in provenance.json.',
+        ]),
     '',
     `${subject ? 'Read' : 'Measured'} in a browser by a research method. Not for diagnosis, treatment or any clinical decision.`,
     'https://planumatlas.com/docs/features/your-scan.html',
@@ -407,14 +493,20 @@ export async function scanExport(
   }>('manifest.json');
   const subject = statistics.cortex === 'subject';
   const labels = subject ? SUBJECT_LABELS : EXPORT_LABELS;
-  // FreeSurfer's files the measures were read from, by their paths; a subject's scan, labels and
-  // cortex labels among them.
+  const grid = { volume: `../${EXPORT_T1}`, centre: centreOf(volumes) };
+  // FreeSurfer's files the measures were read from, by their paths; a subject's scan, labels,
+  // cortex labels and own annotations among them.
   const prefix = freesurferFile('');
-  const freesurfer = [...files.keys()]
-    .filter((name) => name.startsWith(prefix))
-    .map((name) => name.slice(prefix.length))
-    .sort()
-    .map((name) => ({ name, bytes: new Uint8Array(file(freesurferFile(name))) }));
+  const freesurfer = await Promise.all(
+    [...files.keys()]
+      .filter((name) => name.startsWith(prefix))
+      .map((name) => name.slice(prefix.length))
+      .sort()
+      .map(async (name) => ({
+        name,
+        bytes: await withoutMaker(name, new Uint8Array(file(freesurferFile(name))), grid),
+      })),
+  );
   const own = (name: string) => freesurfer.find((entry) => entry.name === name);
   // A cortex meshed from the labels follows the voxels and is no surface to hand on.
   const built =
@@ -423,7 +515,7 @@ export async function scanExport(
           file,
           atlases.map(({ id }) => id),
           regions,
-          { volume: `../${EXPORT_T1}`, centre: centreOf(volumes) },
+          grid,
           subject || statistics.registration !== null,
         )
       : null;
