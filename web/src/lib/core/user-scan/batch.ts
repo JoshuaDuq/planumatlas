@@ -65,6 +65,12 @@ function apart(scans: (BatchScan & { path: string })[]): BatchScan[] {
     });
 }
 
+/** A subject's folder: the path of any of its files, less that file's path in the folder. */
+function folderOf({ files }: Subject): string {
+  const [inside, file] = files.entries().next().value!;
+  return pathOf(file).slice(0, -inside.length - 1);
+}
+
 /**
  * The scans among `files`: the FreeSurfer subjects of a SUBJECTS_DIR (subject.ts), else the T1w files
  * of a BIDS dataset, else the volumes where there are several. None where the files hold one volume
@@ -78,7 +84,7 @@ export function batchScans(files: readonly File[]): BatchScan[] {
       subjects.map((subject) => ({
         name: subject.name,
         subject,
-        path: pathOf(subject.files.get(SUBJECT_MARK.slice(1))!).slice(0, -SUBJECT_MARK.length),
+        path: folderOf(subject),
       })),
     );
   }

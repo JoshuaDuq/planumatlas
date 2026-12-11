@@ -82,6 +82,13 @@ describe('the scans among the files given', () => {
     expect(sites.map((scan) => 'subject' in scan && scan.subject.name)).toEqual(names(sites));
   });
 
+  it('are the archive Planum saved, alone, whether or not it holds surfaces', () => {
+    const meshed = ['README.txt', 'provenance.json', 'mri/orig.mgz', 'stats/planum-statistics.csv'];
+    const scans = batchScans(meshed.map((path) => placed(`t1-planum.zip/t1-planum/${path}`)));
+    expect(names(scans)).toEqual(['t1-planum']);
+    expect(scans.map((scan) => 'subject' in scan && scan.subject.archive)).toEqual([true]);
+  });
+
   it('are a BIDS dataset’s T1w files, named by their entities as BIDS names them, and no other', () => {
     const dataset = [
       'ds/dataset_description.json',
