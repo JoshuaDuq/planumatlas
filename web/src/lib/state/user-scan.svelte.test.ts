@@ -873,6 +873,24 @@ test('a licence FreeSurfer accepts is kept in this browser and the next scan run
   await reading;
 });
 
+test('a licence removed or loaded in another tab is read again for the next scan', async () => {
+  const { store, kept, settle, ranUnder } = await setup();
+  // Another tab removes it, then loads it again: the browser tells this page.
+  const elsewhere = (licence: string | null) => {
+    if (licence === null) delete kept[PREF_KEYS.freesurferLicence];
+    else kept[PREF_KEYS.freesurferLicence] = licence;
+    globalThis.dispatchEvent(new StorageEvent('storage', { key: PREF_KEYS.freesurferLicence }));
+  };
+  elsewhere(null);
+  expect(store.licence).toBe('none');
+  const reading = store.read(file());
+  expect(ranUnder()).toBeNull();
+  settle().resolve(built());
+  await reading;
+  elsewhere(LICENCE);
+  expect(store.licence).toBe('loaded');
+});
+
 test('a licence FreeSurfer refuses, or a file too large to be one, is not kept', async () => {
   const check = vi.fn<CheckLicence>(async () => false);
   const { store, kept, settle, ranUnder } = await setup({ licence: null, check });

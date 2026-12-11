@@ -190,11 +190,15 @@ export function createUserScanStore({
   let keepsOpen = $state(keeper.keepsOpen());
   let keeping = $state.raw<'saving' | ScanError | null>(null);
   let batch = $state.raw<BatchState | null>(null);
-  // Another tab kept a scan in this one's place, or removed the kept one.
+  // Another tab kept a scan in this one's place or removed the kept one, or loaded or removed the
+  // licence. A running scan keeps the licence it began with.
   globalThis.addEventListener('storage', ({ key }) => {
-    if (key !== PREF_KEYS.keptScan) return;
-    kept = keeper.kept();
-    keepsOpen = keeper.keepsOpen();
+    if (key === PREF_KEYS.freesurferLicence) {
+      licence = readPref(PREF_KEYS.freesurferLicence, storage);
+    } else if (key === PREF_KEYS.keptScan) {
+      kept = keeper.kept();
+      keepsOpen = keeper.keepsOpen();
+    }
   });
   const keep = async () => {
     keeping = 'saving';
