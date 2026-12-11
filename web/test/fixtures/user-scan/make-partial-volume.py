@@ -18,7 +18,9 @@ import numpy as np
 
 # Unequal sides, so that an axis taken for another shows.
 SHAPE = (30, 34, 38)
-SEED = 20261210
+# A seed under which the white matter's volume summed in double precision prints 4492.7, a tenth
+# above mri_segstats' single-precision 4492.6.
+SEED = 20261433
 
 # Each code's centre (voxels), radius (mm) and intensity, as on a T1: aseg's codes for white matter
 # (2), cortex (3), a lateral ventricle (4), thalamus (10), caudate (11), putamen (12), hippocampus
