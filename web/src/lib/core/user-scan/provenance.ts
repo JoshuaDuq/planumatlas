@@ -53,7 +53,7 @@ type Step =
       commands: string[];
       sulcal_depth: string[];
     }
-  | { step: 'reading'; tool: string };
+  | { step: 'reading'; tool: string; version?: string };
 
 /** The browser that built the anatomy, and the WebGPU adapter it offered the models. */
 export interface BrowserRuntime {
@@ -163,7 +163,13 @@ export function scanProvenance(
   const commit: unknown = import.meta.env.PLANUM_COMMIT;
   const steps: Step[] =
     cortex === 'subject'
-      ? [{ step: 'reading', tool: 'FreeSurfer subject folder' }]
+      ? [
+          {
+            step: 'reading',
+            tool: 'FreeSurfer subject folder',
+            ...(input.freesurfer && { version: `FreeSurfer ${input.freesurfer}` }),
+          },
+        ]
       : [
           {
             step: 'segmentation',

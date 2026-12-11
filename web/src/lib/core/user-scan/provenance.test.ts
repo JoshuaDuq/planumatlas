@@ -15,6 +15,7 @@ const FITTED: Parameters<typeof scanProvenance>[0] = {
 };
 const SUBJECT = {
   ...FITTED,
+  input: { ...FITTED.input, freesurfer: '8.2.0' },
   cortex: 'subject',
   seconds: { segmentation: null, surfaces: null, registration: null, building: 3 },
   folder_atlases: ['desikan', 'destrieux'],
@@ -45,7 +46,13 @@ describe('provenance.json', () => {
       const exported = { ...written, exported: { date: '2026-12-09', planum: '0.1.2' } };
       expect(readProvenance(bytes(exported))).toEqual(written);
     }
-    expect(made(SUBJECT).steps).toEqual([{ step: 'reading', tool: 'FreeSurfer subject folder' }]);
+    // The folder's FreeSurfer, where its build stamp names one.
+    expect(made(SUBJECT).steps).toEqual([
+      { step: 'reading', tool: 'FreeSurfer subject folder', version: 'FreeSurfer 8.2.0' },
+    ]);
+    expect(made({ ...SUBJECT, input: { ...FITTED.input, freesurfer: null } }).steps).toEqual([
+      { step: 'reading', tool: 'FreeSurfer subject folder' },
+    ]);
     expect(made(MESHED).steps.map(({ step }) => step)).toEqual(['segmentation']);
   });
 
