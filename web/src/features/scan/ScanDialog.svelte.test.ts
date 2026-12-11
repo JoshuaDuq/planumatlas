@@ -838,6 +838,16 @@ describe('Scan dialog', () => {
     expect(subjects).toEqual([]);
   });
 
+  test('a .hdr/.img pair is read from its header, which says what it is, and not listed as DICOM', async () => {
+    const { scan, read } = store();
+    const tool = dicom([T1]);
+    render(Fixture, { lang: 'en', scan, dicomTool: tool.tool });
+    await open();
+    chooseFolder(['anat/T1.img', 'anat/T1.hdr']);
+    await expect.poll(() => read).toEqual(['T1.hdr']);
+    expect(tool.listed).toEqual([]);
+  });
+
   test('a folder of several volumes is measured into one table, not read as one of them', async () => {
     const { scan, read, batches } = store();
     const tool = dicom([T1]);

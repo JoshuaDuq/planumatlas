@@ -138,10 +138,12 @@
   let folderInput = $state<HTMLInputElement>();
   let title = $state<HTMLElement>();
   let dropping = $state(false);
-  // One file of these names is a volume; anything else, or several files, is read as DICOM.
-  const VOLUME = /\.(nii|gz|mgz|mgh)$/i;
-  // What a folder holds beside its one volume: BIDS sidecars and the file manager's hidden files.
-  const BESIDE = /^\.|\.(json|tsv|bval|bvec)$/i;
+  // One file of these names is a volume; anything else, or several files, is read as DICOM. A .hdr
+  // is read so that its refusal names a NIfTI or Analyze pair.
+  const VOLUME = /\.(nii|gz|mgz|mgh|hdr)$/i;
+  // What a folder holds beside its one volume: BIDS sidecars, the file manager's hidden files and a
+  // pair's .img.
+  const BESIDE = /^\.|\.(json|tsv|bval|bvec|img)$/i;
   /** DICOM files on their way to a volume: being listed, waiting for the reader's series, converted. */
   type Dicom =
     | { status: 'listing'; files: number }

@@ -57,7 +57,7 @@ Five voxel types are read: unsigned 8-bit, signed and unsigned 16-bit, signed 32
 
 ### DICOM series
 
-One file whose name ends in `.nii`, `.gz`, `.mgz` or `.mgh` is read as a volume. Any other file, several files and a folder are given to dcm2niix (`dicom.ts`), which runs in a worker of the page and reads each file where it lies on the device. A dropped folder is walked with its subfolders (`droppedFiles`). Each file keeps its path under the folder, so files of the same name in different folders stay apart.
+One file whose name ends in `.nii`, `.gz`, `.mgz` or `.mgh` is read as a volume. So is a `.hdr`, alone or beside its `.img`, so that the refusal names a NIfTI or Analyze pair. Any other file, several files and a folder are given to dcm2niix (`dicom.ts`), which runs in a worker of the page and reads each file where it lies on the device. A dropped folder is walked with its subfolders (`droppedFiles`). Each file keeps its path under the folder, so files of the same name in different folders stay apart.
 
 `listDicom` lists the series without converting any (`dcm2niix -n -2`) and keeps those with an image matrix; a physiology log is listed with one row and one column. Each folder is listed on its own, and a series found in several folders is one series. A series is then converted from the folders that hold it, not from every file given. A tree of more than 64 folders is listed as one, since each listing starts dcm2niix anew, and its series are converted from every file.
 
