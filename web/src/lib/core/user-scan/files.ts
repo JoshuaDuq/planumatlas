@@ -43,6 +43,7 @@ import {
 import { scanTables, type Companion, type GroupTables } from './tables.ts';
 import { THICKNESS_ENCODING } from './thickness.ts';
 import {
+  browserRuntime,
   PROVENANCE_FILE,
   scanProvenance,
   vertexSurfaceFile,
@@ -646,7 +647,13 @@ export async function scanFiles(sources: ScanSources): Promise<ScanBuild> {
     PROVENANCE_FILE,
     json(
       sources.archive?.provenance ??
-        scanProvenance(measured, sources.segmentation, sources.voxelToWorld),
+        scanProvenance(
+          statistics,
+          sources.segmentation,
+          sources.voxelToWorld,
+          anatomy.atlases.map(({ entry }) => entry),
+          await browserRuntime(),
+        ),
     ),
   );
   // Each atlas's label at every surface vertex, from which the viewer cuts its parcel solids: the

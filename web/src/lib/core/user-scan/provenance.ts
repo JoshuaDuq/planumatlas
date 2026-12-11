@@ -1,17 +1,50 @@
 // How the reader's scan was made, as the archive states it in provenance.json: written with the
 // anatomy, since a kept scan may be exported by a later Planum, and read back with the archive.
 import { dependencies, version } from '../../../../package.json';
+import type { AtlasEntry } from './anatomy.ts';
 import { STEPS } from './register/chain.ts';
-import type { ScanStatistics } from './statistics.ts';
+import { ScanError } from './scan-failure.ts';
+import {
+  coarseVoxels,
+  disagreeingSides,
+  fitOutsideTested,
+  weakT1Contrast,
+  type ScanStatistics,
+} from './statistics.ts';
 
 export const PROVENANCE_FILE = 'provenance.json';
+/** The provenance's form; an archive of an earlier one is refused as an earlier Planum's. */
+export const PROVENANCE_SCHEMA = 2;
 /** The exact surface RAS millimetres of each fitted or read surface, float32 x y z, left then right. */
 export const vertexSurfaceFile = (surface: 'white' | 'pial' | 'sphere'): string =>
   `vertex-${surface}.bin`;
+/** A file the archive holds as FreeSurfer writes it, by its path in a subject's folder (export.ts). */
+export const freesurferFile = (path: string): string => `freesurfer/${path}`;
+
+/** The SHA-256 of each model's weights, by file, as Planum serves them. */
+export const WEIGHTS = {
+  mindsnap: { 'mindsnap.bin': '995cdb522ba941b41ba7ab61d0484e8700f6c3d6084398ce28c6ce75d1ca2a1a' },
+  topofit: {
+    'align.onnx': '13c7cd0842f111972c452a3e461daeac6691ab6ffa071a1bf7a454db02b50002',
+    'topofit.onnx': 'e583f49f62760d302fd8a345ca1e3a9fbf90be26f1c827c33b55ecb83102ab24',
+  },
+  // As cerebnet/lobules.ts checks them.
+  cerebnet: {
+    'cerebnet-axial.onnx': '84e2461c8217b72a68748164e6cd09237d7af7953f7d2131df2d0bda577f3b3e',
+    'cerebnet-coronal.onnx': '5499491078073db9cde7d661b8782a1e1e74dc80e7dc4ab167a4b7efe9396665',
+    'cerebnet-sagittal.onnx': 'dd7e01262549c3a09476ec74bfcdebc7859c58372a4fd5881338bc47604cfcd1',
+  },
+} as const;
 
 type Step =
-  | { step: 'segmentation'; tool: string; version: string }
-  | { step: 'surfaces' | 'lobules'; tool: string; model: string; runtime: string }
+  | { step: 'segmentation'; tool: string; version: string; weights: Record<string, string> }
+  | {
+      step: 'surfaces' | 'lobules';
+      tool: string;
+      model: string;
+      weights: Record<string, string>;
+      runtime: string;
+    }
   | {
       step: 'registration';
       tool: string;
@@ -22,10 +55,19 @@ type Step =
     }
   | { step: 'reading'; tool: string };
 
+/** The browser that built the anatomy, and the WebGPU adapter it offered the models. */
+export interface BrowserRuntime {
+  user_agent: string;
+  webgpu: { vendor: string; architecture: string } | null;
+}
+
 export interface ScanProvenance {
-  schema_version: 1;
-  /** The Planum that built the anatomy. */
+  schema_version: typeof PROVENANCE_SCHEMA;
+  /** The Planum that built the anatomy, and the commit it was built from (`-dirty` with changes). */
   planum: string;
+  commit?: string;
+  /** The local day the anatomy was built, ISO 8601. */
+  built: string;
   input: ScanStatistics['input'];
   cortex: ScanStatistics['cortex'];
   /** What made each part, as the provenance panel says it. */
@@ -37,27 +79,88 @@ export interface ScanProvenance {
     orientation: 'LIA';
     /** Its voxels to the scan's scanner RAS, mm. */
     vox2ras: number[][];
+    /** How the scan's bytes on the grid were made from the input. */
+    resampling: string;
   };
   steps: Step[];
+  /** The atlases on the cortex, each with where its label at a vertex comes from. */
+  atlases: { id: string; label: string; citation: string; source: string }[];
   seconds: ScanStatistics['seconds'];
   registration: ScanStatistics['registration'];
   folder_atlases?: string[];
+  /** What the Statistics sheet cautions about above the measurements. */
+  cautions: string[];
+  browser: BrowserRuntime;
   /** Added by the export: when, and by which Planum. */
   exported?: { date: string; planum: string };
 }
 
 const command = ({ tool, command }: (typeof STEPS)[number]) => `${tool} ${command('lh')}`;
 
-/** The provenance of an anatomy built from `statistics`, its `reconstruction` and grid. */
+/** The local day of `at`, as ISO 8601 writes it. */
+export const isoDay = (at: Date): string =>
+  [at.getFullYear(), at.getMonth() + 1, at.getDate()]
+    .map((part) => String(part).padStart(2, '0'))
+    .join('-');
+
+type Described = Pick<
+  ScanStatistics,
+  | 'input'
+  | 'cortex'
+  | 'seconds'
+  | 'registration'
+  | 'folder_atlases'
+  | 'white_to_cortex'
+  | 'unparcelled'
+>;
+
+/** Where an atlas's label at each vertex comes from. */
+function atlasSource(id: string, { cortex, registration, folder_atlases }: Described): string {
+  if (folder_atlases?.includes(id)) return 'the subject folder’s own annotation';
+  if (cortex === 'subject')
+    return 'fsaverage, at each vertex’s nearest fsaverage vertex on the subject’s sphere.reg';
+  if (registration)
+    return 'fsaverage, at each vertex’s nearest fsaverage vertex on the sphere.reg of FreeSurfer 8.2’s registration';
+  return cortex === 'fitted'
+    ? 'MindSnap’s labels, the cortical label nearest each vertex'
+    : 'MindSnap’s labels, meshed with the cortex';
+}
+
+/** The sheet's cautions; none of a subject, whose labels and surfaces are FreeSurfer's. */
+function cautions({ cortex, input, white_to_cortex, unparcelled, registration }: Described) {
+  if (cortex === 'subject') return [];
+  return [
+    ...(weakT1Contrast(white_to_cortex) ? ['weak-t1-contrast'] : []),
+    ...(unparcelled ? disagreeingSides(unparcelled).map((side) => `unparcelled-${side}`) : []),
+    ...(coarseVoxels(input.voxel_mm) ? ['coarse-voxels'] : []),
+    ...(registration && fitOutsideTested(registration) ? ['registration-outside-tested'] : []),
+  ];
+}
+
+/** This browser, and the WebGPU adapter it offers. */
+export async function browserRuntime(): Promise<BrowserRuntime> {
+  type Adapter = { info?: { vendor: string; architecture: string } };
+  const { gpu } = navigator as { gpu?: { requestAdapter(): Promise<Adapter | null> } };
+  const info = gpu && (await gpu.requestAdapter())?.info;
+  return {
+    user_agent: navigator.userAgent,
+    webgpu: info ? { vendor: info.vendor, architecture: info.architecture } : null,
+  };
+}
+
+/**
+ * The provenance of an anatomy built from `statistics`, its `reconstruction`, grid and `atlases`, in
+ * the browser `runtime` describes.
+ */
 export function scanProvenance(
-  statistics: Pick<
-    ScanStatistics,
-    'input' | 'cortex' | 'seconds' | 'registration' | 'folder_atlases'
-  >,
+  statistics: Described,
   reconstruction: string,
   voxelToWorld: readonly (readonly number[])[],
+  atlases: readonly Pick<AtlasEntry, 'id' | 'label' | 'citation'>[],
+  runtime: BrowserRuntime,
 ): ScanProvenance {
   const { input, cortex, seconds, registration, folder_atlases } = statistics;
+  const commit: unknown = import.meta.env.PLANUM_COMMIT;
   const steps: Step[] =
     cortex === 'subject'
       ? [{ step: 'reading', tool: 'FreeSurfer subject folder' }]
@@ -66,6 +169,7 @@ export function scanProvenance(
             step: 'segmentation',
             tool: 'Brainchop MindSnap',
             version: `@brainchop/core ${dependencies['@brainchop/core']}`,
+            weights: WEIGHTS.mindsnap,
           },
         ];
   if (cortex === 'fitted')
@@ -73,6 +177,7 @@ export function scanProvenance(
       step: 'surfaces',
       tool: 'TopoFit',
       model: 'FreeSurfer 8.2 (deepsurfer)',
+      weights: WEIGHTS.topofit,
       runtime: `onnxruntime-web ${dependencies['onnxruntime-web']}, WebGPU`,
     });
   if (seconds.lobules != null)
@@ -81,6 +186,7 @@ export function scanProvenance(
       tool: 'FastSurfer CerebNet',
       model:
         'CerebNet checkpoints v1.0.0 (doi:10.5281/zenodo.10390742, CC BY 4.0), converted by Planum to ONNX with max unpooling rewritten as strided maxima and weights stored as float16',
+      weights: WEIGHTS.cerebnet,
       runtime: `onnxruntime-web ${dependencies['onnxruntime-web']}, WebGPU`,
     });
   if (registration)
@@ -92,8 +198,10 @@ export function scanProvenance(
       sulcal_depth: STEPS.filter(({ depth }) => depth).map(command),
     });
   return {
-    schema_version: 1,
+    schema_version: PROVENANCE_SCHEMA,
     planum: version,
+    ...(typeof commit === 'string' && { commit }),
+    built: isoDay(new Date()),
     input,
     cortex,
     made_by: reconstruction,
@@ -102,11 +210,23 @@ export function scanProvenance(
       voxel_mm: [1, 1, 1],
       orientation: 'LIA',
       vox2ras: voxelToWorld.map((row) => [...row]),
+      resampling:
+        cortex === 'subject'
+          ? 'The subject’s mri/orig.mgz, scaled so that the median of its cerebral white matter reads 144, clipped to 255 and rounded to bytes'
+          : 'The input sampled trilinearly at each voxel of the grid MindSnap’s labels are on, scaled so that the median of the cerebral white matter reads 144, clipped to 255 and rounded to bytes',
     },
     steps,
+    atlases: atlases.map(({ id, label, citation }) => ({
+      id,
+      label,
+      citation,
+      source: atlasSource(id, statistics),
+    })),
     seconds,
     registration,
     ...(folder_atlases && { folder_atlases }),
+    cautions: cautions(statistics),
+    browser: runtime,
   };
 }
 
@@ -117,23 +237,33 @@ const isMatrix = (value: unknown) =>
     (row) => Array.isArray(row) && row.length === 4 && row.every((v) => Number.isFinite(v)),
   );
 
+const CORTICES: readonly unknown[] = [
+  'fitted',
+  'no-webgpu',
+  'no-licence',
+  'fit-failed',
+  'subject',
+] satisfies ScanStatistics['cortex'][];
+
 /**
- * An archive's provenance as the anatomy keeps it, the export's own stamp taken off. Only an archive
- * of surfaces is read back: of a fitted scan or a FreeSurfer subject.
+ * An archive's provenance as the anatomy keeps it, the export's own stamp taken off. One of an
+ * earlier form was saved by an earlier Planum (`archiveOld`).
  */
 export function readProvenance(bytes: ArrayBuffer): ScanProvenance {
   const { exported: _, ...provenance } = JSON.parse(
     new TextDecoder().decode(bytes),
   ) as ScanProvenance;
   const { schema_version, input, cortex, grid, seconds, registration, folder_atlases } = provenance;
+  if (typeof schema_version === 'number' && schema_version < PROVENANCE_SCHEMA)
+    throw new ScanError('archiveOld');
   if (
-    schema_version !== 1 ||
+    schema_version !== PROVENANCE_SCHEMA ||
     typeof input?.file !== 'string' ||
-    (cortex !== 'fitted' && cortex !== 'subject') ||
+    !CORTICES.includes(cortex) ||
     !isMatrix(grid?.vox2ras) ||
     typeof seconds?.building !== 'number' ||
     (cortex === 'subject') !== Array.isArray(folder_atlases) ||
-    (cortex === 'subject' && registration !== null)
+    (cortex !== 'fitted' && registration !== null)
   )
     throw new Error('The archive’s provenance.json is not one Planum reads back');
   return provenance;

@@ -22,7 +22,12 @@ import { stubOcclusionWorkers } from './occlusion-test-support.ts';
 import { annotationNames } from './annotation-test-support.ts';
 import { EXPORT_LABELS, EXPORT_STATISTICS, EXPORT_T1, scanExport } from './export.ts';
 import { mghToNifti } from './mgh.ts';
-import { PROVENANCE_FILE, vertexSurfaceFile, type ScanProvenance } from './provenance.ts';
+import {
+  PROVENANCE_FILE,
+  PROVENANCE_SCHEMA,
+  vertexSurfaceFile,
+  type ScanProvenance,
+} from './provenance.ts';
 import { version } from '../../../../package.json';
 import { scanFiles, wholeFiles, type ScanSources } from './files.ts';
 import {
@@ -568,7 +573,7 @@ describe('a scan with fitted surfaces', () => {
     }
     const provenance = decoded<ScanProvenance>(fitted, PROVENANCE_FILE);
     expect(provenance).toMatchObject({
-      schema_version: 1,
+      schema_version: PROVENANCE_SCHEMA,
       planum: version,
       input: FOLDED.input,
       cortex: 'fitted',
@@ -576,7 +581,14 @@ describe('a scan with fitted surfaces', () => {
       grid: { shape: GRID, voxel_mm: [1, 1, 1], orientation: 'LIA', vox2ras: GRID_TO_SCANNER },
       seconds: FOLDED.seconds,
       registration: FOLDED.registration,
+      // The fold left on the right is outside the test scans', as the sheet cautions.
+      cautions: ['registration-outside-tested'],
+      browser: { user_agent: navigator.userAgent, webgpu: null },
     });
+    // Each atlas the scan shows, with where its labels come from.
+    expect(provenance.atlases.map(({ id }) => id)).toEqual(
+      decoded<{ atlases: { id: string }[] }>(fitted, 'manifest.json').atlases.map(({ id }) => id),
+    );
     expect(provenance.steps.map(({ step }) => step)).toEqual([
       'segmentation',
       'surfaces',
