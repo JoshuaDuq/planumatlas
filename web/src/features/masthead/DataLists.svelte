@@ -766,6 +766,7 @@
       font-size: var(--text-caption);
       line-height: var(--lh-caption);
       color: var(--text-secondary);
+      text-wrap: pretty;
     }
 
     /* The scan's opener under the subjects, its text in line with their names. */
@@ -805,6 +806,7 @@
       font-size: var(--text-caption);
       line-height: var(--lh-caption);
       color: var(--text-secondary);
+      text-wrap: pretty;
     }
     .data-scan-status {
       font-variant-numeric: tabular-nums;
