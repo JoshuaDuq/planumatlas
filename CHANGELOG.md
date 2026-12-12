@@ -10,7 +10,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 - **Subject** › **Open your scan…** opens a reader's T1-weighted scan as the subject: a NIfTI volume,
   a FreeSurfer `.mgz` or `.mgh`, or a DICOM series, which dcm2niix, compiled to WebAssembly, converts
-  in the browser. A folder of several series lists them to choose from. Brainchop's MindSnap labels
+  in the browser. Only a single series identified as T1-weighted opens automatically. The dialog
+  asks the reader to confirm or select a series in all other cases. Brainchop's MindSnap labels
   68 Desikan-Killiany regions and 32 subcortical structures. Where the browser has WebGPU and a
   FreeSurfer licence is loaded, TopoFit fits the white and pial surfaces, and FreeSurfer 8.2's
   registration tools, compiled to WebAssembly, carry Destrieux, HCP-MMP, Julich-Brain and Schaefer onto
@@ -26,7 +27,19 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   seconds, without WebGPU or a licence, with its own surfaces, labels and thickness: Desikan-Killiany
   and Destrieux from its annotations, HCP-MMP, Julich-Brain and Schaefer through its `sphere.reg`. A
   FastSurfer folder's CerebNet lobules are drawn too. The subjects of a `SUBJECTS_DIR` are measured
-  one at a time into one table, and **Download CSV** saves it.
+  one at a time into one table, and **Download CSV** saves it. Duplicate paths within a subject
+  stop the import to prevent mixing files from different reconstructions. A partial CSV includes
+  failed and cancelled subjects. The summary shows how many subjects were measured. Open raw
+  volumes separately from subject folders.
+- **Your scan** checks segmentation codes, intensity values, vertex contrast, the Talairach
+  transform and archive metadata before computing measurements. The Subject menu flags quality
+  warnings in **Statistics…**. Exported NIfTI segmentations use the label intent code.
+- **Statistics…** identifies the reconstruction software, flags mapped DKT annotations and explains
+  when missing cortex labels change the hemisphere means. The CSV records that method in
+  `source_name`. A subject with a mapped annotation on only one side stops with an error.
+- New **Your scan** archives include SHA-256 checksums for the MRI, labels and surfaces. Planum
+  names a missing or changed input when reopening the archive. The ZIP download now shows
+  progress and reports failures.
 - **Subject** › **Statistics…** lists each structure's volume, FreeSurfer's global volumes under their
   `aseg.stats` names, each hemisphere's white and pial areas and mean thickness, and each region's
   areas and mean thickness. A T1's figures are estimates: the sheet gives the global volumes within 5%
@@ -35,7 +48,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   columns as FreeSurfer 8.2 computes them, and **Download CSV** saves them. **Quality measures** lists
   FreeSurfer's grey–white contrast (`pctsurfcon`) and, of a subject folder, `mri_cnr`'s
   contrast-to-noise ratios, `wm-anat-snr`'s white-matter SNR and the Euler number and defects of each
-  `?h.orig.nofix`. The sheet says where a scan does not look T1-weighted.
+  `?h.orig.nofix`. The sheet flags weak white-to-cortex contrast and possible incomplete coverage.
+  Check the sequence and coverage even when no warning appears.
 - **Statistics…** › **Download labels and surfaces (ZIP)** saves the scan as a FreeSurfer subject
   folder: `orig.mgz`, the labels, the surfaces, `sphere.reg` once registered, the thickness, the sulcal
   depth, each atlas as an annotation, `cortex.label`, the lobules and a `provenance.json`, with the CSV
