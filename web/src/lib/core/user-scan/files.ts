@@ -294,12 +294,15 @@ function atlasCut(
   tissues: readonly CutLabel[],
   drawn: ReadonlySet<string>,
 ) {
-  const tissueValue = new Map(
-    tissues.map(({ source_label_id }, value) => [source_label_id, value]),
-  );
+  // Each aseg code's value in the cut: 0 for a code without one, and for cortex unless Desikan's.
+  const valueOf = new Uint16Array(0x10000);
+  tissues.forEach(({ source_label_id }, value) => {
+    if (!isCortex(source_label_id)) valueOf[source_label_id] = value;
+  });
+  const cutOf = () => codes.map((code) => valueOf[code]!);
   if (atlas.ribbon) {
     const { voxels, values, labels } = atlas.ribbon;
-    const cut = Uint16Array.from(codes, (code) => (isCortex(code) ? 0 : tissueValue.get(code)!));
+    const cut = cutOf();
     voxels.forEach((voxel, n) => (cut[voxel] = tissues.length + values[n]!));
     return { labels, cut };
   }
@@ -316,16 +319,10 @@ function atlasCut(
       };
     }),
   );
-  const cortexValue = new Map(
-    labels.map(({ hemisphere, source_label_id }, value) => [
-      (hemisphere === 'left' ? 1000 : 2000) + source_label_id,
-      tissues.length + value,
-    ]),
-  );
-  const cut = Uint16Array.from(codes, (code) =>
-    isCortex(code) ? cortexValue.get(code)! : tissueValue.get(code)!,
-  );
-  return { labels, cut };
+  labels.forEach(({ hemisphere, source_label_id }, value) => {
+    valueOf[(hemisphere === 'left' ? 1000 : 2000) + source_label_id] = tissues.length + value;
+  });
+  return { labels, cut: cutOf() };
 }
 
 /** A byte per vertex of an atlas's cortex, its meshes' bytes in their order, as the published fields are. */

@@ -614,6 +614,17 @@ export function splitCortex(
     });
 }
 
+/** Each label's vertices, in ascending order. */
+function verticesByLabel(labels: ArrayLike<number>): Map<number, number[]> {
+  const byLabel = new Map<number, number[]>();
+  for (let vertex = 0; vertex < labels.length; vertex++) {
+    const list = byLabel.get(labels[vertex]!);
+    if (list) list.push(vertex);
+    else byLabel.set(labels[vertex]!, [vertex]);
+  }
+  return byLabel;
+}
+
 /**
  * A parcel's mesh, its shading fields and `fields` taken from the hemisphere's vertices; `bytes`
  * taken there too, beside the mesh.
@@ -705,11 +716,11 @@ function desikanMeshes(
   alone?: Uint8Array,
 ): ScanMesh[] {
   const offset = CORTEX_OFFSET[side];
+  const owned = verticesByLabel(cortex.parcels);
   return splitCortex(cortex.pial.index, cortex.parcels, alone).map((parcel) => {
     const { mesh, surface, thickness } = parcelMesh(cortex, normals, parcel);
     const code = parcel.label;
-    const own: number[] = [];
-    if (code) cortex.parcels.forEach((label, vertex) => label === code && own.push(vertex));
+    const own = code ? (owned.get(code) ?? []) : [];
     const region: Region = code
       ? (() => {
           const { centroid_ras_mm, anchor_ras_mm } = placed.get(code)!;
@@ -894,6 +905,7 @@ function fittedAtlases(
     const meshes = SIDES.flatMap((side, s) => {
       const labels = layers.labels[HEMI[side]][atlas];
       const { pial, white } = surfaces[HEMI[side]];
+      const owned = verticesByLabel(labels);
       return splitCortex(cortices[s]!.pial.index, labels).map((parcel): ScanMesh => {
         const source = record(atlas, side, parcel.label);
         const { mesh, surface, thickness, bytes } = parcelMesh(
@@ -903,8 +915,7 @@ function fittedAtlases(
           { _NETWORK: networkFields[s]! },
           { networks17: fields17[s]!, language: language[s]!, body: body[s]! },
         );
-        const own: number[] = [];
-        labels.forEach((label, vertex) => label === parcel.label && own.push(vertex));
+        const own = owned.get(parcel.label) ?? [];
         const counts = new Uint32Array(networks.length + 1);
         for (const vertex of own) counts[networkFields[s]![vertex]!]!++;
         const assigned = own.length - counts[0]!;

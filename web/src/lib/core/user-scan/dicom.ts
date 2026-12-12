@@ -61,7 +61,9 @@ function byFolder(files: File[]): File[][] {
       (file as File & { _webkitRelativePath?: string })._webkitRelativePath ||
       '';
     const folder = path.slice(0, path.lastIndexOf('/') + 1);
-    folders.set(folder, [...(folders.get(folder) ?? []), file]);
+    const list = folders.get(folder);
+    if (list) list.push(file);
+    else folders.set(folder, [file]);
   }
   return folders.size > MOST_FOLDERS ? [files] : [...folders.values()];
 }

@@ -168,15 +168,19 @@ export function nearestPoints(
       lo[a] = Math.min(lo[a]!, targets[t * 3 + a]!);
       hi[a] = Math.max(hi[a]!, targets[t * 3 + a]!);
     }
-  const dims = lo.map((l, a) => Math.floor((hi[a]! - l) / cell) + 1) as [number, number, number];
-  const cellOf = (value: number, a: number) =>
-    Math.min(dims[a]! - 1, Math.max(0, Math.floor((value - lo[a]!) / cell)));
-  const key = (x: number, y: number, z: number) => x + dims[0] * (y + dims[1] * z);
-  const starts = new Int32Array(dims[0] * dims[1] * dims[2] + 1);
+  const [lx, ly, lz] = lo as [number, number, number];
+  const size = (a: number) => Math.floor((hi[a]! - lo[a]!) / cell) + 1;
+  const [dx, dy, dz] = [size(0), size(1), size(2)];
+  const cellOf = (value: number, l: number, d: number) =>
+    Math.min(d - 1, Math.max(0, Math.floor((value - l) / cell)));
+  const key = (x: number, y: number, z: number) => x + dx * (y + dy * z);
+  const starts = new Int32Array(dx * dy * dz + 1);
   const home = new Int32Array(count);
   for (let t = 0; t < count; t++) {
     home[t] = key(
-      ...([0, 1, 2].map((a) => cellOf(targets[t * 3 + a]!, a)) as [number, number, number]),
+      cellOf(targets[t * 3]!, lx, dx),
+      cellOf(targets[t * 3 + 1]!, ly, dy),
+      cellOf(targets[t * 3 + 2]!, lz, dz),
     );
     starts[home[t]! + 1]!++;
   }
@@ -185,29 +189,32 @@ export function nearestPoints(
   const fill = starts.slice(0, -1);
   for (let t = 0; t < count; t++) members[fill[home[t]!]!++] = t;
 
+  // Scalar coordinates throughout: this runs for every ribbon voxel and every vertex.
   const nearest = new Int32Array(points.length / 3);
-  const widest = Math.max(...dims);
+  const widest = Math.max(dx, dy, dz);
   for (let p = 0; p < nearest.length; p++) {
-    const q = [points[p * 3]!, points[p * 3 + 1]!, points[p * 3 + 2]!];
-    const c = q.map(cellOf) as [number, number, number];
+    const qx = points[p * 3]!;
+    const qy = points[p * 3 + 1]!;
+    const qz = points[p * 3 + 2]!;
+    const cx = cellOf(qx, lx, dx);
+    const cy = cellOf(qy, ly, dy);
+    const cz = cellOf(qz, lz, dz);
     let best = Infinity;
     let found = -1;
     for (let r = 0; ; r++) {
-      // Only the shell of cells at Chebyshev distance r from c is new.
-      for (let z = c[2] - r; z <= c[2] + r; z++) {
-        if (z < 0 || z >= dims[2]) continue;
-        for (let y = c[1] - r; y <= c[1] + r; y++) {
-          if (y < 0 || y >= dims[1]) continue;
-          const edge = Math.abs(z - c[2]) === r || Math.abs(y - c[1]) === r;
-          for (let x = c[0] - r; x <= c[0] + r; x += edge || r === 0 ? 1 : 2 * r) {
-            if (x < 0 || x >= dims[0]) continue;
+      // Only the shell of cells at Chebyshev distance r from (cx, cy, cz) is new.
+      for (let z = cz - r; z <= cz + r; z++) {
+        if (z < 0 || z >= dz) continue;
+        for (let y = cy - r; y <= cy + r; y++) {
+          if (y < 0 || y >= dy) continue;
+          const edge = Math.abs(z - cz) === r || Math.abs(y - cy) === r;
+          for (let x = cx - r; x <= cx + r; x += edge || r === 0 ? 1 : 2 * r) {
+            if (x < 0 || x >= dx) continue;
             const k = key(x, y, z);
             for (let m = starts[k]!; m < starts[k + 1]!; m++) {
               const t = members[m]! * 3;
               const d =
-                (targets[t]! - q[0]!) ** 2 +
-                (targets[t + 1]! - q[1]!) ** 2 +
-                (targets[t + 2]! - q[2]!) ** 2;
+                (targets[t]! - qx) ** 2 + (targets[t + 1]! - qy) ** 2 + (targets[t + 2]! - qz) ** 2;
               if (d < best) {
                 best = d;
                 found = members[m]!;
@@ -218,10 +225,12 @@ export function nearestPoints(
       }
       // Every target outside the searched cube lies farther than the cube's nearest face.
       const margin = Math.min(
-        ...[0, 1, 2].flatMap((a) => [
-          q[a]! - (lo[a]! + (c[a]! - r) * cell),
-          lo[a]! + (c[a]! + r + 1) * cell - q[a]!,
-        ]),
+        qx - (lx + (cx - r) * cell),
+        lx + (cx + r + 1) * cell - qx,
+        qy - (ly + (cy - r) * cell),
+        ly + (cy + r + 1) * cell - qy,
+        qz - (lz + (cz - r) * cell),
+        lz + (cz + r + 1) * cell - qz,
       );
       if ((found >= 0 && margin > 0 && best <= margin * margin) || r > widest) break;
     }
