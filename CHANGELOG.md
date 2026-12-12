@@ -8,6 +8,12 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Added
 
+- **Open another scan…** adds a TractSeg output folder to the open scan. Planum reads the folder's
+  `TOM_trackings` and `bundle_segmentations`, places the bundles on the scan by one rigid fit of the
+  bundle masks to the scan's white-matter labels, and draws them in the **Tracts** tab, the linked
+  MRI and the ZIP archive. The tab lists only the bundles the folder holds. The folder is not
+  uploaded, no tractography runs in the browser, and Planum cannot tell a folder that belongs to
+  another scan.
 - **Subject** › **Open your scan…** opens a reader's T1-weighted scan as the subject: a NIfTI volume,
   a FreeSurfer `.mgz` or `.mgh`, or a DICOM series, which dcm2niix, compiled to WebAssembly, converts
   in the browser. Only a single series identified as T1-weighted opens automatically. The dialog
