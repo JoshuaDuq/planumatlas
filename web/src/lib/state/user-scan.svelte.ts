@@ -409,7 +409,10 @@ export function createUserScanStore({
       onProgress: (share: number) => void,
       signal: AbortSignal,
     ) {
-      if (state.status === 'working') throw new Error('A scan is being processed.');
+      // An open scan takes its folder while its lobules or registration run; a folder being
+      // measured holds its files whole only once it is.
+      if (state.status === 'working' && !(state.opened && !state.subject))
+        throw new Error('A scan is being processed.');
       const { placeTracts } = await scanChunk(import('../core/user-scan/tracts/open.ts'));
       if (!(await placeTracts(folder, name, onProgress, signal))) return;
       if (keepsOpen) void keep();

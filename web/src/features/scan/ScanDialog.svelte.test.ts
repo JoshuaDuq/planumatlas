@@ -955,6 +955,46 @@ describe('Scan dialog', () => {
     expect([read, subjects, batches, tool.listed]).toEqual([[], [], [], []]);
   });
 
+  test('an open scan whose lobules run takes its TractSeg folder, and no other file', async () => {
+    const lobules = working(
+      { stage: 'lobules', fraction: null },
+      { opened: true, stages: ['reading', 'segmenting', 'building', 'lobules'] },
+    );
+    const { scan, read, tracts, placed } = store(lobules);
+    render(Fixture, { lang: 'en', scan, dicomTool: dicom([T1]).tool });
+    await open();
+    await expect
+      .element(page.getByRole('button', { name: 'Add a TractSeg folder…' }))
+      .toHaveAccessibleDescription('The TractSeg output folder of this scan adds its tracts.');
+    // A volume given meanwhile is not read: the scan is still being processed.
+    chooseFolder(['sub-02/anat/T1w.nii.gz']);
+    chooseFolder(['out/bundle_segmentations/AF_left.nii.gz', 'out/TOM_trackings/AF_left.tck']);
+    await expect.poll(() => tracts.map(({ name }) => name)).toEqual(['out']);
+    expect(read).toEqual([]);
+    await expect
+      .element(page.getByRole('status').filter({ hasText: 'Placing the tracts of out' }))
+      .toBeVisible();
+    // Its own cancel, beside the one that stops the scan's processing.
+    await expect.element(page.getByRole('button', { name: 'Cancel tracts' })).toBeVisible();
+    placed.end(new ScanError('tractFolder'));
+    await expect
+      .poll(() => dialog().querySelector('[role="alert"]')?.textContent)
+      .toContain('holds none of the bundles Planum draws');
+    await expect
+      .element(page.getByRole('button', { name: 'Add a TractSeg folder…' }))
+      .toBeVisible();
+  });
+
+  test('a scan not yet open, or a folder being measured, offers no TractSeg folder', async () => {
+    const { scan } = store(working({ stage: 'segmenting', fraction: 0.2 }));
+    render(Fixture, { lang: 'en', scan, dicomTool: dicom([T1]).tool });
+    await open();
+    expect(dialog().textContent).not.toContain('Add a TractSeg folder…');
+    scan.state = working({ stage: 'building', fraction: null }, { opened: true, subject: true });
+    await expect.poll(() => dialog().textContent).toContain('sub-01_T1w.nii.gz');
+    expect(dialog().textContent).not.toContain('Add a TractSeg folder…');
+  });
+
   test('a .hdr/.img pair is read from its header, which says what it is, and not listed as DICOM', async () => {
     const { scan, read } = store();
     const tool = dicom([T1]);

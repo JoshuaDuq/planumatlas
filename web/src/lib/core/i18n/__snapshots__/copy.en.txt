@@ -3868,7 +3868,10 @@
     "placing": [
      "[\"Alpha\"] → \"Placing the tracts of Alpha on your scan…\"",
      "[\"\"] → \"Placing the tracts of  on your scan…\""
-    ]
+    ],
+    "adds": "The TractSeg output folder of this scan adds its tracts.",
+    "choose": "Add a TractSeg folder…",
+    "stop": "Cancel tracts"
    },
    "dicom": {
     "files": [

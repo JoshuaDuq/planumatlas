@@ -1126,12 +1126,19 @@ test('a TractSeg folder placed on the open scan opens the app again, which says 
   const folder = { masks: [], tracks: new Map<string, File>() };
   const signal = new AbortController().signal;
   const { keeper, calls } = fakeKeeper();
-  const { store, shown, settle } = await setup({ keeper });
+  const { store, shown, on, settle } = await setup({ keeper });
   const reading = store.read(file());
-  // A scan being processed takes no folder.
+  // A scan not yet open takes no folder.
   await expect(store.readTracts(folder, 'out', () => {}, signal)).rejects.toThrow(
     'A scan is being processed.',
   );
+  // Once the scan is open it does, while its lobules run.
+  on().onOpen(built());
+  placeTracts.mockResolvedValueOnce(true);
+  await store.readTracts(folder, 'out', () => {}, signal);
+  expect(shown).toHaveBeenCalledOnce();
+  expect(store.takeTractsPlaced()).toBe(true);
+  shown.mockClear();
   settle().resolve(built());
   await reading;
   await store.keep();

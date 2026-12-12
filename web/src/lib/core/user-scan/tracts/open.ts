@@ -7,9 +7,18 @@ import type { TractInput } from './build.ts';
 import type { TractFolder } from './folder.ts';
 import type { TractReply } from './worker.ts';
 
+/** Two files of a scan hold the same bytes: the scan's labels and their grid name the scan fitted to. */
+function sameBytes(a: ArrayBuffer | undefined, b: ArrayBuffer): boolean {
+  if (!a || a.byteLength !== b.byteLength) return false;
+  if (a === b) return true;
+  const [x, y] = [new Uint8Array(a), new Uint8Array(b)];
+  return x.every((byte, index) => byte === y[index]);
+}
+
 /**
  * Places a TractSeg folder's tracts on the open scan (build.ts, in a worker) and stages the scan's
- * files with them for the app's next opening, in place of any tracts placed before. False where
+ * files with them for the app's next opening, in place of any tracts placed before. A build of the
+ * same scan staged meanwhile (its lobules, its registered atlases) takes them too. False where
  * nothing was staged: `signal` aborted, or another scan took the open one's place meanwhile.
  */
 export async function placeTracts(
@@ -61,9 +70,16 @@ export async function placeTracts(
         ...input.tracks.map(({ buffer }) => buffer),
       ]);
     });
-    if (!built || (stagedFiles() ?? localFiles()) !== scan) return false;
+    const now = stagedFiles() ?? localFiles();
+    if (
+      !built ||
+      !now ||
+      !sameBytes(now.get('volumes.json'), volumes) ||
+      !sameBytes(now.get('aseg.volume'), labels)
+    )
+      return false;
     stageLocalFiles(
-      new Map([...[...scan].filter(([file]) => !file.startsWith(SCAN_TRACT_FILES)), ...built]),
+      new Map([...[...now].filter(([file]) => !file.startsWith(SCAN_TRACT_FILES)), ...built]),
     );
     return true;
   } finally {

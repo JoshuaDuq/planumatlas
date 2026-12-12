@@ -3868,7 +3868,10 @@
     "placing": [
      "[\"Alpha\"] → \"Placement des faisceaux de Alpha sur votre IRM…\"",
      "[\"\"] → \"Placement des faisceaux de  sur votre IRM…\""
-    ]
+    ],
+    "adds": "Le dossier de sortie TractSeg de cette IRM ajoute ses faisceaux.",
+    "choose": "Ajouter un dossier TractSeg…",
+    "stop": "Annuler les faisceaux"
    },
    "dicom": {
     "files": [

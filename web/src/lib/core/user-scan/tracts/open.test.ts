@@ -4,6 +4,7 @@ import {
   localFiles,
   serveLocalAnatomy,
   stagedFiles,
+  stageLocalFiles,
 } from '../../assets/local-anatomy.ts';
 import type { TractInput } from './build.ts';
 import { tractFolder } from './folder.ts';
@@ -129,9 +130,32 @@ test('nothing is staged once the reader cancels, or another scan has taken the o
   expect(stagedFiles()).toBeNull();
 
   worker(() => {
-    open(SCAN);
+    // Another scan: other labels.
+    open([SCAN[0]!, ['aseg.volume', bytes(9)]]);
     return [{ kind: 'built', files: [['tracts/af.left.trk', bytes(5)]] }];
   });
   expect(await placeTracts(folder(), 'out', () => {}, new AbortController().signal)).toBe(false);
   expect(stagedFiles()).toBeNull();
+});
+
+test('a build of the same scan staged while the tracts are placed takes them too', async () => {
+  open(SCAN);
+  worker(() => {
+    // The scan's lobules arrive meanwhile: its files again, as other buffers, with one more.
+    stageLocalFiles(
+      new Map([
+        ['volumes.json', bytes(1)],
+        ['aseg.volume', bytes(2)],
+        ['lobules.glb', bytes(6)],
+      ]),
+    );
+    return [{ kind: 'built', files: [['tracts/af.left.trk', bytes(5)]] }];
+  });
+  expect(await placeTracts(folder(), 'out', () => {}, new AbortController().signal)).toBe(true);
+  expect([...stagedFiles()!.keys()]).toEqual([
+    'volumes.json',
+    'aseg.volume',
+    'lobules.glb',
+    'tracts/af.left.trk',
+  ]);
 });

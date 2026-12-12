@@ -200,6 +200,10 @@ export const en = {
     // A TractSeg folder being placed on the open scan (core/user-scan/tracts/open.ts).
     tracts: {
       placing: (folder: string) => `Placing the tracts of ${folder} on your scan…`,
+      // Beside the steps of an open scan still being processed.
+      adds: 'The TractSeg output folder of this scan adds its tracts.',
+      choose: 'Add a TractSeg folder…',
+      stop: 'Cancel tracts',
     },
     dicom: {
       files: (files: number) => count(files, 'file', 'en'),
@@ -571,6 +575,9 @@ export const fr: typeof en = {
       'Série DICOM, sujet FreeSurfer ou FastSurfer, ou plusieurs sujets dans un SUBJECTS_DIR. Avec une IRM ouverte, son dossier de sortie TractSeg ajoute ses faisceaux.',
     tracts: {
       placing: (folder: string) => `Placement des faisceaux de ${folder} sur votre IRM…`,
+      adds: 'Le dossier de sortie TractSeg de cette IRM ajoute ses faisceaux.',
+      choose: 'Ajouter un dossier TractSeg…',
+      stop: 'Annuler les faisceaux',
     },
     dicom: {
       files: (files: number) => count(files, 'file', 'fr'),
