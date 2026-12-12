@@ -160,6 +160,17 @@ describe('statisticsCsv', () => {
     ]);
   });
 
+  it('names the averaging method when a subject lacks cortex labels', () => {
+    const csv = statisticsCsv(regions, {
+      ...statistics,
+      cortex: 'subject',
+      input: { ...statistics.input, file: 'bert', cortex_labels: false },
+    });
+    expect(csv).toContain(
+      'bert,mean cortical thickness,,left,,positive thickness vertices,,2.486,mm',
+    );
+  });
+
   it('lists the volumes and the contrast alone where no surfaces were fitted', () => {
     const unfitted = {
       input: { file: 'orig.mgz' },
@@ -221,6 +232,13 @@ describe('cortexMeanThickness', () => {
       cortexMeanThickness(label([0, 1]).replace('\n2\n', '\n3\n'), annotation, thickness),
     ).toThrow('count');
     expect(() => cortexMeanThickness(label([0, 3]), annotation, thickness)).toThrow('no vertex');
+    // Number('') is zero. An empty row must not add vertex 0 to the hemisphere's mean.
+    expect(() =>
+      cortexMeanThickness('#!ascii label\n2\n  \n1 1 2 3 0', annotation, thickness),
+    ).toThrow('no vertex');
+    expect(() => cortexMeanThickness(label([0, 2]), annotation.slice(0, 2), thickness)).toThrow(
+      'vertices',
+    );
   });
 });
 

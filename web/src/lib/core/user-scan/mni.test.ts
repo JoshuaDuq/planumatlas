@@ -207,6 +207,7 @@ describe('MNI152NLin2009cAsym from a FreeSurfer folder’s SynthMorph warp', () 
 
   it.each([
     ['intent_code', 68, 0],
+    ['xyzt_units', 123, 1],
     ['dim', 42, 192],
     ['srow', 292, -95],
   ])('refuses a header whose %s is not FreeSurfer 8.2’s', async (field, at, value) => {

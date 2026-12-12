@@ -118,6 +118,21 @@ describe('readScan', () => {
   const mirrored = () => file(2, -1, [-2, -3, 2]);
   const placement = expect.objectContaining({ constructor: ScanError, code: 'placement' });
 
+  it('refuses a single slice and declared statistics or labels before segmentation', async () => {
+    const slice = file(1, 1, [-2, -3, -4]);
+    new DataView(slice).setInt16(46, 1, true);
+    await expect(readScan(slice)).rejects.toMatchObject({ code: 'input' });
+    for (const intent of [2, 5, 24, 1002, 1003]) {
+      const map = file(1, 1, [-2, -3, -4]);
+      new DataView(map).setInt16(68, intent, true);
+      await expect(readScan(map)).rejects.toMatchObject({ code: 'mapIntent' });
+    }
+  });
+
+  it('refuses a non-finite higher-coded qform even with a valid sform', async () => {
+    await expect(readScan(file(2, 1, [NaN, -3, -4]))).rejects.toThrow(placement);
+  });
+
   it('stops a higher-coded qform that mirrors the sform about the scan’s centre', async () => {
     await expect(readScan(mirrored())).rejects.toThrow(placement);
     await expect(

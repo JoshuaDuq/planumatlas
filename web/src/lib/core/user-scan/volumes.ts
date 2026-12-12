@@ -134,7 +134,10 @@ export function readTalairach(text: string): number[][] {
 export function estimatedTiv(talairach: readonly (readonly number[])[]): number {
   const [[a, b, c], [d, e, f], [g, h, i]] = talairach as number[][];
   const det = a! * (e! * i! - f! * h!) - b! * (d! * i! - f! * g!) + c! * (d! * h! - e! * g!);
-  return 1948.106e3 / det;
+  const volume = 1948.106e3 / det;
+  if (!Number.isFinite(volume) || volume <= 0)
+    throw new Error('talairach.xfm does not give a finite positive intracranial volume');
+  return volume;
 }
 
 /**

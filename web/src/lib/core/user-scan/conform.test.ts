@@ -36,7 +36,7 @@ describe('resample', () => {
       { dims: DIMS, voxelToWorld: shifted },
     );
     expect(value(out, 1, 1, 2)).toBeCloseTo(field(1.5, 1.25, 2), 4);
-    // A corner beyond the source weighs as 0, as scipy's mode='constant' does.
+    // A corner beyond the source weighs as 0, as scipy's mode='grid-constant' does.
     expect(value(out, 3, 1, 2)).toBeCloseTo(field(3, 1.25, 2) * 0.5, 4);
   });
 

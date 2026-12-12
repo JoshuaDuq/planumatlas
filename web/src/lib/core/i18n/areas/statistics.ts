@@ -1,16 +1,15 @@
 /**
- * The Statistics sheet of the reader's scan: its measurements, how the fit ran, and the route's tested
- * agreement. Loaded with the sheet and the data lists (BUILD-15); the Subject list's button is
+ * The Statistics sheet shows the scan’s measurements, processing steps and quality checks.
+ * Loaded with the sheet and the data lists (BUILD-15); the Subject list's button is
  * `scan.statistics`.
  */
 export const en = {
   title: 'Statistics',
-  // The sheet's first line: a subject folder's figures are measured from its files, a T1's are
-  // estimates (docs/features/your-scan.md › Agreement with FreeSurfer on two held-out scans).
+  // The sheet's first line: a subject folder's figures are measured from its files, a T1's are estimates.
   lead: (subject: boolean): string =>
     subject
-      ? 'Measured in this browser from your subject folder’s FreeSurfer files. Not for diagnosis.'
-      : 'Estimates from your T1, made in this browser. On three test heads, the structure volumes were a median 6 to 9% below FreeSurfer’s and the pial areas 3 to 5% below. Not for diagnosis.',
+      ? 'Measured in this browser from the subject folder. Not for diagnosis.'
+      : 'Estimates from your T1, made in this browser. Not for diagnosis.',
   measurements: 'Measurements',
   // FreeSurfer's global measures (aseg.stats), each over its name there.
   volumes: 'Brain volumes',
@@ -32,7 +31,7 @@ export const en = {
   volumesNote: (source: 'subject' | 'fitted' | 'labels'): string =>
     source === 'subject'
       ? 'As in FreeSurfer 8.2’s aseg.stats, computed from the folder’s labels and surfaces.'
-      : `As in FreeSurfer 8.2’s aseg.stats, computed on MindSnap’s labels${source === 'fitted' ? ' and TopoFit’s surfaces' : ''}. Only measures within 5% of FreeSurfer’s on three test heads are shown.`,
+      : `As in FreeSurfer 8.2’s aseg.stats, computed on MindSnap’s labels${source === 'fitted' ? ' and TopoFit’s surfaces' : ''}. Only some of its measures are given for a T1.`,
   structures: 'Subcortical structures',
   structure: 'Structure',
   midline: 'Midline structures',
@@ -60,14 +59,14 @@ export const en = {
     `White matter reads ${ratio} times as bright as the cortex in this file, less than on a T1-weighted scan. The method was made for T1-weighted scans. Do not rely on the labels or the measurements.`,
   // Above the measurements, for a scan with a voxel side over the bound.
   coarseVoxels: (bound: string) =>
-    `Voxels over ${bound} are coarser than the scans this method was checked on, so its volumes and areas are less certain.`,
+    `Voxels over ${bound} are coarse for this method, so its volumes and areas are less certain.`,
   // Above the measurements, of a subject folder whose build stamp names no FreeSurfer 8 or later:
   // the version it names, or null.
   olderFolder: (version: string | null): string =>
     `${version ? `FreeSurfer ${version} wrote this folder.` : 'This folder does not name the FreeSurfer that wrote it.'} Planum measures it as FreeSurfer 8.2 does, so the folder’s own stats files may differ. Cortical and total grey matter and the curvature columns are left out: FreeSurfer 8.2 measures them otherwise than FreeSurfer 5.2 did, the one earlier version tested.`,
   // Above the measurements, where MindSnap's labels reach the edge of the scan's field of view.
   labelsAtEdge:
-    'MindSnap’s labels reach the edge of the scan’s field of view, so the head is cut there. Volumes and areas count only the part inside.',
+    'MindSnap’s labels reach the image boundary. Check for missing anatomy before using volumes or areas.',
   // Above the measurements, where the scan's values are offset from 0 and some voxels hold none.
   backgroundHidden:
     'The scan’s values are offset from 0 and some of its voxels hold none, so its background may be hidden. Planum scaled it from its dimmest voxels, which may be tissue: the intensities shown and the surfaces may be off.',
@@ -89,15 +88,23 @@ export const en = {
   downloadFiles: (surfaces: boolean): string =>
     surfaces ? 'Download labels and surfaces (ZIP)' : 'Download labels (ZIP)',
   filesDownloaded: 'Files downloaded as a ZIP archive',
+  preparingFiles: 'Preparing ZIP…',
+  filesFailed: 'The ZIP could not be created. Try again or reopen the scan.',
   filesNote: (surfaces: boolean): string =>
     surfaces
-      ? 'A FreeSurfer subject folder: the scan and the labels as volumes, the surfaces, sphere.reg once registered, the thickness and the atlases as FreeSurfer files. Planum opens it again from Open your scan.'
-      : 'The scan and the labels as volumes, on FreeSurfer’s conformed grid. Planum opens the archive again from Open your scan.',
+      ? 'The ZIP includes the MRI, labels, surfaces, thickness and available atlases. Review the MRI and file names for identifying information before sharing.'
+      : 'The ZIP includes the MRI and labels on FreeSurfer’s conformed grid. Review the MRI and file names for identifying information before sharing.',
   // Above the sheet, for a scan read back from such an archive.
   readBack: (archive: string): string =>
     `Read back from the archive ${archive}, which Planum saved. The times are those of the run that made it, but for building the 3D view.`,
-  fit: 'Fit',
+  source: 'Source',
+  processing: 'Processing',
   file: 'File',
+  software: 'Reconstruction',
+  desikanMapped:
+    'FastSurfer mapped DKT labels to Desikan-Killiany. Check the annotation source before pooling these regions with native FreeSurfer annotations.',
+  noCortexLabels:
+    'One or both cortex labels are missing. Hemisphere means use vertices with positive thickness. The values can differ from MeanThickness in aparc.stats.',
   input: 'Input',
   inputValue: (shape: string, voxel: string) => `${shape} voxels of ${voxel}`,
   // How the cortex was made (statistics.ts `cortex`).
@@ -107,7 +114,7 @@ export const en = {
     'no-webgpu': 'Meshed from the labels; this browser has no WebGPU',
     'no-licence': 'Meshed from the labels; no FreeSurfer licence was loaded',
     'fit-failed': 'Meshed from the labels; the surface fit did not run on this device',
-    subject: 'FreeSurfer’s white and pial surfaces, read from the subject folder',
+    subject: 'White and pial surfaces from the subject folder',
   },
   time: 'Time',
   stages: {
@@ -120,15 +127,8 @@ export const en = {
   registration: 'Registration',
   distanceError: 'Sphere distance error',
   folds: 'Folds left',
-  testScans: (range: string) => `Test scans: ${range}`,
-  agreement: 'Expected agreement',
-  agreementLead:
-    'Median Dice of each atlas’s regions against FreeSurfer 8.2 on two test scans, not yours: AOMIC-PIOP1 sub-0022 and FreeSurfer’s bert. The registration mesh’s edge length was chosen on them. FastSurfer on the same scans shows how close a second FreeSurfer-class pipeline comes.',
-  atlas: 'Atlas',
-  testScansColumn: 'Test scans',
-  fastsurfer: 'FastSurfer',
   outsideTested:
-    'The cortex registration is outside the test scans’ range. Agreement on your scan may be lower.',
+    'The cortex registration left more distance error or folds than expected. The atlases may fit your scan less well.',
   // FreeSurfer's quality measures (quality.ts), each row over the file or tool it is FreeSurfer's of.
   quality: 'Quality measures',
   qualityNames: {
@@ -161,7 +161,7 @@ export const en = {
       'the cortex was meshed from the labels, so there are no white and pial surfaces to sample.',
     template:
       'TopoFit deforms a template whose topology is fixed, so its surfaces have no defects to correct.',
-    scan: 'not given for a scan processed in this browser. On two of three test heads they differed from FreeSurfer’s by more than 20%.',
+    scan: 'not given for a scan processed in this browser.',
   },
   qualityMissing: (file: string): string => `the folder has no ${file}.`,
 };
@@ -170,8 +170,8 @@ export const fr: typeof en = {
   title: 'Statistiques',
   lead: (subject: boolean): string =>
     subject
-      ? 'Mesurées dans ce navigateur à partir des fichiers FreeSurfer de votre dossier de sujet. Pas pour le diagnostic.'
-      : 'Estimations tirées de votre IRM T1, faites dans ce navigateur. Sur trois têtes de test, les volumes des structures étaient inférieurs de 6 à 9\u202f% en médiane à ceux de FreeSurfer, et les aires piales de 3 à 5\u202f%. Pas pour le diagnostic.',
+      ? 'Mesures calculées dans ce navigateur à partir du dossier du sujet. Pas pour le diagnostic.'
+      : 'Estimations tirées de votre IRM T1, faites dans ce navigateur. Pas pour le diagnostic.',
   measurements: 'Mesures',
   volumes: 'Volumes cérébraux',
   measure: 'Mesure',
@@ -189,7 +189,7 @@ export const fr: typeof en = {
   volumesNote: (source: 'subject' | 'fitted' | 'labels'): string =>
     source === 'subject'
       ? 'Comme dans le fichier aseg.stats de FreeSurfer 8.2, calculés à partir des étiquettes et des surfaces du dossier.'
-      : `Comme dans le fichier aseg.stats de FreeSurfer 8.2, calculés sur les étiquettes de MindSnap${source === 'fitted' ? ' et les surfaces de TopoFit' : ''}. Seules les mesures à moins de 5\u202f% de celles de FreeSurfer sur trois têtes de test sont affichées.`,
+      : `Comme dans le fichier aseg.stats de FreeSurfer 8.2, calculés sur les étiquettes de MindSnap${source === 'fitted' ? ' et les surfaces de TopoFit' : ''}. Seules certaines de ses mesures sont données pour une IRM T1.`,
   structures: 'Structures sous-corticales',
   structure: 'Structure',
   midline: 'Structures médianes',
@@ -212,11 +212,11 @@ export const fr: typeof en = {
   weakContrast: (ratio: string): string =>
     `La substance blanche est ${ratio} fois aussi claire que le cortex dans ce fichier, moins que sur une IRM pondérée en T1. La méthode a été conçue pour des IRM pondérées en T1. Ne vous fiez ni aux étiquettes ni aux mesures.`,
   coarseVoxels: (bound: string) =>
-    `Des voxels de plus de ${bound} sont plus grossiers que les IRM sur lesquelles cette méthode a été vérifiée, si bien que ses volumes et ses aires sont moins sûrs.`,
+    `Des voxels de plus de ${bound} sont grossiers pour cette méthode, si bien que ses volumes et ses aires sont moins sûrs.`,
   olderFolder: (version: string | null): string =>
     `${version ? `FreeSurfer ${version} a produit ce dossier.` : 'Ce dossier ne nomme pas la version de FreeSurfer qui l’a produit.'} Planum le mesure comme FreeSurfer 8.2, si bien que les fichiers stats du dossier peuvent différer. La substance grise corticale et totale et les colonnes de courbure sont omises\u202f: FreeSurfer 8.2 les mesure autrement que FreeSurfer 5.2, la seule version antérieure testée.`,
   labelsAtEdge:
-    'Les étiquettes de MindSnap atteignent le bord du champ de vue de l’IRM, si bien que la tête y est coupée. Les volumes et les aires n’en comptent que la part intérieure.',
+    'Les étiquettes de MindSnap atteignent le bord de l’image. Vérifiez que l’anatomie est complète avant d’utiliser les volumes ou les aires.',
   backgroundHidden:
     'Les valeurs de l’IRM sont décalées de 0 et certains de ses voxels n’en ont aucune, si bien que son fond peut être masqué. Planum l’a mise à l’échelle depuis ses voxels les plus sombres, qui peuvent être du tissu\u202f: les intensités affichées et les surfaces peuvent en être faussées.',
   regions: (atlas: string, count: number) => `Régions ${atlas} (${count})`,
@@ -234,14 +234,22 @@ export const fr: typeof en = {
       ? 'Télécharger les étiquettes et les surfaces (ZIP)'
       : 'Télécharger les étiquettes (ZIP)',
   filesDownloaded: 'Fichiers téléchargés dans une archive ZIP',
+  preparingFiles: 'Préparation du ZIP…',
+  filesFailed: 'Impossible de créer le ZIP. Réessayez ou ouvrez de nouveau l’IRM.',
   filesNote: (surfaces: boolean): string =>
     surfaces
-      ? 'Un dossier de sujet FreeSurfer : l’IRM et les étiquettes en volumes, les surfaces, sphere.reg une fois le recalage fait, l’épaisseur et les atlas en fichiers FreeSurfer. Planum le rouvre depuis « Ouvrir votre IRM ».'
-      : 'L’IRM et les étiquettes en volumes, sur la grille conformée de FreeSurfer. Planum rouvre l’archive depuis «\u00a0Ouvrir votre IRM\u00a0».',
+      ? 'Le ZIP contient l’IRM, les étiquettes, les surfaces, l’épaisseur et les atlas disponibles. Vérifiez que l’IRM et les noms de fichiers ne permettent pas d’identifier la personne avant tout partage.'
+      : 'Le ZIP contient l’IRM et les étiquettes sur la grille conformée de FreeSurfer. Vérifiez que l’IRM et les noms de fichiers ne permettent pas d’identifier la personne avant tout partage.',
   readBack: (archive: string): string =>
     `Fichiers relus depuis l’archive ${archive}, enregistrée par Planum. Les durées sont celles du traitement qui l’a produite, sauf la construction de la vue 3D.`,
-  fit: 'Ajustement',
+  source: 'Source',
+  processing: 'Traitement',
   file: 'Fichier',
+  software: 'Reconstruction',
+  desikanMapped:
+    'FastSurfer a converti les étiquettes DKT en annotations Desikan-Killiany. Vérifiez leur origine avant de regrouper ces régions avec les annotations natives de FreeSurfer.',
+  noCortexLabels:
+    'Il manque au moins un fichier cortex.label. Les moyennes par hémisphère utilisent les sommets d’épaisseur positive. Elles peuvent différer de MeanThickness dans aparc.stats.',
   input: 'Entrée',
   inputValue: (shape: string, voxel: string) => `${shape} voxels de ${voxel}`,
   cortex: 'Cortex',
@@ -251,7 +259,7 @@ export const fr: typeof en = {
     'no-licence': 'Maillé à partir des étiquettes ; aucune licence FreeSurfer n’était chargée',
     'fit-failed':
       'Maillé à partir des étiquettes ; l’ajustement des surfaces n’a pas pu s’exécuter sur cet appareil',
-    subject: 'Surfaces blanche et piale de FreeSurfer, lues dans le dossier du sujet',
+    subject: 'Surfaces blanche et piale du dossier du sujet',
   },
   time: 'Durée',
   stages: {
@@ -264,15 +272,8 @@ export const fr: typeof en = {
   registration: 'Recalage',
   distanceError: 'Erreur de distance de la sphère',
   folds: 'Replis restants',
-  testScans: (range: string) => `IRM de test : ${range}`,
-  agreement: 'Concordance attendue',
-  agreementLead:
-    'Dice médian des régions de chaque atlas face à FreeSurfer 8.2 sur deux IRM de test, pas sur la vôtre : AOMIC-PIOP1 sub-0022 et bert, l’exemple de FreeSurfer. La longueur d’arête du maillage de recalage a été choisie sur elles. FastSurfer sur les mêmes IRM montre jusqu’où s’approche une seconde chaîne de type FreeSurfer.',
-  atlas: 'Atlas',
-  testScansColumn: 'IRM de test',
-  fastsurfer: 'FastSurfer',
   outsideTested:
-    'Le recalage du cortex sort de l’intervalle des IRM de test. La concordance sur votre IRM peut être plus faible.',
+    'Le recalage du cortex a laissé plus d’erreur de distance ou de plis que prévu. Les atlas peuvent moins bien correspondre à votre IRM.',
   quality: 'Mesures de qualité',
   qualityNames: {
     contrast: 'Contraste gris–blanc',
@@ -302,7 +303,7 @@ export const fr: typeof en = {
       'le cortex a été maillé à partir des étiquettes, si bien qu’il n’y a pas de surfaces blanche et piale où mesurer.',
     template:
       'TopoFit déforme un gabarit dont la topologie est fixe, si bien que ses surfaces n’ont pas de défauts à corriger.',
-    scan: 'non indiqués pour une IRM traitée dans ce navigateur. Sur deux des trois têtes de test, ils s’écartaient de ceux de FreeSurfer de plus de 20\u202f%.',
+    scan: 'non indiqués pour une IRM traitée dans ce navigateur.',
   },
   qualityMissing: (file: string): string => `le dossier n’a pas de fichier ${file}.`,
 };

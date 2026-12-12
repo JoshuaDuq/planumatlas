@@ -1,6 +1,6 @@
 // The Statistics sheet in Chromium: what it shows with and without registration, the CSV and axe.
 // The tables' content is core/panels/statistics.test.ts's.
-import { beforeEach, describe, expect, test } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { SCAN_ANATOMY, serveLocalAnatomy } from '../../lib/core/assets/local-anatomy.ts';
@@ -102,7 +102,6 @@ const subject: ScanStatistics = {
 const props = (statistics: ScanStatistics, lang: 'en' | 'fr' = 'en') => ({
   lang,
   regions,
-  atlases: ['desikan', 'hcp-mmp'],
   statistics,
   atlas: 'desikan',
 });
@@ -118,13 +117,12 @@ async function open() {
 }
 
 describe('Statistics sheet', () => {
-  test('with registration, it shows the surfaces, the checks and the tested agreement', async () => {
+  test('with registration, it shows the surfaces and the scan’s own checks', async () => {
     render(Fixture, props(registered));
     await open();
     expect(headings()).toEqual([
-      'Fit',
+      'Processing',
       'Registration',
-      'Expected agreement',
       'Measurements',
       'Brain volumes',
       'Cortical surfaces',
@@ -135,7 +133,7 @@ describe('Statistics sheet', () => {
     expect(document.activeElement).toBe(dialog().querySelector('h2'));
     // A T1's figures are estimates, and the sheet says so first.
     expect(dialog().querySelector('.statistics-lead')!.textContent).toBe(
-      'Estimates from your T1, made in this browser. On three test heads, the structure volumes were a median 6 to 9% below FreeSurfer’s and the pial areas 3 to 5% below. Not for diagnosis.',
+      'Estimates from your T1, made in this browser. Not for diagnosis.',
     );
     expect(dialog().querySelector('.statistics-warning')).toBeNull();
     // Its estimates leave in no table: the archive alone, with its labels and surfaces.
@@ -143,8 +141,9 @@ describe('Statistics sheet', () => {
       [...dialog().querySelectorAll('.statistics-actions button')].map((b) => b.textContent.trim()),
     ).toEqual(['Download labels and surfaces (ZIP)']);
     expect(dialog().querySelector('summary')!.textContent).toBe('Desikan-Killiany regions (1)');
+    expect(dialog().querySelector('.statistics-regions .statistics-note')).toBeNull();
     expect(dialog().querySelector('.statistics-after')!.textContent!.trim()).toBe(
-      'As in FreeSurfer 8.2’s aseg.stats, computed on MindSnap’s labels and TopoFit’s surfaces. Only measures within 5% of FreeSurfer’s on three test heads are shown.',
+      'As in FreeSurfer 8.2’s aseg.stats, computed on MindSnap’s labels and TopoFit’s surfaces. Only some of its measures are given for a T1.',
     );
     // Under the midline structures: which volumes they are.
     const midline = [...dialog().querySelectorAll('h4')].find(
@@ -158,9 +157,12 @@ describe('Statistics sheet', () => {
   test('a registration past the test scans is said before the measurements', async () => {
     render(Fixture, props(folded));
     await open();
-    const warning = page.getByText('The cortex registration is outside the test scans’ range.', {
-      exact: false,
-    });
+    const warning = page.getByText(
+      'The cortex registration left more distance error or folds than expected.',
+      {
+        exact: false,
+      },
+    );
     await expect.element(warning).toBeVisible();
     expect(
       warning.element().compareDocumentPosition(dialog().querySelector('h3')!) &
@@ -180,7 +182,7 @@ describe('Statistics sheet', () => {
     expect(warnings[2]).toMatch(
       /^No Desikan-Killiany parcel was found on 31\.6% of the left pial surface\. /,
     );
-    expect(warnings[3]).toMatch(/^Voxels over 1\.5 mm are coarser/);
+    expect(warnings[3]).toMatch(/^Voxels over 1\.5 mm are coarse for this method/);
     expect(
       dialog()
         .querySelectorAll('.statistics-warning')[3]!
@@ -192,7 +194,7 @@ describe('Statistics sheet', () => {
     render(Fixture, props(unregistered));
     await open();
     expect(headings()).toEqual([
-      'Fit',
+      'Processing',
       'Measurements',
       'Brain volumes',
       'Subcortical structures',
@@ -202,7 +204,7 @@ describe('Statistics sheet', () => {
     expect(dialog().querySelector('details')).toBeNull();
     // Its volumes are measured on the labels alone.
     expect(dialog().querySelector('.statistics-after')!.textContent!.trim()).toBe(
-      'As in FreeSurfer 8.2’s aseg.stats, computed on MindSnap’s labels. Only measures within 5% of FreeSurfer’s on three test heads are shown.',
+      'As in FreeSurfer 8.2’s aseg.stats, computed on MindSnap’s labels. Only some of its measures are given for a T1.',
     );
   });
 
@@ -232,7 +234,7 @@ describe('Statistics sheet', () => {
     });
     await open();
     expect(headings()).toEqual([
-      'Fit',
+      'Processing',
       'Measurements',
       'Brain volumes',
       'Subcortical structures',
@@ -274,6 +276,30 @@ describe('Statistics sheet', () => {
     await expect
       .poll(() => document.querySelector('[role="status"]')!.textContent)
       .toBe('Statistics downloaded as CSV');
+  });
+
+  test('a failed ZIP shows an error and leaves the download available', async () => {
+    serveLocalAnatomy(
+      { id: SCAN_ANATOMY, display_name: 'Your scan', label: 'Your scan', individual: true },
+      new URL('models/your-scan/', location.href),
+      new Map(),
+    );
+    render(Fixture, props(unregistered));
+    await open();
+    const download = page.getByRole('button', { name: 'Download labels (ZIP)' });
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      await userEvent.click(download);
+      await expect
+        .element(page.getByRole('alert'))
+        .toHaveTextContent('The ZIP could not be created. Try again or reopen the scan.');
+      await expect.element(download).toBeEnabled();
+      expect(logged).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'The scan has no file volumes.json' }),
+      );
+    } finally {
+      logged.mockRestore();
+    }
   });
 
   test('Download labels saves the open scan’s files as a ZIP archive and says so', async () => {
@@ -338,15 +364,20 @@ describe('Statistics sheet', () => {
   test('a FreeSurfer subject offers its archive, and shows no caution', async () => {
     render(Fixture, props(subject));
     await open();
+    expect(headings()[0]).toBe('Source');
+    expect(dialog().querySelector('.statistics-facts')!.textContent).toContain('FreeSurfer 8.2.0');
+    expect(dialog().querySelector('.statistics-intro a')?.textContent).toContain(
+      'Method and limits',
+    );
     // A folder's figures are measured from its files.
     expect(dialog().querySelector('.statistics-lead')!.textContent).toBe(
-      'Measured in this browser from your subject folder’s FreeSurfer files. Not for diagnosis.',
+      'Measured in this browser from the subject folder. Not for diagnosis.',
     );
     expect(
       [...dialog().querySelectorAll('.statistics-actions button')].map((b) => b.textContent.trim()),
     ).toEqual(['Download CSV', 'Download labels and surfaces (ZIP)']);
     expect(dialog().querySelector('.statistics-actions + .statistics-note')!.textContent).toBe(
-      'A FreeSurfer subject folder: the scan and the labels as volumes, the surfaces, sphere.reg once registered, the thickness and the atlases as FreeSurfer files. Planum opens it again from Open your scan.',
+      'The ZIP includes the MRI, labels, surfaces, thickness and available atlases. Review the MRI and file names for identifying information before sharing.',
     );
     // Its volumes are FreeSurfer's own computation on its own files, with the intracranial volume.
     expect(dialog().textContent).toContain(
@@ -354,9 +385,7 @@ describe('Statistics sheet', () => {
     );
     expect(dialog().textContent).toContain('EstimatedTotalIntraCranialVol');
     expect(dialog().querySelector('.statistics-warning')).toBeNull();
-    expect(dialog().textContent).toContain(
-      'FreeSurfer’s white and pial surfaces, read from the subject folder',
-    );
+    expect(dialog().textContent).toContain('White and pial surfaces from the subject folder');
     expect(headings()).not.toContain('Registration');
     // Last, its quality measures: each over FreeSurfer's file or tool, the SNR apart, and the file it lacks.
     expect(headings().at(-1)).toBe('Quality measures');

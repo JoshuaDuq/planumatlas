@@ -159,12 +159,15 @@ async function readVolume(buffer: ArrayBuffer): Promise<NiftiImage> {
 /** The file's codes on the grid; a value CerebNet does not write is refused (`subregionLabels`). */
 function fileCodes(values: Float32Array, known: ReadonlySet<number>): Uint16Array {
   const codes = new Uint16Array(values.length);
+  let labelled = false;
   for (let i = 0; i < values.length; i++) {
     const value = values[i]!;
-    if (!value) continue;
+    if (value === 0) continue;
     if (!known.has(value)) throw new ScanError('subregionLabels', { file: CEREBNET_FILE });
+    labelled = true;
     codes[i] = value;
   }
+  if (!labelled) throw new ScanError('subjectData', { file: CEREBNET_FILE });
   return codes;
 }
 
@@ -180,6 +183,7 @@ export async function subregionLevel(
 ): Promise<SubregionLevel | null> {
   if (!buffer) return null;
   const volume = await readVolume(buffer);
+  if (volume.volumes.length !== 1) throw new ScanError('subregionFile', { file: CEREBNET_FILE });
   if (!sameGrid(volume, grid)) throw new ScanError('subregionGrid', { file: CEREBNET_FILE });
   return lobuleLevel(fileCodes(volume.volumes[0]!, new Set(BY_CODE.keys())), origin);
 }

@@ -68,6 +68,21 @@ test('the sform places a map when its code is set, over a different qform', asyn
   await assertReadsAsNibabel('float32-sform.nii');
 });
 
+test('a grid in metres or microns cannot be read as millimetres', async () => {
+  for (const spatial of [1, 3, 7]) {
+    const file = fixture('float32-sform.nii', (view) => view.setUint8(123, spatial | 8));
+    await assert.rejects(readNifti(file), { code: 'spatialUnits' });
+    await assert.rejects(readNifti(Uint8Array.from(gzipSync(new Uint8Array(file))).buffer), {
+      code: 'spatialUnits',
+    });
+  }
+  // NiBabel leaves the units unspecified by default. The time bits do not set a spatial unit.
+  for (const spatial of [0, 2]) {
+    const file = fixture('int16-be-qform.nii', (view) => view.setUint8(123, spatial | 16));
+    await assertReadsAsNibabel('int16-be-qform.nii', file);
+  }
+});
+
 test('a qform with a higher code than the sform still loses to it, as in nibabel', async () => {
   await assertReadsAsNibabel('int8-qform-over-sform.nii');
 });

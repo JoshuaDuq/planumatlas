@@ -1,12 +1,18 @@
 // Several FreeSurfer subjects measured into one table: the subjects the files a reader gives hold, the
 // queue that measures each as the subject folder's route does, one at a time, and the table.
-import type { Region } from '../../types/index.ts';
+import type { Manifest } from '../../types/index.ts';
 import type { ScanListener } from './open.ts';
 import { scanShare, SUBJECT_STAGES } from './progress.ts';
 import type { ScanProgress, ScanStage } from './scan.ts';
 import { ScanError } from './scan-error.ts';
-import { STATISTICS_FILE, statisticsCsv, type ScanStatistics } from './statistics.ts';
-import { pathOf, subjectFolders, type Subject } from './subject.ts';
+import {
+  csvField,
+  reconstructionSoftware,
+  STATISTICS_FILE,
+  statisticsCsv,
+  type ScanStatistics,
+} from './statistics.ts';
+import { pathOf, subjectFolders, subjectRoot, type Subject } from './subject.ts';
 
 /** One subject of a batch: the name its rows carry, and its folder. */
 export interface BatchScan {
@@ -16,8 +22,6 @@ export interface BatchScan {
 
 // The volumes files hold: NIfTI and FreeSurfer's MGH.
 const VOLUME = /\.(nii(\.gz)?|mgz|mgh(\.gz)?)$/i;
-// A FreeSurfer or FastSurfer folder, by the conformed volume both write first or by its surfaces.
-const FOLDER_MARK = /(^|\/)(mri\/orig\.mgz|surf\/lh\.white)$/;
 
 /** The subjects, in the order of their folders' paths, each named by its own name or, where another shares it, its path. */
 function apart(subjects: readonly Subject[]): BatchScan[] {
@@ -41,25 +45,19 @@ function folderOf({ files }: Subject): string {
 /**
  * The scans among `files`: the FreeSurfer subjects of a SUBJECTS_DIR (subject.ts), or the one subject;
  * none where the files hold no subject, as DICOM files or one volume do. A T1's figures are estimates,
- * and are measured into no table: a volume outside the folders of two or more subjects, or two or
- * more volumes without a subject, are refused (`batchVolumes`). The volumes of a subject's folder
- * without surfaces, as FastSurfer's --seg_only writes it, are no scans; files that hold nothing else
- * are refused (`subjectFile`).
+ * and are measured into no table. Refuse volumes mixed with subjects, or two or more volumes.
+ * A subject without surfaces is reported as failed alongside the others, or refused on its own.
  */
 export function batchScans(files: readonly File[]): BatchScan[] {
   const subjects = subjectFolders(files);
   const paths = files.map(pathOf);
   // The folders of FreeSurfer and FastSurfer, each by its path with its slash.
-  const folders = paths.flatMap((path) => {
-    const mark = FOLDER_MARK.exec(path);
-    return mark ? [path.slice(0, mark.index + mark[1]!.length)] : [];
-  });
+  const folders = paths.map(subjectRoot).filter((root) => root !== null);
   const volumes = paths.filter(
     (path) => VOLUME.test(path) && !folders.some((folder) => path.startsWith(folder)),
   );
-  if (subjects.length > 1 ? volumes.length > 0 : !subjects.length && volumes.length > 1)
-    throw new ScanError('batchVolumes');
-  if (!subjects.length && folders.length && !volumes.length)
+  if (volumes.length > (subjects.length ? 0 : 1)) throw new ScanError('batchVolumes');
+  if (subjects.length === 1 && !subjects[0]!.archive && !subjects[0]!.files.has('surf/lh.white'))
     throw new ScanError('subjectFile', { file: 'surf/lh.white' });
   return apart(subjects);
 }
@@ -75,7 +73,7 @@ export type BatchEntry = BatchScan &
   (
     | { status: 'waiting' | 'cancelled' }
     | { status: 'working'; progress: ScanProgress; stages: readonly ScanStage[]; share: number }
-    | { status: 'measured'; cortex: ScanStatistics['cortex']; csv: string }
+    | ({ status: 'measured' } & ReturnType<typeof measuredScan>)
     | { status: 'failed'; error: unknown }
   );
 
@@ -104,8 +102,13 @@ export function measuredScan(files: ReadonlyMap<string, ArrayBuffer>) {
     return JSON.parse(new TextDecoder().decode(bytes)) as T;
   };
   const statistics = json<ScanStatistics>(STATISTICS_FILE);
-  const { regions } = json<{ regions: Region[] }>('manifest.json');
-  return { cortex: statistics.cortex, csv: statisticsCsv(regions, statistics) };
+  const { regions, scan_statistics } = json<Manifest>('manifest.json');
+  return {
+    cortex: statistics.cortex,
+    software: reconstructionSoftware(statistics.input),
+    review: scan_statistics?.review ?? false,
+    csv: statisticsCsv(regions, statistics),
+  };
 }
 
 /**
@@ -197,13 +200,11 @@ export async function runBatch(
   tell(false);
 }
 
-const field = (value: string) =>
-  /[",\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
-
 /**
  * The batch's table: under the header its scans' sheets share, each measured scan's `cortex` row
  * (statistics.ts `cortex`) and its sheet's rows, and a `failed` row for each scan that failed, with
- * the reason `reason` gives. Those words go in `source_name`, so that `value` holds numbers alone.
+ * the reason `reason` gives, or a `cancelled` row for a subject stopped or never reached.
+ * Those words go in `source_name`, so that `value` holds numbers alone.
  * Null until a scan is measured: the header is a sheet's.
  */
 export function batchCsv(
@@ -217,7 +218,7 @@ export function batchCsv(
   const row = (scan: string, measure: string, words: string) =>
     columns
       .map((column) =>
-        field(
+        csvField(
           column === 'scan'
             ? scan
             : column === 'measure'
@@ -236,6 +237,7 @@ export function batchCsv(
       lines.push(row(scan.name, 'cortex', scan.cortex), ...rows);
     }
     if (scan.status === 'failed') lines.push(row(scan.name, 'failed', reason(scan.error)));
+    if (scan.status === 'cancelled') lines.push(row(scan.name, 'cancelled', ''));
   }
   return lines.join('\n') + '\n';
 }

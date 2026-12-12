@@ -2113,6 +2113,7 @@
     "[183] → \"Ce fichier contient la valeur 183, hors de la plage des float32.\"",
     "[12345] → \"Ce fichier contient la valeur 12345, hors de la plage des float32.\""
    ],
+   "spatialUnits": "Les unités spatiales de cette grille ne sont pas prises en charge. Convertissez la géométrie de l’image en millimètres.",
    "orientation": "Ce fichier n’indique aucune orientation (codes sform et qform à 0)<NNBSP>: il ne peut pas être placé.",
    "affineFinite": "La matrice affine de ce fichier contient une valeur non finie.",
    "singular": "La matrice affine de ce fichier est singulière<NNBSP>: ses axes de voxels n’engendrent pas l’espace 3D.",
@@ -3503,8 +3504,8 @@
  "statistics": {
   "title": "Statistiques",
   "lead": [
-   "[true] → \"Mesurées dans ce navigateur à partir des fichiers FreeSurfer de votre dossier de sujet. Pas pour le diagnostic.\"",
-   "[false] → \"Estimations tirées de votre IRM T1, faites dans ce navigateur. Sur trois têtes de test, les volumes des structures étaient inférieurs de 6 à 9<NNBSP>% en médiane à ceux de FreeSurfer, et les aires piales de 3 à 5<NNBSP>%. Pas pour le diagnostic.\""
+   "[true] → \"Mesures calculées dans ce navigateur à partir du dossier du sujet. Pas pour le diagnostic.\"",
+   "[false] → \"Estimations tirées de votre IRM T1, faites dans ce navigateur. Pas pour le diagnostic.\""
   ],
   "measurements": "Mesures",
   "volumes": "Volumes cérébraux",
@@ -3525,8 +3526,8 @@
   ],
   "volumesNote": [
    "[\"subject\"] → \"Comme dans le fichier aseg.stats de FreeSurfer 8.2, calculés à partir des étiquettes et des surfaces du dossier.\"",
-   "[\"fitted\"] → \"Comme dans le fichier aseg.stats de FreeSurfer 8.2, calculés sur les étiquettes de MindSnap et les surfaces de TopoFit. Seules les mesures à moins de 5<NNBSP>% de celles de FreeSurfer sur trois têtes de test sont affichées.\"",
-   "[\"labels\"] → \"Comme dans le fichier aseg.stats de FreeSurfer 8.2, calculés sur les étiquettes de MindSnap. Seules les mesures à moins de 5<NNBSP>% de celles de FreeSurfer sur trois têtes de test sont affichées.\""
+   "[\"fitted\"] → \"Comme dans le fichier aseg.stats de FreeSurfer 8.2, calculés sur les étiquettes de MindSnap et les surfaces de TopoFit. Seules certaines de ses mesures sont données pour une IRM T1.\"",
+   "[\"labels\"] → \"Comme dans le fichier aseg.stats de FreeSurfer 8.2, calculés sur les étiquettes de MindSnap. Seules certaines de ses mesures sont données pour une IRM T1.\""
   ],
   "structures": "Structures sous-corticales",
   "structure": "Structure",
@@ -3557,14 +3558,14 @@
    "[\"\"] → \"La substance blanche est  fois aussi claire que le cortex dans ce fichier, moins que sur une IRM pondérée en T1. La méthode a été conçue pour des IRM pondérées en T1. Ne vous fiez ni aux étiquettes ni aux mesures.\""
   ],
   "coarseVoxels": [
-   "[\"Alpha\"] → \"Des voxels de plus de Alpha sont plus grossiers que les IRM sur lesquelles cette méthode a été vérifiée, si bien que ses volumes et ses aires sont moins sûrs.\"",
-   "[\"\"] → \"Des voxels de plus de  sont plus grossiers que les IRM sur lesquelles cette méthode a été vérifiée, si bien que ses volumes et ses aires sont moins sûrs.\""
+   "[\"Alpha\"] → \"Des voxels de plus de Alpha sont grossiers pour cette méthode, si bien que ses volumes et ses aires sont moins sûrs.\"",
+   "[\"\"] → \"Des voxels de plus de  sont grossiers pour cette méthode, si bien que ses volumes et ses aires sont moins sûrs.\""
   ],
   "olderFolder": [
    "[null] → \"Ce dossier ne nomme pas la version de FreeSurfer qui l’a produit. Planum le mesure comme FreeSurfer 8.2, si bien que les fichiers stats du dossier peuvent différer. La substance grise corticale et totale et les colonnes de courbure sont omises<NNBSP>: FreeSurfer 8.2 les mesure autrement que FreeSurfer 5.2, la seule version antérieure testée.\"",
    "[\"3.5\"] → \"FreeSurfer 3.5 a produit ce dossier. Planum le mesure comme FreeSurfer 8.2, si bien que les fichiers stats du dossier peuvent différer. La substance grise corticale et totale et les colonnes de courbure sont omises<NNBSP>: FreeSurfer 8.2 les mesure autrement que FreeSurfer 5.2, la seule version antérieure testée.\""
   ],
-  "labelsAtEdge": "Les étiquettes de MindSnap atteignent le bord du champ de vue de l’IRM, si bien que la tête y est coupée. Les volumes et les aires n’en comptent que la part intérieure.",
+  "labelsAtEdge": "Les étiquettes de MindSnap atteignent le bord de l’image. Vérifiez que l’anatomie est complète avant d’utiliser les volumes ou les aires.",
   "backgroundHidden": "Les valeurs de l’IRM sont décalées de 0 et certains de ses voxels n’en ont aucune, si bien que son fond peut être masqué. Planum l’a mise à l’échelle depuis ses voxels les plus sombres, qui peuvent être du tissu<NNBSP>: les intensités affichées et les surfaces peuvent en être faussées.",
   "regions": [
    "[\"Alpha\",1] → \"Régions Alpha (1)\"",
@@ -3598,16 +3599,22 @@
    "[\"\"] → \"Télécharger les étiquettes (ZIP)\""
   ],
   "filesDownloaded": "Fichiers téléchargés dans une archive ZIP",
+  "preparingFiles": "Préparation du ZIP…",
+  "filesFailed": "Impossible de créer le ZIP. Réessayez ou ouvrez de nouveau l’IRM.",
   "filesNote": [
-   "[\"Alpha\"] → \"Un dossier de sujet FreeSurfer<NNBSP>: l’IRM et les étiquettes en volumes, les surfaces, sphere.reg une fois le recalage fait, l’épaisseur et les atlas en fichiers FreeSurfer. Planum le rouvre depuis «<NBSP>Ouvrir votre IRM<NBSP>».\"",
-   "[\"\"] → \"L’IRM et les étiquettes en volumes, sur la grille conformée de FreeSurfer. Planum rouvre l’archive depuis «<NBSP>Ouvrir votre IRM<NBSP>».\""
+   "[\"Alpha\"] → \"Le ZIP contient l’IRM, les étiquettes, les surfaces, l’épaisseur et les atlas disponibles. Vérifiez que l’IRM et les noms de fichiers ne permettent pas d’identifier la personne avant tout partage.\"",
+   "[\"\"] → \"Le ZIP contient l’IRM et les étiquettes sur la grille conformée de FreeSurfer. Vérifiez que l’IRM et les noms de fichiers ne permettent pas d’identifier la personne avant tout partage.\""
   ],
   "readBack": [
    "[\"Alpha\"] → \"Fichiers relus depuis l’archive Alpha, enregistrée par Planum. Les durées sont celles du traitement qui l’a produite, sauf la construction de la vue 3D.\"",
    "[\"\"] → \"Fichiers relus depuis l’archive , enregistrée par Planum. Les durées sont celles du traitement qui l’a produite, sauf la construction de la vue 3D.\""
   ],
-  "fit": "Ajustement",
+  "source": "Source",
+  "processing": "Traitement",
   "file": "Fichier",
+  "software": "Reconstruction",
+  "desikanMapped": "FastSurfer a converti les étiquettes DKT en annotations Desikan-Killiany. Vérifiez leur origine avant de regrouper ces régions avec les annotations natives de FreeSurfer.",
+  "noCortexLabels": "Il manque au moins un fichier cortex.label. Les moyennes par hémisphère utilisent les sommets d’épaisseur positive. Elles peuvent différer de MeanThickness dans aparc.stats.",
   "input": "Entrée",
   "inputValue": [
    "[\"Alpha\",\"\"] → \"Alpha voxels de \"",
@@ -3619,7 +3626,7 @@
    "no-webgpu": "Maillé à partir des étiquettes<NNBSP>; ce navigateur n’a pas WebGPU",
    "no-licence": "Maillé à partir des étiquettes<NNBSP>; aucune licence FreeSurfer n’était chargée",
    "fit-failed": "Maillé à partir des étiquettes<NNBSP>; l’ajustement des surfaces n’a pas pu s’exécuter sur cet appareil",
-   "subject": "Surfaces blanche et piale de FreeSurfer, lues dans le dossier du sujet"
+   "subject": "Surfaces blanche et piale du dossier du sujet"
   },
   "time": "Durée",
   "stages": {
@@ -3632,16 +3639,7 @@
   "registration": "Recalage",
   "distanceError": "Erreur de distance de la sphère",
   "folds": "Replis restants",
-  "testScans": [
-   "[\"Alpha\"] → \"IRM de test<NNBSP>: Alpha\"",
-   "[\"\"] → \"IRM de test<NNBSP>: \""
-  ],
-  "agreement": "Concordance attendue",
-  "agreementLead": "Dice médian des régions de chaque atlas face à FreeSurfer 8.2 sur deux IRM de test, pas sur la vôtre<NNBSP>: AOMIC-PIOP1 sub-0022 et bert, l’exemple de FreeSurfer. La longueur d’arête du maillage de recalage a été choisie sur elles. FastSurfer sur les mêmes IRM montre jusqu’où s’approche une seconde chaîne de type FreeSurfer.",
-  "atlas": "Atlas",
-  "testScansColumn": "IRM de test",
-  "fastsurfer": "FastSurfer",
-  "outsideTested": "Le recalage du cortex sort de l’intervalle des IRM de test. La concordance sur votre IRM peut être plus faible.",
+  "outsideTested": "Le recalage du cortex a laissé plus d’erreur de distance ou de plis que prévu. Les atlas peuvent moins bien correspondre à votre IRM.",
   "quality": "Mesures de qualité",
   "qualityNames": {
    "contrast": "Contraste gris–blanc",
@@ -3672,7 +3670,7 @@
   "qualityAbsent": {
    "meshed": "le cortex a été maillé à partir des étiquettes, si bien qu’il n’y a pas de surfaces blanche et piale où mesurer.",
    "template": "TopoFit déforme un gabarit dont la topologie est fixe, si bien que ses surfaces n’ont pas de défauts à corriger.",
-   "scan": "non indiqués pour une IRM traitée dans ce navigateur. Sur deux des trois têtes de test, ils s’écartaient de ceux de FreeSurfer de plus de 20<NNBSP>%."
+   "scan": "non indiqués pour une IRM traitée dans ce navigateur."
   },
   "qualityMissing": [
    "[\"Alpha\"] → \"le dossier n’a pas de fichier Alpha.\"",
@@ -3735,6 +3733,7 @@
   "cancel": "Annuler le traitement",
   "cancelled": "Traitement annulé.",
   "statistics": "Statistiques…",
+  "review": "Consultez les avertissements dans Statistiques avant d’utiliser ces mesures.",
   "statisticsFailed": [
    "[\"Alpha\"] → \"Les statistiques n’ont pas pu être ouvertes. Alpha\"",
    "[\"\"] → \"Les statistiques n’ont pas pu être ouvertes. \""
@@ -3778,6 +3777,7 @@
    "download": "Un modèle n’a pas pu être téléchargé. Vérifiez la connexion, puis rouvrez l’IRM.",
    "input": "Brainchop n’a pas pu segmenter ce fichier. Il prend une IRM 3D pondérée en T1 d’une tête.",
    "series": "Ce fichier contient une série de volumes. Ouvrez une seule IRM 3D pondérée en T1.",
+   "mapIntent": "L’en-tête NIfTI indique une carte statistique ou une carte d’étiquettes. Choisissez une IRM 3D pondérée en T1.",
    "placement": "Le qform et le sform de ce fichier placent l’IRM à deux positions. Enregistrez-le avec un seul et rouvrez-le.",
    "segmentation": "La segmentation s’est arrêtée en cours de route. Réessayez, ou dans un autre navigateur.",
    "mgh": "Ce fichier n’est pas un volume MGH de FreeSurfer.",
@@ -3792,8 +3792,17 @@
     "[\"Alpha\"] → \"Ce sujet FreeSurfer n’a pas de Alpha. recon-all l’écrit avant de se terminer.\"",
     "[\"\"] → \"Ce sujet FreeSurfer n’a pas de . recon-all l’écrit avant de se terminer.\""
    ],
+   "subjectData": [
+    "[\"Alpha\"] → \"Les valeurs du fichier Alpha sont invalides. Vérifiez ce fichier avant de mesurer ce sujet.\"",
+    "[\"\"] → \"Les valeurs du fichier  sont invalides. Vérifiez ce fichier avant de mesurer ce sujet.\""
+   ],
+   "subjectAnnotations": "Un seul hémisphère utilise l’annotation issue des étiquettes DKT de FastSurfer. Vérifiez lh.aparc.annot et rh.aparc.annot et sélectionnez une paire cohérente.",
+   "subjectDuplicate": [
+    "[\"Alpha\"] → \"Plusieurs fichiers ont le même chemin (Alpha). Choisissez un sujet à la fois ou donnez des noms distincts aux dossiers.\"",
+    "[\"\"] → \"Plusieurs fichiers ont le même chemin (). Choisissez un sujet à la fois ou donnez des noms distincts aux dossiers.\""
+   ],
    "subjectGrid": "Les volumes de ce sujet ne sont pas sur la grille conformée de FreeSurfer, 256³ voxels de 1 mm. Un sujet traité avec -hires n’est pas lu.",
-   "subject": "Les surfaces, l’épaisseur et les annotations de ce sujet ne décrivent pas les mêmes sommets.",
+   "subject": "Vérifiez que les fichiers de surfaces, d’épaisseur et d’annotations du sujet ont des valeurs valides et les mêmes sommets.",
    "subregionFile": [
     "[\"Alpha\"] → \"Le fichier Alpha de ce sujet ne peut pas être lu comme un volume NIfTI.\"",
     "[\"\"] → \"Le fichier  de ce sujet ne peut pas être lu comme un volume NIfTI.\""
@@ -3809,8 +3818,12 @@
    "zip": "Cette archive ZIP ne peut pas être lue. Elle est peut-être endommagée, chiffrée, découpée, de 4 Go ou plus, ou compressée par une autre méthode que deflate.",
    "archiveOld": "Cette archive a été enregistrée par une version antérieure de Planum, et il lui manque ce qu’il faut pour la rouvrir. Ouvrez de nouveau l’IRM, puis téléchargez une nouvelle archive depuis Statistiques.",
    "archiveFile": [
-    "[\"Alpha\"] → \"Cette archive n’a pas de Alpha. Planum l’écrit dans toute archive qu’il rouvre.\"",
-    "[\"\"] → \"Cette archive n’a pas de . Planum l’écrit dans toute archive qu’il rouvre.\""
+    "[\"Alpha\"] → \"Le fichier Alpha manque dans cette archive. Ouvrez le ZIP complet ou exportez de nouveau l’IRM.\"",
+    "[\"\"] → \"Le fichier  manque dans cette archive. Ouvrez le ZIP complet ou exportez de nouveau l’IRM.\""
+   ],
+   "archiveChanged": [
+    "[\"Alpha\"] → \"Le fichier Alpha diffère de celui de l’export. Ouvrez le ZIP d’origine ou exportez de nouveau l’IRM.\"",
+    "[\"\"] → \"Le fichier  diffère de celui de l’export. Ouvrez le ZIP d’origine ou exportez de nouveau l’IRM.\""
    ],
    "archiveAlone": "Une archive s’ouvre seule. Choisissez son fichier ZIP ou son dossier sans autre IRM, sujet ni archive.",
    "worker": "Le navigateur a arrêté le processus qui traitait l’IRM. Rouvrez l’IRM, ou dans un autre navigateur.",
@@ -3837,12 +3850,12 @@
    "working": "Traitement de votre IRM",
    "measuring": "Mesure de vos IRM",
    "measured": "Mesures de vos IRM",
-   "lead": "Planum segmente une IRM pondérée en T1 dans ce navigateur et l’ouvre comme sujet.",
-   "drop": "Déposez un fichier ou un dossier ici, ou",
+   "drop": "Déposez un fichier ou un dossier ici",
    "dropping": "Déposez le fichier ou le dossier pour l’ouvrir",
    "choose": "Choisir un fichier…",
    "chooseFolder": "Choisir un dossier…",
-   "accepts": "Un volume 3D pondéré en T1<NNBSP>: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) ou une série DICOM<NNBSP>; ou un dossier de sujet FreeSurfer, ou une archive enregistrée par Planum (.zip). Les sujets d’un SUBJECTS_DIR sont mesurés en un seul tableau.",
+   "accepts": "IRM T1 3D au format NIfTI (.nii, .nii.gz) ou MGH (.mgz, .mgh), fichiers DICOM ou archive Planum (.zip).",
+   "folders": "Série DICOM, sujet FreeSurfer ou FastSurfer, ou plusieurs sujets dans un SUBJECTS_DIR.",
    "dicom": {
     "files": [
      "[\"Alpha\"] → \"Alpha fichiers\"",
@@ -3853,6 +3866,7 @@
      "[\"\"] → \"Lecture de  fichier…\""
     ],
     "choose": "Choisissez la série pondérée en T1",
+    "check": "Vérifiez que la série couvre toute la tête. Planum ne peut pas confirmer la pondération en T1.",
     "meta": [
      "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha fichiers,  × Alpha\"",
      "[\"\",\"Alpha\",\"\"] → \" fichier, Alpha × \""
@@ -3865,22 +3879,22 @@
     ],
     "stop": "Annuler"
    },
-   "privacy": "Reste sur cet appareil.",
-   "privacyBody": "L’IRM est lue et traitée dans ce navigateur. Elle n’est pas envoyée, et les liens ne la portent pas. Elle disparaît au rechargement de la page, sauf si vous la conservez dans ce navigateur une fois ouverte.",
-   "result": "Ce qui s’ouvre",
+   "privacy": "Traitement local.",
+   "privacyBody": "Aucun envoi de fichiers. Les liens ne contiennent pas l’IRM. Seules les IRM conservées restent disponibles après rechargement.",
+   "result": "Traitement d’une IRM T1",
    "labels": {
     "name": "Segmentation",
     "body": [
-     "[\"Alpha\",\"\"] → \"Alpha régions corticales (Desikan-Killiany) et  structures sous-corticales, étiquetées par Brainchop MindSnap, avec le volume de chaque structure.\"",
-     "[\"\",\"Alpha\"] → \" régions corticales (Desikan-Killiany) et Alpha structures sous-corticales, étiquetées par Brainchop MindSnap, avec le volume de chaque structure.\""
+     "[\"Alpha\",\"\"] → \"MindSnap de Brainchop estime le volume de  structures sous-corticales et délimite Alpha régions corticales de Desikan-Killiany.\"",
+     "[\"\",\"Alpha\"] → \"MindSnap de Brainchop estime le volume de Alpha structures sous-corticales et délimite  régions corticales de Desikan-Killiany.\""
     ]
    },
    "surfaces": {
-    "name": "Surfaces corticales et quatre autres atlas",
-    "body": "TopoFit ajuste les surfaces blanche et piale, et leurs aires sont mesurées. Le cortex est recalé sur fsaverage et porte Destrieux, HCP-MMP, Julich-Brain et Schaefer."
+    "name": "Surfaces corticales et recalage",
+    "body": "TopoFit ajuste les surfaces blanche et piale. Le recalage sur fsaverage ajoute les atlas Destrieux, HCP-MMP, Julich-Brain et Schaefer."
    },
    "opens": {
-    "always": "Toujours",
+    "included": "Incluse",
     "ready": "Prêt",
     "checking": "Vérification…",
     "licence": "Demande une licence FreeSurfer",
@@ -3894,7 +3908,7 @@
    },
    "licence": {
     "title": "Licence FreeSurfer",
-    "none": "TopoFit et les outils de recalage sont ceux de FreeSurfer et s’exécutent sous votre propre licence FreeSurfer. Sans licence, le cortex est maillé à partir des étiquettes et ne porte que Desikan-Killiany.",
+    "none": "Sans licence, le cortex affiche uniquement les étiquettes de Desikan-Killiany.",
     "register": "Obtenir une licence gratuite",
     "choose": "Choisir license.txt…",
     "checking": "FreeSurfer vérifie la licence…",
@@ -3903,12 +3917,12 @@
     "loaded": "Chargée. Elle est conservée dans ce navigateur, et les outils de FreeSurfer la lisent sur cet appareil.",
     "remove": "Retirer la licence"
    },
-   "time": "Durée",
-   "timeBody": "Quelques minutes sur un portable récent, surtout pour recaler le cortex. La première IRM télécharge aussi les modèles et les outils.",
-   "subject": "Sujet FreeSurfer",
-   "subjectBody": "Un dossier recon-all terminé s’ouvre en quelques secondes avec ses propres surfaces, étiquettes et épaisseur, et les cinq atlas. Il ne demande ni licence ici ni WebGPU.",
-   "limits": "Limites",
-   "limitsBody": "Les valeurs d’une IRM T1 sont des estimations<NNBSP>; celles d’un dossier de sujet sont mesurées à partir de ses fichiers FreeSurfer. Une méthode de recherche, pas pour le diagnostic.",
+   "timeBody": "Le premier traitement télécharge les modèles et les outils. Le recalage prend quelques minutes sur un ordinateur récent.",
+   "t1": "IRM T1",
+   "t1Body": "Estimations uniquement, sans export CSV. Vérifiez la pondération en T1 et la couverture de toute la tête.",
+   "subject": "Dossier de sujet",
+   "subjectBody": "Mesures calculées à partir des fichiers de reconstruction. Export CSV pour un ou plusieurs sujets. Aucune licence ni WebGPU requis.",
+   "limitsBody": "Pour la recherche uniquement. Pas pour le diagnostic.",
    "file": [
     "[\"Alpha\",\"\"] → \"Alpha · \"",
     "[\"\",\"Alpha\"] → \" · Alpha\""
@@ -3966,6 +3980,18 @@
    "[\"Alpha\"] → \"Votre sujet FreeSurfer, lu dans ce navigateur<NNBSP>: les surfaces et les étiquettes sont dessinées telles que le dossier les contient. Pas pour le diagnostic. Il porte Alpha, avec les structures sous-corticales de FreeSurfer<NNBSP>; les faisceaux sont ceux d’un autre sujet.\"",
    "[\"\"] → \"Votre sujet FreeSurfer, lu dans ce navigateur<NNBSP>: les surfaces et les étiquettes sont dessinées telles que le dossier les contient. Pas pour le diagnostic. Il porte , avec les structures sous-corticales de FreeSurfer<NNBSP>; les faisceaux sont ceux d’un autre sujet.\""
   ],
+  "about": {
+   "scan": {
+    "shows": "Votre IRM T1, étiquetée par MindSnap de Brainchop<NNBSP>: 68 régions corticales de Desikan-Killiany et 32 structures sous-corticales sur la grille conforme de 1<NNBSP>mm de FreeSurfer. Si le navigateur a WebGPU et que votre licence FreeSurfer est chargée, TopoFit ajuste les surfaces blanche et piale. Leur recalage sur fsaverage reporte Destrieux, HCP-MMP, Julich-Brain et Schaefer sur l’IRM.",
+    "source": "Le fichier que vous avez ouvert. Chaque étape s’exécute dans ce navigateur<NNBSP>: le fichier n’est ni téléversé ni porté par un lien.",
+    "caution": "Les étiquettes et les surfaces sont des estimations de modèle, et non la reconstruction de FreeSurfer elle-même, et l’exactitude clinique n’a pas été validée. Pas pour le diagnostic."
+   },
+   "subject": {
+    "shows": "Votre dossier de sujet FreeSurfer, dessiné avec les surfaces, les étiquettes et l’épaisseur qu’il contient. Les atlas dont il n’a pas d’annotation sont lus sur fsaverage par son sphere.reg.",
+    "source": "Votre propre traitement FreeSurfer ou FastSurfer, lu dans ce navigateur. Aucun modèle de segmentation, ni TopoFit, ni outil FreeSurfer ne s’exécute dessus.",
+    "caution": "Un seul individu<NNBSP>: ses plis, ses tailles et ses asymétries ne sont pas des normes. Les frontières des atlas de groupe sont des estimations projetées, et non des frontières mesurées dans ce cerveau. Pas pour le diagnostic."
+   }
+  },
   "deficitsElsewhere": [
    "[0] → \"0 autre profil cartographie des structures que la segmentation de votre IRM n’étiquette pas, et n’est que sur CDMD sub_013.\"",
    "[1] → \"1 autre profil cartographie des structures que la segmentation de votre IRM n’étiquette pas, et n’est que sur CDMD sub_013.\"",
@@ -4053,7 +4079,8 @@
   }
  },
  "scanBatch": {
-  "lead": "Chaque dossier de sujet est mesuré comme lorsqu’il est ouvert seul, l’un après l’autre. Seules ses mesures sont conservées.",
+  "lead": "Planum traite un dossier de sujet à la fois et conserve uniquement les mesures.",
+  "report": "Le fichier CSV contient les mesures et une ligne indiquant le statut de chaque sujet.",
   "progress": "IRM mesurées",
   "ended": [
    "[0,1] → \"0 sur 1 IRM\"",
@@ -4064,10 +4091,12 @@
   ],
   "scans": "IRM",
   "waiting": "En attente",
+  "measured": "Mesurée",
+  "review": "Voir les avertissements dans Statistiques",
   "failed": "Non mesurée",
   "cancelled": "Annulée",
   "open": "Ouvrir",
-  "openNote": "Ouvrir traite de nouveau une IRM et l’ouvre comme sujet.",
+  "openNote": "L’ouverture d’une IRM relance son traitement.",
   "continues": "Vous pouvez fermer cette fenêtre. Les IRM sont mesurées pendant ce temps.",
   "begun": [
    "[0,1,\"Alpha\"] → \"IRM 0 sur 1<NNBSP>: Alpha\"",

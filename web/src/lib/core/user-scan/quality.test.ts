@@ -423,6 +423,13 @@ describe('scanQuality', () => {
 });
 
 describe('?h.w-g.pct.mgh', () => {
+  it('rejects non-finite contrast and invalid vertex counts before measuring', () => {
+    const bytes = new Uint8Array(writeVertexMgh(Float32Array.of(1, NaN)));
+    expect(() => readVertexMgh(bytes)).toThrow('non-finite');
+    new DataView(bytes.buffer).setInt32(4, -1);
+    expect(() => readVertexMgh(bytes)).toThrow('MGH');
+  });
+
   it('holds a float per vertex, read back to the bit, under FreeSurfer’s path', () => {
     const left = Float32Array.of(21.5, -0.1, 0, Math.fround(1 / 3));
     const files = contrastFiles({ left, right: Float32Array.of(7) });

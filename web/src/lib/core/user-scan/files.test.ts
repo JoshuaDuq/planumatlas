@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Box3, Mesh, Vector3 } from 'three';
 import { BrainAtlas } from '../../engine/model/brain-atlas.ts';
@@ -21,6 +22,7 @@ import { annotationName } from './annotation.ts';
 import { stubOcclusionWorkers } from './occlusion-test-support.ts';
 import { annotationNames } from './annotation-test-support.ts';
 import { EXPORT_LABELS, EXPORT_T1, scanExport } from './export.ts';
+import { readScan } from './scan.ts';
 import { mghToNifti } from './mgh.ts';
 import {
   PROVENANCE_FILE,
@@ -395,7 +397,10 @@ describe('the export of a scan without fitted surfaces', () => {
     expect(readme).toContain('Planum opens it again from Open your scan');
     expect(readme).not.toContain('surf/');
     const { codes, t1 } = syntheticScan();
-    const labels = await readNifti(labelsFile.buffer.slice(labelsFile.byteOffset) as ArrayBuffer);
+    const labelBytes = labelsFile.slice().buffer;
+    const labels = await readNifti(labelBytes);
+    expect(labels.intent).toBe(1002);
+    await expect(readScan(labelBytes)).rejects.toMatchObject({ code: 'mapIntent' });
     expect(labels.shape).toEqual(GRID);
     expect(labels.voxelToWorld).toEqual(GRID_TO_SCANNER);
     const values = labels.volumes[0]!;
@@ -425,7 +430,14 @@ describe('the export of a scan without fitted surfaces', () => {
     // The provenance the anatomy was built with, stamped with the export.
     const provenance = JSON.parse(new TextDecoder().decode(provenanceFile)) as ScanProvenance;
     const { exported, ...built } = provenance;
-    expect(exported).toEqual({ date: '2026-12-08', planum: version });
+    expect(exported).toEqual({
+      date: '2026-12-08',
+      planum: version,
+      sha256: {
+        [EXPORT_T1]: createHash('sha256').update(origFile).digest('hex'),
+        [EXPORT_LABELS]: createHash('sha256').update(labelsFile).digest('hex'),
+      },
+    });
     expect(built).toEqual(json<ScanProvenance>(PROVENANCE_FILE));
   });
 });

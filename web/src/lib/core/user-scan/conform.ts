@@ -63,7 +63,7 @@ export function targetToSource(source: Grid, target: Grid): number[][] {
 
 /**
  * The source sampled at each target voxel centre by trilinear interpolation, as scipy's
- * map_coordinates(order=1, mode='constant'): corners outside the source count as 0. So does a
+ * map_coordinates(order=1, mode='grid-constant', cval=0): corners outside the source count as 0. So does a
  * corner without a value, so a background of NaN does not take the brain's outermost voxels.
  */
 export function resample(data: ArrayLike<number>, source: Grid, target: Grid): Float32Array {

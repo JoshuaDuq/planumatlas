@@ -66,6 +66,7 @@ export const en = {
   cancelled: 'Processing cancelled.',
   // Opens the Statistics sheet while the scan is the subject.
   statistics: 'Statistics…',
+  review: 'Review the warnings in Statistics before using these measurements.',
   // Under it, when the sheet could not be opened: why, as a scan's failure is said.
   statisticsFailed: (reason: string) => `Statistics could not be opened. ${reason}`,
   // The Subject list's note under the scan once it is open.
@@ -110,6 +111,8 @@ export const en = {
     download: 'A model could not be downloaded. Check the connection, then open the scan again.',
     input: 'Brainchop could not segment this file. It takes one T1-weighted 3-D scan of a head.',
     series: 'This file holds a series of volumes. Open one T1-weighted 3-D scan.',
+    mapIntent:
+      'The NIfTI header identifies a statistical or label map. Choose a 3-D T1-weighted MRI.',
     placement:
       'This file’s qform and sform place the scan in two positions. Save it with one and open it again.',
     segmentation: 'The segmentation stopped partway. Try again, or in another browser.',
@@ -130,10 +133,16 @@ export const en = {
     // A FreeSurfer subject folder (core/user-scan/subject.ts).
     subjectFile: (file: string) =>
       `This FreeSurfer subject has no ${file}. recon-all writes it before it ends.`,
+    subjectData: (file: string) =>
+      `The values in ${file} are invalid. Check the file before measuring this subject.`,
+    subjectAnnotations:
+      'Only one hemisphere uses FastSurfer’s mapped DKT annotation. Check lh.aparc.annot and rh.aparc.annot and select a matching pair.',
+    subjectDuplicate: (file: string) =>
+      `More than one file has the path ${file}. Choose one subject at a time or give the folders distinct names.`,
     subjectGrid:
       'This subject’s volumes are not on FreeSurfer’s conformed grid, 256³ voxels of 1 mm. A subject run with -hires is not read.',
     subject:
-      'This subject’s surfaces, thickness and annotations do not describe the same vertices.',
+      'Check the subject’s surface files, thickness and annotations for invalid values or mismatched vertices.',
     // Its CerebNet lobules (core/user-scan/subregions.ts).
     subregionFile: (file: string) => `This subject’s ${file} cannot be read as a NIfTI volume.`,
     subregionGrid: (file: string) =>
@@ -145,7 +154,9 @@ export const en = {
     archiveOld:
       'This archive was saved by an earlier Planum, and lacks what opening it again needs. Open the scan again, then download a new archive from Statistics.',
     archiveFile: (file: string) =>
-      `This archive has no ${file}. Planum writes it into every archive it opens again.`,
+      `This archive is missing ${file}. Open the complete ZIP or export the scan again.`,
+    archiveChanged: (file: string) =>
+      `The file ${file} differs from the export. Open the original ZIP or export the scan again.`,
     archiveAlone:
       'An archive is opened alone. Choose its ZIP file or its folder without other scans, subjects or archives.',
     worker:
@@ -168,18 +179,19 @@ export const en = {
     // Several scans measured into one table (ScanBatch.svelte), then once the queue has ended.
     measuring: 'Measuring your scans',
     measured: 'Measurements of your scans',
-    lead: 'Planum segments a T1-weighted MRI in this browser and opens it as the subject.',
-    drop: 'Drop a file or a folder here, or',
+    drop: 'Drop a file or a folder here',
     dropping: 'Drop the file or folder to open it',
     choose: 'Choose a file…',
     chooseFolder: 'Choose a folder…',
     accepts:
-      'One T1-weighted 3-D volume: NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) or a DICOM series; or a FreeSurfer subject folder, or an archive Planum saved (.zip). The subjects of a SUBJECTS_DIR are measured into one table.',
-    // DICOM files: dcm2niix lists their series, the reader chooses one, and it is converted.
+      '3D T1-weighted MRI in NIfTI (.nii, .nii.gz) or MGH (.mgz, .mgh), DICOM files or a Planum archive (.zip).',
+    folders:
+      'A DICOM series, a FreeSurfer or FastSurfer subject, or several subjects in a SUBJECTS_DIR.',
     dicom: {
       files: (files: number) => count(files, 'file', 'en'),
       listing: (files: number) => `Reading ${count(files, 'file', 'en')}…`,
       choose: 'Choose the T1-weighted series',
+      check: 'Check that the series covers the whole head. Planum cannot confirm T1 weighting.',
       meta: (files: number, columns: number, rows: number) =>
         `${count(files, 'file', 'en')}, ${columns} × ${rows}`,
       open: 'Open series',
@@ -187,23 +199,21 @@ export const en = {
       converting: (series: string) => `Converting ${series}…`,
       stop: 'Cancel',
     },
-    // Under the chooser: the lead-in, then its sentence.
-    privacy: 'Stays on this device.',
+    privacy: 'Processed on this device.',
     privacyBody:
-      'The scan is read and processed in this browser. It is not uploaded, and links do not carry it. It is gone when the page reloads, unless you keep it in this browser once it is open.',
-    // The two parts of a scan, each with whether it opens for this reader.
-    result: 'What opens',
+      'No files are uploaded or shared in links. Reloading clears the scan unless you save it in this browser.',
+    result: 'T1 processing',
     labels: {
       name: 'Segmentation',
       body: (cortical: number, structures: number) =>
-        `${cortical} cortical regions (Desikan-Killiany) and ${structures} subcortical structures, labelled by Brainchop MindSnap, with each structure’s volume.`,
+        `Brainchop MindSnap labels ${cortical} Desikan-Killiany cortical regions and estimates volumes for ${structures} subcortical structures.`,
     },
     surfaces: {
-      name: 'Cortical surfaces and four more atlases',
-      body: 'TopoFit fits the white and pial surfaces, and their areas are measured. The cortex is registered to fsaverage and carries Destrieux, HCP-MMP, Julich-Brain and Schaefer.',
+      name: 'Cortical surfaces and registration',
+      body: 'TopoFit fits the white and pial surfaces. Registration to fsaverage adds Destrieux, HCP-MMP, Julich-Brain and Schaefer.',
     },
     opens: {
-      always: 'Always',
+      included: 'Included',
       ready: 'Ready',
       checking: 'Checking…',
       licence: 'Needs a FreeSurfer licence',
@@ -220,7 +230,7 @@ export const en = {
     // FreeSurfer's licence: TopoFit and the registration tools run under the reader's own.
     licence: {
       title: 'FreeSurfer licence',
-      none: 'TopoFit and the registration tools are FreeSurfer’s and run under your own FreeSurfer licence. Without one, the cortex is meshed from the labels and carries Desikan-Killiany alone.',
+      none: 'Without a licence, the cortex shows only Desikan-Killiany labels.',
       register: 'Get a free licence',
       choose: 'Choose license.txt…',
       checking: 'FreeSurfer is checking the licence…',
@@ -230,17 +240,15 @@ export const en = {
       loaded: 'Loaded. It is kept in this browser, and FreeSurfer’s tools read it on this device.',
       remove: 'Remove licence',
     },
-    time: 'Time',
     timeBody:
-      'A few minutes on a recent laptop, most of them to register the cortex. The first scan also downloads the models and tools.',
-    // A finished recon-all folder is read as it is (core/user-scan/subject.ts).
-    subject: 'FreeSurfer subject',
+      'The first run downloads models and tools. Registration takes a few minutes on a recent laptop.',
+    t1: 'T1-weighted MRI',
+    t1Body:
+      'Estimates only, without CSV export. Verify T1 contrast and whole-head coverage before opening.',
+    subject: 'Subject folder',
     subjectBody:
-      'A finished recon-all folder opens in seconds with its own surfaces, labels and thickness, and all five atlases. It needs no licence here and no WebGPU.',
-    limits: 'Limits',
-    limitsBody:
-      'A T1’s figures are estimates; a subject folder’s are measured from its FreeSurfer files. A research method, not for diagnosis.',
-    // Above the planes: the file's name, then its grid as the Statistics sheet words it.
+      'Measurements from reconstructed files. Export one subject or a batch as CSV. No licence or WebGPU required.',
+    limitsBody: 'For research use only. Not for diagnosis.',
     file: (name: string, grid: string) => `${name} · ${grid}`,
     planes: { sagittal: 'Sagittal', coronal: 'Coronal', axial: 'Axial' },
     // The planes' accessible name, and the key under them, each entry once it is drawn.
@@ -290,6 +298,25 @@ export const en = {
   // The same note for a FreeSurfer subject's folder (core/user-scan/subject.ts).
   provenanceSubject: (atlases: string) =>
     `Your FreeSurfer subject, read in this browser: the surfaces and labels are drawn as the folder holds them. Not for diagnosis. It carries ${atlases}, with FreeSurfer’s subcortical structures; the tracts are another subject’s.`,
+  // The Anatomy tab's About this data, in the published brain's place: of a T1, then of a subject folder.
+  about: {
+    scan: {
+      shows:
+        'Your T1, labelled by Brainchop’s MindSnap: 68 Desikan-Killiany cortical regions and 32 subcortical structures on FreeSurfer’s conformed 1 mm grid. Where the browser has WebGPU and your FreeSurfer licence is loaded, TopoFit fits the white and pial surfaces. Their registration to fsaverage carries Destrieux, HCP-MMP, Julich-Brain and Schaefer onto the scan.',
+      source:
+        'The file you opened. Every step runs in this browser: the file is not uploaded or carried by a link.',
+      caution:
+        'The labels and surfaces are model estimates, not FreeSurfer’s own reconstruction, and clinical accuracy has not been validated. Not for diagnosis.',
+    },
+    subject: {
+      shows:
+        'Your FreeSurfer subject folder, drawn with the surfaces, labels and thickness it holds. The atlases it has no annotation for are read from fsaverage through its sphere.reg.',
+      source:
+        'Your own FreeSurfer or FastSurfer run, read in this browser. No segmentation model, TopoFit or FreeSurfer tool runs on it.',
+      caution:
+        'One individual: folds, sizes and asymmetries are not normative. The group atlases’ boundaries are projected estimates, not boundaries measured in this brain. Not for diagnosis.',
+    },
+  },
   // What the default brain has and the scan lacks (world.ts `complete`), in the template's place.
   deficitsElsewhere: (count: number) =>
     `${count} more ${count === 1 ? 'profile maps' : 'profiles map'} structures your scan’s segmentation does not label, and ${count === 1 ? 'is' : 'are'} on CDMD sub_013 only.`,
@@ -401,6 +428,7 @@ export const fr: typeof en = {
   cancel: 'Annuler le traitement',
   cancelled: 'Traitement annulé.',
   statistics: 'Statistiques…',
+  review: 'Consultez les avertissements dans Statistiques avant d’utiliser ces mesures.',
   statisticsFailed: (reason: string) => `Les statistiques n’ont pas pu être ouvertes. ${reason}`,
   note: 'Disparaît au rechargement de la page. Les liens ne la portent pas.',
   keptNote: 'Conservée dans ce navigateur. Les liens ne la portent pas.',
@@ -440,6 +468,8 @@ export const fr: typeof en = {
     input:
       'Brainchop n’a pas pu segmenter ce fichier. Il prend une IRM 3D pondérée en T1 d’une tête.',
     series: 'Ce fichier contient une série de volumes. Ouvrez une seule IRM 3D pondérée en T1.',
+    mapIntent:
+      'L’en-tête NIfTI indique une carte statistique ou une carte d’étiquettes. Choisissez une IRM 3D pondérée en T1.',
     placement:
       'Le qform et le sform de ce fichier placent l’IRM à deux positions. Enregistrez-le avec un seul et rouvrez-le.',
     segmentation:
@@ -458,10 +488,16 @@ export const fr: typeof en = {
       'Seuls les dossiers de sujet FreeSurfer ou FastSurfer sont mesurés dans un même tableau\u202f: les valeurs d’une IRM T1 sont des estimations. Choisissez les dossiers sans autres volumes, ou ouvrez une IRM T1 seule.',
     subjectFile: (file: string) =>
       `Ce sujet FreeSurfer n’a pas de ${file}. recon-all l’écrit avant de se terminer.`,
+    subjectData: (file: string) =>
+      `Les valeurs du fichier ${file} sont invalides. Vérifiez ce fichier avant de mesurer ce sujet.`,
+    subjectAnnotations:
+      'Un seul hémisphère utilise l’annotation issue des étiquettes DKT de FastSurfer. Vérifiez lh.aparc.annot et rh.aparc.annot et sélectionnez une paire cohérente.',
+    subjectDuplicate: (file: string) =>
+      `Plusieurs fichiers ont le même chemin (${file}). Choisissez un sujet à la fois ou donnez des noms distincts aux dossiers.`,
     subjectGrid:
       'Les volumes de ce sujet ne sont pas sur la grille conformée de FreeSurfer, 256³ voxels de 1 mm. Un sujet traité avec -hires n’est pas lu.',
     subject:
-      'Les surfaces, l’épaisseur et les annotations de ce sujet ne décrivent pas les mêmes sommets.',
+      'Vérifiez que les fichiers de surfaces, d’épaisseur et d’annotations du sujet ont des valeurs valides et les mêmes sommets.',
     subregionFile: (file: string) =>
       `Le fichier ${file} de ce sujet ne peut pas être lu comme un volume NIfTI.`,
     subregionGrid: (file: string) =>
@@ -472,7 +508,9 @@ export const fr: typeof en = {
     archiveOld:
       'Cette archive a été enregistrée par une version antérieure de Planum, et il lui manque ce qu’il faut pour la rouvrir. Ouvrez de nouveau l’IRM, puis téléchargez une nouvelle archive depuis Statistiques.',
     archiveFile: (file: string) =>
-      `Cette archive n’a pas de ${file}. Planum l’écrit dans toute archive qu’il rouvre.`,
+      `Le fichier ${file} manque dans cette archive. Ouvrez le ZIP complet ou exportez de nouveau l’IRM.`,
+    archiveChanged: (file: string) =>
+      `Le fichier ${file} diffère de celui de l’export. Ouvrez le ZIP d’origine ou exportez de nouveau l’IRM.`,
     archiveAlone:
       'Une archive s’ouvre seule. Choisissez son fichier ZIP ou son dossier sans autre IRM, sujet ni archive.',
     worker:
@@ -492,17 +530,20 @@ export const fr: typeof en = {
     working: 'Traitement de votre IRM',
     measuring: 'Mesure de vos IRM',
     measured: 'Mesures de vos IRM',
-    lead: 'Planum segmente une IRM pondérée en T1 dans ce navigateur et l’ouvre comme sujet.',
-    drop: 'Déposez un fichier ou un dossier ici, ou',
+    drop: 'Déposez un fichier ou un dossier ici',
     dropping: 'Déposez le fichier ou le dossier pour l’ouvrir',
     choose: 'Choisir un fichier…',
     chooseFolder: 'Choisir un dossier…',
     accepts:
-      'Un volume 3D pondéré en T1 : NIfTI (.nii, .nii.gz), FreeSurfer (.mgz, .mgh) ou une série DICOM ; ou un dossier de sujet FreeSurfer, ou une archive enregistrée par Planum (.zip). Les sujets d’un SUBJECTS_DIR sont mesurés en un seul tableau.',
+      'IRM T1 3D au format NIfTI (.nii, .nii.gz) ou MGH (.mgz, .mgh), fichiers DICOM ou archive Planum (.zip).',
+    folders:
+      'Série DICOM, sujet FreeSurfer ou FastSurfer, ou plusieurs sujets dans un SUBJECTS_DIR.',
     dicom: {
       files: (files: number) => count(files, 'file', 'fr'),
       listing: (files: number) => `Lecture de ${count(files, 'file', 'fr')}…`,
       choose: 'Choisissez la série pondérée en T1',
+      check:
+        'Vérifiez que la série couvre toute la tête. Planum ne peut pas confirmer la pondération en T1.',
       meta: (files: number, columns: number, rows: number) =>
         `${count(files, 'file', 'fr')}, ${columns} × ${rows}`,
       open: 'Ouvrir la série',
@@ -510,21 +551,21 @@ export const fr: typeof en = {
       converting: (series: string) => `Conversion de ${series}…`,
       stop: 'Annuler',
     },
-    privacy: 'Reste sur cet appareil.',
+    privacy: 'Traitement local.',
     privacyBody:
-      'L’IRM est lue et traitée dans ce navigateur. Elle n’est pas envoyée, et les liens ne la portent pas. Elle disparaît au rechargement de la page, sauf si vous la conservez dans ce navigateur une fois ouverte.',
-    result: 'Ce qui s’ouvre',
+      'Aucun envoi de fichiers. Les liens ne contiennent pas l’IRM. Seules les IRM conservées restent disponibles après rechargement.',
+    result: 'Traitement d’une IRM T1',
     labels: {
       name: 'Segmentation',
       body: (cortical: number, structures: number) =>
-        `${cortical} régions corticales (Desikan-Killiany) et ${structures} structures sous-corticales, étiquetées par Brainchop MindSnap, avec le volume de chaque structure.`,
+        `MindSnap de Brainchop estime le volume de ${structures} structures sous-corticales et délimite ${cortical} régions corticales de Desikan-Killiany.`,
     },
     surfaces: {
-      name: 'Surfaces corticales et quatre autres atlas',
-      body: 'TopoFit ajuste les surfaces blanche et piale, et leurs aires sont mesurées. Le cortex est recalé sur fsaverage et porte Destrieux, HCP-MMP, Julich-Brain et Schaefer.',
+      name: 'Surfaces corticales et recalage',
+      body: 'TopoFit ajuste les surfaces blanche et piale. Le recalage sur fsaverage ajoute les atlas Destrieux, HCP-MMP, Julich-Brain et Schaefer.',
     },
     opens: {
-      always: 'Toujours',
+      included: 'Incluse',
       ready: 'Prêt',
       checking: 'Vérification…',
       licence: 'Demande une licence FreeSurfer',
@@ -539,7 +580,7 @@ export const fr: typeof en = {
     },
     licence: {
       title: 'Licence FreeSurfer',
-      none: 'TopoFit et les outils de recalage sont ceux de FreeSurfer et s’exécutent sous votre propre licence FreeSurfer. Sans licence, le cortex est maillé à partir des étiquettes et ne porte que Desikan-Killiany.',
+      none: 'Sans licence, le cortex affiche uniquement les étiquettes de Desikan-Killiany.',
       register: 'Obtenir une licence gratuite',
       choose: 'Choisir license.txt…',
       checking: 'FreeSurfer vérifie la licence…',
@@ -551,15 +592,15 @@ export const fr: typeof en = {
         'Chargée. Elle est conservée dans ce navigateur, et les outils de FreeSurfer la lisent sur cet appareil.',
       remove: 'Retirer la licence',
     },
-    time: 'Durée',
     timeBody:
-      'Quelques minutes sur un portable récent, surtout pour recaler le cortex. La première IRM télécharge aussi les modèles et les outils.',
-    subject: 'Sujet FreeSurfer',
+      'Le premier traitement télécharge les modèles et les outils. Le recalage prend quelques minutes sur un ordinateur récent.',
+    t1: 'IRM T1',
+    t1Body:
+      'Estimations uniquement, sans export CSV. Vérifiez la pondération en T1 et la couverture de toute la tête.',
+    subject: 'Dossier de sujet',
     subjectBody:
-      'Un dossier recon-all terminé s’ouvre en quelques secondes avec ses propres surfaces, étiquettes et épaisseur, et les cinq atlas. Il ne demande ni licence ici ni WebGPU.',
-    limits: 'Limites',
-    limitsBody:
-      'Les valeurs d’une IRM T1 sont des estimations\u202f; celles d’un dossier de sujet sont mesurées à partir de ses fichiers FreeSurfer. Une méthode de recherche, pas pour le diagnostic.',
+      'Mesures calculées à partir des fichiers de reconstruction. Export CSV pour un ou plusieurs sujets. Aucune licence ni WebGPU requis.',
+    limitsBody: 'Pour la recherche uniquement. Pas pour le diagnostic.',
     file: (name: string, grid: string) => `${name} · ${grid}`,
     planes: { sagittal: 'Sagittal', coronal: 'Coronal', axial: 'Axial' },
     view: 'Trois plans de votre IRM',
@@ -603,6 +644,24 @@ export const fr: typeof en = {
     `Votre IRM T1, segmentée dans ce navigateur : les étiquettes de Brainchop MindSnap colorent ses surfaces et ses coupes. Pas pour le diagnostic. Elle porte ${atlases}, avec les structures sous-corticales de FreeSurfer ; les faisceaux sont ceux d’un autre sujet.`,
   provenanceSubject: (atlases: string) =>
     `Votre sujet FreeSurfer, lu dans ce navigateur : les surfaces et les étiquettes sont dessinées telles que le dossier les contient. Pas pour le diagnostic. Il porte ${atlases}, avec les structures sous-corticales de FreeSurfer ; les faisceaux sont ceux d’un autre sujet.`,
+  about: {
+    scan: {
+      shows:
+        'Votre IRM T1, étiquetée par MindSnap de Brainchop : 68 régions corticales de Desikan-Killiany et 32 structures sous-corticales sur la grille conforme de 1 mm de FreeSurfer. Si le navigateur a WebGPU et que votre licence FreeSurfer est chargée, TopoFit ajuste les surfaces blanche et piale. Leur recalage sur fsaverage reporte Destrieux, HCP-MMP, Julich-Brain et Schaefer sur l’IRM.',
+      source:
+        'Le fichier que vous avez ouvert. Chaque étape s’exécute dans ce navigateur : le fichier n’est ni téléversé ni porté par un lien.',
+      caution:
+        'Les étiquettes et les surfaces sont des estimations de modèle, et non la reconstruction de FreeSurfer elle-même, et l’exactitude clinique n’a pas été validée. Pas pour le diagnostic.',
+    },
+    subject: {
+      shows:
+        'Votre dossier de sujet FreeSurfer, dessiné avec les surfaces, les étiquettes et l’épaisseur qu’il contient. Les atlas dont il n’a pas d’annotation sont lus sur fsaverage par son sphere.reg.',
+      source:
+        'Votre propre traitement FreeSurfer ou FastSurfer, lu dans ce navigateur. Aucun modèle de segmentation, ni TopoFit, ni outil FreeSurfer ne s’exécute dessus.',
+      caution:
+        'Un seul individu : ses plis, ses tailles et ses asymétries ne sont pas des normes. Les frontières des atlas de groupe sont des estimations projetées, et non des frontières mesurées dans ce cerveau. Pas pour le diagnostic.',
+    },
+  },
   deficitsElsewhere: (count: number) =>
     `${count} ${count > 1 ? 'autres profils cartographient' : 'autre profil cartographie'} des structures que la segmentation de votre IRM n’étiquette pas, et ${count > 1 ? 'ne sont' : 'n’est'} que sur CDMD sub_013.`,
   circuitsElsewhere: (count: number) =>

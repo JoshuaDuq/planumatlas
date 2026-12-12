@@ -130,10 +130,14 @@ export function readAnnotation(bytes: Uint8Array): Annotation {
   };
   try {
     const count = int();
+    if (count < 0 || count * 8 > bytes.length - at) throw new Error('Invalid annotation count');
     const values = new Int32Array(count);
+    const seen = new Uint8Array(count);
     for (let n = 0; n < count; n++) {
       const vertex = int();
       if (vertex < 0 || vertex >= count) throw new Error(`no vertex ${vertex}`);
+      if (seen[vertex]) throw new Error(`Duplicate annotation for vertex ${vertex}`);
+      seen[vertex] = 1;
       values[vertex] = int();
     }
     // A colour table follows (1), in the format that numbers its entries (-2).
@@ -159,8 +163,12 @@ export function readVertexValues(bytes: Uint8Array): Float32Array {
   if (bytes.length < 15 || [0, 1, 2].some((b) => bytes[b] !== 0xff) || view.getInt32(11) !== 1) {
     throw new Error('Not a FreeSurfer curvature file of one value per vertex');
   }
-  const values = new Float32Array(view.getInt32(3));
-  if (bytes.length < 15 + 4 * values.length) throw new Error('A truncated curvature file');
-  for (let v = 0; v < values.length; v++) values[v] = view.getFloat32(15 + 4 * v);
+  const count = view.getInt32(3);
+  if (count < 0 || bytes.length < 15 + 4 * count) throw new Error('A truncated curvature file');
+  const values = new Float32Array(count);
+  for (let v = 0; v < count; v++) {
+    values[v] = view.getFloat32(15 + 4 * v);
+    if (!Number.isFinite(values[v])) throw new Error(`A non-finite value at vertex ${v}`);
+  }
   return values;
 }

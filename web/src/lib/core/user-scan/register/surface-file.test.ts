@@ -10,6 +10,12 @@ const THREE = [0, 0, 0, 3, 0, 0, 0, 1];
 const WOUND = [0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 1];
 
 describe('FreeSurfer surface files', () => {
+  it('refuses a non-finite vertex or a truncated mesh before reading the faces', () => {
+    const bad = writeSurface(Float32Array.of(1, NaN, 3), Uint32Array.of(0, 0, 0));
+    expect(() => readSurface(bad)).toThrow('non-finite');
+    expect(() => readSurface(bad.subarray(0, -1))).toThrow('truncated');
+  });
+
   it('writes the magic number, a creation line, then big-endian counts, vertices and faces', () => {
     const bytes = writeSurface(Float32Array.of(1, 2, -3), Uint32Array.of(0, 0, 0));
     expect([...bytes.subarray(0, 3)]).toEqual([0xff, 0xff, 0xfe]);

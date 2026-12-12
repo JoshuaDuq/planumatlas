@@ -24,6 +24,8 @@
     phone?: boolean;
     /** The brain is the MNI template, an average rather than a person. */
     template: boolean;
+    /** The brain is the reader's T1 or FreeSurfer subject folder; null for a published one. */
+    scan: 'scan' | 'subject' | null;
     /** The field's text; it is the session's and is not in the link. */
     query: string;
     search: (query: string, limit?: number) => { rows: CatalogRow[]; total: number };
@@ -60,6 +62,7 @@
     lang,
     phone = false,
     template,
+    scan,
     query = $bindable(),
     search,
     groups,
@@ -167,7 +170,7 @@
         {onHide}
         {onShow}
       />
-      <AboutData place="anatomy" {lang} host="list" {template} />
+      <AboutData place="anatomy" {lang} host="list" {template} {scan} />
     </div>
   </div>
 </div>

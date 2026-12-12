@@ -3,7 +3,7 @@
 // the published format (brain_model/layers/coordinate_spaces.py), so Coordinate and Overlay read it
 // as they read a published anatomy's.
 import { sha256Hex } from '../assets/asset-cache.ts';
-import { slices } from '../user-map/nifti.ts';
+import { slices, usesMillimetres } from '../user-map/nifti.ts';
 import type { RegisteredSpace, WarpRefusal } from '../../types/index.ts';
 import { GRID } from './anatomy.ts';
 
@@ -87,6 +87,7 @@ function checkHeader(view: DataView): number {
   if (view.getInt16(68, true) !== DISPVECT) refuse('intent_code');
   if (view.getInt16(70, true) !== FLOAT32) refuse('datatype');
   if (view.getInt16(72, true) !== 32) refuse('bitpix');
+  if (!usesMillimetres(view)) refuse('xyzt_units');
   const slope = view.getFloat32(112, true);
   const inter = view.getFloat32(116, true);
   if (Number.isFinite(slope) && slope !== 0 && !(slope === 1 && inter === 0)) refuse('scl_slope');

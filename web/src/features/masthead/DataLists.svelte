@@ -124,6 +124,7 @@
     onStatistics: (event: MouseEvent) => Promise<void>;
     /** The reader's scan is the subject and its registration went past the test scans' checks. */
     scanOutsideTested: boolean;
+    scanNeedsReview: boolean;
     /** How the cortex of the reader's scan was made, or that it was read back from an archive. */
     scanCortex: ScanStatistics['cortex'] | 'archive' | null;
     /** The name of the file the reader opened, while their scan is the subject. */
@@ -156,6 +157,7 @@
     onScan,
     onStatistics,
     scanOutsideTested,
+    scanNeedsReview,
     scanCortex,
     scanFile,
   }: Props = $props();
@@ -282,6 +284,7 @@
   const scanNoteId = `scan-note-${uid}`;
   const scanStatusId = `scan-status-${uid}`;
   const scanKeepId = `scan-keep-${uid}`;
+  const scanReviewId = `scan-review-${uid}`;
   /** Why the Statistics sheet last failed to open, until it is asked for again. */
   let statisticsFailure = $state.raw<{ error: unknown } | null>(null);
   /** Why the scan failed: segmentation's own reasons, or the file's as the overlay words them. */
@@ -307,6 +310,7 @@
     <button
       type="button"
       class="data-scan-open"
+      aria-describedby={scanNeedsReview ? scanReviewId : undefined}
       onclick={(event) => {
         statisticsFailure = null;
         onStatistics(event).catch((error: unknown) => {
@@ -317,6 +321,9 @@
     >
       {scanCopy.statistics}
     </button>
+    {#if scanNeedsReview}
+      <p class="data-scan-warning" id={scanReviewId}>{scanCopy.review}</p>
+    {/if}
     {#if statisticsFailure}
       <p class="data-scan-error" role="alert">
         {scanCopy.statisticsFailed(scanReason(statisticsFailure.error))}
@@ -799,6 +806,7 @@
       }
     }
     .data-scan-status,
+    .data-scan-warning,
     .data-scan-error,
     .data-scan-note {
       margin: 0;

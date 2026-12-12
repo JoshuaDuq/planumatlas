@@ -5,6 +5,7 @@
 // measures were read from and provenance.json, in one ZIP archive; a subject folder's adds the
 // Statistics sheet's measurements, which of a T1 are estimates shown on screen alone. Made from the
 // anatomy's own files when asked for.
+import { sha256Hex } from '../assets/asset-cache.ts';
 import type { Region } from '../../types/index.ts';
 import {
   annotationName,
@@ -68,6 +69,8 @@ async function labelsNifti(cropped: Uint16Array, volumes: Volumes): Promise<Uint
   const { shape, crop_corner_voxel: corner, source_shape: grid } = volumes.segmentation;
   const out = new Uint8Array(NIFTI_HEADER_BYTES + INT16.bytes * grid[0] * grid[1] * grid[2]);
   writeNiftiHeader(out, grid, [1, 1, 1], INT16, volumes.grid_to_scanner_ras_mm);
+  // NIFTI_INTENT_LABEL. A detached segmentation must not be read back as a T1.
+  new DataView(out.buffer).setInt16(68, 1002, true);
   const values = new Int16Array(out.buffer, NIFTI_HEADER_BYTES);
   let at = 0;
   for (let k = 0; k < shape[2]; k++)
@@ -318,6 +321,7 @@ function readme(
     '  with its tool, version and the SHA-256 of its weights, the grid and how the scan was resampled',
     '  onto it, where each atlas’s labels come from, the time each stage took, the registration’s',
     '  checks, the Statistics sheet’s cautions and the browser.',
+    '  exported.sha256 lists the SHA-256 checksums of the files in mri, surf and label.',
     '',
     EXPORT_T1,
     ...(subject
@@ -565,6 +569,28 @@ export async function scanExport(
         : 0,
     );
   const folder = `${scanStem(statistics.input.file)}-planum`;
+  const inputs: ZipEntry[] = [
+    ...volumeEntries,
+    ...(lobuleCodes
+      ? [{ name: CEREBNET_FILE, bytes: await labelsNifti(lobuleCodes, volumes) }]
+      : []),
+    ...(surfaces
+      ? [
+          ...surfaces.white,
+          ...surfaces.pial,
+          ...surfaces.sphere,
+          ...surfaces.thickness,
+          ...surfaces.sulc,
+          ...surfaces.annotations,
+          ...surfaces.cortex,
+        ]
+      : []),
+    ...carried,
+  ];
+  // Hash the actual exported bytes, after stripping identifying headers and before ZIP compression.
+  const sha256: Record<string, string> = {};
+  for (const { name, bytes } of inputs)
+    sha256[name] = await sha256Hex(bytes as Uint8Array<ArrayBuffer>);
   const entries: ZipEntry[] = [
     {
       name: EXPORT_README,
@@ -582,25 +608,10 @@ export async function scanExport(
     {
       name: PROVENANCE_FILE,
       bytes: new TextEncoder().encode(
-        `${JSON.stringify({ ...provenance, exported: { date: isoDay(at), planum: version } }, null, 2)}\n`,
+        `${JSON.stringify({ ...provenance, exported: { date: isoDay(at), planum: version, sha256 } }, null, 2)}\n`,
       ),
     },
-    ...volumeEntries,
-    ...(lobuleCodes
-      ? [{ name: CEREBNET_FILE, bytes: await labelsNifti(lobuleCodes, volumes) }]
-      : []),
-    ...(surfaces
-      ? [
-          ...surfaces.white,
-          ...surfaces.pial,
-          ...surfaces.sphere,
-          ...surfaces.thickness,
-          ...surfaces.sulc,
-          ...surfaces.annotations,
-          ...surfaces.cortex,
-        ]
-      : []),
-    ...carried,
+    ...inputs,
     // A T1's figures are estimates, and its archive holds no table of them.
     ...(subject
       ? [

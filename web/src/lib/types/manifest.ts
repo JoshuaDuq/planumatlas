@@ -156,6 +156,8 @@ export interface Manifest {
    */
   scan_statistics?: ManifestFile & {
     outside_tested: boolean;
+    /** Quality warnings in Statistics beyond the registration check shown in the menu. */
+    review?: boolean;
     cortex: 'fitted' | 'no-webgpu' | 'no-licence' | 'fit-failed' | 'subject';
     input_file: string;
     /** Of a scan read back from an archive Planum saved: the archive's folder. */

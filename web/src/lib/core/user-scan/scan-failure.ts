@@ -1,10 +1,10 @@
 /**
  * Why the reader's scan could not be segmented: this device, a model that could not be downloaded,
- * the file, a series, a header whose qform and sform place it apart, the model run, or a FreeSurfer
+ * the file, a series, a statistical or label map, conflicting qform and sform, the model run, or a FreeSurfer
  * volume (mgh.ts) that is not one, is damaged, stores a type the scan is not read from, or states no
  * grid, or DICOM files (dicom.ts) that hold no image, do not convert, or convert to several volumes,
- * or a FreeSurfer subject folder (subject.ts) that lacks a file, is not on the conformed grid, or
- * whose files do not describe one subject, or a CerebNet file (subregions.ts) that is not a volume,
+ * or a FreeSurfer subject folder (subject.ts) with missing or duplicate files, an unexpected grid,
+ * or inconsistent surfaces, or a CerebNet file (subregions.ts) that is not a volume,
  * lies off the subject's grid or holds a label CerebNet does not write, or a ZIP archive (zip.ts)
  * that cannot be read, or an archive Planum saved (export.ts) that cannot be opened again: written
  * before it held what reopening needs, or lacking a file. Or the worker
@@ -20,6 +20,7 @@ export type ScanFailure =
   | 'download'
   | 'input'
   | 'series'
+  | 'mapIntent'
   | 'placement'
   | 'segmentation'
   | 'mgh'
@@ -30,6 +31,9 @@ export type ScanFailure =
   | 'dicom'
   | 'dicomVolumes'
   | 'subjectFile'
+  | 'subjectDuplicate'
+  | 'subjectData'
+  | 'subjectAnnotations'
   | 'subjectGrid'
   | 'subject'
   | 'subregionFile'
@@ -38,6 +42,7 @@ export type ScanFailure =
   | 'zip'
   | 'archiveOld'
   | 'archiveFile'
+  | 'archiveChanged'
   | 'worker'
   | 'chunk'
   | 'keptOld'

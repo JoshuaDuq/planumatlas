@@ -448,6 +448,7 @@
         onScan={openScan}
         onStatistics={openStatistics}
         scanOutsideTested={model.manifest.scan_statistics?.outside_tested ?? false}
+        scanNeedsReview={model.manifest.scan_statistics?.review ?? false}
         scanCortex={model.manifest.scan_statistics?.archive
           ? 'archive'
           : (model.manifest.scan_statistics?.cortex ?? null)}
@@ -488,7 +489,6 @@
     bind:instant={statisticsInstant}
     lang={world.view.current.lang}
     regions={model.manifest.regions}
-    atlases={model.manifest.atlases.map(({ id }) => id)}
     {statistics}
     archive={model.manifest.scan_statistics?.archive ?? null}
     atlas={world.view.current.atlas}

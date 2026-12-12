@@ -71,6 +71,7 @@ function barProps(overrides: Record<string, unknown> = {}) {
       ...NOT_KEPT,
     },
     scanOutsideTested: false,
+    scanNeedsReview: false,
     scanCortex: null,
     scanFile: null,
     ...overrides,
@@ -680,13 +681,20 @@ describe('DataBar lists', () => {
     await expect.element(statistics).toBeVisible();
     el(statistics).click();
     expect(calls).toContain('statistics');
+    expect(el(statistics).hasAttribute('aria-describedby')).toBe(false);
+    props.scanNeedsReview = true;
+    await expect
+      .element(statistics)
+      .toHaveAccessibleDescription(
+        'Review the warnings in Statistics before using these measurements.',
+      );
     const status = () => bar().querySelector('.data-scan-status')!.textContent!.trim();
     expect(status()).toBe('');
     props.scanOutsideTested = true;
     await expect
       .poll(status)
       .toBe(
-        'The cortex registration is outside the test scans’ range. Agreement on your scan may be lower.',
+        'The cortex registration left more distance error or folds than expected. The atlases may fit your scan less well.',
       );
   });
 

@@ -3,7 +3,6 @@ import { labelOf } from '../catalog/labels.ts';
 import { decimal, grouped, withUnit } from '../format.ts';
 import { atlasSwitchLabel, t } from '../i18n/index.ts';
 import * as words from '../i18n/areas/statistics.ts';
-import reference from '../user-scan/statistics-reference.json';
 import {
   COARSE_VOXEL_MM,
   coarseVoxels,
@@ -11,17 +10,17 @@ import {
   fitOutsideTested,
   measuredValue,
   olderFolder,
+  reconstructionSoftware,
   weakT1Contrast,
   type ScanStatistics,
   type Side,
-  type TestedAgreement,
 } from '../user-scan/statistics.ts';
 import type { Absent, ScanQuality } from '../user-scan/quality.ts';
 import type { BrainVolume } from '../user-scan/volumes.ts';
 
 export interface StatisticsCell {
   text: string;
-  /** A second line under the value: the range the test scans gave. */
+  /** A second line under the value: FreeSurfer's term, a hemisphere's sides or a further measure. */
   note?: string;
 }
 
@@ -54,6 +53,7 @@ export interface StatisticsSheet {
   /** The name of the file the reader opened, then its grid. */
   file: string;
   input: string;
+  software: string | null;
   /** How the cortex was made, and whether that is other than TopoFit's fit. */
   cortex: { text: string; meshed: boolean };
   times: { label: string; value: string }[];
@@ -65,7 +65,6 @@ export interface StatisticsSheet {
    * surfaces and labels that disagree, and voxels coarser than the scans the method was checked on.
    */
   cautions: string[];
-  agreement: StatisticsTable | null;
   /** FreeSurfer's quality measures by hemisphere, the white-matter SNR, and why any measure is absent. */
   quality: {
     table: StatisticsTable | null;
@@ -98,35 +97,20 @@ const TIMES = '\u00a0×\u00a0';
 export const statisticsCopy = (lang: string): typeof words.en =>
   lang === 'fr' ? words.fr : words.en;
 
-/** The test scans' lowest and highest values, or one value where they agree. */
-function span(values: number[], digits: number, lang: Language, unit?: string): string {
-  const [low, high] = [Math.min(...values), Math.max(...values)].map((v) =>
-    decimal(v, digits, lang),
-  );
-  const text = low === high ? low! : `${low}–${high}`;
-  return unit ? withUnit(text, unit, lang) : text;
-}
-
 function nameOf(region: Region, lang: Language): string {
   const label = labelOf(region, lang);
   if (!label) throw new Error(`${region.id} has no name`);
   return label.name;
 }
 
-/**
- * The sheet from the scan's own records: its regions and atlases (the manifest) and its statistics
- * file. The agreement table lists the scan's atlases the test scans measured, only where the scan's
- * atlases were read through the registration those scans tested.
- */
+/** The sheet from the scan's own records: its regions (the manifest) and its statistics file. */
 export function statisticsSheet({
   regions,
-  atlases,
   statistics,
   atlas,
   lang,
 }: {
   regions: readonly Region[];
-  atlases: readonly string[];
   statistics: ScanStatistics;
   atlas: string;
   lang: Language;
@@ -240,7 +224,6 @@ export function statisticsSheet({
         value: withUnit(decimal(value, 0, lang), 's', lang),
       });
   }
-  const tested = reference.agreement as Record<string, TestedAgreement | undefined>;
   const { unparcelled } = statistics;
   // A subject's labels and surfaces are FreeSurfer's: the cautions on MindSnap's and TopoFit's do not bear.
   const subject = statistics.cortex === 'subject';
@@ -261,6 +244,8 @@ export function statisticsSheet({
     cautions.push(copy.coarseVoxels(withUnit(decimal(COARSE_VOXEL_MM, 1, lang), 'mm', lang)));
   }
   if (olderFolder(statistics)) cautions.push(copy.olderFolder(input.freesurfer ?? null));
+  if (input.desikan_mapped) cautions.push(copy.desikanMapped);
+  if (input.cortex_labels === false) cautions.push(copy.noCortexLabels);
   if (statistics.labels_at_edge) cautions.push(copy.labelsAtEdge);
   if (statistics.background_hidden) cautions.push(copy.backgroundHidden);
 
@@ -336,6 +321,7 @@ export function statisticsSheet({
       },
     },
     file: input.file,
+    software: subject ? reconstructionSoftware(input) : null,
     input: copy.inputValue(
       input.shape.join(TIMES),
       withUnit(
@@ -353,29 +339,13 @@ export function statisticsSheet({
       columns: [copy.side, copy.distanceError, copy.folds],
       rows: SIDES.map((s) => [
         cell(side[s]),
-        cell(
-          percent(registration[s].distance_error_percent),
-          copy.testScans(span(reference.registration.distance_error_percent[s], 1, lang, '%')),
-        ),
-        cell(
-          grouped(registration[s].folds),
-          copy.testScans(span(reference.registration.folds[s], 0, lang)),
-        ),
+        cell(percent(registration[s].distance_error_percent)),
+        cell(grouped(registration[s].folds)),
       ]),
     },
     outsideTested: registration !== null && fitOutsideTested(registration),
     quality: qualitySection(statistics.quality, subject, lang),
     cautions,
-    agreement: registration && {
-      columns: [copy.atlas, copy.testScansColumn, copy.fastsurfer],
-      rows: atlases
-        .filter((id) => tested[id])
-        .map((id) => [
-          cell(atlasSwitchLabel(id, lang)),
-          cell(span(tested[id]!.route, 2, lang)),
-          cell(span(tested[id]!.fastsurfer, 2, lang)),
-        ]),
-    },
   };
 }
 

@@ -461,8 +461,13 @@ export function readVertexMgh(bytes: Uint8Array): Float32Array {
   // MGH version 1, MRI_FLOAT.
   if (version !== 1 || height !== 1 || depth !== 1 || frames !== 1 || type !== 3)
     throw new Error('Not an MGH file of one float per vertex');
-  if (bytes.length < 284 + 4 * count!) throw new Error('A truncated MGH file');
-  return Float32Array.from({ length: count! }, (_, v) => view.getFloat32(284 + 4 * v));
+  if (count! < 0 || bytes.length < 284 + 4 * count!) throw new Error('Invalid MGH vertex count');
+  const values = new Float32Array(count!);
+  for (let v = 0; v < values.length; v++) {
+    values[v] = view.getFloat32(284 + 4 * v);
+    if (!Number.isFinite(values[v])) throw new Error(`A non-finite contrast at vertex ${v}`);
+  }
+  return values;
 }
 
 /**

@@ -47,6 +47,7 @@ import {
   browserRuntime,
   freesurferFile,
   PROVENANCE_FILE,
+  scanCautions,
   scanProvenance,
   vertexSurfaceFile,
   type ScanProvenance,
@@ -638,19 +639,17 @@ export async function scanFiles(sources: ScanSources): Promise<ScanBuild> {
       files.set(vertexSurfaceFile(surface), both.buffer);
     }
   }
-  files.set(
-    PROVENANCE_FILE,
-    json(
-      sources.archive?.provenance ??
-        scanProvenance(
-          statistics,
-          sources.segmentation,
-          sources.voxelToWorld,
-          anatomy.atlases.map(({ entry }) => entry),
-          await browserRuntime(),
-        ),
-    ),
-  );
+  const provenance =
+    sources.archive?.provenance ??
+    scanProvenance(
+      statistics,
+      sources.segmentation,
+      sources.voxelToWorld,
+      anatomy.atlases.map(({ entry }) => entry),
+      await browserRuntime(),
+    );
+  files.set(PROVENANCE_FILE, json(provenance));
+  const review = scanCautions(statistics).some((code) => code !== 'registration-outside-tested');
   // Each atlas's label at every surface vertex, from which the viewer cuts its parcel solids: the
   // labels are given with the measures, once checked against the parcels drawn.
   const ribbons = new Map<string, Record<string, unknown>>();
@@ -903,6 +902,7 @@ export async function scanFiles(sources: ScanSources): Promise<ScanBuild> {
       }),
       scan_statistics: {
         file: STATISTICS_FILE,
+        ...(review && { review }),
         outside_tested:
           statistics.registration !== null && fitOutsideTested(statistics.registration),
         cortex: statistics.cortex,

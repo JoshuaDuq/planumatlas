@@ -1,6 +1,7 @@
 // The anatomy explorer in Chromium: the search over a real catalog against the APG combobox table,
 // the legacy navigator cases (navigator.js:390-461, 704-815; search-escape.test.js), as behaviour.
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
 import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
 import { cdp, page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
@@ -212,14 +213,17 @@ describe('results', () => {
 });
 
 describe('what the brain is', () => {
-  /** About this data's source, once it is opened and its wording has come. */
-  const source = async () => {
-    await userEvent.click(page.getByText('About this data'));
-    await expect.poll(() => document.querySelector('.about-parts')).not.toBeNull();
-    return [...document.querySelectorAll('.about-parts dt')].find(
-      (dt) => dt.textContent === 'Source',
-    )!.nextElementSibling!.textContent!;
+  /** One part of About this data, once it is opened and its wording has come. */
+  const part = async (name = 'Source') => {
+    if (!document.querySelector('.about-parts')) {
+      await userEvent.click(page.getByText('About this data'));
+      await expect.poll(() => document.querySelector('.about-parts')).not.toBeNull();
+    }
+    return [...document.querySelectorAll('.about-parts dt')].find((dt) => dt.textContent === name)!
+      .nextElementSibling!.textContent!;
   };
+  const source = () => part();
+  const methods = () => document.querySelector<HTMLAnchorElement>('.about-methods a')!.href;
 
   test('one person’s brain is said to be one person’s', async () => {
     mount();
@@ -230,6 +234,24 @@ describe('what the brain is', () => {
     await loadTemplateCopy('mni152');
     mount({ template: true });
     expect(await source()).toMatch(/^The ICBM 152 2009c nonlinear asymmetric template/);
+  });
+
+  test('a T1 says how it was made and that the results are model estimates, and opens its own methods', async () => {
+    await loadTemplateCopy(SCAN_ANATOMY);
+    mount({ scan: 'scan' });
+    expect(await source()).toMatch(/^The file you opened\./);
+    expect(await part('Shows')).toMatch(/^Your T1, labelled by Brainchop’s MindSnap/);
+    expect(await part('Caution')).toMatch(
+      /^The labels and surfaces are model estimates, .* Not for diagnosis\.$/,
+    );
+    expect(methods()).toMatch(/your-scan/);
+  });
+
+  test('a subject folder says it was read, not made', async () => {
+    await loadTemplateCopy(SCAN_ANATOMY);
+    mount({ scan: 'subject' });
+    expect(await source()).toMatch(/^Your own FreeSurfer or FastSurfer run/);
+    expect(methods()).toMatch(/your-scan/);
   });
 });
 

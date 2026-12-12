@@ -12,6 +12,7 @@
     calls = [],
     lang = 'en',
     template = false,
+    scan = null,
     settings: overrides = {},
     selected = null,
     crowd = 0,
@@ -21,6 +22,8 @@
     lang?: Language;
     /** The brain is the MNI template. */
     template?: boolean;
+    /** The brain is the reader's T1 or subject folder. */
+    scan?: 'scan' | 'subject' | null;
     /** Display settings over the defaults: a hidden hemisphere, the cut off, the cut's labels. */
     settings?: Record<string, unknown>;
     selected?: string | null;
@@ -121,6 +124,7 @@
     bind:this={explorer}
     {lang}
     {template}
+    {scan}
     bind:query
     search={(text, limit) => catalog.search(text, current, limit)}
     {groups}

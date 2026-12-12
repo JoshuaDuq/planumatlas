@@ -71,14 +71,20 @@ export function readSurface(bytes: Uint8Array): Surface {
       throw new Error('A FreeSurfer surface without its creation line');
   }
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const vertices = new Float32Array(view.getInt32(end + 2) * 3);
-  const faces = new Uint32Array(view.getInt32(end + 6) * 3);
+  const vertexCount = view.getInt32(end + 2);
+  const faceCount = view.getInt32(end + 6);
   let at = end + 10;
-  for (let i = 0; i < vertices.length; i++) vertices[i] = view.getFloat32((at += 4) - 4);
+  if (vertexCount <= 0 || faceCount <= 0 || bytes.length < at + 12 * (vertexCount + faceCount))
+    throw new Error('An empty or truncated FreeSurfer surface');
+  const vertices = new Float32Array(vertexCount * 3);
+  const faces = new Uint32Array(faceCount * 3);
+  for (let i = 0; i < vertices.length; i++) {
+    vertices[i] = view.getFloat32((at += 4) - 4);
+    if (!Number.isFinite(vertices[i])) throw new Error('A non-finite surface coordinate');
+  }
   for (let i = 0; i < faces.length; i++) {
     faces[i] = view.getInt32((at += 4) - 4);
-    if (faces[i]! >= vertices.length / 3)
-      throw new Error('A FreeSurfer surface face names no vertex');
+    if (faces[i]! >= vertexCount) throw new Error('A FreeSurfer surface face names no vertex');
   }
   return { vertices, faces };
 }

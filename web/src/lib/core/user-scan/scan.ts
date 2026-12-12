@@ -38,6 +38,11 @@ import { scanVolumes } from './volumes.ts';
 export async function readScan(buffer: ArrayBuffer): Promise<NiftiImage> {
   const scan = await readNifti(buffer);
   if (scan.volumes.length !== 1) throw new ScanError('series');
+  if (scan.shape.includes(1)) throw new ScanError('input');
+  // NIfTI-1's statistical intents, LABEL and NEURONAME describe maps, not T1 intensities.
+  const { intent } = scan;
+  if ((intent >= 2 && intent <= 24) || intent === 1002 || intent === 1003)
+    throw new ScanError('mapIntent');
   const qform = await qformOverSform(buffer);
   if (qform) {
     const corners = [0, 1, 2, 3, 4, 5, 6, 7].map((n) =>
@@ -55,7 +60,7 @@ export async function readScan(buffer: ArrayBuffer): Promise<NiftiImage> {
       const [a, b] = [at(scan.voxelToWorld, voxel), at(qform, voxel)];
       return Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!, a[2]! - b[2]!);
     });
-    if (Math.max(...apart) > 0.1) throw new ScanError('placement');
+    if (!apart.every((distance) => distance <= 0.1)) throw new ScanError('placement');
   }
   return scan;
 }
@@ -132,7 +137,7 @@ export function checkLabels(codes: Uint16Array): void {
 /**
  * Whether mindsnap's labels reach the edge of the scan's field of view: a labelled voxel of the
  * conformed grid lies on or beside one whose centre the scan does not cover, beyond its first or last
- * voxel on an axis or beyond the grid. The head is then cut there, and volumes count the part inside.
+ * voxel on an axis or beyond the grid. This can indicate incomplete coverage.
  */
 export function labelsAtEdge(codes: Uint16Array, scan: Grid, labels: number[][]): boolean {
   const [n] = GRID;

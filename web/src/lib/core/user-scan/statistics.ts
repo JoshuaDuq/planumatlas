@@ -41,6 +41,10 @@ export interface ScanStatistics {
     voxel_mm: number[];
     freesurfer?: string | null;
     fastsurfer?: true;
+    /** Both aparc annotations match FastSurfer's DKT mappings. */
+    desikan_mapped?: true;
+    /** Both cortex labels were available for hemispheric MeanThickness. */
+    cortex_labels?: boolean;
   };
   /**
    * The median intensity of the cerebral white matter over that of the cerebral cortex, on MindSnap's
@@ -123,12 +127,6 @@ export interface ScanStatistics {
 export const measuredValue = <T extends object>(measure: Measured<T>): T | null =>
   'absent' in measure || 'missing' in measure ? null : (measure as T);
 
-export interface TestedAgreement {
-  /** Median Dice on each test scan. */
-  route: number[];
-  fastsurfer: number[];
-}
-
 // Two runs of one scan differ by up to 0.11 points of distance error (bert's right hemisphere, 19.99
 // and 20.1), so a test scan run again would pass its own highest. The margin is five times that.
 export const DISTANCE_ERROR_MARGIN = 0.5;
@@ -182,6 +180,12 @@ export function disagreeingSides(share: Record<Side, number>): Side[] {
 export const olderFolder = ({ cortex, input }: Pick<ScanStatistics, 'cortex' | 'input'>): boolean =>
   cortex === 'subject' && !(Number(input.freesurfer?.split('.')[0]) >= 8);
 
+/** A FastSurfer run can also contain a FreeSurfer build stamp. */
+export function reconstructionSoftware({ fastsurfer, freesurfer }: ScanStatistics['input']) {
+  if (fastsurfer) return 'FastSurfer';
+  return freesurfer ? `FreeSurfer ${freesurfer}` : null;
+}
+
 /**
  * The white-to-cortex ratio below which a scan is said not to look T1-weighted. Set before the ratio
  * was measured on any file (docs/features/your-scan.md › Contrast).
@@ -215,11 +219,13 @@ export function cortexMeanThickness(
   annotation: Int32Array,
   thickness: Float32Array,
 ): number {
+  if (annotation.length !== thickness.length)
+    throw new Error('The annotation and thickness have different numbers of vertices');
   const [, count, ...rows] = label.trimEnd().split('\n');
   if (Number(count) !== rows.length) throw new Error('The label file’s count is not its rows’');
   const marked = new Uint8Array(thickness.length);
   for (const row of rows) {
-    const vertex = Number(row.trim().split(/\s+/)[0]);
+    const vertex = Number(row.match(/\S+/)?.[0]);
     if (!Number.isInteger(vertex) || vertex < 0 || vertex >= marked.length)
       throw new Error(`${row} names no vertex of the surface`);
     marked[vertex] = 1;
@@ -269,8 +275,8 @@ export function statisticsCsvName(file: string): string {
   return `${scanStem(file)}-planum-statistics.csv`;
 }
 
-const field = (value: string | number) =>
-  typeof value === 'string' && /[",\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
+export const csvField = (value: string | number) =>
+  typeof value === 'string' && /[",\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
 
 /**
  * The CSV's measure of a structure's volume corrected for partial volume: aseg.stats' Volume_mm3,
@@ -315,8 +321,14 @@ export function statisticsCsv(regions: readonly Region[], statistics: ScanStatis
       value,
       unit,
     ]);
-  const whole = (measure: string, atlas: string, side: string, value: number, unit: string) =>
-    measured.push([measure, atlas, side, '', '', '', value, unit]);
+  const whole = (
+    measure: string,
+    atlas: string,
+    side: string,
+    value: number,
+    unit: string,
+    source = '',
+  ) => measured.push([measure, atlas, side, '', source, '', value, unit]);
   for (const region of regions) {
     if (region.kind === 'structure' && region.segmentation_volume_mm3 !== undefined) {
       of('volume', region, region.segmentation_volume_mm3, 'mm3');
@@ -333,7 +345,8 @@ export function statisticsCsv(regions: readonly Region[], statistics: ScanStatis
     whole('pial surface without a parcel', 'desikan', side, +(share * 100).toFixed(2), '%');
   }
   for (const [side, mean] of Object.entries(statistics.thickness?.hemispheres ?? {})) {
-    whole('mean cortical thickness', '', side, mean, 'mm');
+    const source = statistics.input.cortex_labels === false ? 'positive thickness vertices' : '';
+    whole('mean cortical thickness', '', side, mean, 'mm', source);
   }
   for (const region of statistics.surfaces ? regions : []) {
     if (region.kind === 'cortex' && region.surface_area_mm2 !== undefined) {
@@ -364,7 +377,7 @@ export function statisticsCsv(regions: readonly Region[], statistics: ScanStatis
   }
   qualityRows(statistics.quality, regions, of, whole);
   for (const row of measured) rows.push([statistics.input.file, ...row]);
-  return rows.map((row) => row.map(field).join(',')).join('\n') + '\n';
+  return rows.map((row) => row.map(csvField).join(',')).join('\n') + '\n';
 }
 
 /**

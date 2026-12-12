@@ -63,6 +63,10 @@ describe('FreeSurfer annotations', () => {
     const stray = bytes.slice();
     stray.set(int(2), 4);
     expect(() => readOwnAnnotation(stray)).toThrow(refused);
+    // Naming vertex 0 twice would leave vertex 1 silently unlabelled.
+    const duplicate = bytes.slice();
+    duplicate.set(int(0), 12);
+    expect(() => readOwnAnnotation(duplicate)).toThrow(refused);
     // The older table format, which numbers no entry.
     const old = bytes.slice();
     old.set(int(2), 4 + 2 * 8 + 4);
@@ -108,6 +112,13 @@ describe('FreeSurfer annotations', () => {
 });
 
 describe('FreeSurfer curvature files', () => {
+  it('refuses non-finite values before they reach a regional mean', () => {
+    for (const invalid of [NaN, Infinity, -Infinity]) {
+      const bytes = writeVertexValues(Float32Array.of(1, invalid), 1);
+      expect(() => readVertexValues(bytes)).toThrow('non-finite');
+    }
+  });
+
   it('holds the vertex and face counts, then a big-endian float32 per vertex', () => {
     expect([...writeVertexValues(Float32Array.of(2.5, 0), 4)]).toEqual(
       [[255, 255, 255], int(2), int(4), int(1), [0x40, 0x20, 0, 0], int(0)].flat(),

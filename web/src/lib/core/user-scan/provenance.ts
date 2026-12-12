@@ -98,8 +98,8 @@ export interface ScanProvenance {
   /** What the Statistics sheet cautions about above the measurements. */
   cautions: string[];
   browser: BrowserRuntime;
-  /** Added by the export: when, and by which Planum. */
-  exported?: { date: string; planum: string };
+  /** The export stamp and checksums of the scan files as written to the archive. */
+  exported?: { date: string; planum: string; sha256?: Record<string, string> };
 }
 
 const command = ({ tool, command }: (typeof STEPS)[number]) => `${tool} ${command('lh')}`;
@@ -124,7 +124,12 @@ type Described = Pick<
 >;
 
 /** Where an atlas's label at each vertex comes from. */
-function atlasSource(id: string, { cortex, registration, folder_atlases }: Described): string {
+function atlasSource(
+  id: string,
+  { cortex, registration, folder_atlases, input }: Described,
+): string {
+  if (id === 'desikan' && input.desikan_mapped)
+    return 'FastSurfer DKT labels mapped to Desikan-Killiany';
   if (folder_atlases?.includes(id)) return 'the subject folder’s own annotation';
   if (cortex === 'subject')
     return 'fsaverage, at each vertex’s nearest fsaverage vertex on the subject’s sphere.reg';
@@ -135,13 +140,15 @@ function atlasSource(id: string, { cortex, registration, folder_atlases }: Descr
     : 'MindSnap’s labels, meshed with the cortex';
 }
 
-/**
- * The sheet's cautions. A subject's labels and surfaces are FreeSurfer's, so of a subject only its
- * FreeSurfer's version is cautioned.
- */
-function cautions(statistics: Described) {
+/** Reconstruction differences for subject folders and model checks for raw scans. */
+export function scanCautions(statistics: Described) {
   const { cortex, input, white_to_cortex, unparcelled, registration } = statistics;
-  if (cortex === 'subject') return olderFolder(statistics) ? ['earlier-freesurfer'] : [];
+  if (cortex === 'subject')
+    return [
+      ...(olderFolder(statistics) ? ['earlier-freesurfer'] : []),
+      ...(input.desikan_mapped ? ['desikan-mapped'] : []),
+      ...(input.cortex_labels === false ? ['missing-cortex-labels'] : []),
+    ];
   return [
     ...(weakT1Contrast(white_to_cortex) ? ['weak-t1-contrast'] : []),
     ...(unparcelled ? disagreeingSides(unparcelled).map((side) => `unparcelled-${side}`) : []),
@@ -181,7 +188,7 @@ export function scanProvenance(
       ? [
           {
             step: 'reading',
-            tool: 'FreeSurfer subject folder',
+            tool: input.fastsurfer ? 'FastSurfer subject folder' : 'FreeSurfer subject folder',
             ...(input.freesurfer && { version: `FreeSurfer ${input.freesurfer}` }),
           },
         ]
@@ -246,7 +253,7 @@ export function scanProvenance(
     seconds,
     registration,
     ...(folder_atlases && { folder_atlases }),
-    cautions: cautions(statistics),
+    cautions: scanCautions(statistics),
     browser: runtime,
   };
 }
@@ -257,6 +264,45 @@ const isMatrix = (value: unknown) =>
   value.every(
     (row) => Array.isArray(row) && row.length === 4 && row.every((v) => Number.isFinite(v)),
   );
+
+const nonnegative = (n: number) => Number.isFinite(n) && n >= 0;
+
+function validRegistration(registration: ScanProvenance['registration']) {
+  return (
+    registration === null ||
+    (['left', 'right'] as const).every((side) => {
+      const check = registration?.[side];
+      return (
+        check &&
+        nonnegative(check.distance_error_percent) &&
+        Number.isInteger(check.folds) &&
+        check.folds >= 0
+      );
+    })
+  );
+}
+
+function validTimes({ seconds, cortex, registration }: ScanProvenance) {
+  if (!seconds || !nonnegative(seconds.building)) return false;
+  const timed = (value: number | null, ran: boolean) =>
+    ran ? value !== null && nonnegative(value) : value === null;
+  return (
+    timed(seconds.segmentation, cortex !== 'subject') &&
+    timed(seconds.surfaces, cortex === 'fitted') &&
+    timed(seconds.registration, registration !== null) &&
+    (seconds.lobules == null || nonnegative(seconds.lobules))
+  );
+}
+
+function validSteps({ steps, cortex, registration, seconds }: ScanProvenance) {
+  if (!Array.isArray(steps)) return false;
+  const names = new Set(steps.map((item) => item?.step));
+  const expected = new Set<Step['step']>([cortex === 'subject' ? 'reading' : 'segmentation']);
+  if (cortex === 'fitted') expected.add('surfaces');
+  if (registration !== null) expected.add('registration');
+  if (seconds.lobules != null || names.has('lobules')) expected.add('lobules');
+  return steps.length === expected.size && [...expected].every((step) => names.has(step));
+}
 
 const CORTICES: readonly unknown[] = [
   'fitted',
@@ -270,25 +316,61 @@ const CORTICES: readonly unknown[] = [
  * An archive's provenance as the anatomy keeps it, the export's own stamp taken off. One of an
  * earlier form was saved by an earlier Planum (`archiveOld`).
  */
-export function readProvenance(bytes: ArrayBuffer): ScanProvenance {
-  const { exported: _, ...provenance } = JSON.parse(
-    new TextDecoder().decode(bytes),
-  ) as ScanProvenance;
-  const { schema_version, input, cortex, grid, seconds, registration, folder_atlases, cautions } =
+export function readProvenance(bytes: ArrayBuffer) {
+  const { exported, ...provenance } = JSON.parse(new TextDecoder().decode(bytes)) as ScanProvenance;
+  const { schema_version, input, cortex, grid, registration, folder_atlases, cautions } =
     provenance;
   if (typeof schema_version === 'number' && schema_version < PROVENANCE_SCHEMA)
     throw new ScanError('archiveOld');
+  const sha256 = exported?.sha256;
   if (
     schema_version !== PROVENANCE_SCHEMA ||
+    (sha256 !== undefined &&
+      (!sha256 ||
+        typeof sha256 !== 'object' ||
+        !Object.hasOwn(sha256, 'mri/orig.mgz') ||
+        !Object.entries(sha256).every(
+          ([path, value]) =>
+            /^(mri|surf|label)\//.test(path) &&
+            typeof value === 'string' &&
+            /^[a-f0-9]{64}$/.test(value),
+        ))) ||
     typeof input?.file !== 'string' ||
+    !input.file ||
+    !Array.isArray(input.shape) ||
+    input.shape.length !== 3 ||
+    !input.shape.every((n) => Number.isSafeInteger(n) && n > 0) ||
+    !Array.isArray(input.voxel_mm) ||
+    input.voxel_mm.length !== 3 ||
+    !input.voxel_mm.every((n) => Number.isFinite(n) && n > 0) ||
+    (input.freesurfer != null && typeof input.freesurfer !== 'string') ||
+    (input.fastsurfer !== undefined && input.fastsurfer !== true) ||
+    (input.desikan_mapped !== undefined && (input.desikan_mapped !== true || !input.fastsurfer)) ||
+    (input.cortex_labels !== undefined && typeof input.cortex_labels !== 'boolean') ||
+    (cortex !== 'subject' && (input.fastsurfer || input.cortex_labels !== undefined)) ||
     !CORTICES.includes(cortex) ||
+    typeof provenance.made_by !== 'string' ||
     !isMatrix(grid?.vox2ras) ||
-    typeof seconds?.building !== 'number' ||
+    grid.orientation !== 'LIA' ||
+    !Array.isArray(grid.shape) ||
+    grid.shape.length !== 3 ||
+    !grid.shape.every((n) => n === 256) ||
+    !Array.isArray(grid.voxel_mm) ||
+    grid.voxel_mm.length !== 3 ||
+    !grid.voxel_mm.every((n) => n === 1) ||
+    !validTimes(provenance) ||
+    !validSteps(provenance) ||
+    !validRegistration(registration) ||
     !Array.isArray(cautions) ||
     !cautions.every((caution) => typeof caution === 'string') ||
-    (cortex === 'subject') !== Array.isArray(folder_atlases) ||
+    (cortex === 'subject'
+      ? !Array.isArray(folder_atlases) ||
+        !folder_atlases.includes('desikan') ||
+        folder_atlases.some((id) => id !== 'desikan' && id !== 'destrieux') ||
+        new Set(folder_atlases).size !== folder_atlases.length
+      : folder_atlases !== undefined) ||
     (cortex !== 'fitted' && registration !== null)
   )
     throw new Error('The archive’s provenance.json is not one Planum reads back');
-  return provenance;
+  return { provenance, sha256 };
 }

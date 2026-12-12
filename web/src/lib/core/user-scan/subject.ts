@@ -2,6 +2,7 @@
 // thickness and annotations, read as they are, and fsaverage's other atlases through the subject's
 // sphere.reg. Nothing is segmented, fitted or registered here, so no FreeSurfer code runs. An
 // archive Planum saved (export.ts) is such a folder, and is read back as the scan it was saved from.
+import { sha256Hex } from '../assets/asset-cache.ts';
 import { readNifti, type NiftiImage } from '../user-map/nifti.ts';
 import type { Region } from '../../types/index.ts';
 import { GRID, shadedAnatomy, type AtlasLayers } from './anatomy.ts';
@@ -38,7 +39,7 @@ import {
   type ScanCompanions,
 } from './scan.ts';
 import { ScanError } from './scan-error.ts';
-import { cortexMeanThickness, olderFolder } from './statistics.ts';
+import { cortexMeanThickness, olderFolder, type ScanStatistics } from './statistics.ts';
 import { BROWSER_LOBULES, CEREBNET_FILE, subregionLevel } from './subregions.ts';
 import type { Hemisphere } from './topofit/preprocess.ts';
 import type { TopoFitSurfaces } from './topofit/surfaces.ts';
@@ -57,8 +58,13 @@ import { unzip } from './zip.ts';
 const HEMISPHERES: readonly Hemisphere[] = ['lh', 'rh'];
 const SIDE = { lh: 'left', rh: 'right' } as const;
 
-/** The file that marks a subject's folder. */
-const MARK = 'surf/lh.white';
+/** Also recognise an incomplete reconstruction so that it can be reported in a batch. */
+export function subjectRoot(path: string): string | null {
+  for (const mark of ['surf/lh.white', T1]) {
+    if (path === mark || path.endsWith(`/${mark}`)) return path.slice(0, -mark.length);
+  }
+  return null;
+}
 
 type HemisphereFile =
   'white' | 'pial' | 'sphere' | 'thickness' | 'sulc' | keyof typeof OWN_ANNOTATIONS;
@@ -135,17 +141,27 @@ export async function unpacked(files: File[]): Promise<File[]> {
 }
 
 /**
- * The folder among `paths` that holds an archive Planum saved: its note at the top, beside its
- * provenance or, as every archive of an earlier Planum, its measurements. Null where none does. One
- * written before an archive held what reopening needs is refused (`archiveOld`).
+ * An archive keeps its input identity even if its README was removed. The provenance beside
+ * Planum's CSV or MindSnap segmentation also identifies it. A pre-provenance archive is refused.
  */
 function archiveRoot(paths: readonly string[]): string | null {
-  const roots = paths
-    .filter((path) => path === EXPORT_README || path.endsWith(`/${EXPORT_README}`))
-    .map((path) => path.slice(0, -EXPORT_README.length))
-    .filter(
-      (root) => paths.includes(root + PROVENANCE_FILE) || paths.includes(root + EXPORT_STATISTICS),
-    );
+  const roots = paths.flatMap((path) => {
+    if (path === PROVENANCE_FILE || path.endsWith(`/${PROVENANCE_FILE}`)) {
+      const root = path.slice(0, -PROVENANCE_FILE.length);
+      const markers = [EXPORT_README, EXPORT_STATISTICS, EXPORT_LABELS];
+      if (
+        markers.some((file) => paths.includes(root + file)) ||
+        (named(root).endsWith('-planum') && paths.includes(root + T1))
+      )
+        return [root];
+    }
+    if (path === EXPORT_README || path.endsWith(`/${EXPORT_README}`)) {
+      const root = path.slice(0, -EXPORT_README.length);
+      if (!paths.includes(root + PROVENANCE_FILE) && paths.includes(root + EXPORT_STATISTICS))
+        return [root];
+    }
+    return [];
+  });
   if (!roots.length) return null;
   if (roots.length > 1) throw new ScanError('archiveAlone');
   const root = roots[0]!;
@@ -154,7 +170,7 @@ function archiveRoot(paths: readonly string[]): string | null {
 }
 
 /**
- * The FreeSurfer subjects among `files`, each the folder that holds `surf/lh.white`, as a
+ * The FreeSurfer subjects among `files`, marked by `surf/lh.white` or `mri/orig.mgz`, as a
  * SUBJECTS_DIR holds them; none where no folder does. A folder within a subject's, as xhemireg's
  * xhemi, is part of it. Average subjects beside others are left out.
  * An archive Planum saved is found first, and is the one subject: beside another subject, or
@@ -163,15 +179,18 @@ function archiveRoot(paths: readonly string[]): string | null {
 export function subjectFolders(files: readonly File[]): Subject[] {
   const paths = files.map(pathOf);
   const archive = archiveRoot(paths);
-  const take = (root: string) =>
-    new Map(
-      files.flatMap((file, n) =>
-        paths[n]!.startsWith(root) ? [[paths[n]!.slice(root.length), file] as const] : [],
-      ),
-    );
-  const marked = paths
-    .filter((path) => path === MARK || path.endsWith(`/${MARK}`))
-    .map((path) => path.slice(0, -MARK.length));
+  const take = (root: string) => {
+    const entries = new Map<string, File>();
+    paths.forEach((path, n) => {
+      if (!path.startsWith(root)) return;
+      const inside = path.slice(root.length);
+      // Two dropped subject folders can have the same name and relative paths.
+      if (entries.has(inside)) throw new ScanError('subjectDuplicate', { file: path });
+      entries.set(inside, files[n]!);
+    });
+    return entries;
+  };
+  const marked = [...new Set(paths.map(subjectRoot).filter((root) => root !== null))];
   const all = marked.filter(
     (root) => !marked.some((other) => other !== root && root.startsWith(other)),
   );
@@ -244,13 +263,28 @@ const sameBytes = (a: ArrayBuffer, b: ArrayBuffer) => {
  * contrast; a cortex meshed from the labels, no surfaces.
  */
 export async function readSubjectFiles({ files, archive }: Subject): Promise<SubjectBuffers> {
+  if (!archive && !files.has('surf/lh.white'))
+    throw new ScanError('subjectFile', { file: 'surf/lh.white' });
   const read = (path: string, linked: readonly string[] = []) => {
     const file = [path, ...linked].map((at) => files.get(at)).find(Boolean);
     if (!file) throw new ScanError(archive ? 'archiveFile' : 'subjectFile', { file: path });
     return file.arrayBuffer();
   };
-  const provenance = archive ? readProvenance(await read(PROVENANCE_FILE)) : undefined;
+  let provenance: ScanProvenance | undefined;
+  if (archive) {
+    const bytes = await read(PROVENANCE_FILE);
+    let record: ReturnType<typeof readProvenance>;
+    try {
+      record = readProvenance(bytes);
+    } catch (cause) {
+      if (cause instanceof ScanError) throw cause;
+      throw new ScanError('subjectData', { file: PROVENANCE_FILE, cause });
+    }
+    provenance = record.provenance;
+    await checkArchiveFiles(files, record.sha256);
+  }
   const folder = !provenance || provenance.cortex === 'subject';
+  const browserLobules = provenance?.steps.some(({ step }) => step === 'lobules');
   const fitted = provenance?.cortex === 'fitted';
   const withDestrieux = HEMISPHERES.some((hemi) => files.has(hemisphereFiles(hemi).destrieux));
   const holds = (key: HemisphereFile): boolean => {
@@ -302,16 +336,19 @@ export async function readSubjectFiles({ files, archive }: Subject): Promise<Sub
     folder ? files.get(ASEG)?.arrayBuffer() : undefined,
     folder ? readCortexLabels(files) : undefined,
     folder ? readQualityFiles(files) : fitted ? contrast() : {},
-    files.get(CEREBNET_FILE)?.arrayBuffer(),
+    browserLobules ? read(CEREBNET_FILE) : files.get(CEREBNET_FILE)?.arrayBuffer(),
   ]);
-  const fastsurfer = !provenance && [lh!, rh!].every(({ mapped }) => mapped !== undefined);
+  const fromMapped = (side: typeof lh) =>
+    !!side?.mapped && !!side.read.desikan && sameBytes(side.read.desikan, side.mapped);
+  const desikanMapped = !provenance && fromMapped(lh);
+  if (!provenance && desikanMapped !== fromMapped(rh)) throw new ScanError('subjectAnnotations');
+  const fastsurfer = !provenance && !!lh?.mapped && !!rh?.mapped;
   return {
     labels,
     t1,
     hemispheres: lh && rh && { lh: lh.read, rh: rh.read },
     fastsurfer,
-    desikanMapped:
-      fastsurfer && [lh!, rh!].every(({ read, mapped }) => sameBytes(read.desikan!, mapped!)),
+    desikanMapped,
     ...(talairach !== undefined && { talairach }),
     ...(stamp !== undefined && { stamp }),
     ...(warp !== undefined && { warp }),
@@ -329,6 +366,50 @@ const QUALITY_FILES = [
   ),
   QUALITY_PATHS.norm,
 ];
+
+/** Inputs whose absence would silently change the measurements or coordinate spaces. */
+const OPTIONAL_INPUTS = [
+  ASEG,
+  TALAIRACH,
+  WARP_FILE,
+  CEREBNET_FILE,
+  ...HEMISPHERES.map(cortexLabel),
+  ...QUALITY_FILES,
+];
+
+async function checkArchiveFiles(
+  files: Subject['files'],
+  sha256: Record<string, string> | undefined,
+) {
+  if (!sha256) {
+    // Older exports listed optional files on their own lines in README.txt.
+    const note = files.get(EXPORT_README);
+    if (!note) throw new ScanError('archiveFile', { file: EXPORT_README });
+    const listed = new Set(
+      (await note.text())
+        .split(/\r?\n/)
+        .filter((line) => /^(mri|surf|label)\//.test(line))
+        .flatMap((line) => line.split(', ')),
+    );
+    for (const file of OPTIONAL_INPUTS) {
+      if (listed.has(file) && !files.has(file)) throw new ScanError('archiveFile', { file });
+    }
+    return;
+  }
+  const paths = Object.keys(sha256);
+  for (const file of paths) {
+    if (!files.has(file)) throw new ScanError('archiveFile', { file });
+  }
+  for (const file of OPTIONAL_INPUTS) {
+    if (files.has(file) && !Object.hasOwn(sha256, file))
+      throw new ScanError('archiveChanged', { file });
+  }
+  // Check one entry at a time to bound the temporary memory for full-size volumes and warps.
+  for (const file of paths) {
+    const actual = await sha256Hex(await files.get(file)!.arrayBuffer());
+    if (actual !== sha256[file]) throw new ScanError('archiveChanged', { file });
+  }
+}
 
 /** The bytes of each file of the quality measures that the folder holds. */
 const readQualityFiles = async (files: Subject['files']): Promise<Record<string, ArrayBuffer>> =>
@@ -407,11 +488,20 @@ const folderFiles = ({
     ...Object.entries(quality),
   ]);
 
+/** A valid but undrawn structure may be ignored. Fractional or missing codes invalidate the volume. */
+function checkSegmentation(values: Float32Array, file: string) {
+  for (let v = 0; v < values.length; v++) {
+    const code = values[v]!;
+    if (!Number.isInteger(code) || code < 0) throw new ScanError('subjectData', { file });
+  }
+}
+
 /**
  * aparc+aseg's codes the anatomy draws or reads (the aseg structures, white matter, CSF and the
  * Desikan-Killiany cortex); every other code, such as white-matter hypointensities, reads 0.
  */
-export function subjectCodes(values: Float32Array): Uint16Array {
+export function subjectCodes(values: Float32Array, file = LABELS): Uint16Array {
+  checkSegmentation(values, file);
   return Uint16Array.from(values, (code) =>
     ASEG_LABELS.has(code) || (isCortex(code) && DESIKAN_LABELS.has(code % 1000)) ? code : 0,
   );
@@ -475,6 +565,7 @@ function readHemispheres(
     ];
     const sphere = files.sphere && readSurface(bytes('sphere'));
     const thickness = readVertexValues(bytes('thickness'));
+    if (thickness.some((mm) => mm < 0)) throw new Error(`${hemi}: negative cortical thickness`);
     const sulc = files.sulc && readVertexValues(bytes('sulc'));
     const own = Object.fromEntries(
       folderAtlases(buffers).map((atlas) => [
@@ -483,7 +574,9 @@ function readHemispheres(
       ]),
     ) as Partial<Record<keyof typeof OWN_ANNOTATIONS, Int16Array>>;
     const count = white.vertices.length / 3;
-    // Every file describes the same vertices, and both surfaces the same triangles.
+    // Registration moves vertices on the sphere without changing the cortical triangulation.
+    const sameFaces = ({ faces }: ReturnType<typeof readSurface>) =>
+      faces.length === white.faces.length && faces.every((vertex, n) => vertex === white.faces[n]);
     if (
       [
         pial.vertices.length / 3,
@@ -492,8 +585,8 @@ function readHemispheres(
         ...(sulc ? [sulc.length] : []),
       ].some((other) => other !== count) ||
       Object.values(own).some((labels) => labels.length !== count) ||
-      pial.faces.length !== white.faces.length ||
-      pial.faces.some((vertex, n) => vertex !== white.faces[n])
+      !sameFaces(pial) ||
+      (sphere && !sameFaces(sphere))
     ) {
       throw new Error(`${hemi}: the surfaces, thickness and annotations differ in their vertices`);
     }
@@ -572,13 +665,20 @@ async function qualityFiles(
   const perHemisphere = <T>(path: (hemi: Hemisphere) => string, read: (bytes: Uint8Array) => T) => {
     const of = (hemi: Hemisphere) => {
       const buffer = quality[path(hemi)];
-      return buffer && read(new Uint8Array(buffer));
+      if (!buffer) return undefined;
+      try {
+        return read(new Uint8Array(buffer));
+      } catch (cause) {
+        throw new ScanError('subjectData', { file: path(hemi), cause });
+      }
     };
     return { lh: of('lh'), rh: of('rh') };
   };
   const buffer = quality[QUALITY_PATHS.norm];
   const norm = buffer && (await readNifti(await mghToNifti(buffer)));
   if (norm && !sameGrid(norm, labels)) throw new ScanError('subjectGrid');
+  if (norm && !norm.volumes[0]!.every(Number.isFinite))
+    throw new ScanError('subjectData', { file: QUALITY_PATHS.norm });
   return {
     contrast: perHemisphere(QUALITY_PATHS.contrast, readVertexMgh),
     nofix: perHemisphere(QUALITY_PATHS.nofix, readSurface),
@@ -612,13 +712,16 @@ export async function buildSubjectFiles(
     mghToNifti(buffers.t1).then(readNifti),
   ]);
   if (!isConformed(labels) || !sameGrid(labels, orig)) throw new ScanError('subjectGrid');
+  if (labels.volumes.length !== 1) throw new ScanError('subjectData', { file: EXPORT_LABELS });
+  if (!orig.volumes[0]!.every(Number.isFinite)) throw new ScanError('subjectData', { file: T1 });
   // The header holds the grid in single precision; the provenance, as it was built.
   if (archive && !sameGrid(labels, { ...labels, voxelToWorld: archive.grid.vox2ras }))
     throw new Error('The archive’s provenance and volumes place the grid apart');
   const qualityRead = await qualityFiles(buffers.quality, labels);
   const aseg = buffers.aseg && (await readNifti(await mghToNifti(buffers.aseg)));
   if (aseg && !sameGrid(aseg, labels)) throw new ScanError('subjectGrid');
-  const codes = subjectCodes(labels.volumes[0]!);
+  if (aseg) checkSegmentation(aseg.volumes[0]!, ASEG);
+  const codes = subjectCodes(labels.volumes[0]!, scan ? EXPORT_LABELS : LABELS);
   const t1 = scan
     ? Uint8Array.from(orig.volumes[0]!)
     : toBytes(orig.volumes[0]!, (voxel) => codes[voxel] === 2 || codes[voxel] === 41);
@@ -636,7 +739,16 @@ export async function buildSubjectFiles(
     labels,
     archive?.steps.some(({ step }) => step === 'lobules') ? BROWSER_LOBULES : undefined,
   );
-  const talairach = buffers.talairach === undefined ? null : readTalairach(buffers.talairach);
+  let talairach: number[][] | null = null;
+  let tiv: number | null = null;
+  if (buffers.talairach !== undefined) {
+    try {
+      talairach = readTalairach(buffers.talairach);
+      tiv = estimatedTiv(talairach);
+    } catch (cause) {
+      throw new ScanError('subjectData', { file: TALAIRACH, cause });
+    }
+  }
   const anatomy = await shadedAnatomy(
     codes,
     t1,
@@ -690,10 +802,14 @@ export async function buildSubjectFiles(
       : `FreeSurfer subject folder: aparc+aseg, the white and pial surfaces, the thickness, the sulcal depth and ${annotations(buffers)}, Yeo’s 17 networks, the language network and the body map read from fsaverage through the subject’s sphere.reg${subregions ? `; ${subregions.source}` : ''}`,
     statistics: () => {
       // A subject's archive gives the folder's input, its FreeSurfer version among it.
-      const input = archive?.input ?? {
-        ...scanInput(name, orig),
-        freesurfer: stampedVersion(buffers.stamp),
-        ...(buffers.fastsurfer && { fastsurfer: true }),
+      const input: ScanStatistics['input'] = {
+        ...(archive?.input ?? {
+          ...scanInput(name, orig),
+          freesurfer: stampedVersion(buffers.stamp),
+          ...(buffers.fastsurfer && { fastsurfer: true }),
+          ...(buffers.desikanMapped && { desikan_mapped: true }),
+        }),
+        cortex_labels: buffers.cortex !== undefined,
       };
       const volumes = {
         ...brainVolumes(
@@ -702,7 +818,7 @@ export async function buildSubjectFiles(
           surfaces,
           talairach && mniX(talairach, labels.voxelToWorld),
         ),
-        ...(talairach && { EstimatedTotalIntraCranialVol: estimatedTiv(talairach) }),
+        ...(tiv !== null && { EstimatedTotalIntraCranialVol: tiv }),
       };
       const older = olderFolder({ cortex: 'subject', input });
       return {

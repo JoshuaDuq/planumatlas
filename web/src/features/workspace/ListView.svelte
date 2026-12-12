@@ -51,6 +51,14 @@
   const manifest = $derived(engine.model.manifest);
   // A T1's region areas and volumes are estimates: a subject folder's and a published brain's are tabled.
   const tabled = $derived((manifest.scan_statistics?.cortex ?? 'subject') === 'subject');
+  // The reader's brain, a T1 or a subject folder, says how it was made in About this data.
+  const scan = $derived(
+    manifest.scan_statistics
+      ? manifest.scan_statistics.cortex === 'subject'
+        ? 'subject'
+        : 'scan'
+      : null,
+  );
   // A camera preset, a selection or a moved cut makes a new view. What the searches and the system
   // picker read is the catalog's (its language, settings and search) or read alone, as the brain on
   // screen is here, so none of them walks the regions or builds its rows again (WORK-31).
@@ -161,6 +169,7 @@
     lang={current.lang}
     phone={app.media.phone}
     template={nativeSpace(manifest.coordinate_spaces) !== null}
+    {scan}
     bind:query={() => current.query, (query) => session.setQuery(query)}
     search={catalog.search}
     groups={catalog.groups}

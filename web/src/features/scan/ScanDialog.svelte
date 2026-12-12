@@ -177,6 +177,7 @@
   async function convertSeries(series: DicomSeries, signal: AbortSignal) {
     dicom = { status: 'converting', series };
     const file = await dicomTool.convert(series, signal);
+    if (signal.aborted) return;
     dicom = null;
     void scan.read(file);
   }
@@ -185,7 +186,7 @@
    * from its own files, as is an archive Planum saved, zipped or not. A SUBJECTS_DIR's subjects are
    * measured into one table (batch.ts). Files that hold no subject and exactly one volume, unpacked
    * from a ZIP or not, are read as that volume, whatever else they hold; two or more are refused.
-   * DICOM files without a volume are listed, and a lone series is converted.
+   * DICOM files without a volume are listed. Only a lone series identified as T1w opens directly.
    */
   function take(files: File[], name: string) {
     if (!files.length || busy()) return;
@@ -194,6 +195,8 @@
     const volumes = files.filter(({ name }) => VOLUME.test(name));
     if (
       volumes.length === 1 &&
+      // A lone mri/orig.mgz in a subject folder still needs the reconstruction checks.
+      volumes[0]!.name !== 'orig.mgz' &&
       files.every((file) => file === volumes[0] || BESIDE.test(file.name))
     )
       return void scan.read(volumes[0]!);
@@ -210,6 +213,7 @@
       if (signal.aborted) return;
       if (scans.length > 1) {
         await loadBatchView();
+        if (signal.aborted) return;
         return void scan.readBatch(scans, name);
       }
       if (scans[0]) return void scan.readSubject(scans[0].subject);
@@ -217,14 +221,21 @@
       if (volume) return void scan.read(volume);
       dicom = { status: 'listing', files: files.length };
       const series = await dicomTool.list(files, signal, (share) => (listed = share));
-      if (series.length === 1) return convertSeries(series[0]!, signal);
-      // The series dcm2niix takes for the T1-weighted one, where it names one.
-      chosen = (series.find(({ t1w }) => t1w) ?? series[0]!).id;
+      if (signal.aborted) return;
+      const candidates = series.filter(({ t1w }) => t1w);
+      if (series.length === 1 && candidates.length === 1)
+        return convertSeries(candidates[0]!, signal);
+      // A localizer is often first. Only preselect a unique T1w candidate.
+      chosen = candidates.length === 1 ? candidates[0]!.id : '';
       dicom = { status: 'choosing', series, name };
+      await tick();
+      if (!signal.aborted)
+        seriesList?.querySelector<HTMLInputElement>(chosen ? 'input:checked' : 'input')?.focus();
     });
   }
+  let seriesList = $state<HTMLElement>();
   function openChosen() {
-    if (dicom?.status !== 'choosing' || converting) return;
+    if (dicom?.status !== 'choosing' || !chosen || converting) return;
     const { series, name } = dicom;
     const picked = series.find(({ id }) => id === chosen)!;
     void run(name, (signal) => convertSeries(picked, signal));
@@ -595,7 +606,7 @@
       {/if}
     </div>
   {:else}
-    <p class="scan-lead">{copy.lead}</p>
+    <p class="scan-privacy"><strong>{copy.privacy}</strong> {copy.privacyBody}</p>
     {#if failed ?? (current.status === 'error' ? current : null)}
       {@const { name, error } = failed ?? (current as { name: string; error: unknown })}
       <p class="scan-notice scan-error" role="alert">
@@ -607,7 +618,7 @@
       bind:this={input}
       class="visually-hidden"
       type="file"
-      accept=".nii,.nii.gz,.gz,.mgz,.mgh,.zip"
+      accept=".nii,.nii.gz,.gz,.mgz,.mgh,.zip,.dcm,.ima,application/dicom"
       multiple
       tabindex="-1"
       aria-hidden="true"
@@ -644,10 +655,11 @@
       }}
     />
     {#if dicom?.status === 'choosing'}
-      <!-- A folder with several series: the reader says which one is the T1-weighted scan. -->
+      <!-- An unconfirmed series or a choice of several: the reader identifies the T1. -->
       <fieldset class="scan-series">
         <legend class="scan-heading">{copy.dicom.choose}</legend>
-        <div class="scan-series-list">
+        <p class="scan-note">{copy.dicom.check}</p>
+        <div class="scan-series-list" bind:this={seriesList}>
           {#each dicom.series as series (series.id)}
             <label class="scan-series-row">
               <!-- Not bind:group, whose runtime would join the first visit's entry (BUILD-15). -->
@@ -668,7 +680,12 @@
       </fieldset>
       <div class="scan-foot">
         <button type="button" class="scan-button" onclick={leaveDicom}>{copy.dicom.back}</button>
-        <button type="button" class="scan-button scan-button-primary" onclick={openChosen}>
+        <button
+          type="button"
+          class="scan-button scan-button-primary"
+          disabled={!chosen}
+          onclick={openChosen}
+        >
           {copy.dicom.open}
         </button>
       </div>
@@ -688,33 +705,36 @@
       </div>
     {:else}
       <div class="scan-drop" data-dropping={dropping ? '' : undefined}>
-        <p class="scan-drop-line">
-          {#if dropping}
-            {copy.dropping}
-          {:else}
-            {copy.drop}
-            <button
-              type="button"
-              class="scan-button scan-button-primary"
-              aria-describedby="{uid}-accepts"
-              onclick={() => input?.click()}
-            >
-              {copy.choose}
-            </button>
-            <button
-              type="button"
-              class="scan-button"
-              aria-describedby="{uid}-accepts"
-              onclick={() => folderInput?.click()}
-            >
-              {copy.chooseFolder}
-            </button>
-          {/if}
-        </p>
-        <p class="scan-accepts" id="{uid}-accepts">{copy.accepts}</p>
+        <p class="scan-drop-line">{dropping ? copy.dropping : copy.drop}</p>
+        <div class="scan-choices">
+          <button
+            type="button"
+            class="scan-button scan-button-primary"
+            aria-describedby="{uid}-accepts"
+            onclick={() => input?.click()}
+          >
+            {copy.choose}
+          </button>
+          <p class="scan-accepts" id="{uid}-accepts">{copy.accepts}</p>
+          <button
+            type="button"
+            class="scan-button"
+            aria-describedby="{uid}-folders"
+            onclick={() => folderInput?.click()}
+          >
+            {copy.chooseFolder}
+          </button>
+          <p class="scan-accepts" id="{uid}-folders">{copy.folders}</p>
+        </div>
       </div>
     {/if}
-    <p class="scan-privacy"><strong>{copy.privacy}</strong> {copy.privacyBody}</p>
+
+    <dl class="scan-facts">
+      <dt>{copy.t1}</dt>
+      <dd>{copy.t1Body}</dd>
+      <dt>{copy.subject}</dt>
+      <dd>{copy.subjectBody}</dd>
+    </dl>
 
     <h3 class="scan-heading" id="{uid}-opens">{copy.result}</h3>
     <ul class="scan-opens" aria-labelledby="{uid}-opens">
@@ -723,7 +743,7 @@
           {@render iconGraphic('check')}
         </span>
         <span class="scan-part-name">{copy.labels.name}</span>
-        <span class="scan-part-status">{copy.opens.always}</span>
+        <span class="scan-part-status">{copy.opens.included}</span>
         <p class="scan-part-body">{copy.labels.body(CORTICAL, STRUCTURES)}</p>
       </li>
       <li class="scan-part">
@@ -768,15 +788,8 @@
       </li>
     </ul>
 
-    <dl class="scan-facts">
-      <dt>{copy.time}</dt>
-      <dd>{copy.timeBody}</dd>
-      <dt>{copy.subject}</dt>
-      <dd>{copy.subjectBody}</dd>
-      <dt>{copy.limits}</dt>
-      <dd>{copy.limitsBody}</dd>
-    </dl>
-    <p class="scan-methods"><MethodsLink page="scan" {lang} /></p>
+    <p class="scan-time">{copy.timeBody}</p>
+    <p class="scan-methods">{copy.limitsBody} <MethodsLink page="scan" {lang} /></p>
   {/if}
 </Dialog>
 
@@ -785,23 +798,31 @@
     .scan-title {
       margin: 0;
     }
-    .scan-lead {
+    .scan-privacy {
       margin: var(--space-2) 0 var(--space-4);
-      font-size: var(--text-ui);
-      line-height: var(--lh-ui);
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
       color: var(--text-secondary);
     }
     .scan-file,
     .scan-note,
     .scan-accepts,
-    .scan-privacy {
+    .scan-time {
       margin: 0;
       font-size: var(--text-caption);
       line-height: var(--lh-caption);
       color: var(--text-secondary);
     }
+    .scan-choices {
+      display: grid;
+      align-items: center;
+      grid-template-columns: max-content minmax(0, 1fr);
+      gap: var(--space-2) var(--space-4);
+      text-align: start;
+    }
     .scan-accepts {
-      text-wrap: balance;
+      text-wrap: pretty;
+      overflow-wrap: anywhere;
     }
     .scan-file {
       margin-block: var(--space-2);
@@ -813,8 +834,8 @@
     .scan-drop {
       display: grid;
       justify-items: center;
-      gap: var(--space-2);
-      padding: var(--space-5) var(--space-4);
+      gap: var(--space-3);
+      padding: var(--space-4);
       border: 1px dashed var(--border-control);
       border-radius: var(--radius-panel);
       background: var(--surface-navigation);
@@ -834,13 +855,15 @@
       align-items: center;
       justify-content: center;
       gap: var(--space-2) var(--space-3);
-      min-height: var(--control-height);
       margin: 0;
       font-size: var(--text-ui);
       line-height: var(--lh-ui);
+      font-weight: 500;
+      overflow-wrap: anywhere;
     }
     /* The series of a DICOM folder: one row each, the list scrolling past a dozen. */
     .scan-series {
+      min-width: 0;
       margin: 0;
       padding: 0;
       border: 0;
@@ -850,6 +873,7 @@
       padding: 0;
     }
     .scan-series-list {
+      margin-top: var(--space-3);
       max-height: 17rem;
       overflow-y: auto;
       border-block: 1px solid var(--border-subtle);
@@ -867,6 +891,9 @@
     }
     .scan-series-row + .scan-series-row {
       border-top: 1px solid var(--border-subtle);
+    }
+    .scan-series-row:has(:checked) {
+      background: var(--accent-wash);
     }
     .scan-series-row input {
       margin: 0;
@@ -902,11 +929,13 @@
       background: var(--primary-fill);
       color: var(--primary-ink);
     }
-    .scan-button:active {
-      transform: scale(var(--press-scale, 0.97));
+    .scan-button:disabled {
+      background: var(--surface-tonal);
+      color: var(--text-secondary);
+      cursor: default;
     }
-    .scan-privacy {
-      margin-top: var(--space-2);
+    .scan-button:enabled:active {
+      transform: scale(var(--press-scale, 0.97));
     }
     .scan-privacy strong {
       font-weight: 600;
@@ -1014,19 +1043,29 @@
     .scan-facts {
       display: grid;
       grid-template-columns: max-content minmax(0, 1fr);
-      gap: var(--space-1) var(--space-4);
+      gap: var(--space-2) var(--space-4);
       margin: var(--space-4) 0 0;
-      font-size: var(--text-caption);
-      line-height: var(--lh-caption);
+      font-size: var(--text-ui);
+      line-height: var(--lh-ui);
       color: var(--text-secondary);
     }
     .scan-facts dt {
       font-weight: 600;
+      color: var(--text-primary);
     }
     .scan-facts dd {
       margin: 0;
+      text-wrap: pretty;
+    }
+    .scan-time {
+      margin-top: var(--space-2);
     }
     .scan-methods {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-1) var(--space-4);
       margin: var(--space-3) 0 0;
       font-size: var(--text-ui);
       line-height: var(--lh-ui);
@@ -1254,13 +1293,13 @@
       margin-top: var(--space-4);
     }
     @media (hover: hover) and (pointer: fine) {
-      .scan-button:hover {
+      .scan-button:enabled:hover {
         background: var(--surface-tonal-hover);
       }
       .scan-needs .scan-button:hover {
         background: var(--surface-raised);
       }
-      .scan-button-primary:hover {
+      .scan-button-primary:enabled:hover {
         background: var(--primary-fill-hover);
       }
     }
@@ -1270,6 +1309,22 @@
       }
     }
     @media (max-width: 520px) {
+      .scan-choices {
+        grid-template-columns: minmax(0, 1fr);
+        text-align: center;
+        gap: var(--space-1);
+      }
+      .scan-choices .scan-button + p + .scan-button {
+        margin-top: var(--space-2);
+      }
+      .scan-series-row {
+        grid-template-columns: auto minmax(0, 1fr);
+        row-gap: 0;
+      }
+      .scan-series-meta {
+        grid-column: 2;
+        white-space: normal;
+      }
       /* A narrow sheet gives the width to the slices. */
       .scan-view {
         column-gap: var(--space-2);

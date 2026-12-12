@@ -12,7 +12,7 @@ import {
 import type { ScanListener } from './open.ts';
 import { ScanError } from './scan-error.ts';
 import { STATISTICS_FILE, type ScanStatistics } from './statistics.ts';
-import type { Subject } from './subject.ts';
+import { readSubjectFiles, type Subject } from './subject.ts';
 import type { Region } from '../../types/index.ts';
 
 /** A file as a chosen folder gives it: its path from the folder's parent. */
@@ -46,6 +46,16 @@ describe('the scans among the files given', () => {
     expect(sites.map((scan) => scan.subject.name)).toEqual(names(sites));
   });
 
+  it('refuses overlapping paths before files from two subjects can be combined', () => {
+    const white = 'bert/surf/lh.white';
+    const volume = 'bert/mri/orig.mgz';
+    for (const path of [white, volume]) {
+      expect(() => batchScans([placed(white), placed(volume), placed(path)])).toThrow(
+        expect.objectContaining({ code: 'subjectDuplicate', file: path }),
+      );
+    }
+  });
+
   it('are the archive Planum saved, alone, whether or not it holds surfaces', () => {
     const meshed = ['README.txt', 'provenance.json', 'mri/orig.mgz', 'stats/planum-statistics.csv'];
     const scans = batchScans(meshed.map((path) => placed(`t1-planum.zip/t1-planum/${path}`)));
@@ -53,7 +63,7 @@ describe('the scans among the files given', () => {
     expect(scans.map((scan) => scan.subject.archive)).toEqual([true]);
   });
 
-  it('refuses T1s given as a batch: two volumes without a subject, or one beside several subjects', () => {
+  it('refuses several T1s, or a T1 beside even one subject', () => {
     const refused = expect.objectContaining({ code: 'batchVolumes' });
     expect(() => batchScans([placed('study/a.nii.gz'), placed('study/b.mgz')])).toThrow(refused);
     // A BIDS dataset's T1w files.
@@ -68,19 +78,27 @@ describe('the scans among the files given', () => {
       placed('subjects/ernie/surf/lh.white'),
     ];
     expect(() => batchScans([...subjects, placed('subjects/sub-01_T1w.nii.gz')])).toThrow(refused);
-    // The volumes of a subject's, fsaverage's or a segmented folder are theirs.
+    expect(() => batchScans([subjects[0]!, placed('subjects/t1.nii.gz')])).toThrow(refused);
+    expect(batchScans([placed('s/t1.nii.gz'), placed('s/IM0001')])).toEqual([]);
+    expect(batchScans([placed('s/IM0001'), placed('s/IM0002')])).toEqual([]);
+  });
+
+  it('keeps incomplete subjects in the cohort and names the missing surface', async () => {
     const own = [
+      'subjects/bert/surf/lh.white',
+      'subjects/bert/mri/orig.mgz',
       'subjects/bert/mri/T1.mgz',
       'subjects/fsaverage/surf/lh.white',
       'subjects/fsaverage/mri/brain.mgz',
       'subjects/seg/mri/orig.mgz',
       'subjects/seg/mri/aseg.mgz',
     ].map(placed);
-    expect(names(batchScans([...subjects, ...own]))).toEqual(['bert', 'ernie']);
-    // One subject beside a volume is opened alone; one volume, or none as DICOM files are, is no batch.
-    expect(names(batchScans([subjects[0]!, placed('subjects/t1.nii.gz')]))).toEqual(['bert']);
-    expect(batchScans([placed('s/t1.nii.gz'), placed('s/IM0001')])).toEqual([]);
-    expect(batchScans([placed('s/IM0001'), placed('s/IM0002')])).toEqual([]);
+    const scans = batchScans(own);
+    expect(names(scans)).toEqual(['bert', 'seg']);
+    await expect(readSubjectFiles(scans[1]!.subject)).rejects.toMatchObject({
+      code: 'subjectFile',
+      file: 'surf/lh.white',
+    });
   });
 
   it('refuses a subject’s folder without surfaces, as FastSurfer’s --seg_only writes it, naming the file', () => {
@@ -97,9 +115,11 @@ describe('the scans among the files given', () => {
     expect(() =>
       batchScans(segmented.slice(0, 3).map((file) => placed(file.webkitRelativePath.slice(7)))),
     ).toThrow(expect.objectContaining({ code: 'subjectFile' }));
-    // Beside a volume, its own are left out.
+    // A separate raw volume cannot be mixed into this selection either.
     const beside = segmented.map((file) => placed(`study/old/${file.webkitRelativePath}`));
-    expect(batchScans([placed('study/a.nii.gz'), ...beside])).toEqual([]);
+    expect(() => batchScans([placed('study/a.nii.gz'), ...beside])).toThrow(
+      expect.objectContaining({ code: 'batchVolumes' }),
+    );
   });
 });
 
@@ -145,6 +165,8 @@ describe('a built scan’s measurements', () => {
   it('are its Statistics sheet as CSV, and how its cortex was made', () => {
     expect(measuredScan(built('a.nii', 'no-webgpu'))).toEqual({
       cortex: 'no-webgpu',
+      software: null,
+      review: false,
       csv: [
         'scan,measure,atlas,hemisphere,region,source_name,source_code,value,unit',
         'a.nii,volume,aseg,left,Left Thalamus,Left-Thalamus,10,7412,mm3',
@@ -152,6 +174,19 @@ describe('a built scan’s measurements', () => {
         '',
       ].join('\n'),
     });
+  });
+
+  it('identifies FastSurfer even when the folder also has a FreeSurfer stamp', () => {
+    const files = built('bert');
+    const json = (value: object) => new TextEncoder().encode(JSON.stringify(value)).buffer;
+    const statistics = JSON.parse(new TextDecoder().decode(files.get(STATISTICS_FILE)));
+    statistics.input = { file: 'bert', freesurfer: '7.4.1', fastsurfer: true };
+    files.set(STATISTICS_FILE, json(statistics));
+    files.set('manifest.json', json({ regions: REGIONS, scan_statistics: { review: true } }));
+    expect(measuredScan(files)).toMatchObject({ software: 'FastSurfer', review: true });
+    delete statistics.input.fastsurfer;
+    files.set(STATISTICS_FILE, json(statistics));
+    expect(measuredScan(files).software).toBe('FreeSurfer 7.4.1');
   });
 });
 
@@ -300,7 +335,7 @@ describe('a batch’s table', () => {
     const scans = [
       measured('bert'),
       failed('b, "copy"', new ScanError('subjectGrid')),
-      { name: 'c', subject: subject('c'), status: 'cancelled' },
+      { name: 'c\rcopy', subject: subject('c\rcopy'), status: 'cancelled' },
       measured('ernie'),
     ] as BatchEntry[];
     expect(batchCsv(scans, reason)!.split('\n')).toEqual([
@@ -309,6 +344,7 @@ describe('a batch’s table', () => {
       'bert,volume,aseg,left,Left Thalamus,Left-Thalamus,10,7412,mm3',
       'bert,white matter to cortex intensity,,,,,,1.5,ratio',
       '"b, ""copy""",failed,,,,"refused, subjectGrid",,,',
+      '"c\rcopy",cancelled,,,,,,,',
       'ernie,cortex,,,,subject,,,',
       'ernie,volume,aseg,left,Left Thalamus,Left-Thalamus,10,7412,mm3',
       'ernie,white matter to cortex intensity,,,,,,1.5,ratio',

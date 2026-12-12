@@ -44,7 +44,7 @@ describe('provenance.json', () => {
     for (const statistics of [FITTED, SUBJECT, MESHED]) {
       const written = made(statistics);
       const exported = { ...written, exported: { date: '2026-12-09', planum: '0.1.2' } };
-      expect(readProvenance(bytes(exported))).toEqual(written);
+      expect(readProvenance(bytes(exported))).toEqual({ provenance: written, sha256: undefined });
     }
     // The folder's FreeSurfer, where its build stamp names one.
     expect(made(SUBJECT).steps).toEqual([
@@ -145,7 +145,7 @@ describe('provenance.json', () => {
       tool: 'FastSurfer CerebNet',
       model: expect.stringContaining('doi:10.5281/zenodo.10390742, CC BY 4.0'),
     });
-    expect(readProvenance(bytes(written))).toEqual(written);
+    expect(readProvenance(bytes(written)).provenance).toEqual(written);
   });
 
   it('refuses one of an earlier form as an earlier Planum’s', () => {
@@ -167,6 +167,26 @@ describe('provenance.json', () => {
     const cases: Record<string, object> = {
       version: { ...fitted, schema_version: PROVENANCE_SCHEMA + 1 },
       'no input file': { ...fitted, input: { shape: [256, 256, 256] } },
+      'invalid checksum': {
+        ...fitted,
+        exported: { date: '2026-11-10', planum: '0.1.2', sha256: { 'mri/orig.mgz': 'abc' } },
+      },
+      'missing processing steps': { ...fitted, steps: undefined },
+      'invalid processing step': { ...fitted, steps: [null] },
+      'a fitted cortex with only a reading step': { ...fitted, steps: subject.steps },
+      'fractional shape': { ...fitted, input: { ...fitted.input, shape: [176, 220.5, 220] } },
+      'zero voxel size': { ...fitted, input: { ...fitted.input, voxel_mm: [1, 1, 0] } },
+      'wrong grid': { ...fitted, grid: { ...fitted.grid, shape: [255, 256, 256] } },
+      'wrong orientation': { ...fitted, grid: { ...fitted.grid, orientation: 'RAS' } },
+      'negative duration': { ...fitted, seconds: { ...fitted.seconds, building: -1 } },
+      'missing hemisphere': {
+        ...fitted,
+        registration: { left: { distance_error_percent: 5, folds: 0 } },
+        seconds: { ...fitted.seconds, registration: 5 },
+      },
+      'unknown folder atlas': { ...subject, folder_atlases: ['desikan', 'custom'] },
+      'no Desikan annotation': { ...subject, folder_atlases: [] },
+      'invalid version type': { ...subject, input: { ...subject.input, freesurfer: 8 } },
       'another cortex': { ...fitted, cortex: 'inflated' },
       'no grid': { ...fitted, grid: { ...fitted.grid, vox2ras: GRID_TO_SCANNER.slice(0, 3) } },
       'a grid of text': {

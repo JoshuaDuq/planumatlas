@@ -104,6 +104,10 @@ describe('talairach.xfm', () => {
     expect(estimatedTiv(readTalairach(XFM))).toBeCloseTo(1_948_106 / 1.1 ** 3, 6);
   });
 
+  it.each(['0', '-1.1', '1e-308', '1.7e308'])('refuses an invalid eTIV for x scale %s', (x) => {
+    expect(() => estimatedTiv(readTalairach(XFM.replace('1.1', x)))).toThrow('talairach.xfm');
+  });
+
   it('places a voxel of the conformed grid at its MNI305 x', () => {
     // FreeSurfer's conformed LIA grid: x = 128 − i in scanner millimetres.
     const conformed = [

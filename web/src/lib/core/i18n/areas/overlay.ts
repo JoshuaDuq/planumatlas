@@ -131,6 +131,8 @@ export const en = {
       `This file is truncated: its data needs ${grouped(needed)} bytes but the file has ${grouped(size)}.`,
     intercept: (intercept: number) => `This file’s scaling intercept (scl_inter) is ${intercept}.`,
     overflow: (value: number) => `This file holds the value ${value}, beyond the float32 range.`,
+    spatialUnits:
+      'This grid uses unsupported spatial units. Convert the image geometry to millimetres.',
     orientation:
       'This file states no orientation (sform and qform codes are 0), so it cannot be placed.',
     affineFinite: 'This file’s affine has a non-finite entry.',
@@ -282,6 +284,8 @@ export const fr: typeof en = {
       `L’ordonnée à l’origine de la mise à l’échelle (scl_inter) de ce fichier vaut ${intercept}.`,
     overflow: (value: number) =>
       `Ce fichier contient la valeur ${value}, hors de la plage des float32.`,
+    spatialUnits:
+      'Les unités spatiales de cette grille ne sont pas prises en charge. Convertissez la géométrie de l’image en millimètres.',
     orientation:
       'Ce fichier n’indique aucune orientation (codes sform et qform à 0) : il ne peut pas être placé.',
     affineFinite: 'La matrice affine de ce fichier contient une valeur non finie.',

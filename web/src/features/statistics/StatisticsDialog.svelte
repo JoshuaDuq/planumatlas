@@ -1,9 +1,8 @@
 <!--
   The Statistics sheet of the reader's scan, opened from the Subject list while it is the subject:
-  how the fit ran, the agreement the method reached with FreeSurfer on two test scans, then the
-  measurements, FreeSurfer's global volumes first and its quality measures last (with the labels and
-  surfaces as files, and a subject folder's CSV of every one: a T1's are estimates). A registration past
-  the test scans' checks is said first.
+  how the fit ran, then the measurements, FreeSurfer's global volumes first and its quality measures
+  last (with the labels and surfaces as files, and a subject folder's CSV of every one: a T1's are
+  estimates). A registration past the test scans' checks is said first.
   Native modal Dialog, as the provenance sheet.
 -->
 <script lang="ts">
@@ -21,6 +20,7 @@
   } from '../../lib/core/user-scan/statistics.ts';
   import { announce } from '../../lib/ui/announcer.svelte.ts';
   import Dialog from '../../lib/ui/Dialog.svelte';
+  import MethodsLink from '../info/MethodsLink.svelte';
   import { localFiles } from '../../lib/core/assets/local-anatomy.ts';
   import { scanExport } from '../../lib/core/user-scan/export.ts';
   import { downloadBytes, downloadText } from '../../lib/ui/download.ts';
@@ -30,7 +30,6 @@
     instant?: boolean;
     lang: Language;
     regions: readonly Region[];
-    atlases: readonly string[];
     statistics: ScanStatistics;
     /** The archive the scan was read back from, if it was. */
     archive?: string | null;
@@ -45,7 +44,6 @@
     instant = $bindable(false),
     lang,
     regions,
-    atlases,
     statistics,
     archive = null,
     atlas,
@@ -53,7 +51,7 @@
   }: Props = $props();
 
   const copy = $derived(statisticsCopy(lang));
-  const sheet = $derived(statisticsSheet({ regions, atlases, statistics, atlas, lang }));
+  const sheet = $derived(statisticsSheet({ regions, statistics, atlas, lang }));
   const uid = $props.id();
   // A FreeSurfer term under a name (EstimatedTotalIntraCranialVol) wraps between its words.
   const words = (term: string) => term.split(/(?<=[a-z])(?=[A-Z])/);
@@ -72,15 +70,21 @@
   // A cortex with surfaces: fitted, or a subject folder's own.
   const surfaces = $derived(statistics.cortex === 'fitted' || subject);
   let exporting = $state(false);
+  let failedExport = $state.raw<ScanStatistics | null>(null);
 
   async function saveFiles() {
-    const files = localFiles();
-    if (!files) throw new Error('No scan is open.');
+    const source = statistics;
+    failedExport = null;
     exporting = true;
     try {
+      const files = localFiles();
+      if (!files) throw new Error('No scan is open.');
       const { name, bytes } = await scanExport(files, new Date());
       downloadBytes(bytes, name, 'application/zip');
       announce(copy.filesDownloaded);
+    } catch (error) {
+      console.error(error);
+      failedExport = source;
     } finally {
       exporting = false;
     }
@@ -119,12 +123,22 @@
   </table>
 {/snippet}
 
-<Dialog bind:open bind:instant {fallbackFocus} isolateKeys closeLabel={t(lang, 'footer').close}>
+<Dialog
+  bind:open
+  bind:instant
+  {fallbackFocus}
+  isolateKeys
+  variant="wide"
+  closeLabel={t(lang, 'footer').close}
+>
   {#snippet heading(id)}
     <!-- svelte-ignore a11y_autofocus -->
     <h2 {id} class="statistics-title" tabindex="-1" autofocus>{copy.title}</h2>
   {/snippet}
-  <p class="statistics-lead">{copy.lead(subject)}</p>
+  <div class="statistics-intro">
+    <p class="statistics-lead">{copy.lead(subject)}</p>
+    <MethodsLink page="scan" {lang} />
+  </div>
   {#if archive}
     <p class="statistics-note">{copy.readBack(archive)}</p>
   {/if}
@@ -136,10 +150,14 @@
   {/each}
 
   <section aria-labelledby="{uid}-fit">
-    <h3 id="{uid}-fit" class="statistics-heading">{copy.fit}</h3>
+    <h3 id="{uid}-fit" class="statistics-heading">{subject ? copy.source : copy.processing}</h3>
     <dl class="statistics-facts">
       <dt>{copy.file}</dt>
       <dd class="statistics-file">{sheet.file}</dd>
+      {#if sheet.software}
+        <dt>{copy.software}</dt>
+        <dd>{sheet.software}</dd>
+      {/if}
       <dt>{copy.input}</dt>
       <dd>{sheet.input}</dd>
       <dt>{copy.cortex}</dt>
@@ -154,14 +172,6 @@
       {@render table(sheet.registration, copy.registration)}
     {/if}
   </section>
-
-  {#if sheet.agreement}
-    <section aria-labelledby="{uid}-agreement">
-      <h3 id="{uid}-agreement" class="statistics-heading">{copy.agreement}</h3>
-      <p class="statistics-note">{copy.agreementLead}</p>
-      {@render table(sheet.agreement, copy.agreement)}
-    </section>
-  {/if}
 
   <section aria-labelledby="{uid}-measurements">
     <h3 id="{uid}-measurements" class="statistics-heading">{copy.measurements}</h3>
@@ -222,10 +232,13 @@
       {#if subject}
         <button type="button" onclick={save}>{copy.downloadCsv}</button>
       {/if}
-      <button type="button" disabled={exporting} onclick={saveFiles}>
-        {copy.downloadFiles(surfaces)}
+      <button type="button" disabled={exporting} aria-busy={exporting} onclick={saveFiles}>
+        {exporting ? copy.preparingFiles : copy.downloadFiles(surfaces)}
       </button>
     </div>
+    {#if failedExport === statistics}
+      <p class="statistics-warning statistics-after" role="alert">{copy.filesFailed}</p>
+    {/if}
     <p class="statistics-note">{copy.filesNote(surfaces)}</p>
   </section>
 </Dialog>
@@ -235,31 +248,46 @@
     .statistics-title {
       margin: 0;
     }
-    .statistics-lead,
+    .statistics-intro {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-1) var(--space-3);
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: var(--space-3);
+      font-size: var(--text-ui);
+      line-height: var(--lh-ui);
+    }
+    .statistics-lead {
+      margin: 0;
+    }
     .statistics-note {
       margin: 0 0 var(--space-2);
+      overflow-wrap: anywhere;
       font-size: var(--text-caption);
       line-height: var(--lh-caption);
       color: var(--text-secondary);
     }
     .statistics-warning {
       margin: 0 0 var(--space-2);
+      padding-inline-start: var(--space-2);
+      border-inline-start: 2px solid currentColor;
       font-size: var(--text-ui);
       font-weight: 500;
       line-height: var(--lh-ui);
     }
     .statistics-heading {
-      margin: var(--space-4) 0 var(--space-1);
-      font-size: var(--text-ui);
+      margin: var(--space-4) 0 var(--space-2);
+      font-size: var(--text-title);
       font-weight: 600;
       line-height: var(--lh-ui);
     }
     .statistics-subheading {
       margin: var(--space-3) 0 var(--space-1);
-      font-size: var(--text-caption);
+      font-size: var(--text-ui);
       font-weight: 600;
-      line-height: var(--lh-caption);
-      color: var(--text-secondary);
+      line-height: var(--lh-ui);
     }
     .statistics-table {
       width: 100%;
@@ -331,6 +359,15 @@
     .statistics-facts dd {
       margin: 0;
     }
+    @media (max-width: 480px) {
+      .statistics-facts {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 0;
+      }
+      .statistics-facts dt:not(:first-child) {
+        margin-top: var(--space-2);
+      }
+    }
     .statistics-file {
       overflow-wrap: anywhere;
     }
@@ -356,8 +393,12 @@
       line-height: var(--lh-ui);
       cursor: pointer;
     }
+    .statistics-actions button:disabled {
+      cursor: progress;
+      color: var(--text-secondary);
+    }
     @media (hover: hover) and (pointer: fine) {
-      .statistics-actions button:hover {
+      .statistics-actions button:enabled:hover {
         background: var(--surface-tonal-hover);
       }
     }

@@ -120,7 +120,7 @@ function expectReadBack(
   expect(differing.map(([name]) => name)).toEqual([]);
   type Manifest = {
     anatomy: { reconstruction: string };
-    scan_statistics: { archive?: string };
+    scan_statistics: { archive?: string; review?: boolean };
     coordinate_spaces?: CoordinateSpaces;
     regions: Region[];
   };
@@ -129,6 +129,7 @@ function expectReadBack(
   const [before, after] = [saved, read].map((files) => parsed<Manifest>(files, 'manifest.json'));
   // The panels say where it was read from; the statistics, how long building it took this time.
   expect(after!.scan_statistics.archive).toBe(archive);
+  if (cortex === 'no-licence') expect(after!.scan_statistics.review).toBe(true);
   expect(after!.anatomy.reconstruction).toBe(
     `${before!.anatomy.reconstruction}; read back from the archive ${archive}`,
   );
@@ -276,6 +277,9 @@ describe('a FreeSurfer subject among the files of a folder', () => {
       paths.map((path) => placed(`sub-01_T1w-planum/${path}`));
     const top = [EXPORT_README, PROVENANCE_FILE, EXPORT_STATISTICS];
     const folder = archive(...top, EXPORT_T1, 'surf/lh.white');
+    expect(
+      subjectFolder(archive(PROVENANCE_FILE, EXPORT_STATISTICS, EXPORT_T1, 'surf/lh.white')),
+    ).toMatchObject({ archive: true });
     const subject = subjectFolder(folder)!;
     expect(subject).toMatchObject({ name: 'sub-01_T1w-planum', archive: true });
     expect([...subject.files.keys()]).toEqual([...top, EXPORT_T1, 'surf/lh.white']);
@@ -446,8 +450,14 @@ describe('a FreeSurfer subject among the files of a folder', () => {
     expect(subjectBuffers(read)).toHaveLength(14);
 
     // With --fsaparc the folder holds FreeSurfer's own annotation beside the mapped one.
-    const both = fast.map((file) =>
+    const mixed = fast.map((file) =>
       file.name === 'rh.aparc.annot' ? placed('sub-01/label/rh.aparc.annot', 'recon-all’s') : file,
+    );
+    await expect(readSubjectFiles(subjectFolder(mixed)!)).rejects.toMatchObject({
+      code: 'subjectAnnotations',
+    });
+    const both = fast.map((file) =>
+      file.name.endsWith('.aparc.annot') ? placed(pathOf(file), 'recon-all’s') : file,
     );
     expect(await readSubjectFiles(subjectFolder(both)!)).toMatchObject({
       fastsurfer: true,
@@ -561,6 +571,12 @@ describe('a subject folder’s FreeSurfer version', () => {
 });
 
 describe('a subject’s labels', () => {
+  it.each([NaN, Infinity, -1, 10.25])('rejects %s instead of treating it as background', (code) => {
+    expect(() => subjectCodes(Float32Array.of(0, code))).toThrow(
+      expect.objectContaining({ code: 'subjectData', file: 'mri/aparc+aseg.mgz' }),
+    );
+  });
+
   it('keeps the codes the anatomy draws or reads, and no other', () => {
     // Thalamus, white matter, CSF, a parcel of each side; hypointensities, choroid plexus, the
     // unknown cortex and the callosal "parcel" are not drawn.
@@ -1333,6 +1349,33 @@ describe('the anatomy of a subject', () => {
     second!.forEach((entry, n) =>
       expect(Buffer.compare(entry.bytes, first![n]!.bytes), entry.name).toBe(0),
     );
+    // Avoid serialising the full subject buffers if a damaged archive unexpectedly opens.
+    const check = async (files: Map<string, File>) => {
+      await readSubjectFiles({ ...subject, files });
+    };
+    for (const file of ['mri/norm.mgz', 'label/lh.cortex.label', 'mri/transforms/talairach.xfm']) {
+      const files = new Map(subject.files);
+      expect(files.delete(file)).toBe(true);
+      await expect(check(files)).rejects.toMatchObject({ code: 'archiveFile', file });
+    }
+    const changed = new Map(subject.files);
+    const thickness = 'surf/lh.thickness';
+    const altered = new Uint8Array(await changed.get(thickness)!.arrayBuffer());
+    altered[altered.length - 1] = altered.at(-1)! ^ 1;
+    changed.set(thickness, placed(thickness, altered));
+    await expect(check(changed)).rejects.toMatchObject({
+      code: 'archiveChanged',
+      file: thickness,
+    });
+    // Previous exports named the optional inputs in the README without checksums.
+    const legacy = new Map(subject.files);
+    legacy.set(PROVENANCE_FILE, placed(PROVENANCE_FILE, saved.get(PROVENANCE_FILE)!));
+    await expect(readSubjectFiles({ ...subject, files: legacy })).resolves.toHaveProperty('cortex');
+    legacy.delete('label/rh.cortex.label');
+    await expect(check(legacy)).rejects.toMatchObject({
+      code: 'archiveFile',
+      file: 'label/rh.cortex.label',
+    });
     subject.files.delete('surf/rh.sulc');
     await expect(readSubjectFiles(subject)).rejects.toMatchObject({
       code: 'archiveFile',
@@ -1383,7 +1426,7 @@ describe('the anatomy of a subject', () => {
       expect(kept.length).toBeLessThan(rows(current!).length);
       expect(rows(earlier!)).toEqual(kept);
       const sheet = (statistics: ScanStatistics) =>
-        statisticsSheet({ regions, atlases: [], statistics, atlas: 'desikan', lang: 'en' });
+        statisticsSheet({ regions, statistics, atlas: 'desikan', lang: 'en' });
       expect(sheet(current!).cautions).toEqual([]);
       expect(sheet(earlier!).cautions).toEqual([
         expect.stringMatching(/^FreeSurfer 5\.2\.0 wrote this folder\. /),
@@ -1407,8 +1450,7 @@ describe('the anatomy of a subject', () => {
         regions: Region[];
       };
       const cautions = (statistics: ScanStatistics) =>
-        statisticsSheet({ regions, atlases: [], statistics, atlas: 'desikan', lang: 'en' })
-          .cautions;
+        statisticsSheet({ regions, statistics, atlas: 'desikan', lang: 'en' }).cautions;
       expect(cautions(reopened)).toEqual(cautions(before));
     }, 120_000);
 
@@ -1510,6 +1552,8 @@ describe('the anatomy of a subject', () => {
       const read = <T>(file: string) => JSON.parse(new TextDecoder().decode(fast.get(file))) as T;
       const statistics = read<ScanStatistics>(STATISTICS_FILE);
       expect(statistics.input.fastsurfer).toBe(true);
+      expect(statistics.input.desikan_mapped).toBe(true);
+      expect(read<{ cautions: string[] }>(PROVENANCE_FILE).cautions).toContain('desikan-mapped');
       const own = json<ScanStatistics>(STATISTICS_FILE);
       // The same figures.
       expect(statistics.partial_volumes).toEqual(own.partial_volumes);
@@ -1522,8 +1566,7 @@ describe('the anatomy of a subject', () => {
       expect(rows(statistics).every((row) => row.includes(',mri_segstats Volume_mm3,'))).toBe(true);
       expect(rows(own).some((row) => row.includes('mri_segstats'))).toBe(false);
       const note = (of: ScanStatistics) =>
-        statisticsSheet({ regions, atlases: [], statistics: of, atlas: 'desikan', lang: 'en' })
-          .structuresNote;
+        statisticsSheet({ regions, statistics: of, atlas: 'desikan', lang: 'en' }).structuresNote;
       expect(note(statistics)).toContain('FastSurfer’s segstats.py');
       expect(note(own)).not.toContain('FastSurfer');
     });
@@ -1666,7 +1709,6 @@ describe('the anatomy of a subject', () => {
       ) as ScanStatistics;
       const sheet = statisticsSheet({
         regions,
-        atlases: [],
         statistics,
         atlas: 'desikan',
         lang: 'en',
@@ -1718,6 +1760,15 @@ describe('the anatomy of a subject', () => {
       const provenance = unzipped.find((file) => pathOf(file).endsWith(PROVENANCE_FILE))!;
       const written = JSON.parse(await provenance.text()) as { steps: { step: string }[] };
       written.steps.push({ step: 'lobules' });
+      const withoutLobules = unzipped
+        .filter((file) => !pathOf(file).endsWith(CEREBNET_FILE))
+        .map((file) =>
+          file === provenance ? placed(pathOf(file), JSON.stringify(written)) : file,
+        );
+      await expect(readSubjectFiles(subjectFolder(withoutLobules)!)).rejects.toMatchObject({
+        code: 'archiveFile',
+        file: CEREBNET_FILE,
+      });
       const browser = await reopen(
         unzipped.map((file) =>
           file === provenance ? placed(pathOf(file), JSON.stringify(written)) : file,
@@ -1802,6 +1853,19 @@ describe('the anatomy of a subject', () => {
       ).slice().buffer,
     };
     const cases = [
+      // The sphere has as many vertices as the cortex but a different triangulation.
+      {
+        sphere: writeSurface(
+          Float32Array.from(vertices.flat(), (x) => 100 * x!),
+          faces.slice(0, -3),
+        ).slice().buffer,
+      },
+      {
+        thickness: writeVertexValues(
+          new Float32Array(vertices.length).fill(-1),
+          faces.length / 3,
+        ).slice().buffer,
+      },
       // A pial surface that ends a triangle early.
       {
         pial: writeSurface(new Float32Array(vertices.length * 3), faces.slice(0, -3)).slice()

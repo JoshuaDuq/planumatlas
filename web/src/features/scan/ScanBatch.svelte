@@ -62,15 +62,22 @@
   }
 </script>
 
-<p class="batch-lead">{copy.lead}</p>
-<div class="batch-progress">
-  <progress aria-label={copy.progress} value={batch.share} max="1"></progress>
-  <p class="batch-figure">
-    <span class="batch-percent">{percent(batch.share, lang)}</span>
-    <span>{copy.ended(ended, total)} · {words.dialog.elapsed(clock(batch.elapsed))}</span>
-  </p>
+<div class="batch-summary" class:complete={!batch.running}>
+  <p class:visually-hidden={batch.running} role="status">{said}</p>
+  {#if batch.running}
+    <p class="batch-lead">{copy.lead}</p>
+    <progress aria-label={copy.progress} value={batch.share} max="1"></progress>
+    <p class="batch-figure">
+      <span class="batch-percent">{percent(batch.share, lang)}</span>
+      <span>{copy.ended(ended, total)} · {words.dialog.elapsed(clock(batch.elapsed))}</span>
+    </p>
+  {:else}
+    <span class="batch-note">{words.dialog.elapsed(clock(batch.elapsed))}</span>
+  {/if}
 </div>
-<p class="visually-hidden" role="status">{said}</p>
+{#if !batch.running && measured}
+  <p class="batch-lead">{copy.report}</p>
+{/if}
 
 <div class="batch-actions">
   {#if batch.running}
@@ -103,7 +110,7 @@
             {words.stages[scan.progress.stage]}
             {percent(scan.share, lang)}
           {:else if scan.status === 'measured'}
-            {sheet.cortexValue[scan.cortex]}
+            {[copy.measured, scan.software, scan.review && copy.review].filter(Boolean).join(' · ')}
           {:else if scan.status === 'failed'}
             <strong>{copy.failed}.</strong>
             {reason(scan.error, lang)}
@@ -168,7 +175,18 @@
       font-variant-numeric: tabular-nums;
       color: var(--text-secondary);
     }
+    .batch-summary.complete {
+      display: flex;
+      padding-top: var(--space-3);
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .batch-summary.complete p,
     .batch-percent {
+      margin: 0;
       font-size: var(--text-ui);
       font-weight: 600;
       line-height: var(--lh-ui);

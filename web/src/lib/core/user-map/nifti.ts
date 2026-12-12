@@ -40,6 +40,12 @@ export function volumeOf(
   return { shape, voxelToWorld, data, intent, description };
 }
 
+/** The original affine is read in mm. Unspecified units retain the existing mm convention. */
+export function usesMillimetres(view: DataView): boolean {
+  const spatial = view.getUint8(123) & 7;
+  return spatial === 0 || spatial === 2;
+}
+
 /** `xyzt_units` time codes (NIFTI_UNITS_SEC, _MSEC, _USEC) in seconds. */
 const TIME_UNITS: Readonly<Record<number, number>> = { 8: 1, 16: 1e-3, 24: 1e-6 };
 
@@ -243,6 +249,8 @@ function layout(view: DataView) {
   }
 
   const { shape, count } = imageShape(view, little);
+
+  if (!usesMillimetres(view)) throw new MapFileError('spatialUnits');
 
   const code = view.getInt16(70, little);
   const type = DATA_TYPES[code];
