@@ -259,6 +259,9 @@
     })),
   ]);
   const defaultDetail = $derived(defaultDetailOf(detailLevels.map((id) => ({ id }))));
+  const comparesPrecision = $derived(
+    Object.keys(copy.precision).every((id) => detailLevels.includes(id)),
+  );
   const detailOptions = $derived<Choice[]>(
     detailLevels.map((id) => ({
       value: id,
@@ -266,7 +269,8 @@
       aside: aside('detail', id, null),
       note: line('detail', id, shown.detail, brief(id)),
       isDefault: id === defaultDetail,
-      precision: copy.precision[id],
+      // Each level's precision is said against the other's, so only where both are listed.
+      precision: comparesPrecision ? copy.precision[id] : undefined,
     })),
   );
   const lobulesSaid = $derived(
