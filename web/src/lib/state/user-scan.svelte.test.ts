@@ -20,6 +20,10 @@ import {
   type ScanWork,
 } from './user-scan.svelte.ts';
 
+// The TractSeg folder's placing (core/user-scan/tracts/open.ts) is driven here: it needs a worker.
+const placeTracts = vi.hoisted(() => vi.fn<() => Promise<boolean>>());
+vi.mock('../core/user-scan/tracts/open.ts', () => ({ placeTracts }));
+
 const file = (name = 'T1w.nii.gz') => new File([new Uint8Array(4)], name);
 const planes = <T>(make: () => T): Planes<T> => ({
   sagittal: make(),
@@ -84,7 +88,13 @@ async function setup({
   const measured = vi.fn();
   const subjectOpens: boolean[] = [];
   const store = createUserScanStore({
-    follower: { open: opened, showAtlases: shown, registered, registrationFailed, measured },
+    follower: {
+      open: opened,
+      showAtlases: shown,
+      registered,
+      registrationFailed,
+      measured,
+    },
     check,
     storage: storage as unknown as Storage,
     ...(keeper && { keeper }),
@@ -290,7 +300,13 @@ test('the lobules follow the open scan: staged for the app’s next opening, and
   store.showAtlases();
   expect(shown).toHaveBeenCalledOnce();
   adoptStagedFiles();
-  store.follow({ open: opened, showAtlases: shown, registered, registrationFailed, measured });
+  store.follow({
+    open: opened,
+    showAtlases: shown,
+    registered,
+    registrationFailed,
+    measured,
+  });
   expect(servedAtlases()).toEqual(['desikan', 'lobules']);
   expect(store.lobulesStaged).toBe(false);
 });
@@ -1104,4 +1120,43 @@ test('another scan can be read while a kept scan is saved again as its registrat
   expect(store.kept).toEqual(scan);
   store.cancel();
   await next;
+});
+
+test('a TractSeg folder placed on the open scan opens the app again, which says so once, and is kept with a kept scan', async () => {
+  const folder = { masks: [], tracks: new Map<string, File>() };
+  const signal = new AbortController().signal;
+  const { keeper, calls } = fakeKeeper();
+  const { store, shown, on, settle } = await setup({ keeper });
+  const reading = store.read(file());
+  // A scan not yet open takes no folder.
+  await expect(store.readTracts(folder, 'out', () => {}, signal)).rejects.toThrow(
+    'A scan is being processed.',
+  );
+  // Once the scan is open it does, while its lobules run.
+  on().onOpen(built());
+  placeTracts.mockResolvedValueOnce(true);
+  await store.readTracts(folder, 'out', () => {}, signal);
+  expect(shown).toHaveBeenCalledOnce();
+  expect(store.takeTractsPlaced()).toBe(true);
+  shown.mockClear();
+  settle().resolve(built());
+  await reading;
+  await store.keep();
+
+  // Nothing placed (cancelled, or the scan replaced): the app stays as it is.
+  placeTracts.mockResolvedValueOnce(false);
+  await store.readTracts(folder, 'out', () => {}, signal);
+  expect(shown).not.toHaveBeenCalled();
+  expect(store.takeTractsPlaced()).toBe(false);
+  const before = calls.length;
+
+  placeTracts.mockResolvedValueOnce(true);
+  const progress = () => {};
+  await store.readTracts(folder, 'out', progress, signal);
+  expect(placeTracts).toHaveBeenLastCalledWith(folder, 'out', progress, signal);
+  expect(shown).toHaveBeenCalledOnce();
+  expect(calls.slice(before)).toEqual(['keep']);
+  // The app that opens again on the scan says so once.
+  expect(store.takeTractsPlaced()).toBe(true);
+  expect(store.takeTractsPlaced()).toBe(false);
 });

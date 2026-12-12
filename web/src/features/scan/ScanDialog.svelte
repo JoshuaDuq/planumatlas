@@ -16,6 +16,7 @@
   import { MINDSNAP_CODES, isCortex, regionId } from '../../lib/core/user-scan/mindsnap.ts';
   import { ScanError, scanChunk, scanReason } from '../../lib/core/user-scan/scan-error.ts';
   import type { ScanStage } from '../../lib/core/user-scan/scan.ts';
+  import { tractFolder } from '../../lib/core/user-scan/tracts/folder.ts';
   import {
     VIEW_EDGES,
     VIEW_PLANES,
@@ -49,6 +50,7 @@
       | 'batch'
       | 'readBatch'
       | 'dismissBatch'
+      | 'readTracts'
     >;
     /** Takes focus on close when the opener is hidden: the data summary that shows it again. */
     fallbackFocus: () => HTMLElement | null;
@@ -138,6 +140,7 @@
 
   let input = $state<HTMLInputElement>();
   let folderInput = $state<HTMLInputElement>();
+  let tractInput = $state<HTMLInputElement>();
   let title = $state<HTMLElement>();
   let dropping = $state(false);
   // One file of these names is a volume; anything else, or several files, is read as DICOM. A .hdr
@@ -155,10 +158,14 @@
   let chosen = $state('');
   /** The share of the files listed so far, 0 to 1: it moves as each folder of several is read. */
   let listed = $state(0);
+  /** A TractSeg folder being placed on the open scan: its name and the share done, 0 to 1. */
+  let placing = $state.raw<{ name: string; share: number } | null>(null);
   /** What could not be read before it reached the scan: its name and why. */
   let failed = $state.raw<{ name: string; error: unknown } | null>(null);
   let converting: AbortController | null = null;
   const busy = () => scan.state.status === 'working' || converting !== null;
+  /** The open scan is still processed (its lobules, its registration): it takes a TractSeg folder. */
+  const takesTracts = $derived(work !== null && work.opened && !work.subject);
 
   async function run(name: string, work: (signal: AbortSignal) => Promise<void>) {
     const controller = (converting = new AbortController());
@@ -189,9 +196,24 @@
    * DICOM files without a volume are listed. Only a lone series identified as T1w opens directly.
    */
   function take(files: File[], name: string) {
-    if (!files.length || busy()) return;
+    if (!files.length || converting !== null) return;
+    // A TractSeg output folder holds many volumes and is no scan: its tracts join the open scan.
+    const tracts = tractFolder(files);
+    // A scan being processed takes nothing else.
+    if (scan.state.status === 'working' && !(tracts && takesTracts)) return;
     failed = null;
     scan.dismissBatch();
+    if (tracts) {
+      scan.dismiss();
+      return void run(name, async (signal) => {
+        placing = { name, share: 0 };
+        try {
+          await scan.readTracts(tracts, name, (share) => (placing = { name, share }), signal);
+        } finally {
+          placing = null;
+        }
+      });
+    }
     const volumes = files.filter(({ name }) => VOLUME.test(name));
     if (
       volumes.length === 1 &&
@@ -263,7 +285,7 @@
   function ondragover(event: DragEvent) {
     if (!open || !holdsFiles(event)) return;
     event.preventDefault();
-    if (busy()) {
+    if (busy() && !(takesTracts && converting === null)) {
       event.dataTransfer!.dropEffect = 'none';
       return;
     }
@@ -605,6 +627,48 @@
         <button type="button" class="scan-button" onclick={cancel}>{words.cancel}</button>
       {/if}
     </div>
+    {#if takesTracts}
+      {#if failed}
+        <p class="scan-notice scan-error" role="alert">
+          <strong>{copy.failed(failed.name)}</strong>
+          {reason(failed.error)}
+        </p>
+      {/if}
+      <div class="scan-foot">
+        {#if placing}
+          <p class="scan-note">
+            <span role="status">{copy.tracts.placing(placing.name)}</span>
+            {#if placing.share > 0}
+              <span class="scan-percent" aria-hidden="true">{percent(placing.share, lang)}</span>
+            {/if}
+          </p>
+          <button type="button" class="scan-button" onclick={leaveDicom}>{copy.tracts.stop}</button>
+        {:else}
+          <p class="scan-note" id="{uid}-tracts">{copy.tracts.adds}</p>
+          <button
+            type="button"
+            class="scan-button"
+            aria-describedby="{uid}-tracts"
+            onclick={() => tractInput?.click()}
+          >
+            {copy.tracts.choose}
+          </button>
+        {/if}
+      </div>
+      <input
+        bind:this={tractInput}
+        class="visually-hidden"
+        type="file"
+        webkitdirectory
+        tabindex="-1"
+        aria-hidden="true"
+        onchange={(event) => {
+          const files = Array.from(event.currentTarget.files ?? []);
+          event.currentTarget.value = '';
+          take(files, named(files, files[0]?.webkitRelativePath.split('/')[0]));
+        }}
+      />
+    {/if}
   {:else}
     <p class="scan-privacy"><strong>{copy.privacy}</strong> {copy.privacyBody}</p>
     {#if failed ?? (current.status === 'error' ? current : null)}
@@ -688,6 +752,16 @@
         >
           {copy.dicom.open}
         </button>
+      </div>
+    {:else if placing}
+      <div class="scan-drop">
+        <p class="scan-drop-line">
+          <span role="status">{copy.tracts.placing(placing.name)}</span>
+          {#if placing.share > 0}
+            <span class="scan-percent" aria-hidden="true">{percent(placing.share, lang)}</span>
+          {/if}
+          <button type="button" class="scan-button" onclick={leaveDicom}>{copy.dicom.stop}</button>
+        </p>
       </div>
     {:else if dicom}
       <div class="scan-drop">

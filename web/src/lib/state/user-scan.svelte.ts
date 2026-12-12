@@ -5,6 +5,7 @@ import type { ScanInput, ScanProgress, ScanStage } from '../core/user-scan/scan.
 import type { RegistrationFailure } from '../core/user-scan/scan-error.ts';
 import { ScanError, scanChunk } from '../core/user-scan/scan-failure.ts';
 import type { Subject } from '../core/user-scan/subject.ts';
+import type { TractFolder } from '../core/user-scan/tracts/folder.ts';
 import type { Planes, ScanViewUpdate } from '../core/user-scan/view.ts';
 import { keepsOpenScan, keptFiles, keptScan, type KeptScan } from './kept-scan.ts';
 import { defaultStorage, PREF_KEYS, readPref, writePref } from './prefs.ts';
@@ -183,6 +184,8 @@ export function createUserScanStore({
   let unregistered = $state.raw<{ file: File; failure: RegistrationFailure } | null>(null);
   /** A failed registration no app has yet said. */
   let unsaid: RegistrationFailure | null = null;
+  /** Tracts placed on the open scan that the app, about to open again, has yet to say. */
+  let placed = false;
   let licence = $state(readPref(PREF_KEYS.freesurferLicence, storage));
   let checked = $state<Exclude<LicenceState, 'none' | 'loaded'> | null>(null);
   let kept = $state.raw(keeper.kept());
@@ -394,6 +397,33 @@ export function createUserScanStore({
         { licensed: licence !== null, subject: true, opened: false },
         (listener, signal) => buildSubject(subject, listener, signal, true),
       );
+    },
+    /**
+     * Places a TractSeg output folder's tracts on the open scan (tracts/open.ts), then opens the app
+     * again on the scan with them; that app says so (`takeTractsPlaced`). `onProgress` is told the
+     * share done, 0 to 1.
+     */
+    async readTracts(
+      folder: TractFolder,
+      name: string,
+      onProgress: (share: number) => void,
+      signal: AbortSignal,
+    ) {
+      // An open scan takes its folder while its lobules or registration run; a folder being
+      // measured holds its files whole only once it is.
+      if (state.status === 'working' && !(state.opened && !state.subject))
+        throw new Error('A scan is being processed.');
+      const { placeTracts } = await scanChunk(import('../core/user-scan/tracts/open.ts'));
+      if (!(await placeTracts(folder, name, onProgress, signal))) return;
+      if (keepsOpen) void keep();
+      placed = true;
+      follower.showAtlases();
+    },
+    /** True once after a TractSeg folder was placed: the app that opened again says so, when it is loaded. */
+    takeTractsPlaced() {
+      const was = placed;
+      placed = false;
+      return was;
     },
     /** Several scans measured into one table, while they run and once they have. */
     get batch() {

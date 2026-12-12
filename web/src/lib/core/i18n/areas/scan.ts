@@ -48,6 +48,9 @@ export const en = {
   lobulesFollow: 'The CerebNet lobules follow in a few seconds.',
   lobulesReady: 'The CerebNet lobules are ready.',
   showLobules: 'Show lobules',
+  // Once the app opens again on a scan whose TractSeg folder was just placed.
+  tractsReady: 'The tracts of your TractSeg folder are ready.',
+  showTracts: 'Show tracts',
   // In the Coordinate and Overlay tools while an open folder is measured.
   spacesFollow: 'This folder’s coordinate spaces follow in a few seconds.',
   // There, and under the dialog's steps, where the scan has none (core/user-scan/cerebnet/lobules.ts).
@@ -159,6 +162,13 @@ export const en = {
       `The file ${file} differs from the export. Open the original ZIP or export the scan again.`,
     archiveAlone:
       'An archive is opened alone. Choose its ZIP file or its folder without other scans, subjects or archives.',
+    // A TractSeg output folder (core/user-scan/tracts/folder.ts).
+    tractScan:
+      'Tracts are added to an open scan. Open the T1 scan first, then choose its TractSeg folder.',
+    tractFolder:
+      'This TractSeg folder holds none of the bundles Planum draws. It needs bundle_segmentations and TOM_trackings with .tck or .trk files.',
+    tractFile: (file: string) =>
+      `The file ${file} cannot be read. Tracts are read from MRtrix .tck or TrackVis .trk version 2 files, and bundle masks from NIfTI files on one grid.`,
     worker:
       'The browser stopped the worker processing the scan. Open the scan again, or in another browser.',
     chunk:
@@ -186,7 +196,15 @@ export const en = {
     accepts:
       '3D T1-weighted MRI in NIfTI (.nii, .nii.gz) or MGH (.mgz, .mgh), DICOM files or a Planum archive (.zip).',
     folders:
-      'A DICOM series, a FreeSurfer or FastSurfer subject, or several subjects in a SUBJECTS_DIR.',
+      'A DICOM series, a FreeSurfer or FastSurfer subject, or several subjects in a SUBJECTS_DIR. With a scan open, its TractSeg output folder adds its tracts.',
+    // A TractSeg folder being placed on the open scan (core/user-scan/tracts/open.ts).
+    tracts: {
+      placing: (folder: string) => `Placing the tracts of ${folder} on your scan…`,
+      // Beside the steps of an open scan still being processed.
+      adds: 'The TractSeg output folder of this scan adds its tracts.',
+      choose: 'Add a TractSeg folder…',
+      stop: 'Cancel tracts',
+    },
     dicom: {
       files: (files: number) => count(files, 'file', 'en'),
       listing: (files: number) => `Reading ${count(files, 'file', 'en')}…`,
@@ -293,11 +311,11 @@ export const en = {
     failed: (name: string) => `${name} could not be opened.`,
   },
   // The provenance sheet's note on the subject, with its cortical atlases' short names as a list.
-  provenance: (atlases: string) =>
-    `Your T1 scan, segmented in this browser: Brainchop MindSnap’s labels colour its surfaces and cuts. Not for diagnosis. It carries ${atlases}, with FreeSurfer’s subcortical structures; the tracts are another subject’s.`,
+  provenance: (atlases: string, ownTracts: boolean) =>
+    `Your T1 scan, segmented in this browser: Brainchop MindSnap’s labels colour its surfaces and cuts. Not for diagnosis. It carries ${atlases}, with FreeSurfer’s subcortical structures; the tracts are ${ownTracts ? 'those of your TractSeg folder' : 'another subject’s'}.`,
   // The same note for a FreeSurfer subject's folder (core/user-scan/subject.ts).
-  provenanceSubject: (atlases: string) =>
-    `Your FreeSurfer subject, read in this browser: the surfaces and labels are drawn as the folder holds them. Not for diagnosis. It carries ${atlases}, with FreeSurfer’s subcortical structures; the tracts are another subject’s.`,
+  provenanceSubject: (atlases: string, ownTracts: boolean) =>
+    `Your FreeSurfer subject, read in this browser: the surfaces and labels are drawn as the folder holds them. Not for diagnosis. It carries ${atlases}, with FreeSurfer’s subcortical structures; the tracts are ${ownTracts ? 'those of your TractSeg folder' : 'another subject’s'}.`,
   // The Anatomy tab's About this data, in the published brain's place: of a T1, then of a subject folder.
   about: {
     scan: {
@@ -315,6 +333,15 @@ export const en = {
         'Your own FreeSurfer or FastSurfer run, read in this browser. No segmentation model, TopoFit or FreeSurfer tool runs on it.',
       caution:
         'One individual: folds, sizes and asymmetries are not normative. The group atlases’ boundaries are projected estimates, not boundaries measured in this brain. Not for diagnosis.',
+    },
+    // The Tracts tab, of a scan whose TractSeg folder was added (core/user-scan/tracts/build.ts).
+    tracts: {
+      shows:
+        'The bundles of your TractSeg folder that Planum names, drawn in your scan with its surfaces and its MRI sections. Colour is local direction: red left–right, green front–back, blue up–down.',
+      source:
+        'Your own TractSeg run, read in this browser from TOM_trackings and bundle_segmentations. No tractography runs here, and the folder is not uploaded.',
+      caution:
+        'Bundles are reconstructions, not observed axons, and streamline counts are not axon counts. TractSeg writes them in its template’s frame: Planum places them on the scan by one rigid fit to the scan’s white-matter labels, and cannot tell a folder that belongs to another scan. Not for diagnosis.',
     },
   },
   // What the default brain has and the scan lacks (world.ts `complete`), in the template's place.
@@ -413,6 +440,8 @@ export const fr: typeof en = {
   lobulesFollow: 'Les lobules CerebNet suivent dans quelques secondes.',
   lobulesReady: 'Les lobules CerebNet sont prêts.',
   showLobules: 'Afficher les lobules',
+  tractsReady: 'Les faisceaux de votre dossier TractSeg sont prêts.',
+  showTracts: 'Afficher les faisceaux',
   spacesFollow: 'Les espaces de coordonnées de ce dossier suivent dans quelques secondes.',
   lobulesRefused: {
     'no-webgpu': 'Pas de lobules CerebNet : ce navigateur n’a pas WebGPU.',
@@ -513,6 +542,12 @@ export const fr: typeof en = {
       `Le fichier ${file} diffère de celui de l’export. Ouvrez le ZIP d’origine ou exportez de nouveau l’IRM.`,
     archiveAlone:
       'Une archive s’ouvre seule. Choisissez son fichier ZIP ou son dossier sans autre IRM, sujet ni archive.',
+    tractScan:
+      'Les faisceaux s’ajoutent à une IRM ouverte. Ouvrez d’abord l’IRM T1, puis choisissez son dossier TractSeg.',
+    tractFolder:
+      'Ce dossier TractSeg ne contient aucun des faisceaux que Planum dessine. Il lui faut bundle_segmentations et TOM_trackings avec des fichiers .tck ou .trk.',
+    tractFile: (file: string) =>
+      `Le fichier ${file} ne peut pas être lu. Les faisceaux se lisent dans des fichiers MRtrix .tck ou TrackVis .trk version 2, et les masques de faisceaux dans des fichiers NIfTI sur une même grille.`,
     worker:
       'Le navigateur a arrêté le processus qui traitait l’IRM. Rouvrez l’IRM, ou dans un autre navigateur.',
     chunk:
@@ -537,7 +572,13 @@ export const fr: typeof en = {
     accepts:
       'IRM T1 3D au format NIfTI (.nii, .nii.gz) ou MGH (.mgz, .mgh), fichiers DICOM ou archive Planum (.zip).',
     folders:
-      'Série DICOM, sujet FreeSurfer ou FastSurfer, ou plusieurs sujets dans un SUBJECTS_DIR.',
+      'Série DICOM, sujet FreeSurfer ou FastSurfer, ou plusieurs sujets dans un SUBJECTS_DIR. Avec une IRM ouverte, son dossier de sortie TractSeg ajoute ses faisceaux.',
+    tracts: {
+      placing: (folder: string) => `Placement des faisceaux de ${folder} sur votre IRM…`,
+      adds: 'Le dossier de sortie TractSeg de cette IRM ajoute ses faisceaux.',
+      choose: 'Ajouter un dossier TractSeg…',
+      stop: 'Annuler les faisceaux',
+    },
     dicom: {
       files: (files: number) => count(files, 'file', 'fr'),
       listing: (files: number) => `Lecture de ${count(files, 'file', 'fr')}…`,
@@ -640,10 +681,10 @@ export const fr: typeof en = {
       'Le dossier est ouvert. Ses statistiques et ses espaces de coordonnées suivent.',
     failed: (name: string) => `${name} n’a pas pu être ouvert.`,
   },
-  provenance: (atlases: string) =>
-    `Votre IRM T1, segmentée dans ce navigateur : les étiquettes de Brainchop MindSnap colorent ses surfaces et ses coupes. Pas pour le diagnostic. Elle porte ${atlases}, avec les structures sous-corticales de FreeSurfer ; les faisceaux sont ceux d’un autre sujet.`,
-  provenanceSubject: (atlases: string) =>
-    `Votre sujet FreeSurfer, lu dans ce navigateur : les surfaces et les étiquettes sont dessinées telles que le dossier les contient. Pas pour le diagnostic. Il porte ${atlases}, avec les structures sous-corticales de FreeSurfer ; les faisceaux sont ceux d’un autre sujet.`,
+  provenance: (atlases: string, ownTracts: boolean) =>
+    `Votre IRM T1, segmentée dans ce navigateur : les étiquettes de Brainchop MindSnap colorent ses surfaces et ses coupes. Pas pour le diagnostic. Elle porte ${atlases}, avec les structures sous-corticales de FreeSurfer ; les faisceaux sont ceux ${ownTracts ? 'de votre dossier TractSeg' : 'd’un autre sujet'}.`,
+  provenanceSubject: (atlases: string, ownTracts: boolean) =>
+    `Votre sujet FreeSurfer, lu dans ce navigateur : les surfaces et les étiquettes sont dessinées telles que le dossier les contient. Pas pour le diagnostic. Il porte ${atlases}, avec les structures sous-corticales de FreeSurfer ; les faisceaux sont ceux ${ownTracts ? 'de votre dossier TractSeg' : 'd’un autre sujet'}.`,
   about: {
     scan: {
       shows:
@@ -660,6 +701,14 @@ export const fr: typeof en = {
         'Votre propre traitement FreeSurfer ou FastSurfer, lu dans ce navigateur. Aucun modèle de segmentation, ni TopoFit, ni outil FreeSurfer ne s’exécute dessus.',
       caution:
         'Un seul individu : ses plis, ses tailles et ses asymétries ne sont pas des normes. Les frontières des atlas de groupe sont des estimations projetées, et non des frontières mesurées dans ce cerveau. Pas pour le diagnostic.',
+    },
+    tracts: {
+      shows:
+        'Les faisceaux de votre dossier TractSeg que Planum nomme, dessinés dans votre IRM avec ses surfaces et ses coupes. La couleur est la direction locale : rouge gauche–droite, vert avant–arrière, bleu haut–bas.',
+      source:
+        'Votre propre traitement TractSeg, lu dans ce navigateur depuis TOM_trackings et bundle_segmentations. Aucune tractographie ne s’exécute ici, et le dossier n’est pas téléversé.',
+      caution:
+        'Les faisceaux sont des reconstructions, et non des axones observés, et les nombres de trajectoires ne sont pas des nombres d’axones. TractSeg les écrit dans le repère de son gabarit : Planum les place sur l’IRM par un seul ajustement rigide aux étiquettes de substance blanche de l’IRM, et ne peut pas reconnaître un dossier qui appartient à une autre IRM. Pas pour le diagnostic.',
     },
   },
   deficitsElsewhere: (count: number) =>

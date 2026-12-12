@@ -13,7 +13,8 @@
  * under an earlier format or with files the browser has lost, or the browser refused to keep one:
  * its storage for the site full, or another refusal. Or volumes given as a batch (batch.ts), which
  * measures subject folders alone, or an archive given beside other files or subjects: it is opened
- * alone.
+ * alone. Or a TractSeg folder (tracts/folder.ts) given without an open scan, holding none of the
+ * bundles drawn, or holding a tract or mask file that cannot be read.
  */
 export type ScanFailure =
   | 'device'
@@ -50,7 +51,10 @@ export type ScanFailure =
   | 'keepFull'
   | 'keepFailed'
   | 'batchVolumes'
-  | 'archiveAlone';
+  | 'archiveAlone'
+  | 'tractScan'
+  | 'tractFolder'
+  | 'tractFile';
 
 /**
  * A scan that could not be segmented; its code crosses the worker boundary and names the reason. It
@@ -59,8 +63,8 @@ export type ScanFailure =
 export class ScanError extends Error {
   readonly code: ScanFailure;
   /**
-   * The file a `subjectFile`, `archiveFile` or CerebNet failure names, by its path in the folder; the
-   * scan's file a kept scan's failure names.
+   * The file a `subjectFile`, `archiveFile`, `tractFile` or CerebNet failure names, by its path in
+   * the folder; the scan's file a kept scan's failure names.
    */
   readonly file?: string;
 

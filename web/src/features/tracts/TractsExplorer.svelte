@@ -10,6 +10,7 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
+  import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
   import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
   import { tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
   import { diffusionErrorCode } from '../../lib/core/diffusion/validation.ts';
@@ -142,7 +143,7 @@
   const statusText = $derived(failure ? '' : busy ? text.loading : ready ? text.ready : '');
 
   const opacity = $derived(
-    matching ? cortexOpacity : (outlineOpacity ?? catalog.brain_outline.opacity),
+    matching ? cortexOpacity : (outlineOpacity ?? catalog.brain_outline?.opacity ?? 0),
   );
   const shownMinimum = $derived(minimumDraft ?? minimum);
 
@@ -643,18 +644,26 @@
       {/if}
     </fieldset>
 
-    <AboutData place="tracts" {lang} host="list" template={averaged}>
+    <AboutData
+      place="tracts"
+      {lang}
+      host="list"
+      template={averaged}
+      scan={matching && anatomy === SCAN_ANATOMY ? 'tracts' : null}
+    >
       <p class="note">{dataset.reference}</p>
       {#if !matching}<p class="note">{text.outlineLimit}</p>{/if}
       {#if matching}<p class="note">{text.mriHint}</p>{/if}
       <p class="note">{text.metricsScope}</p>
       <p class="note">{dataset.files}</p>
-      <a class="source" href={catalog.source} target="_blank" rel="noreferrer">
-        {dataset.source}<span class="visually-hidden">
-          {` ${link.newTab}`}
-        </span>{@render iconGraphic('external-link')}
-      </a>
-      {#if !matching}
+      {#if catalog.source}
+        <a class="source" href={catalog.source} target="_blank" rel="noreferrer">
+          {dataset.source}<span class="visually-hidden">
+            {` ${link.newTab}`}
+          </span>{@render iconGraphic('external-link')}
+        </a>
+      {/if}
+      {#if !matching && catalog.brain_outline}
         <a
           class="source"
           href="{ASSET_BASE}diffusion/{catalog.brain_outline.provenance}"
