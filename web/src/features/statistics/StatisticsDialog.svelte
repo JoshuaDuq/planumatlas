@@ -55,6 +55,8 @@
   const copy = $derived(statisticsCopy(lang));
   const sheet = $derived(statisticsSheet({ regions, atlases, statistics, atlas, lang }));
   const uid = $props.id();
+  // A FreeSurfer term under a name (EstimatedTotalIntraCranialVol) wraps between its words.
+  const words = (term: string) => term.split(/(?<=[a-z])(?=[A-Z])/);
 
   function save() {
     downloadText(
@@ -100,7 +102,9 @@
             {#if index === 0}
               <th scope="row">
                 {cell.text}
-                {#if cell.note}<span class="statistics-range">{cell.note}</span>{/if}
+                {#if cell.note}<span class="statistics-range">
+                    {#each words(cell.note) as word, n}{#if n}<wbr />{/if}{word}{/each}
+                  </span>{/if}
               </th>
             {:else}
               <td>
