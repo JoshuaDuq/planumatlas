@@ -162,8 +162,6 @@ export function writeGlb(meshes: readonly GlbMesh[]): ArrayBuffer {
   const binary = 20 + jsonLength;
   view.setUint32(binary, byteLength, true);
   view.setUint32(binary + 4, 0x004e4942, true); // BIN
-  let at = binary + 8;
-  views.forEach(({ byteOffset }, n) => glb.set(chunks[n]!, at + byteOffset));
-  at += byteLength;
+  views.forEach(({ byteOffset }, n) => glb.set(chunks[n]!, binary + 8 + byteOffset));
   return glb.buffer;
 }

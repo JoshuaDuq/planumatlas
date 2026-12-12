@@ -1,5 +1,6 @@
 // The reader's anatomy as the files a published anatomy is served as, built in memory.
 import type { CoordinateSpaces, Region } from '../../types/index.ts';
+import { sha256Hex } from '../assets/asset-cache.ts';
 import { SCAN_ANATOMY } from '../assets/local-anatomy.ts';
 import {
   GRID,
@@ -187,11 +188,6 @@ export function scanDisorders(published: Disorders, regions: ReadonlySet<string>
   };
 }
 
-async function sha256(bytes: ArrayBuffer): Promise<string> {
-  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-  return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
-}
-
 async function gzip(bytes: Uint8Array): Promise<ArrayBuffer> {
   const stream = new Blob([bytes as BlobPart]).stream().pipeThrough(new CompressionStream('gzip'));
   return new Response(stream).arrayBuffer();
@@ -204,7 +200,7 @@ async function volumeFile(
   shape: readonly number[],
   corner: readonly number[],
 ) {
-  const bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+  const bytes = new Uint8Array(data.buffer as ArrayBuffer, data.byteOffset, data.byteLength);
   const compressed = await gzip(bytes);
   const [x, y, z] = corner as [number, number, number];
   const translation = surfaceRas(x, y, z);
@@ -217,8 +213,8 @@ async function volumeFile(
       order: 'F',
       compression: 'gzip',
       byte_length: bytes.byteLength,
-      sha256: await sha256(compressed),
-      decoded_sha256: await sha256(bytes.slice().buffer),
+      sha256: await sha256Hex(compressed),
+      decoded_sha256: await sha256Hex(bytes),
       voxel_to_surface_ras_mm: VOXEL_TO_SURFACE.map((row, r) =>
         r < 3 ? [row[0], row[1], row[2], translation[r]] : [...row],
       ),

@@ -1153,11 +1153,6 @@ function sulcalDepth(surfaces: TopoFitSurfaces | undefined): ScanAnatomy['sulc']
   return { range_mm: [low, high], fields: { left: left!, right: right! } };
 }
 
-/**
- * Every mesh and region of the reader's brain: FreeSurfer codes and the scan's bytes on the grid.
- * The cortex is TopoFit's surfaces when given, otherwise meshed from the labels; with fsaverage's
- * atlases read through its registration it carries those, otherwise Desikan from the labels.
- */
 /** Each hemisphere's cortex, left then right: on the surfaces given, or meshed from the labels. */
 export function scanCortices(
   codes: Uint16Array,
@@ -1171,7 +1166,12 @@ export function scanCortices(
   return SIDES.map((side) => marchedCortex(codes, t1, boxes, side));
 }
 
-/** `cortices` are `scanCortices` of the same volumes and surfaces. */
+/**
+ * Every mesh and region of the reader's brain: FreeSurfer codes and the scan's bytes on the grid.
+ * The cortex is TopoFit's surfaces when given, otherwise meshed from the labels; with fsaverage's
+ * atlases read through its registration it carries those, otherwise Desikan from the labels.
+ * `cortices` are `scanCortices` of the same volumes and surfaces.
+ */
 export function buildAnatomy(
   codes: Uint16Array,
   t1: Uint8Array,

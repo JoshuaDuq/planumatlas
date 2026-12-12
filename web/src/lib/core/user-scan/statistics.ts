@@ -281,11 +281,12 @@ export const correctedVolumeMeasure = ({ input }: Pick<ScanStatistics, 'input'>)
 
 /**
  * Every measurement as CSV: each structure's volume (its voxel count) and, of a subject folder, its
- * volume corrected for partial volume (`correctedVolumeMeasure`), the white-to-cortex ratio, then where TopoFit fitted the cortex each
- * hemisphere's surfaces, the share of its pial area without a parcel, its mean thickness and each
- * atlas region's pial area and thickness; then the global volumes by FreeSurfer's names, each
- * region's GrayVol and its other columns of aparc.stats, then the quality measures. Each row names the scan's file, so the sheets of several scans can be put together and still
- * be told apart.
+ * volume corrected for partial volume (`correctedVolumeMeasure`), the white-to-cortex ratio, then
+ * where TopoFit fitted the cortex each hemisphere's surfaces, the share of its pial area without a
+ * parcel, its mean thickness and each atlas region's pial area and thickness; then the global
+ * volumes by FreeSurfer's names, each region's GrayVol and its other columns of aparc.stats, then
+ * the quality measures. Each row names the scan's file, so the sheets of several scans can be put
+ * together and still be told apart.
  */
 export function statisticsCsv(regions: readonly Region[], statistics: ScanStatistics): string {
   const rows: (string | number)[][] = [
