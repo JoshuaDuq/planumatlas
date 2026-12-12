@@ -555,7 +555,7 @@ export function fittedCortex(
     t1Field[v] = trilinear(t1, GRID, ...at(0.5));
   }
   const thickness =
-    surfaces.thickness ?? vertexThickness(white, pial).map((mm, v) => (parcels[v] ? mm : 0));
+    surfaces.thickness ?? vertexThickness(white, pial, faces).map((mm, v) => (parcels[v] ? mm : 0));
   return {
     pial: { positions: rasToWorld(pial), index: faces },
     white: { positions: rasToWorld(white), index: faces },

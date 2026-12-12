@@ -154,11 +154,15 @@ export function carryValues(
   );
 }
 
-/** The index of each point's nearest target (x y z each), found on a uniform grid of `cell` mm. */
+/**
+ * The index of each point's nearest target (x y z each), found on a uniform grid of `cell` mm; with
+ * `accept`, the nearest target it accepts, -1 where it accepts none.
+ */
 export function nearestPoints(
   points: Float32Array,
   targets: Float32Array,
   cell: number,
+  accept?: (point: number, target: number) => boolean,
 ): Int32Array {
   const count = targets.length / 3;
   const lo = [Infinity, Infinity, Infinity];
@@ -215,7 +219,7 @@ export function nearestPoints(
               const t = members[m]! * 3;
               const d =
                 (targets[t]! - qx) ** 2 + (targets[t + 1]! - qy) ** 2 + (targets[t + 2]! - qz) ** 2;
-              if (d < best) {
+              if (d < best && (!accept || accept(p, members[m]!))) {
                 best = d;
                 found = members[m]!;
               }

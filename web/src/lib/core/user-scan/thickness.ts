@@ -1,6 +1,7 @@
 // Cortical thickness between TopoFit's white and pial surfaces, in the published anatomies' encoding.
 import type { CorticalThickness } from '../../types/index.ts';
 import { nearestPoints } from './fsaverage/read.ts';
+import { freesurferNormals } from './quality.ts';
 
 /** A byte per vertex, as brain_model publishes FreeSurfer's thickness. */
 export const THICKNESS_ENCODING: CorticalThickness['encoding'] = {
@@ -12,24 +13,58 @@ export const THICKNESS_ENCODING: CorticalThickness['encoding'] = {
 const SEARCH_CELL_MM = 2;
 
 /**
- * FreeSurfer's thickness at each vertex, mm: the mean of the distance from its white position to the
- * nearest pial vertex and from its pial position to the nearest white vertex, at most 5 mm as
- * mris_thickness gives it. The two surfaces share their vertices, but a vertex's own white and pial
- * positions lie obliquely across the cortex.
+ * FreeSurfer's thickness at each vertex, mm (utils/mrisurf_metricProperties.cpp
+ * MRISmeasureCorticalThickness, as recon-all runs it: mris_place_surface --thickness white pial 20 5).
+ * It is the mean of two distances, each at most 5 mm: from the vertex's white position to the nearest
+ * pial vertex, and from its pial position to the nearest white vertex. Each starts at the distance
+ * between the vertex's own white and pial positions. Another vertex counts only where the pial
+ * normal there agrees with this vertex's (a non-negative dot product), and where its pial position
+ * lies outward of the white position along this vertex's pial normal. FreeSurfer searches the
+ * vertices within 20 edges; this searches all of them.
  */
-export function vertexThickness(white: Float32Array, pial: Float32Array): Float32Array {
-  const distances = (points: Float32Array, targets: Float32Array) =>
-    Float32Array.from(nearestPoints(points, targets, SEARCH_CELL_MM), (target, p) =>
+export function vertexThickness(
+  white: Float32Array,
+  pial: Float32Array,
+  faces: Uint32Array,
+): Float32Array {
+  if (white.length !== pial.length) throw new Error('The white and pial surfaces differ in size');
+  const normals = freesurferNormals(pial, faces);
+  const agrees = (v: number, t: number) =>
+    normals[v * 3]! * normals[t * 3]! +
+      normals[v * 3 + 1]! * normals[t * 3 + 1]! +
+      normals[v * 3 + 2]! * normals[t * 3 + 2]! >=
+    0;
+  // Whether vertex `outer`'s pial position lies outward of vertex `inner`'s white one along v's normal.
+  const outward = (v: number, inner: number, outer: number) =>
+    (pial[outer * 3]! - white[inner * 3]!) * normals[v * 3]! +
+      (pial[outer * 3 + 1]! - white[inner * 3 + 1]!) * normals[v * 3 + 1]! +
+      (pial[outer * 3 + 2]! - white[inner * 3 + 2]!) * normals[v * 3 + 2]! >=
+    0;
+  const distance = (inner: number, outer: number) =>
+    Math.min(
+      THICKNESS_ENCODING.maximum_mm,
       Math.hypot(
-        points[p * 3]! - targets[target * 3]!,
-        points[p * 3 + 1]! - targets[target * 3 + 1]!,
-        points[p * 3 + 2]! - targets[target * 3 + 2]!,
+        pial[outer * 3]! - white[inner * 3]!,
+        pial[outer * 3 + 1]! - white[inner * 3 + 1]!,
+        pial[outer * 3 + 2]! - white[inner * 3 + 2]!,
       ),
     );
-  const outward = distances(white, pial);
-  const inward = distances(pial, white);
-  return outward.map((distance, v) =>
-    Math.min(THICKNESS_ENCODING.maximum_mm, (distance + inward[v]!) / 2),
+  // The vertex's own other position always counts: FreeSurfer's search starts from it.
+  const toPial = nearestPoints(
+    white,
+    pial,
+    SEARCH_CELL_MM,
+    (v, t) => t === v || (agrees(v, t) && outward(v, v, t)),
+  );
+  const toWhite = nearestPoints(
+    pial,
+    white,
+    SEARCH_CELL_MM,
+    (v, t) => t === v || (agrees(v, t) && outward(v, t, v)),
+  );
+  return Float32Array.from(
+    toPial,
+    (target, v) => (distance(v, target) + distance(toWhite[v]!, v)) / 2,
   );
 }
 

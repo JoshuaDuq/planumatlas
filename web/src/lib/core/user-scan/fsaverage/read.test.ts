@@ -92,6 +92,30 @@ describe('nearestPoints', () => {
     }
     expect(differ).toBe(0);
   });
+
+  it('finds the nearest target `accept` accepts, -1 where it accepts none', () => {
+    const next = stream(11);
+    const targets = Float32Array.from({ length: 900 }, () => (next() - 0.5) * 100);
+    const points = Float32Array.from({ length: 300 }, () => (next() - 0.5) * 100);
+    // Point p accepts the targets of its own parity; point 0 accepts none.
+    const accept = (p: number, t: number) => p > 0 && t % 2 === p % 2;
+    const nearest = nearestPoints(points, targets, 2, accept);
+    expect(nearest[0]).toBe(-1);
+    let differ = 0;
+    for (let p = 1; p < points.length / 3; p++) {
+      let best = Infinity;
+      let found = -1;
+      for (let t = 0; t < targets.length / 3; t++) {
+        const d =
+          (targets[t * 3]! - points[p * 3]!) ** 2 +
+          (targets[t * 3 + 1]! - points[p * 3 + 1]!) ** 2 +
+          (targets[t * 3 + 2]! - points[p * 3 + 2]!) ** 2;
+        if (d < best && accept(p, t)) [best, found] = [d, t];
+      }
+      if (nearest[p] !== found) differ++;
+    }
+    expect(differ).toBe(0);
+  });
 });
 
 describe('readLayers', () => {

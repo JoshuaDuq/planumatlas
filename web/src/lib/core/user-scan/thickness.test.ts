@@ -8,18 +8,38 @@ import {
   vertexThickness,
 } from './thickness.ts';
 
+// A flat sheet of size × size vertices 1 mm apart at height z, shifted `shift` mm along x.
+const lattice = (z: number, shift: number, size = 10) =>
+  Float32Array.from(
+    Array.from({ length: size * size }, (_, n) => [
+      (n % size) + shift,
+      Math.floor(n / size),
+      z,
+    ]).flat(),
+  );
+// Its triangles, wound so that the normal points +z, or −z when `down`.
+const latticeFaces = (size = 10, down = false) =>
+  Uint32Array.from(
+    Array.from({ length: (size - 1) ** 2 }, (_, q) => {
+      const v = (q % (size - 1)) + size * Math.floor(q / (size - 1));
+      const faces = [v, v + 1, v + size, v + 1, v + size + 1, v + size];
+      return down ? faces.map((_, k) => faces[k - (k % 3) + [0, 2, 1][k % 3]!]!) : faces;
+    }).flat(),
+  );
+// Two sheets as one surface, the second's vertices after the first's.
+const joined = (a: Float32Array, b: Float32Array) => Float32Array.from([...a, ...b]);
+const joinedFaces = (a: Uint32Array, b: Uint32Array, offset: number) =>
+  Uint32Array.from([...a, ...b.map((v) => v + offset)]);
+
 describe('vertexThickness', () => {
   // Two flat sheets 2.5 mm apart on a 1 mm lattice. Each vertex's pial position is shifted 3 mm
   // along the sheet, so its own white-to-pial distance is 3.9 mm.
-  const lattice = (z: number, shift: number) =>
-    Float32Array.from(
-      Array.from({ length: 100 }, (_, n) => [(n % 10) + shift, Math.floor(n / 10), z]).flat(),
-    );
   const white = lattice(0, 0);
   const pial = lattice(2.5, 3);
+  const faces = latticeFaces();
 
   it('is the distance to the nearest vertex of the other surface, not to the vertex’s own', () => {
-    const thickness = vertexThickness(white, pial);
+    const thickness = vertexThickness(white, pial, faces);
     // Vertex 5, at x = 5: a pial vertex lies straight above it, and a white one straight below its pial position.
     expect(thickness[5]).toBeCloseTo(2.5, 6);
     expect(Math.hypot(pial[15]! - white[15]!, pial[17]! - white[17]!)).toBeCloseTo(3.905, 3);
@@ -27,17 +47,49 @@ describe('vertexThickness', () => {
 
   it('averages the two directions where they differ', () => {
     // Vertex 0, at x = 0: the nearest pial vertex is at x = 3 (3.905 mm), and its pial position has a white vertex straight below (2.5 mm).
-    expect(vertexThickness(white, pial)[0]).toBeCloseTo((Math.hypot(3, 2.5) + 2.5) / 2, 5);
+    expect(vertexThickness(white, pial, faces)[0]).toBeCloseTo((Math.hypot(3, 2.5) + 2.5) / 2, 5);
+  });
+
+  it('leaves out a vertex inward of the white position', () => {
+    // A second sheet, 3 mm thick, under the first: its pial vertices lie 1 mm below the first's white.
+    const both = vertexThickness(
+      joined(lattice(0, 0), lattice(-4, 0)),
+      joined(lattice(3, 0), lattice(-1, 0)),
+      joinedFaces(faces, faces, 100),
+    );
+    expect([...new Set(both)]).toEqual([3]);
+  });
+
+  it('leaves out a vertex whose normal points the other way', () => {
+    // A second sheet facing down, its pial vertices 1 mm above the first's white and its white 1 mm above the first's pial.
+    const both = vertexThickness(
+      joined(lattice(0, 0), lattice(4, 0)),
+      joined(lattice(3, 0), lattice(1, 0)),
+      joinedFaces(faces, latticeFaces(10, true), 100),
+    );
+    expect([...new Set(both)]).toEqual([3]);
+  });
+
+  it('refuses surfaces of different sizes', () => {
+    expect(() => vertexThickness(white, pial.subarray(3), faces)).toThrow('differ in size');
   });
 });
 
 describe('vertexThickness, where the surfaces lie far apart', () => {
+  const faces = latticeFaces(5);
+
   it('stops at FreeSurfer’s 5 mm', () => {
-    const sheet = (z: number) =>
-      Float32Array.from(Array.from({ length: 25 }, (_, n) => [n % 5, Math.floor(n / 5), z]).flat());
     expect(THICKNESS_ENCODING.maximum_mm).toBe(5);
-    expect([...new Set(vertexThickness(sheet(0), sheet(4.5)))]).toEqual([4.5]);
-    expect([...new Set(vertexThickness(sheet(0), sheet(6.5)))]).toEqual([5]);
+    expect([...new Set(vertexThickness(lattice(0, 0, 5), lattice(4.5, 0, 5), faces))]).toEqual([
+      4.5,
+    ]);
+    expect([...new Set(vertexThickness(lattice(0, 0, 5), lattice(6.5, 0, 5), faces))]).toEqual([5]);
+  });
+
+  it('stops each direction at 5 mm before the mean', () => {
+    // Vertex 0: its nearest pial vertex is its own, 6.98 mm away; a white vertex lies 3.02 mm below its pial position.
+    const thickness = vertexThickness(lattice(0, 0), lattice(3, 6.3), latticeFaces());
+    expect(thickness[0]).toBeCloseTo((5 + Math.hypot(0.3, 3)) / 2, 5);
   });
 });
 
