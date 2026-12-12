@@ -4,21 +4,23 @@ import { PREF_KEYS, defaultStorage, readPref, writePref } from './prefs.ts';
 export type ThemeChoice = 'system' | Theme;
 
 const DARK_QUERY = '(prefers-color-scheme: dark)';
-const THEME_CHOICES: readonly ThemeChoice[] = ['system', 'light', 'dark'];
+const THEMES: readonly Theme[] = ['light', 'grey', 'dark', 'black'];
+const THEME_CHOICES: readonly ThemeChoice[] = ['system', ...THEMES];
+const isTheme = (value: string | null): value is Theme => THEMES.includes(value as Theme);
 
 /**
  * The theme in effect for a stored value and the system's setting. The pre-paint script in
  * `index.html` applies the same rule before the app loads: a stored
- * 'light' or 'dark' wins, anything else follows the system.
+ * theme wins, anything else follows the system to light or dark.
  */
 export function resolveTheme(stored: string | null, systemDark: boolean): Theme {
-  if (stored === 'light' || stored === 'dark') return stored;
+  if (isTheme(stored)) return stored;
   return systemDark ? 'dark' : 'light';
 }
 
 /**
- * System, light or dark. System stores nothing and follows the OS live;
- * light and dark are remembered per reader.
+ * System or one of the four themes. System stores nothing and follows the OS live;
+ * a chosen theme is remembered per reader.
  *
  * The attribute drives the CSS token layer; `onChange` then has the renderer
  * read its colours back out of that layer (`engine.applyTheme`), so neither
@@ -32,7 +34,7 @@ export function createTheme(
   }: { storage?: Storage | null; system?: MediaQueryList } = {},
 ) {
   const stored = readPref(PREF_KEYS.theme, storage);
-  const initial: ThemeChoice = stored === 'light' || stored === 'dark' ? stored : 'system';
+  const initial: ThemeChoice = isTheme(stored) ? stored : 'system';
   let choice = $state<ThemeChoice>(initial);
   let theme = $state<Theme>(resolveTheme(stored, system.matches));
   let frame = 0;
@@ -42,7 +44,7 @@ export function createTheme(
     // A cross-fade's update runs even when the page has moved on; a disposed store paints nothing.
     if (disposed) return;
     const root = document.documentElement;
-    // Both palettes swap in one frame: transitions are held off until the new colours have painted.
+    // Every token swaps in one frame: transitions are held off until the new colours have painted.
     root.dataset.themeSwitching = '';
     root.dataset.theme = theme;
     // A second switch inside those frames holds the transitions for its own two frames.
@@ -83,11 +85,11 @@ export function createTheme(
   swap();
 
   return {
-    /** The theme in effect: 'light' or 'dark'. */
+    /** The theme in effect. */
     get current() {
       return theme;
     },
-    /** What the reader chose: 'system', 'light' or 'dark'. */
+    /** What the reader chose: 'system' or a theme. */
     get choice() {
       return choice;
     },

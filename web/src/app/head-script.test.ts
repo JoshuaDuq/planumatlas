@@ -78,7 +78,17 @@ function run(
 
 describe('the pre-paint script', () => {
   test('applies the theme resolveTheme resolves', () => {
-    for (const stored of [null, 'light', 'dark', 'system', '', 'Dark']) {
+    for (const stored of [
+      null,
+      'light',
+      'grey',
+      'dark',
+      'black',
+      'system',
+      '',
+      'Dark',
+      'toString',
+    ]) {
       for (const systemDark of [false, true]) {
         const page = run(paint!, {
           stored: stored === null ? {} : { [PREF_KEYS.theme]: stored },
@@ -155,6 +165,10 @@ describe('the pre-paint script', () => {
     expect(run(paint!, { systemDark: true }).themeColor).toBe(
       surface(":root\\[data-theme='dark'\\]"),
     );
+    for (const theme of ['grey', 'dark', 'black']) {
+      const page = run(paint!, { stored: { [PREF_KEYS.theme]: theme } });
+      expect(page.themeColor, theme).toBe(surface(`:root\\[data-theme='${theme}'\\]`));
+    }
     expect(index).toContain(`<meta name="theme-color" content="${surface(':root')}" />`);
   });
 

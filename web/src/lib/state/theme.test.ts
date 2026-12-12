@@ -62,6 +62,24 @@ describe('createTheme', () => {
     expect(page.root.dataset.theme).toBe('light');
   });
 
+  test.each(['grey', 'black'] as const)(
+    '%s is chosen, stored and restored whatever the system says',
+    (name) => {
+      const storage = fakeStorage();
+      const system = fakeSystem(name === 'grey');
+      const theme = createTheme(() => {}, options(storage, system));
+      theme.choose(name);
+      expect(theme.current).toBe(name);
+      expect(page.root.dataset.theme).toBe(name);
+      expect(storage.store[PREF_KEYS.theme]).toBe(name);
+      expect(system.listeners.size).toBe(0);
+
+      const restored = createTheme(() => {}, options(storage, system));
+      expect(restored.choice).toBe(name);
+      expect(restored.current).toBe(name);
+    },
+  );
+
   test('a stored choice wins over the system and attaches no listener', () => {
     const system = fakeSystem(false);
     const theme = createTheme(() => {}, options(fakeStorage({ 'planum.theme': 'dark' }), system));

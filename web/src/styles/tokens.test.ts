@@ -26,6 +26,8 @@ function themeRule(selector: string): Record<string, string> {
 }
 const light = themeRule(':root');
 const dark = themeRule(":root[data-theme='dark']");
+const grey = themeRule(":root[data-theme='grey']");
+const black = themeRule(":root[data-theme='black']");
 
 // Taken once from tokens.css (the light set is the legacy palette apart from --overlay-control-border,
 // see deviations/u1-overlay-control-contrast.md, and the dark --thumb-ring, u1-thumb-ring-contrast.md).
@@ -156,8 +158,46 @@ const DARK = {
   '--shadow-popover': '0 6px 16px rgb(0 0 0 / 0.4), 0 1px 2px rgb(0 0 0 / 0.3)',
 };
 
-describe('UI-06: both themes declare the published palette', () => {
-  it('has one light set on :root and one dark override, before the media rules', () => {
+const GREY = {
+  '--text-primary': '#1c2227',
+  '--text-secondary': '#3d464e',
+  '--text-tertiary': '#464f57',
+  '--accent': '#1d4d49',
+  '--accent-hover': '#143b38',
+  '--accent-wash': '#cddbd8',
+  '--danger': '#8f1515',
+  '--sign-excitatory': '#9a2f15',
+  '--sign-inhibitory': '#1a4f8c',
+  '--surface-base': '#dfe2e4',
+  '--surface-navigation': '#d8dbde',
+  '--surface-sunken': '#cfd3d6',
+  '--surface-canvas': '#d3d6d9',
+  '--surface-hover': '#d5d9dc',
+  '--surface-raised': '#eceef0',
+  '--surface-tonal': '#cfd4d7',
+  '--surface-tonal-hover': '#c5cbcf',
+  '--border-subtle': '#bcc2c7',
+  '--border-control': '#5a646d',
+  '--thumb-ring': '#5a646d',
+};
+
+// Black keeps the dark theme's inks, accents and shadow and changes its grounds.
+const BLACK = {
+  ...DARK,
+  '--accent-wash': '#12292a',
+  '--surface-base': '#000000',
+  '--surface-navigation': '#060708',
+  '--surface-sunken': '#000000',
+  '--surface-canvas': '#000000',
+  '--surface-hover': '#141618',
+  '--surface-raised': '#2a2e32',
+  '--surface-tonal': '#15181a',
+  '--surface-tonal-hover': '#1f2225',
+  '--border-subtle': '#25282c',
+};
+
+describe('UI-06: every theme declares the published palette', () => {
+  it('has one light set on :root and one override per theme, before the media rules', () => {
     const selectors = [...walk(parseCss(sheets['tokens.css']))]
       .filter(
         ({ node, ancestors }) =>
@@ -166,7 +206,12 @@ describe('UI-06: both themes declare the published palette', () => {
           !ancestors.some((prelude) => prelude.startsWith('@media')),
       )
       .map(({ node }) => node.prelude);
-    expect(selectors).toEqual([':root', ":root[data-theme='dark']"]);
+    expect(selectors).toEqual([
+      ':root',
+      ":root[data-theme='dark']",
+      ":root[data-theme='grey']",
+      ":root[data-theme='black']",
+    ]);
   });
 
   it('declares exactly the published light set on :root', () => {
@@ -175,6 +220,11 @@ describe('UI-06: both themes declare the published palette', () => {
 
   it('declares exactly the published dark overrides', () => {
     expect(dark).toEqual(DARK);
+  });
+
+  it('declares exactly the published grey and black overrides', () => {
+    expect(grey).toEqual(GREY);
+    expect(black).toEqual(BLACK);
   });
 });
 

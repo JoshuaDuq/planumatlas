@@ -9,7 +9,7 @@ import type { NeuropsychDomains } from '../../lib/core/catalog/neuropsych-domain
 import { createFakeEngine } from '../../lib/engine/fake.ts';
 import type { FakeEngine } from '../../lib/engine/fake.ts';
 import type { Manifest } from '../../lib/types/index.ts';
-import { expectAxeCleanOnce } from '../../lib/ui/a11y-test-support.ts';
+import { AXE_RUNS, expectAxeCleanOnce } from '../../lib/ui/a11y-test-support.ts';
 import { attachAnnouncer } from '../../lib/ui/announcer.svelte.ts';
 import { createApp } from '../application.svelte.ts';
 import type { App } from '../application.svelte.ts';
@@ -100,20 +100,15 @@ export function createShell(): Shell {
 }
 
 /**
- * axe in both themes at desktop and phone width, with the masthead's data bar refitted to each size:
+ * axe in every theme at desktop and phone width, with the masthead's data bar refitted to each size:
  * its summary measures itself a frame after the window changes.
  */
 export async function expectAxeCleanFitted(): Promise<void> {
-  for (const theme of ['light', 'dark'] as const) {
-    for (const [width, height] of [
-      [1280, 800],
-      [390, 844],
-    ] as const) {
-      await page.viewport(width, height);
-      // The summary refits in the frame after its size changes.
-      await new Promise(requestAnimationFrame);
-      await new Promise(requestAnimationFrame);
-      await expectAxeCleanOnce(theme, width);
-    }
+  for (const [theme, width] of AXE_RUNS) {
+    await page.viewport(width, width === 1280 ? 800 : 844);
+    // The summary refits in the frame after its size changes.
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+    await expectAxeCleanOnce(theme, width);
   }
 }

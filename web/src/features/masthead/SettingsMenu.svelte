@@ -107,7 +107,9 @@
   const themes = $derived([
     { value: 'system', label: copy.systemTheme, name: copy.systemTheme },
     { value: 'light', label: copy.lightTheme, name: copy.lightTheme },
+    { value: 'grey', label: copy.greyTheme, name: copy.greyTheme },
     { value: 'dark', label: copy.darkTheme, name: copy.darkTheme },
+    { value: 'black', label: copy.blackTheme, name: copy.blackTheme },
   ] as const);
   const keyChoices = $derived([
     { value: 'on', label: copy.singleKeysOn, name: copy.singleKeysOn },
@@ -238,7 +240,9 @@
               tooltip: copy.systemThemeNote,
             },
             light: { label: copy.lightTheme },
+            grey: { label: copy.greyTheme },
             dark: { label: copy.darkTheme },
+            black: { label: copy.blackTheme },
           })}
         >
           <ChoiceGroup

@@ -8,6 +8,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Added
 
+- **Theme** in the ⋯ menu has two more choices. **Grey** puts the panels on light grey, with less glare
+  beside the black stage than white. **Black** gives the panels the stage's black, for a dark room.
+  The brain and the controls on it look the same in every theme.
 - A NextBrain region's **Research data** has a new section, **Donor tissue**: a Luxol fast blue section
   through that structure from one of NextBrain's five donor hemispheres, with the donor's own label
   outlined. The caption says first that the tissue is another person's brain. The plate zooms to 4× and
