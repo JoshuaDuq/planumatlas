@@ -7,6 +7,7 @@ import { readNifti, type NiftiImage } from '../user-map/nifti.ts';
 import type { Region } from '../../types/index.ts';
 import { GRID, shadedAnatomy, type AtlasLayers } from './anatomy.ts';
 import { occlusionOf } from './occlusion.ts';
+import { pathOf } from './path-of.ts';
 import {
   archiveQuality,
   QUALITY_PATHS,
@@ -105,12 +106,6 @@ export interface Subject {
   /** The folder is an archive Planum saved. */
   archive?: boolean;
 }
-
-/** A file's path under the folder chosen or dropped, or its name where it was given alone. */
-export const pathOf = (file: File): string =>
-  file.webkitRelativePath ||
-  (file as File & { _webkitRelativePath?: string })._webkitRelativePath ||
-  file.name;
 
 /** FreeSurfer's average subjects, which a SUBJECTS_DIR and fMRIPrep's output hold beside the subject. */
 const AVERAGE = /^fsaverage(\d|_sym)?$/;

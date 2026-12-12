@@ -6,6 +6,7 @@ import { oneBrainHref } from '../methods.ts';
 import { share, warpRefusal } from '../coordinates/space-wording.ts';
 import { nativeSpace } from '../coordinates/spaces.ts';
 import { SCAN_ANATOMY } from '../assets/local-anatomy.ts';
+import { ownTractIds } from '../diffusion/catalogs.ts';
 import { checkedParcels, type LesionCheck } from './checked-parcels.ts';
 import { citationOf, linkOf, type ListedWork } from './citations.ts';
 
@@ -202,6 +203,7 @@ export function provenanceRows(
         new Intl.ListFormat(lang, { type: 'conjunction' }).format(
           (manifest.atlases ?? []).map(({ id }) => atlasSwitchLabel(id, lang)),
         ),
+        ownTractIds(SCAN_ANATOMY).length > 0,
       ),
     },
     !scan &&

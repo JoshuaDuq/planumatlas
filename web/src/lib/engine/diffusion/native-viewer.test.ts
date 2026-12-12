@@ -198,7 +198,7 @@ test('DIFF-23 an outline hidden before loading keeps the catalogue opacity', asy
   );
   viewer.setOutlineVisible(false);
   await viewer.load();
-  assert.equal(outlineOf(viewer).material.opacity, catalog.brain_outline.opacity);
+  assert.equal(outlineOf(viewer).material.opacity, catalog.brain_outline!.opacity);
   assert.equal(viewer.group.children[0]!.visible, false);
   viewer.dispose();
 }, 60_000);

@@ -6,7 +6,7 @@ import { adoptStagedFiles, localAnatomy, SCAN_ANATOMY } from '../lib/core/assets
 import { loadAnatomies, resolveAnatomy } from '../lib/core/assets/published-anatomy.ts';
 import { loadOtherAnatomyFiles } from '../lib/core/assets/published-assets.ts';
 import { loadTractCatalog } from '../lib/core/diffusion/catalogs.ts';
-import { t } from '../lib/core/i18n/index.ts';
+import { scanCopy, t } from '../lib/core/i18n/index.ts';
 import { startFailure } from '../lib/core/i18n/errors.ts';
 import { prefetchAtlas } from '../lib/core/state/boot.ts';
 import type { ConnectionHints } from '../lib/core/state/boot.ts';
@@ -180,6 +180,14 @@ export async function startApp(
     const notApplied = await world.links.restore(link, { immediate: true });
     app.session.setLoaded();
     world.links.report(notApplied);
+    // Said once the opening's own actions are done: any of them retires standing information.
+    if (world.userScan.takeTractsPlaced()) {
+      app.session.notify({
+        kind: 'info',
+        text: scanCopy(app.language.current).tractsReady,
+        action: 'show-tracts',
+      });
+    }
     if (refused) {
       const [{ en, fr }, { scanReason }] = await Promise.all([
         import('../lib/core/i18n/areas/scan.ts'),

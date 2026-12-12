@@ -175,6 +175,8 @@ export function noticeActionLabel(lang: Language, action: NonNullable<Notice['ac
       return scanCopy(lang).showAtlases;
     case 'show-lobules':
       return scanCopy(lang).showLobules;
+    case 'show-tracts':
+      return scanCopy(lang).showTracts;
     default:
       throw new Error(`Unknown notice action: ${action}`);
   }

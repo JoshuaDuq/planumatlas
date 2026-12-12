@@ -3720,6 +3720,8 @@
   "lobulesFollow": "Les lobules CerebNet suivent dans quelques secondes.",
   "lobulesReady": "Les lobules CerebNet sont prêts.",
   "showLobules": "Afficher les lobules",
+  "tractsReady": "Les faisceaux de votre dossier TractSeg sont prêts.",
+  "showTracts": "Afficher les faisceaux",
   "spacesFollow": "Les espaces de coordonnées de ce dossier suivent dans quelques secondes.",
   "lobulesRefused": {
    "no-webgpu": "Pas de lobules CerebNet<NNBSP>: ce navigateur n’a pas WebGPU.",
@@ -3826,6 +3828,12 @@
     "[\"\"] → \"Le fichier  diffère de celui de l’export. Ouvrez le ZIP d’origine ou exportez de nouveau l’IRM.\""
    ],
    "archiveAlone": "Une archive s’ouvre seule. Choisissez son fichier ZIP ou son dossier sans autre IRM, sujet ni archive.",
+   "tractScan": "Les faisceaux s’ajoutent à une IRM ouverte. Ouvrez d’abord l’IRM T1, puis choisissez son dossier TractSeg.",
+   "tractFolder": "Ce dossier TractSeg ne contient aucun des faisceaux que Planum dessine. Il lui faut bundle_segmentations et TOM_trackings avec des fichiers .tck ou .trk.",
+   "tractFile": [
+    "[\"Alpha\"] → \"Le fichier Alpha ne peut pas être lu. Les faisceaux se lisent dans des fichiers MRtrix .tck ou TrackVis .trk version 2, et les masques de faisceaux dans des fichiers NIfTI sur une même grille.\"",
+    "[\"\"] → \"Le fichier  ne peut pas être lu. Les faisceaux se lisent dans des fichiers MRtrix .tck ou TrackVis .trk version 2, et les masques de faisceaux dans des fichiers NIfTI sur une même grille.\""
+   ],
    "worker": "Le navigateur a arrêté le processus qui traitait l’IRM. Rouvrez l’IRM, ou dans un autre navigateur.",
    "chunk": "Le code qui traite l’IRM n’a pas pu être téléchargé. Vérifiez la connexion, puis rechargez la page.",
    "keptOld": [
@@ -3855,7 +3863,13 @@
    "choose": "Choisir un fichier…",
    "chooseFolder": "Choisir un dossier…",
    "accepts": "IRM T1 3D au format NIfTI (.nii, .nii.gz) ou MGH (.mgz, .mgh), fichiers DICOM ou archive Planum (.zip).",
-   "folders": "Série DICOM, sujet FreeSurfer ou FastSurfer, ou plusieurs sujets dans un SUBJECTS_DIR.",
+   "folders": "Série DICOM, sujet FreeSurfer ou FastSurfer, ou plusieurs sujets dans un SUBJECTS_DIR. Avec une IRM ouverte, son dossier de sortie TractSeg ajoute ses faisceaux.",
+   "tracts": {
+    "placing": [
+     "[\"Alpha\"] → \"Placement des faisceaux de Alpha sur votre IRM…\"",
+     "[\"\"] → \"Placement des faisceaux de  sur votre IRM…\""
+    ]
+   },
    "dicom": {
     "files": [
      "[\"Alpha\"] → \"Alpha fichiers\"",
@@ -3973,12 +3987,12 @@
    ]
   },
   "provenance": [
-   "[\"Alpha\"] → \"Votre IRM T1, segmentée dans ce navigateur<NNBSP>: les étiquettes de Brainchop MindSnap colorent ses surfaces et ses coupes. Pas pour le diagnostic. Elle porte Alpha, avec les structures sous-corticales de FreeSurfer<NNBSP>; les faisceaux sont ceux d’un autre sujet.\"",
-   "[\"\"] → \"Votre IRM T1, segmentée dans ce navigateur<NNBSP>: les étiquettes de Brainchop MindSnap colorent ses surfaces et ses coupes. Pas pour le diagnostic. Elle porte , avec les structures sous-corticales de FreeSurfer<NNBSP>; les faisceaux sont ceux d’un autre sujet.\""
+   "[\"Alpha\",\"\"] → \"Votre IRM T1, segmentée dans ce navigateur<NNBSP>: les étiquettes de Brainchop MindSnap colorent ses surfaces et ses coupes. Pas pour le diagnostic. Elle porte Alpha, avec les structures sous-corticales de FreeSurfer<NNBSP>; les faisceaux sont ceux d’un autre sujet.\"",
+   "[\"\",\"Alpha\"] → \"Votre IRM T1, segmentée dans ce navigateur<NNBSP>: les étiquettes de Brainchop MindSnap colorent ses surfaces et ses coupes. Pas pour le diagnostic. Elle porte , avec les structures sous-corticales de FreeSurfer<NNBSP>; les faisceaux sont ceux de votre dossier TractSeg.\""
   ],
   "provenanceSubject": [
-   "[\"Alpha\"] → \"Votre sujet FreeSurfer, lu dans ce navigateur<NNBSP>: les surfaces et les étiquettes sont dessinées telles que le dossier les contient. Pas pour le diagnostic. Il porte Alpha, avec les structures sous-corticales de FreeSurfer<NNBSP>; les faisceaux sont ceux d’un autre sujet.\"",
-   "[\"\"] → \"Votre sujet FreeSurfer, lu dans ce navigateur<NNBSP>: les surfaces et les étiquettes sont dessinées telles que le dossier les contient. Pas pour le diagnostic. Il porte , avec les structures sous-corticales de FreeSurfer<NNBSP>; les faisceaux sont ceux d’un autre sujet.\""
+   "[\"Alpha\",\"\"] → \"Votre sujet FreeSurfer, lu dans ce navigateur<NNBSP>: les surfaces et les étiquettes sont dessinées telles que le dossier les contient. Pas pour le diagnostic. Il porte Alpha, avec les structures sous-corticales de FreeSurfer<NNBSP>; les faisceaux sont ceux d’un autre sujet.\"",
+   "[\"\",\"Alpha\"] → \"Votre sujet FreeSurfer, lu dans ce navigateur<NNBSP>: les surfaces et les étiquettes sont dessinées telles que le dossier les contient. Pas pour le diagnostic. Il porte , avec les structures sous-corticales de FreeSurfer<NNBSP>; les faisceaux sont ceux de votre dossier TractSeg.\""
   ],
   "about": {
    "scan": {
@@ -3990,6 +4004,11 @@
     "shows": "Votre dossier de sujet FreeSurfer, dessiné avec les surfaces, les étiquettes et l’épaisseur qu’il contient. Les atlas dont il n’a pas d’annotation sont lus sur fsaverage par son sphere.reg.",
     "source": "Votre propre traitement FreeSurfer ou FastSurfer, lu dans ce navigateur. Aucun modèle de segmentation, ni TopoFit, ni outil FreeSurfer ne s’exécute dessus.",
     "caution": "Un seul individu<NNBSP>: ses plis, ses tailles et ses asymétries ne sont pas des normes. Les frontières des atlas de groupe sont des estimations projetées, et non des frontières mesurées dans ce cerveau. Pas pour le diagnostic."
+   },
+   "tracts": {
+    "shows": "Les faisceaux de votre dossier TractSeg que Planum nomme, dessinés dans votre IRM avec ses surfaces et ses coupes. La couleur est la direction locale<NNBSP>: rouge gauche–droite, vert avant–arrière, bleu haut–bas.",
+    "source": "Votre propre traitement TractSeg, lu dans ce navigateur depuis TOM_trackings et bundle_segmentations. Aucune tractographie ne s’exécute ici, et le dossier n’est pas téléversé.",
+    "caution": "Les faisceaux sont des reconstructions, et non des axones observés, et les nombres de trajectoires ne sont pas des nombres d’axones. TractSeg les écrit dans le repère de son gabarit<NNBSP>: Planum les place sur l’IRM par un seul ajustement rigide aux étiquettes de substance blanche de l’IRM, et ne peut pas reconnaître un dossier qui appartient à une autre IRM. Pas pour le diagnostic."
    }
   },
   "deficitsElsewhere": [

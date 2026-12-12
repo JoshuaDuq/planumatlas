@@ -7,6 +7,7 @@ import type { BatchScan, BatchState } from '../../lib/core/user-scan/batch.ts';
 import { ScanError } from '../../lib/core/user-scan/scan-error.ts';
 import type { ScanProgress, ScanStage } from '../../lib/core/user-scan/scan.ts';
 import type { Subject } from '../../lib/core/user-scan/subject.ts';
+import type { TractFolder } from '../../lib/core/user-scan/tracts/folder.ts';
 import { VIEW_SIZE, type Planes } from '../../lib/core/user-scan/view.ts';
 import type { LicenceState, ScanWork, UserScanState } from '../../lib/state/user-scan.svelte.ts';
 import { expectAxeCleanOnce } from '../../lib/ui/a11y-test-support.ts';
@@ -47,6 +48,9 @@ function store(initial: UserScanState = { status: 'idle' }, licence: LicenceStat
   const subjects: Subject[] = [];
   const batches: (readonly BatchScan[])[] = [];
   const counts = { cancelled: 0, dismissed: 0, prepared: 0 };
+  /** The TractSeg folders given: each one's name and bundles, and how its placing is ended. */
+  const tracts: { name: string; bundles: string[]; progress: (share: number) => void }[] = [];
+  const placed = { end: (_error?: unknown) => {} };
   const scan = $state({
     state: initial,
     batch: null as BatchState | null,
@@ -62,6 +66,12 @@ function store(initial: UserScanState = { status: 'idle' }, licence: LicenceStat
     read: async (file: File) => void read.push(file.name),
     readSubject: async (subject: Subject) => void subjects.push(subject),
     readBatch: async (scans: readonly BatchScan[]) => void batches.push(scans),
+    readTracts: (folder: TractFolder, name: string, progress: (share: number) => void) => {
+      tracts.push({ name, bundles: [...folder.tracks.keys()].sort(), progress });
+      return new Promise<void>((resolve, reject) => {
+        placed.end = (error) => (error ? reject(error) : resolve());
+      });
+    },
     dismissBatch: () => void (scan.batch = null),
     cancel: () => void counts.cancelled++,
     prepare: async () => void counts.prepared++,
@@ -70,7 +80,7 @@ function store(initial: UserScanState = { status: 'idle' }, licence: LicenceStat
       if (scan.state.status === 'error') scan.state = { status: 'idle' };
     },
   });
-  return { scan, read, subjects, batches, counts };
+  return { scan, read, subjects, batches, counts, tracts, placed };
 }
 
 beforeEach(() => page.viewport(1280, 800));
@@ -913,6 +923,36 @@ describe('Scan dialog', () => {
     expect(tool.listed).toEqual([]);
     expect(subjects).toEqual([]);
     expect(batches).toEqual([]);
+  });
+
+  test('a TractSeg output folder is placed on the open scan, its many volumes read as no scan', async () => {
+    const { scan, read, subjects, batches, tracts, placed } = store();
+    const tool = dicom([T1]);
+    render(Fixture, { lang: 'en', scan, dicomTool: tool.tool });
+    await open();
+    chooseFolder([
+      'tractseg_output/bundle_segmentations/AF_left.nii.gz',
+      'tractseg_output/bundle_segmentations/CST_right.nii.gz',
+      'tractseg_output/TOM/AF_left.nii.gz',
+      'tractseg_output/TOM_trackings/AF_left.tck',
+      'tractseg_output/TOM_trackings/CST_right.tck',
+    ]);
+    await expect
+      .poll(() => tracts.map(({ name, bundles }) => ({ name, bundles })))
+      .toEqual([{ name: 'tractseg_output', bundles: ['AF_left', 'CST_right'] }]);
+    const status = page.getByRole('status').filter({ hasText: 'tractseg_output' });
+    await expect
+      .element(status)
+      .toHaveTextContent('Placing the tracts of tractseg_output on your scan…');
+    tracts[0]!.progress(0.4);
+    await expect.poll(() => dialog().querySelector('.scan-percent')?.textContent).toBe('40%');
+    // Without an open scan the folder is refused, and the chooser is back with the reason.
+    placed.end(new ScanError('tractScan'));
+    await expect
+      .poll(() => dialog().querySelector('[role="alert"]')?.textContent)
+      .toContain('Tracts are added to an open scan.');
+    await expect.element(page.getByRole('button', { name: 'Choose a folder…' })).toBeVisible();
+    expect([read, subjects, batches, tool.listed]).toEqual([[], [], [], []]);
   });
 
   test('a .hdr/.img pair is read from its header, which says what it is, and not listed as DICOM', async () => {

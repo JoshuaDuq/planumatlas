@@ -6,6 +6,7 @@
 // Statistics sheet's measurements, which of a T1 are estimates shown on screen alone. Made from the
 // anatomy's own files when asked for.
 import { sha256Hex } from '../assets/asset-cache.ts';
+import { SCAN_TRACT_CATALOG, SCAN_TRACT_FILES } from '../diffusion/scan-catalog.ts';
 import type { Region } from '../../types/index.ts';
 import {
   annotationName,
@@ -301,6 +302,7 @@ function readme(
   folderAtlases: readonly AtlasId[],
   lobules: boolean,
   carried: readonly ZipEntry[],
+  tracts: boolean,
 ) {
   const subject = statistics.cortex === 'subject';
   const registered = subject || statistics.registration !== null;
@@ -451,6 +453,18 @@ function readme(
       '  The measurements of the Statistics sheet, one per row, with the name and the code each',
       "  region has in its atlas's own files.",
     );
+  if (tracts)
+    lines.push(
+      '',
+      `${SCAN_TRACT_FILES}*.trk`,
+      '  The tracts of the TractSeg folder added to the scan, one TrackVis file per bundle, in the',
+      `  scanner millimetres of ${EXPORT_T1}: moved by one rigid fit of the folder's bundle masks to the`,
+      "  scan's white-matter labels, trimmed where they left the brain and resampled to 0.5 mm steps.",
+      `${SCAN_TRACT_FILES}provenance.json and ${SCAN_TRACT_FILES}surface-space.json`,
+      "  The fit's matrix and mean distance, each bundle's source file, SHA-256, streamline count and",
+      '  share in white matter, and the scanner-to-surface transform. The first names the TractSeg folder.',
+      '  Planum does not read the tracts back from an archive: add the TractSeg folder to the scan again.',
+    );
   lines.push(
     '',
     ...(subject
@@ -568,6 +582,11 @@ export async function scanExport(
         ? lobules.labels[index]!.source_label_id
         : 0,
     );
+  // The tracts placed from a TractSeg folder, as the scan holds them, with how they were placed.
+  const tracts: ZipEntry[] = [...files.keys()]
+    .filter((name) => name.startsWith(SCAN_TRACT_FILES) && name !== SCAN_TRACT_CATALOG)
+    .sort()
+    .map((name) => ({ name, bytes: new Uint8Array(file(name)) }));
   const folder = `${scanStem(statistics.input.file)}-planum`;
   const inputs: ZipEntry[] = [
     ...volumeEntries,
@@ -586,6 +605,7 @@ export async function scanExport(
         ]
       : []),
     ...carried,
+    ...tracts,
   ];
   // Hash the actual exported bytes, after stripping identifying headers and before ZIP compression.
   const sha256: Record<string, string> = {};
@@ -603,6 +623,7 @@ export async function scanExport(
         (statistics.folder_atlases ?? []) as AtlasId[],
         Boolean(lobules),
         carried,
+        tracts.length > 0,
       ),
     },
     {

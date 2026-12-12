@@ -16,6 +16,7 @@
   import { MINDSNAP_CODES, isCortex, regionId } from '../../lib/core/user-scan/mindsnap.ts';
   import { ScanError, scanChunk, scanReason } from '../../lib/core/user-scan/scan-error.ts';
   import type { ScanStage } from '../../lib/core/user-scan/scan.ts';
+  import { tractFolder } from '../../lib/core/user-scan/tracts/folder.ts';
   import {
     VIEW_EDGES,
     VIEW_PLANES,
@@ -49,6 +50,7 @@
       | 'batch'
       | 'readBatch'
       | 'dismissBatch'
+      | 'readTracts'
     >;
     /** Takes focus on close when the opener is hidden: the data summary that shows it again. */
     fallbackFocus: () => HTMLElement | null;
@@ -155,6 +157,8 @@
   let chosen = $state('');
   /** The share of the files listed so far, 0 to 1: it moves as each folder of several is read. */
   let listed = $state(0);
+  /** A TractSeg folder being placed on the open scan: its name and the share done, 0 to 1. */
+  let placing = $state.raw<{ name: string; share: number } | null>(null);
   /** What could not be read before it reached the scan: its name and why. */
   let failed = $state.raw<{ name: string; error: unknown } | null>(null);
   let converting: AbortController | null = null;
@@ -192,6 +196,19 @@
     if (!files.length || busy()) return;
     failed = null;
     scan.dismissBatch();
+    // A TractSeg output folder holds many volumes and is no scan: its tracts join the open scan.
+    const tracts = tractFolder(files);
+    if (tracts) {
+      scan.dismiss();
+      return void run(name, async (signal) => {
+        placing = { name, share: 0 };
+        try {
+          await scan.readTracts(tracts, name, (share) => (placing = { name, share }), signal);
+        } finally {
+          placing = null;
+        }
+      });
+    }
     const volumes = files.filter(({ name }) => VOLUME.test(name));
     if (
       volumes.length === 1 &&
@@ -688,6 +705,16 @@
         >
           {copy.dicom.open}
         </button>
+      </div>
+    {:else if placing}
+      <div class="scan-drop">
+        <p class="scan-drop-line">
+          <span role="status">{copy.tracts.placing(placing.name)}</span>
+          {#if placing.share > 0}
+            <span class="scan-percent" aria-hidden="true">{percent(placing.share, lang)}</span>
+          {/if}
+          <button type="button" class="scan-button" onclick={leaveDicom}>{copy.dicom.stop}</button>
+        </p>
       </div>
     {:else if dicom}
       <div class="scan-drop">

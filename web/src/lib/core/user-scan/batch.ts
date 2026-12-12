@@ -12,7 +12,8 @@ import {
   statisticsCsv,
   type ScanStatistics,
 } from './statistics.ts';
-import { pathOf, subjectFolders, subjectRoot, type Subject } from './subject.ts';
+import { pathOf } from './path-of.ts';
+import { subjectFolders, subjectRoot, type Subject } from './subject.ts';
 
 /** One subject of a batch: the name its rows carry, and its folder. */
 export interface BatchScan {

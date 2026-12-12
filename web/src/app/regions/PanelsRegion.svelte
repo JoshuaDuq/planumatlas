@@ -222,6 +222,7 @@
     else if (action === 'undo-pick') world!.anatomy.undoPick();
     else if (action === 'focus-region') world!.excursions.focusListedRegion();
     else if (action === 'show-atlases' || action === 'show-lobules') world!.userScan.showAtlases();
+    else if (action === 'show-tracts') void world!.excursions.chooseMode('diffusion');
     else world!.coordinates!.undoReplacement();
   }
 

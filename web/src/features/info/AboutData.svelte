@@ -25,8 +25,11 @@
     host: 'list' | 'popover';
     /** The brain is the MNI template: the place says what changes there. */
     template?: boolean;
-    /** Of the Anatomy tab: the brain is the reader's T1 or subject folder, and it says how that was made. */
-    scan?: 'scan' | 'subject' | null;
+    /**
+     * Of the Anatomy tab: the brain is the reader's T1 or subject folder, and it says how that was
+     * made. Of the Tracts tab: the tracts are those of the reader's TractSeg folder.
+     */
+    scan?: 'scan' | 'subject' | 'tracts' | null;
     /** What the place says of itself beyond the three parts, before its methods link (Tracts' notes). */
     children?: Snippet;
   } = $props();

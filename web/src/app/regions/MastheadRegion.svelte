@@ -351,11 +351,12 @@
   function reference(referenceAnatomy: string) {
     const catalog = tractCatalog(referenceAnatomy);
     const text = t(lang, 'diffusion');
+    const outline = catalog.brain_outline;
+    if (!outline) throw new Error(`The tract reference ${catalog.id} has no brain outline.`);
     const links: ProvenanceLink[] = [
       { href: new URL(catalog.source, location.href).href, text: catalog.text[lang].source },
       {
-        href: new URL(`${ASSET_BASE}diffusion/${catalog.brain_outline.provenance}`, location.href)
-          .href,
+        href: new URL(`${ASSET_BASE}diffusion/${outline.provenance}`, location.href).href,
         text: text.outlineProvenance,
       },
     ];

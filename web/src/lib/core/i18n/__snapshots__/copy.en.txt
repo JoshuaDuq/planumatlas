@@ -3720,6 +3720,8 @@
   "lobulesFollow": "The CerebNet lobules follow in a few seconds.",
   "lobulesReady": "The CerebNet lobules are ready.",
   "showLobules": "Show lobules",
+  "tractsReady": "The tracts of your TractSeg folder are ready.",
+  "showTracts": "Show tracts",
   "spacesFollow": "This folder’s coordinate spaces follow in a few seconds.",
   "lobulesRefused": {
    "no-webgpu": "No CerebNet lobules: this browser has no WebGPU.",
@@ -3826,6 +3828,12 @@
     "[\"\"] → \"The file  differs from the export. Open the original ZIP or export the scan again.\""
    ],
    "archiveAlone": "An archive is opened alone. Choose its ZIP file or its folder without other scans, subjects or archives.",
+   "tractScan": "Tracts are added to an open scan. Open the T1 scan first, then choose its TractSeg folder.",
+   "tractFolder": "This TractSeg folder holds none of the bundles Planum draws. It needs bundle_segmentations and TOM_trackings with .tck or .trk files.",
+   "tractFile": [
+    "[\"Alpha\"] → \"The file Alpha cannot be read. Tracts are read from MRtrix .tck or TrackVis .trk version 2 files, and bundle masks from NIfTI files on one grid.\"",
+    "[\"\"] → \"The file  cannot be read. Tracts are read from MRtrix .tck or TrackVis .trk version 2 files, and bundle masks from NIfTI files on one grid.\""
+   ],
    "worker": "The browser stopped the worker processing the scan. Open the scan again, or in another browser.",
    "chunk": "The code that processes the scan could not be downloaded. Check the connection, then reload the page.",
    "keptOld": [
@@ -3855,7 +3863,13 @@
    "choose": "Choose a file…",
    "chooseFolder": "Choose a folder…",
    "accepts": "3D T1-weighted MRI in NIfTI (.nii, .nii.gz) or MGH (.mgz, .mgh), DICOM files or a Planum archive (.zip).",
-   "folders": "A DICOM series, a FreeSurfer or FastSurfer subject, or several subjects in a SUBJECTS_DIR.",
+   "folders": "A DICOM series, a FreeSurfer or FastSurfer subject, or several subjects in a SUBJECTS_DIR. With a scan open, its TractSeg output folder adds its tracts.",
+   "tracts": {
+    "placing": [
+     "[\"Alpha\"] → \"Placing the tracts of Alpha on your scan…\"",
+     "[\"\"] → \"Placing the tracts of  on your scan…\""
+    ]
+   },
    "dicom": {
     "files": [
      "[\"Alpha\"] → \"Alpha files\"",
@@ -3973,12 +3987,12 @@
    ]
   },
   "provenance": [
-   "[\"Alpha\"] → \"Your T1 scan, segmented in this browser: Brainchop MindSnap’s labels colour its surfaces and cuts. Not for diagnosis. It carries Alpha, with FreeSurfer’s subcortical structures; the tracts are another subject’s.\"",
-   "[\"\"] → \"Your T1 scan, segmented in this browser: Brainchop MindSnap’s labels colour its surfaces and cuts. Not for diagnosis. It carries , with FreeSurfer’s subcortical structures; the tracts are another subject’s.\""
+   "[\"Alpha\",\"\"] → \"Your T1 scan, segmented in this browser: Brainchop MindSnap’s labels colour its surfaces and cuts. Not for diagnosis. It carries Alpha, with FreeSurfer’s subcortical structures; the tracts are another subject’s.\"",
+   "[\"\",\"Alpha\"] → \"Your T1 scan, segmented in this browser: Brainchop MindSnap’s labels colour its surfaces and cuts. Not for diagnosis. It carries , with FreeSurfer’s subcortical structures; the tracts are those of your TractSeg folder.\""
   ],
   "provenanceSubject": [
-   "[\"Alpha\"] → \"Your FreeSurfer subject, read in this browser: the surfaces and labels are drawn as the folder holds them. Not for diagnosis. It carries Alpha, with FreeSurfer’s subcortical structures; the tracts are another subject’s.\"",
-   "[\"\"] → \"Your FreeSurfer subject, read in this browser: the surfaces and labels are drawn as the folder holds them. Not for diagnosis. It carries , with FreeSurfer’s subcortical structures; the tracts are another subject’s.\""
+   "[\"Alpha\",\"\"] → \"Your FreeSurfer subject, read in this browser: the surfaces and labels are drawn as the folder holds them. Not for diagnosis. It carries Alpha, with FreeSurfer’s subcortical structures; the tracts are another subject’s.\"",
+   "[\"\",\"Alpha\"] → \"Your FreeSurfer subject, read in this browser: the surfaces and labels are drawn as the folder holds them. Not for diagnosis. It carries , with FreeSurfer’s subcortical structures; the tracts are those of your TractSeg folder.\""
   ],
   "about": {
    "scan": {
@@ -3990,6 +4004,11 @@
     "shows": "Your FreeSurfer subject folder, drawn with the surfaces, labels and thickness it holds. The atlases it has no annotation for are read from fsaverage through its sphere.reg.",
     "source": "Your own FreeSurfer or FastSurfer run, read in this browser. No segmentation model, TopoFit or FreeSurfer tool runs on it.",
     "caution": "One individual: folds, sizes and asymmetries are not normative. The group atlases’ boundaries are projected estimates, not boundaries measured in this brain. Not for diagnosis."
+   },
+   "tracts": {
+    "shows": "The bundles of your TractSeg folder that Planum names, drawn in your scan with its surfaces and its MRI sections. Colour is local direction: red left–right, green front–back, blue up–down.",
+    "source": "Your own TractSeg run, read in this browser from TOM_trackings and bundle_segmentations. No tractography runs here, and the folder is not uploaded.",
+    "caution": "Bundles are reconstructions, not observed axons, and streamline counts are not axon counts. TractSeg writes them in its template’s frame: Planum places them on the scan by one rigid fit to the scan’s white-matter labels, and cannot tell a folder that belongs to another scan. Not for diagnosis."
    }
   },
   "deficitsElsewhere": [
