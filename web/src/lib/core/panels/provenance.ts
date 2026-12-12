@@ -222,8 +222,9 @@ export function provenanceRows(
       },
   ]);
   add(copy.sourceData, [anatomy?.source_url && { link: link(anatomy.source_url) }]);
+  // A published anatomy's reconstruction is a build stamp; a scan's says in words how it was made.
   add(copy.reconstruction, [
-    anatomy?.reconstruction && { text: anatomy.reconstruction, mono: true },
+    anatomy?.reconstruction && { text: anatomy.reconstruction, mono: !scan },
   ]);
   // A licence the manifest publishes beside its own directory; the href resolves `..` when followed.
   const licence = (file: string | undefined) =>

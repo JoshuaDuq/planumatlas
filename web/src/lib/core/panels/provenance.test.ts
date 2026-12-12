@@ -105,6 +105,17 @@ test('the reader’s scan names the cortical atlases its own manifest carries', 
   assert.match(subject('en'), /It carries Desikan-Killiany, with/);
   assert.doesNotMatch(subject('en'), /MindSnap|segmented/);
   assert.doesNotMatch(subject('fr'), /MindSnap|segmentée/);
+  // A scan's reconstruction is a sentence, not a build stamp, so it is not set as code.
+  const reconstruction = items(
+    provenanceRows(
+      {
+        anatomy: { id: SCAN_ANATOMY, display_name: 'Your scan', reconstruction: 'Segmented here' },
+        atlases: [{ id: 'desikan' }],
+      } as never,
+      { lang: 'en' },
+    ),
+  ).find((item) => item.text === 'Segmented here');
+  assert.equal(reconstruction?.mono, false);
 });
 
 test('a FreeSurfer folder’s MNI space is its own SynthMorph registration, read and not run; a refused warp says why', async () => {
