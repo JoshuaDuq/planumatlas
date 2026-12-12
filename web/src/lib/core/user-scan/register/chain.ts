@@ -1,7 +1,8 @@
 // FreeSurfer 8.2's sphere registration of one hemisphere's white surface, in WebAssembly, with
-// recon-all's commands: remeshed, smoothed and inflated, its curvatures measured, mapped to a
-// sphere, then registered to the folding atlas. Each tool gets a fresh instance (FreeSurfer keeps global state);
-// files pass between them in memory. Each tool runs FreeSurfer's licence check on the reader's licence.
+// recon-all's commands but for the remeshing and mris_register's options (STEPS): remeshed, smoothed
+// and inflated, its curvatures measured, mapped to a sphere, then registered to the folding atlas.
+// Each tool gets a fresh instance (FreeSurfer keeps global state); files pass between them in memory.
+// Each tool runs FreeSurfer's licence check on the reader's licence.
 import { RegistrationError, type RegistrationFailure } from '../scan-error.ts';
 import type { Hemisphere } from '../topofit/preprocess.ts';
 import { writeSurface } from './surface-file.ts';
@@ -23,8 +24,10 @@ type Factory = (options: Record<string, unknown>) => Promise<FreeSurferModule>;
 const atlas = (hemi: Hemisphere) => `${hemi}.folding.atlas.acfb40.noaparc.i12.2016-08-02.tif`;
 
 /**
- * The chain's command lines, with mris_register's `-nsurfaces 2 -tol 2`, which halves its time.
- * `seconds`: each step's rough time in a browser, for the progress bar.
+ * The chain's command lines, with mris_register's `-nsurfaces 2 -tol 2`, which halve its time.
+ * `-nsurfaces 2` ends the registration after its sulcal-depth stage, so the stage on the smoothwm
+ * curvature that `-curv` asks for does not run. `-tol 2` ends each stage at a tolerance of 2, where
+ * recon-all keeps the default 0.5. `seconds`: each step's rough time in a browser, for the progress bar.
  */
 export const STEPS: readonly {
   tool: string;
