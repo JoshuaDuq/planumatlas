@@ -51,5 +51,8 @@ describe('FreeSurfer surface files', () => {
     const wound = Uint8Array.from([...header, ...THREE, ...VERTEX, ...VERTEX, ...VERTEX, ...WOUND]);
     expect([...readSurface(wound).faces]).toEqual([0, 2, 1]);
     expect(() => readSurface(bytes.subarray(1))).toThrow('Not a FreeSurfer');
+    // A face (0, 2, 1) over the one vertex.
+    const beyond = Uint8Array.from([...header, ...COUNTS, ...VERTEX, ...WOUND]);
+    expect(() => readSurface(beyond)).toThrow('face names no vertex');
   });
 });

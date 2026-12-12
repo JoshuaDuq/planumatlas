@@ -75,6 +75,10 @@ export function readSurface(bytes: Uint8Array): Surface {
   const faces = new Uint32Array(view.getInt32(end + 6) * 3);
   let at = end + 10;
   for (let i = 0; i < vertices.length; i++) vertices[i] = view.getFloat32((at += 4) - 4);
-  for (let i = 0; i < faces.length; i++) faces[i] = view.getInt32((at += 4) - 4);
+  for (let i = 0; i < faces.length; i++) {
+    faces[i] = view.getInt32((at += 4) - 4);
+    if (faces[i]! >= vertices.length / 3)
+      throw new Error('A FreeSurfer surface face names no vertex');
+  }
   return { vertices, faces };
 }
