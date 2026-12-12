@@ -162,24 +162,10 @@ async function measure({ anatomy, shift, fraction, classes }) {
     }
     return full;
   };
-  // The voxels of b that a voxel of a lies over, as steps in the flat index, each with the share of the voxel
-  // over it. The scan's voxel lies `fraction` of a voxel toward +R, +A and +S of the reference's at its index:
-  // toward the index before it along x and y, and after it along z.
-  const [fx, fz, fy] = fraction;
-  const along = (part, step) => (part ? [[0, 1 - part], [step, part]] : [[0, 1]]);
-  const over = along(fx, -1).flatMap(([i, wi]) => along(fy, -N).flatMap(([j, wj]) => along(fz, N * N).map(([k, wk]) => [i + j + k, wi * wj * wk])));
-  // Voxels of each label in a and in b, and the volume in both, a's and b's labels made comparable by `key`.
-  const overlap = (a, b, keyA, keyB) => {
-    const counts = new Map();
-    const of = (key) => counts.get(key) ?? counts.set(key, [0, 0, 0]).get(key);
-    for (let n = 0; n < a.length; n++) {
-      const [x, y] = [keyA(a[n]), keyB(b[n])];
-      if (x) of(x)[0]++;
-      if (y) of(y)[1]++;
-      if (x) for (const [step, share] of over) if (keyB(b[n + step]) === x) of(x)[2] += share;
-    }
-    return Object.fromEntries([...counts].map(([key, [m, f, both]]) => [key, { mindsnap: m, freesurfer: f, dice: m + f ? (2 * both) / (m + f) : null }]));
-  };
+  // Keep both complete grids in the denominator even when one extends past the other.
+  const { desikanParcel, scanOverlap } = await import('/test/scan-overlap.ts');
+  const offset = shift.map((value, axis) => value + fraction[axis]);
+  const overlap = (a, b, keyA, keyB) => scanOverlap(a, b, keyA, keyB, offset, N);
 
   const statistics = json(mine('statistics.json'));
   const manifest = json(mine('manifest.json'));
@@ -200,7 +186,7 @@ async function measure({ anatomy, shift, fraction, classes }) {
   };
   const referenceVolumes = json(await theirs('volumes.json'));
   const cortex = (code) => (code >= 1000 && code < 2000 ? 3 : code >= 2000 && code < 3000 ? 42 : code);
-  const M = await whole(volumes.segmentation, mine('aseg.volume'), Uint16Array, shift);
+  const M = await whole(volumes.segmentation, mine('aseg.volume'), Uint16Array);
   const F = await whole(referenceVolumes.segmentation, await theirs('aseg.volume'), Uint16Array);
   result.aseg = overlap(M, F, cortex, cortex);
 
@@ -208,16 +194,16 @@ async function measure({ anatomy, shift, fraction, classes }) {
   const tissues = json(mine('tissue-labels.json')).atlases.desikan;
   const referenceTissues = json(await theirs('tissue-labels.json')).atlases.desikan;
   const parcel = (labels) => {
-    const keys = labels.map(({ kind, hemisphere, source_label_id, name }) => (kind === 'cortex' ? `${hemisphere}:${source_label_id}:${name}` : 0));
+    const keys = labels.map(desikanParcel);
     return (value) => keys[value];
   };
   result.desikan = overlap(
-    await whole(tissues, mine('tissues-desikan.volume'), Uint16Array, shift),
+    await whole(tissues, mine('tissues-desikan.volume'), Uint16Array),
     await whole(referenceTissues, await theirs('tissues-desikan.volume'), Uint16Array),
     parcel(tissues.labels), parcel(referenceTissues.labels),
   );
 
-  if (over.length > 1) return result;
+  if (fraction.some(Boolean)) return result;
   // The scan as Planum conformed it against FreeSurfer's orig.mgz, inside FreeSurfer's labels: where the
   // two are one T1 on one grid, they differ only by how each was scaled to bytes.
   const scan = await whole(volumes.mri, mine('mri.volume'), Uint8Array, shift);
@@ -239,7 +225,7 @@ const median = (values) => {
 };
 const whole = (value) => Math.round(value).toLocaleString('en-US');
 const percent = (value, digits = 1) => `${value < 0 ? '−' : '+'}${Math.abs(100 * value).toFixed(digits)}%`;
-const range = (values) => `${median(values).toFixed(3)} (${Math.min(...values).toFixed(3)}–${Math.max(...values).toFixed(3)})`;
+const range = (values) => !values.length ? 'not available' : `${median(values).toFixed(3)} (${Math.min(...values).toFixed(3)}–${Math.max(...values).toFixed(3)})`;
 
 const { statistics, regions, referenceRegions, aseg, desikan, t1 } = result;
 const { input, seconds, surfaces, cortex } = statistics;
@@ -263,14 +249,15 @@ const row = (code, name) => {
 console.log(`\n  code  structure                      FreeSurfer  MindSnap   Dice   (mm³)`);
 for (const code of STRUCTURES) console.log(row(code, ASEG_LABELS.get(code).name));
 for (const [code, name] of [[2, 'Left-Cerebral-White-Matter'], [41, 'Right-Cerebral-White-Matter'], [3, 'Left-Cerebral-Cortex, all parcels'], [42, 'Right-Cerebral-Cortex, all parcels']]) console.log(row(code, name));
-const drawn = STRUCTURES.map((code) => aseg[code]).filter((entry) => entry?.mindsnap && entry.freesurfer);
-const difference = drawn.map(({ mindsnap, freesurfer }) => (mindsnap - freesurfer) / freesurfer);
-console.log(`\n  ${drawn.length} of ${STRUCTURES.length} structures in both: median Dice ${range(drawn.map(({ dice }) => dice))}`);
-console.log(`  MindSnap's volume is below FreeSurfer's for ${difference.filter((value) => value < 0).length}; median difference ${percent(median(difference))}`);
-const parcels = Object.entries(desikan).filter(([, { mindsnap, freesurfer }]) => mindsnap && freesurfer).sort(([, a], [, b]) => a.dice - b.dice);
+// A one-sided label scores zero. Only a relative volume difference needs a nonzero reference.
+const drawn = STRUCTURES.map((code) => aseg[code]).filter(Boolean);
+const difference = drawn.filter(({ freesurfer }) => freesurfer).map(({ mindsnap, freesurfer }) => (mindsnap - freesurfer) / freesurfer);
+console.log(`\n  ${drawn.length} of ${STRUCTURES.length} structures in either segmentation: median Dice ${range(drawn.map(({ dice }) => dice))}`);
+if (difference.length) console.log(`  MindSnap's volume is below FreeSurfer's for ${difference.filter((value) => value < 0).length} of ${difference.length}; median difference ${percent(median(difference))}`);
+const parcels = Object.entries(desikan).sort(([, a], [, b]) => a.dice - b.dice);
 const named = ([key, { dice }]) => `${key.split(':')[2]}, ${key.split(':')[0]} (${dice.toFixed(3)})`;
-console.log(`  ${parcels.length} Desikan-Killiany labels in both: median Dice ${range(parcels.map(([, { dice }]) => dice))}`);
-console.log(`    lowest: ${parcels.slice(0, 3).map(named).join('; ')}; highest: ${named(parcels.at(-1))}`);
+console.log(`  ${parcels.length} Desikan-Killiany labels in either segmentation: median Dice ${range(parcels.map(([, { dice }]) => dice))}`);
+if (parcels.length) console.log(`    lowest: ${parcels.slice(0, 3).map(named).join('; ')}; highest: ${named(parcels.at(-1))}`);
 
 const SIDES = ['left', 'right'];
 // FreeSurfer's pial area of a hemisphere: its Desikan-Killiany regions and its medial wall.
