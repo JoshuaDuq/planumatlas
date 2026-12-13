@@ -23,6 +23,7 @@
   import QueryMatch from '../../lib/ui/QueryMatch.svelte';
   import { maintainSearchScroll } from '../../lib/ui/search-scroll.svelte.ts';
   import SearchAlternatives from '../../lib/ui/SearchAlternatives.svelte';
+  import SearchField from '../../lib/ui/SearchField.svelte';
   import AboutData from '../info/AboutData.svelte';
   import ComparePicks from './ComparePicks.svelte';
   import type { FunctionExplorer } from './functions-explorer.svelte.ts';
@@ -158,20 +159,8 @@
     );
   });
 
-  function onkeydown(event: KeyboardEvent) {
-    if (event.isComposing || event.key !== 'Escape' || model.query === '') return;
-    // Handled: the page's own Escape would go on to clear the selection.
-    event.preventDefault();
-    model.setQuery('');
-  }
-
   function suggest(name: string) {
     model.setQuery(name);
-    input?.focus();
-  }
-
-  function clear() {
-    model.setQuery('');
     input?.focus();
   }
 </script>
@@ -179,66 +168,26 @@
 <div class="function-picker" bind:this={picker}>
   <div class="head" hidden={!model.exploring}>
     <h2 class="visually-hidden">{t(lang, 'workspace').modes.functions}</h2>
-    <div class="head-row">
-      <label class="search-label" for="{uid}-search">{copy.search}</label>
-      <button
-        type="button"
-        class="compare-toggle"
-        aria-pressed={model.comparing}
-        onclick={() => model.toggleComparing()}
-      >
-        {model.comparing ? copy.compareCancel : copy.compare}
-      </button>
-    </div>
-    <div class="search-box">
-      <svg
-        class="search-affordance"
-        width="14"
-        height="14"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        aria-hidden="true"
-      >
-        <circle cx="11" cy="11" r="7" />
-        <path d="m20 20-3.5-3.5" />
-      </svg>
-      <input
-        bind:this={input}
-        id="{uid}-search"
-        type="search"
-        aria-controls="{uid}-list"
-        autocomplete="off"
-        spellcheck="false"
-        bind:value={() => model.query, (value) => model.setQuery(value)}
-        {onkeydown}
-      />
-      {#if query !== ''}
+    <SearchField
+      bind:input
+      query={model.query}
+      label={copy.search}
+      clearLabel={t(lang, 'navigator').clearSearch}
+      showShortcut
+      controls="{uid}-list"
+      onquery={model.setQuery}
+    >
+      {#snippet action()}
         <button
           type="button"
-          class="search-clear"
-          aria-label={t(lang, 'navigator').clearSearch}
-          onclick={clear}
+          class="compare-toggle"
+          aria-pressed={model.comparing}
+          onclick={() => model.toggleComparing()}
         >
-          <svg
-            width="12"
-            height="12"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            aria-hidden="true"
-          >
-            <path d="M6 6l12 12M18 6 6 18" />
-          </svg>
+          {model.comparing ? copy.compareCancel : copy.compare}
         </button>
-      {:else}
-        <kbd class="search-shortcut" aria-hidden="true">/</kbd>
-      {/if}
-    </div>
+      {/snippet}
+    </SearchField>
   </div>
 
   <div class="browser scroll-fade" hidden={!model.exploring} bind:this={scroller}>
@@ -404,12 +353,6 @@
       border-bottom: 1px solid var(--border-subtle);
       background: var(--surface-base);
     }
-    .head-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-3);
-    }
     /* Compare and Cancel are text, like Restore: an accent word at the label's end. */
     .compare-toggle {
       flex: none;
@@ -428,53 +371,21 @@
       outline-offset: 2px;
     }
     @media (pointer: coarse), (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
-      .compare-toggle {
+      /* Keep the two 44px targets on separate rows, clear of the tabs above. */
+      .head {
+        padding-top: 0;
+        gap: 0;
+      }
+      .head .compare-toggle {
+        min-width: 44px;
         min-height: 44px;
-        margin: min(0px, calc((var(--lh-caption) - 44px) / 2)) 0;
+        padding-inline: var(--space-1);
+        margin: 0 calc(-1 * var(--space-1)) 0 0;
+      }
+      .head .compare-toggle:focus-visible {
+        outline-offset: -2px;
       }
     }
-    .search-box {
-      position: relative;
-      display: flex;
-      align-items: center;
-      width: 100%;
-    }
-    .search-affordance {
-      position: absolute;
-      left: 10px;
-      width: 14px;
-      height: 14px;
-      color: var(--text-tertiary);
-      pointer-events: none;
-    }
-    .search-clear {
-      position: absolute;
-      inset-block: 0;
-      right: var(--space-1);
-      margin-block: auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 24px;
-      height: 24px;
-      min-height: 0;
-      padding: 0;
-      border: 0;
-      border-radius: var(--radius-control);
-      background: transparent;
-      color: var(--text-tertiary);
-    }
-    /* The keycap sits as far inside the field's end as it does inside its top and bottom. */
-    .search-shortcut {
-      position: absolute;
-      right: 6px;
-      padding: 0 6px;
-      pointer-events: none;
-    }
-    :global(:root[data-single-keys='off']) .search-shortcut {
-      display: none;
-    }
-
     .group {
       isolation: isolate;
     }
@@ -662,28 +573,10 @@
       .function-row {
         min-height: 44px;
       }
-      .compare-toggle,
       .compare-open {
         min-height: 44px;
       }
-      .search-clear {
-        width: 44px;
-        height: 44px;
-        right: 0;
-      }
-      input[type='search'] {
-        padding-right: 44px;
-      }
-      .search-shortcut {
-        display: none;
-      }
     }
-    @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
-      .search-shortcut {
-        display: none;
-      }
-    }
-
     /* The picks and the Compare button stay in view under the list while it scrolls. */
     .compare-bar {
       flex: none;
@@ -760,9 +653,10 @@
         scroll-timeline: none;
       }
       .head {
-        padding-block-end: var(--space-1);
+        padding-block-end: 0;
+        border-bottom: 0;
       }
-      .head input {
+      .head :global(input) {
         scroll-margin-block-start: var(--control-height);
       }
       .group:first-child > .group-heading {
@@ -853,9 +747,6 @@
   }
   @layer a11y {
     @media (forced-colors: active) {
-      input[type='search']:focus-visible {
-        outline-color: Highlight;
-      }
       .function-row[aria-checked='true'] .pick {
         background: Highlight;
       }

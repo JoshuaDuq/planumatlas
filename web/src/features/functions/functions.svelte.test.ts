@@ -1308,9 +1308,14 @@ describe('accessibility', () => {
       check('.restore');
       await userEvent.click(rowOf(many().id));
       await search('lang');
+      check('.compare-toggle');
       check('.search-clear');
       const clear = document.querySelector<HTMLElement>('.search-clear')!.getBoundingClientRect();
       expect(clear.width).toBeGreaterThanOrEqual(44);
+      const toggle = compareToggle().getBoundingClientRect();
+      expect(toggle.width).toBeGreaterThanOrEqual(44);
+      expect(toggle.bottom).toBeLessThanOrEqual(fieldElement().getBoundingClientRect().top);
+      expect(toggle.bottom).toBeLessThanOrEqual(clear.top);
     } finally {
       await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
       await page.viewport(1280, 800);
