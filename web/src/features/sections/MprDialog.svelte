@@ -391,6 +391,15 @@
     // The dock sits right of the stage, so moving left widens it.
     resizeTo(resizing.width + resizing.x - event.clientX, resizing.max);
   }
+  function positionKey(plane: MprPlane, event: KeyboardEvent) {
+    // A range input snaps a fractional point to a tick before applying the arrow's 1 mm step.
+    if (Number.isInteger(crosshair[AXES[plane]])) return;
+    const delta = { ArrowLeft: 1, ArrowDown: 1, ArrowRight: -1, ArrowUp: -1 }[event.key];
+    if (delta === undefined) return;
+    event.preventDefault();
+    mpr.wheel(plane, delta);
+  }
+
   function resizeKey(event: KeyboardEvent) {
     const step = { ArrowLeft: RESIZE_STEP, ArrowRight: -RESIZE_STEP }[event.key];
     if (step === undefined) return;
@@ -566,6 +575,7 @@
               step="1"
               value={crosshair[AXES[plane]]}
               aria-valuetext={millimetres(crosshair[AXES[plane]], lang)}
+              onkeydown={(event) => positionKey(plane, event)}
               oninput={(event) => mpr.moveTo(plane, event.currentTarget.valueAsNumber, true)}
               onchange={(event) => mpr.moveTo(plane, event.currentTarget.valueAsNumber)}
               onpointerup={(event) => mpr.finishDrag(plane, event.currentTarget.valueAsNumber)}
