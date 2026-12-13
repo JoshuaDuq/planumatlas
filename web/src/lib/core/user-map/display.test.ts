@@ -129,6 +129,12 @@ test('the statistic is the intent code’s, else SPM’s description’s, else F
   assert.equal(fileStatistic(1001, 'beta', 'beta_0001.nii'), null);
 });
 
+test('an explicit NIfTI intent rules out guessing a different statistic', () => {
+  // NIFTI_INTENT_PVAL and NIFTI_INTENT_CHISQ are not z or t statistics.
+  assert.equal(fileStatistic(22, '', 'zstat1.nii.gz'), null);
+  assert.equal(fileStatistic(6, 'SPM{T_[23.0]} - contrast 1', 'map.nii'), null);
+});
+
 test('a title is the file’s name without its NIfTI extension', () => {
   assert.equal(mapTitle('zstat1.nii.gz'), 'zstat1');
   assert.equal(mapTitle('faces.NII'), 'faces');

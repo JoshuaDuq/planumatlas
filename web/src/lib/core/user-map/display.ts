@@ -61,12 +61,12 @@ const INTENTS: Readonly<Record<number, Statistic>> = { 2: 'r', 3: 't', 4: 'F', 5
 const SPM_STATISTICS: Readonly<Record<string, Statistic>> = { T: 't', F: 'F', Z: 'z' };
 
 /**
- * The statistic a file says it holds: its intent code, else SPM's `SPM{T_[df]}` description, else
- * FSL's and SPM's own output names (zstat1, tstat1, zfstat1, fstat1, spmT_0001, spmF_0001).
+ * Use the declared NIfTI intent. Only NIFTI_INTENT_NONE permits a guess from SPM's
+ * `SPM{T_[df]}` description or from FSL's and SPM's output names.
  */
 export function fileStatistic(intent: number, description: string, name: string): Statistic | null {
+  if (intent !== 0) return INTENTS[intent] ?? null;
   const spm = /^SPM\{([TFZ])/.exec(description)?.[1];
-  if (INTENTS[intent]) return INTENTS[intent];
   if (spm) return SPM_STATISTICS[spm]!;
   const output = /^(zf?stat|tstat|fstat|spmT_|spmF_)\d/.exec(name)?.[1];
   if (!output) return null;
