@@ -47,6 +47,12 @@
   const measure = $derived(reported?.startsWith('aseg:') ? 'volume' : 'thickness');
   const shown = $derived(disorders?.disorders.find((disorder) => disorder.id === painted) ?? null);
   const color = (d: number) => `rgb(${dColor(disorders!, d).join(' ')})`;
+  function effectSize(d: number) {
+    // Keep the third published decimal if rounding would put the value in the darker band.
+    const { split } = disorders!.d_scale;
+    const crosses = Math.abs(d) < split && Number(Math.abs(d).toFixed(2)) >= split;
+    return decimal(d, crosses ? 3 : 2, lang);
+  }
 </script>
 
 {#if reported}
@@ -82,7 +88,7 @@
                   {name} <span class="disorder-meta">{meta}</span>
                 </span>
               {/if}
-              <span class="network-share measure">{decimal(d, 2, lang)}</span>
+              <span class="network-share measure">{effectSize(d)}</span>
             </li>
           {/each}
         </ul>
