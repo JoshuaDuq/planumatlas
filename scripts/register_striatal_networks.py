@@ -15,7 +15,6 @@ reproduce bit for bit.
 import argparse
 import json
 import os
-import subprocess
 import sys
 import tempfile
 import urllib.request
@@ -29,7 +28,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.layers import networks, striatal_networks
 from brain_model.sources import ROOT, read_config, record_atlas_registration, sha256
-from scripts.atlas_registration import load_registered_image, save_registered_volume
+from scripts.atlas_registration import (
+    freesurfer,
+    load_registered_image,
+    save_registered_volume,
+)
 
 CACHE = ROOT / "data/cache/striatal-networks"
 
@@ -91,13 +94,6 @@ def on_template_grid(path, template, destination):
         if not np.allclose(a, b, atol=0.5):
             raise SystemExit(f"{path.name} value {value} moved from {a.round(1)} to {b.round(1)}")
     nib.save(nib.Nifti1Image(aligned.astype(np.int16), template.affine), destination)
-
-
-def freesurfer(home, command, *arguments):
-    env = {**os.environ, "FREESURFER_HOME": str(home)}
-    script = f'source "$FREESURFER_HOME/SetUpFreeSurfer.sh" > /dev/null && exec {command} "$@"'
-    print(command, " ".join(map(str, arguments)), flush=True)
-    subprocess.run(["bash", "-c", script, command, *map(str, arguments)], env=env, check=True)
 
 
 def carry(home, warp, source, aseg, work, labels=True):

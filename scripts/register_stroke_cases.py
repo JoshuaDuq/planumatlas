@@ -14,7 +14,6 @@ import argparse
 import csv
 import json
 import os
-import subprocess
 import sys
 import tempfile
 import urllib.request
@@ -28,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.layers import coordinate_spaces, stroke_cases
 from brain_model.sources import ROOT, read_config, sha256, write_json
+from scripts.atlas_registration import freesurfer
 
 CACHE = ROOT / "data/cache/stroke-cases"
 
@@ -43,13 +43,6 @@ def fetch(url, digest, name):
     if sha256(path) != digest:
         raise SystemExit(f"{name} checksum mismatch")
     return path, {"url": url, "sha256": digest}
-
-
-def freesurfer(home, command, *arguments):
-    env = {**os.environ, "FREESURFER_HOME": str(home)}
-    script = f'source "$FREESURFER_HOME/SetUpFreeSurfer.sh" > /dev/null && exec {command} "$@"'
-    print(command, " ".join(map(str, arguments)), flush=True)
-    subprocess.run(["bash", "-c", script, command, *map(str, arguments)], env=env, check=True)
 
 
 def read_lesions(definition, mean):

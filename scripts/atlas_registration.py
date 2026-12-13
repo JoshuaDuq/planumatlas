@@ -1,5 +1,7 @@
 """Source files and volume checks for atlas registration with SynthMorph."""
 
+import os
+import subprocess
 import urllib.request
 from pathlib import Path
 
@@ -24,6 +26,13 @@ def fetch_atlas_file(source, kind, cache):
     if sha256(path) != digest:
         raise SystemExit(f"{path.name} checksum mismatch")
     return path, url
+
+
+def freesurfer(home, command, *arguments):
+    env = {**os.environ, "FREESURFER_HOME": str(home)}
+    script = f'source "$FREESURFER_HOME/SetUpFreeSurfer.sh" > /dev/null && exec {command} "$@"'
+    print(command, " ".join(map(str, arguments)), flush=True)
+    subprocess.run(["bash", "-c", script, command, *map(str, arguments)], env=env, check=True)
 
 
 def load_registered_image(path, aseg):
