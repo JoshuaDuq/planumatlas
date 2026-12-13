@@ -123,7 +123,7 @@ const mri = {
 let languages: string[] = [];
 let reserved: { right: number; bottom: number }[] = [];
 let sheetCalls: string[] = [];
-/** The brain's pick, as the engine reports a click on a region; null while no tour listens. */
+/** A direct choice from the brain, tree or search. Null while no tour listens. */
 let pick: ((region: string) => void) | null = null;
 const start = (lang: 'en' | 'fr' = 'en', short = false) =>
   startGuide(lang, {
@@ -134,6 +134,7 @@ const start = (lang: 'en' | 'fr' = 'en', short = false) =>
       closedBy.push(how);
     },
     onLanguage: (next) => languages.push(next),
+    focusExercise: () => {},
     mri,
     onPick(listener) {
       pick = listener;
@@ -362,11 +363,11 @@ test('GUIDE-06 · Turn the brain also says how to move it and centre a spot, in 
   const words = () => card().querySelector('.driver-popover-description')!.textContent;
   startAt(1);
   expect(words()).toBe(
-    'Drag to turn it. Scroll or pinch to zoom. Drag with Shift, or with two fingers on a touch screen, to move it; double-click or double-tap a spot to centre the view on it.',
+    'Drag to rotate. On a keyboard, choose “Use arrow keys”. Scroll or pinch to zoom. Drag with Shift or two fingers to pan. Double-click or double-tap to centre a spot.',
   );
   startAt(1, 'fr');
   expect(words()).toBe(
-    'Faites-le glisser pour le tourner. Molette ou pincement pour zoomer. Glissez avec Maj, ou à deux doigts sur un écran tactile, pour le déplacer\u202f; double-cliquez ou touchez deux fois un point pour y centrer la vue.',
+    'Glissez pour tourner. Au clavier, choisissez «\u00a0Utiliser les flèches\u00a0». Molette ou pincement pour zoomer. Glissez avec Maj ou à deux doigts pour déplacer la vue. Double-cliquez ou touchez deux fois un point pour le centrer.',
   );
 });
 
@@ -397,6 +398,17 @@ test('GUIDE-07 · Open a region waits for a pick, then details the reader’s ow
   expect(location.hash).toBe(`${HOME}&region=destrieux:left:5`);
   card().querySelector<HTMLButtonElement>('.driver-popover-close-btn')!.click();
   expect(pick).toBeNull();
+});
+
+test('GUIDE-07 · the detail keeps the view that made a search result visible', () => {
+  startAt(2);
+  const opened = `${HOME}&region=learning:right:hippocampus&focus=1&cam=1,2,3,4,5,6`;
+  history.replaceState(history.state, '', opened);
+  const events = hashes.length;
+  pick!('learning:right:hippocampus');
+  next().click();
+  expect(title()).toBe('The region in detail');
+  expect([location.hash, hashes.length]).toEqual([opened, events]);
 });
 
 test('a phone’s sheet rises for the region’s detail and comes down for the next stop or the close', async () => {
@@ -768,6 +780,69 @@ test('a phone’s first cards sit above the dock, in a band the anatomy is frame
   expect(reserved.at(-1)).toEqual({ right: 0, bottom: 0 });
 });
 
+test('a short phone leaves room to turn the brain and then exposes the search button', async () => {
+  await page.viewport(320, 568);
+  const sheet = document.getElementById('sheet')!;
+  sheet.dataset.panel = 'hidden';
+  Object.assign(sheet.style, {
+    position: 'fixed',
+    bottom: '0',
+    height: '168px',
+    paddingBottom: '12px',
+  });
+  Object.assign(document.querySelector<HTMLElement>('#viewport canvas')!.style, {
+    position: 'fixed',
+    top: '52px',
+    height: '516px',
+  });
+  Object.assign(document.querySelector<HTMLElement>('.stage-dock')!.style, {
+    position: 'fixed',
+    top: '330px',
+    bottom: 'auto',
+  });
+  start('fr');
+  for (const stop of ['Bienvenue dans Planum', 'Tourner le cerveau']) {
+    expect(title()).toBe(stop);
+    await expect
+      .poll(() => Math.round(card().getBoundingClientRect().bottom))
+      .toBe(innerHeight - 12 - 8);
+    expect(card().getBoundingClientRect().top).toBeGreaterThanOrEqual(52 + 160);
+    next().click();
+  }
+  expect(title()).toBe('Ouvrir une région');
+  await expect
+    .poll(() => Math.round(card().getBoundingClientRect().bottom))
+    .toBe(Math.round(sheet.getBoundingClientRect().top - 8));
+});
+
+test('a landscape phone keeps the turn card off the model and the region cards off the rail', async () => {
+  await page.viewport(667, 375);
+  const rail = document.getElementById('sheet')!;
+  Object.assign(rail.style, {
+    position: 'fixed',
+    top: '52px',
+    left: '0',
+    height: '323px',
+    width: '290px',
+  });
+  start('fr');
+  for (const stop of ['Bienvenue dans Planum', 'Tourner le cerveau']) {
+    expect(title()).toBe(stop);
+    await expect.poll(() => card().getBoundingClientRect().right).toBeLessThanOrEqual(290);
+    expect(reserved.at(-1)).toEqual({ right: 0, bottom: 0 });
+    expect(card().scrollWidth).toBeLessThanOrEqual(card().clientWidth);
+    next().click();
+  }
+  for (const stop of ['Ouvrir une région', 'La région en détail']) {
+    expect(title()).toBe(stop);
+    await expect.poll(() => card().getBoundingClientRect().left).toBeGreaterThanOrEqual(290);
+    expect(card().getBoundingClientRect().right).toBeLessThanOrEqual(innerWidth - 7);
+    rail.style.width = '390px';
+    await expect.poll(() => card().getBoundingClientRect().left).toBeGreaterThanOrEqual(390);
+    next().click();
+  }
+});
+
 test('the opening cards leave the stage clear when they fit on a raised phone sheet', async () => {
   await page.viewport(390, 844);
   const sheet = document.getElementById('sheet')!;
@@ -789,6 +864,27 @@ test('the opening cards leave the stage clear when they fit on a raised phone sh
     expect(reserved.at(-1)).toEqual({ right: 0, bottom: 0 });
     next().click();
   }
+});
+
+test('Open a region leaves search clear at half and moves above the full results', async () => {
+  await page.viewport(390, 844);
+  const sheet = document.getElementById('sheet')!;
+  sheet.dataset.panel = 'shown';
+  sheet.dataset.detent = 'half';
+  Object.assign(sheet.style, { position: 'fixed', bottom: '0', height: '400px' });
+  const field = document.createElement('div');
+  field.className = 'search-box';
+  Object.assign(field.style, { height: '44px', marginTop: '80px' });
+  sheet.replaceChildren(document.querySelector('.workspace-tabs')!, field);
+  startAt(2);
+  await expect
+    .poll(() => card().getBoundingClientRect().top)
+    .toBeGreaterThan(field.getBoundingClientRect().bottom);
+  sheet.dataset.detent = 'full';
+  sheet.style.height = '664px';
+  await expect
+    .poll(() => card().getBoundingClientRect().bottom)
+    .toBeLessThanOrEqual(sheet.getBoundingClientRect().top);
 });
 
 test('a phone’s panel tab cards sit under the tabs, over the raised sheet, else above the dock', async () => {
@@ -936,6 +1032,7 @@ test('axe: light and dark, desktop and 390 px', async () => {
   // The first card, with its languages and Skip tour, then a card that waits for the reader.
   await expectAxeClean();
   next().click();
+  await expectAxeClean();
   press(canvas(), 40);
   await expectAxeClean();
 });

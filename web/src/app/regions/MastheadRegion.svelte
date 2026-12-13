@@ -282,7 +282,14 @@
             : world!.excursions.openDeficitMri(paint.deficit, null, { instant: true, signal }),
         close: () => app.ports.closeMpr(),
       },
-      onPick: (listener) => world!.engine.on('pick', ({ id }) => listener(id)),
+      onPick: world.anatomy.onRegionChoice,
+      async focusExercise(target) {
+        if (target === 'brain') return skipToModel();
+        if (world?.view.current.explorer !== 'anatomy')
+          await world?.excursions.chooseMode('anatomy');
+        if (app.touring && world?.view.current.explorer === 'anatomy')
+          app.ports.focusSearch('anatomy');
+      },
       anchorOf: (region) => world!.engine.model.anchorOf(region),
       sheet: { raise: () => app.ports.revealOnSelect(), lower: () => app.ports.lowerSheet() },
     });

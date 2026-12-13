@@ -343,6 +343,8 @@ export function createLinks({
       ...linkState(),
       anatomy: id,
       selectedRegion: null,
+      focused: false,
+      strokeCases: null,
       isolatedRegion: null,
       hiddenRegions: new Set(),
       orbit: null,

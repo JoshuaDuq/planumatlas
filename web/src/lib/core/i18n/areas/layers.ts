@@ -24,12 +24,12 @@ export const en = {
     cells: 'Cells per (0.1 mm)³',
   },
   patches: (count: number, area: string) =>
-    `Cells: the mean over ${count} image patches of ${area} cut from the same brain, every cell body counted, not neurons alone.`,
+    `Cell density is the mean over ${count} image patches of ${area} from the same brain, ± one standard deviation. The count covers all cell bodies detected by the algorithm, including those of non-neuronal cells.`,
   paint: 'Paint layer IV across the cortex',
   shown: 'On the brain: layer IV’s share of the cortex’s thickness, from BigBrain.',
-  note: 'BigBrain’s layers: one brain, a man of 65 examined post mortem, whose six layers a neural network segmented, 83% of points in the right layer. They are shown at the matching place, by registration and by this parcel’s name; nothing here is measured in this brain.',
+  note: 'A neural network segmented six cortical layers in BigBrain, the post-mortem brain of a 65-year-old man. Before postprocessing, it correctly classified an average of 83% of points in held-out test regions. Registration and parcel names transfer these estimates to the brain shown here.',
   basis:
-    'A share is the layer’s mean thickness over the parcel divided by the six layers’ sum, so the tissue’s shrinkage does not change it.',
+    'Each share is the layer’s area-weighted mean thickness divided by the sum for all six layers. Uniform shrinkage cancels out in this ratio.',
   failed: 'The layers could not be downloaded.',
   retry: 'Retry',
   paper: 'Paper (Wagstyl et al. 2020)',
@@ -53,12 +53,12 @@ export const fr: typeof en = {
     cells: 'Cellules par (0,1 mm)³',
   },
   patches: (count: number, area: string) =>
-    `Cellules : la moyenne de ${count} images de ${area} découpées dans le même cerveau, chaque corps cellulaire compté, pas seulement les neurones.`,
+    `Pour ${area}, la densité cellulaire est la moyenne sur ${count} images de ce même cerveau, ± un écart-type. Le décompte inclut tous les corps cellulaires détectés par l’algorithme, y compris ceux des cellules non neuronales.`,
   paint: 'Peindre la couche IV sur tout le cortex',
   shown: 'Sur le cerveau : la part de la couche IV dans l’épaisseur du cortex, d’après BigBrain.',
-  note: 'Les couches de BigBrain : un seul cerveau, celui d’un homme de 65 ans examiné après la mort, dont un réseau de neurones a segmenté les six couches, 83 % des points dans la bonne couche. Elles sont montrées à l’endroit correspondant, par recalage et par le nom de cette parcelle ; rien ici n’est mesuré dans ce cerveau.',
+  note: 'Un réseau de neurones a segmenté les six couches corticales de BigBrain, le cerveau d’un homme de 65 ans examiné après sa mort. Avant le post-traitement, il a correctement classé en moyenne 83 % des points des régions de test exclues de l’entraînement. Le recalage et le nom des parcelles permettent de reporter ces estimations sur le cerveau affiché.',
   basis:
-    'Une part est l’épaisseur moyenne de la couche sur la parcelle divisée par la somme des six couches, si bien que la rétraction du tissu ne la change pas.',
+    'Chaque part est l’épaisseur moyenne de la couche, pondérée par la surface, divisée par la somme des moyennes des six couches. Une rétraction uniforme du tissu ne change pas ce rapport.',
   failed: 'Les couches n’ont pas pu être téléchargées.',
   retry: 'Réessayer',
   paper: 'Article (Wagstyl et al. 2020)',

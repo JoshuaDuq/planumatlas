@@ -65,7 +65,7 @@ describe('THICK-05 the measurements of a cortical region', () => {
     await render(RegionFacts, { region: precentral, lang: 'en', centroid: null, thickness });
     expect(fetch).not.toHaveBeenCalled();
     await open();
-    await expect.poll(row).toBe('2.54 ± 0.51 mm');
+    await expect.poll(row).toBe('2.535 ± 0.512 mm');
     await open();
     await open();
     expect(fetch).toHaveBeenCalledTimes(1);
@@ -89,7 +89,7 @@ describe('THICK-05 the measurements of a cortical region', () => {
     await open();
     expect(status()).toBe('Loading thickness…');
     answer(json(published));
-    await expect.poll(status).toBe('2.54 ± 0.51\u202fmm');
+    await expect.poll(status).toBe('2.535 ± 0.512\u202fmm');
   });
 
   test('REGION-4 · a failed download says so, not a dash, and Retry downloads it again', async () => {
@@ -104,7 +104,7 @@ describe('THICK-05 the measurements of a cortical region', () => {
     await expect.poll(status).toBe('The thickness measurement could not be loaded.');
     failing = false;
     await userEvent.click(page.getByRole('button', { name: 'Retry', exact: true }));
-    await expect.poll(status).toBe('2.54 ± 0.51\u202fmm');
+    await expect.poll(status).toBe('2.535 ± 0.512\u202fmm');
     expect(fetch).toHaveBeenCalledTimes(2);
   });
 

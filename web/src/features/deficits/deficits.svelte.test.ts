@@ -58,6 +58,54 @@ describe('the list', () => {
     await expect.element(page.getByRole('searchbox', { name: /search deficits/i })).toBeVisible();
   });
 
+  test('explains a hit in a keyword, finding or network, and restores the ordinary domain', async () => {
+    await mount();
+    const caption = () => row('amnesia').querySelector('.secondary')!.textContent;
+    for (const [query, expected] of [
+      ['hippocampus', 'Keyword · hippocampus'],
+      ['ca1', 'Finding · Anterograde amnesia after bilateral CA1 injury'],
+      ['memory pathway', 'Network · Hippocampal–diencephalic memory pathway'],
+      ['memory', 'Memory'],
+      ['', 'Memory'],
+    ] as const) {
+      await userEvent.fill(field(), query);
+      await expect.poll(caption).toBe(expected);
+    }
+  });
+
+  test('the source of a French match is visible and part of the button name', async () => {
+    await page.viewport(320, 568);
+    const { view } = await mount();
+    view.lang = 'fr';
+    await page.getByRole('searchbox', { name: /Rechercher un déficit/ }).fill('hippocampe');
+    const result = page.getByRole('button', { name: 'Amnésie Mot-clé · hippocampe' });
+    await expect.element(result).toBeVisible();
+    expect(result.element().scrollWidth).toBeLessThanOrEqual(result.element().clientWidth);
+  });
+
+  test('marks the matched words in the name, domain or explanation without changing the button name', async () => {
+    const { view } = await mount();
+    view.lang = 'fr';
+    const search = page.getByRole('searchbox', { name: /Rechercher un déficit/ });
+    for (const [query, expected] of [
+      ['AMNE', 'Amné'],
+      ['memoire', 'Mémoire'],
+      ['CA1', 'CA1'],
+      ['voie mnesique', 'Voie mnésique'],
+    ] as const) {
+      await search.fill(query);
+      const result = row('amnesia');
+      expect(result.querySelector('mark')?.textContent).toBe(expected);
+      if (query === 'AMNE') await expect.element(result).toHaveAccessibleName('Amnésie Mémoire');
+    }
+    await withMedia([{ name: 'forced-colors', value: 'active' }], () => {
+      const mark = row('amnesia').querySelector('mark')!;
+      expect(getComputedStyle(mark).textDecorationLine).toBe('underline');
+    });
+    await search.fill('');
+    expect(row('amnesia').querySelector('mark')).toBeNull();
+  });
+
   test('typing filters the list, drops the scope note and says the count once typing pauses', async () => {
     await mount();
     await userEvent.fill(field(), 'dysphag');
@@ -137,6 +185,19 @@ describe('the list', () => {
     expect(rows().every((button) => button.tabIndex === 0)).toBe(true);
   });
 
+  test('typing an exact name brings its group first and Enter reaches that profile', async () => {
+    await mount();
+    await userEvent.fill(field(), 'aphasi');
+    expect(rows()[0]).not.toBe(row('aphasia'));
+    await userEvent.keyboard('a');
+    expect(rows()[0]).toBe(row('aphasia'));
+    expect(document.activeElement).toBe(field());
+    await userEvent.keyboard('{Enter}');
+    expect(document.activeElement).toBe(row('aphasia'));
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(() => heading().textContent!.trim()).toBe('Aphasia');
+  });
+
   test('the field has a visible label, no placeholder and aria-controls the list (x2-search-label)', async () => {
     await mount();
     const label = document.querySelector<HTMLLabelElement>('label.search-label')!;
@@ -193,6 +254,22 @@ describe('the list', () => {
     await page.getByRole('button', { name: /Did you mean/ }).click();
     expect(calls.at(-1)).toMatch(/^query:./);
     expect(document.activeElement).toBe(field());
+  });
+
+  test('a correction and a matching tab come before general advice, in keyboard order', async () => {
+    await mount({ functionMatches: 1 });
+    await userEvent.fill(field(), 'aphazia');
+    const correction = page.getByRole('button', { name: /Did you mean/ });
+    const bridge = page.getByRole('button', { name: /Functions: 1 activation map matches/ });
+    await expect.element(correction).toBeVisible();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.element(correction).toHaveFocus();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.element(bridge).toHaveFocus();
+    const hint = page.getByText(/Try another term/).element();
+    expect(bridge.element().getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      hint.getBoundingClientRect().top,
+    );
   });
 
   test('a query other activation maps match offers the Functions tab', async () => {

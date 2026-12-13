@@ -1,6 +1,6 @@
 # Functions
 
-The **Functions** tab paints where studies of a cognitive function consistently report activation (Fig. 1). Each of 70 curated functions is one Neurosynth version 7 abstract term, whose meta-analytic consistency map was averaged over every HCP-MMP1.0 (Human Connectome Project multimodal parcellation) area and over 19 FreeSurfer grey-matter structures. An area or structure belongs to a function when its mean $z$ reaches 3; 278 of the 360 areas and 16 of the 19 structures belong to at least one. A search offers 277 further terms derived the same way, 232 functions and 45 clinical populations. The maps describe the activation literature of healthy groups. They are not measurements of this brain, and they do not predict the effect of a lesion.
+The **Functions** tab paints where studies of a cognitive function consistently report activation (Fig. 1). Each of 70 curated functions is one Neurosynth version 7 abstract term, whose meta-analytic consistency map was averaged over every HCP-MMP1.0 (Human Connectome Project multimodal parcellation) area and over 19 FreeSurfer grey-matter structures. An area or structure belongs to a function when its mean $z$ reaches 3; 278 of the 360 areas and 16 of the 19 structures belong to at least one. A search offers 277 further terms derived the same way, 232 functions and 45 clinical populations. The studies can include clinical groups. The maps do not measure activity in this brain or predict the effect of a lesion.
 
 ```{figure} figures/functions-1-light.webp
 :alt: Three panels. a, a brain seen from the left with HCP-MMP areas painted in three blues for the language map, above a key of three z bands. b, the profile of the function, with its count of areas, a threshold slider, its study count, a Linked MRI button and a list of twelve areas ranked by z. c, the same view with areas painted in eleven function colours, above a key of the eleven functions.
@@ -141,7 +141,7 @@ The atlas gate compared each atlas's parcels with the unparcellated map. The tab
 
 ## Limitations
 
-The maps describe the activation literature of healthy groups. They are not this brain, and they are not a prediction of what damage impairs.
+Planum selects studies by abstract term without filtering participants by health status. [Neurosynth extracts coordinates automatically](https://neurosynth.org/faq/) and does not distinguish activation from deactivation. These maps cannot predict the effects of damage.
 
 Each function is one abstract term. A study counts when its abstract uses the term, whatever task it ran. Consistency $z$ grows with study count. Large literatures (attention, language, working memory) reach more areas, and areas engaged by most demanding tasks (anterior insula, intraparietal sulcus) reach several functions. Signal-dropout cortex (orbitofrontal, anterior temporal) reaches few functions.
 

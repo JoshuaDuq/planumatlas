@@ -41,7 +41,7 @@ export interface SectionControlsDeps {
       | 'setDisplay'
       | 'cutSpacingMm'
     >;
-    model: Pick<EngineModel, 'state' | 'anchorOf' | 'manifest' | 'cabNp' | 'domains'>;
+    model: Pick<EngineModel, 'state' | 'anchorOf' | 'manifest' | 'cabNp'>;
     camera: Pick<EngineCamera, 'faceCut'>;
   };
   /** The sections' display snapshot, replaced on every engine `change` (S1's engine sync). */
@@ -94,7 +94,12 @@ export function createSectionControls({
     signal?: AbortSignal;
   } | null>(null);
   let opening = $state.raw<{ instant: boolean; signal?: AbortSignal } | null>(null);
-  let appliedEntry: { plane: CutMode; tilt: number; azimuth: number; value: number } | null = null;
+  let appliedEntry = $state.raw<{
+    plane: CutMode;
+    tilt: number;
+    azimuth: number;
+    value: number;
+  } | null>(null);
   let exactFieldRevision = 0;
 
   function rememberPosition(value: number, exact: boolean) {
@@ -237,7 +242,6 @@ export function createSectionControls({
       cutAtlases.find((atlas) => atlas.id === 'nextbrain')?.procedure === 'subject-segmentation',
     colourAtlases: {
       cabNp: model.cabNp?.atlas,
-      domains: model.domains?.atlas,
       striatal: model.manifest.striatal_networks?.id,
     },
 
@@ -321,6 +325,15 @@ export function createSectionControls({
         signal?.removeEventListener('abort', release);
         release();
       }
+    },
+
+    /** Only an orthogonal entry is also a coordinate of the linked MRI crosshair. */
+    get exactPlane(): MprPlane | null {
+      void state;
+      const cut = this.current;
+      return cut?.exactOffset !== undefined && cut.plane !== 'oblique' && cut.plane !== 'off'
+        ? cut.plane
+        : null;
     },
 
     /** The cut on screen, for the exported image's caption (G6); null while none is, or while it is prepared. */

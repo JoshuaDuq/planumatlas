@@ -12,7 +12,7 @@
   import { comparedIds } from '../../lib/core/catalog/neuropsych-domains.ts';
   import { networkCss } from '../../lib/core/catalog/networks.ts';
   import { decimal, percent } from '../../lib/core/format.ts';
-  import { mapNumber } from '../../lib/core/user-map/display.ts';
+  import { scaleNumber } from '../../lib/core/user-map/display.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import RangeField from '../../lib/ui/RangeField.svelte';
@@ -104,18 +104,20 @@
   {/if}
   {#if model.mapOverlap}
     {@const { title, areas } = model.mapOverlap}
-    {@const above = mapNumber(model.mapOverlap.threshold, lang)}
+    {@const above = scaleNumber(model.mapOverlap.threshold, lang)}
     <p class="note map-overlap" data-map-overlap>
       {#if !areas}
         {copy.mapMeasuring}
       {:else if areas.map === 0}
         {copy.mapNowhere(title, above)}
+      {:else if areas.function === 0}
+        {copy.mapNoCortex}
       {:else}
         {copy.mapOverlap(
           title,
           above,
           percent(areas.both / areas.map, lang),
-          percent(areas.function ? areas.both / areas.function : 0, lang),
+          percent(areas.both / areas.function, lang),
         )}
       {/if}
     </p>
@@ -307,7 +309,7 @@
                 {/each}
               </ul>
               <p class="note lesion-note">
-                {copy.lesionNote}{#if content.lesionsOn}{' '}{content.lesionsOn}{/if}
+                {copy.lesionNote(threshold)}{#if content.lesionsOn}{' '}{content.lesionsOn}{/if}
               </p>
             {:else if !content.lesionsElsewhere}
               <p class="note">{t(lang, 'domains').noLesionCheck}</p>

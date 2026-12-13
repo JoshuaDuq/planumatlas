@@ -1,4 +1,5 @@
 import type { CorticalThickness, Region, Rgb } from '../../types/index.ts';
+import { rgbBytes } from '../rgb.ts';
 import { THICKNESS_RAMP } from './thickness-ramp.ts';
 
 export { THICKNESS_RAMP };
@@ -9,9 +10,9 @@ export function rampColour(share: number): Rgb {
   const low = Math.floor(at);
   const high = Math.min(low + 1, THICKNESS_RAMP.length - 1);
   const t = at - low;
-  return [0, 1, 2].map((channel) =>
-    Math.round(THICKNESS_RAMP[low]![channel]! * (1 - t) + THICKNESS_RAMP[high]![channel]! * t),
-  ) as unknown as Rgb;
+  return rgbBytes(
+    (channel) => THICKNESS_RAMP[low]![channel] * (1 - t) + THICKNESS_RAMP[high]![channel] * t,
+  );
 }
 
 /** The thickness a published byte stands for, in mm; null for the unmeasured. */

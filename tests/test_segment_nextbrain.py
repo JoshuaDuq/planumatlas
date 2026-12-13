@@ -1,4 +1,3 @@
-import importlib.util
 import json
 import os
 import subprocess
@@ -11,19 +10,9 @@ import pytest
 from brain_model.labels import nextbrain
 from brain_model.labels.volumes import resample_nearest
 from brain_model.sources import ROOT, read_config
+from tests.script_support import load_script
 
-
-def load_script():
-    """scripts/ is not a package, so the script is loaded by path."""
-    spec = importlib.util.spec_from_file_location(
-        "segment_nextbrain", ROOT / "scripts/segment_nextbrain.py"
-    )
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-segment = load_script()
+segment = load_script("segment_nextbrain")
 
 
 def grid(spacing, origin):

@@ -36,6 +36,7 @@ function sourceSummary({
   voxelToWorld,
   volumes,
   secondsPerVolume,
+  timeOffsetSeconds = 0,
   intent,
   description,
 }: NiftiImage) {
@@ -64,6 +65,7 @@ function sourceSummary({
     description,
     volumes: volumes.length,
     secondsPerVolume,
+    timeOffsetSeconds,
   };
 }
 

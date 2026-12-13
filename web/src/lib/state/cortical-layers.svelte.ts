@@ -2,11 +2,9 @@ import { fetchAsset } from '../core/assets/asset-cache.ts';
 import { validateCorticalLayers } from '../core/catalog/cortical-layers.ts';
 import type { CorticalLayers } from '../core/catalog/cortical-layers.ts';
 import type { Region } from '../types/index.ts';
+import { createDownload, type DownloadState } from './download.svelte.ts';
 
-export type CorticalLayersState =
-  | { status: 'idle' | 'loading' }
-  | { status: 'ready'; data: CorticalLayers }
-  | { status: 'error'; error: unknown };
+export type CorticalLayersState = DownloadState<CorticalLayers>;
 
 /**
  * BigBrain's cortical layers, downloaded once, when a cortical region's sheet first asks for them; a
@@ -21,40 +19,30 @@ export function createCorticalLayersStore({
   regions: ReadonlyMap<string, Region>;
   fetch?: (url: URL) => Promise<ArrayBuffer>;
 }) {
-  let state = $state.raw<CorticalLayersState>({ status: 'idle' });
+  const download = createDownload<CorticalLayers>();
 
-  function download(): void {
-    state = { status: 'loading' };
-    fetch(url!)
-      .then((buffer) =>
-        validateCorticalLayers(JSON.parse(new TextDecoder().decode(buffer)), regions),
-      )
-      .then(
-        (data) => (state = { status: 'ready', data }),
-        (error: unknown) => {
-          state = { status: 'error', error };
-          console.error(error);
-        },
-      );
-  }
+  const read = () =>
+    fetch(url!).then((buffer) =>
+      validateCorticalLayers(JSON.parse(new TextDecoder().decode(buffer)), regions),
+    );
 
   return {
     get available() {
       return url !== null;
     },
     get state() {
-      return state;
+      return download.state;
     },
     /** The published layers once downloaded, else null. */
     get data() {
-      return state.status === 'ready' ? state.data : null;
+      return download.data;
     },
     load(): void {
-      if (url && state.status === 'idle') download();
+      if (url) download.load(read);
     },
     /** The reader's Retry after a failed download. */
     retry(): void {
-      if (state.status === 'error') download();
+      if (download.state.status === 'error') download.load(read, true);
     },
   };
 }

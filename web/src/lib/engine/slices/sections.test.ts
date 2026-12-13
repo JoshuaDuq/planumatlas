@@ -668,6 +668,13 @@ test('SLICE-15 a point on the published volumes reads its label, name, structure
     assert.deepEqual(sample.ras, point);
     assert.equal(sample.cutRegion, null);
   }
+
+  // At this exact tie the first corner is right hippocampus. A step short gives cortex (42).
+  sections.state.mode = 'sagittal';
+  sections.state.crosshair = [-46.6, 0, 0];
+  const moved = sections.crosshairFor(17.5);
+  assert.equal(sections.sample(moved).labelId, 53);
+  assert.deepEqual(moved, [17.5, 0, 0]);
 });
 
 test('a sample names the region the loaded cut atlas labels there, and none on an unlabelled voxel', () => {
@@ -908,6 +915,35 @@ function openViews(sections: BrainSections) {
   sections.display = { fieldOfView: 4, size: 4, windowCenter: 127.5, windowWidth: 255 } as never;
   sections.emit();
 }
+
+test('the linked MRI names a voxel from its own colour grid before the first 3D cut', async () => {
+  const { model, tissues, sections } = fixture();
+  const alveus = { id: 'nextbrain:left:354', atlas: 'nextbrain' };
+  model.regions.set(alveus.id, alveus);
+  const file = gzipSync(new Uint16Array(64).fill(1));
+  const nextbrain = {
+    file: 'nextbrain.volume',
+    sha256: createHash('sha256').update(file).digest('hex'),
+    byte_length: 128,
+    dtype: '<u2',
+    shape: [4, 4, 4],
+    order: 'F',
+    voxel_to_surface_ras_mm: IDENTITY,
+    labels: [{ region_id: null }, { region_id: alveus.id }],
+  };
+  tissues.metadata = { atlases: { nextbrain } };
+  tissues.loadMetadata = async () => {};
+  tissues.labelColours = () => [null, [200, 40, 0]];
+  const fetchGrid = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(file));
+  change(model, { detail: 'nextbrain' });
+  openViews(sections);
+  assert.equal(sections.sample([1, 1, 1]).cutRegion, null);
+  await vi.waitFor(() => assert.notEqual(sections.state.labels, null));
+  assert.equal(tissues.layers.has('nextbrain'), false);
+  assert.equal(sections.sample([1, 1, 1]).cutRegion, alveus);
+  assert.equal(fetchGrid.mock.calls.length, 1);
+  sections.dispose();
+});
 
 /** Axial z = 1, the first row x = 0..3, RGB only. */
 const firstRow = (sections: BrainSections) =>

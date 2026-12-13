@@ -8,10 +8,12 @@
   import type { TractEnds } from '../../lib/core/diffusion/ends.ts';
   import { grouped, percent, withUnit, decimal } from '../../lib/core/format.ts';
   import { t } from '../../lib/core/i18n/index.ts';
+  import { regionWithSide } from '../../lib/core/lesion/report.ts';
   import { bundleName, isWhole, lengthSummary, tractRowName } from '../../lib/core/tracts.ts';
   import type { TractRow } from '../../lib/core/tracts.ts';
   import type { Engine, TractBundle as LoadedBundle } from '../../lib/engine/api.ts';
   import type { Language } from '../../lib/types/index.ts';
+  import Disclosure from '../../lib/ui/Disclosure.svelte';
 
   let {
     row,
@@ -33,13 +35,15 @@
   const text = $derived(t(lang, 'diffusion'));
   const sides = $derived(t(lang, 'sides'));
   const name = $derived(tractRowName(row, lang));
+  const segmented = $derived(!row.sided && !isWhole(row));
+  type Member = TractRow['members'][number];
   // The part each member is: its side, its segment's name, or the whole callosum.
-  const part = (member: TractRow['members'][number]) =>
+  const part = (member: Member) =>
     row.sided
       ? sides.capitalized[member.part as 'left' | 'right']
       : isWhole(row)
         ? text.whole
-        : bundleName(member.bundle, lang);
+        : bundleName(member.bundle, lang).slice(name.length).trim();
   let snapshot = $state.raw<LoadedBundle[]>(untrack(() => tracts.snapshot()));
   /** The engine is not reactive: the owner calls this when what is drawn changes. */
   export function refresh() {
@@ -47,6 +51,32 @@
   }
   const drawn = $derived(new Map(snapshot.filter((b) => b.visible).map((b) => [b.catalogId, b])));
   const floor = $derived(percent(ends.minimum_share, lang));
+  const filtered = $derived(
+    row.members.some(({ bundle }) => {
+      const metrics = drawn.get(bundle.id);
+      return metrics && metrics.shown < metrics.total;
+    }),
+  );
+
+  // A shared count describes each segment only if the length filter also leaves the same number.
+  function segmentCount(member: Member) {
+    const total = ends.bundles[member.bundle.id]!.ends / 2;
+    const metrics = drawn.get(member.bundle.id);
+    return text.streamlines(
+      metrics && metrics.shown < metrics.total ? metrics.shown : total,
+      total,
+    );
+  }
+  const sharedCount = $derived.by(() => {
+    if (!segmented) return null;
+    const counts = row.members.map(segmentCount);
+    return new Set(counts).size === 1 ? counts[0] : null;
+  });
+  function lengths(member: Member) {
+    const metrics = drawn.get(member.bundle.id);
+    if (!metrics) return null;
+    return metrics.shown ? lengthSummary(metrics, text, lang) : text.noShown;
+  }
 
   let heading = $state<HTMLElement>();
   export function focusHeading() {
@@ -54,8 +84,7 @@
   }
 </script>
 
-<div class="tract-profile" data-tract={row.key}>
-  <h2 class="tract-name" tabindex="-1" bind:this={heading}>{name}</h2>
+{#snippet runs()}
   <ul class="runs">
     {#each row.members as member (member.bundle.id)}
       {@const count = ends.bundles[member.bundle.id]!.ends / 2}
@@ -63,23 +92,32 @@
       <li>
         {text.profileRun(
           part(member),
-          text.streamlines(count, count),
+          text.streamlines(metrics && metrics.shown < metrics.total ? metrics.shown : count, count),
         )}{#if metrics}{' · '}{metrics.shown
             ? lengthSummary(metrics, text, lang)
             : text.noShown}{/if}
       </li>
     {/each}
   </ul>
+{/snippet}
+
+<div class="tract-profile" data-tract={row.key}>
+  <h2 class="tract-name" tabindex="-1" bind:this={heading}>{name}</h2>
+  {#if sharedCount}
+    <p class="runs">{text.profileRun(text.perSegment, sharedCount)}</p>
+  {:else if !segmented}
+    {@render runs()}
+  {/if}
   <section class="ends">
     <h3>{text.endsHeading}</h3>
-    {#each row.members as member (member.bundle.id)}
+    {#if filtered}<p class="note scope">{text.endsUnfiltered}</p>{/if}
+    {#snippet endpoints(member: Member)}
       {@const regions = ends.bundles[member.bundle.id]!.regions}
-      {#if row.members.length > 1}<h4>{part(member)}</h4>{/if}
       {#if regions.length}
         <ul class="end-list">
           {#each regions as [region, share] (region)}
             <li>
-              <span class="end-name">{label(region).name}</span>
+              <span class="end-name">{regionWithSide(region, label(region).name, lang)}</span>
               <span class="end-share">{percent(share, lang)}</span>
             </li>
           {/each}
@@ -87,7 +125,27 @@
       {:else}
         <p class="note">{text.endsNone(floor)}</p>
       {/if}
-    {/each}
+    {/snippet}
+    {#if segmented}
+      <div class="segments">
+        {#each row.members as member (member.bundle.id)}
+          <Disclosure
+            variant="section"
+            summary={sharedCount
+              ? part(member)
+              : text.profileRun(part(member), segmentCount(member))}
+            value={lengths(member)}
+          >
+            {@render endpoints(member)}
+          </Disclosure>
+        {/each}
+      </div>
+    {:else}
+      {#each row.members as member (member.bundle.id)}
+        {#if row.members.length > 1}<h4>{part(member)}</h4>{/if}
+        {@render endpoints(member)}
+      {/each}
+    {/if}
   </section>
   {#if onOpenMri}
     <button type="button" class="primary" onclick={onOpenMri}>{text.mriOpen}</button>
@@ -139,6 +197,27 @@
       font-size: var(--text-caption);
       font-weight: 600;
       line-height: var(--lh-caption);
+    }
+    .scope {
+      margin-bottom: var(--space-3);
+    }
+    .segments > :global(details) {
+      margin: 0;
+      border-top: 1px solid var(--border-subtle);
+      scroll-margin-block: var(--space-1);
+    }
+    .segments :global(summary) {
+      min-height: var(--control-height);
+      padding-block: var(--space-2);
+      overflow-wrap: anywhere;
+      font-weight: 500;
+    }
+    .segments :global(.summary-value) {
+      display: block;
+      line-height: var(--lh-caption);
+    }
+    .segments .end-list li:last-child {
+      border-bottom: 0;
     }
     .end-list {
       border-top: 1px solid var(--border-subtle);

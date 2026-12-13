@@ -523,7 +523,9 @@ describe('a tract’s profile (4.3)', () => {
       ),
     ]);
     const first = profile()!.querySelector('.end-list li')!;
-    expect(first.querySelector('.end-name')!.textContent).toBe(nameOf('destrieux:left:29'));
+    expect(first.querySelector('.end-name')!.textContent).toBe(
+      `${nameOf('destrieux:left:29')} · left`,
+    );
     expect(first.querySelector('.end-share')!.textContent).toBe('18%');
     // Data first, then the command, then how it was counted.
     const children = [...profile()!.children].map((child) => child.className.split(' ')[0]);
@@ -532,6 +534,69 @@ describe('a tract’s profile (4.3)', () => {
     await userEvent.click(page.getByRole('button', { name: /Tracts/ }).first());
     await expect.poll(() => list().hidden).toBe(false);
     expect(name.getAttribute('aria-current')).toBe('true');
+  });
+
+  test('a segment opens in place from the keyboard with its lengths and first region in view', async () => {
+    await boot('#tab=diffusion');
+    const field = page.getByRole('searchbox', { name: 'Search tracts' });
+    await field.fill('splenium');
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    await expect.poll(profile).not.toBeNull();
+    const panel = profile()!;
+    expect(panel.querySelector('.runs')!.textContent).toContain(
+      'Per segment: 2\u202f000 streamlines in this tracking run',
+    );
+    const sections = [...panel.querySelectorAll('details')];
+    expect(sections).toHaveLength(7);
+    const last = sections[6]!;
+    const summary = last.querySelector('summary')!;
+    expect(summary.textContent).toMatch(/7 · splenium.*mean .*mm.*range/);
+    expect(summary.textContent).not.toContain('Corpus callosum');
+    for (const section of sections) {
+      await userEvent.tab();
+      expect(document.activeElement).toBe(section.querySelector('summary'));
+    }
+    await userEvent.keyboard('{Enter}');
+    expect(sections.filter((section) => section.open)).toEqual([last]);
+    const first = last.querySelector('li')!;
+    expect(first.textContent).toContain(nameOf('destrieux:left:45'));
+    expect(first.querySelector('.end-share')!.textContent).toBe('18%');
+    const frame = detail().querySelector('.detail-body')!.getBoundingClientRect();
+    await expect.poll(() => first.getBoundingClientRect().bottom).toBeLessThanOrEqual(frame.bottom);
+    expect(summary.getBoundingClientRect().top).toBeGreaterThanOrEqual(frame.top);
+    await userEvent.keyboard(' ');
+    expect(last.open).toBe(false);
+    expect(document.activeElement).toBe(summary);
+    await userEvent.keyboard('{Enter}');
+    await userEvent.click(page.getByRole('button', { name: 'Back to Tracts', exact: true }));
+    await expect.poll(() => list().hidden).toBe(false);
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(() => document.activeElement).toBe(panel.querySelector('h2'));
+    expect(detail().querySelector('.detail-body')!.scrollTop).toBe(0);
+    expect(last.open).toBe(true);
+  });
+
+  test('reopening a tract after a length change refreshes measurements and keeps the region shares', async () => {
+    await boot('#tab=diffusion');
+    const name = page.getByRole('button', {
+      name: 'Corpus callosum · TractSeg segment',
+      exact: true,
+    });
+    await userEvent.click(name);
+    await expect.poll(profile).not.toBeNull();
+    const segment = profile()!.querySelector('summary')!;
+    await userEvent.click(segment);
+    expect(segment.textContent).toContain('mean 50.0');
+    const share = profile()!.querySelector('.end-share')!.textContent;
+    expect(profile()!.querySelector('.scope')).toBeNull();
+    await userEvent.click(page.getByRole('button', { name: 'Back to Tracts', exact: true }));
+    await userEvent.click(page.getByText('Tract display'));
+    page.getByRole('slider', { name: 'Minimum length (mm)' }).element().focus();
+    await userEvent.keyboard('{PageUp}{PageUp}');
+    await userEvent.click(name);
+    await expect.poll(() => segment.textContent).toContain('mean 70.0');
+    expect(profile()!.querySelector('.end-share')!.textContent).toBe(share);
+    expect(profile()!.querySelector('.scope')!.textContent).toContain('include all streamlines');
   });
 
   test('TRACT-51 · a region picked on the stage takes the detail from the profile', async () => {
@@ -710,6 +775,17 @@ describe('the keymap’s ports', () => {
     expect(document.activeElement).toBe(
       page.getByRole('combobox', { name: 'Search regions' }).element(),
     );
+  });
+
+  test('/ starts another search with focus on Back after opening a result', async () => {
+    await boot();
+    const field = page.getByRole('combobox', { name: 'Search regions' });
+    await userEvent.fill(field, nameOf(REGION));
+    await userEvent.keyboard('{Enter}');
+    await expect.element(page.getByRole('button', { name: 'Back to Anatomy' })).toHaveFocus();
+    await userEvent.keyboard('/motor');
+    await expect.element(field).toHaveFocus();
+    await expect.element(field).toHaveValue('motor');
   });
 
   test('Escape inside the detail is Back to the list', async () => {
@@ -911,11 +987,8 @@ describe('the keymap’s tree walk', () => {
 describe('the phone sheet', () => {
   beforeEach(() => page.viewport(390, 844));
   const grip = () => page.getByRole('button', { name: `${nameOf(REGION)} L, left`, exact: true });
-  /** The handle's own top line: the search at rest covers the middle of the grip below it. */
   const pressHandle = () =>
-    userEvent.click(page.getByRole('button', { name: t('en', 'sheet').expand }), {
-      position: { x: 195, y: 12 },
-    });
+    userEvent.click(page.getByRole('button', { name: t('en', 'sheet').expand }));
 
   test('showing the list or the detail raises the sheet from peek, and the stage is told the room it has', async () => {
     const world = await boot();
@@ -943,13 +1016,145 @@ describe('the phone sheet', () => {
     app.ports.lowerSheet();
     flushSync();
     await expect
-      .element(page.getByRole('button', { name: 'Search circuits', exact: true }))
+      .element(page.getByRole('button', { name: 'Search circuits and maps', exact: true }))
       .toBeVisible();
     await userEvent.click(atRest()!);
     expect(sheet().dataset.detent).toBe('full');
     expect(document.activeElement).toBe(
-      page.getByRole('searchbox', { name: 'Search circuits' }).element(),
+      page.getByRole('searchbox', { name: 'Search circuits and maps' }).element(),
     );
+  });
+
+  test.each(['fr', 'en'] as const)(
+    'the empty Deficits prompt fits at 320 px in %s',
+    async (lang) => {
+      await page.viewport(320, 568);
+      await boot(`#tab=deficits&lang=${lang}`);
+      const { search, searchLabel } = t(lang, 'clinical');
+      const button = page.getByRole('button', { name: searchLabel, exact: true });
+      await expect.element(button).toBeVisible();
+      const prompt = button.element().querySelector('.sheet-search-label')!;
+      expect(prompt.textContent).toBe(search);
+      expect(prompt.scrollWidth).toBeLessThanOrEqual(prompt.clientWidth);
+      await userEvent.click(button);
+      const field = page.getByRole('searchbox', { name: searchLabel, exact: true });
+      await expect.element(field).toHaveFocus();
+      await field.fill('aphasi');
+      app.ports.lowerSheet();
+      flushSync();
+      await expect
+        .element(page.getByRole('button', { name: `${searchLabel} (aphasi)`, exact: true }))
+        .toHaveTextContent('aphasi');
+    },
+  );
+
+  test('tapping the search field at half gives results the full sheet', async () => {
+    await page.viewport(320, 568);
+    await boot();
+    await pressHandle();
+    const field = page.getByRole('combobox', { name: 'Search regions' });
+    expect(sheet().dataset.detent).toBe('half');
+    await userEvent.click(field);
+    expect(sheet().dataset.detent).toBe('full');
+    expect(document.activeElement).toBe(field.element());
+  });
+
+  test('keyboard search expands on input, not while passing through the field', async () => {
+    await boot();
+    await userEvent.click(page.getByRole('tab', { name: 'Circuits' }));
+    const field = page.getByRole('searchbox', { name: 'Search circuits and maps' });
+    field.element().focus();
+    expect(sheet().dataset.detent).toBe('half');
+    await userEvent.keyboard('motor');
+    expect(sheet().dataset.detent).toBe('full');
+    await expect.element(field).toHaveValue('motor');
+    expect(document.activeElement).toBe(field.element());
+  });
+
+  test('at 320×256 a slash search leaves a full row below the pinned field', async () => {
+    await page.viewport(320, 256);
+    await boot();
+    await userEvent.keyboard('/');
+    const field = page.getByRole('combobox', { name: 'Search regions' });
+    await expect.element(field).toHaveFocus();
+    expect(sheet().dataset.detent).toBe('full');
+    expect(sheet().offsetWidth).toBe(276);
+    await field.fill(nameOf(REGION));
+    const option = () =>
+      detailOrList('[role="option"][aria-selected="true"]').getBoundingClientRect();
+    await expect.poll(() => option().bottom).toBeLessThanOrEqual(innerHeight);
+    expect(option().top).toBeGreaterThanOrEqual(field.element().getBoundingClientRect().bottom);
+    expect(document.activeElement).toBe(field.element());
+  });
+
+  test('a short Functions panel scrolls the field away to show a whole bilingual match', async () => {
+    await page.viewport(320, 256);
+    await boot('#tab=functions&lang=fr');
+    await userEvent.keyboard('/');
+    const field = page.getByRole('searchbox', { name: 'Rechercher une fonction' });
+    await field.fill('working');
+    const picker = detailOrList('.function-picker');
+    const row = detailOrList('[data-function="working-memory"]');
+    expect(picker.scrollTop).toBe(0);
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.element(row).toHaveFocus();
+    const box = picker.getBoundingClientRect();
+    expect(picker.scrollTop).toBeGreaterThan(0);
+    expect(row.getBoundingClientRect().top).toBeGreaterThanOrEqual(box.top);
+    expect(row.getBoundingClientRect().bottom).toBeLessThanOrEqual(box.bottom + 1);
+    await userEvent.keyboard('{ArrowUp}');
+    await expect.element(field).toHaveFocus();
+    await field.fill('langage');
+    expect(picker.scrollTop).toBe(0);
+  });
+
+  test('a landscape search shows the French correction before any scrolling', async () => {
+    await page.viewport(568, 320);
+    await boot('#tab=functions&lang=fr');
+    await userEvent.keyboard('/');
+    const field = page.getByRole('searchbox', { name: 'Rechercher une fonction' });
+    await field.fill('langauge');
+    const suggestion = page.getByRole('button', { name: /Vouliez-vous dire/ });
+    await expect.element(suggestion).toBeVisible();
+    const picker = detailOrList('.function-picker');
+    expect(picker.scrollTop).toBe(0);
+    const box = suggestion.element().getBoundingClientRect();
+    expect(box.top).toBeGreaterThanOrEqual(field.element().getBoundingClientRect().bottom);
+    expect(box.bottom).toBeLessThanOrEqual(picker.getBoundingClientRect().bottom + 1);
+  });
+
+  test('the narrow rail keeps Anatomy search in view after clearing scrolled results', async () => {
+    await page.viewport(568, 320);
+    await boot('#lang=fr');
+    app.ports.lowerSheet();
+    const field = page.getByRole('combobox', { name: 'Rechercher des régions' });
+    const input = field.element() as HTMLInputElement;
+    const explorer = detailOrList('.explorer');
+    for (const clear of ['escape', 'button', 'delete']) {
+      await field.fill('a');
+      await userEvent.keyboard('{ArrowDown>4/}');
+      await expect.poll(() => explorer.scrollTop).toBeGreaterThan(0);
+      if (clear === 'escape') await userEvent.keyboard('{Escape}');
+      else if (clear === 'button') {
+        await userEvent.click(page.getByRole('button', { name: 'Effacer la recherche' }));
+      } else await field.fill('');
+      await expect.element(field).toHaveFocus();
+      await expect.poll(() => explorer.scrollTop).toBe(0);
+      const box = input.getBoundingClientRect();
+      const panel = explorer.getBoundingClientRect();
+      expect(box.top).toBeGreaterThanOrEqual(panel.top);
+      expect(box.bottom).toBeLessThanOrEqual(panel.bottom);
+    }
+  });
+
+  test('a regular landscape search keeps the model controls in reach', async () => {
+    await page.viewport(568, 320);
+    await boot();
+    await userEvent.keyboard('/');
+    const field = page.getByRole('combobox', { name: 'Search regions' });
+    await field.fill(nameOf(REGION));
+    expect(sheet().dataset.detent).not.toBe('full');
+    expect(document.activeElement).toBe(field.element());
   });
 
   test('the search shortcut opens the full portrait sheet and focuses the field', async () => {
@@ -960,6 +1165,49 @@ describe('the phone sheet', () => {
     expect(document.activeElement).toBe(
       page.getByRole('combobox', { name: 'Search regions' }).element(),
     );
+  });
+
+  test('a short Tracts panel shows the first match below the input even with display settings open', async () => {
+    await page.viewport(568, 320);
+    await boot('#tab=diffusion');
+    const field = page.getByRole('searchbox', { name: 'Search tracts' });
+    await userEvent.click(page.getByText('Tract display'));
+    const panel = detailOrList('.tracts');
+    const settings = detailOrList('.tracts .settings');
+    expect(settings.hasAttribute('open')).toBe(true);
+    field.element().focus();
+    panel.scrollTop = 0;
+    await field.fill('cingul');
+    const first = page.getByRole('button', { name: 'Cingulum', exact: true });
+    await expect.element(first).toBeVisible();
+    const frame = panel.getBoundingClientRect();
+    const input = field.element().getBoundingClientRect();
+    const row = first.element().getBoundingClientRect();
+    expect(input.top).toBeGreaterThanOrEqual(frame.top);
+    expect(row.top).toBeGreaterThanOrEqual(input.bottom);
+    expect(row.bottom).toBeLessThanOrEqual(frame.bottom + 1);
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.element(first).toHaveFocus();
+    await userEvent.keyboard('{ArrowUp}{Escape}');
+    await expect.element(field).toHaveFocus();
+    expect(panel.scrollTop).toBe(0);
+    expect(settings.hasAttribute('open')).toBe(true);
+  });
+
+  test('the seventh segment fits beside the first in a narrow fine-pointer rail', async () => {
+    await page.viewport(568, 320);
+    await boot('#tab=diffusion');
+    app.ports.lowerSheet();
+    const field = page.getByRole('searchbox', { name: 'Search tracts' });
+    await field.fill('splenium');
+    await userEvent.keyboard('{ArrowDown}');
+    const keys = page.getByRole('checkbox', { name: /TractSeg segment/ }).elements();
+    expect(keys).toHaveLength(7);
+    const last = keys[6]!.getBoundingClientRect();
+    expect(last.top).toBe(keys[0]!.getBoundingClientRect().top);
+    expect(last.width).toBeGreaterThanOrEqual(28);
+    expect(last.right).toBeLessThanOrEqual(detailOrList('.tracts').getBoundingClientRect().right);
+    expect(last.bottom).toBeLessThanOrEqual(detailOrList('.tracts').getBoundingClientRect().bottom);
   });
 
   test('a collapsed tract search shows its filter and reopens it for editing', async () => {
@@ -1065,6 +1313,33 @@ describe('the phone sheet', () => {
     engine.emit('pick', { id: REGION, point: null });
     flushSync();
     expect(sheet().dataset.detent).toBe('peek');
+  });
+
+  test('two long French comparison choices fit above the bottom inset on a narrow rail', async () => {
+    await page.viewport(568, 320);
+    await boot('#tab=functions&lang=fr');
+    await userEvent.click(detailOrList('.compare-toggle'));
+    for (const id of ['language-comprehension', 'long-term-memory']) {
+      await userEvent.click(detailOrList(`[data-function="${id}"]`));
+    }
+    const choices = detailOrList('.compare-choices');
+    expect(choices.querySelectorAll('button')).toHaveLength(2);
+    expect(choices.scrollHeight).toBe(choices.clientHeight);
+    expect(choices.scrollWidth).toBe(choices.clientWidth);
+    const footer = detailOrList('.compare-bar');
+    const bar = footer.getBoundingClientRect();
+    const picks = choices.getBoundingClientRect();
+    expect(picks.top).toBeGreaterThanOrEqual(bar.top);
+    expect(picks.bottom).toBeLessThanOrEqual(bar.bottom);
+    for (const button of footer.querySelectorAll(':scope > button')) {
+      const action = button.getBoundingClientRect();
+      expect(action.left).toBeGreaterThanOrEqual(picks.right);
+      expect(action.right).toBeLessThanOrEqual(bar.right);
+      expect(action.top).toBeGreaterThanOrEqual(bar.top);
+      expect(action.bottom).toBeLessThanOrEqual(bar.bottom);
+    }
+    expect(detailOrList('.function-picker').clientHeight).toBeGreaterThanOrEqual(44);
+    expect(bar.bottom).toBeLessThanOrEqual(innerHeight);
   });
 
   test('the sheet’s containers carry the home-indicator padding once, not the panels inside them', async () => {

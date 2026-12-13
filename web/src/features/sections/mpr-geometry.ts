@@ -2,6 +2,7 @@
  * The Linked MRI's axes and the point under a click: all the dialog's controller needs, kept apart
  * from the drawing so that the page's first visit does not carry it (BUILD-15).
  */
+import { byAxis } from '../../lib/core/coordinates/axes.ts';
 import type { MprPlane, PlaneFrame, Vec3 } from '../../lib/engine/api.ts';
 
 /** The crosshair axis each plane's slider moves (sections.js:17). */
@@ -23,7 +24,5 @@ export function pointOnPlane(
 ): Vec3 {
   const across = (xFraction - 0.5) * fieldOfView;
   const up = (0.5 - yFraction) * fieldOfView;
-  return [0, 1, 2].map(
-    (axis) => frame.center[axis]! + frame.u[axis]! * across + frame.v[axis]! * up,
-  ) as unknown as Vec3;
+  return byAxis((axis) => frame.center[axis] + frame.u[axis] * across + frame.v[axis] * up);
 }

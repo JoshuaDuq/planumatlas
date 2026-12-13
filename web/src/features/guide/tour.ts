@@ -36,6 +36,8 @@ const CAMERA = ['cam', 'view'];
  */
 const STAGE_PANELS = '.popover.stage-popover, .section-bar';
 const PANEL_GAP = 8;
+/** Preserve a patch of the brain tall enough to drag on a short phone. */
+const MIN_GESTURE_HEIGHT = 160;
 /** How far a press on the brain moves before it is a drag, not a click. */
 const DRAG_PX = 12;
 /** How long a card that saw the reader do what it asked shows so before moving on. */
@@ -95,6 +97,31 @@ const stageBand = (card: HTMLElement) => card.offsetWidth + 2 * PANEL_GAP;
 /** The top of the dock marks the bottom of the usable stage. */
 const dockTop = () => document.querySelector('.stage-dock')?.getBoundingClientRect().top;
 
+/** In landscape the phone's list and model sit side by side. Leave the working side free. */
+function landscapeColumn(at?: Seat, selector?: string) {
+  if (selector !== STAGE && at !== 'stageTop') return null;
+  if (!matchMedia(SIDEWAYS_QUERY).matches) return null;
+  const rail = document.getElementById('sheet')?.getBoundingClientRect();
+  if (!rail?.width || rail.right >= innerWidth) return null;
+  const overList = at === 'overDock';
+  return {
+    overList,
+    left: overList ? rail.left : rail.right,
+    width: overList ? rail.width : innerWidth - rail.right,
+    top: rail.top,
+  };
+}
+
+function placeInColumn(card: HTMLElement, column: NonNullable<ReturnType<typeof landscapeColumn>>) {
+  const c = placedBox(card);
+  const left = column.left + (column.width - c.width) / 2;
+  // Leave room for a pick above the card while the reader can also reach the tree and search.
+  const top = column.overList
+    ? (column.top + innerHeight - c.height) / 2
+    : innerHeight - PANEL_GAP - c.height;
+  setAside(card, c, left, top);
+}
+
 /**
  * Over the raised sheet under its tabs, so the stage keeps the anatomy, else just above the dock and
  * inside the stage, so the anatomy is framed in the stage's upper part. A phone's card spans the stage.
@@ -102,8 +129,21 @@ const dockTop = () => document.querySelector('.stage-dock')?.getBoundingClientRe
 function placeAtSeat(card: HTMLElement, at: Seat, selector?: string) {
   const c = placedBox(card);
   let tabs = at === 'underTabs' ? document.querySelector(selector!) : null;
-  if (selector === STAGE && !matchMedia(SIDEWAYS_QUERY).matches)
-    tabs = document.querySelector('#sheet[data-panel="shown"] .workspace-tabs');
+  const portraitStage = selector === STAGE && !matchMedia(SIDEWAYS_QUERY).matches;
+  if (portraitStage) tabs = document.querySelector('#sheet[data-panel="shown"] .workspace-tabs');
+  if (at === 'regionChoice' && tabs) {
+    // Leave both the brain and the search field available at half. Once the reader raises the
+    // list, give the sheet to the results, including the first one just below the field.
+    const sheet = tabs.closest<HTMLElement>('#sheet')!;
+    const field = sheet.querySelector('.search-box')?.getBoundingClientRect();
+    const belowField =
+      sheet.dataset.detent === 'half' && field?.height ? field.bottom + PANEL_GAP : Infinity;
+    const aboveSheet = sheet.getBoundingClientRect().top - PANEL_GAP - c.height;
+    const stageTop = document.querySelector(STAGE)!.getBoundingClientRect().top + PANEL_GAP;
+    const fits = belowField + c.height + PANEL_GAP <= innerHeight;
+    setAside(card, c, c.left, fits ? belowField : Math.min(stageTop, aboveSheet));
+    return;
+  }
   const tabBottom = tabs?.getBoundingClientRect().bottom;
   if (tabBottom !== undefined && tabBottom + 2 * PANEL_GAP + c.height <= innerHeight) {
     setAside(card, c, c.left, tabBottom + PANEL_GAP);
@@ -131,7 +171,20 @@ function placeAtSeat(card: HTMLElement, at: Seat, selector?: string) {
     c.width + 2 * PANEL_GAP <= stage.width
       ? Math.max(stage.left + PANEL_GAP, Math.min(c.left, stage.right - PANEL_GAP - c.width))
       : c.left;
-  setAside(card, c, left, top - PANEL_GAP - c.height);
+  let bottom = top - PANEL_GAP;
+  // At small heights an opening card above the dock would cover the entire brain. Use the
+  // foot of the screen instead. When picking, keep the collapsed sheet's search button free.
+  if (portraitStage && bottom - c.height - stage.top - PANEL_GAP < MIN_GESTURE_HEIGHT) {
+    const sheet = document.getElementById('sheet');
+    if (sheet) {
+      const edge =
+        at === 'regionChoice'
+          ? sheet.getBoundingClientRect().top
+          : innerHeight - parseFloat(getComputedStyle(sheet).paddingBottom);
+      bottom = Math.max(bottom, edge - PANEL_GAP);
+    }
+  }
+  setAside(card, c, left, bottom - c.height);
 }
 
 /**
@@ -164,7 +217,7 @@ function placeInStage(card: HTMLElement) {
  * A card about a list of the data popover sits in the stage's far corner over the dock's line, so
  * the lists stay whole and the anatomy the choice changed is framed between them and the card.
  */
-type Seat = 'overDock' | 'underTabs' | 'stageTop' | 'stageCorner';
+type Seat = 'overDock' | 'underTabs' | 'stageTop' | 'stageCorner' | 'regionChoice';
 
 /** What the reader does on the brain for a card that waits: turn it, or open a region. */
 type Try = 'turn' | 'pick';
@@ -230,7 +283,7 @@ const STOPS: Record<
     keeps: [...CAMERA, 'region'],
     tries: 'pick',
     inStage: true,
-    phone: 'overDock',
+    phone: 'regionChoice',
   },
   // On the region the reader opened; one who went on without opening one sees the left precentral gyrus.
   regionDetail: {
@@ -451,8 +504,10 @@ interface GuideOptions {
     openPaint(paint: GuidePaint, signal: AbortSignal): unknown;
     close(): void;
   };
-  /** Calls back with each region the reader clicks on the brain from now on; the return stops it. */
+  /** A region the reader opened from the brain, tree or search. Returns the unsubscribe function. */
   onPick: (listener: (region: string) => void) => () => void;
+  /** Hands focus to the live atlas, without requiring a character shortcut. */
+  focusExercise: (target: 'brain' | 'search') => void;
   /** A phone's sheet: raised to show a region's detail, lowered to give the stage its room back. */
   sheet: { raise(): void; lower(): void };
   /** Keeps bands this wide on the stage's right and above its dock clear of anatomy; 0 gives one back. */
@@ -526,7 +581,7 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
     const shown = new Map([...home, ...own, ...parameters(view)]);
     showHash(`#${[...shown].map((pair) => pair.join('=')).join('&')}`);
   };
-  // The region the reader last clicked on the brain during the tour.
+  // The region the reader last opened during the tour.
   let opened: string | null = null;
   // Whether a phone's sheet may be up for the tour's region stops (a second pick of a region raises it too).
   let sheetUp = false;
@@ -639,7 +694,13 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
         },
         onHighlightStarted: () => {
           const { view: shown, keeps } = viewOf(id);
-          if (keepScene !== id) show(shown, keeps);
+          // A search result may have changed atlas, opened a cut or focused an internal region.
+          // Keep that view intact while explaining the region the reader is already looking at.
+          const readingChoice =
+            STOPS[id].readersRegion &&
+            opened &&
+            new Map(parameters(location.hash)).get('region') === opened;
+          if (keepScene !== id && !readingChoice) show(shown, keeps);
           keepScene = null;
           if (phone && STOPS[id].raisesSheet) {
             sheet.raise();
@@ -702,8 +763,7 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
   };
   for (const type of TURNS)
     document.addEventListener(type, turning, { capture: true, passive: true });
-  // Any click on a region opens it, and on a phone picking it again raises the sheet (lowering one at
-  // peek does nothing); Open a region waits for one.
+  // A list choice or a repeat pick on the brain can raise the sheet. Lowering it at peek is a no-op.
   const unpick = onPick((region) => {
     opened = region;
     sheetUp ||= phone;
@@ -719,22 +779,29 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
     placing ||= requestAnimationFrame(() => {
       placing = 0;
       if (!card?.isConnected) return;
+      const index = tour.getActiveIndex() ?? -1;
+      const seat = seats[index];
+      const column = phone ? landscapeColumn(seat?.at, seat?.selector) : null;
+      // Fit the column first. The narrower lines may make the footer sticky.
+      if (column) card.style.maxWidth = `${column.width - 2 * PANEL_GAP}px`;
+      else card.style.removeProperty('max-width');
       const fillsHeight = card.offsetHeight >= innerHeight - 2 * PANEL_GAP;
       card.toggleAttribute('data-scrollable', fillsHeight && card.scrollHeight > card.clientHeight);
       if (card.hasAttribute('data-scrollable')) {
         const footer = card.querySelector<HTMLElement>('.driver-popover-footer')!;
         card.style.scrollPaddingBottom = `${footer.offsetHeight + PANEL_GAP}px`;
       } else card.style.removeProperty('scroll-padding-bottom');
-      const index = tour.getActiveIndex() ?? -1;
       // Once picked, a card stays put and gives its band back: on a phone a second pick raises the
       // sheet, which would otherwise carry the card up over the anatomy and squeeze it under the card.
       const picked = card.hasAttribute(DONE) && tries(index) === 'pick';
       if (!picked) {
-        if (inStage[index]) placeInStage(card);
-        else if (seats[index]?.at) placeAtSeat(card, seats[index].at, seats[index].selector);
+        if (column) placeInColumn(card, column);
+        else if (inStage[index]) placeInStage(card);
+        else if (seat?.at) placeAtSeat(card, seat.at, seat.selector);
         else clearPanels(card);
       }
-      if (phone || seats[index]?.at) reserve({ right: 0, bottom: picked ? 0 : bottomBand(card) });
+      if (phone || seat?.at)
+        reserve({ right: 0, bottom: picked || column?.overList ? 0 : bottomBand(card) });
       if (card.hasAttribute(ENTERING)) {
         // The native dialog returns focus to its opener in its close event, after it leaves the top layer.
         if (closingMri) return;
@@ -750,6 +817,12 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
     });
   };
   const menus = new MutationObserver(placeCard);
+  // A sheet can move between half and full without adding or removing any elements.
+  const sheetSize = new ResizeObserver(() => {
+    if (STOPS[requestedStop].selector === STAGE || requestedStop === 'regionDetail') placeCard();
+  });
+  const panel = document.getElementById('sheet');
+  if (panel) sheetSize.observe(panel);
   function onMriClosed(event: Event) {
     if (!closingMri || event.currentTarget !== closingMri || closingMri.open) return;
     closingMri.removeEventListener('close', onMriClosed);
@@ -869,6 +942,7 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
       const index = tour.getActiveIndex()!;
       const { id } = stops[index]!;
       wrapper.lang = lang;
+      wrapper.toggleAttribute('data-phone-choice', phone && id === 'openRegion');
       card = wrapper;
       // A new card waits unseen for its seat, rather than drawing where driver.js put it and sliding over.
       wrapper.setAttribute(ENTERING, '');
@@ -881,7 +955,7 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
       }
       const handsOn = tries(index);
       if (handsOn) {
-        title.before(yourTurn());
+        title.before(yourTurn(handsOn));
         if (completedOnResize === id) tried(handsOn);
       }
       completedOnResize = null;
@@ -916,12 +990,24 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
     onDestroyStarted: () => finish(),
   });
   /** Over a card that waits for the reader: it asks, and says when they have done it. */
-  function yourTurn() {
+  function yourTurn(exercise: Try) {
+    const row = document.createElement('div');
+    row.className = 'guide-exercise';
     const line = document.createElement('p');
     line.className = 'guide-try';
     line.setAttribute('aria-live', 'polite');
     line.textContent = copy.yourTurn;
-    return line;
+    // The arrows on a card change stops. Give the reader a Tab stop that takes them to
+    // the real controls. Only turning or choosing a region completes the exercise.
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'guide-focus';
+    button.textContent = exercise === 'turn' ? copy.useArrows : t(lang, 'navigator').searchLabel;
+    button.addEventListener('click', () =>
+      options.focusExercise(exercise === 'turn' ? 'brain' : 'search'),
+    );
+    row.append(line, button);
+    return row;
   }
   /** The welcome card's exit sits beside Start tour. */
   function skipButton() {
@@ -972,6 +1058,7 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
       if (current !== self) return;
       current = null;
       menus.disconnect();
+      sheetSize.disconnect();
       closingMri?.removeEventListener('close', onMriClosed);
       cancelAnimationFrame(placing);
       clearTimeout(doneTimer);

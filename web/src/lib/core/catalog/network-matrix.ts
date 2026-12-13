@@ -1,5 +1,6 @@
 // Imported by the network matrix dialog alone, a chunk of its own (BUILD-15).
 import type { Rgb } from '../../types/index.ts';
+import { rgbBytes } from '../rgb.ts';
 
 /**
  * The network matrix (`manifest.network_matrix` file): the group-mean resting correlation of 200 HCP
@@ -123,9 +124,7 @@ export function magmaAt(share: number): Rgb {
   const at = Math.min(1, Math.max(0, share)) * (MAGMA.length - 1);
   const low = Math.min(Math.floor(at), MAGMA.length - 2);
   const t = at - low;
-  return [0, 1, 2].map((channel) =>
-    Math.round(MAGMA[low]![channel]! * (1 - t) + MAGMA[low + 1]![channel]! * t),
-  ) as unknown as Rgb;
+  return rgbBytes((channel) => MAGMA[low]![channel] * (1 - t) + MAGMA[low + 1]![channel] * t);
 }
 
 /** A correlation's colour over the matrix's scale; a negative one takes the scale's floor. */

@@ -143,8 +143,10 @@ export const swatchColor = (color: Rgb | string) =>
  */
 export const keyedSurface = (
   state: Pick<ModelState, 'surfaceColor' | 'ghostedAround' | 'selectedRegion'>,
-): SurfaceColor =>
-  state.ghostedAround?.size === 0 && !state.selectedRegion ? 'tissue' : state.surfaceColor;
+): SurfaceColor | undefined =>
+  state.ghostedAround?.size === 0 && !state.selectedRegion && state.surfaceColor !== 'mri'
+    ? undefined
+    : state.surfaceColor;
 
 /**
  * The plates the stage shows now, in drawing order. A paint covers the masthead's colour, so that

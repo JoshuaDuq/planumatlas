@@ -332,13 +332,13 @@ test('a coordinate replaces the lesion at its own fixed radius, and a lesion rep
   expect(store.kind).toBe('coordinate');
   expect(store.coordinate).toBe(placed);
   expect(store.mode).toBe('lesion');
-  expect(shown.at(-1)).toEqual({ centre: [-40, 20.1, 7], radius: 5 });
-  expect(pending.at(-1)!.sphere).toEqual({ centre: [-40, 20.1, 7], radius: 5 });
+  expect(shown.at(-1)).toEqual({ centre: [-40.04, 20.06, 7.01], radius: 5 });
+  expect(pending.at(-1)!.sphere).toEqual({ centre: [-40.04, 20.06, 7.01], radius: 5 });
   // The slider is the next lesion's: the coordinate's sphere neither redraws nor is measured again.
   store.previewRadius(20);
   store.commitRadius(20);
   flushSync();
-  expect(shown.at(-1)).toEqual({ centre: [-40, 20.1, 7], radius: 5 });
+  expect(shown.at(-1)).toEqual({ centre: [-40.04, 20.06, 7.01], radius: 5 });
   expect(pending).toHaveLength(2);
   store.place([0, 0, 0]);
   flushSync();

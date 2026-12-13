@@ -43,18 +43,9 @@ import { createVisualFieldExplorer } from './visual-field-explorer.svelte.ts';
 import { createBodyMapExplorer } from './body-map-explorer.svelte.ts';
 import { createLanguageNetworkExplorer } from './language-network-explorer.svelte.ts';
 
-export const manifest = manifestFile as unknown as Manifest;
+export { deferred } from '../../../test/deferred.ts';
 
-/** A deferred: what a test uses to hold a download open, then let it finish or fail. */
-export function deferred<T = void>() {
-  let resolve!: (value: T) => void;
-  let reject!: (error: unknown) => void;
-  const promise = new Promise<T>((done, fail) => {
-    resolve = done;
-    reject = fail;
-  });
-  return { promise, resolve, reject };
-}
+export const manifest = manifestFile as unknown as Manifest;
 
 /**
  * `lacking`: atlases whose regions the catalogs do without, as on the MNI template; `tracts`: the

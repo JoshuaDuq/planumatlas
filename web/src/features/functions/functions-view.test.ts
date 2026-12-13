@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
+import { render } from 'svelte/server';
 import { describe, expect, test } from 'vitest';
+import FunctionProfile from './FunctionProfile.svelte';
+import type { FunctionExplorer } from './functions-explorer.svelte.ts';
 import { createCatalog } from '../../lib/core/catalog/catalog.ts';
 import { readModel } from '../../lib/core/catalog/test-support.ts';
 import {
@@ -11,6 +14,7 @@ import {
   COMPARE_COLORS,
   comparedAreas,
   domainAreas,
+  domainPaint,
   functionsAt,
   validateNeuropsychDomains,
   type NeuropsychDomains,
@@ -75,11 +79,8 @@ describe('the selected region’s functions (1.1)', () => {
     )!;
     const rows = functionList(domains, '', 'en', julich).atRegion!.rows;
     expect(rows.map((row) => row.id)).toContain('language');
-    expect(rows[0]!.figure).toBe(
-      domains.atlas_regions
-        .julich![julich.id]!.reduce((top, member) => Math.max(top, member.z), 0)
-        .toFixed(1),
-    );
+    // Left Area 44 peaks at 14.4791 for language, below the 14.5 paint threshold.
+    expect(rows[0]).toMatchObject({ id: 'language', figure: '14.48' });
     expect(functionList(domains, '', 'en', julich).atRegion!.share).toBe(false);
     // Pars opercularis on Destrieux: language first, its share in the column, its z read after it.
     const opercular = functionList(domains, '', 'en', region('destrieux:left:12')).atRegion!;
@@ -108,7 +109,7 @@ describe('a function painted on the reader’s atlas (3.1)', () => {
     const profile = functionProfile({ ...deps(), atlas: 'julich' }, 'language', 'en');
     expect(profile.areas.length).toBe(domainAreas(domains, 'language', 'julich').length);
     expect(profile.areas.every((row) => /^(julich|aseg):/.test(row.region))).toBe(true);
-    expect(profile.lesionsOn).toBe('Lesion checks are measured on HCP-MMP areas.');
+    expect(profile.lesionsOn).toBe('Cortical checks use HCP-MMP areas.');
     expect(areaCount(domains, 'language', 'en', 'julich')).toMatch(
       /^\d+ Julich-Brain areas( and \d+ structures?)? at z\u00a0≥\u00a03$/,
     );
@@ -221,7 +222,41 @@ describe('area counts', () => {
   });
 });
 
+test('a function reaching only deep structures has no cortical denominator for map coverage', () => {
+  // At z ≥ 23.5 the published Emotion map reaches only the left amygdala.
+  const from = 23.5;
+  const paint = domainPaint(domains, 'emotion', domains.atlas, from);
+  expect([...paint.colors.keys()].filter((id) => !id.startsWith('learning:'))).toEqual([
+    'aseg:left:18',
+  ]);
+  const model = {
+    ...deps(),
+    selected: 'emotion',
+    lang: 'en',
+    paintFrom: from,
+    mapOverlap: { title: 'mask', threshold: 0.5, areas: { map: 40, function: 0, both: 0 } },
+  } as unknown as FunctionExplorer;
+  const text = render(FunctionProfile, { props: { model } }).body;
+  expect(text).toContain('No cortical area reaches the function threshold.');
+  expect(text).not.toContain('covers 0% of their cortex');
+});
+
 describe('functionProfile', () => {
+  test('a displayed z stays below the next colour band and selectable paint threshold', () => {
+    const id = 'hcp-mmp:left:73';
+    const name = 'language';
+    const profile = functionProfile(deps(), name, 'en');
+    const area = (id: string) => profile.areas.find((row) => row.region === id)!.z;
+    expect(domainPaint(domains, name).colors.get(id)).toEqual([150, 200, 240]);
+    expect(domainPaint(domains, name, domains.atlas, 5).colors.has(id)).toBe(false);
+    expect(area(id)).toBe('4.98');
+    expect(area('hcp-mmp:left:25')).toBe('5.47');
+    const list = functionList(domains, '', 'fr', regions.get(id)!);
+    expect(list.atRegion!.rows.find((row) => row.id === name)!.figure).toBe('4,98');
+    const pair = comparisonProfile(deps(), 'compare:language,working-memory', 'fr');
+    expect(pair.shared.areas.find((row) => row.region === id)!.z).toEqual(['4,98', '5,6']);
+  });
+
   test('the overview lists the overview functions as links and has no areas', () => {
     const profile = functionProfile(deps(), ALL_DOMAINS, 'en');
     assert.equal(profile.all, true);
@@ -270,6 +305,19 @@ describe('functionProfile', () => {
     );
     // A published anatomy counts none.
     expect(functionProfile(deps(), 'language', 'en').lesionsElsewhere).toBeNull();
+  });
+
+  test('lesion checks identify the published threshold even when Emotion shows one amygdala', () => {
+    const model = {
+      ...deps(),
+      selected: 'emotion',
+      lang: 'en',
+      paintFrom: 23.5,
+    } as unknown as FunctionExplorer;
+    const text = render(FunctionProfile, { props: { model } }).body.replace(/<[^>]*>/g, '');
+    expect(text).toContain('Amygdala (R) 100% coloured');
+    expect(text).toContain('These checks always use z\u00a0≥\u00a03.');
+    expect(text).toContain('the whole structure’s mean');
   });
 
   test('FUNC-21 · a lesion check names its parcels as the regions they are, not by source name', () => {

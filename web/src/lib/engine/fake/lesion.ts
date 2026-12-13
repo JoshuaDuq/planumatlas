@@ -1,3 +1,4 @@
+import { requireRadius } from '../../core/lesion/sphere.ts';
 import { lesionBundles } from '../../core/lesion/tracts.ts';
 import type { EngineLesion, LesionMeasurement, LesionSphere } from '../api.ts';
 
@@ -17,14 +18,6 @@ const EMPTY: LesionMeasurement = {
   centre: { tissue: 'outside', region: null },
   tissueOf: new Map(),
 };
-
-function requireRadius({ radius }: LesionSphere): void {
-  if (!(Number.isFinite(radius) && radius > 0)) {
-    throw new RangeError(
-      `A lesion radius must be a positive number of millimetres, not ${radius}.`,
-    );
-  }
-}
 
 /**
  * The lesion with no volumes: it keeps the real validation and the real choice of bundles, answers a

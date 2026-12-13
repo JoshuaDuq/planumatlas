@@ -25,6 +25,8 @@ export const requiredAtlas = (
       ? LOBE_ATLAS
       : null;
 
+type LayerField = 'atlas' | 'detail';
+
 /**
  * The scene changes that wait on downloads: layer switches, surface colours and
  * drawing a set of regions. One intent token orders them: a command takes
@@ -54,8 +56,7 @@ export function createSceneCommands({
   }
   const downloads = new Map<symbol, LoadProgress | null>();
   // The layer each switch through these commands last asked the model for, while it loads.
-  let atlasWanted: string | null = null;
-  let detailWanted: string | null = null;
+  const wanted: Record<LayerField, string | null> = { atlas: null, detail: null };
 
   function begin(): () => boolean {
     cancelPlacementCut();
@@ -95,7 +96,7 @@ export function createSceneCommands({
    */
   function failChoice(
     current: () => boolean,
-    field: 'atlas' | 'detail' | 'colour',
+    field: LayerField | 'colour',
     error: unknown,
     [operation, subject]: [string, string],
     retry: () => void,
@@ -107,18 +108,15 @@ export function createSceneCommands({
   }
 
   function showProgress() {
-    const known = [...downloads.values()].filter((progress) => progress !== null);
-    if (!downloads.size) session.endSwitching();
-    else {
-      session.setSwitching(
-        known.length
-          ? {
-              loaded: known.reduce((sum, progress) => sum + progress.loaded, 0),
-              total: known.reduce((sum, progress) => sum + progress.total, 0),
-            }
-          : null,
-      );
+    let combined: LoadProgress | null = null;
+    for (const progress of downloads.values()) {
+      if (progress === null) continue;
+      combined ??= { loaded: 0, total: 0 };
+      combined.loaded += progress.loaded;
+      combined.total += progress.total;
     }
+    if (downloads.size) session.setSwitching(combined);
+    else session.endSwitching();
     render();
   }
 
@@ -138,38 +136,30 @@ export function createSceneCommands({
     }
   }
 
-  const fetching = (id: string, load: (onProgress?: OnProgress) => Promise<void>) =>
-    model.hasLayer(id) ? load() : download(load);
-
   /**
-   * Show this atlas. Asking for the one on screen while another is still
-   * loading re-asks the model for it, so the older switch does not land later.
+   * Asking for the layer on screen while another is loading re-asks the model
+   * for it, so the older switch does not land later. Atlas and detail requests
+   * can overlap, so each field tracks its own pending layer.
    */
-  async function loadAtlas(id: string, current: () => boolean) {
-    if (id === model.settings.atlas && (atlasWanted ?? id) === id) return;
-    atlasWanted = id;
+  async function loadLayer(field: LayerField, id: string, current: () => boolean) {
+    if (id === model.settings[field] && (wanted[field] ?? id) === id) return;
+    wanted[field] = id;
+    const apply = (progress?: OnProgress) =>
+      field === 'atlas' ? model.setAtlas(id, progress) : model.setDetail(id, progress);
     try {
-      await fetching(id, (progress) => model.setAtlas(id, progress));
+      await (model.hasLayer(id) ? apply() : download(apply));
     } finally {
-      if (atlasWanted === id) atlasWanted = null;
+      if (wanted[field] === id) wanted[field] = null;
     }
-    if (current() && model.settings.atlas !== id) throw new Error(`Atlas not applied: ${id}`);
-    if (model.settings.atlas === id) session.resolveNotice('atlas');
+    if (current() && model.settings[field] !== id) {
+      const label = field === 'atlas' ? 'Atlas' : 'Detail level';
+      throw new Error(`${label} not applied: ${id}`);
+    }
+    if (model.settings[field] === id) session.resolveNotice(field);
   }
 
-  async function loadDetail(id: string, current: () => boolean) {
-    if (id === model.settings.detail && (detailWanted ?? id) === id) return;
-    detailWanted = id;
-    try {
-      await fetching(id, (progress) => model.setDetail(id, progress));
-    } finally {
-      if (detailWanted === id) detailWanted = null;
-    }
-    if (current() && model.settings.detail !== id) {
-      throw new Error(`Detail level not applied: ${id}`);
-    }
-    if (model.settings.detail === id) session.resolveNotice('detail');
-  }
+  const loadAtlas = (id: string, current: () => boolean) => loadLayer('atlas', id, current);
+  const loadDetail = (id: string, current: () => boolean) => loadLayer('detail', id, current);
 
   const hasSpinalCord = () => publishesSpinalCord(model.manifest);
 
@@ -184,7 +174,7 @@ export function createSceneCommands({
     const atlas = requiredAtlas(model, value, model.settings.atlas);
     if (atlas) await loadAtlas(atlas, current);
     // The colour fits the shown atlas, but an older download could replace it with one it cannot use.
-    else if (atlasWanted && requiredAtlas(model, value, atlasWanted))
+    else if (wanted.atlas && requiredAtlas(model, value, wanted.atlas))
       await loadAtlas(model.settings.atlas, current);
     if (!current()) return false;
     // Through the sections even when the colour is already shown, so an older colour still loading is overtaken.
@@ -296,34 +286,18 @@ export function createSceneCommands({
   }
 
   /**
-   * The masthead's atlas field. A colouring the new atlas cannot carry is dropped; the option
-   * said so before it was chosen. Each masthead choice retires the information an earlier one left,
-   * and its success the field's earlier error.
+   * A masthead choice clears earlier information. A successful switch clears
+   * the field's error. The model drops any colouring the new atlas cannot carry.
    */
-  async function chooseAtlas(id: string) {
-    if (id === model.settings.atlas && atlasWanted === null) return;
+  async function chooseLayer(field: LayerField, id: string) {
+    if (id === model.settings[field] && wanted[field] === null) return;
     const current = begin();
     session.notify(null);
     try {
-      await loadAtlas(id, current);
+      await loadLayer(field, id, current);
     } catch (error) {
-      failChoice(current, 'atlas', error, ['layer', atlasSwitchLabel(id, lang())], () => {
-        void chooseAtlas(id);
-      });
-      return;
-    }
-    if (current()) render();
-  }
-
-  async function chooseDetail(id: string) {
-    if (id === model.settings.detail && detailWanted === null) return;
-    const current = begin();
-    session.notify(null);
-    try {
-      await loadDetail(id, current);
-    } catch (error) {
-      failChoice(current, 'detail', error, ['layer', atlasSwitchLabel(id, lang())], () => {
-        void chooseDetail(id);
+      failChoice(current, field, error, ['layer', atlasSwitchLabel(id, lang())], () => {
+        void chooseLayer(field, id);
       });
       return;
     }
@@ -383,8 +357,8 @@ export function createSceneCommands({
     cut,
     revealRegions,
     openRegion,
-    chooseAtlas,
-    chooseDetail,
+    chooseAtlas: (id: string) => chooseLayer('atlas', id),
+    chooseDetail: (id: string) => chooseLayer('detail', id),
     chooseSurfaceColor,
     chooseAtlasBorders,
   };

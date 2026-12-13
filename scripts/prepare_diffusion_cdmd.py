@@ -43,6 +43,14 @@ def validate_image(path):
     return image
 
 
+def streamline_lengths(lines):
+    """Polyline lengths in millimeters, using float64 for both differences and sums."""
+    return np.array([
+        np.linalg.norm(np.diff(line.astype(np.float64), axis=0), axis=1).sum()
+        for line in lines
+    ])
+
+
 def validate_bundle(path, reference):
     bundle = nib.streamlines.load(path)
     np.testing.assert_array_equal(bundle.header["dimensions"], reference.shape)
@@ -53,10 +61,7 @@ def validate_bundle(path, reference):
     points = bundle.streamlines.get_data()
     if not np.isfinite(points).all():
         raise ValueError(f"Nonfinite streamline coordinates: {path.name}")
-    lengths = np.array([
-        np.linalg.norm(np.diff(line.astype(np.float64), axis=0), axis=1).sum()
-        for line in bundle.streamlines
-    ])
+    lengths = streamline_lengths(bundle.streamlines)
     if not len(lengths) or np.any(lengths <= 0):
         raise ValueError(f"Empty or zero-length streamlines: {path.name}")
     return bundle, points, lengths
@@ -102,13 +107,20 @@ def points_in(line, inside, affine):
     return kept
 
 
+def trim_if_inside(line, inside, affine):
+    """Keep the span between the first and last points inside, or None for fewer than two."""
+    indices = np.flatnonzero(points_in(line, inside, affine))
+    if len(indices) < 2:
+        return None
+    return line[indices[0]:indices[-1] + 1]
+
+
 def trim(line, inside, affine):
-    """`line` without the runs of points outside `inside` at either end."""
-    kept = points_in(line, inside, affine)
-    if kept.sum() < 2:
+    """A subject's own tracking must leave at least two points inside the brain."""
+    part = trim_if_inside(line, inside, affine)
+    if part is None:
         raise ValueError("A streamline lies outside the brain")
-    first, last = np.flatnonzero(kept)[[0, -1]]
-    return line[first:last + 1]
+    return part
 
 
 def resample(line, step):
@@ -122,7 +134,8 @@ def resample(line, step):
 
 def deviation(original, resampled):
     """Largest distance from an original point to the resampled polyline."""
-    start, segment = resampled[:-1].astype(np.float64), np.diff(resampled.astype(np.float64), axis=0)
+    points = resampled.astype(np.float64)
+    start, segment = points[:-1], np.diff(points, axis=0)
     lengths = np.maximum((segment ** 2).sum(axis=1), 1e-12)
     worst = 0.0
     for point in original.astype(np.float64):
@@ -201,9 +214,7 @@ def main():
             original, _, original_lengths = validate_bundle(source, reference)
             trimmed = [trim(line, inside, inside_affine) for line in original.streamlines]
             removed = np.array([len(line) - len(kept) for line, kept in zip(original.streamlines, trimmed)])
-            trimmed_lengths = np.array([
-                np.linalg.norm(np.diff(line.astype(np.float64), axis=0), axis=1).sum() for line in trimmed
-            ])
+            trimmed_lengths = streamline_lengths(trimmed)
             lines = [resample(line, step) for line in trimmed]
             deviations = [deviation(trimmed[i], lines[i])
                           for i in range(0, len(lines), DEVIATION_SAMPLE)]

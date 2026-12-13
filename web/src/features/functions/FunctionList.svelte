@@ -12,22 +12,20 @@
 -->
 <script lang="ts">
   import { tick, untrack } from 'svelte';
-  import {
-    COMPARE_MAX,
-    compareId,
-    functionName,
-  } from '../../lib/core/catalog/neuropsych-domains.ts';
+  import { COMPARE_MAX, functionName } from '../../lib/core/catalog/neuropsych-domains.ts';
   import { bridgeText, type Elsewhere } from '../../lib/core/elsewhere.ts';
   import { decimal, grouped, percent } from '../../lib/core/format.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import { registerCurrentItem } from '../../lib/core/workspace.ts';
   import type { Explorer } from '../../lib/types/index.ts';
   import { createDebouncedAnnouncer } from '../../lib/ui/announcer.svelte.ts';
-  import EmptyState from '../../lib/ui/EmptyState.svelte';
   import { listNav } from '../../lib/ui/list-nav.ts';
+  import QueryMatch from '../../lib/ui/QueryMatch.svelte';
   import { maintainSearchScroll } from '../../lib/ui/search-scroll.svelte.ts';
-  import SearchBridge from '../../lib/ui/SearchBridge.svelte';
+  import SearchAlternatives from '../../lib/ui/SearchAlternatives.svelte';
+  import SearchField from '../../lib/ui/SearchField.svelte';
   import AboutData from '../info/AboutData.svelte';
+  import ComparePicks from './ComparePicks.svelte';
   import type { FunctionExplorer } from './functions-explorer.svelte.ts';
   import { functionList, resultsSentence, type FunctionRow } from './functions-view.ts';
   import { REGION_ROWS_SHOWN } from '../../lib/types/constants.ts';
@@ -112,7 +110,9 @@
   );
 
   const full = $derived(model.picked.length === COMPARE_MAX);
-  const pickedId = $derived(full ? compareId(model.picked) : model.picked[0]);
+  const picks = $derived(
+    model.picked.map((id) => ({ id, name: functionName(model.domains, id, lang) })),
+  );
 
   let input = $state<HTMLInputElement | null>(null);
   let listElement = $state<HTMLElement | null>(null);
@@ -159,20 +159,8 @@
     );
   });
 
-  function onkeydown(event: KeyboardEvent) {
-    if (event.isComposing || event.key !== 'Escape' || model.query === '') return;
-    // Handled: the page's own Escape would go on to clear the selection.
-    event.preventDefault();
-    model.setQuery('');
-  }
-
   function suggest(name: string) {
     model.setQuery(name);
-    input?.focus();
-  }
-
-  function clear() {
-    model.setQuery('');
     input?.focus();
   }
 </script>
@@ -180,66 +168,26 @@
 <div class="function-picker" bind:this={picker}>
   <div class="head" hidden={!model.exploring}>
     <h2 class="visually-hidden">{t(lang, 'workspace').modes.functions}</h2>
-    <div class="head-row">
-      <label class="search-label" for="{uid}-search">{copy.search}</label>
-      <button
-        type="button"
-        class="compare-toggle"
-        aria-pressed={model.comparing}
-        onclick={() => model.toggleComparing()}
-      >
-        {model.comparing ? copy.compareCancel : copy.compare}
-      </button>
-    </div>
-    <div class="search-box">
-      <svg
-        class="search-affordance"
-        width="14"
-        height="14"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        aria-hidden="true"
-      >
-        <circle cx="11" cy="11" r="7" />
-        <path d="m20 20-3.5-3.5" />
-      </svg>
-      <input
-        bind:this={input}
-        id="{uid}-search"
-        type="search"
-        aria-controls="{uid}-list"
-        autocomplete="off"
-        spellcheck="false"
-        bind:value={() => model.query, (value) => model.setQuery(value)}
-        {onkeydown}
-      />
-      {#if query !== ''}
+    <SearchField
+      bind:input
+      query={model.query}
+      label={copy.search}
+      clearLabel={t(lang, 'navigator').clearSearch}
+      showShortcut
+      controls="{uid}-list"
+      onquery={model.setQuery}
+    >
+      {#snippet action()}
         <button
           type="button"
-          class="search-clear"
-          aria-label={t(lang, 'navigator').clearSearch}
-          onclick={clear}
+          class="compare-toggle"
+          aria-pressed={model.comparing}
+          onclick={() => model.toggleComparing()}
         >
-          <svg
-            width="12"
-            height="12"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            aria-hidden="true"
-          >
-            <path d="M6 6l12 12M18 6 6 18" />
-          </svg>
+          {model.comparing ? copy.compareCancel : copy.compare}
         </button>
-      {:else}
-        <kbd class="search-shortcut" aria-hidden="true">/</kbd>
-      {/if}
-    </div>
+      {/snippet}
+    </SearchField>
   </div>
 
   <div class="browser scroll-fade" hidden={!model.exploring} bind:this={scroller}>
@@ -304,21 +252,15 @@
       {#if content.termsMore}
         <p class="note">{copy.termsMore(content.termsMore)}</p>
       {/if}
-      {#if empty}
-        <EmptyState title={t(lang, 'navigator').noMatch(query)} message={copy.noResults} />
-        {#if content.suggestion}
-          <SearchBridge
-            text={copy.suggest(content.suggestion)}
-            onclick={() => suggest(content.suggestion!)}
-          />
-        {/if}
-      {/if}
-      {#each others as other (other.mode)}
-        <SearchBridge
-          text={bridgeText(lang, other, query)}
-          onclick={() => onElsewhere(other.mode, query)}
-        />
-      {/each}
+      <SearchAlternatives
+        {lang}
+        {query}
+        {others}
+        {onElsewhere}
+        noResults={empty ? copy.noResults : undefined}
+        suggestion={content.suggestion}
+        onsuggest={suggest}
+      />
     </div>
     <!-- The list's scope stands under the whole list; a search says its count instead. -->
     <p class="scope-note" hidden={query !== ''}>
@@ -329,11 +271,16 @@
 </div>
 {#if model.exploring && model.comparing}
   <div class="compare-bar">
-    <p class="compare-picked" aria-live="polite">
-      {pickedId ? functionName(model.domains, pickedId, lang) : copy.comparePrompt(0)}
-      {#if pickedId}
-        <span class="compare-hint">{full ? copy.compareFull : copy.comparePrompt(1)}</span>
-      {/if}
+    <p class="compare-picked">
+      <ComparePicks {model} {picks} />
+      <span class:visually-hidden={full} aria-live="polite" aria-atomic="true">
+        {#if picks.length}
+          <span class="visually-hidden">{picks.map((pick) => pick.name).join(' · ')}. </span>
+        {/if}
+        <span class:compare-hint={picks.length > 0}>
+          {full ? copy.compareFull : copy.comparePrompt(picks.length)}
+        </span>
+      </span>
     </p>
     <button
       type="button"
@@ -369,7 +316,18 @@
     {#if model.comparing}
       <span class="pick" aria-hidden="true"></span>
     {/if}
-    <span class="row-name" lang={item.lang ?? undefined}>{item.name}</span>
+    <span class="row-name" lang={item.lang ?? undefined}>
+      {#if item.match}
+        {item.name}
+        <span class="match-caption" lang={item.match.lang}>
+          {item.match.term ? 'Neurosynth · ' : ''}<QueryMatch text={item.match.text} {query} />
+        </span>
+      {:else if query}
+        <QueryMatch text={item.name} {query} />
+      {:else}
+        {item.name}
+      {/if}
+    </span>
     {#if item.figure !== undefined}
       <span class="group-count" aria-hidden="true">{item.figure}</span>
     {:else if item.studies !== null}
@@ -395,12 +353,6 @@
       border-bottom: 1px solid var(--border-subtle);
       background: var(--surface-base);
     }
-    .head-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-3);
-    }
     /* Compare and Cancel are text, like Restore: an accent word at the label's end. */
     .compare-toggle {
       flex: none;
@@ -419,53 +371,21 @@
       outline-offset: 2px;
     }
     @media (pointer: coarse), (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
-      .compare-toggle {
+      /* Keep the two 44px targets on separate rows, clear of the tabs above. */
+      .head {
+        padding-top: 0;
+        gap: 0;
+      }
+      .head .compare-toggle {
+        min-width: 44px;
         min-height: 44px;
-        margin: min(0px, calc((var(--lh-caption) - 44px) / 2)) 0;
+        padding-inline: var(--space-1);
+        margin: 0 calc(-1 * var(--space-1)) 0 0;
+      }
+      .head .compare-toggle:focus-visible {
+        outline-offset: -2px;
       }
     }
-    .search-box {
-      position: relative;
-      display: flex;
-      align-items: center;
-      width: 100%;
-    }
-    .search-affordance {
-      position: absolute;
-      left: 10px;
-      width: 14px;
-      height: 14px;
-      color: var(--text-tertiary);
-      pointer-events: none;
-    }
-    .search-clear {
-      position: absolute;
-      inset-block: 0;
-      right: var(--space-1);
-      margin-block: auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 24px;
-      height: 24px;
-      min-height: 0;
-      padding: 0;
-      border: 0;
-      border-radius: var(--radius-control);
-      background: transparent;
-      color: var(--text-tertiary);
-    }
-    /* The keycap sits as far inside the field's end as it does inside its top and bottom. */
-    .search-shortcut {
-      position: absolute;
-      right: 6px;
-      padding: 0 6px;
-      pointer-events: none;
-    }
-    :global(:root[data-single-keys='off']) .search-shortcut {
-      display: none;
-    }
-
     .group {
       isolation: isolate;
     }
@@ -545,6 +465,13 @@
       min-width: 0;
       overflow-wrap: anywhere;
       text-wrap: pretty;
+    }
+    .match-caption {
+      display: block;
+      color: var(--text-secondary);
+      font-size: var(--text-caption);
+      font-weight: 400;
+      line-height: var(--lh-caption);
     }
     /* A compare pick: a checkbox in a 12px slot, centred on the first line. */
     .pick {
@@ -646,39 +573,22 @@
       .function-row {
         min-height: 44px;
       }
-      .compare-toggle,
       .compare-open {
         min-height: 44px;
       }
-      .search-clear {
-        width: 44px;
-        height: 44px;
-        right: 0;
-      }
-      input[type='search'] {
-        padding-right: 44px;
-      }
-      .search-shortcut {
-        display: none;
-      }
     }
-    @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
-      .search-shortcut {
-        display: none;
-      }
-    }
-
     /* The picks and the Compare button stay in view under the list while it scrolls. */
     .compare-bar {
       flex: none;
       display: flex;
-      align-items: center;
+      align-items: safe center;
       gap: var(--space-3);
-      padding: var(--space-3) var(--panel-inset);
+      padding: var(--space-2) var(--panel-inset);
       border-top: 1px solid var(--border-subtle);
       background: var(--surface-base);
     }
     .compare-picked {
+      position: relative;
       flex: 1;
       min-width: 0;
       color: var(--text-secondary);
@@ -731,18 +641,48 @@
     .browser {
       overflow-anchor: none;
     }
+    /* At high zoom the pinned field alone would leave less than one result visible. */
     @container explorer-list (max-height: 12rem) {
+      .function-picker {
+        display: block;
+        --panel-inset: var(--space-2);
+        --indent: calc(var(--panel-inset) + var(--space-5));
+      }
+      .function-picker > .browser {
+        overflow: visible;
+        scroll-timeline: none;
+      }
+      .head {
+        padding-block-end: 0;
+        border-bottom: 0;
+      }
+      .head :global(input) {
+        scroll-margin-block-start: var(--control-height);
+      }
+      .group:first-child > .group-heading {
+        padding-block: var(--space-1) 0;
+        gap: var(--space-1);
+      }
       .group-heading {
         position: static;
       }
       .function-row {
         scroll-margin-block-start: 0;
+        padding-block: var(--space-1);
       }
     }
     /* In a shallow comparison panel the search scrolls with the picks, leaving the action in view. */
-    @media (max-height: 480px) and (orientation: landscape) {
+    @container explorer-list (max-height: 19rem) {
+      .compare-bar {
+        max-height: 55%;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
       .function-picker:has(+ .compare-bar) {
         display: block;
+      }
+      /* These apply only when the picker has a box of its own. */
+      .function-picker {
         position: relative;
         flex: 1;
         min-height: 0;
@@ -763,6 +703,33 @@
         scroll-margin-block-start: 0;
       }
     }
+    /* In the shortest panels put the actions to the right of the selections.
+     * Reserve one result row and let long choices scroll independently. */
+    @container explorer-list (max-height: 17.5rem) {
+      .compare-bar:has(> .compare-open) {
+        --choices-height: max(
+          var(--control-height),
+          calc(100cqh - var(--row-height) - 2 * var(--space-1) - 1px)
+        );
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) fit-content(6rem);
+        gap: var(--space-1) var(--space-2);
+        padding: var(--space-1) var(--space-2);
+        max-height: calc(var(--choices-height) + 2 * var(--space-1) + 1px);
+      }
+      .compare-bar:has(> .compare-open) .compare-picked {
+        grid-area: 1 / 1 / span 2 / 2;
+        max-height: var(--choices-height);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+      .compare-open:only-of-type {
+        grid-area: 1 / 2 / span 2 / 3;
+      }
+      .compare-open {
+        padding-inline: var(--space-2);
+      }
+    }
     /* The region's note follows its rows, not before: data first, then what it does not mean. */
     .here-note {
       padding-top: var(--space-2);
@@ -780,9 +747,6 @@
   }
   @layer a11y {
     @media (forced-colors: active) {
-      input[type='search']:focus-visible {
-        outline-color: Highlight;
-      }
       .function-row[aria-checked='true'] .pick {
         background: Highlight;
       }

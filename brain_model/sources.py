@@ -98,6 +98,34 @@ def sha256(path):
     return digest.hexdigest()
 
 
+def tree_sha256(directory):
+    """Hash sorted relative paths and file checksums, excluding macOS AppleDouble metadata."""
+    digest = hashlib.sha256()
+    files = (p for p in directory.rglob("*") if p.is_file() and not p.name.startswith("._"))
+    for path in sorted(files):
+        digest.update(f"{path.relative_to(directory)}\0{sha256(path)}\n".encode())
+    return digest.hexdigest()
+
+
+def record_atlas_registration(config, definition, paths, origins, procedure):
+    """Replace the registered atlas files in the sources manifest, in the order given."""
+    manifest = ROOT / "data/sources.json"
+    provenance = json.loads(manifest.read_text())
+    for path in paths:
+        relative = str(path.relative_to(ROOT))
+        provenance["sources"] = [s for s in provenance["sources"] if s["path"] != relative] + [{
+            "path": relative,
+            "sha256": sha256(path),
+            "anatomy": config["anatomy"]["id"],
+            "derived_from": origins,
+            "procedure": procedure,
+            "citation": definition["doi"],
+            "license": definition["license"],
+        }]
+        print(f"recorded {relative}")
+    manifest.write_text(json.dumps(provenance, indent=2) + "\n")
+
+
 def scoped_sources(document, anatomy):
     return {
         **document,
@@ -147,3 +175,9 @@ def read_color_table():
 def write_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n")
+
+
+def write_compact_json(path, value):
+    """Keep large tables of parcel and region pairs on one line."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, separators=(",", ":"), ensure_ascii=False, allow_nan=False) + "\n")

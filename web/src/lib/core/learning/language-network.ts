@@ -1,3 +1,4 @@
+import { rgbBytes } from '../rgb.ts';
 import { POSITIVE_RAMP } from '../user-map/display.ts';
 import type { LanguageNetwork, Rgb } from '../../types/index.ts';
 
@@ -15,9 +16,7 @@ export function languageColour(
   if (!(share >= floor)) return null;
   const t = Math.min(1, (share - floor) / (top - floor));
   const [low, high] = POSITIVE_RAMP;
-  return [0, 1, 2].map((channel) =>
-    Math.round(255 * (low[channel]! + (high[channel]! - low[channel]!) * t)),
-  ) as unknown as Rgb;
+  return rgbBytes((channel) => 255 * (low[channel] + (high[channel] - low[channel]) * t));
 }
 
 /** The colour of each published byte from 1 to `levels`, the share it stands for drawn as above. */

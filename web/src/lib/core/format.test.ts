@@ -71,6 +71,16 @@ test('a RAS point is a signed triple with a true minus sign', () => {
   );
 });
 
+test('linked MRI keeps the exact axis when rounding would report a different voxel', () => {
+  // CDMD (1.49, 0, 0) is CSF, (1.5, 0, 0) is brainstem.
+  assert.equal(formatRas([1.49, 0, 0], 'en', 0), `+1.49, 0.0, 0.0${NNBSP}mm`);
+  assert.equal(
+    formatRas([0, -2.501, 3.268], 'fr', 1),
+    `0,0${NNBSP}; ${MINUS}2,501${NNBSP}; +3,3${NNBSP}mm`,
+  );
+  assert.equal(millimetres(-2.501, 'fr', true), `${MINUS}2,501${NNBSP}mm`);
+});
+
 test('a RAS axis that rounds to zero carries no sign', () => {
   assert.equal(formatRas([0, -0.04, 0.04]), `0.0, 0.0, 0.0${NNBSP}mm`);
 });
@@ -110,6 +120,22 @@ test('a trimmed number drops the zeros a step size does not have', () => {
   assert.equal(decimal(1, 2, 'en', { trim: true }), '1');
   assert.equal(decimal(0.5, 1, 'en', { trim: true }), '0.5');
   assert.equal(decimal(Number.NaN), '—');
+});
+
+test('a positive share that rounds to zero remains distinct from no coverage', () => {
+  // Four of MNI152's 254,344 vertices sample a 2 × 2 × 3 mm voxel at (−42, 22, 6).
+  assert.equal(percent(4 / 254344, 'en'), '<1%');
+  assert.equal(percent(4 / 254344, 'fr'), `<1${NNBSP}%`);
+  assert.equal(percent(0, 'en'), '0%');
+  assert.equal(percent(0.005, 'en'), '1%');
+});
+
+test('a partial share stays distinct from complete coverage when it rounds to 100%', () => {
+  // CDMD Destrieux left 2 has two dorsal attention vertices among 1,511 assigned to Yeo 7.
+  assert.equal(percent(1509 / 1511, 'en'), '>99%');
+  assert.equal(percent(1509 / 1511, 'fr'), `>99${NNBSP}%`);
+  assert.equal(percent(0.994, 'en'), '99%');
+  assert.equal(percent(1, 'en'), '100%');
 });
 
 test('slider readouts and their spoken values give signed millimetres and percentages in the reader’s notation', () => {

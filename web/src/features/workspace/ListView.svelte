@@ -5,7 +5,7 @@
   the other tabs that find the same words, and carries the words to the one chosen (U1).
 -->
 <script lang="ts">
-  import { flushSync } from 'svelte';
+  import { flushSync, untrack } from 'svelte';
   import type { App, World } from '../../app/application.svelte.ts';
   import { nativeSpace } from '../../lib/core/coordinates/spaces.ts';
   import { tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
@@ -16,12 +16,14 @@
   import { sharedGroupNames } from '../../lib/core/panels/navigator.ts';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
   import { focusHeading } from '../../lib/ui/focus.ts';
+  import { scrollToTop } from '../../lib/ui/scroll.ts';
   import { insideInternal } from '../../lib/core/state/internal-mode.ts';
   import type { Explorer } from '../../lib/types/index.ts';
   import AnatomyExplorer from '../anatomy/AnatomyExplorer.svelte';
   import DissectionBar from '../anatomy/DissectionBar.svelte';
   import SystemPicker from '../anatomy/SystemPicker.svelte';
   import CircuitList from '../circuits/CircuitList.svelte';
+  import { circuitMaps } from '../circuits/circuit-maps.ts';
   import type { CircuitExplorer } from '../circuits/circuits-explorer.svelte.ts';
   import DeficitList from '../deficits/DeficitList.svelte';
   import type { DeficitsExplorer } from '../deficits/explorer.svelte.ts';
@@ -72,7 +74,10 @@
     app.ports.showDetail();
     flushSync();
     const heading = document.querySelector<HTMLElement>('.tract-profile .tract-name');
-    if (heading) focusHeading(heading);
+    if (heading) {
+      scrollToTop(heading);
+      focusHeading(heading);
+    }
   }
   // The tree takes a set of its own: the session's is read-only.
   const expanded = $derived(new Set(session.state.expanded));
@@ -101,7 +106,11 @@
         anatomy: () => catalog.search(words, Infinity).rows.filter((row) => !row.via).length,
         functions: () => excursions.functionsMatching(words, lang),
         deficits: () => excursions.deficitsMatching(words, lang),
-        circuits: () => circuitsMatching(world.circuits.all, words, lang).length,
+        circuits: () => {
+          // The map controls change with the view; a count must not run every search again.
+          const maps = untrack(() => circuitMaps(circuits, words).length);
+          return { count: circuitsMatching(world.circuits.all, words, lang).length + maps, maps };
+        },
         diffusion: () =>
           tractsMatching(bundles, words, lang).reduce((sum, row) => sum + row.members.length, 0),
       });

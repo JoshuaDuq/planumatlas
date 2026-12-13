@@ -334,7 +334,12 @@ test('ANAT-30 a search result is a structure: one name in one atlas and kind, it
     hemisphere: Region['hemisphere'],
     atlas = 'destrieux',
     kind: Region['kind'] = 'cortex',
-  ) => ({ id, region: region({ id, hemisphere, atlas, kind }), label: { name }, reason: null });
+  ) => ({
+    id,
+    region: region({ id, hemisphere, atlas, kind }),
+    label: { name, group: 'Example' },
+    reason: null,
+  });
   const ids = (rows: ReturnType<typeof row>[]) =>
     searchStructures(rows).map((sides) => sides.map((side) => side.id));
   assert.deepEqual(
@@ -350,11 +355,40 @@ test('ANAT-30 a search result is a structure: one name in one atlas and kind, it
   );
 });
 
+test('anatomy search only shares a network caption when both sides belong to that network', () => {
+  const model = readModel<Manifest>('cdmd/manifest.json');
+  const catalog = createCatalog(model);
+  const name = 'Dorsal attention A, temporal occipital 2';
+  const results = (surfaceColor: string) => {
+    const settings = asSettings({
+      atlas: 'schaefer',
+      detail: 'learning',
+      surfaceColor,
+      hemisphere: 'both',
+      cortexVisible: true,
+      cortexOpacity: 1,
+    });
+    const { rows } = catalog.search(name, settings);
+    return searchStructures(rows.filter((row) => row.label.name === name)).map((sides) => [
+      sides[0]!.label.group,
+      ...sides.map((side) => side.region.id),
+    ]);
+  };
+  // The 17-network name is shared. The source 7-network labels are LH_Vis_1 and RH_DorsAttn_Post_1.
+  assert.deepEqual(results('network'), [
+    ['Visual', 'schaefer:left:1'],
+    ['Dorsal attention', 'schaefer:right:71'],
+  ]);
+  assert.deepEqual(results('network-17'), [
+    ['Dorsal attention A', 'schaefer:left:1', 'schaefer:right:71'],
+  ]);
+});
+
 test('ANAT-61 the shown set’s structures come first, then each other set’s, under its atlas', () => {
   const row = (id: string, name: string, atlas: string, reason: string | null = null) => ({
     id,
     region: region({ id, hemisphere: 'left', atlas, kind: 'structure' }),
-    label: { name },
+    label: { name, group: 'Example' },
     reason,
   });
   const sections = (rows: ReturnType<typeof row>[]) =>

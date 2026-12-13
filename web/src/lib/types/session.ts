@@ -3,7 +3,7 @@ import type { ShownNotice } from './notice.ts';
 
 export type Explorer = (typeof EXPLORERS)[number];
 export type Language = 'en' | 'fr';
-export type Theme = 'light' | 'dark';
+export type Theme = 'light' | 'grey' | 'dark' | 'black';
 
 /** `switching` is a download behind a model already on screen (state/session.js:121). */
 export type LoadStatus = 'loading' | 'ready' | 'switching' | 'context-lost' | 'error';

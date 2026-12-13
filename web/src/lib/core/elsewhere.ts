@@ -11,12 +11,20 @@ import { foldForSearch } from './tracts.ts';
 export interface Elsewhere {
   mode: Explorer;
   count: number;
+  /** How many of the Circuits results are interactive maps. */
+  maps?: number;
 }
 
 /** The other tabs that find something, in tab order. Only their counts are computed. */
-export function elsewhere(from: Explorer, counts: Record<Explorer, () => number>): Elsewhere[] {
+export function elsewhere(
+  from: Explorer,
+  counts: Record<Explorer, () => number | Omit<Elsewhere, 'mode'>>,
+): Elsewhere[] {
   return MODES.filter((mode) => mode !== from)
-    .map((mode) => ({ mode, count: counts[mode]() }))
+    .map((mode) => {
+      const result = counts[mode]();
+      return typeof result === 'number' ? { mode, count: result } : { mode, ...result };
+    })
     .filter(({ count }) => count > 0);
 }
 
@@ -24,26 +32,35 @@ type SearchableCircuit = Pick<Circuit, 'name' | 'route'> & {
   steps: readonly Pick<Landmark, 'name'>[];
 };
 
-/** Guided circuits whose title, route or landmark names hold the localized search words. */
+/** Keep the first reason to show a circuit, including the step index for an unlisted landmark. */
 export function circuitsMatching<C extends SearchableCircuit>(
   circuits: readonly C[],
   query: string,
   lang: Language,
-): C[] {
+) {
   const needle = foldForSearch(query.trim(), lang);
-  if (!needle) return [];
+  const results: { circuit: C; match: 'name' | 'route' | number }[] = [];
+  if (!needle) return results;
   const matches = (text: string) => foldForSearch(text, lang).includes(needle);
-  return circuits.filter(
-    (circuit) =>
-      matches(circuit.name[lang]) ||
-      matches(circuit.route[lang]) ||
-      circuit.steps.some((step) => matches(step.name[lang])),
-  );
+  for (const circuit of circuits) {
+    if (matches(circuit.name[lang])) results.push({ circuit, match: 'name' });
+    else if (matches(circuit.route[lang])) results.push({ circuit, match: 'route' });
+    else {
+      const index = circuit.steps.findIndex((step) => matches(step.name[lang]));
+      if (index !== -1) results.push({ circuit, match: index });
+    }
+  }
+  return results;
 }
 
 /** A list's way on to another tab: "Deficits: 5 lesion profiles match “aphasia”". */
-export function bridgeText(lang: Language, { mode, count }: Elsewhere, query: string): string {
+export function bridgeText(
+  lang: Language,
+  { mode, count, maps }: Elsewhere,
+  query: string,
+): string {
   if (mode === 'functions') return t(lang, 'clinical').functionBridge(count, query);
   if (mode === 'deficits') return t(lang, 'functions').deficitBridge(count, query);
+  if (mode === 'circuits' && maps) return t(lang, 'circuits').mapBridge(count - maps, maps, query);
   return t(lang, 'workspace').bridges[mode](count, query);
 }

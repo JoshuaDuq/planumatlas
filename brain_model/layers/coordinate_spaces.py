@@ -12,6 +12,7 @@ from scipy.spatial import cKDTree
 
 from ..labels.nextbrain import scanner_to_surface
 from ..sources import ROOT, declares, sha256
+from .registration import dice
 
 LAYER = "coordinate_spaces"
 DEFINITION = ROOT / "config/coordinate-spaces.yaml"
@@ -83,10 +84,6 @@ def inputs(config):
               if template_space(config) else [])
     return [DEFINITION, *native, report_path(config),
             *(field_path(config, space) for space in registered_spaces(config, read_definition()))]
-
-
-def dice(a, b):
-    return float(2 * np.sum(a & b) / (np.sum(a) + np.sum(b)))
 
 
 def sides(values):

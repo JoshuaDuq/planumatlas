@@ -1,6 +1,6 @@
 // Where the route landmarks' labels stand: beside the dot on their anchor where that is clear, else stood off
 // along a leader, never over another label, another dot or the stage's own chrome.
-import type { Rect, ScreenPoint, Size } from '../../lib/engine/api.ts';
+import type { Engine, Rect, ScreenPoint, Size } from '../../lib/engine/api.ts';
 
 /** Where a label stands and at which size. */
 export interface Placement {
@@ -289,6 +289,40 @@ export function watchChrome(host: HTMLElement, changed: () => void) {
       host.removeEventListener('transitionend', ended);
       host.removeEventListener('animationend', ended);
     },
+  };
+}
+
+/** Follow the camera with measured labels, reading their sizes again only when the text resizes. */
+export function watchLabels(
+  engine: Pick<Engine, 'on'>,
+  group: HTMLElement,
+  measure: () => void,
+  place: (chrome: ReturnType<typeof watchChrome>) => void,
+  observe: (observer: ResizeObserver) => void,
+) {
+  measure();
+  let chrome: ReturnType<typeof watchChrome> | null = watchChrome(group.parentElement!, draw);
+  function draw() {
+    if (chrome) place(chrome);
+  }
+  draw();
+  // A late webfont or larger text changes a label's size.
+  const observer = new ResizeObserver(() => {
+    measure();
+    draw();
+  });
+  observe(observer);
+  const stops = [
+    engine.on('camera', draw),
+    engine.on('viewport', chrome.stale),
+    // A hint fading or a letter hidden changes no size. Measure again when the camera rests.
+    engine.on('cameraSettled', chrome.stale),
+  ];
+  return () => {
+    observer.disconnect();
+    chrome!.dispose();
+    chrome = null;
+    stops.forEach((stop) => stop());
   };
 }
 

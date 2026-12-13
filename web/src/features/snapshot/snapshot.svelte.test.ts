@@ -179,6 +179,15 @@ describe('the keys in the image', () => {
     expect(shade(middle, swatch!.y + swatch!.height + 0.5)).toBeLessThan(60);
   });
 
+  test('a key replaced by a compact control is absent from the image until revealed', async () => {
+    await mount({ legend: DEFICIT });
+    const group = host().querySelector<HTMLElement>('#stage-keys')!;
+    group.hidden = true;
+    expect(markings().keys).toEqual([]);
+    group.hidden = false;
+    expect(markings().keys).toHaveLength(1);
+  });
+
   test('a fold draws the title row alone', async () => {
     await mount({ legend: DEFICIT });
     await userEvent.click(plate('paint').querySelector('.stage-key-toggle')!);
@@ -376,6 +385,16 @@ describe('the route’s landmarks', () => {
 describe('the caption', () => {
   const lines = (plan: ReturnType<typeof snapshotPlan>['plan']) =>
     plan.caption.map((line) => line.map((runs) => runs.map((run) => run.text).join('')));
+
+  test('a paint key supplies the caption even when the key is folded', async () => {
+    await mount({ legend: DEFICIT });
+    await userEvent.click(plate('paint').querySelector('.stage-key-toggle')!);
+    expect(lines(snapshotPlan(scene(), subject()).plan)[1]).toEqual([
+      'HCP-MMP',
+      'Aphasia',
+      'Teaching set',
+    ]);
+  });
 
   test('the internal anatomy only where the masthead offers it, the view only while the camera holds it', async () => {
     await mount();

@@ -96,6 +96,16 @@ test('pairs match volume within the ratio, differ by the score gap, widest first
   );
 });
 
+test('a 25-point WAB-AQ gap qualifies even when decimal subtraction falls just below 25', () => {
+  // One of the three pairs in left V6 (HCP-MMP) at 90 days.
+  const low = person('a', 15.8, 209.4, {});
+  const high = person('b', 40.8, 168.7, {});
+  const almost = person('c', 40.79, 168.7, {});
+  const cases = [high, low, almost];
+  assert.deepEqual(discordantPairs(cohort(cases), cases), [[low, high]]);
+  assert.deepEqual(discordantPairs(cohort(cases), [low, almost]), []);
+});
+
 test('exceptions are much of the region lesioned with a mild aphasia or none, best score first', () => {
   at = 0;
   const cases = [

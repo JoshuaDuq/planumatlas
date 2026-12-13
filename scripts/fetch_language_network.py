@@ -10,7 +10,6 @@ import argparse
 import hashlib
 import json
 import sys
-import urllib.request
 import zipfile
 from pathlib import Path
 
@@ -18,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.layers import language_network
 from brain_model.sources import ROOT, sha256
+from scripts.download import download_file
 
 ARCHIVE = ROOT / "data/cache/lana/source/fs-atlas.zip"
 PROCEDURE = "scripts/fetch_language_network.py: the hemisphere's map unpacked unchanged from the figshare archive"
@@ -29,10 +29,7 @@ def archive(definition):
     if not ARCHIVE.exists():
         ARCHIVE.parent.mkdir(parents=True, exist_ok=True)
         print(f"downloading {pinned['url']}", flush=True)
-        # Renamed only once complete, so an interrupted download leaves nothing at the path.
-        partial = ARCHIVE.with_name(ARCHIVE.name + ".part")
-        urllib.request.urlretrieve(pinned["url"], partial)
-        partial.rename(ARCHIVE)
+        download_file(pinned["url"], ARCHIVE)
     if hashlib.md5(ARCHIVE.read_bytes()).hexdigest() != pinned["md5"] or sha256(ARCHIVE) != pinned["sha256"]:
         raise SystemExit(f"{ARCHIVE.name} checksum mismatch")
     return ARCHIVE

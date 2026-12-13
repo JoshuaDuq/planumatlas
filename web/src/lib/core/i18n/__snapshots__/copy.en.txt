@@ -90,14 +90,21 @@
  },
  "circuits": {
   "heading": "Guided learning",
-  "search": "Search circuits",
-  "noResults": "Try a circuit title or a landmark name.",
+  "search": "Search circuits and maps",
+  "noResults": "Try a circuit, landmark or map name.",
   "searchCount": [
-   "[0] → \"0 guided circuits found\"",
-   "[1] → \"1 guided circuit found\"",
-   "[2] → \"2 guided circuits found\"",
-   "[183] → \"183 guided circuits found\"",
-   "[12345] → \"12345 guided circuits found\""
+   "[0,1] → \"1 map found\"",
+   "[1,2] → \"2 maps and 1 guided circuit found\"",
+   "[2,183] → \"183 maps and 2 guided circuits found\"",
+   "[183,12345] → \"12345 maps and 183 guided circuits found\"",
+   "[12345,0] → \"12345 guided circuits found\""
+  ],
+  "mapBridge": [
+   "[0,1,\"Alpha\"] → \"Circuits: 1 map matches “Alpha”\"",
+   "[1,2,\"\"] → \"Circuits: 2 maps and 1 guided circuit match “”\"",
+   "[2,183,\"Alpha\"] → \"Circuits: 183 maps and 2 guided circuits match “Alpha”\"",
+   "[183,12345,\"\"] → \"Circuits: 12345 maps and 183 guided circuits match “”\"",
+   "[12345,0,\"Alpha\"] → \"Circuits: 12345 guided circuits match “Alpha”\""
   ],
   "landmarks": "Landmarks",
   "landmark": "Landmark",
@@ -189,6 +196,11 @@
   "deficits": "Deficits",
   "search": "Search deficits",
   "searchLabel": "Search deficits or cognitive functions",
+  "searchSource": {
+   "keyword": "Keyword",
+   "finding": "Finding",
+   "network": "Network"
+  },
   "coverage": "{count} profiles of adult acquired deficits",
   "noResults": "Try another term or a cognitive function.",
   "evidenceKind": [
@@ -373,7 +385,7 @@
   "shareNote": "Share of the sphere in each region; no one region is the coordinate’s label",
   "rest": "In none of these regions",
   "networks": "Yeo 7 networks, from Schaefer’s parcels",
-  "deep": "Deep grey (aseg)",
+  "deep": "Deep grey, brainstem and cerebellum (aseg)",
   "territoryNote": "Typical territories (Liu et al. 2023, registered onto this brain); not this brain’s own vessels",
   "download": "Download CSV",
   "restCsv": "(in none of these regions)",
@@ -457,8 +469,7 @@
   "territoryByRegion": "territory holding a majority of each region",
   "cabNpByArea": "CAB-NP network of each HCP-MMP area",
   "cabNpOtherLabels": "CAB-NP colours HCP-MMP labels only",
-  "domainsByArea": "neuropsychological functions of each HCP-MMP area",
-  "domainsOtherLabels": "neuropsychological functions colour HCP-MMP labels only",
+  "domainsByRegion": "neuropsychological functions by region",
   "hcpDerived": "derived HCP labels",
   "julichDerived": "derived Julich-Brain labels",
   "schaeferDerived": "derived Schaefer labels",
@@ -559,6 +570,8 @@
   "range": "range",
   "noShown": "No streamlines meet this length filter.",
   "about": "About this data",
+  "perSegment": "Per segment",
+  "endsUnfiltered": "Region percentages include all streamlines in this run, even those hidden by the length filter.",
   "profileRun": [
    "[\"Alpha\",\"\"] → \"Alpha:  in this tracking run\"",
    "[\"\",\"Alpha\"] → \": Alpha in this tracking run\""
@@ -569,8 +582,8 @@
    "[\"\"] → \"No cortical region holds  of its ends.\""
   ],
   "endsNote": [
-   "[\"Alpha\",\"\"] → \"Share of its streamline ends within Alpha of each cortical region of this brain (Destrieux), regions under  left out; an end near two regions counts for both. A streamline count is this tracking run’s and does not measure connection strength.\"",
-   "[\"\",\"Alpha\"] → \"Share of its streamline ends within  of each cortical region of this brain (Destrieux), regions under Alpha left out; an end near two regions counts for both. A streamline count is this tracking run’s and does not measure connection strength.\""
+   "[\"Alpha\",\"\"] → \"Shares use all streamline ends in this run, regardless of the length filter. Each end is rounded to the nearest voxel centre and counts for every cortical region (Destrieux) with a voxel centre within Alpha of that point. Regions below  are omitted. A streamline count is this tracking run’s and does not measure connection strength.\"",
+   "[\"\",\"Alpha\"] → \"Shares use all streamline ends in this run, regardless of the length filter. Each end is rounded to the nearest voxel centre and counts for every cortical region (Destrieux) with a voxel centre within  of that point. Regions below Alpha are omitted. A streamline count is this tracking run’s and does not measure connection strength.\""
   ],
   "settings": "Tract display",
   "errors": {
@@ -623,10 +636,10 @@
   },
   "paintTitles": {
    "highlight": "Set by you: the regions you highlighted, in the colours you chose; your own marks, not data. Choose a colour to replace it.",
-   "connectivity": "Set by a region’s sheet: the outlined area’s resting functional connectivity with every other (group mean of 200 adults). Choose a colour to replace it.",
+   "connectivity": "The map shows resting functional connectivity with the area named in the key (group mean of 200 adults). Choose a colour to replace it.",
    "disorder": "Set by a region’s sheet: one disorder’s case–control differences (ENIGMA consortium) on Desikan-Killiany. Choose a colour to replace it.",
    "layers": "Set by a region’s sheet: layer IV’s share of the cortex’s thickness in each parcel, from one histological brain (BigBrain). Choose a colour to replace it.",
-   "function": "Set by the Functions tab: functions on the HCP-MMP areas where studies report activation (Neurosynth). Choose a colour to replace it.",
+   "function": "The Functions tab highlights regions where studies report activation (Neurosynth). Choose a colour to replace it.",
    "deficit": "Set by the Deficits tab: the regions the open deficit’s findings cite, one colour per finding. Choose a colour to replace it.",
    "lesion": "Set by the lesion’s report: the territories of the functions it reaches, or the regions its findings cite. Choose a colour to replace it."
   },
@@ -658,6 +671,12 @@
   ],
   "internalHidden": "Internal anatomy hidden",
   "internalShown": "Internal anatomy shown",
+  "cordShown": "Spinal cord shown",
+  "namesVisible": "Region names shown",
+  "namesHidden": "Region names hidden",
+  "explodeOn": "Exploded view on",
+  "explodeOff": "Exploded view off",
+  "isolationOff": "Isolation off",
   "shownCount": [
    "[\"Alpha\"] → \"Alpha parts shown\"",
    "[\"\"] → \" parts shown\""
@@ -806,9 +825,9 @@
    "[\"scan\",\"\"] → \"Neurosynth term. Mean consistency z per area; darker is more consistent. Areas where the scan shows fall below .\""
   ],
   "keyAll": [
-   "[\"tissue\"] → \"Each area shows its strongest function; tissue-coloured areas reach none. Choose one to see all its areas.\"",
-   "[\"scan\"] → \"Each area shows its strongest function; areas where the scan shows reach none. Choose one to see all its areas.\"",
-   "[\"grey\"] → \"Each area shows its strongest function; grey areas reach none. Choose one to see all its areas.\""
+   "[\"tissue\"] → \"Colour shows which function has the highest z relative to its HCP-MMP peak. Tissue-coloured areas have no z<NBSP>≥<NBSP>3 among the 11 functions shown.\"",
+   "[\"scan\"] → \"Colour shows which function has the highest z relative to its HCP-MMP peak. Areas where the scan shows have no z<NBSP>≥<NBSP>3 among the 11 functions shown.\"",
+   "[\"grey\"] → \"Colour shows which function has the highest z relative to its HCP-MMP peak. Grey areas have no z<NBSP>≥<NBSP>3 among the 11 functions shown.\""
   ],
   "keyCompare": [
    "[\"tissue\"] → \"Areas each function reaches at z<NBSP>≥<NBSP>3, and those both reach. Tissue-coloured areas reach neither.\"",
@@ -1083,11 +1102,11 @@
   "all": "All functions",
   "allDetail": "Each area in its strongest core assessment function",
   "coverage": [
-   "[0,1] → \"0 functions, each a Neurosynth meta-analysis of the activation literature on HCP-MMP areas; searching also finds 1 more Neurosynth term or clinical group. A reference map of where studies report activation, not a measure of this brain or of a person’s abilities.\"",
-   "[1,2] → \"1 function, a Neurosynth meta-analysis of the activation literature on HCP-MMP areas; searching also finds 2 more Neurosynth terms and clinical groups. A reference map of where studies report activation, not a measure of this brain or of a person’s abilities.\"",
-   "[2,183] → \"2 functions, each a Neurosynth meta-analysis of the activation literature on HCP-MMP areas; searching also finds 183 more Neurosynth terms and clinical groups. A reference map of where studies report activation, not a measure of this brain or of a person’s abilities.\"",
-   "[183,12345] → \"183 functions, each a Neurosynth meta-analysis of the activation literature on HCP-MMP areas; searching also finds 12345 more Neurosynth terms and clinical groups. A reference map of where studies report activation, not a measure of this brain or of a person’s abilities.\"",
-   "[12345,0] → \"12345 functions, each a Neurosynth meta-analysis of the activation literature on HCP-MMP areas. A reference map of where studies report activation, not a measure of this brain or of a person’s abilities.\""
+   "[0,1] → \"0 functions, each a Neurosynth meta-analysis of activation studies. Maps use HCP-MMP, Julich-Brain or Schaefer areas and FreeSurfer structures. Search also finds 1 more Neurosynth term or clinical group. A reference map of where studies report activation, not a measure of this brain or of a person’s abilities.\"",
+   "[1,2] → \"1 function, a Neurosynth meta-analysis of activation studies. Maps use HCP-MMP, Julich-Brain or Schaefer areas and FreeSurfer structures. Search also finds 2 more Neurosynth terms and clinical groups. A reference map of where studies report activation, not a measure of this brain or of a person’s abilities.\"",
+   "[2,183] → \"2 functions, each a Neurosynth meta-analysis of activation studies. Maps use HCP-MMP, Julich-Brain or Schaefer areas and FreeSurfer structures. Search also finds 183 more Neurosynth terms and clinical groups. A reference map of where studies report activation, not a measure of this brain or of a person’s abilities.\"",
+   "[183,12345] → \"183 functions, each a Neurosynth meta-analysis of activation studies. Maps use HCP-MMP, Julich-Brain or Schaefer areas and FreeSurfer structures. Search also finds 12345 more Neurosynth terms and clinical groups. A reference map of where studies report activation, not a measure of this brain or of a person’s abilities.\"",
+   "[12345,0] → \"12345 functions, each a Neurosynth meta-analysis of activation studies. Maps use HCP-MMP, Julich-Brain or Schaefer areas and FreeSurfer structures. A reference map of where studies report activation, not a measure of this brain or of a person’s abilities.\""
   ],
   "noResults": "Search a function, task or stimulus, such as “faces” or “reward”, or a clinical group such as “aphasia”.",
   "term": [
@@ -1114,16 +1133,19 @@
   ],
   "areasHeading": "Areas and structures, strongest first",
   "more": [
-   "[0] → \"0 more areas\"",
-   "[1] → \"1 more area\"",
-   "[2] → \"2 more areas\"",
-   "[183] → \"183 more areas\"",
-   "[12345] → \"12345 more areas\""
+   "[0] → \"0 more regions\"",
+   "[1] → \"1 more region\"",
+   "[2] → \"2 more regions\"",
+   "[183] → \"183 more regions\"",
+   "[12345] → \"12345 more regions\""
   ],
   "openArea": "Show area",
   "overviewHeading": "Functions",
   "lesionHeading": "Deficits that check this map",
-  "lesionNote": "Share of each cited parcel the map colours, measured on fsaverage. A check of the map against lesion studies, never tuned to pass.",
+  "lesionNote": [
+   "[\"Alpha\"] → \"These checks always use z<NBSP>≥<NBSP>Alpha. Cortical percentages are the share of each parcel’s vertices in qualifying areas on fsaverage. For FreeSurfer structures, 100% or 0% records whether the whole structure’s mean reaches the threshold. The map was never tuned to pass these checks.\"",
+   "[\"\"] → \"These checks always use z<NBSP>≥<NBSP>. Cortical percentages are the share of each parcel’s vertices in qualifying areas on fsaverage. For FreeSurfer structures, 100% or 0% records whether the whole structure’s mean reaches the threshold. The map was never tuned to pass these checks.\""
+  ],
   "loading": [
    "[\"Alpha\"] → \"Preparing the Alpha areas…\"",
    "[\"\"] → \"Preparing the  areas…\""
@@ -1136,12 +1158,12 @@
    "[\"Alpha\"] → \"Shown on the Alpha areas\"",
    "[\"\"] → \"Shown on the  areas\""
   ],
-  "lesionsOn": "Lesion checks are measured on HCP-MMP areas.",
-  "unmappedJulich": "Julich-Brain has not yet mapped about a quarter of the cortex. Those gap maps have no scores, so they stay grey even where a function is strong.",
+  "lesionsOn": "Cortical checks use HCP-MMP areas.",
+  "unmappedJulich": "Julich-Brain has not yet mapped about a quarter of the cortex. Those gap maps have no scores and receive no function colour, even where a function is strong.",
   "paintFrom": "Paint areas from z ≥",
   "paintFromNote": [
-   "[\"Alpha\"] → \"Changes what is painted and counted. The areas listed below, and every region’s list, keep the published z<NBSP>≥<NBSP>Alpha.\"",
-   "[\"\"] → \"Changes what is painted and counted. The areas listed below, and every region’s list, keep the published z<NBSP>≥<NBSP>.\""
+   "[\"Alpha\"] → \"Changes what is painted and counted. Region lists and lesion checks keep the published z<NBSP>≥<NBSP>Alpha.\"",
+   "[\"\"] → \"Changes what is painted and counted. Region lists and lesion checks keep the published z<NBSP>≥<NBSP>.\""
   ],
   "mapOverlap": [
    "[\"Alpha\",\"\",\"Alpha\",\"\"] → \"Alpha of the cortex where Alpha is above  lies in these areas, and it covers  of their cortex. By surface area on this brain; deep structures are not counted.\"",
@@ -1151,10 +1173,11 @@
    "[\"Alpha\",\"\"] → \"Alpha is above  nowhere on the cortex.\"",
    "[\"\",\"Alpha\"] → \" is above Alpha nowhere on the cortex.\""
   ],
+  "mapNoCortex": "No cortical area reaches the function threshold. The comparison with your map excludes deep structures.",
   "mapMeasuring": "Measuring the overlap with your map…",
   "termsHeading": "Neurosynth terms",
   "populationsHeading": "Neurosynth clinical groups",
-  "caveat": "Where studies of healthy groups report activation: not this brain, and not what damage would impair.",
+  "caveat": "These studies may include clinical groups. Their reported peaks do not measure activity in this brain or predict what damage would impair.",
   "consistencyNote": "Colour reflects the consistency of reported activation in studies using the map’s term. It does not mean a region serves only that function or that damage there necessarily causes a deficit.",
   "overviewNote": "The overview combines several term maps.",
   "compare": "Compare",
@@ -1164,7 +1187,11 @@
    "[\"\"] → \"Choose two functions or terms to compare\""
   ],
   "compareOpen": "Compare",
-  "compareFull": "Compare takes two. Uncheck one to swap it.",
+  "compareFull": "Ready to compare. Remove either selection to replace it.",
+  "compareRemove": [
+   "[\"Alpha\"] → \"Remove Alpha from comparison\"",
+   "[\"\"] → \"Remove  from comparison\""
+  ],
   "both": [
    "[\"Alpha\",\"\"] → \"Both reach Alpha at z<NBSP>≥<NBSP>\"",
    "[\"\",\"Alpha\"] → \"Both reach  at z<NBSP>≥<NBSP>Alpha\""
@@ -1338,12 +1365,14 @@
   "detailTipDismiss": "Dismiss the tip",
   "startOver": "Start over",
   "licenceTerms": "You may share and change Planum under the GNU AGPL 3.0 or later. It comes with no warranty.",
-  "shortcuts": "Keyboard shortcuts",
+  "shortcuts": "Keyboard shortcuts and gestures",
   "theme": "Theme",
   "systemTheme": "System",
   "systemThemeNote": "Follow the device’s light or dark setting",
   "lightTheme": "Light",
+  "greyTheme": "Grey",
   "darkTheme": "Dark",
+  "blackTheme": "Black",
   "singleKeys": "Single-key shortcuts",
   "singleKeysOn": "On",
   "singleKeysOff": "Off",
@@ -1377,6 +1406,7 @@
    "functions": "Functions",
    "deficits": "Linked deficits"
   },
+  "leadHint": "Go to the full section",
   "copyValue": {
    "copy": "Copy",
    "copied": "Copied",
@@ -1461,13 +1491,13 @@
    "cells": "Cells per (0.1<NNBSP>mm)³"
   },
   "patches": [
-   "[\"Alpha\",\"\"] → \"Cells: the mean over Alpha image patches of  cut from the same brain, every cell body counted, not neurons alone.\"",
-   "[\"\",\"Alpha\"] → \"Cells: the mean over  image patches of Alpha cut from the same brain, every cell body counted, not neurons alone.\""
+   "[\"Alpha\",\"\"] → \"Cell density is the mean over Alpha image patches of  from the same brain, ± one standard deviation. The count covers all cell bodies detected by the algorithm, including those of non-neuronal cells.\"",
+   "[\"\",\"Alpha\"] → \"Cell density is the mean over  image patches of Alpha from the same brain, ± one standard deviation. The count covers all cell bodies detected by the algorithm, including those of non-neuronal cells.\""
   ],
   "paint": "Paint layer IV across the cortex",
   "shown": "On the brain: layer IV’s share of the cortex’s thickness, from BigBrain.",
-  "note": "BigBrain’s layers: one brain, a man of 65 examined post mortem, whose six layers a neural network segmented, 83% of points in the right layer. They are shown at the matching place, by registration and by this parcel’s name; nothing here is measured in this brain.",
-  "basis": "A share is the layer’s mean thickness over the parcel divided by the six layers’ sum, so the tissue’s shrinkage does not change it.",
+  "note": "A neural network segmented six cortical layers in BigBrain, the post-mortem brain of a 65-year-old man. Before postprocessing, it correctly classified an average of 83% of points in held-out test regions. Registration and parcel names transfer these estimates to the brain shown here.",
+  "basis": "Each share is the layer’s area-weighted mean thickness divided by the sum for all six layers. Uniform shrinkage cancels out in this ratio.",
   "failed": "The layers could not be downloaded.",
   "retry": "Retry",
   "paper": "Paper (Wagstyl et al. 2020)",
@@ -1508,7 +1538,7 @@
    "[\"Alpha\"] → \"Centred at Alpha on this brain (surface RAS)\"",
    "[\"\"] → \"Centred at  on this brain (surface RAS)\""
   ],
-  "caveat": "A shape placed on this brain and measured against its 1<NNBSP>mm labels. Not a patient’s lesion; it predicts no deficit.",
+  "caveat": "This simulated lesion is measured on 1<NNBSP>mm label grids and a 0.8<NNBSP>mm grid for NextBrain. Not a patient’s lesion; it predicts no deficit.",
   "measuring": "Measuring…",
   "failed": "The lesion could not be measured.",
   "volumeCaption": "Volume inside, cm³",
@@ -1516,6 +1546,8 @@
    "cortex": "Cortex",
    "white": "White matter",
    "deep": "Deep grey",
+   "brainstem": "Brainstem",
+   "cerebellar": "Cerebellar cortex",
    "fluid": "CSF",
    "outside": "Outside"
   },
@@ -1603,15 +1635,15 @@
    "[\"Alpha\",0] → \"Alpha of 0 cited\""
   ],
   "oneSide": {
-   "left": "Bilateral finding; this lesion reaches the left side only.",
-   "right": "Bilateral finding; this lesion reaches the right side only."
+   "left": "Only the left hemisphere shows overlap with the regions cited for this bilateral finding.",
+   "right": "Only the right hemisphere shows overlap with the regions cited for this bilateral finding."
   },
   "openFinding": "Open the finding",
   "slightFindings": [
    "[\"Alpha\"] → \"Alpha findings with overlaps under 1%\"",
    "[\"\"] → \" findings with overlaps under 1%\""
   ],
-  "unmeasured": "Structures drawn only as meshes, such as the fornix or the mammillary nuclei, are not measured.",
+  "unmeasured": "Only findings linked to regions on a label grid can appear here. The findings on fornix injury and mammillary body atrophy have no mapped regions.",
   "keyFunctionsTitle": "Functions the lesion reaches",
   "keyFunctionsNote": "Each function’s whole territory, one colour per function in rank order; an area several functions share takes the first one’s colour.",
   "keyTitle": "Findings near the lesion",
@@ -1709,6 +1741,11 @@
   "downloadTable": "Download table as CSV",
   "tableDownloaded": "Region table CSV downloaded.",
   "searchLabel": "Search regions",
+  "searchExample": "e.g. right hippocampus",
+  "shownOfTotal": [
+   "[\"Alpha\",\"\"] → \"Alpha of \"",
+   "[\"\",\"Alpha\"] → \" of Alpha\""
+  ],
   "searchResults": "Search results",
   "browseAnatomy": "Browse anatomy",
   "cortex": "Cortex",
@@ -1799,7 +1836,7 @@
    "vertices": "Shares of assigned source vertices; unassigned vertices excluded. Shares below 5% hidden without rescaling.",
    "voxels": "Shares of assigned cortical voxels; unassigned voxels excluded. Shares below 5% hidden without rescaling."
   },
-  "territory": "The striatal voxels whose resting-state connectivity most resembles this cortical network (Choi et al. 2012).",
+  "territory": "Striatal voxels assigned to this cortical network in the registered map (Choi et al. 2012).",
   "striatal": "Striatal networks (Choi et al. 2012)",
   "striatalNote": "Share of this structure’s voxels in each network’s striatal territory. Shares below 5% hidden without rescaling.",
   "striatalUnassigned": [
@@ -1818,7 +1855,7 @@
    "[\"Alpha\",\"\"] → \"A structure under Alpha is given no shares: registration lands one structure in ten more than  off.\"",
    "[\"\",\"Alpha\"] → \"A structure under  is given no shares: registration lands one structure in ten more than Alpha off.\""
   ],
-  "striatalCaveat": "A group atlas registered onto this brain from FSL’s MNI152 template: borders sit a few millimetres off, and each voxel shows only the network its connectivity most resembles.",
+  "striatalCaveat": "A group atlas registered onto this brain from FSL’s MNI152 template: borders sit a few millimetres off. The atlas assigns networks by resting-state connectivity. Each unlabelled voxel takes the network of the nearest labelled voxel in the same structure.",
   "confidence": [
    "[\"Alpha\",\"\",\"Alpha\"] → \"Choi’s confidence: Alpha of its labelled voxels confident,  low, Alpha filled.\"",
    "[\"\",\"Alpha\",\"\"] → \"Choi’s confidence:  of its labelled voxels confident, Alpha low,  filled.\""
@@ -2226,6 +2263,10 @@
    "[\"Alpha\"] → \"Matched by name to the authors’ label Alpha.\"",
    "[\"\"] → \"Matched by name to the authors’ label .\""
   ],
+  "basisParent": [
+   "[\"Alpha\"] → \"This structure inherits the stimulation data for Alpha from its group in the teaching set.\"",
+   "[\"\"] → \"This structure inherits the stimulation data for  from its group in the teaching set.\""
+  ],
   "thalamus": "The authors grouped thalamic contacts by position, not by nucleus, so every thalamic structure shows all three sites.",
   "dataset": "Zenodo dataset",
   "ftractCounts": [
@@ -2242,8 +2283,8 @@
    "[\"\",\"Alpha\"] → \"Too few pairs or implantations for a rate:  areas. Never tested: Alpha areas.\""
   ],
   "ftractNote": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"Share of stimulation–recording pairs in which a single pulse evoked a response (z-scored signal above 5 within 50<NNBSP>ms), aggregated by F-TRACT over Alpha people with epilepsy; a rate needs  pairs from Alpha implantations. Not measured in this brain; each hemisphere shows its own values.\"",
-   "[\"\",\"Alpha\",\"\"] → \"Share of stimulation–recording pairs in which a single pulse evoked a response (z-scored signal above 5 within 50<NNBSP>ms), aggregated by F-TRACT over  people with epilepsy; a rate needs Alpha pairs from  implantations. Not measured in this brain; each hemisphere shows its own values.\""
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Share of stimulation–recording pairs in which a single pulse evoked a response (absolute z-score above 5 within 50<NNBSP>ms), aggregated by F-TRACT over Alpha people with epilepsy; a rate needs  pairs from Alpha implantations. Not measured in this brain; each hemisphere shows its own values.\"",
+   "[\"\",\"Alpha\",\"\"] → \"Share of stimulation–recording pairs in which a single pulse evoked a response (absolute z-score above 5 within 50<NNBSP>ms), aggregated by F-TRACT over  people with epilepsy; a rate needs Alpha pairs from  implantations. Not measured in this brain; each hemisphere shows its own values.\""
   ],
   "ftractBasis": [
    "[\"Alpha\"] → \"Matched by name to F-TRACT’s Julich-Brain 3.0 area Alpha. F-TRACT placed contacts with Julich-Brain’s volumetric map in MNI152 space, not on this surface.\"",
@@ -2263,8 +2304,8 @@
   "distanceAxis": "Distance between centroids, mm",
   "delayAxis": "Peak delay, ms",
   "delayNote": [
-   "[\"Alpha\"] → \"Peak delay: when a response’s first peak reached its maximum, the median over the pairs that responded, given where at least Alpha did. Distance: between the two areas’ centroids in this brain, not between the contacts. A response may pass through more than one synapse, so a delay is not a conduction time along one fibre. MAD: median absolute deviation.\"",
-   "[\"\"] → \"Peak delay: when a response’s first peak reached its maximum, the median over the pairs that responded, given where at least  did. Distance: between the two areas’ centroids in this brain, not between the contacts. A response may pass through more than one synapse, so a delay is not a conduction time along one fibre. MAD: median absolute deviation.\""
+   "[\"Alpha\"] → \"Peak delay: time from stimulation to the first peak of |z| above 5, the median over the pairs that responded, given where at least Alpha did. Distance: between the two areas’ centroids in this brain, not between the contacts. A response may pass through more than one synapse, so a delay is not a conduction time along one fibre. MAD: median absolute deviation.\"",
+   "[\"\"] → \"Peak delay: time from stimulation to the first peak of |z| above 5, the median over the pairs that responded, given where at least  did. Distance: between the two areas’ centroids in this brain, not between the contacts. A response may pass through more than one synapse, so a delay is not a conduction time along one fibre. MAD: median absolute deviation.\""
   ],
   "delayUnplotted": [
    "[\"Alpha\"] → \"Not plotted, with no distance in this brain: Alpha delays within this area or with an area it does not carry.\"",
@@ -2308,11 +2349,11 @@
    "[\"\",\"Alpha\"] → \"<NBSP>≤<NBSP>r<NBSP><<NBSP>Alpha\""
   ],
   "keyNote": [
-   "[\"Alpha\",\"scan\"] → \"Group-mean correlation with the outlined area; darker is stronger. Areas where the scan shows fall below r Alpha, as half of all pairs do.\"",
-   "[\"\",\"grey\"] → \"Group-mean correlation with the outlined area; darker is stronger. Grey areas fall below r , as half of all pairs do.\"",
-   "[\"Alpha\",\"tissue\"] → \"Group-mean correlation with the outlined area; darker is stronger. Tissue-coloured areas fall below r Alpha, as half of all pairs do.\"",
-   "[\"\",\"scan\"] → \"Group-mean correlation with the outlined area; darker is stronger. Areas where the scan shows fall below r , as half of all pairs do.\"",
-   "[\"Alpha\",\"grey\"] → \"Group-mean correlation with the outlined area; darker is stronger. Grey areas fall below r Alpha, as half of all pairs do.\""
+   "[\"Alpha\",\"scan\"] → \"Darker colours indicate stronger group-mean correlations with the area named in the title. Areas where the scan shows have no pair value or a rounded r below Alpha. About half of all pairs fall below this cutoff.\"",
+   "[\"\",\"grey\"] → \"Darker colours indicate stronger group-mean correlations with the area named in the title. Grey areas have no pair value or a rounded r below . About half of all pairs fall below this cutoff.\"",
+   "[\"Alpha\",\"tissue\"] → \"Darker colours indicate stronger group-mean correlations with the area named in the title. Tissue-coloured areas have no pair value or a rounded r below Alpha. About half of all pairs fall below this cutoff.\"",
+   "[\"\",\"scan\"] → \"Darker colours indicate stronger group-mean correlations with the area named in the title. Areas where the scan shows have no pair value or a rounded r below . About half of all pairs fall below this cutoff.\"",
+   "[\"Alpha\",\"grey\"] → \"Darker colours indicate stronger group-mean correlations with the area named in the title. Grey areas have no pair value or a rounded r below Alpha. About half of all pairs fall below this cutoff.\""
   ]
  },
  "disorders": {
@@ -2345,12 +2386,12 @@
    "[\"\"] → \"On the brain: .\""
   ],
   "cohort": [
-   "[\"Alpha\",\"\"] → \"Alpha patients,  controls\"",
-   "[\"\",\"Alpha\"] → \" patients, Alpha controls\""
+   "[\"Alpha\",\"\"] → \"Median counts per region were Alpha patients and  controls\"",
+   "[\"\",\"Alpha\"] → \"Median counts per region were  patients and Alpha controls\""
   ],
   "note": [
-   "[\"Alpha\"] → \"Group differences from the ENIGMA consortium’s working groups, thousands of people scanned at many sites, adjusted for head size; only differences that survive each table’s Alpha false discovery rate are listed. Most are small: patients and controls overlap almost entirely, so none says anything about one person.\"",
-   "[\"\"] → \"Group differences from the ENIGMA consortium’s working groups, thousands of people scanned at many sites, adjusted for head size; only differences that survive each table’s  false discovery rate are listed. Most are small: patients and controls overlap almost entirely, so none says anything about one person.\""
+   "[\"Alpha\"] → \"ENIGMA working groups compared patients and controls across sites. Adjustments vary by study and measure. Only differences that survive each table’s Alpha false discovery rate are listed. Most are small: patients and controls overlap almost entirely, so none says anything about one person.\"",
+   "[\"\"] → \"ENIGMA working groups compared patients and controls across sites. Adjustments vary by study and measure. Only differences that survive each table’s  false discovery rate are listed. Most are small: patients and controls overlap almost entirely, so none says anything about one person.\""
   ],
   "basis": {
    "thickness": "Reported per Desikan-Killiany region, the atlas a painted disorder is shown on; not measured in this brain.",
@@ -2493,7 +2534,7 @@
  "territories": {
   "heading": "Typical arterial supply",
   "basis": {
-   "vertices": "Share of this region’s pial vertices in each territory.",
+   "vertices": "Share of this region’s vertices in each territory, sampled halfway between the pial and white matter surfaces.",
    "voxels": "Share of this region’s voxels in each territory."
   },
   "unassigned": [
@@ -2501,8 +2542,8 @@
    "[\"\"] → \" lies in no territory the atlas draws.\""
   ],
   "within": [
-   "[\"Alpha\"] → \"Every labelled voxel within Alpha of this structure lies in this territory.\"",
-   "[\"\"] → \"Every labelled voxel within  of this structure lies in this territory.\""
+   "[\"Alpha\"] → \"Only this territory accounts for at least 1% of the labelled voxels within Alpha of this structure.\"",
+   "[\"\"] → \"Only this territory accounts for at least 1% of the labelled voxels within  of this structure.\""
   ],
   "border": [
    "[\"Alpha\"] → \"A territory border passes within Alpha of this structure; the territory holding most of that neighbourhood comes first.\"",
@@ -2516,7 +2557,7 @@
  },
  "cerebellarFunctions": {
   "heading": "Functional regions (group atlas)",
-  "basis": "Share of this lobule’s voxels in each functional region.",
+  "basis": "Share of the selected structure’s voxels in each functional region.",
   "unassigned": [
    "[\"Alpha\"] → \"Alpha lies in no region the atlas draws on this brain.\"",
    "[\"\"] → \" lies in no region the atlas draws on this brain.\""
@@ -2524,7 +2565,7 @@
   "caveat": "A group atlas from seven task-based fMRI datasets (Nettekoven et al. 2024), registered onto this brain from the SUIT template: not this brain’s measured function. Registration places borders a few millimetres off, and individual functional borders differ from the group’s."
  },
  "shortcuts": {
-  "title": "Keyboard shortcuts",
+  "title": "Keyboard shortcuts and gestures",
   "close": "Close",
   "rangeTo": "to",
   "groups": [
@@ -2652,20 +2693,20 @@
      "Turn the model"
     ],
     [
-     "Right-drag, or drag with Shift",
-     "Move the model across the view; on a touch screen, drag with two fingers"
+     "Drag with two fingers, right-drag or Shift-drag",
+     "Move the model across the view"
     ],
     [
-     "Scroll or pinch",
-     "Zoom in toward the spot you point at, or back out"
+     "Pinch or scroll",
+     "Zoom in or out where you point"
     ],
     [
-     "Click or tap",
+     "Tap or click",
      "Select a region"
     ],
     [
-     "Double-click or double-tap",
-     "Centre the view on that spot; the model then turns about it"
+     "Double-tap or double-click",
+     "Centre the view on that point. The model then turns around it."
     ]
    ]
   ],
@@ -2698,6 +2739,7 @@
   "navigationHintTractsTouch": "Drag to rotate, pinch to zoom",
   "keyboardHint": "3D view: arrow keys rotate, + − zoom",
   "viewAria": "Anatomical view",
+  "showKey": "Show colour key",
   "namedView": [
    "[\"Alpha\"] → \"Alpha view\"",
    "[\"\"] → \" view\""
@@ -2846,6 +2888,7 @@
    "[\"\"] → \"See the rest ( stops)\""
   ],
   "yourTurn": "Try it",
+  "useArrows": "Use arrow keys",
   "didIt": "Done",
   "template": {
    "welcome": "This brain is an average of MRI scans from 152 young adults. Explore its regions to learn their anatomy. Not clinical anatomy.",
@@ -2867,12 +2910,12 @@
    {
     "id": "turn",
     "title": "Turn the brain",
-    "body": "Drag to turn it. Scroll or pinch to zoom. Drag with Shift, or with two fingers on a touch screen, to move it; double-click or double-tap a spot to centre the view on it."
+    "body": "Drag to rotate. On a keyboard, choose “Use arrow keys”. Scroll or pinch to zoom. Drag with Shift or two fingers to pan. Double-click or double-tap to centre a spot."
    },
    {
     "id": "openRegion",
     "title": "Open a region",
-    "body": "Click or tap any region of the brain."
+    "body": "Choose a region on the brain, in the Anatomy list or in the search results."
    },
    {
     "id": "regionDetail",
@@ -3150,12 +3193,12 @@
   "functions": {
    "scope": "Where imaging studies of a function report activation.",
    "shows": "Each of 70 functions is one Neurosynth term: where studies of it consistently report activation, averaged over each HCP-MMP area and 19 FreeSurfer structures, and over each Julich-Brain and Schaefer area for those regions’ lists. An area belongs to a function when its mean z reaches 3. A search offers 277 further terms.",
-   "source": "Neurosynth version 7, the activation literature of healthy groups. Studies are chosen automatically: a study counts when its abstract uses the term often enough (TF-IDF), whatever task it ran. Each map is fitted on the MNI152 template, averaged per area and painted on this brain’s areas.",
+   "source": "Neurosynth version 7. Studies are selected by the terms in their abstracts (TF-IDF), without filtering by task or participant health. Each map is fitted on the MNI152 template, averaged per area and painted on this brain’s areas.",
    "caution": "Activation is neither this brain nor what damage there would impair: lesion evidence is in the Deficits tab. Consistency z grows with the number of studies, so large literatures reach more areas. Signal-dropout cortex (orbitofrontal, anterior temporal) reaches few functions."
   },
   "deficits": {
    "scope": "Lesion evidence: where damage is linked to a deficit.",
-   "shows": "177 acquired adult deficits, each mapped onto the atlas regions that published patient studies associate with it. A profile holds one to six findings, each painted in its own colour. Each finding cites supporting and qualifying studies and states its limitation and how the study’s anatomy became atlas parcels.",
+   "shows": "177 acquired adult deficits, each mapped onto the atlas regions that published patient studies associate with it. Each profile lists one to six findings. Only findings linked to atlas regions can colour the brain. Each finding cites supporting studies, explains its limitations and describes the mapping decision. Some also cite studies that qualify the result.",
    "source": "A curated selection of 1<NNBSP>286 PubMed-indexed studies: lesion-mapping studies, case series, case reports and meta-analyses. 217 of them were extracted from the abstract only. The parcels are atlas labels on one reference brain, not lesion volumes.",
    "caution": "The literature is selected, not systematically reviewed, and the catalogue is not diagnostic or prognostic. Group associations drawn on one reference brain do not predict an individual patient’s deficit. A whole parcel can be drawn where a study implicated part of it; white matter is left uncoloured."
   },
@@ -3179,7 +3222,7 @@
   "lesion": {
    "shows": "A sphere of 3 to 30<NNBSP>mm radius placed on the brain or a cut face. The report gives the tissue and regions inside it, ranks the functions and deficit findings whose regions it overlaps, and counts the reconstructed streamlines that pass through it.",
    "source": "Measured in the browser against this subject’s published 1<NNBSP>mm label volumes, the Functions territories, the Deficits findings’ cited regions and this brain’s tracts.",
-   "caution": "It measures overlap on one brain; it predicts no deficit. A sphere ignores the vascular, white-matter and network shape of real lesions. Function territories are activation maps in healthy people, not lesion–deficit maps."
+   "caution": "It measures overlap on one brain; it predicts no deficit. A sphere ignores the vascular, white-matter and network shape of real lesions. Function territories summarize reported peaks from studies that may include clinical groups. They do not map the effects of lesions."
   },
   "coordinate": {
    "shows": "A coordinate reported in a named MNI template, placed on this brain and marked with a 5<NNBSP>mm sphere. The report gives each region’s share of the sphere, never a single cortical parcel.",
@@ -3229,7 +3272,7 @@
    "[\"Alpha\"] → \"throws items.slice(...).join is not a function\"",
    "[\"\"] → \"Each network correlates more within itself than with any other: its block on the diagonal is the brightest of its row.\""
   ],
-  "limbic": "Limbic parcels lie where fMRI loses signal, in orbitofrontal cortex and the temporal pole, and correlate weakly with everything, themselves included.",
+  "limbic": "Limbic parcels lie where fMRI loses signal, in orbitofrontal cortex and the temporal pole. The mean correlation between distinct limbic parcels is the lowest within-network mean of the seven.",
   "independent": "The networks were drawn from other people’s scans than these correlations, so the blocks are not the networks finding themselves.",
   "positive": [
    "[\"Alpha\"] → \"Without global signal regression nearly every pair is positive (Alpha here). A correlation is not a connection.\"",
@@ -3286,11 +3329,11 @@
  },
  "languageNetworkPanel": {
   "intro": [
-   "[0] → \"The share of 0 people whose language areas include each point of the cortex. Each person read or heard sentences, and the tenth of the cortex that responded most against a control without meaning stood for their language areas.\"",
-   "[1] → \"The share of 1 people whose language areas include each point of the cortex. Each person read or heard sentences, and the tenth of the cortex that responded most against a control without meaning stood for their language areas.\"",
-   "[2] → \"The share of 2 people whose language areas include each point of the cortex. Each person read or heard sentences, and the tenth of the cortex that responded most against a control without meaning stood for their language areas.\"",
-   "[183] → \"The share of 183 people whose language areas include each point of the cortex. Each person read or heard sentences, and the tenth of the cortex that responded most against a control without meaning stood for their language areas.\"",
-   "[12345] → \"The share of 12,345 people whose language areas include each point of the cortex. Each person read or heard sentences, and the tenth of the cortex that responded most against a control without meaning stood for their language areas.\""
+   "[0] → \"The share of 0 people whose language areas include each point of the cortex. Each person read or heard sentences. The atlas defines their language areas as the 10% of surface vertices with the highest t-values for sentences versus a control, pooling both hemispheres.\"",
+   "[1] → \"The share of 1 people whose language areas include each point of the cortex. Each person read or heard sentences. The atlas defines their language areas as the 10% of surface vertices with the highest t-values for sentences versus a control, pooling both hemispheres.\"",
+   "[2] → \"The share of 2 people whose language areas include each point of the cortex. Each person read or heard sentences. The atlas defines their language areas as the 10% of surface vertices with the highest t-values for sentences versus a control, pooling both hemispheres.\"",
+   "[183] → \"The share of 183 people whose language areas include each point of the cortex. Each person read or heard sentences. The atlas defines their language areas as the 10% of surface vertices with the highest t-values for sentences versus a control, pooling both hemispheres.\"",
+   "[12345] → \"The share of 12,345 people whose language areas include each point of the cortex. Each person read or heard sentences. The atlas defines their language areas as the 10% of surface vertices with the highest t-values for sentences versus a control, pooling both hemispheres.\""
   ],
   "key": "Share of people",
   "range": [
@@ -3446,7 +3489,7 @@
  "julichProbabilities": {
   "heading": "At the coordinate itself",
   "section": "Julich-Brain probabilities",
-  "note": "The share of the post-mortem brains Julich-Brain mapped in which each area covered this MNI point, read at its nearest 1 mm voxel. They belong to the coordinate, not to this brain.",
+  "note": "Julich-Brain estimates the probability of finding each area at the 1 mm voxel nearest this MNI point. These estimates describe the coordinate in the atlas and come from post-mortem maps.",
   "differs": "The sphere’s Julich-Brain shares count the atlas’s surface map on this brain, made from the same brains another way: their largest area can differ from the most probable one here.",
   "none": [
    "[\"Alpha\"] → \"No area is at least Alpha probable here.\"",

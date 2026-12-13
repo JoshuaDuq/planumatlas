@@ -174,6 +174,32 @@ const VISUAL_TONES = {
   border: 1,
 };
 
+// White matter pathways in config/learning-anatomy.yaml and the NextBrain lookup table.
+// Match whole names so the bed nucleus of the stria terminalis stays grey.
+const WHITE_PATHWAYS = new Set([
+  'fornix',
+  'fimbria',
+  'alveus',
+  'anterior commissure',
+  'optic tract',
+  'optic chiasm',
+  'stria terminalis',
+  'mammillothalamic tract',
+  'superior cerebellar peduncle',
+  'superior cerebellar peduncle (brachium conjunctivum)',
+  'inferior cerebellar peduncle',
+  'lateral olfactory stria',
+  'stria medullaris of thalamus',
+  'supraoptic dicussation',
+  'medial corticohypothalamic tract',
+  'inferior thalamic peduncle',
+  'mammillary peduncle',
+  'lenticular fasciculus',
+  'thalamic fasciculus',
+  'fasciculus retroflexus (habenuno-interpeduncular tract)',
+  'habenular commissure',
+]);
+
 /** Display colours describe tissue classes, never a measured tissue albedo. */
 export function tissueColor(
   region: { tissue?: string; kind?: string; source_name?: string },
@@ -186,7 +212,12 @@ export function tissueColor(
   // A region without a name matches no pattern, so it is gray matter.
   const name = region.source_name ?? '';
   if (/(?:^|[-_\s])(?:ventricles?|vent|CSF)(?:$|[-_\s])/i.test(name)) return palette.fluid;
-  if (/white|^CC_|callosum/i.test(name)) return palette.white;
+  if (name === 'WM-hypointensities' || /white|^CC_|callosum/i.test(name)) return palette.white;
+  const pathway = name
+    .replace(/^(Left|Right)-/, '')
+    .replaceAll('_', ' ')
+    .toLowerCase();
+  if (WHITE_PATHWAYS.has(pathway)) return palette.white;
   return palette.gray;
 }
 

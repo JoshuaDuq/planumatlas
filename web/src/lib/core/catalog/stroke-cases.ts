@@ -118,12 +118,14 @@ export function reaching(data: StrokeCases, region: string, maxGap: number): Str
  */
 export function discordantPairs(data: StrokeCases, cases: readonly StrokeCase[]) {
   const { volume_ratio_max, aq_difference_min } = data.pairs;
+  // Allow for subtraction roundoff on the 0–100 scale (40.8 − 15.8 falls just below 25).
+  const minimumGap = aq_difference_min - 100 * Number.EPSILON;
   const pairs: [StrokeCase, StrokeCase][] = [];
   for (let i = 0; i < cases.length; i++) {
     for (let j = i + 1; j < cases.length; j++) {
       const [p, q] = [cases[i]!, cases[j]!];
       const ratio = Math.max(p.volume_cm3, q.volume_cm3) / Math.min(p.volume_cm3, q.volume_cm3);
-      if (ratio <= volume_ratio_max && Math.abs(p.aq - q.aq) >= aq_difference_min) {
+      if (ratio <= volume_ratio_max && Math.abs(p.aq - q.aq) >= minimumGap) {
         pairs.push(p.aq <= q.aq ? [p, q] : [q, p]);
       }
     }

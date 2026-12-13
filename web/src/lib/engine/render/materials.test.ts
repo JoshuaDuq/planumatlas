@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { Color, SRGBColorSpace, ShaderLib } from 'three';
 import type { WebGLProgramParametersWithUniforms } from 'three';
 import { afterEach, test, vi } from 'vitest';
+import { anatomies, readModel } from '../../core/catalog/test-support.ts';
 import type { Region } from '../../types/index.ts';
 import { createAnatomicalMaterial, stageLegible, tissueColor } from './materials.ts';
 import type { AnatomicalUserData } from './materials.ts';
@@ -36,6 +37,52 @@ test('SHADER-01 a region is drawn in its tissue class: the declared tissue, then
   }
   assert.equal(colour({}), '#a68d80');
   assert.equal(colour({ tissue: 'fluid', source_name: 'Central canal' }), '#67777c');
+});
+
+test('FreeSurfer white matter hypointensities keep the white matter tint on cuts', () => {
+  // Aseg 77, for example at CDMD surface RAS (−17, −67, 6). Label 80 explicitly excludes WM.
+  const colour = (source_name: string) => tissueColor({ kind: 'tissue', source_name }, palette);
+  assert.equal(colour('WM-hypointensities'), palette.white);
+  assert.notEqual(colour('non-WM-hypointensities'), palette.white);
+});
+
+test('white matter pathways keep their tissue colour on teaching and NextBrain surfaces and cuts', () => {
+  const { regions } = readModel<{ regions: Region[] }>(`${anatomies.default}/manifest.json`);
+  const byId = new Map(regions.map((r) => [r.id, r]));
+  const pathways = regions.filter(
+    (r) => r.atlas === 'learning' && r.system_names?.en === 'White matter pathways',
+  );
+  assert.ok(pathways.length > 0);
+  for (const pathway of pathways) {
+    assert.equal(tissueColor(pathway, palette), palette.white, pathway.id);
+    for (const id of pathway.constituent_regions!) {
+      const part = byId.get(id)!;
+      assert.equal(tissueColor(part, palette), palette.white, id);
+      if (part.source_published_name) {
+        const cut = { source_name: part.source_published_name };
+        assert.equal(tissueColor(cut, palette), palette.white, id);
+      }
+    }
+  }
+  const nucleus = { source_name: 'Left-bed_nucleus_of_stria_terminalis' };
+  assert.equal(tissueColor(nucleus, palette), palette.gray);
+});
+
+test('NextBrain fibre pathways outside the teaching set stay white on surfaces and cuts', () => {
+  const { regions } = readModel<{ regions: Region[] }>('mni152/manifest.json');
+  const pathways = [113, 201, 209, 234, 246, 298, 309, 322, 354, 412, 493];
+  const parts = regions.filter(
+    (r) => r.atlas === 'nextbrain' && pathways.includes(Number(r.source_label_id) % 10000),
+  );
+  assert.equal(parts.length, 2 * pathways.length);
+  for (const part of parts) {
+    assert.equal(tissueColor(part, palette), palette.white, part.id);
+    const cut = { source_name: part.source_published_name };
+    assert.equal(tissueColor(cut, palette), palette.white, part.id);
+  }
+  for (const source_name of ['supraoptic_nucleus', 'medial_habenular_nucleus', 'uncal_subiculum']) {
+    assert.equal(tissueColor({ source_name }, palette), palette.gray);
+  }
 });
 
 test('SHADER-02 a surface keeps its published colour and takes the manifest lighting, without a coat on a phone', () => {

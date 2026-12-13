@@ -8,7 +8,8 @@
   import type { Engine } from '../../lib/engine/api.ts';
   import type { Size } from '../../lib/types/index.ts';
   import { areaNameBoxes, areaNameKey } from './area-names.ts';
-  import { labelBounds, watchChrome } from './stage-labels.ts';
+  import { labelBounds, watchLabels } from './stage-labels.ts';
+  import type { watchChrome } from './stage-labels.ts';
   import './stage-vars.css';
 
   interface Props {
@@ -32,7 +33,6 @@
   const spans = new Map<string, HTMLElement>();
   let group: HTMLElement | undefined = $state();
   let sizes = new Map<string, Size>();
-  let chrome: ReturnType<typeof watchChrome> | null = null;
 
   function measure() {
     sizes = new Map(
@@ -43,8 +43,7 @@
     );
   }
 
-  function place() {
-    if (!chrome) return;
+  function place(chrome: ReturnType<typeof watchChrome>) {
     const boxes = areaNameBoxes(
       engine.visualField.areaNames(),
       sizes,
@@ -61,26 +60,9 @@
 
   $effect(() => {
     if (!shown || !group) return;
-    measure();
-    chrome = watchChrome(group.parentElement!, place);
-    place();
-    // A late webfont or larger text changes a name's size.
-    const observer = new ResizeObserver(() => {
-      measure();
-      place();
+    return watchLabels(engine, group, measure, place, (observer) => {
+      for (const span of spans.values()) observer.observe(span);
     });
-    for (const span of spans.values()) observer.observe(span);
-    const stops = [
-      engine.on('camera', place),
-      engine.on('viewport', chrome.stale),
-      engine.on('cameraSettled', chrome.stale),
-    ];
-    return () => {
-      observer.disconnect();
-      chrome!.dispose();
-      chrome = null;
-      stops.forEach((stop) => stop());
-    };
   });
 </script>
 

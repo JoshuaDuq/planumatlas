@@ -118,7 +118,7 @@
 {/snippet}
 
 {#if shares.length || assigned || striatal.length || near.length}
-  <div class="evidence-section">
+  <div class="evidence-section" data-lead="network">
     <Disclosure variant="section" summary={copy.heading} bind:open>
       {#if shares.length}
         <p class="network-map">{copy.yeo}</p>

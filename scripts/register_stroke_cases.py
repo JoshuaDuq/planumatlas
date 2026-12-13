@@ -10,14 +10,10 @@ the CPU here; its output is recorded by checksum rather than expected to reprodu
 bit for bit.
 """
 
-import argparse
 import csv
 import json
-import os
-import subprocess
 import sys
 import tempfile
-import urllib.request
 from pathlib import Path
 
 import nibabel as nib
@@ -28,6 +24,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.layers import coordinate_spaces, stroke_cases
 from brain_model.sources import ROOT, read_config, sha256, write_json
+from scripts.atlas_registration import (
+    check_freesurfer_build,
+    displaced_points,
+    freesurfer,
+    read_displacement,
+    registration_arguments,
+)
+from scripts.download import download_file
 
 CACHE = ROOT / "data/cache/stroke-cases"
 
@@ -37,19 +41,10 @@ def fetch(url, digest, name):
     if not path.exists():
         CACHE.mkdir(parents=True, exist_ok=True)
         print(f"downloading {url}", flush=True)
-        partial = path.with_name(path.name + ".part")
-        urllib.request.urlretrieve(url, partial)
-        partial.rename(path)
+        download_file(url, path)
     if sha256(path) != digest:
         raise SystemExit(f"{name} checksum mismatch")
     return path, {"url": url, "sha256": digest}
-
-
-def freesurfer(home, command, *arguments):
-    env = {**os.environ, "FREESURFER_HOME": str(home)}
-    script = f'source "$FREESURFER_HOME/SetUpFreeSurfer.sh" > /dev/null && exec {command} "$@"'
-    print(command, " ".join(map(str, arguments)), flush=True)
-    subprocess.run(["bash", "-c", script, command, *map(str, arguments)], env=env, check=True)
 
 
 def read_lesions(definition, mean):
@@ -68,21 +63,11 @@ def read_lesions(definition, mean):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--anatomy", help="register onto this declared anatomy instead of the selected one")
-    parser.add_argument("--freesurfer", type=Path,
-                        default=Path(os.environ.get("FREESURFER_HOME", "/Applications/freesurfer/8.2.0")))
-    parser.add_argument("--threads", type=int, default=min(8, os.cpu_count() or 1))
-    parser.add_argument("--record", action="store_true", help="add the results to data/sources.json")
-    args = parser.parse_args()
+    args = registration_arguments(__doc__)
     config = read_config(args.anatomy)
     if not stroke_cases.is_declared(config):
         raise SystemExit(f"{config['anatomy']['id']} does not declare the stroke_cases layer")
-    stamp = (args.freesurfer / "build-stamp.txt").read_text().strip()
-    # An anatomy reconstructed elsewhere is registered with the build it declares.
-    expected = config["anatomy"]["reconstruction"].get("freesurfer_build", config["freesurfer_build"])
-    if stamp != expected:
-        raise SystemExit(f"Expected FreeSurfer {expected}, found {stamp}.")
+    stamp = check_freesurfer_build(args.freesurfer, config)
     definition = stroke_cases.read_definition()
 
     participants = definition["participants"]
@@ -178,16 +163,10 @@ def main():
 
 def coordinate_spaces_field(path):
     """A SynthMorph displacement field as a point map: a world point on its grid → that point plus its displacement."""
-    from scipy import ndimage
-
-    image = nib.load(path)
-    data = np.asarray(image.dataobj, dtype=np.float64).reshape(*image.shape[:3], 3)
-    inverse = np.linalg.inv(image.affine)
+    data, inverse = read_displacement(path)
 
     def move(points):
-        voxels = nib.affines.apply_affine(inverse, points).T
-        moved = [ndimage.map_coordinates(data[..., k], voxels, order=1, mode="nearest") for k in range(3)]
-        return points + np.stack(moved, axis=1)
+        return displaced_points(points, data, inverse)
 
     return move
 

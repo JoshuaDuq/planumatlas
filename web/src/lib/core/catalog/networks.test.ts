@@ -133,6 +133,15 @@ test('a CAB-NP network without a colour is rejected', () => {
   assert.throws(() => validateCabNp(partition, regions), /Invalid CAB-NP assignment/);
 });
 
+test('a network-grouped area identifies the seven-network source of its summary share', () => {
+  const { regions } = readModel<{ regions: Region[] }>('cdmd/manifest.json');
+  const left = (id: string) => regions.find((region) => region.id === id)!;
+  // CAB-NP puts area 44 in Language. Its Default mode share is from Yeo 7 (220/425 vertices).
+  assert.equal(networkHeadline(left('hcp-mmp:left:74'), null, 'en'), 'Yeo 7 · Default mode 52%');
+  // The displayed Schaefer name follows Yeo 17, which puts this Visual parcel in Dorsal attention A.
+  assert.equal(networkHeadline(left('schaefer:left:1'), null, 'en'), 'Yeo 7 · Visual 100%');
+});
+
 test('the headline is the largest cortical or striatal share, else the CAB-NP network, else none', () => {
   const cortex = asRegion({
     id: 'destrieux:left:29',

@@ -14,12 +14,13 @@
   import { registerCurrentItem } from '../../lib/core/workspace.ts';
   import type { Explorer } from '../../lib/types/index.ts';
   import { createDebouncedAnnouncer } from '../../lib/ui/announcer.svelte.ts';
-  import EmptyState from '../../lib/ui/EmptyState.svelte';
   import { listNav } from '../../lib/ui/list-nav.ts';
+  import QueryMatch from '../../lib/ui/QueryMatch.svelte';
   import { maintainSearchScroll } from '../../lib/ui/search-scroll.svelte.ts';
-  import SearchBridge from '../../lib/ui/SearchBridge.svelte';
+  import SearchAlternatives from '../../lib/ui/SearchAlternatives.svelte';
   import SearchField from '../../lib/ui/SearchField.svelte';
   import type { CircuitExplorer } from './circuits-explorer.svelte.ts';
+  import { circuitMaps } from './circuit-maps.ts';
   import { landmarkTotal } from './circuits-view.ts';
   import AboutData from '../info/AboutData.svelte';
 
@@ -34,24 +35,21 @@
     elsewhere: (query: string) => Elsewhere[];
     onElsewhere: (mode: Explorer, query: string) => void | Promise<void>;
   } = $props();
-  const map = $derived(model.map);
-  const bodyMap = $derived(model.bodyMap);
-  const languageNetwork = $derived(model.languageNetwork);
-  const mapsOffered = $derived(
-    Number(map.available) + Number(bodyMap.available) + Number(languageNetwork.available),
-  );
-
   const uid = $props.id();
   const lang = $derived(model.lang);
   const copy = $derived(t(lang, 'circuits'));
   const navigator = $derived(t(lang, 'navigator'));
   const maps = $derived(t(lang, 'visualField'));
-  const body = $derived(t(lang, 'bodyMap'));
-  const language = $derived(t(lang, 'languageNetwork'));
   let query = $state('');
   const words = $derived(query.trim());
   export const searchQuery = () => words;
-  const circuits = $derived(words ? circuitsMatching(model.circuits, words, lang) : model.circuits);
+  const mapRows = $derived(circuitMaps(model, words));
+  const mapsOffered = $derived(mapRows.length);
+  const circuits = $derived(
+    words
+      ? circuitsMatching(model.circuits, words, lang)
+      : model.circuits.map((circuit) => ({ circuit, match: null })),
+  );
   const count = $derived(circuits.length);
   const others = $derived(elsewhere(words));
   let input = $state<HTMLInputElement | null>(null);
@@ -84,11 +82,13 @@
       return;
     }
     const shown = count;
+    const shownMaps = mapsOffered;
     announcer.say(
       untrack(() =>
-        [copy.searchCount(shown), ...others.map((other) => bridgeText(lang, other, words))].join(
-          '. ',
-        ),
+        [
+          copy.searchCount(shown, shownMaps),
+          ...others.map((other) => bridgeText(lang, other, words)),
+        ].join('. '),
       ),
     );
   });
@@ -123,68 +123,30 @@
 
 <div class="browser scroll-fade" hidden={!model.exploring} bind:this={scroller}>
   <div id="{uid}-list" role="group" aria-label={copy.heading} bind:this={listElement}>
-    <!-- The maps come first: below 45 circuits a reader would not find them. -->
-    {#if !words && mapsOffered}
+    <!-- Keep maps above the guided routes, including during search. -->
+    {#if mapsOffered}
       <div class="group" role="group" aria-labelledby="{uid}-maps">
         <h3 id="{uid}-maps" class="group-heading">{maps.maps}</h3>
         <ul class="rows" role="list">
-          {#if map.available}
+          {#each mapRows as { id, control, open, label } (id)}
             <li>
               <button
                 type="button"
                 class="circuit-choice"
-                data-map="visual-field"
-                aria-current={map.open ? 'true' : undefined}
+                data-map={id}
+                aria-current={control.open ? 'true' : undefined}
                 aria-disabled={model.busy ? 'true' : undefined}
-                data-selected={String(map.open)}
-                onclick={() => void model.openMap()}
+                data-selected={String(control.open)}
+                onclick={() => void open()}
               >
                 <span class="text">
-                  <span class="row-name">{maps.name}</span>
-                  <span class="route">{maps.summary}</span>
+                  <span class="row-name"><QueryMatch text={label.name} query={words} /></span>
+                  <span class="route"><QueryMatch text={label.summary} query={words} /></span>
                 </span>
                 <span class="chevron" aria-hidden="true"></span>
               </button>
             </li>
-          {/if}
-          {#if bodyMap.available}
-            <li>
-              <button
-                type="button"
-                class="circuit-choice"
-                data-map="body-map"
-                aria-current={bodyMap.open ? 'true' : undefined}
-                aria-disabled={model.busy ? 'true' : undefined}
-                data-selected={String(bodyMap.open)}
-                onclick={() => void model.openBodyMap()}
-              >
-                <span class="text">
-                  <span class="row-name">{body.name}</span>
-                  <span class="route">{body.summary}</span>
-                </span>
-                <span class="chevron" aria-hidden="true"></span>
-              </button>
-            </li>
-          {/if}
-          {#if languageNetwork.available}
-            <li>
-              <button
-                type="button"
-                class="circuit-choice"
-                data-map="language-network"
-                aria-current={languageNetwork.open ? 'true' : undefined}
-                aria-disabled={model.busy ? 'true' : undefined}
-                data-selected={String(languageNetwork.open)}
-                onclick={() => void model.openLanguageNetwork()}
-              >
-                <span class="text">
-                  <span class="row-name">{language.name}</span>
-                  <span class="route">{language.summary}</span>
-                </span>
-                <span class="chevron" aria-hidden="true"></span>
-              </button>
-            </li>
-          {/if}
+          {/each}
         </ul>
       </div>
     {/if}
@@ -195,7 +157,7 @@
           <span class="column-head" aria-hidden="true">{copy.landmarks}</span>
         </h3>
         <ul class="rows" role="list">
-          {#each circuits as circuit (circuit.id)}
+          {#each circuits as { circuit, match } (circuit.id)}
             {@const current = circuit.id === model.lesson.circuit}
             <li>
               <button
@@ -208,8 +170,28 @@
                 onclick={() => model.openCircuit(circuit.id)}
               >
                 <span class="text guided-text">
-                  <span class="row-name">{circuit.name[lang]}</span>
-                  <span class="route">{circuit.route[lang]}</span>
+                  <span class="row-name">
+                    {#if match === 'name'}
+                      <QueryMatch text={circuit.name[lang]} query={words} />
+                    {:else}
+                      {circuit.name[lang]}
+                    {/if}
+                  </span>
+                  {#if typeof match === 'number'}
+                    <span class="landmark-match">
+                      {`${copy.landmark} ${match + 1} · `}<QueryMatch
+                        text={circuit.steps[match]!.name[lang]}
+                        query={words}
+                      />
+                    </span>
+                  {/if}
+                  <span class="route" class:matched={match === 'route'}>
+                    {#if match === 'route'}
+                      <QueryMatch text={circuit.route[lang]} query={words} />
+                    {:else}
+                      {circuit.route[lang]}
+                    {/if}
+                  </span>
                 </span>
                 <span class="group-count" aria-hidden="true">{circuit.steps.length}</span>
                 <span class="visually-hidden">, {copy.landmarkCount(circuit.steps.length)}</span>
@@ -219,15 +201,14 @@
           {/each}
         </ul>
       </div>
-    {:else if words}
-      <EmptyState title={navigator.noMatch(words)} message={copy.noResults} />
     {/if}
-    {#each others as other (other.mode)}
-      <SearchBridge
-        text={bridgeText(lang, other, words)}
-        onclick={() => onElsewhere(other.mode, words)}
-      />
-    {/each}
+    <SearchAlternatives
+      {lang}
+      query={words}
+      {others}
+      {onElsewhere}
+      noResults={words && !circuits.length && !mapsOffered ? copy.noResults : undefined}
+    />
   </div>
   {#if !words}
     <p class="scope-note">
@@ -325,15 +306,17 @@
       text-wrap: pretty;
       font-weight: 500;
     }
+    .landmark-match,
     .route {
       color: var(--text-secondary);
+      overflow-wrap: anywhere;
       font-size: var(--text-caption);
       font-weight: 400;
       line-height: var(--lh-caption);
       text-wrap: pretty;
     }
-    /* The full route appears at the start of the lesson. */
-    .guided-text .route {
+    /* Never truncate the words that made a route a search result. */
+    .guided-text .route:not(.matched) {
       display: -webkit-box;
       overflow: hidden;
       -webkit-box-orient: vertical;

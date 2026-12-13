@@ -33,10 +33,11 @@ import { scanVolumes } from './volumes.ts';
 /**
  * The reader's scan, read once: a single 3-D volume. Brainchop places it with a qform coded above
  * the sform; one that puts a corner of the volume elsewhere than the sform does is refused, since
- * the labels would not lie on the scan Planum reads.
+ * the labels would not lie on the scan Planum reads. Brainchop does not convert spatial units, so a
+ * grid not in millimetres is refused.
  */
 export async function readScan(buffer: ArrayBuffer): Promise<NiftiImage> {
-  const scan = await readNifti(buffer);
+  const scan = await readNifti(buffer, 'millimetres');
   if (scan.volumes.length !== 1) throw new ScanError('series');
   if (scan.shape.includes(1)) throw new ScanError('input');
   // NIfTI-1's statistical intents, LABEL and NEURONAME describe maps, not T1 intensities.

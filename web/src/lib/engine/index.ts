@@ -619,6 +619,7 @@ export const createEngine: CreateEngine = async (options: EngineOptions): Promis
           },
         },
         absoluteManifestUrl,
+        sections,
       ),
       sections: engineSections,
       camera: stage.camera,

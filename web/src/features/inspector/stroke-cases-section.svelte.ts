@@ -1,19 +1,11 @@
-import type StrokeCasesSection from './StrokeCasesSection.svelte';
+import { createLazyComponent } from '../../lib/ui/lazy-component.svelte.ts';
 
 // The section is a chunk of its own (BUILD-15): fetched when a brain with a published cohort first
 // shows a region, and kept for every region after.
-let component = $state<typeof StrokeCasesSection | null>(null);
-let loading: Promise<void> | null = null;
+const lazy = createLazyComponent(() => import('./StrokeCasesSection.svelte'));
 
-export const strokeCasesSection = {
-  get component() {
-    return component;
-  },
-};
+export const strokeCasesSection = lazy.view;
 
 export function loadStrokeCasesSection(): Promise<void> {
-  loading ??= import('./StrokeCasesSection.svelte').then((module) => {
-    component = module.default;
-  });
-  return loading;
+  return lazy.load();
 }

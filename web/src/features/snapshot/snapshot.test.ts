@@ -152,6 +152,30 @@ test('SNAP-04: the reference with a held view names both, in bold, and no subjec
 
 const FACTS = { subject: 'CDMD sub_013', atlas: 'hcp-mmp', detail: 'learning' } as const;
 
+test('a Circuits map names the colours in place of the tissue beneath it', () => {
+  for (const [circuitMap, en, fr] of [
+    ['visual-field', 'Visual field map', 'Carte du champ visuel'],
+    ['body-map', 'Body map', 'Carte du corps'],
+    ['language-network', 'Language network', 'Réseau du langage'],
+  ] as const) {
+    const facts = { ...FACTS, surfaceColor: 'tissue', circuitMap } as const;
+    expect(words(snapshotCaption('en', facts))[1]).toBe(`HCP-MMP · ${en} · Teaching set`);
+    expect(words(snapshotCaption('fr', facts))[1]).toBe(`HCP-MMP · ${fr} · Ensemble pédagogique`);
+  }
+});
+
+test('a painted map replaces the hidden colour in the caption, retaining a visible MRI', () => {
+  const facts = { ...FACTS, surfaceColor: 'sulc', paintTitle: 'Language' } as const;
+  expect(words(snapshotCaption('en', facts))[1]).toBe('HCP-MMP · Language · Teaching set');
+  expect(
+    words(snapshotCaption('fr', { ...facts, surfaceColor: 'mri', paintTitle: 'Langage' }))[1],
+  ).toBe('HCP-MMP · IRM T1 · Langage · Ensemble pédagogique');
+  const highlights = { title: 'Your highlights', details: ['Cuneus, right'] };
+  expect(
+    words(snapshotCaption('en', { ...facts, paintTitle: highlights.title, highlights })),
+  ).toEqual(['CDMD sub_013', 'HCP-MMP · Teaching set', 'Your highlights · Cuneus, right']);
+});
+
 test('SNAP-05: every colouring has its words in English and French', () => {
   const table = {
     en: {

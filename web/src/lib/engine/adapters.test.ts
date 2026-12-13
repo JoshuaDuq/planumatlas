@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'vitest';
+import { Volume } from './slices/volume.ts';
 import { centeredFrame } from './slices/coordinates.ts';
 import { createEngineModel, createEngineSections } from './adapters.ts';
 
@@ -47,12 +48,53 @@ describe('the MRI window link', () => {
 });
 
 describe('the model', () => {
+  it('a cut opens inside the selected NextBrain label on the coarser display grid', () => {
+    // The eight MNI152 neighbours of the left supraoptic decussation's 0.4 mm anchor.
+    // Source labels 181, 208 and 209 are packed here as 1, 2 and 3.
+    const id = 'nextbrain:left:209';
+    const anchor = [-4.4, 16.8, -32.4];
+    const volume = new Volume(
+      {
+        shape: [2, 2, 2],
+        order: 'F',
+        voxel_to_surface_ras_mm: [
+          [0.8, 0, 0, -4.6],
+          [0, 0.8, 0, 16.2],
+          [0, 0, 0.8, -32.6],
+          [0, 0, 0, 1],
+        ],
+      },
+      Uint16Array.of(1, 1, 2, 1, 1, 1, 3, 1),
+    );
+    const atlas = {
+      regions: new Map([[id, { kind: 'tissue-region', atlas: 'nextbrain' }]]),
+      anchorOf: () => anchor,
+    };
+    const layer = { volume, codes: new Map([[id, 3]]) };
+    const sections = {
+      active: true,
+      state: { cutAtlas: 'nextbrain' },
+      tissues: { layers: new Map([['nextbrain', layer]]) },
+    };
+    const model = createEngineModel(
+      atlas as never,
+      { inSight: () => [], seenAt: () => [], point: () => {} },
+      new URL('https://example.test/manifest.json'),
+      sections as never,
+    );
+    assert.equal(volume.label(anchor), 1);
+    assert.equal(volume.label(model.anchorOf(id)!), 3);
+    sections.active = false;
+    assert.deepEqual(model.anchorOf(id), anchor);
+  });
+
   it('ATLAS-54 has a layer only once the model calls it whole, not while a cortex is still blending', () => {
     const atlas = { hasLayer: (id: string) => id === 'a', layers: new Map([['b', {}]]) };
     const model = createEngineModel(
       atlas as never,
       { inSight: () => [], seenAt: () => [], point: () => {} },
       new URL('https://example.test/manifest.json'),
+      { active: false } as never,
     );
     assert.equal(model.hasLayer('a'), true);
     assert.equal(model.hasLayer('b'), false);

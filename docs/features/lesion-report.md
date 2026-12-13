@@ -32,7 +32,7 @@ A sphere is a centre $\mathbf{c}$ in surface RAS (right, anterior, superior) mil
 
 ### Tissue and regions
 
-Each Destrieux (`aparc.a2009s+aseg`) label is classed as cortex (by `kind`), outside (`Unknown`), white matter (`White-Matter`, `WM-hypointensities`, `CC_*`), fluid (`Ventricle`, `-Vent`, `CSF`) or deep grey (any other labelled structure). An unclassifiable label raises an error. For each atlas only the regions it owns are kept (Fig. 1b). The aseg structures are read once from the Destrieux volume, and `wmparc` from its own. Each region is reported as $\{V_\text{inside}, V_\text{whole}\}$, the whole being a count of every voxel of that label. A region's share is $V_\text{inside}/V_\text{whole}$.
+Each Destrieux (`aparc.a2009s+aseg`) label is classed as cortex (by `kind`), outside (`Unknown`), white matter (`White-Matter`, `WM-hypointensities`, `CC_*`), fluid (`Ventricle`, `-Vent`, `CSF`), brainstem (`Brain-Stem`), cerebellar cortex (`*-Cerebellum-Cortex`) or deep grey (the remaining labelled structures). [FreeSurfer’s subcortical grey volume](https://surfer.nmr.mgh.harvard.edu/fswiki/MorphometryStats) excludes the brainstem and cerebellum. An unclassifiable label raises an error. For each atlas only the regions it owns are kept (Fig. 1b). The aseg structures are read once from the Destrieux volume, and `wmparc` from its own. Each region is reported as $\{V_\text{inside}, V_\text{whole}\}$, the whole being a count of every voxel of that label. A region's share is $V_\text{inside}/V_\text{whole}$.
 
 ### Functions
 
@@ -66,7 +66,7 @@ Every triangle of the visible cortical meshes whose centroid lies within $r$ is 
 
 **Lesion**, under **Add** in the stage dock, places the sphere (**Radius** slider 3–30 mm, initial 10 mm; `LESION_RADIUS`). The centre is rounded to 0.1 mm. The radius previews while dragged and is measured on release. A request overtaken by a later placement is dropped. The report is Anatomy's detail while no region is selected, and the Deficits tab's while no deficit is open there, so a lesion simulated from Deficits is read there.
 
-**On the brain** paints the lesion alone, the leading functions' whole territories or the cited regions of the leading findings, in six colours by rank (`FINDING_COLORS`), each region taking the colour of the first item that claims it (Fig. 1d,e). **Anatomy measured** lists tissue volumes, cortical regions on each cortical atlas (the one on screen first), deep structures, gyral white matter and arterial territories. Shares of 10% or more are shown to whole percent, and smaller shares to 0.1%.
+**On the brain** paints the lesion alone, the leading functions' whole territories or the cited regions of the leading findings, in six colours by rank (`FINDING_COLORS`), each region taking the colour of the first item that claims it (Fig. 1d,e). **Anatomy measured** lists tissue volumes, cortical regions on each cortical atlas (the one on screen first), deep structures, gyral white matter and arterial territories. Shares of 10% or more are shown to whole percent, and smaller shares to 0.1%. Positive shares below 0.1% and tissue volumes below 0.1 cm³ are marked with `<` to distinguish them from zero.
 
 Streamlines are counted only after **Count *n* bundles** is pressed, where the *n* bundles are those on the sides the sphere reaches and those that cross the midline. The note under the button reads "Downloads each bundle’s streamlines: tens of megabytes." The lesion is then counted again wherever it is placed, until it is removed, and a link with `lesiontract` counts on restore. Crossed bundles are listed by their share of streamlines, and the bundles the lesion misses are folded under one line that counts them ("*n* bundles not reached"). Activating a counted bundle draws only its crossing streamlines over a see-through cortex.
 
@@ -87,9 +87,9 @@ The tissue classes sum to 14,147 mm³, within 0.1% of the sphere's volume, $\tfr
 
 ## Limitations
 
-The lesion is a shape on one brain, measured against its labels. It is not a patient's lesion, and it predicts no deficit. A sphere ignores the vascular, white-matter and network shape of real lesions. Membership follows the label grid: 1 mm, or 0.8 mm for NextBrain. Structures drawn only as meshes (fornix, mammillary nuclei) have no label volume and are not measured.
+The lesion is a shape on one brain, measured against its labels. It is not a patient's lesion, and it predicts no deficit. A sphere ignores the vascular, white-matter and network shape of real lesions. Membership follows the label grid: 1 mm, or 0.8 mm for NextBrain. The findings list requires overlap with a region named in the finding’s mappings. NextBrain labels the fornix and the mammillary nuclei on the measurement grid. The findings `amnesia-fornix` and `recollection-mammillary` have empty mappings in `data/neuropsychology.yaml`, so neither contributes to this list.
 
-Function territories are group activation-consistency maps in healthy people, not lesion–deficit maps ([functions](functions.md)). Deficit findings are group-level associations mapped onto a reference anatomy ([deficits](deficits.md)). Arterial territories are typical territories registered onto this brain ([arterial territories](arterial-territories.md)).
+[Function territories](functions.md) summarize reported peaks across studies that may include clinical groups. They do not map the effects of lesions. Deficit findings are group-level associations mapped onto a reference anatomy ([deficits](deficits.md)). Arterial territories are typical territories registered onto this brain ([arterial territories](arterial-territories.md)).
 
 Streamline counts are reconstructions from one diffusion scan, not axons and not a measure of disconnection. An anatomy without its own tracts shows none. On the MNI template they are an averaged atlas's streamlines from 1,065 other people, and no callosal streamline is counted.
 

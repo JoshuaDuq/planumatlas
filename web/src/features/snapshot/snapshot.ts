@@ -5,7 +5,8 @@
 import { tick } from 'svelte';
 import { cutPosition, decimal, withUnit } from '../../lib/core/format.ts';
 import { codeOf } from '../../lib/core/i18n/errors.ts';
-import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
+import { atlasSwitchLabel, circuitMapName, t } from '../../lib/core/i18n/index.ts';
+import type { CircuitMap } from '../../lib/core/learning/session.ts';
 import { subjectName } from '../../lib/core/panels/header.ts';
 import type { SceneCommands } from '../../lib/core/state/scene-commands.ts';
 import type { Engine, EngineCamera, Rect, SnapshotOptions } from '../../lib/engine/api.ts';
@@ -48,6 +49,9 @@ export interface CaptionFacts {
   subject?: string;
   atlas?: string | null;
   surfaceColor?: SurfaceColor;
+  /** A painted map takes its name from the visible key. */
+  paintTitle?: string;
+  circuitMap?: CircuitMap;
   detail?: string | null;
   reference?: string | null;
   view?: ViewName | null;
@@ -71,6 +75,8 @@ export function snapshotCaption(
     subject,
     atlas,
     surfaceColor,
+    paintTitle,
+    circuitMap,
     detail,
     reference,
     view,
@@ -83,13 +89,18 @@ export function snapshotCaption(
   const fact = (text: string | null | undefined, style: Omit<Run, 'text'> = {}) => [
     { text: text || '', ...style },
   ];
+  // A paint replaces the surface palette. The T1 scan remains visible beneath it.
+  const background = paintTitle && surfaceColor !== 'mri' ? undefined : surfaceColor;
   const lines: CaptionLine[] = reference
     ? [[fact(reference, { strong: true })]]
     : [
         [fact(subject, { strong: true })],
         [
           atlas && atlasSwitchLabel(atlas, lang),
-          surfaceColor && t(lang, 'display').surfaceColors[surfaceColor],
+          circuitMap
+            ? circuitMapName(circuitMap, lang)
+            : background && t(lang, 'display').surfaceColors[background],
+          highlights ? null : paintTitle,
           detail && atlasSwitchLabel(detail, lang),
         ].map((text) => fact(text)),
       ];
@@ -596,7 +607,9 @@ export interface SnapshotSubject {
   /** The manifest's anatomy entry, which names the subject. */
   anatomy: Parameters<typeof subjectName>[0];
   atlas: string | null;
-  surfaceColor: SurfaceColor;
+  /** No surface palette when the tracts leave every region grey. */
+  surfaceColor: SurfaceColor | undefined;
+  circuitMap?: CircuitMap;
   detail: string | null;
   /** The masthead offers an internal anatomy choice (more than one detail level). */
   offersDetail: boolean;
@@ -619,10 +632,13 @@ export function snapshotPlan(
   const rect = stage.visibleRect;
   if (!rect) throw new Error('The stage has not been laid out yet.');
   const { lang, reference } = subject;
+  const plates = keys.model();
   const caption = snapshotCaption(lang, {
     subject: subjectName(subject.anatomy, lang),
     atlas: subject.atlas,
     surfaceColor: subject.surfaceColor,
+    paintTitle: plates.find((plate) => plate.name === 'paint')?.title,
+    circuitMap: subject.circuitMap,
     detail: subject.offersDetail ? subject.detail : null,
     reference,
     view: engine.camera.viewHeld ? subject.view : null,
@@ -630,7 +646,7 @@ export function snapshotPlan(
     selection: subject.selection,
     overlays: subject.overlays,
     // Read from the key the image draws, so the caption names the regions it does.
-    highlights: highlightCaption(keys.model(), lang),
+    highlights: highlightCaption(plates, lang),
   });
   const tokens = getComputedStyle(host);
   const token = (name: string) => tokens.getPropertyValue(name).trim();

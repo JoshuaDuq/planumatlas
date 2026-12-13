@@ -463,6 +463,23 @@ test('a NextBrain cortical cut parcel carries the network colour of its region',
   );
 });
 
+test('the linked MRI uses the cortex tissue tint for NextBrain cortical parcels on both sides', () => {
+  const { atlases } = readModel<{ atlases: Record<string, { labels: Label[] }> }>(
+    `${published}/tissue-labels.json`,
+  );
+  const labels = atlases.nextbrain!.labels;
+  const palette = createPalette(
+    labels,
+    asModelState({ ...state, surfaceColor: 'tissue' }),
+    appearance.tissue,
+  );
+  for (const id of [2001, 12001, 2035, 12035]) {
+    const code = labels.findIndex((label) => label.source_label_id === id);
+    assert.ok(code > 0);
+    assertColor(palette, code, new Color(appearance.tissue.cortex));
+  }
+});
+
 test('published NextBrain cortical cut labels take network colour', () => {
   const metadata = readModel<{ atlases: Record<string, { labels: Label[] }> }>(
     `${published}/tissue-labels.json`,
@@ -511,6 +528,25 @@ test('a region in no network is not given one on a cut', () => {
     1,
     new Color(tissueColor({ ...labels[1]!, source_name: undefined }, appearance.tissue)),
   );
+});
+
+test('hiding the cortex hides aseg white matter but keeps map regions with the same source number', () => {
+  const { atlases } = readModel<{ atlases: Record<string, { labels: Label[] }> }>(
+    `${published}/tissue-labels.json`,
+  );
+  for (const id of ['choi:left:SomMot', 'nettekoven:left:m2', 'arterial:right:aca']) {
+    const record = atlases[id.split(':')[0]!]!;
+    const mapped = record.labels.find((label) => label.region_id === id)!;
+    const white = record.labels.find(
+      (label) => !label.region_id && label.source_label_id === mapped.source_label_id,
+    )!;
+    assert.equal(white.name, 'Left-Cerebral-White-Matter');
+    for (const change of [{ cortexVisible: false }, { cortexOpacity: 0 }]) {
+      const hidden = asModelState({ ...state, ...change });
+      assert.equal(labelVisible(white, hidden), false);
+      assert.equal(labelVisible(mapped, hidden), true, id);
+    }
+  }
 });
 
 test('hemisphere and isolation hide samples rather than relabeling them', () => {

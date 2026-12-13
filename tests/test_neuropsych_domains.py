@@ -1,27 +1,11 @@
-import copy
 import json
 
 import pytest
 import yaml
 
 from brain_model.layers import cab_np, neuropsych_domains
-
-
-def hcp_region(hemisphere, label, name, kind="cortex"):
-    return {"id": f"hcp-mmp:{hemisphere}:{label}", "atlas": "hcp-mmp",
-            "hemisphere": hemisphere, "source_name": name, "kind": kind}
-
-
-def published_regions():
-    areas, _ = cab_np.read_label_key()
-    return [hcp_region(side, index, name) for index, (side, name) in enumerate(areas, start=1)]
-
-
-def write_definition(path, change):
-    definition = copy.deepcopy(yaml.safe_load(neuropsych_domains.DEFINITION.read_text()))
-    change(definition)
-    path.write_text(yaml.safe_dump(definition, allow_unicode=True))
-    return path
+from tests.definitions import read_changed_definition
+from tests.regions import hcp_region, hcp_regions
 
 
 def test_every_area_is_scored_for_every_domain():
@@ -35,7 +19,7 @@ def test_every_area_is_scored_for_every_domain():
 def test_an_area_takes_the_domains_it_reaches_strongest_share_of_peak_first():
     definition = neuropsych_domains.read_definition()
     scores = neuropsych_domains.read_scores(definition)
-    regions = published_regions()
+    regions = hcp_regions()
     assigned = neuropsych_domains.assign(regions, definition, scores)
     threshold = definition["threshold_z"]
     peak = {domain: max(areas.values()) for domain, areas in scores["scores"].items()}
@@ -89,7 +73,7 @@ def test_only_hcp_mmp_cortex_and_sampled_aseg_structures_are_assigned():
 def test_scores_derived_for_other_terms_are_rejected(tmp_path):
     def rename(definition):
         definition["domains"][0]["term"] = "cognition"
-    definition = neuropsych_domains.read_definition(write_definition(tmp_path / "d.yaml", rename))
+    definition = read_changed_definition(neuropsych_domains, tmp_path / "d.yaml", rename)
     with pytest.raises(ValueError, match="Scores were derived for"):
         neuropsych_domains.read_scores(definition)
 
@@ -98,25 +82,25 @@ def test_a_lesion_check_must_name_a_published_association(tmp_path):
     def invent(definition):
         definition["domains"][0]["lesion_checks"] = ["telepathy-frontal"]
     with pytest.raises(ValueError, match="no lesion association"):
-        neuropsych_domains.read_definition(write_definition(tmp_path / "d.yaml", invent))
+        read_changed_definition(neuropsych_domains, tmp_path / "d.yaml", invent)
 
 
 def test_a_domain_must_belong_to_a_defined_group(tmp_path):
     def regroup(definition):
         definition["domains"][0]["group"] = "metacognition"
     with pytest.raises(ValueError, match="unknown group"):
-        neuropsych_domains.read_definition(write_definition(tmp_path / "d.yaml", regroup))
+        read_changed_definition(neuropsych_domains, tmp_path / "d.yaml", regroup)
 
 
 def test_a_teaching_unit_must_name_a_structure_sampled_on_both_sides(tmp_path):
     def unscored(definition):
         definition["teaching_units"]["structures"]["claustrum"] = "Claustrum"
     with pytest.raises(ValueError, match="unscored structures"):
-        neuropsych_domains.read_definition(write_definition(tmp_path / "d.yaml", unscored))
+        read_changed_definition(neuropsych_domains, tmp_path / "d.yaml", unscored)
     def unbounded(definition):
         definition["teaching_units"]["minimum_share"] = 0
     with pytest.raises(ValueError, match="minimum share"):
-        neuropsych_domains.read_definition(write_definition(tmp_path / "e.yaml", unbounded))
+        read_changed_definition(neuropsych_domains, tmp_path / "e.yaml", unbounded)
 
 
 def test_each_teaching_unit_names_its_sides_structure_region_and_all_must_be_published():
@@ -142,18 +126,23 @@ def test_the_overview_flag_is_a_boolean_and_holds_some_domain(tmp_path):
     def stringly(definition):
         definition["domains"][0]["overview"] = "yes"
     with pytest.raises(ValueError, match="overview must be true or false"):
-        neuropsych_domains.read_definition(write_definition(tmp_path / "a.yaml", stringly))
+        read_changed_definition(neuropsych_domains, tmp_path / "a.yaml", stringly)
 
     def none(definition):
         for domain in definition["domains"]:
             domain.pop("overview", None)
     with pytest.raises(ValueError, match="At least one domain must be in the overview"):
-        neuropsych_domains.read_definition(write_definition(tmp_path / "b.yaml", none))
+        read_changed_definition(neuropsych_domains, tmp_path / "b.yaml", none)
 
 
 def test_lesion_checks_measure_cortical_parcels_and_mark_the_rest():
     definition = neuropsych_domains.read_definition()
     checks = neuropsych_domains.lesion_checks(definition, neuropsych_domains.read_scores(definition))
+    # The same right angular parcel is covered differently by three domains.
+    angular = {domain: mapping["coverage"] for domain, entries in checks.items()
+               for entry in entries if entry["association"] == "neglect-perceptual"
+               for mapping in entry["mappings"] if mapping["region"] == "destrieux:right:25"}
+    assert angular == {"attention": 0.69, "visuospatial": 0.177, "spatial-attention": 0.031}
     mappings = [mapping for domain in checks.values() for check in domain for mapping in check["mappings"]]
     assert mappings
     sampled = set(neuropsych_domains.STRUCTURES.values())
@@ -189,7 +178,7 @@ def test_the_partition_names_its_own_terms_without_a_neurosynth_org_page(monkeyp
     # "emotion" is a curated function's term, "trauma" a searched one.
     monkeypatch.setattr(neurosynth_terms, "read_definition", lambda: {
         **definition, "neurosynth_org_missing": {"terms": ["emotion", "trauma"]}})
-    assert neuropsych_domains.partition(published_regions())["neurosynth_org_missing"] == ["emotion"]
+    assert neuropsych_domains.partition(hcp_regions())["neurosynth_org_missing"] == ["emotion"]
 
 
 def test_listed_atlases_take_their_own_parcel_means_and_destrieux_takes_none():
@@ -225,6 +214,21 @@ def share_region(atlas, label, name, hemisphere="left"):
             "source_label_id": label, "source_name": name, "kind": "cortex"}
 
 
+def test_atlas_keys_and_domain_scores_check_the_parcel_name_on_its_own_side(monkeypatch):
+    def annotation(path):
+        return None, None, [b"Left parcel" if path.name.startswith("lh.") else b"Right parcel"]
+
+    monkeypatch.setattr(neuropsych_domains, "read_annot", annotation)
+    region = share_region("schaefer", 0, "Left parcel", "right")
+    definition = {"region_atlases": ["schaefer"], "domains": [{"id": "a"}]}
+    scores = {"atlas_scores": {"schaefer": {"a": {"right:0": 2.5}}}}
+    message = "schaefer:right:0 is not Left parcel on fsaverage"
+    with pytest.raises(ValueError, match=message):
+        neuropsych_domains.atlas_keys([region], "schaefer")
+    with pytest.raises(ValueError, match=message):
+        neuropsych_domains.assign_atlases([region], definition, scores)
+
+
 def test_a_function_covers_the_shares_of_the_areas_reaching_it_above_the_floor_largest_first():
     overlap = {"L_A1_ROI": 0.4, "L_MBelt_ROI": 0.3, "L_STV_ROI": 0.02, "L_PBelt_ROI": 0.28}
     reached = {"a": {"L_A1_ROI": 10.0, "L_MBelt_ROI": 3.0}, "b": {"L_STV_ROI": 9.0},
@@ -234,6 +238,12 @@ def test_a_function_covers_the_shares_of_the_areas_reaching_it_above_the_floor_l
     # Ordered by share times z: g covers least of what is listed and comes first.
     assert neuropsych_domains.reached_shares(overlap, reached, 0.05) == [
         ("g", 0.28, 20.0), ("a", 0.7, 7.0), ("f", 0.68, 3.59), ("e", 0.68, 3.29), ("c", 0.42, 4.95)]
+
+
+def test_share_floor_uses_rounded_coverage_but_the_mean_uses_the_full_share():
+    overlap = {"A": 0.049, "B": 0.044}
+    reached = {"above": {"A": 4.0}, "below": {"B": 9.0}}
+    assert neuropsych_domains.reached_shares(overlap, reached, 0.05) == [("above", 0.05, 4.0)]
 
 
 def test_a_share_atlas_region_is_measured_in_the_hcp_mmp_areas_of_its_own_side():
@@ -277,4 +287,4 @@ def test_destrieux_and_desikan_regions_list_the_functions_their_areas_cover():
 ])
 def test_share_atlases_need_an_annotation_and_a_floor_in_range(tmp_path, change, message):
     with pytest.raises(ValueError, match=message):
-        neuropsych_domains.read_definition(write_definition(tmp_path / "d.yaml", change))
+        read_changed_definition(neuropsych_domains, tmp_path / "d.yaml", change)

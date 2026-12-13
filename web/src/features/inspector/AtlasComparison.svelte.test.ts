@@ -168,8 +168,10 @@ describe('choosing the atlas compared with', () => {
     const hcpRows = rows().map(text);
     await userEvent.click(radio('Julich-Brain'));
     await expect.poll(() => text(summaryOf(panel()))).toBe('Overlap with Julich-Brain');
-    await expect.poll(() => rows().map(text)).not.toEqual(hcpRows);
-    expect(rows().length).toBeGreaterThan(0);
+    // The list is empty while the second pair loads: wait for its rows, then compare them.
+    await expect
+      .poll(() => rows().length > 0 && rows().some((row, index) => text(row) !== hcpRows[index]))
+      .toBe(true);
     await userEvent.click(radio('HCP-MMP'));
     await expect.poll(() => rows().map(text)).toEqual(hcpRows);
     expect(fetched(fetch)).toEqual([

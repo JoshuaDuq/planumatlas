@@ -74,6 +74,11 @@ describe('NETM-01 the published network matrix', () => {
     spans.forEach((a, row) =>
       spans.forEach((b, column) => expect(mean(a, b)).toBeCloseTo(matrix.blocks[row]![column]!, 2)),
     );
+    // The note refers to distinct pairs, never a parcel with itself.
+    const limbic = matrix.networks.indexOf('Limbic');
+    const within = spans.map((span) => mean(span, span));
+    expect(within[limbic]).toBeCloseTo(0.1167, 2);
+    expect(within[limbic]).toBe(Math.min(...within));
     // Six networks correlate most within themselves; limbic does not.
     expect(matrix.within_exceeds).toEqual([true, true, true, true, false, true, true]);
     matrix.blocks.forEach((row, k) =>

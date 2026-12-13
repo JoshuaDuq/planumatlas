@@ -8,6 +8,7 @@ import {
   mapNumber,
   mapTitle,
   validDisplay,
+  volumeParts,
 } from './display.ts';
 import type { MapSummary } from './display.ts';
 
@@ -21,6 +22,16 @@ const summary = (range: [number, number], binary = false): MapSummary => ({
   volumes: 1,
   secondsPerVolume: null,
   cortexCovered: 1,
+});
+
+test('adjacent volumes keep distinct times even after 100 seconds', () => {
+  const series = { volumes: 3, secondsPerVolume: 0.25, timeOffsetSeconds: 100 };
+  assert.deepEqual(
+    [0, 1, 2].map((index) => volumeParts(series, index, 'en')[2]),
+    ['100\u202fs', '100.25\u202fs', '100.5\u202fs'],
+  );
+  const longRun = { volumes: 200, secondsPerVolume: Math.fround(0.72) };
+  assert.equal(volumeParts(longRun, 151, 'fr')[2], '108,72\u202fs');
 });
 
 test('a value is drawn only when its magnitude is beyond the threshold, as nilearn masks inside it', () => {
@@ -118,10 +129,27 @@ test('the statistic is the intent code’s, else SPM’s description’s, else F
   assert.equal(fileStatistic(1001, 'beta', 'beta_0001.nii'), null);
 });
 
+test('an explicit NIfTI intent rules out guessing a different statistic', () => {
+  // NIFTI_INTENT_PVAL and NIFTI_INTENT_CHISQ are not z or t statistics.
+  assert.equal(fileStatistic(22, '', 'zstat1.nii.gz'), null);
+  assert.equal(fileStatistic(6, 'SPM{T_[23.0]} - contrast 1', 'map.nii'), null);
+});
+
 test('a title is the file’s name without its NIfTI extension', () => {
   assert.equal(mapTitle('zstat1.nii.gz'), 'zstat1');
   assert.equal(mapTitle('faces.NII'), 'faces');
   assert.equal(mapTitle('lesion.nii.gz.bak'), 'lesion.nii.gz.bak');
+});
+
+test('map readings keep the correct side of the threshold and colour ceiling', () => {
+  const limits = { threshold: 3.0005, max: 3.01 };
+  assert.equal(mapNumber(3.0009765625, 'en', limits), '3.001');
+  // The same constant value after trilinear sampling in linked MRI.
+  assert.equal(mapNumber(3.0009765624999996, 'en', limits), '3.001');
+  assert.equal(mapNumber(-3.0009765625, 'fr', limits), '−3,001');
+  assert.equal(mapNumber(3.009, 'en', limits), '3.009');
+  assert.equal(mapNumber(-3.011, 'en', limits), '−3.011');
+  assert.equal(mapNumber(7.8054, 'en', limits), '7.81');
 });
 
 test('map numbers keep three significant digits in the reader’s notation', () => {

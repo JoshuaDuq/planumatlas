@@ -2,6 +2,7 @@
 import type { Language } from '../../types/index.ts';
 import { SCAN_ANATOMY } from '../assets/local-anatomy.ts';
 import type * as scanArea from './areas/scan.ts';
+import type { CircuitMap } from '../learning/session.ts';
 import type * as templateArea from './areas/template.ts';
 import * as agreement from './areas/agreement.ts';
 import * as app from './areas/app.ts';
@@ -193,6 +194,17 @@ export function elsewhereCopy(
 > {
   return scanOpen ? scanCopy(lang) : templateCopy(lang);
 }
+
+// The copy area that names each map.
+const MAP_AREAS = {
+  'visual-field': 'visualField',
+  'body-map': 'bodyMap',
+  'language-network': 'languageNetwork',
+} as const satisfies Record<CircuitMap, Area>;
+
+/** The open map's name on the stage and in its saved image. */
+export const circuitMapName = (map: CircuitMap, language: Language) =>
+  t(language, MAP_AREAS[map]).name;
 
 /** Masthead atlas switch: a short name. The full title stays on the button’s title. */
 export function atlasSwitchLabel(id: string, lang: string = 'en'): string {

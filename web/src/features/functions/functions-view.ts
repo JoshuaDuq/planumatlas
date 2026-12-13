@@ -27,9 +27,10 @@ import {
   type NeuropsychDomains,
   type TermRecord,
 } from '../../lib/core/catalog/neuropsych-domains.ts';
-import { count, decimal, percent } from '../../lib/core/format.ts';
+import { count, decimal, functionScore, percent } from '../../lib/core/format.ts';
 import { scanCopy, t } from '../../lib/core/i18n/index.ts';
 import { checkedParcels } from '../../lib/core/panels/checked-parcels.ts';
+import { matchedAlias } from '../../lib/core/panels/navigator.ts';
 import type { Region, Language, Rgb } from '../../lib/types/index.ts';
 
 /** Areas listed before the rest fold under a disclosure. */
@@ -110,6 +111,8 @@ export interface FunctionRow {
   detail: string;
   /** A searched term is English whatever the reader's language. */
   lang: Language | null;
+  /** The translated name or study term when the displayed name does not explain a hit. */
+  match?: { text: string; lang: Language; term: boolean };
 }
 
 function mapCaveat(lang: Language, id: string, population: boolean): string {
@@ -149,6 +152,19 @@ export interface FunctionList {
   suggestion: string | null;
 }
 
+function alternateMatch(
+  record: Domain | TermRecord,
+  name: string,
+  query: string,
+  lang: Language,
+): FunctionRow['match'] {
+  const other = lang === 'en' ? 'fr' : 'en';
+  const translation = domainName(record, other);
+  const text = matchedAlias({ name, code: null, aliases: [translation, record.term] }, query);
+  if (!text) return undefined;
+  return { text, lang: text === translation ? other : 'en', term: text !== translation };
+}
+
 /** The list for `query`: curated functions under their groups, then the Neurosynth terms that match. */
 export function functionList(
   domains: NeuropsychDomains,
@@ -163,9 +179,11 @@ export function functionList(
   const terms = matchingTerms(domains, query);
   const row = (record: Domain | TermRecord, searched: boolean): FunctionRow => {
     const studies = domainStudies(domains, record.id);
+    const name = searched ? record.term : domainName(record, lang);
     return {
       id: record.id,
-      name: searched ? record.term : domainName(record, lang),
+      name,
+      match: !searched && query ? alternateMatch(record, name, query, lang) : undefined,
       studies,
       detail: copy.termDetail(
         count(studies, 'study', lang),
@@ -181,7 +199,7 @@ export function functionList(
         ? null
         : {
             rows: functionsAt(domains, region.id).map((record) => {
-              const z = decimal(record.z, 1, lang);
+              const z = functionScore(record.z, lang);
               const share = record.share === undefined ? null : percent(record.share, lang);
               return {
                 id: record.id,
@@ -359,7 +377,7 @@ export function functionProfile(
     ? []
     : domainAreas(domains, id, atlas).map(({ region, z }) => ({
         ...placeOf({ anatomy, functionalRegions }, id, region, lang),
-        z: decimal(z, 1, lang),
+        z: functionScore(z, lang),
       }));
 
   const population = record?.kind === 'population';
@@ -497,7 +515,7 @@ export function comparisonProfile(
         .filter((area) => area.reached > 1)
         .map((area) => ({
           ...placeOf(sources, id, area.region, lang),
-          z: area.z.map((z) => decimal(z!, 1, lang)),
+          z: area.z.map((z) => functionScore(z!, lang)),
         })),
     },
     only: functions.map((entry, index) => ({
@@ -506,7 +524,7 @@ export function comparisonProfile(
         .filter((area) => area.reached === 1 && area.z[index] !== null)
         .map((area) => ({
           ...placeOf(sources, id, area.region, lang),
-          z: decimal(area.z[index]!, 1, lang),
+          z: functionScore(area.z[index]!, lang),
         })),
     })),
     method: t(lang, 'domains').note(source.short),

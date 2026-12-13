@@ -6,14 +6,16 @@
 -->
 <script lang="ts">
   import type { TractBundle as LoadedBundle } from '../../lib/engine/api.ts';
-  import { bundleName, isWhole, tractRowName } from '../../lib/core/tracts.ts';
+  import { bundleName, isWhole, tractMemberMatches, tractRowName } from '../../lib/core/tracts.ts';
   import type { TractRow } from '../../lib/core/tracts.ts';
   import { selectionName } from '../../lib/core/workspace.ts';
   import type { Language } from '../../lib/types/index.ts';
+  import QueryMatch from '../../lib/ui/QueryMatch.svelte';
 
   let {
     row,
     lang,
+    query,
     loaded,
     pending,
     sides,
@@ -25,6 +27,7 @@
   }: {
     row: TractRow;
     lang: Language;
+    query: string;
     /** The bundles the engine has loaded, by catalog id. */
     loaded: ReadonlyMap<string, LoadedBundle>;
     /** Keys asked for whose bundle is still downloading: shown as on, the row marked busy. */
@@ -44,6 +47,8 @@
   } = $props();
 
   const nameId = $derived(`native-tract-row-${row.key}`);
+  const name = $derived(tractRowName(row, lang));
+  const match = $derived(hidden ? null : tractMemberMatches(row, query, lang));
   const drawn = (id: string) => Boolean(loaded.get(id)?.visible);
   const busy = $derived(row.members.some(({ bundle }) => pending.has(bundle.id)));
   const keyLabel = (part: string) =>
@@ -53,7 +58,7 @@
   const keyName = (bundle: TractRow['members'][number]['bundle'], part: string) =>
     row.sided
       ? selectionName({
-          label: tractRowName(row, lang),
+          label: name,
           side: sides.glyphs[part],
           sideWord: sides.words[part],
         })
@@ -61,6 +66,15 @@
         ? `${bundleName(bundle, lang)}, ${text.whole.toLocaleLowerCase(lang)}`
         : bundleName(bundle, lang);
 </script>
+
+{#snippet rowLabel()}
+  <QueryMatch
+    text={match?.name ?? name}
+    {query}
+  />{#each match?.captions ?? [] as caption (caption)}{' '}<span class="match-caption">
+      <QueryMatch text={caption} {query} />
+    </span>{/each}
+{/snippet}
 
 <section class="bundle" data-layout={row.members.length > 2 ? 'segments' : 'sides'} {hidden}>
   <div class="head">
@@ -73,13 +87,11 @@
         aria-current={current ? 'true' : undefined}
         onclick={(event) => onopen(row.key, event.currentTarget)}
       >
-        <span class="drill-text">{tractRowName(row, lang)}</span><span
-          class="chevron"
-          aria-hidden="true"
+        <span class="drill-text">{@render rowLabel()}</span><span class="chevron" aria-hidden="true"
         ></span>
       </button>
     {:else}
-      <span class="name" id={nameId}>{tractRowName(row, lang)}</span>
+      <span class="name" id={nameId}>{@render rowLabel()}</span>
     {/if}
     <span class="parts" role="group" aria-labelledby={nameId} aria-busy={busy || undefined}>
       {#each row.members as { bundle, part } (bundle.id)}
@@ -99,7 +111,9 @@
               input.checked = drawn(bundle.id) || pending.has(bundle.id);
             }}
           />
-          <span aria-hidden="true">{keyLabel(part)}</span>
+          <span aria-hidden="true" class:matched={match?.parts.includes(part)}>
+            {keyLabel(part)}
+          </span>
         </label>
       {/each}
     </span>
@@ -160,6 +174,14 @@
     .drill-text {
       min-width: 0;
     }
+    .match-caption {
+      display: block;
+      color: var(--text-secondary);
+      font-size: var(--text-caption);
+      font-weight: 400;
+      line-height: var(--lh-caption);
+      font-variant-numeric: tabular-nums;
+    }
     .drill .chevron {
       opacity: 0;
     }
@@ -192,6 +214,15 @@
       flex-shrink: 1;
       justify-content: flex-start;
       padding-bottom: var(--space-1);
+    }
+    /* Borrow from the gutters so all seven 28px keys fit the narrow landscape rail. */
+    @container tract-list (max-width: 16.5rem) {
+      @media (pointer: fine) {
+        .bundle[data-layout='segments'] .parts {
+          margin-inline: calc(-1 * var(--space-2));
+          column-gap: calc(var(--space-1) / 2);
+        }
+      }
     }
 
     /*
@@ -240,6 +271,12 @@
     .part input:checked + span {
       color: var(--accent);
       font-weight: 600;
+    }
+    /* An underline identifies the search hit. Only a drawn bundle gets the filled key. */
+    .part .matched {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      text-decoration-thickness: 2px;
     }
     .part input:disabled {
       background: var(--surface-sunken);

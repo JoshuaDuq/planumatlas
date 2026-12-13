@@ -8,6 +8,7 @@ from brain_model.build import build_structure_layer
 from brain_model.layers import spinal_cord
 from brain_model.sources import read_config
 from brain_model.validate import validate_cord
+from tests.script_support import load_script
 
 
 @pytest.fixture(scope="module")
@@ -86,22 +87,8 @@ def test_a_region_s_partner_is_the_same_region_on_the_other_side():
     assert spinal_cord.partner_of(35) == 36 and spinal_cord.partner_of(36) == 35
 
 
-def load_script():
-    """scripts/ is not a package, so the script is loaded by path."""
-    import importlib.util
-
-    from brain_model.sources import ROOT
-
-    spec = importlib.util.spec_from_file_location(
-        "segment_spinal_cord", ROOT / "scripts/segment_spinal_cord.py"
-    )
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 def test_an_unresolved_region_counts_toward_the_cord_but_takes_no_voxel(tmp_path):
-    segment = load_script()
+    segment = load_script("segment_spinal_cord")
     shape = (3, 1, 1)
     maps = np.zeros((*shape, spinal_cord.ATLAS_REGIONS), np.float32)
     maps[0, 0, 0, [10, 4]] = [0.4, 0.3]   # unresolved leads: goes to the runner-up, 4

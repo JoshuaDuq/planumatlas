@@ -76,6 +76,22 @@ const setup = (anatomy: string) => {
   return { scene, invalidate, emit, tracts };
 };
 
+test('changing the minimum reports the filtered lengths to a previously opened profile', async () => {
+  const { tracts, emit } = setup('cdmd');
+  await tracts.loadBundle('cst-left');
+  const read = () => tracts.snapshot().find((bundle) => bundle.catalogId === 'cst-left')!;
+  let profile = read();
+  emit.mockImplementation((name: string) => {
+    if (name === 'tractsVisibility') profile = read();
+  });
+  assert.equal(profile.shown, 731);
+  tracts.setMinimum(126);
+  assert.equal(profile.shown, 534);
+  assert.ok(profile.min! >= 126);
+  tracts.setMinimum(176);
+  assert.equal(profile.mean, null);
+});
+
 test('the tracts of their own anatomy overlay it; another anatomy gets the independent reference', () => {
   const own = setup('cdmd');
   assert.equal(own.tracts.anatomy, 'cdmd');

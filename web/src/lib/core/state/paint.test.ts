@@ -218,14 +218,14 @@ test('FUNC-51 · against a drawn map, one function paints its areas in one colou
   );
   const legend = legendFor(
     { ...state, paint, lang: 'fr' },
-    { ...sources, map: { title: 'zstat1', threshold: 3.1 } },
+    { ...sources, map: { title: 'zstat1', threshold: 3.1001 } },
   )!;
   assert.equal(legend.title, 'Mémoire · zstat1');
   assert.deepEqual(
     legend.rows.map((row) => [row.id, row.label, row.color]),
     [
       ['function', 'Mémoire, z\u00a0≥\u00a03', COMPARE_COLORS[0]],
-      ['map', 'zstat1 au-dessus de 3,1', COMPARE_COLORS[1]],
+      ['map', 'zstat1 au-dessus de 3,1001', COMPARE_COLORS[1]],
       ['shared', 'Les deux', SHARED_COLOR],
     ],
   );
@@ -308,6 +308,8 @@ test('STAGE-63 · the connectivity key names the seed and lists the r steps stro
   )!;
   assert.equal(legend.map, 'connectivity');
   assert.equal(legend.title, 'Resting connectivity with name of julich:left:1');
+  // Following a partner moves the selection outline while this paint keeps its seed.
+  assert.match(legend.note, /area named in the title/);
   assert.equal(legend.pickable, false);
   // r 0.50 reaches the top step, 0.20 the first; none falls in 0.30 ≤ r < 0.45.
   assert.deepEqual(
@@ -318,7 +320,8 @@ test('STAGE-63 · the connectivity key names the seed and lists the r steps stro
       ['0.15\u00a0≤\u00a0r\u00a0<\u00a00.30', false],
     ],
   );
-  assert.match(legend.note, /below r 0\.15, as half of all pairs do/);
+  assert.match(legend.note, /no pair value or a rounded r below 0\.15/);
+  assert.match(legend.note, /About half of all pairs/);
 });
 
 const measure = { pmid: 1, patients: 10, controls: 12, tested: 2 };
@@ -614,6 +617,17 @@ describe('the published cdmd functions and deficits', () => {
     assert.match(note('fr')!, /sont sous 3,5\.$/);
   });
 
+  test('Julich-Brain function keys distinguish unscored gap maps from low scores', () => {
+    const note = (id: string, lang: 'en' | 'fr') => {
+      const state = { ...functionState(id, lang), atlas: 'julich', paintFrom: 3.5 };
+      const paint = paintFor(state, both)!;
+      assert.equal(paint.colors.has('julich:left:135'), false);
+      return legendFor({ ...state, paint }, { ...both, drawn: () => true })!.note;
+    };
+    assert.match(note('language', 'en')!, /fall below 3\.5 or have no score/);
+    assert.match(note('term:acoustic', 'fr')!, /sont sous 3,5 ou n’ont pas de score/);
+  });
+
   test('STATE-54 the overview keys the eleven overview functions, none pressed', () => {
     const state = functionState('all');
     const overview = legendFor(
@@ -621,9 +635,17 @@ describe('the published cdmd functions and deficits', () => {
       { ...both, drawn: () => true },
     )!;
     assert.equal(overview.title, 'Neuropsychological functions');
+    // Left PCV reaches theory of mind, which is outside the overview.
+    assert.equal(paintFor(state, both)!.colors.has('hcp-mmp:left:27'), false);
+    assert.ok(paintFor(functionState('theory-of-mind'), both)!.colors.has('hcp-mmp:left:27'));
+    // In left V7, visuospatial z 3.63 beats visual perception z 7.99 relative to each peak.
+    assert.deepEqual(
+      paintFor(state, both)!.colors.get('hcp-mmp:left:16'),
+      published.domains.find((entry) => entry.id === 'visuospatial')!.color,
+    );
     assert.equal(
       overview.note,
-      'Each area shows its strongest function; tissue-coloured areas reach none. Choose one to see all its areas.',
+      'Colour shows which function has the highest z relative to its HCP-MMP peak. Tissue-coloured areas have no z\u00a0≥\u00a03 among the 11 functions shown.',
     );
     assert.equal(overview.rows.length, 11);
     assert.equal(overview.rows[0]!.id, 'executive');
@@ -638,11 +660,11 @@ describe('the published cdmd functions and deficits', () => {
         .note;
     assert.equal(
       note('en'),
-      'Each area shows its strongest function; areas where the scan shows reach none. Choose one to see all its areas.',
+      'Colour shows which function has the highest z relative to its HCP-MMP peak. Areas where the scan shows have no z\u00a0≥\u00a03 among the 11 functions shown.',
     );
     assert.equal(
       note('fr'),
-      'Chaque aire montre sa fonction la plus forte\u202f; les aires où l’IRM reste visible n’en atteignent aucune. Choisissez-en une pour voir toutes ses aires.',
+      'La couleur indique la fonction dont le z rapporté à son maximum HCP-MMP est le plus élevé. Les aires où l’IRM reste visible n’ont aucun z\u00a0≥\u00a03 parmi les 11 fonctions affichées.',
     );
   });
 

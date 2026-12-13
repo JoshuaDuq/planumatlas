@@ -59,6 +59,15 @@
     return `${counts} · ${copy.ftractPeak(withUnit(decimal(entry.delay.peak, 0, lang), 'ms', lang))}`;
   };
 
+  // F-TRACT rounds to thousandths. Keep half-percentage points instead of rounding them again.
+  const probability = (rate: number) =>
+    (rate * 1000) % 10 === 5
+      ? withUnit(decimal(rate * 100, 1, lang), '%', lang)
+      : percent(rate, lang);
+
+  // Keep F-TRACT's thousandths where a whole millisecond would imply zero spread.
+  const deviation = (ms: number) => decimal(ms, ms > 0 && ms < 0.5 ? 3 : 0, lang);
+
   // The rows with a peak delay, nearest first; one with no distance here ends the table.
   let tableOpen = $state(false);
   const COLUMNS = ['area', 'distance', 'peak', 'mad'] as const;
@@ -97,7 +106,7 @@
   <li class="network-row stimulation-row">
     <span class="network-row-name">{nameOf(entry)}</span>
     <Swatch kind="bar" share={entry.rate} />
-    <span class="network-share measure">{percent(entry.rate, lang)}</span>
+    <span class="network-share measure">{probability(entry.rate)}</span>
     <span class="functional-row-meta stimulation-counts">
       {meta(entry)}
     </span>
@@ -134,7 +143,7 @@
             </ul>
           </Disclosure>
         {/if}
-      {:else}
+      {:else if !rows.tooFew}
         <p class="detail-note">{copy.none}</p>
       {/if}
       <p class="detail-note">{copy.ftractRest(rows.tooFew, rows.untested)}</p>
@@ -215,7 +224,7 @@
                   <th scope="row">{nameOf(entry)}</th>
                   <td>{decimal(entry.delay!.distance, 0, lang)}</td>
                   <td>{decimal(entry.delay!.peak, 0, lang)}</td>
-                  <td>{decimal(entry.delay!.mad, 0, lang)}</td>
+                  <td>{deviation(entry.delay!.mad)}</td>
                 </tr>
               {/each}
             </tbody>

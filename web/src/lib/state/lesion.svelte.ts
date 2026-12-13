@@ -313,7 +313,8 @@ export function createLesionStore({
       replaced = sphere && !coordinate ? { sphere, mode, tract: selectedTract } : null;
       coordinate = placed;
       mode = 'lesion';
-      sphere = { centre: [tenth(right), tenth(anterior), tenth(superior)], radius: fixed };
+      // Rounding a registration result before sampling can move it across a tissue boundary.
+      sphere = { centre: [right, anterior, superior], radius: fixed };
       measure(sphere);
       follow(sphere);
     },

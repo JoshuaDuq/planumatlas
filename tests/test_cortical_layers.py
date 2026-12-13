@@ -1,33 +1,13 @@
-import copy
-import importlib.util
-
 import numpy as np
 import pytest
-import yaml
 
 from brain_model.layers import cortical_layers
-from brain_model.sources import ROOT, read_config
+from brain_model.sources import read_config
+from tests.definitions import read_changed_definition
+from tests.script_support import load_script
 
-
-def load_script():
-    """scripts/ is not a package, so the script is loaded by path."""
-    spec = importlib.util.spec_from_file_location(
-        "fetch_cortical_layers", ROOT / "scripts/fetch_cortical_layers.py"
-    )
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-fetch = load_script()
+fetch = load_script("fetch_cortical_layers")
 DEFINITION = cortical_layers.read_definition()
-
-
-def write_definition(path, change):
-    definition = copy.deepcopy(yaml.safe_load(cortical_layers.DEFINITION.read_text()))
-    change(definition)
-    path.write_text(yaml.safe_dump(definition, allow_unicode=True))
-    return path
 
 
 @pytest.mark.parametrize("change", [
@@ -44,7 +24,7 @@ def write_definition(path, change):
 ])
 def test_definition_refuses_unpinned_files_a_falling_scale_or_a_patch_pinned_twice(tmp_path, change):
     with pytest.raises(ValueError):
-        cortical_layers.read_definition(write_definition(tmp_path / "cortical-layers.yaml", change))
+        read_changed_definition(cortical_layers, tmp_path / "cortical-layers.yaml", change)
 
 
 def test_shares_are_published_in_thousandths_that_sum_to_one_thousand_by_largest_remainder():

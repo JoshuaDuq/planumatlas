@@ -26,7 +26,7 @@
   } from '../../lib/core/coordinates/spaces.ts';
   import { decimal, formatRas, grouped, withUnit } from '../../lib/core/format.ts';
   import { t, templateCopy } from '../../lib/core/i18n/index.ts';
-  import { sharePercent } from '../../lib/core/lesion/report.ts';
+  import { regionWithSide, sharePercent } from '../../lib/core/lesion/report.ts';
   import type { LesionStore } from '../../lib/state/lesion.svelte.ts';
   import type { CoordinateSpaces, JulichProbabilities, Language } from '../../lib/types/index.ts';
   import { aroundValue } from '../../lib/ui/clipboard.svelte.ts';
@@ -96,23 +96,27 @@
   let territoriesOpen = $state(false);
   let tractsOpen = $state(false);
 
+  const sidedLabel = (id: string) => regionWithSide(id, label(id), lang);
+  const selectedStructure = (tissue?: string) =>
+    tissue === 'deep' || tissue === 'brainstem' || tissue === 'cerebellar';
   const shares = $derived.by(() => {
     if (!measurement) return null;
     const { regions, volume, tissueOf } = measurement;
     return {
       cortex: new Map(atlases.map(({ id }) => [id, sphereShares(regions, id, volume)])),
       networks: networks && networkShares(regions, networks.atlas, volume, networksOf),
-      deep: sphereShares(regions, 'aseg', volume, (id) => tissueOf.get(id) === 'deep'),
+      deep: sphereShares(regions, 'aseg', volume, (id) => selectedStructure(tissueOf.get(id))),
       territories: territories && sphereShares(regions, territories, volume),
     };
   });
-  // Named only for deep grey: one cortical parcel is never the coordinate's label.
+  // A single cortical parcel is never the coordinate's label.
   const landing = $derived(
     measurement && {
       tissue: lesionCopy.tissue[measurement.centre.tissue],
       structure:
-        measurement.centre.tissue === 'deep' && measurement.centre.region?.startsWith('aseg:')
-          ? label(measurement.centre.region)
+        selectedStructure(measurement.centre.tissue) &&
+        measurement.centre.region?.startsWith('aseg:')
+          ? sidedLabel(measurement.centre.region)
           : null,
     },
   );
@@ -146,11 +150,13 @@
   const share = (fraction: number) => sharePercent(fraction, lang);
   const mm3 = (value: number) => withUnit(grouped(Math.round(value)), 'mm³', lang);
   const millimetres = (value: number) => withUnit(decimal(value, 1, lang), 'mm', lang);
-  /** The numbers as entered, in the reader's notation. */
+  /** Rounding the entry can put it in a different Julich-Brain voxel. Keep full precision. */
   const entered = $derived(
     withUnit(
       coordinate.entered
-        .map((value) => decimal(value, 3, lang, { trim: true }))
+        .map((value) =>
+          value.toLocaleString(lang, { maximumSignificantDigits: 17 }).replace('-', '−'),
+        )
         .join(lang === 'fr' ? ' ; ' : ', '),
       'mm',
       lang,
@@ -181,7 +187,10 @@
         ['space', own ? space.id : coordinate.space],
         ['space_label', spaceLabel],
         ...(unstated ? [['read_as', space.id] as const] : []),
-        ['landing_surface_ras_mm', sphere.centre.join(', ')],
+        [
+          'landing_surface_ras_mm',
+          sphere.centre.map((value) => Number(value.toFixed(1))).join(', '),
+        ],
         ['landing_tissue', centre.tissue],
         ['landing_structure', landing!.structure ?? ''],
         ['radius_mm', sphere.radius],
@@ -279,7 +288,9 @@
   </p>
   {#if landing}
     <p class="coordinate-fact">
-      {copy.at}: {landing.tissue}{landing.structure ? ` · ${landing.structure}` : ''}
+      {copy.at}: {landing.structure && measurement?.centre.tissue === 'deep'
+        ? `${landing.tissue} · ${landing.structure}`
+        : (landing.structure ?? landing.tissue)}
     </p>
   {/if}
   {#if unstated}
@@ -345,7 +356,7 @@
             {/each}
           </div>
         {/if}
-        {@render list(shares.cortex.get(shownAtlas)!, label)}
+        {@render list(shares.cortex.get(shownAtlas)!, sidedLabel)}
       </Disclosure>
     </div>
 
@@ -362,7 +373,7 @@
     {#if reached(shares.deep)}
       <div class="evidence-section">
         <Disclosure variant="section" summary={copy.deep} bind:open={deepOpen}>
-          {@render list(shares.deep, label)}
+          {@render list(shares.deep, sidedLabel)}
         </Disclosure>
       </div>
     {/if}
@@ -371,7 +382,7 @@
       <div class="evidence-section">
         <Disclosure variant="section" summary={lesionCopy.territories} bind:open={territoriesOpen}>
           <p class="detail-note">{copy.territoryNote}</p>
-          {@render list(shares.territories, label)}
+          {@render list(shares.territories, sidedLabel)}
         </Disclosure>
       </div>
     {/if}

@@ -12,7 +12,7 @@ export const en = {
   meta: (side: string, radius: string, volume: string) => `${side} · ${radius} sphere · ${volume}`,
   centre: (point: string) => `Centred at ${point} on this brain (surface RAS)`,
   caveat:
-    'A shape placed on this brain and measured against its 1\u202fmm labels. Not a patient’s lesion; it predicts no deficit.',
+    'This simulated lesion is measured on 1\u202fmm label grids and a 0.8\u202fmm grid for NextBrain. Not a patient’s lesion; it predicts no deficit.',
   measuring: 'Measuring…',
   failed: 'The lesion could not be measured.',
   volumeCaption: 'Volume inside, cm³',
@@ -20,6 +20,8 @@ export const en = {
     cortex: 'Cortex',
     white: 'White matter',
     deep: 'Deep grey',
+    brainstem: 'Brainstem',
+    cerebellar: 'Cerebellar cortex',
     fluid: 'CSF',
     outside: 'Outside',
   },
@@ -73,14 +75,15 @@ export const en = {
   anatomy: 'Anatomy measured',
   cited: (reached: string, cited: number) => `${reached} of ${cited} cited`,
   oneSide: {
-    left: 'Bilateral finding; this lesion reaches the left side only.',
-    right: 'Bilateral finding; this lesion reaches the right side only.',
+    left: 'Only the left hemisphere shows overlap with the regions cited for this bilateral finding.',
+    right:
+      'Only the right hemisphere shows overlap with the regions cited for this bilateral finding.',
   },
   openFinding: 'Open the finding',
   slightFindings: (count: string) =>
     `${count} ${count === '1' ? 'finding' : 'findings'} with overlaps under 1%`,
   unmeasured:
-    'Structures drawn only as meshes, such as the fornix or the mammillary nuclei, are not measured.',
+    'Only findings linked to regions on a label grid can appear here. The findings on fornix injury and mammillary body atrophy have no mapped regions.',
   keyFunctionsTitle: 'Functions the lesion reaches',
   keyFunctionsNote:
     'Each function’s whole territory, one colour per function in rank order; an area several functions share takes the first one’s colour.',
@@ -107,7 +110,7 @@ export const fr: typeof en = {
     `${side} · sphère de ${radius} · ${volume}`,
   centre: (point: string) => `Centrée en ${point} sur ce cerveau (RAS de surface)`,
   caveat:
-    'Une forme placée sur ce cerveau et mesurée sur ses étiquettes de 1\u202fmm. Pas la lésion d’un patient ; elle ne prédit aucun déficit.',
+    'Cette lésion simulée est mesurée sur des grilles d’étiquettes de 1\u202fmm et sur une grille de 0,8\u202fmm pour NextBrain. Pas la lésion d’un patient ; elle ne prédit aucun déficit.',
   measuring: 'Mesure en cours…',
   failed: 'La lésion n’a pas pu être mesurée.',
   volumeCaption: 'Volume compris, cm³',
@@ -115,6 +118,8 @@ export const fr: typeof en = {
     cortex: 'Cortex',
     white: 'Substance blanche',
     deep: 'Gris profond',
+    brainstem: 'Tronc cérébral',
+    cerebellar: 'Cortex cérébelleux',
     fluid: 'LCS',
     outside: 'Hors cerveau',
   },
@@ -169,14 +174,15 @@ export const fr: typeof en = {
   cited: (reached: string, cited: number) =>
     `${reached} sur ${cited} ${cited === 1 ? 'citée' : 'citées'}`,
   oneSide: {
-    left: 'Constat bilatéral ; cette lésion n’atteint que le côté gauche.',
-    right: 'Constat bilatéral ; cette lésion n’atteint que le côté droit.',
+    left: 'Pour ce constat bilatéral, seul l’hémisphère gauche présente un chevauchement avec les régions citées.',
+    right:
+      'Pour ce constat bilatéral, seul l’hémisphère droit présente un chevauchement avec les régions citées.',
   },
   openFinding: 'Ouvrir le constat',
   slightFindings: (count: string) =>
     `${count} ${count === '1' ? 'constat' : 'constats'} avec un chevauchement inférieur à 1 %`,
   unmeasured:
-    'Les structures tracées seulement en maillage, comme le fornix ou les noyaux mamillaires, ne sont pas mesurées.',
+    'Seuls les constats associés à des régions sur une grille d’étiquettes peuvent apparaître ici. Aucune région n’est associée aux constats sur les lésions du fornix et l’atrophie des corps mamillaires.',
   keyFunctionsTitle: 'Fonctions atteintes par la lésion',
   keyFunctionsNote:
     'Le territoire entier de chaque fonction, une couleur par fonction dans l’ordre du classement\u202f; une aire partagée par plusieurs fonctions prend la couleur de la première.',

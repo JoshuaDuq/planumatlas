@@ -1,6 +1,7 @@
 import { BufferAttribute, BufferGeometry, Color } from 'three';
 import type { InterleavedBufferAttribute, Mesh, MeshPhysicalMaterial, TypedArray } from 'three';
 import { fetchAsset } from '../../core/assets/asset-cache.ts';
+import { isCorticalSurface } from '../../core/catalog/visibility.ts';
 import { loadFieldData } from '../../core/coordinates/field.ts';
 import { readIn } from '../../core/coordinates/spaces.ts';
 import type { CarriedMap, CortexSurfaces } from '../../core/user-map/carry.ts';
@@ -655,7 +656,8 @@ export function createUserMap({
           const cortex = new Set<number>();
           const inside = new Set<number>();
           for (const [index, region] of record.region_ids.entries()) {
-            if (atlas.regions.get(region)?.kind === 'cortex') cortex.add(index);
+            const parcel = atlas.regions.get(region);
+            if (parcel && isCorticalSurface(parcel)) cortex.add(index);
             if (wanted.has(region)) inside.add(index);
           }
           const total: OverlapAreas = { map: 0, function: 0, both: 0 };
@@ -856,5 +858,3 @@ function surface(envelopes: readonly Mesh[], hemisphere: string, boundary: strin
 
 const userData = (mesh: Mesh) =>
   (mesh.material as MeshPhysicalMaterial).userData as AnatomicalUserData;
-
-export type UserMap = ReturnType<typeof createUserMap>;

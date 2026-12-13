@@ -9,6 +9,7 @@ import yaml
 from scipy.stats import spearmanr
 
 from ..sources import ROOT
+from ..sources import write_compact_json as write
 
 ATLAS_ID = "stimulation-ftract"
 FILENAME = "stimulation-ftract.json"
@@ -135,12 +136,6 @@ def partition(regions):
         "delays": [[source, target, peak, mad, distance(source, target)]
                    for source, target, peak, mad in data["delays"] if (source, target) in drawn],
     }
-
-
-def write(path, value):
-    """Compact: the pairs run to tens of thousands of rows."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, separators=(",", ":"), ensure_ascii=False, allow_nan=False) + "\n")
 
 
 def metadata():

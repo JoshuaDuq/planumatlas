@@ -108,6 +108,33 @@ describe('mode tabs', () => {
     expect(calls).toEqual([]);
   });
 
+  test('Tab leaves a previewed mode in either direction and returns to the selected mode', async () => {
+    const { calls } = await mount({ explorer: 'deficits' });
+    const before = document.createElement('button');
+    before.textContent = 'Before the panel';
+    document.getElementById('workspace-panel')!.before(before);
+    const selected = el(tab('Deficits'));
+    try {
+      selected.focus();
+      await userEvent.keyboard('{Home}');
+      expect(el(tab('Anatomy')).tabIndex).toBe(0);
+      expect(selected.tabIndex).toBe(-1);
+      await userEvent.tab();
+      expect(focused()).toBe(el(page.getByRole('textbox', { name: 'Search regions' })));
+      await userEvent.tab({ shift: true });
+      expect(focused()).toBe(selected);
+      await userEvent.keyboard('{End}');
+      await userEvent.tab({ shift: true });
+      expect(focused()).toBe(before);
+      await userEvent.tab();
+      expect(focused()).toBe(selected);
+      expect(selected.getAttribute('aria-selected')).toBe('true');
+      expect(calls).toEqual([]);
+    } finally {
+      before.remove();
+    }
+  });
+
   test('vertical arrows are not swallowed, and arrows with a modifier are left to the platform', async () => {
     const { calls } = await mount();
     const seen: boolean[] = [];
@@ -216,6 +243,10 @@ describe('mode tabs', () => {
       await expect.poll(() => fits(anatomy)).toBe(true);
       expect(focused()).toBe(anatomy);
       expect(tracts.getAttribute('aria-selected')).toBe('true');
+      await userEvent.tab();
+      await expect.poll(() => fits(tracts)).toBe(true);
+      expect(tracts.tabIndex).toBe(0);
+      expect(anatomy.tabIndex).toBe(-1);
     } finally {
       document.documentElement.style.fontSize = '';
     }

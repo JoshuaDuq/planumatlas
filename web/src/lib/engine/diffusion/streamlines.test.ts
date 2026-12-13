@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
+import { mulberry32 } from '../../../../test/mulberry32.ts';
 import { DiffusionInputError } from '../../core/diffusion/validation.ts';
 import { streamlineLengths, summarizeLengths } from './streamlines.ts';
 
@@ -38,18 +39,6 @@ test('rejects malformed or nonfinite streamlines and invalid filter thresholds',
   );
   assert.throws(() => summarizeLengths(new Float64Array([1]), -1), /length/);
 });
-
-/** mulberry32: a seeded PRNG, so every run draws the same tracts. */
-function mulberry32(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 /** Seeded tractography: 1 to 40 lines of 2 to 40 points in [-120, 120] mm. */
 function seededTract(random: () => number) {

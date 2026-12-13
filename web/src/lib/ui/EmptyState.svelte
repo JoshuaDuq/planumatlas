@@ -1,21 +1,37 @@
 <!--
-  An empty list (clinical.js:506, functions.js:447, navigator.js:415-430): a title that names the
-  query, a sentence that says where the other matches are, and an optional link-styled action.
+  Show the query first. A single action can carry its own description, or several
+  alternatives can precede the general advice.
 -->
 <script lang="ts">
+  import type { Snippet } from 'svelte';
+  import SearchBridge from './SearchBridge.svelte';
+
   let {
     title,
     message,
     actionLabel,
     onaction,
-  }: { title?: string; message: string; actionLabel?: string; onaction?: () => void } = $props();
+    actions,
+  }: {
+    title?: string;
+    message: string;
+    actionLabel?: string;
+    onaction?: () => void;
+    actions?: Snippet;
+  } = $props();
 </script>
 
-{#if title}<p class="empty-title">{title}</p>{/if}
-<div class="empty">
-  <p>{message}</p>
-  {#if actionLabel}<button type="button" onclick={onaction}>{actionLabel}</button>{/if}
-</div>
+{#if title}
+  <p class="empty-title" class:with-action={!!actions || (!!actionLabel && !!onaction)}>{title}</p>
+{/if}
+{#if actionLabel && onaction}
+  <SearchBridge text={actionLabel} description={message} onclick={onaction} />
+{:else}
+  {@render actions?.()}
+  <div class="empty">
+    <p>{message}</p>
+  </div>
+{/if}
 
 <style>
   @layer components {
@@ -35,30 +51,16 @@
       line-height: var(--lh-title);
       overflow-wrap: anywhere;
     }
-    /* The sentence says where the other matches are; the action sits under it as link text. */
-    .empty button {
-      display: block;
-      width: fit-content;
-      height: auto;
-      margin: var(--space-2) 0 0;
-      padding: 0;
-      border: 0;
-      border-radius: 0;
-      background: none;
-      color: var(--accent);
-      text-align: left;
+    .empty-title.with-action {
+      padding-block: var(--space-2) var(--space-3);
+      text-wrap: balance;
     }
-    @media (hover: hover) and (pointer: fine) {
-      .empty button:hover:not(:disabled) {
-        background: none;
-        color: var(--accent-hover);
-        text-decoration: underline;
-        text-underline-offset: 3px;
-      }
-    }
-    @media (pointer: coarse) {
-      .empty button {
-        min-height: 44px;
+    /* A short list needs room for its first action alongside the search field. */
+    @container (max-height: 12rem) {
+      .empty-title.with-action {
+        padding-block: var(--space-1);
+        font-size: var(--text-ui);
+        line-height: var(--lh-ui);
       }
     }
   }

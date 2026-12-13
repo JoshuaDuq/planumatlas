@@ -477,6 +477,48 @@ test('TRACT-50 · a profile whose minimum length excludes every streamline says 
   expect(runs[1]).not.toContain(' · ');
 });
 
+test('unequal segment counts stay with their segments even without loaded lengths', async () => {
+  const row = tractRows(catalog.bundles).find((candidate) => candidate.key === 'callosum')!;
+  const ends = structuredClone(tractEnds(catalog)!);
+  ends.bundles['callosum-7']!.ends = 300;
+  await render(TractProfile, {
+    row,
+    ends,
+    lang: 'fr',
+    tracts: createEngine().tracts,
+    label: (id: string) => ({ name: id }),
+  });
+  expect(document.querySelector('.runs')).toBeNull();
+  const segments = [...document.querySelectorAll('.segments summary')];
+  expect(segments[0]!.textContent).toMatch(/1 · rostre\s*: 2\s000 trajectoires dans ce suivi/);
+  expect(segments[6]!.textContent).toMatch(/7 · splénium\s*: 150 trajectoires dans ce suivi/);
+});
+
+test('a filtered segment keeps the number contributing to its mean beside its own name', async () => {
+  const engine = createEngine();
+  await engine.tracts.setActive(true);
+  await engine.tracts.loadBundle('callosum-7');
+  const row = tractRows(catalog.bundles).find((candidate) => candidate.key === 'callosum')!;
+  const ends = structuredClone(tractEnds(catalog)!);
+  // The fake tracks four streamlines per bundle.
+  for (const { bundle } of row.members) ends.bundles[bundle.id]!.ends = 8;
+  const view = await render(TractProfile, {
+    row,
+    ends,
+    lang: 'en',
+    tracts: engine.tracts,
+    label: (id: string) => ({ name: id }),
+  });
+  expect(document.querySelector('.runs')!.textContent).toContain('Per segment: 4 streamlines');
+  engine.tracts.setMinimum(50);
+  view.component.refresh();
+  await tick();
+  expect(document.querySelector('.runs')).toBeNull();
+  const segments = [...document.querySelectorAll('.segments summary')];
+  expect(segments[0]!.textContent).toContain('1 · rostrum: 4 streamlines');
+  expect(segments[6]!.textContent).toMatch(/7 · splenium: 2 of 4 streamlines.*mean 70\.0/);
+});
+
 describe('a link’s bundles', () => {
   test('showTracts draws exactly the linked bundles, after the first load in flight', async () => {
     const engine = createEngine();
@@ -577,12 +619,36 @@ describe('the search', () => {
     expect([...document.querySelectorAll('h4')].some((h) => h.checkVisibility())).toBe(false);
   });
 
+  test('a matching segment names and underlines its numbered key without changing what is drawn', async () => {
+    const { engine } = await ready(undefined, { lang: 'fr', onOpenTract: vi.fn() });
+    const before = drawn(engine);
+    await search().fill('splenium');
+    const title = page.getByRole('button', { name: /Corps calleux.*7 · splénium/ });
+    await expect.element(title).toBeVisible();
+    expect(title.element().querySelector('mark')!.textContent).toBe('splénium');
+    const marked = () => [...document.querySelectorAll('.part .matched')];
+    expect(marked().map((key) => key.textContent!.trim())).toEqual(['7']);
+    expect(getComputedStyle(marked()[0]!).textDecorationLine).toBe('underline');
+    await expect
+      .element(page.getByRole('checkbox', { name: /segment TractSeg 7 · splénium/ }))
+      .not.toBeChecked();
+    await search().fill('corps moyen');
+    expect(marked().map((key) => key.textContent!.trim())).toEqual(['4', '5']);
+    await search().fill('');
+    expect(marked()).toHaveLength(0);
+    expect(document.querySelector('.bundle .match-caption')).toBeNull();
+    expect(drawn(engine)).toEqual(before);
+  });
+
   test('French folds accents and case: “arque” finds “Arqué”', async () => {
     await ready(createEngine(), { lang: 'fr' });
     await search().fill('ARQUE');
     expect(document.querySelectorAll('section:not([hidden])')).toHaveLength(1);
+    expect(document.querySelector('.bundle:not([hidden]) mark')!.textContent).toBe('arqué');
     await search().fill('gauche');
     expect(document.querySelectorAll('section:not([hidden])')).toHaveLength(13);
+    expect(document.querySelectorAll('.part .matched')).toHaveLength(13);
+    expect(document.querySelector('.part .matched')!.textContent!.trim()).toBe('G');
     await search().fill('pedoncule');
     await expect
       .poll(() =>

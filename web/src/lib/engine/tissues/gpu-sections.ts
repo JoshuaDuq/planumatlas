@@ -7,13 +7,10 @@ import {
   LinearFilter,
   Matrix4,
   Mesh,
-  NearestFilter,
   RedFormat,
-  RedIntegerFormat,
   RGBAFormat,
   SRGBColorSpace,
   UnsignedByteType,
-  UnsignedShortType,
   Vector2,
   Vector3,
 } from 'three';
@@ -28,6 +25,7 @@ import type { ProgressCallback } from '../model/progress.ts';
 import { loadVolume } from '../slices/volume.ts';
 import type { Volume, VolumeFile } from '../slices/volume.ts';
 import { codeIndex, liftFor } from './highlight.ts';
+import { labelTexture } from './label-sampling.ts';
 import {
   corticalLabel,
   createPalette,
@@ -508,14 +506,7 @@ export class TissueSections {
   ) {
     const volume = await loadVolume(record, this.baseUrl, priority);
     if (!(volume.data instanceof Uint8Array)) throw new Error('Expected uint8 confidence classes.');
-    const texture = new Data3DTexture(volume.data, ...volume.shape);
-    texture.format = RedIntegerFormat;
-    texture.type = UnsignedByteType;
-    texture.internalFormat = 'R8UI';
-    texture.minFilter = NearestFilter;
-    texture.magFilter = NearestFilter;
-    texture.unpackAlignment = 1;
-    texture.needsUpdate = true;
+    const texture = labelTexture(volume.data, volume.shape);
     this.striatalConfidence = {
       texture,
       worldToVoxel: worldToVoxelMatrix(volume),
@@ -575,14 +566,7 @@ export class TissueSections {
   createLayer(metadata: TissueAtlasRecord, volume: Volume): TissueLayer {
     if (!this.anatomy) throw new Error('MRI must load before creating tissue sections.');
     if (!(volume.data instanceof Uint16Array)) throw new Error('Expected uint16 tissue labels.');
-    const texture = new Data3DTexture(volume.data, ...volume.shape);
-    texture.format = RedIntegerFormat;
-    texture.type = UnsignedShortType;
-    texture.internalFormat = 'R16UI';
-    texture.minFilter = NearestFilter;
-    texture.magFilter = NearestFilter;
-    texture.unpackAlignment = 1;
-    texture.needsUpdate = true;
+    const texture = labelTexture(volume.data, volume.shape);
     const palette = new DataTexture(
       new Float32Array(metadata.labels.length * 4),
       metadata.labels.length,

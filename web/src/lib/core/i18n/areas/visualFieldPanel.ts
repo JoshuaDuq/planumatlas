@@ -1,8 +1,11 @@
 // The visual field map's panel, fetched with it (BUILD-15); its name in the Circuits list is in `visualField`.
 import { grouped, withUnit } from '../../format.ts';
 
-const degrees = (value: number) =>
-  `${Number.isInteger(value) || value >= 10 ? value.toFixed(0) : value.toFixed(1)}°`;
+const degrees = (value: number) => {
+  if (value > 0 && value < 0.01) return '<0.01°';
+  const digits = Number.isInteger(value) || value >= 10 ? 0 : value < 0.1 ? 2 : 1;
+  return `${value.toFixed(digits)}°`;
+};
 const degrés = (value: number) => degrees(value).replace('.', ',');
 const area = (value: number) =>
   withUnit(value < 10 ? value.toFixed(1) : grouped(Math.round(value)), 'mm²');

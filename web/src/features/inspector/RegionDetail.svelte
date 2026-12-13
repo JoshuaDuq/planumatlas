@@ -48,6 +48,7 @@
   import { MAX_HIGHLIGHTS } from '../../lib/types/constants.ts';
   import { inspectorEmptyChrome, regionLead } from '../../lib/core/panels/inspector.ts';
   import { networkHeadline } from '../../lib/core/catalog/networks.ts';
+  import { vocabularyOf } from '../../lib/core/panels/navigator.ts';
   import {
     domainName,
     functionsAt,
@@ -80,7 +81,7 @@
   import type { CorticalLayersStore } from '../../lib/state/cortical-layers.svelte.ts';
   import type { RegionThicknessStore } from '../../lib/state/cortical-thickness.svelte.ts';
   import type { Networks17Store } from '../../lib/state/networks-17.svelte.ts';
-  import MapCourseSection from './MapCourseSection.svelte';
+  import { loadMapCourseSection, mapCourseSection } from './map-course-section.svelte.ts';
   import RegionFacts from './RegionFacts.svelte';
   import './inspector.css';
 
@@ -267,6 +268,14 @@
     if (strokeCases?.available) void loadStrokeCasesSection();
   });
 
+  const MapCourseSection = $derived(mapCourseSection.component);
+  $effect(() => {
+    const series = userMap?.maps.some(
+      ({ state }) => state.status === 'ready' && state.summary.volumes > 1,
+    );
+    if (series) void loadMapCourseSection();
+  });
+
   let title = $state<HTMLElement>();
   $effect(() => registerFocusTarget(FOCUS_TARGETS.regionTitle, () => title ?? null));
 
@@ -316,6 +325,17 @@
         lang,
       ),
   );
+  let about: HTMLDivElement;
+  // A preview always takes the reader to its section, even when it is already open.
+  function showSection(key: string) {
+    const section = about.querySelector<HTMLDetailsElement>(`[data-lead="${key}"] > details`);
+    const summary = section?.querySelector('summary');
+    if (!section || !summary) throw new Error(`Missing region section for ${key}.`);
+    section.open = true;
+    summary.focus({ preventScroll: true });
+    summary.scrollIntoView({ block: 'start', inline: 'nearest' });
+  }
+
   // A selected region always names its atlas; the facts and the source label read it.
   const atlasRegion = $derived.by(() => {
     if (region && !region.atlas) throw new Error(`Selected region has no atlas: ${region.id}`);
@@ -347,16 +367,33 @@
     <dl class="selection-context">
       <dt class="visually-hidden">{copy.hemisphere}</dt>
       <dd>{t(lang, 'sides').capitalized[region.hemisphere] ?? region.hemisphere}</dd>
-      <dt class="visually-hidden">{copy.group}</dt>
+      <dt class="visually-hidden">
+        {vocabularyOf(region) === 'network' ? copy.lead.network : copy.group}
+      </dt>
       <dd class="context-group">{label.group ?? '—'}</dd>
     </dl>
     {#if lead?.length}
       <dl class="region-lead">
-        {#each lead as row}
-          <dt>{row[0]}</dt>
-          <dd>{row[1]}</dd>
+        {#each lead as { section, label: caption, value } (section)}
+          <div>
+            <dt id="{uid}-{section}-label">{caption}</dt>
+            <dd>
+              <button
+                type="button"
+                id="{uid}-{section}-preview"
+                aria-labelledby="{uid}-{section}-label {uid}-{section}-preview"
+                aria-describedby="{uid}-lead-hint"
+                data-tooltip={copy.leadHint}
+                onclick={() => showSection(section)}
+              >
+                <span>{value}</span>
+                <span class="chevron" aria-hidden="true"></span>
+              </button>
+            </dd>
+          </div>
         {/each}
       </dl>
+      <span id="{uid}-lead-hint" hidden>{copy.leadHint}</span>
     {/if}
     {#if region.notes}<p class="selected-hint">{region.notes[lang]}</p>{/if}
     <div class="actions">
@@ -467,7 +504,7 @@
     {/if}
   {/if}
   <!-- Two indexes: what is known about the region, then the research data on it. -->
-  <div class="region-index" data-index="about">
+  <div class="region-index" data-index="about" bind:this={about}>
     <h3 class="index-caption">{copy.aboutIndex}</h3>
     <DomainSection {region} {lang} {domains} {onfunction} />
     <NetworkSection
@@ -544,7 +581,7 @@
       {#if strokeCases?.available && StrokeCasesSection}
         <StrokeCasesSection {region} {lang} store={strokeCases} label={catalog.label} />
       {/if}
-      {#if userMap}
+      {#if userMap && MapCourseSection}
         <MapCourseSection {region} {lang} maps={userMap} label={catalog.label} />
       {/if}
     </Disclosure>

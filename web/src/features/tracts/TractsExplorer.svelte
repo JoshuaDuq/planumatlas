@@ -34,11 +34,10 @@
   import { bridgeText, type Elsewhere } from '../../lib/core/elsewhere.ts';
   import type { Explorer, Language } from '../../lib/types/index.ts';
   import { ASSET_BASE } from '../../../build/site.ts';
-  import EmptyState from '../../lib/ui/EmptyState.svelte';
   import AboutData from '../info/AboutData.svelte';
   import { iconGraphic } from '../../lib/ui/IconButton.svelte';
   import RangeField from '../../lib/ui/RangeField.svelte';
-  import SearchBridge from '../../lib/ui/SearchBridge.svelte';
+  import SearchAlternatives from '../../lib/ui/SearchAlternatives.svelte';
   import StatusLine from '../../lib/ui/StatusLine.svelte';
   import { announce, createDebouncedAnnouncer } from '../../lib/ui/announcer.svelte.ts';
   import { downloadText } from '../../lib/ui/download.ts';
@@ -113,6 +112,7 @@
   const loaded = $derived(new Map(snapshot.map((bundle) => [bundle.catalogId, bundle])));
 
   let root = $state<HTMLElement>();
+  let searchBox: HTMLDivElement;
   let searchInput = $state<HTMLInputElement>();
   let retryButton = $state<HTMLButtonElement>();
   let listBody: HTMLDivElement;
@@ -126,6 +126,7 @@
   });
   let revealQuery = false;
   let browseTop = 0;
+  let panelTop = 0;
   let query = $state('');
   export const searchQuery = () => query.trim();
   let busy = $state(false);
@@ -422,27 +423,35 @@
 
   /** Show the first match, or restore the unfiltered list to the reader's place. */
   function revealResult() {
-    if (!revealQuery || !listBody?.checkVisibility()) return;
+    if (!revealQuery || !root || !listBody?.checkVisibility()) return;
     revealQuery = false;
     if (!query.trim()) {
       listBody.scrollTop = browseTop;
+      root.scrollTop = panelTop;
       return;
     }
     const first = listBody.querySelector(
       '.group:not([hidden]) .bundle:not([hidden]), .empty-title',
     );
     if (!first) return;
+    // In a short panel the whole tab scrolls. Leave the pinned input above the result.
+    const pinned = getComputedStyle(searchBox).position === 'sticky';
+    const scroller = pinned ? root : listBody;
+    const frame = scroller.getBoundingClientRect();
+    const top = frame.top + (pinned ? searchBox.offsetHeight : 0);
     const row = first.getBoundingClientRect();
-    const frame = listBody.getBoundingClientRect();
-    if (row.top >= frame.top && row.bottom <= frame.bottom) return;
+    if (row.top >= top && row.bottom <= frame.bottom) return;
     const heading = first.closest('.group')?.querySelector('h4')?.getBoundingClientRect();
-    const start = heading && row.bottom - heading.top <= frame.height ? heading.top : row.top;
-    listBody.scrollTop += start - frame.top;
+    const start = heading && row.bottom - heading.top <= frame.bottom - top ? heading.top : row.top;
+    scroller.scrollTop += start - top;
   }
 
   /** Filters by words from this field or another tab. A hidden list reveals the result when it opens. */
   export function search(words: string) {
-    if (!query.trim()) browseTop = listBody?.scrollTop ?? 0;
+    if (!query.trim()) {
+      browseTop = listBody?.scrollTop ?? 0;
+      panelTop = root?.scrollTop ?? 0;
+    }
     query = words;
     revealQuery = true;
     say();
@@ -459,11 +468,11 @@
   const millimetres = (value: number) => withUnit(decimal(value, 0, lang), 'mm', lang);
 </script>
 
-<div class="tracts" bind:this={root} hidden={!active}>
+<div class="tracts" class:filtering={!!needle} bind:this={root} hidden={!active}>
   <div class="head">
     <h2 class="visually-hidden">{t(lang, 'workspace').modes.diffusion}</h2>
     <label class="search-label" for="native-tract-search">{text.search}</label>
-    <div class="search-box">
+    <div class="search-box" bind:this={searchBox}>
       <svg
         class="search-affordance"
         width="14"
@@ -617,6 +626,7 @@
               <TractRow
                 {row}
                 {lang}
+                query={query.trim()}
                 {loaded}
                 {pending}
                 sides={t(lang, 'sides')}
@@ -630,15 +640,13 @@
           </div>
         {/each}
       </div>
-      {#if matches === 0}
-        <EmptyState title={noMatch} message={noMatchHint} />
-      {/if}
-      {#each others as other (other.mode)}
-        <SearchBridge
-          text={bridgeText(lang, other, query.trim())}
-          onclick={() => onElsewhere(other.mode, query)}
-        />
-      {/each}
+      <SearchAlternatives
+        {lang}
+        {query}
+        {others}
+        {onElsewhere}
+        noResults={matches === 0 ? noMatchHint : undefined}
+      />
       {#if !matching}
         <p class="scope">{dataset.otherAnatomy}</p>
       {/if}
@@ -767,6 +775,39 @@
       .body {
         flex: none;
         overflow: visible;
+      }
+    }
+    /* Pin just the input while filtering, provided there is room below it for a row.
+     * The label and display controls can scroll past, just as in Anatomy. */
+    @container tract-list (7rem <= height <= 15rem) {
+      .tracts.filtering {
+        scroll-padding-block-start: calc(var(--control-height) + 2 * var(--space-2));
+      }
+      .filtering .head {
+        display: contents;
+      }
+      .filtering .search-label {
+        margin: var(--space-3) var(--panel-inset) 0;
+      }
+      .filtering .search-box {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        flex: none;
+        padding: var(--space-2) var(--panel-inset);
+        background: var(--surface-base);
+        box-shadow: 0 1px 0 var(--border-subtle);
+      }
+      .filtering .search-affordance {
+        left: calc(var(--panel-inset) + 10px);
+      }
+      .filtering .search-clear {
+        right: var(--panel-inset);
+        width: 44px;
+        height: 44px;
+      }
+      .filtering input[type='search'] {
+        padding-right: 44px;
       }
     }
 

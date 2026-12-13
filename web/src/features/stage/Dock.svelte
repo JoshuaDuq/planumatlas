@@ -248,15 +248,19 @@
       const origin = dock.offsetParent!.getBoundingClientRect();
       const corner = dock.getBoundingClientRect();
       const lag = sheetLag();
+      const left = corner.left - origin.left - lag.left;
       const placed = placePopover({
         toolbar: {
-          left: corner.left - origin.left - lag.left,
+          left,
           top: corner.top - origin.top + lag.bottom,
         },
         visible: visibleRect,
         width: POPOVER_WIDTH,
         fill,
-        gutter: stage.gutter,
+        // At high zoom the dock borrows some of the gutter. Give its controls the same space.
+        gutter: media.sideways
+          ? Math.min(stage.gutter, Math.max(0, left - visibleRect.x))
+          : stage.gutter,
       });
       // `left` is measured from the dock's outer edge; CSS places it inside the dock's border.
       spot = { ...placed, left: placed.left - dock.clientLeft };
@@ -547,6 +551,45 @@
           justify-content: center;
           min-width: var(--control-height);
           padding-inline: 0;
+        }
+      }
+      /* At high zoom, half the landscape stage can be just 160px wide. Three rows
+       * would cover the model and leave no room to open a tool above the dock.
+       * Give back the side gutters first, then the padding and disclosure marks. */
+      @media (orientation: landscape) and (max-width: 560px) {
+        .stage-dock {
+          --room: calc(100% - var(--vis-left) - var(--vis-right));
+          --edge: clamp(2px, (var(--room) - 156px) / 2, var(--stage-gutter));
+          container: narrow-dock / inline-size;
+          left: calc(var(--vis-left) + var(--edge));
+          width: 15rem;
+          max-width: calc(var(--room) - 2 * var(--edge));
+        }
+        .stage-toolbar :global(.stage-tool) {
+          flex: 1 1 auto;
+          min-width: var(--control-height);
+          justify-content: center;
+          padding-inline: 0;
+        }
+        @container narrow-dock (width < 12rem) {
+          .stage-toolbar :global(.stage-tool-chevron) {
+            display: none;
+          }
+          .stage-toolbar :global(.stage-tool) {
+            position: relative;
+          }
+          .stage-toolbar .changed-mark {
+            position: absolute;
+            top: var(--space-1);
+          }
+        }
+        @container narrow-dock (width < 10.5rem) {
+          .stage-toolbar {
+            padding-inline: 2px;
+          }
+          .stage-toolbar :global(.stage-tool) {
+            font-size: var(--text-caption);
+          }
         }
       }
     }

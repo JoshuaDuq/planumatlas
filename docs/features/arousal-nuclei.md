@@ -104,7 +104,7 @@ Both methods were measured on the MNI template against the same checks, with the
 
 ## Limitations
 
-The masks were drawn on a template from histology and ex-vivo MRI of other brains, and placed here by registration (or by SegmentAAN's segmentation against an atlas built from five ex-vivo specimens). They are not this person's nuclei. The nuclei are a millimetre or two across: a mask marks about where a nucleus lies, not its outline in this person. The masks are not probabilistic: each voxel is in a nucleus or not.
+SegmentAAN estimates the nuclei on this brain using a probabilistic atlas built from five ex-vivo specimens (Olchanyi et al. 2025). The nuclei vary in size. For example, a line through the CDMD periaqueductal grey anchor along the anterior–posterior axis crosses 16 consecutive labelled voxels (6 mm at 0.375 mm per voxel). Each published mask gives an approximate location. Its voxels record membership, and the exact anatomical boundary remains uncertain.
 
 NextBrain labels only three of the ten, and defines them differently. A low Dice against it is expected, and the other seven have no independent check on this brain.
 

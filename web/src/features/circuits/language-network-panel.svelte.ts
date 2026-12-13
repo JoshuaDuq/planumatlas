@@ -1,23 +1,10 @@
-import type LanguageNetwork from './LanguageNetwork.svelte';
+import { createLazyComponent } from '../../lib/ui/lazy-component.svelte.ts';
 
 // The panel is a chunk of its own (BUILD-15): fetched when the map first opens, and kept after.
-let component = $state<typeof LanguageNetwork | null>(null);
-let loading: Promise<void> | null = null;
+const lazy = createLazyComponent(() => import('./LanguageNetwork.svelte'), { retry: true });
 
-export const languageNetworkPanel = {
-  get component() {
-    return component;
-  },
-};
+export const languageNetworkPanel = lazy.view;
 
 export function loadLanguageNetworkPanel(): Promise<void> {
-  loading ??= import('./LanguageNetwork.svelte')
-    .then((module) => {
-      component = module.default;
-    })
-    .catch((error: unknown) => {
-      loading = null;
-      throw error;
-    });
-  return loading;
+  return lazy.load();
 }

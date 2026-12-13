@@ -92,6 +92,10 @@ export function mappedRegionIds(associations: readonly Mapped[]): string[] {
 
 export type ClinicalCatalog = ReturnType<typeof createClinicalCatalog>;
 
+function searchTerm(text: string, source?: 'keyword' | 'finding' | 'network') {
+  return { key: normalize(text), context: source ? { source, text } : null };
+}
+
 /** `complete`: the anatomy every record must resolve on; elsewhere one that names what it lacks is left out. */
 export function createClinicalCatalog(
   data: ClinicalData,
@@ -118,19 +122,26 @@ export function createClinicalCatalog(
   }
 
   const searchIndexes = new Map(
-    (['en', 'fr'] as const).map((lang) => [
-      lang,
-      [...deficits.values()].map((deficit) => ({
-        deficit,
-        name: normalize(deficit.name[lang]),
-        terms: [
-          deficit.name[lang],
-          deficit.domain[lang],
-          ...deficit.aliases[lang],
-          ...byDeficit.get(deficit.id)!.flatMap((a) => [a.title[lang], a.network[lang]]),
-        ].map(normalize),
-      })),
-    ]),
+    (['en', 'fr'] as const).map((lang) => {
+      const rows = [...deficits.values()].map((deficit) => {
+        const name = searchTerm(deficit.name[lang]);
+        // Prefer a match that the ordinary row already shows. Keep the original words of
+        // each additional term so a result can say which one was found.
+        const terms = [
+          name,
+          searchTerm(deficit.domain[lang]),
+          ...deficit.aliases[lang].map((alias) => searchTerm(alias, 'keyword')),
+          ...byDeficit
+            .get(deficit.id)!
+            .flatMap((a) => [
+              searchTerm(a.title[lang], 'finding'),
+              searchTerm(a.network[lang], 'network'),
+            ]),
+        ];
+        return { deficit, name: name.key, terms };
+      });
+      return [lang, { rows, byId: new Map(rows.map((row) => [row.deficit.id, row])) }] as const;
+    }),
   );
 
   const mapped = new Map([...byDeficit].map(([id, list]) => [id, mappedRegionIds(list)]));
@@ -138,8 +149,8 @@ export function createClinicalCatalog(
   function search(query: string, lang: Language): ClinicalDeficit[] {
     const index = required(searchIndexes, lang, 'language');
     const term = normalize(query);
-    return index
-      .filter((entry) => entry.terms.some((text) => text.includes(term)))
+    return index.rows
+      .filter((entry) => entry.terms.some(({ key }) => key.includes(term)))
       .sort(
         (a, b) =>
           Number(b.name === term) - Number(a.name === term) ||
@@ -177,8 +188,25 @@ export function createClinicalCatalog(
       return { findings, paint: { ...paint, colors } };
     },
     search,
-    grouped: (query: string, lang: Language) =>
-      groupDeficits([...groups.values()], search(query, lang)),
+    /** Only when neither the name nor the domain explains this result. */
+    searchContext(id: string, query: string, lang: Language) {
+      const index = required(searchIndexes, lang, 'language');
+      const { terms } = required(index.byId, id, 'deficit');
+      const term = normalize(query);
+      return terms.find(({ key }) => key.includes(term))?.context ?? null;
+    },
+    grouped(query: string, lang: Language) {
+      const matches = search(query, lang);
+      const sections = groupDeficits([...groups.values()], matches);
+      // Search ranks an exact name first. Keep it first after grouping, with its own heading
+      // and neighbours. Browsing and partial matches retain the authored group order.
+      const first = matches[0];
+      if (first && normalize(first.name[lang]) === normalize(query)) {
+        const index = sections.findIndex(({ group }) => group.id === first.group);
+        if (index > 0) sections.unshift(...sections.splice(index, 1));
+      }
+      return sections;
+    },
     /** The deficit name or alias a query that matched nothing most likely misspells. */
     nearest: (query: string, lang: Language) =>
       nearest(

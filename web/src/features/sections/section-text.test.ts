@@ -1,5 +1,8 @@
 // The section bar's words against legacy ui/chrome/sections.js:19-20, 409-527.
 import { describe, expect, test } from 'vitest';
+import { domainPaint } from '../../lib/core/catalog/neuropsych-domains.ts';
+import type { NeuropsychDomains } from '../../lib/core/catalog/neuropsych-domains.ts';
+import { readModel } from '../../lib/core/catalog/test-support.ts';
 import type { Paint } from '../../lib/types/index.ts';
 import { axisEnds, degrees, rangeMessage, sectionSentences } from './section-text.ts';
 import type { SentenceInput } from './section-text.ts';
@@ -13,7 +16,7 @@ const input = (extra: Partial<SentenceInput> = {}): SentenceInput => ({
   surfaceColor: 'atlas',
   paint: null,
   nextbrainSegmented: true,
-  colourAtlases: { cabNp: 'hcp-mmp', domains: 'hcp-mmp' },
+  colourAtlases: { cabNp: 'hcp-mmp' },
   failure: null,
   ...extra,
 });
@@ -96,7 +99,7 @@ describe('the status sentence', () => {
   });
 
   test('says the striatum takes its networks from its own voxels when the anatomy has them', () => {
-    const atlases = { cabNp: 'hcp-mmp', domains: 'hcp-mmp', striatal: 'choi' };
+    const atlases = { cabNp: 'hcp-mmp', striatal: 'choi' };
     expect(sectionSentences(input({ surfaceColor: 'network', colourAtlases: atlases })).shown).toBe(
       '1\u202fmm source grid, native Destrieux labels; networks by each region’s dominant share; striatum by its voxels, paler where less confident (Choi et al. 2012)',
     );
@@ -116,18 +119,41 @@ describe('the status sentence', () => {
     ).not.toContain('paler');
   });
 
+  test.each([
+    ['julich', 'language', 'julich:left:1'],
+    ['schaefer', 'language', 'schaefer:left:175'],
+    ['hcp-mmp', 'recognition-memory', 'aseg:left:17'],
+  ] as const)(
+    'the %s cut describes function colours on its own regions',
+    (cutAtlas, id, region) => {
+      const domains = readModel<NeuropsychDomains>('cdmd/neuropsych-domains.json');
+      const paint = domainPaint(domains, id, cutAtlas);
+      expect(paint.colors.has(region)).toBe(true);
+      const state = { ...input().state, cutAtlas };
+      for (const lang of ['en', 'fr'] as const) {
+        const { shown, said } = sectionSentences(input({ state, paint, lang }));
+        const note =
+          lang === 'en'
+            ? 'neuropsychological functions by region'
+            : 'fonctions neuropsychologiques par région';
+        expect(shown).toContain(note);
+        expect(said).toContain(note);
+      }
+    },
+  );
+
   test('under a function’s paint the note is about the functions, never the surface colour', () => {
     const paint = { id: 'function:memory', colors: new Map() } as Paint;
     const shown = sectionSentences(input({ surfaceColor: 'network', paint })).shown;
     expect(shown).toBe(
-      '1\u202fmm source grid, native Destrieux labels; neuropsychological functions colour HCP-MMP labels only',
+      '1\u202fmm source grid, native Destrieux labels; neuropsychological functions by region',
     );
   });
 
   test('a paint over the MRI colouring keeps it an MRI cut', () => {
     const paint = { id: 'function:memory', colors: new Map() } as Paint;
     expect(sectionSentences(input({ surfaceColor: 'mri', paint })).shown).toBe(
-      'MRI, 1\u202fmm source grid, native Destrieux labels; neuropsychological functions colour HCP-MMP labels only',
+      'MRI, 1\u202fmm source grid, native Destrieux labels; neuropsychological functions by region',
     );
   });
 

@@ -4,9 +4,9 @@ export const en = {
   all: 'All functions',
   allDetail: 'Each area in its strongest core assessment function',
   coverage: (count: number, terms: number) =>
-    `${count} ${count === 1 ? 'function, a' : 'functions, each a'} Neurosynth meta-analysis of the activation literature on HCP-MMP areas` +
+    `${count} ${count === 1 ? 'function, a' : 'functions, each a'} Neurosynth meta-analysis of activation studies. Maps use HCP-MMP, Julich-Brain or Schaefer areas and FreeSurfer structures` +
     (terms
-      ? `; searching also finds ${terms} more Neurosynth ${terms === 1 ? 'term or clinical group' : 'terms and clinical groups'}`
+      ? `. Search also finds ${terms} more Neurosynth ${terms === 1 ? 'term or clinical group' : 'terms and clinical groups'}`
       : '') +
     '. A reference map of where studies report activation, not a measure of this brain or of a person’s abilities.',
   noResults:
@@ -25,33 +25,35 @@ export const en = {
   none: (threshold: string, atlas = 'HCP-MMP') =>
     `No ${atlas} area or structure reaches z\u00a0${threshold}.`,
   areasHeading: 'Areas and structures, strongest first',
-  more: (count: number) => `${count} more ${count === 1 ? 'area' : 'areas'}`,
+  more: (count: number) => `${count} more ${count === 1 ? 'region' : 'regions'}`,
   openArea: 'Show area',
   overviewHeading: 'Functions',
   lesionHeading: 'Deficits that check this map',
-  lesionNote:
-    'Share of each cited parcel the map colours, measured on fsaverage. A check of the map against lesion studies, never tuned to pass.',
+  lesionNote: (threshold: string) =>
+    `These checks always use z\u00a0≥\u00a0${threshold}. Cortical percentages are the share of each parcel’s vertices in qualifying areas on fsaverage. For FreeSurfer structures, 100% or 0% records whether the whole structure’s mean reaches the threshold. The map was never tuned to pass these checks.`,
   loading: (atlas: string) => `Preparing the ${atlas} areas…`,
   failed: (atlas: string) => `The ${atlas} areas could not be shown.`,
   shown: (atlas: string) => `Shown on the ${atlas} areas`,
-  lesionsOn: 'Lesion checks are measured on HCP-MMP areas.',
+  lesionsOn: 'Cortical checks use HCP-MMP areas.',
   // Julich-Brain's gap maps cover 25% of the cortex (fsaverage, CDMD and the MNI template, measured 2026-11-26).
   unmappedJulich:
-    'Julich-Brain has not yet mapped about a quarter of the cortex. Those gap maps have no scores, so they stay grey even where a function is strong.',
+    'Julich-Brain has not yet mapped about a quarter of the cortex. Those gap maps have no scores and receive no function colour, even where a function is strong.',
   // The profile's paint threshold: it changes the paint, the key and the count only.
   paintFrom: 'Paint areas from z ≥',
   paintFromNote: (threshold: string) =>
-    `Changes what is painted and counted. The areas listed below, and every region’s list, keep the published z\u00a0≥\u00a0${threshold}.`,
+    `Changes what is painted and counted. Region lists and lesion checks keep the published z\u00a0≥\u00a0${threshold}.`,
   // The reader's map drawn against this function; numbers arrive formatted.
   mapOverlap: (title: string, threshold: string, inside: string, covered: string) =>
     `${inside} of the cortex where ${title} is above ${threshold} lies in these areas, and it covers ${covered} of their cortex. By surface area on this brain; deep structures are not counted.`,
   mapNowhere: (title: string, threshold: string) =>
     `${title} is above ${threshold} nowhere on the cortex.`,
+  mapNoCortex:
+    'No cortical area reaches the function threshold. The comparison with your map excludes deep structures.',
   mapMeasuring: 'Measuring the overlap with your map…',
   termsHeading: 'Neurosynth terms',
   populationsHeading: 'Neurosynth clinical groups',
   caveat:
-    'Where studies of healthy groups report activation: not this brain, and not what damage would impair.',
+    'These studies may include clinical groups. Their reported peaks do not measure activity in this brain or predict what damage would impair.',
   consistencyNote:
     'Colour reflects the consistency of reported activation in studies using the map’s term. It does not mean a region serves only that function or that damage there necessarily causes a deficit.',
   // Said of the overview alone: a single function's map is one term's.
@@ -62,7 +64,8 @@ export const en = {
   comparePrompt: (picked: number): string =>
     picked ? 'Choose one more function or term' : 'Choose two functions or terms to compare',
   compareOpen: 'Compare',
-  compareFull: 'Compare takes two. Uncheck one to swap it.',
+  compareFull: 'Ready to compare. Remove either selection to replace it.',
+  compareRemove: (name: string) => `Remove ${name} from comparison`,
   // The share arrives as `areasShort` words.
   both: (areas: string, threshold: string) => `Both reach ${areas} at z\u00a0≥\u00a0${threshold}`,
   bothHeading: 'Areas both reach',
@@ -116,9 +119,9 @@ export const fr: typeof en = {
   all: 'Toutes les fonctions',
   allDetail: 'Chaque aire dans la plus forte des fonctions de base de l’évaluation',
   coverage: (count: number, terms: number) =>
-    `${count} ${count > 1 ? 'fonctions, chacune une' : 'fonction, une'} méta-analyse Neurosynth de la littérature d’activation sur les aires HCP-MMP` +
+    `${count} ${count > 1 ? 'fonctions, chacune une' : 'fonction, une'} méta-analyse Neurosynth des études d’activation. Les cartes utilisent les aires de HCP-MMP, de Julich-Brain ou de Schaefer et les structures de FreeSurfer` +
     (terms
-      ? `\u202f; la recherche trouve aussi ${terms} ${terms > 1 ? 'autres termes et groupes cliniques' : 'autre terme ou groupe clinique'} Neurosynth`
+      ? `. La recherche trouve aussi ${terms} ${terms > 1 ? 'autres termes et groupes cliniques' : 'autre terme ou groupe clinique'} Neurosynth`
       : '') +
     '. Une carte de référence des activations rapportées par les études, et non une mesure de ce cerveau ni des capacités d’une personne.',
   noResults:
@@ -135,30 +138,32 @@ export const fr: typeof en = {
   none: (threshold: string, atlas = 'HCP-MMP') =>
     `Aucune aire ${atlas} ni structure n’atteint z\u00a0${threshold}.`,
   areasHeading: 'Aires et structures, de la plus forte à la plus faible',
-  more: (count: number) => `${count} ${count === 1 ? 'autre aire' : 'autres aires'}`,
+  more: (count: number) => `${count} ${count === 1 ? 'autre région' : 'autres régions'}`,
   openArea: 'Afficher l’aire',
   overviewHeading: 'Fonctions',
   lesionHeading: 'Déficits qui vérifient cette carte',
-  lesionNote:
-    'Part de chaque parcelle citée que la carte colore, mesurée sur fsaverage. Une vérification de la carte par les études lésionnelles, jamais ajustée pour réussir.',
+  lesionNote: (threshold: string) =>
+    `Ces vérifications utilisent toujours z\u00a0≥\u00a0${threshold}. Les pourcentages corticaux indiquent la part des sommets de chaque parcelle situés dans les aires atteignant ce seuil sur fsaverage. Pour chaque structure de FreeSurfer, 100\u202f% ou 0\u202f% indique si sa moyenne atteint le seuil. La carte n’a jamais été ajustée pour réussir ces vérifications.`,
   loading: (atlas: string) => `Préparation des aires ${atlas}…`,
   failed: (atlas: string) => `Les aires ${atlas} n’ont pas pu être affichées.`,
   shown: (atlas: string) => `Affichée sur les aires ${atlas}`,
-  lesionsOn: 'Les vérifications lésionnelles sont mesurées sur les aires HCP-MMP.',
+  lesionsOn: 'Les vérifications corticales utilisent les aires HCP-MMP.',
   unmappedJulich:
-    'Julich-Brain n’a pas encore cartographié environ un quart du cortex. Ces zones non cartographiées n’ont pas de score et restent grises, même là où une fonction est forte.',
+    'Julich-Brain n’a pas encore cartographié environ un quart du cortex. Ces zones non cartographiées n’ont pas de score et ne reçoivent aucune couleur fonctionnelle, même là où une fonction est forte.',
   paintFrom: 'Peindre les aires à partir de z ≥',
   paintFromNote: (threshold: string) =>
-    `Change ce qui est peint et compté. Les aires listées ci-dessous, et la liste de chaque région, gardent le seuil publié z\u00a0≥\u00a0${threshold}.`,
+    `Change ce qui est peint et compté. Les listes de régions et les vérifications lésionnelles gardent le seuil publié z\u00a0≥\u00a0${threshold}.`,
   mapOverlap: (title: string, threshold: string, inside: string, covered: string) =>
     `${inside} du cortex où ${title} dépasse ${threshold} se trouve dans ces aires, et la carte couvre ${covered} de leur cortex. Par surface sur ce cerveau\u202f; les structures profondes ne sont pas comptées.`,
   mapNowhere: (title: string, threshold: string) =>
     `${title} ne dépasse ${threshold} nulle part sur le cortex.`,
+  mapNoCortex:
+    'Aucune aire corticale n’atteint le seuil de la fonction. La comparaison avec votre carte exclut les structures profondes.',
   mapMeasuring: 'Mesure du recouvrement avec votre carte…',
   termsHeading: 'Termes Neurosynth',
   populationsHeading: 'Groupes cliniques Neurosynth',
   caveat:
-    'Là où les études de groupes en bonne santé rapportent une activation\u202f: ni ce cerveau, ni ce qu’une lésion altérerait.',
+    'Ces études peuvent inclure des groupes cliniques. Les pics rapportés ne mesurent pas l’activité de ce cerveau et ne prédisent pas les effets d’une lésion.',
   consistencyNote:
     'La couleur reflète la constance des activations rapportées dans les études utilisant le terme de la carte. Elle ne signifie pas qu’une région sert uniquement cette fonction ni qu’une lésion à cet endroit cause nécessairement un déficit.',
   overviewNote: 'La vue d’ensemble combine plusieurs cartes de termes.',
@@ -169,7 +174,8 @@ export const fr: typeof en = {
       ? 'Choisissez encore une fonction ou un terme'
       : 'Choisissez deux fonctions ou termes à comparer',
   compareOpen: 'Comparer',
-  compareFull: 'La comparaison en prend deux. Décochez-en une pour la remplacer.',
+  compareFull: 'Comparaison prête. Retirez un élément pour le remplacer.',
+  compareRemove: (name: string) => `Retirer ${name} de la comparaison`,
   both: (areas: string, threshold: string) =>
     `Les deux atteignent ${areas} à z\u00a0≥\u00a0${threshold}`,
   bothHeading: 'Aires atteintes par les deux',

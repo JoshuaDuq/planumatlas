@@ -90,14 +90,21 @@
  },
  "circuits": {
   "heading": "Apprentissage guidé",
-  "search": "Rechercher des circuits",
-  "noResults": "Essayez le titre d’un circuit ou le nom d’un repère.",
+  "search": "Rechercher un circuit ou une carte",
+  "noResults": "Essayez le nom d’un circuit, d’un repère ou d’une carte.",
   "searchCount": [
-   "[0] → \"0 circuit guidé trouvé\"",
-   "[1] → \"1 circuit guidé trouvé\"",
-   "[2] → \"2 circuits guidés trouvés\"",
-   "[183] → \"183 circuits guidés trouvés\"",
-   "[12345] → \"12345 circuits guidés trouvés\""
+   "[0,1] → \"1 carte trouvée\"",
+   "[1,2] → \"2 cartes et 1 circuit guidé trouvés\"",
+   "[2,183] → \"183 cartes et 2 circuits guidés trouvés\"",
+   "[183,12345] → \"12345 cartes et 183 circuits guidés trouvés\"",
+   "[12345,0] → \"12345 circuits guidés trouvés\""
+  ],
+  "mapBridge": [
+   "[0,1,\"Alpha\"] → \"Circuits<NNBSP>: 1 carte correspond à «<NBSP>Alpha<NBSP>»\"",
+   "[1,2,\"\"] → \"Circuits<NNBSP>: 2 cartes et 1 circuit guidé correspondent à «<NBSP><NBSP>»\"",
+   "[2,183,\"Alpha\"] → \"Circuits<NNBSP>: 183 cartes et 2 circuits guidés correspondent à «<NBSP>Alpha<NBSP>»\"",
+   "[183,12345,\"\"] → \"Circuits<NNBSP>: 12345 cartes et 183 circuits guidés correspondent à «<NBSP><NBSP>»\"",
+   "[12345,0,\"Alpha\"] → \"Circuits<NNBSP>: 12345 circuits guidés correspondent à «<NBSP>Alpha<NBSP>»\""
   ],
   "landmarks": "Repères",
   "landmark": "Repère",
@@ -189,6 +196,11 @@
   "deficits": "Déficits",
   "search": "Rechercher un déficit",
   "searchLabel": "Rechercher un déficit ou une fonction cognitive",
+  "searchSource": {
+   "keyword": "Mot-clé",
+   "finding": "Résultat rapporté",
+   "network": "Réseau"
+  },
   "coverage": "{count} profils de déficits acquis de l’adulte",
   "noResults": "Essayez un autre terme ou une fonction cognitive.",
   "evidenceKind": [
@@ -373,7 +385,7 @@
   "shareNote": "Part de la sphère dans chaque région<NNBSP>; aucune région n’est à elle seule l’étiquette de la coordonnée",
   "rest": "Dans aucune de ces régions",
   "networks": "Réseaux de Yeo (7), d’après les parcelles de Schaefer",
-  "deep": "Gris profond (aseg)",
+  "deep": "Gris profond, tronc cérébral et cervelet (aseg)",
   "territoryNote": "Territoires typiques (Liu et al. 2023, recalés sur ce cerveau)<NNBSP>; pas les propres vaisseaux de ce cerveau",
   "download": "Télécharger CSV",
   "restCsv": "(dans aucune de ces régions)",
@@ -457,8 +469,7 @@
   "territoryByRegion": "territoire qui contient la majorité de chaque région",
   "cabNpByArea": "réseau CAB-NP de chaque aire HCP-MMP",
   "cabNpOtherLabels": "CAB-NP ne colore que les étiquettes HCP-MMP",
-  "domainsByArea": "fonctions neuropsychologiques de chaque aire HCP-MMP",
-  "domainsOtherLabels": "les fonctions neuropsychologiques ne colorent que les étiquettes HCP-MMP",
+  "domainsByRegion": "fonctions neuropsychologiques par région",
   "hcpDerived": "HCP dérivées",
   "julichDerived": "Julich-Brain dérivées",
   "schaeferDerived": "Schaefer dérivées",
@@ -559,6 +570,8 @@
   "range": "étendue",
   "noShown": "Aucune trajectoire ne satisfait ce filtre de longueur.",
   "about": "À propos de ces données",
+  "perSegment": "Par segment",
+  "endsUnfiltered": "Les pourcentages par région incluent toutes les trajectoires de ce suivi, même celles masquées par le filtre de longueur.",
   "profileRun": [
    "[\"Alpha\",\"\"] → \"Alpha<NNBSP>:  dans ce suivi\"",
    "[\"\",\"Alpha\"] → \"<NNBSP>: Alpha dans ce suivi\""
@@ -569,8 +582,8 @@
    "[\"\"] → \"Aucune région corticale ne reçoit  de ses extrémités.\""
   ],
   "endsNote": [
-   "[\"Alpha\",\"\"] → \"Part des extrémités de ses trajectoires à moins de Alpha de chaque région corticale de ce cerveau (Destrieux), régions sous  omises<NNBSP>; une extrémité proche de deux régions compte pour les deux. Le nombre de trajectoires est celui de ce suivi et ne mesure pas la force d’une connexion.\"",
-   "[\"\",\"Alpha\"] → \"Part des extrémités de ses trajectoires à moins de  de chaque région corticale de ce cerveau (Destrieux), régions sous Alpha omises<NNBSP>; une extrémité proche de deux régions compte pour les deux. Le nombre de trajectoires est celui de ce suivi et ne mesure pas la force d’une connexion.\""
+   "[\"Alpha\",\"\"] → \"Les pourcentages portent sur toutes les extrémités de ce suivi, quel que soit le filtre de longueur. Chaque extrémité est ramenée au centre du voxel le plus proche. Elle compte pour chaque région corticale (Destrieux) ayant un centre de voxel à Alpha ou moins de ce point. Les régions sous  sont omises. Le nombre de trajectoires est celui de ce suivi et ne mesure pas la force d’une connexion.\"",
+   "[\"\",\"Alpha\"] → \"Les pourcentages portent sur toutes les extrémités de ce suivi, quel que soit le filtre de longueur. Chaque extrémité est ramenée au centre du voxel le plus proche. Elle compte pour chaque région corticale (Destrieux) ayant un centre de voxel à  ou moins de ce point. Les régions sous Alpha sont omises. Le nombre de trajectoires est celui de ce suivi et ne mesure pas la force d’une connexion.\""
   ],
   "settings": "Affichage des faisceaux",
   "errors": {
@@ -622,11 +635,11 @@
    "layers": "Couche IV"
   },
   "paintTitles": {
-   "connectivity": "Choisi dans la fiche d’une région<NNBSP>: la connectivité fonctionnelle de repos de l’aire entourée avec toutes les autres (moyenne de groupe de 200 adultes). Choisissez une couleur pour la remplacer.",
+   "connectivity": "La carte montre la connectivité fonctionnelle au repos avec l’aire nommée dans la légende (moyenne de groupe de 200 adultes). Choisissez une couleur pour la remplacer.",
    "disorder": "Choisi dans la fiche d’une région<NNBSP>: les différences patients-témoins d’un trouble (consortium ENIGMA) sur Desikan-Killiany. Choisissez une couleur pour la remplacer.",
    "layers": "Choisi dans la fiche d’une région<NNBSP>: la part de la couche IV dans l’épaisseur du cortex de chaque parcelle, d’après un seul cerveau histologique (BigBrain). Choisissez une couleur pour la remplacer.",
    "highlight": "Choisi par vous<NNBSP>: les régions que vous avez surlignées, dans les couleurs choisies<NNBSP>; vos marques personnelles, pas des données. Choisissez une couleur pour la remplacer.",
-   "function": "Choisi dans l’onglet Fonctions<NNBSP>: fonctions sur les aires HCP-MMP où les études rapportent une activation (Neurosynth). Choisissez une couleur pour la remplacer.",
+   "function": "L’onglet Fonctions indique les régions où les études rapportent une activation (Neurosynth). Choisissez une couleur pour la remplacer.",
    "deficit": "Choisi dans l’onglet Déficits<NNBSP>: les régions citées par les constats du déficit ouvert, une couleur par constat. Choisissez une couleur pour la remplacer.",
    "lesion": "Choisi dans le rapport de la lésion<NNBSP>: les territoires des fonctions qu’elle atteint, ou les régions citées par ses constats. Choisissez une couleur pour la remplacer."
   },
@@ -658,6 +671,12 @@
   ],
   "internalHidden": "Anatomie interne masquée",
   "internalShown": "Anatomie interne affichée",
+  "cordShown": "Moelle épinière affichée",
+  "namesVisible": "Noms des régions affichés",
+  "namesHidden": "Noms des régions masqués",
+  "explodeOn": "Vue éclatée activée",
+  "explodeOff": "Vue éclatée désactivée",
+  "isolationOff": "Isolement désactivé",
   "shownCount": [
    "[\"Alpha\"] → \"Alpha parties affichées\"",
    "[\"\"] → \" parties affichées\""
@@ -806,9 +825,9 @@
    "[\"scan\",\"\"] → \"Terme Neurosynth. Constance z moyenne par aire<NNBSP>; plus foncé, plus constant. Les aires où l’IRM reste visible sont sous .\""
   ],
   "keyAll": [
-   "[\"tissue\"] → \"Chaque aire montre sa fonction la plus forte<NNBSP>; les aires couleur tissu n’en atteignent aucune. Choisissez-en une pour voir toutes ses aires.\"",
-   "[\"scan\"] → \"Chaque aire montre sa fonction la plus forte<NNBSP>; les aires où l’IRM reste visible n’en atteignent aucune. Choisissez-en une pour voir toutes ses aires.\"",
-   "[\"grey\"] → \"Chaque aire montre sa fonction la plus forte<NNBSP>; les aires grises n’en atteignent aucune. Choisissez-en une pour voir toutes ses aires.\""
+   "[\"tissue\"] → \"La couleur indique la fonction dont le z rapporté à son maximum HCP-MMP est le plus élevé. Les aires couleur tissu n’ont aucun z<NBSP>≥<NBSP>3 parmi les 11 fonctions affichées.\"",
+   "[\"scan\"] → \"La couleur indique la fonction dont le z rapporté à son maximum HCP-MMP est le plus élevé. Les aires où l’IRM reste visible n’ont aucun z<NBSP>≥<NBSP>3 parmi les 11 fonctions affichées.\"",
+   "[\"grey\"] → \"La couleur indique la fonction dont le z rapporté à son maximum HCP-MMP est le plus élevé. Les aires grises n’ont aucun z<NBSP>≥<NBSP>3 parmi les 11 fonctions affichées.\""
   ],
   "keyCompare": [
    "[\"tissue\"] → \"Les aires que chaque fonction atteint à z<NBSP>≥<NBSP>3, et celles que les deux atteignent. Les aires couleur tissu n’en atteignent aucune.\"",
@@ -1083,11 +1102,11 @@
   "all": "Toutes les fonctions",
   "allDetail": "Chaque aire dans la plus forte des fonctions de base de l’évaluation",
   "coverage": [
-   "[0,1] → \"0 fonction, une méta-analyse Neurosynth de la littérature d’activation sur les aires HCP-MMP<NNBSP>; la recherche trouve aussi 1 autre terme ou groupe clinique Neurosynth. Une carte de référence des activations rapportées par les études, et non une mesure de ce cerveau ni des capacités d’une personne.\"",
-   "[1,2] → \"1 fonction, une méta-analyse Neurosynth de la littérature d’activation sur les aires HCP-MMP<NNBSP>; la recherche trouve aussi 2 autres termes et groupes cliniques Neurosynth. Une carte de référence des activations rapportées par les études, et non une mesure de ce cerveau ni des capacités d’une personne.\"",
-   "[2,183] → \"2 fonctions, chacune une méta-analyse Neurosynth de la littérature d’activation sur les aires HCP-MMP<NNBSP>; la recherche trouve aussi 183 autres termes et groupes cliniques Neurosynth. Une carte de référence des activations rapportées par les études, et non une mesure de ce cerveau ni des capacités d’une personne.\"",
-   "[183,12345] → \"183 fonctions, chacune une méta-analyse Neurosynth de la littérature d’activation sur les aires HCP-MMP<NNBSP>; la recherche trouve aussi 12345 autres termes et groupes cliniques Neurosynth. Une carte de référence des activations rapportées par les études, et non une mesure de ce cerveau ni des capacités d’une personne.\"",
-   "[12345,0] → \"12345 fonctions, chacune une méta-analyse Neurosynth de la littérature d’activation sur les aires HCP-MMP. Une carte de référence des activations rapportées par les études, et non une mesure de ce cerveau ni des capacités d’une personne.\""
+   "[0,1] → \"0 fonction, une méta-analyse Neurosynth des études d’activation. Les cartes utilisent les aires de HCP-MMP, de Julich-Brain ou de Schaefer et les structures de FreeSurfer. La recherche trouve aussi 1 autre terme ou groupe clinique Neurosynth. Une carte de référence des activations rapportées par les études, et non une mesure de ce cerveau ni des capacités d’une personne.\"",
+   "[1,2] → \"1 fonction, une méta-analyse Neurosynth des études d’activation. Les cartes utilisent les aires de HCP-MMP, de Julich-Brain ou de Schaefer et les structures de FreeSurfer. La recherche trouve aussi 2 autres termes et groupes cliniques Neurosynth. Une carte de référence des activations rapportées par les études, et non une mesure de ce cerveau ni des capacités d’une personne.\"",
+   "[2,183] → \"2 fonctions, chacune une méta-analyse Neurosynth des études d’activation. Les cartes utilisent les aires de HCP-MMP, de Julich-Brain ou de Schaefer et les structures de FreeSurfer. La recherche trouve aussi 183 autres termes et groupes cliniques Neurosynth. Une carte de référence des activations rapportées par les études, et non une mesure de ce cerveau ni des capacités d’une personne.\"",
+   "[183,12345] → \"183 fonctions, chacune une méta-analyse Neurosynth des études d’activation. Les cartes utilisent les aires de HCP-MMP, de Julich-Brain ou de Schaefer et les structures de FreeSurfer. La recherche trouve aussi 12345 autres termes et groupes cliniques Neurosynth. Une carte de référence des activations rapportées par les études, et non une mesure de ce cerveau ni des capacités d’une personne.\"",
+   "[12345,0] → \"12345 fonctions, chacune une méta-analyse Neurosynth des études d’activation. Les cartes utilisent les aires de HCP-MMP, de Julich-Brain ou de Schaefer et les structures de FreeSurfer. Une carte de référence des activations rapportées par les études, et non une mesure de ce cerveau ni des capacités d’une personne.\""
   ],
   "noResults": "Cherchez une fonction, une tâche ou un stimulus, comme «<NBSP>faces<NBSP>» ou «<NBSP>reward<NBSP>», ou un groupe clinique comme «<NBSP>aphasia<NBSP>».",
   "term": [
@@ -1114,16 +1133,19 @@
   ],
   "areasHeading": "Aires et structures, de la plus forte à la plus faible",
   "more": [
-   "[0] → \"0 autres aires\"",
-   "[1] → \"1 autre aire\"",
-   "[2] → \"2 autres aires\"",
-   "[183] → \"183 autres aires\"",
-   "[12345] → \"12345 autres aires\""
+   "[0] → \"0 autres régions\"",
+   "[1] → \"1 autre région\"",
+   "[2] → \"2 autres régions\"",
+   "[183] → \"183 autres régions\"",
+   "[12345] → \"12345 autres régions\""
   ],
   "openArea": "Afficher l’aire",
   "overviewHeading": "Fonctions",
   "lesionHeading": "Déficits qui vérifient cette carte",
-  "lesionNote": "Part de chaque parcelle citée que la carte colore, mesurée sur fsaverage. Une vérification de la carte par les études lésionnelles, jamais ajustée pour réussir.",
+  "lesionNote": [
+   "[\"Alpha\"] → \"Ces vérifications utilisent toujours z<NBSP>≥<NBSP>Alpha. Les pourcentages corticaux indiquent la part des sommets de chaque parcelle situés dans les aires atteignant ce seuil sur fsaverage. Pour chaque structure de FreeSurfer, 100<NNBSP>% ou 0<NNBSP>% indique si sa moyenne atteint le seuil. La carte n’a jamais été ajustée pour réussir ces vérifications.\"",
+   "[\"\"] → \"Ces vérifications utilisent toujours z<NBSP>≥<NBSP>. Les pourcentages corticaux indiquent la part des sommets de chaque parcelle situés dans les aires atteignant ce seuil sur fsaverage. Pour chaque structure de FreeSurfer, 100<NNBSP>% ou 0<NNBSP>% indique si sa moyenne atteint le seuil. La carte n’a jamais été ajustée pour réussir ces vérifications.\""
+  ],
   "loading": [
    "[\"Alpha\"] → \"Préparation des aires Alpha…\"",
    "[\"\"] → \"Préparation des aires …\""
@@ -1136,12 +1158,12 @@
    "[\"Alpha\"] → \"Affichée sur les aires Alpha\"",
    "[\"\"] → \"Affichée sur les aires \""
   ],
-  "lesionsOn": "Les vérifications lésionnelles sont mesurées sur les aires HCP-MMP.",
-  "unmappedJulich": "Julich-Brain n’a pas encore cartographié environ un quart du cortex. Ces zones non cartographiées n’ont pas de score et restent grises, même là où une fonction est forte.",
+  "lesionsOn": "Les vérifications corticales utilisent les aires HCP-MMP.",
+  "unmappedJulich": "Julich-Brain n’a pas encore cartographié environ un quart du cortex. Ces zones non cartographiées n’ont pas de score et ne reçoivent aucune couleur fonctionnelle, même là où une fonction est forte.",
   "paintFrom": "Peindre les aires à partir de z ≥",
   "paintFromNote": [
-   "[\"Alpha\"] → \"Change ce qui est peint et compté. Les aires listées ci-dessous, et la liste de chaque région, gardent le seuil publié z<NBSP>≥<NBSP>Alpha.\"",
-   "[\"\"] → \"Change ce qui est peint et compté. Les aires listées ci-dessous, et la liste de chaque région, gardent le seuil publié z<NBSP>≥<NBSP>.\""
+   "[\"Alpha\"] → \"Change ce qui est peint et compté. Les listes de régions et les vérifications lésionnelles gardent le seuil publié z<NBSP>≥<NBSP>Alpha.\"",
+   "[\"\"] → \"Change ce qui est peint et compté. Les listes de régions et les vérifications lésionnelles gardent le seuil publié z<NBSP>≥<NBSP>.\""
   ],
   "mapOverlap": [
    "[\"Alpha\",\"\",\"Alpha\",\"\"] → \"Alpha du cortex où Alpha dépasse  se trouve dans ces aires, et la carte couvre  de leur cortex. Par surface sur ce cerveau<NNBSP>; les structures profondes ne sont pas comptées.\"",
@@ -1151,10 +1173,11 @@
    "[\"Alpha\",\"\"] → \"Alpha ne dépasse  nulle part sur le cortex.\"",
    "[\"\",\"Alpha\"] → \" ne dépasse Alpha nulle part sur le cortex.\""
   ],
+  "mapNoCortex": "Aucune aire corticale n’atteint le seuil de la fonction. La comparaison avec votre carte exclut les structures profondes.",
   "mapMeasuring": "Mesure du recouvrement avec votre carte…",
   "termsHeading": "Termes Neurosynth",
   "populationsHeading": "Groupes cliniques Neurosynth",
-  "caveat": "Là où les études de groupes en bonne santé rapportent une activation<NNBSP>: ni ce cerveau, ni ce qu’une lésion altérerait.",
+  "caveat": "Ces études peuvent inclure des groupes cliniques. Les pics rapportés ne mesurent pas l’activité de ce cerveau et ne prédisent pas les effets d’une lésion.",
   "consistencyNote": "La couleur reflète la constance des activations rapportées dans les études utilisant le terme de la carte. Elle ne signifie pas qu’une région sert uniquement cette fonction ni qu’une lésion à cet endroit cause nécessairement un déficit.",
   "overviewNote": "La vue d’ensemble combine plusieurs cartes de termes.",
   "compare": "Comparer",
@@ -1164,7 +1187,11 @@
    "[\"\"] → \"Choisissez deux fonctions ou termes à comparer\""
   ],
   "compareOpen": "Comparer",
-  "compareFull": "La comparaison en prend deux. Décochez-en une pour la remplacer.",
+  "compareFull": "Comparaison prête. Retirez un élément pour le remplacer.",
+  "compareRemove": [
+   "[\"Alpha\"] → \"Retirer Alpha de la comparaison\"",
+   "[\"\"] → \"Retirer  de la comparaison\""
+  ],
   "both": [
    "[\"Alpha\",\"\"] → \"Les deux atteignent Alpha à z<NBSP>≥<NBSP>\"",
    "[\"\",\"Alpha\"] → \"Les deux atteignent  à z<NBSP>≥<NBSP>Alpha\""
@@ -1338,12 +1365,14 @@
   "detailTipDismiss": "Ignorer l’astuce",
   "startOver": "Recommencer",
   "licenceTerms": "Vous pouvez partager et modifier Planum selon la licence GNU AGPL 3.0 ou ultérieure. Il est fourni sans garantie.",
-  "shortcuts": "Raccourcis clavier",
+  "shortcuts": "Raccourcis clavier et gestes",
   "theme": "Thème",
   "systemTheme": "Système",
   "systemThemeNote": "Suivre le réglage clair ou sombre de l’appareil",
   "lightTheme": "Clair",
+  "greyTheme": "Gris",
   "darkTheme": "Sombre",
+  "blackTheme": "Noir",
   "singleKeys": "Raccourcis à une touche",
   "singleKeysOn": "Oui",
   "singleKeysOff": "Non",
@@ -1377,6 +1406,7 @@
    "functions": "Fonctions",
    "deficits": "Déficits associés"
   },
+  "leadHint": "Aller à la rubrique complète",
   "copyValue": {
    "copy": "Copier",
    "copied": "Copié",
@@ -1461,13 +1491,13 @@
    "cells": "Cellules par (0,1<NNBSP>mm)³"
   },
   "patches": [
-   "[\"Alpha\",\"\"] → \"Cellules<NNBSP>: la moyenne de Alpha images de  découpées dans le même cerveau, chaque corps cellulaire compté, pas seulement les neurones.\"",
-   "[\"\",\"Alpha\"] → \"Cellules<NNBSP>: la moyenne de  images de Alpha découpées dans le même cerveau, chaque corps cellulaire compté, pas seulement les neurones.\""
+   "[\"Alpha\",\"\"] → \"Pour , la densité cellulaire est la moyenne sur Alpha images de ce même cerveau, ± un écart-type. Le décompte inclut tous les corps cellulaires détectés par l’algorithme, y compris ceux des cellules non neuronales.\"",
+   "[\"\",\"Alpha\"] → \"Pour Alpha, la densité cellulaire est la moyenne sur  images de ce même cerveau, ± un écart-type. Le décompte inclut tous les corps cellulaires détectés par l’algorithme, y compris ceux des cellules non neuronales.\""
   ],
   "paint": "Peindre la couche IV sur tout le cortex",
   "shown": "Sur le cerveau<NNBSP>: la part de la couche IV dans l’épaisseur du cortex, d’après BigBrain.",
-  "note": "Les couches de BigBrain<NNBSP>: un seul cerveau, celui d’un homme de 65 ans examiné après la mort, dont un réseau de neurones a segmenté les six couches, 83<NNBSP>% des points dans la bonne couche. Elles sont montrées à l’endroit correspondant, par recalage et par le nom de cette parcelle<NNBSP>; rien ici n’est mesuré dans ce cerveau.",
-  "basis": "Une part est l’épaisseur moyenne de la couche sur la parcelle divisée par la somme des six couches, si bien que la rétraction du tissu ne la change pas.",
+  "note": "Un réseau de neurones a segmenté les six couches corticales de BigBrain, le cerveau d’un homme de 65 ans examiné après sa mort. Avant le post-traitement, il a correctement classé en moyenne 83<NNBSP>% des points des régions de test exclues de l’entraînement. Le recalage et le nom des parcelles permettent de reporter ces estimations sur le cerveau affiché.",
+  "basis": "Chaque part est l’épaisseur moyenne de la couche, pondérée par la surface, divisée par la somme des moyennes des six couches. Une rétraction uniforme du tissu ne change pas ce rapport.",
   "failed": "Les couches n’ont pas pu être téléchargées.",
   "retry": "Réessayer",
   "paper": "Article (Wagstyl et al. 2020)",
@@ -1508,7 +1538,7 @@
    "[\"Alpha\"] → \"Centrée en Alpha sur ce cerveau (RAS de surface)\"",
    "[\"\"] → \"Centrée en  sur ce cerveau (RAS de surface)\""
   ],
-  "caveat": "Une forme placée sur ce cerveau et mesurée sur ses étiquettes de 1<NNBSP>mm. Pas la lésion d’un patient<NNBSP>; elle ne prédit aucun déficit.",
+  "caveat": "Cette lésion simulée est mesurée sur des grilles d’étiquettes de 1<NNBSP>mm et sur une grille de 0,8<NNBSP>mm pour NextBrain. Pas la lésion d’un patient<NNBSP>; elle ne prédit aucun déficit.",
   "measuring": "Mesure en cours…",
   "failed": "La lésion n’a pas pu être mesurée.",
   "volumeCaption": "Volume compris, cm³",
@@ -1516,6 +1546,8 @@
    "cortex": "Cortex",
    "white": "Substance blanche",
    "deep": "Gris profond",
+   "brainstem": "Tronc cérébral",
+   "cerebellar": "Cortex cérébelleux",
    "fluid": "LCS",
    "outside": "Hors cerveau"
   },
@@ -1603,15 +1635,15 @@
    "[\"Alpha\",0] → \"Alpha sur 0 citées\""
   ],
   "oneSide": {
-   "left": "Constat bilatéral<NNBSP>; cette lésion n’atteint que le côté gauche.",
-   "right": "Constat bilatéral<NNBSP>; cette lésion n’atteint que le côté droit."
+   "left": "Pour ce constat bilatéral, seul l’hémisphère gauche présente un chevauchement avec les régions citées.",
+   "right": "Pour ce constat bilatéral, seul l’hémisphère droit présente un chevauchement avec les régions citées."
   },
   "openFinding": "Ouvrir le constat",
   "slightFindings": [
    "[\"Alpha\"] → \"Alpha constats avec un chevauchement inférieur à 1<NNBSP>%\"",
    "[\"\"] → \" constats avec un chevauchement inférieur à 1<NNBSP>%\""
   ],
-  "unmeasured": "Les structures tracées seulement en maillage, comme le fornix ou les noyaux mamillaires, ne sont pas mesurées.",
+  "unmeasured": "Seuls les constats associés à des régions sur une grille d’étiquettes peuvent apparaître ici. Aucune région n’est associée aux constats sur les lésions du fornix et l’atrophie des corps mamillaires.",
   "keyFunctionsTitle": "Fonctions atteintes par la lésion",
   "keyFunctionsNote": "Le territoire entier de chaque fonction, une couleur par fonction dans l’ordre du classement<NNBSP>; une aire partagée par plusieurs fonctions prend la couleur de la première.",
   "keyTitle": "Constats près de la lésion",
@@ -1709,6 +1741,11 @@
   "downloadTable": "Télécharger le tableau en CSV",
   "tableDownloaded": "Fichier CSV du tableau des régions téléchargé.",
   "searchLabel": "Rechercher des régions",
+  "searchExample": "p. ex. hippocampe droit",
+  "shownOfTotal": [
+   "[\"Alpha\",\"\"] → \"Alpha sur \"",
+   "[\"\",\"Alpha\"] → \" sur Alpha\""
+  ],
   "searchResults": "Résultats de recherche",
   "browseAnatomy": "Parcourir l’anatomie",
   "cortex": "Cortex",
@@ -1799,7 +1836,7 @@
    "vertices": "Parts des sommets source assignés<NNBSP>; sommets non assignés exclus. Parts inférieures à 5<NNBSP>% masquées sans renormalisation.",
    "voxels": "Parts des voxels corticaux assignés<NNBSP>; voxels non assignés exclus. Parts inférieures à 5<NNBSP>% masquées sans renormalisation."
   },
-  "territory": "Les voxels du striatum dont la connectivité de repos ressemble le plus à ce réseau cortical (Choi et al. 2012).",
+  "territory": "Voxels du striatum attribués à ce réseau cortical sur la carte recalée (Choi et al. 2012).",
   "striatal": "Réseaux striataux (Choi et al. 2012)",
   "striatalNote": "Part des voxels de cette structure dans le territoire striatal de chaque réseau. Parts inférieures à 5<NNBSP>% masquées sans renormalisation.",
   "striatalUnassigned": [
@@ -1818,7 +1855,7 @@
    "[\"Alpha\",\"\"] → \"Une structure de moins de Alpha ne reçoit aucune part<NNBSP>: le recalage place une structure sur dix à plus de  de sa position.\"",
    "[\"\",\"Alpha\"] → \"Une structure de moins de  ne reçoit aucune part<NNBSP>: le recalage place une structure sur dix à plus de Alpha de sa position.\""
   ],
-  "striatalCaveat": "Un atlas de groupe recalé sur ce cerveau depuis le gabarit MNI152 de FSL<NNBSP>: les limites sont décalées de quelques millimètres, et chaque voxel ne montre que le réseau auquel sa connectivité ressemble le plus.",
+  "striatalCaveat": "Un atlas de groupe recalé sur ce cerveau depuis le gabarit MNI152 de FSL<NNBSP>: les limites sont décalées de quelques millimètres. L’atlas attribue les réseaux selon la connectivité au repos. Chaque voxel manquant prend le réseau du voxel étiqueté le plus proche dans la même structure.",
   "confidence": [
    "[\"Alpha\",\"\",\"Alpha\"] → \"Confiance de Choi<NNBSP>: Alpha de ses voxels étiquetés confiants,  faibles, Alpha comblés.\"",
    "[\"\",\"Alpha\",\"\"] → \"Confiance de Choi<NNBSP>:  de ses voxels étiquetés confiants, Alpha faibles,  comblés.\""
@@ -2226,6 +2263,10 @@
    "[\"Alpha\"] → \"Associée par son nom à l’étiquette Alpha des auteurs.\"",
    "[\"\"] → \"Associée par son nom à l’étiquette  des auteurs.\""
   ],
+  "basisParent": [
+   "[\"Alpha\"] → \"Cette structure reprend les données de stimulation de son groupe dans l’ensemble pédagogique pour Alpha.\"",
+   "[\"\"] → \"Cette structure reprend les données de stimulation de son groupe dans l’ensemble pédagogique pour .\""
+  ],
   "thalamus": "Les auteurs ont regroupé les contacts thalamiques par position, pas par noyau<NNBSP>; toute structure thalamique montre donc les trois sites.",
   "dataset": "Jeu de données Zenodo",
   "ftractCounts": [
@@ -2242,8 +2283,8 @@
    "[\"\",\"Alpha\"] → \"Trop peu de paires ou d’implantations pour un taux<NNBSP>:  aires. Jamais testées<NNBSP>: Alpha aires.\""
   ],
   "ftractNote": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"Part des paires stimulation–enregistrement où une impulsion unique a évoqué une réponse (signal en z supérieur à 5 en moins de 50<NNBSP>ms), agrégée par F-TRACT sur Alpha personnes épileptiques<NNBSP>; un taux exige  paires issues de Alpha implantations. Non mesuré dans ce cerveau<NNBSP>; chaque hémisphère montre ses propres valeurs.\"",
-   "[\"\",\"Alpha\",\"\"] → \"Part des paires stimulation–enregistrement où une impulsion unique a évoqué une réponse (signal en z supérieur à 5 en moins de 50<NNBSP>ms), agrégée par F-TRACT sur  personnes épileptiques<NNBSP>; un taux exige Alpha paires issues de  implantations. Non mesuré dans ce cerveau<NNBSP>; chaque hémisphère montre ses propres valeurs.\""
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Part des paires stimulation–enregistrement où une impulsion unique a évoqué une réponse (valeur absolue du score z supérieure à 5 en moins de 50<NNBSP>ms), agrégée par F-TRACT sur Alpha personnes épileptiques<NNBSP>; un taux exige  paires issues de Alpha implantations. Non mesuré dans ce cerveau<NNBSP>; chaque hémisphère montre ses propres valeurs.\"",
+   "[\"\",\"Alpha\",\"\"] → \"Part des paires stimulation–enregistrement où une impulsion unique a évoqué une réponse (valeur absolue du score z supérieure à 5 en moins de 50<NNBSP>ms), agrégée par F-TRACT sur  personnes épileptiques<NNBSP>; un taux exige Alpha paires issues de  implantations. Non mesuré dans ce cerveau<NNBSP>; chaque hémisphère montre ses propres valeurs.\""
   ],
   "ftractBasis": [
    "[\"Alpha\"] → \"Associée par son nom à l’aire Alpha de Julich-Brain 3.0 dans F-TRACT. F-TRACT a situé les contacts avec la carte volumique de Julich-Brain dans l’espace MNI152, pas sur cette surface.\"",
@@ -2263,8 +2304,8 @@
   "distanceAxis": "Distance entre centroïdes, mm",
   "delayAxis": "Délai du pic, ms",
   "delayNote": [
-   "[\"Alpha\"] → \"Délai du pic<NNBSP>: le moment où le premier pic d’une réponse a atteint son maximum, médiane des paires qui ont répondu, donnée là où au moins Alpha l’ont fait. Distance<NNBSP>: entre les centroïdes des deux aires dans ce cerveau, pas entre les contacts. Une réponse peut passer par plus d’une synapse<NNBSP>; un délai n’est donc pas un temps de conduction le long d’une seule fibre. MAD<NNBSP>: écart absolu médian.\"",
-   "[\"\"] → \"Délai du pic<NNBSP>: le moment où le premier pic d’une réponse a atteint son maximum, médiane des paires qui ont répondu, donnée là où au moins  l’ont fait. Distance<NNBSP>: entre les centroïdes des deux aires dans ce cerveau, pas entre les contacts. Une réponse peut passer par plus d’une synapse<NNBSP>; un délai n’est donc pas un temps de conduction le long d’une seule fibre. MAD<NNBSP>: écart absolu médian.\""
+   "[\"Alpha\"] → \"Délai du pic<NNBSP>: temps entre la stimulation et le premier pic de |z| au-dessus de 5, médiane des paires qui ont répondu, donnée là où au moins Alpha l’ont fait. Distance<NNBSP>: entre les centroïdes des deux aires dans ce cerveau, pas entre les contacts. Une réponse peut passer par plus d’une synapse<NNBSP>; un délai n’est donc pas un temps de conduction le long d’une seule fibre. MAD<NNBSP>: écart absolu médian.\"",
+   "[\"\"] → \"Délai du pic<NNBSP>: temps entre la stimulation et le premier pic de |z| au-dessus de 5, médiane des paires qui ont répondu, donnée là où au moins  l’ont fait. Distance<NNBSP>: entre les centroïdes des deux aires dans ce cerveau, pas entre les contacts. Une réponse peut passer par plus d’une synapse<NNBSP>; un délai n’est donc pas un temps de conduction le long d’une seule fibre. MAD<NNBSP>: écart absolu médian.\""
   ],
   "delayUnplotted": [
    "[\"Alpha\"] → \"Non tracés, faute de distance dans ce cerveau<NNBSP>: Alpha délais dans cette aire ou avec une aire qu’il ne porte pas.\"",
@@ -2308,11 +2349,11 @@
    "[\"\",\"Alpha\"] → \"<NBSP>≤<NBSP>r<NBSP><<NBSP>Alpha\""
   ],
   "keyNote": [
-   "[\"Alpha\",\"scan\"] → \"Corrélation moyenne de groupe avec l’aire entourée<NNBSP>; plus foncé, plus forte. Les aires où l’examen apparaît sont sous r Alpha, comme la moitié de toutes les paires.\"",
-   "[\"\",\"grey\"] → \"Corrélation moyenne de groupe avec l’aire entourée<NNBSP>; plus foncé, plus forte. Les aires grises sont sous r , comme la moitié de toutes les paires.\"",
-   "[\"Alpha\",\"tissue\"] → \"Corrélation moyenne de groupe avec l’aire entourée<NNBSP>; plus foncé, plus forte. Les aires couleur de tissu sont sous r Alpha, comme la moitié de toutes les paires.\"",
-   "[\"\",\"scan\"] → \"Corrélation moyenne de groupe avec l’aire entourée<NNBSP>; plus foncé, plus forte. Les aires où l’examen apparaît sont sous r , comme la moitié de toutes les paires.\"",
-   "[\"Alpha\",\"grey\"] → \"Corrélation moyenne de groupe avec l’aire entourée<NNBSP>; plus foncé, plus forte. Les aires grises sont sous r Alpha, comme la moitié de toutes les paires.\""
+   "[\"Alpha\",\"scan\"] → \"Une teinte plus foncée indique une corrélation moyenne de groupe plus forte avec l’aire nommée dans le titre. Les aires où l’examen apparaît n’ont pas de valeur pour la paire ou ont un r arrondi inférieur à Alpha. Environ la moitié des paires sont sous ce seuil.\"",
+   "[\"\",\"grey\"] → \"Une teinte plus foncée indique une corrélation moyenne de groupe plus forte avec l’aire nommée dans le titre. Les aires grises n’ont pas de valeur pour la paire ou ont un r arrondi inférieur à . Environ la moitié des paires sont sous ce seuil.\"",
+   "[\"Alpha\",\"tissue\"] → \"Une teinte plus foncée indique une corrélation moyenne de groupe plus forte avec l’aire nommée dans le titre. Les aires couleur de tissu n’ont pas de valeur pour la paire ou ont un r arrondi inférieur à Alpha. Environ la moitié des paires sont sous ce seuil.\"",
+   "[\"\",\"scan\"] → \"Une teinte plus foncée indique une corrélation moyenne de groupe plus forte avec l’aire nommée dans le titre. Les aires où l’examen apparaît n’ont pas de valeur pour la paire ou ont un r arrondi inférieur à . Environ la moitié des paires sont sous ce seuil.\"",
+   "[\"Alpha\",\"grey\"] → \"Une teinte plus foncée indique une corrélation moyenne de groupe plus forte avec l’aire nommée dans le titre. Les aires grises n’ont pas de valeur pour la paire ou ont un r arrondi inférieur à Alpha. Environ la moitié des paires sont sous ce seuil.\""
   ]
  },
  "disorders": {
@@ -2345,12 +2386,12 @@
    "[\"\"] → \"Sur le cerveau<NNBSP>: .\""
   ],
   "cohort": [
-   "[\"Alpha\",\"\"] → \"Alpha patients,  témoins\"",
-   "[\"\",\"Alpha\"] → \" patients, Alpha témoins\""
+   "[\"Alpha\",\"\"] → \"Les effectifs médians par région étaient de Alpha patients et  témoins\"",
+   "[\"\",\"Alpha\"] → \"Les effectifs médians par région étaient de  patients et Alpha témoins\""
   ],
   "note": [
-   "[\"Alpha\"] → \"Différences de groupe issues des groupes de travail du consortium ENIGMA, des milliers de personnes examinées dans de nombreux sites, ajustées pour la taille de la tête<NNBSP>; seules les différences qui survivent au taux de fausses découvertes de Alpha de chaque tableau sont listées. La plupart sont faibles<NNBSP>: patients et témoins se recouvrent presque entièrement, si bien qu’aucune ne dit quoi que ce soit d’une personne.\"",
-   "[\"\"] → \"Différences de groupe issues des groupes de travail du consortium ENIGMA, des milliers de personnes examinées dans de nombreux sites, ajustées pour la taille de la tête<NNBSP>; seules les différences qui survivent au taux de fausses découvertes de  de chaque tableau sont listées. La plupart sont faibles<NNBSP>: patients et témoins se recouvrent presque entièrement, si bien qu’aucune ne dit quoi que ce soit d’une personne.\""
+   "[\"Alpha\"] → \"Les groupes de travail du consortium ENIGMA ont comparé patients et témoins dans plusieurs centres. Les ajustements varient selon l’étude et la mesure. Seules les différences qui survivent au taux de fausses découvertes de Alpha de chaque tableau sont listées. La plupart sont faibles<NNBSP>: patients et témoins se recouvrent presque entièrement, si bien qu’aucune ne dit quoi que ce soit d’une personne.\"",
+   "[\"\"] → \"Les groupes de travail du consortium ENIGMA ont comparé patients et témoins dans plusieurs centres. Les ajustements varient selon l’étude et la mesure. Seules les différences qui survivent au taux de fausses découvertes de  de chaque tableau sont listées. La plupart sont faibles<NNBSP>: patients et témoins se recouvrent presque entièrement, si bien qu’aucune ne dit quoi que ce soit d’une personne.\""
   ],
   "basis": {
    "thickness": "Rapportée par région de Desikan-Killiany, l’atlas sur lequel un trouble peint est montré<NNBSP>; non mesurée dans ce cerveau.",
@@ -2493,7 +2534,7 @@
  "territories": {
   "heading": "Vascularisation artérielle typique",
   "basis": {
-   "vertices": "Part des sommets piaux de cette région dans chaque territoire.",
+   "vertices": "Part des sommets de cette région dans chaque territoire, mesurée à mi-distance entre la surface piale et celle de la substance blanche.",
    "voxels": "Part des voxels de cette région dans chaque territoire."
   },
   "unassigned": [
@@ -2501,8 +2542,8 @@
    "[\"\"] → \" ne se trouve dans aucun territoire de l’atlas.\""
   ],
   "within": [
-   "[\"Alpha\"] → \"Tous les voxels étiquetés à moins de Alpha de cette structure se trouvent dans ce territoire.\"",
-   "[\"\"] → \"Tous les voxels étiquetés à moins de  de cette structure se trouvent dans ce territoire.\""
+   "[\"Alpha\"] → \"Dans un rayon de Alpha autour de cette structure, seul ce territoire représente au moins 1<NNBSP>% des voxels étiquetés.\"",
+   "[\"\"] → \"Dans un rayon de  autour de cette structure, seul ce territoire représente au moins 1<NNBSP>% des voxels étiquetés.\""
   ],
   "border": [
    "[\"Alpha\"] → \"Une limite de territoire passe à moins de Alpha de cette structure<NNBSP>; le territoire qui occupe la plus grande part de ce voisinage vient en premier.\"",
@@ -2516,7 +2557,7 @@
  },
  "cerebellarFunctions": {
   "heading": "Régions fonctionnelles (atlas de groupe)",
-  "basis": "Part des voxels de ce lobule dans chaque région fonctionnelle.",
+  "basis": "Part des voxels de la structure sélectionnée dans chaque région fonctionnelle.",
   "unassigned": [
    "[\"Alpha\"] → \"Alpha ne se trouve dans aucune région que l’atlas trace sur ce cerveau.\"",
    "[\"\"] → \" ne se trouve dans aucune région que l’atlas trace sur ce cerveau.\""
@@ -2524,7 +2565,7 @@
   "caveat": "Un atlas de groupe issu de sept jeux de données d’IRMf de tâches (Nettekoven et al. 2024), recalé sur ce cerveau depuis le gabarit SUIT<NNBSP>: pas la fonction mesurée de ce cerveau. Le recalage décale les limites de quelques millimètres, et les limites fonctionnelles individuelles diffèrent de celles du groupe."
  },
  "shortcuts": {
-  "title": "Raccourcis clavier",
+  "title": "Raccourcis clavier et gestes",
   "close": "Fermer",
   "rangeTo": "à",
   "groups": [
@@ -2652,20 +2693,20 @@
      "Faire tourner le modèle"
     ],
     [
-     "Glisser avec le bouton droit, ou avec Maj",
-     "Déplacer le modèle dans la vue<NNBSP>; sur un écran tactile, glisser à deux doigts"
+     "Glisser à deux doigts, avec le bouton droit ou avec Maj",
+     "Déplacer le modèle dans la vue"
     ],
     [
-     "Défiler ou pincer",
-     "Zoomer vers le point visé, ou reculer"
+     "Pincer ou défiler",
+     "Zoomer ou dézoomer autour du point visé"
     ],
     [
-     "Cliquer ou toucher",
+     "Toucher ou cliquer",
      "Sélectionner une région"
     ],
     [
-     "Double-cliquer ou toucher deux fois",
-     "Centrer la vue sur ce point<NNBSP>; le modèle tourne ensuite autour de lui"
+     "Toucher deux fois ou double-cliquer",
+     "Centrer la vue sur ce point. Le modèle tourne ensuite autour de lui."
     ]
    ]
   ],
@@ -2698,6 +2739,7 @@
   "navigationHintTractsTouch": "Glisser<NNBSP>: tourner, pincer<NNBSP>: zoom",
   "keyboardHint": "Vue 3D (flèches<NNBSP>: tourner, + −<NNBSP>: zoom)",
   "viewAria": "Vue anatomique",
+  "showKey": "Afficher la légende",
   "namedView": [
    "[\"Alpha\"] → \"Vue alpha\"",
    "[\"\"] → \"Vue \""
@@ -2846,6 +2888,7 @@
    "[\"\"] → \"Voir la suite ( étapes)\""
   ],
   "yourTurn": "Essayez",
+  "useArrows": "Utiliser les flèches",
   "didIt": "Fait",
   "template": {
    "welcome": "Ce cerveau est une moyenne des IRM de 152 jeunes adultes. Explorez ses régions pour étudier leur anatomie. Ce n’est pas de l’anatomie clinique.",
@@ -2867,12 +2910,12 @@
    {
     "id": "turn",
     "title": "Tourner le cerveau",
-    "body": "Faites-le glisser pour le tourner. Molette ou pincement pour zoomer. Glissez avec Maj, ou à deux doigts sur un écran tactile, pour le déplacer<NNBSP>; double-cliquez ou touchez deux fois un point pour y centrer la vue."
+    "body": "Glissez pour tourner. Au clavier, choisissez «<NBSP>Utiliser les flèches<NBSP>». Molette ou pincement pour zoomer. Glissez avec Maj ou à deux doigts pour déplacer la vue. Double-cliquez ou touchez deux fois un point pour le centrer."
    },
    {
     "id": "openRegion",
     "title": "Ouvrir une région",
-    "body": "Cliquez ou touchez une région du cerveau."
+    "body": "Choisissez une région sur le cerveau, dans la liste ou via la recherche."
    },
    {
     "id": "regionDetail",
@@ -3150,12 +3193,12 @@
   "functions": {
    "scope": "Là où les études d’imagerie d’une fonction rapportent une activation.",
    "shows": "Chacune des 70 fonctions est un terme Neurosynth<NNBSP>: là où ses études rapportent une activation constante, moyennée sur chaque aire HCP-MMP et 19 structures FreeSurfer, et sur chaque aire Julich-Brain et Schaefer pour leurs listes. Une aire appartient à une fonction quand son z moyen atteint 3. La recherche propose 277 autres termes.",
-   "source": "Neurosynth version 7, la littérature d’activation chez des groupes en bonne santé. Les études sont choisies automatiquement<NNBSP>: une étude compte quand son résumé emploie assez souvent le terme (TF-IDF), quelle que soit sa tâche. Chaque carte est calculée sur le gabarit MNI152, moyennée par aire et peinte sur les aires de ce cerveau.",
+   "source": "Neurosynth version 7. Les études sont sélectionnées selon les termes de leur résumé (TF-IDF), sans filtrage selon la tâche ni l’état de santé des participants. Chaque carte est calculée sur le gabarit MNI152, moyennée par aire et peinte sur les aires de ce cerveau.",
    "caution": "Une activation n’est ni ce cerveau ni ce qu’une lésion à cet endroit altérerait<NNBSP>: les données lésionnelles sont dans l’onglet Déficits. Le z de constance croît avec le nombre d’études, si bien que les grandes littératures atteignent plus d’aires. Le cortex à perte de signal (orbitofrontal, temporal antérieur) atteint peu de fonctions."
   },
   "deficits": {
    "scope": "Données lésionnelles<NNBSP>: là où une lésion est liée à un déficit.",
-   "shows": "177 déficits acquis de l’adulte, chacun rapporté sur les régions d’atlas que des études de patients publiées y associent. Un profil réunit une à six observations, chacune peinte dans sa propre couleur. Chaque observation cite des études qui l’appuient ou la nuancent, et indique sa limite et la façon dont l’anatomie de l’étude est devenue des parcelles d’atlas.",
+   "shows": "177 déficits acquis de l’adulte, chacun rapporté sur les régions d’atlas que des études de patients publiées y associent. Chaque profil réunit une à six observations. Seules celles associées à des régions de l’atlas peuvent colorer le cerveau. Chaque observation cite ses études, expose ses limites et explique le choix de cartographie. Certaines citent aussi des études qui la nuancent.",
    "source": "Une sélection choisie de 1<NNBSP>286 études indexées dans PubMed<NNBSP>: cartographies lésionnelles, séries de cas, études de cas et méta-analyses. 217 d’entre elles ont été extraites du seul résumé. Les parcelles sont des étiquettes d’atlas sur un cerveau de référence, et non des volumes lésionnels.",
    "caution": "La littérature est sélectionnée, sans revue systématique, et le catalogue n’est ni diagnostique ni pronostique. Des associations de groupe tracées sur un seul cerveau de référence ne prédisent pas le déficit d’un patient individuel. Une parcelle peut être tracée entière là où une étude n’en impliquait qu’une partie<NNBSP>; la substance blanche reste sans couleur."
   },
@@ -3179,7 +3222,7 @@
   "lesion": {
    "shows": "Une sphère de 3 à 30<NBSP>mm de rayon placée sur le cerveau ou sur une face de coupe. Le rapport donne les tissus et les régions qu’elle contient, classe les fonctions et les observations de déficit dont elle recouvre les régions, et compte les trajectoires reconstruites qui la traversent.",
    "source": "Mesurée dans le navigateur sur les volumes d’étiquettes de 1<NBSP>mm publiés pour ce sujet, les territoires de l’onglet Fonctions, les régions citées par les observations de l’onglet Déficits et les faisceaux de ce cerveau.",
-   "caution": "Elle mesure un recouvrement sur un seul cerveau<NNBSP>; elle ne prédit aucun déficit. Une sphère ignore la forme vasculaire, de substance blanche et de réseau des lésions réelles. Les territoires des fonctions sont des cartes d’activation chez des personnes en bonne santé, et non des cartes lésion–déficit."
+   "caution": "Elle mesure un recouvrement sur un seul cerveau<NNBSP>; elle ne prédit aucun déficit. Une sphère ignore la forme vasculaire, de substance blanche et de réseau des lésions réelles. Les territoires des fonctions résument les pics rapportés par des études qui peuvent inclure des groupes cliniques. Ils ne cartographient pas les effets des lésions."
   },
   "coordinate": {
    "shows": "Une coordonnée publiée dans un gabarit MNI nommé, placée sur ce cerveau et marquée d’une sphère de 5<NBSP>mm. Le rapport donne la part de la sphère dans chaque région, jamais une seule parcelle corticale.",
@@ -3229,7 +3272,7 @@
    "[\"Alpha\"] → \"throws items.slice(...).join is not a function\"",
    "[\"\"] → \"Chaque réseau est plus corrélé en lui-même qu’avec tout autre<NNBSP>: son bloc sur la diagonale est le plus clair de sa ligne.\""
   ],
-  "limbic": "Les parcelles limbiques se trouvent là où l’IRMf perd du signal, dans le cortex orbitofrontal et le pôle temporal, et sont faiblement corrélées avec tout, y compris entre elles.",
+  "limbic": "Les parcelles limbiques se trouvent là où l’IRMf perd du signal, dans le cortex orbitofrontal et le pôle temporal. Des sept réseaux, le réseau limbique a la plus faible corrélation moyenne entre parcelles distinctes.",
   "independent": "Les réseaux ont été tirés des examens d’autres personnes que ces corrélations<NNBSP>: les blocs ne sont pas les réseaux qui se retrouvent eux-mêmes.",
   "positive": [
    "[\"Alpha\"] → \"Sans régression du signal global, presque toutes les paires sont positives (Alpha ici). Une corrélation n’est pas une connexion.\"",
@@ -3286,11 +3329,11 @@
  },
  "languageNetworkPanel": {
   "intro": [
-   "[0] → \"La part de 0 personnes dont les aires du langage comprennent chaque point du cortex. Chaque personne a lu ou entendu des phrases, et le dixième du cortex qui y répondait le plus, face à un contrôle dépourvu de sens, a tenu lieu de ses aires du langage.\"",
-   "[1] → \"La part de 1 personnes dont les aires du langage comprennent chaque point du cortex. Chaque personne a lu ou entendu des phrases, et le dixième du cortex qui y répondait le plus, face à un contrôle dépourvu de sens, a tenu lieu de ses aires du langage.\"",
-   "[2] → \"La part de 2 personnes dont les aires du langage comprennent chaque point du cortex. Chaque personne a lu ou entendu des phrases, et le dixième du cortex qui y répondait le plus, face à un contrôle dépourvu de sens, a tenu lieu de ses aires du langage.\"",
-   "[183] → \"La part de 183 personnes dont les aires du langage comprennent chaque point du cortex. Chaque personne a lu ou entendu des phrases, et le dixième du cortex qui y répondait le plus, face à un contrôle dépourvu de sens, a tenu lieu de ses aires du langage.\"",
-   "[12345] → \"La part de 12<NNBSP>345 personnes dont les aires du langage comprennent chaque point du cortex. Chaque personne a lu ou entendu des phrases, et le dixième du cortex qui y répondait le plus, face à un contrôle dépourvu de sens, a tenu lieu de ses aires du langage.\""
+   "[0] → \"La part de 0 personnes dont les aires du langage comprennent chaque point du cortex. Chaque personne a lu ou entendu des phrases. Pour définir ses aires du langage, l’atlas retient les 10<NNBSP>% des sommets du maillage cortical dont la statistique t est la plus élevée pour le contraste entre phrases et condition témoin, les deux hémisphères confondus.\"",
+   "[1] → \"La part de 1 personnes dont les aires du langage comprennent chaque point du cortex. Chaque personne a lu ou entendu des phrases. Pour définir ses aires du langage, l’atlas retient les 10<NNBSP>% des sommets du maillage cortical dont la statistique t est la plus élevée pour le contraste entre phrases et condition témoin, les deux hémisphères confondus.\"",
+   "[2] → \"La part de 2 personnes dont les aires du langage comprennent chaque point du cortex. Chaque personne a lu ou entendu des phrases. Pour définir ses aires du langage, l’atlas retient les 10<NNBSP>% des sommets du maillage cortical dont la statistique t est la plus élevée pour le contraste entre phrases et condition témoin, les deux hémisphères confondus.\"",
+   "[183] → \"La part de 183 personnes dont les aires du langage comprennent chaque point du cortex. Chaque personne a lu ou entendu des phrases. Pour définir ses aires du langage, l’atlas retient les 10<NNBSP>% des sommets du maillage cortical dont la statistique t est la plus élevée pour le contraste entre phrases et condition témoin, les deux hémisphères confondus.\"",
+   "[12345] → \"La part de 12<NNBSP>345 personnes dont les aires du langage comprennent chaque point du cortex. Chaque personne a lu ou entendu des phrases. Pour définir ses aires du langage, l’atlas retient les 10<NNBSP>% des sommets du maillage cortical dont la statistique t est la plus élevée pour le contraste entre phrases et condition témoin, les deux hémisphères confondus.\""
   ],
   "key": "Part des personnes",
   "range": [
@@ -3446,7 +3489,7 @@
  "julichProbabilities": {
   "heading": "À la coordonnée elle-même",
   "section": "Probabilités Julich-Brain",
-  "note": "La part des cerveaux post-mortem cartographiés par Julich-Brain dans lesquels chaque aire couvrait ce point MNI, lue au voxel de 1 mm le plus proche. Elles appartiennent à la coordonnée, pas à ce cerveau.",
+  "note": "Julich-Brain estime la probabilité de trouver chaque aire au voxel de 1 mm le plus proche de ce point MNI. Ces estimations issues de cartes post-mortem décrivent la coordonnée dans l’atlas.",
   "differs": "Les parts Julich-Brain de la sphère comptent la carte de surface de l’atlas sur ce cerveau, faite à partir des mêmes cerveaux par une autre voie<NNBSP>: leur aire la plus grande peut différer de la plus probable ici.",
   "none": [
    "[\"Alpha\"] → \"Aucune aire n’atteint Alpha de probabilité ici.\"",

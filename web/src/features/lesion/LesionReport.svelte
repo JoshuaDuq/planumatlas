@@ -9,11 +9,13 @@
   import '../inspector/inspector.css';
   import './report.css';
   import { networkCss } from '../../lib/core/catalog/networks.ts';
-  import { count, decimal, formatRas, grouped, withUnit } from '../../lib/core/format.ts';
+  import { count, formatRas, grouped, withUnit } from '../../lib/core/format.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import {
     lesionSides,
+    measuredTenth,
     regionRows,
+    regionWithSide,
     sharePercent,
     territoryRows,
   } from '../../lib/core/lesion/report.ts';
@@ -37,7 +39,7 @@
     lang,
     deficitsFirst,
     atlases,
-    label,
+    label: regionName,
     bundleName,
     functionName,
     groupName,
@@ -116,8 +118,9 @@
   /** Functions shown under each group before the rest fold. */
   const LEADING = 3;
 
+  const label = (id: string) => regionWithSide(id, regionName(id), lang);
   const share = (fraction: number) => sharePercent(fraction, lang);
-  const cm3 = (mm3: number) => decimal(mm3 / 1000, 1, lang);
+  const cm3 = (mm3: number) => measuredTenth(mm3 / 1000, lang);
   const mm3 = (value: number) => withUnit(grouped(Math.round(value)), 'mm³', lang);
 </script>
 

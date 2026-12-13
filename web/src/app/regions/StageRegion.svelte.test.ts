@@ -261,6 +261,42 @@ describe('the stage layout', () => {
     expect(document.activeElement).toBe(toggle);
   });
 
+  test('a narrow strip offers one key control which opens the legend and returns focus', async () => {
+    await page.viewport(320, 256);
+    await boot();
+    const viewport = document.getElementById('viewport')!;
+    viewport.style.cssText = 'width: 320px; height: 204px';
+    const expose = (width: number) =>
+      engine.emit('viewport', {
+        visibleRect: { x: 320 - width, y: 0, width, height: 204 },
+        hostSize: { width: 320, height: 204 },
+      });
+    const lowerSheet = vi.fn(() => {
+      app.stage.sheetFull = false;
+      expose(204);
+    });
+    app.registerPorts({ lowerSheet });
+    engine.model.setSurfaceColor('network');
+    expose(204);
+    flushSync();
+    const toggle = viewport.querySelector<HTMLButtonElement>('#network-key .stage-key-toggle')!;
+    toggle.focus();
+    app.stage.sheetFull = true;
+    expose(44);
+    const trigger = page.getByRole('button', { name: 'Show colour key' });
+    await expect.element(trigger).toHaveFocus();
+    const box = trigger.element().getBoundingClientRect();
+    expect(box.width).toBe(44);
+    expect(box.height).toBe(44);
+    expect(box.right).toBe(viewport.getBoundingClientRect().right);
+    expect(toggle.checkVisibility()).toBe(false);
+    await userEvent.keyboard('{Enter}');
+    expect(lowerSheet).toHaveBeenCalledWith({ instant: true });
+    await expect.element(toggle).toHaveFocus();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(toggle.getBoundingClientRect().width).toBeGreaterThan(100);
+  });
+
   test('a full phone sheet hides the dock, the gizmo, the scale bar and the letters', async () => {
     await boot();
     const dock = document.querySelector<HTMLElement>('.stage-dock')!;
@@ -541,6 +577,21 @@ describe('the dock and the keys', () => {
     expect(typeof openFunction.mock.calls[0]![0]).toBe('string');
   });
 
+  test('a tract snapshot omits the hidden palette until a region keeps it visible', async () => {
+    await boot();
+    engine.model.setSurfaceColor('network');
+    engine.model.ghostAround([]);
+    flushSync();
+    const capture = async () => {
+      await (region as never as { saveImage(): Promise<void> }).saveImage();
+      return vi.mocked(snapshot.saveSnapshot).mock.calls.at(-1)![1].surfaceColor;
+    };
+    expect(await capture()).toBeUndefined();
+    engine.model.select('destrieux:left:30');
+    flushSync();
+    expect(await capture()).toBe('network');
+  });
+
   test('streamlines drawn show the direction key', async () => {
     await boot();
     expect(document.getElementById('direction-key')).toBeNull();
@@ -564,6 +615,8 @@ describe('the visual field map', () => {
     flushSync();
     expect(app.world!.view.current.lesson.map).toBe('visual-field');
     expect(document.getElementById('network-key')).toBeNull();
+    await (region as never as { saveImage(): Promise<void> }).saveImage();
+    expect(vi.mocked(snapshot.saveSnapshot).mock.calls.at(-1)![1].circuitMap).toBe('visual-field');
   });
 });
 

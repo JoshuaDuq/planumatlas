@@ -19,7 +19,7 @@ from ..labels import nextbrain
 from ..sources import declares
 from ..surfaces.geometry import partition_surface, partition_vertex_labels
 from . import networks
-from .cortical_thickness import check_order
+from .cortical_thickness import check_order, published_parcels
 
 LAYER = "networks_17"
 ATLAS_ID = "yeo17"
@@ -207,12 +207,7 @@ def measure(config, regions, nextbrain_source=None):
                 region_id = f"{atlas['id']}:{hemisphere}:{label}"
                 by_region[region_id] = field[np.unique(partition.faces[partition.labels == label])]
                 shares[region_id] = counts(indices[prefix][labels == label])
-        published = [region for region in regions if region["id"] in by_region]
-        if {region["id"] for region in published} != set(by_region):
-            raise ValueError(f"{atlas['id']}: the published regions are not the cortex's parcels")
-        for region in published:
-            if region["vertex_count"] != len(by_region[region["id"]]):
-                raise ValueError(f"{region['id']}: its mesh has another vertex count")
+        published = published_parcels(atlas, regions, by_region)
         fields[atlas["id"]] = np.concatenate(
             [by_region[region["id"]] for region in published]
         ).astype(np.uint8)

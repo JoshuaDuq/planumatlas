@@ -11,7 +11,7 @@ from ..labels import cerebellum
 from ..labels.placement import placements
 from ..labels.volumes import validate_same_grid
 from ..sources import ROOT, declares
-from .arterial_territories import grid_counts
+from .registration import cut_atlas_record, dice, grid_counts
 
 ATLAS_ID = "nettekoven"
 LAYER = "cerebellar_functions"
@@ -98,10 +98,6 @@ def value_of(index, hemisphere):
 
 def region_id(hemisphere, region):
     return f"{ATLAS_ID}:{hemisphere}:{region['id']}"
-
-
-def dice(a, b):
-    return float(2 * np.sum(a & b) / (np.sum(a) + np.sum(b)))
 
 
 def checks(values, lobules, aseg, cerebnet):
@@ -270,13 +266,7 @@ def export_cut_atlas(config, definition, image, codes, labels, regions):
 
 
 def cut_atlas(definition):
-    return {
-        "id": ATLAS_ID,
-        "label": definition["label"],
-        "citation": definition["doi"],
-        "surface": False,
-        "procedure": "registered-template",
-    }
+    return cut_atlas_record(ATLAS_ID, definition)
 
 
 def metadata(config, definition):

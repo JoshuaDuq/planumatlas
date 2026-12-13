@@ -2,7 +2,7 @@
   import { flushSync, hasContext, untrack } from 'svelte';
   import { ALL_DOMAINS, functionName } from '../../lib/core/catalog/neuropsych-domains.ts';
   import { isIndependentTractReference } from '../../lib/core/diffusion/presentation.ts';
-  import { t } from '../../lib/core/i18n/index.ts';
+  import { circuitMapName, t } from '../../lib/core/i18n/index.ts';
   import { keyGround } from '../../lib/core/state/paint.ts';
   import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
   import { documentTitle, offeredNotice, searchLabel } from '../../lib/core/workspace.ts';
@@ -24,7 +24,6 @@
   import ListView from '../../features/workspace/ListView.svelte';
   import Workspace from '../../features/workspace/Workspace.svelte';
   import { APP, getApp } from '../application.svelte.ts';
-  import type { CircuitMap } from '../../lib/core/learning/session.ts';
   import type { World } from '../application.svelte.ts';
 
   let { lang }: { lang: Language } = $props();
@@ -33,17 +32,7 @@
   const app = hasContext(APP) ? getApp() : null;
   const world = $derived(app?.world ?? null);
 
-  // The copy area that names each map.
-  const MAP_AREAS = {
-    'visual-field': 'visualField',
-    'body-map': 'bodyMap',
-    'language-network': 'languageNetwork',
-  } as const satisfies Record<CircuitMap, string>;
-
   /** The explorers whose state the list and the detail share, built once for the world they run in. */
-  /** The open map's name, as the strip and the location bar give it. */
-  const mapName = (map: CircuitMap, language: Language) => t(language, MAP_AREAS[map]).name;
-
   function explorers({
     engine,
     session,
@@ -168,7 +157,11 @@
       return { kind: 'lesson', label, clearable: false };
     }
     if (current.explorer === 'circuits' && current.lesson.map) {
-      return { kind: 'lesson', label: mapName(current.lesson.map, current.lang), clearable: false };
+      return {
+        kind: 'lesson',
+        label: circuitMapName(current.lesson.map, current.lang),
+        clearable: false,
+      };
     }
     return {};
   });
@@ -182,7 +175,7 @@
     if (!world) return null;
     const { explorer, lesson, lang: language } = world.view.current;
     if (explorer !== 'circuits') return null;
-    if (lesson.map) return mapName(lesson.map, language);
+    if (lesson.map) return circuitMapName(lesson.map, language);
     return lesson.circuit ? world.circuits.get(lesson.circuit).name[language] : null;
   });
 
@@ -338,6 +331,7 @@
     search={label
       ? {
           label,
+          prompt: current.explorer === 'deficits' ? t(lang, 'clinical').search : undefined,
           query,
           onopen: () => app.ports.focusSearch(current.explorer),
         }

@@ -53,6 +53,27 @@ describe('the stage status', () => {
 });
 
 describe('the one tooltip', () => {
+  test('detail navigation puts keyboard hints above the bar, clear of the region title', async () => {
+    await shell.open();
+    shell.engine.emit('pick', { id: 'learning:left:hippocampus', point: null });
+    flushSync();
+    await userEvent.tab();
+    const bar = document.querySelector<HTMLElement>('.detail-location')!;
+    const triggers = [...bar.querySelectorAll<HTMLElement>('[data-tooltip]')];
+    expect(triggers.length).toBeGreaterThanOrEqual(3);
+    for (const trigger of triggers) {
+      trigger.focus();
+      const tip = page.getByRole('tooltip');
+      const key = trigger.getAttribute('aria-keyshortcuts') ?? '';
+      await expect.element(tip).toHaveTextContent(trigger.dataset.tooltip! + key);
+      await vi.waitFor(() => {
+        const box = tip.element().getBoundingClientRect();
+        expect(box.top).toBeGreaterThanOrEqual(0);
+        expect(box.bottom).toBeLessThanOrEqual(bar.getBoundingClientRect().top);
+      });
+    }
+  });
+
   test('serves the masthead by keyboard focus, and a control of the panels', async () => {
     await shell.open();
     await tabTo(page.getByRole('button', { name: 'More settings' }).element());
@@ -91,13 +112,13 @@ describe('the dialogs', () => {
   test('the native dialogs are children of the app root, and an open one makes the regions inert', async () => {
     await shell.open();
     // Provenance joins them when first asked for (BUILD-15); MastheadRegion's tests open it.
-    expect(dialogs().map(titleOf).sort()).toEqual(['Feedback', 'Keyboard shortcuts']);
+    expect(dialogs().map(titleOf).sort()).toEqual(['Feedback', 'Keyboard shortcuts and gestures']);
     for (const dialog of dialogs()) expect(dialog.parentElement).toBe(shell.target);
 
     shell.app.ports.toggleShortcuts({ instant: true });
     flushSync();
     const open = dialogs().find((dialog) => dialog.open)!;
-    expect(titleOf(open)).toBe('Keyboard shortcuts');
+    expect(titleOf(open)).toBe('Keyboard shortcuts and gestures');
     expect(open.matches(':modal')).toBe(true);
     // The dialog's own header is not a second banner.
     expect(page.getByRole('banner').elements()).toHaveLength(1);
@@ -180,6 +201,33 @@ describe('the ports', () => {
     expect(document.activeElement).toBe(
       page.getByRole('button', { name: 'More settings' }).element(),
     );
+  });
+
+  test('both hands-on stops work from the keyboard with single keys off', async () => {
+    await shell.open({ hash: '#anatomy=cdmd&lang=en', firstVisit: true });
+    shell.app.keyPreference.set(false);
+    await page.getByRole('button', { name: 'Take the tour' }).click();
+    await expect.element(page.getByRole('button', { name: 'Start tour' })).toBeVisible();
+    await page.getByRole('button', { name: 'Start tour' }).click();
+    const turn = page.getByRole('button', { name: 'Use arrow keys' });
+    await expect.element(turn).toBeVisible();
+    await userEvent.keyboard('{Shift>}{Tab}{Tab}{/Shift}');
+    await expect.element(turn).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    expect(document.activeElement).toBe(shell.engine.canvas);
+    await userEvent.keyboard('{ArrowLeft}');
+    await expect.element(page.getByRole('heading', { name: 'Open a region' })).toBeVisible();
+    await userEvent.keyboard('{Shift>}{Tab}{Tab}{/Shift}');
+    await expect.element(page.getByRole('button', { name: 'Search regions' })).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    const field = page.getByRole('combobox', { name: 'Search regions' });
+    await expect.element(field).toHaveFocus();
+    await field.fill('right hippocampus');
+    await userEvent.keyboard('{Enter}');
+    await expect.element(page.getByRole('heading', { name: 'The region in detail' })).toBeVisible();
+    expect(shell.engine.model.state.selectedRegion?.id).toBe('learning:right:hippocampus');
+    await page.getByRole('button', { name: 'Close the tour' }).click();
+    await vi.waitFor(() => expect(shell.engine.model.state.selectedRegion).toBeNull());
   });
 
   test('declining the tour invitation hides it for good and hands focus to the tab in front', async () => {

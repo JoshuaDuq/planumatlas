@@ -31,6 +31,10 @@ export const ICONS = {
 
   fullscreen: { shapes: [path('M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5')] },
   camera: { shapes: [path('M8 5l2-2h4l2 2h4v15H4V5h4Z'), circle(12, 12, 4)] },
+  legend: {
+    shapes: [path('M3 4h4v4H3zM3 10h4v4H3zM3 16h4v4H3zM11 6h10M11 12h7M11 18h9')],
+    size: 20,
+  },
   // Copying: the view's link, a value, and the check that confirms either.
   link: {
     shapes: [
@@ -53,6 +57,11 @@ export const ICONS = {
   // A link that opens a new tab (T1).
   'external-link': { shapes: [path('M14 4h6v6m0-6-9 9M18 14v5H5V6h5')], size: 12 },
   reset: { shapes: [path('M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5')] },
+  orientation: {
+    shapes: [path('M12 6v7m-6 4 6-4 6 4'), circle(12, 4, 2), circle(4, 18, 2), circle(20, 18, 2)],
+    size: 20,
+    strokeWidth: 1.75,
+  },
   // A table saved as a file.
   download: { shapes: [path('M12 4v11m-5-5 5 5 5-5M5 20h14')] },
 

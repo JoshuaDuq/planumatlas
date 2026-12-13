@@ -3,8 +3,8 @@ import { percent } from '../../lib/core/format.ts';
 import { scanCopy, t } from '../../lib/core/i18n/index.ts';
 import {
   COLOUR_SCALES,
-  mapNumber,
   mapTitle,
+  scaleNumber,
   volumeParts,
 } from '../../lib/core/user-map/display.ts';
 import type { MapLayer, UserMapStore } from '../../lib/state/user-map.svelte.ts';
@@ -34,14 +34,14 @@ export function mapKey(
     rows.push({
       id: 'positive',
       ramp: css(positive),
-      label: copy.keyRange(statistic, mapNumber(threshold, lang), mapNumber(max, lang)),
+      label: copy.keyRange(statistic, scaleNumber(threshold, lang), scaleNumber(max, lang)),
     });
   }
   if (low < -threshold) {
     rows.push({
       id: 'negative',
       ramp: css(negative),
-      label: copy.keyRange(statistic, mapNumber(-threshold, lang), mapNumber(-max, lang)),
+      label: copy.keyRange(statistic, scaleNumber(-threshold, lang), scaleNumber(-max, lang)),
     });
   }
   const { slot } = map;
@@ -95,7 +95,7 @@ function mapCaption(
       ...(state.summary.volumes > 1
         ? [copy.captionVolume(...volumeParts(state.summary, map.volume, lang))]
         : []),
-      copy.captionScale(statistic, mapNumber(threshold, lang), mapNumber(max, lang)),
+      copy.captionScale(statistic, scaleNumber(threshold, lang), scaleNumber(max, lang)),
       ...(map.minVoxels > 1 ? [copy.captionMinVoxels(String(map.minVoxels))] : []),
       ...(opacity < 1 ? [copy.captionOpacity(percent(opacity, lang))] : []),
       ...(maps.surface === 'pial' ? [] : [copy.captionSurface(copy.surfaces[maps.surface])]),

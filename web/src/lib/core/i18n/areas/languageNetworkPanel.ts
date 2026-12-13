@@ -3,7 +3,7 @@ import { percent } from '../../format.ts';
 
 export const en = {
   intro: (people: number) =>
-    `The share of ${people.toLocaleString('en')} people whose language areas include each point of the cortex. Each person read or heard sentences, and the tenth of the cortex that responded most against a control without meaning stood for their language areas.`,
+    `The share of ${people.toLocaleString('en')} people whose language areas include each point of the cortex. Each person read or heard sentences. The atlas defines their language areas as the 10% of surface vertices with the highest t-values for sentences versus a control, pooling both hemispheres.`,
   key: 'Share of people',
   range: (floor: number, top: number) => `${percent(floor)} to ${percent(top)} or more`,
   under: (floor: number) => `Under ${percent(floor)}`,
@@ -31,7 +31,7 @@ export const en = {
 
 export const fr: typeof en = {
   intro: (people) =>
-    `La part de ${people.toLocaleString('fr')} personnes dont les aires du langage comprennent chaque point du cortex. Chaque personne a lu ou entendu des phrases, et le dixième du cortex qui y répondait le plus, face à un contrôle dépourvu de sens, a tenu lieu de ses aires du langage.`,
+    `La part de ${people.toLocaleString('fr')} personnes dont les aires du langage comprennent chaque point du cortex. Chaque personne a lu ou entendu des phrases. Pour définir ses aires du langage, l’atlas retient les 10 % des sommets du maillage cortical dont la statistique t est la plus élevée pour le contraste entre phrases et condition témoin, les deux hémisphères confondus.`,
   key: 'Part des personnes',
   range: (floor, top) => `De ${percent(floor, 'fr')} à ${percent(top, 'fr')} ou plus`,
   under: (floor) => `Moins de ${percent(floor, 'fr')}`,

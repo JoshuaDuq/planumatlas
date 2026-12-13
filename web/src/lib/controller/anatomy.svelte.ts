@@ -183,6 +183,8 @@ export function createAnatomyCommands(
     }
   }
 
+  const choices = new Set<(id: string) => void>();
+
   function selectNow(
     id: string | null,
     { frame = false, picked = false, fromQuery }: SelectOptions,
@@ -205,6 +207,10 @@ export function createAnatomyCommands(
     }
     ui.dismissHelp();
     if (frame && !same) focusSelection({ named: true });
+    // The tree passes an empty query. Wait until a downloaded or revealed region really opens.
+    if (picked || fromQuery !== undefined) {
+      for (const listener of choices) listener(id);
+    }
   }
 
   /**
@@ -704,6 +710,11 @@ export function createAnatomyCommands(
   return {
     selectRegion,
     pickRegion,
+    /** Direct choices from the brain, tree or search, excluding scripted selections and Undo. */
+    onRegionChoice(listener: (id: string) => void) {
+      choices.add(listener);
+      return () => choices.delete(listener);
+    },
     undoPick,
     /** Whether the notice's Undo of a stage click still applies: the click's region is still the selection. */
     get pickUndoable(): boolean {

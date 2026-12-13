@@ -70,6 +70,28 @@ describe('the readout', () => {
     );
   });
 
+  test('when the cut and aseg disagree on hemisphere, each label keeps its side', () => {
+    // CDMD (−3, −54, +23): NextBrain 12025, aseg 3.
+    const cut = { hemisphere: 'right' } as const;
+    const sample = { name: 'Left-Cerebral-Cortex', labelId: 3, cutRegion: cut, agreement: null };
+    expect(readoutText('RAS', sample, 'en', 'Precuneus')).toBe(
+      'RAS: Precuneus, right · Left cerebral cortex (label 3)',
+    );
+    expect(readoutText('RAS', sample, 'fr', 'Précunéus')).toBe(
+      'RAS\u202f: Précunéus, droite · Cortex cérébral gauche (étiquette 3)',
+    );
+    // CDMD (−3, −55, −11): neither translated name includes a side.
+    const other = {
+      name: 'Right-Cerebellum-Cortex',
+      labelId: 47,
+      cutRegion: { hemisphere: 'left' },
+      agreement: null,
+    } as const;
+    expect(readoutText('RAS', other, 'en', 'Granular cell layer of pva')).toBe(
+      'RAS: Granular cell layer of pva, left · Cerebellar cortex, right (label 47)',
+    );
+  });
+
   test('a sample with no name is unlabelled, never "(label undefined)"', () => {
     const empty = readoutText(
       position,
@@ -105,6 +127,11 @@ describe("the names of a plane's controls", () => {
   test("saving is confirmed in the reader's language", () => {
     expect(savedAnnouncement('axial', 'en')).toBe('Saved the axial section as a PNG.');
     expect(savedAnnouncement('sagittal', 'fr')).toBe('Coupe sagittale enregistrée au format PNG.');
+  });
+
+  test('the linked MRI file name distinguishes an exact entry from the adjacent slice', () => {
+    expect(pngFileName('sub_013', 'sagittal', 1.49, true)).toBe('sub_013-sagittal-1.49mm.png');
+    expect(pngFileName('sub_013', 'sagittal', -2.501, true)).toBe('sub_013-sagittal--2.501mm.png');
   });
 
   test('the file is named by subject, plane and offset to one decimal', () => {

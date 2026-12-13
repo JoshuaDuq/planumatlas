@@ -9,7 +9,6 @@ directory is not run again.
 
 import argparse
 import csv
-import hashlib
 import json
 import os
 import re
@@ -27,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.labels import boundary_certainty, nextbrain
 from brain_model.labels.volumes import offset_by, resample_nearest
-from brain_model.sources import ROOT, read_config, sha256
+from brain_model.sources import ROOT, read_config, sha256, tree_sha256
 
 CACHE = ROOT / "data/cache"
 RUNTIME = Path(__file__).resolve().parent / "freesurfer"
@@ -76,15 +75,6 @@ WORKAROUNDS = {
         "attribute of it is used."
     ),
 }
-
-
-def tree_sha256(directory):
-    digest = hashlib.sha256()
-    # macOS writes `._name` AppleDouble metadata beside every file on the exFAT cache
-    # drive; they are not atlas content, and NextBrain reads only label_*.npz.
-    for path in sorted(p for p in directory.rglob("*") if p.is_file() and not p.name.startswith("._")):
-        digest.update(f"{path.relative_to(directory)}\0{sha256(path)}\n".encode())
-    return digest.hexdigest()
 
 
 def verify_runtime(config, freesurfer):

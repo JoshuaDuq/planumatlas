@@ -50,9 +50,10 @@ def read_label_key(path=LABEL_KEY):
         count = sum(side == hemisphere for side, _ in areas)
         if count != AREAS_PER_HEMISPHERE:
             raise ValueError(f"{count} {hemisphere} areas, not {AREAS_PER_HEMISPHERE}")
-    if sorted(networks) != list(range(1, len(networks) + 1)):
+    keys = sorted(networks)
+    if keys != list(range(1, len(networks) + 1)):
         raise ValueError("Network keys must run from 1 without gaps")
-    return areas, [networks[key] for key in sorted(networks)]
+    return areas, [networks[key] for key in keys]
 
 
 def assign(regions, areas):
@@ -76,7 +77,7 @@ def partition(regions):
         "id": ATLAS_ID,
         "atlas": SURFACE_ATLAS,
         "networks": [name for name, _ in networks],
-        "colors": {name: color for name, color in networks},
+        "colors": dict(networks),
         "regions": assign(regions, areas),
     }
 

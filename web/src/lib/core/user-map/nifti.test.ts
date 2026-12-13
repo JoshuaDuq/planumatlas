@@ -4,6 +4,8 @@ import { resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { afterEach, test, vi } from 'vitest';
 import { readRepoJson, repoRoot } from '../../../../test/repo.ts';
+import { carryImage } from './carry.ts';
+import { volumeParts } from './display.ts';
 import { MAX_FILE_BYTES, MAX_VALUES, MAX_VOXELS, readMapFile, readNifti } from './nifti.ts';
 
 const FIXTURES = 'web/src/lib/core/user-map/fixtures/';
@@ -68,13 +70,14 @@ test('the sform places a map when its code is set, over a different qform', asyn
   await assertReadsAsNibabel('float32-sform.nii');
 });
 
-test('a grid in metres or microns cannot be read as millimetres', async () => {
+test('a grid in metres or microns is refused where millimetres are required', async () => {
   for (const spatial of [1, 3, 7]) {
     const file = fixture('float32-sform.nii', (view) => view.setUint8(123, spatial | 8));
-    await assert.rejects(readNifti(file), { code: 'spatialUnits' });
-    await assert.rejects(readNifti(Uint8Array.from(gzipSync(new Uint8Array(file))).buffer), {
-      code: 'spatialUnits',
-    });
+    await assert.rejects(readNifti(file, 'millimetres'), { code: 'spatialUnits' });
+    await assert.rejects(
+      readNifti(Uint8Array.from(gzipSync(new Uint8Array(file))).buffer, 'millimetres'),
+      { code: 'spatialUnits' },
+    );
   }
   // NiBabel leaves the units unspecified by default. The time bits do not set a spatial unit.
   for (const spatial of [0, 2]) {
@@ -89,6 +92,33 @@ test('a qform with a higher code than the sform still loses to it, as in nibabel
 
 test('a big-endian int16 map is scaled and placed by its qform with qfac −1', async () => {
   await assertReadsAsNibabel('int16-be-qform.nii');
+});
+
+test('an sform in micrometres places the voxel axes and origin in millimetres', async () => {
+  const file = fixture('float32-sform.nii', (view) => {
+    view.setUint8(123, 3 | 16); // NIFTI_UNITS_MICRON | NIFTI_UNITS_MSEC
+    [0, -2000, 0, -42000, 2000, 0, 0, 22000, 0, 0, 3000, 6000].forEach((v, i) =>
+      view.setFloat32(280 + 4 * i, v, true),
+    );
+  });
+  assert.deepEqual((await readNifti(file)).voxelToWorld, [
+    [0, -2, 0, -42],
+    [2, 0, 0, 22],
+    [0, 0, 3, 6],
+    [0, 0, 0, 1],
+  ]);
+});
+
+test('a qform in metres converts both spacing and translation to millimetres', async () => {
+  const file = fixture('int16-be-qform.nii', (view) => {
+    view.setUint8(123, 1); // NIFTI_UNITS_METER
+    for (const offset of [256, 260, 264]) view.setFloat32(offset, 0, false);
+    view.setFloat32(80, 0.002, false);
+    view.setFloat32(268, -0.042, false);
+  });
+  const { voxelToWorld } = await readNifti(file);
+  assert.ok(Math.abs(voxelToWorld[0]![0]! - 2) < 1e-6);
+  assert.ok(Math.abs(voxelToWorld[0]![3]! + 42) < 1e-5);
 });
 
 test('a gzipped mask reads as the file inside it', async () => {
@@ -165,6 +195,36 @@ test('a series reads each volume in the file’s order, and its spacing in secon
   // nibabel's own header and concat_imgs leave the unit unknown: no time is guessed.
   assert.equal((await readNifti(series(3, 2, 1))).secondsPerVolume, null);
   assert.equal((await readNifti(series(3, 2 | 8, 0))).secondsPerVolume, null);
+});
+
+test('series times include the NIfTI time origin in the same units as the spacing', async () => {
+  const times = async (units: number, spacing: number, offset: number) => {
+    const file = series(3, 2 | units, spacing);
+    new DataView(file).setFloat32(136, offset, true);
+    const image = await readNifti(file);
+    // Sample the fixture's first voxel on a tiny grid to exercise the summary sent to the UI.
+    const point = Float32Array.of(-60.25, 40.5, -20.75);
+    const side = { pial: point, white: point };
+    const { summary } = carryImage(
+      image,
+      0,
+      {
+        origin: [0, 0, 0],
+        shape: [2, 2, 2],
+        spacing: 1,
+        map(_x, _y, _z, out) {
+          out.set(point);
+          return true;
+        },
+      },
+      { left: side, right: side },
+    );
+    return image.volumes.map((_, index) => volumeParts(summary, index, 'en')[2]);
+  };
+  assert.deepEqual(await times(16, 720, 1500), ['1.5\u202fs', '2.22\u202fs', '2.94\u202fs']);
+  assert.deepEqual(await times(24, 500000, -500000), ['−0.5\u202fs', '0\u202fs', '0.5\u202fs']);
+  assert.deepEqual(await times(8, 2, 0), ['0\u202fs', '2\u202fs', '4\u202fs']);
+  assert.deepEqual(await times(0, 2, 3), [null, null, null]);
 });
 
 test('a volume over MAX_VOXELS, or a series over MAX_VALUES, is refused by its size', async () => {

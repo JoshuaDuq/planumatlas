@@ -290,6 +290,19 @@ test('each finding takes the next colour, a region shared by two the first, and 
   );
 });
 
+test('search context retains the matching words only when the name and domain cannot explain a hit', () => {
+  const data = fixture();
+  data.associations[0].title = { en: 'Memory study', fr: 'Étude de la mémoire' };
+  data.associations[0].network = { en: 'Memory network', fr: 'Réseau de la mémoire' };
+  const catalog = create(data);
+  const context = (query: string) => catalog.searchContext('amnesia', query, 'fr');
+  for (const q of ['', 'amnesie', 'memoire', 'absent']) assert.equal(context(q), null);
+  assert.deepEqual(context(' OUBLI '), { source: 'keyword', text: 'oubli' });
+  assert.deepEqual(context('etude'), { source: 'finding', text: 'Étude de la mémoire' });
+  assert.deepEqual(context('reseau'), { source: 'network', text: 'Réseau de la mémoire' });
+  assert.equal(catalog.searchContext('amnesia', 'oubli', 'en'), null);
+});
+
 test('CAT-45 · a deficit named by the query comes first, then the rest alphabetically; an unknown language fails', () => {
   const data = fixture();
   data.groups.push({ id: 'language', name: text });

@@ -5,7 +5,7 @@ import type { Plugin } from 'vite';
 import { parse } from 'yaml';
 import {
   citationFields,
-  identifiersOf,
+  createCitationLookup,
   REFERENCES_FILE,
   type ReferenceLibrary,
   type Work,
@@ -89,21 +89,17 @@ function hcpAcknowledgement(bibliography: string): string {
  * record stops the build.
  */
 export function libraryFrom(sources: LibrarySources): ReferenceLibrary {
-  const byDoi = new Map(
-    Object.entries(sources.records).flatMap(([key, record]) =>
-      record.doi ? [[record.doi, key] as const] : [],
-    ),
-  );
+  const keysFor = createCitationLookup(sources.records);
   const cited = [
     ...sources.manifests.flatMap((manifest) => citationFields(manifest)),
     ...sources.tractSources,
-  ].map(identifiersOf);
+  ];
   const keys = new Set([
-    ...cited.flatMap(({ dois }) => dois.map((doi) => byDoi.get(doi) ?? `doi:${doi}`)),
-    ...cited.flatMap(({ pmids }) => pmids.map((pmid) => `pmid:${pmid}`)),
+    ...cited.flatMap(keysFor),
     ...sources.clinicalPmids.map((pmid) => `pmid:${pmid}`),
   ]);
-  const missing = [...keys].filter((key) => !Object.hasOwn(sources.records, key)).sort();
+  const sorted = [...keys].sort();
+  const missing = sorted.filter((key) => !Object.hasOwn(sources.records, key));
   if (missing.length) {
     throw new Error(
       `data/reference-records.json has no record for ${missing.join(', ')}. ` +
@@ -112,7 +108,7 @@ export function libraryFrom(sources: LibrarySources): ReferenceLibrary {
   }
   const { citation } = sources;
   return {
-    works: Object.fromEntries([...keys].sort().map((key) => [key, workOf(sources.records[key]!)])),
+    works: Object.fromEntries(sorted.map((key) => [key, workOf(sources.records[key]!)])),
     planum: {
       type: 'software',
       title: citation.title,

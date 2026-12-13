@@ -82,7 +82,7 @@ describe('a region’s detail', () => {
     const lead = detail().querySelector('dl.region-lead')!;
     const rows = [...lead.querySelectorAll('dt')].map((label) => [
       label.textContent,
-      label.nextElementSibling!.textContent,
+      label.nextElementSibling!.textContent!.trim(),
     ]);
     expect(rows.map(([label]) => label)).toEqual(['Network', 'Functions', 'Linked deficits']);
     expect(rows[0]![1]).toMatch(/^Somatomotor 69\s?%$/);
@@ -91,6 +91,22 @@ describe('a region’s detail', () => {
     // Before the commands and the folded measurements.
     const focus = page.getByRole('button', { name: 'Focus', exact: true }).element();
     expect(lead.compareDocumentPosition(focus) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // The preview goes to its whole section, with no change of region or tab.
+    for (const [index, key] of ['network', 'functions', 'deficits'].entries()) {
+      const preview = lead.querySelectorAll('button')[index]!;
+      const section = detail().querySelector<HTMLDetailsElement>(`[data-lead="${key}"] > details`)!;
+      const summary = section.querySelector('summary')!;
+      await userEvent.click(preview);
+      expect(section.open).toBe(true);
+      expect(document.activeElement).toBe(summary);
+      expect(state().selectedRegion!.id).toBe('destrieux:left:29');
+      expect(state().explorer).toBe('anatomy');
+      // Returning to the same preview must not toggle the evidence shut.
+      preview.focus();
+      await userEvent.keyboard('{Enter}');
+      expect(section.open).toBe(true);
+      expect(document.activeElement).toBe(summary);
+    }
   });
 
   test('axe is clean with the search icon above the detail, in both themes', async () => {
@@ -139,10 +155,10 @@ describe('other tabs', () => {
     await world.excursions.openCircuit(world.circuits.all[0]!.id);
     flushSync();
     await expect.poll(() => detail().hidden).toBe(false);
-    await userEvent.click(searchIcon('Search circuits'));
+    await userEvent.click(searchIcon('Search circuits and maps'));
     expect(list().hidden).toBe(false);
     expect(document.activeElement).toBe(
-      page.getByRole('searchbox', { name: 'Search circuits' }).element(),
+      page.getByRole('searchbox', { name: 'Search circuits and maps' }).element(),
     );
   });
 });
@@ -177,6 +193,39 @@ describe('a circuit’s diagram', () => {
 });
 
 describe('the phone sheet', () => {
+  test('opening a section at the bottom shows its first row and keeps the summary in reach', async () => {
+    await shell.open();
+    await page.viewport(375, 667);
+    await pick('learning:right:hippocampus');
+    await pick('learning:right:hippocampus');
+    const body = detail().querySelector<HTMLElement>('.detail-body')!;
+    // Wait for the second pick to finish raising the sheet before placing the heading.
+    await expect.poll(() => body.getBoundingClientRect().bottom).toBeLessThanOrEqual(innerHeight);
+    await expect.poll(() => body.clientHeight).toBeGreaterThan(120);
+    const summary = detail().querySelector<HTMLElement>('.region-index .related summary')!;
+    const section = summary.closest('details')!;
+    summary.scrollIntoView({ block: 'end' });
+    const frame = body.getBoundingClientRect();
+    expect(summary.getBoundingClientRect().bottom).toBeCloseTo(frame.bottom, 0);
+    const before = body.scrollTop;
+    await userEvent.click(summary);
+    await expect.poll(() => body.scrollTop).toBeGreaterThan(before);
+    const row = section.querySelector('button')!;
+    expect(row.getBoundingClientRect().bottom).toBeLessThanOrEqual(frame.bottom + 1);
+    expect(summary.getBoundingClientRect().top).toBeGreaterThanOrEqual(frame.top - 1);
+    expect(document.activeElement).toBe(summary);
+    const open = body.scrollTop;
+    // The closed panel scrolls no further than about here: the browser may take back a
+    // fraction of a pixel, which reads as one. The summary must not jump.
+    const moved = () => Math.abs(body.scrollTop - open);
+    await userEvent.keyboard('{Enter}');
+    expect(section.open).toBe(false);
+    expect(moved()).toBeLessThanOrEqual(1);
+    await userEvent.keyboard('{Enter}');
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    expect(moved()).toBeLessThanOrEqual(1);
+  });
+
   test('the search icon is on screen and takes a tap', async () => {
     await shell.open();
     await page.viewport(375, 812);

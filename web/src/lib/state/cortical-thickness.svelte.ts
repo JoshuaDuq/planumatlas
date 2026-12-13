@@ -1,11 +1,9 @@
 import { fetchAsset } from '../core/assets/asset-cache.ts';
 import type { RegionThickness } from '../core/catalog/cortical-thickness.ts';
 import type { Region } from '../types/index.ts';
+import { createDownload, type DownloadState } from './download.svelte.ts';
 
-export type RegionThicknessState =
-  | { status: 'idle' | 'loading' }
-  | { status: 'ready'; data: RegionThickness }
-  | { status: 'error'; error: unknown };
+export type RegionThicknessState = DownloadState<RegionThickness>;
 
 /**
  * Each cortical region's mean thickness, downloaded once, when a cortical region's measurements are
@@ -20,26 +18,22 @@ export function createRegionThicknessStore({
   regions: ReadonlyMap<string, Region>;
   fetch?: (url: URL) => Promise<ArrayBuffer>;
 }) {
-  let state = $state.raw<RegionThicknessState>({ status: 'idle' });
+  const download = createDownload<RegionThickness>();
   return {
     get state() {
-      return state;
+      return download.state;
     },
     load({ retry = false }: { retry?: boolean } = {}): void {
-      if (!url || (state.status !== 'idle' && !(retry && state.status === 'error'))) return;
-      state = { status: 'loading' };
+      if (!url) return;
       // The reader comes with the file: nothing of it is needed before (BUILD-15).
-      Promise.all([fetch(url), import('../core/catalog/cortical-thickness.ts')])
-        .then(([buffer, { readRegionThickness }]) =>
-          readRegionThickness(JSON.parse(new TextDecoder().decode(buffer)), regions),
-        )
-        .then(
-          (data) => (state = { status: 'ready', data }),
-          (error: unknown) => {
-            state = { status: 'error', error };
-            console.error(error);
-          },
-        );
+      download.load(
+        () =>
+          Promise.all([fetch(url), import('../core/catalog/cortical-thickness.ts')]).then(
+            ([buffer, { readRegionThickness }]) =>
+              readRegionThickness(JSON.parse(new TextDecoder().decode(buffer)), regions),
+          ),
+        retry,
+      );
     },
   };
 }

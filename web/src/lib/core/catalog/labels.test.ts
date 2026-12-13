@@ -113,6 +113,42 @@ test('NextBrain names are read from the published table, never invented, and beg
   assert.equal(label.group, 'Basal ganglia');
 });
 
+test('NextBrain names the supraoptic decussation and keeps its source spelling searchable', () => {
+  for (const source_label_id of [209, 10209]) {
+    const source_name = 'supraoptic_dicussation';
+    const region = { atlas: 'nextbrain', kind: 'tissue-region', source_label_id, source_name };
+    const label = labelOf(region);
+    assert.equal(label.name, 'Supraoptic decussation');
+    assert.ok(label.aliases.includes('Supraoptic dicussation'));
+    assert.equal(labelOf(region, 'fr').name, 'Décussation supra-optique');
+  }
+});
+
+test('NextBrain names the habenulo-interpeduncular tract and keeps its source spelling', () => {
+  for (const source_label_id of [412, 10412]) {
+    const source_name = 'fasciculus_retroflexus_(habenuno-interpeduncular_tract)';
+    const region = { atlas: 'nextbrain', kind: 'tissue-region', source_label_id, source_name };
+    const label = labelOf(region);
+    assert.equal(label.name, 'Fasciculus retroflexus (habenulo-interpeduncular tract)');
+    assert.ok(label.aliases.includes('Fasciculus retroflexus (habenuno-interpeduncular tract)'));
+    assert.equal(labelOf(region, 'fr').name, 'Fascicule rétroflexe');
+  }
+});
+
+test('NextBrain spells the densocellular division correctly and preserves the source alias', () => {
+  for (const source_label_id of [379, 10379]) {
+    const source_name = 'densocelllular_(paralamellar)_division_of_md';
+    const region = { atlas: 'nextbrain', kind: 'structure', source_label_id, source_name };
+    const label = labelOf(region);
+    assert.equal(label.name, 'Densocellular (paralamellar) division of MD');
+    assert.ok(label.aliases.includes('Densocelllular (paralamellar) division of md'));
+    assert.equal(
+      labelOf(region, 'fr').name,
+      'Division densocellulaire (paralamellaire) du noyau médiodorsal',
+    );
+  }
+});
+
 test('NextBrain’s Desikan-Killiany cortex, published run together, is written out', () => {
   const cortex = (source_name: string, source_label_id: number) =>
     labelOf({
@@ -274,6 +310,15 @@ test('the picture hides deep structures and what lies inside the brainstem and c
   assert.equal(hidden('learning:caudal-medulla'), false);
   assert.equal(hidden('learning:lobule-v-left'), false);
   assert.equal(hidden('nextbrain:left:580'), false, 'pons');
+  for (const [unit, code] of [
+    ['midbrain', 384],
+    ['pons', 580],
+    ['medulla', 662],
+  ] as const) {
+    assert.equal(hidden(`nextbrain:right:${10000 + code}`), false, `right ${unit}`);
+    assert.equal(hidden(`learning:right:${unit}`), false, `right teaching ${unit}`);
+  }
+  assert.equal(hidden('nextbrain:right:19001'), true, 'right substantia nigra');
   assert.equal(hidden('learning:left:dentate'), true, 'inside the cerebellum');
   assert.equal(hidden('aseg:left:7'), true, 'cerebellar white matter');
   assert.equal(hidden('nextbrain:left:9001'), true, 'substantia nigra, inside the midbrain');

@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
 import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
+import { render } from 'svelte/server';
+import OverlayMap from './OverlayMap.svelte';
 import type { MapDisplay, Statistic } from '../../lib/core/user-map/display.ts';
 import type { MapLayer, UserMapStore } from '../../lib/state/user-map.svelte.ts';
 import type { CoordinateSpaces, Manifest } from '../../lib/types/index.ts';
@@ -80,6 +82,69 @@ test('the key is titled by the map and has a scale, named by its statistic, for 
     ['de 6 à 7,81'],
   );
   assert.equal(mapKey(store({ drawn: false }), 'en'), null);
+});
+
+const narrow = { threshold: 0.9999, max: 1.0001, opacity: 1, colours: 'red-yellow' } as const;
+
+test('distinct limits remain distinct on both colour ramps and in the exported scale', () => {
+  const layer = store({ settings: narrow });
+  assert.deepEqual(
+    mapKey(layer, 'en')!.rows.map((row) => row.label),
+    ['z 0.9999 to 1.0001', 'z −0.9999 to −1.0001'],
+  );
+  assert.equal(mapKey(layer, 'fr')!.rows[1]!.label, 'z de −0,9999 à −1,0001');
+  assert.ok(mapCaption(layer).details.includes('|z| > 0.9999, colours to 1.0001'));
+});
+
+test('the reported range and peak both clear the threshold that drew the cluster', () => {
+  const value = 3.0009765625;
+  const settings = { ...narrow, threshold: 3.0005, max: 3.01 };
+  const layer = store({ range: [0, value], settings });
+  const ready = layer.state;
+  assert.equal(ready.status, 'ready');
+  const { body } = render(OverlayMap, {
+    props: {
+      ready,
+      layer: {
+        ...layer,
+        shown: true,
+        clusters: {
+          status: 'ready',
+          threshold: settings.threshold,
+          volume: 0,
+          minVoxels: 0,
+          data: [{ id: 1, sign: 1, voxels: 1, sizeMm3: 12, peaks: [{ mm: [-42, 22, 6], value }] }],
+        },
+      },
+      map: { surface: 'pial', listed: [layer] } as unknown as UserMapStore,
+      spaces,
+      lang: 'en',
+      onPlace() {},
+      askThreshold: false,
+    },
+  });
+  assert.ok(body.includes('values 0 to 3.001'));
+  assert.ok(body.includes('z 3.001 at'));
+});
+
+test('reopening a valid narrow scale restores both editable limits', () => {
+  const layer = store({ settings: narrow });
+  const ready = layer.state;
+  assert.equal(ready.status, 'ready');
+  const { body } = render(OverlayMap, {
+    props: {
+      ready,
+      layer: { ...layer, shown: true, clusters: { status: 'idle' } },
+      map: { surface: 'pial', listed: [layer] } as unknown as UserMapStore,
+      spaces,
+      lang: 'en',
+      onPlace() {},
+      askThreshold: false,
+    },
+  });
+  assert.ok(body.includes('value="0.9999"'));
+  assert.ok(body.includes('value="1.0001"'));
+  assert.ok(!body.includes('aria-invalid="true"'));
 });
 
 test('the caption gives the title, the file when renamed, the template, the scale by its statistic, a partial opacity and a deeper surface', () => {

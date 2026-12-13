@@ -129,6 +129,14 @@ describe('readScan', () => {
     }
   });
 
+  it('refuses a grid in metres or micrometres, which brainchop would read as millimetres', async () => {
+    for (const spatial of [1, 3]) {
+      const scan = file(1, 1, [-2, -3, -4]);
+      new DataView(scan).setUint8(123, spatial);
+      await expect(readScan(scan)).rejects.toMatchObject({ code: 'spatialUnits' });
+    }
+  });
+
   it('refuses a non-finite higher-coded qform even with a valid sform', async () => {
     await expect(readScan(file(2, 1, [NaN, -3, -4]))).rejects.toThrow(placement);
   });

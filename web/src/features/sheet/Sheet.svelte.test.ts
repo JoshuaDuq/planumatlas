@@ -257,6 +257,44 @@ describe('the shell', () => {
     expect(seen.filter(({ rail, panel }) => rail !== (panel === 'shown'))).toEqual([]);
   });
 
+  test.each([
+    [667, 375, 'en', 'peek'],
+    [667, 375, 'fr', 'half'],
+    [568, 320, 'fr', 'full'],
+  ] as const)('all five tabs fit at %i × %i in %s at %s', async (width, height, lang, rest) => {
+    await mount([width, height], { lang });
+    await rested();
+    if (rest !== 'peek') handle().click();
+    if (rest === 'full') handle().click();
+    await rested();
+    expect(sheet().dataset.detent).toBe(rest);
+    const tabs = tablist();
+    expect(tabs.scrollWidth).toBe(tabs.clientWidth);
+    expect(tabs.children).toHaveLength(5);
+    expect(box(tabs.firstElementChild!).left).toBe(12);
+    expect(box(tabs).right - box(tabs.lastElementChild!).right).toBeCloseTo(12, 0);
+    for (const tab of tabs.children) {
+      expect(box(tab).width).toBeGreaterThanOrEqual(44);
+      expect(box(tab).height).toBeGreaterThanOrEqual(44);
+      expect(box(tab).right).toBeLessThanOrEqual(box(tabs).right);
+    }
+  });
+
+  test('the space between expanded tabs does not widen the collapsed rail', async () => {
+    await mount([780, 360]);
+    await rested();
+    const peek = span();
+    handle().click();
+    handle().click();
+    await rested();
+    expect(span()).toBe(fullSpan());
+    const tabs = tablist();
+    expect(box(tabs).right - box(tabs.lastElementChild!).right).toBeCloseTo(12, 0);
+    handle().click();
+    await rested();
+    expect(span()).toBe(peek);
+  });
+
   test('oversized landscape tabs scroll while the sheet keeps three distinct widths', async () => {
     document.documentElement.style.fontSize = '200%';
     await mount([690, 320]);
@@ -281,11 +319,55 @@ describe('the shell', () => {
     expect(span()).toBe(fullSpan());
   });
 
+  test('at 320×256 the rail has three widths and Clear never covers the statement', async () => {
+    await mount([320, 256], { selection: { ...SELECTION, label: 'Hippocampal formation' } });
+    await rested();
+    const statement = () => box(document.querySelector('.sheet-disclaimer')!);
+    for (const width of [116, 160, 276]) {
+      expect(span()).toBe(width);
+      expect(box(clearButton()).bottom).toBeLessThanOrEqual(statement().top);
+      expect(box(strip()).right).toBeLessThanOrEqual(box(clearButton()).left);
+      strip().focus();
+      const side = box(strip().querySelector('.sheet-selection-side')!);
+      expect(side.height).toBeGreaterThan(0);
+      expect(side.bottom).toBeLessThanOrEqual(box(strip()).bottom);
+      expect(
+        strip().contains(
+          document.elementFromPoint(side.x + side.width / 2, side.y + side.height / 2),
+        ),
+      ).toBe(true);
+      expect(box(handle()).height).toBeGreaterThanOrEqual(44);
+      expect(box(handle()).width).toBeGreaterThanOrEqual(44);
+      if (width === 276) {
+        expect(box(handle()).left).toBeGreaterThanOrEqual(box(tablist()).right);
+        expect(box(handle()).top).toBe(box(tablist()).top);
+      }
+      handle().focus();
+      await userEvent.keyboard('{Enter}');
+    }
+    expect(span()).toBe(116);
+  });
+
   test('a narrow landscape window taller than 480 px keeps the bottom sheet', async () => {
     await mount([780, 700]);
     expect(sheet().style.height).not.toBe('');
     expect(sheet().style.width).toBe('');
     expect(getComputedStyle(sheet()).bottom).toBe('0px');
+  });
+
+  test('at 320×256 a truncated name opens the full detail and keeps the statement clear', async () => {
+    await mount([320, 256], { selection: { ...SELECTION, label: 'Hippocampal formation' } });
+    await rested();
+    strip().focus();
+    await userEvent.keyboard('{Enter}');
+    expect(sheet().dataset.detent).toBe('full');
+    await vi.waitFor(() => expect(focused()).toBe(document.querySelector('.detail-back')));
+    handle().focus();
+    await userEvent.keyboard('{Enter}');
+    expect(sheet().dataset.detent).toBe('peek');
+    expect(box(document.querySelector('.sheet-disclaimer')!).right).toBeLessThanOrEqual(
+      box(handle()).left,
+    );
   });
 });
 
@@ -687,7 +769,7 @@ describe('the search at rest', () => {
     await expect.element(page.getByRole('button', { name: SEARCH, exact: true })).toBeVisible();
     const field = box(searchAtRest());
     expect(field.height).toBeGreaterThanOrEqual(44);
-    expect(field.top).toBeGreaterThanOrEqual(box(handle()).top + 24 - 0.5);
+    expect(field.top).toBeGreaterThanOrEqual(box(handle()).bottom - 0.5);
     expect(box(statement()).top).toBeGreaterThanOrEqual(field.bottom - 0.5);
     // The peek grows to hold it, so the tabs are still whole.
     expect(innerHeight - box(tablist()).bottom).toBeLessThan(3);
@@ -730,6 +812,33 @@ describe('the search at rest', () => {
 });
 
 describe('the tabs and the panels in the sheet', () => {
+  test('at high zoom choosing a tab opens the reading width, moving focus leaves the rail alone', async () => {
+    const { recorded } = await mount([320, 256]);
+    await rested();
+    tab('Anatomy').element().focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect.element(tab('Functions')).toHaveFocus();
+    expect(span()).toBe(116);
+    await userEvent.keyboard('{Enter}');
+    expect(span()).toBe(276);
+    expect(recorded.detents).toEqual(['full']);
+    await expect.element(tab('Functions')).toHaveFocus();
+    handle().focus();
+    await userEvent.keyboard('{Enter}{Enter}');
+    expect(span()).toBe(160);
+    await userEvent.click(tab('Functions'));
+    expect(span()).toBe(276);
+  });
+
+  test('choosing a tab on a regular landscape phone preserves the model width', async () => {
+    await mount([568, 320]);
+    await rested();
+    const peek = span();
+    await userEvent.click(tab('Functions'));
+    expect(span()).toBe(peek);
+    expect(sheet().dataset.detent).toBe('peek');
+  });
+
   test('choosing a tab raises a resting sheet, silently, and never lowers a raised one', async () => {
     const { recorded } = await mount();
     await userEvent.click(tab('Functions'));
@@ -1090,19 +1199,23 @@ describe('targets and contrast', () => {
     });
   });
 
-  test('with a name over it, the handle still has a 24 px line a pointer reaches (WCAG 2.5.8)', async () => {
-    await mount(PHONE, { selection: SELECTION });
+  test('the handle has its own touch target above search and the selected region', async () => {
+    const { recorded } = await mount(PHONE, { selection: SELECTION }, 3, {}, 'Search regions');
     await rested();
-    const rect = box(handle());
-    const x = rect.left + rect.width / 2;
-    let line = 0;
-    // A quarter pixel at a time, since the line starts on a fractional edge.
-    for (let y = rect.top + 0.125; y < rect.bottom; y += 0.25) {
-      if (document.elementFromPoint(x, y)?.closest('.sheet-handle') !== handle()) break;
-      line += 0.25;
+    for (const next of ['half', 'full', 'peek']) {
+      const rect = box(handle());
+      expect(rect.height).toBeGreaterThanOrEqual(44);
+      expect(rect.bottom).toBeLessThanOrEqual(box(strip()).top);
+      const centre = document.elementFromPoint(
+        rect.left + rect.width / 2,
+        rect.top + rect.height / 2,
+      );
+      expect(centre?.closest('button')).toBe(handle());
+      await userEvent.click(handle());
+      await rested();
+      expect(sheet().dataset.detent).toBe(next);
     }
-    // The 24 px line, less the pixel hit-testing snaps off a fractional edge; legacy measures 20.
-    expect(line).toBeGreaterThanOrEqual(23);
+    expect(recorded.calls).toEqual([]);
   });
 
   test('axe finds nothing in either theme, on a phone and a desktop, with a selection and the sheet raised', async () => {

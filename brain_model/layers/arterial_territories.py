@@ -10,6 +10,7 @@ from ..labels.placement import placements
 from ..labels.volumes import validate_same_grid
 from ..sources import ROOT, declares
 from . import landing
+from .registration import cut_atlas_record, dice, grid_counts
 
 ATLAS_ID = "arterial"
 LAYER = "arterial_territories"
@@ -82,17 +83,9 @@ def index_of_value(definition):
     return lookup
 
 
-def side_of_value(value):
-    return SIDES[(value + 1) % 2]
-
-
-def dice(a, b):
-    return float(2 * np.sum(a & b) / (np.sum(a) + np.sum(b)))
-
-
 def checks(territory, aseg, definition):
     """How well the registered atlas agrees with this brain's own segmentation."""
-    values = {side: value for side, value in zip(SIDES, definition["ventricles"])}
+    values = dict(zip(SIDES, definition["ventricles"]))
     lateral = territory > 0
     lateral &= ~np.isin(territory, definition["ventricles"])
     left, right = np.isin(aseg, LEFT_TISSUE) & lateral, np.isin(aseg, RIGHT_TISSUE) & lateral
@@ -193,24 +186,6 @@ def is_fluid(region):
     if region["atlas"] == "learning" and region.get("source_atlas") == "aseg":
         return set(region["source_label_ids"]) <= NOT_PARENCHYMA
     return False
-
-
-def grid_counts(labels, voxel_to_surface, index, surface_to_voxel, chunk=2_000_000):
-    """For every label on a grid, how many of its voxels fall in each territory."""
-    width = int(index.max()) + 1
-    occupied = np.flatnonzero(labels)
-    counts = np.zeros((int(labels.max()) + 1) * width, dtype=np.int64)
-    matrix = surface_to_voxel @ voxel_to_surface
-    for start in range(0, occupied.size, chunk):
-        flat = occupied[start:start + chunk]
-        voxels = np.column_stack(np.unravel_index(flat, labels.shape))
-        target = np.rint(nib.affines.apply_affine(matrix, voxels)).astype(int)
-        inside = np.all((target >= 0) & (target < index.shape), axis=1)
-        territory = np.zeros(len(flat), dtype=np.int64)
-        territory[inside] = index[tuple(target[inside].T)]
-        counts += np.bincount(labels.reshape(-1)[flat].astype(np.int64) * width + territory,
-                              minlength=counts.size)
-    return counts.reshape(-1, width)
 
 
 def build_regions(config, definition):
@@ -334,13 +309,7 @@ def export_cut_atlas(config, definition, image, codes, labels, regions):
 
 
 def cut_atlas(definition):
-    return {
-        "id": ATLAS_ID,
-        "label": definition["label"],
-        "citation": definition["doi"],
-        "surface": False,
-        "procedure": "registered-template",
-    }
+    return cut_atlas_record(ATLAS_ID, definition)
 
 
 def metadata(config, definition):

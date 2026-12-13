@@ -8,6 +8,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Added
 
+- **Theme** in the ⋯ menu has two more choices. **Grey** puts the panels on light grey, with less glare
+  beside the black stage than white. **Black** gives the panels the stage's black, for a dark room.
+  The brain and the controls on it look the same in every theme.
 - **Open another scan…** adds a TractSeg output folder to the open scan. Planum reads the folder's
   `TOM_trackings` and `bundle_segmentations`, places the bundles on the scan by one rigid fit of the
   bundle masks to the scan's white-matter labels, and draws them in the **Tracts** tab, the linked

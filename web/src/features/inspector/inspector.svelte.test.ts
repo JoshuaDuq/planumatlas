@@ -105,7 +105,7 @@ describe('selected region', () => {
     const title = page.getByRole('heading', { level: 2 });
     await expect.element(title).toHaveTextContent('V1');
     const context = root().querySelector('dl.selection-context')!;
-    expect([...context.querySelectorAll('dt')].map(text)).toEqual(['Hemisphere', 'Lobe / System']);
+    expect([...context.querySelectorAll('dt')].map(text)).toEqual(['Hemisphere', 'Network']);
     expect(text(context.querySelectorAll('dd')[0]!)).toBe('Left');
     expect(text(context.querySelectorAll('dd')[1]!).length).toBeGreaterThan(0);
     expect([...root().querySelectorAll('.actions button')].map(text)).toEqual([
@@ -437,7 +437,10 @@ describe('commands', () => {
     // The tooltip shown on keyboard focus says it once, not as a second description.
     // The pointer an earlier test left over a command would show that command's tooltip.
     await userEvent.hover(page.getByRole('heading', { level: 2 }));
-    (document.querySelector('.selection-clear') as HTMLElement).focus();
+    // The preview rows take their Tab stops between Clear and the commands.
+    [...root().querySelectorAll<HTMLElement>('.selection-clear, .region-lead button')]
+      .at(-1)!
+      .focus();
     await userEvent.keyboard('{Tab}');
     // The tooltip draws Focus's key after its words; the description leaves the key out (UI-78).
     await expect.element(page.getByRole('tooltip')).toHaveTextContent(`${said.Focus}F`);
@@ -458,10 +461,14 @@ describe('commands', () => {
     render(Fixture, { regionId: V1 });
     const walked: string[] = [];
     (document.querySelector('.selection-clear') as HTMLElement).focus();
-    for (let step = 0; step < 9; step++) {
+    const previews = [...root().querySelectorAll('.region-lead button')].map(text);
+    expect(previews.length).toBeGreaterThan(0);
+    for (let step = 0; step < 9 + previews.length; step++) {
       if (step > 0) await userEvent.keyboard('{Tab}');
       walked.push(text(document.activeElement!));
     }
+    // Each preview row is a stop of its own, straight after Clear.
+    expect(walked.splice(1, previews.length)).toEqual(previews);
     // More is closed, so Isolate and Hide take no Tab stop.
     expect(walked.slice(0, 4)).toEqual(['', 'Focus', 'Linked MRI', 'More']);
     // The measurements are one closed row whose summary gives the area (INSP-62).
@@ -701,6 +708,7 @@ describe('evidence sections', () => {
       'Share of this structure’s voxels in each network’s striatal territory.',
     );
     expect(text(networks())).toContain('borders sit a few millimetres off');
+    expect(text(networks())).toContain('nearest labelled voxel in the same structure');
     expect(text(networks())).toMatch(/Choi’s confidence: \d+\s?% of its labelled voxels confident/);
     expect(text(networks())).toContain('a share of at least 0.5 of the voxel’s 25 most correlated');
     expect(text(networks())).toContain('least confident around the dorsal putamen');
@@ -715,7 +723,7 @@ describe('evidence sections', () => {
       expect.stringMatching(/^Somatomotor .*100\s?%$/),
     ]);
     expect(text(networks())).toContain(
-      'The striatal voxels whose resting-state connectivity most resembles this cortical network',
+      'Striatal voxels assigned to this cortical network in the registered map',
     );
   });
 
@@ -822,7 +830,7 @@ describe('evidence sections', () => {
     // A Destrieux parcel's terms carry their share; a clinical group says so.
     await screen.rerender({ regionId: 'destrieux:left:33', lang: 'fr' });
     const fold = section('Termes Neurosynth');
-    expect(text(fold.querySelector('.link-row')!)).toMatch(/ \d+ % · z \d+,\d$/);
+    expect(text(fold.querySelector('.link-row')!)).toMatch(/ \d+ % · z \d+,\d{1,2}$/);
     expect(fold.querySelector('.link-row .name')!.getAttribute('lang')).toBe('en');
     await userEvent.click(fold.querySelector<HTMLElement>('.show-all')!);
     expect(text(fold)).toMatch(/Groupe clinique · \d+ % · z/);
@@ -1668,11 +1676,11 @@ describe('typical arterial supply', () => {
     await expectAxeClean();
   });
 
-  test('a cortical area counts its pial vertices; a territory itself and an unreached region have none', async () => {
+  test('cortical shares use mid-thickness samples and are absent for territories and unreached regions', async () => {
     const screen = await render(Fixture, { regionId: 'julich:left:2' });
     section('Typical arterial supply').open = true;
     expect(text(section('Typical arterial supply'))).toContain(
-      'Share of this region’s pial vertices in each territory.',
+      'Share of this region’s vertices in each territory, sampled halfway between the pial and white matter surfaces.',
     );
     expect(text(section('Typical arterial supply').querySelector('.network-row')!)).toMatch(
       /^Middle cerebral artery, frontal \d+%$/,
@@ -1693,7 +1701,7 @@ describe('typical arterial supply', () => {
   });
 
   test('a structure under 100 mm³ names the territory round it, with no shares', async () => {
-    // The paracentral nucleus of the thalamus, 96 mm³: one territory within 3 mm.
+    // One territory reaches 1% of the labelled voxels within 3 mm of this nucleus.
     const screen = await render(Fixture, { regionId: 'nextbrain:left:285' });
     const supply = () => section('Typical arterial supply');
     supply().open = true;
@@ -1702,7 +1710,7 @@ describe('typical arterial supply', () => {
     ]);
     expect(supply().querySelector('.network-bar, .network-share')).toBeNull();
     expect(text(supply())).toContain(
-      'Every labelled voxel within 3 mm of this structure lies in this territory.',
+      'Only this territory accounts for at least 1% of the labelled voxels within 3 mm of this structure.',
     );
     expect(text(supply())).toContain(
       'A structure under 100 mm³ is given no shares: registration lands one structure in ten more than 3 mm off.',
@@ -1729,6 +1737,16 @@ describe('typical arterial supply', () => {
 describe('functional cerebellar regions', () => {
   const HEADING = 'Functional regions (group atlas)';
 
+  test('the aseg cerebellar cortex spans several lobules', () => {
+    render(Fixture, { regionId: 'aseg:left:8' });
+    const regions = section(HEADING);
+    regions.open = true;
+    expect(text(regions)).toContain(
+      'Share of the selected structure’s voxels in each functional region.',
+    );
+    expect(text(regions.querySelector('.network-row')!)).toContain('15%');
+  });
+
   test('a lobule lists its regions by voxel share with their domain, and says it is a group map', async () => {
     render(Fixture, { regionId: 'learning:lobule-v-left' });
     const regions = section(HEADING);
@@ -1738,7 +1756,9 @@ describe('functional cerebellar regions', () => {
     expect(rows[0]).toBe('M3 · hand · left Motor 49%');
     // Its few shares across the midline say which side they are; this lobule has one.
     expect(rows.some((row) => row.includes('· right'))).toBe(true);
-    expect(text(regions)).toContain('Share of this lobule’s voxels in each functional region.');
+    expect(text(regions)).toContain(
+      'Share of the selected structure’s voxels in each functional region.',
+    );
     expect(text(regions)).toMatch(/\d+% lies in no region the atlas draws on this brain\./);
     expect(text(regions)).toContain('not this brain’s measured function');
     await expectAxeClean();

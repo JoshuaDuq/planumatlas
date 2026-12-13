@@ -1,13 +1,17 @@
 <!--
-  A quiet link to the other evidence tab's matches for the same words (clinical.js:23-30),
+  A quiet link to another tab or atlas with matches for the same words (clinical.js:23-30),
   ruled off from what precedes it.
 -->
 <script lang="ts">
-  let { text, onclick }: { text: string; onclick: () => void } = $props();
+  let { text, description, onclick }: { text: string; description?: string; onclick: () => void } =
+    $props();
 </script>
 
-<button type="button" class="search-bridge" {onclick}>
-  <span class="label">{text}</span>
+<button type="button" class="search-bridge" class:detailed={!!description} {onclick}>
+  <span class="copy">
+    <span class="label">{text}</span>
+    {#if description}<span class="description measure">{description}</span>{/if}
+  </span>
   <span class="chevron" aria-hidden="true"></span>
 </button>
 
@@ -32,10 +36,28 @@
       font-weight: 400;
       line-height: var(--lh-ui);
     }
-    .label {
+    .copy {
       flex: 1;
       min-width: 0;
       overflow-wrap: anywhere;
+    }
+    .search-bridge.detailed {
+      padding-block: var(--space-2);
+    }
+    .detailed .copy {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      column-gap: var(--space-2);
+    }
+    .detailed .label {
+      font-weight: 600;
+    }
+    .description {
+      color: var(--text-secondary);
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
     }
     .chevron {
       color: inherit;

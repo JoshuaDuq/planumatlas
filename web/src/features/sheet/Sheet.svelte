@@ -72,9 +72,10 @@
     onClear: () => void;
     /**
      * The search of the tab in front, offered at rest (2026-11-20 review); `onopen` shows its list and
-     * focuses its field once the sheet has risen. None on a tab without a search.
+     * focuses its field once the sheet has risen. A shorter prompt can fit the grip while
+     * the full label still names the button. None on a tab without a search.
      */
-    search?: { label: string; query?: string; onopen: () => void } | null;
+    search?: { label: string; prompt?: string; query?: string; onopen: () => void } | null;
     /** The panel `<aside>` with the workspace in it. */
     children: Snippet;
   };
@@ -98,6 +99,12 @@
   const DRAG_THRESHOLD_PX = 8;
   /** The last few spans of a drag, from which the throw at release is read. */
   const SAMPLES_KEPT = 8;
+  // An ordinary landscape rail keeps some anatomy in view. At high zoom the
+  // fractional full width can be too narrow even for the query being edited.
+  const READING_WIDTH = 320;
+  const narrowRail = () =>
+    media.sideways &&
+    Math.round(innerWidth * (SIDEWAYS_DETENTS.full ?? 1)) < READING_WIDTH + safe.left;
   /** What a press starts a drag on: the grip's own row, the tabs and the notice (legacy's `.sheet-grip`). */
   const GRIP_SELECTOR = '.sheet-grip-row, [role="tablist"], .notice';
   /** A spring this close to its rest, in pixels, has arrived. */
@@ -163,9 +170,11 @@
     const { tabs, panel } = workspace();
     const box = root.getBoundingClientRect();
     if (!sideways) return Math.round(panel.getBoundingClientRect().top - box.top + safe.bottom);
-    const last = tabs.lastElementChild!.getBoundingClientRect();
-    const row =
-      last.right + tabs.scrollLeft + parseFloat(getComputedStyle(tabs).paddingRight) - box.left;
+    // The expanded rail distributes spare space between compact tabs. Only the buttons
+    // and the edge insets belong in the collapsed width, independent of the current scroll.
+    const style = getComputedStyle(tabs);
+    let row = safe.left + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+    for (const tab of tabs.children) row += tab.getBoundingClientRect().width;
     const natural = Math.ceil(
       Math.max(
         SIDEWAYS_DETENTS.peek + safe.left,
@@ -180,9 +189,15 @@
   function heights(): DetentHeights {
     const sideways = media.sideways;
     const peek = peekSpan(sideways);
-    return sideways
-      ? detentHeights(innerWidth, { ...SIDEWAYS_DETENTS, peek })
-      : detentHeights(viewport().getBoundingClientRect().height, { ...UPRIGHT_DETENTS, peek });
+    if (!sideways)
+      return detentHeights(viewport().getBoundingClientRect().height, { ...UPRIGHT_DETENTS, peek });
+    const spans = detentHeights(innerWidth, { ...SIDEWAYS_DETENTS, peek });
+    // Keep a handle's width of the stage visible even at 320 CSS pixels.
+    const reading = Math.min(
+      READING_WIDTH + safe.left,
+      innerWidth - safe.right - handle.offsetWidth,
+    );
+    return { ...spans, full: Math.max(spans.full, reading) };
   }
 
   function report(span: number, motion: ChromeMotion & { settle: boolean }) {
@@ -234,6 +249,7 @@
     if (spring && target === rest && !quick) return;
     stopSpring();
     rest = target;
+    root.toggleAttribute('data-narrow-rail', narrowRail());
     // The viewport does not move during a drag or a spring; reading it per frame would force a layout.
     if (media.sideways) root.style.top = `${Math.round(viewport().getBoundingClientRect().top)}px`;
     const from = applied;
@@ -403,9 +419,9 @@
     });
   }
 
-  /** The search at rest: the sheet rises full, clear of the keyboard, and the list's field takes focus. */
+  /** Leave room for the results and the keyboard, whether starting at peek or half. */
   export function expandForSearch({ instant = true, say = false } = {}) {
-    if (media.phone && !media.sideways && detent !== 'full')
+    if (media.phone && (!media.sideways || narrowRail()) && detent !== 'full')
       setDetent('full', { quick: instant, say });
   }
 
@@ -414,9 +430,17 @@
     search!.onopen();
   }
 
+  // At high zoom the two smaller widths can fit the tabs but not a field or detail.
+  // Wait for a choice: moving focus along the strip leaves the model undisturbed.
+  function revealChoice(event: MouseEvent) {
+    const instant = isKeyboardActivation(event);
+    if (narrowRail() && detent !== 'full') setDetent('full', { quick: instant });
+    else raise({ instant });
+  }
+
   async function openSelection(event: MouseEvent) {
     const focused = event.currentTarget === document.activeElement;
-    raise({ instant: isKeyboardActivation(event) });
+    revealChoice(event);
     onSelection();
     if (!focused) return;
     // The raised detail hides the grip's title, so the control that had focus would be gone.
@@ -431,10 +455,17 @@
     requestFocus(FOCUS_TARGETS.activeTab);
   }
 
-  function onTabClick(event: MouseEvent) {
-    if ((event.target as Element).closest('[role="tab"]')) {
-      raise({ instant: isKeyboardActivation(event) });
+  // Tabbing past a field or restoring focus after Back should not move the sheet.
+  function onSearch(event: Event) {
+    if (event.target instanceof HTMLInputElement && event.target.type === 'search') {
+      expandForSearch({ instant: !(event instanceof MouseEvent) || isKeyboardActivation(event) });
     }
+  }
+
+  function onSheetClick(event: MouseEvent) {
+    if ((event.target as Element).closest('[role="tab"]')) {
+      revealChoice(event);
+    } else onSearch(event);
   }
 
   // ---- shell ------------------------------------------------------------------------------
@@ -447,6 +478,7 @@
     root.style.removeProperty('width');
     root.style.removeProperty('top');
     delete root.dataset.detent;
+    root.removeAttribute('data-narrow-rail');
     delete root.dataset.panel;
     delete root.dataset.dragging;
     applied = rest = null;
@@ -561,7 +593,8 @@
   bind:this={root}
   data-view={view}
   onpointerdown={onPointerDown}
-  onclick={onTabClick}
+  onclick={onSheetClick}
+  oninput={onSearch}
 >
   <div class="sheet-grip-row" bind:this={gripRow} data-selection={Boolean(selection.label)}>
     <button
@@ -595,12 +628,12 @@
       <button
         type="button"
         class="sheet-search"
-        aria-label={search.query ? `${search.label} (${search.query})` : undefined}
+        aria-label={search.query ? `${search.label} (${search.query})` : search.label}
         onclick={openSearch}
       >
         {@render iconGraphic('search')}
         <span class="sheet-search-label" class:filled={search.query}>
-          {search.query || search.label}
+          {search.query || search.prompt || search.label}
         </span>
       </button>
     {/if}
@@ -690,17 +723,20 @@
 
       /*
        * The grip: the handle's bar centred on a line of its own at the top, then the selected name and the
-       * "not clinical anatomy" statement, the clear command beside them. The handle is the whole grip, so
-       * taps on the words reach it; later children paint over it.
+       * "not clinical anatomy" statement, the clear command beside them. The handle can share the
+       * statement's space, but its centre must never land on the selection or the search button.
        */
       .sheet-grip-row {
-        /* The handle's own line, which the name beside it leaves free: WCAG 2.5.8 asks 24px, legacy gave 20 (deviations/h6-handle-target.md). */
         --handle-row: 24px;
         position: relative;
         flex: none;
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
         grid-template-rows: var(--handle-row) auto;
+      }
+      #sheet[data-panel='hidden'] .sheet-grip-row:has(.sheet-search),
+      #sheet:is([data-panel='hidden'], [data-view='list']) .sheet-grip-row[data-selection='true'] {
+        --handle-row: 44px;
       }
       .sheet-grip-row[data-selection='true'] {
         grid-template-rows: var(--handle-row) var(--lh-ui) auto var(--space-2);
@@ -712,7 +748,7 @@
         align-items: flex-start;
         justify-content: center;
         width: 100%;
-        height: 100%;
+        height: 44px;
         /* The bar centred in the top line. */
         padding: calc((var(--handle-row) - 4px) / 2) 0 0;
         border: 0;
@@ -725,6 +761,15 @@
         height: 4px;
         border-radius: var(--radius-mark);
         background: var(--border-control);
+      }
+      @media (hover: hover) and (pointer: fine) {
+        .sheet-handle:hover .sheet-handle-bar {
+          background: var(--accent-hover);
+        }
+      }
+      .sheet-handle:is(:active, :focus-visible) .sheet-handle-bar,
+      #sheet[data-dragging='true'] .sheet-handle-bar {
+        background: var(--accent);
       }
 
       .sheet-selection {
@@ -1041,6 +1086,7 @@
       /* Alone, the statement is the handle's 44px line; so it is beside an open detail, which names itself. */
       #sheet .sheet-grip-row:not([data-selection='true']) .sheet-disclaimer,
       #sheet[data-view='detail']:not([data-panel='hidden']) .sheet-disclaimer {
+        grid-column: 1 / 3;
         grid-row: 1 / 3;
         align-self: center;
         padding-block: 14px;
@@ -1064,8 +1110,6 @@
         grid-row: 3;
         min-width: 0;
         flex-wrap: nowrap;
-        justify-content: flex-start;
-        padding-inline: calc(var(--panel-inset) - var(--space-3));
         touch-action: pan-y pinch-zoom;
       }
       #sheet :global(.workspace-tabs[data-scrollable]) {
@@ -1073,13 +1117,28 @@
       }
       #sheet :global(.workspace-tab) {
         flex: 0 0 auto;
-        padding-inline: var(--space-3);
+        min-width: 44px;
         white-space: nowrap;
         overflow-wrap: normal;
       }
-      /* The underline overhangs its label by 4px, as upright. */
-      #sheet :global(.workspace-tab[aria-selected='true'])::before {
-        inset: auto calc(var(--space-3) - var(--space-1)) 0;
+      /* A narrow rail can hide two modes at rest. Share the small upright tab row there,
+       * and give each label more padding where the rail has room. */
+      @media not (min-width: 801px) {
+        #sheet :global(.workspace-tab) {
+          font-size: var(--text-caption);
+        }
+      }
+      @media (min-width: 801px) {
+        #sheet :global(.workspace-tabs) {
+          justify-content: flex-start;
+          padding-inline: calc(var(--panel-inset) - var(--space-3));
+        }
+        #sheet :global(.workspace-tab) {
+          padding-inline: var(--space-3);
+        }
+        #sheet :global(.workspace-tab[aria-selected='true'])::before {
+          inset: auto calc(var(--space-3) - var(--space-1)) 0;
+        }
       }
       #sheet :global(.notice) {
         grid-column: 1 / -1;
@@ -1089,6 +1148,61 @@
       #sheet :global(#inspector) {
         grid-column: 1 / -1;
         grid-row: 5;
+      }
+      /* At high zoom, keep the handle with the tabs as the upper rows scroll away.
+       * A search or detail can then use all the remaining height. */
+      #sheet[data-narrow-rail][data-detent='full'][data-panel='shown'] {
+        --rail-panel-min: calc(100% - var(--tab-height) - 1px);
+      }
+      #sheet[data-narrow-rail][data-detent='full'] .sheet-handle {
+        grid-row: 3;
+      }
+      #sheet[data-narrow-rail][data-detent='full'] :global(.workspace-tabs) {
+        grid-column: 1 / 3;
+      }
+      #sheet[data-narrow-rail][data-detent='full'] :global(#navigator),
+      #sheet[data-narrow-rail][data-detent='full'] :global(#inspector) {
+        padding-bottom: max(var(--space-2), env(safe-area-inset-bottom));
+      }
+      /* A thin rail has room for just one action next to a label. Give Clear
+       * the selection row and the handle the statement row until expanded. */
+      #sheet[data-narrow-rail][data-view='list'] .sheet-selection {
+        grid-column: 1 / 3;
+        overflow-wrap: anywhere;
+      }
+      /* Clamp just the name. The side must remain visible at every width. */
+      #sheet[data-narrow-rail] .sheet-selection-text {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 var(--space-1);
+      }
+      #sheet[data-narrow-rail] .sheet-selection-name {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+      }
+      #sheet[data-narrow-rail] .sheet-selection-side {
+        margin-left: 0;
+      }
+      #sheet[data-narrow-rail][data-view='list'] :global(.sheet-selection-clear) {
+        grid-column: 3;
+        grid-row: 1;
+      }
+      #sheet[data-narrow-rail][data-view='list']:not([data-detent='full'])
+        .sheet-grip-row[data-selection='true']
+        .sheet-handle {
+        grid-row: 2;
+        min-height: var(--control-height);
+      }
+      #sheet[data-narrow-rail]:not([data-detent='full']) .sheet-selection :global(svg) {
+        display: none;
+      }
+      #sheet[data-narrow-rail][data-detent='peek'] :is(.sheet-selection, .sheet-disclaimer) {
+        padding-inline: var(--space-2) var(--space-1);
+      }
+      #sheet[data-narrow-rail][data-detent='peek'] .sheet-selection-name {
+        font-size: var(--text-ui);
       }
     }
   }

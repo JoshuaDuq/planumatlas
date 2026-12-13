@@ -85,6 +85,36 @@ test('aliases are searchable', () => {
   ]);
 });
 
+test('a side word limits aliases, codes and ranked matches before the result cap', () => {
+  const local = createCatalog(manifest);
+  const ids = (query: string) => local.search(query, settings()).rows.map((row) => row.region.id);
+  assert.deepEqual(ids('RIGHT central sulcus'), ['d:r:1']);
+  assert.deepEqual(ids('central sulcus, right'), ['d:r:1']);
+  assert.deepEqual(ids('left STG'), ['d:l:4']);
+  assert.deepEqual(ids('Left V1'), ['h:l:1']);
+  assert.deepEqual(ids('right putamen'), []);
+  const capped = local.search('left central', settings(), 1);
+  assert.equal(capped.rows[0]!.region.id, 'd:l:1');
+  assert.equal(capped.total, 4);
+});
+
+test('a French side word keeps Gyrus droit intact and accepts both forms of right', () => {
+  const local = createCatalog({
+    regions: [
+      ...manifest.regions,
+      cortex('l', 'left', 'G_rectus'),
+      cortex('r', 'right', 'G_rectus'),
+    ],
+  });
+  const ids = (query: string) =>
+    local.search(query, settings({ lang: 'fr' })).rows.map((row) => row.region.id);
+  assert.deepEqual(ids('Gyrus droit'), ['l', 'r']);
+  assert.deepEqual(ids('Gyrus droit gauche'), ['l']);
+  assert.deepEqual(ids('Gyrus droit droit'), ['r']);
+  assert.deepEqual(ids('sillon central droit'), ['d:r:1']);
+  assert.deepEqual(ids('Rolando droite'), ['d:r:1']);
+});
+
 test('hidden regions are returned with the reason, never silently dropped', () => {
   const found = catalog.search('putamen', settings({ hemisphere: 'right' }));
   assert.equal(found.rows.length, 1);
@@ -461,6 +491,9 @@ test('a misspelt name finds what the name finds, one edit allowed from five lett
     'learning:right:hippocampus',
   ]);
   assert.deepEqual(firstTwo('hipocampus'), firstTwo('hippocampus'));
+  const right = full.search('right hipocampus', learning);
+  assert.equal(right.rows[0]!.region.id, 'learning:right:hippocampus');
+  assert.ok(right.rows.every((row) => row.region.hemisphere === 'right'));
   assert.deepEqual(firstTwo('amigdala'), firstTwo('amygdala'));
   assert.deepEqual(firstTwo('parahipocampal gyrus'), firstTwo('parahippocampal gyrus'));
   // A dropped letter and a swap: two edits in an eleven-letter word.

@@ -20,7 +20,7 @@ afterAll(() => {
 });
 
 vi.mock('../../core/assets/asset-cache.ts', () => ({
-  fetchAsset: async () => new Uint16Array([0, 0]).buffer,
+  fetchAsset: async () => new Uint16Array([0, 0, 0, 1, 1, 1]).buffer,
 }));
 vi.mock('../../core/coordinates/field.ts', () => ({
   loadFieldData: async () => new Int16Array(1),
@@ -84,7 +84,7 @@ class FakeWorker {
     const map: CarriedMap = {
       grid: { shape: [1, 1, 1], origin: [0, 0, 0], spacing: 1 },
       volume: new Float32Array(2),
-      cortex: { left: new Float32Array([token]), right: new Float32Array([token]) },
+      cortex: { left: new Float32Array(3).fill(token), right: new Float32Array(3).fill(token) },
     };
     const summary = { volumes: 3 } as MapSummary;
     this.reply({ token, map, summary });
@@ -164,7 +164,7 @@ function setup() {
         id,
         ribbon_labels: {
           file: `${id}.labels`,
-          vertex_counts: { left: 1, right: 1 },
+          vertex_counts: { left: 3, right: 3 },
           region_ids: ['a', 'b'],
         },
       })),
@@ -213,6 +213,29 @@ const own = (values: ArrayLike<number>, slot = 0) =>
     values[4 * v + 2 * slot],
     values[4 * v + 2 * slot + 1],
   ]).flat();
+
+test('Julich-Brain gaps count as cortex for the map, unlike medial masks', async () => {
+  const { first, atlas } = setup();
+  // Two equal triangles. On MNI152, left vertex 20200 belongs to this gap and HCP-MMP TPOJ2.
+  // The overlay reaches both triangles, the function only the right one.
+  const gap = { kind: 'non-region', source_name: 'GapMap-Temporal-to-Parietal' };
+  Object.assign(atlas, {
+    regions: new Map([
+      ['a', gap],
+      ['b', { kind: 'cortex', source_name: 'b' }],
+    ]),
+  });
+  atlas.settings.atlas = 'julich';
+  await first.load(new ArrayBuffer(4), 'mni', 0);
+  first.show({ ...display, threshold: 0.5 });
+  const areas = await first.overlapAreas(['b']);
+  assert.ok(areas.function > 0);
+  assert.equal(areas.both, areas.function);
+  assert.equal(areas.map, 2 * areas.function);
+
+  gap.source_name = 'CorpusCallosumMask';
+  assert.equal((await first.overlapAreas(['b'])).map, areas.function);
+});
 
 test('each map and extent is written over the cortex’s own buffer, and a removed map is hidden', async () => {
   const { first, mesh } = setup();

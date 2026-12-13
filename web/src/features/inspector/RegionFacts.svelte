@@ -49,7 +49,7 @@
     if (download?.status !== 'ready') return ABSENT;
     const measured = download.data.get(region.id);
     return measured
-      ? `${decimal(measured.mean, 2, lang)} ± ${withUnit(decimal(measured.sd, 2, lang), 'mm', lang)}`
+      ? `${decimal(measured.mean, 3, lang)} ± ${withUnit(decimal(measured.sd, 3, lang), 'mm', lang)}`
       : ABSENT;
   });
   function recover() {

@@ -1,5 +1,3 @@
-import copy
-import importlib.util
 import json
 
 import pytest
@@ -8,22 +6,11 @@ from scipy.stats import false_discovery_control
 
 from brain_model.layers import disorder_effects
 from brain_model.sources import ROOT
+from tests.regions import published_regions
+from tests.script_support import load_script
 
-
-def load_script():
-    spec = importlib.util.spec_from_file_location(
-        "fetch_disorder_effects", ROOT / "scripts/fetch_disorder_effects.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-fetch = load_script()
+fetch = load_script("fetch_disorder_effects")
 STRUCTURES = yaml.safe_load(disorder_effects.DEFINITION.read_text())["structures"]
-
-
-def published_regions():
-    return json.loads((ROOT / "public/models/cdmd/manifest.json").read_text())["regions"]
 
 
 def write_table(path, header, rows, delimiter=","):
@@ -101,7 +88,7 @@ def test_a_check_fails_when_another_structure_loses_more(tmp_path):
     (lambda d: d["disorders"][0]["volume"].__setitem__("pmid", "26033243"), "PMID"),
 ])
 def test_a_definition_that_cannot_be_published_is_refused(tmp_path, change, message):
-    definition = copy.deepcopy(yaml.safe_load(disorder_effects.DEFINITION.read_text()))
+    definition = yaml.safe_load(disorder_effects.DEFINITION.read_text())
     change(definition)
     path = tmp_path / "definition.yaml"
     path.write_text(yaml.safe_dump(definition, allow_unicode=True))

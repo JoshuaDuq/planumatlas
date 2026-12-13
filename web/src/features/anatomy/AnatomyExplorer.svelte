@@ -91,6 +91,12 @@
   const scope = $derived(inside ? 'system' : 'whole');
 
   let explorer: HTMLElement;
+  // In a short rail the tree reuses the results' scroller. When clearing the
+  // field unpins it, keep the focused input in view for the next query.
+  $effect(() => {
+    if (!searching && explorer.querySelector('.search-box:focus-within')) explorer.scrollTop = 0;
+  });
+
   // The pinned field and its ground cover the top of the scroller: what scrolls into view
   // (the armed result) must stop below them, at any text size.
   $effect(() => {
@@ -195,7 +201,8 @@
       overflow-y: auto;
       overscroll-behavior: contain;
       scrollbar-gutter: stable;
-      scroll-padding-block-start: calc(var(--field-height, 0px) + 2 * var(--space-3));
+      --field-gap: var(--space-3);
+      scroll-padding-block-start: calc(var(--field-height, 0px) + 2 * var(--field-gap));
     }
     /*
      * The field is the head of the panel (layout.css:120-132): on the inset, with a ground behind it
@@ -232,10 +239,11 @@
       z-index: auto;
     }
     .explorer[data-searching] :global(.search-box) {
-      margin-bottom: var(--space-3);
+      top: var(--field-gap);
+      margin-block: var(--field-gap);
     }
     .explorer[data-searching] :global(.search-box)::before {
-      inset-block-end: calc(-1 * var(--space-3));
+      inset-block: calc(-1 * var(--field-gap));
       border-bottom: 1px solid var(--border-subtle);
     }
     .explorer :global(.search-shortcut) {
@@ -330,6 +338,10 @@
     }
     /* A short panel cannot pin the field and scope and still show a tree row. */
     @container anatomy-list (max-height: 12rem) {
+      /* Keep the focus outline clear while making room for a wrapped result. */
+      .explorer[data-searching] {
+        --field-gap: 6px;
+      }
       .explorer:not([data-searching]) {
         display: block;
         overflow-y: auto;

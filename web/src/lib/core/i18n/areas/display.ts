@@ -62,13 +62,13 @@ export const en = {
     highlight:
       'Set by you: the regions you highlighted, in the colours you chose; your own marks, not data. Choose a colour to replace it.',
     connectivity:
-      'Set by a region’s sheet: the outlined area’s resting functional connectivity with every other (group mean of 200 adults). Choose a colour to replace it.',
+      'The map shows resting functional connectivity with the area named in the key (group mean of 200 adults). Choose a colour to replace it.',
     disorder:
       'Set by a region’s sheet: one disorder’s case–control differences (ENIGMA consortium) on Desikan-Killiany. Choose a colour to replace it.',
     layers:
       'Set by a region’s sheet: layer IV’s share of the cortex’s thickness in each parcel, from one histological brain (BigBrain). Choose a colour to replace it.',
     function:
-      'Set by the Functions tab: functions on the HCP-MMP areas where studies report activation (Neurosynth). Choose a colour to replace it.',
+      'The Functions tab highlights regions where studies report activation (Neurosynth). Choose a colour to replace it.',
     deficit:
       'Set by the Deficits tab: the regions the open deficit’s findings cite, one colour per finding. Choose a colour to replace it.',
     lesion:
@@ -95,6 +95,12 @@ export const en = {
   cortexOn: (surface: string) => `Cortex on the ${surface.toLowerCase()} surface`,
   internalHidden: 'Internal anatomy hidden',
   internalShown: 'Internal anatomy shown',
+  cordShown: 'Spinal cord shown',
+  namesVisible: 'Region names shown',
+  namesHidden: 'Region names hidden',
+  explodeOn: 'Exploded view on',
+  explodeOff: 'Exploded view off',
+  isolationOff: 'Isolation off',
   shownCount: (number: number) => (number === 1 ? '1 part shown' : `${number} parts shown`),
   regionIsolated: 'Region isolated',
   focusOn: 'Region focused',
@@ -186,7 +192,7 @@ export const fr: typeof en = {
   },
   paintTitles: {
     connectivity:
-      'Choisi dans la fiche d’une région : la connectivité fonctionnelle de repos de l’aire entourée avec toutes les autres (moyenne de groupe de 200 adultes). Choisissez une couleur pour la remplacer.',
+      'La carte montre la connectivité fonctionnelle au repos avec l’aire nommée dans la légende (moyenne de groupe de 200 adultes). Choisissez une couleur pour la remplacer.',
     disorder:
       'Choisi dans la fiche d’une région : les différences patients-témoins d’un trouble (consortium ENIGMA) sur Desikan-Killiany. Choisissez une couleur pour la remplacer.',
     layers:
@@ -194,7 +200,7 @@ export const fr: typeof en = {
     highlight:
       'Choisi par vous : les régions que vous avez surlignées, dans les couleurs choisies ; vos marques personnelles, pas des données. Choisissez une couleur pour la remplacer.',
     function:
-      'Choisi dans l’onglet Fonctions\u202f: fonctions sur les aires HCP-MMP où les études rapportent une activation (Neurosynth). Choisissez une couleur pour la remplacer.',
+      'L’onglet Fonctions indique les régions où les études rapportent une activation (Neurosynth). Choisissez une couleur pour la remplacer.',
     deficit:
       'Choisi dans l’onglet Déficits\u202f: les régions citées par les constats du déficit ouvert, une couleur par constat. Choisissez une couleur pour la remplacer.',
     lesion:
@@ -220,6 +226,12 @@ export const fr: typeof en = {
   cortexOn: (surface: string) => `Cortex sur la surface ${surface.toLowerCase()}`,
   internalHidden: 'Anatomie interne masquée',
   internalShown: 'Anatomie interne affichée',
+  cordShown: 'Moelle épinière affichée',
+  namesVisible: 'Noms des régions affichés',
+  namesHidden: 'Noms des régions masqués',
+  explodeOn: 'Vue éclatée activée',
+  explodeOff: 'Vue éclatée désactivée',
+  isolationOff: 'Isolement désactivé',
   shownCount: (number: number) =>
     number === 1 ? '1 partie affichée' : `${number} parties affichées`,
   regionIsolated: 'Région isolée',

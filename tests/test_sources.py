@@ -1,5 +1,6 @@
 """Which brain gets published is a configuration choice, not a code path."""
 
+import hashlib
 import json
 
 import pytest
@@ -7,6 +8,7 @@ import yaml
 
 from brain_model.build import anatomy_limitations
 from brain_model.sources import ROOT, resolve_config, scoped_sources
+from tests.script_support import load_script
 
 
 def document():
@@ -112,6 +114,59 @@ def test_layers_are_what_the_anatomy_declares():
         declares(config, "tracts")
 
 
+def test_tree_checksum_pins_paths_and_contents_but_skips_appledouble_files(tmp_path):
+    from brain_model.sources import tree_sha256
+
+    (tmp_path / "z").write_bytes(b"last")
+    folder = tmp_path / "atlas"
+    folder.mkdir()
+    label = folder / "label"
+    label.write_bytes(b"first")
+    (folder / "._label").write_bytes(b"metadata")
+
+    records = (
+        f"{label.relative_to(tmp_path)}\0{hashlib.sha256(b'first').hexdigest()}\n"
+        f"z\0{hashlib.sha256(b'last').hexdigest()}\n"
+    )
+    assert tree_sha256(tmp_path) == hashlib.sha256(records.encode()).hexdigest()
+
+
+def test_compact_json_preserves_unicode_and_refuses_nonfinite_values(tmp_path):
+    from brain_model.sources import write_compact_json
+
+    path = tmp_path / "tables/pairs.json"
+    write_compact_json(path, {"région": [1, 0.25, None]})
+    expected = '{"région":[1,0.25,null]}\n'
+    assert path.read_text() == expected
+    with pytest.raises(ValueError):
+        write_compact_json(path, [float("nan")])
+    assert path.read_text() == expected
+
+
+def test_registered_atlas_outputs_replace_old_records_in_order(tmp_path, monkeypatch):
+    from brain_model import sources
+
+    monkeypatch.setattr(sources, "ROOT", tmp_path)
+    manifest = tmp_path / "data/sources.json"
+    manifest.parent.mkdir()
+    manifest.write_text(json.dumps({"sources": [{"path": "report"}, {"path": "other"}]}))
+    volume, report = tmp_path / "volume", tmp_path / "report"
+    volume.write_bytes(b"labels")
+    report.write_bytes(b"checks")
+    origins = [{"url": "atlas"}]
+    sources.record_atlas_registration(
+        {"anatomy": {"id": "subject"}}, {"doi": "paper", "license": "terms"},
+        [volume, report], origins, "registration",
+    )
+    other, first, second = json.loads(manifest.read_text())["sources"]
+    assert other == {"path": "other"}
+    for record, path in ((first, volume), (second, report)):
+        assert record == {
+            "path": path.name, "sha256": sources.sha256(path), "anatomy": "subject",
+            "derived_from": origins, "procedure": "registration", "citation": "paper", "license": "terms",
+        }
+
+
 def test_sources_are_scoped_to_the_anatomy_whose_build_reads_them():
     sources = [
         {"path": "data/FreeSurferColorLUT.txt"},
@@ -179,20 +234,8 @@ def test_a_brain_can_be_prepared_without_being_the_selected_one():
     assert read_config()["anatomy"]["id"] == selected["anatomy"]["id"]
 
 
-def load_prepare_subject():
-    """scripts/ is not a package, so the script is loaded by path."""
-    import importlib.util
-
-    spec = importlib.util.spec_from_file_location(
-        "prepare_subject", ROOT / "scripts/prepare_subject.py"
-    )
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 def reconstructed(tmp_path, monkeypatch):
-    prepare = load_prepare_subject()
+    prepare = load_script("prepare_subject")
     monkeypatch.setattr(prepare, "ROOT", tmp_path)
     monkeypatch.setattr(prepare, "SUBJECT_FILES", ["mri/brain.mgz", "scripts/build-stamp.txt"])
     input_path = tmp_path / "input.nii.gz"
@@ -319,7 +362,7 @@ def test_every_projected_atlas_annotation_is_projected_without_a_declared_layer(
     # anatomy declaring no layers still needs it on its own surface.
     from brain_model.sources import SUBJECT_ANNOTATIONS, read_config
 
-    prepare = load_prepare_subject()
+    prepare = load_script("prepare_subject")
     projected = []
     monkeypatch.setattr(
         prepare, "transfer_annotation",
@@ -333,7 +376,7 @@ def test_every_projected_atlas_annotation_is_projected_without_a_declared_layer(
 
 
 def test_a_projection_whose_source_annotation_is_missing_is_refused(tmp_path):
-    prepare = load_prepare_subject()
+    prepare = load_script("prepare_subject")
     config = {"anatomy": {"id": "x", "hcp_source_directory": tmp_path},
               "source_directory": tmp_path}
     with pytest.raises(SystemExit, match="not published"):

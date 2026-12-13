@@ -251,6 +251,34 @@ describe('the selected region’s functions (1.1)', () => {
 });
 
 describe('search', () => {
+  test('marks the matching spelling, showing the translation only when needed', async () => {
+    mount('fr');
+    await search('working');
+    const row = rowOf('working-memory');
+    const caption = row.querySelector('.match-caption')!;
+    expect(caption.getAttribute('lang')).toBe('en');
+    expect(caption.textContent).toBe('Working memory');
+    expect(caption.querySelector('mark')!.textContent).toBe('Working');
+    await expect.element(row).toHaveAccessibleName(/^Mémoire de travail Working memory/);
+    await userEvent.keyboard('{Escape}');
+    await search('memoire');
+    expect(rowOf('working-memory').querySelector('.match-caption')).toBeNull();
+    expect(rowOf('working-memory').querySelector('mark')!.textContent).toBe('Mémoire');
+  });
+
+  test('distinguishes a matched study term from a translated name and a direct term hit', async () => {
+    mount();
+    await search('olfactory');
+    const caption = rowOf('smell').querySelector('.match-caption')!;
+    expect(caption.textContent).toBe('Neurosynth · olfactory');
+    expect(caption.querySelector('mark')!.textContent).toBe('olfactory');
+    await userEvent.keyboard('{Escape}');
+    await search('memory');
+    const term = document.querySelector('[data-function^="term:"] .row-name')!;
+    expect(term.querySelector('.match-caption')).toBeNull();
+    expect(term.querySelector('mark')!.textContent).toBe('memory');
+  });
+
   test('filters curated functions and lists Neurosynth terms, 20 of them and a note for the rest', async () => {
     mount();
     await search('a');
@@ -594,13 +622,13 @@ describe('opening a function', () => {
     await open('all');
     const summary = () => document.querySelector('.profile .summary')!.textContent;
     expect(summary()).toBe(
-      'Each area shows its strongest function; tissue-coloured areas reach none. Choose one to see all its areas.',
+      'Colour shows which function has the highest z relative to its HCP-MMP peak. Tissue-coloured areas have no z\u00a0≥\u00a03 among the 11 functions shown.',
     );
     await world.engine.sections.setSurfaceColor('mri');
     await expect
       .poll(summary)
       .toBe(
-        'Each area shows its strongest function; areas where the scan shows reach none. Choose one to see all its areas.',
+        'Colour shows which function has the highest z relative to its HCP-MMP peak. Areas where the scan shows have no z\u00a0≥\u00a03 among the 11 functions shown.',
       );
   });
 
@@ -762,17 +790,17 @@ describe('areas', () => {
     const details = document.querySelector<HTMLDetailsElement>('.profile .more details')!;
     expect(details.open).toBe(false);
     expect(details.querySelector('summary')!.textContent).toBe(
-      `${all.length - AREAS_SHOWN} more areas`,
+      `${all.length - AREAS_SHOWN} more regions`,
     );
     expect(details.querySelectorAll('li').length).toBe(all.length - AREAS_SHOWN);
-    await userEvent.click(page.getByText(/more areas$/));
+    await userEvent.click(page.getByText(/more regions$/));
     expect(details.open).toBe(true);
   });
 
   test('the disclosure closes again on another function', async () => {
     mount();
     await open(many().id);
-    await userEvent.click(page.getByText(/more areas$/));
+    await userEvent.click(page.getByText(/more regions$/));
     const second = world.domains.domains.filter(
       (d) => domainAreas(world.domains, d.id).length > AREAS_SHOWN,
     )[1]!;
@@ -1046,11 +1074,11 @@ describe('compare', () => {
     await userEvent.click(second);
     expect(world.explorer.picked).toEqual(pair);
     expect(compareOpen()!.getAttribute('aria-disabled')).toBeNull();
-    expect(document.querySelector('.compare-picked')!.firstChild!.textContent!.trim()).toBe(
+    expect(document.querySelector('.compare-picked')!.textContent).toContain(
       'Working memory · Attention',
     );
     expect(document.querySelector('.compare-hint')!.textContent).toBe(
-      'Compare takes two. Uncheck one to swap it.',
+      'Ready to compare. Remove either selection to replace it.',
     );
     await expectAxeCleanOnce('dark', 390);
     // A full pair takes no third; unticking frees a place.
@@ -1081,6 +1109,43 @@ describe('compare', () => {
     await search('action');
     await userEvent.click(rowOf('term:action'));
     expect(world.explorer.picked).toEqual([pair[0], 'term:action']);
+  });
+
+  test('removing a filtered choice keeps the other selection and the query ready to replace', async () => {
+    mount();
+    await userEvent.click(compareToggle());
+    await userEvent.click(rowOf('working-memory'));
+    await search('action');
+    await userEvent.click(rowOf('term:action'));
+    expect(rowOf('working-memory')).toBeNull();
+    const remove = row('Remove Working memory from comparison');
+    remove.element().focus();
+    await userEvent.keyboard('{Enter}');
+    expect(world.explorer.picked).toEqual(['term:action']);
+    expect(compareOpen()!.getAttribute('aria-disabled')).toBe('true');
+    await expect.element(field()).toHaveFocus();
+    expect(fieldElement().value).toBe('action');
+    expect([fieldElement().selectionStart, fieldElement().selectionEnd]).toEqual([0, 6]);
+    await userEvent.keyboard('attention');
+    await userEvent.click(rowOf('attention'));
+    expect(world.explorer.picked).toEqual(['term:action', 'attention']);
+    expect(compareOpen()!.getAttribute('aria-disabled')).toBeNull();
+  });
+
+  test('a phone can remove either selection without opening its keyboard', async () => {
+    await page.viewport(320, 568);
+    mount();
+    await userEvent.click(compareToggle());
+    for (const id of pair) await userEvent.click(rowOf(id));
+    for (const name of ['Attention', 'Working memory']) {
+      const remove = row(`Remove ${name} from comparison`);
+      expect(remove.element().getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+      await userEvent.click(remove);
+      expect(document.activeElement).not.toBe(fieldElement());
+    }
+    expect(world.explorer.picked).toEqual([]);
+    expect(rowOf('attention').getAttribute('aria-checked')).toBe('false');
+    expect(compareOpen()!.getAttribute('aria-disabled')).toBe('true');
   });
 
   test('Compare opens the comparison: its heading takes focus, its meta line counts the shared areas', async () => {
@@ -1121,13 +1186,13 @@ describe('compare', () => {
     await world.explorer.openFunction('compare:language,term:aphasia');
     await expect.poll(() => meta().textContent).toMatch(/^Both reach/);
     expect(caveats().slice(0, 2)).toEqual([
-      'Language. Where studies of healthy groups report activation: not this brain, and not what damage would impair.',
+      'Language. These studies may include clinical groups. Their reported peaks do not measure activity in this brain or predict what damage would impair.',
       'aphasia. A clinical group: its studies mostly compare people with the condition with healthy people. The map shows where they report activation, not where damage causes the condition.',
     ]);
     await world.explorer.openFunction('compare:language,working-memory');
     await expect.poll(() => title()!.textContent).toMatch(/Working memory/);
     expect(caveats()[0]).toBe(
-      'Where studies of healthy groups report activation: not this brain, and not what damage would impair.',
+      'These studies may include clinical groups. Their reported peaks do not measure activity in this brain or predict what damage would impair.',
     );
     expect(caveats()[1]).toMatch(/^Colour reflects the consistency/);
   });
@@ -1207,7 +1272,7 @@ describe('accessibility', () => {
   test('targets: 24 px or more with a fine pointer', async () => {
     mount();
     await open(many().id);
-    await userEvent.click(page.getByText(/more areas$/));
+    await userEvent.click(page.getByText(/more regions$/));
     await search('x');
     const targets = [...document.querySelectorAll<HTMLElement>('button, summary')].filter((b) =>
       b.checkVisibility(),
@@ -1225,7 +1290,7 @@ describe('accessibility', () => {
       mount();
       expect(matchMedia('(pointer: coarse)').matches).toBe(true);
       await open(many().id);
-      await userEvent.click(page.getByText(/more areas$/));
+      await userEvent.click(page.getByText(/more regions$/));
       const check = (selector: string) => {
         const targets = [...document.querySelectorAll<HTMLElement>(selector)].filter((e) =>
           e.checkVisibility(),
@@ -1243,9 +1308,14 @@ describe('accessibility', () => {
       check('.restore');
       await userEvent.click(rowOf(many().id));
       await search('lang');
+      check('.compare-toggle');
       check('.search-clear');
       const clear = document.querySelector<HTMLElement>('.search-clear')!.getBoundingClientRect();
       expect(clear.width).toBeGreaterThanOrEqual(44);
+      const toggle = compareToggle().getBoundingClientRect();
+      expect(toggle.width).toBeGreaterThanOrEqual(44);
+      expect(toggle.bottom).toBeLessThanOrEqual(fieldElement().getBoundingClientRect().top);
+      expect(toggle.bottom).toBeLessThanOrEqual(clear.top);
     } finally {
       await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
       await page.viewport(1280, 800);
@@ -1255,7 +1325,7 @@ describe('accessibility', () => {
   test('200 % text with the WCAG 1.4.12 spacing: names wrap, nothing is clipped or overflows', async () => {
     mount();
     await open(many().id);
-    await userEvent.click(page.getByText(/more areas$/));
+    await userEvent.click(page.getByText(/more regions$/));
     const style = document.head.appendChild(document.createElement('style'));
     style.textContent = `html { font-size: 200%; }
       * { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }

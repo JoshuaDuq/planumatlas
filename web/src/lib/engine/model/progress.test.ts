@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
+import { mulberry32 } from '../../../../test/mulberry32.ts';
 import type { LoadProgress } from '../../types/index.ts';
 import { combineProgress } from './progress.ts';
 
@@ -26,14 +27,7 @@ test('combineProgress ignores a part until it reports a total', () => {
 });
 
 test('ATLAS-08 over seeded trials the bar is the sum of the parts that announced a size, and a missing figure counts as 0', () => {
-  let state = 0xe4b;
-  const random = () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+  const random = mulberry32(0xe4b);
   for (let trial = 0; trial < 50; trial++) {
     const parts = ['a', 'b', 'c'].slice(0, 1 + Math.floor(random() * 3));
     const seen: LoadProgress[] = [];

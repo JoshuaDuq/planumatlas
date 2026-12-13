@@ -1,23 +1,15 @@
-import copy
 import json
 
 import numpy as np
 import pytest
-import yaml
 
 from brain_model.layers import arterial_territories as territories
 from brain_model.sources import ROOT, read_config
+from tests.definitions import read_changed_definition
 
 
 def definition():
     return territories.read_definition()
-
-
-def write_definition(path, change):
-    document = copy.deepcopy(yaml.safe_load(territories.DEFINITION.read_text()))
-    change(document)
-    path.write_text(yaml.safe_dump(document, allow_unicode=True))
-    return path
 
 
 def published():
@@ -28,12 +20,12 @@ def test_a_branch_must_be_an_odd_left_value_and_the_next_even_right_one(tmp_path
     def swap(document):
         document["territories"][0]["values"] = [2, 1]
     with pytest.raises(ValueError, match="odd left value"):
-        territories.read_definition(write_definition(tmp_path / "d.yaml", swap))
+        read_changed_definition(territories, tmp_path / "d.yaml", swap)
 
     def drop(document):
         document["territories"].pop()
     with pytest.raises(ValueError, match="cover the atlas's labels once each"):
-        territories.read_definition(write_definition(tmp_path / "d.yaml", drop))
+        read_changed_definition(territories, tmp_path / "d.yaml", drop)
 
 
 def test_ventricles_and_background_carry_no_territory_index():
@@ -140,7 +132,7 @@ def test_a_name_cut_at_a_comma_is_refused_rather_than_published(tmp_path):
         document["territories"][3]["name"] = "Middle cerebral artery"
         document["territories"][3]["frontal"] = None
     with pytest.raises(ValueError, match="mca-frontal has keys"):
-        territories.read_definition(write_definition(tmp_path / "d.yaml", cut))
+        read_changed_definition(territories, tmp_path / "d.yaml", cut)
     assert definition()["territories"][3]["name"] == "Middle cerebral artery, frontal"
 
 

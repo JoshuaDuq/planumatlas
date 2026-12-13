@@ -1,6 +1,18 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { millimetresPerPixel, scaleBar } from './scale-bar.ts';
+import { fitScaleBar, millimetresPerPixel, scaleBar } from './scale-bar.ts';
+
+test('a compact bar keeps the same distance per pixel at the largest step that fits', () => {
+  for (const millimetres of [0.5, 1, 2, 5, 20, 50, 100, 200, 500, 1000]) {
+    const original = { millimetres, pixels: 150 };
+    const fitted = fitScaleBar(original, 72)!;
+    assert.ok(fitted.pixels <= 72 && fitted.pixels > 72 / 2.5);
+    assert.ok(Math.abs(fitted.pixels * (millimetres / 150) - fitted.millimetres) < 1e-9);
+  }
+  const short = { millimetres: 2, pixels: 70 };
+  assert.equal(fitScaleBar(short, 72), short);
+  assert.equal(fitScaleBar({ millimetres: 0.1, pixels: 130 }, 72), null);
+});
 
 test('millimetres per pixel follows the perspective frustum at the target', () => {
   // A 35 degree camera 0.5 m away spans 2 * 0.5 * tan(17.5 deg) metres.

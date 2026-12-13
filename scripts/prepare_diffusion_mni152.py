@@ -34,7 +34,7 @@ from prepare_diffusion_cdmd import (
     geometry_record,
     points_in,
     resample,
-    trim,
+    trim_if_inside,
     validate_bundle,
     validate_image,
 )
@@ -79,10 +79,10 @@ def trimmed(lines, inside, affine):
     """
     kept, removed, outside = [], [], 0
     for line in lines:
-        if points_in(line, inside, affine).sum() < 2:
+        part = trim_if_inside(line, inside, affine)
+        if part is None:
             outside += 1
             continue
-        part = trim(line, inside, affine)
         kept.append(part)
         removed.append(len(line) - len(part))
     return kept, np.array(removed), outside

@@ -309,9 +309,11 @@ export function dispatchKey(event: KeyboardEvent, host: KeymapHost): void {
   }
   if (!shortcutsAllowed(press.target, key)) return;
   if (orbitFromKeyboard(press, host)) return;
-  // WCAG 2.1.4: one-character shortcuts can be turned off, and never act from a control that has
-  // keys of its own.
-  if (isCharacterKey(key) && !characterShortcutAllowed(press.target, state.singleKeys)) return;
+  // Opening a result focuses Back. The detail's own search action stays available there,
+  // subject to the same single-key preference as every other character shortcut.
+  const searchFromDetail = state.focusInDetail && key === SHORTCUT_KEYS.search;
+  const shortcutTarget = searchFromDetail ? null : press.target;
+  if (isCharacterKey(key) && !characterShortcutAllowed(shortcutTarget, state.singleKeys)) return;
   // With the shortcut sheet open only `?` acts: it shuts the sheet.
   if (state.shortcutsOpen && key !== SHORTCUT_KEYS.shortcuts) return;
   COMMANDS.find((command) => command.keys(key))?.run(press, host.commands, state);

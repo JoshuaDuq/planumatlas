@@ -67,7 +67,7 @@
       `startLanguage` with the link's `lang` and the browser's languages
       (src/lib/state/language.svelte.ts), an embedded frame is the link's `embed=1` as decodeState
       reads it (src/lib/core/state/url-state.ts), keys are PREF_KEYS
-      (src/lib/state/prefs.ts) and the two theme-color values are --surface-base in tokens.css.
+      (src/lib/state/prefs.ts) and the theme-color values are --surface-base in tokens.css.
       src/app/head-script.test.ts holds them equal. Site data can be blocked, which makes reading
       localStorage throw.
     -->
@@ -80,7 +80,8 @@
           theme = localStorage.getItem('planum.theme');
           saved = localStorage.getItem('planum-lang');
         } catch (blocked) {}
-        if (theme !== 'light' && theme !== 'dark') {
+        var surfaces = { light: '#ffffff', grey: '#dfe2e4', dark: '#1b1e21', black: '#000000' };
+        if (!Object.prototype.hasOwnProperty.call(surfaces, theme)) {
           theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         }
         // A repeated `lang` is rejected by decodeState, so it decides nothing here either.
@@ -97,9 +98,7 @@
           lang = navigator.languages[i].toLowerCase().split('-')[0];
         }
         root.lang = lang === 'fr' ? 'fr' : 'en';
-        document
-          .querySelector('meta[name="theme-color"]')
-          .setAttribute('content', theme === 'dark' ? '#1b1e21' : '#ffffff');
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', surfaces[theme]);
       })();
     </script>
   </head>

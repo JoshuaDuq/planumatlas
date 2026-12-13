@@ -296,6 +296,19 @@ describe('FIG-4 the position the caption gives', () => {
     expect(controls.current).not.toHaveProperty('exactOffset');
   });
 
+  test('linked MRI keeps only the matching orthogonal entry as its exact plane', async () => {
+    const controls = build();
+    await controls.choose('sagittal');
+    controls.setOffset(1.49);
+    expect(controls.exactPlane).toBe('sagittal');
+    controls.slideOffset(2);
+    await vi.waitFor(() => expect(controls.sliding).toBe(false));
+    expect(controls.exactPlane).toBeNull();
+    await controls.choose('oblique');
+    controls.setOffset(1.49);
+    expect(controls.exactPlane).toBeNull();
+  });
+
   test('is the oblique entry, though the crosshair projected back carries a roundoff', async () => {
     const controls = build();
     await controls.choose('oblique');

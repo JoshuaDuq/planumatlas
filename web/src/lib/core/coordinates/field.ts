@@ -1,5 +1,6 @@
 import type { CoordinateField as FieldRecord } from '../../types/index.ts';
 import { fetchAsset, sha256Hex } from '../assets/asset-cache.ts';
+import { byAxis } from './axes.ts';
 import type { Coordinate } from './parse.ts';
 
 /** A template's field, decoded: where a point in its millimetres lands on this brain. */
@@ -18,8 +19,8 @@ function inverseAxes(affine: FieldRecord['node_to_template_mm']) {
       [0, 1, 2].every((column) => (row === column) === (affine[row]![column] !== 0)),
     );
   if (!valid) throw new Error('A coordinate field needs an axis-aligned node affine.');
-  const scale = [0, 1, 2].map((axis) => 1 / affine[axis]![axis]!);
-  return { scale, offset: [0, 1, 2].map((axis) => -affine[axis]![3]! * scale[axis]!) };
+  const scale = byAxis((axis) => 1 / affine[axis]![axis]!);
+  return { scale, offset: byAxis((axis) => -affine[axis]![3]! * scale[axis]) };
 }
 
 /** The field over `data`, int16 node displacements with x fastest and the three components interleaved. */

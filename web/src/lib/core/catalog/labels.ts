@@ -43,6 +43,22 @@ const capitalised = (name: string) => name.charAt(0).toUpperCase() + name.slice(
 const readable = (sourceName: string) =>
   capitalised(DESIKAN_REGIONS[sourceName]?.structure ?? sourceName.replaceAll('_', ' '));
 
+// Correct spelling in the display name while keeping the lookup table's wording searchable.
+const NEXTBRAIN_LABELS_EN: Record<string, Pick<RegionLabel, 'name' | 'aliases'>> = {
+  supraoptic_dicussation: {
+    name: 'Supraoptic decussation',
+    aliases: ['Supraoptic dicussation'],
+  },
+  'densocelllular_(paralamellar)_division_of_md': {
+    name: 'Densocellular (paralamellar) division of MD',
+    aliases: ['Densocelllular (paralamellar) division of md'],
+  },
+  'fasciculus_retroflexus_(habenuno-interpeduncular_tract)': {
+    name: 'Fasciculus retroflexus (habenulo-interpeduncular tract)',
+    aliases: ['Fasciculus retroflexus (habenuno-interpeduncular tract)'],
+  },
+};
+
 function alphabeticalBucket(code: string): string {
   const first = code[0].toUpperCase();
   if (first >= '0' && first <= '9') return '0–9';
@@ -60,7 +76,7 @@ const OUTSIDE_CEREBRUM = new Set(['Cerebellum', 'Brainstem']);
  */
 const OUTER_LABELS: Readonly<Record<string, ReadonlySet<number> | 'all'>> = {
   aseg: new Set([8, 16, 47]),
-  nextbrain: new Set([384, 580, 662]),
+  nextbrain: new Set([384, 580, 662, 10384, 10580, 10662]),
   cerebnet: 'all',
   subregions: new Set(Array.from({ length: 31 }, (_, n) => 601 + n)),
 };
@@ -126,7 +142,7 @@ export function labelOf(region: Region, lang: Language = 'en'): RegionLabel | nu
   // NextBrain names are published for both its solid nuclei and its cut-only
   // regions, so the atlas decides this before the kind does.
   if (region.atlas === 'nextbrain') {
-    const entry = isFr ? NEXTBRAIN_LABELS_FR[sourceName] : undefined;
+    const entry = (isFr ? NEXTBRAIN_LABELS_FR : NEXTBRAIN_LABELS_EN)[sourceName];
     const name = entry?.name ?? readable(sourceName);
     return {
       name,

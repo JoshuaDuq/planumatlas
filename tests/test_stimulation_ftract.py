@@ -1,37 +1,17 @@
-import copy
 import gzip
-import importlib.util
 import json
 
 import numpy as np
 import pytest
-import yaml
 from scipy.stats import spearmanr
 
 from brain_model.layers import stimulation_ftract
 from brain_model.sources import ROOT
+from tests.definitions import read_changed_definition
+from tests.regions import published_regions
+from tests.script_support import load_script
 
-
-def load_script():
-    """scripts/ is not a package, so the script is loaded by path."""
-    spec = importlib.util.spec_from_file_location("fetch_stimulation_ftract", ROOT / "scripts/fetch_stimulation_ftract.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-fetch = load_script()
-
-
-def published_regions():
-    return json.loads((ROOT / "public/models/cdmd/manifest.json").read_text())["regions"]
-
-
-def write_definition(path, change):
-    definition = copy.deepcopy(yaml.safe_load(stimulation_ftract.DEFINITION.read_text()))
-    change(definition)
-    path.write_text(yaml.safe_dump(definition, allow_unicode=True))
-    return path
+fetch = load_script("fetch_stimulation_ftract")
 
 
 def test_julich_areas_take_the_ftract_area_of_their_name_in_their_own_hemisphere():
@@ -55,9 +35,10 @@ def test_julich_areas_take_the_ftract_area_of_their_name_in_their_own_hemisphere
 
 
 def test_a_rename_that_reaches_no_region_is_refused(tmp_path):
-    definition = stimulation_ftract.read_definition(write_definition(
-        tmp_path / "d.yaml", lambda d: d["renamed"].update({"Entorhinal Cortex": "Area EC (misspelt)"})
-    ))
+    definition = read_changed_definition(
+        stimulation_ftract, tmp_path / "d.yaml",
+        lambda d: d["renamed"].update({"Entorhinal Cortex": "Area EC (misspelt)"}),
+    )
     with pytest.raises(ValueError, match="matches no Julich-Brain region"):
         stimulation_ftract.assign(published_regions(), definition, stimulation_ftract.read_data(definition))
 

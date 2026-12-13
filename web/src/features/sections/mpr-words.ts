@@ -11,7 +11,7 @@ import { t } from '../../lib/core/i18n/index.ts';
 import * as mpr from '../../lib/core/i18n/areas/mpr.ts';
 import type { AgreementCategory } from '../../lib/core/catalog/segmentation-agreement.ts';
 import type { MprPlane } from '../../lib/engine/api.ts';
-import type { Language } from '../../lib/types/index.ts';
+import type { Language, Region } from '../../lib/types/index.ts';
 
 /** The Linked MRI's wording, loaded with it rather than with the page (BUILD-15); English by default. */
 export const mprCopy = (lang: string): typeof mpr.en => (lang === 'fr' ? mpr.fr : mpr.en);
@@ -39,11 +39,28 @@ export function sampleName(raw: string, lang: Language): string {
  */
 export function readoutText(
   ras: string,
-  sample: { name: string; labelId: number; agreement: AgreementCategory | null },
+  sample: {
+    name: string;
+    labelId: number;
+    agreement: AgreementCategory | null;
+    cutRegion?: Pick<Region, 'hemisphere'> | null;
+  },
   lang: Language,
   cutName: string | null = null,
 ): string {
-  const structure = sampleName(sample.name, lang);
+  let structure = sampleName(sample.name, lang);
+  const cutSide = sample.cutRegion?.hemisphere;
+  const asegSide = sample.name.startsWith('Left-')
+    ? 'left'
+    : sample.name.startsWith('Right-')
+      ? 'right'
+      : null;
+  if (cutName && cutSide && cutSide !== 'midline' && asegSide && cutSide !== asegSide) {
+    const sides = t(lang, 'sides').words;
+    cutName = `${cutName}, ${sides[cutSide]}`;
+    // Only the cerebral cortex already carries its side in the translated aseg name.
+    if (!sample.name.endsWith('-Cerebral-Cortex')) structure += `, ${sides[asegSide]}`;
+  }
   const name = cutName && cutName !== structure ? `${cutName} · ${structure}` : structure;
   const text = structure
     ? mprCopy(lang).readout(ras, name, sample.labelId)
@@ -156,5 +173,12 @@ export function canvasName(plane: MprPlane, edges: readonly string[], lang: Lang
 }
 
 /** The exported image's file name (sections.js:310). */
-export const pngFileName = (subject: string, plane: MprPlane, offset: number): string =>
-  `${subject}-${plane}-${offset.toFixed(1)}mm.png`;
+export function pngFileName(
+  subject: string,
+  plane: MprPlane,
+  offset: number,
+  exact = false,
+): string {
+  const position = exact && !Number.isInteger(offset) ? String(offset) : offset.toFixed(1);
+  return `${subject}-${plane}-${position}mm.png`;
+}

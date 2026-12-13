@@ -342,6 +342,7 @@ describe('the toolbar', () => {
             close: () => document.querySelector('.mpr-dock')?.remove(),
           },
           onPick: () => () => {},
+          focusExercise: () => {},
           sheet: { raise: () => {}, lower: () => {} },
           reserve: () => {},
           anchorOf: () => [0, 0, 0],
@@ -784,6 +785,52 @@ describe('placement', () => {
       await userEvent.keyboard('{Escape}');
     }
   });
+
+  test.each([
+    ['en', 'Display'],
+    ['fr', 'Affichage'],
+  ] as const)(
+    'at 320×256 the %s tools share one line beside either rail width',
+    async (lang, name) => {
+      await page.viewport(320, 256);
+      await mount({ phone: true, sideways: true, lang }, { width: 320, height: 204 });
+      stage.setGutter(16);
+      const tools = [...dock().querySelectorAll<HTMLElement>('.stage-tool:not([hidden])')];
+      expect(tools).toHaveLength(3);
+      for (const x of [116, 160]) {
+        stage.setViewport({ x, y: 0, width: 320 - x, height: 204 }, engine.camera.hostSize);
+        flushSync();
+        const host = document.getElementById('viewport')!.getBoundingClientRect();
+        const checkRow = () => {
+          const boxes = tools.map((button) => button.getBoundingClientRect());
+          expect(new Set(boxes.map((box) => box.top)).size).toBe(1);
+          for (const box of boxes) {
+            expect(box.width).toBeGreaterThanOrEqual(44);
+            expect(box.height).toBeGreaterThanOrEqual(44);
+            expect(box.left).toBeGreaterThanOrEqual(host.left + x);
+            expect(box.right).toBeLessThanOrEqual(host.right);
+          }
+        };
+        checkRow();
+        await open(name);
+        await expect.poll(() => popover().offsetWidth).toBeGreaterThanOrEqual(156);
+        // Even with two 16px gutters the 204px stage leaves 110px above a 54px dock and 8px gap.
+        expect(popover().offsetHeight).toBeGreaterThanOrEqual(110);
+        expect(popover().scrollWidth).toBeLessThanOrEqual(popover().clientWidth);
+        await userEvent.keyboard('{Escape}');
+        expect(active()).toBe(tool(name));
+        live.view = { ...live.view, cortexVisible: false };
+        flushSync();
+        checkRow();
+        const mark = dock().querySelector('.changed-mark')!.getBoundingClientRect();
+        expect(mark.bottom).toBeLessThanOrEqual(
+          tools[1]!.firstElementChild!.getBoundingClientRect().top,
+        );
+        live.view = { ...live.view, cortexVisible: true };
+        flushSync();
+      }
+    },
+  );
 
   test.each([
     [375, 'en'],

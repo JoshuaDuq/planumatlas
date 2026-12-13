@@ -50,6 +50,21 @@ const typosAllowed = (length: number) => (length >= 8 ? 2 : length >= 5 ? 1 : 0)
 
 const wordsOf = (text: string) => text.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
+/** A side can precede or follow a name. Leave single letters alone: they occur in atlas codes. */
+export function regionQuery(raw: string): { name: string; side: 'left' | 'right' | null } {
+  const text = raw.trim();
+  const prefix = /^(left|right|gauche|droite?)[\s,-]+/i.exec(text);
+  // In the French name of the gyrus rectus, “droit” belongs to the name on both sides.
+  const suffix = /\bgyrus\s+droit$/i.test(text)
+    ? null
+    : /[\s,]+(left|right|gauche|droite?)$/i.exec(text);
+  const qualifier = prefix ?? suffix;
+  if (!qualifier) return { name: text, side: null };
+  const name = prefix ? text.slice(prefix[0].length) : text.slice(0, qualifier.index);
+  const side = /^(left|gauche)$/i.test(qualifier[1]!) ? 'left' : 'right';
+  return { name, side };
+}
+
 /** WORDS when every query word starts one of the name's words, NO_MATCH otherwise. */
 const wordsTier = (query: readonly string[]) => (words: readonly string[]) =>
   query.length && query.every((typed) => words.some((word) => word.startsWith(typed)))
@@ -222,13 +237,17 @@ export function createCatalog(
      */
     search(rawQuery: string, settings: CatalogSettings, limit = 50) {
       if (settings?.lang) ensureLang(settings.lang);
-      const query = normalise(rawQuery);
+      const { name, side } = regionQuery(rawQuery);
+      const query = normalise(name);
       if (!query) return { rows: [], total: 0 };
+      const candidates = side
+        ? selectable.filter((entry) => entry.region.hemisphere === side)
+        : selectable;
       const strippedQuery = stripDiacritics(query);
       const queryWords = wordsOf(strippedQuery);
       const inAnyOrder = wordsTier(queryWords);
       const matched = new Map<Entry, { row: CatalogRow; tier: number }>();
-      for (const entry of selectable) {
+      for (const entry of candidates) {
         const tier = Math.min(
           ...entry.searchable.map((text) =>
             Math.min(tierOf(text, query), tierOf(text, strippedQuery)),
@@ -239,7 +258,7 @@ export function createCatalog(
       }
       if (!matched.size) {
         const tierOf = typoTier(queryWords);
-        for (const entry of selectable) {
+        for (const entry of candidates) {
           const tier = Math.min(...entry.words.map(tierOf));
           if (tier !== NO_MATCH) matched.set(entry, { row: row(entry, settings), tier });
         }
@@ -249,6 +268,7 @@ export function createCatalog(
         if (found.visible) continue;
         for (const id of holders.get(entry.region.id) ?? []) {
           const whole = byId.get(id)!;
+          if (side && whole.region.hemisphere !== side) continue;
           const known = matched.get(whole);
           if (known && known.tier <= tier) continue;
           const shown = row(whole, settings);

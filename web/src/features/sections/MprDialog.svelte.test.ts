@@ -364,6 +364,21 @@ describe('moving the crosshair', () => {
     expect(crosshair()).toEqual([-1, 0, 0]);
   });
 
+  test('arrows move one millimetre from the fractional crosshair, even between slider ticks', async () => {
+    await opened();
+    engine.sections.setCrosshair([-17.4, 0, 0]);
+    await frame();
+    sliderElement('Sagittal position').focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await frame();
+    await frame();
+    expect(crosshair()).toEqual([-16.4, 0, 0]);
+    await userEvent.keyboard('{ArrowDown}');
+    await frame();
+    await frame();
+    expect(crosshair()).toEqual([-17.4, 0, 0]);
+  });
+
   test('PageUp takes a larger step than an arrow, Home and End go to the ends of the range', async () => {
     await opened();
     sliderElement('Axial position').focus();

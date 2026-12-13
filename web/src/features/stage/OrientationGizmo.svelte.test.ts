@@ -38,7 +38,7 @@ async function mount(
   engine = createFakeEngine({ manifest: manifest as unknown as Manifest });
   live = liveState(overrides);
   stop = $effect.root(() => {
-    stage = createStageLayout({ media: { phone: false } });
+    stage = createStageLayout({ media: { phone: matchMedia('(max-width: 800px)').matches } });
   });
   // As the stage region wires it: the session names the view and the camera frames it.
   commands = {
@@ -547,6 +547,83 @@ describe('a press', () => {
   });
 });
 
+describe('compact anatomical views', () => {
+  async function smallStage() {
+    await page.viewport(320, 256);
+    await mount();
+    const host = document.getElementById('viewport')!;
+    host.style.width = '160px';
+    host.style.height = '204px';
+    stage.setViewport({ x: 0, y: 0, width: 160, height: 204 }, { width: 160, height: 204 });
+    flushSync();
+    return button('Anatomical view');
+  }
+
+  test('the keyboard reaches every view, turn and reset, then comes back to the disclosure', async () => {
+    const trigger = await smallStage();
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(trigger.offsetWidth).toBeGreaterThanOrEqual(44);
+    trigger.focus();
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(active).toBe(button('Oblique view'));
+    const toolbar = page.getByRole('toolbar', { name: 'Anatomical view' }).element();
+    expect(toolbar.querySelectorAll('button')).toHaveLength(12);
+    await userEvent.keyboard('{ArrowRight}{Enter}');
+    expect(commands.chooseView).toHaveBeenCalledWith('right');
+    expect(active()).toBe(trigger);
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(active).toBe(button('Right view'));
+    await userEvent.keyboard('{End}{Enter}');
+    expect(commands.resetView).toHaveBeenCalledOnce();
+    expect(active()).toBe(trigger);
+    await userEvent.keyboard('{Enter}{Escape}');
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(active()).toBe(trigger);
+  });
+
+  test('touch targets remain inside the stage and an outside press dismisses the turns', async () => {
+    const session = cdp();
+    await session.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    try {
+      const trigger = await smallStage();
+      await userEvent.click(trigger);
+      const stageBox = document.getElementById('viewport')!.getBoundingClientRect();
+      for (const node of gizmo().querySelectorAll('button')) {
+        const box = node.getBoundingClientRect();
+        expect(node.offsetWidth).toBeGreaterThanOrEqual(44);
+        expect(node.offsetHeight).toBeGreaterThanOrEqual(44);
+        expect(box.left).toBeGreaterThanOrEqual(stageBox.left);
+        expect(box.top).toBeGreaterThanOrEqual(stageBox.top);
+        expect(box.right).toBeLessThanOrEqual(stageBox.right);
+        expect(box.bottom).toBeLessThanOrEqual(stageBox.bottom);
+      }
+      const turn = button('Turn left');
+      expect(getComputedStyle(turn).opacity).toBe('1');
+      const orbit = vi.spyOn(engine.camera, 'orbitBy');
+      await userEvent.click(turn);
+      expect(orbit).toHaveBeenCalled();
+      expect(trigger.getAttribute('aria-expanded')).toBe('true');
+      await userEvent.click(button('After'));
+      expect(trigger.getAttribute('aria-expanded')).toBe('false');
+      expect(active()).toBe(button('After'));
+    } finally {
+      await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+    }
+  });
+
+  test('the focused keyboard stop survives widening and narrowing the stage', async () => {
+    const trigger = await smallStage();
+    trigger.focus();
+    const resize = (width: number) =>
+      stage.setViewport({ x: 0, y: 0, width, height: 204 }, { width, height: 204 });
+    resize(320);
+    await expect.poll(() => active()?.getAttribute('aria-label')).toBe('Oblique view');
+    resize(160);
+    await expect.poll(() => active()?.getAttribute('aria-label')).toBe('Anatomical view');
+  });
+});
+
 describe('size', () => {
   test('the letters keep their size and line inside their circles however large the reader’s text', async () => {
     await mount();
@@ -640,6 +717,28 @@ describe('size', () => {
     // A mouse sees them at rest.
     (document.activeElement as HTMLElement).blur();
     await expect.poll(shown).toEqual([true, true, true, true]);
+  });
+
+  test('the turn and reset glyphs keep their own contrast and fit their targets at 200% text', async () => {
+    await mount();
+    const root = document.documentElement;
+    try {
+      for (const size of ['', '32px']) {
+        root.style.fontSize = size;
+        for (const name of ['Turn left', 'Turn right', 'Turn up', 'Turn down', 'Reset view']) {
+          const target = button(name);
+          const icon = target.querySelector('svg')!;
+          expect(getComputedStyle(target).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+          expect(getComputedStyle(icon).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+          const glyph = icon.getBoundingClientRect();
+          const hit = target.getBoundingClientRect();
+          expect(glyph.width).toBeLessThanOrEqual(hit.width);
+          expect(glyph.height).toBeLessThanOrEqual(hit.height);
+        }
+      }
+    } finally {
+      root.style.fontSize = '';
+    }
   });
 
   test('draws no plate: only the letters, the axes and the glyphs are painted', async () => {

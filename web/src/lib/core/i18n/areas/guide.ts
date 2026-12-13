@@ -45,6 +45,7 @@ export const en = {
   rest: (stops: number) => `See the rest (${stops} stops)`,
   // Above a card that waits for the reader to do what it says, and once they have.
   yourTurn: 'Try it',
+  useArrows: 'Use arrow keys',
   didIt: 'Done',
   template: {
     welcome:
@@ -69,12 +70,12 @@ export const en = {
     {
       id: 'turn',
       title: 'Turn the brain',
-      body: 'Drag to turn it. Scroll or pinch to zoom. Drag with Shift, or with two fingers on a touch screen, to move it; double-click or double-tap a spot to centre the view on it.',
+      body: 'Drag to rotate. On a keyboard, choose “Use arrow keys”. Scroll or pinch to zoom. Drag with Shift or two fingers to pan. Double-click or double-tap to centre a spot.',
     },
     {
       id: 'openRegion',
       title: 'Open a region',
-      body: 'Click or tap any region of the brain.',
+      body: 'Choose a region on the brain, in the Anatomy list or in the search results.',
     },
     {
       id: 'regionDetail',
@@ -180,6 +181,7 @@ export const fr: typeof en = {
   progress: '{{current}} sur {{total}}',
   rest: (stops: number) => `Voir la suite (${stops} étapes)`,
   yourTurn: 'Essayez',
+  useArrows: 'Utiliser les flèches',
   didIt: 'Fait',
   template: {
     welcome:
@@ -203,12 +205,12 @@ export const fr: typeof en = {
     {
       id: 'turn',
       title: 'Tourner le cerveau',
-      body: 'Faites-le glisser pour le tourner. Molette ou pincement pour zoomer. Glissez avec Maj, ou à deux doigts sur un écran tactile, pour le déplacer ; double-cliquez ou touchez deux fois un point pour y centrer la vue.',
+      body: 'Glissez pour tourner. Au clavier, choisissez «\u00a0Utiliser les flèches\u00a0». Molette ou pincement pour zoomer. Glissez avec Maj ou à deux doigts pour déplacer la vue. Double-cliquez ou touchez deux fois un point pour le centrer.',
     },
     {
       id: 'openRegion',
       title: 'Ouvrir une région',
-      body: 'Cliquez ou touchez une région du cerveau.',
+      body: 'Choisissez une région sur le cerveau, dans la liste ou via la recherche.',
     },
     {
       id: 'regionDetail',

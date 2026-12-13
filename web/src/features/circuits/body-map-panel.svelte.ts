@@ -1,23 +1,10 @@
-import type BodyMap from './BodyMap.svelte';
+import { createLazyComponent } from '../../lib/ui/lazy-component.svelte.ts';
 
 // The panel is a chunk of its own (BUILD-15): fetched when the map first opens, and kept after.
-let component = $state<typeof BodyMap | null>(null);
-let loading: Promise<void> | null = null;
+const lazy = createLazyComponent(() => import('./BodyMap.svelte'), { retry: true });
 
-export const bodyMapPanel = {
-  get component() {
-    return component;
-  },
-};
+export const bodyMapPanel = lazy.view;
 
 export function loadBodyMapPanel(): Promise<void> {
-  loading ??= import('./BodyMap.svelte')
-    .then((module) => {
-      component = module.default;
-    })
-    .catch((error: unknown) => {
-      loading = null;
-      throw error;
-    });
-  return loading;
+  return lazy.load();
 }

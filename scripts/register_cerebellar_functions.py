@@ -11,13 +11,9 @@ agrees with it; the checks are written beside it. SynthMorph runs on the CPU her
 its output is recorded by checksum rather than expected to reproduce bit for bit.
 """
 
-import argparse
 import json
-import os
-import subprocess
 import sys
 import tempfile
-import urllib.request
 from pathlib import Path
 
 import nibabel as nib
@@ -28,7 +24,15 @@ from scipy import ndimage
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.layers import cerebellar_functions
-from brain_model.sources import ROOT, read_config, sha256
+from brain_model.sources import ROOT, read_config, record_atlas_registration, sha256
+from scripts.atlas_registration import (
+    check_freesurfer_build,
+    fetch_atlas_file,
+    load_registered_image,
+    registration_arguments,
+    save_registered_volume,
+    synthmorph,
+)
 
 CACHE = ROOT / "data/cache/cerebellar-atlases"
 # aseg's infratentorial compartment: cerebellar white matter and cortex, fourth ventricle, brainstem.
@@ -38,19 +42,7 @@ MARGIN = 4
 
 
 def fetch(definition, kind):
-    remote, digest = definition["source"]["files"][kind]
-    path = CACHE / Path(remote).name
-    url = (f"{definition['source']['repository'].replace('github.com', 'raw.githubusercontent.com')}"
-           f"/{definition['source']['commit']}/{remote}")
-    if not path.exists():
-        CACHE.mkdir(parents=True, exist_ok=True)
-        print(f"downloading {remote}", flush=True)
-        partial = path.with_name(path.name + ".part")
-        urllib.request.urlretrieve(url, partial)
-        partial.rename(path)
-    if sha256(path) != digest:
-        raise SystemExit(f"{path.name} checksum mismatch")
-    return path, url
+    return fetch_atlas_file(definition["source"], kind, CACHE)
 
 
 def check_tables(definition, lut, names):
@@ -85,50 +77,25 @@ def on_template_grid(path, template, destination):
     nib.save(nib.Nifti1Image(after.astype(np.int16), template.affine), destination)
 
 
-def synthmorph(freesurfer, *arguments):
-    env = {**os.environ, "FREESURFER_HOME": str(freesurfer)}
-    command = ["bash", "-c", 'source "$FREESURFER_HOME/SetUpFreeSurfer.sh" > /dev/null && exec mri_synthmorph "$@"',
-               "mri_synthmorph", *map(str, arguments)]
-    print(" ".join(map(str, arguments)), flush=True)
-    subprocess.run(command, env=env, check=True)
-
-
 def carry(freesurfer, warp, source, aseg):
     """`source` on aseg's grid, through the warp, by nearest neighbour."""
     with tempfile.TemporaryDirectory() as work:
         carried = Path(work) / "carried.nii.gz"
         synthmorph(freesurfer, "apply", "-m", "nearest", warp, source, carried)
-        image = nib.load(carried)
-        # SynthMorph resamples onto the fixed image's grid; anything else would scramble the labels.
-        if image.shape[:3] != aseg.shape or not np.allclose(image.affine, aseg.affine, atol=1e-3):
-            raise SystemExit(f"SynthMorph's output is not on aseg's grid: {image.shape}, {image.affine}")
+        image = load_registered_image(carried, aseg)
         return np.rint(np.asarray(image.dataobj)).astype(np.int16).reshape(aseg.shape)
 
 
 def save(values, aseg, destination):
-    header = aseg.header.copy()
-    header.set_data_dtype(np.int16)
-    nib.save(nib.MGHImage(values, aseg.affine, header=header), destination)
-    if not np.array_equal(np.asarray(nib.load(destination).dataobj), values):
-        raise SystemExit(f"Writing {destination.name} changed a value")
+    save_registered_volume(values, aseg, destination, dtype=np.int16)
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--anatomy", help="register onto this declared anatomy instead of the selected one")
-    parser.add_argument("--freesurfer", type=Path,
-                        default=Path(os.environ.get("FREESURFER_HOME", "/Applications/freesurfer/8.2.0")))
-    parser.add_argument("--threads", type=int, default=min(8, os.cpu_count() or 1))
-    parser.add_argument("--record", action="store_true", help="add the results to data/sources.json")
-    args = parser.parse_args()
+    args = registration_arguments(__doc__)
     config = read_config(args.anatomy)
     if not cerebellar_functions.is_declared(config):
         raise SystemExit(f"{config['anatomy']['id']} does not declare the cerebellar_functions layer")
-    stamp = (args.freesurfer / "build-stamp.txt").read_text().strip()
-    # An anatomy reconstructed elsewhere is registered with the build it declares.
-    expected = config["anatomy"]["reconstruction"].get("freesurfer_build", config["freesurfer_build"])
-    if stamp != expected:
-        raise SystemExit(f"Expected FreeSurfer {expected}, found {stamp}.")
+    stamp = check_freesurfer_build(args.freesurfer, config)
     definition = cerebellar_functions.read_definition()
     fetched = {kind: fetch(definition, kind) for kind in definition["source"]["files"]}
     check_tables(definition, fetched["lut"][0], fetched["lobule_names"][0])
@@ -178,21 +145,11 @@ def main():
 
 
 def record(config, definition, paths, origins):
-    manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text())
-    for path in paths:
-        relative = str(path.relative_to(ROOT))
-        provenance["sources"] = [s for s in provenance["sources"] if s["path"] != relative] + [{
-            "path": relative,
-            "sha256": sha256(path),
-            "anatomy": config["anatomy"]["id"],
-            "derived_from": origins,
-            "procedure": "scripts/register_cerebellar_functions.py: SynthMorph registration of the SUIT template to brain.mgz's infratentorial compartment, nearest-neighbour transfer",
-            "citation": definition["doi"],
-            "license": definition["license"],
-        }]
-        print(f"recorded {relative}")
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n")
+    procedure = (
+        "scripts/register_cerebellar_functions.py: SynthMorph registration of the SUIT "
+        "template to brain.mgz's infratentorial compartment, nearest-neighbour transfer"
+    )
+    record_atlas_registration(config, definition, paths, origins, procedure)
 
 
 if __name__ == "__main__":

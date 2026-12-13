@@ -21,7 +21,7 @@
   const visible = $derived(relatedRegionVisible(view.selectedRegion, deficits.length));
 </script>
 
-<section class="related evidence-section" hidden={!visible}>
+<section class="related evidence-section" data-lead="deficits" hidden={!visible}>
   {#if visible}
     <Disclosure
       variant="section"

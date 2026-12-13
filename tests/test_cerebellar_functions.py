@@ -1,49 +1,33 @@
-import copy
-import importlib.util
 import json
 
 import nibabel as nib
 import numpy as np
 import pytest
-import yaml
 
 from brain_model.layers import cerebellar_functions as functions
 from brain_model.sources import ROOT, read_config
+from tests.definitions import read_changed_definition
+from tests.script_support import load_script
 
 
 def definition():
     return functions.read_definition()
 
 
-def write_definition(path, change):
-    document = copy.deepcopy(yaml.safe_load(functions.DEFINITION.read_text()))
-    change(document)
-    path.write_text(yaml.safe_dump(document, allow_unicode=True))
-    return path
-
-
 def published():
     return json.loads((ROOT / "public/models/cdmd/manifest.json").read_text())
-
-
-def registration_script():
-    spec = importlib.util.spec_from_file_location(
-        "register_cerebellar_functions", ROOT / "scripts/register_cerebellar_functions.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
 
 
 def test_a_definition_with_a_stray_key_or_a_missing_region_is_refused(tmp_path):
     def stray(document):
         document["regions"][2]["note"] = "hand"
     with pytest.raises(ValueError, match="needs exactly"):
-        functions.read_definition(write_definition(tmp_path / "d.yaml", stray))
+        read_changed_definition(functions, tmp_path / "d.yaml", stray)
 
     def drop(document):
         document["regions"].pop()
     with pytest.raises(ValueError, match="16 regions on each side"):
-        functions.read_definition(write_definition(tmp_path / "d.yaml", drop))
+        read_changed_definition(functions, tmp_path / "d.yaml", drop)
 
 
 def test_values_name_each_region_on_its_side():
@@ -117,7 +101,7 @@ def test_a_mirrored_label_header_keeps_its_world_positions_on_the_template_grid(
     source = tmp_path / "labels.nii"
     nib.save(nib.Nifti1Image(labels, flipped), source)
     destination = tmp_path / "gridded.nii.gz"
-    registration_script().on_template_grid(source, template, destination)
+    load_script("register_cerebellar_functions").on_template_grid(source, template, destination)
     gridded = nib.load(destination)
     x = nib.affines.apply_affine(gridded.affine, np.argwhere(np.asarray(gridded.dataobj) == 1))[:, 0]
     assert np.all(x < 0)

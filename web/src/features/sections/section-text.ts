@@ -59,8 +59,8 @@ export interface SentenceInput {
   paint: Paint | null;
   /** NextBrain is segmented on this brain rather than warped to it (manifest `procedure`). */
   nextbrainSegmented: boolean;
-  /** The atlases CAB-NP and the domains colour. */
-  colourAtlases: { cabNp?: string; domains?: string; striatal?: string };
+  /** The atlases for CAB-NP and the striatal networks. */
+  colourAtlases: { cabNp?: string; striatal?: string };
   /** An error the bar itself caught, said in place of the state's sentence until the cut changes again. */
   failure: unknown;
   failureOperation?: SectionFailureOperation;
@@ -92,7 +92,7 @@ export function sectionSentences(input: SentenceInput): { said: string; shown: s
   // A cut is sampled from a label volume, so its network colour is per parcel while the surface's is
   // per vertex; the striatum's comes from its own voxels. CAB-NP groups HCP-MMP areas: other labels
   // have none.
-  const { cabNp, domains, striatal } = input.colourAtlases;
+  const { cabNp, striatal } = input.colourAtlases;
   // Each note is its own clause after the caption's list.
   const clause = lang === 'fr' ? '\u202f; ' : '; ';
   const colourNote = input.paint
@@ -112,13 +112,7 @@ export function sectionSentences(input: SentenceInput): { said: string; shown: s
             : input.surfaceColor === 'striatal' && state.cutAtlas === striatal
               ? copy.striatalPaler
               : null;
-  // A function's paint, like the HCP-MMP colourings, has areas only on HCP-MMP labels.
-  const paintNote =
-    paintKind(input.paint) === 'function'
-      ? state.cutAtlas === domains
-        ? copy.domainsByArea
-        : copy.domainsOtherLabels
-      : null;
+  const paintNote = paintKind(input.paint) === 'function' ? copy.domainsByRegion : null;
   const note = (colourNote ?? paintNote) ? `${clause}${colourNote ?? paintNote}` : '';
   const mri = input.surfaceColor === 'mri';
   const spacing = decimal(input.spacing, 2, lang, { trim: true });

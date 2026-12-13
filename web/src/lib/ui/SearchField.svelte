@@ -5,9 +5,12 @@
   focus; with none it is left to the page's Escape cascade.
 -->
 <script lang="ts">
+  import type { Snippet } from 'svelte';
+
   let {
     query,
     label,
+    action,
     clearLabel,
     showShortcut,
     controls,
@@ -16,6 +19,8 @@
   }: {
     query: string;
     label: string;
+    /** Optional action alongside the field label, before the input in tab order. */
+    action?: Snippet;
     clearLabel: string;
     showShortcut: boolean;
     /** The id of the list the field filters. */
@@ -39,7 +44,10 @@
   }
 </script>
 
-<label class="search-label" for="{uid}-field">{label}</label>
+<div class="label-row">
+  <label class="search-label" for="{uid}-field">{label}</label>
+  {@render action?.()}
+</div>
 <div class="search-box">
   <svg
     class="affordance"
@@ -67,7 +75,7 @@
     {onkeydown}
   />
   {#if query.trim() !== ''}
-    <button type="button" class="clear" aria-label={clearLabel} onclick={clear}>
+    <button type="button" class="search-clear" aria-label={clearLabel} onclick={clear}>
       <svg
         width="12"
         height="12"
@@ -88,6 +96,14 @@
 
 <style>
   @layer features {
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      column-gap: var(--space-2);
+      overflow-wrap: anywhere;
+    }
     .search-box {
       position: relative;
       display: flex;
@@ -100,7 +116,7 @@
       color: var(--text-tertiary);
       pointer-events: none;
     }
-    .clear {
+    .search-clear {
       position: absolute;
       inset-block: 0;
       right: var(--space-1);
@@ -126,23 +142,13 @@
       display: none;
     }
     @media (hover: hover) and (pointer: fine) {
-      .clear:hover {
+      .search-clear:hover {
         color: var(--text-primary);
         background: var(--surface-hover);
       }
     }
-    @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
-      .clear {
-        width: 36px;
-        height: 36px;
-      }
-      .shortcut {
-        display: none;
-      }
-    }
-    /* Touch (phone.css:319-320, 334): a 44px clear button, with room for it in the field. */
-    @media (pointer: coarse) {
-      .clear {
+    @media (pointer: coarse), (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
+      .search-clear {
         width: 44px;
         height: 44px;
         right: 0;

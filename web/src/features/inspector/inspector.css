@@ -76,11 +76,18 @@
     display: grid;
     /* The labels take what the longest needs, so every value starts on one line. */
     grid-template-columns: fit-content(45%) minmax(0, 1fr);
-    gap: var(--space-1) var(--space-3);
-    align-items: baseline;
-    margin-top: var(--space-4);
+    column-gap: var(--space-3);
+    margin-top: var(--space-2);
     font-size: var(--text-ui);
     line-height: var(--lh-ui);
+  }
+  .region-detail .region-lead > div {
+    position: relative;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: baseline;
+    align-content: center;
   }
   .region-detail .region-lead dt {
     color: var(--text-secondary);
@@ -90,6 +97,31 @@
     min-width: 0;
     overflow-wrap: anywhere;
     text-wrap: pretty;
+  }
+  .region-detail .region-lead button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    width: 100%;
+    min-height: var(--row-height);
+    padding: var(--space-1) 0;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+  }
+  /* Include the caption and the space around the value in the same hit area. */
+  .region-detail .region-lead button::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .region-detail .region-lead button:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
   }
   .region-detail .selected-hint {
     margin-top: var(--space-2);

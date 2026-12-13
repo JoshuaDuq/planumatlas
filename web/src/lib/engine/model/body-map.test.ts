@@ -1,16 +1,12 @@
 // How a published body-map file is laid on an atlas's cortex meshes.
 import { describe, expect, test, vi } from 'vitest';
-import { BufferAttribute, BufferGeometry, Mesh, MeshPhysicalMaterial } from 'three';
-import type { Region } from '../../types/index.ts';
-import type { AnatomicalUserData } from '../render/materials.ts';
 import { attachBodyMap } from './body-map.ts';
 import { attachLanguageNetwork } from './language-network.ts';
+import { region, vertexMesh } from './vertex-test-support.ts';
+import type { VertexMesh } from './vertex-test-support.ts';
 
 function mesh(id: string, vertices: number, withCircuitMap = true) {
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(new Float32Array(vertices * 3), 3));
-  const material = new MeshPhysicalMaterial();
-  material.userData = {
+  return vertexMesh(id, vertices, {
     circuitMap: withCircuitMap
       ? {
           circuitMapCodes: { value: null },
@@ -18,21 +14,13 @@ function mesh(id: string, vertices: number, withCircuitMap = true) {
           circuitMapReady: { value: false },
         }
       : null,
-  } satisfies Pick<AnatomicalUserData, 'circuitMap'>;
-  const shown = new Mesh(geometry, material);
-  shown.userData['region_id'] = id;
-  return shown;
+  });
 }
 
-const region = (id: string, vertexCount: number) =>
-  ({ id, atlas: 'a', vertex_count: vertexCount }) as Region;
-const slot = (shown: Mesh) =>
-  (shown.material as MeshPhysicalMaterial).userData[
-    'circuitMap'
-  ] as AnatomicalUserData['circuitMap'];
+const slot = (shown: VertexMesh) => shown.material.userData.circuitMap;
 
 describe("BODY-01 an atlas's body map lies on its own cortex's vertices, codes 0 to 3, all of it or none", () => {
-  const regions = [region('a:left:1', 3), region('a:right:1', 2)];
+  const regions = [region('a:left:1', 'a', 3), region('a:right:1', 'a', 2)];
 
   test("gives each mesh its region's codes, read by vertex index", () => {
     const meshes = [mesh('a:right:1', 2), mesh('a:left:1', 3)];
@@ -66,7 +54,7 @@ describe("BODY-01 an atlas's body map lies on its own cortex's vertices, codes 0
 });
 
 test('LANG-04 the language network replaces the body map in the slot, and the mesh frees the last bytes once', () => {
-  const regions = [region('a:left:1', 3)];
+  const regions = [region('a:left:1', 'a', 3)];
   const shown = mesh('a:left:1', 3);
   const listen = vi.spyOn(shown.geometry, 'addEventListener');
   const freed: unknown[] = [];

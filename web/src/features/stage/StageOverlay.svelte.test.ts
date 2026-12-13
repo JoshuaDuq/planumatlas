@@ -280,6 +280,26 @@ describe('scale bar', () => {
   const emitScale = (millimetres: number, pixels: number) =>
     engine.emit('camera', { ...engine.camera.view, scale: { millimetres, pixels } });
 
+  test('a short landscape stage scales the line and its label together, restoring both on resize', async () => {
+    await page.viewport(320, 256);
+    await mount({ media: { phone: true, coarsePointer: false } }, { width: 320, height: 204 });
+    engine.camera.setChromeInsets({ left: 160 }, {});
+    flushSync();
+    emitScale(200, 106);
+    const line = find('.scale-bar-rule');
+    const label = find('#scale-bar .measure');
+    expect(line.offsetWidth).toBe(53);
+    expect(label.textContent).toBe(withUnit('100', 'mm', 'en'));
+    expect(find('#scale-bar').getBoundingClientRect().right).toBeLessThan(
+      host().getBoundingClientRect().right - 48,
+    );
+    engine.camera.setChromeInsets({ left: 0 }, {});
+    flushSync();
+    emitScale(200, 106);
+    expect(line.offsetWidth).toBe(106);
+    expect(label.textContent).toBe(withUnit('200', 'mm', 'en'));
+  });
+
   test('draws the rule in pixels and words the length in the reader language', async () => {
     await mount();
     emitScale(2.5, 87.4);

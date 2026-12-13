@@ -121,7 +121,7 @@ test('totals list the values as the volume first stores them, whatever the store
   }
 });
 
-test('classes FreeSurfer labels as cortex, white matter, fluid, deep grey or outside the brain', () => {
+test('classes FreeSurfer labels by tissue or anatomical compartment', () => {
   const label = (name: string, kind = 'tissue', region_id: string | null = null) => ({
     name,
     kind,
@@ -140,11 +140,33 @@ test('classes FreeSurfer labels as cortex, white matter, fluid, deep grey or out
   for (const name of ['Left-Lateral-Ventricle', 'Right-Inf-Lat-Vent', '3rd-Ventricle', 'CSF']) {
     assert.equal(tissueClass(label(name)), 'fluid', name);
   }
-  for (const name of ['Left-Thalamus-Proper', 'Brain-Stem', 'Right-Cerebellum-Cortex']) {
-    assert.equal(tissueClass(label(name, 'tissue', 'aseg:left:10')), 'deep', name);
-  }
+  assert.equal(tissueClass(label('Left-Thalamus-Proper', 'tissue', 'aseg:left:10')), 'deep');
+  assert.equal(tissueClass(label('Brain-Stem', 'tissue', 'aseg:midline:16')), 'brainstem');
+  assert.equal(tissueClass(label('Left-Cerebellum-Cortex', 'tissue', 'aseg:left:8')), 'cerebellar');
+  assert.equal(
+    tissueClass(label('Right-Cerebellum-Cortex', 'tissue', 'aseg:right:47')),
+    'cerebellar',
+  );
   assert.equal(tissueClass(label('Unknown')), 'outside');
   assert.throws(() => tissueClass(label('Left-Mystery')), /Left-Mystery/);
+});
+
+test('brainstem and cerebellar cortex contribute their own volumes, separate from deep grey', () => {
+  const volume = indexed([4, 1, 1], identity);
+  const labels = [
+    { name: 'Left-Thalamus-Proper', kind: 'tissue', region_id: 'aseg:left:10' },
+    { name: 'Brain-Stem', kind: 'tissue', region_id: 'aseg:midline:16' },
+    { name: 'Left-Cerebellum-Cortex', kind: 'tissue', region_id: 'aseg:left:8' },
+    { name: 'Right-Cerebellum-Cortex', kind: 'tissue', region_id: 'aseg:right:47' },
+  ];
+  const tissue = tissueInSphere(volume, labels, { centre: [1, 0, 0], radius: 3 });
+  assert.equal(tissue.deep, 1);
+  assert.equal(tissue.brainstem, 1);
+  assert.equal(tissue.cerebellar, 2);
+  assert.equal(
+    Object.values(tissue).reduce((a, b) => a + b, 0),
+    4,
+  );
 });
 
 test('reports each labelled region inside the sphere with its whole size, in mm³', () => {

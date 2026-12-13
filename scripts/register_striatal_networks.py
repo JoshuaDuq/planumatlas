@@ -12,13 +12,9 @@ runs on the CPU here; its output is recorded by checksum rather than expected to
 reproduce bit for bit.
 """
 
-import argparse
 import json
-import os
-import subprocess
 import sys
 import tempfile
-import urllib.request
 from pathlib import Path
 
 import nibabel as nib
@@ -28,7 +24,15 @@ from nibabel.processing import resample_from_to
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.layers import networks, striatal_networks
-from brain_model.sources import ROOT, read_config, sha256
+from brain_model.sources import ROOT, read_config, record_atlas_registration, sha256
+from scripts.atlas_registration import (
+    check_freesurfer_build,
+    freesurfer,
+    load_registered_image,
+    registration_arguments,
+    save_registered_volume,
+)
+from scripts.download import download_file
 
 CACHE = ROOT / "data/cache/striatal-networks"
 
@@ -40,9 +44,7 @@ def fetch_template(definition, kind):
     if not path.exists():
         CACHE.mkdir(parents=True, exist_ok=True)
         print(f"downloading {url}", flush=True)
-        partial = path.with_name(path.name + ".part")
-        urllib.request.urlretrieve(url, partial)
-        partial.rename(path)
+        download_file(url, path)
     if sha256(path) != digest:
         raise SystemExit(f"{path.name} checksum mismatch")
     return path, {"url": url, "sha256": digest}
@@ -92,49 +94,25 @@ def on_template_grid(path, template, destination):
     nib.save(nib.Nifti1Image(aligned.astype(np.int16), template.affine), destination)
 
 
-def freesurfer(home, command, *arguments):
-    env = {**os.environ, "FREESURFER_HOME": str(home)}
-    script = f'source "$FREESURFER_HOME/SetUpFreeSurfer.sh" > /dev/null && exec {command} "$@"'
-    print(command, " ".join(map(str, arguments)), flush=True)
-    subprocess.run(["bash", "-c", script, command, *map(str, arguments)], env=env, check=True)
-
-
 def carry(home, warp, source, aseg, work, labels=True):
     """`source` on aseg's grid, through the warp, by nearest neighbour; labels come back as integers."""
     carried = work / f"carried-{source.name}"
     freesurfer(home, "mri_synthmorph", "apply", "-m", "nearest", warp, source, carried)
-    image = nib.load(carried)
-    # SynthMorph resamples onto the fixed image's grid; anything else would scramble the labels.
-    if image.shape[:3] != aseg.shape or not np.allclose(image.affine, aseg.affine, atol=1e-3):
-        raise SystemExit(f"SynthMorph's output is not on aseg's grid: {image.shape}, {image.affine}")
+    image = load_registered_image(carried, aseg)
     values = np.asarray(image.dataobj).reshape(aseg.shape)
     return np.rint(values).astype(np.int16) if labels else values.astype(np.float32)
 
 
 def save(values, aseg, destination):
-    header = aseg.header.copy()
-    header.set_data_dtype(values.dtype)
-    nib.save(nib.MGHImage(values, aseg.affine, header=header), destination)
-    if not np.array_equal(np.asarray(nib.load(destination).dataobj), values):
-        raise SystemExit(f"Writing {destination.name} changed a value")
+    save_registered_volume(values, aseg, destination, dtype=values.dtype)
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--anatomy", help="register onto this declared anatomy instead of the selected one")
-    parser.add_argument("--freesurfer", type=Path,
-                        default=Path(os.environ.get("FREESURFER_HOME", "/Applications/freesurfer/8.2.0")))
-    parser.add_argument("--threads", type=int, default=min(8, os.cpu_count() or 1))
-    parser.add_argument("--record", action="store_true", help="add the results to data/sources.json")
-    args = parser.parse_args()
+    args = registration_arguments(__doc__)
     config = read_config(args.anatomy)
     if not striatal_networks.is_declared(config):
         raise SystemExit(f"{config['anatomy']['id']} does not declare the striatal_networks layer")
-    stamp = (args.freesurfer / "build-stamp.txt").read_text().strip()
-    # An anatomy reconstructed elsewhere is registered with the build it declares.
-    expected = config["anatomy"]["reconstruction"].get("freesurfer_build", config["freesurfer_build"])
-    if stamp != expected:
-        raise SystemExit(f"Expected FreeSurfer {expected}, found {stamp}.")
+    stamp = check_freesurfer_build(args.freesurfer, config)
     definition = striatal_networks.read_definition()
     sources = {kind: installed(args.freesurfer, definition, kind) for kind in definition["source"]["files"]}
     check_lut(sources["lut"][0])
@@ -195,21 +173,11 @@ def main():
 
 
 def record(config, definition, paths, origins):
-    manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text())
-    for path in paths:
-        relative = str(path.relative_to(ROOT))
-        provenance["sources"] = [s for s in provenance["sources"] if s["path"] != relative] + [{
-            "path": relative,
-            "sha256": sha256(path),
-            "anatomy": config["anatomy"]["id"],
-            "derived_from": origins,
-            "procedure": "scripts/register_striatal_networks.py: SynthMorph registration of MNI152NLin6Asym to brain.mgz, nearest-neighbour transfer kept to aseg's striatum",
-            "citation": definition["doi"],
-            "license": definition["license"],
-        }]
-        print(f"recorded {relative}")
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n")
+    procedure = (
+        "scripts/register_striatal_networks.py: SynthMorph registration of "
+        "MNI152NLin6Asym to brain.mgz, nearest-neighbour transfer kept to aseg's striatum"
+    )
+    record_atlas_registration(config, definition, paths, origins, procedure)
 
 
 if __name__ == "__main__":

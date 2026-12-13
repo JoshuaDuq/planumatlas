@@ -15,6 +15,7 @@ import {
   bundleName,
   isWhole,
   tractGroups,
+  tractMemberMatches,
   tractRowName,
   tractRows,
   tractSearchText,
@@ -25,6 +26,29 @@ const bundle = (id: string, en: string, fr = en, fibreClass: TractClass = 'assoc
   file: `${id}.trk`,
   name: { en, fr },
   class: fibreClass,
+});
+
+test('a part match explains exactly the members that caused the row to appear', () => {
+  const rows = tractRows(TRACT_CATALOGS[0]!.bundles);
+  const segments = rows.find((row) => row.key === 'callosum')!;
+  const fr = tractMemberMatches(segments, ' splenium ', 'fr')!;
+  assert.deepEqual(fr.parts, ['7']);
+  assert.deepEqual(fr.captions, ['7 · splénium']);
+  const pair = tractMemberMatches(segments, 'midbody', 'en')!;
+  assert.deepEqual(pair.parts, ['4', '5']);
+  assert.deepEqual(pair.captions, ['4 · anterior midbody', '5 · posterior midbody']);
+  const numbered = tractMemberMatches(segments, 'segment 7', 'en')!;
+  assert.match(numbered.name, /segment 7 · splenium/);
+  assert.deepEqual(numbered.captions, []);
+  assert.equal(tractMemberMatches(segments, 'callosum', 'en'), null);
+  const paired = rows.find((row) => row.key === 'af')!;
+  assert.deepEqual(tractMemberMatches(paired, 'DROIT', 'fr'), {
+    parts: ['right'],
+    name: 'Faisceau arqué · droit',
+    captions: [],
+  });
+  assert.equal(tractMemberMatches(paired, 'arQue', 'fr'), null);
+  assert.equal(tractMemberMatches(paired, '', 'en'), null);
 });
 
 // Ported from viewer/diffusion/controls.test.js.

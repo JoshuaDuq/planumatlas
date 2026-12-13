@@ -9,7 +9,7 @@
   - a range's dash is read as "to" (deviations/s5b-shortcut-strings.md).
 -->
 <script lang="ts">
-  import type { Language } from '../../lib/types/index.ts';
+  import { PHONE_QUERY, type Language } from '../../lib/types/index.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import type { ShortcutGroup } from '../../lib/core/i18n/areas/shortcuts.ts';
   import Dialog from '../../lib/ui/Dialog.svelte';
@@ -35,8 +35,13 @@
   // Opened by `?` with nothing focused, it closes the same way: focus stays on the page
   // (shortcuts.js:109,125). The fallback is for an opener that went away, not for none.
   let openedFromBody = false;
+  let gesturesFirst = $state(false);
   $effect.pre(() => {
-    if (open) openedFromBody = document.activeElement === document.body;
+    if (!open) return;
+    openedFromBody = document.activeElement === document.body;
+    // A phone or tablet tap should reach gestures without scrolling past 25 keys.
+    // Keyboard opens are instant. Keep the reading order stable on rotation.
+    gesturesFirst = !instant && matchMedia(`${PHONE_QUERY}, (pointer: coarse)`).matches;
   });
 
   const copy = $derived(t(lang, 'shortcuts'));
@@ -89,10 +94,15 @@
   {#if !singleKeys}
     <p class="shortcuts-note">{copy.singleKeysNote(false)}</p>
   {/if}
+  {#if gesturesFirst}
+    {@render group(copy.gestures, false)}
+  {/if}
   {#each copy.groups as keys}
     {@render group(keys, true)}
   {/each}
-  {@render group(copy.gestures, false)}
+  {#if !gesturesFirst}
+    {@render group(copy.gestures, false)}
+  {/if}
   {#if singleKeys}
     <p class="shortcuts-note">{copy.singleKeysNote(true)}</p>
   {/if}
@@ -145,6 +155,7 @@
     }
     .gestures dt {
       font-weight: 600;
+      overflow-wrap: anywhere;
     }
     .shortcuts-note {
       margin: var(--space-4) 0 0;

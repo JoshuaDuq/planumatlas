@@ -194,13 +194,13 @@ def pubmed_date(issue):
     medline = date_element.findtext("MedlineDate")
     if medline:
         return medline
-    return " ".join(date_element.findtext(part) for part in ("Year", "Month", "Day")
-                    if date_element.findtext(part))
+    parts = (date_element.findtext(part) for part in ("Year", "Month", "Day"))
+    return " ".join(part for part in parts if part)
 
 
 def author_name(author):
-    if author.findtext("CollectiveName"):
-        return author.findtext("CollectiveName")
+    if collective := author.findtext("CollectiveName"):
+        return collective
     return " ".join(part for part in (author.findtext("LastName"), author.findtext("Initials"),
                                       author.findtext("Suffix")) if part)
 
@@ -225,6 +225,11 @@ def updates_to(doi):
     return linked
 
 
+def crossref_notice(item):
+    """A linked update with no corresponding PubMed citation."""
+    return {"type": item["type"], "citation": None, "doi": item["doi"], "pmid": None}
+
+
 def notices(article, doi, title, issn):
     """Correction and retraction notices: PubMed's links, each resolved to a DOI by Crossref."""
     linked = updates_to(doi) if doi else []
@@ -246,11 +251,11 @@ def notices(article, doi, title, issn):
                      if item.get("volume") == volume and item.get("page", "").split("-")[0] == page]
         if len(match) != 1:
             raise ValueError(f"Cannot resolve the {kind} '{citation}' to one DOI")
-        linked = [item for item in linked if item["doi"] != match[0]["doi"]]
-        found.append({"type": kind, "citation": citation, "doi": match[0]["doi"],
+        notice_doi = match[0]["doi"]
+        linked = [item for item in linked if item["doi"] != notice_doi]
+        found.append({"type": kind, "citation": citation, "doi": notice_doi,
                       "pmid": comment.findtext("PMID")})
-    for item in linked:
-        found.append({"type": item["type"], "citation": None, "doi": item["doi"], "pmid": None})
+    found.extend(crossref_notice(item) for item in linked)
     return found
 
 
@@ -354,8 +359,8 @@ def person(family, given):
 
 def issue_year(work):
     for field in ("published-print", "issued"):
-        if work.get(field, {}).get("date-parts", [[None]])[0][0]:
-            return work[field]["date-parts"][0][0]
+        if year := work.get(field, {}).get("date-parts", [[None]])[0][0]:
+            return year
     raise ValueError(f"Crossref gives {work['DOI']} no year")
 
 
@@ -379,8 +384,7 @@ def crossref_record(doi):
         "issue": work.get("issue"),
         "pages": work.get("page") or work.get("article-number"),
         "publisher": work.get("publisher"),
-        "corrections": [{"type": item["type"], "citation": None, "doi": item["doi"], "pmid": None}
-                        for item in updates_to(doi)],
+        "corrections": [crossref_notice(item) for item in updates_to(doi)],
     }
 
 

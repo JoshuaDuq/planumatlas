@@ -5,7 +5,13 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from prepare_diffusion_cdmd import deviation, resample, trim
+from prepare_diffusion_cdmd import deviation, resample, streamline_lengths, trim
+
+
+def test_streamline_lengths_keep_a_short_last_segment_below_float32_precision():
+    line = np.array([[0, 0, 0], [3, 4, 0], [3, 4, 2**-24]], dtype=np.float32)
+    lengths = streamline_lengths([line[:2], line])
+    np.testing.assert_array_equal(lengths, [5.0, 5.0 + 2**-24])
 
 
 def test_resampling_keeps_the_ends_and_spaces_points_at_the_step():

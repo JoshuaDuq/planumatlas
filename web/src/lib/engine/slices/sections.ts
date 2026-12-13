@@ -33,6 +33,7 @@ import type { Volume, VolumeFile } from './volume.ts';
 import type { SurfaceColor } from '../../types/index.ts';
 
 const MODES: readonly CutMode[] = ['off', 'sagittal', 'coronal', 'axial', 'oblique'];
+const OFFSET_AXIS = { sagittal: 0, coronal: 1, axial: 2, off: 2 } as const;
 
 type Bounds = [[number, number, number], [number, number, number]];
 type SectionsStatus = 'idle' | 'loading' | 'ready' | 'error';
@@ -156,7 +157,7 @@ export class BrainSections extends EventTarget {
   private languageAsked = false;
   private languageRequest = 0;
   /** Cut label grids the linked MRI downloaded for itself, by atlas. */
-  private readonly grids = new Map<string, Promise<Volume>>();
+  private readonly grids = new Map<string, Promise<Volume> | Volume>();
   /** What the cut labels were last drawn for, with the model's change count, so each is drawn once. */
   private paintKey: string | null = null;
   private failedLabels: string | null = null;
@@ -322,7 +323,7 @@ export class BrainSections extends EventTarget {
         (1 - 1e-12);
       return [Math.max(minimum, -reach), Math.min(maximum, reach)];
     }
-    const axis = { sagittal: 0, coronal: 1, axial: 2, off: 2 }[this.state.mode];
+    const axis = OFFSET_AXIS[this.state.mode];
     const [low, high] = this.coordinateBounds;
     return [low[axis], high[axis]];
   }
@@ -507,10 +508,10 @@ export class BrainSections extends EventTarget {
     const [minimum, maximum] = this.offsetRange;
     if (!Number.isFinite(offset) || offset < minimum || offset > maximum)
       throw new RangeError(`Cut position must be between ${minimum} and ${maximum} mm.`);
-    const frame = this.frame;
     const crosshair = new Vector3(...this.state.crosshair);
-    if (this.state.mode === 'oblique') crosshair.copy(frame.normal).multiplyScalar(offset);
-    else crosshair.addScaledVector(frame.normal, offset - crosshair.dot(frame.normal));
+    if (this.state.mode === 'oblique') crosshair.copy(this.frame.normal).multiplyScalar(offset);
+    // Adding a delta can move a label tie by a rounding error that depends on the previous cut.
+    else crosshair.setComponent(OFFSET_AXIS[this.state.mode], offset);
     const point = crosshair.toArray();
     if (point.some((value) => Math.abs(value) > this.coordinateLimit))
       throw new RangeError(`RAS crosshair must be within ±${this.coordinateLimit} mm.`);
@@ -705,9 +706,13 @@ export class BrainSections extends EventTarget {
         region.kind === 'structure' &&
         region.source_label_id === labelId,
     );
-    // The cut atlas's own grid, when a cut has loaded it: the region the stage's cut face shows here.
-    const layer = this.tissues.layers.get(this.state.cutAtlas);
-    const cutId = layer?.metadata.labels[layer.volume.label(point)]?.region_id;
+    // Linked MRI can already be drawing this atlas before the first 3D cut.
+    const { cutAtlas } = this.state;
+    const layer = this.tissues.layers.get(cutAtlas);
+    const grid = layer?.volume ?? this.grids.get(cutAtlas);
+    const metadata = layer?.metadata ?? this.tissues.metadata?.atlases[cutAtlas];
+    const cutId =
+      grid && !(grid instanceof Promise) ? metadata?.labels[grid.label(point)]?.region_id : null;
     return {
       labelId,
       name: volumes.metadata.labels[labelId]!.name,
@@ -865,7 +870,10 @@ export class BrainSections extends EventTarget {
     if (!grid) {
       grid = loadVolume(this.tissues.metadata!.atlases[atlas]!, this.metadataUrl);
       this.grids.set(atlas, grid);
-      grid.catch(() => this.grids.delete(atlas));
+      grid.then(
+        (volume) => this.grids.set(atlas, volume),
+        () => this.grids.delete(atlas),
+      );
     }
     return grid;
   }

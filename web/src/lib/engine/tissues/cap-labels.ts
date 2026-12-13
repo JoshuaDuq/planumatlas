@@ -1,13 +1,7 @@
 import { Matrix4, Vector2, Vector3 } from 'three';
-import type {
-  Data3DTexture,
-  DataTexture,
-  IUniform,
-  Material,
-  WebGLProgramParametersWithUniforms,
-  WebGLRenderer,
-} from 'three';
+import type { Data3DTexture, DataTexture, IUniform, Material } from 'three';
 import type { DisplaySettings } from '../../types/index.ts';
+import { patchShader } from '../render/shader-patch.ts';
 import { LABEL_AT } from './label-sampling.ts';
 
 /** The uniforms a cap reads its sampled labels from. */
@@ -75,13 +69,7 @@ export function updateCapLabels(
 
 export function addCapLabels(material: Material, uniforms: CapLabelUniforms): void {
   material.userData.sampledLabels = { value: false };
-  const compile = material.onBeforeCompile;
-  const key = material.customProgramCacheKey();
-  material.onBeforeCompile = (
-    shader: WebGLProgramParametersWithUniforms,
-    renderer: WebGLRenderer,
-  ) => {
-    compile.call(material, shader, renderer);
+  patchShader(material, 'cap-labels-v3', (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.uniforms.capSampleLabels = material.userData.sampledLabels;
     shader.fragmentShader = `
@@ -129,6 +117,5 @@ export function addCapLabels(material: Material, uniforms: CapLabelUniforms): vo
         #include <opaque_fragment>
       `,
       );
-  };
-  material.customProgramCacheKey = () => `${key}-cap-labels-v3`;
+  });
 }

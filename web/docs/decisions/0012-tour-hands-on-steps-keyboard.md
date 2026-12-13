@@ -1,6 +1,10 @@
 # 0012 The tour's hands-on cards and the keyboard
 
-Status: proposed (WP19 audit, finding AT-08). Needs the maintainer's choice.
+The local UI revision implements option 1 for WP19 finding AT-08. Both exercises include a button that moves focus to the relevant control. This works with single-key shortcuts disabled.
+
+On **Turn the brain**, choose **Use arrow keys** to focus the model, then press an arrow key. On **Open a region**, choose **Search regions**, type a name and press Enter. Opening a region in the tree or on the model also counts. Moving focus alone leaves the card in place. **Next** still skips the exercise.
+
+## Original proposal
 
 - **Problem.** Two cards of the guided tour ask the reader to try something, under "Try it": Turn the brain ("Drag to turn it. Scroll or pinch to zoom…") and Open a region ("Click or tap any region of the brain."). Neither says how to do it from a keyboard, and the second cannot be done from one: it waits for a pick on the canvas (`onPick`), which no key makes; choosing a region in the tree or the search does not count. While the card holds focus its arrows step the cards (ArrowRight is Next), so the arrows that would turn the model step on instead. Next always moves on and the tour then selects a region itself, so nothing is blocked (WCAG 2.1.1 is met through Next), but the keyboard reader is asked to do what they cannot. Screen-reader users hear "Try it" (a polite live line) and the pointer instructions.
 - **Options.**

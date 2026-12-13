@@ -1,5 +1,6 @@
 import type { Language } from '../../types/index.ts';
-import { decimal, withUnit } from '../format.ts';
+import { decimal, percent, withUnit } from '../format.ts';
+import { t } from '../i18n/index.ts';
 import { SLIGHT_SHARE } from './findings.ts';
 
 type Shares = ReadonlyMap<string, { inside: number; whole: number }>;
@@ -12,12 +13,24 @@ export interface RegionRow {
   share: number;
 }
 
-/** A share as a percentage: whole above 10%, to a tenth below, where the small ones differ. */
+/** Keep a measured overlap below the display precision distinct from zero. */
+export const measuredTenth = (value: number, lang: Language, trim = false) =>
+  value > 0 && value < 0.1 ? `<${decimal(0.1, 1, lang)}` : decimal(value, 1, lang, { trim });
+
+/** A share as a percentage: whole at 10% and above, to a tenth below. */
 export const sharePercent = (fraction: number, lang: Language) =>
-  withUnit(decimal(fraction * 100, fraction < 0.1 ? 1 : 0, lang, { trim: true }), '%', lang);
+  fraction < 0.1
+    ? withUnit(measuredTenth(fraction * 100, lang, true), '%', lang)
+    : percent(fraction, lang);
 
 const atlasOf = (id: string) => id.slice(0, id.indexOf(':'));
 const sideOf = (id: string) => id.split(':')[1];
+
+/** Paired atlas entries share a name, even when the sphere reaches both. */
+export function regionWithSide(id: string, name: string, lang: Language): string {
+  const side = sideOf(id);
+  return side === 'left' || side === 'right' ? `${name} · ${t(lang, 'sides').words[side]}` : name;
+}
 
 /** One atlas's regions in the lesion, largest share first; those under 1% are folded away. */
 export function regionRows(

@@ -24,13 +24,17 @@ export function casesKey(data: StrokeCases, chosen: readonly string[], lang: Lan
       rows: [{ id: cases[0]!.id, color: 'var(--overlay-ink)', label: caseTitle(cases[0]!, lang) }],
     };
   }
+  const titles = cases.map((entry) => caseTitle(entry, lang));
+  const sameTitle = titles[0] === titles[1];
   return {
     title: copy.heading,
     rows: [
       ...cases.map((entry, index) => ({
         id: entry.id,
         color: COMPARE_COLORS[index]!,
-        label: copy.only(caseTitle(entry, lang)),
+        label: copy.only(
+          sameTitle ? `${copy.caseId(entry.id)} · ${titles[index]}` : titles[index]!,
+        ),
       })),
       { id: 'both', color: SHARED_COLOR, label: copy.both },
     ],

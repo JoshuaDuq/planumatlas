@@ -62,13 +62,14 @@ describe('from Anatomy', () => {
     await type(regionsField(), 'aphasia');
     const count = shell.app.world!.clinical.search('aphasia', 'en').length;
     await expect.element(page.getByText('No region matches “aphasia” in Destrieux')).toBeVisible();
-    await expect.element(page.getByText(`${count} matches in Deficits.`)).toBeVisible();
+    const deficits = page.getByRole('button', { name: `Show in Deficits ${count} matches` });
+    await expect.element(deficits.getByText(`${count} matches`)).toBeVisible();
     expect(page.getByText(/^Try another spelling/).elements()).toEqual([]);
     await expect
       .poll(() => shell.announcer.textContent)
       .toBe(`No region matches “aphasia” in Destrieux. ${count} matches in Deficits.`);
 
-    await page.getByRole('button', { name: 'Show in Deficits' }).click();
+    await deficits.click();
     await expect.poll(() => state().explorer).toBe('deficits');
     expect(state().clinicalQuery).toBe('aphasia');
     expect(focused()).toBe(
@@ -84,8 +85,9 @@ describe('from Anatomy', () => {
     await expect
       .element(page.getByRole('option', { name: /^Arcuate nucleus of hypothalamus, left/ }))
       .toBeVisible();
-    await expect.element(page.getByText('2 matches in Tracts.')).toBeVisible();
-    await page.getByRole('button', { name: 'Show in Tracts' }).click();
+    const tracts = page.getByRole('button', { name: 'Show in Tracts 2 matches' });
+    await expect.element(tracts.getByText('2 matches')).toBeVisible();
+    await tracts.click();
     await expect.poll(() => state().explorer).toBe('diffusion');
     expect(focused()).toBe(page.getByRole('searchbox', { name: 'Search tracts' }).element());
     expect(focused().value).toBe('arcuate');
@@ -123,10 +125,11 @@ describe('from Anatomy', () => {
   test('in French, the French name finds the French catalogue', async () => {
     await shell.open({ hash: '#lang=fr' });
     await type(regionsField(), 'aphasie');
-    await expect
-      .element(page.getByText(/^\d+ correspondances dans l’onglet Déficits\.$/))
-      .toBeVisible();
-    await page.getByRole('button', { name: 'Afficher dans l’onglet Déficits' }).click();
+    const deficits = page.getByRole('button', {
+      name: /^Afficher dans l’onglet Déficits \d+ correspondances$/,
+    });
+    await expect.element(deficits.getByText(/^\d+ correspondances$/)).toBeVisible();
+    await deficits.click();
     await expect.poll(() => state().explorer).toBe('deficits');
     expect(state().clinicalQuery).toBe('aphasie');
   });
@@ -181,7 +184,7 @@ describe('from the other lists', () => {
       .getByRole('button', { name: 'Circuits: 1 guided circuit matches “basal ganglia”' })
       .click();
     await expect.poll(() => state().explorer).toBe('circuits');
-    const search = page.getByRole('searchbox', { name: 'Search circuits' });
+    const search = page.getByRole('searchbox', { name: 'Search circuits and maps' });
     expect(focused()).toBe(search.element());
     expect(focused().value).toBe('basal ganglia');
     await expect
@@ -190,9 +193,21 @@ describe('from the other lists', () => {
     expect(state().lesson.circuit).toBeNull();
   });
 
+  test('a map found from Functions is counted as a map and still present on arrival', async () => {
+    await shell.open({ hash: '#tab=functions' });
+    await type(page.getByRole('searchbox', { name: 'Search functions' }), 'visual field map');
+    await page.getByRole('button', { name: 'Circuits: 1 map matches “visual field map”' }).click();
+    const field = page.getByRole('searchbox', { name: 'Search circuits and maps' });
+    await expect.element(field).toHaveFocus();
+    expect(focused().value).toBe('visual field map');
+    await expect
+      .element(page.getByRole('button', { name: /^Visual field map Visual field/ }))
+      .toBeVisible();
+  });
+
   test('slash returns from a circuit overview to the list and focuses its search', async () => {
     await shell.open({ hash: '#tab=circuits' });
-    const search = page.getByRole('searchbox', { name: 'Search circuits' });
+    const search = page.getByRole('searchbox', { name: 'Search circuits and maps' });
     await expect.element(search).toBeVisible();
     await type(search, 'left dorsal lateral geniculate nucleus');
     await userEvent.keyboard('{Enter}{Enter}');

@@ -1,19 +1,11 @@
-import type DataLists from './DataLists.svelte';
+import { createLazyComponent } from '../../lib/ui/lazy-component.svelte.ts';
 
 // The data popover's lists are a chunk of their own (BUILD-15): fetched on the first intent, and kept
 // for every bar after.
-let component = $state<typeof DataLists | null>(null);
-let loading: Promise<void> | null = null;
+const lazy = createLazyComponent(() => import('./DataLists.svelte'));
 
-export const dataLists = {
-  get component() {
-    return component;
-  },
-};
+export const dataLists = lazy.view;
 
 export function loadLists(): Promise<void> {
-  loading ??= import('./DataLists.svelte').then((module) => {
-    component = module.default;
-  });
-  return loading;
+  return lazy.load();
 }

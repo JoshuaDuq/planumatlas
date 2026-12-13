@@ -22,6 +22,7 @@ export const en = {
   measurements: 'Measurements and source',
   // The region at a glance, read from its sections: the labels of its network, functions and deficits.
   lead: { network: 'Network', functions: 'Functions', deficits: 'Linked deficits' },
+  leadHint: 'Go to the full section',
   copyValue: { copy: 'Copy', copied: 'Copied', failed: 'Could not copy' },
   linkedMri: 'Linked MRI',
   // A function's or deficit's structures beneath its opaque cortex, shown by hiding the cortex.
@@ -94,6 +95,7 @@ export const fr: typeof en = {
   sourceLabel: 'Étiquette source',
   measurements: 'Mesures et source',
   lead: { network: 'Réseau', functions: 'Fonctions', deficits: 'Déficits associés' },
+  leadHint: 'Aller à la rubrique complète',
   copyValue: { copy: 'Copier', copied: 'Copié', failed: 'Copie impossible' },
   linkedMri: 'IRM liée',
   showDeep: (count: number) =>

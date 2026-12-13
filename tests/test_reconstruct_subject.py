@@ -1,19 +1,16 @@
-import importlib.util
 import io
 
 import pytest
 
 from brain_model.sources import ROOT
+from tests.script_support import load_script
 
 
 @pytest.fixture
 def reconstruct(monkeypatch):
     """scripts/ is not a package; the script imports prepare_subject beside it."""
     monkeypatch.syspath_prepend(str(ROOT / "scripts"))
-    spec = importlib.util.spec_from_file_location("reconstruct_subject", ROOT / "scripts/reconstruct_subject.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    return load_script("reconstruct_subject")
 
 
 def test_fetch_input_copies_a_whole_published_file(reconstruct, tmp_path):

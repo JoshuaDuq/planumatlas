@@ -38,6 +38,9 @@
     groups: SearchGroup[];
     /** The field's visible label. */
     label: string;
+    /** Visible count next to the label. The debounced status already announces it. */
+    resultCount?: string;
+    placeholder?: string;
     /** The listbox's accessible name. */
     listLabel: string;
     clearLabel: string;
@@ -57,6 +60,8 @@
     query = $bindable(),
     groups,
     label,
+    resultCount,
+    placeholder,
     listLabel,
     clearLabel,
     status,
@@ -151,7 +156,12 @@
   pointed at with `aria-activedescendant`. Escape is handled only in the field.
 -->
 <div class="search">
-  <label class="search-label" for="{uid}-field">{label}</label>
+  <label class="search-label" for="{uid}-field">
+    {label}
+    {#if resultCount}
+      <span class="search-count measure" aria-hidden="true">{resultCount}</span>
+    {/if}
+  </label>
   <div class="search-box">
     <svg
       class="search-affordance"
@@ -171,6 +181,7 @@
       bind:this={input}
       id="{uid}-field"
       type="search"
+      {placeholder}
       role="combobox"
       aria-autocomplete="list"
       aria-expanded={expanded}
@@ -239,6 +250,16 @@
 
 <style>
   @layer components {
+    .search-label {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      column-gap: var(--space-2);
+    }
+    .search-count {
+      margin-inline-start: auto;
+      font-weight: 400;
+    }
     .search-box {
       position: relative;
       display: flex;
@@ -293,17 +314,25 @@
         background: var(--surface-hover);
       }
     }
-    /* The phone layout (PHONE_QUERY; phone.css:14, 26, 46). */
+    /* On a phone or touch screen the clear button takes the full end of the field.
+     * The empty field has no key hint, so its example can use that space. */
     @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       .search-clear {
-        width: 36px;
-        height: 36px;
+        width: 44px;
+        height: 44px;
+        right: 0;
+      }
+      input[type='search'] {
+        padding-right: 44px;
+      }
+      input[type='search']:placeholder-shown {
+        padding-right: var(--space-1);
       }
       .search-shortcut {
         display: none;
       }
     }
-    /* Touch (phone.css:319-320, 334): a 44px clear button, with room for it in the field. */
+    /* Touch at any width: the same clear button and field. */
     @media (pointer: coarse) {
       .search-clear {
         width: 44px;
@@ -312,6 +341,9 @@
       }
       input[type='search'] {
         padding-right: 44px;
+      }
+      input[type='search']:placeholder-shown {
+        padding-right: var(--space-1);
       }
       .search-shortcut {
         display: none;

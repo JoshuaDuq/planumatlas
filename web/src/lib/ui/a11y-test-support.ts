@@ -1,18 +1,16 @@
-// Shared by the U3 component browser tests: axe-core in both themes and at phone width, and
+// Shared by the U3 component browser tests: axe-core in every theme and at phone width, and
 // forced-colour emulation. Imports the real stylesheets so contrast is measured on real tokens.
 import type {} from '@vitest/browser-playwright';
 import axe from 'axe-core';
 import { expect } from 'vitest';
 import { cdp, page } from 'vitest/browser';
+import type { Theme } from '../types/index.ts';
 import '../../styles/index.css';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 /** axe (wcag2a/aa, 21a/aa, 22aa) on what is rendered now, in one theme and at one width. */
-export async function expectAxeCleanOnce(
-  theme: 'light' | 'dark',
-  width: 1280 | 390,
-): Promise<void> {
+export async function expectAxeCleanOnce(theme: Theme, width: 1280 | 390): Promise<void> {
   const root = document.documentElement;
   // Colour transitions would let axe read a half-way colour on a slow runner.
   const still = document.head.appendChild(document.createElement('style'));
@@ -40,11 +38,19 @@ export async function expectAxeCleanOnce(
   }
 }
 
-/** axe on what is rendered now: light and dark, desktop and 390 px. */
+/** Light and dark run at both widths; grey and black change colours only, so they run at one. */
+export const AXE_RUNS = [
+  ['light', 1280],
+  ['light', 390],
+  ['dark', 1280],
+  ['dark', 390],
+  ['grey', 1280],
+  ['black', 1280],
+] as const;
+
+/** axe on what is rendered now, in every theme, at desktop width and 390 px. */
 export async function expectAxeClean(): Promise<void> {
-  for (const theme of ['light', 'dark'] as const) {
-    for (const width of [1280, 390] as const) await expectAxeCleanOnce(theme, width);
-  }
+  for (const [theme, width] of AXE_RUNS) await expectAxeCleanOnce(theme, width);
 }
 
 /** Runs `check` with the browser emulating a media feature, then restores it. */

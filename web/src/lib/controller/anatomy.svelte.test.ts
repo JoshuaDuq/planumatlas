@@ -166,6 +166,19 @@ describe('selectRegion', () => {
     expect(cameraMethods()).toEqual(['frameRegion']);
   });
 
+  test('the guide hears direct choices, including the tree, until it stops listening', () => {
+    const { anatomy } = build();
+    const chosen: string[] = [];
+    const stop = anatomy.onRegionChoice((id) => chosen.push(id));
+    anatomy.selectRegion(SULCUS);
+    anatomy.selectRegion(OTHER, { frame: true, fromQuery: '' });
+    anatomy.pickRegion(SULCUS);
+    anatomy.selectRegion(null);
+    stop();
+    anatomy.pickRegion(OTHER);
+    expect(chosen).toEqual([OTHER, SULCUS]);
+  });
+
   test('CTRL-01 · a click on the model shows a new region in place; picking it again raises the sheet', () => {
     const { anatomy, ui } = build();
     anatomy.pickRegion(SULCUS);
@@ -222,15 +235,20 @@ describe('a selection from the search (SEARCH-3)', () => {
     withNucleus();
     const { anatomy, session } = build();
     vi.spyOn(engine.model, 'ensureSupplementalLayer').mockRejectedValueOnce(unreachable());
+    const chosen = vi.fn();
+    const stop = anatomy.onRegionChoice(chosen);
     session.setQuery('raphe');
     anatomy.selectRegion(NUCLEUS, { frame: true, fromQuery: 'raphe' });
     await vi.waitFor(() =>
       expect(session.state.notice).toMatchObject({ kind: 'error', action: 'retry' }),
     );
     expect(session.state.query).toBe('raphe');
+    expect(chosen).not.toHaveBeenCalled();
     session.retryNotice();
     await vi.waitFor(() => expect(engine.model.state.selectedRegion?.id).toBe(NUCLEUS));
     expect(session.state.query).toBe('');
+    expect(chosen.mock.calls).toEqual([[NUCLEUS]]);
+    stop();
   });
 
   test('a search typed while the layer downloads is kept', async () => {

@@ -223,7 +223,7 @@ export interface EngineModel {
   surfaceSwatch(id: string): string | null;
   /** The mean of the region's voxel centres in surface RAS millimetres; null for an unknown id or a non-region. */
   centroidOf(id: string | null): Vec3 | null;
-  /** The region's own voxel nearest its centroid, where the linked MRI and a cut go to show it. */
+  /** The source anchor, adjusted to the nearest matching voxel if the coarser NextBrain cut would miss a cut-only label. */
   anchorOf(id: string | null): Vec3 | null;
   /** The shared visibility rule for the current settings (brain-atlas.js:714). */
   canSelect(region: Region): boolean;
@@ -324,7 +324,7 @@ export interface VolumeSample {
   ras: Vec3;
   /** The voxel's category for the structure whose agreement is shown; null outside it or when none is. */
   agreement: AgreementCategory | null;
-  /** The region the stage's cut labels name here; null before a cut in that atlas loads, or unlabelled. */
+  /** The cut atlas's region here, or null if its grid has not loaded or the voxel is unlabelled. */
   cutRegion: Region | null;
   /** Each drawn map's value here by slot, the one under first (NaN where it has no value). */
   mapValues?: readonly { slot: number; value: number }[];

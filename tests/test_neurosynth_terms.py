@@ -5,6 +5,7 @@ import yaml
 
 from brain_model.layers import cab_np, neuropsych_domains, neurosynth_terms
 from brain_model.sources import read_config
+from tests.regions import hcp_regions
 
 
 def atlas_table(z=None):
@@ -31,9 +32,7 @@ def scores(terms):
 
 
 def regions():
-    areas, _ = cab_np.read_label_key()
-    return [{"id": f"hcp-mmp:{side}:{index}", "atlas": "hcp-mmp", "hemisphere": side,
-             "source_name": name, "kind": "cortex"} for index, (side, name) in enumerate(areas, start=1)] + [
+    return hcp_regions() + [
         {"id": "aseg:left:18", "atlas": "aseg", "hemisphere": "left", "source_name": "Left-Amygdala",
          "kind": "structure"},
         {"id": "aseg:left:4", "atlas": "aseg", "hemisphere": "left", "source_name": "Left-Lateral-Ventricle",
@@ -54,6 +53,13 @@ def every_chosen_term(table, z=None):
                 structure_z[table["structures"].index(name)] = value
         rows.append([term, 100, area_z, structure_z])
     return rows
+
+
+def test_raw_scores_determine_inclusion_but_rounded_ties_keep_parcel_order():
+    scores = [(0, 2.999), (3, 4.001), (1, 4.004), (2, 3.0), (4, 5.0)]
+    assert neurosynth_terms.ranked_regions(scores, 3.0) == [
+        [4, 5.0], [3, 4.0], [1, 4.0], [2, 3.0],
+    ]
 
 
 def test_chosen_terms_reach_the_regions_at_the_domains_threshold_strongest_first(monkeypatch):

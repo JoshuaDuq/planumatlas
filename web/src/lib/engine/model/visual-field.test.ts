@@ -11,9 +11,12 @@ import {
   InterleavedBufferAttribute,
   Mesh,
   MeshPhysicalMaterial,
+  Vector3,
 } from 'three';
 import { VISUAL_CODES, VISUAL_FIELD } from '../render/materials.ts';
-import { areaBorderClasses, packVisualField } from './visual-field.ts';
+import type { Region } from '../../types/index.ts';
+import type { AtlasManifest } from './manifest.ts';
+import { areaBorderClasses, packVisualField, visualFieldAt } from './visual-field.ts';
 import type { AtlasMesh } from './layers.ts';
 
 /** A mesh of the given triangles, each corner its own vertex carrying the named area's code. */
@@ -39,6 +42,33 @@ function surface(triangles: readonly (readonly [number, number, number])[]): Atl
   mesh.userData = { region_id: 'a-left' };
   return mesh;
 }
+
+test('quantised zero on right V3 cannot move a click into the right visual field', () => {
+  // CDMD destrieux:right:52, corners 97, 146, 147. Only 147 maps to V3 (sidecar x = 0).
+  const mesh = surface([[7, 7, 7]]);
+  mesh.userData['region_id'] = 'destrieux:right:52';
+  const region = { id: 'destrieux:right:52', hemisphere: 'right' } as Region;
+  mesh.geometry.setAttribute(
+    'position',
+    new Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3),
+  );
+  mesh.geometry.getAttribute(VISUAL_CODES).setX(2, 3);
+  const fields = new Uint16Array([32455, 32901, 0, 32455, 32901, 0, 32455, 34424, 3918]);
+  mesh.geometry.setAttribute(VISUAL_FIELD, new BufferAttribute(fields, 3, true));
+  const manifest = {
+    appearance: { field_ranges: { _FIELD_X: [Math.fround(-87.6044), Math.fround(89.292465)] } },
+    retinotopy: { areas: [{ code: 3, name: 'V3' }] },
+  } as unknown as AtlasManifest;
+  const hit = {
+    object: mesh,
+    point: new Vector3(0.125, 0.75, 0),
+    face: { a: 0, b: 1, c: 2, normal: new Vector3(0, 0, 1), materialIndex: 0 },
+  };
+  const read = () => visualFieldAt(hit, manifest, new Map([[region.id, region]]))!;
+  assert.equal(read().x, 0);
+  fields[6] = 32454;
+  assert.ok(read().x < 0);
+});
 
 test('areas that meet get different classes, no area is class 0, and an area meeting none still gets one', () => {
   // 1, 2, 3 and 4 meet each other; 5 meets 1 alone; 6 meets nothing; 0 is cortex outside every area.

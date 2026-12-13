@@ -16,6 +16,7 @@
     CORTEX_SURFACES,
     STATISTICS,
     mapNumber,
+    scaleNumber,
     validDisplay,
     volumeParts,
   } from '../../lib/core/user-map/display.ts';
@@ -89,7 +90,7 @@
 
   let thresholdField = $state<HTMLInputElement>();
   // A number as the field shows it: none yet is an empty field.
-  const shown = (value: number) => (Number.isFinite(value) ? mapNumber(value, lang) : '');
+  const shown = (value: number) => (Number.isFinite(value) ? scaleNumber(value, lang) : '');
   // What the reader typed, kept as typed until it reads as a number.
   let thresholdText = $state(untrack(() => shown(layer.settings.threshold)));
   let maxText = $state(untrack(() => shown(layer.settings.max)));
@@ -150,7 +151,7 @@
       : [],
   );
   const statisticValue = (value: number) =>
-    `${layer.statistic ? `${layer.statistic} ` : ''}${mapNumber(value, lang)}`;
+    `${layer.statistic ? `${layer.statistic} ` : ''}${mapNumber(value, lang, layer.settings)}`;
 
   function download() {
     if (layer.clusters.status !== 'ready') return;
@@ -212,7 +213,12 @@
     return [
       copy.shape(shape.join(' × '), voxel),
       ...(volumes > 1 ? [copy.series(grouped(volumes), every)] : []),
-      binary ? copy.mask : copy.range(mapNumber(range[0], lang), mapNumber(range[1], lang)),
+      binary
+        ? copy.mask
+        : copy.range(
+            mapNumber(range[0], lang, layer.settings),
+            mapNumber(range[1], lang, layer.settings),
+          ),
       copy.reach(percent(cortexCovered, lang)),
     ].join(' · ');
   }

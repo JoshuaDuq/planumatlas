@@ -5,6 +5,41 @@ import type { CortexSurface } from '../core/user-map/display.ts';
 import type { DisplaySettings } from '../types/index.ts';
 import type { View } from './view.svelte.ts';
 
+export type DisplayShortcut =
+  | 'hemisphere'
+  | 'cortexVisible'
+  | 'internalVisible'
+  | 'spinalCordVisible'
+  | 'exploded'
+  | 'namesShown'
+  | 'focused'
+  | 'isolatedRegion';
+
+/** A shortcut has no focused toggle to tell a screen reader the new setting. */
+export function displayShortcutStatus(view: View, setting: DisplayShortcut): string {
+  const copy = t(view.lang, 'display');
+  switch (setting) {
+    case 'hemisphere':
+      return copy.sideShown[view.hemisphere];
+    case 'cortexVisible':
+      return view.cortexVisible ? copy.cortexShown : copy.cortexHidden;
+    case 'internalVisible':
+      return view.internalVisible ? copy.internalShown : copy.internalHidden;
+    case 'spinalCordVisible':
+      return view.spinalCordVisible
+        ? copy.cordShown
+        : t(view.lang, 'reasons')['spinal-cord-hidden'];
+    case 'exploded':
+      return view.exploded ? copy.explodeOn : copy.explodeOff;
+    case 'namesShown':
+      return view.namesShown ? copy.namesVisible : copy.namesHidden;
+    case 'focused':
+      return view.focused ? copy.focusOn : copy.focusOff;
+    case 'isolatedRegion':
+      return view.isolatedRegion ? copy.regionIsolated : copy.isolationOff;
+  }
+}
+
 export type DisplayView = Pick<
   View,
   | 'lang'

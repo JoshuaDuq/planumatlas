@@ -12,6 +12,7 @@ export const en = {
   // Shown while the model has keyboard focus.
   keyboardHint: '3D view: arrow keys rotate, + − zoom',
   viewAria: 'Anatomical view',
+  showKey: 'Show colour key',
   // A named view: the orientation gizmo's buttons, and the caption written onto an exported image.
   namedView: (name: string) => `${name} view`,
   sectionTool: 'Section',
@@ -79,6 +80,7 @@ export const fr: typeof en = {
   navigationHintTractsTouch: 'Glisser\u202f: tourner, pincer\u202f: zoom',
   keyboardHint: 'Vue 3D (flèches\u202f: tourner, + −\u202f: zoom)',
   viewAria: 'Vue anatomique',
+  showKey: 'Afficher la légende',
   namedView: (name: string) => `Vue ${name.toLowerCase()}`,
   sectionTool: 'Coupe',
   placeTool: 'Ajouter',

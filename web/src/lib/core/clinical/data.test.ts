@@ -1202,6 +1202,23 @@ describe('published clinical content: fixed values', () => {
     assert.deepEqual(ids('unlisted', 'en'), []);
   });
 
+  test('an exact deficit name leads the grouped list without duplicating any result', () => {
+    for (const [query, lang] of [
+      ['  APHASIA ', 'en'],
+      ['Aphasie', 'fr'],
+      ['amnesie', 'fr'],
+    ] as const) {
+      const matches = catalog.search(query, lang);
+      const sections = catalog.grouped(query, lang);
+      const rows = sections.flatMap(({ deficits }) => deficits);
+      assert.equal(rows[0], matches[0]);
+      assert.deepEqual(rows.map((d) => d.id).sort(), matches.map((d) => d.id).sort());
+    }
+    const groups = (query: string) => catalog.grouped(query, 'en').map(({ group }) => group.id);
+    assert.deepEqual(groups('aphasia'), ['language-number', 'attention-executive', 'memory']);
+    assert.deepEqual(groups('aphas'), ['attention-executive', 'memory', 'language-number']);
+  });
+
   test('CAT-42 · a misspelt published deficit is offered the closest name', () => {
     assert.equal(catalog.nearest('aphasai', 'en'), 'Aphasia');
     assert.equal(catalog.nearest('amnesie', 'fr'), 'Amnésie');

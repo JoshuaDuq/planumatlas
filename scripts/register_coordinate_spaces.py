@@ -11,26 +11,30 @@ SynthMorph runs on the CPU here; its output is recorded by checksum rather than
 expected to reproduce bit for bit.
 """
 
-import argparse
 import json
 import os
 import subprocess
 import sys
 import tempfile
-import urllib.request
 from pathlib import Path
 
 import nibabel as nib
 import nibabel.processing
 import numpy as np
 from nibabel.freesurfer.io import read_annot, read_geometry
-from scipy import ndimage
 from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.layers import coordinate_spaces
 from brain_model.sources import ROOT, read_config, sha256
+from scripts.atlas_registration import (
+    check_freesurfer_build,
+    displaced_points,
+    read_displacement,
+    registration_arguments,
+)
+from scripts.download import download_file
 
 CACHE = ROOT / "data/cache/coordinate-spaces"
 # SPM12's tissue classes as a T1-like image SynthMorph and SynthSeg can read: grey, white, fluid.
@@ -48,9 +52,7 @@ def fetch(space, kind):
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         print(f"downloading {url}", flush=True)
-        partial = path.with_name(path.name + ".part")
-        urllib.request.urlretrieve(url, partial)
-        partial.rename(path)
+        download_file(url, path)
     if sha256(path) != digest:
         raise SystemExit(f"{path.name} checksum mismatch")
     return path, {"url": url, "sha256": digest}
@@ -60,14 +62,10 @@ class Field:
     """A SynthMorph displacement field: a world point on its grid → that point plus its displacement (mm)."""
 
     def __init__(self, path):
-        image = nib.load(path)
-        self.data = np.asarray(image.dataobj, dtype=np.float64).reshape(*image.shape[:3], 3)
-        self.inverse = np.linalg.inv(image.affine)
+        self.data, self.inverse = read_displacement(path)
 
     def __call__(self, points):
-        voxels = nib.affines.apply_affine(self.inverse, points).T
-        moved = [ndimage.map_coordinates(self.data[..., k], voxels, order=1, mode="nearest") for k in range(3)]
-        return points + np.stack(moved, axis=1)
+        return displaced_points(points, self.data, self.inverse)
 
 
 def freesurfer(home, command, *arguments, cwd=None):
@@ -205,21 +203,11 @@ def offsets(points, reference, alternative, aseg, parcels, radius):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--anatomy", help="register onto this declared anatomy instead of the selected one")
-    parser.add_argument("--freesurfer", type=Path,
-                        default=Path(os.environ.get("FREESURFER_HOME", "/Applications/freesurfer/8.2.0")))
-    parser.add_argument("--threads", type=int, default=min(8, os.cpu_count() or 1))
-    parser.add_argument("--record", action="store_true", help="add the results to data/sources.json")
-    args = parser.parse_args()
+    args = registration_arguments(__doc__)
     config = read_config(args.anatomy)
     if not coordinate_spaces.is_declared(config):
         raise SystemExit(f"{config['anatomy']['id']} does not declare the coordinate_spaces layer")
-    stamp = (args.freesurfer / "build-stamp.txt").read_text().strip()
-    # An anatomy reconstructed elsewhere is registered with the build it declares.
-    expected = config["anatomy"]["reconstruction"].get("freesurfer_build", config["freesurfer_build"])
-    if stamp != expected:
-        raise SystemExit(f"Expected FreeSurfer {expected}, found {stamp}.")
+    stamp = check_freesurfer_build(args.freesurfer, config)
     definition = coordinate_spaces.read_definition()
     if definition["radius_mm"] != int(definition["radius_mm"]):
         raise SystemExit("The overlap measurement needs a whole-millimetre radius on aseg's 1 mm grid")

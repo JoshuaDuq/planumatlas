@@ -212,14 +212,19 @@ export function structureRows<
 
 const SIDE_ORDER: readonly string[] = ['left', 'right', 'midline'];
 
-type SearchRow = { region: Region; label: Pick<RegionLabel, 'name'>; reason: string | null };
+type SearchRow = {
+  region: Region;
+  label: Pick<RegionLabel, 'name' | 'group'>;
+  reason: string | null;
+};
 
 /**
- * A search's rows by structure, in the order each ranks first: the sides of one name in one atlas
- * share a result, as they share a tree row, left before right before midline.
+ * A result has one group caption, so pair sides only within the same group, as in the tree.
+ * The same area can belong to different networks in the two hemispheres.
  */
 export function searchStructures<R extends SearchRow>(rows: readonly R[]): R[][] {
-  const key = (row: R) => [row.region.atlas, row.region.kind, row.label.name].join('\u0000');
+  const key = (row: R) =>
+    [row.region.atlas, row.region.kind, row.label.group, row.label.name].join('\u0000');
   return structureRows(rows, key).map((sides) =>
     sides.toSorted(
       (a, b) => SIDE_ORDER.indexOf(a.region.hemisphere) - SIDE_ORDER.indexOf(b.region.hemisphere),

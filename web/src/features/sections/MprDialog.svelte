@@ -29,7 +29,7 @@
   import { t } from '../../lib/core/i18n/index.ts';
   import * as serialCopy from '../../lib/core/i18n/areas/serial.ts';
   import { mapNumber } from '../../lib/core/user-map/display.ts';
-  import type { Statistic } from '../../lib/core/user-map/display.ts';
+  import type { MapLayer } from '../../lib/state/user-map.svelte.ts';
   import type {
     EngineModel,
     EngineSections,
@@ -83,6 +83,7 @@
 
   interface Props {
     mpr: MprDialogController;
+    exactPlane?: MprPlane | null;
     engine: {
       model: Pick<EngineModel, 'manifest'>;
       sections: Pick<
@@ -107,7 +108,7 @@
      */
     maps?: {
       key: string;
-      drawn: readonly { slot: number; title: string; statistic: Statistic | null }[];
+      drawn: readonly Pick<MapLayer, 'slot' | 'title' | 'statistic' | 'settings'>[];
     } | null;
     /**
      * Present while the tracts are this brain's own: a key that changes whenever what the stage draws
@@ -118,6 +119,7 @@
 
   let {
     mpr,
+    exactPlane = null,
     engine,
     engineState,
     lang,
@@ -249,7 +251,7 @@
   const readout = $derived.by(() => {
     if (!reading) return '';
     const text = readoutText(
-      formatRas(crosshair, lang),
+      formatRas(crosshair, lang, exactPlane ? AXES[exactPlane] : undefined),
       reading.sample,
       lang,
       reading.sample.cutRegion && regionName(reading.sample.cutRegion.id),
@@ -259,10 +261,10 @@
     );
     const mapped = [
       text,
-      ...(maps?.drawn ?? []).flatMap(({ slot, title, statistic }) => {
+      ...(maps?.drawn ?? []).flatMap(({ slot, title, statistic, settings }) => {
         const value = values.get(slot);
         return value !== undefined && Number.isFinite(value)
-          ? [t(lang, 'overlay').readout(title, statistic, mapNumber(value, lang))]
+          ? [t(lang, 'overlay').readout(title, statistic, mapNumber(value, lang, settings))]
           : [];
       }),
     ].join(' · ');
@@ -478,6 +480,15 @@
     // The dock sits right of the stage, so moving left widens it.
     resizeTo(resizing.width + resizing.x - event.clientX, resizing.max);
   }
+  function positionKey(plane: MprPlane, event: KeyboardEvent) {
+    // A range input snaps a fractional point to a tick before applying the arrow's 1 mm step.
+    if (Number.isInteger(crosshair[AXES[plane]])) return;
+    const delta = { ArrowLeft: 1, ArrowDown: 1, ArrowRight: -1, ArrowUp: -1 }[event.key];
+    if (delta === undefined) return;
+    event.preventDefault();
+    mpr.wheel(plane, delta);
+  }
+
   function resizeKey(event: KeyboardEvent) {
     const step = { ArrowLeft: RESIZE_STEP, ArrowRight: -RESIZE_STEP }[event.key];
     if (step === undefined) return;
@@ -517,9 +528,11 @@
   function save(plane: MprPlane) {
     if (canvases[plane]!.width !== reading!.display.size) drawPlanes(null);
     const link = document.createElement('a');
-    link.download = pngFileName(anatomy.subject, plane, crosshair[AXES[plane]]);
+    const exact = plane === exactPlane;
+    link.download = pngFileName(anatomy.subject, plane, crosshair[AXES[plane]], exact);
     link.href = annotatedCopy(canvases[plane]!, {
       plane,
+      exact,
       frame: frames[plane],
       fieldOfView: reading!.display.fieldOfView,
       crosshair,
@@ -589,6 +602,7 @@
       {/if}
       {#each PLANES as plane (plane)}
         {@const frame = frames[plane]}
+        {@const position = millimetres(crosshair[AXES[plane]], lang, plane === exactPlane)}
         {@const convention = sideConvention(frame.edges)}
         <section
           class="plane"
@@ -646,7 +660,7 @@
           <div class="position">
             <label for="{uid}-position-{plane}">{positionLabel(plane, lang)}</label>
             <output class="value" for="{uid}-position-{plane}" aria-hidden="true">
-              {millimetres(crosshair[AXES[plane]], lang)}
+              {position}
             </output>
             <input
               id="{uid}-position-{plane}"
@@ -656,7 +670,8 @@
               max={COORDINATE_LIMIT}
               step="1"
               value={crosshair[AXES[plane]]}
-              aria-valuetext={millimetres(crosshair[AXES[plane]], lang)}
+              aria-valuetext={position}
+              onkeydown={(event) => positionKey(plane, event)}
               oninput={(event) => mpr.moveTo(plane, event.currentTarget.valueAsNumber, true)}
               onchange={(event) => mpr.moveTo(plane, event.currentTarget.valueAsNumber)}
               onpointerup={(event) => mpr.finishDrag(plane, event.currentTarget.valueAsNumber)}

@@ -46,6 +46,9 @@ describe('results', () => {
     const cuneus = optionNamed('Cuneus, left and right, Occipital');
     await expect.element(cuneus).toBeInTheDocument();
     expect(options()).toHaveLength(1);
+    // The two sides make one match. It is already announced, so the field keeps its name.
+    await expect.element(page.getByText('1 match', { exact: true })).toBeVisible();
+    await expect.element(field()).toHaveAccessibleName('Search regions');
     // Its sides are the tree's keys, left before right.
     expect(keysOf(cuneus.element()).map((key) => key.textContent)).toEqual(['L', 'R']);
     expect(input().getAttribute('aria-expanded')).toBe('true');
@@ -54,6 +57,7 @@ describe('results', () => {
     // Escape empties the field and brings the tree back.
     await userEvent.keyboard('{Escape}');
     expect(input().value).toBe('');
+    expect(document.querySelector('.search-count')).toBeNull();
     expect(visible(grid())).toBe(true);
     expect(document.activeElement).toBe(input());
   });
@@ -182,6 +186,26 @@ describe('results', () => {
     expect(document.activeElement).toBe(input());
   });
 
+  test('a typed side overrides the previous selection, with only its key shown', async () => {
+    const calls = mount({ lang: 'fr', selected: 'd:left:cuneus' });
+    await search('cuneus droit');
+    const row = optionNamed('Cunéus, droite, Occipital').element();
+    expect(armed()).toBe(row);
+    expect(keysOf(row).map((key) => key.textContent)).toEqual(['D']);
+    expect(row.querySelector('mark')?.textContent).toBe('Cunéus');
+    await userEvent.keyboard('{Enter}');
+    expect(calls).toEqual(['select d:right:cuneus']);
+  });
+
+  test('a side named in search is revealed even when the opposite side is visible', async () => {
+    const calls = mount({ settings: { hemisphere: 'left' } });
+    await search('right cuneus');
+    const row = optionNamed('Cuneus, right: Right hemisphere hidden. Activate to reveal.');
+    await expect.element(row).toBeVisible();
+    await userEvent.click(row);
+    expect(calls).toEqual(['reveal hemisphere d:right:cuneus']);
+  });
+
   test('a structure’s own press keeps the selected region’s side, as the tree’s row does', async () => {
     const calls = mount({ selected: 'd:right:cuneus' });
     await search('putamen');
@@ -293,7 +317,11 @@ describe('the sentences after the list', () => {
     await expect
       .poll(() => announced())
       .toBe('No region matches “v1” in Destrieux. 1 match in HCP-MMP1.0 multimodal atlas.');
-    await page.getByRole('button', { name: 'Switch to HCP-MMP' }).click();
+    const destination = page.getByRole('button', {
+      name: 'Switch to HCP-MMP 1 match in HCP-MMP1.0 multimodal atlas.',
+    });
+    // The whole row, including the match information, switches atlas.
+    await destination.getByText(/^1 match in HCP-MMP1/).click();
     expect(calls).toEqual(['atlas hcp-mmp']);
     expect(document.activeElement).toBe(input());
     expect(input().value).toBe('v1');
@@ -313,26 +341,31 @@ describe('the sentences after the list', () => {
       .toBeInTheDocument();
     // The hint points at Deficits in words; a match there replaces it with the way there.
     expect(page.getByText(/^Try another spelling/).elements()).toEqual([]);
-    await expect.element(page.getByText('2 matches in Deficits.')).toBeInTheDocument();
-    await expect.element(page.getByText('1 match in Tracts.')).toBeInTheDocument();
+    await expect
+      .element(page.getByRole('button', { name: 'Show in Deficits 2 matches' }))
+      .toBeVisible();
+    const tracts = page.getByRole('button', { name: 'Show in Tracts 1 match' });
+    await expect.element(tracts).toBeVisible();
     await expect
       .poll(() => announced())
       .toBe('No region matches “zzzz” in Destrieux. 2 matches in Deficits. 1 match in Tracts.');
-    await page.getByRole('button', { name: 'Show in Tracts' }).click();
+    await tracts.click();
     expect(calls).toEqual(['tab diffusion']);
     expect(document.activeElement).toBe(input());
     cleanup();
 
     // Beside matches of its own, in French.
+    await page.viewport(320, 568);
     mount({ lang: 'fr', elsewhere });
     await search('cuneus');
     await expect.element(optionNamed(/^Cunéus, gauche/)).toBeInTheDocument();
-    await expect
-      .element(page.getByText('2 correspondances dans l’onglet Déficits.'))
-      .toBeInTheDocument();
-    await expect
-      .element(page.getByRole('button', { name: 'Afficher dans l’onglet Déficits' }))
-      .toBeVisible();
+    const row = page.getByRole('button', {
+      name: 'Afficher dans l’onglet Déficits 2 correspondances',
+    });
+    await expect.element(row.getByText('2 correspondances')).toBeVisible();
+    expect(row.element().getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    expect(row.element().scrollWidth).toBeLessThanOrEqual(row.element().clientWidth + 1);
+    expect(row.element().clientWidth).toBeGreaterThanOrEqual(input().clientWidth);
   });
 
   test('a region another internal anatomy puts on the cut is listed, and revealed by that anatomy', async () => {
@@ -349,6 +382,7 @@ describe('the sentences after the list', () => {
   test('a list cut off at fifty says how many there are, and the count is not said', async () => {
     mount({ crowd: 60 });
     await search('v1');
+    await expect.element(page.getByText('50 of 61', { exact: true })).toBeVisible();
     await expect
       .element(page.getByText('Showing 50 of 61 matches. Refine the search to narrow it.'))
       .toBeInTheDocument();
@@ -356,6 +390,43 @@ describe('the sentences after the list', () => {
     await expect
       .poll(() => announced())
       .toBe('Showing 50 of 61 matches. Refine the search to narrow it.');
+  });
+
+  test('the French example fits a narrow landscape rail with a mouse or touch', async () => {
+    await page.viewport(568, 320);
+    mount({ lang: 'fr' });
+    // The collapsed rail, allowing 12 px for a classic scrollbar.
+    document.querySelector<HTMLElement>('.panel')!.style.width = '228px';
+    const sample = document.createElement('span');
+    const box = input();
+    sample.textContent = box.placeholder;
+    document.body.appendChild(sample);
+    const session = cdp();
+    try {
+      for (const touch of [false, true]) {
+        await session.send('Emulation.setTouchEmulationEnabled', { enabled: touch });
+        await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(touch);
+        const style = getComputedStyle(box);
+        sample.style.font = style.font;
+        await document.fonts.ready;
+        const width =
+          box.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        expect(sample.getBoundingClientRect().width).toBeLessThanOrEqual(width);
+      }
+    } finally {
+      sample.remove();
+      await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+    }
+  });
+
+  test('the French result count fits beside the label on a narrow phone', async () => {
+    await page.viewport(320, 568);
+    mount({ lang: 'fr', crowd: 60 });
+    const top = input().getBoundingClientRect().top;
+    await search('v1');
+    await expect.element(page.getByText('50 sur 61', { exact: true })).toBeVisible();
+    expect(input().getBoundingClientRect().top).toBe(top);
+    expect(document.documentElement.scrollWidth).toBe(window.innerWidth);
   });
 });
 

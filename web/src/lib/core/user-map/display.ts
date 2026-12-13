@@ -61,12 +61,12 @@ const INTENTS: Readonly<Record<number, Statistic>> = { 2: 'r', 3: 't', 4: 'F', 5
 const SPM_STATISTICS: Readonly<Record<string, Statistic>> = { T: 't', F: 'F', Z: 'z' };
 
 /**
- * The statistic a file says it holds: its intent code, else SPM's `SPM{T_[df]}` description, else
- * FSL's and SPM's own output names (zstat1, tstat1, zfstat1, fstat1, spmT_0001, spmF_0001).
+ * Use the declared NIfTI intent. Only NIFTI_INTENT_NONE permits a guess from SPM's
+ * `SPM{T_[df]}` description or from FSL's and SPM's output names.
  */
 export function fileStatistic(intent: number, description: string, name: string): Statistic | null {
+  if (intent !== 0) return INTENTS[intent] ?? null;
   const spm = /^SPM\{([TFZ])/.exec(description)?.[1];
-  if (INTENTS[intent]) return INTENTS[intent];
   if (spm) return SPM_STATISTICS[spm]!;
   const output = /^(zf?stat|tstat|fstat|spmT_|spmF_)\d/.exec(name)?.[1];
   if (!output) return null;
@@ -97,6 +97,8 @@ export interface MapSummary {
   volumes: number;
   /** A series' spacing in seconds, when its header gives one. */
   secondsPerVolume: number | null;
+  /** NIfTI `toffset` in seconds. Absent means a start at zero. */
+  timeOffsetSeconds?: number;
   /** Share of this brain's cortical vertices the map reaches (in any volume, for a series). */
   cortexCovered: number;
 }
@@ -117,24 +119,56 @@ export function validDisplay({ threshold, max, opacity, colours }: MapDisplay): 
 /** Significant digits a map's numbers are shown and its default scale is rounded to. */
 const DIGITS = 3;
 
-/** A map value as the reader reads and types it: three significant digits, trailing zeros dropped. */
-export function mapNumber(value: number, lang: Language): string {
-  const digits =
-    value === 0 ? 0 : Math.max(0, DIGITS - 1 - Math.floor(Math.log10(Math.abs(value))));
+/** A scale limit must round-trip through the editable field and match the cutoff in the key. */
+export function scaleNumber(value: number, lang: Language): string {
+  return String(value)
+    .replace(/^-/, '−')
+    .replace('.', lang === 'fr' ? ',' : '.');
+}
+
+function mapDigits(value: number): number {
+  return value === 0 ? 0 : Math.max(0, DIGITS - 1 - Math.floor(Math.log10(Math.abs(value))));
+}
+
+/** Keep a measured value compact unless rounding changes its relation to a colour limit. */
+export function mapNumber(
+  value: number,
+  lang: Language,
+  limits?: Pick<MapDisplay, 'threshold' | 'max'>,
+): string {
+  let digits = mapDigits(value);
+  if (limits) {
+    const magnitude = Math.abs(value);
+    const bounds = [limits.threshold, limits.max].filter(Number.isFinite);
+    // Add only the places needed, so tiny interpolation errors stay out of the MRI readout.
+    for (; digits <= 100; digits++) {
+      const rounded = Number(magnitude.toFixed(digits));
+      if (bounds.every((limit) => Math.sign(rounded - limit) === Math.sign(magnitude - limit)))
+        break;
+    }
+    if (digits > 100) return scaleNumber(value, lang);
+  }
   return decimal(value, digits, lang, { trim: true });
 }
 
 /** A series volume's place from 1, its count, and its time when the header gives the spacing. */
 export function volumeParts(
-  { volumes, secondsPerVolume }: Pick<MapSummary, 'volumes' | 'secondsPerVolume'>,
+  {
+    volumes,
+    secondsPerVolume,
+    timeOffsetSeconds = 0,
+  }: Pick<MapSummary, 'volumes' | 'secondsPerVolume' | 'timeOffsetSeconds'>,
   volume: number,
   lang: Language,
 ): [place: string, count: string, time: string | null] {
-  const time =
-    secondsPerVolume === null
-      ? null
-      : withUnit(mapNumber(volume * secondsPerVolume, lang), 's', lang);
-  return [grouped(volume + 1), grouped(volumes), time];
+  const place = grouped(volume + 1);
+  const count = grouped(volumes);
+  if (secondsPerVolume === null) return [place, count, null];
+  const seconds = timeOffsetSeconds + volume * secondsPerVolume;
+  // The key identifies a volume by time alone. Keep the interval's precision as time grows.
+  const digits = Math.max(mapDigits(seconds), mapDigits(secondsPerVolume));
+  const time = decimal(seconds, digits, lang, { trim: true });
+  return [place, count, withUnit(time, 's', lang)];
 }
 
 /**

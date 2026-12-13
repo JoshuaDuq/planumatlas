@@ -30,15 +30,7 @@
  * The build type-strips this file to `sw.js` (build/published-files.ts).
  */
 
-interface PublishedVersions {
-  base: string;
-  files: Record<string, string>;
-  gunzipped: Record<string, string>;
-  /** Every file of this build under `assets/`, from the published root. */
-  shell: string[];
-}
-
-declare const __PUBLISHED_VERSIONS__: PublishedVersions;
+declare const __PUBLISHED_VERSIONS__: import('./lib/core/assets/published-files.ts').WorkerVersions;
 
 const PUBLISHED = __PUBLISHED_VERSIONS__;
 const CACHE = 'planum-models';

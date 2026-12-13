@@ -8,10 +8,14 @@
   revealed by changing that. Selection clears the originating query once the region is available.
 -->
 <script lang="ts">
-  import type { CatalogGroup, CatalogRow } from '../../lib/core/catalog/catalog.ts';
+  import {
+    regionQuery,
+    type CatalogGroup,
+    type CatalogRow,
+  } from '../../lib/core/catalog/catalog.ts';
   import type { HiddenReason } from '../../lib/core/catalog/visibility.ts';
   import type { Elsewhere } from '../../lib/core/elsewhere.ts';
-  import { count } from '../../lib/core/format.ts';
+  import { count, grouped } from '../../lib/core/format.ts';
   import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
   import {
     groupDisplayName,
@@ -72,7 +76,7 @@
     /** What found nothing: the heading of the first sentence, when nothing is listed. */
     title?: string;
     text: string;
-    action?: { label: string; run: () => void | Promise<void> };
+    action?: { label: string; summary?: string; run: () => void | Promise<void> };
   }
 
   /** How many results the list shows: past it, a sentence says how many there are. */
@@ -80,6 +84,7 @@
 
   const copy = $derived(t(lang, 'navigator'));
   const trimmed = $derived(query.trim());
+  const term = $derived(regionQuery(trimmed).name);
   // Every match: the list is capped by structure, after the sides are put together.
   const found = $derived(trimmed ? search(trimmed, Infinity) : { rows: [], total: 0 });
   // A row hidden by an atlas mismatch is elsewhere, not absent: it is reported with the switch.
@@ -106,6 +111,10 @@
       ),
     ),
   );
+  const matches = $derived(count(total, 'match', lang));
+  const resultCount = $derived(
+    total > here.size ? copy.shownOfTotal(grouped(here.size), grouped(total)) : matches,
+  );
   const others = $derived(trimmed ? elsewhere(trimmed) : []);
   const shared = $derived(sharedGroupNames(groups));
   const place = (row: CatalogRow) => groupDisplayName(row.label.group, row.region, shared, lang);
@@ -128,7 +137,7 @@
     if (!trimmed) return [];
     const result: Note[] = [];
     if (total > here.size) {
-      result.push({ text: copy.showingCapped(here.size, count(total, 'match', lang)) });
+      result.push({ text: copy.showingCapped(here.size, matches) });
     }
     for (const { atlas: other, rows } of matchesElsewhere(
       found.rows.filter((row) => row.reason === 'other-atlas'),
@@ -148,9 +157,11 @@
     }
     const tabs = t(lang, 'workspace').modes;
     for (const { mode, count: matches } of others) {
+      // The button already names the tab. Keep the full sentence for the live announcement.
+      const summary = count(matches, 'match', lang);
       result.push({
-        text: copy.matchesInTab(count(matches, 'match', lang), tabs[mode]),
-        action: { label: copy.showInTab(tabs[mode]), run: () => onElsewhere(mode) },
+        text: copy.matchesInTab(summary, tabs[mode]),
+        action: { label: copy.showInTab(tabs[mode]), summary, run: () => onElsewhere(mode) },
       });
     }
     if (here.size === 0) {
@@ -164,7 +175,7 @@
   // Said once typing pauses: the count, or what was not found and where to look instead.
   const status = $derived(
     [
-      here.size > 0 && total === here.size ? `${count(here.size, 'match', lang)}.` : null,
+      here.size > 0 && total === here.size ? `${matches}.` : null,
       ...sentences.flatMap((note) => [note.title ? `${note.title}.` : null, note.text.trim()]),
     ]
       .filter((sentence) => sentence !== null)
@@ -228,6 +239,8 @@
     bind:query
     groups={groupsOfOptions}
     label={copy.searchLabel}
+    resultCount={total ? resultCount : undefined}
+    placeholder={copy.searchExample}
     listLabel={copy.searchResults}
     clearLabel={copy.clearSearch}
     {status}
@@ -238,7 +251,7 @@
       {@const { set, sides } = here.get(value)!}
       <SearchResults
         {sides}
-        query={trimmed}
+        query={term}
         {lang}
         place={place(sides[0]!)}
         {selectedId}
@@ -249,7 +262,7 @@
       {#each sentences as note (note.text)}
         <EmptyState
           title={note.title}
-          message={note.text.trim()}
+          message={note.action?.summary ?? note.text.trim()}
           actionLabel={note.action?.label}
           onaction={note.action && (() => run(note.action!.run))}
         />
@@ -264,12 +277,6 @@
     .anatomy-search,
     .anatomy-search > :global(.search) {
       display: contents;
-    }
-    .anatomy-search :global(.empty:has(+ .empty)) {
-      padding-bottom: 0;
-    }
-    .anatomy-search :global(.empty + .empty) {
-      padding-top: var(--space-4);
     }
   }
 </style>

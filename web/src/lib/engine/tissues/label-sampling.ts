@@ -1,3 +1,26 @@
+import {
+  Data3DTexture,
+  NearestFilter,
+  RedIntegerFormat,
+  UnsignedByteType,
+  UnsignedShortType,
+} from 'three';
+import type { Volume, VolumeData } from '../slices/volume.ts';
+
+/** Keep integer labels exact in the shader, including tissue codes above 255. */
+export function labelTexture(data: VolumeData, shape: Volume['shape']): Data3DTexture {
+  const texture = new Data3DTexture(data, ...shape);
+  const byte = data instanceof Uint8Array;
+  texture.format = RedIntegerFormat;
+  texture.type = byte ? UnsignedByteType : UnsignedShortType;
+  texture.internalFormat = byte ? 'R8UI' : 'R16UI';
+  texture.minFilter = NearestFilter;
+  texture.magFilter = NearestFilter;
+  texture.unpackAlignment = 1;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 /**
  * `Volume.label` on the GPU: the label with the most trilinear weight over the
  * eight voxels around a point, visiting corners in the same order so that ties

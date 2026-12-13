@@ -1,31 +1,21 @@
 // How a published thickness file is laid on an atlas's cortex meshes.
 import { describe, expect, test } from 'vitest';
-import { BufferAttribute, BufferGeometry, Mesh, MeshPhysicalMaterial } from 'three';
-import type { Region } from '../../types/index.ts';
-import type { AnatomicalUserData } from '../render/materials.ts';
 import { attachThickness } from './cortical-thickness.ts';
+import { region, vertexMesh } from './vertex-test-support.ts';
+import type { VertexMesh } from './vertex-test-support.ts';
 
 function mesh(id: string, vertices: number) {
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(new Float32Array(vertices * 3), 3));
-  const material = new MeshPhysicalMaterial();
-  material.userData = {
+  return vertexMesh(id, vertices, {
     thickness: {
       thicknessCodes: { value: null },
       thicknessWidth: { value: 1 },
       thicknessReady: { value: false },
     },
-  } satisfies Pick<AnatomicalUserData, 'thickness'>;
-  const shown = new Mesh(geometry, material);
-  shown.userData['region_id'] = id;
-  return shown;
+  });
 }
 
-const region = (id: string, atlas: string, vertexCount?: number) =>
-  ({ id, atlas, vertex_count: vertexCount }) as Region;
-const uniforms = (shown: Mesh) =>
-  (shown.material as MeshPhysicalMaterial).userData['thickness'] as AnatomicalUserData['thickness'];
-const texels = (shown: Mesh) => [
+const uniforms = (shown: VertexMesh) => shown.material.userData.thickness;
+const texels = (shown: VertexMesh) => [
   ...(uniforms(shown)!.thicknessCodes.value!.image.data as Uint8Array),
 ];
 
