@@ -215,12 +215,15 @@ describe('the phone sheet', () => {
     expect(summary.getBoundingClientRect().top).toBeGreaterThanOrEqual(frame.top - 1);
     expect(document.activeElement).toBe(summary);
     const open = body.scrollTop;
+    // The closed panel scrolls no further than about here: the browser may take back a
+    // fraction of a pixel, which reads as one. The summary must not jump.
+    const moved = () => Math.abs(body.scrollTop - open);
     await userEvent.keyboard('{Enter}');
     expect(section.open).toBe(false);
-    expect(body.scrollTop).toBe(open);
+    expect(moved()).toBeLessThanOrEqual(1);
     await userEvent.keyboard('{Enter}');
     await new Promise((resolve) => requestAnimationFrame(resolve));
-    expect(body.scrollTop).toBe(open);
+    expect(moved()).toBeLessThanOrEqual(1);
   });
 
   test('the search icon is on screen and takes a tap', async () => {
