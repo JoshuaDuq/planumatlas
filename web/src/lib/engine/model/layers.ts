@@ -345,6 +345,10 @@ export class ModelLayers {
           if (!mesh.material.isMeshStandardMaterial) {
             throw new Error(`Expected a standard glTF material: ${region.id}`);
           }
+          // Some structure files only carry the voxel count. Cuts and MRI rank overlaps in mm³.
+          if (region.kind === 'structure' && region.segmentation_volume_mm3 !== undefined) {
+            mesh.userData['segmentation_volume_mm3'] ??= region.segmentation_volume_mm3;
+          }
           originalMaterials.add(mesh.material);
           // Indirect indexing preserves the scientific source triangle order.
           mesh.raycast = raycast;

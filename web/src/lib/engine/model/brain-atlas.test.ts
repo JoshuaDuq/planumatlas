@@ -19,6 +19,7 @@ import { readRepoYaml } from '../../../../test/repo.ts';
 import type { Region } from '../../types/index.ts';
 import { visibilityOf } from '../../core/catalog/visibility.ts';
 import { TissueSections } from '../tissues/gpu-sections.ts';
+import { regionAt } from '../slices/region-at.ts';
 import { Volume } from '../slices/volume.ts';
 import { GHOST, opaqueOrder } from '../render/draw-order.ts';
 import { ghostColor, stageLegible, tissueColor } from '../render/materials.ts';
@@ -330,6 +331,21 @@ function cordScene(cord: Region) {
   scene.add(mesh);
   return { scene };
 }
+
+test('a supplemental mesh missing its volume uses the manifest for overlap priority', async () => {
+  // CDMD (−1, −20, 8) mm lies in both the teaching midbrain and the AAN periaqueductal grey.
+  const { atlas } = fixture();
+  const pag = { ...atlas.regions.get('stem')!, id: 'pag', atlas: 'aan', source_label_id: 7203 };
+  atlas.regions.set(pag.id, { ...pag, segmentation_volume_mm3: 372.99 });
+  const nucleus = new Mesh(new BoxGeometry(0.01, 0.0135, 0.0175), new MeshStandardMaterial());
+  nucleus.userData = { ...pag, region_id: pag.id };
+  atlas.loader.loadAsync = async () => ({ scene: new Group().add(nucleus) });
+  const layer = await atlas.loadLayer('aan', 'arousal-nuclei.glb');
+  const midbrain = new Mesh(new BoxGeometry(0.02, 0.02, 0.02));
+  midbrain.userData = { region_id: 'midbrain', kind: 'structure', segmentation_volume_mm3: 1958 };
+  assert.equal(regionAt([midbrain, ...layer.meshes], [0, 0, 0]), 'pag');
+  atlas.dispose();
+});
 
 test('the cord is not downloaded until it is first shown', async () => {
   const { atlas, loads, cord } = cordFixture(async (region) => cordScene(region));
