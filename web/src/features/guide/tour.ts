@@ -36,6 +36,8 @@ const CAMERA = ['cam', 'view'];
  */
 const STAGE_PANELS = '.popover.stage-popover, .section-bar';
 const PANEL_GAP = 8;
+/** Preserve a patch of the brain tall enough to drag on a short phone. */
+const MIN_GESTURE_HEIGHT = 160;
 /** How far a press on the brain moves before it is a drag, not a click. */
 const DRAG_PX = 12;
 /** How long a card that saw the reader do what it asked shows so before moving on. */
@@ -102,8 +104,8 @@ const dockTop = () => document.querySelector('.stage-dock')?.getBoundingClientRe
 function placeAtSeat(card: HTMLElement, at: Seat, selector?: string) {
   const c = placedBox(card);
   let tabs = at === 'underTabs' ? document.querySelector(selector!) : null;
-  if (selector === STAGE && !matchMedia(SIDEWAYS_QUERY).matches)
-    tabs = document.querySelector('#sheet[data-panel="shown"] .workspace-tabs');
+  const portraitStage = selector === STAGE && !matchMedia(SIDEWAYS_QUERY).matches;
+  if (portraitStage) tabs = document.querySelector('#sheet[data-panel="shown"] .workspace-tabs');
   if (at === 'regionChoice' && tabs) {
     // Leave both the brain and the search field available at half. Once the reader raises the
     // list, give the sheet to the results, including the first one just below the field.
@@ -144,7 +146,18 @@ function placeAtSeat(card: HTMLElement, at: Seat, selector?: string) {
     c.width + 2 * PANEL_GAP <= stage.width
       ? Math.max(stage.left + PANEL_GAP, Math.min(c.left, stage.right - PANEL_GAP - c.width))
       : c.left;
-  setAside(card, c, left, top - PANEL_GAP - c.height);
+  let bottom = top - PANEL_GAP;
+  // At small heights an opening card above the dock would cover the entire brain. Use the
+  // foot of the screen instead. When picking, keep the collapsed sheet's search button free.
+  if (portraitStage && bottom - c.height - stage.top - PANEL_GAP < MIN_GESTURE_HEIGHT) {
+    const sheet = document.getElementById('sheet')!;
+    const edge =
+      at === 'regionChoice'
+        ? sheet.getBoundingClientRect().top
+        : innerHeight - parseFloat(getComputedStyle(sheet).paddingBottom);
+    bottom = Math.max(bottom, edge - PANEL_GAP);
+  }
+  setAside(card, c, left, bottom - c.height);
 }
 
 /**
@@ -770,7 +783,7 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
   const menus = new MutationObserver(placeCard);
   // A sheet can move between half and full without adding or removing any elements.
   const sheetSize = new ResizeObserver(() => {
-    if (requestedStop === 'openRegion') placeCard();
+    if (STOPS[requestedStop].selector === STAGE) placeCard();
   });
   const panel = document.getElementById('sheet');
   if (panel) sheetSize.observe(panel);

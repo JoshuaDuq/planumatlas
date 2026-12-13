@@ -779,6 +779,41 @@ test('a phone’s first cards sit above the dock, in a band the anatomy is frame
   expect(reserved.at(-1)).toEqual({ right: 0, bottom: 0 });
 });
 
+test('a short phone leaves room to turn the brain and then exposes the search button', async () => {
+  await page.viewport(320, 568);
+  const sheet = document.getElementById('sheet')!;
+  sheet.dataset.panel = 'hidden';
+  Object.assign(sheet.style, {
+    position: 'fixed',
+    bottom: '0',
+    height: '168px',
+    paddingBottom: '12px',
+  });
+  Object.assign(document.querySelector<HTMLElement>('#viewport canvas')!.style, {
+    position: 'fixed',
+    top: '52px',
+    height: '516px',
+  });
+  Object.assign(document.querySelector<HTMLElement>('.stage-dock')!.style, {
+    position: 'fixed',
+    top: '330px',
+    bottom: 'auto',
+  });
+  start('fr');
+  for (const stop of ['Bienvenue dans Planum', 'Tourner le cerveau']) {
+    expect(title()).toBe(stop);
+    await expect
+      .poll(() => Math.round(card().getBoundingClientRect().bottom))
+      .toBe(innerHeight - 12 - 8);
+    expect(card().getBoundingClientRect().top).toBeGreaterThanOrEqual(52 + 160);
+    next().click();
+  }
+  expect(title()).toBe('Ouvrir une région');
+  await expect
+    .poll(() => Math.round(card().getBoundingClientRect().bottom))
+    .toBe(Math.round(sheet.getBoundingClientRect().top - 8));
+});
+
 test('the opening cards leave the stage clear when they fit on a raised phone sheet', async () => {
   await page.viewport(390, 844);
   const sheet = document.getElementById('sheet')!;
