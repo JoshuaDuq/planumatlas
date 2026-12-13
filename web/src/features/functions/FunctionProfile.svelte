@@ -110,12 +110,14 @@
         {copy.mapMeasuring}
       {:else if areas.map === 0}
         {copy.mapNowhere(title, above)}
+      {:else if areas.function === 0}
+        {copy.mapNoCortex}
       {:else}
         {copy.mapOverlap(
           title,
           above,
           percent(areas.both / areas.map, lang),
-          percent(areas.function ? areas.both / areas.function : 0, lang),
+          percent(areas.both / areas.function, lang),
         )}
       {/if}
     </p>

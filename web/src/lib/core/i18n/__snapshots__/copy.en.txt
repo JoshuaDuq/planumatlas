@@ -1148,6 +1148,7 @@
    "[\"Alpha\",\"\"] → \"Alpha is above  nowhere on the cortex.\"",
    "[\"\",\"Alpha\"] → \" is above Alpha nowhere on the cortex.\""
   ],
+  "mapNoCortex": "No cortical area reaches the function threshold. The comparison with your map excludes deep structures.",
   "mapMeasuring": "Measuring the overlap with your map…",
   "termsHeading": "Neurosynth terms",
   "populationsHeading": "Neurosynth clinical groups",

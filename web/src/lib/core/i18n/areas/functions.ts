@@ -47,6 +47,8 @@ export const en = {
     `${inside} of the cortex where ${title} is above ${threshold} lies in these areas, and it covers ${covered} of their cortex. By surface area on this brain; deep structures are not counted.`,
   mapNowhere: (title: string, threshold: string) =>
     `${title} is above ${threshold} nowhere on the cortex.`,
+  mapNoCortex:
+    'No cortical area reaches the function threshold. The comparison with your map excludes deep structures.',
   mapMeasuring: 'Measuring the overlap with your map…',
   termsHeading: 'Neurosynth terms',
   populationsHeading: 'Neurosynth clinical groups',
@@ -154,6 +156,8 @@ export const fr: typeof en = {
     `${inside} du cortex où ${title} dépasse ${threshold} se trouve dans ces aires, et la carte couvre ${covered} de leur cortex. Par surface sur ce cerveau\u202f; les structures profondes ne sont pas comptées.`,
   mapNowhere: (title: string, threshold: string) =>
     `${title} ne dépasse ${threshold} nulle part sur le cortex.`,
+  mapNoCortex:
+    'Aucune aire corticale n’atteint le seuil de la fonction. La comparaison avec votre carte exclut les structures profondes.',
   mapMeasuring: 'Mesure du recouvrement avec votre carte…',
   termsHeading: 'Termes Neurosynth',
   populationsHeading: 'Groupes cliniques Neurosynth',

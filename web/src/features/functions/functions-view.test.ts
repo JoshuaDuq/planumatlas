@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
+import { render } from 'svelte/server';
 import { describe, expect, test } from 'vitest';
+import FunctionProfile from './FunctionProfile.svelte';
+import type { FunctionExplorer } from './functions-explorer.svelte.ts';
 import { createCatalog } from '../../lib/core/catalog/catalog.ts';
 import { readModel } from '../../lib/core/catalog/test-support.ts';
 import {
@@ -217,6 +220,25 @@ describe('area counts', () => {
     );
     assert.match(areaCountShort(domains, id, 'en'), /^\d+ areas?(, \d+ structures?)?$/);
   });
+});
+
+test('a function reaching only deep structures has no cortical denominator for map coverage', () => {
+  // At z ≥ 23.5 the published Emotion map reaches only the left amygdala.
+  const from = 23.5;
+  const paint = domainPaint(domains, 'emotion', domains.atlas, from);
+  expect([...paint.colors.keys()].filter((id) => !id.startsWith('learning:'))).toEqual([
+    'aseg:left:18',
+  ]);
+  const model = {
+    ...deps(),
+    selected: 'emotion',
+    lang: 'en',
+    paintFrom: from,
+    mapOverlap: { title: 'mask', threshold: 0.5, areas: { map: 40, function: 0, both: 0 } },
+  } as unknown as FunctionExplorer;
+  const text = render(FunctionProfile, { props: { model } }).body;
+  expect(text).toContain('No cortical area reaches the function threshold.');
+  expect(text).not.toContain('covers 0% of their cortex');
 });
 
 describe('functionProfile', () => {

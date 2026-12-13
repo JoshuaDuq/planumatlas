@@ -1148,6 +1148,7 @@
    "[\"Alpha\",\"\"] → \"Alpha ne dépasse  nulle part sur le cortex.\"",
    "[\"\",\"Alpha\"] → \" ne dépasse Alpha nulle part sur le cortex.\""
   ],
+  "mapNoCortex": "Aucune aire corticale n’atteint le seuil de la fonction. La comparaison avec votre carte exclut les structures profondes.",
   "mapMeasuring": "Mesure du recouvrement avec votre carte…",
   "termsHeading": "Termes Neurosynth",
   "populationsHeading": "Groupes cliniques Neurosynth",
