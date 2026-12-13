@@ -4,10 +4,11 @@ import { resolve } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { test } from 'vitest';
 import { readRepoJson, readRepoYaml, repoRoot } from '../../../../test/repo.ts';
-import type { Manifest, RegisteredSpace } from '../../types/index.ts';
+import type { CoordinateField, Manifest, RegisteredSpace } from '../../types/index.ts';
 import { createField } from '../coordinates/field.ts';
 import { placeNative } from '../coordinates/spaces.ts';
 import { invertField, nativeInverse } from './inverse-field.ts';
+import { MapFileError } from './map-file-error.ts';
 import { volumeGrid } from './sampling.ts';
 
 const models = 'public/models/cdmd/';
@@ -92,6 +93,54 @@ test('a point off the inverse grid, or needing a node beyond the brain, has no t
   // A grid corner lies far outside the head.
   assert.equal(inverse.map(x, y, z, out), false);
   assert.equal(inverse.map(0, 0, 0, out), true);
+});
+
+// A field over x = 0…40 mm whose forward x is `forward(x)`, y and z carried unchanged.
+function constructed(forward: (x: number) => number): [CoordinateField, Int16Array] {
+  const shape = [41, 3, 3];
+  const data = new Int16Array(41 * 3 * 3 * 3);
+  for (let n = 0; n < 41 * 3 * 3; n++) data[3 * n] = Math.round((forward(n % 41) - (n % 41)) * 100);
+  const identity = [0, 1, 2, 3].map((r) => [0, 1, 2, 3].map((c) => +(r === c)));
+  const record = {
+    ...(published!.spaces[0] as RegisteredSpace).field,
+    shape,
+    node_to_template_mm: identity as CoordinateField['node_to_template_mm'],
+    unit_mm: 0.01,
+  };
+  return [record, data];
+}
+
+test('a node the full Newton step cycles on is solved from its seed with shorter steps', () => {
+  // Steep (slope 4) within 1 mm of x = 20 and shallow (0.5) beyond: the full step from the shallow side
+  // overshoots onto the other and back.
+  const forward = (x: number) =>
+    Math.abs(x - 20) <= 1 ? 4 * x - 60 : 20 + Math.sign(x - 20) * (3.5 + 0.5 * Math.abs(x - 20));
+  const [record, data] = constructed(forward);
+  const inverse = invertField(record, data);
+  const [mx, my] = inverse.shape;
+  const solved = new Set<number>();
+  for (let n = 0; n < mx * my * inverse.shape[2]; n++) {
+    const x = inverse.nodes[3 * n]!;
+    if (Number.isNaN(x)) continue;
+    const q = inverse.origin[0] + inverse.spacing * (n % mx);
+    assert.ok(
+      Math.abs(forward(x) - q) < 1e-3,
+      `node ${n}: ${x} carried to ${forward(x)}, not ${q}`,
+    );
+    solved.add(q);
+  }
+  // The targets the full step cycles on.
+  for (const q of [21, 22, 18, 19]) assert.ok(solved.has(q), `${q} unsolved`);
+});
+
+test('a field folded on itself, with targets it cannot reach, cannot be inverted', () => {
+  // Forward x is |x − 20| + 2: nothing reaches x < 2, and the halves mirror each other.
+  const [record, data] = constructed((x) => Math.abs(x - 20) + 2);
+  assert.throws(
+    () => invertField(record, data),
+    (error) =>
+      error instanceof MapFileError && error.code === 'inversion' && Number(error.params[0]) > 0,
+  );
 });
 
 test('a native space reads this brain’s points back in the template’s millimetres, over its brain only', () => {

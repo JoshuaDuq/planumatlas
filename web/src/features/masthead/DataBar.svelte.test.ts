@@ -1,7 +1,7 @@
 // The data bar against the APG Disclosure table and the legacy header.js cases
 // (chrome.contract.test.js:167-200, 249-273, header.test.js), as behaviour in a real browser.
 import { tick } from 'svelte';
-import { afterEach, beforeAll, beforeEach, describe, expect, test } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
 import { cdp, page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
@@ -10,6 +10,10 @@ import axe from 'axe-core';
 import type { ComponentProps } from 'svelte';
 import { withMedia } from '../../lib/ui/a11y-test-support.ts';
 import { loadLists } from './data-lists.svelte.ts';
+import { ScanError, type RegistrationFailure } from '../../lib/core/user-scan/scan-error.ts';
+import type { LobuleRefusal } from '../../lib/core/user-scan/cerebnet/lobules.ts';
+import type { ScanProgress } from '../../lib/core/user-scan/scan.ts';
+import type { LicenceState, UserScanState } from '../../lib/state/user-scan.svelte.ts';
 import Fixture from './data-bar-test-support.svelte';
 
 type Bar = ComponentProps<typeof Fixture>['bar'];
@@ -24,6 +28,14 @@ const anatomy = (id: string, individual = true): ManifestAnatomy => ({
   individual,
 });
 const subjects = [anatomy('sub_013'), anatomy('sub_014')];
+/** A scan store that keeps nothing in this browser. */
+const NOT_KEPT = {
+  kept: null,
+  keepsOpen: false,
+  keeping: null,
+  keep: async () => {},
+  forget: async () => {},
+} satisfies Partial<Bar['scan']>;
 
 function barProps(overrides: Record<string, unknown> = {}) {
   const props: Bar = {
@@ -47,10 +59,50 @@ function barProps(overrides: Record<string, unknown> = {}) {
     anatomies: subjects,
     reference: null,
     borrowed: null,
+    scan: {
+      state: { status: 'idle' },
+      atlasesStaged: false,
+      lobulesStaged: false,
+      lobulesRefused: null,
+      showAtlases() {},
+      showLobules() {},
+      registrationFailure: null,
+      licence: 'loaded' as const,
+      registerAgain: async () => {},
+      ...NOT_KEPT,
+    },
+    scanOutsideTested: false,
+    scanNeedsReview: false,
+    scanCortex: null,
+    scanFile: null,
     ...overrides,
   };
   return props;
 }
+
+/** The reader's scan part-way: the stage it is in and how far the whole has run. */
+const working = (progress: ScanProgress, share: number, opened = false): UserScanState => ({
+  status: 'working',
+  opened,
+  name: 'T1w.nii.gz',
+  progress,
+  share,
+  stages: ['reading', 'segmenting', 'fitting', 'registering', 'building'],
+  took: {},
+  stageSeconds: 0,
+  elapsed: 0,
+  input: null,
+  fitFailed: false,
+  licensed: true,
+  subject: false,
+  lobules: null,
+  view: { t1: null, labels: null, surfaces: {} },
+});
+const failed = (): UserScanState => ({
+  status: 'error',
+  error: new ScanError('series'),
+  name: 'T1w.nii.gz',
+});
 
 const el = (locator: { element(): Element }) => locator.element() as HTMLElement;
 const list = (name: string) => page.getByRole('toolbar', { name, exact: true });
@@ -209,7 +261,7 @@ describe('DataBar lists', () => {
     await wide();
     expect(note('Subject')).toBe('One individual’s MRI reconstruction');
     cleanup();
-    await loadTemplateCopy();
+    await loadTemplateCopy('mni152');
     const template = anatomy('mni152', false);
     await wide(barProps({ anatomy: template, anatomies: [subjects[0], template] }));
     expect(note('Subject')).toBe(
@@ -234,13 +286,11 @@ describe('DataBar lists', () => {
 
   test('every option is listed, colours in named groups, each saying what else it changes', async () => {
     const view = await wide();
-    // The opening atlas, colour and internal anatomy say so; no other option does. Only the
-    // detail levels say how precise they are, so aseg as an atlas carries no tag.
+    // The opening atlas, colour and internal anatomy say so; no other option does. A detail level
+    // says how precise it is only beside aseg's level, so aseg as an atlas carries no tag, and
+    // neither does NextBrain here.
     expect(names('Atlas')).toEqual(['Destrieux (Default)', 'HCP-MMP', 'FreeSurfer aseg']);
-    expect(names('Internal anatomy')).toEqual([
-      'Teaching set (Default)',
-      'NextBrain (more precise)',
-    ]);
+    expect(names('Internal anatomy')).toEqual(['Teaching set (Default)', 'NextBrain']);
     // No paint option while no tab paints: assistive technology lists only real choices.
     expect(names('Colour')).toEqual([
       'Tissue',
@@ -263,15 +313,15 @@ describe('DataBar lists', () => {
     expect(asides('Colour')[0]).toBeNull();
     // The teaching set is the default wherever it is listed; without it, the first level is.
     await view.rerender({ bar: barProps({ detailLevels: ['nextbrain', 'learning'] }) });
-    expect(names('Internal anatomy')).toEqual([
-      'NextBrain (more precise)',
-      'Teaching set (Default)',
-    ]);
+    expect(names('Internal anatomy')).toEqual(['NextBrain', 'Teaching set (Default)']);
     await view.rerender({ bar: barProps({ detailLevels: ['aseg', 'nextbrain'] }) });
     expect(names('Internal anatomy')).toEqual([
       'FreeSurfer aseg (Default) (less precise)',
       'NextBrain (more precise)',
     ]);
+    // A scan's aseg has no NextBrain to be less precise than.
+    await view.rerender({ bar: barProps({ detailLevels: ['aseg', 'subregions'] }) });
+    expect(names('Internal anatomy')).toEqual(['FreeSurfer aseg (Default)', 'CerebNet lobules']);
   });
 
   test('a colouring with colours of its own draws them beside its name, unannounced', async () => {
@@ -350,7 +400,7 @@ describe('DataBar lists', () => {
       },
     });
     await userEvent.click(option('Atlas', 'HCP-MMP'));
-    await userEvent.click(option('Internal anatomy', 'NextBrain (more precise)'));
+    await userEvent.click(option('Internal anatomy', 'NextBrain'));
     await expect.poll(() => chosen('Internal anatomy')).toMatch(/ · Loading…$/);
     bar.atlas = 'hcp-mmp';
     await expect.poll(() => chosen('Atlas')).toBe('HCP-MMP');
@@ -363,7 +413,7 @@ describe('DataBar lists', () => {
     await userEvent.click(option('Atlas', 'Destrieux (Default)'));
     await userEvent.click(option('Atlas', 'FreeSurfer aseg'));
     await userEvent.click(option('Colour', 'T1 MRI'));
-    await userEvent.click(option('Internal anatomy', 'NextBrain (more precise)'));
+    await userEvent.click(option('Internal anatomy', 'NextBrain'));
     await userEvent.click(option('Subject', 'CDMD sub_014'));
     expect(commands(calls)).toEqual([
       'atlas:aseg',
@@ -509,6 +559,518 @@ describe('DataBar lists', () => {
     expect(option('Atlas', 'HCP-MMP').hasAttribute('aria-disabled')).toBe(false);
   });
 
+  test('under Subject, the opener shows the scan dialog; its progress and failure are said; it waits as a subject does, and holds the other subjects', async () => {
+    const calls: string[] = [];
+    const scan = $state({ state: { status: 'idle' } as UserScanState });
+    const props = $state(barProps({ scan }));
+    const view = await wide(props, { calls });
+    const opened = () => calls.filter((call) => call === 'scan').length;
+    const opener = bar().querySelector<HTMLButtonElement>('.data-scan-open')!;
+    expect(opener.textContent!.trim()).toBe('Open your scan…');
+    await expect
+      .element(opener)
+      .toHaveAccessibleDescription(
+        'A T1-weighted NIfTI, .mgz or DICOM series, segmented on this device, a FreeSurfer subject folder, or an archive Planum saved. Nothing is uploaded.',
+      );
+    // The dialog takes the file: the list holds no file input of its own.
+    expect(bar().querySelector('input[type="file"]')).toBeNull();
+    opener.click();
+    expect(opened()).toBe(1);
+
+    // The whole scan's share, in the status line and the summary; only the stage is announced.
+    const status = () => bar().querySelector('.data-scan-status')!;
+    scan.state = working({ stage: 'segmenting', fraction: 0.9 }, 0.12);
+    await expect.poll(() => status().textContent!.trim()).toMatch(/^Segmenting…\s+12\s?%$/);
+    expect(status().querySelector('[role="status"]')!.textContent).toBe('Segmenting…');
+    await expect.element(summary()).toHaveAccessibleName(/^Subject Your scan · 12\s?%, Atlas /);
+    scan.state = working({ stage: 'registering', fraction: 0.3 }, 0.63);
+    await expect
+      .poll(() => status().textContent!.trim())
+      .toMatch(/^Registering the cortex…\s+63\s?%$/);
+    expect(bar().querySelector('.data-scan-note')).toBeNull();
+    // Another subject would drop the scan mid-way.
+    expect(option('Subject', 'CDMD sub_014').getAttribute('aria-disabled')).toBe('true');
+    // The opener shows the dialog again meanwhile, where the scan can be cancelled.
+    expect(opener.textContent!.trim()).toBe('Show processing…');
+    expect(opener.hasAttribute('aria-disabled')).toBe(false);
+    opener.focus();
+    opener.click();
+    expect(opened()).toBe(2);
+    scan.state = { status: 'idle' };
+    await expect.poll(() => opener.textContent!.trim()).toBe('Open your scan…');
+    expect(document.activeElement).toBe(opener);
+
+    scan.state = failed();
+    await expect
+      .poll(() => option('Subject', 'CDMD sub_014').hasAttribute('aria-disabled'))
+      .toBe(false);
+    await expect
+      .element(page.getByRole('alert'))
+      .toHaveTextContent('This file holds a series of volumes. Open one T1-weighted 3-D scan.');
+    await view.rerender({ bar: { ...props, lang: 'fr' } });
+    await expect
+      .element(page.getByRole('alert'))
+      .toHaveTextContent(
+        'Ce fichier contient une série de volumes. Ouvrez une seule IRM 3D pondérée en T1.',
+      );
+    await view.rerender({ bar: props });
+    props.touring = true;
+    await expect.poll(() => opener.getAttribute('aria-disabled')).toBe('true');
+    opener.click();
+    expect(opened()).toBe(2);
+  });
+
+  test('the summary names the reader’s scan, and says a failure until the lists are open', async () => {
+    const yours = { ...anatomy('your-scan'), display_name: 'Your scan' };
+    const scan = $state({ state: { status: 'idle' } as UserScanState });
+    const props = $state(barProps({ scan, anatomies: [...subjects, yours] }));
+    await wide(props, { fields: false });
+    await expect.element(summary()).toHaveAccessibleName(/^Subject Individual, /);
+    scan.state = failed();
+    await expect.element(summary()).toHaveAccessibleName(/^Subject Your scan · Failed, /);
+    el(summary()).click();
+    await expect.element(summary()).toHaveAccessibleName(/^Subject Individual, /);
+    props.anatomy = yours;
+    await expect.element(summary()).toHaveAccessibleName(/^Subject Your scan, /);
+    // A scan open is offered again as another.
+    expect(bar().querySelector('.data-scan-open:last-of-type')!.textContent!.trim()).toBe(
+      'Open another scan…',
+    );
+  });
+
+  test('a failure while the lists are open leaves the summary arranged as without one', async () => {
+    const yours = { ...anatomy('your-scan'), display_name: 'Your scan' };
+    const scan = $state({ state: { status: 'idle' } as UserScanState });
+    const props = $state(barProps({ scan, anatomy: yours, anatomies: [...subjects, yours] }));
+    // Room for the scan's name and the atlas, not for its failure as well.
+    await page.viewport(420, 800);
+    await render(Fixture, { bar: props });
+    await settle();
+    const node = bar().querySelector<HTMLElement>('.data-summary')!;
+    const arranged = node.dataset.short;
+    expect(arranged).toBe('detail colour');
+    el(summary()).click();
+    await expect.poll(() => el(summary()).getAttribute('aria-expanded')).toBe('true');
+    scan.state = working({ stage: 'reading', fraction: null }, 0);
+    await settle();
+    scan.state = failed();
+    await settle();
+    expect(node.dataset.short).toBe(arranged);
+  });
+
+  test('a dialog opened from the lists closes them, even where the click moved no focus', async () => {
+    const calls: string[] = [];
+    await render(Fixture, { bar: barProps(), calls, dialogs: true });
+    await settle();
+    el(summary()).click();
+    await expect.poll(() => el(summary()).getAttribute('aria-expanded')).toBe('true');
+    const opener = page.getByRole('button', { name: 'Open your scan…' });
+    await expect.element(opener).toBeVisible();
+    // A scripted click focuses nothing, as a click on a button in Safari.
+    el(opener).click();
+    expect(calls).toContain('scan');
+    await expect.poll(() => el(summary()).getAttribute('aria-expanded')).toBe('false');
+  });
+
+  test('while the reader’s scan is the subject, Statistics… opens its sheet', async () => {
+    const calls: string[] = [];
+    const yours = { ...anatomy('your-scan'), display_name: 'Your scan' };
+    const props = $state(barProps({ anatomies: [...subjects, yours] }));
+    await wide(props, { calls });
+    const statistics = page.getByRole('button', { name: 'Statistics…' });
+    await expect.element(statistics).not.toBeInTheDocument();
+    props.anatomy = yours;
+    await expect.element(statistics).toBeVisible();
+    el(statistics).click();
+    expect(calls).toContain('statistics');
+    expect(el(statistics).hasAttribute('aria-describedby')).toBe(false);
+    props.scanNeedsReview = true;
+    await expect
+      .element(statistics)
+      .toHaveAccessibleDescription(
+        'Review the warnings in Statistics before using these measurements.',
+      );
+    const status = () => bar().querySelector('.data-scan-status')!.textContent!.trim();
+    expect(status()).toBe('');
+    props.scanOutsideTested = true;
+    await expect
+      .poll(status)
+      .toBe(
+        'The cortex registration left more distance error or folds than expected. The atlases may fit your scan less well.',
+      );
+  });
+
+  test('while the reader’s scan is the subject, Statistics… says why its sheet could not open', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const yours = { ...anatomy('your-scan'), display_name: 'Your scan' };
+    const props = $state(barProps({ anatomy: yours, anatomies: [...subjects, yours] }));
+    // A folder whose measures failed: the sheet's file is refused with their reason.
+    let opens: () => Promise<void> = () => Promise.reject(new ScanError('worker'));
+    await wide(props, { statistics: () => opens() });
+    const said = () => bar().querySelector('.data-scan-error')?.textContent?.trim() ?? null;
+    el(page.getByRole('button', { name: 'Statistics…' })).click();
+    await expect
+      .poll(said)
+      .toBe(
+        'Statistics could not be opened. The browser stopped the worker processing the scan. Open the scan again, or in another browser.',
+      );
+    expect(error).toHaveBeenCalledWith(expect.any(ScanError));
+    props.lang = 'fr';
+    await expect.element(page.getByRole('button', { name: 'Statistiques…' })).toBeVisible();
+    el(page.getByRole('button', { name: 'Statistiques…' })).click();
+    await expect
+      .poll(said)
+      .toBe(
+        'Les statistiques n’ont pas pu être ouvertes. Le navigateur a arrêté le processus qui traitait l’IRM. Rouvrez l’IRM, ou dans un autre navigateur.',
+      );
+    // Asked for again, the sheet opens and the reason goes.
+    opens = async () => {};
+    el(page.getByRole('button', { name: 'Statistiques…' })).click();
+    await expect.poll(said).toBeNull();
+    error.mockRestore();
+  });
+
+  test('while the reader’s scan is the subject, a cortex meshed from the labels is said in its note', async () => {
+    const yours = { ...anatomy('your-scan'), display_name: 'Your scan' };
+    const props = $state(
+      barProps({ anatomy: yours, anatomies: [...subjects, yours], scanCortex: 'fitted' }),
+    );
+    await wide(props);
+    expect(note('Subject')).toBe('Gone when the page reloads. Links do not carry it.');
+    props.scanCortex = 'fit-failed';
+    await expect
+      .poll(() => note('Subject'))
+      .toBe(
+        'Gone when the page reloads. Links do not carry it. Its cortex is meshed from the labels: the surface fit did not run on this device.',
+      );
+    props.scanCortex = 'no-webgpu';
+    await expect
+      .poll(() => note('Subject'))
+      .toMatch(/Its cortex is meshed from the labels: this browser has no WebGPU\.$/);
+    // Which file is open comes first.
+    props.scanCortex = 'fitted';
+    props.scanFile = 'sub-01_T1w.nii.gz';
+    await expect
+      .poll(() => note('Subject'))
+      .toBe('sub-01_T1w.nii.gz · Gone when the page reloads. Links do not carry it.');
+  });
+
+  test('the open scan is kept in this browser at the reader’s word, and removed the same way', async () => {
+    const yours = { ...anatomy('your-scan'), display_name: 'Your scan' };
+    const calls: string[] = [];
+    const scan = $state<{ -readonly [K in keyof Bar['scan']]: Bar['scan'][K] }>({
+      state: { status: 'idle' },
+      atlasesStaged: false,
+      lobulesStaged: false,
+      lobulesRefused: null,
+      showAtlases() {},
+      showLobules() {},
+      registrationFailure: null,
+      licence: 'loaded' as const,
+      registerAgain: async () => {},
+      ...NOT_KEPT,
+      keep: async () => void calls.push('keep'),
+      forget: async () => void calls.push('forget'),
+    });
+    const props = $state(
+      barProps({ anatomies: [...subjects, yours], anatomy: yours, scan, scanFile: 'T1w.nii.gz' }),
+    );
+    await wide(props);
+    const control = () =>
+      [...bar().querySelectorAll<HTMLButtonElement>('[data-field="subject"] .data-scan-open')][1]!;
+    const said = () => document.getElementById(control().getAttribute('aria-describedby')!)!;
+    expect(control().textContent.trim()).toBe('Keep in this browser');
+    expect(said().textContent.trim()).toBe(
+      'Saves the built anatomy, not the scan file. The scan then opens after a reload.',
+    );
+    control().click();
+    expect(calls).toEqual(['keep']);
+
+    // While the browser writes, the control waits.
+    scan.keeping = 'saving';
+    await expect.poll(() => control().textContent.trim()).toBe('Saving…');
+    control().click();
+    expect(calls).toEqual(['keep']);
+
+    scan.keeping = null;
+    scan.keepsOpen = true;
+    scan.kept = { anatomy: yours, name: 'T1w.nii.gz', bytes: 239_075_328, id: 'a' };
+    await expect.poll(() => control().textContent.trim()).toBe('Remove from this browser');
+    expect(said().textContent.trim()).toMatch(
+      /^The built anatomy, 228\s?MB\. The scan file is not kept\.$/,
+    );
+    expect(note('Subject')).toBe('T1w.nii.gz · Kept in this browser. Links do not carry it.');
+    control().click();
+    expect(calls).toEqual(['keep', 'forget']);
+
+    // Another scan is the kept one: keeping this one replaces it.
+    scan.keepsOpen = false;
+    scan.kept = { anatomy: yours, name: 'earlier.mgz', bytes: 1, id: 'b' };
+    await expect.poll(() => control().textContent.trim()).toBe('Keep in this browser');
+    expect(said().textContent.trim()).toBe('Replaces the scan kept now, earlier.mgz.');
+    expect(bar().querySelector('[data-field="subject"] [role="alert"]')).toBeNull();
+    // A write the browser refused names the scan not kept; the one kept before stands.
+    scan.keeping = new ScanError('keepFull', { file: 'T1w.nii.gz' });
+    await expect
+      .poll(() => bar().querySelector('[data-field="subject"] [role="alert"]')?.textContent)
+      .toBe('T1w.nii.gz was not kept: this browser’s storage for the site is full.');
+    expect(said().textContent.trim()).toBe('Replaces the scan kept now, earlier.mgz.');
+
+    // Another subject offers none of it where no scan is kept.
+    scan.kept = null;
+    props.anatomy = subjects[0]!;
+    await expect
+      .poll(() => bar().querySelectorAll('[data-field="subject"] .data-scan-open').length)
+      .toBe(1);
+  });
+
+  test('an open scan still being registered is a subject like another; its atlases are said to follow, then offered', async () => {
+    const yours = { ...anatomy('your-scan'), display_name: 'Your scan' };
+    let shown = 0;
+    const scan = $state({
+      state: working({ stage: 'registering', fraction: 0.3 }, 0.63, true),
+      atlasesStaged: false,
+      lobulesStaged: false,
+      lobulesRefused: null,
+      showAtlases: () => void shown++,
+      showLobules() {},
+      registrationFailure: null,
+      licence: 'loaded' as const,
+      registerAgain: async () => {},
+      ...NOT_KEPT,
+    });
+    const props = $state(barProps({ anatomies: [...subjects, yours], anatomy: yours, scan }));
+    await wide(props);
+    // Named as any subject, and the other subjects are free: the registration follows the reader.
+    await expect.element(summary()).toHaveAccessibleName(/^Subject Your scan, Atlas /);
+    expect(option('Subject', 'CDMD sub_014').hasAttribute('aria-disabled')).toBe(false);
+    const said = () => bar().querySelector('[data-field="atlas"] .data-scan-note')?.textContent;
+    expect(said()).toMatch(
+      /^Destrieux, HCP-MMP, Julich-Brain and Schaefer follow when the registration ends\. 63\s?%$/,
+    );
+    expect(bar().querySelector('[data-field="atlas"] .data-scan-open')).toBeNull();
+
+    scan.state = { status: 'idle' };
+    scan.atlasesStaged = true;
+    await expect.poll(said).toBe('Destrieux, HCP-MMP, Julich-Brain and Schaefer are registered.');
+    bar().querySelector<HTMLButtonElement>('[data-field="atlas"] .data-scan-open')!.click();
+    expect(shown).toBe(1);
+    // Another subject's Atlas list says nothing of the scan.
+    props.anatomy = subjects[0]!;
+    await expect.poll(said).toBeUndefined();
+  });
+
+  test('an open scan labelling its lobules says its atlases follow only while a registration is due', async () => {
+    const yours = { ...anatomy('your-scan'), display_name: 'Your scan' };
+    const lobules = (change: Partial<UserScanState> = {}) =>
+      ({
+        ...working({ stage: 'lobules', fraction: null }, 0.8, true),
+        lobules: { started: 0 },
+        ...change,
+      }) as UserScanState;
+    const scan = $state({
+      state: lobules(),
+      atlasesStaged: false,
+      lobulesStaged: false,
+      lobulesRefused: null,
+      showAtlases() {},
+      showLobules() {},
+      registrationFailure: null,
+      licence: 'loaded' as const,
+      registerAgain: async () => {},
+      ...NOT_KEPT,
+    });
+    await wide(barProps({ anatomies: [...subjects, yours], anatomy: yours, scan }));
+    const said = () => bar().querySelector('[data-field="atlas"] .data-scan-note')?.textContent;
+    // The lobules run beside the registration.
+    expect(said()).toMatch(/follow when the registration ends\. 80\s?%$/);
+    // A fit that failed registers nothing.
+    scan.state = lobules({ fitFailed: true });
+    await expect.poll(said).toBeUndefined();
+    scan.state = lobules();
+    await expect.poll(said).toMatch(/follow when the registration ends/);
+    // Without a licence the lobules follow the building, and nothing is registered.
+    scan.state = lobules({
+      stages: ['reading', 'segmenting', 'building', 'lobules'],
+      licensed: false,
+    });
+    await expect.poll(said).toBeUndefined();
+  });
+
+  test('a scan’s lobules are said under Internal anatomy as they run, offered once staged, or said to be missing', async () => {
+    const yours = { ...anatomy('your-scan'), display_name: 'Your scan' };
+    let shown = 0;
+    const scan = $state<{ -readonly [K in keyof Bar['scan']]: Bar['scan'][K] }>({
+      state: {
+        ...working({ stage: 'lobules', fraction: null }, 0.99, true),
+        lobules: { started: 0 },
+      } as UserScanState,
+      atlasesStaged: false,
+      lobulesStaged: false,
+      lobulesRefused: null,
+      showAtlases() {},
+      showLobules: () => void shown++,
+      registrationFailure: null,
+      licence: 'loaded' as const,
+      registerAgain: async () => {},
+      ...NOT_KEPT,
+    });
+    const props = $state(
+      barProps({
+        anatomies: [...subjects, yours],
+        anatomy: yours,
+        detailLevels: ['learning'],
+        scan,
+      }),
+    );
+    await wide(props);
+    const field = () => bar().querySelector('[data-field="detail"]');
+    const said = () => field()?.querySelector('.data-scan-note')?.textContent;
+    expect(said()).toBe('The CerebNet lobules follow in a few seconds.');
+    expect(field()!.querySelector('.data-scan-open')).toBeNull();
+
+    scan.state = { status: 'idle' };
+    scan.lobulesStaged = true;
+    await expect.poll(said).toBe('The CerebNet lobules are ready.');
+    field()!.querySelector<HTMLButtonElement>('.data-scan-open')!.click();
+    expect(shown).toBe(1);
+
+    scan.lobulesStaged = false;
+    scan.lobulesRefused = 'no-webgpu';
+    await expect.poll(said).toBe('No CerebNet lobules: this browser has no WebGPU.');
+    // Another subject with one level has no Internal anatomy list to say it in.
+    props.anatomy = subjects[0]!;
+    await expect.poll(field).toBeNull();
+  });
+
+  test('a scan whose registration failed says why under Atlas and offers to try again', async () => {
+    const yours = { ...anatomy('your-scan'), display_name: 'Your scan' };
+    let tried = 0;
+    const scan = $state({
+      state: { status: 'idle' } as UserScanState,
+      atlasesStaged: false,
+      lobulesStaged: false,
+      lobulesRefused: null,
+      showAtlases() {},
+      showLobules() {},
+      registrationFailure: { cause: 'licence' } as RegistrationFailure | null,
+      licence: 'refused' as LicenceState,
+      registerAgain: async () => void tried++,
+      ...NOT_KEPT,
+    });
+    const props = $state(barProps({ anatomies: [...subjects, yours], anatomy: yours, scan }));
+    await wide(props);
+    const said = () => bar().querySelector('[data-field="atlas"] .data-scan-note')?.textContent;
+    const again = () =>
+      bar().querySelector<HTMLButtonElement>('[data-field="atlas"] .data-scan-open');
+    // A licence FreeSurfer refused is loaded again before the registration runs again.
+    await expect
+      .poll(said)
+      .toBe(
+        'The cortex could not be registered. FreeSurfer’s licence check refused the licence. Choose license.txt again in Open your scan. Your scan keeps Desikan-Killiany.',
+      );
+    expect(again()).toBeNull();
+    scan.licence = 'loaded';
+    scan.registrationFailure = { cause: 'exit', tool: 'mris_sphere', status: 1, side: 'left' };
+    await expect
+      .poll(said)
+      .toBe(
+        'The cortex could not be registered. mris_sphere exited with status 1 on the left hemisphere. Your scan keeps Desikan-Killiany.',
+      );
+    expect(again()!.textContent.trim()).toBe('Try again');
+    again()!.click();
+    expect(tried).toBe(1);
+    // The second run is the registration under way, with nothing to try meanwhile.
+    scan.registrationFailure = null;
+    scan.state = working({ stage: 'registering', fraction: 0.1 }, 0.4, true);
+    await expect.poll(said).toMatch(/follow when the registration ends/);
+    expect(again()).toBeNull();
+  });
+
+  test('refused lobules and a failed registration each say their own reason, in either language', async () => {
+    const yours = { ...anatomy('your-scan'), display_name: 'Your scan' };
+    const scan = $state({
+      state: { status: 'idle' } as UserScanState,
+      atlasesStaged: false,
+      lobulesStaged: false,
+      lobulesRefused: 'failed' as LobuleRefusal,
+      showAtlases() {},
+      showLobules() {},
+      registrationFailure: {
+        cause: 'memory',
+        tool: 'mris_register',
+        side: 'right',
+      } as RegistrationFailure | null,
+      licence: 'loaded' as LicenceState,
+      registerAgain: async () => {},
+      ...NOT_KEPT,
+    });
+    const props = $state(
+      barProps({
+        anatomies: [...subjects, yours],
+        anatomy: yours,
+        detailLevels: ['learning'],
+        scan,
+      }),
+    );
+    await wide(props);
+    const said = (field: string) =>
+      bar().querySelector(`[data-field="${field}"] .data-scan-note`)?.textContent;
+    await expect
+      .poll(() => [said('detail'), said('atlas')])
+      .toEqual([
+        'No CerebNet lobules: CerebNet stopped on this device’s graphics.',
+        'The cortex could not be registered. The browser ran out of memory for mris_register on the right hemisphere. Your scan keeps Desikan-Killiany.',
+      ]);
+    props.lang = 'fr';
+    await expect
+      .poll(() => [said('detail'), said('atlas')])
+      .toEqual([
+        'Pas de lobules CerebNet : CerebNet s’est arrêté sur la carte graphique de cet appareil.',
+        'Le cortex n’a pas pu être recalé. Le navigateur a manqué de mémoire pour mris_register sur l’hémisphère droit. Votre IRM garde Desikan-Killiany.',
+      ]);
+  });
+
+  test('a kept scan can be removed from under Subject while another subject is open', async () => {
+    let forgotten = 0;
+    const scan = $state<{ -readonly [K in keyof Bar['scan']]: Bar['scan'][K] }>({
+      state: { status: 'idle' },
+      atlasesStaged: false,
+      lobulesStaged: false,
+      lobulesRefused: null,
+      showAtlases() {},
+      showLobules() {},
+      registrationFailure: null,
+      licence: 'loaded' as const,
+      registerAgain: async () => {},
+      ...NOT_KEPT,
+      kept: {
+        anatomy: anatomy('your-scan'),
+        name: 'sub-01_T1w.nii.gz',
+        bytes: 12_582_912,
+        id: 'a',
+      },
+      forget: async () => {
+        forgotten++;
+        scan.kept = null;
+      },
+    });
+    await wide(barProps({ scan }));
+    const subject = () => bar().querySelector('[data-field="subject"]')!;
+    const remove = () =>
+      [...subject().querySelectorAll<HTMLButtonElement>('.data-scan-open')].find(
+        (button) => button.textContent.trim() === 'Remove from this browser',
+      );
+    await expect.poll(() => remove()).toBeDefined();
+    expect(subject().textContent).toMatch(
+      /sub-01_T1w\.nii\.gz is kept in this browser, 12(\.0)?\sMB\./,
+    );
+    remove()!.click();
+    expect(forgotten).toBe(1);
+    await expect.poll(() => remove()).toBeUndefined();
+    expect(subject().textContent).not.toContain('is kept in this browser');
+  });
+
   test('another subject waits while the tour runs, then is free again', async () => {
     const calls: string[] = [];
     const props = $state(barProps({ touring: true }));
@@ -590,7 +1152,7 @@ describe('DataBar summary and popover', () => {
   });
 
   test('the subject says whether the brain is one person’s or the template, in both languages', async () => {
-    await loadTemplateCopy();
+    await loadTemplateCopy('mni152');
     const template = anatomy('mni152', false);
     const view = await wide(barProps({ anatomy: template }), { fields: false });
     const drawn = () => el(summary()).innerText.split(/\s+/).slice(0, 2).join(' ');
@@ -649,10 +1211,16 @@ describe('DataBar summary and popover', () => {
       ['Atlas', 'Destrieux (Default)'],
       ['Colour', 'Tissue'],
       ['Subject', 'CDMD sub_013'],
+      ['Subject', 'Open your scan…'],
       ['Internal anatomy', 'Teaching set (Default)'],
     ]) {
       await userEvent.keyboard('{Tab}');
-      expect(document.activeElement, name).toBe(option(name, stop));
+      // The scan's opener follows the subjects' toolbar, a stop of its own.
+      const button =
+        stop === 'Open your scan…'
+          ? el(page.getByRole('button', { name: stop }))
+          : option(name, stop);
+      expect(document.activeElement, `${name} ${stop}`).toBe(button);
     }
     // Full screen is not offered on a phone: the next stop is Save image.
     await userEvent.keyboard('{Tab}');
@@ -838,6 +1406,23 @@ describe('DataBar summary and popover', () => {
     expect(el(summary()).getAttribute('aria-label')).toMatch(
       /^Subject Individual, .*Colour Tissue/,
     );
+    cleanup();
+    // While the reader's scan is processed its progress stays, and stands in the atlas's place
+    // where the two do not fit.
+    const scan = $state({ state: { status: 'idle' } as UserScanState });
+    await render(Fixture, { bar: barProps({ scan }) });
+    await settle();
+    scan.state = working({ stage: 'registering', fraction: 0.5 }, 0.6);
+    await expect.poll(visible).toEqual(['subject']);
+    expect(node().innerText.trim()).toMatch(/^Your scan · 60\s?%$/);
+    expect(node().scrollWidth).toBeLessThanOrEqual(node().clientWidth);
+    await page.viewport(...WIDE);
+    await expect.poll(visible).toEqual(['subject', 'atlas', 'colour', 'detail']);
+    expect(whole()).toBe(true);
+    await page.viewport(...PHONE);
+    await expect.poll(visible).toEqual(['subject']);
+    scan.state = { status: 'idle' };
+    await expect.poll(visible).toEqual(['atlas', 'colour']);
   });
 
   test('a borrowed atlas keeps its full name when its source tab no longer fits', async () => {

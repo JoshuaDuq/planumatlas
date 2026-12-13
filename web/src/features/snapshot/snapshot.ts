@@ -634,7 +634,7 @@ export function snapshotPlan(
   const { lang, reference } = subject;
   const plates = keys.model();
   const caption = snapshotCaption(lang, {
-    subject: subjectName(subject.anatomy),
+    subject: subjectName(subject.anatomy, lang),
     atlas: subject.atlas,
     surfaceColor: subject.surfaceColor,
     paintTitle: plates.find((plate) => plate.name === 'paint')?.title,

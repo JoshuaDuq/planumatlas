@@ -1,4 +1,7 @@
-/** The reader's remembered choices, under the keys the legacy viewer already wrote, and the star count. */
+/**
+ * The reader's remembered choices, under the keys the legacy viewer already wrote, the star count,
+ * their FreeSurfer licence for their own scan, and a note of the scan they keep in this browser.
+ */
 export const PREF_KEYS = {
   theme: 'planum.theme',
   language: 'planum-lang',
@@ -7,6 +10,8 @@ export const PREF_KEYS = {
   guide: 'planum.guide',
   detailTip: 'planum.detail-tip',
   stars: 'planum.stars',
+  freesurferLicence: 'planum.freesurfer-licence',
+  keptScan: 'planum.kept-scan',
 } as const;
 
 export type PrefKey = (typeof PREF_KEYS)[keyof typeof PREF_KEYS];

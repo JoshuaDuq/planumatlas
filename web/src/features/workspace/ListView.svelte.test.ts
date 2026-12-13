@@ -5,9 +5,10 @@ import '../../styles/index.css'; // The page's styles: a hidden panel takes no f
 import { flushSync } from 'svelte';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
-import { createShell } from '../../app/regions/shell-test-support.ts';
+import { createShell, manifest } from '../../app/regions/shell-test-support.ts';
 import { sharedGroupNames } from '../../lib/core/panels/navigator.ts';
 import { systemOptions } from '../anatomy/system-options.ts';
+import type { Manifest } from '../../lib/types/index.ts';
 
 // The index of published brains is a file of the site, which the test page does not serve.
 vi.mock('../../lib/core/assets/published-anatomy.ts', async (importOriginal) => ({
@@ -33,6 +34,27 @@ async function type(field: { element(): Element }, words: string) {
   (field.element() as HTMLElement).focus();
   await userEvent.keyboard(words);
 }
+
+test('the region table is offered for a subject folder, and not for a T1, whose figures are estimates', async () => {
+  const scan = (cortex: NonNullable<Manifest['scan_statistics']>['cortex']): Manifest => ({
+    ...manifest,
+    scan_statistics: {
+      file: 'scan.json',
+      sha256: '',
+      outside_tested: false,
+      cortex,
+      input_file: 'bert',
+    },
+  });
+  const offered = () =>
+    page.getByRole('button', { name: 'Download table as CSV' }).elements().length;
+  await shell.open({ manifest: scan('subject') });
+  await expect.poll(offered).toBe(1);
+  shell.close();
+  await shell.open({ manifest: scan('fitted') });
+  await expect.element(regionsField()).toBeVisible();
+  expect(offered()).toBe(0);
+});
 
 describe('from Anatomy', () => {
   test('a symptom is no region: Deficits is offered, said, and the words land in its search', async () => {

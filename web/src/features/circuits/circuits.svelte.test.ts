@@ -6,6 +6,7 @@ import { flushSync } from 'svelte';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { cdp, page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
+import { en as visualFieldEn } from '../../lib/core/i18n/areas/visualFieldPanel.ts';
 import { loadTemplateCopy, t } from '../../lib/core/i18n/index.ts';
 import { currentItem } from '../../lib/core/workspace.ts';
 import { expectAxeClean, withMedia } from '../../lib/ui/a11y-test-support.ts';
@@ -63,7 +64,7 @@ test('every tour is on the default brain, so the list says none is elsewhere', a
 
 test('a brain without a cord leaves the cord tours out and says how many are on CDMD only', async () => {
   const note = () => document.querySelector('.scope-note');
-  await loadTemplateCopy();
+  await loadTemplateCopy('mni152');
   mount('en', true, ['pam50']);
   const left = world.circuits.unavailable.map(({ id }) => id);
   expect(left).toContain('spinothalamic');
@@ -803,7 +804,7 @@ describe('a landmark’s streamlines', () => {
   ] as const)(
     'on a brain without them, the lesson stays and names the dataset that has them (%s)',
     async (lang, line) => {
-      await loadTemplateCopy();
+      await loadTemplateCopy('mni152');
       mount(lang, true, ['pam50'], []);
       await open('vestibular');
       await userEvent.click(summary(t(lang, 'circuits').mapping));
@@ -823,7 +824,7 @@ describe('a landmark’s streamlines', () => {
   ] as const)(
     'on a brain whose bundle misses the landmarks, it is not drawn and the dataset that draws it is named (%s)',
     async (lang, line) => {
-      await loadTemplateCopy();
+      await loadTemplateCopy('mni152');
       mount(lang, true, ['pam50'], ['slf3-left']);
       await open('slf3-opercular');
       await userEvent.click(summary(t(lang, 'circuits').mapping));
@@ -1502,8 +1503,7 @@ describe('the visual-field map', () => {
     const where = handle().getAttribute('aria-valuetext')!;
     const live = [...document.querySelectorAll('[aria-live]')].map((node) => node.textContent);
     expect(live.filter((text) => text!.includes(where))).toEqual([]);
-    const copy = t('en', 'visualField');
-    for (const name of [copy.dataset, copy.method]) {
+    for (const name of [visualFieldEn.dataset, visualFieldEn.method]) {
       const link = page.getByRole('link', { name: `${name} ${t('en', 'link').newTab}` });
       expect(link.element().getAttribute('target')).toBe('_blank');
       expect(link.element().querySelector('svg[aria-hidden="true"]')).not.toBeNull();

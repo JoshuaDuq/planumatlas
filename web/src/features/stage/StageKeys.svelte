@@ -55,6 +55,7 @@
     cerebellar?: readonly CerebellarFunctionRegion[] | null;
     /** The thickness key's ends in mm, when the build publishes this brain's cortical thickness. */
     thickness?: KeySources['thickness'];
+    thicknessFitted?: KeySources['thicknessFitted'];
     /** The sulcal depth key's half-width in mm (`sulcExtent`). */
     sulc?: KeySources['sulc'];
     /** The build publishes the network matrix, which Yeo's networks' key opens. */
@@ -91,6 +92,7 @@
     territories = null,
     cerebellar = null,
     thickness = null,
+    thicknessFitted = false,
     sulc = null,
     networkMatrix = false,
     lobes = null,
@@ -116,6 +118,7 @@
       territories,
       cerebellar,
       thickness,
+      thicknessFitted,
       sulc,
       networkMatrix,
       lobes,

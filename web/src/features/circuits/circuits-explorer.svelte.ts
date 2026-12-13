@@ -7,7 +7,7 @@ import { createLatestRunner } from '../../lib/core/async/latest.ts';
 import type { RegionLabel } from '../../lib/core/catalog/labels.ts';
 import { TRACT_CATALOGS, tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
 import type { TractCatalog } from '../../lib/core/diffusion/catalogs.ts';
-import { t, templateCopy } from '../../lib/core/i18n/index.ts';
+import { elsewhereCopy, t } from '../../lib/core/i18n/index.ts';
 import { failureNotice } from '../../lib/core/i18n/errors.ts';
 import type { CircuitCatalog } from '../../lib/core/learning/catalog.ts';
 import type { Excursions } from '../../lib/controller/excursion.svelte.ts';
@@ -216,7 +216,7 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
       }
       if (!step?.tractElsewhere) return null;
       const { catalog, bundle } = bundleIn(step.tractElsewhere, TRACT_CATALOGS);
-      const copy = templateCopy(lang);
+      const copy = elsewhereCopy(lang);
       const line = step.tract_default_only ? copy.tractMissesLandmarks : copy.tractElsewhere;
       return line(bundle.name[lang], catalog.text[lang].dataset);
     },

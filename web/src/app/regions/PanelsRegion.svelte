@@ -214,6 +214,9 @@
     else if (action === 'restore') return world!.anatomy.restoreBeforeReveal();
     else if (action === 'undo-pick') world!.anatomy.undoPick();
     else if (action === 'focus-region') world!.excursions.focusListedRegion();
+    else if (action === 'show-atlases') world!.userScan.showAtlases();
+    else if (action === 'show-lobules') world!.userScan.showLobules();
+    else if (action === 'show-tracts') void world!.excursions.chooseMode('diffusion');
     else world!.coordinates!.undoReplacement();
   }
 

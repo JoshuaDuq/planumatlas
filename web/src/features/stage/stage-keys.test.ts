@@ -151,6 +151,11 @@ describe('keyPlates', () => {
       'rgb(253 231 37)',
     ]);
     expect(plate!.note).toMatch(/^Measured on this scan by FreeSurfer\./);
+    // On the reader's own scan the surfaces are TopoFit's.
+    const fitted = sources({ surfaceColor: 'thickness', thickness: [1, 4], thicknessFitted: true });
+    expect(keyPlates(fitted)[0]!.note).toMatch(
+      /^Measured between the white and pial surfaces TopoFit fitted/,
+    );
     expect(
       keyPlates(sources({ surfaceColor: 'thickness', thickness: [1, 4], lang: 'fr' }))[0]!.rows[0]!
         .label,

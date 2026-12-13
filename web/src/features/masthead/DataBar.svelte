@@ -26,6 +26,10 @@
     type SurfaceColor,
   } from '../../lib/types/index.ts';
   import type { PublishedAnatomy } from '../../lib/core/assets/published-anatomy.ts';
+  import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
+  import { percent } from '../../lib/core/format.ts';
+  import type { ScanStatistics } from '../../lib/core/user-scan/statistics.ts';
+  import type { UserScanStore } from '../../lib/state/user-scan.svelte.ts';
   import { announce } from '../../lib/ui/announcer.svelte.ts';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
   import { dataLists, loadLists } from './data-lists.svelte.ts';
@@ -71,6 +75,35 @@
     onDetail: (id: string) => unknown;
     /** Another subject is another page: the link is rewritten and the page reloads (S4). */
     onAnatomy: (id: string) => void;
+    /** The reader's own scan, opened under Subject. */
+    scan: Pick<
+      UserScanStore,
+      | 'state'
+      | 'atlasesStaged'
+      | 'lobulesStaged'
+      | 'lobulesRefused'
+      | 'showAtlases'
+      | 'showLobules'
+      | 'registrationFailure'
+      | 'registerAgain'
+      | 'licence'
+      | 'kept'
+      | 'keepsOpen'
+      | 'keeping'
+      | 'keep'
+      | 'forget'
+    >;
+    /** Open the dialog that takes a scan and shows it being processed. */
+    onScan: (event: MouseEvent) => void;
+    /** Open the Statistics sheet of the reader's scan, the subject open; rejects with why not. */
+    onStatistics: (event: MouseEvent) => Promise<void>;
+    /** The reader's scan is the subject and its registration went past the test scans' checks. */
+    scanOutsideTested: boolean;
+    scanNeedsReview: boolean;
+    /** How the cortex of the reader's scan was made, or that it was read back from an archive. */
+    scanCortex: ScanStatistics['cortex'] | 'archive' | null;
+    /** The name of the file the reader opened, while their scan is the subject. */
+    scanFile: string | null;
     /**
      * The guided tour runs: a reload would end it, so the Subject list waits for it, and a press on
      * its card leaves the lists open.
@@ -105,6 +138,13 @@
     onSurfaceColor,
     onDetail,
     onAnatomy,
+    scan,
+    onScan,
+    onStatistics,
+    scanOutsideTested,
+    scanNeedsReview,
+    scanCortex,
+    scanFile,
     touring = false,
     onPanel,
   }: Props = $props();
@@ -173,12 +213,24 @@
     detail: display.internalAnatomy,
     subject: copy.subject,
   });
-  // The summary draws what the brain is, the atlas, the colour and the internal anatomy, as its name does.
-  const subjectKind = $derived(
-    typeof anatomy.individual === 'boolean'
+  // A failed scan is said in the summary until the lists that give its reason are open.
+  let seenFailure = $state<unknown>(null);
+  // The summary draws what the brain is, the atlas, the colour and the internal anatomy, as its name
+  // does; the reader's scan by name, and how far it has run while it is processed.
+  const subjectKind = $derived.by(() => {
+    const state = scan.state;
+    // An open scan still being registered is named as any subject; the bar under the summary runs on.
+    if (state.status === 'working' && !state.opened) {
+      return `${copy.scanName} · ${percent(state.share, lang)}`;
+    }
+    if (state.status === 'error' && state.error !== seenFailure) {
+      return `${copy.scanName} · ${copy.scanFailed}`;
+    }
+    if (anatomy.id === SCAN_ANATOMY) return copy.scanName;
+    return typeof anatomy.individual === 'boolean'
       ? copy.subjectKind[anatomy.individual ? 'individual' : 'template']
-      : null,
-  );
+      : null;
+  });
   const summary = $derived(
     dataSummary({
       subject: subjectKind,
@@ -197,6 +249,10 @@
 
   const Lists = $derived(dataLists.component);
   let open = $state(false);
+  // Before the DOM update, so that `fit` measures the summary it draws.
+  $effect.pre(() => {
+    if (open && scan.state.status === 'error') seenFailure = scan.state.error;
+  });
   let panel: HTMLDivElement;
   async function prepareLists() {
     if (Lists) return;
@@ -223,6 +279,15 @@
   let keyed = false;
   let root: HTMLDivElement;
   let toggle: HTMLButtonElement;
+  /** The summary, for a dialog opened from the lists to hand focus to once they have closed. */
+  export function summaryButton(): HTMLElement | null {
+    return toggle ?? null;
+  }
+  /** Closes the lists at once, as a dialog opened from them takes the page. */
+  export function close() {
+    instant = keyed = true;
+    open = false;
+  }
   let summaryNode = $state<HTMLSpanElement>();
 
   const visible = (element: HTMLElement) => element.checkVisibility();
@@ -242,7 +307,9 @@
   }
 
   // The first arrangement that leaves the atlas whole: every part, without the internal anatomy, then
-  // also without the colour, without the subject, then the atlas alone. The atlas is never dropped.
+  // also without the colour, without the subject, then the atlas alone. The atlas is dropped only for
+  // the progress of the reader's scan, which then stands alone where the two do not fit, without its
+  // caption where it is tighter still.
   const ARRANGEMENTS = [
     [],
     ['detail'],
@@ -251,18 +318,29 @@
     ['detail', 'colour', 'subject'],
     ['detail', 'colour', 'subject', 'atlas-caption'],
   ] as const;
+  const PROCESSING = [
+    [],
+    ['detail'],
+    ['detail', 'colour'],
+    ['detail', 'colour', 'atlas'],
+    ['detail', 'colour', 'atlas', 'caption'],
+  ] as const;
   function fit() {
     if (!summaryNode) return;
+    const processing = scan.state.status === 'working' && !scan.state.opened;
     const atlas = summaryNode.querySelector<HTMLElement>('[data-part="atlas"] .data-summary-value');
-    for (const dropped of ARRANGEMENTS) {
+    const whole = () =>
+      (!atlas || !atlas.checkVisibility() || atlas.clientWidth >= atlas.scrollWidth) &&
+      (!processing || summaryNode!.clientWidth >= summaryNode!.scrollWidth);
+    for (const dropped of processing ? PROCESSING : ARRANGEMENTS) {
       if (dropped.length) summaryNode.dataset.short = dropped.join(' ');
       else summaryNode.removeAttribute('data-short');
-      if (!atlas || atlas.clientWidth >= atlas.scrollWidth) return;
+      if (whole()) return;
     }
     // The chooser still names the tab that set the atlas when only the atlas name fits here.
     if (atlasSource) {
       summaryNode.dataset.short += ' atlas-source';
-      if (atlas && atlas.clientWidth >= atlas.scrollWidth) return;
+      if (whole()) return;
     }
     summaryNode.dataset.short += ' truncate';
   }
@@ -447,6 +525,10 @@
         </span>{' '}
       {/each}
     </span>
+    <!-- How far the reader's scan has run, where the summary has no room to say it. -->
+    {#if scan.state.status === 'working'}
+      <span class="data-scan-progress" aria-hidden="true" style:--share={scan.state.share}></span>
+    {/if}
   </button>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div
@@ -493,7 +575,9 @@
         {anatomy}
         {anatomies}
         {borrowed}
-        holdsSubject={switching || touring}
+        holdsSubject={switching ||
+          touring ||
+          (scan.state.status === 'working' && !scan.state.opened)}
         required={(colour, atlas) => requiredAtlas(colourings, colour as SurfaceColor, atlas)}
         palette={(mode) => colourPalette(mode, colourings)}
         {atlasBorders}
@@ -511,6 +595,13 @@
           )}
         {onAnatomy}
         {onAtlasIntent}
+        {scan}
+        {onScan}
+        {onStatistics}
+        {scanOutsideTested}
+        {scanNeedsReview}
+        {scanCortex}
+        {scanFile}
       />
     {:else if open}
       <p class="data-loading" id={`${dataId}-loading`} role="status">{copy.loading}</p>
@@ -536,6 +627,7 @@
 
     /* The summary: caption and value for the subject, the atlas, the colour and the internal anatomy, on one line. */
     .data-bar .data-toggle {
+      position: relative;
       display: inline-flex;
       flex: 0 1 auto;
       align-items: center;
@@ -580,6 +672,23 @@
     .data-bar .data-toggle[aria-expanded='true']::after {
       transform: translateY(1px) rotate(225deg);
     }
+    .data-scan-progress {
+      position: absolute;
+      inset: auto var(--radius-control) 3px;
+      height: 2px;
+      overflow: hidden;
+      border-radius: 1px;
+      background: var(--border-subtle);
+    }
+    .data-scan-progress::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--text-primary);
+      transform: scaleX(var(--share));
+      transform-origin: left;
+      transition: transform 1s linear;
+    }
     .data-summary {
       display: flex;
       flex: 0 1 auto;
@@ -620,6 +729,8 @@
     .data-summary:global([data-short~='detail'] [data-part='detail']),
     .data-summary:global([data-short~='colour'] [data-part='colour']),
     .data-summary:global([data-short~='subject'] [data-part='subject']),
+    .data-summary:global([data-short~='atlas'] [data-part='atlas']),
+    .data-summary:global([data-short~='caption'] .data-summary-caption),
     .data-summary:global([data-short~='atlas-caption'] [data-part='atlas'] .data-summary-caption),
     .data-summary:global([data-short~='atlas-source']) .atlas-source {
       display: none;
@@ -789,6 +900,14 @@
       }
       .data-bar .data-toggle:active {
         transform: none;
+      }
+      .data-scan-progress::before {
+        transition: none;
+      }
+    }
+    @media (forced-colors: active) {
+      .data-scan-progress::before {
+        background: CanvasText;
       }
     }
   }

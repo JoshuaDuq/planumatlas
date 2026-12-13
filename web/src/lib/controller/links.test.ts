@@ -151,6 +151,7 @@ function setup(
       return lang;
     },
     page: page as never,
+    reopen: page.location.reload,
     embedded: extras.embedded ?? false,
   });
   return {
@@ -238,6 +239,45 @@ describe('another subject', () => {
       explorer: 'deficits',
       selectedDeficit: 'aphasia',
       lang: 'fr',
+    });
+  });
+
+  it('opens the reader’s scan on its own atlas and level, keeping the rest', async () => {
+    const { links, calls } = setup({ atlas: 'hcp-mmp', detail: 'learning', view: 'left' });
+    links.switchAnatomy('your-scan');
+    const { state } = decodeState(calls[1]![1] as string);
+    expect(state).toEqual({ anatomy: 'your-scan', view: 'left', lang: 'en' });
+  });
+
+  it('opens a new scan over an earlier one as another brain, on its own atlas', () => {
+    const { links, calls } = setup(
+      {
+        anatomy: 'your-scan',
+        atlas: 'destrieux',
+        view: 'left',
+        selectedRegion: { id: 'destrieux:left:29' },
+      },
+      'your-scan',
+    );
+    links.openScan();
+    expect(calls.map(([kind]) => kind)).toEqual(['cancel', 'replace', 'reload']);
+    const { state } = decodeState(calls[1]![1] as string);
+    expect(state).toEqual({ anatomy: 'your-scan', view: 'left', lang: 'en' });
+  });
+
+  it('opens the scan again on its staged lobules, keeping the atlas and the view', () => {
+    const { links, calls } = setup(
+      { anatomy: 'your-scan', atlas: 'destrieux', detail: 'aseg', view: 'left' },
+      'your-scan',
+    );
+    links.showLobules();
+    expect(calls.map(([kind]) => kind)).toEqual(['cancel', 'replace', 'reload']);
+    const { state } = decodeState(calls[1]![1] as string);
+    expect(state).toMatchObject({
+      anatomy: 'your-scan',
+      atlas: 'destrieux',
+      detail: 'subregions',
+      view: 'left',
     });
   });
 
@@ -1084,6 +1124,7 @@ describe('a link written on a whole route', () => {
       defaultAnatomy: 'cdmd',
       followLanguage: (lang) => lang,
       page: { history: { replaceState() {} }, location: { pathname: '/', search: '' } } as never,
+      reopen() {},
     });
     return { ...scene, links };
   }

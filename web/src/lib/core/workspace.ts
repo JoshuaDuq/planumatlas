@@ -2,7 +2,7 @@
 import { MODES } from '../types/constants.ts';
 import type { Explorer, Language, Notice, Region, SessionState } from '../types/index.ts';
 import { isIndependentTractReference } from './diffusion/presentation.ts';
-import { t } from './i18n/index.ts';
+import { scanCopy, t } from './i18n/index.ts';
 
 export { MODES };
 
@@ -171,6 +171,12 @@ export function noticeActionLabel(lang: Language, action: NonNullable<Notice['ac
       return t(lang, 'app').undoPick;
     case 'focus-region':
       return t(lang, 'clinical').focusRegion;
+    case 'show-atlases':
+      return scanCopy(lang).showAtlases;
+    case 'show-lobules':
+      return scanCopy(lang).showLobules;
+    case 'show-tracts':
+      return scanCopy(lang).showTracts;
     default:
       throw new Error(`Unknown notice action: ${action}`);
   }

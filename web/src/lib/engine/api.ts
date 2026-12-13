@@ -21,6 +21,7 @@ import type {
   MapSummary,
 } from '../core/user-map/display.ts';
 import type { OverlapAreas } from '../core/user-map/overlap.ts';
+import type { MapRegionTable } from '../core/user-map/region-table.ts';
 import type { CabNpPartition } from '../core/catalog/networks.ts';
 import type { FunctionalRegions } from '../core/catalog/functional-regions.ts';
 import type { NeuropsychDomains } from '../core/catalog/neuropsych-domains.ts';
@@ -65,6 +66,7 @@ import type {
   OrbitTurn,
   Paint,
   PlaneFrame,
+  PlaneOutlines,
   PlaneSlice,
   PlaneTracts,
   Presentation,
@@ -400,6 +402,12 @@ export interface EngineSections {
   sample(point: Vec3): VolumeSample;
   /** The region whose drawn 3D solid holds a point; null where none does. */
   regionAt(point: Vec3): Promise<Region | null>;
+  /**
+   * The white and pial surfaces (the envelopes a cut caps, downloaded with the first call unless a cut
+   * has) where they cross a plane. The function throws a `RangeError` for a plane that is not sagittal,
+   * coronal or axial.
+   */
+  loadOutlines(): Promise<(frame: PlaneFrame) => PlaneOutlines>;
 }
 
 // ---------------------------------------------------------------------------
@@ -723,6 +731,12 @@ export interface EngineMapSlot {
    * `AbortError` when a newer map was opened first.
    */
   course(region: string): Promise<MapCourse | null>;
+  /**
+   * Every region the course reads, at once: each parcel of the shown cortical atlas and each structure
+   * of the shown detail level, in the manifest's order, with the map's values over each one's whole
+   * millimetres in every volume. Rejects with an `AbortError` when a newer map was opened first.
+   */
+  regionTable(): Promise<MapRegionTable>;
   /** Draw the loaded map with these settings, or hide it with null. */
   show(display: MapDisplay | null): void;
   /**

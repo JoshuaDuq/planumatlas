@@ -60,7 +60,15 @@ Entries are grouped by the layer they serve; the sentence after an entry states 
 - **MRtrix3.**
   Tournier, J.-D., Smith, R., Raffelt, D., Tabbara, R., Dhollander, T., Pietsch, M., Christiaens, D., Jeurissen, B., Yeh, C.-H., & Connelly, A. (2019). MRtrix3: A fast, flexible and open software framework for medical image processing and visualisation. *NeuroImage*, 202, 116137. [doi:10.1016/j.neuroimage.2019.116137](https://doi.org/10.1016/j.neuroimage.2019.116137). PMID 31473352. Version 3.0.8 (MPL-2.0) fits the CSD peaks TractSeg reads, aligns them to its template and fits CDMD's tensor FA.
 - **CerebNet.**
-  Faber, J., Kügler, D., Bahrami, E., Heinz, L.-S., Timmann, D., Ernst, T. M., … Diedrichsen, J., ESMI MRI Study Group, & Reuter, M. (2022). CerebNet: A fast and reliable deep-learning pipeline for detailed cerebellum sub-segmentation. *NeuroImage*, 264, 119703. [doi:10.1016/j.neuroimage.2022.119703](https://doi.org/10.1016/j.neuroimage.2022.119703). PMID 36349595. CDMD's cerebellar lobules are FastSurfer v2.6.0's CerebNet segmentation (Apache-2.0) of its own T1.
+  Faber, J., Kügler, D., Bahrami, E., Heinz, L.-S., Timmann, D., Ernst, T. M., … Diedrichsen, J., ESMI MRI Study Group, & Reuter, M. (2022). CerebNet: A fast and reliable deep-learning pipeline for detailed cerebellum sub-segmentation. *NeuroImage*, 264, 119703. [doi:10.1016/j.neuroimage.2022.119703](https://doi.org/10.1016/j.neuroimage.2022.119703). PMID 36349595. CDMD's cerebellar lobules are FastSurfer v2.6.0's CerebNet segmentation of its own T1: FastSurfer's code is Apache-2.0, and the CerebNet checkpoints v1.0.0 (Kügler, Faber, Bahrami-Rad & Reuter, [doi:10.5281/zenodo.10390742](https://doi.org/10.5281/zenodo.10390742)) are CC BY 4.0. A reader's FastSurfer subject folder shows the lobules its `mri/cerebellum.CerebNet.nii.gz` labels ([CerebNet lobules from the subject folder](../features/your-scan.md#cerebnet-lobules-from-the-subject-folder)). The same checkpoints, converted to ONNX graphs run on `onnxruntime-web` 1.31.1 (MIT), label the lobules of a reader's own scan in the browser ([CerebNet lobules run in the browser](../features/your-scan.md#cerebnet-lobules-run-in-the-browser)).
+- **Hippocampal subfields.**
+  Iglesias, J. E., Augustinack, J. C., Nguyen, K., Player, C. M., Player, A., Wright, M., … Fischl, B., & Van Leemput, K. (2015). A computational atlas of the hippocampal formation using ex vivo, ultra-high resolution MRI: Application to adaptive segmentation of in vivo MRI. *NeuroImage*, 115, 117–137. [doi:10.1016/j.neuroimage.2015.04.042](https://doi.org/10.1016/j.neuroimage.2015.04.042). PMID 25936807. FreeSurfer 8.2's `segment_subregions hippo-amygdala`, whose files a subject folder may hold; Planum [does not read them](../features/your-scan.md#segment-subregions-files-not-carried).
+- **Amygdala nuclei.**
+  Saygin, Z. M., Kliemann, D., Iglesias, J. E., van der Kouwe, A. J. W., Boyd, E., Reuter, M., … Fischl, B., & Augustinack, J. C. (2017). High-resolution magnetic resonance imaging reveals nuclei of the human amygdala: manual segmentation to automatic atlas. *NeuroImage*, 155, 370–382. [doi:10.1016/j.neuroimage.2017.04.046](https://doi.org/10.1016/j.neuroimage.2017.04.046). PMID 28479476. The amygdala nuclei of the same files.
+- **Thalamic nuclei.**
+  Iglesias, J. E., Insausti, R., Lerma-Usabiaga, G., Bocchetta, M., Van Leemput, K., Greve, D. N., … Caballero-Gaudes, C., & Paz-Alonso, P. M. (2018). A probabilistic atlas of the human thalamic nuclei combining ex vivo MRI and histology. *NeuroImage*, 183, 314–326. [doi:10.1016/j.neuroimage.2018.08.012](https://doi.org/10.1016/j.neuroimage.2018.08.012). PMID 30121337. FreeSurfer 8.2's `segment_subregions thalamus`, whose file Planum [does not read](../features/your-scan.md#segment-subregions-files-not-carried).
+- **Brainstem structures.**
+  Iglesias, J. E., Van Leemput, K., Bhatt, P., Casillas, C., Dutt, S., Schuff, N., Truran-Sacrey, D., Boxer, A., & Fischl, B. (2015). Bayesian segmentation of brainstem structures in MRI. *NeuroImage*, 113, 184–195. [doi:10.1016/j.neuroimage.2015.02.065](https://doi.org/10.1016/j.neuroimage.2015.02.065). PMID 25776214. FreeSurfer 8.2's `segment_subregions brainstem`, whose file Planum [does not read](../features/your-scan.md#segment-subregions-files-not-carried).
 - **Arterial territories.**
   Liu, C.-F., Hsu, J., Xu, X., Kim, G., Sheppard, S. M., Meier, E. L., Miller, M. I., Hillis, A. E., & Faria, A. V. (2023). Digital 3D Brain MRI Arterial Territories Atlas. *Scientific Data*, 10(1), 74. [doi:10.1038/s41597-022-01923-0](https://doi.org/10.1038/s41597-022-01923-0). PMID 36739282. The atlas and its template b0, from the authors' [repository](https://github.com/Chin-Fu-Liu/Acute-stroke_Detection_Segmentation) at commit `159df3a`.
 - **SUIT cerebellar template.**
@@ -85,6 +93,29 @@ Entries are grouped by the layer they serve; the sentence after an entry states 
   De Leener, B., Fonov, V. S., Collins, D. L., Callot, V., Stikov, N., & Cohen-Adad, J. (2018). PAM50: Unbiased multimodal template of the brainstem and spinal cord aligned with the ICBM152 space. *NeuroImage*, 165, 170–179. [doi:10.1016/j.neuroimage.2017.10.041](https://doi.org/10.1016/j.neuroimage.2017.10.041). PMID 29061527.
 - **PAM50 white-matter atlas.**
   Lévy, S., Benhamou, M., Naaman, C., Rainville, P., Callot, V., & Cohen-Adad, J. (2015). White matter atlas of the human spinal cord with estimation of partial volume effect. *NeuroImage*, 119, 262–271. [doi:10.1016/j.neuroimage.2015.06.040](https://doi.org/10.1016/j.neuroimage.2015.06.040). PMID 26099457.
+
+- **Brainchop.**
+  Plis, S. M., Masoud, M., Hu, F., Hanayik, T., Ghosh, S. S., Drake, C., Newman-Norlund, R., & Rorden, C. (2024). Brainchop: Providing an edge ecosystem for deployment of neuroimaging artificial intelligence models. *Aperture Neuro*, 4. [doi:10.52294/001c.123059](https://doi.org/10.52294/001c.123059). PMID 39301517. `@brainchop/core` 1.1.7 (MIT) segments a reader's own scan in the browser with its MindSnap model ([your scan](../features/your-scan.md)); MindSnap had no published paper when it was added.
+
+  Masoud, M., Hu, F., & Plis, S. (2023). Brainchop: In-browser MRI volumetric segmentation and rendering. *Journal of Open Source Software*, 8(83), 5098. [10.21105/joss.05098](https://doi.org/10.21105/joss.05098). The journal is not indexed in PubMed.
+- **dcm2niix.**
+  Li, X., Morgan, P. S., Ashburner, J., Smith, J., & Rorden, C. (2016). The first step for neuroimaging data analysis: DICOM to NIfTI conversion. *Journal of Neuroscience Methods*, 264, 47–56. [doi:10.1016/j.jneumeth.2016.03.001](https://doi.org/10.1016/j.jneumeth.2016.03.001). PMID 26945974. `@niivue/dcm2niix` 1.4.20261029 is dcm2niix compiled to WebAssembly.
+- **TopoFit.**
+  Hoopes, A., Iglesias, J. E., Fischl, B., Greve, D., & Dalca, A. V. (2022). TopoFit: Rapid reconstruction of topologically-correct cortical surfaces. *Proceedings of Machine Learning Research*, 172, 508–520. [proceedings.mlr.press/v172/hoopes22a.html](https://proceedings.mlr.press/v172/hoopes22a.html). PMID 37220495; the proceedings assign no DOI. FreeSurfer 8.2's `deepsurfer` models, run as ONNX graphs on `onnxruntime-web` 1.31.1 (MIT), fit the white and pial surfaces of a reader's own scan.
+- **FastSurfer.**
+  Henschel, L., Conjeti, S., Estrada, S., Diers, K., Fischl, B., & Reuter, M. (2020). FastSurfer - A fast and accurate deep learning based neuroimaging pipeline. *NeuroImage*, 219, 117012. [doi:10.1016/j.neuroimage.2020.117012](https://doi.org/10.1016/j.neuroimage.2020.117012). PMID 32526386. A FastSurfer subject folder opens as [your scan](../features/your-scan.md), and FastSurfer 2.6 on the same T1 is the comparison for a scan's registration.
+- **Amsterdam Open MRI Collection (AOMIC).**
+  Snoek, L., van der Miesen, M. M., Beemsterboer, T., van der Leij, A., Eigenhuis, A., & Scholte, H. S. (2021). The Amsterdam Open MRI Collection, a set of multimodal MRI datasets for individual difference analyses. *Scientific Data*, 8(1), 85. [doi:10.1038/s41597-021-00870-6](https://doi.org/10.1038/s41597-021-00870-6). PMID 33741990. The T1 of AOMIC-PIOP1 `sub-0022` is a test scan of [your scan](../features/your-scan.md).
+- **Multi-subject, multi-modal dataset (OpenNeuro `ds000117`).**
+  Wakeman, D. G., & Henson, R. N. (2015). A multi-subject, multi-modal human neuroimaging dataset. *Scientific Data*, 2, 150001. [doi:10.1038/sdata.2015.1](https://doi.org/10.1038/sdata.2015.1). PMID 25977808. The T1 of `sub-01` is the scan that [chose no part of the registration route](../features/your-scan.md#a-scan-that-chose-no-part-of-the-route).
+- **Cortical thickness measure.**
+  Fischl, B., & Dale, A. M. (2000). Measuring the thickness of the human cerebral cortex from magnetic resonance images. *Proceedings of the National Academy of Sciences*, 97(20), 11050–11055. [doi:10.1073/pnas.200033797](https://doi.org/10.1073/pnas.200033797). PMID 10984517.
+- **Grey–white contrast (`pctsurfcon`).**
+  Salat, D. H., Lee, S. Y., van der Kouwe, A. J., Greve, D. N., Fischl, B., & Rosas, H. D. (2009). Age-associated alterations in cortical gray and white matter signal intensity and gray to white matter contrast. *NeuroImage*, 48(1), 21–28. [doi:10.1016/j.neuroimage.2009.06.074](https://doi.org/10.1016/j.neuroimage.2009.06.074). PMID 19580876.
+- **Topological defects (`mris_fix_topology`).**
+  Ségonne, F., Pacheco, J., & Fischl, B. (2007). Geometrically accurate topology-correction of cortical surfaces using nonseparating loops. *IEEE Transactions on Medical Imaging*, 26(4), 518–529. [doi:10.1109/TMI.2006.887364](https://doi.org/10.1109/TMI.2006.887364). PMID 17427739.
+- **Euler number of the uncorrected surface.**
+  Rosen, A. F. G., Roalf, D. R., Ruparel, K., Blake, J., Seelaus, K., Villa, L. P., Ciric, R., Cook, P. A., Davatzikos, C., Elliott, M. A., Garcia de La Garza, A., Gennatas, E. D., Quarmley, M., Schmitt, J. E., Shinohara, R. T., Tisdall, M. D., Craddock, R. C., Gur, R. E., Gur, R. C., & Satterthwaite, T. D. (2018). Quantitative assessment of structural image quality. *NeuroImage*, 169, 407–418. [doi:10.1016/j.neuroimage.2017.12.059](https://doi.org/10.1016/j.neuroimage.2017.12.059). PMID 29278774.
 
 ### Group data and templates
 
@@ -211,6 +242,15 @@ Each fingerprint is its own EBRAINS dataset of receptor densities measured by Zi
 | NextBrain-derived files | FreeSurfer 8.2 | None named beyond FreeSurfer's |
 | `public/histology/nextbrain-donors/` | NextBrain donor sections (UCL BrainAtlas repositories) | CC0 1.0 |
 | `spinal-cord.glb` | PAM50 (Spinal Cord Toolbox) on CDMD's cord | MIT |
+| `mindsnap.bin` and Brainchop's runtime, in the viewer's bundle | `@brainchop/core` 1.1.7 | MIT; the package names no other terms for the weights |
+| dcm2niix's worker and WebAssembly, in the viewer's bundle | `@niivue/dcm2niix` 1.4.20261029 | BSD-2-Clause; OpenJPEG, CharLS, zlib, cJSON, NanoJPEG and the Emscripten runtime, compiled into it, under their own terms |
+| `web/src/lib/core/user-scan/topofit/align.onnx`, `topofit.onnx`, `template.json` | TopoFit, from FreeSurfer 8.2's `deepsurfer`, converted to ONNX | FreeSurfer Software License |
+| `web/src/lib/core/user-scan/cerebnet/cerebnet-axial.onnx`, `cerebnet-coronal.onnx`, `cerebnet-sagittal.onnx` | CerebNet checkpoints v1.0.0 (Kügler, Faber, Bahrami-Rad & Reuter, Zenodo), converted to ONNX | CC BY 4.0 (attribution) |
+| `web/src/lib/core/user-scan/fsaverage/sphere.bin`, `labels.bin` | `fsaverage`'s registered sphere and its five atlases' labels | FreeSurfer Software License; each atlas's own row above |
+| `web/src/lib/core/user-scan/fsaverage/language.bin` | LanA on `fsaverage` (Lipkin et al. 2022, figshare), as bytes | CC BY 4.0 |
+| `web/src/lib/core/user-scan/fsaverage/body.bin` | The HCP motor task's group maps on `fsaverage`: the winning movement at each vertex, and which movements reach the floor | HCP Open Access Data Use Terms |
+| `public/scan-tools/<tool>.js`, `<tool>.wasm` | FreeSurfer 8.2.0's `mris_smooth`, `mris_inflate`, `mris_curvature`, `mris_place_surface`, `mris_sphere` and `mris_register`, modified and compiled to WebAssembly | FreeSurfer Software License; the linked libraries' licences, in `public/scan-tools/NOTICE.txt` |
+| `public/scan-tools/lh.folding.atlas.acfb40.noaparc.i12.2016-08-02.tif` and its `rh.` counterpart | FreeSurfer 8.2.0's folding atlases, unmodified | FreeSurfer Software License |
 | Viewer and pipeline code | This repository | AGPL-3.0-or-later ([`LICENSE`](https://github.com/JoshuaDuq/planumatlas/blob/main/LICENSE), [`NOTICE`](https://github.com/JoshuaDuq/planumatlas/blob/main/NOTICE)) |
 
 The AGPL covers code only, not data. Anyone who runs a modified version for others, including as a website, must offer them its source. Code committed before 29 October 2026 was published under the MIT License, and copies obtained under it keep those terms.
@@ -227,6 +267,10 @@ These are modified versions of FreeSurfer data: converted, resampled and re-enco
 
 The arousal nuclei (`arousal-nuclei.glb`), SegmentAAN's segmentation of this CC0 subject, are distributed under the same terms; the Harvard atlas behind SegmentAAN's priors is CC0 1.0.
 
+The TopoFit graphs and template that fit the surfaces of a reader's own scan (`align.onnx`, `topofit.onnx`, `template.json`) are FreeSurfer 8.2's models converted to another format, and are distributed under the same terms.
+
+The tools that register a reader's cortex to `fsaverage` (`public/scan-tools/`) are modified versions of FreeSurfer 8.2.0's programs, compiled to WebAssembly. The licence check is kept: each tool reads the reader's own FreeSurfer licence file. They are distributed under the same terms, which each `.js` and `.wasm` carries. `NOTICE.txt` beside them lists the modifications and holds the licences of the libraries linked into them. The folding atlases beside them are FreeSurfer's files, unmodified.
+
 The complete agreement is in [`public/models/licenses/FreeSurfer.html`](https://github.com/JoshuaDuq/planumatlas/blob/main/public/models/licenses/FreeSurfer.html).
 
 ### CC0 1.0 (CDMD)
@@ -241,7 +285,7 @@ The donor sections come from the five UCL BrainAtlas repositories, which state n
 
 ### HCP Open Access Data Use Terms
 
-`cortex-hcp-mmp.glb`, `ribbon-hcp-mmp.labels`, `tissues-hcp-mmp.volume`, `functional-regions.json` and `cab-np.json` derive from HCP-MMP1.0. `functional-connectivity.json` and `network-connectivity.json` derive from HCP S1200 data, whose terms their data descriptor says also apply. `body-map-<atlas>.field` derives from the HCP motor task's group maps, and `data/fsaverage/surf/?h.tfMRI_MOTOR_*-AVG_zstat1.mgz` are those maps carried to `fsaverage`. The terms pass to every recipient, require an acknowledgement in the wording given under [Acknowledgements](#acknowledgements) and forbid identifying or contacting participants. Full terms: [`HCP-Data-Use-Terms.txt`](https://github.com/JoshuaDuq/planumatlas/blob/main/public/models/licenses/HCP-Data-Use-Terms.txt).
+`cortex-hcp-mmp.glb`, `ribbon-hcp-mmp.labels`, `tissues-hcp-mmp.volume`, `functional-regions.json` and `cab-np.json` derive from HCP-MMP1.0. `functional-connectivity.json` and `network-connectivity.json` derive from HCP S1200 data, whose terms their data descriptor says also apply. `body-map-<atlas>.field` derives from the HCP motor task's group maps, `data/fsaverage/surf/?h.tfMRI_MOTOR_*-AVG_zstat1.mgz` are those maps carried to `fsaverage`, and `web/src/lib/core/user-scan/fsaverage/body.bin` is the winning movement there. The terms pass to every recipient, require an acknowledgement in the wording given under [Acknowledgements](#acknowledgements) and forbid identifying or contacting participants. Full terms: [`HCP-Data-Use-Terms.txt`](https://github.com/JoshuaDuq/planumatlas/blob/main/public/models/licenses/HCP-Data-Use-Terms.txt).
 
 ### CAB-NP licence
 
@@ -279,7 +323,7 @@ Non-commercial, and shared alike, as for Julich-Brain. `receptor-fingerprints.js
 
 ### CC BY 4.0 (stimulation responses)
 
-Attribution: `stimulation-responses.json` credits Lyu et al. (2025) and its Zenodo record and states the changes: the authors' per-pair classifications pooled into response rates for each pair of their labels, by side, and contacts assigned to Destrieux areas through HCP's sphere deformations. `functional-connectivity.json` credits Domhof et al. (2021) and its EBRAINS dataset; the change: each Julich-Brain area's correlations given to the parcel of its name. `network-connectivity.json` credits the same; the change: the 200 subjects' matrices averaged in Fisher z, each Schaefer parcel given its 7-network label, and the parcels sorted by network. TractSeg's pretrained weights, behind the 18 TractSeg bundles, are under the same licence and credited in the bibliography. So are the visual areas of Wang et al. (2015), credited with the HCP 7T retinotopy dataset that distributes them; the change: each area carried from `fsaverage` onto this brain from the nearest vertex of the registered spheres, with a name's anchor chosen in each.
+Attribution: `stimulation-responses.json` credits Lyu et al. (2025) and its Zenodo record and states the changes: the authors' per-pair classifications pooled into response rates for each pair of their labels, by side, and contacts assigned to Destrieux areas through HCP's sphere deformations. `functional-connectivity.json` credits Domhof et al. (2021) and its EBRAINS dataset; the change: each Julich-Brain area's correlations given to the parcel of its name. `network-connectivity.json` credits the same; the change: the 200 subjects' matrices averaged in Fisher z, each Schaefer parcel given its 7-network label, and the parcels sorted by network. TractSeg's pretrained weights, behind the 18 TractSeg bundles, are under the same licence and credited in the bibliography. So are the visual areas of Wang et al. (2015), credited with the HCP 7T retinotopy dataset that distributes them; the change: each area carried from `fsaverage` onto this brain from the nearest vertex of the registered spheres, with a name's anchor chosen in each. The CerebNet graphs (`web/src/lib/core/user-scan/cerebnet/`) credit the CerebNet checkpoints v1.0.0 by David Kügler, Jenny Faber, Emad Bahrami-Rad and Martin Reuter (Zenodo, [10.5281/zenodo.10390742](https://doi.org/10.5281/zenodo.10390742)); the change: FastSurfer's networks converted to ONNX by `scripts/prepare_scan_cerebnet.py`, with max pooling and max unpooling rewritten as strided maxima and masks, maxout as elementwise maxima and PReLU as LeakyReLU, and the weights stored as float16. A scan's `provenance.json` names the checkpoints, their licence and the change where the browser labelled its lobules.
 
 ### AGPL-3.0 (visual field map)
 
@@ -288,6 +332,10 @@ neuropythy distributes the Benson template under the [GNU AGPL 3.0](https://www.
 ### CC0 1.0 and BSD-2-Clause (stroke cases)
 
 The Aphasia Recovery Cohort is dedicated to the public domain. The normalised lesion maps and the cohort's mean T1 come from Chris Rorden's demonstration repository under the BSD-2-Clause licence, whose notice ships as [`ARC-normalised-lesions-BSD-2-Clause.txt`](https://github.com/JoshuaDuq/planumatlas/blob/main/public/models/licenses/ARC-normalised-lesions-BSD-2-Clause.txt). The change: each lesion carried onto this brain through a registration of that mean T1, and counted on its regions.
+
+### BSD-2-Clause (dcm2niix)
+
+**Open your scan…** reads a DICOM series with dcm2niix, which Planum runs unmodified as the WebAssembly build of `@niivue/dcm2niix`. Its copyright notice, conditions and disclaimer, and those of the libraries compiled into it, ship as [`dcm2niix-BSD-2-Clause.txt`](https://github.com/JoshuaDuq/planumatlas/blob/main/public/models/licenses/dcm2niix-BSD-2-Clause.txt).
 
 ### BSD-3-Clause (disorder effects)
 

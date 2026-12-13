@@ -11,8 +11,10 @@ import type {
   SectionsState,
   Vec3,
 } from '../api.ts';
+import { Mesh, SphereGeometry } from 'three';
 import type { FakeModel } from './model.ts';
 import { stagedFrame } from '../slices/coordinates.ts';
+import { envelopeOutlines } from '../slices/outlines.ts';
 
 export interface FakeSectionsOptions {
   model: FakeModel;
@@ -436,5 +438,24 @@ export function createFakeSections({
     async regionAt() {
       return null;
     },
+    async loadOutlines() {
+      await model.ensureEnvelopes();
+      return envelopeOutlines(fakeEnvelopes());
+    },
   };
+}
+
+/**
+ * The fake's envelopes, cut by the real outlines: each hemisphere's white and pial surface as spheres
+ * of 40 and 45 mm radius, 35 mm either side of the midline (in world metres, as a GLB holds them).
+ */
+function fakeEnvelopes(): Mesh[] {
+  return (['left', 'right'] as const).flatMap((hemisphere) =>
+    (['white', 'pial'] as const).map((boundary) => {
+      const mesh = new Mesh(new SphereGeometry(boundary === 'white' ? 0.04 : 0.045, 32, 16));
+      mesh.position.x = hemisphere === 'left' ? -0.035 : 0.035;
+      mesh.userData = { hemisphere, boundary };
+      return mesh;
+    }),
+  );
 }

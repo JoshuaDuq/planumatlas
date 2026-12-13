@@ -5,7 +5,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type * as infoArea from '../../lib/core/i18n/areas/info.ts';
-  import { t, templateCopy } from '../../lib/core/i18n/index.ts';
+  import { scanCopy, t, templateCopy } from '../../lib/core/i18n/index.ts';
   import type { MethodsPage } from '../../lib/core/methods.ts';
   import type { Language } from '../../lib/types/index.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
@@ -16,13 +16,20 @@
     lang,
     host,
     template = false,
+    scan = null,
     children,
   }: {
-    place: MethodsPage;
+    /** The reader's scan has a methods page but no tab of its own. */
+    place: Exclude<MethodsPage, 'scan'>;
     lang: Language;
     host: 'list' | 'popover';
     /** The brain is the MNI template: the place says what changes there. */
     template?: boolean;
+    /**
+     * Of the Anatomy tab: the brain is the reader's T1 or subject folder, and it says how that was
+     * made. Of the Tracts tab: the tracts are those of the reader's TractSeg folder.
+     */
+    scan?: 'scan' | 'subject' | 'tracts' | null;
     /** What the place says of itself beyond the three parts, before its methods link (Tracts' notes). */
     children?: Snippet;
   } = $props();
@@ -44,6 +51,7 @@
     copy && {
       ...copy[place],
       ...(template && (templateCopy(lang) as Partial<Record<MethodsPage, object>>)[place]),
+      ...(scan && scanCopy(lang).about[scan]),
     },
   );
 </script>
@@ -60,7 +68,7 @@
         <dd>{entry.caution}</dd>
       </dl>
       {@render children?.()}
-      <p class="about-methods"><MethodsLink page={place} {lang} /></p>
+      <p class="about-methods"><MethodsLink page={scan ? 'scan' : place} {lang} /></p>
     {/if}
   </Disclosure>
 </div>

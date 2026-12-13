@@ -62,6 +62,10 @@ with trilinear weights $w_n$ and stored displacements $\mathbf{d}_n$, in the sam
 
 The template publishes one affine in place of a field (`coordinate_spaces.native_space`): a point $\mathbf{p}$ in MNI152NLin2009cAsym millimetres lands at $0.9\,\mathbf{p} + (-0.45,\ +15.75,\ -16.65)$ mm in the template's surface RAS (`placeNative`). A landing outside aseg's brain widened by 4 mm, the box from (−71, −87, −91) to (70, 89, 66) mm, is refused. A point in SPM12's space goes through a field registered onto the template as onto CDMD ([MNI template](mni-template.md#its-own-coordinate-space)). The sphere and its shares are then measured on the template's own label volumes.
 
+### On a subject folder
+
+A FreeSurfer 8.2 subject folder opened as [Your scan](your-scan.md#mni152nlin2009casym-on-a-subject-folder) publishes MNI152NLin2009cAsym in the same format, built in the browser from the SynthMorph warp `recon-all` left in the folder. Its nodes are kept where they land within 4 mm of the voxels the folder's `aparc+aseg.mgz` labels, so a point is refused beyond the folder's brain rather than the template's. A point is placed as above. The scan's own space, scanner millimetres, comes first, and a folder offers neither SPM12 nor an unstated MNI. **Overlay** reads a map in it through the field inverted ([overlays](overlays.md#field-inversion)).
+
 ### Julich-Brain probabilities
 
 Julich-Brain 3.1 publishes 207 probability maps for each hemisphere, 200 areas and 7 gap maps, on TemplateFlow's MNI152NLin2009cAsym 1 mm grid. A map's value at a voxel expresses in how many of its post-mortem brains the area covered that voxel after registration to the template. The data descriptor says each brain's map was smoothed (Gaussian, 3 mm full width at half maximum) and normalised before the maps were superimposed, so the value is not an exact share of brains. The published table (`julich-probabilities.json`) records 10 brains for each area and 25 for each gap map. A gap map marks cortex Julich-Brain has not yet assigned to an area.
@@ -70,7 +74,7 @@ The script stores every value of at least 1/255, rounded to 1/255. For each voxe
 
 ## Display
 
-**Coordinate**, under **Add** in the stage dock, takes three numbers and a **Template**. The numbers are read in any common print form: "−42, 22, 6", "(−42 22 6)", "[−42;22;6]" or tab-separated, with true minus signs accepted. The templates offered are MNI152NLin2009cAsym, SPM12 (TPM) and **MNI, template not stated**. Talairach is not accepted. On the MNI template only MNI152NLin2009cAsym and **MNI, template not stated** are offered, nothing is downloaded, and the report states that the landing is a location on an average brain.
+**Coordinate**, under **Add** in the stage dock, takes three numbers and a **Template**. The numbers are read in any common print form: "−42, 22, 6", "(−42 22 6)", "[−42;22;6]" or tab-separated, with true minus signs accepted. The templates offered are MNI152NLin2009cAsym, SPM12 (TPM) and **MNI, template not stated**. Talairach is not accepted. On the MNI template only MNI152NLin2009cAsym and **MNI, template not stated** are offered, nothing is downloaded, and the report states that the landing is a location on an average brain. On a subject folder with its SynthMorph warp, **Space** offers the scan's own space, chosen first, and MNI152NLin2009cAsym, and the report says the landing comes from the folder's own registration, which Planum reads and does not run. Julich-Brain's probabilities are not listed on a scan.
 
 A field is downloaded once, on first use, and verified by its compressed and decoded SHA-256 checksums. On placement the cut crosshair moves to the landing. The active cut is moved through it or, with none, a coronal cut opens there, and the camera faces the cut (Fig. 1b). Most landings lie in sulci, the insula, the medial wall or beneath the cortex, which the outside of the brain does not show.
 
@@ -145,7 +149,7 @@ MNI152NLin6Asym's field is not published, because TemplateFlow publishes no lice
 
 A single Schaefer parcel from an MNI-space lookup agreed with this brain's projection at about 60% of template cortex, and a miss lay a median of 2.2 mm (90th percentile 5.9 mm) from the parcel named. These values were measured on CDMD on 2026-10-31 and are recorded in `config/coordinate-spaces.yaml`; no published file or test repeats them.
 
-The landing is a template location carried onto one brain. It is not where this person's peak would be and not what this brain does there. The registrations were measured on CDMD only.
+The landing is a template location carried onto one brain. It is not where this person's peak would be and not what this brain does there. The registrations were measured on CDMD only. A subject folder's is FreeSurfer's own, checked on three folders ([Your scan](your-scan.md#mni152nlin2009casym-from-the-folders-warp)).
 
 On the MNI template the landing is exact up to the scale, but it lies on an average brain. The template's smoothed folds are nobody's, and coordinates in any other template are not placed on it.
 

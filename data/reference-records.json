@@ -4737,6 +4737,24 @@
    "pages": "884-889",
    "corrections": []
   },
+  "pmid:10984517": {
+   "pmid": "10984517",
+   "pmcid": "PMC27146",
+   "doi": "10.1073/pnas.200033797",
+   "doi_source": "pubmed",
+   "title": "Measuring the thickness of the human cerebral cortex from magnetic resonance images",
+   "authors": [
+    "Fischl B",
+    "Dale AM"
+   ],
+   "year": 2000,
+   "pubdate": "2000 Sep 26",
+   "journal": "Proceedings of the National Academy of Sciences",
+   "volume": "97",
+   "issue": "20",
+   "pages": "11050-11055",
+   "corrections": []
+  },
   "pmid:10990523": {
    "pmid": "10990523",
    "pmcid": "PMC1737123",
@@ -8679,6 +8697,25 @@
    "pages": "436-441",
    "corrections": []
   },
+  "pmid:17427739": {
+   "pmid": "17427739",
+   "pmcid": null,
+   "doi": "10.1109/tmi.2006.887364",
+   "doi_source": "pubmed",
+   "title": "Geometrically accurate topology-correction of cortical surfaces using nonseparating loops",
+   "authors": [
+    "Ségonne F",
+    "Pacheco J",
+    "Fischl B"
+   ],
+   "year": 2007,
+   "pubdate": "2007 Apr",
+   "journal": "IEEE Transactions on Medical Imaging",
+   "volume": "26",
+   "issue": "4",
+   "pages": "518-529",
+   "corrections": []
+  },
   "pmid:17431404": {
    "pmid": "17431404",
    "pmcid": null,
@@ -10629,6 +10666,28 @@
    "volume": "132",
    "issue": "8",
    "pages": "2114-2124",
+   "corrections": []
+  },
+  "pmid:19580876": {
+   "pmid": "19580876",
+   "pmcid": "PMC2750073",
+   "doi": "10.1016/j.neuroimage.2009.06.074",
+   "doi_source": "pubmed",
+   "title": "Age-associated alterations in cortical gray and white matter signal intensity and gray to white matter contrast",
+   "authors": [
+    "Salat DH",
+    "Lee SY",
+    "van der Kouwe AJ",
+    "Greve DN",
+    "Fischl B",
+    "Rosas HD"
+   ],
+   "year": 2009,
+   "pubdate": "2009 Oct 15",
+   "journal": "NeuroImage",
+   "volume": "48",
+   "issue": "1",
+   "pages": "21-28",
    "corrections": []
   },
   "pmid:19586770": {
@@ -16626,6 +16685,32 @@
    "pages": "3-25",
    "corrections": []
   },
+  "pmid:25776214": {
+   "pmid": "25776214",
+   "pmcid": "PMC4434226",
+   "doi": "10.1016/j.neuroimage.2015.02.065",
+   "doi_source": "pubmed",
+   "title": "Bayesian segmentation of brainstem structures in MRI",
+   "authors": [
+    "Iglesias JE",
+    "Van Leemput K",
+    "Bhatt P",
+    "Casillas C",
+    "Dutt S",
+    "Schuff N",
+    "Truran-Sacrey D",
+    "Boxer A",
+    "Fischl B",
+    "Alzheimer's Disease Neuroimaging Initiative"
+   ],
+   "year": 2015,
+   "pubdate": "2015 Jun",
+   "journal": "NeuroImage",
+   "volume": "113",
+   "issue": null,
+   "pages": "184-195",
+   "corrections": []
+  },
   "pmid:25828567": {
    "pmid": "25828567",
    "pmcid": "PMC4830295",
@@ -16707,6 +16792,35 @@
    "pages": "1121-1131",
    "corrections": []
   },
+  "pmid:25936807": {
+   "pmid": "25936807",
+   "pmcid": "PMC4461537",
+   "doi": "10.1016/j.neuroimage.2015.04.042",
+   "doi_source": "pubmed",
+   "title": "A computational atlas of the hippocampal formation using ex vivo, ultra-high resolution MRI: Application to adaptive segmentation of in vivo MRI",
+   "authors": [
+    "Iglesias JE",
+    "Augustinack JC",
+    "Nguyen K",
+    "Player CM",
+    "Player A",
+    "Wright M",
+    "Roy N",
+    "Frosch MP",
+    "McKee AC",
+    "Wald LL",
+    "Fischl B",
+    "Van Leemput K",
+    "Alzheimer's Disease Neuroimaging Initiative"
+   ],
+   "year": 2015,
+   "pubdate": "2015 Jul 15",
+   "journal": "NeuroImage",
+   "volume": "115",
+   "issue": null,
+   "pages": "117-137",
+   "corrections": []
+  },
   "pmid:25939335": {
    "pmid": "25939335",
    "pmcid": "PMC4853441",
@@ -16750,6 +16864,24 @@
    "volume": "27",
    "issue": "3",
    "pages": "193-198",
+   "corrections": []
+  },
+  "pmid:25977808": {
+   "pmid": "25977808",
+   "pmcid": "PMC4412149",
+   "doi": "10.1038/sdata.2015.1",
+   "doi_source": "pubmed",
+   "title": "A multi-subject, multi-modal human neuroimaging dataset",
+   "authors": [
+    "Wakeman DG",
+    "Henson RN"
+   ],
+   "year": 2015,
+   "pubdate": "2015",
+   "journal": "Scientific Data",
+   "volume": "2",
+   "issue": "1",
+   "pages": "150001",
    "corrections": []
   },
   "pmid:25983697": {
@@ -17700,6 +17832,27 @@
    "volume": "85",
    "issue": null,
    "pages": "44-61",
+   "corrections": []
+  },
+  "pmid:26945974": {
+   "pmid": "26945974",
+   "pmcid": null,
+   "doi": "10.1016/j.jneumeth.2016.03.001",
+   "doi_source": "pubmed",
+   "title": "The first step for neuroimaging data analysis: DICOM to NIfTI conversion",
+   "authors": [
+    "Li X",
+    "Morgan PS",
+    "Ashburner J",
+    "Smith J",
+    "Rorden C"
+   ],
+   "year": 2016,
+   "pubdate": "2016 May 01",
+   "journal": "Journal of Neuroscience Methods",
+   "volume": "264",
+   "issue": null,
+   "pages": "47-56",
    "corrections": []
   },
   "pmid:26948071": {
@@ -18907,6 +19060,35 @@
    "pages": "507-518",
    "corrections": []
   },
+  "pmid:28479476": {
+   "pmid": "28479476",
+   "pmcid": "PMC5557007",
+   "doi": "10.1016/j.neuroimage.2017.04.046",
+   "doi_source": "pubmed",
+   "title": "High-resolution magnetic resonance imaging reveals nuclei of the human amygdala: manual segmentation to automatic atlas",
+   "authors": [
+    "Saygin ZM",
+    "Kliemann D",
+    "Iglesias JE",
+    "van der Kouwe AJW",
+    "Boyd E",
+    "Reuter M",
+    "Stevens A",
+    "Van Leemput K",
+    "McKee A",
+    "Frosch MP",
+    "Fischl B",
+    "Augustinack JC",
+    "Alzheimer's Disease Neuroimaging Initiative"
+   ],
+   "year": 2017,
+   "pubdate": "2017 Jul 15",
+   "journal": "NeuroImage",
+   "volume": "155",
+   "issue": null,
+   "pages": "370-382",
+   "corrections": []
+  },
   "pmid:28499557": {
    "pmid": "28499557",
    "pmcid": null,
@@ -19963,6 +20145,42 @@
    "pages": "752-769",
    "corrections": []
   },
+  "pmid:29278774": {
+   "pmid": "29278774",
+   "pmcid": "PMC5856621",
+   "doi": "10.1016/j.neuroimage.2017.12.059",
+   "doi_source": "pubmed",
+   "title": "Quantitative assessment of structural image quality",
+   "authors": [
+    "Rosen AFG",
+    "Roalf DR",
+    "Ruparel K",
+    "Blake J",
+    "Seelaus K",
+    "Villa LP",
+    "Ciric R",
+    "Cook PA",
+    "Davatzikos C",
+    "Elliott MA",
+    "Garcia de La Garza A",
+    "Gennatas ED",
+    "Quarmley M",
+    "Schmitt JE",
+    "Shinohara RT",
+    "Tisdall MD",
+    "Craddock RC",
+    "Gur RE",
+    "Gur RC",
+    "Satterthwaite TD"
+   ],
+   "year": 2018,
+   "pubdate": "2018 Apr 01",
+   "journal": "NeuroImage",
+   "volume": "169",
+   "issue": null,
+   "pages": "407-418",
+   "corrections": []
+  },
   "pmid:29351584": {
    "pmid": "29351584",
    "pmcid": "PMC6093325",
@@ -20629,6 +20847,33 @@
    "volume": "223",
    "issue": "9",
    "pages": "3959-3973",
+   "corrections": []
+  },
+  "pmid:30121337": {
+   "pmid": "30121337",
+   "pmcid": "PMC6215335",
+   "doi": "10.1016/j.neuroimage.2018.08.012",
+   "doi_source": "pubmed",
+   "title": "A probabilistic atlas of the human thalamic nuclei combining ex vivo MRI and histology",
+   "authors": [
+    "Iglesias JE",
+    "Insausti R",
+    "Lerma-Usabiaga G",
+    "Bocchetta M",
+    "Van Leemput K",
+    "Greve DN",
+    "van der Kouwe A",
+    "Alzheimer's Disease Neuroimaging Initiative",
+    "Fischl B",
+    "Caballero-Gaudes C",
+    "Paz-Alonso PM"
+   ],
+   "year": 2018,
+   "pubdate": "2018 Dec",
+   "journal": "NeuroImage",
+   "volume": "183",
+   "issue": null,
+   "pages": "314-326",
    "corrections": []
   },
   "pmid:30140592": {
@@ -22741,6 +22986,28 @@
    "pages": "768-779",
    "corrections": []
   },
+  "pmid:32526386": {
+   "pmid": "32526386",
+   "pmcid": "PMC7898243",
+   "doi": "10.1016/j.neuroimage.2020.117012",
+   "doi_source": "pubmed",
+   "title": "FastSurfer - A fast and accurate deep learning based neuroimaging pipeline",
+   "authors": [
+    "Henschel L",
+    "Conjeti S",
+    "Estrada S",
+    "Diers K",
+    "Fischl B",
+    "Reuter M"
+   ],
+   "year": 2020,
+   "pubdate": "2020 Oct 01",
+   "journal": "NeuroImage",
+   "volume": "219",
+   "issue": null,
+   "pages": "117012",
+   "corrections": []
+  },
   "pmid:32576080": {
    "pmid": "32576080",
    "pmcid": null,
@@ -23924,6 +24191,28 @@
    "volume": "30",
    "issue": null,
    "pages": "102612",
+   "corrections": []
+  },
+  "pmid:33741990": {
+   "pmid": "33741990",
+   "pmcid": "PMC7979787",
+   "doi": "10.1038/s41597-021-00870-6",
+   "doi_source": "pubmed",
+   "title": "The Amsterdam Open MRI Collection, a set of multimodal MRI datasets for individual difference analyses",
+   "authors": [
+    "Snoek L",
+    "van der Miesen MM",
+    "Beemsterboer T",
+    "van der Leij A",
+    "Eigenhuis A",
+    "Steven Scholte H"
+   ],
+   "year": 2021,
+   "pubdate": "2021 Mar 19",
+   "journal": "Scientific Data",
+   "volume": "8",
+   "issue": "1",
+   "pages": "85",
    "corrections": []
   },
   "pmid:33745486": {
@@ -30144,6 +30433,30 @@
    "volume": "64",
    "issue": "8",
    "pages": "1253-1257",
+   "corrections": []
+  },
+  "pmid:39301517": {
+   "pmid": "39301517",
+   "pmcid": "PMC11411854",
+   "doi": "10.52294/001c.123059",
+   "doi_source": "pubmed",
+   "title": "Brainchop: Providing an Edge Ecosystem for Deployment of Neuroimaging Artificial Intelligence Models",
+   "authors": [
+    "Plis SM",
+    "Masoud M",
+    "Hu F",
+    "Hanayik T",
+    "Ghosh SS",
+    "Drake C",
+    "Newman-Norlund R",
+    "Rorden C"
+   ],
+   "year": 2024,
+   "pubdate": "2024",
+   "journal": "Aperture Neuro",
+   "volume": "4",
+   "issue": null,
+   "pages": null,
    "corrections": []
   },
   "pmid:39333089": {

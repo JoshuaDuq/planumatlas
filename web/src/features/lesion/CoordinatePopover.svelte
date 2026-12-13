@@ -13,6 +13,7 @@
   import type { Language } from '../../lib/types/index.ts';
   import Select from '../../lib/ui/Select.svelte';
   import MethodsLink from '../info/MethodsLink.svelte';
+  import { coordinateWording, spaceOptions } from '../../lib/core/coordinates/space-wording.ts';
 
   let {
     lesion,
@@ -36,20 +37,13 @@
   const noteId = `coordinate-note-${uid}`;
   const errorId = `coordinate-error-${uid}`;
 
-  const copy = $derived(t(lang, 'coordinate'));
-  const options = $derived([
-    ...placement.metadata.spaces.map(({ id, label, description }) => ({
-      value: id,
-      label,
-      title: description,
-    })),
-    { value: UNSTATED, label: copy.unstated },
-  ]);
+  const options = $derived(spaceOptions(placement.metadata, lang));
   const placed = $derived(lesion.kind === 'coordinate' ? lesion.sphere : null);
 
   // A coordinate a link placed opens in the field as it was entered.
   let text = $state(untrack(() => lesion.coordinate?.entered.join(', ') ?? ''));
   let space = $state(untrack(() => lesion.coordinate?.space ?? UNSTATED));
+  const copy = $derived(coordinateWording(lang, placement.metadata, space));
   let error = $state<'unreadable' | 'outside' | 'failed' | null>(null);
   let busy = $state(false);
 
@@ -107,17 +101,19 @@
   {#if error === 'unreadable'}
     <p id={errorId} class="error" role="alert">{copy.unreadable}</p>
   {/if}
-  <div class="stage-field">
-    <label class="stage-field-label" for={spaceId}>{copy.space}</label>
-    <Select
-      id={spaceId}
-      {options}
-      bind:value={space}
-      onchange={() => {
-        if (error !== 'unreadable') error = null;
-      }}
-    />
-  </div>
+  {#if options.length > 1}
+    <div class="stage-field">
+      <label class="stage-field-label" for={spaceId}>{copy.space}</label>
+      <Select
+        id={spaceId}
+        {options}
+        bind:value={space}
+        onchange={() => {
+          if (error !== 'unreadable') error = null;
+        }}
+      />
+    </div>
+  {/if}
   <p id={noteId} class="hint">{copy.note}</p>
   {#if error && error !== 'unreadable'}
     <p id={errorId} class="error" role="alert">{copy[error]}</p>

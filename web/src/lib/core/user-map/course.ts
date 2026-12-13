@@ -13,17 +13,17 @@ export interface MapCourse {
 }
 
 /**
- * A region's mean in each volume over its points (surface RAS mm, xyz interleaved) that have a value
- * there, each read as a cut face reads the map at a centre of its 1 mm grid.
+ * Each of a region's points (surface RAS mm, xyz interleaved) read in a volume of a map, as a cut face
+ * reads the map at a centre of its 1 mm grid: NaN where it has no value. The points' template
+ * millimetres are found once for every volume; each call writes over the values of the last.
  */
-export function regionCourse(
+export function pointValues(
   image: NiftiImage,
   inverse: InverseField,
   points: Float32Array,
-): MapCourse {
+): (volume: number) => Float64Array {
   if (points.length % 3) throw new Error('Region points are xyz triples.');
   const count = points.length / 3;
-  // Each point's template millimetres, found once for every volume.
   const template = new Float64Array(points.length);
   const placed: number[] = [];
   const at = new Float64Array(3);
@@ -32,16 +32,32 @@ export function regionCourse(
     template.set(at, 3 * p);
     placed.push(p);
   }
-  const means = new Float32Array(image.volumes.length);
-  const counts = new Uint32Array(image.volumes.length);
+  const values = new Float64Array(count);
   const out = new Float64Array(2);
-  for (let v = 0; v < image.volumes.length; v++) {
-    const sample = createSampler(volumeOf(image, v));
-    let sum = 0;
-    let valued = 0;
+  return (volume) => {
+    const sample = createSampler(volumeOf(image, volume));
+    values.fill(Number.NaN);
     for (const p of placed) {
       sample(template[3 * p]!, template[3 * p + 1]!, template[3 * p + 2]!, out);
-      const value = valueOf(out[0]!, out[1]!);
+      values[p] = valueOf(out[0]!, out[1]!);
+    }
+    return values;
+  };
+}
+
+/** A region's mean in each volume over its points (surface RAS mm, xyz interleaved) that have a value there. */
+export function regionCourse(
+  image: NiftiImage,
+  inverse: InverseField,
+  points: Float32Array,
+): MapCourse {
+  const read = pointValues(image, inverse, points);
+  const means = new Float32Array(image.volumes.length);
+  const counts = new Uint32Array(image.volumes.length);
+  for (let v = 0; v < image.volumes.length; v++) {
+    let sum = 0;
+    let valued = 0;
+    for (const value of read(v)) {
       if (Number.isNaN(value)) continue;
       sum += value;
       valued++;
@@ -49,5 +65,5 @@ export function regionCourse(
     means[v] = valued ? sum / valued : Number.NaN;
     counts[v] = valued;
   }
-  return { means, counts, points: count };
+  return { means, counts, points: points.length / 3 };
 }

@@ -4,14 +4,10 @@ import { readRepoJson } from '../../../../test/repo.ts';
 import type { Manifest } from '../../types/index.ts';
 import type { NeuropsychDomains } from '../catalog/neuropsych-domains.ts';
 import { loadTemplateCopy } from '../i18n/index.ts';
+import { SCAN_ANATOMY } from '../assets/local-anatomy.ts';
 import { methodsHref, oneBrainHref } from '../methods.ts';
-import {
-  checkedParcels,
-  provenanceRows,
-  referenceRows,
-  shortUrl,
-  type ProvenanceRow,
-} from './provenance.ts';
+import { checkedParcels } from './checked-parcels.ts';
+import { provenanceRows, referenceRows, shortUrl, type ProvenanceRow } from './provenance.ts';
 
 const manifest = readRepoJson<Manifest>('public/models/cdmd/manifest.json');
 const domains = readRepoJson<NeuropsychDomains>('public/models/cdmd/neuropsych-domains.json');
@@ -77,6 +73,89 @@ test('absent fields leave no empty rows and invent nothing', () => {
     ['Sujet'],
   );
   assert.equal(rows[0].items[0].note, null, 'no kind is claimed without the individual flag');
+});
+
+test('the reader’s scan names the cortical atlases its own manifest carries', async () => {
+  await loadTemplateCopy(SCAN_ANATOMY);
+  const note = (ids: string[], lang: 'en' | 'fr') =>
+    provenanceRows(
+      {
+        anatomy: { id: SCAN_ANATOMY, display_name: 'Your scan' },
+        atlases: ids.map((id) => ({ id })),
+      } as never,
+      { lang },
+    )[0]!.items[0]!.note;
+  assert.match(note(['desikan'], 'en')!, /It carries Desikan-Killiany, with FreeSurfer/);
+  assert.match(
+    note(['destrieux', 'hcp-mmp', 'desikan'], 'en')!,
+    /It carries Destrieux, HCP-MMP, and Desikan-Killiany, with/,
+  );
+  assert.match(note(['hcp-mmp', 'julich'], 'fr')!, /Elle porte HCP-MMP et Julich-Brain, avec/);
+  // A FreeSurfer subject's folder is not said to be segmented here.
+  const subject = (lang: 'en' | 'fr') =>
+    provenanceRows(
+      {
+        anatomy: { id: SCAN_ANATOMY, display_name: 'Your scan' },
+        atlases: [{ id: 'desikan' }],
+        scan_statistics: { file: 'statistics.json', cortex: 'subject' },
+      } as never,
+      { lang },
+    )[0]!.items[0]!.note!;
+  assert.match(subject('en'), /^Your FreeSurfer subject, read in this browser/);
+  assert.match(subject('en'), /It carries Desikan-Killiany, with/);
+  assert.doesNotMatch(subject('en'), /MindSnap|segmented/);
+  assert.doesNotMatch(subject('fr'), /MindSnap|segmentée/);
+  // A scan's reconstruction is a sentence, not a build stamp, so it is not set as code.
+  const reconstruction = items(
+    provenanceRows(
+      {
+        anatomy: { id: SCAN_ANATOMY, display_name: 'Your scan', reconstruction: 'Segmented here' },
+        atlases: [{ id: 'desikan' }],
+      } as never,
+      { lang: 'en' },
+    ),
+  ).find((item) => item.text === 'Segmented here');
+  assert.equal(reconstruction?.mono, false);
+});
+
+test('a FreeSurfer folder’s MNI space is its own SynthMorph registration, read and not run; a refused warp says why', async () => {
+  await loadTemplateCopy(SCAN_ANATOMY);
+  const scanned = (coordinate_spaces: unknown) =>
+    items(
+      provenanceRows(
+        {
+          anatomy: { id: SCAN_ANATOMY, display_name: 'Your scan' },
+          atlases: [{ id: 'desikan' }],
+          coordinate_spaces,
+        } as never,
+        { lang: 'en' },
+      ),
+    );
+  const own = { id: 'scanner', label: 'This scan’s space', native: { scanner: true } };
+  const registered = scanned({
+    label: 'Coordinates on this scan',
+    spaces: [
+      own,
+      {
+        id: 'mni152nlin2009casym',
+        label: 'MNI152NLin2009cAsym',
+        registration: { hemisphere_agreement: 0.9995 },
+      },
+    ],
+  }).find((item) => item.text === 'Coordinates on this scan · MNI152NLin2009cAsym');
+  assert.equal(
+    registered?.note,
+    'From the folder’s own SynthMorph registration (FreeSurfer 8.2’s), which Planum reads and does not run. Its nodes land on the matching hemisphere at 99.95%.',
+  );
+  const refused = scanned({
+    label: 'Coordinates on this scan',
+    spaces: [own],
+    warp_refused: { reason: 'hemispheres', agreement: 0.9712, mark: 0.98 },
+  }).find((item) => item.text === 'Coordinates on this scan');
+  assert.equal(
+    refused?.note,
+    'The folder’s SynthMorph warp to MNI152NLin2009cAsym is not read: its nodes land on the matching hemisphere at 97.12%, under 98%.',
+  );
 });
 
 test('labels are translated; the data is not', () => {
@@ -422,7 +501,7 @@ test('PROV-25 registered maps lead with the landing benchmark and its rule, then
 });
 
 test('PROV-26 the MNI template says what it is, and its own space is no registered map', async () => {
-  await loadTemplateCopy();
+  await loadTemplateCopy('mni152');
   const template = readRepoJson<Manifest>('public/models/mni152/manifest.json');
   const rows = provenanceRows(template, { lang: 'en' });
   const subject = rows.find(({ label }) => label === 'Subject')!;

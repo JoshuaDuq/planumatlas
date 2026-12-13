@@ -11,6 +11,76 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - **Theme** in the ⋯ menu has two more choices. **Grey** puts the panels on light grey, with less glare
   beside the black stage than white. **Black** gives the panels the stage's black, for a dark room.
   The brain and the controls on it look the same in every theme.
+- **Open another scan…** adds a TractSeg output folder to the open scan. Planum reads the folder's
+  `TOM_trackings` and `bundle_segmentations`, places the bundles on the scan by one rigid fit of the
+  bundle masks to the scan's white-matter labels, and draws them in the **Tracts** tab, the linked
+  MRI and the ZIP archive. The tab lists only the bundles the folder holds. The folder is not
+  uploaded, no tractography runs in the browser, and Planum cannot tell a folder that belongs to
+  another scan.
+- **Subject** › **Open your scan…** opens a reader's T1-weighted scan as the subject: a NIfTI volume,
+  a FreeSurfer `.mgz` or `.mgh`, or a DICOM series, which dcm2niix, compiled to WebAssembly, converts
+  in the browser. Only a single series identified as T1-weighted opens automatically. The dialog
+  asks the reader to confirm or select a series in all other cases. Brainchop's MindSnap labels
+  68 Desikan-Killiany regions and 32 subcortical structures. Where the browser has WebGPU and a
+  FreeSurfer licence is loaded, TopoFit fits the white and pial surfaces, and FreeSurfer 8.2's
+  registration tools, compiled to WebAssembly, carry Destrieux, HCP-MMP, Julich-Brain and Schaefer onto
+  them from `fsaverage`. Where the browser has WebGPU, CerebNet labels the cerebellar lobules under
+  **Internal anatomy** › **CerebNet lobules**. A dialog shows the scan's planes, its labels and its
+  surfaces as each step ends, with each step's time, and the scan opens before its registration ends.
+  A registration that fails leaves the scan on Desikan-Killiany and says which tool, hemisphere or file
+  stopped it, and **Try again** under **Atlas** runs it again. The file is not uploaded, and links do
+  not carry it. The scan is gone when the page reloads unless **Subject** › **Keep in this browser**
+  saves its built anatomy there. A kept scan that this Planum cannot open, or whose files the browser
+  cleared, is removed with a notice that names it. A research method, not for diagnosis.
+- **Open your scan…** also opens a finished FreeSurfer subject folder (`recon-all` or FastSurfer) in
+  seconds, without WebGPU or a licence, with its own surfaces, labels and thickness: Desikan-Killiany
+  and Destrieux from its annotations, HCP-MMP, Julich-Brain and Schaefer through its `sphere.reg`. A
+  FastSurfer folder's CerebNet lobules are drawn too. The subjects of a `SUBJECTS_DIR` are measured
+  one at a time into one table, and **Download CSV** saves it. Duplicate paths within a subject
+  stop the import to prevent mixing files from different reconstructions. A partial CSV includes
+  failed and cancelled subjects. The summary shows how many subjects were measured. Open raw
+  volumes separately from subject folders.
+- **Your scan** checks segmentation codes, intensity values, vertex contrast, the Talairach
+  transform and archive metadata before computing measurements. The Subject menu flags quality
+  warnings in **Statistics…**. Exported NIfTI segmentations use the label intent code.
+- **Statistics…** identifies the reconstruction software, flags mapped DKT annotations and explains
+  when missing cortex labels change the hemisphere means. The CSV records that method in
+  `source_name`. A subject with a mapped annotation on only one side stops with an error.
+- New **Your scan** archives include SHA-256 checksums for the MRI, labels and surfaces. Planum
+  names a missing or changed input when reopening the archive. The ZIP download now shows
+  progress and reports failures.
+- **Subject** › **Statistics…** lists each structure's volume, FreeSurfer's global volumes under their
+  `aseg.stats` names, each hemisphere's white and pial areas and mean thickness, and each region's
+  areas and mean thickness. A T1's figures are estimates: the sheet gives the global volumes within 5%
+  of FreeSurfer's on three test heads, and no CSV. A subject folder's are measured from its own files,
+  with its intracranial volume from `talairach.xfm` and each region's `GrayVol` and other `aparc.stats`
+  columns as FreeSurfer 8.2 computes them, and **Download CSV** saves them. **Quality measures** lists
+  FreeSurfer's grey–white contrast (`pctsurfcon`) and, of a subject folder, `mri_cnr`'s
+  contrast-to-noise ratios, `wm-anat-snr`'s white-matter SNR and the Euler number and defects of each
+  `?h.orig.nofix`. The sheet flags weak white-to-cortex contrast and possible incomplete coverage.
+  Check the sequence and coverage even when no warning appears.
+- **Statistics…** › **Download labels and surfaces (ZIP)** saves the scan as a FreeSurfer subject
+  folder: `orig.mgz`, the labels, the surfaces, `sphere.reg` once registered, the thickness, the sulcal
+  depth, each atlas as an annotation, `cortex.label`, the lobules and a `provenance.json`, with the CSV
+  of a subject folder. **Open your scan…** opens the archive again, as the `.zip` or its folder, in
+  seconds and without WebGPU or a licence.
+- The regions of a scan or a subject folder carry the group data of a published anatomy: CAB-NP
+  networks, functional divisions, the term search, receptor fingerprints, stimulation responses,
+  functional connectivity, the network matrix and cortical layers. A registered scan and a subject
+  folder also carry **Colour** › **Yeo 17 networks** and **Sulcal depth**, and **Circuits** › **Maps** ›
+  **Language network** and **Body map**. **Colour** › **Morphometry** › **Cortical thickness** colours
+  a fitted cortex, and its sulci are shaded by the openness of its own pial surface. On a scan with
+  surfaces, **Add** › **Overlay** and **Coordinate** read a map or a coordinate in the scan's own
+  space, with no registration. On a FreeSurfer 8.2 subject folder they also take MNI152NLin2009cAsym,
+  through the SynthMorph registration `recon-all` left in the folder.
+- **Add** › **Overlay** has **Download region table**: a CSV of the map's mean, SD and median in every
+  region of the shown atlas and every structure, or a series' mean in each volume with its repetition
+  time. Each row gives its points and the share of them the map covers; a region outside the map has
+  empty cells, not zeros.
+- **Linked MRI** has a **Surface outlines** switch. It draws where the white and pial surfaces cross
+  each plane, cut from their triangles, the white surface light and the pial dark, and **Save PNG**
+  keeps them. It is on as a scan with fitted surfaces or a subject folder opens, and off on CDMD and
+  the MNI template.
 - A NextBrain region's **Research data** has a new section, **Donor tissue**: a Luxol fast blue section
   through that structure from one of NextBrain's five donor hemispheres, with the donor's own label
   outlined. The caption says first that the tissue is another person's brain. The plate zooms to 4× and

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { ASSET_BASE } from '../../../build/site.ts';
+  import { fetchAsset } from '../../lib/core/assets/asset-cache.ts';
   import { paintedLayerSources } from '../../lib/core/catalog/cortical-layers.ts';
   import { DISORDER_ATLAS } from '../../lib/core/catalog/disorder-effects.ts';
   import { tractCatalog, type TractCatalog } from '../../lib/core/diffusion/catalogs.ts';
@@ -8,14 +9,11 @@
   import { embedCode, embedTitle } from '../../lib/core/embed.ts';
   import { failureNotice } from '../../lib/core/i18n/errors.ts';
   import { t } from '../../lib/core/i18n/index.ts';
-  import {
-    fetchReferenceLibrary,
-    viewCitations,
-    type OnScreen,
-  } from '../../lib/core/panels/citations.ts';
+  import type { OnScreen } from '../../lib/core/panels/citations.ts';
   import { subjectName } from '../../lib/core/panels/header.ts';
   import type { PaletteSources } from '../../lib/core/panels/palettes.ts';
   import type { ProvenanceLink } from '../../lib/core/panels/provenance.ts';
+  import type { ScanStatistics } from '../../lib/core/user-scan/statistics.ts';
   import type { View } from '../../lib/state/view.svelte.ts';
   import { visualFieldMapOpen } from '../../lib/state/visual-field-map.svelte.ts';
   import { bodyMapOpen } from '../../lib/state/body-map.svelte.ts';
@@ -75,7 +73,7 @@
     const current = world.view.current;
     const { mode } = world.engine.sections.state;
     const title = embedTitle(current.lang, {
-      subject: subjectName(world.engine.model.manifest.anatomy),
+      subject: subjectName(world.engine.model.manifest.anatomy, current.lang),
       atlas: current.atlas,
       view: world.engine.camera.viewHeld ? (current.view as ViewName) : null,
       section: mode === 'off' ? null : mode,
@@ -135,6 +133,7 @@
   // The dialog and the sources it lists are a chunk of their own (BUILD-15), fetched when first asked for.
   let Provenance =
     $state<typeof import('../../features/provenance/ProvenanceDialog.svelte').default>();
+  let citing = $state<typeof import('../../lib/core/panels/citations.ts')>();
 
   /** The colophon's Provenance button, and the phone menu's item. */
   export function openProvenance(event: MouseEvent) {
@@ -146,8 +145,12 @@
     provenanceInstant = instant;
     provenanceOpen = true;
     if (Provenance) return;
-    import('../../features/provenance/ProvenanceDialog.svelte').then(
-      (module) => {
+    Promise.all([
+      import('../../features/provenance/ProvenanceDialog.svelte'),
+      import('../../lib/core/panels/citations.ts'),
+    ]).then(
+      ([module, citations]) => {
+        citing = citations;
         Provenance = module.default;
         app.session.resolveNotice('provenance');
       },
@@ -162,6 +165,51 @@
         );
       },
     );
+  }
+
+  let statisticsOpen = $state(false);
+  let statisticsInstant = $state(false);
+  // The sheet is a chunk of its own; the record is read again each time, a new scan bringing its own.
+  let Statistics =
+    $state<typeof import('../../features/statistics/StatisticsDialog.svelte').default>();
+  let statistics = $state.raw<ScanStatistics | null>(null);
+
+  /**
+   * The Subject list's Statistics button, while the reader's scan is the subject. Rejects with why
+   * the sheet could not open: a folder's failed measures among the reasons, which the list says.
+   */
+  function openStatistics(event: MouseEvent) {
+    const { anatomy, scan_statistics } = world!.engine.model.manifest;
+    statisticsInstant = isKeyboardActivation(event);
+    return Promise.all([
+      Statistics ??
+        import('../../features/statistics/StatisticsDialog.svelte').then((m) => m.default),
+      fetchAsset(`${ASSET_BASE}models/${anatomy.id}/${scan_statistics!.file}`),
+    ]).then(([dialog, bytes]) => {
+      Statistics = dialog;
+      statistics = JSON.parse(new TextDecoder().decode(bytes)) as ScanStatistics;
+      // The lists close as focus leaves them; a browser that does not focus a clicked button never says so.
+      dataBar?.close();
+      statisticsOpen = true;
+    });
+  }
+
+  let scanOpen = $state(false);
+  let scanInstant = $state(false);
+  // The dialog that takes the reader's scan is a chunk of its own, fetched when it is first opened.
+  let ScanDialog = $state<typeof import('../../features/scan/ScanDialog.svelte').default>();
+
+  /** The Subject list's opener: the dialog that takes a scan and shows it being processed. */
+  function openScan(event: MouseEvent) {
+    scanInstant = isKeyboardActivation(event);
+    // A missing deployment chunk already offers Reload through the page's preload-error notice.
+    void Promise.resolve(
+      ScanDialog ?? import('../../features/scan/ScanDialog.svelte').then((m) => m.default),
+    ).then((dialog) => {
+      ScanDialog = dialog;
+      dataBar?.close();
+      scanOpen = true;
+    });
   }
 
   /**
@@ -196,6 +244,7 @@
   // The ⋯ button takes focus back when the menu item that opened a dialog is gone. A dialog closed
   // as the page unmounts finds the masthead already gone, and with it any button to focus.
   const settingsButton = () => masthead?.settingsButton() ?? null;
+  let dataBar = $state<DataBar>();
 
   async function guide(short = false) {
     // The tour and driver.js are a chunk of their own, fetched the first time the tour starts.
@@ -309,11 +358,12 @@
   function reference(referenceAnatomy: string) {
     const catalog = tractCatalog(referenceAnatomy);
     const text = t(lang, 'diffusion');
+    const outline = catalog.brain_outline;
+    if (!outline) throw new Error(`The tract reference ${catalog.id} has no brain outline.`);
     const links: ProvenanceLink[] = [
       { href: new URL(catalog.source, location.href).href, text: catalog.text[lang].source },
       {
-        href: new URL(`${ASSET_BASE}diffusion/${catalog.brain_outline.provenance}`, location.href)
-          .href,
+        href: new URL(`${ASSET_BASE}diffusion/${outline.provenance}`, location.href).href,
         text: text.outlineProvenance,
       },
     ];
@@ -364,6 +414,7 @@
       {@const { anatomy, excursions, commands } = world}
       {@const tractReference = isIndependentTractReference(current)}
       <DataBar
+        bind:this={dataBar}
         lang={current.lang}
         status={current.status}
         progress={current.progress}
@@ -401,6 +452,15 @@
           )}
         onDetail={(id) => anatomy.chooseLayer(() => commands.chooseDetail(id))}
         onAnatomy={world.links.switchAnatomy}
+        scan={world.userScan}
+        onScan={openScan}
+        onStatistics={openStatistics}
+        scanOutsideTested={model.manifest.scan_statistics?.outside_tested ?? false}
+        scanNeedsReview={model.manifest.scan_statistics?.review ?? false}
+        scanCortex={model.manifest.scan_statistics?.archive
+          ? 'archive'
+          : (model.manifest.scan_statistics?.cortex ?? null)}
+        scanFile={model.manifest.scan_statistics?.input_file ?? null}
         touring={app.touring}
         onPanel={(right, immediate) => (dataPanel = { right, immediate })}
       />
@@ -421,10 +481,33 @@
   {lang}
   fallbackFocus={settingsButton}
 />
-{#if world && Provenance}
+{#if world && ScanDialog}
+  <ScanDialog
+    bind:open={scanOpen}
+    bind:instant={scanInstant}
+    lang={world.view.current.lang}
+    scan={world.userScan}
+    fallbackFocus={() => dataBar?.summaryButton() ?? null}
+  />
+{/if}
+{#if world && Statistics && statistics}
+  {@const { model } = world.engine}
+  <Statistics
+    bind:open={statisticsOpen}
+    bind:instant={statisticsInstant}
+    lang={world.view.current.lang}
+    regions={model.manifest.regions}
+    {statistics}
+    archive={model.manifest.scan_statistics?.archive ?? null}
+    atlas={world.view.current.atlas}
+    fallbackFocus={() => dataBar?.summaryButton() ?? null}
+  />
+{/if}
+{#if world && Provenance && citing}
   {@const { model } = world.engine}
   {@const current = world.view.current}
   {@const tractReference = isIndependentTractReference(current)}
+  {@const { fetchReferenceLibrary, viewCitations } = citing}
   <Provenance
     bind:open={provenanceOpen}
     bind:instant={provenanceInstant}

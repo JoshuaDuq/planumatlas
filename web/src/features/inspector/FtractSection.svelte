@@ -19,6 +19,7 @@
   } from '../../lib/core/catalog/stimulation-ftract.ts';
   import type { Direction, Side } from '../../lib/core/catalog/stimulation-responses.ts';
   import { decimal, grouped, percent, withUnit } from '../../lib/core/format.ts';
+  import * as words from '../../lib/core/i18n/areas/ftract.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import ChoiceGroup from '../../lib/ui/ChoiceGroup.svelte';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
@@ -42,7 +43,7 @@
   let direction = $state<Direction>('from');
   let side = $state<Side>('same');
 
-  const copy = $derived(t(lang, 'stimulation'));
+  const copy = $derived({ ...t(lang, 'stimulation'), ...(lang === 'fr' ? words.fr : words.en) });
   const parcel = $derived(region ? ftractParcelOf(ftract, region.id) : null);
   const rows = $derived(parcel === null ? null : ftractRows(ftract!, parcel, direction, side));
   const directionOptions = $derived(

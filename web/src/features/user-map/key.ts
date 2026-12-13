@@ -1,6 +1,6 @@
 import { UNSTATED, readIn } from '../../lib/core/coordinates/spaces.ts';
 import { percent } from '../../lib/core/format.ts';
-import { t } from '../../lib/core/i18n/index.ts';
+import { scanCopy, t } from '../../lib/core/i18n/index.ts';
 import {
   COLOUR_SCALES,
   mapTitle,
@@ -80,14 +80,18 @@ function mapCaption(
 ): NonNullable<CaptionFacts['overlays']>[number] {
   const { state, settings, statistic } = map;
   if (state.status !== 'ready') throw new Error('Only a loaded map has a caption.');
-  const { label } = readIn(spaces, map.space);
+  const space = readIn(spaces, map.space);
   const copy = t(lang, 'overlay');
   const { threshold, max, opacity } = settings;
   return {
     title: map.title,
     details: [
       ...(map.title === mapTitle(state.name) ? [] : [state.name]),
-      map.space === UNSTATED ? copy.captionUnstated(label) : copy.captionTemplate(label),
+      space.native?.scanner
+        ? scanCopy(lang).overlay.caption
+        : map.space === UNSTATED
+          ? copy.captionUnstated(space.label)
+          : copy.captionTemplate(space.label),
       ...(state.summary.volumes > 1
         ? [copy.captionVolume(...volumeParts(state.summary, map.volume, lang))]
         : []),

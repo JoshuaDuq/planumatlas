@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { count } from '../format.ts';
 import * as mpr from './areas/mpr.ts';
+import * as visualFieldPanel from './areas/visualFieldPanel.ts';
 import { TRANSLATIONS, atlasSwitchLabel, t } from './index.ts';
 
 const both = <A extends keyof typeof TRANSLATIONS.en>(area: A) => ({
@@ -13,7 +14,7 @@ const CIRCUIT_TEXT = both('circuits');
 const DIFFUSION_TEXT = both('diffusion');
 
 test('visual field readings distinguish small positive angles from fixation and zero radius', () => {
-  const { en, fr } = both('visualField');
+  const { en, fr } = visualFieldPanel;
   assert.equal(en.radius(0.01), 'radius 0.01°');
   assert.equal(fr.radius(0.01), 'rayon 0,01°');
   assert.equal(en.place(0.03, null, 'right'), '0.03° from fixation, right horizontal meridian');
@@ -101,8 +102,10 @@ test('the colophon and slice note name whichever brain was actually built', () =
 test('every area file is composed into both languages, once', () => {
   // Loaded on demand: the template's wording with that brain (`loadTemplateCopy`), the tour's with the
   // tour, the Linked MRI's and its serial sections' with the Linked MRI, About this data's when one opens,
-  // the network matrix's with its dialog, the body map and language network panels' with the panel, a coordinate's Julich-Brain
-  // probabilities' with the coordinate report, the donor section's with the first NextBrain region.
+  // the network matrix's with its dialog, the body map, language network and visual field panels' with the panel, a coordinate's Julich-Brain
+  // probabilities' with the coordinate report, the donor section's with the first NextBrain region, the F-TRACT section's with the section, the Statistics sheet's with
+  // the sheet, the scan's with the data lists and the scan, a batch of scans' with its view, and the Overlay region table's
+  // with the Overlay tool.
   const files = Object.keys(import.meta.glob('./areas/*.ts'))
     .map((path) => path.replace(/^\.\/areas\/(.*)\.ts$/, '$1'))
     .filter(
@@ -116,8 +119,14 @@ test('every area file is composed into both languages, once', () => {
           'networkMatrix',
           'bodyMapPanel',
           'languageNetworkPanel',
+          'visualFieldPanel',
           'julichProbabilities',
           'donor',
+          'ftract',
+          'statistics',
+          'scan',
+          'scanBatch',
+          'overlayTable',
         ].includes(area),
     )
     .sort();

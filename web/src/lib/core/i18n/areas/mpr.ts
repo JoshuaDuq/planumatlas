@@ -8,6 +8,11 @@ export const en = {
   contrastWindow: 'Window',
   windowCenter: 'Level',
   crosshair: 'Crosshair',
+  outlines: 'Surface outlines',
+  outlineKey: { white: 'White surface', pial: 'Pial surface' },
+  outlinesNote:
+    'Surface outlines: where the white and pial surfaces of both hemispheres cross each plane, cut from their triangles.',
+  outlinesFailed: 'The surfaces could not be loaded.',
   overlay: 'Overlay',
   overlays: { none: 'None', segmentation: 'Segmentation', colours: '3D view' },
   coloursNote:
@@ -53,6 +58,11 @@ export const fr: typeof en = {
   contrastWindow: 'Fenêtre',
   windowCenter: 'Niveau',
   crosshair: 'Réticule',
+  outlines: 'Contours des surfaces',
+  outlineKey: { white: 'Surface blanche', pial: 'Surface piale' },
+  outlinesNote:
+    'Contours des surfaces\u202f: là où les surfaces blanche et piale des deux hémisphères coupent chaque plan, découpées dans leurs triangles.',
+  outlinesFailed: 'Les surfaces n’ont pas pu être chargées.',
   overlay: 'Superposition',
   overlays: { none: 'Aucune', segmentation: 'Segmentation', colours: 'Vue 3D' },
   coloursNote:
