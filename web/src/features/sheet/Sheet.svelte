@@ -99,6 +99,12 @@
   const DRAG_THRESHOLD_PX = 8;
   /** The last few spans of a drag, from which the throw at release is read. */
   const SAMPLES_KEPT = 8;
+  // An ordinary landscape rail keeps some anatomy in view. At high zoom the
+  // fractional full width can be too narrow even for the query being edited.
+  const READING_WIDTH = 320;
+  const narrowRail = () =>
+    media.sideways &&
+    Math.round(innerWidth * (SIDEWAYS_DETENTS.full ?? 1)) < READING_WIDTH + safe.left;
   /** What a press starts a drag on: the grip's own row, the tabs and the notice (legacy's `.sheet-grip`). */
   const GRIP_SELECTOR = '.sheet-grip-row, [role="tablist"], .notice';
   /** A spring this close to its rest, in pixels, has arrived. */
@@ -183,9 +189,15 @@
   function heights(): DetentHeights {
     const sideways = media.sideways;
     const peek = peekSpan(sideways);
-    return sideways
-      ? detentHeights(innerWidth, { ...SIDEWAYS_DETENTS, peek })
-      : detentHeights(viewport().getBoundingClientRect().height, { ...UPRIGHT_DETENTS, peek });
+    if (!sideways)
+      return detentHeights(viewport().getBoundingClientRect().height, { ...UPRIGHT_DETENTS, peek });
+    const spans = detentHeights(innerWidth, { ...SIDEWAYS_DETENTS, peek });
+    // Keep a handle's width of the stage visible even at 320 CSS pixels.
+    const reading = Math.min(
+      READING_WIDTH + safe.left,
+      innerWidth - safe.right - handle.offsetWidth,
+    );
+    return { ...spans, full: Math.max(spans.full, reading) };
   }
 
   function report(span: number, motion: ChromeMotion & { settle: boolean }) {
@@ -237,6 +249,7 @@
     if (spring && target === rest && !quick) return;
     stopSpring();
     rest = target;
+    root.toggleAttribute('data-narrow-rail', narrowRail());
     // The viewport does not move during a drag or a spring; reading it per frame would force a layout.
     if (media.sideways) root.style.top = `${Math.round(viewport().getBoundingClientRect().top)}px`;
     const from = applied;
@@ -408,7 +421,7 @@
 
   /** Leave room for the results and the keyboard, whether starting at peek or half. */
   export function expandForSearch({ instant = true, say = false } = {}) {
-    if (media.phone && !media.sideways && detent !== 'full')
+    if (media.phone && (!media.sideways || narrowRail()) && detent !== 'full')
       setDetent('full', { quick: instant, say });
   }
 
@@ -419,7 +432,9 @@
 
   async function openSelection(event: MouseEvent) {
     const focused = event.currentTarget === document.activeElement;
-    raise({ instant: isKeyboardActivation(event) });
+    const instant = isKeyboardActivation(event);
+    if (narrowRail() && detent !== 'full') setDetent('full', { quick: instant });
+    else raise({ instant });
     onSelection();
     if (!focused) return;
     // The raised detail hides the grip's title, so the control that had focus would be gone.
@@ -457,6 +472,7 @@
     root.style.removeProperty('width');
     root.style.removeProperty('top');
     delete root.dataset.detent;
+    root.removeAttribute('data-narrow-rail');
     delete root.dataset.panel;
     delete root.dataset.dragging;
     applied = rest = null;
@@ -1064,6 +1080,7 @@
       /* Alone, the statement is the handle's 44px line; so it is beside an open detail, which names itself. */
       #sheet .sheet-grip-row:not([data-selection='true']) .sheet-disclaimer,
       #sheet[data-view='detail']:not([data-panel='hidden']) .sheet-disclaimer {
+        grid-column: 1 / 3;
         grid-row: 1 / 3;
         align-self: center;
         padding-block: 14px;
@@ -1125,6 +1142,61 @@
       #sheet :global(#inspector) {
         grid-column: 1 / -1;
         grid-row: 5;
+      }
+      /* At high zoom, keep the handle with the tabs as the upper rows scroll away.
+       * A search or detail can then use all the remaining height. */
+      #sheet[data-narrow-rail][data-detent='full'][data-panel='shown'] {
+        --rail-panel-min: calc(100% - var(--tab-height) - 1px);
+      }
+      #sheet[data-narrow-rail][data-detent='full'] .sheet-handle {
+        grid-row: 3;
+      }
+      #sheet[data-narrow-rail][data-detent='full'] :global(.workspace-tabs) {
+        grid-column: 1 / 3;
+      }
+      #sheet[data-narrow-rail][data-detent='full'] :global(#navigator),
+      #sheet[data-narrow-rail][data-detent='full'] :global(#inspector) {
+        padding-bottom: max(var(--space-2), env(safe-area-inset-bottom));
+      }
+      /* A thin rail has room for just one action next to a label. Give Clear
+       * the selection row and the handle the statement row until expanded. */
+      #sheet[data-narrow-rail][data-view='list'] .sheet-selection {
+        grid-column: 1 / 3;
+        overflow-wrap: anywhere;
+      }
+      /* Clamp just the name. The side must remain visible at every width. */
+      #sheet[data-narrow-rail] .sheet-selection-text {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 var(--space-1);
+      }
+      #sheet[data-narrow-rail] .sheet-selection-name {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+      }
+      #sheet[data-narrow-rail] .sheet-selection-side {
+        margin-left: 0;
+      }
+      #sheet[data-narrow-rail][data-view='list'] :global(.sheet-selection-clear) {
+        grid-column: 3;
+        grid-row: 1;
+      }
+      #sheet[data-narrow-rail][data-view='list']:not([data-detent='full'])
+        .sheet-grip-row[data-selection='true']
+        .sheet-handle {
+        grid-row: 2;
+        min-height: var(--control-height);
+      }
+      #sheet[data-narrow-rail]:not([data-detent='full']) .sheet-selection :global(svg) {
+        display: none;
+      }
+      #sheet[data-narrow-rail][data-detent='peek'] :is(.sheet-selection, .sheet-disclaimer) {
+        padding-inline: var(--space-2) var(--space-1);
+      }
+      #sheet[data-narrow-rail][data-detent='peek'] .sheet-selection-name {
+        font-size: var(--text-ui);
       }
     }
   }

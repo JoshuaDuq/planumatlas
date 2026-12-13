@@ -1008,6 +1008,32 @@ describe('the phone sheet', () => {
     expect(document.activeElement).toBe(field.element());
   });
 
+  test('at 320×256 a slash search leaves a full row below the pinned field', async () => {
+    await page.viewport(320, 256);
+    await boot();
+    await userEvent.keyboard('/');
+    const field = page.getByRole('combobox', { name: 'Search regions' });
+    await expect.element(field).toHaveFocus();
+    expect(sheet().dataset.detent).toBe('full');
+    expect(sheet().offsetWidth).toBe(276);
+    await field.fill(nameOf(REGION));
+    const option = () =>
+      detailOrList('[role="option"][aria-selected="true"]').getBoundingClientRect();
+    await expect.poll(() => option().bottom).toBeLessThanOrEqual(innerHeight);
+    expect(option().top).toBeGreaterThanOrEqual(field.element().getBoundingClientRect().bottom);
+    expect(document.activeElement).toBe(field.element());
+  });
+
+  test('a regular landscape search keeps the model controls in reach', async () => {
+    await page.viewport(568, 320);
+    await boot();
+    await userEvent.keyboard('/');
+    const field = page.getByRole('combobox', { name: 'Search regions' });
+    await field.fill(nameOf(REGION));
+    expect(sheet().dataset.detent).not.toBe('full');
+    expect(document.activeElement).toBe(field.element());
+  });
+
   test('the search shortcut opens the full portrait sheet and focuses the field', async () => {
     await boot();
     expect(sheet().dataset.detent).toBe('peek');

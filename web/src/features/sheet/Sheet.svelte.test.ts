@@ -319,11 +319,55 @@ describe('the shell', () => {
     expect(span()).toBe(fullSpan());
   });
 
+  test('at 320×256 the rail has three widths and Clear never covers the statement', async () => {
+    await mount([320, 256], { selection: { ...SELECTION, label: 'Hippocampal formation' } });
+    await rested();
+    const statement = () => box(document.querySelector('.sheet-disclaimer')!);
+    for (const width of [116, 160, 276]) {
+      expect(span()).toBe(width);
+      expect(box(clearButton()).bottom).toBeLessThanOrEqual(statement().top);
+      expect(box(strip()).right).toBeLessThanOrEqual(box(clearButton()).left);
+      strip().focus();
+      const side = box(strip().querySelector('.sheet-selection-side')!);
+      expect(side.height).toBeGreaterThan(0);
+      expect(side.bottom).toBeLessThanOrEqual(box(strip()).bottom);
+      expect(
+        strip().contains(
+          document.elementFromPoint(side.x + side.width / 2, side.y + side.height / 2),
+        ),
+      ).toBe(true);
+      expect(box(handle()).height).toBeGreaterThanOrEqual(44);
+      expect(box(handle()).width).toBeGreaterThanOrEqual(44);
+      if (width === 276) {
+        expect(box(handle()).left).toBeGreaterThanOrEqual(box(tablist()).right);
+        expect(box(handle()).top).toBe(box(tablist()).top);
+      }
+      handle().focus();
+      await userEvent.keyboard('{Enter}');
+    }
+    expect(span()).toBe(116);
+  });
+
   test('a narrow landscape window taller than 480 px keeps the bottom sheet', async () => {
     await mount([780, 700]);
     expect(sheet().style.height).not.toBe('');
     expect(sheet().style.width).toBe('');
     expect(getComputedStyle(sheet()).bottom).toBe('0px');
+  });
+
+  test('at 320×256 a truncated name opens the full detail and keeps the statement clear', async () => {
+    await mount([320, 256], { selection: { ...SELECTION, label: 'Hippocampal formation' } });
+    await rested();
+    strip().focus();
+    await userEvent.keyboard('{Enter}');
+    expect(sheet().dataset.detent).toBe('full');
+    await vi.waitFor(() => expect(focused()).toBe(document.querySelector('.detail-back')));
+    handle().focus();
+    await userEvent.keyboard('{Enter}');
+    expect(sheet().dataset.detent).toBe('peek');
+    expect(box(document.querySelector('.sheet-disclaimer')!).right).toBeLessThanOrEqual(
+      box(handle()).left,
+    );
   });
 });
 
