@@ -1,17 +1,7 @@
 import assert from 'node:assert/strict';
 import { expect, test, vi } from 'vitest';
+import { deferred } from '../../../../test/deferred.ts';
 import { createBusyRunner, createLatestRunner } from './latest.ts';
-
-/** A promise the test settles by hand, so completion order is the test's to choose. */
-function deferred<T>() {
-  let resolve!: (value: T) => void;
-  let reject!: (error: unknown) => void;
-  const promise = new Promise<T>((done, fail) => {
-    resolve = done;
-    reject = fail;
-  });
-  return { promise, resolve, reject };
-}
 
 test('a later run overtakes an earlier one: only the latest reports, though both resolve', async () => {
   const runner = createLatestRunner();
