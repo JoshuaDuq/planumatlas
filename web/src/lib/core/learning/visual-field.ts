@@ -71,8 +71,8 @@ export function predictedResponse(distance: number, radius: number, sigma: numbe
 
 /** One hemisphere's V1–V3 vertices: predicted pRF centre (degrees), area code and midthickness mm². */
 export interface HemisphereTerritories {
-  x: Float32Array;
-  y: Float32Array;
+  x: Float64Array;
+  y: Float64Array;
   area: Uint8Array;
   mm2: Float32Array;
 }
@@ -100,8 +100,8 @@ export function parseVisualFieldTerritories(document: unknown): VisualFieldTerri
       throw new Error(`The ${side} hemisphere lists a vertex outside V1–V3.`);
     }
     return {
-      x: Float32Array.from(hemisphere.x),
-      y: Float32Array.from(hemisphere.y),
+      x: Float64Array.from(hemisphere.x),
+      y: Float64Array.from(hemisphere.y),
       area: Uint8Array.from(hemisphere.area),
       mm2: Float32Array.from(hemisphere.mm2),
     };
@@ -175,9 +175,11 @@ export function territoryOf(
   territories: VisualFieldTerritories,
   { x, y, radius }: VisualFieldDot,
 ): Record<FieldHemisphere, Record<VisualArea, number>> {
+  // Keep the sidecar's precision and allow for subtraction roundoff at the inclusive rim.
+  const roundoff = 4 * Number.EPSILON * Math.max(Math.abs(x), Math.abs(y), radius);
+  const reach = (radius + roundoff) ** 2;
   const sum = ({ x: xs, y: ys, area, mm2 }: HemisphereTerritories) => {
     const totals = [0, 0, 0, 0];
-    const reach = radius * radius;
     for (let vertex = 0; vertex < xs.length; vertex += 1) {
       const dx = xs[vertex]! - x;
       const dy = ys[vertex]! - y;

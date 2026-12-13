@@ -30,6 +30,18 @@ test('the territory counts each vertex whose pRF centre lies inside the dot, by 
   assert.deepEqual(territoryOf(territories, { x: 0, y: 0, radius: 1 }).right.V1, 5);
 });
 
+test('the territory includes pRF centres on a decimal dot boundary, excluding those just beyond', () => {
+  // Left vertices 960 and 208 in CDMD retinotopy.json, each 0.1° from its dot centre.
+  const territories = parseVisualFieldTerritories(
+    sidecar({ x: [4.41, 1.41], y: [-2, -1.89], area: [2, 1], mm2: [0.886, 0.8574] }),
+  );
+  const first = { x: 4.51, y: -2, radius: 0.1 };
+  assert.ok(Math.abs(territoryOf(territories, first).left.V2 - 0.886) < 1e-6);
+  const second = { x: 1.51, y: -1.89, radius: 0.1 };
+  assert.ok(Math.abs(territoryOf(territories, second).left.V1 - 0.8574) < 1e-6);
+  assert.equal(territoryOf(territories, { ...first, radius: 0.09999999 }).left.V2, 0);
+});
+
 test('a sidecar that codes the areas differently, or lists cortex outside V1–V3, is refused', () => {
   assert.throws(
     () =>
