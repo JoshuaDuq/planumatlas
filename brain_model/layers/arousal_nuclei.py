@@ -31,18 +31,18 @@ SHA256 = re.compile(r"[0-9a-f]{64}")
 
 NOTES = {
     "en": "A group atlas drawn on a template from histology and ex-vivo MRI of other brains, "
-          "placed on this brain. These nuclei vary in size. The mask marks about "
+          "placed on this brain. A nucleus is a millimetre or two across: the mask marks about "
           "where it lies, not its outline in this person.",
     "fr": "Un atlas de groupe tracé sur un gabarit d’après l’histologie et l’IRM ex vivo d’autres "
-          "cerveaux, placé sur ce cerveau. La taille des noyaux varie. Le masque "
+          "cerveaux, placé sur ce cerveau. Un noyau mesure un ou deux millimètres : le masque "
           "indique à peu près où il se trouve, pas son contour chez cette personne.",
 }
 TEMPLATE_NOTES = {
     "en": "A group atlas drawn on a template from histology and ex-vivo MRI of other brains, "
-          "placed on this average brain. These nuclei vary in size. The mask marks "
+          "placed on this average brain. A nucleus is a millimetre or two across: the mask marks "
           "about where it lies, not an outline seen in this scan.",
     "fr": "Un atlas de groupe tracé sur un gabarit d’après l’histologie et l’IRM ex vivo d’autres "
-          "cerveaux, placé sur ce cerveau moyen. La taille des noyaux varie. Le masque "
+          "cerveaux, placé sur ce cerveau moyen. Un noyau mesure un ou deux millimètres : le masque "
           "indique à peu près où il se trouve, pas un contour visible sur cette image.",
 }
 
@@ -398,7 +398,7 @@ def limitations(config, definition):
     outline = "an outline seen in this scan" if average else "its outline in this person"
     return [
         f"Arousal nuclei are the Harvard Ascending Arousal Network Atlas 2.0: masks drawn on a template from histology and ex-vivo MRI of other brains, {placement}. They are not {whose}.",
-        f"The nuclei vary in size. A mask marks about where it lies, not {outline}. The masks are not probabilistic.",
+        f"Each nucleus is a millimetre or two across: a mask marks about where it lies, not {outline}. The masks are not probabilistic.",
         "Of the ten nuclei, this brain's own NextBrain segmentation also labels three; the carried masks' centroids lie "
         + ", ".join(f"{entry['centroid_distance_mm']:g} mm ({nucleus.replace('-', ' ')}, Dice {entry['dice']:.2f})"
                     for nucleus, entry in shared.items())
