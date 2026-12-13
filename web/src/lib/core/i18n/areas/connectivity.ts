@@ -30,7 +30,7 @@ export const en = {
   step: (from: string, to: string | null) =>
     (to ? `${from} ≤ r < ${to}` : `r ≥ ${from}`).replaceAll(' ', ' '),
   keyNote: (floor: string, ground: KeyGround) =>
-    `Group-mean correlation with the outlined area; darker is stronger. ${EN_AREAS[ground]} fall below r ${floor}, as half of all pairs do.`,
+    `Darker colours indicate stronger group-mean correlations with the area named in the title. ${EN_AREAS[ground]} fall below r ${floor}, as half of all pairs do.`,
 };
 
 export const fr: typeof en = {
@@ -49,5 +49,5 @@ export const fr: typeof en = {
   step: (from: string, to: string | null) =>
     (to ? `${from} ≤ r < ${to}` : `r ≥ ${from}`).replaceAll(' ', ' '),
   keyNote: (floor: string, ground: KeyGround) =>
-    `Corrélation moyenne de groupe avec l’aire entourée ; plus foncé, plus forte. ${FR_AREAS[ground]} sont sous r ${floor}, comme la moitié de toutes les paires.`,
+    `Une teinte plus foncée indique une corrélation moyenne de groupe plus forte avec l’aire nommée dans le titre. ${FR_AREAS[ground]} sont sous r ${floor}, comme la moitié de toutes les paires.`,
 };

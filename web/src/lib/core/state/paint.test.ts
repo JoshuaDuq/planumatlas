@@ -308,6 +308,8 @@ test('STAGE-63 · the connectivity key names the seed and lists the r steps stro
   )!;
   assert.equal(legend.map, 'connectivity');
   assert.equal(legend.title, 'Resting connectivity with name of julich:left:1');
+  // Following a partner moves the selection outline while this paint keeps its seed.
+  assert.match(legend.note, /area named in the title/);
   assert.equal(legend.pickable, false);
   // r 0.50 reaches the top step, 0.20 the first; none falls in 0.30 ≤ r < 0.45.
   assert.deepEqual(

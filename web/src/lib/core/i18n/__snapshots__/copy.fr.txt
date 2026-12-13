@@ -2300,11 +2300,11 @@
    "[\"\",\"Alpha\"] → \"<NBSP>≤<NBSP>r<NBSP><<NBSP>Alpha\""
   ],
   "keyNote": [
-   "[\"Alpha\",\"scan\"] → \"Corrélation moyenne de groupe avec l’aire entourée<NNBSP>; plus foncé, plus forte. Les aires où l’examen apparaît sont sous r Alpha, comme la moitié de toutes les paires.\"",
-   "[\"\",\"grey\"] → \"Corrélation moyenne de groupe avec l’aire entourée<NNBSP>; plus foncé, plus forte. Les aires grises sont sous r , comme la moitié de toutes les paires.\"",
-   "[\"Alpha\",\"tissue\"] → \"Corrélation moyenne de groupe avec l’aire entourée<NNBSP>; plus foncé, plus forte. Les aires couleur de tissu sont sous r Alpha, comme la moitié de toutes les paires.\"",
-   "[\"\",\"scan\"] → \"Corrélation moyenne de groupe avec l’aire entourée<NNBSP>; plus foncé, plus forte. Les aires où l’examen apparaît sont sous r , comme la moitié de toutes les paires.\"",
-   "[\"Alpha\",\"grey\"] → \"Corrélation moyenne de groupe avec l’aire entourée<NNBSP>; plus foncé, plus forte. Les aires grises sont sous r Alpha, comme la moitié de toutes les paires.\""
+   "[\"Alpha\",\"scan\"] → \"Une teinte plus foncée indique une corrélation moyenne de groupe plus forte avec l’aire nommée dans le titre. Les aires où l’examen apparaît sont sous r Alpha, comme la moitié de toutes les paires.\"",
+   "[\"\",\"grey\"] → \"Une teinte plus foncée indique une corrélation moyenne de groupe plus forte avec l’aire nommée dans le titre. Les aires grises sont sous r , comme la moitié de toutes les paires.\"",
+   "[\"Alpha\",\"tissue\"] → \"Une teinte plus foncée indique une corrélation moyenne de groupe plus forte avec l’aire nommée dans le titre. Les aires couleur de tissu sont sous r Alpha, comme la moitié de toutes les paires.\"",
+   "[\"\",\"scan\"] → \"Une teinte plus foncée indique une corrélation moyenne de groupe plus forte avec l’aire nommée dans le titre. Les aires où l’examen apparaît sont sous r , comme la moitié de toutes les paires.\"",
+   "[\"Alpha\",\"grey\"] → \"Une teinte plus foncée indique une corrélation moyenne de groupe plus forte avec l’aire nommée dans le titre. Les aires grises sont sous r Alpha, comme la moitié de toutes les paires.\""
   ]
  },
  "disorders": {

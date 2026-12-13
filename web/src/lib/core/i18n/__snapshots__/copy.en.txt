@@ -2300,11 +2300,11 @@
    "[\"\",\"Alpha\"] → \"<NBSP>≤<NBSP>r<NBSP><<NBSP>Alpha\""
   ],
   "keyNote": [
-   "[\"Alpha\",\"scan\"] → \"Group-mean correlation with the outlined area; darker is stronger. Areas where the scan shows fall below r Alpha, as half of all pairs do.\"",
-   "[\"\",\"grey\"] → \"Group-mean correlation with the outlined area; darker is stronger. Grey areas fall below r , as half of all pairs do.\"",
-   "[\"Alpha\",\"tissue\"] → \"Group-mean correlation with the outlined area; darker is stronger. Tissue-coloured areas fall below r Alpha, as half of all pairs do.\"",
-   "[\"\",\"scan\"] → \"Group-mean correlation with the outlined area; darker is stronger. Areas where the scan shows fall below r , as half of all pairs do.\"",
-   "[\"Alpha\",\"grey\"] → \"Group-mean correlation with the outlined area; darker is stronger. Grey areas fall below r Alpha, as half of all pairs do.\""
+   "[\"Alpha\",\"scan\"] → \"Darker colours indicate stronger group-mean correlations with the area named in the title. Areas where the scan shows fall below r Alpha, as half of all pairs do.\"",
+   "[\"\",\"grey\"] → \"Darker colours indicate stronger group-mean correlations with the area named in the title. Grey areas fall below r , as half of all pairs do.\"",
+   "[\"Alpha\",\"tissue\"] → \"Darker colours indicate stronger group-mean correlations with the area named in the title. Tissue-coloured areas fall below r Alpha, as half of all pairs do.\"",
+   "[\"\",\"scan\"] → \"Darker colours indicate stronger group-mean correlations with the area named in the title. Areas where the scan shows fall below r , as half of all pairs do.\"",
+   "[\"Alpha\",\"grey\"] → \"Darker colours indicate stronger group-mean correlations with the area named in the title. Grey areas fall below r Alpha, as half of all pairs do.\""
   ]
  },
  "disorders": {
