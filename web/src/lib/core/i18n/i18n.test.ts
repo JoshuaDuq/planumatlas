@@ -103,7 +103,7 @@ test('every area file is composed into both languages, once', () => {
   // Loaded on demand: the template's wording with that brain (`loadTemplateCopy`), the tour's with the
   // tour, the Linked MRI's and its serial sections' with the Linked MRI, About this data's when one opens,
   // the network matrix's with its dialog, the body map, language network and visual field panels' with the panel, a coordinate's Julich-Brain
-  // probabilities' with the coordinate report, the donor section's with the first NextBrain region, the Statistics sheet's with
+  // probabilities' with the coordinate report, the donor section's with the first NextBrain region, the F-TRACT section's with the section, the Statistics sheet's with
   // the sheet, the scan's with the data lists and the scan, a batch of scans' with its view, and the Overlay region table's
   // with the Overlay tool.
   const files = Object.keys(import.meta.glob('./areas/*.ts'))
@@ -122,6 +122,7 @@ test('every area file is composed into both languages, once', () => {
           'visualFieldPanel',
           'julichProbabilities',
           'donor',
+          'ftract',
           'statistics',
           'scan',
           'scanBatch',

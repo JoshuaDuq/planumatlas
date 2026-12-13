@@ -2268,61 +2268,7 @@
    "[\"\"] → \"This structure inherits the stimulation data for  from its group in the teaching set.\""
   ],
   "thalamus": "The authors grouped thalamic contacts by position, not by nucleus, so every thalamic structure shows all three sites.",
-  "dataset": "Zenodo dataset",
-  "ftractCounts": [
-   "[\"Alpha\",\"\"] → \"Alpha pairs ·  implantations\"",
-   "[\"\",\"Alpha\"] → \" pairs · Alpha implantations\""
-  ],
-  "within": "Within this area",
-  "more": [
-   "[\"Alpha\"] → \"Alpha more areas\"",
-   "[\"\"] → \" more areas\""
-  ],
-  "ftractRest": [
-   "[\"Alpha\",\"\"] → \"Too few pairs or implantations for a rate: Alpha areas. Never tested:  areas.\"",
-   "[\"\",\"Alpha\"] → \"Too few pairs or implantations for a rate:  areas. Never tested: Alpha areas.\""
-  ],
-  "ftractNote": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"Share of stimulation–recording pairs in which a single pulse evoked a response (absolute z-score above 5 within 50<NNBSP>ms), aggregated by F-TRACT over Alpha people with epilepsy; a rate needs  pairs from Alpha implantations. Not measured in this brain; each hemisphere shows its own values.\"",
-   "[\"\",\"Alpha\",\"\"] → \"Share of stimulation–recording pairs in which a single pulse evoked a response (absolute z-score above 5 within 50<NNBSP>ms), aggregated by F-TRACT over  people with epilepsy; a rate needs Alpha pairs from  implantations. Not measured in this brain; each hemisphere shows its own values.\""
-  ],
-  "ftractBasis": [
-   "[\"Alpha\"] → \"Matched by name to F-TRACT’s Julich-Brain 3.0 area Alpha. F-TRACT placed contacts with Julich-Brain’s volumetric map in MNI152 space, not on this surface.\"",
-   "[\"\"] → \"Matched by name to F-TRACT’s Julich-Brain 3.0 area . F-TRACT placed contacts with Julich-Brain’s volumetric map in MNI152 space, not on this surface.\""
-  ],
-  "ftractDataset": "F-TRACT dataset (EBRAINS)",
-  "ftractMethod": "Method (Trebaul et al. 2018)",
-  "ftractPeak": [
-   "[\"Alpha\"] → \"peak Alpha\"",
-   "[\"\"] → \"peak \""
-  ],
-  "delayHeading": "Peak delay by distance",
-  "delayPlot": [
-   "[\"Alpha\"] → \"Peak delay against the distance between centroids, Alpha areas\"",
-   "[\"\"] → \"Peak delay against the distance between centroids,  areas\""
-  ],
-  "distanceAxis": "Distance between centroids, mm",
-  "delayAxis": "Peak delay, ms",
-  "delayNote": [
-   "[\"Alpha\"] → \"Peak delay: time from stimulation to the first peak of |z| above 5, the median over the pairs that responded, given where at least Alpha did. Distance: between the two areas’ centroids in this brain, not between the contacts. A response may pass through more than one synapse, so a delay is not a conduction time along one fibre. MAD: median absolute deviation.\"",
-   "[\"\"] → \"Peak delay: time from stimulation to the first peak of |z| above 5, the median over the pairs that responded, given where at least  did. Distance: between the two areas’ centroids in this brain, not between the contacts. A response may pass through more than one synapse, so a delay is not a conduction time along one fibre. MAD: median absolute deviation.\""
-  ],
-  "delayUnplotted": [
-   "[\"Alpha\"] → \"Not plotted, with no distance in this brain: Alpha delays within this area or with an area it does not carry.\"",
-   "[\"\"] → \"Not plotted, with no distance in this brain:  delays within this area or with an area it does not carry.\""
-  ],
-  "noDelays": [
-   "[\"Alpha\"] → \"No peak delay on this side: F-TRACT gives one only where at least Alpha pairs responded.\"",
-   "[\"\"] → \"No peak delay on this side: F-TRACT gives one only where at least  pairs responded.\""
-  ],
-  "delayTable": "Delays and distances",
-  "delayTableCaption": "Each area’s peak delay, its median absolute deviation and the distance between centroids",
-  "delayColumns": {
-   "area": "Area",
-   "distance": "Distance, mm",
-   "peak": "Peak, ms",
-   "mad": "MAD, ms"
-  }
+  "dataset": "Zenodo dataset"
  },
  "connectivity": {
   "heading": "Functional connectivity",
@@ -3543,6 +3489,62 @@
   "zoomIn": "Zoom in",
   "zoomOut": "Zoom out",
   "panHint": "When zoomed in, drag or press the arrow keys to move the view."
+ },
+ "ftract": {
+  "ftractCounts": [
+   "[\"Alpha\",\"\"] → \"Alpha pairs ·  implantations\"",
+   "[\"\",\"Alpha\"] → \" pairs · Alpha implantations\""
+  ],
+  "within": "Within this area",
+  "more": [
+   "[\"Alpha\"] → \"Alpha more areas\"",
+   "[\"\"] → \" more areas\""
+  ],
+  "ftractRest": [
+   "[\"Alpha\",\"\"] → \"Too few pairs or implantations for a rate: Alpha areas. Never tested:  areas.\"",
+   "[\"\",\"Alpha\"] → \"Too few pairs or implantations for a rate:  areas. Never tested: Alpha areas.\""
+  ],
+  "ftractNote": [
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Share of stimulation–recording pairs in which a single pulse evoked a response (absolute z-score above 5 within 50<NNBSP>ms), aggregated by F-TRACT over Alpha people with epilepsy; a rate needs  pairs from Alpha implantations. Not measured in this brain; each hemisphere shows its own values.\"",
+   "[\"\",\"Alpha\",\"\"] → \"Share of stimulation–recording pairs in which a single pulse evoked a response (absolute z-score above 5 within 50<NNBSP>ms), aggregated by F-TRACT over  people with epilepsy; a rate needs Alpha pairs from  implantations. Not measured in this brain; each hemisphere shows its own values.\""
+  ],
+  "ftractBasis": [
+   "[\"Alpha\"] → \"Matched by name to F-TRACT’s Julich-Brain 3.0 area Alpha. F-TRACT placed contacts with Julich-Brain’s volumetric map in MNI152 space, not on this surface.\"",
+   "[\"\"] → \"Matched by name to F-TRACT’s Julich-Brain 3.0 area . F-TRACT placed contacts with Julich-Brain’s volumetric map in MNI152 space, not on this surface.\""
+  ],
+  "ftractDataset": "F-TRACT dataset (EBRAINS)",
+  "ftractMethod": "Method (Trebaul et al. 2018)",
+  "ftractPeak": [
+   "[\"Alpha\"] → \"peak Alpha\"",
+   "[\"\"] → \"peak \""
+  ],
+  "delayHeading": "Peak delay by distance",
+  "delayPlot": [
+   "[\"Alpha\"] → \"Peak delay against the distance between centroids, Alpha areas\"",
+   "[\"\"] → \"Peak delay against the distance between centroids,  areas\""
+  ],
+  "distanceAxis": "Distance between centroids, mm",
+  "delayAxis": "Peak delay, ms",
+  "delayNote": [
+   "[\"Alpha\"] → \"Peak delay: time from stimulation to the first peak of |z| above 5, the median over the pairs that responded, given where at least Alpha did. Distance: between the two areas’ centroids in this brain, not between the contacts. A response may pass through more than one synapse, so a delay is not a conduction time along one fibre. MAD: median absolute deviation.\"",
+   "[\"\"] → \"Peak delay: time from stimulation to the first peak of |z| above 5, the median over the pairs that responded, given where at least  did. Distance: between the two areas’ centroids in this brain, not between the contacts. A response may pass through more than one synapse, so a delay is not a conduction time along one fibre. MAD: median absolute deviation.\""
+  ],
+  "delayUnplotted": [
+   "[\"Alpha\"] → \"Not plotted, with no distance in this brain: Alpha delays within this area or with an area it does not carry.\"",
+   "[\"\"] → \"Not plotted, with no distance in this brain:  delays within this area or with an area it does not carry.\""
+  ],
+  "noDelays": [
+   "[\"Alpha\"] → \"No peak delay on this side: F-TRACT gives one only where at least Alpha pairs responded.\"",
+   "[\"\"] → \"No peak delay on this side: F-TRACT gives one only where at least  pairs responded.\""
+  ],
+  "delayTable": "Delays and distances",
+  "delayTableCaption": "Each area’s peak delay, its median absolute deviation and the distance between centroids",
+  "delayColumns": {
+   "area": "Area",
+   "distance": "Distance, mm",
+   "peak": "Peak, ms",
+   "mad": "MAD, ms"
+  }
  },
  "statistics": {
   "title": "Statistics",

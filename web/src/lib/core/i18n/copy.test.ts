@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import * as bodyMapPanel from './areas/bodyMapPanel.ts';
 import * as donor from './areas/donor.ts';
+import * as ftract from './areas/ftract.ts';
 import * as guide from './areas/guide.ts';
 import * as info from './areas/info.ts';
 import * as julichProbabilities from './areas/julichProbabilities.ts';
@@ -17,7 +18,7 @@ import * as visualFieldPanel from './areas/visualFieldPanel.ts';
 import { TRANSLATIONS } from './index.ts';
 
 // The tour's, the template's, the Linked MRI's, About this data's, the network matrix's, the body map, language
-// network and visual field panels', a coordinate's Julich-Brain probabilities', the donor section's, the Statistics
+// network and visual field panels', a coordinate's Julich-Brain probabilities', the donor and F-TRACT sections', the Statistics
 // sheet's, the Overlay region table's, the reader's scan's and its batch's wording load on demand, but are approved as
 // the rest is.
 const TABLES = {
@@ -34,6 +35,7 @@ const TABLES = {
     visualFieldPanel: visualFieldPanel.en,
     julichProbabilities: julichProbabilities.en,
     donor: donor.en,
+    ftract: ftract.en,
     statistics: statistics.en,
     scan: scan.en,
     scanBatch: scanBatch.en,
@@ -52,6 +54,7 @@ const TABLES = {
     visualFieldPanel: visualFieldPanel.fr,
     julichProbabilities: julichProbabilities.fr,
     donor: donor.fr,
+    ftract: ftract.fr,
     statistics: statistics.fr,
     scan: scan.fr,
     scanBatch: scanBatch.fr,
