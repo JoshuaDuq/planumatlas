@@ -113,6 +113,24 @@ export function identifiersOf(citation: string): { dois: string[]; pmids: string
   };
 }
 
+/** Resolve a citation to record keys. A work listed by PMID may also be cited by DOI. */
+export function createCitationLookup(
+  records: Readonly<Record<string, { doi?: string | null }>>,
+): (citation: string) => string[] {
+  const byDoi = new Map(
+    Object.entries(records).flatMap(([key, record]) =>
+      record.doi ? [[record.doi, key] as const] : [],
+    ),
+  );
+  return (citation) => {
+    const { dois, pmids } = identifiersOf(citation);
+    return [
+      ...dois.map((doi) => byDoi.get(doi) ?? `doi:${doi}`),
+      ...pmids.map((pmid) => `pmid:${pmid}`),
+    ];
+  };
+}
+
 /** A manifest field that cites (scripts/fetch_references.py `CITATION_KEYS`). */
 export const isCitationField = (key: string) =>
   ['citation', 'citations', 'doi', 'source_url'].includes(key) || key.endsWith('_citation');
@@ -223,19 +241,12 @@ export function viewReferences(
   { cited }: Pick<ViewCitations, 'cited'>,
   library: ReferenceLibrary,
 ): ListedWork[] {
-  const byDoi = new Map(
-    Object.entries(library.works).flatMap(([key, work]) => (work.doi ? [[work.doi, key]] : [])),
-  );
+  const keysFor = createCitationLookup(library.works);
   const listed = new Map<string, ListedWork>([
     ['planum', { key: 'planum', work: library.planum, behind: ['planum'] }],
   ]);
   for (const { behind, citation } of cited) {
-    const { dois, pmids } = identifiersOf(citation);
-    const keys = [
-      ...dois.map((doi) => byDoi.get(doi) ?? `doi:${doi}`),
-      ...pmids.map((pmid) => `pmid:${pmid}`),
-    ];
-    for (const key of keys) {
+    for (const key of keysFor(citation)) {
       const work = library.works[key];
       if (!work) throw new Error(`references.json has no record for ${key}.`);
       const entry = listed.get(key) ?? { key, work, behind: [] };
