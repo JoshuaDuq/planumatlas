@@ -8,7 +8,11 @@
 <script lang="ts">
   import type { Language, Region } from '../../lib/types/index.ts';
   import type { RegionLabel } from '../../lib/core/catalog/labels.ts';
-  import { boundariesOf, overallShare } from '../../lib/core/catalog/boundary-certainty.ts';
+  import {
+    boundariesOf,
+    overallShare,
+    SOFT_SHARE,
+  } from '../../lib/core/catalog/boundary-certainty.ts';
   import type { BoundaryCertainty } from '../../lib/core/catalog/boundary-certainty.ts';
   import { decimal, percent, withUnit } from '../../lib/core/format.ts';
   import { t } from '../../lib/core/i18n/index.ts';
@@ -34,6 +38,16 @@
 
   const copy = $derived(t(lang, 'boundary'));
   const boundaries = $derived(region ? boundariesOf(certainty, region.id) : []);
+
+  // A soft boundary must still read as at least one third after rounding.
+  function boundaryShare(share: number) {
+    if (share < SOFT_SHARE || Math.round(share * 100) / 100 >= SOFT_SHARE)
+      return percent(share, lang);
+    if (share === SOFT_SHARE) return withUnit('33⅓', '%', lang);
+    const text =
+      Math.round(share * 1000) / 1000 < SOFT_SHARE ? '>33⅓' : decimal(share * 100, 1, lang);
+    return withUnit(text, '%', lang);
+  }
 </script>
 
 {#if boundaries.length}
@@ -60,7 +74,7 @@
               </span>
             </button>
             <Swatch kind="bar" share={boundary.share} />
-            <span class="network-share measure">{percent(boundary.share, lang)}</span>
+            <span class="network-share measure">{boundaryShare(boundary.share)}</span>
           </li>
         {/each}
       </ul>
