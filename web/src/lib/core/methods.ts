@@ -14,6 +14,7 @@ export const METHODS_PAGES = {
   anatomy: 'cortical-atlases',
   circuits: 'circuits',
   visualField: 'visual-field-map',
+  donor: 'donor-tissue',
   display: 'dissection-and-display',
 } as const;
 

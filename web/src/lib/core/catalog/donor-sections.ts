@@ -96,13 +96,32 @@ export function parsePlate(value: unknown, code: number): DonorPlate {
   return plate;
 }
 
+/** The same index also identifies each plate's donor for comparisons. */
+export function parseDonors(value: unknown): ReadonlyMap<number, number> {
+  const codes = parseIndex(value);
+  const entries = (value as { plates: Record<string, number> }).plates;
+  const map = new Map<number, number>();
+  for (const code of codes) {
+    const donor = entries[code]!;
+    if (!Number.isInteger(donor) || donor < 1 || donor > 5)
+      throw new Error(`Invalid donor for section ${code}`);
+    map.set(code, donor);
+  }
+  return map;
+}
+
+let directory: Promise<ReadonlyMap<number, number>> | null = null;
+export function donorDirectory() {
+  directory ??= readHistologyAsset(`${DIRECTORY}/index.json`).then((buffer) =>
+    parseDonors(json(buffer)),
+  );
+  return directory;
+}
 let index: Promise<ReadonlySet<number>> | null = null;
 
 /** The codes with a plate; read once, the first time a NextBrain region is selected. */
 export function donorSectionCodes(): Promise<ReadonlySet<number>> {
-  index ??= readHistologyAsset(`${DIRECTORY}/index.json`).then((buffer) =>
-    parseIndex(json(buffer)),
-  );
+  index ??= donorDirectory().then((donors) => new Set(donors.keys()));
   return index;
 }
 

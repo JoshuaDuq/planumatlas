@@ -89,6 +89,7 @@
     lang: Language;
     /** The selected region, or null for the empty hint. */
     region: Region | null;
+    donorRegions?: readonly Region[];
     swatch?: string | null;
     explorer: Explorer;
     cortexVisible: boolean;
@@ -192,6 +193,7 @@
   let {
     lang,
     region,
+    donorRegions,
     swatch = null,
     explorer,
     cortexVisible,
@@ -551,7 +553,7 @@
         onshow={showAgreement}
       />
       {#if DonorSection}
-        <DonorSection {region} {lang} />
+        <DonorSection {region} {lang} regions={donorRegions} />
       {/if}
       {@render comparison?.()}
       <ReceptorSection {region} {lang} {receptors} />

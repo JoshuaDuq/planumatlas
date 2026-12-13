@@ -3493,6 +3493,7 @@
  },
  "donor": {
   "heading": "Donor tissue",
+  "compare": "Compare donor sections",
   "notThisBrain": "Not this brain.",
   "donor": [
    "[0,\"\"] → \"Donor 0 of NextBrain’s five, a  hemisphere studied after death.\"",

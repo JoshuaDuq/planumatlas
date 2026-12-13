@@ -3493,6 +3493,7 @@
  },
  "donor": {
   "heading": "Tissu d’un donneur",
+  "compare": "Comparer des coupes de donneurs",
   "notThisBrain": "Pas ce cerveau.",
   "donor": [
    "[0,\"\"] → \"Donneur 0 des cinq de NextBrain, un hémisphère droit étudié après le décès.\"",

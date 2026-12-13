@@ -24,8 +24,21 @@
   import * as donorCopy from '../../lib/core/i18n/areas/donor.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import IconButton from '../../lib/ui/IconButton.svelte';
+  import { isKeyboardActivation } from '../../lib/ui/instant.ts';
 
-  let { region, lang }: { region: Region | null; lang: Language } = $props();
+  let {
+    region,
+    lang,
+    regions,
+  }: { region: Region | null; lang: Language; regions?: readonly Region[] } = $props();
+  let Pair = $state<typeof import('./DonorPair.svelte').default>();
+  let comparing = $state(false);
+  let instant = $state(false);
+  async function compare(event: MouseEvent) {
+    instant = isKeyboardActivation(event);
+    Pair ??= (await import('./DonorPair.svelte')).default;
+    comparing = true;
+  }
 
   const OPPOSITE = { R: 'L', A: 'P' } as const;
   const MAX_ZOOM = 4;
@@ -47,7 +60,7 @@
   let canvas = $state<HTMLCanvasElement>();
   let frame = $state<HTMLDivElement>();
   let canvasPixels = $state(1);
-  let picture: ImageBitmap | null = null;
+  let picture = $state.raw<ImageBitmap | null>(null);
   // The view: a zoom from 1 (the whole plate) and the plate pixel at the frame's centre.
   let zoom = $state(1);
   let centre = $state({ x: 0, y: 0 });
@@ -219,6 +232,16 @@
   <div class="evidence-section donor-section">
     <Disclosure variant="section" summary={copy.heading} bind:open>
       {#if plate && view}
+        {#if regions && picture}
+          <button type="button" class="compare" aria-haspopup="dialog" onclick={compare}>
+            {copy.compare}
+          </button>
+          {#if Pair}
+            {#key code}
+              <Pair {lang} {regions} {code} {plate} {picture} bind:open={comparing} bind:instant />
+            {/key}
+          {/if}
+        {/if}
         <figure class="donor-plate">
           <div class="plate-stage">
             <div
@@ -293,6 +316,22 @@
 
 <style>
   @layer features {
+    .compare {
+      background: none;
+      padding: 0;
+      border: 0;
+      min-height: var(--control-height);
+      cursor: pointer;
+      font: inherit;
+      color: var(--accent);
+      text-align: left;
+    }
+    @media (hover: hover) {
+      .compare:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+    }
     .donor-plate {
       margin: var(--space-1) 0 0;
     }

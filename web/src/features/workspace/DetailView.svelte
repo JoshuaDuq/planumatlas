@@ -429,6 +429,7 @@
       <RegionDetail
         lang={current.lang}
         region={current.selectedRegion}
+        donorRegions={manifest.regions}
         swatch={regionSwatch}
         deficits={current.selectedRegion
           ? deficitsForRegion(deficits, current.selectedRegion.id).map(
