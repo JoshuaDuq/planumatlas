@@ -41,10 +41,10 @@ export const en = {
     (to ? `${from} ≤ z < ${to}` : `z ≥ ${from}`).replaceAll(' ', '\u00a0'),
   // `ground` is what shows where nothing is painted.
   // `floor` is the threshold the paint starts at, formatted: the published 3, or the reader's.
-  keyScale: (ground: KeyGround, floor: string) =>
-    `Mean consistency z per area; darker is more consistent. ${cap(EN_AREAS[ground])} fall below ${floor}.`,
-  keyScaleTerm: (ground: KeyGround, floor: string) =>
-    `Neurosynth term. Mean consistency z per area; darker is more consistent. ${cap(EN_AREAS[ground])} fall below ${floor}.`,
+  keyScale: (ground: KeyGround, floor: string, gaps = false) =>
+    `Mean consistency z per area; darker is more consistent. ${cap(EN_AREAS[ground])} fall below ${floor}${gaps ? ' or have no score' : ''}.`,
+  keyScaleTerm: (ground: KeyGround, floor: string, gaps = false) =>
+    `Neurosynth term. Mean consistency z per area; darker is more consistent. ${cap(EN_AREAS[ground])} fall below ${floor}${gaps ? ' or have no score' : ''}.`,
   keyAll: (ground: KeyGround) =>
     `Colour shows which function has the highest z relative to its HCP-MMP peak. ${cap(EN_AREAS[ground])} have no z\u00a0≥\u00a03 among the 11 functions shown.`,
   keyCompare: (ground: KeyGround) =>
@@ -87,10 +87,10 @@ export const fr: typeof en = {
   keyTitle: 'Fonctions neuropsychologiques',
   band: (from: string, to: string | null) =>
     (to ? `${from} ≤ z < ${to}` : `z ≥ ${from}`).replaceAll(' ', '\u00a0'),
-  keyScale: (ground: KeyGround, floor: string) =>
-    `Constance z moyenne par aire\u202f; plus foncé, plus constant. ${cap(FR_AREAS[ground])} sont sous ${floor}.`,
-  keyScaleTerm: (ground: KeyGround, floor: string) =>
-    `Terme Neurosynth. Constance z moyenne par aire\u202f; plus foncé, plus constant. ${cap(FR_AREAS[ground])} sont sous ${floor}.`,
+  keyScale: (ground: KeyGround, floor: string, gaps = false) =>
+    `Constance z moyenne par aire\u202f; plus foncé, plus constant. ${cap(FR_AREAS[ground])} sont sous ${floor}${gaps ? ' ou n’ont pas de score' : ''}.`,
+  keyScaleTerm: (ground: KeyGround, floor: string, gaps = false) =>
+    `Terme Neurosynth. Constance z moyenne par aire\u202f; plus foncé, plus constant. ${cap(FR_AREAS[ground])} sont sous ${floor}${gaps ? ' ou n’ont pas de score' : ''}.`,
   keyAll: (ground: KeyGround) =>
     `La couleur indique la fonction dont le z rapporté à son maximum HCP-MMP est le plus élevé. ${cap(FR_AREAS[ground])} n’ont aucun z\u00a0≥\u00a03 parmi les 11 fonctions affichées.`,
   keyCompare: (ground: KeyGround) =>

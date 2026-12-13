@@ -478,6 +478,7 @@ export function legendFor(
         note: (isTermId(picked.id) ? copy.keyScaleTerm : copy.keyScale)(
           ground,
           decimal(state.paintFrom ?? domains.threshold_z, 1, lang, { trim: true }),
+          state.atlas === 'julich',
         ),
         rows: bands,
       };

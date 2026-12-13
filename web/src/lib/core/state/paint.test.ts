@@ -614,6 +614,17 @@ describe('the published cdmd functions and deficits', () => {
     assert.match(note('fr')!, /sont sous 3,5\.$/);
   });
 
+  test('Julich-Brain function keys distinguish unscored gap maps from low scores', () => {
+    const note = (id: string, lang: 'en' | 'fr') => {
+      const state = { ...functionState(id, lang), atlas: 'julich', paintFrom: 3.5 };
+      const paint = paintFor(state, both)!;
+      assert.equal(paint.colors.has('julich:left:135'), false);
+      return legendFor({ ...state, paint }, { ...both, drawn: () => true })!.note;
+    };
+    assert.match(note('language', 'en')!, /fall below 3\.5 or have no score/);
+    assert.match(note('term:acoustic', 'fr')!, /sont sous 3,5 ou n’ont pas de score/);
+  });
+
   test('STATE-54 the overview keys the eleven overview functions, none pressed', () => {
     const state = functionState('all');
     const overview = legendFor(
