@@ -128,7 +128,7 @@
     </button>
   </div>
   {#if placed}
-    <p class="centre">{formatRas(placed.centre, lang)}</p>
+    <p class="centre">{formatRas(placed.centre, lang, 'landing')}</p>
     {#if !reportShown()}
       <div class="actions">
         <button type="button" class="stage-command" onclick={onReport}>

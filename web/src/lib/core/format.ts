@@ -112,14 +112,15 @@ export function parseDecimal(text: string): number {
 }
 
 /**
- * A point in RAS millimetres: signed, one decimal except for a cut's exact axis.
+ * A point in RAS millimetres. Keep a cut's exact axis, or up to the six decimal places of the
+ * published template transform for a registration landing. Other readings use one decimal.
  * French separates the axes with semicolons because its decimal mark is a comma;
  * the no-break space keeps a semicolon from starting a wrapped line.
  */
 export function formatRas(
   values: readonly number[] | null | undefined,
   lang: Language = 'en',
-  exactAxis?: number,
+  precision?: number | 'landing',
 ): string {
   if (
     !Array.isArray(values) ||
@@ -127,9 +128,12 @@ export function formatRas(
     values.some((value) => typeof value !== 'number' || !Number.isFinite(value))
   )
     return EM_DASH;
-  const axes = values.map((value, axis) =>
-    axis === exactAxis ? cutPosition(value, lang, true) : decimal(value, 1, lang, { signed: true }),
-  );
+  const axes = values.map((value, axis) => {
+    if (precision === 'landing') return cutPosition(Number(value.toFixed(6)), lang, true);
+    return axis === precision
+      ? cutPosition(value, lang, true)
+      : decimal(value, 1, lang, { signed: true });
+  });
   const separator = lang === 'fr' ? `${NARROW_NBSP}; ` : ', ';
   return withUnit(axes.join(separator), 'mm', lang);
 }

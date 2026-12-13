@@ -1,5 +1,10 @@
 import { expect, test, vi } from 'vitest';
 import type { CoordinateSpaces } from '../types/index.ts';
+import { readModel } from '../core/catalog/test-support.ts';
+import { placeNative } from '../core/coordinates/spaces.ts';
+import type { EngineLesion, LesionSphere } from '../engine/api.ts';
+import { Volume } from '../engine/slices/volume.ts';
+import { createLesionStore } from '../state/lesion.svelte.ts';
 import { createCoordinatePlacement } from './coordinates.ts';
 
 function setup(landing: [number, number, number] | null, { cut = false, cutFails = false } = {}) {
@@ -14,7 +19,7 @@ function setup(landing: [number, number, number] | null, { cut = false, cutFails
       calls.push('place');
       lesion.replaced = lesion.sphere && !lesion.coordinate ? { sphere: lesion.sphere } : null;
       lesion.coordinate = placed;
-      lesion.sphere = { centre: [Math.round(x! * 10) / 10, y!, z!], radius };
+      lesion.sphere = { centre: [x!, y!, z!], radius };
     }),
     restoreReplaced: vi.fn(() => void calls.push('restore')),
   };
@@ -66,7 +71,43 @@ function setup(landing: [number, number, number] | null, { cut = false, cutFails
   return { placement, lesion, engine, commands, calls, settle, opened, failure, supersede };
 }
 
-test('places it at the published radius, then brings the reader’s cut to its rounded centre and faces it', async () => {
+test('a registered MNI landing is measured on its own side of the thalamus boundary', () => {
+  const { coordinate_spaces: spaces } = readModel<{ coordinate_spaces: CoordinateSpaces }>(
+    'mni152/manifest.json',
+  );
+  const space = spaces.spaces.find((entry) => entry.native)!;
+  const entered: [number, number, number] = [-10, -10, 18];
+  const landing = placeNative(space.native!, entered)!;
+  // The eight aseg voxels starting at (137, 128, 134), x fastest. Rounding gives ventricle (4).
+  const grid = new Volume(
+    {
+      shape: [2, 2, 2],
+      order: 'F',
+      voxel_to_surface_ras_mm: [
+        [-1, 0, 0, -9],
+        [0, 0, 1, 6],
+        [0, -1, 0, 0],
+        [0, 0, 0, 1],
+      ],
+    },
+    new Uint16Array([4, 10, 10, 10, 4, 4, 10, 10]),
+  );
+  const measure = vi.fn((_sphere: LesionSphere) => new Promise<never>(() => {}));
+  const store = createLesionStore({
+    lesion: { measure } as unknown as EngineLesion,
+    cortex: { hold: {} as never, seeThrough: 0.2 },
+    associations: [],
+    domains: { groups: [], domains: [], regions: {} },
+    deficitGroup: String,
+  });
+  store.placeCoordinate({ entered, space: space.id }, landing, spaces.radius_mm);
+  const measured = measure.mock.calls[0]![0];
+  expect(grid.label(measured.centre)).toBe(10);
+  expect(measured.centre).toEqual(landing);
+  expect(store.sphere?.centre).toEqual(landing);
+});
+
+test('places it at the published radius, then brings the reader’s cut to the mapped centre and faces it', async () => {
   const { placement, lesion, engine, commands, calls, settle } = setup([-40.04, 20, 7], {
     cut: true,
   });
@@ -78,7 +119,7 @@ test('places it at the published radius, then brings the reader’s cut to its r
     [-40.04, 20, 7],
     5,
   );
-  expect(engine.sections.setCrosshair).toHaveBeenCalledWith([-40, 20, 7]);
+  expect(engine.sections.setCrosshair).toHaveBeenCalledWith([-40.04, 20, 7]);
   expect(commands.cut).not.toHaveBeenCalled();
   expect(calls).toEqual(['anatomy', 'place', 'crosshair', 'detail', 'face cut', 'held anterior']);
 });

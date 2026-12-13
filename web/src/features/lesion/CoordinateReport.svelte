@@ -270,7 +270,7 @@
   <p class="selection-context">{copy.entered(entered, spaceLabel)}</p>
   <p class="coordinate-fact">
     {landed[0]}<CopyValue
-      value={formatRas(sphere.centre, lang)}
+      value={formatRas(sphere.centre, lang, 'landing')}
       words={t(lang, 'inspector').copyValue}
     />{landed[1]}
   </p>
