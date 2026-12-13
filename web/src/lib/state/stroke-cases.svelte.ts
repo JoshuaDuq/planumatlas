@@ -2,11 +2,9 @@ import type { StrokeCases } from '../core/catalog/stroke-cases.ts';
 import type { EngineStrokeCases } from '../engine/api.ts';
 import type { SurfaceColor } from '../types/index.ts';
 import type { CortexHold } from './cortex-hold.svelte.ts';
+import { createDownload, type DownloadState } from './download.svelte.ts';
 
-export type CohortState =
-  | { status: 'idle' | 'loading' }
-  | { status: 'ready'; data: StrokeCases }
-  | { status: 'error'; error: unknown };
+export type CohortState = DownloadState<StrokeCases>;
 
 /** The surface colour the stage shows lesions under: the tissue's own, so no atlas colour competes. */
 const UNDER = 'tissue' satisfies SurfaceColor;
@@ -31,7 +29,7 @@ export function createStrokeCasesStore({
     setColor(color: SurfaceColor): void;
   };
 }) {
-  let cohort = $state.raw<CohortState>({ status: 'idle' });
+  const cohort = createDownload<StrokeCases>();
   let chosen = $state.raw<readonly string[]>([]);
   let drawn = $state.raw<
     { status: 'idle' | 'drawing' | 'ready' } | { status: 'error'; error: unknown }
@@ -47,21 +45,11 @@ export function createStrokeCasesStore({
   const heldColor = () =>
     heldColorState !== null && display.color === UNDER ? heldColorState : null;
 
+  const readCohort = () => engine.cases();
+
   /** The cohort, downloaded once; a failure stays failed until the reader retries it. */
   function load(): void {
-    if (!engine.available || cohort.status !== 'idle') return;
-    fetchCohort();
-  }
-
-  function fetchCohort(): void {
-    cohort = { status: 'loading' };
-    engine.cases().then(
-      (data) => (cohort = { status: 'ready', data }),
-      (error: unknown) => {
-        cohort = { status: 'error', error };
-        console.error(error);
-      },
-    );
+    if (engine.available) cohort.load(readCohort);
   }
 
   /** Taken when cases first appear; a display the reader changes while they are shown stays theirs. */
@@ -109,7 +97,7 @@ export function createStrokeCasesStore({
       return engine.available;
     },
     get cohort() {
-      return cohort;
+      return cohort.state;
     },
     /** The cases on the stage, first and second. */
     get chosen() {
@@ -139,8 +127,8 @@ export function createStrokeCasesStore({
     },
     /** The reader's Retry after a failed download: the cohort asked for again. */
     retry(): void {
-      if (cohort.status !== 'error') throw new Error('The cohort has not failed.');
-      fetchCohort();
+      if (cohort.state.status !== 'error') throw new Error('The cohort has not failed.');
+      cohort.load(readCohort, true);
     },
     /** Whether every id names a case of the cohort; downloads the cohort if need be. */
     async known(ids: readonly string[]): Promise<boolean> {
