@@ -1,18 +1,9 @@
-import copy
-
 import nibabel as nib
 import numpy as np
 import pytest
-import yaml
 
 from brain_model.layers import stroke_cases
-
-
-def write_definition(path, change):
-    definition = copy.deepcopy(yaml.safe_load(stroke_cases.DEFINITION.read_text()))
-    change(definition)
-    path.write_text(yaml.safe_dump(definition, allow_unicode=True))
-    return path
+from tests.definitions import read_changed_definition
 
 
 def row(aq="45.3", days="1449", kind="Broca"):
@@ -36,7 +27,7 @@ def test_the_shipped_definition_and_lesion_list_read():
 )
 def test_a_malformed_definition_is_refused(tmp_path, change):
     with pytest.raises(ValueError):
-        stroke_cases.read_definition(write_definition(tmp_path / "d.yaml", change))
+        read_changed_definition(stroke_cases, tmp_path / "d.yaml", change)
 
 
 def test_the_lesion_is_dated_by_its_t2_the_second_session_day():

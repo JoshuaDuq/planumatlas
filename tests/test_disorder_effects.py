@@ -1,4 +1,3 @@
-import copy
 import json
 
 import pytest
@@ -92,7 +91,7 @@ def test_a_check_fails_when_another_structure_loses_more(tmp_path):
     (lambda d: d["disorders"][0]["volume"].__setitem__("pmid", "26033243"), "PMID"),
 ])
 def test_a_definition_that_cannot_be_published_is_refused(tmp_path, change, message):
-    definition = copy.deepcopy(yaml.safe_load(disorder_effects.DEFINITION.read_text()))
+    definition = yaml.safe_load(disorder_effects.DEFINITION.read_text())
     change(definition)
     path = tmp_path / "definition.yaml"
     path.write_text(yaml.safe_dump(definition, allow_unicode=True))

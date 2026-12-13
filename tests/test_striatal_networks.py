@@ -1,4 +1,3 @@
-import copy
 import json
 
 import nibabel as nib
@@ -16,7 +15,7 @@ def definition():
 
 
 def write_definition(path, change):
-    document = copy.deepcopy(yaml.safe_load(striatal.DEFINITION.read_text()))
+    document = yaml.safe_load(striatal.DEFINITION.read_text())
     change(document)
     path.write_text(yaml.safe_dump(document, allow_unicode=True, sort_keys=False))
     return path

@@ -1,13 +1,12 @@
-import copy
 import json
 
 import numpy as np
 import pytest
-import yaml
 from nibabel.freesurfer.io import read_annot, read_geometry
 
 from brain_model.layers import cab_np, functional_regions
 from brain_model.sources import ROOT
+from tests.definitions import read_changed_definition
 
 
 def hcp_region(hemisphere, label, name, kind="cortex"):
@@ -19,13 +18,6 @@ def published_regions():
     """Every area in both hemispheres, named as the HCP-MMP annotation names them."""
     areas, _ = cab_np.read_label_key()
     return [hcp_region(side, index, name) for index, (side, name) in enumerate(areas, start=1)]
-
-
-def write_definition(path, change):
-    definition = copy.deepcopy(yaml.safe_load(functional_regions.DEFINITION.read_text()))
-    change(definition)
-    path.write_text(yaml.safe_dump(definition, allow_unicode=True))
-    return path
 
 
 def section_of(definition, area):
@@ -55,14 +47,14 @@ def test_a_contested_record_that_disagrees_with_the_listing_is_rejected(tmp_path
     def disagree(definition):
         definition["contested"]["23c"]["section"] = 18
     with pytest.raises(ValueError, match="23c is recorded in section 18 but listed in section-7"):
-        functional_regions.read_definition(write_definition(tmp_path / "d.yaml", disagree))
+        read_changed_definition(functional_regions, tmp_path / "d.yaml", disagree)
 
 
 def test_a_source_without_a_pmid_is_rejected(tmp_path):
     def unpin(definition):
         del definition["sources"]["rolls-2023-pcc"]["pmid"]
     with pytest.raises(ValueError, match="rolls-2023-pcc needs"):
-        functional_regions.read_definition(write_definition(tmp_path / "d.yaml", unpin))
+        read_changed_definition(functional_regions, tmp_path / "d.yaml", unpin)
 
 
 def test_named_regions_keep_the_published_area_lists():
@@ -79,14 +71,14 @@ def test_an_area_in_two_sections_is_rejected(tmp_path):
     def duplicate(definition):
         definition["levels"]["sections"][1]["areas"].append("V1")
     with pytest.raises(ValueError, match="V1 is in both section-1 and section-2"):
-        functional_regions.read_definition(write_definition(tmp_path / "d.yaml", duplicate))
+        read_changed_definition(functional_regions, tmp_path / "d.yaml", duplicate)
 
 
 def test_an_area_in_two_named_regions_is_rejected(tmp_path):
     def duplicate(definition):
         definition["levels"]["named"][1]["areas"].append("V1")
     with pytest.raises(ValueError, match="V1 is in both v1 and mt"):
-        functional_regions.read_definition(write_definition(tmp_path / "d.yaml", duplicate))
+        read_changed_definition(functional_regions, tmp_path / "d.yaml", duplicate)
 
 
 def test_an_area_left_out_of_every_section_is_rejected(tmp_path):
@@ -95,21 +87,21 @@ def test_an_area_left_out_of_every_section_is_rejected(tmp_path):
         definition["levels"]["sections"][1]["areas"].remove("V2")
         definition["levels"]["sections"][21]["areas"].remove("46")
     with pytest.raises(ValueError, match="Sections hold 179 areas"):
-        functional_regions.read_definition(write_definition(tmp_path / "d.yaml", drop))
+        read_changed_definition(functional_regions, tmp_path / "d.yaml", drop)
 
 
 def test_a_named_area_that_is_not_an_hcp_mmp_area_is_rejected(tmp_path):
     def invent(definition):
         definition["levels"]["named"][0]["areas"].append("dlPFC")
     with pytest.raises(ValueError, match=r"outside every section: \['dlPFC'\]"):
-        functional_regions.read_definition(write_definition(tmp_path / "d.yaml", invent))
+        read_changed_definition(functional_regions, tmp_path / "d.yaml", invent)
 
 
 def test_a_number_read_as_an_integer_is_rejected(tmp_path):
     def unquote(definition):
         definition["levels"]["named"][3]["areas"] = [4]
     with pytest.raises(ValueError, match="area names must be strings"):
-        functional_regions.read_definition(write_definition(tmp_path / "d.yaml", unquote))
+        read_changed_definition(functional_regions, tmp_path / "d.yaml", unquote)
 
 
 def test_sections_out_of_order_are_rejected(tmp_path):
@@ -117,7 +109,7 @@ def test_sections_out_of_order_are_rejected(tmp_path):
         sections = definition["levels"]["sections"]
         sections[0], sections[1] = sections[1], sections[0]
     with pytest.raises(ValueError, match="numbered 1 to 22"):
-        functional_regions.read_definition(write_definition(tmp_path / "d.yaml", swap))
+        read_changed_definition(functional_regions, tmp_path / "d.yaml", swap)
 
 
 def test_each_area_takes_its_section_and_named_region_in_each_hemisphere():

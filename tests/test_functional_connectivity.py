@@ -1,4 +1,3 @@
-import copy
 import json
 import zipfile
 
@@ -85,7 +84,7 @@ def test_a_table_that_cannot_be_published_is_refused(tmp_path, change, message):
 
 
 def test_the_scale_must_rise_between_zero_and_one(tmp_path):
-    definition = copy.deepcopy(yaml.safe_load(functional_connectivity.DEFINITION.read_text()))
+    definition = yaml.safe_load(functional_connectivity.DEFINITION.read_text())
     definition["r_scale"][1]["from"] = 0.1
     path = tmp_path / "definition.yaml"
     path.write_text(yaml.safe_dump(definition, allow_unicode=True))

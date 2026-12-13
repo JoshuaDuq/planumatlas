@@ -1,5 +1,3 @@
-import copy
-
 import nibabel as nib
 import numpy as np
 import pytest
@@ -11,7 +9,7 @@ from brain_model.sources import read_config
 
 
 def write_definition(path, change):
-    definition = copy.deepcopy(yaml.safe_load(retinotopy.DEFINITION.read_text()))
+    definition = yaml.safe_load(retinotopy.DEFINITION.read_text())
     change(definition)
     path.write_text(yaml.safe_dump(definition))
     return path

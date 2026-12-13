@@ -1,12 +1,11 @@
-import copy
 import csv
 import json
 
 import pytest
-import yaml
 
 from brain_model.layers import stimulation_responses
 from brain_model.sources import ROOT
+from tests.definitions import read_changed_definition
 from tests.script_support import load_script
 
 fetch = load_script("fetch_stimulation_responses")
@@ -14,13 +13,6 @@ fetch = load_script("fetch_stimulation_responses")
 
 def published_regions():
     return json.loads((ROOT / "public/models/cdmd/manifest.json").read_text())["regions"]
-
-
-def write_definition(path, change):
-    definition = copy.deepcopy(yaml.safe_load(stimulation_responses.DEFINITION.read_text()))
-    change(definition)
-    path.write_text(yaml.safe_dump(definition, allow_unicode=True))
-    return path
 
 
 def parcel(channels, subjects):
@@ -71,7 +63,7 @@ def test_a_region_given_two_different_labels_is_refused(tmp_path):
     def clash(definition):
         definition["targets"].append({"labels": ["HPC"], "regions": [{"atlas": "destrieux", "name": "G_insular_short"}]})
 
-    definition = stimulation_responses.read_definition(write_definition(tmp_path / "d.yaml", clash))
+    definition = read_changed_definition(stimulation_responses, tmp_path / "d.yaml", clash)
     with pytest.raises(ValueError, match="two different labels"):
         stimulation_responses.assign(published_regions(), definition, stimulation_responses.read_data(definition))
 
@@ -88,7 +80,7 @@ def test_a_region_given_two_different_labels_is_refused(tmp_path):
 )
 def test_a_definition_that_would_misassign_is_refused(tmp_path, change, message):
     with pytest.raises(ValueError, match=message):
-        stimulation_responses.read_definition(write_definition(tmp_path / "d.yaml", change))
+        read_changed_definition(stimulation_responses, tmp_path / "d.yaml", change)
 
 
 def test_counts_that_cannot_be_are_refused(tmp_path):

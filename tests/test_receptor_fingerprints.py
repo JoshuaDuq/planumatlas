@@ -1,11 +1,10 @@
-import copy
 import json
 
 import pytest
-import yaml
 
 from brain_model.layers import receptor_fingerprints
 from brain_model.sources import ROOT
+from tests.definitions import read_changed_definition
 from tests.script_support import load_script
 
 fetch = load_script("fetch_receptor_fingerprints")
@@ -13,13 +12,6 @@ fetch = load_script("fetch_receptor_fingerprints")
 
 def published_regions():
     return json.loads((ROOT / "public/models/cdmd/manifest.json").read_text())["regions"]
-
-
-def write_definition(path, change):
-    definition = copy.deepcopy(yaml.safe_load(receptor_fingerprints.DEFINITION.read_text()))
-    change(definition)
-    path.write_text(yaml.safe_dump(definition, allow_unicode=True))
-    return path
 
 
 def dataset(definition, key):
@@ -64,12 +56,12 @@ def test_two_fingerprints_on_one_region_must_be_distinct_parts(tmp_path):
     def same_part(definition):
         dataset(definition, "44v")["part"] = "dorsal"
     with pytest.raises(ValueError, match="Area 44 .* not distinct parts"):
-        receptor_fingerprints.read_definition(write_definition(tmp_path / "d.yaml", same_part))
+        read_changed_definition(receptor_fingerprints, tmp_path / "d.yaml", same_part)
 
     def lone_part(definition):
         definition["datasets"].remove(dataset(definition, "44v"))
     with pytest.raises(ValueError, match="Area 44 \\(IFG\\) takes only the dorsal part"):
-        receptor_fingerprints.read_definition(write_definition(tmp_path / "d.yaml", lone_part))
+        read_changed_definition(receptor_fingerprints, tmp_path / "d.yaml", lone_part)
 
 
 def test_the_published_fingerprints_hold_the_ebrains_values():
@@ -123,7 +115,7 @@ def test_only_an_sd_can_be_withheld(tmp_path):
     def withhold_mean(definition):
         definition["withheld"][0]["field"] = "mean"
     with pytest.raises(ValueError, match="names no published value or gives no reason"):
-        receptor_fingerprints.read_definition(write_definition(tmp_path / "d.yaml", withhold_mean))
+        read_changed_definition(receptor_fingerprints, tmp_path / "d.yaml", withhold_mean)
 
 
 def test_a_blank_sd_in_a_tab_row_is_no_sd_and_a_repeated_sample_is_refused(tmp_path):
@@ -144,5 +136,5 @@ def test_a_value_cut_at_a_comma_is_refused_rather_than_published(tmp_path):
         dataset(definition, "hOc1")["measured_in"] = "Area hOc1 (V1"
         dataset(definition, "hOc1")["17"] = None
     with pytest.raises(ValueError, match="hOc1 has unexpected keys"):
-        receptor_fingerprints.read_definition(write_definition(tmp_path / "d.yaml", cut))
+        read_changed_definition(receptor_fingerprints, tmp_path / "d.yaml", cut)
     assert dataset(receptor_fingerprints.read_definition(), "hOc1")["measured_in"] == "Area hOc1 (V1, 17, CalcS)"

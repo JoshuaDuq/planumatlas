@@ -1,25 +1,17 @@
-import copy
 import json
 
 import nibabel as nib
 import numpy as np
 import pytest
-import yaml
 
 from brain_model.layers import cerebellar_functions as functions
 from brain_model.sources import ROOT, read_config
+from tests.definitions import read_changed_definition
 from tests.script_support import load_script
 
 
 def definition():
     return functions.read_definition()
-
-
-def write_definition(path, change):
-    document = copy.deepcopy(yaml.safe_load(functions.DEFINITION.read_text()))
-    change(document)
-    path.write_text(yaml.safe_dump(document, allow_unicode=True))
-    return path
 
 
 def published():
@@ -30,12 +22,12 @@ def test_a_definition_with_a_stray_key_or_a_missing_region_is_refused(tmp_path):
     def stray(document):
         document["regions"][2]["note"] = "hand"
     with pytest.raises(ValueError, match="needs exactly"):
-        functions.read_definition(write_definition(tmp_path / "d.yaml", stray))
+        read_changed_definition(functions, tmp_path / "d.yaml", stray)
 
     def drop(document):
         document["regions"].pop()
     with pytest.raises(ValueError, match="16 regions on each side"):
-        functions.read_definition(write_definition(tmp_path / "d.yaml", drop))
+        read_changed_definition(functions, tmp_path / "d.yaml", drop)
 
 
 def test_values_name_each_region_on_its_side():

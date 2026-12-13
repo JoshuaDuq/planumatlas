@@ -1,10 +1,10 @@
-import copy
 import json
 
 import pytest
 import yaml
 
 from brain_model.layers import cab_np, neuropsych_domains
+from tests.definitions import read_changed_definition
 
 
 def hcp_region(hemisphere, label, name, kind="cortex"):
@@ -15,13 +15,6 @@ def hcp_region(hemisphere, label, name, kind="cortex"):
 def published_regions():
     areas, _ = cab_np.read_label_key()
     return [hcp_region(side, index, name) for index, (side, name) in enumerate(areas, start=1)]
-
-
-def write_definition(path, change):
-    definition = copy.deepcopy(yaml.safe_load(neuropsych_domains.DEFINITION.read_text()))
-    change(definition)
-    path.write_text(yaml.safe_dump(definition, allow_unicode=True))
-    return path
 
 
 def test_every_area_is_scored_for_every_domain():
@@ -89,7 +82,7 @@ def test_only_hcp_mmp_cortex_and_sampled_aseg_structures_are_assigned():
 def test_scores_derived_for_other_terms_are_rejected(tmp_path):
     def rename(definition):
         definition["domains"][0]["term"] = "cognition"
-    definition = neuropsych_domains.read_definition(write_definition(tmp_path / "d.yaml", rename))
+    definition = read_changed_definition(neuropsych_domains, tmp_path / "d.yaml", rename)
     with pytest.raises(ValueError, match="Scores were derived for"):
         neuropsych_domains.read_scores(definition)
 
@@ -98,25 +91,25 @@ def test_a_lesion_check_must_name_a_published_association(tmp_path):
     def invent(definition):
         definition["domains"][0]["lesion_checks"] = ["telepathy-frontal"]
     with pytest.raises(ValueError, match="no lesion association"):
-        neuropsych_domains.read_definition(write_definition(tmp_path / "d.yaml", invent))
+        read_changed_definition(neuropsych_domains, tmp_path / "d.yaml", invent)
 
 
 def test_a_domain_must_belong_to_a_defined_group(tmp_path):
     def regroup(definition):
         definition["domains"][0]["group"] = "metacognition"
     with pytest.raises(ValueError, match="unknown group"):
-        neuropsych_domains.read_definition(write_definition(tmp_path / "d.yaml", regroup))
+        read_changed_definition(neuropsych_domains, tmp_path / "d.yaml", regroup)
 
 
 def test_a_teaching_unit_must_name_a_structure_sampled_on_both_sides(tmp_path):
     def unscored(definition):
         definition["teaching_units"]["structures"]["claustrum"] = "Claustrum"
     with pytest.raises(ValueError, match="unscored structures"):
-        neuropsych_domains.read_definition(write_definition(tmp_path / "d.yaml", unscored))
+        read_changed_definition(neuropsych_domains, tmp_path / "d.yaml", unscored)
     def unbounded(definition):
         definition["teaching_units"]["minimum_share"] = 0
     with pytest.raises(ValueError, match="minimum share"):
-        neuropsych_domains.read_definition(write_definition(tmp_path / "e.yaml", unbounded))
+        read_changed_definition(neuropsych_domains, tmp_path / "e.yaml", unbounded)
 
 
 def test_each_teaching_unit_names_its_sides_structure_region_and_all_must_be_published():
@@ -142,13 +135,13 @@ def test_the_overview_flag_is_a_boolean_and_holds_some_domain(tmp_path):
     def stringly(definition):
         definition["domains"][0]["overview"] = "yes"
     with pytest.raises(ValueError, match="overview must be true or false"):
-        neuropsych_domains.read_definition(write_definition(tmp_path / "a.yaml", stringly))
+        read_changed_definition(neuropsych_domains, tmp_path / "a.yaml", stringly)
 
     def none(definition):
         for domain in definition["domains"]:
             domain.pop("overview", None)
     with pytest.raises(ValueError, match="At least one domain must be in the overview"):
-        neuropsych_domains.read_definition(write_definition(tmp_path / "b.yaml", none))
+        read_changed_definition(neuropsych_domains, tmp_path / "b.yaml", none)
 
 
 def test_lesion_checks_measure_cortical_parcels_and_mark_the_rest():
@@ -288,4 +281,4 @@ def test_destrieux_and_desikan_regions_list_the_functions_their_areas_cover():
 ])
 def test_share_atlases_need_an_annotation_and_a_floor_in_range(tmp_path, change, message):
     with pytest.raises(ValueError, match=message):
-        neuropsych_domains.read_definition(write_definition(tmp_path / "d.yaml", change))
+        read_changed_definition(neuropsych_domains, tmp_path / "d.yaml", change)

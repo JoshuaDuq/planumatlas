@@ -1,21 +1,13 @@
-import copy
 import gzip
 import json
 
 import nibabel as nib
 import numpy as np
 import pytest
-import yaml
 
 from brain_model.layers import coordinate_spaces as spaces
 from brain_model.sources import ROOT
-
-
-def write_definition(path, change):
-    document = copy.deepcopy(yaml.safe_load(spaces.DEFINITION.read_text()))
-    change(document)
-    path.write_text(yaml.safe_dump(document, allow_unicode=True))
-    return path
+from tests.definitions import read_changed_definition
 
 
 def published():
@@ -26,12 +18,12 @@ def test_a_misparsed_or_repeated_space_is_refused(tmp_path):
     def stray(document):
         document["spaces"][0]["extra"] = "cut at a comma"
     with pytest.raises(ValueError, match="has keys"):
-        spaces.read_definition(write_definition(tmp_path / "d.yaml", stray))
+        read_changed_definition(spaces, tmp_path / "d.yaml", stray)
 
     def repeat(document):
         document["alternatives"][0]["id"] = document["spaces"][0]["id"]
     with pytest.raises(ValueError, match="listed twice"):
-        spaces.read_definition(write_definition(tmp_path / "d.yaml", repeat))
+        read_changed_definition(spaces, tmp_path / "d.yaml", repeat)
 
 
 def segmentation():
