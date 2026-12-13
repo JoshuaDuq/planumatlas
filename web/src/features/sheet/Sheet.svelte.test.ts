@@ -687,7 +687,7 @@ describe('the search at rest', () => {
     await expect.element(page.getByRole('button', { name: SEARCH, exact: true })).toBeVisible();
     const field = box(searchAtRest());
     expect(field.height).toBeGreaterThanOrEqual(44);
-    expect(field.top).toBeGreaterThanOrEqual(box(handle()).top + 24 - 0.5);
+    expect(field.top).toBeGreaterThanOrEqual(box(handle()).bottom - 0.5);
     expect(box(statement()).top).toBeGreaterThanOrEqual(field.bottom - 0.5);
     // The peek grows to hold it, so the tabs are still whole.
     expect(innerHeight - box(tablist()).bottom).toBeLessThan(3);
@@ -1090,19 +1090,23 @@ describe('targets and contrast', () => {
     });
   });
 
-  test('with a name over it, the handle still has a 24 px line a pointer reaches (WCAG 2.5.8)', async () => {
-    await mount(PHONE, { selection: SELECTION });
+  test('the handle has its own touch target above search and the selected region', async () => {
+    const { recorded } = await mount(PHONE, { selection: SELECTION }, 3, {}, 'Search regions');
     await rested();
-    const rect = box(handle());
-    const x = rect.left + rect.width / 2;
-    let line = 0;
-    // A quarter pixel at a time, since the line starts on a fractional edge.
-    for (let y = rect.top + 0.125; y < rect.bottom; y += 0.25) {
-      if (document.elementFromPoint(x, y)?.closest('.sheet-handle') !== handle()) break;
-      line += 0.25;
+    for (const next of ['half', 'full', 'peek']) {
+      const rect = box(handle());
+      expect(rect.height).toBeGreaterThanOrEqual(44);
+      expect(rect.bottom).toBeLessThanOrEqual(box(strip()).top);
+      const centre = document.elementFromPoint(
+        rect.left + rect.width / 2,
+        rect.top + rect.height / 2,
+      );
+      expect(centre?.closest('button')).toBe(handle());
+      await userEvent.click(handle());
+      await rested();
+      expect(sheet().dataset.detent).toBe(next);
     }
-    // The 24 px line, less the pixel hit-testing snaps off a fractional edge; legacy measures 20.
-    expect(line).toBeGreaterThanOrEqual(23);
+    expect(recorded.calls).toEqual([]);
   });
 
   test('axe finds nothing in either theme, on a phone and a desktop, with a selection and the sheet raised', async () => {

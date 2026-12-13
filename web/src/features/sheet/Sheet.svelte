@@ -690,17 +690,20 @@
 
       /*
        * The grip: the handle's bar centred on a line of its own at the top, then the selected name and the
-       * "not clinical anatomy" statement, the clear command beside them. The handle is the whole grip, so
-       * taps on the words reach it; later children paint over it.
+       * "not clinical anatomy" statement, the clear command beside them. The handle can share the
+       * statement's space, but its centre must never land on the selection or the search button.
        */
       .sheet-grip-row {
-        /* The handle's own line, which the name beside it leaves free: WCAG 2.5.8 asks 24px, legacy gave 20 (deviations/h6-handle-target.md). */
         --handle-row: 24px;
         position: relative;
         flex: none;
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
         grid-template-rows: var(--handle-row) auto;
+      }
+      #sheet[data-panel='hidden'] .sheet-grip-row:has(.sheet-search),
+      #sheet:is([data-panel='hidden'], [data-view='list']) .sheet-grip-row[data-selection='true'] {
+        --handle-row: 44px;
       }
       .sheet-grip-row[data-selection='true'] {
         grid-template-rows: var(--handle-row) var(--lh-ui) auto var(--space-2);
@@ -712,7 +715,7 @@
         align-items: flex-start;
         justify-content: center;
         width: 100%;
-        height: 100%;
+        height: 44px;
         /* The bar centred in the top line. */
         padding: calc((var(--handle-row) - 4px) / 2) 0 0;
         border: 0;
@@ -725,6 +728,15 @@
         height: 4px;
         border-radius: var(--radius-mark);
         background: var(--border-control);
+      }
+      @media (hover: hover) and (pointer: fine) {
+        .sheet-handle:hover .sheet-handle-bar {
+          background: var(--accent-hover);
+        }
+      }
+      .sheet-handle:is(:active, :focus-visible) .sheet-handle-bar,
+      #sheet[data-dragging='true'] .sheet-handle-bar {
+        background: var(--accent);
       }
 
       .sheet-selection {
