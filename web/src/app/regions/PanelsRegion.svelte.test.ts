@@ -714,6 +714,17 @@ describe('the keymap’s ports', () => {
     );
   });
 
+  test('/ starts another search with focus on Back after opening a result', async () => {
+    await boot();
+    const field = page.getByRole('combobox', { name: 'Search regions' });
+    await userEvent.fill(field, nameOf(REGION));
+    await userEvent.keyboard('{Enter}');
+    await expect.element(page.getByRole('button', { name: 'Back to Anatomy' })).toHaveFocus();
+    await userEvent.keyboard('/motor');
+    await expect.element(field).toHaveFocus();
+    await expect.element(field).toHaveValue('motor');
+  });
+
   test('Escape inside the detail is Back to the list', async () => {
     await boot();
     engine.emit('pick', { id: REGION, point: null });
