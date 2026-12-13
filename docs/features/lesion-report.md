@@ -89,7 +89,7 @@ The tissue classes sum to 14,147 mm³, within 0.1% of the sphere's volume, $\tfr
 
 The lesion is a shape on one brain, measured against its labels. It is not a patient's lesion, and it predicts no deficit. A sphere ignores the vascular, white-matter and network shape of real lesions. Membership follows the label grid: 1 mm, or 0.8 mm for NextBrain. Structures drawn only as meshes (fornix, mammillary nuclei) have no label volume and are not measured.
 
-Function territories are group activation-consistency maps in healthy people, not lesion–deficit maps ([functions](functions.md)). Deficit findings are group-level associations mapped onto a reference anatomy ([deficits](deficits.md)). Arterial territories are typical territories registered onto this brain ([arterial territories](arterial-territories.md)).
+[Function territories](functions.md) summarize reported peaks across studies that may include clinical groups. They do not map the effects of lesions. Deficit findings are group-level associations mapped onto a reference anatomy ([deficits](deficits.md)). Arterial territories are typical territories registered onto this brain ([arterial territories](arterial-territories.md)).
 
 Streamline counts are reconstructions from one diffusion scan, not axons and not a measure of disconnection. An anatomy without its own tracts shows none. On the MNI template they are an averaged atlas's streamlines from 1,065 other people, and no callosal streamline is counted.
 

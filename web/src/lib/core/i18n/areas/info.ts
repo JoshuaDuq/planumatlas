@@ -17,7 +17,7 @@ export const en = {
     shows:
       'Each of 70 functions is one Neurosynth term: where studies of it consistently report activation, averaged over each HCP-MMP area and 19 FreeSurfer structures, and over each Julich-Brain and Schaefer area for those regions’ lists. An area belongs to a function when its mean z reaches 3. A search offers 277 further terms.',
     source:
-      'Neurosynth version 7, the activation literature of healthy groups. Studies are chosen automatically: a study counts when its abstract uses the term often enough (TF-IDF), whatever task it ran. Each map is fitted on the MNI152 template, averaged per area and painted on this brain’s areas.',
+      'Neurosynth version 7. Studies are selected by the terms in their abstracts (TF-IDF), without filtering by task or participant health. Each map is fitted on the MNI152 template, averaged per area and painted on this brain’s areas.',
     caution:
       'Activation is neither this brain nor what damage there would impair: lesion evidence is in the Deficits tab. Consistency z grows with the number of studies, so large literatures reach more areas. Signal-dropout cortex (orbitofrontal, anterior temporal) reaches few functions.',
   },
@@ -62,7 +62,7 @@ export const en = {
     source:
       'Measured in the browser against this subject’s published 1\u202fmm label volumes, the Functions territories, the Deficits findings’ cited regions and this brain’s tracts.',
     caution:
-      'It measures overlap on one brain; it predicts no deficit. A sphere ignores the vascular, white-matter and network shape of real lesions. Function territories are activation maps in healthy people, not lesion–deficit maps.',
+      'It measures overlap on one brain; it predicts no deficit. A sphere ignores the vascular, white-matter and network shape of real lesions. Function territories summarize reported peaks from studies that may include clinical groups. They do not map the effects of lesions.',
   },
   coordinate: {
     shows:
@@ -108,7 +108,7 @@ export const fr: typeof en = {
     shows:
       'Chacune des 70 fonctions est un terme Neurosynth\u202f: là où ses études rapportent une activation constante, moyennée sur chaque aire HCP-MMP et 19 structures FreeSurfer, et sur chaque aire Julich-Brain et Schaefer pour leurs listes. Une aire appartient à une fonction quand son z moyen atteint 3. La recherche propose 277 autres termes.',
     source:
-      'Neurosynth version 7, la littérature d’activation chez des groupes en bonne santé. Les études sont choisies automatiquement\u202f: une étude compte quand son résumé emploie assez souvent le terme (TF-IDF), quelle que soit sa tâche. Chaque carte est calculée sur le gabarit MNI152, moyennée par aire et peinte sur les aires de ce cerveau.',
+      'Neurosynth version 7. Les études sont sélectionnées selon les termes de leur résumé (TF-IDF), sans filtrage selon la tâche ni l’état de santé des participants. Chaque carte est calculée sur le gabarit MNI152, moyennée par aire et peinte sur les aires de ce cerveau.',
     caution:
       'Une activation n’est ni ce cerveau ni ce qu’une lésion à cet endroit altérerait\u202f: les données lésionnelles sont dans l’onglet Déficits. Le z de constance croît avec le nombre d’études, si bien que les grandes littératures atteignent plus d’aires. Le cortex à perte de signal (orbitofrontal, temporal antérieur) atteint peu de fonctions.',
   },
@@ -153,7 +153,7 @@ export const fr: typeof en = {
     source:
       'Mesurée dans le navigateur sur les volumes d’étiquettes de 1\u00a0mm publiés pour ce sujet, les territoires de l’onglet Fonctions, les régions citées par les observations de l’onglet Déficits et les faisceaux de ce cerveau.',
     caution:
-      'Elle mesure un recouvrement sur un seul cerveau\u202f; elle ne prédit aucun déficit. Une sphère ignore la forme vasculaire, de substance blanche et de réseau des lésions réelles. Les territoires des fonctions sont des cartes d’activation chez des personnes en bonne santé, et non des cartes lésion–déficit.',
+      'Elle mesure un recouvrement sur un seul cerveau\u202f; elle ne prédit aucun déficit. Une sphère ignore la forme vasculaire, de substance blanche et de réseau des lésions réelles. Les territoires des fonctions résument les pics rapportés par des études qui peuvent inclure des groupes cliniques. Ils ne cartographient pas les effets des lésions.',
   },
   coordinate: {
     shows:

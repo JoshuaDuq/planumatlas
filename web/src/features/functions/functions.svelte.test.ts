@@ -1121,13 +1121,13 @@ describe('compare', () => {
     await world.explorer.openFunction('compare:language,term:aphasia');
     await expect.poll(() => meta().textContent).toMatch(/^Both reach/);
     expect(caveats().slice(0, 2)).toEqual([
-      'Language. Where studies of healthy groups report activation: not this brain, and not what damage would impair.',
+      'Language. These studies may include clinical groups. Their reported peaks do not measure activity in this brain or predict what damage would impair.',
       'aphasia. A clinical group: its studies mostly compare people with the condition with healthy people. The map shows where they report activation, not where damage causes the condition.',
     ]);
     await world.explorer.openFunction('compare:language,working-memory');
     await expect.poll(() => title()!.textContent).toMatch(/Working memory/);
     expect(caveats()[0]).toBe(
-      'Where studies of healthy groups report activation: not this brain, and not what damage would impair.',
+      'These studies may include clinical groups. Their reported peaks do not measure activity in this brain or predict what damage would impair.',
     );
     expect(caveats()[1]).toMatch(/^Colour reflects the consistency/);
   });

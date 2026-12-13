@@ -1152,7 +1152,7 @@
   "mapMeasuring": "Measuring the overlap with your map…",
   "termsHeading": "Neurosynth terms",
   "populationsHeading": "Neurosynth clinical groups",
-  "caveat": "Where studies of healthy groups report activation: not this brain, and not what damage would impair.",
+  "caveat": "These studies may include clinical groups. Their reported peaks do not measure activity in this brain or predict what damage would impair.",
   "consistencyNote": "Colour reflects the consistency of reported activation in studies using the map’s term. It does not mean a region serves only that function or that damage there necessarily causes a deficit.",
   "overviewNote": "The overview combines several term maps.",
   "compare": "Compare",
@@ -3221,7 +3221,7 @@
   "functions": {
    "scope": "Where imaging studies of a function report activation.",
    "shows": "Each of 70 functions is one Neurosynth term: where studies of it consistently report activation, averaged over each HCP-MMP area and 19 FreeSurfer structures, and over each Julich-Brain and Schaefer area for those regions’ lists. An area belongs to a function when its mean z reaches 3. A search offers 277 further terms.",
-   "source": "Neurosynth version 7, the activation literature of healthy groups. Studies are chosen automatically: a study counts when its abstract uses the term often enough (TF-IDF), whatever task it ran. Each map is fitted on the MNI152 template, averaged per area and painted on this brain’s areas.",
+   "source": "Neurosynth version 7. Studies are selected by the terms in their abstracts (TF-IDF), without filtering by task or participant health. Each map is fitted on the MNI152 template, averaged per area and painted on this brain’s areas.",
    "caution": "Activation is neither this brain nor what damage there would impair: lesion evidence is in the Deficits tab. Consistency z grows with the number of studies, so large literatures reach more areas. Signal-dropout cortex (orbitofrontal, anterior temporal) reaches few functions."
   },
   "deficits": {
@@ -3250,7 +3250,7 @@
   "lesion": {
    "shows": "A sphere of 3 to 30<NNBSP>mm radius placed on the brain or a cut face. The report gives the tissue and regions inside it, ranks the functions and deficit findings whose regions it overlaps, and counts the reconstructed streamlines that pass through it.",
    "source": "Measured in the browser against this subject’s published 1<NNBSP>mm label volumes, the Functions territories, the Deficits findings’ cited regions and this brain’s tracts.",
-   "caution": "It measures overlap on one brain; it predicts no deficit. A sphere ignores the vascular, white-matter and network shape of real lesions. Function territories are activation maps in healthy people, not lesion–deficit maps."
+   "caution": "It measures overlap on one brain; it predicts no deficit. A sphere ignores the vascular, white-matter and network shape of real lesions. Function territories summarize reported peaks from studies that may include clinical groups. They do not map the effects of lesions."
   },
   "coordinate": {
    "shows": "A coordinate reported in a named MNI template, placed on this brain and marked with a 5<NNBSP>mm sphere. The report gives each region’s share of the sphere, never a single cortical parcel.",

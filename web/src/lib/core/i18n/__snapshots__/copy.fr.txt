@@ -1152,7 +1152,7 @@
   "mapMeasuring": "Mesure du recouvrement avec votre carte…",
   "termsHeading": "Termes Neurosynth",
   "populationsHeading": "Groupes cliniques Neurosynth",
-  "caveat": "Là où les études de groupes en bonne santé rapportent une activation<NNBSP>: ni ce cerveau, ni ce qu’une lésion altérerait.",
+  "caveat": "Ces études peuvent inclure des groupes cliniques. Les pics rapportés ne mesurent pas l’activité de ce cerveau et ne prédisent pas les effets d’une lésion.",
   "consistencyNote": "La couleur reflète la constance des activations rapportées dans les études utilisant le terme de la carte. Elle ne signifie pas qu’une région sert uniquement cette fonction ni qu’une lésion à cet endroit cause nécessairement un déficit.",
   "overviewNote": "La vue d’ensemble combine plusieurs cartes de termes.",
   "compare": "Comparer",
@@ -3221,7 +3221,7 @@
   "functions": {
    "scope": "Là où les études d’imagerie d’une fonction rapportent une activation.",
    "shows": "Chacune des 70 fonctions est un terme Neurosynth<NNBSP>: là où ses études rapportent une activation constante, moyennée sur chaque aire HCP-MMP et 19 structures FreeSurfer, et sur chaque aire Julich-Brain et Schaefer pour leurs listes. Une aire appartient à une fonction quand son z moyen atteint 3. La recherche propose 277 autres termes.",
-   "source": "Neurosynth version 7, la littérature d’activation chez des groupes en bonne santé. Les études sont choisies automatiquement<NNBSP>: une étude compte quand son résumé emploie assez souvent le terme (TF-IDF), quelle que soit sa tâche. Chaque carte est calculée sur le gabarit MNI152, moyennée par aire et peinte sur les aires de ce cerveau.",
+   "source": "Neurosynth version 7. Les études sont sélectionnées selon les termes de leur résumé (TF-IDF), sans filtrage selon la tâche ni l’état de santé des participants. Chaque carte est calculée sur le gabarit MNI152, moyennée par aire et peinte sur les aires de ce cerveau.",
    "caution": "Une activation n’est ni ce cerveau ni ce qu’une lésion à cet endroit altérerait<NNBSP>: les données lésionnelles sont dans l’onglet Déficits. Le z de constance croît avec le nombre d’études, si bien que les grandes littératures atteignent plus d’aires. Le cortex à perte de signal (orbitofrontal, temporal antérieur) atteint peu de fonctions."
   },
   "deficits": {
@@ -3250,7 +3250,7 @@
   "lesion": {
    "shows": "Une sphère de 3 à 30<NBSP>mm de rayon placée sur le cerveau ou sur une face de coupe. Le rapport donne les tissus et les régions qu’elle contient, classe les fonctions et les observations de déficit dont elle recouvre les régions, et compte les trajectoires reconstruites qui la traversent.",
    "source": "Mesurée dans le navigateur sur les volumes d’étiquettes de 1<NBSP>mm publiés pour ce sujet, les territoires de l’onglet Fonctions, les régions citées par les observations de l’onglet Déficits et les faisceaux de ce cerveau.",
-   "caution": "Elle mesure un recouvrement sur un seul cerveau<NNBSP>; elle ne prédit aucun déficit. Une sphère ignore la forme vasculaire, de substance blanche et de réseau des lésions réelles. Les territoires des fonctions sont des cartes d’activation chez des personnes en bonne santé, et non des cartes lésion–déficit."
+   "caution": "Elle mesure un recouvrement sur un seul cerveau<NNBSP>; elle ne prédit aucun déficit. Une sphère ignore la forme vasculaire, de substance blanche et de réseau des lésions réelles. Les territoires des fonctions résument les pics rapportés par des études qui peuvent inclure des groupes cliniques. Ils ne cartographient pas les effets des lésions."
   },
   "coordinate": {
    "shows": "Une coordonnée publiée dans un gabarit MNI nommé, placée sur ce cerveau et marquée d’une sphère de 5<NBSP>mm. Le rapport donne la part de la sphère dans chaque région, jamais une seule parcelle corticale.",
