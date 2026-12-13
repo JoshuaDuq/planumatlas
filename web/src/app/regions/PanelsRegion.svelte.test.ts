@@ -1024,6 +1024,27 @@ describe('the phone sheet', () => {
     expect(document.activeElement).toBe(field.element());
   });
 
+  test('a short Functions panel scrolls the field away to show a whole bilingual match', async () => {
+    await page.viewport(320, 256);
+    await boot('#tab=functions&lang=fr');
+    await userEvent.keyboard('/');
+    const field = page.getByRole('searchbox', { name: 'Rechercher une fonction' });
+    await field.fill('working');
+    const picker = detailOrList('.function-picker');
+    const row = detailOrList('[data-function="working-memory"]');
+    expect(picker.scrollTop).toBe(0);
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.element(row).toHaveFocus();
+    const box = picker.getBoundingClientRect();
+    expect(picker.scrollTop).toBeGreaterThan(0);
+    expect(row.getBoundingClientRect().top).toBeGreaterThanOrEqual(box.top);
+    expect(row.getBoundingClientRect().bottom).toBeLessThanOrEqual(box.bottom + 1);
+    await userEvent.keyboard('{ArrowUp}');
+    await expect.element(field).toHaveFocus();
+    await field.fill('langage');
+    expect(picker.scrollTop).toBe(0);
+  });
+
   test('a regular landscape search keeps the model controls in reach', async () => {
     await page.viewport(568, 320);
     await boot();

@@ -755,12 +755,33 @@
     .browser {
       overflow-anchor: none;
     }
+    /* At high zoom the pinned field alone would leave less than one result visible. */
     @container explorer-list (max-height: 12rem) {
+      .function-picker {
+        display: block;
+        --panel-inset: var(--space-2);
+        --indent: calc(var(--panel-inset) + var(--space-5));
+      }
+      .function-picker > .browser {
+        overflow: visible;
+        scroll-timeline: none;
+      }
+      .head {
+        padding-block-end: var(--space-1);
+      }
+      .head input {
+        scroll-margin-block-start: var(--control-height);
+      }
+      .group:first-child > .group-heading {
+        padding-block: var(--space-1) 0;
+        gap: var(--space-1);
+      }
       .group-heading {
         position: static;
       }
       .function-row {
         scroll-margin-block-start: 0;
+        padding-block: var(--space-1);
       }
     }
     /* In a shallow comparison panel the search scrolls with the picks, leaving the action in view. */
@@ -772,6 +793,9 @@
       }
       .function-picker:has(+ .compare-bar) {
         display: block;
+      }
+      /* These apply only when the picker has a box of its own. */
+      .function-picker {
         position: relative;
         flex: 1;
         min-height: 0;
