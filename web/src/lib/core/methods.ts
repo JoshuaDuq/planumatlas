@@ -6,6 +6,7 @@ export const METHODS_PAGES = {
   lesion: 'lesion-report',
   coordinate: 'published-coordinates',
   territory: 'arterial-territories',
+  receptors: 'receptor-fingerprints',
   overlay: 'overlays',
   functions: 'functions',
   deficits: 'deficits',

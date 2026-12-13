@@ -2183,6 +2183,7 @@
  },
  "receptors": {
   "heading": "Densités de récepteurs",
+  "compare": "Comparer les densités de récepteurs",
   "parts": "Partie échantillonnée",
   "dorsal": "Dorsale",
   "ventral": "Ventrale",
