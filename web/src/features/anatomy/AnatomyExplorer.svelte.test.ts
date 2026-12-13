@@ -45,6 +45,9 @@ describe('results', () => {
     const cuneus = optionNamed('Cuneus, left and right, Occipital');
     await expect.element(cuneus).toBeInTheDocument();
     expect(options()).toHaveLength(1);
+    // The two sides make one match. It is already announced, so the field keeps its name.
+    await expect.element(page.getByText('1 match', { exact: true })).toBeVisible();
+    await expect.element(field()).toHaveAccessibleName('Search regions');
     // Its sides are the tree's keys, left before right.
     expect(keysOf(cuneus.element()).map((key) => key.textContent)).toEqual(['L', 'R']);
     expect(input().getAttribute('aria-expanded')).toBe('true');
@@ -53,6 +56,7 @@ describe('results', () => {
     // Escape empties the field and brings the tree back.
     await userEvent.keyboard('{Escape}');
     expect(input().value).toBe('');
+    expect(document.querySelector('.search-count')).toBeNull();
     expect(visible(grid())).toBe(true);
     expect(document.activeElement).toBe(input());
   });
@@ -347,6 +351,7 @@ describe('the sentences after the list', () => {
   test('a list cut off at fifty says how many there are, and the count is not said', async () => {
     mount({ crowd: 60 });
     await search('v1');
+    await expect.element(page.getByText('50 of 61', { exact: true })).toBeVisible();
     await expect
       .element(page.getByText('Showing 50 of 61 matches. Refine the search to narrow it.'))
       .toBeInTheDocument();
@@ -354,6 +359,16 @@ describe('the sentences after the list', () => {
     await expect
       .poll(() => announced())
       .toBe('Showing 50 of 61 matches. Refine the search to narrow it.');
+  });
+
+  test('the French result count fits beside the label on a narrow phone', async () => {
+    await page.viewport(320, 568);
+    mount({ lang: 'fr', crowd: 60 });
+    const top = input().getBoundingClientRect().top;
+    await search('v1');
+    await expect.element(page.getByText('50 sur 61', { exact: true })).toBeVisible();
+    expect(input().getBoundingClientRect().top).toBe(top);
+    expect(document.documentElement.scrollWidth).toBe(window.innerWidth);
   });
 });
 

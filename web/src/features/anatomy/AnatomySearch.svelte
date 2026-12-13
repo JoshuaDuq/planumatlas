@@ -15,7 +15,7 @@
   } from '../../lib/core/catalog/catalog.ts';
   import type { HiddenReason } from '../../lib/core/catalog/visibility.ts';
   import type { Elsewhere } from '../../lib/core/elsewhere.ts';
-  import { count } from '../../lib/core/format.ts';
+  import { count, grouped } from '../../lib/core/format.ts';
   import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
   import {
     groupDisplayName,
@@ -111,6 +111,10 @@
       ),
     ),
   );
+  const matches = $derived(count(total, 'match', lang));
+  const resultCount = $derived(
+    total > here.size ? copy.shownOfTotal(grouped(here.size), grouped(total)) : matches,
+  );
   const others = $derived(trimmed ? elsewhere(trimmed) : []);
   const shared = $derived(sharedGroupNames(groups));
   const place = (row: CatalogRow) => groupDisplayName(row.label.group, row.region, shared, lang);
@@ -133,7 +137,7 @@
     if (!trimmed) return [];
     const result: Note[] = [];
     if (total > here.size) {
-      result.push({ text: copy.showingCapped(here.size, count(total, 'match', lang)) });
+      result.push({ text: copy.showingCapped(here.size, matches) });
     }
     for (const { atlas: other, rows } of matchesElsewhere(
       found.rows.filter((row) => row.reason === 'other-atlas'),
@@ -169,7 +173,7 @@
   // Said once typing pauses: the count, or what was not found and where to look instead.
   const status = $derived(
     [
-      here.size > 0 && total === here.size ? `${count(here.size, 'match', lang)}.` : null,
+      here.size > 0 && total === here.size ? `${matches}.` : null,
       ...sentences.flatMap((note) => [note.title ? `${note.title}.` : null, note.text.trim()]),
     ]
       .filter((sentence) => sentence !== null)
@@ -233,6 +237,7 @@
     bind:query
     groups={groupsOfOptions}
     label={copy.searchLabel}
+    resultCount={total ? resultCount : undefined}
     placeholder={copy.searchExample}
     listLabel={copy.searchResults}
     clearLabel={copy.clearSearch}

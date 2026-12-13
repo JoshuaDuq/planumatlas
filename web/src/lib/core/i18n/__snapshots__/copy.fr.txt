@@ -1710,6 +1710,10 @@
   "tableDownloaded": "Fichier CSV du tableau des régions téléchargé.",
   "searchLabel": "Rechercher des régions",
   "searchExample": "p. ex. hippocampe droit",
+  "shownOfTotal": [
+   "[\"Alpha\",\"\"] → \"Alpha sur \"",
+   "[\"\",\"Alpha\"] → \" sur Alpha\""
+  ],
   "searchResults": "Résultats de recherche",
   "browseAnatomy": "Parcourir l’anatomie",
   "cortex": "Cortex",

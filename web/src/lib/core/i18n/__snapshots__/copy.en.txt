@@ -1710,6 +1710,10 @@
   "tableDownloaded": "Region table CSV downloaded.",
   "searchLabel": "Search regions",
   "searchExample": "e.g. right hippocampus",
+  "shownOfTotal": [
+   "[\"Alpha\",\"\"] → \"Alpha of \"",
+   "[\"\",\"Alpha\"] → \" of Alpha\""
+  ],
   "searchResults": "Search results",
   "browseAnatomy": "Browse anatomy",
   "cortex": "Cortex",

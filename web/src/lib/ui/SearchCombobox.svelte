@@ -38,6 +38,8 @@
     groups: SearchGroup[];
     /** The field's visible label. */
     label: string;
+    /** Visible count next to the label. The debounced status already announces it. */
+    resultCount?: string;
     placeholder?: string;
     /** The listbox's accessible name. */
     listLabel: string;
@@ -58,6 +60,7 @@
     query = $bindable(),
     groups,
     label,
+    resultCount,
     placeholder,
     listLabel,
     clearLabel,
@@ -153,7 +156,12 @@
   pointed at with `aria-activedescendant`. Escape is handled only in the field.
 -->
 <div class="search">
-  <label class="search-label" for="{uid}-field">{label}</label>
+  <label class="search-label" for="{uid}-field">
+    {label}
+    {#if resultCount}
+      <span class="search-count measure" aria-hidden="true">{resultCount}</span>
+    {/if}
+  </label>
   <div class="search-box">
     <svg
       class="search-affordance"
@@ -242,6 +250,16 @@
 
 <style>
   @layer components {
+    .search-label {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      column-gap: var(--space-2);
+    }
+    .search-count {
+      margin-inline-start: auto;
+      font-weight: 400;
+    }
     .search-box {
       position: relative;
       display: flex;
