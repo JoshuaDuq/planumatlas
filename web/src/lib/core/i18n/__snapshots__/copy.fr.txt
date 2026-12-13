@@ -3427,7 +3427,7 @@
  "julichProbabilities": {
   "heading": "À la coordonnée elle-même",
   "section": "Probabilités Julich-Brain",
-  "note": "La part des cerveaux post-mortem cartographiés par Julich-Brain dans lesquels chaque aire couvrait ce point MNI, lue au voxel de 1 mm le plus proche. Elles appartiennent à la coordonnée, pas à ce cerveau.",
+  "note": "Julich-Brain estime la probabilité de trouver chaque aire au voxel de 1 mm le plus proche de ce point MNI. Ces estimations issues de cartes post-mortem décrivent la coordonnée dans l’atlas.",
   "differs": "Les parts Julich-Brain de la sphère comptent la carte de surface de l’atlas sur ce cerveau, faite à partir des mêmes cerveaux par une autre voie<NNBSP>: leur aire la plus grande peut différer de la plus probable ici.",
   "none": [
    "[\"Alpha\"] → \"Aucune aire n’atteint Alpha de probabilité ici.\"",

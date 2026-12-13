@@ -3427,7 +3427,7 @@
  "julichProbabilities": {
   "heading": "At the coordinate itself",
   "section": "Julich-Brain probabilities",
-  "note": "The share of the post-mortem brains Julich-Brain mapped in which each area covered this MNI point, read at its nearest 1 mm voxel. They belong to the coordinate, not to this brain.",
+  "note": "Julich-Brain estimates the probability of finding each area at the 1 mm voxel nearest this MNI point. These estimates describe the coordinate in the atlas and come from post-mortem maps.",
   "differs": "The sphere’s Julich-Brain shares count the atlas’s surface map on this brain, made from the same brains another way: their largest area can differ from the most probable one here.",
   "none": [
    "[\"Alpha\"] → \"No area is at least Alpha probable here.\"",
