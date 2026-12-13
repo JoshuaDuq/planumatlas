@@ -1,19 +1,7 @@
 import { expect, it } from 'vitest';
 import { readModel } from '../../lib/core/catalog/test-support.ts';
 import type { Manifest } from '../../lib/types/index.ts';
-import {
-  indexLabels,
-  findLabels,
-  appendMark,
-  compareSets,
-  comparisonFor,
-  parseSet,
-  setText,
-  readSets,
-  writeSets,
-  validTitle,
-  type Marks,
-} from './sets.ts';
+import { indexLabels, findLabels, appendMark, parseSet, setText, type Marks } from './sets.ts';
 
 const cdmd = readModel<Manifest>('cdmd/manifest.json'),
   mni = readModel<Manifest>('mni152/manifest.json');
@@ -25,10 +13,6 @@ const left = 'hcp-mmp:left:1',
 const draft: Marks = [
   { region: left, color: 'pink' },
   { region: right, color: 'blue' },
-];
-const other: Marks = [
-  { region: right, color: 'pink' },
-  { region: deep, color: 'green' },
 ];
 
 it('offers only real labels and a DOI for every source including cuts and supplemental structures', () => {
@@ -111,85 +95,8 @@ it('round trips only the anatomy, ordered IDs and colours, ignoring the rest of 
   });
 });
 
-it('compares exact IDs regardless of ink, keeps sides distinct and never recolours originals', () => {
-  const x = compareSets(draft, other);
-  expect(x.onlyA).toEqual([{ region: left, color: 'blue' }]);
-  expect(x.both).toEqual([{ region: right, color: 'green' }]);
-  expect(x.onlyB).toEqual([{ region: deep, color: 'raspberry' }]);
-  expect(x.combined).toEqual([...x.onlyA, ...x.both, ...x.onlyB]);
-  expect(compareSets(other, draft).combined?.map((m) => m.region)).toEqual([right, deep, left]);
-  expect(other[0]!.color).toBe('pink');
-});
-
-it('keeps the comparison legend tied to the two inputs until a new edit or partner', () => {
-  const target = { name: 'B', marks: other };
-  const first = comparisonFor({ marks: draft }, target);
-  const combined = { marks: first.combined!, origin: first.origin };
-  const after = comparisonFor(combined, target);
-  expect(after.pinned).toBe(true);
-  expect(after.onlyB).toEqual([{ region: deep, color: 'raspberry' }]);
-  expect(after.both).toEqual(first.both);
-  expect(comparisonFor({ marks: combined.marks }, target).onlyB).toEqual([]);
-  expect(comparisonFor(combined, { name: 'A', marks: draft }).onlyA).toEqual([
-    { region: deep, color: 'blue' },
-  ]);
-});
-
 it('never discards mixed input before a fragment or after a second link', () => {
-  const link = setText('cdmd', other);
+  const link = setText('cdmd', [{ region: deep, color: 'green' }]);
   expect(parseSet(a, left + ',' + link, [])).toEqual({ issue: 'link' });
   expect(parseSet(a, link + '&lang=en' + link, [])).toEqual({ issue: 'link' });
-});
-
-it('keeps every partition usable when the combined selection exceeds twelve', () => {
-  const twelve: Marks = a.entries.slice(0, 12).map(({ r }) => ({ region: r.id, color: 'green' }));
-  const full = compareSets(twelve, draft);
-  expect(full.combined).toBeNull();
-  expect(full.onlyA).toHaveLength(12);
-  expect(compareSets(twelve, twelve).combined).toHaveLength(12);
-  expect(parseSet(a, left, twelve)).toEqual({ issue: 'full' });
-  expect(() => appendMark(twelve, left)).toThrow(RangeError);
-});
-
-it('scopes storage to one anatomy and reports denied access or quota failures', () => {
-  const values = new Map<string, string>();
-  const store = () => ({
-    getItem: (k: string) => values.get(k) ?? null,
-    setItem: (k: string, v: string) => {
-      values.set(k, v);
-    },
-  });
-  const blocked = () => {
-    throw Error('denied');
-  };
-  const sets = [{ name: 'Visual', marks: draft }];
-  expect(writeSets(a, sets, store)).toBe(true);
-  expect(readSets(a, store)).toEqual(sets);
-  expect(readSets(b, store)).toEqual([]);
-  expect(readSets(a, blocked)).toBeNull();
-  expect(writeSets(a, sets, blocked)).toBe(false);
-});
-
-it('refuses a corrupt library as a unit, including stale IDs, repeated names and invalid colours', () => {
-  const saved = { name: 'Visual', marks: draft };
-  expect(validTitle(' visual ', [])).toBe(false);
-  expect(validTitle('VIsual', [saved])).toBe(false);
-  expect(validTitle('Y'.repeat(61), [])).toBe(false);
-  const store = (s: string) => () => ({ getItem: () => s, setItem: () => {} });
-  expect(readSets(a, store('{'))).toBeNull();
-  for (const marks of [
-    [],
-    [...draft, ...draft],
-    [{ region: left, color: 'ochre' }],
-    [{ region: 'pam50:left:missing', color: 'green' }],
-  ]) {
-    expect(readSets(a, store(JSON.stringify([saved, { name: 'Bad', marks }])))).toBeNull();
-  }
-  expect(readSets(a, store(JSON.stringify([saved, saved])))).toBeNull();
-  expect(
-    readSets(
-      a,
-      store(JSON.stringify(Array.from({ length: 25 }, (_, i) => ({ ...saved, name: String(i) })))),
-    ),
-  ).toBeNull();
 });

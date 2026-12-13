@@ -126,7 +126,7 @@ No name is drawn while the brain is exploded, the tract reference is shown alone
 
 ### Compare left and right
 
-Open a surface region’s **Measurements and source → Compare left and right**. The selected pair comes first. Switch label sets, search by name or source label, or paste the `id` column from the region table. Either side identifies its pair. Repeating an ID or including both sides counts the pair once. The panel lists unmatched IDs separately. Expand a pair to see both source names and IDs and to open either region in 3D. The CSV exports all matching pairs in the chosen order, with the measurements, units, index definition and sources. Filters remain in memory in this panel.
+Open a surface region’s **Measurements and source → Compare left and right**. The selected pair comes first. On the MNI template the panel shows the selected pair alone. Switch label sets, search by name or source label, or paste the `id` column from the region table. Either side identifies its pair. Repeating an ID or including both sides counts the pair once. The panel lists unmatched IDs separately. Expand a pair to see both source names and IDs and to open either region in 3D. The CSV exports all matching pairs in the chosen order, with the measurements, units, index definition and sources. Filters remain in memory in this panel.
 
 Each pair needs exactly one surface per side with identical `source_name` in the same set. HCP-MMP and aseg require and strip their respective side prefixes. Teaching units also require matching `source_atlas`. The comparison excludes Schaefer because a network name and ordinal alone cannot establish correspondence. It also excludes midline regions, cut-only labels, ambiguous or unmatched names and pairs missing a valid positive measurement. **Excluded labels** explains each omission among the surfaces of the chosen set.
 
@@ -147,11 +147,7 @@ The highlights are a paint (`highlightPaint`): each region in its colour and eve
 
 In Anatomy, open **Display → Highlight sets**. The draft starts from the current highlights. Search either language, filter by side or current layers, or paste exact Planum IDs and unambiguous source names. A pasted link must name the same anatomy. The editor reads only the highlights and never visits the link. Unknown, repeated or ambiguous labels and selections over twelve are rejected together. The text download carries only the anatomy and ordered marks in the same link format.
 
-Save up to 24 named copies per anatomy for this tab. If session storage is blocked or unreadable, the editor keeps changes in memory while this anatomy remains open. Under **Saved**, compare exact IDs, including atlas and side. Blue marks the draft alone, green marks both lists and raspberry marks the saved list alone. This compares label membership. It measures no anatomical overlap. Use a single group, load the saved colours or combine the groups if they fit.
-
-When a group or combination becomes the draft, the legend keeps the two original inputs. **Compare the updated draft** recalculates membership. Editing the draft also starts a fresh comparison.
-
-Only **Apply** changes the stage. It preserves layer settings and uses the usual highlight priority. The editor flags hidden labels and links each source to the current manifest and the primary studies in [References](../reference/references.md). The previous selection can be recalled while the editor stays loaded. Closing the dialog discards unsaved edits. The editor is available on CDMD and MNI152 when no user map is drawn.
+Only **Apply** changes the stage. It preserves layer settings and uses the usual highlight priority. The editor flags hidden labels and links each source to the current manifest and the primary studies in [References](../reference/references.md). Closing the dialog discards edits that were not applied. The editor is available on CDMD and MNI152 when no user map is drawn.
 
 ## Display
 

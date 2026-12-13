@@ -17,22 +17,7 @@
   import Select from '../../lib/ui/Select.svelte';
   import { downloadText } from '../../lib/ui/download.ts';
   import ExternalLink from '../info/ExternalLink.svelte';
-  import {
-    appendMark,
-    comparisonFor,
-    type Draft,
-    findLabels,
-    indexLabels,
-    MAX_NAME,
-    MAX_SETS,
-    parseSet,
-    readSets,
-    setText,
-    validTitle,
-    writeSets,
-    type Marks,
-    type NamedSet,
-  } from './sets.ts';
+  import { appendMark, findLabels, indexLabels, parseSet, setText, type Marks } from './sets.ts';
 
   let {
     manifest,
@@ -57,24 +42,15 @@
     inspector = $derived(t(lang, 'inspector')),
     sides = $derived(t(lang, 'sides'));
   const index = untrack(() => indexLabels(manifest));
-  const data = readSets(index);
-  let stored = $state(data !== null),
-    library = $state.raw<NamedSet[]>(data ?? []);
-  let working = $state.raw<Draft>({ marks: [] }),
-    history = $state.raw<Draft[]>([]),
-    previous = $state.raw<Marks | null>(null);
-  const draft = $derived(working.marks);
-  let tab = $state<'find' | 'paste' | 'saved'>('find'),
+  let draft = $state.raw<Marks>([]),
+    history = $state.raw<Marks[]>([]);
+  let tab = $state<'find' | 'paste'>('find'),
     query = $state(''),
     side = $state<'all' | Region['hemisphere']>('all'),
     activeOnly = $state(false),
     limit = $state(20);
   let input = $state(''),
-    replace = $state(false),
-    title = $state(''),
-    notice = $state(''),
-    chosen = $state(''),
-    deleting = $state(false);
+    replace = $state(false);
   let roster = $state<HTMLElement>(),
     choices = $state<HTMLElement>(),
     results = $state<HTMLElement>();
@@ -99,9 +75,6 @@
       : [],
   );
   const preview = $derived(parseSet(index, input, replace ? [] : draft));
-  const saveName = $derived(title.trim());
-  const saved = $derived(library.find((s) => s.name === chosen) ?? library[0]);
-  const diff = $derived(saved ? comparisonFor(working, saved) : null);
   const changed = $derived(
     setText(index.anatomy, draft) !== setText(index.anatomy, highlights.list),
   );
@@ -121,7 +94,7 @@
 
   $effect(() => {
     if (!open) return;
-    working = { marks: untrack(() => highlights.list) };
+    draft = untrack(() => highlights.list);
     tab = 'find';
     query = '';
     side = 'all';
@@ -129,9 +102,6 @@
     limit = 20;
     history = [];
     input = '';
-    title = '';
-    notice = '';
-    deleting = false;
     replace = false;
   });
   $effect(() => {
@@ -158,11 +128,9 @@
     target?.focus({ preventScroll: true });
     target?.scrollIntoView({ block: 'start' });
   }
-  function edit(next: Marks, origin?: Draft['origin']) {
-    history = [...history.slice(-29), working];
-    working = { marks: next, origin };
-    notice = '';
-    deleting = false;
+  function edit(next: Marks) {
+    history = [...history.slice(-29), draft];
+    draft = next;
   }
   function toggle(id: string) {
     if (has(id)) edit(draft.filter((m) => m.region !== id));
@@ -174,20 +142,7 @@
     const buttons = roster?.querySelectorAll<HTMLButtonElement>('.remove');
     (buttons?.[Math.min(i, buttons.length - 1)] ?? roster)?.focus();
   }
-  function update(next: NamedSet[]) {
-    library = next;
-    if (stored) stored = writeSets(index, next);
-  }
-  function save() {
-    if (!draft.length || library.length >= MAX_SETS || !validTitle(saveName, library)) return;
-    chosen = saveName;
-    update([...library, { name: chosen, marks: draft }]);
-    notice = copy.savedAs + ' · ' + chosen;
-    title = '';
-    deleting = false;
-  }
   function apply() {
-    previous = highlights.list;
     highlights.replace(draft);
     if (draft.length && highlights.status === 'lifted') highlights.show();
     open = false;
@@ -225,17 +180,9 @@
       <div class="panes">
         <section bind:this={choices} tabindex="-1" aria-label={t(lang, 'display').sets}>
           <div class="row modes">
-            {#each ['find', 'paste', 'saved'] as const as key (key)}
-              <button
-                type="button"
-                aria-pressed={tab === key}
-                onclick={() => {
-                  tab = key;
-                  deleting = false;
-                  notice = '';
-                }}
-              >
-                {copy[key]}{key === 'saved' ? ' (' + library.length + ')' : ''}
+            {#each ['find', 'paste'] as const as key (key)}
+              <button type="button" aria-pressed={tab === key} onclick={() => (tab = key)}>
+                {copy[key]}
               </button>
             {/each}
           </div>
@@ -295,7 +242,7 @@
                   {copy.more}
                 </button>{/if}
             </div>
-          {:else if tab === 'paste'}
+          {:else}
             <p>{copy.example}</p>
             <label for={uid + '-paste'}>{copy.input}</label>
             <textarea
@@ -334,100 +281,6 @@
                 {replace ? copy.replace : copy.add}
               </button>
             {/if}
-          {:else}
-            {#if saved && diff}
-              {@const target = saved}
-              <label for={uid + '-saved'}>{copy.choose}</label>
-              <Select
-                id={uid + '-saved'}
-                value={target.name}
-                options={library.map((s) => ({
-                  value: s.name,
-                  label: s.name + ' · ' + s.marks.length,
-                }))}
-                onchange={(s) => {
-                  chosen = s;
-                  deleting = false;
-                  notice = '';
-                }}
-              />
-              <div class="row">
-                <button
-                  type="button"
-                  onclick={() => {
-                    edit(target.marks);
-                    jump(roster);
-                  }}
-                >
-                  {copy.load}
-                </button>
-                {#if deleting}
-                  <button
-                    type="button"
-                    onclick={() => {
-                      update(library.filter((s) => s !== target));
-                      chosen = '';
-                      deleting = false;
-                      notice = '';
-                      jump(choices);
-                    }}
-                  >
-                    {copy.yes} · {target.name}
-                  </button>
-                  <button type="button" onclick={() => (deleting = false)}>{copy.no}</button>
-                {:else}
-                  <button type="button" onclick={() => (deleting = true)}>{copy.del}</button>
-                {/if}
-              </div>
-              <p class="note">{copy.compare}</p>
-              {#if diff.pinned}
-                <p role="status">{copy.pinned}</p>
-                <button type="button" onclick={() => (working = { marks: draft })}>
-                  {copy.refresh}
-                </button>
-              {/if}
-              <div class="groups">
-                {#each ['onlyA', 'both', 'onlyB'] as const as group (group)}
-                  {@const list = diff[group]}
-                  <div class="group">
-                    <div class="row">
-                      {#if list[0]}<span
-                          class="dot"
-                          style:background={networkCss(HIGHLIGHT_RGB[list[0].color])}
-                        ></span>{/if}
-                      <strong>{copy[group]} · {list.length}</strong>
-                      {#if list.length}<button
-                          type="button"
-                          aria-label={copy.use + ' · ' + copy[group]}
-                          onclick={() => {
-                            edit(list, diff!.origin);
-                            jump(roster);
-                          }}
-                        >
-                          {copy.use}
-                        </button>{/if}
-                    </div>
-                    {#each list as mark (mark.region)}{@render label(mark.region)}{/each}
-                  </div>
-                {/each}
-              </div>
-              {#if diff.combined}
-                {@const union = diff.combined}
-                <button
-                  type="button"
-                  class="primary"
-                  onclick={() => {
-                    edit(union, diff!.origin);
-                    jump(roster);
-                  }}
-                >
-                  {copy.combine} · {union.length}
-                </button>
-              {:else}<p>{copy.over}</p>{/if}
-            {:else}<p>{copy.empty}</p>{/if}
-            {#if previous}<button type="button" onclick={() => edit(previous!)}>
-                {copy.prev} · {previous.length}
-              </button>{/if}
           {/if}
         </section>
 
@@ -438,9 +291,8 @@
               type="button"
               disabled={!history.length}
               onclick={() => {
-                working = history.at(-1)!;
+                draft = history.at(-1)!;
                 history = history.slice(0, -1);
-                notice = '';
               }}
             >
               {copy.undo}
@@ -507,35 +359,6 @@
               </button>{/if}
           </div>
           <div class="save">
-            <label for={uid + '-title'}>{copy.title} · {library.length}/{MAX_SETS}</label>
-            <div class="name">
-              <input
-                type="text"
-                id={uid + '-title'}
-                maxlength={MAX_NAME}
-                autocomplete="off"
-                bind:value={title}
-                oninput={() => (notice = '')}
-              />
-              <button
-                type="button"
-                disabled={!draft.length ||
-                  library.length >= MAX_SETS ||
-                  !validTitle(saveName, library)}
-                onclick={save}
-              >
-                {copy.save}
-              </button>
-            </div>
-            <p role="status">
-              {notice ||
-                (library.length >= MAX_SETS
-                  ? copy.limit
-                  : saveName && !validTitle(saveName, library)
-                    ? copy.duplicate
-                    : '')}
-            </p>
-            <p class="note">{stored ? copy.stored : copy.memory}</p>
             <button type="button" disabled={!draft.length} onclick={download}>{copy.file}</button>
           </div>
         </section>
@@ -589,8 +412,7 @@
     }
     .panes,
     .filters,
-    .member,
-    .name {
+    .member {
       display: grid;
       align-items: start;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
@@ -599,8 +421,7 @@
     .panes {
       margin-bottom: var(--space-3);
     }
-    .filters,
-    .name {
+    .filters {
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: end;
       gap: var(--space-2);
@@ -674,7 +495,6 @@
       margin-block: var(--space-2);
     }
     .results,
-    .groups,
     .roster,
     .prelist {
       overflow: auto;
@@ -690,8 +510,7 @@
       margin-block: var(--space-2);
     }
     .choice,
-    .member,
-    .group {
+    .member {
       padding: var(--space-2) var(--space-1);
       border-bottom: 1px solid var(--border-subtle);
     }
@@ -735,11 +554,9 @@
       padding-top: var(--space-3);
       border-top: 1px solid var(--border-subtle);
     }
-    .name,
     textarea {
       margin-top: var(--space-1);
     }
-    input[type='text'],
     textarea {
       min-width: 0;
       width: 100%;
@@ -753,9 +570,6 @@
     }
     textarea {
       resize: vertical;
-    }
-    .group .identity {
-      padding-block: var(--space-1);
     }
     .jump {
       display: none;
@@ -777,8 +591,7 @@
       .jump {
         display: block;
       }
-      .results,
-      .groups {
+      .results {
         max-height: 36dvh;
       }
       .modes {

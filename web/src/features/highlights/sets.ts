@@ -2,15 +2,9 @@ import { labelOf } from '../../lib/core/catalog/labels.ts';
 import { decodeState, encodeState } from '../../lib/core/state/url-state.ts';
 import { HIGHLIGHT_COLORS, MAX_HIGHLIGHTS } from '../../lib/types/constants.ts';
 import type { HighlightedRegion, HighlightColor, Manifest, Region } from '../../lib/types/index.ts';
-import { labelSources } from '../stage/practice.ts';
+import { labelSources } from '../../lib/core/catalog/label-sources.ts';
 
 export type Marks = readonly HighlightedRegion[];
-export interface NamedSet {
-  name: string;
-  marks: Marks;
-}
-export const MAX_SETS = 24;
-export const MAX_NAME = 60;
 const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
 // Additional label sources from docs/reference/references.md, outside the surface and cut menus.
@@ -133,101 +127,4 @@ export function parseSet(index: Index, input: string, base: Marks): Result {
     marks = appendMark(marks, id, color);
   }
   return { marks };
-}
-
-/** Compare exact membership. Keep the draft order first and append new IDs in saved order. */
-export function compareSets(a: Marks, b: Marks) {
-  const hasA = new Set(a.map((m) => m.region)),
-    hasB = new Set(b.map((m) => m.region));
-  const group = (list: Marks, color: HighlightColor) =>
-    list.map(({ region }) => ({ region, color }));
-  const onlyA = group(
-    a.filter((m) => !hasB.has(m.region)),
-    'blue',
-  );
-  const both = group(
-    a.filter((m) => hasB.has(m.region)),
-    'green',
-  );
-  const onlyB = group(
-    b.filter((m) => !hasA.has(m.region)),
-    'raspberry',
-  );
-  const combined = [
-    ...a.map(({ region }) => ({
-      region,
-      color: hasB.has(region) ? ('green' as const) : ('blue' as const),
-    })),
-    ...onlyB,
-  ];
-  return { onlyA, both, onlyB, combined: combined.length <= MAX_HIGHLIGHTS ? combined : null };
-}
-
-export interface Draft {
-  marks: Marks;
-  origin?: { marks: Marks; target: NamedSet };
-}
-
-// Applying a union to the working list must not turn the saved-only group green.
-export function comparisonFor(draft: Draft, target: NamedSet) {
-  const pinned = draft.origin?.target === target;
-  const marks = pinned ? draft.origin!.marks : draft.marks;
-  return { ...compareSets(marks, target.marks), pinned, origin: { marks, target } };
-}
-
-function validMarks(index: Index, list: unknown): list is Marks {
-  return (
-    Array.isArray(list) &&
-    list.length > 0 &&
-    list.length <= MAX_HIGHLIGHTS &&
-    list.every((m) => index.ids.has(m?.region) && HIGHLIGHT_COLORS.includes(m.color)) &&
-    new Set(list.map((m) => m.region)).size === list.length
-  );
-}
-export function validTitle(name: string, sets: readonly NamedSet[]) {
-  return (
-    !!name &&
-    name.trim() === name &&
-    name.length <= MAX_NAME &&
-    !/[\r\n\t]/.test(name) &&
-    !sets.some((s) => s.name.toLowerCase() === name.toLowerCase())
-  );
-}
-
-type Store = Pick<Storage, 'getItem' | 'setItem'>;
-const storageKey = (index: Index) => 'planum.highlightSets.v1.' + index.anatomy;
-export function readSets(
-  index: Index,
-  storage: () => Store = () => sessionStorage,
-): NamedSet[] | null {
-  try {
-    const raw = storage().getItem(storageKey(index));
-    if (raw === null) return [];
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed) || parsed.length > MAX_SETS) return null;
-    const result: NamedSet[] = [];
-    for (const s of parsed) {
-      if (typeof s?.name !== 'string' || !validTitle(s.name, result) || !validMarks(index, s.marks))
-        return null;
-      result.push({
-        name: s.name,
-        marks: s.marks.map(({ region, color }: HighlightedRegion) => ({ region, color })),
-      });
-    }
-    return result;
-  } catch {
-    return null;
-  }
-}
-export function writeSets(
-  index: Index,
-  sets: NamedSet[],
-  storage: () => Store = () => sessionStorage,
-) {
-  try {
-    storage().setItem(storageKey(index), JSON.stringify(sets));
-    return true;
-  } catch {
-    return false;
-  }
 }
