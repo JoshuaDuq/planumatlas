@@ -1,34 +1,25 @@
 // How a published 17-network file is laid on an atlas's cortex meshes.
 import { describe, expect, test } from 'vitest';
-import { BufferAttribute, BufferGeometry, Mesh, MeshPhysicalMaterial } from 'three';
-import type { Region } from '../../types/index.ts';
-import type { AnatomicalUserData } from '../render/materials.ts';
 import { attachNetworks17 } from './networks-17.ts';
+import { region, vertexMesh } from './vertex-test-support.ts';
+import type { VertexMesh } from './vertex-test-support.ts';
 
 function mesh(id: string, vertices: number) {
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(new Float32Array(vertices * 3), 3));
-  const material = new MeshPhysicalMaterial();
-  material.userData = {
+  return vertexMesh(id, vertices, {
     network17: {
       network17Codes: { value: null },
       network17Width: { value: 1 },
       network17Ready: { value: false },
     },
-  } satisfies Pick<AnatomicalUserData, 'network17'>;
-  const shown = new Mesh(geometry, material);
-  shown.userData['region_id'] = id;
-  return shown;
+  });
 }
 
-const region = (id: string, atlas: string, vertexCount?: number) =>
-  ({ id, atlas, vertex_count: vertexCount }) as Region;
-const uniforms = (shown: Mesh) =>
-  (shown.material as MeshPhysicalMaterial).userData['network17'] as AnatomicalUserData['network17'];
-const texels = (shown: Mesh) => [
+const uniforms = (shown: VertexMesh) => shown.material.userData.network17;
+const texels = (shown: VertexMesh) => [
   ...(uniforms(shown)!.network17Codes.value!.image.data as Uint8Array),
 ];
-const ready = (meshes: Mesh[]) => meshes.map((shown) => uniforms(shown)!.network17Ready.value);
+const ready = (meshes: VertexMesh[]) =>
+  meshes.map((shown) => uniforms(shown)!.network17Ready.value);
 
 describe('a 17-network file on its cortex', () => {
   // Meshes in another order than the regions: the regions' order decides.
