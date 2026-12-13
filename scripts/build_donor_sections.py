@@ -44,8 +44,8 @@ from skimage import measure
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from brain_model.sources import ROOT, sha256, write_json
-from segment_nextbrain import ATLAS, tree_sha256
+from brain_model.sources import ROOT, sha256, tree_sha256, write_json
+from segment_nextbrain import ATLAS
 
 Image.MAX_IMAGE_PIXELS = None
 

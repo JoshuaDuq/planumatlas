@@ -98,6 +98,15 @@ def sha256(path):
     return digest.hexdigest()
 
 
+def tree_sha256(directory):
+    """Hash sorted relative paths and file checksums, excluding macOS AppleDouble metadata."""
+    digest = hashlib.sha256()
+    files = (p for p in directory.rglob("*") if p.is_file() and not p.name.startswith("._"))
+    for path in sorted(files):
+        digest.update(f"{path.relative_to(directory)}\0{sha256(path)}\n".encode())
+    return digest.hexdigest()
+
+
 def scoped_sources(document, anatomy):
     return {
         **document,

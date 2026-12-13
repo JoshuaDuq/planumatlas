@@ -1,5 +1,6 @@
 """Which brain gets published is a configuration choice, not a code path."""
 
+import hashlib
 import json
 
 import pytest
@@ -110,6 +111,23 @@ def test_layers_are_what_the_anatomy_declares():
     assert not declares(resolve_config({**document(), "anatomy": "first"}), "nextbrain")
     with pytest.raises(ValueError, match="Unknown layer"):
         declares(config, "tracts")
+
+
+def test_tree_checksum_pins_paths_and_contents_but_skips_appledouble_files(tmp_path):
+    from brain_model.sources import tree_sha256
+
+    (tmp_path / "z").write_bytes(b"last")
+    folder = tmp_path / "atlas"
+    folder.mkdir()
+    label = folder / "label"
+    label.write_bytes(b"first")
+    (folder / "._label").write_bytes(b"metadata")
+
+    records = (
+        f"{label.relative_to(tmp_path)}\0{hashlib.sha256(b'first').hexdigest()}\n"
+        f"z\0{hashlib.sha256(b'last').hexdigest()}\n"
+    )
+    assert tree_sha256(tmp_path) == hashlib.sha256(records.encode()).hexdigest()
 
 
 def test_sources_are_scoped_to_the_anatomy_whose_build_reads_them():

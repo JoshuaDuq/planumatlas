@@ -9,7 +9,6 @@ few points for the viewer's test (web/src/lib/core/coordinates/julich-probabilit
 
 import argparse
 import gzip
-import hashlib
 import json
 import sys
 import urllib.parse
@@ -24,7 +23,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.layers import julich_probabilities as layer
-from brain_model.sources import ROOT, read_config, sha256, write_json
+from brain_model.sources import ROOT, read_config, sha256, tree_sha256, write_json
 
 CACHE = ROOT / "data/cache/julich-brain"
 LICENSE = ROOT / "public/models/licenses/Julich-Brain-CC-BY-NC-SA-4.0.pdf"
@@ -52,14 +51,6 @@ def download(bucket, remote):
         urllib.request.urlretrieve(f"{bucket}/{remote}?redirect=true", part)
         part.rename(path)
     return path
-
-
-def tree_sha256(directory):
-    """As scripts/segment_nextbrain.py pins a tree: sorted `<path>\\0<sha256>\\n` lines."""
-    digest = hashlib.sha256()
-    for path in sorted(p for p in directory.rglob("*") if p.is_file() and not p.name.startswith("._")):
-        digest.update(f"{path.relative_to(directory)}\0{sha256(path)}\n".encode())
-    return digest.hexdigest()
 
 
 def fetch(definition):

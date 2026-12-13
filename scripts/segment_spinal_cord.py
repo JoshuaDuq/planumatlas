@@ -8,7 +8,6 @@ A step whose output is already in the work directory is not run again.
 """
 
 import argparse
-import hashlib
 import json
 import os
 import subprocess
@@ -21,7 +20,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.layers import spinal_cord
-from brain_model.sources import ROOT, read_config, sha256
+from brain_model.sources import ROOT, read_config, sha256, tree_sha256
 
 CACHE = ROOT / "data/cache"
 SCT = {
@@ -39,14 +38,6 @@ PAM50 = {
     "url": "https://github.com/spinalcordtoolbox/PAM50/releases/download/r20250730/PAM50-r20250730.zip",
     "tree_sha256": "4cc9cb645a9d239e04466fd55e2b10290a9e58c64882f9d8434bb1fbd1ea1158",
 }
-
-
-def tree_sha256(directory):
-    digest = hashlib.sha256()
-    # Skip macOS AppleDouble files, which are metadata, not content.
-    for path in sorted(p for p in directory.rglob("*") if p.is_file() and not p.name.startswith("._")):
-        digest.update(f"{path.relative_to(directory)}\0{sha256(path)}\n".encode())
-    return digest.hexdigest()
 
 
 def verify_runtime():
