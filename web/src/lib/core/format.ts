@@ -139,5 +139,7 @@ export function millimetres(value: number, lang: Language = 'en'): string {
 /** A fraction as a whole percentage. */
 export function percent(fraction: number, lang: Language = 'en'): string {
   const rounded = decimal(fraction * 100, 0, lang);
-  return withUnit(fraction > 0 && rounded === '0' ? '<1' : rounded, '%', lang);
+  if (fraction > 0 && rounded === '0') return withUnit('<1', '%', lang);
+  if (fraction < 1 && rounded === '100') return withUnit('>99', '%', lang);
+  return withUnit(rounded, '%', lang);
 }

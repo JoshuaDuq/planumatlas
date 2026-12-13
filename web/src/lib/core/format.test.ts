@@ -120,6 +120,14 @@ test('a positive share that rounds to zero remains distinct from no coverage', (
   assert.equal(percent(0.005, 'en'), '1%');
 });
 
+test('a partial share stays distinct from complete coverage when it rounds to 100%', () => {
+  // CDMD Destrieux left 2 has two dorsal attention vertices among 1,511 assigned to Yeo 7.
+  assert.equal(percent(1509 / 1511, 'en'), '>99%');
+  assert.equal(percent(1509 / 1511, 'fr'), `>99${NNBSP}%`);
+  assert.equal(percent(0.994, 'en'), '99%');
+  assert.equal(percent(1, 'en'), '100%');
+});
+
 test('slider readouts and their spoken values give signed millimetres and percentages in the reader’s notation', () => {
   assert.equal(millimetres(12.5, 'en'), '+12.5 mm');
   assert.equal(millimetres(-3, 'fr'), '−3,0 mm');
