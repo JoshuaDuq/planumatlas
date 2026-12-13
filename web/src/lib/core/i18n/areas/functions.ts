@@ -25,7 +25,7 @@ export const en = {
   none: (threshold: string, atlas = 'HCP-MMP') =>
     `No ${atlas} area or structure reaches z\u00a0${threshold}.`,
   areasHeading: 'Areas and structures, strongest first',
-  more: (count: number) => `${count} more ${count === 1 ? 'area' : 'areas'}`,
+  more: (count: number) => `${count} more ${count === 1 ? 'region' : 'regions'}`,
   openArea: 'Show area',
   overviewHeading: 'Functions',
   lesionHeading: 'Deficits that check this map',
@@ -135,7 +135,7 @@ export const fr: typeof en = {
   none: (threshold: string, atlas = 'HCP-MMP') =>
     `Aucune aire ${atlas} ni structure n’atteint z\u00a0${threshold}.`,
   areasHeading: 'Aires et structures, de la plus forte à la plus faible',
-  more: (count: number) => `${count} ${count === 1 ? 'autre aire' : 'autres aires'}`,
+  more: (count: number) => `${count} ${count === 1 ? 'autre région' : 'autres régions'}`,
   openArea: 'Afficher l’aire',
   overviewHeading: 'Fonctions',
   lesionHeading: 'Déficits qui vérifient cette carte',

@@ -1112,11 +1112,11 @@
   ],
   "areasHeading": "Aires et structures, de la plus forte à la plus faible",
   "more": [
-   "[0] → \"0 autres aires\"",
-   "[1] → \"1 autre aire\"",
-   "[2] → \"2 autres aires\"",
-   "[183] → \"183 autres aires\"",
-   "[12345] → \"12345 autres aires\""
+   "[0] → \"0 autres régions\"",
+   "[1] → \"1 autre région\"",
+   "[2] → \"2 autres régions\"",
+   "[183] → \"183 autres régions\"",
+   "[12345] → \"12345 autres régions\""
   ],
   "openArea": "Afficher l’aire",
   "overviewHeading": "Fonctions",

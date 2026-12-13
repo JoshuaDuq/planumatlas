@@ -1112,11 +1112,11 @@
   ],
   "areasHeading": "Areas and structures, strongest first",
   "more": [
-   "[0] → \"0 more areas\"",
-   "[1] → \"1 more area\"",
-   "[2] → \"2 more areas\"",
-   "[183] → \"183 more areas\"",
-   "[12345] → \"12345 more areas\""
+   "[0] → \"0 more regions\"",
+   "[1] → \"1 more region\"",
+   "[2] → \"2 more regions\"",
+   "[183] → \"183 more regions\"",
+   "[12345] → \"12345 more regions\""
   ],
   "openArea": "Show area",
   "overviewHeading": "Functions",

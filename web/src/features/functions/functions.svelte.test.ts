@@ -762,17 +762,17 @@ describe('areas', () => {
     const details = document.querySelector<HTMLDetailsElement>('.profile .more details')!;
     expect(details.open).toBe(false);
     expect(details.querySelector('summary')!.textContent).toBe(
-      `${all.length - AREAS_SHOWN} more areas`,
+      `${all.length - AREAS_SHOWN} more regions`,
     );
     expect(details.querySelectorAll('li').length).toBe(all.length - AREAS_SHOWN);
-    await userEvent.click(page.getByText(/more areas$/));
+    await userEvent.click(page.getByText(/more regions$/));
     expect(details.open).toBe(true);
   });
 
   test('the disclosure closes again on another function', async () => {
     mount();
     await open(many().id);
-    await userEvent.click(page.getByText(/more areas$/));
+    await userEvent.click(page.getByText(/more regions$/));
     const second = world.domains.domains.filter(
       (d) => domainAreas(world.domains, d.id).length > AREAS_SHOWN,
     )[1]!;
@@ -1207,7 +1207,7 @@ describe('accessibility', () => {
   test('targets: 24 px or more with a fine pointer', async () => {
     mount();
     await open(many().id);
-    await userEvent.click(page.getByText(/more areas$/));
+    await userEvent.click(page.getByText(/more regions$/));
     await search('x');
     const targets = [...document.querySelectorAll<HTMLElement>('button, summary')].filter((b) =>
       b.checkVisibility(),
@@ -1225,7 +1225,7 @@ describe('accessibility', () => {
       mount();
       expect(matchMedia('(pointer: coarse)').matches).toBe(true);
       await open(many().id);
-      await userEvent.click(page.getByText(/more areas$/));
+      await userEvent.click(page.getByText(/more regions$/));
       const check = (selector: string) => {
         const targets = [...document.querySelectorAll<HTMLElement>(selector)].filter((e) =>
           e.checkVisibility(),
@@ -1255,7 +1255,7 @@ describe('accessibility', () => {
   test('200 % text with the WCAG 1.4.12 spacing: names wrap, nothing is clipped or overflows', async () => {
     mount();
     await open(many().id);
-    await userEvent.click(page.getByText(/more areas$/));
+    await userEvent.click(page.getByText(/more regions$/));
     const style = document.head.appendChild(document.createElement('style'));
     style.textContent = `html { font-size: 200%; }
       * { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
