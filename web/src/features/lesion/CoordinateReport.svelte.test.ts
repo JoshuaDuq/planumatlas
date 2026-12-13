@@ -221,11 +221,11 @@ test('LESION-1 · on the MNI template the tract note credits the HCP1065 atlas',
 
 test('a section whose atlas the sphere does not reach is left out', async () => {
   await mount('en', 'mni152nlin2009casym');
-  expect(text()).toContain('Selected structures (aseg)');
+  expect(text()).toContain('Deep grey, brainstem and cerebellum (aseg)');
   cleanup();
   stop();
   await mount('en', 'mni152nlin2009casym', undefined, (regions) => regions.delete('aseg:left:10'));
-  expect(text()).not.toContain('Selected structures (aseg)');
+  expect(text()).not.toContain('Deep grey, brainstem and cerebellum (aseg)');
   expect(text()).toContain('Arterial territories');
 });
 

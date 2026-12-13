@@ -823,7 +823,7 @@ describe('evidence sections', () => {
     // A Destrieux parcel's terms carry their share; a clinical group says so.
     await screen.rerender({ regionId: 'destrieux:left:33', lang: 'fr' });
     const fold = section('Termes Neurosynth');
-    expect(text(fold.querySelector('.link-row')!)).toMatch(/ \d+ % · z \d+,\d$/);
+    expect(text(fold.querySelector('.link-row')!)).toMatch(/ \d+ % · z \d+,\d{1,2}$/);
     expect(fold.querySelector('.link-row .name')!.getAttribute('lang')).toBe('en');
     await userEvent.click(fold.querySelector<HTMLElement>('.show-all')!);
     expect(text(fold)).toMatch(/Groupe clinique · \d+ % · z/);

@@ -13,7 +13,7 @@ function section(id: string, lang: Language) {
       region: { id } as Region,
       lang,
       certainty,
-      label: (name) => ({ name, group: '', code: null, aliases: [] }),
+      label: (name: string) => ({ name, group: '', code: null, aliases: [] }),
       onselect() {},
     },
   })

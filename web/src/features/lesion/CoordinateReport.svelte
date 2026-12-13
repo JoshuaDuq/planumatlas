@@ -178,7 +178,10 @@
         ['space', coordinate.space],
         ['space_label', spaceLabel],
         ...(unstated ? [['read_as', space.id] as const] : []),
-        ['landing_surface_ras_mm', sphere.centre.join(', ')],
+        [
+          'landing_surface_ras_mm',
+          sphere.centre.map((value) => Number(value.toFixed(1))).join(', '),
+        ],
         ['landing_tissue', centre.tissue],
         ['landing_structure', landing!.structure ?? ''],
         ['radius_mm', sphere.radius],
@@ -270,7 +273,7 @@
   <p class="selection-context">{copy.entered(entered, spaceLabel)}</p>
   <p class="coordinate-fact">
     {landed[0]}<CopyValue
-      value={formatRas(sphere.centre, lang, 'landing')}
+      value={formatRas(sphere.centre, lang)}
       words={t(lang, 'inspector').copyValue}
     />{landed[1]}
   </p>

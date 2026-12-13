@@ -115,7 +115,7 @@ export const fr: typeof en = {
   deficits: {
     scope: 'Données lésionnelles\u202f: là où une lésion est liée à un déficit.',
     shows:
-      '177 déficits acquis de l’adulte, chacun rapporté sur les régions d’atlas que des études de patients publiées y associent. Chaque profil réunit une à six observations. Seules les observations associées à des régions de l’atlas peuvent colorer le cerveau. Chaque observation cite les études qui l’appuient, expose ses limites et explique le choix de cartographie. Certaines citent aussi des études qui nuancent le résultat.',
+      '177 déficits acquis de l’adulte, chacun rapporté sur les régions d’atlas que des études de patients publiées y associent. Chaque profil réunit une à six observations. Seules celles associées à des régions de l’atlas peuvent colorer le cerveau. Chaque observation cite ses études, expose ses limites et explique le choix de cartographie. Certaines citent aussi des études qui la nuancent.',
     source:
       'Une sélection choisie de 1\u202f286 études indexées dans PubMed\u202f: cartographies lésionnelles, séries de cas, études de cas et méta-analyses. 217 d’entre elles ont été extraites du seul résumé. Les parcelles sont des étiquettes d’atlas sur un cerveau de référence, et non des volumes lésionnels.',
     caution:

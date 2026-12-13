@@ -273,20 +273,6 @@
 
   const uid = $props.id();
   const copy = $derived(t(lang, 'inspector'));
-  // Already published AAN notes give every nucleus the same width. Keep the subject's exception.
-  const note = $derived.by(() => {
-    const text = region?.notes?.[lang];
-    if (region?.atlas !== 'aan' || !text) return text;
-    return lang === 'fr'
-      ? text.replace(
-          'Un noyau mesure un ou deux millimètres : le masque',
-          'La taille des noyaux varie. Le masque',
-        )
-      : text.replace(
-          'A nucleus is a millimetre or two across: the mask',
-          'These nuclei vary in size. The mask',
-        );
-  });
   // Isolate and Hide wait behind More; once shown they stay for the next regions, and Restore always shows.
   let moreOpen = $state(false);
   let moreRow = $state<HTMLDivElement>();
@@ -375,7 +361,7 @@
         {/each}
       </dl>
     {/if}
-    {#if note}<p class="selected-hint">{note}</p>{/if}
+    {#if region.notes}<p class="selected-hint">{region.notes[lang]}</p>{/if}
     <div class="actions">
       <button
         type="button"

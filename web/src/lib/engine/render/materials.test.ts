@@ -78,7 +78,7 @@ test('NextBrain fibre pathways outside the teaching set stay white on surfaces a
   for (const part of parts) {
     assert.equal(tissueColor(part, palette), palette.white, part.id);
     const cut = { source_name: part.source_published_name };
-    assert.equal(tissueColor(cut, palette), palette.white, part.source_published_name);
+    assert.equal(tissueColor(cut, palette), palette.white, part.id);
   }
   for (const source_name of ['supraoptic_nucleus', 'medial_habenular_nucleus', 'uncal_subiculum']) {
     assert.equal(tissueColor({ source_name }, palette), palette.gray);

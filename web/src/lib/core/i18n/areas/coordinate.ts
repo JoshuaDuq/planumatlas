@@ -28,7 +28,7 @@ export const en = {
   shareNote: 'Share of the sphere in each region; no one region is the coordinate’s label',
   rest: 'In none of these regions',
   networks: 'Yeo 7 networks, from Schaefer’s parcels',
-  deep: 'Selected structures (aseg)',
+  deep: 'Deep grey, brainstem and cerebellum (aseg)',
   territoryNote:
     'Typical territories (Liu et al. 2023, registered onto this brain); not this brain’s own vessels',
   download: 'Download CSV',
@@ -76,7 +76,7 @@ export const fr: typeof en = {
     'Part de la sphère dans chaque région ; aucune région n’est à elle seule l’étiquette de la coordonnée',
   rest: 'Dans aucune de ces régions',
   networks: 'Réseaux de Yeo (7), d’après les parcelles de Schaefer',
-  deep: 'Structures sélectionnées (aseg)',
+  deep: 'Gris profond, tronc cérébral et cervelet (aseg)',
   territoryNote:
     'Territoires typiques (Liu et al. 2023, recalés sur ce cerveau) ; pas les propres vaisseaux de ce cerveau',
   download: 'Télécharger CSV',

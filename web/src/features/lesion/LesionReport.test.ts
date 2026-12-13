@@ -31,7 +31,7 @@ function report(lang: 'en' | 'fr') {
       lang,
       deficitsFirst: false,
       atlases: [{ id: 'destrieux', name: 'Destrieux' }],
-      label: (id) => {
+      label: (id: string) => {
         if (id === 'aseg:left:7')
           return lang === 'fr' ? 'Substance blanche cérébelleuse' : 'Cerebellar white matter';
         return lang === 'fr' ? 'Cortex cérébelleux' : 'Cerebellar cortex';
