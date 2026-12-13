@@ -32,6 +32,7 @@ export const en = {
   explodeHint: 'Structures keep their measured shape; only their places change.',
   // Also the stage's group of names.
   names: 'Names on the brain',
+  sets: 'Highlight sets',
   namesHint: 'The regions facing you, largest first; zoom in to name smaller ones.',
   // The masthead's Colour options; the field's note gives the full sense.
   surfaceColors: {
@@ -162,6 +163,7 @@ export const fr: typeof en = {
   explode: 'Vue éclatée',
   explodeHint: 'Les structures gardent leur forme mesurée\u202f; seule leur place change.',
   names: 'Noms sur le cerveau',
+  sets: 'Jeux de surlignages',
   namesHint:
     'Les régions tournées vers vous, les plus grandes d’abord\u202f; zoomez pour nommer les plus petites.',
   surfaceColors: {

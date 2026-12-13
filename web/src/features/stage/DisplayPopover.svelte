@@ -55,6 +55,7 @@
     onSpinalCordVisible: (visible: boolean) => void;
     onExploded: (exploded: boolean) => void;
     onNamesShown: (shown: boolean) => void;
+    onHighlightSets?: (event: MouseEvent) => void;
     onResetDisplay: () => void;
   }
 
@@ -80,6 +81,7 @@
     onSpinalCordVisible,
     onExploded,
     onNamesShown,
+    onHighlightSets,
     onResetDisplay,
   }: Props = $props();
 
@@ -216,6 +218,16 @@
     <kbd class="key-hint" aria-hidden="true">{SHORTCUT_KEYS.names}</kbd>
   </label>
   <span id={namesHintId} class="visually-hidden">{copy.namesHint}</span>
+  {#if onHighlightSets}
+    <button
+      type="button"
+      class="reset-display practice"
+      aria-haspopup="dialog"
+      onclick={onHighlightSets}
+    >
+      {copy.sets}
+    </button>
+  {/if}
 </div>
 {#if shown.length}
   <div class="changes">

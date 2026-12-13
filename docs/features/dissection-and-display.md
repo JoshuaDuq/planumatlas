@@ -143,6 +143,16 @@ Tests in `web/src/features/inspector/morphometry.test.ts` account for every elig
 
 The highlights are a paint (`highlightPaint`): each region in its colour and every other in its tissue colour, keyed on the stage as **Your highlights**, whose note says they are the reader's own marks, not data. They are set aside while the tab in front shows evidence (an open function, deficit, lesson or map, or one of Anatomy's paints) or a reader's map is drawn, and return when it closes. A masthead colour chosen over them lifts them until a region is added or recoloured or the reader draws them again (`highlightStatus`). **Your highlights**, above the panel, lists each region with its side, a swatch that offers the six colours and a remove control. A region the layers on screen do not hold stays listed and says so. A link carries them as `mark` ([sharing](sharing-and-snapshots.md#link-encoding)).
 
+### Highlight sets
+
+In Anatomy, open **Display → Highlight sets**. The draft starts from the current highlights. Search either language, filter by side or current layers, or paste exact Planum IDs and unambiguous source names. A pasted link must name the same anatomy. The editor reads only the highlights and never visits the link. Unknown, repeated or ambiguous labels and selections over twelve are rejected together. The text download carries only the anatomy and ordered marks in the same link format.
+
+Save up to 24 named copies per anatomy for this tab. If session storage is blocked or unreadable, the editor keeps changes in memory while this anatomy remains open. Under **Saved**, compare exact IDs, including atlas and side. Blue marks the draft alone, green marks both lists and raspberry marks the saved list alone. This compares label membership. It measures no anatomical overlap. Use a single group, load the saved colours or combine the groups if they fit.
+
+When a group or combination becomes the draft, the legend keeps the two original inputs. **Compare the updated draft** recalculates membership. Editing the draft also starts a fresh comparison.
+
+Only **Apply** changes the stage. It preserves layer settings and uses the usual highlight priority. The editor flags hidden labels and links each source to the current manifest and the primary studies in [References](../reference/references.md). The previous selection can be recalled while the editor stays loaded. Closing the dialog discards unsaved edits. The editor is available on CDMD and MNI152 when no user map is drawn.
+
 ## Display
 
 **Colour** chooses Tissue, T1 MRI, Lobes, Regions, Yeo 7 networks, [Yeo 17 networks](functional-networks.md#the-17-networks), CAB-NP networks (which switches the atlas to HCP-MMP), Striatal networks, Cerebellar functions, Arterial territories, [Cortical thickness](cortical-thickness.md) (CDMD only) or [Sulcal depth](sulcal-depth.md) (Fig. 1a–e shows five of them). The subcortical maps and the territories also choose the labels a cut samples ([sections and cuts](sections-and-cuts.md#which-labels-a-cut-samples)). While a paint is shown, **Colour** reads its name: Functions, Deficit, Lesion, Your highlights, Connectivity, Disorder or Layer IV.

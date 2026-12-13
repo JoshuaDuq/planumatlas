@@ -88,6 +88,10 @@
   let NetworkMatrix =
     $state<typeof import('../../features/connectivity/NetworkMatrixDialog.svelte').default>();
   let matrixOpen = $state(false);
+  let HighlightSets =
+    $state<typeof import('../../features/highlights/HighlightSets.svelte').default>();
+  let setsOpen = $state(false);
+  let setsInstant = $state(false);
   let TerritoryBrowser =
     $state<typeof import('../../features/stage/TerritoryBrowser.svelte').default>();
   let territoriesOpen = $state(false);
@@ -108,6 +112,12 @@
       ?.focus({ preventScroll: true });
     PeakTable ??= (await import('../../features/lesion/PeakTable.svelte')).default;
     peaksOpen = true;
+  }
+
+  async function openHighlightSets(event: MouseEvent) {
+    setsInstant = isKeyboardActivation(event);
+    HighlightSets ??= (await import('../../features/highlights/HighlightSets.svelte')).default;
+    setsOpen = true;
   }
 
   async function openTerritories(event: MouseEvent) {
@@ -586,6 +596,11 @@
         explodable={!visualFieldMapOpen(current)}
         onLesionPlacing={world.lesion.setPlacing}
         onPlate={world.engine.camera.clearPlate}
+        onHighlightSets={current.explorer === 'anatomy' &&
+        !world.userMap.drawnMaps.length &&
+        ['cdmd', 'mni152'].includes(model.manifest.anatomy.id)
+          ? openHighlightSets
+          : undefined}
         onRoom={() => {
           // A sheet at the side takes none of the stage's height.
           if (!app.media.sideways) app.ports.lowerSheet();
@@ -843,6 +858,19 @@
       manifestUrl="{ASSET_BASE}models/{manifest.anatomy.id}/manifest.json"
       place={world.coordinates.place}
     />
+  {/if}
+  {#if HighlightSets}
+    {#key manifest.anatomy.id}
+      <HighlightSets
+        bind:open={setsOpen}
+        bind:instant={setsInstant}
+        {manifest}
+        settings={current}
+        lang={current.lang}
+        selected={current.selectedRegion?.id}
+        highlights={world.highlights}
+      />
+    {/key}
   {/if}
   {@const networks = manifest.networks as ColoredNetworks | undefined}
   {#if NetworkMatrix && manifest.network_matrix && networks}
