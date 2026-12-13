@@ -85,6 +85,25 @@ export function bundleName(bundle: TractBundle, lang: Language): string {
   return bundle.segment ? `${bundle.name[lang]} · ${bundle.segment[lang]}` : bundle.name[lang];
 }
 
+/** Explain a row found only by a side or segment, using the catalogue's own qualifier. */
+export function tractMemberMatches(row: TractRow, query: string, lang: Language) {
+  const needle = foldForSearch(query.trim(), lang);
+  if (!needle) return null;
+  const name = tractRowName(row, lang);
+  const includes = (text: string) => foldForSearch(text, lang).includes(needle);
+  if (includes(name)) return null;
+  const matches = row.members.filter(({ bundle }) => includes(bundleName(bundle, lang)));
+  if (!matches.length) return null;
+  const parts = matches.map(({ part }) => part);
+  const labels = matches.map(({ bundle }) => bundleName(bundle, lang));
+  const captions = labels.map((label) => label.slice(name.length).replace(/^\s*·?\s*/u, ''));
+  // Keep a side in the name. Show the full label once when a query spans the
+  // common name and the number, as in “segment 7”.
+  if (matches.length === 1 && (row.sided || isWhole(row) || !includes(captions[0]!))) {
+    return { parts, name: labels[0]!, captions: [] };
+  }
+  return { parts, name, captions };
+}
 /** Lower case with the accents and apostrophes folded, so "arque" finds "Arqué". */
 export function foldForSearch(text: string, lang: Language): string {
   return text.toLocaleLowerCase(lang).normalize('NFD').replace(/\p{M}/gu, '').replace(/[‘’]/g, "'");

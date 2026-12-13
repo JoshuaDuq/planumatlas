@@ -1107,6 +1107,21 @@ describe('the phone sheet', () => {
     expect(settings.hasAttribute('open')).toBe(true);
   });
 
+  test('the seventh segment fits beside the first in a narrow fine-pointer rail', async () => {
+    await page.viewport(568, 320);
+    await boot('#tab=diffusion');
+    app.ports.lowerSheet();
+    const field = page.getByRole('searchbox', { name: 'Search tracts' });
+    await field.fill('splenium');
+    await userEvent.keyboard('{ArrowDown}');
+    const keys = page.getByRole('checkbox', { name: /TractSeg segment/ }).elements();
+    expect(keys).toHaveLength(7);
+    const last = keys[6]!.getBoundingClientRect();
+    expect(last.top).toBe(keys[0]!.getBoundingClientRect().top);
+    expect(last.width).toBeGreaterThanOrEqual(24);
+    expect(last.bottom).toBeLessThanOrEqual(detailOrList('.tracts').getBoundingClientRect().bottom);
+  });
+
   test('a collapsed tract search shows its filter and reopens it for editing', async () => {
     await boot();
     await userEvent.click(page.getByRole('tab', { name: 'Tracts' }));

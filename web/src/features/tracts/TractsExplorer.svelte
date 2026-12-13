@@ -625,6 +625,7 @@
               <TractRow
                 {row}
                 {lang}
+                query={query.trim()}
                 {loaded}
                 {pending}
                 sides={t(lang, 'sides')}
