@@ -10,6 +10,7 @@
   import { t } from '../../lib/core/i18n/index.ts';
   import type { Language, Rgb } from '../../lib/types/index.ts';
   import Association from './Association.svelte';
+  import EvidenceComparison from './EvidenceComparison.svelte';
   import type { DeficitsExplorer } from './explorer.svelte.ts';
   import LinkRow from '../../lib/ui/LinkRow.svelte';
   import { focusHeading } from '../../lib/ui/focus.ts';
@@ -56,6 +57,7 @@
 
 <p class="kind">{text.evidenceKind(found.length)}</p>
 <p class="summary">{deficit.summary[lang]}</p>
+<EvidenceComparison {explorer} {deficit} {lang} />
 <section class="section" bind:this={findingsSection}>
   <div class="findings-heading">
     <h3 class="section-heading" bind:this={findingsHeading} tabindex="-1">{text.associations}</h3>
