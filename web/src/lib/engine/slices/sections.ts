@@ -156,7 +156,7 @@ export class BrainSections extends EventTarget {
   private languageAsked = false;
   private languageRequest = 0;
   /** Cut label grids the linked MRI downloaded for itself, by atlas. */
-  private readonly grids = new Map<string, Promise<Volume>>();
+  private readonly grids = new Map<string, Promise<Volume> | Volume>();
   /** What the cut labels were last drawn for, with the model's change count, so each is drawn once. */
   private paintKey: string | null = null;
   private failedLabels: string | null = null;
@@ -705,9 +705,13 @@ export class BrainSections extends EventTarget {
         region.kind === 'structure' &&
         region.source_label_id === labelId,
     );
-    // The cut atlas's own grid, when a cut has loaded it: the region the stage's cut face shows here.
-    const layer = this.tissues.layers.get(this.state.cutAtlas);
-    const cutId = layer?.metadata.labels[layer.volume.label(point)]?.region_id;
+    // Linked MRI can already be drawing this atlas before the first 3D cut.
+    const { cutAtlas } = this.state;
+    const layer = this.tissues.layers.get(cutAtlas);
+    const grid = layer?.volume ?? this.grids.get(cutAtlas);
+    const metadata = layer?.metadata ?? this.tissues.metadata?.atlases[cutAtlas];
+    const cutId =
+      grid && !(grid instanceof Promise) ? metadata?.labels[grid.label(point)]?.region_id : null;
     return {
       labelId,
       name: volumes.metadata.labels[labelId]!.name,
@@ -865,7 +869,10 @@ export class BrainSections extends EventTarget {
     if (!grid) {
       grid = loadVolume(this.tissues.metadata!.atlases[atlas]!, this.metadataUrl);
       this.grids.set(atlas, grid);
-      grid.catch(() => this.grids.delete(atlas));
+      grid.then(
+        (volume) => this.grids.set(atlas, volume),
+        () => this.grids.delete(atlas),
+      );
     }
     return grid;
   }

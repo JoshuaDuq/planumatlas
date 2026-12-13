@@ -322,7 +322,7 @@ export interface VolumeSample {
   ras: Vec3;
   /** The voxel's category for the structure whose agreement is shown; null outside it or when none is. */
   agreement: AgreementCategory | null;
-  /** The region the stage's cut labels name here; null before a cut in that atlas loads, or unlabelled. */
+  /** The cut atlas's region here, or null if its grid has not loaded or the voxel is unlabelled. */
   cutRegion: Region | null;
   /** Each drawn map's value here by slot, the one under first (NaN where it has no value). */
   mapValues?: readonly { slot: number; value: number }[];
