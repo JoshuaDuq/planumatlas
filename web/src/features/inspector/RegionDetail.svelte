@@ -30,6 +30,7 @@
     StriatalNetworks,
     Networks17,
     Language,
+    Manifest,
     Region,
     Rgb,
   } from '../../lib/types/index.ts';
@@ -143,6 +144,7 @@
     striatalNetworks?: StriatalNetworks | null;
     /** BigBrain's cortical layers; none on an anatomy that publishes none. */
     corticalLayers?: CorticalLayersStore | null;
+    layerManifest?: Manifest;
     /** Each cortical region's mean thickness; none on an anatomy that publishes none. */
     regionThickness?: RegionThicknessStore | null;
     /** The manifest's Yeo 17 networks, for their colours; none on an anatomy that publishes none. */
@@ -226,6 +228,7 @@
     cerebellarFunctions = null,
     striatalNetworks = null,
     corticalLayers = null,
+    layerManifest,
     regionThickness = null,
     networks17 = null,
     regionNetworks17 = null,
@@ -526,6 +529,8 @@
       {region}
       {lang}
       layers={corticalLayers}
+      manifest={layerManifest}
+      {onregion}
       painted={layersPainted}
       onpaint={paintLayers}
       onrestore={restoreLayers}

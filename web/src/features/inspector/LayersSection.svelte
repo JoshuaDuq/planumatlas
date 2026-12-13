@@ -7,7 +7,8 @@
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
-  import type { Language, Region } from '../../lib/types/index.ts';
+  import type { Language, Manifest, Region } from '../../lib/types/index.ts';
+  import { isKeyboardActivation } from '../../lib/ui/instant.ts';
   import {
     cellsOf,
     LAYER_IV,
@@ -25,6 +26,8 @@
     region,
     lang,
     layers,
+    manifest,
+    onregion,
     painted,
     onpaint,
     onrestore,
@@ -33,6 +36,8 @@
     lang: Language;
     /** The anatomy's published layers; null where it publishes none. */
     layers: CorticalLayersStore | null;
+    manifest?: Manifest;
+    onregion?: (id: string) => void;
     /** The stage paints layer IV's share now. */
     painted: boolean;
     /** Paints layer IV's share; null where the stage cannot show it (another tab than Anatomy). */
@@ -41,6 +46,15 @@
   } = $props();
 
   let open = $state(false);
+  let Profiles = $state<typeof import('./LayerProfiles.svelte').default>();
+  let comparing = $state(false);
+  let instant = $state(false);
+
+  async function compare(event: MouseEvent) {
+    instant = isKeyboardActivation(event);
+    Profiles ??= (await import('./LayerProfiles.svelte')).default;
+    comparing = true;
+  }
 
   const copy = $derived(t(lang, 'layers'));
   const cortical = $derived(region?.kind === 'cortex');
@@ -115,6 +129,16 @@
           </tbody>
         </table>
         {#if cells}<p class="detail-note">{copy.patches(cells.patches, cells.area)}</p>{/if}
+        {#if manifest && onregion}
+          <button
+            type="button"
+            class="layers-restore compare"
+            aria-haspopup="dialog"
+            onclick={compare}
+          >
+            {copy.compare}
+          </button>
+        {/if}
         {#if painted}
           <div class="layers-status" role="status">
             <p>{copy.shown}</p>
@@ -143,6 +167,11 @@
         </button>
       {/if}
     </Disclosure>
+    {#if Profiles && manifest && region && data && shares && onregion}
+      {#key region.id}
+        <Profiles bind:open={comparing} bind:instant {manifest} {region} {data} {lang} {onregion} />
+      {/key}
+    {/if}
   </div>
 {/if}
 
@@ -249,6 +278,11 @@
       color: var(--accent);
       font: inherit;
       cursor: pointer;
+    }
+    .compare {
+      display: block;
+      font-size: var(--text-ui);
+      margin-top: var(--space-1);
     }
     @media (hover: hover) and (pointer: fine) {
       .layers-paint:hover {

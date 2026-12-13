@@ -462,6 +462,7 @@
         paintDisorder={current.explorer === 'anatomy' ? excursions.showDisorder : null}
         restoreDisorder={() => session.setDisorderShown(null)}
         corticalLayers={world.corticalLayers.available ? world.corticalLayers : null}
+        layerManifest={manifest}
         regionThickness={manifest.cortical_thickness ? world.regionThickness : null}
         networks17={manifest.networks_17 ?? null}
         regionNetworks17={manifest.networks_17 ? world.regionNetworks17 : null}

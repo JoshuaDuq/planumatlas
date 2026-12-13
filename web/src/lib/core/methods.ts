@@ -15,6 +15,7 @@ export const METHODS_PAGES = {
   circuits: 'circuits',
   visualField: 'visual-field-map',
   donor: 'donor-tissue',
+  layers: 'cortical-layers',
   display: 'dissection-and-display',
 } as const;
 

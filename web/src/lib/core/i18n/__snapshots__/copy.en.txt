@@ -1491,6 +1491,7 @@
    "[\"\",\"Alpha\"] → \"Cell density is the mean over  image patches of Alpha from the same brain, ± one standard deviation. The count covers all cell bodies detected by the algorithm, including those of non-neuronal cells.\""
   ],
   "paint": "Paint layer IV across the cortex",
+  "compare": "Compare cortical layers",
   "shown": "On the brain: layer IV’s share of the cortex’s thickness, from BigBrain.",
   "note": "A neural network segmented six cortical layers in BigBrain, the post-mortem brain of a 65-year-old man. Before postprocessing, it correctly classified an average of 83% of points in held-out test regions. Registration and parcel names transfer these estimates to the brain shown here.",
   "basis": "Each share is the layer’s area-weighted mean thickness divided by the sum for all six layers. Uniform shrinkage cancels out in this ratio.",
