@@ -133,6 +133,8 @@
             grouped(entry.channels),
             entry.subjects,
           )}
+        {:else if region?.atlas === 'nextbrain'}
+          {copy.basisParent(entry.labels.map(name).join(', '))}
         {:else}
           {copy.basisName(entry.labels.map(name).join(', '))}
         {/if}

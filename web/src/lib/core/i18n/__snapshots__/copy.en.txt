@@ -2218,6 +2218,10 @@
    "[\"Alpha\"] → \"Matched by name to the authors’ label Alpha.\"",
    "[\"\"] → \"Matched by name to the authors’ label .\""
   ],
+  "basisParent": [
+   "[\"Alpha\"] → \"This structure inherits the stimulation data for Alpha from its group in the teaching set.\"",
+   "[\"\"] → \"This structure inherits the stimulation data for  from its group in the teaching set.\""
+  ],
   "thalamus": "The authors grouped thalamic contacts by position, not by nucleus, so every thalamic structure shows all three sites.",
   "dataset": "Zenodo dataset",
   "ftractCounts": [

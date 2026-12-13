@@ -2218,6 +2218,10 @@
    "[\"Alpha\"] → \"Associée par son nom à l’étiquette Alpha des auteurs.\"",
    "[\"\"] → \"Associée par son nom à l’étiquette  des auteurs.\""
   ],
+  "basisParent": [
+   "[\"Alpha\"] → \"Cette structure reprend les données de stimulation de son groupe dans l’ensemble pédagogique pour Alpha.\"",
+   "[\"\"] → \"Cette structure reprend les données de stimulation de son groupe dans l’ensemble pédagogique pour .\""
+  ],
   "thalamus": "Les auteurs ont regroupé les contacts thalamiques par position, pas par noyau<NNBSP>; toute structure thalamique montre donc les trois sites.",
   "dataset": "Jeu de données Zenodo",
   "ftractCounts": [

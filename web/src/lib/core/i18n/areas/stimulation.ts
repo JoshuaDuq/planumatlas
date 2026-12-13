@@ -25,6 +25,8 @@ export const en = {
   basisContacts: (label: string, share: string, channels: string, subjects: number) =>
     `Takes the authors’ label ${label}: ${share} of the ${channels} cortical channels from ${subjects} ${people(subjects)} that land in this parcel carry it.`,
   basisName: (label: string) => `Matched by name to the authors’ label ${label}.`,
+  basisParent: (label: string) =>
+    `This structure inherits the stimulation data for ${label} from its group in the teaching set.`,
   thalamus:
     'The authors grouped thalamic contacts by position, not by nucleus, so every thalamic structure shows all three sites.',
   dataset: 'Zenodo dataset',
@@ -77,6 +79,8 @@ export const fr: typeof en = {
   basisContacts: (label: string, share: string, channels: string, subjects: number) =>
     `Prend l’étiquette ${label} des auteurs : ${share} des ${channels} canaux corticaux de ${subjects} ${personnes(subjects)} situés dans cette parcelle la portent.`,
   basisName: (label: string) => `Associée par son nom à l’étiquette ${label} des auteurs.`,
+  basisParent: (label: string) =>
+    `Cette structure reprend les données de stimulation de son groupe dans l’ensemble pédagogique pour ${label}.`,
   thalamus:
     'Les auteurs ont regroupé les contacts thalamiques par position, pas par noyau ; toute structure thalamique montre donc les trois sites.',
   dataset: 'Jeu de données Zenodo',
