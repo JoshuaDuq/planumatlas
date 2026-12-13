@@ -15,7 +15,6 @@ reproduce bit for bit.
 import json
 import sys
 import tempfile
-import urllib.request
 from pathlib import Path
 
 import nibabel as nib
@@ -33,6 +32,7 @@ from scripts.atlas_registration import (
     registration_arguments,
     save_registered_volume,
 )
+from scripts.download import download_file
 
 CACHE = ROOT / "data/cache/striatal-networks"
 
@@ -44,9 +44,7 @@ def fetch_template(definition, kind):
     if not path.exists():
         CACHE.mkdir(parents=True, exist_ok=True)
         print(f"downloading {url}", flush=True)
-        partial = path.with_name(path.name + ".part")
-        urllib.request.urlretrieve(url, partial)
-        partial.rename(path)
+        download_file(url, path)
     if sha256(path) != digest:
         raise SystemExit(f"{path.name} checksum mismatch")
     return path, {"url": url, "sha256": digest}

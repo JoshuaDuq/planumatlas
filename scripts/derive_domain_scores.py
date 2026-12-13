@@ -19,7 +19,6 @@ import os
 import shutil
 import sys
 import tempfile
-import urllib.request
 from functools import cache
 from importlib.metadata import version
 from pathlib import Path
@@ -51,6 +50,7 @@ from brain_model.sources import (
     write_json,
 )
 from register_coordinate_spaces import segment_template, template_images
+from scripts.download import download_file
 
 CACHE = ROOT / "data/cache/neurosynth"
 NEUROSYNTH_VERSION = "7"
@@ -92,9 +92,7 @@ def fusion_coordinates():
         path = FUSION / name
         if not path.exists():
             path.parent.mkdir(parents=True, exist_ok=True)
-            partial = path.with_name(path.name + ".part")
-            urllib.request.urlretrieve(FUSION_URL + name, partial)
-            partial.rename(path)
+            download_file(FUSION_URL + name, path)
         if sha256(path) != digest:
             raise ValueError(f"{name} checksum mismatch")
         ras = loadmat(path)["ras"]

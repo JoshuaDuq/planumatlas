@@ -9,13 +9,13 @@ A value the config withholds is checked to still be the published one.
 import argparse
 import json
 import sys
-import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.layers.receptor_fingerprints import DATA, read_definition
 from brain_model.sources import ROOT, sha256
+from scripts.download import download_file
 
 CACHE = ROOT / "data/cache/receptor-fingerprints"
 FINGERPRINT_COLUMNS = ["density (mean)", "density (sd)", "density (unit)"]
@@ -30,10 +30,7 @@ def fetch(definition, dataset, kind):
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         print(f"downloading {dataset['key']}/{remote}", flush=True)
-        # Renamed only once complete, so an interrupted download leaves nothing at the cache path.
-        partial = path.with_name(path.name + ".part")
-        urllib.request.urlretrieve(f"{url}?redirect=true", partial)
-        partial.rename(path)
+        download_file(f"{url}?redirect=true", path)
     if sha256(path) != digest:
         raise SystemExit(f"{dataset['key']}/{remote} checksum mismatch")
     return path, url

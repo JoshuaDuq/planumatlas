@@ -3,13 +3,13 @@
 import argparse
 import os
 import subprocess
-import urllib.request
 from pathlib import Path
 
 import nibabel as nib
 import numpy as np
 
 from brain_model.sources import sha256
+from scripts.download import download_file
 
 
 def registration_arguments(description):
@@ -40,9 +40,7 @@ def fetch_atlas_file(source, kind, cache):
     if not path.exists():
         cache.mkdir(parents=True, exist_ok=True)
         print(f"downloading {remote}", flush=True)
-        partial = path.with_name(path.name + ".part")
-        urllib.request.urlretrieve(url, partial)
-        partial.rename(path)
+        download_file(url, path)
     if sha256(path) != digest:
         raise SystemExit(f"{path.name} checksum mismatch")
     return path, url

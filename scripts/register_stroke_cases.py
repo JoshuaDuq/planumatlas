@@ -14,7 +14,6 @@ import csv
 import json
 import sys
 import tempfile
-import urllib.request
 from pathlib import Path
 
 import nibabel as nib
@@ -32,6 +31,7 @@ from scripts.atlas_registration import (
     read_displacement,
     registration_arguments,
 )
+from scripts.download import download_file
 
 CACHE = ROOT / "data/cache/stroke-cases"
 
@@ -41,9 +41,7 @@ def fetch(url, digest, name):
     if not path.exists():
         CACHE.mkdir(parents=True, exist_ok=True)
         print(f"downloading {url}", flush=True)
-        partial = path.with_name(path.name + ".part")
-        urllib.request.urlretrieve(url, partial)
-        partial.rename(path)
+        download_file(url, path)
     if sha256(path) != digest:
         raise SystemExit(f"{name} checksum mismatch")
     return path, {"url": url, "sha256": digest}

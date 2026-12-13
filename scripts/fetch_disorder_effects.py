@@ -14,7 +14,6 @@ import argparse
 import csv
 import json
 import sys
-import urllib.request
 from pathlib import Path
 
 import numpy as np
@@ -24,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.layers.disorder_effects import DATA, LICENSE, MEASURES, read_definition
 from brain_model.sources import ROOT, sha256
+from scripts.download import download_file
 
 CACHE = ROOT / "data/cache/disorder-effects"
 
@@ -35,9 +35,7 @@ def fetch(definition, name, digest):
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         print(f"downloading {name}", flush=True)
-        partial = path.with_name(path.name + ".part")
-        urllib.request.urlretrieve(url, partial)
-        partial.rename(path)
+        download_file(url, path)
     if sha256(path) != digest:
         raise SystemExit(f"{name} checksum mismatch")
     return path, url

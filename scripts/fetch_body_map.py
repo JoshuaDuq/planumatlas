@@ -12,7 +12,6 @@ reads them.
 import argparse
 import json
 import sys
-import urllib.request
 from pathlib import Path
 
 import nibabel as nib
@@ -24,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.layers import body_map
 from brain_model.sources import HEMISPHERES, ROOT, sha256
+from scripts.download import download_file
 
 CACHE = ROOT / "data/cache"
 PROCEDURE = (
@@ -37,10 +37,7 @@ def pinned(url, path, digest):
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         print(f"downloading {url}", flush=True)
-        # Renamed only once complete, so an interrupted download leaves nothing at the path.
-        partial = path.with_name(path.name + ".part")
-        urllib.request.urlretrieve(url, partial)
-        partial.rename(path)
+        download_file(url, path)
     if sha256(path) != digest:
         raise SystemExit(f"{path.name} checksum mismatch")
     return path
