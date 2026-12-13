@@ -59,6 +59,12 @@
     return `${counts} · ${copy.ftractPeak(withUnit(decimal(entry.delay.peak, 0, lang), 'ms', lang))}`;
   };
 
+  // F-TRACT rounds to thousandths. Keep half-percentage points instead of rounding them again.
+  const probability = (rate: number) =>
+    (rate * 1000) % 10 === 5
+      ? withUnit(decimal(rate * 100, 1, lang), '%', lang)
+      : percent(rate, lang);
+
   // Keep F-TRACT's thousandths where a whole millisecond would imply zero spread.
   const deviation = (ms: number) => decimal(ms, ms > 0 && ms < 0.5 ? 3 : 0, lang);
 
@@ -100,7 +106,7 @@
   <li class="network-row stimulation-row">
     <span class="network-row-name">{nameOf(entry)}</span>
     <Swatch kind="bar" share={entry.rate} />
-    <span class="network-share measure">{percent(entry.rate, lang)}</span>
+    <span class="network-share measure">{probability(entry.rate)}</span>
     <span class="functional-row-meta stimulation-counts">
       {meta(entry)}
     </span>

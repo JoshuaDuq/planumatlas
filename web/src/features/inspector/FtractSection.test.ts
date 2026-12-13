@@ -25,6 +25,15 @@ test('a side with tested pairs but no reportable rate is distinguished from an u
   expect(section('julich:left:59', 'en')).toContain('No pairs tested on this side.');
 });
 
+test('a probability published at half a percentage point keeps that digit', () => {
+  // Area 45 to Op1: 0.145 from 55 pairs. 0.145 * 100 falls just below 14.5 in binary.
+  const en = section('julich:left:1', 'en');
+  expect(en).toContain('Area Op1 (POperc) 14.5% 55 pairs');
+  expect(en).toContain('Area Op4 (POperc) 2.5% 40 pairs');
+  expect(en).toContain('Within this area 84% 37 pairs');
+  expect(section('julich:left:1', 'fr')).toContain('Aire Op1 (POperc) 14,5 % 55 paires');
+});
+
 test('the delay table distinguishes a small positive MAD from a measured zero', () => {
   // F-TRACT peak_delay__mad, left PFop to left Ig3 and Te 1.0 (row 74, columns 242 and 20).
   const en = section('julich:left:37', 'en');
