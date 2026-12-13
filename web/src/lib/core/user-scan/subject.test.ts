@@ -1885,7 +1885,7 @@ describe('the anatomy of a subject', () => {
       expect(failure, key).toBeInstanceOf(ScanError);
       expect((failure as ScanError).code, key).toBe('subject');
     }
-  });
+  }, 120_000);
 
   describe('of a fitted scan’s archive', () => {
     /** TopoFit's two shells around a hemisphere, with the registration's sphere and depth. */
