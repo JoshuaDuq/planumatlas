@@ -113,6 +113,17 @@ test('NextBrain names are read from the published table, never invented, and beg
   assert.equal(label.group, 'Basal ganglia');
 });
 
+test('NextBrain names the supraoptic decussation and keeps its source spelling searchable', () => {
+  for (const source_label_id of [209, 10209]) {
+    const source_name = 'supraoptic_dicussation';
+    const region = { atlas: 'nextbrain', kind: 'tissue-region', source_label_id, source_name };
+    const label = labelOf(region);
+    assert.equal(label.name, 'Supraoptic decussation');
+    assert.ok(label.aliases.includes('Supraoptic dicussation'));
+    assert.equal(labelOf(region, 'fr').name, 'Décussation supra-optique');
+  }
+});
+
 test('NextBrain’s Desikan-Killiany cortex, published run together, is written out', () => {
   const cortex = (source_name: string, source_label_id: number) =>
     labelOf({

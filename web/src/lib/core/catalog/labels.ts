@@ -43,6 +43,14 @@ const capitalised = (name: string) => name.charAt(0).toUpperCase() + name.slice(
 const readable = (sourceName: string) =>
   capitalised(DESIKAN_REGIONS[sourceName]?.structure ?? sourceName.replaceAll('_', ' '));
 
+// Correct spelling in the display name while keeping the lookup table's wording searchable.
+const NEXTBRAIN_LABELS_EN: Record<string, Pick<RegionLabel, 'name' | 'aliases'>> = {
+  supraoptic_dicussation: {
+    name: 'Supraoptic decussation',
+    aliases: ['Supraoptic dicussation'],
+  },
+};
+
 function alphabeticalBucket(code: string): string {
   const first = code[0].toUpperCase();
   if (first >= '0' && first <= '9') return '0–9';
@@ -123,7 +131,7 @@ export function labelOf(region: Region, lang: Language = 'en'): RegionLabel | nu
   // NextBrain names are published for both its solid nuclei and its cut-only
   // regions, so the atlas decides this before the kind does.
   if (region.atlas === 'nextbrain') {
-    const entry = isFr ? NEXTBRAIN_LABELS_FR[sourceName] : undefined;
+    const entry = (isFr ? NEXTBRAIN_LABELS_FR : NEXTBRAIN_LABELS_EN)[sourceName];
     const name = entry?.name ?? readable(sourceName);
     return {
       name,
