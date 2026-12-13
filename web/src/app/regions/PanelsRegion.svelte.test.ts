@@ -1118,7 +1118,8 @@ describe('the phone sheet', () => {
     expect(keys).toHaveLength(7);
     const last = keys[6]!.getBoundingClientRect();
     expect(last.top).toBe(keys[0]!.getBoundingClientRect().top);
-    expect(last.width).toBeGreaterThanOrEqual(24);
+    expect(last.width).toBeGreaterThanOrEqual(28);
+    expect(last.right).toBeLessThanOrEqual(detailOrList('.tracts').getBoundingClientRect().right);
     expect(last.bottom).toBeLessThanOrEqual(detailOrList('.tracts').getBoundingClientRect().bottom);
   });
 

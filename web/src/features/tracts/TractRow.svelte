@@ -213,6 +213,15 @@
       justify-content: flex-start;
       padding-bottom: var(--space-1);
     }
+    /* Borrow from the gutters so all seven 28px keys fit the narrow landscape rail. */
+    @container tract-list (max-width: 16.5rem) {
+      @media (pointer: fine) {
+        .bundle[data-layout='segments'] .parts {
+          margin-inline: calc(-1 * var(--space-2));
+          column-gap: calc(var(--space-1) / 2);
+        }
+      }
+    }
 
     /*
      * A part key is a checkbox drawn as a lettered tonal key, edgeless at rest. Drawn is a selection: the
@@ -238,14 +247,6 @@
       border-radius: var(--radius-small);
       background: var(--surface-tonal);
       cursor: pointer;
-    }
-    /* Keep segment seven beside the other six in the narrow landscape rail. */
-    @container tract-list (max-width: 16.5rem) {
-      @media (pointer: fine) {
-        .bundle[data-layout='segments'] .part input {
-          min-width: 24px;
-        }
-      }
     }
     .part > span {
       place-self: center;
