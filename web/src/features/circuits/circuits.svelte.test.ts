@@ -50,7 +50,7 @@ const returnButton = () =>
   document.querySelector<HTMLButtonElement>('.circuit-return button') ?? null;
 const search = (lang: 'en' | 'fr' = 'en') =>
   page.getByRole('searchbox', {
-    name: lang === 'en' ? 'Search circuits' : 'Rechercher des circuits',
+    name: lang === 'en' ? 'Search circuits and maps' : 'Rechercher un circuit ou une carte',
   });
 const start = (lang: 'en' | 'fr' = 'en') =>
   page.getByRole('button', { name: lang === 'en' ? 'Start route' : 'Démarrer le parcours' });
@@ -323,6 +323,30 @@ describe('the list', () => {
     await userEvent.keyboard('{ArrowUp}{Escape}');
     expect(document.activeElement).toBe(field.element());
     expect(rows()).toHaveLength(43);
+  });
+
+  test('a map title is searchable and can be opened from the field', async () => {
+    mount();
+    await search().fill('visual field map');
+    const map = document.querySelector<HTMLElement>('[data-map="visual-field"]')!;
+    expect(map.querySelector('.row-name mark')!.textContent).toBe('Visual field map');
+    expect(rows()).toHaveLength(0);
+    await expect.poll(() => announcer().textContent).toBe('1 map found');
+    expect(document.body.textContent).not.toContain('No match for');
+    await userEvent.keyboard('{Enter}');
+    expect(document.activeElement).toBe(map);
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(() => world.view.current.lesson.map).toBe('visual-field');
+  });
+
+  test('map descriptions fold accents and unavailable maps stay out of results', async () => {
+    mount('fr');
+    await search('fr').fill('predits');
+    expect(document.querySelector('[data-map] .route mark')!.textContent).toBe('prédits');
+    await expect.poll(() => announcer().textContent).toBe('1 carte trouvée');
+    await search('fr').fill('carte du corps');
+    expect(document.querySelector('[data-map]')).toBeNull();
+    await expect.element(page.getByText(/Aucun résultat pour/)).toBeVisible();
   });
 
   test('a landmark missing from the route appears with its number and original spelling', async () => {

@@ -162,7 +162,7 @@ describe('from the other lists', () => {
       .getByRole('button', { name: 'Circuits: 1 guided circuit matches “basal ganglia”' })
       .click();
     await expect.poll(() => state().explorer).toBe('circuits');
-    const search = page.getByRole('searchbox', { name: 'Search circuits' });
+    const search = page.getByRole('searchbox', { name: 'Search circuits and maps' });
     expect(focused()).toBe(search.element());
     expect(focused().value).toBe('basal ganglia');
     await expect
@@ -171,9 +171,21 @@ describe('from the other lists', () => {
     expect(state().lesson.circuit).toBeNull();
   });
 
+  test('a map found from Functions is counted as a map and still present on arrival', async () => {
+    await shell.open({ hash: '#tab=functions' });
+    await type(page.getByRole('searchbox', { name: 'Search functions' }), 'visual field map');
+    await page.getByRole('button', { name: 'Circuits: 1 map matches “visual field map”' }).click();
+    const field = page.getByRole('searchbox', { name: 'Search circuits and maps' });
+    await expect.element(field).toHaveFocus();
+    expect(focused().value).toBe('visual field map');
+    await expect
+      .element(page.getByRole('button', { name: /^Visual field map Visual field/ }))
+      .toBeVisible();
+  });
+
   test('slash returns from a circuit overview to the list and focuses its search', async () => {
     await shell.open({ hash: '#tab=circuits' });
-    const search = page.getByRole('searchbox', { name: 'Search circuits' });
+    const search = page.getByRole('searchbox', { name: 'Search circuits and maps' });
     await expect.element(search).toBeVisible();
     await type(search, 'left dorsal lateral geniculate nucleus');
     await userEvent.keyboard('{Enter}{Enter}');

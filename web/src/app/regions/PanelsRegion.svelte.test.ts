@@ -953,12 +953,12 @@ describe('the phone sheet', () => {
     app.ports.lowerSheet();
     flushSync();
     await expect
-      .element(page.getByRole('button', { name: 'Search circuits', exact: true }))
+      .element(page.getByRole('button', { name: 'Search circuits and maps', exact: true }))
       .toBeVisible();
     await userEvent.click(atRest()!);
     expect(sheet().dataset.detent).toBe('full');
     expect(document.activeElement).toBe(
-      page.getByRole('searchbox', { name: 'Search circuits' }).element(),
+      page.getByRole('searchbox', { name: 'Search circuits and maps' }).element(),
     );
   });
 
@@ -999,7 +999,7 @@ describe('the phone sheet', () => {
   test('keyboard search expands on input, not while passing through the field', async () => {
     await boot();
     await userEvent.click(page.getByRole('tab', { name: 'Circuits' }));
-    const field = page.getByRole('searchbox', { name: 'Search circuits' });
+    const field = page.getByRole('searchbox', { name: 'Search circuits and maps' });
     field.element().focus();
     expect(sheet().dataset.detent).toBe('half');
     await userEvent.keyboard('motor');

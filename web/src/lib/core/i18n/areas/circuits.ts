@@ -1,8 +1,24 @@
+function results(circuits: number, maps: number) {
+  const routes = `${circuits} guided ${circuits === 1 ? 'circuit' : 'circuits'}`;
+  if (!maps) return routes;
+  const titles = `${maps} ${maps === 1 ? 'map' : 'maps'}`;
+  return circuits ? `${titles} and ${routes}` : titles;
+}
+
+function resultats(circuits: number, maps: number) {
+  const parcours = `${circuits} ${circuits > 1 ? 'circuits guidés' : 'circuit guidé'}`;
+  if (!maps) return parcours;
+  const cartes = `${maps} ${maps > 1 ? 'cartes' : 'carte'}`;
+  return circuits ? `${cartes} et ${parcours}` : cartes;
+}
+
 export const en = {
   heading: 'Guided learning',
-  search: 'Search circuits',
-  noResults: 'Try a circuit title or a landmark name.',
-  searchCount: (count: number) => `${count} guided ${count === 1 ? 'circuit' : 'circuits'} found`,
+  search: 'Search circuits and maps',
+  noResults: 'Try a circuit, landmark or map name.',
+  searchCount: (circuits: number, maps = 0) => `${results(circuits, maps)} found`,
+  mapBridge: (circuits: number, maps: number, query: string) =>
+    `Circuits: ${results(circuits, maps)} ${circuits + maps === 1 ? 'matches' : 'match'} “${query}”`,
   landmarks: 'Landmarks',
   landmark: 'Landmark',
   visited: 'seen',
@@ -59,10 +75,15 @@ export const en = {
 
 export const fr: typeof en = {
   heading: 'Apprentissage guidé',
-  search: 'Rechercher des circuits',
-  noResults: 'Essayez le titre d’un circuit ou le nom d’un repère.',
-  searchCount: (count: number) =>
-    `${count} ${count > 1 ? 'circuits guidés trouvés' : 'circuit guidé trouvé'}`,
+  search: 'Rechercher un circuit ou une carte',
+  noResults: 'Essayez le nom d’un circuit, d’un repère ou d’une carte.',
+  searchCount: (circuits: number, maps = 0) => {
+    const list = resultats(circuits, maps);
+    if (maps && !circuits) return `${list} ${maps > 1 ? 'trouvées' : 'trouvée'}`;
+    return `${list} ${circuits + maps > 1 ? 'trouvés' : 'trouvé'}`;
+  },
+  mapBridge: (circuits: number, maps: number, query: string) =>
+    `Circuits\u202f: ${resultats(circuits, maps)} ${circuits + maps > 1 ? 'correspondent' : 'correspond'} à «\u00a0${query}\u00a0»`,
   landmarks: 'Repères',
   landmark: 'Repère',
   visited: 'vu',

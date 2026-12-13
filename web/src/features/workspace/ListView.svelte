@@ -22,6 +22,7 @@
   import DissectionBar from '../anatomy/DissectionBar.svelte';
   import SystemPicker from '../anatomy/SystemPicker.svelte';
   import CircuitList from '../circuits/CircuitList.svelte';
+  import { circuitMaps } from '../circuits/circuit-maps.ts';
   import type { CircuitExplorer } from '../circuits/circuits-explorer.svelte.ts';
   import DeficitList from '../deficits/DeficitList.svelte';
   import type { DeficitsExplorer } from '../deficits/explorer.svelte.ts';
@@ -91,7 +92,10 @@
         anatomy: () => catalog.search(words, Infinity).rows.filter((row) => !row.via).length,
         functions: () => excursions.functionsMatching(words, lang),
         deficits: () => excursions.deficitsMatching(words, lang),
-        circuits: () => circuitsMatching(world.circuits.all, words, lang).length,
+        circuits: () => {
+          const maps = circuitMaps(circuits, words).length;
+          return { count: circuitsMatching(world.circuits.all, words, lang).length + maps, maps };
+        },
         diffusion: () =>
           tractsMatching(bundles, words, lang).reduce((sum, row) => sum + row.members.length, 0),
       });

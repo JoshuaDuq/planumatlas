@@ -21,6 +21,7 @@
   import SearchBridge from '../../lib/ui/SearchBridge.svelte';
   import SearchField from '../../lib/ui/SearchField.svelte';
   import type { CircuitExplorer } from './circuits-explorer.svelte.ts';
+  import { circuitMaps } from './circuit-maps.ts';
   import { landmarkTotal } from './circuits-view.ts';
   import AboutData from '../info/AboutData.svelte';
 
@@ -35,23 +36,16 @@
     elsewhere: (query: string) => Elsewhere[];
     onElsewhere: (mode: Explorer, query: string) => void | Promise<void>;
   } = $props();
-  const map = $derived(model.map);
-  const bodyMap = $derived(model.bodyMap);
-  const languageNetwork = $derived(model.languageNetwork);
-  const mapsOffered = $derived(
-    Number(map.available) + Number(bodyMap.available) + Number(languageNetwork.available),
-  );
-
   const uid = $props.id();
   const lang = $derived(model.lang);
   const copy = $derived(t(lang, 'circuits'));
   const navigator = $derived(t(lang, 'navigator'));
   const maps = $derived(t(lang, 'visualField'));
-  const body = $derived(t(lang, 'bodyMap'));
-  const language = $derived(t(lang, 'languageNetwork'));
   let query = $state('');
   const words = $derived(query.trim());
   export const searchQuery = () => words;
+  const mapRows = $derived(circuitMaps(model, words));
+  const mapsOffered = $derived(mapRows.length);
   const circuits = $derived(
     words
       ? circuitsMatching(model.circuits, words, lang)
@@ -89,11 +83,13 @@
       return;
     }
     const shown = count;
+    const shownMaps = mapsOffered;
     announcer.say(
       untrack(() =>
-        [copy.searchCount(shown), ...others.map((other) => bridgeText(lang, other, words))].join(
-          '. ',
-        ),
+        [
+          copy.searchCount(shown, shownMaps),
+          ...others.map((other) => bridgeText(lang, other, words)),
+        ].join('. '),
       ),
     );
   });
@@ -128,68 +124,30 @@
 
 <div class="browser scroll-fade" hidden={!model.exploring} bind:this={scroller}>
   <div id="{uid}-list" role="group" aria-label={copy.heading} bind:this={listElement}>
-    <!-- The maps come first: below 45 circuits a reader would not find them. -->
-    {#if !words && mapsOffered}
+    <!-- Keep maps above the guided routes, including during search. -->
+    {#if mapsOffered}
       <div class="group" role="group" aria-labelledby="{uid}-maps">
         <h3 id="{uid}-maps" class="group-heading">{maps.maps}</h3>
         <ul class="rows" role="list">
-          {#if map.available}
+          {#each mapRows as { id, control, open, label } (id)}
             <li>
               <button
                 type="button"
                 class="circuit-choice"
-                data-map="visual-field"
-                aria-current={map.open ? 'true' : undefined}
+                data-map={id}
+                aria-current={control.open ? 'true' : undefined}
                 aria-disabled={model.busy ? 'true' : undefined}
-                data-selected={String(map.open)}
-                onclick={() => void model.openMap()}
+                data-selected={String(control.open)}
+                onclick={() => void open()}
               >
                 <span class="text">
-                  <span class="row-name">{maps.name}</span>
-                  <span class="route">{maps.summary}</span>
+                  <span class="row-name"><QueryMatch text={label.name} query={words} /></span>
+                  <span class="route"><QueryMatch text={label.summary} query={words} /></span>
                 </span>
                 <span class="chevron" aria-hidden="true"></span>
               </button>
             </li>
-          {/if}
-          {#if bodyMap.available}
-            <li>
-              <button
-                type="button"
-                class="circuit-choice"
-                data-map="body-map"
-                aria-current={bodyMap.open ? 'true' : undefined}
-                aria-disabled={model.busy ? 'true' : undefined}
-                data-selected={String(bodyMap.open)}
-                onclick={() => void model.openBodyMap()}
-              >
-                <span class="text">
-                  <span class="row-name">{body.name}</span>
-                  <span class="route">{body.summary}</span>
-                </span>
-                <span class="chevron" aria-hidden="true"></span>
-              </button>
-            </li>
-          {/if}
-          {#if languageNetwork.available}
-            <li>
-              <button
-                type="button"
-                class="circuit-choice"
-                data-map="language-network"
-                aria-current={languageNetwork.open ? 'true' : undefined}
-                aria-disabled={model.busy ? 'true' : undefined}
-                data-selected={String(languageNetwork.open)}
-                onclick={() => void model.openLanguageNetwork()}
-              >
-                <span class="text">
-                  <span class="row-name">{language.name}</span>
-                  <span class="route">{language.summary}</span>
-                </span>
-                <span class="chevron" aria-hidden="true"></span>
-              </button>
-            </li>
-          {/if}
+          {/each}
         </ul>
       </div>
     {/if}
@@ -245,7 +203,7 @@
           {/each}
         </ul>
       </div>
-    {:else if words}
+    {:else if words && !mapsOffered}
       <EmptyState title={navigator.noMatch(words)} message={copy.noResults} />
     {/if}
     {#each others as other (other.mode)}

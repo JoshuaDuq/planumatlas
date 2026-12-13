@@ -139,10 +139,10 @@ describe('other tabs', () => {
     await world.excursions.openCircuit(world.circuits.all[0]!.id);
     flushSync();
     await expect.poll(() => detail().hidden).toBe(false);
-    await userEvent.click(searchIcon('Search circuits'));
+    await userEvent.click(searchIcon('Search circuits and maps'));
     expect(list().hidden).toBe(false);
     expect(document.activeElement).toBe(
-      page.getByRole('searchbox', { name: 'Search circuits' }).element(),
+      page.getByRole('searchbox', { name: 'Search circuits and maps' }).element(),
     );
   });
 });

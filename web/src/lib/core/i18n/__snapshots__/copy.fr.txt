@@ -90,14 +90,21 @@
  },
  "circuits": {
   "heading": "Apprentissage guidé",
-  "search": "Rechercher des circuits",
-  "noResults": "Essayez le titre d’un circuit ou le nom d’un repère.",
+  "search": "Rechercher un circuit ou une carte",
+  "noResults": "Essayez le nom d’un circuit, d’un repère ou d’une carte.",
   "searchCount": [
-   "[0] → \"0 circuit guidé trouvé\"",
-   "[1] → \"1 circuit guidé trouvé\"",
-   "[2] → \"2 circuits guidés trouvés\"",
-   "[183] → \"183 circuits guidés trouvés\"",
-   "[12345] → \"12345 circuits guidés trouvés\""
+   "[0,1] → \"1 carte trouvée\"",
+   "[1,2] → \"2 cartes et 1 circuit guidé trouvés\"",
+   "[2,183] → \"183 cartes et 2 circuits guidés trouvés\"",
+   "[183,12345] → \"12345 cartes et 183 circuits guidés trouvés\"",
+   "[12345,0] → \"12345 circuits guidés trouvés\""
+  ],
+  "mapBridge": [
+   "[0,1,\"Alpha\"] → \"Circuits<NNBSP>: 1 carte correspond à «<NBSP>Alpha<NBSP>»\"",
+   "[1,2,\"\"] → \"Circuits<NNBSP>: 2 cartes et 1 circuit guidé correspondent à «<NBSP><NBSP>»\"",
+   "[2,183,\"Alpha\"] → \"Circuits<NNBSP>: 183 cartes et 2 circuits guidés correspondent à «<NBSP>Alpha<NBSP>»\"",
+   "[183,12345,\"\"] → \"Circuits<NNBSP>: 12345 cartes et 183 circuits guidés correspondent à «<NBSP><NBSP>»\"",
+   "[12345,0,\"Alpha\"] → \"Circuits<NNBSP>: 12345 circuits guidés correspondent à «<NBSP>Alpha<NBSP>»\""
   ],
   "landmarks": "Repères",
   "landmark": "Repère",

@@ -87,6 +87,14 @@ test('a bridge names the tab, the count and the words, in both languages', () =>
     'Circuits: 1 guided circuit matches “basal ganglia”',
   );
   assert.equal(
+    bridgeText('en', { mode: 'circuits', count: 3, maps: 1 }, 'visual'),
+    'Circuits: 1 map and 2 guided circuits match “visual”',
+  );
+  assert.equal(
+    bridgeText('fr', { mode: 'circuits', count: 1, maps: 1 }, 'langage'),
+    'Circuits : 1 carte correspond à « langage »',
+  );
+  assert.equal(
     bridgeText('en', { mode: 'deficits', count: 5 }, 'aphasia'),
     'Deficits: 5 lesion profiles match “aphasia”',
   );

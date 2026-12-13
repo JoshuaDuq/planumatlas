@@ -90,14 +90,21 @@
  },
  "circuits": {
   "heading": "Guided learning",
-  "search": "Search circuits",
-  "noResults": "Try a circuit title or a landmark name.",
+  "search": "Search circuits and maps",
+  "noResults": "Try a circuit, landmark or map name.",
   "searchCount": [
-   "[0] → \"0 guided circuits found\"",
-   "[1] → \"1 guided circuit found\"",
-   "[2] → \"2 guided circuits found\"",
-   "[183] → \"183 guided circuits found\"",
-   "[12345] → \"12345 guided circuits found\""
+   "[0,1] → \"1 map found\"",
+   "[1,2] → \"2 maps and 1 guided circuit found\"",
+   "[2,183] → \"183 maps and 2 guided circuits found\"",
+   "[183,12345] → \"12345 maps and 183 guided circuits found\"",
+   "[12345,0] → \"12345 guided circuits found\""
+  ],
+  "mapBridge": [
+   "[0,1,\"Alpha\"] → \"Circuits: 1 map matches “Alpha”\"",
+   "[1,2,\"\"] → \"Circuits: 2 maps and 1 guided circuit match “”\"",
+   "[2,183,\"Alpha\"] → \"Circuits: 183 maps and 2 guided circuits match “Alpha”\"",
+   "[183,12345,\"\"] → \"Circuits: 12345 maps and 183 guided circuits match “”\"",
+   "[12345,0,\"Alpha\"] → \"Circuits: 12345 guided circuits match “Alpha”\""
   ],
   "landmarks": "Landmarks",
   "landmark": "Landmark",

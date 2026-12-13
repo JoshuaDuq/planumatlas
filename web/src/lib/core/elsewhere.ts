@@ -11,12 +11,20 @@ import { foldForSearch } from './tracts.ts';
 export interface Elsewhere {
   mode: Explorer;
   count: number;
+  /** How many of the Circuits results are interactive maps. */
+  maps?: number;
 }
 
 /** The other tabs that find something, in tab order. Only their counts are computed. */
-export function elsewhere(from: Explorer, counts: Record<Explorer, () => number>): Elsewhere[] {
+export function elsewhere(
+  from: Explorer,
+  counts: Record<Explorer, () => number | Omit<Elsewhere, 'mode'>>,
+): Elsewhere[] {
   return MODES.filter((mode) => mode !== from)
-    .map((mode) => ({ mode, count: counts[mode]() }))
+    .map((mode) => {
+      const result = counts[mode]();
+      return typeof result === 'number' ? { mode, count: result } : { mode, ...result };
+    })
     .filter(({ count }) => count > 0);
 }
 
@@ -46,8 +54,13 @@ export function circuitsMatching<C extends SearchableCircuit>(
 }
 
 /** A list's way on to another tab: "Deficits: 5 lesion profiles match “aphasia”". */
-export function bridgeText(lang: Language, { mode, count }: Elsewhere, query: string): string {
+export function bridgeText(
+  lang: Language,
+  { mode, count, maps }: Elsewhere,
+  query: string,
+): string {
   if (mode === 'functions') return t(lang, 'clinical').functionBridge(count, query);
   if (mode === 'deficits') return t(lang, 'functions').deficitBridge(count, query);
+  if (mode === 'circuits' && maps) return t(lang, 'circuits').mapBridge(count - maps, maps, query);
   return t(lang, 'workspace').bridges[mode](count, query);
 }
