@@ -742,6 +742,7 @@
     <LinkedMri
       bind:this={linkedMri}
       mpr={stage.mpr}
+      exactPlane={stage.sections.exactPlane}
       engine={world.engine}
       engineState={world.engineState}
       lang={current.lang}

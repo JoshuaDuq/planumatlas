@@ -71,6 +71,16 @@ test('a RAS point is a signed triple with a true minus sign', () => {
   );
 });
 
+test('linked MRI keeps the exact axis when rounding would report a different voxel', () => {
+  // CDMD (1.49, 0, 0) is CSF, (1.5, 0, 0) is brainstem.
+  assert.equal(formatRas([1.49, 0, 0], 'en', 0), `+1.49, 0.0, 0.0${NNBSP}mm`);
+  assert.equal(
+    formatRas([0, -2.501, 3.268], 'fr', 1),
+    `0,0${NNBSP}; ${MINUS}2,501${NNBSP}; +3,3${NNBSP}mm`,
+  );
+  assert.equal(millimetres(-2.501, 'fr', true), `${MINUS}2,501${NNBSP}mm`);
+});
+
 test('a RAS axis that rounds to zero carries no sign', () => {
   assert.equal(formatRas([0, -0.04, 0.04]), `0.0, 0.0, 0.0${NNBSP}mm`);
 });

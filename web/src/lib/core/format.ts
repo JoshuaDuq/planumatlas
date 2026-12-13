@@ -112,13 +112,14 @@ export function parseDecimal(text: string): number {
 }
 
 /**
- * A point in RAS millimetres: each axis signed, one decimal, true minus sign.
+ * A point in RAS millimetres: signed, one decimal except for a cut's exact axis.
  * French separates the axes with semicolons because its decimal mark is a comma;
  * the no-break space keeps a semicolon from starting a wrapped line.
  */
 export function formatRas(
   values: readonly number[] | null | undefined,
   lang: Language = 'en',
+  exactAxis?: number,
 ): string {
   if (
     !Array.isArray(values) ||
@@ -126,14 +127,17 @@ export function formatRas(
     values.some((value) => typeof value !== 'number' || !Number.isFinite(value))
   )
     return EM_DASH;
-  const axes = values.map((value) => decimal(value, 1, lang, { signed: true }));
+  const axes = values.map((value, axis) =>
+    axis === exactAxis ? cutPosition(value, lang, true) : decimal(value, 1, lang, { signed: true }),
+  );
   const separator = lang === 'fr' ? `${NARROW_NBSP}; ` : ', ';
   return withUnit(axes.join(separator), 'mm', lang);
 }
 
 /** A signed coordinate along one axis, as slider readouts and their spoken values give it. */
-export function millimetres(value: number, lang: Language = 'en'): string {
-  return withUnit(decimal(value, 1, lang, { signed: true }), 'mm', lang);
+export function millimetres(value: number, lang: Language = 'en', exact = false): string {
+  const text = exact ? cutPosition(value, lang, true) : decimal(value, 1, lang, { signed: true });
+  return withUnit(text, 'mm', lang);
 }
 
 /** A fraction as a whole percentage. */

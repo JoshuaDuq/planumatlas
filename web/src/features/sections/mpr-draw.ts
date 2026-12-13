@@ -3,7 +3,7 @@
  * crosshair falls on it, the saved copy with its markings drawn in, and the inverse from a click on
  * it to a point in RAS millimetres.
  */
-import { decimal } from '../../lib/core/format.ts';
+import { cutPosition, decimal } from '../../lib/core/format.ts';
 import { t } from '../../lib/core/i18n/index.ts';
 import type { MprPlane, PlaneFrame, PlaneTracts, SliceCrop, Vec3 } from '../../lib/engine/api.ts';
 import type { Language } from '../../lib/types/index.ts';
@@ -151,6 +151,7 @@ export function drawSlice(
 
 export interface PanelMarks {
   plane: MprPlane;
+  exact?: boolean;
   frame: PlaneFrame;
   fieldOfView: number;
   crosshair: Vec3;
@@ -215,7 +216,11 @@ export function annotatedCopy(slice: HTMLCanvasElement, marks: PanelMarks): HTML
     context.fillText(mark, 10, 22);
   }
 
-  const annotation = `${mprCopy(lang).labels[plane]} ${decimal(crosshair[AXES[plane]], 1, lang, { signed: true })} mm`;
+  const offset = crosshair[AXES[plane]];
+  const position = marks.exact
+    ? cutPosition(offset, lang, true)
+    : decimal(offset, 1, lang, { signed: true });
+  const annotation = `${mprCopy(lang).labels[plane]} ${position} mm`;
   context.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
   context.strokeText(annotation, 10, size - 12);
   context.fillText(annotation, 10, size - 12);

@@ -173,5 +173,12 @@ export function canvasName(plane: MprPlane, edges: readonly string[], lang: Lang
 }
 
 /** The exported image's file name (sections.js:310). */
-export const pngFileName = (subject: string, plane: MprPlane, offset: number): string =>
-  `${subject}-${plane}-${offset.toFixed(1)}mm.png`;
+export function pngFileName(
+  subject: string,
+  plane: MprPlane,
+  offset: number,
+  exact = false,
+): string {
+  const position = exact && !Number.isInteger(offset) ? String(offset) : offset.toFixed(1);
+  return `${subject}-${plane}-${position}mm.png`;
+}

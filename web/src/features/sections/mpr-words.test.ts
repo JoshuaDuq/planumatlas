@@ -129,6 +129,11 @@ describe("the names of a plane's controls", () => {
     expect(savedAnnouncement('sagittal', 'fr')).toBe('Coupe sagittale enregistrée au format PNG.');
   });
 
+  test('the linked MRI file name distinguishes an exact entry from the adjacent slice', () => {
+    expect(pngFileName('sub_013', 'sagittal', 1.49, true)).toBe('sub_013-sagittal-1.49mm.png');
+    expect(pngFileName('sub_013', 'sagittal', -2.501, true)).toBe('sub_013-sagittal--2.501mm.png');
+  });
+
   test('the file is named by subject, plane and offset to one decimal', () => {
     expect(pngFileName('sub_013', 'axial', 12.345)).toBe('sub_013-axial-12.3mm.png');
     expect(pngFileName('sub_013', 'sagittal', -4)).toBe('sub_013-sagittal--4.0mm.png');

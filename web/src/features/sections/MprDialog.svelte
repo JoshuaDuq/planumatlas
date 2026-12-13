@@ -79,6 +79,7 @@
 
   interface Props {
     mpr: MprDialogController;
+    exactPlane?: MprPlane | null;
     engine: {
       sections: Pick<
         EngineSections,
@@ -113,6 +114,7 @@
 
   let {
     mpr,
+    exactPlane = null,
     engine,
     engineState,
     lang,
@@ -222,7 +224,7 @@
   const readout = $derived.by(() => {
     if (!reading) return '';
     const text = readoutText(
-      formatRas(crosshair, lang),
+      formatRas(crosshair, lang, exactPlane ? AXES[exactPlane] : undefined),
       reading.sample,
       lang,
       reading.sample.cutRegion && regionName(reading.sample.cutRegion.id),
@@ -439,9 +441,11 @@
   function save(plane: MprPlane) {
     if (canvases[plane]!.width !== reading!.display.size) drawPlanes(null);
     const link = document.createElement('a');
-    link.download = pngFileName(anatomy.subject, plane, crosshair[AXES[plane]]);
+    const exact = plane === exactPlane;
+    link.download = pngFileName(anatomy.subject, plane, crosshair[AXES[plane]], exact);
     link.href = annotatedCopy(canvases[plane]!, {
       plane,
+      exact,
       frame: frames[plane],
       fieldOfView: reading!.display.fieldOfView,
       crosshair,
@@ -510,6 +514,7 @@
       {/if}
       {#each PLANES as plane (plane)}
         {@const frame = frames[plane]}
+        {@const position = millimetres(crosshair[AXES[plane]], lang, plane === exactPlane)}
         {@const convention = sideConvention(frame.edges)}
         <section
           class="plane"
@@ -564,7 +569,7 @@
           <div class="position">
             <label for="{uid}-position-{plane}">{positionLabel(plane, lang)}</label>
             <output class="value" for="{uid}-position-{plane}" aria-hidden="true">
-              {millimetres(crosshair[AXES[plane]], lang)}
+              {position}
             </output>
             <input
               id="{uid}-position-{plane}"
@@ -574,7 +579,7 @@
               max={COORDINATE_LIMIT}
               step="1"
               value={crosshair[AXES[plane]]}
-              aria-valuetext={millimetres(crosshair[AXES[plane]], lang)}
+              aria-valuetext={position}
               onkeydown={(event) => positionKey(plane, event)}
               oninput={(event) => mpr.moveTo(plane, event.currentTarget.valueAsNumber, true)}
               onchange={(event) => mpr.moveTo(plane, event.currentTarget.valueAsNumber)}
