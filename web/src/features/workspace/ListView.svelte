@@ -5,7 +5,7 @@
   the other tabs that find the same words, and carries the words to the one chosen (U1).
 -->
 <script lang="ts">
-  import { flushSync } from 'svelte';
+  import { flushSync, untrack } from 'svelte';
   import type { App, World } from '../../app/application.svelte.ts';
   import { nativeSpace } from '../../lib/core/coordinates/spaces.ts';
   import { tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
@@ -97,7 +97,8 @@
         functions: () => excursions.functionsMatching(words, lang),
         deficits: () => excursions.deficitsMatching(words, lang),
         circuits: () => {
-          const maps = circuitMaps(circuits, words).length;
+          // The map controls change with the view; a count must not run every search again.
+          const maps = untrack(() => circuitMaps(circuits, words).length);
           return { count: circuitsMatching(world.circuits.all, words, lang).length + maps, maps };
         },
         diffusion: () =>

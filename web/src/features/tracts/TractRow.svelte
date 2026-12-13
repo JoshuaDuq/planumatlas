@@ -68,10 +68,12 @@
 </script>
 
 {#snippet rowLabel()}
-  <QueryMatch text={match?.name ?? name} {query} />
-  {#each match?.captions ?? [] as caption (caption)}
-    <span class="match-caption"><QueryMatch text={caption} {query} /></span>
-  {/each}
+  <QueryMatch
+    text={match?.name ?? name}
+    {query}
+  />{#each match?.captions ?? [] as caption (caption)}{' '}<span class="match-caption">
+      <QueryMatch text={caption} {query} />
+    </span>{/each}
 {/snippet}
 
 <section class="bundle" data-layout={row.members.length > 2 ? 'segments' : 'sides'} {hidden}>

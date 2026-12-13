@@ -437,7 +437,10 @@ describe('commands', () => {
     // The tooltip shown on keyboard focus says it once, not as a second description.
     // The pointer an earlier test left over a command would show that command's tooltip.
     await userEvent.hover(page.getByRole('heading', { level: 2 }));
-    (document.querySelector('.selection-clear') as HTMLElement).focus();
+    // The preview rows take their Tab stops between Clear and the commands.
+    [...root().querySelectorAll<HTMLElement>('.selection-clear, .region-lead button')]
+      .at(-1)!
+      .focus();
     await userEvent.keyboard('{Tab}');
     // The tooltip draws Focus's key after its words; the description leaves the key out (UI-78).
     await expect.element(page.getByRole('tooltip')).toHaveTextContent(`${said.Focus}F`);
@@ -458,10 +461,14 @@ describe('commands', () => {
     render(Fixture, { regionId: V1 });
     const walked: string[] = [];
     (document.querySelector('.selection-clear') as HTMLElement).focus();
-    for (let step = 0; step < 9; step++) {
+    const previews = [...root().querySelectorAll('.region-lead button')].map(text);
+    expect(previews.length).toBeGreaterThan(0);
+    for (let step = 0; step < 9 + previews.length; step++) {
       if (step > 0) await userEvent.keyboard('{Tab}');
       walked.push(text(document.activeElement!));
     }
+    // Each preview row is a stop of its own, straight after Clear.
+    expect(walked.splice(1, previews.length)).toEqual(previews);
     // More is closed, so Isolate and Hide take no Tab stop.
     expect(walked.slice(0, 4)).toEqual(['', 'Focus', 'Linked MRI', 'More']);
     // The measurements are one closed row whose summary gives the area (INSP-62).

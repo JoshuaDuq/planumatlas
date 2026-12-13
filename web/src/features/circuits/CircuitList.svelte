@@ -179,8 +179,7 @@
                   </span>
                   {#if typeof match === 'number'}
                     <span class="landmark-match">
-                      {copy.landmark}
-                      {match + 1} · <QueryMatch
+                      {`${copy.landmark} ${match + 1} · `}<QueryMatch
                         text={circuit.steps[match]!.name[lang]}
                         query={words}
                       />

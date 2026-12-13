@@ -1123,7 +1123,7 @@
       }
       /* A narrow rail can hide two modes at rest. Share the small upright tab row there,
        * and give each label more padding where the rail has room. */
-      @media (max-width: 800px) {
+      @media not (min-width: 801px) {
         #sheet :global(.workspace-tab) {
           font-size: var(--text-caption);
         }

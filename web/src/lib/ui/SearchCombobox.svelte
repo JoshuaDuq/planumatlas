@@ -316,7 +316,24 @@
     }
     /* On a phone or touch screen the clear button takes the full end of the field.
      * The empty field has no key hint, so its example can use that space. */
-    @media (max-width: 800px), (max-height: 480px) and (orientation: landscape), (pointer: coarse) {
+    @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
+      .search-clear {
+        width: 44px;
+        height: 44px;
+        right: 0;
+      }
+      input[type='search'] {
+        padding-right: 44px;
+      }
+      input[type='search']:placeholder-shown {
+        padding-right: var(--space-1);
+      }
+      .search-shortcut {
+        display: none;
+      }
+    }
+    /* Touch at any width: the same clear button and field. */
+    @media (pointer: coarse) {
       .search-clear {
         width: 44px;
         height: 44px;

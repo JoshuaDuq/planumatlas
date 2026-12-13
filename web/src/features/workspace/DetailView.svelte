@@ -313,7 +313,8 @@
         section.getBoundingClientRect().bottom,
         title.bottom + frame.height / 2,
       );
-      const distance = Math.min(title.top - frame.top, bottom + 12 - frame.bottom);
+      // Whole pixels only: a fraction left over would nudge the panel on every reopening.
+      const distance = Math.floor(Math.min(title.top - frame.top, bottom + 12 - frame.bottom));
       if (distance > 0) panel.scrollTop += distance;
     });
   }
