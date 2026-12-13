@@ -9,10 +9,11 @@
   import '../inspector/inspector.css';
   import './report.css';
   import { networkCss } from '../../lib/core/catalog/networks.ts';
-  import { count, decimal, formatRas, grouped, withUnit } from '../../lib/core/format.ts';
+  import { count, formatRas, grouped, withUnit } from '../../lib/core/format.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import {
     lesionSides,
+    measuredTenth,
     regionRows,
     sharePercent,
     territoryRows,
@@ -117,7 +118,7 @@
   const LEADING = 3;
 
   const share = (fraction: number) => sharePercent(fraction, lang);
-  const cm3 = (mm3: number) => decimal(mm3 / 1000, 1, lang);
+  const cm3 = (mm3: number) => measuredTenth(mm3 / 1000, lang);
   const mm3 = (value: number) => withUnit(grouped(Math.round(value)), 'mm³', lang);
 </script>
 

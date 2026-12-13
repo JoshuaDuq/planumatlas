@@ -12,9 +12,17 @@ export interface RegionRow {
   share: number;
 }
 
-/** A share as a percentage: whole above 10%, to a tenth below, where the small ones differ. */
+/** Keep a measured overlap below the display precision distinct from zero. */
+export const measuredTenth = (value: number, lang: Language, trim = false) =>
+  value > 0 && value < 0.1 ? `<${decimal(0.1, 1, lang)}` : decimal(value, 1, lang, { trim });
+
+/** A share as a percentage: whole at 10% and above, to a tenth below. */
 export const sharePercent = (fraction: number, lang: Language) =>
-  withUnit(decimal(fraction * 100, fraction < 0.1 ? 1 : 0, lang, { trim: true }), '%', lang);
+  withUnit(
+    fraction < 0.1 ? measuredTenth(fraction * 100, lang, true) : decimal(fraction * 100, 0, lang),
+    '%',
+    lang,
+  );
 
 const atlasOf = (id: string) => id.slice(0, id.indexOf(':'));
 const sideOf = (id: string) => id.split(':')[1];
