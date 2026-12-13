@@ -283,6 +283,9 @@ export function createFakeSections({
       return same ? null : { center: display.windowCenter, width: display.windowWidth };
     },
     cutSpacingMm: () => 1,
+    async languageGrids() {
+      throw new Error('The fake has no language ribbon.');
+    },
 
     // The fake has nothing to download or compile.
     async prefetch() {},

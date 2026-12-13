@@ -10,7 +10,19 @@
   import { iconGraphic } from '../../lib/ui/IconButton.svelte';
   import type { LanguageNetworkExplorer } from './language-network-explorer.svelte.ts';
 
-  let { model }: { model: LanguageNetworkExplorer } = $props();
+  import type { LanguageTools } from './LanguageParcels.svelte';
+  import * as parcels from '../../lib/core/i18n/areas/language-parcels.ts';
+  import { isKeyboardActivation } from '../../lib/ui/instant.ts';
+
+  let { model, tools }: { model: LanguageNetworkExplorer; tools?: LanguageTools } = $props();
+  let Panel = $state<typeof import('./LanguageParcels.svelte').default>();
+  let comparing = $state(false),
+    instant = $state(false);
+  async function compare(event: MouseEvent) {
+    instant = isKeyboardActivation(event);
+    Panel ??= (await import('./LanguageParcels.svelte')).default;
+    comparing = true;
+  }
 
   const copy = $derived(model.lang === 'fr' ? words.fr : words.en);
   const name = $derived(t(model.lang, 'languageNetwork').name);
@@ -50,6 +62,14 @@
       {name}
     </h3>
     <p class="intro">{copy.intro(record.people)}</p>
+    {#if tools}
+      <button type="button" class="parcels" aria-haspopup="dialog" onclick={compare}>
+        {(model.lang === 'fr' ? parcels.fr : parcels.en).title}
+      </button>
+      {#if Panel}
+        <Panel {tools} lang={model.lang} bind:open={comparing} bind:instant />
+      {/if}
+    {/if}
 
     <h4 class="heading">{copy.key}</h4>
     <ul class="legend">
@@ -128,6 +148,18 @@
     .intro {
       margin-top: var(--space-2);
       color: var(--text-secondary);
+    }
+    .parcels {
+      display: block;
+      cursor: pointer;
+      text-align: start;
+      font: inherit;
+      min-height: var(--control-height);
+      background: none;
+      padding: 0;
+      border: 0;
+      margin-top: var(--space-2);
+      color: var(--accent);
     }
     .legend {
       margin: var(--space-2) 0 0;

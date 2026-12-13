@@ -212,6 +212,7 @@ export function createEngineSections(
       return { center: shown.windowCenter, width: shown.windowWidth };
     },
     cutSpacingMm: (atlas) => sections.tissues.metadata?.atlases[atlas]?.voxel_spacing_mm?.[0] ?? 1,
+    languageGrids: (atlas) => sections.languageGrids(atlas),
 
     load: () => sections.load(),
     prefetch,

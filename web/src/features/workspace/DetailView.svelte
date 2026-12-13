@@ -350,7 +350,22 @@
       <BodyMap model={circuits.bodyMap} />
     {/if}
     {#if LanguageNetwork}
-      <LanguageNetwork model={circuits.languageNetwork} />
+      <LanguageNetwork
+        model={circuits.languageNetwork}
+        tools={!world.userMap.drawn &&
+        (manifest.anatomy.id === 'cdmd' || manifest.anatomy.id === 'mni152')
+          ? {
+              manifest,
+              initial: current.atlas,
+              read: engine.sections.languageGrids,
+              prepare: engine.sections.load,
+              open: (point, instant) => {
+                engine.sections.setCrosshair(point);
+                return excursions.openLinkedMri({ instant });
+              },
+            }
+          : undefined}
+      />
     {/if}
     <CircuitStatus model={circuits} />
     <FunctionProfile model={functions} />

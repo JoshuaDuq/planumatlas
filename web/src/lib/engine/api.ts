@@ -12,6 +12,7 @@
  * the serial engine-contract queue on the tracking issue.
  */
 import type { VisualFieldTerritories } from '../core/learning/visual-field.ts';
+import type { LanguageGrids } from '../core/learning/language-parcels.ts';
 import type { Cluster } from '../core/user-map/clusters.ts';
 import type { MapCourse } from '../core/user-map/course.ts';
 import type {
@@ -351,6 +352,8 @@ export interface EngineSections {
   mriWindowLink(): MriWindow | null;
   /** Voxel spacing of a cut atlas in mm, 1 when unpublished (ui/chrome/sections.js:496). */
   cutSpacingMm(atlas: string): number;
+  /** The bundled LanA ribbon and one cortical label crop, before interpolation. */
+  languageGrids(atlas: string): Promise<LanguageGrids>;
 
   /** Download and decode the linked MRI and its segmentation (sections.js:150). */
   load(): Promise<void>;
