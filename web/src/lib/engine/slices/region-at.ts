@@ -32,7 +32,10 @@ export function regionAt(solids: readonly Mesh[], point: Ras): string | null {
     if (!bounds.containsPoint(world)) continue;
     const winding = crossings(solid, raycaster).reduce((sum, { sign }) => sum + sign, 0);
     if (winding === 0) continue;
-    const volume = bounds.getSize(size).x * size.y * size.z;
+    // Match the cut's segmented volumes. For unmeasured solids, convert the box from m³ to mm³.
+    const volume =
+      (solid.userData['segmentation_volume_mm3'] as number | undefined) ??
+      bounds.getSize(size).x * size.y * size.z * 1e9;
     if (!best || volume < best.volume) {
       best = { region: solid.userData['region_id'] as string, volume };
     }

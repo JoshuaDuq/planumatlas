@@ -38,6 +38,15 @@ describe('regionAt', () => {
     expect(regionAt([outer, inner], point)).toBe(expected);
   });
 
+  test('overlap follows segmented volume even when the smaller structure has the larger box', () => {
+    // CDMD teaching solids at (−2, 3.5, 23) mm, with boxes of about 4940 and 2927 mm³.
+    const hypothalamus = structure('hypothalamus', 17);
+    hypothalamus.userData['segmentation_volume_mm3'] = 461.824;
+    const ventricle = structure('third-ventricle', 14.3);
+    ventricle.userData['segmentation_volume_mm3'] = 643;
+    expect(regionAt([ventricle, hypothalamus], [0, 0, 0])).toBe('hypothalamus');
+  });
+
   test('a solid moved by its transform is found where it is drawn', () => {
     expect(regionAt([structure('moved', 4, [50, -20, 30])], [51, -19, 31])).toBe('moved');
   });
