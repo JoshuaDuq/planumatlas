@@ -135,6 +135,20 @@ test('NextBrain names the habenulo-interpeduncular tract and keeps its source sp
   }
 });
 
+test('NextBrain spells the densocellular division correctly and preserves the source alias', () => {
+  for (const source_label_id of [379, 10379]) {
+    const source_name = 'densocelllular_(paralamellar)_division_of_md';
+    const region = { atlas: 'nextbrain', kind: 'structure', source_label_id, source_name };
+    const label = labelOf(region);
+    assert.equal(label.name, 'Densocellular (paralamellar) division of MD');
+    assert.ok(label.aliases.includes('Densocelllular (paralamellar) division of md'));
+    assert.equal(
+      labelOf(region, 'fr').name,
+      'Division densocellulaire (paralamellaire) du noyau médiodorsal',
+    );
+  }
+});
+
 test('NextBrain’s Desikan-Killiany cortex, published run together, is written out', () => {
   const cortex = (source_name: string, source_label_id: number) =>
     labelOf({

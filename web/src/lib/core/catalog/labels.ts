@@ -49,6 +49,10 @@ const NEXTBRAIN_LABELS_EN: Record<string, Pick<RegionLabel, 'name' | 'aliases'>>
     name: 'Supraoptic decussation',
     aliases: ['Supraoptic dicussation'],
   },
+  'densocelllular_(paralamellar)_division_of_md': {
+    name: 'Densocellular (paralamellar) division of MD',
+    aliases: ['Densocelllular (paralamellar) division of md'],
+  },
   'fasciculus_retroflexus_(habenuno-interpeduncular_tract)': {
     name: 'Fasciculus retroflexus (habenulo-interpeduncular tract)',
     aliases: ['Fasciculus retroflexus (habenuno-interpeduncular tract)'],
