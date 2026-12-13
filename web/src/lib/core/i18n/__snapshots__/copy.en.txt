@@ -2493,8 +2493,8 @@
    "[\"\"] → \" lies in no territory the atlas draws.\""
   ],
   "within": [
-   "[\"Alpha\"] → \"Every labelled voxel within Alpha of this structure lies in this territory.\"",
-   "[\"\"] → \"Every labelled voxel within  of this structure lies in this territory.\""
+   "[\"Alpha\"] → \"Only this territory accounts for at least 1% of the labelled voxels within Alpha of this structure.\"",
+   "[\"\"] → \"Only this territory accounts for at least 1% of the labelled voxels within  of this structure.\""
   ],
   "border": [
    "[\"Alpha\"] → \"A territory border passes within Alpha of this structure; the territory holding most of that neighbourhood comes first.\"",

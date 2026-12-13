@@ -8,7 +8,7 @@ export const en = {
   unassigned: (share: string) => `${share} lies in no territory the atlas draws.`,
   // A structure too small for shares names the territories round it.
   within: (radius: string) =>
-    `Every labelled voxel within ${radius} of this structure lies in this territory.`,
+    `Only this territory accounts for at least 1% of the labelled voxels within ${radius} of this structure.`,
   border: (radius: string) =>
     `A territory border passes within ${radius} of this structure; the territory holding most of that neighbourhood comes first.`,
   small: (floor: string, radius: string) =>
@@ -26,7 +26,7 @@ export const fr: typeof en = {
   },
   unassigned: (share: string) => `${share} ne se trouve dans aucun territoire de l’atlas.`,
   within: (radius: string) =>
-    `Tous les voxels étiquetés à moins de ${radius} de cette structure se trouvent dans ce territoire.`,
+    `Dans un rayon de ${radius} autour de cette structure, seul ce territoire représente au moins 1\u202f% des voxels étiquetés.`,
   border: (radius: string) =>
     `Une limite de territoire passe à moins de ${radius} de cette structure\u202f; le territoire qui occupe la plus grande part de ce voisinage vient en premier.`,
   small: (floor: string, radius: string) =>

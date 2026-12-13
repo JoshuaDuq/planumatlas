@@ -2493,8 +2493,8 @@
    "[\"\"] → \" ne se trouve dans aucun territoire de l’atlas.\""
   ],
   "within": [
-   "[\"Alpha\"] → \"Tous les voxels étiquetés à moins de Alpha de cette structure se trouvent dans ce territoire.\"",
-   "[\"\"] → \"Tous les voxels étiquetés à moins de  de cette structure se trouvent dans ce territoire.\""
+   "[\"Alpha\"] → \"Dans un rayon de Alpha autour de cette structure, seul ce territoire représente au moins 1<NNBSP>% des voxels étiquetés.\"",
+   "[\"\"] → \"Dans un rayon de  autour de cette structure, seul ce territoire représente au moins 1<NNBSP>% des voxels étiquetés.\""
   ],
   "border": [
    "[\"Alpha\"] → \"Une limite de territoire passe à moins de Alpha de cette structure<NNBSP>; le territoire qui occupe la plus grande part de ce voisinage vient en premier.\"",

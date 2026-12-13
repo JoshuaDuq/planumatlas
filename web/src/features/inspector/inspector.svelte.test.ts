@@ -1693,7 +1693,7 @@ describe('typical arterial supply', () => {
   });
 
   test('a structure under 100 mm³ names the territory round it, with no shares', async () => {
-    // The paracentral nucleus of the thalamus, 96 mm³: one territory within 3 mm.
+    // One territory reaches 1% of the labelled voxels within 3 mm of this nucleus.
     const screen = await render(Fixture, { regionId: 'nextbrain:left:285' });
     const supply = () => section('Typical arterial supply');
     supply().open = true;
@@ -1702,7 +1702,7 @@ describe('typical arterial supply', () => {
     ]);
     expect(supply().querySelector('.network-bar, .network-share')).toBeNull();
     expect(text(supply())).toContain(
-      'Every labelled voxel within 3 mm of this structure lies in this territory.',
+      'Only this territory accounts for at least 1% of the labelled voxels within 3 mm of this structure.',
     );
     expect(text(supply())).toContain(
       'A structure under 100 mm³ is given no shares: registration lands one structure in ten more than 3 mm off.',
