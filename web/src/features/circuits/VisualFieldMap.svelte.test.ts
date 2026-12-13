@@ -64,8 +64,7 @@ const territories = parseVisualFieldTerritories({
 
 afterEach(() => cleanup());
 
-function mount(lang: Language = 'en') {
-  const dot = { x: 2, y: 2, radius: 1 };
+function mount(lang: Language = 'en', dot = { x: 2, y: 2, radius: 1 }) {
   const current = {
     explorer: 'circuits',
     lang,
@@ -87,6 +86,13 @@ function mount(lang: Language = 'en') {
   flushSync();
   return store;
 }
+
+test('the dot announces a nonzero eccentricity close to fixation', () => {
+  mount('en', { x: 0.03, y: 0, radius: 0.01 });
+  const dot = page.getByRole('slider', { name: 'Dot', exact: true }).element();
+  expect(dot.getAttribute('aria-valuenow')).toBe('0.03');
+  expect(dot.getAttribute('aria-valuetext')).toContain('0.03° from fixation');
+});
 
 test('the dot handles plain and Shift arrows and leaves browser shortcuts and composition available', () => {
   mount();

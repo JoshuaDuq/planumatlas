@@ -12,6 +12,16 @@ const CLINICAL_TEXT = both('clinical');
 const CIRCUIT_TEXT = both('circuits');
 const DIFFUSION_TEXT = both('diffusion');
 
+test('visual field readings distinguish small positive angles from fixation and zero radius', () => {
+  const { en, fr } = both('visualField');
+  assert.equal(en.radius(0.01), 'radius 0.01°');
+  assert.equal(fr.radius(0.01), 'rayon 0,01°');
+  assert.equal(en.place(0.03, null, 'right'), '0.03° from fixation, right horizontal meridian');
+  assert.equal(fr.place(0.03, null, 'right'), '0,03° de la fixation, méridien horizontal droit');
+  assert.equal(en.place(0.003, 'upper', null), '<0.01° from fixation, upper vertical meridian');
+  assert.equal(en.place(0, null, null), 'At fixation');
+});
+
 test('count formats plural nouns in French correctly', () => {
   assert.equal(count(0, 'region', 'fr'), '0 région');
   assert.equal(count(1, 'region', 'fr'), '1 région');

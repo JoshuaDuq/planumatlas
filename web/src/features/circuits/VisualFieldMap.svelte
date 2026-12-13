@@ -200,7 +200,7 @@
         aria-label={copy.dot}
         aria-valuemin={0}
         aria-valuemax={maximum}
-        aria-valuenow={Math.round(polar(dot).eccentricity * 10) / 10}
+        aria-valuenow={Math.min(maximum, polar(dot).eccentricity)}
         aria-valuetext={where}
         aria-describedby="visual-field-keys"
         {onkeydown}
