@@ -1603,8 +1603,8 @@
    "[\"Alpha\",0] → \"Alpha sur 0 citées\""
   ],
   "oneSide": {
-   "left": "Constat bilatéral<NNBSP>; cette lésion n’atteint que le côté gauche.",
-   "right": "Constat bilatéral<NNBSP>; cette lésion n’atteint que le côté droit."
+   "left": "Pour ce constat bilatéral, seul l’hémisphère gauche présente un chevauchement avec les régions citées.",
+   "right": "Pour ce constat bilatéral, seul l’hémisphère droit présente un chevauchement avec les régions citées."
   },
   "openFinding": "Ouvrir le constat",
   "slightFindings": [

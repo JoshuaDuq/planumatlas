@@ -1603,8 +1603,8 @@
    "[\"Alpha\",0] → \"Alpha of 0 cited\""
   ],
   "oneSide": {
-   "left": "Bilateral finding; this lesion reaches the left side only.",
-   "right": "Bilateral finding; this lesion reaches the right side only."
+   "left": "Only the left hemisphere shows overlap with the regions cited for this bilateral finding.",
+   "right": "Only the right hemisphere shows overlap with the regions cited for this bilateral finding."
   },
   "openFinding": "Open the finding",
   "slightFindings": [

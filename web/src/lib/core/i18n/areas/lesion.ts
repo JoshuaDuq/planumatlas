@@ -75,8 +75,9 @@ export const en = {
   anatomy: 'Anatomy measured',
   cited: (reached: string, cited: number) => `${reached} of ${cited} cited`,
   oneSide: {
-    left: 'Bilateral finding; this lesion reaches the left side only.',
-    right: 'Bilateral finding; this lesion reaches the right side only.',
+    left: 'Only the left hemisphere shows overlap with the regions cited for this bilateral finding.',
+    right:
+      'Only the right hemisphere shows overlap with the regions cited for this bilateral finding.',
   },
   openFinding: 'Open the finding',
   slightFindings: (count: string) =>
@@ -173,8 +174,9 @@ export const fr: typeof en = {
   cited: (reached: string, cited: number) =>
     `${reached} sur ${cited} ${cited === 1 ? 'citée' : 'citées'}`,
   oneSide: {
-    left: 'Constat bilatéral ; cette lésion n’atteint que le côté gauche.',
-    right: 'Constat bilatéral ; cette lésion n’atteint que le côté droit.',
+    left: 'Pour ce constat bilatéral, seul l’hémisphère gauche présente un chevauchement avec les régions citées.',
+    right:
+      'Pour ce constat bilatéral, seul l’hémisphère droit présente un chevauchement avec les régions citées.',
   },
   openFinding: 'Ouvrir le constat',
   slightFindings: (count: string) =>
