@@ -48,6 +48,7 @@
   import { MAX_HIGHLIGHTS } from '../../lib/types/constants.ts';
   import { inspectorEmptyChrome, regionLead } from '../../lib/core/panels/inspector.ts';
   import { networkHeadline } from '../../lib/core/catalog/networks.ts';
+  import { vocabularyOf } from '../../lib/core/panels/navigator.ts';
   import {
     domainName,
     functionsAt,
@@ -347,7 +348,9 @@
     <dl class="selection-context">
       <dt class="visually-hidden">{copy.hemisphere}</dt>
       <dd>{t(lang, 'sides').capitalized[region.hemisphere] ?? region.hemisphere}</dd>
-      <dt class="visually-hidden">{copy.group}</dt>
+      <dt class="visually-hidden">
+        {vocabularyOf(region) === 'network' ? copy.lead.network : copy.group}
+      </dt>
       <dd class="context-group">{label.group ?? '—'}</dd>
     </dl>
     {#if lead?.length}

@@ -105,7 +105,7 @@ describe('selected region', () => {
     const title = page.getByRole('heading', { level: 2 });
     await expect.element(title).toHaveTextContent('V1');
     const context = root().querySelector('dl.selection-context')!;
-    expect([...context.querySelectorAll('dt')].map(text)).toEqual(['Hemisphere', 'Lobe / System']);
+    expect([...context.querySelectorAll('dt')].map(text)).toEqual(['Hemisphere', 'Network']);
     expect(text(context.querySelectorAll('dd')[0]!)).toBe('Left');
     expect(text(context.querySelectorAll('dd')[1]!).length).toBeGreaterThan(0);
     expect([...root().querySelectorAll('.actions button')].map(text)).toEqual([

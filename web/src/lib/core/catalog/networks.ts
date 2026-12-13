@@ -133,7 +133,11 @@ export function networkHeadline(
     (best, share) => (best && best.fraction >= share.fraction ? best : share),
     null,
   );
-  if (top) return `${networkName(top.network, lang)} ${percent(top.fraction, lang)}`;
+  if (top) {
+    const share = `${networkName(top.network, lang)} ${percent(top.fraction, lang)}`;
+    // These atlases can group the same area under CAB-NP or Yeo 17 in the heading.
+    return region?.atlas === 'hcp-mmp' || region?.atlas === 'schaefer' ? `Yeo 7 · ${share}` : share;
+  }
   const assigned = region ? (cabNp?.regions[region.id] ?? null) : null;
   return assigned ? cabNpName(assigned, lang) : null;
 }
