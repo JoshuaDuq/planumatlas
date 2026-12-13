@@ -118,18 +118,6 @@ export type NetworkIndex = ReturnType<typeof networkIndex>;
 
 /** Use both exact assignments when the selected parcel has them. A partial
  * share in another atlas is never treated as a whole assignment to map B. */
-export function initialNetworks(
-  region: Region,
-  shares: Networks17Shares,
-): { from: Partition; to: Partition; b: string } {
-  if (region.atlas === 'hcp-mmp') return { from: 'cab', to: 'yeo7', b: '' };
-  return {
-    from: 'yeo7',
-    to: 'yeo17',
-    b: region.atlas === 'schaefer' ? (shares.get(region.id)?.[0]?.network ?? '') : '',
-  };
-}
-
 export interface NetworkCell {
   a: string;
   b: string;

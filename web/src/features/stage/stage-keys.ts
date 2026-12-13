@@ -53,6 +53,11 @@ export interface KeyRow {
   line?: boolean;
 }
 
+interface KeyAction {
+  id: 'network-matrix' | 'network-maps' | 'territory-browser' | 'lobules' | 'remove-borders';
+  label: string;
+}
+
 /** One plate of the stage key, in the order the plates are drawn. */
 export interface KeyPlate {
   name: KeyName;
@@ -65,10 +70,9 @@ export interface KeyPlate {
   /** Each row is a toggle that shows that row alone. */
   pickable: boolean;
   /** A command under the rows. */
-  action?: {
-    id: 'network-matrix' | 'territory-browser' | 'lobules' | 'remove-borders';
-    label: string;
-  };
+  action?: KeyAction;
+  /** A second command, after the first. */
+  also?: KeyAction;
   /** A deficit can return to its full paint while showing one finding. */
   clearPick?: string;
 }
@@ -97,6 +101,8 @@ export interface KeySources {
   thickness?: readonly [number, number] | null;
   /** The build publishes the network matrix (`manifest.network_matrix`). */
   networkMatrix?: boolean;
+  /** The build publishes what the network map comparison reads (Yeo 17, CAB-NP, their pial overlap). */
+  networkMaps?: boolean;
   /** The sulcal depth key's half-width in mm, centred on 0, when the cortex carries the depth's span. */
   sulc?: number | null;
   /** The lobes of the atlas on screen, in key order (`lobeRows`); empty for an atlas grouped otherwise. */
@@ -209,6 +215,10 @@ export function keyPlates(sources: KeySources): KeyPlate[] {
       ...(surfaceColor === 'network' &&
         sources.networkMatrix && {
           action: { id: 'network-matrix' as const, label: t(lang, 'display').networkMatrix },
+        }),
+      ...(surfaceColor !== 'striatal' &&
+        sources.networkMaps && {
+          also: { id: 'network-maps' as const, label: t(lang, 'display').networkMaps },
         }),
     });
   }

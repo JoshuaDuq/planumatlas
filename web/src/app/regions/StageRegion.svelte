@@ -12,7 +12,7 @@
   import { comparesMap, legendFor, paintFor, paintKind } from '../../lib/core/state/paint.ts';
   import { publishesSpinalCord } from '../../lib/core/state/scene-commands.ts';
   import { modelUsable } from '../../lib/core/state/session.ts';
-  import type { CutMode, Explorer, ViewName } from '../../lib/types/index.ts';
+  import type { CutMode, Explorer, Rgb, ViewName } from '../../lib/types/index.ts';
   import { OWN_KEYS_ATTRIBUTE } from '../../lib/core/keyboard.ts';
   import { iconGraphic } from '../../lib/ui/IconButton.svelte';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
@@ -96,6 +96,10 @@
     $state<typeof import('../../features/stage/TerritoryBrowser.svelte').default>();
   let territoriesOpen = $state(false);
   let territoriesInstant = $state(false);
+  let Crosswalk =
+    $state<typeof import('../../features/inspector/NetworkCrosswalk.svelte').default>();
+  let crosswalkOpen = $state(false);
+  let crosswalkInstant = $state(false);
   let Lobules = $state<typeof import('../../features/stage/CerebellarLobules.svelte').default>();
   let lobulesOpen = $state(false);
   let lobulesInstant = $state(false);
@@ -125,6 +129,14 @@
     TerritoryBrowser ??= (await import('../../features/stage/TerritoryBrowser.svelte')).default;
     territoriesOpen = true;
   }
+  /** The network keys' command: the dialog opens once the Yeo 17 shares it reads have arrived. */
+  async function openNetworkMaps(event: MouseEvent) {
+    crosswalkInstant = isKeyboardActivation(event);
+    world?.regionNetworks17.load();
+    Crosswalk ??= (await import('../../features/inspector/NetworkCrosswalk.svelte')).default;
+    crosswalkOpen = true;
+  }
+
   async function openLobules(event: MouseEvent) {
     lobulesInstant = isKeyboardActivation(event);
     Lobules ??= (await import('../../features/stage/CerebellarLobules.svelte')).default;
@@ -765,10 +777,19 @@
       onReveal={(event) => app.ports.lowerSheet({ instant: isKeyboardActivation(event) })}
       onPaintPick={world.excursions.pickPaint}
       networkMatrix={Boolean(model.manifest.network_matrix)}
+      networkMaps={Boolean(
+        current.explorer === 'anatomy' &&
+        model.manifest.networks_17 &&
+        model.cabNp &&
+        model.manifest.atlas_comparisons?.some(
+          (pair) => pair.atlases.join(',') === 'hcp-mmp,schaefer',
+        ),
+      )}
       onPlateAction={(action, event) => {
         if (action === 'remove-borders') void world.commands.chooseAtlasBorders(null);
         else if (action === 'territory-browser') void openTerritories(event);
         else if (action === 'lobules') void openLobules(event);
+        else if (action === 'network-maps') void openNetworkMaps(event);
         else openNetworkMatrix(event);
       }}
     />
@@ -817,6 +838,25 @@
     />
   {/if}
   {@const manifest = world.engine.model.manifest}
+  {#if Crosswalk && world.engine.model.cabNp && manifest.networks && world.regionNetworks17.state.status === 'ready'}
+    {@const painted = current.surfaceColor}
+    {#key manifest.anatomy.id + painted}
+      <Crosswalk
+        bind:open={crosswalkOpen}
+        bind:instant={crosswalkInstant}
+        lang={current.lang}
+        {manifest}
+        painted={painted === 'cab-np' ? 'cab' : painted === 'network-17' ? 'yeo17' : 'yeo7'}
+        cab={world.engine.model.cabNp}
+        shares={world.regionNetworks17.state.data}
+        colors={manifest.networks.colors as Readonly<Record<string, Rgb>>}
+        onregion={(id) => {
+          world.excursions.chooseExplorer('anatomy');
+          void world.anatomy.openConstituent(id);
+        }}
+      />
+    {/key}
+  {/if}
   {#if Lobules && manifest.cerebellar_functions}
     {#key manifest.anatomy.id}
       <Lobules

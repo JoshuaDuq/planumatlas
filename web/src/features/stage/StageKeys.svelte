@@ -59,6 +59,7 @@
     sulc?: KeySources['sulc'];
     /** The build publishes the network matrix, which Yeo's networks' key opens. */
     networkMatrix?: boolean;
+    networkMaps?: boolean;
     /** The lobes of the atlas on screen, for the lobe colouring's key. */
     lobes?: KeySources['lobes'];
     /** The key of the paint on show (`legendFor`), or null. */
@@ -93,6 +94,7 @@
     thickness = null,
     sulc = null,
     networkMatrix = false,
+    networkMaps = false,
     lobes = null,
     legend,
     borders = null,
@@ -118,6 +120,7 @@
       thickness,
       sulc,
       networkMatrix,
+      networkMaps,
       lobes,
       legend,
       borders,
@@ -187,7 +190,7 @@
         // A plate's command takes a row's height.
         const sized = {
           ...plate,
-          count: plate.rows.length + (plate.action || plate.clearPick ? 1 : 0),
+          count: plate.rows.length + (plate.action || plate.also || plate.clearPick ? 1 : 0),
         };
         const open = defaultOpen(sized, { phone, coarse }, room, above);
         crowd.set(plate.map, open);
@@ -334,17 +337,18 @@
 {/snippet}
 
 {#snippet command(plate: KeyPlate)}
-  {#if plate.action && onPlateAction}
-    {@const action = plate.action}
-    <button
-      type="button"
-      class="stage-key-action"
-      aria-haspopup={action.id === 'remove-borders' ? undefined : 'dialog'}
-      onclick={(event) => onPlateAction(action.id, event)}
-    >
-      {action.label}
-    </button>
-  {/if}
+  {#each [plate.action, plate.also] as action (action?.id)}
+    {#if action && onPlateAction}
+      <button
+        type="button"
+        class="stage-key-action"
+        aria-haspopup={action.id === 'remove-borders' ? undefined : 'dialog'}
+        onclick={(event) => onPlateAction(action.id, event)}
+      >
+        {action.label}
+      </button>
+    {/if}
+  {/each}
 {/snippet}
 
 {#snippet rows(plate: KeyPlate)}

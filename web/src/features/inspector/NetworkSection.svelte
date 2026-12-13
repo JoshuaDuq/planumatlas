@@ -10,7 +10,6 @@
 <script lang="ts">
   import type {
     Language,
-    Manifest,
     Networks17,
     Region,
     Rgb,
@@ -33,8 +32,6 @@
   import type { Networks17Store } from '../../lib/state/networks-17.svelte.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import Swatch from '../../lib/ui/Swatch.svelte';
-  import { isKeyboardActivation } from '../../lib/ui/instant.ts';
-  import * as crosswalk from '../../lib/core/i18n/areas/network-crosswalk.ts';
 
   let {
     region,
@@ -44,12 +41,8 @@
     striatal: atlas = null,
     yeo17 = null,
     shares17 = null,
-    manifest,
-    onregion,
   }: {
     region: Region | null;
-    manifest?: Manifest;
-    onregion?: (id: string) => void;
     lang: Language;
     /** The manifest's Yeo network colours; read only for a region that has shares. */
     colors: Readonly<Record<string, Rgb>> | undefined;
@@ -63,14 +56,6 @@
   } = $props();
 
   let open = $state(false);
-  let Crosswalk = $state<typeof import('./NetworkCrosswalk.svelte').default>();
-  let comparing = $state(false),
-    instant = $state(false);
-  async function compare(event: MouseEvent) {
-    instant = isKeyboardActivation(event);
-    Crosswalk ??= (await import('./NetworkCrosswalk.svelte')).default;
-    comparing = true;
-  }
 
   const copy = $derived(t(lang, 'networks'));
   const shares = $derived(networksOf(region));
@@ -135,28 +120,6 @@
 {#if shares.length || assigned || striatal.length || near.length}
   <div class="evidence-section" data-lead="network">
     <Disclosure variant="section" summary={copy.heading} bind:open>
-      {#if region?.kind === 'cortex' && manifest && (manifest.anatomy.id === 'cdmd' || manifest.anatomy.id === 'mni152') && manifest.atlas_comparisons?.some((d) => d.atlases.join(',') === 'hcp-mmp,schaefer') && cabNp && colors && onregion && download?.status === 'ready'}
-        <div class="actions">
-          <button type="button" aria-haspopup="dialog" onclick={compare}>
-            {(lang === 'fr' ? crosswalk.fr : crosswalk.en).title}
-          </button>
-        </div>
-        {#if Crosswalk}
-          {#key region.id}
-            <Crosswalk
-              {manifest}
-              {region}
-              {lang}
-              {colors}
-              {onregion}
-              cab={cabNp}
-              shares={download.data}
-              bind:open={comparing}
-              bind:instant
-            />
-          {/key}
-        {/if}
-      {/if}
       {#if shares.length}
         <p class="network-map">{copy.yeo}</p>
         <ul class="network-list">

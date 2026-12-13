@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte';
   import { ASSET_BASE } from '../../../build/site.ts';
-  import type { Language, Region, Manifest, Rgb } from '../../lib/types/index.ts';
+  import type { Language, Manifest, Rgb } from '../../lib/types/index.ts';
   import { type CabNpPartition, networkCss } from '../../lib/core/catalog/networks.ts';
   import type { Networks17Shares } from '../../lib/core/catalog/networks-17.ts';
   import {
@@ -14,7 +14,6 @@
     pairFiles,
     outside,
     rankedRow,
-    initialNetworks,
     crosswalk,
     type NetworkIndex,
     type Partition,
@@ -37,7 +36,7 @@
 
   let {
     manifest,
-    region,
+    painted,
     lang,
     cab,
     shares,
@@ -47,7 +46,8 @@
     instant = $bindable(false),
   }: {
     manifest: Manifest;
-    region: Region;
+    /** The map the stage is coloured by: map A when the dialog opens. */
+    painted: Partition;
     lang: Language;
     cab: CabNpPartition;
     shares: Networks17Shares;
@@ -63,28 +63,18 @@
   let loaded = $state.raw<{ input: NetworkIndex; credit: string } | null>(null),
     failure = $state.raw<unknown>(null),
     attempt = $state(0);
-  const start = untrack(() => initialNetworks(region, shares));
-  let from = $state<Partition>(start.from);
-  let to = $state<Partition>(start.to);
+  // The partner is the independently derived map: CAB-NP and Yeo's networks were built apart.
+  let from = $state<Partition>(untrack(() => painted));
+  let to = $state<Partition>(untrack(() => (painted === 'cab' ? 'yeo7' : 'cab')));
   let side = $state<Side>('both'),
     order = $state<'area' | 'dice'>('area');
   let chosenA = $state(''),
-    chosenB = $state(start.b),
+    chosenB = $state(''),
     limit = $state(6);
   const input = $derived(loaded?.input);
   const matrix = $derived(input && open ? crosswalk(input, from, to, side) : null);
   const mapOptions = partitions.map((value) => ({ value, label: maps[value] }));
-  const a = $derived(
-    chosenA ||
-      input?.index[from].get(region.id)?.key ||
-      (from === 'yeo7'
-        ? region.networks?.[0]?.network
-        : from === 'yeo17'
-          ? shares.get(region.id)?.[0]?.network
-          : undefined) ||
-      matrix?.rows[0] ||
-      '',
-  );
+  const a = $derived(chosenA || matrix?.rows[0] || '');
   const ranked = $derived(matrix ? rankedRow(matrix, a, order) : []);
   const current = $derived(ranked.find((x) => x.b === chosenB) ?? ranked[0]);
   const same = $derived(from !== 'cab' && to !== 'cab');
@@ -342,34 +332,36 @@
               <button type="button" class="cw-back" onclick={backToRows}>{copy.back}</button>
             </div>
             {#if current.patches.length}
-              <p>
-                <strong>
-                  {same ? copy.contributors : copy.intersections} · {current.patches.length}
-                </strong>
-              </p>
-              {#if same}<p class="cw-note">{copy.names}</p>{/if}
-              <p class="cw-note">{copy.stage}</p>
-              {#each current.patches.slice(0, limit) as p (p.a.region.id + '-' + p.b.region.id)}
-                <div class="cw-piece">
-                  <p class="cw-note">
-                    {t(lang, 'sides').capitalized[p.a.region.hemisphere]} · {area(p.area)}
-                  </p>
-                  {#if same && p.a.key !== outside}
-                    <button type="button" onclick={() => void visit(p.a.region.id)}>
-                      <span class="visually-hidden">{copy.open} · </span>{sourceName(p.a, from)}<br
-                      />{sourceName(p.b, to)}
-                    </button>
-                  {:else}
-                    <div>{@render identity(p.a, from)}</div>
-                    <div>{@render identity(p.b, to)}</div>
-                  {/if}
-                </div>
-              {/each}
-              {#if current.patches.length > limit}
-                <button class="cw-more" type="button" onclick={() => (limit += 12)}>
-                  {copy.more} · {limit} / {current.patches.length}
-                </button>
-              {/if}
+              <Disclosure
+                summary={same ? copy.contributors : copy.intersections}
+                value={String(current.patches.length)}
+              >
+                {#if same}<p class="cw-note">{copy.names}</p>{/if}
+                <p class="cw-note">{copy.stage}</p>
+                {#each current.patches.slice(0, limit) as p (p.a.region.id + '-' + p.b.region.id)}
+                  <div class="cw-piece">
+                    <p class="cw-note">
+                      {t(lang, 'sides').capitalized[p.a.region.hemisphere]} · {area(p.area)}
+                    </p>
+                    {#if same && p.a.key !== outside}
+                      <button type="button" onclick={() => void visit(p.a.region.id)}>
+                        <span class="visually-hidden">{copy.open} · </span>{sourceName(
+                          p.a,
+                          from,
+                        )}<br />{sourceName(p.b, to)}
+                      </button>
+                    {:else}
+                      <div>{@render identity(p.a, from)}</div>
+                      <div>{@render identity(p.b, to)}</div>
+                    {/if}
+                  </div>
+                {/each}
+                {#if current.patches.length > limit}
+                  <button class="cw-more" type="button" onclick={() => (limit += 12)}>
+                    {copy.more} · {limit} / {current.patches.length}
+                  </button>
+                {/if}
+              </Disclosure>
             {:else}
               <p class="cw-note">{copy.other}</p>
             {/if}
@@ -595,7 +587,7 @@
       flex-wrap: wrap;
       gap: var(--space-1) var(--space-3);
     }
-    @media (hover: hover) {
+    @media (hover: hover) and (pointer: fine) {
       button.cw-row:hover {
         background: var(--surface-tonal);
       }
@@ -641,6 +633,8 @@
         padding: var(--space-2);
       }
     }
+  }
+  @layer a11y {
     @media (forced-colors: active) {
       .cw-row[aria-pressed='true'] {
         outline: 2px solid Highlight;

@@ -121,6 +121,7 @@ export const en = {
   keyRange: (low: string, high: string) => `${low} to ${high}`,
   // Under Yeo's networks' key: the network matrix, a figure of its own.
   networkMatrix: 'Correlation matrix',
+  networkMaps: 'Compare network maps',
   // Another atlas's borders drawn over the cortex: the key names the atlas, its row the line.
   bordersKey: (atlas: string) => `${atlas} borders`,
   bordersLine: 'Where each area ends',
@@ -244,6 +245,7 @@ export const fr: typeof en = {
   mapOnCerebellum: 'Tracées sur le cervelet et ses faces de coupe, voxel par voxel.',
   keyRange: (low: string, high: string) => `${low} à ${high}`,
   networkMatrix: 'Matrice de corrélation',
+  networkMaps: 'Comparer les cartes de réseaux',
   bordersKey: (atlas: string) => `Limites de ${atlas}`,
   bordersLine: 'Là où chaque aire s’arrête',
   atlasComparison: 'Comparaison d’atlas',

@@ -6,7 +6,6 @@ import { readNetworks17Shares } from '../catalog/networks-17.ts';
 import type { CabNpPartition } from '../catalog/networks.ts';
 import {
   crosswalk,
-  initialNetworks,
   networkCsv,
   networkIndex,
   networkLabel,
@@ -31,16 +30,6 @@ function published(id: string) {
 const cdmd = published('cdmd');
 const mni = published('mni152');
 
-test('start on the two assignments of a Schaefer parcel and avoid seeding B from a partial share', () => {
-  const start = (id: string) =>
-    initialNetworks(
-      cdmd.m.regions.find((r) => r.id === id)!,
-      cdmd.shares,
-    );
-  assert.deepEqual(start('schaefer:left:159'), { from: 'yeo7', to: 'yeo17', b: 'TempPar' });
-  assert.deepEqual(start('destrieux:left:29'), { from: 'yeo7', to: 'yeo17', b: '' });
-  assert.deepEqual(start('hcp-mmp:left:28'), { from: 'cab', to: 'yeo7', b: '' });
-});
 const sum = (list: number[]) => list.reduce((s, x) => s + x, 0);
 function close(actual: number, expected: number) {
   assert.ok(Math.abs(actual - expected) < 1e-8, actual + ' vs ' + expected);

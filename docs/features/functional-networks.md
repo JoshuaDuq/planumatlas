@@ -115,13 +115,13 @@ The region detail (**Functional networks**) lists Yeo shares ≥ 5% (`MINIMUM_SH
 
 ### Compare network maps
 
-In **Anatomy**, select a cortical region and open **Functional networks** under **About this region**. **Compare network maps** opens a whole-surface comparison on that anatomy. A Schaefer parcel starts with its two Yeo assignments. An HCP-MMP area starts with its CAB-NP network. The selection only sets the starting point. Choose either direction for any pair of maps, then choose both hemispheres or one side. Both hemispheres pool areas before any division.
+In **Anatomy**, colour the cortex by Yeo 7, Yeo 17 or CAB-NP. **Compare network maps** in the stage key opens a whole-surface comparison on that anatomy. The painted map is map A. Map B starts on the independently derived map: Yeo 7 against CAB-NP, CAB-NP against either Yeo map. Choose either direction for any pair of maps, then choose both hemispheres or one side. Both hemispheres pool areas before any division.
 
 Each map uses the [original pial areas](atlas-comparison.md#method) in `atlas-comparison-hcp-mmp-schaefer.json`. The viewer verifies the file checksum and the area totals for every label. It requires one assignment per cortical parcel. Schaefer names in both orderings must agree with the assignments in `manifest.json` and `networks-17.json`. CAB-NP comes from `cab-np.json`. Between the Yeo maps each Schaefer parcel contributes its entire area once. Against CAB-NP each pair of labels contributes its measured intersection once.
 
 The bar divides A among the rows of B in display order. Each row reports the common area as a percentage of A and as a percentage of B. The [Dice coefficient](https://doi.org/10.2307/1932409) is twice the common area divided by the sum of the two areas. The unassigned surface remains in the denominators. It has its own row and column and receives no Dice score. The CSV includes every pair for the chosen maps and side, including zeros, full-precision areas in mm², fractions, scores, file identifiers, citations and applicable credits.
 
-Select a row to see the parcels or parcel intersections behind it. Opening a parcel in 3D shows its full extent. Correspondence depends on the registration and anatomy. The numbers describe the spatial overlap of two group assignments and cannot establish connectivity. CAB-NP terms restrict use to non-commercial purposes.
+Select a row, then open **Contributing parcels** to see the parcels or parcel intersections behind it. Opening a parcel in 3D shows its full extent. Correspondence depends on the registration and anatomy. The numbers describe the spatial overlap of two group assignments and cannot establish connectivity. CAB-NP terms restrict use to non-commercial purposes.
 
 `web/src/lib/core/comparison/network-crosswalk.test.ts` checks all six directions against the original parcel totals in each hemisphere and both together on each anatomy. It also tests incomplete assignments, asymmetric gaps, the two orders of the same Schaefer parcel, example intersections and the export.
 
