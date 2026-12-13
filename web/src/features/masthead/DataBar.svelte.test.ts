@@ -453,7 +453,8 @@ describe('DataBar lists', () => {
     await view.rerender({ bar: barProps({ paint }) });
     expect(chosen('Colour')).toBe('Functions');
     expect(names('Colour')[0]).toBe('Functions');
-    expect(note('Colour')).toMatch(/^Set by the Functions tab/);
+    expect(note('Colour')).toContain('The Functions tab highlights regions');
+    expect(note('Colour')).not.toContain('HCP-MMP');
     await view.rerender({ bar: barProps() });
     expect(chosen('Colour')).toBe('Tissue');
     expect(names('Colour')).not.toContain('Functions');

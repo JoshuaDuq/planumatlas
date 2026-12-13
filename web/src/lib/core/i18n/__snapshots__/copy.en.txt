@@ -625,7 +625,7 @@
    "connectivity": "The map shows resting functional connectivity with the area named in the key (group mean of 200 adults). Choose a colour to replace it.",
    "disorder": "Set by a region’s sheet: one disorder’s case–control differences (ENIGMA consortium) on Desikan-Killiany. Choose a colour to replace it.",
    "layers": "Set by a region’s sheet: layer IV’s share of the cortex’s thickness in each parcel, from one histological brain (BigBrain). Choose a colour to replace it.",
-   "function": "Set by the Functions tab: functions on the HCP-MMP areas where studies report activation (Neurosynth). Choose a colour to replace it.",
+   "function": "The Functions tab highlights regions where studies report activation (Neurosynth). Choose a colour to replace it.",
    "deficit": "Set by the Deficits tab: the regions the open deficit’s findings cite, one colour per finding. Choose a colour to replace it.",
    "lesion": "Set by the lesion’s report: the territories of the functions it reaches, or the regions its findings cite. Choose a colour to replace it."
   },

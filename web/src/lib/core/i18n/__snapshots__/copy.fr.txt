@@ -625,7 +625,7 @@
    "disorder": "Choisi dans la fiche d’une région<NNBSP>: les différences patients-témoins d’un trouble (consortium ENIGMA) sur Desikan-Killiany. Choisissez une couleur pour la remplacer.",
    "layers": "Choisi dans la fiche d’une région<NNBSP>: la part de la couche IV dans l’épaisseur du cortex de chaque parcelle, d’après un seul cerveau histologique (BigBrain). Choisissez une couleur pour la remplacer.",
    "highlight": "Choisi par vous<NNBSP>: les régions que vous avez surlignées, dans les couleurs choisies<NNBSP>; vos marques personnelles, pas des données. Choisissez une couleur pour la remplacer.",
-   "function": "Choisi dans l’onglet Fonctions<NNBSP>: fonctions sur les aires HCP-MMP où les études rapportent une activation (Neurosynth). Choisissez une couleur pour la remplacer.",
+   "function": "L’onglet Fonctions indique les régions où les études rapportent une activation (Neurosynth). Choisissez une couleur pour la remplacer.",
    "deficit": "Choisi dans l’onglet Déficits<NNBSP>: les régions citées par les constats du déficit ouvert, une couleur par constat. Choisissez une couleur pour la remplacer.",
    "lesion": "Choisi dans le rapport de la lésion<NNBSP>: les territoires des fonctions qu’elle atteint, ou les régions citées par ses constats. Choisissez une couleur pour la remplacer."
   },
