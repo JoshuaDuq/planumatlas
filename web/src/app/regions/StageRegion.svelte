@@ -255,6 +255,7 @@
     const reference = isIndependentTractReference(view);
     const cut = stage!.sections.current;
     const region = reference ? null : view.selectedRegion;
+    const circuitMap = circuitMapOpen(view) ? view.lesson.map : undefined;
     return [
       { host: host!, stage: app!.stage, keys: keys!, engine },
       {
@@ -262,7 +263,8 @@
         anatomy: manifest.anatomy,
         atlas: view.atlas,
         // The tract reference and the circuit maps draw their own colours, not the masthead's.
-        surfaceColor: reference || circuitMapOpen(view) ? 'tissue' : view.surfaceColor,
+        surfaceColor: reference || circuitMap ? 'tissue' : view.surfaceColor,
+        circuitMap,
         detail: view.detail,
         offersDetail: manifest.detail_levels.length > 1,
         view: view.view as ViewName,

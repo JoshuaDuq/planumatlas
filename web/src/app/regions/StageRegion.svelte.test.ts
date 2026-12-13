@@ -564,6 +564,8 @@ describe('the visual field map', () => {
     flushSync();
     expect(app.world!.view.current.lesson.map).toBe('visual-field');
     expect(document.getElementById('network-key')).toBeNull();
+    await (region as never as { saveImage(): Promise<void> }).saveImage();
+    expect(vi.mocked(snapshot.saveSnapshot).mock.calls.at(-1)![1].circuitMap).toBe('visual-field');
   });
 });
 

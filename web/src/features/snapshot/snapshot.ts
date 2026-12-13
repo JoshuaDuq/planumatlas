@@ -5,7 +5,8 @@
 import { tick } from 'svelte';
 import { cutPosition, decimal, withUnit } from '../../lib/core/format.ts';
 import { codeOf } from '../../lib/core/i18n/errors.ts';
-import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
+import { atlasSwitchLabel, circuitMapName, t } from '../../lib/core/i18n/index.ts';
+import type { CircuitMap } from '../../lib/core/learning/session.ts';
 import { subjectName } from '../../lib/core/panels/header.ts';
 import type { SceneCommands } from '../../lib/core/state/scene-commands.ts';
 import type { Engine, EngineCamera, Rect, SnapshotOptions } from '../../lib/engine/api.ts';
@@ -48,6 +49,7 @@ export interface CaptionFacts {
   subject?: string;
   atlas?: string | null;
   surfaceColor?: SurfaceColor;
+  circuitMap?: CircuitMap;
   detail?: string | null;
   reference?: string | null;
   view?: ViewName | null;
@@ -71,6 +73,7 @@ export function snapshotCaption(
     subject,
     atlas,
     surfaceColor,
+    circuitMap,
     detail,
     reference,
     view,
@@ -89,7 +92,9 @@ export function snapshotCaption(
         [fact(subject, { strong: true })],
         [
           atlas && atlasSwitchLabel(atlas, lang),
-          surfaceColor && t(lang, 'display').surfaceColors[surfaceColor],
+          circuitMap
+            ? circuitMapName(circuitMap, lang)
+            : surfaceColor && t(lang, 'display').surfaceColors[surfaceColor],
           detail && atlasSwitchLabel(detail, lang),
         ].map((text) => fact(text)),
       ];
@@ -597,6 +602,7 @@ export interface SnapshotSubject {
   anatomy: Parameters<typeof subjectName>[0];
   atlas: string | null;
   surfaceColor: SurfaceColor;
+  circuitMap?: CircuitMap;
   detail: string | null;
   /** The masthead offers an internal anatomy choice (more than one detail level). */
   offersDetail: boolean;
@@ -623,6 +629,7 @@ export function snapshotPlan(
     subject: subjectName(subject.anatomy),
     atlas: subject.atlas,
     surfaceColor: subject.surfaceColor,
+    circuitMap: subject.circuitMap,
     detail: subject.offersDetail ? subject.detail : null,
     reference,
     view: engine.camera.viewHeld ? subject.view : null,
