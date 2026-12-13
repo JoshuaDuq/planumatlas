@@ -182,14 +182,23 @@ describe('the ports', () => {
     );
   });
 
-  test('a keyboard search completes the tour step with the chosen region', async () => {
+  test('both hands-on stops work from the keyboard with single keys off', async () => {
     await shell.open({ hash: '#anatomy=cdmd&lang=en', firstVisit: true });
+    shell.app.keyPreference.set(false);
     await page.getByRole('button', { name: 'Take the tour' }).click();
     await expect.element(page.getByRole('button', { name: 'Start tour' })).toBeVisible();
     await page.getByRole('button', { name: 'Start tour' }).click();
-    await page.getByRole('button', { name: 'Next' }).click();
+    const turn = page.getByRole('button', { name: 'Use arrow keys' });
+    await expect.element(turn).toBeVisible();
+    await userEvent.keyboard('{Shift>}{Tab}{Tab}{/Shift}');
+    await expect.element(turn).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    expect(document.activeElement).toBe(shell.engine.canvas);
+    await userEvent.keyboard('{ArrowLeft}');
     await expect.element(page.getByRole('heading', { name: 'Open a region' })).toBeVisible();
-    await userEvent.keyboard('/');
+    await userEvent.keyboard('{Shift>}{Tab}{Tab}{/Shift}');
+    await expect.element(page.getByRole('button', { name: 'Search regions' })).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
     const field = page.getByRole('combobox', { name: 'Search regions' });
     await expect.element(field).toHaveFocus();
     await field.fill('right hippocampus');

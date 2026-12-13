@@ -134,6 +134,7 @@ const start = (lang: 'en' | 'fr' = 'en', short = false) =>
       closedBy.push(how);
     },
     onLanguage: (next) => languages.push(next),
+    focusExercise: () => {},
     mri,
     onPick(listener) {
       pick = listener;
@@ -362,11 +363,11 @@ test('GUIDE-06 · Turn the brain also says how to move it and centre a spot, in 
   const words = () => card().querySelector('.driver-popover-description')!.textContent;
   startAt(1);
   expect(words()).toBe(
-    'Drag to turn it. Scroll or pinch to zoom. Drag with Shift, or with two fingers on a touch screen, to move it; double-click or double-tap a spot to centre the view on it.',
+    'Drag to rotate. On a keyboard, choose “Use arrow keys”. Scroll or pinch to zoom. Drag with Shift or two fingers to pan. Double-click or double-tap to centre a spot.',
   );
   startAt(1, 'fr');
   expect(words()).toBe(
-    'Faites-le glisser pour le tourner. Molette ou pincement pour zoomer. Glissez avec Maj, ou à deux doigts sur un écran tactile, pour le déplacer\u202f; double-cliquez ou touchez deux fois un point pour y centrer la vue.',
+    'Glissez pour tourner. Au clavier, choisissez «\u00a0Utiliser les flèches\u00a0». Molette ou pincement pour zoomer. Glissez avec Maj ou à deux doigts pour déplacer la vue. Double-cliquez ou touchez deux fois un point pour le centrer.',
   );
 });
 
@@ -1031,6 +1032,7 @@ test('axe: light and dark, desktop and 390 px', async () => {
   // The first card, with its languages and Skip tour, then a card that waits for the reader.
   await expectAxeClean();
   next().click();
+  await expectAxeClean();
   press(canvas(), 40);
   await expectAxeClean();
 });

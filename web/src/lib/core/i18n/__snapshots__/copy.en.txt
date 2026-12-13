@@ -2936,6 +2936,7 @@
    "[\"\"] → \"See the rest ( stops)\""
   ],
   "yourTurn": "Try it",
+  "useArrows": "Use arrow keys",
   "didIt": "Done",
   "template": {
    "welcome": "This brain is an average of MRI scans from 152 young adults. Explore its regions to learn their anatomy. Not clinical anatomy.",
@@ -2957,7 +2958,7 @@
    {
     "id": "turn",
     "title": "Turn the brain",
-    "body": "Drag to turn it. Scroll or pinch to zoom. Drag with Shift, or with two fingers on a touch screen, to move it; double-click or double-tap a spot to centre the view on it."
+    "body": "Drag to rotate. On a keyboard, choose “Use arrow keys”. Scroll or pinch to zoom. Drag with Shift or two fingers to pan. Double-click or double-tap to centre a spot."
    },
    {
     "id": "openRegion",

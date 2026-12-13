@@ -2936,6 +2936,7 @@
    "[\"\"] → \"Voir la suite ( étapes)\""
   ],
   "yourTurn": "Essayez",
+  "useArrows": "Utiliser les flèches",
   "didIt": "Fait",
   "template": {
    "welcome": "Ce cerveau est une moyenne des IRM de 152 jeunes adultes. Explorez ses régions pour étudier leur anatomie. Ce n’est pas de l’anatomie clinique.",
@@ -2957,7 +2958,7 @@
    {
     "id": "turn",
     "title": "Tourner le cerveau",
-    "body": "Faites-le glisser pour le tourner. Molette ou pincement pour zoomer. Glissez avec Maj, ou à deux doigts sur un écran tactile, pour le déplacer<NNBSP>; double-cliquez ou touchez deux fois un point pour y centrer la vue."
+    "body": "Glissez pour tourner. Au clavier, choisissez «<NBSP>Utiliser les flèches<NBSP>». Molette ou pincement pour zoomer. Glissez avec Maj ou à deux doigts pour déplacer la vue. Double-cliquez ou touchez deux fois un point pour le centrer."
    },
    {
     "id": "openRegion",

@@ -342,6 +342,7 @@ describe('the toolbar', () => {
             close: () => document.querySelector('.mpr-dock')?.remove(),
           },
           onPick: () => () => {},
+          focusExercise: () => {},
           sheet: { raise: () => {}, lower: () => {} },
           reserve: () => {},
           anchorOf: () => [0, 0, 0],

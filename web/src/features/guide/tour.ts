@@ -175,12 +175,14 @@ function placeAtSeat(card: HTMLElement, at: Seat, selector?: string) {
   // At small heights an opening card above the dock would cover the entire brain. Use the
   // foot of the screen instead. When picking, keep the collapsed sheet's search button free.
   if (portraitStage && bottom - c.height - stage.top - PANEL_GAP < MIN_GESTURE_HEIGHT) {
-    const sheet = document.getElementById('sheet')!;
-    const edge =
-      at === 'regionChoice'
-        ? sheet.getBoundingClientRect().top
-        : innerHeight - parseFloat(getComputedStyle(sheet).paddingBottom);
-    bottom = Math.max(bottom, edge - PANEL_GAP);
+    const sheet = document.getElementById('sheet');
+    if (sheet) {
+      const edge =
+        at === 'regionChoice'
+          ? sheet.getBoundingClientRect().top
+          : innerHeight - parseFloat(getComputedStyle(sheet).paddingBottom);
+      bottom = Math.max(bottom, edge - PANEL_GAP);
+    }
   }
   setAside(card, c, left, bottom - c.height);
 }
@@ -504,6 +506,8 @@ interface GuideOptions {
   };
   /** A region the reader opened from the brain, tree or search. Returns the unsubscribe function. */
   onPick: (listener: (region: string) => void) => () => void;
+  /** Hands focus to the live atlas, without requiring a character shortcut. */
+  focusExercise: (target: 'brain' | 'search') => void;
   /** A phone's sheet: raised to show a region's detail, lowered to give the stage its room back. */
   sheet: { raise(): void; lower(): void };
   /** Keeps bands this wide on the stage's right and above its dock clear of anatomy; 0 gives one back. */
@@ -951,7 +955,7 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
       }
       const handsOn = tries(index);
       if (handsOn) {
-        title.before(yourTurn());
+        title.before(yourTurn(handsOn));
         if (completedOnResize === id) tried(handsOn);
       }
       completedOnResize = null;
@@ -986,12 +990,24 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
     onDestroyStarted: () => finish(),
   });
   /** Over a card that waits for the reader: it asks, and says when they have done it. */
-  function yourTurn() {
+  function yourTurn(exercise: Try) {
+    const row = document.createElement('div');
+    row.className = 'guide-exercise';
     const line = document.createElement('p');
     line.className = 'guide-try';
     line.setAttribute('aria-live', 'polite');
     line.textContent = copy.yourTurn;
-    return line;
+    // The arrows on a card change stops. Give the reader a Tab stop that takes them to
+    // the real controls. Only turning or choosing a region completes the exercise.
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'guide-focus';
+    button.textContent = exercise === 'turn' ? copy.useArrows : t(lang, 'navigator').searchLabel;
+    button.addEventListener('click', () =>
+      options.focusExercise(exercise === 'turn' ? 'brain' : 'search'),
+    );
+    row.append(line, button);
+    return row;
   }
   /** The welcome card's exit sits beside Start tour. */
   function skipButton() {
