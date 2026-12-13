@@ -39,6 +39,13 @@ test('SHADER-01 a region is drawn in its tissue class: the declared tissue, then
   assert.equal(colour({ tissue: 'fluid', source_name: 'Central canal' }), '#67777c');
 });
 
+test('FreeSurfer white matter hypointensities keep the white matter tint on cuts', () => {
+  // Aseg 77, for example at CDMD surface RAS (−17, −67, 6). Label 80 explicitly excludes WM.
+  const colour = (source_name: string) => tissueColor({ kind: 'tissue', source_name }, palette);
+  assert.equal(colour('WM-hypointensities'), palette.white);
+  assert.notEqual(colour('non-WM-hypointensities'), palette.white);
+});
+
 test('white matter pathways keep their tissue colour on teaching and NextBrain surfaces and cuts', () => {
   const { regions } = readModel<{ regions: Region[] }>(`${anatomies.default}/manifest.json`);
   const byId = new Map(regions.map((r) => [r.id, r]));

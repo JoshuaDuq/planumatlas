@@ -201,7 +201,7 @@ export function tissueColor(
   // A region without a name matches no pattern, so it is gray matter.
   const name = region.source_name ?? '';
   if (/(?:^|[-_\s])(?:ventricles?|vent|CSF)(?:$|[-_\s])/i.test(name)) return palette.fluid;
-  if (/white|^CC_|callosum/i.test(name)) return palette.white;
+  if (name === 'WM-hypointensities' || /white|^CC_|callosum/i.test(name)) return palette.white;
   const pathway = name
     .replace(/^(Left|Right)-/, '')
     .replaceAll('_', ' ')
