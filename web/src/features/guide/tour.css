@@ -106,6 +106,19 @@
     display: block;
     margin-top: var(--space-4);
   }
+  /* Fit the exercise above a full portrait sheet while keeping the normal type and touch sizes. */
+  .driver-popover.guide-card[data-phone-choice] {
+    padding: var(--space-3) var(--space-4);
+  }
+  .guide-card[data-phone-choice] .guide-try {
+    margin-bottom: 0;
+  }
+  .guide-card[data-phone-choice] .driver-popover-description {
+    margin-top: var(--space-1);
+  }
+  .guide-card[data-phone-choice] .driver-popover-footer {
+    margin-top: var(--space-2);
+  }
   /* Over a card that waits for the reader to act on the brain: an open ring, then a tick once done. */
   .guide-card .guide-try {
     display: flex;

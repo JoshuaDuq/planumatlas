@@ -2962,7 +2962,7 @@
    {
     "id": "openRegion",
     "title": "Ouvrir une région",
-    "body": "Cliquez ou touchez une région du cerveau."
+    "body": "Choisissez une région sur le cerveau, dans la liste ou via la recherche."
    },
    {
     "id": "regionDetail",

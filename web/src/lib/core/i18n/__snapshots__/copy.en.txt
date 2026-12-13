@@ -2962,7 +2962,7 @@
    {
     "id": "openRegion",
     "title": "Open a region",
-    "body": "Click or tap any region of the brain."
+    "body": "Choose a region on the brain, in the Anatomy list or in the search results."
    },
    {
     "id": "regionDetail",

@@ -182,6 +182,24 @@ describe('the ports', () => {
     );
   });
 
+  test('a keyboard search completes the tour step with the chosen region', async () => {
+    await shell.open({ hash: '#anatomy=cdmd&lang=en', firstVisit: true });
+    await page.getByRole('button', { name: 'Take the tour' }).click();
+    await expect.element(page.getByRole('button', { name: 'Start tour' })).toBeVisible();
+    await page.getByRole('button', { name: 'Start tour' }).click();
+    await page.getByRole('button', { name: 'Next' }).click();
+    await expect.element(page.getByRole('heading', { name: 'Open a region' })).toBeVisible();
+    await userEvent.keyboard('/');
+    const field = page.getByRole('combobox', { name: 'Search regions' });
+    await expect.element(field).toHaveFocus();
+    await field.fill('right hippocampus');
+    await userEvent.keyboard('{Enter}');
+    await expect.element(page.getByRole('heading', { name: 'The region in detail' })).toBeVisible();
+    expect(shell.engine.model.state.selectedRegion?.id).toBe('learning:right:hippocampus');
+    await page.getByRole('button', { name: 'Close the tour' }).click();
+    await vi.waitFor(() => expect(shell.engine.model.state.selectedRegion).toBeNull());
+  });
+
   test('declining the tour invitation hides it for good and hands focus to the tab in front', async () => {
     await shell.open({ hash: '#anatomy=cdmd&lang=en', firstVisit: true });
     const invitation = page.getByRole('button', { name: 'Take the tour' });

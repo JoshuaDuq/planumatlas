@@ -123,7 +123,7 @@ const mri = {
 let languages: string[] = [];
 let reserved: { right: number; bottom: number }[] = [];
 let sheetCalls: string[] = [];
-/** The brain's pick, as the engine reports a click on a region; null while no tour listens. */
+/** A direct choice from the brain, tree or search. Null while no tour listens. */
 let pick: ((region: string) => void) | null = null;
 const start = (lang: 'en' | 'fr' = 'en', short = false) =>
   startGuide(lang, {
@@ -397,6 +397,17 @@ test('GUIDE-07 · Open a region waits for a pick, then details the reader’s ow
   expect(location.hash).toBe(`${HOME}&region=destrieux:left:5`);
   card().querySelector<HTMLButtonElement>('.driver-popover-close-btn')!.click();
   expect(pick).toBeNull();
+});
+
+test('GUIDE-07 · the detail keeps the view that made a search result visible', () => {
+  startAt(2);
+  const opened = `${HOME}&region=learning:right:hippocampus&focus=1&cam=1,2,3,4,5,6`;
+  history.replaceState(history.state, '', opened);
+  const events = hashes.length;
+  pick!('learning:right:hippocampus');
+  next().click();
+  expect(title()).toBe('The region in detail');
+  expect([location.hash, hashes.length]).toEqual([opened, events]);
 });
 
 test('a phone’s sheet rises for the region’s detail and comes down for the next stop or the close', async () => {
@@ -789,6 +800,27 @@ test('the opening cards leave the stage clear when they fit on a raised phone sh
     expect(reserved.at(-1)).toEqual({ right: 0, bottom: 0 });
     next().click();
   }
+});
+
+test('Open a region leaves search clear at half and moves above the full results', async () => {
+  await page.viewport(390, 844);
+  const sheet = document.getElementById('sheet')!;
+  sheet.dataset.panel = 'shown';
+  sheet.dataset.detent = 'half';
+  Object.assign(sheet.style, { position: 'fixed', bottom: '0', height: '400px' });
+  const field = document.createElement('div');
+  field.className = 'search-box';
+  Object.assign(field.style, { height: '44px', marginTop: '80px' });
+  sheet.replaceChildren(document.querySelector('.workspace-tabs')!, field);
+  startAt(2);
+  await expect
+    .poll(() => card().getBoundingClientRect().top)
+    .toBeGreaterThan(field.getBoundingClientRect().bottom);
+  sheet.dataset.detent = 'full';
+  sheet.style.height = '664px';
+  await expect
+    .poll(() => card().getBoundingClientRect().bottom)
+    .toBeLessThanOrEqual(sheet.getBoundingClientRect().top);
 });
 
 test('a phone’s panel tab cards sit under the tabs, over the raised sheet, else above the dock', async () => {

@@ -74,7 +74,7 @@ export const en = {
     {
       id: 'openRegion',
       title: 'Open a region',
-      body: 'Click or tap any region of the brain.',
+      body: 'Choose a region on the brain, in the Anatomy list or in the search results.',
     },
     {
       id: 'regionDetail',
@@ -208,7 +208,7 @@ export const fr: typeof en = {
     {
       id: 'openRegion',
       title: 'Ouvrir une région',
-      body: 'Cliquez ou touchez une région du cerveau.',
+      body: 'Choisissez une région sur le cerveau, dans la liste ou via la recherche.',
     },
     {
       id: 'regionDetail',

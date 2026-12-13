@@ -233,7 +233,7 @@
             : world!.excursions.openDeficitMri(paint.deficit, null, { instant: true, signal }),
         close: () => app.ports.closeMpr(),
       },
-      onPick: (listener) => world!.engine.on('pick', ({ id }) => listener(id)),
+      onPick: world.anatomy.onRegionChoice,
       anchorOf: (region) => world!.engine.model.anchorOf(region),
       sheet: { raise: () => app.ports.revealOnSelect(), lower: () => app.ports.lowerSheet() },
     });

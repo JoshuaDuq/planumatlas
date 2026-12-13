@@ -104,6 +104,19 @@ function placeAtSeat(card: HTMLElement, at: Seat, selector?: string) {
   let tabs = at === 'underTabs' ? document.querySelector(selector!) : null;
   if (selector === STAGE && !matchMedia(SIDEWAYS_QUERY).matches)
     tabs = document.querySelector('#sheet[data-panel="shown"] .workspace-tabs');
+  if (at === 'regionChoice' && tabs) {
+    // Leave both the brain and the search field available at half. Once the reader raises the
+    // list, give the sheet to the results, including the first one just below the field.
+    const sheet = tabs.closest<HTMLElement>('#sheet')!;
+    const field = sheet.querySelector('.search-box')?.getBoundingClientRect();
+    const belowField =
+      sheet.dataset.detent === 'half' && field?.height ? field.bottom + PANEL_GAP : Infinity;
+    const aboveSheet = sheet.getBoundingClientRect().top - PANEL_GAP - c.height;
+    const stageTop = document.querySelector(STAGE)!.getBoundingClientRect().top + PANEL_GAP;
+    const fits = belowField + c.height + PANEL_GAP <= innerHeight;
+    setAside(card, c, c.left, fits ? belowField : Math.min(stageTop, aboveSheet));
+    return;
+  }
   const tabBottom = tabs?.getBoundingClientRect().bottom;
   if (tabBottom !== undefined && tabBottom + 2 * PANEL_GAP + c.height <= innerHeight) {
     setAside(card, c, c.left, tabBottom + PANEL_GAP);
@@ -164,7 +177,7 @@ function placeInStage(card: HTMLElement) {
  * A card about a list of the data popover sits in the stage's far corner over the dock's line, so
  * the lists stay whole and the anatomy the choice changed is framed between them and the card.
  */
-type Seat = 'overDock' | 'underTabs' | 'stageTop' | 'stageCorner';
+type Seat = 'overDock' | 'underTabs' | 'stageTop' | 'stageCorner' | 'regionChoice';
 
 /** What the reader does on the brain for a card that waits: turn it, or open a region. */
 type Try = 'turn' | 'pick';
@@ -230,7 +243,7 @@ const STOPS: Record<
     keeps: [...CAMERA, 'region'],
     tries: 'pick',
     inStage: true,
-    phone: 'overDock',
+    phone: 'regionChoice',
   },
   // On the region the reader opened; one who went on without opening one sees the left precentral gyrus.
   regionDetail: {
@@ -451,7 +464,7 @@ interface GuideOptions {
     openPaint(paint: GuidePaint, signal: AbortSignal): unknown;
     close(): void;
   };
-  /** Calls back with each region the reader clicks on the brain from now on; the return stops it. */
+  /** A region the reader opened from the brain, tree or search. Returns the unsubscribe function. */
   onPick: (listener: (region: string) => void) => () => void;
   /** A phone's sheet: raised to show a region's detail, lowered to give the stage its room back. */
   sheet: { raise(): void; lower(): void };
@@ -526,7 +539,7 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
     const shown = new Map([...home, ...own, ...parameters(view)]);
     showHash(`#${[...shown].map((pair) => pair.join('=')).join('&')}`);
   };
-  // The region the reader last clicked on the brain during the tour.
+  // The region the reader last opened during the tour.
   let opened: string | null = null;
   // Whether a phone's sheet may be up for the tour's region stops (a second pick of a region raises it too).
   let sheetUp = false;
@@ -639,7 +652,13 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
         },
         onHighlightStarted: () => {
           const { view: shown, keeps } = viewOf(id);
-          if (keepScene !== id) show(shown, keeps);
+          // A search result may have changed atlas, opened a cut or focused an internal region.
+          // Keep that view intact while explaining the region the reader is already looking at.
+          const readingChoice =
+            STOPS[id].readersRegion &&
+            opened &&
+            new Map(parameters(location.hash)).get('region') === opened;
+          if (keepScene !== id && !readingChoice) show(shown, keeps);
           keepScene = null;
           if (phone && STOPS[id].raisesSheet) {
             sheet.raise();
@@ -702,8 +721,7 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
   };
   for (const type of TURNS)
     document.addEventListener(type, turning, { capture: true, passive: true });
-  // Any click on a region opens it, and on a phone picking it again raises the sheet (lowering one at
-  // peek does nothing); Open a region waits for one.
+  // A list choice or a repeat pick on the brain can raise the sheet. Lowering it at peek is a no-op.
   const unpick = onPick((region) => {
     opened = region;
     sheetUp ||= phone;
@@ -750,6 +768,12 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
     });
   };
   const menus = new MutationObserver(placeCard);
+  // A sheet can move between half and full without adding or removing any elements.
+  const sheetSize = new ResizeObserver(() => {
+    if (requestedStop === 'openRegion') placeCard();
+  });
+  const panel = document.getElementById('sheet');
+  if (panel) sheetSize.observe(panel);
   function onMriClosed(event: Event) {
     if (!closingMri || event.currentTarget !== closingMri || closingMri.open) return;
     closingMri.removeEventListener('close', onMriClosed);
@@ -869,6 +893,7 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
       const index = tour.getActiveIndex()!;
       const { id } = stops[index]!;
       wrapper.lang = lang;
+      wrapper.toggleAttribute('data-phone-choice', phone && id === 'openRegion');
       card = wrapper;
       // A new card waits unseen for its seat, rather than drawing where driver.js put it and sliding over.
       wrapper.setAttribute(ENTERING, '');
@@ -972,6 +997,7 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
       if (current !== self) return;
       current = null;
       menus.disconnect();
+      sheetSize.disconnect();
       closingMri?.removeEventListener('close', onMriClosed);
       cancelAnimationFrame(placing);
       clearTimeout(doneTimer);
