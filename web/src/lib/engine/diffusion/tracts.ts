@@ -278,7 +278,10 @@ export function createTracts({ anatomy, scene, emit }: TractsOptions): Tracts {
       engine.setVisible(id, visible);
       emit('tractsVisibility', undefined);
     },
-    setMinimum: engine.setMinimum,
+    setMinimum(minimum) {
+      engine.setMinimum(minimum);
+      emit('tractsVisibility', undefined);
+    },
     setOutlineOpacity: engine.setOpacity,
     setOverlay(visible) {
       if (visible && !matchingAnatomy)

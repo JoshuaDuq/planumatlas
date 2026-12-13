@@ -152,6 +152,7 @@ export function createFakeTracts({
     },
     setMinimum(value) {
       minimum = value;
+      emit('tractsVisibility', undefined);
     },
     setOutlineOpacity(opacity) {
       if (!Number.isFinite(opacity) || opacity < 0 || opacity > 1) {
