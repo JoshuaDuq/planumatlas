@@ -65,7 +65,10 @@ export interface KeyPlate {
   /** Each row is a toggle that shows that row alone. */
   pickable: boolean;
   /** A command under the rows. */
-  action?: { id: 'network-matrix' | 'territory-browser' | 'remove-borders'; label: string };
+  action?: {
+    id: 'network-matrix' | 'territory-browser' | 'lobules' | 'remove-borders';
+    label: string;
+  };
   /** A deficit can return to its full paint while showing one finding. */
   clearPick?: string;
 }
@@ -219,6 +222,7 @@ export function keyPlates(sources: KeySources): KeyPlate[] {
         row(region.id, region.color, lang === 'fr' ? region.name_fr : region.name),
       ),
       note: t(lang, 'display').mapOnCerebellum,
+      action: { id: 'lobules', label: t(lang, 'cerebellarFunctions').browser },
       pickable: false,
     });
   }

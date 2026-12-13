@@ -99,6 +99,27 @@ describe('keyPlates', () => {
     ]);
   });
 
+  test('the cerebellar map offers lobule comparison only on its own key', () => {
+    const cerebellar = [
+      {
+        id: 'm3',
+        domain: 'motor',
+        name: 'M3 · hand',
+        name_fr: 'M3 · main',
+        description: '',
+        description_fr: '',
+        color: [101, 182, 249] as const,
+      },
+    ];
+    const config = sources({ surfaceColor: 'cerebellar', cerebellar, lang: 'fr' });
+    expect(keyPlates(config)[0]).toMatchObject({
+      action: { id: 'lobules', label: 'Comparer les lobules cérébelleux' },
+      rows: [{ id: 'm3', label: 'M3 · main' }],
+    });
+    expect(keyPlates({ ...config, cerebellar: null })).toEqual([]);
+    expect(keyPlates({ ...config, legend }).some((p) => p.action?.id === 'lobules')).toBe(false);
+  });
+
   test('territories key every branch in its hue, in the atlas order, named in the reader’s language', () => {
     const territories = [
       {

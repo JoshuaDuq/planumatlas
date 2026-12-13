@@ -75,6 +75,18 @@ The stage key lists the 16 regions and says that they are drawn on the cerebellu
 
 In the region detail, `CerebellarFunctionsSection.svelte` (**Functional regions (group atlas)**) lists, for a lobule, each region it reaches with swatch, domain, share bar and percentage. The side is added when the listed regions lie on both sides, as a vermal lobule's do. The share in no region is shown when it is ≥ 0.5%. For a functional region chosen on a cut, the section shows the domain and the paper's description. Left lobule V, for example, is 49.4% M3 (hand), 21.3% M2 and 11.1% A2.
 
+### Compare cerebellar lobules
+
+Open **Compare cerebellar lobules** in the **Cerebellar functions** key or the region detail above. Pick a region or a whole domain and either or both sides of the functional map. The key starts with bilateral M3. A selected functional label starts on its own side. An anatomical selection starts with its largest published overlap. Expand a row to see the counts or open that lobule in 3D. **All lobules · CSV** includes the rows with only possible or zero overlap.
+
+**Of lobule** divides the overlap by the lobule's voxel count, including voxels with no functional label. **Of sample** divides it by all matching voxels across the 25 disjoint teaching-set lobules. The latter answers where the sampled map falls within the CerebNet segmentation ([Faber et al. 2022](https://doi.org/10.1016/j.neuroimage.2022.119703)). Both calculations use the same nearest-label sampling at CerebNet voxel centres described above. The sample excludes tissue outside the lobules and keeps the anatomical and functional sides independent. Adding the two whole-cortex aseg entries would count tissue twice. The full functional volume on the aseg grid has a different denominator.
+
+The inputs are the selected anatomy's `public/models/{cdmd,mni152}/manifest.json` and its registered [Nettekoven et al. atlas](https://doi.org/10.1038/s41467-024-52371-w) (CC BY-NC 3.0). The browser checks for 32 functional labels, disjoint CerebNet source IDs, equal voxel dimensions and integral counts within 0.000001 voxel. It subtracts the explicitly unassigned count and all reported counts from each lobule's total. The remainder belongs to labels individually below 1%. With *n* voxels in that lobule each omitted label can hold at most floor((*n* − 1) / 100) voxels. If the remainder is negative or exceeds all available slots, comparison is unavailable.
+
+To minimise the overlap, fill omitted labels outside the selection first. To maximise it, fill those inside first. For a lobule's minimum share of the sample, divide its minimum count by that count plus all other lobules' maxima. Reverse the extremes for its maximum share. No share is given if the sample could be empty. Ranges round outwards to tenths of a percentage point. The lower endpoint determines the order, with the upper endpoint breaking ties. These limits account only for omission. The registration and segmentation limitations below still apply, including the [averaged anatomy of the MNI template](mni-template.md). The overlaps describe spatial correspondence and cannot establish a person's functional responses.
+
+`cerebellar-lobules.test.ts` checks both published samples, the strict threshold, invalid inputs, denominators, export, rounding and bounds against exhaustive allocations in a small synthetic example.
+
 ## Validation
 
 | Test | Criterion | Result |

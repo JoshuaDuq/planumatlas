@@ -396,6 +396,8 @@
 >
   {#each plates as plate (plate.name)}
     {@const open = isOpen(plate)}
+    {@const commandFirst =
+      plate.action?.id === 'territory-browser' || plate.action?.id === 'lobules'}
     <div class="stage-key" id="{plate.name}-key" data-name={plate.name} data-map={plate.map}>
       <div class="stage-key-head">
         <button
@@ -411,7 +413,7 @@
       </div>
       <div class="stage-key-body" id="{plate.name}-key-body" hidden={!open}>
         <!-- The phone's region sheet can cover the foot of this long key. -->
-        {#if plate.action?.id === 'territory-browser'}{@render command(plate)}{/if}
+        {#if commandFirst}{@render command(plate)}{/if}
         {#if plate.pickable}
           <div
             class="stage-key-rows"
@@ -435,7 +437,7 @@
         {:else if plate.note}
           <p class="stage-key-note">{plate.note}</p>
         {/if}
-        {#if plate.action?.id !== 'territory-browser'}{@render command(plate)}{/if}
+        {#if !commandFirst}{@render command(plate)}{/if}
       </div>
     </div>
   {/each}
@@ -587,6 +589,14 @@
       flex-direction: column;
       min-height: 0;
     }
+    /* On a short stage the action and the note alone can occupy the entire key. */
+    .stage-key[data-map='cerebellar'] .stage-key-body {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .stage-key[data-map='cerebellar'] .stage-key-body > * {
+      flex-shrink: 0;
+    }
     /* Every key keeps one rhythm: 24 px rows, a wrapped label running on under its first line beside the swatch. */
     .stage-key-list {
       display: grid;
@@ -719,7 +729,7 @@
         min-width: min(100%, 6em);
       }
       /* A finding is a sentence, not a name, and a highlighted region a name with its side: one per line, or every one wraps. */
-      .stage-key[data-map='territory'] .stage-key-action {
+      .stage-key:is([data-map='territory'], [data-map='cerebellar']) .stage-key-action {
         min-height: 44px;
         text-align: start;
       }
@@ -727,6 +737,7 @@
           [data-map='deficit'],
           [data-map='lesion'],
           [data-map='highlight'],
+          [data-map='cerebellar'],
           [data-map='territory']
         )
         .stage-key-list {

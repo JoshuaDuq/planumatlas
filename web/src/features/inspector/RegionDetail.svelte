@@ -524,7 +524,13 @@
     <SupplySection {region} {lang} {territories} />
     <Constituents {region} {lang} get={catalog.get} label={catalog.label} {onregion} />
     <FunctionalSection {region} {lang} {functionalRegions} />
-    <CerebellarFunctionsSection {region} {lang} functions={cerebellarFunctions} />
+    <CerebellarFunctionsSection
+      {region}
+      {lang}
+      functions={cerebellarFunctions}
+      {manifest}
+      {onregion}
+    />
     <LayersSection
       {region}
       {lang}

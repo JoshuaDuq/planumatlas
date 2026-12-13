@@ -5,7 +5,8 @@
   open state survives from one selection to the next.
 -->
 <script lang="ts">
-  import type { CerebellarFunctions, Language, Region } from '../../lib/types/index.ts';
+  import type { CerebellarFunctions, Language, Manifest, Region } from '../../lib/types/index.ts';
+  import { isKeyboardActivation } from '../../lib/ui/instant.ts';
   import { networkCss } from '../../lib/core/catalog/networks.ts';
   import { percent } from '../../lib/core/format.ts';
   import { t } from '../../lib/core/i18n/index.ts';
@@ -16,13 +17,26 @@
     region,
     lang,
     functions,
+    manifest,
+    onregion,
   }: {
     region: Region | null;
     lang: Language;
     functions: CerebellarFunctions | null;
+    manifest?: Manifest;
+    onregion: (id: string) => void;
   } = $props();
 
   let open = $state(false);
+  let Lobules = $state<typeof import('../stage/CerebellarLobules.svelte').default>();
+  let comparing = $state(false);
+  let instant = $state(false);
+
+  async function compare(event: MouseEvent) {
+    instant = isKeyboardActivation(event);
+    Lobules ??= (await import('../stage/CerebellarLobules.svelte')).default;
+    comparing = true;
+  }
 
   const copy = $derived(t(lang, 'cerebellarFunctions'));
   const sides = $derived(t(lang, 'sides').words);
@@ -73,12 +87,34 @@
         </p>
       {/if}
       <p class="detail-note">{copy.caveat}</p>
+      {#if manifest?.cerebellar_functions}
+        <button type="button" aria-haspopup="dialog" onclick={compare}>{copy.browser}</button>
+      {/if}
     </Disclosure>
+    {#if Lobules && manifest?.cerebellar_functions && region}
+      {#key manifest.anatomy.id + region.id}
+        <Lobules bind:open={comparing} bind:instant {manifest} {region} {lang} {onregion} />
+      {/key}
+    {/if}
   </div>
 {/if}
 
 <style>
   @layer features {
+    button {
+      min-height: 44px;
+      padding: 0;
+      border: 0;
+      color: var(--accent);
+      background: none;
+      font: inherit;
+      font-size: var(--text-ui);
+      cursor: pointer;
+      text-align: start;
+    }
+    button:hover {
+      text-decoration: underline;
+    }
     .cerebellar-domain {
       margin: 0 0 var(--space-1);
       font-size: var(--text-ui);

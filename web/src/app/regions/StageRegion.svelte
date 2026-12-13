@@ -92,6 +92,9 @@
     $state<typeof import('../../features/stage/TerritoryBrowser.svelte').default>();
   let territoriesOpen = $state(false);
   let territoriesInstant = $state(false);
+  let Lobules = $state<typeof import('../../features/stage/CerebellarLobules.svelte').default>();
+  let lobulesOpen = $state(false);
+  let lobulesInstant = $state(false);
   let PeakTable = $state<typeof import('../../features/lesion/PeakTable.svelte').default>();
   let peaksOpen = $state(false);
   let peaksInstant = $state(false);
@@ -111,6 +114,11 @@
     territoriesInstant = isKeyboardActivation(event);
     TerritoryBrowser ??= (await import('../../features/stage/TerritoryBrowser.svelte')).default;
     territoriesOpen = true;
+  }
+  async function openLobules(event: MouseEvent) {
+    lobulesInstant = isKeyboardActivation(event);
+    Lobules ??= (await import('../../features/stage/CerebellarLobules.svelte')).default;
+    lobulesOpen = true;
   }
   let matrixInstant = $state(false);
 
@@ -745,6 +753,7 @@
       onPlateAction={(action, event) => {
         if (action === 'remove-borders') void world.commands.chooseAtlasBorders(null);
         else if (action === 'territory-browser') void openTerritories(event);
+        else if (action === 'lobules') void openLobules(event);
         else openNetworkMatrix(event);
       }}
     />
@@ -793,6 +802,20 @@
     />
   {/if}
   {@const manifest = world.engine.model.manifest}
+  {#if Lobules && manifest.cerebellar_functions}
+    {#key manifest.anatomy.id}
+      <Lobules
+        bind:open={lobulesOpen}
+        bind:instant={lobulesInstant}
+        lang={current.lang}
+        {manifest}
+        onregion={(id) => {
+          world.excursions.chooseExplorer('anatomy');
+          void world.anatomy.openConstituent(id);
+        }}
+      />
+    {/key}
+  {/if}
   {#if TerritoryBrowser && manifest.arterial_territories}
     {#key manifest.anatomy.id}
       <TerritoryBrowser
