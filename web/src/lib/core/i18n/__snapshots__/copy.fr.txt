@@ -2511,7 +2511,7 @@
  },
  "cerebellarFunctions": {
   "heading": "Régions fonctionnelles (atlas de groupe)",
-  "basis": "Part des voxels de ce lobule dans chaque région fonctionnelle.",
+  "basis": "Part des voxels de la structure sélectionnée dans chaque région fonctionnelle.",
   "unassigned": [
    "[\"Alpha\"] → \"Alpha ne se trouve dans aucune région que l’atlas trace sur ce cerveau.\"",
    "[\"\"] → \" ne se trouve dans aucune région que l’atlas trace sur ce cerveau.\""

@@ -1729,6 +1729,16 @@ describe('typical arterial supply', () => {
 describe('functional cerebellar regions', () => {
   const HEADING = 'Functional regions (group atlas)';
 
+  test('the aseg cerebellar cortex spans several lobules', () => {
+    render(Fixture, { regionId: 'aseg:left:8' });
+    const regions = section(HEADING);
+    regions.open = true;
+    expect(text(regions)).toContain(
+      'Share of the selected structure’s voxels in each functional region.',
+    );
+    expect(text(regions.querySelector('.network-row')!)).toContain('15%');
+  });
+
   test('a lobule lists its regions by voxel share with their domain, and says it is a group map', async () => {
     render(Fixture, { regionId: 'learning:lobule-v-left' });
     const regions = section(HEADING);
@@ -1738,7 +1748,9 @@ describe('functional cerebellar regions', () => {
     expect(rows[0]).toBe('M3 · hand · left Motor 49%');
     // Its few shares across the midline say which side they are; this lobule has one.
     expect(rows.some((row) => row.includes('· right'))).toBe(true);
-    expect(text(regions)).toContain('Share of this lobule’s voxels in each functional region.');
+    expect(text(regions)).toContain(
+      'Share of the selected structure’s voxels in each functional region.',
+    );
     expect(text(regions)).toMatch(/\d+% lies in no region the atlas draws on this brain\./);
     expect(text(regions)).toContain('not this brain’s measured function');
     await expectAxeClean();

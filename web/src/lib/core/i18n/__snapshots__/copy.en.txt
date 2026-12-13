@@ -2511,7 +2511,7 @@
  },
  "cerebellarFunctions": {
   "heading": "Functional regions (group atlas)",
-  "basis": "Share of this lobule’s voxels in each functional region.",
+  "basis": "Share of the selected structure’s voxels in each functional region.",
   "unassigned": [
    "[\"Alpha\"] → \"Alpha lies in no region the atlas draws on this brain.\"",
    "[\"\"] → \" lies in no region the atlas draws on this brain.\""
