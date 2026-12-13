@@ -97,6 +97,8 @@ export interface MapSummary {
   volumes: number;
   /** A series' spacing in seconds, when its header gives one. */
   secondsPerVolume: number | null;
+  /** NIfTI `toffset` in seconds. Absent means a start at zero. */
+  timeOffsetSeconds?: number;
   /** Share of this brain's cortical vertices the map reaches (in any volume, for a series). */
   cortexCovered: number;
 }
@@ -126,14 +128,18 @@ export function mapNumber(value: number, lang: Language): string {
 
 /** A series volume's place from 1, its count, and its time when the header gives the spacing. */
 export function volumeParts(
-  { volumes, secondsPerVolume }: Pick<MapSummary, 'volumes' | 'secondsPerVolume'>,
+  {
+    volumes,
+    secondsPerVolume,
+    timeOffsetSeconds = 0,
+  }: Pick<MapSummary, 'volumes' | 'secondsPerVolume' | 'timeOffsetSeconds'>,
   volume: number,
   lang: Language,
 ): [place: string, count: string, time: string | null] {
   const time =
     secondsPerVolume === null
       ? null
-      : withUnit(mapNumber(volume * secondsPerVolume, lang), 's', lang);
+      : withUnit(mapNumber(timeOffsetSeconds + volume * secondsPerVolume, lang), 's', lang);
   return [grouped(volume + 1), grouped(volumes), time];
 }
 

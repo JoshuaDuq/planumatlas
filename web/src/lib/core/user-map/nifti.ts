@@ -20,6 +20,8 @@ export interface NiftiImage {
    * (`xyzt_units`) and a positive spacing; null otherwise.
    */
   secondsPerVolume: number | null;
+  /** NIfTI `toffset` in seconds. Absent means a start at zero. */
+  timeOffsetSeconds?: number;
   /** `intent_code`: what the values are, when the writer said (NIFTI_INTENT_*). */
   intent: number;
   /** `descrip`, up to its first NUL; SPM names its statistic there. */
@@ -27,7 +29,10 @@ export interface NiftiImage {
 }
 
 /** One volume of an image, as it is sampled and its clusters are found. */
-export interface NiftiVolume extends Omit<NiftiImage, 'volumes' | 'secondsPerVolume'> {
+export interface NiftiVolume extends Omit<
+  NiftiImage,
+  'volumes' | 'secondsPerVolume' | 'timeOffsetSeconds'
+> {
   data: Float32Array;
 }
 
@@ -135,16 +140,23 @@ export async function readNifti(buffer: ArrayBuffer): Promise<NiftiImage> {
     shape,
     voxelToWorld,
     volumes,
-    secondsPerVolume: count > 1 ? secondsPerVolume(view, little) : null,
+    ...seriesTiming(view, little, count),
     intent: view.getInt16(68, little),
     description,
   };
 }
 
-function secondsPerVolume(view: DataView, little: boolean): number | null {
+function seriesTiming(view: DataView, little: boolean, count: number) {
   const unit = TIME_UNITS[view.getUint8(123) & 0x38];
   const spacing = view.getFloat32(92, little);
-  return unit && Number.isFinite(spacing) && spacing > 0 ? spacing * unit : null;
+  if (count < 2 || !unit || !Number.isFinite(spacing) || spacing <= 0) {
+    return { secondsPerVolume: null };
+  }
+  const offset = view.getFloat32(136, little);
+  return {
+    secondsPerVolume: spacing * unit,
+    timeOffsetSeconds: Number.isFinite(offset) ? offset * unit : 0,
+  };
 }
 
 /** The file a reader gave, read whole only when it is no larger than a map file may be. */

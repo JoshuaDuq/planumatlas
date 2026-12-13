@@ -4,6 +4,8 @@ import { resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { afterEach, test, vi } from 'vitest';
 import { readRepoJson, repoRoot } from '../../../../test/repo.ts';
+import { carryImage } from './carry.ts';
+import { volumeParts } from './display.ts';
 import { MAX_FILE_BYTES, MAX_VALUES, MAX_VOXELS, readMapFile, readNifti } from './nifti.ts';
 
 const FIXTURES = 'web/src/lib/core/user-map/fixtures/';
@@ -177,6 +179,36 @@ test('a series reads each volume in the file’s order, and its spacing in secon
   // nibabel's own header and concat_imgs leave the unit unknown: no time is guessed.
   assert.equal((await readNifti(series(3, 2, 1))).secondsPerVolume, null);
   assert.equal((await readNifti(series(3, 2 | 8, 0))).secondsPerVolume, null);
+});
+
+test('series times include the NIfTI time origin in the same units as the spacing', async () => {
+  const times = async (units: number, spacing: number, offset: number) => {
+    const file = series(3, 2 | units, spacing);
+    new DataView(file).setFloat32(136, offset, true);
+    const image = await readNifti(file);
+    // Sample the fixture's first voxel on a tiny grid to exercise the summary sent to the UI.
+    const point = Float32Array.of(-60.25, 40.5, -20.75);
+    const side = { pial: point, white: point };
+    const { summary } = carryImage(
+      image,
+      0,
+      {
+        origin: [0, 0, 0],
+        shape: [2, 2, 2],
+        spacing: 1,
+        map(_x, _y, _z, out) {
+          out.set(point);
+          return true;
+        },
+      },
+      { left: side, right: side },
+    );
+    return image.volumes.map((_, index) => volumeParts(summary, index, 'en')[2]);
+  };
+  assert.deepEqual(await times(16, 720, 1500), ['1.5\u202fs', '2.22\u202fs', '2.94\u202fs']);
+  assert.deepEqual(await times(24, 500000, -500000), ['−0.5\u202fs', '0\u202fs', '0.5\u202fs']);
+  assert.deepEqual(await times(8, 2, 0), ['0\u202fs', '2\u202fs', '4\u202fs']);
+  assert.deepEqual(await times(0, 2, 3), [null, null, null]);
 });
 
 test('a volume over MAX_VOXELS, or a series over MAX_VALUES, is refused by its size', async () => {
