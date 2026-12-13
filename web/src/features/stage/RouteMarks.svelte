@@ -8,8 +8,8 @@
   import type { Engine, ScreenPoint, Size } from '../../lib/engine/api.ts';
   import { OWN_KEYS_ATTRIBUTE } from '../../lib/core/keyboard.ts';
   import { bindRoving } from '../../lib/ui/roving.ts';
-  import { labelBounds, leaderEnd, placeLabels, watchChrome } from './stage-labels.ts';
-  import type { Placement } from './stage-labels.ts';
+  import { labelBounds, leaderEnd, placeLabels, watchLabels } from './stage-labels.ts';
+  import type { Placement, watchChrome } from './stage-labels.ts';
   import './stage-vars.css';
 
   interface Props {
@@ -34,11 +34,10 @@
   const buttons: HTMLElement[] = [];
   let group: HTMLElement | undefined = $state();
   let sizes: Size[] = [];
-  let chrome: ReturnType<typeof watchChrome> | null = null;
 
   /** Each label's size: its padded number, on a target of at least 24 px. */
-  function measure(): Size[] {
-    return buttons.slice(0, marks.length).map((button) => {
+  function measure() {
+    sizes = buttons.slice(0, marks.length).map((button) => {
       const number = button.querySelector('.stage-label-number')!.getBoundingClientRect();
       return {
         width: Math.max(TARGET_PX, Math.ceil(2 * PAD_PX + number.width)),
@@ -69,8 +68,8 @@
     }
   }
 
-  function place() {
-    if (!group || !chrome) return;
+  function place(chrome: ReturnType<typeof watchChrome>) {
+    if (!group) return;
     const points = engine.camera.project(
       marks.map(({ region }) => {
         const anchor = engine.model.anchorOf(region);
@@ -94,29 +93,11 @@
 
   $effect(() => {
     if (!marks.length || !group) return;
-    sizes = measure();
-    chrome = watchChrome(group.parentElement!, place);
-    place();
-    // A late webfont or larger text changes a label's size.
-    const observer = new ResizeObserver(() => {
-      sizes = measure();
-      place();
+    return watchLabels(engine, group, measure, place, (observer) => {
+      for (const button of buttons.slice(0, marks.length)) {
+        for (const text of button.querySelectorAll('.stage-label-text')) observer.observe(text);
+      }
     });
-    for (const button of buttons.slice(0, marks.length)) {
-      for (const text of button.querySelectorAll('.stage-label-text')) observer.observe(text);
-    }
-    const stops = [
-      engine.on('camera', place),
-      engine.on('viewport', chrome.stale),
-      // A hint fading or a letter hidden changes no size; the camera at rest measures again.
-      engine.on('cameraSettled', chrome.stale),
-    ];
-    return () => {
-      observer.disconnect();
-      chrome!.dispose();
-      chrome = null;
-      stops.forEach((stop) => stop());
-    };
   });
 </script>
 
