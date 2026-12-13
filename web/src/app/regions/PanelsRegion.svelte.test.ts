@@ -1080,6 +1080,33 @@ describe('the phone sheet', () => {
     );
   });
 
+  test('a short Tracts panel shows the first match below the input even with display settings open', async () => {
+    await page.viewport(568, 320);
+    await boot('#tab=diffusion');
+    const field = page.getByRole('searchbox', { name: 'Search tracts' });
+    await userEvent.click(page.getByText('Tract display'));
+    const panel = detailOrList('.tracts');
+    const settings = detailOrList('.tracts .settings');
+    expect(settings.hasAttribute('open')).toBe(true);
+    field.element().focus();
+    panel.scrollTop = 0;
+    await field.fill('cingul');
+    const first = page.getByRole('button', { name: 'Cingulum', exact: true });
+    await expect.element(first).toBeVisible();
+    const frame = panel.getBoundingClientRect();
+    const input = field.element().getBoundingClientRect();
+    const row = first.element().getBoundingClientRect();
+    expect(input.top).toBeGreaterThanOrEqual(frame.top);
+    expect(row.top).toBeGreaterThanOrEqual(input.bottom);
+    expect(row.bottom).toBeLessThanOrEqual(frame.bottom + 1);
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.element(first).toHaveFocus();
+    await userEvent.keyboard('{ArrowUp}{Escape}');
+    await expect.element(field).toHaveFocus();
+    expect(panel.scrollTop).toBe(0);
+    expect(settings.hasAttribute('open')).toBe(true);
+  });
+
   test('a collapsed tract search shows its filter and reopens it for editing', async () => {
     await boot();
     await userEvent.click(page.getByRole('tab', { name: 'Tracts' }));
