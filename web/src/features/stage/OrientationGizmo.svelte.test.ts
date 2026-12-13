@@ -642,6 +642,28 @@ describe('size', () => {
     await expect.poll(shown).toEqual([true, true, true, true]);
   });
 
+  test('the turn and reset glyphs keep their own contrast and fit their targets at 200% text', async () => {
+    await mount();
+    const root = document.documentElement;
+    try {
+      for (const size of ['', '32px']) {
+        root.style.fontSize = size;
+        for (const name of ['Turn left', 'Turn right', 'Turn up', 'Turn down', 'Reset view']) {
+          const target = button(name);
+          const icon = target.querySelector('svg')!;
+          expect(getComputedStyle(target).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+          expect(getComputedStyle(icon).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+          const glyph = icon.getBoundingClientRect();
+          const hit = target.getBoundingClientRect();
+          expect(glyph.width).toBeLessThanOrEqual(hit.width);
+          expect(glyph.height).toBeLessThanOrEqual(hit.height);
+        }
+      }
+    } finally {
+      root.style.fontSize = '';
+    }
+  });
+
   test('draws no plate: only the letters, the axes and the glyphs are painted', async () => {
     await mount();
     for (const node of [gizmo(), document.querySelector('.gizmo-field')!]) {

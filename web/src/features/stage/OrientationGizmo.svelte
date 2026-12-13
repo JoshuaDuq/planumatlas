@@ -506,9 +506,18 @@
       min-height: 0;
       color: var(--overlay-ink-muted);
     }
-    /* Off the axes they may sit on tissue: the markings' halo keeps them readable. */
+    /* Keep the halo local to each glyph. Thin arrows otherwise disappear when a zoom
+     * puts bright tissue behind them. Enlarged glyphs stay within their fixed targets. */
     .orientation-gizmo :global(.icon-button .control-icon) {
-      filter: drop-shadow(0 0 1px var(--overlay-halo-core)) drop-shadow(0 0 2px var(--overlay-halo));
+      width: min(var(--icon-size), var(--gizmo-target));
+      height: min(var(--icon-size), var(--gizmo-target));
+      border-radius: 50%;
+      background: var(--overlay-halo);
+      stroke-width: 2.25;
+    }
+    .orientation-gizmo :global(.gizmo-reset .control-icon) {
+      box-shadow: 0 0 0 2px var(--overlay-halo);
+      stroke-width: 2;
     }
     @media (hover: hover) and (pointer: fine) {
       .orientation-gizmo :global(.icon-button:hover) {
@@ -522,18 +531,10 @@
     /* A finger held on a chevron turns the model; it must not start a pan that cancels the press. */
     .orientation-gizmo :global(.gizmo-turn) {
       touch-action: none;
-      color: var(--overlay-ink-faint);
+      color: var(--overlay-ink-muted);
       transition:
         opacity var(--ui-transition) var(--ease-ui),
         color var(--ui-transition) var(--ease-ui);
-    }
-    @media (hover: hover) and (pointer: fine) {
-      .orientation-gizmo:is(:hover, :focus-within) :global(.gizmo-turn) {
-        color: var(--overlay-ink-muted);
-      }
-      .orientation-gizmo :global(.gizmo-turn:hover) {
-        color: var(--overlay-ink);
-      }
     }
     /* On a touch screen the chevrons wait for a touch on the gizmo, or a key's focus in it. */
     @media (pointer: coarse) {
