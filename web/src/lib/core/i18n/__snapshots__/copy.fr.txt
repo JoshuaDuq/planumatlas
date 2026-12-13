@@ -1349,7 +1349,7 @@
   "detailTipDismiss": "Ignorer l’astuce",
   "startOver": "Recommencer",
   "licenceTerms": "Vous pouvez partager et modifier Planum selon la licence GNU AGPL 3.0 ou ultérieure. Il est fourni sans garantie.",
-  "shortcuts": "Raccourcis clavier",
+  "shortcuts": "Raccourcis clavier et gestes",
   "theme": "Thème",
   "systemTheme": "Système",
   "systemThemeNote": "Suivre le réglage clair ou sombre de l’appareil",
@@ -2543,7 +2543,7 @@
   "caveat": "Un atlas de groupe issu de sept jeux de données d’IRMf de tâches (Nettekoven et al. 2024), recalé sur ce cerveau depuis le gabarit SUIT<NNBSP>: pas la fonction mesurée de ce cerveau. Le recalage décale les limites de quelques millimètres, et les limites fonctionnelles individuelles diffèrent de celles du groupe."
  },
  "shortcuts": {
-  "title": "Raccourcis clavier",
+  "title": "Raccourcis clavier et gestes",
   "close": "Fermer",
   "rangeTo": "à",
   "groups": [
@@ -2671,20 +2671,20 @@
      "Faire tourner le modèle"
     ],
     [
-     "Glisser avec le bouton droit, ou avec Maj",
-     "Déplacer le modèle dans la vue<NNBSP>; sur un écran tactile, glisser à deux doigts"
+     "Glisser à deux doigts, avec le bouton droit ou avec Maj",
+     "Déplacer le modèle dans la vue"
     ],
     [
-     "Défiler ou pincer",
-     "Zoomer vers le point visé, ou reculer"
+     "Pincer ou défiler",
+     "Zoomer ou dézoomer autour du point visé"
     ],
     [
-     "Cliquer ou toucher",
+     "Toucher ou cliquer",
      "Sélectionner une région"
     ],
     [
-     "Double-cliquer ou toucher deux fois",
-     "Centrer la vue sur ce point<NNBSP>; le modèle tourne ensuite autour de lui"
+     "Toucher deux fois ou double-cliquer",
+     "Centrer la vue sur ce point. Le modèle tourne ensuite autour de lui."
     ]
    ]
   ],

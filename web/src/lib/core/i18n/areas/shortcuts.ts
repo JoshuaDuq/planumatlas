@@ -2,7 +2,7 @@
 export type ShortcutGroup = [heading: string, rows: [key: string, description: string][]];
 
 export const en = {
-  title: 'Keyboard shortcuts',
+  title: 'Keyboard shortcuts and gestures',
   close: 'Close',
   // Read after the dash of a key range such as 1 – 6 (deviations/s5b-shortcut-strings.md).
   rangeTo: 'to',
@@ -59,13 +59,13 @@ export const en = {
     'Mouse and touch',
     [
       ['Drag', 'Turn the model'],
+      ['Drag with two fingers, right-drag or Shift-drag', 'Move the model across the view'],
+      ['Pinch or scroll', 'Zoom in or out where you point'],
+      ['Tap or click', 'Select a region'],
       [
-        'Right-drag, or drag with Shift',
-        'Move the model across the view; on a touch screen, drag with two fingers',
+        'Double-tap or double-click',
+        'Centre the view on that point. The model then turns around it.',
       ],
-      ['Scroll or pinch', 'Zoom in toward the spot you point at, or back out'],
-      ['Click or tap', 'Select a region'],
-      ['Double-click or double-tap', 'Centre the view on that spot; the model then turns about it'],
     ],
   ] as ShortcutGroup,
   singleKeysNote: (on: boolean): string =>
@@ -75,7 +75,7 @@ export const en = {
 };
 
 export const fr: typeof en = {
-  title: 'Raccourcis clavier',
+  title: 'Raccourcis clavier et gestes',
   close: 'Fermer',
   rangeTo: 'à',
   groups: [
@@ -133,15 +133,12 @@ export const fr: typeof en = {
     'Souris et écran tactile',
     [
       ['Glisser', 'Faire tourner le modèle'],
+      ['Glisser à deux doigts, avec le bouton droit ou avec Maj', 'Déplacer le modèle dans la vue'],
+      ['Pincer ou défiler', 'Zoomer ou dézoomer autour du point visé'],
+      ['Toucher ou cliquer', 'Sélectionner une région'],
       [
-        'Glisser avec le bouton droit, ou avec Maj',
-        'Déplacer le modèle dans la vue\u202f; sur un écran tactile, glisser à deux doigts',
-      ],
-      ['Défiler ou pincer', 'Zoomer vers le point visé, ou reculer'],
-      ['Cliquer ou toucher', 'Sélectionner une région'],
-      [
-        'Double-cliquer ou toucher deux fois',
-        'Centrer la vue sur ce point\u202f; le modèle tourne ensuite autour de lui',
+        'Toucher deux fois ou double-cliquer',
+        'Centrer la vue sur ce point. Le modèle tourne ensuite autour de lui.',
       ],
     ],
   ] as ShortcutGroup,

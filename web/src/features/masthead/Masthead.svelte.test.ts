@@ -462,7 +462,7 @@ describe('Masthead', () => {
   test('arrows on a command do not reach the page (the tree must not move)', async () => {
     await render(Fixture);
     await open();
-    el(button('Keyboard shortcuts')).focus();
+    el(button('Keyboard shortcuts and gestures')).focus();
     let reached = false;
     const watch = (event: KeyboardEvent) => (reached = !event.defaultPrevented);
     document.addEventListener('keydown', watch);
@@ -475,7 +475,7 @@ describe('Masthead', () => {
     const calls: string[] = [];
     await render(Fixture, { calls });
     await open();
-    await button('Keyboard shortcuts').click();
+    await button('Keyboard shortcuts and gestures').click();
     expect(calls).toEqual(['shortcuts:More settings']);
     expect(panelOpen()).toBe(false);
   });
@@ -489,7 +489,7 @@ describe('Masthead', () => {
     expect(methods.getAttribute('href')).toBe('/docs/');
     expect(methods.hreflang).toBe('en');
     expect(methods.target).toBe('_blank');
-    el(button('Keyboard shortcuts')).focus();
+    el(button('Keyboard shortcuts and gestures')).focus();
     await userEvent.keyboard('{Tab}');
     expect(document.activeElement).toBe(methods);
     // Its arrows stay in the panel too.
@@ -675,7 +675,7 @@ describe('Masthead', () => {
         'Contact',
         'Provenance',
         'How to use Planum',
-        'Keyboard shortcuts ?',
+        'Keyboard shortcuts and gestures ?',
         'Methods (opens in a new tab)',
         'Source code on GitHub (opens in a new tab)',
         'Start over',

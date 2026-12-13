@@ -1349,7 +1349,7 @@
   "detailTipDismiss": "Dismiss the tip",
   "startOver": "Start over",
   "licenceTerms": "You may share and change Planum under the GNU AGPL 3.0 or later. It comes with no warranty.",
-  "shortcuts": "Keyboard shortcuts",
+  "shortcuts": "Keyboard shortcuts and gestures",
   "theme": "Theme",
   "systemTheme": "System",
   "systemThemeNote": "Follow the device’s light or dark setting",
@@ -2543,7 +2543,7 @@
   "caveat": "A group atlas from seven task-based fMRI datasets (Nettekoven et al. 2024), registered onto this brain from the SUIT template: not this brain’s measured function. Registration places borders a few millimetres off, and individual functional borders differ from the group’s."
  },
  "shortcuts": {
-  "title": "Keyboard shortcuts",
+  "title": "Keyboard shortcuts and gestures",
   "close": "Close",
   "rangeTo": "to",
   "groups": [
@@ -2671,20 +2671,20 @@
      "Turn the model"
     ],
     [
-     "Right-drag, or drag with Shift",
-     "Move the model across the view; on a touch screen, drag with two fingers"
+     "Drag with two fingers, right-drag or Shift-drag",
+     "Move the model across the view"
     ],
     [
-     "Scroll or pinch",
-     "Zoom in toward the spot you point at, or back out"
+     "Pinch or scroll",
+     "Zoom in or out where you point"
     ],
     [
-     "Click or tap",
+     "Tap or click",
      "Select a region"
     ],
     [
-     "Double-click or double-tap",
-     "Centre the view on that spot; the model then turns about it"
+     "Double-tap or double-click",
+     "Centre the view on that point. The model then turns around it."
     ]
    ]
   ],

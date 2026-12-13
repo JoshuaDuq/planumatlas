@@ -97,7 +97,7 @@ export const en = {
   startOver: 'Start over',
   licenceTerms:
     'You may share and change Planum under the GNU AGPL 3.0 or later. It comes with no warranty.',
-  shortcuts: 'Keyboard shortcuts',
+  shortcuts: 'Keyboard shortcuts and gestures',
   theme: 'Theme',
   systemTheme: 'System',
   systemThemeNote: 'Follow the device’s light or dark setting',
@@ -202,7 +202,7 @@ export const fr: typeof en = {
   startOver: 'Recommencer',
   licenceTerms:
     'Vous pouvez partager et modifier Planum selon la licence GNU AGPL 3.0 ou ultérieure. Il est fourni sans garantie.',
-  shortcuts: 'Raccourcis clavier',
+  shortcuts: 'Raccourcis clavier et gestes',
   theme: 'Thème',
   systemTheme: 'Système',
   systemThemeNote: 'Suivre le réglage clair ou sombre de l’appareil',

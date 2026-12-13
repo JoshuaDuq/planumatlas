@@ -437,7 +437,7 @@ describe('the dialogs', () => {
     await shell.open();
     await userEvent.click(button('More settings'));
     await userEvent.click(page.getByRole('button', { name: /Keyboard shortcuts/ }));
-    const dialog = dialogNamed('Keyboard shortcuts');
+    const dialog = dialogNamed('Keyboard shortcuts and gestures');
     await vi.waitFor(() => expect(dialog.open).toBe(true));
     expect(shell.app.ports.shortcutsOpen()).toBe(true);
     expect(dialog.parentElement).toBe(shell.target);
@@ -449,7 +449,7 @@ describe('the dialogs', () => {
 
   test('the menu item opens it with the entry animation for a pointer and without it for the keyboard', async () => {
     await shell.open();
-    const dialog = dialogNamed('Keyboard shortcuts');
+    const dialog = dialogNamed('Keyboard shortcuts and gestures');
     const item = page.getByRole('button', { name: /Keyboard shortcuts/ });
     await userEvent.click(button('More settings'));
     await userEvent.click(item);
@@ -473,7 +473,7 @@ describe('the dialogs', () => {
     await userEvent.click(page.getByRole('radio', { name: 'Off' }));
     shell.app.ports.toggleShortcuts({ instant: true });
     flushSync();
-    expect(dialogNamed('Keyboard shortcuts').textContent).toContain(
+    expect(dialogNamed('Keyboard shortcuts and gestures').textContent).toContain(
       t('en', 'shortcuts').singleKeysNote(false),
     );
   });
@@ -491,7 +491,7 @@ describe('the dialogs', () => {
     const opener = page.getByRole('button', { name: 'Provenance' }).element() as HTMLElement;
     for (const [title, open] of [
       ['Provenance', () => userEvent.keyboard('{Enter}')],
-      ['Keyboard shortcuts', async () => press('?')],
+      ['Keyboard shortcuts and gestures', async () => press('?')],
     ] as const) {
       opener.focus();
       await open();
@@ -512,7 +512,7 @@ describe('the dialogs', () => {
     await shell.open();
     press('?');
     flushSync();
-    const dialog = dialogNamed('Keyboard shortcuts');
+    const dialog = dialogNamed('Keyboard shortcuts and gestures');
     expect(dialog.open).toBe(true);
     expect(dialog.hasAttribute('data-instant')).toBe(true);
     press('?');

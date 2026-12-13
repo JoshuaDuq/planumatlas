@@ -91,13 +91,13 @@ describe('the dialogs', () => {
   test('the native dialogs are children of the app root, and an open one makes the regions inert', async () => {
     await shell.open();
     // Provenance joins them when first asked for (BUILD-15); MastheadRegion's tests open it.
-    expect(dialogs().map(titleOf).sort()).toEqual(['Feedback', 'Keyboard shortcuts']);
+    expect(dialogs().map(titleOf).sort()).toEqual(['Feedback', 'Keyboard shortcuts and gestures']);
     for (const dialog of dialogs()) expect(dialog.parentElement).toBe(shell.target);
 
     shell.app.ports.toggleShortcuts({ instant: true });
     flushSync();
     const open = dialogs().find((dialog) => dialog.open)!;
-    expect(titleOf(open)).toBe('Keyboard shortcuts');
+    expect(titleOf(open)).toBe('Keyboard shortcuts and gestures');
     expect(open.matches(':modal')).toBe(true);
     // The dialog's own header is not a second banner.
     expect(page.getByRole('banner').elements()).toHaveLength(1);

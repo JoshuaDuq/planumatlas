@@ -36,9 +36,11 @@ describe('content', () => {
   test('a titled dialog of three groups with 25 key rows, the keys as caps, then five gestures in words', async () => {
     render(Fixture, { lang: 'en' });
     await openFromKeyboard();
-    await expect.element(page.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeVisible();
     await expect
-      .element(page.getByRole('heading', { name: 'Keyboard shortcuts', level: 2 }))
+      .element(page.getByRole('dialog', { name: 'Keyboard shortcuts and gestures' }))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole('heading', { name: 'Keyboard shortcuts and gestures', level: 2 }))
       .toBeVisible();
     expect([...dialog().querySelectorAll('h3')].map((h) => h.textContent)).toEqual([
       'Panel',
@@ -70,17 +72,17 @@ describe('content', () => {
     expect(gestures.querySelectorAll('kbd')).toHaveLength(0);
     expect([...gestures.querySelectorAll('dt')].map((term) => term.textContent!.trim())).toEqual([
       'Drag',
-      'Right-drag, or drag with Shift',
-      'Scroll or pinch',
-      'Click or tap',
-      'Double-click or double-tap',
+      'Drag with two fingers, right-drag or Shift-drag',
+      'Pinch or scroll',
+      'Tap or click',
+      'Double-tap or double-click',
     ]);
     expect([...gestures.querySelectorAll('dd')].map((term) => term.textContent)).toEqual([
       'Turn the model',
-      'Move the model across the view; on a touch screen, drag with two fingers',
-      'Zoom in toward the spot you point at, or back out',
+      'Move the model across the view',
+      'Zoom in or out where you point',
       'Select a region',
-      'Centre the view on that spot; the model then turns about it',
+      'Centre the view on that point. The model then turns around it.',
     ]);
   });
 
@@ -126,7 +128,9 @@ describe('content', () => {
     render(Fixture, { lang: 'fr' });
     (document.querySelector('.opener') as HTMLElement).focus();
     await userEvent.keyboard('{Enter}');
-    await expect.element(page.getByRole('dialog', { name: 'Raccourcis clavier' })).toBeVisible();
+    await expect
+      .element(page.getByRole('dialog', { name: 'Raccourcis clavier et gestes' }))
+      .toBeVisible();
     await expect.element(page.getByRole('button', { name: 'Fermer' })).toBeVisible();
     expect(dialog().querySelector('.key-range .visually-hidden')!.textContent).toBe('à');
     expect([...dialog().querySelectorAll('h3')].map((h) => h.textContent)).toEqual([
@@ -142,7 +146,9 @@ describe('content', () => {
     const screen = await render(Fixture, { lang: 'en' });
     await openFromKeyboard();
     await screen.rerender({ lang: 'fr' });
-    await expect.element(page.getByRole('heading', { name: 'Raccourcis clavier' })).toBeVisible();
+    await expect
+      .element(page.getByRole('heading', { name: 'Raccourcis clavier et gestes' }))
+      .toBeVisible();
     expect(document.activeElement).toBe(title());
   });
 });
@@ -233,6 +239,40 @@ describe('keyboard, focus and instant', () => {
 });
 
 describe('size, reflow and media', () => {
+  test('phone taps lead with gestures, rotation keeps the order and keyboard opens start with keys', async () => {
+    await page.viewport(320, 568);
+    render(Fixture, { lang: 'fr' });
+    await opener().click();
+    await expect.poll(() => dialog().open).toBe(true);
+    const first = () => dialog().querySelector('h3')!.textContent;
+    expect(first()).toBe('Souris et écran tactile');
+    expect(dialog().querySelector('dt')!.textContent).toBe('Glisser');
+    expect(dialog().querySelectorAll('dt')).toHaveLength(30);
+    expect(document.activeElement).toBe(title());
+    await page.viewport(1024, 768);
+    expect(first()).toBe('Souris et écran tactile');
+    await closing(() => userEvent.keyboard('{Escape}'));
+    await page.viewport(320, 568);
+    await openFromKeyboard();
+    expect(first()).toBe('Panneau');
+    expect(dialog().scrollTop).toBe(0);
+  });
+
+  test('a coarse pointer also puts gestures first on a wide tablet', async () => {
+    const session = cdp();
+    await session.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    try {
+      render(Fixture, { lang: 'en', singleKeys: false });
+      await opener().click();
+      await expect.poll(() => dialog().open).toBe(true);
+      expect(dialog().querySelector('h3')!.textContent).toBe('Mouse and touch');
+      expect(dialog().querySelector('.shortcuts-note')!.textContent).toContain('are off');
+      expect(dialog().querySelectorAll('dt')).toHaveLength(30);
+    } finally {
+      await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+    }
+  });
+
   test('Close is 24 px, and 44 px on a coarse pointer', async () => {
     render(Fixture, { lang: 'en' });
     await openFromKeyboard();
