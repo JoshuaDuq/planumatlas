@@ -87,7 +87,8 @@ export function labelVisible(label: Label, state: PaletteState, lookup?: Palette
     label.hemisphere !== state.hemisphere
   )
     return false;
-  if (label.kind === 'cortex' || [2, 41].includes(label.source_label_id)) {
+  // Aseg cerebral white matter has no region id. Map regions can reuse its source numbers.
+  if (label.kind === 'cortex' || (!label.region_id && [2, 41].includes(label.source_label_id))) {
     return state.cortexVisible && state.cortexOpacity > 0;
   }
   return true;

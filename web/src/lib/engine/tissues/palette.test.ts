@@ -530,6 +530,25 @@ test('a region in no network is not given one on a cut', () => {
   );
 });
 
+test('hiding the cortex hides aseg white matter but keeps map regions with the same source number', () => {
+  const { atlases } = readModel<{ atlases: Record<string, { labels: Label[] }> }>(
+    `${published}/tissue-labels.json`,
+  );
+  for (const id of ['choi:left:SomMot', 'nettekoven:left:m2', 'arterial:right:aca']) {
+    const record = atlases[id.split(':')[0]!]!;
+    const mapped = record.labels.find((label) => label.region_id === id)!;
+    const white = record.labels.find(
+      (label) => !label.region_id && label.source_label_id === mapped.source_label_id,
+    )!;
+    assert.equal(white.name, 'Left-Cerebral-White-Matter');
+    for (const change of [{ cortexVisible: false }, { cortexOpacity: 0 }]) {
+      const hidden = asModelState({ ...state, ...change });
+      assert.equal(labelVisible(white, hidden), false);
+      assert.equal(labelVisible(mapped, hidden), true, id);
+    }
+  }
+});
+
 test('hemisphere and isolation hide samples rather than relabeling them', () => {
   const settings = (fields: object) => asModelState({ ...state, ...fields });
   assert.equal(labelVisible(labels[1]!, settings({ hemisphere: 'right' })), false);
