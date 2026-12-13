@@ -55,6 +55,14 @@ def freesurfer(home, command, *arguments):
     subprocess.run(["bash", "-c", script, command, *map(str, arguments)], env=env, check=True)
 
 
+def synthmorph(freesurfer, *arguments):
+    env = {**os.environ, "FREESURFER_HOME": str(freesurfer)}
+    command = ["bash", "-c", 'source "$FREESURFER_HOME/SetUpFreeSurfer.sh" > /dev/null && exec mri_synthmorph "$@"',
+               "mri_synthmorph", *map(str, arguments)]
+    print(" ".join(map(str, arguments)), flush=True)
+    subprocess.run(command, env=env, check=True)
+
+
 def load_registered_image(path, aseg):
     """Read the fixed-grid image before each atlas applies its own rounding and reshape."""
     image = nib.load(path)

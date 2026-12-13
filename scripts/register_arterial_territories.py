@@ -10,8 +10,6 @@ checksum rather than expected to reproduce bit for bit.
 """
 
 import json
-import os
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -29,6 +27,7 @@ from scripts.atlas_registration import (
     load_registered_image,
     registration_arguments,
     save_registered_volume,
+    synthmorph,
 )
 
 CACHE = ROOT / "data/cache/arterial-territories"
@@ -49,14 +48,6 @@ def check_atlas_sides(atlas_path, definition):
                 raise SystemExit(f"{territory['id']} value {value} lies on the wrong side (x {x:.1f})")
 
 
-def synthmorph(freesurfer, threads, *arguments):
-    env = {**os.environ, "FREESURFER_HOME": str(freesurfer)}
-    command = ["bash", "-c", 'source "$FREESURFER_HOME/SetUpFreeSurfer.sh" > /dev/null && exec mri_synthmorph "$@"',
-               "mri_synthmorph", *map(str, arguments)]
-    print(" ".join(map(str, arguments)), flush=True)
-    subprocess.run(command, env=env, check=True)
-
-
 def main():
     args = registration_arguments(__doc__)
     config = read_config(args.anatomy)
@@ -71,9 +62,9 @@ def main():
     destination = arterial_territories.volume_path(config)
     with tempfile.TemporaryDirectory() as work:
         warp, carried = Path(work) / "warp.nii.gz", Path(work) / "atlas.nii.gz"
-        synthmorph(args.freesurfer, args.threads, "register", "-m", "joint", "-j", args.threads,
+        synthmorph(args.freesurfer, "register", "-m", "joint", "-j", args.threads,
                    "-t", warp, fetched["template"][0], mri / "brain.mgz")
-        synthmorph(args.freesurfer, args.threads, "apply", "-m", "nearest",
+        synthmorph(args.freesurfer, "apply", "-m", "nearest",
                    warp, fetched["atlas"][0], carried)
         aseg = nib.load(mri / "aseg.mgz")
         image = load_registered_image(carried, aseg)

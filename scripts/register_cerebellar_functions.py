@@ -12,8 +12,6 @@ its output is recorded by checksum rather than expected to reproduce bit for bit
 """
 
 import json
-import os
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -33,6 +31,7 @@ from scripts.atlas_registration import (
     load_registered_image,
     registration_arguments,
     save_registered_volume,
+    synthmorph,
 )
 
 CACHE = ROOT / "data/cache/cerebellar-atlases"
@@ -76,14 +75,6 @@ def on_template_grid(path, template, destination):
         if not np.allclose(a, b, atol=0.5):
             raise SystemExit(f"{path.name} value {value} moved from {a.round(1)} to {b.round(1)}")
     nib.save(nib.Nifti1Image(after.astype(np.int16), template.affine), destination)
-
-
-def synthmorph(freesurfer, *arguments):
-    env = {**os.environ, "FREESURFER_HOME": str(freesurfer)}
-    command = ["bash", "-c", 'source "$FREESURFER_HOME/SetUpFreeSurfer.sh" > /dev/null && exec mri_synthmorph "$@"',
-               "mri_synthmorph", *map(str, arguments)]
-    print(" ".join(map(str, arguments)), flush=True)
-    subprocess.run(command, env=env, check=True)
 
 
 def carry(freesurfer, warp, source, aseg):
