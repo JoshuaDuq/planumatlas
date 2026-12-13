@@ -29,7 +29,7 @@
   import { t } from '../../lib/core/i18n/index.ts';
   import * as serialCopy from '../../lib/core/i18n/areas/serial.ts';
   import { mapNumber } from '../../lib/core/user-map/display.ts';
-  import type { Statistic } from '../../lib/core/user-map/display.ts';
+  import type { MapLayer } from '../../lib/state/user-map.svelte.ts';
   import type {
     EngineSections,
     EngineTracts,
@@ -103,7 +103,7 @@
      */
     maps?: {
       key: string;
-      drawn: readonly { slot: number; title: string; statistic: Statistic | null }[];
+      drawn: readonly Pick<MapLayer, 'slot' | 'title' | 'statistic' | 'settings'>[];
     } | null;
     /**
      * Present while the tracts are this brain's own: a key that changes whenever what the stage draws
@@ -234,10 +234,10 @@
     );
     const mapped = [
       text,
-      ...(maps?.drawn ?? []).flatMap(({ slot, title, statistic }) => {
+      ...(maps?.drawn ?? []).flatMap(({ slot, title, statistic, settings }) => {
         const value = values.get(slot);
         return value !== undefined && Number.isFinite(value)
-          ? [t(lang, 'overlay').readout(title, statistic, mapNumber(value, lang))]
+          ? [t(lang, 'overlay').readout(title, statistic, mapNumber(value, lang, settings))]
           : [];
       }),
     ].join(' · ');

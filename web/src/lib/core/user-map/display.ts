@@ -130,9 +130,25 @@ function mapDigits(value: number): number {
   return value === 0 ? 0 : Math.max(0, DIGITS - 1 - Math.floor(Math.log10(Math.abs(value))));
 }
 
-/** A measured map value to three significant digits, trailing zeros dropped. */
-export function mapNumber(value: number, lang: Language): string {
-  return decimal(value, mapDigits(value), lang, { trim: true });
+/** Keep a measured value compact unless rounding changes its relation to a colour limit. */
+export function mapNumber(
+  value: number,
+  lang: Language,
+  limits?: Pick<MapDisplay, 'threshold' | 'max'>,
+): string {
+  let digits = mapDigits(value);
+  if (limits) {
+    const magnitude = Math.abs(value);
+    const bounds = [limits.threshold, limits.max].filter(Number.isFinite);
+    // Add only the places needed, so tiny interpolation errors stay out of the MRI readout.
+    for (; digits <= 100; digits++) {
+      const rounded = Number(magnitude.toFixed(digits));
+      if (bounds.every((limit) => Math.sign(rounded - limit) === Math.sign(magnitude - limit)))
+        break;
+    }
+    if (digits > 100) return scaleNumber(value, lang);
+  }
+  return decimal(value, digits, lang, { trim: true });
 }
 
 /** A series volume's place from 1, its count, and its time when the header gives the spacing. */

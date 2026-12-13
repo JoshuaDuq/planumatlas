@@ -94,6 +94,37 @@ test('distinct limits remain distinct on both colour ramps and in the exported s
   assert.ok(mapCaption(layer).details.includes('|z| > 0.9999, colours to 1.0001'));
 });
 
+test('the reported range and peak both clear the threshold that drew the cluster', () => {
+  const value = 3.0009765625;
+  const settings = { ...narrow, threshold: 3.0005, max: 3.01 };
+  const layer = store({ range: [0, value], settings });
+  const ready = layer.state;
+  assert.equal(ready.status, 'ready');
+  const { body } = render(OverlayMap, {
+    props: {
+      ready,
+      layer: {
+        ...layer,
+        shown: true,
+        clusters: {
+          status: 'ready',
+          threshold: settings.threshold,
+          volume: 0,
+          minVoxels: 0,
+          data: [{ id: 1, sign: 1, voxels: 1, sizeMm3: 12, peaks: [{ mm: [-42, 22, 6], value }] }],
+        },
+      },
+      map: { surface: 'pial', listed: [layer] } as unknown as UserMapStore,
+      spaces,
+      lang: 'en',
+      onPlace() {},
+      askThreshold: false,
+    },
+  });
+  assert.ok(body.includes('values 0 to 3.001'));
+  assert.ok(body.includes('z 3.001 at'));
+});
+
 test('reopening a valid narrow scale restores both editable limits', () => {
   const layer = store({ settings: narrow });
   const ready = layer.state;

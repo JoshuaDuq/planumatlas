@@ -141,6 +141,17 @@ test('a title is the file’s name without its NIfTI extension', () => {
   assert.equal(mapTitle('lesion.nii.gz.bak'), 'lesion.nii.gz.bak');
 });
 
+test('map readings keep the correct side of the threshold and colour ceiling', () => {
+  const limits = { threshold: 3.0005, max: 3.01 };
+  assert.equal(mapNumber(3.0009765625, 'en', limits), '3.001');
+  // The same constant value after trilinear sampling in linked MRI.
+  assert.equal(mapNumber(3.0009765624999996, 'en', limits), '3.001');
+  assert.equal(mapNumber(-3.0009765625, 'fr', limits), '−3,001');
+  assert.equal(mapNumber(3.009, 'en', limits), '3.009');
+  assert.equal(mapNumber(-3.011, 'en', limits), '−3.011');
+  assert.equal(mapNumber(7.8054, 'en', limits), '7.81');
+});
+
 test('map numbers keep three significant digits in the reader’s notation', () => {
   assert.equal(mapNumber(7.8054, 'en'), '7.81');
   assert.equal(mapNumber(-3.1, 'fr'), '−3,1');

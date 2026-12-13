@@ -755,11 +755,7 @@
             key: JSON.stringify(
               world.userMap.drawnMaps.map((map) => [map.slot, map.space, map.settings, map.placed]),
             ),
-            drawn: world.userMap.drawnMaps.map(({ slot, title, statistic }) => ({
-              slot,
-              title,
-              statistic,
-            })),
+            drawn: world.userMap.drawnMaps,
           }
         : null}
       tracts={current.anatomy === engine.tracts.anatomy

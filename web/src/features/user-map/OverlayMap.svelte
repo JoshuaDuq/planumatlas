@@ -155,7 +155,7 @@
       : [],
   );
   const statisticValue = (value: number) =>
-    `${layer.statistic ? `${layer.statistic} ` : ''}${mapNumber(value, lang)}`;
+    `${layer.statistic ? `${layer.statistic} ` : ''}${mapNumber(value, lang, layer.settings)}`;
 
   function download() {
     if (layer.clusters.status !== 'ready') return;
@@ -184,7 +184,12 @@
     return [
       copy.shape(shape.join(' × '), voxel),
       ...(volumes > 1 ? [copy.series(grouped(volumes), every)] : []),
-      binary ? copy.mask : copy.range(mapNumber(range[0], lang), mapNumber(range[1], lang)),
+      binary
+        ? copy.mask
+        : copy.range(
+            mapNumber(range[0], lang, layer.settings),
+            mapNumber(range[1], lang, layer.settings),
+          ),
       copy.reach(percent(cortexCovered, lang)),
     ].join(' · ');
   }
