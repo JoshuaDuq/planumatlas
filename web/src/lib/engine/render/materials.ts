@@ -179,6 +179,7 @@ const VISUAL_TONES = {
 const WHITE_PATHWAYS = new Set([
   'fornix',
   'fimbria',
+  'alveus',
   'anterior commissure',
   'optic tract',
   'optic chiasm',
