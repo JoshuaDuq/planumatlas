@@ -1,6 +1,16 @@
 # 0010 What a display shortcut says
 
-Status: proposed (WP19 audit, finding AT-06). Needs the maintainer's choice.
+The local UI revision implements option 1 for WP19 finding AT-06. After a keyboard
+command changes the display, the live region names the new setting in English or
+French. This includes I for isolation. A delayed action reports its result only
+after it finishes. If the selection disappears, the existing notice that tells
+the reader which region was lost takes priority.
+
+The Display controls still report their own state. The keymap tests cover when
+keys apply, and the browser cases in `boot.svelte.test.ts` check what the live
+region says.
+
+## Original proposal
 
 - **Problem.** The single-key display shortcuts act on the model and say nothing: C (cortex), U (internal anatomy), S (spinal cord), H (hemisphere, cycling both, left, right), E (exploded view), N (names on the brain), and F (focus) when nothing else changes. Pressed on the canvas, a screen reader user hears nothing and cannot tell which hemisphere is now shown, or whether names went on or off (WCAG 4.1.3). Only a change that drops the selection is said (CTRL-06). The same settings pressed in the Display popover are toggle buttons whose `aria-pressed` the screen reader reads, so the pointer route is not affected. The orbit chevrons are silent by an earlier decision (STAGE-27), which this does not reopen: a turn is not a state the reader needs named.
 - **Options.**

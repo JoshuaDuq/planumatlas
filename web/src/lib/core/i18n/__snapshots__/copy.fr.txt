@@ -662,6 +662,12 @@
   ],
   "internalHidden": "Anatomie interne masquée",
   "internalShown": "Anatomie interne affichée",
+  "cordShown": "Moelle épinière affichée",
+  "namesVisible": "Noms des régions affichés",
+  "namesHidden": "Noms des régions masqués",
+  "explodeOn": "Vue éclatée activée",
+  "explodeOff": "Vue éclatée désactivée",
+  "isolationOff": "Isolement désactivé",
   "shownCount": [
    "[\"Alpha\"] → \"Alpha parties affichées\"",
    "[\"\"] → \" parties affichées\""

@@ -662,6 +662,12 @@
   ],
   "internalHidden": "Internal anatomy hidden",
   "internalShown": "Internal anatomy shown",
+  "cordShown": "Spinal cord shown",
+  "namesVisible": "Region names shown",
+  "namesHidden": "Region names hidden",
+  "explodeOn": "Exploded view on",
+  "explodeOff": "Exploded view off",
+  "isolationOff": "Isolation off",
   "shownCount": [
    "[\"Alpha\"] → \"Alpha parts shown\"",
    "[\"\"] → \" parts shown\""

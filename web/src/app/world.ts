@@ -46,7 +46,9 @@ import { createHighlights, showOverLift } from '../lib/state/highlights.svelte.t
 import { highlightStatus } from '../lib/core/state/paint.ts';
 import { createLink } from '../lib/state/link.svelte.ts';
 import { createLessonStore } from '../lib/state/session.svelte.ts';
+import { displayShortcutStatus, type DisplayShortcut } from '../lib/state/display-state.ts';
 import { announceView, createView } from '../lib/state/view.svelte.ts';
+import { announce } from '../lib/ui/announcer.svelte.ts';
 import { FOCUS_TARGETS, rescueFocus } from '../lib/ui/focus.ts';
 import { effectRoot } from './application.svelte.ts';
 import type { App, World } from './application.svelte.ts';
@@ -435,6 +437,28 @@ export async function composeWorld(
   app.defer(stop);
 
   const { view } = world;
+
+  // Only keyboard commands need this feedback. The Display controls report their own
+  // pressed state. Check what actually changed, including after a cord download or cut.
+  function displayKey<T>(setting: DisplayShortcut, apply: (value: T) => unknown) {
+    let latest = 0;
+    return (value: T) => {
+      const request = ++latest;
+      const before = view.current;
+      const report = () => {
+        if (app.world !== world || request !== latest) return;
+        const current = view.current;
+        if (before[setting] === current[setting]) return;
+        // Keep the notice that names a selection the change cleared.
+        if (before.selectedRegion && !current.selectedRegion) return;
+        announce(displayShortcutStatus(current, setting));
+      };
+      const pending = apply(value);
+      if (pending instanceof Promise) void pending.then(report);
+      else report();
+    };
+  }
+
   app.defer(
     trackCameraGestures(engine, session.cameraMoved),
     engine.on('contextLost', () => session.setContextLost()),
@@ -514,14 +538,14 @@ export async function composeWorld(
         },
         openMpr: ports.openMpr,
         closeMpr: ports.closeMpr,
-        toggleFocus: world.anatomy.toggleFocus,
-        isolateSelection: world.anatomy.isolateSelection,
-        setCortexVisible: world.anatomy.setCortexVisible,
-        setInternalVisible: world.anatomy.setInternalVisible,
-        setSpinalCordVisible: (visible) => void world.anatomy.setSpinalCordVisible(visible),
-        setHemisphere: world.anatomy.setHemisphere,
-        setExploded: (exploded) => void world.anatomy.setExploded(exploded),
-        setNamesShown: session.setNamesShown,
+        toggleFocus: displayKey('focused', world.anatomy.toggleFocus),
+        isolateSelection: displayKey('isolatedRegion', world.anatomy.isolateSelection),
+        setCortexVisible: displayKey('cortexVisible', world.anatomy.setCortexVisible),
+        setInternalVisible: displayKey('internalVisible', world.anatomy.setInternalVisible),
+        setSpinalCordVisible: displayKey('spinalCordVisible', world.anatomy.setSpinalCordVisible),
+        setHemisphere: displayKey('hemisphere', world.anatomy.setHemisphere),
+        setExploded: displayKey('exploded', world.anatomy.setExploded),
+        setNamesShown: displayKey('namesShown', session.setNamesShown),
         // The engine remembers the zoom after each (E7), as the legacy keys did.
         orbitBy(turn) {
           session.cameraMoved();

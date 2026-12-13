@@ -445,6 +445,59 @@ describe('the controllers', () => {
 });
 
 describe('the keymap', () => {
+  test('display keys say the resulting setting, including changes that finish later', async () => {
+    await boot('#lang=en');
+    for (const [key, said] of [
+      ['h', 'Left hemisphere'],
+      ['h', 'Right hemisphere'],
+      ['h', 'Both hemispheres'],
+      ['c', 'Cortex hidden'],
+      ['c', 'Cortex shown'],
+      ['u', 'Internal anatomy hidden'],
+      ['u', 'Internal anatomy shown'],
+      ['e', 'Exploded view on'],
+      ['e', 'Exploded view off'],
+      ['n', 'Region names shown'],
+      ['n', 'Region names hidden'],
+      ['s', 'Spinal cord shown'],
+      ['s', 'Spinal cord hidden'],
+    ] as const) {
+      press(key);
+      await expect.poll(() => region.textContent, { message: key }).toBe(said);
+    }
+  });
+
+  test('the shortcut speaks in French and the same display change from a control stays quiet', async () => {
+    const { app } = await boot('#lang=fr');
+    press('h');
+    await expect.poll(() => region.textContent).toBe('Hémisphère gauche');
+    app.world!.anatomy.setHemisphere('both');
+    flushSync();
+    expect(region.textContent).toBe('Hémisphère gauche');
+    app.keyPreference.set(false);
+    press('n');
+    flushSync();
+    expect(region.textContent).toBe('Hémisphère gauche');
+  });
+
+  test('a focus or isolation key reports the new state and preserves a lost-selection notice', async () => {
+    const { app } = await boot('#lang=en');
+    app.world!.anatomy.selectRegion(PICKED);
+    flushSync();
+    for (const [key, said] of [
+      ['f', 'Region focused'],
+      ['f', 'Focus off'],
+      ['i', 'Region isolated'],
+      ['i', 'Isolation off'],
+    ] as const) {
+      press(key);
+      flushSync();
+      expect(region.textContent).toBe(said);
+    }
+    press('c');
+    await expect.poll(() => region.textContent).toMatch(/selection cleared/i);
+  });
+
   test('acts once the model has loaded: C hides the cortex, a view key frames its view', async () => {
     await boot();
     press('c');
