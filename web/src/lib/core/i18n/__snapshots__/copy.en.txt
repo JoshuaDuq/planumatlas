@@ -568,8 +568,8 @@
    "[\"\"] → \"No cortical region holds  of its ends.\""
   ],
   "endsNote": [
-   "[\"Alpha\",\"\"] → \"Share of its streamline ends within Alpha of each cortical region of this brain (Destrieux), regions under  left out; an end near two regions counts for both. A streamline count is this tracking run’s and does not measure connection strength.\"",
-   "[\"\",\"Alpha\"] → \"Share of its streamline ends within  of each cortical region of this brain (Destrieux), regions under Alpha left out; an end near two regions counts for both. A streamline count is this tracking run’s and does not measure connection strength.\""
+   "[\"Alpha\",\"\"] → \"Shares use all streamline ends in this run, regardless of the length filter. Each end is rounded to the nearest voxel centre and counts for every cortical region (Destrieux) with a voxel centre within Alpha of that point. Regions below  are omitted. A streamline count is this tracking run’s and does not measure connection strength.\"",
+   "[\"\",\"Alpha\"] → \"Shares use all streamline ends in this run, regardless of the length filter. Each end is rounded to the nearest voxel centre and counts for every cortical region (Destrieux) with a voxel centre within  of that point. Regions below Alpha are omitted. A streamline count is this tracking run’s and does not measure connection strength.\""
   ],
   "settings": "Tract display",
   "errors": {

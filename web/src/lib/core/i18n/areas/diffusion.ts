@@ -56,7 +56,7 @@ export const en = {
   endsHeading: 'Where its streamlines end',
   endsNone: (share: string) => `No cortical region holds ${share} of its ends.`,
   endsNote: (radius: string, share: string) =>
-    `Share of its streamline ends within ${radius} of each cortical region of this brain (Destrieux), regions under ${share} left out; an end near two regions counts for both. A streamline count is this tracking run’s and does not measure connection strength.`,
+    `Shares use all streamline ends in this run, regardless of the length filter. Each end is rounded to the nearest voxel centre and counts for every cortical region (Destrieux) with a voxel centre within ${radius} of that point. Regions below ${share} are omitted. A streamline count is this tracking run’s and does not measure connection strength.`,
   settings: 'Tract display',
   // Keyed by the code of a failure (diffusion/translations.js:56).
   errors: {
@@ -121,7 +121,7 @@ export const fr: typeof en = {
   endsHeading: 'Où se terminent ses trajectoires',
   endsNone: (share: string) => `Aucune région corticale ne reçoit ${share} de ses extrémités.`,
   endsNote: (radius: string, share: string) =>
-    `Part des extrémités de ses trajectoires à moins de ${radius} de chaque région corticale de ce cerveau (Destrieux), régions sous ${share} omises\u202f; une extrémité proche de deux régions compte pour les deux. Le nombre de trajectoires est celui de ce suivi et ne mesure pas la force d’une connexion.`,
+    `Les pourcentages portent sur toutes les extrémités de ce suivi, quel que soit le filtre de longueur. Chaque extrémité est ramenée au centre du voxel le plus proche. Elle compte pour chaque région corticale (Destrieux) ayant un centre de voxel à ${radius} ou moins de ce point. Les régions sous ${share} sont omises. Le nombre de trajectoires est celui de ce suivi et ne mesure pas la force d’une connexion.`,
   settings: 'Affichage des faisceaux',
   errors: {
     'asset-fetch':

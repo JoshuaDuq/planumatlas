@@ -568,8 +568,8 @@
    "[\"\"] → \"Aucune région corticale ne reçoit  de ses extrémités.\""
   ],
   "endsNote": [
-   "[\"Alpha\",\"\"] → \"Part des extrémités de ses trajectoires à moins de Alpha de chaque région corticale de ce cerveau (Destrieux), régions sous  omises<NNBSP>; une extrémité proche de deux régions compte pour les deux. Le nombre de trajectoires est celui de ce suivi et ne mesure pas la force d’une connexion.\"",
-   "[\"\",\"Alpha\"] → \"Part des extrémités de ses trajectoires à moins de  de chaque région corticale de ce cerveau (Destrieux), régions sous Alpha omises<NNBSP>; une extrémité proche de deux régions compte pour les deux. Le nombre de trajectoires est celui de ce suivi et ne mesure pas la force d’une connexion.\""
+   "[\"Alpha\",\"\"] → \"Les pourcentages portent sur toutes les extrémités de ce suivi, quel que soit le filtre de longueur. Chaque extrémité est ramenée au centre du voxel le plus proche. Elle compte pour chaque région corticale (Destrieux) ayant un centre de voxel à Alpha ou moins de ce point. Les régions sous  sont omises. Le nombre de trajectoires est celui de ce suivi et ne mesure pas la force d’une connexion.\"",
+   "[\"\",\"Alpha\"] → \"Les pourcentages portent sur toutes les extrémités de ce suivi, quel que soit le filtre de longueur. Chaque extrémité est ramenée au centre du voxel le plus proche. Elle compte pour chaque région corticale (Destrieux) ayant un centre de voxel à  ou moins de ce point. Les régions sous Alpha sont omises. Le nombre de trajectoires est celui de ce suivi et ne mesure pas la force d’une connexion.\""
   ],
   "settings": "Affichage des faisceaux",
   "errors": {
