@@ -8,7 +8,7 @@ import {
   publishedRecord,
   recordOf,
 } from '../../scripts/published-version.mjs';
-import type { PublishedRecord } from '../src/lib/core/assets/published-files.ts';
+import type { PublishedRecord, WorkerVersions } from '../src/lib/core/assets/published-files.ts';
 import { compressGlb, modelLayers } from './meshopt-glb.ts';
 import { ASSET_BASE } from './site.ts';
 
@@ -22,12 +22,7 @@ const prefetchSource = resolve(webRoot, 'src/boot/prefetch.js');
 /** The build's record: the app's, with the version the head script and the service worker are given. */
 type Published = Record<string, PublishedRecord & { version: string }>;
 
-export interface WorkerVersions {
-  base: string;
-  files: Record<string, string>;
-  gunzipped: Record<string, string>;
-  shell: string[];
-}
+export type { WorkerVersions };
 
 /**
  * The map the service worker is built with: every file's version, the contents' version of each

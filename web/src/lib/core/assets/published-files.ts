@@ -6,6 +6,14 @@ export interface PublishedRecord {
   gunzipped?: { sha256: string; size: number };
 }
 
+export interface WorkerVersions {
+  base: string;
+  files: Record<string, string>;
+  gunzipped: Record<string, string>;
+  /** Every file of this build under `assets/`, from the published root. */
+  shell: string[];
+}
+
 export interface PublishedFiles {
   base: string;
   files: Record<string, PublishedRecord> | null;
