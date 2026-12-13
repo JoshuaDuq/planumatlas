@@ -59,6 +59,9 @@
     return `${counts} · ${copy.ftractPeak(withUnit(decimal(entry.delay.peak, 0, lang), 'ms', lang))}`;
   };
 
+  // Keep F-TRACT's thousandths where a whole millisecond would imply zero spread.
+  const deviation = (ms: number) => decimal(ms, ms > 0 && ms < 0.5 ? 3 : 0, lang);
+
   // The rows with a peak delay, nearest first; one with no distance here ends the table.
   let tableOpen = $state(false);
   const COLUMNS = ['area', 'distance', 'peak', 'mad'] as const;
@@ -215,7 +218,7 @@
                   <th scope="row">{nameOf(entry)}</th>
                   <td>{decimal(entry.delay!.distance, 0, lang)}</td>
                   <td>{decimal(entry.delay!.peak, 0, lang)}</td>
-                  <td>{decimal(entry.delay!.mad, 0, lang)}</td>
+                  <td>{deviation(entry.delay!.mad)}</td>
                 </tr>
               {/each}
             </tbody>

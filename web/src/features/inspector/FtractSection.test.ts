@@ -10,7 +10,9 @@ const ftract = readRepoJson<StimulationFtract>('public/models/cdmd/stimulation-f
 function section(id: string, lang: Language) {
   return render(FtractSection, {
     props: { region: { id } as Region, lang, ftract },
-  }).body.replace(/<[^>]*>/g, '');
+  })
+    .body.replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ');
 }
 
 test('a side with tested pairs but no reportable rate is distinguished from an untested side', () => {
@@ -21,4 +23,12 @@ test('a side with tested pairs but no reportable rate is distinguished from an u
   expect(section('julich:left:78', 'fr')).not.toContain('Aucune paire testée de ce côté.');
   // Left 7M has no same-side stimulation pairs.
   expect(section('julich:left:59', 'en')).toContain('No pairs tested on this side.');
+});
+
+test('the delay table distinguishes a small positive MAD from a measured zero', () => {
+  // F-TRACT peak_delay__mad, left PFop to left Ig3 and Te 1.0 (row 74, columns 242 and 20).
+  const en = section('julich:left:37', 'en');
+  expect(en).toContain('Area Ig3 (Insula) 25 26 0.488');
+  expect(en).toContain('Area Te 1.0 (HESCHL) 23 24 0 ');
+  expect(section('julich:left:37', 'fr')).toContain('Aire Ig3 (Insula) 25 26 0,488');
 });
