@@ -82,10 +82,6 @@ def index_of_value(definition):
     return lookup
 
 
-def side_of_value(value):
-    return SIDES[(value + 1) % 2]
-
-
 def dice(a, b):
     return float(2 * np.sum(a & b) / (np.sum(a) + np.sum(b)))
 
