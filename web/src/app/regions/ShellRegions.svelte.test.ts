@@ -53,6 +53,27 @@ describe('the stage status', () => {
 });
 
 describe('the one tooltip', () => {
+  test('detail navigation puts keyboard hints above the bar, clear of the region title', async () => {
+    await shell.open();
+    shell.engine.emit('pick', { id: 'learning:left:hippocampus', point: null });
+    flushSync();
+    await userEvent.tab();
+    const bar = document.querySelector<HTMLElement>('.detail-location')!;
+    const triggers = [...bar.querySelectorAll<HTMLElement>('[data-tooltip]')];
+    expect(triggers.length).toBeGreaterThanOrEqual(3);
+    for (const trigger of triggers) {
+      trigger.focus();
+      const tip = page.getByRole('tooltip');
+      const key = trigger.getAttribute('aria-keyshortcuts') ?? '';
+      await expect.element(tip).toHaveTextContent(trigger.dataset.tooltip! + key);
+      await vi.waitFor(() => {
+        const box = tip.element().getBoundingClientRect();
+        expect(box.top).toBeGreaterThanOrEqual(0);
+        expect(box.bottom).toBeLessThanOrEqual(bar.getBoundingClientRect().top);
+      });
+    }
+  });
+
   test('serves the masthead by keyboard focus, and a control of the panels', async () => {
     await shell.open();
     await tabTo(page.getByRole('button', { name: 'More settings' }).element());

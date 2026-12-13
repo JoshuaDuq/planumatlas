@@ -49,7 +49,8 @@
   const group = $derived(crumbs[1]);
 </script>
 
-<div class="detail-location" class:named-back={backLabel && !group}>
+<!-- Keep hints above this row so keyboard focus on Back leaves the new title readable. -->
+<div class="detail-location" data-tooltip-side="top" class:named-back={backLabel && !group}>
   <nav class="detail-path" class:mode-back={group && !backLabel} aria-label={copy.path}>
     <ol>
       <li>

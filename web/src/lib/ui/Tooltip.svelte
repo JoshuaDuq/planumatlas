@@ -12,6 +12,8 @@
   const tipId = 'tooltip';
 
   let anchor = $state<HTMLElement | null>(null);
+  // A row can keep hints clear of the content below. Bits still flips at the viewport edge.
+  const side = $derived(anchor?.closest('[data-tooltip-side="top"]') ? 'top' : 'bottom');
   let text = $state('');
   let key = $state<string | null>(null);
   let instant = $state(false);
@@ -51,7 +53,7 @@
         role="tooltip"
         class="tooltip"
         customAnchor={anchor}
-        side="bottom"
+        {side}
         sideOffset={8}
         collisionPadding={8}
         data-instant={instant ? '' : undefined}
