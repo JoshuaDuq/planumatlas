@@ -221,10 +221,13 @@
           <h3 id="{uid}-group-{group.id}" class="group-heading">{group.name[lang]}</h3>
           <ul class="rows">
             {#each deficits as deficit (deficit.id)}
+              {@const match = query ? clinical.searchContext(deficit.id, query, lang) : null}
               <li data-deficit={deficit.id}>
                 <DrillRow
                   name={deficit.name[lang]}
-                  secondary={deficit.domain[lang]}
+                  secondary={match
+                    ? `${text.searchSource[match.source]} · ${match.text}`
+                    : deficit.domain[lang]}
                   current={view.selectedDeficit === deficit.id}
                   onclick={() => openResult(deficit.id)}
                 />

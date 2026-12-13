@@ -58,6 +58,31 @@ describe('the list', () => {
     await expect.element(page.getByRole('searchbox', { name: /search deficits/i })).toBeVisible();
   });
 
+  test('explains a hit in a keyword, finding or network, and restores the ordinary domain', async () => {
+    await mount();
+    const caption = () => row('amnesia').querySelector('.secondary')!.textContent;
+    for (const [query, expected] of [
+      ['hippocampus', 'Keyword · hippocampus'],
+      ['ca1', 'Finding · Anterograde amnesia after bilateral CA1 injury'],
+      ['memory pathway', 'Network · Hippocampal–diencephalic memory pathway'],
+      ['memory', 'Memory'],
+      ['', 'Memory'],
+    ] as const) {
+      await userEvent.fill(field(), query);
+      await expect.poll(caption).toBe(expected);
+    }
+  });
+
+  test('the source of a French match is visible and part of the button name', async () => {
+    await page.viewport(320, 568);
+    const { view } = await mount();
+    view.lang = 'fr';
+    await page.getByRole('searchbox', { name: /Rechercher un déficit/ }).fill('hippocampe');
+    const result = page.getByRole('button', { name: 'Amnésie Mot-clé · hippocampe' });
+    await expect.element(result).toBeVisible();
+    expect(result.element().scrollWidth).toBeLessThanOrEqual(result.element().clientWidth);
+  });
+
   test('typing filters the list, drops the scope note and says the count once typing pauses', async () => {
     await mount();
     await userEvent.fill(field(), 'dysphag');

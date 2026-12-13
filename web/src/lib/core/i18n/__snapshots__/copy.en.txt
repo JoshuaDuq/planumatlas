@@ -189,6 +189,11 @@
   "deficits": "Deficits",
   "search": "Search deficits",
   "searchLabel": "Search deficits or cognitive functions",
+  "searchSource": {
+   "keyword": "Keyword",
+   "finding": "Finding",
+   "network": "Network"
+  },
   "coverage": "{count} profiles of adult acquired deficits",
   "noResults": "Try another term or a cognitive function.",
   "evidenceKind": [
