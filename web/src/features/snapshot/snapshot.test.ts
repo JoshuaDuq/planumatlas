@@ -164,6 +164,18 @@ test('a Circuits map names the colours in place of the tissue beneath it', () =>
   }
 });
 
+test('a painted map replaces the hidden colour in the caption, retaining a visible MRI', () => {
+  const facts = { ...FACTS, surfaceColor: 'sulc', paintTitle: 'Language' } as const;
+  expect(words(snapshotCaption('en', facts))[1]).toBe('HCP-MMP · Language · Teaching set');
+  expect(
+    words(snapshotCaption('fr', { ...facts, surfaceColor: 'mri', paintTitle: 'Langage' }))[1],
+  ).toBe('HCP-MMP · IRM T1 · Langage · Ensemble pédagogique');
+  const highlights = { title: 'Your highlights', details: ['Cuneus, right'] };
+  expect(
+    words(snapshotCaption('en', { ...facts, paintTitle: highlights.title, highlights })),
+  ).toEqual(['CDMD sub_013', 'HCP-MMP · Teaching set', 'Your highlights · Cuneus, right']);
+});
+
 test('SNAP-05: every colouring has its words in English and French', () => {
   const table = {
     en: {

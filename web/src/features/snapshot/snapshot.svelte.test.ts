@@ -377,6 +377,16 @@ describe('the caption', () => {
   const lines = (plan: ReturnType<typeof snapshotPlan>['plan']) =>
     plan.caption.map((line) => line.map((runs) => runs.map((run) => run.text).join('')));
 
+  test('a paint key supplies the caption even when the key is folded', async () => {
+    await mount({ legend: DEFICIT });
+    await userEvent.click(plate('paint').querySelector('.stage-key-toggle')!);
+    expect(lines(snapshotPlan(scene(), subject()).plan)[1]).toEqual([
+      'HCP-MMP',
+      'Aphasia',
+      'Teaching set',
+    ]);
+  });
+
   test('the internal anatomy only where the masthead offers it, the view only while the camera holds it', async () => {
     await mount();
     expect(lines(snapshotPlan(scene(), subject()).plan)).toEqual([

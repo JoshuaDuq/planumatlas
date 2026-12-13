@@ -49,6 +49,8 @@ export interface CaptionFacts {
   subject?: string;
   atlas?: string | null;
   surfaceColor?: SurfaceColor;
+  /** A painted map takes its name from the visible key. */
+  paintTitle?: string;
   circuitMap?: CircuitMap;
   detail?: string | null;
   reference?: string | null;
@@ -73,6 +75,7 @@ export function snapshotCaption(
     subject,
     atlas,
     surfaceColor,
+    paintTitle,
     circuitMap,
     detail,
     reference,
@@ -86,6 +89,8 @@ export function snapshotCaption(
   const fact = (text: string | null | undefined, style: Omit<Run, 'text'> = {}) => [
     { text: text || '', ...style },
   ];
+  // A paint replaces the surface palette. The T1 scan remains visible beneath it.
+  const background = paintTitle && surfaceColor !== 'mri' ? undefined : surfaceColor;
   const lines: CaptionLine[] = reference
     ? [[fact(reference, { strong: true })]]
     : [
@@ -94,7 +99,8 @@ export function snapshotCaption(
           atlas && atlasSwitchLabel(atlas, lang),
           circuitMap
             ? circuitMapName(circuitMap, lang)
-            : surfaceColor && t(lang, 'display').surfaceColors[surfaceColor],
+            : background && t(lang, 'display').surfaceColors[background],
+          highlights ? null : paintTitle,
           detail && atlasSwitchLabel(detail, lang),
         ].map((text) => fact(text)),
       ];
@@ -625,10 +631,12 @@ export function snapshotPlan(
   const rect = stage.visibleRect;
   if (!rect) throw new Error('The stage has not been laid out yet.');
   const { lang, reference } = subject;
+  const plates = keys.model();
   const caption = snapshotCaption(lang, {
     subject: subjectName(subject.anatomy),
     atlas: subject.atlas,
     surfaceColor: subject.surfaceColor,
+    paintTitle: plates.find((plate) => plate.name === 'paint')?.title,
     circuitMap: subject.circuitMap,
     detail: subject.offersDetail ? subject.detail : null,
     reference,
@@ -637,7 +645,7 @@ export function snapshotPlan(
     selection: subject.selection,
     overlays: subject.overlays,
     // Read from the key the image draws, so the caption names the regions it does.
-    highlights: highlightCaption(keys.model(), lang),
+    highlights: highlightCaption(plates, lang),
   });
   const tokens = getComputedStyle(host);
   const token = (name: string) => tokens.getPropertyValue(name).trim();
