@@ -2521,6 +2521,7 @@
   }
  },
  "territories": {
+  "browser": "Find regions by territory",
   "heading": "Typical arterial supply",
   "basis": {
    "vertices": "Share of this region’s vertices in each territory, sampled halfway between the pial and white matter surfaces.",

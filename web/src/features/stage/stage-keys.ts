@@ -65,7 +65,7 @@ export interface KeyPlate {
   /** Each row is a toggle that shows that row alone. */
   pickable: boolean;
   /** A command under the rows. */
-  action?: { id: 'network-matrix' | 'remove-borders'; label: string };
+  action?: { id: 'network-matrix' | 'territory-browser' | 'remove-borders'; label: string };
   /** A deficit can return to its full paint while showing one finding. */
   clearPick?: string;
 }
@@ -274,6 +274,7 @@ export function keyPlates(sources: KeySources): KeyPlate[] {
       name: 'network',
       map: surfaceColor,
       title: maps[surfaceColor]!,
+      action: { id: 'territory-browser', label: t(lang, 'territories').browser },
       rows: sources.territories.map((territory) =>
         row(territory.id, territory.color, lang === 'fr' ? territory.name_fr : territory.name),
       ),

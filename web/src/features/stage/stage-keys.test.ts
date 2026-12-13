@@ -121,6 +121,7 @@ describe('keyPlates', () => {
       name: 'network',
       map: 'territory',
       title: 'Territoires artériels',
+      action: { id: 'territory-browser', label: 'Régions par territoire' },
     });
     expect(plate!.rows.map((row) => [row.id, row.label, row.color])).toEqual([
       ['aca', 'Artère cérébrale antérieure', [59, 111, 182]],

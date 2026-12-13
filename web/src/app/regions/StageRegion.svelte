@@ -88,7 +88,10 @@
   let NetworkMatrix =
     $state<typeof import('../../features/connectivity/NetworkMatrixDialog.svelte').default>();
   let matrixOpen = $state(false);
-  let matrixInstant = $state(false);
+  let TerritoryBrowser =
+    $state<typeof import('../../features/stage/TerritoryBrowser.svelte').default>();
+  let territoriesOpen = $state(false);
+  let territoriesInstant = $state(false);
   let PeakTable = $state<typeof import('../../features/lesion/PeakTable.svelte').default>();
   let peaksOpen = $state(false);
   let peaksInstant = $state(false);
@@ -103,6 +106,13 @@
     PeakTable ??= (await import('../../features/lesion/PeakTable.svelte')).default;
     peaksOpen = true;
   }
+
+  async function openTerritories(event: MouseEvent) {
+    territoriesInstant = isKeyboardActivation(event);
+    TerritoryBrowser ??= (await import('../../features/stage/TerritoryBrowser.svelte')).default;
+    territoriesOpen = true;
+  }
+  let matrixInstant = $state(false);
 
   /** What the stage's controls reach, built once for the world they run in. */
   function controllers({ engine, engineState, session, commands, anatomy, excursions }: World) {
@@ -734,6 +744,7 @@
       networkMatrix={Boolean(model.manifest.network_matrix)}
       onPlateAction={(action, event) => {
         if (action === 'remove-borders') void world.commands.chooseAtlasBorders(null);
+        else if (action === 'territory-browser') void openTerritories(event);
         else openNetworkMatrix(event);
       }}
     />
@@ -782,6 +793,24 @@
     />
   {/if}
   {@const manifest = world.engine.model.manifest}
+  {#if TerritoryBrowser && manifest.arterial_territories}
+    {#key manifest.anatomy.id}
+      <TerritoryBrowser
+        bind:open={territoriesOpen}
+        bind:instant={territoriesInstant}
+        lang={current.lang}
+        {manifest}
+        atlas={current.atlas}
+        detail={current.detail}
+        inspect={(region) => {
+          world.excursions.chooseExplorer('anatomy');
+          const reason = visibilityOf(region, world.view.current).reason;
+          if (reason) void world.anatomy.revealRegion(reason, region.id);
+          else world.anatomy.selectRegion(region.id, { frame: true });
+        }}
+      />
+    {/key}
+  {/if}
   {#if PeakTable && manifest.julich_probabilities && world.coordinates}
     <PeakTable
       bind:open={peaksOpen}

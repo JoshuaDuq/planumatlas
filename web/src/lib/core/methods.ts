@@ -5,6 +5,7 @@ export const METHODS_PAGES = {
   section: 'sections-and-cuts',
   lesion: 'lesion-report',
   coordinate: 'published-coordinates',
+  territory: 'arterial-territories',
   overlay: 'overlays',
   functions: 'functions',
   deficits: 'deficits',

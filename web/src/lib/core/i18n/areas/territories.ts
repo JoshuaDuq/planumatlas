@@ -1,4 +1,5 @@
 export const en = {
+  browser: 'Find regions by territory',
   heading: 'Typical arterial supply',
   basis: {
     vertices:
@@ -18,6 +19,7 @@ export const en = {
 };
 
 export const fr: typeof en = {
+  browser: 'Régions par territoire',
   heading: 'Vascularisation artérielle typique',
   basis: {
     vertices:

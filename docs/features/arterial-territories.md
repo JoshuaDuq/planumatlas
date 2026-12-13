@@ -86,6 +86,16 @@ A cut under this colour samples `tissues-arterial.volume` ([which labels a cut s
 
 `SupplySection.svelte` (**Typical arterial supply**) lists a region's shares, of vertices for cortex and of voxels otherwise, and the unassigned share when it is ≥ 0.5%. For a structure under 100 mm³ it lists the names in `territories_near` without bars or percentages and says whether a border passes within 3 mm. In the lesion report, `territoryRows` (`web/src/lib/core/lesion/report.ts`) gives each territory's share of the lesion volume that lies in any territory. Rows under 1% fold away.
 
+### Find regions by territory
+
+Set **Colour** to **Arterial territories**, unfold the key and choose **Find regions by territory**. Choose a single branch or all branches of a major group. Choose a second, disjoint set to require both in the same region. For example, choose MCA and PCA, open **Structures** on the CDMD teaching set and search for the left caudate. Expand the row to see the contributions of each branch. **Show on brain** selects that region and reveals it if hidden.
+
+The lookup reads the region records in the current brain's `manifest.json`. It covers the chosen surface atlas and internal anatomy level, including regions hidden on the stage. Side refers to the **region**. Cut-only labels and unlabelled surfaces are outside the search. Cortical rows count vertices and structure rows count voxels. Each denominator is the entire region. The branch colours match the key, hatching denotes omitted shares and grey denotes samples without a territory label. Each group sums the listed branches only. An absent branch can be below the reporting threshold. For a pair the order is descending by the smaller of the two shares. Two labels in the same region do not establish adjacency, a watershed zone or dual blood supply.
+
+On CDMD, **Nearby** searches the stored neighbourhood labels for small structures separately, with the same requirement that both choices occur for a pair. This list has no numerical shares. The MNI template has no such neighbourhoods. See [Volumetric shares](#volumetric-shares) and [Limitations](#limitations).
+
+**Download matches (CSV)** includes every result for the selected list, name and side, including results beyond the first page. Each row represents one reported branch, including branches outside the query. Fractions are unrounded on a 0–1 scale. The group totals (`fraction_a` and `fraction_b`), unassigned and omitted fractions repeat for each branch of a region. Read these fields once per `region_id`. Nearby rows give the radius and leave all fractions blank. The file records the anatomy, annotation sources, registered atlas source and licence. The filters are local to the browser and do not change the shared view link.
+
 ## Validation
 
 | Test | Criterion | Result |

@@ -333,6 +333,20 @@
   {#if row.absent}<span class="visually-hidden">. {t(lang, 'viewport').keyAbsent}</span>{/if}
 {/snippet}
 
+{#snippet command(plate: KeyPlate)}
+  {#if plate.action && onPlateAction}
+    {@const action = plate.action}
+    <button
+      type="button"
+      class="stage-key-action"
+      aria-haspopup={action.id === 'remove-borders' ? undefined : 'dialog'}
+      onclick={(event) => onPlateAction(action.id, event)}
+    >
+      {action.label}
+    </button>
+  {/if}
+{/snippet}
+
 {#snippet rows(plate: KeyPlate)}
   <!-- svelte-ignore a11y_no_redundant_roles: list-style: none drops the list in Safari and VoiceOver. -->
   <ul
@@ -396,6 +410,8 @@
         </button>
       </div>
       <div class="stage-key-body" id="{plate.name}-key-body" hidden={!open}>
+        <!-- The phone's region sheet can cover the foot of this long key. -->
+        {#if plate.action?.id === 'territory-browser'}{@render command(plate)}{/if}
         {#if plate.pickable}
           <div
             class="stage-key-rows"
@@ -419,17 +435,7 @@
         {:else if plate.note}
           <p class="stage-key-note">{plate.note}</p>
         {/if}
-        {#if plate.action && onPlateAction}
-          {@const action = plate.action}
-          <button
-            type="button"
-            class="stage-key-action"
-            aria-haspopup={action.id === 'network-matrix' ? 'dialog' : undefined}
-            onclick={(event) => onPlateAction(action.id, event)}
-          >
-            {action.label}
-          </button>
-        {/if}
+        {#if plate.action?.id !== 'territory-browser'}{@render command(plate)}{/if}
       </div>
     </div>
   {/each}
@@ -713,7 +719,16 @@
         min-width: min(100%, 6em);
       }
       /* A finding is a sentence, not a name, and a highlighted region a name with its side: one per line, or every one wraps. */
-      .stage-key:is([data-map='deficit'], [data-map='lesion'], [data-map='highlight'])
+      .stage-key[data-map='territory'] .stage-key-action {
+        min-height: 44px;
+        text-align: start;
+      }
+      .stage-key:is(
+          [data-map='deficit'],
+          [data-map='lesion'],
+          [data-map='highlight'],
+          [data-map='territory']
+        )
         .stage-key-list {
         grid-template-columns: minmax(0, 1fr);
       }
