@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { regionTableCsv, regionTableFilename, type RegionTableScope } from './region-table.ts';
-import { asRegion } from './test-support.ts';
+import type { Manifest } from '../../types/index.ts';
+import { asRegion, readModel } from './test-support.ts';
 
 const area = asRegion({
   id: 'destrieux:left:1',
@@ -136,6 +137,15 @@ test('a structure gives its volume, not its mesh area, and leaves unmeasured sha
   assert.equal(named['surface_area_mm2'], '');
   assert.equal(named['largest_network'], '');
   assert.equal(named['largest_territory_share'], '');
+});
+
+test('the CSV includes a measured striatal network and its full-precision share', () => {
+  // CDMD aseg label 11 contains 1,559 voxels of Choi network 6 out of 3,185.
+  const { regions } = readModel<Manifest>('cdmd/manifest.json');
+  const caudate = regions.find((region) => region.id === 'aseg:left:11')!;
+  const [header, row] = records(regionTableCsv({ ...scope, detail: 'aseg', regions: [caudate] }));
+  assert.equal(row[header.indexOf('largest_network')], 'Cont');
+  assert.equal(row[header.indexOf('largest_network_share')], String(1559 / 3185));
 });
 
 test('a cell holding a comma or a quote is quoted, its quotes doubled', () => {

@@ -30,8 +30,8 @@ function row(region: Region) {
   const cortex = region.kind === 'cortex';
   const [cx, cy, cz] = required(region.centroid_ras_mm, 'centroid', region);
   const [ax, ay, az] = required(region.anchor_ras_mm, 'anchor', region);
-  // Both lists are published largest first.
-  const network = region.networks?.[0];
+  // Cortical and striatal network shares are published separately, each largest first.
+  const network = region.networks?.[0] ?? region.striatal_networks?.[0];
   const territory = region.territories?.[0];
   return {
     id: region.id,
