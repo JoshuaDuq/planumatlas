@@ -102,13 +102,20 @@ def points_in(line, inside, affine):
     return kept
 
 
+def trim_if_inside(line, inside, affine):
+    """Keep the span between the first and last points inside, or None for fewer than two."""
+    indices = np.flatnonzero(points_in(line, inside, affine))
+    if len(indices) < 2:
+        return None
+    return line[indices[0]:indices[-1] + 1]
+
+
 def trim(line, inside, affine):
-    """`line` without the runs of points outside `inside` at either end."""
-    kept = points_in(line, inside, affine)
-    if kept.sum() < 2:
+    """A subject's own tracking must leave at least two points inside the brain."""
+    part = trim_if_inside(line, inside, affine)
+    if part is None:
         raise ValueError("A streamline lies outside the brain")
-    first, last = np.flatnonzero(kept)[[0, -1]]
-    return line[first:last + 1]
+    return part
 
 
 def resample(line, step):
