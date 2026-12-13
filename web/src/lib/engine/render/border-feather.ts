@@ -1,12 +1,6 @@
 import { BufferAttribute, DataTexture, FloatType, RGBAFormat } from 'three';
-import type {
-  BufferGeometry,
-  Material,
-  Mesh,
-  MeshStandardMaterial,
-  WebGLProgramParametersWithUniforms,
-  WebGLRenderer,
-} from 'three';
+import type { BufferGeometry, Material, Mesh, MeshStandardMaterial } from 'three';
+import { patchShader } from './shader-patch.ts';
 
 /**
  * How far along the surface a parcel's colour fades into its neighbour's, in metres.
@@ -244,14 +238,8 @@ export function writeFeatherPalette(
  * They are read at the centroid, as the network colours are (materials.ts).
  */
 export function addBorderFeather(material: Material, palette: DataTexture): void {
-  const compile = material.onBeforeCompile;
-  const key = material.customProgramCacheKey();
   const uniform = { value: palette };
-  material.onBeforeCompile = (
-    shader: WebGLProgramParametersWithUniforms,
-    renderer: WebGLRenderer,
-  ) => {
-    compile.call(material, shader, renderer);
+  patchShader(material, 'feather', (shader) => {
     shader.uniforms.featherPalette = uniform;
     shader.vertexShader = `attribute vec4 _feather;
 uniform highp sampler2D featherPalette;
@@ -271,7 +259,6 @@ ${shader.fragmentShader}`.replace(
       `#include <color_fragment>
       diffuseColor.rgb = diffuseColor.rgb * (1.0 - vFeather.a) + vFeather.rgb;`,
     );
-  };
-  material.customProgramCacheKey = () => `${key}-feather`;
+  });
   material.needsUpdate = true;
 }

@@ -1,12 +1,6 @@
 import { Matrix4, Vector3 } from 'three';
-import type {
-  Data3DTexture,
-  DataTexture,
-  IUniform,
-  Material,
-  WebGLProgramParametersWithUniforms,
-  WebGLRenderer,
-} from 'three';
+import type { Data3DTexture, DataTexture, IUniform, Material } from 'three';
+import { patchShader } from '../render/shader-patch.ts';
 import { LABEL_AT } from './label-sampling.ts';
 
 /** The cut atlas whose voxels give the striatum its network colours. */
@@ -78,13 +72,7 @@ vec3 striatalColour(vec3 rgb, vec3 world) {
 /** Let a cap take the striatal network colour where its solid is a striatal structure. */
 export function addStriatalOverlay(material: Material, uniforms: StriatalUniforms): void {
   material.userData.striatalHere = { value: false };
-  const compile = material.onBeforeCompile;
-  const key = material.customProgramCacheKey();
-  material.onBeforeCompile = (
-    shader: WebGLProgramParametersWithUniforms,
-    renderer: WebGLRenderer,
-  ) => {
-    compile.call(material, shader, renderer);
+  patchShader(material, 'striatal-v1', (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.uniforms.striatalHere = material.userData.striatalHere;
     shader.fragmentShader = `
@@ -95,6 +83,5 @@ export function addStriatalOverlay(material: Material, uniforms: StriatalUniform
       `#include <color_fragment>
         if (striatalHere) diffuseColor.rgb = striatalColour(diffuseColor.rgb, sourceWorld);`,
     );
-  };
-  material.customProgramCacheKey = () => `${key}-striatal-v1`;
+  });
 }

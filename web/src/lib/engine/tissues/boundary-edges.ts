@@ -1,7 +1,8 @@
 import { DataTexture, NearestFilter, RedFormat, UnsignedByteType } from 'three';
-import type { IUniform, Material, WebGLProgramParametersWithUniforms, WebGLRenderer } from 'three';
+import type { IUniform, Material } from 'three';
 import { SOFT_SHARE } from '../../core/catalog/boundary-certainty.ts';
 import type { BoundaryCertainty } from '../../core/catalog/boundary-certainty.ts';
+import { patchShader } from '../render/shader-patch.ts';
 import { LABEL_AT } from './label-sampling.ts';
 
 /**
@@ -65,13 +66,7 @@ export function addBoundaryEdges(
   uniforms: EdgeUniforms,
   source: EdgeSource,
 ): void {
-  const compile = material.onBeforeCompile;
-  const key = material.customProgramCacheKey();
-  material.onBeforeCompile = (
-    shader: WebGLProgramParametersWithUniforms,
-    renderer: WebGLRenderer,
-  ) => {
-    compile.call(material, shader, renderer);
+  patchShader(material, 'boundary-edges', (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.fragmentShader = `
       uniform bool edgeEnabled;
@@ -131,7 +126,6 @@ export function addBoundaryEdges(
         #include <opaque_fragment>
       `,
       );
-  };
-  material.customProgramCacheKey = () => `${key}-boundary-edges`;
+  });
   material.needsUpdate = true;
 }

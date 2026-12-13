@@ -1,13 +1,8 @@
 // Imported when borders are first drawn: none of it, the cortex's patch included, is needed before (BUILD-15).
-import type {
-  DataTexture,
-  IUniform,
-  Material,
-  WebGLProgramParametersWithUniforms,
-  WebGLRenderer,
-} from 'three';
+import type { DataTexture, IUniform, Material } from 'three';
 import type { Region } from '../../types/index.ts';
 import type { SurfaceHit } from '../render/picking.ts';
+import { patchShader } from '../render/shader-patch.ts';
 import type { AtlasMesh, Layer } from './layers.ts';
 import { attachVertexCodes } from './vertex-codes.ts';
 import { cornerWeights } from './visual-field.ts';
@@ -100,13 +95,7 @@ export function addAtlasBorders(material: Material): void {
     bordersReady: { value: false },
   };
   material.userData['borders'] = uniforms;
-  const compile = material.onBeforeCompile;
-  const key = material.customProgramCacheKey();
-  material.onBeforeCompile = (
-    shader: WebGLProgramParametersWithUniforms,
-    renderer: WebGLRenderer,
-  ) => {
-    compile.call(material, shader, renderer);
+  patchShader(material, 'borders', (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = `${VERTEX_DECLARATIONS}\n${shader.vertexShader}`.replace(
       '#include <begin_vertex>',
@@ -117,8 +106,7 @@ export function addAtlasBorders(material: Material): void {
         '#include <tonemapping_fragment>',
         `${FRAGMENT}\n#include <tonemapping_fragment>`,
       );
-  };
-  material.customProgramCacheKey = () => `${key}-borders`;
+  });
   material.needsUpdate = true;
 }
 

@@ -9,8 +9,6 @@ import type {
   Matrix4,
   Mesh,
   Vector2,
-  WebGLProgramParametersWithUniforms,
-  WebGLRenderer,
 } from 'three';
 import {
   ANATOMICAL_WORLD,
@@ -18,6 +16,7 @@ import {
   anatomicalPoint,
   explodeShift,
 } from '../model/explode.ts';
+import { patchShader } from '../render/shader-patch.ts';
 import { rasToWorld, worldToRas } from '../slices/coordinates.ts';
 import type { Volume } from '../slices/volume.ts';
 import { HIGHLIGHT_CHUNK } from './highlight.ts';
@@ -89,14 +88,8 @@ export function showSurfaceMapRegions(map: SurfaceMap, shown: (regionId: string)
 export function addSurfaceMap(material: Material, uniforms: SurfaceMapUniforms): void {
   const here: IUniform<boolean> = { value: false };
   material.userData['surfaceMapHere'] = here;
-  const compile = material.onBeforeCompile;
-  const key = material.customProgramCacheKey();
   const depth = rasToWorld([MAP_DEPTH_MM, 0, 0]).length();
-  material.onBeforeCompile = (
-    shader: WebGLProgramParametersWithUniforms,
-    renderer: WebGLRenderer,
-  ) => {
-    compile.call(material, shader, renderer);
+  patchShader(material, 'surface-map-v1', (shader) => {
     Object.assign(shader.uniforms, uniforms, {
       surfaceMapHere: here,
       explodeShift: explodeShift(material),
@@ -132,8 +125,7 @@ ${shader.fragmentShader}`.replace(
         }
       }`,
     );
-  };
-  material.customProgramCacheKey = () => `${key}-surface-map-v1`;
+  });
   material.needsUpdate = true;
 }
 
