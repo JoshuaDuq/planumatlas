@@ -2300,11 +2300,11 @@
    "[\"\",\"Alpha\"] → \"<NBSP>≤<NBSP>r<NBSP><<NBSP>Alpha\""
   ],
   "keyNote": [
-   "[\"Alpha\",\"scan\"] → \"Une teinte plus foncée indique une corrélation moyenne de groupe plus forte avec l’aire nommée dans le titre. Les aires où l’examen apparaît sont sous r Alpha, comme la moitié de toutes les paires.\"",
-   "[\"\",\"grey\"] → \"Une teinte plus foncée indique une corrélation moyenne de groupe plus forte avec l’aire nommée dans le titre. Les aires grises sont sous r , comme la moitié de toutes les paires.\"",
-   "[\"Alpha\",\"tissue\"] → \"Une teinte plus foncée indique une corrélation moyenne de groupe plus forte avec l’aire nommée dans le titre. Les aires couleur de tissu sont sous r Alpha, comme la moitié de toutes les paires.\"",
-   "[\"\",\"scan\"] → \"Une teinte plus foncée indique une corrélation moyenne de groupe plus forte avec l’aire nommée dans le titre. Les aires où l’examen apparaît sont sous r , comme la moitié de toutes les paires.\"",
-   "[\"Alpha\",\"grey\"] → \"Une teinte plus foncée indique une corrélation moyenne de groupe plus forte avec l’aire nommée dans le titre. Les aires grises sont sous r Alpha, comme la moitié de toutes les paires.\""
+   "[\"Alpha\",\"scan\"] → \"Une teinte plus foncée indique une corrélation moyenne de groupe plus forte avec l’aire nommée dans le titre. Les aires où l’examen apparaît n’ont pas de valeur pour la paire ou ont un r arrondi inférieur à Alpha. Environ la moitié des paires sont sous ce seuil.\"",
+   "[\"\",\"grey\"] → \"Une teinte plus foncée indique une corrélation moyenne de groupe plus forte avec l’aire nommée dans le titre. Les aires grises n’ont pas de valeur pour la paire ou ont un r arrondi inférieur à . Environ la moitié des paires sont sous ce seuil.\"",
+   "[\"Alpha\",\"tissue\"] → \"Une teinte plus foncée indique une corrélation moyenne de groupe plus forte avec l’aire nommée dans le titre. Les aires couleur de tissu n’ont pas de valeur pour la paire ou ont un r arrondi inférieur à Alpha. Environ la moitié des paires sont sous ce seuil.\"",
+   "[\"\",\"scan\"] → \"Une teinte plus foncée indique une corrélation moyenne de groupe plus forte avec l’aire nommée dans le titre. Les aires où l’examen apparaît n’ont pas de valeur pour la paire ou ont un r arrondi inférieur à . Environ la moitié des paires sont sous ce seuil.\"",
+   "[\"Alpha\",\"grey\"] → \"Une teinte plus foncée indique une corrélation moyenne de groupe plus forte avec l’aire nommée dans le titre. Les aires grises n’ont pas de valeur pour la paire ou ont un r arrondi inférieur à Alpha. Environ la moitié des paires sont sous ce seuil.\""
   ]
  },
  "disorders": {

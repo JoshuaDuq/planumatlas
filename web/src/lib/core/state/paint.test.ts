@@ -320,7 +320,8 @@ test('STAGE-63 · the connectivity key names the seed and lists the r steps stro
       ['0.15\u00a0≤\u00a0r\u00a0<\u00a00.30', false],
     ],
   );
-  assert.match(legend.note, /below r 0\.15, as half of all pairs do/);
+  assert.match(legend.note, /no pair value or a rounded r below 0\.15/);
+  assert.match(legend.note, /About half of all pairs/);
 });
 
 const measure = { pmid: 1, patients: 10, controls: 12, tested: 2 };
