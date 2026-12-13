@@ -1,6 +1,7 @@
 import type { Language, Region } from '../../types/index.ts';
 import { labelOf } from '../catalog/labels.ts';
 import { encodeCsv } from '../csv.ts';
+import { DICE_SOURCE, measureMatch } from './match.ts';
 
 const ATLASES = ['destrieux', 'hcp-mmp', 'julich', 'schaefer'] as const;
 
@@ -342,7 +343,7 @@ export function createComparisonCatalog(data: ComparisonData, manifest: Comparis
       };
     },
 
-    exportCsv(regionId: string, lang: Language = 'en') {
+    exportCsv(regionId: string, lang: Language = 'en', selected?: readonly string[]) {
       const region = regionOf(regionId);
       if (!['en', 'fr'].includes(lang)) {
         throw new Error(`Unknown comparison export language: ${lang}`);
@@ -351,6 +352,7 @@ export function createComparisonCatalog(data: ComparisonData, manifest: Comparis
         throw new Error(`Cannot export a cortical comparison for region: ${regionId}`);
       }
       const total = totals.get(regionId)!;
+      const match = selected && measureMatch(this.comparisonFor(regionId)!, data.pairs, selected);
       const source = {
         ...provenance,
         source_atlas: region.atlas,
@@ -372,6 +374,20 @@ export function createComparisonCatalog(data: ComparisonData, manifest: Comparis
             area_mm2: row.areaMm2,
             fraction: row.areaMm2 / total,
             mesh_id: row.meshId,
+            ...(match && {
+              anatomy_source: manifest.anatomy.source_url ?? '',
+              selected: selected!.includes(row.regionId),
+              target_area_mm2: totals.get(row.regionId)!,
+              fraction_of_target: row.areaMm2 / totals.get(row.regionId)!,
+              set_area_mm2: match.targetMm2,
+              shared_mm2: match.parts.shared.areaMm2,
+              missed_mm2: match.parts.missed.areaMm2,
+              extra_mm2: match.parts.extra.areaMm2,
+              source_covered: match.coverage,
+              set_inside_source: match.inside ?? '',
+              dice: match.dice,
+              dice_source: DICE_SOURCE,
+            }),
           };
         }),
       );

@@ -5,6 +5,7 @@ import { labelOf } from '../catalog/labels.ts';
 import { readModel } from '../catalog/test-support.ts';
 import { createComparisonCatalog } from './catalog.ts';
 import type { ComparisonData } from './catalog.ts';
+import { bestParcels, measureMatch, parcelChoices } from './match.ts';
 
 const hash = (character: string) => character.repeat(64);
 const ids = {
@@ -159,6 +160,83 @@ test('comparison fractions use their directional whole-region denominator', () =
   assert.equal(reverse.rows[0].fraction, 6 / 9);
   assert.equal(reverse.unassignedFraction, 1 / 9);
   assert.notEqual(reverse.rows[0].fraction, 0.6);
+});
+
+test('whole parcels include unassigned surface in both directions, once per cell', () => {
+  const input = fixture();
+  const catalog = create(input);
+  const data = input.data as ComparisonData;
+  const source = catalog.comparisonFor(ids.d1)!;
+  const choices = parcelChoices(source, data.totals);
+  assert.deepEqual(
+    choices.map((p) => [p.wholeMm2, p.inside]),
+    [
+      [9, 6 / 9],
+      [4, 3 / 4],
+    ],
+  );
+  assert.deepEqual(bestParcels(10, choices), { set: [ids.h2, ids.h1], single: [ids.h1] });
+  const match = measureMatch(source, data.pairs, [ids.h2, ids.h1, ids.h2]);
+  assert.deepEqual(match, {
+    parts: {
+      shared: { areaMm2: 9, meshes: ['overlap-0', 'overlap-1'] },
+      missed: { areaMm2: 1, meshes: ['overlap-2'] },
+      extra: { areaMm2: 4, meshes: ['overlap-3', 'overlap-5', 'overlap-6'] },
+    },
+    targetMm2: 13,
+    coverage: 0.9,
+    inside: 9 / 13,
+    dice: 18 / 23,
+  });
+  const reversed = measureMatch(catalog.comparisonFor(ids.h1)!, data.pairs, [ids.d1]);
+  assert.equal(reversed.coverage, 6 / 9);
+  assert.equal(reversed.inside, 6 / 10);
+  assert.equal(reversed.dice, 12 / 19);
+  assert.deepEqual(reversed.parts.missed.meshes, ['overlap-3', 'overlap-5']);
+  assert.deepEqual(reversed.parts.extra.meshes, ['overlap-1', 'overlap-2']);
+});
+
+test('an empty set has no inside share, and unassigned or unrelated labels cannot join', () => {
+  const input = fixture();
+  const source = create(input).comparisonFor(ids.d1)!;
+  const pairs = (input.data as ComparisonData).pairs;
+  const empty = measureMatch(source, pairs, []);
+  assert.equal(empty.inside, null);
+  assert.equal(empty.coverage, 0);
+  assert.equal(empty.dice, 0);
+  assert.equal(empty.parts.missed.areaMm2, 10);
+  for (const id of [ids.hu, ids.hr, ids.d1]) {
+    assert.throws(() => measureMatch(source, pairs, [id]), /overlapping cortical/);
+  }
+});
+
+test('a match CSV retains provenance and unassigned cells with the chosen set and both margins', () => {
+  const catalog = create(fixture());
+  const records = csvRecords(catalog.exportCsv(ids.d1, 'fr', [ids.h2]));
+  assert.deepEqual(
+    records.map((r) => [r.target_region_id, r.selected, r.target_area_mm2, r.fraction_of_target]),
+    [
+      [ids.h1, 'false', '9', String(6 / 9)],
+      [ids.h2, 'true', '4', '0.75'],
+      [ids.hu, 'false', '6', String(1 / 6)],
+    ],
+  );
+  for (const row of records) {
+    assert.equal(row.comparison_sha256, hash('f'));
+    assert.equal(row.dice_source, 'https://doi.org/10.2307/1932409');
+    assert.deepEqual(
+      [
+        row.set_area_mm2,
+        row.shared_mm2,
+        row.missed_mm2,
+        row.extra_mm2,
+        row.source_covered,
+        row.set_inside_source,
+        row.dice,
+      ],
+      ['4', '3', '7', '1', '0.3', '0.75', String(6 / 14)],
+    );
+  }
 });
 
 test('all positive overlaps survive even far below display precision', () => {
@@ -960,6 +1038,14 @@ describe('CAT-60 · the published comparison', () => {
       (r) => r.kind === 'cortex' && data.atlases.includes(r.atlas!),
     );
     assert.equal(cortical.length, 508);
+  });
+
+  test('the precentral gyrus and area 4 reproduce the two shares in Fig. 1', () => {
+    const region = catalog.comparisonFor('destrieux:left:29')!;
+    const result = measureMatch(region, data.pairs, ['hcp-mmp:left:8']);
+    assert.equal(result.parts.shared.areaMm2.toFixed(1), '447.8');
+    assert.equal((100 * result.coverage).toFixed(1), '20.6');
+    assert.equal((100 * result.inside!).toFixed(1), '31.6');
   });
 
   test('CAT-60 · destrieux:left:38 overlaps 10 HCP-MMP areas of 2157.579 mm², the largest hcp-mmp:left:132', () => {

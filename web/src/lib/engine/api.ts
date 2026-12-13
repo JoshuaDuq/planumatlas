@@ -516,10 +516,13 @@ export interface EngineCamera {
 
 export interface EngineComparison {
   /**
-   * Outline an atlas-pair overlap. The geometry file is verified against its hash on first use.
+   * Outline one atlas-pair cell or a union of cells. Geometry is verified on first use.
    * Resolves false when a later call or `clear` overtook it (overlay.js:78, app.js:741).
    */
-  highlight(id: string, geometry: { file: string; sha256: string }): Promise<boolean>;
+  highlight(
+    id: string | readonly string[],
+    geometry: { file: string; sha256: string },
+  ): Promise<boolean>;
   clear(): void;
   /** Hidden while a cut or the tract reference is shown (app.js:1639). */
   setVisible(visible: boolean): void;
