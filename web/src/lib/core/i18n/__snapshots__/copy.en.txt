@@ -529,6 +529,7 @@
   "metricsScope": "Counts and lengths use complete source streamlines after the length filter. Section cuts affect the view only.",
   "outlineProvenance": "Brain outline method and provenance",
   "search": "Search tracts",
+  "findByRegion": "Find tracts by cortical region",
   "noMatchHint": [
    "[\"Alpha\",\"\"] → \"Only the Alpha tract bundles reconstructed in  are listed, and none matches this name.\"",
    "[\"\",\"Alpha\"] → \"Only the  tract bundles reconstructed in Alpha are listed, and none matches this name.\""

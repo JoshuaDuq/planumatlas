@@ -551,6 +551,7 @@
   "ready": "Données de référence prêtes.",
   "loading": "Chargement des données de référence…",
   "restore": "Rétablir les faisceaux initiaux",
+  "findByRegion": "Trouver des faisceaux par région corticale",
   "exportMetrics": "Exporter les longueurs CSV",
   "streamlines": [
    "[0,1] → \"0 sur 1 trajectoires\"",

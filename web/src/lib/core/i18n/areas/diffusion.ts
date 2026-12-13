@@ -27,6 +27,7 @@ export const en = {
     'Counts and lengths use complete source streamlines after the length filter. Section cuts affect the view only.',
   outlineProvenance: 'Brain outline method and provenance',
   search: 'Search tracts',
+  findByRegion: 'Find tracts by cortical region',
   // Only the dataset's own bundles are listed: a tract it does not reconstruct is not a misspelling.
   noMatchHint: (count: number, dataset: string) =>
     `Only the ${count} tract bundles reconstructed in ${dataset} are listed, and none matches this name.`,
@@ -109,6 +110,7 @@ export const fr: typeof en = {
   ready: 'Données de référence prêtes.',
   loading: 'Chargement des données de référence…',
   restore: 'Rétablir les faisceaux initiaux',
+  findByRegion: 'Trouver des faisceaux par région corticale',
   exportMetrics: 'Exporter les longueurs CSV',
   streamlines: (shown: number, total: number) =>
     shown === total

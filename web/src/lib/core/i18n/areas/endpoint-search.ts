@@ -1,0 +1,86 @@
+export const en = {
+  unavailable: 'The endpoint table could not be matched to this anatomy and tracking run.',
+  intro: (radius: string, floor: string) =>
+    `Find bundles with at least ${floor} of their streamline endpoints near a Destrieux region. Distances are measured on the voxel grid, within ${radius} of each rounded endpoint.`,
+  warning:
+    'An endpoint can count for several regions. A match in two columns cannot establish that one streamline joins those regions.',
+  search: 'Search Destrieux names and abbreviations',
+  side: 'Hemisphere',
+  either: 'Both',
+  count: (n: number) => `${n} ${n === 1 ? 'region' : 'regions'}`,
+  bundles: 'Bundles',
+  measure: (radius: string) => `Share of endpoints within ${radius} on the voxel grid`,
+  more: 'More regions',
+  back: 'Back to comparison',
+  none: 'No matching name. Try a shorter word or both hemispheres.',
+  add: 'Add a region',
+  other: 'Add opposite side',
+  remove: 'Remove',
+  scope: 'Show bundles meeting the threshold',
+  any: 'Any region',
+  each: 'Every region',
+  all: 'All bundles',
+  chosen: 'Regions to compare',
+  column: 'Sort by',
+  table: 'Share of bundle endpoints near each region',
+  sort: (floor: string) => `Select a column to sort. Exact shares below ${floor} are unavailable.`,
+  empty: 'No bundle meets this condition. Choose All bundles to see the reporting limits.',
+  ends: (n: string) => `${n} ends`,
+  draw: 'Show only selected',
+  clear: 'Clear',
+  maximum: (n: number) =>
+    `Choose up to ${n} bundles. Changing regions or filters clears your picks.`,
+  minimum: (value: string) => `The current ${value} minimum length applies to the drawing only.`,
+  export: 'All bundles (CSV)',
+  details: 'How endpoints were counted',
+  data: 'Endpoint table',
+  run: 'Tracking records',
+  notes:
+    'The table uses both ends of every streamline in the full bundle, regardless of display filters. Each endpoint is rounded to the nearest voxel centre before checking for labelled voxels in the search radius. This measure describes a reconstruction in one person. It cannot establish connection strength.',
+  limits:
+    'RecoBundles and TractSeg use different definitions. Whole bundles and segments can overlap. Compare individual rows without summing them.',
+};
+export const fr: typeof en = {
+  unavailable:
+    'Le tableau des extrémités ne correspond pas à cette anatomie ou à cette reconstruction.',
+  intro: (radius, floor) =>
+    `Cherchez les faisceaux dont au moins ${floor} des extrémités sont proches d’une région de Destrieux. Le rayon de ${radius} s’applique sur la grille après arrondi de la position de chaque extrémité.`,
+  warning:
+    'Une extrémité peut compter pour plusieurs régions. Deux colonnes positives ne prouvent pas qu’une même trajectoire relie ces régions.',
+  search: 'Rechercher un nom ou une abréviation de Destrieux',
+  side: 'Hémisphère',
+  either: 'Les deux',
+  count: (n) => `${n} région${n === 1 ? '' : 's'}`,
+  bundles: 'Faisceaux',
+  measure: (radius) => `Part des extrémités à ${radius} ou moins sur la grille`,
+  more: 'Plus de régions',
+  back: 'Retour à la comparaison',
+  none: 'Aucun nom correspondant. Essayez un mot plus court ou les deux hémisphères.',
+  add: 'Ajouter une région',
+  other: 'Ajouter le côté opposé',
+  remove: 'Retirer',
+  scope: 'Afficher les faisceaux au seuil',
+  any: 'Au moins une',
+  each: 'Toutes',
+  all: 'Tous les faisceaux',
+  chosen: 'Régions à comparer',
+  column: 'Trier par',
+  table: 'Part des extrémités du faisceau proches de chaque région',
+  sort: (floor) => `Choisissez une colonne pour trier. Sous ${floor}, la part exacte est inconnue.`,
+  empty:
+    'Aucun faisceau ne répond à ce critère. Choisissez Tous les faisceaux pour voir les limites du relevé.',
+  ends: (n) => `${n} extrémités`,
+  draw: 'Voir la sélection seule',
+  clear: 'Effacer',
+  maximum: (n) =>
+    `Choisissez jusqu’à ${n} faisceaux. Changer de filtre ou de région efface la sélection.`,
+  minimum: (value) => `La longueur minimale de ${value} ne s’applique qu’au dessin.`,
+  export: 'Tous les faisceaux (CSV)',
+  details: 'Décompte des extrémités',
+  data: 'Tableau des extrémités',
+  run: 'Données de reconstruction',
+  notes:
+    'Le tableau comprend les deux extrémités de chaque trajectoire du faisceau entier, quels que soient les filtres d’affichage. Chaque extrémité est ramenée au centre du voxel le plus proche avant de chercher les voxels étiquetés dans le rayon indiqué. Cette mesure décrit une reconstruction chez une personne. Elle ne permet pas de déterminer la force d’une connexion.',
+  limits:
+    'RecoBundles et TractSeg emploient des définitions différentes. Les faisceaux entiers et leurs segments peuvent se chevaucher. Comparez les lignes sans les additionner.',
+};
