@@ -1,5 +1,5 @@
 import type { Language } from '../../types/index.ts';
-import { decimal, withUnit } from '../format.ts';
+import { decimal, percent, withUnit } from '../format.ts';
 import { t } from '../i18n/index.ts';
 import { SLIGHT_SHARE } from './findings.ts';
 
@@ -19,11 +19,9 @@ export const measuredTenth = (value: number, lang: Language, trim = false) =>
 
 /** A share as a percentage: whole at 10% and above, to a tenth below. */
 export const sharePercent = (fraction: number, lang: Language) =>
-  withUnit(
-    fraction < 0.1 ? measuredTenth(fraction * 100, lang, true) : decimal(fraction * 100, 0, lang),
-    '%',
-    lang,
-  );
+  fraction < 0.1
+    ? withUnit(measuredTenth(fraction * 100, lang, true), '%', lang)
+    : percent(fraction, lang);
 
 const atlasOf = (id: string) => id.slice(0, id.indexOf(':'));
 const sideOf = (id: string) => id.split(':')[1];

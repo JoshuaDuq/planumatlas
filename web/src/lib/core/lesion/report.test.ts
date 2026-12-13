@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { lesionSides, regionRows, territoryRows, tractRows } from './report.ts';
+import { lesionSides, regionRows, sharePercent, territoryRows, tractRows } from './report.ts';
+
+test('a report distinguishes near-complete overlap or probability from the full value', () => {
+  // CDMD left accumbens, surface RAS (-7, 14, 21) with a 10 mm radius.
+  assert.equal(sharePercent(643 / 644, 'en'), '>99%');
+  assert.equal(sharePercent(643 / 644, 'fr'), '>99\u202f%');
+  // Right Temporal-to-Parietal GapMap, MNI (30, -4, -51) and (30, -3, -51).
+  assert.equal(sharePercent(254 / 255, 'en'), '>99%');
+  assert.equal(sharePercent(255 / 255, 'en'), '100%');
+});
 
 const regions = new Map([
   ['destrieux:left:41', { inside: 964, whole: 1181 }],
