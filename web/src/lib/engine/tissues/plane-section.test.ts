@@ -15,6 +15,7 @@ import {
   Vector3,
 } from 'three';
 import { computeBoundsTree } from 'three-mesh-bvh';
+import { mulberry32 } from '../../../../test/mulberry32.ts';
 import { sectionTriangles } from './plane-section.ts';
 
 const identity = new Matrix4();
@@ -259,14 +260,7 @@ test('TISSUE-05 a BVH, an indirect BVH and a walk over every triangle cut the sp
   plain.boundsTree = computeBoundsTree.call(plain);
   indirect.boundsTree = computeBoundsTree.call(indirect, { indirect: true });
   const unindexed = sphere().toNonIndexed();
-  let state = 31;
-  const random = () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+  const random = mulberry32(31);
   for (let step = 0; step < 8; step++) {
     const normal = new Vector3(random() - 0.5, random() - 0.5, random() - 0.5).normalize();
     const plane = new Plane(normal, (random() - 0.5) * 0.06);

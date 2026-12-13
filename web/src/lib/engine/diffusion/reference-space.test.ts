@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { test } from 'vitest';
 import { Matrix4, Quaternion, Vector3 } from 'three';
+import { mulberry32 } from '../../../../test/mulberry32.ts';
 import { readRepoJson, readRepoYaml, repoRoot } from '../../../../test/repo.ts';
 import { createReferenceTransform } from './reference-space.ts';
 
@@ -71,14 +72,7 @@ test('DIFF-11 a bottom row other than 0 0 0 1 is a TypeError and a scaled or mir
 });
 
 test('DIFF-10 any seeded rotation and translation keeps distances, and the published transform maps its own anchors', () => {
-  let state = 0xe6;
-  const random = () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+  const random = mulberry32(0xe6);
   for (let trial = 0; trial < 200; trial++) {
     const frame = new Matrix4().compose(
       new Vector3(random() * 200 - 100, random() * 200 - 100, random() * 200 - 100),
