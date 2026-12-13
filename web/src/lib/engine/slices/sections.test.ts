@@ -668,6 +668,13 @@ test('SLICE-15 a point on the published volumes reads its label, name, structure
     assert.deepEqual(sample.ras, point);
     assert.equal(sample.cutRegion, null);
   }
+
+  // At this exact tie the first corner is right hippocampus. A step short gives cortex (42).
+  sections.state.mode = 'sagittal';
+  sections.state.crosshair = [-46.6, 0, 0];
+  const moved = sections.crosshairFor(17.5);
+  assert.equal(sections.sample(moved).labelId, 53);
+  assert.deepEqual(moved, [17.5, 0, 0]);
 });
 
 test('a sample names the region the loaded cut atlas labels there, and none on an unlabelled voxel', () => {

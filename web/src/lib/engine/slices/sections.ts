@@ -33,6 +33,7 @@ import type { Volume, VolumeFile } from './volume.ts';
 import type { SurfaceColor } from '../../types/index.ts';
 
 const MODES: readonly CutMode[] = ['off', 'sagittal', 'coronal', 'axial', 'oblique'];
+const OFFSET_AXIS = { sagittal: 0, coronal: 1, axial: 2, off: 2 } as const;
 
 type Bounds = [[number, number, number], [number, number, number]];
 type SectionsStatus = 'idle' | 'loading' | 'ready' | 'error';
@@ -322,7 +323,7 @@ export class BrainSections extends EventTarget {
         (1 - 1e-12);
       return [Math.max(minimum, -reach), Math.min(maximum, reach)];
     }
-    const axis = { sagittal: 0, coronal: 1, axial: 2, off: 2 }[this.state.mode];
+    const axis = OFFSET_AXIS[this.state.mode];
     const [low, high] = this.coordinateBounds;
     return [low[axis], high[axis]];
   }
@@ -507,10 +508,10 @@ export class BrainSections extends EventTarget {
     const [minimum, maximum] = this.offsetRange;
     if (!Number.isFinite(offset) || offset < minimum || offset > maximum)
       throw new RangeError(`Cut position must be between ${minimum} and ${maximum} mm.`);
-    const frame = this.frame;
     const crosshair = new Vector3(...this.state.crosshair);
-    if (this.state.mode === 'oblique') crosshair.copy(frame.normal).multiplyScalar(offset);
-    else crosshair.addScaledVector(frame.normal, offset - crosshair.dot(frame.normal));
+    if (this.state.mode === 'oblique') crosshair.copy(this.frame.normal).multiplyScalar(offset);
+    // Adding a delta can move a label tie by a rounding error that depends on the previous cut.
+    else crosshair.setComponent(OFFSET_AXIS[this.state.mode], offset);
     const point = crosshair.toArray();
     if (point.some((value) => Math.abs(value) > this.coordinateLimit))
       throw new RangeError(`RAS crosshair must be within ±${this.coordinateLimit} mm.`);
