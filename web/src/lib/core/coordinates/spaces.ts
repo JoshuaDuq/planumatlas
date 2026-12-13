@@ -4,6 +4,7 @@ import type {
   CoordinateSpaces,
   NativeSpace,
 } from '../../types/index.ts';
+import { byAxis } from './axes.ts';
 import { loadField } from './field.ts';
 import type { Field } from './field.ts';
 import type { Coordinate } from './parse.ts';
@@ -28,13 +29,13 @@ export function placeNative(
   { template_to_surface_ras_mm: affine, bounds_ras_mm: [low, high] }: NativeSpace,
   point: Readonly<Coordinate>,
 ): Coordinate | null {
-  const placed = [0, 1, 2].map(
+  const placed = byAxis(
     (row) =>
       affine[row]![0]! * point[0] +
       affine[row]![1]! * point[1] +
       affine[row]![2]! * point[2] +
       affine[row]![3]!,
-  ) as Coordinate;
+  );
   return placed.every((value, axis) => value >= low[axis]! && value <= high[axis]!) ? placed : null;
 }
 

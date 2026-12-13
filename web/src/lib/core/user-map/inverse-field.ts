@@ -1,4 +1,5 @@
 import type { CoordinateField, NativeSpace } from '../../types/index.ts';
+import { byAxis } from '../coordinates/axes.ts';
 import { createField } from '../coordinates/field.ts';
 
 /** Newton stops once the forward field carries a node's solution to within this of the node (mm). */
@@ -59,8 +60,8 @@ export function nativeInverse({
   bounds_ras_mm: [low, high],
 }: NativeSpace): InverseField {
   // A scaled, translated grid, as the build writes it: surface = scale·template + offset.
-  const scale = [0, 1, 2].map((axis) => affine[axis]![axis]!);
-  const offset = [0, 1, 2].map((axis) => affine[axis]![3]!);
+  const scale = byAxis((axis) => affine[axis]![axis]!);
+  const offset = byAxis((axis) => affine[axis]![3]!);
   if (
     !scale.every((value) => value > 0) ||
     affine.some((row, r) => row.some((v, c) => c < 3 && c !== r && v !== 0))
@@ -68,7 +69,7 @@ export function nativeInverse({
     throw new Error('A native space needs an axis-aligned, positive scale.');
   }
   const origin = [low[0], low[1], low[2]] as const;
-  const shape = [0, 1, 2].map((axis) => high[axis]! - low[axis]! + 1) as [number, number, number];
+  const shape = byAxis((axis) => high[axis] - low[axis] + 1);
   return {
     shape,
     origin,
