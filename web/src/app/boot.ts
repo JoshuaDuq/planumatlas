@@ -181,6 +181,14 @@ export async function startApp(
     app.session.setLoaded();
     world.links.report(notApplied);
     // Said once the opening's own actions are done: any of them retires standing information.
+    const adopted = world.userScan.takeAdopted();
+    if (adopted && world.view.current.anatomy === SCAN_ANATOMY) {
+      const copy = scanCopy(app.language.current);
+      app.session.notify({
+        kind: 'info',
+        text: adopted === 'atlases' ? copy.atlasesReady : copy.lobulesReady,
+      });
+    }
     if (world.userScan.takeTractsPlaced()) {
       app.session.notify({
         kind: 'info',

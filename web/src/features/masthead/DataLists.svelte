@@ -105,11 +105,7 @@
     scan: Pick<
       UserScanStore,
       | 'state'
-      | 'atlasesStaged'
-      | 'lobulesStaged'
       | 'lobulesRefused'
-      | 'showAtlases'
-      | 'showLobules'
       | 'registrationFailure'
       | 'registerAgain'
       | 'licence'
@@ -278,8 +274,7 @@
   );
   const lobulesSaid = $derived(
     anatomy.id === SCAN_ANATOMY &&
-      (scan.lobulesStaged ||
-        scan.lobulesRefused !== null ||
+      (scan.lobulesRefused !== null ||
         (scan.state.status === 'working' && scan.state.lobules !== null)),
   );
   const scanNoteId = `scan-note-${uid}`;
@@ -500,12 +495,7 @@
 
 {#snippet scanLobules()}
   {@const state = scan.state}
-  {#if scan.lobulesStaged}
-    <button type="button" class="data-scan-open" onclick={() => scan.showLobules()}>
-      {scanCopy.showLobules}
-    </button>
-    <p class="data-scan-note">{scanCopy.lobulesReady}</p>
-  {:else if state.status === 'working' && state.lobules && state.lobules.seconds === undefined}
+  {#if state.status === 'working' && state.lobules && state.lobules.seconds === undefined}
     <p class="data-scan-note">{scanCopy.lobulesFollow}</p>
   {:else if scan.lobulesRefused}
     <p class="data-scan-note">{scanCopy.lobulesRefused[scan.lobulesRefused]}</p>
@@ -515,12 +505,7 @@
 {#snippet scanAtlases()}
   {@const state = scan.state}
   {#if anatomy.id === SCAN_ANATOMY}
-    {#if scan.atlasesStaged}
-      <button type="button" class="data-scan-open" onclick={() => scan.showAtlases()}>
-        {scanCopy.showAtlases}
-      </button>
-      <p class="data-scan-note">{scanCopy.atlasesReady}</p>
-    {:else if state.status === 'working' && state.opened && state.stages.includes('registering') && !state.fitFailed}
+    {#if state.status === 'working' && state.opened && state.stages.includes('registering') && !state.fitFailed}
       <!-- An open scan labelling its lobules has a registration to come only where it fitted. -->
       <p class="data-scan-note">{scanCopy.atlasesFollow} {percent(state.share, lang)}</p>
     {:else if scan.registrationFailure}

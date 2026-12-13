@@ -59,13 +59,11 @@ export interface ScanWork {
 export interface ScanFollower {
   /** Open the scan just built as the subject. */
   open: () => void;
-  /** Open the scan again on its staged atlases, the view kept. */
+  /** Open the scan again on its staged build, the view kept. */
   showAtlases: () => void;
-  /** Open the scan again on its staged cerebellar lobules, the rest of the view kept. */
-  showLobules: () => void;
   /**
    * A later build of the open scan is staged, to be drawn when the app next opens: its registered
-   * atlases, or its cerebellar lobules alone.
+   * atlases, or its cerebellar lobules alone. An app that shows the scan opens again on it.
    */
   registered: (staged: 'atlases' | 'lobules') => void;
   /**
@@ -175,8 +173,8 @@ export function createUserScanStore({
   runScan?: () => Promise<RunScan>;
 }) {
   let state = $state.raw<UserScanState>({ status: 'idle' });
-  /** What the build staged for the app's next opening adds to the open scan. */
-  let staged = $state<'atlases' | 'lobules' | null>(null);
+  /** What the build staged for the app's next opening adds to the open scan, until it is said. */
+  let staged: 'atlases' | 'lobules' | null = null;
   /** Why the scan last processed has no lobules, until another is. */
   let lobulesRefused = $state<LobuleRefusal | null>(null);
   let running: AbortController | null = null;
@@ -304,14 +302,6 @@ export function createUserScanStore({
     get state() {
       return state;
     },
-    /** Registered atlases wait for the app's next opening. */
-    get atlasesStaged() {
-      return staged === 'atlases';
-    },
-    /** The cerebellar lobules alone wait for the app's next opening. */
-    get lobulesStaged() {
-      return staged === 'lobules';
-    },
     /** Why the open scan has no lobules, or null. */
     get lobulesRefused() {
       return lobulesRefused;
@@ -323,16 +313,13 @@ export function createUserScanStore({
     /** The app opened again: it follows the scan from here, and has adopted any staged build. */
     follow(next: ScanFollower) {
       follower = next;
-      staged = null;
       if (unsaid && follower.registrationFailed(unsaid)) unsaid = null;
     },
-    /** Opens the app again on the scan, with the atlases its registration staged. */
-    showAtlases() {
-      follower.showAtlases();
-    },
-    /** Opens the app again on the scan, showing the lobules staged for it. */
-    showLobules() {
-      follower.showLobules();
+    /** Once after the app adopted a staged build: what it added, its atlases or its lobules. */
+    takeAdopted() {
+      const was = staged;
+      staged = null;
+      return was;
     },
     /** The scan kept in this browser, the open one or an earlier one. */
     get kept() {

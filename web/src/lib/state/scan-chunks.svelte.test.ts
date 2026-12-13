@@ -18,7 +18,6 @@ const store = () =>
     follower: {
       open: vi.fn(),
       showAtlases: vi.fn(),
-      showLobules: vi.fn(),
       registered: vi.fn(),
       registrationFailed: vi.fn(() => true),
       measured: vi.fn(),

@@ -79,11 +79,7 @@
     scan: Pick<
       UserScanStore,
       | 'state'
-      | 'atlasesStaged'
-      | 'lobulesStaged'
       | 'lobulesRefused'
-      | 'showAtlases'
-      | 'showLobules'
       | 'registrationFailure'
       | 'registerAgain'
       | 'licence'

@@ -43,6 +43,7 @@ import { createRegionThicknessStore } from '../lib/state/cortical-thickness.svel
 import { createNetworks17Store } from '../lib/state/networks-17.svelte.ts';
 import { createUserMapStore } from '../lib/state/user-map.svelte.ts';
 import { pageUserScan } from '../lib/state/user-scan.svelte.ts';
+import { whenFree } from '../lib/ui/when-free.ts';
 import {
   localAnatomy,
   localFiles,
@@ -59,9 +60,6 @@ import { announce } from '../lib/ui/announcer.svelte.ts';
 import { FOCUS_TARGETS, rescueFocus } from '../lib/ui/focus.ts';
 import { effectRoot } from './application.svelte.ts';
 import type { App, World } from './application.svelte.ts';
-
-/** The lobules' stage notice, which the registration's takes the place of. */
-const LOBULES_NOTICE = 'scan-lobules';
 
 /** Reader gestures on the 3D canvas can supersede the camera held for a scene return. */
 function trackCameraGestures(engine: Engine, moved: () => void) {
@@ -395,27 +393,23 @@ export async function composeWorld(
       reopen: app.reopen,
       embedded: app.embed !== null,
     });
+    // A later build of the open scan is drawn once the reader is out of any dialog and field.
+    let showing: { staged: 'atlases' | 'lobules'; stop: () => void } | null = null;
+    app.defer(() => showing?.stop());
     // The app opens again on the scan as its registration begins, so the page's one store is followed.
     const userScan = pageUserScan({
       open: links.openScan,
       showAtlases: app.reopen,
-      showLobules: links.showLobules,
       registered(staged) {
         if (view.current.anatomy !== SCAN_ANATOMY) return;
-        const copy = scanCopy(view.current.lang);
-        // The registration's notice takes the lobules' place: its build holds them too.
-        if (staged === 'atlases') session.resolveNotice(LOBULES_NOTICE);
-        session.notify(
-          staged === 'lobules'
-            ? { kind: 'info', text: copy.lobulesReady, action: 'show-lobules', key: LOBULES_NOTICE }
-            : { kind: 'info', text: copy.atlasesReady, action: 'show-atlases' },
-        );
+        showing?.stop();
+        // The registration's build holds the lobules too: lobules still waiting are shown with it.
+        const shown = showing?.staged === 'lobules' ? 'lobules' : staged;
+        showing = { staged: shown, stop: whenFree(() => links.showStaged(shown)) };
       },
       // An app that shows another subject holds no wording for a scan, and is about to give way.
-      // The lobules stay offered in the Internal anatomy list.
       registrationFailed(failure) {
         if (view.current.anatomy !== SCAN_ANATOMY) return false;
-        session.resolveNotice(LOBULES_NOTICE);
         const copy = scanCopy(view.current.lang);
         void import('../lib/core/user-scan/scan-error.ts').then(({ registrationReason }) =>
           session.notify({ kind: 'error', text: registrationReason(copy, failure) }),

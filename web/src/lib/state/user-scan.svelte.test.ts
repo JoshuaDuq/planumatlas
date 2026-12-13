@@ -82,7 +82,6 @@ async function setup({
   };
   const opened = vi.fn();
   const shown = vi.fn();
-  const lobulesShown = vi.fn();
   const registered = vi.fn();
   // The app open shows the scan, so it says a failed registration itself.
   const registrationFailed = vi.fn(() => true);
@@ -92,7 +91,6 @@ async function setup({
     follower: {
       open: opened,
       showAtlases: shown,
-      showLobules: lobulesShown,
       registered,
       registrationFailed,
       measured,
@@ -119,7 +117,6 @@ async function setup({
     store,
     opened,
     shown,
-    lobulesShown,
     registered,
     registrationFailed,
     measured,
@@ -237,7 +234,7 @@ test('keeps what the dialog draws: the scan as read, then its labels, then each 
 });
 
 test('a registered scan opens as its registration begins; its atlases wait for the app’s next opening', async () => {
-  const { store, opened, shown, registered, work, on, settle } = await setup();
+  const { store, opened, registered, work, on, settle } = await setup();
   const reading = store.read(file());
   on().onOpen(built(['desikan']));
   expect(opened).toHaveBeenCalledOnce();
@@ -247,42 +244,30 @@ test('a registered scan opens as its registration begins; its atlases wait for t
   settle().resolve(built(['desikan', 'destrieux']));
   await reading;
   expect(store.state).toEqual({ status: 'idle' });
-  expect(registered).toHaveBeenCalledOnce();
+  expect(registered).toHaveBeenCalledExactlyOnceWith('atlases');
   expect(opened).toHaveBeenCalledOnce();
-  expect(store.atlasesStaged).toBe(true);
   // The scene open on the first build never reads the second.
   expect(servedAtlases()).toEqual(['desikan']);
-  store.showAtlases();
-  expect(shown).toHaveBeenCalledOnce();
-  expect(opened).toHaveBeenCalledOnce();
-  // The app adopts the staged build as it opens, then follows the scan again.
+  // The app adopts the staged build as it opens, follows the scan again, and says what it added once.
   adoptStagedFiles();
   store.follow({
     open: opened,
-    showAtlases: shown,
-    showLobules: vi.fn(),
+    showAtlases: vi.fn(),
     registered,
     registrationFailed: vi.fn(() => true),
     measured: vi.fn(),
   });
   expect(servedAtlases()).toEqual(['desikan', 'destrieux']);
-  expect(store.atlasesStaged).toBe(false);
+  expect(store.takeAdopted()).toBe('atlases');
+  expect(store.takeAdopted()).toBeNull();
 });
 
 test('the lobules follow the open scan: staged for the app’s next opening, and kept with it', async () => {
   vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'performance'] });
   const { keeper, calls } = fakeKeeper();
-  const {
-    store,
-    opened,
-    lobulesShown,
-    registered,
-    registrationFailed,
-    measured,
-    work,
-    on,
-    settle,
-  } = await setup({ licence: null, keeper });
+  const { store, opened, registered, registrationFailed, measured, work, on, settle } = await setup(
+    { licence: null, keeper },
+  );
   const reading = store.read(file());
   // Without the registration's tools the scan still opens, so its lobules are labelled.
   on().onRead({ input: { file: 'T1w.nii.gz', shape: [1, 1, 1], voxel_mm: [1, 1, 1] }, fits: true });
@@ -298,8 +283,6 @@ test('the lobules follow the open scan: staged for the app’s next opening, and
   on().onLobules(built(['desikan', 'lobules']));
   expect(work().lobules?.seconds).toBeCloseTo(6, 3);
   expect(registered).toHaveBeenCalledExactlyOnceWith('lobules');
-  expect(store.lobulesStaged).toBe(true);
-  expect(store.atlasesStaged).toBe(false);
   expect(servedAtlases()).toEqual(['desikan']);
 
   // Nothing follows the lobules: the scan ends built, its registration not failed.
@@ -310,19 +293,10 @@ test('the lobules follow the open scan: staged for the app’s next opening, and
   expect(store.registrationFailed).toBe(false);
   // A scan kept as it opens is kept again with its lobules.
   expect(calls).toEqual(['keep', 'keep']);
-  store.showLobules();
-  expect(lobulesShown).toHaveBeenCalledOnce();
   adoptStagedFiles();
-  store.follow({
-    open: opened,
-    showAtlases: vi.fn(),
-    showLobules: lobulesShown,
-    registered,
-    registrationFailed,
-    measured,
-  });
+  store.follow({ open: opened, showAtlases: vi.fn(), registered, registrationFailed, measured });
   expect(servedAtlases()).toEqual(['desikan', 'lobules']);
-  expect(store.lobulesStaged).toBe(false);
+  expect(store.takeAdopted()).toBe('lobules');
 });
 
 test('a first scan whose fit fails where the registration would run ends built, with its lobules', async () => {
@@ -345,7 +319,7 @@ test('a first scan whose fit fails where the registration would run ends built, 
   expect(registered).toHaveBeenCalledExactlyOnceWith('lobules');
   expect(registrationFailed).not.toHaveBeenCalled();
   expect(store.registrationFailed).toBe(false);
-  expect(store.lobulesStaged).toBe(true);
+  expect(store.takeAdopted()).toBe('lobules');
 });
 
 test('beside the registration the lobules keep a row of their own, and the registration its stage', async () => {
@@ -372,7 +346,7 @@ test('beside the registration the lobules keep a row of their own, and the regis
   settle().resolve(null);
   await reading;
   expect(store.registrationFailed).toBe(true);
-  expect(store.lobulesStaged).toBe(true);
+  expect(store.takeAdopted()).toBe('lobules');
 });
 
 test('a scan whose lobules are refused stays open as it is and says why, until the next scan', async () => {
@@ -386,7 +360,7 @@ test('a scan whose lobules are refused stays open as it is and says why, until t
   on().onLobules('field-of-view');
   expect(work().lobules?.refused).toBe('field-of-view');
   expect(store.lobulesRefused).toBe('field-of-view');
-  expect(store.lobulesStaged).toBe(false);
+  expect(store.takeAdopted()).toBeNull();
   expect(registered).not.toHaveBeenCalled();
   settle().resolve(null);
   await reading;
@@ -422,7 +396,7 @@ test('a registration that fails leaves the scan open on the files it has, and sa
   expect(store.registrationFailure).toEqual(EXITED);
   expect(registered).not.toHaveBeenCalled();
   expect(opened).toHaveBeenCalledOnce();
-  expect(store.atlasesStaged).toBe(false);
+  expect(store.takeAdopted()).toBeNull();
   expect(servedAtlases()).toEqual(['desikan']);
 });
 
@@ -441,7 +415,6 @@ test('a registration that fails before the app shows the scan is said once, by t
   const next = {
     open: opened,
     showAtlases: shown,
-    showLobules: vi.fn(),
     registered,
     registrationFailed: says,
     measured: vi.fn(),
@@ -474,8 +447,8 @@ test('a failed registration runs again from the scan’s file, on the scan as it
   settle().resolve(built(['desikan', 'destrieux']));
   await again;
   expect(store.state).toEqual({ status: 'idle' });
-  expect(registered).toHaveBeenCalledOnce();
-  expect(store.atlasesStaged).toBe(true);
+  expect(registered).toHaveBeenCalledExactlyOnceWith('atlases');
+  expect(store.takeAdopted()).toBe('atlases');
   expect(store.registrationFailed).toBe(false);
 });
 
@@ -554,7 +527,7 @@ test('a registration run again whose fit does not run this time gives no atlases
   settle().resolve(built(['desikan']));
   await again;
   expect(store.registrationFailure).toEqual({ cause: 'fit' });
-  expect(store.atlasesStaged).toBe(false);
+  expect(store.takeAdopted()).toBeNull();
   expect(registered).not.toHaveBeenCalled();
 });
 
@@ -573,7 +546,7 @@ test('a registration run again whose fit fails this time stages no lobules over 
   settle().resolve(null);
   await again;
   expect(store.registrationFailure).toEqual({ cause: 'fit' });
-  expect(store.lobulesStaged).toBe(false);
+  expect(store.takeAdopted()).toBeNull();
   expect(registered).not.toHaveBeenCalled();
   expect(servedAtlases()).toEqual(['desikan']);
 });

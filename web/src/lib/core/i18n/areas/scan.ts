@@ -19,10 +19,9 @@ export const en = {
     'A T1-weighted NIfTI, .mgz or DICOM series, segmented on this device, a FreeSurfer subject folder, or an archive Planum saved. Nothing is uploaded.',
   // The same button while a scan is processed: it shows the dialog again.
   processing: 'Show processing…',
-  // Under the Atlas list while the open scan is registered, then once its atlases wait.
+  // Under the Atlas list while the open scan is registered, then in a notice once it opens with them.
   atlasesFollow: 'Destrieux, HCP-MMP, Julich-Brain and Schaefer follow when the registration ends.',
   atlasesReady: 'Destrieux, HCP-MMP, Julich-Brain and Schaefer are registered.',
-  showAtlases: 'Show atlases',
   registrationFailed: (cause: string) =>
     `The cortex could not be registered. ${cause} Your scan keeps Desikan-Killiany.`,
   registrationCancelled: 'The registration was cancelled. Your scan keeps Desikan-Killiany.',
@@ -44,10 +43,9 @@ export const en = {
   },
   // Under the Atlas list after that: processes the scan's file again for its registration.
   registerAgain: 'Try again',
-  // Under the Internal anatomy list while the open scan's cerebellar lobules run, then once they wait.
+  // Under the Internal anatomy list while the open scan's lobules run, then in a notice once it opens with them.
   lobulesFollow: 'The CerebNet lobules follow in a few seconds.',
   lobulesReady: 'The CerebNet lobules are ready.',
-  showLobules: 'Show lobules',
   // Once the app opens again on a scan whose TractSeg folder was just placed.
   tractsReady: 'The tracts of your TractSeg folder are ready.',
   showTracts: 'Show tracts',
@@ -418,7 +416,6 @@ export const fr: typeof en = {
   processing: 'Afficher le traitement…',
   atlasesFollow: 'Destrieux, HCP-MMP, Julich-Brain et Schaefer suivent à la fin du recalage.',
   atlasesReady: 'Destrieux, HCP-MMP, Julich-Brain et Schaefer sont recalés.',
-  showAtlases: 'Afficher les atlas',
   registrationFailed: (cause: string) =>
     `Le cortex n’a pas pu être recalé. ${cause} Votre IRM garde Desikan-Killiany.`,
   registrationCancelled: 'Le recalage a été annulé. Votre IRM garde Desikan-Killiany.',
@@ -441,7 +438,6 @@ export const fr: typeof en = {
   registerAgain: 'Réessayer',
   lobulesFollow: 'Les lobules CerebNet suivent dans quelques secondes.',
   lobulesReady: 'Les lobules CerebNet sont prêts.',
-  showLobules: 'Afficher les lobules',
   tractsReady: 'Les faisceaux de votre dossier TractSeg sont prêts.',
   showTracts: 'Afficher les faisceaux',
   spacesFollow: 'Les espaces de coordonnées de ce dossier suivent dans quelques secondes.',

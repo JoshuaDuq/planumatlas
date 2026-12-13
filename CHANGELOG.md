@@ -27,6 +27,7 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   them from `fsaverage`. Where the browser has WebGPU, CerebNet labels the cerebellar lobules under
   **Internal anatomy** › **CerebNet lobules**. A dialog shows the scan's planes, its labels and its
   surfaces as each step ends, with each step's time, and the scan opens before its registration ends.
+  The 3D view refreshes as the lobules and the registration finish, after any open dialog closes.
   A registration that fails leaves the scan on Desikan-Killiany and says which tool, hemisphere or file
   stopped it, and **Try again** under **Atlas** runs it again. The file is not uploaded, and links do
   not carry it. The scan is gone when the page reloads unless **Subject** › **Keep in this browser**

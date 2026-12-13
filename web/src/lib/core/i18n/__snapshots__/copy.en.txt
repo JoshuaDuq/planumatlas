@@ -3729,7 +3729,6 @@
   "processing": "Show processing…",
   "atlasesFollow": "Destrieux, HCP-MMP, Julich-Brain and Schaefer follow when the registration ends.",
   "atlasesReady": "Destrieux, HCP-MMP, Julich-Brain and Schaefer are registered.",
-  "showAtlases": "Show atlases",
   "registrationFailed": [
    "[\"Alpha\"] → \"The cortex could not be registered. Alpha Your scan keeps Desikan-Killiany.\"",
    "[\"\"] → \"The cortex could not be registered.  Your scan keeps Desikan-Killiany.\""
@@ -3764,7 +3763,6 @@
   "registerAgain": "Try again",
   "lobulesFollow": "The CerebNet lobules follow in a few seconds.",
   "lobulesReady": "The CerebNet lobules are ready.",
-  "showLobules": "Show lobules",
   "tractsReady": "The tracts of your TractSeg folder are ready.",
   "showTracts": "Show tracts",
   "spacesFollow": "This folder’s coordinate spaces follow in a few seconds.",

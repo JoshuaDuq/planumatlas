@@ -3729,7 +3729,6 @@
   "processing": "Afficher le traitement…",
   "atlasesFollow": "Destrieux, HCP-MMP, Julich-Brain et Schaefer suivent à la fin du recalage.",
   "atlasesReady": "Destrieux, HCP-MMP, Julich-Brain et Schaefer sont recalés.",
-  "showAtlases": "Afficher les atlas",
   "registrationFailed": [
    "[\"Alpha\"] → \"Le cortex n’a pas pu être recalé. Alpha Votre IRM garde Desikan-Killiany.\"",
    "[\"\"] → \"Le cortex n’a pas pu être recalé.  Votre IRM garde Desikan-Killiany.\""
@@ -3764,7 +3763,6 @@
   "registerAgain": "Réessayer",
   "lobulesFollow": "Les lobules CerebNet suivent dans quelques secondes.",
   "lobulesReady": "Les lobules CerebNet sont prêts.",
-  "showLobules": "Afficher les lobules",
   "tractsReady": "Les faisceaux de votre dossier TractSeg sont prêts.",
   "showTracts": "Afficher les faisceaux",
   "spacesFollow": "Les espaces de coordonnées de ce dossier suivent dans quelques secondes.",

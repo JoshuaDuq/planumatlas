@@ -61,11 +61,7 @@ function barProps(overrides: Record<string, unknown> = {}) {
     borrowed: null,
     scan: {
       state: { status: 'idle' },
-      atlasesStaged: false,
-      lobulesStaged: false,
       lobulesRefused: null,
-      showAtlases() {},
-      showLobules() {},
       registrationFailure: null,
       licence: 'loaded' as const,
       registerAgain: async () => {},
@@ -760,11 +756,7 @@ describe('DataBar lists', () => {
     const calls: string[] = [];
     const scan = $state<{ -readonly [K in keyof Bar['scan']]: Bar['scan'][K] }>({
       state: { status: 'idle' },
-      atlasesStaged: false,
-      lobulesStaged: false,
       lobulesRefused: null,
-      showAtlases() {},
-      showLobules() {},
       registrationFailure: null,
       licence: 'loaded' as const,
       registerAgain: async () => {},
@@ -824,16 +816,11 @@ describe('DataBar lists', () => {
       .toBe(1);
   });
 
-  test('an open scan still being registered is a subject like another; its atlases are said to follow, then offered', async () => {
+  test('an open scan still being registered is a subject like another; its atlases are said to follow until registered', async () => {
     const yours = { ...anatomy('your-scan'), display_name: 'Your scan' };
-    let shown = 0;
     const scan = $state({
       state: working({ stage: 'registering', fraction: 0.3 }, 0.63, true),
-      atlasesStaged: false,
-      lobulesStaged: false,
       lobulesRefused: null,
-      showAtlases: () => void shown++,
-      showLobules() {},
       registrationFailure: null,
       licence: 'loaded' as const,
       registerAgain: async () => {},
@@ -849,15 +836,16 @@ describe('DataBar lists', () => {
       /^Destrieux, HCP-MMP, Julich-Brain and Schaefer follow when the registration ends\. 63\s?%$/,
     );
     expect(bar().querySelector('[data-field="atlas"] .data-scan-open')).toBeNull();
-
-    scan.state = { status: 'idle' };
-    scan.atlasesStaged = true;
-    await expect.poll(said).toBe('Destrieux, HCP-MMP, Julich-Brain and Schaefer are registered.');
-    bar().querySelector<HTMLButtonElement>('[data-field="atlas"] .data-scan-open')!.click();
-    expect(shown).toBe(1);
     // Another subject's Atlas list says nothing of the scan.
     props.anatomy = subjects[0]!;
     await expect.poll(said).toBeUndefined();
+
+    // Registered, the scan opens again with its atlases: the list has nothing left to say.
+    props.anatomy = yours;
+    await expect.poll(said).toMatch(/follow when the registration ends/);
+    scan.state = { status: 'idle' };
+    await expect.poll(said).toBeUndefined();
+    expect(bar().querySelector('[data-field="atlas"] .data-scan-open')).toBeNull();
   });
 
   test('an open scan labelling its lobules says its atlases follow only while a registration is due', async () => {
@@ -870,11 +858,7 @@ describe('DataBar lists', () => {
       }) as UserScanState;
     const scan = $state({
       state: lobules(),
-      atlasesStaged: false,
-      lobulesStaged: false,
       lobulesRefused: null,
-      showAtlases() {},
-      showLobules() {},
       registrationFailure: null,
       licence: 'loaded' as const,
       registerAgain: async () => {},
@@ -897,19 +881,14 @@ describe('DataBar lists', () => {
     await expect.poll(said).toBeUndefined();
   });
 
-  test('a scan’s lobules are said under Internal anatomy as they run, offered once staged, or said to be missing', async () => {
+  test('a scan’s lobules are said under Internal anatomy as they run, or said to be missing', async () => {
     const yours = { ...anatomy('your-scan'), display_name: 'Your scan' };
-    let shown = 0;
     const scan = $state<{ -readonly [K in keyof Bar['scan']]: Bar['scan'][K] }>({
       state: {
         ...working({ stage: 'lobules', fraction: null }, 0.99, true),
         lobules: { started: 0 },
       } as UserScanState,
-      atlasesStaged: false,
-      lobulesStaged: false,
       lobulesRefused: null,
-      showAtlases() {},
-      showLobules: () => void shown++,
       registrationFailure: null,
       licence: 'loaded' as const,
       registerAgain: async () => {},
@@ -929,13 +908,10 @@ describe('DataBar lists', () => {
     expect(said()).toBe('The CerebNet lobules follow in a few seconds.');
     expect(field()!.querySelector('.data-scan-open')).toBeNull();
 
+    // Labelled, the scan opens again on them: one level has no list to say it in.
     scan.state = { status: 'idle' };
-    scan.lobulesStaged = true;
-    await expect.poll(said).toBe('The CerebNet lobules are ready.');
-    field()!.querySelector<HTMLButtonElement>('.data-scan-open')!.click();
-    expect(shown).toBe(1);
+    await expect.poll(field).toBeNull();
 
-    scan.lobulesStaged = false;
     scan.lobulesRefused = 'no-webgpu';
     await expect.poll(said).toBe('No CerebNet lobules: this browser has no WebGPU.');
     // Another subject with one level has no Internal anatomy list to say it in.
@@ -948,11 +924,7 @@ describe('DataBar lists', () => {
     let tried = 0;
     const scan = $state({
       state: { status: 'idle' } as UserScanState,
-      atlasesStaged: false,
-      lobulesStaged: false,
       lobulesRefused: null,
-      showAtlases() {},
-      showLobules() {},
       registrationFailure: { cause: 'licence' } as RegistrationFailure | null,
       licence: 'refused' as LicenceState,
       registerAgain: async () => void tried++,
@@ -991,11 +963,7 @@ describe('DataBar lists', () => {
     const yours = { ...anatomy('your-scan'), display_name: 'Your scan' };
     const scan = $state({
       state: { status: 'idle' } as UserScanState,
-      atlasesStaged: false,
-      lobulesStaged: false,
       lobulesRefused: 'failed' as LobuleRefusal,
-      showAtlases() {},
-      showLobules() {},
       registrationFailure: {
         cause: 'memory',
         tool: 'mris_register',
@@ -1035,11 +1003,7 @@ describe('DataBar lists', () => {
     let forgotten = 0;
     const scan = $state<{ -readonly [K in keyof Bar['scan']]: Bar['scan'][K] }>({
       state: { status: 'idle' },
-      atlasesStaged: false,
-      lobulesStaged: false,
       lobulesRefused: null,
-      showAtlases() {},
-      showLobules() {},
       registrationFailure: null,
       licence: 'loaded' as const,
       registerAgain: async () => {},

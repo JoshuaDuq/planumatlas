@@ -326,13 +326,17 @@ export function createLinks({
   /** Opens the scan the reader's file was just built into: another brain, also over an earlier scan. */
   const openScan = () => openAnatomy(SCAN_ANATOMY);
 
-  /** Opens the scan again on the cerebellar lobules its staged build holds, the rest of the view kept. */
-  function showLobules() {
+  /**
+   * Opens the scan again on its staged build, with the view as it is now: on the CerebNet lobules'
+   * level where the build adds `lobules`.
+   */
+  function showStaged(staged: 'atlases' | 'lobules') {
     link.cancel();
+    const state = linkState();
     page.history.replaceState(
       null,
       '',
-      `#${encodeState({ ...linkState(), detail: SUBREGION_LEVEL })}`,
+      `#${encodeState(staged === 'lobules' ? { ...state, detail: SUBREGION_LEVEL } : state)}`,
     );
     reopen();
   }
@@ -598,7 +602,7 @@ export function createLinks({
     write,
     switchAnatomy,
     openScan,
-    showLobules,
+    showStaged,
     captureReaderState,
     applyReaderState,
     restore,
