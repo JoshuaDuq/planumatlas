@@ -1461,7 +1461,7 @@
   ],
   "paint": "Paint layer IV across the cortex",
   "shown": "On the brain: layer IV’s share of the cortex’s thickness, from BigBrain.",
-  "note": "BigBrain’s layers: one brain, a man of 65 examined post mortem, whose six layers a neural network segmented, 83% of points in the right layer. They are shown at the matching place, by registration and by this parcel’s name; nothing here is measured in this brain.",
+  "note": "A neural network segmented six cortical layers in BigBrain, the post-mortem brain of a 65-year-old man. Before postprocessing, it correctly classified an average of 83% of points in held-out test regions. Registration and parcel names transfer these estimates to the brain shown here.",
   "basis": "A share is the layer’s mean thickness over the parcel divided by the six layers’ sum, so the tissue’s shrinkage does not change it.",
   "failed": "The layers could not be downloaded.",
   "retry": "Retry",
