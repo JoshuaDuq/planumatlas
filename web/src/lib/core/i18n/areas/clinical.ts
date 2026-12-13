@@ -104,14 +104,14 @@ export const en = {
 export const fr: typeof en = {
   compare: {
     title: 'Comparer les déficits',
-    pick: (name: string) => 'Comparer « ' + name + ' » à un autre profil',
+    pick: (name: string) => 'Comparer «\u00a0' + name + '\u00a0» à un autre profil',
     commonLabel: 'Région commune',
     commonPaper: 'Publication commune',
     change: 'Changer de profil',
     labels: 'Régions de l’atlas',
     papers: 'Publications',
     both: 'Dans les deux profils',
-    only: (name: string) => 'Uniquement dans « ' + name + ' »',
+    only: (name: string) => 'Uniquement dans «\u00a0' + name + '\u00a0»',
     noLabels: 'Aucune région de l’atlas en commun.',
     noPapers: 'Aucune publication en commun.',
     unmapped: 'Observations sans correspondance dans l’atlas',

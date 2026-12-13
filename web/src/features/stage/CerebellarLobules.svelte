@@ -421,7 +421,7 @@
       gap: var(--space-2);
       align-items: end;
     }
-    @media (hover: hover) {
+    @media (hover: hover) and (pointer: fine) {
       .row:hover {
         background: var(--surface-tonal-hover);
       }
@@ -429,7 +429,7 @@
         text-decoration: underline;
       }
     }
-    @media (max-width: 800px) {
+    @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       .lobules :global(.dialog) {
         width: 100vw;
       }
@@ -481,6 +481,8 @@
         font-size: var(--text-caption);
       }
     }
+  }
+  @layer a11y {
     @media (forced-colors: active) {
       .track {
         outline: 1px solid CanvasText;

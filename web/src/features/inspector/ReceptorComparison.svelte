@@ -418,13 +418,13 @@
     .other .track > span {
       background: var(--text-secondary);
     }
-    @media (hover: hover) {
+    @media (hover: hover) and (pointer: fine) {
       button:hover {
         text-decoration: underline;
         text-underline-offset: 3px;
       }
     }
-    @media (max-width: 800px) {
+    @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       .comparison :global(.dialog) {
         width: 100vw;
       }

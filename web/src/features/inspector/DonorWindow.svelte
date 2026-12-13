@@ -40,6 +40,7 @@
     outlines: boolean;
     ruler: boolean;
   } = $props();
+  const hintId = $props.id();
   const copy = $derived(lang === 'fr' ? labels.fr : labels.en);
   const donor = $derived(lang === 'fr' ? text.fr : text.en);
   const marks = $derived(t(lang, 'orientation'));
@@ -118,6 +119,7 @@
 </script>
 
 <figure>
+  <span id={hintId} class="visually-hidden">{ruler ? copy.measure : copy.pan}</span>
   <button
     type="button"
     bind:this={frame}
@@ -126,7 +128,7 @@
     class:ruler
     class:movable
     aria-label={title}
-    aria-description={ruler ? copy.measure : copy.pan}
+    aria-describedby={hintId}
     onpointerdown={start}
     onpointermove={move}
     onpointerup={end}

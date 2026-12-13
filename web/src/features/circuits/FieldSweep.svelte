@@ -409,7 +409,7 @@
     .sources button {
       margin-inline-start: auto;
     }
-    @media (hover: hover) {
+    @media (hover: hover) and (pointer: fine) {
       button:hover {
         text-decoration: underline;
         text-underline-offset: 3px;
@@ -418,7 +418,7 @@
         background: var(--surface-tonal);
       }
     }
-    @media (max-width: 800px) {
+    @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       .sweep :global(.dialog) {
         width: 100vw;
       }

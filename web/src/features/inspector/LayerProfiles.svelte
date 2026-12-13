@@ -567,7 +567,7 @@
         background: var(--surface-tonal-hover);
       }
     }
-    @media (max-width: 800px) {
+    @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       .profiles :global(.dialog) {
         width: 100vw;
       }

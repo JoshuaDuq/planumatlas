@@ -190,8 +190,10 @@
       font: inherit;
       color: var(--accent);
     }
-    .compare:hover {
-      text-decoration: underline;
+    @media (hover: hover) and (pointer: fine) {
+      .compare:hover {
+        text-decoration: underline;
+      }
     }
     /* Set low without raising the row: the symbol keeps the row's line box. */
     sub {

@@ -1,7 +1,14 @@
-import type { Language, Manifest, Region, Vec3 } from '../../types/index.ts';
-import type { GridLabel } from '../catalog/label-line.ts';
+import type { Language, Manifest, Region, RegionHemisphere, Rgb, Vec3 } from '../../types/index.ts';
 import { labelOf } from '../catalog/labels.ts';
 import { encodeCsv } from '../csv.ts';
+
+interface GridLabel {
+  source_label_id: number;
+  region_id: string | null;
+  name?: string;
+  color: Rgb;
+  hemisphere: RegionHemisphere;
+}
 
 export const atlases = ['destrieux', 'desikan', 'hcp-mmp', 'julich', 'schaefer'] as const;
 export type Side = 'left' | 'right';

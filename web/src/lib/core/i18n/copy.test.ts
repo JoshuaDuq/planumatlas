@@ -9,11 +9,26 @@ import * as networkMatrix from './areas/networkMatrix.ts';
 import * as mpr from './areas/mpr.ts';
 import * as serial from './areas/serial.ts';
 import * as template from './areas/template.ts';
+import * as bilateralEffects from './areas/bilateral-effects.ts';
+import * as cerebellarLobules from './areas/cerebellar-lobules.ts';
+import * as donorPair from './areas/donor-pair.ts';
+import * as endpointSearch from './areas/endpoint-search.ts';
+import * as fieldSweep from './areas/field-sweep.ts';
+import * as highlightSets from './areas/highlight-sets.ts';
+import * as landmarkSections from './areas/landmark-sections.ts';
+import * as languageParcels from './areas/language-parcels.ts';
+import * as layerProfiles from './areas/layer-profiles.ts';
+import * as morphometry from './areas/morphometry.ts';
+import * as networkCrosswalk from './areas/network-crosswalk.ts';
+import * as peaks from './areas/peaks.ts';
+import * as receptorComparison from './areas/receptor-comparison.ts';
+import * as signTrace from './areas/sign-trace.ts';
+import * as territoryBrowser from './areas/territory-browser.ts';
 import { TRANSLATIONS } from './index.ts';
 
 // The tour's, the template's, the Linked MRI's, About this data's, the network matrix's, the body map and language
 // network panels', a coordinate's Julich-Brain probabilities' and the donor section's wording load on demand, but are
-// approved as the rest is.
+// approved as the rest is. So is each comparison or finder dialog's.
 const TABLES = {
   en: {
     ...TRANSLATIONS.en,
@@ -27,6 +42,21 @@ const TABLES = {
     languageNetworkPanel: languageNetworkPanel.en,
     julichProbabilities: julichProbabilities.en,
     donor: donor.en,
+    'bilateral-effects': bilateralEffects.en,
+    'cerebellar-lobules': cerebellarLobules.en,
+    'donor-pair': donorPair.en,
+    'endpoint-search': endpointSearch.en,
+    'field-sweep': fieldSweep.en,
+    'highlight-sets': highlightSets.en,
+    'landmark-sections': landmarkSections.en,
+    'language-parcels': languageParcels.en,
+    'layer-profiles': layerProfiles.en,
+    morphometry: morphometry.en,
+    'network-crosswalk': networkCrosswalk.en,
+    peaks: peaks.en,
+    'receptor-comparison': receptorComparison.en,
+    'sign-trace': signTrace.en,
+    'territory-browser': territoryBrowser.en,
   },
   fr: {
     ...TRANSLATIONS.fr,
@@ -40,6 +70,21 @@ const TABLES = {
     languageNetworkPanel: languageNetworkPanel.fr,
     julichProbabilities: julichProbabilities.fr,
     donor: donor.fr,
+    'bilateral-effects': bilateralEffects.fr,
+    'cerebellar-lobules': cerebellarLobules.fr,
+    'donor-pair': donorPair.fr,
+    'endpoint-search': endpointSearch.fr,
+    'field-sweep': fieldSweep.fr,
+    'highlight-sets': highlightSets.fr,
+    'landmark-sections': landmarkSections.fr,
+    'language-parcels': languageParcels.fr,
+    'layer-profiles': layerProfiles.fr,
+    morphometry: morphometry.fr,
+    'network-crosswalk': networkCrosswalk.fr,
+    peaks: peaks.fr,
+    'receptor-comparison': receptorComparison.fr,
+    'sign-trace': signTrace.fr,
+    'territory-browser': territoryBrowser.fr,
   },
 };
 

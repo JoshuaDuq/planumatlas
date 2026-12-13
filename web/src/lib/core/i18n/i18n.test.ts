@@ -103,6 +103,7 @@ test('every area file is composed into both languages, once', () => {
   // tour, the Linked MRI's and its serial sections' with the Linked MRI, About this data's when one opens,
   // the network matrix's with its dialog, the body map and language network panels' with the panel, a coordinate's Julich-Brain
   // probabilities' with the coordinate report, the donor section's with the first NextBrain region.
+  // Each comparison or finder dialog's wording loads with the dialog.
   const files = Object.keys(import.meta.glob('./areas/*.ts'))
     .map((path) => path.replace(/^\.\/areas\/(.*)\.ts$/, '$1'))
     .filter(
@@ -118,6 +119,21 @@ test('every area file is composed into both languages, once', () => {
           'languageNetworkPanel',
           'julichProbabilities',
           'donor',
+          'bilateral-effects',
+          'cerebellar-lobules',
+          'donor-pair',
+          'endpoint-search',
+          'field-sweep',
+          'highlight-sets',
+          'landmark-sections',
+          'language-parcels',
+          'layer-profiles',
+          'morphometry',
+          'network-crosswalk',
+          'peaks',
+          'receptor-comparison',
+          'sign-trace',
+          'territory-browser',
         ].includes(area),
     )
     .sort();

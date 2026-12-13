@@ -492,7 +492,7 @@
         var(--surface-base) 1px 3px
       );
     }
-    @media (hover: hover) {
+    @media (hover: hover) and (pointer: fine) {
       .row:hover {
         background: var(--surface-tonal);
       }
@@ -500,7 +500,7 @@
         text-decoration: underline;
       }
     }
-    @media (max-width: 800px) {
+    @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       .browser :global(.dialog) {
         width: 100vw;
       }

@@ -326,7 +326,7 @@
       color: var(--accent);
       text-align: left;
     }
-    @media (hover: hover) {
+    @media (hover: hover) and (pointer: fine) {
       .compare:hover {
         text-decoration: underline;
         text-underline-offset: 3px;

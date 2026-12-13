@@ -574,7 +574,7 @@
       border-top: 1px solid var(--border-subtle);
       padding-top: var(--space-2);
     }
-    @media (hover: hover) {
+    @media (hover: hover) and (pointer: fine) {
       button:not(.frame):enabled:hover {
         text-decoration: underline;
       }
@@ -610,6 +610,8 @@
         gap: var(--space-1) var(--space-3);
       }
     }
+  }
+  @layer a11y {
     @media (forced-colors: active) {
       .frame {
         forced-color-adjust: none;

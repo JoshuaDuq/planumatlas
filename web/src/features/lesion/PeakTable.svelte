@@ -54,9 +54,9 @@
   let last = $state<number | null>(null);
   let problem = $state<{ line: number; reason: 'failed' | 'outside' } | null>(null);
   let title: HTMLHeadingElement;
-  let input: HTMLTextAreaElement;
-  let sourceInput: HTMLInputElement;
-  let template: HTMLInputElement;
+  let input = $state<HTMLTextAreaElement>();
+  let sourceInput = $state<HTMLInputElement>();
+  let template = $state<HTMLInputElement>();
   let results = $state.raw<PeakResult[]>([]);
   let table = $state.raw<JulichTable | null>(null);
   let filter = $state<PeakFilter>('all');
@@ -94,15 +94,15 @@
     attempted = true;
     failed = false;
     if (invalid) {
-      input.focus();
+      input?.focus();
       return;
     }
     if (source === null) {
-      sourceInput.focus();
+      sourceInput?.focus();
       return;
     }
     if (!confirmed) {
-      template.focus();
+      template?.focus();
       return;
     }
     busy = true;
@@ -127,14 +127,14 @@
     confirmed = false;
     attempted = false;
     failed = false;
-    input.focus();
+    input?.focus();
   }
   async function edit() {
     table = null;
     results = [];
     attempted = false;
     await tick();
-    input.focus();
+    input?.focus();
   }
   async function inspect(row: PeakResult) {
     problem = null;
@@ -471,7 +471,7 @@
     li .measure {
       text-align: right;
     }
-    @media (hover: hover) {
+    @media (hover: hover) and (pointer: fine) {
       .action:enabled:hover {
         background: var(--surface-tonal-hover);
       }
@@ -480,7 +480,7 @@
         text-underline-offset: 0.2em;
       }
     }
-    @media (max-width: 800px) {
+    @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       .peaks :global(.dialog) {
         width: 100vw;
       }

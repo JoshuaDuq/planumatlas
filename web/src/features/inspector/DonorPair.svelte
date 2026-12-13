@@ -374,7 +374,7 @@
     .choice .note {
       display: block;
     }
-    @media (hover: hover) {
+    @media (hover: hover) and (pointer: fine) {
       .choice:hover {
         background: var(--surface-tonal);
       }
@@ -383,7 +383,7 @@
         text-underline-offset: 3px;
       }
     }
-    @media (max-width: 800px) {
+    @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       .pair :global(.dialog) {
         width: 100vw;
       }

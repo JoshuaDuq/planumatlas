@@ -536,7 +536,7 @@
     .draw .primary:disabled {
       cursor: default;
     }
-    @media (hover: hover) {
+    @media (hover: hover) and (pointer: fine) {
       .draw .primary:hover:enabled {
         background: var(--primary-fill-hover);
       }
@@ -549,7 +549,7 @@
         background: var(--surface-tonal);
       }
     }
-    @media (max-width: 800px) {
+    @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       .finder :global(.dialog) {
         width: 100vw;
       }

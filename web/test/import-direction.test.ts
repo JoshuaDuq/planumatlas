@@ -64,6 +64,16 @@ const ALLOWANCES: readonly Allowance[] = [
     why: 'The guide shows its docked Linked MRI stops only where the sections would dock the dialog.',
   },
   {
+    from: ['features/circuits/LandmarkSections.svelte', 'features/circuits/landmark-sections.ts'],
+    to: [
+      'features/sections/mpr-draw.ts',
+      'features/sections/mpr-geometry.ts',
+      'features/sections/mpr-series.ts',
+      'features/sections/mpr-words.ts',
+    ],
+    why: "A circuit's landmark tour samples and draws its T1 plates as the Linked MRI does.",
+  },
+  {
     from: ['features/lesion/'],
     to: ['features/inspector/inspector.css'],
     why: "The lesion and coordinate reports are laid out on the region inspector's stylesheet.",

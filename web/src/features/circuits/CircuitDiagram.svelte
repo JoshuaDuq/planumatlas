@@ -205,7 +205,7 @@
       padding: 0;
       cursor: pointer;
     }
-    @media (hover: hover) {
+    @media (hover: hover) and (pointer: fine) {
       .trace:hover {
         text-decoration: underline;
         text-underline-offset: 3px;

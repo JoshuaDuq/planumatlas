@@ -55,9 +55,10 @@ export const fr: typeof en = {
   route: 'Trajet choisi',
   open: 'Choisissez le nom d’un repère pour l’ouvrir sur le cerveau.',
   reveal: 'Suivez les flèches jusqu’à la destination.',
-  opposite: (name) => `Les deux voies donnent des changements opposés au niveau de « ${name} ».`,
+  opposite: (name) =>
+    `Les deux voies donnent des changements opposés au niveau de «\u00a0${name}\u00a0».`,
   result: (name, up) =>
-    `Sur ce trajet, le signe au niveau de « ${name} » indique une ${up ? 'hausse' : 'baisse'}.`,
+    `Sur ce trajet, le signe au niveau de «\u00a0${name}\u00a0» indique une ${up ? 'hausse' : 'baisse'}.`,
   keep: 'Conserve le sens',
   flip: 'Inverse le sens',
   animal: { monkey: 'singe', mouse: 'souris' },
@@ -68,5 +69,5 @@ export const fr: typeof en = {
     'Le schéma retient la composante excitatrice précoce du noyau sous-thalamique vers le GPi. Chez le singe, une inhibition lui a succédé.',
   branch:
     'Chez le singe-écureuil, le traçage a montré des axones du putamen qui se ramifient dans les deux segments du pallidum. Séparer les deux trajets simplifie le raisonnement.',
-  inspect: (name) => `Ouvrir « ${name} » sur le cerveau`,
+  inspect: (name) => `Ouvrir «\u00a0${name}\u00a0» sur le cerveau`,
 };

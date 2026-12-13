@@ -66,7 +66,7 @@ export const fr: typeof en = {
   match: {
     title: 'Associer des parcelles entières',
     intro: (atlas: string) =>
-      `Quelles parcelles entières de l’atlas ${atlas} recouvrent le mieux cette région ? Le meilleur choix maximise le coefficient de Dice sur la surface piale de ce cerveau.`,
+      `Quelles parcelles entières de l’atlas ${atlas} recouvrent le mieux cette région\u202f? Le meilleur choix maximise le coefficient de Dice sur la surface piale de ce cerveau.`,
     best: 'Meilleur ensemble',
     single: 'Meilleure parcelle',
     all: 'Tout',

@@ -336,13 +336,13 @@
     .active .landmark {
       background: var(--accent-wash);
     }
-    @media (hover: hover) {
+    @media (hover: hover) and (pointer: fine) {
       button:not([aria-disabled='true']):hover {
         text-decoration: underline;
         text-underline-offset: 3px;
       }
     }
-    @media (max-width: 800px) {
+    @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       .tracer :global(.dialog) {
         width: 100vw;
       }

@@ -194,6 +194,30 @@
   "signsNote": "Signes tels que les énonce l’explication de chaque repère. Les cases ne sont pas des positions et les lignes ne sont pas des trajets de fibres."
  },
  "clinical": {
+  "compare": {
+   "title": "Comparer les déficits",
+   "pick": [
+    "[\"Alpha\"] → \"Comparer «<NBSP>Alpha<NBSP>» à un autre profil\"",
+    "[\"\"] → \"Comparer «<NBSP><NBSP>» à un autre profil\""
+   ],
+   "commonLabel": "Région commune",
+   "commonPaper": "Publication commune",
+   "change": "Changer de profil",
+   "labels": "Régions de l’atlas",
+   "papers": "Publications",
+   "both": "Dans les deux profils",
+   "only": [
+    "[\"Alpha\"] → \"Uniquement dans «<NBSP>Alpha<NBSP>»\"",
+    "[\"\"] → \"Uniquement dans «<NBSP><NBSP>»\""
+   ],
+   "noLabels": "Aucune région de l’atlas en commun.",
+   "noPapers": "Aucune publication en commun.",
+   "unmapped": "Observations sans correspondance dans l’atlas",
+   "labelNote": "Une correspondance exige la même région du même atlas et le même côté. La cartographie est approximative. Une région commune peut recouvrir des lésions distinctes et des régions différentes ne prouvent pas une dissociation.",
+   "paperNote": "Chaque PMID compte une seule fois. Un article peut étayer une observation et en nuancer une autre. Plusieurs articles peuvent décrire les mêmes patients.",
+   "scope": "La comparaison inclut toutes les observations des deux profils. Les références portent sur chaque observation dans son ensemble. Une entrée propre à un profil reste possible dans l’autre.",
+   "csv": "Télécharger les données probantes (CSV)"
+  },
   "deficits": "Déficits",
   "search": "Rechercher un déficit",
   "searchLabel": "Rechercher un déficit ou une fonction cognitive",
@@ -312,6 +336,40 @@
    "[\"\"] → \"Recouvrement avec \""
   ],
   "partner": "Comparer avec",
+  "match": {
+   "title": "Associer des parcelles entières",
+   "intro": [
+    "[\"Alpha\"] → \"Quelles parcelles entières de l’atlas Alpha recouvrent le mieux cette région<NNBSP>? Le meilleur choix maximise le coefficient de Dice sur la surface piale de ce cerveau.\"",
+    "[\"\"] → \"Quelles parcelles entières de l’atlas  recouvrent le mieux cette région<NNBSP>? Le meilleur choix maximise le coefficient de Dice sur la surface piale de ce cerveau.\""
+   ],
+   "best": "Meilleur ensemble",
+   "single": "Meilleure parcelle",
+   "all": "Tout",
+   "clear": "Effacer",
+   "selected": [
+    "[\"Alpha\"] → \"Alpha parcelle sélectionnée\"",
+    "[\"\"] → \" parcelle sélectionnée\""
+   ],
+   "covered": "Part de la région couverte",
+   "inside": "Part de l’ensemble dans la région",
+   "shared": "Surface commune",
+   "missed": "Région non couverte",
+   "extra": "Ensemble hors région",
+   "outline": "Tracer sur le cerveau",
+   "column": "Parcelle",
+   "regionShare": "% de la région",
+   "parcelShare": "% de la parcelle",
+   "unassigned": [
+    "[\"Alpha\"] → \"La part non assignée de la région (Alpha) reste hors de tout ensemble.\"",
+    "[\"\"] → \"La part non assignée de la région () reste hors de tout ensemble.\""
+   ],
+   "none": "Aucune parcelle nommée ne recouvre cette région.",
+   "export": "Télécharger l’ensemble en CSV",
+   "method": "Le coefficient de Dice est le double de la surface commune divisé par la somme des surfaces de la région et de l’ensemble. Chaque parcelle cochée est retenue en entier. Seules les parcelles nommées qui recouvrent la région en partie ou en totalité sont proposées. Les colonnes rapportent chaque intersection à la surface de la région puis à celle de la parcelle.",
+   "source": "Dice (1945)",
+   "data": "Surfaces piales (JSON)",
+   "limits": "Une correspondance spatiale ne suffit pas à établir une fonction commune."
+  },
   "denominator": "Parts de toute la surface piale de cette région.",
   "highlightWith": "Tracer le recouvrement avec",
   "ofRegion": "de cette région",
@@ -613,6 +671,7 @@
   "explode": "Vue éclatée",
   "explodeHint": "Les structures gardent leur forme mesurée<NNBSP>; seule leur place change.",
   "names": "Noms sur le cerveau",
+  "sets": "Jeux de surlignages",
   "namesHint": "Les régions tournées vers vous, les plus grandes d’abord<NNBSP>; zoomez pour nommer les plus petites.",
   "surfaceColors": {
    "tissue": "Tissu",
@@ -698,6 +757,7 @@
    "[\"\",\"Alpha\"] → \" à Alpha\""
   ],
   "networkMatrix": "Matrice de corrélation",
+  "networkMaps": "Comparer les cartes de réseaux",
   "bordersKey": [
    "[\"Alpha\"] → \"Limites de Alpha\"",
    "[\"\"] → \"Limites de \""
@@ -2553,6 +2613,7 @@
  "cerebellarFunctions": {
   "heading": "Régions fonctionnelles (atlas de groupe)",
   "basis": "Part des voxels de la structure sélectionnée dans chaque région fonctionnelle.",
+  "browser": "Comparer les lobules cérébelleux",
   "unassigned": [
    "[\"Alpha\"] → \"Alpha ne se trouve dans aucune région que l’atlas trace sur ce cerveau.\"",
    "[\"\"] → \" ne se trouve dans aucune région que l’atlas trace sur ce cerveau.\""
@@ -3531,5 +3592,744 @@
   "zoomIn": "Zoom avant",
   "zoomOut": "Zoom arrière",
   "panHint": "Une fois la vue agrandie, faites glisser ou appuyez sur les flèches pour la déplacer."
+ },
+ "bilateral-effects": {
+  "measure": "Mesure",
+  "thickness": "Épaisseur corticale",
+  "volume": "Volume sous-cortical",
+  "pivot": "Affichage",
+  "pair": "Une région",
+  "study": "Une étude",
+  "region": "Région des deux côtés",
+  "group": "Groupe étudié",
+  "across": [
+   "[\"Alpha\"] → \"Toutes les régions pour Alpha\"",
+   "[\"\"] → \"Toutes les régions pour \""
+  ],
+  "within": [
+   "[\"Alpha\"] → \"Comparer les études pour Alpha\"",
+   "[\"\"] → \"Comparer les études pour \""
+  ],
+  "open": [
+   "[\"Alpha\",\"\"] → \"Ouvrir Alpha ·  sur le cerveau\"",
+   "[\"\",\"Alpha\"] → \"Ouvrir  · Alpha sur le cerveau\""
+  ],
+  "pickStudy": "Choisissez le nom d’une étude pour voir ses autres régions.",
+  "pickPair": "Choisissez le nom d’une région pour voir les autres études.",
+  "warning": "Chaque point compare deux groupes. Ces tests n’évaluent pas les différences entre hémisphères ou entre troubles et ne permettent pas de prédire un résultat individuel.",
+  "method": "Lire les estimations",
+  "meaning": "Chaque point représente la différence standardisée entre patients et témoins selon la boîte à outils ENIGMA. Une valeur négative indique une moyenne plus faible chez les patients. L’échelle reste fixe pour chaque mesure.",
+  "dots": [
+   "[\"Alpha\"] → \"Les points pleins satisfont au critère de taux de fausses découvertes (FDR) de Alpha dans le tableau source. Les points creux ne le satisfont pas. Un zéro affiché peut provenir de l’arrondi.\"",
+   "[\"\"] → \"Les points pleins satisfont au critère de taux de fausses découvertes (FDR) de  dans le tableau source. Les points creux ne le satisfont pas. Un zéro affiché peut provenir de l’arrondi.\""
+  ],
+  "source": "Les valeurs proviennent des fichiers indiqués de la boîte à outils. Les articles décrivent les analyses originales. Les effectifs disponibles sont les médianes des lignes du tableau et peuvent différer du total de l’étude.",
+  "correction": "Rectificatif",
+  "corrected": "La boîte à outils ne précise pas si ces corrections ont été intégrées.",
+  "published": "FDR du tableau source",
+  "calculated": "Benjamini–Hochberg appliqué aux valeurs p publiées",
+  "contrast": "Comparaison des seuils de significativité entre groupes",
+  "passed": [
+   "[\"Alpha\"] → \"Critère FDR de Alpha satisfait\"",
+   "[\"\"] → \"Critère FDR de  satisfait\""
+  ],
+  "missed": "Critère non satisfait",
+  "missing": "Non rapporté",
+  "pooled": "Les deux",
+  "pooledNote": "Cette étude donne une seule valeur pour les deux côtés réunis.",
+  "title": "Tailles d’effet",
+  "tested": [
+   "[\"Alpha\"] → \"Alpha régions testées\"",
+   "[\"\"] → \" régions testées\""
+  ],
+  "patients": "Médiane des effectifs de patients",
+  "controls": "Médiane des effectifs de témoins",
+  "sourceDetails": "Étude et fichier de données",
+  "licence": "Licence de la boîte à outils",
+  "csv": "Enregistrer ce tableau en CSV",
+  "paint": "Peindre les résultats qui satisfont au critère FDR pour les deux mesures",
+  "omitted": "Un tableau source n’a pas pu être vérifié et a été écarté.",
+  "absent": "Aucune étude vérifiée pour cette mesure.",
+  "revision": "Version de la boîte à outils"
+ },
+ "cerebellar-lobules": {
+  "target": "Région ou domaine",
+  "group": "Domaines entiers",
+  "side": "Côté de la carte",
+  "both": "Les deux côtés",
+  "sort": "Classer par",
+  "ofSample": "De l’échantillon",
+  "ofLobule": "Du lobule",
+  "orderSample": "Part de l’échantillon",
+  "orderLobule": "Part du lobule",
+  "sample": "Voxels correspondants dans l’ensemble des lobules",
+  "explanation": "Chaque recouvrement est rapporté à tous les voxels correspondants des lobules de CerebNet, puis à tous les voxels du lobule.",
+  "ranges": [
+   "[\"Alpha\"] → \"La source omet les parts inférieures à Alpha par étiquette. Les hachures indiquent la plage possible.\"",
+   "[\"\"] → \"La source omet les parts inférieures à  par étiquette. Les hachures indiquent la plage possible.\""
+  ],
+  "scope": "Les recouvrements décrivent un atlas de groupe recalé. Ils ne permettent pas de déterminer la fonction chez un individu.",
+  "method": "Interprétation des limites et sources",
+  "details": "Le classement suit la limite inférieure. Planum échantillonne la carte au centre de chaque voxel des lobules. Les tissus en dehors de ces lobules sont exclus. Le côté de la carte et le côté anatomique peuvent différer. Les lobules médians peuvent couvrir les deux côtés.",
+  "bounds": "Le seuil de publication et le nombre de voxels étiquetés restants limitent chaque part omise. Pour calculer les extrêmes d’un lobule, les autres lobules varient en sens inverse. Ces limites reflètent uniquement les omissions. Les erreurs de recalage et de segmentation peuvent aussi modifier le recouvrement.",
+  "mni": "Ici, CerebNet segmente une image moyenne dont les fissures sont floues.",
+  "file": "Effectifs et fractions sources",
+  "open": "Voir le lobule en 3D",
+  "chosen": "Sélection",
+  "matches": "Voxels correspondants",
+  "total": "Voxels du lobule",
+  "unassigned": "Hors des étiquettes de la carte",
+  "omitted": "Omis, toutes étiquettes confondues",
+  "csv": "Tous les lobules · CSV",
+  "possible": "Recouvrement seulement possible ou nul",
+  "unavailable": "Impossible de vérifier les effectifs sources sur cette anatomie.",
+  "undefined": "L’échantillon pourrait être vide. Ses pourcentages sont alors indéfinis."
+ },
+ "donor-pair": {
+  "origin": "Ces coupes proviennent des donneurs de NextBrain. Elles sont distinctes du cerveau affiché dans l’atlas.",
+  "find": "Rechercher une structure, un groupe ou un code NextBrain",
+  "same": "Même donneur seulement",
+  "other": "Choisissez une autre coupe",
+  "n": [
+   "[\"Alpha\"] → \"Alpha coupes\"",
+   "[\"\"] → \" coupes\""
+  ],
+  "noMatch": "Aucune coupe correspondante. Essayez un nom plus court ou incluez les autres donneurs.",
+  "donor": [
+   "[\"Alpha\"] → \"Donneur Alpha\"",
+   "[\"\"] → \"Donneur \""
+  ],
+  "source": "Dépôt de l’étude",
+  "record": "Fiche de la planche",
+  "method": "Échelle, limites et sources",
+  "zoom": "Zoom commun",
+  "width": [
+   "[\"Alpha\"] → \"Alpha de largeur par vue\"",
+   "[\"\"] → \" de largeur par vue\""
+  ],
+  "change": "Changer la deuxième coupe",
+  "reset": "Recentrer",
+  "fit": "Planches entières",
+  "outlines": "Contours",
+  "ruler": "Règle",
+  "pan": "Faites glisser chaque coupe séparément ou placez-y le focus et utilisez les flèches.",
+  "measure": "Choisissez deux points sur une coupe. Au clavier, déplacez la mire avec les flèches et appuyez sur Entrée. Maj affine le mouvement.",
+  "firstPoint": "Choisissez le second point",
+  "clear": "Effacer la mesure",
+  "outside": "Choisissez un point dans la planche.",
+  "waiting": "Chargement de la coupe…",
+  "retry": "Réessayer",
+  "back": "Retour",
+  "frame": [
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha · donneur  · Alpha\"",
+   "[\"\",\"Alpha\",\"\"] → \" · donneur Alpha · \""
+  ],
+  "distinct": "Les deux vues ont la même échelle physique. Les coupes sont indépendantes. Les hachures délimitent l’espace hors du cadrage.",
+  "limits": "La règle mesure une distance approximative en ligne droite sur cette préparation. L’échelle commune ne recale pas les coupes et ne permet pas de conclure à une différence de taille anatomique. Le plan, le donneur et le niveau de coupe peuvent varier.",
+  "methodText": "L’échelle repose sur la largeur du champ et le nombre de pixels de chaque planche. Les deux hémisphères d’une même étiquette renvoient à la même planche. Le côté indiqué est celui du donneur."
+ },
+ "endpoint-search": {
+  "unavailable": "Le tableau des extrémités ne correspond pas à cette anatomie ou à cette reconstruction.",
+  "intro": [
+   "[\"Alpha\",\"\"] → \"Cherchez les faisceaux dont au moins  des extrémités sont proches d’une région de Destrieux. Le rayon de Alpha s’applique sur la grille après arrondi de la position de chaque extrémité.\"",
+   "[\"\",\"Alpha\"] → \"Cherchez les faisceaux dont au moins Alpha des extrémités sont proches d’une région de Destrieux. Le rayon de  s’applique sur la grille après arrondi de la position de chaque extrémité.\""
+  ],
+  "warning": "Une extrémité peut compter pour plusieurs régions. Deux colonnes positives ne prouvent pas qu’une même trajectoire relie ces régions.",
+  "search": "Rechercher un nom ou une abréviation de Destrieux",
+  "side": "Hémisphère",
+  "either": "Les deux",
+  "count": [
+   "[\"Alpha\"] → \"Alpha régions\"",
+   "[\"\"] → \" régions\""
+  ],
+  "bundles": "Faisceaux",
+  "measure": [
+   "[\"Alpha\"] → \"Part des extrémités à Alpha ou moins sur la grille\"",
+   "[\"\"] → \"Part des extrémités à  ou moins sur la grille\""
+  ],
+  "more": "Plus de régions",
+  "back": "Retour à la comparaison",
+  "none": "Aucun nom correspondant. Essayez un mot plus court ou les deux hémisphères.",
+  "add": "Ajouter une région",
+  "other": "Ajouter le côté opposé",
+  "remove": "Retirer",
+  "scope": "Afficher les faisceaux au seuil",
+  "any": "Au moins une",
+  "each": "Toutes",
+  "all": "Tous les faisceaux",
+  "chosen": "Régions à comparer",
+  "column": "Trier par",
+  "table": "Part des extrémités du faisceau proches de chaque région",
+  "sort": [
+   "[\"Alpha\"] → \"Choisissez une colonne pour trier. Sous Alpha, la part exacte est inconnue.\"",
+   "[\"\"] → \"Choisissez une colonne pour trier. Sous , la part exacte est inconnue.\""
+  ],
+  "empty": "Aucun faisceau ne répond à ce critère. Choisissez Tous les faisceaux pour voir les limites du relevé.",
+  "ends": [
+   "[\"Alpha\"] → \"Alpha extrémités\"",
+   "[\"\"] → \" extrémités\""
+  ],
+  "draw": "Voir la sélection seule",
+  "clear": "Effacer",
+  "maximum": [
+   "[\"Alpha\"] → \"Choisissez jusqu’à Alpha faisceaux. Changer de filtre ou de région efface la sélection.\"",
+   "[\"\"] → \"Choisissez jusqu’à  faisceaux. Changer de filtre ou de région efface la sélection.\""
+  ],
+  "minimum": [
+   "[\"Alpha\"] → \"La longueur minimale de Alpha ne s’applique qu’au dessin.\"",
+   "[\"\"] → \"La longueur minimale de  ne s’applique qu’au dessin.\""
+  ],
+  "export": "Tous les faisceaux (CSV)",
+  "details": "Décompte des extrémités",
+  "data": "Tableau des extrémités",
+  "run": "Données de reconstruction",
+  "notes": "Le tableau comprend les deux extrémités de chaque trajectoire du faisceau entier, quels que soient les filtres d’affichage. Chaque extrémité est ramenée au centre du voxel le plus proche avant de chercher les voxels étiquetés dans le rayon indiqué. Cette mesure décrit une reconstruction chez une personne. Elle ne permet pas de déterminer la force d’une connexion.",
+  "limits": "RecoBundles et TractSeg emploient des définitions différentes. Les faisceaux entiers et leurs segments peuvent se chevaucher. Comparez les lignes sans les additionner."
+ },
+ "field-sweep": {
+  "intro": [
+   "[\"Alpha\"] → \"Gardez un rayon de Alpha et déplacez le point en passant par la fixation. Choisissez une position pour examiner son territoire cortical prédit.\"",
+   "[\"\"] → \"Gardez un rayon de  et déplacez le point en passant par la fixation. Choisissez une position pour examiner son territoire cortical prédit.\""
+  ],
+  "axis": "Direction",
+  "axes": {
+   "horizontal": "Vers la droite",
+   "vertical": "Vers le haut",
+   "dot": "Vers le point"
+  },
+  "extent": "Étendue",
+  "chart": "Aire visuelle",
+  "all": "V1–V3",
+  "legend": {
+   "left": "Hémisphère gauche",
+   "right": "Hémisphère droit"
+  },
+  "hatched": [
+   "[\"Alpha\"] → \"Extrapolé au-delà de Alpha\"",
+   "[\"\"] → \"Extrapolé au-delà de \""
+  ],
+  "position": "Position en degrés sur la droite",
+  "zero": "Aucun centre prédit dans l’aire choisie ne tombe dans ces points.",
+  "at": [
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha sur la droite · x  · y Alpha\"",
+   "[\"\",\"Alpha\",\"\"] → \" sur la droite · x Alpha · y \""
+  ],
+  "apply": "Voir sur la carte",
+  "subset": "La deuxième valeur de chaque cellule indique la portion extrapolée comprise dans le total.",
+  "noSubset": "Aucune surface extrapolée à cette position.",
+  "part": "dont",
+  "partial": [
+   "[\"Alpha\"] → \"Ce point dépasse la limite du modèle à Alpha. Le tableau ne compte que les centres du modèle.\"",
+   "[\"\"] → \"Ce point dépasse la limite du modèle à . Le tableau ne compte que les centres du modèle.\""
+  ],
+  "model": "Le modèle prédit les centres des champs récepteurs à partir de l’anatomie. Aucune rétinotopie n’a été mesurée dans ce cerveau.",
+  "download": "Toutes les positions (CSV)",
+  "notes": "Lecture du graphique et sources",
+  "guide": "Le zéro marque la fixation. Les positions positives suivent la direction choisie. Les deux barres à chaque position ont la même échelle sur tout le graphique. Elle varie selon l’étendue ou l’aire choisie.",
+  "method": [
+   "[\"Alpha\"] → \"Nous additionnons la surface à mi-épaisseur des sommets dont le centre prédit du champ récepteur tombe dans le point ou sur son bord. Les hachures indiquent la part dont les centres dépassent Alpha de la fixation, au-delà du stimulus HCP. Les couleurs de la carte indiquent l’intensité de la réponse prédite.\"",
+   "[\"\"] → \"Nous additionnons la surface à mi-épaisseur des sommets dont le centre prédit du champ récepteur tombe dans le point ou sur son bord. Les hachures indiquent la part dont les centres dépassent  de la fixation, au-delà du stimulus HCP. Les couleurs de la carte indiquent l’intensité de la réponse prédite.\""
+  ],
+  "credit": "Remerciements au HCP"
+ },
+ "highlight-sets": {
+  "intro": "Réunissez des régions de plusieurs couches. Appliquer modifie les surlignages et conserve les couches actuelles.",
+  "find": "Rechercher",
+  "paste": "Coller",
+  "draft": "Brouillon",
+  "jump": "Voir le brouillon",
+  "back": "Retour aux choix",
+  "search": "Nom, synonyme ou identifiant",
+  "clearSearch": "Effacer la recherche",
+  "all": "Tous les côtés",
+  "side": "Côté",
+  "available": "Couches actuelles uniquement",
+  "matches": "Résultats",
+  "current": "Région sélectionnée",
+  "more": "Afficher la suite",
+  "none": "Aucune région correspondante.",
+  "full": "Brouillon complet. Retirez une région pour en ajouter une autre.",
+  "example": "Collez les identifiants exacts de Planum ou les noms uniques de la source, séparés par une virgule, une tabulation ou un saut de ligne. Respectez la casse. Vous pouvez aussi coller un lien Planum pour cette anatomie. Seuls les surlignages seront lus.",
+  "input": "Liste de régions ou lien",
+  "add": "Ajouter au brouillon",
+  "replace": "Remplacer le brouillon",
+  "preview": "Après importation",
+  "issue": {
+   "anatomy": "Utilisez un lien précisant cette anatomie.",
+   "link": "Utilisez un seul lien avec des surlignages valides.",
+   "unknown": "Identifiant ou nom source inconnu",
+   "ambiguous": "Plusieurs résultats. Utilisez l’identifiant Planum de l’atlas et du côté voulus",
+   "duplicate": "Région en double",
+   "full": "Le résultat dépasserait la limite de surlignages.",
+   "empty": "Saisissez une sélection.",
+   "long": "Cette sélection est trop longue."
+  },
+  "undo": "Annuler la modification",
+  "clear": "Vider le brouillon",
+  "restore": "Reprendre les surlignages actuels",
+  "unused": "Cherchez une région ou collez une liste.",
+  "apply": "Appliquer les surlignages",
+  "clearAll": "Retirer tous les surlignages",
+  "file": "Télécharger identifiants et couleurs",
+  "sources": "Sources des régions et format du fichier",
+  "how": "Le fichier texte contient l’anatomie, les identifiants et les couleurs. Collez son contenu ici pour les rétablir. Les noms et autres réglages sont exclus du fichier.",
+  "manifest": "Manifeste des régions",
+  "credit": "Remerciements au HCP",
+  "error": "Impossible de charger les remerciements.",
+  "retry": "Réessayer"
+ },
+ "landmark-sections": {
+  "title": "Repères du parcours en IRM",
+  "view": "Plans de coupe",
+  "tour": "Plans du parcours",
+  "field": "Largeur du champ",
+  "overview": "Coupes entières",
+  "detail": "Centrer sur chaque repère · 2×",
+  "practice": "Placer les repères",
+  "back": "Étudier les coupes",
+  "reveal": "Vérifier les positions",
+  "again": "Réessayer",
+  "loaded": "Chargement des coupes T1…",
+  "error": "Impossible de préparer ces coupes IRM.",
+  "open": "Ouvrir le repère en 3D",
+  "mark": "Marquer cette coupe",
+  "placed": "Placés",
+  "skipped": "Sans réponse",
+  "your": "Votre marque",
+  "anchor": "Point de l’atlas",
+  "distance": "Distance",
+  "mean": "Distance moyenne des marques placées",
+  "notes": "Lecture des coupes et sources",
+  "source": "Anatomie et points de repère",
+  "volume": "Grille et fenêtre T1",
+  "tourSources": "Références du parcours",
+  "introduction": "Chaque coupe T1 passe par un point de l’atlas. Les numéros suivent le parcours. Les cercles indiquent des points dans les régions étiquetées, sans tracer de connexions ni délimiter ces régions.",
+  "task": "Placez une marque pour chaque repère nommé. Touchez la coupe ou utilisez les flèches à partir du centre. Avec Maj, le pas passe à cinq millimètres. Vous pouvez vérifier une série incomplète.",
+  "reviewed": "Les croix dorées indiquent vos marques et les cercles blancs les points de l’atlas. La distance au point mesure le placement sur cette coupe. D’autres points peuvent aussi appartenir à la région indiquée.",
+  "missing": "Le parcours passe aussi par un modèle de moelle épinière positionné séparément. Il n’y a pas de coupe correspondante ici.",
+  "positions": "Coordonnées RAS de surface en millimètres. Les coupes ont la même largeur de champ et utilisent la fenêtre T1 publiée. Le plan de chaque repère est celui préparé pour l’IRM liée. La vue détaillée divise le champ par deux et centre chaque coupe séparément.",
+  "limits": "Les étiquettes proviennent de l’atlas. Certains repères couvrent une région plus large que celle de l’étape et le contraste T1 ne permet pas toujours d’en voir les limites. L’exercice utilise le champ entier. La moyenne exclut les coupes sans marque. Rien n’est enregistré."
+ },
+ "language-parcels": {
+  "title": "Chevauchement du réseau du langage par région",
+  "prompt": "Quelle part de chaque région atteint le seuil choisi parmi les 804 personnes de l’étude LanA<NNBSP>?",
+  "group": "Cette carte de groupe ne localise pas les aires du langage d’une personne.",
+  "atlas": "Atlas cortical",
+  "side": "Hémisphère",
+  "both": "Les deux",
+  "left": "Gauche",
+  "right": "Droit",
+  "sort": "Trier par",
+  "count": "Voxels",
+  "share": "Part de la région",
+  "peak": "Chevauchement maximal",
+  "people": "Part minimale des personnes",
+  "minimum": [
+   "[\"Alpha\"] → \"Au moins Alpha sur 804 par voxel\"",
+   "[\"\"] → \"Au moins  sur 804 par voxel\""
+  ],
+  "total": "Voxels au seuil choisi",
+  "gap": "Dont sans attribution",
+  "rounding": "Les décomptes ne retiennent que les voxels qui atteignent le seuil avec certitude après l’arrondi de la valeur enregistrée. Le fichier du tableau donne les deux bornes.",
+  "search": "Région ou identifiant",
+  "clear": "Effacer la recherche",
+  "none": "Aucune région ne correspond.",
+  "regions": "Régions",
+  "back": "Retour aux régions",
+  "label": "Tous les voxels de la région",
+  "missing": "Aucun voxel portant cette étiquette.",
+  "detail": "Voxels par seuil",
+  "bar": "Choisir un seuil. Chaque barre indique la part de la région entière qui l’atteint avec certitude.",
+  "atPeak": "Personnes par voxel au maximum enregistré",
+  "ties": "Voxels à cette valeur",
+  "location": "Premier du fichier · RAS de surface",
+  "show": "Voir le maximum sur l’IRM liée",
+  "stage": [
+   "[\"Alpha\"] → \"L’IRM liée conserve Alpha et colore la carte à partir de 10<NNBSP>%, quels que soient les réglages du tableau.\"",
+   "[\"\"] → \"L’IRM liée conserve  et colore la carte à partir de 10<NNBSP>%, quels que soient les réglages du tableau.\""
+  ],
+  "under": "Sous le seuil de couleur de l’IRM.",
+  "blank": "Aucune valeur positive de la carte.",
+  "notes": "Lecture des nombres et sources",
+  "method": "Lipkin et ses collègues ont comparé des phrases à un contrôle chez chaque personne et retenu les 10<NNBSP>% de sommets corticaux répondant le plus, les deux hémisphères réunis. Planum reporte le chevauchement selon les plis du cortex et attribue à chaque voxel du ruban cortical la valeur du sommet le plus proche sur la surface piale ou celle de la substance blanche.",
+  "formula": "L’octet contient la fraction des personnes multipliée par 255 puis arrondie. Pour un octet q, on retient les entiers dans (q ± 0,5) × 804 / 255 avec une tolérance de 0,01 personne de chaque côté pour l’arrondi à la source. Ces bornes décrivent uniquement la précision du stockage.",
+  "grid": "Planum fait coïncider les centres des voxels de 1<NNBSP>mm³ des deux grilles. Destrieux utilise les étiquettes corticales d’origine. Les autres atlas projettent les étiquettes de surface dans le ruban. Le dénominateur inclut tous les voxels de la région, y compris les zéros et les voxels hors de la carte. Les voxels sans attribution restent à part.",
+  "limits": "Le tableau mesure un volume. Le volet principal mesure une surface. Une absence de couverture ne permet pas d’exclure un rôle dans le langage. Les coordonnées suivent les axes FreeSurfer de cette anatomie.",
+  "export": "Télécharger le CSV",
+  "scope": "Toutes les régions et les zones sans attribution des hémisphères choisis, quelle que soit la recherche.",
+  "loading": "Lecture de la carte du langage et des étiquettes…",
+  "error": "Impossible de faire correspondre les grilles du langage et des étiquettes.",
+  "mriError": "Impossible d’ouvrir l’IRM liée."
+ },
+ "layer-profiles": {
+  "context": "BigBrain · un seul cerveau étudié après la mort. Les barres représentent les épaisseurs relatives dans chaque parcelle, indépendamment du cerveau à l’écran.",
+  "choose": "Choisir les parcelles",
+  "plot": "Voir les profils",
+  "layer": "Couche à comparer",
+  "depth": "Profondeur depuis la pie-mère",
+  "key": "Le trait vertical marque la même profondeur relative dans chaque barre. La bande en surbrillance correspond à la couche choisie.",
+  "pia": "Pie-mère",
+  "white": "Substance blanche",
+  "reference": "Référence",
+  "difference": "Écart à la référence en points de pourcentage",
+  "cursor": [
+   "[\"Alpha\",\"\"] → \"Alpha · couche \"",
+   "[\"\",\"Alpha\"] → \" · couche Alpha\""
+  ],
+  "depthRange": [
+   "[\"Alpha\",\"\",\"Alpha\"] → \"La couche Alpha s’étend de  à Alpha\"",
+   "[\"\",\"Alpha\",\"\"] → \"La couche  s’étend de Alpha à \""
+  ],
+  "open": [
+   "[\"Alpha\"] → \"Ouvrir Alpha sur le cerveau\"",
+   "[\"\"] → \"Ouvrir  sur le cerveau\""
+  ],
+  "remove": [
+   "[\"Alpha\"] → \"Retirer Alpha\"",
+   "[\"\"] → \"Retirer \""
+  ],
+  "suggestion": "La première paire illustre le plus grand écart à la référence pour la part de la couche IV dans cet atlas.",
+  "search": "Nom ou code de la parcelle",
+  "clear": "Effacer la recherche",
+  "side": "Hémisphère",
+  "both": "Les deux",
+  "order": "Tri selon la part de la couche",
+  "high": "Part décroissante",
+  "low": "Part croissante",
+  "patchesOnly": "Aires avec comptage cellulaire seulement",
+  "matched": [
+   "[\"Alpha\",\"\"] → \"Alpha parcelles sur  avec un profil\"",
+   "[\"\",\"Alpha\"] → \" parcelles sur Alpha avec un profil\""
+  ],
+  "limit": "Retirez une parcelle avant d’en ajouter une.",
+  "number": [
+   "[\"Alpha\",\"\"] → \"Alpha / \"",
+   "[\"\",\"Alpha\"] → \" / Alpha\""
+  ],
+  "empty": "Aucune parcelle ne correspond à ces filtres.",
+  "previous": "Précédent",
+  "next": "Suivant",
+  "selected": "Sélection",
+  "add": "Ajouter",
+  "cells": "Cellules par (0,1<NNBSP>mm)³",
+  "cellNote": "Moyenne ± écart-type des images. Le comptage inclut tous les corps cellulaires segmentés. Les deux hémisphères renvoient au même échantillon pour une aire.",
+  "patches": [
+   "[\"Alpha\"] → \"Alpha images\"",
+   "[\"\"] → \" images\""
+  ],
+  "missing": "Aucun comptage cellulaire pour les autres parcelles.",
+  "csv": "Enregistrer les six couches en CSV",
+  "sources": "Méthode et sources",
+  "method": "La largeur de chaque bande représente l’épaisseur moyenne d’une couche, pondérée par la surface, divisée par la somme des six moyennes. Le cumul de ces parts donne un profil schématique. Sur une limite interne, le trait indique la couche la plus profonde des deux. À 100<NNBSP>%, il indique la dernière bande.",
+  "basis": "Après recalage sur fsaverage, les couches sont associées aux parcelles par leur nom et leur hémisphère. Ces moyennes par parcelle ne permettent ni de localiser une couche sur une IRM ni de mesurer son épaisseur en millimètres.",
+  "licence": "BigBrain et comptages cellulaires · CC BY-NC-SA 4.0",
+  "counts": "Comptage cellulaire · Dickscheid et coll. (EBRAINS)"
+ },
+ "morphometry": {
+  "title": "Comparer gauche et droite",
+  "more": "Afficher plus",
+  "individual": "Un seul individu",
+  "template": "Gabarit mis à l’échelle",
+  "precision": "Les écarts sont calculés avant arrondi.",
+  "limits": "Les étiquettes portent le même nom dans la source. Leurs limites peuvent différer. Ces écarts ne prouvent ni dominance ni maladie.",
+  "bias": "La parcellisation automatique peut biaiser les écarts de surface.",
+  "atlas": "Jeu d’étiquettes",
+  "measure": "Mesure",
+  "area": "Surface",
+  "volume": "Volume",
+  "thickness": "Épaisseur moyenne",
+  "sort": "Ordre",
+  "name": "Nom",
+  "magnitude": "Plus grand écart relatif",
+  "difference": "Plus grand écart en unités",
+  "left": "Indice décroissant",
+  "right": "Indice croissant",
+  "search": "Nom ou étiquette",
+  "clear": "Effacer la recherche",
+  "paste": "Filtrer par identifiants Planum",
+  "input": "Identifiants des régions",
+  "guide": "Collez la colonne id du tableau des régions, ou séparez les identifiants par des espaces, virgules ou points-virgules. Chaque côté donne la même paire, comptée une fois. Seules les paires de ce jeu et de cette mesure sont retenues.",
+  "matched": [
+   "[\"Alpha\",\"\"] → \"Alpha sur  identifiants distincts reconnus avant le filtre par nom.\"",
+   "[\"\",\"Alpha\"] → \" sur Alpha identifiants distincts reconnus avant le filtre par nom.\""
+  ],
+  "reset": "Effacer les identifiants",
+  "unmatched": "Identifiants non reconnus",
+  "pairs": "Paires",
+  "excluded": "Étiquettes exclues",
+  "noMatches": "Aucune paire. Vérifiez le jeu, la mesure et les filtres.",
+  "current": "Sélection en premier",
+  "absent": "Aucune paire admissible pour cette région et cette mesure.",
+  "csv": "Paires · CSV",
+  "credit": "Mention HCP indisponible. Réessayez pour activer le CSV.",
+  "region": "Région",
+  "delta": "Gauche − droite",
+  "index": "Indice",
+  "formula": "Indice = 100 × (gauche − droite) / moyenne des deux côtés.",
+  "scale": "Échelle du jeu entier",
+  "action": "Ouvrez une ligne pour voir chaque côté en 3D.",
+  "open": "Ouvrir",
+  "sd": "Écart type entre sommets",
+  "methods": "Appariement, mesures et sources",
+  "join": "Chaque côté doit avoir une seule surface de même nom source dans le jeu, après retrait du préfixe de côté pour HCP-MMP et aseg. Les unités pédagogiques doivent aussi provenir de la même segmentation. Les numéros des réseaux de Schaefer sont exclus.",
+  "mesh": "La surface est la somme des aires des triangles du maillage pial publié, quelle que soit la surface affichée.",
+  "voxels": "Le volume repose sur le nombre de voxels segmentés et leur taille sur chaque grille source. Les unités pédagogiques peuvent regrouper plusieurs étiquettes.",
+  "vertices": "L’épaisseur FreeSurfer est la moyenne sur les sommets sources de la parcelle. L’écart type décrit la variation dans cette parcelle. Les moyennes nulles sont exclues.",
+  "midline": "Ligne médiane",
+  "label": "Source absente ou incohérente",
+  "unpaired": "Pas de surface opposée unique de même nom source",
+  "invalid": "Mesure absente ou invalide d’un côté au moins",
+  "manifest": "Reconstruction et mesures",
+  "file": "Valeurs d’épaisseur",
+  "source": "Source"
+ },
+ "network-crosswalk": {
+  "title": "Comparer les cartes de réseaux",
+  "intro": "Surface piale commune à deux cartes de groupe sur cette anatomie. Le recouvrement seul ne permet pas d’établir une connexion fonctionnelle.",
+  "a": "Carte A",
+  "b": "Carte B",
+  "network": "Réseau A",
+  "side": "Hémisphères",
+  "both": "Les deux",
+  "left": "Gauche",
+  "right": "Droit",
+  "order": "Trier B par",
+  "area": "Aire commune",
+  "dice": "Indice de Dice",
+  "choose": "Choisissez une ligne pour voir l’aire commune et les parcelles qui y contribuent.",
+  "row": "Réseau B",
+  "shareA": "% de A",
+  "shareB": "% de B",
+  "reverse": "Inverser A et B",
+  "back": "Revoir les lignes",
+  "shared": "Aire commune",
+  "total": "Total",
+  "other": "Aucune surface commune pour cette sélection.",
+  "noDice": "L’indice de Dice est omis pour les surfaces sans attribution.",
+  "contributors": "Parcelles concernées",
+  "intersections": "Intersections des parcelles",
+  "more": "Afficher plus",
+  "open": "Ouvrir en 3D",
+  "stage": "Sélectionnez une parcelle pour ouvrir la région entière en 3D. Cette action peut changer l’atlas cortical.",
+  "names": "Les deux noms sur une ligne désignent la même parcelle de Schaefer dans deux ordres de réseaux différents.",
+  "export": "Toutes les paires de réseaux · CSV",
+  "scope": "Inclut les recouvrements nuls et les surfaces sans attribution pour ces cartes et ces hémisphères.",
+  "loading": "Chargement des intersections sur la pie-mère…",
+  "error": "Impossible de vérifier les attributions de réseaux et les aires piales.",
+  "notes": "Mesure des aires et sources",
+  "method": "Yeo 7 et Yeo 17 répartissent les mêmes parcelles de Schaefer entre leurs réseaux. CAB-NP utilise les aires HCP-MMP. Chaque sommet reçoit un tiers de l’aire de chaque triangle adjacent sur la surface piale d’origine. On additionne les parcelles entières entre cartes de Yeo et les intersections mesurées des parcelles pour CAB-NP.",
+  "ratios": "Chaque pourcentage rapporte l’aire commune à l’aire totale du réseau indiqué, y compris la part sans attribution sur l’autre carte. L’indice de Dice vaut deux fois l’aire commune divisée par la somme des deux aires. Un tiret signale une valeur non définie.",
+  "caveat": "La surface sans attribution comprend les zones hors de chaque annotation corticale. Le recalage et le choix de l’anatomie influent sur le résultat. Un même nom peut couvrir des surfaces différentes.",
+  "license": "CAB-NP · Usage non commercial uniquement",
+  "manifest": "Anatomie et attributions",
+  "cells": "Aires piales",
+  "citations": "Sources primaires"
+ },
+ "peaks": {
+  "title": "Tableau de pics",
+  "intro": "Consultez les cartes de probabilité Julich-Brain aux coordonnées publiées. Seul le gabarit ci-dessous convient. Pour SPM12 ou un gabarit MNI non précisé, utilisez la saisie d’une seule coordonnée.",
+  "label": "Un triplet x, y, z par ligne, en mm",
+  "format": [
+   "[\"Alpha\"] → \"Collez jusqu’à Alpha pics. Séparez les colonnes par des espaces, tabulations, virgules ou points-virgules. Pour ajouter des noms courts, commencez par id,x,y,z et utilisez le même séparateur partout (virgule, tabulation ou point-virgule).\"",
+   "[\"\"] → \"Collez jusqu’à  pics. Séparez les colonnes par des espaces, tabulations, virgules ou points-virgules. Pour ajouter des noms courts, commencez par id,x,y,z et utilisez le même séparateur partout (virgule, tabulation ou point-virgule).\""
+  ],
+  "source": "DOI ou PMID de l’étude (facultatif)",
+  "reader": "Source indiquée par vos soins",
+  "confirm": "Mes coordonnées sont dans le gabarit",
+  "run": "Consulter les cartes",
+  "clear": "Effacer les entrées",
+  "privacy": "Le tableau reste en mémoire jusqu’au rechargement de la page. Seule la coordonnée ouverte est ajoutée au lien de la vue.",
+  "empty": "Entrez au moins une coordonnée.",
+  "invalid": "Vérifiez les trois colonnes et les éventuels identifiants aux lignes suivantes",
+  "limit": [
+   "[\"Alpha\"] → \"Divisez le tableau en groupes de Alpha pics au maximum.\"",
+   "[\"\"] → \"Divisez le tableau en groupes de  pics au maximum.\""
+  ],
+  "badSource": "Entrez un DOI ou un identifiant PubMed, ou laissez le champ vide.",
+  "check": "Confirmez le gabarit utilisé par l’étude.",
+  "back": "Modifier le tableau",
+  "csv": "Tout télécharger (CSV)",
+  "reading": "Lecture des cartes de probabilité…",
+  "failed": "Lecture des cartes impossible. Vérifiez votre connexion et réessayez.",
+  "floor": [
+   "[\"Alpha\"] → \"Toutes les cartes atteignant au moins Alpha au voxel le plus proche. Les cartes peuvent se chevaucher et leurs probabilités ne totalisent pas forcément 100<NNBSP>%. Une lacune indique du cortex que l’atlas n’a pas encore attribué.\"",
+   "[\"\"] → \"Toutes les cartes atteignant au moins  au voxel le plus proche. Les cartes peuvent se chevaucher et leurs probabilités ne totalisent pas forcément 100<NNBSP>%. Une lacune indique du cortex que l’atlas n’a pas encore attribué.\""
+  ],
+  "note": "Ces cartes de groupe décrivent le point du gabarit. Ouvrir un pic place les coordonnées saisies sur l’anatomie affichée et remplace la sphère actuelle.",
+  "how": [
+   "[\"Alpha\"] → \"Planum conserve les valeurs non nulles arrondies à 1/Alpha et arrondit les demi-voxels à l’indice supérieur. Deux pics dans un même voxel donnent les mêmes valeurs. Cela ne prouve pas qu’ils viennent de la même étude ou du même échantillon.\"",
+   "[\"\"] → \"Planum conserve les valeurs non nulles arrondies à 1/ et arrondit les demi-voxels à l’indice supérieur. Deux pics dans un même voxel donnent les mêmes valeurs. Cela ne prouve pas qu’ils viennent de la même étude ou du même échantillon.\""
+  ],
+  "methods": "Échantillonnage et sources",
+  "filters": {
+   "all": "Tous les pics",
+   "multiple": "Plusieurs cartes",
+   "gap": "Avec lacune",
+   "shared": "Voxel commun",
+   "empty": "Aucune carte affichée"
+  },
+  "filter": "Afficher",
+  "line": [
+   "[\"Alpha\"] → \"Ligne Alpha\"",
+   "[\"\"] → \"Ligne \""
+  ],
+  "shared": "Même voxel que la ligne",
+  "centre": "Échantillonné à",
+  "gap": "Carte de lacune",
+  "show": "Ouvrir le pic",
+  "status": {
+   "below-floor": "Aucune carte n’atteint le seuil d’affichage.",
+   "outside-crop": "Dans la grille du gabarit, hors des cartes conservées.",
+   "outside-grid": "Hors de la grille du gabarit. Vérifiez les valeurs et le gabarit.",
+   "listed": ""
+  },
+  "current": "Dernier pic ouvert",
+  "placing": "Ouverture…",
+  "count": [
+   "[\"Alpha\",\"\"] → \"Alpha sur \"",
+   "[\"\",\"Alpha\"] → \" sur Alpha\""
+  ]
+ },
+ "receptor-comparison": {
+  "partner": "B · Comparer avec",
+  "none": "Choisir une aire",
+  "view": "Vue",
+  "all": "Profils de récepteurs",
+  "across": "Un récepteur dans toutes les aires",
+  "unmeasured": "Non mesuré",
+  "noDifference": "Différence non calculée",
+  "withheld": "Écart-type écarté",
+  "unpublished": "Écart-type non publié",
+  "donor": [
+   "[\"Alpha\",\"\"] → \"Alpha donneurs de  ans\"",
+   "[\"\",\"Alpha\"] → \" donneurs de Alpha ans\""
+  ],
+  "hemispheres": [
+   "[\"Alpha\",\"\"] → \"Hémisphères · Alpha à gauche,  à droite\"",
+   "[\"\",\"Alpha\"] → \"Hémisphères ·  à gauche, Alpha à droite\""
+  ],
+  "title": [
+   "[\"Alpha\"] → \"Moyenne ± écart-type en Alpha\"",
+   "[\"\"] → \"Moyenne ± écart-type en \""
+  ],
+  "context": "Autoradiographie post mortem. Les mesures regroupent les hémisphères échantillonnés et sont attribuées aux deux côtés par le nom de la région. Le cerveau affiché n’a pas été échantillonné.",
+  "notes": "Échantillons et interprétation",
+  "caveat": "Les effectifs décrivent le jeu de données. Certains récepteurs peuvent avoir moins d’observations. Les groupes de donneurs peuvent différer ou se recouper. B − A soustrait les moyennes publiées sans test statistique.",
+  "scale": "La barre entière correspond à la moyenne la plus élevée pour chaque récepteur. Comparez les longueurs pour un même récepteur uniquement.",
+  "suppressed": "Planum écarte un écart-type douteux de D1 pour ifs1. La vérification est décrite dans les méthodes.",
+  "explore": "Choisissez un récepteur pour consulter ses valeurs dans toutes les aires.",
+  "choose": "Choisissez une aire pour la placer en B. Chaque jeu de données apparaît une fois, même si plusieurs régions le partagent.",
+  "measured": [
+   "[\"Alpha\",\"\"] → \"Mesuré dans Alpha jeux de données sur \"",
+   "[\"\",\"Alpha\"] → \"Mesuré dans  jeux de données sur Alpha\""
+  ],
+  "shared": [
+   "[\"Alpha\",\"\"] → \"Mesuré dans les deux · Alpha / \"",
+   "[\"\",\"Alpha\"] → \"Mesuré dans les deux ·  / Alpha\""
+  ],
+  "back": "Retour aux profils",
+  "compare": [
+   "[\"Alpha\"] → \"Comparer Alpha à A\"",
+   "[\"\"] → \"Comparer  à A\""
+  ],
+  "csv": "Télécharger les profils (CSV)",
+  "seriesCsv": "Télécharger le récepteur (CSV)",
+  "source": "Source",
+  "author": "Zilles, Palomero-Gallagher et coll. · EBRAINS"
+ },
+ "sign-trace": {
+  "rules": "Choisissez un changement hypothétique. Dans ce schéma, une projection excitatrice (+) conserve le sens du changement et une projection inhibitrice (−) l’inverse.",
+  "limits": "Suivez chaque voie séparément. Les signes seuls ne permettent de prédire ni la réponse combinée, ni les fréquences de décharge, ni les mouvements ou les symptômes.",
+  "from": "Départ",
+  "to": "Destination",
+  "input": "Changement initial",
+  "change": {
+   "up": "Hausse",
+   "down": "Baisse"
+  },
+  "next": "Flèche suivante",
+  "back": "Flèche précédente",
+  "start": "Recommencer",
+  "all": "Tout montrer",
+  "progress": [
+   "[\"Alpha\",\"\"] → \"Flèche Alpha sur \"",
+   "[\"\",\"Alpha\"] → \"Flèche  sur Alpha\""
+  ],
+  "first": "Changement initial",
+  "hidden": "À découvrir",
+  "direct": "Voie directe",
+  "indirect": "Voie indirecte",
+  "route": "Trajet choisi",
+  "open": "Choisissez le nom d’un repère pour l’ouvrir sur le cerveau.",
+  "reveal": "Suivez les flèches jusqu’à la destination.",
+  "opposite": [
+   "[\"Alpha\"] → \"Les deux voies donnent des changements opposés au niveau de «<NBSP>Alpha<NBSP>».\"",
+   "[\"\"] → \"Les deux voies donnent des changements opposés au niveau de «<NBSP><NBSP>».\""
+  ],
+  "result": [
+   "[\"Alpha\",\"\"] → \"Sur ce trajet, le signe au niveau de «<NBSP>Alpha<NBSP>» indique une baisse.\"",
+   "[\"\",\"Alpha\"] → \"Sur ce trajet, le signe au niveau de «<NBSP><NBSP>» indique une hausse.\""
+  ],
+  "keep": "Conserve le sens",
+  "flip": "Inverse le sens",
+  "animal": {
+   "monkey": "singe",
+   "mouse": "souris"
+  },
+  "evidence": "Origine des signes",
+  "reason": "Chaque lien cite une expérience sur cette projection. Les noms situent les repères dans l’atlas humain. Les enregistrements proviennent d’études animales.",
+  "caution": "Le schéma retient la composante excitatrice précoce du noyau sous-thalamique vers le GPi. Chez le singe, une inhibition lui a succédé.",
+  "branch": "Chez le singe-écureuil, le traçage a montré des axones du putamen qui se ramifient dans les deux segments du pallidum. Séparer les deux trajets simplifie le raisonnement.",
+  "inspect": [
+   "[\"Alpha\"] → \"Ouvrir «<NBSP>Alpha<NBSP>» sur le cerveau\"",
+   "[\"\"] → \"Ouvrir «<NBSP><NBSP>» sur le cerveau\""
+  ]
+ },
+ "territory-browser": {
+  "first": "A · Territoire",
+  "second": "B · Aussi dans",
+  "all": "Toutes les branches",
+  "none": "Aucun second territoire",
+  "search": "Nom de région",
+  "clear": "Effacer la recherche",
+  "side": "Côté de la région",
+  "any": "Tous les côtés",
+  "basis": "Type de région",
+  "section": {
+   "cortex": "Cortex",
+   "structures": "Structures",
+   "near": "Proximité"
+  },
+  "vertices": "Part des sommets de chaque parcelle. Planum échantillonne à mi-chemin entre la surface piale et celle de la substance blanche.",
+  "voxels": "Part des voxels de chaque structure.",
+  "near": [
+   "[\"Alpha\",\"\"] → \"Structures de moins de Alpha dont le voisinage à  contient les étiquettes choisies. Seuls les noms figurent ici, par ordre alphabétique des structures.\"",
+   "[\"\",\"Alpha\"] → \"Structures de moins de  dont le voisinage à Alpha contient les étiquettes choisies. Seuls les noms figurent ici, par ordre alphabétique des structures.\""
+  ],
+  "unavailable": "Ce gabarit ne fournit aucun voisinage. Les petites structures sans parts mesurées sont absentes.",
+  "order": "Par part publiée décroissante.",
+  "nearbyFloor": [
+   "[\"Alpha\"] → \"Chaque étiquette voisine représente au moins Alpha des voxels étiquetés du voisinage. Elle peut être absente de la structure.\"",
+   "[\"\"] → \"Chaque étiquette voisine représente au moins  des voxels étiquetés du voisinage. Elle peut être absente de la structure.\""
+  ],
+  "paired": "Les deux territoires doivent être présents. Le tri suit la plus petite des deux parts, par ordre décroissant.",
+  "caution": "Ces cartes recalées montrent des territoires typiques. Elles ne permettent pas de repérer les vaisseaux individuels, les infarctus ou les zones jonctionnelles.",
+  "grouping": "Le regroupement suit Liu et coll. Le groupe PCA comprend le territoire choroïdien antérieur et thalamoperforant. Le groupe ne précise pas l’origine artérielle.",
+  "limits": "Les auteurs se sont appuyés sur l’anatomie pour les territoires lenticulostrié médial et thalamoperforant antérieur.",
+  "floor": [
+   "[\"Alpha\"] → \"La part d’un groupe additionne les seules branches publiées. Planum omet les parts individuelles sous Alpha et distingue leur somme du tissu sans territoire.\"",
+   "[\"\"] → \"La part d’un groupe additionne les seules branches publiées. Planum omet les parts individuelles sous  et distingue leur somme du tissu sans territoire.\""
+  ],
+  "cerebellar": "L’étiquette cérébelleuse supérieure atteint le cortex cérébral sur cette carte. La cause de ce chevauchement reste incertaine.",
+  "omitted": "Petites parts omises",
+  "unassigned": "Sans étiquette territoriale",
+  "inspect": "Voir sur le cerveau",
+  "sources": "Interprétation et sources",
+  "file": "Données régionales",
+  "empty": "Aucun résultat dans ce groupe. Changez de type de région ou modifiez les filtres.",
+  "more": "Voir plus",
+  "download": "Télécharger les résultats (CSV)",
+  "nearOnly": "Étiquettes à proximité de la structure",
+  "credit": "Remerciements HCP"
  }
 }

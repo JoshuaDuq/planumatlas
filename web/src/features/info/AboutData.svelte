@@ -18,7 +18,7 @@
     template = false,
     children,
   }: {
-    place: MethodsPage;
+    place: Extract<MethodsPage, keyof typeof infoArea.en>;
     lang: Language;
     host: 'list' | 'popover';
     /** The brain is the MNI template: the place says what changes there. */

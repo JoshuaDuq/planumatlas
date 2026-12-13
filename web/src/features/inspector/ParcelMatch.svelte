@@ -294,6 +294,8 @@
         min-height: 44px;
       }
     }
+  }
+  @layer a11y {
     @media (forced-colors: active) {
       .part[aria-pressed='true'] {
         border-inline-start: 3px solid Highlight;
