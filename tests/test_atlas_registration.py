@@ -6,11 +6,22 @@ import numpy as np
 import pytest
 
 from scripts.atlas_registration import (
+    check_freesurfer_build,
     fetch_atlas_file,
     load_registered_image,
     save_registered_volume,
 )
 from tests.script_support import load_script
+
+
+def test_registration_checks_the_reconstruction_build_when_declared(tmp_path):
+    (tmp_path / "build-stamp.txt").write_text("subject-build\n")
+    config = {"freesurfer_build": "default-build", "anatomy": {"reconstruction": {}}}
+    with pytest.raises(SystemExit, match="Expected FreeSurfer default-build, found subject-build"):
+        check_freesurfer_build(tmp_path, config)
+
+    config["anatomy"]["reconstruction"]["freesurfer_build"] = "subject-build"
+    assert check_freesurfer_build(tmp_path, config) == "subject-build"
 
 
 def test_atlas_cache_verifies_even_a_previously_downloaded_file(tmp_path, monkeypatch):

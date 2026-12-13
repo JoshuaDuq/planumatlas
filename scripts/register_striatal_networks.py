@@ -12,9 +12,7 @@ runs on the CPU here; its output is recorded by checksum rather than expected to
 reproduce bit for bit.
 """
 
-import argparse
 import json
-import os
 import sys
 import tempfile
 import urllib.request
@@ -29,8 +27,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from brain_model.layers import networks, striatal_networks
 from brain_model.sources import ROOT, read_config, record_atlas_registration, sha256
 from scripts.atlas_registration import (
+    check_freesurfer_build,
     freesurfer,
     load_registered_image,
+    registration_arguments,
     save_registered_volume,
 )
 
@@ -110,21 +110,11 @@ def save(values, aseg, destination):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--anatomy", help="register onto this declared anatomy instead of the selected one")
-    parser.add_argument("--freesurfer", type=Path,
-                        default=Path(os.environ.get("FREESURFER_HOME", "/Applications/freesurfer/8.2.0")))
-    parser.add_argument("--threads", type=int, default=min(8, os.cpu_count() or 1))
-    parser.add_argument("--record", action="store_true", help="add the results to data/sources.json")
-    args = parser.parse_args()
+    args = registration_arguments(__doc__)
     config = read_config(args.anatomy)
     if not striatal_networks.is_declared(config):
         raise SystemExit(f"{config['anatomy']['id']} does not declare the striatal_networks layer")
-    stamp = (args.freesurfer / "build-stamp.txt").read_text().strip()
-    # An anatomy reconstructed elsewhere is registered with the build it declares.
-    expected = config["anatomy"]["reconstruction"].get("freesurfer_build", config["freesurfer_build"])
-    if stamp != expected:
-        raise SystemExit(f"Expected FreeSurfer {expected}, found {stamp}.")
+    stamp = check_freesurfer_build(args.freesurfer, config)
     definition = striatal_networks.read_definition()
     sources = {kind: installed(args.freesurfer, definition, kind) for kind in definition["source"]["files"]}
     check_lut(sources["lut"][0])

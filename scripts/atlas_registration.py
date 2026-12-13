@@ -1,5 +1,6 @@
-"""Source files and volume checks for atlas registration with SynthMorph."""
+"""Shared command-line options, inputs and volume checks for SynthMorph registration."""
 
+import argparse
 import os
 import subprocess
 import urllib.request
@@ -9,6 +10,25 @@ import nibabel as nib
 import numpy as np
 
 from brain_model.sources import sha256
+
+
+def registration_arguments(description):
+    parser = argparse.ArgumentParser(description=description)
+    parser.add_argument("--anatomy", help="register onto this declared anatomy instead of the selected one")
+    parser.add_argument("--freesurfer", type=Path,
+                        default=Path(os.environ.get("FREESURFER_HOME", "/Applications/freesurfer/8.2.0")))
+    parser.add_argument("--threads", type=int, default=min(8, os.cpu_count() or 1))
+    parser.add_argument("--record", action="store_true", help="add the results to data/sources.json")
+    return parser.parse_args()
+
+
+def check_freesurfer_build(home, config):
+    stamp = (home / "build-stamp.txt").read_text().strip()
+    # An anatomy reconstructed elsewhere is registered with the build it declares.
+    expected = config["anatomy"]["reconstruction"].get("freesurfer_build", config["freesurfer_build"])
+    if stamp != expected:
+        raise SystemExit(f"Expected FreeSurfer {expected}, found {stamp}.")
+    return stamp
 
 
 def fetch_atlas_file(source, kind, cache):

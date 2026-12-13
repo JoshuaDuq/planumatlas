@@ -10,10 +10,8 @@ the CPU here; its output is recorded by checksum rather than expected to reprodu
 bit for bit.
 """
 
-import argparse
 import csv
 import json
-import os
 import sys
 import tempfile
 import urllib.request
@@ -27,7 +25,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.layers import coordinate_spaces, stroke_cases
 from brain_model.sources import ROOT, read_config, sha256, write_json
-from scripts.atlas_registration import displaced_points, freesurfer, read_displacement
+from scripts.atlas_registration import (
+    check_freesurfer_build,
+    displaced_points,
+    freesurfer,
+    read_displacement,
+    registration_arguments,
+)
 
 CACHE = ROOT / "data/cache/stroke-cases"
 
@@ -61,21 +65,11 @@ def read_lesions(definition, mean):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--anatomy", help="register onto this declared anatomy instead of the selected one")
-    parser.add_argument("--freesurfer", type=Path,
-                        default=Path(os.environ.get("FREESURFER_HOME", "/Applications/freesurfer/8.2.0")))
-    parser.add_argument("--threads", type=int, default=min(8, os.cpu_count() or 1))
-    parser.add_argument("--record", action="store_true", help="add the results to data/sources.json")
-    args = parser.parse_args()
+    args = registration_arguments(__doc__)
     config = read_config(args.anatomy)
     if not stroke_cases.is_declared(config):
         raise SystemExit(f"{config['anatomy']['id']} does not declare the stroke_cases layer")
-    stamp = (args.freesurfer / "build-stamp.txt").read_text().strip()
-    # An anatomy reconstructed elsewhere is registered with the build it declares.
-    expected = config["anatomy"]["reconstruction"].get("freesurfer_build", config["freesurfer_build"])
-    if stamp != expected:
-        raise SystemExit(f"Expected FreeSurfer {expected}, found {stamp}.")
+    stamp = check_freesurfer_build(args.freesurfer, config)
     definition = stroke_cases.read_definition()
 
     participants = definition["participants"]
