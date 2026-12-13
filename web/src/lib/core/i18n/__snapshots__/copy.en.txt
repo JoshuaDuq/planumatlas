@@ -2337,8 +2337,8 @@
    "[\"\"] → \"On the brain: .\""
   ],
   "cohort": [
-   "[\"Alpha\",\"\"] → \"Alpha patients,  controls\"",
-   "[\"\",\"Alpha\"] → \" patients, Alpha controls\""
+   "[\"Alpha\",\"\"] → \"Median counts per region were Alpha patients and  controls\"",
+   "[\"\",\"Alpha\"] → \"Median counts per region were  patients and Alpha controls\""
   ],
   "note": [
    "[\"Alpha\"] → \"Group differences from the ENIGMA consortium’s working groups, thousands of people scanned at many sites, adjusted for head size; only differences that survive each table’s Alpha false discovery rate are listed. Most are small: patients and controls overlap almost entirely, so none says anything about one person.\"",

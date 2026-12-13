@@ -29,7 +29,8 @@ export const en = {
   // A row paints its disorder; said with the row's name.
   paint: (name: string, meta: string) => `Paint ${name}, ${meta}, on the brain`,
   shown: (name: string) => `On the brain: ${name}.`,
-  cohort: (patients: string, controls: string) => `${patients} patients, ${controls} controls`,
+  cohort: (patients: string, controls: string) =>
+    `Median counts per region were ${patients} patients and ${controls} controls`,
   note: (rate: string) =>
     `Group differences from the ENIGMA consortium’s working groups, thousands of people scanned at many sites, adjusted for head size; only differences that survive each table’s ${rate} false discovery rate are listed. Most are small: patients and controls overlap almost entirely, so none says anything about one person.`,
   basis: {
@@ -65,7 +66,8 @@ export const fr: typeof en = {
   none: 'Aucune différence d’un trouble ne survit ici au taux de fausses découvertes de son tableau.',
   paint: (name: string, meta: string) => `Peindre ${name}, ${meta}, sur le cerveau`,
   shown: (name: string) => `Sur le cerveau\u202f: ${name}.`,
-  cohort: (patients: string, controls: string) => `${patients} patients, ${controls} témoins`,
+  cohort: (patients: string, controls: string) =>
+    `Les effectifs médians par région étaient de ${patients} patients et ${controls} témoins`,
   note: (rate: string) =>
     `Différences de groupe issues des groupes de travail du consortium ENIGMA, des milliers de personnes examinées dans de nombreux sites, ajustées pour la taille de la tête ; seules les différences qui survivent au taux de fausses découvertes de ${rate} de chaque tableau sont listées. La plupart sont faibles : patients et témoins se recouvrent presque entièrement, si bien qu’aucune ne dit quoi que ce soit d’une personne.`,
   basis: {

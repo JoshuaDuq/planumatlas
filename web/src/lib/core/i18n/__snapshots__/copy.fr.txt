@@ -2337,8 +2337,8 @@
    "[\"\"] → \"Sur le cerveau<NNBSP>: .\""
   ],
   "cohort": [
-   "[\"Alpha\",\"\"] → \"Alpha patients,  témoins\"",
-   "[\"\",\"Alpha\"] → \" patients, Alpha témoins\""
+   "[\"Alpha\",\"\"] → \"Les effectifs médians par région étaient de Alpha patients et  témoins\"",
+   "[\"\",\"Alpha\"] → \"Les effectifs médians par région étaient de  patients et Alpha témoins\""
   ],
   "note": [
    "[\"Alpha\"] → \"Différences de groupe issues des groupes de travail du consortium ENIGMA, des milliers de personnes examinées dans de nombreux sites, ajustées pour la taille de la tête<NNBSP>; seules les différences qui survivent au taux de fausses découvertes de Alpha de chaque tableau sont listées. La plupart sont faibles<NNBSP>: patients et témoins se recouvrent presque entièrement, si bien qu’aucune ne dit quoi que ce soit d’une personne.\"",
