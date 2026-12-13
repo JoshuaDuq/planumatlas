@@ -463,6 +463,23 @@ test('a NextBrain cortical cut parcel carries the network colour of its region',
   );
 });
 
+test('the linked MRI uses the cortex tissue tint for NextBrain cortical parcels on both sides', () => {
+  const { atlases } = readModel<{ atlases: Record<string, { labels: Label[] }> }>(
+    `${published}/tissue-labels.json`,
+  );
+  const labels = atlases.nextbrain!.labels;
+  const palette = createPalette(
+    labels,
+    asModelState({ ...state, surfaceColor: 'tissue' }),
+    appearance.tissue,
+  );
+  for (const id of [2001, 12001, 2035, 12035]) {
+    const code = labels.findIndex((label) => label.source_label_id === id);
+    assert.ok(code > 0);
+    assertColor(palette, code, new Color(appearance.tissue.cortex));
+  }
+});
+
 test('published NextBrain cortical cut labels take network colour', () => {
   const metadata = readModel<{ atlases: Record<string, { labels: Label[] }> }>(
     `${published}/tissue-labels.json`,

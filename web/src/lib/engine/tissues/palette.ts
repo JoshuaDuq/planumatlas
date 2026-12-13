@@ -191,8 +191,13 @@ export function labelAppearance(
 ): { color: Color; visible: boolean } {
   // Published colours are sRGB; the surfaces' glTF factors decode to the same, and both are drawn lifted.
   stageLegible(setPublished(color, label.color));
+  const tissue = {
+    ...label,
+    kind: corticalLabel(label) ? 'cortex' : label.kind,
+    source_name: label.name,
+  };
   if (!usesAtlasColors(state)) {
-    color.set(tissueColor({ ...label, source_name: label.name }, tissuePalette));
+    color.set(tissueColor(tissue, tissuePalette));
   }
   if (usesNetworkColors(state)) {
     const channels = networkColor(label, lookup);
@@ -227,11 +232,11 @@ export function labelAppearance(
   if (state.paint) {
     const painted = label.region_id ? state.paint.colors.get(label.region_id) : undefined;
     if (painted) setPublished(color, painted);
-    else color.set(tissueColor({ ...label, source_name: label.name }, tissuePalette));
+    else color.set(tissueColor(tissue, tissuePalette));
   }
   if (label.kind === 'cortex' && !label.region_id) color.set(tissuePalette.unlabelled);
   if (ghosted(label.region_id, state)) {
-    ghostColor({ ...label, source_name: label.name }, tissuePalette, color);
+    ghostColor(tissue, tissuePalette, color);
   }
   return { color, visible: labelVisible(label, state, lookup) };
 }
