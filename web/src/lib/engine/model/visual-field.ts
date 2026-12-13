@@ -176,21 +176,27 @@ export function visualFieldAt(
   if (share < 0.5) return null;
   const ranges = manifest.appearance.field_ranges;
   const field = mesh.geometry.getAttribute(VISUAL_FIELD);
+  const region = regions.get(mesh.userData['region_id'] as string)!;
   const read = (name: string, component: number): number => {
     const [low, span] = fieldDecode(ranges, name);
-    return (
-      corners.reduce(
-        (sum, corner, k) => sum + inside[k]! * (field.getComponent(corner, component) * span + low),
-        0,
-      ) / share
-    );
+    // A quantised meridian can decode just inside the wrong half-field. Correct only
+    // those corners within half a code of zero, before interpolating with their neighbours.
+    const halfStep =
+      component === 0 && field.normalized && field.array instanceof Uint16Array
+        ? span / (2 * 65535)
+        : 0;
+    const decode = (corner: number) => {
+      const value = field.getComponent(corner, component) * span + low;
+      const wrongSide = region.hemisphere === 'right' ? value > 0 : value < 0;
+      return wrongSide && Math.abs(value) <= halfStep ? 0 : value;
+    };
+    return corners.reduce((sum, corner, k) => sum + inside[k]! * decode(corner), 0) / share;
   };
   const code = Math.round(
     corners.reduce((sum, corner, k) => sum + inside[k]! * codes.getX(corner), 0) / share,
   );
   const name = manifest.retinotopy!.areas.find((entry) => entry.code === code)?.name;
   if (!name) throw new Error(`Visual-area code ${code} is not published.`);
-  const region = regions.get(mesh.userData['region_id'] as string)!;
   return {
     x: read('_FIELD_X', 0),
     y: read('_FIELD_Y', 1),
