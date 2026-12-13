@@ -92,6 +92,9 @@
     result?.pairs.find((row) => row.left.id === region.id || row.right.id === region.id),
   );
   const active = $derived(expanded === undefined ? chosen?.left.id : expanded);
+  // The template is a group average: only the selected pair is shown, not the whole set.
+  const whole = $derived(manifest.anatomy.individual);
+  const rows = $derived(whole ? (filtered?.rows ?? []) : chosen ? [chosen] : []);
   const hcp = $derived(atlas === 'hcp-mmp');
   let credit = $state(''),
     failed = $state(false),
@@ -160,15 +163,17 @@
           : copy.template}
       </p>
       <div class="settings">
-        <div>
-          <label for={uid + '-set'}>{copy.atlas}</label>
-          <Select
-            id={uid + '-set'}
-            options={available.map((value) => ({ value, label: names[value]! }))}
-            value={atlas}
-            onchange={changeSet}
-          />
-        </div>
+        {#if whole}
+          <div>
+            <label for={uid + '-set'}>{copy.atlas}</label>
+            <Select
+              id={uid + '-set'}
+              options={available.map((value) => ({ value, label: names[value]! }))}
+              value={atlas}
+              onchange={changeSet}
+            />
+          </div>
+        {/if}
         <div>
           <label for={uid + '-measure'}>{copy.measure}</label>
           <Select
@@ -183,72 +188,76 @@
             }}
           />
         </div>
-        <div>
-          <label for={uid + '-order'}>{copy.sort}</label>
-          <Select
-            id={uid + '-order'}
-            options={orders.map((value) => ({ value, label: copy[value] }))}
-            value={order}
-            onchange={(value) => {
-              order = value as Order;
-              limit = 24;
-            }}
-          />
-        </div>
-        <div class="search">
-          <SearchField
-            {query}
-            label={copy.search}
-            clearLabel={copy.clear}
-            showShortcut={false}
-            controls={uid + '-rows'}
-            onquery={(value) => {
-              query = value;
-              limit = 24;
-            }}
-          />
-        </div>
-      </div>
-      <div class="tools">
-        <Disclosure
-          summary={copy.paste}
-          value={ids.trim() ? String(filtered?.requested ?? 0) : null}
-        >
-          <p class="note">{copy.guide}</p>
-          <label for={uid + '-ids'}>{copy.input}</label>
-          <textarea
-            id={uid + '-ids'}
-            value={ids}
-            spellcheck={false}
-            autocomplete="off"
-            rows="3"
-            oninput={(e) => {
-              ids = e.currentTarget.value;
-              limit = 24;
-            }}></textarea>
-        </Disclosure>
-        {#if ids.trim() && filtered}
-          <div class="toolbar">
-            <span role="status" class="note">
-              {copy.matched(filtered.requested - filtered.missing.length, filtered.requested)}
-            </span>
-            <button
-              type="button"
-              onclick={() => {
-                ids = '';
+        {#if whole}
+          <div>
+            <label for={uid + '-order'}>{copy.sort}</label>
+            <Select
+              id={uid + '-order'}
+              options={orders.map((value) => ({ value, label: copy[value] }))}
+              value={order}
+              onchange={(value) => {
+                order = value as Order;
                 limit = 24;
               }}
-            >
-              {copy.reset}
-            </button>
+            />
           </div>
-          {#if filtered.missing.length}
-            <p class="note missing">
-              {copy.unmatched} · {filtered.missing.join(', ')}
-            </p>
-          {/if}
+          <div class="search">
+            <SearchField
+              {query}
+              label={copy.search}
+              clearLabel={copy.clear}
+              showShortcut={false}
+              controls={uid + '-rows'}
+              onquery={(value) => {
+                query = value;
+                limit = 24;
+              }}
+            />
+          </div>
         {/if}
       </div>
+      {#if whole}
+        <div class="tools">
+          <Disclosure
+            summary={copy.paste}
+            value={ids.trim() ? String(filtered?.requested ?? 0) : null}
+          >
+            <p class="note">{copy.guide}</p>
+            <label for={uid + '-ids'}>{copy.input}</label>
+            <textarea
+              id={uid + '-ids'}
+              value={ids}
+              spellcheck={false}
+              autocomplete="off"
+              rows="3"
+              oninput={(e) => {
+                ids = e.currentTarget.value;
+                limit = 24;
+              }}></textarea>
+          </Disclosure>
+          {#if ids.trim() && filtered}
+            <div class="toolbar">
+              <span role="status" class="note">
+                {copy.matched(filtered.requested - filtered.missing.length, filtered.requested)}
+              </span>
+              <button
+                type="button"
+                onclick={() => {
+                  ids = '';
+                  limit = 24;
+                }}
+              >
+                {copy.reset}
+              </button>
+            </div>
+            {#if filtered.missing.length}
+              <p class="note missing">
+                {copy.unmatched} · {filtered.missing.join(', ')}
+              </p>
+            {/if}
+          {/if}
+        </div>
+      {/if}
       <p class="note">
         {#if metric === 'area'}<ExternalLink href={bias} {lang}>{copy.bias}</ExternalLink>{/if}
         {copy.formula}
@@ -274,7 +283,7 @@
       </Disclosure>
       <div id={uid + '-rows'}>
         {#if result && filtered}
-          {#if result.omitted.length}
+          {#if whole && result.omitted.length}
             <Disclosure summary={copy.excluded} value={String(result.omitted.length)}>
               <ul class="excluded note">
                 {#each result.omitted as item (item.region.id)}
@@ -284,7 +293,7 @@
             </Disclosure>
           {/if}
           {#if initial && !chosen}<p class="note">{copy.absent}</p>{/if}
-          <div class="toolbar">
+          <div class="toolbar" hidden={!whole}>
             <strong role="status">
               {copy.pairs} · {filtered.rows.length} / {result.pairs.length}
             </strong>
@@ -300,7 +309,7 @@
             <p role="alert">{copy.credit}</p>
             <button type="button" onclick={() => attempt++}>{t(lang, 'viewport').retry}</button>
           {/if}
-          {#if filtered.rows.length}
+          {#if rows.length}
             <p class="note">
               {copy.scale} ±{decimal(result.extent, 2, lang)}{percentUnit}. {copy.action}
             </p>
@@ -313,7 +322,7 @@
                   {copy.index} %
                 </span>
               </div>
-              {#each filtered.rows.slice(0, limit) as row (row.left.id)}
+              {#each rows.slice(0, limit) as row (row.left.id)}
                 {@const detail = active === row.left.id}
                 {@const width = result.extent ? (Math.abs(row.index) * 50) / result.extent : 0}
                 <div class="entry" class:detail>
@@ -384,14 +393,13 @@
                   {/if}
                 </div>
               {/each}
-              {#if limit < filtered.rows.length}
+              {#if limit < rows.length}
                 <button type="button" onclick={() => (limit += 40)}>
-                  {copy.more} +{Math.min(40, filtered.rows.length - limit)} · {limit}/{filtered.rows
-                    .length}
+                  {copy.more} +{Math.min(40, rows.length - limit)} · {limit}/{rows.length}
                 </button>
               {/if}
             </div>
-          {:else}
+          {:else if whole}
             <p role="status">{copy.noMatches}</p>
           {/if}
         {:else if readings?.status === 'error'}
@@ -593,7 +601,7 @@
     .pair-detail button {
       font-weight: 500;
     }
-    @media (hover: hover) {
+    @media (hover: hover) and (pointer: fine) {
       button:not(:disabled):hover {
         text-decoration: underline;
       }
@@ -657,6 +665,8 @@
       overflow-y: auto;
       overscroll-behavior: contain;
     }
+  }
+  @layer a11y {
     @media (forced-colors: active) {
       .track > span {
         background: Highlight;
