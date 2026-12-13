@@ -263,7 +263,7 @@
         anatomy: manifest.anatomy,
         atlas: view.atlas,
         // The tract reference and the circuit maps draw their own colours, not the masthead's.
-        surfaceColor: reference || circuitMap ? 'tissue' : view.surfaceColor,
+        surfaceColor: reference || circuitMap ? 'tissue' : keyedSurface(view),
         circuitMap,
         detail: view.detail,
         offersDetail: manifest.detail_levels.length > 1,
@@ -656,7 +656,9 @@
       media={app.media}
       lang={current.lang}
       status={current.status}
-      surfaceColor={tractReference || circuitMapOpen(current) ? 'tissue' : keyedSurface(current)}
+      surfaceColor={tractReference || circuitMapOpen(current)
+        ? 'tissue'
+        : (keyedSurface(current) ?? 'tissue')}
       atlas={current.atlas}
       networks={(model.manifest.networks as ColoredNetworks | undefined) ?? null}
       networks17={model.manifest.networks_17 ?? null}

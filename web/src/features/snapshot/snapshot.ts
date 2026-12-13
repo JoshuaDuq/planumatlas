@@ -607,7 +607,8 @@ export interface SnapshotSubject {
   /** The manifest's anatomy entry, which names the subject. */
   anatomy: Parameters<typeof subjectName>[0];
   atlas: string | null;
-  surfaceColor: SurfaceColor;
+  /** No surface palette when the tracts leave every region grey. */
+  surfaceColor: SurfaceColor | undefined;
   circuitMap?: CircuitMap;
   detail: string | null;
   /** The masthead offers an internal anatomy choice (more than one detail level). */

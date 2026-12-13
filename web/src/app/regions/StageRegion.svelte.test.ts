@@ -541,6 +541,21 @@ describe('the dock and the keys', () => {
     expect(typeof openFunction.mock.calls[0]![0]).toBe('string');
   });
 
+  test('a tract snapshot omits the hidden palette until a region keeps it visible', async () => {
+    await boot();
+    engine.model.setSurfaceColor('network');
+    engine.model.ghostAround([]);
+    flushSync();
+    const capture = async () => {
+      await (region as never as { saveImage(): Promise<void> }).saveImage();
+      return vi.mocked(snapshot.saveSnapshot).mock.calls.at(-1)![1].surfaceColor;
+    };
+    expect(await capture()).toBeUndefined();
+    engine.model.select('destrieux:left:30');
+    flushSync();
+    expect(await capture()).toBe('network');
+  });
+
   test('streamlines drawn show the direction key', async () => {
     await boot();
     expect(document.getElementById('direction-key')).toBeNull();

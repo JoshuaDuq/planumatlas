@@ -223,7 +223,12 @@ describe('keyPlates', () => {
     const state = { surfaceColor: 'lobe', ghostedAround: null, selectedRegion: null } as const;
     expect(keyedSurface(state)).toBe('lobe');
     // The tracts held: every region grey.
-    expect(keyedSurface({ ...state, ghostedAround: new Set() })).toBe('tissue');
+    expect(keyedSurface({ ...state, ghostedAround: new Set() })).toBeUndefined();
+    expect(
+      keyedSurface({ ...state, surfaceColor: 'sulc', ghostedAround: new Set() }),
+    ).toBeUndefined();
+    // T1 is sampled in the scan shader even on greyed surfaces.
+    expect(keyedSurface({ ...state, surfaceColor: 'mri', ghostedAround: new Set() })).toBe('mri');
     // The selection, or a route's regions, keep the colour the key explains.
     expect(keyedSurface({ ...state, ghostedAround: new Set(), selectedRegion: regions[0]! })).toBe(
       'lobe',
