@@ -1,17 +1,8 @@
-import {
-  Data3DTexture,
-  DataTexture,
-  NearestFilter,
-  RedFormat,
-  RedIntegerFormat,
-  UnsignedByteType,
-  Vector2,
-  Vector3,
-} from 'three';
-import type { IUniform, Matrix4 } from 'three';
+import { DataTexture, RedFormat, UnsignedByteType, Vector2, Vector3 } from 'three';
+import type { Data3DTexture, IUniform, Matrix4 } from 'three';
 import { worldToVoxelMatrix } from '../slices/coordinates.ts';
 import { codeIndex, liftFor } from './highlight.ts';
-import { LABEL_AT } from './label-sampling.ts';
+import { LABEL_AT, labelTexture } from './label-sampling.ts';
 
 export const WHITE_MATTER_UNIFORMS = `
       uniform highp usampler3D whiteMatterVolume;
@@ -88,14 +79,7 @@ export function createWhiteMatter(
   volume: WhiteMatterVolume,
 ): WhiteMatter {
   if (!(volume.data instanceof Uint8Array)) throw new Error('Expected uint8 white-matter labels.');
-  const texture = new Data3DTexture(volume.data, ...volume.shape);
-  texture.format = RedIntegerFormat;
-  texture.type = UnsignedByteType;
-  texture.internalFormat = 'R8UI';
-  texture.minFilter = NearestFilter;
-  texture.magFilter = NearestFilter;
-  texture.unpackAlignment = 1;
-  texture.needsUpdate = true;
+  const texture = labelTexture(volume.data, volume.shape);
 
   const codes = codeIndex(record.labels);
   const visibility = new DataTexture(

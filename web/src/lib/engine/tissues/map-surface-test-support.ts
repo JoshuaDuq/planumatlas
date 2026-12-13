@@ -1,6 +1,7 @@
-import { Data3DTexture, RedIntegerFormat, UnsignedShortType, Vector2, Vector3 } from 'three';
+import { Vector2, Vector3 } from 'three';
 import { worldToVoxelMatrix } from '../slices/coordinates.ts';
 import { Volume } from '../slices/volume.ts';
+import { labelTexture } from './label-sampling.ts';
 import { createMapPalette } from './map-palette.ts';
 import type { SurfaceMap } from './map-surface.ts';
 import type { Label } from './palette.ts';
@@ -48,16 +49,11 @@ export function surfaceMap(inside: number, outside: number): SurfaceMap {
     },
     data,
   );
-  const texture = new Data3DTexture(data, 2, 4, 2);
-  texture.format = RedIntegerFormat;
-  texture.type = UnsignedShortType;
-  texture.internalFormat = 'R16UI';
-  texture.needsUpdate = true;
   return {
     atlas: 'nettekoven',
     labels: LABELS,
     volume,
-    texture,
+    texture: labelTexture(data, volume.shape),
     worldToVoxel: worldToVoxelMatrix(volume),
     shape: new Vector3(2, 4, 2),
     palette: createMapPalette(LABELS, 'nettekoven'),
