@@ -9,6 +9,7 @@
   import { untrack } from 'svelte';
   import { decimal, withUnit } from '../../lib/core/format.ts';
   import type { CameraView, Engine } from '../../lib/engine/api.ts';
+  import { fitScaleBar } from '../../lib/engine/render/scale-bar.ts';
   import type { StageLayout } from '../../lib/state/stage-layout.svelte.ts';
   import type { Language } from '../../lib/types/index.ts';
 
@@ -29,9 +30,12 @@
   let scale: CameraView['scale'] = untrack(() => engine.camera.view.scale);
 
   function paint() {
-    bar.hidden = !(ready && scale);
-    if (bar.hidden) return;
-    const { millimetres, pixels } = scale!;
+    // The label stacks under the rule beside the 44px view control. Reserve a gap
+    // even on the 160px stage next to a half-open panel at high zoom.
+    const fitted = scale && stage.compactGizmo ? fitScaleBar(scale, 72) : scale;
+    bar.hidden = !(ready && fitted);
+    if (!ready || !fitted) return;
+    const { millimetres, pixels } = fitted;
     const ruleWidth = `${Math.round(pixels)}px`;
     const text = withUnit(decimal(millimetres, 1, lang, { trim: true }), 'mm', lang);
     if (rule.style.width !== ruleWidth) rule.style.width = ruleWidth;
@@ -64,7 +68,14 @@
   }
 </script>
 
-<div id="scale-bar" class="scale-bar" bind:this={bar} hidden {@attach register}>
+<div
+  id="scale-bar"
+  class="scale-bar"
+  data-compact={stage.compactGizmo || undefined}
+  bind:this={bar}
+  hidden
+  {@attach register}
+>
   <span class="scale-bar-rule" bind:this={rule}></span>
   <span class="measure" bind:this={label}></span>
 </div>
@@ -146,6 +157,15 @@
         bottom: auto;
         left: calc(var(--vis-left) + var(--stage-gutter));
         font-size: var(--text-caption);
+      }
+      :global(#viewport):has(.scale-bar[data-compact]) {
+        --scale-inset: var(--space-2);
+        --scale-rule-row: 6px;
+      }
+      .scale-bar[data-compact] {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0;
       }
     }
   }

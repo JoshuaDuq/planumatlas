@@ -461,6 +461,21 @@ describe('framing', () => {
       return ((x - centre.x) / across) ** 2 + ((y - centre.y) / half) ** 2 < 1 - 1e-9;
     }
 
+    test('a compact view button leaves the whole marked frame available to the model', () => {
+      const room = { width: 160, height: 204 };
+      const stage = createStageLayout({ media: { phone: true }, storage: null });
+      stage.setViewport(rect(room.width, room.height), room);
+      stage.setGutter(16);
+      stage.setDock({ width: 156, height: 54 });
+      const gizmo = gizmoIn(stage, room, { left: 34, top: 16, size: 100 });
+      const bare = stage.framing();
+      stage.registerGizmo(gizmo);
+      expect(stage.compactGizmo).toBe(true);
+      expect(stage.framing()).toEqual(bare);
+      stage.setViewport(rect(320, 204), { width: 320, height: 204 });
+      expect(stage.compactGizmo).toBe(false);
+    });
+
     test('on a narrow phone stage it moves the picture out of the gizmo’s corner, keeping more of it than the band below', () => {
       const room = { width: 375, height: 420 };
       const stage = stageOf(room.width, room.height, { width: 340, height: 52 });

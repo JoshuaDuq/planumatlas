@@ -11,6 +11,17 @@ const STEPS = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
 const MIN_PIXELS = 60;
 const MAX_PIXELS = 150;
 
+/** Fit a measured bar beside a compact control without squeezing the rule or rounding its label. */
+export function fitScaleBar(
+  bar: { millimetres: number; pixels: number },
+  maxPixels: number,
+): typeof bar | null {
+  if (bar.pixels <= maxPixels) return bar;
+  const perPixel = bar.millimetres / bar.pixels;
+  const millimetres = STEPS.findLast((step) => step / perPixel <= maxPixels);
+  return millimetres === undefined ? null : { millimetres, pixels: millimetres / perPixel };
+}
+
 /**
  * Millimetres spanned by one pixel at the distance the camera is focused on.
  * Only correct at that depth, which is where the anatomy of interest sits.

@@ -89,6 +89,12 @@ export function createStageLayout({
     Boolean(visibleRect?.height) && dock.height + DOCK_TALL_MARGIN_PX > visibleRect!.height / 2,
   );
 
+  // On a short stage narrower than a single tool popover the compass would leave
+  // almost no anatomy. Its disclosure fits in the top orientation marking's band.
+  const compactGizmo = $derived(
+    Boolean(media.phone && visibleRect && visibleRect.width < 272 && visibleRect.height < 390),
+  );
+
   /**
    * Whether the section row folds Reverse side behind its disclosure: always on a phone,
    * elsewhere only when its one line, `sectionNeed` pixels wide, would not fit between the gutters
@@ -148,7 +154,9 @@ export function createStageLayout({
 
   /** The gizmo's drawn glyphs (not its larger targets) in framing coordinates, with the markings' gap. */
   function gizmoBox(): Rect | null {
-    if (!gizmo || gizmo.hidden || !orientation || orientation.hidden || sheetFull) return null;
+    // Opening the controls temporarily over the model must not move the camera.
+    if (compactGizmo || !gizmo || gizmo.hidden || !orientation || orientation.hidden || sheetFull)
+      return null;
     const frame = orientation.getBoundingClientRect();
     const parts = [
       ...gizmo.querySelectorAll('.gizmo-axes, .gizmo-letter > span, .control-icon'),
@@ -282,6 +290,9 @@ export function createStageLayout({
     },
     get dockTall() {
       return dockTall;
+    },
+    get compactGizmo() {
+      return compactGizmo;
     },
     get hintRoom() {
       return hintRoom;

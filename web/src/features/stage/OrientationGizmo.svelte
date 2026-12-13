@@ -7,6 +7,7 @@
   the phone's 24 first-screen controls). They stay named and reachable to assistive technology.
 -->
 <script lang="ts">
+  import { tick } from 'svelte';
   import { t } from '../../lib/core/i18n/index.ts';
   import type { CameraView, Engine, OrbitTurn } from '../../lib/engine/api.ts';
   import { ORBIT_KEYS, ORBIT_STEP } from '../../lib/engine/render/keyboard-orbit.ts';
@@ -14,7 +15,7 @@
   import type { Letter } from '../../lib/engine/render/orientation.ts';
   import type { StageLayout } from '../../lib/state/stage-layout.svelte.ts';
   import type { Language, ViewName } from '../../lib/types/index.ts';
-  import IconButton from '../../lib/ui/IconButton.svelte';
+  import IconButton, { iconGraphic } from '../../lib/ui/IconButton.svelte';
   import { OWN_KEYS_ATTRIBUTE } from '../../lib/core/keyboard.ts';
   import { ARIA_KEYSHORTCUTS } from '../../lib/controller/keymap.ts';
   import { singleKeyShortcut } from '../../lib/ui/single-key-shortcut.ts';
@@ -26,7 +27,7 @@
     engine: Pick<Engine, 'on'> & {
       camera: Pick<Engine['camera'], 'view' | 'viewHeld' | 'orbitBy'>;
     };
-    stage: Pick<StageLayout, 'retireHint' | 'registerGizmo'>;
+    stage: Pick<StageLayout, 'retireHint' | 'registerGizmo' | 'compactGizmo' | 'sheetFull'>;
     lang: Language;
     /** The anatomy is on screen (status `ready` or `switching`). */
     ready: boolean;
@@ -70,6 +71,74 @@
   const copy = $derived(t(lang, 'viewport'));
   const names = $derived(t(lang, 'views'));
   const letters = $derived(t(lang, 'orientation'));
+
+  const controlsId = $props.id();
+  let controls: HTMLElement;
+  let trigger = $state<HTMLButtonElement>();
+  let expanded = $state(false);
+
+  function collapse() {
+    if (!expanded) return;
+    trigger?.focus({ preventScroll: true });
+    expanded = false;
+  }
+
+  function focusControls() {
+    const target =
+      controls?.querySelector<HTMLElement>('[aria-pressed="true"]') ??
+      controls?.querySelector<HTMLElement>('[tabindex="0"]');
+    target?.focus({ preventScroll: true });
+  }
+
+  // Keep the same keyboard stop when rotation or zoom replaces the visible control.
+  $effect.pre(() => {
+    const compact = stage.compactGizmo;
+    const active = document.activeElement;
+    if (!compact && active === trigger) void tick().then(focusControls);
+    else if (compact && !trigger && controls?.contains(active))
+      void tick().then(() => trigger?.focus({ preventScroll: true }));
+  });
+
+  async function toggle(event: MouseEvent) {
+    if (expanded) return collapse();
+    expanded = true;
+    if (event.detail === 0) {
+      await tick();
+      focusControls();
+    }
+  }
+
+  // A small stage keeps the same keyboard toolbar behind one disclosure. A tap on
+  // the model or Tab out closes it without taking focus back from the new target.
+  $effect(() => {
+    if (!expanded) return;
+    if (!stage.compactGizmo || stage.sheetFull || !ready) {
+      expanded = false;
+      return;
+    }
+    const outside = (event: Event) => {
+      if (
+        event.target instanceof Node &&
+        !controls.contains(event.target) &&
+        !trigger?.contains(event.target)
+      )
+        expanded = false;
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      collapse();
+    };
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('focusin', outside, true);
+    document.addEventListener('keydown', escape, true);
+    return () => {
+      document.removeEventListener('pointerdown', outside, true);
+      document.removeEventListener('focusin', outside, true);
+      document.removeEventListener('keydown', escape, true);
+    };
+  });
 
   // Whether the camera still sits on the named view; the engine says when it stops.
   let held = $state(false);
@@ -201,6 +270,7 @@
   }
 
   function choose(view: ViewName) {
+    collapse();
     stage.retireHint();
     commands.chooseView(view);
   }
@@ -277,75 +347,101 @@
 
 <div
   class="orientation-gizmo"
-  role="toolbar"
-  aria-label={copy.viewAria}
+  data-compact={stage.compactGizmo || undefined}
+  data-expanded={expanded || undefined}
   hidden={!ready}
   data-touched={touched || undefined}
-  onpointerdowncapture={onTouch}
   {...{ [OWN_KEYS_ATTRIBUTE]: '' }}
-  {@attach rove}
   {@attach measure}
 >
-  <div class="gizmo-field" bind:this={field} {@attach follow}>
-    <svg class="gizmo-axes" viewBox="-1 -1 2 2" aria-hidden="true" focusable="false">
-      {#each ['halo', 'ink'] as layer (layer)}
-        {#each PAIRS as [letter] (letter)}
-          <line
-            class={layer}
-            vector-effect="non-scaling-stroke"
-            {@attach (node: SVGLineElement) => void (axes[letter] ??= []).push(node)}
-          />
-        {/each}
-      {/each}
-    </svg>
+  {#if stage.compactGizmo}
     <button
       type="button"
-      class="gizmo-centre"
-      aria-label={copy.namedView(names.oblique)}
-      aria-pressed={heldName === 'oblique'}
-      aria-keyshortcuts={singleKeyShortcut(ARIA_KEYSHORTCUTS.views.oblique)}
-      data-tooltip={copy.namedView(names.oblique)}
-      onclick={(event) => press(event, 'oblique')}
-      bind:this={centre}
-    ></button>
-    {#each LETTERS as letter (letter)}
+      class="gizmo-trigger"
+      bind:this={trigger}
+      aria-label={copy.viewAria}
+      aria-expanded={expanded}
+      aria-controls={controlsId}
+      data-tooltip={copy.viewAria}
+      onclick={toggle}
+    >
+      {@render iconGraphic(expanded ? 'close' : 'orientation')}
+    </button>
+  {/if}
+  <div
+    id={controlsId}
+    class="gizmo-controls"
+    bind:this={controls}
+    hidden={stage.compactGizmo && !expanded}
+    role="toolbar"
+    aria-label={copy.viewAria}
+    onpointerdowncapture={onTouch}
+    {@attach rove}
+  >
+    <div class="gizmo-field" bind:this={field} {@attach follow}>
+      <svg class="gizmo-axes" viewBox="-1 -1 2 2" aria-hidden="true" focusable="false">
+        {#each ['halo', 'ink'] as layer (layer)}
+          {#each PAIRS as [letter] (letter)}
+            <line
+              class={layer}
+              vector-effect="non-scaling-stroke"
+              {@attach (node: SVGLineElement) => void (axes[letter] ??= []).push(node)}
+            />
+          {/each}
+        {/each}
+      </svg>
       <button
         type="button"
-        class="gizmo-letter"
-        aria-label={copy.namedView(names[VIEWS[letter]])}
-        aria-pressed={heldName === VIEWS[letter]}
-        data-letter={letter}
-        aria-keyshortcuts={singleKeyShortcut(ARIA_KEYSHORTCUTS.views[VIEWS[letter]])}
-        data-tooltip={copy.namedView(names[VIEWS[letter]])}
-        onclick={(event) => press(event, VIEWS[letter])}
-        {@attach (node) => void (buttons[letter] = node)}
-      >
-        <span aria-hidden="true">{letters[letter]}</span>
-      </button>
-    {/each}
+        class="gizmo-centre"
+        aria-label={copy.namedView(names.oblique)}
+        aria-pressed={heldName === 'oblique'}
+        aria-keyshortcuts={singleKeyShortcut(ARIA_KEYSHORTCUTS.views.oblique)}
+        data-tooltip={copy.namedView(names.oblique)}
+        onclick={(event) => press(event, 'oblique')}
+        bind:this={centre}
+      ></button>
+      {#each LETTERS as letter (letter)}
+        <button
+          type="button"
+          class="gizmo-letter"
+          aria-label={copy.namedView(names[VIEWS[letter]])}
+          aria-pressed={heldName === VIEWS[letter]}
+          data-letter={letter}
+          aria-keyshortcuts={singleKeyShortcut(ARIA_KEYSHORTCUTS.views[VIEWS[letter]])}
+          data-tooltip={copy.namedView(names[VIEWS[letter]])}
+          onclick={(event) => press(event, VIEWS[letter])}
+          {@attach (node) => void (buttons[letter] = node)}
+        >
+          <span aria-hidden="true">{letters[letter]}</span>
+        </button>
+      {/each}
+    </div>
+    <div role="group" aria-label={copy.orbitGroup}>
+      {#each TURNS as { key, side, turn: step } (key)}
+        <!-- A pointer turns from its press; a key's click (detail 0) steps once. -->
+        <IconButton
+          icon="chevron-right"
+          class="gizmo-turn"
+          label={copy[key]}
+          data-side={side}
+          data-tooltip={copy[key]}
+          onpointerdown={(event) => hold(event, step)}
+          onlostpointercapture={letGo}
+          onclick={(event) => event.detail === 0 && turn(step)}
+        />
+      {/each}
+    </div>
+    <IconButton
+      icon="reset"
+      class="gizmo-reset"
+      label={t(lang, 'display').resetView}
+      data-tooltip={t(lang, 'display').resetView}
+      onclick={() => {
+        collapse();
+        commands.resetView();
+      }}
+    />
   </div>
-  <div role="group" aria-label={copy.orbitGroup}>
-    {#each TURNS as { key, side, turn: step } (key)}
-      <!-- A pointer turns from its press; a key's click (detail 0) steps once. -->
-      <IconButton
-        icon="chevron-right"
-        class="gizmo-turn"
-        label={copy[key]}
-        data-side={side}
-        data-tooltip={copy[key]}
-        onpointerdown={(event) => hold(event, step)}
-        onlostpointercapture={letGo}
-        onclick={(event) => event.detail === 0 && turn(step)}
-      />
-    {/each}
-  </div>
-  <IconButton
-    icon="reset"
-    class="gizmo-reset"
-    label={t(lang, 'display').resetView}
-    data-tooltip={t(lang, 'display').resetView}
-    onclick={commands.resetView}
-  />
 </div>
 
 <style>
@@ -374,6 +470,57 @@
     }
     .orientation-gizmo :global(button) {
       pointer-events: auto;
+    }
+    .orientation-gizmo[data-compact] {
+      top: calc(var(--vis-top) + var(--key-top) + var(--space-1));
+      right: calc(var(--vis-right) + var(--key-right) + var(--space-1));
+      width: var(--control-height);
+      height: var(--control-height);
+    }
+    .gizmo-trigger {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      z-index: 102;
+      padding: 0;
+      border: 1px solid var(--stage-edge);
+      border-radius: var(--radius-control);
+      background: var(--overlay-plate);
+      color: var(--overlay-ink);
+      cursor: pointer;
+    }
+    .gizmo-trigger :global(svg) {
+      width: min(var(--icon-size), 32px);
+      height: min(var(--icon-size), 32px);
+    }
+    .orientation-gizmo[data-expanded] {
+      z-index: 4;
+    }
+    /* Leave the tissue visible while turning it. Hide a rule the controls would cut. */
+    :global(#viewport):has(.orientation-gizmo[data-expanded])
+      :global(:is(.scale-bar, .orientation)) {
+      visibility: hidden;
+    }
+    .orientation-gizmo[data-expanded] .gizmo-controls {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: max(112px, var(--gizmo-size));
+      height: max(112px, var(--gizmo-size));
+      border-radius: var(--radius-control);
+      background: var(--scrim);
+      box-shadow: 0 0 0 1px var(--stage-edge);
+      pointer-events: auto;
+    }
+    .gizmo-trigger[aria-expanded='true'] {
+      background: var(--overlay-track);
+      border-color: transparent;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .gizmo-trigger:hover {
+        background: var(--overlay-plate-hover);
+      }
     }
     .gizmo-field {
       position: absolute;
@@ -538,7 +685,7 @@
     }
     /* On a touch screen the chevrons wait for a touch on the gizmo, or a key's focus in it. */
     @media (pointer: coarse) {
-      .orientation-gizmo:not([data-touched], :focus-within) :global(.gizmo-turn) {
+      .orientation-gizmo:not([data-expanded], [data-touched], :focus-within) :global(.gizmo-turn) {
         opacity: 0;
         pointer-events: none;
       }
