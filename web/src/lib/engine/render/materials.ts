@@ -174,7 +174,7 @@ const VISUAL_TONES = {
   border: 1,
 };
 
-// White matter pathways in config/learning-anatomy.yaml and their NextBrain labels.
+// White matter pathways in config/learning-anatomy.yaml and the NextBrain lookup table.
 // Match whole names so the bed nucleus of the stria terminalis stays grey.
 const WHITE_PATHWAYS = new Set([
   'fornix',
@@ -187,6 +187,16 @@ const WHITE_PATHWAYS = new Set([
   'superior cerebellar peduncle',
   'superior cerebellar peduncle (brachium conjunctivum)',
   'inferior cerebellar peduncle',
+  'lateral olfactory stria',
+  'stria medullaris of thalamus',
+  'supraoptic dicussation',
+  'medial corticohypothalamic tract',
+  'inferior thalamic peduncle',
+  'mammillary peduncle',
+  'lenticular fasciculus',
+  'thalamic fasciculus',
+  'fasciculus retroflexus (habenuno-interpeduncular tract)',
+  'habenular commissure',
 ]);
 
 /** Display colours describe tissue classes, never a measured tissue albedo. */

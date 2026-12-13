@@ -68,6 +68,23 @@ test('white matter pathways keep their tissue colour on teaching and NextBrain s
   assert.equal(tissueColor(nucleus, palette), palette.gray);
 });
 
+test('NextBrain fibre pathways outside the teaching set stay white on surfaces and cuts', () => {
+  const { regions } = readModel<{ regions: Region[] }>('mni152/manifest.json');
+  const pathways = [113, 201, 209, 234, 246, 298, 309, 322, 412, 493];
+  const parts = regions.filter(
+    (r) => r.atlas === 'nextbrain' && pathways.includes(Number(r.source_label_id) % 10000),
+  );
+  assert.equal(parts.length, 2 * pathways.length);
+  for (const part of parts) {
+    assert.equal(tissueColor(part, palette), palette.white, part.id);
+    const cut = { source_name: part.source_published_name };
+    assert.equal(tissueColor(cut, palette), palette.white, part.source_published_name);
+  }
+  for (const source_name of ['supraoptic_nucleus', 'medial_habenular_nucleus']) {
+    assert.equal(tissueColor({ source_name }, palette), palette.gray);
+  }
+});
+
 test('SHADER-02 a surface keeps its published colour and takes the manifest lighting, without a coat on a phone', () => {
   const build = () =>
     createAnatomicalMaterial(
