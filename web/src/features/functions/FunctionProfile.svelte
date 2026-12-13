@@ -311,7 +311,7 @@
                 {/each}
               </ul>
               <p class="note lesion-note">
-                {copy.lesionNote}{#if content.lesionsOn}{' '}{content.lesionsOn}{/if}
+                {copy.lesionNote(threshold)}{#if content.lesionsOn}{' '}{content.lesionsOn}{/if}
               </p>
             {/if}
           </div>

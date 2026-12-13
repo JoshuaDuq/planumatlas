@@ -109,7 +109,7 @@ describe('a function painted on the reader’s atlas (3.1)', () => {
     const profile = functionProfile({ ...deps(), atlas: 'julich' }, 'language', 'en');
     expect(profile.areas.length).toBe(domainAreas(domains, 'language', 'julich').length);
     expect(profile.areas.every((row) => /^(julich|aseg):/.test(row.region))).toBe(true);
-    expect(profile.lesionsOn).toBe('Lesion checks are measured on HCP-MMP areas.');
+    expect(profile.lesionsOn).toBe('Cortical checks use HCP-MMP areas.');
     expect(areaCount(domains, 'language', 'en', 'julich')).toMatch(
       /^\d+ Julich-Brain areas( and \d+ structures?)? at z\u00a0≥\u00a03$/,
     );
@@ -285,6 +285,19 @@ describe('functionProfile', () => {
       /^Activation evidence: Neurosynth term “.+”, [\d,]+|\d+ studies?/,
     );
     assert.equal(profile.lesionBridge, null);
+  });
+
+  test('lesion checks identify the published threshold even when Emotion shows one amygdala', () => {
+    const model = {
+      ...deps(),
+      selected: 'emotion',
+      lang: 'en',
+      paintFrom: 23.5,
+    } as unknown as FunctionExplorer;
+    const text = render(FunctionProfile, { props: { model } }).body.replace(/<[^>]*>/g, '');
+    expect(text).toContain('Amygdala (R) 100% coloured');
+    expect(text).toContain('These checks always use z\u00a0≥\u00a03.');
+    expect(text).toContain('the whole structure’s mean');
   });
 
   test('FUNC-21 · a lesion check names its parcels as the regions they are, not by source name', () => {

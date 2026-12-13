@@ -1120,7 +1120,10 @@
   "openArea": "Afficher l’aire",
   "overviewHeading": "Fonctions",
   "lesionHeading": "Déficits qui vérifient cette carte",
-  "lesionNote": "Part de chaque parcelle citée que la carte colore, mesurée sur fsaverage. Une vérification de la carte par les études lésionnelles, jamais ajustée pour réussir.",
+  "lesionNote": [
+   "[\"Alpha\"] → \"Ces vérifications utilisent toujours z<NBSP>≥<NBSP>Alpha. Les pourcentages corticaux indiquent la part des sommets de chaque parcelle situés dans les aires atteignant ce seuil sur fsaverage. Pour chaque structure de FreeSurfer, 100<NNBSP>% ou 0<NNBSP>% indique si sa moyenne atteint le seuil. La carte n’a jamais été ajustée pour réussir ces vérifications.\"",
+   "[\"\"] → \"Ces vérifications utilisent toujours z<NBSP>≥<NBSP>. Les pourcentages corticaux indiquent la part des sommets de chaque parcelle situés dans les aires atteignant ce seuil sur fsaverage. Pour chaque structure de FreeSurfer, 100<NNBSP>% ou 0<NNBSP>% indique si sa moyenne atteint le seuil. La carte n’a jamais été ajustée pour réussir ces vérifications.\""
+  ],
   "loading": [
    "[\"Alpha\"] → \"Préparation des aires Alpha…\"",
    "[\"\"] → \"Préparation des aires …\""
@@ -1133,12 +1136,12 @@
    "[\"Alpha\"] → \"Affichée sur les aires Alpha\"",
    "[\"\"] → \"Affichée sur les aires \""
   ],
-  "lesionsOn": "Les vérifications lésionnelles sont mesurées sur les aires HCP-MMP.",
+  "lesionsOn": "Les vérifications corticales utilisent les aires HCP-MMP.",
   "unmappedJulich": "Julich-Brain n’a pas encore cartographié environ un quart du cortex. Ces zones non cartographiées n’ont pas de score et ne reçoivent aucune couleur fonctionnelle, même là où une fonction est forte.",
   "paintFrom": "Peindre les aires à partir de z ≥",
   "paintFromNote": [
-   "[\"Alpha\"] → \"Change ce qui est peint et compté. Les aires listées ci-dessous, et la liste de chaque région, gardent le seuil publié z<NBSP>≥<NBSP>Alpha.\"",
-   "[\"\"] → \"Change ce qui est peint et compté. Les aires listées ci-dessous, et la liste de chaque région, gardent le seuil publié z<NBSP>≥<NBSP>.\""
+   "[\"Alpha\"] → \"Change ce qui est peint et compté. Les listes de régions et les vérifications lésionnelles gardent le seuil publié z<NBSP>≥<NBSP>Alpha.\"",
+   "[\"\"] → \"Change ce qui est peint et compté. Les listes de régions et les vérifications lésionnelles gardent le seuil publié z<NBSP>≥<NBSP>.\""
   ],
   "mapOverlap": [
    "[\"Alpha\",\"\",\"Alpha\",\"\"] → \"Alpha du cortex où Alpha dépasse  se trouve dans ces aires, et la carte couvre  de leur cortex. Par surface sur ce cerveau<NNBSP>; les structures profondes ne sont pas comptées.\"",

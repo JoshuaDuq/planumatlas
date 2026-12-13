@@ -1120,7 +1120,10 @@
   "openArea": "Show area",
   "overviewHeading": "Functions",
   "lesionHeading": "Deficits that check this map",
-  "lesionNote": "Share of each cited parcel the map colours, measured on fsaverage. A check of the map against lesion studies, never tuned to pass.",
+  "lesionNote": [
+   "[\"Alpha\"] → \"These checks always use z<NBSP>≥<NBSP>Alpha. Cortical percentages are the share of each parcel’s vertices in qualifying areas on fsaverage. For FreeSurfer structures, 100% or 0% records whether the whole structure’s mean reaches the threshold. The map was never tuned to pass these checks.\"",
+   "[\"\"] → \"These checks always use z<NBSP>≥<NBSP>. Cortical percentages are the share of each parcel’s vertices in qualifying areas on fsaverage. For FreeSurfer structures, 100% or 0% records whether the whole structure’s mean reaches the threshold. The map was never tuned to pass these checks.\""
+  ],
   "loading": [
    "[\"Alpha\"] → \"Preparing the Alpha areas…\"",
    "[\"\"] → \"Preparing the  areas…\""
@@ -1133,12 +1136,12 @@
    "[\"Alpha\"] → \"Shown on the Alpha areas\"",
    "[\"\"] → \"Shown on the  areas\""
   ],
-  "lesionsOn": "Lesion checks are measured on HCP-MMP areas.",
+  "lesionsOn": "Cortical checks use HCP-MMP areas.",
   "unmappedJulich": "Julich-Brain has not yet mapped about a quarter of the cortex. Those gap maps have no scores and receive no function colour, even where a function is strong.",
   "paintFrom": "Paint areas from z ≥",
   "paintFromNote": [
-   "[\"Alpha\"] → \"Changes what is painted and counted. The areas listed below, and every region’s list, keep the published z<NBSP>≥<NBSP>Alpha.\"",
-   "[\"\"] → \"Changes what is painted and counted. The areas listed below, and every region’s list, keep the published z<NBSP>≥<NBSP>.\""
+   "[\"Alpha\"] → \"Changes what is painted and counted. Region lists and lesion checks keep the published z<NBSP>≥<NBSP>Alpha.\"",
+   "[\"\"] → \"Changes what is painted and counted. Region lists and lesion checks keep the published z<NBSP>≥<NBSP>.\""
   ],
   "mapOverlap": [
    "[\"Alpha\",\"\",\"Alpha\",\"\"] → \"Alpha of the cortex where Alpha is above  lies in these areas, and it covers  of their cortex. By surface area on this brain; deep structures are not counted.\"",

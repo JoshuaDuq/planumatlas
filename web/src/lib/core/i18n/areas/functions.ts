@@ -29,19 +29,19 @@ export const en = {
   openArea: 'Show area',
   overviewHeading: 'Functions',
   lesionHeading: 'Deficits that check this map',
-  lesionNote:
-    'Share of each cited parcel the map colours, measured on fsaverage. A check of the map against lesion studies, never tuned to pass.',
+  lesionNote: (threshold: string) =>
+    `These checks always use z\u00a0≥\u00a0${threshold}. Cortical percentages are the share of each parcel’s vertices in qualifying areas on fsaverage. For FreeSurfer structures, 100% or 0% records whether the whole structure’s mean reaches the threshold. The map was never tuned to pass these checks.`,
   loading: (atlas: string) => `Preparing the ${atlas} areas…`,
   failed: (atlas: string) => `The ${atlas} areas could not be shown.`,
   shown: (atlas: string) => `Shown on the ${atlas} areas`,
-  lesionsOn: 'Lesion checks are measured on HCP-MMP areas.',
+  lesionsOn: 'Cortical checks use HCP-MMP areas.',
   // Julich-Brain's gap maps cover 25% of the cortex (fsaverage, CDMD and the MNI template, measured 2026-11-26).
   unmappedJulich:
     'Julich-Brain has not yet mapped about a quarter of the cortex. Those gap maps have no scores and receive no function colour, even where a function is strong.',
   // The profile's paint threshold: it changes the paint, the key and the count only.
   paintFrom: 'Paint areas from z ≥',
   paintFromNote: (threshold: string) =>
-    `Changes what is painted and counted. The areas listed below, and every region’s list, keep the published z\u00a0≥\u00a0${threshold}.`,
+    `Changes what is painted and counted. Region lists and lesion checks keep the published z\u00a0≥\u00a0${threshold}.`,
   // The reader's map drawn against this function; numbers arrive formatted.
   mapOverlap: (title: string, threshold: string, inside: string, covered: string) =>
     `${inside} of the cortex where ${title} is above ${threshold} lies in these areas, and it covers ${covered} of their cortex. By surface area on this brain; deep structures are not counted.`,
@@ -141,17 +141,17 @@ export const fr: typeof en = {
   openArea: 'Afficher l’aire',
   overviewHeading: 'Fonctions',
   lesionHeading: 'Déficits qui vérifient cette carte',
-  lesionNote:
-    'Part de chaque parcelle citée que la carte colore, mesurée sur fsaverage. Une vérification de la carte par les études lésionnelles, jamais ajustée pour réussir.',
+  lesionNote: (threshold: string) =>
+    `Ces vérifications utilisent toujours z\u00a0≥\u00a0${threshold}. Les pourcentages corticaux indiquent la part des sommets de chaque parcelle situés dans les aires atteignant ce seuil sur fsaverage. Pour chaque structure de FreeSurfer, 100\u202f% ou 0\u202f% indique si sa moyenne atteint le seuil. La carte n’a jamais été ajustée pour réussir ces vérifications.`,
   loading: (atlas: string) => `Préparation des aires ${atlas}…`,
   failed: (atlas: string) => `Les aires ${atlas} n’ont pas pu être affichées.`,
   shown: (atlas: string) => `Affichée sur les aires ${atlas}`,
-  lesionsOn: 'Les vérifications lésionnelles sont mesurées sur les aires HCP-MMP.',
+  lesionsOn: 'Les vérifications corticales utilisent les aires HCP-MMP.',
   unmappedJulich:
     'Julich-Brain n’a pas encore cartographié environ un quart du cortex. Ces zones non cartographiées n’ont pas de score et ne reçoivent aucune couleur fonctionnelle, même là où une fonction est forte.',
   paintFrom: 'Peindre les aires à partir de z ≥',
   paintFromNote: (threshold: string) =>
-    `Change ce qui est peint et compté. Les aires listées ci-dessous, et la liste de chaque région, gardent le seuil publié z\u00a0≥\u00a0${threshold}.`,
+    `Change ce qui est peint et compté. Les listes de régions et les vérifications lésionnelles gardent le seuil publié z\u00a0≥\u00a0${threshold}.`,
   mapOverlap: (title: string, threshold: string, inside: string, covered: string) =>
     `${inside} du cortex où ${title} dépasse ${threshold} se trouve dans ces aires, et la carte couvre ${covered} de leur cortex. Par surface sur ce cerveau\u202f; les structures profondes ne sont pas comptées.`,
   mapNowhere: (title: string, threshold: string) =>
