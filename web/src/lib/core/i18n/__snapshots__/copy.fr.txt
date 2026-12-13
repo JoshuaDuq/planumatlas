@@ -2724,6 +2724,7 @@
   "navigationHintTractsTouch": "Glisser<NNBSP>: tourner, pincer<NNBSP>: zoom",
   "keyboardHint": "Vue 3D (flèches<NNBSP>: tourner, + −<NNBSP>: zoom)",
   "viewAria": "Vue anatomique",
+  "showKey": "Afficher la légende",
   "namedView": [
    "[\"Alpha\"] → \"Vue alpha\"",
    "[\"\"] → \"Vue \""

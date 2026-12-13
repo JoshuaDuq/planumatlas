@@ -2724,6 +2724,7 @@
   "navigationHintTractsTouch": "Drag to rotate, pinch to zoom",
   "keyboardHint": "3D view: arrow keys rotate, + − zoom",
   "viewAria": "Anatomical view",
+  "showKey": "Show colour key",
   "namedView": [
    "[\"Alpha\"] → \"Alpha view\"",
    "[\"\"] → \" view\""

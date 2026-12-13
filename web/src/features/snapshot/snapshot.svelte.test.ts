@@ -179,6 +179,15 @@ describe('the keys in the image', () => {
     expect(shade(middle, swatch!.y + swatch!.height + 0.5)).toBeLessThan(60);
   });
 
+  test('a key replaced by a compact control is absent from the image until revealed', async () => {
+    await mount({ legend: DEFICIT });
+    const group = host().querySelector<HTMLElement>('#stage-keys')!;
+    group.hidden = true;
+    expect(markings().keys).toEqual([]);
+    group.hidden = false;
+    expect(markings().keys).toHaveLength(1);
+  });
+
   test('a fold draws the title row alone', async () => {
     await mount({ legend: DEFICIT });
     await userEvent.click(plate('paint').querySelector('.stage-key-toggle')!);

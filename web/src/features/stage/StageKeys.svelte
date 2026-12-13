@@ -23,6 +23,7 @@
     SurfaceColor,
   } from '../../lib/types/index.ts';
   import { roving } from '../../lib/ui/Toolbar.svelte';
+  import { iconGraphic } from '../../lib/ui/IconButton.svelte';
   import Swatch from '../../lib/ui/Swatch.svelte';
   import {
     BORDER_INK,
@@ -69,6 +70,8 @@
     /** The reader's own maps on the stage, the one on top first. */
     maps?: KeySources['maps'];
     directionShown: boolean;
+    /** Lower a side sheet that leaves too little room for even a folded title. */
+    onReveal?: (event: MouseEvent) => void;
     /** A row alone, or null for every row (`excursions.pickPaint`). */
     onPaintPick: (id: string | null) => void;
     /** A plate's command (`KeyPlate.action`), with the press that asked for it. */
@@ -96,6 +99,7 @@
     cases = null,
     maps = [],
     directionShown,
+    onReveal,
     onPaintPick,
     onPlateAction,
   }: Props = $props();
@@ -129,6 +133,33 @@
   const isOpen = (plate: KeyPlate) => folds.get(plate.map) ?? crowd.get(plate.map) ?? true;
 
   let host: HTMLElement | undefined;
+  let trigger = $state<HTMLButtonElement>();
+  // Below 128 px of usable width even a short title can run one letter per line.
+  const compact = $derived(
+    !!onReveal &&
+      plates.length > 0 &&
+      stage.sheetFull &&
+      (stage.visibleRect?.width ?? Infinity) < 2 * stage.gutter + 128,
+  );
+
+  function reveal(event: MouseEvent) {
+    const first = plates[0];
+    if (first) folds.set(first.map, true);
+    onReveal?.(event);
+  }
+
+  // Focus follows the key when the rail opens or closes, including on a resize.
+  $effect.pre(() => {
+    const active = document.activeElement;
+    if (compact && host?.contains(active)) {
+      void tick().then(() => trigger?.focus({ preventScroll: true }));
+    } else if (!compact && active === trigger) {
+      void tick().then(() => {
+        const first = host?.querySelector<HTMLElement>('.stage-key-toggle');
+        (first ?? host?.closest<HTMLElement>('#viewport'))?.focus({ preventScroll: true });
+      });
+    }
+  });
 
   // On phones use the room at the sheet's destination, updated on a resize or a change of detent.
   const sized = $derived(stage.visibleRect !== null);
@@ -329,9 +360,22 @@
   </ul>
 {/snippet}
 
+{#if compact}
+  <button
+    type="button"
+    class="key-trigger"
+    bind:this={trigger}
+    aria-label={t(lang, 'viewport').showKey}
+    aria-describedby={plates.map((plate) => `${plate.name}-key-title`).join(' ')}
+    onclick={reveal}
+  >
+    {@render iconGraphic('legend')}
+  </button>
+{/if}
 <div
   id="stage-keys"
   class="stage-keys"
+  hidden={compact}
   data-unfitted={plates.length && !stage.keyInset.top && !stage.keyInset.right ? '' : undefined}
   bind:this={host}
   {@attach fitting}
@@ -393,6 +437,32 @@
 
 <style>
   @layer features {
+    .key-trigger {
+      position: absolute;
+      z-index: 2;
+      top: calc(var(--vis-top) + var(--stage-gutter));
+      right: calc(
+        var(--vis-right) +
+          clamp(0px, (100% - var(--vis-left) - var(--vis-right) - 44px) / 2, var(--stage-gutter))
+      );
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      background: var(--overlay-plate);
+      color: var(--overlay-ink);
+      border: 1px solid var(--stage-edge);
+      border-radius: var(--radius-control);
+    }
+    .key-trigger:focus-visible {
+      outline-offset: -3px;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .key-trigger:hover {
+        background: var(--overlay-plate-hover);
+      }
+    }
     /*
      * Inside the framing's own band, so neither the anatomy nor a letter is ever under one.
      * A long list scrolls rather than reach the dock's line, where the scale bar sits.

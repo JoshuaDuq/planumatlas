@@ -712,6 +712,7 @@
         : null}
       maps={tractReference || againstMap ? [] : mapKeys(world.userMap, current.lang)}
       {directionShown}
+      onReveal={(event) => app.ports.lowerSheet({ instant: isKeyboardActivation(event) })}
       onPaintPick={world.excursions.pickPaint}
       networkMatrix={Boolean(model.manifest.network_matrix)}
       onPlateAction={(action, event) => {

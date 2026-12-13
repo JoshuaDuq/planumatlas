@@ -215,7 +215,8 @@ export function snapshotMarkings(
     });
 
   const plates = find(host, '#stage-keys');
-  const keyMarks = keys.model().map((plate): KeyMark => {
+  // A narrow side strip may show only the button that reveals the key.
+  const keyMarks = (shown(plates) ? keys.model() : []).map((plate): KeyMark => {
     const node = find(plates, `.stage-key[data-name="${plate.name}"]`);
     const look = getComputedStyle(node);
     const box = local(node);
