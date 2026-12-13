@@ -76,6 +76,33 @@ test('a big-endian int16 map is scaled and placed by its qform with qfac −1', 
   await assertReadsAsNibabel('int16-be-qform.nii');
 });
 
+test('an sform in micrometres places the voxel axes and origin in millimetres', async () => {
+  const file = fixture('float32-sform.nii', (view) => {
+    view.setUint8(123, 3 | 16); // NIFTI_UNITS_MICRON | NIFTI_UNITS_MSEC
+    [0, -2000, 0, -42000, 2000, 0, 0, 22000, 0, 0, 3000, 6000].forEach((v, i) =>
+      view.setFloat32(280 + 4 * i, v, true),
+    );
+  });
+  assert.deepEqual((await readNifti(file)).voxelToWorld, [
+    [0, -2, 0, -42],
+    [2, 0, 0, 22],
+    [0, 0, 3, 6],
+    [0, 0, 0, 1],
+  ]);
+});
+
+test('a qform in metres converts both spacing and translation to millimetres', async () => {
+  const file = fixture('int16-be-qform.nii', (view) => {
+    view.setUint8(123, 1); // NIFTI_UNITS_METER
+    for (const offset of [256, 260, 264]) view.setFloat32(offset, 0, false);
+    view.setFloat32(80, 0.002, false);
+    view.setFloat32(268, -0.042, false);
+  });
+  const { voxelToWorld } = await readNifti(file);
+  assert.ok(Math.abs(voxelToWorld[0]![0]! - 2) < 1e-6);
+  assert.ok(Math.abs(voxelToWorld[0]![3]! + 42) < 1e-5);
+});
+
 test('a gzipped mask reads as the file inside it', async () => {
   await assertReadsAsNibabel('uint8-mask.nii.gz');
 });

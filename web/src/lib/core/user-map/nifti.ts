@@ -11,7 +11,7 @@ export const MAX_VALUES = 64 * 2 ** 20;
 /** A NIfTI-1 image as nibabel reads it: one 3-D volume, or a series of them along the fourth axis. */
 export interface NiftiImage {
   shape: [number, number, number];
-  /** Voxel indices (i, j, k) to world millimetres, row-major 4×4, as nibabel's `img.affine`. */
+  /** Voxel indices (i, j, k) to world millimetres, row-major 4×4, from nibabel's affine convention. */
   voxelToWorld: number[][];
   /** Each volume's scaled values, x fastest (the file's own order), non-finite values as NaN. */
   volumes: Float32Array[];
@@ -94,7 +94,7 @@ const UNSUPPORTED_TYPES: Record<number, string> = {
 /** nibabel's `Nifti1Header.quaternion_threshold`: three float32 epsilons. */
 const QUATERNION_THRESHOLD = 3 * 2 ** -23;
 
-/** Read a single-file NIfTI-1 image (.nii or .nii.gz) as nibabel's `img.affine` and `get_fdata()`. */
+/** Read a single-file NIfTI-1 image (.nii or .nii.gz) with a millimetre affine and scaled data. */
 export async function readNifti(buffer: ArrayBuffer): Promise<NiftiImage> {
   const head = new Uint8Array(buffer, 0, Math.min(2, buffer.byteLength));
   const view = head[0] === 0x1f && head[1] === 0x8b ? await inflate(buffer) : new DataView(buffer);
@@ -317,6 +317,11 @@ function bestAffine(view: DataView, little: boolean): number[][] {
   } else {
     throw new MapFileError('orientation');
   }
+  // xyzt_units bits 0–2 apply to all three world coordinates, including the origin.
+  // Keep the existing millimetre convention when no spatial unit is declared.
+  const unit = view.getUint8(123) & 7;
+  const mm = unit === 1 ? 1000 : unit === 3 ? 0.001 : 1;
+  if (mm !== 1) rows = rows.map((row) => row.map((value) => value * mm));
   const affine = [...rows, [0, 0, 0, 1]];
   if (!affine.flat().every(Number.isFinite)) {
     throw new MapFileError('affineFinite');
