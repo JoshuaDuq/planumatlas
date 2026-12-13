@@ -97,6 +97,31 @@ const stageBand = (card: HTMLElement) => card.offsetWidth + 2 * PANEL_GAP;
 /** The top of the dock marks the bottom of the usable stage. */
 const dockTop = () => document.querySelector('.stage-dock')?.getBoundingClientRect().top;
 
+/** In landscape the phone's list and model sit side by side. Leave the working side free. */
+function landscapeColumn(at?: Seat, selector?: string) {
+  if (selector !== STAGE && at !== 'stageTop') return null;
+  if (!matchMedia(SIDEWAYS_QUERY).matches) return null;
+  const rail = document.getElementById('sheet')?.getBoundingClientRect();
+  if (!rail?.width || rail.right >= innerWidth) return null;
+  const overList = at === 'overDock';
+  return {
+    overList,
+    left: overList ? rail.left : rail.right,
+    width: overList ? rail.width : innerWidth - rail.right,
+    top: rail.top,
+  };
+}
+
+function placeInColumn(card: HTMLElement, column: NonNullable<ReturnType<typeof landscapeColumn>>) {
+  const c = placedBox(card);
+  const left = column.left + (column.width - c.width) / 2;
+  // Leave room for a pick above the card while the reader can also reach the tree and search.
+  const top = column.overList
+    ? (column.top + innerHeight - c.height) / 2
+    : innerHeight - PANEL_GAP - c.height;
+  setAside(card, c, left, top);
+}
+
 /**
  * Over the raised sheet under its tabs, so the stage keeps the anatomy, else just above the dock and
  * inside the stage, so the anatomy is framed in the stage's upper part. A phone's card spans the stage.
@@ -750,22 +775,29 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
     placing ||= requestAnimationFrame(() => {
       placing = 0;
       if (!card?.isConnected) return;
+      const index = tour.getActiveIndex() ?? -1;
+      const seat = seats[index];
+      const column = phone ? landscapeColumn(seat?.at, seat?.selector) : null;
+      // Fit the column first. The narrower lines may make the footer sticky.
+      if (column) card.style.maxWidth = `${column.width - 2 * PANEL_GAP}px`;
+      else card.style.removeProperty('max-width');
       const fillsHeight = card.offsetHeight >= innerHeight - 2 * PANEL_GAP;
       card.toggleAttribute('data-scrollable', fillsHeight && card.scrollHeight > card.clientHeight);
       if (card.hasAttribute('data-scrollable')) {
         const footer = card.querySelector<HTMLElement>('.driver-popover-footer')!;
         card.style.scrollPaddingBottom = `${footer.offsetHeight + PANEL_GAP}px`;
       } else card.style.removeProperty('scroll-padding-bottom');
-      const index = tour.getActiveIndex() ?? -1;
       // Once picked, a card stays put and gives its band back: on a phone a second pick raises the
       // sheet, which would otherwise carry the card up over the anatomy and squeeze it under the card.
       const picked = card.hasAttribute(DONE) && tries(index) === 'pick';
       if (!picked) {
-        if (inStage[index]) placeInStage(card);
-        else if (seats[index]?.at) placeAtSeat(card, seats[index].at, seats[index].selector);
+        if (column) placeInColumn(card, column);
+        else if (inStage[index]) placeInStage(card);
+        else if (seat?.at) placeAtSeat(card, seat.at, seat.selector);
         else clearPanels(card);
       }
-      if (phone || seats[index]?.at) reserve({ right: 0, bottom: picked ? 0 : bottomBand(card) });
+      if (phone || seat?.at)
+        reserve({ right: 0, bottom: picked || column?.overList ? 0 : bottomBand(card) });
       if (card.hasAttribute(ENTERING)) {
         // The native dialog returns focus to its opener in its close event, after it leaves the top layer.
         if (closingMri) return;
@@ -783,7 +815,7 @@ function drive(lang: Language, options: GuideOptions, reader: string, kind: Kind
   const menus = new MutationObserver(placeCard);
   // A sheet can move between half and full without adding or removing any elements.
   const sheetSize = new ResizeObserver(() => {
-    if (STOPS[requestedStop].selector === STAGE) placeCard();
+    if (STOPS[requestedStop].selector === STAGE || requestedStop === 'regionDetail') placeCard();
   });
   const panel = document.getElementById('sheet');
   if (panel) sheetSize.observe(panel);

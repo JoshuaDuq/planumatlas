@@ -814,6 +814,34 @@ test('a short phone leaves room to turn the brain and then exposes the search bu
     .toBe(Math.round(sheet.getBoundingClientRect().top - 8));
 });
 
+test('a landscape phone keeps the turn card off the model and the region cards off the rail', async () => {
+  await page.viewport(667, 375);
+  const rail = document.getElementById('sheet')!;
+  Object.assign(rail.style, {
+    position: 'fixed',
+    top: '52px',
+    left: '0',
+    height: '323px',
+    width: '290px',
+  });
+  start('fr');
+  for (const stop of ['Bienvenue dans Planum', 'Tourner le cerveau']) {
+    expect(title()).toBe(stop);
+    await expect.poll(() => card().getBoundingClientRect().right).toBeLessThanOrEqual(290);
+    expect(reserved.at(-1)).toEqual({ right: 0, bottom: 0 });
+    expect(card().scrollWidth).toBeLessThanOrEqual(card().clientWidth);
+    next().click();
+  }
+  for (const stop of ['Ouvrir une région', 'La région en détail']) {
+    expect(title()).toBe(stop);
+    await expect.poll(() => card().getBoundingClientRect().left).toBeGreaterThanOrEqual(290);
+    expect(card().getBoundingClientRect().right).toBeLessThanOrEqual(innerWidth - 7);
+    rail.style.width = '390px';
+    await expect.poll(() => card().getBoundingClientRect().left).toBeGreaterThanOrEqual(390);
+    next().click();
+  }
+});
+
 test('the opening cards leave the stage clear when they fit on a raised phone sheet', async () => {
   await page.viewport(390, 844);
   const sheet = document.getElementById('sheet')!;
