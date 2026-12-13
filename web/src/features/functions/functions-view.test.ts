@@ -11,6 +11,7 @@ import {
   COMPARE_COLORS,
   comparedAreas,
   domainAreas,
+  domainPaint,
   functionsAt,
   validateNeuropsychDomains,
   type NeuropsychDomains,
@@ -75,11 +76,8 @@ describe('the selected region’s functions (1.1)', () => {
     )!;
     const rows = functionList(domains, '', 'en', julich).atRegion!.rows;
     expect(rows.map((row) => row.id)).toContain('language');
-    expect(rows[0]!.figure).toBe(
-      domains.atlas_regions
-        .julich![julich.id]!.reduce((top, member) => Math.max(top, member.z), 0)
-        .toFixed(1),
-    );
+    // Left Area 44 peaks at 14.4791 for language, below the 14.5 paint threshold.
+    expect(rows[0]).toMatchObject({ id: 'language', figure: '14.48' });
     expect(functionList(domains, '', 'en', julich).atRegion!.share).toBe(false);
     // Pars opercularis on Destrieux: language first, its share in the column, its z read after it.
     const opercular = functionList(domains, '', 'en', region('destrieux:left:12')).atRegion!;
@@ -222,6 +220,21 @@ describe('area counts', () => {
 });
 
 describe('functionProfile', () => {
+  test('a displayed z stays below the next colour band and selectable paint threshold', () => {
+    const id = 'hcp-mmp:left:73';
+    const name = 'language';
+    const profile = functionProfile(deps(), name, 'en');
+    const area = (id: string) => profile.areas.find((row) => row.region === id)!.z;
+    expect(domainPaint(domains, name).colors.get(id)).toEqual([150, 200, 240]);
+    expect(domainPaint(domains, name, domains.atlas, 5).colors.has(id)).toBe(false);
+    expect(area(id)).toBe('4.98');
+    expect(area('hcp-mmp:left:25')).toBe('5.47');
+    const list = functionList(domains, '', 'fr', regions.get(id)!);
+    expect(list.atRegion!.rows.find((row) => row.id === name)!.figure).toBe('4,98');
+    const pair = comparisonProfile(deps(), 'compare:language,working-memory', 'fr');
+    expect(pair.shared.areas.find((row) => row.region === id)!.z).toEqual(['4,98', '5,6']);
+  });
+
   test('the overview lists the overview functions as links and has no areas', () => {
     const profile = functionProfile(deps(), ALL_DOMAINS, 'en');
     assert.equal(profile.all, true);

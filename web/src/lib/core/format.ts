@@ -91,6 +91,12 @@ export function decimal(
   return `${sign}${text.replace('.', decimalMark(lang))}`;
 }
 
+/** Keep the published hundredths when rounding up would reach a half-step on the z slider. */
+export function functionScore(z: number, lang: Language): string {
+  const rounded = Number(z.toFixed(1));
+  return decimal(z, rounded > z && Number.isInteger(rounded * 2) ? 2 : 1, lang);
+}
+
 /** The exact field keeps all entered digits that affect the cut. Whole millimetres keep one decimal. */
 export function cutPosition(value: number, lang: Language, signed = false): string {
   if (Number.isInteger(value)) return decimal(value, 1, lang, { signed });

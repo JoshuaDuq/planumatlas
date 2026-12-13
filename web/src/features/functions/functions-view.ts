@@ -27,7 +27,7 @@ import {
   type NeuropsychDomains,
   type TermRecord,
 } from '../../lib/core/catalog/neuropsych-domains.ts';
-import { count, decimal, percent } from '../../lib/core/format.ts';
+import { count, decimal, functionScore, percent } from '../../lib/core/format.ts';
 import { t } from '../../lib/core/i18n/index.ts';
 import { checkedParcels } from '../../lib/core/panels/provenance.ts';
 import type { Region, Language, Rgb } from '../../lib/types/index.ts';
@@ -181,7 +181,7 @@ export function functionList(
         ? null
         : {
             rows: functionsAt(domains, region.id).map((record) => {
-              const z = decimal(record.z, 1, lang);
+              const z = functionScore(record.z, lang);
               const share = record.share === undefined ? null : percent(record.share, lang);
               return {
                 id: record.id,
@@ -357,7 +357,7 @@ export function functionProfile(
     ? []
     : domainAreas(domains, id, atlas).map(({ region, z }) => ({
         ...placeOf({ anatomy, functionalRegions }, id, region, lang),
-        z: decimal(z, 1, lang),
+        z: functionScore(z, lang),
       }));
 
   const population = record?.kind === 'population';
@@ -491,7 +491,7 @@ export function comparisonProfile(
         .filter((area) => area.reached > 1)
         .map((area) => ({
           ...placeOf(sources, id, area.region, lang),
-          z: area.z.map((z) => decimal(z!, 1, lang)),
+          z: area.z.map((z) => functionScore(z!, lang)),
         })),
     },
     only: functions.map((entry, index) => ({
@@ -500,7 +500,7 @@ export function comparisonProfile(
         .filter((area) => area.reached === 1 && area.z[index] !== null)
         .map((area) => ({
           ...placeOf(sources, id, area.region, lang),
-          z: decimal(area.z[index]!, 1, lang),
+          z: functionScore(area.z[index]!, lang),
         })),
     })),
     method: t(lang, 'domains').note(source.short),

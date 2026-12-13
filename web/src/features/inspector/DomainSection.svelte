@@ -19,7 +19,7 @@
     type NeuropsychDomains,
     type RegionFunction,
   } from '../../lib/core/catalog/neuropsych-domains.ts';
-  import { decimal, percent } from '../../lib/core/format.ts';
+  import { decimal, functionScore, percent } from '../../lib/core/format.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import ShowAll from '../../lib/ui/ShowAll.svelte';
@@ -67,7 +67,7 @@
   });
   const shown = $derived(unfolded ? found : found.slice(0, REGION_ROWS_SHOWN));
   const termsShown = $derived(termsUnfolded ? terms : terms.slice(0, REGION_ROWS_SHOWN));
-  const z = (record: RegionFunction) => decimal(record.z, 1, lang);
+  const z = (record: RegionFunction) => functionScore(record.z, lang);
   const termScore = (record: RegionFunction) =>
     record.share === undefined
       ? copy.termScore(z(record))
