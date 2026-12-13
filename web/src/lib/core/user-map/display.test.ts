@@ -8,6 +8,7 @@ import {
   mapNumber,
   mapTitle,
   validDisplay,
+  volumeParts,
 } from './display.ts';
 import type { MapSummary } from './display.ts';
 
@@ -21,6 +22,16 @@ const summary = (range: [number, number], binary = false): MapSummary => ({
   volumes: 1,
   secondsPerVolume: null,
   cortexCovered: 1,
+});
+
+test('adjacent volumes keep distinct times even after 100 seconds', () => {
+  const series = { volumes: 3, secondsPerVolume: 0.25, timeOffsetSeconds: 100 };
+  assert.deepEqual(
+    [0, 1, 2].map((index) => volumeParts(series, index, 'en')[2]),
+    ['100\u202fs', '100.25\u202fs', '100.5\u202fs'],
+  );
+  const longRun = { volumes: 200, secondsPerVolume: Math.fround(0.72) };
+  assert.equal(volumeParts(longRun, 151, 'fr')[2], '108,72\u202fs');
 });
 
 test('a value is drawn only when its magnitude is beyond the threshold, as nilearn masks inside it', () => {

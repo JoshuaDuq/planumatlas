@@ -126,11 +126,13 @@ export function scaleNumber(value: number, lang: Language): string {
     .replace('.', lang === 'fr' ? ',' : '.');
 }
 
+function mapDigits(value: number): number {
+  return value === 0 ? 0 : Math.max(0, DIGITS - 1 - Math.floor(Math.log10(Math.abs(value))));
+}
+
 /** A measured map value to three significant digits, trailing zeros dropped. */
 export function mapNumber(value: number, lang: Language): string {
-  const digits =
-    value === 0 ? 0 : Math.max(0, DIGITS - 1 - Math.floor(Math.log10(Math.abs(value))));
-  return decimal(value, digits, lang, { trim: true });
+  return decimal(value, mapDigits(value), lang, { trim: true });
 }
 
 /** A series volume's place from 1, its count, and its time when the header gives the spacing. */
@@ -143,11 +145,14 @@ export function volumeParts(
   volume: number,
   lang: Language,
 ): [place: string, count: string, time: string | null] {
-  const time =
-    secondsPerVolume === null
-      ? null
-      : withUnit(mapNumber(timeOffsetSeconds + volume * secondsPerVolume, lang), 's', lang);
-  return [grouped(volume + 1), grouped(volumes), time];
+  const place = grouped(volume + 1);
+  const count = grouped(volumes);
+  if (secondsPerVolume === null) return [place, count, null];
+  const seconds = timeOffsetSeconds + volume * secondsPerVolume;
+  // The key identifies a volume by time alone. Keep the interval's precision as time grows.
+  const digits = Math.max(mapDigits(seconds), mapDigits(secondsPerVolume));
+  const time = decimal(seconds, digits, lang, { trim: true });
+  return [place, count, withUnit(time, 's', lang)];
 }
 
 /**
