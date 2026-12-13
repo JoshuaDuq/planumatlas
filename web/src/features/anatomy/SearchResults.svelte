@@ -12,13 +12,9 @@
 <script lang="ts">
   import type { CatalogRow } from '../../lib/core/catalog/catalog.ts';
   import { t } from '../../lib/core/i18n/index.ts';
-  import {
-    matchedAlias,
-    matchSegments,
-    reasonText,
-    UNREVEALABLE,
-  } from '../../lib/core/panels/navigator.ts';
+  import { matchedAlias, reasonText, UNREVEALABLE } from '../../lib/core/panels/navigator.ts';
   import type { Language } from '../../lib/types/index.ts';
+  import QueryMatch from '../../lib/ui/QueryMatch.svelte';
 
   interface Props {
     /** The structure's sides, left before right before midline. */
@@ -67,17 +63,11 @@
   const selected = $derived(sides.some((row) => row.region.id === selectedId));
 </script>
 
-{#snippet marked(text: string)}
-  {#each matchSegments(text, query) as segment}
-    {#if segment.match}<mark class="query-match">{segment.text}</mark>{:else}{segment.text}{/if}
-  {/each}
-{/snippet}
-
 <span class="result" data-selected={selected || undefined} data-hidden={!shown.length || undefined}>
   <span class="line" aria-hidden="true" data-tooltip={shown.length ? undefined : spoken}>
     <span class="title">
-      {@render marked(first.label.name)}{#if alias}{' '}<span class="alias">
-          ({@render marked(alias)})
+      <QueryMatch text={first.label.name} {query} />{#if alias}{' '}<span class="alias">
+          (<QueryMatch text={alias} {query} />)
         </span>{/if}
     </span>
     <span class="sides">
@@ -173,21 +163,6 @@
     .result[data-selected] .second,
     .result[data-selected] .alias {
       color: inherit;
-    }
-    .query-match {
-      background: transparent;
-      color: var(--accent);
-      font-weight: 600;
-    }
-  }
-  @layer a11y {
-    /* Forced colours drop the accent and the weight is barely visible: underline the match. */
-    @media (forced-colors: active) {
-      .query-match {
-        color: inherit;
-        text-decoration: underline;
-        text-underline-offset: 2px;
-      }
     }
   }
 </style>

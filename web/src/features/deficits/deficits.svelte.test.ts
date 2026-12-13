@@ -83,6 +83,29 @@ describe('the list', () => {
     expect(result.element().scrollWidth).toBeLessThanOrEqual(result.element().clientWidth);
   });
 
+  test('marks the matched words in the name, domain or explanation without changing the button name', async () => {
+    const { view } = await mount();
+    view.lang = 'fr';
+    const search = page.getByRole('searchbox', { name: /Rechercher un déficit/ });
+    for (const [query, expected] of [
+      ['AMNE', 'Amné'],
+      ['memoire', 'Mémoire'],
+      ['CA1', 'CA1'],
+      ['voie mnesique', 'Voie mnésique'],
+    ] as const) {
+      await search.fill(query);
+      const result = row('amnesia');
+      expect(result.querySelector('mark')?.textContent).toBe(expected);
+      if (query === 'AMNE') await expect.element(result).toHaveAccessibleName('Amnésie Mémoire');
+    }
+    await withMedia([{ name: 'forced-colors', value: 'active' }], () => {
+      const mark = row('amnesia').querySelector('mark')!;
+      expect(getComputedStyle(mark).textDecorationLine).toBe('underline');
+    });
+    await search.fill('');
+    expect(row('amnesia').querySelector('mark')).toBeNull();
+  });
+
   test('typing filters the list, drops the scope note and says the count once typing pauses', async () => {
     await mount();
     await userEvent.fill(field(), 'dysphag');

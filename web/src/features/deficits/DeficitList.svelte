@@ -225,9 +225,9 @@
               <li data-deficit={deficit.id}>
                 <DrillRow
                   name={deficit.name[lang]}
-                  secondary={match
-                    ? `${text.searchSource[match.source]} · ${match.text}`
-                    : deficit.domain[lang]}
+                  {query}
+                  source={match ? text.searchSource[match.source] : undefined}
+                  secondary={match?.text ?? deficit.domain[lang]}
                   current={view.selectedDeficit === deficit.id}
                   onclick={() => openResult(deficit.id)}
                 />

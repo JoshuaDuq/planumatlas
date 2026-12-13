@@ -3,13 +3,29 @@
   with the one chevron trailing. A real button, so Enter and Space open it.
 -->
 <script lang="ts">
+  import QueryMatch from './QueryMatch.svelte';
+
   let {
     name,
     secondary,
+    source,
+    query = '',
     current = false,
     onclick,
-  }: { name: string; secondary?: string; current?: boolean; onclick: () => void } = $props();
+  }: {
+    name: string;
+    secondary?: string;
+    /** A caption prefix that was not part of the searched text. */
+    source?: string;
+    query?: string;
+    current?: boolean;
+    onclick: () => void;
+  } = $props();
 </script>
+
+{#snippet label(text: string)}
+  {#if query}<QueryMatch {text} {query} />{:else}{text}{/if}
+{/snippet}
 
 <button
   type="button"
@@ -19,8 +35,12 @@
   {onclick}
 >
   <span class="text">
-    <span class="row-name">{name}</span>
-    {#if secondary}<span class="secondary">{secondary}</span>{/if}
+    <span class="row-name">{@render label(name)}</span>
+    {#if secondary}
+      <span class="secondary">
+        {source ? `${source} · ` : ''}{@render label(secondary)}
+      </span>
+    {/if}
   </span>
   <span class="chevron" aria-hidden="true"></span>
 </button>
@@ -51,6 +71,7 @@
       overflow-wrap: anywhere;
     }
     .secondary {
+      overflow-wrap: anywhere;
       color: var(--text-secondary);
       font-size: var(--text-caption);
       line-height: var(--lh-caption);
