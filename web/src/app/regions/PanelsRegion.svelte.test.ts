@@ -962,6 +962,29 @@ describe('the phone sheet', () => {
     );
   });
 
+  test.each(['fr', 'en'] as const)(
+    'the empty Deficits prompt fits at 320 px in %s',
+    async (lang) => {
+      await page.viewport(320, 568);
+      await boot(`#tab=deficits&lang=${lang}`);
+      const { search, searchLabel } = t(lang, 'clinical');
+      const button = page.getByRole('button', { name: searchLabel, exact: true });
+      await expect.element(button).toBeVisible();
+      const prompt = button.element().querySelector('.sheet-search-label')!;
+      expect(prompt.textContent).toBe(search);
+      expect(prompt.scrollWidth).toBeLessThanOrEqual(prompt.clientWidth);
+      await userEvent.click(button);
+      const field = page.getByRole('searchbox', { name: searchLabel, exact: true });
+      await expect.element(field).toHaveFocus();
+      await field.fill('aphasi');
+      app.ports.lowerSheet();
+      flushSync();
+      await expect
+        .element(page.getByRole('button', { name: `${searchLabel} (aphasi)`, exact: true }))
+        .toHaveTextContent('aphasi');
+    },
+  );
+
   test('tapping the search field at half gives results the full sheet', async () => {
     await page.viewport(320, 568);
     await boot();

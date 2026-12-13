@@ -328,6 +328,7 @@
     search={label
       ? {
           label,
+          prompt: current.explorer === 'deficits' ? t(lang, 'clinical').search : undefined,
           query,
           onopen: () => app.ports.focusSearch(current.explorer),
         }
