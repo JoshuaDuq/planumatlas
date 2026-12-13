@@ -2341,8 +2341,8 @@
    "[\"\",\"Alpha\"] → \"Median counts per region were  patients and Alpha controls\""
   ],
   "note": [
-   "[\"Alpha\"] → \"Group differences from the ENIGMA consortium’s working groups, thousands of people scanned at many sites, adjusted for head size; only differences that survive each table’s Alpha false discovery rate are listed. Most are small: patients and controls overlap almost entirely, so none says anything about one person.\"",
-   "[\"\"] → \"Group differences from the ENIGMA consortium’s working groups, thousands of people scanned at many sites, adjusted for head size; only differences that survive each table’s  false discovery rate are listed. Most are small: patients and controls overlap almost entirely, so none says anything about one person.\""
+   "[\"Alpha\"] → \"ENIGMA working groups compared patients and controls across sites. Adjustments vary by study and measure. Only differences that survive each table’s Alpha false discovery rate are listed. Most are small: patients and controls overlap almost entirely, so none says anything about one person.\"",
+   "[\"\"] → \"ENIGMA working groups compared patients and controls across sites. Adjustments vary by study and measure. Only differences that survive each table’s  false discovery rate are listed. Most are small: patients and controls overlap almost entirely, so none says anything about one person.\""
   ],
   "basis": {
    "thickness": "Reported per Desikan-Killiany region, the atlas a painted disorder is shown on; not measured in this brain.",

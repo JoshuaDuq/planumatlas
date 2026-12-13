@@ -1,8 +1,9 @@
 # Case–control differences in cortical thickness and subcortical volume from the ENIGMA consortium's
 # working groups, as the ENIGMA Toolbox (Larivière et al. 2021) republishes their summary statistics:
-# Cohen's d per Desikan-Killiany region and per FreeSurfer structure, patients minus controls,
-# adjusted for intracranial volume. scripts/fetch_disorder_effects.py reads the tables pinned here
-# into data/disorder-effects.json; the build carries each row to the region of its name.
+# Cohen's d per Desikan-Killiany region and per FreeSurfer structure, patients minus controls.
+# The covariates behind d_icv vary by study and measure (see docs/features/disorder-effects.md).
+# scripts/fetch_disorder_effects.py reads these tables into data/disorder-effects.json.
+# The build carries each row to the region of its name.
 label: Brain differences in disorders (ENIGMA consortium)
 license: BSD 3-Clause (ENIGMA Toolbox repository)
 source:
