@@ -1,8 +1,40 @@
+import hashlib
+import urllib.request
+
 import nibabel as nib
 import numpy as np
 import pytest
 
-from scripts.atlas_registration import load_registered_image, save_registered_volume
+from scripts.atlas_registration import (
+    fetch_atlas_file,
+    load_registered_image,
+    save_registered_volume,
+)
+
+
+def test_atlas_cache_verifies_even_a_previously_downloaded_file(tmp_path, monkeypatch):
+    cache = tmp_path / "cache"
+    content = b"test atlas"
+    source = {
+        "repository": "https://example.invalid/atlas",
+        "commit": "abc",
+        "files": {"labels": ["data/labels.nii", hashlib.sha256(content).hexdigest()]},
+    }
+    downloads = []
+
+    def retrieve(url, path):
+        downloads.append((url, path))
+        path.write_bytes(content)
+
+    monkeypatch.setattr(urllib.request, "urlretrieve", retrieve)
+    url = "https://example.invalid/atlas/abc/data/labels.nii"
+    path = cache / "labels.nii"
+    assert fetch_atlas_file(source, "labels", cache) == (path, url)
+    assert fetch_atlas_file(source, "labels", cache) == (path, url)
+    path.write_bytes(b"changed")
+    with pytest.raises(SystemExit, match="labels.nii checksum mismatch"):
+        fetch_atlas_file(source, "labels", cache)
+    assert downloads == [(url, cache / "labels.nii.part")]
 
 
 def test_registered_image_checks_the_first_three_dimensions_and_affine(tmp_path):

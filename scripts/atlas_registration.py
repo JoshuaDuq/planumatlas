@@ -1,7 +1,29 @@
-"""Grid and value checks for atlas volumes registered with SynthMorph."""
+"""Source files and volume checks for atlas registration with SynthMorph."""
+
+import urllib.request
+from pathlib import Path
 
 import nibabel as nib
 import numpy as np
+
+from brain_model.sources import sha256
+
+
+def fetch_atlas_file(source, kind, cache):
+    """Cache one pinned file by basename, checking its digest on every use."""
+    remote, digest = source["files"][kind]
+    path = cache / Path(remote).name
+    url = (f"{source['repository'].replace('github.com', 'raw.githubusercontent.com')}"
+           f"/{source['commit']}/{remote}")
+    if not path.exists():
+        cache.mkdir(parents=True, exist_ok=True)
+        print(f"downloading {remote}", flush=True)
+        partial = path.with_name(path.name + ".part")
+        urllib.request.urlretrieve(url, partial)
+        partial.rename(path)
+    if sha256(path) != digest:
+        raise SystemExit(f"{path.name} checksum mismatch")
+    return path, url
 
 
 def load_registered_image(path, aseg):

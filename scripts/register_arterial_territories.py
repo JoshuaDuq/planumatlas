@@ -15,7 +15,6 @@ import os
 import subprocess
 import sys
 import tempfile
-import urllib.request
 from pathlib import Path
 
 import nibabel as nib
@@ -25,25 +24,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.layers import arterial_territories
 from brain_model.sources import ROOT, read_config, record_atlas_registration, sha256
-from scripts.atlas_registration import load_registered_image, save_registered_volume
+from scripts.atlas_registration import (
+    fetch_atlas_file,
+    load_registered_image,
+    save_registered_volume,
+)
 
 CACHE = ROOT / "data/cache/arterial-territories"
 
 
 def fetch(definition, kind):
-    remote, digest = definition["source"]["files"][kind]
-    path = CACHE / Path(remote).name
-    url = (f"{definition['source']['repository'].replace('github.com', 'raw.githubusercontent.com')}"
-           f"/{definition['source']['commit']}/{remote}")
-    if not path.exists():
-        CACHE.mkdir(parents=True, exist_ok=True)
-        print(f"downloading {remote}", flush=True)
-        partial = path.with_name(path.name + ".part")
-        urllib.request.urlretrieve(url, partial)
-        partial.rename(path)
-    if sha256(path) != digest:
-        raise SystemExit(f"{path.name} checksum mismatch")
-    return path, url
+    return fetch_atlas_file(definition["source"], kind, CACHE)
 
 
 def check_atlas_sides(atlas_path, definition):
