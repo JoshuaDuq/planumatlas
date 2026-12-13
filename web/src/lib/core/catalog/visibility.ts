@@ -23,6 +23,10 @@ const isMedialWall = (region: Region) => {
   if (!region.source_name) throw new Error(`Non-region ${region.id} has no source name.`);
   return !region.source_name.startsWith('GapMap-');
 };
+
+/** Cortex includes Julich-Brain’s unmapped patches, but excludes the medial wall. */
+export const isCorticalSurface = (region: Region) => isSurface(region) && !isMedialWall(region);
+
 /**
  * The display settings `visibilityOf` reads. No other setting puts a region on screen or takes it
  * off, so a walk over every region that reads only these need not run again when they hold.
