@@ -5,7 +5,10 @@
   region reads what it is first); the row stays mounted from one region to the next, open or closed.
 -->
 <script lang="ts">
-  import type { Language, Region } from '../../lib/types/index.ts';
+  import type { Language, Manifest, Region } from '../../lib/types/index.ts';
+  import { isKeyboardActivation } from '../../lib/ui/instant.ts';
+  import { sets } from './morphometry.ts';
+  import * as words from '../../lib/core/i18n/areas/morphometry.ts';
   import { decimal, formatRas, quantity, withUnit } from '../../lib/core/format.ts';
   import type { RegionThicknessStore } from '../../lib/state/cortical-thickness.svelte.ts';
   import { t } from '../../lib/core/i18n/index.ts';
@@ -19,7 +22,9 @@
     region,
     lang,
     centroid,
-    thickness = null,
+    thickness: store = null,
+    manifest,
+    onregion,
   }: {
     region: Region & { atlas: string };
     lang: Language;
@@ -27,8 +32,19 @@
     centroid: readonly number[] | null;
     /** A cortical region's thickness, downloaded when the measurements first open; null for none. */
     thickness?: RegionThicknessStore | null;
+    manifest?: Manifest;
+    onregion?: (id: string) => void;
   } = $props();
 
+  const thickness = $derived(region.kind === 'cortex' ? store : null);
+  let Morphometry = $state<typeof import('./Morphometry.svelte').default>();
+  let comparing = $state(false);
+  let instant = $state(false);
+  async function compare(event: MouseEvent) {
+    instant = isKeyboardActivation(event);
+    Morphometry ??= (await import('./Morphometry.svelte')).default;
+    comparing = true;
+  }
   const copy = $derived(t(lang, 'inspector'));
   // A structure or a cut region is measured by its volume; a cortical area by its surface.
   const byVolume = $derived(region.kind === 'structure' || region.kind === 'tissue-region');
@@ -100,5 +116,25 @@
         <SourceLabel {region} {lang} />
       {/key}
     </dl>
+    {#if manifest && onregion && (manifest.anatomy.id === 'cdmd' || manifest.anatomy.id === 'mni152') && sets.includes(region.atlas) && (region.kind === 'cortex' || region.kind === 'structure')}
+      <div class="actions">
+        <button type="button" aria-haspopup="dialog" onclick={compare}>
+          {(lang === 'fr' ? words.fr : words.en).title}
+        </button>
+      </div>
+      {#if Morphometry}
+        {#key region.id}
+          <Morphometry
+            {manifest}
+            {onregion}
+            {region}
+            {lang}
+            thickness={store}
+            bind:open={comparing}
+            bind:instant
+          />
+        {/key}
+      {/if}
+    {/if}
   </Disclosure>
 </div>

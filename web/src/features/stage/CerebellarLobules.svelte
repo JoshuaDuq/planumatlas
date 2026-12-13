@@ -14,7 +14,7 @@
   import ExternalLink from '../info/ExternalLink.svelte';
   import MethodsLink from '../info/MethodsLink.svelte';
   import { anatomySource } from './territory-regions.ts';
-  import { labelSources } from './practice.ts';
+  import { labelSources } from '../../lib/core/catalog/label-sources.ts';
   import {
     compareLobules,
     displayBounds,

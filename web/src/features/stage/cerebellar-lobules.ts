@@ -1,7 +1,7 @@
 import type { CerebellarFunctions, Language, Manifest, Region } from '../../lib/types/index.ts';
 import { encodeCsv } from '../../lib/core/csv.ts';
 import { decimal, withUnit } from '../../lib/core/format.ts';
-import { labelSources } from './practice.ts';
+import { labelSources } from '../../lib/core/catalog/label-sources.ts';
 import { anatomySource, shareText } from './territory-regions.ts';
 
 export type Bounds = readonly [number, number];

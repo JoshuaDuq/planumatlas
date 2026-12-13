@@ -124,6 +124,19 @@ When the stage comes to rest, a name starts in the column it stood in last, else
 
 No name is drawn while the brain is exploded, the tract reference is shown alone, a circuit lesson is open or the visual-field map is open. None is drawn either while Focus is on, while the Functions, Deficits or Tracts tab is in front, or while a paint other than the reader's highlights is on the stage (`namesDrawn`).
 
+### Compare left and right
+
+Open a surface region’s **Measurements and source → Compare left and right**. The selected pair comes first. Switch label sets, search by name or source label, or paste the `id` column from the region table. Either side identifies its pair. Repeating an ID or including both sides counts the pair once. The panel lists unmatched IDs separately. Expand a pair to see both source names and IDs and to open either region in 3D. The CSV exports all matching pairs in the chosen order, with the measurements, units, index definition and sources. Filters remain in memory in this panel.
+
+Each pair needs exactly one surface per side with identical `source_name` in the same set. HCP-MMP and aseg require and strip their respective side prefixes. Teaching units also require matching `source_atlas`. The comparison excludes Schaefer because a network name and ordinal alone cannot establish correspondence. It also excludes midline regions, cut-only labels, ambiguous or unmatched names and pairs missing a valid positive measurement. **Excluded labels** explains each omission among the surfaces of the chosen set.
+
+- For Destrieux, Desikan-Killiany, HCP-MMP and Julich-Brain, `surface_area_mm2` in the anatomy’s `manifest.json` measures the triangles of the published pial mesh ([reconstruction](https://doi.org/10.1006/nimg.1998.0395), [atlases](cortical-atlases.md)). On CDMD, [mean thickness](cortical-thickness.md) and within-parcel standard deviation come from `cortical-thickness.json` in millimetres ([Fischl and Dale](https://doi.org/10.1073/pnas.200033797)). A zero mean fails the measurement check.
+- For the teaching set, aseg and NextBrain, `segmentation_volume_mm3` in the manifest comes from the labelled voxel count and the voxel volume on the source grid ([internal anatomy](internal-anatomy.md)). Surfaces borrowed by another level remain in their source set.
+
+The raw difference is left minus right. The index follows [Kong et al.](https://doi.org/10.1073/pnas.1718418115), expressed as a percentage of the bilateral mean, $100(L-R)/((L+R)/2)$. We use this same descriptive calculation for volumes. Positive values mean larger measurements on the left. Differences and sort order use the full published values. The bar scale extends equally in each direction to the largest absolute index for that measure and set, even after filtering. Use these comparisons to inspect a single reconstruction ([CDMD](https://doi.org/10.6084/m9.figshare.c.5315474.v1) or [scaled MNI template](mni-template.md)). Boundaries can differ even when names agree. [Liu et al.](https://doi.org/10.1007/s00429-025-02989-3) found systematic bias in surface area asymmetry from automatic parcellation. These values cannot establish functional dominance or a diagnosis.
+
+Tests in `web/src/features/inspector/morphometry.test.ts` account for every eligible surface in both manifests and check side assignment, omissions, the signed calculation, filtering, ranking and export against source values and synthetic inputs.
+
 ### Highlights
 
 **Highlight**, under **More** in a region's sheet, marks the region in one of six colours, the deficits' finding colours in order: Blue, Raspberry, Green, Amber, Violet and Pink. A new region takes the colour the fewest hold, the first on a tie, so the first three take the three that stay apart under colour-vision deficiency. At most `MAX_HIGHLIGHTS` = 12 regions are highlighted, each once.

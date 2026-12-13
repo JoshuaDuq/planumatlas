@@ -500,7 +500,9 @@
       region={atlasRegion}
       {lang}
       centroid={centroidOf(region.id)}
-      thickness={region.kind === 'cortex' ? regionThickness : null}
+      thickness={regionThickness}
+      {manifest}
+      {onregion}
     />
   {:else}
     {#if !chrome.hideHint}
