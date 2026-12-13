@@ -62,7 +62,7 @@ $$\text{depth} = \operatorname{smoothstep}(-0.5, 1.8, \text{sulc}), \quad \text{
 
 Direct diffuse light is scaled by $1 - 0.48 f$, and indirect diffuse and indirect specular light by $1 - 0.78 f$ (`folds`). In Tissue colour only, the diffuse colour is scaled by $1 + 0.28\,(2I - 1)$ with $I = \operatorname{clamp}((T_1 - 85)/(180 - 85), 0, 1)$ (`intensity.surface_strength`). Under a published palette the factor is 1.
 
-The tissue palette is cortex `#c4a897`, grey `#a68d80`, white `#e5dbc5`, fluid `#67777c` and unlabelled `#c4a897` (roughness 0.62, clearcoat 0.08, index of refraction `ior` 1.38). A region takes the colour of its `tissue`. Without one, a surface that is no region of its atlas is unlabelled, cortex is cortex, a name matching ventricle, vent or CSF (cerebrospinal fluid) is fluid, one matching white, `CC_` or callosum is white, and anything else is grey. Tone mapping is Khronos PBR Neutral.
+The tissue palette is cortex `#c4a897`, grey `#a68d80`, white `#e5dbc5`, fluid `#67777c` and unlabelled `#c4a897` (roughness 0.62, clearcoat 0.08, index of refraction `ior` 1.38). A region takes the colour of its `tissue`. Without one, a surface that is no region of its atlas is unlabelled, cortex is cortex, a name matching ventricle, vent or CSF (cerebrospinal fluid) is fluid, and a name matching white, `CC_` or callosum is white. The white matter pathways in the teaching set and their NextBrain labels also take the white matter colour. Other names take grey. Tone mapping is Khronos PBR Neutral.
 
 ### Visibility
 

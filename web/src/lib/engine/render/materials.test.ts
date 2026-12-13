@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { Color, SRGBColorSpace, ShaderLib } from 'three';
 import type { WebGLProgramParametersWithUniforms } from 'three';
 import { afterEach, test, vi } from 'vitest';
+import { anatomies, readModel } from '../../core/catalog/test-support.ts';
 import type { Region } from '../../types/index.ts';
 import { createAnatomicalMaterial, stageLegible, tissueColor } from './materials.ts';
 import type { AnatomicalUserData } from './materials.ts';
@@ -36,6 +37,28 @@ test('SHADER-01 a region is drawn in its tissue class: the declared tissue, then
   }
   assert.equal(colour({}), '#a68d80');
   assert.equal(colour({ tissue: 'fluid', source_name: 'Central canal' }), '#67777c');
+});
+
+test('white matter pathways keep their tissue colour on teaching and NextBrain surfaces and cuts', () => {
+  const { regions } = readModel<{ regions: Region[] }>(`${anatomies.default}/manifest.json`);
+  const byId = new Map(regions.map((r) => [r.id, r]));
+  const pathways = regions.filter(
+    (r) => r.atlas === 'learning' && r.system_names?.en === 'White matter pathways',
+  );
+  assert.ok(pathways.length > 0);
+  for (const pathway of pathways) {
+    assert.equal(tissueColor(pathway, palette), palette.white, pathway.id);
+    for (const id of pathway.constituent_regions!) {
+      const part = byId.get(id)!;
+      assert.equal(tissueColor(part, palette), palette.white, id);
+      if (part.source_published_name) {
+        const cut = { source_name: part.source_published_name };
+        assert.equal(tissueColor(cut, palette), palette.white, id);
+      }
+    }
+  }
+  const nucleus = { source_name: 'Left-bed_nucleus_of_stria_terminalis' };
+  assert.equal(tissueColor(nucleus, palette), palette.gray);
 });
 
 test('SHADER-02 a surface keeps its published colour and takes the manifest lighting, without a coat on a phone', () => {

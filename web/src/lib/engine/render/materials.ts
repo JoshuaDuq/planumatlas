@@ -174,6 +174,21 @@ const VISUAL_TONES = {
   border: 1,
 };
 
+// White matter pathways in config/learning-anatomy.yaml and their NextBrain labels.
+// Match whole names so the bed nucleus of the stria terminalis stays grey.
+const WHITE_PATHWAYS = new Set([
+  'fornix',
+  'fimbria',
+  'anterior commissure',
+  'optic tract',
+  'optic chiasm',
+  'stria terminalis',
+  'mammillothalamic tract',
+  'superior cerebellar peduncle',
+  'superior cerebellar peduncle (brachium conjunctivum)',
+  'inferior cerebellar peduncle',
+]);
+
 /** Display colours describe tissue classes, never a measured tissue albedo. */
 export function tissueColor(
   region: { tissue?: string; kind?: string; source_name?: string },
@@ -187,6 +202,11 @@ export function tissueColor(
   const name = region.source_name ?? '';
   if (/(?:^|[-_\s])(?:ventricles?|vent|CSF)(?:$|[-_\s])/i.test(name)) return palette.fluid;
   if (/white|^CC_|callosum/i.test(name)) return palette.white;
+  const pathway = name
+    .replace(/^(Left|Right)-/, '')
+    .replaceAll('_', ' ')
+    .toLowerCase();
+  if (WHITE_PATHWAYS.has(pathway)) return palette.white;
   return palette.gray;
 }
 
