@@ -56,6 +56,13 @@ def every_chosen_term(table, z=None):
     return rows
 
 
+def test_raw_scores_determine_inclusion_but_rounded_ties_keep_parcel_order():
+    scores = [(0, 2.999), (3, 4.001), (1, 4.004), (2, 3.0), (4, 5.0)]
+    assert neurosynth_terms.ranked_regions(scores, 3.0) == [
+        [4, 5.0], [3, 4.0], [1, 4.0], [2, 3.0],
+    ]
+
+
 def test_chosen_terms_reach_the_regions_at_the_domains_threshold_strongest_first(monkeypatch):
     table = scores([])
     table["terms"] = every_chosen_term(table, {

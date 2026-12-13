@@ -82,6 +82,13 @@ def read_atlas_scores(domains, path=ATLAS_SCORES):
     return scores
 
 
+def ranked_regions(indexed_scores, threshold):
+    """Threshold raw z scores, then rank by published z, keeping source order on ties."""
+    reached = [[index, round(z, 2)] for index, z in indexed_scores if z >= threshold]
+    reached.sort(key=lambda pair: -pair[1])
+    return reached
+
+
 def atlas_terms(regions, offered, domains, scores):
     """On each listed atlas: its regions, and each offered term's regions at the threshold, strongest first."""
     from .neuropsych_domains import atlas_keys
@@ -94,16 +101,16 @@ def atlas_terms(regions, offered, domains, scores):
     published = {}
     for position, atlas in enumerate(scores["atlases"]):
         keys = atlas_keys(regions, atlas)
-        if set(keys) - set(scores["parcels"][atlas]):
-            raise ValueError(f"{atlas}: regions without a parcel score {sorted(set(keys) - set(scores['parcels'][atlas]))}")
+        parcels = scores["parcels"][atlas]
+        missing = sorted(set(keys) - set(parcels))
+        if missing:
+            raise ValueError(f"{atlas}: regions without a parcel score {missing}")
         ids = sorted(keys.values())
         index = {region: number for number, region in enumerate(ids)}
         terms = {}
         for term in offered:
-            pairs = [(index[keys[key]], round(value, 2))
-                     for key, value in zip(scores["parcels"][atlas], rows[term][position])
-                     if key in keys and value >= threshold]
-            terms[term] = [list(pair) for pair in sorted(pairs, key=lambda pair: -pair[1])]
+            pairs = ((index[keys[key]], z) for key, z in zip(parcels, rows[term][position]) if key in keys)
+            terms[term] = ranked_regions(pairs, threshold)
         published[atlas] = {"regions": ids, "terms": terms}
     return published
 
@@ -143,8 +150,9 @@ def partition(regions):
     scores = read_scores()
     derived = {term for term, *_ in scores["terms"]}
     chosen = {term: kind for key, kind in KINDS.items() for term in definition[key]}
-    if set(chosen) - derived:
-        raise ValueError(f"No derived scores for chosen terms {sorted(set(chosen) - derived)}")
+    missing = sorted(set(chosen) - derived)
+    if missing:
+        raise ValueError(f"No derived scores for chosen terms {missing}")
     curated = {domain["term"] for domain in domains["domains"]}
     scored = sorted((region for region in regions
                      if (region["atlas"] == SURFACE_ATLAS and region["kind"] == "cortex")
@@ -160,11 +168,10 @@ def partition(regions):
         if term not in chosen or term in curated:
             continue
         z = area_z + structure_z
-        reached = [(index, round(z[columns[region["source_name"]]], 2)) for index, region in enumerate(scored)
-                   if z[columns[region["source_name"]]] >= threshold]
+        values = (z[columns[region["source_name"]]] for region in scored)
+        reached = ranked_regions(enumerate(values), threshold)
         if reached:
-            terms.append([term, studies, chosen[term],
-                          [list(pair) for pair in sorted(reached, key=lambda pair: -pair[1])]])
+            terms.append([term, studies, chosen[term], reached])
     offered = [term for term, *_ in terms]
     return {
         "id": ATLAS_ID,
