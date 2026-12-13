@@ -242,7 +242,10 @@ export interface LesionSphere {
 }
 
 /** What a lesion covers of each tissue, in mm³, on the FreeSurfer segmentation. */
-export type LesionTissue = Record<'cortex' | 'white' | 'deep' | 'fluid' | 'outside', number>;
+export type LesionTissue = Record<'cortex' | 'white' | 'deep' | 'fluid' | 'outside', number> & {
+  brainstem?: number;
+  cerebellar?: number;
+};
 
 export interface LesionMeasurement {
   /** mm³ of the sphere on the label grid. */

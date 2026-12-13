@@ -84,6 +84,9 @@ export function tissueClass({ kind, name = '', region_id }: MeasuredLabel): Tiss
   if (name === 'Unknown') return 'outside';
   if (WHITE.test(name)) return 'white';
   if (FLUID.test(name)) return 'fluid';
+  // FreeSurfer's SubCortGrayVol excludes the brainstem and cerebellum.
+  if (name === 'Brain-Stem') return 'brainstem';
+  if (name.endsWith('-Cerebellum-Cortex')) return 'cerebellar';
   if (region_id) return 'deep';
   throw new Error(`No tissue class for the label ${name || '(unnamed)'}.`);
 }
@@ -154,7 +157,8 @@ export function tissueInSphere(
   const voxel = voxelMm3(volume);
   const tissue: LesionTissue = { cortex: 0, white: 0, deep: 0, fluid: 0, outside: 0 };
   for (const [value, count] of voxelsInSphere(volume, sphere)) {
-    tissue[tissueClass(labelOf(labels, value))] += count * voxel;
+    const key = tissueClass(labelOf(labels, value));
+    tissue[key] = (tissue[key] ?? 0) + count * voxel;
   }
   return tissue;
 }

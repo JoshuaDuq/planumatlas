@@ -32,7 +32,7 @@ A sphere is a centre $\mathbf{c}$ in surface RAS (right, anterior, superior) mil
 
 ### Tissue and regions
 
-Each Destrieux (`aparc.a2009s+aseg`) label is classed as cortex (by `kind`), outside (`Unknown`), white matter (`White-Matter`, `WM-hypointensities`, `CC_*`), fluid (`Ventricle`, `-Vent`, `CSF`) or deep grey (any other labelled structure). An unclassifiable label raises an error. For each atlas only the regions it owns are kept (Fig. 1b). The aseg structures are read once from the Destrieux volume, and `wmparc` from its own. Each region is reported as $\{V_\text{inside}, V_\text{whole}\}$, the whole being a count of every voxel of that label. A region's share is $V_\text{inside}/V_\text{whole}$.
+Each Destrieux (`aparc.a2009s+aseg`) label is classed as cortex (by `kind`), outside (`Unknown`), white matter (`White-Matter`, `WM-hypointensities`, `CC_*`), fluid (`Ventricle`, `-Vent`, `CSF`), brainstem (`Brain-Stem`), cerebellar cortex (`*-Cerebellum-Cortex`) or deep grey (the remaining labelled structures). [FreeSurfer’s subcortical grey volume](https://surfer.nmr.mgh.harvard.edu/fswiki/MorphometryStats) excludes the brainstem and cerebellum. An unclassifiable label raises an error. For each atlas only the regions it owns are kept (Fig. 1b). The aseg structures are read once from the Destrieux volume, and `wmparc` from its own. Each region is reported as $\{V_\text{inside}, V_\text{whole}\}$, the whole being a count of every voxel of that label. A region's share is $V_\text{inside}/V_\text{whole}$.
 
 ### Functions
 

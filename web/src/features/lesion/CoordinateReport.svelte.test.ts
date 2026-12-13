@@ -162,7 +162,7 @@ test('the caveat comes before any share, and each share is of the sphere, with t
   expect(rowOf('destrieux:left:34').textContent).toContain('40%');
   expect(rowOf('In none of these regions').textContent).toContain('60%');
   expect(rowOf('Default mode').textContent).toContain('40%');
-  // Only deep grey is listed under it; the ventricle is in the rest.
+  // The thalamus is listed and the ventricle is in the rest.
   expect(rowOf('aseg:left:10').textContent).toContain('20%');
   expect(rowOf('aseg:left:4')).toBeUndefined();
   expect(rowOf('arterial:left:mca').textContent).toContain('70%');
@@ -221,11 +221,11 @@ test('LESION-1 · on the MNI template the tract note credits the HCP1065 atlas',
 
 test('a section whose atlas the sphere does not reach is left out', async () => {
   await mount('en', 'mni152nlin2009casym');
-  expect(text()).toContain('Deep grey (aseg)');
+  expect(text()).toContain('Selected structures (aseg)');
   cleanup();
   stop();
   await mount('en', 'mni152nlin2009casym', undefined, (regions) => regions.delete('aseg:left:10'));
-  expect(text()).not.toContain('Deep grey (aseg)');
+  expect(text()).not.toContain('Selected structures (aseg)');
   expect(text()).toContain('Arterial territories');
 });
 

@@ -87,22 +87,25 @@
   let territoriesOpen = $state(false);
   let tractsOpen = $state(false);
 
+  const selectedStructure = (tissue?: string) =>
+    tissue === 'deep' || tissue === 'brainstem' || tissue === 'cerebellar';
   const shares = $derived.by(() => {
     if (!measurement) return null;
     const { regions, volume, tissueOf } = measurement;
     return {
       cortex: new Map(atlases.map(({ id }) => [id, sphereShares(regions, id, volume)])),
       networks: networks && networkShares(regions, networks.atlas, volume, networksOf),
-      deep: sphereShares(regions, 'aseg', volume, (id) => tissueOf.get(id) === 'deep'),
+      deep: sphereShares(regions, 'aseg', volume, (id) => selectedStructure(tissueOf.get(id))),
       territories: territories && sphereShares(regions, territories, volume),
     };
   });
-  // Named only for deep grey: one cortical parcel is never the coordinate's label.
+  // A single cortical parcel is never the coordinate's label.
   const landing = $derived(
     measurement && {
       tissue: lesionCopy.tissue[measurement.centre.tissue],
       structure:
-        measurement.centre.tissue === 'deep' && measurement.centre.region?.startsWith('aseg:')
+        selectedStructure(measurement.centre.tissue) &&
+        measurement.centre.region?.startsWith('aseg:')
           ? label(measurement.centre.region)
           : null,
     },
@@ -272,7 +275,9 @@
   </p>
   {#if landing}
     <p class="coordinate-fact">
-      {copy.at}: {landing.tissue}{landing.structure ? ` · ${landing.structure}` : ''}
+      {copy.at}: {landing.tissue}{landing.structure && landing.structure !== landing.tissue
+        ? ` · ${landing.structure}`
+        : ''}
     </p>
   {/if}
   {#if unstated}

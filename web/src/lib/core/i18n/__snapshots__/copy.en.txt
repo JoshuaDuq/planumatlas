@@ -373,7 +373,7 @@
   "shareNote": "Share of the sphere in each region; no one region is the coordinate’s label",
   "rest": "In none of these regions",
   "networks": "Yeo 7 networks, from Schaefer’s parcels",
-  "deep": "Deep grey (aseg)",
+  "deep": "Selected structures (aseg)",
   "territoryNote": "Typical territories (Liu et al. 2023, registered onto this brain); not this brain’s own vessels",
   "download": "Download CSV",
   "restCsv": "(in none of these regions)",
@@ -1511,6 +1511,8 @@
    "cortex": "Cortex",
    "white": "White matter",
    "deep": "Deep grey",
+   "brainstem": "Brainstem",
+   "cerebellar": "Cerebellar cortex",
    "fluid": "CSF",
    "outside": "Outside"
   },

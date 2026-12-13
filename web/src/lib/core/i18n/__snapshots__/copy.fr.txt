@@ -373,7 +373,7 @@
   "shareNote": "Part de la sphère dans chaque région<NNBSP>; aucune région n’est à elle seule l’étiquette de la coordonnée",
   "rest": "Dans aucune de ces régions",
   "networks": "Réseaux de Yeo (7), d’après les parcelles de Schaefer",
-  "deep": "Gris profond (aseg)",
+  "deep": "Structures sélectionnées (aseg)",
   "territoryNote": "Territoires typiques (Liu et al. 2023, recalés sur ce cerveau)<NNBSP>; pas les propres vaisseaux de ce cerveau",
   "download": "Télécharger CSV",
   "restCsv": "(dans aucune de ces régions)",
@@ -1511,6 +1511,8 @@
    "cortex": "Cortex",
    "white": "Substance blanche",
    "deep": "Gris profond",
+   "brainstem": "Tronc cérébral",
+   "cerebellar": "Cortex cérébelleux",
    "fluid": "LCS",
    "outside": "Hors cerveau"
   },
