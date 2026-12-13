@@ -175,6 +175,28 @@ export class Volume {
     return { min, max };
   }
 
+  /** Closest voxel centre of a given label in surface RAS, or null if the grid omits it. */
+  nearestLabelCentre(code: number, point: readonly number[]): [number, number, number] | null {
+    const [nx, ny] = this.shape;
+    const m = this.toSurface;
+    let best = Infinity;
+    let centre: [number, number, number] | null = null;
+    for (let at = this.data.indexOf(code); at >= 0; at = this.data.indexOf(code, at + 1)) {
+      const i = at % nx;
+      const j = Math.floor(at / nx) % ny;
+      const k = Math.floor(at / (nx * ny));
+      const r = m[0]! * i + m[4]! * j + m[8]! * k + m[12]!;
+      const a = m[1]! * i + m[5]! * j + m[9]! * k + m[13]!;
+      const s = m[2]! * i + m[6]! * j + m[10]! * k + m[14]!;
+      const distance = (r - point[0]!) ** 2 + (a - point[1]!) ** 2 + (s - point[2]!) ** 2;
+      if (distance < best) {
+        best = distance;
+        centre = [r, a, s];
+      }
+    }
+    return centre;
+  }
+
   linear(point: Point): number {
     const [x, y, z] = this.voxel(point);
     const [nx, ny, nz] = this.shape;

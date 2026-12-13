@@ -48,6 +48,7 @@ export function createEngineModel(
   atlas: BrainAtlas,
   { inSight, seenAt, point }: Pick<EngineModel, 'inSight' | 'seenAt' | 'point'>,
   baseUrl: URL,
+  sections: BrainSections,
 ): EngineModel {
   return {
     // The model validated the manifest on load; the contract's type is its published shape.
@@ -92,7 +93,17 @@ export function createEngineModel(
       return mesh?.material.color.getStyle() ?? null;
     },
     centroidOf: (id) => atlas.centroidOf(id),
-    anchorOf: (id) => atlas.anchorOf(id),
+    anchorOf(id) {
+      const anchor = atlas.anchorOf(id);
+      if (!anchor || !id || !sections.active || sections.state.cutAtlas !== 'nextbrain')
+        return anchor;
+      // A 0.4 mm anchor can lose its label in the cut's 0.8 mm majority vote.
+      if (atlas.regions.get(id)?.kind !== 'tissue-region') return anchor;
+      const layer = sections.tissues.layers.get('nextbrain');
+      const code = layer?.codes.get(id);
+      if (!layer || code === undefined || layer.volume.label(anchor) === code) return anchor;
+      return layer.volume.nearestLabelCentre(code, anchor) ?? anchor;
+    },
     canSelect: (region) => atlas.canSelect(region),
     inSight,
     seenAt,

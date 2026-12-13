@@ -221,7 +221,7 @@ export interface EngineModel {
   surfaceSwatch(id: string): string | null;
   /** The mean of the region's voxel centres in surface RAS millimetres; null for an unknown id or a non-region. */
   centroidOf(id: string | null): Vec3 | null;
-  /** The region's own voxel nearest its centroid, where the linked MRI and a cut go to show it. */
+  /** The source anchor, adjusted to the nearest matching voxel if the coarser NextBrain cut would miss a cut-only label. */
   anchorOf(id: string | null): Vec3 | null;
   /** The shared visibility rule for the current settings (brain-atlas.js:714). */
   canSelect(region: Region): boolean;
