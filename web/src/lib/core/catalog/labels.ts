@@ -71,7 +71,7 @@ const OUTSIDE_CEREBRUM = new Set(['Cerebellum', 'Brainstem']);
  */
 const OUTER_LABELS: Readonly<Record<string, ReadonlySet<number> | 'all'>> = {
   aseg: new Set([8, 16, 47]),
-  nextbrain: new Set([384, 580, 662]),
+  nextbrain: new Set([384, 580, 662, 10384, 10580, 10662]),
   cerebnet: 'all',
 };
 

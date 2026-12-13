@@ -296,6 +296,15 @@ test('the picture hides deep structures and what lies inside the brainstem and c
   assert.equal(hidden('learning:caudal-medulla'), false);
   assert.equal(hidden('learning:lobule-v-left'), false);
   assert.equal(hidden('nextbrain:left:580'), false, 'pons');
+  for (const [unit, code] of [
+    ['midbrain', 384],
+    ['pons', 580],
+    ['medulla', 662],
+  ] as const) {
+    assert.equal(hidden(`nextbrain:right:${10000 + code}`), false, `right ${unit}`);
+    assert.equal(hidden(`learning:right:${unit}`), false, `right teaching ${unit}`);
+  }
+  assert.equal(hidden('nextbrain:right:19001'), true, 'right substantia nigra');
   assert.equal(hidden('learning:left:dentate'), true, 'inside the cerebellum');
   assert.equal(hidden('aseg:left:7'), true, 'cerebellar white matter');
   assert.equal(hidden('nextbrain:left:9001'), true, 'substantia nigra, inside the midbrain');
