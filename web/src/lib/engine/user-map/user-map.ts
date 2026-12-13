@@ -786,5 +786,3 @@ function surface(envelopes: readonly Mesh[], hemisphere: string, boundary: strin
 
 const userData = (mesh: Mesh) =>
   (mesh.material as MeshPhysicalMaterial).userData as AnatomicalUserData;
-
-export type UserMap = ReturnType<typeof createUserMap>;

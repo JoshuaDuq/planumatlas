@@ -61,5 +61,3 @@ export function createLanguage(
     },
   };
 }
-
-export type LanguageStore = ReturnType<typeof createLanguage>;

@@ -110,5 +110,3 @@ export function createTheme(
     },
   };
 }
-
-export type ThemeStore = ReturnType<typeof createTheme>;

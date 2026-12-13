@@ -8,7 +8,6 @@ import type { BufferGeometry, Material, Object3D, RenderItem } from 'three';
  * them without writing depth, so what lies beneath it still shows.
  */
 export const GHOST = { none: 0, deep: 1, cortex: 2 } as const;
-export type Ghost = (typeof GHOST)[keyof typeof GHOST];
 
 /**
  * Where a translucent surface falls among the rest. A translucent cortex, ghost or not, is drawn

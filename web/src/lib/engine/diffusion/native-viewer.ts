@@ -584,5 +584,3 @@ export function createNativeTractViewer(
     },
   };
 }
-
-export type NativeTractViewer = ReturnType<typeof createNativeTractViewer>;
