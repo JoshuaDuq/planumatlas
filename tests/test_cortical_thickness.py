@@ -9,6 +9,25 @@ from brain_model.sources import read_config
 CONFIG = read_config("cdmd")
 
 
+def test_published_parcels_follow_manifest_order_and_skip_other_regions():
+    left = {"id": "a:left:1", "vertex_count": 2}
+    right = {"id": "a:right:1", "vertex_count": 1}
+    fields = {left["id"]: [1, 2], right["id"]: [3]}
+    regions = [right, {"id": "b:left:1"}, left]
+    assert cortical_thickness.published_parcels({"id": "a"}, regions, fields) == [right, left]
+
+
+def test_published_parcels_check_coverage_before_vertex_counts():
+    atlas = {"id": "a"}
+    fields = {"a:left:1": [1, 2], "a:right:1": [3]}
+    regions = [{"id": "a:left:1", "vertex_count": 1}]
+    with pytest.raises(ValueError, match="a: the published regions are not the cortex's parcels"):
+        cortical_thickness.published_parcels(atlas, regions, fields)
+    regions.append({"id": "a:right:1", "vertex_count": 1})
+    with pytest.raises(ValueError, match="a:left:1: its mesh has another vertex count"):
+        cortical_thickness.published_parcels(atlas, regions, fields)
+
+
 def test_a_vertex_the_parcels_add_takes_the_measured_values_it_is_made_from():
     # A square of two triangles: vertices 0-2 labelled 1, vertex 3 labelled 2 and unmeasured.
     faces = np.array([[0, 1, 2], [1, 3, 2]])

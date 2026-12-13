@@ -97,6 +97,17 @@ def read_statistics(path):
     return table
 
 
+def published_parcels(atlas, regions, by_region):
+    """Check one atlas's per-vertex fields and return its parcels in manifest order."""
+    published = [region for region in regions if region["id"] in by_region]
+    if {region["id"] for region in published} != set(by_region):
+        raise ValueError(f"{atlas['id']}: the published regions are not the cortex's parcels")
+    for region in published:
+        if region["vertex_count"] != len(by_region[region["id"]]):
+            raise ValueError(f"{region['id']}: its mesh has another vertex count")
+    return published
+
+
 def measure(config, regions):
     """Each atlas's published cortex vertices' thickness, in the published regions' order, and each
     cortical region's mean and standard deviation over its source vertices."""
@@ -118,12 +129,7 @@ def measure(config, regions):
                 by_region[region_id] = field[np.unique(partition.faces[partition.labels == label])]
                 values = thickness[labels == label]
                 means[region_id] = (float(values.mean()), float(values.std()))
-        published = [region for region in regions if region["id"] in by_region]
-        if {region["id"] for region in published} != set(by_region):
-            raise ValueError(f"{atlas['id']}: the published regions are not the cortex's parcels")
-        for region in published:
-            if region["vertex_count"] != len(by_region[region["id"]]):
-                raise ValueError(f"{region['id']}: its mesh has another vertex count")
+        published = published_parcels(atlas, regions, by_region)
         fields[atlas["id"]] = np.concatenate([encode(by_region[r["id"]]) for r in published])
         kinds = {region["id"]: region["kind"] for region in published}
         means = {key: value for key, value in means.items() if kinds.get(key, "cortex") == "cortex"}
