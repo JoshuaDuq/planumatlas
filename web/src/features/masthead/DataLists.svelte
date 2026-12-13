@@ -109,6 +109,7 @@
       | 'lobulesStaged'
       | 'lobulesRefused'
       | 'showAtlases'
+      | 'showLobules'
       | 'registrationFailure'
       | 'registerAgain'
       | 'licence'
@@ -500,7 +501,7 @@
 {#snippet scanLobules()}
   {@const state = scan.state}
   {#if scan.lobulesStaged}
-    <button type="button" class="data-scan-open" onclick={() => scan.showAtlases()}>
+    <button type="button" class="data-scan-open" onclick={() => scan.showLobules()}>
       {scanCopy.showLobules}
     </button>
     <p class="data-scan-note">{scanCopy.lobulesReady}</p>

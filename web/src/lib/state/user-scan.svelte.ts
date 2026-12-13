@@ -61,6 +61,8 @@ export interface ScanFollower {
   open: () => void;
   /** Open the scan again on its staged atlases, the view kept. */
   showAtlases: () => void;
+  /** Open the scan again on its staged cerebellar lobules, the rest of the view kept. */
+  showLobules: () => void;
   /**
    * A later build of the open scan is staged, to be drawn when the app next opens: its registered
    * atlases, or its cerebellar lobules alone.
@@ -327,6 +329,10 @@ export function createUserScanStore({
     /** Opens the app again on the scan, with the atlases its registration staged. */
     showAtlases() {
       follower.showAtlases();
+    },
+    /** Opens the app again on the scan, showing the lobules staged for it. */
+    showLobules() {
+      follower.showLobules();
     },
     /** The scan kept in this browser, the open one or an earlier one. */
     get kept() {

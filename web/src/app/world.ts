@@ -397,6 +397,7 @@ export async function composeWorld(
     const userScan = pageUserScan({
       open: links.openScan,
       showAtlases: app.reopen,
+      showLobules: links.showLobules,
       registered(staged) {
         if (view.current.anatomy !== SCAN_ANATOMY) return;
         const copy = scanCopy(view.current.lang);

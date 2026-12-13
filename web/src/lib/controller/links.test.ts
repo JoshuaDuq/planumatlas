@@ -265,6 +265,22 @@ describe('another subject', () => {
     expect(state).toEqual({ anatomy: 'your-scan', view: 'left', lang: 'en' });
   });
 
+  it('opens the scan again on its staged lobules, keeping the atlas and the view', () => {
+    const { links, calls } = setup(
+      { anatomy: 'your-scan', atlas: 'destrieux', detail: 'aseg', view: 'left' },
+      'your-scan',
+    );
+    links.showLobules();
+    expect(calls.map(([kind]) => kind)).toEqual(['cancel', 'replace', 'reload']);
+    const { state } = decodeState(calls[1]![1] as string);
+    expect(state).toMatchObject({
+      anatomy: 'your-scan',
+      atlas: 'destrieux',
+      detail: 'subregions',
+      view: 'left',
+    });
+  });
+
   it('does nothing for the subject already on screen', () => {
     const { links, calls } = setup();
     links.switchAnatomy(published.anatomy.id);

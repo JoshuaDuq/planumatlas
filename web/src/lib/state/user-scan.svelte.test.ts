@@ -82,6 +82,7 @@ async function setup({
   };
   const opened = vi.fn();
   const shown = vi.fn();
+  const lobulesShown = vi.fn();
   const registered = vi.fn();
   // The app open shows the scan, so it says a failed registration itself.
   const registrationFailed = vi.fn(() => true);
@@ -91,6 +92,7 @@ async function setup({
     follower: {
       open: opened,
       showAtlases: shown,
+      showLobules: lobulesShown,
       registered,
       registrationFailed,
       measured,
@@ -117,6 +119,7 @@ async function setup({
     store,
     opened,
     shown,
+    lobulesShown,
     registered,
     registrationFailed,
     measured,
@@ -257,6 +260,7 @@ test('a registered scan opens as its registration begins; its atlases wait for t
   store.follow({
     open: opened,
     showAtlases: shown,
+    showLobules: vi.fn(),
     registered,
     registrationFailed: vi.fn(() => true),
     measured: vi.fn(),
@@ -268,8 +272,17 @@ test('a registered scan opens as its registration begins; its atlases wait for t
 test('the lobules follow the open scan: staged for the app’s next opening, and kept with it', async () => {
   vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'performance'] });
   const { keeper, calls } = fakeKeeper();
-  const { store, opened, shown, registered, registrationFailed, measured, work, on, settle } =
-    await setup({ licence: null, keeper });
+  const {
+    store,
+    opened,
+    lobulesShown,
+    registered,
+    registrationFailed,
+    measured,
+    work,
+    on,
+    settle,
+  } = await setup({ licence: null, keeper });
   const reading = store.read(file());
   // Without the registration's tools the scan still opens, so its lobules are labelled.
   on().onRead({ input: { file: 'T1w.nii.gz', shape: [1, 1, 1], voxel_mm: [1, 1, 1] }, fits: true });
@@ -297,12 +310,13 @@ test('the lobules follow the open scan: staged for the app’s next opening, and
   expect(store.registrationFailed).toBe(false);
   // A scan kept as it opens is kept again with its lobules.
   expect(calls).toEqual(['keep', 'keep']);
-  store.showAtlases();
-  expect(shown).toHaveBeenCalledOnce();
+  store.showLobules();
+  expect(lobulesShown).toHaveBeenCalledOnce();
   adoptStagedFiles();
   store.follow({
     open: opened,
-    showAtlases: shown,
+    showAtlases: vi.fn(),
+    showLobules: lobulesShown,
     registered,
     registrationFailed,
     measured,
@@ -427,6 +441,7 @@ test('a registration that fails before the app shows the scan is said once, by t
   const next = {
     open: opened,
     showAtlases: shown,
+    showLobules: vi.fn(),
     registered,
     registrationFailed: says,
     measured: vi.fn(),

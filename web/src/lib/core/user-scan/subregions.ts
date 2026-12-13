@@ -2,6 +2,7 @@
 // run in this browser (cerebnet/), drawn on the conformed grid, every code a structure of its own, on
 // a detail level beside the aseg one.
 import type { Region } from '../../types/index.ts';
+import { SUBREGION_LEVEL } from '../assets/local-anatomy.ts';
 import { readNifti, type NiftiImage } from '../user-map/nifti.ts';
 import {
   GRID,
@@ -16,8 +17,7 @@ import { sameGrid } from './conform.ts';
 import { meshLabels } from './mesh.ts';
 import { ScanError } from './scan-error.ts';
 
-/** The detail level, cut atlas and region atlas the lobules are drawn as. */
-export const SUBREGION_LEVEL = 'subregions';
+export { SUBREGION_LEVEL };
 
 type Rgb = readonly [number, number, number];
 type Side = Region['hemisphere'];

@@ -3,7 +3,7 @@ import { START_DOT } from '../state/visual-field-map.svelte.ts';
 import { ALL_DOMAINS, validComparison } from '../core/catalog/neuropsych-domains.ts';
 import type { ClinicalCatalog } from '../core/clinical/catalog.ts';
 import { UNSTATED } from '../core/coordinates/spaces.ts';
-import { SCAN_ANATOMY } from '../core/assets/local-anatomy.ts';
+import { SCAN_ANATOMY, SUBREGION_LEVEL } from '../core/assets/local-anatomy.ts';
 import { tractCatalog } from '../core/diffusion/catalogs.ts';
 import type { Coordinates } from '../core/coordinates/spaces.ts';
 import { linkNotice } from '../core/i18n/errors.ts';
@@ -326,6 +326,17 @@ export function createLinks({
   /** Opens the scan the reader's file was just built into: another brain, also over an earlier scan. */
   const openScan = () => openAnatomy(SCAN_ANATOMY);
 
+  /** Opens the scan again on the cerebellar lobules its staged build holds, the rest of the view kept. */
+  function showLobules() {
+    link.cancel();
+    page.history.replaceState(
+      null,
+      '',
+      `#${encodeState({ ...linkState(), detail: SUBREGION_LEVEL })}`,
+    );
+    reopen();
+  }
+
   function openAnatomy(id: string) {
     link.cancel();
     const hash = encodeState({
@@ -585,6 +596,7 @@ export function createLinks({
     write,
     switchAnatomy,
     openScan,
+    showLobules,
     captureReaderState,
     applyReaderState,
     restore,

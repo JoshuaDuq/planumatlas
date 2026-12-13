@@ -83,6 +83,7 @@
       | 'lobulesStaged'
       | 'lobulesRefused'
       | 'showAtlases'
+      | 'showLobules'
       | 'registrationFailure'
       | 'registerAgain'
       | 'licence'

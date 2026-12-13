@@ -6,6 +6,9 @@ type PublishedAnatomy = Pick<ManifestAnatomy, 'id' | 'display_name' | 'label' | 
 /** The id the reader's scan is opened under; no published anatomy takes it. */
 export const SCAN_ANATOMY = 'your-scan';
 
+/** The detail level, cut atlas and region atlas a scan's cerebellar lobules are drawn as. */
+export const SUBREGION_LEVEL = 'subregions';
+
 /**
  * An anatomy built in this page from the reader's own scan: its files are served from memory, under
  * a directory beside the published anatomies, for the page's life. Nothing is uploaded or stored.
