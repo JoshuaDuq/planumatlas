@@ -89,6 +89,20 @@
     $state<typeof import('../../features/connectivity/NetworkMatrixDialog.svelte').default>();
   let matrixOpen = $state(false);
   let matrixInstant = $state(false);
+  let PeakTable = $state<typeof import('../../features/lesion/PeakTable.svelte').default>();
+  let peaksOpen = $state(false);
+  let peaksInstant = $state(false);
+
+  async function openPeaks(event: MouseEvent, close: () => void) {
+    peaksInstant = isKeyboardActivation(event);
+    close();
+    // The popover's command disappears. Give the dialog a stable invoker on the dock.
+    document
+      .querySelector<HTMLElement>('#viewport .stage-tool[data-tool="place"]')
+      ?.focus({ preventScroll: true });
+    PeakTable ??= (await import('../../features/lesion/PeakTable.svelte')).default;
+    peaksOpen = true;
+  }
 
   /** What the stage's controls reach, built once for the world they run in. */
   function controllers({ engine, engineState, session, commands, anatomy, excursions }: World) {
@@ -517,6 +531,9 @@
         lang={current.lang}
         {reportShown}
         onReport={() => showReport(close)}
+        onPeaks={model.manifest.julich_probabilities
+          ? (event) => openPeaks(event, close)
+          : undefined}
       />
     {/snippet}
     {#if app.embed}
@@ -765,6 +782,16 @@
     />
   {/if}
   {@const manifest = world.engine.model.manifest}
+  {#if PeakTable && manifest.julich_probabilities && world.coordinates}
+    <PeakTable
+      bind:open={peaksOpen}
+      bind:instant={peaksInstant}
+      lang={current.lang}
+      record={manifest.julich_probabilities}
+      manifestUrl="{ASSET_BASE}models/{manifest.anatomy.id}/manifest.json"
+      place={world.coordinates.place}
+    />
+  {/if}
   {@const networks = manifest.networks as ColoredNetworks | undefined}
   {#if NetworkMatrix && manifest.network_matrix && networks}
     <NetworkMatrix

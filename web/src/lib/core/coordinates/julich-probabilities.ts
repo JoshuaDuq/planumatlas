@@ -9,8 +9,16 @@ export interface Probability {
   probability: number;
 }
 
+export interface VoxelSample {
+  /** Centre of the sampled voxel in the original template, in mm. No voxel beyond its grid. */
+  centre: Coordinate | null;
+  status: 'outside-grid' | 'outside-crop' | 'below-floor' | 'listed';
+  rows: Probability[];
+}
+
 export interface JulichField {
   table: JulichTable;
+  sample(point: Readonly<Coordinate>): VoxelSample;
   /** The areas at least `display_floor` probable at the voxel nearest `point`, most probable first. */
   at(point: Readonly<Coordinate>): Probability[];
 }
@@ -33,38 +41,49 @@ export function createJulichField(table: JulichTable, payload: ArrayBuffer): Jul
     throw new Error('Julich-Brain probability field length mismatch.');
   }
   const counts = new Uint8Array(payload, 0, cells);
+  // Save the entry offset every 2048 voxels during the existing count check. A table of peaks
+  // can then reuse this field without walking millions of counts from the beginning for each row.
+  const stride = 2048;
+  const offsets = new Uint32Array(Math.ceil(cells / stride));
   let entries = 0;
-  for (const count of counts) entries += count;
+  for (let i = 0; i < cells; i++) {
+    if (i % stride === 0) offsets[i / stride] = entries;
+    entries += counts[i]!;
+  }
   if (entries !== field.entries) throw new Error('Julich-Brain probability counts mismatch.');
   const view = new DataView(payload);
   const valuesAt = cells + 2 * field.entries;
 
-  return {
-    table,
-    at(point) {
-      // `nearest_voxels`: each voxel index rounded half up.
-      const local = [0, 1, 2].map(
-        (axis) =>
-          Math.floor((point[axis]! - affine[axis]![3]!) / affine[axis]![axis]! + 0.5) -
-          field.corner[axis]!,
-      );
-      if (local.some((index, axis) => index < 0 || index >= field.shape[axis]!)) return [];
-      const cell = local[0]! + nx * (local[1]! + ny * local[2]!);
-      // One lookup per coordinate, so the voxel's first entry is counted here, not indexed on load.
-      let first = 0;
-      for (let i = 0; i < cell; i++) first += counts[i]!;
-      const rows: Probability[] = [];
-      for (let entry = first; entry < first + counts[cell]!; entry++) {
-        const probability = view.getUint8(valuesAt + entry) / steps;
-        if (probability < floor) continue;
-        const area = areas[view.getUint16(cells + 2 * entry, true)];
-        if (!area) throw new Error('The Julich-Brain probability field names an unlisted area.');
-        rows.push({ area, probability });
-      }
-      // Stable: equal probabilities keep the maps' order.
-      return rows.sort((a, b) => b.probability - a.probability);
-    },
-  };
+  function sample(point: Readonly<Coordinate>): VoxelSample {
+    // `nearest_voxels`: each voxel index rounded half up.
+    const voxel = [0, 1, 2].map((axis) =>
+      Math.floor((point[axis]! - affine[axis]![3]!) / affine[axis]![axis]! + 0.5),
+    );
+    if (voxel.some((v, axis) => !Number.isFinite(v) || v < 0 || v >= grid.shape[axis]!))
+      return { centre: null, status: 'outside-grid', rows: [] };
+    const centre = voxel.map(
+      (v, axis) => affine[axis]![axis]! * v + affine[axis]![3]!,
+    ) as Coordinate;
+    const local = voxel.map((v, axis) => v - field.corner[axis]!);
+    if (local.some((index, axis) => index < 0 || index >= field.shape[axis]!))
+      return { centre, status: 'outside-crop', rows: [] };
+    const cell = local[0]! + nx * (local[1]! + ny * local[2]!);
+    const block = Math.floor(cell / stride);
+    let first = offsets[block]!;
+    for (let i = block * stride; i < cell; i++) first += counts[i]!;
+    const rows: Probability[] = [];
+    for (let entry = first; entry < first + counts[cell]!; entry++) {
+      const probability = view.getUint8(valuesAt + entry) / steps;
+      if (probability < floor) continue;
+      const area = areas[view.getUint16(cells + 2 * entry, true)];
+      if (!area) throw new Error('The Julich-Brain probability field names an unlisted area.');
+      rows.push({ area, probability });
+    }
+    // Stable: equal probabilities keep the maps' order.
+    rows.sort((a, b) => b.probability - a.probability);
+    return { centre, status: rows.length ? 'listed' : 'below-floor', rows };
+  }
+  return { table, sample, at: (point) => sample(point).rows };
 }
 
 const loaded = new Map<string, Promise<JulichField>>();

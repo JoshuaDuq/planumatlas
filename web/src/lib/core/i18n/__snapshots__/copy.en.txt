@@ -349,6 +349,7 @@
   "space": "Template",
   "unstated": "MNI, template not stated",
   "place": "Place",
+  "peaks": "Table of peaks",
   "placing": "Placing…",
   "note": "MNI152 coordinates only; Talairach and other spaces are not accepted.",
   "unreadable": "Enter three numbers, x, y, z, in millimetres.",

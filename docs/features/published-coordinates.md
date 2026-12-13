@@ -80,6 +80,16 @@ Under **At the coordinate itself**, after the sphere's sections, **Julich-Brain 
 
 Placing a coordinate replaces a lesion, which can be restored until the sphere changes. A shared link stores `coord=<x>,<y>,<z>` as entered (each value within ±512) and `space=<id>`. The landing is recomputed on restore, and the link's own cut and camera are kept ([sharing and snapshots](sharing-and-snapshots.md)).
 
+### A table of published peaks
+
+**Add → Coordinate → Table of peaks** accepts up to 100 peaks from a study that reports **MNI152NLin2009cAsym** coordinates. Confirm that space before looking up a table. Use the single-coordinate tool for an unspecified MNI template or SPM12. Planum samples the existing [Julich-Brain 3.1 maps](https://doi.org/10.25493/KNSN-XB4) directly at the nearest voxel. The table is identical on both anatomies. It does not use a registration field or assign a single anatomical label to a peak.
+
+Paste one x, y, z triplet per line, in millimetres. The optional header `id,x,y,z` allows a short identifier in the first column. Use the same separator for the header and every labelled row. Tabs and semicolons also allow decimal commas. Blank lines retain their place in line numbering. Planum names malformed lines and waits for correction before sampling. A DOI or PMID is an optional attribution supplied by the reader and is not looked up.
+
+Each line shows all maps meeting the same display threshold as the single-point report. **Multiple maps** includes overlaps with gap maps. These are separate readings and cannot be summed as a partition. **Shared voxel** identifies every row sampling the same voxel as another, including distinct input points that round to it. **No listed map** distinguishes a point outside the template grid, a voxel outside the stored crop and a voxel with no map at the threshold. None of these is a measured probability of zero.
+
+**Open peak** sends the original triplet to the single-coordinate tool, which applies its usual placement limits and opens a section through the landing. Reopen the table to return to the results. They stay in memory only until the page reloads. **Download all (CSV)** keeps every input line regardless of the active filter, one record per listed map or one blank estimate with a reason. It includes the sampled voxel centre in millimetres, the stored numerator and denominator, the map sources and the CC BY-NC-SA 4.0 reuse conditions.
+
 ## Validation
 
 | Test | Criterion | MNI152NLin2009cAsym | SPM12 (TPM) |

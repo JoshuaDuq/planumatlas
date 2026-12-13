@@ -349,6 +349,7 @@
   "space": "Gabarit",
   "unstated": "MNI, gabarit non précisé",
   "place": "Placer",
+  "peaks": "Tableau de pics",
   "placing": "Placement…",
   "note": "Coordonnées MNI152 seulement<NNBSP>; Talairach et les autres espaces ne sont pas acceptés.",
   "unreadable": "Entrez trois nombres, x, y, z, en millimètres.",
