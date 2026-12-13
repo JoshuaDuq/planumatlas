@@ -3364,11 +3364,11 @@
  },
  "languageNetworkPanel": {
   "intro": [
-   "[0] → \"The share of 0 people whose language areas include each point of the cortex. Each person read or heard sentences, and the tenth of the cortex that responded most against a control without meaning stood for their language areas.\"",
-   "[1] → \"The share of 1 people whose language areas include each point of the cortex. Each person read or heard sentences, and the tenth of the cortex that responded most against a control without meaning stood for their language areas.\"",
-   "[2] → \"The share of 2 people whose language areas include each point of the cortex. Each person read or heard sentences, and the tenth of the cortex that responded most against a control without meaning stood for their language areas.\"",
-   "[183] → \"The share of 183 people whose language areas include each point of the cortex. Each person read or heard sentences, and the tenth of the cortex that responded most against a control without meaning stood for their language areas.\"",
-   "[12345] → \"The share of 12,345 people whose language areas include each point of the cortex. Each person read or heard sentences, and the tenth of the cortex that responded most against a control without meaning stood for their language areas.\""
+   "[0] → \"The share of 0 people whose language areas include each point of the cortex. Each person read or heard sentences. The atlas defines their language areas as the 10% of surface vertices with the highest t-values for sentences versus a control, pooling both hemispheres.\"",
+   "[1] → \"The share of 1 people whose language areas include each point of the cortex. Each person read or heard sentences. The atlas defines their language areas as the 10% of surface vertices with the highest t-values for sentences versus a control, pooling both hemispheres.\"",
+   "[2] → \"The share of 2 people whose language areas include each point of the cortex. Each person read or heard sentences. The atlas defines their language areas as the 10% of surface vertices with the highest t-values for sentences versus a control, pooling both hemispheres.\"",
+   "[183] → \"The share of 183 people whose language areas include each point of the cortex. Each person read or heard sentences. The atlas defines their language areas as the 10% of surface vertices with the highest t-values for sentences versus a control, pooling both hemispheres.\"",
+   "[12345] → \"The share of 12,345 people whose language areas include each point of the cortex. Each person read or heard sentences. The atlas defines their language areas as the 10% of surface vertices with the highest t-values for sentences versus a control, pooling both hemispheres.\""
   ],
   "key": "Share of people",
   "range": [

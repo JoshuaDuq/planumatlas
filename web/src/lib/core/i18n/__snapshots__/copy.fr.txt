@@ -3364,11 +3364,11 @@
  },
  "languageNetworkPanel": {
   "intro": [
-   "[0] → \"La part de 0 personnes dont les aires du langage comprennent chaque point du cortex. Chaque personne a lu ou entendu des phrases, et le dixième du cortex qui y répondait le plus, face à un contrôle dépourvu de sens, a tenu lieu de ses aires du langage.\"",
-   "[1] → \"La part de 1 personnes dont les aires du langage comprennent chaque point du cortex. Chaque personne a lu ou entendu des phrases, et le dixième du cortex qui y répondait le plus, face à un contrôle dépourvu de sens, a tenu lieu de ses aires du langage.\"",
-   "[2] → \"La part de 2 personnes dont les aires du langage comprennent chaque point du cortex. Chaque personne a lu ou entendu des phrases, et le dixième du cortex qui y répondait le plus, face à un contrôle dépourvu de sens, a tenu lieu de ses aires du langage.\"",
-   "[183] → \"La part de 183 personnes dont les aires du langage comprennent chaque point du cortex. Chaque personne a lu ou entendu des phrases, et le dixième du cortex qui y répondait le plus, face à un contrôle dépourvu de sens, a tenu lieu de ses aires du langage.\"",
-   "[12345] → \"La part de 12<NNBSP>345 personnes dont les aires du langage comprennent chaque point du cortex. Chaque personne a lu ou entendu des phrases, et le dixième du cortex qui y répondait le plus, face à un contrôle dépourvu de sens, a tenu lieu de ses aires du langage.\""
+   "[0] → \"La part de 0 personnes dont les aires du langage comprennent chaque point du cortex. Chaque personne a lu ou entendu des phrases. Pour définir ses aires du langage, l’atlas retient les 10<NNBSP>% des sommets du maillage cortical dont la statistique t est la plus élevée pour le contraste entre phrases et condition témoin, les deux hémisphères confondus.\"",
+   "[1] → \"La part de 1 personnes dont les aires du langage comprennent chaque point du cortex. Chaque personne a lu ou entendu des phrases. Pour définir ses aires du langage, l’atlas retient les 10<NNBSP>% des sommets du maillage cortical dont la statistique t est la plus élevée pour le contraste entre phrases et condition témoin, les deux hémisphères confondus.\"",
+   "[2] → \"La part de 2 personnes dont les aires du langage comprennent chaque point du cortex. Chaque personne a lu ou entendu des phrases. Pour définir ses aires du langage, l’atlas retient les 10<NNBSP>% des sommets du maillage cortical dont la statistique t est la plus élevée pour le contraste entre phrases et condition témoin, les deux hémisphères confondus.\"",
+   "[183] → \"La part de 183 personnes dont les aires du langage comprennent chaque point du cortex. Chaque personne a lu ou entendu des phrases. Pour définir ses aires du langage, l’atlas retient les 10<NNBSP>% des sommets du maillage cortical dont la statistique t est la plus élevée pour le contraste entre phrases et condition témoin, les deux hémisphères confondus.\"",
+   "[12345] → \"La part de 12<NNBSP>345 personnes dont les aires du langage comprennent chaque point du cortex. Chaque personne a lu ou entendu des phrases. Pour définir ses aires du langage, l’atlas retient les 10<NNBSP>% des sommets du maillage cortical dont la statistique t est la plus élevée pour le contraste entre phrases et condition témoin, les deux hémisphères confondus.\""
   ],
   "key": "Part des personnes",
   "range": [
