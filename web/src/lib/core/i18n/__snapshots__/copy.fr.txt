@@ -1456,8 +1456,8 @@
    "cells": "Cellules par (0,1<NNBSP>mm)³"
   },
   "patches": [
-   "[\"Alpha\",\"\"] → \"Cellules<NNBSP>: la moyenne de Alpha images de  découpées dans le même cerveau, chaque corps cellulaire compté, pas seulement les neurones.\"",
-   "[\"\",\"Alpha\"] → \"Cellules<NNBSP>: la moyenne de  images de Alpha découpées dans le même cerveau, chaque corps cellulaire compté, pas seulement les neurones.\""
+   "[\"Alpha\",\"\"] → \"Pour , la densité cellulaire est la moyenne sur Alpha images de ce même cerveau, ± un écart-type. Le décompte inclut tous les corps cellulaires détectés par l’algorithme, y compris ceux des cellules non neuronales.\"",
+   "[\"\",\"Alpha\"] → \"Pour Alpha, la densité cellulaire est la moyenne sur  images de ce même cerveau, ± un écart-type. Le décompte inclut tous les corps cellulaires détectés par l’algorithme, y compris ceux des cellules non neuronales.\""
   ],
   "paint": "Peindre la couche IV sur tout le cortex",
   "shown": "Sur le cerveau<NNBSP>: la part de la couche IV dans l’épaisseur du cortex, d’après BigBrain.",

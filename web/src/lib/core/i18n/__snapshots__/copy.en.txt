@@ -1456,8 +1456,8 @@
    "cells": "Cells per (0.1<NNBSP>mm)³"
   },
   "patches": [
-   "[\"Alpha\",\"\"] → \"Cells: the mean over Alpha image patches of  cut from the same brain, every cell body counted, not neurons alone.\"",
-   "[\"\",\"Alpha\"] → \"Cells: the mean over  image patches of Alpha cut from the same brain, every cell body counted, not neurons alone.\""
+   "[\"Alpha\",\"\"] → \"Cell density is the mean over Alpha image patches of  from the same brain, ± one standard deviation. The count covers all cell bodies detected by the algorithm, including those of non-neuronal cells.\"",
+   "[\"\",\"Alpha\"] → \"Cell density is the mean over  image patches of Alpha from the same brain, ± one standard deviation. The count covers all cell bodies detected by the algorithm, including those of non-neuronal cells.\""
   ],
   "paint": "Paint layer IV across the cortex",
   "shown": "On the brain: layer IV’s share of the cortex’s thickness, from BigBrain.",
