@@ -154,6 +154,11 @@ def test_the_overview_flag_is_a_boolean_and_holds_some_domain(tmp_path):
 def test_lesion_checks_measure_cortical_parcels_and_mark_the_rest():
     definition = neuropsych_domains.read_definition()
     checks = neuropsych_domains.lesion_checks(definition, neuropsych_domains.read_scores(definition))
+    # The same right angular parcel is covered differently by three domains.
+    angular = {domain: mapping["coverage"] for domain, entries in checks.items()
+               for entry in entries if entry["association"] == "neglect-perceptual"
+               for mapping in entry["mappings"] if mapping["region"] == "destrieux:right:25"}
+    assert angular == {"attention": 0.69, "visuospatial": 0.177, "spatial-attention": 0.031}
     mappings = [mapping for domain in checks.values() for check in domain for mapping in check["mappings"]]
     assert mappings
     sampled = set(neuropsych_domains.STRUCTURES.values())
@@ -234,6 +239,12 @@ def test_a_function_covers_the_shares_of_the_areas_reaching_it_above_the_floor_l
     # Ordered by share times z: g covers least of what is listed and comes first.
     assert neuropsych_domains.reached_shares(overlap, reached, 0.05) == [
         ("g", 0.28, 20.0), ("a", 0.7, 7.0), ("f", 0.68, 3.59), ("e", 0.68, 3.29), ("c", 0.42, 4.95)]
+
+
+def test_share_floor_uses_rounded_coverage_but_the_mean_uses_the_full_share():
+    overlap = {"A": 0.049, "B": 0.044}
+    reached = {"above": {"A": 4.0}, "below": {"B": 9.0}}
+    assert neuropsych_domains.reached_shares(overlap, reached, 0.05) == [("above", 0.05, 4.0)]
 
 
 def test_a_share_atlas_region_is_measured_in_the_hcp_mmp_areas_of_its_own_side():

@@ -3,6 +3,7 @@
 import json
 import math
 import re
+from functools import cache
 
 import numpy as np
 import yaml
@@ -264,9 +265,10 @@ def reached_shares(overlap, reached, floor):
     found = []
     for key, areas in reached.items():
         covered = {name: share for name, share in overlap.items() if name in areas}
-        share = round(sum(covered.values()), 2)
+        total = sum(covered.values())
+        share = round(total, 2)
         if share >= floor:
-            z = sum(areas[name] * part for name, part in covered.items()) / sum(covered.values())
+            z = sum(areas[name] * part for name, part in covered.items()) / total
             found.append((key, share, round(z, 2)))
     return sorted(found, key=lambda entry: -entry[1] * entry[2])
 
@@ -333,6 +335,12 @@ def lesion_checks(definition, scores):
             FSAVERAGE / "label" / f"{prefix}.{CHECKED_ANNOTATION}.annot")
         annotations[hemisphere] = (hcp, [name.decode() for name in hcp_names],
                                    parcels, [name.decode() for name in parcel_names])
+
+    @cache
+    def domains_for(name, table="scores"):
+        """A parcel can recur across associations and domains in this set of checks."""
+        return {item["domain"] for item in members(scores, definition, name, table)}
+
     checks = {}
     for domain in definition["domains"]:
         checks[domain["id"]] = []
@@ -342,8 +350,7 @@ def lesion_checks(definition, scores):
             for mapping in association["mappings"]:
                 atlas, hemisphere, label = mapping["region"].split(":")
                 if atlas == STRUCTURE_ATLAS and mapping["source_name"] in STRUCTURES.values():
-                    reached = any(member["domain"] == domain["id"] for member in members(
-                        scores, definition, mapping["source_name"], "structure_scores"))
+                    reached = domain["id"] in domains_for(mapping["source_name"], "structure_scores")
                     mappings.append({"region": mapping["region"], "source_name": mapping["source_name"],
                                      "coverage": 1.0 if reached else 0.0})
                     continue
@@ -361,11 +368,11 @@ def lesion_checks(definition, scores):
                     raise ValueError(f"{mapping['source_name']} has no fsaverage vertices")
                 coloured = np.array([
                     name.startswith(f"{SIDES[hemisphere]}_") and name.endswith("_ROI")
-                    and any(member["domain"] == domain["id"]
-                            for member in members(scores, definition, name))
+                    and domain["id"] in domains_for(name)
                     for name in hcp_names
                 ])
-                inside = coloured[hcp[parcel][hcp[parcel] >= 0]].sum()
+                labels = hcp[parcel]
+                inside = coloured[labels[labels >= 0]].sum()
                 mappings.append({"region": mapping["region"],
                                  "source_name": mapping["source_name"],
                                  "coverage": round(float(inside / parcel.sum()), 3)})
