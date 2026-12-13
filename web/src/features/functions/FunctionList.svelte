@@ -19,11 +19,10 @@
   import { registerCurrentItem } from '../../lib/core/workspace.ts';
   import type { Explorer } from '../../lib/types/index.ts';
   import { createDebouncedAnnouncer } from '../../lib/ui/announcer.svelte.ts';
-  import EmptyState from '../../lib/ui/EmptyState.svelte';
   import { listNav } from '../../lib/ui/list-nav.ts';
   import QueryMatch from '../../lib/ui/QueryMatch.svelte';
   import { maintainSearchScroll } from '../../lib/ui/search-scroll.svelte.ts';
-  import SearchBridge from '../../lib/ui/SearchBridge.svelte';
+  import SearchAlternatives from '../../lib/ui/SearchAlternatives.svelte';
   import AboutData from '../info/AboutData.svelte';
   import ComparePicks from './ComparePicks.svelte';
   import type { FunctionExplorer } from './functions-explorer.svelte.ts';
@@ -304,21 +303,15 @@
       {#if content.termsMore}
         <p class="note">{copy.termsMore(content.termsMore)}</p>
       {/if}
-      {#if empty}
-        <EmptyState title={t(lang, 'navigator').noMatch(query)} message={copy.noResults} />
-        {#if content.suggestion}
-          <SearchBridge
-            text={copy.suggest(content.suggestion)}
-            onclick={() => suggest(content.suggestion!)}
-          />
-        {/if}
-      {/if}
-      {#each others as other (other.mode)}
-        <SearchBridge
-          text={bridgeText(lang, other, query)}
-          onclick={() => onElsewhere(other.mode, query)}
-        />
-      {/each}
+      <SearchAlternatives
+        {lang}
+        {query}
+        {others}
+        {onElsewhere}
+        noResults={empty ? copy.noResults : undefined}
+        suggestion={content.suggestion}
+        onsuggest={suggest}
+      />
     </div>
     <!-- The list's scope stands under the whole list; a search says its count instead. -->
     <p class="scope-note" hidden={query !== ''}>

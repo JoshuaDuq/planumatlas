@@ -1045,6 +1045,21 @@ describe('the phone sheet', () => {
     expect(picker.scrollTop).toBe(0);
   });
 
+  test('a landscape search shows the French correction before any scrolling', async () => {
+    await page.viewport(568, 320);
+    await boot('#tab=functions&lang=fr');
+    await userEvent.keyboard('/');
+    const field = page.getByRole('searchbox', { name: 'Rechercher une fonction' });
+    await field.fill('langauge');
+    const suggestion = page.getByRole('button', { name: /Vouliez-vous dire/ });
+    await expect.element(suggestion).toBeVisible();
+    const picker = detailOrList('.function-picker');
+    expect(picker.scrollTop).toBe(0);
+    const box = suggestion.element().getBoundingClientRect();
+    expect(box.top).toBeGreaterThanOrEqual(field.element().getBoundingClientRect().bottom);
+    expect(box.bottom).toBeLessThanOrEqual(picker.getBoundingClientRect().bottom + 1);
+  });
+
   test('a regular landscape search keeps the model controls in reach', async () => {
     await page.viewport(568, 320);
     await boot();

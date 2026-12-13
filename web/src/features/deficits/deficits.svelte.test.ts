@@ -256,6 +256,22 @@ describe('the list', () => {
     expect(document.activeElement).toBe(field());
   });
 
+  test('a correction and a matching tab come before general advice, in keyboard order', async () => {
+    await mount({ functionMatches: 1 });
+    await userEvent.fill(field(), 'aphazia');
+    const correction = page.getByRole('button', { name: /Did you mean/ });
+    const bridge = page.getByRole('button', { name: /Functions: 1 activation map matches/ });
+    await expect.element(correction).toBeVisible();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.element(correction).toHaveFocus();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.element(bridge).toHaveFocus();
+    const hint = page.getByText(/Try another term/).element();
+    expect(bridge.element().getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      hint.getBoundingClientRect().top,
+    );
+  });
+
   test('a query other activation maps match offers the Functions tab', async () => {
     const { calls } = await mount({ functionMatches: 3 });
     await userEvent.fill(field(), 'memory');

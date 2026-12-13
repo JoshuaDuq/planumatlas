@@ -33,11 +33,10 @@
   import { bridgeText, type Elsewhere } from '../../lib/core/elsewhere.ts';
   import type { Explorer, Language } from '../../lib/types/index.ts';
   import { ASSET_BASE } from '../../../build/site.ts';
-  import EmptyState from '../../lib/ui/EmptyState.svelte';
   import AboutData from '../info/AboutData.svelte';
   import { iconGraphic } from '../../lib/ui/IconButton.svelte';
   import RangeField from '../../lib/ui/RangeField.svelte';
-  import SearchBridge from '../../lib/ui/SearchBridge.svelte';
+  import SearchAlternatives from '../../lib/ui/SearchAlternatives.svelte';
   import StatusLine from '../../lib/ui/StatusLine.svelte';
   import { announce, createDebouncedAnnouncer } from '../../lib/ui/announcer.svelte.ts';
   import { downloadText } from '../../lib/ui/download.ts';
@@ -629,15 +628,13 @@
           </div>
         {/each}
       </div>
-      {#if matches === 0}
-        <EmptyState title={noMatch} message={noMatchHint} />
-      {/if}
-      {#each others as other (other.mode)}
-        <SearchBridge
-          text={bridgeText(lang, other, query.trim())}
-          onclick={() => onElsewhere(other.mode, query)}
-        />
-      {/each}
+      <SearchAlternatives
+        {lang}
+        {query}
+        {others}
+        {onElsewhere}
+        noResults={matches === 0 ? noMatchHint : undefined}
+      />
       {#if !matching}
         <p class="scope">{dataset.otherAnatomy}</p>
       {/if}

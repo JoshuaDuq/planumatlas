@@ -15,10 +15,9 @@
   import { createDebouncedAnnouncer } from '../../lib/ui/announcer.svelte.ts';
   import DrillRow from '../../lib/ui/DrillRow.svelte';
   import LinkRow from '../../lib/ui/LinkRow.svelte';
-  import EmptyState from '../../lib/ui/EmptyState.svelte';
   import { listNav } from '../../lib/ui/list-nav.ts';
   import { maintainSearchScroll } from '../../lib/ui/search-scroll.svelte.ts';
-  import SearchBridge from '../../lib/ui/SearchBridge.svelte';
+  import SearchAlternatives from '../../lib/ui/SearchAlternatives.svelte';
   import SearchField from '../../lib/ui/SearchField.svelte';
   import ShowAll from '../../lib/ui/ShowAll.svelte';
   import AboutData from '../info/AboutData.svelte';
@@ -236,24 +235,18 @@
           </ul>
         </div>
       {/each}
-      {#if groups.length === 0}
-        <EmptyState title={navigator.noMatch(query)} message={text.noResults} />
-        {#if near}
-          <SearchBridge
-            text={t(lang, 'functions').suggest(near)}
-            onclick={() => {
-              explorer.setQuery(near);
-              explorer.refs.search?.focus();
-            }}
-          />
-        {/if}
-      {/if}
-      {#each others as other (other.mode)}
-        <SearchBridge
-          text={bridgeText(lang, other, query)}
-          onclick={() => onElsewhere(other.mode, query)}
-        />
-      {/each}
+      <SearchAlternatives
+        {lang}
+        {query}
+        {others}
+        {onElsewhere}
+        noResults={groups.length === 0 ? text.noResults : undefined}
+        suggestion={near}
+        onsuggest={(name) => {
+          explorer.setQuery(name);
+          field?.focus();
+        }}
+      />
     </div>
     <!-- The collection's scope stands under the whole list; a search shows no scope. -->
     {#if !query}

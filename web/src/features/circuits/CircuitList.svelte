@@ -14,11 +14,10 @@
   import { registerCurrentItem } from '../../lib/core/workspace.ts';
   import type { Explorer } from '../../lib/types/index.ts';
   import { createDebouncedAnnouncer } from '../../lib/ui/announcer.svelte.ts';
-  import EmptyState from '../../lib/ui/EmptyState.svelte';
   import { listNav } from '../../lib/ui/list-nav.ts';
   import QueryMatch from '../../lib/ui/QueryMatch.svelte';
   import { maintainSearchScroll } from '../../lib/ui/search-scroll.svelte.ts';
-  import SearchBridge from '../../lib/ui/SearchBridge.svelte';
+  import SearchAlternatives from '../../lib/ui/SearchAlternatives.svelte';
   import SearchField from '../../lib/ui/SearchField.svelte';
   import type { CircuitExplorer } from './circuits-explorer.svelte.ts';
   import { circuitMaps } from './circuit-maps.ts';
@@ -203,15 +202,14 @@
           {/each}
         </ul>
       </div>
-    {:else if words && !mapsOffered}
-      <EmptyState title={navigator.noMatch(words)} message={copy.noResults} />
     {/if}
-    {#each others as other (other.mode)}
-      <SearchBridge
-        text={bridgeText(lang, other, words)}
-        onclick={() => onElsewhere(other.mode, words)}
-      />
-    {/each}
+    <SearchAlternatives
+      {lang}
+      query={words}
+      {others}
+      {onElsewhere}
+      noResults={words && !circuits.length && !mapsOffered ? copy.noResults : undefined}
+    />
   </div>
   {#if !words}
     <p class="scope-note">

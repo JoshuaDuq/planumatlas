@@ -1,8 +1,9 @@
 <!--
-  An empty list (clinical.js:506, functions.js:447, navigator.js:415-430): a title that names the
-  query, a sentence that says where the other matches are, and an optional link-styled action.
+  Show the query first. A single action can carry its own description, or several
+  alternatives can precede the general advice.
 -->
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import SearchBridge from './SearchBridge.svelte';
 
   let {
@@ -10,13 +11,23 @@
     message,
     actionLabel,
     onaction,
-  }: { title?: string; message: string; actionLabel?: string; onaction?: () => void } = $props();
+    actions,
+  }: {
+    title?: string;
+    message: string;
+    actionLabel?: string;
+    onaction?: () => void;
+    actions?: Snippet;
+  } = $props();
 </script>
 
-{#if title}<p class="empty-title" class:with-action={!!actionLabel && !!onaction}>{title}</p>{/if}
+{#if title}
+  <p class="empty-title" class:with-action={!!actions || (!!actionLabel && !!onaction)}>{title}</p>
+{/if}
 {#if actionLabel && onaction}
   <SearchBridge text={actionLabel} description={message} onclick={onaction} />
 {:else}
+  {@render actions?.()}
   <div class="empty">
     <p>{message}</p>
   </div>
@@ -43,6 +54,14 @@
     .empty-title.with-action {
       padding-block: var(--space-2) var(--space-3);
       text-wrap: balance;
+    }
+    /* A short list needs room for its first action alongside the search field. */
+    @container (max-height: 12rem) {
+      .empty-title.with-action {
+        padding-block: var(--space-1);
+        font-size: var(--text-ui);
+        line-height: var(--lh-ui);
+      }
     }
   }
 </style>
