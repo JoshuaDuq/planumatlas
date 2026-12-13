@@ -812,6 +812,33 @@ describe('the search at rest', () => {
 });
 
 describe('the tabs and the panels in the sheet', () => {
+  test('at high zoom choosing a tab opens the reading width, moving focus leaves the rail alone', async () => {
+    const { recorded } = await mount([320, 256]);
+    await rested();
+    tab('Anatomy').element().focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect.element(tab('Functions')).toHaveFocus();
+    expect(span()).toBe(116);
+    await userEvent.keyboard('{Enter}');
+    expect(span()).toBe(276);
+    expect(recorded.detents).toEqual(['full']);
+    await expect.element(tab('Functions')).toHaveFocus();
+    handle().focus();
+    await userEvent.keyboard('{Enter}{Enter}');
+    expect(span()).toBe(160);
+    await userEvent.click(tab('Functions'));
+    expect(span()).toBe(276);
+  });
+
+  test('choosing a tab on a regular landscape phone preserves the model width', async () => {
+    await mount([568, 320]);
+    await rested();
+    const peek = span();
+    await userEvent.click(tab('Functions'));
+    expect(span()).toBe(peek);
+    expect(sheet().dataset.detent).toBe('peek');
+  });
+
   test('choosing a tab raises a resting sheet, silently, and never lowers a raised one', async () => {
     const { recorded } = await mount();
     await userEvent.click(tab('Functions'));

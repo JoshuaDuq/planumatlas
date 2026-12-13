@@ -7,8 +7,10 @@ screens. All five fit on the expanded 568 × 320 rail.
 
 At high zoom a fraction of the width gives the reader too little room to
 type and read. When the usual full width falls below 320 CSS pixels of usable
-space, starting a search expands the rail. It aims for a 320 px reading column
-and leaves at least a handle's width of the model visible. At 320 × 256 the
+space, choosing a tab, opening a selection or starting a search expands the
+rail. Arrow keys can move focus between tabs without changing the width.
+The rail aims for a 320 px reading column and leaves at least a handle's
+width of the model visible. At 320 × 256 the
 three widths are 116, 160 and 276 px with no safe area insets. The handle sits
 beside the tabs in the expanded rail so the selection and statement can scroll
 above them. The stage puts the view controls behind one button when there

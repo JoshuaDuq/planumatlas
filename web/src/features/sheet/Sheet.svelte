@@ -430,11 +430,17 @@
     search!.onopen();
   }
 
-  async function openSelection(event: MouseEvent) {
-    const focused = event.currentTarget === document.activeElement;
+  // At high zoom the two smaller widths can fit the tabs but not a field or detail.
+  // Wait for a choice: moving focus along the strip leaves the model undisturbed.
+  function revealChoice(event: MouseEvent) {
     const instant = isKeyboardActivation(event);
     if (narrowRail() && detent !== 'full') setDetent('full', { quick: instant });
     else raise({ instant });
+  }
+
+  async function openSelection(event: MouseEvent) {
+    const focused = event.currentTarget === document.activeElement;
+    revealChoice(event);
     onSelection();
     if (!focused) return;
     // The raised detail hides the grip's title, so the control that had focus would be gone.
@@ -458,7 +464,7 @@
 
   function onSheetClick(event: MouseEvent) {
     if ((event.target as Element).closest('[role="tab"]')) {
-      raise({ instant: isKeyboardActivation(event) });
+      revealChoice(event);
     } else onSearch(event);
   }
 
