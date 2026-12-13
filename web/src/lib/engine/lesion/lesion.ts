@@ -1,4 +1,5 @@
 import type { Mesh, Plane } from 'three';
+import { requireRadius } from '../../core/lesion/sphere.ts';
 import { lesionBundles } from '../../core/lesion/tracts.ts';
 import type { Region } from '../../types/index.ts';
 import type { EngineLesion, LesionMeasurement, LesionSphere } from '../api.ts';
@@ -42,14 +43,6 @@ interface Loaded {
   volume: Volume;
   labels: readonly MeasuredLabel[];
   totals: Map<number, number>;
-}
-
-function requireRadius({ radius }: LesionSphere): void {
-  if (!(Number.isFinite(radius) && radius > 0)) {
-    throw new RangeError(
-      `A lesion radius must be a positive number of millimetres, not ${radius}.`,
-    );
-  }
 }
 
 /** The lesion domain: its marking on the stage, the clicks that place it, and its measurement. */

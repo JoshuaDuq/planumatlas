@@ -1,8 +1,4 @@
-/** A spherical lesion in RAS millimetres, as far as choosing its bundles reads it. */
-interface Sphere {
-  centre: readonly [number, number, number];
-  radius: number;
-}
+import type { LesionSphere } from '../../types/index.ts';
 
 const SIDE = /-(left|right)$/;
 const WHOLE_CALLOSUM = 'cc-1';
@@ -12,7 +8,7 @@ const WHOLE_CALLOSUM = 'cc-1';
  * whose id names no side, which cross the midline (the callosal segments, the middle cerebellar
  * peduncle). The whole-callosum file is left out: the seven segments cover it at half its download.
  */
-export function lesionBundles(bundles: readonly { id: string }[], sphere: Sphere): string[] {
+export function lesionBundles(bundles: readonly { id: string }[], sphere: LesionSphere): string[] {
   const [x] = sphere.centre;
   const sides = new Set<string>();
   if (x - sphere.radius < 0) sides.add('left');
