@@ -137,6 +137,19 @@ describe('the list', () => {
     expect(rows().every((button) => button.tabIndex === 0)).toBe(true);
   });
 
+  test('typing an exact name brings its group first and Enter reaches that profile', async () => {
+    await mount();
+    await userEvent.fill(field(), 'aphasi');
+    expect(rows()[0]).not.toBe(row('aphasia'));
+    await userEvent.keyboard('a');
+    expect(rows()[0]).toBe(row('aphasia'));
+    expect(document.activeElement).toBe(field());
+    await userEvent.keyboard('{Enter}');
+    expect(document.activeElement).toBe(row('aphasia'));
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(() => heading().textContent!.trim()).toBe('Aphasia');
+  });
+
   test('the field has a visible label, no placeholder and aria-controls the list (x2-search-label)', async () => {
     await mount();
     const label = document.querySelector<HTMLLabelElement>('label.search-label')!;

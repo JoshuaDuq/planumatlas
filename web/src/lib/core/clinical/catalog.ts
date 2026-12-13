@@ -177,8 +177,18 @@ export function createClinicalCatalog(
       return { findings, paint: { ...paint, colors } };
     },
     search,
-    grouped: (query: string, lang: Language) =>
-      groupDeficits([...groups.values()], search(query, lang)),
+    grouped(query: string, lang: Language) {
+      const matches = search(query, lang);
+      const sections = groupDeficits([...groups.values()], matches);
+      // Search ranks an exact name first. Keep it first after grouping, with its own heading
+      // and neighbours. Browsing and partial matches retain the authored group order.
+      const first = matches[0];
+      if (first && normalize(first.name[lang]) === normalize(query)) {
+        const index = sections.findIndex(({ group }) => group.id === first.group);
+        if (index > 0) sections.unshift(...sections.splice(index, 1));
+      }
+      return sections;
+    },
     /** The deficit name or alias a query that matched nothing most likely misspells. */
     nearest: (query: string, lang: Language) =>
       nearest(
