@@ -476,6 +476,39 @@ describe('framing', () => {
       expect(stage.compactGizmo).toBe(false);
     });
 
+    test('a closing landscape rail frames for its destination before the letters catch up', () => {
+      const stage = createStageLayout({ media: { phone: true }, storage: null });
+      const host = { width: 568, height: 268 };
+      const setRail = (x: number) =>
+        stage.setViewport({ x, y: 0, width: host.width - x, height: host.height }, host);
+      stage.setGutter(16);
+      stage.setDock({ width: 206, height: 54 });
+      stage.sheetFull = true;
+      setRail(351);
+      expect(stage.compactGizmo).toBe(false);
+      const place = (width: number) => {
+        document.body.replaceChildren();
+        const toolbar = gizmoIn(
+          stage,
+          { width, height: host.height },
+          { left: width - 112, top: 16, size: 96 },
+        );
+        stage.registerGizmo(toolbar);
+        return toolbar;
+      };
+      const controls = place(217);
+      const hidden = controls.appendChild(document.createElement('span'));
+      hidden.className = 'control-icon';
+      hidden.hidden = true;
+      stage.sheetFull = false;
+      setRail(240);
+      const atStart = stage.framing();
+      place(328);
+      const settled = stage.framing();
+      expect(settled.inset.top! + settled.inset.right!).toBeGreaterThan(0);
+      expect(atStart).toEqual(settled);
+    });
+
     test('on a narrow phone stage it moves the picture out of the gizmo’s corner, keeping more of it than the band below', () => {
       const room = { width: 375, height: 420 };
       const stage = stageOf(room.width, room.height, { width: 340, height: 52 });

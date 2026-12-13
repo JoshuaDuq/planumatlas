@@ -91,8 +91,16 @@ export function createStageLayout({
 
   // On a short stage narrower than a single tool popover the compass would leave
   // almost no anatomy. Its disclosure fits in the top orientation marking's band.
+  // A full sheet hides both. Keep the regular toolbar laid out behind it so the
+  // next frame can measure its glyphs before the sheet starts closing.
   const compactGizmo = $derived(
-    Boolean(media.phone && visibleRect && visibleRect.width < 272 && visibleRect.height < 390),
+    Boolean(
+      media.phone &&
+      !sheetFull &&
+      visibleRect &&
+      visibleRect.width < 272 &&
+      visibleRect.height < 390,
+    ),
   );
 
   /**
@@ -155,16 +163,27 @@ export function createStageLayout({
   /** The gizmo's drawn glyphs (not its larger targets) in framing coordinates, with the markings' gap. */
   function gizmoBox(): Rect | null {
     // Opening the controls temporarily over the model must not move the camera.
-    if (compactGizmo || !gizmo || gizmo.hidden || !orientation || orientation.hidden || sheetFull)
+    if (
+      !visibleRect ||
+      compactGizmo ||
+      !gizmo ||
+      gizmo.hidden ||
+      !orientation ||
+      orientation.hidden ||
+      sheetFull
+    )
       return null;
     const frame = orientation.getBoundingClientRect();
-    const parts = [
-      ...gizmo.querySelectorAll('.gizmo-axes, .gizmo-letter > span, .control-icon'),
-    ].map((node) => node.getBoundingClientRect());
+    const parts = [...gizmo.querySelectorAll('.gizmo-axes, .gizmo-letter > span, .control-icon')]
+      .map((node) => node.getBoundingClientRect())
+      .filter((box) => box.width && box.height);
     if (!parts.length) return null;
-    const left = Math.min(...parts.map((b) => b.left)) - frame.left - MARKING_GAP_PX;
+    // In landscape the letters follow a moving sheet while the gizmo stays
+    // anchored on the right. Use the width where the rail will settle.
+    const origin = frame.right - (visibleRect.width - keyInset.right - leftBand());
+    const left = Math.min(...parts.map((b) => b.left)) - origin - MARKING_GAP_PX;
     const top = Math.min(...parts.map((b) => b.top)) - frame.top - MARKING_GAP_PX;
-    const right = Math.max(...parts.map((b) => b.right)) - frame.left + MARKING_GAP_PX;
+    const right = Math.max(...parts.map((b) => b.right)) - origin + MARKING_GAP_PX;
     const bottom = Math.max(...parts.map((b) => b.bottom)) - frame.top + MARKING_GAP_PX;
     return { x: left, y: top, width: right - left, height: bottom - top };
   }
