@@ -109,6 +109,16 @@ Each arrow links to an experiment on that projection. Evidence in monkeys covers
 
 `signed-routes.test.ts` checks the published diagram against the signed citation list, reachable pairs, individual relays and final signs in both directions, incomplete paths and cycles. The control is absent if a projection or sign no longer matches the evidence.
 
+### Tour landmarks on MRI
+
+Choose **Tour landmarks on MRI** from a whole route to see the tour's brain landmarks together. Each greyscale section uses the [linked MRI](linked-mri.md), the published T1 window and the region's `anchor_ras_mm` in the current anatomy's manifest. The sheet is available on CDMD and the MNI template while no reader map is drawn. The separately positioned [spinal template](spinal-cord.md) has no corresponding T1 section. Its stops are skipped and the others keep their original numbers.
+
+The tour planes are the planes authored for each landmark in `data/circuits.yaml`. Switch all sections to axial, coronal or sagittal to compare them at the same scale. The ring marks the anchor. The detail view halves the field width and centres each view on its own anchor. Regional labels and placement come from the cortical and internal atlases cited under **Reading the sections**. A T1 boundary may be indistinct or invisible, and some landmarks stand for broader regions. A section's **Open landmark in 3D** returns to the numbered tour step.
+
+**Place the markers** uses the full field and hides the rings. Tap to place a mark, or move from the centre using the arrow keys in millimetre steps, five with Shift. Check any nonempty set of marks to reveal the anchors. The distance is Euclidean in the displayed plane in surface RAS millimetres. The mean includes only marked sections and uses unrounded distances. It measures proximity to the specific atlas points. Other positions can be inside the same regions. Practice marks stay local to the sheet and the shared MRI crosshair remains unchanged.
+
+`web/src/features/circuits/landmark-sections.test.ts` checks the active tours against both published MRI grids, tour numbers, orientation and reversal, zoom, key steps, partial scoring, unsupported sources and unlabelled T1 pixels on a small synthetic grid.
+
 ## Validation
 
 | Test | Criterion | Result |

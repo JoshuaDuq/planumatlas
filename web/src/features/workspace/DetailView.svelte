@@ -334,7 +334,15 @@
   onclickcapture={revealSection}
 >
   <div class="tab-group">
-    <CircuitProfile model={circuits} />
+    <CircuitProfile
+      model={circuits}
+      study={circuits.route &&
+      !world.userMap.drawn &&
+      (manifest.anatomy.id === 'cdmd' || manifest.anatomy.id === 'mni152') &&
+      manifest.volumes
+        ? { manifest, sections: engine.sections }
+        : undefined}
+    />
     {#if VisualFieldMap && circuits.map.available}
       <VisualFieldMap model={circuits.map} />
     {/if}

@@ -394,6 +394,10 @@ export function createFakeSections({
         edges: [...frame.edges],
       };
     },
+    t1Preview(_frame, _fieldOfView, size) {
+      requireVolumes();
+      return new Uint8ClampedArray(size * size * 4).fill(255);
+    },
     // The paint is sampled with the slice, by the cut atlas's labels, as the real sections sample it.
     slice(_frame, _crop, previewSize) {
       const display = requireVolumes();

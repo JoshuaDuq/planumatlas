@@ -9,8 +9,19 @@
 <script lang="ts">
   import { t } from '../../lib/core/i18n/index.ts';
   import type { CircuitExplorer } from './circuits-explorer.svelte.ts';
+  import type { StudyTools } from './landmark-sections.ts';
+  import { isKeyboardActivation } from '../../lib/ui/instant.ts';
+  import * as titles from '../../lib/core/i18n/areas/landmark-sections.ts';
 
-  let { model }: { model: CircuitExplorer } = $props();
+  let { model, study }: { model: CircuitExplorer; study?: StudyTools } = $props();
+  let Study = $state<typeof import('./LandmarkSections.svelte').default>();
+  let studying = $state(false),
+    instant = $state(false);
+  async function sections(event: MouseEvent) {
+    instant = isKeyboardActivation(event);
+    Study ??= (await import('./LandmarkSections.svelte')).default;
+    studying = true;
+  }
 
   const lang = $derived(model.lang);
   const copy = $derived(t(lang, 'circuits'));
@@ -29,6 +40,24 @@
       <h2 class="circuit-title" data-circuit-title tabindex="-1">{model.circuit.name[lang]}</h2>
       <p class="circuit-explanation circuit-route">{model.circuit.route[lang]}</p>
       <p class="circuit-note">{model.exploded ? copy.explodedRouteNote : copy.routeNote}</p>
+      {#if study}
+        <p class="circuit-note circuit-return">
+          <button type="button" aria-haspopup="dialog" disabled={model.busy} onclick={sections}>
+            {(lang === 'fr' ? titles.fr : titles.en).title}
+          </button>
+        </p>
+        {#if Study}
+          {#key model.circuit.id}
+            <Study
+              {model}
+              circuit={model.circuit}
+              tools={study}
+              bind:open={studying}
+              bind:instant
+            />
+          {/key}
+        {/if}
+      {/if}
     </div>
   </div>
 {:else if model.exploring && model.circuit && model.step}

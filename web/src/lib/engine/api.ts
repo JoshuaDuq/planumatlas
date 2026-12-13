@@ -389,6 +389,8 @@ export interface EngineSections {
 
   /** The plane through the crosshair for an MPR panel (ui/chrome/sections.js:290, 354). */
   mprFrame(plane: MprPlane): PlaneFrame;
+  /** Small greyscale section on a tour landmark, using the published window and no drawn layers. */
+  t1Preview(frame: PlaneFrame, fieldOfView: number, size: number): Uint8ClampedArray;
   /**
    * A frame sampled over the full field of view, at the published size unless a preview size is given.
    * Crop coordinates are pixels at that size. The MRI window is applied by `pixels`.
