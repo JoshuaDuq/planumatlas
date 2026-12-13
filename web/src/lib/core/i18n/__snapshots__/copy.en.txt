@@ -2234,8 +2234,8 @@
    "[\"\",\"Alpha\"] → \"Too few pairs or implantations for a rate:  areas. Never tested: Alpha areas.\""
   ],
   "ftractNote": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"Share of stimulation–recording pairs in which a single pulse evoked a response (z-scored signal above 5 within 50<NNBSP>ms), aggregated by F-TRACT over Alpha people with epilepsy; a rate needs  pairs from Alpha implantations. Not measured in this brain; each hemisphere shows its own values.\"",
-   "[\"\",\"Alpha\",\"\"] → \"Share of stimulation–recording pairs in which a single pulse evoked a response (z-scored signal above 5 within 50<NNBSP>ms), aggregated by F-TRACT over  people with epilepsy; a rate needs Alpha pairs from  implantations. Not measured in this brain; each hemisphere shows its own values.\""
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Share of stimulation–recording pairs in which a single pulse evoked a response (absolute z-score above 5 within 50<NNBSP>ms), aggregated by F-TRACT over Alpha people with epilepsy; a rate needs  pairs from Alpha implantations. Not measured in this brain; each hemisphere shows its own values.\"",
+   "[\"\",\"Alpha\",\"\"] → \"Share of stimulation–recording pairs in which a single pulse evoked a response (absolute z-score above 5 within 50<NNBSP>ms), aggregated by F-TRACT over  people with epilepsy; a rate needs Alpha pairs from  implantations. Not measured in this brain; each hemisphere shows its own values.\""
   ],
   "ftractBasis": [
    "[\"Alpha\"] → \"Matched by name to F-TRACT’s Julich-Brain 3.0 area Alpha. F-TRACT placed contacts with Julich-Brain’s volumetric map in MNI152 space, not on this surface.\"",
@@ -2255,8 +2255,8 @@
   "distanceAxis": "Distance between centroids, mm",
   "delayAxis": "Peak delay, ms",
   "delayNote": [
-   "[\"Alpha\"] → \"Peak delay: when a response’s first peak reached its maximum, the median over the pairs that responded, given where at least Alpha did. Distance: between the two areas’ centroids in this brain, not between the contacts. A response may pass through more than one synapse, so a delay is not a conduction time along one fibre. MAD: median absolute deviation.\"",
-   "[\"\"] → \"Peak delay: when a response’s first peak reached its maximum, the median over the pairs that responded, given where at least  did. Distance: between the two areas’ centroids in this brain, not between the contacts. A response may pass through more than one synapse, so a delay is not a conduction time along one fibre. MAD: median absolute deviation.\""
+   "[\"Alpha\"] → \"Peak delay: time from stimulation to the first peak of |z| above 5, the median over the pairs that responded, given where at least Alpha did. Distance: between the two areas’ centroids in this brain, not between the contacts. A response may pass through more than one synapse, so a delay is not a conduction time along one fibre. MAD: median absolute deviation.\"",
+   "[\"\"] → \"Peak delay: time from stimulation to the first peak of |z| above 5, the median over the pairs that responded, given where at least  did. Distance: between the two areas’ centroids in this brain, not between the contacts. A response may pass through more than one synapse, so a delay is not a conduction time along one fibre. MAD: median absolute deviation.\""
   ],
   "delayUnplotted": [
    "[\"Alpha\"] → \"Not plotted, with no distance in this brain: Alpha delays within this area or with an area it does not carry.\"",

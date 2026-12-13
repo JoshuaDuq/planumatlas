@@ -2234,8 +2234,8 @@
    "[\"\",\"Alpha\"] → \"Trop peu de paires ou d’implantations pour un taux<NNBSP>:  aires. Jamais testées<NNBSP>: Alpha aires.\""
   ],
   "ftractNote": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"Part des paires stimulation–enregistrement où une impulsion unique a évoqué une réponse (signal en z supérieur à 5 en moins de 50<NNBSP>ms), agrégée par F-TRACT sur Alpha personnes épileptiques<NNBSP>; un taux exige  paires issues de Alpha implantations. Non mesuré dans ce cerveau<NNBSP>; chaque hémisphère montre ses propres valeurs.\"",
-   "[\"\",\"Alpha\",\"\"] → \"Part des paires stimulation–enregistrement où une impulsion unique a évoqué une réponse (signal en z supérieur à 5 en moins de 50<NNBSP>ms), agrégée par F-TRACT sur  personnes épileptiques<NNBSP>; un taux exige Alpha paires issues de  implantations. Non mesuré dans ce cerveau<NNBSP>; chaque hémisphère montre ses propres valeurs.\""
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Part des paires stimulation–enregistrement où une impulsion unique a évoqué une réponse (valeur absolue du score z supérieure à 5 en moins de 50<NNBSP>ms), agrégée par F-TRACT sur Alpha personnes épileptiques<NNBSP>; un taux exige  paires issues de Alpha implantations. Non mesuré dans ce cerveau<NNBSP>; chaque hémisphère montre ses propres valeurs.\"",
+   "[\"\",\"Alpha\",\"\"] → \"Part des paires stimulation–enregistrement où une impulsion unique a évoqué une réponse (valeur absolue du score z supérieure à 5 en moins de 50<NNBSP>ms), agrégée par F-TRACT sur  personnes épileptiques<NNBSP>; un taux exige Alpha paires issues de  implantations. Non mesuré dans ce cerveau<NNBSP>; chaque hémisphère montre ses propres valeurs.\""
   ],
   "ftractBasis": [
    "[\"Alpha\"] → \"Associée par son nom à l’aire Alpha de Julich-Brain 3.0 dans F-TRACT. F-TRACT a situé les contacts avec la carte volumique de Julich-Brain dans l’espace MNI152, pas sur cette surface.\"",
@@ -2255,8 +2255,8 @@
   "distanceAxis": "Distance entre centroïdes, mm",
   "delayAxis": "Délai du pic, ms",
   "delayNote": [
-   "[\"Alpha\"] → \"Délai du pic<NNBSP>: le moment où le premier pic d’une réponse a atteint son maximum, médiane des paires qui ont répondu, donnée là où au moins Alpha l’ont fait. Distance<NNBSP>: entre les centroïdes des deux aires dans ce cerveau, pas entre les contacts. Une réponse peut passer par plus d’une synapse<NNBSP>; un délai n’est donc pas un temps de conduction le long d’une seule fibre. MAD<NNBSP>: écart absolu médian.\"",
-   "[\"\"] → \"Délai du pic<NNBSP>: le moment où le premier pic d’une réponse a atteint son maximum, médiane des paires qui ont répondu, donnée là où au moins  l’ont fait. Distance<NNBSP>: entre les centroïdes des deux aires dans ce cerveau, pas entre les contacts. Une réponse peut passer par plus d’une synapse<NNBSP>; un délai n’est donc pas un temps de conduction le long d’une seule fibre. MAD<NNBSP>: écart absolu médian.\""
+   "[\"Alpha\"] → \"Délai du pic<NNBSP>: temps entre la stimulation et le premier pic de |z| au-dessus de 5, médiane des paires qui ont répondu, donnée là où au moins Alpha l’ont fait. Distance<NNBSP>: entre les centroïdes des deux aires dans ce cerveau, pas entre les contacts. Une réponse peut passer par plus d’une synapse<NNBSP>; un délai n’est donc pas un temps de conduction le long d’une seule fibre. MAD<NNBSP>: écart absolu médian.\"",
+   "[\"\"] → \"Délai du pic<NNBSP>: temps entre la stimulation et le premier pic de |z| au-dessus de 5, médiane des paires qui ont répondu, donnée là où au moins  l’ont fait. Distance<NNBSP>: entre les centroïdes des deux aires dans ce cerveau, pas entre les contacts. Une réponse peut passer par plus d’une synapse<NNBSP>; un délai n’est donc pas un temps de conduction le long d’une seule fibre. MAD<NNBSP>: écart absolu médian.\""
   ],
   "delayUnplotted": [
    "[\"Alpha\"] → \"Non tracés, faute de distance dans ce cerveau<NNBSP>: Alpha délais dans cette aire ou avec une aire qu’il ne porte pas.\"",
