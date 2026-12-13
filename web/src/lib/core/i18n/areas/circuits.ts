@@ -64,6 +64,7 @@ export const en = {
     'The numbers give the order of the landmarks. In Exploded view, choose a landmark from the list.',
   openMap: 'Explore the visual field map',
   signs: 'Excitation and inhibition',
+  trace: 'Trace excitation and inhibition',
   sign: { excitatory: 'Excitatory', inhibitory: 'Inhibitory' },
   projection: {
     excitatory: (from: string, to: string) => `${from} to ${to}: excitatory`,
@@ -129,6 +130,7 @@ export const fr: typeof en = {
     'Les numéros indiquent l’ordre des repères. En vue éclatée, choisissez un repère dans la liste.',
   openMap: 'Explorer la carte du champ visuel',
   signs: 'Excitation et inhibition',
+  trace: 'Suivre l’excitation et l’inhibition',
   sign: { excitatory: 'Excitatrice', inhibitory: 'Inhibitrice' },
   projection: {
     excitatory: (from: string, to: string) => `${from} vers ${to}\u202f: excitatrice`,

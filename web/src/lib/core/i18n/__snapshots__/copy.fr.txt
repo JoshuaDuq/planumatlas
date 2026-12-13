@@ -176,6 +176,7 @@
   "explodedRouteNote": "Les numéros indiquent l’ordre des repères. En vue éclatée, choisissez un repère dans la liste.",
   "openMap": "Explorer la carte du champ visuel",
   "signs": "Excitation et inhibition",
+  "trace": "Suivre l’excitation et l’inhibition",
   "sign": {
    "excitatory": "Excitatrice",
    "inhibitory": "Inhibitrice"

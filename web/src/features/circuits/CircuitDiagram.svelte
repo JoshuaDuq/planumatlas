@@ -10,6 +10,9 @@
   import { tick } from 'svelte';
   import { t } from '../../lib/core/i18n/index.ts';
   import type { Circuit } from '../../lib/core/learning/catalog.ts';
+  import { supportedMotorDiagram } from '../../lib/core/learning/signed-routes.ts';
+  import { isKeyboardActivation } from '../../lib/ui/instant.ts';
+  import SignTrace from './SignTrace.svelte';
   import type { Language } from '../../lib/types/index.ts';
 
   let {
@@ -18,6 +21,7 @@
     current,
     busy,
     onopen,
+    oninspect,
   }: {
     circuit: Circuit;
     lang: Language;
@@ -26,7 +30,10 @@
     busy: boolean;
     /** Opens a landmark, leaving the panel's place and focus to the box; false when it did not open. */
     onopen: (index: number) => Promise<boolean>;
+    oninspect?: (index: number) => Promise<boolean>;
   } = $props();
+  let traceOpen = $state(false);
+  let instant = $state(false);
 
   function revealColumn(box: HTMLElement) {
     const grid = box.parentElement!;
@@ -169,10 +176,41 @@
     {/each}
   </ul>
   <p class="signs-note">{copy.signsNote}</p>
+  {#if circuit.id === 'motor' && oninspect && supportedMotorDiagram(diagram)}
+    <button
+      type="button"
+      class="trace"
+      aria-haspopup="dialog"
+      disabled={busy}
+      onclick={(event) => {
+        instant = isKeyboardActivation(event);
+        traceOpen = true;
+      }}
+    >
+      {copy.trace}
+    </button>
+    <SignTrace {lang} {circuit} bind:open={traceOpen} bind:instant inspect={oninspect} />
+  {/if}
 </figure>
 
 <style>
   @layer features {
+    .trace {
+      background: none;
+      color: var(--accent);
+      border: 0;
+      min-height: var(--control-height);
+      font-size: var(--text-ui);
+      text-align: left;
+      padding: 0;
+      cursor: pointer;
+    }
+    @media (hover: hover) {
+      .trace:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+    }
     .signs {
       --edge-track: max(32px, 2rem);
       margin: 0;
