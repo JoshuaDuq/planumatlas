@@ -11,6 +11,7 @@ import json
 import yaml
 
 from ..sources import ROOT
+from ..sources import write_compact_json as write
 from .stimulation_ftract import name_key
 
 ATLAS_ID = "functional-connectivity"
@@ -73,11 +74,6 @@ def partition(regions):
         "r_scale": definition["r_scale"],
         "atlases": atlases,
     }
-
-
-def write(path, value):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, separators=(",", ":"), ensure_ascii=False, allow_nan=False) + "\n")
 
 
 def metadata():

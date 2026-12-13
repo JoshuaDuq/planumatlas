@@ -130,6 +130,18 @@ def test_tree_checksum_pins_paths_and_contents_but_skips_appledouble_files(tmp_p
     assert tree_sha256(tmp_path) == hashlib.sha256(records.encode()).hexdigest()
 
 
+def test_compact_json_preserves_unicode_and_refuses_nonfinite_values(tmp_path):
+    from brain_model.sources import write_compact_json
+
+    path = tmp_path / "tables/pairs.json"
+    write_compact_json(path, {"région": [1, 0.25, None]})
+    expected = '{"région":[1,0.25,null]}\n'
+    assert path.read_text() == expected
+    with pytest.raises(ValueError):
+        write_compact_json(path, [float("nan")])
+    assert path.read_text() == expected
+
+
 def test_sources_are_scoped_to_the_anatomy_whose_build_reads_them():
     sources = [
         {"path": "data/FreeSurferColorLUT.txt"},

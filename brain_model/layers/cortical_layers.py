@@ -16,6 +16,7 @@ import yaml
 from nibabel.freesurfer import read_annot, read_geometry
 
 from ..sources import HEMISPHERES, ROOT, is_cortical_area, sha256
+from ..sources import write_compact_json as write
 from .retinotopy import vertex_areas
 
 ATLAS_ID = "cortical-layers"
@@ -284,11 +285,6 @@ def partition(config, regions):
         "regions": assign_shares(regions, computed, definition),
         "cells": cell_partition(regions, definition),
     }, checks
-
-
-def write(path, value):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, separators=(",", ":"), ensure_ascii=False, allow_nan=False) + "\n")
 
 
 def metadata(definition, checks):

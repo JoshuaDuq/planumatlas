@@ -11,6 +11,7 @@ import json
 import yaml
 
 from ..sources import ROOT, sha256
+from ..sources import write_compact_json as write
 
 ATLAS_ID = "disorder-effects"
 FILENAME = "disorder-effects.json"
@@ -99,11 +100,6 @@ def partition(regions):
         "regions": sorted(reported),
         "disorders": disorders,
     }
-
-
-def write(path, value):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, separators=(",", ":"), ensure_ascii=False, allow_nan=False) + "\n")
 
 
 def metadata():
