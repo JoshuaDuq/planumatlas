@@ -2851,6 +2851,7 @@
    "[\"\"] → \"On the vertical meridian: both hemispheres represent it.\""
   ],
   "territory": "Predicted territory",
+  "sweep": "Compare dot positions",
   "territoryNote": "Cortex whose predicted receptive-field centre lies inside the dot, measured on the midthickness surface.",
   "territoryArea": [
    "[\"Alpha\"] → \"NaN<NNBSP>mm²\"",

@@ -13,6 +13,7 @@ export const METHODS_PAGES = {
   tracts: 'tracts',
   anatomy: 'cortical-atlases',
   circuits: 'circuits',
+  visualField: 'visual-field-map',
   display: 'dissection-and-display',
 } as const;
 

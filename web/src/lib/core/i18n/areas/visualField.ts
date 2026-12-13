@@ -47,6 +47,7 @@ export const en = {
       ? `Represented in the ${side} hemisphere.`
       : 'On the vertical meridian: both hemispheres represent it.',
   territory: 'Predicted territory',
+  sweep: 'Compare dot positions',
   territoryNote:
     'Cortex whose predicted receptive-field centre lies inside the dot, measured on the midthickness surface.',
   territoryArea: (value: number) => area(value),
@@ -120,6 +121,7 @@ export const fr: typeof en = {
       ? `Représenté dans l’hémisphère ${side === 'left' ? 'gauche' : 'droit'}.`
       : 'Sur le méridien vertical\u202f: les deux hémisphères le représentent.',
   territory: 'Territoire prédit',
+  sweep: 'Comparer les positions du point',
   territoryNote:
     'Cortex dont le centre prédit du champ récepteur se trouve dans le point, mesuré sur la surface médiane du cortex.',
   territoryArea: (value: number) => aire(value),

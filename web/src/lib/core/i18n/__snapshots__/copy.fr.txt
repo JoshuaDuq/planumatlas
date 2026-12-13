@@ -2851,6 +2851,7 @@
    "[\"\"] → \"Sur le méridien vertical<NNBSP>: les deux hémisphères le représentent.\""
   ],
   "territory": "Territoire prédit",
+  "sweep": "Comparer les positions du point",
   "territoryNote": "Cortex dont le centre prédit du champ récepteur se trouve dans le point, mesuré sur la surface médiane du cortex.",
   "territoryArea": [
    "[\"Alpha\"] → \"NaN<NNBSP>mm²\"",

@@ -49,6 +49,16 @@ $$T = \sum_{i:\,(x_i - x_0)^2 + (y_i - y_0)^2 \le r^2} \mathrm{mm2}_i .$$
 
 The manifest's `retinotopy` record holds each area's total and the share of V1–V3 area beyond 8°. It also holds the area-weighted Dice coefficient of each predicted area with three parcellations: HCP-MMP (its `V1_ROI`, `V2_ROI` and `V3_ROI` labels, prefixed `L_` or `R_`), Julich-Brain 3.1 (hOc1 for V1, hOc2 for V2, hOc3v and hOc3d for V3) and the named atlas (`wang`: V1v and V1d, V2v and V2d, V3v and V3d).
 
+### Compare dot positions
+
+Choose **Compare dot positions** under **Predicted territory**. Planum holds the current radius fixed and samples nine equally spaced centres along a line through fixation. The horizontal and vertical lines run towards the right and up respectively. When the dot is away from fixation, a third line runs towards the current dot. Distances are signed degrees along that line. The map disc uses logarithmic spacing, while the chart uses equal steps in degrees.
+
+Each pair of bars shows the two hemispheres. All bars have the same linear scale from zero to the largest territory in either hemisphere at any sampled position for the chosen area. **V1–V3** adds the three territories in each hemisphere. These are finite-dot areas on CDMD in mm². The response colours on the cortex use a separate calculation.
+
+The hatched part of a bar counts only the included vertices whose predicted centres satisfy $x_i^2 + y_i^2 > 8^2$ in degrees, beyond the [HCP stimulus](https://doi.org/10.1167/18.13.23). A dot can straddle this limit. The table includes this part in its totals and gives it separately when present. The template ends at 90°. A dot extending beyond that can sample only the centres available in the template. Zero means the dot contains no predicted centre for that area and side. All positions use the [Benson method](https://doi.org/10.1371/journal.pcbi.1003538) and the same projected `retinotopy.json` as the single dot.
+
+Select a pair of bars with a click, tap or the arrow keys. **Show on map** moves the dot to that sample. Only the resulting dot enters the share link, rounded to 0.01°. **All positions (CSV)** gives the unrounded coordinates, radius, territory and extrapolated subset for each area and hemisphere, with the template and source links.
+
 ### Named visual areas
 
 `project` gave each vertex the named area of its nearest template vertex on the registered sphere, as it gave the template's area code. No position is carried with it. Before anything is published, `check_visual_areas` refuses a hemisphere where an area reaches no vertex. It also refuses one where the atlas's V1, V2 or V3 (each its ventral and dorsal halves) overlaps the predicted area at a Dice below the minimum fixed before the first build. The minima are 0.7, 0.6 and 0.5, on midthickness area, in each hemisphere (`visual_areas.agreement` in the configuration).
