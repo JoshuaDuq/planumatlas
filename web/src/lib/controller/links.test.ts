@@ -241,6 +241,26 @@ describe('another subject', () => {
     });
   });
 
+  it('drops focus and stroke cases with the region when changing subjects', () => {
+    const { links, strokeCases, calls } = setup({
+      selectedRegion: { id: 'destrieux:left:4' },
+      focused: true,
+    });
+    strokeCases.chosen = ['M2295', 'M2294'];
+    const { state: current } = decodeState(encodeState(links.linkState()));
+    expect(current).toMatchObject({
+      selectedRegion: 'destrieux:left:4',
+      focused: true,
+      strokeCases: ['M2295', 'M2294'],
+    });
+    links.switchAnatomy('mni152');
+    const { state } = decodeState(calls[1]![1] as string);
+    expect(state.anatomy).toBe('mni152');
+    expect(state).not.toHaveProperty('selectedRegion');
+    expect.soft(state).not.toHaveProperty('focused');
+    expect.soft(state).not.toHaveProperty('strokeCases');
+  });
+
   it('does nothing for the subject already on screen', () => {
     const { links, calls } = setup();
     links.switchAnatomy(published.anatomy.id);
