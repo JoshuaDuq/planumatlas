@@ -38,6 +38,7 @@
     groups: SearchGroup[];
     /** The field's visible label. */
     label: string;
+    placeholder?: string;
     /** The listbox's accessible name. */
     listLabel: string;
     clearLabel: string;
@@ -57,6 +58,7 @@
     query = $bindable(),
     groups,
     label,
+    placeholder,
     listLabel,
     clearLabel,
     status,
@@ -171,6 +173,7 @@
       bind:this={input}
       id="{uid}-field"
       type="search"
+      {placeholder}
       role="combobox"
       aria-autocomplete="list"
       aria-expanded={expanded}

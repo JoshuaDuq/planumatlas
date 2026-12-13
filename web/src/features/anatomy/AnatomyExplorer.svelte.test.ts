@@ -181,6 +181,26 @@ describe('results', () => {
     expect(document.activeElement).toBe(input());
   });
 
+  test('a typed side overrides the previous selection, with only its key shown', async () => {
+    const calls = mount({ lang: 'fr', selected: 'd:left:cuneus' });
+    await search('cuneus droit');
+    const row = optionNamed('Cunéus, droite, Occipital').element();
+    expect(armed()).toBe(row);
+    expect(keysOf(row).map((key) => key.textContent)).toEqual(['D']);
+    expect(row.querySelector('mark')?.textContent).toBe('Cunéus');
+    await userEvent.keyboard('{Enter}');
+    expect(calls).toEqual(['select d:right:cuneus']);
+  });
+
+  test('a side named in search is revealed even when the opposite side is visible', async () => {
+    const calls = mount({ settings: { hemisphere: 'left' } });
+    await search('right cuneus');
+    const row = optionNamed('Cuneus, right: Right hemisphere hidden. Activate to reveal.');
+    await expect.element(row).toBeVisible();
+    await userEvent.click(row);
+    expect(calls).toEqual(['reveal hemisphere d:right:cuneus']);
+  });
+
   test('a structure’s own press keeps the selected region’s side, as the tree’s row does', async () => {
     const calls = mount({ selected: 'd:right:cuneus' });
     await search('putamen');

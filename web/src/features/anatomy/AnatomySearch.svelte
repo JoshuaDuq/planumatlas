@@ -8,7 +8,11 @@
   revealed by changing that. Selection clears the originating query once the region is available.
 -->
 <script lang="ts">
-  import type { CatalogGroup, CatalogRow } from '../../lib/core/catalog/catalog.ts';
+  import {
+    regionQuery,
+    type CatalogGroup,
+    type CatalogRow,
+  } from '../../lib/core/catalog/catalog.ts';
   import type { HiddenReason } from '../../lib/core/catalog/visibility.ts';
   import type { Elsewhere } from '../../lib/core/elsewhere.ts';
   import { count } from '../../lib/core/format.ts';
@@ -80,6 +84,7 @@
 
   const copy = $derived(t(lang, 'navigator'));
   const trimmed = $derived(query.trim());
+  const term = $derived(regionQuery(trimmed).name);
   // Every match: the list is capped by structure, after the sides are put together.
   const found = $derived(trimmed ? search(trimmed, Infinity) : { rows: [], total: 0 });
   // A row hidden by an atlas mismatch is elsewhere, not absent: it is reported with the switch.
@@ -228,6 +233,7 @@
     bind:query
     groups={groupsOfOptions}
     label={copy.searchLabel}
+    placeholder={copy.searchExample}
     listLabel={copy.searchResults}
     clearLabel={copy.clearSearch}
     {status}
@@ -238,7 +244,7 @@
       {@const { set, sides } = here.get(value)!}
       <SearchResults
         {sides}
-        query={trimmed}
+        query={term}
         {lang}
         place={place(sides[0]!)}
         {selectedId}

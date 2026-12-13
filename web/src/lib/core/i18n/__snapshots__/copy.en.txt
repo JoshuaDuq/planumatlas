@@ -1709,6 +1709,7 @@
   "downloadTable": "Download table as CSV",
   "tableDownloaded": "Region table CSV downloaded.",
   "searchLabel": "Search regions",
+  "searchExample": "e.g. right hippocampus",
   "searchResults": "Search results",
   "browseAnatomy": "Browse anatomy",
   "cortex": "Cortex",
