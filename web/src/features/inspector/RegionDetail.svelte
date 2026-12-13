@@ -144,7 +144,7 @@
     striatalNetworks?: StriatalNetworks | null;
     /** BigBrain's cortical layers; none on an anatomy that publishes none. */
     corticalLayers?: CorticalLayersStore | null;
-    layerManifest?: Manifest;
+    manifest?: Manifest;
     /** Each cortical region's mean thickness; none on an anatomy that publishes none. */
     regionThickness?: RegionThicknessStore | null;
     /** The manifest's Yeo 17 networks, for their colours; none on an anatomy that publishes none. */
@@ -228,7 +228,7 @@
     cerebellarFunctions = null,
     striatalNetworks = null,
     corticalLayers = null,
-    layerManifest,
+    manifest,
     regionThickness = null,
     networks17 = null,
     regionNetworks17 = null,
@@ -529,7 +529,7 @@
       {region}
       {lang}
       layers={corticalLayers}
-      manifest={layerManifest}
+      {manifest}
       {onregion}
       painted={layersPainted}
       onpaint={paintLayers}
@@ -580,6 +580,8 @@
         {region}
         {lang}
         {disorders}
+        {manifest}
+        {onregion}
         units={domains?.units ?? {}}
         painted={disorderPainted}
         onpaint={paintDisorder}

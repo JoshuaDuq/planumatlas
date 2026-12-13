@@ -16,6 +16,7 @@ export const METHODS_PAGES = {
   visualField: 'visual-field-map',
   donor: 'donor-tissue',
   layers: 'cortical-layers',
+  disorders: 'disorder-effects',
   display: 'dissection-and-display',
 } as const;
 

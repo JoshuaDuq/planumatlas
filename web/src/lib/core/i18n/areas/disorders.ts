@@ -15,6 +15,7 @@ const FR_AREAS: Record<KeyGround, string> = {
 // ENIGMA's case–control differences: the region sheet's section and the stage key.
 export const en = {
   heading: 'In disorders',
+  compare: 'Explore both hemispheres · all estimates',
   // The closed section's quiet value: how many disorders differ here.
   headingValue: (count: number) => (count === 1 ? '1 disorder' : `${count} disorders`),
   measure: {
@@ -54,6 +55,7 @@ export const en = {
 
 export const fr: typeof en = {
   heading: 'Dans les troubles',
+  compare: 'Explorer les deux hémisphères · toutes les estimations',
   headingValue: (count: number) => (count === 1 ? '1 trouble' : `${count} troubles`),
   measure: {
     thickness: 'Épaisseur corticale, patients moins témoins (d\u00a0de\u00a0Cohen)',
