@@ -257,6 +257,44 @@ describe('the shell', () => {
     expect(seen.filter(({ rail, panel }) => rail !== (panel === 'shown'))).toEqual([]);
   });
 
+  test.each([
+    [667, 375, 'en', 'peek'],
+    [667, 375, 'fr', 'half'],
+    [568, 320, 'fr', 'full'],
+  ] as const)('all five tabs fit at %i × %i in %s at %s', async (width, height, lang, rest) => {
+    await mount([width, height], { lang });
+    await rested();
+    if (rest !== 'peek') handle().click();
+    if (rest === 'full') handle().click();
+    await rested();
+    expect(sheet().dataset.detent).toBe(rest);
+    const tabs = tablist();
+    expect(tabs.scrollWidth).toBe(tabs.clientWidth);
+    expect(tabs.children).toHaveLength(5);
+    expect(box(tabs.firstElementChild!).left).toBe(12);
+    expect(box(tabs).right - box(tabs.lastElementChild!).right).toBeCloseTo(12, 0);
+    for (const tab of tabs.children) {
+      expect(box(tab).width).toBeGreaterThanOrEqual(44);
+      expect(box(tab).height).toBeGreaterThanOrEqual(44);
+      expect(box(tab).right).toBeLessThanOrEqual(box(tabs).right);
+    }
+  });
+
+  test('the space between expanded tabs does not widen the collapsed rail', async () => {
+    await mount([780, 360]);
+    await rested();
+    const peek = span();
+    handle().click();
+    handle().click();
+    await rested();
+    expect(span()).toBe(fullSpan());
+    const tabs = tablist();
+    expect(box(tabs).right - box(tabs.lastElementChild!).right).toBeCloseTo(12, 0);
+    handle().click();
+    await rested();
+    expect(span()).toBe(peek);
+  });
+
   test('oversized landscape tabs scroll while the sheet keeps three distinct widths', async () => {
     document.documentElement.style.fontSize = '200%';
     await mount([690, 320]);

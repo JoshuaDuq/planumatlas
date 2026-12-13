@@ -163,9 +163,11 @@
     const { tabs, panel } = workspace();
     const box = root.getBoundingClientRect();
     if (!sideways) return Math.round(panel.getBoundingClientRect().top - box.top + safe.bottom);
-    const last = tabs.lastElementChild!.getBoundingClientRect();
-    const row =
-      last.right + tabs.scrollLeft + parseFloat(getComputedStyle(tabs).paddingRight) - box.left;
+    // The expanded rail distributes spare space between compact tabs. Only the buttons
+    // and the edge insets belong in the collapsed width, independent of the current scroll.
+    const style = getComputedStyle(tabs);
+    let row = safe.left + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+    for (const tab of tabs.children) row += tab.getBoundingClientRect().width;
     const natural = Math.ceil(
       Math.max(
         SIDEWAYS_DETENTS.peek + safe.left,
@@ -1084,8 +1086,6 @@
         grid-row: 3;
         min-width: 0;
         flex-wrap: nowrap;
-        justify-content: flex-start;
-        padding-inline: calc(var(--panel-inset) - var(--space-3));
         touch-action: pan-y pinch-zoom;
       }
       #sheet :global(.workspace-tabs[data-scrollable]) {
@@ -1093,13 +1093,28 @@
       }
       #sheet :global(.workspace-tab) {
         flex: 0 0 auto;
-        padding-inline: var(--space-3);
+        min-width: 44px;
         white-space: nowrap;
         overflow-wrap: normal;
       }
-      /* The underline overhangs its label by 4px, as upright. */
-      #sheet :global(.workspace-tab[aria-selected='true'])::before {
-        inset: auto calc(var(--space-3) - var(--space-1)) 0;
+      /* A narrow rail can hide two modes at rest. Share the small upright tab row there,
+       * and give each label more padding where the rail has room. */
+      @media (max-width: 800px) {
+        #sheet :global(.workspace-tab) {
+          font-size: var(--text-caption);
+        }
+      }
+      @media (min-width: 801px) {
+        #sheet :global(.workspace-tabs) {
+          justify-content: flex-start;
+          padding-inline: calc(var(--panel-inset) - var(--space-3));
+        }
+        #sheet :global(.workspace-tab) {
+          padding-inline: var(--space-3);
+        }
+        #sheet :global(.workspace-tab[aria-selected='true'])::before {
+          inset: auto calc(var(--space-3) - var(--space-1)) 0;
+        }
       }
       #sheet :global(.notice) {
         grid-column: 1 / -1;
