@@ -1,0 +1,24 @@
+import { render } from 'svelte/server';
+import { expect, test } from 'vitest';
+import { readRepoJson } from '../../../test/repo.ts';
+import type { StimulationFtract } from '../../lib/core/catalog/stimulation-ftract.ts';
+import type { Language, Region } from '../../lib/types/index.ts';
+import FtractSection from './FtractSection.svelte';
+
+const ftract = readRepoJson<StimulationFtract>('public/models/cdmd/stimulation-ftract.json');
+
+function section(id: string, lang: Language) {
+  return render(FtractSection, {
+    props: { region: { id } as Region, lang, ftract },
+  }).body.replace(/<[^>]*>/g, '');
+}
+
+test('a side with tested pairs but no reportable rate is distinguished from an untested side', () => {
+  // Same-side stimulation at left IFS4 reached 44 areas, each in at most two implantations.
+  const sparse = section('julich:left:78', 'en');
+  expect(sparse).toContain('Too few pairs or implantations for a rate: 44 areas.');
+  expect(sparse).not.toContain('No pairs tested on this side.');
+  expect(section('julich:left:78', 'fr')).not.toContain('Aucune paire testée de ce côté.');
+  // Left 7M has no same-side stimulation pairs.
+  expect(section('julich:left:59', 'en')).toContain('No pairs tested on this side.');
+});

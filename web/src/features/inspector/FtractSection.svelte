@@ -134,7 +134,7 @@
             </ul>
           </Disclosure>
         {/if}
-      {:else}
+      {:else if !rows.tooFew}
         <p class="detail-note">{copy.none}</p>
       {/if}
       <p class="detail-note">{copy.ftractRest(rows.tooFew, rows.untested)}</p>
