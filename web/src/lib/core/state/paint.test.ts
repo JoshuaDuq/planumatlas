@@ -218,14 +218,14 @@ test('FUNC-51 · against a drawn map, one function paints its areas in one colou
   );
   const legend = legendFor(
     { ...state, paint, lang: 'fr' },
-    { ...sources, map: { title: 'zstat1', threshold: 3.1 } },
+    { ...sources, map: { title: 'zstat1', threshold: 3.1001 } },
   )!;
   assert.equal(legend.title, 'Mémoire · zstat1');
   assert.deepEqual(
     legend.rows.map((row) => [row.id, row.label, row.color]),
     [
       ['function', 'Mémoire, z\u00a0≥\u00a03', COMPARE_COLORS[0]],
-      ['map', 'zstat1 au-dessus de 3,1', COMPARE_COLORS[1]],
+      ['map', 'zstat1 au-dessus de 3,1001', COMPARE_COLORS[1]],
       ['shared', 'Les deux', SHARED_COLOR],
     ],
   );

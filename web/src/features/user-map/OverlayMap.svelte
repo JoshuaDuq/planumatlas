@@ -15,6 +15,7 @@
     CORTEX_SURFACES,
     STATISTICS,
     mapNumber,
+    scaleNumber,
     validDisplay,
     volumeParts,
   } from '../../lib/core/user-map/display.ts';
@@ -93,7 +94,7 @@
 
   let thresholdField = $state<HTMLInputElement>();
   // A number as the field shows it: none yet is an empty field.
-  const shown = (value: number) => (Number.isFinite(value) ? mapNumber(value, lang) : '');
+  const shown = (value: number) => (Number.isFinite(value) ? scaleNumber(value, lang) : '');
   // What the reader typed, kept as typed until it reads as a number.
   let thresholdText = $state(untrack(() => shown(layer.settings.threshold)));
   let maxText = $state(untrack(() => shown(layer.settings.max)));

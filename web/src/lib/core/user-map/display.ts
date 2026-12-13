@@ -119,7 +119,14 @@ export function validDisplay({ threshold, max, opacity, colours }: MapDisplay): 
 /** Significant digits a map's numbers are shown and its default scale is rounded to. */
 const DIGITS = 3;
 
-/** A map value as the reader reads and types it: three significant digits, trailing zeros dropped. */
+/** A scale limit must round-trip through the editable field and match the cutoff in the key. */
+export function scaleNumber(value: number, lang: Language): string {
+  return String(value)
+    .replace(/^-/, '−')
+    .replace('.', lang === 'fr' ? ',' : '.');
+}
+
+/** A measured map value to three significant digits, trailing zeros dropped. */
 export function mapNumber(value: number, lang: Language): string {
   const digits =
     value === 0 ? 0 : Math.max(0, DIGITS - 1 - Math.floor(Math.log10(Math.abs(value))));

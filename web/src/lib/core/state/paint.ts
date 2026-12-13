@@ -35,7 +35,7 @@ import { layerPaint } from '../catalog/cortical-layers.ts';
 import type { CorticalLayers } from '../catalog/cortical-layers.ts';
 import { decimal, percent } from '../format.ts';
 import { t } from '../i18n/index.ts';
-import { mapNumber } from '../user-map/display.ts';
+import { scaleNumber } from '../user-map/display.ts';
 import type { MapOverlap } from '../user-map/display.ts';
 
 /** The state the paint and its key are derived from: the model's with the session's over it. */
@@ -420,7 +420,11 @@ export function legendFor(
             ...row('function', FUNCTION_OVERLAP_COLOR, copy.keyMapFunction(name, floor)),
             absent: state.paint!.colors.size === 0,
           },
-          row('map', MAP_OVERLAP.map, copy.keyMapAbove(map.title, mapNumber(map.threshold, lang))),
+          row(
+            'map',
+            MAP_OVERLAP.map,
+            copy.keyMapAbove(map.title, scaleNumber(map.threshold, lang)),
+          ),
           row('shared', MAP_OVERLAP.both, copy.keyShared),
         ],
       };

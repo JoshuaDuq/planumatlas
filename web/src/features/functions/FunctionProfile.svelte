@@ -12,7 +12,7 @@
   import { comparedIds } from '../../lib/core/catalog/neuropsych-domains.ts';
   import { networkCss } from '../../lib/core/catalog/networks.ts';
   import { decimal, percent } from '../../lib/core/format.ts';
-  import { mapNumber } from '../../lib/core/user-map/display.ts';
+  import { scaleNumber } from '../../lib/core/user-map/display.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import RangeField from '../../lib/ui/RangeField.svelte';
@@ -104,7 +104,7 @@
   {/if}
   {#if model.mapOverlap}
     {@const { title, areas } = model.mapOverlap}
-    {@const above = mapNumber(model.mapOverlap.threshold, lang)}
+    {@const above = scaleNumber(model.mapOverlap.threshold, lang)}
     <p class="note map-overlap" data-map-overlap>
       {#if !areas}
         {copy.mapMeasuring}
