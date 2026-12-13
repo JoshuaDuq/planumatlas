@@ -88,6 +88,12 @@
   const scope = $derived(inside ? 'system' : 'whole');
 
   let explorer: HTMLElement;
+  // In a short rail the tree reuses the results' scroller. When clearing the
+  // field unpins it, keep the focused input in view for the next query.
+  $effect(() => {
+    if (!searching && explorer.querySelector('.search-box:focus-within')) explorer.scrollTop = 0;
+  });
+
   // The pinned field and its ground cover the top of the scroller: what scrolls into view
   // (the armed result) must stop below them, at any text size.
   $effect(() => {

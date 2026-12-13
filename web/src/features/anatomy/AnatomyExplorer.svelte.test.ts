@@ -370,6 +370,33 @@ describe('the sentences after the list', () => {
       .toBe('Showing 50 of 61 matches. Refine the search to narrow it.');
   });
 
+  test('the French example fits a narrow landscape rail with a mouse or touch', async () => {
+    await page.viewport(568, 320);
+    mount({ lang: 'fr' });
+    // The collapsed rail, allowing 12 px for a classic scrollbar.
+    document.querySelector<HTMLElement>('.panel')!.style.width = '228px';
+    const sample = document.createElement('span');
+    const box = input();
+    sample.textContent = box.placeholder;
+    document.body.appendChild(sample);
+    const session = cdp();
+    try {
+      for (const touch of [false, true]) {
+        await session.send('Emulation.setTouchEmulationEnabled', { enabled: touch });
+        await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(touch);
+        const style = getComputedStyle(box);
+        sample.style.font = style.font;
+        await document.fonts.ready;
+        const width =
+          box.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        expect(sample.getBoundingClientRect().width).toBeLessThanOrEqual(width);
+      }
+    } finally {
+      sample.remove();
+      await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+    }
+  });
+
   test('the French result count fits beside the label on a narrow phone', async () => {
     await page.viewport(320, 568);
     mount({ lang: 'fr', crowd: 60 });

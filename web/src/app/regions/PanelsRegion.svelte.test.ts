@@ -1123,6 +1123,30 @@ describe('the phone sheet', () => {
     expect(box.bottom).toBeLessThanOrEqual(picker.getBoundingClientRect().bottom + 1);
   });
 
+  test('the narrow rail keeps Anatomy search in view after clearing scrolled results', async () => {
+    await page.viewport(568, 320);
+    await boot('#lang=fr');
+    app.ports.lowerSheet();
+    const field = page.getByRole('combobox', { name: 'Rechercher des régions' });
+    const input = field.element() as HTMLInputElement;
+    const explorer = detailOrList('.explorer');
+    for (const clear of ['escape', 'button', 'delete']) {
+      await field.fill('a');
+      await userEvent.keyboard('{ArrowDown>4/}');
+      await expect.poll(() => explorer.scrollTop).toBeGreaterThan(0);
+      if (clear === 'escape') await userEvent.keyboard('{Escape}');
+      else if (clear === 'button') {
+        await userEvent.click(page.getByRole('button', { name: 'Effacer la recherche' }));
+      } else await field.fill('');
+      await expect.element(field).toHaveFocus();
+      await expect.poll(() => explorer.scrollTop).toBe(0);
+      const box = input.getBoundingClientRect();
+      const panel = explorer.getBoundingClientRect();
+      expect(box.top).toBeGreaterThanOrEqual(panel.top);
+      expect(box.bottom).toBeLessThanOrEqual(panel.bottom);
+    }
+  });
+
   test('a regular landscape search keeps the model controls in reach', async () => {
     await page.viewport(568, 320);
     await boot();

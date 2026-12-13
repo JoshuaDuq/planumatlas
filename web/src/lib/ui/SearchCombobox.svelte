@@ -314,18 +314,9 @@
         background: var(--surface-hover);
       }
     }
-    /* The phone layout (PHONE_QUERY; phone.css:14, 26, 46). */
-    @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
-      .search-clear {
-        width: 36px;
-        height: 36px;
-      }
-      .search-shortcut {
-        display: none;
-      }
-    }
-    /* Touch (phone.css:319-320, 334): a 44px clear button, with room for it in the field. */
-    @media (pointer: coarse) {
+    /* On a phone or touch screen the clear button takes the full end of the field.
+     * The empty field has no key hint, so its example can use that space. */
+    @media (max-width: 800px), (max-height: 480px) and (orientation: landscape), (pointer: coarse) {
       .search-clear {
         width: 44px;
         height: 44px;
@@ -333,6 +324,9 @@
       }
       input[type='search'] {
         padding-right: 44px;
+      }
+      input[type='search']:placeholder-shown {
+        padding-right: var(--space-1);
       }
       .search-shortcut {
         display: none;
