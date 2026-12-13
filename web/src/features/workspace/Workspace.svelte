@@ -116,6 +116,10 @@
   const tabId = (m: Explorer) => `workspace-tab-${m}`;
 
   let tabs = $state<Partial<Record<Explorer, HTMLButtonElement>>>({});
+  // Arrowing through modes moves the one Tab stop without changing the scene.
+  // Outside the strip the selected mode is the point of entry again.
+  let focusedTab = $state<Explorer | null>(null);
+  const tabStop = $derived(focusedTab ?? mode);
   let listPanel = $state<HTMLElement>();
   let detailPanel = $state<HTMLElement>();
   let backButton = $state<HTMLButtonElement | null>(null);
@@ -125,15 +129,13 @@
   $effect(() => registerFocusTarget(FOCUS_TARGETS.activeTab, () => tabs[mode] ?? null));
 
   $effect(() => {
-    const selected = tabs[mode];
-    const bar = selected?.parentElement;
-    if (!selected || !bar) return;
+    const target = tabs[tabStop];
+    const bar = target?.parentElement;
+    if (!target || !bar) return;
     const observer = new ResizeObserver(() => {
       const overflowing = bar.scrollWidth > bar.clientWidth;
       bar.toggleAttribute('data-scrollable', overflowing);
       if (!overflowing) return;
-      const focused = document.activeElement;
-      const target = focused?.parentElement === bar ? focused : selected;
       const tabBox = target.getBoundingClientRect();
       const barBox = bar.getBoundingClientRect();
       const inset = parseFloat(getComputedStyle(bar).paddingInlineStart);
@@ -369,8 +371,10 @@
         id={tabId(m)}
         aria-selected={m === mode}
         aria-controls={m === mode ? panelId : undefined}
-        tabindex={m === mode ? 0 : -1}
+        tabindex={m === tabStop ? 0 : -1}
         bind:this={tabs[m]}
+        onfocus={() => (focusedTab = m)}
+        onblur={() => (focusedTab = null)}
         onclick={() => choose(m)}
         onkeydown={(event) => onTabKeydown(event, index)}
       >
