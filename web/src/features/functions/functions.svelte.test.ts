@@ -251,6 +251,34 @@ describe('the selected region’s functions (1.1)', () => {
 });
 
 describe('search', () => {
+  test('marks the matching spelling, showing the translation only when needed', async () => {
+    mount('fr');
+    await search('working');
+    const row = rowOf('working-memory');
+    const caption = row.querySelector('.match-caption')!;
+    expect(caption.getAttribute('lang')).toBe('en');
+    expect(caption.textContent).toBe('Working memory');
+    expect(caption.querySelector('mark')!.textContent).toBe('Working');
+    await expect.element(row).toHaveAccessibleName(/^Mémoire de travail Working memory/);
+    await userEvent.keyboard('{Escape}');
+    await search('memoire');
+    expect(rowOf('working-memory').querySelector('.match-caption')).toBeNull();
+    expect(rowOf('working-memory').querySelector('mark')!.textContent).toBe('Mémoire');
+  });
+
+  test('distinguishes a matched study term from a translated name and a direct term hit', async () => {
+    mount();
+    await search('olfactory');
+    const caption = rowOf('smell').querySelector('.match-caption')!;
+    expect(caption.textContent).toBe('Neurosynth · olfactory');
+    expect(caption.querySelector('mark')!.textContent).toBe('olfactory');
+    await userEvent.keyboard('{Escape}');
+    await search('memory');
+    const term = document.querySelector('[data-function^="term:"] .row-name')!;
+    expect(term.querySelector('.match-caption')).toBeNull();
+    expect(term.querySelector('mark')!.textContent).toBe('memory');
+  });
+
   test('filters curated functions and lists Neurosynth terms, 20 of them and a note for the rest', async () => {
     mount();
     await search('a');

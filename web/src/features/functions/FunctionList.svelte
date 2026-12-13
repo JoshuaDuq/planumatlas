@@ -23,6 +23,7 @@
   import { iconGraphic } from '../../lib/ui/IconButton.svelte';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
   import { listNav } from '../../lib/ui/list-nav.ts';
+  import QueryMatch from '../../lib/ui/QueryMatch.svelte';
   import { maintainSearchScroll } from '../../lib/ui/search-scroll.svelte.ts';
   import SearchBridge from '../../lib/ui/SearchBridge.svelte';
   import AboutData from '../info/AboutData.svelte';
@@ -392,7 +393,18 @@
     {#if model.comparing}
       <span class="pick" aria-hidden="true"></span>
     {/if}
-    <span class="row-name" lang={item.lang ?? undefined}>{item.name}</span>
+    <span class="row-name" lang={item.lang ?? undefined}>
+      {#if item.match}
+        {item.name}
+        <span class="match-caption" lang={item.match.lang}>
+          {item.match.term ? 'Neurosynth · ' : ''}<QueryMatch text={item.match.text} {query} />
+        </span>
+      {:else if query}
+        <QueryMatch text={item.name} {query} />
+      {:else}
+        {item.name}
+      {/if}
+    </span>
     {#if item.figure !== undefined}
       <span class="group-count" aria-hidden="true">{item.figure}</span>
     {:else if item.studies !== null}
@@ -568,6 +580,13 @@
       min-width: 0;
       overflow-wrap: anywhere;
       text-wrap: pretty;
+    }
+    .match-caption {
+      display: block;
+      color: var(--text-secondary);
+      font-size: var(--text-caption);
+      font-weight: 400;
+      line-height: var(--lh-caption);
     }
     /* A compare pick: a checkbox in a 12px slot, centred on the first line. */
     .pick {

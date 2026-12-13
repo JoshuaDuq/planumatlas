@@ -29,6 +29,7 @@ import {
 } from '../../lib/core/catalog/neuropsych-domains.ts';
 import { count, decimal, functionScore, percent } from '../../lib/core/format.ts';
 import { t } from '../../lib/core/i18n/index.ts';
+import { matchedAlias } from '../../lib/core/panels/navigator.ts';
 import { checkedParcels } from '../../lib/core/panels/provenance.ts';
 import type { Region, Language, Rgb } from '../../lib/types/index.ts';
 
@@ -110,6 +111,8 @@ export interface FunctionRow {
   detail: string;
   /** A searched term is English whatever the reader's language. */
   lang: Language | null;
+  /** The translated name or study term when the displayed name does not explain a hit. */
+  match?: { text: string; lang: Language; term: boolean };
 }
 
 function mapCaveat(lang: Language, id: string, population: boolean): string {
@@ -149,6 +152,19 @@ export interface FunctionList {
   suggestion: string | null;
 }
 
+function alternateMatch(
+  record: Domain | TermRecord,
+  name: string,
+  query: string,
+  lang: Language,
+): FunctionRow['match'] {
+  const other = lang === 'en' ? 'fr' : 'en';
+  const translation = domainName(record, other);
+  const text = matchedAlias({ name, code: null, aliases: [translation, record.term] }, query);
+  if (!text) return undefined;
+  return { text, lang: text === translation ? other : 'en', term: text !== translation };
+}
+
 /** The list for `query`: curated functions under their groups, then the Neurosynth terms that match. */
 export function functionList(
   domains: NeuropsychDomains,
@@ -163,9 +179,11 @@ export function functionList(
   const terms = matchingTerms(domains, query);
   const row = (record: Domain | TermRecord, searched: boolean): FunctionRow => {
     const studies = domainStudies(domains, record.id);
+    const name = searched ? record.term : domainName(record, lang);
     return {
       id: record.id,
-      name: searched ? record.term : domainName(record, lang),
+      name,
+      match: !searched && query ? alternateMatch(record, name, query, lang) : undefined,
       studies,
       detail: copy.termDetail(
         count(studies, 'study', lang),
