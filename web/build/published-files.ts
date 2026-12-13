@@ -8,7 +8,7 @@ import {
   publishedRecord,
   recordOf,
 } from '../../scripts/published-version.mjs';
-import type { PublishedRecord, WorkerVersions } from '../src/lib/core/assets/published-files.ts';
+import type { WorkerVersions } from '../src/lib/core/assets/published-files.ts';
 import { compressGlb, modelLayers } from './meshopt-glb.ts';
 import { ASSET_BASE } from './site.ts';
 
@@ -20,7 +20,7 @@ const serviceWorkerSource = resolve(webRoot, 'src/service-worker.ts');
 const prefetchSource = resolve(webRoot, 'src/boot/prefetch.js');
 
 /** The build's record: the app's, with the version the head script and the service worker are given. */
-type Published = Record<string, PublishedRecord & { version: string }>;
+type Published = ReturnType<typeof publishedFiles>;
 
 export type { WorkerVersions };
 
@@ -75,7 +75,7 @@ export async function serviceWorkerCode(versions: WorkerVersions): Promise<strin
  * worker get the versions alone.
  */
 export function publishedAssets(): Plugin {
-  const published = publishedFiles(publicDirectory) as Published;
+  const published = publishedFiles(publicDirectory);
   /** What the site serves in place of each model layer `public/` holds (meshopt-glb.ts). */
   const compressed = new Map<string, Uint8Array>();
   let outDir: string;
