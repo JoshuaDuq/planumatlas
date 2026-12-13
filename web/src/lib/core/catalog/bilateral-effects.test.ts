@@ -26,6 +26,19 @@ test('both anatomies agree on the identity, coverage and threshold decisions for
     assert.equal(estimates.length, 922);
     assert.equal(estimates.filter((v) => v.significant).length, 431);
     assert.equal(all.filter((s) => s.bh).length, 7);
+    // One value on both sides throughout: these studies pooled the hemispheres.
+    assert.deepEqual(
+      all.filter((s) => s.pooled).map((s) => s.disorder.id + ' ' + s.measure),
+      [
+        'bipolar volume',
+        'depression volume',
+        'ocd volume',
+        'adhd volume',
+        'autism volume',
+        'adhd thickness',
+        'autism thickness',
+      ],
+    );
     assert.ok(all.every((s) => s.sha256.length === 64));
   }
 });

@@ -40,6 +40,8 @@ export interface Study {
   bh: boolean;
   corrections: string[];
   values: Map<string, Estimate>;
+  /** Every reported pair carries one value on both sides: the study pooled the hemispheres. */
+  pooled: boolean;
 }
 
 export interface BilateralRow {
@@ -136,6 +138,7 @@ function verifyStudy(
     bh: raw.route === BH_ROUTE,
     corrections: corrections[meta.pmid] ?? [],
     values,
+    pooled: pairs.every((pair) => values.get(pair.left.id)?.d === values.get(pair.right.id)?.d),
   };
 }
 

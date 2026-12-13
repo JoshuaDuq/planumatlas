@@ -264,10 +264,10 @@
                 {/if}
               </div>
               <div class="chart">
-                {#each SIDES as side (side)}
+                {#each row.study.pooled ? SIDES.slice(0, 1) : SIDES as side (side)}
                   {@const value = row.study.values.get(row.pair[side].id)}
                   <div class="track">
-                    <span>{sides[side]}</span>
+                    <span>{row.study.pooled ? copy.pooled : sides[side]}</span>
                     {#if value}
                       <div class="scale" aria-hidden="true">
                         <i
@@ -286,6 +286,7 @@
                     {/if}
                   </div>
                 {/each}
+                {#if row.study.pooled}<p class="pooled">{copy.pooledNote}</p>{/if}
                 {#if row.study.values.has(row.pair.left.id)}
                   <div class="track axis" aria-hidden="true">
                     <span></span>
@@ -460,6 +461,11 @@
     .reading {
       text-align: right;
     }
+    .pooled {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: var(--text-caption);
+    }
     .missing {
       grid-column: span 2;
       text-align: right;
@@ -502,7 +508,7 @@
     .axis > div span:last-child {
       text-align: right;
     }
-    @media (max-width: 800px) {
+    @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       .bilateral :global(.dialog) {
         width: 100vw;
       }
