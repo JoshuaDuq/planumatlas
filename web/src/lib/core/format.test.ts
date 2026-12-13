@@ -112,6 +112,14 @@ test('a trimmed number drops the zeros a step size does not have', () => {
   assert.equal(decimal(Number.NaN), '—');
 });
 
+test('a positive share that rounds to zero remains distinct from no coverage', () => {
+  // Four of MNI152's 254,344 vertices sample a 2 × 2 × 3 mm voxel at (−42, 22, 6).
+  assert.equal(percent(4 / 254344, 'en'), '<1%');
+  assert.equal(percent(4 / 254344, 'fr'), `<1${NNBSP}%`);
+  assert.equal(percent(0, 'en'), '0%');
+  assert.equal(percent(0.005, 'en'), '1%');
+});
+
 test('slider readouts and their spoken values give signed millimetres and percentages in the reader’s notation', () => {
   assert.equal(millimetres(12.5, 'en'), '+12.5 mm');
   assert.equal(millimetres(-3, 'fr'), '−3,0 mm');
