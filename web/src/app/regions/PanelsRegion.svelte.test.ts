@@ -913,11 +913,8 @@ describe('the keymap’s tree walk', () => {
 describe('the phone sheet', () => {
   beforeEach(() => page.viewport(390, 844));
   const grip = () => page.getByRole('button', { name: `${nameOf(REGION)} L, left`, exact: true });
-  /** The handle's own top line: the search at rest covers the middle of the grip below it. */
   const pressHandle = () =>
-    userEvent.click(page.getByRole('button', { name: t('en', 'sheet').expand }), {
-      position: { x: 195, y: 12 },
-    });
+    userEvent.click(page.getByRole('button', { name: t('en', 'sheet').expand }));
 
   test('showing the list or the detail raises the sheet from peek, and the stage is told the room it has', async () => {
     const world = await boot();
@@ -952,6 +949,29 @@ describe('the phone sheet', () => {
     expect(document.activeElement).toBe(
       page.getByRole('searchbox', { name: 'Search circuits' }).element(),
     );
+  });
+
+  test('tapping the search field at half gives results the full sheet', async () => {
+    await page.viewport(320, 568);
+    await boot();
+    await pressHandle();
+    const field = page.getByRole('combobox', { name: 'Search regions' });
+    expect(sheet().dataset.detent).toBe('half');
+    await userEvent.click(field);
+    expect(sheet().dataset.detent).toBe('full');
+    expect(document.activeElement).toBe(field.element());
+  });
+
+  test('keyboard search expands on input, not while passing through the field', async () => {
+    await boot();
+    await userEvent.click(page.getByRole('tab', { name: 'Circuits' }));
+    const field = page.getByRole('searchbox', { name: 'Search circuits' });
+    field.element().focus();
+    expect(sheet().dataset.detent).toBe('half');
+    await userEvent.keyboard('motor');
+    expect(sheet().dataset.detent).toBe('full');
+    await expect.element(field).toHaveValue('motor');
+    expect(document.activeElement).toBe(field.element());
   });
 
   test('the search shortcut opens the full portrait sheet and focuses the field', async () => {

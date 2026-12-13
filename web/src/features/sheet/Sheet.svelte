@@ -403,7 +403,7 @@
     });
   }
 
-  /** The search at rest: the sheet rises full, clear of the keyboard, and the list's field takes focus. */
+  /** Leave room for the results and the keyboard, whether starting at peek or half. */
   export function expandForSearch({ instant = true, say = false } = {}) {
     if (media.phone && !media.sideways && detent !== 'full')
       setDetent('full', { quick: instant, say });
@@ -431,10 +431,17 @@
     requestFocus(FOCUS_TARGETS.activeTab);
   }
 
-  function onTabClick(event: MouseEvent) {
+  // Tabbing past a field or restoring focus after Back should not move the sheet.
+  function onSearch(event: Event) {
+    if (event.target instanceof HTMLInputElement && event.target.type === 'search') {
+      expandForSearch({ instant: !(event instanceof MouseEvent) || isKeyboardActivation(event) });
+    }
+  }
+
+  function onSheetClick(event: MouseEvent) {
     if ((event.target as Element).closest('[role="tab"]')) {
       raise({ instant: isKeyboardActivation(event) });
-    }
+    } else onSearch(event);
   }
 
   // ---- shell ------------------------------------------------------------------------------
@@ -561,7 +568,8 @@
   bind:this={root}
   data-view={view}
   onpointerdown={onPointerDown}
-  onclick={onTabClick}
+  onclick={onSheetClick}
+  oninput={onSearch}
 >
   <div class="sheet-grip-row" bind:this={gripRow} data-selection={Boolean(selection.label)}>
     <button
