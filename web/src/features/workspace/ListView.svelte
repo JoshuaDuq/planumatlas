@@ -16,6 +16,7 @@
   import { sharedGroupNames } from '../../lib/core/panels/navigator.ts';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
   import { focusHeading } from '../../lib/ui/focus.ts';
+  import { scrollToTop } from '../../lib/ui/scroll.ts';
   import { insideInternal } from '../../lib/core/state/internal-mode.ts';
   import type { Explorer } from '../../lib/types/index.ts';
   import AnatomyExplorer from '../anatomy/AnatomyExplorer.svelte';
@@ -63,7 +64,10 @@
     app.ports.showDetail();
     flushSync();
     const heading = document.querySelector<HTMLElement>('.tract-profile .tract-name');
-    if (heading) focusHeading(heading);
+    if (heading) {
+      scrollToTop(heading);
+      focusHeading(heading);
+    }
   }
   // The tree takes a set of its own: the session's is read-only.
   const expanded = $derived(new Set(session.state.expanded));

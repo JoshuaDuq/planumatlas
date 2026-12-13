@@ -477,6 +477,48 @@ test('TRACT-50 · a profile whose minimum length excludes every streamline says 
   expect(runs[1]).not.toContain(' · ');
 });
 
+test('unequal segment counts stay with their segments even without loaded lengths', async () => {
+  const row = tractRows(catalog.bundles).find((candidate) => candidate.key === 'callosum')!;
+  const ends = structuredClone(tractEnds(catalog)!);
+  ends.bundles['callosum-7']!.ends = 300;
+  await render(TractProfile, {
+    row,
+    ends,
+    lang: 'fr',
+    tracts: createEngine().tracts,
+    label: (id: string) => ({ name: id }),
+  });
+  expect(document.querySelector('.runs')).toBeNull();
+  const segments = [...document.querySelectorAll('.segments summary')];
+  expect(segments[0]!.textContent).toMatch(/1 · rostre\s*: 2\s000 trajectoires dans ce suivi/);
+  expect(segments[6]!.textContent).toMatch(/7 · splénium\s*: 150 trajectoires dans ce suivi/);
+});
+
+test('a filtered segment keeps the number contributing to its mean beside its own name', async () => {
+  const engine = createEngine();
+  await engine.tracts.setActive(true);
+  await engine.tracts.loadBundle('callosum-7');
+  const row = tractRows(catalog.bundles).find((candidate) => candidate.key === 'callosum')!;
+  const ends = structuredClone(tractEnds(catalog)!);
+  // The fake tracks four streamlines per bundle.
+  for (const { bundle } of row.members) ends.bundles[bundle.id]!.ends = 8;
+  const view = await render(TractProfile, {
+    row,
+    ends,
+    lang: 'en',
+    tracts: engine.tracts,
+    label: (id: string) => ({ name: id }),
+  });
+  expect(document.querySelector('.runs')!.textContent).toContain('Per segment: 4 streamlines');
+  engine.tracts.setMinimum(50);
+  view.component.refresh();
+  await tick();
+  expect(document.querySelector('.runs')).toBeNull();
+  const segments = [...document.querySelectorAll('.segments summary')];
+  expect(segments[0]!.textContent).toContain('1 · rostrum: 4 streamlines');
+  expect(segments[6]!.textContent).toMatch(/7 · splenium: 2 of 4 streamlines.*mean 70\.0/);
+});
+
 describe('a link’s bundles', () => {
   test('showTracts draws exactly the linked bundles, after the first load in flight', async () => {
     const engine = createEngine();

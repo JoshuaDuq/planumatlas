@@ -570,6 +570,8 @@
   "range": "étendue",
   "noShown": "Aucune trajectoire ne satisfait ce filtre de longueur.",
   "about": "À propos de ces données",
+  "perSegment": "Par segment",
+  "endsUnfiltered": "Les pourcentages par région incluent toutes les trajectoires de ce suivi, même celles masquées par le filtre de longueur.",
   "profileRun": [
    "[\"Alpha\",\"\"] → \"Alpha<NNBSP>:  dans ce suivi\"",
    "[\"\",\"Alpha\"] → \"<NNBSP>: Alpha dans ce suivi\""

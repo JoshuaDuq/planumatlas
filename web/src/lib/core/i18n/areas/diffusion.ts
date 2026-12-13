@@ -52,6 +52,9 @@ export const en = {
   noShown: 'No streamlines meet this length filter.',
   about: 'About this data',
   // A tract's profile. The count is this tracking run's, not a connection strength.
+  perSegment: 'Per segment',
+  endsUnfiltered:
+    'Region percentages include all streamlines in this run, even those hidden by the length filter.',
   profileRun: (part: string, count: string) => `${part}: ${count} in this tracking run`,
   endsHeading: 'Where its streamlines end',
   endsNone: (share: string) => `No cortical region holds ${share} of its ends.`,
@@ -117,6 +120,9 @@ export const fr: typeof en = {
   range: 'étendue',
   noShown: 'Aucune trajectoire ne satisfait ce filtre de longueur.',
   about: 'À propos de ces données',
+  perSegment: 'Par segment',
+  endsUnfiltered:
+    'Les pourcentages par région incluent toutes les trajectoires de ce suivi, même celles masquées par le filtre de longueur.',
   profileRun: (part: string, count: string) => `${part}\u202f: ${count} dans ce suivi`,
   endsHeading: 'Où se terminent ses trajectoires',
   endsNone: (share: string) => `Aucune région corticale ne reçoit ${share} de ses extrémités.`,

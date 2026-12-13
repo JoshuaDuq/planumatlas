@@ -536,6 +536,69 @@ describe('a tract’s profile (4.3)', () => {
     expect(name.getAttribute('aria-current')).toBe('true');
   });
 
+  test('a segment opens in place from the keyboard with its lengths and first region in view', async () => {
+    await boot('#tab=diffusion');
+    const field = page.getByRole('searchbox', { name: 'Search tracts' });
+    await field.fill('splenium');
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    await expect.poll(profile).not.toBeNull();
+    const panel = profile()!;
+    expect(panel.querySelector('.runs')!.textContent).toContain(
+      'Per segment: 2\u202f000 streamlines in this tracking run',
+    );
+    const sections = [...panel.querySelectorAll('details')];
+    expect(sections).toHaveLength(7);
+    const last = sections[6]!;
+    const summary = last.querySelector('summary')!;
+    expect(summary.textContent).toMatch(/7 · splenium.*mean .*mm.*range/);
+    expect(summary.textContent).not.toContain('Corpus callosum');
+    for (const section of sections) {
+      await userEvent.tab();
+      expect(document.activeElement).toBe(section.querySelector('summary'));
+    }
+    await userEvent.keyboard('{Enter}');
+    expect(sections.filter((section) => section.open)).toEqual([last]);
+    const first = last.querySelector('li')!;
+    expect(first.textContent).toContain(nameOf('destrieux:left:45'));
+    expect(first.querySelector('.end-share')!.textContent).toBe('18%');
+    const frame = detail().querySelector('.detail-body')!.getBoundingClientRect();
+    await expect.poll(() => first.getBoundingClientRect().bottom).toBeLessThanOrEqual(frame.bottom);
+    expect(summary.getBoundingClientRect().top).toBeGreaterThanOrEqual(frame.top);
+    await userEvent.keyboard(' ');
+    expect(last.open).toBe(false);
+    expect(document.activeElement).toBe(summary);
+    await userEvent.keyboard('{Enter}');
+    await userEvent.click(page.getByRole('button', { name: 'Back to Tracts', exact: true }));
+    await expect.poll(() => list().hidden).toBe(false);
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(() => document.activeElement).toBe(panel.querySelector('h2'));
+    expect(detail().querySelector('.detail-body')!.scrollTop).toBe(0);
+    expect(last.open).toBe(true);
+  });
+
+  test('reopening a tract after a length change refreshes measurements and keeps the region shares', async () => {
+    await boot('#tab=diffusion');
+    const name = page.getByRole('button', {
+      name: 'Corpus callosum · TractSeg segment',
+      exact: true,
+    });
+    await userEvent.click(name);
+    await expect.poll(profile).not.toBeNull();
+    const segment = profile()!.querySelector('summary')!;
+    await userEvent.click(segment);
+    expect(segment.textContent).toContain('mean 50.0');
+    const share = profile()!.querySelector('.end-share')!.textContent;
+    expect(profile()!.querySelector('.scope')).toBeNull();
+    await userEvent.click(page.getByRole('button', { name: 'Back to Tracts', exact: true }));
+    await userEvent.click(page.getByText('Tract display'));
+    page.getByRole('slider', { name: 'Minimum length (mm)' }).element().focus();
+    await userEvent.keyboard('{PageUp}{PageUp}');
+    await userEvent.click(name);
+    await expect.poll(() => segment.textContent).toContain('mean 70.0');
+    expect(profile()!.querySelector('.end-share')!.textContent).toBe(share);
+    expect(profile()!.querySelector('.scope')!.textContent).toContain('include all streamlines');
+  });
+
   test('TRACT-51 · a region picked on the stage takes the detail from the profile', async () => {
     await boot();
     await userEvent.click(page.getByRole('tab', { name: 'Tracts' }));

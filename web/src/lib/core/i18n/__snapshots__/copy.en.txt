@@ -570,6 +570,8 @@
   "range": "range",
   "noShown": "No streamlines meet this length filter.",
   "about": "About this data",
+  "perSegment": "Per segment",
+  "endsUnfiltered": "Region percentages include all streamlines in this run, even those hidden by the length filter.",
   "profileRun": [
    "[\"Alpha\",\"\"] → \"Alpha:  in this tracking run\"",
    "[\"\",\"Alpha\"] → \": Alpha in this tracking run\""
