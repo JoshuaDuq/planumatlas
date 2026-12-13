@@ -142,6 +142,30 @@ def test_compact_json_preserves_unicode_and_refuses_nonfinite_values(tmp_path):
     assert path.read_text() == expected
 
 
+def test_registered_atlas_outputs_replace_old_records_in_order(tmp_path, monkeypatch):
+    from brain_model import sources
+
+    monkeypatch.setattr(sources, "ROOT", tmp_path)
+    manifest = tmp_path / "data/sources.json"
+    manifest.parent.mkdir()
+    manifest.write_text(json.dumps({"sources": [{"path": "report"}, {"path": "other"}]}))
+    volume, report = tmp_path / "volume", tmp_path / "report"
+    volume.write_bytes(b"labels")
+    report.write_bytes(b"checks")
+    origins = [{"url": "atlas"}]
+    sources.record_atlas_registration(
+        {"anatomy": {"id": "subject"}}, {"doi": "paper", "license": "terms"},
+        [volume, report], origins, "registration",
+    )
+    other, first, second = json.loads(manifest.read_text())["sources"]
+    assert other == {"path": "other"}
+    for record, path in ((first, volume), (second, report)):
+        assert record == {
+            "path": path.name, "sha256": sources.sha256(path), "anatomy": "subject",
+            "derived_from": origins, "procedure": "registration", "citation": "paper", "license": "terms",
+        }
+
+
 def test_sources_are_scoped_to_the_anatomy_whose_build_reads_them():
     sources = [
         {"path": "data/FreeSurferColorLUT.txt"},

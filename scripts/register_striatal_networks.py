@@ -28,7 +28,7 @@ from nibabel.processing import resample_from_to
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.layers import networks, striatal_networks
-from brain_model.sources import ROOT, read_config, sha256
+from brain_model.sources import ROOT, read_config, record_atlas_registration, sha256
 
 CACHE = ROOT / "data/cache/striatal-networks"
 
@@ -195,21 +195,11 @@ def main():
 
 
 def record(config, definition, paths, origins):
-    manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text())
-    for path in paths:
-        relative = str(path.relative_to(ROOT))
-        provenance["sources"] = [s for s in provenance["sources"] if s["path"] != relative] + [{
-            "path": relative,
-            "sha256": sha256(path),
-            "anatomy": config["anatomy"]["id"],
-            "derived_from": origins,
-            "procedure": "scripts/register_striatal_networks.py: SynthMorph registration of MNI152NLin6Asym to brain.mgz, nearest-neighbour transfer kept to aseg's striatum",
-            "citation": definition["doi"],
-            "license": definition["license"],
-        }]
-        print(f"recorded {relative}")
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n")
+    procedure = (
+        "scripts/register_striatal_networks.py: SynthMorph registration of "
+        "MNI152NLin6Asym to brain.mgz, nearest-neighbour transfer kept to aseg's striatum"
+    )
+    record_atlas_registration(config, definition, paths, origins, procedure)
 
 
 if __name__ == "__main__":

@@ -28,7 +28,7 @@ from scipy import ndimage
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.layers import cerebellar_functions
-from brain_model.sources import ROOT, read_config, sha256
+from brain_model.sources import ROOT, read_config, record_atlas_registration, sha256
 
 CACHE = ROOT / "data/cache/cerebellar-atlases"
 # aseg's infratentorial compartment: cerebellar white matter and cortex, fourth ventricle, brainstem.
@@ -178,21 +178,11 @@ def main():
 
 
 def record(config, definition, paths, origins):
-    manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text())
-    for path in paths:
-        relative = str(path.relative_to(ROOT))
-        provenance["sources"] = [s for s in provenance["sources"] if s["path"] != relative] + [{
-            "path": relative,
-            "sha256": sha256(path),
-            "anatomy": config["anatomy"]["id"],
-            "derived_from": origins,
-            "procedure": "scripts/register_cerebellar_functions.py: SynthMorph registration of the SUIT template to brain.mgz's infratentorial compartment, nearest-neighbour transfer",
-            "citation": definition["doi"],
-            "license": definition["license"],
-        }]
-        print(f"recorded {relative}")
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n")
+    procedure = (
+        "scripts/register_cerebellar_functions.py: SynthMorph registration of the SUIT "
+        "template to brain.mgz's infratentorial compartment, nearest-neighbour transfer"
+    )
+    record_atlas_registration(config, definition, paths, origins, procedure)
 
 
 if __name__ == "__main__":

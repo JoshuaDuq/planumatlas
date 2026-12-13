@@ -107,6 +107,25 @@ def tree_sha256(directory):
     return digest.hexdigest()
 
 
+def record_atlas_registration(config, definition, paths, origins, procedure):
+    """Replace the registered atlas files in the sources manifest, in the order given."""
+    manifest = ROOT / "data/sources.json"
+    provenance = json.loads(manifest.read_text())
+    for path in paths:
+        relative = str(path.relative_to(ROOT))
+        provenance["sources"] = [s for s in provenance["sources"] if s["path"] != relative] + [{
+            "path": relative,
+            "sha256": sha256(path),
+            "anatomy": config["anatomy"]["id"],
+            "derived_from": origins,
+            "procedure": procedure,
+            "citation": definition["doi"],
+            "license": definition["license"],
+        }]
+        print(f"recorded {relative}")
+    manifest.write_text(json.dumps(provenance, indent=2) + "\n")
+
+
 def scoped_sources(document, anatomy):
     return {
         **document,
