@@ -83,7 +83,7 @@ export const en = {
   slightFindings: (count: string) =>
     `${count} ${count === '1' ? 'finding' : 'findings'} with overlaps under 1%`,
   unmeasured:
-    'Structures drawn only as meshes, such as the fornix or the mammillary nuclei, are not measured.',
+    'Only findings linked to regions on a label grid can appear here. The findings on fornix injury and mammillary body atrophy have no mapped regions.',
   keyFunctionsTitle: 'Functions the lesion reaches',
   keyFunctionsNote:
     'Each function’s whole territory, one colour per function in rank order; an area several functions share takes the first one’s colour.',
@@ -182,7 +182,7 @@ export const fr: typeof en = {
   slightFindings: (count: string) =>
     `${count} ${count === '1' ? 'constat' : 'constats'} avec un chevauchement inférieur à 1 %`,
   unmeasured:
-    'Les structures tracées seulement en maillage, comme le fornix ou les noyaux mamillaires, ne sont pas mesurées.',
+    'Seuls les constats associés à des régions sur une grille d’étiquettes peuvent apparaître ici. Aucune région n’est associée aux constats sur les lésions du fornix et l’atrophie des corps mamillaires.',
   keyFunctionsTitle: 'Fonctions atteintes par la lésion',
   keyFunctionsNote:
     'Le territoire entier de chaque fonction, une couleur par fonction dans l’ordre du classement\u202f; une aire partagée par plusieurs fonctions prend la couleur de la première.',

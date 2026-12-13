@@ -1611,7 +1611,7 @@
    "[\"Alpha\"] → \"Alpha findings with overlaps under 1%\"",
    "[\"\"] → \" findings with overlaps under 1%\""
   ],
-  "unmeasured": "Structures drawn only as meshes, such as the fornix or the mammillary nuclei, are not measured.",
+  "unmeasured": "Only findings linked to regions on a label grid can appear here. The findings on fornix injury and mammillary body atrophy have no mapped regions.",
   "keyFunctionsTitle": "Functions the lesion reaches",
   "keyFunctionsNote": "Each function’s whole territory, one colour per function in rank order; an area several functions share takes the first one’s colour.",
   "keyTitle": "Findings near the lesion",

@@ -1611,7 +1611,7 @@
    "[\"Alpha\"] → \"Alpha constats avec un chevauchement inférieur à 1<NNBSP>%\"",
    "[\"\"] → \" constats avec un chevauchement inférieur à 1<NNBSP>%\""
   ],
-  "unmeasured": "Les structures tracées seulement en maillage, comme le fornix ou les noyaux mamillaires, ne sont pas mesurées.",
+  "unmeasured": "Seuls les constats associés à des régions sur une grille d’étiquettes peuvent apparaître ici. Aucune région n’est associée aux constats sur les lésions du fornix et l’atrophie des corps mamillaires.",
   "keyFunctionsTitle": "Fonctions atteintes par la lésion",
   "keyFunctionsNote": "Le territoire entier de chaque fonction, une couleur par fonction dans l’ordre du classement<NNBSP>; une aire partagée par plusieurs fonctions prend la couleur de la première.",
   "keyTitle": "Constats près de la lésion",
