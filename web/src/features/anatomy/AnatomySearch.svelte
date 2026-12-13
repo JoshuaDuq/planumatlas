@@ -76,7 +76,7 @@
     /** What found nothing: the heading of the first sentence, when nothing is listed. */
     title?: string;
     text: string;
-    action?: { label: string; run: () => void | Promise<void> };
+    action?: { label: string; summary?: string; run: () => void | Promise<void> };
   }
 
   /** How many results the list shows: past it, a sentence says how many there are. */
@@ -157,9 +157,11 @@
     }
     const tabs = t(lang, 'workspace').modes;
     for (const { mode, count: matches } of others) {
+      // The button already names the tab. Keep the full sentence for the live announcement.
+      const summary = count(matches, 'match', lang);
       result.push({
-        text: copy.matchesInTab(count(matches, 'match', lang), tabs[mode]),
-        action: { label: copy.showInTab(tabs[mode]), run: () => onElsewhere(mode) },
+        text: copy.matchesInTab(summary, tabs[mode]),
+        action: { label: copy.showInTab(tabs[mode]), summary, run: () => onElsewhere(mode) },
       });
     }
     if (here.size === 0) {
@@ -260,7 +262,7 @@
       {#each sentences as note (note.text)}
         <EmptyState
           title={note.title}
-          message={note.text.trim()}
+          message={note.action?.summary ?? note.text.trim()}
           actionLabel={note.action?.label}
           onaction={note.action && (() => run(note.action!.run))}
         />
@@ -275,12 +277,6 @@
     .anatomy-search,
     .anatomy-search > :global(.search) {
       display: contents;
-    }
-    .anatomy-search :global(.empty:has(+ .empty)) {
-      padding-bottom: 0;
-    }
-    .anatomy-search :global(.empty + .empty) {
-      padding-top: var(--space-4);
     }
   }
 </style>

@@ -260,7 +260,7 @@ describe('content primitives', () => {
       actionLabel: 'Search Functions',
       onaction,
     });
-    await page.getByRole('button', { name: 'Search Functions' }).click();
+    await page.getByRole('button', { name: 'Search Functions See the other tab.' }).click();
     expect(onaction).toHaveBeenCalledOnce();
     await expectAxeClean();
   });

@@ -295,7 +295,11 @@ describe('the sentences after the list', () => {
     await expect
       .poll(() => announced())
       .toBe('No region matches “v1” in Destrieux. 1 match in HCP-MMP1.0 multimodal atlas.');
-    await page.getByRole('button', { name: 'Switch to HCP-MMP' }).click();
+    const destination = page.getByRole('button', {
+      name: 'Switch to HCP-MMP 1 match in HCP-MMP1.0 multimodal atlas.',
+    });
+    // The whole row, including the match information, switches atlas.
+    await destination.getByText(/^1 match in HCP-MMP1/).click();
     expect(calls).toEqual(['atlas hcp-mmp']);
     expect(document.activeElement).toBe(input());
     expect(input().value).toBe('v1');
@@ -315,26 +319,31 @@ describe('the sentences after the list', () => {
       .toBeInTheDocument();
     // The hint points at Deficits in words; a match there replaces it with the way there.
     expect(page.getByText(/^Try another spelling/).elements()).toEqual([]);
-    await expect.element(page.getByText('2 matches in Deficits.')).toBeInTheDocument();
-    await expect.element(page.getByText('1 match in Tracts.')).toBeInTheDocument();
+    await expect
+      .element(page.getByRole('button', { name: 'Show in Deficits 2 matches' }))
+      .toBeVisible();
+    const tracts = page.getByRole('button', { name: 'Show in Tracts 1 match' });
+    await expect.element(tracts).toBeVisible();
     await expect
       .poll(() => announced())
       .toBe('No region matches “zzzz” in Destrieux. 2 matches in Deficits. 1 match in Tracts.');
-    await page.getByRole('button', { name: 'Show in Tracts' }).click();
+    await tracts.click();
     expect(calls).toEqual(['tab diffusion']);
     expect(document.activeElement).toBe(input());
     cleanup();
 
     // Beside matches of its own, in French.
+    await page.viewport(320, 568);
     mount({ lang: 'fr', elsewhere });
     await search('cuneus');
     await expect.element(optionNamed(/^Cunéus, gauche/)).toBeInTheDocument();
-    await expect
-      .element(page.getByText('2 correspondances dans l’onglet Déficits.'))
-      .toBeInTheDocument();
-    await expect
-      .element(page.getByRole('button', { name: 'Afficher dans l’onglet Déficits' }))
-      .toBeVisible();
+    const row = page.getByRole('button', {
+      name: 'Afficher dans l’onglet Déficits 2 correspondances',
+    });
+    await expect.element(row.getByText('2 correspondances')).toBeVisible();
+    expect(row.element().getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    expect(row.element().scrollWidth).toBeLessThanOrEqual(row.element().clientWidth + 1);
+    expect(row.element().clientWidth).toBeGreaterThanOrEqual(input().clientWidth);
   });
 
   test('a region another internal anatomy puts on the cut is listed, and revealed by that anatomy', async () => {

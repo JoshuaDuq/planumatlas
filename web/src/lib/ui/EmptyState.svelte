@@ -3,6 +3,8 @@
   query, a sentence that says where the other matches are, and an optional link-styled action.
 -->
 <script lang="ts">
+  import SearchBridge from './SearchBridge.svelte';
+
   let {
     title,
     message,
@@ -11,11 +13,14 @@
   }: { title?: string; message: string; actionLabel?: string; onaction?: () => void } = $props();
 </script>
 
-{#if title}<p class="empty-title">{title}</p>{/if}
-<div class="empty">
-  <p>{message}</p>
-  {#if actionLabel}<button type="button" onclick={onaction}>{actionLabel}</button>{/if}
-</div>
+{#if title}<p class="empty-title" class:with-action={!!actionLabel && !!onaction}>{title}</p>{/if}
+{#if actionLabel && onaction}
+  <SearchBridge text={actionLabel} description={message} onclick={onaction} />
+{:else}
+  <div class="empty">
+    <p>{message}</p>
+  </div>
+{/if}
 
 <style>
   @layer components {
@@ -35,31 +40,9 @@
       line-height: var(--lh-title);
       overflow-wrap: anywhere;
     }
-    /* The sentence says where the other matches are; the action sits under it as link text. */
-    .empty button {
-      display: block;
-      width: fit-content;
-      height: auto;
-      margin: var(--space-2) 0 0;
-      padding: 0;
-      border: 0;
-      border-radius: 0;
-      background: none;
-      color: var(--accent);
-      text-align: left;
-    }
-    @media (hover: hover) and (pointer: fine) {
-      .empty button:hover:not(:disabled) {
-        background: none;
-        color: var(--accent-hover);
-        text-decoration: underline;
-        text-underline-offset: 3px;
-      }
-    }
-    @media (pointer: coarse) {
-      .empty button {
-        min-height: 44px;
-      }
+    .empty-title.with-action {
+      padding-block: var(--space-2) var(--space-3);
+      text-wrap: balance;
     }
   }
 </style>
