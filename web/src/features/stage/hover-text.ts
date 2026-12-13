@@ -51,9 +51,9 @@ function domainNames(
       .join(', ');
   }
   if (isTermId(selectedFunction)) {
-    return reaches(selectedFunction)
-      ? (domainRecord(domains, selectedFunction) as TermRecord).term
-      : '';
+    const term = domainRecord(domains, selectedFunction) as TermRecord;
+    const areas = (region.atlas && term.atlasAreas[region.atlas]) || term.areas;
+    return areas.some((area) => area.region === scored) ? term.term : '';
   }
   return domainsOf(domains, region.id)
     .filter((record) =>

@@ -1,6 +1,10 @@
 // The chip's words (app.js:1694-1717): the region, the network, the functions and the side.
 import { describe, expect, test } from 'vitest';
 import type { CabNpPartition } from '../../lib/core/catalog/networks.ts';
+import {
+  domainPaint,
+  validateNeuropsychDomains,
+} from '../../lib/core/catalog/neuropsych-domains.ts';
 import type { NeuropsychDomains } from '../../lib/core/catalog/neuropsych-domains.ts';
 import { labelOf } from '../../lib/core/catalog/labels.ts';
 import { anatomies, readModel } from '../../lib/core/catalog/test-support.ts';
@@ -175,6 +179,24 @@ describe('hoverText', () => {
     expect(hoverText(region('a'), term, sources())).toBe('Area A · reading · Left');
     expect(hoverText(region('b'), term, sources())).toBe('raw b · Left');
     expect(hoverText(region('u'), term, sources())).toBe('raw u · reading · Left');
+  });
+
+  test('a searched term names the painted areas of both other scored atlases', () => {
+    const { regions } = readModel<{ regions: Region[] }>('cdmd/manifest.json');
+    const byId = new Map(regions.map((area) => [area.id, area]));
+    const scores = validateNeuropsychDomains(
+      readModel('cdmd/neuropsych-domains.json'),
+      byId,
+      readModel('cdmd/neurosynth-terms.json'),
+    );
+    const selectedFunction = 'term:acoustic';
+    for (const id of ['julich:left:12', 'schaefer:left:33']) {
+      const area = byId.get(id)!;
+      const paint = domainPaint(scores, selectedFunction, area.atlas);
+      expect(paint.colors.has(id)).toBe(true);
+      const text = hoverText(area, view({ paint, selectedFunction }), sources({ domains: scores }));
+      expect(text).toContain(' · acoustic · Left');
+    }
   });
 
   test('a comparison names those of its functions that reach the area, in the comparison’s order', () => {
