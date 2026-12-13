@@ -17,7 +17,7 @@ export const en = {
   total: 'Voxels at this threshold',
   gap: 'Of these, unassigned',
   rounding:
-    'The first count is certain after rounding. The second includes every voxel that could also qualify. Sorting uses the first count or share.',
+    'Counts include only voxels certain to reach the threshold after the stored value is rounded. The table file gives both bounds.',
   search: 'Region or ID',
   clear: 'Clear search',
   none: 'No matching region.',
@@ -70,7 +70,7 @@ export const fr: typeof en = {
   total: 'Voxels au seuil choisi',
   gap: 'Dont sans attribution',
   rounding:
-    'Le premier nombre est certain malgré l’arrondi. Le second inclut tous les voxels qui pourraient aussi atteindre le seuil. Le tri suit la borne basse du nombre ou de la part.',
+    'Les décomptes ne retiennent que les voxels qui atteignent le seuil avec certitude après l’arrondi de la valeur enregistrée. Le fichier du tableau donne les deux bornes.',
   search: 'Région ou identifiant',
   clear: 'Effacer la recherche',
   none: 'Aucune région ne correspond.',

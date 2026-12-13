@@ -19,7 +19,6 @@
     profile,
     overview,
     cutoff,
-    peopleAt,
     rank,
     series,
     sources,
@@ -60,7 +59,7 @@
     untrack(() => atlases.find((a) => a === tools.initial) ?? 'destrieux'),
   );
   let side = $state<Side | 'both'>('both'),
-    order = $state<Sort>('count');
+    order = $state<Sort>('share');
   let query = $state(''),
     choice = $state(''),
     percent = $state(50);
@@ -78,15 +77,12 @@
   const list = $derived(rows ? rank(rows.rows, query, order) : []);
   const selected = $derived(list.find((x) => x.p.id === choice) ?? list[0]);
   const sides = ['both', 'left', 'right'] as const;
-  const sorts = ['count', 'share', 'peak'] as const;
+  const sorts = ['share', 'count', 'peak'] as const;
   const pct = (v: number | string) => withUnit(v, '%', lang);
-  const count = (v: Range) =>
-    v.low === v.high ? grouped(v.low) : grouped(v.low) + '–' + grouped(v.high);
-  function fraction(v: Range) {
-    const low = matchFigure(v.low, 'percent', lang),
-      high = matchFigure(v.high, 'percent', lang);
-    return pct(low === high ? low : low + '–' + high);
-  }
+  // One figure each: the voxels certain to reach the threshold once the stored byte's rounding is
+  // allowed for. The table file carries both bounds.
+  const count = (v: Range) => grouped(v.low);
+  const fraction = (v: Range) => pct(matchFigure(v.low, 'percent', lang));
   const peak = (q: number) => pct(matchFigure(q / 255, 'percent', lang));
   $effect(() => {
     void attempt;
@@ -305,7 +301,9 @@
                 <div class="maximum">
                   {#if p.position}
                     <p>{copy.peak} · <strong>{p.max} / 255</strong> ≈ {peak(p.max)}</p>
-                    <p class="note">{copy.atPeak} · {count(peopleAt(p.max))} / 804</p>
+                    <p class="note">
+                      {copy.atPeak} · ≈ {grouped(Math.round((p.max * 804) / 255))} / 804
+                    </p>
                     <p class="note">{copy.ties} · {grouped(p.bins[p.max]!)}</p>
                     <p>{copy.location} · {formatRas(p.position, lang)}</p>
                     {#if p.max / 255 >= 0.1}
@@ -553,7 +551,7 @@
     .back {
       display: none;
     }
-    @media (max-width: 800px) {
+    @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       .options,
       .scale {
         grid-template-columns: repeat(2, minmax(0, 1fr));
