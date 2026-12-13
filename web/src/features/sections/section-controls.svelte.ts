@@ -41,7 +41,7 @@ export interface SectionControlsDeps {
       | 'setDisplay'
       | 'cutSpacingMm'
     >;
-    model: Pick<EngineModel, 'state' | 'anchorOf' | 'manifest' | 'cabNp' | 'domains'>;
+    model: Pick<EngineModel, 'state' | 'anchorOf' | 'manifest' | 'cabNp'>;
     camera: Pick<EngineCamera, 'faceCut'>;
   };
   /** The sections' display snapshot, replaced on every engine `change` (S1's engine sync). */
@@ -242,7 +242,6 @@ export function createSectionControls({
       cutAtlases.find((atlas) => atlas.id === 'nextbrain')?.procedure === 'subject-segmentation',
     colourAtlases: {
       cabNp: model.cabNp?.atlas,
-      domains: model.domains?.atlas,
       striatal: model.manifest.striatal_networks?.id,
     },
 
