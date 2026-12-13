@@ -1123,6 +1123,21 @@ describe('the phone sheet', () => {
     expect(sheet().dataset.detent).toBe('peek');
   });
 
+  test('two long French comparison choices fit above the bottom inset on a narrow rail', async () => {
+    await page.viewport(568, 320);
+    await boot('#tab=functions&lang=fr');
+    await userEvent.click(detailOrList('.compare-toggle'));
+    for (const id of ['language-comprehension', 'long-term-memory']) {
+      await userEvent.click(detailOrList(`[data-function="${id}"]`));
+    }
+    const choices = detailOrList('.compare-choices');
+    expect(choices.querySelectorAll('button')).toHaveLength(2);
+    expect(choices.scrollHeight).toBe(choices.clientHeight);
+    expect(choices.scrollWidth).toBe(choices.clientWidth);
+    expect(detailOrList('.function-picker').clientHeight).toBeGreaterThanOrEqual(44);
+    expect(choices.getBoundingClientRect().bottom).toBeLessThanOrEqual(innerHeight);
+  });
+
   test('the sheet’s containers carry the home-indicator padding once, not the panels inside them', async () => {
     await boot();
     const bottom = (element: Element) => parseFloat(getComputedStyle(element).paddingBottom);

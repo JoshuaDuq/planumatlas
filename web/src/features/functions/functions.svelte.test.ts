@@ -1046,11 +1046,11 @@ describe('compare', () => {
     await userEvent.click(second);
     expect(world.explorer.picked).toEqual(pair);
     expect(compareOpen()!.getAttribute('aria-disabled')).toBeNull();
-    expect(document.querySelector('.compare-picked')!.firstChild!.textContent!.trim()).toBe(
+    expect(document.querySelector('.compare-picked')!.textContent).toContain(
       'Working memory · Attention',
     );
     expect(document.querySelector('.compare-hint')!.textContent).toBe(
-      'Compare takes two. Uncheck one to swap it.',
+      'Ready to compare. Remove either selection to replace it.',
     );
     await expectAxeCleanOnce('dark', 390);
     // A full pair takes no third; unticking frees a place.
@@ -1081,6 +1081,43 @@ describe('compare', () => {
     await search('action');
     await userEvent.click(rowOf('term:action'));
     expect(world.explorer.picked).toEqual([pair[0], 'term:action']);
+  });
+
+  test('removing a filtered choice keeps the other selection and the query ready to replace', async () => {
+    mount();
+    await userEvent.click(compareToggle());
+    await userEvent.click(rowOf('working-memory'));
+    await search('action');
+    await userEvent.click(rowOf('term:action'));
+    expect(rowOf('working-memory')).toBeNull();
+    const remove = row('Remove Working memory from comparison');
+    remove.element().focus();
+    await userEvent.keyboard('{Enter}');
+    expect(world.explorer.picked).toEqual(['term:action']);
+    expect(compareOpen()!.getAttribute('aria-disabled')).toBe('true');
+    await expect.element(field()).toHaveFocus();
+    expect(fieldElement().value).toBe('action');
+    expect([fieldElement().selectionStart, fieldElement().selectionEnd]).toEqual([0, 6]);
+    await userEvent.keyboard('attention');
+    await userEvent.click(rowOf('attention'));
+    expect(world.explorer.picked).toEqual(['term:action', 'attention']);
+    expect(compareOpen()!.getAttribute('aria-disabled')).toBeNull();
+  });
+
+  test('a phone can remove either selection without opening its keyboard', async () => {
+    await page.viewport(320, 568);
+    mount();
+    await userEvent.click(compareToggle());
+    for (const id of pair) await userEvent.click(rowOf(id));
+    for (const name of ['Attention', 'Working memory']) {
+      const remove = row(`Remove ${name} from comparison`);
+      expect(remove.element().getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+      await userEvent.click(remove);
+      expect(document.activeElement).not.toBe(fieldElement());
+    }
+    expect(world.explorer.picked).toEqual([]);
+    expect(rowOf('attention').getAttribute('aria-checked')).toBe('false');
+    expect(compareOpen()!.getAttribute('aria-disabled')).toBe('true');
   });
 
   test('Compare opens the comparison: its heading takes focus, its meta line counts the shared areas', async () => {

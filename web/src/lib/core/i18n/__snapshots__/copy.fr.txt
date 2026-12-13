@@ -1170,7 +1170,11 @@
    "[\"\"] → \"Choisissez deux fonctions ou termes à comparer\""
   ],
   "compareOpen": "Comparer",
-  "compareFull": "La comparaison en prend deux. Décochez-en une pour la remplacer.",
+  "compareFull": "Comparaison prête. Retirez un élément pour le remplacer.",
+  "compareRemove": [
+   "[\"Alpha\"] → \"Retirer Alpha de la comparaison\"",
+   "[\"\"] → \"Retirer  de la comparaison\""
+  ],
   "both": [
    "[\"Alpha\",\"\"] → \"Les deux atteignent Alpha à z<NBSP>≥<NBSP>\"",
    "[\"\",\"Alpha\"] → \"Les deux atteignent  à z<NBSP>≥<NBSP>Alpha\""

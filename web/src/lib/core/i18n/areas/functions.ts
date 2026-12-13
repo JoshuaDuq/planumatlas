@@ -64,7 +64,8 @@ export const en = {
   comparePrompt: (picked: number): string =>
     picked ? 'Choose one more function or term' : 'Choose two functions or terms to compare',
   compareOpen: 'Compare',
-  compareFull: 'Compare takes two. Uncheck one to swap it.',
+  compareFull: 'Ready to compare. Remove either selection to replace it.',
+  compareRemove: (name: string) => `Remove ${name} from comparison`,
   // The share arrives as `areasShort` words.
   both: (areas: string, threshold: string) => `Both reach ${areas} at z\u00a0≥\u00a0${threshold}`,
   bothHeading: 'Areas both reach',
@@ -173,7 +174,8 @@ export const fr: typeof en = {
       ? 'Choisissez encore une fonction ou un terme'
       : 'Choisissez deux fonctions ou termes à comparer',
   compareOpen: 'Comparer',
-  compareFull: 'La comparaison en prend deux. Décochez-en une pour la remplacer.',
+  compareFull: 'Comparaison prête. Retirez un élément pour le remplacer.',
+  compareRemove: (name: string) => `Retirer ${name} de la comparaison`,
   both: (areas: string, threshold: string) =>
     `Les deux atteignent ${areas} à z\u00a0≥\u00a0${threshold}`,
   bothHeading: 'Aires atteintes par les deux',
