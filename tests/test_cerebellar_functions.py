@@ -1,5 +1,4 @@
 import copy
-import importlib.util
 import json
 
 import nibabel as nib
@@ -9,6 +8,7 @@ import yaml
 
 from brain_model.layers import cerebellar_functions as functions
 from brain_model.sources import ROOT, read_config
+from tests.script_support import load_script
 
 
 def definition():
@@ -24,14 +24,6 @@ def write_definition(path, change):
 
 def published():
     return json.loads((ROOT / "public/models/cdmd/manifest.json").read_text())
-
-
-def registration_script():
-    spec = importlib.util.spec_from_file_location(
-        "register_cerebellar_functions", ROOT / "scripts/register_cerebellar_functions.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
 
 
 def test_a_definition_with_a_stray_key_or_a_missing_region_is_refused(tmp_path):
@@ -117,7 +109,7 @@ def test_a_mirrored_label_header_keeps_its_world_positions_on_the_template_grid(
     source = tmp_path / "labels.nii"
     nib.save(nib.Nifti1Image(labels, flipped), source)
     destination = tmp_path / "gridded.nii.gz"
-    registration_script().on_template_grid(source, template, destination)
+    load_script("register_cerebellar_functions").on_template_grid(source, template, destination)
     gridded = nib.load(destination)
     x = nib.affines.apply_affine(gridded.affine, np.argwhere(np.asarray(gridded.dataobj) == 1))[:, 0]
     assert np.all(x < 0)

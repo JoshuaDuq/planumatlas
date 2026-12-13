@@ -1,6 +1,5 @@
 import copy
 import gzip
-import importlib.util
 import json
 
 import numpy as np
@@ -10,17 +9,9 @@ from scipy.stats import spearmanr
 
 from brain_model.layers import stimulation_ftract
 from brain_model.sources import ROOT
+from tests.script_support import load_script
 
-
-def load_script():
-    """scripts/ is not a package, so the script is loaded by path."""
-    spec = importlib.util.spec_from_file_location("fetch_stimulation_ftract", ROOT / "scripts/fetch_stimulation_ftract.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-fetch = load_script()
+fetch = load_script("fetch_stimulation_ftract")
 
 
 def published_regions():

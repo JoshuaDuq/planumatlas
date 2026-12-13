@@ -1,25 +1,14 @@
 import copy
-import importlib.util
 
 import numpy as np
 import pytest
 import yaml
 
 from brain_model.layers import cortical_layers
-from brain_model.sources import ROOT, read_config
+from brain_model.sources import read_config
+from tests.script_support import load_script
 
-
-def load_script():
-    """scripts/ is not a package, so the script is loaded by path."""
-    spec = importlib.util.spec_from_file_location(
-        "fetch_cortical_layers", ROOT / "scripts/fetch_cortical_layers.py"
-    )
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-fetch = load_script()
+fetch = load_script("fetch_cortical_layers")
 DEFINITION = cortical_layers.read_definition()
 
 

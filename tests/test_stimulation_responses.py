@@ -1,6 +1,5 @@
 import copy
 import csv
-import importlib.util
 import json
 
 import pytest
@@ -8,19 +7,9 @@ import yaml
 
 from brain_model.layers import stimulation_responses
 from brain_model.sources import ROOT
+from tests.script_support import load_script
 
-
-def load_script():
-    """scripts/ is not a package, so the script is loaded by path."""
-    spec = importlib.util.spec_from_file_location(
-        "fetch_stimulation_responses", ROOT / "scripts/fetch_stimulation_responses.py"
-    )
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-fetch = load_script()
+fetch = load_script("fetch_stimulation_responses")
 
 
 def published_regions():

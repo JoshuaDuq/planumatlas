@@ -1,5 +1,4 @@
 import copy
-import importlib.util
 import json
 
 import pytest
@@ -7,19 +6,9 @@ import yaml
 
 from brain_model.layers import receptor_fingerprints
 from brain_model.sources import ROOT
+from tests.script_support import load_script
 
-
-def load_script():
-    """scripts/ is not a package, so the script is loaded by path."""
-    spec = importlib.util.spec_from_file_location(
-        "fetch_receptor_fingerprints", ROOT / "scripts/fetch_receptor_fingerprints.py"
-    )
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-fetch = load_script()
+fetch = load_script("fetch_receptor_fingerprints")
 
 
 def published_regions():

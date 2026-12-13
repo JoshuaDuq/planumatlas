@@ -1,5 +1,4 @@
 import copy
-import importlib.util
 import json
 
 import pytest
@@ -8,17 +7,9 @@ from scipy.stats import false_discovery_control
 
 from brain_model.layers import disorder_effects
 from brain_model.sources import ROOT
+from tests.script_support import load_script
 
-
-def load_script():
-    spec = importlib.util.spec_from_file_location(
-        "fetch_disorder_effects", ROOT / "scripts/fetch_disorder_effects.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-fetch = load_script()
+fetch = load_script("fetch_disorder_effects")
 STRUCTURES = yaml.safe_load(disorder_effects.DEFINITION.read_text())["structures"]
 
 

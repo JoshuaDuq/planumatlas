@@ -8,6 +8,7 @@ import yaml
 
 from brain_model.build import anatomy_limitations
 from brain_model.sources import ROOT, resolve_config, scoped_sources
+from tests.script_support import load_script
 
 
 def document():
@@ -233,20 +234,8 @@ def test_a_brain_can_be_prepared_without_being_the_selected_one():
     assert read_config()["anatomy"]["id"] == selected["anatomy"]["id"]
 
 
-def load_prepare_subject():
-    """scripts/ is not a package, so the script is loaded by path."""
-    import importlib.util
-
-    spec = importlib.util.spec_from_file_location(
-        "prepare_subject", ROOT / "scripts/prepare_subject.py"
-    )
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 def reconstructed(tmp_path, monkeypatch):
-    prepare = load_prepare_subject()
+    prepare = load_script("prepare_subject")
     monkeypatch.setattr(prepare, "ROOT", tmp_path)
     monkeypatch.setattr(prepare, "SUBJECT_FILES", ["mri/brain.mgz", "scripts/build-stamp.txt"])
     input_path = tmp_path / "input.nii.gz"
@@ -373,7 +362,7 @@ def test_every_projected_atlas_annotation_is_projected_without_a_declared_layer(
     # anatomy declaring no layers still needs it on its own surface.
     from brain_model.sources import SUBJECT_ANNOTATIONS, read_config
 
-    prepare = load_prepare_subject()
+    prepare = load_script("prepare_subject")
     projected = []
     monkeypatch.setattr(
         prepare, "transfer_annotation",
@@ -387,7 +376,7 @@ def test_every_projected_atlas_annotation_is_projected_without_a_declared_layer(
 
 
 def test_a_projection_whose_source_annotation_is_missing_is_refused(tmp_path):
-    prepare = load_prepare_subject()
+    prepare = load_script("prepare_subject")
     config = {"anatomy": {"id": "x", "hcp_source_directory": tmp_path},
               "source_directory": tmp_path}
     with pytest.raises(SystemExit, match="not published"):

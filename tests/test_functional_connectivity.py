@@ -1,5 +1,4 @@
 import copy
-import importlib.util
 import json
 import zipfile
 
@@ -9,17 +8,9 @@ import yaml
 
 from brain_model.layers import functional_connectivity
 from brain_model.sources import ROOT
+from tests.script_support import load_script
 
-
-def load_script():
-    spec = importlib.util.spec_from_file_location(
-        "derive_functional_connectivity", ROOT / "scripts/derive_functional_connectivity.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-derive = load_script()
+derive = load_script("derive_functional_connectivity")
 
 
 def published_regions():

@@ -1,5 +1,4 @@
 import copy
-import importlib.util
 import json
 
 import nibabel as nib
@@ -9,6 +8,7 @@ import yaml
 
 from brain_model.layers import striatal_networks as striatal
 from brain_model.sources import ROOT, read_config
+from tests.script_support import load_script
 
 
 def definition():
@@ -24,14 +24,6 @@ def write_definition(path, change):
 
 def published():
     return json.loads((ROOT / "public/models/cdmd/manifest.json").read_text())
-
-
-def registration_script():
-    spec = importlib.util.spec_from_file_location(
-        "register_striatal_networks", ROOT / "scripts/register_striatal_networks.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
 
 
 def test_a_definition_with_a_stray_key_or_networks_out_of_order_is_refused(tmp_path):
@@ -139,7 +131,7 @@ def test_the_conformed_atlas_keeps_its_world_positions_on_the_template_grid(tmp_
     source = tmp_path / "atlas.nii.gz"
     nib.save(nib.Nifti1Image(labels, conformed), source)
     destination = tmp_path / "gridded.nii.gz"
-    registration_script().on_template_grid(source, template, destination)
+    load_script("register_striatal_networks").on_template_grid(source, template, destination)
     gridded = np.asarray(nib.load(destination).dataobj)
     assert gridded.shape == (6, 2, 2) and np.all(gridded[4:] == 7) and not gridded[:4].any()
 
@@ -149,10 +141,10 @@ def test_a_lut_out_of_yeo_colours_is_refused(tmp_path):
     rows = ["0 NONE 0 0 0 0"] + [f"{v} 7Networks_{v} {' '.join(map(str, c))} 0"
                                   for v, c in enumerate(striatal.networks.COLORS.values(), 1)]
     lut.write_text("\n".join(rows) + "\n")
-    registration_script().check_lut(lut)
+    load_script("register_striatal_networks").check_lut(lut)
     lut.write_text("\n".join(rows[:7] + ["7 7Networks_7 200 62 78 0"]) + "\n")
     with pytest.raises(SystemExit, match="Default"):
-        registration_script().check_lut(lut)
+        load_script("register_striatal_networks").check_lut(lut)
 
 
 def test_the_published_atlas_keeps_to_the_striatum_and_its_regions_to_their_side():
