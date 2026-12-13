@@ -3307,7 +3307,7 @@
    "[\"Alpha\"] → \"throws items.slice(...).join is not a function\"",
    "[\"\"] → \"Each network correlates more within itself than with any other: its block on the diagonal is the brightest of its row.\""
   ],
-  "limbic": "Limbic parcels lie where fMRI loses signal, in orbitofrontal cortex and the temporal pole, and correlate weakly with everything, themselves included.",
+  "limbic": "Limbic parcels lie where fMRI loses signal, in orbitofrontal cortex and the temporal pole. The mean correlation between distinct limbic parcels is the lowest within-network mean of the seven.",
   "independent": "The networks were drawn from other people’s scans than these correlations, so the blocks are not the networks finding themselves.",
   "positive": [
    "[\"Alpha\"] → \"Without global signal regression nearly every pair is positive (Alpha here). A correlation is not a connection.\"",

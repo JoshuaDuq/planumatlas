@@ -80,7 +80,7 @@ The network matrix was checked against the criterion Julich-Brain failed, fixed 
 | Frontoparietal control | 30 | 0.34 | 0.28 (dorsal attention) | met |
 | Default mode | 46 | 0.32 | 0.21 (frontoparietal control) | met |
 
-Limbic parcels, in orbitofrontal cortex and the temporal pole where fMRI loses signal, correlate weakly with everything, themselves included. The matrix was published with that known, by the decision of 2026-11-24, and its note says which networks form no block, from the published file.
+Limbic parcels lie in orbitofrontal cortex and the temporal pole, where fMRI loses signal. The 66 pairs of distinct limbic parcels have a Fisher-z mean correlation of 0.12, the lowest within-network mean of the seven. The matrix was published with that known, by the decision of 2026-11-24, and its note says which networks form no block, from the published file.
 
 | Test | Criterion | Result |
 | :--- | :--- | :--- |

@@ -3307,7 +3307,7 @@
    "[\"Alpha\"] → \"throws items.slice(...).join is not a function\"",
    "[\"\"] → \"Chaque réseau est plus corrélé en lui-même qu’avec tout autre<NNBSP>: son bloc sur la diagonale est le plus clair de sa ligne.\""
   ],
-  "limbic": "Les parcelles limbiques se trouvent là où l’IRMf perd du signal, dans le cortex orbitofrontal et le pôle temporal, et sont faiblement corrélées avec tout, y compris entre elles.",
+  "limbic": "Les parcelles limbiques se trouvent là où l’IRMf perd du signal, dans le cortex orbitofrontal et le pôle temporal. Des sept réseaux, le réseau limbique a la plus faible corrélation moyenne entre parcelles distinctes.",
   "independent": "Les réseaux ont été tirés des examens d’autres personnes que ces corrélations<NNBSP>: les blocs ne sont pas les réseaux qui se retrouvent eux-mêmes.",
   "positive": [
    "[\"Alpha\"] → \"Sans régression du signal global, presque toutes les paires sont positives (Alpha ici). Une corrélation n’est pas une connexion.\"",

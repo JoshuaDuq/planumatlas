@@ -23,7 +23,7 @@ export const en = {
       ? `Each network but ${list(apart, 'and')} correlates more within itself than with any other: its block on the diagonal is the brightest of its row.`
       : 'Each network correlates more within itself than with any other: its block on the diagonal is the brightest of its row.',
   limbic:
-    'Limbic parcels lie where fMRI loses signal, in orbitofrontal cortex and the temporal pole, and correlate weakly with everything, themselves included.',
+    'Limbic parcels lie where fMRI loses signal, in orbitofrontal cortex and the temporal pole. The mean correlation between distinct limbic parcels is the lowest within-network mean of the seven.',
   independent:
     'The networks were drawn from other people’s scans than these correlations, so the blocks are not the networks finding themselves.',
   positive: (share: string) =>
@@ -59,7 +59,7 @@ export const fr: typeof en = {
       ? `Chaque réseau sauf ${list(apart, 'et')} est plus corrélé en lui-même qu’avec tout autre : son bloc sur la diagonale est le plus clair de sa ligne.`
       : 'Chaque réseau est plus corrélé en lui-même qu’avec tout autre : son bloc sur la diagonale est le plus clair de sa ligne.',
   limbic:
-    'Les parcelles limbiques se trouvent là où l’IRMf perd du signal, dans le cortex orbitofrontal et le pôle temporal, et sont faiblement corrélées avec tout, y compris entre elles.',
+    'Les parcelles limbiques se trouvent là où l’IRMf perd du signal, dans le cortex orbitofrontal et le pôle temporal. Des sept réseaux, le réseau limbique a la plus faible corrélation moyenne entre parcelles distinctes.',
   independent:
     'Les réseaux ont été tirés des examens d’autres personnes que ces corrélations : les blocs ne sont pas les réseaux qui se retrouvent eux-mêmes.',
   positive: (share: string) =>
