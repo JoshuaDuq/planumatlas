@@ -378,7 +378,7 @@ The table (`batchCsv`) has the sheet's header once. Each measured subject gives 
 
 **Subject** flags quality warnings beside **Statistics…**. Review the warnings before using the measurements. A separate message describes registration errors outside the tested range.
 
-**Subject** › **Open your scan…** lists the supported files and folders. **Choose a file…** and **Choose a folder…** open the corresponding picker. A file or folder can also be dropped on the page. The dialog distinguishes estimates from a T1 and CSV measurements from subject folders. **T1 processing** shows the status of segmentation, WebGPU and the FreeSurfer licence. The licence controls offer **Choose license.txt…**, **Get a free licence** and **Remove licence**. The dialog links to this page.
+**Subject** › **Open your scan…** names the supported inputs in one line. **Choose a file…** and **Choose a folder…** open the corresponding picker. A file or folder can also be dropped on the page. Two rows show the status of the segmentation and of the cortical surfaces and registration. The second row holds the licence controls: **Choose license.txt…**, **Get a free licence** and **Remove licence**. It also says where the browser has no WebGPU. **Inputs and processing** is closed by default. It lists the file extensions and folders, distinguishes estimates from a T1 and CSV measurements from subject folders, and describes each step. The dialog links to this page.
 
 While dcm2niix lists DICOM files the dialog shows progress and **Cancel**. When a series needs confirmation, **Choose the T1-weighted series** lists the candidates and **Open series** converts the selected one.
 

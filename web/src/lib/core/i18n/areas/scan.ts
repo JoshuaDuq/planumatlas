@@ -193,6 +193,13 @@ export const en = {
     dropping: 'Drop the file or folder to open it',
     choose: 'Choose a file…',
     chooseFolder: 'Choose a folder…',
+    // Under the two commands: what the dialog takes, in one line.
+    inputs:
+      'A T1-weighted MRI as NIfTI, MGH or DICOM, a FreeSurfer or FastSurfer subject folder, or a Planum archive.',
+    // The closed section under the parts, and its first two rows.
+    more: 'Inputs and processing',
+    filesTitle: 'Files',
+    foldersTitle: 'Folders',
     accepts:
       '3D T1-weighted MRI in NIfTI (.nii, .nii.gz) or MGH (.mgz, .mgh), DICOM files or a Planum archive (.zip).',
     folders:
@@ -218,8 +225,7 @@ export const en = {
       stop: 'Cancel',
     },
     privacy: 'Processed on this device.',
-    privacyBody:
-      'No files are uploaded or shared in links. Reloading clears the scan unless you save it in this browser.',
+    privacyBody: 'No files are uploaded or shared in links.',
     result: 'T1 processing',
     labels: {
       name: 'Segmentation',
@@ -237,17 +243,13 @@ export const en = {
       licence: 'Needs a FreeSurfer licence',
       webgpu: 'Needs WebGPU',
     },
-    // What the second part needs: WebGPU in this browser, then the reader's licence.
-    device: 'WebGPU',
+    // Under the second part where the browser has no WebGPU.
     deviceBody: {
-      checking: 'Checking this browser…',
-      fits: 'Available in this browser.',
       labels:
         'This browser has none: the cortex is meshed from the labels, and no surface area is measured.',
     },
     // FreeSurfer's licence: TopoFit and the registration tools run under the reader's own.
     licence: {
-      title: 'FreeSurfer licence',
       none: 'Without a licence, the cortex shows only Desikan-Killiany labels.',
       register: 'Get a free licence',
       choose: 'Choose license.txt…',
@@ -255,7 +257,7 @@ export const en = {
       refused:
         'FreeSurfer’s licence check did not accept this file. Choose the license.txt that FreeSurfer emailed you.',
       unchecked: 'The licence could not be checked. Check the connection, then choose it again.',
-      loaded: 'Loaded. It is kept in this browser, and FreeSurfer’s tools read it on this device.',
+      loaded: 'FreeSurfer licence loaded and kept in this browser.',
       remove: 'Remove licence',
     },
     timeBody:
@@ -569,6 +571,11 @@ export const fr: typeof en = {
     dropping: 'Déposez le fichier ou le dossier pour l’ouvrir',
     choose: 'Choisir un fichier…',
     chooseFolder: 'Choisir un dossier…',
+    inputs:
+      'Une IRM T1 en NIfTI, MGH ou DICOM, un dossier de sujet FreeSurfer ou FastSurfer, ou une archive Planum.',
+    more: 'Entrées et traitement',
+    filesTitle: 'Fichiers',
+    foldersTitle: 'Dossiers',
     accepts:
       'IRM T1 3D au format NIfTI (.nii, .nii.gz) ou MGH (.mgz, .mgh), fichiers DICOM ou archive Planum (.zip).',
     folders:
@@ -593,8 +600,7 @@ export const fr: typeof en = {
       stop: 'Annuler',
     },
     privacy: 'Traitement local.',
-    privacyBody:
-      'Aucun envoi de fichiers. Les liens ne contiennent pas l’IRM. Seules les IRM conservées restent disponibles après rechargement.',
+    privacyBody: 'Aucun envoi de fichiers. Les liens ne contiennent pas l’IRM.',
     result: 'Traitement d’une IRM T1',
     labels: {
       name: 'Segmentation',
@@ -612,15 +618,11 @@ export const fr: typeof en = {
       licence: 'Demande une licence FreeSurfer',
       webgpu: 'Demande WebGPU',
     },
-    device: 'WebGPU',
     deviceBody: {
-      checking: 'Vérification de ce navigateur…',
-      fits: 'Disponible dans ce navigateur.',
       labels:
         'Ce navigateur n’en a pas : le cortex est maillé à partir des étiquettes, et aucune aire de surface n’est mesurée.',
     },
     licence: {
-      title: 'Licence FreeSurfer',
       none: 'Sans licence, le cortex affiche uniquement les étiquettes de Desikan-Killiany.',
       register: 'Obtenir une licence gratuite',
       choose: 'Choisir license.txt…',
@@ -629,8 +631,7 @@ export const fr: typeof en = {
         'La vérification de licence de FreeSurfer n’a pas accepté ce fichier. Choisissez le license.txt que FreeSurfer vous a envoyé par courriel.',
       unchecked:
         'La licence n’a pas pu être vérifiée. Vérifiez la connexion, puis choisissez-la de nouveau.',
-      loaded:
-        'Chargée. Elle est conservée dans ce navigateur, et les outils de FreeSurfer la lisent sur cet appareil.',
+      loaded: 'Licence FreeSurfer chargée et conservée dans ce navigateur.',
       remove: 'Retirer la licence',
     },
     timeBody:

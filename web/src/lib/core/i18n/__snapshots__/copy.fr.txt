@@ -3862,6 +3862,10 @@
    "dropping": "Déposez le fichier ou le dossier pour l’ouvrir",
    "choose": "Choisir un fichier…",
    "chooseFolder": "Choisir un dossier…",
+   "inputs": "Une IRM T1 en NIfTI, MGH ou DICOM, un dossier de sujet FreeSurfer ou FastSurfer, ou une archive Planum.",
+   "more": "Entrées et traitement",
+   "filesTitle": "Fichiers",
+   "foldersTitle": "Dossiers",
    "accepts": "IRM T1 3D au format NIfTI (.nii, .nii.gz) ou MGH (.mgz, .mgh), fichiers DICOM ou archive Planum (.zip).",
    "folders": "Série DICOM, sujet FreeSurfer ou FastSurfer, ou plusieurs sujets dans un SUBJECTS_DIR. Avec une IRM ouverte, son dossier de sortie TractSeg ajoute ses faisceaux.",
    "tracts": {
@@ -3897,7 +3901,7 @@
     "stop": "Annuler"
    },
    "privacy": "Traitement local.",
-   "privacyBody": "Aucun envoi de fichiers. Les liens ne contiennent pas l’IRM. Seules les IRM conservées restent disponibles après rechargement.",
+   "privacyBody": "Aucun envoi de fichiers. Les liens ne contiennent pas l’IRM.",
    "result": "Traitement d’une IRM T1",
    "labels": {
     "name": "Segmentation",
@@ -3917,21 +3921,17 @@
     "licence": "Demande une licence FreeSurfer",
     "webgpu": "Demande WebGPU"
    },
-   "device": "WebGPU",
    "deviceBody": {
-    "checking": "Vérification de ce navigateur…",
-    "fits": "Disponible dans ce navigateur.",
     "labels": "Ce navigateur n’en a pas<NNBSP>: le cortex est maillé à partir des étiquettes, et aucune aire de surface n’est mesurée."
    },
    "licence": {
-    "title": "Licence FreeSurfer",
     "none": "Sans licence, le cortex affiche uniquement les étiquettes de Desikan-Killiany.",
     "register": "Obtenir une licence gratuite",
     "choose": "Choisir license.txt…",
     "checking": "FreeSurfer vérifie la licence…",
     "refused": "La vérification de licence de FreeSurfer n’a pas accepté ce fichier. Choisissez le license.txt que FreeSurfer vous a envoyé par courriel.",
     "unchecked": "La licence n’a pas pu être vérifiée. Vérifiez la connexion, puis choisissez-la de nouveau.",
-    "loaded": "Chargée. Elle est conservée dans ce navigateur, et les outils de FreeSurfer la lisent sur cet appareil.",
+    "loaded": "Licence FreeSurfer chargée et conservée dans ce navigateur.",
     "remove": "Retirer la licence"
    },
    "timeBody": "Le premier traitement télécharge les modèles et les outils. Le recalage prend quelques minutes sur un ordinateur récent.",

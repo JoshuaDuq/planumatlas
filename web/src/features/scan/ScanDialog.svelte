@@ -28,6 +28,7 @@
   import { announce } from '../../lib/ui/announcer.svelte.ts';
   import { droppedFiles } from '../../lib/ui/dropped-files.ts';
   import Dialog from '../../lib/ui/Dialog.svelte';
+  import Disclosure from '../../lib/ui/Disclosure.svelte';
   import { iconGraphic } from '../../lib/ui/IconButton.svelte';
   import ExternalLink from '../info/ExternalLink.svelte';
   import MethodsLink from '../info/MethodsLink.svelte';
@@ -670,7 +671,6 @@
       />
     {/if}
   {:else}
-    <p class="scan-privacy"><strong>{copy.privacy}</strong> {copy.privacyBody}</p>
     {#if failed ?? (current.status === 'error' ? current : null)}
       {@const { name, error } = failed ?? (current as { name: string; error: unknown })}
       <p class="scan-notice scan-error" role="alert">
@@ -784,41 +784,31 @@
           <button
             type="button"
             class="scan-button scan-button-primary"
-            aria-describedby="{uid}-accepts"
+            aria-describedby="{uid}-inputs"
             onclick={() => input?.click()}
           >
             {copy.choose}
           </button>
-          <p class="scan-accepts" id="{uid}-accepts">{copy.accepts}</p>
           <button
             type="button"
             class="scan-button"
-            aria-describedby="{uid}-folders"
+            aria-describedby="{uid}-inputs"
             onclick={() => folderInput?.click()}
           >
             {copy.chooseFolder}
           </button>
-          <p class="scan-accepts" id="{uid}-folders">{copy.folders}</p>
         </div>
+        <p class="scan-accepts" id="{uid}-inputs">{copy.inputs}</p>
       </div>
     {/if}
 
-    <dl class="scan-facts">
-      <dt>{copy.t1}</dt>
-      <dd>{copy.t1Body}</dd>
-      <dt>{copy.subject}</dt>
-      <dd>{copy.subjectBody}</dd>
-    </dl>
-
-    <h3 class="scan-heading" id="{uid}-opens">{copy.result}</h3>
-    <ul class="scan-opens" aria-labelledby="{uid}-opens">
+    <ul class="scan-opens" aria-label={copy.result}>
       <li class="scan-part">
         <span class="scan-mark" data-mark="done" aria-hidden="true">
           {@render iconGraphic('check')}
         </span>
         <span class="scan-part-name">{copy.labels.name}</span>
         <span class="scan-part-status">{copy.opens.included}</span>
-        <p class="scan-part-body">{copy.labels.body(CORTICAL, STRUCTURES)}</p>
       </li>
       <li class="scan-part">
         <span
@@ -830,40 +820,53 @@
         </span>
         <span class="scan-part-name">{copy.surfaces.name}</span>
         <span class="scan-part-status">{copy.opens[surfaces]}</span>
-        <p class="scan-part-body">{copy.surfaces.body}</p>
-        <dl class="scan-needs">
-          <dt>{copy.device}</dt>
-          <dd>{copy.deviceBody[device]}</dd>
-          <dt>{copy.licence.title}</dt>
-          <dd bind:this={licenceRow} class="scan-licence">
-            <span
-              role="status"
-              class:scan-licence-refused={scan.licence === 'refused' ||
-                scan.licence === 'unchecked'}
-            >
-              {copy.licence[scan.licence]}
-            </span>
-            {#if scan.licence === 'loaded'}
-              <button type="button" class="scan-button" onclick={forgetLicence}>
-                {copy.licence.remove}
-              </button>
-            {:else if scan.licence !== 'checking'}
-              <span class="scan-licence-commands">
-                <button type="button" class="scan-button" onclick={() => licenceInput?.click()}>
-                  {copy.licence.choose}
-                </button>
-                <ExternalLink href={FREESURFER_REGISTRATION} {lang} hreflang="en">
-                  {copy.licence.register}
-                </ExternalLink>
-              </span>
-            {/if}
-          </dd>
-        </dl>
+        {#if device === 'labels'}
+          <p class="scan-need">{copy.deviceBody.labels}</p>
+        {/if}
+        <div bind:this={licenceRow} class="scan-need scan-licence">
+          <span
+            role="status"
+            class:scan-licence-refused={scan.licence === 'refused' || scan.licence === 'unchecked'}
+          >
+            {copy.licence[scan.licence]}
+          </span>
+          {#if scan.licence === 'loaded'}
+            <button type="button" class="scan-button scan-button-quiet" onclick={forgetLicence}>
+              {copy.licence.remove}
+            </button>
+          {:else if scan.licence !== 'checking'}
+            <button type="button" class="scan-button" onclick={() => licenceInput?.click()}>
+              {copy.licence.choose}
+            </button>
+            <ExternalLink href={FREESURFER_REGISTRATION} {lang} hreflang="en">
+              {copy.licence.register}
+            </ExternalLink>
+          {/if}
+        </div>
       </li>
     </ul>
 
-    <p class="scan-time">{copy.timeBody}</p>
-    <p class="scan-methods">{copy.limitsBody} <MethodsLink page="scan" {lang} /></p>
+    <Disclosure summary={copy.more}>
+      <dl class="scan-facts">
+        <dt>{copy.filesTitle}</dt>
+        <dd>{copy.accepts}</dd>
+        <dt>{copy.foldersTitle}</dt>
+        <dd>{copy.folders}</dd>
+        <dt>{copy.t1}</dt>
+        <dd>{copy.t1Body}</dd>
+        <dt>{copy.subject}</dt>
+        <dd>{copy.subjectBody}</dd>
+        <dt>{copy.labels.name}</dt>
+        <dd>{copy.labels.body(CORTICAL, STRUCTURES)}</dd>
+        <dt>{copy.surfaces.name}</dt>
+        <dd>{copy.surfaces.body} {copy.timeBody}</dd>
+      </dl>
+    </Disclosure>
+
+    <p class="scan-methods">
+      <span><strong>{copy.privacy}</strong> {copy.privacyBody} {copy.limitsBody}</span>
+      <MethodsLink page="scan" {lang} />
+    </p>
   {/if}
 </Dialog>
 
@@ -872,30 +875,23 @@
     .scan-title {
       margin: 0;
     }
-    .scan-privacy {
-      margin: var(--space-2) 0 var(--space-4);
-      font-size: var(--text-caption);
-      line-height: var(--lh-caption);
-      color: var(--text-secondary);
-    }
     .scan-file,
     .scan-note,
-    .scan-accepts,
-    .scan-time {
+    .scan-accepts {
       margin: 0;
       font-size: var(--text-caption);
       line-height: var(--lh-caption);
       color: var(--text-secondary);
     }
     .scan-choices {
-      display: grid;
-      align-items: center;
-      grid-template-columns: max-content minmax(0, 1fr);
-      gap: var(--space-2) var(--space-4);
-      text-align: start;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-2);
     }
     .scan-accepts {
-      text-wrap: pretty;
+      max-width: 56ch;
+      text-wrap: balance;
       overflow-wrap: anywhere;
     }
     .scan-file {
@@ -909,6 +905,7 @@
       display: grid;
       justify-items: center;
       gap: var(--space-3);
+      margin-top: var(--space-2);
       padding: var(--space-4);
       border: 1px dashed var(--border-control);
       border-radius: var(--radius-panel);
@@ -1011,10 +1008,6 @@
     .scan-button:enabled:active {
       transform: scale(var(--press-scale, 0.97));
     }
-    .scan-privacy strong {
-      font-weight: 600;
-      color: var(--text-primary);
-    }
 
     /* What is said about the scan: a file that could not be opened, a cortex meshed from the labels. */
     .scan-notice {
@@ -1047,10 +1040,9 @@
       line-height: var(--lh-ui);
     }
     .scan-opens {
-      margin: 0;
+      margin: var(--space-4) 0 var(--space-2);
       padding: 0;
       list-style: none;
-      border-top: 1px solid var(--border-subtle);
       font-size: var(--text-ui);
       line-height: var(--lh-ui);
     }
@@ -1058,81 +1050,61 @@
       display: grid;
       grid-template-columns: 16px minmax(0, 1fr) auto;
       align-items: center;
-      column-gap: var(--space-2);
-      padding: var(--space-3) 0;
-      border-bottom: 1px solid var(--border-subtle);
+      gap: var(--space-1) var(--space-2);
+      padding: var(--space-2) 0;
+    }
+    .scan-part + .scan-part {
+      border-top: 1px solid var(--border-subtle);
     }
     .scan-part-name {
-      font-weight: 600;
+      font-weight: 500;
     }
-    .scan-part-status {
+    .scan-part-status,
+    .scan-need {
       font-size: var(--text-caption);
       line-height: var(--lh-caption);
       color: var(--text-secondary);
     }
-    .scan-part-body,
-    .scan-needs {
+    /* What the second part needs, with the command that provides it. */
+    .scan-need {
       grid-column: 2 / -1;
-    }
-    .scan-part-body {
-      max-width: 80ch;
-      margin: var(--space-1) 0 0;
-      color: var(--text-secondary);
-    }
-    /* What the second part needs, each with its state and the command that provides it. */
-    .scan-needs {
-      display: grid;
-      grid-template-columns: max-content minmax(0, 1fr);
-      gap: var(--space-3) var(--space-4);
-      margin: var(--space-3) 0 0;
-      padding: var(--space-3);
-      border-radius: var(--radius-panel);
-      background: var(--surface-navigation);
-    }
-    .scan-needs dt {
-      font-weight: 500;
-    }
-    .scan-needs dd {
       margin: 0;
-      color: var(--text-secondary);
     }
     .scan-licence {
-      display: grid;
-      justify-items: start;
-      gap: var(--space-2);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2) var(--space-3);
     }
     .scan-licence-refused {
       color: var(--danger);
     }
-    .scan-licence-commands {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--space-2) var(--space-4);
-    }
-    .scan-needs .scan-button {
-      background: var(--surface-tonal-hover);
+    .scan-button-quiet {
+      min-height: 0;
+      padding: 0;
+      background: none;
+      color: var(--text-secondary);
+      font-weight: 400;
+      text-decoration: underline;
+      text-underline-offset: 2px;
     }
 
     .scan-facts {
       display: grid;
       grid-template-columns: max-content minmax(0, 1fr);
       gap: var(--space-2) var(--space-4);
-      margin: var(--space-4) 0 0;
-      font-size: var(--text-ui);
-      line-height: var(--lh-ui);
+      margin: var(--space-1) 0 var(--space-2);
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
       color: var(--text-secondary);
     }
     .scan-facts dt {
-      font-weight: 600;
+      font-weight: 500;
       color: var(--text-primary);
     }
     .scan-facts dd {
       margin: 0;
       text-wrap: pretty;
-    }
-    .scan-time {
-      margin-top: var(--space-2);
     }
     .scan-methods {
       display: flex;
@@ -1141,8 +1113,15 @@
       justify-content: space-between;
       gap: var(--space-1) var(--space-4);
       margin: var(--space-3) 0 0;
-      font-size: var(--text-ui);
-      line-height: var(--lh-ui);
+      padding-top: var(--space-3);
+      border-top: 1px solid var(--border-subtle);
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
+      color: var(--text-secondary);
+    }
+    .scan-methods strong {
+      font-weight: 500;
+      color: var(--text-primary);
     }
 
     /* The planes sit on true black, as a workstation shows slices, in both themes. */
@@ -1370,8 +1349,9 @@
       .scan-button:enabled:hover {
         background: var(--surface-tonal-hover);
       }
-      .scan-needs .scan-button:hover {
-        background: var(--surface-raised);
+      .scan-button-quiet:enabled:hover {
+        background: none;
+        color: var(--text-primary);
       }
       .scan-button-primary:enabled:hover {
         background: var(--primary-fill-hover);
@@ -1383,14 +1363,6 @@
       }
     }
     @media (max-width: 520px) {
-      .scan-choices {
-        grid-template-columns: minmax(0, 1fr);
-        text-align: center;
-        gap: var(--space-1);
-      }
-      .scan-choices .scan-button + p + .scan-button {
-        margin-top: var(--space-2);
-      }
       .scan-series-row {
         grid-template-columns: auto minmax(0, 1fr);
         row-gap: 0;
@@ -1411,16 +1383,13 @@
       .scan-part-status {
         grid-column: 2;
       }
-      .scan-needs,
       .scan-facts {
         grid-template-columns: minmax(0, 1fr);
         row-gap: 0;
       }
-      .scan-needs dd,
       .scan-facts dd {
         margin-bottom: var(--space-2);
       }
-      .scan-needs dd:last-child,
       .scan-facts dd:last-child {
         margin-bottom: 0;
       }

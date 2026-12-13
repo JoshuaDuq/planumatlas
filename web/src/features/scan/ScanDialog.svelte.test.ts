@@ -212,40 +212,48 @@ describe('Scan dialog', () => {
     expect(counts.prepared).toBe(1);
     expect(document.activeElement).toBe(dialog().querySelector('h2'));
     expect(text('h2')).toBe('Open your scan');
-    expect(text('.scan-privacy')).toContain('No files are uploaded or shared in links.');
-    expect(text('h3')).toBe('T1 processing');
+    expect(text('.scan-methods')).toContain('No files are uploaded or shared in links.');
+    expect(dialog().querySelector('.scan-opens')!.getAttribute('aria-label')).toBe('T1 processing');
     expect(
       [...dialog().querySelectorAll('.scan-part-name')].map((name) => name.textContent),
     ).toEqual(['Segmentation', 'Cortical surfaces and registration']);
     expect([...dialog().querySelectorAll('dt')].map((dt) => dt.textContent)).toEqual([
+      'Files',
+      'Folders',
       'T1-weighted MRI',
       'Subject folder',
-      'WebGPU',
-      'FreeSurfer licence',
+      'Segmentation',
+      'Cortical surfaces and registration',
     ]);
-    // What a T1 and a subject folder give.
-    expect(text('.scan-facts dd')).toContain('Estimates only, without CSV export.');
-    expect(text('.scan-facts dd:last-child')).toContain('Export one subject or a batch as CSV.');
-    expect(text('.scan-methods')).toContain('Not for diagnosis.');
+    // The rest is one closed section: what a T1 and a subject folder give, and what each part does.
+    const more = dialog().querySelector('details')!;
+    expect(more.open).toBe(false);
+    expect(more.querySelector('summary')!.textContent.trim()).toBe('Inputs and processing');
+    const facts = [...more.querySelectorAll('dd')].map((dd) => dd.textContent);
+    expect(facts[2]).toContain('Estimates only, without CSV export.');
+    expect(facts[3]).toContain('Export one subject or a batch as CSV.');
     // The counts are mindsnap's own: Desikan-Killiany's regions and the aseg structures drawn.
-    expect(text('.scan-part-body')).toMatch(
+    expect(facts[4]).toMatch(
       /68 Desikan-Killiany cortical regions and estimates volumes for 32 subcortical structures/,
     );
-    // Whether TopoFit can run here is asked of the browser.
-    await expect.poll(() => text('.scan-needs dd')).toBe('Available in this browser.');
+    expect(text('.scan-methods')).toContain('Not for diagnosis.');
+    // Whether TopoFit can run here is asked of the browser, and said only where it cannot.
+    await expect.poll(() => part(1).status).toBe('Ready');
+    expect(dialog().querySelector('p.scan-need')).toBeNull();
     await expect
       .element(page.getByRole('link', { name: /^Method and limits/ }))
       .toHaveAttribute('href', expect.stringMatching(/docs\/features\/your-scan\.html$/));
 
     const choose = page.getByRole('button', { name: 'Choose a file…' });
-    await expect
-      .element(choose)
-      .toHaveAccessibleDescription(
-        '3D T1-weighted MRI in NIfTI (.nii, .nii.gz) or MGH (.mgz, .mgh), DICOM files or a Planum archive (.zip).',
-      );
+    const taken =
+      'A T1-weighted MRI as NIfTI, MGH or DICOM, a FreeSurfer or FastSurfer subject folder, or a Planum archive.';
+    await expect.element(choose).toHaveAccessibleDescription(taken);
     await expect
       .element(page.getByRole('button', { name: 'Choose a folder…' }))
-      .toHaveAccessibleDescription(/FreeSurfer or FastSurfer subject.*SUBJECTS_DIR/);
+      .toHaveAccessibleDescription(taken);
+    // The extensions and the folders taken are spelled out in the closed section.
+    expect(facts[0]).toContain('(.nii, .nii.gz)');
+    expect(facts[1]).toMatch(/FreeSurfer or FastSurfer subject.*SUBJECTS_DIR/);
     const input = dialog().querySelector<HTMLInputElement>('input[accept^=".nii"]')!;
     expect(input.accept.split(',')).toEqual([
       '.nii',
@@ -419,7 +427,7 @@ describe('Scan dialog', () => {
     render(Fixture, { lang: 'en', scan });
     await open();
     await expect.poll(() => part(1)).toEqual({ status: 'Needs WebGPU', mark: 'pending' });
-    expect(text('.scan-needs dd')).toBe(
+    expect(text('p.scan-need')).toBe(
       'This browser has none: the cortex is meshed from the labels, and no surface area is measured.',
     );
   });
@@ -454,7 +462,7 @@ describe('Scan dialog', () => {
 
     scan.checks = 'loaded';
     choose('license.txt');
-    await expect.poll(status).toMatch(/^Loaded\. It is kept in this browser/);
+    await expect.poll(status).toBe('FreeSurfer licence loaded and kept in this browser.');
     const remove = page.getByRole('button', { name: 'Remove licence' });
     await expect.element(remove).toHaveFocus();
     expect(row().querySelector('a')).toBeNull();

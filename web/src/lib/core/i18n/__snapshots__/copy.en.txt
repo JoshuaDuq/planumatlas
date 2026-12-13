@@ -3862,6 +3862,10 @@
    "dropping": "Drop the file or folder to open it",
    "choose": "Choose a file…",
    "chooseFolder": "Choose a folder…",
+   "inputs": "A T1-weighted MRI as NIfTI, MGH or DICOM, a FreeSurfer or FastSurfer subject folder, or a Planum archive.",
+   "more": "Inputs and processing",
+   "filesTitle": "Files",
+   "foldersTitle": "Folders",
    "accepts": "3D T1-weighted MRI in NIfTI (.nii, .nii.gz) or MGH (.mgz, .mgh), DICOM files or a Planum archive (.zip).",
    "folders": "A DICOM series, a FreeSurfer or FastSurfer subject, or several subjects in a SUBJECTS_DIR. With a scan open, its TractSeg output folder adds its tracts.",
    "tracts": {
@@ -3897,7 +3901,7 @@
     "stop": "Cancel"
    },
    "privacy": "Processed on this device.",
-   "privacyBody": "No files are uploaded or shared in links. Reloading clears the scan unless you save it in this browser.",
+   "privacyBody": "No files are uploaded or shared in links.",
    "result": "T1 processing",
    "labels": {
     "name": "Segmentation",
@@ -3917,21 +3921,17 @@
     "licence": "Needs a FreeSurfer licence",
     "webgpu": "Needs WebGPU"
    },
-   "device": "WebGPU",
    "deviceBody": {
-    "checking": "Checking this browser…",
-    "fits": "Available in this browser.",
     "labels": "This browser has none: the cortex is meshed from the labels, and no surface area is measured."
    },
    "licence": {
-    "title": "FreeSurfer licence",
     "none": "Without a licence, the cortex shows only Desikan-Killiany labels.",
     "register": "Get a free licence",
     "choose": "Choose license.txt…",
     "checking": "FreeSurfer is checking the licence…",
     "refused": "FreeSurfer’s licence check did not accept this file. Choose the license.txt that FreeSurfer emailed you.",
     "unchecked": "The licence could not be checked. Check the connection, then choose it again.",
-    "loaded": "Loaded. It is kept in this browser, and FreeSurfer’s tools read it on this device.",
+    "loaded": "FreeSurfer licence loaded and kept in this browser.",
     "remove": "Remove licence"
    },
    "timeBody": "The first run downloads models and tools. Registration takes a few minutes on a recent laptop.",
