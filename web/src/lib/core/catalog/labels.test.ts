@@ -124,6 +124,17 @@ test('NextBrain names the supraoptic decussation and keeps its source spelling s
   }
 });
 
+test('NextBrain names the habenulo-interpeduncular tract and keeps its source spelling', () => {
+  for (const source_label_id of [412, 10412]) {
+    const source_name = 'fasciculus_retroflexus_(habenuno-interpeduncular_tract)';
+    const region = { atlas: 'nextbrain', kind: 'tissue-region', source_label_id, source_name };
+    const label = labelOf(region);
+    assert.equal(label.name, 'Fasciculus retroflexus (habenulo-interpeduncular tract)');
+    assert.ok(label.aliases.includes('Fasciculus retroflexus (habenuno-interpeduncular tract)'));
+    assert.equal(labelOf(region, 'fr').name, 'Fascicule rétroflexe');
+  }
+});
+
 test('NextBrain’s Desikan-Killiany cortex, published run together, is written out', () => {
   const cortex = (source_name: string, source_label_id: number) =>
     labelOf({

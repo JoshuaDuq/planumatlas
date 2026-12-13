@@ -49,6 +49,10 @@ const NEXTBRAIN_LABELS_EN: Record<string, Pick<RegionLabel, 'name' | 'aliases'>>
     name: 'Supraoptic decussation',
     aliases: ['Supraoptic dicussation'],
   },
+  'fasciculus_retroflexus_(habenuno-interpeduncular_tract)': {
+    name: 'Fasciculus retroflexus (habenulo-interpeduncular tract)',
+    aliases: ['Fasciculus retroflexus (habenuno-interpeduncular tract)'],
+  },
 };
 
 function alphabeticalBucket(code: string): string {
