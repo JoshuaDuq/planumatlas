@@ -1,7 +1,8 @@
 import type { Mesh, Plane } from 'three';
 import { lesionBundles } from '../../core/lesion/tracts.ts';
 import type { Region } from '../../types/index.ts';
-import type { EngineLesion, LesionMeasurement, LesionSphere, TractCrossing } from '../api.ts';
+import type { EngineLesion, LesionMeasurement, LesionSphere } from '../api.ts';
+import type { Tracts } from '../diffusion/tracts.ts';
 import type { TissueAtlasRecord, TissueMetadata } from '../tissues/gpu-sections.ts';
 import { loadVolume as loadPublishedVolume } from '../slices/volume.ts';
 import type { Volume, VolumeFile } from '../slices/volume.ts';
@@ -31,16 +32,7 @@ export interface LesionOptions {
   /** Where `tissue-labels.json`'s files resolve from. */
   baseUrl: string | URL;
   /** The anatomy's own tracts, or null when its tracts are another subject's. */
-  tracts: {
-    readonly bundles: readonly { id: string }[];
-    crossing(
-      sphere: LesionSphere,
-      ids: readonly string[],
-      onBundle?: (counted: number, total: number) => void,
-    ): Promise<TractCrossing[]>;
-    showCrossing(id: string, sphere: LesionSphere): Promise<void>;
-    clearCrossing(): void;
-  } | null;
+  tracts: Tracts['own'];
   invalidate: () => void;
   /** Download and decode one label volume. */
   loadVolume?: (record: VolumeFile, baseUrl: string | URL) => Promise<Volume>;
