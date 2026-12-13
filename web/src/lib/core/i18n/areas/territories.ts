@@ -1,7 +1,8 @@
 export const en = {
   heading: 'Typical arterial supply',
   basis: {
-    vertices: 'Share of this region’s pial vertices in each territory.',
+    vertices:
+      'Share of this region’s vertices in each territory, sampled halfway between the pial and white matter surfaces.',
     voxels: 'Share of this region’s voxels in each territory.',
   },
   unassigned: (share: string) => `${share} lies in no territory the atlas draws.`,
@@ -19,7 +20,8 @@ export const en = {
 export const fr: typeof en = {
   heading: 'Vascularisation artérielle typique',
   basis: {
-    vertices: 'Part des sommets piaux de cette région dans chaque territoire.',
+    vertices:
+      'Part des sommets de cette région dans chaque territoire, mesurée à mi-distance entre la surface piale et celle de la substance blanche.',
     voxels: 'Part des voxels de cette région dans chaque territoire.',
   },
   unassigned: (share: string) => `${share} ne se trouve dans aucun territoire de l’atlas.`,

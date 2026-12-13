@@ -1,6 +1,6 @@
 <!--
   Typical arterial supply: the share of the selected region in each arterial territory the
-  registered Liu et al. (2023) atlas draws, by its pial vertices for a cortical area and its voxels
+  registered Liu et al. (2023) atlas draws, by its mid-thickness vertices for a cortical area and its voxels
   otherwise. A structure too small for shares names the territories within the registration's
   landing error of it. A region the atlas does not reach has no section; it stays mounted so its
   open state survives from one selection to the next.

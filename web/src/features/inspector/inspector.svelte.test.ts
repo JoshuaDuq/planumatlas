@@ -1668,11 +1668,11 @@ describe('typical arterial supply', () => {
     await expectAxeClean();
   });
 
-  test('a cortical area counts its pial vertices; a territory itself and an unreached region have none', async () => {
+  test('cortical shares use mid-thickness samples and are absent for territories and unreached regions', async () => {
     const screen = await render(Fixture, { regionId: 'julich:left:2' });
     section('Typical arterial supply').open = true;
     expect(text(section('Typical arterial supply'))).toContain(
-      'Share of this region’s pial vertices in each territory.',
+      'Share of this region’s vertices in each territory, sampled halfway between the pial and white matter surfaces.',
     );
     expect(text(section('Typical arterial supply').querySelector('.network-row')!)).toMatch(
       /^Middle cerebral artery, frontal \d+%$/,

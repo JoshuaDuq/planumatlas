@@ -2485,7 +2485,7 @@
  "territories": {
   "heading": "Vascularisation artérielle typique",
   "basis": {
-   "vertices": "Part des sommets piaux de cette région dans chaque territoire.",
+   "vertices": "Part des sommets de cette région dans chaque territoire, mesurée à mi-distance entre la surface piale et celle de la substance blanche.",
    "voxels": "Part des voxels de cette région dans chaque territoire."
   },
   "unassigned": [

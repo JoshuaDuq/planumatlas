@@ -2485,7 +2485,7 @@
  "territories": {
   "heading": "Typical arterial supply",
   "basis": {
-   "vertices": "Share of this region’s pial vertices in each territory.",
+   "vertices": "Share of this region’s vertices in each territory, sampled halfway between the pial and white matter surfaces.",
    "voxels": "Share of this region’s voxels in each territory."
   },
   "unassigned": [
