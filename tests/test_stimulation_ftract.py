@@ -8,13 +8,10 @@ from scipy.stats import spearmanr
 from brain_model.layers import stimulation_ftract
 from brain_model.sources import ROOT
 from tests.definitions import read_changed_definition
+from tests.regions import published_regions
 from tests.script_support import load_script
 
 fetch = load_script("fetch_stimulation_ftract")
-
-
-def published_regions():
-    return json.loads((ROOT / "public/models/cdmd/manifest.json").read_text())["regions"]
 
 
 def test_julich_areas_take_the_ftract_area_of_their_name_in_their_own_hemisphere():

@@ -6,14 +6,11 @@ from scipy.stats import false_discovery_control
 
 from brain_model.layers import disorder_effects
 from brain_model.sources import ROOT
+from tests.regions import published_regions
 from tests.script_support import load_script
 
 fetch = load_script("fetch_disorder_effects")
 STRUCTURES = yaml.safe_load(disorder_effects.DEFINITION.read_text())["structures"]
-
-
-def published_regions():
-    return json.loads((ROOT / "public/models/cdmd/manifest.json").read_text())["regions"]
 
 
 def write_table(path, header, rows, delimiter=","):

@@ -6,13 +6,10 @@ import pytest
 from brain_model.layers import stimulation_responses
 from brain_model.sources import ROOT
 from tests.definitions import read_changed_definition
+from tests.regions import published_regions
 from tests.script_support import load_script
 
 fetch = load_script("fetch_stimulation_responses")
-
-
-def published_regions():
-    return json.loads((ROOT / "public/models/cdmd/manifest.json").read_text())["regions"]
 
 
 def parcel(channels, subjects):

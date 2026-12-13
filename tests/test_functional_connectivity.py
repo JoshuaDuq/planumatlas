@@ -7,13 +7,10 @@ import yaml
 
 from brain_model.layers import functional_connectivity
 from brain_model.sources import ROOT
+from tests.regions import published_regions
 from tests.script_support import load_script
 
 derive = load_script("derive_functional_connectivity")
-
-
-def published_regions():
-    return json.loads((ROOT / "public/models/cdmd/manifest.json").read_text())["regions"]
 
 
 def write_archive(path, matrices):

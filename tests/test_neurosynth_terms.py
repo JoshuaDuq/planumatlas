@@ -5,6 +5,7 @@ import yaml
 
 from brain_model.layers import cab_np, neuropsych_domains, neurosynth_terms
 from brain_model.sources import read_config
+from tests.regions import hcp_regions
 
 
 def atlas_table(z=None):
@@ -31,9 +32,7 @@ def scores(terms):
 
 
 def regions():
-    areas, _ = cab_np.read_label_key()
-    return [{"id": f"hcp-mmp:{side}:{index}", "atlas": "hcp-mmp", "hemisphere": side,
-             "source_name": name, "kind": "cortex"} for index, (side, name) in enumerate(areas, start=1)] + [
+    return hcp_regions() + [
         {"id": "aseg:left:18", "atlas": "aseg", "hemisphere": "left", "source_name": "Left-Amygdala",
          "kind": "structure"},
         {"id": "aseg:left:4", "atlas": "aseg", "hemisphere": "left", "source_name": "Left-Lateral-Ventricle",

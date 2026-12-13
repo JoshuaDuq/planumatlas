@@ -3,6 +3,7 @@ import json
 import pytest
 
 from brain_model.layers import cab_np
+from tests.regions import hcp_region
 
 COLUMNS = ["INDEX", "KEYVALUE", "LABEL", "RED", "GREEN", "BLUE", "ALPHA", "HEMISPHERE",
            "NETWORK", "NETWORKKEY", "NETWORKSORTEDORDER", "GLASSERLABELNAME"]
@@ -23,11 +24,6 @@ def write_key(path, rows):
         ])))
     path.write_text("\r\n".join(lines) + "\r\n")
     return path
-
-
-def hcp_region(hemisphere, label, name, kind="cortex"):
-    return {"id": f"hcp-mmp:{hemisphere}:{label}", "atlas": "hcp-mmp",
-            "hemisphere": hemisphere, "source_name": name, "kind": kind}
 
 
 def test_the_published_key_assigns_every_area_in_each_hemisphere_once():

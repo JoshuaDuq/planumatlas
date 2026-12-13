@@ -5,16 +5,7 @@ import yaml
 
 from brain_model.layers import cab_np, neuropsych_domains
 from tests.definitions import read_changed_definition
-
-
-def hcp_region(hemisphere, label, name, kind="cortex"):
-    return {"id": f"hcp-mmp:{hemisphere}:{label}", "atlas": "hcp-mmp",
-            "hemisphere": hemisphere, "source_name": name, "kind": kind}
-
-
-def published_regions():
-    areas, _ = cab_np.read_label_key()
-    return [hcp_region(side, index, name) for index, (side, name) in enumerate(areas, start=1)]
+from tests.regions import hcp_region, hcp_regions
 
 
 def test_every_area_is_scored_for_every_domain():
@@ -28,7 +19,7 @@ def test_every_area_is_scored_for_every_domain():
 def test_an_area_takes_the_domains_it_reaches_strongest_share_of_peak_first():
     definition = neuropsych_domains.read_definition()
     scores = neuropsych_domains.read_scores(definition)
-    regions = published_regions()
+    regions = hcp_regions()
     assigned = neuropsych_domains.assign(regions, definition, scores)
     threshold = definition["threshold_z"]
     peak = {domain: max(areas.values()) for domain, areas in scores["scores"].items()}
@@ -187,7 +178,7 @@ def test_the_partition_names_its_own_terms_without_a_neurosynth_org_page(monkeyp
     # "emotion" is a curated function's term, "trauma" a searched one.
     monkeypatch.setattr(neurosynth_terms, "read_definition", lambda: {
         **definition, "neurosynth_org_missing": {"terms": ["emotion", "trauma"]}})
-    assert neuropsych_domains.partition(published_regions())["neurosynth_org_missing"] == ["emotion"]
+    assert neuropsych_domains.partition(hcp_regions())["neurosynth_org_missing"] == ["emotion"]
 
 
 def test_listed_atlases_take_their_own_parcel_means_and_destrieux_takes_none():
