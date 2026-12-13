@@ -85,7 +85,7 @@ def index_of_value(definition):
 
 def checks(territory, aseg, definition):
     """How well the registered atlas agrees with this brain's own segmentation."""
-    values = {side: value for side, value in zip(SIDES, definition["ventricles"])}
+    values = dict(zip(SIDES, definition["ventricles"]))
     lateral = territory > 0
     lateral &= ~np.isin(territory, definition["ventricles"])
     left, right = np.isin(aseg, LEFT_TISSUE) & lateral, np.isin(aseg, RIGHT_TISSUE) & lateral
