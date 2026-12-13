@@ -337,8 +337,8 @@
 {/snippet}
 
 {#snippet command(plate: KeyPlate)}
-  {#each [plate.action, plate.also] as action (action?.id)}
-    {#if action && onPlateAction}
+  {#each [plate.action, plate.also].filter((action) => action !== undefined) as action (action.id)}
+    {#if onPlateAction}
       <button
         type="button"
         class="stage-key-action"
