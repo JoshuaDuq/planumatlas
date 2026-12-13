@@ -1160,8 +1160,20 @@ describe('the phone sheet', () => {
     expect(choices.querySelectorAll('button')).toHaveLength(2);
     expect(choices.scrollHeight).toBe(choices.clientHeight);
     expect(choices.scrollWidth).toBe(choices.clientWidth);
+    const footer = detailOrList('.compare-bar');
+    const bar = footer.getBoundingClientRect();
+    const picks = choices.getBoundingClientRect();
+    expect(picks.top).toBeGreaterThanOrEqual(bar.top);
+    expect(picks.bottom).toBeLessThanOrEqual(bar.bottom);
+    for (const button of footer.querySelectorAll(':scope > button')) {
+      const action = button.getBoundingClientRect();
+      expect(action.left).toBeGreaterThanOrEqual(picks.right);
+      expect(action.right).toBeLessThanOrEqual(bar.right);
+      expect(action.top).toBeGreaterThanOrEqual(bar.top);
+      expect(action.bottom).toBeLessThanOrEqual(bar.bottom);
+    }
     expect(detailOrList('.function-picker').clientHeight).toBeGreaterThanOrEqual(44);
-    expect(choices.getBoundingClientRect().bottom).toBeLessThanOrEqual(innerHeight);
+    expect(bar.bottom).toBeLessThanOrEqual(innerHeight);
   });
 
   test('the sheet’s containers carry the home-indicator padding once, not the panels inside them', async () => {

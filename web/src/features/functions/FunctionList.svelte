@@ -20,13 +20,12 @@
   import type { Explorer } from '../../lib/types/index.ts';
   import { createDebouncedAnnouncer } from '../../lib/ui/announcer.svelte.ts';
   import EmptyState from '../../lib/ui/EmptyState.svelte';
-  import { iconGraphic } from '../../lib/ui/IconButton.svelte';
-  import { isKeyboardActivation } from '../../lib/ui/instant.ts';
   import { listNav } from '../../lib/ui/list-nav.ts';
   import QueryMatch from '../../lib/ui/QueryMatch.svelte';
   import { maintainSearchScroll } from '../../lib/ui/search-scroll.svelte.ts';
   import SearchBridge from '../../lib/ui/SearchBridge.svelte';
   import AboutData from '../info/AboutData.svelte';
+  import ComparePicks from './ComparePicks.svelte';
   import type { FunctionExplorer } from './functions-explorer.svelte.ts';
   import { functionList, resultsSentence, type FunctionRow } from './functions-view.ts';
   import { REGION_ROWS_SHOWN } from '../../lib/types/constants.ts';
@@ -175,13 +174,6 @@
   function clear() {
     model.setQuery('');
     input?.focus();
-  }
-
-  // A previous search may have taken the checked row out of the list. The keyboard
-  // can replace it immediately, without a pointer press summoning a phone keyboard.
-  function removePick(id: string, event: MouseEvent) {
-    model.togglePick(id);
-    if (isKeyboardActivation(event)) model.focusSearch();
   }
 </script>
 
@@ -337,28 +329,17 @@
 </div>
 {#if model.exploring && model.comparing}
   <div class="compare-bar">
-    <div class="compare-choices">
-      {#each picks as { id, name } (id)}
-        <button
-          type="button"
-          class="compare-remove"
-          aria-label={copy.compareRemove(name)}
-          data-tooltip={copy.compareRemove(name)}
-          onclick={(event) => removePick(id, event)}
-        >
-          {@render iconGraphic('close')}
-          <span>{name}</span>
-        </button>
-      {/each}
-      <p class="compare-picked" class:visually-hidden={full} aria-live="polite" aria-atomic="true">
+    <p class="compare-picked">
+      <ComparePicks {model} {picks} />
+      <span class:visually-hidden={full} aria-live="polite" aria-atomic="true">
         {#if picks.length}
           <span class="visually-hidden">{picks.map((pick) => pick.name).join(' · ')}. </span>
         {/if}
         <span class:compare-hint={picks.length > 0}>
           {full ? copy.compareFull : copy.comparePrompt(picks.length)}
         </span>
-      </p>
-    </div>
+      </span>
+    </p>
     <button
       type="button"
       class="compare-open"
@@ -714,13 +695,13 @@
     .compare-bar {
       flex: none;
       display: flex;
-      align-items: center;
+      align-items: safe center;
       gap: var(--space-3);
       padding: var(--space-2) var(--panel-inset);
       border-top: 1px solid var(--border-subtle);
       background: var(--surface-base);
     }
-    .compare-choices {
+    .compare-picked {
       position: relative;
       flex: 1;
       min-width: 0;
@@ -731,38 +712,8 @@
       text-wrap: pretty;
     }
     .compare-hint {
+      display: block;
       color: var(--text-tertiary);
-    }
-    .compare-remove {
-      display: flex;
-      align-items: center;
-      gap: var(--space-2);
-      width: 100%;
-      min-height: var(--control-height);
-      padding: var(--space-1) 0;
-      border: 0;
-      border-radius: var(--radius-control);
-      background: none;
-      color: var(--text-primary);
-      font: inherit;
-      text-align: left;
-    }
-    .compare-remove :global(svg) {
-      flex: none;
-      width: 14px;
-      height: 14px;
-      color: var(--accent);
-    }
-    .compare-remove:focus-visible {
-      outline-offset: -2px;
-    }
-    @media (hover: hover) and (pointer: fine) {
-      .compare-remove:hover {
-        background: var(--surface-hover);
-      }
-    }
-    .compare-remove:active {
-      background: var(--surface-pressed);
     }
     /* A primary button at the panel's control height, its edge drawn even while it waits for a pick. */
     .compare-open {
@@ -813,16 +764,9 @@
       }
     }
     /* In a shallow comparison panel the search scrolls with the picks, leaving the action in view. */
-    @container explorer-list (max-height: 18rem) {
+    @container explorer-list (max-height: 19rem) {
       .compare-bar {
-        padding-block: var(--space-1);
-      }
-      .compare-choices {
-        /* Leave one result row above the bar, its padding and its top rule. */
-        max-height: max(
-          var(--control-height),
-          calc(100cqh - var(--row-height) - 2 * var(--space-1) - 1px)
-        );
+        max-height: 55%;
         overflow-y: auto;
         overscroll-behavior: contain;
       }
@@ -846,6 +790,33 @@
       }
       .function-picker:has(+ .compare-bar) .function-row {
         scroll-margin-block-start: 0;
+      }
+    }
+    /* In the shortest panels put the actions to the right of the selections.
+     * Reserve one result row and let long choices scroll independently. */
+    @container explorer-list (max-height: 17.5rem) {
+      .compare-bar:has(> .compare-open) {
+        --choices-height: max(
+          var(--control-height),
+          calc(100cqh - var(--row-height) - 2 * var(--space-1) - 1px)
+        );
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) fit-content(6rem);
+        gap: var(--space-1) var(--space-2);
+        padding: var(--space-1) var(--space-2);
+        max-height: calc(var(--choices-height) + 2 * var(--space-1) + 1px);
+      }
+      .compare-bar:has(> .compare-open) .compare-picked {
+        grid-area: 1 / 1 / span 2 / 2;
+        max-height: var(--choices-height);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+      .compare-open:only-of-type {
+        grid-area: 1 / 2 / span 2 / 3;
+      }
+      .compare-open {
+        padding-inline: var(--space-2);
       }
     }
     /* The region's note follows its rows, not before: data first, then what it does not mean. */
