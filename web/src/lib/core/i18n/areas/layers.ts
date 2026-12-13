@@ -29,7 +29,7 @@ export const en = {
   shown: 'On the brain: layer IV’s share of the cortex’s thickness, from BigBrain.',
   note: 'A neural network segmented six cortical layers in BigBrain, the post-mortem brain of a 65-year-old man. Before postprocessing, it correctly classified an average of 83% of points in held-out test regions. Registration and parcel names transfer these estimates to the brain shown here.',
   basis:
-    'A share is the layer’s mean thickness over the parcel divided by the six layers’ sum, so the tissue’s shrinkage does not change it.',
+    'Each share is the layer’s area-weighted mean thickness divided by the sum for all six layers. Uniform shrinkage cancels out in this ratio.',
   failed: 'The layers could not be downloaded.',
   retry: 'Retry',
   paper: 'Paper (Wagstyl et al. 2020)',
@@ -58,7 +58,7 @@ export const fr: typeof en = {
   shown: 'Sur le cerveau : la part de la couche IV dans l’épaisseur du cortex, d’après BigBrain.',
   note: 'Un réseau de neurones a segmenté les six couches corticales de BigBrain, le cerveau d’un homme de 65 ans examiné après sa mort. Avant le post-traitement, il a correctement classé en moyenne 83 % des points des régions de test exclues de l’entraînement. Le recalage et le nom des parcelles permettent de reporter ces estimations sur le cerveau affiché.',
   basis:
-    'Une part est l’épaisseur moyenne de la couche sur la parcelle divisée par la somme des six couches, si bien que la rétraction du tissu ne la change pas.',
+    'Chaque part est l’épaisseur moyenne de la couche, pondérée par la surface, divisée par la somme des moyennes des six couches. Une rétraction uniforme du tissu ne change pas ce rapport.',
   failed: 'Les couches n’ont pas pu être téléchargées.',
   retry: 'Réessayer',
   paper: 'Article (Wagstyl et al. 2020)',

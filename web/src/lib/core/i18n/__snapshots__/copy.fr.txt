@@ -1462,7 +1462,7 @@
   "paint": "Peindre la couche IV sur tout le cortex",
   "shown": "Sur le cerveau<NNBSP>: la part de la couche IV dans l’épaisseur du cortex, d’après BigBrain.",
   "note": "Un réseau de neurones a segmenté les six couches corticales de BigBrain, le cerveau d’un homme de 65 ans examiné après sa mort. Avant le post-traitement, il a correctement classé en moyenne 83<NNBSP>% des points des régions de test exclues de l’entraînement. Le recalage et le nom des parcelles permettent de reporter ces estimations sur le cerveau affiché.",
-  "basis": "Une part est l’épaisseur moyenne de la couche sur la parcelle divisée par la somme des six couches, si bien que la rétraction du tissu ne la change pas.",
+  "basis": "Chaque part est l’épaisseur moyenne de la couche, pondérée par la surface, divisée par la somme des moyennes des six couches. Une rétraction uniforme du tissu ne change pas ce rapport.",
   "failed": "Les couches n’ont pas pu être téléchargées.",
   "retry": "Réessayer",
   "paper": "Article (Wagstyl et al. 2020)",
