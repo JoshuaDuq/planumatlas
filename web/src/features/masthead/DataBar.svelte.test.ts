@@ -464,7 +464,7 @@ describe('DataBar lists', () => {
     for (const [id, name, set] of [
       ['layers:hcp-mmp', 'Layer IV', /^Set by a region’s sheet: layer IV’s share/],
       ['disorder:scz', 'Disorder', /^Set by a region’s sheet: one disorder’s/],
-      ['connectivity:julich:left:1', 'Connectivity', /^Set by a region’s sheet: the outlined/],
+      ['connectivity:julich:left:1', 'Connectivity', /connectivity with the area named in the key/],
     ] as const) {
       await view.rerender({ bar: barProps({ paint: { id, colors: new Map() } }) });
       expect(chosen('Colour')).toBe(name);

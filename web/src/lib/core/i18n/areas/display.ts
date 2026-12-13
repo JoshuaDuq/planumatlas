@@ -62,7 +62,7 @@ export const en = {
     highlight:
       'Set by you: the regions you highlighted, in the colours you chose; your own marks, not data. Choose a colour to replace it.',
     connectivity:
-      'Set by a region’s sheet: the outlined area’s resting functional connectivity with every other (group mean of 200 adults). Choose a colour to replace it.',
+      'The map shows resting functional connectivity with the area named in the key (group mean of 200 adults). Choose a colour to replace it.',
     disorder:
       'Set by a region’s sheet: one disorder’s case–control differences (ENIGMA consortium) on Desikan-Killiany. Choose a colour to replace it.',
     layers:
@@ -183,7 +183,7 @@ export const fr: typeof en = {
   },
   paintTitles: {
     connectivity:
-      'Choisi dans la fiche d’une région : la connectivité fonctionnelle de repos de l’aire entourée avec toutes les autres (moyenne de groupe de 200 adultes). Choisissez une couleur pour la remplacer.',
+      'La carte montre la connectivité fonctionnelle au repos avec l’aire nommée dans la légende (moyenne de groupe de 200 adultes). Choisissez une couleur pour la remplacer.',
     disorder:
       'Choisi dans la fiche d’une région : les différences patients-témoins d’un trouble (consortium ENIGMA) sur Desikan-Killiany. Choisissez une couleur pour la remplacer.',
     layers:
