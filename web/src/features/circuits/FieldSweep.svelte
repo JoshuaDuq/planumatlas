@@ -73,10 +73,11 @@
     focus && SWEEP_SIDES.some((side) => areaAt(focus!, 'all', side, 'beyond') > 0),
   );
   const ceiling = $derived(sweepHeight(points, area));
-  const scale = $derived(new Intl.NumberFormat(lang, { maximumFractionDigits: 1 }));
+  // A template prediction: whole mm², no finer.
+  const scale = $derived(new Intl.NumberFormat(lang, { maximumFractionDigits: 0 }));
   const coords = $derived(new Intl.NumberFormat(lang, { maximumFractionDigits: 2 }));
   function mm(v: number) {
-    return v > 0 && v < 0.1 ? '<' + scale.format(0.1) : scale.format(v);
+    return v > 0 && v < 0.5 ? '<' + scale.format(1) : scale.format(v);
   }
   function degrees(v: number) {
     return coords.format(v) + '°';

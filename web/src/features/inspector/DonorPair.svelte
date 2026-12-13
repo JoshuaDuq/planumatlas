@@ -53,7 +53,8 @@
   let left = $state<DonorWindow>();
   let right = $state<DonorWindow>();
   let query = $state('');
-  let same = $state(false);
+  // Sections of two donors differ in cutting plane and level.
+  let same = $state(true);
   let step = $state(2);
   let outlines = $state(true);
   let ruler = $state(false);

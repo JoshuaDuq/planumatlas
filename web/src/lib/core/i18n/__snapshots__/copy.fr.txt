@@ -4012,7 +4012,7 @@
   "selected": "Sélection",
   "add": "Ajouter",
   "cells": "Cellules par (0,1<NNBSP>mm)³",
-  "cellNote": "Moyenne ± écart-type des images. Le comptage inclut tous les corps cellulaires segmentés. Les deux hémisphères renvoient au même échantillon pour une aire.",
+  "cellNote": "Moyenne ± écart-type des images. Le comptage inclut tous les corps cellulaires segmentés. Les deux hémisphères renvoient au même échantillon pour une aire. Les cellules ont été comptées dans quelques images par aire, les épaisseurs moyennées sur toute la parcelle.",
   "patches": [
    "[\"Alpha\"] → \"Alpha images\"",
    "[\"\"] → \" images\""

@@ -36,7 +36,7 @@ export const en = {
   add: 'Add',
   cells: 'Cells per (0.1 mm)³',
   cellNote:
-    'Mean ± sample SD across image patches. Counts include all segmented cell bodies. Both hemispheres refer to the same sample for an area.',
+    'Mean ± sample SD across image patches. Counts include all segmented cell bodies. Both hemispheres refer to the same sample for an area. Cells were counted in a few image patches per area, the thicknesses averaged over the whole parcel.',
   patches: (n: number) => n + ' patches',
   missing: 'No cell counts for the remaining parcels.',
   csv: 'Save all six layers as CSV',
@@ -84,7 +84,7 @@ export const fr: typeof en = {
   add: 'Ajouter',
   cells: 'Cellules par (0,1 mm)³',
   cellNote:
-    'Moyenne ± écart-type des images. Le comptage inclut tous les corps cellulaires segmentés. Les deux hémisphères renvoient au même échantillon pour une aire.',
+    'Moyenne ± écart-type des images. Le comptage inclut tous les corps cellulaires segmentés. Les deux hémisphères renvoient au même échantillon pour une aire. Les cellules ont été comptées dans quelques images par aire, les épaisseurs moyennées sur toute la parcelle.',
   patches: (n) => n + ' images',
   missing: 'Aucun comptage cellulaire pour les autres parcelles.',
   csv: 'Enregistrer les six couches en CSV',

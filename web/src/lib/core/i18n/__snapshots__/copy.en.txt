@@ -4012,7 +4012,7 @@
   "selected": "Selected",
   "add": "Add",
   "cells": "Cells per (0.1<NNBSP>mm)³",
-  "cellNote": "Mean ± sample SD across image patches. Counts include all segmented cell bodies. Both hemispheres refer to the same sample for an area.",
+  "cellNote": "Mean ± sample SD across image patches. Counts include all segmented cell bodies. Both hemispheres refer to the same sample for an area. Cells were counted in a few image patches per area, the thicknesses averaged over the whole parcel.",
   "patches": [
    "[\"Alpha\"] → \"Alpha patches\"",
    "[\"\"] → \" patches\""
