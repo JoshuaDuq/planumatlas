@@ -100,12 +100,12 @@ test('INSP-58 · a cortical parcel downloads the layers once and shows its six s
   section.open = true;
   // Cell by cell, as a screen reader reads the table: each row headed by its layer.
   expect(cells(section, 'tbody tr')).toEqual([
-    ['I', '8.0%', '31 ± 10'],
-    ['II', '9.0%', '80 ± 24'],
-    ['III', '31.0%', '50 ± 12'],
-    ['IV', '5.0%', '50 ± 25'],
-    ['V', '22.0%', '46 ± 9'],
-    ['VI', '25.0%', '44 ± 8'],
+    ['I', '8.0%', '30.5 ± 9.5'],
+    ['II', '9.0%', '79.5 ± 23.7'],
+    ['III', '31.0%', '50.3 ± 12.3'],
+    ['IV', '5.0%', '49.9 ± 24.5'],
+    ['V', '22.0%', '45.8 ± 8.7'],
+    ['VI', '25.0%', '43.8 ± 7.9'],
   ]);
   expect(
     [...section.querySelectorAll('tbody th')].map((cell) => cell.getAttribute('scope')),

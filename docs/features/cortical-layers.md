@@ -71,7 +71,7 @@ The datasets' own reports compute it this way, and siibra reproduces them. The u
 
 ## Display
 
-**Layers (one histological brain)** sits in the region sheet's **About this region** index for a parcel with shares (Fig. 1c). It is closed at first, and its closed line gives layer IV's share. Opened, it shows a bar in six parts in proportion, layers I to VI, with layer IV in the colour of its paint step. Under the bar a table gives each layer's share to one decimal. For the twelve areas a third column gives cells per (0.1 mm)³ as mean ± SD, with the number of patches below. The note says it is one brain, placed by registration and by parcel name. Links lead to the paper, BigBrainWarp and the area's EBRAINS dataset. The file is downloaded when a cortical region is first shown.
+**Layers (one histological brain)** sits in the region sheet's **About this region** index for a parcel with shares (Fig. 1c). It is closed at first, and its closed line gives layer IV's share. Opened, it shows a bar in six parts in proportion, layers I to VI, with layer IV in the colour of its paint step. Under the bar a table gives each layer's share to one decimal. For the twelve areas a third column gives cells per (0.1 mm)³ as mean ± SD to one decimal, with the number of patches below. The note says it is one brain, placed by registration and by parcel name. Links lead to the paper, BigBrainWarp and the area's EBRAINS dataset. The file is downloaded when a cortical region is first shown.
 
 In the **Anatomy** tab, **Paint layer IV across the cortex** colours every parcel of the shown atlas by its layer IV share on one sequential scale, with a key. As for a disorder's paint, a ruled strip in the section names the paint and holds **Restore previous view**, which ends it. Painting ends a connectivity or disorder paint and sets the reader's highlights aside until it ends. Another tab ends it.
 
@@ -113,7 +113,7 @@ Example shares, in thousandths:
 | Desikan-Killiany left postcentral | 124 | 104 | 260 | 86 | 189 | 237 |
 | Desikan-Killiany left pericalcarine | 120 | 93 | 255 | 163 | 166 | 203 |
 
-Mean cells per (0.1 mm)³ in layer IV: area 4a 50 (9 patches), area 44 65 (10), hOc1 98 (10), hOc2 100 (5).
+Mean cell densities per (0.1 mm)³ in layer IV are 49.9 in area 4a (9 patches), 64.7 in area 44 (10), 98.2 in hOc1 (10) and 99.8 in hOc2 (5).
 
 ## Limitations
 

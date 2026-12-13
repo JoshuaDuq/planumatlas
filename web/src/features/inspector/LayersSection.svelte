@@ -107,7 +107,7 @@
                 <td>{share(shares[index]!)}</td>
                 {#if cells}
                   <td>
-                    {decimal(cells.mean[index], 0, lang)} ± {decimal(cells.sd[index], 0, lang)}
+                    {decimal(cells.mean[index], 1, lang)} ± {decimal(cells.sd[index], 1, lang)}
                   </td>
                 {/if}
               </tr>
