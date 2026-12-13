@@ -16,6 +16,10 @@ export type Partition = (typeof partitions)[number];
 export const maps = { yeo7: 'Yeo 7', yeo17: 'Yeo 17', cab: 'CAB-NP' };
 export type Side = 'left' | 'right' | 'both';
 export const outside = 'unassigned';
+/** The map a painted one is first compared with: the independently derived one. Yeo 17 refines
+ * Yeo 7's parcels, so that pair would mostly show the one inside the other. */
+export const partnerOf = (painted: Partition): Partition => (painted === 'cab' ? 'yeo7' : 'cab');
+
 export const pairFiles = (manifest: Manifest) =>
   comparisonDeclaration(manifest, ['hcp-mmp', 'schaefer']);
 

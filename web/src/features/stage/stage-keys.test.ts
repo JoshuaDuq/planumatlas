@@ -4,7 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { LOBE_COLORS, lobeRows } from '../../lib/core/catalog/lobes.ts';
 import { anatomies, readModel } from '../../lib/core/catalog/test-support.ts';
 import type { Legend } from '../../lib/core/state/paint.ts';
-import type { Region } from '../../lib/types/index.ts';
+import type { Region, Rgb } from '../../lib/types/index.ts';
 import {
   defaultOpen,
   highlightCaption,
@@ -181,6 +181,23 @@ describe('keyPlates', () => {
       names(keyPlates(sources({ surfaceColor: 'thickness', thickness: [1, 4], legend }))),
     ).toEqual(['paint']);
     expect(keyPlates(sources({ surfaceColor: 'thickness' }))).toEqual([]);
+  });
+
+  test('each network key offers the map comparison as a second command, where it is published', () => {
+    const plate = (extra: Partial<KeySources>) => keyPlates(sources(extra))[0]!;
+    const networks17 = { networks: ['Default'], colors: { Default: [1, 2, 3] as Rgb } };
+    for (const surfaceColor of ['network', 'network-17', 'cab-np'] as const) {
+      expect(plate({ surfaceColor, networks17, networkMaps: true }).also).toEqual({
+        id: 'network-maps',
+        label: 'Compare network maps',
+      });
+      expect(plate({ surfaceColor, networks17 }).also).toBeUndefined();
+    }
+    // The matrix stays the first command under Yeo 7, and the striatal map compares nothing.
+    expect(
+      plate({ surfaceColor: 'network', networkMatrix: true, networkMaps: true }).action!.id,
+    ).toBe('network-matrix');
+    expect(plate({ surfaceColor: 'striatal', networkMaps: true }).also).toBeUndefined();
   });
 
   test('NETM-03 Yeo’s networks’ key alone offers the correlation matrix, where it is published', () => {

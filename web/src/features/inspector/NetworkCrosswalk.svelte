@@ -10,6 +10,7 @@
     networkCsv,
     networkSources,
     partitions,
+    partnerOf,
     maps,
     pairFiles,
     outside,
@@ -63,9 +64,8 @@
   let loaded = $state.raw<{ input: NetworkIndex; credit: string } | null>(null),
     failure = $state.raw<unknown>(null),
     attempt = $state(0);
-  // The partner is the independently derived map: CAB-NP and Yeo's networks were built apart.
   let from = $state<Partition>(untrack(() => painted));
-  let to = $state<Partition>(untrack(() => (painted === 'cab' ? 'yeo7' : 'cab')));
+  let to = $state<Partition>(untrack(() => partnerOf(painted)));
   let side = $state<Side>('both'),
     order = $state<'area' | 'dice'>('area');
   let chosenA = $state(''),

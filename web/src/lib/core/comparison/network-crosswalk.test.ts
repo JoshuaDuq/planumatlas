@@ -12,6 +12,7 @@ import {
   outside,
   pairFiles,
   partitions,
+  partnerOf,
   rankedRow,
 } from './network-crosswalk.ts';
 import type { ComparisonData } from './catalog.ts';
@@ -30,6 +31,12 @@ function published(id: string) {
 const cdmd = published('cdmd');
 const mni = published('mni152');
 
+test('a painted map is first compared with the independently derived one', () => {
+  assert.deepEqual(
+    (['yeo7', 'yeo17', 'cab'] as const).map((painted) => partnerOf(painted)),
+    ['cab', 'cab', 'yeo7'],
+  );
+});
 const sum = (list: number[]) => list.reduce((s, x) => s + x, 0);
 function close(actual: number, expected: number) {
   assert.ok(Math.abs(actual - expected) < 1e-8, actual + ' vs ' + expected);
