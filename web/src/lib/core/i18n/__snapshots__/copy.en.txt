@@ -1506,7 +1506,7 @@
    "[\"Alpha\"] → \"Centred at Alpha on this brain (surface RAS)\"",
    "[\"\"] → \"Centred at  on this brain (surface RAS)\""
   ],
-  "caveat": "A shape placed on this brain and measured against its 1<NNBSP>mm labels. Not a patient’s lesion; it predicts no deficit.",
+  "caveat": "This simulated lesion is measured on 1<NNBSP>mm label grids and a 0.8<NNBSP>mm grid for NextBrain. Not a patient’s lesion; it predicts no deficit.",
   "measuring": "Measuring…",
   "failed": "The lesion could not be measured.",
   "volumeCaption": "Volume inside, cm³",

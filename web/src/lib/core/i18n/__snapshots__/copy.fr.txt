@@ -1506,7 +1506,7 @@
    "[\"Alpha\"] → \"Centrée en Alpha sur ce cerveau (RAS de surface)\"",
    "[\"\"] → \"Centrée en  sur ce cerveau (RAS de surface)\""
   ],
-  "caveat": "Une forme placée sur ce cerveau et mesurée sur ses étiquettes de 1<NNBSP>mm. Pas la lésion d’un patient<NNBSP>; elle ne prédit aucun déficit.",
+  "caveat": "Cette lésion simulée est mesurée sur des grilles d’étiquettes de 1<NNBSP>mm et sur une grille de 0,8<NNBSP>mm pour NextBrain. Pas la lésion d’un patient<NNBSP>; elle ne prédit aucun déficit.",
   "measuring": "Mesure en cours…",
   "failed": "La lésion n’a pas pu être mesurée.",
   "volumeCaption": "Volume compris, cm³",

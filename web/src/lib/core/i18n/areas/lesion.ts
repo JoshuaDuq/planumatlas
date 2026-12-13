@@ -12,7 +12,7 @@ export const en = {
   meta: (side: string, radius: string, volume: string) => `${side} · ${radius} sphere · ${volume}`,
   centre: (point: string) => `Centred at ${point} on this brain (surface RAS)`,
   caveat:
-    'A shape placed on this brain and measured against its 1\u202fmm labels. Not a patient’s lesion; it predicts no deficit.',
+    'This simulated lesion is measured on 1\u202fmm label grids and a 0.8\u202fmm grid for NextBrain. Not a patient’s lesion; it predicts no deficit.',
   measuring: 'Measuring…',
   failed: 'The lesion could not be measured.',
   volumeCaption: 'Volume inside, cm³',
@@ -109,7 +109,7 @@ export const fr: typeof en = {
     `${side} · sphère de ${radius} · ${volume}`,
   centre: (point: string) => `Centrée en ${point} sur ce cerveau (RAS de surface)`,
   caveat:
-    'Une forme placée sur ce cerveau et mesurée sur ses étiquettes de 1\u202fmm. Pas la lésion d’un patient ; elle ne prédit aucun déficit.',
+    'Cette lésion simulée est mesurée sur des grilles d’étiquettes de 1\u202fmm et sur une grille de 0,8\u202fmm pour NextBrain. Pas la lésion d’un patient ; elle ne prédit aucun déficit.',
   measuring: 'Mesure en cours…',
   failed: 'La lésion n’a pas pu être mesurée.',
   volumeCaption: 'Volume compris, cm³',
