@@ -522,6 +522,8 @@
       striatal={striatalNetworks}
       yeo17={networks17}
       shares17={regionNetworks17}
+      manifest={explorer === 'anatomy' ? manifest : undefined}
+      {onregion}
     />
     <SupplySection {region} {lang} {territories} />
     <Constituents {region} {lang} get={catalog.get} label={catalog.label} {onregion} />
