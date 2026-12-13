@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import type { Manifest } from '../../types/index.ts';
+import { readRepoJson } from '../../../../test/repo.ts';
 import { readModel } from '../catalog/test-support.ts';
 import { tractCatalog } from './catalogs.ts';
 import { tractEnds } from './ends.ts';
@@ -11,12 +12,14 @@ import {
   findRegions,
   opposite,
   toggleDrawn,
+  type TractRun,
 } from './endpoint-search.ts';
 
 const manifest = readModel<Manifest>('cdmd/manifest.json');
 const catalog = tractCatalog('cdmd');
 const ends = tractEnds(catalog)!;
-const index = endpointIndex(manifest, catalog, ends, 'en')!;
+const runs = readRepoJson<{ files: TractRun[] }>('public/diffusion/' + catalog.provenance).files;
+const index = endpointIndex(manifest, catalog, ends, runs, 'en')!;
 const { regions, bundles } = index;
 const frontal = regions.find((r) => r.id === 'destrieux:left:15')!;
 const temporal = regions.find((r) => r.id === 'destrieux:left:38')!;
@@ -31,20 +34,20 @@ test('index includes every labelled Destrieux area and counts only thresholded m
   expect(bundles.find((b) => b.id === 'callosum-2')?.shares.get('destrieux:right:53')).toBe(0.05);
 });
 test('the index refuses the wrong anatomy, an inconsistent denominator, duplicated or unrecognised labels', () => {
-  expect(endpointIndex(manifest, { ...catalog, anatomy: 'mni152' }, ends, 'en')).toBeNull();
+  expect(endpointIndex(manifest, { ...catalog, anatomy: 'mni152' }, ends, runs, 'en')).toBeNull();
   const bad = structuredClone(ends);
   const first = bad.bundles['af-left']!;
   first.ends += 2;
-  expect(endpointIndex(manifest, catalog, bad, 'en')).toBeNull();
+  expect(endpointIndex(manifest, catalog, bad, runs, 'en')).toBeNull();
   first.ends -= 2;
   first.regions.push(first.regions[0]!);
-  expect(endpointIndex(manifest, catalog, bad, 'en')).toBeNull();
+  expect(endpointIndex(manifest, catalog, bad, runs, 'en')).toBeNull();
   first.regions.pop();
   first.regions[0] = ['destrieux:left:-1', 0.3];
-  expect(endpointIndex(manifest, catalog, bad, 'en')).toBeNull();
+  expect(endpointIndex(manifest, catalog, bad, runs, 'en')).toBeNull();
 });
 test('alias and accent search respects tokens, side, and already selected labels', () => {
-  const fr = endpointIndex(manifest, catalog, ends, 'fr')!;
+  const fr = endpointIndex(manifest, catalog, ends, runs, 'fr')!;
   expect(findRegions(fr.regions, 'GFM   moyen', 'left', [], 'fr').map((x) => x.id)).toEqual([
     frontal.id,
   ]);

@@ -1,4 +1,3 @@
-import provenance from '../../../../../public/diffusion/cdmd-sub-013/provenance.json' with { type: 'json' };
 import type { Language, Manifest } from '../../types/index.ts';
 import { labelOf } from '../catalog/labels.ts';
 import { t } from '../i18n/index.ts';
@@ -39,10 +38,18 @@ export interface EndpointRow {
 
 /** The published percentages use all first and last points. The display filters cannot
  * change the denominator. Refuse a mismatched catalog, file, count or cortical label. */
+/** One file of the tracking run's record (the catalogue's `provenance`, its `files`). */
+export interface TractRun {
+  file: string;
+  method?: string;
+  streamlines?: number;
+}
+
 export function endpointIndex(
   manifest: Manifest,
   catalog: TractCatalog,
   ends: TractEnds,
+  runs: readonly TractRun[],
   lang: Language,
 ) {
   if (catalog.id !== 'cdmd-sub-013' || manifest.anatomy.id !== catalog.anatomy) return null;
@@ -72,7 +79,7 @@ export function endpointIndex(
   const bundles: EndpointBundle[] = [];
   for (const bundle of catalog.bundles) {
     const record = ends.bundles[bundle.id];
-    const run = provenance.files.find((x) => catalog.id + '/' + x.file === bundle.file);
+    const run = runs.find((x) => catalog.id + '/' + x.file === bundle.file);
     const method = run?.method;
     if (
       !record ||

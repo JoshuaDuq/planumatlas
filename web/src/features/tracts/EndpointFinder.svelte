@@ -3,6 +3,7 @@
   import type { Language, Manifest } from '../../lib/types/index.ts';
   import type { TractCatalog } from '../../lib/core/diffusion/catalogs.ts';
   import type { TractEnds } from '../../lib/core/diffusion/ends.ts';
+  import { readDiffusionAsset } from '../../lib/core/assets/diffusion-assets.ts';
   import {
     endpointIndex,
     findRegions,
@@ -15,6 +16,7 @@
     MAX_COLUMNS,
     MAX_DRAWN,
     type Scope,
+    type TractRun,
   } from '../../lib/core/diffusion/endpoint-search.ts';
   import { ASSET_BASE } from '../../../build/site.ts';
   import { decimal, grouped, percent, withUnit } from '../../lib/core/format.ts';
@@ -53,7 +55,25 @@
   const copy = $derived(lang === 'fr' ? labels.fr : labels.en);
   const sides = $derived(t(lang, 'sides').capitalized);
   const title = $derived(t(lang, 'diffusion').findByRegion);
-  const data = $derived(endpointIndex(manifest, catalog, ends, lang));
+  // The tracking run's record gives each bundle's method and streamline count; read when opened.
+  let runs = $state.raw<readonly TractRun[] | null>(null);
+  $effect(() => {
+    if (!open || runs) return;
+    let current = true;
+    void readDiffusionAsset(catalog.provenance).then(
+      ({ buffer }) => {
+        if (current)
+          runs = (JSON.parse(new TextDecoder().decode(buffer)) as { files: TractRun[] }).files;
+      },
+      () => {
+        if (current) runs = [];
+      },
+    );
+    return () => {
+      current = false;
+    };
+  });
+  const data = $derived(runs ? endpointIndex(manifest, catalog, ends, runs, lang) : null);
   const floor = $derived(percent(ends.minimum_share, lang));
   const mm = (n: number) => withUnit(decimal(n, 0, lang), 'mm', lang);
   const page = 18;
@@ -329,7 +349,7 @@
           {/if}
         {/if}
       </div>
-    {:else if open}<p role="alert">{copy.unavailable}</p>{/if}
+    {:else if open && runs}<p role="alert">{copy.unavailable}</p>{/if}
   </Dialog>
 </div>
 
