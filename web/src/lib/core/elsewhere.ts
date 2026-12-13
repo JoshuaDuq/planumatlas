@@ -24,21 +24,25 @@ type SearchableCircuit = Pick<Circuit, 'name' | 'route'> & {
   steps: readonly Pick<Landmark, 'name'>[];
 };
 
-/** Guided circuits whose title, route or landmark names hold the localized search words. */
+/** Keep the first reason to show a circuit, including the step index for an unlisted landmark. */
 export function circuitsMatching<C extends SearchableCircuit>(
   circuits: readonly C[],
   query: string,
   lang: Language,
-): C[] {
+) {
   const needle = foldForSearch(query.trim(), lang);
-  if (!needle) return [];
+  const results: { circuit: C; match: 'name' | 'route' | number }[] = [];
+  if (!needle) return results;
   const matches = (text: string) => foldForSearch(text, lang).includes(needle);
-  return circuits.filter(
-    (circuit) =>
-      matches(circuit.name[lang]) ||
-      matches(circuit.route[lang]) ||
-      circuit.steps.some((step) => matches(step.name[lang])),
-  );
+  for (const circuit of circuits) {
+    if (matches(circuit.name[lang])) results.push({ circuit, match: 'name' });
+    else if (matches(circuit.route[lang])) results.push({ circuit, match: 'route' });
+    else {
+      const index = circuit.steps.findIndex((step) => matches(step.name[lang]));
+      if (index !== -1) results.push({ circuit, match: index });
+    }
+  }
+  return results;
 }
 
 /** A list's way on to another tab: "Deficits: 5 lesion profiles match “aphasia”". */

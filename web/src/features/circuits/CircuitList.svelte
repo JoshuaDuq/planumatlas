@@ -16,6 +16,7 @@
   import { createDebouncedAnnouncer } from '../../lib/ui/announcer.svelte.ts';
   import EmptyState from '../../lib/ui/EmptyState.svelte';
   import { listNav } from '../../lib/ui/list-nav.ts';
+  import QueryMatch from '../../lib/ui/QueryMatch.svelte';
   import { maintainSearchScroll } from '../../lib/ui/search-scroll.svelte.ts';
   import SearchBridge from '../../lib/ui/SearchBridge.svelte';
   import SearchField from '../../lib/ui/SearchField.svelte';
@@ -51,7 +52,11 @@
   let query = $state('');
   const words = $derived(query.trim());
   export const searchQuery = () => words;
-  const circuits = $derived(words ? circuitsMatching(model.circuits, words, lang) : model.circuits);
+  const circuits = $derived(
+    words
+      ? circuitsMatching(model.circuits, words, lang)
+      : model.circuits.map((circuit) => ({ circuit, match: null })),
+  );
   const count = $derived(circuits.length);
   const others = $derived(elsewhere(words));
   let input = $state<HTMLInputElement | null>(null);
@@ -195,7 +200,7 @@
           <span class="column-head" aria-hidden="true">{copy.landmarks}</span>
         </h3>
         <ul class="rows" role="list">
-          {#each circuits as circuit (circuit.id)}
+          {#each circuits as { circuit, match } (circuit.id)}
             {@const current = circuit.id === model.lesson.circuit}
             <li>
               <button
@@ -208,8 +213,29 @@
                 onclick={() => model.openCircuit(circuit.id)}
               >
                 <span class="text guided-text">
-                  <span class="row-name">{circuit.name[lang]}</span>
-                  <span class="route">{circuit.route[lang]}</span>
+                  <span class="row-name">
+                    {#if match === 'name'}
+                      <QueryMatch text={circuit.name[lang]} query={words} />
+                    {:else}
+                      {circuit.name[lang]}
+                    {/if}
+                  </span>
+                  {#if typeof match === 'number'}
+                    <span class="landmark-match">
+                      {copy.landmark}
+                      {match + 1} · <QueryMatch
+                        text={circuit.steps[match]!.name[lang]}
+                        query={words}
+                      />
+                    </span>
+                  {/if}
+                  <span class="route" class:matched={match === 'route'}>
+                    {#if match === 'route'}
+                      <QueryMatch text={circuit.route[lang]} query={words} />
+                    {:else}
+                      {circuit.route[lang]}
+                    {/if}
+                  </span>
                 </span>
                 <span class="group-count" aria-hidden="true">{circuit.steps.length}</span>
                 <span class="visually-hidden">, {copy.landmarkCount(circuit.steps.length)}</span>
@@ -325,15 +351,17 @@
       text-wrap: pretty;
       font-weight: 500;
     }
+    .landmark-match,
     .route {
       color: var(--text-secondary);
+      overflow-wrap: anywhere;
       font-size: var(--text-caption);
       font-weight: 400;
       line-height: var(--lh-caption);
       text-wrap: pretty;
     }
-    /* The full route appears at the start of the lesson. */
-    .guided-text .route {
+    /* Never truncate the words that made a route a search result. */
+    .guided-text .route:not(.matched) {
       display: -webkit-box;
       overflow: hidden;
       -webkit-box-orient: vertical;

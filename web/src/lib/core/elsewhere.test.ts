@@ -40,13 +40,15 @@ const circuits = [
 
 test('a circuit is found by its name or its route, in the reader’s language, accents and case folded', () => {
   const ids = (query: string, lang: 'en' | 'fr' = 'en') =>
-    circuitsMatching(circuits, query, lang).map(({ id }) => id);
+    circuitsMatching(circuits, query, lang).map(({ circuit }) => circuit.id);
   assert.deepEqual(ids('basal ganglia'), ['motor']);
   assert.deepEqual(ids('FORNIX'), ['memory']);
   assert.deepEqual(ids('ganglions de la base', 'fr'), ['motor']);
   assert.deepEqual(ids('ganglions de la base'), []);
   assert.deepEqual(ids('hippocampal–diencephalic'), ['memory']);
   assert.deepEqual(ids('  '), []);
+  assert.equal(circuitsMatching(circuits, 'FORNIX', 'en')[0]?.match, 'route');
+  assert.equal(circuitsMatching(circuits, 'motor', 'en')[0]?.match, 'name');
 });
 
 test('localized landmark names are searchable even when the route omits them', () => {
@@ -54,8 +56,9 @@ test('localized landmark names are searchable even when the route omits them', (
     ...circuits[1]!,
     steps: [{ name: { en: 'Left mammillary body', fr: 'Corps mamillaire gauche' } }],
   };
-  assert.deepEqual(circuitsMatching([memory], 'left mammillary body', 'en'), [memory]);
-  assert.deepEqual(circuitsMatching([memory], 'corps mamillaire gauche', 'fr'), [memory]);
+  const found = [{ circuit: memory, match: 0 }];
+  assert.deepEqual(circuitsMatching([memory], 'left mammillary body', 'en'), found);
+  assert.deepEqual(circuitsMatching([memory], 'corps mamillaire gauche', 'fr'), found);
   assert.deepEqual(circuitsMatching([memory], 'left mammillary body', 'fr'), []);
 });
 

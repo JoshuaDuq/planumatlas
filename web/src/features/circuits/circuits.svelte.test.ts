@@ -315,6 +315,7 @@ describe('the list', () => {
     const field = search();
     await field.fill('basal ganglia');
     expect(rows().map((row) => row.dataset.circuit)).toEqual(['motor']);
+    expect(rowOf('motor').querySelector('mark')!.textContent).toBe('Basal ganglia');
     expect(document.querySelector('[data-map]')).toBeNull();
     await expect.poll(() => announcer().textContent).toBe('1 guided circuit found');
     await userEvent.keyboard('{Enter}');
@@ -324,11 +325,29 @@ describe('the list', () => {
     expect(rows()).toHaveLength(43);
   });
 
+  test('a landmark missing from the route appears with its number and original spelling', async () => {
+    mount();
+    await search().fill('primary visual cortex');
+    const row = rowOf('vision');
+    expect(row.querySelector('.landmark-match')!.textContent).toBe(
+      'Landmark 4 · Left primary visual cortex',
+    );
+    expect(row.querySelector('mark')!.textContent).toBe('primary visual cortex');
+    expect(row.querySelector('.route')!.textContent).toContain('left V1');
+    await search().fill('V1');
+    expect(row.querySelector('.landmark-match')).toBeNull();
+    expect(row.querySelector('.route mark')!.textContent).toBe('V1');
+  });
+
   test('search matches a French landmark without accents and offers a clear action when empty', async () => {
     mount('fr');
     const field = search('fr');
     await field.fill('noyau genicule lateral dorsal gauche');
     expect(rows().map((row) => row.dataset.circuit)).toEqual(['vision']);
+    const route = rowOf('vision').querySelector<HTMLElement>('.route')!;
+    expect(route.querySelector('mark')!.textContent).toBe('noyau géniculé latéral dorsal gauche');
+    route.style.width = '120px';
+    expect(route.scrollHeight).toBeLessThanOrEqual(route.clientHeight + 1);
     await field.fill('unmatched landmark');
     await expect.element(page.getByText(/Aucun résultat pour/)).toBeVisible();
     await page.getByRole('button', { name: 'Effacer la recherche' }).click();
