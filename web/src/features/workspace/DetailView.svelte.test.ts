@@ -82,7 +82,7 @@ describe('a region’s detail', () => {
     const lead = detail().querySelector('dl.region-lead')!;
     const rows = [...lead.querySelectorAll('dt')].map((label) => [
       label.textContent,
-      label.nextElementSibling!.textContent,
+      label.nextElementSibling!.textContent!.trim(),
     ]);
     expect(rows.map(([label]) => label)).toEqual(['Network', 'Functions', 'Linked deficits']);
     expect(rows[0]![1]).toMatch(/^Somatomotor 69\s?%$/);
@@ -91,6 +91,22 @@ describe('a region’s detail', () => {
     // Before the commands and the folded measurements.
     const focus = page.getByRole('button', { name: 'Focus', exact: true }).element();
     expect(lead.compareDocumentPosition(focus) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // The preview goes to its whole section, with no change of region or tab.
+    for (const [index, key] of ['network', 'functions', 'deficits'].entries()) {
+      const preview = lead.querySelectorAll('button')[index]!;
+      const section = detail().querySelector<HTMLDetailsElement>(`[data-lead="${key}"] > details`)!;
+      const summary = section.querySelector('summary')!;
+      await userEvent.click(preview);
+      expect(section.open).toBe(true);
+      expect(document.activeElement).toBe(summary);
+      expect(state().selectedRegion!.id).toBe('destrieux:left:29');
+      expect(state().explorer).toBe('anatomy');
+      // Returning to the same preview must not toggle the evidence shut.
+      preview.focus();
+      await userEvent.keyboard('{Enter}');
+      expect(section.open).toBe(true);
+      expect(document.activeElement).toBe(summary);
+    }
   });
 
   test('axe is clean with the search icon above the detail, in both themes', async () => {

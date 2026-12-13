@@ -1399,6 +1399,7 @@
    "functions": "Functions",
    "deficits": "Linked deficits"
   },
+  "leadHint": "Go to the full section",
   "copyValue": {
    "copy": "Copy",
    "copied": "Copied",

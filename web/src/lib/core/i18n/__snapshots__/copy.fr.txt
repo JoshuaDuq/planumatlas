@@ -1399,6 +1399,7 @@
    "functions": "Fonctions",
    "deficits": "Déficits associés"
   },
+  "leadHint": "Aller à la rubrique complète",
   "copyValue": {
    "copy": "Copier",
    "copied": "Copié",

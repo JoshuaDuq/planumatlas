@@ -67,8 +67,12 @@ export function sourceLabel(
 /** How many functions and deficits the lead names; the sections below list them all. */
 const LEAD_NAMES = 2;
 
-/** One labelled row of the lead: what kind of fact it is, then the region's value for it. */
-export type LeadRow = [label: string, value: string];
+/** The preview and the section that holds the underlying evidence share a stable key. */
+export interface LeadRow {
+  section: 'network' | 'functions' | 'deficits';
+  label: string;
+  value: string;
+}
 
 /**
  * The region at a glance for a reader new to it (2026-11-20 review): its network, its strongest
@@ -86,8 +90,10 @@ export function regionLead(
   const copy = t(lang, 'inspector').lead;
   const named = (names: readonly string[]) => names.slice(0, LEAD_NAMES).join(', ');
   const rows: LeadRow[] = [];
-  if (network) rows.push([copy.network, network]);
-  if (functions.length) rows.push([copy.functions, named(functions)]);
-  if (deficits.length) rows.push([copy.deficits, named(deficits)]);
+  if (network) rows.push({ section: 'network', label: copy.network, value: network });
+  if (functions.length)
+    rows.push({ section: 'functions', label: copy.functions, value: named(functions) });
+  if (deficits.length)
+    rows.push({ section: 'deficits', label: copy.deficits, value: named(deficits) });
   return rows;
 }

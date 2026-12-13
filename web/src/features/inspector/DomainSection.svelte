@@ -126,7 +126,7 @@
 </script>
 
 {#if scored && (found.length || terms.length)}
-  <div class="evidence-section">
+  <div class="evidence-section" data-lead="functions">
     <Disclosure
       variant="section"
       summary={copy.heading}

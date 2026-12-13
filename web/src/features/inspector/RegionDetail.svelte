@@ -317,6 +317,17 @@
         lang,
       ),
   );
+  let about: HTMLDivElement;
+  // A preview always takes the reader to its section, even when it is already open.
+  function showSection(key: string) {
+    const section = about.querySelector<HTMLDetailsElement>(`[data-lead="${key}"] > details`);
+    const summary = section?.querySelector('summary');
+    if (!section || !summary) throw new Error(`Missing region section for ${key}.`);
+    section.open = true;
+    summary.focus({ preventScroll: true });
+    summary.scrollIntoView({ block: 'start', inline: 'nearest' });
+  }
+
   // A selected region always names its atlas; the facts and the source label read it.
   const atlasRegion = $derived.by(() => {
     if (region && !region.atlas) throw new Error(`Selected region has no atlas: ${region.id}`);
@@ -355,11 +366,26 @@
     </dl>
     {#if lead?.length}
       <dl class="region-lead">
-        {#each lead as row}
-          <dt>{row[0]}</dt>
-          <dd>{row[1]}</dd>
+        {#each lead as { section, label: caption, value } (section)}
+          <div>
+            <dt id="{uid}-{section}-label">{caption}</dt>
+            <dd>
+              <button
+                type="button"
+                id="{uid}-{section}-preview"
+                aria-labelledby="{uid}-{section}-label {uid}-{section}-preview"
+                aria-describedby="{uid}-lead-hint"
+                data-tooltip={copy.leadHint}
+                onclick={() => showSection(section)}
+              >
+                <span>{value}</span>
+                <span class="chevron" aria-hidden="true"></span>
+              </button>
+            </dd>
+          </div>
         {/each}
       </dl>
+      <span id="{uid}-lead-hint" hidden>{copy.leadHint}</span>
     {/if}
     {#if region.notes}<p class="selected-hint">{region.notes[lang]}</p>{/if}
     <div class="actions">
@@ -470,7 +496,7 @@
     {/if}
   {/if}
   <!-- Two indexes: what is known about the region, then the research data on it. -->
-  <div class="region-index" data-index="about">
+  <div class="region-index" data-index="about" bind:this={about}>
     <h3 class="index-caption">{copy.aboutIndex}</h3>
     <DomainSection {region} {lang} {domains} {onfunction} />
     <NetworkSection

@@ -112,13 +112,13 @@ test('INSP-61 the lead names the network, two functions and two deficits, each o
       'en',
     ),
     [
-      ['Network', 'Somatomotor 69%'],
-      ['Functions', 'Action execution, Pain'],
-      ['Linked deficits', 'Hemiparesis, Apraxia'],
+      { section: 'network', label: 'Network', value: 'Somatomotor 69%' },
+      { section: 'functions', label: 'Functions', value: 'Action execution, Pain' },
+      { section: 'deficits', label: 'Linked deficits', value: 'Hemiparesis, Apraxia' },
     ],
   );
   assert.deepEqual(regionLead({ network: null, functions: [], deficits: ['Aphasie'] }, 'fr'), [
-    ['Déficits associés', 'Aphasie'],
+    { section: 'deficits', label: 'Déficits associés', value: 'Aphasie' },
   ]);
   assert.deepEqual(regionLead({ network: null, functions: [], deficits: [] }, 'en'), []);
 });
