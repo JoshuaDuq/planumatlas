@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test, vi } from 'vitest';
+import { deferred } from '../../../../test/deferred.ts';
 import type { OnProgress, SpinalCordLoad, SurfaceColor } from '../../types/index.ts';
 import type { ModelPort, SectionsPort } from './ports.ts';
 import { createSceneCommands, requiredAtlas } from './scene-commands.ts';
@@ -79,13 +80,7 @@ function fixture({ atlas = 'hcp-mmp', detail = 'aseg', cord = true, nuclei = fal
     loadLayer(id: string, progress?: OnProgress): Promise<void> {
       if (this.layers.has(id)) return Promise.resolve();
       if (!downloads.has(id)) {
-        let resolve!: () => void;
-        let reject!: (error: unknown) => void;
-        const promise = new Promise<void>((resolveLayer, rejectLayer) => {
-          resolve = resolveLayer;
-          reject = rejectLayer;
-        });
-        downloads.set(id, { progress, promise, resolve, reject });
+        downloads.set(id, { progress, ...deferred() });
       }
       return downloads.get(id)!.promise;
     },
@@ -561,10 +556,16 @@ test('STATE-43 downloads running together report their summed progress', async (
   const scene = fixture();
   const cutting = scene.commands.cut('axial', scene.commands.begin());
   await scene.settle();
+  assert.equal(scene.session.assemble({}).status, 'switching');
+  assert.equal(scene.session.assemble({}).progress, null);
   scene.tick('envelopes', 1, 4);
+  const first = scene.session.assemble({}).progress;
+  assert.deepEqual(first, { loaded: 1, total: 4 });
   scene.tick('pam50', 5, 15);
   assert.deepEqual(scene.session.assemble({}).progress, { loaded: 6, total: 19 });
+  assert.deepEqual(first, { loaded: 1, total: 4 });
   await scene.finish('envelopes');
+  assert.deepEqual(scene.session.assemble({}).progress, { loaded: 5, total: 15 });
   await scene.finish('pam50');
   assert.equal(await cutting, true);
   assert.equal(scene.session.assemble({}).status, 'ready');

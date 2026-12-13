@@ -107,18 +107,15 @@ export function createSceneCommands({
   }
 
   function showProgress() {
-    const known = [...downloads.values()].filter((progress) => progress !== null);
-    if (!downloads.size) session.endSwitching();
-    else {
-      session.setSwitching(
-        known.length
-          ? {
-              loaded: known.reduce((sum, progress) => sum + progress.loaded, 0),
-              total: known.reduce((sum, progress) => sum + progress.total, 0),
-            }
-          : null,
-      );
+    let combined: LoadProgress | null = null;
+    for (const progress of downloads.values()) {
+      if (progress === null) continue;
+      combined ??= { loaded: 0, total: 0 };
+      combined.loaded += progress.loaded;
+      combined.total += progress.total;
     }
+    if (downloads.size) session.setSwitching(combined);
+    else session.endSwitching();
     render();
   }
 
