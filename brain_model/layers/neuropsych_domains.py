@@ -178,17 +178,25 @@ def assign(regions, definition, scores):
     return assigned
 
 
+def atlas_parcel_names(atlas, prefix):
+    path = FSAVERAGE / "label" / f"{prefix}.{ATLAS_ANNOTATIONS[atlas]}.annot"
+    return [name.decode() for name in read_annot(path)[2]]
+
+
+def check_parcel_name(region, names):
+    if names[region["source_label_id"]] != region["source_name"]:
+        raise ValueError(f"{region['id']} is not {region['source_name']} on fsaverage")
+
+
 def atlas_keys(regions, atlas):
     """Each cortical region of a listed atlas by its fsaverage key "<side>:<label index>", its name checked there."""
-    names = {hemisphere: [name.decode() for name in read_annot(
-        FSAVERAGE / "label" / f"{prefix}.{ATLAS_ANNOTATIONS[atlas]}.annot")[2]]
-        for prefix, hemisphere in HEMISPHERES.items()}
+    names = {hemisphere: atlas_parcel_names(atlas, prefix)
+             for prefix, hemisphere in HEMISPHERES.items()}
     keys = {}
     for region in regions:
         if region["atlas"] != atlas or region["kind"] != "cortex":
             continue
-        if names[region["hemisphere"]][region["source_label_id"]] != region["source_name"]:
-            raise ValueError(f"{region['id']} is not {region['source_name']} on fsaverage")
+        check_parcel_name(region, names[region["hemisphere"]])
         keys[f"{region['hemisphere']}:{region['source_label_id']}"] = region["id"]
     return keys
 
@@ -200,8 +208,7 @@ def assign_atlases(regions, definition, scores):
     """
     assigned = {atlas: {} for atlas in definition["region_atlases"]}
     names = {
-        (atlas, hemisphere): [name.decode() for name in read_annot(
-            FSAVERAGE / "label" / f"{prefix}.{ATLAS_ANNOTATIONS[atlas]}.annot")[2]]
+        (atlas, hemisphere): atlas_parcel_names(atlas, prefix)
         for atlas in assigned for prefix, hemisphere in HEMISPHERES.items()
     }
     for region in regions:
@@ -211,8 +218,7 @@ def assign_atlases(regions, definition, scores):
         key = f"{region['hemisphere']}:{region['source_label_id']}"
         if key not in scores["atlas_scores"][atlas][definition["domains"][0]["id"]]:
             raise ValueError(f"{region['id']} has no {atlas} parcel score")
-        if names[atlas, region["hemisphere"]][region["source_label_id"]] != region["source_name"]:
-            raise ValueError(f"{region['id']} is not {region['source_name']} on fsaverage")
+        check_parcel_name(region, names[atlas, region["hemisphere"]])
         found = members(scores, definition, key, scores["atlas_scores"][atlas])
         if found:
             assigned[atlas][region["id"]] = found
@@ -245,8 +251,7 @@ def area_shares(regions, atlas):
         if region["atlas"] != atlas or region["kind"] != "cortex":
             continue
         hcp, hcp_names, parcels, names, area = sides[region["hemisphere"]]
-        if names[region["source_label_id"]] != region["source_name"]:
-            raise ValueError(f"{region['id']} is not {region['source_name']} on fsaverage")
+        check_parcel_name(region, names)
         inside = parcels == region["source_label_id"]
         labelled = inside & (hcp >= 0)
         overlap = np.bincount(hcp[labelled], area[labelled], minlength=len(hcp_names)) / area[inside].sum()

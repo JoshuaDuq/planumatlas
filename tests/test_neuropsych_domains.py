@@ -223,6 +223,21 @@ def share_region(atlas, label, name, hemisphere="left"):
             "source_label_id": label, "source_name": name, "kind": "cortex"}
 
 
+def test_atlas_keys_and_domain_scores_check_the_parcel_name_on_its_own_side(monkeypatch):
+    def annotation(path):
+        return None, None, [b"Left parcel" if path.name.startswith("lh.") else b"Right parcel"]
+
+    monkeypatch.setattr(neuropsych_domains, "read_annot", annotation)
+    region = share_region("schaefer", 0, "Left parcel", "right")
+    definition = {"region_atlases": ["schaefer"], "domains": [{"id": "a"}]}
+    scores = {"atlas_scores": {"schaefer": {"a": {"right:0": 2.5}}}}
+    message = "schaefer:right:0 is not Left parcel on fsaverage"
+    with pytest.raises(ValueError, match=message):
+        neuropsych_domains.atlas_keys([region], "schaefer")
+    with pytest.raises(ValueError, match=message):
+        neuropsych_domains.assign_atlases([region], definition, scores)
+
+
 def test_a_function_covers_the_shares_of_the_areas_reaching_it_above_the_floor_largest_first():
     overlap = {"L_A1_ROI": 0.4, "L_MBelt_ROI": 0.3, "L_STV_ROI": 0.02, "L_PBelt_ROI": 0.28}
     reached = {"a": {"L_A1_ROI": 10.0, "L_MBelt_ROI": 3.0}, "b": {"L_STV_ROI": 9.0},
