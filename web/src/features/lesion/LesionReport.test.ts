@@ -31,7 +31,11 @@ function report(lang: 'en' | 'fr') {
       lang,
       deficitsFirst: false,
       atlases: [{ id: 'destrieux', name: 'Destrieux' }],
-      label: String,
+      label: (id) => {
+        if (id === 'aseg:left:7')
+          return lang === 'fr' ? 'Substance blanche cérébelleuse' : 'Cerebellar white matter';
+        return lang === 'fr' ? 'Cortex cérébelleux' : 'Cerebellar cortex';
+      },
       bundleName: String,
       functionName: String,
       groupName: String,
@@ -46,6 +50,11 @@ function report(lang: 'en' | 'fr') {
     .body.replace(/<[^>]*>/g, '')
     .replaceAll('&lt;', '<');
 }
+
+test('a lesion row names the side of the measured structure', () => {
+  expect(report('en')).toContain('Cerebellar cortex · left 18\u202fmm³');
+  expect(report('fr')).toContain('Cortex cérébelleux · gauche 18\u202fmm³');
+});
 
 test('a positive tissue volume below one tenth of a cm³ is not displayed as zero', () => {
   expect(report('en')).toContain('Cerebellar cortex <0.1');

@@ -20,7 +20,7 @@
   import { UNSTATED, nativeSpace, readIn } from '../../lib/core/coordinates/spaces.ts';
   import { decimal, formatRas, grouped, withUnit } from '../../lib/core/format.ts';
   import { t, templateCopy } from '../../lib/core/i18n/index.ts';
-  import { sharePercent } from '../../lib/core/lesion/report.ts';
+  import { regionWithSide, sharePercent } from '../../lib/core/lesion/report.ts';
   import type { LesionStore } from '../../lib/state/lesion.svelte.ts';
   import type { CoordinateSpaces, JulichProbabilities, Language } from '../../lib/types/index.ts';
   import { aroundValue } from '../../lib/ui/clipboard.svelte.ts';
@@ -87,6 +87,7 @@
   let territoriesOpen = $state(false);
   let tractsOpen = $state(false);
 
+  const sidedLabel = (id: string) => regionWithSide(id, label(id), lang);
   const selectedStructure = (tissue?: string) =>
     tissue === 'deep' || tissue === 'brainstem' || tissue === 'cerebellar';
   const shares = $derived.by(() => {
@@ -106,7 +107,7 @@
       structure:
         selectedStructure(measurement.centre.tissue) &&
         measurement.centre.region?.startsWith('aseg:')
-          ? label(measurement.centre.region)
+          ? sidedLabel(measurement.centre.region)
           : null,
     },
   );
@@ -275,9 +276,9 @@
   </p>
   {#if landing}
     <p class="coordinate-fact">
-      {copy.at}: {landing.tissue}{landing.structure && landing.structure !== landing.tissue
-        ? ` · ${landing.structure}`
-        : ''}
+      {copy.at}: {landing.structure && measurement?.centre.tissue === 'deep'
+        ? `${landing.tissue} · ${landing.structure}`
+        : (landing.structure ?? landing.tissue)}
     </p>
   {/if}
   {#if unstated}
@@ -343,7 +344,7 @@
             {/each}
           </div>
         {/if}
-        {@render list(shares.cortex.get(shownAtlas)!, label)}
+        {@render list(shares.cortex.get(shownAtlas)!, sidedLabel)}
       </Disclosure>
     </div>
 
@@ -360,7 +361,7 @@
     {#if reached(shares.deep)}
       <div class="evidence-section">
         <Disclosure variant="section" summary={copy.deep} bind:open={deepOpen}>
-          {@render list(shares.deep, label)}
+          {@render list(shares.deep, sidedLabel)}
         </Disclosure>
       </div>
     {/if}
@@ -369,7 +370,7 @@
       <div class="evidence-section">
         <Disclosure variant="section" summary={lesionCopy.territories} bind:open={territoriesOpen}>
           <p class="detail-note">{copy.territoryNote}</p>
-          {@render list(shares.territories, label)}
+          {@render list(shares.territories, sidedLabel)}
         </Disclosure>
       </div>
     {/if}

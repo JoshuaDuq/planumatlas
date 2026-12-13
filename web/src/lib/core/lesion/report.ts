@@ -1,5 +1,6 @@
 import type { Language } from '../../types/index.ts';
 import { decimal, withUnit } from '../format.ts';
+import { t } from '../i18n/index.ts';
 import { SLIGHT_SHARE } from './findings.ts';
 
 type Shares = ReadonlyMap<string, { inside: number; whole: number }>;
@@ -26,6 +27,12 @@ export const sharePercent = (fraction: number, lang: Language) =>
 
 const atlasOf = (id: string) => id.slice(0, id.indexOf(':'));
 const sideOf = (id: string) => id.split(':')[1];
+
+/** Paired atlas entries share a name, even when the sphere reaches both. */
+export function regionWithSide(id: string, name: string, lang: Language): string {
+  const side = sideOf(id);
+  return side === 'left' || side === 'right' ? `${name} · ${t(lang, 'sides').words[side]}` : name;
+}
 
 /** One atlas's regions in the lesion, largest share first; those under 1% are folded away. */
 export function regionRows(
