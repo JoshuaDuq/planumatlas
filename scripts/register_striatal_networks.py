@@ -29,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.layers import networks, striatal_networks
 from brain_model.sources import ROOT, read_config, record_atlas_registration, sha256
+from scripts.atlas_registration import load_registered_image, save_registered_volume
 
 CACHE = ROOT / "data/cache/striatal-networks"
 
@@ -103,20 +104,13 @@ def carry(home, warp, source, aseg, work, labels=True):
     """`source` on aseg's grid, through the warp, by nearest neighbour; labels come back as integers."""
     carried = work / f"carried-{source.name}"
     freesurfer(home, "mri_synthmorph", "apply", "-m", "nearest", warp, source, carried)
-    image = nib.load(carried)
-    # SynthMorph resamples onto the fixed image's grid; anything else would scramble the labels.
-    if image.shape[:3] != aseg.shape or not np.allclose(image.affine, aseg.affine, atol=1e-3):
-        raise SystemExit(f"SynthMorph's output is not on aseg's grid: {image.shape}, {image.affine}")
+    image = load_registered_image(carried, aseg)
     values = np.asarray(image.dataobj).reshape(aseg.shape)
     return np.rint(values).astype(np.int16) if labels else values.astype(np.float32)
 
 
 def save(values, aseg, destination):
-    header = aseg.header.copy()
-    header.set_data_dtype(values.dtype)
-    nib.save(nib.MGHImage(values, aseg.affine, header=header), destination)
-    if not np.array_equal(np.asarray(nib.load(destination).dataobj), values):
-        raise SystemExit(f"Writing {destination.name} changed a value")
+    save_registered_volume(values, aseg, destination, dtype=values.dtype)
 
 
 def main():

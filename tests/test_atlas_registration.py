@@ -1,0 +1,32 @@
+import nibabel as nib
+import numpy as np
+import pytest
+
+from scripts.atlas_registration import load_registered_image, save_registered_volume
+
+
+def test_registered_image_checks_the_first_three_dimensions_and_affine(tmp_path):
+    aseg = nib.MGHImage(np.zeros((2, 3, 4), np.int16), np.eye(4))
+    path = tmp_path / "carried.nii.gz"
+    data = np.zeros((*aseg.shape, 1), np.float32)
+    nib.save(nib.Nifti1Image(data, aseg.affine), path)
+    assert load_registered_image(path, aseg).shape == data.shape
+
+    shifted = aseg.affine.copy()
+    shifted[0, 3] += 0.01
+    for values, affine in [(data[:1], aseg.affine), (data, shifted)]:
+        nib.save(nib.Nifti1Image(values, affine), path)
+        with pytest.raises(SystemExit, match="SynthMorph's output is not on aseg's grid"):
+            load_registered_image(path, aseg)
+
+
+def test_registered_volume_keeps_values_and_leaves_the_subject_header_alone(tmp_path):
+    aseg = nib.MGHImage(np.zeros((2, 3, 4), np.int16), np.eye(4))
+    path = tmp_path / "confidence.mgz"
+    values = np.full(aseg.shape, 0.25, np.float32)
+    save_registered_volume(values, aseg, path, dtype=values.dtype)
+    np.testing.assert_array_equal(np.asarray(nib.load(path).dataobj), values)
+    assert aseg.header.get_data_dtype().kind == "i"
+
+    with pytest.raises(SystemExit, match="Writing confidence.mgz changed a value"):
+        save_registered_volume(values, aseg, path, dtype=np.int16)

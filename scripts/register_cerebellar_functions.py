@@ -29,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.layers import cerebellar_functions
 from brain_model.sources import ROOT, read_config, record_atlas_registration, sha256
+from scripts.atlas_registration import load_registered_image, save_registered_volume
 
 CACHE = ROOT / "data/cache/cerebellar-atlases"
 # aseg's infratentorial compartment: cerebellar white matter and cortex, fourth ventricle, brainstem.
@@ -98,19 +99,12 @@ def carry(freesurfer, warp, source, aseg):
     with tempfile.TemporaryDirectory() as work:
         carried = Path(work) / "carried.nii.gz"
         synthmorph(freesurfer, "apply", "-m", "nearest", warp, source, carried)
-        image = nib.load(carried)
-        # SynthMorph resamples onto the fixed image's grid; anything else would scramble the labels.
-        if image.shape[:3] != aseg.shape or not np.allclose(image.affine, aseg.affine, atol=1e-3):
-            raise SystemExit(f"SynthMorph's output is not on aseg's grid: {image.shape}, {image.affine}")
+        image = load_registered_image(carried, aseg)
         return np.rint(np.asarray(image.dataobj)).astype(np.int16).reshape(aseg.shape)
 
 
 def save(values, aseg, destination):
-    header = aseg.header.copy()
-    header.set_data_dtype(np.int16)
-    nib.save(nib.MGHImage(values, aseg.affine, header=header), destination)
-    if not np.array_equal(np.asarray(nib.load(destination).dataobj), values):
-        raise SystemExit(f"Writing {destination.name} changed a value")
+    save_registered_volume(values, aseg, destination, dtype=np.int16)
 
 
 def main():
