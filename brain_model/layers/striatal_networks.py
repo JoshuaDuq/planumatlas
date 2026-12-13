@@ -13,7 +13,7 @@ from ..labels.placement import placements
 from ..labels.volumes import label_box, validate_same_grid
 from ..sources import ROOT, declares
 from . import landing, networks
-from .arterial_territories import grid_counts
+from .registration import cut_atlas_record, dice, grid_counts
 
 ATLAS_ID = "choi"
 LAYER = "striatal_networks"
@@ -90,10 +90,6 @@ def network_of(value):
 
 def region_id(hemisphere, network):
     return f"{ATLAS_ID}:{hemisphere}:{network}"
-
-
-def dice(a, b):
-    return float(2 * np.sum(a & b) / (np.sum(a) + np.sum(b)))
 
 
 def checks(carried, template_aseg, aseg):
@@ -370,13 +366,7 @@ def export_cut_atlas(config, definition, image, codes, labels, regions):
 
 
 def cut_atlas(definition):
-    return {
-        "id": ATLAS_ID,
-        "label": definition["label"],
-        "citation": definition["doi"],
-        "surface": False,
-        "procedure": "registered-template",
-    }
+    return cut_atlas_record(ATLAS_ID, definition)
 
 
 def metadata(config, definition):
