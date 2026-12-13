@@ -293,6 +293,30 @@
     const { color } = highlights.list.find((entry) => entry.region === region.id)!;
     announce(copy.highlighted(label, copy.highlightColors[color]));
   }
+
+  // Native summaries receive a click from a key or a press. Restoring open sections
+  // on a new selection should leave the reader's scroll position alone.
+  function revealSection(event: MouseEvent & { currentTarget: HTMLDivElement }) {
+    const summary = event.target instanceof Element && event.target.closest('summary');
+    const section = summary && summary.parentElement;
+    if (!summary || !(section instanceof HTMLDetailsElement) || section.open) return;
+    const panel = event.currentTarget;
+    const start = panel.scrollTop;
+    // The browser toggles the section after the click. Show up to half a panel of
+    // content below the heading, clear of the 12px scroll fade, without moving focus.
+    requestAnimationFrame(() => {
+      if (!section.open || !panel.contains(section) || panel.scrollTop !== start) return;
+      const frame = panel.getBoundingClientRect();
+      const title = summary.getBoundingClientRect();
+      if (title.top < frame.top || title.top >= frame.bottom) return;
+      const bottom = Math.min(
+        section.getBoundingClientRect().bottom,
+        title.bottom + frame.height / 2,
+      );
+      const distance = Math.min(title.top - frame.top, bottom + 12 - frame.bottom);
+      if (distance > 0) panel.scrollTop += distance;
+    });
+  }
 </script>
 
 <HighlightStrip
@@ -303,7 +327,11 @@
   settings={current}
 />
 
-<div class="detail-body scroll-fade" bind:this={deficits.refs.scroller}>
+<div
+  class="detail-body scroll-fade"
+  bind:this={deficits.refs.scroller}
+  onclickcapture={revealSection}
+>
   <div class="tab-group">
     <CircuitProfile model={circuits} />
     {#if VisualFieldMap && circuits.map.available}

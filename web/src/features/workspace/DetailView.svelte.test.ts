@@ -177,6 +177,36 @@ describe('a circuit’s diagram', () => {
 });
 
 describe('the phone sheet', () => {
+  test('opening a section at the bottom shows its first row and keeps the summary in reach', async () => {
+    await shell.open();
+    await page.viewport(375, 667);
+    await pick('learning:right:hippocampus');
+    await pick('learning:right:hippocampus');
+    const body = detail().querySelector<HTMLElement>('.detail-body')!;
+    // Wait for the second pick to finish raising the sheet before placing the heading.
+    await expect.poll(() => body.getBoundingClientRect().bottom).toBeLessThanOrEqual(innerHeight);
+    await expect.poll(() => body.clientHeight).toBeGreaterThan(120);
+    const summary = detail().querySelector<HTMLElement>('.region-index .related summary')!;
+    const section = summary.closest('details')!;
+    summary.scrollIntoView({ block: 'end' });
+    const frame = body.getBoundingClientRect();
+    expect(summary.getBoundingClientRect().bottom).toBeCloseTo(frame.bottom, 0);
+    const before = body.scrollTop;
+    await userEvent.click(summary);
+    await expect.poll(() => body.scrollTop).toBeGreaterThan(before);
+    const row = section.querySelector('button')!;
+    expect(row.getBoundingClientRect().bottom).toBeLessThanOrEqual(frame.bottom + 1);
+    expect(summary.getBoundingClientRect().top).toBeGreaterThanOrEqual(frame.top - 1);
+    expect(document.activeElement).toBe(summary);
+    const open = body.scrollTop;
+    await userEvent.keyboard('{Enter}');
+    expect(section.open).toBe(false);
+    expect(body.scrollTop).toBe(open);
+    await userEvent.keyboard('{Enter}');
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    expect(body.scrollTop).toBe(open);
+  });
+
   test('the search icon is on screen and takes a tap', async () => {
     await shell.open();
     await page.viewport(375, 812);

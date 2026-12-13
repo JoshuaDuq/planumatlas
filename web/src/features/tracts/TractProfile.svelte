@@ -78,14 +78,6 @@
     return metrics.shown ? lengthSummary(metrics, text, lang) : text.noShown;
   }
 
-  // Opening a segment at the bottom of a short panel should reveal its regions too.
-  function revealSegment(event: Event) {
-    const section = event.target;
-    if (section instanceof HTMLDetailsElement && section.open) {
-      section.scrollIntoView({ block: 'nearest' });
-    }
-  }
-
   let heading = $state<HTMLElement>();
   export function focusHeading() {
     heading?.focus();
@@ -135,7 +127,7 @@
       {/if}
     {/snippet}
     {#if segmented}
-      <div class="segments" ontogglecapture={revealSegment}>
+      <div class="segments">
         {#each row.members as member (member.bundle.id)}
           <Disclosure
             variant="section"
