@@ -81,7 +81,7 @@
   import type { CorticalLayersStore } from '../../lib/state/cortical-layers.svelte.ts';
   import type { RegionThicknessStore } from '../../lib/state/cortical-thickness.svelte.ts';
   import type { Networks17Store } from '../../lib/state/networks-17.svelte.ts';
-  import MapCourseSection from './MapCourseSection.svelte';
+  import { loadMapCourseSection, mapCourseSection } from './map-course-section.svelte.ts';
   import RegionFacts from './RegionFacts.svelte';
   import './inspector.css';
 
@@ -266,6 +266,14 @@
   const StrokeCasesSection = $derived(strokeCasesSection.component);
   $effect(() => {
     if (strokeCases?.available) void loadStrokeCasesSection();
+  });
+
+  const MapCourseSection = $derived(mapCourseSection.component);
+  $effect(() => {
+    const series = userMap?.maps.some(
+      ({ state }) => state.status === 'ready' && state.summary.volumes > 1,
+    );
+    if (series) void loadMapCourseSection();
   });
 
   let title = $state<HTMLElement>();
@@ -573,7 +581,7 @@
       {#if strokeCases?.available && StrokeCasesSection}
         <StrokeCasesSection {region} {lang} store={strokeCases} label={catalog.label} />
       {/if}
-      {#if userMap}
+      {#if userMap && MapCourseSection}
         <MapCourseSection {region} {lang} maps={userMap} label={catalog.label} />
       {/if}
     </Disclosure>

@@ -20,13 +20,11 @@
   import { functionalName, functionalRegionOf } from '../../lib/core/catalog/functional-regions.ts';
   import type { FunctionalRegions } from '../../lib/core/catalog/functional-regions.ts';
   import { labelOf } from '../../lib/core/catalog/labels.ts';
+  import type { ComparisonCatalog, ComparisonData } from '../../lib/core/comparison/catalog.ts';
   import {
     comparisonPartners,
-    createComparisonCatalog,
-    type ComparisonCatalog,
-    type ComparisonData,
     type ComparisonManifest,
-  } from '../../lib/core/comparison/catalog.ts';
+  } from '../../lib/core/comparison/declarations.ts';
   import { overlapArea, overlapShare } from '../../lib/core/comparison-format.ts';
   import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
   import { failureNotice } from '../../lib/core/i18n/errors.ts';
@@ -154,7 +152,11 @@
     const url = new URL(file.file, new URL(manifestUrl, globalThis.location.href)).href;
     void loader.run(
       async (): Promise<Loaded> => {
-        const data = (await readComparison(url, file.sha256)) as ComparisonData;
+        // The catalogue comes with the file: nothing of it is needed before (BUILD-15).
+        const [data, { createComparisonCatalog }] = await Promise.all([
+          readComparison(url, file.sha256) as Promise<ComparisonData>,
+          import('../../lib/core/comparison/catalog.ts'),
+        ]);
         return { file: file.file, data, catalog: createComparisonCatalog(data, manifest) };
       },
       {

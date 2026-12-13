@@ -5,7 +5,6 @@ import type { EngineEvents, EngineTracts, LesionSphere, TractCrossing, Vec3 } fr
 import { rasToWorld, worldToRas } from '../slices/coordinates.ts';
 import { createNativeTractViewer } from './native-viewer.ts';
 import { createSampler, valueAt } from '../../core/user-map/sampling.ts';
-import { readNifti } from '../../core/user-map/nifti.ts';
 import { createReferenceTransform } from './reference-space.ts';
 import { countCrossing, createTractLoader } from './tract-file.ts';
 
@@ -127,6 +126,8 @@ export function createTracts({ anatomy, scene, emit }: TractsOptions): Tracts {
     }
     fa ??= Promise.all([readDiffusionAsset(faMap.file), surfaceRows()]).then(
       async ([{ buffer }, rows]) => {
+        // The reader comes with the map: nothing of it is needed before (BUILD-15).
+        const { readNifti } = await import('../../core/user-map/nifti.ts');
         const image = await readNifti(buffer);
         if (image.volumes.length !== 1) throw new Error('The FA map must be one volume.');
         const voxelToSurface = rows.map((row) =>

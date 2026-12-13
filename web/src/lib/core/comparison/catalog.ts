@@ -1,4 +1,4 @@
-import type { Language, Manifest, Region } from '../../types/index.ts';
+import type { Language, Region } from '../../types/index.ts';
 import { labelOf } from '../catalog/labels.ts';
 import { encodeCsv } from '../csv.ts';
 
@@ -37,38 +37,16 @@ export interface ComparisonData {
   atlas_assets: readonly (ComparisonFile & { atlas: string; citation: string })[];
 }
 
-/** The manifest fields the comparison reads. */
-export type ComparisonManifest = Pick<Manifest, 'regions' | 'anatomy' | 'atlases'> & {
-  atlas_comparison?: Manifest['atlas_comparison'];
-  atlas_comparisons?: Manifest['atlas_comparisons'];
-};
+import { comparisonDeclaration } from './declarations.ts';
+import type { ComparisonManifest } from './declarations.ts';
 
-/** Each declaration identifies an independently measured pair on the same pial surface. */
-export function comparisonDeclarations(manifest: ComparisonManifest) {
-  return (
-    manifest.atlas_comparisons ??
-    (manifest.atlas_comparison
-      ? [{ ...manifest.atlas_comparison, atlases: ['destrieux', 'hcp-mmp'] as const }]
-      : [])
-  );
-}
-
-/** The atlases a region of `atlas` is measured against, in the manifest's order, with each pair's file. */
-export function comparisonPartners(manifest: ComparisonManifest, atlas: string | undefined) {
-  return comparisonDeclarations(manifest).flatMap((declaration) =>
-    atlas !== undefined && declaration.atlases.includes(atlas)
-      ? [{ atlas: declaration.atlases.find((other) => other !== atlas)!, declaration }]
-      : [],
-  );
-}
-
-export function comparisonDeclaration(manifest: ComparisonManifest, atlases: readonly string[]) {
-  return comparisonDeclarations(manifest).find(
-    (entry) =>
-      entry.atlases.length === atlases.length &&
-      entry.atlases.every((atlas, index) => atlas === atlases[index]),
-  );
-}
+// The declarations are read before a comparison file is: they stay a module of their own (BUILD-15).
+export {
+  comparisonDeclaration,
+  comparisonDeclarations,
+  comparisonPartners,
+} from './declarations.ts';
+export type { ComparisonManifest } from './declarations.ts';
 
 export interface ComparisonRow {
   regionId: string;
