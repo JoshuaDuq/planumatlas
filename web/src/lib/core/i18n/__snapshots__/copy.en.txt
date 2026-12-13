@@ -805,9 +805,9 @@
    "[\"scan\",\"\"] → \"Neurosynth term. Mean consistency z per area; darker is more consistent. Areas where the scan shows fall below .\""
   ],
   "keyAll": [
-   "[\"tissue\"] → \"Each area shows its strongest function; tissue-coloured areas reach none. Choose one to see all its areas.\"",
-   "[\"scan\"] → \"Each area shows its strongest function; areas where the scan shows reach none. Choose one to see all its areas.\"",
-   "[\"grey\"] → \"Each area shows its strongest function; grey areas reach none. Choose one to see all its areas.\""
+   "[\"tissue\"] → \"Colour shows which function has the highest z relative to its HCP-MMP peak. Tissue-coloured areas have no z<NBSP>≥<NBSP>3 among the 11 functions shown.\"",
+   "[\"scan\"] → \"Colour shows which function has the highest z relative to its HCP-MMP peak. Areas where the scan shows have no z<NBSP>≥<NBSP>3 among the 11 functions shown.\"",
+   "[\"grey\"] → \"Colour shows which function has the highest z relative to its HCP-MMP peak. Grey areas have no z<NBSP>≥<NBSP>3 among the 11 functions shown.\""
   ],
   "keyCompare": [
    "[\"tissue\"] → \"Areas each function reaches at z<NBSP>≥<NBSP>3, and those both reach. Tissue-coloured areas reach neither.\"",

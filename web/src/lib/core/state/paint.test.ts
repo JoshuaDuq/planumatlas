@@ -621,9 +621,17 @@ describe('the published cdmd functions and deficits', () => {
       { ...both, drawn: () => true },
     )!;
     assert.equal(overview.title, 'Neuropsychological functions');
+    // Left PCV reaches theory of mind, which is outside the overview.
+    assert.equal(paintFor(state, both)!.colors.has('hcp-mmp:left:27'), false);
+    assert.ok(paintFor(functionState('theory-of-mind'), both)!.colors.has('hcp-mmp:left:27'));
+    // In left V7, visuospatial z 3.63 beats visual perception z 7.99 relative to each peak.
+    assert.deepEqual(
+      paintFor(state, both)!.colors.get('hcp-mmp:left:16'),
+      published.domains.find((entry) => entry.id === 'visuospatial')!.color,
+    );
     assert.equal(
       overview.note,
-      'Each area shows its strongest function; tissue-coloured areas reach none. Choose one to see all its areas.',
+      'Colour shows which function has the highest z relative to its HCP-MMP peak. Tissue-coloured areas have no z\u00a0≥\u00a03 among the 11 functions shown.',
     );
     assert.equal(overview.rows.length, 11);
     assert.equal(overview.rows[0]!.id, 'executive');
@@ -638,11 +646,11 @@ describe('the published cdmd functions and deficits', () => {
         .note;
     assert.equal(
       note('en'),
-      'Each area shows its strongest function; areas where the scan shows reach none. Choose one to see all its areas.',
+      'Colour shows which function has the highest z relative to its HCP-MMP peak. Areas where the scan shows have no z\u00a0≥\u00a03 among the 11 functions shown.',
     );
     assert.equal(
       note('fr'),
-      'Chaque aire montre sa fonction la plus forte\u202f; les aires où l’IRM reste visible n’en atteignent aucune. Choisissez-en une pour voir toutes ses aires.',
+      'La couleur indique la fonction dont le z rapporté à son maximum HCP-MMP est le plus élevé. Les aires où l’IRM reste visible n’ont aucun z\u00a0≥\u00a03 parmi les 11 fonctions affichées.',
     );
   });
 

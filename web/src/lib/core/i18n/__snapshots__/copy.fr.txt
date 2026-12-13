@@ -805,9 +805,9 @@
    "[\"scan\",\"\"] → \"Terme Neurosynth. Constance z moyenne par aire<NNBSP>; plus foncé, plus constant. Les aires où l’IRM reste visible sont sous .\""
   ],
   "keyAll": [
-   "[\"tissue\"] → \"Chaque aire montre sa fonction la plus forte<NNBSP>; les aires couleur tissu n’en atteignent aucune. Choisissez-en une pour voir toutes ses aires.\"",
-   "[\"scan\"] → \"Chaque aire montre sa fonction la plus forte<NNBSP>; les aires où l’IRM reste visible n’en atteignent aucune. Choisissez-en une pour voir toutes ses aires.\"",
-   "[\"grey\"] → \"Chaque aire montre sa fonction la plus forte<NNBSP>; les aires grises n’en atteignent aucune. Choisissez-en une pour voir toutes ses aires.\""
+   "[\"tissue\"] → \"La couleur indique la fonction dont le z rapporté à son maximum HCP-MMP est le plus élevé. Les aires couleur tissu n’ont aucun z<NBSP>≥<NBSP>3 parmi les 11 fonctions affichées.\"",
+   "[\"scan\"] → \"La couleur indique la fonction dont le z rapporté à son maximum HCP-MMP est le plus élevé. Les aires où l’IRM reste visible n’ont aucun z<NBSP>≥<NBSP>3 parmi les 11 fonctions affichées.\"",
+   "[\"grey\"] → \"La couleur indique la fonction dont le z rapporté à son maximum HCP-MMP est le plus élevé. Les aires grises n’ont aucun z<NBSP>≥<NBSP>3 parmi les 11 fonctions affichées.\""
   ],
   "keyCompare": [
    "[\"tissue\"] → \"Les aires que chaque fonction atteint à z<NBSP>≥<NBSP>3, et celles que les deux atteignent. Les aires couleur tissu n’en atteignent aucune.\"",

@@ -46,7 +46,7 @@ export const en = {
   keyScaleTerm: (ground: KeyGround, floor: string) =>
     `Neurosynth term. Mean consistency z per area; darker is more consistent. ${cap(EN_AREAS[ground])} fall below ${floor}.`,
   keyAll: (ground: KeyGround) =>
-    `Each area shows its strongest function; ${EN_AREAS[ground]} reach none. Choose one to see all its areas.`,
+    `Colour shows which function has the highest z relative to its HCP-MMP peak. ${cap(EN_AREAS[ground])} have no z\u00a0≥\u00a03 among the 11 functions shown.`,
   keyCompare: (ground: KeyGround) =>
     `Areas each function reaches at z\u00a0≥\u00a03, and those both reach. ${cap(EN_AREAS[ground])} reach neither.`,
   keyShared: 'Both',
@@ -92,7 +92,7 @@ export const fr: typeof en = {
   keyScaleTerm: (ground: KeyGround, floor: string) =>
     `Terme Neurosynth. Constance z moyenne par aire\u202f; plus foncé, plus constant. ${cap(FR_AREAS[ground])} sont sous ${floor}.`,
   keyAll: (ground: KeyGround) =>
-    `Chaque aire montre sa fonction la plus forte\u202f; ${FR_AREAS[ground]} n’en atteignent aucune. Choisissez-en une pour voir toutes ses aires.`,
+    `La couleur indique la fonction dont le z rapporté à son maximum HCP-MMP est le plus élevé. ${cap(FR_AREAS[ground])} n’ont aucun z\u00a0≥\u00a03 parmi les 11 fonctions affichées.`,
   keyCompare: (ground: KeyGround) =>
     `Les aires que chaque fonction atteint à z\u00a0≥\u00a03, et celles que les deux atteignent. ${cap(FR_AREAS[ground])} n’en atteignent aucune.`,
   keyShared: 'Les deux',

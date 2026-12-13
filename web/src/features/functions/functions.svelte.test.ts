@@ -594,13 +594,13 @@ describe('opening a function', () => {
     await open('all');
     const summary = () => document.querySelector('.profile .summary')!.textContent;
     expect(summary()).toBe(
-      'Each area shows its strongest function; tissue-coloured areas reach none. Choose one to see all its areas.',
+      'Colour shows which function has the highest z relative to its HCP-MMP peak. Tissue-coloured areas have no z\u00a0≥\u00a03 among the 11 functions shown.',
     );
     await world.engine.sections.setSurfaceColor('mri');
     await expect
       .poll(summary)
       .toBe(
-        'Each area shows its strongest function; areas where the scan shows reach none. Choose one to see all its areas.',
+        'Colour shows which function has the highest z relative to its HCP-MMP peak. Areas where the scan shows have no z\u00a0≥\u00a03 among the 11 functions shown.',
       );
   });
 
