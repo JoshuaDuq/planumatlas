@@ -137,11 +137,13 @@
   const share = (fraction: number) => sharePercent(fraction, lang);
   const mm3 = (value: number) => withUnit(grouped(Math.round(value)), 'mm³', lang);
   const millimetres = (value: number) => withUnit(decimal(value, 1, lang), 'mm', lang);
-  /** The numbers as entered, in the reader's notation. */
+  /** Rounding the entry can put it in a different Julich-Brain voxel. Keep full precision. */
   const entered = $derived(
     withUnit(
       coordinate.entered
-        .map((value) => decimal(value, 3, lang, { trim: true }))
+        .map((value) =>
+          value.toLocaleString(lang, { maximumSignificantDigits: 17 }).replace('-', '−'),
+        )
         .join(lang === 'fr' ? ' ; ' : ', '),
       'mm',
       lang,
