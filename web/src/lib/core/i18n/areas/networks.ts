@@ -15,7 +15,7 @@ export const en = {
       'Shares of assigned cortical voxels; unassigned voxels excluded. Shares below 5% hidden without rescaling.',
   },
   territory:
-    'The striatal voxels whose resting-state connectivity most resembles this cortical network (Choi et al. 2012).',
+    'Striatal voxels assigned to this cortical network in the registered map (Choi et al. 2012).',
   striatal: 'Striatal networks (Choi et al. 2012)',
   striatalNote:
     'Share of this structure’s voxels in each network’s striatal territory. Shares below 5% hidden without rescaling.',
@@ -28,7 +28,7 @@ export const en = {
   striatalSmall: (floor: string, radius: string) =>
     `A structure under ${floor} is given no shares: registration lands one structure in ten more than ${radius} off.`,
   striatalCaveat:
-    'A group atlas registered onto this brain from FSL’s MNI152 template: borders sit a few millimetres off, and each voxel shows only the network its connectivity most resembles.',
+    'A group atlas registered onto this brain from FSL’s MNI152 template: borders sit a few millimetres off. The atlas assigns networks by resting-state connectivity. Each unlabelled voxel takes the network of the nearest labelled voxel in the same structure.',
   confidence: (confident: string, low: string, filled: string) =>
     `Choi’s confidence: ${confident} of its labelled voxels confident, ${low} low, ${filled} filled.`,
   confidenceNote: (minimum: string) =>
@@ -55,7 +55,7 @@ export const fr: typeof en = {
       'Parts des voxels corticaux assignés\u202f; voxels non assignés exclus. Parts inférieures à 5\u202f% masquées sans renormalisation.',
   },
   territory:
-    'Les voxels du striatum dont la connectivité de repos ressemble le plus à ce réseau cortical (Choi et al. 2012).',
+    'Voxels du striatum attribués à ce réseau cortical sur la carte recalée (Choi et al. 2012).',
   striatal: 'Réseaux striataux (Choi et al. 2012)',
   striatalNote:
     'Part des voxels de cette structure dans le territoire striatal de chaque réseau. Parts inférieures à 5\u202f% masquées sans renormalisation.',
@@ -68,7 +68,7 @@ export const fr: typeof en = {
   striatalSmall: (floor: string, radius: string) =>
     `Une structure de moins de ${floor} ne reçoit aucune part\u202f: le recalage place une structure sur dix à plus de ${radius} de sa position.`,
   striatalCaveat:
-    'Un atlas de groupe recalé sur ce cerveau depuis le gabarit MNI152 de FSL\u202f: les limites sont décalées de quelques millimètres, et chaque voxel ne montre que le réseau auquel sa connectivité ressemble le plus.',
+    'Un atlas de groupe recalé sur ce cerveau depuis le gabarit MNI152 de FSL\u202f: les limites sont décalées de quelques millimètres. L’atlas attribue les réseaux selon la connectivité au repos. Chaque voxel manquant prend le réseau du voxel étiqueté le plus proche dans la même structure.',
   confidence: (confident: string, low: string, filled: string) =>
     `Confiance de Choi\u202f: ${confident} de ses voxels étiquetés confiants, ${low} faibles, ${filled} comblés.`,
   confidenceNote: (minimum: string) =>

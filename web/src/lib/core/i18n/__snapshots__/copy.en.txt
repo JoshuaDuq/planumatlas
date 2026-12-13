@@ -1799,7 +1799,7 @@
    "vertices": "Shares of assigned source vertices; unassigned vertices excluded. Shares below 5% hidden without rescaling.",
    "voxels": "Shares of assigned cortical voxels; unassigned voxels excluded. Shares below 5% hidden without rescaling."
   },
-  "territory": "The striatal voxels whose resting-state connectivity most resembles this cortical network (Choi et al. 2012).",
+  "territory": "Striatal voxels assigned to this cortical network in the registered map (Choi et al. 2012).",
   "striatal": "Striatal networks (Choi et al. 2012)",
   "striatalNote": "Share of this structure’s voxels in each network’s striatal territory. Shares below 5% hidden without rescaling.",
   "striatalUnassigned": [
@@ -1818,7 +1818,7 @@
    "[\"Alpha\",\"\"] → \"A structure under Alpha is given no shares: registration lands one structure in ten more than  off.\"",
    "[\"\",\"Alpha\"] → \"A structure under  is given no shares: registration lands one structure in ten more than Alpha off.\""
   ],
-  "striatalCaveat": "A group atlas registered onto this brain from FSL’s MNI152 template: borders sit a few millimetres off, and each voxel shows only the network its connectivity most resembles.",
+  "striatalCaveat": "A group atlas registered onto this brain from FSL’s MNI152 template: borders sit a few millimetres off. The atlas assigns networks by resting-state connectivity. Each unlabelled voxel takes the network of the nearest labelled voxel in the same structure.",
   "confidence": [
    "[\"Alpha\",\"\",\"Alpha\"] → \"Choi’s confidence: Alpha of its labelled voxels confident,  low, Alpha filled.\"",
    "[\"\",\"Alpha\",\"\"] → \"Choi’s confidence:  of its labelled voxels confident, Alpha low,  filled.\""

@@ -701,6 +701,7 @@ describe('evidence sections', () => {
       'Share of this structure’s voxels in each network’s striatal territory.',
     );
     expect(text(networks())).toContain('borders sit a few millimetres off');
+    expect(text(networks())).toContain('nearest labelled voxel in the same structure');
     expect(text(networks())).toMatch(/Choi’s confidence: \d+\s?% of its labelled voxels confident/);
     expect(text(networks())).toContain('a share of at least 0.5 of the voxel’s 25 most correlated');
     expect(text(networks())).toContain('least confident around the dorsal putamen');
@@ -715,7 +716,7 @@ describe('evidence sections', () => {
       expect.stringMatching(/^Somatomotor .*100\s?%$/),
     ]);
     expect(text(networks())).toContain(
-      'The striatal voxels whose resting-state connectivity most resembles this cortical network',
+      'Striatal voxels assigned to this cortical network in the registered map',
     );
   });
 
