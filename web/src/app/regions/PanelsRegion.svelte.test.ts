@@ -523,7 +523,9 @@ describe('a tract’s profile (4.3)', () => {
       ),
     ]);
     const first = profile()!.querySelector('.end-list li')!;
-    expect(first.querySelector('.end-name')!.textContent).toBe(nameOf('destrieux:left:29'));
+    expect(first.querySelector('.end-name')!.textContent).toBe(
+      `${nameOf('destrieux:left:29')} · left`,
+    );
     expect(first.querySelector('.end-share')!.textContent).toBe('18%');
     // Data first, then the command, then how it was counted.
     const children = [...profile()!.children].map((child) => child.className.split(' ')[0]);

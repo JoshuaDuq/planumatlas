@@ -8,6 +8,7 @@
   import type { TractEnds } from '../../lib/core/diffusion/ends.ts';
   import { grouped, percent, withUnit, decimal } from '../../lib/core/format.ts';
   import { t } from '../../lib/core/i18n/index.ts';
+  import { regionWithSide } from '../../lib/core/lesion/report.ts';
   import { bundleName, isWhole, lengthSummary, tractRowName } from '../../lib/core/tracts.ts';
   import type { TractRow } from '../../lib/core/tracts.ts';
   import type { Engine, TractBundle as LoadedBundle } from '../../lib/engine/api.ts';
@@ -79,7 +80,7 @@
         <ul class="end-list">
           {#each regions as [region, share] (region)}
             <li>
-              <span class="end-name">{label(region).name}</span>
+              <span class="end-name">{regionWithSide(region, label(region).name, lang)}</span>
               <span class="end-share">{percent(share, lang)}</span>
             </li>
           {/each}
