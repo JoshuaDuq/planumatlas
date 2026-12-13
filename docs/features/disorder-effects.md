@@ -52,7 +52,7 @@ The 922 estimates come from the repository's `data/disorder-effects.json`, deriv
 
 Each **Study and data file** disclosure names the exact file, its primary article, applicable correction notices, median available counts and whether the pipeline took published FDR results or used [Benjamini–Hochberg](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x). The CSV contains one row per side of each pair in the current view. It carries the revision and source digest, article links and the full ENIGMA Toolbox BSD 3-Clause notice in the first row. Unreported values are blank with a separate status.
 
-`bilateral-effects.test.ts` checks both anatomies. Before displaying a table, `studyGrid` verifies the archived validation results, source revision, FDR threshold, paper, file name, counts, correction method, unique side and region matches, and agreement with every retained estimate in the published atlas. The mapping uses Desikan-Killiany names and the explicit FreeSurfer label ids in `config/disorder-effects.yaml`. A mismatch withholds the table. The ADHD ventricular pair is the only allowed gap.
+Before displaying a table, `studyGrid` verifies the archived validation results, source revision, FDR threshold, paper, file name, counts, correction method, unique side and region matches, and agreement with every retained estimate in the published atlas. The mapping uses Desikan-Killiany names and the explicit FreeSurfer label ids in `config/disorder-effects.yaml`. A mismatch withholds the table. The ADHD ventricular pair is the only allowed gap.
 
 ## Validation
 
@@ -66,6 +66,7 @@ Each **Study and data file** disclosure names the exact file, its primary articl
 | `web/src/lib/core/catalog/disorder-effects.test.ts` | Rows largest first, a teaching unit reading its structure's; colours by direction and the split; files naming a region no table reports, or a zero d, refused | passes |
 | `web/src/features/inspector/inspector.svelte.test.ts` INSP-54 | The left hippocampus lists 7 disorders largest first in a section that starts closed; a row paints its disorder; the strip gives the paper and **Restore previous view**; another tab offers no paint | passes |
 | `brain_model.validate` | The published file equals the assignment recomputed from the manifest's regions; the shipped licence has its pinned SHA-256 | passes |
+| `bilateral-effects.test.ts` | Both anatomies: identity, coverage and threshold decisions for all 22 tables, the studies that pool the hemispheres, and a study withheld on any mismatch | passes |
 
 The first four criteria were fixed in `config/disorder-effects.yaml` (`validation`) before the derivation was written, and the derivation stops when one fails. The two epilepsy values had been measured on these tables on 2026-11-12, before anything was built.
 

@@ -85,8 +85,6 @@ The inputs are the selected anatomy's `public/models/{cdmd,mni152}/manifest.json
 
 To minimise the overlap, fill omitted labels outside the selection first. To maximise it, fill those inside first. For a lobule's minimum share of the sample, divide its minimum count by that count plus all other lobules' maxima. Reverse the extremes for its maximum share. No share is given if the sample could be empty. Ranges round outwards to tenths of a percentage point. The lower endpoint determines the order, with the upper endpoint breaking ties. These limits account only for omission. The registration and segmentation limitations below still apply, including the [averaged anatomy of the MNI template](mni-template.md). The overlaps describe spatial correspondence and cannot establish a person's functional responses.
 
-`cerebellar-lobules.test.ts` checks both published samples, the strict threshold, invalid inputs, denominators, export, rounding and bounds against exhaustive allocations in a small synthetic example.
-
 ## Validation
 
 | Test | Criterion | Result |
@@ -103,6 +101,7 @@ To minimise the overlap, fill omitted labels outside the selection first. To max
 | `excursion.test.ts`, a colour only cuts show | With no cut open, the colour cuts coronal within 0.05 mm of the volume's own centroid and faces it from the front | Passes |
 | `map-surface.svelte.test.ts` | A surface takes the region 1 mm inside it, not the label at its boundary; a label the map does not own, or the colour off, keeps the surface's colour; the pointed-at region is lifted | Passes |
 | `map-surface.test.ts` | A pick names the region by the same rule, by the surface's normal and its unexploded position | Passes |
+| `cerebellar-lobules.test.ts` | Both published samples, the strict threshold, invalid inputs, denominators, export, rounding and bounds against exhaustive allocations in a small synthetic example | Passes |
 
 The unit Dice ranges from 0.49 (left I–IV, left V and left X) to 0.81 (vermal VIII). Among the hemispheric lobules it is highest for right IX (0.78), left IX (0.76) and right Crus II (0.74). The three registration results are recorded in `data/cdmd/cerebellar-registration.json` and, re-measured, in `validation.json` under `cerebellar_functions.checks`.
 

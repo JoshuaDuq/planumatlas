@@ -85,8 +85,6 @@ Each bar runs from the pia to white matter. The width of a band is its share of 
 
 The cell counts below the bars are per area. An area sampled once and attached to both hemispheres appears once with both parcel names. Changing the highlighted layer updates its mean and sample SD. Moving the depth line only changes the depth readout. **Save all six layers as CSV** exports each selected parcel's six shares, intervals, differences and depth reading, along with primary citations. Cell fields are blank for unsampled areas. Group by `cell_dataset_shared_across_sides` to avoid counting the same sample twice. The [BigBrain](https://doi.org/10.1371/journal.pbio.3000678) and EBRAINS measurements retain the [CC BY-NC-SA 4.0 licence](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 
-`layer-profiles.test.ts` checks published coverage for both anatomies, the contrasting areas, interval boundaries, sorting, selection, cell sample identity and the CSV against the shipped files.
-
 ## Validation
 
 | Test | Criterion | Result |
@@ -96,6 +94,7 @@ The cell counts below the bars are per area. An area sampled once and attached t
 | Primary visual cortex | On HCP-MMP, in both hemispheres, V1's layer IV share is in the highest quarter of areas; if not, the layer is not published | passes: left 20.6% (75th percentile 9.1%), right 24.5% (9.1%) |
 | Reproduction | Parcel values reproduce from the pinned files | passes |
 | `tests/test_cortical_layers.py` | Unpinned files, a falling scale, a patch pinned twice or also unverified refused; thousandths by largest remainder; the gate fails on a swapped area 4 and 3b or V1 below the top quarter, and on shares not summing to 1; excluded and thinly covered parcels left out; densities by the reports' formula; cells counted in layers 1–6 only | passes |
+| `layer-profiles.test.ts` | Published coverage for both anatomies, the contrasting areas, interval boundaries, sorting, selection, cell sample identity and the CSV against the shipped files | passes |
 
 Every criterion was fixed before the run. Every published parcel's thousandths sum to 1000. V1's layer IV share lies above that of 99.4% of the 175 published HCP-MMP areas on the left, and of 99.4% of the 177 on the right.
 

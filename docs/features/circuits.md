@@ -107,7 +107,7 @@ The exercise uses the signed projections in `data/circuits.yaml`. An excitatory 
 
 Each arrow links to an experiment on that projection. Evidence in monkeys covers [cortex to putamen](https://pubmed.ncbi.nlm.nih.gov/12364509/), [putamen to both pallidal segments](https://pubmed.ncbi.nlm.nih.gov/16775143/), [subthalamic nucleus to internal pallidum](https://pubmed.ncbi.nlm.nih.gov/16177028/) and [internal pallidum to thalamus](https://pubmed.ncbi.nlm.nih.gov/1753292/). The [external pallidum to subthalamic nucleus experiment](https://pubmed.ncbi.nlm.nih.gov/25578364/) used mice. The subthalamic arrow represents the early excitatory component. [Single-axon reconstructions in squirrel monkeys](https://pubmed.ncbi.nlm.nih.gov/16087877/) also show why two paths through this diagram need not correspond to independent populations of neurons.
 
-`signed-routes.test.ts` checks the published diagram against the signed citation list, reachable pairs, individual relays and final signs in both directions, incomplete paths and cycles. The control is absent if a projection or sign no longer matches the evidence.
+The control is absent if a projection or sign no longer matches the evidence.
 
 ### Tour landmarks on MRI
 
@@ -116,8 +116,6 @@ Choose **Tour landmarks on MRI** from a whole route to see the tour's brain land
 The tour planes are the planes authored for each landmark in `data/circuits.yaml`. Switch all sections to axial, coronal or sagittal to compare them at the same scale. The ring marks the anchor. The detail view halves the field width and centres each view on its own anchor. Regional labels and placement come from the cortical and internal atlases cited under **Reading the sections**. A T1 boundary may be indistinct or invisible, and some landmarks stand for broader regions. A section's **Open landmark in 3D** returns to the numbered tour step.
 
 **Place the markers** uses the full field and hides the rings. Tap to place a mark, or move from the centre using the arrow keys in millimetre steps, five with Shift. Check any nonempty set of marks to reveal the anchors. The distance is Euclidean in the displayed plane in surface RAS millimetres. The mean includes only marked sections and uses unrounded distances. It measures proximity to the specific atlas points. Other positions can be inside the same regions. Practice marks stay local to the sheet and the shared MRI crosshair remains unchanged.
-
-`web/src/features/circuits/landmark-sections.test.ts` checks the active tours against both published MRI grids, tour numbers, orientation and reversal, zoom, key steps, partial scoring, unsupported sources and unlabelled T1 pixels on a small synthetic grid.
 
 ## Validation
 
@@ -139,6 +137,8 @@ The tour planes are the planes authored for each landmark in `data/circuits.yaml
 | `circuits.svelte.test.ts` | **What this atlas shows** gives the generated streamlines line, in English and French, only on a landmark that draws a tract, the missing-bundle line on a brain without it, and on a brain whose bundle misses the landmarks the line naming the dataset that draws it, with no tract drawn | passes |
 | `references.test.ts` | Active and archived circuit references name the works their identifiers resolve to | passes |
 | `lesson.test.ts` | Route first; the visual route draws NextBrain with its chiasm; every whole route draws all its landmarks; deep landmark opens focused; ungeometried landmark refused; Linked MRI opens the prepared plane | passes |
+| `signed-routes.test.ts` | The published diagram against the signed citation list, reachable pairs, individual relays and final signs in both directions, incomplete paths and cycles | passes |
+| `landmark-sections.test.ts` | The active tours against both published MRI grids, tour numbers, orientation and reversal, zoom, key steps, partial scoring, unsupported sources and unlabelled T1 pixels on a small synthetic grid | passes |
 
 ## Limitations
 

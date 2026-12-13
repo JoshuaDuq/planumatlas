@@ -123,8 +123,6 @@ The bar divides A among the rows of B in display order. Each row reports the com
 
 Select a row, then open **Contributing parcels** to see the parcels or parcel intersections behind it. Opening a parcel in 3D shows its full extent. Correspondence depends on the registration and anatomy. The numbers describe the spatial overlap of two group assignments and cannot establish connectivity. CAB-NP terms restrict use to non-commercial purposes.
 
-`web/src/lib/core/comparison/network-crosswalk.test.ts` checks all six directions against the original parcel totals in each hemisphere and both together on each anatomy. It also tests incomplete assignments, asymmetric gaps, the two orders of the same Schaefer parcel, example intersections and the export.
-
 ## Validation
 
 | Test | Criterion | Result |
@@ -147,6 +145,7 @@ Select a row, then open **Contributing parcels** to see the parcels or parcel in
 | `networks.test.ts`, `network-colors.test.ts` | Display threshold without rescaling; index past the palette draws no network; CAB-NP network without colour rejected | Passes |
 | `networks-17.test.ts` (catalogue and engine), `palette.test.ts`, `stage-keys.test.ts`, `hover-text.test.ts` | Shares are counts over their total; an unknown region or network, a repeated network or counts out of order are refused; bytes reach the mesh of their region and a number past the networks is refused; a cut parcel takes its dominant 17-network; the key and the pointer name the 17 | Passes |
 | `catalog.test.ts` | Under Yeo 17 the Schaefer parcels group and label by their 17-network; other atlases keep their groups | Passes |
+| `network-crosswalk.test.ts` | All six directions against the original parcel totals in each hemisphere and both together on each anatomy; incomplete assignments, asymmetric gaps, the two orders of the same Schaefer parcel, example intersections and the export | Passes |
 | `network-colors.svelte.test.ts` | Drawn in WebGL, the bytes read by vertex index give every pixel the per-vertex network attribute gives for the same indices and palette; off, or before its bytes load, the slot changes no pixel | Largest difference 0 |
 | `shader-programs.svelte.test.ts` | The cortex as dressed on CDMD links within the vertex attributes and texture units WebGL 2 guarantees | Passes; 11 of 16 texture units |
 | Engine contract (`contract-suite.ts`) | The colouring is refused before its file loads and follows an atlas switch | Passes on the fake engine and on the real engine in a headless browser |

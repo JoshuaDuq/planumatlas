@@ -8,6 +8,30 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Added
 
+- A region's sheet compares where it used to list. **Overlap with** another atlas has **Match whole
+  parcels**: the set of that atlas's parcels that best reproduces the region, by Dice. **Measurements
+  and source** has **Compare left and right**, with the selected pair first and the rest of the label
+  set under it; the MNI template shows the selected pair alone. **Receptor densities**, **Layers** and
+  **Donor tissue** each open two samples side by side, the donor sections at one scale.
+- **In disorders** has **Explore both hemispheres · all estimates**: every ENIGMA estimate for a region,
+  left and right on one axis, those that miss the 5% false-discovery threshold included. A study that
+  pooled the hemispheres shows one value.
+- Three colour keys on the stage lead to a table. **Arterial territories** finds the regions a
+  territory supplies. **Cerebellar functions** lists each functional region by lobule. Yeo 7, Yeo 17
+  and CAB-NP have **Compare network maps**, the shared pial area of two maps network by network.
+- **Circuits** adds four tools. A tour has **Tour landmarks on MRI**, one T1 section per landmark at
+  one scale. The basal ganglia motor loops have **Trace excitation and inhibition**, relay by relay
+  along the direct and indirect branches. The visual field map has **Compare dot positions**, the
+  cortex a dot activates along a line through fixation. The language network has **Language overlap
+  by region**, each cortical region's share that reaches a chosen agreement.
+- **Tracts** has **Find tracts by cortical region**: the bundles whose streamlines end in up to three
+  chosen regions, drawn on the brain from the list.
+- **Deficits** has **Compare deficits**: the regions and publications two profiles share and those
+  only one cites.
+- **Add** › **Coordinate** has **Table of peaks**: up to 100 MNI coordinates pasted from a paper, each
+  named by its Julich-Brain probabilities, with a CSV.
+- **Display** has **Highlight sets**: build up to twelve highlights by search or a pasted list, choose
+  their colours and apply them together. The list downloads as text and pastes back.
 - **Theme** in the ⋯ menu has two more choices. **Grey** puts the panels on light grey, with less glare
   beside the black stage than white. **Black** gives the panels the stage's black, for a dark room.
   The brain and the controls on it look the same in every theme.

@@ -135,8 +135,6 @@ Each pair needs exactly one surface per side with identical `source_name` in the
 
 The raw difference is left minus right. The index follows [Kong et al.](https://doi.org/10.1073/pnas.1718418115), expressed as a percentage of the bilateral mean, $100(L-R)/((L+R)/2)$. We use this same descriptive calculation for volumes. Positive values mean larger measurements on the left. Differences and sort order use the full published values. The bar scale extends equally in each direction to the largest absolute index for that measure and set, even after filtering. Use these comparisons to inspect a single reconstruction ([CDMD](https://doi.org/10.6084/m9.figshare.c.5315474.v1) or [scaled MNI template](mni-template.md)). Boundaries can differ even when names agree. [Liu et al.](https://doi.org/10.1007/s00429-025-02989-3) found systematic bias in surface area asymmetry from automatic parcellation. These values cannot establish functional dominance or a diagnosis.
 
-Tests in `web/src/features/inspector/morphometry.test.ts` account for every eligible surface in both manifests and check side assignment, omissions, the signed calculation, filtering, ranking and export against source values and synthetic inputs.
-
 ### Highlights
 
 **Highlight**, under **More** in a region's sheet, marks the region in one of six colours, the deficits' finding colours in order: Blue, Raspberry, Green, Amber, Violet and Pink. A new region takes the colour the fewest hold, the first on a tie, so the first three take the three that stay apart under colour-vision deficiency. At most `MAX_HIGHLIGHTS` = 12 regions are highlighted, each once.
@@ -191,6 +189,7 @@ The model turns with a drag or, once the stage has focus (<kbd>Tab</kbd>), the a
 | Focus when framed (`labels.test.ts`) | Deep structures and the insides of brainstem and cerebellum count as hidden by the cortex, their outer parts do not | passes |
 | Names on the brain (`region-names.test.ts`, `name-columns.test.ts`, `stage-labels.test.ts`, `RegionNames.svelte.test.ts`) | Choice, placement and fading of names, listed below | passes |
 | Highlights (`HighlightStrip.svelte.test.ts`, `stage-keys.test.ts`) | Strip names each region with its side and colour, recolours, removes, says when set aside or lifted; the key and the image caption say they are the reader's marks | passes |
+| Left and right (`morphometry.test.ts`) | Every eligible surface in both manifests; side assignment, omissions, the signed calculation, filtering, ranking and export against source values and synthetic inputs | passes |
 
 The values are those of `validation.json` for CDMD and are the largest over the five cortical atlas files. The three encoding bounds are half a quantisation step plus the `float32` spacing at the field's largest magnitude (`normal_tolerance` and `field_tolerance` in `encode.py`).
 
