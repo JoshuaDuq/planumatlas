@@ -50,3 +50,19 @@ def save_registered_volume(values, aseg, destination, *, dtype):
     nib.save(nib.MGHImage(values, aseg.affine, header=header), destination)
     if not np.array_equal(np.asarray(nib.load(destination).dataobj), values):
         raise SystemExit(f"Writing {destination.name} changed a value")
+
+
+def read_displacement(path):
+    """Return a SynthMorph field with one vector per voxel and its world-to-voxel transform."""
+    image = nib.load(path)
+    data = np.asarray(image.dataobj, dtype=np.float64).reshape(*image.shape[:3], 3)
+    return data, np.linalg.inv(image.affine)
+
+
+def displaced_points(points, data, inverse):
+    """Add the linearly interpolated displacement to each world point."""
+    from scipy import ndimage
+
+    voxels = nib.affines.apply_affine(inverse, points).T
+    moved = [ndimage.map_coordinates(data[..., k], voxels, order=1, mode="nearest") for k in range(3)]
+    return points + np.stack(moved, axis=1)

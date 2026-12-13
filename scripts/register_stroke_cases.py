@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.layers import coordinate_spaces, stroke_cases
 from brain_model.sources import ROOT, read_config, sha256, write_json
-from scripts.atlas_registration import freesurfer
+from scripts.atlas_registration import displaced_points, freesurfer, read_displacement
 
 CACHE = ROOT / "data/cache/stroke-cases"
 
@@ -171,16 +171,10 @@ def main():
 
 def coordinate_spaces_field(path):
     """A SynthMorph displacement field as a point map: a world point on its grid → that point plus its displacement."""
-    from scipy import ndimage
-
-    image = nib.load(path)
-    data = np.asarray(image.dataobj, dtype=np.float64).reshape(*image.shape[:3], 3)
-    inverse = np.linalg.inv(image.affine)
+    data, inverse = read_displacement(path)
 
     def move(points):
-        voxels = nib.affines.apply_affine(inverse, points).T
-        moved = [ndimage.map_coordinates(data[..., k], voxels, order=1, mode="nearest") for k in range(3)]
-        return points + np.stack(moved, axis=1)
+        return displaced_points(points, data, inverse)
 
     return move
 

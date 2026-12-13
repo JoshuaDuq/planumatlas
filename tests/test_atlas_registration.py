@@ -10,6 +10,7 @@ from scripts.atlas_registration import (
     load_registered_image,
     save_registered_volume,
 )
+from tests.script_support import load_script
 
 
 def test_atlas_cache_verifies_even_a_previously_downloaded_file(tmp_path, monkeypatch):
@@ -62,3 +63,20 @@ def test_registered_volume_keeps_values_and_leaves_the_subject_header_alone(tmp_
 
     with pytest.raises(SystemExit, match="Writing confidence.mgz changed a value"):
         save_registered_volume(values, aseg, path, dtype=np.int16)
+
+
+def test_registration_fields_add_world_displacements_and_extend_the_edge(tmp_path):
+    # A reflected, translated grid with two-millimetre spacing along x.
+    affine = np.array([[-2, 0, 0, 10], [0, 1, 0, 4], [0, 0, 1, -3], [0, 0, 0, 1]])
+    x, y, z = np.indices((3, 2, 2), dtype=np.float32)
+    vectors = np.stack((x, 2 * y, -z), axis=-1)
+    path = tmp_path / "field.nii.gz"
+    nib.save(nib.Nifti1Image(vectors[..., None, :], affine), path)
+    points = np.array([[9, 4.5, -2.75], [4, 6, -4]], dtype=np.float32)
+    expected = np.array([[9.5, 5.5, -3], [6, 8, -4]], dtype=np.float64)
+    for read in (
+        load_script("register_coordinate_spaces").Field,
+        load_script("register_stroke_cases").coordinate_spaces_field,
+    ):
+        move = read(path)
+        np.testing.assert_array_equal(move(points), expected, strict=True)

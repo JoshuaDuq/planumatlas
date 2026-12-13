@@ -24,13 +24,13 @@ import nibabel as nib
 import nibabel.processing
 import numpy as np
 from nibabel.freesurfer.io import read_annot, read_geometry
-from scipy import ndimage
 from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.layers import coordinate_spaces
 from brain_model.sources import ROOT, read_config, sha256
+from scripts.atlas_registration import displaced_points, read_displacement
 
 CACHE = ROOT / "data/cache/coordinate-spaces"
 # SPM12's tissue classes as a T1-like image SynthMorph and SynthSeg can read: grey, white, fluid.
@@ -60,14 +60,10 @@ class Field:
     """A SynthMorph displacement field: a world point on its grid → that point plus its displacement (mm)."""
 
     def __init__(self, path):
-        image = nib.load(path)
-        self.data = np.asarray(image.dataobj, dtype=np.float64).reshape(*image.shape[:3], 3)
-        self.inverse = np.linalg.inv(image.affine)
+        self.data, self.inverse = read_displacement(path)
 
     def __call__(self, points):
-        voxels = nib.affines.apply_affine(self.inverse, points).T
-        moved = [ndimage.map_coordinates(self.data[..., k], voxels, order=1, mode="nearest") for k in range(3)]
-        return points + np.stack(moved, axis=1)
+        return displaced_points(points, self.data, self.inverse)
 
 
 def freesurfer(home, command, *arguments, cwd=None):
