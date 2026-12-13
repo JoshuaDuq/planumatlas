@@ -10,5 +10,7 @@ const part = (value: number, lang: Language) =>
 
 export const overlapArea = (area: number, lang: Language = 'en'): string => part(area, lang);
 
-export const overlapShare = (fraction: number, lang: Language = 'en'): string =>
-  part(fraction * 100, lang);
+export const overlapShare = (fraction: number, lang: Language = 'en'): string => {
+  const share = part(fraction * 100, lang);
+  return fraction < 1 && share === decimal(100, 1, lang) ? `>${decimal(99.9, 1, lang)}` : share;
+};
