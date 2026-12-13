@@ -79,6 +79,8 @@ serveLocalAnatomy(
 );
 
 beforeEach(() => {
+  // A language or kept scan another test file saved would change what the app says.
+  localStorage.clear();
   apps = [];
   scan.followers = [];
   scan.adopted = null;
