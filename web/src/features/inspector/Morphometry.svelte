@@ -154,7 +154,7 @@
 <div class="bilateral">
   <Dialog bind:open bind:instant isolateKeys closeLabel={t(lang, 'footer').close}>
     {#snippet heading(id)}
-      <h2 {id}>{copy.title}</h2>
+      <h2 {id}>{t(lang, 'inspector').compareSides}</h2>
     {/snippet}
     {#if open}
       <p class="intro">

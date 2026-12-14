@@ -177,6 +177,7 @@
   "openMap": "Explorer la carte du champ visuel",
   "signs": "Excitation et inhibition",
   "trace": "Suivre l’excitation et l’inhibition",
+  "landmarkSections": "Repères du parcours en IRM",
   "sign": {
    "excitatory": "Excitatrice",
    "inhibitory": "Inhibitrice"
@@ -194,30 +195,7 @@
   "signsNote": "Signes tels que les énonce l’explication de chaque repère. Les cases ne sont pas des positions et les lignes ne sont pas des trajets de fibres."
  },
  "clinical": {
-  "compare": {
-   "title": "Comparer les déficits",
-   "pick": [
-    "[\"Alpha\"] → \"Comparer «<NBSP>Alpha<NBSP>» à un autre profil\"",
-    "[\"\"] → \"Comparer «<NBSP><NBSP>» à un autre profil\""
-   ],
-   "commonLabel": "Région commune",
-   "commonPaper": "Publication commune",
-   "change": "Changer de profil",
-   "labels": "Régions de l’atlas",
-   "papers": "Publications",
-   "both": "Dans les deux profils",
-   "only": [
-    "[\"Alpha\"] → \"Uniquement dans «<NBSP>Alpha<NBSP>»\"",
-    "[\"\"] → \"Uniquement dans «<NBSP><NBSP>»\""
-   ],
-   "noLabels": "Aucune région de l’atlas en commun.",
-   "noPapers": "Aucune publication en commun.",
-   "unmapped": "Observations sans correspondance dans l’atlas",
-   "labelNote": "Une correspondance exige la même région du même atlas et le même côté. La cartographie est approximative. Une région commune peut recouvrir des lésions distinctes et des régions différentes ne prouvent pas une dissociation.",
-   "paperNote": "Chaque PMID compte une seule fois. Un article peut étayer une observation et en nuancer une autre. Plusieurs articles peuvent décrire les mêmes patients.",
-   "scope": "La comparaison inclut toutes les observations des deux profils. Les références portent sur chaque observation dans son ensemble. Une entrée propre à un profil reste possible dans l’autre.",
-   "csv": "Télécharger les données probantes (CSV)"
-  },
+  "compare": "Comparer les déficits",
   "deficits": "Déficits",
   "search": "Rechercher un déficit",
   "searchLabel": "Rechercher un déficit ou une fonction cognitive",
@@ -336,40 +314,7 @@
    "[\"\"] → \"Recouvrement avec \""
   ],
   "partner": "Comparer avec",
-  "match": {
-   "title": "Associer des parcelles entières",
-   "intro": [
-    "[\"Alpha\"] → \"Quelles parcelles entières de l’atlas Alpha recouvrent le mieux cette région<NNBSP>? Le meilleur choix maximise le coefficient de Dice sur la surface piale de ce cerveau.\"",
-    "[\"\"] → \"Quelles parcelles entières de l’atlas  recouvrent le mieux cette région<NNBSP>? Le meilleur choix maximise le coefficient de Dice sur la surface piale de ce cerveau.\""
-   ],
-   "best": "Meilleur ensemble",
-   "single": "Meilleure parcelle",
-   "all": "Tout",
-   "clear": "Effacer",
-   "selected": [
-    "[\"Alpha\"] → \"Alpha parcelle sélectionnée\"",
-    "[\"\"] → \" parcelle sélectionnée\""
-   ],
-   "covered": "Part de la région couverte",
-   "inside": "Part de l’ensemble dans la région",
-   "shared": "Surface commune",
-   "missed": "Région non couverte",
-   "extra": "Ensemble hors région",
-   "outline": "Tracer sur le cerveau",
-   "column": "Parcelle",
-   "regionShare": "% de la région",
-   "parcelShare": "% de la parcelle",
-   "unassigned": [
-    "[\"Alpha\"] → \"La part non assignée de la région (Alpha) reste hors de tout ensemble.\"",
-    "[\"\"] → \"La part non assignée de la région () reste hors de tout ensemble.\""
-   ],
-   "none": "Aucune parcelle nommée ne recouvre cette région.",
-   "export": "Télécharger l’ensemble en CSV",
-   "method": "Le coefficient de Dice est le double de la surface commune divisé par la somme des surfaces de la région et de l’ensemble. Chaque parcelle cochée est retenue en entier. Seules les parcelles nommées qui recouvrent la région en partie ou en totalité sont proposées. Les colonnes rapportent chaque intersection à la surface de la région puis à celle de la parcelle.",
-   "source": "Dice (1945)",
-   "data": "Surfaces piales (JSON)",
-   "limits": "Une correspondance spatiale ne suffit pas à établir une fonction commune."
-  },
+  "match": "Associer des parcelles entières",
   "denominator": "Parts de toute la surface piale de cette région.",
   "highlightWith": "Tracer le recouvrement avec",
   "ofRegion": "de cette région",
@@ -1464,6 +1409,7 @@
   "centroid": "Centroïde (RAS de surface)",
   "sourceLabel": "Étiquette source",
   "measurements": "Mesures et source",
+  "compareSides": "Comparer gauche et droite",
   "lead": {
    "network": "Réseau",
    "functions": "Fonctions",
@@ -4349,6 +4295,29 @@
   "unavailable": "Impossible de vérifier les effectifs sources sur cette anatomie.",
   "undefined": "L’échantillon pourrait être vide. Ses pourcentages sont alors indéfinis."
  },
+ "deficit-comparison": {
+  "pick": [
+   "[\"Alpha\"] → \"Comparer «<NBSP>Alpha<NBSP>» à un autre profil\"",
+   "[\"\"] → \"Comparer «<NBSP><NBSP>» à un autre profil\""
+  ],
+  "commonLabel": "Région commune",
+  "commonPaper": "Publication commune",
+  "change": "Changer de profil",
+  "labels": "Régions de l’atlas",
+  "papers": "Publications",
+  "both": "Dans les deux profils",
+  "only": [
+   "[\"Alpha\"] → \"Uniquement dans «<NBSP>Alpha<NBSP>»\"",
+   "[\"\"] → \"Uniquement dans «<NBSP><NBSP>»\""
+  ],
+  "noLabels": "Aucune région de l’atlas en commun.",
+  "noPapers": "Aucune publication en commun.",
+  "unmapped": "Observations sans correspondance dans l’atlas",
+  "labelNote": "Une correspondance exige la même région du même atlas et le même côté. La cartographie est approximative. Une région commune peut recouvrir des lésions distinctes et des régions différentes ne prouvent pas une dissociation.",
+  "paperNote": "Chaque PMID compte une seule fois. Un article peut étayer une observation et en nuancer une autre. Plusieurs articles peuvent décrire les mêmes patients.",
+  "scope": "La comparaison inclut toutes les observations des deux profils. Les références portent sur chaque observation dans son ensemble. Une entrée propre à un profil reste possible dans l’autre.",
+  "csv": "Télécharger les données probantes (CSV)"
+ },
  "donor-pair": {
   "origin": "Ces coupes proviennent des donneurs de NextBrain. Elles sont distinctes du cerveau affiché dans l’atlas.",
   "find": "Rechercher une structure, un groupe ou un code NextBrain",
@@ -4543,7 +4512,6 @@
   "retry": "Réessayer"
  },
  "landmark-sections": {
-  "title": "Repères du parcours en IRM",
   "view": "Plans de coupe",
   "tour": "Plans du parcours",
   "field": "Largeur du champ",
@@ -4690,7 +4658,6 @@
   "counts": "Comptage cellulaire · Dickscheid et coll. (EBRAINS)"
  },
  "morphometry": {
-  "title": "Comparer gauche et droite",
   "more": "Afficher plus",
   "individual": "Un seul individu",
   "template": "Gabarit mis à l’échelle",
@@ -4788,6 +4755,39 @@
   "manifest": "Anatomie et attributions",
   "cells": "Aires piales",
   "citations": "Sources primaires"
+ },
+ "parcel-match": {
+  "intro": [
+   "[\"Alpha\"] → \"Quelles parcelles entières de l’atlas Alpha recouvrent le mieux cette région<NNBSP>? Le meilleur choix maximise le coefficient de Dice sur la surface piale de ce cerveau.\"",
+   "[\"\"] → \"Quelles parcelles entières de l’atlas  recouvrent le mieux cette région<NNBSP>? Le meilleur choix maximise le coefficient de Dice sur la surface piale de ce cerveau.\""
+  ],
+  "best": "Meilleur ensemble",
+  "single": "Meilleure parcelle",
+  "all": "Tout",
+  "clear": "Effacer",
+  "selected": [
+   "[\"Alpha\"] → \"Alpha parcelle sélectionnée\"",
+   "[\"\"] → \" parcelle sélectionnée\""
+  ],
+  "covered": "Part de la région couverte",
+  "inside": "Part de l’ensemble dans la région",
+  "shared": "Surface commune",
+  "missed": "Région non couverte",
+  "extra": "Ensemble hors région",
+  "outline": "Tracer sur le cerveau",
+  "column": "Parcelle",
+  "regionShare": "% de la région",
+  "parcelShare": "% de la parcelle",
+  "unassigned": [
+   "[\"Alpha\"] → \"La part non assignée de la région (Alpha) reste hors de tout ensemble.\"",
+   "[\"\"] → \"La part non assignée de la région () reste hors de tout ensemble.\""
+  ],
+  "none": "Aucune parcelle nommée ne recouvre cette région.",
+  "export": "Télécharger l’ensemble en CSV",
+  "method": "Le coefficient de Dice est le double de la surface commune divisé par la somme des surfaces de la région et de l’ensemble. Chaque parcelle cochée est retenue en entier. Seules les parcelles nommées qui recouvrent la région en partie ou en totalité sont proposées. Les colonnes rapportent chaque intersection à la surface de la région puis à celle de la parcelle.",
+  "source": "Dice (1945)",
+  "data": "Surfaces piales (JSON)",
+  "limits": "Une correspondance spatiale ne suffit pas à établir une fonction commune."
  },
  "peaks": {
   "title": "Tableau de pics",

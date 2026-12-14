@@ -7,8 +7,7 @@
 <script lang="ts">
   import type { Language, Manifest, Region } from '../../lib/types/index.ts';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
-  import { sets } from './morphometry.ts';
-  import * as words from '../../lib/core/i18n/areas/morphometry.ts';
+  import { sets } from './morphometry-atlases.ts';
   import { decimal, formatRas, quantity, withUnit } from '../../lib/core/format.ts';
   import type { RegionThicknessStore } from '../../lib/state/cortical-thickness.svelte.ts';
   import { t } from '../../lib/core/i18n/index.ts';
@@ -119,7 +118,7 @@
     {#if manifest && onregion && (manifest.anatomy.id === 'cdmd' || manifest.anatomy.id === 'mni152') && sets.includes(region.atlas) && (region.kind === 'cortex' || region.kind === 'structure')}
       <div class="actions">
         <button type="button" aria-haspopup="dialog" onclick={compare}>
-          {(lang === 'fr' ? words.fr : words.en).title}
+          {copy.compareSides}
         </button>
       </div>
       {#if Morphometry}

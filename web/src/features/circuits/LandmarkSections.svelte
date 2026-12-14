@@ -207,7 +207,7 @@
 
 <div class="tour-sections">
   <Dialog bind:open bind:instant isolateKeys closeLabel={t(lang, 'footer').close}>
-    {#snippet heading(id)}<h2 {id}>{copy.title}</h2>{/snippet}
+    {#snippet heading(id)}<h2 {id}>{t(lang, 'circuits').landmarkSections}</h2>{/snippet}
     {#if open}
       <div class="sheet">
         <p class="study-heading" tabindex="-1" bind:this={top}>

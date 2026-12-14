@@ -65,6 +65,7 @@ export const en = {
   openMap: 'Explore the visual field map',
   signs: 'Excitation and inhibition',
   trace: 'Trace excitation and inhibition',
+  landmarkSections: 'Tour landmarks on MRI',
   sign: { excitatory: 'Excitatory', inhibitory: 'Inhibitory' },
   projection: {
     excitatory: (from: string, to: string) => `${from} to ${to}: excitatory`,
@@ -131,6 +132,7 @@ export const fr: typeof en = {
   openMap: 'Explorer la carte du champ visuel',
   signs: 'Excitation et inhibition',
   trace: 'Suivre l’excitation et l’inhibition',
+  landmarkSections: 'Repères du parcours en IRM',
   sign: { excitatory: 'Excitatrice', inhibitory: 'Inhibitrice' },
   projection: {
     excitatory: (from: string, to: string) => `${from} vers ${to}\u202f: excitatrice`,

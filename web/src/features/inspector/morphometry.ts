@@ -2,9 +2,9 @@ import type { Language, Manifest, Region } from '../../lib/types/index.ts';
 import type { RegionThickness } from '../../lib/core/catalog/cortical-thickness.ts';
 import { labelOf } from '../../lib/core/catalog/labels.ts';
 import { encodeCsv } from '../../lib/core/csv.ts';
+import { cortical, sets } from './morphometry-atlases.ts';
 
-const cortical = ['destrieux', 'desikan', 'hcp-mmp', 'julich'];
-export const sets = [...cortical, 'learning', 'aseg', 'nextbrain'];
+export { sets };
 export const units = { area: 'mm²', thickness: 'mm', volume: 'mm³' };
 export type Measure = keyof typeof units;
 export type Order = 'current' | 'name' | 'magnitude' | 'difference' | 'left' | 'right';

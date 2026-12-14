@@ -16,6 +16,7 @@ import * as statistics from './areas/statistics.ts';
 import * as template from './areas/template.ts';
 import * as bilateralEffects from './areas/bilateral-effects.ts';
 import * as cerebellarLobules from './areas/cerebellar-lobules.ts';
+import * as deficitComparison from './areas/deficit-comparison.ts';
 import * as donorPair from './areas/donor-pair.ts';
 import * as endpointSearch from './areas/endpoint-search.ts';
 import * as fieldSweep from './areas/field-sweep.ts';
@@ -25,6 +26,7 @@ import * as languageParcels from './areas/language-parcels.ts';
 import * as layerProfiles from './areas/layer-profiles.ts';
 import * as morphometry from './areas/morphometry.ts';
 import * as networkCrosswalk from './areas/network-crosswalk.ts';
+import * as parcelMatch from './areas/parcel-match.ts';
 import * as peaks from './areas/peaks.ts';
 import * as receptorComparison from './areas/receptor-comparison.ts';
 import * as signTrace from './areas/sign-trace.ts';
@@ -57,6 +59,7 @@ const TABLES = {
     overlayTable: overlayTable.en,
     'bilateral-effects': bilateralEffects.en,
     'cerebellar-lobules': cerebellarLobules.en,
+    'deficit-comparison': deficitComparison.en,
     'donor-pair': donorPair.en,
     'endpoint-search': endpointSearch.en,
     'field-sweep': fieldSweep.en,
@@ -66,6 +69,7 @@ const TABLES = {
     'layer-profiles': layerProfiles.en,
     morphometry: morphometry.en,
     'network-crosswalk': networkCrosswalk.en,
+    'parcel-match': parcelMatch.en,
     peaks: peaks.en,
     'receptor-comparison': receptorComparison.en,
     'sign-trace': signTrace.en,
@@ -91,6 +95,7 @@ const TABLES = {
     overlayTable: overlayTable.fr,
     'bilateral-effects': bilateralEffects.fr,
     'cerebellar-lobules': cerebellarLobules.fr,
+    'deficit-comparison': deficitComparison.fr,
     'donor-pair': donorPair.fr,
     'endpoint-search': endpointSearch.fr,
     'field-sweep': fieldSweep.fr,
@@ -100,6 +105,7 @@ const TABLES = {
     'layer-profiles': layerProfiles.fr,
     morphometry: morphometry.fr,
     'network-crosswalk': networkCrosswalk.fr,
+    'parcel-match': parcelMatch.fr,
     peaks: peaks.fr,
     'receptor-comparison': receptorComparison.fr,
     'sign-trace': signTrace.fr,

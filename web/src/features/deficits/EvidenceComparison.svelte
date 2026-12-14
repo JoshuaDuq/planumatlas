@@ -7,6 +7,7 @@
     type ComparisonRow,
   } from '../../lib/core/clinical/compare.ts';
   import type { ClinicalDeficit } from '../../lib/core/clinical/types.ts';
+  import * as words from '../../lib/core/i18n/areas/deficit-comparison.ts';
   import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
   import type { Language } from '../../lib/types/index.ts';
   import ChoiceGroup from '../../lib/ui/ChoiceGroup.svelte';
@@ -22,17 +23,19 @@
     explorer,
     deficit,
     lang,
+    trigger,
   }: {
     explorer: DeficitsExplorer;
     deficit: ClinicalDeficit;
     lang: Language;
+    /** The profile's Compare deficits button, which takes focus back from an opened region. */
+    trigger: HTMLButtonElement;
   } = $props();
 
   const uid = $props.id();
   const clinical = $derived(explorer.deps.clinical);
   const text = $derived(t(lang, 'clinical'));
-  const copy = $derived(text.compare);
-  let trigger: HTMLButtonElement;
+  const copy = $derived(lang === 'fr' ? words.fr : words.en);
   let dialogHeading: HTMLHeadingElement;
   let input = $state<HTMLInputElement | null>(null);
   let open = $state(false);
@@ -50,7 +53,7 @@
   const choices = $derived(comparisonChoices(clinical, deficit.id, query, lang));
   const comparison = $derived(other ? compareProfiles(clinical, deficit.id, other.id) : null);
 
-  function launch(event: MouseEvent) {
+  export function launch(event: MouseEvent) {
     instant = isKeyboardActivation(event);
     query = '';
     picking = !other;
@@ -159,12 +162,9 @@
 {/snippet}
 
 <div class="comparison">
-  <button type="button" class="launch" bind:this={trigger} aria-haspopup="dialog" onclick={launch}>
-    {copy.title}
-  </button>
   <Dialog bind:open bind:instant isolateKeys closeLabel={t(lang, 'footer').close}>
     {#snippet heading(id)}
-      <h2 {id} bind:this={dialogHeading} tabindex="-1">{copy.title}</h2>
+      <h2 {id} bind:this={dialogHeading} tabindex="-1">{text.compare}</h2>
     {/snippet}
     {#if open}
       <div class="content">
@@ -206,7 +206,7 @@
           </div>
           <div class="row controls">
             <ChoiceGroup
-              label={copy.title}
+              label={text.compare}
               bind:value={lens}
               options={[
                 { value: 'labels', label: copy.labels },
@@ -263,9 +263,6 @@
     button[aria-disabled='true'] {
       cursor: default;
       color: var(--text-tertiary);
-    }
-    .launch {
-      margin-top: var(--space-2);
     }
     .note,
     .meta,

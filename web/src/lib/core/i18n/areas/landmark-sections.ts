@@ -1,5 +1,4 @@
 export const en = {
-  title: 'Tour landmarks on MRI',
   view: 'Section planes',
   tour: 'Tour planes',
   field: 'Field width',
@@ -36,7 +35,6 @@ export const en = {
     'Labels come from the atlas. Some landmarks represent a broader region than the tour step, and T1 contrast may not show their boundaries. Practice uses the full field. Unmarked sections are left out of the mean. Nothing is saved.',
 };
 export const fr: typeof en = {
-  title: 'Repères du parcours en IRM',
   view: 'Plans de coupe',
   tour: 'Plans du parcours',
   field: 'Largeur du champ',

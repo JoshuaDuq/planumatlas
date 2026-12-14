@@ -177,6 +177,7 @@
   "openMap": "Explore the visual field map",
   "signs": "Excitation and inhibition",
   "trace": "Trace excitation and inhibition",
+  "landmarkSections": "Tour landmarks on MRI",
   "sign": {
    "excitatory": "Excitatory",
    "inhibitory": "Inhibitory"
@@ -194,30 +195,7 @@
   "signsNote": "Signs as each landmark’s explanation states them. The boxes are not positions and the lines are not fibre paths."
  },
  "clinical": {
-  "compare": {
-   "title": "Compare deficits",
-   "pick": [
-    "[\"Alpha\"] → \"Compare Alpha with another profile\"",
-    "[\"\"] → \"Compare  with another profile\""
-   ],
-   "commonLabel": "Shared label",
-   "commonPaper": "Shared paper",
-   "change": "Change profile",
-   "labels": "Atlas labels",
-   "papers": "Publications",
-   "both": "In both profiles",
-   "only": [
-    "[\"Alpha\"] → \"Only in Alpha\"",
-    "[\"\"] → \"Only in \""
-   ],
-   "noLabels": "No shared atlas label.",
-   "noPapers": "No shared publication.",
-   "unmapped": "Findings without an atlas label",
-   "labelNote": "Matches require the same atlas label and side. Mappings are approximate. A shared label need not mean the same lesion site, and separate labels cannot establish a dissociation.",
-   "paperNote": "Each PMID counts once. A paper can support one finding and qualify another. Different papers may describe the same patients.",
-   "scope": "This compares all findings in the two profiles. Citations apply to the finding as a whole. An entry in just one profile does not rule it out in the other.",
-   "csv": "Download evidence (CSV)"
-  },
+  "compare": "Compare deficits",
   "deficits": "Deficits",
   "search": "Search deficits",
   "searchLabel": "Search deficits or cognitive functions",
@@ -336,40 +314,7 @@
    "[\"\"] → \"Overlap with \""
   ],
   "partner": "Compare with",
-  "match": {
-   "title": "Match whole parcels",
-   "intro": [
-    "[\"Alpha\"] → \"Which whole Alpha parcels best cover this region? “Best” maximizes pial Dice on this brain.\"",
-    "[\"\"] → \"Which whole  parcels best cover this region? “Best” maximizes pial Dice on this brain.\""
-   ],
-   "best": "Best set",
-   "single": "Best single",
-   "all": "All",
-   "clear": "Clear",
-   "selected": [
-    "[\"Alpha\"] → \"Alpha parcels selected\"",
-    "[\"\"] → \" parcels selected\""
-   ],
-   "covered": "Region covered",
-   "inside": "Set inside region",
-   "shared": "Shared",
-   "missed": "Region missed",
-   "extra": "Set outside region",
-   "outline": "Outline on the brain",
-   "column": "Parcel",
-   "regionShare": "% of region",
-   "parcelShare": "% of parcel",
-   "unassigned": [
-    "[\"Alpha\"] → \"Alpha of the region has no assigned parcel and stays outside every set.\"",
-    "[\"\"] → \" of the region has no assigned parcel and stays outside every set.\""
-   ],
-   "none": "No named parcel overlaps this region.",
-   "export": "Download match CSV",
-   "method": "Dice is twice the shared area divided by the sum of the region and set areas. The set includes each checked parcel in full. Only named parcels with positive overlap are offered. The two columns divide each intersection by the region’s area and by the parcel’s own area, respectively.",
-   "source": "Dice (1945)",
-   "data": "Pial areas (JSON)",
-   "limits": "A spatial match alone cannot establish a shared function."
-  },
+  "match": "Match whole parcels",
   "denominator": "Shares of this region’s full pial surface.",
   "highlightWith": "Highlight overlap with",
   "ofRegion": "of this region",
@@ -1464,6 +1409,7 @@
   "centroid": "Centroid (surface RAS)",
   "sourceLabel": "Source label",
   "measurements": "Measurements and source",
+  "compareSides": "Compare left and right",
   "lead": {
    "network": "Network",
    "functions": "Functions",
@@ -4349,6 +4295,29 @@
   "unavailable": "The source counts could not be verified on this anatomy.",
   "undefined": "A sample with no matches is possible. Its percentages are undefined."
  },
+ "deficit-comparison": {
+  "pick": [
+   "[\"Alpha\"] → \"Compare Alpha with another profile\"",
+   "[\"\"] → \"Compare  with another profile\""
+  ],
+  "commonLabel": "Shared label",
+  "commonPaper": "Shared paper",
+  "change": "Change profile",
+  "labels": "Atlas labels",
+  "papers": "Publications",
+  "both": "In both profiles",
+  "only": [
+   "[\"Alpha\"] → \"Only in Alpha\"",
+   "[\"\"] → \"Only in \""
+  ],
+  "noLabels": "No shared atlas label.",
+  "noPapers": "No shared publication.",
+  "unmapped": "Findings without an atlas label",
+  "labelNote": "Matches require the same atlas label and side. Mappings are approximate. A shared label need not mean the same lesion site, and separate labels cannot establish a dissociation.",
+  "paperNote": "Each PMID counts once. A paper can support one finding and qualify another. Different papers may describe the same patients.",
+  "scope": "This compares all findings in the two profiles. Citations apply to the finding as a whole. An entry in just one profile does not rule it out in the other.",
+  "csv": "Download evidence (CSV)"
+ },
  "donor-pair": {
   "origin": "These sections come from NextBrain donors. The brain in the atlas is a separate reference.",
   "find": "Search by structure, group or NextBrain code",
@@ -4543,7 +4512,6 @@
   "retry": "Retry"
  },
  "landmark-sections": {
-  "title": "Tour landmarks on MRI",
   "view": "Section planes",
   "tour": "Tour planes",
   "field": "Field width",
@@ -4690,7 +4658,6 @@
   "counts": "Cell counts · Dickscheid et al. (EBRAINS)"
  },
  "morphometry": {
-  "title": "Compare left and right",
   "more": "Show more",
   "individual": "One individual",
   "template": "Scaled template",
@@ -4788,6 +4755,39 @@
   "manifest": "Anatomy and assignments",
   "cells": "Pial areas",
   "citations": "Primary sources"
+ },
+ "parcel-match": {
+  "intro": [
+   "[\"Alpha\"] → \"Which whole Alpha parcels best cover this region? “Best” maximizes pial Dice on this brain.\"",
+   "[\"\"] → \"Which whole  parcels best cover this region? “Best” maximizes pial Dice on this brain.\""
+  ],
+  "best": "Best set",
+  "single": "Best single",
+  "all": "All",
+  "clear": "Clear",
+  "selected": [
+   "[\"Alpha\"] → \"Alpha parcels selected\"",
+   "[\"\"] → \" parcels selected\""
+  ],
+  "covered": "Region covered",
+  "inside": "Set inside region",
+  "shared": "Shared",
+  "missed": "Region missed",
+  "extra": "Set outside region",
+  "outline": "Outline on the brain",
+  "column": "Parcel",
+  "regionShare": "% of region",
+  "parcelShare": "% of parcel",
+  "unassigned": [
+   "[\"Alpha\"] → \"Alpha of the region has no assigned parcel and stays outside every set.\"",
+   "[\"\"] → \" of the region has no assigned parcel and stays outside every set.\""
+  ],
+  "none": "No named parcel overlaps this region.",
+  "export": "Download match CSV",
+  "method": "Dice is twice the shared area divided by the sum of the region and set areas. The set includes each checked parcel in full. Only named parcels with positive overlap are offered. The two columns divide each intersection by the region’s area and by the parcel’s own area, respectively.",
+  "source": "Dice (1945)",
+  "data": "Pial areas (JSON)",
+  "limits": "A spatial match alone cannot establish a shared function."
  },
  "peaks": {
   "title": "Table of peaks",

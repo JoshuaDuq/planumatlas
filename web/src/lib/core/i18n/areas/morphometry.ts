@@ -1,5 +1,4 @@
 export const en = {
-  title: 'Compare left and right',
   more: 'Show more',
   individual: 'One individual',
   template: 'Scaled template',
@@ -59,7 +58,6 @@ export const en = {
   source: 'Source',
 };
 export const fr: typeof en = {
-  title: 'Comparer gauche et droite',
   more: 'Afficher plus',
   individual: 'Un seul individu',
   template: 'Gabarit mis à l’échelle',

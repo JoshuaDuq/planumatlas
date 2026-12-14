@@ -11,7 +11,6 @@
   import type { CircuitExplorer } from './circuits-explorer.svelte.ts';
   import type { StudyTools } from './landmark-sections.ts';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
-  import * as titles from '../../lib/core/i18n/areas/landmark-sections.ts';
 
   let { model, study }: { model: CircuitExplorer; study?: StudyTools } = $props();
   let Study = $state<typeof import('./LandmarkSections.svelte').default>();
@@ -43,7 +42,7 @@
       {#if study}
         <p class="circuit-note circuit-return">
           <button type="button" aria-haspopup="dialog" disabled={model.busy} onclick={sections}>
-            {(lang === 'fr' ? titles.fr : titles.en).title}
+            {copy.landmarkSections}
           </button>
         </p>
         {#if Study}

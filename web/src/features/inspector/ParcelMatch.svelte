@@ -10,7 +10,8 @@
   } from '../../lib/core/comparison/match.ts';
   import { overlapArea } from '../../lib/core/comparison-format.ts';
   import { withUnit } from '../../lib/core/format.ts';
-  import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
+  import * as words from '../../lib/core/i18n/areas/parcel-match.ts';
+  import { atlasSwitchLabel } from '../../lib/core/i18n/index.ts';
   import Swatch from '../../lib/ui/Swatch.svelte';
 
   let {
@@ -41,7 +42,7 @@
     ondownload: (ids: readonly string[]) => void;
   } = $props();
 
-  const copy = $derived(t(lang, 'comparison').match);
+  const copy = $derived(lang === 'fr' ? words.fr : words.en);
   const choices = $derived(parcelChoices(comparison, data.totals));
   const best = $derived(bestParcels(comparison.totalAreaMm2, choices));
   // The parent keys this panel by source and partner. Keep edits across language changes.

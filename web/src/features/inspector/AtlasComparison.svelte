@@ -26,7 +26,6 @@
     type ComparisonManifest,
   } from '../../lib/core/comparison/declarations.ts';
   import { overlapArea, overlapShare } from '../../lib/core/comparison-format.ts';
-  import { DICE_SOURCE } from '../../lib/core/comparison/match.ts';
   import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
   import { failureNotice } from '../../lib/core/i18n/errors.ts';
   import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
@@ -37,7 +36,6 @@
   import StatusLine from '../../lib/ui/StatusLine.svelte';
   import { announce } from '../../lib/ui/announcer.svelte.ts';
   import { downloadText } from '../../lib/ui/download.ts';
-  import ParcelMatch from './ParcelMatch.svelte';
 
   let {
     engine,
@@ -77,6 +75,12 @@
   let moreOpen = $state(false);
   let methodOpen = $state(false);
   let matching = $state(false);
+  /** Match whole parcels, with its method and wording: fetched the first time it is toggled (BUILD-15). */
+  let Match = $state.raw<{
+    ParcelMatch: typeof import('./ParcelMatch.svelte').default;
+    words: typeof import('../../lib/core/i18n/areas/parcel-match.ts');
+    source: string;
+  } | null>(null);
   let phase = $state<Phase>('idle');
   let loaded = $state.raw<Loaded | null>(null);
   // Pairs already read, so choosing one again shows it at once.
@@ -92,6 +96,7 @@
   let justLoaded = $state(false);
 
   const copy = $derived(t(lang, 'comparison'));
+  const matchCopy = $derived(Match && (lang === 'fr' ? Match.words.fr : Match.words.en));
   // Only atlases a declared pair compares have overlaps; another atlas has no section.
   const partners = $derived(
     region?.kind === 'cortex' ? comparisonPartners(manifest, region.atlas) : [],
@@ -200,6 +205,23 @@
         busy = null;
       },
     });
+  }
+
+  async function toggleMatch() {
+    const next = !matching;
+    clear();
+    if (failure?.operation === 'overlap') failure = null;
+    if (next)
+      Match ??= await Promise.all([
+        import('./ParcelMatch.svelte'),
+        import('../../lib/core/i18n/areas/parcel-match.ts'),
+        import('../../lib/core/comparison/match.ts'),
+      ]).then(([component, words, match]) => ({
+        ParcelMatch: component.default,
+        words,
+        source: match.DICE_SOURCE,
+      }));
+    matching = next;
   }
 
   function retry() {
@@ -329,21 +351,12 @@
     {/if}
     <div hidden={phase !== 'ready'} aria-busy={phase === 'loading' || busy !== null}>
       {#if comparison}
-        <button
-          type="button"
-          class="match-toggle"
-          aria-pressed={matching}
-          onclick={() => {
-            clear();
-            if (failure?.operation === 'overlap') failure = null;
-            matching = !matching;
-          }}
-        >
-          {copy.match.title}
+        <button type="button" class="match-toggle" aria-pressed={matching} onclick={toggleMatch}>
+          {copy.match}
         </button>
-        {#if matching}
+        {#if matching && Match}
           {#key sourceId + '/' + partner}
-            <ParcelMatch
+            <Match.ParcelMatch
               {comparison}
               data={loaded!.data}
               {lang}
@@ -408,8 +421,8 @@
         {/if}
         <div class="comparison-method">
           <Disclosure summary={copy.methodHeading} bind:open={methodOpen}>
-            {#if matching}
-              <p class="detail-note">{copy.match.method}</p>
+            {#if matching && matchCopy}
+              <p class="detail-note">{matchCopy.method}</p>
             {/if}
             <p class="detail-note">
               {[
@@ -419,9 +432,9 @@
               ].join(' ')}
             </p>
             <div class="comparison-sources">
-              {#if matching}
+              {#if matching && Match && matchCopy}
                 <a href={comparisonUrl(loaded!.file)} target="_blank" rel="noopener noreferrer">
-                  {copy.match.data}<span class="visually-hidden">
+                  {matchCopy.data}<span class="visually-hidden">
                     {` ${t(lang, 'link').newTab}`}
                   </span>{@render iconGraphic('external-link')}
                 </a>
@@ -432,8 +445,8 @@
                     </span>{@render iconGraphic('external-link')}
                   </a>
                 {/if}
-                <a href={DICE_SOURCE} target="_blank" rel="noopener noreferrer">
-                  {copy.match.source}<span class="visually-hidden">
+                <a href={Match.source} target="_blank" rel="noopener noreferrer">
+                  {matchCopy.source}<span class="visually-hidden">
                     {t(lang, 'link').newTab}
                   </span>{@render iconGraphic('external-link')}
                 </a>
