@@ -18,7 +18,7 @@ import type { BrainSections } from './slices/sections.ts';
 import { stagedFrame } from './slices/coordinates.ts';
 import { drawnRegionAt } from './slices/region-at.ts';
 import type { Frame } from './slices/coordinates.ts';
-import type { SliceSamples } from './slices/sampling.ts';
+import { sampleSlice, windowSlice, type SliceSamples } from './slices/sampling.ts';
 
 const toTuple = (vector: Vector3): Vec3 => [vector.x, vector.y, vector.z];
 
@@ -213,6 +213,7 @@ export function createEngineSections(
       return { center: shown.windowCenter, width: shown.windowWidth };
     },
     cutSpacingMm: (atlas) => sections.tissues.metadata?.atlases[atlas]?.voxel_spacing_mm?.[0] ?? 1,
+    languageGrids: (atlas) => sections.languageGrids(atlas),
 
     load: () => sections.load(),
     prefetch,
@@ -233,6 +234,23 @@ export function createEngineSections(
     mprFrame: (plane: MprPlane) => {
       const { crosshair, mode, reverse } = sections.state;
       return planeFrame(stagedFrame(plane, crosshair, mode === plane && reverse));
+    },
+    t1Preview(frame, fieldOfView, size) {
+      const window = published();
+      if (!sections.volumes || !window) throw new Error('The linked MRI has not loaded.');
+      const { mri, segmentation, metadata } = sections.volumes;
+      const samples = sampleSlice({ mri, segmentation, metadata }, frameOf(frame), {
+        size,
+        fieldOfView,
+        overlay: false,
+      });
+      const pixels = windowSlice(samples, {
+        windowCenter: window.center,
+        windowWidth: window.width,
+      });
+      // As in the linked MRI, the segmentation mask must not hide T1 signal.
+      for (let alpha = 3; alpha < pixels.length; alpha += 4) pixels[alpha] = 255;
+      return pixels;
     },
     slice: (frame, crop, size) =>
       sections.slice(frameOf(frame), crop, size) as unknown as PlaneSlice,

@@ -56,6 +56,16 @@ The region detail of a cortical region opens **Overlap with** *atlas* (Fig. 1c),
 
 Activating a row outlines its mesh (Fig. 1d). `overlay.ts` keeps every overlap mesh hidden as a mask (`colorWrite: false`, `depthWrite: false`), and the outline pass draws the active one. A section through the model hides the outline. **Download CSV** exports every row at full precision as a comma-separated values (CSV) file, `<anatomy>-<region id>-<partner>-atlas-comparison.csv`, with the colons of the region id written as hyphens.
 
+### Matching whole parcels
+
+**Match whole parcels** asks how closely one region can be represented by a set of complete parcels of the other atlas. This matters when a study reports results for whole parcels. A large intersection can come from a parcel that extends well beyond the region of interest. The two percentage columns divide the intersection by the area of the selected region and by the area of the other parcel, respectively. The numbers come from the same published joint cells as Fig. 1. **Method and sources** links the measurements, the anatomy, both atlases and the coefficient.
+
+Let $A$ be the pial area of the region, $b_i$ the full area of parcel $i$ and $s_i$ the area they share. For a set of parcels $T$, the parcels are disjoint up to boundaries of zero area. Their combined area is $B=\sum_{i\in T}b_i$ and their overlap with the region is $S=\sum_{i\in T}s_i$. The viewer reports the share of the region covered ($S/A$), the share of the set inside it ($S/B$, undefined for the empty set), and the area-weighted version of [Dice's coefficient (1945)](https://doi.org/10.2307/1932409), $D=2S/(A+B)$. It sums the joint cells for each of three outlines separately. **Shared** covers $S$, **Region missed** covers $A-S$ and **Set outside region** covers $B-S$. Unassigned labels cannot be selected. Their areas still count on either side. A cut disables the outlines and leaves the measurements unchanged.
+
+**Best single** scores every overlapping named parcel alone. **Best set** maximizes Dice over sets of those parcels. At the maximum $D$, adding an excluded parcel with $s_i/b_i>D/2$ would increase Dice, as would removing an included parcel with $s_i/b_i<D/2$. Both would contradict maximality. A parcel exactly at the threshold can be omitted without loss. Sorting by decreasing $s_i/b_i$ and taking the shortest prefix attaining the highest score therefore suffices. Parcels with no overlap cannot improve the score. The choice imposes no contiguity constraint and says nothing about functional equivalence or how well the set fits another brain.
+
+Edit the set with the checkboxes. **All** selects every overlapping named parcel. An active outline follows edits until its area is empty. Changing the region or the partner starts a new match. Sets are local to the panel. **Download match CSV** records the selection on each row of the original comparison, including unassigned rows marked false, and adds the full target area, reverse fraction, set measures and sources. Set measures repeat across rows and must not be added together.
+
 ## Borders overlay
 
 A second view of the same cells: while one cortical atlas is shown in its colours, another atlas's region borders can be drawn over it as lines, and the pointer names the region in both atlases. Every ordered pair of the five atlases is published, Desikan-Killiany included, for `cdmd` and `mni152`, whose cortex files come from the same build.
@@ -97,6 +107,8 @@ The lines inherit every limit of the atlases they outline: HCP-MMP, Julich-Brain
 
 | Test | Criterion | Result |
 | :--- | :--- | :--- |
+| `web/src/lib/core/comparison/match.test.ts` | Maximum Dice, minimum number of parcels at a tie and best single against every nonempty subset of five parcels in 16 synthetic partitions | passes |
+| `web/src/lib/core/comparison/catalog.test.ts`, `web/src/lib/engine/comparison/overlay.test.ts` | Reproduce Fig. 1's two shares, preserve unassigned area on both sides, check the exported selection and replace the entire outline together | passes |
 | `test_unequal_triangles_use_area_and_conserve_unassigned_cells` | Overlap equals explicit barycentric subdivision; unassigned cells kept | passes |
 | `test_exact_pair_meshes_have_the_same_area_as_the_common_cells` | Mesh area equals joint-cell area | passes |
 | `test_invalid_surface_state_surfaces_an_error`, `test_export_rejects_inconsistent_identity` | Invalid surfaces, identities, anatomies or checksums refused | passes |

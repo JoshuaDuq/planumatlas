@@ -14,7 +14,7 @@ import type { ViewStore } from '../../lib/state/view.svelte.ts';
 import { START_DOT } from '../../lib/state/visual-field-map.svelte.ts';
 import type { Translated } from '../../lib/core/clinical/types.ts';
 import { scrollToTop } from '../../lib/ui/scroll.ts';
-import type { Retinotopy } from '../../lib/types/manifest.ts';
+import type { ManifestAnatomy, Retinotopy } from '../../lib/types/manifest.ts';
 import { loadVisualFieldPanel } from './visual-field-panel.svelte.ts';
 
 export interface VisualFieldExplorerDeps {
@@ -25,6 +25,7 @@ export interface VisualFieldExplorerDeps {
   visualField: Pick<EngineVisualField, 'territories' | 'follow'>;
   /** The manifest's record, or null on an anatomy that publishes no retinotopy. */
   retinotopy: Retinotopy | null;
+  anatomy?: ManifestAnatomy;
   /** The guided circuits with a landmark that offers this map, and how to open one. */
   tours: readonly { id: string; name: Translated }[];
   openTour: (id: string) => unknown;
@@ -95,6 +96,13 @@ export function createVisualFieldExplorer(deps: VisualFieldExplorerDeps) {
     /** mm² per hemisphere and area under the dot; null until the territories have loaded. */
     get territory() {
       return territory;
+    },
+    anatomy: deps.anatomy,
+    get territories() {
+      return territories;
+    },
+    forgetReading() {
+      store.forgetReading();
     },
     get failed() {
       return failed;

@@ -55,6 +55,16 @@ A mapping names a region id of the published manifest, `<atlas>:<hemisphere>:<co
 
 Queries and texts are lower-cased and stripped of accents. A deficit matches when the query is a substring of its name, domain, an alias, or the title or network of one of its findings, in the interface language. A deficit whose name equals the query ranks first. The rest follow in alphabetical order. A query that matches nothing is offered the nearest deficit name or alias.
 
+### Compare deficits
+
+Open **Compare deficits** on a profile and search for a second profile. The initial list puts profiles with a shared atlas label or publication first, alphabetically within each group. The comparison includes all findings in both profiles, even when the brain shows a single finding.
+
+**Atlas labels** groups findings by the exact region identifier in `data/neuropsychology.yaml`, before any display substitutions. A label counts once per profile regardless of how many findings map to it. An identical atlas label and side do not establish lesion overlap. Separate labels cannot establish a dissociation. Findings without a mapping remain available in a separate section. **Open region** uses the current display settings to locate the region. **Back to finding** returns to the original profile, where reopening the comparison recalls the pair.
+
+**Publications** groups by PubMed identifier. A publication can play different roles across findings. Counts describe the selected catalogue and cannot establish independent samples, strength of evidence or diagnostic accuracy. Expand a finding in either view for the authors’ results, interpretation limits, mapping notes, sources and corrections.
+
+**Download evidence (CSV)** writes one row per citation within a finding, with the content revision, language, profile pair, finding, role, PMID, DOI, population, source scope and correction details. The pipe-separated region fields describe the finding as a whole. Empty fields indicate an unmapped finding or no shared label. The export never assigns individual papers to individual parcels.
+
 ### Paint
 
 For a profile with findings $a_1,\dots,a_n$ in authored order ($n \le 6$, else `findingPaint` throws), finding $a_k$ takes colour $C_k$ of `FINDING_COLORS` = (57, 135, 229), (213, 81, 129), (0, 131, 0), (201, 133, 0), (98, 80, 214), (232, 123, 164). Region $r$ takes $C_{\min\{k\,:\,r \in a_k\}}$, the colour of the first finding that cites it (Fig. 1a). A chosen finding paints only its own regions in its own colour. A FreeSurfer structure is also painted on its teaching-set stand-ins, so it shows whichever internal anatomy is drawn.

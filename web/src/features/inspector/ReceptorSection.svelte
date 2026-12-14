@@ -22,6 +22,7 @@
   import ChoiceGroup from '../../lib/ui/ChoiceGroup.svelte';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import { iconGraphic } from '../../lib/ui/IconButton.svelte';
+  import { isKeyboardActivation } from '../../lib/ui/instant.ts';
   import Swatch from '../../lib/ui/Swatch.svelte';
 
   let {
@@ -37,6 +38,15 @@
   type Part = NonNullable<Fingerprint['part']>;
   let open = $state(false);
   let part = $state<Part>('dorsal');
+  let Comparison = $state<typeof import('./ReceptorComparison.svelte').default>();
+  let comparing = $state(false);
+  let instant = $state(false);
+
+  async function compare(event: MouseEvent) {
+    instant = isKeyboardActivation(event);
+    Comparison ??= (await import('./ReceptorComparison.svelte')).default;
+    comparing = true;
+  }
 
   const copy = $derived(t(lang, 'receptors'));
   const fingerprints = $derived(region ? fingerprintsOf(receptors, region.id) : []);
@@ -81,6 +91,9 @@
           bind:value={part}
         />
       {/if}
+      <button class="compare" type="button" aria-haspopup="dialog" onclick={compare}>
+        {copy.compare}
+      </button>
       {#each groups as { transmitter, rows: members } (transmitter.id)}
         <p class="network-map">{transmitterName(transmitter, lang)}</p>
         <ul class="network-list">
@@ -147,11 +160,41 @@
         {/each}
       </div>
     </Disclosure>
+    {#if Comparison && receptors}
+      {#key fingerprint.key}
+        <Comparison
+          bind:open={comparing}
+          bind:instant
+          {lang}
+          {symbol}
+          data={receptors}
+          sample={fingerprint}
+          partner={fingerprints.find((entry) => entry.key !== fingerprint.key)}
+        />
+      {/key}
+    {/if}
   </div>
 {/if}
 
 <style>
   @layer features {
+    .compare {
+      display: block;
+      min-height: var(--control-height);
+      margin-top: var(--space-1);
+      text-align: start;
+      padding: 0;
+      background: none;
+      cursor: pointer;
+      border: 0;
+      font: inherit;
+      color: var(--accent);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .compare:hover {
+        text-decoration: underline;
+      }
+    }
     /* Set low without raising the row: the symbol keeps the row's line box. */
     sub {
       vertical-align: -0.25em;

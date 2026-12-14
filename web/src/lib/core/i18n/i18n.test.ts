@@ -106,6 +106,7 @@ test('every area file is composed into both languages, once', () => {
   // probabilities' with the coordinate report, the donor section's with the first NextBrain region, the F-TRACT section's with the section, the Statistics sheet's with
   // the sheet, the scan's with the data lists and the scan, a batch of scans' with its view, and the Overlay region table's
   // with the Overlay tool.
+  // Each comparison or finder dialog's wording loads with the dialog.
   const files = Object.keys(import.meta.glob('./areas/*.ts'))
     .map((path) => path.replace(/^\.\/areas\/(.*)\.ts$/, '$1'))
     .filter(
@@ -127,6 +128,23 @@ test('every area file is composed into both languages, once', () => {
           'scan',
           'scanBatch',
           'overlayTable',
+          'bilateral-effects',
+          'cerebellar-lobules',
+          'deficit-comparison',
+          'donor-pair',
+          'endpoint-search',
+          'field-sweep',
+          'highlight-sets',
+          'landmark-sections',
+          'language-parcels',
+          'layer-profiles',
+          'morphometry',
+          'network-crosswalk',
+          'parcel-match',
+          'peaks',
+          'receptor-comparison',
+          'sign-trace',
+          'territory-browser',
         ].includes(area),
     )
     .sort();

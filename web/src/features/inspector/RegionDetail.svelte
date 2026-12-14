@@ -30,6 +30,7 @@
     StriatalNetworks,
     Networks17,
     Language,
+    Manifest,
     Region,
     Rgb,
   } from '../../lib/types/index.ts';
@@ -65,11 +66,11 @@
   import DomainSection from './DomainSection.svelte';
   import FunctionalSection from './FunctionalSection.svelte';
   import NetworkSection from './NetworkSection.svelte';
-  import ReceptorSection from './ReceptorSection.svelte';
+  import { loadReceptorSection, receptorSection } from './receptor-section.svelte.ts';
   import StimulationSection from './StimulationSection.svelte';
   import { ftractSection, loadFtractSection } from './ftract-section.svelte.ts';
   import ConnectivitySection from './ConnectivitySection.svelte';
-  import DisorderSection from './DisorderSection.svelte';
+  import { disorderSection, loadDisorderSection } from './disorder-section.svelte.ts';
   import type { DisorderEffects } from '../../lib/core/catalog/disorder-effects.ts';
   import type { FunctionalConnectivity } from '../../lib/core/catalog/functional-connectivity.ts';
   import { loadStrokeCasesSection, strokeCasesSection } from './stroke-cases-section.svelte.ts';
@@ -77,7 +78,7 @@
   import type { UserMapStore } from '../../lib/state/user-map.svelte.ts';
   import SupplySection from './SupplySection.svelte';
   import CerebellarFunctionsSection from './CerebellarFunctionsSection.svelte';
-  import LayersSection from './LayersSection.svelte';
+  import { layersSection, loadLayersSection } from './layers-section.svelte.ts';
   import type { CorticalLayersStore } from '../../lib/state/cortical-layers.svelte.ts';
   import type { RegionThicknessStore } from '../../lib/state/cortical-thickness.svelte.ts';
   import type { Networks17Store } from '../../lib/state/networks-17.svelte.ts';
@@ -89,6 +90,7 @@
     lang: Language;
     /** The selected region, or null for the empty hint. */
     region: Region | null;
+    donorRegions?: readonly Region[];
     swatch?: string | null;
     explorer: Explorer;
     cortexVisible: boolean;
@@ -142,6 +144,7 @@
     striatalNetworks?: StriatalNetworks | null;
     /** BigBrain's cortical layers; none on an anatomy that publishes none. */
     corticalLayers?: CorticalLayersStore | null;
+    manifest?: Manifest;
     /** Each cortical region's mean thickness; none on an anatomy that publishes none. */
     regionThickness?: RegionThicknessStore | null;
     /** The manifest's Yeo 17 networks, for their colours; none on an anatomy that publishes none. */
@@ -192,6 +195,7 @@
   let {
     lang,
     region,
+    donorRegions,
     swatch = null,
     explorer,
     cortexVisible,
@@ -224,6 +228,7 @@
     cerebellarFunctions = null,
     striatalNetworks = null,
     corticalLayers = null,
+    manifest,
     regionThickness = null,
     networks17 = null,
     regionNetworks17 = null,
@@ -261,6 +266,21 @@
   const FtractSection = $derived(ftractSection.component);
   $effect(() => {
     if (ftract && region?.atlas === 'julich') void loadFtractSection();
+  });
+
+  const ReceptorSection = $derived(receptorSection.component);
+  $effect(() => {
+    if (receptors && region) void loadReceptorSection();
+  });
+
+  const DisorderSection = $derived(disorderSection.component);
+  $effect(() => {
+    if (disorders && region) void loadDisorderSection();
+  });
+
+  const LayersSection = $derived(layersSection.component);
+  $effect(() => {
+    if (corticalLayers && region) void loadLayersSection();
   });
 
   const StrokeCasesSection = $derived(strokeCasesSection.component);
@@ -495,7 +515,9 @@
       region={atlasRegion}
       {lang}
       centroid={centroidOf(region.id)}
-      thickness={region.kind === 'cortex' ? regionThickness : null}
+      thickness={regionThickness}
+      {manifest}
+      {onregion}
     />
   {:else}
     {#if !chrome.hideHint}
@@ -520,14 +542,18 @@
     <Constituents {region} {lang} get={catalog.get} label={catalog.label} {onregion} />
     <FunctionalSection {region} {lang} {functionalRegions} />
     <CerebellarFunctionsSection {region} {lang} functions={cerebellarFunctions} />
-    <LayersSection
-      {region}
-      {lang}
-      layers={corticalLayers}
-      painted={layersPainted}
-      onpaint={paintLayers}
-      onrestore={restoreLayers}
-    />
+    {#if LayersSection}
+      <LayersSection
+        {region}
+        {lang}
+        layers={corticalLayers}
+        {manifest}
+        {onregion}
+        painted={layersPainted}
+        onpaint={paintLayers}
+        onrestore={restoreLayers}
+      />
+    {/if}
     {@render relatedDeficits?.()}
     {@render relatedCircuits?.()}
   </div>
@@ -551,10 +577,12 @@
         onshow={showAgreement}
       />
       {#if DonorSection}
-        <DonorSection {region} {lang} />
+        <DonorSection {region} {lang} regions={donorRegions} />
       {/if}
       {@render comparison?.()}
-      <ReceptorSection {region} {lang} {receptors} />
+      {#if ReceptorSection}
+        <ReceptorSection {region} {lang} {receptors} />
+      {/if}
       <StimulationSection {region} {lang} {stimulation} />
       {#if FtractSection}
         <FtractSection {region} {lang} {ftract} />
@@ -569,15 +597,19 @@
         onpaint={paintConnectivity}
         onrestore={restoreConnectivity}
       />
-      <DisorderSection
-        {region}
-        {lang}
-        {disorders}
-        units={domains?.units ?? {}}
-        painted={disorderPainted}
-        onpaint={paintDisorder}
-        onrestore={restoreDisorder}
-      />
+      {#if DisorderSection}
+        <DisorderSection
+          {region}
+          {lang}
+          {disorders}
+          {manifest}
+          {onregion}
+          units={domains?.units ?? {}}
+          painted={disorderPainted}
+          onpaint={paintDisorder}
+          onrestore={restoreDisorder}
+        />
+      {/if}
       {#if strokeCases?.available && StrokeCasesSection}
         <StrokeCasesSection {region} {lang} store={strokeCases} label={catalog.label} />
       {/if}

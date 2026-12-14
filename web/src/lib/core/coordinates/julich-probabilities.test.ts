@@ -108,6 +108,47 @@ test('a coordinate reads its nearest voxel, rounding halves up, the most probabl
   assert.deepEqual(field.at([0, 2, 0]), []);
 });
 
+test('peak sampling distinguishes a grid miss, a crop miss and no listed map at the nearest voxel', () => {
+  const { table, payload } = synthetic(CELLS);
+  const field = createJulichField(table, payload.buffer);
+  assert.deepEqual(field.sample([-2.51, 0, 0]), { status: 'outside-grid', centre: null, rows: [] });
+  assert.deepEqual(field.sample([0, 2, 0]), {
+    status: 'outside-crop',
+    centre: [0, 2, 0],
+    rows: [],
+  });
+  assert.deepEqual(field.sample([-0.5, 0, 0]), {
+    status: 'below-floor',
+    centre: [0, 0, 0],
+    rows: [],
+  });
+  const hit = field.sample([-1.5, 0, 0.5]);
+  assert.deepEqual(hit.centre, [-1, 0, 1]);
+  assert.equal(hit.status, 'listed');
+  assert.deepEqual(names(hit.rows), ['Gap left 0.102']);
+});
+
+test('the first and last voxel of an offset block read their own entries, including across empty blocks', () => {
+  const { table } = synthetic({});
+  const size = 6146;
+  const points = [0, 2047, 2048, 4095, 6144, 6145];
+  const payload = new Uint8Array(size + 3 * points.length);
+  const view = new DataView(payload.buffer);
+  points.forEach((index, i) => {
+    payload[index] = 1;
+    view.setUint16(size + i * 2, i % 4, true);
+    payload[size + points.length * 2 + i] = 100 + i;
+  });
+  table.grid.shape = table.field.shape = [size, 1, 1];
+  table.field.entries = points.length;
+  const field = createJulichField(table, payload.buffer);
+  for (const i of [4, 2, 5, 0, 3, 1]) {
+    assert.deepEqual(field.sample([points[i]! - 2, 0, 0]).rows, [
+      { area: AREAS[i % 4], probability: (100 + i) / 255 },
+    ]);
+  }
+});
+
 test('a field whose bytes do not match its table is refused', () => {
   const { table, payload } = synthetic(CELLS);
   assert.throws(() => createJulichField(table, payload.slice(1).buffer), /length/);

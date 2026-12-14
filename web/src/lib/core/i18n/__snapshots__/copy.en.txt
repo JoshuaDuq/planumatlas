@@ -176,6 +176,8 @@
   "explodedRouteNote": "The numbers give the order of the landmarks. In Exploded view, choose a landmark from the list.",
   "openMap": "Explore the visual field map",
   "signs": "Excitation and inhibition",
+  "trace": "Trace excitation and inhibition",
+  "landmarkSections": "Tour landmarks on MRI",
   "sign": {
    "excitatory": "Excitatory",
    "inhibitory": "Inhibitory"
@@ -193,6 +195,7 @@
   "signsNote": "Signs as each landmark’s explanation states them. The boxes are not positions and the lines are not fibre paths."
  },
  "clinical": {
+  "compare": "Compare deficits",
   "deficits": "Deficits",
   "search": "Search deficits",
   "searchLabel": "Search deficits or cognitive functions",
@@ -311,6 +314,7 @@
    "[\"\"] → \"Overlap with \""
   ],
   "partner": "Compare with",
+  "match": "Match whole parcels",
   "denominator": "Shares of this region’s full pial surface.",
   "highlightWith": "Highlight overlap with",
   "ofRegion": "of this region",
@@ -349,6 +353,7 @@
   "space": "Template",
   "unstated": "MNI, template not stated",
   "place": "Place",
+  "peaks": "Table of peaks",
   "placing": "Placing…",
   "note": "MNI152 coordinates only; Talairach and other spaces are not accepted.",
   "unreadable": "Enter three numbers, x, y, z, in millimetres.",
@@ -528,6 +533,7 @@
   "metricsScope": "Counts and lengths use complete source streamlines after the length filter. Section cuts affect the view only.",
   "outlineProvenance": "Brain outline method and provenance",
   "search": "Search tracts",
+  "findByRegion": "Find tracts by cortical region",
   "noMatchHint": [
    "[\"Alpha\",\"\"] → \"Only the Alpha tract bundles reconstructed in  are listed, and none matches this name.\"",
    "[\"\",\"Alpha\"] → \"Only the  tract bundles reconstructed in Alpha are listed, and none matches this name.\""
@@ -610,6 +616,7 @@
   "explode": "Exploded view",
   "explodeHint": "Structures keep their measured shape; only their places change.",
   "names": "Names on the brain",
+  "sets": "Highlight sets",
   "namesHint": "The regions facing you, largest first; zoom in to name smaller ones.",
   "surfaceColors": {
    "tissue": "Tissue",
@@ -695,6 +702,7 @@
    "[\"\",\"Alpha\"] → \" to Alpha\""
   ],
   "networkMatrix": "Correlation matrix",
+  "networkMaps": "Compare network maps",
   "bordersKey": [
    "[\"Alpha\"] → \"Alpha borders\"",
    "[\"\"] → \" borders\""
@@ -1401,6 +1409,7 @@
   "centroid": "Centroid (surface RAS)",
   "sourceLabel": "Source label",
   "measurements": "Measurements and source",
+  "compareSides": "Compare left and right",
   "lead": {
    "network": "Network",
    "functions": "Functions",
@@ -1495,6 +1504,7 @@
    "[\"\",\"Alpha\"] → \"Cell density is the mean over  image patches of Alpha from the same brain, ± one standard deviation. The count covers all cell bodies detected by the algorithm, including those of non-neuronal cells.\""
   ],
   "paint": "Paint layer IV across the cortex",
+  "compare": "Compare cortical layers",
   "shown": "On the brain: layer IV’s share of the cortex’s thickness, from BigBrain.",
   "note": "A neural network segmented six cortical layers in BigBrain, the post-mortem brain of a 65-year-old man. Before postprocessing, it correctly classified an average of 83% of points in held-out test regions. Registration and parcel names transfer these estimates to the brain shown here.",
   "basis": "Each share is the layer’s area-weighted mean thickness divided by the sum for all six layers. Uniform shrinkage cancels out in this ratio.",
@@ -2194,6 +2204,7 @@
  },
  "receptors": {
   "heading": "Receptor densities",
+  "compare": "Compare receptor densities",
   "parts": "Sampled part",
   "dorsal": "Dorsal",
   "ventral": "Ventral",
@@ -2304,6 +2315,7 @@
  },
  "disorders": {
   "heading": "In disorders",
+  "compare": "Explore both hemispheres · all estimates",
   "headingValue": [
    "[\"Alpha\"] → \"Alpha disorders\"",
    "[\"\"] → \" disorders\""
@@ -2478,6 +2490,7 @@
   }
  },
  "territories": {
+  "browser": "Find regions by territory",
   "heading": "Typical arterial supply",
   "basis": {
    "vertices": "Share of this region’s vertices in each territory, sampled halfway between the pial and white matter surfaces.",
@@ -2504,6 +2517,7 @@
  "cerebellarFunctions": {
   "heading": "Functional regions (group atlas)",
   "basis": "Share of the selected structure’s voxels in each functional region.",
+  "browser": "Compare cerebellar lobules",
   "unassigned": [
    "[\"Alpha\"] → \"Alpha lies in no region the atlas draws on this brain.\"",
    "[\"\"] → \" lies in no region the atlas draws on this brain.\""
@@ -3374,6 +3388,7 @@
    "[\"\"] → \"On the vertical meridian: both hemispheres represent it.\""
   ],
   "territory": "Predicted territory",
+  "sweep": "Compare dot positions",
   "territoryNote": "Cortex whose predicted receptive-field centre lies inside the dot, measured on the midthickness surface.",
   "territoryArea": [
    "[\"Alpha\"] → \"NaN<NNBSP>mm²\"",
@@ -3455,6 +3470,7 @@
  },
  "donor": {
   "heading": "Donor tissue",
+  "compare": "Compare donor sections",
   "notThisBrain": "Not this brain.",
   "donor": [
    "[0,\"\"] → \"Donor 0 of NextBrain’s five, a  hemisphere studied after death.\"",
@@ -4186,5 +4202,798 @@
   ],
   "loading": "Reading every region…",
   "failed": "The region table could not be made."
+ },
+ "bilateral-effects": {
+  "measure": "Measure",
+  "thickness": "Cortical thickness",
+  "volume": "Subcortical volume",
+  "pivot": "View by",
+  "pair": "One region",
+  "study": "One study",
+  "region": "Region on both sides",
+  "group": "Study group",
+  "across": [
+   "[\"Alpha\"] → \"Show all regions for Alpha\"",
+   "[\"\"] → \"Show all regions for \""
+  ],
+  "within": [
+   "[\"Alpha\"] → \"Show Alpha across studies\"",
+   "[\"\"] → \"Show  across studies\""
+  ],
+  "open": [
+   "[\"Alpha\",\"\"] → \"Open Alpha ·  on the brain\"",
+   "[\"\",\"Alpha\"] → \"Open  · Alpha on the brain\""
+  ],
+  "pickStudy": "Choose a study name to see its other regions.",
+  "pickPair": "Choose a region name to see its other studies.",
+  "warning": "These are separate group comparisons. They do not test for a difference between hemispheres or disorders and cannot predict an individual result.",
+  "method": "How to read the estimates",
+  "meaning": "Each dot is the ENIGMA Toolbox estimate of the standardised difference between patients and controls. Negative values indicate a lower patient mean. The scale stays fixed for each measure.",
+  "dots": [
+   "[\"Alpha\"] → \"Filled dots pass the Alpha false discovery rate (FDR) threshold within the source table. Hollow dots fall outside that threshold. A displayed zero can reflect rounding.\"",
+   "[\"\"] → \"Filled dots pass the  false discovery rate (FDR) threshold within the source table. Hollow dots fall outside that threshold. A displayed zero can reflect rounding.\""
+  ],
+  "source": "The data come from the named Toolbox files. The papers describe the original analyses. Participant counts are medians across rows where available and may differ from study totals.",
+  "correction": "Correction notice",
+  "corrected": "The Toolbox does not specify whether it incorporated these corrections.",
+  "published": "FDR from the source table",
+  "calculated": "Benjamini–Hochberg applied to the reported p values",
+  "contrast": "Comparing significance across groups",
+  "passed": [
+   "[\"Alpha\"] → \"Passes Alpha FDR\"",
+   "[\"\"] → \"Passes  FDR\""
+  ],
+  "missed": "Does not pass",
+  "missing": "Not reported",
+  "pooled": "Both",
+  "pooledNote": "This study reports one value for the two sides together.",
+  "title": "Effect sizes",
+  "tested": [
+   "[\"Alpha\"] → \"Alpha regions tested\"",
+   "[\"\"] → \" regions tested\""
+  ],
+  "patients": "Median patients",
+  "controls": "Median controls",
+  "sourceDetails": "Study and data file",
+  "licence": "Toolbox licence",
+  "csv": "Save this table as CSV",
+  "paint": "Paint results passing FDR for both measures",
+  "omitted": "A source table could not be verified and has been withheld.",
+  "absent": "No verified studies are available for this measure.",
+  "revision": "Toolbox revision"
+ },
+ "cerebellar-lobules": {
+  "target": "Region or domain",
+  "group": "Whole domains",
+  "side": "Side of map",
+  "both": "Both sides",
+  "sort": "Order by",
+  "ofSample": "Of sample",
+  "ofLobule": "Of lobule",
+  "orderSample": "Share of sample",
+  "orderLobule": "Share of lobule",
+  "sample": "Matching voxels in all lobules",
+  "explanation": "Read each overlap as a share of all matches across CerebNet lobules, then as a share of the lobule itself.",
+  "ranges": [
+   "[\"Alpha\"] → \"Shares below Alpha per map label are omitted in the source. Hatching shows the possible range.\"",
+   "[\"\"] → \"Shares below  per map label are omitted in the source. Hatching shows the possible range.\""
+  ],
+  "scope": "These overlaps describe a registered group atlas. They cannot establish an individual’s function.",
+  "method": "How to read the ranges and sources",
+  "details": "Rows are ordered by the lower limit. Planum samples the map at each lobule voxel centre. The sample excludes tissue outside these lobules. The map side and the anatomical side can differ. Midline lobules may span both sides.",
+  "bounds": "Each omitted share is limited by the publication threshold and the number of remaining labelled voxels. The extremes for one lobule allow other lobules to vary in the opposite direction. The limits reflect omissions only. Registration and segmentation errors can also affect the overlaps.",
+  "mni": "Here CerebNet segments an averaged scan with blurred fissures.",
+  "file": "Source counts and fractions",
+  "open": "Open lobule in 3D",
+  "chosen": "Selected",
+  "matches": "Matching voxels",
+  "total": "Lobule voxels",
+  "unassigned": "Outside all map labels",
+  "omitted": "Omitted across all labels",
+  "csv": "All lobules · CSV",
+  "possible": "Only possible or no overlap",
+  "unavailable": "The source counts could not be verified on this anatomy.",
+  "undefined": "A sample with no matches is possible. Its percentages are undefined."
+ },
+ "deficit-comparison": {
+  "pick": [
+   "[\"Alpha\"] → \"Compare Alpha with another profile\"",
+   "[\"\"] → \"Compare  with another profile\""
+  ],
+  "commonLabel": "Shared label",
+  "commonPaper": "Shared paper",
+  "change": "Change profile",
+  "labels": "Atlas labels",
+  "papers": "Publications",
+  "both": "In both profiles",
+  "only": [
+   "[\"Alpha\"] → \"Only in Alpha\"",
+   "[\"\"] → \"Only in \""
+  ],
+  "noLabels": "No shared atlas label.",
+  "noPapers": "No shared publication.",
+  "unmapped": "Findings without an atlas label",
+  "labelNote": "Matches require the same atlas label and side. Mappings are approximate. A shared label need not mean the same lesion site, and separate labels cannot establish a dissociation.",
+  "paperNote": "Each PMID counts once. A paper can support one finding and qualify another. Different papers may describe the same patients.",
+  "scope": "This compares all findings in the two profiles. Citations apply to the finding as a whole. An entry in just one profile does not rule it out in the other.",
+  "csv": "Download evidence (CSV)"
+ },
+ "donor-pair": {
+  "origin": "These sections come from NextBrain donors. The brain in the atlas is a separate reference.",
+  "find": "Search by structure, group or NextBrain code",
+  "same": "Same donor only",
+  "other": "Choose another section",
+  "n": [
+   "[\"Alpha\"] → \"Alpha sections\"",
+   "[\"\"] → \" sections\""
+  ],
+  "noMatch": "No matching section. Try a shorter name or include other donors.",
+  "donor": [
+   "[\"Alpha\"] → \"Donor Alpha\"",
+   "[\"\"] → \"Donor \""
+  ],
+  "source": "Study deposit",
+  "record": "Plate record",
+  "method": "Scale, limits and sources",
+  "zoom": "Shared zoom",
+  "width": [
+   "[\"Alpha\"] → \"Alpha across each view\"",
+   "[\"\"] → \" across each view\""
+  ],
+  "change": "Change second section",
+  "reset": "Recenter",
+  "fit": "Full plates",
+  "outlines": "Outlines",
+  "ruler": "Ruler",
+  "pan": "Drag a section or focus it and use the arrow keys. Each moves independently.",
+  "measure": "Pick two points on one section. With the keyboard, move the crosshair with arrows and press Enter. Shift makes smaller moves.",
+  "firstPoint": "Pick the second point",
+  "clear": "Clear ruler",
+  "outside": "Choose a point inside the plate.",
+  "waiting": "Loading donor section…",
+  "retry": "Try again",
+  "back": "Back",
+  "frame": [
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha · donor  · Alpha\"",
+   "[\"\",\"Alpha\",\"\"] → \" · donor Alpha · \""
+  ],
+  "distinct": "Both frames have the same physical scale. The sections are independent. Hatching marks space outside a crop.",
+  "limits": "Ruler lengths are approximate straight-line distances in this prepared section. The same scale does not align the sections or establish differences in anatomical size. Section planes, donors and sampled levels may differ.",
+  "methodText": "The scale uses each plate’s field width and pixel count. Both hemisphere selections lead to the same plate for a label. The side shown here belongs to the donor."
+ },
+ "endpoint-search": {
+  "unavailable": "The endpoint table could not be matched to this anatomy and tracking run.",
+  "intro": [
+   "[\"Alpha\",\"\"] → \"Find bundles with at least  of their streamline endpoints near a Destrieux region. Distances are measured on the voxel grid, within Alpha of each rounded endpoint.\"",
+   "[\"\",\"Alpha\"] → \"Find bundles with at least Alpha of their streamline endpoints near a Destrieux region. Distances are measured on the voxel grid, within  of each rounded endpoint.\""
+  ],
+  "warning": "An endpoint can count for several regions. A match in two columns cannot establish that one streamline joins those regions.",
+  "search": "Search Destrieux names and abbreviations",
+  "side": "Hemisphere",
+  "either": "Both",
+  "count": [
+   "[\"Alpha\"] → \"Alpha regions\"",
+   "[\"\"] → \" regions\""
+  ],
+  "bundles": "Bundles",
+  "measure": [
+   "[\"Alpha\"] → \"Share of endpoints within Alpha on the voxel grid\"",
+   "[\"\"] → \"Share of endpoints within  on the voxel grid\""
+  ],
+  "more": "More regions",
+  "back": "Back to comparison",
+  "none": "No matching name. Try a shorter word or both hemispheres.",
+  "add": "Add a region",
+  "other": "Add opposite side",
+  "remove": "Remove",
+  "scope": "Show bundles meeting the threshold",
+  "any": "Any region",
+  "each": "Every region",
+  "all": "All bundles",
+  "chosen": "Regions to compare",
+  "column": "Sort by",
+  "table": "Share of bundle endpoints near each region",
+  "sort": [
+   "[\"Alpha\"] → \"Select a column to sort. Exact shares below Alpha are unavailable.\"",
+   "[\"\"] → \"Select a column to sort. Exact shares below  are unavailable.\""
+  ],
+  "empty": "No bundle meets this condition. Choose All bundles to see the reporting limits.",
+  "ends": [
+   "[\"Alpha\"] → \"Alpha ends\"",
+   "[\"\"] → \" ends\""
+  ],
+  "draw": "Show only selected",
+  "clear": "Clear",
+  "maximum": [
+   "[\"Alpha\"] → \"Choose up to Alpha bundles. Changing regions or filters clears your picks.\"",
+   "[\"\"] → \"Choose up to  bundles. Changing regions or filters clears your picks.\""
+  ],
+  "minimum": [
+   "[\"Alpha\"] → \"The current Alpha minimum length applies to the drawing only.\"",
+   "[\"\"] → \"The current  minimum length applies to the drawing only.\""
+  ],
+  "export": "All bundles (CSV)",
+  "details": "How endpoints were counted",
+  "data": "Endpoint table",
+  "run": "Tracking records",
+  "notes": "The table uses both ends of every streamline in the full bundle, regardless of display filters. Each endpoint is rounded to the nearest voxel centre before checking for labelled voxels in the search radius. This measure describes a reconstruction in one person. It cannot establish connection strength.",
+  "limits": "RecoBundles and TractSeg use different definitions. Whole bundles and segments can overlap. Compare individual rows without summing them."
+ },
+ "field-sweep": {
+  "intro": [
+   "[\"Alpha\"] → \"Keep the radius at Alpha and move the dot through fixation. Select a position to inspect its predicted cortical territory.\"",
+   "[\"\"] → \"Keep the radius at  and move the dot through fixation. Select a position to inspect its predicted cortical territory.\""
+  ],
+  "axis": "Direction",
+  "axes": {
+   "horizontal": "Rightward",
+   "vertical": "Upward",
+   "dot": "Towards the dot"
+  },
+  "extent": "Range",
+  "chart": "Visual area",
+  "all": "V1–V3",
+  "legend": {
+   "left": "Left hemisphere",
+   "right": "Right hemisphere"
+  },
+  "hatched": [
+   "[\"Alpha\"] → \"Extrapolated beyond Alpha\"",
+   "[\"\"] → \"Extrapolated beyond \""
+  ],
+  "position": "Position along the line in degrees",
+  "zero": "No predicted centre falls inside these dots in the selected area.",
+  "at": [
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Alpha along the line · x  · y Alpha\"",
+   "[\"\",\"Alpha\",\"\"] → \" along the line · x Alpha · y \""
+  ],
+  "apply": "Show on map",
+  "subset": "The second value in each cell is the extrapolated portion of that total.",
+  "noSubset": "No extrapolated territory at this position.",
+  "part": "including",
+  "partial": [
+   "[\"Alpha\"] → \"This dot extends beyond the template at Alpha. The table includes only centres in the template.\"",
+   "[\"\"] → \"This dot extends beyond the template at . The table includes only centres in the template.\""
+  ],
+  "model": "The model predicts receptive-field centres from anatomy. This brain had no retinotopy scan.",
+  "download": "All positions (CSV)",
+  "notes": "How to read the chart and sources",
+  "guide": "Zero marks fixation. Positive positions follow the chosen direction. The two bars at each position share the same scale across the chart. The scale updates when the range or area changes.",
+  "method": [
+   "[\"Alpha\"] → \"We add the midthickness area of vertices whose predicted receptive-field centres lie inside or on the dot. Hatching marks the part with centres farther than Alpha from fixation, beyond the HCP stimulus. The map’s colours show a different quantity, predicted response strength.\"",
+   "[\"\"] → \"We add the midthickness area of vertices whose predicted receptive-field centres lie inside or on the dot. Hatching marks the part with centres farther than  from fixation, beyond the HCP stimulus. The map’s colours show a different quantity, predicted response strength.\""
+  ],
+  "credit": "HCP acknowledgement"
+ },
+ "highlight-sets": {
+  "intro": "Collect regions across layers. Apply your draft to update the highlights without switching layers.",
+  "find": "Search",
+  "paste": "Paste",
+  "draft": "Draft",
+  "jump": "Review draft",
+  "back": "Back to choices",
+  "search": "Name, alias or region ID",
+  "clearSearch": "Clear search",
+  "all": "All sides",
+  "side": "Side",
+  "available": "Only in current layers",
+  "matches": "Matches",
+  "current": "Selected region",
+  "more": "Show more",
+  "none": "No matching regions.",
+  "full": "Draft full. Remove a region to add another.",
+  "example": "Paste exact Planum IDs or unique source names, separated by a comma, tab or new line. Capitalisation matters. You can also paste a Planum link for this anatomy. Only its highlights are read.",
+  "input": "Region list or link",
+  "add": "Add to draft",
+  "replace": "Replace draft",
+  "preview": "After import",
+  "issue": {
+   "anatomy": "Use a link that specifies this anatomy.",
+   "link": "Use a single link with valid highlights.",
+   "unknown": "Unknown ID or source name",
+   "ambiguous": "More than one match. Use the Planum ID for the intended atlas and side",
+   "duplicate": "Repeated region",
+   "full": "The result would exceed the highlight limit.",
+   "empty": "Enter a selection.",
+   "long": "This selection is too long."
+  },
+  "undo": "Undo",
+  "clear": "Clear draft",
+  "restore": "Restore current highlights",
+  "unused": "Search for a region or paste a list.",
+  "apply": "Apply highlights",
+  "clearAll": "Remove all highlights",
+  "file": "Download IDs and colours",
+  "sources": "Label sources and file format",
+  "how": "The text file contains the anatomy and coloured region IDs. Paste its contents here to restore them. Names and other view settings stay out of the file.",
+  "manifest": "Region manifest",
+  "credit": "HCP acknowledgement",
+  "error": "Could not load the acknowledgement.",
+  "retry": "Retry"
+ },
+ "landmark-sections": {
+  "view": "Section planes",
+  "tour": "Tour planes",
+  "field": "Field width",
+  "overview": "Full sections",
+  "detail": "Centre on each anchor · 2×",
+  "practice": "Place the markers",
+  "back": "Study the sections",
+  "reveal": "Check positions",
+  "again": "Try again",
+  "loaded": "Loading the T1 sections…",
+  "error": "Could not prepare these MRI sections.",
+  "open": "Open landmark in 3D",
+  "mark": "Mark this section",
+  "placed": "Placed",
+  "skipped": "Skipped",
+  "your": "Your mark",
+  "anchor": "Atlas anchor",
+  "distance": "Distance",
+  "mean": "Mean distance for placed marks",
+  "notes": "Reading the sections · Sources",
+  "source": "Anatomy and anchors",
+  "volume": "T1 grid and window",
+  "tourSources": "Tour references",
+  "introduction": "Each T1 section passes through one atlas anchor. Numbers follow the tour. The rings mark points in the labelled regions, without tracing connections or defining their borders.",
+  "task": "Place a mark for each named landmark. Tap to move it or use the arrow keys from the centre. Shift moves five millimetres. You can check a partial set.",
+  "reviewed": "The gold crosses are your marks. The white rings are the atlas anchors. Distance to an anchor measures placement on this plane. Other points may also fall in the named region.",
+  "missing": "The tour also visits a separately placed spinal template. Those landmarks have no corresponding section here.",
+  "positions": "Surface RAS in millimetres. All sections use the same physical width and the published T1 window. Each tour plane is the one prepared for that landmark in Linked MRI. The detail view halves the field and centres each section separately.",
+  "limits": "Labels come from the atlas. Some landmarks represent a broader region than the tour step, and T1 contrast may not show their boundaries. Practice uses the full field. Unmarked sections are left out of the mean. Nothing is saved."
+ },
+ "language-parcels": {
+  "title": "Language overlap by region",
+  "prompt": "How much of each region reaches the chosen level of agreement across the 804 LanA participants?",
+  "group": "This group map cannot locate language areas in an individual.",
+  "atlas": "Cortical atlas",
+  "side": "Hemisphere",
+  "both": "Both",
+  "left": "Left",
+  "right": "Right",
+  "sort": "Sort by",
+  "count": "Voxels",
+  "share": "Share of region",
+  "peak": "Highest overlap",
+  "people": "Minimum share of people",
+  "minimum": [
+   "[\"Alpha\"] → \"At least Alpha of 804 per voxel\"",
+   "[\"\"] → \"At least  of 804 per voxel\""
+  ],
+  "total": "Voxels at this threshold",
+  "gap": "Of these, unassigned",
+  "rounding": "Counts include only voxels certain to reach the threshold after the stored value is rounded. The table file gives both bounds.",
+  "search": "Region or ID",
+  "clear": "Clear search",
+  "none": "No matching region.",
+  "regions": "Regions",
+  "back": "Back to regions",
+  "label": "All voxels in region",
+  "missing": "No voxels with this label.",
+  "detail": "Voxels by threshold",
+  "bar": "Choose a threshold. Each bar shows the share of the whole region that certainly reaches it.",
+  "atPeak": "People per voxel at the stored maximum",
+  "ties": "Voxels tied at this value",
+  "location": "First in file order · surface RAS",
+  "show": "Show maximum on linked MRI",
+  "stage": [
+   "[\"Alpha\"] → \"Linked MRI keeps Alpha and colours the map from 10% regardless of this table’s settings.\"",
+   "[\"\"] → \"Linked MRI keeps  and colours the map from 10% regardless of this table’s settings.\""
+  ],
+  "under": "Below the MRI colour scale.",
+  "blank": "No positive map value.",
+  "notes": "How to read the counts and sources",
+  "method": "Lipkin et al. compared sentences with a control for each participant and kept the top 10% of cortical vertices across both hemispheres together. Planum registers this overlap by cortical folding and assigns each cortical ribbon voxel its nearest pial or white surface value.",
+  "formula": "The stored byte is the participant fraction times 255, rounded. For byte q we keep whole counts within (q ± 0.5) × 804 / 255, allowing 0.01 participant of source rounding on each side. The bounds describe storage precision only.",
+  "grid": "Planum matches 1 mm³ voxel centres in the two grids. Destrieux uses the original cortical labels. The other atlases use surface labels projected into the ribbon. Every voxel of a region counts in its denominator, including zeros and voxels outside the map. Unassigned voxels stay separate.",
+  "limits": "The table measures volume. The main panel measures surface area. Missing coverage cannot rule out language involvement. Coordinates use this anatomy’s FreeSurfer axes.",
+  "export": "Download CSV",
+  "scope": "All regions and gaps in the selected hemisphere or hemispheres, regardless of search.",
+  "loading": "Reading the language and label grids…",
+  "error": "Could not match the language and label grids.",
+  "mriError": "Could not open linked MRI."
+ },
+ "layer-profiles": {
+  "context": "BigBrain · one post-mortem donor. The bars show relative thickness in each parcel, independent of the brain on screen.",
+  "choose": "Choose parcels",
+  "plot": "Show profiles",
+  "layer": "Layer to compare",
+  "depth": "Depth from the pial surface",
+  "key": "The vertical line marks the same relative depth in every bar. The highlighted band is the layer you chose.",
+  "pia": "Pial surface",
+  "white": "White matter",
+  "reference": "Reference",
+  "difference": "Difference from the reference in percentage points",
+  "cursor": [
+   "[\"Alpha\",\"\"] → \"Alpha · layer \"",
+   "[\"\",\"Alpha\"] → \" · layer Alpha\""
+  ],
+  "depthRange": [
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Layer Alpha spans  to Alpha\"",
+   "[\"\",\"Alpha\",\"\"] → \"Layer  spans Alpha to \""
+  ],
+  "open": [
+   "[\"Alpha\"] → \"Open Alpha on the brain\"",
+   "[\"\"] → \"Open  on the brain\""
+  ],
+  "remove": [
+   "[\"Alpha\"] → \"Remove Alpha\"",
+   "[\"\"] → \"Remove \""
+  ],
+  "suggestion": "The initial pair shows the largest difference from the reference in layer IV share within this atlas.",
+  "search": "Parcel name or code",
+  "clear": "Clear search",
+  "side": "Hemisphere",
+  "both": "Both",
+  "order": "Order by layer share",
+  "high": "Largest first",
+  "low": "Smallest first",
+  "patchesOnly": "Only areas with cell counts",
+  "matched": [
+   "[\"Alpha\",\"\"] → \"Alpha of  parcels with layer profiles\"",
+   "[\"\",\"Alpha\"] → \" of Alpha parcels with layer profiles\""
+  ],
+  "limit": "Remove a parcel before adding another.",
+  "number": [
+   "[\"Alpha\",\"\"] → \"Alpha / \"",
+   "[\"\",\"Alpha\"] → \" / Alpha\""
+  ],
+  "empty": "No parcel matches these filters.",
+  "previous": "Previous",
+  "next": "Next",
+  "selected": "Selected",
+  "add": "Add",
+  "cells": "Cells per (0.1<NNBSP>mm)³",
+  "cellNote": "Mean ± sample SD across image patches. Counts include all segmented cell bodies. Both hemispheres refer to the same sample for an area. Cells were counted in a few image patches per area, the thicknesses averaged over the whole parcel.",
+  "patches": [
+   "[\"Alpha\"] → \"Alpha patches\"",
+   "[\"\"] → \" patches\""
+  ],
+  "missing": "No cell counts for the remaining parcels.",
+  "csv": "Save all six layers as CSV",
+  "sources": "Method and sources",
+  "method": "Each band is the area-weighted mean thickness of one layer divided by the sum across all six. Their cumulative shares draw a schematic profile. At an internal boundary the line reads the deeper layer. At 100% it reads the last band.",
+  "basis": "The layers were registered to fsaverage, then matched by atlas name and hemisphere. These are parcel averages. They cannot locate a layer at a point in a scan or give its thickness in millimetres.",
+  "licence": "BigBrain and cell counts · CC BY-NC-SA 4.0",
+  "counts": "Cell counts · Dickscheid et al. (EBRAINS)"
+ },
+ "morphometry": {
+  "more": "Show more",
+  "individual": "One individual",
+  "template": "Scaled template",
+  "precision": "Differences use values before display rounding.",
+  "limits": "The labels share a source name. Their boundaries can differ. These differences do not establish dominance or disease.",
+  "bias": "Automatic parcellation can bias surface area differences.",
+  "atlas": "Label set",
+  "measure": "Measurement",
+  "area": "Surface area",
+  "volume": "Volume",
+  "thickness": "Mean thickness",
+  "sort": "Order",
+  "name": "Name",
+  "magnitude": "Largest relative difference",
+  "difference": "Largest difference in units",
+  "left": "Largest index first",
+  "right": "Smallest index first",
+  "search": "Name or source label",
+  "clear": "Clear search",
+  "paste": "Filter with Planum IDs",
+  "input": "Region IDs",
+  "guide": "Paste the id column from the region table, or separate IDs with spaces, commas or semicolons. Either side includes the pair once. Only pairs in this set and measure can match.",
+  "matched": [
+   "[\"Alpha\",\"\"] → \"Alpha of  distinct IDs matched before the name filter.\"",
+   "[\"\",\"Alpha\"] → \" of Alpha distinct IDs matched before the name filter.\""
+  ],
+  "reset": "Clear IDs",
+  "unmatched": "Unmatched IDs",
+  "pairs": "Pairs",
+  "excluded": "Excluded labels",
+  "noMatches": "No matching pair. Check the label set, measurement and filters.",
+  "current": "Selected region first",
+  "absent": "This region has no eligible pair for this measurement.",
+  "csv": "Pairs · CSV",
+  "credit": "HCP acknowledgement unavailable. Retry to enable CSV.",
+  "region": "Region",
+  "delta": "Left − right",
+  "index": "Index",
+  "formula": "Index = 100 × (left − right) / mean of both sides.",
+  "scale": "Full set scale",
+  "action": "Open a row to inspect either side in 3D.",
+  "open": "Open",
+  "sd": "SD across vertices",
+  "methods": "Pairing, measurements and sources",
+  "join": "Each side needs one surface with the same source name in the same set, after removing side prefixes for HCP-MMP and aseg. Teaching units also need the same source segmentation. Schaefer network numbers are excluded from pairing.",
+  "mesh": "Surface area sums the triangles of the published pial mesh, whatever the current display surface.",
+  "voxels": "Volume uses the segmented voxel count and voxel size on each source grid. Teaching units may group several labels.",
+  "vertices": "FreeSurfer thickness uses the mean over the parcel’s source vertices. SD describes variation within that parcel. Zero means are excluded.",
+  "midline": "Midline",
+  "label": "Missing or inconsistent source",
+  "unpaired": "No unique opposite surface with that source name",
+  "invalid": "Missing or invalid measurement on at least one side",
+  "manifest": "Reconstruction and measurements",
+  "file": "Thickness values",
+  "source": "Source"
+ },
+ "network-crosswalk": {
+  "title": "Compare network maps",
+  "intro": "Pial surface shared by two group maps on this anatomy. Overlap alone cannot establish a functional connection.",
+  "a": "Map A",
+  "b": "Map B",
+  "network": "Network A",
+  "side": "Hemispheres",
+  "both": "Both",
+  "left": "Left",
+  "right": "Right",
+  "order": "Order B by",
+  "area": "Shared area",
+  "dice": "Dice score",
+  "choose": "Select a row to see the shared area and its parcels.",
+  "row": "Network B",
+  "shareA": "% of A",
+  "shareB": "% of B",
+  "reverse": "Swap A and B",
+  "back": "Back to rows",
+  "shared": "Shared",
+  "total": "Total",
+  "other": "No shared surface in this selection.",
+  "noDice": "Dice is omitted for unassigned areas.",
+  "contributors": "Contributing parcels",
+  "intersections": "Parcel intersections",
+  "more": "Show more",
+  "open": "Open in 3D",
+  "stage": "Choose a parcel to open its whole region in 3D. This can switch the cortical atlas.",
+  "names": "Both names on a row refer to the same Schaefer parcel in different network orders.",
+  "export": "All network pairs · CSV",
+  "scope": "Includes zero overlaps and unassigned areas for these maps and hemispheres.",
+  "loading": "Loading pial intersections…",
+  "error": "Could not verify the network assignments and pial areas.",
+  "notes": "How the areas are measured · Sources",
+  "method": "Yeo 7 and Yeo 17 each assign the same Schaefer parcels to networks. CAB-NP assigns HCP-MMP areas. Here each vertex receives one third of the area of each original pial triangle that touches it. We add whole parcels between Yeo maps and measured parcel intersections for CAB-NP.",
+  "ratios": "Each percentage divides the shared area by the full area of the named network, including any part left unassigned on the other map. Dice equals twice the shared area divided by the sum of both areas. A dash marks an undefined score.",
+  "caveat": "Unassigned includes the surface outside each cortical annotation. Registration and the choice of anatomy affect the results. The same name can cover different areas.",
+  "license": "CAB-NP · Non-commercial use only",
+  "manifest": "Anatomy and assignments",
+  "cells": "Pial areas",
+  "citations": "Primary sources"
+ },
+ "parcel-match": {
+  "intro": [
+   "[\"Alpha\"] → \"Which whole Alpha parcels best cover this region? “Best” maximizes pial Dice on this brain.\"",
+   "[\"\"] → \"Which whole  parcels best cover this region? “Best” maximizes pial Dice on this brain.\""
+  ],
+  "best": "Best set",
+  "single": "Best single",
+  "all": "All",
+  "clear": "Clear",
+  "selected": [
+   "[\"Alpha\"] → \"Alpha parcels selected\"",
+   "[\"\"] → \" parcels selected\""
+  ],
+  "covered": "Region covered",
+  "inside": "Set inside region",
+  "shared": "Shared",
+  "missed": "Region missed",
+  "extra": "Set outside region",
+  "outline": "Outline on the brain",
+  "column": "Parcel",
+  "regionShare": "% of region",
+  "parcelShare": "% of parcel",
+  "unassigned": [
+   "[\"Alpha\"] → \"Alpha of the region has no assigned parcel and stays outside every set.\"",
+   "[\"\"] → \" of the region has no assigned parcel and stays outside every set.\""
+  ],
+  "none": "No named parcel overlaps this region.",
+  "export": "Download match CSV",
+  "method": "Dice is twice the shared area divided by the sum of the region and set areas. The set includes each checked parcel in full. Only named parcels with positive overlap are offered. The two columns divide each intersection by the region’s area and by the parcel’s own area, respectively.",
+  "source": "Dice (1945)",
+  "data": "Pial areas (JSON)",
+  "limits": "A spatial match alone cannot establish a shared function."
+ },
+ "peaks": {
+  "title": "Table of peaks",
+  "intro": "Look up published coordinates in the Julich-Brain probability maps. Use only peaks reported in the template below. For SPM12 or an unspecified MNI template, use the single coordinate tool.",
+  "label": "One x, y, z triplet per line, in mm",
+  "format": [
+   "[\"Alpha\"] → \"Paste up to Alpha peaks, separated into columns by spaces, tabs, commas or semicolons. To include short labels, start with the header id,x,y,z and use commas, tabs or semicolons throughout.\"",
+   "[\"\"] → \"Paste up to  peaks, separated into columns by spaces, tabs, commas or semicolons. To include short labels, start with the header id,x,y,z and use commas, tabs or semicolons throughout.\""
+  ],
+  "source": "Study DOI or PMID (optional)",
+  "reader": "Source supplied by you",
+  "confirm": "My coordinates are in",
+  "run": "Look up peaks",
+  "clear": "Clear input",
+  "privacy": "The table stays in memory until you reload. Opening a peak adds just that coordinate to the view link.",
+  "empty": "Enter at least one coordinate.",
+  "invalid": "Check the three columns and any IDs on these lines",
+  "limit": [
+   "[\"Alpha\"] → \"Split the table into groups of at most Alpha peaks.\"",
+   "[\"\"] → \"Split the table into groups of at most  peaks.\""
+  ],
+  "badSource": "Enter a DOI or a PubMed ID, or leave the source blank.",
+  "check": "Confirm the template used by the study.",
+  "back": "Edit table",
+  "csv": "Download all (CSV)",
+  "reading": "Reading probability maps…",
+  "failed": "Could not read the maps. Check your connection and try again.",
+  "floor": [
+   "[\"Alpha\"] → \"All maps at or above Alpha at the nearest voxel. Maps can overlap. Their probabilities need not sum to 100%. A gap marks cortex the atlas has yet to assign.\"",
+   "[\"\"] → \"All maps at or above  at the nearest voxel. Maps can overlap. Their probabilities need not sum to 100%. A gap marks cortex the atlas has yet to assign.\""
+  ],
+  "note": "These group maps describe the template point. Opening a peak places the entered coordinates on the displayed anatomy and replaces the current sphere.",
+  "how": [
+   "[\"Alpha\"] → \"Each map is stored sparsely, rounded to 1/Alpha. Planum rounds half-voxel ties towards the higher index. A shared voxel gives the same readings. It does not establish that peaks come from the same study or sample.\"",
+   "[\"\"] → \"Each map is stored sparsely, rounded to 1/. Planum rounds half-voxel ties towards the higher index. A shared voxel gives the same readings. It does not establish that peaks come from the same study or sample.\""
+  ],
+  "methods": "Sampling and sources",
+  "filters": {
+   "all": "All peaks",
+   "multiple": "Multiple maps",
+   "gap": "Includes a gap",
+   "shared": "Shared voxel",
+   "empty": "No listed map"
+  },
+  "filter": "Show",
+  "line": [
+   "[\"Alpha\"] → \"Line Alpha\"",
+   "[\"\"] → \"Line \""
+  ],
+  "shared": "Same voxel as line",
+  "centre": "Sampled at",
+  "gap": "Gap map",
+  "show": "Open peak",
+  "status": {
+   "below-floor": "No map reaches the display threshold.",
+   "outside-crop": "Within the template grid, outside the stored maps.",
+   "outside-grid": "Outside the template grid. Check the values and space.",
+   "listed": ""
+  },
+  "current": "Last opened",
+  "placing": "Opening…",
+  "count": [
+   "[\"Alpha\",\"\"] → \"Alpha of \"",
+   "[\"\",\"Alpha\"] → \" of Alpha\""
+  ]
+ },
+ "receptor-comparison": {
+  "partner": "B · Compare with",
+  "none": "Choose an area",
+  "view": "View",
+  "all": "Receptor profiles",
+  "across": "One receptor across areas",
+  "unmeasured": "Not measured",
+  "noDifference": "No difference calculated",
+  "withheld": "SD withheld",
+  "unpublished": "SD unpublished",
+  "donor": [
+   "[\"Alpha\",\"\"] → \"Alpha donors aged \"",
+   "[\"\",\"Alpha\"] → \" donors aged Alpha\""
+  ],
+  "hemispheres": [
+   "[\"Alpha\",\"\"] → \"Hemispheres · Alpha left,  right\"",
+   "[\"\",\"Alpha\"] → \"Hemispheres ·  left, Alpha right\""
+  ],
+  "title": [
+   "[\"Alpha\"] → \"Mean ± SD in Alpha\"",
+   "[\"\"] → \"Mean ± SD in \""
+  ],
+  "context": "Post-mortem autoradiography. Values pool the sampled hemispheres and apply to both sides by name. The displayed brain was not sampled.",
+  "notes": "Samples and interpretation",
+  "caveat": "Counts describe the dataset. Some receptors may have fewer observations. Donor groups can differ or overlap. B − A subtracts the two published means without a statistical test.",
+  "scale": "Bars use the highest reported mean for each receptor as its full scale. Compare lengths within a receptor only.",
+  "suppressed": "Planum withholds a suspect D1 standard deviation for ifs1. See the methods for the source check.",
+  "explore": "Choose a receptor to see its values across areas.",
+  "choose": "Choose an area name to use it as B. Each dataset appears once, even if several regions share it.",
+  "measured": [
+   "[\"Alpha\",\"\"] → \"Measured in Alpha of  datasets\"",
+   "[\"\",\"Alpha\"] → \"Measured in  of Alpha datasets\""
+  ],
+  "shared": [
+   "[\"Alpha\",\"\"] → \"Measured in both · Alpha / \"",
+   "[\"\",\"Alpha\"] → \"Measured in both ·  / Alpha\""
+  ],
+  "back": "Back to profiles",
+  "compare": [
+   "[\"Alpha\"] → \"Compare Alpha with A\"",
+   "[\"\"] → \"Compare  with A\""
+  ],
+  "csv": "Download profiles (CSV)",
+  "seriesCsv": "Download receptor (CSV)",
+  "source": "Source",
+  "author": "Zilles, Palomero-Gallagher et al. · EBRAINS"
+ },
+ "sign-trace": {
+  "rules": "Start with a hypothetical change. In this diagram, an excitatory projection (+) keeps its direction and an inhibitory projection (−) reverses it.",
+  "limits": "Follow each branch separately. Signs alone cannot predict the combined response, firing rates, movement or symptoms.",
+  "from": "Start",
+  "to": "Destination",
+  "input": "Starting change",
+  "change": {
+   "up": "Increase",
+   "down": "Decrease"
+  },
+  "next": "Next arrow",
+  "back": "Previous arrow",
+  "start": "Start over",
+  "all": "Show all",
+  "progress": [
+   "[\"Alpha\",\"\"] → \"Arrow Alpha of \"",
+   "[\"\",\"Alpha\"] → \"Arrow  of Alpha\""
+  ],
+  "first": "Initial change",
+  "hidden": "Not revealed",
+  "direct": "Direct branch",
+  "indirect": "Indirect branch",
+  "route": "Selected route",
+  "open": "Choose a landmark name to open it on the brain.",
+  "reveal": "Follow the arrows to the destination.",
+  "opposite": [
+   "[\"Alpha\"] → \"The two branches give opposite directions at Alpha.\"",
+   "[\"\"] → \"The two branches give opposite directions at .\""
+  ],
+  "result": [
+   "[\"Alpha\",\"\"] → \"Along this route, the sign at Alpha points down.\"",
+   "[\"\",\"Alpha\"] → \"Along this route, the sign at  points up.\""
+  ],
+  "keep": "Keeps direction",
+  "flip": "Reverses direction",
+  "animal": {
+   "monkey": "monkey",
+   "mouse": "mouse"
+  },
+  "evidence": "Where these signs come from",
+  "reason": "Each link cites an experiment on that projection. The labels locate landmarks on the human atlas. The recordings come from animal studies.",
+  "caution": "The diagram keeps the early excitatory component from the subthalamic nucleus to GPi. In monkeys, a later inhibitory response followed it.",
+  "branch": "Tracing in squirrel monkeys found individual putamen axons branching into both pallidal segments. The two paths here are a teaching simplification.",
+  "inspect": [
+   "[\"Alpha\"] → \"Open Alpha on the brain\"",
+   "[\"\"] → \"Open  on the brain\""
+  ]
+ },
+ "territory-browser": {
+  "first": "A · Territory",
+  "second": "B · Also in",
+  "all": "All branches",
+  "none": "No second territory",
+  "search": "Region name",
+  "clear": "Clear search",
+  "side": "Region side",
+  "any": "All sides",
+  "basis": "Region type",
+  "section": {
+   "cortex": "Cortex",
+   "structures": "Structures",
+   "near": "Nearby"
+  },
+  "vertices": "Share of each parcel’s vertices. Planum samples the midpoint between the pial and white surfaces.",
+  "voxels": "Share of each structure’s voxels.",
+  "near": [
+   "[\"Alpha\",\"\"] → \"Structures under Alpha with the selected labels within . Names only, in alphabetical order by structure.\"",
+   "[\"\",\"Alpha\"] → \"Structures under  with the selected labels within Alpha. Names only, in alphabetical order by structure.\""
+  ],
+  "unavailable": "This template has no proximity results. Small structures without shares are absent.",
+  "order": "Largest reported share first.",
+  "nearbyFloor": [
+   "[\"Alpha\"] → \"A nearby label accounts for at least Alpha of labelled voxels in the neighbourhood. It need not occur inside the structure.\"",
+   "[\"\"] → \"A nearby label accounts for at least  of labelled voxels in the neighbourhood. It need not occur inside the structure.\""
+  ],
+  "paired": "Both territories must occur. The smaller share determines the order, largest first.",
+  "caution": "These registered maps show typical territories. They cannot identify individual vessels, infarcts or watershed zones.",
+  "grouping": "Groups follow Liu et al. The PCA group includes the anterior choroidal and thalamoperforating territory. Group membership does not specify arterial origin.",
+  "limits": "The authors used anatomical knowledge for the medial lenticulostriate and anterior thalamoperforating territories.",
+  "floor": [
+   "[\"Alpha\"] → \"Each group adds only the reported branches. Planum omits individual shares below Alpha and leaves their combined remainder separate from tissue outside the map.\"",
+   "[\"\"] → \"Each group adds only the reported branches. Planum omits individual shares below  and leaves their combined remainder separate from tissue outside the map.\""
+  ],
+  "cerebellar": "The superior cerebellar label reaches cerebral cortex in this map. The cause of this overlap is uncertain.",
+  "omitted": "Omitted small shares",
+  "unassigned": "No territory label",
+  "inspect": "Show on brain",
+  "sources": "How to read these results and sources",
+  "file": "Region data",
+  "empty": "No matches in this group. Try another region type or change the filters.",
+  "more": "Show more",
+  "download": "Download matches (CSV)",
+  "nearOnly": "Labels near the structure",
+  "credit": "HCP data acknowledgement"
  }
 }

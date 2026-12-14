@@ -36,7 +36,7 @@
   import { clinicalLayers } from '../../lib/core/state/clinical-navigation.ts';
   import { deficitsForRegion, stageMessage } from '../../lib/core/panels/clinical.ts';
   import type { FunctionExplorer } from '../functions/functions-explorer.svelte.ts';
-  import AtlasComparison from '../inspector/AtlasComparison.svelte';
+  import { atlasComparison, loadAtlasComparison } from '../inspector/atlas-comparison.svelte.ts';
   import TractProfile from '../tracts/TractProfile.svelte';
   import { tractEnds } from '../../lib/core/diffusion/ends.ts';
   import { tractRows } from '../../lib/core/tracts.ts';
@@ -198,6 +198,11 @@
   const layersShownNow = $derived(layersPainted(current, world.corticalLayers.data));
   // The comparison file is published beside the manifest the engine opened (boot.ts).
   const manifestUrl = $derived(`${ASSET_BASE}models/${manifest.anatomy.id}/manifest.json`);
+  const AtlasComparison = $derived(atlasComparison.component);
+  $effect(() => {
+    if (manifest.atlas_comparisons?.length && current.selectedRegion?.kind === 'cortex')
+      void loadAtlasComparison();
+  });
   // A function's or deficit's profile above makes the region a smaller second subject (clinical.css:172-173, 299-300).
   const underProfile = $derived(
     (current.explorer === 'functions' && current.selectedFunction !== null) ||
@@ -334,7 +339,15 @@
   onclickcapture={revealSection}
 >
   <div class="tab-group">
-    <CircuitProfile model={circuits} />
+    <CircuitProfile
+      model={circuits}
+      study={circuits.route &&
+      !world.userMap.drawn &&
+      (manifest.anatomy.id === 'cdmd' || manifest.anatomy.id === 'mni152') &&
+      manifest.volumes
+        ? { manifest, sections: engine.sections }
+        : undefined}
+    />
     {#if VisualFieldMap && circuits.map.available}
       <VisualFieldMap model={circuits.map} />
     {/if}
@@ -342,7 +355,22 @@
       <BodyMap model={circuits.bodyMap} />
     {/if}
     {#if LanguageNetwork}
-      <LanguageNetwork model={circuits.languageNetwork} />
+      <LanguageNetwork
+        model={circuits.languageNetwork}
+        tools={!world.userMap.drawn &&
+        (manifest.anatomy.id === 'cdmd' || manifest.anatomy.id === 'mni152')
+          ? {
+              manifest,
+              initial: current.atlas,
+              read: engine.sections.languageGrids,
+              prepare: engine.sections.load,
+              open: (point, instant) => {
+                engine.sections.setCrosshair(point);
+                return excursions.openLinkedMri({ instant });
+              },
+            }
+          : undefined}
+      />
     {/if}
     <CircuitStatus model={circuits} />
     <FunctionProfile model={functions} />
@@ -429,6 +457,7 @@
       <RegionDetail
         lang={current.lang}
         region={current.selectedRegion}
+        donorRegions={manifest.regions}
         swatch={regionSwatch}
         deficits={current.selectedRegion
           ? deficitsForRegion(deficits, current.selectedRegion.id).map(
@@ -461,6 +490,7 @@
         paintDisorder={current.explorer === 'anatomy' ? excursions.showDisorder : null}
         restoreDisorder={() => session.setDisorderShown(null)}
         corticalLayers={world.corticalLayers.available ? world.corticalLayers : null}
+        {manifest}
         regionThickness={manifest.cortical_thickness ? world.regionThickness : null}
         networks17={manifest.networks_17 ?? null}
         regionNetworks17={manifest.networks_17 ? world.regionNetworks17 : null}
@@ -494,15 +524,17 @@
         {showAgreement}
       >
         {#snippet comparison()}
-          <AtlasComparison
-            {engine}
-            {manifest}
-            {manifestUrl}
-            region={current.selectedRegion}
-            lang={current.lang}
-            outlineAvailable={!current.cutActive && !isIndependentTractReference(current)}
-            {functionalRegions}
-          />
+          {#if AtlasComparison}
+            <AtlasComparison
+              {engine}
+              {manifest}
+              {manifestUrl}
+              region={current.selectedRegion}
+              lang={current.lang}
+              outlineAvailable={!current.cutActive && !isIndependentTractReference(current)}
+              {functionalRegions}
+            />
+          {/if}
         {/snippet}
         {#snippet relatedDeficits()}
           <RelatedDeficits explorer={deficits} view={current} />

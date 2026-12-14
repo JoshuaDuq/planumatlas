@@ -16,6 +16,32 @@ function overlapScene(): Group {
 const meshAt = (scene: Group, index: number) => scene.children[index] as Mesh<BoxGeometry>;
 
 describe('comparison overlay', () => {
+  it('outlines all cells together, atomically replaces them and clears every mask', async () => {
+    const scene = overlapScene();
+    const overlay = createComparisonOverlay(async () => scene);
+    await overlay.highlight(['pair-b', 'pair-a', 'pair-b']);
+    assert.deepEqual(overlay.outlined, [scene.children[1], scene.children[0]]);
+    assert.deepEqual(
+      scene.children.map((mesh) => mesh.visible),
+      [true, true],
+    );
+    await overlay.highlight('pair-a');
+    await assert.rejects(overlay.highlight(['pair-b', 'missing']), /Unknown overlap: missing/);
+    assert.deepEqual(overlay.outlined, [scene.children[0]]);
+    assert.deepEqual(
+      scene.children.map((mesh) => mesh.visible),
+      [true, false],
+    );
+    await overlay.highlight(['pair-a', 'pair-b']);
+    overlay.clear();
+    assert.deepEqual(
+      scene.children.map((mesh) => mesh.visible),
+      [false, false],
+    );
+    assert.deepEqual(overlay.outlined, []);
+    overlay.dispose();
+  });
+
   it('outlines only the exact mesh without painting or changing source geometry', async () => {
     const source = overlapScene();
     const geometry = meshAt(source, 0).geometry;

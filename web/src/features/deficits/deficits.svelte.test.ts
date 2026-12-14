@@ -909,8 +909,8 @@ describe('quality', () => {
       );
       expect(targets.length).toBeGreaterThan(10);
       for (const target of targets) {
-        // The location bar is H5's: it sizes its own trailing button.
-        if (target.closest('[hidden], .trailing')) continue;
+        // The location bar is H5's: it sizes its own trailing button. A closed dialog draws nothing.
+        if (target.closest('[hidden], .trailing, dialog:not([open])')) continue;
         expect(
           target.getBoundingClientRect().height,
           target.outerHTML.slice(0, 100),

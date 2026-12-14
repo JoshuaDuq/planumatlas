@@ -14,13 +14,30 @@ import * as scanBatch from './areas/scanBatch.ts';
 import * as serial from './areas/serial.ts';
 import * as statistics from './areas/statistics.ts';
 import * as template from './areas/template.ts';
+import * as bilateralEffects from './areas/bilateral-effects.ts';
+import * as cerebellarLobules from './areas/cerebellar-lobules.ts';
+import * as deficitComparison from './areas/deficit-comparison.ts';
+import * as donorPair from './areas/donor-pair.ts';
+import * as endpointSearch from './areas/endpoint-search.ts';
+import * as fieldSweep from './areas/field-sweep.ts';
+import * as highlightSets from './areas/highlight-sets.ts';
+import * as landmarkSections from './areas/landmark-sections.ts';
+import * as languageParcels from './areas/language-parcels.ts';
+import * as layerProfiles from './areas/layer-profiles.ts';
+import * as morphometry from './areas/morphometry.ts';
+import * as networkCrosswalk from './areas/network-crosswalk.ts';
+import * as parcelMatch from './areas/parcel-match.ts';
+import * as peaks from './areas/peaks.ts';
+import * as receptorComparison from './areas/receptor-comparison.ts';
+import * as signTrace from './areas/sign-trace.ts';
+import * as territoryBrowser from './areas/territory-browser.ts';
 import * as visualFieldPanel from './areas/visualFieldPanel.ts';
 import { TRANSLATIONS } from './index.ts';
 
 // The tour's, the template's, the Linked MRI's, About this data's, the network matrix's, the body map, language
 // network and visual field panels', a coordinate's Julich-Brain probabilities', the donor and F-TRACT sections', the Statistics
 // sheet's, the Overlay region table's, the reader's scan's and its batch's wording load on demand, but are approved as
-// the rest is.
+// the rest is. So is each comparison or finder dialog's.
 const TABLES = {
   en: {
     ...TRANSLATIONS.en,
@@ -40,6 +57,23 @@ const TABLES = {
     scan: scan.en,
     scanBatch: scanBatch.en,
     overlayTable: overlayTable.en,
+    'bilateral-effects': bilateralEffects.en,
+    'cerebellar-lobules': cerebellarLobules.en,
+    'deficit-comparison': deficitComparison.en,
+    'donor-pair': donorPair.en,
+    'endpoint-search': endpointSearch.en,
+    'field-sweep': fieldSweep.en,
+    'highlight-sets': highlightSets.en,
+    'landmark-sections': landmarkSections.en,
+    'language-parcels': languageParcels.en,
+    'layer-profiles': layerProfiles.en,
+    morphometry: morphometry.en,
+    'network-crosswalk': networkCrosswalk.en,
+    'parcel-match': parcelMatch.en,
+    peaks: peaks.en,
+    'receptor-comparison': receptorComparison.en,
+    'sign-trace': signTrace.en,
+    'territory-browser': territoryBrowser.en,
   },
   fr: {
     ...TRANSLATIONS.fr,
@@ -59,6 +93,23 @@ const TABLES = {
     scan: scan.fr,
     scanBatch: scanBatch.fr,
     overlayTable: overlayTable.fr,
+    'bilateral-effects': bilateralEffects.fr,
+    'cerebellar-lobules': cerebellarLobules.fr,
+    'deficit-comparison': deficitComparison.fr,
+    'donor-pair': donorPair.fr,
+    'endpoint-search': endpointSearch.fr,
+    'field-sweep': fieldSweep.fr,
+    'highlight-sets': highlightSets.fr,
+    'landmark-sections': landmarkSections.fr,
+    'language-parcels': languageParcels.fr,
+    'layer-profiles': layerProfiles.fr,
+    morphometry: morphometry.fr,
+    'network-crosswalk': networkCrosswalk.fr,
+    'parcel-match': parcelMatch.fr,
+    peaks: peaks.fr,
+    'receptor-comparison': receptorComparison.fr,
+    'sign-trace': signTrace.fr,
+    'territory-browser': territoryBrowser.fr,
   },
 };
 

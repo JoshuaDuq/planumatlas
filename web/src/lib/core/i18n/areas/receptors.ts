@@ -1,5 +1,6 @@
 export const en = {
   heading: 'Receptor densities',
+  compare: 'Compare receptor densities',
   parts: 'Sampled part',
   dorsal: 'Dorsal',
   ventral: 'Ventral',
@@ -17,6 +18,7 @@ export const en = {
 
 export const fr: typeof en = {
   heading: 'Densités de récepteurs',
+  compare: 'Comparer les densités de récepteurs',
   parts: 'Partie échantillonnée',
   dorsal: 'Dorsale',
   ventral: 'Ventrale',

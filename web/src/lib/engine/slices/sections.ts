@@ -841,17 +841,12 @@ export class BrainSections extends EventTarget {
     if (wanted) {
       const record = this.model.manifest.language_network!;
       try {
-        // The volume is listed with the files no first visit needs.
-        this.languageVolume ??= loadOtherAnatomyFiles().then(() =>
-          loadVolume(record.volume, this.metadataUrl),
-        );
         const [{ languageOnPlanes }, volume] = await Promise.all([
           import('../model/language-network.ts'),
-          this.languageVolume,
+          this.languageGrid(record),
         ]);
         colour = languageOnPlanes(volume, record);
       } catch (error) {
-        this.languageVolume = null;
         console.error(error);
         return;
       }
@@ -860,6 +855,40 @@ export class BrainSections extends EventTarget {
     this.shownLanguage = colour;
     this.state.languageNetwork = wanted;
     this.emit();
+  }
+
+  private languageGrid(record: LanguageNetwork) {
+    // The region table and linked MRI can open in either order.
+    this.languageVolume ??= loadOtherAnatomyFiles()
+      .then(() => loadVolume(record.volume, this.metadataUrl))
+      .catch((error) => {
+        this.languageVolume = null;
+        throw error;
+      });
+    return this.languageVolume;
+  }
+
+  async languageGrids(atlas: string) {
+    await this.tissues.loadMetadata();
+    const lana = this.model.manifest.language_network;
+    const tissue = this.tissues.metadata!.atlases[atlas];
+    if (!lana || !tissue || this.disposed) throw new Error('No language ribbon.');
+    const [language, labels] = await Promise.all([this.languageGrid(lana), this.labelGrid(atlas)]);
+    return {
+      labels: tissue.labels,
+      anatomy: {
+        shape: labels.shape,
+        data: labels.data,
+        affine: tissue.voxel_to_surface_ras_mm,
+        file: tissue.file,
+      },
+      language: {
+        shape: language.shape,
+        data: language.data,
+        affine: lana.volume.voxel_to_surface_ras_mm,
+        file: lana.volume.file,
+      },
+    };
   }
 
   /** A cut atlas's label grid: the cut's own once it has loaded, else downloaded for the linked MRI alone. */

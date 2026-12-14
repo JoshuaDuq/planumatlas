@@ -60,6 +60,16 @@ The **Receptor densities** section of the region detail appears only for a regio
 
 Notes under the rows name unmeasured receptors, receptors without a published SD, any withheld SD with its published value and reason, the hemispheres, donors and age range, and what was measured. Links lead to the EBRAINS dataset and its sources. `validateReceptorFingerprints` refuses a loaded file with a non-doi.org DOI, a non-positive mean, a negative SD, a withheld value still present, or a region taking anything but one fingerprint or one dorsal and one ventral part.
 
+### Compare receptor densities
+
+Open **Research data → Receptor densities → Compare receptor densities**. A is the selected sample. In area 44 and hOc2 the other sampled part starts in B. Otherwise choose a second published area from the list. The sample names are the original `measured_in` labels. Both columns use the same scale for a given receptor. Each column links to its own primary EBRAINS dataset.
+
+For each receptor measured in both samples, B − A is the signed difference of the two published means in fmol/mg. If either mean is absent, the difference is blank in the download and shown as a dash in the viewer. A missing SD does not prevent subtraction of available means. A withheld SD and an unpublished one are identified separately. Donor ages, donor counts and left and right hemisphere counts describe each full dataset. The donors can overlap between samples and a particular receptor may have fewer observations. These summary data do not give paired observations or support an individual or hemisphere-specific estimate.
+
+Choose a receptor name or use **View** to list all datasets for that receptor. Each dataset contributes once, independent of the number of Planum labels sharing its fingerprint. Available means run from highest to lowest, followed by unmeasured samples in source order. Select a second sample by name to return to the profiles with that dataset in B.
+
+The CSV contains one row per receptor and sample in the current view. Profile differences appear on B rows only. The raw means and SDs, missing-data status, pooled sample metadata, primary DOI and licence accompany every row. The original withheld SD stays out of the export. Changing the comparison leaves the atlas selection and its shared link unchanged.
+
 ## Validation
 
 | Test | Criterion | Result |

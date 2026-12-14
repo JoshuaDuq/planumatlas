@@ -1,6 +1,7 @@
 export const en = {
   heading: 'Functional regions (group atlas)',
   basis: 'Share of the selected structure’s voxels in each functional region.',
+  browser: 'Compare cerebellar lobules',
   unassigned: (share: string) => `${share} lies in no region the atlas draws on this brain.`,
   caveat:
     'A group atlas from seven task-based fMRI datasets (Nettekoven et al. 2024), registered onto this brain from the SUIT template: not this brain’s measured function. Registration places borders a few millimetres off, and individual functional borders differ from the group’s.',
@@ -9,6 +10,7 @@ export const en = {
 export const fr: typeof en = {
   heading: 'Régions fonctionnelles (atlas de groupe)',
   basis: 'Part des voxels de la structure sélectionnée dans chaque région fonctionnelle.',
+  browser: 'Comparer les lobules cérébelleux',
   unassigned: (share: string) =>
     `${share} ne se trouve dans aucune région que l’atlas trace sur ce cerveau.`,
   caveat:

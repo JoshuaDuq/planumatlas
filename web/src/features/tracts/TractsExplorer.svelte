@@ -13,6 +13,8 @@
   import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
   import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
   import { tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
+  import { tractEnds } from '../../lib/core/diffusion/ends.ts';
+  import { isKeyboardActivation } from '../../lib/ui/instant.ts';
   import { diffusionErrorCode } from '../../lib/core/diffusion/validation.ts';
   import { createBusyRunner } from '../../lib/core/async/latest.ts';
   import { decimal, grouped, percent, withUnit } from '../../lib/core/format.ts';
@@ -32,7 +34,7 @@
   import type { TractRow as TractRowData } from '../../lib/core/tracts.ts';
   import type { Engine, TractBundle as LoadedBundle } from '../../lib/engine/api.ts';
   import { bridgeText, type Elsewhere } from '../../lib/core/elsewhere.ts';
-  import type { Explorer, Language } from '../../lib/types/index.ts';
+  import type { Explorer, Language, Manifest } from '../../lib/types/index.ts';
   import { ASSET_BASE } from '../../../build/site.ts';
   import AboutData from '../info/AboutData.svelte';
   import { iconGraphic } from '../../lib/ui/IconButton.svelte';
@@ -47,6 +49,7 @@
 
   let {
     engine,
+    manifest,
     anatomy,
     lang,
     active,
@@ -64,6 +67,7 @@
     onTick,
   }: {
     engine: Pick<Engine, 'tracts' | 'on'>;
+    manifest?: Manifest;
     /** The anatomy on screen; its own tracts overlay it, any other shows CDMD's as a reference. */
     anatomy: string;
     lang: Language;
@@ -94,6 +98,28 @@
   const tracts = $derived(engine.tracts);
   const catalog = $derived(tractCatalog(anatomy));
   const matching = $derived(anatomy === catalog.anatomy);
+  const ends = $derived(matching && onOpenTract && manifest ? tractEnds(catalog) : null);
+  let Finder = $state<typeof import('./EndpointFinder.svelte').default>();
+  let finderOpen = $state(false);
+  let instant = $state(false);
+  async function findTracts(event: MouseEvent) {
+    instant = isKeyboardActivation(event);
+    Finder ??= (await import('./EndpointFinder.svelte')).default;
+    if (active && listVisible && !busy) finderOpen = true;
+  }
+
+  async function drawResults(ids: string[]) {
+    finderOpen = false;
+    await tick();
+    if (!active || !listVisible || destroyed) return;
+    onTick();
+    search('');
+    await showTracts(ids);
+    if (!failure && !destroyed && active && listVisible) {
+      listBody.scrollTop = 0;
+      announce(text.bundlesDrawn(ids.length, catalog.bundles.length));
+    }
+  }
   // An averaged atlas on the template: what the tab says of it is the template's own wording.
   const averaged = $derived(matching && catalog.atlas !== undefined);
   const rows = $derived(tractRows(catalog.bundles));
@@ -608,6 +634,11 @@
           <button type="button" class="quiet" onclick={exportCsv}>{text.exportMetrics}</button>
         </div>
       </details>
+      {#if ends}
+        <button type="button" class="quiet by-region" aria-haspopup="dialog" onclick={findTracts}>
+          {text.findByRegion}
+        </button>
+      {/if}
       <div id="native-tract-bundles" class="list">
         {#each groups as group (group.fibreClass)}
           {@const count = bundlesKept(group.rows)}
@@ -685,6 +716,19 @@
       {/if}
     </AboutData>
   </div>
+
+  {#if Finder && manifest && ends}
+    <Finder
+      bind:open={finderOpen}
+      bind:instant
+      {lang}
+      {manifest}
+      {ends}
+      {catalog}
+      draw={drawResults}
+      {minimum}
+    />
+  {/if}
 
   <!-- Another subject's tracts cannot be drawn on this brain's MRI. -->
   {#if matching}
@@ -1051,6 +1095,12 @@
     }
     .quiet:disabled {
       background: none;
+    }
+    .quiet.by-region {
+      margin-inline: var(--panel-inset);
+      padding-inline: 0;
+      color: var(--accent);
+      font-size: var(--text-ui);
     }
     .note {
       margin: var(--space-2) 0 0;

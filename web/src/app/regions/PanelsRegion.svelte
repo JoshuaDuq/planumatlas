@@ -93,6 +93,7 @@
         store: visualFieldMap,
         visualField: engine.visualField,
         retinotopy: engine.model.manifest.retinotopy ?? null,
+        anatomy: engine.model.manifest.anatomy,
         tours: circuits.all.filter((circuit) =>
           circuit.steps.some((step) => step.map === 'visual-field'),
         ),

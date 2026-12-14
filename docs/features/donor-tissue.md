@@ -63,6 +63,14 @@ The plate opens on its whole field. The **Zoom in** and **Zoom out** buttons zoo
 
 The plates, their code and their wording stay off the first visit.
 
+### Compare donor sections
+
+From **Donor tissue**, choose **Compare donor sections**. The list offers one plate per other NextBrain code in the published index. Search by label, anatomical group or code. **Same donor only** filters by the donor number in `public/histology/nextbrain-donors/index.json`. Only the chosen second picture is read, through the same verified asset reader. Both plates identify their donor hemisphere, section plane, case, block and slice. The donor’s side can differ from the selected side in the atlas. The [original study](https://doi.org/10.1038/s41586-025-09708-2) and [data deposit](https://doi.org/10.5522/04/24243835) describe the donor sections.
+
+Both square windows have the same width on screen and in millimetres. **Full plates** sets that width to the larger of the two fields, taken from each plate record’s `field_mm`. The zoom buttons reduce or increase the width by a factor of $\sqrt{2}$ per step, up to fourfold magnification relative to the full view. A window of width $w$ mm shows $w p / f$ plate pixels for a plate with field $f$ mm and side $p$ pixels. When the window exceeds the plate, the plate stays centred and the unused space is hatched. Each view pans independently by dragging or with the arrow keys. **Recenter** returns to the label, subject to the edges of the plate. **Outlines** toggles the donor contours on both plates.
+
+Turn on **Ruler** and pick two points in one window. With that window focused, the arrow keys move the crosshair, Shift makes smaller steps and Enter places a point. Another pick starts a new pair. The ruler rejects the hatched margins. It stores points in plate coordinates, so the line follows the section through pan and zoom. The ruler gives the Euclidean distance between the two points in plate pixels multiplied by $f / p$, displayed to 0.1 mm. This is display precision. The approximate length applies only to the prepared section. The two crops have no spatial registration to one another, and plane, level and donor may differ.
+
 ## Validation
 
 | Test | Criterion | Result |

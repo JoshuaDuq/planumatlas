@@ -124,11 +124,28 @@ When the stage comes to rest, a name starts in the column it stood in last, else
 
 No name is drawn while the brain is exploded, the tract reference is shown alone, a circuit lesson is open or the visual-field map is open. None is drawn either while Focus is on, while the Functions, Deficits or Tracts tab is in front, or while a paint other than the reader's highlights is on the stage (`namesDrawn`).
 
+### Compare left and right
+
+Open a surface region’s **Measurements and source → Compare left and right**. The selected pair comes first. On the MNI template the panel shows the selected pair alone. Switch label sets, search by name or source label, or paste the `id` column from the region table. Either side identifies its pair. Repeating an ID or including both sides counts the pair once. The panel lists unmatched IDs separately. Expand a pair to see both source names and IDs and to open either region in 3D. The CSV exports all matching pairs in the chosen order, with the measurements, units, index definition and sources. Filters remain in memory in this panel.
+
+Each pair needs exactly one surface per side with identical `source_name` in the same set. HCP-MMP and aseg require and strip their respective side prefixes. Teaching units also require matching `source_atlas`. The comparison excludes Schaefer because a network name and ordinal alone cannot establish correspondence. It also excludes midline regions, cut-only labels, ambiguous or unmatched names and pairs missing a valid positive measurement. **Excluded labels** explains each omission among the surfaces of the chosen set.
+
+- For Destrieux, Desikan-Killiany, HCP-MMP and Julich-Brain, `surface_area_mm2` in the anatomy’s `manifest.json` measures the triangles of the published pial mesh ([reconstruction](https://doi.org/10.1006/nimg.1998.0395), [atlases](cortical-atlases.md)). On CDMD, [mean thickness](cortical-thickness.md) and within-parcel standard deviation come from `cortical-thickness.json` in millimetres ([Fischl and Dale](https://doi.org/10.1073/pnas.200033797)). A zero mean fails the measurement check.
+- For the teaching set, aseg and NextBrain, `segmentation_volume_mm3` in the manifest comes from the labelled voxel count and the voxel volume on the source grid ([internal anatomy](internal-anatomy.md)). Surfaces borrowed by another level remain in their source set.
+
+The raw difference is left minus right. The index follows [Kong et al.](https://doi.org/10.1073/pnas.1718418115), expressed as a percentage of the bilateral mean, $100(L-R)/((L+R)/2)$. We use this same descriptive calculation for volumes. Positive values mean larger measurements on the left. Differences and sort order use the full published values. The bar scale extends equally in each direction to the largest absolute index for that measure and set, even after filtering. Use these comparisons to inspect a single reconstruction ([CDMD](https://doi.org/10.6084/m9.figshare.c.5315474.v1) or [scaled MNI template](mni-template.md)). Boundaries can differ even when names agree. [Liu et al.](https://doi.org/10.1007/s00429-025-02989-3) found systematic bias in surface area asymmetry from automatic parcellation. These values cannot establish functional dominance or a diagnosis.
+
 ### Highlights
 
 **Highlight**, under **More** in a region's sheet, marks the region in one of six colours, the deficits' finding colours in order: Blue, Raspberry, Green, Amber, Violet and Pink. A new region takes the colour the fewest hold, the first on a tie, so the first three take the three that stay apart under colour-vision deficiency. At most `MAX_HIGHLIGHTS` = 12 regions are highlighted, each once.
 
 The highlights are a paint (`highlightPaint`): each region in its colour and every other in its tissue colour, keyed on the stage as **Your highlights**, whose note says they are the reader's own marks, not data. They are set aside while the tab in front shows evidence (an open function, deficit, lesson or map, or one of Anatomy's paints) or a reader's map is drawn, and return when it closes. A masthead colour chosen over them lifts them until a region is added or recoloured or the reader draws them again (`highlightStatus`). **Your highlights**, above the panel, lists each region with its side, a swatch that offers the six colours and a remove control. A region the layers on screen do not hold stays listed and says so. A link carries them as `mark` ([sharing](sharing-and-snapshots.md#link-encoding)).
+
+### Highlight sets
+
+In Anatomy, open **Display → Highlight sets**. The draft starts from the current highlights. Search either language, filter by side or current layers, or paste exact Planum IDs and unambiguous source names. A pasted link must name the same anatomy. The editor reads only the highlights and never visits the link. Unknown, repeated or ambiguous labels and selections over twelve are rejected together. The text download carries only the anatomy and ordered marks in the same link format.
+
+Only **Apply** changes the stage. It preserves layer settings and uses the usual highlight priority. The editor flags hidden labels and links each source to the current manifest and the primary studies in [References](../reference/references.md). Closing the dialog discards edits that were not applied. The editor is available on CDMD and MNI152 when no user map is drawn.
 
 ## Display
 
@@ -172,6 +189,7 @@ The model turns with a drag or, once the stage has focus (<kbd>Tab</kbd>), the a
 | Focus when framed (`labels.test.ts`) | Deep structures and the insides of brainstem and cerebellum count as hidden by the cortex, their outer parts do not | passes |
 | Names on the brain (`region-names.test.ts`, `name-columns.test.ts`, `stage-labels.test.ts`, `RegionNames.svelte.test.ts`) | Choice, placement and fading of names, listed below | passes |
 | Highlights (`HighlightStrip.svelte.test.ts`, `stage-keys.test.ts`) | Strip names each region with its side and colour, recolours, removes, says when set aside or lifted; the key and the image caption say they are the reader's marks | passes |
+| Left and right (`morphometry.test.ts`) | Every eligible surface in both manifests; side assignment, omissions, the signed calculation, filtering, ranking and export against source values and synthetic inputs | passes |
 
 The values are those of `validation.json` for CDMD and are the largest over the five cortical atlas files. The three encoding bounds are half a quantisation step plus the `float32` spacing at the field's largest magnitude (`normal_tolerance` and `field_tolerance` in `encode.py`).
 

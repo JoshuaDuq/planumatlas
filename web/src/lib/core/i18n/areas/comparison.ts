@@ -1,6 +1,7 @@
 export const en = {
   heading: (target: string) => `Overlap with ${target}`,
   partner: 'Compare with',
+  match: 'Match whole parcels',
   denominator: 'Shares of this region’s full pial surface.',
   // A row's name, around what it shows: "Highlight overlap with X 956.4 mm², 34.4 % of this region".
   highlightWith: 'Highlight overlap with',
@@ -35,6 +36,7 @@ export const en = {
 export const fr: typeof en = {
   heading: (target: string) => `Recouvrement avec ${target}`,
   partner: 'Comparer avec',
+  match: 'Associer des parcelles entières',
   denominator: 'Parts de toute la surface piale de cette région.',
   highlightWith: 'Tracer le recouvrement avec',
   ofRegion: 'de cette région',

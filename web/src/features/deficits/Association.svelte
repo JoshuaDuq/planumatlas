@@ -14,7 +14,7 @@
   import { sideStated } from '../../lib/core/panels/clinical.ts';
   import type { Language, Rgb } from '../../lib/types/index.ts';
   import Swatch from '../../lib/ui/Swatch.svelte';
-  import Publication from './Publication.svelte';
+  import FindingEvidence from './FindingEvidence.svelte';
 
   let {
     association,
@@ -121,17 +121,7 @@
       {text.findings}<span class="visually-hidden">{`, ${association.title[lang]}`}</span>
     </summary>
     <div class="body">
-      <p class="note">{association.network[lang]}</p>
-      <h5>{text.studyFinding}</h5>
-      <p>{association.finding[lang]}</p>
-      <h5>{text.limits}</h5>
-      <p>{association.limitation[lang]}</p>
-      <h5>{text.mapping}</h5>
-      <p class="note">{association.mapping_note[lang]}</p>
-      <h5>{text.evidence} · {association.evidence.length}</h5>
-      {#each association.evidence as item (item.reference)}
-        <Publication reference={clinical.reference(item.reference)} role={item.role} {lang} />
-      {/each}
+      <FindingEvidence {association} {clinical} {lang} />
     </div>
   </details>
 </article>
@@ -278,16 +268,6 @@
     }
     .body {
       padding-bottom: var(--space-2);
-    }
-    h5 {
-      margin: var(--space-4) 0 var(--space-1);
-      color: var(--text-secondary);
-      font-size: var(--text-caption);
-      font-weight: 600;
-      line-height: var(--lh-caption);
-    }
-    h5 + :global(.publication) {
-      margin-top: var(--space-2);
     }
     @media (hover: hover) and (pointer: fine) {
       .finding-pick:hover:not([aria-disabled='true'], [aria-pressed='true']) {

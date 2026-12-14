@@ -35,6 +35,7 @@
   import { iconGraphic } from '../../lib/ui/IconButton.svelte';
   import StatusLine from '../../lib/ui/StatusLine.svelte';
   import { announce } from '../../lib/ui/announcer.svelte.ts';
+  import { downloadText } from '../../lib/ui/download.ts';
 
   let {
     engine,
@@ -73,6 +74,13 @@
   let open = $state(false);
   let moreOpen = $state(false);
   let methodOpen = $state(false);
+  let matching = $state(false);
+  /** Match whole parcels, with its method and wording: fetched the first time it is toggled (BUILD-15). */
+  let Match = $state.raw<{
+    ParcelMatch: typeof import('./ParcelMatch.svelte').default;
+    words: typeof import('../../lib/core/i18n/areas/parcel-match.ts');
+    source: string;
+  } | null>(null);
   let phase = $state<Phase>('idle');
   let loaded = $state.raw<Loaded | null>(null);
   // Pairs already read, so choosing one again shows it at once.
@@ -88,6 +96,7 @@
   let justLoaded = $state(false);
 
   const copy = $derived(t(lang, 'comparison'));
+  const matchCopy = $derived(Match && (lang === 'fr' ? Match.words.fr : Match.words.en));
   // Only atlases a declared pair compares have overlaps; another atlas has no section.
   const partners = $derived(
     region?.kind === 'cortex' ? comparisonPartners(manifest, region.atlas) : [],
@@ -99,6 +108,8 @@
   const shown = $derived(pair !== null);
   const sourceId = $derived(shown ? region!.id : null);
   const partnerLabelId = `${uid}-partner`;
+  const comparisonUrl = (file: string) =>
+    new URL(file, new URL(manifestUrl, globalThis.location.href)).href;
 
   const comparison = $derived.by(() => {
     if (!loaded || !sourceId || loaded.file !== pair!.declaration.file) return null;
@@ -149,7 +160,7 @@
       return;
     }
     phase = 'loading';
-    const url = new URL(file.file, new URL(manifestUrl, globalThis.location.href)).href;
+    const url = comparisonUrl(file.file);
     void loader.run(
       async (): Promise<Loaded> => {
         // The catalogue comes with the file: nothing of it is needed before (BUILD-15).
@@ -174,7 +185,7 @@
     );
   }
 
-  function toggle(meshId: string) {
+  function toggle(meshId: string, meshes: string | readonly string[] = meshId) {
     if (!outlineAvailable) return;
     if (active === meshId) {
       clear();
@@ -183,7 +194,7 @@
     clear();
     busy = meshId;
     failure = null;
-    void highlighter.run(() => engine.comparison.highlight(meshId, loaded!.data.geometry), {
+    void highlighter.run(() => engine.comparison.highlight(meshes, loaded!.data.geometry), {
       onResult(applied) {
         if (applied) active = meshId;
       },
@@ -196,21 +207,36 @@
     });
   }
 
+  async function toggleMatch() {
+    const next = !matching;
+    clear();
+    if (failure?.operation === 'overlap') failure = null;
+    if (next)
+      Match ??= await Promise.all([
+        import('./ParcelMatch.svelte'),
+        import('../../lib/core/i18n/areas/parcel-match.ts'),
+        import('../../lib/core/comparison/match.ts'),
+      ]).then(([component, words, match]) => ({
+        ParcelMatch: component.default,
+        words,
+        source: match.DICE_SOURCE,
+      }));
+    matching = next;
+  }
+
   function retry() {
     // The button is about to leave: the summary is the one stable control left in the panel.
     root!.querySelector('summary')!.focus();
     load();
   }
 
-  function download() {
-    const url = URL.createObjectURL(
-      new Blob([loaded!.catalog.exportCsv(sourceId!, lang)], { type: 'text/csv;charset=utf-8' }),
+  function download(selected?: readonly string[]) {
+    const kind = selected ? 'parcel-match' : 'atlas-comparison';
+    downloadText(
+      loaded!.catalog.exportCsv(sourceId!, lang, selected),
+      `${manifest.anatomy.id}-${sourceId!.replaceAll(':', '-')}-${partner}-${kind}.csv`,
+      'text/csv;charset=utf-8',
     );
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${manifest.anatomy.id}-${sourceId!.replaceAll(':', '-')}-${partner}-atlas-comparison.csv`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
     announce(copy.exported);
   }
 
@@ -325,47 +351,79 @@
     {/if}
     <div hidden={phase !== 'ready'} aria-busy={phase === 'loading' || busy !== null}>
       {#if comparison}
-        <div class="comparison-columns" aria-hidden="true">
-          {#each copy.columns as column (column)}<span>{column}</span>{/each}
-        </div>
-        <ul class="comparison-list">
-          {#each comparison.rows.slice(0, FIRST_ROWS) as entry (entry.meshId)}
-            {@render row(entry)}
-          {/each}
-        </ul>
-        {#if comparison.rows.length > FIRST_ROWS}
-          <Disclosure summary={copy.more(comparison.rows.length - FIRST_ROWS)} bind:open={moreOpen}>
-            <ul class="comparison-list">
-              {#each comparison.rows.slice(FIRST_ROWS) as entry (entry.meshId)}
-                {@render row(entry)}
-              {/each}
-            </ul>
-          </Disclosure>
-        {/if}
-        {#if comparison.unassignedAreaMm2 > 0}
-          <div class="comparison-row unassigned">
-            <span>{copy.unassigned}</span>
-            <span class="measure">
-              {overlapArea(comparison.unassignedAreaMm2, lang)}<span class="visually-hidden">
-                {' mm²'}
-              </span>
-            </span>
-            <span class="measure">
-              {overlapShare(comparison.unassignedFraction, lang)}<span class="visually-hidden">
-                {' %'}
-              </span>
-            </span>
+        <button type="button" class="match-toggle" aria-pressed={matching} onclick={toggleMatch}>
+          {copy.match}
+        </button>
+        {#if matching && Match}
+          {#key sourceId + '/' + partner}
+            <Match.ParcelMatch
+              {comparison}
+              data={loaded!.data}
+              {lang}
+              side={t(lang, 'sides').capitalized[region!.hemisphere]}
+              {rowName}
+              {rowSection}
+              {outlineAvailable}
+              {active}
+              {busy}
+              ontoggle={toggle}
+              onclear={clear}
+              ondownload={download}
+            />
+          {/key}
+        {:else}
+          <div class="comparison-columns" aria-hidden="true">
+            {#each copy.columns as column (column)}<span>{column}</span>{/each}
           </div>
+          <ul class="comparison-list">
+            {#each comparison.rows.slice(0, FIRST_ROWS) as entry (entry.meshId)}
+              {@render row(entry)}
+            {/each}
+          </ul>
+          {#if comparison.rows.length > FIRST_ROWS}
+            <Disclosure
+              summary={copy.more(comparison.rows.length - FIRST_ROWS)}
+              bind:open={moreOpen}
+            >
+              <ul class="comparison-list">
+                {#each comparison.rows.slice(FIRST_ROWS) as entry (entry.meshId)}
+                  {@render row(entry)}
+                {/each}
+              </ul>
+            </Disclosure>
+          {/if}
+          {#if comparison.unassignedAreaMm2 > 0}
+            <div class="comparison-row unassigned">
+              <span>{copy.unassigned}</span>
+              <span class="measure">
+                {overlapArea(comparison.unassignedAreaMm2, lang)}<span class="visually-hidden">
+                  {' mm²'}
+                </span>
+              </span>
+              <span class="measure">
+                {overlapShare(comparison.unassignedFraction, lang)}<span class="visually-hidden">
+                  {' %'}
+                </span>
+              </span>
+            </div>
+          {/if}
         {/if}
         {#if !outlineAvailable}
           <p class="detail-note" id="{uid}-view-note">{copy.viewNote}</p>
         {/if}
-        <div class="comparison-foot">
-          <p>{copy.denominator}</p>
-          <button type="button" class="comparison-export" onclick={download}>{copy.export}</button>
-        </div>
+        {#if !matching}
+          <div class="comparison-foot">
+            <p>{copy.denominator}</p>
+            <button type="button" class="comparison-export" onclick={() => download()}>
+              {copy.export}
+            </button>
+          </div>
+        {/if}
         <div class="comparison-method">
           <Disclosure summary={copy.methodHeading} bind:open={methodOpen}>
+            {#if matching && matchCopy}
+              <p class="detail-note">{matchCopy.method}</p>
+            {/if}
             <p class="detail-note">
               {[
                 copy.method,
@@ -374,6 +432,25 @@
               ].join(' ')}
             </p>
             <div class="comparison-sources">
+              {#if matching && Match && matchCopy}
+                <a href={comparisonUrl(loaded!.file)} target="_blank" rel="noopener noreferrer">
+                  {matchCopy.data}<span class="visually-hidden">
+                    {` ${t(lang, 'link').newTab}`}
+                  </span>{@render iconGraphic('external-link')}
+                </a>
+                {#if manifest.anatomy.source_url}
+                  <a href={manifest.anatomy.source_url} target="_blank" rel="noopener noreferrer">
+                    {manifest.anatomy.display_name}<span class="visually-hidden">
+                      {t(lang, 'link').newTab}
+                    </span>{@render iconGraphic('external-link')}
+                  </a>
+                {/if}
+                <a href={Match.source} target="_blank" rel="noopener noreferrer">
+                  {matchCopy.source}<span class="visually-hidden">
+                    {t(lang, 'link').newTab}
+                  </span>{@render iconGraphic('external-link')}
+                </a>
+              {/if}
               {#each manifest.atlases.filter( (atlas) => loaded!.data.atlases.includes(atlas.id) ) as atlas (atlas.id)}
                 <a href={atlas.citation} target="_blank" rel="noopener noreferrer">
                   {atlasSwitchLabel(atlas.id, lang)}<span class="visually-hidden">
@@ -391,6 +468,34 @@
 
 <style>
   @layer features {
+    .match-toggle {
+      min-height: var(--control-height);
+      padding-inline: var(--space-3);
+      margin-bottom: var(--space-2);
+      border: 1px solid transparent;
+      border-radius: var(--radius-control);
+      background: var(--surface-tonal);
+      color: var(--accent);
+      font-size: var(--text-ui);
+      font-weight: 500;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+    }
+    .match-toggle[aria-pressed='true'] {
+      border-color: currentColor;
+      background: var(--accent-wash);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .match-toggle:hover {
+        color: var(--accent-hover);
+        text-decoration: underline;
+      }
+    }
+    @media (pointer: coarse) {
+      .match-toggle {
+        min-height: 44px;
+      }
+    }
     .comparison-partner-label {
       margin: 0 0 var(--space-2);
       font-size: var(--text-caption);

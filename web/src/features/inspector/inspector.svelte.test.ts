@@ -34,6 +34,7 @@ import ConnectivitySection from './ConnectivitySection.svelte';
 import DomainSection from './DomainSection.svelte';
 import NetworkSection from './NetworkSection.svelte';
 import { loadFtractSection } from './ftract-section.svelte.ts';
+import { loadReceptorSection } from './receptor-section.svelte.ts';
 import Fixture from './inspector-test-support.svelte';
 
 const V1 = 'hcp-mmp:left:1';
@@ -1289,6 +1290,7 @@ describe('failure', () => {
 });
 
 describe('receptor densities', () => {
+  beforeEach(() => loadReceptorSection());
   const AREA_44 = 'julich:left:2';
   const IFS1 = 'julich:left:75';
   const PF = 'julich:left:65';

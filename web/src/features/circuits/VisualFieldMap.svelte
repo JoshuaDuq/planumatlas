@@ -24,6 +24,7 @@
   import { POSITIVE_RAMP } from '../../lib/core/user-map/display.ts';
   import type { VisualFieldPoint } from '../../lib/engine/api.ts';
   import { iconGraphic } from '../../lib/ui/IconButton.svelte';
+  import { isKeyboardActivation } from '../../lib/ui/instant.ts';
   import RangeField from '../../lib/ui/RangeField.svelte';
   import Switch from '../../lib/ui/Switch.svelte';
   import type { VisualFieldExplorer } from './visual-field-explorer.svelte.ts';
@@ -31,6 +32,14 @@
   let { model }: { model: VisualFieldExplorer } = $props();
 
   const copy = $derived(model.lang === 'fr' ? words.fr : words.en);
+  let Sweep = $state<typeof import('./FieldSweep.svelte').default>();
+  let sweepOpen = $state(false);
+  let instant = $state(false);
+  async function comparePositions(event: MouseEvent) {
+    instant = isKeyboardActivation(event);
+    Sweep ??= (await import('./FieldSweep.svelte')).default;
+    sweepOpen = true;
+  }
   const record = $derived(model.retinotopy);
   const maximum = $derived(record.maximum_eccentricity_deg);
   const measured = $derived(record.measured_eccentricity_deg);
@@ -251,6 +260,20 @@
         <p class="note">{copy.noTerritory}</p>
       {/if}
       <p class="note">{copy.territoryNote}</p>
+      {#if model.anatomy && model.territories && !model.hidden}
+        <button class="link sweep" type="button" onclick={comparePositions} aria-haspopup="dialog">
+          {copy.sweep}
+        </button>
+        {#if Sweep}
+          <Sweep
+            {model}
+            anatomy={model.anatomy}
+            territories={model.territories}
+            bind:open={sweepOpen}
+            bind:instant
+          />
+        {/if}
+      {/if}
     {:else}
       <p class="note">{model.failed ? copy.loadFailed : copy.loading}</p>
     {/if}
@@ -502,6 +525,9 @@
       font: inherit;
       font-weight: 500;
       cursor: pointer;
+    }
+    .link.sweep {
+      min-height: var(--control-height);
     }
     @media (hover: hover) and (pointer: fine) {
       .link:hover {

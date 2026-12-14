@@ -262,6 +262,7 @@
   <TractsExplorer
     bind:this={tracts}
     {engine}
+    {manifest}
     anatomy={current.anatomy}
     lang={current.lang}
     active={current.explorer === 'diffusion'}

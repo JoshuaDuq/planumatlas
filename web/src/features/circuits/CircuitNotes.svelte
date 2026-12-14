@@ -95,6 +95,7 @@
           current={model.route ? null : model.lesson.step}
           busy={model.busy}
           onopen={(index) => model.openStep(index, undefined, true)}
+          oninspect={(index) => model.openStep(index)}
         />
       </div>
     {/if}

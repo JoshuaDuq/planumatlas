@@ -113,6 +113,16 @@ A cut face samples one label per parcel. Under Yeo 7 or Yeo 17 a parcel is paint
 
 The region detail (**Functional networks**) lists Yeo shares ≥ 5% (`MINIMUM_SHARE`), without renormalisation, with the counting basis (vertices or voxels). Opened, it downloads `networks-17.json` and lists the region's shares of the 17 networks the same way. The left superior temporal gyrus (Desikan-Killiany) is Default mode 43% and Somatomotor 34% in the seven, and Somatomotor B 34%, Temporal parietal 29%, Default mode B 22% and Limbic A 11% in the 17. For an HCP-MMP area it adds its CAB-NP network. With a network colouring shown, the pointer names the network of a region that lies whole in one.
 
+### Compare network maps
+
+In **Anatomy**, colour the cortex by Yeo 7, Yeo 17 or CAB-NP. **Compare network maps** in the stage key opens a whole-surface comparison on that anatomy. The painted map is map A. Map B starts on the independently derived map: Yeo 7 against CAB-NP, CAB-NP against either Yeo map. Choose either direction for any pair of maps, then choose both hemispheres or one side. Both hemispheres pool areas before any division.
+
+Each map uses the [original pial areas](atlas-comparison.md#method) in `atlas-comparison-hcp-mmp-schaefer.json`. The viewer verifies the file checksum and the area totals for every label. It requires one assignment per cortical parcel. Schaefer names in both orderings must agree with the assignments in `manifest.json` and `networks-17.json`. CAB-NP comes from `cab-np.json`. Between the Yeo maps each Schaefer parcel contributes its entire area once. Against CAB-NP each pair of labels contributes its measured intersection once.
+
+The bar divides A among the rows of B in display order. Each row reports the common area as a percentage of A and as a percentage of B. The [Dice coefficient](https://doi.org/10.2307/1932409) is twice the common area divided by the sum of the two areas. The unassigned surface remains in the denominators. It has its own row and column and receives no Dice score. The CSV includes every pair for the chosen maps and side, including zeros, full-precision areas in mm², fractions, scores, file identifiers, citations and applicable credits.
+
+Select a row, then open **Contributing parcels** to see the parcels or parcel intersections behind it. Opening a parcel in 3D shows its full extent. Correspondence depends on the registration and anatomy. The numbers describe the spatial overlap of two group assignments and cannot establish connectivity. CAB-NP terms restrict use to non-commercial purposes.
+
 ## Validation
 
 | Test | Criterion | Result |
@@ -135,6 +145,7 @@ The region detail (**Functional networks**) lists Yeo shares ≥ 5% (`MINIMUM_SH
 | `networks.test.ts`, `network-colors.test.ts` | Display threshold without rescaling; index past the palette draws no network; CAB-NP network without colour rejected | Passes |
 | `networks-17.test.ts` (catalogue and engine), `palette.test.ts`, `stage-keys.test.ts`, `hover-text.test.ts` | Shares are counts over their total; an unknown region or network, a repeated network or counts out of order are refused; bytes reach the mesh of their region and a number past the networks is refused; a cut parcel takes its dominant 17-network; the key and the pointer name the 17 | Passes |
 | `catalog.test.ts` | Under Yeo 17 the Schaefer parcels group and label by their 17-network; other atlases keep their groups | Passes |
+| `network-crosswalk.test.ts` | All six directions against the original parcel totals in each hemisphere and both together on each anatomy; incomplete assignments, asymmetric gaps, the two orders of the same Schaefer parcel, example intersections and the export | Passes |
 | `network-colors.svelte.test.ts` | Drawn in WebGL, the bytes read by vertex index give every pixel the per-vertex network attribute gives for the same indices and palette; off, or before its bytes load, the slot changes no pixel | Largest difference 0 |
 | `shader-programs.svelte.test.ts` | The cortex as dressed on CDMD links within the vertex attributes and texture units WebGL 2 guarantees | Passes; 11 of 16 texture units |
 | Engine contract (`contract-suite.ts`) | The colouring is refused before its file loads and follows an atlas switch | Passes on the fake engine and on the real engine in a headless browser |

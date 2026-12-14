@@ -32,6 +32,7 @@ export const en = {
   explodeHint: 'Structures keep their measured shape; only their places change.',
   // Also the stage's group of names.
   names: 'Names on the brain',
+  sets: 'Highlight sets',
   namesHint: 'The regions facing you, largest first; zoom in to name smaller ones.',
   // The masthead's Colour options; the field's note gives the full sense.
   surfaceColors: {
@@ -120,6 +121,7 @@ export const en = {
   keyRange: (low: string, high: string) => `${low} to ${high}`,
   // Under Yeo's networks' key: the network matrix, a figure of its own.
   networkMatrix: 'Correlation matrix',
+  networkMaps: 'Compare network maps',
   // Another atlas's borders drawn over the cortex: the key names the atlas, its row the line.
   bordersKey: (atlas: string) => `${atlas} borders`,
   bordersLine: 'Where each area ends',
@@ -165,6 +167,7 @@ export const fr: typeof en = {
   explode: 'Vue éclatée',
   explodeHint: 'Les structures gardent leur forme mesurée\u202f; seule leur place change.',
   names: 'Noms sur le cerveau',
+  sets: 'Jeux de surlignages',
   namesHint:
     'Les régions tournées vers vous, les plus grandes d’abord\u202f; zoomez pour nommer les plus petites.',
   surfaceColors: {
@@ -245,6 +248,7 @@ export const fr: typeof en = {
   mapOnCerebellum: 'Tracées sur le cervelet et ses faces de coupe, voxel par voxel.',
   keyRange: (low: string, high: string) => `${low} à ${high}`,
   networkMatrix: 'Matrice de corrélation',
+  networkMaps: 'Comparer les cartes de réseaux',
   bordersKey: (atlas: string) => `Limites de ${atlas}`,
   bordersLine: 'Là où chaque aire s’arrête',
   atlasComparison: 'Comparaison d’atlas',

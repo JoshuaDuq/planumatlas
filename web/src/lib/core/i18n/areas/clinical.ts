@@ -1,4 +1,5 @@
 export const en = {
+  compare: 'Compare deficits',
   deficits: 'Deficits',
   search: 'Search deficits',
   searchLabel: 'Search deficits or cognitive functions',
@@ -81,6 +82,7 @@ export const en = {
 };
 
 export const fr: typeof en = {
+  compare: 'Comparer les déficits',
   deficits: 'Déficits',
   search: 'Rechercher un déficit',
   searchLabel: 'Rechercher un déficit ou une fonction cognitive',

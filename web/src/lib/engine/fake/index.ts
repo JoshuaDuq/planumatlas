@@ -85,7 +85,7 @@ export interface FakeEngine extends Engine {
   /** Every call into the engine's domains, in order. Events and getters are not recorded. */
   readonly calls: readonly Call[];
   /** What the comparison overlay shows: the highlighted overlap and whether it is visible. */
-  readonly highlighted: string | null;
+  readonly highlighted: string | readonly string[] | null;
   /** The last `present()` argument. */
   readonly presented: Presentation | null;
   /** Deliver an event the real engine would raise from the GPU or the pointer: `pick`, `hover`, `contextLost`. */
@@ -102,7 +102,7 @@ export function createFakeEngine(options: FakeEngineOptions): FakeEngine {
   const calls: Call[] = [];
   const hostSize = options.hostSize ?? { width: 1000, height: 700 };
   let disposed = false;
-  let highlighted: string | null = null;
+  let highlighted: string | readonly string[] | null = null;
   let presented: Presentation | null = null;
   let overlayVisible = true;
   let overlapRequest = 0;

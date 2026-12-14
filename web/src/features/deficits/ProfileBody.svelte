@@ -13,6 +13,7 @@
   import type { DeficitsExplorer } from './explorer.svelte.ts';
   import LinkRow from '../../lib/ui/LinkRow.svelte';
   import { focusHeading } from '../../lib/ui/focus.ts';
+  import { isKeyboardActivation } from '../../lib/ui/instant.ts';
   import MethodsLink from '../info/MethodsLink.svelte';
 
   let {
@@ -39,6 +40,15 @@
   const maps = $derived(explorer.checkedMaps(deficit.id, lang));
 
   let expanded = $state<Record<string, boolean>>({});
+  let Comparison = $state<typeof import('./EvidenceComparison.svelte').default>();
+  let comparison = $state<{ launch: (event: MouseEvent) => void }>();
+  let compareButton = $state<HTMLButtonElement>();
+
+  async function compare(event: MouseEvent) {
+    Comparison ??= (await import('./EvidenceComparison.svelte')).default;
+    await tick();
+    comparison!.launch(event);
+  }
   let findingsSection: HTMLElement;
   let findingsHeading: HTMLHeadingElement;
 
@@ -56,6 +66,18 @@
 
 <p class="kind">{text.evidenceKind(found.length)}</p>
 <p class="summary">{deficit.summary[lang]}</p>
+<button
+  type="button"
+  class="compare"
+  bind:this={compareButton}
+  aria-haspopup="dialog"
+  onclick={compare}
+>
+  {text.compare}
+</button>
+{#if Comparison && compareButton}
+  <Comparison bind:this={comparison} {explorer} {deficit} {lang} trigger={compareButton} />
+{/if}
 <section class="section" bind:this={findingsSection}>
   <div class="findings-heading">
     <h3 class="section-heading" bind:this={findingsHeading} tabindex="-1">{text.associations}</h3>
@@ -132,6 +154,31 @@
     .summary {
       margin-top: var(--space-2);
       text-wrap: pretty;
+    }
+    .compare {
+      display: block;
+      min-height: var(--control-height);
+      margin-top: var(--space-2);
+      padding: var(--space-1) 0;
+      background: none;
+      border: 0;
+      color: var(--accent);
+      cursor: pointer;
+      text-align: left;
+      font-size: var(--text-ui);
+      line-height: var(--lh-ui);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .compare:hover {
+        color: var(--accent-hover);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+    }
+    @media (pointer: coarse) {
+      .compare {
+        min-height: 44px;
+      }
     }
     .note {
       color: var(--text-secondary);

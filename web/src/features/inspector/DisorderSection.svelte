@@ -5,7 +5,8 @@
   the tables report has the section; it stays mounted so its open state survives a new selection.
 -->
 <script lang="ts">
-  import type { Language, Region } from '../../lib/types/index.ts';
+  import type { Language, Manifest, Region } from '../../lib/types/index.ts';
+  import { isKeyboardActivation } from '../../lib/ui/instant.ts';
   import {
     dColor,
     effectsOf,
@@ -22,6 +23,8 @@
     region,
     lang,
     disorders,
+    manifest,
+    onregion,
     units,
     painted,
     onpaint,
@@ -30,6 +33,8 @@
     region: Region | null;
     lang: Language;
     disorders: DisorderEffects | null;
+    manifest?: Manifest;
+    onregion?: (id: string) => void;
     /** Teaching-set unit to the aseg structure it stands in for (neuropsych-domains.json). */
     units: Readonly<Record<string, string>>;
     /** The disorder the stage paints now, or null. */
@@ -40,6 +45,15 @@
   } = $props();
 
   let open = $state(false);
+  let Explorer = $state<typeof import('./BilateralEffects.svelte').default>();
+  let comparing = $state(false);
+  let instant = $state(false);
+
+  async function compare(event: MouseEvent) {
+    instant = isKeyboardActivation(event);
+    Explorer ??= (await import('./BilateralEffects.svelte')).default;
+    comparing = true;
+  }
 
   const copy = $derived(t(lang, 'disorders'));
   const reported = $derived(region ? reportedRegion(disorders, region.id, units) : null);
@@ -64,6 +78,16 @@
       bind:open
     >
       <p class="network-map disorder-measure">{copy.measure[measure]}</p>
+      {#if manifest && onregion}
+        <button
+          class="disorder-restore compare"
+          type="button"
+          aria-haspopup="dialog"
+          onclick={compare}
+        >
+          {copy.compare}
+        </button>
+      {/if}
       {#if effects.length}
         <ul class="network-list" data-disorder-effects>
           {#each effects as { disorder, d } (disorder.id)}
@@ -132,6 +156,21 @@
         </a>
       </div>
     </Disclosure>
+    {#if Explorer && manifest && disorders && onregion}
+      {#key reported}
+        <Explorer
+          bind:open={comparing}
+          bind:instant
+          {manifest}
+          {lang}
+          data={disorders}
+          {reported}
+          {onregion}
+          {onpaint}
+          {painted}
+        />
+      {/key}
+    {/if}
   </div>
 {/if}
 
@@ -192,6 +231,10 @@
       color: var(--accent);
       font: inherit;
       cursor: pointer;
+    }
+    .compare {
+      font-size: var(--text-ui);
+      text-align: left;
     }
     @media (hover: hover) and (pointer: fine) {
       .disorder-name:hover {

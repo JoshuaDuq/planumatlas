@@ -4,6 +4,7 @@ type Side = 'left' | 'right';
 
 export const en = {
   heading: 'Donor tissue',
+  compare: 'Compare donor sections',
   notThisBrain: 'Not this brain.',
   donor: (number: number, side: Side) =>
     `Donor ${number} of NextBrain’s five, a ${side} hemisphere studied after death.`,
@@ -30,6 +31,7 @@ const FEMININE: Record<Plane, string> = {
 
 export const fr: typeof en = {
   heading: 'Tissu d’un donneur',
+  compare: 'Comparer des coupes de donneurs',
   notThisBrain: 'Pas ce cerveau.',
   donor: (number: number, side: Side) =>
     `Donneur ${number} des cinq de NextBrain, un hémisphère ${side === 'left' ? 'gauche' : 'droit'} étudié après le décès.`,

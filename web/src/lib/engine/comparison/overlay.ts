@@ -49,10 +49,10 @@ function prepareMeshes(scene: Object3D): Map<string, OverlapMesh> {
 
 export interface ComparisonOverlay {
   readonly group: Group;
-  /** The highlighted pair's mesh, for the outline pass; empty while cleared or hidden. */
+  /** The selected cells for a single outline pass, empty while cleared or hidden. */
   readonly outlined: OverlapMesh[];
   /** Resolves false when a newer request, a clear or a disposal superseded this one. */
-  highlight(id: string, source?: string): Promise<boolean>;
+  highlight(id: string | readonly string[], source?: string): Promise<boolean>;
   clear(): void;
   setVisible(visible: boolean): void;
   dispose(): void;
@@ -64,7 +64,7 @@ export function createComparisonOverlay(loadScene: () => Promise<Object3D>): Com
   group.name = 'atlas-comparison';
   let meshes = new Map<string, OverlapMesh>();
   let loading: Promise<void> | null = null;
-  let active: string | null = null;
+  let active: OverlapMesh[] = [];
   let request = 0;
   let disposed = false;
   let source = '';
@@ -72,8 +72,8 @@ export function createComparisonOverlay(loadScene: () => Promise<Object3D>): Com
 
   function clear() {
     request++;
-    active = null;
-    for (const mesh of meshes.values()) mesh.visible = false;
+    for (const mesh of active) mesh.visible = false;
+    active = [];
   }
 
   function load(): Promise<void> {
@@ -104,7 +104,7 @@ export function createComparisonOverlay(loadScene: () => Promise<Object3D>): Com
   return {
     group,
     get outlined() {
-      return active && group.visible ? [meshes.get(active)!] : [];
+      return group.visible ? [...active] : [];
     },
     async highlight(id, nextSource = '') {
       if (disposed) throw new Error('The atlas comparison has been disposed.');
@@ -120,9 +120,16 @@ export function createComparisonOverlay(loadScene: () => Promise<Object3D>): Com
       const current = ++request;
       await load();
       if (disposed || request !== current) return false;
-      if (!meshes.has(id)) throw new Error(`Unknown overlap: ${id}.`);
-      active = id;
-      for (const [key, mesh] of meshes) mesh.visible = key === id;
+      // Resolve the entire set before changing visibility. A missing cell must
+      // never leave a partial outline or replace the last valid selection.
+      const next = [...new Set(typeof id === 'string' ? [id] : id)].map((key) => {
+        const mesh = meshes.get(key);
+        if (!mesh) throw new Error(`Unknown overlap: ${key}.`);
+        return mesh;
+      });
+      for (const mesh of active) mesh.visible = false;
+      active = next;
+      for (const mesh of active) mesh.visible = true;
       return true;
     },
     clear,

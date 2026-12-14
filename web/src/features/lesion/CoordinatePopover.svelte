@@ -21,6 +21,7 @@
     lang,
     reportShown,
     onReport,
+    onPeaks,
   }: {
     lesion: LesionStore;
     placement: Pick<CoordinatePlacement, 'metadata' | 'place'>;
@@ -29,6 +30,7 @@
     reportShown: () => boolean;
     /** Open the report in the panel. */
     onReport: () => void;
+    onPeaks?: ((event: MouseEvent) => void) | undefined;
   } = $props();
 
   const uid = $props.id();
@@ -122,6 +124,17 @@
     <button type="submit" class="stage-command" disabled={busy}>
       {busy ? copy.placing : copy.place}
     </button>
+    {#if onPeaks}
+      <button
+        type="button"
+        class="stage-command stage-command-quiet"
+        aria-haspopup="dialog"
+        disabled={busy}
+        onclick={onPeaks}
+      >
+        {copy.peaks}
+      </button>
+    {/if}
   </div>
   {#if placed}
     <p class="centre">{formatRas(placed.centre, lang)}</p>
@@ -186,6 +199,9 @@
       color: var(--danger);
     }
     .place {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
       margin-top: var(--space-3);
     }
     .centre {

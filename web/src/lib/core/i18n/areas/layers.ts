@@ -26,6 +26,7 @@ export const en = {
   patches: (count: number, area: string) =>
     `Cell density is the mean over ${count} image patches of ${area} from the same brain, ± one standard deviation. The count covers all cell bodies detected by the algorithm, including those of non-neuronal cells.`,
   paint: 'Paint layer IV across the cortex',
+  compare: 'Compare cortical layers',
   shown: 'On the brain: layer IV’s share of the cortex’s thickness, from BigBrain.',
   note: 'A neural network segmented six cortical layers in BigBrain, the post-mortem brain of a 65-year-old man. Before postprocessing, it correctly classified an average of 83% of points in held-out test regions. Registration and parcel names transfer these estimates to the brain shown here.',
   basis:
@@ -55,6 +56,7 @@ export const fr: typeof en = {
   patches: (count: number, area: string) =>
     `Pour ${area}, la densité cellulaire est la moyenne sur ${count} images de ce même cerveau, ± un écart-type. Le décompte inclut tous les corps cellulaires détectés par l’algorithme, y compris ceux des cellules non neuronales.`,
   paint: 'Peindre la couche IV sur tout le cortex',
+  compare: 'Comparer les couches corticales',
   shown: 'Sur le cerveau : la part de la couche IV dans l’épaisseur du cortex, d’après BigBrain.',
   note: 'Un réseau de neurones a segmenté les six couches corticales de BigBrain, le cerveau d’un homme de 65 ans examiné après sa mort. Avant le post-traitement, il a correctement classé en moyenne 83 % des points des régions de test exclues de l’entraînement. Le recalage et le nom des parcelles permettent de reporter ces estimations sur le cerveau affiché.',
   basis:

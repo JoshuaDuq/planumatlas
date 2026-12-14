@@ -20,6 +20,7 @@ export const en = {
   sourceLabel: 'Source label',
   // The datasheet's one closed row, its summary hinting at the area or volume.
   measurements: 'Measurements and source',
+  compareSides: 'Compare left and right',
   // The region at a glance, read from its sections: the labels of its network, functions and deficits.
   lead: { network: 'Network', functions: 'Functions', deficits: 'Linked deficits' },
   leadHint: 'Go to the full section',
@@ -94,6 +95,7 @@ export const fr: typeof en = {
   centroid: 'Centroïde (RAS de surface)',
   sourceLabel: 'Étiquette source',
   measurements: 'Mesures et source',
+  compareSides: 'Comparer gauche et droite',
   lead: { network: 'Réseau', functions: 'Fonctions', deficits: 'Déficits associés' },
   leadHint: 'Aller à la rubrique complète',
   copyValue: { copy: 'Copier', copied: 'Copié', failed: 'Copie impossible' },

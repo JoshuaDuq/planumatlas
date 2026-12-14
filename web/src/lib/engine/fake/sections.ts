@@ -285,6 +285,9 @@ export function createFakeSections({
       return same ? null : { center: display.windowCenter, width: display.windowWidth };
     },
     cutSpacingMm: () => 1,
+    async languageGrids() {
+      throw new Error('The fake has no language ribbon.');
+    },
 
     // The fake has nothing to download or compile.
     async prefetch() {},
@@ -395,6 +398,10 @@ export function createFakeSections({
         v: array(frame.v),
         edges: [...frame.edges],
       };
+    },
+    t1Preview(_frame, _fieldOfView, size) {
+      requireVolumes();
+      return new Uint8ClampedArray(size * size * 4).fill(255);
     },
     // The paint is sampled with the slice, by the cut atlas's labels, as the real sections sample it.
     slice(_frame, _crop, previewSize) {

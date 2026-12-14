@@ -13,7 +13,7 @@
   import { comparesMap, legendFor, paintFor, paintKind } from '../../lib/core/state/paint.ts';
   import { publishesSpinalCord } from '../../lib/core/state/scene-commands.ts';
   import { modelUsable } from '../../lib/core/state/session.ts';
-  import type { CutMode, Explorer, ViewName } from '../../lib/types/index.ts';
+  import type { CutMode, Explorer, Rgb, ViewName } from '../../lib/types/index.ts';
   import { OWN_KEYS_ATTRIBUTE } from '../../lib/core/keyboard.ts';
   import { iconGraphic } from '../../lib/ui/IconButton.svelte';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
@@ -89,6 +89,60 @@
   let NetworkMatrix =
     $state<typeof import('../../features/connectivity/NetworkMatrixDialog.svelte').default>();
   let matrixOpen = $state(false);
+  let HighlightSets =
+    $state<typeof import('../../features/highlights/HighlightSets.svelte').default>();
+  let setsOpen = $state(false);
+  let setsInstant = $state(false);
+  let TerritoryBrowser =
+    $state<typeof import('../../features/stage/TerritoryBrowser.svelte').default>();
+  let territoriesOpen = $state(false);
+  let territoriesInstant = $state(false);
+  let Crosswalk =
+    $state<typeof import('../../features/inspector/NetworkCrosswalk.svelte').default>();
+  let crosswalkOpen = $state(false);
+  let crosswalkInstant = $state(false);
+  let Lobules = $state<typeof import('../../features/stage/CerebellarLobules.svelte').default>();
+  let lobulesOpen = $state(false);
+  let lobulesInstant = $state(false);
+  let PeakTable = $state<typeof import('../../features/lesion/PeakTable.svelte').default>();
+  let peaksOpen = $state(false);
+  let peaksInstant = $state(false);
+
+  async function openPeaks(event: MouseEvent, close: () => void) {
+    peaksInstant = isKeyboardActivation(event);
+    close();
+    // The popover's command disappears. Give the dialog a stable invoker on the dock.
+    document
+      .querySelector<HTMLElement>('#viewport .stage-tool[data-tool="place"]')
+      ?.focus({ preventScroll: true });
+    PeakTable ??= (await import('../../features/lesion/PeakTable.svelte')).default;
+    peaksOpen = true;
+  }
+
+  async function openHighlightSets(event: MouseEvent) {
+    setsInstant = isKeyboardActivation(event);
+    HighlightSets ??= (await import('../../features/highlights/HighlightSets.svelte')).default;
+    setsOpen = true;
+  }
+
+  async function openTerritories(event: MouseEvent) {
+    territoriesInstant = isKeyboardActivation(event);
+    TerritoryBrowser ??= (await import('../../features/stage/TerritoryBrowser.svelte')).default;
+    territoriesOpen = true;
+  }
+  /** The network keys' command: the dialog opens once the Yeo 17 shares it reads have arrived. */
+  async function openNetworkMaps(event: MouseEvent) {
+    crosswalkInstant = isKeyboardActivation(event);
+    world?.regionNetworks17.load();
+    Crosswalk ??= (await import('../../features/inspector/NetworkCrosswalk.svelte')).default;
+    crosswalkOpen = true;
+  }
+
+  async function openLobules(event: MouseEvent) {
+    lobulesInstant = isKeyboardActivation(event);
+    Lobules ??= (await import('../../features/stage/CerebellarLobules.svelte')).default;
+    lobulesOpen = true;
+  }
   let matrixInstant = $state(false);
 
   /** What the stage's controls reach, built once for the world they run in. */
@@ -530,6 +584,9 @@
           lang={current.lang}
           {reportShown}
           onReport={() => showReport(close)}
+          onPeaks={model.manifest.julich_probabilities
+            ? (event) => openPeaks(event, close)
+            : undefined}
         />
       {/if}
     {/snippet}
@@ -565,6 +622,11 @@
         explodable={!visualFieldMapOpen(current)}
         onLesionPlacing={world.lesion.setPlacing}
         onPlate={world.engine.camera.clearPlate}
+        onHighlightSets={current.explorer === 'anatomy' &&
+        !world.userMap.drawnMaps.length &&
+        ['cdmd', 'mni152'].includes(model.manifest.anatomy.id)
+          ? openHighlightSets
+          : undefined}
         onRoom={() => {
           // A sheet at the side takes none of the stage's height.
           if (!app.media.sideways) app.ports.lowerSheet();
@@ -730,8 +792,19 @@
       onReveal={(event) => app.ports.lowerSheet({ instant: isKeyboardActivation(event) })}
       onPaintPick={world.excursions.pickPaint}
       networkMatrix={Boolean(model.manifest.network_matrix)}
+      networkMaps={Boolean(
+        current.explorer === 'anatomy' &&
+        model.manifest.networks_17 &&
+        model.cabNp &&
+        model.manifest.atlas_comparisons?.some(
+          (pair) => pair.atlases.join(',') === 'hcp-mmp,schaefer',
+        ),
+      )}
       onPlateAction={(action, event) => {
         if (action === 'remove-borders') void world.commands.chooseAtlasBorders(null);
+        else if (action === 'territory-browser') void openTerritories(event);
+        else if (action === 'lobules') void openLobules(event);
+        else if (action === 'network-maps') void openNetworkMaps(event);
         else openNetworkMatrix(event);
       }}
     />
@@ -780,6 +853,80 @@
     />
   {/if}
   {@const manifest = world.engine.model.manifest}
+  {#if Crosswalk && world.engine.model.cabNp && manifest.networks && world.regionNetworks17.state.status === 'ready'}
+    {@const painted = current.surfaceColor}
+    {#key manifest.anatomy.id + painted}
+      <Crosswalk
+        bind:open={crosswalkOpen}
+        bind:instant={crosswalkInstant}
+        lang={current.lang}
+        {manifest}
+        painted={painted === 'cab-np' ? 'cab' : painted === 'network-17' ? 'yeo17' : 'yeo7'}
+        cab={world.engine.model.cabNp}
+        shares={world.regionNetworks17.state.data}
+        colors={manifest.networks.colors as Readonly<Record<string, Rgb>>}
+        onregion={(id) => {
+          world.excursions.chooseExplorer('anatomy');
+          void world.anatomy.openConstituent(id);
+        }}
+      />
+    {/key}
+  {/if}
+  {#if Lobules && manifest.cerebellar_functions}
+    {#key manifest.anatomy.id}
+      <Lobules
+        bind:open={lobulesOpen}
+        bind:instant={lobulesInstant}
+        lang={current.lang}
+        {manifest}
+        onregion={(id) => {
+          world.excursions.chooseExplorer('anatomy');
+          void world.anatomy.openConstituent(id);
+        }}
+      />
+    {/key}
+  {/if}
+  {#if TerritoryBrowser && manifest.arterial_territories}
+    {#key manifest.anatomy.id}
+      <TerritoryBrowser
+        bind:open={territoriesOpen}
+        bind:instant={territoriesInstant}
+        lang={current.lang}
+        {manifest}
+        atlas={current.atlas}
+        detail={current.detail}
+        inspect={(region) => {
+          world.excursions.chooseExplorer('anatomy');
+          const reason = visibilityOf(region, world.view.current).reason;
+          if (reason) void world.anatomy.revealRegion(reason, region.id);
+          else world.anatomy.selectRegion(region.id, { frame: true });
+        }}
+      />
+    {/key}
+  {/if}
+  {#if PeakTable && manifest.julich_probabilities && world.coordinates}
+    <PeakTable
+      bind:open={peaksOpen}
+      bind:instant={peaksInstant}
+      lang={current.lang}
+      record={manifest.julich_probabilities}
+      manifestUrl="{ASSET_BASE}models/{manifest.anatomy.id}/manifest.json"
+      place={world.coordinates.place}
+    />
+  {/if}
+  {#if HighlightSets}
+    {#key manifest.anatomy.id}
+      <HighlightSets
+        bind:open={setsOpen}
+        bind:instant={setsInstant}
+        {manifest}
+        settings={current}
+        lang={current.lang}
+        selected={current.selectedRegion?.id}
+        highlights={world.highlights}
+      />
+    {/key}
+  {/if}
   {@const networks = manifest.networks as ColoredNetworks | undefined}
   {#if NetworkMatrix && manifest.network_matrix && networks}
     <NetworkMatrix

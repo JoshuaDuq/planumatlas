@@ -4,7 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { LOBE_COLORS, lobeRows } from '../../lib/core/catalog/lobes.ts';
 import { anatomies, readModel } from '../../lib/core/catalog/test-support.ts';
 import type { Legend } from '../../lib/core/state/paint.ts';
-import type { Region } from '../../lib/types/index.ts';
+import type { Region, Rgb } from '../../lib/types/index.ts';
 import {
   defaultOpen,
   highlightCaption,
@@ -99,6 +99,27 @@ describe('keyPlates', () => {
     ]);
   });
 
+  test('the cerebellar map offers lobule comparison only on its own key', () => {
+    const cerebellar = [
+      {
+        id: 'm3',
+        domain: 'motor',
+        name: 'M3 · hand',
+        name_fr: 'M3 · main',
+        description: '',
+        description_fr: '',
+        color: [101, 182, 249] as const,
+      },
+    ];
+    const config = sources({ surfaceColor: 'cerebellar', cerebellar, lang: 'fr' });
+    expect(keyPlates(config)[0]).toMatchObject({
+      action: { id: 'lobules', label: 'Comparer les lobules cérébelleux' },
+      rows: [{ id: 'm3', label: 'M3 · main' }],
+    });
+    expect(keyPlates({ ...config, cerebellar: null })).toEqual([]);
+    expect(keyPlates({ ...config, legend }).some((p) => p.action?.id === 'lobules')).toBe(false);
+  });
+
   test('territories key every branch in its hue, in the atlas order, named in the reader’s language', () => {
     const territories = [
       {
@@ -121,6 +142,7 @@ describe('keyPlates', () => {
       name: 'network',
       map: 'territory',
       title: 'Territoires artériels',
+      action: { id: 'territory-browser', label: 'Régions par territoire' },
     });
     expect(plate!.rows.map((row) => [row.id, row.label, row.color])).toEqual([
       ['aca', 'Artère cérébrale antérieure', [59, 111, 182]],
@@ -164,6 +186,23 @@ describe('keyPlates', () => {
       names(keyPlates(sources({ surfaceColor: 'thickness', thickness: [1, 4], legend }))),
     ).toEqual(['paint']);
     expect(keyPlates(sources({ surfaceColor: 'thickness' }))).toEqual([]);
+  });
+
+  test('each network key offers the map comparison as a second command, where it is published', () => {
+    const plate = (extra: Partial<KeySources>) => keyPlates(sources(extra))[0]!;
+    const networks17 = { networks: ['Default'], colors: { Default: [1, 2, 3] as Rgb } };
+    for (const surfaceColor of ['network', 'network-17', 'cab-np'] as const) {
+      expect(plate({ surfaceColor, networks17, networkMaps: true }).also).toEqual({
+        id: 'network-maps',
+        label: 'Compare network maps',
+      });
+      expect(plate({ surfaceColor, networks17 }).also).toBeUndefined();
+    }
+    // The matrix stays the first command under Yeo 7, and the striatal map compares nothing.
+    expect(
+      plate({ surfaceColor: 'network', networkMatrix: true, networkMaps: true }).action!.id,
+    ).toBe('network-matrix');
+    expect(plate({ surfaceColor: 'striatal', networkMaps: true }).also).toBeUndefined();
   });
 
   test('NETM-03 Yeo’s networks’ key alone offers the correlation matrix, where it is published', () => {

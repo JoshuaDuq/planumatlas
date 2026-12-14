@@ -63,6 +63,7 @@
     /** False while the visual-field map pairs the hemispheres, which the exploded view would pull apart. */
     explodable?: boolean;
     commands: Omit<DockCommands, 'chooseView' | 'resetView'>;
+    onHighlightSets?: (event: MouseEvent) => void;
     /** G4: the body of the Section popover, and the section row above the tools. */
     sectionPopover: Snippet<[{ close: () => void }]>;
     sectionBar?: Snippet;
@@ -93,6 +94,7 @@
     hasSpinalCord,
     explodable = true,
     commands,
+    onHighlightSets,
     sectionPopover,
     sectionBar,
     lesionPopover,
@@ -411,6 +413,14 @@
           onSpinalCordVisible={commands.setSpinalCordVisible}
           onExploded={commands.setExploded}
           onNamesShown={commands.setNamesShown}
+          onHighlightSets={onHighlightSets &&
+            ((event) => {
+              displayOpen = false;
+              tools
+                .querySelector<HTMLElement>('.stage-tool[data-tool="display"]')
+                ?.focus({ preventScroll: true });
+              onHighlightSets?.(event);
+            })}
           onResetDisplay={commands.resetDisplay}
         />
       {/snippet}

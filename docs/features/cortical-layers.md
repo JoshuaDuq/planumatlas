@@ -77,6 +77,14 @@ In the **Anatomy** tab, **Paint layer IV across the cortex** colours every parce
 
 The scale has four steps, from 0, 7, 9 and 12%, lilac to deep crimson: sRGB (231, 225, 239), (185, 120, 205), (165, 0, 95) and (80, 0, 28). It was chosen after the shares were measured (per published parcel, n = 1,220: median 8.0%, 90th percentile 10.3%; primary visual cortex, V1, 20–25%) so that area 4, area 3b and V1 fall in different steps (Fig. 1d). Its hue is one that the functions' blue, connectivity's violet and the disorders' blue and orange do not use. Each colour differs from the cortex, deep grey and ventricle tissue colours by an OKLab colour difference (ΔE) of at least 14.5 under normal vision, 12.7 under simulated protanopia and 7.8 under deuteranopia (against the ventricle, seen only on a cut), and from the others by at least 17.1 (simulated after Machado, Oliveira & Fernandes 2009, severity 1; IEEE Trans. Vis. Comput. Graph. 15, 1291–1298, [doi:10.1109/TVCG.2009.113](https://doi.org/10.1109/TVCG.2009.113)). Green ramps were measured and rejected: under deuteranopia a middle step fell within ΔE 4 of the cortex or deep grey. The chosen scale's colour differences are recorded in a comment of `config/cortical-layers.yaml` and checked by no test; the green-ramp trial is recorded in no file. Published parcels per step: 332, 528, 314 and 46.
 
+### Compare cortical layers
+
+Open **Compare cortical layers** in **Layers**. The selected parcel stays first as the reference. The initial second parcel has the largest absolute difference in layer IV share from that reference among this atlas's published profiles, with ties broken by region id. This is a starting example. **Choose parcels** lets the reader replace it and compare up to six parcels. Search by name or code, filter by hemisphere or availability of cell counts, and order the results by any layer's share. The selection is local to the current region. Choosing a parcel name in the plot opens it on the brain.
+
+Each bar runs from the pia to white matter. The width of a band is its share of total thickness. The difference in percentage points is the selected layer's share minus the reference parcel's share. The line reads the same relative depth on every bar, using the cumulative sums of the published integer thousandths. On an internal boundary the deeper band owns the point. Empty bands are skipped and 100% belongs to the last nonempty band. This diagram of parcel means has no millimetre scale. It cannot locate a cortical layer at a particular point on a subject's MRI.
+
+The cell counts below the bars are per area. An area sampled once and attached to both hemispheres appears once with both parcel names. Changing the highlighted layer updates its mean and sample SD. Moving the depth line only changes the depth readout. **Save all six layers as CSV** exports each selected parcel's six shares, intervals, differences and depth reading, along with primary citations. Cell fields are blank for unsampled areas. Group by `cell_dataset_shared_across_sides` to avoid counting the same sample twice. The [BigBrain](https://doi.org/10.1371/journal.pbio.3000678) and EBRAINS measurements retain the [CC BY-NC-SA 4.0 licence](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
 ## Validation
 
 | Test | Criterion | Result |
@@ -86,6 +94,7 @@ The scale has four steps, from 0, 7, 9 and 12%, lilac to deep crimson: sRGB (231
 | Primary visual cortex | On HCP-MMP, in both hemispheres, V1's layer IV share is in the highest quarter of areas; if not, the layer is not published | passes: left 20.6% (75th percentile 9.1%), right 24.5% (9.1%) |
 | Reproduction | Parcel values reproduce from the pinned files | passes |
 | `tests/test_cortical_layers.py` | Unpinned files, a falling scale, a patch pinned twice or also unverified refused; thousandths by largest remainder; the gate fails on a swapped area 4 and 3b or V1 below the top quarter, and on shares not summing to 1; excluded and thinly covered parcels left out; densities by the reports' formula; cells counted in layers 1–6 only | passes |
+| `layer-profiles.test.ts` | Published coverage for both anatomies, the contrasting areas, interval boundaries, sorting, selection, cell sample identity and the CSV against the shipped files | passes |
 
 Every criterion was fixed before the run. Every published parcel's thousandths sum to 1000. V1's layer IV share lies above that of 99.4% of the 175 published HCP-MMP areas on the left, and of 99.4% of the 177 on the right.
 

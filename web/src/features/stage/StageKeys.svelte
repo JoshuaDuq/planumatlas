@@ -60,6 +60,7 @@
     sulc?: KeySources['sulc'];
     /** The build publishes the network matrix, which Yeo's networks' key opens. */
     networkMatrix?: boolean;
+    networkMaps?: boolean;
     /** The lobes of the atlas on screen, for the lobe colouring's key. */
     lobes?: KeySources['lobes'];
     /** The key of the paint on show (`legendFor`), or null. */
@@ -95,6 +96,7 @@
     thicknessFitted = false,
     sulc = null,
     networkMatrix = false,
+    networkMaps = false,
     lobes = null,
     legend,
     borders = null,
@@ -121,6 +123,7 @@
       thicknessFitted,
       sulc,
       networkMatrix,
+      networkMaps,
       lobes,
       legend,
       borders,
@@ -190,7 +193,7 @@
         // A plate's command takes a row's height.
         const sized = {
           ...plate,
-          count: plate.rows.length + (plate.action || plate.clearPick ? 1 : 0),
+          count: plate.rows.length + (plate.action || plate.also || plate.clearPick ? 1 : 0),
         };
         const open = defaultOpen(sized, { phone, coarse }, room, above);
         crowd.set(plate.map, open);
@@ -336,6 +339,21 @@
   {#if row.absent}<span class="visually-hidden">. {t(lang, 'viewport').keyAbsent}</span>{/if}
 {/snippet}
 
+{#snippet command(plate: KeyPlate)}
+  {#each [plate.action, plate.also].filter((action) => action !== undefined) as action (action.id)}
+    {#if onPlateAction}
+      <button
+        type="button"
+        class="stage-key-action"
+        aria-haspopup={action.id === 'remove-borders' ? undefined : 'dialog'}
+        onclick={(event) => onPlateAction(action.id, event)}
+      >
+        {action.label}
+      </button>
+    {/if}
+  {/each}
+{/snippet}
+
 {#snippet rows(plate: KeyPlate)}
   <!-- svelte-ignore a11y_no_redundant_roles: list-style: none drops the list in Safari and VoiceOver. -->
   <ul
@@ -385,6 +403,8 @@
 >
   {#each plates as plate (plate.name)}
     {@const open = isOpen(plate)}
+    {@const commandFirst =
+      plate.action?.id === 'territory-browser' || plate.action?.id === 'lobules'}
     <div class="stage-key" id="{plate.name}-key" data-name={plate.name} data-map={plate.map}>
       <div class="stage-key-head">
         <button
@@ -399,6 +419,8 @@
         </button>
       </div>
       <div class="stage-key-body" id="{plate.name}-key-body" hidden={!open}>
+        <!-- The phone's region sheet can cover the foot of this long key. -->
+        {#if commandFirst}{@render command(plate)}{/if}
         {#if plate.pickable}
           <div
             class="stage-key-rows"
@@ -422,17 +444,7 @@
         {:else if plate.note}
           <p class="stage-key-note">{plate.note}</p>
         {/if}
-        {#if plate.action && onPlateAction}
-          {@const action = plate.action}
-          <button
-            type="button"
-            class="stage-key-action"
-            aria-haspopup={action.id === 'network-matrix' ? 'dialog' : undefined}
-            onclick={(event) => onPlateAction(action.id, event)}
-          >
-            {action.label}
-          </button>
-        {/if}
+        {#if !commandFirst}{@render command(plate)}{/if}
       </div>
     </div>
   {/each}
@@ -584,6 +596,14 @@
       flex-direction: column;
       min-height: 0;
     }
+    /* On a short stage the action and the note alone can occupy the entire key. */
+    .stage-key[data-map='cerebellar'] .stage-key-body {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .stage-key[data-map='cerebellar'] .stage-key-body > * {
+      flex-shrink: 0;
+    }
     /* Every key keeps one rhythm: 24 px rows, a wrapped label running on under its first line beside the swatch. */
     .stage-key-list {
       display: grid;
@@ -716,7 +736,17 @@
         min-width: min(100%, 6em);
       }
       /* A finding is a sentence, not a name, and a highlighted region a name with its side: one per line, or every one wraps. */
-      .stage-key:is([data-map='deficit'], [data-map='lesion'], [data-map='highlight'])
+      .stage-key:is([data-map='territory'], [data-map='cerebellar']) .stage-key-action {
+        min-height: 44px;
+        text-align: start;
+      }
+      .stage-key:is(
+          [data-map='deficit'],
+          [data-map='lesion'],
+          [data-map='highlight'],
+          [data-map='cerebellar'],
+          [data-map='territory']
+        )
         .stage-key-list {
         grid-template-columns: minmax(0, 1fr);
       }

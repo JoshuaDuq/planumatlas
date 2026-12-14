@@ -99,6 +99,24 @@ The notes hold four disclosures: **Connections and scope**, **What this atlas sh
 
 On the [Montreal Neurological Institute (MNI) template](mni-template.md) a tour is listed only if every landmark and linked deficit exists there. Four have a landmark in the spinal cord, which the template lacks (corticospinal descent, the spinothalamic pathway, ventral spinocerebellar input and rubrospinal descent). These stay on CDMD sub_013, and the list's coverage line says how many. A landmark's tract is the template's averaged-atlas bundle of the same id: both mediodorsal–prefrontal landmarks draw HCP1065's left anterior thalamic radiation, both uncinate landmarks its right uncinate fasciculus, and the posterior reading landmark its left inferior longitudinal fasciculus. The atlas's right uncinate joins its tour's landmarks in 1,079 of 2,357 streamlines. The atlas's cerebellar peduncles failed their gate, so the four landmarks that draw a peduncle on CDMD draw nothing there; at the pontine motor tour's right pons the line reads "Streamlines: Middle cerebellar peduncle, on MGH CDMD · sub_013 only; this template has none." The atlas has no callosal segments, so the three supplementary motor area landmarks draw nothing either. Its left SLF III has no end within 3 mm of area 44, and its left middle longitudinal fasciculus none within 3 mm of the angular gyrus or the superior temporal sulcus. Those four landmarks are `tract_default_only` and draw nothing on the template. Their line reads "Streamlines: Superior longitudinal fasciculus III · left, on MGH CDMD · sub_013 only; this template’s averaged bundle does not join these landmarks."
 
+### Trace excitation and inhibition
+
+In **Basal ganglia motor loops**, the link under the diagram opens a sign exercise. Pick a starting landmark, a hypothetical increase or decrease and any destination reachable along the arrows. **Start over** hides the results. **Next arrow** advances along each branch that has another projection. Choose a landmark name to return to that step in the 3D tour. The trace settings stay local to the dialog.
+
+The exercise uses the signed projections in `data/circuits.yaml`. An excitatory arrow preserves the direction and an inhibitory arrow reverses it. From motor cortex to thalamus the direct route has signs + − − and the indirect route has + − − + −. Keep the two answers separate. This calculation has no weights, timing or feedback and cannot predict the combined response, movement or symptoms. The steps count arrows, not elapsed time.
+
+Each arrow links to an experiment on that projection. Evidence in monkeys covers [cortex to putamen](https://pubmed.ncbi.nlm.nih.gov/12364509/), [putamen to both pallidal segments](https://pubmed.ncbi.nlm.nih.gov/16775143/), [subthalamic nucleus to internal pallidum](https://pubmed.ncbi.nlm.nih.gov/16177028/) and [internal pallidum to thalamus](https://pubmed.ncbi.nlm.nih.gov/1753292/). The [external pallidum to subthalamic nucleus experiment](https://pubmed.ncbi.nlm.nih.gov/25578364/) used mice. The subthalamic arrow represents the early excitatory component. [Single-axon reconstructions in squirrel monkeys](https://pubmed.ncbi.nlm.nih.gov/16087877/) also show why two paths through this diagram need not correspond to independent populations of neurons.
+
+The control is absent if a projection or sign no longer matches the evidence.
+
+### Tour landmarks on MRI
+
+Choose **Tour landmarks on MRI** from a whole route to see the tour's brain landmarks together. Each greyscale section uses the [linked MRI](linked-mri.md), the published T1 window and the region's `anchor_ras_mm` in the current anatomy's manifest. The sheet is available on CDMD and the MNI template while no reader map is drawn. The separately positioned [spinal template](spinal-cord.md) has no corresponding T1 section. Its stops are skipped and the others keep their original numbers.
+
+The tour planes are the planes authored for each landmark in `data/circuits.yaml`. Switch all sections to axial, coronal or sagittal to compare them at the same scale. The ring marks the anchor. The detail view halves the field width and centres each view on its own anchor. Regional labels and placement come from the cortical and internal atlases cited under **Reading the sections**. A T1 boundary may be indistinct or invisible, and some landmarks stand for broader regions. A section's **Open landmark in 3D** returns to the numbered tour step.
+
+**Place the markers** uses the full field and hides the rings. Tap to place a mark, or move from the centre using the arrow keys in millimetre steps, five with Shift. Check any nonempty set of marks to reveal the anchors. The distance is Euclidean in the displayed plane in surface RAS millimetres. The mean includes only marked sections and uses unrounded distances. It measures proximity to the specific atlas points. Other positions can be inside the same regions. Practice marks stay local to the sheet and the shared MRI crosshair remains unchanged.
+
 ## Validation
 
 | Test | Criterion | Result |
@@ -119,6 +137,8 @@ On the [Montreal Neurological Institute (MNI) template](mni-template.md) a tour 
 | `circuits.svelte.test.ts` | **What this atlas shows** gives the generated streamlines line, in English and French, only on a landmark that draws a tract, the missing-bundle line on a brain without it, and on a brain whose bundle misses the landmarks the line naming the dataset that draws it, with no tract drawn | passes |
 | `references.test.ts` | Active and archived circuit references name the works their identifiers resolve to | passes |
 | `lesson.test.ts` | Route first; the visual route draws NextBrain with its chiasm; every whole route draws all its landmarks; deep landmark opens focused; ungeometried landmark refused; Linked MRI opens the prepared plane | passes |
+| `signed-routes.test.ts` | The published diagram against the signed citation list, reachable pairs, individual relays and final signs in both directions, incomplete paths and cycles | passes |
+| `landmark-sections.test.ts` | The active tours against both published MRI grids, tour numbers, orientation and reversal, zoom, key steps, partial scoring, unsupported sources and unlabelled T1 pixels on a small synthetic grid | passes |
 
 ## Limitations
 

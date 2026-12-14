@@ -677,6 +677,9 @@ describe('when no outline can be drawn (a cut, or the tract reference)', () => {
       expect(text(note)).toMatch(/^Turn off sections to outline overlaps\./);
     }
     summaryOf(panel()).focus();
+    // Match whole parcels comes first, then the rows.
+    await userEvent.tab();
+    expect(document.activeElement).toBe(root().querySelector('.match-toggle'));
     await userEvent.tab();
     expect(document.activeElement).toBe(rows()[0]);
     // aria-disabled leaves the button enabled to the page, but not to Playwright's actionability check.

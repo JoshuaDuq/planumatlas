@@ -12,6 +12,7 @@
  * the serial engine-contract queue on the tracking issue.
  */
 import type { VisualFieldTerritories } from '../core/learning/visual-field.ts';
+import type { LanguageGrids } from '../core/learning/language-parcels.ts';
 import type { Cluster } from '../core/user-map/clusters.ts';
 import type { MapCourse } from '../core/user-map/course.ts';
 import type {
@@ -353,6 +354,8 @@ export interface EngineSections {
   mriWindowLink(): MriWindow | null;
   /** Voxel spacing of a cut atlas in mm, 1 when unpublished (ui/chrome/sections.js:496). */
   cutSpacingMm(atlas: string): number;
+  /** The bundled LanA ribbon and one cortical label crop, before interpolation. */
+  languageGrids(atlas: string): Promise<LanguageGrids>;
 
   /** Download and decode the linked MRI and its segmentation (sections.js:150). */
   load(): Promise<void>;
@@ -391,6 +394,8 @@ export interface EngineSections {
 
   /** The plane through the crosshair for an MPR panel (ui/chrome/sections.js:290, 354). */
   mprFrame(plane: MprPlane): PlaneFrame;
+  /** Small greyscale section on a tour landmark, using the published window and no drawn layers. */
+  t1Preview(frame: PlaneFrame, fieldOfView: number, size: number): Uint8ClampedArray;
   /**
    * A frame sampled over the full field of view, at the published size unless a preview size is given.
    * Crop coordinates are pixels at that size. The MRI window is applied by `pixels`.
@@ -524,10 +529,13 @@ export interface EngineCamera {
 
 export interface EngineComparison {
   /**
-   * Outline an atlas-pair overlap. The geometry file is verified against its hash on first use.
+   * Outline one atlas-pair cell or a union of cells. Geometry is verified on first use.
    * Resolves false when a later call or `clear` overtook it (overlay.js:78, app.js:741).
    */
-  highlight(id: string, geometry: { file: string; sha256: string }): Promise<boolean>;
+  highlight(
+    id: string | readonly string[],
+    geometry: { file: string; sha256: string },
+  ): Promise<boolean>;
   clear(): void;
   /** Hidden while a cut or the tract reference is shown (app.js:1639). */
   setVisible(visible: boolean): void;
