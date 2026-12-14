@@ -2,13 +2,17 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
 import { AssetError } from '../../lib/core/assets/published-assets.ts';
-import { loadTemplateCopy, t, templateCopy } from '../../lib/core/i18n/index.ts';
+import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
+import * as overlayTable from '../../lib/core/i18n/areas/overlayTable.ts';
+import { loadTemplateCopy, scanCopy, t, templateCopy } from '../../lib/core/i18n/index.ts';
 import type { Cluster } from '../../lib/core/user-map/clusters.ts';
 import type { MapSummary } from '../../lib/core/user-map/display.ts';
+import { invertField } from '../../lib/core/user-map/inverse-field.ts';
 import { MapFileError } from '../../lib/core/user-map/map-file-error.ts';
+import type { MapRegionTable } from '../../lib/core/user-map/region-table.ts';
 import { createFakeUserMap } from '../../lib/engine/fake/user-map.ts';
 import { createUserMapStore } from '../../lib/state/user-map.svelte.ts';
-import type { CoordinateSpaces } from '../../lib/types/index.ts';
+import type { CoordinateField, CoordinateSpaces } from '../../lib/types/index.ts';
 import OverlayPopover from './OverlayPopover.svelte';
 
 const fr = t('fr', 'overlay');
@@ -40,8 +44,9 @@ async function opened(
   result: MapSummary | Error,
   table?: (threshold: number) => Cluster[],
   published: CoordinateSpaces = spaces,
+  regionTables?: () => Promise<MapRegionTable>,
 ) {
-  const engines = createFakeUserMap(true, table);
+  const engines = createFakeUserMap(true, table, undefined, undefined, regionTables);
   const maps = createUserMapStore({ engine: engines, display: { color: 'atlas', setColor() {} } });
   await render(OverlayPopover, { map: maps, spaces: published, lang: 'fr', onPlace() {} });
   const map = maps.maps[0]!;
@@ -113,6 +118,61 @@ test('a series offers its volumes by time, and plays once it is drawn', async ()
   expect(map.playing).toBe(false);
   map.setVolume(4);
   await expect.element(slider).toHaveAttribute('aria-valuetext', fr.volumeOf('5', '20', '6 s'));
+});
+
+test('Download region table saves every region’s values as CSV, saying so while the regions are read', async () => {
+  const words = overlayTable.fr;
+  let made!: (table: MapRegionTable) => void;
+  await opened(
+    { ...summary, volumes: 2, secondsPerVolume: 1.5 },
+    undefined,
+    spaces,
+    () => new Promise((resolve) => (made = resolve)),
+  );
+  await expect.element(page.getByText(words.hint(true))).toBeVisible();
+  const saved: { name: string; text: Promise<string> }[] = [];
+  const click = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () {
+    saved.push({ name: this.download, text: fetch(this.href).then((file) => file.text()) });
+  };
+  try {
+    const button = page.getByRole('button', { name: words.download });
+    await userEvent.click(button);
+    await expect.element(page.getByRole('status')).toHaveTextContent(words.loading);
+    await expect.element(button).toHaveAttribute('aria-disabled', 'true');
+    made({
+      anatomy: 'cdmd',
+      atlas: 'hcp-mmp',
+      regions: [
+        { id: 'v1', label: 'L V1 ROI', hemisphere: 'left', kind: 'cortex', atlas: 'hcp-mmp' },
+      ],
+      table: {
+        volumes: 2,
+        points: Uint32Array.of(4),
+        counts: Uint32Array.of(4, 4),
+        means: Float64Array.of(1.5, 2.5),
+        spread: null,
+      },
+    });
+    await expect
+      .poll(() => saved.map(({ name }) => name))
+      .toEqual(['planum-map-regions-hcp-mmp-zstat1.csv']);
+  } finally {
+    HTMLAnchorElement.prototype.click = click;
+  }
+  // The file read, its template and its repetition time name every row.
+  expect((await saved[0]!.text).split('\r\n')[1]).toBe(
+    'hcp-mmp,left,L V1 ROI,,,4,4,1,cdmd,mni,zstat1.nii,1.5,1.5,2.5',
+  );
+  await expect.element(page.getByRole('status')).not.toBeInTheDocument();
+});
+
+test('a region table that could not be made is announced', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  await opened(summary, undefined, spaces, () => Promise.reject(new Error('The worker stopped.')));
+  await expect.element(page.getByText(overlayTable.fr.hint(false))).toBeVisible();
+  await userEvent.click(page.getByRole('button', { name: overlayTable.fr.download }));
+  await expect.element(page.getByRole('alert')).toHaveTextContent(overlayTable.fr.failed);
 });
 
 test('a single map has no volume control', async () => {
@@ -229,7 +289,7 @@ test('FUNC-61 · a map’s colours are chosen beside its opacity, the second map
 });
 
 test('OVERLAY-1 · on the MNI template the note says a map is drawn on it directly, not registered', async () => {
-  await loadTemplateCopy();
+  await loadTemplateCopy('mni152');
   const native = {
     ...spaces,
     spaces: [{ ...spaces.spaces[0], native: {} }],
@@ -278,4 +338,127 @@ test('OVERLAY-3 · a cluster table that failed is announced, and Retry finds it 
     [3, 0, 0],
     [3, 0, 0],
   ]);
+});
+
+test('on the reader’s scan a map is read in the scan’s own space: no template is asked, and each note says so', async () => {
+  await loadTemplateCopy(SCAN_ANATOMY);
+  const scan = scanCopy('fr');
+  const own = {
+    spaces: [
+      { id: 'scanner', label: 'This scan’s space', description: '', native: { scanner: true } },
+    ],
+    unstated: { reads_as: 'scanner', alternatives: [] },
+  } as unknown as CoordinateSpaces;
+  const maps = createUserMapStore({
+    engine: createFakeUserMap(true),
+    display: { color: 'atlas', setColor() {} },
+  });
+  await render(OverlayPopover, { map: maps, spaces: own, lang: 'fr', onPlace() {} });
+  await expect.element(page.getByText(scan.overlay.intro)).toBeInTheDocument();
+  await expect.element(page.getByText(fr.intro)).not.toBeInTheDocument();
+  await expect.element(page.getByLabelText(fr.space, { exact: true })).not.toBeInTheDocument();
+  cleanup();
+
+  const map = await opened(
+    summary,
+    () => [{ id: 1, sign: 1, voxels: 10, sizeMm3: 80, peaks: [{ mm: [-38, -22, 56], value: 6 }] }],
+    own,
+  );
+  await expect.element(page.getByText(scan.overlay.caveat)).toBeInTheDocument();
+  await expect.element(page.getByText(fr.caveat)).not.toBeInTheDocument();
+  await expect
+    .element(page.getByText(fr.settingsLine(scan.space, 'z', fr.everyCluster, 'piale')))
+    .toBeVisible();
+  await userEvent.click(page.getByText(fr.settings, { exact: true }));
+  await expect.element(page.getByLabelText(fr.title, { exact: true })).toBeVisible();
+  await expect.element(page.getByLabelText(fr.space, { exact: true })).not.toBeInTheDocument();
+  map.setSettings({ ...map.settings, threshold: 3 });
+  await expect.element(page.getByText(fr.clusters(1))).toBeInTheDocument();
+  await expect.element(page.getByText(scan.overlay.clustersHint)).toBeInTheDocument();
+  await expect.element(page.getByText(fr.clustersHint)).not.toBeInTheDocument();
+  cleanup();
+
+  await opened(new MapFileError('outside'), undefined, own);
+  await expect
+    .element(page.getByRole('alert'))
+    .toHaveTextContent(said(`${fr.failed('zstat1.nii')} ${scan.overlay.outside}`));
+});
+
+const folder = {
+  spaces: [
+    { id: 'scanner', label: 'This scan’s space', description: '', native: { scanner: true } },
+    { id: 'mni152nlin2009casym', label: 'MNI152NLin2009cAsym', description: 'fMRIPrep' },
+  ],
+  unstated: { reads_as: 'scanner', alternatives: [] },
+} as unknown as CoordinateSpaces;
+
+test('on a FreeSurfer folder registered to MNI the list returns with the scan’s own space first and chosen, and a map in MNI is carried by the folder’s registration', async () => {
+  await loadTemplateCopy(SCAN_ANATOMY);
+  const scan = scanCopy('fr');
+  const engines = createFakeUserMap(true);
+  const maps = createUserMapStore({ engine: engines, display: { color: 'atlas', setColor() {} } });
+  await render(OverlayPopover, { map: maps, spaces: folder, lang: 'fr', onPlace() {} });
+  await expect.element(page.getByText(scan.template.overlayIntro)).toBeInTheDocument();
+  const list = page.getByLabelText(scan.spaceChoice, { exact: true });
+  await expect.element(list).toHaveValue('unstated');
+  expect([...(list.element() as HTMLSelectElement).options].map((option) => option.text)).toEqual([
+    scan.space,
+    'MNI152NLin2009cAsym',
+  ]);
+  await userEvent.selectOptions(list, 'mni152nlin2009casym');
+  const map = maps.maps[0]!;
+  expect(map.space).toBe('mni152nlin2009casym');
+  const reading = map.open(new File([new Uint8Array(4)], 'zstat1.nii'));
+  await expect.poll(() => engines.maps[0]!.loading).toBe(true);
+  engines.maps[0]!.settle(summary);
+  await reading;
+  await expect.element(page.getByText(scan.template.overlayCaveat)).toBeInTheDocument();
+  await expect.element(page.getByText(scan.overlay.caveat)).not.toBeInTheDocument();
+  await expect
+    .element(page.getByText(fr.settingsLine('MNI152NLin2009cAsym', 'z', fr.everyCluster, 'piale')))
+    .toBeVisible();
+});
+
+test('a map in MNI on a folder whose registration cannot be inverted says why', async () => {
+  await loadTemplateCopy(SCAN_ANATOMY);
+  // A field folded on itself, forward x = |x − 20| + 2 over 41 × 3 × 3 nodes: nothing reaches x < 2.
+  const data = new Int16Array(41 * 3 * 3 * 3);
+  for (let n = 0; n < 41 * 3 * 3; n++) data[3 * n] = (Math.abs((n % 41) - 20) + 2 - (n % 41)) * 100;
+  const record = {
+    shape: [41, 3, 3],
+    components: 3,
+    dtype: '<i2',
+    order: 'F',
+    interleaved: true,
+    node_to_template_mm: [0, 1, 2, 3].map((r) => [0, 1, 2, 3].map((c) => +(r === c))),
+    unit_mm: 0.01,
+    outside: -32768,
+  } as unknown as CoordinateField;
+  const thrown = (() => {
+    try {
+      invertField(record, data);
+    } catch (error) {
+      return error;
+    }
+  })();
+  if (!(thrown instanceof MapFileError)) throw new Error('The folded field was inverted.');
+  const engines = createFakeUserMap(true);
+  const maps = createUserMapStore({ engine: engines, display: { color: 'atlas', setColor() {} } });
+  await render(OverlayPopover, { map: maps, spaces: folder, lang: 'fr', onPlace() {} });
+  await userEvent.selectOptions(
+    page.getByLabelText(scanCopy('fr').spaceChoice, { exact: true }),
+    'mni152nlin2009casym',
+  );
+  const map = maps.maps[0]!;
+  const reading = map.open(new File([new Uint8Array(4)], 'zstat1.nii'));
+  await expect.poll(() => engines.maps[0]!.loading).toBe(true);
+  // As the worker posts it and the engine builds it again.
+  const { code, params } = structuredClone({ code: thrown.code, params: thrown.params });
+  engines.maps[0]!.settle(new MapFileError(code, params));
+  await reading;
+  await expect
+    .element(page.getByRole('alert'))
+    .toHaveTextContent(
+      said(`${fr.failed('zstat1.nii')} ${fr.reasons.inversion(params[0] as number)}`),
+    );
 });

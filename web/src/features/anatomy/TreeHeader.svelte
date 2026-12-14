@@ -1,7 +1,7 @@
 <!--
   The header over the tree (index.html:247-250): the browse scope beside it (A3's picker, as
   `children`), the one command that opens or closes every group (app.js:643-653), and the region
-  table of the shown atlas and level as a CSV file.
+  table of the shown atlas and level as a CSV file, where there is one.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
@@ -23,8 +23,8 @@
     /** Keys of the open groups, as the tree holds them. */
     expanded: ReadonlySet<string>;
     onExpandedChange: (expanded: Set<string>) => void;
-    /** Read at the press, so a view change does not touch the header. */
-    table: () => RegionTableScope;
+    /** Read at the press, so a view change does not touch the header; null without a table. */
+    table: (() => RegionTableScope) | null;
     children?: Snippet;
   }
 
@@ -33,8 +33,8 @@
   const copy = $derived(t(lang, 'navigator'));
   const allExpanded = $derived(groups.length > 0 && groups.every(({ key }) => expanded.has(key)));
 
-  function downloadTable() {
-    const scope = table();
+  function downloadTable(read: () => RegionTableScope) {
+    const scope = read();
     downloadText(regionTableCsv(scope), regionTableFilename(scope), 'text/csv;charset=utf-8');
     announce(copy.tableDownloaded);
   }
@@ -52,12 +52,15 @@
     >
       {allExpanded ? copy.collapseAll : copy.expandAll}
     </button>
-    <IconButton
-      icon="download"
-      class="tree-download"
-      label={copy.downloadTable}
-      data-tooltip={copy.downloadTable}
-      onclick={downloadTable}
-    />
+    {#if table}
+      {@const read = table}
+      <IconButton
+        icon="download"
+        class="tree-download"
+        label={copy.downloadTable}
+        data-tooltip={copy.downloadTable}
+        onclick={() => downloadTable(read)}
+      />
+    {/if}
   </div>
 </div>

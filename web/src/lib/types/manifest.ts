@@ -33,6 +33,8 @@ export interface ManifestAtlas {
   region_count: number;
   surface_shading?: Record<string, unknown>;
   ribbon_labels?: Record<string, unknown>;
+  /** The reader's scan: each parcel vertex's vertex of its hemisphere's surface (user-scan/files.ts). */
+  native_vertices?: { file: string; vertex_count: number };
 }
 
 export interface ManifestSourceGrid {
@@ -145,6 +147,22 @@ export interface Manifest {
   stroke_cases?: StrokeCasesRecord;
   volumes?: ManifestFile;
   tissues?: ManifestFile;
+  /**
+   * The reader's scan only: its input, stage times, surface areas and registration checks
+   * (user-scan/statistics.ts), whether those checks went past the test scans', and how its cortex
+   * was made: fitted by TopoFit, meshed from the labels without WebGPU, without a FreeSurfer licence or after a
+   * fit that failed, or read from a FreeSurfer subject's folder.
+   * `input_file` is the name of the file the reader opened.
+   */
+  scan_statistics?: ManifestFile & {
+    outside_tested: boolean;
+    /** Quality warnings in Statistics beyond the registration check shown in the menu. */
+    review?: boolean;
+    cortex: 'fitted' | 'no-webgpu' | 'no-licence' | 'fit-failed' | 'subject';
+    input_file: string;
+    /** Of a scan read back from an archive Planum saved: the archive's folder. */
+    archive?: string;
+  };
   atlas_comparison?: ManifestFile;
   atlas_comparisons?: (ManifestFile & { atlases: readonly [string, string] })[];
   boundary_convention?: string;
@@ -405,12 +423,17 @@ export interface CoordinateField {
   outside: number;
 }
 
-/** This brain is the template itself, reconstructed at `scale` of its size: no field, no registration. */
+/**
+ * A space placed on this brain with no field and no registration: the template the brain is itself,
+ * reconstructed at `scale` of its size, or the scanner space of the reader's scan.
+ */
 export interface NativeSpace {
   scale: number;
   template_to_surface_ras_mm: Matrix4;
   /** The brain's extent with the field's margin, surface RAS mm: low corner, high corner. */
   bounds_ras_mm: readonly [readonly [number, number, number], readonly [number, number, number]];
+  /** The reader's scan: `template_to_surface_ras_mm` takes scanner RAS millimetres. */
+  scanner?: true;
 }
 
 interface SpaceRecord {
@@ -491,8 +514,18 @@ export interface JulichTable {
   method: string;
 }
 
+/** Why a FreeSurfer folder's SynthMorph warp to MNI152NLin2009cAsym was not read (core/user-scan/mni.ts). */
+export type WarpRefusal =
+  | { reason: 'gzip' | 'size' | 'range' }
+  | { reason: 'header'; field: string }
+  | { reason: 'crop'; voxels: number }
+  | { reason: 'folded'; cells: number }
+  | { reason: 'hemispheres'; agreement: number; mark: number };
+
 /** `manifest.coordinate_spaces`: published MNI coordinates placed on this brain by registration. */
 export interface CoordinateSpaces {
+  /** The reader's FreeSurfer folder held a warp to MNI that was refused. */
+  warp_refused?: WarpRefusal;
   label: string;
   radius_mm: number;
   spaces: CoordinateSpace[];

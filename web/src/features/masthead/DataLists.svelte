@@ -1,11 +1,15 @@
 <!--
   The data popover's lists: Atlas, Colour, Internal anatomy and Subject, each an APG Toolbar of
   `aria-pressed` buttons (decision 0003: a choice that downloads is not applied by arrowing past it).
+  Under Subject, the reader opens the dialog that takes their own scan, segmented in this browser;
+  while it is the subject, an atlas the test scans failed says so, and so does a registration past
+  their checks or a cortex meshed from the labels.
   Each atlas but the shown one has a second toggle in its row that draws its borders over the shown one.
   A chunk of its own (BUILD-15): the data bar fetches it when the reader first points at, focuses or
   opens the summary. The bar holds what is chosen; this draws it and says what each option is.
 -->
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import {
     atlasAside,
     colourAside,
@@ -17,7 +21,19 @@
   import type { PaletteSources } from '../../lib/core/panels/palettes.ts';
   import type { ModelPort } from '../../lib/core/state/ports.ts';
   import { atlasSwitchLabel, t, templateCopy } from '../../lib/core/i18n/index.ts';
+  import * as scanWords from '../../lib/core/i18n/areas/scan.ts';
   import { DEFAULTS } from '../../lib/core/state/url-state.ts';
+  import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
+  import { percent } from '../../lib/core/format.ts';
+  import { mapFileReason } from '../../lib/core/user-map/map-file-error.ts';
+  import {
+    registrationReason,
+    ScanError,
+    scanReason as reasonOf,
+  } from '../../lib/core/user-scan/scan-error.ts';
+  import { statisticsCopy } from '../../lib/core/panels/statistics.ts';
+  import type { ScanStatistics } from '../../lib/core/user-scan/statistics.ts';
+  import type { UserScanStore } from '../../lib/state/user-scan.svelte.ts';
   import type {
     Language,
     LoadProgress,
@@ -85,6 +101,31 @@
     onBorders: (atlas: string | null) => void;
     onAnatomy: (id: string) => void;
     onAtlasIntent: () => void;
+    /** The reader's own scan, which opens as another subject once segmented. */
+    scan: Pick<
+      UserScanStore,
+      | 'state'
+      | 'lobulesRefused'
+      | 'registrationFailure'
+      | 'registerAgain'
+      | 'licence'
+      | 'kept'
+      | 'keepsOpen'
+      | 'keeping'
+      | 'keep'
+      | 'forget'
+    >;
+    /** Open the dialog that takes a scan and shows it being processed. */
+    onScan: (event: MouseEvent) => void;
+    /** Opens the Statistics sheet of the reader's scan, the subject open; rejects with why not. */
+    onStatistics: (event: MouseEvent) => Promise<void>;
+    /** The reader's scan is the subject and its registration went past the test scans' checks. */
+    scanOutsideTested: boolean;
+    scanNeedsReview: boolean;
+    /** How the cortex of the reader's scan was made, or that it was read back from an archive. */
+    scanCortex: ScanStatistics['cortex'] | 'archive' | null;
+    /** The name of the file the reader opened, while their scan is the subject. */
+    scanFile: string | null;
   }
 
   let {
@@ -109,6 +150,13 @@
     onBorders,
     onAnatomy,
     onAtlasIntent,
+    scan,
+    onScan,
+    onStatistics,
+    scanOutsideTested,
+    scanNeedsReview,
+    scanCortex,
+    scanFile,
   }: Props = $props();
 
   const uid = $props.id();
@@ -121,19 +169,32 @@
     (copy.notes as Record<string, string | undefined>)[id] ??
     (t(lang, 'atlases') as Record<string, string | undefined>)[id] ??
     '';
-  const notes = $derived({
-    subject:
-      anatomy.individual === false
-        ? templateCopy(lang).subjectNote
-        : typeof anatomy.individual === 'boolean'
-          ? t(lang, 'footer').kind(anatomy.individual)
-          : '',
-    atlas: borrowed
+  const scanCopy = $derived(lang === 'fr' ? scanWords.fr : scanWords.en);
+  const hasScan = $derived(anatomies.some(({ id }) => id === SCAN_ANATOMY));
+  const atlasLine = $derived(
+    borrowed
       ? copy.borrowedNote[borrowed.by](
           atlasSwitchLabel(shown.atlas, lang),
           atlasSwitchLabel(borrowed.own, lang),
         )
       : atlasNote(shown.atlas),
+  );
+  const notes = $derived({
+    subject:
+      anatomy.id === SCAN_ANATOMY
+        ? [
+            // Which file is open, then what becomes of it.
+            [scanFile, scan.keepsOpen ? scanCopy.keptNote : scanCopy.note]
+              .filter(Boolean)
+              .join(' · '),
+            ...(scanCortex && scanCortex !== 'fitted' ? [scanCopy.cortex[scanCortex]] : []),
+          ].join(' ')
+        : anatomy.individual === false
+          ? templateCopy(lang).subjectNote
+          : typeof anatomy.individual === 'boolean'
+            ? t(lang, 'footer').kind(anatomy.individual)
+            : '',
+    atlas: atlasLine,
     colour:
       (painted
         ? (display.paintTitles as Record<string, string>)[painted]
@@ -197,6 +258,9 @@
     })),
   ]);
   const defaultDetail = $derived(defaultDetailOf(detailLevels.map((id) => ({ id }))));
+  const comparesPrecision = $derived(
+    Object.keys(copy.precision).every((id) => detailLevels.includes(id)),
+  );
   const detailOptions = $derived<Choice[]>(
     detailLevels.map((id) => ({
       value: id,
@@ -204,18 +268,125 @@
       aside: aside('detail', id, null),
       note: line('detail', id, shown.detail, brief(id)),
       isDefault: id === defaultDetail,
-      precision: copy.precision[id],
+      // Each level's precision is said against the other's, so only where both are listed.
+      precision: comparesPrecision ? copy.precision[id] : undefined,
     })),
   );
+  const lobulesSaid = $derived(
+    anatomy.id === SCAN_ANATOMY &&
+      (scan.lobulesRefused !== null ||
+        (scan.state.status === 'working' && scan.state.lobules !== null)),
+  );
+  const scanNoteId = `scan-note-${uid}`;
+  const scanStatusId = `scan-status-${uid}`;
+  const scanKeepId = `scan-keep-${uid}`;
+  const scanReviewId = `scan-review-${uid}`;
+  /** Why the Statistics sheet last failed to open, until it is asked for again. */
+  let statisticsFailure = $state.raw<{ error: unknown } | null>(null);
+  /** Why the scan failed: segmentation's own reasons, or the file's as the overlay words them. */
+  const scanReason = (error: unknown) =>
+    error instanceof ScanError
+      ? reasonOf(scanCopy.reasons, error)
+      : mapFileReason(t(lang, 'overlay'), t(lang, 'errors'), error);
+
   const subjectOptions = $derived<Choice[]>(
     anatomies.map((entry) => ({
       value: entry.id,
-      name: subjectName(entry),
+      name: subjectName(entry, lang),
       aside: null,
       note: line('subject', entry.id, anatomy.id, null),
     })),
   );
 </script>
+
+{#snippet scanOpener()}
+  {@const state = scan.state}
+  {@const busy = state.status === 'working'}
+  {#if anatomy.id === SCAN_ANATOMY}
+    <button
+      type="button"
+      class="data-scan-open"
+      aria-describedby={scanNeedsReview ? scanReviewId : undefined}
+      onclick={(event) => {
+        statisticsFailure = null;
+        onStatistics(event).catch((error: unknown) => {
+          console.error(error);
+          statisticsFailure = { error };
+        });
+      }}
+    >
+      {scanCopy.statistics}
+    </button>
+    {#if scanNeedsReview}
+      <p class="data-scan-warning" id={scanReviewId}>{scanCopy.review}</p>
+    {/if}
+    {#if statisticsFailure}
+      <p class="data-scan-error" role="alert">
+        {scanCopy.statisticsFailed(scanReason(statisticsFailure.error))}
+      </p>
+    {/if}
+    <!-- The built anatomy is kept across reloads only at the reader's word, and removed the same way. -->
+    {@const saving = scan.keeping === 'saving'}
+    <button
+      type="button"
+      class="data-scan-open"
+      aria-disabled={saving || undefined}
+      aria-describedby={scanKeepId}
+      onclick={() => {
+        if (saving) return;
+        void (scan.keepsOpen ? scan.forget() : scan.keep());
+      }}
+    >
+      {saving ? scanCopy.keeping : scan.keepsOpen ? scanCopy.remove : scanCopy.keep}
+    </button>
+    {#if scan.keeping instanceof ScanError}
+      <p class="data-scan-error" role="alert">{reasonOf(scanCopy.reasons, scan.keeping)}</p>
+    {/if}
+    <p class="data-scan-note" id={scanKeepId}>
+      {scan.keepsOpen && scan.kept
+        ? scanCopy.keptSize(scan.kept.bytes)
+        : scan.kept
+          ? scanCopy.keepReplaces(scan.kept.name)
+          : scanCopy.keepNote}
+    </p>
+  {:else if scan.kept}
+    <!-- A scan kept in this browser can be removed without opening it. -->
+    <button type="button" class="data-scan-open" onclick={() => void scan.forget()}>
+      {scanCopy.remove}
+    </button>
+    <p class="data-scan-note">{scanCopy.keptElsewhere(scan.kept.name, scan.kept.bytes)}</p>
+  {/if}
+  <!-- The dialog takes the file, and shows the scan being processed and what stopped it. -->
+  <button
+    type="button"
+    class="data-scan-open"
+    aria-describedby={busy ? scanStatusId : `${scanNoteId} ${scanStatusId}`}
+    aria-disabled={(!busy && holdsSubject) || undefined}
+    onclick={(event) => {
+      if (busy || !holdsSubject) onScan(event);
+    }}
+  >
+    {busy ? scanCopy.processing : hasScan ? scanCopy.openAnother : scanCopy.open}
+  </button>
+  {@const warned = !busy && anatomy.id === SCAN_ANATOMY && scanOutsideTested}
+  {@const said =
+    state.status === 'working'
+      ? scanCopy.stages[state.progress.stage]
+      : warned
+        ? statisticsCopy(lang).outsideTested
+        : ''}
+  <!-- The stage is announced as it changes; the figure, which ticks every second, is not. -->
+  <p class="data-scan-status" class:data-scan-warning={warned} id={scanStatusId}>
+    <span role="status">{said}</span>
+    {#if state.status === 'working'}{percent(state.share, lang)}{/if}
+  </p>
+  {#if state.status === 'error'}
+    <p class="data-scan-error" role="alert">{scanReason(state.error)}</p>
+  {/if}
+  {#if !busy}
+    <p class="data-scan-note" id={scanNoteId}>{scanCopy.openNote}</p>
+  {/if}
+{/snippet}
 
 {#snippet list(
   name: 'subject' | Field,
@@ -224,6 +395,7 @@
   pressed: string,
   onpress: (value: string) => void,
   unavailable = false,
+  after?: Snippet,
 )}
   <div class="data-field" data-field={name}>
     <h2 class="data-label" id={captionId(name)}>{caption}</h2>
@@ -269,6 +441,7 @@
         </div>
       {/each}
     </div>
+    {@render after?.()}
   </div>
 {/snippet}
 
@@ -320,13 +493,46 @@
   </button>
 {/snippet}
 
-{@render list('atlas', copy.atlas, [{ options: atlasOptions }], shown.atlas, (value) =>
-  onChoose('atlas', value),
+{#snippet scanLobules()}
+  {@const state = scan.state}
+  {#if state.status === 'working' && state.lobules && state.lobules.seconds === undefined}
+    <p class="data-scan-note">{scanCopy.lobulesFollow}</p>
+  {:else if scan.lobulesRefused}
+    <p class="data-scan-note">{scanCopy.lobulesRefused[scan.lobulesRefused]}</p>
+  {/if}
+{/snippet}
+
+{#snippet scanAtlases()}
+  {@const state = scan.state}
+  {#if anatomy.id === SCAN_ANATOMY}
+    {#if state.status === 'working' && state.opened && state.stages.includes('registering') && !state.fitFailed}
+      <!-- An open scan labelling its lobules has a registration to come only where it fitted. -->
+      <p class="data-scan-note">{scanCopy.atlasesFollow} {percent(state.share, lang)}</p>
+    {:else if scan.registrationFailure}
+      <!-- It runs again under a licence FreeSurfer accepts: one it refused is loaded again first. -->
+      {#if scan.licence === 'loaded'}
+        <button type="button" class="data-scan-open" onclick={() => void scan.registerAgain()}>
+          {scanCopy.registerAgain}
+        </button>
+      {/if}
+      <p class="data-scan-note">{registrationReason(scanCopy, scan.registrationFailure)}</p>
+    {/if}
+  {/if}
+{/snippet}
+
+{@render list(
+  'atlas',
+  copy.atlas,
+  [{ options: atlasOptions }],
+  shown.atlas,
+  (value) => onChoose('atlas', value),
+  false,
+  scanAtlases,
 )}
 {@render list('colour', copy.colour, colourOptions, shown.colour, (value) =>
   onChoose('colour', value),
 )}
-<!-- Another subject reloads the page, so it waits for a download to land and the tour to end. -->
+<!-- Another subject reloads the page, so it waits for a download to land, a scan to finish and the tour to end. -->
 {#if anatomies.length > 1}
   {@render list(
     'subject',
@@ -335,15 +541,19 @@
     anatomy.id,
     onAnatomy,
     holdsSubject,
+    scanOpener,
   )}
 {/if}
-{#if detailLevels.length > 1}
+<!-- The scan's lobules are said where its levels are, while they run, once they wait or why there are none. -->
+{#if detailLevels.length > 1 || lobulesSaid}
   {@render list(
     'detail',
     display.internalAnatomy,
     [{ options: detailOptions }],
     shown.detail,
     (value) => onChoose('detail', value),
+    false,
+    anatomy.id === SCAN_ANATOMY ? scanLobules : undefined,
   )}
 {/if}
 
@@ -549,6 +759,58 @@
       font-size: var(--text-caption);
       line-height: var(--lh-caption);
       color: var(--text-secondary);
+      text-wrap: pretty;
+    }
+
+    /* The scan's opener under the subjects, its text in line with their names. */
+    .data-scan-open {
+      display: block;
+      width: 100%;
+      min-height: 30px;
+      margin-top: var(--space-1);
+      padding: var(--space-1) var(--space-2) var(--space-1) calc(var(--space-2) * 2 + 16px);
+      border: 0;
+      border-radius: var(--radius-small);
+      background: none;
+      color: var(--text-primary);
+      font: inherit;
+      font-size: var(--text-ui);
+      line-height: var(--lh-ui);
+      text-align: left;
+      cursor: pointer;
+    }
+    .data-scan-open[aria-disabled='true'] {
+      color: var(--text-tertiary);
+      cursor: default;
+    }
+    .data-scan-open:focus-visible {
+      outline-offset: -2px;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .data-scan-open:hover:not([aria-disabled='true']) {
+        background: var(--surface-hover);
+      }
+    }
+    .data-scan-status,
+    .data-scan-warning,
+    .data-scan-error,
+    .data-scan-note {
+      margin: 0;
+      padding: 0 var(--space-2) 0 calc(var(--space-2) * 2 + 16px);
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
+      color: var(--text-secondary);
+      text-wrap: pretty;
+    }
+    .data-scan-status {
+      font-variant-numeric: tabular-nums;
+    }
+    .data-scan-warning {
+      color: var(--text-primary);
+    }
+    .data-scan-note {
+      margin-top: var(--space-1);
+      color: var(--text-tertiary);
     }
 
     /* Touch targets: 44px options, whatever --control-height is. */

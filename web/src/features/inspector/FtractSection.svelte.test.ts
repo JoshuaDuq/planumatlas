@@ -4,6 +4,7 @@ import { afterEach, expect, test } from 'vitest';
 import { cleanup, render } from 'vitest-browser-svelte';
 import { page, userEvent } from 'vitest/browser';
 import type { FtractParcel, StimulationFtract } from '../../lib/core/catalog/stimulation-ftract.ts';
+import * as words from '../../lib/core/i18n/areas/ftract.ts';
 import { t } from '../../lib/core/i18n/index.ts';
 import type { Region } from '../../lib/types/index.ts';
 import { expectAxeClean } from '../../lib/ui/a11y-test-support.ts';
@@ -11,7 +12,7 @@ import '../../styles/index.css';
 import './inspector.css';
 import FtractSection from './FtractSection.svelte';
 
-const copy = t('en', 'stimulation');
+const copy = { ...t('en', 'stimulation'), ...words.en };
 
 const parcel = (name: string, hemisphere: 'left' | 'right', region: string | null) =>
   ({ name, hemisphere, region, area: region ? name : null }) satisfies FtractParcel;

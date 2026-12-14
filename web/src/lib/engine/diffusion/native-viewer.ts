@@ -181,7 +181,7 @@ export function createNativeTractViewer(
   let inMotion = false;
   let disposed = false;
   let outlineVisible = true;
-  let outlineOpacity = catalog.brain_outline.opacity;
+  let outlineOpacity = catalog.brain_outline?.opacity ?? 0;
   let clippingPlanes: Plane[] = [];
   const faceMaterial = cutFaceMaterial(() => clippingPlanes[0]!);
   let reference: Promise<void> | null = null;
@@ -257,6 +257,8 @@ export function createNativeTractViewer(
 
   async function loadOutline(): Promise<void> {
     if (outline) return;
+    // A reader's scan has no outline: its tracts are drawn in the scan itself.
+    if (!catalog.brain_outline) return loadReference();
     const [asset] = await Promise.all([
       readDiffusionAsset(catalog.brain_outline.file),
       loadReference(),

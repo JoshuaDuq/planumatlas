@@ -99,6 +99,8 @@ export interface KeySources {
   cerebellar?: readonly CerebellarFunctionRegion[] | null;
   /** The thickness key's ends in mm, when the build publishes this brain's cortical thickness. */
   thickness?: readonly [number, number] | null;
+  /** The thickness lies between TopoFit's surfaces of the reader's scan, not FreeSurfer's. */
+  thicknessFitted?: boolean;
   /** The build publishes the network matrix (`manifest.network_matrix`). */
   networkMatrix?: boolean;
   /** The build publishes what the network map comparison reads (Yeo 17, CAB-NP, their pial overlap). */
@@ -254,7 +256,7 @@ export function keyPlates(sources: KeySources): KeyPlate[] {
           ramp: THICKNESS_RAMP.map(networkCss),
         },
       ],
-      note: words.thicknessNote,
+      note: sources.thicknessFitted ? words.thicknessFittedNote : words.thicknessNote,
       pickable: false,
     });
   }

@@ -16,6 +16,7 @@
   import { fetchReferenceLibrary } from '../../lib/core/panels/citations.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import * as labels from '../../lib/core/i18n/areas/field-sweep.ts';
+  import * as panel from '../../lib/core/i18n/areas/visualFieldPanel.ts';
   import { downloadText } from '../../lib/ui/download.ts';
   import Dialog from '../../lib/ui/Dialog.svelte';
   import ChoiceGroup from '../../lib/ui/ChoiceGroup.svelte';
@@ -41,7 +42,7 @@
   const uid = $props.id();
   const lang = $derived(model.lang);
   const copy = $derived(lang === 'fr' ? labels.fr : labels.en);
-  const map = $derived(t(lang, 'visualField'));
+  const map = $derived(lang === 'fr' ? panel.fr : panel.en);
   const record = $derived(model.retinotopy);
   const measured = $derived(record.measured_eccentricity_deg);
   const maximum = $derived(record.maximum_eccentricity_deg);

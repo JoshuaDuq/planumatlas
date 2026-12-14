@@ -4,7 +4,7 @@
 How each feature of the Planum brain atlas is built, displayed and validated.
 ```
 
-Planum is an atlas of the human brain that draws cortical and deep parcellations, white-matter tracts and published group findings on one anatomy, so that they can be read against one another (Fig. 1). The anatomy is a single healthy adult, subject `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD; [Tian et al., 2022](reference/references.md#reference-datasets-and-tools)), reconstructed from its T1-weighted scan with FreeSurfer 8.2 and tracked from its own diffusion scan. The MNI template can be chosen instead. A layer carried onto this brain from a template arrives with an error, which is measured and reported [below](#how-accurate).
+Planum is an atlas of the human brain that draws cortical and deep parcellations, white-matter tracts and published group findings on one anatomy, so that they can be read against one another (Fig. 1). The anatomy is a single healthy adult, subject `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD; [Tian et al., 2022](reference/references.md#reference-datasets-and-tools)), reconstructed from its T1-weighted scan with FreeSurfer 8.2 and tracked from its own diffusion scan. The MNI template can be chosen instead. A reader's own T1-weighted scan can also be opened as the subject, segmented in the browser ([your scan](features/your-scan.md)). A layer carried onto this brain from a template arrives with an error, which is measured and reported [below](#how-accurate).
 
 Each page documents one feature in a fixed order: data, method, display, validation, limitations and code availability. Every parameter and measured value is taken from the repository's code, published files and tests. Planum is for research and education. It is not a medical device and must not inform diagnosis, treatment or any other clinical decision.
 
@@ -51,6 +51,7 @@ Each value in Table 1 was measured on CDMD `sub_013`, except where the template 
 | A coordinate from an MNI template | Deep grey matter and the lateral ventricles overlap at Dice 0.80–0.92 and cortex at 0.72–0.74 across the two templates; a point carried there and back returns within 0.06 mm (median) | [Published coordinates](features/published-coordinates.md) |
 | A structure carried from the template | Its centre lands a median of 1.2 mm from this brain's own (90th percentile 2.9 mm); a structure under 100 mm³ takes no value from a registered map | [Registration landing](features/registration-landing.md) |
 | A cortical parcel looked up from template space | Agrees with this brain's own parcellation about 60% of the time, a miss lying a median of 2.2 mm away, so **Coordinate** reports shares of a sphere of 5 mm radius | [Published coordinates](features/published-coordinates.md) |
+| A structure of a reader's own scan | MindSnap's labels and FreeSurfer 8.2's aseg overlap at a median Dice of 0.861 over 32 structures on this subject's own T1; one scan, and agreement, not accuracy | [Your scan](features/your-scan.md) |
 | Tracts on the template | 93.4% of the published streamline length of the averaged atlas's 23 bundles lies in the template's white matter | [Tracts](features/tracts.md) |
 
 (methods)=
@@ -81,6 +82,7 @@ Each value in Table 1 was measured on CDMD `sub_013`, except where the template 
 - [Donor tissue](features/donor-tissue.md)
 - [Registration landing](features/registration-landing.md)
 - [MNI template](features/mni-template.md)
+- [Your scan](features/your-scan.md)
 - [Spinal cord](features/spinal-cord.md)
 - [Arousal nuclei](features/arousal-nuclei.md)
 - [Tracts](features/tracts.md)
@@ -162,7 +164,7 @@ node scripts/figures.mjs          # every figure; name figures to render only th
 node scripts/figures.mjs --links  # each legend's live-view links against the captured states
 ```
 
-Each anatomical panel is a capture of the viewer in headless Chromium: the stage, a plane of Linked MRI, a panel of the interface or a saved image. Captures are cropped and composed and are never recoloured. The script draws the panel letters, the scale bars, which it takes from the viewer's own, and the colour keys, which it reads from the stage's. A legend's link to a live view is the state the script captured, and the script stops if the viewer rewrites a state. Plots are drawn by [`scripts/figure_plots.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/figure_plots.py) from the published files alone, with Matplotlib 3.11.2 run through uv, and series colours come from the palette for colour-blind readers presented by Wong (2011; *Nature Methods* 8, 441, [doi:10.1038/nmeth.1618](https://doi.org/10.1038/nmeth.1618), PMID 21774112). Passing `https://planumatlas.com/` as the first argument renders from the live site instead of the working tree.
+Each anatomical panel is a capture of the viewer in headless Chromium: the stage, a plane of Linked MRI, a panel of the interface or a saved image. Captures are cropped and composed and are never recoloured. The script draws the panel letters, the scale bars, which it takes from the viewer's own, and the colour keys, which it reads from the stage's. A legend's link to a live view is the state the script captured, and the script stops if the viewer rewrites a state. Plots are drawn by [`scripts/figure_plots.py`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/figure_plots.py) from the published files alone, with Matplotlib 3.11.2 run through uv, and series colours come from the palette for colour-blind readers presented by Wong (2011; *Nature Methods* 8, 441, [doi:10.1038/nmeth.1618](https://doi.org/10.1038/nmeth.1618), PMID 21774112). The figure of [Your scan](features/your-scan.md) opens the published T1 of CDMD `sub_013` as a reader's scan in each of its panels, so it takes about a minute a panel on a computer with WebGPU; those panels are captured in the full Chromium build that Playwright installs, because on Windows its headless shell cannot give the surface fit a WebGPU device. Passing `https://planumatlas.com/` as the first argument renders from the live site instead of the working tree.
 
 Figures follow Nature's specifications for research figures where they apply to a web page: 2,400 px for the 183 mm double-column width, lowercase bold panel letters at 8 pt, other text at 7 pt, a height of no more than 170 mm, and scale bars in place of magnifications. They depart from them in four ways. The typeface is Source Sans 3, the face of these pages' captions, not Helvetica or Arial. Figures are WebP rasters, not vector files. Each figure comes in a light and a dark version, with a transparent ground, to follow the theme. Panels of the interface keep the viewer's own type sizes, drawn at 1.9 figure pixels per CSS pixel.
 
@@ -191,6 +193,7 @@ features/segmentation-agreement
 features/donor-tissue
 features/registration-landing
 features/mni-template
+features/your-scan
 features/spinal-cord
 features/arousal-nuclei
 features/tracts

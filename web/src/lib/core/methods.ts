@@ -19,6 +19,7 @@ export const METHODS_PAGES = {
   layers: 'cortical-layers',
   disorders: 'disorder-effects',
   display: 'dissection-and-display',
+  scan: 'your-scan',
 } as const;
 
 export type MethodsPage = keyof typeof METHODS_PAGES;

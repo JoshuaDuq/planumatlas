@@ -17,7 +17,13 @@
   } from '../../lib/core/coordinates/report.ts';
   import type { ShareRow, SphereShares } from '../../lib/core/coordinates/report.ts';
   import { loadJulichField } from '../../lib/core/coordinates/julich-probabilities.ts';
-  import { UNSTATED, nativeSpace, readIn } from '../../lib/core/coordinates/spaces.ts';
+  import {
+    UNSTATED,
+    inScannerSpace,
+    nativeSpace,
+    readIn,
+    scannerSpace,
+  } from '../../lib/core/coordinates/spaces.ts';
   import { decimal, formatRas, grouped, withUnit } from '../../lib/core/format.ts';
   import { t, templateCopy } from '../../lib/core/i18n/index.ts';
   import { regionWithSide, sharePercent } from '../../lib/core/lesion/report.ts';
@@ -29,6 +35,7 @@
   import Swatch from '../../lib/ui/Swatch.svelte';
   import { downloadText } from '../../lib/ui/download.ts';
   import SphereTracts from './SphereTracts.svelte';
+  import { coordinateWording } from '../../lib/core/coordinates/space-wording.ts';
   import ReportFailure from './ReportFailure.svelte';
   import JulichSection, { type JulichReading } from './JulichProbabilities.svelte';
 
@@ -63,11 +70,13 @@
     networksOf: (id: string) => readonly { network: string; fraction: number }[] | undefined;
   } = $props();
 
-  const copy = $derived(t(lang, 'coordinate'));
   const lesionCopy = $derived(t(lang, 'lesion'));
   const sphere = $derived(lesion.sphere!);
   const coordinate = $derived(lesion.coordinate!);
-  const unstated = $derived(coordinate.space === UNSTATED);
+  const copy = $derived(coordinateWording(lang, spaces, coordinate.space));
+  // On the reader's scan an unstated coordinate is in the scan's own space.
+  const own = $derived(inScannerSpace(spaces, coordinate.space));
+  const unstated = $derived(coordinate.space === UNSTATED && !scannerSpace(spaces));
   const space = $derived(readIn(spaces, coordinate.space));
   const spaceLabel = $derived(unstated ? copy.unstated : space.label);
   const radius = $derived(withUnit(grouped(sphere.radius), 'mm', lang));
@@ -174,8 +183,8 @@
     const probabilities = julichReading?.status === 'ready' ? julichReading : null;
     const csv = coordinateCsv(
       [
-        ['entered_mni_mm', coordinate.entered.join(', ')],
-        ['space', coordinate.space],
+        [own ? 'entered_scanner_mm' : 'entered_mni_mm', coordinate.entered.join(', ')],
+        ['space', own ? space.id : coordinate.space],
         ['space_label', spaceLabel],
         ...(unstated ? [['read_as', space.id] as const] : []),
         [

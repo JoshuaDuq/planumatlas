@@ -235,6 +235,15 @@ export interface PlaneTracts {
   colors: Uint8Array;
 }
 
+/**
+ * Where the white and pial surfaces of both hemispheres cross a plane, one segment per triangle cut:
+ * its two ends as (across, up) millimetres from the plane's centre along `u` and `v`.
+ */
+export interface PlaneOutlines {
+  white: Float32Array;
+  pial: Float32Array;
+}
+
 /** A spherical lesion: its centre in RAS millimetres and its radius in millimetres. */
 export interface LesionSphere {
   centre: Vec3;

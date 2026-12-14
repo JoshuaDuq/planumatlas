@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
+import { BoxGeometry, Mesh } from 'three';
 import { afterAll, afterEach, beforeEach, test, vi } from 'vitest';
 import type { NiftiImage, NiftiVolume } from '../../core/user-map/nifti.ts';
 import { MapFileError } from '../../core/user-map/map-file-error.ts';
+import { rasToWorld } from '../slices/coordinates.ts';
+import { copySolid } from './table-solids.ts';
 import type { CarryJob, UserMapJob, UserMapReply } from './user-map-worker.ts';
 
 // The unit files share one module cache (isolate: false): import this file's modules afresh under its
@@ -33,6 +36,16 @@ vi.mock('../../core/user-map/carry.ts', () => ({
 }));
 vi.mock('../../core/user-map/clusters.ts', () => ({
   clusterTable: (map: NiftiVolume) => [{ id: `${map.description} ${map.data[0]}` }],
+}));
+// Names the image a table is read from, and counts each row's points.
+vi.mock('../../core/user-map/region-table.ts', () => ({
+  regionTable: (image: NiftiImage, _: unknown, regions: Float32Array[]) => ({
+    description: image.description,
+    points: Uint32Array.from(regions, (points) => points.length / 3),
+    counts: new Uint32Array(0),
+    means: new Float64Array(0),
+    spread: null,
+  }),
 }));
 
 const posted: UserMapReply[] = [];
@@ -109,4 +122,22 @@ test('a file that cannot be read is answered with its code and values, for the p
       'This file holds 300 volumes; up to 61 of its size can be shown. Save fewer as their own file.',
     file: { code: 'tooManyVolumes', params: [300, 61] },
   });
+});
+
+test('a table reads the slot’s own map over the whole millimetres of each row’s solids', async () => {
+  send(carry(9, 'first', 0));
+  reads.get('first')!(image('first'));
+  await reply(9);
+  send(carry(10, 'second', 1));
+  reads.get('second')!(image('second'));
+  await reply(10);
+  // A 3 mm cube centred on whole millimetres holds 3 × 3 × 3 of them.
+  const cube = new Mesh(new BoxGeometry(0.003, 0.003, 0.003));
+  cube.position.copy(rasToWorld([20, -10, 5]));
+  send({ kind: 'table', token: 11, slot: 0, regions: [[copySolid(cube)], []] });
+  const { table } = (await reply(11)) as unknown as {
+    table: { description: string; points: Uint32Array };
+  };
+  assert.equal(table.description, 'first');
+  assert.deepEqual([...table.points], [27, 0]);
 });

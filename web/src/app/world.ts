@@ -21,7 +21,7 @@ import { loadClinicalCatalog } from '../lib/core/clinical/load.ts';
 import { createCoordinateSpaces } from '../lib/core/coordinates/spaces.ts';
 import { isIndependentTractReference } from '../lib/core/diffusion/presentation.ts';
 import { failureNotice } from '../lib/core/i18n/errors.ts';
-import { loadTemplateCopy, t } from '../lib/core/i18n/index.ts';
+import { loadTemplateCopy, scanCopy, t } from '../lib/core/i18n/index.ts';
 import { loadCircuitCatalog } from '../lib/core/learning/load.ts';
 import type { ReaderState } from '../lib/core/state/reader-state.ts';
 import { createSceneCommands } from '../lib/core/state/scene-commands.ts';
@@ -42,6 +42,14 @@ import { createCorticalLayersStore } from '../lib/state/cortical-layers.svelte.t
 import { createRegionThicknessStore } from '../lib/state/cortical-thickness.svelte.ts';
 import { createNetworks17Store } from '../lib/state/networks-17.svelte.ts';
 import { createUserMapStore } from '../lib/state/user-map.svelte.ts';
+import { pageUserScan } from '../lib/state/user-scan.svelte.ts';
+import { whenFree } from '../lib/ui/when-free.ts';
+import {
+  localAnatomy,
+  localFiles,
+  measuringLocalFiles,
+  SCAN_ANATOMY,
+} from '../lib/core/assets/local-anatomy.ts';
 import { createHighlights, showOverLift } from '../lib/state/highlights.svelte.ts';
 import { highlightStatus } from '../lib/core/state/paint.ts';
 import { createLink } from '../lib/state/link.svelte.ts';
@@ -123,9 +131,19 @@ export async function composeWorld(
   const regions = createCatalog(model.manifest, session.state.lang, model.cabNp, domains.units);
   // The default brain must hold everything the catalogs name; another may lack some of it.
   const complete = model.manifest.anatomy.id === published.default;
-  if (!complete) await loadTemplateCopy();
+  if (!complete) await loadTemplateCopy(model.manifest.anatomy.id);
   const clinical = await loadClinicalCatalog(model.manifest, domains.units, complete);
   const circuits = await loadCircuitCatalog(model.manifest, clinical, complete);
+  // A folder opens before it is measured: the MNI152 space, or why its warp was refused, completes
+  // the coordinate spaces in place, which the Coordinate and Overlay tools read as they open.
+  const measured = () => {
+    if (model.manifest.anatomy.id !== SCAN_ANATOMY || measuringLocalFiles()) return;
+    const { coordinate_spaces: whole } = JSON.parse(
+      new TextDecoder().decode(localFiles()!.get('manifest.json')),
+    ) as Pick<typeof model.manifest, 'coordinate_spaces'>;
+    if (whole) Object.assign(model.manifest.coordinate_spaces!, whole);
+  };
+  measured();
   // Each space's field is published beside the manifest the engine opened (boot.ts).
   const spaces = model.manifest.coordinate_spaces;
   const coordinates = spaces
@@ -372,11 +390,42 @@ export async function composeWorld(
       followLanguage: language.follow,
       defaultAnatomy: published.default,
       page: globalThis,
+      reopen: app.reopen,
       embedded: app.embed !== null,
+    });
+    // A later build of the open scan is drawn once the reader is out of any dialog and field.
+    let showing: { staged: 'atlases' | 'lobules'; stop: () => void } | null = null;
+    app.defer(() => showing?.stop());
+    // The app opens again on the scan as its registration begins, so the page's one store is followed.
+    const userScan = pageUserScan({
+      open: links.openScan,
+      showAtlases: app.reopen,
+      registered(staged) {
+        if (view.current.anatomy !== SCAN_ANATOMY) return;
+        showing?.stop();
+        // The registration's build holds the lobules too: lobules still waiting are shown with it.
+        const shown = showing?.staged === 'lobules' ? 'lobules' : staged;
+        showing = { staged: shown, stop: whenFree(() => links.showStaged(shown)) };
+      },
+      // An app that shows another subject holds no wording for a scan, and is about to give way.
+      registrationFailed(failure) {
+        if (view.current.anatomy !== SCAN_ANATOMY) return false;
+        const copy = scanCopy(view.current.lang);
+        void import('../lib/core/user-scan/scan-error.ts').then(({ registrationReason }) =>
+          session.notify({ kind: 'error', text: registrationReason(copy, failure) }),
+        );
+        return true;
+      },
+      measured,
     });
     return {
       ...context,
-      anatomies: published.anatomies,
+      // A kept scan removed, in this page or another tab, leaves the list; a scan open here stays.
+      get anatomies() {
+        return localAnatomy() || userScan.kept
+          ? published.anatomies
+          : published.anatomies.filter(({ id }) => id !== SCAN_ANATOMY);
+      },
       regions,
       clinical,
       circuits,
@@ -388,6 +437,7 @@ export async function composeWorld(
       lesion,
       strokeCases,
       userMap,
+      userScan,
       highlights,
       corticalLayers,
       regionThickness,

@@ -7,7 +7,7 @@ import type { GeometryCopy, GeometryJob, GeometryReply } from './geometry-worker
 export type Bvh = typeof import('three-mesh-bvh');
 
 /** A geometry as the worker takes it: copied, so the drawn buffers stay where they are. */
-function copyGeometry(geometry: BufferGeometry): GeometryCopy {
+export function copyGeometry(geometry: BufferGeometry): GeometryCopy {
   const position = geometry.getAttribute('position');
   if (
     !(position instanceof BufferAttribute) ||

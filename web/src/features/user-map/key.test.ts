@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
+import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
+import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
 import { render } from 'svelte/server';
 import OverlayMap from './OverlayMap.svelte';
 import type { MapDisplay, Statistic } from '../../lib/core/user-map/display.ts';
@@ -263,4 +265,24 @@ test('FUNC-61 · two drawn maps each have a key in their own colours, and the ca
       '|z| > 3.1, colours to 7.81',
     ],
   ]);
+});
+
+test('on the reader’s scan the caption says the map is in the scan’s own space, not from a template', async () => {
+  await loadTemplateCopy(SCAN_ANATOMY);
+  const own = {
+    spaces: [{ id: 'scanner', label: 'This scan’s space', native: { scanner: true } }],
+    unstated: { reads_as: 'scanner', alternatives: [] },
+  } as unknown as CoordinateSpaces;
+  const details = (lang: 'en' | 'fr') => mapCaptions(maps([store()]), own, lang)[0]!.details;
+  assert.deepEqual(details('en'), ['in the scan’s own space', '|z| > 3.1, colours to 7.81']);
+  assert.equal(details('fr')[0], 'dans l’espace de l’IRM');
+  // A FreeSurfer folder adds the template its warp reaches: a map read in it is from that template.
+  const folder = {
+    spaces: [...own.spaces, { id: 'mni152nlin2009casym', label: 'MNI152NLin2009cAsym' }],
+    unstated: own.unstated,
+  } as unknown as CoordinateSpaces;
+  const caption = (space: string) =>
+    mapCaptions(maps([store({ space })]), folder, 'en')[0]!.details[0];
+  assert.equal(caption('unstated'), 'in the scan’s own space');
+  assert.equal(caption('mni152nlin2009casym'), 'from MNI152NLin2009cAsym');
 });

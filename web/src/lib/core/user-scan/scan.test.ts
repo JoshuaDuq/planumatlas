@@ -1,0 +1,234 @@
+import { gzipSync } from 'node:zlib';
+import { describe, expect, it } from 'vitest';
+import { VOXEL_TO_SURFACE } from './anatomy.ts';
+import { NIFTI_HEADER_BYTES, writeNiftiHeader } from './mgh.ts';
+import { MINDSNAP_CODES } from './mindsnap.ts';
+import { ScanError } from './scan-error.ts';
+import {
+  checkLabels,
+  checkPlacement,
+  labelsAtEdge,
+  readScan,
+  surfaceAreas,
+  whiteToCortex,
+} from './scan.ts';
+
+// A right triangle with 10 mm legs (50 mm²) as the white surface, scaled 2× (200 mm²) as the pial.
+const white = Float32Array.of(0, 0, 0, 10, 0, 0, 0, 10, 0);
+const hemisphere = { white, pial: white.map((value) => value * 2), faces: Uint32Array.of(0, 1, 2) };
+
+describe('surfaceAreas', () => {
+  it('measures TopoFit’s millimetre surfaces in mm²', () => {
+    expect(surfaceAreas({ lh: hemisphere, rh: hemisphere }).left).toEqual({
+      white_mm2: 50,
+      pial_mm2: 200,
+      vertices: 3,
+    });
+  });
+});
+
+describe('whiteToCortex', () => {
+  // Left and right white matter, cortex of both sides, a thalamus and the background.
+  const codes = Uint16Array.of(2, 41, 2, 1028, 2011, 1003, 10, 0);
+  const bytes = (cortex: number[]) => Uint8Array.of(144, 150, 140, ...cortex, 255, 255);
+
+  it('divides the median of the cerebral white matter by the median of the cortex', () => {
+    expect(whiteToCortex(codes, bytes([90, 100, 96]))).toBe(1.5);
+    // Another contrast: the cortex is the brighter.
+    expect(whiteToCortex(codes, bytes([160, 180, 200]))).toBe(0.8);
+  });
+
+  it('counts a cortex without signal as the least byte', () => {
+    expect(whiteToCortex(codes, bytes([0, 0, 7]))).toBe(144);
+  });
+
+  it('fails on labels without one of the two tissues', () => {
+    const none = 'The labels hold no cerebral white matter or cortex';
+    expect(() => whiteToCortex(Uint16Array.of(2, 41, 10), Uint8Array.of(1, 2, 3))).toThrow(none);
+    expect(() => whiteToCortex(Uint16Array.of(1028, 10), Uint8Array.of(1, 2))).toThrow(none);
+  });
+});
+
+describe('checkLabels', () => {
+  const refused = expect.objectContaining({ constructor: ScanError, code: 'input' });
+  // One voxel of each class but the background, then the same without some codes.
+  const classes = MINDSNAP_CODES.filter(Boolean);
+  const without = (left: (code: number) => boolean) =>
+    Uint16Array.from([0, ...classes.filter((code) => !left(code)), 0]);
+  const leftCortex = (code: number) => code >= 1000 && code < 2000;
+  const rightCortex = (code: number) => code >= 2000 && code < 3000;
+  // All but cerebral white matter and the first 25 parcels of each side: 52 of the 103 stay.
+  const half = (code: number) => code !== 2 && code !== 41 && !(code > 1000 && code % 1000 <= 26);
+  const count = (codes: Uint16Array) => new Set(codes).size - 1;
+
+  it('passes the labels of a head: every class of the model', () => {
+    expect(classes).toHaveLength(103);
+    expect(() => checkLabels(without(() => false))).not.toThrow();
+  });
+
+  it('passes a head that lacks structures, down to half of the classes', () => {
+    // Without the cerebellum, the brainstem and the corpus callosum.
+    const hindbrain = [7, 8, 46, 47, 16, 251, 252, 253, 254, 255];
+    expect(() => checkLabels(without((code) => hindbrain.includes(code)))).not.toThrow();
+    expect(count(without(half))).toBe(52);
+    expect(() => checkLabels(without(half))).not.toThrow();
+  });
+
+  it('stops labels that leave most classes out, as a statistical map’s do', () => {
+    // What a z-map was given: white matter on both sides, a few parcels and a cerebellar blob.
+    const few = [2, 41, 46, 1003, 1008, 1009, 1011, 1029, 2003, 2027, 2029];
+    expect(() => checkLabels(Uint16Array.from([0, ...few]))).toThrow(refused);
+    // One class under half.
+    const under = (code: number) => half(code) || code === 2026;
+    expect(count(without(under))).toBe(51);
+    expect(() => checkLabels(without(under))).toThrow(refused);
+  });
+
+  it('stops labels without cerebral white matter or cortex in a hemisphere', () => {
+    for (const lacking of [
+      (code: number) => code === 2,
+      (code: number) => code === 41,
+      leftCortex,
+      rightCortex,
+    ]) {
+      expect(() => checkLabels(without(lacking))).toThrow(refused);
+    }
+    expect(() => checkLabels(new Uint16Array(8))).toThrow(refused);
+  });
+});
+
+describe('readScan', () => {
+  // A 4 × 5 × 6 int16 volume whose sform (code 1) puts voxel (0, 0, 0) at (-2, -3, -4) mm, with a
+  // qform of the identity rotation, `qfac` and `offset` under `code`.
+  const file = (code: number, qfac: number, offset: number[]) => {
+    const out = new Uint8Array(NIFTI_HEADER_BYTES + 4 * 5 * 6 * 2);
+    const sform = [
+      [1, 0, 0, -2],
+      [0, 1, 0, -3],
+      [0, 0, 1, -4],
+    ];
+    writeNiftiHeader(out, [4, 5, 6], [1, 1, 1], { nifti: 4, bytes: 2 }, sform);
+    const view = new DataView(out.buffer);
+    view.setInt16(252, code, true);
+    view.setFloat32(76, qfac, true);
+    offset.forEach((value, axis) => view.setFloat32(268 + 4 * axis, value, true));
+    return out.buffer;
+  };
+  // The sform's z mirrored about the centre brainchop takes, shape / 2: z = -k + 2 for z = k - 4.
+  const mirrored = () => file(2, -1, [-2, -3, 2]);
+  const placement = expect.objectContaining({ constructor: ScanError, code: 'placement' });
+
+  it('refuses a single slice and declared statistics or labels before segmentation', async () => {
+    const slice = file(1, 1, [-2, -3, -4]);
+    new DataView(slice).setInt16(46, 1, true);
+    await expect(readScan(slice)).rejects.toMatchObject({ code: 'input' });
+    for (const intent of [2, 5, 24, 1002, 1003]) {
+      const map = file(1, 1, [-2, -3, -4]);
+      new DataView(map).setInt16(68, intent, true);
+      await expect(readScan(map)).rejects.toMatchObject({ code: 'mapIntent' });
+    }
+  });
+
+  it('refuses a grid in metres or micrometres, which brainchop would read as millimetres', async () => {
+    for (const spatial of [1, 3]) {
+      const scan = file(1, 1, [-2, -3, -4]);
+      new DataView(scan).setUint8(123, spatial);
+      await expect(readScan(scan)).rejects.toMatchObject({ code: 'spatialUnits' });
+    }
+  });
+
+  it('refuses a non-finite higher-coded qform even with a valid sform', async () => {
+    await expect(readScan(file(2, 1, [NaN, -3, -4]))).rejects.toThrow(placement);
+  });
+
+  it('stops a higher-coded qform that mirrors the sform about the scan’s centre', async () => {
+    await expect(readScan(mirrored())).rejects.toThrow(placement);
+    await expect(
+      readScan(Uint8Array.from(gzipSync(new Uint8Array(mirrored()))).buffer),
+    ).rejects.toThrow(placement);
+  });
+
+  it('stops a higher-coded qform 1 mm from the sform, and reads one within 0.1 mm of it', async () => {
+    await expect(readScan(file(2, 1, [-2, -3, -3]))).rejects.toThrow(placement);
+    await expect(readScan(file(2, 1, [-2, -3, -4.09]))).resolves.toMatchObject({
+      shape: [4, 5, 6],
+    });
+  });
+
+  it('reads a higher-coded qform that agrees with the sform, and a lower-coded one that does not', async () => {
+    await expect(readScan(file(2, 1, [-2, -3, -4]))).resolves.toMatchObject({ shape: [4, 5, 6] });
+    // Under qform_code 1 = sform_code, brainchop also takes the sform.
+    await expect(readScan(file(1, -1, [-2, -3, 2]))).resolves.toMatchObject({ shape: [4, 5, 6] });
+  });
+});
+
+describe('checkPlacement', () => {
+  // A sagittal scan whose centre, (176, 256, 256) / 2 voxels, lies at (10, -20, 30) mm.
+  const scan = {
+    shape: [176, 256, 256] as [number, number, number],
+    voxelToWorld: [
+      [0, 0, -1, 138],
+      [-1, 0, 0, 68],
+      [0, -1.2, 0, 183.6],
+      [0, 0, 0, 1],
+    ],
+  };
+  // The conformed grid brainchop centres on a point.
+  const labels = (centre: number[]) =>
+    VOXEL_TO_SURFACE.map((row, axis) =>
+      axis < 3 ? [...row.slice(0, 3), row[3] + centre[axis]!] : [...row],
+    );
+
+  it('passes labels centred on the scan', () => {
+    expect(() => checkPlacement(scan, labels([10, -20, 30]))).not.toThrow();
+  });
+
+  it('stops labels centred elsewhere, as a qform apart from the sform places them', () => {
+    expect(() => checkPlacement(scan, labels([10, -20, 31]))).toThrow(
+      expect.objectContaining({ constructor: ScanError, code: 'placement' }),
+    );
+  });
+});
+
+describe('labelsAtEdge', () => {
+  const identity = [
+    [1, 0, 0, 0],
+    [0, 1, 0, 0],
+    [0, 0, 1, 0],
+    [0, 0, 0, 1],
+  ];
+  // One labelled voxel of the conformed grid, at (x, y, 100).
+  const labelled = (x: number, y: number) => {
+    const codes = new Uint16Array(256 ** 3);
+    codes[x + 256 * (y + 256 * 100)] = 17;
+    return codes;
+  };
+
+  it('says where a label lies on or beyond the last voxel the scan covers', () => {
+    // A scan that covers the grid's first 200 planes along y.
+    const scan = { dims: [256, 200, 256] as [number, number, number], voxelToWorld: identity };
+    expect(labelsAtEdge(labelled(100, 198), scan, identity)).toBe(false);
+    expect(labelsAtEdge(labelled(100, 199), scan, identity)).toBe(true);
+    expect(labelsAtEdge(labelled(100, 230), scan, identity)).toBe(true);
+  });
+
+  it('takes the neighbours along the labels’ axes, whatever the scan’s', () => {
+    // A scan whose first axis runs along x + y: it covers the voxels where x + y is under its length.
+    const sheared = {
+      dims: [227, 256, 256] as [number, number, number],
+      voxelToWorld: [[1, -1, 0, 0], ...identity.slice(1)],
+    };
+    expect(labelsAtEdge(labelled(100, 125), sheared, identity)).toBe(false);
+    expect(labelsAtEdge(labelled(100, 126), sheared, identity)).toBe(true);
+  });
+
+  it('counts the voxels beyond the grid as outside the scan', () => {
+    // A scan that reaches 20 voxels past the grid on each side of x.
+    const wide = {
+      dims: [296, 256, 256] as [number, number, number],
+      voxelToWorld: [[1, 0, 0, -20], ...identity.slice(1)],
+    };
+    expect(labelsAtEdge(labelled(254, 100), wide, identity)).toBe(false);
+    expect(labelsAtEdge(labelled(255, 100), wide, identity)).toBe(true);
+  });
+});

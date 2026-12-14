@@ -1430,6 +1430,27 @@ export function defineEngineContract(
           'a colour the new atlas cannot carry is dropped',
         );
       });
+
+      it('outlines the white surface inside the pial on each side of an axial plane, and cuts no oblique plane', async () => {
+        const { engine } = world();
+        const outline = await engine.sections.loadOutlines();
+        const plane = { center: [0, 0, 0], normal: [0, 0, 1], u: [1, 0, 0], v: [0, 1, 0] } as const;
+        const { white, pial } = outline({ ...plane, edges: [] });
+        const reach = (ends: Float32Array, side: number) =>
+          Math.max(...ends.filter((_, n) => n % 2 === 0).map((across) => across * side));
+        for (const ends of [white, pial]) {
+          assert.ok(ends.length > 0 && ends.length % 4 === 0, `${ends.length} ends`);
+          assert.ok(ends.every((value) => Math.abs(value) < 128));
+        }
+        for (const side of [-1, 1]) {
+          assert.ok(reach(white, side) > 0, 'both hemispheres are cut');
+          assert.ok(reach(white, side) < reach(pial, side), 'the pial surface encloses the white');
+        }
+        const above = outline({ ...plane, center: [0, 0, 120], edges: [] });
+        assert.equal(above.white.length + above.pial.length, 0);
+        const oblique = { ...plane, normal: [0, Math.SQRT1_2, Math.SQRT1_2], edges: [] } as const;
+        assert.throws(() => outline(oblique), RangeError);
+      });
     });
 
     // These cases need the MRI unloaded as they open; the "first use" group's linked-MRI case loads it.

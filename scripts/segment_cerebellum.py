@@ -109,7 +109,7 @@ def record_source(config, path, threads):
             "mri/cerebellum.CerebNet.nii.gz rewritten with orig.mgz's header, labels unchanged"
         ),
         "citation": cerebellum.CITATION,
-        "license": "FastSurfer and its CerebNet models are Apache-2.0.",
+        "license": "FastSurfer is Apache-2.0; its CerebNet checkpoints v1.0.0 (doi:10.5281/zenodo.10390742) are CC BY 4.0.",
     }]
     manifest.write_text(json.dumps(provenance, indent=2) + "\n")
     print(f"recorded {relative}")

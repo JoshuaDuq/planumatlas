@@ -28,9 +28,9 @@ import {
   type TermRecord,
 } from '../../lib/core/catalog/neuropsych-domains.ts';
 import { count, decimal, functionScore, percent } from '../../lib/core/format.ts';
-import { t } from '../../lib/core/i18n/index.ts';
+import { scanCopy, t } from '../../lib/core/i18n/index.ts';
+import { checkedParcels } from '../../lib/core/panels/checked-parcels.ts';
 import { matchedAlias } from '../../lib/core/panels/navigator.ts';
-import { checkedParcels } from '../../lib/core/panels/provenance.ts';
 import type { Region, Language, Rgb } from '../../lib/types/index.ts';
 
 /** Areas listed before the rest fold under a disclosure. */
@@ -305,6 +305,8 @@ export interface FunctionProfileContent {
   top: number;
   noAreas: string;
   lesions: LesionRow[] | null;
+  /** On the reader's scan: how many lesion checks map regions it does not carry. */
+  lesionsElsewhere: string | null;
   /** Said with the lesion checks when the function is painted on another atlas than theirs. */
   lesionsOn: string | null;
   /** On Julich-Brain: its gap maps are unscored, so they stay grey. */
@@ -382,6 +384,9 @@ export function functionProfile(
   const found = searched && population ? deficitsMatching((record as TermRecord).term, lang) : 0;
   const checks =
     !all && !searched ? (domains.lesion_checks as Record<string, LesionCheck[]>)[id] : null;
+  const elsewhere = checks
+    ? ((domains['lesion_checks_elsewhere'] as Record<string, number> | undefined)?.[id] ?? 0)
+    : 0;
   // A lesion-mapped parcel goes by its region's name, as in Deficits, not the atlas's source name.
   const parcelName = ({ region }: { region: string }) => {
     const entry = anatomy.get(region);
@@ -429,7 +434,8 @@ export function functionProfile(
           detail: `${check.references.join(', ')} · ${checkedParcels(check, lang, parcelName)}`,
         }))
       : null,
-    lesionsOn: checks && atlas !== domains.atlas ? copy.lesionsOn : null,
+    lesionsElsewhere: elsewhere ? scanCopy(lang).checksElsewhere(elsewhere) : null,
+    lesionsOn: checks?.length && atlas !== domains.atlas ? copy.lesionsOn : null,
     unmapped: atlas === 'julich' ? copy.unmappedJulich : null,
     method:
       atlas === domains.atlas

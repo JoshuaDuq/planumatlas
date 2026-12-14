@@ -1,0 +1,556 @@
+// mindsnap's labels and the reader's scan to the files of an anatomy, as the scan worker runs it.
+import { qformOverSform, readNifti, type NiftiImage } from '../user-map/nifti.ts';
+import {
+  buildAnatomy,
+  GRID,
+  meshArea,
+  shadedAnatomy,
+  VOXEL_TO_SURFACE,
+  type AtlasRecords,
+} from './anatomy.ts';
+import {
+  RegistrationError,
+  ScanError,
+  scanChunk,
+  workerUnloaded,
+  type RegistrationFailure,
+} from './scan-error.ts';
+import { scanBytes, targetToSource } from './conform.ts';
+import { scanFiles, wholeFiles, type ScanSources } from './files.ts';
+import { isCortex, MINDSNAP_CODES } from './mindsnap.ts';
+import { occlusionOf } from './occlusion.ts';
+import { contrastFiles, scanContrast, scanQuality } from './quality.ts';
+import { voxelSizes, type ScanStatistics, type Side, type SurfaceAreas } from './statistics.ts';
+import { BROWSER_LOBULES, lobuleLevel, type SubregionLevel } from './subregions.ts';
+import type { LobuleRefusal } from './cerebnet/lobules.ts';
+import type { LobuleJob, LobuleReply } from './cerebnet/worker.ts';
+import type { Grid } from './conform.ts';
+import type { Dims } from './mesh.ts';
+import type { TopoFitSurfaces } from './topofit/surfaces.ts';
+import { brainCentre, labelPlanes, surfaceOutlines, type ScanViewUpdate } from './view.ts';
+import { scanVolumes } from './volumes.ts';
+
+/**
+ * The reader's scan, read once: a single 3-D volume. Brainchop places it with a qform coded above
+ * the sform; one that puts a corner of the volume elsewhere than the sform does is refused, since
+ * the labels would not lie on the scan Planum reads. Brainchop does not convert spatial units, so a
+ * grid not in millimetres is refused.
+ */
+export async function readScan(buffer: ArrayBuffer): Promise<NiftiImage> {
+  const scan = await readNifti(buffer, 'millimetres');
+  if (scan.volumes.length !== 1) throw new ScanError('series');
+  if (scan.shape.includes(1)) throw new ScanError('input');
+  // NIfTI-1's statistical intents, LABEL and NEURONAME describe maps, not T1 intensities.
+  const { intent } = scan;
+  if ((intent >= 2 && intent <= 24) || intent === 1002 || intent === 1003)
+    throw new ScanError('mapIntent');
+  const qform = await qformOverSform(buffer);
+  if (qform) {
+    const corners = [0, 1, 2, 3, 4, 5, 6, 7].map((n) =>
+      scan.shape.map((size, axis) => ((n >> axis) & 1) * (size - 1)),
+    );
+    const at = (affine: number[][], voxel: number[]) =>
+      [0, 1, 2].map(
+        (r) =>
+          affine[r]![0]! * voxel[0]! +
+          affine[r]![1]! * voxel[1]! +
+          affine[r]![2]! * voxel[2]! +
+          affine[r]![3]!,
+      );
+    const apart = corners.map((voxel) => {
+      const [a, b] = [at(scan.voxelToWorld, voxel), at(qform, voxel)];
+      return Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!, a[2]! - b[2]!);
+    });
+    if (!apart.every((distance) => distance <= 0.1)) throw new ScanError('placement');
+  }
+  return scan;
+}
+
+/** Whether a volume lies on FreeSurfer's conformed grid: 256³ voxels of 1 mm, LIA. */
+export function isConformed({ shape, voxelToWorld }: Pick<NiftiImage, 'shape' | 'voxelToWorld'>) {
+  const linear = voxelToWorld.slice(0, 3).map((row) => row.slice(0, 3));
+  const conformed = VOXEL_TO_SURFACE.slice(0, 3).map((row) => row.slice(0, 3));
+  return (
+    shape.join() === GRID.join() &&
+    linear.every((row, r) => row.every((value, c) => Math.abs(value - conformed[r]![c]!) <= 1e-4))
+  );
+}
+
+/** mindsnap's classes as FreeSurfer codes, on a grid that must be FreeSurfer's conformed one. */
+export async function readLabels(buffer: ArrayBuffer) {
+  const labels = await readNifti(buffer);
+  if (!isConformed(labels)) {
+    throw new Error('mindsnap’s labels are not on the conformed 256³ 1 mm LIA grid');
+  }
+  const classes = labels.volumes[0]!;
+  const codes = new Uint16Array(classes.length);
+  for (let i = 0; i < classes.length; i++) {
+    const code = MINDSNAP_CODES[classes[i]!];
+    if (code === undefined) throw new Error(`mindsnap gave an unknown class ${classes[i]}`);
+    codes[i] = code;
+  }
+  return { codes, voxelToWorld: labels.voxelToWorld };
+}
+
+/**
+ * Brainchop centres its conformed grid on the scan with the qform where qform_code > sform_code; Planum
+ * reads the sform, as nibabel does. Where the two centres part, the labels would not lie on the scan.
+ */
+export function checkPlacement(
+  scan: Pick<NiftiImage, 'shape' | 'voxelToWorld'>,
+  labels: number[][],
+) {
+  const centre = (affine: number[][], shape: readonly number[]) =>
+    affine
+      .slice(0, 3)
+      .map((row) =>
+        row.slice(0, 3).reduce((sum, value, axis) => sum + value * shape[axis]! * 0.5, row[3]!),
+      );
+  const [a, b] = [centre(scan.voxelToWorld, scan.shape), centre(labels, GRID)];
+  if (Math.hypot(...a.map((value, axis) => value - b[axis]!)) > 0.1) {
+    throw new ScanError('placement');
+  }
+}
+
+/** mindsnap's classes without the background. */
+const CLASSES = MINDSNAP_CODES.filter(Boolean);
+
+/**
+ * Stops labels an anatomy cannot be built from (`input`): they must hold cerebral white matter and
+ * cortex in each hemisphere, and at least half of mindsnap's classes. A volume that is not a head
+ * leaves most classes out. The model labels whatever it is shown, so this is no test of contrast
+ * (`whiteToCortex` measures that).
+ */
+export function checkLabels(codes: Uint16Array): void {
+  const seen = new Uint8Array(1 + Math.max(...CLASSES));
+  for (let i = 0; i < codes.length; i++) seen[codes[i]!] = 1;
+  const labelled = CLASSES.filter((code) => seen[code]);
+  const hemispheres = [
+    [2, 1000],
+    [41, 2000],
+  ].every(
+    ([white, cortex]) =>
+      seen[white!] && labelled.some((code) => code > cortex! && code < cortex! + 1000),
+  );
+  if (!hemispheres || labelled.length * 2 < CLASSES.length) throw new ScanError('input');
+}
+
+/**
+ * Whether mindsnap's labels reach the edge of the scan's field of view: a labelled voxel of the
+ * conformed grid lies on or beside one whose centre the scan does not cover, beyond its first or last
+ * voxel on an axis or beyond the grid. This can indicate incomplete coverage.
+ */
+export function labelsAtEdge(codes: Uint16Array, scan: Grid, labels: number[][]): boolean {
+  const [n] = GRID;
+  const toScan = targetToSource(scan, { dims: GRID, voxelToWorld: labels });
+  // How far a voxel's six neighbours lie from it along each of the scan's axes, at most.
+  const reach = toScan.map((row) => Math.max(...row.slice(0, 3).map(Math.abs)));
+  for (let v = 0; v < codes.length; v++) {
+    if (!codes[v]) continue;
+    const [x, y, z] = [v % n, Math.floor(v / n) % n, Math.floor(v / (n * n))];
+    if (Math.min(x, y, z) < 1 || Math.max(x, y, z) > n - 2) return true;
+    for (let r = 0; r < 3; r++) {
+      const row = toScan[r]!;
+      const at = row[0]! * x + row[1]! * y + row[2]! * z + row[3]!;
+      if (at - reach[r]! < -1e-3 || at + reach[r]! > scan.dims[r]! - 1 + 1e-3) return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * The median byte of the cerebral white matter over that of the cerebral cortex, on mindsnap's
+ * labels: about 1.4 to 1.7 on a T1-weighted scan, and near or below 1 on another contrast. A cortex
+ * that reads 0 counts as 1, the least byte with signal.
+ */
+export function whiteToCortex(codes: Uint16Array, t1: Uint8Array): number {
+  const white = new Uint32Array(256);
+  const cortex = new Uint32Array(256);
+  for (let i = 0; i < codes.length; i++) {
+    const code = codes[i]!;
+    if (code === 2 || code === 41) white[t1[i]!]!++;
+    else if (isCortex(code)) cortex[t1[i]!]!++;
+  }
+  const median = (counts: Uint32Array) => {
+    const half = counts.reduce((sum, count) => sum + count, 0) / 2;
+    if (!half) throw new Error('The labels hold no cerebral white matter or cortex');
+    let below = 0;
+    return counts.findIndex((count) => (below += count) > half);
+  };
+  return +(median(white) / Math.max(1, median(cortex))).toFixed(3);
+}
+
+export type ScanStage =
+  'reading' | 'segmenting' | 'fitting' | 'registering' | 'building' | 'lobules' | 'measuring';
+
+export interface ScanProgress {
+  stage: ScanStage;
+  /** How far the stage has run, 0 to 1; null for a stage that says nothing until it ends. */
+  fraction: number | null;
+  /** Where the step now running ends, 0 to 1: the figure counts up with time from `fraction` toward it. */
+  until?: number;
+  /** The seconds that step is expected to take, where a like step was timed on this device. */
+  expect?: number;
+  /** The hemisphere TopoFit is fitting. */
+  side?: Side;
+}
+
+/** The file as read: its name, voxels per axis and their size in millimetres. */
+export type ScanInput = ScanStatistics['input'];
+
+export const scanInput = (
+  file: string,
+  scan: Pick<NiftiImage, 'shape' | 'voxelToWorld'>,
+): ScanInput => ({
+  file,
+  shape: [...scan.shape],
+  voxel_mm: voxelSizes(scan.voxelToWorld),
+});
+
+/** What the scan worker tells the page as it builds: how far it is, what to draw, and a fit that failed. */
+export interface BuildListener {
+  onProgress: (progress: ScanProgress) => void;
+  onView: (update: ScanViewUpdate) => void;
+  /** TopoFit failed on this device; the cortex is meshed from the labels instead. */
+  onFitFailed: () => void;
+  /** The anatomy's files before its registration, which takes minutes: the scan opens on them meanwhile. */
+  onOpen: (files: Map<string, ArrayBuffer>) => void;
+  /** After the scan opened: its files with the cerebellar lobules, or why it has none. */
+  onLobules: (lobules: Map<string, ArrayBuffer> | LobuleRefusal) => void;
+  /** Why the registration failed; the files given to `onOpen` stand. */
+  onRegistrationFailed: (failure: RegistrationFailure) => void;
+}
+
+/** How far through the fitting stage each step ends: fetching and aligning, then a hemisphere each. */
+// A hemisphere's fit against the alignment before it, both on the same GPU: 16 to 22 s against 7 to
+// 8 s on an integrated AMD GPU, 2.3 to 2.7 times, and 3.1 to 3.4 s against 1.2 to 1.3 s on an Apple
+// M5, 2.4 to 2.7 times. The left hemisphere is expected to take this many times the alignment, and
+// the right as long as the left took.
+const HEMISPHERE_PER_ALIGNMENT = 2.5;
+// Where each step of the fit ends, 0 to 1, in those proportions: the alignment, then each hemisphere.
+const FIT_STEPS = {
+  align: 1 / (1 + 2 * HEMISPHERE_PER_ALIGNMENT),
+  lh: (1 + HEMISPHERE_PER_ALIGNMENT) / (1 + 2 * HEMISPHERE_PER_ALIGNMENT),
+  rh: 1,
+} as const;
+// The alignment against the reading and segmentation before it: 7 to 8 s against 8 to 10 s on the
+// AMD GPU, 1.2 to 1.3 s against about 1.6 s on the M5. Where the alignment is quicker than this expects, the figure steps forward as it ends.
+const ALIGNMENT_PER_SEGMENTATION = 0.8;
+
+/** The cerebellar lobules' level, and the seconds CerebNet took to label them and Planum to mesh them. */
+interface Lobules {
+  level: SubregionLevel;
+  seconds: number;
+}
+
+export type ScanCompanions = Pick<
+  ScanSources,
+  'appearance' | 'domains' | 'disorders' | 'tables' | 'segmentation'
+> & {
+  /** Reading and segmenting the scan, before this worker builds it. */
+  segmentationSeconds: number;
+  /** The default anatomy's entries and records of fsaverage's atlases and group maps. */
+  atlasRecords: AtlasRecords;
+};
+
+/** CerebNet's worker (cerebnet/worker.ts), started as the scan is read so its models come down meanwhile. */
+export interface LobuleWorker {
+  /** The lobules, or why there are none. The worker ends with the run. */
+  label(
+    t1: Uint8Array,
+    codes: Uint16Array,
+    scan: Grid,
+    labels: Pick<Grid, 'voxelToWorld'>,
+  ): Promise<Uint16Array | LobuleRefusal>;
+}
+
+// A thread onnxruntime has blocked answers nothing and raises nothing, so CerebNet's worker has
+// stopped once it leaves a ping unanswered this long.
+const UNANSWERED_MS = 30_000;
+
+export function lobuleWorker(): LobuleWorker {
+  const worker = new Worker(new URL('./cerebnet/worker.ts', import.meta.url), { type: 'module' });
+  let failure: { cause: unknown; refusal: LobuleRefusal } | null = null;
+  let stop = (cause: unknown, refusal: LobuleRefusal = 'stopped') =>
+    void (failure ??= { cause, refusal });
+  // Kept from the scan worker, which an uncaught error of its own would end. A script that did not
+  // load is a download that failed.
+  worker.onerror = (event) => {
+    event.preventDefault();
+    if (workerUnloaded(event)) return stop(new Error('CerebNet’s worker did not load'), 'download');
+    stop(event.error ?? new Error(event.message || 'CerebNet’s worker stopped'));
+  };
+  worker.onmessageerror = () => stop(new Error('A reply of CerebNet’s worker could not be read'));
+  const ask = (job: LobuleJob) => worker.postMessage(job);
+  return {
+    label: (t1, codes, scan, labels) =>
+      new Promise((resolve, reject) => {
+        let asked: number | null = null;
+        const watch = setInterval(() => {
+          if (asked === null) {
+            asked = performance.now();
+            ask({ kind: 'ping' });
+          } else if (performance.now() - asked >= UNANSWERED_MS) {
+            stop(new Error(`CerebNet’s worker left a ping unanswered for ${UNANSWERED_MS} ms`));
+          }
+        }, UNANSWERED_MS / 3);
+        const end = () => {
+          clearInterval(watch);
+          worker.terminate();
+        };
+        stop = (cause, refusal = 'stopped') => {
+          end();
+          console.error(cause);
+          resolve(refusal);
+        };
+        if (failure) return stop(failure.cause, failure.refusal);
+        worker.onmessage = ({ data }: MessageEvent<LobuleReply>) => {
+          if (data.kind === 'pong') return void (asked = null);
+          end();
+          if (data.kind === 'error') reject(new Error(data.error));
+          else resolve(data.lobules);
+        };
+        // Copied: the build goes on with both.
+        ask({ kind: 'label', t1, codes, scan, labels });
+      }),
+  };
+}
+
+/**
+ * Every file of the reader's anatomy: their scan resampled onto the labels' grid, meshed and described.
+ * Where this browser has WebGPU its cortex is fitted by TopoFit, and where the registration tools are
+ * served it carries fsaverage's atlases. Both are FreeSurfer's and run only under the reader's
+ * `licence`. A fit that fails on this device is reported
+ * (`onFitFailed`, the statistics' `cortex`) and the cortex is meshed from the labels, as it is without
+ * WebGPU or without a licence.
+ * Where this browser has WebGPU (`cerebnet` is given) a scan is built more than once: `onOpen` takes
+ * its first files, then `onLobules` them with the lobules `cerebnet` labels or why there are none, and
+ * the files returned carry fsaverage's atlases. Null where it is not registered, or the registration
+ * failed on this device: the files given before stand. Without WebGPU it is built once and returned.
+ */
+export async function buildScanFiles(
+  file: string,
+  scan: NiftiImage,
+  labelsFile: ArrayBuffer,
+  { atlasRecords, segmentationSeconds, ...companions }: ScanCompanions,
+  { onProgress, onView, onFitFailed, onOpen, onLobules, onRegistrationFailed }: BuildListener,
+  fits: boolean,
+  licence: string | null,
+  cerebnet: LobuleWorker | null,
+): Promise<Map<string, ArrayBuffer> | null> {
+  const started = performance.now();
+  const seconds = (since: number) => (performance.now() - since) / 1000;
+  const { codes, voxelToWorld } = await readLabels(labelsFile);
+  checkPlacement(scan, voxelToWorld);
+  checkLabels(codes);
+  const { bytes: t1, backgroundHidden } = scanBytes(
+    scan.volumes[0]!,
+    { dims: scan.shape, voxelToWorld: scan.voxelToWorld },
+    { dims: GRID, voxelToWorld },
+    (voxel) => codes[voxel] === 2 || codes[voxel] === 41,
+  );
+  const contrast = whiteToCortex(codes, t1);
+  const atEdge = labelsAtEdge(
+    codes,
+    { dims: scan.shape, voxelToWorld: scan.voxelToWorld },
+    voxelToWorld,
+  );
+  const centre = brainCentre(codes);
+  onView(labelPlanes(t1, codes, centre));
+  const fitting = performance.now();
+  let fitted: TopoFitSurfaces | undefined;
+  let cortex: ScanStatistics['cortex'] =
+    licence === null ? 'no-licence' : fits ? 'fitted' : 'no-webgpu';
+  if (fits && licence !== null) {
+    onProgress({
+      stage: 'fitting',
+      fraction: 0,
+      until: FIT_STEPS.align,
+      expect: segmentationSeconds * ALIGNMENT_PER_SEGMENTATION,
+    });
+    const { fitSurfaces, loadTopoFit } = await scanChunk(import('./topofit/surfaces.ts'));
+    // Code or weights that cannot be fetched stop the scan; only a fit that fails on this device
+    // falls back.
+    await loadTopoFit().catch((cause: unknown) => {
+      throw cause instanceof ScanError ? cause : new ScanError('download', { cause });
+    });
+    // When the step now running began: the alignment, then each hemisphere.
+    let began = performance.now();
+    try {
+      fitted = await fitSurfaces(t1, voxelToWorld, {
+        onFitting: (hemi) => {
+          const took = seconds(began);
+          began = performance.now();
+          onProgress({
+            stage: 'fitting',
+            fraction: hemi === 'lh' ? FIT_STEPS.align : FIT_STEPS.lh,
+            until: FIT_STEPS[hemi],
+            expect: hemi === 'lh' ? took * HEMISPHERE_PER_ALIGNMENT : took,
+            side: hemi === 'lh' ? 'left' : 'right',
+          });
+        },
+        onFitted: (hemi, surfaces) =>
+          onView(surfaceOutlines(hemi === 'lh' ? 'left' : 'right', surfaces, centre)),
+      });
+    } catch (error) {
+      // The GPU device can be lost under TopoFit on integrated graphics; the labels still mesh.
+      console.error(error);
+      cortex = 'fit-failed';
+      onFitFailed();
+    }
+  }
+  const surfacesSeconds = fitted ? seconds(fitting) : null;
+  const occlusion = occlusionOf(companions.appearance);
+  /** The anatomy built once, and a writer of its files, which adds the lobules once they are labelled. */
+  const build = async (
+    registered?: Awaited<ReturnType<typeof import('./register/register.ts').registeredLayers>> & {
+      seconds: number;
+    },
+    shaded = true,
+  ) => {
+    const building = performance.now();
+    const surfaces =
+      fitted && registered
+        ? {
+            lh: { ...fitted.lh, sulc: registered.sulc.lh, sphere: registered.sphere.lh },
+            rh: { ...fitted.rh, sulc: registered.sulc.rh, sphere: registered.sphere.rh },
+          }
+        : fitted;
+    const anatomy = shaded
+      ? await shadedAnatomy(codes, t1, occlusion, surfaces, registered?.layers)
+      : buildAnatomy(codes, t1, surfaces);
+    const conformed = { dims: GRID, voxelToWorld };
+    const grayWhite = scanContrast({
+      scan: { data: scan.volumes[0]!, dims: scan.shape, voxelToWorld: scan.voxelToWorld },
+      conformed,
+      surfaces: fitted,
+      anatomy,
+    });
+    const quality = scanQuality({
+      contrast: grayWhite,
+      conformed,
+      codes,
+      t1,
+      surfaces: fitted,
+      anatomy,
+    });
+    // The building's own seconds, as its first files were written; files written again keep them.
+    let built: number | undefined;
+    return async (lobules?: Lobules) =>
+      wholeFiles(
+        await scanFiles({
+          codes,
+          t1,
+          voxelToWorld,
+          anatomy,
+          surfaces,
+          ...companions,
+          ...(lobules && { subregions: lobules.level }),
+          segmentation: [
+            companions.segmentation,
+            fitted && 'cortical surfaces by TopoFit (FreeSurfer 8.2)',
+            registered &&
+              'cortical atlases, Yeo’s 17 networks, the language network and the body map read from fsaverage through FreeSurfer 8.2’s sphere registration',
+            registered && 'sulcal depth by FreeSurfer 8.2’s mris_inflate',
+            lobules && lobules.level.source,
+          ]
+            .filter(Boolean)
+            .join('; '),
+          statistics: () => ({
+            schema_version: 1,
+            input: scanInput(file, scan),
+            white_to_cortex: contrast,
+            labels_at_edge: atEdge,
+            ...(backgroundHidden && { background_hidden: true }),
+            cortex,
+            seconds: {
+              segmentation: segmentationSeconds,
+              surfaces: surfacesSeconds,
+              registration: registered?.seconds ?? null,
+              // Conforming the scan before the fit, and meshing and writing after it; a fit that failed is not counted.
+              building: (built ??= seconds(building)) + (fitting - started) / 1000,
+              ...(lobules && { lobules: lobules.seconds }),
+            },
+            surfaces: fitted ? surfaceAreas(fitted) : null,
+            registration: registered?.registration ?? null,
+            volumes: scanVolumes(codes, GRID, fitted ?? null),
+          }),
+        }),
+        // The contrast at each vertex, which the archive holds as FreeSurfer's files.
+        { quality, ...(grayWhite && { freesurfer: contrastFiles(grayWhite) }) },
+      );
+  };
+  // The lobules are labelled after the scan opens, on the GPU TopoFit has released.
+  const labelLobules = async (worker: LobuleWorker): Promise<Lobules | LobuleRefusal> => {
+    const since = performance.now();
+    onProgress({ stage: 'lobules', fraction: null });
+    const labelled = await worker.label(
+      t1,
+      codes,
+      { dims: scan.shape as Dims, voxelToWorld: scan.voxelToWorld },
+      { voxelToWorld },
+    );
+    if (typeof labelled === 'string') return labelled;
+    return { level: lobuleLevel(labelled, BROWSER_LOBULES), seconds: seconds(since) };
+  };
+  const tools = import.meta.env.SCAN_TOOLS;
+  if (!fitted || !tools || licence === null || !cerebnet) {
+    onProgress({ stage: 'building', fraction: null });
+    const write = await build();
+    if (!cerebnet) return write();
+    onOpen(await write());
+    const lobules = await labelLobules(cerebnet);
+    onLobules(typeof lobules === 'string' ? lobules : await write(lobules));
+    return null;
+  }
+  const registering = performance.now();
+  onProgress({ stage: 'registering', fraction: 0 });
+  // The registration runs on its own workers while this one builds the files the scan opens on,
+  // then labels the lobules. Its code not fetched fails it, and the scan opens without it.
+  const outcome = import('./register/register.ts')
+    .catch((cause: unknown) => {
+      throw new RegistrationError({ cause: 'chunk' }, { cause });
+    })
+    .then(({ registeredLayers }) =>
+      registeredLayers(fitted, atlasRecords, tools, licence, (fraction) =>
+        onProgress({ stage: 'registering', fraction }),
+      ),
+    )
+    .then(
+      (value) => ({ value }),
+      (error: unknown) => ({ error }),
+    );
+  // The cast of TopoFit's surfaces would hold the first view back about 5 s: it opens unshaded.
+  const write = await build(undefined, false);
+  onOpen(await write());
+  const lobules = await labelLobules(cerebnet);
+  onLobules(typeof lobules === 'string' ? lobules : await write(lobules));
+  const result = await outcome;
+  if ('error' in result) {
+    const { error } = result;
+    if (!(error instanceof RegistrationError)) console.error(error);
+    onRegistrationFailed(
+      error instanceof RegistrationError ? error.failure : { cause: 'unexpected' },
+    );
+    return null;
+  }
+  const registered = { ...result.value, seconds: seconds(registering) };
+  onProgress({ stage: 'building', fraction: null });
+  return (await build(registered))(typeof lobules === 'string' ? undefined : lobules);
+}
+
+/** Each hemisphere's white and pial surface area; TopoFit's surfaces are in millimetres. */
+export function surfaceAreas(surfaces: TopoFitSurfaces): Record<Side, SurfaceAreas> {
+  const of = ({ white, pial, faces }: TopoFitSurfaces['lh']): SurfaceAreas => ({
+    white_mm2: meshArea(white, faces),
+    pial_mm2: meshArea(pial, faces),
+    vertices: white.length / 3,
+  });
+  return { left: of(surfaces.lh), right: of(surfaces.rh) };
+}
+
+/** Whether this worker can run TopoFit: WebGPU with an adapter. Without it the cortex is meshed from the labels. */
+export async function hasWebGpu(): Promise<boolean> {
+  const { gpu } = navigator as { gpu?: { requestAdapter(): Promise<unknown> } };
+  return Boolean(gpu && (await gpu.requestAdapter()));
+}

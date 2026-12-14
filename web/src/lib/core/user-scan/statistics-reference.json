@@ -1,0 +1,12 @@
+{
+  "registration": {
+    "distance_error_percent": {
+      "left": [19.9, 20.07],
+      "right": [19.04, 19.99]
+    },
+    "folds": {
+      "left": [0, 0],
+      "right": [0, 0]
+    }
+  }
+}

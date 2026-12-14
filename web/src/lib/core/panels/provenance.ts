@@ -1,10 +1,13 @@
 import type { Language, Manifest } from '../../types/index.ts';
-import type { Translated } from '../clinical/types.ts';
 import { domainName, type NeuropsychDomains } from '../catalog/neuropsych-domains.ts';
-import { decimal, grouped, percent, withUnit } from '../format.ts';
-import { t, templateCopy } from '../i18n/index.ts';
+import { decimal, grouped, withUnit } from '../format.ts';
+import { atlasSwitchLabel, scanCopy, t, templateCopy } from '../i18n/index.ts';
 import { oneBrainHref } from '../methods.ts';
+import { share, warpRefusal } from '../coordinates/space-wording.ts';
 import { nativeSpace } from '../coordinates/spaces.ts';
+import { SCAN_ANATOMY } from '../assets/local-anatomy.ts';
+import { ownTractIds } from '../diffusion/catalogs.ts';
+import { checkedParcels, type LesionCheck } from './checked-parcels.ts';
 import { citationOf, linkOf, type ListedWork } from './citations.ts';
 
 export interface ProvenanceLink {
@@ -36,13 +39,6 @@ interface Described {
   citations?: string[];
 }
 
-/** One lesion check of a domain (`neuropsych-domains.json`'s `lesion_checks`). */
-interface LesionCheck {
-  deficit_name: Translated;
-  references: string[];
-  mappings: { source_name: string; region: string; coverage: number | null }[];
-}
-
 /** A URL as a reader scans it: no scheme, no trailing slash. */
 export const shortUrl = (url: unknown): string =>
   String(url)
@@ -50,29 +46,6 @@ export const shortUrl = (url: unknown): string =>
     .replace(/\/$/, '');
 
 const link = (href: string | undefined) => (href ? { href, text: shortUrl(href) } : null);
-
-/**
- * How much of each parcel one lesion check maps a domain's coloured areas cover, each parcel called
- * what `name` gives it: its source name in the provenance record, the region's name in a panel.
- */
-export function checkedParcels(
-  check: LesionCheck,
-  lang: Language,
-  name: (mapping: LesionCheck['mappings'][number]) => string,
-): string {
-  const copy = t(lang, 'domains');
-  if (!check.mappings.length) return copy.noParcelsListed;
-  const glyphs: Record<string, string | undefined> = t(lang, 'sides').glyphs;
-  return check.mappings
-    .map((mapping) => {
-      // Bilateral findings name one parcel twice; the side tells them apart.
-      const parcel = `${name(mapping)} (${glyphs[mapping.region.split(':')[1]]})`;
-      return mapping.coverage === null
-        ? copy.parcelOffSurface(parcel)
-        : copy.parcelCoverage(parcel, percent(mapping.coverage, lang));
-    })
-    .join(', ');
-}
 
 /** Every lesion check of a domain, as one note. */
 function lesionCheck(checks: readonly LesionCheck[], lang: Language): string {
@@ -170,9 +143,20 @@ function registeredMaps(manifest: Partial<Manifest>, lang: Language): Provenance
         dice((striatal.registration as { striatum_dice_mean: number }).striatum_dice_mean),
       ),
     });
+  // The reader's FreeSurfer folder registered itself; what Planum checked of it is the hemispheres.
+  const scan = manifest.anatomy?.id === SCAN_ANATOMY;
   for (const space of spaces?.spaces ?? [])
     if (!space.native)
-      items.push({ text: `${spaces!.label} · ${space.label}`, note: deep(space.registration) });
+      items.push({
+        text: `${spaces!.label} · ${space.label}`,
+        note: scan
+          ? scanCopy(lang).template.provenance(
+              share(space.registration['hemisphere_agreement'] as number, lang),
+            )
+          : deep(space.registration),
+      });
+  if (spaces?.warp_refused)
+    items.push({ text: spaces.label, note: warpRefusal(lang, spaces.warp_refused) });
   const strokeCases = manifest.stroke_cases;
   if (strokeCases) items.push({ text: strokeCases.label, note: deep(strokeCases.registration) });
   return items;
@@ -206,28 +190,43 @@ export function provenanceRows(
   };
 
   // One person's brain says why it is one, what that costs, and where the methods site explains it;
-  // a template says what averaging leaves out and how its own space is placed on it.
+  // a template says what averaging leaves out and how its own space is placed on it; the reader's
+  // scan says how it was segmented and what it is not for.
   const native = nativeSpace(manifest.coordinate_spaces);
+  const scan = anatomy?.id === SCAN_ANATOMY;
   add(copy.subject, [
-    anatomy?.display_name && {
+    scan && {
       text: anatomy.display_name,
-      note:
-        typeof anatomy.individual === 'boolean'
-          ? copy.kind(anatomy.individual) +
-            (anatomy.individual
-              ? `. ${copy.oneBrain}`
-              : native
-                ? `. ${templateCopy(lang).provenance(decimal(native.scale, 2, lang, { trim: true }))}`
-                : '')
-          : null,
-      ...(anatomy.individual === true && {
-        link: { href: oneBrainHref(), text: copy.oneBrainLink },
-      }),
+      note: scanCopy(lang)[
+        manifest.scan_statistics?.cortex === 'subject' ? 'provenanceSubject' : 'provenance'
+      ](
+        new Intl.ListFormat(lang, { type: 'conjunction' }).format(
+          (manifest.atlases ?? []).map(({ id }) => atlasSwitchLabel(id, lang)),
+        ),
+        ownTractIds(SCAN_ANATOMY).length > 0,
+      ),
     },
+    !scan &&
+      anatomy?.display_name && {
+        text: anatomy.display_name,
+        note:
+          typeof anatomy.individual === 'boolean'
+            ? copy.kind(anatomy.individual) +
+              (anatomy.individual
+                ? `. ${copy.oneBrain}`
+                : native
+                  ? `. ${templateCopy(lang).provenance(decimal(native.scale, 2, lang, { trim: true }))}`
+                  : '')
+            : null,
+        ...(anatomy.individual === true && {
+          link: { href: oneBrainHref(), text: copy.oneBrainLink },
+        }),
+      },
   ]);
   add(copy.sourceData, [anatomy?.source_url && { link: link(anatomy.source_url) }]);
+  // A published anatomy's reconstruction is a build stamp; a scan's says in words how it was made.
   add(copy.reconstruction, [
-    anatomy?.reconstruction && { text: anatomy.reconstruction, mono: true },
+    anatomy?.reconstruction && { text: anatomy.reconstruction, mono: !scan },
   ]);
   // A licence the manifest publishes beside its own directory; the href resolves `..` when followed.
   const licence = (file: string | undefined) =>

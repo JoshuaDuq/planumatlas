@@ -60,12 +60,18 @@ export interface ShortcutTarget {
  */
 export function shortcutsAllowed(target: ShortcutTarget | null | undefined, key?: string): boolean {
   if (!target) return true;
-  if (target.isContentEditable) return false;
-  const tag = target.tagName;
-  if (tag === 'TEXTAREA' || tag === 'SELECT') return false;
-  if (tag === 'INPUT' && target.type === 'range') return key !== undefined && !RANGE_KEYS.has(key);
-  if (tag === 'INPUT') return !TYPING_INPUT_TYPES.has(target.type);
+  if (typingIn(target) || target.tagName === 'SELECT') return false;
+  if (target.tagName === 'INPUT' && target.type === 'range') {
+    return key !== undefined && !RANGE_KEYS.has(key);
+  }
   return true;
+}
+
+/** Whether focus is in a field the reader types into. */
+export function typingIn(target: ShortcutTarget | null | undefined): boolean {
+  if (!target) return false;
+  if (target.isContentEditable || target.tagName === 'TEXTAREA') return true;
+  return target.tagName === 'INPUT' && TYPING_INPUT_TYPES.has(target.type);
 }
 
 const asLanguage = (value: string): Language => (value === 'en' || value === 'fr' ? value : 'en');
