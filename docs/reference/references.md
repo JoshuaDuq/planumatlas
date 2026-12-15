@@ -333,6 +333,10 @@ neuropythy distributes the Benson template under the [GNU AGPL 3.0](https://www.
 
 The Aphasia Recovery Cohort is dedicated to the public domain. The normalised lesion maps and the cohort's mean T1 come from Chris Rorden's demonstration repository under the BSD-2-Clause licence, whose notice ships as [`ARC-normalised-lesions-BSD-2-Clause.txt`](https://github.com/JoshuaDuq/planumatlas/blob/main/public/models/licenses/ARC-normalised-lesions-BSD-2-Clause.txt). The change: each lesion carried onto this brain through a registration of that mean T1, and counted on its regions.
 
+### MIT (Brainchop)
+
+**Open your scan…** labels a T1-weighted scan with the MindSnap model and runtime of `@brainchop/core`. Its MIT licence and the package's third-party notices ship as [`Brainchop-MIT.txt`](https://github.com/JoshuaDuq/planumatlas/blob/main/public/models/licenses/Brainchop-MIT.txt).
+
 ### BSD-2-Clause (dcm2niix)
 
 **Open your scan…** reads a DICOM series with dcm2niix, which Planum runs unmodified as the WebAssembly build of `@niivue/dcm2niix`. Its copyright notice, conditions and disclaimer, and those of the libraries compiled into it, ship as [`dcm2niix-BSD-2-Clause.txt`](https://github.com/JoshuaDuq/planumatlas/blob/main/public/models/licenses/dcm2niix-BSD-2-Clause.txt).

@@ -37,7 +37,7 @@ connectivity, TractSeg weights, Wang et al. visual areas),
 ODbL 1.0 (Neurosynth), AGPL-3.0 (Benson visual-field template, neuropythy), the
 MNI template licence (MNI152NLin2009cAsym), GPL-2.0-or-later (SPM12 tissue
 probability maps, built from IXI under CC BY-SA 3.0), MIT (Schaefer, PAM50,
-Brainchop's MindSnap weights),
+Brainchop's MindSnap weights and runtime),
 BSD-2-Clause (the Aphasia Recovery Cohort's normalised lesions and dcm2niix,
 Chris Rorden),
 BSD-3-Clause (ENIGMA Toolbox summary statistics) and CC0 1.0.
