@@ -302,6 +302,22 @@ describe('contrastByRegion', () => {
     expect(contrast.hemispheres.right).toBeCloseTo(6.5, 6);
     expect(contrast.regions['right-1']).toBeUndefined();
   });
+
+  it('leaves a scan’s vertices without a thickness out of its regions and hemispheres', () => {
+    // A registered scan: fsaverage's labels reach vertices where the fit measured no cortex.
+    const pct = {
+      left: Float32Array.of(10, 20, 0, 40, 99, -1),
+      right: Float32Array.of(5, 5, 7, 9, 0, 0),
+    };
+    const measured = Float32Array.of(2, 2, 0, 2, 2, 2);
+    const contrast = contrastByRegion(pct, anatomyOf([1, 1, 1, 2, 0, -1], [2, 2, 2, 2, 0, -1]), {
+      left: measured,
+      right: measured,
+    });
+    expect(contrast.regions['left-1']![0]).toBeCloseTo(15, 6);
+    expect(contrast.hemispheres.left).toBeCloseTo(70 / 3, 5);
+    expect(contrast.hemispheres.right).toBeCloseTo(19 / 3, 5);
+  });
 });
 
 describe('subjectQuality', () => {
@@ -381,7 +397,7 @@ describe('scanQuality', () => {
   const quality = (surfaces?: { lh: typeof surface; rh: typeof surface }) =>
     scanQuality({
       contrast: scanContrast({
-        scan: { data: t1, dims: GRID_DIMS, voxelToWorld: SURFACE_GRID },
+        scan: { data: t1, zero: 0, dims: GRID_DIMS, voxelToWorld: SURFACE_GRID },
         conformed,
         surfaces,
         anatomy,
@@ -403,12 +419,42 @@ describe('scanQuality', () => {
       { data: t1, dims: GRID_DIMS },
       toVoxel,
     );
-    expect(fitted.contrast).toEqual(contrastByRegion({ left: pct, right: pct }, anatomy));
+    // The last vertex has no thickness: it is off the cortex and enters no region.
+    expect(fitted.contrast).toEqual(
+      contrastByRegion({ left: pct, right: pct }, anatomy, { left: thickness, right: thickness }),
+    );
+    expect(fitted.contrast).not.toEqual(contrastByRegion({ left: pct, right: pct }, anatomy));
     expect(fitted.cnr).toEqual({ absent: 'scan' });
     expect(fitted.wm_snr).toEqual({ absent: 'scan' });
     // The template's topology is TopoFit's, not the scan's.
     expect(fitted.euler).toEqual({ absent: 'template' });
     expect(fitted.defects).toEqual({ absent: 'template' });
+  });
+
+  it('reads the contrast above the scan’s zero, a voxel without a value as no signal', () => {
+    const contrast = (data: ArrayLike<number>, zero: number) =>
+      scanContrast({
+        scan: { data, zero, dims: GRID_DIMS, voxelToWorld: SURFACE_GRID },
+        conformed,
+        surfaces: { lh: surface, rh: surface },
+        anatomy,
+      });
+    const plain = contrast(t1, 0)!;
+    expect(plain.left.some((pct) => pct > 0)).toBe(true);
+    // The same scan offset by a constant, as a scan stored with an intercept is.
+    expect(
+      contrast(
+        Float32Array.from(t1, (value) => value + 1000),
+        1000,
+      ),
+    ).toEqual(plain);
+    // The same scan with its background masked to NaN.
+    expect(
+      contrast(
+        Float32Array.from(t1, (value) => value || Number.NaN),
+        0,
+      ),
+    ).toEqual(plain);
   });
 
   it('gives no measure of the surfaces where the cortex was meshed from the labels', () => {

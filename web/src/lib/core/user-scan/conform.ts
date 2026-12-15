@@ -152,15 +152,15 @@ export function scanFloor(scan: Float32Array): number {
  * value counting as 0. Otherwise the floor is no signal, so a scan offset by a constant reads as the
  * scan. A scan whose white matter is not brighter than its floor is refused (`input`).
  *
- * `backgroundHidden`: the floor is no signal and some voxels hold no value. Where those are the
- * background, the floor is the dimmest tissue's.
+ * `zero` is the value read as no signal. `backgroundHidden`: the floor is no signal and some voxels
+ * hold no value. Where those are the background, the floor is the dimmest tissue's.
  */
 export function scanBytes(
   scan: Float32Array,
   source: Grid,
   target: Grid,
   white: (voxel: number) => boolean,
-): { bytes: Uint8Array; backgroundHidden: boolean } {
+): { bytes: Uint8Array; zero: number; backgroundHidden: boolean } {
   const values = resample(scan, source, target);
   const lowered = (by: number) =>
     resample(
@@ -177,9 +177,14 @@ export function scanBytes(
   let minimum = Infinity;
   for (const value of scan) minimum = Math.min(minimum, value === value ? value : 0);
   if (floor < -signal / 100 || floor > signal)
-    return { bytes: toBytes(lowered(floor), white), backgroundHidden: scan.some((v) => v !== v) };
+    return {
+      bytes: toBytes(lowered(floor), white),
+      zero: floor,
+      backgroundHidden: scan.some((v) => v !== v),
+    };
   return {
     bytes: toBytes(minimum > 0 ? lowered(minimum) : values, white),
+    zero: Math.max(minimum, 0),
     backgroundHidden: false,
   };
 }

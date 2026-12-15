@@ -122,6 +122,8 @@ describe('scanBytes', () => {
 
   it('reads a scan offset above 0 as the scan: its minimum is no signal', () => {
     expect(bytes(scan.map((value) => value + 1000))).toEqual(bytes(scan));
+    expect(read(scan.map((value) => value + 1000)).zero).toBe(1000);
+    expect(read(scan).zero).toBe(0);
   });
 
   it('reads a scan whose white matter lies below 0 as the scan, outside it as no signal', () => {
@@ -130,6 +132,7 @@ describe('scanBytes', () => {
 
   it('reads a scan offset below 0 whose white matter lies above it as the scan', () => {
     expect(bytes(scan.map((value) => value - 150))).toEqual(bytes(scan));
+    expect(read(scan.map((value) => value - 150)).zero).toBe(-150);
   });
 
   it('counts a voxel without a value as 0, as resample does: a NaN background is no offset', () => {

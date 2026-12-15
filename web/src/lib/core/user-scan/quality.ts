@@ -272,11 +272,14 @@ const decimals = (value: number, digits: number) => +value.toFixed(digits);
 
 /**
  * Each Desikan-Killiany cortical region's w-g.pct mean and SD over all its vertices (mri_segstats
- * --annot aparc), and each hemisphere's mean over those regions' vertices.
+ * --annot aparc), and each hemisphere's mean over those regions' vertices. Of a scan fitted here,
+ * given its `thickness`: a vertex without one has no contrast and is left out, as its regions'
+ * thickness leaves it out. fsaverage's labels reach such vertices once the scan is registered.
  */
 export function contrastByRegion(
   pct: Record<Side, Float32Array>,
   anatomy: ScanAnatomy,
+  thickness?: Record<Side, Float32Array>,
 ): Extract<ScanQuality['contrast'], { hemispheres: unknown }> {
   const atlas = anatomy.atlases.find(({ entry }) => entry.id === 'desikan');
   if (!atlas?.vertexLabels) throw new Error('The Desikan-Killiany atlas has no vertex labels');
@@ -293,7 +296,7 @@ export function contrastByRegion(
     );
     const members = new Map<number, number[]>();
     for (let v = 0; v < labels.length; v++) {
-      if (!ids.has(labels[v]!)) continue;
+      if (!ids.has(labels[v]!) || thickness?.[side][v] === 0) continue;
       const list = members.get(labels[v]!);
       if (list) list.push(v);
       else members.set(labels[v]!, [v]);
@@ -495,7 +498,9 @@ const bySide = <T>(of: (side: Side, hemi: 'lh' | 'rh') => T): Record<Side, T> =>
 
 /**
  * pctsurfcon's w-g.pct at each vertex of TopoFit's surfaces, read on the reader's file as acquired
- * (rawavg.mgz); none where the cortex was meshed from the labels.
+ * (rawavg.mgz); none where the cortex was meshed from the labels. The ratio is of signal, so the
+ * file is read above its `zero`, and a voxel without a value as no signal: a magnitude image with
+ * every voxel a number is read as it stands.
  */
 export function scanContrast({
   scan,
@@ -504,7 +509,13 @@ export function scanContrast({
   anatomy,
 }: {
   /** The reader's file as read, in its own voxels: pctsurfcon's rawavg.mgz. */
-  scan: { data: ArrayLike<number>; dims: Dims; voxelToWorld: Rows };
+  scan: {
+    data: ArrayLike<number>;
+    /** The value read as no signal (`scanBytes`). */
+    zero: number;
+    dims: Dims;
+    voxelToWorld: Rows;
+  };
   /** The conformed grid, the labels'. */
   conformed: Grid;
   surfaces: TopoFitSurfaces | undefined;
@@ -513,12 +524,17 @@ export function scanContrast({
   const thickness = anatomy.thickness?.fields;
   if (!surfaces || !thickness) return null;
   const toVoxel = surfaceToVoxel(scan.voxelToWorld, conformed.voxelToWorld);
+  const { data, zero, dims } = scan;
+  const asRead = zero === 0 && !Array.prototype.some.call(data, (value) => value !== value);
+  const signal = asRead
+    ? data
+    : Float32Array.from(data, (value) => (value === value ? value - zero : 0));
   return bySide((side, hemi) =>
     grayWhiteContrast(
       surfaces[hemi],
       thickness[side],
       (v) => thickness[side][v]! > 0,
-      scan,
+      { data: signal, dims },
       toVoxel,
     ),
   );
@@ -550,7 +566,7 @@ export function scanQuality({
     contrast: !given('contrast')
       ? notGiven
       : contrast
-        ? contrastByRegion(contrast, anatomy)
+        ? contrastByRegion(contrast, anatomy, anatomy.thickness?.fields)
         : meshed,
     cnr: !given('cnr')
       ? notGiven
@@ -592,6 +608,7 @@ export function archiveQuality(
         return values;
       }),
       anatomy,
+      anatomy.thickness?.fields,
     ),
     cnr: notGiven,
     wm_snr: notGiven,

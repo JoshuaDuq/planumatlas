@@ -343,7 +343,11 @@ export async function buildScanFiles(
   const { codes, voxelToWorld } = await readLabels(labelsFile);
   checkPlacement(scan, voxelToWorld);
   checkLabels(codes);
-  const { bytes: t1, backgroundHidden } = scanBytes(
+  const {
+    bytes: t1,
+    zero,
+    backgroundHidden,
+  } = scanBytes(
     scan.volumes[0]!,
     { dims: scan.shape, voxelToWorld: scan.voxelToWorld },
     { dims: GRID, voxelToWorld },
@@ -421,7 +425,12 @@ export async function buildScanFiles(
       : buildAnatomy(codes, t1, surfaces);
     const conformed = { dims: GRID, voxelToWorld };
     const grayWhite = scanContrast({
-      scan: { data: scan.volumes[0]!, dims: scan.shape, voxelToWorld: scan.voxelToWorld },
+      scan: {
+        data: scan.volumes[0]!,
+        zero,
+        dims: scan.shape,
+        voxelToWorld: scan.voxelToWorld,
+      },
       conformed,
       surfaces: fitted,
       anatomy,
