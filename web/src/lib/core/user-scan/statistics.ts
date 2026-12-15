@@ -22,7 +22,10 @@ export interface SurfaceAreas {
   vertices: number;
 }
 
-/** One hemisphere's registration checks: mris_sphere's final distance error, folds left on sphere.reg. */
+/**
+ * One hemisphere's registration checks: mris_sphere's final distance error, and the folds left on
+ * the remeshed surface's sphere.reg, before it is carried to the fitted vertices.
+ */
 export interface RegistrationCheck {
   distance_error_percent: number;
   folds: number;

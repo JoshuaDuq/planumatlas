@@ -37,7 +37,8 @@ export const STEPS: readonly {
   command(h: Hemisphere): string;
 }[] = [
   // The inflation and the registration expect the edges of FreeSurfer's own surfaces, about 0.9 mm.
-  // TopoFit's mesh is finer (0.68 mm), and on it both held-out scans miss the fine atlases.
+  // TopoFit's mesh is finer (0.68 mm). A target of 0.9 mm gives a mean edge of 1.05 mm, the setting
+  // at which both test scans reach the fine atlases (docs: Registration to fsaverage).
   {
     tool: 'mris_remesh',
     seconds: 9,
@@ -72,7 +73,7 @@ export const STEPS: readonly {
       `-curv -threads 1 -nsurfaces 2 -tol 2 /work/${h}.sphere /work/${atlas(h)} /work/${h}.sphere.reg`,
   },
   // The sulcal depth drawn. Its scale follows the mesh that is inflated: against FreeSurfer's own
-  // surfaces it is 7 to 9% too deep on the registration's mesh, and 1 to 2% too shallow at 0.75 mm edges.
+  // surfaces it is 7 to 9% too deep on the registration's mesh, and 1 to 2% too shallow at a target of 0.75 mm.
   {
     tool: 'mris_remesh',
     seconds: 12,
