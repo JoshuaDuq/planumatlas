@@ -189,6 +189,27 @@ test('a folder’s tracts are fitted to the scan’s white matter, trimmed to it
   surface.forEach((value, axis) => expect(value).toBeCloseTo(direct[axis]!, 3));
 });
 
+test('a folder whose masks leave the fit undetermined is refused', async () => {
+  // Seven voxels along the long bar's axis: any small move keeps them inside the white matter.
+  const rod = new Uint8Array(N ** 3);
+  for (let step = 9; step < 16; step++) rod[12 + step + N * (15 + N * 17)] = 1;
+  const track = {
+    bundle: 'AF_left',
+    name: 'TOM_trackings/AF_left.tck',
+    buffer: tck(inFolder(along)),
+  };
+  const partial = {
+    ...(await input([track])),
+    masks: [
+      {
+        name: 'bundle_segmentations/AF_left.nii.gz',
+        buffer: nifti(rod, multiply(invertRigid(PLACED), CROP_TO_SCANNER)),
+      },
+    ],
+  };
+  await expect(buildTracts(partial)).rejects.toMatchObject({ code: 'tractFit' });
+});
+
 test('a folder none of whose bundles reaches the brain, or whose masks differ in grid, is refused', async () => {
   const outside = {
     bundle: 'AF_left',

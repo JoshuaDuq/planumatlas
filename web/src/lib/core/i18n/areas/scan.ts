@@ -167,6 +167,8 @@ export const en = {
       'This TractSeg folder holds none of the bundles Planum draws. It needs bundle_segmentations and TOM_trackings with .tck or .trk files.',
     tractFile: (file: string) =>
       `The file ${file} cannot be read. Tracts are read from MRtrix .tck or TrackVis .trk version 2 files, and bundle masks from NIfTI files on one grid.`,
+    tractFit:
+      'This TractSeg folder’s bundle masks do not fix a placement on the scan: they sit loosely in its white matter. Choose a folder with every mask TractSeg writes in bundle_segmentations.',
     worker:
       'The browser stopped the worker processing the scan. Open the scan again, or in another browser.',
     chunk:
@@ -546,6 +548,8 @@ export const fr: typeof en = {
       'Ce dossier TractSeg ne contient aucun des faisceaux que Planum dessine. Il lui faut bundle_segmentations et TOM_trackings avec des fichiers .tck ou .trk.',
     tractFile: (file: string) =>
       `Le fichier ${file} ne peut pas être lu. Les faisceaux se lisent dans des fichiers MRtrix .tck ou TrackVis .trk version 2, et les masques de faisceaux dans des fichiers NIfTI sur une même grille.`,
+    tractFit:
+      'Les masques de faisceaux de ce dossier TractSeg ne fixent pas de position sur l’IRM : ils ont du jeu dans sa substance blanche. Choisissez un dossier contenant tous les masques que TractSeg écrit dans bundle_segmentations.',
     worker:
       'Le navigateur a arrêté le processus qui traitait l’IRM. Rouvrez l’IRM, ou dans un autre navigateur.',
     chunk:

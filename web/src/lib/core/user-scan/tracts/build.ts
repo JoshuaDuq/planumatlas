@@ -29,6 +29,13 @@ const CSF = 24;
 /** The fit reads distances up to this far from white matter, mm; beyond, a point costs this. */
 const CAP_MM = 10;
 const FIT_POINTS = 20_000;
+/**
+ * The least a fit's cost must rise under a move of one parameter (`Fit.rise`). Masks of a few
+ * bundles can sit loosely in the white matter, far from their place. On two subjects every fit of
+ * part of the masks that landed more than 3 mm from the full folder's rose by 0.017 mm or less,
+ * and the full folders by 0.064 and 0.073 mm.
+ */
+const RISE_MIN_MM = 0.02;
 /** The step the published tracts are resampled to (data/diffusion-cdmd.yaml). */
 const STEP_MM = 0.5;
 
@@ -222,6 +229,7 @@ export async function buildTracts(
   const points = await maskPoints(input.masks);
   onProgress(0.25);
   const fit = fitRigid(points, distanceTo(white, shape, CAP_MM), grid, target, CAP_MM);
+  if (!(fit.rise >= RISE_MIN_MM)) throw new ScanError('tractFit');
   onProgress(0.5);
 
   const files = new Map<string, ArrayBuffer>();
@@ -267,8 +275,9 @@ export async function buildTracts(
     folder: input.folder,
     method:
       'Rigid fit of the voxels of TractSeg’s bundle_segmentations to the scan’s white-matter labels ' +
-      '(mean capped distance, Nelder–Mead from five pitches); streamlines moved by it, trimmed to the ' +
-      'scan’s brain and resampled.',
+      '(mean capped distance, Nelder–Mead from five pitches; refused where a move of 2° or 2 mm on ' +
+      'one parameter raises that distance by less than 0.02 mm); streamlines moved by it, trimmed to the scan’s ' +
+      'brain and resampled.',
     fit: { ...fit, points: points.length / 3, cap_mm: CAP_MM, white_matter_labels: WHITE_MATTER },
     resample_step_mm: STEP_MM,
     bundles: records,

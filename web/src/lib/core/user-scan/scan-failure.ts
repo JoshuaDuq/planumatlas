@@ -54,7 +54,8 @@ export type ScanFailure =
   | 'archiveAlone'
   | 'tractScan'
   | 'tractFolder'
-  | 'tractFile';
+  | 'tractFile'
+  | 'tractFit';
 
 /**
  * A scan that could not be segmented; its code crosses the worker boundary and names the reason. It

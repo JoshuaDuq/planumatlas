@@ -3893,6 +3893,7 @@
     "[\"Alpha\"] → \"Le fichier Alpha ne peut pas être lu. Les faisceaux se lisent dans des fichiers MRtrix .tck ou TrackVis .trk version 2, et les masques de faisceaux dans des fichiers NIfTI sur une même grille.\"",
     "[\"\"] → \"Le fichier  ne peut pas être lu. Les faisceaux se lisent dans des fichiers MRtrix .tck ou TrackVis .trk version 2, et les masques de faisceaux dans des fichiers NIfTI sur une même grille.\""
    ],
+   "tractFit": "Les masques de faisceaux de ce dossier TractSeg ne fixent pas de position sur l’IRM<NNBSP>: ils ont du jeu dans sa substance blanche. Choisissez un dossier contenant tous les masques que TractSeg écrit dans bundle_segmentations.",
    "worker": "Le navigateur a arrêté le processus qui traitait l’IRM. Rouvrez l’IRM, ou dans un autre navigateur.",
    "chunk": "Le code qui traite l’IRM n’a pas pu être téléchargé. Vérifiez la connexion, puis rechargez la page.",
    "keptOld": [

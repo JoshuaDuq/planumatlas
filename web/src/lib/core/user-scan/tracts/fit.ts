@@ -6,6 +6,8 @@ const PITCH_STARTS = [-30, -15, 0, 15, 30];
 const REACH = [5, 5, 5, 5, 5, 5];
 const TOLERANCE = 1e-5;
 const MAX_STEPS = 2000;
+/** How far a fitted parameter is moved, each way, to see the cost rise: degrees, then millimetres. */
+const PROBE = 2;
 
 /** Rotations about x, y and z in turn (degrees) around `centre`, then a translation (mm). */
 export function rigid(p: readonly number[], centre: readonly number[]): number[] {
@@ -116,6 +118,12 @@ export interface Fit {
   cost: number;
   /** The cost each start reached. */
   starts: { pitch: number; cost: number }[];
+  /**
+   * The smallest rise of the cost, mm, over a move of `PROBE` on one parameter, either way. The
+   * cost counts only points off the target, so points that sit loosely inside it barely raise it,
+   * and their placement is then not determined.
+   */
+  rise: number;
 }
 
 /**
@@ -145,9 +153,16 @@ export function fitRigid(
     return { pitch, ...descend(cost, first.p) };
   });
   const best = runs.reduce((a, b) => (b.cost < a.cost ? b : a));
+  const rises = best.p.flatMap((_, k) =>
+    [-PROBE, PROBE].map(
+      (move) =>
+        cost(best.p.map((value, index) => (index === k ? value + move : value))) - best.cost,
+    ),
+  );
   return {
     matrix: rigid(best.p, centre),
     cost: best.cost,
     starts: runs.map(({ pitch, cost }) => ({ pitch, cost })),
+    rise: Math.min(...rises),
   };
 }

@@ -3893,6 +3893,7 @@
     "[\"Alpha\"] → \"The file Alpha cannot be read. Tracts are read from MRtrix .tck or TrackVis .trk version 2 files, and bundle masks from NIfTI files on one grid.\"",
     "[\"\"] → \"The file  cannot be read. Tracts are read from MRtrix .tck or TrackVis .trk version 2 files, and bundle masks from NIfTI files on one grid.\""
    ],
+   "tractFit": "This TractSeg folder’s bundle masks do not fix a placement on the scan: they sit loosely in its white matter. Choose a folder with every mask TractSeg writes in bundle_segmentations.",
    "worker": "The browser stopped the worker processing the scan. Open the scan again, or in another browser.",
    "chunk": "The code that processes the scan could not be downloaded. Check the connection, then reload the page.",
    "keptOld": [

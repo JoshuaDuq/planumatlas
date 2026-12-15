@@ -216,6 +216,15 @@ describe('fitRigid', () => {
     for (let at = 0; at < back.length; at++)
       expect(Math.abs(back[at]! - inGrid[at]!)).toBeLessThan(0.2);
     expect(fit.starts).toHaveLength(5);
+    expect(fit.rise).toBeGreaterThan(0);
+
+    // The middle of the long bar's axis alone fits inside the bars with room to spare.
+    const rod = new Float32Array(7 * 3);
+    for (let step = 0; step < 7; step++)
+      rod.set(points.subarray(((step + 9) * 9 + 4) * 3, ((step + 9) * 9 + 5) * 3), step * 3);
+    const loose = fitRigid(rod, distanceTo(mask, shape, 10), { shape, toVoxel }, centre, 10);
+    expect(loose.cost).toBe(0);
+    expect(loose.rise).toBe(0);
   });
 });
 
