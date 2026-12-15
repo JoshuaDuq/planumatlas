@@ -1246,7 +1246,8 @@ describe('Scan dialog', () => {
     render(Fixture, { lang: 'en', scan });
     await open();
     await expect.poll(() => text('.scan-title')).toBe('Measurements of your scans');
-    expect(text('.batch-summary [role="status"]')).toBe('1 of 3 scans measured.');
+    // The batch's table is a chunk of its own, mounted after the title.
+    await expect.poll(() => text('.batch-summary [role="status"]')).toBe('1 of 3 scans measured.');
     expect(
       dialog()
         .querySelector('.batch-summary [role="status"]')!
