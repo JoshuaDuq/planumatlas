@@ -50,6 +50,18 @@ def test_without_fdr_benjamini_hochberg_runs_over_the_published_p_and_reads_a_bo
     assert table["rows"][2]["region"] == ["left", "LatVent"]
 
 
+def test_the_patient_count_is_read_whatever_the_table_names_it(tmp_path):
+    header = ["SubcorticalVolume", "Structure", "d_icv", "n_controls", "n_typeI", "pobs", "fdr_p"]
+    rows = [["X", "Lhippo", "-0.4", "2502", "1289", "0.01", "0.02"],
+            ["X", "Rhippo", "-0.3", "2525", "1303", "0.02", "0.03"],
+            ["X", "LLatVent", "0.2", "2521", "1305", "0.5", "0.6"]]
+    table = fetch.read_table(write_table(tmp_path / "v.csv", header, rows), "volume", STRUCTURES, 0.05)
+    assert (table["patients"], table["controls"]) == (1303, 2521)
+    twice = write_table(tmp_path / "w.csv", [*header, "n_typeII"], [[*row, "50"] for row in rows])
+    with pytest.raises(SystemExit, match="one patient count column"):
+        fetch.read_table(twice, "volume", STRUCTURES, 0.05)
+
+
 def test_a_table_with_neither_p_on_every_row_stops_the_fetch(tmp_path):
     header = ["SubcorticalVolume", "Structure", "d_icv", "pobs", "fdr_p"]
     path = write_table(tmp_path / "v.csv", header, [["X", "Lhippo", "-0.4", "0.01", ""], ["X", "Rhippo", "-0.3", "", ""]])

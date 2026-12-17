@@ -2140,7 +2140,7 @@
     },
     {
       "path": "data/disorder-effects.json",
-      "sha256": "58d73cfe332edc568f3175741e8693695028ec2ad513ac9e4af35f7b973200a8",
+      "sha256": "3367928289a5954da05b1022912f77c3e72898d207d67bca7c970d209c0b3e4b",
       "derived_from": [
         {
           "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/scz_case-controls_CortThick.csv",

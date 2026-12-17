@@ -53,6 +53,14 @@ def count(rows, column):
     return round(float(np.median(values))) if values else None
 
 
+def patient_column(header, name):
+    """The one count column besides the controls': most tables write n_patients, bipolar I n_typeI."""
+    counted = [column for column in header if column.startswith("n_") and column != "n_controls"]
+    if len(counted) != 1:
+        raise SystemExit(f"{name}: expected one patient count column, found {counted}")
+    return counted[0]
+
+
 def region_of(structure, measure, structures):
     """A row's [side, name]: `L_bankssts`, `L_bankssts_thickavg` or `Lbankssts` for thickness, `Lhippo` for volume."""
     side = {"L": "left", "R": "right"}[structure[0]]
@@ -68,8 +76,8 @@ def read_table(path, measure, structures, rate):
     with path.open(newline="") as handle:
         sample = handle.readline()
         handle.seek(0)
-        rows = [row for row in csv.DictReader(handle, delimiter=";" if ";" in sample else ",")
-                if row["Structure"].strip() and row["d_icv"].strip()]
+        reader = csv.DictReader(handle, delimiter=";" if ";" in sample else ",")
+        rows = [row for row in reader if row["Structure"].strip() and row["d_icv"].strip()]
     corrected = [p_value(row.get("fdr_p") or "") for row in rows]
     observed = [p_value(row.get("pobs") or "") for row in rows]
     derived = list(false_discovery_control(observed, method="bh")) if None not in observed else None
@@ -85,7 +93,7 @@ def read_table(path, measure, structures, rate):
         raise SystemExit(f"{path.name}: a region is listed twice")
     return {
         "route": route,
-        "patients": count(rows, "n_patients"),
+        "patients": count(rows, patient_column(reader.fieldnames, path.name)),
         "controls": count(rows, "n_controls"),
         "fdr_agreement": float(sum((c < rate) == (d < rate) for c, d in both) / len(both)) if both else None,
         "rows": [

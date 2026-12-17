@@ -1258,7 +1258,7 @@
     "volume": {
      "file": "bd_case-controls_SubVol_typeI.csv",
      "route": "Benjamini–Hochberg over the published p",
-     "patients": null,
+     "patients": 1304,
      "controls": 2522,
      "fdr_agreement": null,
      "rows": [
