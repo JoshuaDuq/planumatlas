@@ -1,8 +1,14 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { GRID_TO_SCANNER } from './files-test-support.ts';
-import { PROVENANCE_SCHEMA, readProvenance, scanProvenance, WEIGHTS } from './provenance.ts';
+import {
+  browserRuntime,
+  PROVENANCE_SCHEMA,
+  readProvenance,
+  scanProvenance,
+  WEIGHTS,
+} from './provenance.ts';
 import { ScanError } from './scan-error.ts';
 
 const FITTED: Parameters<typeof scanProvenance>[0] = {
@@ -46,6 +52,10 @@ describe('provenance.json', () => {
       const exported = { ...written, exported: { date: '2026-12-09', planum: '0.1.2' } };
       expect(readProvenance(bytes(exported))).toEqual({ provenance: written, sha256: undefined });
     }
+    // The checksums of the files exported, the tracts of a TractSeg folder among them.
+    const sha256 = { 'mri/orig.mgz': 'a'.repeat(64), 'tracts/AF_left.trk': 'b'.repeat(64) };
+    const exported = { ...made(FITTED), exported: { date: '2026-12-17', planum: '0.1.2', sha256 } };
+    expect(readProvenance(bytes(exported)).sha256).toEqual(sha256);
     // The folder's FreeSurfer, where its build stamp names one.
     expect(made(SUBJECT).steps).toEqual([
       { step: 'reading', tool: 'FreeSurfer subject folder', version: 'FreeSurfer 8.2.0' },
@@ -171,6 +181,14 @@ describe('provenance.json', () => {
         ...fitted,
         exported: { date: '2026-11-10', planum: '0.1.2', sha256: { 'mri/orig.mgz': 'abc' } },
       },
+      'a checksum outside the folder': {
+        ...fitted,
+        exported: {
+          date: '2026-11-10',
+          planum: '0.1.2',
+          sha256: { 'mri/orig.mgz': 'a'.repeat(64), 'stats/aseg.stats': 'b'.repeat(64) },
+        },
+      },
       'missing processing steps': { ...fitted, steps: undefined },
       'invalid processing step': { ...fitted, steps: [null] },
       'a fitted cortex with only a reading step': { ...fitted, steps: subject.steps },
@@ -205,6 +223,27 @@ describe('provenance.json', () => {
       expect(() => readProvenance(bytes(provenance)), name).toThrow(
         'The archive’s provenance.json is not one Planum reads back',
       );
+    }
+  });
+});
+
+describe('browserRuntime', () => {
+  it('names the hardware adapter the models run on, and none for a software one or a refusal', async () => {
+    const answering = (answer: () => Promise<unknown>) =>
+      vi.stubGlobal('navigator', { userAgent: 'Test', gpu: { requestAdapter: answer } });
+    try {
+      answering(async () => ({ info: { vendor: 'apple', architecture: 'metal-3' } }));
+      expect(await browserRuntime()).toEqual({
+        user_agent: 'Test',
+        webgpu: { vendor: 'apple', architecture: 'metal-3' },
+      });
+      answering(async () => ({ info: { vendor: 'google', architecture: 'swiftshader' } }));
+      expect((await browserRuntime()).webgpu).toBeNull();
+      // A subject folder uses no WebGPU, and opens whatever the browser answers.
+      answering(() => Promise.reject(new Error('WebGPU is disabled')));
+      expect((await browserRuntime()).webgpu).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
     }
   });
 });

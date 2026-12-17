@@ -5,6 +5,7 @@ import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import type { BatchScan, BatchState } from '../../lib/core/user-scan/batch.ts';
 import { ScanError } from '../../lib/core/user-scan/scan-error.ts';
+import { zip } from '../../lib/core/user-scan/zip.ts';
 import type { ScanProgress, ScanStage } from '../../lib/core/user-scan/scan.ts';
 import type { Subject } from '../../lib/core/user-scan/subject.ts';
 import type { TractFolder } from '../../lib/core/user-scan/tracts/folder.ts';
@@ -421,8 +422,12 @@ describe('Scan dialog', () => {
     expect(part(0)).toEqual({ status: 'Included', mark: 'done' });
   });
 
-  test('without WebGPU the second part does not open, licence or not', async () => {
-    withAdapter(null);
+  test.each([
+    ['without WebGPU', null],
+    // brainchop and the scan worker refuse to run a model on it (webgpu.ts).
+    ['with a software adapter alone', { info: { vendor: 'google', description: 'SwiftShader' } }],
+  ])('%s the second part does not open, licence or not', async (_, adapter) => {
+    withAdapter(adapter);
     const { scan } = store({ status: 'idle' }, 'loaded');
     render(Fixture, { lang: 'en', scan });
     await open();
@@ -612,6 +617,68 @@ describe('Scan dialog', () => {
     }
     expect(read).toEqual([]);
     expect(scan.state.status).toBe('working');
+  });
+
+  test('a dropped folder is let go once a later file is dropped, or the dialog closed, before its walk ends', async () => {
+    const { scan, read } = store();
+    render(Fixture, { lang: 'en', scan, dicomTool: dicom([T1]).tool });
+    await open();
+    /** A folder of one volume, whose files are listed once `list` is called. */
+    const slowFolder = (name: string) => {
+      let list = () => {};
+      const entry = {
+        isFile: false,
+        isDirectory: true,
+        name,
+        createReader() {
+          let given = false;
+          return {
+            readEntries(done: (batch: object[]) => void) {
+              if (given) return done([]);
+              given = true;
+              list = () =>
+                done([
+                  {
+                    isFile: true,
+                    isDirectory: false,
+                    name: `${name}.nii`,
+                    file: (take: (file: File) => void) =>
+                      take(new File([new Uint8Array(4)], `${name}.nii`)),
+                  },
+                ]);
+            },
+          };
+        },
+      };
+      document.body.dispatchEvent(
+        Object.assign(new Event('drop', { bubbles: true, cancelable: true }), {
+          dataTransfer: {
+            types: ['Files'],
+            files: [new File([], name)],
+            items: [{ webkitGetAsEntry: () => entry }],
+          },
+        }),
+      );
+      return () => list();
+    };
+    const first = slowFolder('first');
+    document.body.dispatchEvent(
+      new DragEvent('drop', {
+        dataTransfer: fileList('later.nii'),
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    expect(read).toEqual(['later.nii']);
+    first();
+    const closed = slowFolder('closed');
+    await userEvent.keyboard('{Escape}');
+    await expect.poll(() => dialog().open).toBe(false);
+    closed();
+    await open();
+    const current = slowFolder('current');
+    current();
+    await expect.poll(() => read).toEqual(['later.nii', 'current.nii']);
   });
 
   test('DICOM files of one series are converted, then read as the scan', async () => {
@@ -914,6 +981,14 @@ describe('Scan dialog', () => {
     expect(subjects).toEqual([]);
   });
 
+  test('a volume beside the AppleDouble file macOS writes for it on a FAT drive is read alone', async () => {
+    const { scan, read } = store();
+    render(Fixture, { lang: 'en', scan, dicomTool: dicom([T1]).tool });
+    await open();
+    chooseFolder(['anat/._sub-01_T1w.nii.gz', 'anat/sub-01_T1w.nii.gz']);
+    await expect.poll(() => read).toEqual(['sub-01_T1w.nii.gz']);
+  });
+
   test('a folder that holds no subject and one volume among other files, as a BIDS dataset of one T1, is read as that volume', async () => {
     const { scan, read, subjects, batches } = store();
     const tool = dicom([T1]);
@@ -974,8 +1049,15 @@ describe('Scan dialog', () => {
     await expect
       .element(page.getByRole('button', { name: 'Add a TractSeg folder…' }))
       .toHaveAccessibleDescription('The TractSeg output folder of this scan adds its tracts.');
-    // A volume given meanwhile is not read: the scan is still being processed.
+    // A volume given meanwhile is not read: the scan is still being processed, and is told so.
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
     chooseFolder(['sub-02/anat/T1w.nii.gz']);
+    await expect
+      .element(page.getByRole('alert'))
+      .toHaveTextContent(
+        'sub-02 could not be opened. While your scan is processed, only its TractSeg folder is added. Open another scan once it is ready.',
+      );
+    logged.mockRestore();
     chooseFolder(['out/bundle_segmentations/AF_left.nii.gz', 'out/TOM_trackings/AF_left.tck']);
     await expect.poll(() => tracts.map(({ name }) => name)).toEqual(['out']);
     expect(read).toEqual([]);
@@ -991,6 +1073,74 @@ describe('Scan dialog', () => {
     await expect
       .element(page.getByRole('button', { name: 'Add a TractSeg folder…' }))
       .toBeVisible();
+  });
+
+  test('a zipped TractSeg folder is placed on the open scan, and zipped DICOM files are listed', async () => {
+    const { scan, read, tracts, placed } = store();
+    const tool = dicom([T1]);
+    render(Fixture, { lang: 'en', scan, dicomTool: tool.tool });
+    await open();
+    const input = dialog().querySelector<HTMLInputElement>('input[accept^=".nii"]')!;
+    const chooseZip = async (name: string, paths: string[]) => {
+      const bytes = await zip(
+        paths.map((path) => ({ name: path, bytes: new Uint8Array(4) })),
+        new Date(2026, 11, 17),
+      );
+      const chosen = new DataTransfer();
+      chosen.items.add(new File([bytes as BlobPart], name));
+      input.files = chosen.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    await chooseZip('out.zip', [
+      'out/bundle_segmentations/AF_left.nii.gz',
+      'out/bundle_segmentations/CST_right.nii.gz',
+      'out/TOM_trackings/AF_left.tck',
+    ]);
+    await expect
+      .poll(() => tracts.map(({ name, bundles }) => ({ name, bundles })))
+      .toEqual([{ name: 'out.zip', bundles: ['AF_left'] }]);
+    placed.end();
+    await expect.poll(() => text('.scan-drop-line')).toMatch(/^Drop a file or a folder/);
+    await chooseZip('session.zip', ['session/IM1', 'session/IM2']);
+    await expect.poll(() => text('.scan-drop-line [role="status"]')).toBe('Reading 2 files…');
+    expect(
+      tool.listed.map(
+        (file) => (file as File & { _webkitRelativePath: string })._webkitRelativePath,
+      ),
+    ).toEqual(['session.zip/session/IM1', 'session.zip/session/IM2']);
+    expect(read).toEqual([]);
+  });
+
+  test('a TractSeg folder given while a series is chosen replaces the chooser', async () => {
+    const { scan, tracts } = store();
+    const tool = dicom([LOCALIZER, T1]);
+    render(Fixture, { lang: 'en', scan, dicomTool: tool.tool });
+    await open();
+    chooseFolder(['session/IM1', 'session/IM2']);
+    await expect.poll(() => tool.signals.length).toBe(1);
+    tool.list.resolve();
+    await expect.poll(() => text('.scan-series legend')).toBe('Choose the T1-weighted series');
+    chooseFolder(['out/bundle_segmentations/AF_left.nii.gz', 'out/TOM_trackings/AF_left.tck']);
+    await expect.poll(() => tracts.map(({ name }) => name)).toEqual(['out']);
+    await expect
+      .element(page.getByRole('status').filter({ hasText: 'Placing the tracts of out' }))
+      .toBeVisible();
+    expect(dialog().querySelector('.scan-series')).toBeNull();
+  });
+
+  test('a volume given as the open scan ends its processing is read once that has ended', async () => {
+    const lobules = working(
+      { stage: 'lobules', fraction: null },
+      { opened: true, stages: ['reading', 'segmenting', 'building', 'lobules'] },
+    );
+    const { scan, read } = store(lobules);
+    render(Fixture, { lang: 'en', scan, dicomTool: dicom([T1]).tool });
+    await open();
+    chooseFolder(['sub-02/anat/T1w.nii.gz']);
+    // The lobules end while the folder's files are unpacked.
+    scan.state = { status: 'idle' };
+    await expect.poll(() => read).toEqual(['T1w.nii.gz']);
+    expect(dialog().querySelector('[role="alert"]')).toBeNull();
   });
 
   test('a scan not yet open, or a folder being measured, offers no TractSeg folder', async () => {

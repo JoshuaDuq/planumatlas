@@ -12,6 +12,7 @@ import {
   weakT1Contrast,
   type ScanStatistics,
 } from './statistics.ts';
+import { hardwareAdapter } from './webgpu.ts';
 
 export const PROVENANCE_FILE = 'provenance.json';
 /** The provenance's form; an archive of an earlier one is refused as an earlier Planum's. */
@@ -159,11 +160,9 @@ export function scanCautions(statistics: Described) {
   ];
 }
 
-/** This browser, and the WebGPU adapter it offers. */
+/** This browser, and the hardware WebGPU adapter it offers (webgpu.ts). */
 export async function browserRuntime(): Promise<BrowserRuntime> {
-  type Adapter = { info?: { vendor: string; architecture: string } };
-  const { gpu } = navigator as { gpu?: { requestAdapter(): Promise<Adapter | null> } };
-  const info = gpu && (await gpu.requestAdapter())?.info;
+  const info = (await hardwareAdapter())?.info;
   return {
     user_agent: navigator.userAgent,
     webgpu: info ? { vendor: info.vendor, architecture: info.architecture } : null,
@@ -331,7 +330,8 @@ export function readProvenance(bytes: ArrayBuffer) {
         !Object.hasOwn(sha256, 'mri/orig.mgz') ||
         !Object.entries(sha256).every(
           ([path, value]) =>
-            /^(mri|surf|label)\//.test(path) &&
+            // tracts/ holds the TractSeg folder's tracts, checked but not read back (export.ts).
+            /^(mri|surf|label|tracts)\//.test(path) &&
             typeof value === 'string' &&
             /^[a-f0-9]{64}$/.test(value),
         ))) ||

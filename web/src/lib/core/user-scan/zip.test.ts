@@ -1,5 +1,5 @@
 import { crc32 as zlibCrc32, deflateRawSync } from 'node:zlib';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { crc32, unzip, zip } from './zip.ts';
 import { readZip } from './zip-test-support.ts';
 
@@ -11,6 +11,8 @@ interface Foreign {
   /** Bytes of extra field in the local header, which the directory record does not repeat. */
   extra?: number;
   crc?: number;
+  /** The size the headers state, where it is not the bytes'. */
+  size?: number;
 }
 
 const concat = (parts: readonly Uint8Array[]) => {
@@ -24,7 +26,7 @@ function foreignZip(entries: readonly Foreign[], comment = ''): Uint8Array {
   const locals: Uint8Array[] = [];
   const records: Uint8Array[] = [];
   let offset = 0;
-  for (const { name, bytes, method = 8, flags = 0, extra = 0, crc } of entries) {
+  for (const { name, bytes, method = 8, flags = 0, extra = 0, crc, size } of entries) {
     const encoded = new TextEncoder().encode(name);
     // Any method but storing deflates here, so that only the method's number differs.
     const data = method === 0 ? bytes : new Uint8Array(deflateRawSync(bytes));
@@ -35,7 +37,7 @@ function foreignZip(entries: readonly Foreign[], comment = ''): Uint8Array {
       view.setUint16(at + 4, method, true);
       view.setUint32(at + 10, crc ?? zlibCrc32(bytes), true);
       view.setUint32(at + 14, data.length, true);
-      view.setUint32(at + 18, bytes.length, true);
+      view.setUint32(at + 18, size ?? bytes.length, true);
       view.setUint16(at + 22, encoded.length, true);
     };
     const local = new Uint8Array(30 + encoded.length + extra + data.length);
@@ -155,5 +157,44 @@ describe('ZIP archives', () => {
     for (const [name, archive] of Object.entries(cases)) {
       await expect(unzip(archive), name).rejects.toMatchObject({ name: 'ScanError', code: 'zip' });
     }
+  });
+
+  it('inflates no entry past the size it states, and none where the files reach 2 GiB', async () => {
+    // The bytes each inflater gives out.
+    let inflated = 0;
+    const Native = DecompressionStream;
+    vi.stubGlobal(
+      'DecompressionStream',
+      class {
+        readonly readable: ReadableStream<Uint8Array>;
+        readonly writable: WritableStream<BufferSource>;
+        constructor(format: CompressionFormat) {
+          const native = new Native(format);
+          this.writable = native.writable;
+          this.readable = native.readable.pipeThrough(
+            new TransformStream({
+              transform(chunk: Uint8Array, out) {
+                inflated += chunk.length;
+                out.enqueue(chunk);
+              },
+            }),
+          );
+        }
+      },
+    );
+    onTestFinished(() => void vi.unstubAllGlobals());
+    // 64 MiB of zeros deflate to 64 KB: a bomb that states 1 KB.
+    const zeros = new Uint8Array(64 * 2 ** 20);
+    const bomb = foreignZip([{ name: 'bomb', bytes: zeros, size: 1024 }]);
+    await expect(unzip(bomb)).rejects.toMatchObject({ name: 'ScanError', code: 'zip' });
+    expect(inflated).toBeLessThan(8 * 2 ** 20);
+    inflated = 0;
+    const half = { bytes: new Uint8Array(16), size: 2 ** 30 };
+    const large = foreignZip([
+      { name: 'a', ...half },
+      { name: 'b', ...half },
+    ]);
+    await expect(unzip(large)).rejects.toMatchObject({ name: 'ScanError', code: 'zip' });
+    expect(inflated).toBe(0);
   });
 });

@@ -151,7 +151,7 @@ export const en = {
     subregionLabels: (file: string) =>
       `This subject’s ${file} holds a label CerebNet does not write.`,
     // A ZIP archive (core/user-scan/zip.ts), and an archive Planum saved (core/user-scan/export.ts).
-    zip: 'This ZIP archive cannot be read. It may be damaged, encrypted, split, 4 GB or larger, or compressed by a method other than deflate.',
+    zip: 'This ZIP archive cannot be read. It may be damaged, encrypted or split, hold 2 GB of files or more, or be compressed by a method other than deflate.',
     archiveOld:
       'This archive was saved by an earlier Planum, and lacks what opening it again needs. Open the scan again, then download a new archive from Statistics.',
     archiveFile: (file: string) =>
@@ -163,6 +163,8 @@ export const en = {
     // A TractSeg output folder (core/user-scan/tracts/folder.ts).
     tractScan:
       'Tracts are added to an open scan. Open the T1 scan first, then choose its TractSeg folder.',
+    tractOnly:
+      'While your scan is processed, only its TractSeg folder is added. Open another scan once it is ready.',
     tractFolder:
       'This TractSeg folder holds none of the bundles Planum draws. It needs bundle_segmentations and TOM_trackings with .tck or .trk files.',
     tractFile: (file: string) =>
@@ -533,7 +535,7 @@ export const fr: typeof en = {
       `Le fichier ${file} de ce sujet n’est pas sur la grille de son aparc+aseg.mgz.`,
     subregionLabels: (file: string) =>
       `Le fichier ${file} de ce sujet contient une étiquette que CerebNet n’écrit pas.`,
-    zip: 'Cette archive ZIP ne peut pas être lue. Elle est peut-être endommagée, chiffrée, découpée, de 4 Go ou plus, ou compressée par une autre méthode que deflate.',
+    zip: 'Cette archive ZIP ne peut pas être lue. Elle est peut-être endommagée, chiffrée ou découpée, contient 2 Go de fichiers ou plus, ou est compressée par une autre méthode que deflate.',
     archiveOld:
       'Cette archive a été enregistrée par une version antérieure de Planum, et il lui manque ce qu’il faut pour la rouvrir. Ouvrez de nouveau l’IRM, puis téléchargez une nouvelle archive depuis Statistiques.',
     archiveFile: (file: string) =>
@@ -544,6 +546,8 @@ export const fr: typeof en = {
       'Une archive s’ouvre seule. Choisissez son fichier ZIP ou son dossier sans autre IRM, sujet ni archive.',
     tractScan:
       'Les faisceaux s’ajoutent à une IRM ouverte. Ouvrez d’abord l’IRM T1, puis choisissez son dossier TractSeg.',
+    tractOnly:
+      'Pendant le traitement de votre IRM, seul son dossier TractSeg s’ajoute. Ouvrez une autre IRM une fois celle-ci prête.',
     tractFolder:
       'Ce dossier TractSeg ne contient aucun des faisceaux que Planum dessine. Il lui faut bundle_segmentations et TOM_trackings avec des fichiers .tck ou .trk.',
     tractFile: (file: string) =>

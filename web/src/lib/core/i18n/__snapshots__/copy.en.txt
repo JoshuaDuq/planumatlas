@@ -3876,7 +3876,7 @@
     "[\"Alpha\"] → \"This subject’s Alpha holds a label CerebNet does not write.\"",
     "[\"\"] → \"This subject’s  holds a label CerebNet does not write.\""
    ],
-   "zip": "This ZIP archive cannot be read. It may be damaged, encrypted, split, 4 GB or larger, or compressed by a method other than deflate.",
+   "zip": "This ZIP archive cannot be read. It may be damaged, encrypted or split, hold 2 GB of files or more, or be compressed by a method other than deflate.",
    "archiveOld": "This archive was saved by an earlier Planum, and lacks what opening it again needs. Open the scan again, then download a new archive from Statistics.",
    "archiveFile": [
     "[\"Alpha\"] → \"This archive is missing Alpha. Open the complete ZIP or export the scan again.\"",
@@ -3888,6 +3888,7 @@
    ],
    "archiveAlone": "An archive is opened alone. Choose its ZIP file or its folder without other scans, subjects or archives.",
    "tractScan": "Tracts are added to an open scan. Open the T1 scan first, then choose its TractSeg folder.",
+   "tractOnly": "While your scan is processed, only its TractSeg folder is added. Open another scan once it is ready.",
    "tractFolder": "This TractSeg folder holds none of the bundles Planum draws. It needs bundle_segmentations and TOM_trackings with .tck or .trk files.",
    "tractFile": [
     "[\"Alpha\"] → \"The file Alpha cannot be read. Tracts are read from MRtrix .tck or TrackVis .trk version 2 files, and bundle masks from NIfTI files on one grid.\"",

@@ -95,11 +95,14 @@ const ZIP64_LOCATOR_BYTES = 20;
 // A field ZIP64 moved to its own record.
 const ZIP64_FIELD = 0xffffffff;
 const ENCRYPTED = 0x0001;
+// The files are held in memory: an archive that states 2 GiB of them or more is refused.
+const UNPACKED_BYTES = 2 ** 31;
 
 /**
  * Every file of a ZIP archive, with its path in it; a folder's own entry is left out. An entry is
  * stored or deflated, as this module and unzip programs write it, and must match its size and CRC-32.
- * An archive that is split, ZIP64, encrypted, compressed another way or damaged is refused (`zip`).
+ * An archive that is split, ZIP64, encrypted, compressed another way or damaged, or whose files
+ * together reach 2 GiB, is refused (`zip`); no entry is inflated past the size it states.
  */
 export async function unzip(archive: Uint8Array): Promise<ZipEntry[]> {
   const refuse = (cause?: unknown): never => {
@@ -129,8 +132,10 @@ export async function unzip(archive: Uint8Array): Promise<ZipEntry[]> {
   ];
   if (disk || directoryDisk || onDisk !== count || offset + size > end) refuse();
 
-  const entries: ZipEntry[] = [];
+  const files: { name: string; method: number; crc: number; length: number; data: Uint8Array }[] =
+    [];
   let at = offset;
+  let total = 0;
   for (let n = 0; n < count; n++) {
     if (u32(at) !== DIRECTORY) refuse();
     const [flags, method, crc, packed, length, nameLength, local] = [
@@ -152,20 +157,36 @@ export async function unzip(archive: Uint8Array): Promise<ZipEntry[]> {
       u32(local) !== LOCAL
     )
       refuse();
+    total += length;
     // The local header's name and extra field may differ in length from the directory's.
     const data = bytes(local + 30 + u16(local + 26) + u16(local + 28), packed);
-    const content =
-      method === STORED
-        ? data.slice()
-        : new Uint8Array(
-            await new Response(
-              new Blob([data as BlobPart])
-                .stream()
-                .pipeThrough(new DecompressionStream('deflate-raw')),
-            )
-              .arrayBuffer()
-              .catch(refuse),
-          );
+    files.push({ name, method, crc, length, data });
+  }
+  if (total >= UNPACKED_BYTES) refuse();
+
+  const inflated = async (data: Uint8Array, length: number) => {
+    const reader = new Blob([data as BlobPart])
+      .stream()
+      .pipeThrough(new DecompressionStream('deflate-raw'))
+      .getReader();
+    // Written in place: the sizes stated are bounded together, and no entry is held twice.
+    const out = new Uint8Array(length);
+    let size = 0;
+    for (;;) {
+      const { done, value } = await reader.read().catch(refuse);
+      if (done) break;
+      if (size + value.length > length) {
+        await reader.cancel();
+        refuse();
+      }
+      out.set(value, size);
+      size += value.length;
+    }
+    return size === length ? out : refuse();
+  };
+  const entries: ZipEntry[] = [];
+  for (const { name, method, crc, length, data } of files) {
+    const content = method === STORED ? data.slice() : await inflated(data, length);
     if (content.length !== length || crc32(content) !== crc) refuse();
     entries.push({ name, bytes: content });
   }

@@ -53,6 +53,7 @@ export type ScanFailure =
   | 'batchVolumes'
   | 'archiveAlone'
   | 'tractScan'
+  | 'tractOnly'
   | 'tractFolder'
   | 'tractFile'
   | 'tractFit';

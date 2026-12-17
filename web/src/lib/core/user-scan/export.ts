@@ -323,7 +323,7 @@ function readme(
     '  with its tool, version and the SHA-256 of its weights, the grid and how the scan was resampled',
     '  onto it, where each atlas’s labels come from, the time each stage took, the registration’s',
     '  checks, the Statistics sheet’s cautions and the browser.',
-    '  exported.sha256 lists the SHA-256 checksums of the files in mri, surf and label.',
+    `  exported.sha256 lists the SHA-256 checksums of the files in mri, surf and label${tracts ? ', and of the tracts' : ''}.`,
     '',
     EXPORT_T1,
     ...(subject

@@ -336,7 +336,26 @@ describe('a FreeSurfer subject among the files of a folder', () => {
     expect(subjectFolder(files)).toMatchObject({ name: 'sub-01_T1w-planum', archive: true });
     // Files that hold no lone ZIP file are as given: a ZIP file within a chosen folder is not read.
     const within = [placed('subjects/saved.zip'), placed('subjects/bert/surf/lh.white')];
-    for (const given of [folder, within]) expect(await unpacked(given)).toBe(given);
+    for (const given of [folder, within]) expect(await unpacked(given)).toEqual(given);
+    // The file manager's hidden files are left out: macOS's AppleDouble files beside each file on
+    // a FAT drive, and under __MACOSX in a ZIP archive Finder made.
+    const anat = [placed('anat/T1w.nii.gz'), placed('anat/._T1w.nii.gz'), placed('anat/.DS_Store')];
+    expect(await unpacked(anat)).toEqual([anat[0]]);
+    const doubled = await unpacked([
+      new File([bytes as BlobPart], 'saved.zip'),
+      new File([], '._saved.zip'),
+    ]);
+    expect(doubled.map(pathOf)).toEqual(files.map((file) => pathOf(file).replace('.ZIP', '.zip')));
+    const finder = await zip(
+      ['bert/mri/orig.mgz', '__MACOSX/bert/mri/._orig.mgz', '__MACOSX/._bert'].map((name) => ({
+        name,
+        bytes: new Uint8Array(1),
+      })),
+      new Date(2026, 11, 17),
+    );
+    expect((await unpacked([new File([finder as BlobPart], 'bert.zip')])).map(pathOf)).toEqual([
+      'bert.zip/bert/mri/orig.mgz',
+    ]);
     // A ZIP file given beside other files is refused, whichever they are.
     for (const other of [folder[0]!, new File([], 'T1w.nii.gz'), new File([], 'other.zip')]) {
       await expect(unpacked([new File([bytes as BlobPart], 'saved.zip'), other])).rejects.toThrow(
@@ -1383,6 +1402,25 @@ describe('the anatomy of a subject', () => {
     });
   }, 120_000);
 
+  it('leaves a warp it refused out of its archive', async () => {
+    stubOcclusionWorkers(cast);
+    const refused = await subjectFiles(
+      NAME,
+      { ...buffers, warp: new TextEncoder().encode('no gzip').buffer },
+      given,
+      fsaverage,
+      { onView() {}, onProgress() {} },
+    );
+    const { coordinate_spaces: spaces } = JSON.parse(
+      new TextDecoder().decode(refused.get('manifest.json')),
+    ) as { coordinate_spaces: CoordinateSpaces };
+    expect(spaces.warp_refused).toEqual({ reason: 'gzip' });
+    const { bytes } = await scanExport(refused, new Date(2026, 11, 10));
+    const names = readZip(bytes).map(({ name }) => name);
+    expect(names).toContain('bert-planum/mri/aseg.mgz');
+    expect(names).not.toContain(`bert-planum/${WARP_FILE}`);
+  }, 120_000);
+
   describe('of a folder an earlier FreeSurfer wrote', () => {
     let older: Map<string, ArrayBuffer>;
     const statisticsOf = (built: ReadonlyMap<string, ArrayBuffer>) =>
@@ -2041,7 +2079,14 @@ describe('the anatomy of a subject', () => {
           defects: meshed,
         },
       });
-      const { name, bytes } = await scanExport(saved, new Date(2026, 11, 8));
+      // With the tracts of a TractSeg folder, which the archive checks and does not read back.
+      const track = 'tracts/AF_left.trk';
+      const withTracts = new Map([
+        ...saved,
+        ['tracts/provenance.json', new TextEncoder().encode('{}').buffer],
+        [track, new Uint8Array([1, 2, 3]).buffer],
+      ]);
+      const { name, bytes } = await scanExport(withTracts, new Date(2026, 11, 8));
       expect(new TextDecoder().decode(readZip(bytes)[0]!.bytes)).toContain(
         'Planum opens it again from Open your scan',
       );
@@ -2053,6 +2098,12 @@ describe('the anatomy of a subject', () => {
         onProgress() {},
       });
       expectReadBack(saved, reopened, 'sub-01_T1w-planum', 'no-licence');
+      const lacking = new Map(subject.files);
+      lacking.delete(track);
+      await expect(readSubjectFiles({ ...subject, files: lacking })).rejects.toMatchObject({
+        code: 'archiveFile',
+        file: track,
+      });
     }, 120_000);
   });
 });

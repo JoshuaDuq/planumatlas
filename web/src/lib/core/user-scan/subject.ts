@@ -112,12 +112,19 @@ const AVERAGE = /^fsaverage(\d|_sym)?$/;
 const named = (root: string): string => root.split('/').at(-2) ?? '';
 
 /**
- * The files given, a lone ZIP archive's files in its place: each named by its path in the archive,
- * under a folder named as the archive, as a chosen folder's files are.
+ * The file manager's hidden files, by a name that begins with a dot: .DS_Store, and the AppleDouble
+ * `._name` macOS writes beside each file on a FAT drive and under `__MACOSX/` in a ZIP archive.
  */
-export async function unpacked(files: File[]): Promise<File[]> {
+const hidden = (name: string) => name.startsWith('.');
+
+/**
+ * The files given, a lone ZIP archive's files in its place: each named by its path in the archive,
+ * under a folder named as the archive, as a chosen folder's files are. Hidden files are left out.
+ */
+export async function unpacked(given: File[]): Promise<File[]> {
+  const files = given.filter((file) => !hidden(file.name));
   const zip = (file: File) => /\.zip$/i.test(file.name);
-  if (files.length > 1) {
+  if (files.length !== 1) {
     // A ZIP file chosen or dropped beside other files is refused; one within a chosen folder is
     // not read, as other files the folder holds are not.
     if (files.some((file) => zip(file) && !pathOf(file).includes('/'))) {
@@ -128,10 +135,12 @@ export async function unpacked(files: File[]): Promise<File[]> {
   const [only] = files;
   if (!zip(only!)) return files;
   const entries = await unzip(new Uint8Array(await only!.arrayBuffer()));
-  return entries.map(({ name, bytes }) => {
-    const file = new File([bytes as BlobPart], name.split('/').at(-1)!);
+  return entries.flatMap(({ name, bytes }) => {
+    const base = name.split('/').at(-1)!;
+    if (hidden(base)) return [];
+    const file = new File([bytes as BlobPart], base);
     Object.defineProperty(file, '_webkitRelativePath', { value: `${only!.name}/${name}` });
-    return file;
+    return [file];
   });
 }
 
@@ -875,12 +884,15 @@ export async function buildSubjectFiles(
             ),
           ]),
         ) as Record<'left' | 'right', number>);
+      const freesurfer = folderFiles(buffers);
+      // MNI152 is not read from a refused warp, which may be no NIfTI the archive can strip (export.ts).
+      if (template?.refused) freesurfer.delete(WARP_FILE);
       return build.measure({
         quality,
         ...(template && { template }),
         ...(partial && { partial_volumes: partial }),
         ...(meanThickness && { mean_thickness: meanThickness }),
-        freesurfer: folderFiles(buffers),
+        freesurfer,
       });
     },
   };

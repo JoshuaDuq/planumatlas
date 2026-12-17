@@ -23,6 +23,7 @@
     VIEW_SIZE,
     type ViewPlane,
   } from '../../lib/core/user-scan/view.ts';
+  import { hardwareAdapter } from '../../lib/core/user-scan/webgpu.ts';
   import type { UserScanStore } from '../../lib/state/user-scan.svelte.ts';
   import type { Language } from '../../lib/types/index.ts';
   import { announce } from '../../lib/ui/announcer.svelte.ts';
@@ -102,14 +103,11 @@
   const CORTICAL = MINDSNAP_CODES.filter(isCortex).length;
   const STRUCTURES = MINDSNAP_CODES.filter((code) => !isCortex(code) && regionId(code)).length;
 
-  // Whether TopoFit can run here, as the scan worker asks it: WebGPU with an adapter.
+  // Whether TopoFit can run here, as the scan worker asks it: WebGPU with a hardware adapter.
   let device = $state<'checking' | 'fits' | 'labels'>('checking');
   $effect(() => {
     if (!open || device !== 'checking') return;
-    const { gpu } = navigator as { gpu?: { requestAdapter(): Promise<unknown> } };
-    void Promise.resolve(gpu?.requestAdapter())
-      .catch(() => null)
-      .then((adapter) => (device = adapter ? 'fits' : 'labels'));
+    void hardwareAdapter().then((adapter) => (device = adapter ? 'fits' : 'labels'));
   });
 
   // Where FreeSurfer registers its users and emails each a license.txt.
@@ -164,6 +162,8 @@
   /** What could not be read before it reached the scan: its name and why. */
   let failed = $state.raw<{ name: string; error: unknown } | null>(null);
   let converting: AbortController | null = null;
+  // Each choice or drop counts; a dropped folder walked after a later one, or after closing, is let go.
+  let given = 0;
   const busy = () => scan.state.status === 'working' || converting !== null;
   /** The open scan is still processed (its lobules, its registration): it takes a TractSeg folder. */
   const takesTracts = $derived(work !== null && work.opened && !work.subject);
@@ -195,28 +195,20 @@
    * measured into one table (batch.ts). Files that hold no subject and exactly one volume, unpacked
    * from a ZIP or not, are read as that volume, whatever else they hold; two or more are refused.
    * DICOM files without a volume are listed. Only a lone series identified as T1w opens directly.
+   * A TractSeg output folder, zipped or not, adds its tracts to the open scan; while that scan is
+   * processed, it is all the dialog takes.
    */
   function take(files: File[], name: string) {
+    given++;
     if (!files.length || converting !== null) return;
-    // A TractSeg output folder holds many volumes and is no scan: its tracts join the open scan.
-    const tracts = tractFolder(files);
-    // A scan being processed takes nothing else.
-    if (scan.state.status === 'working' && !(tracts && takesTracts)) return;
+    const working = scan.state.status === 'working';
+    if (working && !takesTracts) return;
     failed = null;
+    dicom = null;
     scan.dismissBatch();
-    if (tracts) {
-      scan.dismiss();
-      return void run(name, async (signal) => {
-        placing = { name, share: 0 };
-        try {
-          await scan.readTracts(tracts, name, (share) => (placing = { name, share }), signal);
-        } finally {
-          placing = null;
-        }
-      });
-    }
     const volumes = files.filter(({ name }) => VOLUME.test(name));
     if (
+      !working &&
       volumes.length === 1 &&
       // A lone mri/orig.mgz in a subject folder still needs the reconstruction checks.
       volumes[0]!.name !== 'orig.mgz' &&
@@ -232,8 +224,21 @@
         ]),
       );
       const found = await unpacked(files);
-      const scans = batchScans(found);
       if (signal.aborted) return;
+      // A TractSeg output folder holds many volumes and is no scan: its tracts join the open scan.
+      const tracts = tractFolder(found);
+      if (tracts) {
+        placing = { name, share: 0 };
+        try {
+          await scan.readTracts(tracts, name, (share) => (placing = { name, share }), signal);
+        } finally {
+          placing = null;
+        }
+        return;
+      }
+      // The open scan may have ended its processing while the files were unpacked.
+      if (scan.state.status === 'working') throw new ScanError('tractOnly');
+      const scans = batchScans(found);
       if (scans.length > 1) {
         await loadBatchView();
         if (signal.aborted) return;
@@ -242,8 +247,8 @@
       if (scans[0]) return void scan.readSubject(scans[0].subject);
       const volume = loneVolume(found);
       if (volume) return void scan.read(volume);
-      dicom = { status: 'listing', files: files.length };
-      const series = await dicomTool.list(files, signal, (share) => (listed = share));
+      dicom = { status: 'listing', files: found.length };
+      const series = await dicomTool.list(found, signal, (share) => (listed = share));
       if (signal.aborted) return;
       const candidates = series.filter(({ t1w }) => t1w);
       if (series.length === 1 && candidates.length === 1)
@@ -305,9 +310,10 @@
     const folder = entries.find((entry) => entry.isDirectory)?.name;
     const dropped = Array.from(files);
     if (folder === undefined) return take(dropped, named(dropped));
+    const drop = ++given;
     droppedFiles(entries).then(
-      (found) => take(found, folder),
-      (error: unknown) => (failed = { name: folder, error }),
+      (found) => void (drop === given && take(found, folder)),
+      (error: unknown) => void (drop === given && (failed = { name: folder, error })),
     );
   }
   $effect(() => () => clearTimeout(dragEnds));
@@ -331,6 +337,7 @@
   $effect(() => {
     if (open && !wasOpen) void scan.prepare();
     if (wasOpen && !open) {
+      given++;
       scan.dismiss();
       leaveDicom();
       failed = null;
