@@ -8,7 +8,7 @@ const EN_AREAS: Record<KeyGround, string> = {
 };
 const FR_AREAS: Record<KeyGround, string> = {
   tissue: 'Les régions couleur de tissu',
-  scan: 'Les régions où l’examen apparaît',
+  scan: 'Les régions où l’IRM reste visible',
   grey: 'Les régions grises',
 };
 

@@ -1,9 +1,10 @@
 // The F-TRACT section's wording, fetched with it. What it shares with Stimulation responses is in `stimulation`.
 const implantations = (count: number) => (count === 1 ? 'implantation' : 'implantations');
 const areas = (count: number) => (count === 1 ? 'area' : 'areas');
-const aires = (count: number) => (count === 1 ? 'aire' : 'aires');
+// French takes the singular below 2.
+const aires = (count: number) => (count < 2 ? 'aire' : 'aires');
 const delays = (count: number) => (count === 1 ? 'delay' : 'delays');
-const délais = (count: number) => (count === 1 ? 'délai' : 'délais');
+const délais = (count: number) => (count < 2 ? 'délai' : 'délais');
 
 export const en = {
   ftractCounts: (tested: string, count: number) =>

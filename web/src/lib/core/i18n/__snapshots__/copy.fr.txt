@@ -2306,10 +2306,10 @@
    "[\"\",\"Alpha\"] → \"<NBSP>≤<NBSP>r<NBSP><<NBSP>Alpha\""
   ],
   "keyNote": [
-   "[\"Alpha\",\"scan\"] → \"Une teinte plus foncée indique une corrélation moyenne de groupe plus forte avec l’aire nommée dans le titre. Les aires où l’examen apparaît n’ont pas de valeur pour la paire ou ont un r arrondi inférieur à Alpha. Environ la moitié des paires sont sous ce seuil.\"",
+   "[\"Alpha\",\"scan\"] → \"Une teinte plus foncée indique une corrélation moyenne de groupe plus forte avec l’aire nommée dans le titre. Les aires où l’IRM reste visible n’ont pas de valeur pour la paire ou ont un r arrondi inférieur à Alpha. Environ la moitié des paires sont sous ce seuil.\"",
    "[\"\",\"grey\"] → \"Une teinte plus foncée indique une corrélation moyenne de groupe plus forte avec l’aire nommée dans le titre. Les aires grises n’ont pas de valeur pour la paire ou ont un r arrondi inférieur à . Environ la moitié des paires sont sous ce seuil.\"",
    "[\"Alpha\",\"tissue\"] → \"Une teinte plus foncée indique une corrélation moyenne de groupe plus forte avec l’aire nommée dans le titre. Les aires couleur de tissu n’ont pas de valeur pour la paire ou ont un r arrondi inférieur à Alpha. Environ la moitié des paires sont sous ce seuil.\"",
-   "[\"\",\"scan\"] → \"Une teinte plus foncée indique une corrélation moyenne de groupe plus forte avec l’aire nommée dans le titre. Les aires où l’examen apparaît n’ont pas de valeur pour la paire ou ont un r arrondi inférieur à . Environ la moitié des paires sont sous ce seuil.\"",
+   "[\"\",\"scan\"] → \"Une teinte plus foncée indique une corrélation moyenne de groupe plus forte avec l’aire nommée dans le titre. Les aires où l’IRM reste visible n’ont pas de valeur pour la paire ou ont un r arrondi inférieur à . Environ la moitié des paires sont sous ce seuil.\"",
    "[\"Alpha\",\"grey\"] → \"Une teinte plus foncée indique une corrélation moyenne de groupe plus forte avec l’aire nommée dans le titre. Les aires grises n’ont pas de valeur pour la paire ou ont un r arrondi inférieur à Alpha. Environ la moitié des paires sont sous ce seuil.\""
   ]
  },
@@ -3514,11 +3514,11 @@
   "within": "Dans cette aire",
   "more": [
    "[\"Alpha\"] → \"Alpha aires de plus\"",
-   "[\"\"] → \" aires de plus\""
+   "[\"\"] → \" aire de plus\""
   ],
   "ftractRest": [
-   "[\"Alpha\",\"\"] → \"Trop peu de paires ou d’implantations pour un taux<NNBSP>: Alpha aires. Jamais testées<NNBSP>:  aires.\"",
-   "[\"\",\"Alpha\"] → \"Trop peu de paires ou d’implantations pour un taux<NNBSP>:  aires. Jamais testées<NNBSP>: Alpha aires.\""
+   "[\"Alpha\",\"\"] → \"Trop peu de paires ou d’implantations pour un taux<NNBSP>: Alpha aires. Jamais testées<NNBSP>:  aire.\"",
+   "[\"\",\"Alpha\"] → \"Trop peu de paires ou d’implantations pour un taux<NNBSP>:  aire. Jamais testées<NNBSP>: Alpha aires.\""
   ],
   "ftractNote": [
    "[\"Alpha\",\"\",\"Alpha\"] → \"Part des paires stimulation–enregistrement où une impulsion unique a évoqué une réponse (valeur absolue du score z supérieure à 5 en moins de 50<NNBSP>ms), agrégée par F-TRACT sur Alpha personnes épileptiques<NNBSP>; un taux exige  paires issues de Alpha implantations. Non mesuré dans ce cerveau<NNBSP>; chaque hémisphère montre ses propres valeurs.\"",
@@ -3537,7 +3537,7 @@
   "delayHeading": "Délai du pic selon la distance",
   "delayPlot": [
    "[\"Alpha\"] → \"Délai du pic selon la distance entre centroïdes, Alpha aires\"",
-   "[\"\"] → \"Délai du pic selon la distance entre centroïdes,  aires\""
+   "[\"\"] → \"Délai du pic selon la distance entre centroïdes,  aire\""
   ],
   "distanceAxis": "Distance entre centroïdes, mm",
   "delayAxis": "Délai du pic, ms",
@@ -3547,7 +3547,7 @@
   ],
   "delayUnplotted": [
    "[\"Alpha\"] → \"Non tracés, faute de distance dans ce cerveau<NNBSP>: Alpha délais dans cette aire ou avec une aire qu’il ne porte pas.\"",
-   "[\"\"] → \"Non tracés, faute de distance dans ce cerveau<NNBSP>:  délais dans cette aire ou avec une aire qu’il ne porte pas.\""
+   "[\"\"] → \"Non tracés, faute de distance dans ce cerveau<NNBSP>:  délai dans cette aire ou avec une aire qu’il ne porte pas.\""
   ],
   "noDelays": [
    "[\"Alpha\"] → \"Aucun délai de pic de ce côté<NNBSP>: F-TRACT n’en donne que là où au moins Alpha paires ont répondu.\"",

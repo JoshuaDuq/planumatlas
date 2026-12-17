@@ -72,7 +72,7 @@
    "[\"\",2,183] → \"Near tie on  of this region’s rated boundary · 2 of 183 boundaries soft\"",
    "[\"Alpha\",183,12345] → \"Near tie on Alpha of this region’s rated boundary · 183 of 12345 boundaries soft\"",
    "[\"\",12345,0] → \"Near tie on  of this region’s rated boundary · 12345 of 0 boundaries soft\"",
-   "[\"Alpha\",0,1] → \"Near tie on Alpha of this region’s rated boundary · 0 of 1 boundaries soft\""
+   "[\"Alpha\",0,1] → \"Near tie on Alpha of this region’s rated boundary · 0 of 1 boundary soft\""
   ],
   "soft": "soft",
   "firm": "firm",

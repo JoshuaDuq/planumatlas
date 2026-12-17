@@ -1,7 +1,7 @@
 export const en = {
   heading: 'Boundary certainty',
   summary: (share: string, soft: number, total: number) =>
-    `Near tie on ${share} of this region’s rated boundary · ${soft} of ${total} boundaries soft`,
+    `Near tie on ${share} of this region’s rated boundary · ${soft} of ${total} ${total === 1 ? 'boundary' : 'boundaries'} soft`,
   soft: 'soft',
   firm: 'firm',
   more: (count: number) =>
