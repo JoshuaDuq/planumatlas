@@ -67,6 +67,9 @@ describe('FreeSurfer annotations', () => {
     const duplicate = bytes.slice();
     duplicate.set(int(0), 12);
     expect(() => readOwnAnnotation(duplicate)).toThrow(refused);
+    // No vertices, then a table of three entries whose name length, -24, steps back to the entry's start.
+    const negative = [0, 1, -2, 1, 0, 3, 0, -24, 0, 0, 0, 0].flatMap((value) => [...int(value)]);
+    expect(() => readOwnAnnotation(Uint8Array.from(negative))).toThrow(refused);
     // The older table format, which numbers no entry.
     const old = bytes.slice();
     old.set(int(2), 4 + 2 * 8 + 4);

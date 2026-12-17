@@ -81,8 +81,9 @@ function orientation(codes: string): [number, number][] | null {
  * A reader's TrackVis .trk version 2 file as scanner RAS millimetres, by nibabel's
  * `get_affine_trackvis_to_rasmm`: voxel millimetres to voxels, half a voxel back to the centre, the
  * header's `voxel_order` turned to the order `vox_to_ras` implies, then `vox_to_ras`. TractSeg writes
- * `voxel_order` RAS over a matrix that is LAS; tract-decode.ts, which reads Planum's own files, does
- * not read the field. Scalars and properties are skipped.
+ * `voxel_order` RAS over a matrix that is LAS; an empty one is TrackVis's default, LPS.
+ * tract-decode.ts, which reads Planum's own files, does not read the field. Scalars and properties
+ * are skipped.
  */
 export function readTrk(buffer: ArrayBuffer): Lines {
   if (
@@ -103,7 +104,8 @@ export function readTrk(buffer: ArrayBuffer): Lines {
     throw new Error('The TRK header lacks its grid.');
   if (scalars < 0 || scalars > 10 || properties < 0 || properties > 10)
     throw new Error('A TRK file holds 0 to 10 scalars and properties.');
-  const stated = orientation(new TextDecoder().decode(new Uint8Array(buffer, 948, 3)));
+  const order = new TextDecoder().decode(new Uint8Array(buffer, 948, 3));
+  const stated = orientation(order === '\0\0\0' ? 'LPS' : order);
   const affine = orientation(axisCodes(toRas));
   if (!stated || !affine)
     throw new Error('The TRK header’s voxel order or matrix is not one of the 48 orientations.');

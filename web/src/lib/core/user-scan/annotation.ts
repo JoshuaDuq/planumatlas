@@ -124,6 +124,7 @@ export function readAnnotation(bytes: Uint8Array): Annotation {
   let at = 0;
   const int = () => view.getInt32((at += 4) - 4);
   const text = (length: number) => {
+    if (length < 0 || length > bytes.length - at) throw new Error(`Invalid name length ${length}`);
     const raw = bytes.subarray(at, (at += length));
     const end = raw.indexOf(0);
     return new TextDecoder().decode(end < 0 ? raw : raw.subarray(0, end));

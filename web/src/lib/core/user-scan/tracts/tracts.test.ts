@@ -105,6 +105,15 @@ describe('readTrk', () => {
     );
   });
 
+  it('takes an empty voxel order as LPS, as nibabel does', () => {
+    const read = readTrk(trkFile('', las, body));
+    // What nibabel 5.5.0 reads from these bytes, with a warning.
+    close(
+      read.points,
+      [-10, -15.75, 30, -11.5, -16.75, 31, -13, -17.25, 33, 40, -40.75, 0, 41, -41.75, 1],
+    );
+  });
+
   it('skips the scalars after each point and the properties after each streamline', () => {
     const plain = new Float32Array(body.buffer.slice(4, 40));
     // Three points with one scalar each, then two properties.
