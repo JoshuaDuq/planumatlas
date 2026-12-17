@@ -325,6 +325,26 @@ test('the cortex takes the chosen surface without a map, and the pial under a cu
   await vi.waitFor(() => assert.ok(Math.abs(x() - 0.03) < 1e-7));
 });
 
+test('a surface asked for while another is downloading overtakes it, the drawn pial included', async () => {
+  const { userMap, atlas, mesh } = setup();
+  // The shown atlas is recorded as drawn on the pial.
+  atlas.dispatchEvent(new Event('change'));
+  const envelopes = await atlas.ensureEnvelopes();
+  let release!: () => void;
+  const downloads = new Promise<void>((resolve) => (release = resolve));
+  atlas.ensureEnvelopes = async () => {
+    await downloads;
+    return envelopes;
+  };
+  userMap.setSurface('white');
+  userMap.setSurface('pial');
+  release();
+  // Everything after the downloads is microtasks: one task lets the move to the white land or stop.
+  await new Promise((resolve) => setTimeout(resolve));
+  assert.equal(mesh.geometry.getAttribute('position').array[0], Math.fround(0.01));
+  assert.equal(userMap.drawnSurface(), 'pial');
+});
+
 test('a file the worker refused rejects with its code, for the overlay to word', async () => {
   const { first } = setup();
   FakeWorker.refusal = {

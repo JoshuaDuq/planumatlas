@@ -332,11 +332,12 @@ export function createUserMap({
 
   /** Move the drawn atlas's parcels onto the surface wanted, and the last one back to the pial. */
   const placeSurface = async () => {
+    // Asking for the surface still drawn also stops a move that is waiting on its downloads.
+    const ask = ++surfaceRequest;
     const id = atlas.settings.atlas;
     const layer = atlas.layers.get(id) ?? null;
     const surface = wantedSurface();
     if (drawnSurface.layer === layer && drawnSurface.surface === surface) return;
-    const ask = ++surfaceRequest;
     // A released layer took its moved parcels with it.
     const moved = atlas.layers.get(drawnSurface.atlas) === drawnSurface.layer;
     if (drawnSurface.layer && moved && drawnSurface.surface !== 'pial') {
