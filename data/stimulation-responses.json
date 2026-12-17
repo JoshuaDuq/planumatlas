@@ -10585,16 +10585,9 @@
   {
    "parcel": "S_temporal_transverse",
    "channels": {
-    "FG": 8,
-    "INS": 2,
-    "MTG": 4,
-    "OCC": 2,
-    "OFC": 5,
-    "PHG": 15,
-    "STG": 13,
-    "TP": 10
+    "STG": 13
    },
-   "subjects": 21
+   "subjects": 6
   }
  ]
 }

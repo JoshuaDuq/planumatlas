@@ -168,7 +168,11 @@ def destrieux(channels, electrodes, spheres, cortical):
         )
         for key, (label, side) in channels.items():
             if side == hemisphere and label in cortical and key in vertices:
-                counts, people = landed[names[annotation[nearest[vertices[key]]]].decode()]
+                code = annotation[nearest[vertices[key]]]
+                # The medial wall is unlabelled (-1), not in Medial_wall: such a channel lands nowhere.
+                if code < 0:
+                    continue
+                counts, people = landed[names[code].decode()]
                 counts[label] += 1
                 people.add(key[0])
     return [{"parcel": parcel, "channels": dict(sorted(counts.items())), "subjects": len(people)}

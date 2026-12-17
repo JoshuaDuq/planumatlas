@@ -1,6 +1,8 @@
 import csv
 import json
+from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
 from brain_model.layers import stimulation_responses
@@ -127,6 +129,27 @@ def test_a_table_that_contradicts_itself_stops_the_fetch(tmp_path, row, message)
     table = write_table(tmp_path / "t.csv", [("S1", "A1-A2", "B1-B2", "LFC", "INS", "-30", "-35", "1"), row])
     with pytest.raises(SystemExit, match=message):
         fetch.read_table(table, {"LFC", "INS", "OFC"})
+
+
+def test_a_channel_on_the_unlabelled_medial_wall_lands_in_no_parcel(tmp_path, monkeypatch):
+    # fsaverage's aparc.a2009s gives the medial wall -1, which indexes the last name.
+    sphere = np.eye(3, dtype=np.float32)
+    monkeypatch.setattr(fetch, "read_geometry", lambda path: (sphere, None))
+    monkeypatch.setattr(
+        fetch, "read_annot", lambda path: (np.array([0, -1, 1]), None, [b"G_first", b"S_last"])
+    )
+    monkeypatch.setattr(
+        fetch.nib, "load", lambda path: SimpleNamespace(darrays=[SimpleNamespace(data=sphere)])
+    )
+    electrodes = tmp_path / "S1.csv"
+    electrodes.write_text("elec,vI32k\nA1-A2,0\nB1-B2,1\nC1-C2,2\n")
+    channels = {("S1", "A1-A2"): ("LFC", "lh"), ("S1", "B1-B2"): ("PHG", "lh"),
+                ("S1", "C1-C2"): ("STG", "lh")}
+    landed = fetch.destrieux(channels, {"S1": electrodes}, {"lh": "sphere"}, {"LFC", "PHG", "STG"})
+    assert landed == [
+        {"parcel": "G_first", "channels": {"LFC": 1}, "subjects": 1},
+        {"parcel": "S_last", "channels": {"STG": 1}, "subjects": 1},
+    ]
 
 
 def test_the_published_file_is_the_layer_output():

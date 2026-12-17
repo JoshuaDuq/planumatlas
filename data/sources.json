@@ -1456,7 +1456,7 @@
     },
     {
       "path": "data/stimulation-responses.json",
-      "sha256": "77efab0d12f05712c495867e47159055a00522847f357f42ce02cff0615d0115",
+      "sha256": "1eba71b0463d43536947c35eeaad07cb1bc83ba5e38ecf7e72fef0b5fe4f6934",
       "derived_from": [
         {
           "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/metaTable.csv",
