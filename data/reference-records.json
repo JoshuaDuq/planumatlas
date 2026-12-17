@@ -35608,6 +35608,35 @@
    "publisher": "Zenodo",
    "corrections": []
   },
+  "doi:10.5522/04/24243835": {
+   "doi": "10.5522/04/24243835",
+   "doi_source": "datacite",
+   "type": "dataset",
+   "title": "Registered histology, MRI, and manual annotations of over 300 brain regions in 5 human hemispheres (data from ERC Starting Grant 677697 \"BUNGEE-TOOLS\")",
+   "authors": [
+    "Iglesias Gonzalez E",
+    "Casamitjana A",
+    "Atzeni A",
+    "Billot B",
+    "Thomas D",
+    "Blackburn E",
+    "Hughes J",
+    "Althonayan J",
+    "Peter L",
+    "Mancini M",
+    "Robinson N",
+    "Schmidt P",
+    "Crampsie S"
+   ],
+   "year": 2023,
+   "journal": null,
+   "book": null,
+   "volume": null,
+   "issue": null,
+   "pages": null,
+   "publisher": "University College London",
+   "corrections": []
+  },
   "doi:10.6084/m9.figshare.3498446.v2": {
    "doi": "10.6084/m9.figshare.3498446.v2",
    "doi_source": "datacite",

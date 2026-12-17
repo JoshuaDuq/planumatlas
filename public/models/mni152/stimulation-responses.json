@@ -10540,6 +10540,15 @@
       "subjects": 22,
       "share": 0.6273291925465838
     },
+    "destrieux:left:75": {
+      "labels": [
+        "STG"
+      ],
+      "basis": "contacts",
+      "channels": 13,
+      "subjects": 6,
+      "share": 1.0
+    },
     "destrieux:left:9": {
       "labels": [
         "PMC"
@@ -10917,6 +10926,15 @@
       "channels": 161,
       "subjects": 22,
       "share": 0.6273291925465838
+    },
+    "destrieux:right:75": {
+      "labels": [
+        "STG"
+      ],
+      "basis": "contacts",
+      "channels": 13,
+      "subjects": 6,
+      "share": 1.0
     },
     "destrieux:right:9": {
       "labels": [

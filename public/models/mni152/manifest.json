@@ -2466,12 +2466,13 @@
         "right_IX": 0.8294,
         "left_X": 0.5895,
         "right_X": 0.8043,
+        "vermis_VI": 0.8285,
         "vermis_VII": 0.841,
         "vermis_VIII": 0.8147,
         "vermis_IX": 0.6781,
         "vermis_X": 0.6979
       },
-      "lobule_dice_mean": 0.7633,
+      "lobule_dice_mean": 0.7659,
       "cerebellar_cortex_covered": 0.9509,
       "side_agreement": 0.9941
     },
@@ -2963,7 +2964,7 @@
       "order": "F",
       "compression": "gzip",
       "byte_length": 2678940,
-      "sha256": "c212e87d5960bfdcb034b0e48900e86f6278ba1702c10a56b6d6b9c4b02ad89f",
+      "sha256": "fb7f1a735d4a6f6f57b5a9fbb8c15609952c2c36a41ab8460811dfa511aa8162",
       "decoded_sha256": "cbc0cd8eb95c8900e613999101d7d3f3f2bd6b767e2c6aa522c30582ac65b156",
       "voxel_to_surface_ras_mm": [
         [
@@ -98037,22 +98038,22 @@
         111,
         182
       ],
-      "voxel_count": 115771,
+      "voxel_count": 94813,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 115771.0,
+      "segmentation_volume_mm3": 94813.0,
       "centroid_ras_mm": [
-        -13.236864154235517,
-        14.31842171182766,
-        25.581207729051318
+        -13.210108318479534,
+        14.108698174300992,
+        23.313311465727274
       ],
       "anchor_ras_mm": [
         -13.0,
         14.0,
-        26.0
+        23.0
       ]
     },
     {
@@ -98076,22 +98077,22 @@
         111,
         182
       ],
-      "voxel_count": 112590,
+      "voxel_count": 84665,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 112590.0,
+      "segmentation_volume_mm3": 84665.0,
       "centroid_ras_mm": [
-        9.10214050981437,
-        12.386721733724132,
-        26.25091926458833
+        10.352034488867892,
+        12.719884249689954,
+        24.02852418354692
       ],
       "anchor_ras_mm": [
-        9.0,
-        12.0,
-        26.0
+        10.0,
+        13.0,
+        24.0
       ]
     },
     {
@@ -98115,17 +98116,17 @@
         184,
         226
       ],
-      "voxel_count": 7340,
+      "voxel_count": 7121,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 7340.0,
+      "segmentation_volume_mm3": 7121.0,
       "centroid_ras_mm": [
-        -9.845504087193461,
-        25.53365122615804,
-        1.5607629427792915
+        -10.028085942985536,
+        25.648785282965875,
+        1.5846089032439263
       ],
       "anchor_ras_mm": [
         -9.0,
@@ -98154,17 +98155,17 @@
         184,
         226
       ],
-      "voxel_count": 7264,
+      "voxel_count": 6788,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 7264.0,
+      "segmentation_volume_mm3": 6788.0,
       "centroid_ras_mm": [
-        6.258810572687224,
-        25.98375550660793,
-        1.1474394273127753
+        6.664555097230407,
+        26.55848556275781,
+        0.8358868591632292
       ],
       "anchor_ras_mm": [
         5.0,
@@ -98232,17 +98233,17 @@
         224,
         190
       ],
-      "voxel_count": 18288,
+      "voxel_count": 17949,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 18288.0,
+      "segmentation_volume_mm3": 17949.0,
       "centroid_ras_mm": [
-        17.82534995625547,
-        16.412237532808398,
-        -8.604330708661417
+        17.986405927906848,
+        16.418296283915538,
+        -8.699147584823667
       ],
       "anchor_ras_mm": [
         18.0,
@@ -98271,22 +98272,22 @@
         143,
         91
       ],
-      "voxel_count": 150464,
+      "voxel_count": 104438,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 150464.0,
+      "segmentation_volume_mm3": 104438.0,
       "centroid_ras_mm": [
-        -32.074416471714166,
-        42.05224505529562,
-        -2.802284931943854
+        -30.006013136980794,
+        40.40711235374098,
+        -5.246203489151458
       ],
       "anchor_ras_mm": [
-        -32.0,
-        42.0,
-        -3.0
+        -30.0,
+        40.0,
+        -5.0
       ]
     },
     {
@@ -98310,22 +98311,22 @@
         143,
         91
       ],
-      "voxel_count": 153226,
+      "voxel_count": 117585,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 153226.0,
+      "segmentation_volume_mm3": 117585.0,
       "centroid_ras_mm": [
-        28.19082923263676,
-        42.56896349183559,
-        -2.0635662354952813
+        27.711340732236255,
+        40.81280775609134,
+        -3.5407577497129736
       ],
       "anchor_ras_mm": [
         28.0,
-        43.0,
-        -2.0
+        41.0,
+        -4.0
       ]
     },
     {
@@ -98349,22 +98350,22 @@
         196,
         127
       ],
-      "voxel_count": 79098,
+      "voxel_count": 54657,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 79098.0,
+      "segmentation_volume_mm3": 54657.0,
       "centroid_ras_mm": [
-        -42.93620571948722,
-        -18.058282131027333,
-        22.061505979923638
+        -40.93404321495874,
+        -17.965347530965843,
+        19.224728763012973
       ],
       "anchor_ras_mm": [
-        -43.0,
+        -41.0,
         -18.0,
-        22.0
+        19.0
       ]
     },
     {
@@ -98388,22 +98389,22 @@
         196,
         127
       ],
-      "voxel_count": 78731,
+      "voxel_count": 59964,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 78731.0,
+      "segmentation_volume_mm3": 59964.0,
       "centroid_ras_mm": [
-        39.30577536167456,
-        -16.29741778968894,
-        22.451867752219584
+        38.79859582416116,
+        -15.320275498632514,
+        19.59914281902475
       ],
       "anchor_ras_mm": [
         39.0,
-        -16.0,
-        22.0
+        -15.0,
+        20.0
       ]
     },
     {
@@ -98427,21 +98428,21 @@
         110,
         110
       ],
-      "voxel_count": 98591,
+      "voxel_count": 75090,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 98591.0,
+      "segmentation_volume_mm3": 75090.0,
       "centroid_ras_mm": [
-        -45.77942205678003,
-        -1.0403282246858232,
-        -26.93249890963678
+        -43.93824743640964,
+        -1.7402849913437208,
+        -27.137994406711947
       ],
       "anchor_ras_mm": [
-        -46.0,
-        -1.0,
+        -44.0,
+        -2.0,
         -27.0
       ]
     },
@@ -98466,22 +98467,22 @@
         110,
         110
       ],
-      "voxel_count": 98568,
+      "voxel_count": 81663,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 98568.0,
+      "segmentation_volume_mm3": 81663.0,
       "centroid_ras_mm": [
-        41.741660579498415,
-        0.937048535021508,
-        -27.520138381624868
+        41.900297564380445,
+        -0.3212593218471033,
+        -27.18395111617256
       ],
       "anchor_ras_mm": [
         42.0,
-        1.0,
-        -28.0
+        0.0,
+        -27.0
       ]
     },
     {
@@ -98505,21 +98506,21 @@
         206,
         57
       ],
-      "voxel_count": 24304,
+      "voxel_count": 18987,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 24304.0,
+      "segmentation_volume_mm3": 18987.0,
       "centroid_ras_mm": [
-        -38.53221691902567,
-        -51.42507406188282,
-        -0.7681451612903226
+        -37.21288249855164,
+        -50.30552483278032,
+        -0.659345868225628
       ],
       "anchor_ras_mm": [
-        -39.0,
-        -51.0,
+        -37.0,
+        -50.0,
         -1.0
       ]
     },
@@ -98544,21 +98545,21 @@
         206,
         57
       ],
-      "voxel_count": 21557,
+      "voxel_count": 18340,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 21557.0,
+      "segmentation_volume_mm3": 18340.0,
       "centroid_ras_mm": [
-        37.34049264739992,
-        -48.90485689103308,
-        -0.797884677830867
+        37.06673936750273,
+        -48.17306434023991,
+        -1.290948745910578
       ],
       "anchor_ras_mm": [
         37.0,
-        -49.0,
+        -48.0,
         -1.0
       ]
     },
@@ -98583,20 +98584,20 @@
         179,
         169
       ],
-      "voxel_count": 9395,
+      "voxel_count": 7145,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 9395.0,
+      "segmentation_volume_mm3": 7145.0,
       "centroid_ras_mm": [
-        -35.8345928685471,
-        18.97722192655668,
-        -15.82064928153273
+        -34.920643806857946,
+        19.30300909727082,
+        -15.555773268019594
       ],
       "anchor_ras_mm": [
-        -36.0,
+        -35.0,
         19.0,
         -16.0
       ]
@@ -98622,17 +98623,17 @@
         179,
         169
       ],
-      "voxel_count": 9338,
+      "voxel_count": 8763,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 9338.0,
+      "segmentation_volume_mm3": 8763.0,
       "centroid_ras_mm": [
-        31.28582137502677,
-        20.64703362604412,
-        -16.259584493467553
+        31.016775077028417,
+        20.621248430902657,
+        -16.432500285290427
       ],
       "anchor_ras_mm": [
         31.0,
@@ -98661,21 +98662,21 @@
         130,
         43
       ],
-      "voxel_count": 15587,
+      "voxel_count": 14554,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 15587.0,
+      "segmentation_volume_mm3": 14554.0,
       "centroid_ras_mm": [
-        -37.57997048822737,
-        -18.5962661192019,
-        -32.34631423622249
+        -37.414593926068434,
+        -18.429572626082177,
+        -32.20296825614951
       ],
       "anchor_ras_mm": [
-        -38.0,
-        -19.0,
+        -37.0,
+        -18.0,
         -32.0
       ]
     },
@@ -98700,17 +98701,17 @@
         130,
         43
       ],
-      "voxel_count": 14346,
+      "voxel_count": 13471,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 14346.0,
+      "segmentation_volume_mm3": 13471.0,
       "centroid_ras_mm": [
-        33.955597379060364,
-        -18.00599470235606,
-        -31.943189739300152
+        33.945661049662235,
+        -17.937866528097395,
+        -31.971717021750425
       ],
       "anchor_ras_mm": [
         34.0,
@@ -98739,22 +98740,22 @@
         179,
         107
       ],
-      "voxel_count": 85981,
+      "voxel_count": 71441,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 85981.0,
+      "segmentation_volume_mm3": 71441.0,
       "centroid_ras_mm": [
-        -17.017724846186947,
-        -51.81007431874484,
-        -4.513671625126482
+        -17.001973656583754,
+        -51.3424924063213,
+        -5.526770341960499
       ],
       "anchor_ras_mm": [
         -17.0,
-        -52.0,
-        -5.0
+        -51.0,
+        -6.0
       ]
     },
     {
@@ -98778,22 +98779,22 @@
         179,
         107
       ],
-      "voxel_count": 80990,
+      "voxel_count": 66724,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 80990.0,
+      "segmentation_volume_mm3": 66724.0,
       "centroid_ras_mm": [
-        16.11654525250031,
-        -50.273774540066675,
-        -4.367193480676627
+        16.9169264432588,
+        -50.134314489538994,
+        -5.485897128469516
       ],
       "anchor_ras_mm": [
-        16.0,
+        17.0,
         -50.0,
-        -4.0
+        -5.0
       ]
     },
     {
@@ -98817,17 +98818,17 @@
         101,
         29
       ],
-      "voxel_count": 16692,
+      "voxel_count": 16051,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 16692.0,
+      "segmentation_volume_mm3": 16051.0,
       "centroid_ras_mm": [
-        -13.009345794392523,
-        -0.8401629523124851,
-        -14.81170620656602
+        -13.127904803439039,
+        -0.6445704317488007,
+        -14.726621394305651
       ],
       "anchor_ras_mm": [
         -13.0,
@@ -98856,22 +98857,22 @@
         101,
         29
       ],
-      "voxel_count": 15615,
+      "voxel_count": 14320,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 15615.0,
+      "segmentation_volume_mm3": 14320.0,
       "centroid_ras_mm": [
-        9.22907460774896,
-        -1.7447326288824847,
-        -15.29273134806276
+        9.56522346368715,
+        -1.6197625698324023,
+        -15.58554469273743
       ],
       "anchor_ras_mm": [
-        9.0,
+        10.0,
         -2.0,
-        -15.0
+        -16.0
       ]
     },
     {
@@ -98895,17 +98896,17 @@
         207,
         156
       ],
-      "voxel_count": 6460,
+      "voxel_count": 5752,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 6460.0,
+      "segmentation_volume_mm3": 5752.0,
       "centroid_ras_mm": [
-        -26.8656346749226,
-        -4.921207430340557,
-        -26.988544891640867
+        -27.136300417246176,
+        -4.998609179415856,
+        -26.94940890125174
       ],
       "anchor_ras_mm": [
         -27.0,
@@ -98934,20 +98935,20 @@
         207,
         156
       ],
-      "voxel_count": 6374,
+      "voxel_count": 5417,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 6374.0,
+      "segmentation_volume_mm3": 5417.0,
       "centroid_ras_mm": [
-        23.283966112331345,
-        -5.144179479133982,
-        -27.51553184813304
+        23.887945357208785,
+        -5.006645744877238,
+        -27.71995569503415
       ],
       "anchor_ras_mm": [
-        23.0,
+        24.0,
         -5.0,
         -28.0
       ]
@@ -98973,22 +98974,22 @@
         87,
         166
       ],
-      "voxel_count": 13634,
+      "voxel_count": 10467,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 13634.0,
+      "segmentation_volume_mm3": 10467.0,
       "centroid_ras_mm": [
-        -9.21380372597917,
-        -12.47968314507848,
-        -50.89298811794044
+        -8.762491640393618,
+        -13.209420082162989,
+        -49.46097258049107
       ],
       "anchor_ras_mm": [
         -9.0,
-        -12.0,
-        -51.0
+        -13.0,
+        -49.0
       ]
     },
     {
@@ -99012,20 +99013,20 @@
         87,
         166
       ],
-      "voxel_count": 14020,
+      "voxel_count": 12012,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 14020.0,
+      "segmentation_volume_mm3": 12012.0,
       "centroid_ras_mm": [
-        4.403708987161198,
-        -11.864122681883025,
-        -50.36383737517831
+        4.668747918747918,
+        -12.284382284382284,
+        -50.218448218448216
       ],
       "anchor_ras_mm": [
-        4.0,
+        5.0,
         -12.0,
         -50.0
       ]
@@ -99051,22 +99052,22 @@
         157,
         219
       ],
-      "voxel_count": 27894,
+      "voxel_count": 22860,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 27894.0,
+      "segmentation_volume_mm3": 22860.0,
       "centroid_ras_mm": [
-        -19.74080447408045,
-        -33.823438732343874,
-        -35.451351545135154
+        -19.658398950131232,
+        -34.158442694663165,
+        -36.11662292213473
       ],
       "anchor_ras_mm": [
         -20.0,
         -34.0,
-        -35.0
+        -36.0
       ]
     },
     {
@@ -99090,22 +99091,22 @@
         157,
         219
       ],
-      "voxel_count": 28740,
+      "voxel_count": 23479,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 28740.0,
+      "segmentation_volume_mm3": 23479.0,
       "centroid_ras_mm": [
-        15.95929018789144,
-        -32.446903270702855,
-        -35.24763395963814
+        15.9833042293113,
+        -33.05945738745262,
+        -36.088887942416626
       ],
       "anchor_ras_mm": [
         16.0,
-        -32.0,
-        -35.0
+        -33.0,
+        -36.0
       ]
     },
     {
@@ -99129,20 +99130,20 @@
         60,
         138
       ],
-      "voxel_count": 57215,
+      "voxel_count": 45771,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 57215.0,
+      "segmentation_volume_mm3": 45771.0,
       "centroid_ras_mm": [
-        -25.318413003582975,
-        -41.830498995018786,
-        -54.809350694747884
+        -24.15750147473291,
+        -42.41930479998252,
+        -54.78945183631557
       ],
       "anchor_ras_mm": [
-        -25.0,
+        -24.0,
         -42.0,
         -55.0
       ]
@@ -99168,21 +99169,21 @@
         60,
         138
       ],
-      "voxel_count": 58859,
+      "voxel_count": 48603,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 58859.0,
+      "segmentation_volume_mm3": 48603.0,
       "centroid_ras_mm": [
-        20.776092016514042,
-        -41.34834095040691,
-        -54.49418100885166
+        21.220562516717074,
+        -42.01049317943337,
+        -54.453943172232165
       ],
       "anchor_ras_mm": [
         21.0,
-        -41.0,
+        -42.0,
         -54.0
       ]
     },
@@ -101212,7 +101213,7 @@
     "The atlas's anterior cerebral artery territory rests on 29 cases, and its medial lenticulostriate and anterior thalamoperforating territories on anatomical knowledge rather than lesions. It places the anterior choroidal and thalamoperforating territory under the posterior circulation, as published.",
     "Territory borders are where one territory's lesions give way to another's, not watershed zones; border-zone probabilities are not published here.",
     "Functional cerebellar regions are a group atlas (Nettekoven et al. 2024) fused from seven task-based fMRI datasets and registered onto this brain from the SUIT template; this brain's function was not measured. Individual functional boundaries differ from the group's, and the authors show that an individual's own localizer data place them better.",
-    "Registration from a group template places lobule borders a few millimetres off: SUIT's own lobules, carried by the same warp, meet this brain's CerebNet lobules at a mean Dice of 0.76. A region's border on a cut is approximate; a lobule's shares, summed over its whole volume, are steadier.",
+    "Registration from a group template places lobule borders a few millimetres off: SUIT's own lobules, carried by the same warp, meet this brain's CerebNet lobules at a mean Dice of 0.77. A region's border on a cut is approximate; a lobule's shares, summed over its whole volume, are steadier.",
     "Striatal networks are a group atlas (Choi et al. 2012) from 1,000 adults' resting-state connectivity, registered onto this brain from FSL's MNI152 template; this brain's function was not measured. Each voxel takes only the cortical network its connectivity most resembles.",
     "Registration from a group template places network borders a few millimetres off. The atlas reached at least 89% of each striatal structure on this brain (least: right accumbens); the rest takes the network of the nearest voxel it reached in the same structure.",
     "Choi et al. give each voxel a confidence: the fraction of its 25 most correlated cortical vertices that belong to its network. Of this brain's labelled striatum, 1% falls below 0.5, where its network holds only a plurality, and 5% was filled rather than reached; the cut draws both paler.",
@@ -101754,7 +101755,7 @@
       },
       {
         "path": "data/stimulation-responses.json",
-        "sha256": "77efab0d12f05712c495867e47159055a00522847f357f42ce02cff0615d0115",
+        "sha256": "1eba71b0463d43536947c35eeaad07cb1bc83ba5e38ecf7e72fef0b5fe4f6934",
         "derived_from": [
           {
             "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/metaTable.csv",
@@ -101916,7 +101917,7 @@
       },
       {
         "path": "data/disorder-effects.json",
-        "sha256": "58d73cfe332edc568f3175741e8693695028ec2ad513ac9e4af35f7b973200a8",
+        "sha256": "3367928289a5954da05b1022912f77c3e72898d207d67bca7c970d209c0b3e4b",
         "derived_from": [
           {
             "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/scz_case-controls_CortThick.csv",
@@ -102748,7 +102749,7 @@
       },
       {
         "path": "data/mni152/cerebellar-registration.json",
-        "sha256": "c73d1049b488a82873277f74f4e165d22671b6b9560ae2686158358d2347ab04",
+        "sha256": "6deca2b1ea736a642a7f1957610eef4fca366c84ea61fea08a296c2315b8a086",
         "anatomy": "mni152",
         "derived_from": [
           {
@@ -103505,6 +103506,92 @@
         "procedure": "scripts/fetch_language_network.py: the hemisphere's map unpacked unchanged from the figshare archive",
         "citation": "https://doi.org/10.1038/s41597-022-01645-3",
         "license": "CC BY 4.0"
+      },
+      {
+        "path": "data/donor-sections.json",
+        "sha256": "aadc6256a2f6dcefa04773ee8fa9452849f668926001c889fd78ea7fbf4f6c01",
+        "derived_from": [
+          {
+            "url": "https://github.com/UCL/BrainAtlas-P57-16/tree/21b097d599fbeae883119c768ff7897dd438d4d2"
+          },
+          {
+            "url": "https://github.com/UCL/BrainAtlas-P41-16/tree/9c29e15e2eef6db902296f53de636d57fc5aa6a1"
+          },
+          {
+            "url": "https://github.com/UCL/BrainAtlas-P58-16/tree/a74f3a7a679df49a2cc62a15268724b4492ad9cd"
+          },
+          {
+            "url": "https://github.com/UCL/BrainAtlas-P85-18/tree/7cac312e766d603e82928845538f2a2996ec38cb"
+          },
+          {
+            "url": "https://github.com/UCL/BrainAtlas-EX9-19/tree/91c191c3deddca9ef5393349dc1d55f058599b0e"
+          },
+          {
+            "url": "https://ndownloader.figshare.com/files/42561616",
+            "member": "3dAtlas/atlas.labels.argmax.nii.gz",
+            "sha256": "c2cc61bb5522c21c8e0c8a2f5cffa6824a50bc318ea98903a3e7fdb5a7ee423c"
+          }
+        ],
+        "procedure": "scripts/build_donor_sections.py: one Luxol fast blue section per NextBrain label from the five donors' registered sections, cropped around the donor's own label; a label is kept when its code names the same region in the full and simplified atlases (Dice at least 0.5)",
+        "citation": "https://doi.org/10.1038/s41586-025-09708-2, https://doi.org/10.5522/04/24243835",
+        "license": "CC0 1.0"
+      },
+      {
+        "path": "web/src/lib/core/user-scan/cerebnet/cerebnet-axial.onnx",
+        "sha256": "84e2461c8217b72a68748164e6cd09237d7af7953f7d2131df2d0bda577f3b3e",
+        "derived_from": [
+          {
+            "url": "https://github.com/Deep-MI/FastSurfer",
+            "tag": "v2.6.0",
+            "commit": "1dc024735371f65bc4b94a272cf596be6ddf4f21"
+          },
+          {
+            "checkpoint": "CerebNet_axial_v1.0.0.pkl",
+            "sha256": "7e93f3e69dc6a8e7b11d223b59069a9f09f7f48474eb3bd31ea70cee3f603e33",
+            "url": "https://doi.org/10.5281/zenodo.10390742"
+          }
+        ],
+        "procedure": "scripts/prepare_scan_cerebnet.py: FastSurferCNN as CerebNet builds it, converted to ONNX with max pooling and max unpooling rewritten as strided maxima and masks, maxout as elementwise maxima and PReLU as LeakyReLU; float32 weights stored as float16",
+        "citation": "https://doi.org/10.1016/j.neuroimage.2022.119703",
+        "license": "CC BY 4.0: CerebNet Checkpoints v1.0.0 by David K\u00fcgler, Jenny Faber, Emad Bahrami-Rad and Martin Reuter (doi:10.5281/zenodo.10390742), changed by Planum as the procedure states"
+      },
+      {
+        "path": "web/src/lib/core/user-scan/cerebnet/cerebnet-coronal.onnx",
+        "sha256": "5499491078073db9cde7d661b8782a1e1e74dc80e7dc4ab167a4b7efe9396665",
+        "derived_from": [
+          {
+            "url": "https://github.com/Deep-MI/FastSurfer",
+            "tag": "v2.6.0",
+            "commit": "1dc024735371f65bc4b94a272cf596be6ddf4f21"
+          },
+          {
+            "checkpoint": "CerebNet_coronal_v1.0.0.pkl",
+            "sha256": "3a6fb6c3ea1b5f549d00f99840cc9dd406dd1c0552213c7871f5fc0ef5ca9036",
+            "url": "https://doi.org/10.5281/zenodo.10390742"
+          }
+        ],
+        "procedure": "scripts/prepare_scan_cerebnet.py: FastSurferCNN as CerebNet builds it, converted to ONNX with max pooling and max unpooling rewritten as strided maxima and masks, maxout as elementwise maxima and PReLU as LeakyReLU; float32 weights stored as float16",
+        "citation": "https://doi.org/10.1016/j.neuroimage.2022.119703",
+        "license": "CC BY 4.0: CerebNet Checkpoints v1.0.0 by David K\u00fcgler, Jenny Faber, Emad Bahrami-Rad and Martin Reuter (doi:10.5281/zenodo.10390742), changed by Planum as the procedure states"
+      },
+      {
+        "path": "web/src/lib/core/user-scan/cerebnet/cerebnet-sagittal.onnx",
+        "sha256": "dd7e01262549c3a09476ec74bfcdebc7859c58372a4fd5881338bc47604cfcd1",
+        "derived_from": [
+          {
+            "url": "https://github.com/Deep-MI/FastSurfer",
+            "tag": "v2.6.0",
+            "commit": "1dc024735371f65bc4b94a272cf596be6ddf4f21"
+          },
+          {
+            "checkpoint": "CerebNet_sagittal_v1.0.0.pkl",
+            "sha256": "182a3984905035dd99eac640943292ce5a5872e77e0ba87823622758bc3fc495",
+            "url": "https://doi.org/10.5281/zenodo.10390742"
+          }
+        ],
+        "procedure": "scripts/prepare_scan_cerebnet.py: FastSurferCNN as CerebNet builds it, converted to ONNX with max pooling and max unpooling rewritten as strided maxima and masks, maxout as elementwise maxima and PReLU as LeakyReLU; float32 weights stored as float16",
+        "citation": "https://doi.org/10.1016/j.neuroimage.2022.119703",
+        "license": "CC BY 4.0: CerebNet Checkpoints v1.0.0 by David K\u00fcgler, Jenny Faber, Emad Bahrami-Rad and Martin Reuter (doi:10.5281/zenodo.10390742), changed by Planum as the procedure states"
       }
     ]
   },

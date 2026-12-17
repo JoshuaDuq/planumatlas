@@ -663,12 +663,13 @@
         "right_IX": 0.8294,
         "left_X": 0.5895,
         "right_X": 0.8043,
+        "vermis_VI": 0.8285,
         "vermis_VII": 0.841,
         "vermis_VIII": 0.8147,
         "vermis_IX": 0.6781,
         "vermis_X": 0.6979
       },
-      "lobule_dice_mean": 0.7633,
+      "lobule_dice_mean": 0.7659,
       "cerebellar_cortex_covered": 0.9509,
       "side_agreement": 0.9941
     },
@@ -879,7 +880,7 @@
   },
   "stimulation_responses": {
     "pairs": 1243,
-    "regions_with_a_label": 368,
+    "regions_with_a_label": 370,
     "labels_reaching_no_region": [
       "FP",
       "MFC",
