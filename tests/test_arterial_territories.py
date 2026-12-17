@@ -1,10 +1,13 @@
 import json
 
+import nibabel as nib
 import numpy as np
 import pytest
 
 from brain_model.layers import arterial_territories as territories
 from brain_model.sources import ROOT, read_config
+from brain_model.validate_placement import label_at
+from brain_model.validate_volumes import published_codes
 from tests.definitions import read_changed_definition
 
 
@@ -125,6 +128,25 @@ def test_every_territory_region_is_on_its_own_side_and_in_the_cut_labels():
     cut = {label["region_id"] for label in tissues["atlases"][territories.ATLAS_ID]["labels"]}
     assert {region["id"] for region in regions} <= cut
     assert territories.build_regions(read_config("cdmd"), definition()) == regions
+
+
+def test_each_territory_is_sized_and_anchored_on_the_voxels_its_cut_draws():
+    config = read_config("cdmd")
+    tissues = json.loads((ROOT / "public/models/cdmd/tissue-labels.json").read_text())
+    record = tissues["atlases"][territories.ATLAS_ID]
+    image = nib.load(config["source_directory"] / "mri/aparc.a2009s+aseg.mgz")
+    codes = published_codes(config, record, image, territories.ATLAS_ID)
+    drawn = np.bincount(codes.ravel(), minlength=len(record["labels"]))
+    code_of = {
+        label["region_id"]: code for code, label in enumerate(record["labels"])
+        if (label.get("region_id") or "").startswith(f"{territories.ATLAS_ID}:")
+    }
+    for region in published()["regions"]:
+        if region["atlas"] != territories.ATLAS_ID:
+            continue
+        code = code_of[region["id"]]
+        assert region["voxel_count"] == drawn[code], region["id"]
+        assert label_at(codes, image.header.get_vox2ras_tkr(), region["anchor_ras_mm"]) == code, region["id"]
 
 
 def test_a_name_cut_at_a_comma_is_refused_rather_than_published(tmp_path):

@@ -74,7 +74,7 @@ A structure under 100 mm³ takes no shares ([registration landing](registration-
 
 ### Regions and cut volume
 
-`build_regions` made one cut-only region per branch and side, 30 in all (`arterial:<side>:<branch>`). Each region carries its colour, its major artery as system name, its voxel count, its volume and its placement. The function fails if a branch has no voxel. `export_cut_atlas` gave every parenchyma voxel that the atlas reaches its branch label, over the `aparc.a2009s+aseg` labels, and wrote `tissues-arterial.volume` (unsigned 16-bit, cropped). Cerebrospinal fluid, ventricles, choroid plexus and vessel keep their FreeSurfer labels.
+`build_regions` made one cut-only region per branch and side, 30 in all (`arterial:<side>:<branch>`). Each region carries its colour, its major artery as system name, its voxel count, its volume and its placement, all measured on the parenchyma voxels its cut draws (`drawn`). The function fails if a branch has no voxel. `export_cut_atlas` gave every parenchyma voxel that the atlas reaches its branch label, over the `aparc.a2009s+aseg` labels, and wrote `tissues-arterial.volume` (unsigned 16-bit, cropped). Cerebrospinal fluid, ventricles, choroid plexus and vessel keep their FreeSurfer labels.
 
 ## Display
 

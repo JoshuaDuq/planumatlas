@@ -2,7 +2,7 @@
 
 The anchor is where the linked MRI and a cut go to show a region, so landing in its own label is
 the property that matters; it is checked on the published cut volumes for the cortex and aseg,
-and on each other region's source grid.
+and on each other region's source grid, which for arterial territories is the one their cut draws.
 """
 
 import nibabel as nib
@@ -108,7 +108,7 @@ def validate_placements(config, manifest, tissues, nextbrain_source):
             inside(region, grid.labels, grid.voxel_to_surface, {region["source_label_id"]})
     for module, load in (
         (white_matter, lambda: white_matter.load(config)),
-        (arterial_territories, lambda: arterial_territories.load(
+        (arterial_territories, lambda: arterial_territories.drawn(
             config, arterial_territories.read_definition())),
         (cerebellar_functions, lambda: cerebellar_functions.load(config)),
         (striatal_networks, lambda: striatal_networks.load(config)),

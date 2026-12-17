@@ -138,6 +138,14 @@ def load(config, definition):
     return image, values.astype(np.int16)
 
 
+def drawn(config, definition):
+    """The registered atlas as its cut draws it: no artery supplies the background or a fluid space."""
+    image, values = load(config, definition)
+    source = nib.load(config["source_directory"] / "mri/aparc.a2009s+aseg.mgz")
+    validate_same_grid(image, source)
+    return image, np.where(np.isin(np.asarray(source.dataobj), list(NOT_PARENCHYMA)), 0, values)
+
+
 def territory_index(config, definition):
     """The 1-based territory index on aseg's grid (0 for none), and the grid's surface-RAS → voxel matrix."""
     image, values = load(config, definition)
@@ -189,8 +197,8 @@ def is_fluid(region):
 
 
 def build_regions(config, definition):
-    """One cut-only region per branch and hemisphere, sized on the registered volume."""
-    image, values = load(config, definition)
+    """One cut-only region per branch and hemisphere, sized and placed on the voxels its cut draws."""
+    image, values = drawn(config, definition)
     voxel = [float(x) for x in image.header.get_zooms()[:3]]
     placed = placements(
         values,
@@ -274,12 +282,10 @@ def export_cut_atlas(config, definition, image, codes, labels, regions):
     """aparc+aseg's labels, with every parenchyma voxel the atlas reaches taking its territory."""
     from ..labels.volumes import encode_cropped_volume
 
-    territory_image, values = load(config, definition)
+    territory_image, values = drawn(config, definition)
     validate_same_grid(territory_image, image)
-    source = np.asarray(image.dataobj)
     published = {region["id"] for region in regions}
     data = codes.astype(np.int32).copy()
-    parenchyma = ~np.isin(source, list(NOT_PARENCHYMA))
     for territory in definition["territories"]:
         for hemisphere, value in zip(SIDES, territory["values"]):
             identifier = region_id(hemisphere, territory)
@@ -293,7 +299,7 @@ def export_cut_atlas(config, definition, image, codes, labels, regions):
                 "kind": "tissue",
                 "region_id": identifier,
             })
-            data[(values == value) & parenchyma] = len(labels) - 1
+            data[values == value] = len(labels) - 1
     record = encode_cropped_volume(
         nib.MGHImage(data, image.affine, header=image.header.copy()),
         config["output_directory"] / f"tissues-{ATLAS_ID}.volume",
