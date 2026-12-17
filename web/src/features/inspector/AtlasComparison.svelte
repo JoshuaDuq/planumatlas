@@ -208,10 +208,11 @@
   }
 
   async function toggleMatch() {
-    const next = !matching;
+    matching = !matching;
     clear();
     if (failure?.operation === 'overlap') failure = null;
-    if (next)
+    if (!matching) return;
+    try {
       Match ??= await Promise.all([
         import('./ParcelMatch.svelte'),
         import('../../lib/core/i18n/areas/parcel-match.ts'),
@@ -221,7 +222,10 @@
         words,
         source: match.DICE_SOURCE,
       }));
-    matching = next;
+    } catch (error) {
+      matching = false;
+      throw error;
+    }
   }
 
   function retry() {
@@ -349,7 +353,10 @@
     {:else if phase === 'error'}
       <button type="button" class="comparison-retry" onclick={retry}>{copy.retry}</button>
     {/if}
-    <div hidden={phase !== 'ready'} aria-busy={phase === 'loading' || busy !== null}>
+    <div
+      hidden={phase !== 'ready'}
+      aria-busy={phase === 'loading' || busy !== null || (matching && !Match)}
+    >
       {#if comparison}
         <button type="button" class="match-toggle" aria-pressed={matching} onclick={toggleMatch}>
           {copy.match}
@@ -411,7 +418,7 @@
         {#if !outlineAvailable}
           <p class="detail-note" id="{uid}-view-note">{copy.viewNote}</p>
         {/if}
-        {#if !matching}
+        {#if !(matching && Match)}
           <div class="comparison-foot">
             <p>{copy.denominator}</p>
             <button type="button" class="comparison-export" onclick={() => download()}>

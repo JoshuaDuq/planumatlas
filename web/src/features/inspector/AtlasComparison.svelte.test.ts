@@ -757,6 +757,35 @@ describe('focus across a repaint', () => {
   });
 });
 
+describe('Match whole parcels', () => {
+  const toggle = () => root().querySelector<HTMLButtonElement>('.match-toggle')!;
+
+  test('is pressed at once and busy until its chunk arrives', async () => {
+    serve();
+    await mount();
+    await open();
+    toggle().click();
+    flushSync();
+    expect(toggle().getAttribute('aria-pressed')).toBe('true');
+    expect(toggle().parentElement!.getAttribute('aria-busy')).toBe('true');
+    expect(rows().length).toBeGreaterThan(0);
+    await expect.poll(() => toggle().parentElement!.getAttribute('aria-busy')).toBe('false');
+    expect(toggle().getAttribute('aria-pressed')).toBe('true');
+  });
+
+  test('a second press while its chunk loads turns it off', async () => {
+    serve();
+    await mount();
+    await open();
+    toggle().click();
+    toggle().click();
+    await import('./ParcelMatch.svelte');
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(toggle().getAttribute('aria-pressed')).toBe('false');
+    expect(root().querySelector('.comparison-foot')).not.toBeNull();
+  });
+});
+
 describe('Download CSV', () => {
   async function download(lang: 'en' | 'fr') {
     serve();
