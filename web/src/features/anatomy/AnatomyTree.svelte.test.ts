@@ -750,10 +750,10 @@ describe('shortcut keys on a row', () => {
     return reached;
   };
 
-  test('f i c u s h m ? / and 0-6 reach the page from a row, and move no focus', async () => {
+  test('f i c u s h e n m ? / and 0-6 reach the page from a row, and move no focus', async () => {
     mount({ open: ALL });
     focus('d:left:1');
-    const keys = ['f', 'i', 'c', 'u', 's', 'h', 'm', '?', '/', '0', '3', '6'];
+    const keys = ['f', 'i', 'c', 'u', 's', 'h', 'e', 'n', 'm', '?', '/', '0', '3', '6'];
     expect(await pressed(keys)).toEqual(keys);
     expect(active()).toBe(row('d:left:1'));
   });

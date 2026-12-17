@@ -101,19 +101,12 @@
   }: Props = $props();
 
   // The page's own single characters: a row leaves them to the keymap instead of type-ahead.
+  // Undo takes Ctrl or ⌘, so its letter alone is type-ahead.
   const PAGE_KEYS: ReadonlySet<string> = new Set(
-    [
-      SHORTCUT_KEYS.shortcuts,
-      SHORTCUT_KEYS.search,
-      ...Object.values(SHORTCUT_KEYS.views),
-      SHORTCUT_KEYS.focusSelection,
-      SHORTCUT_KEYS.isolate,
-      SHORTCUT_KEYS.cortex,
-      SHORTCUT_KEYS.internal,
-      SHORTCUT_KEYS.spinalCord,
-      SHORTCUT_KEYS.hemisphere,
-      SHORTCUT_KEYS.linkedMri,
-    ].map((key) => key.toLowerCase()),
+    Object.values(SHORTCUT_KEYS)
+      .flatMap((key) => (typeof key === 'string' ? key : Object.values(key)))
+      .filter((key) => key.length === 1 && key !== SHORTCUT_KEYS.undo)
+      .map((key) => key.toLowerCase()),
   );
 
   let root: HTMLElement;
