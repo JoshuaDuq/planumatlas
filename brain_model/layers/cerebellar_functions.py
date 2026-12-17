@@ -32,7 +32,7 @@ SUIT_LOBULES = [
 HEMISPHERIC = {"I_IV": (601, 602), "V": (603, 604), "VI": (605, 607), "CrusI": (608, 610),
                "CrusII": (611, 613), "VIIb": (614, 616), "VIIIa": (617, 619), "VIIIb": (620, 622),
                "IX": (623, 625), "X": (626, 628)}
-VERMIS = {"VII": (("CrusI", "CrusII", "VIIb"), 630), "VIII": (("VIIIa", "VIIIb"), 631),
+VERMIS = {"VI": (("VI",), 606), "VII": (("CrusI", "CrusII", "VIIb"), 630), "VIII": (("VIIIa", "VIIIb"), 631),
           "IX": (("IX",), 624), "X": (("X",), 627)}
 
 

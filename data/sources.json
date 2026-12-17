@@ -1162,7 +1162,7 @@
     },
     {
       "path": "data/cdmd/cerebellar-registration.json",
-      "sha256": "73a8ac9842e50ed8e6301482fa4a6d9246260f16a3563038b2635279060aa1db",
+      "sha256": "8cfd163911e4cf9b585e4e1abc78a91d3806d6731778f0093aa71b828708c006",
       "anatomy": "cdmd",
       "derived_from": [
         {
@@ -3218,7 +3218,7 @@
     },
     {
       "path": "data/mni152/cerebellar-registration.json",
-      "sha256": "c73d1049b488a82873277f74f4e165d22671b6b9560ae2686158358d2347ab04",
+      "sha256": "6deca2b1ea736a642a7f1957610eef4fca366c84ea61fea08a296c2315b8a086",
       "anatomy": "mni152",
       "derived_from": [
         {

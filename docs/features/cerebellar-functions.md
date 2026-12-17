@@ -89,11 +89,11 @@ To minimise the overlap, fill omitted labels outside the selection first. To max
 
 | Test | Criterion | Result |
 | :--- | :--- | :--- |
-| Lobule Dice with CerebNet, mean of 24 units | ≥ 0.6 | 0.65 |
+| Lobule Dice with CerebNet, mean of 25 units | ≥ 0.6 | 0.65 |
 | Cerebellar cortex labelled by the atlas | ≥ 95% | 98.5% |
 | Labelled cortex on its own side | ≥ 97% | 99.5% |
 | `cerebellar_functions.validate` | Committed volume re-measures as its report; every region and share recomputes | Exact |
-| `test_the_shared_lobule_units_match_suit_to_cerebnet` | 24 units; vermal VII = SUIT values 9, 12, 15 → CerebNet 630 | Passes |
+| `test_the_shared_lobule_units_match_suit_to_cerebnet` | 25 units; vermal VI = SUIT value 6 → CerebNet 606; vermal VII = SUIT values 9, 12, 15 → CerebNet 630 | Passes |
 | `test_the_checks_score_agreement_and_a_mirrored_atlas_fails_acceptance` | Mirrored atlas: Dice 0 for left I–IV, side agreement < 0.5 | Passes |
 | `test_a_mirrored_label_header_keeps_its_world_positions_on_the_template_grid` | LAS label image keeps its world positions | Passes |
 | `test_the_published_atlas_keeps_to_the_cortex_and_its_regions_to_their_side` | 32 regions, each on its side and in the cut labels | Passes |

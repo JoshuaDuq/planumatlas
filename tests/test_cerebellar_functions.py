@@ -52,8 +52,9 @@ def test_values_name_each_region_on_its_side():
 
 def test_the_shared_lobule_units_match_suit_to_cerebnet():
     units = functions.lobule_units()
-    assert len(units) == 24
+    assert len(units) == 25
     assert units["left_CrusI"] == ([8], [608]) and units["right_CrusI"] == ([10], [610])
+    assert units["vermis_VI"] == ([6], [606])
     # CerebNet merges the vermis of Crus I, Crus II and VIIb into one unit.
     assert units["vermis_VII"] == ([9, 12, 15], [630])
     assert functions.SUIT_LOBULES[functions.lobule_units()["vermis_IX"][0][0] - 1] == "Vermis_IX"
@@ -79,7 +80,15 @@ def test_the_checks_score_agreement_and_a_mirrored_atlas_fails_acceptance():
     assert measured["side_agreement"] == 1.0
     assert measured["cerebellar_cortex_covered"] == pytest.approx(1 - 1 / aseg.size, abs=1e-4)
     functions.accept(measured, definition())
-    mirrored = functions.checks(values[::-1], lobules[::-1], aseg, cerebnet)
+    # The atlas carried onto the other side: each SUIT lobule takes its partner's value, each label its side's.
+    value = {name: index for index, name in enumerate(functions.SUIT_LOBULES, 1)}
+    partner = {value[name]: value[name.replace("Left", "Right")] for name in value if name.startswith("Left")}
+    partner |= {right: left for left, right in partner.items()}
+    mirrored = functions.checks(
+        np.select([values == 3, values == 19], [19, 3], values),
+        np.vectorize(lambda v: partner.get(int(v), v))(lobules).astype(lobules.dtype),
+        aseg, cerebnet,
+    )
     assert mirrored["lobule_dice"]["left_I_IV"] == 0.0 and mirrored["side_agreement"] < 0.5
     with pytest.raises(ValueError, match="fails acceptance"):
         functions.accept(mirrored, definition())

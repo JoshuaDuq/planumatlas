@@ -49,12 +49,13 @@
       "right_IX": 0.7752,
       "left_X": 0.4852,
       "right_X": 0.6205,
+      "vermis_VI": 0.6712,
       "vermis_VII": 0.7985,
       "vermis_VIII": 0.8117,
       "vermis_IX": 0.6908,
       "vermis_X": 0.6124
     },
-    "lobule_dice_mean": 0.6506,
+    "lobule_dice_mean": 0.6514,
     "cerebellar_cortex_covered": 0.9849,
     "side_agreement": 0.9952
   },
