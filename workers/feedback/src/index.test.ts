@@ -310,6 +310,36 @@ test('mails nothing once an address has sent its share for the minute', async ()
   assert.deepEqual(sent, []);
 });
 
+test('counts an IPv6 subscriber’s whole /64 as one sender', async () => {
+  const { env, keys } = relay();
+  const body = JSON.stringify({ name: '', message: 'Hi', view: VIEW });
+  for (const ip of [
+    '2001:db8:1:2:3:4:5:6',
+    '2001:db8:1:2::9',
+    '2001:db8:1:3::9',
+    '2001:db8::1',
+    '2001::2:3:4:5:6:7',
+  ]) {
+    await worker.fetch(post(body, undefined, { 'cf-connecting-ip': ip }), env);
+  }
+  assert.deepEqual(keys, [
+    '2001:db8:1:2::/64',
+    '2001:db8:1:2::/64',
+    '2001:db8:1:3::/64',
+    '2001:db8:0:0::/64',
+    '2001:0:2:3::/64',
+  ]);
+});
+
+test('puts no control character of the name in the subject', async () => {
+  const { env, sent } = relay();
+  const name = 'Ada\u0000\u001b\r\nBcc: x@example.com\u007f';
+  const body = JSON.stringify({ name, message: 'Hi', view: VIEW });
+  assert.equal((await worker.fetch(post(body), env)).status, 204);
+  const { subject } = sent[0] as { subject: string };
+  assert.equal(subject, 'Planum feedback from Ada Bcc: x@example.com');
+});
+
 test('says the relay failed, readably by the form, when Email Routing refuses the mail', async (t) => {
   const { env } = relay();
   const refusal = new Error('destination address not verified');

@@ -58,7 +58,8 @@ function parse(body: unknown): Feedback | null {
     return null;
   }
   const feedback = {
-    name: name.replace(/\s+/g, ' ').trim(),
+    // It goes into the Subject header: no line end or other control character.
+    name: name.replace(/[\s\u0000-\u001f\u007f]+/g, ' ').trim(),
     ...(typeof email === 'string' && { email }),
     message: message.trim(),
     view,
@@ -75,6 +76,15 @@ function parse(body: unknown): Feedback | null {
 
 function isEmail(text: string): boolean {
   return text.length <= MAX_EMAIL && EMAIL.test(text);
+}
+
+/** Who the rate limit counts: an IPv4 address, or an IPv6 /64, the least one subscriber holds. */
+function sender(ip: string): string {
+  if (!ip.includes(':')) return ip;
+  const [head, tail] = ip.split('::').map((part) => (part ? part.split(':') : []));
+  const zeros = tail ? Array<string>(8 - head!.length - tail.length).fill('0') : [];
+  const groups = [...head!, ...zeros, ...(tail ?? [])];
+  return `${groups.slice(0, 4).join(':')}::/64`;
 }
 
 /** The body as text, or null once it passes MAX_BODY bytes; Content-Length can be absent. */
@@ -121,7 +131,7 @@ export default {
     }
     const ip = request.headers.get('cf-connecting-ip');
     if (!ip) throw new Error('Request without cf-connecting-ip');
-    if (!(await env.LIMIT.limit({ key: ip })).success) {
+    if (!(await env.LIMIT.limit({ key: sender(ip) })).success) {
       // Exposed, so the form can say how long to wait.
       return new Response(null, {
         status: 429,
