@@ -184,8 +184,20 @@ function scanWorker(listener: BuildListener) {
 
 /** How brainchop words weights it could not fetch (its own WEBGPU_NON_RUNTIME_RE). */
 const WEIGHTS_FAILED = /failed to load .* weights|fetching weights for/i;
-/** How brainchop words a worker whose script did not load: an error event without a message. */
-const WORKER_UNLOADED = /worker failed to start or threw: unknown$/;
+/**
+ * How brainchop words a worker whose script did not load: an error event without a message, or
+ * with an empty one.
+ */
+const WORKER_UNLOADED = /worker failed to start or threw: (?:unknown)?$/;
+/**
+ * A fallback module's script or .wasm that was not fetched, as Chrome, Firefox, Safari and
+ * emscripten word it; brainchop passes the error on as `inference-failed`.
+ */
+const MODULE_UNFETCHED =
+  /dynamically imported module|Importing a module script failed|fetching of the wasm failed/i;
+
+/** Segmentations brainchop's worker has not settled; it is released once none is left. */
+let segmenting = 0;
 
 /** `work`, or the abort's reason as soon as `signal` fires. */
 function abortable<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
@@ -218,7 +230,8 @@ export function checkLicence(licence: string): Promise<boolean> {
  * The files of the reader's anatomy: their scan read (so a bad file fails first; a FreeSurfer
  * .mgz or .mgh as NIfTI, mgh.ts), segmented by
  * brainchop's mindsnap on its conformed grid, then meshed and described in a worker. brainchop's
- * worker and GPU device are released once it has segmented, and every worker once `signal` aborts.
+ * worker and GPU device are released once no segmentation is left, and Planum's workers once
+ * `signal` aborts.
  * FreeSurfer's surface fit and registration run only under the reader's `licence`. Where this
  * browser has WebGPU the scan gives its files to `onOpen` first, then is registered and its lobules
  * labelled (scan.ts `buildScanFiles`): its files come here, or null. Without WebGPU they come here
@@ -247,18 +260,26 @@ export async function buildScan(
     if (read.kind !== 'read') throw new Error('The scan worker did not read the scan');
     listener.onRead({ input: read.input, fits: read.fits });
     onProgress({ stage: 'segmenting', fraction: 0 });
-    const brainchop = await scanChunk(import('@brainchop/core/mindsnap'));
+    const brainchop = await abortable(scanChunk(import('@brainchop/core/mindsnap')), signal);
+    // brainchop's worker cannot stop a job: terminated mid-job, the job never settles and every
+    // later segmentation queues behind it until its 15-minute timeout. A cancelled job runs out.
+    segmenting += 1;
+    const segmented = brainchop
+      .segment(buffer, {
+        model: 'mindsnap',
+        saveConform: true,
+        // The scan worker reads the labels; gzipped they would only be inflated again.
+        gzipOutput: false,
+        worker: true,
+        onProgress: ({ progress }) => onProgress({ stage: 'segmenting', fraction: progress }),
+      })
+      .finally(() => {
+        segmenting -= 1;
+        if (segmenting === 0) brainchop.disposeWorker();
+      });
     let result;
     try {
-      result = await abortable(
-        brainchop.segment(buffer, {
-          model: 'mindsnap',
-          saveConform: true,
-          worker: true,
-          onProgress: ({ progress }) => onProgress({ stage: 'segmenting', fraction: progress }),
-        }),
-        signal,
-      );
+      result = await abortable(segmented, signal);
     } catch (error) {
       // An option mindsnap lacks is Planum's mistake, not the reader's file.
       if (!(error instanceof brainchop.BrainchopError) || error.code === 'unsupported-option') {
@@ -270,15 +291,13 @@ export async function buildScan(
         error.code === 'bad-input'
           ? 'input'
           : error.code === 'inference-failed'
-            ? WORKER_UNLOADED.test(error.message)
+            ? WORKER_UNLOADED.test(error.message) || MODULE_UNFETCHED.test(error.message)
               ? 'chunk'
               : 'segmentation'
             : navigator.onLine === false || WEIGHTS_FAILED.test(error.message)
               ? 'download'
               : 'device';
       throw new ScanError(code, { cause: error });
-    } finally {
-      brainchop.disposeWorker();
     }
     const reply = await abortable(
       worker.ask(

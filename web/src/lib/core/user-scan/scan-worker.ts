@@ -3,7 +3,6 @@ import type { LobuleRefusal } from './cerebnet/lobules.ts';
 import type { NiftiImage } from '../user-map/nifti.ts';
 import {
   buildScanFiles,
-  hasWebGpu,
   lobuleWorker,
   readScan,
   scanInput,
@@ -21,6 +20,7 @@ import {
 } from './scan-error.ts';
 import type { SubjectBuffers } from './subject.ts';
 import { scanPlanes, viewBuffers, type ScanViewUpdate } from './view.ts';
+import { hardwareAdapter } from './webgpu.ts';
 
 /** Read the reader's scan and keep it; sent first, so a file that cannot be read fails before segmenting. */
 export interface ReadJob {
@@ -56,7 +56,7 @@ export type ScanJob = ReadJob | BuildJob | SubjectJob;
 /** What the worker knows once it has read the scan: the file, and whether this device fits surfaces. */
 export interface ScanRead {
   input: ScanInput;
-  /** WebGPU has an adapter here, so TopoFit fits the cortex; without one it is meshed from the labels. */
+  /** A hardware WebGPU adapter (webgpu.ts), so TopoFit fits the cortex; without one it is meshed from the labels. */
   fits: boolean;
 }
 
@@ -116,7 +116,7 @@ scope.onmessage = async ({ data: job }) => {
     if (job.kind !== 'build') await live(job.lock);
     if (job.kind === 'read') {
       const scan = await readScan(job.scan);
-      const fits = await hasWebGpu();
+      const fits = (await hardwareAdapter()) !== null;
       // CerebNet's runtime and models come down on its own worker, which needs no licence.
       read = { ...job, scan, fits, cerebnet: fits ? lobuleWorker() : null };
       scope.postMessage({ kind: 'read', input: scanInput(job.file, scan), fits }, []);

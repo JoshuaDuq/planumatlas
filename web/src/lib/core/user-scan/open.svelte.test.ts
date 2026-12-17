@@ -1,5 +1,6 @@
-import { BrainchopError, segment } from '@brainchop/core/mindsnap';
+import { BrainchopError, disposeWorker, segment } from '@brainchop/core/mindsnap';
 import { afterEach, expect, test, vi } from 'vitest';
+import { deferred } from '../../../../test/deferred.ts';
 import { buildScan } from './open.ts';
 import { ScanError } from './scan-error.ts';
 
@@ -104,11 +105,26 @@ test('a segmentation brainchop refuses is named by its cause: the file, the mode
       true,
       'chunk',
     ],
+    ['inference-failed', 'the segmentation worker failed to start or threw: ', true, 'chunk'],
     [
       'inference-failed',
       'the segmentation worker failed to start or threw: a bug',
       true,
       'segmentation',
+    ],
+    // The WebGL2 module's script or .wasm, which brainchop fetches as it falls back.
+    [
+      'inference-failed',
+      'Failed to fetch dynamically imported module: https://planumatlas.com/assets/brainchop-mindsnap-gl-0000.js',
+      true,
+      'chunk',
+    ],
+    ['inference-failed', 'Importing a module script failed.', true, 'chunk'],
+    [
+      'inference-failed',
+      'Aborted(both async and sync fetching of the wasm failed). Build with -sASSERTIONS for more info.',
+      true,
+      'chunk',
     ],
     ['initialization-failed', 'failed to load mindsnap weights from /models/x', true, 'download'],
     ['initialization-failed', 'Error fetching weights for mindsnap', true, 'download'],
@@ -128,4 +144,57 @@ test('a segmentation brainchop refuses is named by its cause: the file, the mode
   const mistake = new BrainchopError('unsupported-option', 'mindsnap has no option crop.');
   vi.mocked(segment).mockRejectedValueOnce(mistake);
   expect(await ended(listener())).toBe(mistake);
+});
+
+test('a cancelled segmentation runs out before brainchop releases its worker, which the next one reuses', async () => {
+  // Terminated mid-job, brainchop's worker never settles the job, and the next one queues behind it.
+  workerThat('', `postMessage({ kind: 'read', input: {}, fits: false });`);
+  vi.mocked(disposeWorker).mockClear();
+  const jobs: ReturnType<typeof deferred<never>>[] = [];
+  const job = () => {
+    jobs.push(deferred<never>());
+    return jobs.at(-1)!.promise;
+  };
+  vi.mocked(segment).mockImplementationOnce(job).mockImplementationOnce(job);
+  const scan = () => {
+    const controller = new AbortController();
+    const file = new File([new Uint8Array(352)], 'T1w.nii');
+    const built = buildScan(file, {} as never, null, listener(), controller.signal);
+    return { controller, built: built.catch((error: unknown) => error) };
+  };
+  const settle = async (index: number) => {
+    jobs[index]!.reject(new BrainchopError('inference-failed', 'The model stopped.'));
+    await jobs[index]!.promise.catch(() => {});
+  };
+
+  const first = scan();
+  await vi.waitFor(() => expect(jobs).toHaveLength(1));
+  expect(segment).toHaveBeenCalledWith(
+    expect.any(ArrayBuffer),
+    expect.objectContaining({ worker: true, gzipOutput: false }),
+  );
+  first.controller.abort();
+  expect(await first.built).toBe(first.controller.signal.reason);
+  const second = scan();
+  await vi.waitFor(() => expect(jobs).toHaveLength(2));
+  await settle(0);
+  expect(disposeWorker).not.toHaveBeenCalled();
+
+  second.controller.abort();
+  await second.built;
+  await settle(1);
+  expect(disposeWorker).toHaveBeenCalledOnce();
+});
+
+test('a scan cancelled before brainchop has loaded starts no segmentation', async () => {
+  workerThat('', `postMessage({ kind: 'read', input: {}, fits: false });`);
+  vi.mocked(segment).mockClear();
+  const controller = new AbortController();
+  const listening = { ...listener(), onRead: () => controller.abort() };
+  const file = new File([new Uint8Array(352)], 'T1w.nii');
+  const error = await buildScan(file, {} as never, null, listening, controller.signal).catch(
+    (cause: unknown) => cause,
+  );
+  expect(error).toBe(controller.signal.reason);
+  expect(segment).not.toHaveBeenCalled();
 });
