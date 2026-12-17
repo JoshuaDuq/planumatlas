@@ -1,7 +1,8 @@
 // The Deficits panels in Chromium: the list and its search, the profile, the region hand-offs, Restore
 // and the related list, over the real catalogs. Every difference from legacy
 // cites docs/decisions/deviations/x2-*.md.
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { flushSync } from 'svelte';
+import { beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
 import { cdp, page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
@@ -483,6 +484,33 @@ describe('opening a deficit', () => {
     await row('aphasia').click();
     expect(document.querySelectorAll('.clinical-profile section[aria-labelledby]')).toHaveLength(0);
     expect(document.querySelectorAll('.clinical-profile section[aria-label]')).toHaveLength(0);
+  });
+});
+
+describe('Compare deficits', () => {
+  const compare = () => page.getByRole('button', { name: 'Compare deficits' });
+
+  test('opens the comparison from the profile', async () => {
+    const { view } = await mount();
+    view.selectedDeficit = 'aphasia';
+    await compare().click();
+    await expect.element(page.getByRole('dialog')).toBeVisible();
+  });
+
+  test('another deficit opened while the dialog’s chunk loads ends the request', async () => {
+    const rejected = vi.fn((event: PromiseRejectionEvent) => event.preventDefault());
+    addEventListener('unhandledrejection', rejected);
+    onTestFinished(() => removeEventListener('unhandledrejection', rejected));
+    const { view } = await mount();
+    view.selectedDeficit = 'aphasia';
+    flushSync();
+    (compare().element() as HTMLElement).click();
+    view.selectedDeficit = 'amnesia';
+    flushSync();
+    await import('./EvidenceComparison.svelte');
+    await settled();
+    expect(rejected).not.toHaveBeenCalled();
+    expect(document.querySelector('dialog[open]')).toBeNull();
   });
 });
 

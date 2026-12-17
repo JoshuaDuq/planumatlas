@@ -13,7 +13,6 @@
   import type { DeficitsExplorer } from './explorer.svelte.ts';
   import LinkRow from '../../lib/ui/LinkRow.svelte';
   import { focusHeading } from '../../lib/ui/focus.ts';
-  import { isKeyboardActivation } from '../../lib/ui/instant.ts';
   import MethodsLink from '../info/MethodsLink.svelte';
 
   let {
@@ -47,7 +46,8 @@
   async function compare(event: MouseEvent) {
     Comparison ??= (await import('./EvidenceComparison.svelte')).default;
     await tick();
-    comparison!.launch(event);
+    // Absent once the reader has left this profile during the download.
+    comparison?.launch(event);
   }
   let findingsSection: HTMLElement;
   let findingsHeading: HTMLHeadingElement;
