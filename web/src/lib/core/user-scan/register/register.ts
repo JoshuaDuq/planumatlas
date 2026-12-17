@@ -63,8 +63,15 @@ function registerHemisphere(
   const fitted = writeSurface(white, faces);
   const side = hemi === 'lh' ? 'left' : 'right';
   const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+  const lock = `planum-register-${crypto.randomUUID()}`;
   return new Promise<Registered>((resolve, reject) => {
     worker.onmessage = ({ data }: MessageEvent<RegisterReply>) => {
+      // The lock granted here is the worker's end; after a reply that settled this, it changes nothing.
+      if (data.kind === 'held') {
+        return void navigator.locks.request(lock, () =>
+          reject(new RegistrationError({ cause: 'worker', side })),
+        );
+      }
       if (data.kind === 'step') return onStep(data.step);
       if (data.kind === 'error') {
         return reject(
@@ -75,20 +82,30 @@ function registerHemisphere(
       }
       if (data.kind !== 'done')
         return reject(new Error(`${hemi} registration replied ${data.kind}`));
-      const remeshed = readSurface(data.white);
-      const registered = readSurface(data.sphereReg);
-      if (registered.vertices.length !== remeshed.vertices.length) {
-        return reject(
-          new Error(`${hemi}.sphere.reg has ${registered.vertices.length / 3} vertices`),
-        );
+      // Files that do not read fail the registration rather than leaving it waiting.
+      try {
+        const remeshed = readSurface(data.white);
+        const registered = readSurface(data.sphereReg);
+        if (registered.vertices.length !== remeshed.vertices.length) {
+          return reject(
+            new Error(`${hemi}.sphere.reg has ${registered.vertices.length / 3} vertices`),
+          );
+        }
+        const folds = countFolds(registered.vertices, registered.faces);
+        resolve({
+          sphere: carrySphere(white, remeshed, registered.vertices),
+          sulc: carryValues(
+            white,
+            readSurface(data.depth.white),
+            readVertexValues(data.depth.sulc),
+          ),
+          check: { distance_error_percent: data.distanceError, folds },
+        });
+      } catch (error) {
+        reject(error);
       }
-      const folds = countFolds(registered.vertices, registered.faces);
-      resolve({
-        sphere: carrySphere(white, remeshed, registered.vertices),
-        sulc: carryValues(white, readSurface(data.depth.white), readVertexValues(data.depth.sulc)),
-        check: { distance_error_percent: data.distanceError, folds },
-      });
     };
+    worker.onmessageerror = () => reject(new RegistrationError({ cause: 'worker', side }));
     // A script that did not load is the registration's code; an error it threw stops the worker.
     worker.onerror = (event) =>
       reject(
@@ -107,9 +124,10 @@ function registerHemisphere(
       },
       { once: true },
     );
-    worker.postMessage({ kind: 'register', hemi, fitted, tools, licence } satisfies RegisterJob, [
-      fitted.buffer,
-    ]);
+    worker.postMessage(
+      { kind: 'register', hemi, fitted, tools, licence, lock } satisfies RegisterJob,
+      [fitted.buffer],
+    );
   }).then((registered) => {
     worker.terminate();
     return registered;

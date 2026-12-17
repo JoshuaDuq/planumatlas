@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from 'vitest';
 import {
   completeLocalFiles,
+  failLocalFiles,
   localAnatomy,
   localFile,
   stageLocalFiles,
@@ -111,6 +112,37 @@ test('keeps a folder once it is measured, with the files its measures give', asy
   serveScan(built('other.nii.gz'));
   await openKeptScan(true, kept);
   expect(served('statistics.json')).toBe('measured');
+});
+
+test('a folder whose measures fail as it waits to be kept is not kept, and says why', async () => {
+  const kept = storage();
+  serveScan(built('bert'), false);
+  const keeping = keepScan(kept).catch((error: unknown) => error);
+  const reason = new Error('The ribbon labels do not cut the parcels drawn');
+  failLocalFiles(reason);
+  const error = await keeping;
+  expect(refusal(error)).toEqual({ code: 'keepFailed', file: 'bert' });
+  expect((error as ScanError).cause).toBe(reason);
+  expect(keptScan(kept)).toBeNull();
+});
+
+test('keepings and forgettings are written in the order asked, each of the scan open when asked', async () => {
+  const kept = storage();
+  serveScan(built('first.nii.gz'));
+  const first = keepScan(kept);
+  serveScan(built('second.nii.gz'));
+  const second = keepScan(kept);
+  // Opened while the first is written: not the scan the second keeping was asked for.
+  serveScan(built('third.nii.gz'));
+  expect([(await first).name, (await second).name]).toEqual(['first.nii.gz', 'second.nii.gz']);
+  expect(keptScan(kept)!.name).toBe('second.nii.gz');
+
+  // Forgotten as it is written: nothing stays kept.
+  const third = keepScan(kept);
+  const forgetting = forgetScan(kept);
+  await Promise.all([third, forgetting]);
+  expect(keptScan(kept)).toBeNull();
+  expect(await openKeptScan(false, kept)).toBeNull();
 });
 
 test('a scan kept from another tab takes the place: this page’s scan is no longer the kept one', async () => {

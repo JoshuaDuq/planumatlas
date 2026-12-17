@@ -401,7 +401,10 @@ export async function composeWorld(
     // The app opens again on the scan as its registration begins, so the page's one store is followed.
     const userScan = pageUserScan({
       open: links.openScan,
-      showAtlases: app.reopen,
+      // An app that shows another subject gives way to the scan only when the reader opens it.
+      showAtlases() {
+        if (view.current.anatomy === SCAN_ANATOMY) app.reopen();
+      },
       registered(staged) {
         if (view.current.anatomy !== SCAN_ANATOMY) return;
         showing?.stop();

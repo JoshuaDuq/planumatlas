@@ -189,7 +189,8 @@ export async function startApp(
         text: adopted === 'atlases' ? copy.atlasesReady : copy.lobulesReady,
       });
     }
-    if (world.userScan.takeTractsPlaced()) {
+    // Tracts placed while another subject showed are said once the scan opens.
+    if (world.view.current.anatomy === SCAN_ANATOMY && world.userScan.takeTractsPlaced()) {
       app.session.notify({
         kind: 'info',
         text: scanCopy(app.language.current).tractsReady,

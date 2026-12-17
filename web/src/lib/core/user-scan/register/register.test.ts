@@ -36,17 +36,28 @@ describe('registeredLayers', () => {
       terminated: boolean;
       onmessage: ((event: { data: unknown }) => void) | null;
       onerror: ((event: Event | { message: string }) => void) | null;
+      onmessageerror: (() => void) | null;
+      lock?: string;
     }[] = [];
+    // The page's requests for each worker's lock, granted when the test ends that worker.
+    const requested = new Map<string, () => void>();
+    vi.stubGlobal('navigator', {
+      locks: { request: (name: string, granted: () => void) => void requested.set(name, granted) },
+    });
     vi.stubGlobal(
       'Worker',
       class {
         terminated = false;
         onmessage = null;
         onerror = null;
+        onmessageerror = null;
         constructor() {
           workers.push(this);
         }
-        postMessage() {}
+        lock?: string;
+        postMessage({ lock }: { lock: string }) {
+          this.lock = lock;
+        }
         terminate() {
           this.terminated = true;
         }
@@ -65,7 +76,7 @@ describe('registeredLayers', () => {
       () => null,
       (error: unknown) => error,
     );
-    return { workers, ended };
+    return { workers, requested, ended };
   };
 
   it('a hemisphere whose worker the browser stopped is named, and the other’s is no longer heard', async () => {
@@ -76,6 +87,19 @@ describe('registeredLayers', () => {
     expect(error).toBeInstanceOf(RegistrationError);
     expect((error as RegistrationError).failure).toEqual({ cause: 'worker', side: 'left' });
     expect(workers[1]!.onmessage).toBeNull();
+  });
+
+  it('a hemisphere whose worker ends without a word, its lock released, is named', async () => {
+    const { workers, requested, ended } = registering();
+    // Watched once the worker says it holds its lock, before any step.
+    expect(requested.size).toBe(0);
+    workers[1]!.onmessage!({ data: { kind: 'held' } });
+    expect([...requested.keys()]).toEqual([workers[1]!.lock]);
+    requested.get(workers[1]!.lock!)!();
+    expect(((await ended) as RegistrationError).failure).toEqual({
+      cause: 'worker',
+      side: 'right',
+    });
   });
 
   it('leaves both workers of a failed registration to end with the worker it runs in', async () => {
@@ -90,6 +114,28 @@ describe('registeredLayers', () => {
     // The browser's error event for a script it did not load carries no message.
     workers[1]!.onerror!(new Event('error'));
     expect(((await ended) as RegistrationError).failure).toEqual({ cause: 'chunk' });
+  });
+
+  it('fails on files the worker gives that do not read, or a reply that cannot be read', async () => {
+    const unread = registering();
+    const empty = new Uint8Array(0);
+    unread.workers[0]!.onmessage!({
+      data: {
+        kind: 'done',
+        white: empty,
+        sphereReg: empty,
+        distanceError: 0,
+        depth: { white: empty, sulc: empty },
+      },
+    });
+    expect(await unread.ended).toBeInstanceOf(Error);
+
+    const garbled = registering();
+    garbled.workers[1]!.onmessageerror!();
+    expect(((await garbled.ended) as RegistrationError).failure).toEqual({
+      cause: 'worker',
+      side: 'right',
+    });
   });
 
   it('carries the cause a worker gives, and an error without one as it is', async () => {

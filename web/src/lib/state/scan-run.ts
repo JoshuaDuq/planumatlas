@@ -14,7 +14,7 @@ import type { BatchScan, BatchState } from '../core/user-scan/batch.ts';
 import type { LobuleRefusal } from '../core/user-scan/cerebnet/lobules.ts';
 import type { ScanListener } from '../core/user-scan/open.ts';
 import { scanShare, scanStages, SUBJECT_STAGES } from '../core/user-scan/progress.ts';
-import { ScanError, type RegistrationFailure } from '../core/user-scan/scan-error.ts';
+import { ScanError, scanChunk, type RegistrationFailure } from '../core/user-scan/scan-error.ts';
 import { serveScan } from './kept-scan.ts';
 import type { BuildSubject, ScanFollower, ScanWork, UserScanState } from './user-scan.svelte.ts';
 
@@ -209,7 +209,7 @@ export async function run(
     // A folder that opened stays open without its measures; what waits on them is given the error.
     if (subject && measuringLocalFiles()) {
       failLocalFiles(error);
-      console.error(error);
+      if (!signal.aborted) console.error(error);
       return { cause: 'unexpected' };
     }
     // An open scan stays open, without the atlases its registration would have given.
@@ -235,10 +235,12 @@ export async function run(
 
 /**
  * Measures the subject folders `scans` one at a time into one table (batch.ts), each through
- * `buildSubject`. Nothing is opened; the masthead follows the queue's figure.
+ * `buildSubject`. Nothing is opened; the masthead follows the queue's figure. Where the code that
+ * measures them cannot be fetched, the batch `name` ends for that.
  */
 export async function runBatch(
   host: ScanHost,
+  name: string,
   scans: readonly BatchScan[],
   buildSubject: BuildSubject,
 ): Promise<void> {
@@ -246,7 +248,12 @@ export async function runBatch(
   const { signal } = (host.running = new AbortController());
   globalThis.addEventListener('beforeunload', asks);
   try {
-    const batch = await import('../core/user-scan/batch.ts');
+    const batch = await scanChunk(import('../core/user-scan/batch.ts')).catch((error: unknown) => {
+      console.error(error);
+      host.state = { status: 'error', error, name };
+      return null;
+    });
+    if (!batch) return;
     await batch.runBatch(
       scans,
       (subject, listener, aborts) => buildSubject(subject, listener, aborts, false),

@@ -950,6 +950,13 @@ describe('DataBar lists', () => {
         'The cortex could not be registered. mris_sphere exited with status 1 on the left hemisphere. Your scan keeps Desikan-Killiany.',
       );
     expect(again()!.textContent.trim()).toBe('Try again');
+    // A batch of folders measured meanwhile leaves nothing to try until it ends.
+    scan.state = Object.assign(working({ stage: 'measuring', fraction: null }, 0.2), {
+      subject: true,
+    });
+    await expect.poll(again).toBeNull();
+    scan.state = { status: 'idle' };
+    await expect.poll(again).not.toBeNull();
     again()!.click();
     expect(tried).toBe(1);
     // The second run is the registration under way, with nothing to try meanwhile.

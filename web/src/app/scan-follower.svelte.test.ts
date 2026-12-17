@@ -19,6 +19,7 @@ import { startApp } from './boot.ts';
 const scan = vi.hoisted(() => ({
   followers: [] as ScanFollower[],
   adopted: null as 'atlases' | 'lobules' | null,
+  placed: false,
 }));
 
 // The index of published brains is a file of the site, which the test page does not serve.
@@ -35,7 +36,11 @@ vi.mock('../lib/state/user-scan.svelte.ts', async (importOriginal) => ({
     return {
       kept: null,
       measuring: false,
-      takeTractsPlaced: () => false,
+      takeTractsPlaced() {
+        const was = scan.placed;
+        scan.placed = false;
+        return was;
+      },
       takeAdopted() {
         const was = scan.adopted;
         scan.adopted = null;
@@ -84,6 +89,7 @@ beforeEach(() => {
   apps = [];
   scan.followers = [];
   scan.adopted = null;
+  scan.placed = false;
   document.body.append(Object.assign(document.createElement('main'), { id: 'viewport' }));
   dialog = document.body.appendChild(document.createElement('dialog'));
   region = document.body.appendChild(document.createElement('p'));
@@ -158,4 +164,27 @@ test('the app that opens on an adopted build says what it added, on the scan alo
   const other = await boot('cdmd');
   expect(other.app.session.state.notice).toBeNull();
   expect(scan.adopted).toBeNull();
+});
+
+test('tracts placed on the scan open it again and are said there; another subject stays open', async () => {
+  const shown = await boot('your-scan');
+  shown.follower.showAtlases();
+  expect(shown.reopened).toHaveLength(1);
+  scan.placed = true;
+  const opened = await boot('your-scan');
+  expect(opened.app.session.state.notice).toMatchObject({
+    text: scanCopy.tractsReady,
+    action: 'show-tracts',
+  });
+
+  // Placed while another subject shows, the tracts are not said there: its Show tracts is its own.
+  const other = await boot('cdmd');
+  other.follower.showAtlases();
+  expect(other.reopened).toEqual([]);
+  scan.placed = true;
+  const still = await boot('cdmd');
+  expect(still.app.session.state.notice).toBeNull();
+  // Said once the reader opens the scan, after any other subject.
+  const later = await boot('your-scan');
+  expect(later.app.session.state.notice?.text).toBe(scanCopy.tractsReady);
 });

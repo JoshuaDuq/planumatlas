@@ -832,13 +832,24 @@ test('a FreeSurfer subject’s folder opens once built, its measures completing 
   expect(measured).toHaveBeenCalledOnce();
   expect(servedAtlases()).toEqual(['desikan']);
 
+  // A measure the reader cancelled is told to what waits on it, and is no error.
+  error.mockClear();
+  const cancelled = store.readSubject(subject);
+  on().onOpen(built(['desikan']));
+  const dropped = measuredLocalFile(url)!;
+  store.cancel();
+  await cancelled;
+  await expect(dropped).rejects.toBeDefined();
+  expect(error).not.toHaveBeenCalled();
+  expect(store.state).toEqual({ status: 'idle' });
+
   // A folder that lacks a file fails as a scan does, with the file named.
   const again = store.readSubject(subject);
   const missing = new ScanError('subjectFile', { file: 'surf/rh.sphere.reg' });
   settle().reject(missing);
   await again;
   expect(store.state).toEqual({ status: 'error', error: missing, name: 'bert' });
-  expect(opened).toHaveBeenCalledTimes(2);
+  expect(opened).toHaveBeenCalledTimes(3);
   error.mockRestore();
 });
 
@@ -1056,6 +1067,45 @@ test('a scan the browser does not keep is named with why, and the scan kept befo
   expect((store.keeping as ScanError).file).toBe('now.nii.gz');
   expect(store.kept).toMatchObject({ name: 'earlier.mgz' });
   expect(store.keepsOpen).toBe(false);
+});
+
+test('each keeping reads the open scan as it is asked, and is said until the last one ends', async () => {
+  const scan = { anatomy: MANIFEST.anatomy, name: 'now.nii.gz', bytes: 2_097_152, id: 'now' };
+  const saves: (() => void)[] = [];
+  const keeper: ScanKeeper = {
+    kept: () => null,
+    keepsOpen: () => false,
+    keep: () => new Promise((resolve) => saves.push(() => resolve(scan))),
+    forget: async () => {},
+  };
+  const { store } = await setup({ keeper });
+  const first = store.keep();
+  const second = store.keep();
+  // Asked of the keeper at once: kept-files.ts reads the files then and queues their write.
+  expect(saves).toHaveLength(2);
+  saves.shift()!();
+  await first;
+  expect(store.keeping).toBe('saving');
+  saves.shift()!();
+  await second;
+  expect([store.kept, store.keeping]).toEqual([scan, null]);
+});
+
+test('another tab’s clear of the whole storage removes the kept scan and the licence', async () => {
+  const scan = { anatomy: MANIFEST.anatomy, name: 'earlier.mgz', bytes: 2_097_152, id: 'earlier' };
+  let cleared = false;
+  const keeper: ScanKeeper = {
+    kept: () => (cleared ? null : scan),
+    keepsOpen: () => false,
+    keep: async () => scan,
+    forget: async () => {},
+  };
+  const { store, kept } = await setup({ keeper });
+  expect([store.kept, store.licence]).toEqual([scan, 'loaded']);
+  cleared = true;
+  delete kept[PREF_KEYS.freesurferLicence];
+  globalThis.dispatchEvent(new StorageEvent('storage', { key: null }));
+  expect([store.kept, store.licence]).toEqual([null, 'none']);
 });
 
 test('a keeper’s own mistake is thrown, not said as the browser’s refusal', async () => {

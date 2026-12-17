@@ -41,15 +41,15 @@ const MODELS: Record<Plane, { url: URL; sha256: string }> = {
 /** A model's bytes, or why they cannot be used: not fetched, or not the bytes published. */
 async function model(plane: Plane): Promise<Uint8Array<ArrayBuffer> | 'download' | 'checksum'> {
   const { url, sha256: expected } = MODELS[plane];
-  let response: Response;
+  let bytes: Uint8Array<ArrayBuffer>;
   try {
-    response = await fetch(url);
+    const response = await fetch(url);
+    if (!response.ok) return 'download';
+    bytes = new Uint8Array(await response.arrayBuffer());
   } catch (error) {
     console.error(error);
     return 'download';
   }
-  if (!response.ok) return 'download';
-  const bytes = new Uint8Array(await response.arrayBuffer());
   return (await sha256Hex(bytes)) === expected ? bytes : 'checksum';
 }
 

@@ -509,8 +509,9 @@
       <!-- An open scan labelling its lobules has a registration to come only where it fitted. -->
       <p class="data-scan-note">{scanCopy.atlasesFollow} {percent(state.share, lang)}</p>
     {:else if scan.registrationFailure}
-      <!-- It runs again under a licence FreeSurfer accepts: one it refused is loaded again first. -->
-      {#if scan.licence === 'loaded'}
+      <!-- It runs again under a licence FreeSurfer accepts: one it refused is loaded again first.
+           A batch measuring meanwhile holds the scan's run. -->
+      {#if scan.licence === 'loaded' && state.status !== 'working'}
         <button type="button" class="data-scan-open" onclick={() => void scan.registerAgain()}>
           {scanCopy.registerAgain}
         </button>

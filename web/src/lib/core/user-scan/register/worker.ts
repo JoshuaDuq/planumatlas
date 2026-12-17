@@ -12,6 +12,8 @@ export interface RegisterJob {
   tools: string;
   /** The reader's FreeSurfer licence, the text of their license.txt. */
   licence: string;
+  /** Held until the worker ends, however it ends: the page learns of the end as it is released. */
+  lock: string;
 }
 
 /** Ask FreeSurfer's own check whether it accepts a licence. */
@@ -22,6 +24,8 @@ export interface LicenceJob {
 }
 
 export type RegisterReply =
+  /** The worker holds the job's lock: its release is the worker's end. */
+  | { kind: 'held' }
   | { kind: 'step'; step: number }
   | {
       kind: 'done';
@@ -42,6 +46,15 @@ interface WorkerScope {
 
 const scope = globalThis as unknown as WorkerScope;
 
+/** Holds `lock` until the worker ends, as the scan worker does (scan-worker.ts `live`). */
+const live = (lock: string) =>
+  new Promise<void>((held) => {
+    void navigator.locks.request(lock, () => {
+      held();
+      return new Promise<never>(() => {});
+    });
+  });
+
 scope.onmessage = async ({ data: job }) => {
   try {
     const tools = new URL(job.tools, scope.location.href);
@@ -49,6 +62,8 @@ scope.onmessage = async ({ data: job }) => {
       const accepted = await licenceAccepted(job.licence, tools);
       return scope.postMessage({ kind: 'licence', accepted }, []);
     }
+    await live(job.lock);
+    scope.postMessage({ kind: 'held' }, []);
     const { white, sphereReg, distanceError, depth } = await runChain(
       job.hemi,
       job.fitted,

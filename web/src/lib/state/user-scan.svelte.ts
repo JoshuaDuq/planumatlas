@@ -59,7 +59,7 @@ export interface ScanWork {
 export interface ScanFollower {
   /** Open the scan just built as the subject. */
   open: () => void;
-  /** Open the scan again on its staged build, the view kept. */
+  /** Open the scan again on its staged build, the view kept, where the app shows the scan. */
   showAtlases: () => void;
   /**
    * A later build of the open scan is staged, to be drawn when the app next opens: its registered
@@ -193,26 +193,32 @@ export function createUserScanStore({
   let keeping = $state.raw<'saving' | ScanError | null>(null);
   let batch = $state.raw<BatchState | null>(null);
   // Another tab kept a scan in this one's place or removed the kept one, or loaded or removed the
-  // licence. A running scan keeps the licence it began with.
+  // licence. A running scan keeps the licence it began with. A null key is another tab's clear of
+  // the whole storage.
   globalThis.addEventListener('storage', ({ key }) => {
-    if (key === PREF_KEYS.freesurferLicence) {
+    if (key === null || key === PREF_KEYS.freesurferLicence) {
       licence = readPref(PREF_KEYS.freesurferLicence, storage);
-    } else if (key === PREF_KEYS.keptScan) {
+    }
+    if (key === null || key === PREF_KEYS.keptScan) {
       kept = keeper.kept();
       keepsOpen = keeper.keepsOpen();
     }
   });
+  /** Keepings asked and not yet ended: the last to end says how it went. */
+  let keepings = 0;
   const keep = async () => {
+    keepings++;
     keeping = 'saving';
     try {
       kept = await keeper.keep();
-      keeping = null;
+      if (keepings === 1) keeping = null;
     } catch (error) {
       // A write the browser refused leaves the scan kept before it, or none.
       kept = keeper.kept();
-      keeping = error instanceof ScanError ? error : null;
+      if (keepings === 1) keeping = error instanceof ScanError ? error : null;
       if (!(error instanceof ScanError)) throw error;
     } finally {
+      keepings--;
       // Another scan may have opened meanwhile.
       keepsOpen = keeper.keepsOpen();
     }
@@ -393,8 +399,8 @@ export function createUserScanStore({
     },
     /**
      * Places a TractSeg output folder's tracts on the open scan (tracts/open.ts), then opens the app
-     * again on the scan with them; that app says so (`takeTractsPlaced`). `onProgress` is told the
-     * share done, 0 to 1.
+     * again on the scan with them; the app next open on the scan says so (`takeTractsPlaced`).
+     * `onProgress` is told the share done, 0 to 1.
      */
     async readTracts(
       folder: TractFolder,
@@ -429,7 +435,7 @@ export function createUserScanStore({
      */
     async readBatch(scans: readonly BatchScan[], name: string) {
       const code = runs ?? (await ready(name));
-      await code?.runBatch(host, scans, buildSubject);
+      await code?.runBatch(host, name, scans, buildSubject);
     },
     /** Puts an ended batch's table away. */
     dismissBatch() {

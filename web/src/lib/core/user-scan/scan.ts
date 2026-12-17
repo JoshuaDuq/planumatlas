@@ -284,7 +284,7 @@ export function lobuleWorker(): LobuleWorker {
   const ask = (job: LobuleJob) => worker.postMessage(job);
   return {
     label: (t1, codes, scan, labels) =>
-      new Promise((resolve, reject) => {
+      new Promise((resolve) => {
         let asked: number | null = null;
         const watch = setInterval(() => {
           if (asked === null) {
@@ -306,9 +306,10 @@ export function lobuleWorker(): LobuleWorker {
         if (failure) return stop(failure.cause, failure.refusal);
         worker.onmessage = ({ data }: MessageEvent<LobuleReply>) => {
           if (data.kind === 'pong') return void (asked = null);
+          // An error the run reports ends it as one it raised would: the registration beside it goes on.
+          if (data.kind === 'error') return stop(new Error(data.error));
           end();
-          if (data.kind === 'error') reject(new Error(data.error));
-          else resolve(data.lobules);
+          resolve(data.lobules);
         };
         // Copied: the build goes on with both.
         ask({ kind: 'label', t1, codes, scan, labels });
@@ -556,10 +557,4 @@ export function surfaceAreas(surfaces: TopoFitSurfaces): Record<Side, SurfaceAre
     vertices: white.length / 3,
   });
   return { left: of(surfaces.lh), right: of(surfaces.rh) };
-}
-
-/** Whether this worker can run TopoFit: WebGPU with an adapter. Without it the cortex is meshed from the labels. */
-export async function hasWebGpu(): Promise<boolean> {
-  const { gpu } = navigator as { gpu?: { requestAdapter(): Promise<unknown> } };
-  return Boolean(gpu && (await gpu.requestAdapter()));
 }

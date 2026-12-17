@@ -52,6 +52,15 @@ async function inStore<T>(
   }
 }
 
+// Keepings and forgettings are written one at a time, in the order asked: each changes the
+// browser's note and its files together.
+let writing: Promise<unknown> = Promise.resolve();
+function inTurn<T>(work: () => Promise<T>): Promise<T> {
+  const done = writing.then(work);
+  writing = done.catch(() => {});
+  return done;
+}
+
 /**
  * Keeps the open scan's built files in this browser, in place of any scan kept before: its staged
  * build, with the registered atlases, once there is one; a folder's once it is measured. The scan
@@ -61,8 +70,30 @@ async function inStore<T>(
 export async function keepScan(storage: Storage | null = defaultStorage()): Promise<KeptScan> {
   const open = localFiles();
   if (!open) throw new Error('No scan is open.');
-  // Read now unless measures are due: a scan opened meanwhile is not the one kept.
-  const files = stagedFiles() ?? (measuringLocalFiles() ? await measuredLocalFiles() : open);
+  // Read now unless measures are due: a scan opened meanwhile, or while an earlier keeping is
+  // written, is not the one kept.
+  const staged = stagedFiles();
+  const measures = !staged && measuringLocalFiles() ? measuredLocalFiles() : null;
+  // Their failure is said in this keeping's turn.
+  measures?.catch(() => {});
+  return inTurn(async () => {
+    // A keeping that waits on measures that fail keeps nothing.
+    const files =
+      staged ??
+      (measures
+        ? await measures.catch((cause: unknown) => {
+            throw new ScanError('keepFailed', { file: describe(open).name, cause });
+          })
+        : open);
+    return written(files, storage);
+  });
+}
+
+/** Writes `files` as the kept scan, in place of the one kept before. */
+async function written(
+  files: ReadonlyMap<string, ArrayBuffer>,
+  storage: Storage | null,
+): Promise<KeptScan> {
   const { anatomy, name } = describe(files);
   if (name === undefined) throw new Error('The open anatomy is not a scan.');
   if (!storage) throw new ScanError('keepFailed', { file: name });
@@ -99,10 +130,12 @@ export async function keepScan(storage: Storage | null = defaultStorage()): Prom
 }
 
 /** Deletes the kept scan from this browser; the scan open in the page stays open. */
-export async function forgetScan(storage: Storage | null = defaultStorage()): Promise<void> {
-  writePref(PREF_KEYS.keptScan, null, storage);
-  setOpenKept(null);
-  await inStore('readwrite', (store) => store.clear());
+export function forgetScan(storage: Storage | null = defaultStorage()): Promise<void> {
+  return inTurn(async () => {
+    writePref(PREF_KEYS.keptScan, null, storage);
+    setOpenKept(null);
+    await inStore('readwrite', (store) => store.clear());
+  });
 }
 
 /** Forgets the kept scan that cannot be opened, and says why. */

@@ -48,13 +48,19 @@ test('the lobules CerebNet’s worker labels are given, and the worker ends', as
   expect(made[0]!.terminate).toHaveBeenCalled();
 });
 
-test('a reason the worker gives is given, and an error it reports is thrown', async () => {
+test('a reason the worker gives is given, and an error it reports stops the stage', async () => {
+  const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
   workerRunning(`onmessage = ({ data }) => {
     if (data.kind === 'label') postMessage({ kind: 'lobules', lobules: 'field-of-view' });
   };`);
   expect(await settled(label())).toBe('field-of-view');
-  workerRunning(`onmessage = () => postMessage({ kind: 'error', error: 'a bug' });`);
-  expect(await settled(label())).toEqual(new Error('a bug'));
+  // A rejection would end the scan worker's build before it awaits the registration.
+  const made = workerRunning(`onmessage = ({ data }) => {
+    if (data.kind === 'label') postMessage({ kind: 'error', error: 'a bug' });
+  };`);
+  expect(await settled(label())).toBe('stopped');
+  expect(logged).toHaveBeenCalledWith(new Error('a bug'));
+  expect(made[0]!.terminate).toHaveBeenCalled();
 });
 
 test('a worker that stopped before the lobules were asked for gives the reason at once', async () => {

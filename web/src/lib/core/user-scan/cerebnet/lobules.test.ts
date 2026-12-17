@@ -12,3 +12,11 @@ test('onnxruntime’s code not fetched refuses the lobules as a model not downlo
   vi.stubGlobal('fetch', async () => new Response(new Uint8Array(4)));
   expect(await loadCerebNet()).toBe('download');
 });
+
+test('a model whose download drops mid-stream is refused as not downloaded', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  const dropped = () =>
+    new ReadableStream({ start: (stream) => stream.error(new TypeError('network error')) });
+  vi.stubGlobal('fetch', async () => new Response(dropped()));
+  expect(await loadCerebNet()).toBe('download');
+});
