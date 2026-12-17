@@ -767,6 +767,24 @@ describe('a tool that goes away', () => {
     expect(tool('Add').getAttribute('aria-expanded')).toBe('false');
     expect(placing.at(-1)).toBe(false);
   });
+
+  test('a followed link returns focus from inside the popover to its tool', async () => {
+    await mount();
+    await open('Display');
+    await vi.waitFor(() => expect(popover().contains(active())).toBe(true));
+    dispatchEvent(new HashChangeEvent('hashchange'));
+    await vi.waitFor(() => expect(dialogs()).toHaveLength(0));
+    expect(active()).toBe(tool('Display'));
+  });
+
+  test('a followed link leaves focus outside the popover where it is', async () => {
+    await mount();
+    await open('Display');
+    tool('Section').focus();
+    dispatchEvent(new HashChangeEvent('hashchange'));
+    await vi.waitFor(() => expect(dialogs()).toHaveLength(0));
+    expect(active()).toBe(tool('Section'));
+  });
 });
 
 describe('placement', () => {

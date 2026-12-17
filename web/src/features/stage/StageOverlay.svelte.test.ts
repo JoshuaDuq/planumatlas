@@ -264,8 +264,10 @@ describe('orientation', () => {
     expect(others.map((node) => getComputedStyle(node).visibility)).toEqual(
       Array(3).fill('visible'),
     );
+    const unobserve = vi.spyOn(ResizeObserver.prototype, 'unobserve');
     plate.remove();
     await eventually(() => expect(getComputedStyle(left).visibility).toBe('visible'));
+    expect(unobserve).toHaveBeenCalledWith(plate);
   });
 
   test('keeps only an opacity transition under reduced motion', async () => {

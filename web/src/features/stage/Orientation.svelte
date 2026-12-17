@@ -70,6 +70,12 @@
     const sizes = new ResizeObserver(check);
     sizes.observe(frame);
     const plates = new MutationObserver(() => {
+      // Each opening mounts a new plate: a closed one is let go.
+      for (const plate of watched) {
+        if (plate.isConnected) continue;
+        sizes.unobserve(plate);
+        watched.delete(plate);
+      }
       for (const plate of viewport.querySelectorAll('.stage-popover')) {
         if (!watched.has(plate)) sizes.observe(plate);
         watched.add(plate);

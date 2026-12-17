@@ -171,6 +171,9 @@
   // no `hashchange`): a popover still open would act on the scene it was opened for.
   $effect(() => {
     const closeAll = () => {
+      // Focus inside the plate returns to its tool, as Escape does, before the plate goes.
+      const tool = tools.querySelector<HTMLElement>('.stage-tool[aria-expanded="true"]');
+      if (document.activeElement?.closest('.stage-popover')) tool?.focus({ preventScroll: true });
       sectionOpen = displayOpen = placeOpen = false;
     };
     addEventListener('hashchange', closeAll);
