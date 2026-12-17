@@ -343,6 +343,13 @@ test('global shortcuts are suppressed while text is being typed', () => {
   assert.equal(shortcutsAllowed({ tagName: 'DIV', isContentEditable: true }), false);
 });
 
+test('an option of an open select keeps the keys, as the select does', () => {
+  // Chrome focuses the options of an open `appearance: base-select` picker.
+  for (const key of ['c', 'h', '3', 'ArrowDown']) {
+    assert.equal(shortcutsAllowed({ tagName: 'OPTION' }, key), false, key);
+  }
+});
+
 test('shortcuts still work from the canvas, buttons and the page body', () => {
   assert.equal(shortcutsAllowed({ tagName: 'CANVAS' }), true);
   assert.equal(shortcutsAllowed({ tagName: 'BUTTON' }), true);

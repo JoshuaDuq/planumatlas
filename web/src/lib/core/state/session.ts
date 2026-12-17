@@ -60,7 +60,8 @@ export interface ShortcutTarget {
  */
 export function shortcutsAllowed(target: ShortcutTarget | null | undefined, key?: string): boolean {
   if (!target) return true;
-  if (typingIn(target) || target.tagName === 'SELECT') return false;
+  // An open `appearance: base-select` picker moves focus to its options.
+  if (typingIn(target) || target.tagName === 'SELECT' || target.tagName === 'OPTION') return false;
   if (target.tagName === 'INPUT' && target.type === 'range') {
     return key !== undefined && !RANGE_KEYS.has(key);
   }
