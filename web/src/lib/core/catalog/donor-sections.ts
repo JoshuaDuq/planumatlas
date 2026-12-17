@@ -111,17 +111,26 @@ export function parseDonors(value: unknown): ReadonlyMap<number, number> {
 }
 
 let directory: Promise<ReadonlyMap<number, number>> | null = null;
+/** Read once; a failed read is tried again by the next call. */
 export function donorDirectory() {
-  directory ??= readHistologyAsset(`${DIRECTORY}/index.json`).then((buffer) =>
-    parseDonors(json(buffer)),
-  );
+  directory ??= readHistologyAsset(`${DIRECTORY}/index.json`)
+    .then((buffer) => parseDonors(json(buffer)))
+    .catch((error: unknown) => {
+      directory = null;
+      throw error;
+    });
   return directory;
 }
 let index: Promise<ReadonlySet<number>> | null = null;
 
-/** The codes with a plate; read once, the first time a NextBrain region is selected. */
+/** The codes with a plate; read the first time a NextBrain region is selected, and again after a failure. */
 export function donorSectionCodes(): Promise<ReadonlySet<number>> {
-  index ??= donorDirectory().then((donors) => new Set(donors.keys()));
+  index ??= donorDirectory()
+    .then((donors) => new Set(donors.keys()))
+    .catch((error: unknown) => {
+      index = null;
+      throw error;
+    });
   return index;
 }
 

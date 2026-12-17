@@ -68,7 +68,9 @@
   let moved = false;
   const pointers = new Map<number, { x: number; y: number }>();
 
+  // Read on the first NextBrain region, and again on the next one after a failed read.
   $effect(() => {
+    if (code == null || codes) return;
     donorSectionCodes().then(
       (value) => (codes = value),
       (error: unknown) => console.error(error),

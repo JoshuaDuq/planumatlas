@@ -26,10 +26,14 @@ const reads = vi.hoisted(() => ({
   joins: undefined as number[] | undefined,
   outline: undefined as string | undefined,
   fail: false,
+  indexFailures: 0,
 }));
 vi.mock('../../lib/core/catalog/donor-sections.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../lib/core/catalog/donor-sections.ts')>()),
-  donorSectionCodes: () => Promise.resolve(new Set([385, 9001])),
+  donorSectionCodes: () =>
+    reads.indexFailures-- > 0
+      ? Promise.reject(new Error('offline'))
+      : Promise.resolve(new Set([385, 9001])),
   readDonorPlate: async () => {
     reads.count += 1;
     if (reads.fail) throw new Error('offline');
@@ -199,6 +203,17 @@ test('from a zoom button the arrow keys move the zoomed view, at the zoom limit 
   await press('ArrowLeft');
   await press('ArrowUp');
   expect(outlineBox(screen.container)).toBe('405 315 180 180');
+});
+
+test('an index that failed to load is read again for the next region', async () => {
+  const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+  reads.indexFailures = 1;
+  const screen = await render(DonorSection, { region: RED_NUCLEUS, lang: 'en' });
+  await expect.poll(() => logged.mock.calls.length).toBe(1);
+  expect(screen.container.textContent).not.toContain('Donor tissue');
+  await screen.rerender({ region: coded(9001) });
+  await expect.element(screen.getByText('Donor tissue')).toBeVisible();
+  logged.mockRestore();
 });
 
 test('a plate that fails to load says so, and opening the section again retries', async () => {

@@ -1,13 +1,23 @@
-import { describe, expect, test } from 'vitest';
+import { afterAll, describe, expect, test, vi } from 'vitest';
 import type { Region } from '../../types/index.ts';
+import { readHistologyAsset } from '../assets/histology-assets.ts';
 import {
   donorCode,
+  donorSectionCodes,
   outlineCentre,
   parseIndex,
   parsePlate,
   scaleBarMm,
   type DonorPlate,
 } from './donor-sections.ts';
+
+// The index is cached in the module, and the unit files share one module cache (isolate: false):
+// this file reads the module afresh and leaves none built on it to the next.
+vi.hoisted(() => vi.resetModules());
+afterAll(() => {
+  vi.resetModules();
+});
+vi.mock('../assets/histology-assets.ts', () => ({ readHistologyAsset: vi.fn() }));
 
 const PLATE: DonorPlate = {
   donor: 3,
@@ -36,6 +46,17 @@ test('the index lists positive integer codes', () => {
   expect([...parseIndex({ plates: { '79': 1, '385': 3 } })]).toEqual([79, 385]);
   expect(() => parseIndex({ plates: { 'red-nucleus': 3 } })).toThrow('lists red-nucleus');
   expect(() => parseIndex({})).toThrow('no plates');
+});
+
+test('a failed read of the index is not kept: the next call reads it again', async () => {
+  const read = vi.mocked(readHistologyAsset);
+  read.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+  await expect(donorSectionCodes()).rejects.toThrow('Failed to fetch');
+  read.mockResolvedValueOnce(
+    new TextEncoder().encode(JSON.stringify({ plates: { '385': 3 } })).buffer,
+  );
+  expect([...(await donorSectionCodes())]).toEqual([385]);
+  expect(read).toHaveBeenCalledTimes(2);
 });
 
 describe('a plate is refused when', () => {

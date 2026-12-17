@@ -70,7 +70,16 @@
 
   $effect(() => {
     if (!open) return;
-    void donorDirectory().then((d) => (directory = d));
+    // Closing the dialog forgets a failed read, so opening it again retries.
+    const token = generation;
+    void donorDirectory().then(
+      (d) => (directory = d),
+      (error: unknown) => {
+        if (token !== generation) return;
+        failed = true;
+        console.error(error);
+      },
+    );
     return () => {
       generation++;
       pair?.picture.close();
@@ -132,7 +141,8 @@
     {#snippet heading(id)}<h2 {id} tabindex="-1" bind:this={title}>{donor.compare}</h2>{/snippet}
     {#if open}
       <div class="content">
-        {#if !directory}<p role="status">{copy.waiting}</p>
+        {#if !directory && failed}<p role="alert">{donor.failed}</p>
+        {:else if !directory}<p role="status">{copy.waiting}</p>
         {:else if !first || first.donor !== plate.donor || picture.width !== plate.pixels || picture.height !== plate.pixels}
           <p role="alert">{donor.failed}</p>
         {:else if pair && second}
