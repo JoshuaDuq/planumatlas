@@ -64,7 +64,8 @@ export function clusterTable(
   };
   const order: Order = (i, j, k) => (i * ny + j) * nz + k;
 
-  // nilearn multiplies the header's float32 zooms; nibabel writes them as the affine's column lengths.
+  // nilearn multiplies the header's float32 zooms, which nibabel writes as the affine's column lengths.
+  // A file whose pixdim disagrees is sized by its affine, which also places it.
   const zoom = (c: number) =>
     Math.fround(Math.sqrt(r0[c]! * r0[c]! + r1[c]! * r1[c]! + r2[c]! * r2[c]!));
   const voxelVolume = Math.fround(Math.fround(zoom(0) * zoom(1)) * zoom(2));
