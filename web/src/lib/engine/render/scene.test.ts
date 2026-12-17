@@ -724,17 +724,28 @@ describe('scene motion', () => {
 
   const canvas = () =>
     calls.canvas as EventTarget & { ownerDocument: EventTarget; style: Record<string, string> };
+  // Stamped on the stage's clock, as a browser stamps an event on performance.now()'s.
   const mouse = (type: string, x: number) =>
-    Object.assign(new Event(type), {
-      pointerId: 1,
-      pointerType: 'mouse',
-      button: 0,
-      clientX: x,
-      clientY: 300,
-      ctrlKey: false,
-      metaKey: false,
-      shiftKey: false,
-    });
+    Object.defineProperty(
+      Object.assign(new Event(type), {
+        pointerId: 1,
+        pointerType: 'mouse',
+        button: 0,
+        clientX: x,
+        clientY: 300,
+        ctrlKey: false,
+        metaKey: false,
+        shiftKey: false,
+      }),
+      'timeStamp',
+      { value: clock },
+    );
+  /** A press, which passes the document on its way to the canvas, as in a DOM. */
+  const press = (x: number) => {
+    const event = mouse('pointerdown', x);
+    canvas().ownerDocument.dispatchEvent(event);
+    canvas().dispatchEvent(event);
+  };
 
   it('SCENE-01 a view change rides the camera spring, lands on the plan when it settles and applies its limits there', () => {
     const { stage } = resting();
@@ -830,7 +841,7 @@ describe('scene motion', () => {
     stage.moveTo(turned(1));
     frame(90);
     const drawn = stage.camera.position.clone();
-    canvas().dispatchEvent(mouse('pointerdown', 400));
+    press(400);
     frame(106);
     frame(400);
     assert.ok(stage.camera.position.distanceTo(drawn) < 1e-12);
@@ -868,7 +879,7 @@ describe('scene motion', () => {
     const { stage } = resting();
     const offset = () => stage.camera.position.clone().sub(stage.controls.target);
     const azimuth = () => Math.atan2(offset().x, offset().z);
-    canvas().dispatchEvent(mouse('pointerdown', 400));
+    press(400);
     let x = 400;
     let t = 0;
     for (let i = 0; i < 6; i += 1) {
@@ -892,7 +903,7 @@ describe('scene motion', () => {
     const offset = () => stage.camera.position.clone().sub(stage.controls.target);
     const azimuth = () => Math.atan2(offset().x, offset().z);
     const start = azimuth();
-    canvas().dispatchEvent(mouse('pointerdown', 400));
+    press(400);
     let x = 400;
     let t = 0;
     for (let i = 0; i < 6; i += 1) {
@@ -1224,7 +1235,7 @@ describe('scene motion', () => {
   it('SCENE-08 a drag held still draws at full resolution once it has rested 150 ms, pointer still down', () => {
     vi.stubGlobal('devicePixelRatio', 2);
     const { stage, settledRatio } = resting();
-    canvas().dispatchEvent(mouse('pointerdown', 400));
+    press(400);
     clock = origin + 10;
     canvas().ownerDocument.dispatchEvent(mouse('pointermove', 420));
     composerRatios = [];

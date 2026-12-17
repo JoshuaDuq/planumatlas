@@ -186,6 +186,16 @@ export function coastOnRelease(controls: OrbitControls): Momentum {
   // The drag so far: its turn and pan summed up to each pointer move, from the grab.
   let samples: { at: number; theta: number; phi: number; pan: Vector3 }[] = [];
   let dragging = false;
+  // When the pointer event being handled happened. On a busy thread the handlers run back to back,
+  // so their own clock would read a flick as many times faster than it was.
+  let pointerAt = 0;
+  const onPointer = (event: Event) => {
+    pointerAt = event.timeStamp;
+  };
+  // Captured on the document, ahead of the controls' own handlers.
+  const { ownerDocument } = controls.domElement!;
+  const pointerEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'];
+  for (const type of pointerEvents) ownerDocument.addEventListener(type, onPointer, true);
   let coast: {
     released: number;
     reached: number;
@@ -199,12 +209,12 @@ export function coastOnRelease(controls: OrbitControls): Momentum {
     if (!grabbed(controls)) return;
     coast = null;
     dragging = true;
-    samples = [{ at: performance.now(), theta: 0, phi: 0, pan: new Vector3() }];
+    samples = [{ at: pointerAt, theta: 0, phi: 0, pan: new Vector3() }];
   };
   const onEnd = () => {
     if (!dragging) return;
     dragging = false;
-    const released = performance.now();
+    const released = pointerAt;
     const last = samples.at(-1)!;
     if (samples.length < 2 || released - last.at > THROW_STILL_MS) return;
     const from = samples.findLast(({ at }) => at <= released - THROW_WINDOW_MS) ?? samples[0]!;
@@ -226,13 +236,13 @@ export function coastOnRelease(controls: OrbitControls): Momentum {
     if (dragging && (delta.theta || delta.phi || controls._panOffset.lengthSq())) {
       const last = samples.at(-1)!;
       samples.push({
-        at: now,
+        at: pointerAt,
         theta: last.theta + delta.theta,
         phi: last.phi + delta.phi,
         pan: last.pan.clone().add(controls._panOffset),
       });
       // The throw reads back only to the last sample at or before its window.
-      while (samples.length > 2 && samples[1]!.at <= now - THROW_WINDOW_MS) samples.shift();
+      while (samples.length > 2 && samples[1]!.at <= pointerAt - THROW_WINDOW_MS) samples.shift();
     } else if (coast && !dragging) {
       // The turn the decaying speed covers between the last update and this one.
       const decay = (at: number) => Math.exp(-(at - coast!.released) / 1000 / COAST_S);
@@ -256,6 +266,7 @@ export function coastOnRelease(controls: OrbitControls): Momentum {
     dispose() {
       controls.removeEventListener('start', onStart);
       controls.removeEventListener('end', onEnd);
+      for (const type of pointerEvents) ownerDocument.removeEventListener(type, onPointer, true);
     },
   };
 }

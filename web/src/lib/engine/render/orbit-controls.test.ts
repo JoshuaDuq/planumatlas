@@ -490,17 +490,23 @@ function draggable() {
   camera.position.copy(target).addScaledVector(VIEW_DIRECTIONS.left, DISTANCE);
   controls.target.copy(target);
   controls.update();
+  // How long after it happened each event is handled: none on an idle thread.
+  let lag = 0;
   const mouse = (type: string, x: number) =>
-    Object.assign(new Event(type), {
-      pointerId: 1,
-      pointerType: 'mouse',
-      button: 0,
-      clientX: x,
-      clientY: 300,
-      ctrlKey: false,
-      metaKey: false,
-      shiftKey: false,
-    });
+    Object.defineProperty(
+      Object.assign(new Event(type), {
+        pointerId: 1,
+        pointerType: 'mouse',
+        button: 0,
+        clientX: x,
+        clientY: 300,
+        ctrlKey: false,
+        metaKey: false,
+        shiftKey: false,
+      }),
+      'timeStamp',
+      { value: performance.now() - lag },
+    );
   let x = 100;
   return {
     camera,
@@ -513,16 +519,28 @@ function draggable() {
       const left = VIEW_DIRECTIONS.left;
       return Math.abs(Math.atan2(offset.x * left.z - offset.z * left.x, offset.dot(left)));
     },
-    press: () => element.dispatchEvent(mouse('pointerdown', x)),
-    /** `count` moves of `step` pixels, one every `every` milliseconds. */
-    drag(count: number, step: number, every: number) {
+    /** A press handled `late` ms after it happened. It passes the document on its way, as in a DOM. */
+    press(late = 0) {
+      lag = late;
+      const event = mouse('pointerdown', x);
+      element.ownerDocument.dispatchEvent(event);
+      element.dispatchEvent(event);
+    },
+    /** `count` moves of `step` pixels, one every `every` milliseconds, handled `handled` ms apart. */
+    drag(count: number, step: number, every: number, handled = every) {
       for (let i = 0; i < count; i += 1) {
-        time.advance(every);
+        time.advance(handled);
+        lag += handled - every;
         x += step;
         element.ownerDocument.dispatchEvent(mouse('pointermove', x));
       }
     },
-    lift: () => element.ownerDocument.dispatchEvent(mouse('pointerup', x)),
+    /** A lift where the pointer is, handled `handled` ms after the last event. */
+    lift(handled = 0) {
+      time.advance(handled);
+      lag += handled;
+      element.ownerDocument.dispatchEvent(mouse('pointerup', x));
+    },
     /** Updates at `hz` for `ms`, as the scene's loop runs them. */
     run(hz: number, ms: number) {
       for (let frame = 0; frame < (ms * hz) / 1000; frame += 1) {
@@ -569,6 +587,37 @@ test('the throw is read from the last 64 ms of the drag, not its average', () =>
   } finally {
     drag.time.restore();
   }
+});
+
+test('a flick on a busy thread, its handlers run 1 ms apart, coasts as far as one handled on time', () => {
+  // 30 px in three moves 16 ms apart, lifted at the last. Late, the thread was busy through the
+  // flick, and its handlers ran back to back once it freed.
+  const coast = (late: boolean) => {
+    const drag = draggable();
+    try {
+      drag.press(late ? 48 : 0);
+      drag.drag(3, 10, 16, late ? 1 : 16);
+      drag.lift(late ? 1 : 0);
+      // Summed frame by frame, so a coast of more than half a turn counts in full.
+      const heading = () => {
+        const offset = drag.camera.position.clone().sub(drag.controls.target);
+        return Math.atan2(offset.x, offset.z);
+      };
+      let coasted = 0;
+      for (let frame = 0; frame < 60; frame += 1) {
+        const from = heading();
+        drag.run(60, 1000 / 60);
+        const turn = heading() - from;
+        coasted += Math.abs(turn - 2 * Math.PI * Math.round(turn / (2 * Math.PI)));
+      }
+      assert.equal(drag.momentum.coasting, false, 'it has stopped within a second');
+      return coasted;
+    } finally {
+      drag.time.restore();
+    }
+  };
+  const [onTime, late] = [coast(false), coast(true)];
+  assert.ok(Math.abs(late - onTime) < 1e-3, `coasted ${late} rad late, ${onTime} rad on time`);
 });
 
 test('a pointer held still for 50 ms before it lifts lets go where it is', () => {
