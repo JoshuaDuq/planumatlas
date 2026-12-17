@@ -393,6 +393,78 @@ describe('the section row', () => {
     expect(exact().value).toBe('19.75');
   });
 
+  test('CUT-4 a step from an entered position lands at its digits, not on float noise', async () => {
+    await mount();
+    await cutPlane('axial');
+    const ready = vi.spyOn(engine.sections, 'setOffsetReady');
+    for (const [text, key, value, signed] of [
+      ['1.23', '{ArrowLeft}', 0.23, '+0.23'],
+      ['-12.7', '{PageUp}', -2.7, '−2.7'],
+      ['4.35', '{ArrowLeft}', 3.35, '+3.35'],
+    ] as const) {
+      await typeExact(text);
+      position().focus();
+      await userEvent.keyboard(key);
+      await vi.waitFor(() => expect(controls.current?.exactOffset, text).toBe(value));
+      expect(ready, text).toHaveBeenLastCalledWith(value);
+      expect(exact().value, text).toBe(signed.replace('+', ''));
+      expect(position().getAttribute('aria-valuetext'), text).toBe(`${signed} mm`);
+      await userEvent.keyboard('{Tab}');
+      await vi.waitFor(() => expect(said(), text).toContain(`Tissue cut at ${signed} mm`));
+    }
+  });
+
+  test('CUT-4 an oblique Home or End from an entered position is the range end, read to a tenth', async () => {
+    await mount();
+    await cutPlane('oblique');
+    const [minimum, maximum] = controls.offsetRange;
+    for (const [key, end] of [
+      ['{End}', maximum],
+      ['{Home}', minimum],
+    ] as const) {
+      await typeExact('1.23');
+      expect(controls.current?.exactOffset).toBe(1.23);
+      position().focus();
+      await userEvent.keyboard(key);
+      await vi.waitFor(() => expect(controls.offset, key).toBeCloseTo(end, 9));
+      expect(Number.isInteger(end * 10), key).toBe(false);
+      expect(controls.current?.exactOffset, key).toBeUndefined();
+      expect(exact().value, key).toMatch(/^−?\d+\.\d$/);
+      expect(position().getAttribute('aria-valuetext'), key).toMatch(/^[−+]\d+\.\d mm$/);
+    }
+  });
+
+  test('CUT-4 the exact field shows where the reader moved while the cut builds', async () => {
+    await mount();
+    await cutPlane('coronal');
+    await typeExact('18.75');
+    await userEvent.keyboard('{Tab}');
+    // A change elsewhere on the stage re-reads the cut with the field left.
+    engine.model.setCortexOpacity(0.5);
+    flushSync();
+    expect(exact().value).toBe('18.75');
+    let land!: () => void;
+    const building = new Promise<void>((resolve) => (land = resolve));
+    const original = engine.sections.setOffsetReady.bind(engine.sections);
+    vi.spyOn(engine.sections, 'setOffsetReady').mockImplementationOnce(async (offset) => {
+      await building;
+      return original(offset);
+    });
+    position().focus();
+    await userEvent.keyboard('{ArrowRight}');
+    flushSync();
+    expect(controls.offset).toBe(18.75);
+    expect(exact().value).toBe('19.75');
+    position().value = '25';
+    position().dispatchEvent(new Event('input', { bubbles: true }));
+    flushSync();
+    expect(controls.offset).toBe(18.75);
+    expect(exact().value).toBe('25.0');
+    land();
+    await vi.waitFor(() => expect(controls.offset).toBe(25));
+    expect(exact().value).toBe('25.0');
+  });
+
   test('CUT-4 French takes 18,75 and gives it back with its comma', async () => {
     await mount({ lang: 'fr' });
     await cutPlane('coronal');

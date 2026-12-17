@@ -108,7 +108,11 @@
     const offset = controls.offset;
     if (!untrack(() => rangeFocused || wheeling === 'position')) draft = offset;
     if (!untrack(() => numberFocused)) {
-      numberText = cutPosition(readout(offset), lang);
+      // Untracked: a step's exact value comes ahead of its cut, and would be read on the old offset.
+      numberText = cutPosition(
+        untrack(() => readout(offset)),
+        lang,
+      );
       invalid = false;
     }
   });
@@ -227,8 +231,16 @@
     }
   }
 
-  function movePosition(offset: number) {
-    exactOffset = enteredOffset(draft, exactOffset) !== null ? offset : null;
+  function movePosition(next: number) {
+    // A whole-millimetre step from an entered value keeps its digits, not the float sum's noise. An end
+    // no whole step reaches (an oblique Home or End) is not an entered value.
+    const entered = enteredOffset(draft, exactOffset);
+    const places = String(entered).split('.')[1]?.length ?? 0;
+    exactOffset =
+      entered === null
+        ? null
+        : enteredOffset(next, Number((entered + Math.round(next - entered)).toFixed(places)));
+    const offset = exactOffset ?? next;
     draft = offset;
     numberText = cutPosition(readout(offset), lang);
     invalid = false;
