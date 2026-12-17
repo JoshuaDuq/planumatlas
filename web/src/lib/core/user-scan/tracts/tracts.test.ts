@@ -61,6 +61,17 @@ describe('readTck', () => {
     );
     expect(() => readTck(tck('Float64LE', true, body))).toThrow(ScanError);
   });
+
+  it('refuses data past the end of the file, and a point that is not a number in y or z', () => {
+    const bytes = new Uint8Array(tck('Float32LE', true, body));
+    const cut = bytes.slice(0, new TextDecoder().decode(bytes).indexOf('END') + 4).buffer;
+    expect(() => readTck(cut)).toThrow(ScanError);
+    for (const point of [
+      [1, NaN, 3],
+      [1, 2, -Infinity],
+    ])
+      expect(() => readTck(tck('Float32LE', true, [[0, 0, 0], point, END]))).toThrow(ScanError);
+  });
 });
 
 /** A TRK header as nibabel writes one: dimensions, voxel sizes, `voxel_order`, `vox_to_ras`. */

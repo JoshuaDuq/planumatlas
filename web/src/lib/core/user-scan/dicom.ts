@@ -116,13 +116,16 @@ export async function listDicom(
   for (const folder of byFolder(files)) {
     const listing = await listed(folder, signal);
     undecoded ??= listing.undecoded;
+    // dcm2niix lists a series of two image sizes twice, under one id.
+    const listedHere = new Set<string>();
     for (const series of imageSeries(listing.listing)) {
       const held = found.get(series.id);
       if (!held) found.set(series.id, { ...series, files: [...folder] });
       else {
         held.images += series.images;
-        held.files.push(...folder);
+        if (!listedHere.has(series.id)) held.files.push(...folder);
       }
+      listedHere.add(series.id);
     }
     read += folder.length;
     onRead(read / files.length);

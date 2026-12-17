@@ -81,6 +81,21 @@ test('a series spread over folders is one series, converted from all of them', a
   expect([42, 44, 46].map((at) => view.getInt16(at, true)).sort()).toEqual([5, 6, 8]);
 });
 
+test('a series of two image sizes in one folder is one series, holding each file once', async () => {
+  // One series number and UID: dcm2niix lists each size under the same id.
+  const named = (series: SeriesVolume, prefix: string) =>
+    files(series, 'a').map((file) => {
+      const renamed = new File([file], prefix + file.name);
+      Object.defineProperty(renamed, 'webkitRelativePath', { value: `session/a/${renamed.name}` });
+      return renamed;
+    });
+  const folder = [...named(T1, 'large'), ...named(volume(5, 't1_mprage_sag', [4, 4, 3]), 'small')];
+  const [listed, ...rest] = await listDicom(folder, never, () => {});
+  expect(rest).toEqual([]);
+  expect(listed!.images).toBe(8);
+  expect(listed!.files).toEqual(folder);
+});
+
 test('a tree of more folders than dcm2niix is started for is listed as one', async () => {
   const deep = volume(7, 'one_slice_a_folder', [4, 4, MOST_FOLDERS + 1]);
   const tree = writeSeries(deep).map(({ name, bytes }, at) => {

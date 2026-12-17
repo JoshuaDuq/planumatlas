@@ -6,6 +6,7 @@ import {
   occlusionOf,
   sphereDirections,
   type OcclusionJob,
+  type OcclusionReply,
   type OcclusionSurface,
 } from './occlusion.ts';
 import { octahedron, roofedFloor, stubOcclusionWorkers } from './occlusion-test-support.ts';
@@ -232,6 +233,30 @@ describe('a cast split over workers', () => {
     );
     expect(record.terminated).toBe(2);
     expect(() => castSurfaces(surfaces, CDMD, 0)).toThrow('A cast needs a worker');
+  });
+
+  it('ends every worker as soon as one fails, those still casting too', async () => {
+    const terminated = new Set<object>();
+    vi.stubGlobal(
+      'Worker',
+      class {
+        onmessage: ((event: { data: OcclusionReply }) => void) | null = null;
+        postMessage({ first }: OcclusionJob) {
+          // The first worker never answers; the second fails at once.
+          queueMicrotask(() => {
+            this.onmessage?.({ data: { started: true } });
+            if (first === 1) this.onmessage?.({ data: { error: 'no triangles' } });
+          });
+        }
+        terminate() {
+          terminated.add(this);
+        }
+      },
+    );
+    await expect(castSurfaces(surfaces, CDMD, 2).openness).rejects.toThrow(
+      'Occlusion: no triangles',
+    );
+    expect(terminated.size).toBe(2);
   });
 
   it('has started once every worker has its job, before any answers', async () => {

@@ -15,7 +15,11 @@ export function readTck(buffer: ArrayBuffer): Lines {
     new RegExp(`^${name}:\\s*(.+)$`, 'm').exec(head.slice(0, end))?.[1]?.trim();
   const datatype = field('datatype');
   const offset = Number(/^\.\s+(\d+)$/.exec(field('file') ?? '')?.[1]);
-  if ((datatype !== 'Float32LE' && datatype !== 'Float32BE') || !Number.isInteger(offset))
+  if (
+    (datatype !== 'Float32LE' && datatype !== 'Float32BE') ||
+    !Number.isInteger(offset) ||
+    offset > buffer.byteLength
+  )
     throw new ScanError('tractFile');
   const little = datatype === 'Float32LE';
   const view = new DataView(buffer, offset);
@@ -32,6 +36,7 @@ export function readTck(buffer: ArrayBuffer): Lines {
       continue;
     }
     if (!Number.isFinite(x)) break;
+    if (!Number.isFinite(y) || !Number.isFinite(z)) throw new ScanError('tractFile');
     points.set([x, y, z], kept * 3);
     kept++;
   }

@@ -284,6 +284,20 @@ describe('volumes corrected for partial volume', () => {
     expect(printed(partialVolumes(parcels, intensities, fixture.shape, codes))).toEqual(expected);
   });
 
+  it('hold codes far above FreeSurfer’s by rank, allocating nothing for them', () => {
+    // 2⁴⁰ takes CSF's place as the highest code: a typed array that long cannot be made.
+    const huge = 2 ** 40;
+    const relabelled = Float64Array.from(labels, (code) => (code === 24 ? huge : code));
+    const volumes = partialVolumes(
+      relabelled,
+      intensities,
+      fixture.shape,
+      codes.map((code) => (code === 24 ? huge : code)),
+    );
+    const { 24: csf, ...rest } = expected;
+    expect(printed(volumes)).toEqual({ ...rest, [huge]: csf });
+  });
+
   it('are 0 for a code the labels lack', () => {
     expect(partialVolumes(labels, intensities, fixture.shape, [53]).get(53)).toBe(0);
   });

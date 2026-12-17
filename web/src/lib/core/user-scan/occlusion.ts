@@ -346,10 +346,12 @@ export function castSurfaces(
   workers = Math.min(navigator.hardwareConcurrency, MOST_WORKERS),
 ): Cast {
   if (!Number.isInteger(workers) || workers < 1) throw new Error('A cast needs a worker');
+  const threads: Worker[] = [];
   const casts = Array.from({ length: workers }, (_, first) => {
     const worker = new Worker(new URL('./occlusion-worker.ts', import.meta.url), {
       type: 'module',
     });
+    threads.push(worker);
     let start!: () => void;
     const started = new Promise<void>((resolve) => (start = resolve));
     const done = new Promise<Float32Array[]>((resolve, reject) => {
@@ -370,7 +372,10 @@ export function castSurfaces(
     // A worker that fails before it starts fails the start too.
     return { started: Promise.race([started, done.then(() => undefined)]), done };
   });
-  const openness = Promise.all(casts.map(({ done }) => done)).then((parts) =>
+  const answers = Promise.all(casts.map(({ done }) => done));
+  // One worker's failure fails the cast: the others stop with it.
+  answers.catch(() => threads.forEach((worker) => worker.terminate()));
+  const openness = answers.then((parts) =>
     surfaces.map(({ positions }, at) => {
       const values = new Float32Array(positions.length / 3);
       parts.forEach((part, first) => {

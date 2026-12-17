@@ -171,6 +171,12 @@ describe('segStats', () => {
     expect(mean).toBe(1000.5);
     expect(sd).toBe(Math.fround(Math.sqrt(2432 / 9999)));
   });
+
+  it('gives an SD of 0 where single precision takes equal values’ sum of squares below 0', () => {
+    // Five of 10.1 as float32: n·mean² rounds below 2·mean·sum − Σx² by about 2e-5.
+    const values = new Float32Array(5).fill(10.1);
+    expect(segStats(values, values.keys())).toEqual({ count: 5, mean: values[0], sd: 0 });
+  });
 });
 
 // The conformed grid, its bytes a sum of one profile along each axis about the centre voxel.

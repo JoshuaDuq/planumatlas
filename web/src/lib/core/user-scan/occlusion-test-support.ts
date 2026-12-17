@@ -1,7 +1,10 @@
 import { vi } from 'vitest';
 import type { OcclusionJob, OcclusionReply, OcclusionSurface } from './occlusion.ts';
 
-/** Stands in for `Worker` with one that answers each occlusion job on this thread; returns its record. */
+/**
+ * Stands in for `Worker` with one that answers each occlusion job on this thread; returns its record,
+ * which counts the workers terminated.
+ */
 export function stubOcclusionWorkers(answer: (job: OcclusionJob) => OcclusionReply) {
   const record = { jobs: [] as OcclusionJob[], terminated: 0 };
   vi.stubGlobal(
@@ -9,6 +12,7 @@ export function stubOcclusionWorkers(answer: (job: OcclusionJob) => OcclusionRep
     class {
       onmessage: ((event: { data: OcclusionReply }) => void) | null = null;
       onerror: ((event: { message: string }) => void) | null = null;
+      ended = false;
       postMessage(job: OcclusionJob) {
         record.jobs.push(job);
         queueMicrotask(() => {
@@ -17,7 +21,9 @@ export function stubOcclusionWorkers(answer: (job: OcclusionJob) => OcclusionRep
         });
       }
       terminate() {
-        record.terminated += 1;
+        // A worker ends once, however often it is told to.
+        if (!this.ended) record.terminated += 1;
+        this.ended = true;
       }
     },
   );

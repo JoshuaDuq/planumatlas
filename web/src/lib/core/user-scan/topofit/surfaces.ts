@@ -111,10 +111,23 @@ export async function fitSurfaces(
   const run = async (model: Uint8Array, feeds: Record<string, Tensor>) => {
     const session = await ort.InferenceSession.create(model, options);
     try {
-      return await session.run(feeds);
+      // onnxruntime destroys its device as the last session is released: each run watches its own.
+      // A device lost while the run waits fails the run rather than leaving it waiting.
+      const device = (await ort.env.webgpu.device) as {
+        lost: Promise<{ reason: string; message: string }>;
+      };
+      const lost = device.lost.then(({ reason, message }) => {
+        throw new Error(`The GPU device was lost (${reason}): ${message}`);
+      });
+      return await Promise.race([session.run(feeds), lost]);
     } finally {
       await session.release();
     }
+  };
+  const surface = (vertices: Float32Array, matrix: Mat4) => {
+    const positions = toSurface(vertices, matrix);
+    if (!positions.every(Number.isFinite)) throw new Error('TopoFit gave a non-finite vertex');
+    return positions;
   };
   const a = alignInput(volume);
   const aligned = await run(alignModel, {
@@ -136,8 +149,8 @@ export async function fitSurfaces(
       ...tables,
     });
     const fitted = {
-      white: toSurface(out.interior!.data as Float32Array, input.toSurface),
-      pial: toSurface(out.exterior!.data as Float32Array, input.toSurface),
+      white: surface(out.interior!.data as Float32Array, input.toSurface),
+      pial: surface(out.exterior!.data as Float32Array, input.toSurface),
       faces: hemi === 'rh' ? reversed(faces) : Uint32Array.from(faces),
     };
     for (const tensor of Object.values(out)) tensor.dispose();

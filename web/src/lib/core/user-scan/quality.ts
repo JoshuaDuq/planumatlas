@@ -240,6 +240,7 @@ export function grayWhiteContrast(
 /**
  * MRIsegStats over the values at `indices`: their count, mean and SD (n − 1), the mean and the
  * first term of the sum of squares in single precision, as FreeSurfer stores and computes them.
+ * That rounding can take the sum of squares of equal values below 0; the SD is then 0, not NaN.
  */
 export function segStats(
   values: ArrayLike<number>,
@@ -260,8 +261,11 @@ export function segStats(
     count > 1
       ? Math.fround(
           Math.sqrt(
-            (Math.fround(Math.fround(count * mean) * mean) - 2 * mean * sum + squares) /
-              (count - 1),
+            Math.max(
+              0,
+              (Math.fround(Math.fround(count * mean) * mean) - 2 * mean * sum + squares) /
+                (count - 1),
+            ),
           ),
         )
       : 0;

@@ -235,22 +235,30 @@ export function partialVolumes(
   const count = nx * ny * nz;
   if (labels.length !== count || intensities.length !== count)
     throw new Error('The labels and intensities do not fill the grid');
-  const seg = new Int32Array(count);
-  let top = 0;
-  for (let v = 0; v < count; v++) {
+  // Each code is held by its rank among the codes present, so a stray large code allocates nothing.
+  const present = new Set<number>();
+  for (let v = 0, last = NaN; v < count; v++) {
     const code = asAseg(labels[v]!);
+    if (code === last) continue;
     if (!Number.isInteger(code) || code < 0) throw new Error(`${labels[v]} is no label code`);
-    seg[v] = code;
-    if (code > top) top = code;
+    present.add(code);
+    last = code;
+  }
+  const rank = new Map([...present].sort((a, b) => a - b).map((code, r) => [code, r]));
+  const seg = new Int32Array(count);
+  for (let v = 0, last = NaN, r = -1; v < count; v++) {
+    const code = asAseg(labels[v]!);
+    if (code !== last) r = rank.get((last = code))!;
+    seg[v] = r;
   }
   // MRIgetVoxVal's single precision.
   const values = Float32Array.from(intensities);
-  const wanted = new Uint8Array(top + 1);
-  for (const code of codes) if (code <= top) wanted[code] = 1;
-  const volumes = new Float32Array(top + 1);
-  const near = new Int32Array(top + 1);
-  const inCube = new Int32Array(top + 1);
-  const sums = new Float32Array(top + 1);
+  const wanted = new Uint8Array(rank.size);
+  for (const code of codes) if (rank.has(code)) wanted[rank.get(code)!] = 1;
+  const volumes = new Float32Array(rank.size);
+  const near = new Int32Array(rank.size);
+  const inCube = new Int32Array(rank.size);
+  const sums = new Float32Array(rank.size);
   const touched: number[] = [];
   const plane = nx * ny;
   const clamp = (i: number, n: number) => (i < 0 ? 0 : i >= n ? n - 1 : i);
@@ -327,7 +335,7 @@ export function partialVolumes(
         const mean = (code: number) => Math.fround(sums[code]! / inCube[code]!);
         const value = values[v]!;
         const ownMean = mean(own);
-        // The lowest code wins a tie, as FreeSurfer reads the codes upward.
+        // The lowest code wins a tie, as FreeSurfer reads the codes upward; ranks keep their order.
         candidates.sort((a, b) => a - b);
         let shared = -1;
         let most = 0;
@@ -358,7 +366,7 @@ export function partialVolumes(
         }
         touched.length = 0;
       }
-  return new Map(codes.map((code) => [code, code <= top ? volumes[code]! : 0]));
+  return new Map(codes.map((code) => [code, rank.has(code) ? volumes[rank.get(code)!]! : 0]));
 }
 
 /**
