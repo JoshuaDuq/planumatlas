@@ -22,6 +22,15 @@ test('reads the French report: decimal commas between semicolons, and a trailing
   assert.deepEqual(parseCoordinate('−42,5 ; 22,5 ; 6,5'), [-42.5, 22.5, 6.5]);
   assert.deepEqual(parseCoordinate('(-42,5;22;6,5) mm'), [-42.5, 22, 6.5]);
   assert.deepEqual(parseCoordinate('-42, 22, 6 mm'), [-42, 22, 6]);
+  assert.deepEqual(parseCoordinate('-42, 22, 6mm'), [-42, 22, 6]);
+});
+
+test('reads a table row that ends in a semicolon', () => {
+  assert.deepEqual(parseCoordinate('−42,5; 22; 6,5;'), [-42.5, 22, 6.5]);
+  assert.deepEqual(parseCoordinate('-42 22 6;'), [-42, 22, 6]);
+  for (const text of ['-42; 22; 6;;', '-42; 22; 6; 1;', ';']) {
+    assert.equal(parseCoordinate(text), null, text);
+  }
 });
 
 test('a decimal comma cannot supply a missing axis in a semicolon-separated coordinate', () => {
@@ -43,7 +52,6 @@ test('refuses anything but exactly three finite numbers', () => {
     '-42, 22, NaN',
     '-42, 22, 0x10',
     '-42, 22, 1e3',
-    '-42, 22, 6mm',
     '--42, 22, 6',
     '-, 22, 6',
     '-42,5 ; 22,5',

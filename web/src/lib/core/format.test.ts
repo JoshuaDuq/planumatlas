@@ -41,6 +41,8 @@ test('a genuine zero is shown as zero', () => {
 test('trailing zeros from rounding are not shown as false precision', () => {
   assert.equal(quantity(1000, 'mm²'), `1${NNBSP}000${NNBSP}mm²`);
   assert.equal(quantity(2.5, 'mm²'), `2.5${NNBSP}mm²`);
+  assert.equal(quantity(1.2345e-7, 'mm²'), `0.0000001235${NNBSP}mm²`);
+  assert.equal(quantity(1.2345e-7, 'mm²', 'fr'), `0,0000001235${NNBSP}mm²`);
 });
 
 test('counts agree with their noun', () => {
@@ -113,6 +115,12 @@ test('a typed number reads either decimal mark and either minus; blank or words 
   assert.equal(parseDecimal('7'), 7);
   assert.ok(Number.isNaN(parseDecimal('  ')));
   assert.ok(Number.isNaN(parseDecimal('abc')));
+  assert.equal(parseDecimal('.5'), 0.5);
+  assert.equal(parseDecimal('5.'), 5);
+  assert.equal(parseDecimal('1e-7'), 1e-7);
+  for (const text of ['0x10', '0b11', '0o7', 'Infinity']) {
+    assert.ok(Number.isNaN(parseDecimal(text)), text);
+  }
 });
 
 test('a trimmed number drops the zeros a step size does not have', () => {

@@ -12,9 +12,11 @@ export function parseCoordinate(text: string): Coordinate | null {
     .replaceAll('−', '-')
     .replace(/[()[\]{}]/g, ' ')
     .trim()
-    .replace(/\s+mm$/i, '');
+    .replace(/\s*mm$/i, '');
   // The French report separates its three decimal-comma values with semicolons.
   const fields = plain.split(';').map((field) => field.trim().replace(',', '.'));
+  // A row copied from a table can end in a semicolon; after two values it marks a missing third.
+  if (fields.at(-1) === '' && fields.length !== 3) fields.pop();
   // A blank axis must not turn a decimal comma into another separator.
   if (fields.includes('')) return null;
   const tokens = fields.length === 3 ? fields : plain.split(/[\s,;]+/).filter(Boolean);

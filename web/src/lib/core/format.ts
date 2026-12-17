@@ -5,6 +5,12 @@ const MINUS = '\u2212';
 /** Between digit groups and before a unit: narrow, and never a line break. */
 const NARROW_NBSP = '\u202f';
 const SIGNIFICANT_FIGURES = 4;
+/** Every digit of a rounded value, where `String` turns to exponents below 1e-6. */
+const PLAIN = new Intl.NumberFormat('en-US', {
+  maximumSignificantDigits: SIGNIFICANT_FIGURES,
+  useGrouping: false,
+});
+const DECIMAL = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i;
 
 /** Group digits in threes from four digits up (1 979 mm²), so counts and measurements agree. */
 export const grouped = (value: number | string): string =>
@@ -69,7 +75,7 @@ export function quantity(
 ): string {
   if (typeof value !== 'number' || !Number.isFinite(value)) return EM_DASH;
   const rounded = value === 0 ? 0 : Number(value.toPrecision(SIGNIFICANT_FIGURES));
-  const [whole, fraction] = String(rounded).split('.');
+  const [whole, fraction] = PLAIN.format(rounded).split('.');
   const text = fraction ? `${grouped(whole)}${decimalMark(lang)}${fraction}` : grouped(whole);
   return withUnit(text, unit, lang);
 }
@@ -109,7 +115,7 @@ export function cutPosition(value: number, lang: Language, signed = false): stri
 /** What a reader typed as a number, with either decimal mark and either minus; NaN when it is none. */
 export function parseDecimal(text: string): number {
   const plain = text.trim().replace(',', '.').replace(MINUS, '-');
-  return plain === '' ? Number.NaN : Number(plain);
+  return DECIMAL.test(plain) ? Number(plain) : Number.NaN;
 }
 
 /**
