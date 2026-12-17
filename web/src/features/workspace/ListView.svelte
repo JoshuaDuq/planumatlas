@@ -195,7 +195,9 @@
     onReveal={(reason, id) => void anatomy.revealRegion(reason, id, current.query)}
     onHide={eye(anatomy.hideRegions)}
     onShow={eye(anatomy.showRegions)}
-    onAtlas={(id) => excursions.chooseAtlas(id)}
+    onAtlas={async (id) => {
+      await excursions.chooseAtlas(id);
+    }}
     elsewhere={othersOf('anatomy')}
     onElsewhere={(mode) => carry(mode, current.query)}
     table={tabled

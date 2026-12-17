@@ -86,6 +86,8 @@ export interface ExcursionDeps {
   render: () => void;
   lesion: Pick<LesionStore, 'selectedTract' | 'clearTract' | 'heldOpacity'>;
   strokeCases: Pick<StrokeCasesStore, 'chosen' | 'show' | 'clear' | 'heldOpacity' | 'heldColor'>;
+  /** The anatomy commands' count of the reader's region choices, clearing included. */
+  selectionIntent: () => number;
 }
 
 /**
@@ -107,6 +109,7 @@ export function createExcursions(
     render,
     lesion,
     strokeCases,
+    selectionIntent,
   }: ExcursionDeps,
 ) {
   const { engine, session, lesson, view } = ctx;
@@ -642,39 +645,43 @@ export function createExcursions(
     chooseAtlas,
     /**
      * Paints a disorder's differences on Desikan-Killiany, the atlas they are reported on, choosing it.
-     * The deep structure it was asked from stays selected across the switch, which clears a selection;
-     * an atlas that fails to load paints nothing.
+     * The deep structure it was asked from stays selected across the switch, which clears a selection,
+     * unless the reader chose another region or none meanwhile; an atlas that fails to load paints nothing.
      */
     async showDisorder(id: string) {
       if (model.settings.atlas !== DISORDER_ATLAS) {
         const selected = model.state.selectedRegion?.id ?? null;
+        const intent = selectionIntent();
         await chooseAtlas(DISORDER_ATLAS);
         if (model.settings.atlas !== DISORDER_ATLAS) return;
-        if (selected) model.select(selected);
+        if (selected && selectionIntent() === intent) model.select(selected);
       }
       session.setDisorderShown(id);
       render();
     },
     /**
      * A map only cuts show, chosen with no cut open, opens its cut through the map's centre, facing the
-     * reader; a cut already open stays where the reader put it.
+     * reader; a cut already open stays where the reader put it. False once a later command has taken
+     * over, or the colour or its cut failed.
      */
     async chooseSurfaceColor(...choice: Parameters<typeof commands.chooseSurfaceColor>) {
       session.liftPaint();
-      if (!(await commands.chooseSurfaceColor(...choice)) || sections.active) return;
+      if (!(await commands.chooseSurfaceColor(...choice))) return false;
+      if (sections.active) return true;
       const opening = mapCut(choice[0], model.regions.values());
-      if (!opening) return;
+      if (!opening) return true;
       const current = commands.begin();
       sections.setCrosshair(opening.centre);
       try {
-        if (!(await commands.cut(opening.plane, current))) return;
+        if (!(await commands.cut(opening.plane, current))) return false;
       } catch (error) {
         commands.failIfCurrent(current, 'section', error);
-        return;
+        return false;
       }
       const faced = camera.faceCut();
       if (faced) session.setView(faced);
       render();
+      return true;
     },
 
     /** The curated functions whose lesion checks cite one of a deficit's associations, as the deficit lists them. */

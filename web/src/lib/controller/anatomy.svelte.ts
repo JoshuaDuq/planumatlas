@@ -269,11 +269,14 @@ export function createAnatomyCommands(
     notifyClearedSelection(had);
   }
 
-  /** A masthead field's choice of atlas, detail or colour: said when the layer it shows dropped the selection. */
-  async function chooseLayer(choose: () => Promise<unknown>) {
+  /**
+   * A masthead field's choice of atlas, detail or colour: said when the layer it shows dropped the
+   * selection, not when the reader cleared it meanwhile or a later command took over (`choose` false).
+   */
+  async function chooseLayer(choose: () => Promise<boolean>) {
     const had = engineState.model.selectedRegion;
-    await choose();
-    notifyClearedSelection(had);
+    const intent = selectionIntent;
+    if ((await choose()) && intent === selectionIntent) notifyClearedSelection(had);
   }
 
   let explodeRequest = 0;
@@ -716,6 +719,10 @@ export function createAnatomyCommands(
       return () => choices.delete(listener);
     },
     undoPick,
+    /** How many region choices the reader has made, clearing included: a newer count overtakes a download. */
+    get selectionIntent(): number {
+      return selectionIntent;
+    },
     /** Whether the notice's Undo of a stage click still applies: the click's region is still the selection. */
     get pickUndoable(): boolean {
       return replaced !== null && engineState.model.selectedRegion?.id === replaced.by;

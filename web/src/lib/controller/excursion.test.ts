@@ -658,6 +658,32 @@ describe('the stage key', () => {
     await scene.excursions.chooseAtlas('destrieux');
     assert.equal(scene.session.state.disorderShown, null);
   });
+
+  test.each([
+    ['another region', 'learning:right:hippocampus'],
+    ['none', null],
+  ])(
+    'a reader who chooses %s while Desikan-Killiany downloads does not get the structure back',
+    async (_, id) => {
+      const scene = createScene();
+      scene.engine.model.select('learning:left:hippocampus');
+      let arrive!: () => void;
+      const held = new Promise<void>((resolve) => (arrive = resolve));
+      const setAtlas = scene.engine.model.setAtlas.bind(scene.engine.model);
+      vi.spyOn(scene.engine.model, 'setAtlas').mockImplementationOnce(async (atlas, progress) => {
+        await held;
+        return setAtlas(atlas, progress);
+      });
+      const shown = scene.excursions.showDisorder('schizophrenia');
+      scene.pick(id);
+      arrive();
+      await shown;
+      assert.equal(scene.engine.model.settings.atlas, 'desikan');
+      // The switch clears the reader's choice as any atlas switch does.
+      assert.equal(scene.engine.model.state.selectedRegion, null);
+      assert.equal(scene.session.state.disorderShown, 'schizophrenia');
+    },
+  );
 });
 
 describe('a failure that needs a newer deploy', () => {

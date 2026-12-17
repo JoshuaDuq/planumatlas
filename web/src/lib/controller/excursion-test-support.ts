@@ -127,6 +127,8 @@ export function createScene() {
       Object.assign(strokeCases, { chosen: [], heldOpacity: null, heldColor: null });
     }),
   };
+  // The reader's region choices, counted as the anatomy commands count them.
+  let selectionIntent = 0;
   const excursions = createExcursions(
     { engine, session, lesson, view },
     {
@@ -142,9 +144,15 @@ export function createScene() {
       render,
       lesion,
       strokeCases,
+      selectionIntent: () => selectionIntent,
     },
   );
   return {
+    /** The reader chooses a region, or none, as the anatomy commands do. */
+    pick(id: string | null) {
+      selectionIntent++;
+      engine.model.select(id);
+    },
     engine,
     lesion,
     strokeCases,

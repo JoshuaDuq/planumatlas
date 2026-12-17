@@ -475,6 +475,23 @@ describe('the display toggles', () => {
     expect(session.state.notice?.text).toMatch(/^Selection cleared\. .+ is no longer shown\.$/);
   });
 
+  test('CTRL-41 a selection the reader ended, or a later command overtook, is not laid to the layer', async () => {
+    const { anatomy, scene, session } = build();
+    anatomy.selectRegion(SULCUS);
+    const cleared = anatomy.chooseLayer(() => scene.chooseAtlas('hcp-mmp'));
+    anatomy.selectRegion(null);
+    await cleared;
+    expect(engine.model.settings.atlas).toBe('hcp-mmp');
+    expect(session.state.notice).toBeNull();
+
+    anatomy.selectRegion('hcp-mmp:left:1');
+    const overtaken = anatomy.chooseLayer(() => scene.chooseAtlas('destrieux'));
+    scene.begin();
+    await overtaken;
+    expect(engine.model.state.selectedRegion).toBeNull();
+    expect(session.state.notice).toBeNull();
+  });
+
   test('the hemisphere reframes the whole brain; the cortex and internal toggles do not', () => {
     const { anatomy } = build();
     anatomy.setHemisphere('left');

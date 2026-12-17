@@ -287,10 +287,11 @@ export function createSceneCommands({
 
   /**
    * A masthead choice clears earlier information. A successful switch clears
-   * the field's error. The model drops any colouring the new atlas cannot carry.
+   * the field's error. The model drops any colouring the new atlas cannot carry. False once a later
+   * command has taken over, or the layer failed.
    */
-  async function chooseLayer(field: LayerField, id: string) {
-    if (id === model.settings[field] && wanted[field] === null) return;
+  async function chooseLayer(field: LayerField, id: string): Promise<boolean> {
+    if (id === model.settings[field] && wanted[field] === null) return true;
     const current = begin();
     session.notify(null);
     try {
@@ -299,9 +300,11 @@ export function createSceneCommands({
       failChoice(current, field, error, ['layer', atlasSwitchLabel(id, lang())], () => {
         void chooseLayer(field, id);
       });
-      return;
+      return false;
     }
-    if (current()) render();
+    if (!current()) return false;
+    render();
+    return true;
   }
 
   /** The Atlas list's borders toggle: another atlas's borders over the shown one, or none. */

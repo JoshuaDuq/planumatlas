@@ -160,6 +160,7 @@ export function createWorld({
         openMri: () => explorer.openMri(),
       },
       render: flushSync,
+      selectionIntent: () => 0,
     },
   );
   const explorer = createCircuitExplorer({

@@ -128,6 +128,7 @@ export function createWorld() {
         openMri: () => undefined,
       },
       render: flushSync,
+      selectionIntent: () => 0,
     },
   );
   const mapOverlap = createOverlapHolder();
