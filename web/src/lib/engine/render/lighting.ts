@@ -1,4 +1,4 @@
-import { DirectionalLight, Group, HemisphereLight, PMREMGenerator } from 'three';
+import { DirectionalLight, Group, HemisphereLight, PMREMGenerator, Vector3 } from 'three';
 import type { Camera, Texture, WebGLRenderer } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
@@ -12,6 +12,12 @@ export interface LightingSettings {
 
 /** The blur given to the studio before it is prefiltered into the environment map. */
 const STUDIO_BLUR = 0.04;
+
+/**
+ * The hemisphere light's sky in view space: up the screen and 16° toward the viewer, where it fell at
+ * the CDMD anatomy's opening framing on a 1440 × 900 window.
+ */
+const SKY = new Vector3(0.008, 0.961, 0.275).normalize();
 
 /** The studio and the generator that renders it into an environment map. Used once. */
 export interface EnvironmentSource {
@@ -64,7 +70,14 @@ export function createAnatomicalLighting(
   disposeEnvironment(source);
 
   const rig = new Group();
-  rig.add(new HemisphereLight(0xffffff, 0x777777, settings.hemisphere));
+  const sky = new HemisphereLight(0xffffff, 0x777777, settings.hemisphere);
+  // three aims a hemisphere light along its world position from the world origin, not from its
+  // parent, so a zoom or pan would turn it: it takes the camera's rotation alone.
+  const skyward = new Vector3();
+  sky.updateMatrixWorld = () => {
+    sky.matrixWorld.makeTranslation(skyward.copy(SKY).transformDirection(camera.matrixWorld));
+  };
+  rig.add(sky);
   const lights: [number, number, [number, number, number]][] = [
     [0xffffff, settings.key, [-1.5, 2, 1]],
     [0xffffff, settings.fill, [2, 0.3, 0.5]],

@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import { afterEach, test, vi } from 'vitest';
-import { Color, DirectionalLight, Group, HemisphereLight, PerspectiveCamera } from 'three';
+import {
+  Color,
+  DirectionalLight,
+  Group,
+  HemisphereLight,
+  PerspectiveCamera,
+  Scene,
+  Vector3,
+} from 'three';
 import type { Camera, Material, Mesh, Object3D, WebGLRenderer } from 'three';
 import { createAnatomicalLighting, disposeEnvironment, prepareEnvironment } from './lighting.ts';
 import type { LightingSettings } from './lighting.ts';
@@ -153,4 +161,35 @@ test('the studio is used up by the lighting it renders, prepared or not, and fre
     unusedFreed.map((spy) => spy.mock.calls.length),
     [1, 1],
   );
+});
+
+test('the sky stays where it is on the screen however far the camera is and wherever it looks', () => {
+  const { renderer } = recorder();
+  const camera = new PerspectiveCamera();
+  const scene = new Scene();
+  scene.add(camera);
+  const lighting = createAnatomicalLighting(renderer, camera, SETTINGS);
+  let sky: HemisphereLight | undefined;
+  camera.traverse((object) => {
+    if (object instanceof HemisphereLight) sky = object;
+  });
+  const look = new Vector3(-0.8, 0.35, -0.4).normalize();
+  const directions = [0.29, 2.5].flatMap((distance) =>
+    [new Vector3(), new Vector3(0.03, -0.02, 0.05)].map((target) => {
+      camera.position.copy(target).addScaledVector(look, distance);
+      camera.lookAt(target);
+      scene.updateMatrixWorld();
+      // As three's WebGLLights reads a hemisphere light's direction in view space.
+      return new Vector3()
+        .setFromMatrixPosition(sky!.matrixWorld)
+        .transformDirection(camera.matrixWorldInverse);
+    }),
+  );
+  // Where the rig's sky fell at the CDMD anatomy's opening framing on a 1440 × 900 window.
+  const opening = new Vector3(0.0078, 0.9613, 0.2752);
+  for (const direction of directions) {
+    assert.ok(direction.distanceTo(directions[0]!) < 1e-12, `${direction.toArray()}`);
+    assert.ok(direction.distanceTo(opening) < 1e-3, `${direction.toArray()}`);
+  }
+  lighting.dispose();
 });
