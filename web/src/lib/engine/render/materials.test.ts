@@ -104,6 +104,8 @@ test('SHADER-02 a surface keeps its published colour and takes the manifest ligh
     ],
     [0.62, 0.08, 0.45, 1.38, 0.55],
   );
+  // The physical shader reads `ior` and `specularIntensity` only under PHYSICAL.
+  assert.deepEqual(material.defines, { STANDARD: '', PHYSICAL: '' });
   vi.stubGlobal('matchMedia', () => ({ matches: true }));
   const phone = build();
   assert.equal(phone.clearcoat, 0);

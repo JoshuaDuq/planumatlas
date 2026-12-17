@@ -32,13 +32,9 @@ const mriSample = (region: Region): MriSurfaceSample =>
 /** The surfaces the cerebellar map is drawn on: the cerebellar cortex and lobules, which carry its shares. */
 const drawsCerebellarMap = (region: Region) => Boolean(region.cerebellar_functions?.length);
 
-/**
- * A copy that compiles to the same program. `clone` leaves the shader chain behind, and a physical
- * clone defines PHYSICAL, which the anatomical material's standard copy does not.
- */
+/** A copy that compiles to the same program. `clone` leaves the shader chain behind. */
 function programCopy(material: Material): Material {
   const copy = material.clone();
-  copy.defines = { ...material.defines };
   copy.onBeforeCompile = material.onBeforeCompile;
   copy.customProgramCacheKey = material.customProgramCacheKey;
   return copy;

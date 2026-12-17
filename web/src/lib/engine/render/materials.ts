@@ -803,7 +803,10 @@ export function createAnatomicalMaterial(
   },
 ): MeshPhysicalMaterial {
   const material = new MeshPhysicalMaterial();
+  const { defines } = material;
   MeshStandardMaterial.prototype.copy.call(material, mesh.material);
+  // The standard copy drops PHYSICAL, without which the shader ignores `ior` and `specularIntensity`.
+  material.defines = defines;
   material.roughness = appearance.tissue.roughness;
   // The coat lobe is a second lighting pass. On a phone it is what drops the
   // frame; the coat itself is a thin sheen the small screen does not carry.
