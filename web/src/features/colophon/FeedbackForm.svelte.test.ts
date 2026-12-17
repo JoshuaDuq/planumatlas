@@ -189,6 +189,27 @@ describe('COLO-09 · a message of spaces alone is refused at its field', () => {
   });
 });
 
+describe('the link to the view', () => {
+  test('is cut to the relay’s 8,000 characters when the hash is longer', async () => {
+    const fetch = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(new Response(null, { status: 204 }));
+    const before = location.href;
+    history.replaceState(null, '', `#hide=${'a'.repeat(9_000)}`);
+    try {
+      mount();
+      await userEvent.fill(field(en.feedbackMessage), 'Hello');
+      await send();
+      await expect.poll(() => fetch.mock.calls.length).toBe(1);
+      const { view } = sentBody(fetch);
+      expect(view).toHaveLength(8_000);
+      expect(location.href.startsWith(view)).toBe(true);
+    } finally {
+      history.replaceState(null, '', before);
+    }
+  });
+});
+
 describe('COLO-10 · the reply address', () => {
   test('is an optional email field, held to the relay’s length, that says where it goes', async () => {
     mount();

@@ -114,7 +114,9 @@
         name: submitted.name.trim(),
         ...(email !== '' && { email }),
         message,
-        view: location.href,
+        // The Worker refuses a view over 8,000 characters, which many hidden regions pass; the
+        // cut link still opens the page for the maintainer.
+        view: location.href.slice(0, 8_000),
         ...(draft.device !== null && { device: draft.device }),
       });
     } catch (error) {
