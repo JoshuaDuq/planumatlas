@@ -140,7 +140,8 @@ test('a worker whose script did not load is the scan’s code, one that failed i
   open(SCAN);
   for (const [event, code] of [
     [new Event('error'), 'chunk'],
-    [new ErrorEvent('error', { message: 'boom' }), 'worker'],
+    // An error the script threw arrives as an ErrorEvent, with its message.
+    [Object.assign(new Event('error'), { message: 'boom' }), 'worker'],
   ] as const) {
     vi.stubGlobal(
       'Worker',
