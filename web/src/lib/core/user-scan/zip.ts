@@ -119,7 +119,11 @@ export async function unzip(archive: Uint8Array): Promise<ZipEntry[]> {
 
   let end = archive.length - END_BYTES;
   const first = Math.max(0, end - COMMENT_BYTES);
-  while (end >= first && view.getUint32(end, true) !== END) end--;
+  // The end record's comment runs to the archive's end: a comment may hold the signature too.
+  const ends = (at: number) =>
+    view.getUint32(at, true) === END &&
+    at + END_BYTES + view.getUint16(at + 20, true) === archive.length;
+  while (end >= first && !ends(end)) end--;
   if (end < first) refuse();
   if (end >= ZIP64_LOCATOR_BYTES && u32(end - ZIP64_LOCATOR_BYTES) === ZIP64_LOCATOR) refuse();
   const [disk, directoryDisk, onDisk, count, size, offset] = [
@@ -176,7 +180,7 @@ export async function unzip(archive: Uint8Array): Promise<ZipEntry[]> {
       const { done, value } = await reader.read().catch(refuse);
       if (done) break;
       if (size + value.length > length) {
-        await reader.cancel();
+        await reader.cancel().catch(refuse);
         refuse();
       }
       out.set(value, size);

@@ -123,7 +123,8 @@ describe('ZIP archives', () => {
         { name: 'bert-planum/README.txt', bytes: text, extra: 28 },
         { name: 'bert-planum/surf/lh.white', bytes: values, method: 0, extra: 9 },
       ],
-      'saved by another program',
+      // A comment that holds the end record's signature, more than a record's length from the end.
+      'saved by another program PK\x05\x06 and then by this one, in December',
     );
     expect(await unzip(archive)).toEqual([
       { name: 'bert-planum/README.txt', bytes: text },

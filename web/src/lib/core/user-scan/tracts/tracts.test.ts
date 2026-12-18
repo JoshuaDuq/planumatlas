@@ -150,6 +150,17 @@ describe('readTrk', () => {
     );
     expect(() => readTrk(trkFile('RAX', las, body))).toThrow('48 orientations');
   });
+
+  it('refuses a point that is not a finite position, or a matrix that makes none', () => {
+    for (const value of [NaN, Infinity]) {
+      const spoiled = body.slice();
+      // The second point's y.
+      new DataView(spoiled.buffer).setFloat32(4 + 16, value, true);
+      expect(() => readTrk(trkFile('RAS', las, spoiled))).toThrow('not a finite position');
+    }
+    const unplaced = las.with(3, NaN);
+    expect(() => readTrk(trkFile('RAS', unplaced, body))).toThrow('not a finite position');
+  });
 });
 
 describe('writeTrk', () => {

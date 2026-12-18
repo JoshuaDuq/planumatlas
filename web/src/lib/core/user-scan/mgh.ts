@@ -8,6 +8,7 @@ import { ScanError } from './scan-error.ts';
 /** The MGH header: big-endian, the values after it. */
 const HEADER_BYTES = 284;
 export const NIFTI_HEADER_BYTES = 352;
+const NIFTI_DIM_MAX = 32767;
 /** The most a .mgz may hold after its values: FreeSurfer's footer is the scan's parameters and tags. */
 const FOOTER_BYTES = 16 * 2 ** 20;
 
@@ -202,6 +203,8 @@ export async function mghToNifti(buffer: ArrayBuffer): Promise<ArrayBuffer> {
     head[0] === 0x1f && head[1] === 0x8b ? await inflate(buffer) : new Uint8Array(buffer);
   const view = new DataView(file.buffer, file.byteOffset, file.byteLength);
   const { shape, type, end } = layout(view);
+  // A NIfTI-1 dim is an int16. A longer axis holds a surface's values, one per vertex: no volume.
+  if (shape.some((length) => length > NIFTI_DIM_MAX)) throw new ScanError('mgh');
   if (file.byteLength < end) throw new MapFileError('truncated', [end, file.byteLength]);
 
   const { size, affine } = gridOf(view, shape);

@@ -146,9 +146,11 @@ export function readTrk(buffer: ArrayBuffer): Lines {
         view.getFloat32(at + 4, little),
         view.getFloat32(at + 8, little),
       ];
-      for (let row = 0; row < 3; row++)
-        points[point * 3 + row] =
-          m[row * 4]! * x + m[row * 4 + 1]! * y + m[row * 4 + 2]! * z + m[row * 4 + 3]!;
+      for (let row = 0; row < 3; row++) {
+        const value = m[row * 4]! * x + m[row * 4 + 1]! * y + m[row * 4 + 2]! * z + m[row * 4 + 3]!;
+        if (!Number.isFinite(value)) throw new Error('A TRK point is not a finite position.');
+        points[point * 3 + row] = value;
+      }
     }
     at += 4 * properties;
   }

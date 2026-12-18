@@ -231,6 +231,18 @@ test('a volume over the voxel limit is refused by its header, before its values 
   await assert.rejects(mghToNifti(gzip(padded)), refusedAs('tooLarge'));
 });
 
+test('a surface’s values, one per vertex along an axis a NIfTI-1 dim cannot hold, are refused', async () => {
+  // 131,075 would be written as 3, 163,842 (fsaverage's vertices) as −32,766.
+  for (const vertices of [131_075, 163_842]) {
+    const header = patched((view) => {
+      view.setInt32(4, vertices);
+      view.setInt32(8, 1);
+      view.setInt32(12, 1);
+    }).slice(0, 284);
+    await assert.rejects(mghToNifti(header.buffer), refusedAs('mgh'));
+  }
+});
+
 test('a volume that ends before its values do is refused as truncated', async () => {
   const whole = bytes(named('int32').file);
   const needed = 284 + 60 * 4;
