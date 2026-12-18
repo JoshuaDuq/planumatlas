@@ -12,6 +12,7 @@ on:
       - README.md
       - SECURITY.md
       - .github/dependabot.yml
+      - .github/FUNDING.yml
   workflow_dispatch:
 
 permissions:
