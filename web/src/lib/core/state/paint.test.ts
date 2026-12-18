@@ -726,7 +726,7 @@ describe('the published cdmd functions and deficits', () => {
   test('STATE-56 every function, term, deficit and finding has a paint and a key in both languages', () => {
     assert.equal(published.domains.length, 70);
     const terms = [...published.search!.terms.keys()];
-    assert.equal(terms.length, 277);
+    assert.equal(terms.length, 299);
     const everyDrawn = { ...both, drawn: () => true };
     for (const id of [ALL_DOMAINS, ...published.domains.map((d) => d.id), ...terms]) {
       const state = functionState(id);

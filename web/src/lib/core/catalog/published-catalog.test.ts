@@ -530,8 +530,8 @@ describe('the published cdmd anatomy', () => {
     assert.equal(first('destrieux:left:33'), 'auditory-perception');
     assert.equal(first('destrieux:left:45'), 'visual-perception');
     assert.equal(first('desikan:left:18'), 'language');
-    assert.equal(records.length, 277);
-    assert.equal(records.filter((record) => record.kind === 'function').length, 232);
+    assert.equal(records.length, 299);
+    assert.equal(records.filter((record) => record.kind === 'function').length, 254);
     assert.equal(records.filter((record) => record.kind === 'population').length, 45);
     // Every term is measured on both listed atlases; six reach no area of each at z 3.
     assert.deepEqual(domains.search!.atlases, ['julich', 'schaefer']);

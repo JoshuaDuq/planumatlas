@@ -61,6 +61,7 @@ functions:
   - communication
   - comprehension
   - conceptual
+  - concrete
   - conditioned
   - conditioning
   - conflict
@@ -94,6 +95,7 @@ functions:
   - episodic memory
   - error
   - errors
+  - execution
   - executive
   - executive control
   - executive function
@@ -101,6 +103,7 @@ functions:
   - expectancy
   - expectation
   - expectations
+  - expertise
   - extinction
   - eye movement
   - eye movements
@@ -119,8 +122,11 @@ functions:
   - feelings
   - finger movements
   - finger tapping
+  - flexibility
   - fluency
   - food
+  - force
+  - gains
   - gambling
   - gaze
   - gestures
@@ -130,6 +136,8 @@ functions:
   - happy
   - happy faces
   - hearing
+  - heart rate
+  - identity
   - imagery
   - imagine
   - imagined
@@ -137,6 +145,7 @@ functions:
   - impulsive
   - impulsivity
   - incentive
+  - incentive delay
   - inference
   - inhibition
   - inhibitory control
@@ -158,6 +167,8 @@ functions:
   - linguistic
   - listening
   - losses
+  - maintenance
+  - meaning
   - memories
   - memory
   - memory encoding
@@ -220,9 +231,11 @@ functions:
   - prediction error
   - preference
   - preferences
+  - preparation
   - priming
   - pseudowords
   - punishment
+  - reaching
   - reading
   - reappraisal
   - reasoning
@@ -233,6 +246,7 @@ functions:
   - rehearsal
   - reinforcement
   - reinforcement learning
+  - relational
   - remember
   - remembering
   - repetition suppression
@@ -247,12 +261,14 @@ functions:
   - risk taking
   - risky
   - rotation
+  - rule
   - saccade
   - saccades
   - sad
   - salience
   - scene
   - scenes
+  - seeking
   - selective attention
   - self
   - self referential
@@ -263,7 +279,9 @@ functions:
   - sentence
   - sentence comprehension
   - sentences
+  - sequence
   - sexual
+  - shape
   - shifting
   - skill
   - sleep
@@ -271,6 +289,7 @@ functions:
   - social cognition
   - social interaction
   - social interactions
+  - solving
   - somatosensory
   - sounds
   - spatial
@@ -282,6 +301,7 @@ functions:
   - stop signal
   - stress
   - stroop
+  - subsequent memory
   - sustained attention
   - switching
   - syntactic
@@ -289,6 +309,7 @@ functions:
   - target detection
   - taste
   - theory mind
+  - thinking
   - threat
   - threatening
   - timing
@@ -301,6 +322,7 @@ functions:
   - unpleasant
   - updating
   - valence
+  - value
   - verb
   - verbal
   - verbal fluency
@@ -374,18 +396,22 @@ populations:
 # for every other term. Written by scripts/check_neurosynth_pages.py, run by hand; the build
 # never calls the site. Kept as the file's last key, which the script rewrites.
 neurosynth_org_missing:
-  checked: 2026-11-10
+  checked: 2026-12-18
   terms:
     - attribution
     - distress
     - emotion
     - feedback
+    - identity
+    - meaning
     - number
     - numbers
     - numerical
     - scene
     - scenes
+    - seeking
     - self
+    - shape
     - skill
     - threat
     - tones
