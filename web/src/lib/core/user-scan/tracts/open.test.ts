@@ -20,9 +20,21 @@ const ANATOMY = {
 const BASE = new URL('https://planum.test/models/your-scan/');
 const bytes = (...values: number[]) => Uint8Array.from(values).buffer;
 const open = (files: [string, ArrayBuffer][]) => serveLocalAnatomy(ANATOMY, BASE, new Map(files));
+/** A scan's volumes.json, as far as placeTracts reads it: its grid's place and its labels' record. */
+const volumes = (grid: number[][], corner = [0, 0, 0]) =>
+  new TextEncoder().encode(
+    JSON.stringify({ grid_to_scanner_ras_mm: grid, segmentation: { corner } }),
+  ).buffer;
+const GRID = [
+  [-1, 0, 0, 128],
+  [0, 0, 1, -128],
+  [0, -1, 0, 128],
+  [0, 0, 0, 1],
+];
 const SCAN: [string, ArrayBuffer][] = [
-  ['volumes.json', bytes(1)],
+  ['volumes.json', volumes(GRID)],
   ['aseg.volume', bytes(2)],
+  ['mri.volume', bytes(1)],
 ];
 const file = (path: string) =>
   Object.assign(new File([Uint8Array.of(7)], path.split('/').at(-1)!), {
@@ -70,10 +82,15 @@ test('the tracts built join the scan’s files for its next opening, in place of
   );
   expect(placed).toBe(true);
   expect(shares).toEqual([0.5]);
-  expect([...stagedFiles()!.keys()]).toEqual(['volumes.json', 'aseg.volume', 'tracts/af.left.trk']);
+  expect([...stagedFiles()!.keys()]).toEqual([
+    'volumes.json',
+    'aseg.volume',
+    'mri.volume',
+    'tracts/af.left.trk',
+  ]);
   // The open scan's own files stay as they were until the app opens again.
   expect([...localFiles()!.keys()]).toContain('tracts/cst.left.trk');
-  expect(localFiles()!.get('volumes.json')!.byteLength).toBe(1);
+  expect(stagedFiles()!.has('tracts/cst.left.trk')).toBe(false);
   // The worker gets the bundles the catalog names by their paths, and the names of the others.
   expect(given).toHaveLength(1);
   expect(given[0]).toMatchObject({
@@ -119,6 +136,28 @@ test('the worker’s refusal is the reader’s, with the file it names', async (
   expect(ended).toHaveBeenCalledOnce();
 });
 
+test('a worker whose script did not load is the scan’s code, one that failed is the worker', async () => {
+  open(SCAN);
+  for (const [event, code] of [
+    [new Event('error'), 'chunk'],
+    [new ErrorEvent('error', { message: 'boom' }), 'worker'],
+  ] as const) {
+    vi.stubGlobal(
+      'Worker',
+      class {
+        onerror: ((event: Event) => void) | null = null;
+        terminate() {}
+        postMessage() {
+          queueMicrotask(() => this.onerror?.(event));
+        }
+      },
+    );
+    await expect(
+      placeTracts(folder(), 'out', () => {}, new AbortController().signal),
+    ).rejects.toMatchObject({ code });
+  }
+});
+
 test('nothing is staged once the reader cancels, or another scan has taken the open one’s place', async () => {
   open(SCAN);
   const controller = new AbortController();
@@ -129,23 +168,32 @@ test('nothing is staged once the reader cancels, or another scan has taken the o
   expect(await placeTracts(folder(), 'out', () => {}, controller.signal)).toBe(false);
   expect(stagedFiles()).toBeNull();
 
-  worker(() => {
-    // Another scan: other labels.
-    open([SCAN[0]!, ['aseg.volume', bytes(9)]]);
-    return [{ kind: 'built', files: [['tracts/af.left.trk', bytes(5)]] }];
-  });
-  expect(await placeTracts(folder(), 'out', () => {}, new AbortController().signal)).toBe(false);
-  expect(stagedFiles()).toBeNull();
+  // Another scan: another T1, or the same T1 placed elsewhere on the scanner.
+  const shifted = GRID.map((row, r) => (r === 0 ? [...row.slice(0, 3), 130] : row));
+  for (const other of [
+    [SCAN[0]!, SCAN[1]!, ['mri.volume', bytes(9)]],
+    [['volumes.json', volumes(shifted)], SCAN[1]!, SCAN[2]!],
+  ] as [string, ArrayBuffer][][]) {
+    open(SCAN);
+    worker(() => {
+      open(other);
+      return [{ kind: 'built', files: [['tracts/af.left.trk', bytes(5)]] }];
+    });
+    expect(await placeTracts(folder(), 'out', () => {}, new AbortController().signal)).toBe(false);
+    expect(stagedFiles()).toBeNull();
+  }
 });
 
 test('a build of the same scan staged while the tracts are placed takes them too', async () => {
   open(SCAN);
   worker(() => {
-    // The scan's lobules arrive meanwhile: its files again, as other buffers, with one more.
+    // The scan's lobules arrive meanwhile: its files again, as other buffers, with one more. The
+    // labels' box grew to hold a lobule voxel the segmentation left out.
     stageLocalFiles(
       new Map([
-        ['volumes.json', bytes(1)],
-        ['aseg.volume', bytes(2)],
+        ['volumes.json', volumes(GRID, [0, 0, 1])],
+        ['aseg.volume', bytes(2, 0)],
+        ['mri.volume', bytes(1)],
         ['lobules.glb', bytes(6)],
       ]),
     );
@@ -155,6 +203,7 @@ test('a build of the same scan staged while the tracts are placed takes them too
   expect([...stagedFiles()!.keys()]).toEqual([
     'volumes.json',
     'aseg.volume',
+    'mri.volume',
     'lobules.glb',
     'tracts/af.left.trk',
   ]);

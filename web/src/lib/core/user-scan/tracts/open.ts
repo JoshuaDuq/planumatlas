@@ -1,19 +1,31 @@
 import { localFiles, stagedFiles, stageLocalFiles } from '../../assets/local-anatomy.ts';
 import { SCAN_TRACT_FILES } from '../../diffusion/scan-catalog.ts';
 import { pathOf } from '../path-of.ts';
-import { ScanError } from '../scan-failure.ts';
+import { ScanError, workerUnloaded } from '../scan-error.ts';
 import { TRACTSEG_BUNDLES } from './bundles.ts';
 import type { TractInput } from './build.ts';
 import type { TractFolder } from './folder.ts';
 import type { TractReply } from './worker.ts';
 
-/** Two files of a scan hold the same bytes: the scan's labels and their grid name the scan fitted to. */
+/** Two files of a scan hold the same bytes. */
 function sameBytes(a: ArrayBuffer | undefined, b: ArrayBuffer): boolean {
   if (!a || a.byteLength !== b.byteLength) return false;
   if (a === b) return true;
   const [x, y] = [new Uint8Array(a), new Uint8Array(b)];
   return x.every((byte, index) => byte === y[index]);
 }
+
+/**
+ * Where the scan's grid lies on the scanner, which the tracts are placed in. With its T1 it names
+ * the scan: a later build crops the labels again to hold its lobules (files.ts), so the labels'
+ * file and their record change while the scan does not.
+ */
+const placement = (volumes: ArrayBuffer | undefined) =>
+  volumes &&
+  JSON.stringify(
+    (JSON.parse(new TextDecoder().decode(volumes)) as { grid_to_scanner_ras_mm: unknown })
+      .grid_to_scanner_ras_mm,
+  );
 
 /**
  * Places a TractSeg folder's tracts on the open scan (build.ts, in a worker) and stages the scan's
@@ -30,7 +42,9 @@ export async function placeTracts(
   const scan = stagedFiles() ?? localFiles();
   const volumes = scan?.get('volumes.json');
   const labels = scan?.get('aseg.volume');
-  if (!scan || !volumes || !labels) throw new ScanError('tractScan');
+  const t1 = scan?.get('mri.volume');
+  if (!scan || !volumes || !labels || !t1) throw new ScanError('tractScan');
+  const placed = placement(volumes);
   const drawn = [...folder.tracks].filter(([bundle]) => TRACTSEG_BUNDLES.has(bundle));
   if (!drawn.length || !folder.masks.length) throw new ScanError('tractFolder');
   const input: TractInput = {
@@ -56,7 +70,11 @@ export async function placeTracts(
     const built = await new Promise<[string, ArrayBuffer][] | null>((resolve, reject) => {
       signal.addEventListener('abort', () => resolve(null), { once: true });
       worker.onerror = (event) =>
-        reject(new ScanError('worker', { cause: event.error ?? event.message }));
+        reject(
+          new ScanError(workerUnloaded(event) ? 'chunk' : 'worker', {
+            cause: event.error ?? event.message,
+          }),
+        );
       worker.onmessageerror = () => reject(new ScanError('worker'));
       worker.onmessage = ({ data }: MessageEvent<TractReply>) => {
         if (data.kind === 'progress') return onProgress(data.share);
@@ -74,8 +92,8 @@ export async function placeTracts(
     if (
       !built ||
       !now ||
-      !sameBytes(now.get('volumes.json'), volumes) ||
-      !sameBytes(now.get('aseg.volume'), labels)
+      !sameBytes(now.get('mri.volume'), t1) ||
+      placement(now.get('volumes.json')) !== placed
     )
       return false;
     stageLocalFiles(

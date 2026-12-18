@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { NVMeshLoaders } from '@niivue/niivue';
 import { afterEach, test, vi } from 'vitest';
+import { SCAN_ANATOMY, serveLocalAnatomy } from '../../core/assets/local-anatomy.ts';
 import { AssetError } from '../../core/assets/published-assets.ts';
 import { tractCatalog } from '../../core/diffusion/catalogs.ts';
 import { DiffusionInputError } from '../../core/diffusion/validation.ts';
@@ -111,6 +112,24 @@ test('DIFF-39 a lesion bundle is counted in the tract worker, and the page recei
     { file: 'a.trk', sphere },
     { file: 'a.trk', sphere, buffer },
   ]);
+});
+
+test('DIFF-39 a scan’s bundle is counted again once another scan or folder replaces its file', async () => {
+  // Counted in this thread: the module's one worker belongs to the tests before.
+  const anatomy = { id: SCAN_ANATOMY, display_name: 'Scan', label: 'Scan', individual: true };
+  const base = new URL(`https://planum.test/models/${SCAN_ANATOMY}/`);
+  const serve = (bytes: ArrayBuffer) =>
+    serveLocalAnatomy(anatomy, base, new Map([['tracts/af.left.trk', bytes]]));
+  const sphere = { centre: [0, 0, 0] as [number, number, number], radius: 1000 };
+  const file = `${SCAN_ANATOMY}/tracts/af.left.trk`;
+  const first = syntheticTrk(true);
+  serve(first);
+  assert.deepEqual(await countCrossing(file, sphere, { buffer: first }), { crossing: 2, total: 2 });
+  // A later build of the same scan carries the same bytes: what the worker keeps of them stands.
+  serve(first);
+  assert.deepEqual(await countCrossing(file, sphere), { crossing: 2, total: 2 });
+  serve(syntheticTrk(false));
+  assert.equal(await countCrossing(file, sphere), null, 'nothing kept of the scan before');
 });
 
 test('DIFF-04 TRK decoding accepts original gzip files and HTTP-decompressed response bodies', async () => {

@@ -1,4 +1,5 @@
 import { readDiffusionAsset } from '../../core/assets/diffusion-assets.ts';
+import { localFiles, SCAN_ANATOMY } from '../../core/assets/local-anatomy.ts';
 import type { TractBundle } from '../../core/diffusion/catalogs.ts';
 import { DiffusionInputError } from '../../core/diffusion/validation.ts';
 import { workerLoadFailure } from '../worker-load.ts';
@@ -70,6 +71,24 @@ async function run<R extends Reply>(job: TractJob | CountJob): Promise<Exclude<R
   return reply as Exclude<R, TractFailure>;
 }
 
+/** A number for each scan tract file's bytes, so the worker's counts are kept by the bytes too. */
+const scanFileNumbers = new WeakMap<ArrayBuffer, number>();
+let scanFiles = 0;
+
+/**
+ * What the worker keeps a file's counts under: a published file by its name, a scan's by its name
+ * and its bytes. Another scan, or another TractSeg folder, gives the same names other bytes; a later
+ * build of the same scan carries the same bytes (diffusion/scan-catalog.ts `withScanTracts`).
+ */
+function countKey(file: string): string {
+  if (!file.startsWith(`${SCAN_ANATOMY}/`)) return file;
+  const bytes = localFiles()?.get(file.slice(SCAN_ANATOMY.length + 1));
+  if (!bytes) throw new Error(`${file} is not a file of the open scan.`);
+  let number = scanFileNumbers.get(bytes);
+  if (number === undefined) scanFileNumbers.set(bytes, (number = ++scanFiles));
+  return `${file}#${number}`;
+}
+
 /**
  * How many of a lesion bundle's streamlines have a point in the sphere, counted in the worker; the
  * page receives only the counts. Without `source` the worker answers from what it keeps of the
@@ -80,7 +99,7 @@ export async function countCrossing(
   sphere: ScannerSphere,
   source?: { buffer: ArrayBuffer } | { points: TractPoints },
 ): Promise<{ crossing: number; total: number } | null> {
-  const reply = await run<CountReply>({ token: ++token, file, sphere, ...source });
+  const reply = await run<CountReply>({ token: ++token, file: countKey(file), sphere, ...source });
   return 'missing' in reply ? null : { crossing: reply.crossing, total: reply.total };
 }
 

@@ -14,6 +14,7 @@ export interface ScannerSphere {
  */
 export interface CountJob {
   token: number;
+  /** What the file is kept under: its name, a scan's with its bytes too (tract-file.ts `countKey`). */
   file: string;
   sphere: ScannerSphere;
   /** The published file, compressed or not, decoded here. */
