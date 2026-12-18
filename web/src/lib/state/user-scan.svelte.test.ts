@@ -642,6 +642,34 @@ test('a scan whose running code cannot be fetched ends with that reason, and the
   error.mockRestore();
 });
 
+test('a second file taken while the running code comes down is let go, the first one runs', async () => {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => (release = resolve));
+  // The dialog opened before the code could be fetched.
+  const runScan = vi
+    .fn<() => Promise<RunScan>>()
+    .mockRejectedValueOnce(new TypeError('Failed to fetch dynamically imported module'))
+    .mockImplementation(async () => {
+      await gate;
+      return import('./scan-run.ts');
+    });
+  const { store, ranOn, on, settle } = await setup({ runScan });
+  const first = store.read(file('first.nii.gz'));
+  const second = store.read(file('second.nii.gz'));
+  const batch = store.readBatch(
+    [{ name: 'bert', subject: { name: 'bert', files: new Map() } }],
+    'scans',
+  );
+  release();
+  await expect(second).resolves.toBeUndefined();
+  await expect(batch).resolves.toBeUndefined();
+  expect(ranOn).toEqual(['first.nii.gz']);
+  on().onOpen(built());
+  settle().resolve(built());
+  await first;
+  expect(store.state).toEqual({ status: 'idle' });
+});
+
 test('a batch measures each subject folder, one at a time, opens none, and keeps its measurements', async () => {
   const error = vi.spyOn(console, 'error').mockImplementation(() => {});
   const { store, opened, settle, ranOn, builtSubjects, subjectOpens, signal } = await setup();
@@ -891,6 +919,30 @@ test('a licence removed or loaded in another tab is read again for the next scan
   settle().resolve(built());
   await reading;
   elsewhere(LICENCE);
+  expect(store.licence).toBe('loaded');
+});
+
+test('a licence loaded in another tab replaces this tab’s refusal, not its check under way', async () => {
+  let accept!: (accepted: boolean) => void;
+  const check = vi.fn<CheckLicence>(() => new Promise((resolve) => (accept = resolve)));
+  const { store, kept } = await setup({ licence: null, check });
+  const elsewhere = () => {
+    kept[PREF_KEYS.freesurferLicence] = LICENCE;
+    globalThis.dispatchEvent(new StorageEvent('storage', { key: PREF_KEYS.freesurferLicence }));
+  };
+  let using = store.useLicence(licenceFile());
+  await vi.waitFor(() => expect(check).toHaveBeenCalledOnce());
+  accept(false);
+  await using;
+  expect(store.licence).toBe('refused');
+  elsewhere();
+  expect(store.licence).toBe('loaded');
+  using = store.useLicence(licenceFile());
+  await vi.waitFor(() => expect(check).toHaveBeenCalledTimes(2));
+  elsewhere();
+  expect(store.licence).toBe('checking');
+  accept(true);
+  await using;
   expect(store.licence).toBe('loaded');
 });
 

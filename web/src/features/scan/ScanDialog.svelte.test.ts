@@ -1247,6 +1247,21 @@ describe('Scan dialog', () => {
     expect(read).toEqual([]);
   });
 
+  test('a subject’s folder that holds its TractSeg output opens as the subject', async () => {
+    const { scan, subjects, tracts } = store({ status: 'idle' }, 'none');
+    render(Fixture, { lang: 'en', scan, dicomTool: dicom([T1]).tool });
+    await open();
+    chooseFolder([
+      'bert/mri/orig.mgz',
+      'bert/surf/lh.white',
+      'bert/surf/rh.white',
+      'bert/tractseg_output/bundle_segmentations/AF_left.nii.gz',
+      'bert/tractseg_output/TOM_trackings/AF_left.tck',
+    ]);
+    await expect.poll(() => subjects.map(({ name }) => name)).toEqual(['bert']);
+    expect(tracts).toEqual([]);
+  });
+
   test('a subject being read names its three steps and whose labels the planes show, with no word on a licence', async () => {
     const { scan } = store({ status: 'idle' }, 'none');
     render(Fixture, { lang: 'en', scan });

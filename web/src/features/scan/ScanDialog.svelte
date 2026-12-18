@@ -217,7 +217,7 @@
       return void scan.read(volumes[0]!);
     scan.dismiss();
     void run(name, async (signal) => {
-      const [{ batchScans, loneVolume }, { unpacked }] = await scanChunk(
+      const [{ batchScans, loneVolume }, { subjectFolders, unpacked }] = await scanChunk(
         Promise.all([
           import('../../lib/core/user-scan/batch.ts'),
           import('../../lib/core/user-scan/subject.ts'),
@@ -226,8 +226,9 @@
       const found = await unpacked(files);
       if (signal.aborted) return;
       // A TractSeg output folder holds many volumes and is no scan: its tracts join the open scan.
+      // A subject folder that holds one is the subject, unless the open scan is still processed.
       const tracts = tractFolder(found);
-      if (tracts) {
+      if (tracts && (scan.state.status === 'working' || !subjectFolders(found).length)) {
         placing = { name, share: 0 };
         try {
           await scan.readTracts(tracts, name, (share) => (placing = { name, share }), signal);

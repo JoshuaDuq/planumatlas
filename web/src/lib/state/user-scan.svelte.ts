@@ -198,6 +198,8 @@ export function createUserScanStore({
   globalThis.addEventListener('storage', ({ key }) => {
     if (key === null || key === PREF_KEYS.freesurferLicence) {
       licence = readPref(PREF_KEYS.freesurferLicence, storage);
+      // What this tab said of its own file gives way; a check under way says how it ends.
+      if (checked !== 'checking') checked = null;
     }
     if (key === null || key === PREF_KEYS.keptScan) {
       kept = keeper.kept();
@@ -281,8 +283,12 @@ export function createUserScanStore({
       signal: AbortSignal,
     ) => Promise<Map<string, ArrayBuffer> | null>,
   ) => {
+    const waited = !runs;
     const code = runs ?? (await ready(name));
-    return code ? code.run(host, name, flags, start) : 'stopped';
+    // A file taken while the code came down, after one that began first: the dialog takes no other
+    // file while a scan runs.
+    if (!code || (waited && running)) return 'stopped';
+    return code.run(host, name, flags, start);
   };
   /** Reads `file` as the scan; `again` on the scan already open, whose registration failed. */
   const read = async (file: File, again = false) => {
@@ -434,8 +440,10 @@ export function createUserScanStore({
      * them cannot be fetched.
      */
     async readBatch(scans: readonly BatchScan[], name: string) {
+      const waited = !runs;
       const code = runs ?? (await ready(name));
-      await code?.runBatch(host, name, scans, buildSubject);
+      if (!code || (waited && running)) return;
+      await code.runBatch(host, name, scans, buildSubject);
     },
     /** Puts an ended batch's table away. */
     dismissBatch() {
