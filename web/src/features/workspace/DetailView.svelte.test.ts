@@ -148,6 +148,13 @@ describe('other tabs', () => {
     expect((document.activeElement as HTMLInputElement).value).toBe('memory');
   });
 
+  test('BUILD-15 · a link that names a function with its atlas shows its profile once the chunk arrives', async () => {
+    await shell.open({ hash: '#atlas=hcp-mmp&tab=functions&function=language&lang=en' });
+    await expect
+      .poll(() => detail().querySelector('[data-function-title]')?.textContent?.trim())
+      .toBe('Language');
+  });
+
   test('the Circuits search icon shows the list and puts focus in its search field', async () => {
     await shell.open();
     const world = shell.app.world!;

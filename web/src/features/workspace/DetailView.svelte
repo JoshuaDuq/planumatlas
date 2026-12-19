@@ -28,7 +28,6 @@
   import DeficitProfile from '../deficits/DeficitProfile.svelte';
   import type { DeficitsExplorer } from '../deficits/explorer.svelte.ts';
   import RelatedDeficits from '../deficits/RelatedDeficits.svelte';
-  import FunctionProfile from '../functions/FunctionProfile.svelte';
   import { t } from '../../lib/core/i18n/index.ts';
   import { codeOf } from '../../lib/core/i18n/errors.ts';
   import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
@@ -37,6 +36,10 @@
   import { deficitsForRegion, stageMessage } from '../../lib/core/panels/clinical.ts';
   import type { FunctionExplorer } from '../functions/functions-explorer.svelte.ts';
   import { atlasComparison, loadAtlasComparison } from '../inspector/atlas-comparison.svelte.ts';
+  import {
+    functionProfilePanel,
+    loadFunctionProfile,
+  } from '../functions/function-profile.svelte.ts';
   import TractProfile from '../tracts/TractProfile.svelte';
   import { tractEnds } from '../../lib/core/diffusion/ends.ts';
   import { tractRows } from '../../lib/core/tracts.ts';
@@ -202,6 +205,12 @@
   $effect(() => {
     if (manifest.atlas_comparisons?.length && current.selectedRegion?.kind === 'cortex')
       void loadAtlasComparison();
+  });
+  const FunctionProfile = $derived(functionProfilePanel.component);
+  // A link with an atlas selects its function without opening it (links.ts).
+  $effect(() => {
+    if (current.explorer === 'functions' && current.selectedFunction !== null)
+      void loadFunctionProfile();
   });
   // A function's or deficit's profile above makes the region a smaller second subject (clinical.css:172-173, 299-300).
   const underProfile = $derived(
@@ -373,7 +382,9 @@
       />
     {/if}
     <CircuitStatus model={circuits} />
-    <FunctionProfile model={functions} />
+    {#if FunctionProfile}
+      <FunctionProfile model={functions} />
+    {/if}
     <DeficitProfile explorer={deficits} view={current} hidden={inspectingFinding} />
     {#if inspectingFinding}
       <StatusLine

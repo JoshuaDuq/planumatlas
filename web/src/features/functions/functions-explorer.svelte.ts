@@ -18,6 +18,7 @@ import { t } from '../../lib/core/i18n/index.ts';
 import { stageMessage } from '../../lib/core/panels/clinical.ts';
 import type { Excursions } from '../../lib/controller/excursion.svelte.ts';
 import type { MapOverlapFacts } from '../../lib/state/map-overlap.svelte.ts';
+import { loadFunctionProfile } from './function-profile.svelte.ts';
 import type { SessionStore } from '../../lib/state/session.svelte.ts';
 import { FOCUS_TARGETS, focusHeading, requestFocus } from '../../lib/ui/focus.ts';
 import { scrollToTop } from '../../lib/ui/scroll.ts';
@@ -114,6 +115,8 @@ export function createFunctionExplorer(deps: FunctionExplorerDeps) {
       const preparing = restoreRow
         ? excursions.openFunction(id, restoreRow)
         : excursions.openFunction(id);
+      // The profile's code arrives while the scene is drawn; its title takes focus once mounted.
+      await loadFunctionProfile();
       // The controller rendered the profile; a re-selected function has its heading already.
       await tick();
       if (!profile) throw new Error('The function profile is not mounted.');
