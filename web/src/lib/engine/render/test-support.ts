@@ -74,7 +74,7 @@ const scanAnatomy = () => ({
  * A cortical mesh as the model dresses it on CDMD: every layer the anatomy publishes, retinotopy in
  * its published types, then feathered and given the scan.
  */
-export function publishedCortexMaterial(): Material {
+export function publishedCortex() {
   const mesh = corticalMesh(true);
   const count = mesh.geometry.getAttribute('position').count;
   for (const name of ['_territory', '_visual_area', '_wang_area']) {
@@ -91,7 +91,7 @@ export function publishedCortexMaterial(): Material {
   addMriSurfaceAppearance(shown.material, createMriUniforms(scanAnatomy()), 'mid-thickness');
   // And another atlas's borders, as their first showing patches it.
   addAtlasBorders(shown.material);
-  return shown.material;
+  return { material: shown.material, materials };
 }
 
 /**

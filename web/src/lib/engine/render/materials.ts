@@ -318,6 +318,46 @@ const SULC_FRAGMENT = `
 /** The sulcal depth ramp's sRGB stops, 0–1, as the shader's `sulcRamp` array reads them. */
 const SULC_STOPS = new Float32Array(SULC_RAMP.flat().map((channel) => channel / 255));
 
+// A phone can fail to link the combined cortex program even with all its optional maps turned off.
+// The outline uses another program, so a missing cortex can still be picked and outlined.
+const LAYER = {
+  network: 1 << 0,
+  territory: 1 << 1,
+  thickness: 1 << 2,
+  network17: 1 << 3,
+  sulc: 1 << 4,
+  circuit: 1 << 5,
+  visual: 1 << 6,
+  userMap: 1 << 7,
+};
+
+/** Three includes defines in the program key. Switch programs only when the layers in use change. */
+function selectPhoneLayers(
+  material: MeshPhysicalMaterial,
+  data: AnatomicalUserData,
+  circuit: CircuitMapShared | null,
+  visual: VisualFieldUniforms | null,
+): void {
+  const layers = () =>
+    (data.networkMix?.value ? LAYER.network : 0) |
+    (data.territoryMix?.value ? LAYER.territory : 0) |
+    (data.thicknessMix?.value ? LAYER.thickness : 0) |
+    (data.network17Mix?.value ? LAYER.network17 : 0) |
+    (data.sulcMix?.value ? LAYER.sulc : 0) |
+    (circuit?.circuitMapMix.value ? LAYER.circuit : 0) |
+    (visual?.visualMix.value ? LAYER.visual : 0) |
+    (data.userMapReady[0].value || data.userMapReady[1].value ? LAYER.userMap : 0);
+
+  const defines = material.defines!;
+  defines['PLANUM_LAYERS'] = layers();
+  material.onBeforeRender = () => {
+    const next = layers();
+    if (next === defines['PLANUM_LAYERS']) return;
+    defines['PLANUM_LAYERS'] = next;
+    material.needsUpdate = true;
+  };
+}
+
 /**
  * Source morphometry modulates illumination, independently of atlas colour.
  *
@@ -337,21 +377,13 @@ function addFoldShading(
   circuitMap: CircuitMapShared | null,
   visual: VisualFieldUniforms | null,
   userMap: UserMapUniforms,
+  phone: boolean,
 ): void {
-  const withNetworks = networkPalette !== null;
-  const withTerritories = territoryPalette !== null;
-  const withThickness = thicknessPalette !== null;
-  const withNetwork17 = network17Palette !== null;
-  const withCircuitMap = circuitMap !== null;
-  // Thickness, the 17 networks and the circuit maps pass their colour through one varying: one of them is
-  // drawn at a time, and a circuit map over tissue grey.
-  const withCodes = withThickness || withNetwork17 || withCircuitMap;
   // A looked-up colour can change completely across one thin triangle at a border. Under MSAA a pixel
   // whose centre lies outside that triangle would extrapolate it past both colours, into a bright speck:
   // centroid reads it inside.
   const colour = (name: string) => `centroid varying vec4 ${name};`;
   const extent = sulcExtent(ranges);
-  const withSulc = extent !== null;
   const variation = { value: intensity.surface_strength };
   const networkMix = { value: 0 };
   const territoryMix = { value: 0 };
@@ -375,40 +407,43 @@ function addFoldShading(
   };
   const userData: AnatomicalUserData = {
     tissueVariation: variation,
-    networkMix: withNetworks ? networkMix : null,
-    territoryMix: withTerritories ? territoryMix : null,
-    thicknessMix: withThickness ? thicknessMix : null,
-    thickness: withThickness ? thickness : null,
-    network17Mix: withNetwork17 ? network17Mix : null,
-    network17: withNetwork17 ? network17 : null,
-    sulcMix: withSulc ? sulcMix : null,
+    networkMix: networkPalette ? networkMix : null,
+    territoryMix: territoryPalette ? territoryMix : null,
+    thicknessMix: thicknessPalette ? thicknessMix : null,
+    thickness: thicknessPalette ? thickness : null,
+    network17Mix: network17Palette ? network17Mix : null,
+    network17: network17Palette ? network17 : null,
+    sulcMix: extent !== null ? sulcMix : null,
     userMapReady: [{ value: false }, { value: false }],
-    circuitMap: withCircuitMap ? mapCodes : null,
+    circuitMap: circuitMap ? mapCodes : null,
   };
   Object.assign(material.userData, userData);
+  if (phone) selectPhoneLayers(material, userData, circuitMap, visual);
   const painted = addUserMapPainted(material);
   material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
+    // Three reuses the material's uniforms when returning to a cached program. Register every
+    // available layer here, even when this particular program omits its GLSL.
     shader.uniforms.tissueVariation = variation;
-    if (withNetworks) {
+    if (networkPalette) {
       shader.uniforms.networkMix = networkMix;
       shader.uniforms.networkPalette = { value: networkPalette };
     }
-    if (withTerritories) {
+    if (territoryPalette) {
       shader.uniforms.territoryMix = territoryMix;
       shader.uniforms.territoryPalette = { value: territoryPalette };
     }
-    if (withThickness) {
+    if (thicknessPalette) {
       shader.uniforms.thicknessMix = thicknessMix;
       shader.uniforms.thicknessPalette = thicknessPalette;
       Object.assign(shader.uniforms, thickness);
     }
-    if (withNetwork17) {
+    if (network17Palette) {
       shader.uniforms.network17Mix = network17Mix;
       shader.uniforms.network17Palette = { value: network17Palette };
       Object.assign(shader.uniforms, network17);
     }
-    if (withCircuitMap) Object.assign(shader.uniforms, circuitMap, mapCodes);
-    if (withSulc) {
+    if (circuitMap) Object.assign(shader.uniforms, circuitMap, mapCodes);
+    if (extent !== null) {
       shader.uniforms.sulcMix = sulcMix;
       shader.uniforms.sulcExtent = { value: extent };
       shader.uniforms.sulcRamp = { value: SULC_STOPS };
@@ -433,46 +468,49 @@ function addFoldShading(
     shader.uniforms.foldStrength = {
       value: [folds.direct_strength, folds.indirect_strength],
     };
+    const layers = shader.defines?.['PLANUM_LAYERS'];
+    const uses = (layer: number) => typeof layers !== 'number' || (layers & layer) !== 0;
+    const withNetworks = networkPalette && uses(LAYER.network);
+    const withTerritories = territoryPalette && uses(LAYER.territory);
+    const withThickness = thicknessPalette && uses(LAYER.thickness);
+    const withNetwork17 = network17Palette && uses(LAYER.network17);
+    const withCircuitMap = circuitMap && uses(LAYER.circuit);
+    const withSulc = extent !== null && uses(LAYER.sulc);
+    const withVisual = visual && uses(LAYER.visual);
+    const withUserMap = uses(LAYER.userMap);
+    // Thickness, the 17 networks and the circuit maps pass their colour through one varying.
+    const withCodes = withThickness || withNetwork17 || withCircuitMap;
     shader.vertexShader = `attribute float _sulc;
 attribute float _openness;
 attribute float _t1;
 uniform vec2 sulcDecode;
 uniform vec2 opennessDecode;
 uniform vec2 t1Decode;
-attribute vec4 _user_map;
-attribute vec4 _user_map_previous;
-uniform float userMapBlend;
-uniform int userMapMoving;
 varying float vOpenness;
 varying float vT1;
 varying float vSulcalDepth;
-varying vec4 vUserMap;
+${withUserMap ? USER_MAP_VERTEX_DECLARATIONS : ''}
 ${withNetworks ? `attribute float _network;\nuniform highp sampler2D networkPalette;\n${colour('vNetworkColor')}` : ''}
 ${withTerritories ? `attribute float _territory;\nuniform highp sampler2D territoryPalette;\n${colour('vTerritoryColor')}` : ''}
 ${withCodes ? colour('vCodeColor') : ''}
 ${withThickness ? 'uniform highp sampler2D thicknessPalette;\nuniform highp sampler2D thicknessCodes;\nuniform int thicknessWidth;\nuniform bool thicknessReady;' : ''}
 ${withNetwork17 ? NETWORK_17_VERTEX_DECLARATIONS : ''}
 ${withCircuitMap ? CIRCUIT_MAP_VERTEX_DECLARATIONS : ''}
-${visual ? visualVertexDeclarations(visual.visualAreaClass.value.length) : ''}
+${withVisual ? visualVertexDeclarations(visual.visualAreaClass.value.length) : ''}
 ${shader.vertexShader}`.replace(
       '#include <begin_vertex>',
       `#include <begin_vertex>
 vSulcalDepth = _sulc * sulcDecode.y + sulcDecode.x;
 vOpenness = _openness * opennessDecode.y + opennessDecode.x;
 vT1 = _t1 * t1Decode.y + t1Decode.x;
-vUserMap = _user_map;
-if (userMapBlend < 1.0) {
-  vec4 moved = mix(_user_map_previous, _user_map, userMapBlend);
-  if (userMapMoving == 0) vUserMap.xy = moved.xy;
-  else vUserMap.zw = moved.zw;
-}
+${withUserMap ? USER_MAP_VERTEX : ''}
 ${withNetworks ? 'vNetworkColor = texelFetch(networkPalette, ivec2(int(_network + 0.5), 0), 0);' : ''}
 ${withTerritories ? 'vTerritoryColor = texelFetch(territoryPalette, ivec2(int(_territory + 0.5), 0), 0);' : ''}
 ${withCodes ? 'vCodeColor = vec4(0.0);' : ''}
 ${withThickness ? THICKNESS_VERTEX : ''}
 ${withNetwork17 ? NETWORK_17_VERTEX : ''}
 ${withCircuitMap ? CIRCUIT_MAP_VERTEX : ''}
-${visual ? VISUAL_VERTEX : ''}`,
+${withVisual ? VISUAL_VERTEX : ''}`,
     );
     shader.fragmentShader = `varying float vSulcalDepth;
 varying float vOpenness;
@@ -482,11 +520,7 @@ uniform vec2 t1Range;
 uniform float tissueVariation;
 uniform vec2 foldRange;
 uniform vec2 foldStrength;
-varying vec4 vUserMap;
-uniform bool userMapReady0;
-uniform bool userMapReady1;
-uniform vec3 userMapBase;
-${USER_MAP_COLOUR}
+${withUserMap ? USER_MAP_FRAGMENT_DECLARATIONS : ''}
 ${withNetworks ? `${colour('vNetworkColor')}\nuniform float networkMix;` : ''}
 ${withTerritories ? `${colour('vTerritoryColor')}\nuniform float territoryMix;` : ''}
 ${withCodes ? colour('vCodeColor') : ''}
@@ -494,7 +528,7 @@ ${withThickness ? 'uniform float thicknessMix;' : ''}
 ${withNetwork17 ? 'uniform float network17Mix;' : ''}
 ${withCircuitMap ? 'uniform float circuitMapMix;\nuniform vec3 circuitMapBase;' : ''}
 ${withSulc ? `uniform float sulcMix;\nuniform float sulcExtent;\nuniform vec3 sulcRamp[${SULC_RAMP.length}];` : ''}
-${visual ? VISUAL_FRAGMENT_DECLARATIONS : ''}
+${withVisual ? VISUAL_FRAGMENT_DECLARATIONS : ''}
 ${shader.fragmentShader}`
       .replace(
         '#include <color_fragment>',
@@ -533,12 +567,12 @@ ${shader.fragmentShader}`
           : ''
       }
       ${withSulc ? SULC_FRAGMENT : ''}
-      ${visual ? VISUAL_FRAGMENT : ''}
+      ${withVisual ? VISUAL_FRAGMENT : ''}
       ${withCircuitMap ? CIRCUIT_MAP_FRAGMENT : ''}
-      ${USER_MAP_FRAGMENT}
+      ${withUserMap ? USER_MAP_FRAGMENT : ''}
       float intensity = clamp((vT1 - t1Range.x) / (t1Range.y - t1Range.x), 0.0, 1.0);
       diffuseColor.rgb *= 1.0 + tissueVariation * (2.0 * intensity - 1.0);
-      ${USER_MAP_COLOUR_FRAGMENT}`,
+      ${withUserMap ? USER_MAP_COLOUR_FRAGMENT : ''}`,
       )
       .replace(
         '#include <lights_fragment_end>',
@@ -549,11 +583,16 @@ ${shader.fragmentShader}`
       reflectedLight.directDiffuse *= 1.0 - foldStrength.x * fold;
       reflectedLight.indirectDiffuse *= 1.0 - foldStrength.y * fold;
       reflectedLight.indirectSpecular *= 1.0 - foldStrength.y * fold;`,
-      )
-      .replace('#include <tonemapping_fragment>', USER_MAP_OVER_SCAN);
+      );
+    if (withUserMap) {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <tonemapping_fragment>',
+        USER_MAP_OVER_SCAN,
+      );
+    }
   };
   material.customProgramCacheKey = () =>
-    `source-tissue-relief-v7${withNetworks ? '-network' : ''}${withTerritories ? '-territory' : ''}${withThickness ? '-thickness' : ''}${withNetwork17 ? '-network17' : ''}${withCircuitMap ? '-circuit-map' : ''}${withSulc ? '-sulc' : ''}${visual ? '-visual' : ''}`;
+    `source-tissue-relief-v7${networkPalette ? '-network' : ''}${territoryPalette ? '-territory' : ''}${thicknessPalette ? '-thickness' : ''}${network17Palette ? '-network17' : ''}${circuitMap ? '-circuit-map' : ''}${extent !== null ? '-sulc' : ''}${visual ? '-visual' : ''}`;
 }
 
 /**
@@ -722,6 +761,25 @@ float visualCovered(float d, float r, float s) {
  * is, the map on top last. `_user_map` holds the first map's sum and share in xy, the second's in zw.
  * Against a function, its painted areas keep the paint.
  */
+const USER_MAP_VERTEX_DECLARATIONS = `attribute vec4 _user_map;
+attribute vec4 _user_map_previous;
+uniform float userMapBlend;
+uniform int userMapMoving;
+varying vec4 vUserMap;`;
+
+const USER_MAP_VERTEX = `vUserMap = _user_map;
+if (userMapBlend < 1.0) {
+  vec4 moved = mix(_user_map_previous, _user_map, userMapBlend);
+  if (userMapMoving == 0) vUserMap.xy = moved.xy;
+  else vUserMap.zw = moved.zw;
+}`;
+
+const USER_MAP_FRAGMENT_DECLARATIONS = `varying vec4 vUserMap;
+uniform bool userMapReady0;
+uniform bool userMapReady1;
+uniform vec3 userMapBase;
+${USER_MAP_COLOUR}`;
+
 const USER_MAP_FRAGMENT = `
       bool userMapDrawn0 = userMapOn0 && userMapReady0;
       bool userMapDrawn1 = userMapOn1 && userMapReady1;
@@ -810,7 +868,8 @@ export function createAnatomicalMaterial(
   material.roughness = appearance.tissue.roughness;
   // The coat lobe is a second lighting pass. On a phone it is what drops the
   // frame; the coat itself is a thin sheen the small screen does not carry.
-  material.clearcoat = isPhone() ? 0 : appearance.tissue.clearcoat;
+  const phone = isPhone();
+  material.clearcoat = phone ? 0 : appearance.tissue.clearcoat;
   material.clearcoatRoughness = appearance.tissue.clearcoat_roughness;
   material.ior = appearance.tissue.ior;
   material.specularIntensity = appearance.tissue.specular_intensity;
@@ -854,6 +913,7 @@ export function createAnatomicalMaterial(
       palettes.circuitMap,
       visual,
       userMap,
+      phone,
     );
   } else {
     if (mesh.geometry.getAttribute('_openness')) {

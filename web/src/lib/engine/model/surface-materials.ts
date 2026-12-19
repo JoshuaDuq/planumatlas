@@ -35,6 +35,8 @@ const drawsCerebellarMap = (region: Region) => Boolean(region.cerebellar_functio
 /** A copy that compiles to the same program. `clone` leaves the shader chain behind. */
 function programCopy(material: Material): Material {
   const copy = material.clone();
+  // MeshPhysicalMaterial.copy resets the defines, including the phone's cortical layer selection.
+  if (material.defines) copy.defines = { ...material.defines };
   copy.onBeforeCompile = material.onBeforeCompile;
   copy.customProgramCacheKey = material.customProgramCacheKey;
   return copy;
