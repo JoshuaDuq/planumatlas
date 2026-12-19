@@ -40,7 +40,7 @@ export const fr: typeof en = {
   find: 'Rechercher une structure, un groupe ou un code NextBrain',
   same: 'Même donneur seulement',
   other: 'Choisissez une autre coupe',
-  n: (value) => `${value} coupe${value === 1 ? '' : 's'}`,
+  n: (value) => `${value} coupe${value < 2 ? '' : 's'}`,
   noMatch: 'Aucune coupe correspondante. Essayez un nom plus court ou incluez les autres donneurs.',
   donor: (id) => `Donneur ${id}`,
   source: 'Dépôt de l’étude',

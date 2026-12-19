@@ -938,7 +938,7 @@
   "scanColophon": "traitée dans ce navigateur<NNBSP>; pas pour le diagnostic",
   "statementAlone": "Pas une anatomie clinique",
   "visibleRegions": [
-   "[0] → \"0 régions visibles\"",
+   "[0] → \"0 région visible\"",
    "[1] → \"1 région visible\"",
    "[2] → \"2 régions visibles\"",
    "[183] → \"183 régions visibles\"",
@@ -4330,7 +4330,7 @@
   "other": "Choisissez une autre coupe",
   "n": [
    "[\"Alpha\"] → \"Alpha coupes\"",
-   "[\"\"] → \" coupes\""
+   "[\"\"] → \" coupe\""
   ],
   "noMatch": "Aucune coupe correspondante. Essayez un nom plus court ou incluez les autres donneurs.",
   "donor": [
@@ -4378,7 +4378,7 @@
   "either": "Les deux",
   "count": [
    "[\"Alpha\"] → \"Alpha régions\"",
-   "[\"\"] → \" régions\""
+   "[\"\"] → \" région\""
   ],
   "bundles": "Faisceaux",
   "measure": [

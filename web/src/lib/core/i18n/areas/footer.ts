@@ -132,7 +132,7 @@ export const fr: typeof en = {
     `${name} · ${individual ? 'reconstruction IRM d’un individu' : 'gabarit de référence moyenné'}`,
   scanColophon: 'traitée dans ce navigateur\u202f; pas pour le diagnostic',
   statementAlone: 'Pas une anatomie clinique',
-  visibleRegions: (n: number) => `${n} ${n === 1 ? 'région visible' : 'régions visibles'}`,
+  visibleRegions: (n: number) => `${n} ${n < 2 ? 'région visible' : 'régions visibles'}`,
   provenance: 'Provenance',
   feedback: 'Commentaires',
   feedbackName: 'Votre nom (facultatif)',

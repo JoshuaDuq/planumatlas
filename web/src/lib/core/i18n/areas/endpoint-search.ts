@@ -50,7 +50,7 @@ export const fr: typeof en = {
   search: 'Rechercher un nom ou une abréviation de Destrieux',
   side: 'Hémisphère',
   either: 'Les deux',
-  count: (n) => `${n} région${n === 1 ? '' : 's'}`,
+  count: (n) => `${n} région${n < 2 ? '' : 's'}`,
   bundles: 'Faisceaux',
   measure: (radius) => `Part des extrémités à ${radius} ou moins sur la grille`,
   more: 'Plus de régions',
