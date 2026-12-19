@@ -23,3 +23,12 @@ test('a preserved page is disposed once when it eventually leaves', () => {
   events.dispatchEvent(pageHide(false));
   expect(disposals).toBe(1);
 });
+
+test('an app disposed while the page stays is unbound, and the page holds it no longer', () => {
+  const events = new EventTarget();
+  let disposals = 0;
+  const unbind = bindAppLifecycle({ dispose: () => disposals++ }, events);
+  unbind();
+  events.dispatchEvent(pageHide(false));
+  expect(disposals).toBe(0);
+});

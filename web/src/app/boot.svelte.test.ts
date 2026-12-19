@@ -685,13 +685,44 @@ describe('the start, the published files and the teardown', () => {
     expect(engine.model.disposed).toBe(true);
   });
 
-  test('unbinds the hashchange listener it bound', async () => {
+  test('unbinds the hashchange and pagehide listeners it bound', async () => {
     const add = vi.spyOn(window, 'addEventListener');
     const remove = vi.spyOn(window, 'removeEventListener');
     const { app } = await boot();
-    const [, handler] = add.mock.calls.find(([type]) => type === 'hashchange')!;
+    const bound = (name: string) => add.mock.calls.find(([type]) => type === name)![1];
+    const [hashchange, pagehide] = [bound('hashchange'), bound('pagehide')];
     app.dispose();
-    expect(remove).toHaveBeenCalledWith('hashchange', handler);
+    expect(remove).toHaveBeenCalledWith('hashchange', hashchange);
+    expect(remove).toHaveBeenCalledWith('pagehide', pagehide);
+  });
+
+  test('ends a start its app was disposed during: the engine released, nothing bound, said or released', async () => {
+    vi.mocked(releaseUnseen).mockClear();
+    const add = vi.spyOn(window, 'addEventListener');
+    const opening = createApp();
+    apps.push(opening);
+    await startApp(opening, async () => {
+      opening.dispose();
+      return engine;
+    });
+    expect(engine.model.disposed).toBe(true);
+
+    // Disposed once its world has begun, while the world's catalogs load.
+    engine = createFakeEngine({ manifest, domains: domains as never });
+    const composing = createApp();
+    apps.push(composing);
+    Object.defineProperty(engine.model, 'domains', {
+      get: () => (composing.dispose(), domains),
+    });
+    await startApp(composing, createEngine);
+    expect(engine.model.disposed).toBe(true);
+
+    for (const app of [opening, composing]) {
+      expect(app.world).toBeNull();
+      expect(app.failure).toBeUndefined();
+    }
+    expect(add.mock.calls.map(([type]) => type)).not.toContain('hashchange');
+    expect(releaseUnseen).not.toHaveBeenCalled();
   });
 
   test('gives the engine the theme the reader chooses', async () => {

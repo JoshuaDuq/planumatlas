@@ -43,6 +43,7 @@ import { createRegionThicknessStore } from '../lib/state/cortical-thickness.svel
 import { createNetworks17Store } from '../lib/state/networks-17.svelte.ts';
 import { createUserMapStore } from '../lib/state/user-map.svelte.ts';
 import { pageUserScan } from '../lib/state/user-scan.svelte.ts';
+import type { ScanFollower } from '../lib/state/user-scan.svelte.ts';
 import { whenFree } from '../lib/ui/when-free.ts';
 import {
   localAnatomy,
@@ -134,6 +135,8 @@ export async function composeWorld(
   if (!complete) await loadTemplateCopy(model.manifest.anatomy.id);
   const clinical = await loadClinicalCatalog(model.manifest, domains.units, complete);
   const circuits = await loadCircuitCatalog(model.manifest, clinical, complete);
+  // Disposed by a reopen meanwhile: nothing is built for an app that will not open.
+  if (app.disposed) throw new Error('The app was disposed while its world was composed.');
   // A folder opens before it is measured: the MNI152 space, or why its warp was refused, completes
   // the coordinate spaces in place, which the Coordinate and Overlay tools read as they open.
   const measured = () => {
@@ -399,14 +402,17 @@ export async function composeWorld(
     let showing: { staged: 'atlases' | 'lobules'; stop: () => void } | null = null;
     app.defer(() => showing?.stop());
     // The app opens again on the scan as its registration begins, so the page's one store is followed.
-    const userScan = pageUserScan({
-      open: links.openScan,
+    // A disposed app does nothing: the app that next follows decides from its own view (`follow`).
+    const follower: ScanFollower = {
+      open() {
+        if (!app.disposed) links.openScan();
+      },
       // An app that shows another subject gives way to the scan only when the reader opens it.
       showAtlases() {
-        if (view.current.anatomy === SCAN_ANATOMY) app.reopen();
+        if (!app.disposed && view.current.anatomy === SCAN_ANATOMY) app.reopen();
       },
       registered(staged) {
-        if (view.current.anatomy !== SCAN_ANATOMY) return;
+        if (app.disposed || view.current.anatomy !== SCAN_ANATOMY) return;
         showing?.stop();
         // The registration's build holds the lobules too: lobules still waiting are shown with it.
         const shown = showing?.staged === 'lobules' ? 'lobules' : staged;
@@ -414,7 +420,7 @@ export async function composeWorld(
       },
       // An app that shows another subject holds no wording for a scan, and is about to give way.
       registrationFailed(failure) {
-        if (view.current.anatomy !== SCAN_ANATOMY) return false;
+        if (app.disposed || view.current.anatomy !== SCAN_ANATOMY) return false;
         const copy = scanCopy(view.current.lang);
         void import('../lib/core/user-scan/scan-error.ts').then(({ registrationReason }) =>
           session.notify({ kind: 'error', text: registrationReason(copy, failure) }),
@@ -422,9 +428,11 @@ export async function composeWorld(
         return true;
       },
       measured,
-    });
+    };
+    const userScan = pageUserScan(follower);
     return {
       ...context,
+      followScan: () => userScan.follow(follower),
       // A kept scan removed, in this page or another tab, leaves the list; a scan open here stays.
       get anatomies() {
         return localAnatomy() || userScan.kept

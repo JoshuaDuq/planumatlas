@@ -117,6 +117,9 @@ async function openEngine(
  * of those by the stage itself, not here. Resolves once the start is over, on a failure screen
  * or a ready stage.
  *
+ * An app disposed meanwhile, by a reopen, ends its start at the next step: the app that replaced
+ * it follows the scan, and is told what the scan staged meanwhile.
+ *
  * `createEngine` is a parameter so the whole start can be exercised without a GPU.
  */
 export async function startApp(
@@ -135,6 +138,7 @@ export async function startApp(
     const wanted = link.state;
     const modelsUrl = `${ASSET_BASE}models`;
     const index = await loadAnatomies(`${modelsUrl}/anatomies.json`);
+    if (app.disposed) return;
     // The reader's scan, once built in this page, is listed with the published anatomies. One kept
     // in this browser is listed too, and read back when it is the subject asked for.
     adoptStagedFiles();
@@ -145,6 +149,7 @@ export async function startApp(
       opened || !keptScan()
         ? null
         : await (await keptFiles()).openKeptScan(requested === SCAN_ANATOMY);
+    if (app.disposed) return;
     const refused = kept instanceof Error ? kept : null;
     const local = opened ?? (kept instanceof Error ? null : kept);
     const published = local ? { ...index, anatomies: [...index.anatomies, local] } : index;
@@ -157,11 +162,13 @@ export async function startApp(
     if (anatomy !== published.default) {
       await loadOtherAnatomyFiles();
       await loadTractCatalog(anatomy);
+      if (app.disposed) return;
     }
     if (app.embed) {
       // A frame in a course page names its subject from the index, then downloads nothing until asked.
       app.embed.subject = published.anatomies.find(({ id }) => id === anatomy)!;
       await app.embed.invitation;
+      if (app.disposed) return;
     }
     const engine = await openEngine(
       app,
@@ -178,6 +185,7 @@ export async function startApp(
     engine.camera.setFramingSource(app.stage.framing);
     engine.camera.applyView('oblique', { immediate: true });
     const notApplied = await world.links.restore(link, { immediate: true });
+    if (app.disposed) return;
     app.session.setLoaded();
     world.links.report(notApplied);
     // Said once the opening's own actions are done: any of them retires standing information.
@@ -197,11 +205,16 @@ export async function startApp(
         action: 'show-tracts',
       });
     }
+    // Followed once open, the scan's later builds are drawn on the link's scene, not the default.
+    world.followScan();
+    // A build staged as it opened may have opened the app again already.
+    if (app.disposed) return;
     if (refused) {
       const [{ en, fr }, { scanReason }] = await Promise.all([
         import('../lib/core/i18n/areas/scan.ts'),
         import('../lib/core/user-scan/scan-error.ts'),
       ]);
+      if (app.disposed) return;
       const reasons = app.language.current === 'fr' ? fr.reasons : en.reasons;
       app.session.notify({ kind: 'error', text: scanReason(reasons, refused) });
     }
@@ -211,9 +224,11 @@ export async function startApp(
     if (!app.embed) prefetchFirstCut(engine.sections);
     globalThis.addEventListener('hashchange', world.links.onHashChange);
     app.defer(() => globalThis.removeEventListener('hashchange', world.links.onHashChange));
-    bindAppLifecycle(app);
+    app.defer(bindAppLifecycle(app));
     keepAnatomyCached();
   } catch (error) {
+    // A start its app's disposal ended is not this page's failure, and its downloads are the next app's.
+    if (app.disposed) return;
     console.error(error);
     // No worker will take this page's downloads now.
     releaseUnseen();

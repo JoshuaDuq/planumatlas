@@ -76,6 +76,8 @@ export interface World extends AppContext {
   userMap: UserMapStore;
   /** The reader's own scan, segmented in this browser and opened as an anatomy of the page. */
   userScan: UserScanStore;
+  /** Follows the page's scan from here, once the app has opened: told what it missed meanwhile. */
+  followScan: () => void;
   /** The regions the reader highlighted, in their own colours. */
   highlights: HighlightsStore;
   /** BigBrain's cortical layers, downloaded when a cortical region's sheet first asks. */
@@ -119,6 +121,7 @@ export function createApp(reopen: () => void = () => location.reload()) {
   // The Tracts panel's length filter, which the Linked MRI redraws its tracts by.
   let tractsMinimum = $state<number>(MINIMUM_LENGTH.min);
   const cleanups: (() => unknown)[] = [];
+  let disposed = false;
 
   const theme = createTheme((current) => {
     session.setTheme(current);
@@ -206,11 +209,17 @@ export function createApp(reopen: () => void = () => location.reload()) {
       failure = shown;
     },
 
-    /** Runs when the app is disposed, most recent first. */
+    /** Disposed, by a reopen or the page leaving: a start still running stops at its next step. */
+    get disposed() {
+      return disposed;
+    },
+    /** Runs when the app is disposed, most recent first; at once on an app already disposed. */
     defer(...later: (() => unknown)[]) {
-      cleanups.push(...later);
+      if (disposed) for (const cleanup of later.reverse()) cleanup();
+      else cleanups.push(...later);
     },
     dispose() {
+      disposed = true;
       for (const cleanup of cleanups.splice(0).reverse()) cleanup();
     },
   };

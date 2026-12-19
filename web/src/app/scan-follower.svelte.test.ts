@@ -5,10 +5,15 @@ import manifestFile from '../../test/fixtures/cdmd-manifest.json' with { type: '
 import domainsFile from '../../../public/models/cdmd/neuropsych-domains.json' with { type: 'json' };
 import { validateNeuropsychDomains } from '../lib/core/catalog/neuropsych-domains.ts';
 import type { NeuropsychDomains } from '../lib/core/catalog/neuropsych-domains.ts';
-import { serveLocalAnatomy } from '../lib/core/assets/local-anatomy.ts';
+import {
+  serveLocalAnatomy,
+  stageLocalFiles,
+  stagedFiles,
+} from '../lib/core/assets/local-anatomy.ts';
 import { en as scanCopy } from '../lib/core/i18n/areas/scan.ts';
 import { decodeState } from '../lib/core/state/url-state.ts';
 import { createFakeEngine } from '../lib/engine/fake.ts';
+import type { FakeEngine } from '../lib/engine/fake.ts';
 import type { Manifest } from '../lib/types/index.ts';
 import type { ScanFollower } from '../lib/state/user-scan.svelte.ts';
 import { attachAnnouncer } from '../lib/ui/announcer.svelte.ts';
@@ -20,22 +25,30 @@ const scan = vi.hoisted(() => ({
   followers: [] as ScanFollower[],
   adopted: null as 'atlases' | 'lobules' | null,
   placed: false,
+  indexed: () => {},
+  followed: () => {},
 }));
 
 // The index of published brains is a file of the site, which the test page does not serve.
 vi.mock('../lib/core/assets/published-anatomy.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/core/assets/published-anatomy.ts')>()),
-  loadAnatomies: async () => ({ default: 'cdmd', anatomies: [{ id: 'cdmd' }] }),
+  loadAnatomies: async () => {
+    scan.indexed();
+    return { default: 'cdmd', anatomies: [{ id: 'cdmd' }] };
+  },
 }));
 
 // The page's one store, as each app follows it: only what the start reads of it.
 vi.mock('../lib/state/user-scan.svelte.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/state/user-scan.svelte.ts')>()),
-  pageUserScan: (follower: ScanFollower) => {
-    scan.followers.push(follower);
+  pageUserScan: () => {
     return {
       kept: null,
       measuring: false,
+      follow(next: ScanFollower) {
+        scan.followers.push(next);
+        scan.followed();
+      },
       takeTractsPlaced() {
         const was = scan.placed;
         scan.placed = false;
@@ -62,14 +75,17 @@ let region: HTMLElement;
 let detach: () => void;
 
 /** Starts the app on `anatomy` and a link; `reopened` holds the address each time it opens again. */
-async function boot(anatomy: 'cdmd' | 'your-scan', link = '') {
+async function boot(anatomy: 'cdmd' | 'your-scan', link = '', opening = () => {}) {
   history.replaceState(null, '', `${location.pathname}#anatomy=${anatomy}${link}`);
   const reopened: string[] = [];
   const app = createApp(() => reopened.push(location.hash));
   apps.push(app);
   const opened = { ...manifest, anatomy: { ...manifest.anatomy, id: anatomy } };
   const engine = createFakeEngine({ manifest: opened, domains: domains as never });
-  await startApp(app, async () => engine);
+  await startApp(app, async () => {
+    opening();
+    return engine;
+  });
   return { app, reopened, follower: scan.followers.at(-1)! };
 }
 
@@ -90,6 +106,8 @@ beforeEach(() => {
   scan.followers = [];
   scan.adopted = null;
   scan.placed = false;
+  scan.indexed = () => {};
+  scan.followed = () => {};
   document.body.append(Object.assign(document.createElement('main'), { id: 'viewport' }));
   dialog = document.body.appendChild(document.createElement('dialog'));
   region = document.body.appendChild(document.createElement('p'));
@@ -145,6 +163,69 @@ test('an app that shows another subject, or was disposed while waiting, opens no
   dialog.close();
   await settle();
   expect(left.reopened).toEqual([]);
+});
+
+test('a start its app was disposed during follows nothing, and leaves what was staged to the next app', async () => {
+  history.replaceState(null, '', `${location.pathname}#anatomy=your-scan`);
+  scan.adopted = 'atlases';
+  scan.placed = true;
+  const start = async (dispose: (app: App, engine: FakeEngine) => void) => {
+    const engine = createFakeEngine({
+      manifest: { ...manifest, anatomy: { ...manifest.anatomy, id: 'your-scan' } },
+      domains: domains as never,
+    });
+    const app = createApp(() => {});
+    apps.push(app);
+    dispose(app, engine);
+    const createEngine = vi.fn(async () => engine);
+    await startApp(app, createEngine);
+    return createEngine;
+  };
+
+  // Disposed as the index loads: the staged build is not adopted, no engine opened.
+  const build = new Map([['manifest.json', new TextEncoder().encode('{}').buffer]]);
+  stageLocalFiles(build);
+  const indexing = await start((app) => (scan.indexed = () => app.dispose()));
+  scan.indexed = () => {};
+  expect(indexing).not.toHaveBeenCalled();
+  expect(stagedFiles()).toBe(build);
+
+  // Disposed once its world has begun, while the world's catalogs load.
+  await start((app, engine) => {
+    const { domains: read } = engine.model;
+    Object.defineProperty(engine.model, 'domains', { get: () => (app.dispose(), read) });
+  });
+  expect(scan.followers).toEqual([]);
+  expect(scan.adopted).toBe('atlases');
+  expect(scan.placed).toBe(true);
+});
+
+test('a scan app the reader left opens nothing as the next subject opens, and leaves a failure to it', async () => {
+  const left = await boot('your-scan', '&view=left');
+  left.app.dispose();
+  // The registration ends while the subject the reader picked is opening.
+  let said: boolean | undefined;
+  const other = await boot('cdmd', '', () => {
+    left.follower.registered('atlases');
+    left.follower.showAtlases();
+    left.follower.open();
+    said = left.follower.registrationFailed({ cause: 'unexpected' });
+  });
+  dialog.showModal();
+  dialog.close();
+  await settle();
+  expect(left.reopened).toEqual([]);
+  expect(other.reopened).toEqual([]);
+  expect(decodeState(location.hash).state.anatomy).toBe('cdmd');
+  expect(said).toBe(false);
+  expect(other.app.session.state.status).toBe('ready');
+});
+
+test('an app follows the scan once it has opened, not while its link is applied', async () => {
+  let status: string | undefined;
+  scan.followed = () => (status = apps.at(-1)!.session.state.status);
+  await boot('your-scan');
+  expect(status).toBe('ready');
 });
 
 test('the app that opens on an adopted build says what it added, on the scan alone', async () => {

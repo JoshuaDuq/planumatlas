@@ -2,6 +2,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import {
   adoptStagedFiles,
   localAnatomy,
+  stageLocalFiles,
   localFile,
   measuredLocalFile,
 } from '../core/assets/local-anatomy.ts';
@@ -262,6 +263,48 @@ test('a registered scan opens as its registration begins; its atlases wait for t
   expect(store.takeAdopted()).toBeNull();
 });
 
+test('the app that follows is told of a build staged as it opened, which only the opening that adopts it says', async () => {
+  const { store, on, settle } = await setup();
+  const reading = store.read(file());
+  on().onOpen(built(['desikan']));
+  settle().resolve(built(['desikan', 'destrieux']));
+  await reading;
+  const next = {
+    open: vi.fn(),
+    showAtlases: vi.fn(),
+    registered: vi.fn(),
+    registrationFailed: vi.fn(() => true),
+    measured: vi.fn(),
+  };
+  // Staged after the app opening now adopted its build: it is told, and says nothing yet.
+  store.follow(next);
+  expect(next.registered).toHaveBeenCalledExactlyOnceWith('atlases');
+  expect(next.measured).toHaveBeenCalledOnce();
+  expect(store.takeAdopted()).toBeNull();
+  adoptStagedFiles();
+  store.follow(next);
+  expect(next.registered).toHaveBeenCalledOnce();
+  expect(store.takeAdopted()).toBe('atlases');
+
+  // Tracts placed as the app opened, likewise.
+  placeTracts.mockImplementationOnce(async () => {
+    stageLocalFiles(built(['desikan', 'destrieux']));
+    return true;
+  });
+  await store.readTracts(
+    { masks: [], tracks: new Map() },
+    'out',
+    () => {},
+    new AbortController().signal,
+  );
+  next.showAtlases.mockClear();
+  store.follow(next);
+  expect(next.showAtlases).toHaveBeenCalledOnce();
+  expect(store.takeTractsPlaced()).toBe(false);
+  adoptStagedFiles();
+  expect(store.takeTractsPlaced()).toBe(true);
+});
+
 test('the lobules follow the open scan: staged for the app’s next opening, and kept with it', async () => {
   vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'performance'] });
   const { keeper, calls } = fakeKeeper();
@@ -319,6 +362,7 @@ test('a first scan whose fit fails where the registration would run ends built, 
   expect(registered).toHaveBeenCalledExactlyOnceWith('lobules');
   expect(registrationFailed).not.toHaveBeenCalled();
   expect(store.registrationFailed).toBe(false);
+  adoptStagedFiles();
   expect(store.takeAdopted()).toBe('lobules');
 });
 
@@ -346,6 +390,7 @@ test('beside the registration the lobules keep a row of their own, and the regis
   settle().resolve(null);
   await reading;
   expect(store.registrationFailed).toBe(true);
+  adoptStagedFiles();
   expect(store.takeAdopted()).toBe('lobules');
 });
 
@@ -448,6 +493,7 @@ test('a failed registration runs again from the scan’s file, on the scan as it
   await again;
   expect(store.state).toEqual({ status: 'idle' });
   expect(registered).toHaveBeenCalledExactlyOnceWith('atlases');
+  adoptStagedFiles();
   expect(store.takeAdopted()).toBe('atlases');
   expect(store.registrationFailed).toBe(false);
 });
@@ -1227,6 +1273,7 @@ test('a TractSeg folder placed on the open scan opens the app again, which says 
   placeTracts.mockResolvedValueOnce(true);
   await store.readTracts(folder, 'out', () => {}, signal);
   expect(shown).toHaveBeenCalledOnce();
+  adoptStagedFiles();
   expect(store.takeTractsPlaced()).toBe(true);
   shown.mockClear();
   settle().resolve(built());
@@ -1247,6 +1294,7 @@ test('a TractSeg folder placed on the open scan opens the app again, which says 
   expect(shown).toHaveBeenCalledOnce();
   expect(calls.slice(before)).toEqual(['keep']);
   // The app that opens again on the scan says so once.
+  adoptStagedFiles();
   expect(store.takeTractsPlaced()).toBe(true);
   expect(store.takeTractsPlaced()).toBe(false);
 });

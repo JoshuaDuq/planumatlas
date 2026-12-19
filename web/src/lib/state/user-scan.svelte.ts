@@ -1,3 +1,4 @@
+import { stagedFiles } from '../core/assets/local-anatomy.ts';
 import type { BatchScan, BatchState } from '../core/user-scan/batch.ts';
 import type { LobuleRefusal } from '../core/user-scan/cerebnet/lobules.ts';
 import type { ScanListener } from '../core/user-scan/open.ts';
@@ -322,13 +323,25 @@ export function createUserScanStore({
     get measuring() {
       return state.status === 'working' && state.subject && state.opened;
     },
-    /** The app opened again: it follows the scan from here, and has adopted any staged build. */
+    /**
+     * The app opened again and follows the scan from here. It is told what it missed as it opened:
+     * the failed registration not yet said, a build staged after it adopted one, the folder measured.
+     */
     follow(next: ScanFollower) {
       follower = next;
       if (unsaid && follower.registrationFailed(unsaid)) unsaid = null;
+      if (stagedFiles()) {
+        if (staged) follower.registered(staged);
+        else if (placed) follower.showAtlases();
+      }
+      follower.measured();
     },
-    /** Once after the app adopted a staged build: what it added, its atlases or its lobules. */
+    /**
+     * Once after the app adopted a staged build: what it added, its atlases or its lobules. A build
+     * staged since is said by the opening that adopts it.
+     */
     takeAdopted() {
+      if (stagedFiles()) return null;
       const was = staged;
       staged = null;
       return was;
@@ -426,6 +439,7 @@ export function createUserScanStore({
     },
     /** True once after a TractSeg folder was placed: the app that opened again says so, when it is loaded. */
     takeTractsPlaced() {
+      if (stagedFiles()) return false;
       const was = placed;
       placed = false;
       return was;
@@ -473,9 +487,10 @@ export type UserScanStore = ReturnType<typeof createUserScanStore>;
 
 let page: UserScanStore | undefined;
 
-/** The page's one scan, followed by the app now open: it keeps registering while the app opens again. */
+/**
+ * The page's one scan: it keeps registering while the app opens again. The app that makes it
+ * follows it at once; a later one once it has opened (`follow`).
+ */
 export function pageUserScan(follower: ScanFollower): UserScanStore {
-  if (page) page.follow(follower);
-  else page = createUserScanStore({ follower });
-  return page;
+  return (page ??= createUserScanStore({ follower }));
 }
