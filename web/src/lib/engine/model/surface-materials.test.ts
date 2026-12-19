@@ -1,9 +1,14 @@
 import assert from 'node:assert/strict';
-import { test, vi } from 'vitest';
+import { afterEach, test, vi } from 'vitest';
 import type { Material } from 'three';
 import type { Region } from '../../types/index.ts';
-import { appearance, corticalMesh } from '../render/test-support.ts';
+import { appearance, corticalMesh, publishedCortex } from '../render/test-support.ts';
+import { setUserMapDisplay } from '../user-map/overlay.ts';
 import { SurfaceMaterials } from './surface-materials.ts';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 test.each([false, true])(
   'the programs compiled ahead keep the surface defines (phone %s)',
@@ -30,3 +35,57 @@ test.each([false, true])(
     materials.dispose();
   },
 );
+
+const beforeRender = (material: Material) => Reflect.apply(material.onBeforeRender, material, []);
+const mask = (m: Material) => m.defines!['PLANUM_LAYERS'];
+const asLayer = (...materials: Material[]) =>
+  [
+    {
+      meshes: materials.map((material) => ({
+        material,
+        geometry: corticalMesh(true).geometry,
+        userData: { cortical: true },
+      })),
+    },
+  ] as never;
+
+test('a phone cut prepared before the next draw has the layer just turned on', () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  const { material, materials } = publishedCortex();
+  material.userData['networkMix'].value = 1;
+  const samples = materials.cutProgramSamples(asLayer(material), null);
+  beforeRender(material);
+  assert.deepEqual(
+    samples.map((s) => mask(s.material as Material)),
+    [mask(material), mask(material)],
+  );
+});
+
+test('a phone cut prepares a program for each layer mask in use', () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  const { material, materials } = publishedCortex();
+  const other = publishedCortex().material;
+  material.userData['thicknessMix'].value = 1;
+  beforeRender(material);
+  beforeRender(other);
+  assert.deepEqual([mask(material), mask(other)], [4, 0]);
+  const samples = materials.cutProgramSamples(asLayer(material, other), null);
+  assert.deepEqual([...new Set(samples.map((s) => mask(s.material as Material)))].sort(), [0, 4]);
+});
+
+test('a phone cortex returns to the program without maps once the last map is hidden', () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  const { material, materials } = publishedCortex();
+  material.userData['userMapReady'][0].value = true;
+  setUserMapDisplay(materials.userMap, 0, {
+    threshold: 1,
+    max: 3,
+    opacity: 1,
+    colours: 'red-yellow',
+  });
+  beforeRender(material);
+  assert.notEqual(mask(material), 0);
+  setUserMapDisplay(materials.userMap, 0, null);
+  beforeRender(material);
+  assert.equal(mask(material), 0);
+});

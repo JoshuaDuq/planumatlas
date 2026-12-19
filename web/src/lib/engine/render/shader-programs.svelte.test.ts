@@ -163,7 +163,11 @@ test(
         mix.value = 0;
       }
       data.userMapReady[1].value = true;
+      expect(draw().program).toBe(atlas.program);
+      materials.userMap['userMapOn1']!.value = true;
       expect(gl.getUniformLocation(draw().program, 'userMapReady1')).not.toBeNull();
+      materials.userMap['userMapOn1']!.value = false;
+      expect(draw().program).toBe(atlas.program);
       data.userMapReady[1].value = false;
       expect(draw().rgb).toEqual(atlas.rgb);
       data.networkMix!.value = 1;

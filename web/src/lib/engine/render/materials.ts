@@ -6,6 +6,7 @@ import type {
   IUniform,
   Vector3,
   Mesh,
+  Material,
   WebGLProgramParametersWithUniforms,
 } from 'three';
 import type { Region } from '../../types/index.ts';
@@ -331,12 +332,19 @@ const LAYER = {
   userMap: 1 << 7,
 };
 
+// Detached precompile samples are made before onBeforeRender has necessarily run.
+const phoneSelections = new WeakMap<Material, () => void>();
+export function refreshPhoneLayers(material: Material): void {
+  phoneSelections.get(material)?.();
+}
+
 /** Three includes defines in the program key. Switch programs only when the layers in use change. */
 function selectPhoneLayers(
   material: MeshPhysicalMaterial,
   data: AnatomicalUserData,
   circuit: CircuitMapShared | null,
   visual: VisualFieldUniforms | null,
+  userMap: UserMapUniforms,
 ): void {
   const layers = () =>
     (data.networkMix?.value ? LAYER.network : 0) |
@@ -346,16 +354,21 @@ function selectPhoneLayers(
     (data.sulcMix?.value ? LAYER.sulc : 0) |
     (circuit?.circuitMapMix.value ? LAYER.circuit : 0) |
     (visual?.visualMix.value ? LAYER.visual : 0) |
-    (data.userMapReady[0].value || data.userMapReady[1].value ? LAYER.userMap : 0);
+    ((data.userMapReady[0].value && userMap['userMapOn0']!.value) ||
+    (data.userMapReady[1].value && userMap['userMapOn1']!.value)
+      ? LAYER.userMap
+      : 0);
 
   const defines = material.defines!;
   defines['PLANUM_LAYERS'] = layers();
-  material.onBeforeRender = () => {
+  const refresh = () => {
     const next = layers();
     if (next === defines['PLANUM_LAYERS']) return;
     defines['PLANUM_LAYERS'] = next;
     material.needsUpdate = true;
   };
+  phoneSelections.set(material, refresh);
+  material.onBeforeRender = refresh;
 }
 
 /**
@@ -418,7 +431,7 @@ function addFoldShading(
     circuitMap: circuitMap ? mapCodes : null,
   };
   Object.assign(material.userData, userData);
-  if (phone) selectPhoneLayers(material, userData, circuitMap, visual);
+  if (phone) selectPhoneLayers(material, userData, circuitMap, visual, userMap);
   const painted = addUserMapPainted(material);
   material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
     // Three reuses the material's uniforms when returning to a cached program. Register every

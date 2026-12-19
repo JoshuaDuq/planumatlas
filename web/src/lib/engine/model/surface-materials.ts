@@ -1,7 +1,12 @@
 import { BufferAttribute, Color, Matrix4, Mesh, Plane, Vector3 } from 'three';
 import type { BufferGeometry, DataTexture, IUniform, Material, MeshStandardMaterial } from 'three';
 import type { Region } from '../../types/index.ts';
-import { createAnatomicalMaterial, greyed, stageLegible } from '../render/materials.ts';
+import {
+  createAnatomicalMaterial,
+  greyed,
+  refreshPhoneLayers,
+  stageLegible,
+} from '../render/materials.ts';
 import type {
   CircuitMapKind,
   CircuitMapShared,
@@ -299,7 +304,14 @@ export class SurfaceMaterials {
     for (const [source, meshes] of sources) {
       for (const mesh of meshes) {
         const { material } = mesh;
-        const kind = [source, material.type, material.customProgramCacheKey(), material.side];
+        refreshPhoneLayers(material);
+        const kind = [
+          source,
+          material.type,
+          material.customProgramCacheKey(),
+          material.side,
+          material.defines?.['PLANUM_LAYERS'],
+        ];
         kinds.set(kind.join('|'), mesh);
       }
     }
