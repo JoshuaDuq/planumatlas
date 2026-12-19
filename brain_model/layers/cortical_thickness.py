@@ -89,7 +89,7 @@ def decode(codes):
 def read_statistics(path):
     """FreeSurfer's table: each structure's mean and standard deviation of thickness, in mm."""
     table = {}
-    for line in path.read_text().splitlines():
+    for line in path.read_text(encoding="utf-8").splitlines():
         if line.startswith("#") or not line.strip():
             continue
         name, *columns = line.split()
@@ -197,7 +197,7 @@ def metadata(config, fields, display, counts, differences):
 
 
 def write(path, value):
-    path.write_text(json.dumps(value, separators=(",", ":"), allow_nan=False) + "\n")
+    path.write_text(json.dumps(value, separators=(",", ":"), allow_nan=False) + "\n", encoding="utf-8", newline="\n")
 
 
 def export(config, regions):
@@ -215,7 +215,7 @@ def check_order(config, fields, regions):
     from ..validate import read_meshes
 
     source = config["source_directory"]
-    manifest = json.loads((config["output_directory"] / "manifest.json").read_text())
+    manifest = json.loads((config["output_directory"] / "manifest.json").read_text(encoding="utf-8"))
     span = manifest["appearance"]["field_ranges"]["_SULC"]
     tolerance = (span[1] - span[0]) / (2 * 65535) + 1e-4
     for atlas in config["atlases"]:
@@ -253,7 +253,7 @@ def validate(config, manifest):
         published = (config["output_directory"] / field_file(atlas_id)).read_bytes()
         if published != codes.tobytes():
             raise ValueError(f"The published {atlas_id} thickness differs from the pinned files")
-    if json.loads((config["output_directory"] / REGIONS_FILE).read_text()) != regions_value(means):
+    if json.loads((config["output_directory"] / REGIONS_FILE).read_text(encoding="utf-8")) != regions_value(means):
         raise ValueError("The published region thicknesses differ from the pinned files")
     check_order(config, fields, manifest["regions"])
     return manifest[LAYER]["validation"]

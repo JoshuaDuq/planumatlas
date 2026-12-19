@@ -66,12 +66,12 @@ def fetch_patch_file(cells, key, section, patch, name, digest=None):
 
 
 def quality_checked(path):
-    return json.loads(path.read_text())["QC ok"]
+    return json.loads(path.read_text(encoding="utf-8"))["QC ok"]
 
 
 def read_layer_areas(path):
     """Each layer's area in the section, checked to be I–VI numbered 1–6."""
-    rows = [line.split() for line in path.read_text().splitlines() if line and not line.startswith("#")]
+    rows = [line.split() for line in path.read_text(encoding="utf-8").splitlines() if line and not line.startswith("#")]
     if [(row[0], row[1]) for row in rows] != [(str(index), name) for index, name in enumerate(LAYERS, 1)]:
         raise SystemExit(f"{path}: expected layers {LAYERS} numbered 1–6, found {rows}")
     return [float(row[2]) for row in rows]
@@ -80,7 +80,7 @@ def read_layer_areas(path):
 def count_cells(path):
     """Cells per layer 1–6; 0 (above the pial line) and 7 (white matter) are not cortex."""
     counts = [0] * len(LAYERS)
-    for line in path.read_text().splitlines():
+    for line in path.read_text(encoding="utf-8").splitlines():
         if not line or line.startswith("#"):
             continue
         layer = float(line.split()[3])
@@ -126,7 +126,7 @@ def main():
     definition = read_definition()
     layers = fetch_layers(definition)
     datasets, origins = fetch_cells(definition)
-    CELLS.write_text(json.dumps({"datasets": datasets}, indent=1) + "\n")
+    CELLS.write_text(json.dumps({"datasets": datasets}, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"{CELLS.relative_to(ROOT)}: {sum(len(d['patches']) for d in datasets)} patches")
     if args.record:
         record(definition, layers, origins)
@@ -136,7 +136,7 @@ def main():
 
 def record(definition, layers, origins):
     manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text())
+    provenance = json.loads(manifest.read_text(encoding="utf-8"))
     entries = [{
         "path": path.relative_to(ROOT).as_posix(),
         "sha256": sha256(path),
@@ -158,7 +158,7 @@ def record(definition, layers, origins):
     })
     paths = {entry["path"] for entry in entries}
     provenance["sources"] = [entry for entry in provenance["sources"] if entry["path"] not in paths] + entries
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n")
+    manifest.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"recorded {', '.join(sorted(paths))}")
 
 

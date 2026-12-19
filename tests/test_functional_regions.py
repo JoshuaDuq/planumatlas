@@ -139,7 +139,7 @@ def test_an_anatomy_missing_an_area_is_rejected():
 def test_export_publishes_both_levels_and_their_sources(tmp_path):
     config = {"output_directory": tmp_path / "models" / "snail"}
     pointer = functional_regions.export(config, hcp_regions())
-    published = json.loads((config["output_directory"] / pointer["file"]).read_text())
+    published = json.loads((config["output_directory"] / pointer["file"]).read_text(encoding="utf-8"))
     assert published["atlas"] == "hcp-mmp"
     assert list(published["levels"]) == ["named", "sections"]
     assert len(published["levels"]["sections"]) == 22

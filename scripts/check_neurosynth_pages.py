@@ -43,8 +43,8 @@ def has_page(term):
 
 
 def main():
-    domains = yaml.safe_load(DOMAINS.read_text())
-    offered = yaml.safe_load(TERMS.read_text())
+    domains = yaml.safe_load(DOMAINS.read_text(encoding="utf-8"))
+    offered = yaml.safe_load(TERMS.read_text(encoding="utf-8"))
     terms = sorted({domain["term"] for domain in domains["domains"]}
                    | set(offered["functions"]) | set(offered["populations"]))
     missing = []
@@ -52,12 +52,12 @@ def main():
         if not has_page(term):
             missing.append(term)
         time.sleep(PAUSE_S)
-    head, key, _ = TERMS.read_text().partition(KEY)
+    head, key, _ = TERMS.read_text(encoding="utf-8").partition(KEY)
     if not key:
         raise ValueError(f"{TERMS} has no neurosynth_org_missing key to rewrite")
     checked = datetime.now().astimezone().date().isoformat()
     lines = [f"  checked: {checked}", "  terms:", *(f"    - {term}" for term in missing)]
-    TERMS.write_text(head + key + "\n" + "\n".join(lines) + "\n")
+    TERMS.write_text(head + key + "\n" + "\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print(f"{len(missing)} of {len(terms)} terms have no page: {', '.join(missing)}")
 
 

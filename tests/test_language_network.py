@@ -16,7 +16,7 @@ PUBLISHED = CONFIG["output_directory"] / "manifest.json"
 
 
 def built():
-    return PUBLISHED.exists() and language_network.LAYER in json.loads(PUBLISHED.read_text())
+    return PUBLISHED.exists() and language_network.LAYER in json.loads(PUBLISHED.read_text(encoding="utf-8"))
 
 
 def write_map(tmp_path, values):
@@ -179,7 +179,7 @@ def test_a_brain_that_fails_the_gate_publishes_nothing(monkeypatch):
 
 
 def write_definition(tmp_path, change):
-    document = yaml.safe_load(language_network.DEFINITION.read_text())
+    document = yaml.safe_load(language_network.DEFINITION.read_text(encoding="utf-8"))
     change(document)
     path = tmp_path / "language-network.yaml"
     path.write_text(yaml.safe_dump(document))
@@ -207,7 +207,7 @@ def test_a_definition_missing_what_the_layer_reads_is_refused(tmp_path, change, 
 
 @pytest.mark.skipif(not built(), reason="the CDMD language network is not built")
 def test_the_published_cdmd_language_network_is_the_gated_one_on_the_cortex_files_vertices():
-    manifest = json.loads(PUBLISHED.read_text())
+    manifest = json.loads(PUBLISHED.read_text(encoding="utf-8"))
     validation = language_network.validate(CONFIG, manifest)
     # The gate's run (data/cache/lana/gate-2026-12-04/result.json), CDMD.
     assert manifest[language_network.LAYER]["left_share"] == 0.619
@@ -217,7 +217,7 @@ def test_the_published_cdmd_language_network_is_the_gated_one_on_the_cortex_file
 
 @pytest.mark.skipif(not built(), reason="the CDMD language network is not built")
 def test_a_published_field_changed_at_one_vertex_is_refused(tmp_path):
-    manifest = json.loads(PUBLISHED.read_text())
+    manifest = json.loads(PUBLISHED.read_text(encoding="utf-8"))
     for atlas_id in manifest[language_network.LAYER]["files"]:
         name = language_network.field_file(atlas_id)
         shutil.copyfile(CONFIG["output_directory"] / name, tmp_path / name)

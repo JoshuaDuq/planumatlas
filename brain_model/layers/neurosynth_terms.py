@@ -22,7 +22,7 @@ KINDS = {"functions": "function", "populations": "population"}
 
 
 def read_definition(path=DEFINITION):
-    definition = yaml.safe_load(path.read_text())
+    definition = yaml.safe_load(path.read_text(encoding="utf-8"))
     if not (definition.get("label") and definition.get("method") and definition.get("limitations")):
         raise ValueError("Term search needs a label, method and limitations")
     for kind in KINDS:
@@ -52,7 +52,7 @@ def is_declared(config):
 
 def read_scores(path=SCORES):
     """The vocabulary in order, each term's study count and its mean z per area and per structure."""
-    scores = json.loads(path.read_text())
+    scores = json.loads(path.read_text(encoding="utf-8"))
     areas, structures = scores["areas"], scores["structures"]
     if len(areas) != 2 * AREAS_PER_HEMISPHERE or not all(AREA_NAME.fullmatch(name) for name in areas):
         raise ValueError(f"Term scores must name all {2 * AREAS_PER_HEMISPHERE} HCP-MMP areas")
@@ -71,7 +71,7 @@ def read_scores(path=SCORES):
 
 def read_atlas_scores(domains, path=ATLAS_SCORES):
     """Each chosen term's mean z per parcel of each listed atlas, parcels in the listed order."""
-    scores = json.loads(path.read_text())
+    scores = json.loads(path.read_text(encoding="utf-8"))
     if scores["atlases"] != domains["region_atlases"]:
         raise ValueError(f"Atlas term scores are for {scores['atlases']}, not {domains['region_atlases']}")
     for term, columns in scores["terms"]:
@@ -213,7 +213,7 @@ def export(config, regions):
 def validate(config, manifest):
     if manifest["neurosynth_terms"] != metadata():
         raise ValueError("Manifest Neurosynth term metadata mismatch")
-    published = json.loads((config["output_directory"] / FILENAME).read_text())
+    published = json.loads((config["output_directory"] / FILENAME).read_text(encoding="utf-8"))
     if published != partition(manifest["regions"]):
         raise ValueError("Neurosynth term assignments changed")
     return {kind: sum(entry[2] == kind for entry in published["terms"]) for kind in KINDS.values()}

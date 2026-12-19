@@ -109,7 +109,7 @@ def test_a_chosen_term_without_derived_scores_is_rejected(monkeypatch):
     lambda definition: definition["neurosynth_org_missing"].pop("checked"),
 ])
 def test_a_term_list_out_of_order_repeated_shared_or_without_method_is_rejected(tmp_path, change):
-    definition = yaml.safe_load(neurosynth_terms.DEFINITION.read_text())
+    definition = yaml.safe_load(neurosynth_terms.DEFINITION.read_text(encoding="utf-8"))
     change(definition)
     path = tmp_path / "neurosynth-terms.yaml"
     path.write_text(yaml.safe_dump(definition))

@@ -46,7 +46,7 @@ def check_level(level, regions, sources):
 
 def read_definition(path=DEFINITION):
     """The two levels, each checked to give an area at most one region."""
-    definition = yaml.safe_load(path.read_text())
+    definition = yaml.safe_load(path.read_text(encoding="utf-8"))
     levels = definition["levels"]
     if set(levels) != set(LEVELS):
         raise ValueError(f"Levels must be exactly {LEVELS}")
@@ -146,7 +146,7 @@ def export(config, regions):
 def validate(config, manifest):
     if manifest["functional_regions"] != metadata():
         raise ValueError("Manifest functional-region metadata mismatch")
-    published = json.loads((config["output_directory"] / FILENAME).read_text())
+    published = json.loads((config["output_directory"] / FILENAME).read_text(encoding="utf-8"))
     if published != partition(manifest["regions"]):
         raise ValueError("Functional-region assignments changed")
     counts = {}

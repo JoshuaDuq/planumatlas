@@ -47,7 +47,7 @@ def fetch(definition, kind):
 
 def check_tables(definition, lut, names):
     """The definition's colours and order are the atlas's own; SUIT's lobules are numbered as the code reads them."""
-    rows = [line.split() for line in lut.read_text().splitlines()[1:]]
+    rows = [line.split() for line in lut.read_text(encoding="utf-8").splitlines()[1:]]
     for index, region in enumerate(definition["regions"]):
         for side, letter in zip(cerebellar_functions.SIDES, "LR"):
             value, *rgb, name = rows[cerebellar_functions.value_of(index, side) - 1]
@@ -55,7 +55,7 @@ def check_tables(definition, lut, names):
                 raise SystemExit(f"LUT row {value} {name} is not {region['id']} {side}")
             if [round(float(v) * 255) for v in rgb] != region["color"]:
                 raise SystemExit(f"{region['id']}'s colour differs from the atlas's")
-    listed = [line.split("\t")[1] for line in names.read_text().splitlines()[1:29]]
+    listed = [line.split("\t")[1] for line in names.read_text(encoding="utf-8").splitlines()[1:29]]
     if listed != cerebellar_functions.SUIT_LOBULES:
         raise SystemExit(f"SUIT's lobule table changed: {listed}")
 
@@ -132,7 +132,7 @@ def main():
         "checks": measured,
         "acceptance": definition["acceptance"],
     }
-    cerebellar_functions.report_path(config).write_text(json.dumps(report, indent=2) + "\n")
+    cerebellar_functions.report_path(config).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(measured, indent=2))
     cerebellar_functions.accept(measured, definition)
     if args.record:

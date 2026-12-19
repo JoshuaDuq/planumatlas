@@ -193,7 +193,7 @@ def test_cdmd_white_matter_round_trips_through_its_published_box(tmp_path):
 
 def test_tissue_labels_publish_white_matter_for_the_surface_atlas_cuts(tmp_path):
     config = read_config()
-    manifest = json.loads((config["output_directory"] / "manifest.json").read_text())
+    manifest = json.loads((config["output_directory"] / "manifest.json").read_text(encoding="utf-8"))
     regions = [r for r in manifest["regions"] if r["atlas"] != white_matter.ATLAS_ID]
     manifest["regions"] = regions + white_matter.build_regions(config)
     config["output_directory"] = tmp_path

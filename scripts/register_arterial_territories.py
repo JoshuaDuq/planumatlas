@@ -79,7 +79,7 @@ def main():
         "checks": measured,
         "acceptance": definition["acceptance"],
     }
-    arterial_territories.report_path(config).write_text(json.dumps(report, indent=2) + "\n")
+    arterial_territories.report_path(config).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(measured, indent=2))
     arterial_territories.accept(measured, definition)
     if args.record:

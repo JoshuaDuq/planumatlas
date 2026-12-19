@@ -38,7 +38,7 @@ def fetch(definition, dataset, kind):
 
 def rows(path, columns):
     """The table's rows. The IFS and IFJ sets quote some lines whole and separate others by spaces."""
-    lines = [line.strip().strip('"') for line in path.read_text().splitlines() if line.strip()]
+    lines = [line.strip().strip('"') for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
     table = [line.split("\t") if "\t" in line else line.split() for line in lines]
     if table[0][-len(columns):] != columns:
         raise SystemExit(f"{path.name}: expected columns {columns}, found {table[0]}")
@@ -119,7 +119,7 @@ def main():
             "samples": samples,
         })
         origins.extend({"url": url, "sha256": sha256(path)} for path, url in fetched.values())
-    DATA.write_text(json.dumps({"unit": definition["unit"], "datasets": datasets}, indent=1) + "\n")
+    DATA.write_text(json.dumps({"unit": definition["unit"], "datasets": datasets}, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"{DATA.relative_to(ROOT)}: {len(datasets)} fingerprints")
     if args.record:
         record(origins)
@@ -129,7 +129,7 @@ def main():
 
 def record(origins):
     manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text())
+    provenance = json.loads(manifest.read_text(encoding="utf-8"))
     relative = DATA.relative_to(ROOT).as_posix()
     definition = read_definition()
     provenance["sources"] = [source for source in provenance["sources"] if source["path"] != relative] + [{
@@ -143,7 +143,7 @@ def record(origins):
         "citation": ", ".join(source["doi"] for source in definition["sources"].values()),
         "license": definition["license"],
     }]
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n")
+    manifest.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"recorded {relative}")
 
 

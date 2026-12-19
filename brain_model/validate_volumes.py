@@ -84,7 +84,7 @@ def validate_record(config, record, source_name):
 
 
 def validate_volumes(config):
-    metadata = json.loads((config["output_directory"] / "volumes.json").read_text())
+    metadata = json.loads((config["output_directory"] / "volumes.json").read_text(encoding="utf-8"))
     if metadata["schema_version"] != 1:
         raise ValueError("Unsupported volume metadata schema.")
     report = {

@@ -16,7 +16,7 @@ PUBLISHED = CONFIG["output_directory"] / "manifest.json"
 
 
 def built():
-    return PUBLISHED.exists() and body_map.LAYER in json.loads(PUBLISHED.read_text())
+    return PUBLISHED.exists() and body_map.LAYER in json.loads(PUBLISHED.read_text(encoding="utf-8"))
 
 
 def test_a_strip_vertex_takes_the_part_whose_z_is_largest_and_only_from_the_floor_up():
@@ -130,7 +130,7 @@ def test_a_brain_that_fails_the_gate_publishes_nothing(monkeypatch):
 
 
 def write_definition(tmp_path, change):
-    document = yaml.safe_load(body_map.DEFINITION.read_text())
+    document = yaml.safe_load(body_map.DEFINITION.read_text(encoding="utf-8"))
     change(document)
     path = tmp_path / "body-map.yaml"
     path.write_text(yaml.safe_dump(document))
@@ -158,7 +158,7 @@ def test_a_definition_missing_what_the_layer_reads_is_refused(tmp_path, change, 
 
 @pytest.mark.skipif(not built(), reason="the CDMD body map is not built")
 def test_the_published_cdmd_body_map_is_the_gated_one_on_the_cortex_files_vertices():
-    manifest = json.loads(PUBLISHED.read_text())
+    manifest = json.loads(PUBLISHED.read_text(encoding="utf-8"))
     validation = body_map.validate(CONFIG, manifest)
     # The gate's run (data/cache/hcp-motor/gate-strip-2026-11-26/strip-result.json), CDMD left and right.
     assert validation["left"]["median_superior_mm"] == {"foot": 71.7, "hand": 64.5, "tongue": 47.8}
@@ -168,7 +168,7 @@ def test_the_published_cdmd_body_map_is_the_gated_one_on_the_cortex_files_vertic
 
 @pytest.mark.skipif(not built(), reason="the CDMD body map is not built")
 def test_a_published_field_changed_at_one_vertex_is_refused(tmp_path):
-    manifest = json.loads(PUBLISHED.read_text())
+    manifest = json.loads(PUBLISHED.read_text(encoding="utf-8"))
     for atlas_id in manifest[body_map.LAYER]["files"]:
         shutil.copyfile(CONFIG["output_directory"] / body_map.field_file(atlas_id), tmp_path / body_map.field_file(atlas_id))
     path = tmp_path / body_map.field_file("destrieux")

@@ -78,7 +78,7 @@ def area_table(definition, areas):
     folder = CACHE / definition["maps"]["folder"]
     table = []
     for area in areas:
-        record = json.loads((folder / area / f"{area}.json").read_text())
+        record = json.loads((folder / area / f"{area}.json").read_text(encoding="utf-8"))
         for _, side in layer.SIDES:
             table.append({
                 "name": record["area"]["name"],
@@ -168,7 +168,7 @@ def main():
 
 def record_sources(definition, paths):
     manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text())
+    provenance = json.loads(manifest.read_text(encoding="utf-8"))
     origin = [
         {"url": f"{definition['bucket']}/{definition[key]['folder']}/", "tree_sha256": definition[key]["tree_sha256"]}
         for key in ("maps", "mpm")
@@ -187,7 +187,7 @@ def record_sources(definition, paths):
             "license": definition["license"],
         }]
         print(f"recorded {relative}")
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n")
+    manifest.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

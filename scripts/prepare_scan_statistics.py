@@ -37,7 +37,7 @@ def folds(path):
 
 
 def main():
-    verdicts = json.loads((GATE / "results-remesh.json").read_text())["subjects"]
+    verdicts = json.loads((GATE / "results-remesh.json").read_text(encoding="utf-8"))["subjects"]
     failed = [
         f"{key} on {s}"
         for key in ATLASES
@@ -50,7 +50,7 @@ def main():
     for hemi, side in (("lh", "left"), ("rh", "right")):
         runs = [GATE / f"candidate/{s}/remesh" for s in SUBJECTS]
         logs = [
-            DISTANCE.findall((run / f"wasm-{hemi}-sphere.log").read_text())
+            DISTANCE.findall((run / f"wasm-{hemi}-sphere.log").read_text(encoding="utf-8"))
             for run in runs
         ]
         if any(len(found) != 1 for found in logs):
@@ -70,7 +70,7 @@ def main():
         lambda m: "[" + ", ".join(v.strip() for v in m[1].split(",")) + "]",
         json.dumps(reference, indent=2),
     )
-    OUT.write_text(text + "\n")
+    OUT.write_text(text + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(reference))
 
 

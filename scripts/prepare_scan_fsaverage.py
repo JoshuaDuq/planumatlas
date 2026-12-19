@@ -34,7 +34,7 @@ ATLASES = ("desikan", "destrieux", "hcp-mmp", "julich", "schaefer")
 
 
 def main():
-    manifest = json.loads(MANIFEST.read_text())
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     annotations = {atlas["id"]: atlas["annotation"] for atlas in manifest["atlases"]}
     spheres = [
         read_geometry(FSAVERAGE / f"surf/{hemi}.sphere.reg")[0] for hemi in HEMISPHERES
@@ -119,11 +119,11 @@ def main():
         f'{{\n  "vertices": {count},\n  "atlases": {json.dumps(list(ATLASES))},\n'
         f'  "hemispheres": {json.dumps(list(HEMISPHERES))},\n'
         '  "strip": [\n' + ",\n".join(f'    "{label}"' for label in body["strip"]) + "\n  ]\n}\n"
-    )
+    , encoding="utf-8", newline="\n")
     # Each annotation's own colour table: an entry's name, then its red, green, blue and flag.
     (OUT / "colortables.json").write_text(
         json.dumps(tables, indent=2, ensure_ascii=False) + "\n"
-    )
+    , encoding="utf-8", newline="\n")
     print(f"{count} vertices, {len(ATLASES)} atlases -> {OUT.relative_to(ROOT)}")
 
 

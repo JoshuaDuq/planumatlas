@@ -24,7 +24,7 @@ MEASURES = ("thickness", "volume")
 
 
 def read_definition(path=DEFINITION):
-    definition = yaml.safe_load(path.read_text())
+    definition = yaml.safe_load(path.read_text(encoding="utf-8"))
     scale = definition["d_scale"]
     if not 0 < scale["split"] < 1 or any(
         len(scale[side]) != 2 or any(len(color) != 3 or not all(0 <= v <= 255 for v in color) for color in scale[side])
@@ -50,7 +50,7 @@ def read_definition(path=DEFINITION):
 
 
 def read_data(path=DATA):
-    data = json.loads(path.read_text())
+    data = json.loads(path.read_text(encoding="utf-8"))
     if not all(check["passed"] for check in data["validation"]):
         raise ValueError("Disorder effects published despite a failed check")
     return data
@@ -130,7 +130,7 @@ def export(config, regions):
 def validate(config, manifest):
     if manifest["disorder_effects"] != metadata():
         raise ValueError("Manifest disorder effects metadata mismatch")
-    published = json.loads((config["output_directory"] / FILENAME).read_text())
+    published = json.loads((config["output_directory"] / FILENAME).read_text(encoding="utf-8"))
     if published != partition(manifest["regions"]):
         raise ValueError("Disorder effects assignments changed")
     if sha256(LICENSE) != read_definition()["source"]["license"][1]:

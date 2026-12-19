@@ -166,7 +166,7 @@ def track(work, bundles):
 def mni_to_t1(work, derived):
     """MNI world -> diffusion world (MRtrix's matrix maps template to moving) -> T1 world."""
     to_dwi = np.loadtxt(work / "fa_to_mni.txt", comments="#")
-    to_t1 = np.array(json.loads((derived / "frames.json").read_text())["dwi_to_t1_world"])
+    to_t1 = np.array(json.loads((derived / "frames.json").read_text(encoding="utf-8"))["dwi_to_t1_world"])
     return to_dwi, to_t1
 
 
@@ -218,7 +218,7 @@ def write_fa(work, derived, t1, to_t1):
 def add(pilot, names):
     """Tracks `names` from the peaks, TOM and alignment of the run tractseg.json records."""
     work, derived = pilot / "tractseg", pilot / "derived"
-    record = json.loads((derived / "tractseg.json").read_text())
+    record = json.loads((derived / "tractseg.json").read_text(encoding="utf-8"))
     tracked = record["tractseg"]["bundles"]
     if again := [name for name in names if name in tracked]:
         raise SystemExit(f"Already tracked: {', '.join(again)}")
@@ -232,7 +232,7 @@ def add(pilot, names):
     record["tractseg"].setdefault("tracking_runs", [list(tracked)]).append(names)
     record["tractseg"]["bundles"] = {name: BUNDLES[name] for name in [*tracked, *names]}
     record["tractseg"]["streamlines"].update(counts)
-    (derived / "tractseg.json").write_text(json.dumps(record, indent=2) + "\n")
+    (derived / "tractseg.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"{sum(counts.values())} streamlines in {len(counts)} added bundles")
 
 
@@ -284,7 +284,7 @@ def main():
                                  "which only reach workers under fork; it runs through a wrapper that selects it.",
         },
     }
-    (derived / "tractseg.json").write_text(json.dumps(record, indent=2) + "\n")
+    (derived / "tractseg.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"{sum(counts.values())} streamlines in {len(counts)} bundles; FA at {derived / 'fa_t1.nii.gz'}")
 
 

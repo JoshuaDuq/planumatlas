@@ -41,7 +41,7 @@ def reference_of(document_anatomies):
 
 def register(config, path, origins):
     manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text())
+    provenance = json.loads(manifest.read_text(encoding="utf-8"))
     relative = path.relative_to(ROOT).as_posix()
     provenance["sources"] = [s for s in provenance["sources"] if s["path"] != relative] + [{
         "path": relative,
@@ -52,7 +52,7 @@ def register(config, path, origins):
         ],
         "procedure": "scripts/measure_landing.py: the template's own NextBrain structures carried through the published coordinate field and scored against this brain's",
     }]
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n")
+    manifest.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def main():
@@ -61,7 +61,7 @@ def main():
     parser.add_argument("--record", action="store_true", help="write the anatomy's landing record")
     args = parser.parse_args()
     person = read_config(args.anatomy)
-    document = yaml.safe_load((ROOT / "config/model.yaml").read_text())
+    document = yaml.safe_load((ROOT / "config/model.yaml").read_text(encoding="utf-8"))
     template = read_config(reference_of(document["anatomies"]))
     reference = template["anatomy"]["template_space"]
     space = next(

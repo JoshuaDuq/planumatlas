@@ -72,7 +72,7 @@ def test_rows_take_the_area_of_their_name_and_hemisphere_whatever_the_comma_spac
     (lambda table: table["validation"][0].__setitem__("passed", False), "failed check"),
 ])
 def test_a_table_that_cannot_be_published_is_refused(tmp_path, change, message):
-    data = json.loads(functional_connectivity.DATA.read_text())
+    data = json.loads(functional_connectivity.DATA.read_text(encoding="utf-8"))
     change(data["atlases"]["julich"])
     path = tmp_path / "data.json"
     path.write_text(json.dumps(data))
@@ -81,16 +81,16 @@ def test_a_table_that_cannot_be_published_is_refused(tmp_path, change, message):
 
 
 def test_the_scale_must_rise_between_zero_and_one(tmp_path):
-    definition = yaml.safe_load(functional_connectivity.DEFINITION.read_text())
+    definition = yaml.safe_load(functional_connectivity.DEFINITION.read_text(encoding="utf-8"))
     definition["r_scale"][1]["from"] = 0.1
     path = tmp_path / "definition.yaml"
-    path.write_text(yaml.safe_dump(definition, allow_unicode=True))
+    path.write_text(yaml.safe_dump(definition, allow_unicode=True), encoding="utf-8", newline="\n")
     with pytest.raises(ValueError, match="rising steps"):
         functional_connectivity.read_definition(path)
 
 
 def test_every_julich_area_is_published_with_each_pair_once_in_percent():
-    published = json.loads((ROOT / "public/models/cdmd/functional-connectivity.json").read_text())
+    published = json.loads((ROOT / "public/models/cdmd/functional-connectivity.json").read_text(encoding="utf-8"))
     assert published == functional_connectivity.partition(published_regions())
     # Destrieux failed its posterior cingulate check (config validation) and is not published.
     assert list(published["atlases"]) == ["julich"]
@@ -101,7 +101,7 @@ def test_every_julich_area_is_published_with_each_pair_once_in_percent():
     assert len(table["r"]) == n * (n - 1) // 2
     assert all(isinstance(value, int) and -100 <= value <= 100 for value in table["r"])
     # The first row's partners come first: the derived r of the first two regions, in percent.
-    data = json.loads(functional_connectivity.DATA.read_text())["atlases"]["julich"]
+    data = json.loads(functional_connectivity.DATA.read_text(encoding="utf-8"))["atlases"]["julich"]
     rows = functional_connectivity.match(published_regions(), "julich", data["names"])
     first, second = (rows.index(region) for region in table["regions"][:2])
     assert table["r"][0] == round(data["r"][first][second] * 100)
@@ -178,7 +178,7 @@ def test_the_network_matrix_scale_is_the_99th_percentile_out_to_the_next_005():
 
 
 def test_a_network_matrix_whose_rows_failed_their_order_is_refused(tmp_path):
-    data = json.loads(network_matrix.DATA.read_text())
+    data = json.loads(network_matrix.DATA.read_text(encoding="utf-8"))
     data["network_matrix"]["order_check"]["passed"] = False
     path = tmp_path / "functional-connectivity.json"
     path.write_text(json.dumps(data))

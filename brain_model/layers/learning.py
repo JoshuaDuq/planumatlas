@@ -16,7 +16,7 @@ ATLAS_ID = "learning"
 
 
 def read_definition(config):
-    definition = yaml.safe_load((ROOT / "config/learning-anatomy.yaml").read_text())
+    definition = yaml.safe_load((ROOT / "config/learning-anatomy.yaml").read_text(encoding="utf-8"))
     for group in [*definition["nextbrain"], *definition["aseg"],
                   *definition["cerebnet"]["units"]]:
         if "notes" in group:

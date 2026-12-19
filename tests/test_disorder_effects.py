@@ -10,7 +10,7 @@ from tests.regions import published_regions
 from tests.script_support import load_script
 
 fetch = load_script("fetch_disorder_effects")
-STRUCTURES = yaml.safe_load(disorder_effects.DEFINITION.read_text())["structures"]
+STRUCTURES = yaml.safe_load(disorder_effects.DEFINITION.read_text(encoding="utf-8"))["structures"]
 
 
 def write_table(path, header, rows, delimiter=","):
@@ -100,16 +100,16 @@ def test_a_check_fails_when_another_structure_loses_more(tmp_path):
     (lambda d: d["disorders"][0]["volume"].__setitem__("pmid", "26033243"), "PMID"),
 ])
 def test_a_definition_that_cannot_be_published_is_refused(tmp_path, change, message):
-    definition = yaml.safe_load(disorder_effects.DEFINITION.read_text())
+    definition = yaml.safe_load(disorder_effects.DEFINITION.read_text(encoding="utf-8"))
     change(definition)
     path = tmp_path / "definition.yaml"
-    path.write_text(yaml.safe_dump(definition, allow_unicode=True))
+    path.write_text(yaml.safe_dump(definition, allow_unicode=True), encoding="utf-8", newline="\n")
     with pytest.raises(ValueError, match=message):
         disorder_effects.read_definition(path)
 
 
 def test_data_with_a_failed_check_is_refused(tmp_path):
-    data = json.loads(disorder_effects.DATA.read_text())
+    data = json.loads(disorder_effects.DATA.read_text(encoding="utf-8"))
     data["validation"][0]["passed"] = False
     path = tmp_path / "data.json"
     path.write_text(json.dumps(data))
@@ -118,9 +118,9 @@ def test_data_with_a_failed_check_is_refused(tmp_path):
 
 
 def test_every_row_reaches_its_region_and_only_significant_differences_are_published():
-    published = json.loads((ROOT / "public/models/cdmd/disorder-effects.json").read_text())
+    published = json.loads((ROOT / "public/models/cdmd/disorder-effects.json").read_text(encoding="utf-8"))
     assert published == disorder_effects.partition(published_regions())
-    data = {d["id"]: d for d in json.loads(disorder_effects.DATA.read_text())["disorders"]}
+    data = {d["id"]: d for d in json.loads(disorder_effects.DATA.read_text(encoding="utf-8"))["disorders"]}
     desikan = {r["id"] for r in published_regions() if r["atlas"] == "desikan" and r["kind"] == "cortex"}
     assert len(desikan) == 68
     for disorder in published["disorders"]:

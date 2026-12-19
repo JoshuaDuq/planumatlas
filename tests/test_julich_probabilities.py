@@ -141,7 +141,7 @@ def test_cortical_areas_must_be_on_the_surface_by_name_but_those_declared_absent
 def test_the_published_field_holds_the_source_maps_values_at_the_reference_points():
     definition = layer.read_definition()
     directory = ROOT / "public/models" / layer.SHARED
-    table = json.loads((directory / layer.TABLE).read_text())
+    table = json.loads((directory / layer.TABLE).read_text(encoding="utf-8"))
     counts = layer.check_table(definition, table, (directory / layer.FIELD).read_bytes())
     field = table["field"]
     _, ids, values = layer.decode(
@@ -150,7 +150,7 @@ def test_the_published_field_holds_the_source_maps_values_at_the_reference_point
     start = np.concatenate([[0], np.cumsum(counts, dtype=np.int64)])
     shape, corner, crop = (np.array(definition["grid"]["shape"]), np.array(field["corner"]),
                            np.array(field["shape"]))
-    reference = json.loads((ROOT / "web/src/lib/core/coordinates/julich-probabilities-reference.json").read_text())
+    reference = json.loads((ROOT / "web/src/lib/core/coordinates/julich-probabilities-reference.json").read_text(encoding="utf-8"))
     points = reference["points"]
     assert any(point["values"] for point in points) and any(not point["values"] for point in points)
     for point, flat in zip(points, layer.nearest_voxels(definition, [point["mni_mm"] for point in points])):

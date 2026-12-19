@@ -136,7 +136,7 @@ def neighbour_share(names, r, kept, touching, top):
 
 def centroid_table(path):
     """CBIG's centroid table: each parcel's name and RAS centroid, in label order."""
-    with open(path, newline="") as handle:
+    with open(path, newline="", encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
     if [int(row["ROI Label"]) for row in rows] != list(range(1, len(rows) + 1)):
         raise ValueError(f"{path}: labels are not 1 to {len(rows)} in order")
@@ -239,7 +239,7 @@ def derive_network_matrix(definition, subjects, matrix):
 
 
 def main():
-    definition = yaml.safe_load(DEFINITION.read_text())
+    definition = yaml.safe_load(DEFINITION.read_text(encoding="utf-8"))
     subjects = definition["cohort"]["people"]
     result = {"derivation": {"method": "Fisher z mean of subjects' concatenated-series Pearson r, back-transformed",
                              "subjects": subjects, "matrix": definition["files"]["matrix"], "files": {}},
@@ -291,7 +291,7 @@ def main():
         print("Not written, validation failed:", ", ".join(failures))
     result["network_matrix"] = derive_network_matrix(definition, subjects, definition["files"]["matrix"])
     result["derivation"]["files"][result["network_matrix"]["archive"]] = definition["network_matrix"]["archive"][1]
-    OUTPUT.write_text(json.dumps(result, separators=(",", ":"), allow_nan=False) + "\n")
+    OUTPUT.write_text(json.dumps(result, separators=(",", ":"), allow_nan=False) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

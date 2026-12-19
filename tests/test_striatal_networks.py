@@ -15,14 +15,14 @@ def definition():
 
 
 def write_definition(path, change):
-    document = yaml.safe_load(striatal.DEFINITION.read_text())
+    document = yaml.safe_load(striatal.DEFINITION.read_text(encoding="utf-8"))
     change(document)
-    path.write_text(yaml.safe_dump(document, allow_unicode=True, sort_keys=False))
+    path.write_text(yaml.safe_dump(document, allow_unicode=True, sort_keys=False), encoding="utf-8", newline="\n")
     return path
 
 
 def published():
-    return json.loads((ROOT / "public/models/cdmd/manifest.json").read_text())
+    return json.loads((ROOT / "public/models/cdmd/manifest.json").read_text(encoding="utf-8"))
 
 
 def test_a_definition_with_a_stray_key_or_networks_out_of_order_is_refused(tmp_path):
@@ -148,7 +148,7 @@ def test_a_lut_out_of_yeo_colours_is_refused(tmp_path):
 
 def test_the_published_atlas_keeps_to_the_striatum_and_its_regions_to_their_side():
     manifest = published()
-    tissues = json.loads((ROOT / "public/models/cdmd/tissue-labels.json").read_text())
+    tissues = json.loads((ROOT / "public/models/cdmd/tissue-labels.json").read_text(encoding="utf-8"))
     regions = [region for region in manifest["regions"] if region["atlas"] == striatal.ATLAS_ID]
     assert regions and all((region["source_label_id"] <= 7) == (region["hemisphere"] == "left") for region in regions)
     assert all(region["networks"] == [{"network": region["source_name"], "fraction": 1.0}] for region in regions)

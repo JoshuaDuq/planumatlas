@@ -30,7 +30,7 @@ SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
 def read_definition(path=DEFINITION):
-    definition = yaml.safe_load(path.read_text())
+    definition = yaml.safe_load(path.read_text(encoding="utf-8"))
     for field in ("label", "citation", "doi", "pmid", "license"):
         if not definition.get(field):
             raise ValueError(f"Arterial territories need a {field}")
@@ -321,7 +321,7 @@ def cut_atlas(definition):
 def metadata(config, definition):
     import json
 
-    report = json.loads(report_path(config).read_text())
+    report = json.loads(report_path(config).read_text(encoding="utf-8"))
     record = landing.measured(config)
     return {
         "id": ATLAS_ID,
@@ -367,7 +367,7 @@ def validate(config, manifest):
     _, values = load(config, definition)
     aseg = np.asarray(nib.load(config["source_directory"] / "mri/aseg.mgz").dataobj).astype(np.int32)
     measured = checks(values, aseg, definition)
-    if measured != json.loads(report_path(config).read_text())["checks"]:
+    if measured != json.loads(report_path(config).read_text(encoding="utf-8"))["checks"]:
         raise ValueError("The registered territories no longer measure as their report says")
     accept(measured, definition)
     published = [region for region in manifest["regions"] if region["atlas"] == ATLAS_ID]

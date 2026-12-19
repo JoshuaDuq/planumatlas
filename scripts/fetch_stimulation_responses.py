@@ -123,7 +123,7 @@ def side_of(x):
 
 def read_table(path, labels):
     channels, pairs, excluded, subjects = {}, collections.defaultdict(lambda: [0, 0, set()]), 0, set()
-    with open(path, newline="") as handle:
+    with open(path, newline="", encoding="utf-8") as handle:
         for row in csv.DictReader(handle):
             subjects.add(row["aSubID"])
             ends = (("stim_chan", "JP_label_out", "MNIout_coord_1"), ("record_chan", "JP_label_in", "MNIin_coord_1"))
@@ -154,7 +154,7 @@ def destrieux(channels, electrodes, spheres, cortical):
     """For each Destrieux parcel, how many cortical channels of each label land in it, and from how many people."""
     vertices = {}
     for subject, path in electrodes.items():
-        with open(path, newline="") as handle:
+        with open(path, newline="", encoding="utf-8") as handle:
             for row in csv.DictReader(handle):
                 vertices[(subject, row["elec"])] = int(row["vI32k"])
     landed = collections.defaultdict(lambda: (collections.Counter(), set()))
@@ -192,7 +192,7 @@ def main():
         raise SystemExit("The table and the electrode files name different subjects")
     data = {"subjects": len(subjects), "excluded": excluded, "pairs": pairs,
             "destrieux": destrieux(channels, paths, spheres, cortical)}
-    DATA.write_text(json.dumps(data, indent=1) + "\n")
+    DATA.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"{DATA.relative_to(ROOT)}: {len(pairs)} label pairs, {len(data['destrieux'])} parcels reached")
     if args.record:
         record(origins)
@@ -202,7 +202,7 @@ def main():
 
 def record(origins):
     manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text())
+    provenance = json.loads(manifest.read_text(encoding="utf-8"))
     relative = DATA.relative_to(ROOT).as_posix()
     definition = read_definition()
     provenance["sources"] = [source for source in provenance["sources"] if source["path"] != relative] + [{
@@ -217,7 +217,7 @@ def record(origins):
         "citation": f"{definition['source']['doi']}, {definition['source']['dataset']}",
         "license": definition["license"],
     }]
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n")
+    manifest.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"recorded {relative}")
 
 

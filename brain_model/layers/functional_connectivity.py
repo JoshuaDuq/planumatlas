@@ -21,7 +21,7 @@ DATA = ROOT / "data/functional-connectivity.json"
 
 
 def read_definition(path=DEFINITION):
-    definition = yaml.safe_load(path.read_text())
+    definition = yaml.safe_load(path.read_text(encoding="utf-8"))
     scale = definition["r_scale"]
     if not scale or any(0 >= step["from"] or step["from"] >= 1 for step in scale) or [
         step["from"] for step in scale
@@ -35,7 +35,7 @@ def read_definition(path=DEFINITION):
 
 
 def read_data(path=DATA):
-    data = json.loads(path.read_text())
+    data = json.loads(path.read_text(encoding="utf-8"))
     for atlas, table in data["atlases"].items():
         r, names = table["r"], table["names"]
         if len(r) != len(names) or any(len(row) != len(names) for row in r):
@@ -99,7 +99,7 @@ def export(config, regions):
 def validate(config, manifest):
     if manifest["functional_connectivity"] != metadata():
         raise ValueError("Manifest functional connectivity metadata mismatch")
-    published = json.loads((config["output_directory"] / FILENAME).read_text())
+    published = json.loads((config["output_directory"] / FILENAME).read_text(encoding="utf-8"))
     if published != partition(manifest["regions"]):
         raise ValueError("Functional connectivity assignments changed")
     data = read_data()

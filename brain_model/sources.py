@@ -64,7 +64,7 @@ def resolve_config(document):
 
 
 def read_config(anatomy=None):
-    document = yaml.safe_load((ROOT / "config/model.yaml").read_text())
+    document = yaml.safe_load((ROOT / "config/model.yaml").read_text(encoding="utf-8"))
     # What the file selects, kept across an override so that building a second
     # brain does not change which one the viewer opens by default.
     selected = document["anatomy"]
@@ -83,7 +83,7 @@ def declares(config, layer):
 
 def tract_catalog(config):
     """The tract catalog of the selected anatomy's own tracts, or None."""
-    catalogs = [yaml.safe_load((ROOT / path).read_text()) for path in config["tract_catalogs"]]
+    catalogs = [yaml.safe_load((ROOT / path).read_text(encoding="utf-8")) for path in config["tract_catalogs"]]
     own = [catalog for catalog in catalogs if catalog["anatomy"] == config["anatomy"]["id"]]
     if len(own) > 1:
         raise ValueError(f"{config['anatomy']['id']} has more than one tract catalog")
@@ -110,7 +110,7 @@ def tree_sha256(directory):
 def record_atlas_registration(config, definition, paths, origins, procedure):
     """Replace the registered atlas files in the sources manifest, in the order given."""
     manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text())
+    provenance = json.loads(manifest.read_text(encoding="utf-8"))
     for path in paths:
         relative = path.relative_to(ROOT).as_posix()
         provenance["sources"] = [s for s in provenance["sources"] if s["path"] != relative] + [{
@@ -123,7 +123,7 @@ def record_atlas_registration(config, definition, paths, origins, procedure):
             "license": definition["license"],
         }]
         print(f"recorded {relative}")
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n")
+    manifest.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def scoped_sources(document, anatomy):
@@ -139,7 +139,7 @@ def scoped_sources(document, anatomy):
 
 def verify_sources(config):
     provenance = scoped_sources(
-        json.loads((ROOT / "data/sources.json").read_text()), config["anatomy"]["id"]
+        json.loads((ROOT / "data/sources.json").read_text(encoding="utf-8")), config["anatomy"]["id"]
     )
     for source in provenance["sources"]:
         path = ROOT / source["path"]
@@ -161,7 +161,7 @@ CURRENT_FREESURFER_COLORS = {41: [245, 245, 245]}
 
 def read_color_table():
     table = {}
-    for line in (ROOT / "data/FreeSurferColorLUT.txt").read_text().splitlines():
+    for line in (ROOT / "data/FreeSurferColorLUT.txt").read_text(encoding="utf-8").splitlines():
         fields = line.split()
         if not fields or fields[0].startswith("#"):
             continue
@@ -174,10 +174,10 @@ def read_color_table():
 
 def write_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n")
+    path.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n", encoding="utf-8", newline="\n")
 
 
 def write_compact_json(path, value):
     """Keep large tables of parcel and region pairs on one line."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, separators=(",", ":"), ensure_ascii=False, allow_nan=False) + "\n")
+    path.write_text(json.dumps(value, separators=(",", ":"), ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8", newline="\n")

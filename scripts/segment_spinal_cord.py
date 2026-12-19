@@ -41,7 +41,7 @@ PAM50 = {
 
 
 def verify_runtime():
-    version = (SCT["path"] / "spinalcordtoolbox/version.txt").read_text().strip()
+    version = (SCT["path"] / "spinalcordtoolbox/version.txt").read_text(encoding="utf-8").strip()
     if version != SCT["version"]:
         raise SystemExit(f"Expected SCT {SCT['version']}, found {version}.")
     for pinned in (MODEL, PAM50):
@@ -126,7 +126,7 @@ def as_labels(path):
 
 def record_sources(config, t1, paths, settings):
     manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text())
+    provenance = json.loads(manifest.read_text(encoding="utf-8"))
     derived_from = [
         {"path": t1.relative_to(ROOT).as_posix(), "sha256": sha256(t1)},
         {"url": SCT["url"], "version": SCT["version"]},
@@ -159,7 +159,7 @@ def record_sources(config, t1, paths, settings):
             ),
         }]
         print(f"recorded {relative}")
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n")
+    manifest.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def main():

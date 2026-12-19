@@ -16,11 +16,11 @@ SOURCE = CONFIG["source_directory"]
 
 
 def built():
-    return PUBLISHED.exists() and atlas_borders.LAYER in json.loads(PUBLISHED.read_text())
+    return PUBLISHED.exists() and atlas_borders.LAYER in json.loads(PUBLISHED.read_text(encoding="utf-8"))
 
 
 def kinds():
-    return {region["id"]: region["kind"] for region in json.loads(PUBLISHED.read_text())["regions"]}
+    return {region["id"]: region["kind"] for region in json.loads(PUBLISHED.read_text(encoding="utf-8"))["regions"]}
 
 
 def test_a_wheel_of_five_areas_takes_all_four_classes_and_five_that_all_meet_cannot():
@@ -85,10 +85,10 @@ def test_the_drawn_and_named_hcp_mmp_regions_on_destrieux_are_the_comparison_cel
     reads them (the class with the largest interpolated share, named by a corner holding it alone), is
     the comparison's barycentric cell, but for a twelfth of each triangle Destrieux leaves whole whose
     corners hold two classes, two against one. Non-regions are one: no line or name parts them."""
-    manifest = json.loads(PUBLISHED.read_text())
+    manifest = json.loads(PUBLISHED.read_text(encoding="utf-8"))
     shown, overlay = "destrieux", "hcp-mmp"
     declared = next(entry for entry in manifest["atlas_comparisons"] if entry["atlases"] == [shown, overlay])
-    comparison = json.loads((CONFIG["output_directory"] / declared["file"]).read_text())
+    comparison = json.loads((CONFIG["output_directory"] / declared["file"]).read_text(encoding="utf-8"))
     annotation = {atlas["id"]: atlas["annotation"] for atlas in CONFIG["atlases"]}
     published = kinds()
     field = np.frombuffer(
@@ -175,7 +175,7 @@ def test_each_vertex_names_the_other_atlas_by_its_label_plus_one_and_a_label_pas
 
 @pytest.mark.skipif(not built(), reason="the CDMD atlas borders are not built")
 def test_the_published_borders_are_the_pinned_files_and_one_changed_byte_is_refused(tmp_path):
-    manifest = json.loads(PUBLISHED.read_text())
+    manifest = json.loads(PUBLISHED.read_text(encoding="utf-8"))
     assert atlas_borders.validate(CONFIG, manifest) == manifest[atlas_borders.LAYER]["validation"]
     files = manifest[atlas_borders.LAYER]["files"]
     assert {shown: sorted(overlays) for shown, overlays in files.items()} == {

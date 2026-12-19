@@ -33,7 +33,7 @@ SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
 def read_definition(path=DEFINITION):
-    definition = yaml.safe_load(path.read_text())
+    definition = yaml.safe_load(path.read_text(encoding="utf-8"))
     for field in ("label", "citation", "doi", "pmid", "license"):
         if not definition.get(field):
             raise ValueError(f"Striatal networks need a {field}")
@@ -370,7 +370,7 @@ def cut_atlas(definition):
 
 
 def metadata(config, definition):
-    report = json.loads(report_path(config).read_text())
+    report = json.loads(report_path(config).read_text(encoding="utf-8"))
     record = landing.measured(config)
     return {
         "id": ATLAS_ID,
@@ -396,7 +396,7 @@ def metadata(config, definition):
 
 
 def limitations(config, definition):
-    covered = json.loads(report_path(config).read_text())["checks"]["structure_covered"]
+    covered = json.loads(report_path(config).read_text(encoding="utf-8"))["checks"]["structure_covered"]
     least = min(covered, key=covered.get)
     _, values = load(config)
     classes = confidence_classes(values, load_confidence(config, values), definition["minimum_confidence"])
@@ -416,7 +416,7 @@ def validate(config, manifest):
     definition = read_definition()
     carried, template_aseg, aseg = subject_volumes(config)
     measured = checks(carried, template_aseg, aseg)
-    if measured != json.loads(report_path(config).read_text())["checks"]:
+    if measured != json.loads(report_path(config).read_text(encoding="utf-8"))["checks"]:
         raise ValueError("The registered striatal atlas no longer measures as its report says")
     accept(measured, definition)
     _, values = load(config)
@@ -425,7 +425,7 @@ def validate(config, manifest):
     confidence = load_confidence(config, values)
     if not np.array_equal(confidence > 0, np.isin(aseg, STRIATUM) & (carried > 0)):
         raise ValueError(f"{confidence_path(config).name} does not cover exactly the striatum the atlas reached")
-    tissues = json.loads((config["output_directory"] / "tissue-labels.json").read_text())
+    tissues = json.loads((config["output_directory"] / "tissue-labels.json").read_text(encoding="utf-8"))
     record = tissues["atlases"][ATLAS_ID]["confidence"]
     classes = confidence_classes(values, confidence, definition["minimum_confidence"])
     corner, end = label_box(classes)

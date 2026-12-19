@@ -87,7 +87,7 @@ def check_datasets(datasets, sources):
 
 
 def read_definition(path=DEFINITION):
-    definition = yaml.safe_load(path.read_text())
+    definition = yaml.safe_load(path.read_text(encoding="utf-8"))
     check_sources(definition["sources"])
     receptors = check_transmitters(definition["transmitters"])
     check_datasets(definition["datasets"], definition["sources"])
@@ -102,7 +102,7 @@ def read_definition(path=DEFINITION):
 
 def read_data(definition, path=DATA):
     """The fetched fingerprints, checked against the datasets the definition lists."""
-    data = json.loads(path.read_text())
+    data = json.loads(path.read_text(encoding="utf-8"))
     if data["unit"] != definition["unit"]:
         raise ValueError(f"Fingerprints are in {data['unit']}, not {definition['unit']}")
     if [dataset["key"] for dataset in data["datasets"]] != [d["key"] for d in definition["datasets"]]:
@@ -194,7 +194,7 @@ def export(config, regions):
 def validate(config, manifest):
     if manifest["receptor_fingerprints"] != metadata():
         raise ValueError("Manifest receptor-fingerprint metadata mismatch")
-    published = json.loads((config["output_directory"] / FILENAME).read_text())
+    published = json.loads((config["output_directory"] / FILENAME).read_text(encoding="utf-8"))
     if published != partition(manifest["regions"]):
         raise ValueError("Receptor-fingerprint assignments changed")
     reached = {key for keys in published["regions"].values() for key in keys}

@@ -48,7 +48,7 @@ TEMPLATE_NOTES = {
 
 
 def read_definition(path=DEFINITION):
-    definition = yaml.safe_load(path.read_text())
+    definition = yaml.safe_load(path.read_text(encoding="utf-8"))
     for field in ("label", "citations", "pmids", "family"):
         if not definition.get(field):
             raise ValueError(f"Arousal nuclei need a {field}")
@@ -277,7 +277,7 @@ def load(config, definition):
 
 
 def report(config):
-    return json.loads(report_path(config).read_text())
+    return json.loads(report_path(config).read_text(encoding="utf-8"))
 
 
 def partner_of(definition):

@@ -37,7 +37,7 @@ QUANTITIES = ("angle", "eccen", "sigma", "varea")
 
 
 def read_definition(path=DEFINITION):
-    definition = yaml.safe_load(path.read_text())
+    definition = yaml.safe_load(path.read_text(encoding="utf-8"))
     for field in ("label", "citation", "doi", "pmid", "method_citation", "method_doi", "license"):
         if not definition.get(field):
             raise ValueError(f"Retinotopy needs a {field}")
@@ -354,7 +354,7 @@ def validate(config, manifest):
 
     definition = read_definition()
     sidecar, record = summarize(config, definition, project_all(config, definition))
-    published = json.loads((config["output_directory"] / FILENAME).read_text())
+    published = json.loads((config["output_directory"] / FILENAME).read_text(encoding="utf-8"))
     if published != json.loads(json.dumps(sidecar)) or manifest["retinotopy"] != record:
         raise ValueError("The published retinotopy differs from this brain's projection")
     return record["hemispheres"]

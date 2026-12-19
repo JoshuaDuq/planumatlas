@@ -50,7 +50,7 @@ def lobule_units():
 
 
 def read_definition(path=DEFINITION):
-    definition = yaml.safe_load(path.read_text())
+    definition = yaml.safe_load(path.read_text(encoding="utf-8"))
     for field in ("label", "citation", "doi", "pmid", "license"):
         if not definition.get(field):
             raise ValueError(f"Cerebellar functions need a {field}")
@@ -270,7 +270,7 @@ def cut_atlas(definition):
 
 
 def metadata(config, definition):
-    report = json.loads(report_path(config).read_text())
+    report = json.loads(report_path(config).read_text(encoding="utf-8"))
     return {
         "id": ATLAS_ID,
         "label": definition["label"],
@@ -292,7 +292,7 @@ def metadata(config, definition):
 
 
 def limitations(config):
-    measured = json.loads(report_path(config).read_text())["checks"]
+    measured = json.loads(report_path(config).read_text(encoding="utf-8"))["checks"]
     return [
         "Functional cerebellar regions are a group atlas (Nettekoven et al. 2024) fused from seven task-based fMRI datasets and registered onto this brain from the SUIT template; this brain's function was not measured. Individual functional boundaries differ from the group's, and the authors show that an individual's own localizer data place them better.",
         f"Registration from a group template places lobule borders a few millimetres off: SUIT's own lobules, carried by the same warp, meet this brain's CerebNet lobules at a mean Dice of {measured['lobule_dice_mean']:.2f}. A region's border on a cut is approximate; a lobule's shares, summed over its whole volume, are steadier.",
@@ -315,7 +315,7 @@ def validate(config, manifest):
     definition = read_definition()
     _, values = load(config)
     measured = checks(values, *subject_volumes(config))
-    if measured != json.loads(report_path(config).read_text())["checks"]:
+    if measured != json.loads(report_path(config).read_text(encoding="utf-8"))["checks"]:
         raise ValueError("The registered cerebellar atlas no longer measures as its report says")
     accept(measured, definition)
     published = [region for region in manifest["regions"] if region["atlas"] == ATLAS_ID]

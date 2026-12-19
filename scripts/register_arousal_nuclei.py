@@ -216,7 +216,7 @@ def run_segment_aan(config, definition, args, work):
 def run(method, args):
     config = read_config(args.anatomy)
     definition = arousal_nuclei.read_definition()
-    stamp = (args.freesurfer / "build-stamp.txt").read_text().strip()
+    stamp = (args.freesurfer / "build-stamp.txt").read_text(encoding="utf-8").strip()
     # An anatomy reconstructed elsewhere is registered with the build it declares, except by SegmentAAN:
     # every Linux 8.2.0 build ships its compiled program as an empty file, so it runs on the macOS one.
     expected = config["anatomy"]["reconstruction"].get("freesurfer_build", config["freesurfer_build"])
@@ -246,7 +246,7 @@ def run(method, args):
         "checks": measured,
         "passes": not arousal_nuclei.failures(measured, definition),
     }
-    (output / "report.json").write_text(json.dumps(report, indent=2) + "\n")
+    (output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(report, indent=2))
 
 
@@ -259,7 +259,7 @@ def publish(args):
     for method in METHODS:
         path = arousal_nuclei.method_directory(config, method) / "report.json"
         if path.exists():
-            reports[method] = json.loads(path.read_text())
+            reports[method] = json.loads(path.read_text(encoding="utf-8"))
     if "synthmorph" not in reports:
         raise SystemExit("Run the synthmorph method first")
     for method, report in reports.items():
@@ -290,7 +290,7 @@ def publish(args):
         "methods": reports,
         "not_run": [method for method in METHODS if method not in reports],
     }
-    arousal_nuclei.report_path(config).write_text(json.dumps(report, indent=2) + "\n")
+    arousal_nuclei.report_path(config).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"published {chosen}")
     if args.record:
         record(config, definition, chosen, reports[chosen])
@@ -300,7 +300,7 @@ def publish(args):
 
 def record(config, definition, chosen, report):
     manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text())
+    provenance = json.loads(manifest.read_text(encoding="utf-8"))
     directory = definition["source"]["directory"]
     origins = [{"url": f"{definition['source']['doi']} ({name})", "sha256": digest}
                for name, digest in definition["source"]["files"].values()]
@@ -320,7 +320,7 @@ def record(config, definition, chosen, report):
             "license": definition["methods"][chosen]["license"],
         }]
         print(f"recorded {relative} (sources in {directory})")
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n")
+    manifest.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def main():

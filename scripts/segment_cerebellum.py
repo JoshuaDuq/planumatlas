@@ -88,7 +88,7 @@ def lobules_on_orig(orig, output):
 
 def record_source(config, path, threads):
     manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text())
+    provenance = json.loads(manifest.read_text(encoding="utf-8"))
     orig = config["source_directory"] / "mri/orig.mgz"
     relative = path.relative_to(ROOT).as_posix()
     provenance["sources"] = [
@@ -111,7 +111,7 @@ def record_source(config, path, threads):
         "citation": cerebellum.CITATION,
         "license": "FastSurfer is Apache-2.0; its CerebNet checkpoints v1.0.0 (doi:10.5281/zenodo.10390742) are CC BY 4.0.",
     }]
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n")
+    manifest.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"recorded {relative}")
 
 

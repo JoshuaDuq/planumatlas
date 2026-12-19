@@ -48,7 +48,7 @@ def fetch(definition):
 def read_parcels(path):
     """F-TRACT writes "Area_45_(IFG)_L": the name with underscores for spaces, then the hemisphere."""
     parcels = []
-    for line in path.read_text().splitlines():
+    for line in path.read_text(encoding="utf-8").splitlines():
         if line.strip():
             name, side = line.strip().rsplit("_", 1)
             parcels.append({"name": name.replace("_", " "), "hemisphere": SIDE[side]})
@@ -56,7 +56,7 @@ def read_parcels(path):
 
 
 def read_matrix(path, size):
-    with gzip.open(path, "rt") as handle:
+    with gzip.open(path, "rt", encoding="utf-8") as handle:
         matrix = np.loadtxt(handle, comments="#")
     if matrix.shape != (size, size):
         raise SystemExit(f"{path.name} is {matrix.shape}, not {size} × {size}")
@@ -109,7 +109,7 @@ def write(data):
     DATA.write_text(
         f'{{\n "parcels": {json.dumps(data["parcels"], ensure_ascii=False)},\n "pairs": [\n{pairs}\n ],\n'
         f' "delays": [\n{delays}\n ]\n}}\n'
-    )
+    , encoding="utf-8", newline="\n")
 
 
 def main():
@@ -134,7 +134,7 @@ def main():
 
 def record(definition):
     manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text())
+    provenance = json.loads(manifest.read_text(encoding="utf-8"))
     relative = DATA.relative_to(ROOT).as_posix()
     files = definition["files"]
     provenance["sources"] = [source for source in provenance["sources"] if source["path"] != relative] + [{
@@ -149,7 +149,7 @@ def record(definition):
         "citation": f"{definition['source']['dataset']}, {definition['source']['doi']}",
         "license": definition["license"],
     }]
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n")
+    manifest.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"recorded {relative}")
 
 

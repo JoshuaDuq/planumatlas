@@ -73,7 +73,7 @@ def region_of(structure, measure, structures):
 
 
 def read_table(path, measure, structures, rate):
-    with path.open(newline="") as handle:
+    with path.open(newline="", encoding="utf-8") as handle:
         sample = handle.readline()
         handle.seek(0)
         reader = csv.DictReader(handle, delimiter=";" if ";" in sample else ",")
@@ -156,7 +156,7 @@ def main():
         "derivation": {"commit": definition["source"]["commit"], "false_discovery_rate": rate},
         "disorders": disorders,
         "validation": validation,
-    }, indent=1, ensure_ascii=False) + "\n")
+    }, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     print(f"{DATA.relative_to(ROOT)}: {len(disorders)} disorders")
     if args.record:
         record(origins)
@@ -166,7 +166,7 @@ def main():
 
 def record(origins):
     manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text())
+    provenance = json.loads(manifest.read_text(encoding="utf-8"))
     definition = read_definition()
     entries = [
         {
@@ -190,7 +190,7 @@ def record(origins):
     ]
     paths = {entry["path"] for entry in entries}
     provenance["sources"] = [source for source in provenance["sources"] if source["path"] not in paths] + entries
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n")
+    manifest.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
     print("recorded", ", ".join(sorted(paths)))
 
 

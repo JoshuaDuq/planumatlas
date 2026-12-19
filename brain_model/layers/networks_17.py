@@ -266,7 +266,7 @@ def metadata(config, fields, assigned):
 
 
 def write(path, value):
-    path.write_text(json.dumps(value, separators=(",", ":"), allow_nan=False) + "\n")
+    path.write_text(json.dumps(value, separators=(",", ":"), allow_nan=False) + "\n", encoding="utf-8", newline="\n")
 
 
 def export(config, regions):
@@ -286,7 +286,7 @@ def validate(config, manifest, nextbrain_source=None):
         published = (config["output_directory"] / field_file(atlas_id)).read_bytes()
         if published != codes.tobytes():
             raise ValueError(f"The published {atlas_id} 17 networks differ from the pinned files")
-    if json.loads((config["output_directory"] / REGIONS_FILE).read_text()) != regions_value(shares):
+    if json.loads((config["output_directory"] / REGIONS_FILE).read_text(encoding="utf-8")) != regions_value(shares):
         raise ValueError("The published region network counts differ from the pinned files")
     check_order(config, fields, manifest["regions"])
     return {

@@ -39,8 +39,8 @@ THRESHOLD = 3.0
 definition = read_definition()
 by_term = {domain["term"]: domain["id"] for domain in definition["domains"]}
 overview = [domain["id"] for domain in definition["domains"] if domain.get("overview")]
-scores = json.loads(SCORES.read_text())
-association = json.loads((MEASURE / "association.json").read_text())
+scores = json.loads(SCORES.read_text(encoding="utf-8"))
+association = json.loads((MEASURE / "association.json").read_text(encoding="utf-8"))
 vertices = np.load(MEASURE / "overview-vertices.npz")
 
 # ---- order (D3) ------------------------------------------------------------------------------

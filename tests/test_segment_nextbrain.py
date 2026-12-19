@@ -163,7 +163,7 @@ def test_the_recorded_supersynth_qc_is_the_file_supersynth_wrote(anatomy):
         pytest.skip(f"{work} is not on this machine")
     recorded = [
         source["supersynth_qc"]
-        for source in json.loads((ROOT / "data/sources.json").read_text())["sources"]
+        for source in json.loads((ROOT / "data/sources.json").read_text(encoding="utf-8"))["sources"]
         if source.get("anatomy") == anatomy
         and source.get("procedure", "").startswith("scripts/segment_nextbrain.py:")
     ]

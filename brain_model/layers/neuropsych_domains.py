@@ -45,7 +45,7 @@ STRUCTURES = {
 
 
 def read_definition(path=DEFINITION):
-    definition = yaml.safe_load(path.read_text())
+    definition = yaml.safe_load(path.read_text(encoding="utf-8"))
     sources = definition["sources"]
     for key, source in sources.items():
         if not all(source.get(field)
@@ -55,7 +55,7 @@ def read_definition(path=DEFINITION):
         raise ValueError(f"Unknown scores source {definition['scores_source']}")
     associations = {
         association["id"]
-        for association in yaml.safe_load(NEUROPSYCHOLOGY.read_text())["associations"]
+        for association in yaml.safe_load(NEUROPSYCHOLOGY.read_text(encoding="utf-8"))["associations"]
     }
     groups = set()
     for group in definition["groups"]:
@@ -112,7 +112,7 @@ def read_definition(path=DEFINITION):
 
 def read_scores(definition, path=SCORES):
     """Each domain's mean consistency z for every HCP-MMP area of both hemispheres."""
-    scores = json.loads(path.read_text())
+    scores = json.loads(path.read_text(encoding="utf-8"))
     terms = {domain["id"]: domain["term"] for domain in definition["domains"]}
     if scores["terms"] != terms:
         raise ValueError(f"Scores were derived for {scores['terms']}, not {terms}")
@@ -329,7 +329,7 @@ def lesion_checks(definition, scores):
     How much of each lesion-mapped Destrieux parcel the domain's areas cover on fsaverage, and whether
     the domain reaches each lesion-mapped aseg structure it samples, as a share of 1 or 0.
     """
-    evidence = yaml.safe_load(NEUROPSYCHOLOGY.read_text())
+    evidence = yaml.safe_load(NEUROPSYCHOLOGY.read_text(encoding="utf-8"))
     associations = {association["id"]: association for association in evidence["associations"]}
     deficits = {deficit["id"]: deficit["name"] for deficit in evidence["deficits"]}
     references = {reference["id"]: short_citation(reference) for reference in evidence["references"]}
@@ -450,7 +450,7 @@ def export(config, regions):
 def validate(config, manifest):
     if manifest["neuropsych_domains"] != metadata():
         raise ValueError("Manifest neuropsychological-domain metadata mismatch")
-    published = json.loads((config["output_directory"] / FILENAME).read_text())
+    published = json.loads((config["output_directory"] / FILENAME).read_text(encoding="utf-8"))
     if published != partition(manifest["regions"]):
         raise ValueError("Neuropsychological-domain assignments changed")
     counts = {atlas: {domain["id"]: 0 for domain in published["domains"]}

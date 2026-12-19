@@ -60,7 +60,7 @@ def validate_diffusion_space(config):
     """
     catalog = tract_catalog(config)
     path = ROOT / "public/diffusion" / catalog["reference_space"]
-    recorded = json.loads(path.read_text())
+    recorded = json.loads(path.read_text(encoding="utf-8"))
     orig_path = config["source_directory"] / "mri/orig.mgz"
     source_path = ROOT / recorded["source"]
     if (
@@ -79,7 +79,7 @@ def validate_diffusion_space(config):
     if not np.allclose(transform, shift, rtol=0, atol=1e-5):
         raise ValueError("orig.mgz surface RAS is not its scanner RAS shifted by -c_ras")
     reconstruction = json.loads(
-        (config["source_directory"] / config["anatomy"]["reconstruction"]["provenance"]).read_text()
+        (config["source_directory"] / config["anatomy"]["reconstruction"]["provenance"]).read_text(encoding="utf-8")
     )
     error = max(
         float(np.abs(np.asarray(recorded["scanner_ras_to_surface_ras"]) - transform).max()),

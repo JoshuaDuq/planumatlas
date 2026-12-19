@@ -193,7 +193,7 @@ def validate(config, manifest, nextbrain_source):
     if not np.array_equal(compared, revoxelise(combine_labels(grid.labels, groups), grid, image)):
         raise ValueError("The compared NextBrain volume differs from a revoxelisation")
     aseg = np.asarray(image.dataobj)
-    document = json.loads((config["output_directory"] / FILENAME).read_text())
+    document = json.loads((config["output_directory"] / FILENAME).read_text(encoding="utf-8"))
     present = set(np.unique(grid.labels).tolist())
     expected = structures(config, groups, present, compared, aseg, manifest["regions"])
     if document["structures"] != expected:

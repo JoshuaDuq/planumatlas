@@ -253,7 +253,7 @@ def attach_comparisons(config, manifest):
 def publish_comparison(config):
     """Attach a comparison to an existing publication without rebuilding anatomy."""
     path = config["output_directory"] / "manifest.json"
-    manifest = json.loads(path.read_text())
+    manifest = json.loads(path.read_text(encoding="utf-8"))
     pointer = attach_comparisons(config, manifest)
     write_json(path, manifest)
     return pointer

@@ -70,7 +70,7 @@ def vertex_values(image, points):
 def record(written, definition):
     fusion = definition["registration_fusion"]
     path = ROOT / "data/sources.json"
-    provenance = json.loads(path.read_text())
+    provenance = json.loads(path.read_text(encoding="utf-8"))
     for target, source, prefix in written:
         relative = target.relative_to(ROOT).as_posix()
         mapping = fusion["files"][prefix]
@@ -86,7 +86,7 @@ def record(written, definition):
             "license": definition["license"],
         }]
         print(f"recorded {relative}")
-    path.write_text(json.dumps(provenance, indent=2) + "\n")
+    path.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def main():

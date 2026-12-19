@@ -25,12 +25,12 @@ def main():
     if sha256(source_path) != settings["input_sha256"]:
         raise ValueError("The tract reference T1 checksum changed.")
     directory = config["source_directory"]
-    stamp = (directory / "scripts/build-stamp.txt").read_text().strip()
+    stamp = (directory / "scripts/build-stamp.txt").read_text(encoding="utf-8").strip()
     # An anatomy reconstructed elsewhere declares that build; the transform is read from orig.mgz either way.
     if stamp != settings.get("freesurfer_build", config["freesurfer_build"]):
         raise ValueError("The reconstruction's FreeSurfer build changed.")
     # recon-all imported the tract reference T1 itself; its record says so.
-    reconstruction = json.loads((directory / settings["provenance"]).read_text())
+    reconstruction = json.loads((directory / settings["provenance"]).read_text(encoding="utf-8"))
     imported = reconstruction["raw_import"]
     if (reconstruction["input_sha256"] != settings["input_sha256"]
             or imported["voxel_values"] != "exact" or imported["maximum_affine_error_mm"] > 1e-5):

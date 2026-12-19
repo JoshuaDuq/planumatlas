@@ -15,7 +15,7 @@ from brain_model.validate_segmentation import (
 
 
 def recorded_sources(anatomy):
-    return scoped_sources(json.loads((ROOT / "data/sources.json").read_text()), anatomy)
+    return scoped_sources(json.loads((ROOT / "data/sources.json").read_text(encoding="utf-8")), anatomy)
 
 
 def test_dice_counts_overlap_against_both_sizes():
@@ -38,7 +38,7 @@ def test_every_declared_structure_clears_the_floor_and_is_the_published_score(an
     for name, sides in report["dice"].items():
         for side, score in sides.items():
             assert score >= exceptions.get(name, {}).get(side, {}).get("minimum_dice", 0.8)
-    published = json.loads((config["output_directory"] / "validation.json").read_text())
+    published = json.loads((config["output_directory"] / "validation.json").read_text(encoding="utf-8"))
     assert published["segmentation_agreement"] == json.loads(json.dumps(report))
 
 
@@ -84,7 +84,7 @@ def test_the_published_supersynth_qc_is_the_recorded_one(anatomy):
     config = read_config(anatomy)
     report = supersynth_qc(config, recorded_sources(anatomy))
     assert len(report["predicted_dice"]) == 8
-    published = json.loads((config["output_directory"] / "validation.json").read_text())
+    published = json.loads((config["output_directory"] / "validation.json").read_text(encoding="utf-8"))
     assert published["supersynth_qc"] == report
 
 
@@ -113,7 +113,7 @@ def test_surface_holes_are_freesurfers_own_count_and_the_published_one(anatomy, 
     report = surface_holes(config)
     left, right = holes
     assert report["surface_holes"] == {"left": left, "right": right, "total": left + right}
-    published = json.loads((config["output_directory"] / "validation.json").read_text())
+    published = json.loads((config["output_directory"] / "validation.json").read_text(encoding="utf-8"))
     assert published["reconstruction_quality"] == report
 
 

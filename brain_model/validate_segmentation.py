@@ -21,7 +21,7 @@ def dice(a, b):
 def surface_holes(config):
     """FreeSurfer's count of topological defect holes before it repaired the surfaces."""
     path = config["source_directory"] / config["anatomy"]["statistics"]
-    measures = dict(MEASURE.findall(path.read_text()))
+    measures = dict(MEASURE.findall(path.read_text(encoding="utf-8")))
     holes = {side: int(measures[f"{prefix}SurfaceHoles"]) for prefix, side in HEMISPHERES.items()}
     if sum(holes.values()) != int(measures["SurfaceHoles"]):
         raise ValueError(f"{path.name}: hemisphere SurfaceHoles do not sum to the total")

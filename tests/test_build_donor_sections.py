@@ -144,7 +144,7 @@ def test_a_merge_replaces_its_parts_and_is_drawn_as_one(tmp_path):
 
 
 def test_the_definition_pins_five_numbered_donors(tmp_path):
-    definition = yaml.safe_load(DEFINITION.read_text())
+    definition = yaml.safe_load(DEFINITION.read_text(encoding="utf-8"))
     read_definition(DEFINITION)
     del definition["source"]["donors"]["EX9-19"]["commit"]
     broken = tmp_path / "donor-sections.yaml"

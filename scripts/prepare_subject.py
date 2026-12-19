@@ -82,7 +82,7 @@ def record_reconstruction(config, provenance, rerecord=False):
     missing = [str(path) for path in required if not path.is_file()]
     if missing:
         raise ValueError(f"{anatomy['id']} reconstruction is incomplete: {missing}")
-    report = json.loads(report_path.read_text())
+    report = json.loads(report_path.read_text(encoding="utf-8"))
     if report["status"] != "complete":
         raise ValueError(f"{anatomy['id']} reconstruction is incomplete: {report['status']}")
     input_path = ROOT / settings["input"]
@@ -90,7 +90,7 @@ def record_reconstruction(config, provenance, rerecord=False):
         raise ValueError(f"{settings['input']}: reconstruction input checksum changed")
     if report["input_sha256"] != settings["input_sha256"]:
         raise ValueError("Reconstruction report input checksum differs from configuration")
-    stamp = (directory / "scripts/build-stamp.txt").read_text().strip()
+    stamp = (directory / "scripts/build-stamp.txt").read_text(encoding="utf-8").strip()
     if stamp != config["freesurfer_build"] or report["freesurfer_build"] != stamp:
         raise ValueError("Reconstruction FreeSurfer build differs from configuration")
     # The report is written when recon-all finishes, so it describes the run's
@@ -214,7 +214,7 @@ def main():
     args = parser.parse_args()
     config = read_config(args.anatomy)
     provenance_path = ROOT / "data/sources.json"
-    provenance = json.loads(provenance_path.read_text())
+    provenance = json.loads(provenance_path.read_text(encoding="utf-8"))
     obtain_subject(config, provenance, args.rerecord)
     reports = transfer_annotations(config, provenance, args.rerecord)
     write_json(provenance_path, provenance)

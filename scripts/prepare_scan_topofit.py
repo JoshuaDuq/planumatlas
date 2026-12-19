@@ -298,7 +298,7 @@ def main():
             input_names=["image", "vox2world"],
             output_names=["target", "mass"],
         )
-    (OUT / "template.json").write_text(json.dumps(template(align, topofit)) + "\n")
+    (OUT / "template.json").write_text(json.dumps(template(align, topofit)) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

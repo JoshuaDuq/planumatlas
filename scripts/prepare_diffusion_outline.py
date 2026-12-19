@@ -74,7 +74,7 @@ def prepare_outline(anatomy):
     }
     (directory / settings["provenance"]).write_text(
         json.dumps(provenance, indent=2) + "\n"
-    )
+    , encoding="utf-8", newline="\n")
     print(f"Prepared MRI outline: {len(world)} vertices, {len(faces)} triangles")
 
 

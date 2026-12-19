@@ -37,7 +37,7 @@ def inputs(config):
 
 
 def read_matrix(path=DATA):
-    matrix = json.loads(path.read_text())["network_matrix"]
+    matrix = json.loads(path.read_text(encoding="utf-8"))["network_matrix"]
     r, names, networks = matrix["r"], matrix["seven"], matrix["networks"]
     n = len(names)
     if len(r) != n or any(len(row) != n for row in r) or any(r[i][j] != r[j][i] for i in range(n) for j in range(i)):
@@ -81,7 +81,7 @@ def partition():
 
 
 def write(path, value):
-    path.write_text(json.dumps(value, separators=(",", ":"), ensure_ascii=False, allow_nan=False) + "\n")
+    path.write_text(json.dumps(value, separators=(",", ":"), ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8", newline="\n")
 
 
 def metadata():
@@ -110,7 +110,7 @@ def export(config):
 def validate(config, manifest):
     if manifest[LAYER] != metadata():
         raise ValueError("Manifest network matrix metadata mismatch")
-    if json.loads((config["output_directory"] / FILENAME).read_text()) != partition():
+    if json.loads((config["output_directory"] / FILENAME).read_text(encoding="utf-8")) != partition():
         raise ValueError("The published network matrix differs from the derived one")
     return manifest[LAYER]["validation"]
 

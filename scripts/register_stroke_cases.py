@@ -72,7 +72,7 @@ def main():
 
     participants = definition["participants"]
     table, table_origin = fetch(participants["url"], participants["sha256"], "participants.tsv")
-    rows = {row["participant_id"].removeprefix("sub-"): row for row in csv.DictReader(table.open(), delimiter="\t")}
+    rows = {row["participant_id"].removeprefix("sub-"): row for row in csv.DictReader(table.open(encoding="utf-8"), delimiter="\t")}
     name, digest = definition["normalised"]["mean_t1"]
     mean_path, mean_origin = fetch(f"{definition['normalised']['base']}/{name}", digest, name)
     mean = nib.load(mean_path)
@@ -173,7 +173,7 @@ def coordinate_spaces_field(path):
 
 def record(config, definition, paths, origins):
     manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text())
+    provenance = json.loads(manifest.read_text(encoding="utf-8"))
     for path in paths:
         relative = path.relative_to(ROOT).as_posix()
         provenance["sources"] = [s for s in provenance["sources"] if s["path"] != relative] + [{
@@ -186,7 +186,7 @@ def record(config, definition, paths, origins):
             "license": definition["license"],
         }]
         print(f"recorded {relative}")
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n")
+    manifest.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

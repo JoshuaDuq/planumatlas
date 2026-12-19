@@ -97,7 +97,7 @@ ENDPOINT_RADIUS_MM = 3
 
 def save_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, indent=2) + "\n")
+    path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"wrote {path}")
 
 
@@ -126,7 +126,7 @@ def sample_labels(labels, labels_affine, points_world):
 
 
 def dwi_to_t1():
-    return np.array(json.loads((DERIVED / "frames.json").read_text())["dwi_to_t1_world"])
+    return np.array(json.loads((DERIVED / "frames.json").read_text(encoding="utf-8"))["dwi_to_t1_world"])
 
 
 def aseg_class_lookup(labels):
@@ -264,7 +264,7 @@ def fit(arguments):
     from dipy.reconst.mcsd import MultiShellDeconvModel, multi_shell_fiber_response
 
     image, data, gtab = load_shells()
-    record = json.loads((DERIVED / "response.json").read_text())
+    record = json.loads((DERIVED / "response.json").read_text(encoding="utf-8"))
     multi = multi_shell_fiber_response(
         sh_order_max=8, bvals=unique_bvals_tolerance(gtab.bvals),
         wm_rf=np.array(record["wm"]), gm_rf=np.array(record["gm"]), csf_rf=np.array(record["csf"]),
@@ -731,7 +731,7 @@ def recognition(_):
             models[f"{atlas}_{side}"] = native
             models[f"mirrored {atlas}_{side}"] = Streamlines(transform_streamlines(native, mirror))
     target = load_tractogram(str(DERIVED / "tractogram.trk"), "same")
-    transform = np.array(json.loads((DERIVED / "bundles.json").read_text())["slr_transform"])
+    transform = np.array(json.loads((DERIVED / "bundles.json").read_text(encoding="utf-8"))["slr_transform"])
     _RECOGNITION["models"] = models
     _RECOGNITION["recognizer"] = RecoBundles(
         transform_streamlines(target.streamlines, transform), verbose=False, rng=np.random.default_rng(RECOBUNDLES_SEED),
@@ -740,7 +740,7 @@ def recognition(_):
     with multiprocessing.get_context("fork").Pool(WORKERS) as pool:
         counts = {task: len(labels) for task, labels in pool.map(_recognise, tasks, chunksize=1)}
 
-    whole = json.loads((DERIVED / "asymmetry.json").read_text())
+    whole = json.loads((DERIVED / "asymmetry.json").read_text(encoding="utf-8"))
     report = {}
     for bundle, atlas in ATLAS_PAIRS.items():
         sources = {
@@ -777,7 +777,7 @@ def validate(_):
         for atlas in ATLAS_PAIRS.values() for side in "LR"
     }
     target = load_tractogram(str(DERIVED / "tractogram.trk"), "same")
-    transform = np.array(json.loads((DERIVED / "bundles.json").read_text())["slr_transform"])
+    transform = np.array(json.loads((DERIVED / "bundles.json").read_text(encoding="utf-8"))["slr_transform"])
     moved = transform_streamlines(target.streamlines, transform)
     aseg_image = nib.load(FREESURFER / "mri/aseg.mgz")
     aseg = np.asarray(aseg_image.dataobj).astype(int)

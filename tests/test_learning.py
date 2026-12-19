@@ -17,7 +17,7 @@ from brain_model.validate_learning import check_overlaps
 def test_teaching_unions_include_previously_omitted_source_parts(unit, label, source_name):
     from brain_model.sources import ROOT
 
-    table = (ROOT / "data/nextbrain-cdmd/nextbrain-lut.txt").read_text()
+    table = (ROOT / "data/nextbrain-cdmd/nextbrain-lut.txt").read_text(encoding="utf-8")
     assert f"{label}  Left-{source_name} " in table
     units = read_definition(read_config())["nextbrain"]
     owners = [group["id"] for group in units if label in group["labels"]]
@@ -140,7 +140,7 @@ def test_the_published_chiasm_is_one_structure_in_every_brain():
 
     from brain_model.sources import ROOT
 
-    definition = yaml.safe_load((ROOT / "config/learning-anatomy.yaml").read_text())
+    definition = yaml.safe_load((ROOT / "config/learning-anatomy.yaml").read_text(encoding="utf-8"))
     chiasm = next(u for u in definition["nextbrain"] if u["id"] == "optic-chiasm")
     assert chiasm["hemisphere"] == "midline"
 

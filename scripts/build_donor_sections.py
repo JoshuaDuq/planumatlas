@@ -74,7 +74,7 @@ MARKS = {"coronal": ("S", "R"), "axial": ("A", "R"), "sagittal": ("S", "A")}
 
 
 def read_definition(path=DEFINITION):
-    definition = yaml.safe_load(path.read_text())
+    definition = yaml.safe_load(path.read_text(encoding="utf-8"))
     donors = definition["source"]["donors"]
     if sorted(d["number"] for d in donors.values()) != [1, 2, 3, 4, 5]:
         raise ValueError("Donors are numbered 1 to 5")
@@ -183,12 +183,12 @@ def mri_affine(case, commit):
 def planum_labels(path=PLANUM_LUT, model=MODEL):
     """Planum's NextBrain labels, each with the donors' codes it draws: itself, or a merge's parts."""
     codes = set()
-    for line in path.read_text().splitlines():
+    for line in path.read_text(encoding="utf-8").splitlines():
         fields = line.split()
         if fields and fields[0].isdigit() and 0 < int(fields[0]) < 10000:
             codes.add(int(fields[0]))
     labels = {code: (code,) for code in codes}
-    for merge in yaml.safe_load(model.read_text())["nextbrain"].get("merged_labels", ()):
+    for merge in yaml.safe_load(model.read_text(encoding="utf-8"))["nextbrain"].get("merged_labels", ()):
         parts = tuple(merge["labels"])
         if merge["label"] in labels or any(part not in labels for part in parts):
             raise ValueError(f"Merge {merge['label']} needs {parts} in the LUT and its own label free")
@@ -211,7 +211,7 @@ def relabel(labels, groups):
 
 def simplified_argmax(atlas_directory, names, shape):
     """The most likely label of each voxel of the simplified atlas's sparse priors."""
-    labels = [int(i) for _, i in re.findall(r"^- (.+): (\d+)\s*$", names.read_text(), re.MULTILINE)]
+    labels = [int(i) for _, i in re.findall(r"^- (.+): (\d+)\s*$", names.read_text(encoding="utf-8"), re.MULTILINE)]
     voxels = int(np.prod(shape))
     best = np.zeros(voxels, np.float32)
     winner = np.zeros(voxels, np.int32)
@@ -274,9 +274,9 @@ def label_stats(labels, tissue):
 
 def index_sections(base, case, groups):
     """Every section's label statistics, with the section's share of labelled area on tissue."""
-    with open(base / "block2slab_mapping.csv") as handle:
+    with open(base / "block2slab_mapping.csv", encoding="utf-8") as handle:
         blocks = {int(r["BLOCK_NUM"]): r["BLOCK_NAME"].strip() for r in csv.DictReader(handle)}
-    dims = json.loads((base / "histologyDimensionsKey.json").read_text())
+    dims = json.loads((base / "histologyDimensionsKey.json").read_text(encoding="utf-8"))
     rows, skipped = [], []
     for npz in sorted((base / "histology").glob("*/slices_labels_npz/slice_*.npz")):
         block, section = int(npz.parts[-3]), int(npz.stem.split("_")[1])
@@ -499,7 +499,7 @@ def build(definition, args):
     argmax = zip_member(full_atlas["url"], full_atlas["argmax"]["member"], full_atlas["argmax"]["sha256"])
     measured = CACHE / "cross-tabulation.json"
     if measured.exists():
-        table = {tuple(map(int, k.split(","))): v for k, v in json.loads(measured.read_text()).items()}
+        table = {tuple(map(int, k.split(","))): v for k, v in json.loads(measured.read_text(encoding="utf-8")).items()}
     else:
         full = np.asarray(nib.load(argmax).dataobj)[..., 0].astype(np.int32)
         names = args.freesurfer / SIMPLIFIED_NAMES
@@ -514,7 +514,7 @@ def build(definition, args):
     indexed = CACHE / "section-index.json"
     commits = {case: donor["commit"] for case, donor in donors.items()}
     merged = {str(label): list(parts) for label, parts in groups.items() if len(parts) > 1}
-    cached = json.loads(indexed.read_text()) if indexed.exists() else None
+    cached = json.loads(indexed.read_text(encoding="utf-8")) if indexed.exists() else None
     if cached and cached["commits"] == commits and cached.get("merged") == merged:
         rows, skipped = cached["rows"], cached["skipped"]
     else:
@@ -523,7 +523,7 @@ def build(definition, args):
             found, missed = index_sections(repository(case, donor["commit"]), case, groups)
             rows += found
             skipped += missed
-        indexed.write_text(json.dumps({"commits": commits, "merged": merged, "rows": rows, "skipped": skipped}))
+        indexed.write_text(json.dumps({"commits": commits, "merged": merged, "rows": rows, "skipped": skipped}), encoding="utf-8", newline="\n")
     by_code = collections.defaultdict(list)
     for row in rows:
         by_code[row["code"]].append(row)

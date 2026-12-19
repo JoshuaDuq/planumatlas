@@ -116,7 +116,7 @@ def template_segmentation():
 
 def segment(home):
     """Segment the template once, with the SynthSeg recipe the coordinate spaces were scored with."""
-    stamp = (home / "build-stamp.txt").read_text().strip()
+    stamp = (home / "build-stamp.txt").read_text(encoding="utf-8").strip()
     if stamp != read_config()["freesurfer_build"]:
         raise SystemExit(f"Expected FreeSurfer {read_config()['freesurfer_build']}, found {stamp}.")
     definition = coordinate_spaces.read_definition()

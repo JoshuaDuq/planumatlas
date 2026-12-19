@@ -184,7 +184,7 @@ def test_export_pins_sources_and_original_assets_without_rebuilding(comparison_s
         for atlas in original["atlases"]
     }
     pointer = publish_comparison(config)
-    manifest = json.loads((output / "manifest.json").read_text())
+    manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
     assert manifest.pop("atlas_comparison") == pointer
     assert manifest.pop("atlas_comparisons") == [
         {"atlases": ["destrieux", "hcp-mmp"], **pointer}
@@ -194,7 +194,7 @@ def test_export_pins_sources_and_original_assets_without_rebuilding(comparison_s
         "file": "atlas-comparison.json",
         "sha256": sha256(output / "atlas-comparison.json"),
     }
-    record = json.loads((output / pointer["file"]).read_text())
+    record = json.loads((output / pointer["file"]).read_text(encoding="utf-8"))
     assert record["anatomy_id"] == "snail"
     assert record["atlases"] == ["destrieux", "hcp-mmp"]
     assert (record["surface"], record["method"], record["units"]) == (
@@ -290,7 +290,7 @@ def test_real_source_marginals_match_published_float32_surface_areas():
     from brain_model.layers.comparison import compare_surface, comparison_atlases
 
     config = read_config("cdmd")
-    manifest = json.loads((config["output_directory"] / "manifest.json").read_text())
+    manifest = json.loads((config["output_directory"] / "manifest.json").read_text(encoding="utf-8"))
     regions = {region["id"]: region for region in manifest["regions"]}
     for prefix, hemisphere in [("lh", "left"), ("rh", "right")]:
         vertices, faces = read_geometry(
@@ -329,7 +329,7 @@ def test_published_geometry_contains_only_the_exact_joint_cells():
 
     config = read_config("cdmd")
     output = config["output_directory"]
-    record = json.loads((output / "atlas-comparison.json").read_text())
+    record = json.loads((output / "atlas-comparison.json").read_text(encoding="utf-8"))
     scene = trimesh.load(
         output / record["geometry"]["file"], force="scene", process=False
     )
@@ -337,7 +337,7 @@ def test_published_geometry_contains_only_the_exact_joint_cells():
     pairs = {pair["mesh_id"]: pair for pair in record["pairs"]}
     assert len(meshes) == len(record["pairs"])
     assert set(meshes) == set(pairs)
-    manifest = json.loads((output / "manifest.json").read_text())
+    manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
     for prefix, hemisphere in [("lh", "left"), ("rh", "right")]:
         vertices, faces = read_geometry(
             config["source_directory"] / "surf" / f"{prefix}.pial"
@@ -387,7 +387,7 @@ def test_three_atlases_publish_pairwise_comparisons_with_identical_marginals(com
     assert [entry['atlases'] for entry in declarations] == [
         ['destrieux', 'hcp-mmp'], ['destrieux', 'julich'], ['hcp-mmp', 'julich']
     ]
-    records = [json.loads((config['output_directory'] / entry['file']).read_text()) for entry in declarations]
+    records = [json.loads((config['output_directory'] / entry['file']).read_text(encoding="utf-8")) for entry in declarations]
     assert declarations[0]['file'] == 'atlas-comparison.json'
     assert len({record['geometry']['file'] for record in records}) == 3
     for record in records:

@@ -802,7 +802,7 @@ def validate_cut_only_regions(config, regions, nextbrain_source):
 def validate_nextbrain_regions(config, cut_only, nextbrain_source):
     grid, table = nextbrain_source
     labels = grid.labels
-    tissues = json.loads((config["output_directory"] / "tissue-labels.json").read_text())
+    tissues = json.loads((config["output_directory"] / "tissue-labels.json").read_text(encoding="utf-8"))
     absent = set(tissues["atlases"][nextbrain.ATLAS_ID]["labels_absent_from_cut"])
     for region_id, region in cut_only.items():
         drawn = region.get("cut_atlases", [nextbrain.ATLAS_ID])
@@ -1008,14 +1008,14 @@ def validate_published_files(config, manifest):
     """
     directory = config["output_directory"]
     documents = [manifest] + [
-        json.loads((directory / manifest[key]["file"]).read_text())
+        json.loads((directory / manifest[key]["file"]).read_text(encoding="utf-8"))
         for key in ("volumes", "tissues")
     ]
     if "atlas_comparison" in manifest:
         # Its `sources` name the FreeSurfer inputs, not published files.
         for declaration in manifest.get("atlas_comparisons", [manifest["atlas_comparison"]]):
             comparison = directory / declaration["file"]
-            documents.append(json.loads(comparison.read_text())["geometry"])
+            documents.append(json.loads(comparison.read_text(encoding="utf-8"))["geometry"])
     named = {"manifest.json"} | {name for document in documents for name in named_files(document)}
     present = {path.name for path in directory.iterdir()} - {"validation.json"}
     if present != named:
@@ -1060,8 +1060,8 @@ def main():
     if nextbrain.is_declared(config):
         nextbrain.verify_procedure(config, provenance)
         nextbrain_source = nextbrain.load(config)
-    manifest = json.loads((config["output_directory"] / "manifest.json").read_text())
-    tissues = json.loads((config["output_directory"] / "tissue-labels.json").read_text())
+    manifest = json.loads((config["output_directory"] / "manifest.json").read_text(encoding="utf-8"))
+    tissues = json.loads((config["output_directory"] / "tissue-labels.json").read_text(encoding="utf-8"))
     layers = validate_layers(config, manifest, tissues)
     files = validate_published_files(config, manifest)
     validate_manifest(config, manifest, nextbrain_source)

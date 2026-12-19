@@ -23,7 +23,7 @@ def registration_arguments(description):
 
 
 def check_freesurfer_build(home, config):
-    stamp = (home / "build-stamp.txt").read_text().strip()
+    stamp = (home / "build-stamp.txt").read_text(encoding="utf-8").strip()
     # An anatomy reconstructed elsewhere is registered with the build it declares.
     expected = config["anatomy"]["reconstruction"].get("freesurfer_build", config["freesurfer_build"])
     if stamp != expected:

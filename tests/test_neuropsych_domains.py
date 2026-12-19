@@ -50,7 +50,7 @@ def test_a_structure_takes_the_domains_it_reaches_measured_against_their_cortica
 
 
 def test_structure_scores_must_name_every_sampled_structure(tmp_path):
-    scores = json.loads(neuropsych_domains.SCORES.read_text())
+    scores = json.loads(neuropsych_domains.SCORES.read_text(encoding="utf-8"))
     del scores["structure_scores"]["fear"]["Left-Amygdala"]
     path = tmp_path / "scores.json"
     path.write_text(json.dumps(scores))
@@ -165,7 +165,7 @@ def test_short_citations_follow_the_author_count():
 
 
 def test_deficits_sit_under_the_functions_groups_in_the_same_order_and_words():
-    deficits = yaml.safe_load(neuropsych_domains.NEUROPSYCHOLOGY.read_text())["groups"]
+    deficits = yaml.safe_load(neuropsych_domains.NEUROPSYCHOLOGY.read_text(encoding="utf-8"))["groups"]
     functions = neuropsych_domains.read_definition()["groups"]
     assert [(group["id"], group["name"]["en"], group["name"]["fr"]) for group in deficits] == [
         (group["id"], group["name"], group["name_fr"]) for group in functions]

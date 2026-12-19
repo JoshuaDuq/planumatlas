@@ -37,7 +37,7 @@ def archive(definition):
 
 def record(written, definition):
     path = ROOT / "data/sources.json"
-    provenance = json.loads(path.read_text())
+    provenance = json.loads(path.read_text(encoding="utf-8"))
     for target in written:
         relative = target.relative_to(ROOT).as_posix()
         provenance["sources"] = [entry for entry in provenance["sources"] if entry["path"] != relative] + [{
@@ -49,7 +49,7 @@ def record(written, definition):
             "license": definition["license"],
         }]
         print(f"recorded {relative}")
-    path.write_text(json.dumps(provenance, indent=2) + "\n")
+    path.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def main():

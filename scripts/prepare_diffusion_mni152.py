@@ -89,7 +89,7 @@ def trimmed(lines, inside, affine):
 
 
 def main():
-    catalog = yaml.safe_load(CATALOG.read_text())
+    catalog = yaml.safe_load(CATALOG.read_text(encoding="utf-8"))
     atlas = catalog["atlas"]
     config = read_config(catalog["anatomy"])
     space = template_space(config)

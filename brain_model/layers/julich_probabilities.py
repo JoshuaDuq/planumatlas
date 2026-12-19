@@ -32,7 +32,7 @@ SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
 def read_definition(path=DEFINITION):
-    definition = yaml.safe_load(path.read_text())
+    definition = yaml.safe_load(path.read_text(encoding="utf-8"))
     for field in ("label", "version", "bucket", "space", "dataset", "license"):
         if not definition.get(field):
             raise ValueError(f"The Julich-Brain probabilities need a {field}")
@@ -221,7 +221,7 @@ def surface_names(definition, table, regions):
 def export(config, regions):
     definition = read_definition()
     directory = shared_directory(config)
-    table = json.loads((directory / TABLE).read_text())
+    table = json.loads((directory / TABLE).read_text(encoding="utf-8"))
     check_table(definition, table, (directory / FIELD).read_bytes())
     named = surface_names(definition, table, regions)
     return {
@@ -237,7 +237,7 @@ def validate(config, manifest):
     """The shared files decode as their table says, and this anatomy's parcels carry its cortical names."""
     if manifest[LAYER] != export(config, manifest["regions"]):
         raise ValueError("Manifest Julich-Brain probabilities metadata mismatch")
-    table = json.loads((shared_directory(config) / TABLE).read_text())
+    table = json.loads((shared_directory(config) / TABLE).read_text(encoding="utf-8"))
     return {**table["checks"], "named_on_surface": manifest[LAYER]["named_on_surface"]}
 
 

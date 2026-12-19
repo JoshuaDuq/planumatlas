@@ -124,7 +124,7 @@ def is_worse(new, old):
 
 
 def read(config):
-    record = json.loads(path(config).read_text())
+    record = json.loads(path(config).read_text(encoding="utf-8"))
     if record["summary"] != summarise(record["structures"]):
         raise ValueError(f"{path(config).name}'s summary is not that of its structures")
     return record

@@ -421,7 +421,7 @@ def anatomy_record(config):
         "label": anatomy["label"],
         "individual": anatomy["individual"],
         "source_url": anatomy["source_url"],
-        "reconstruction": stamp.read_text().strip() if stamp.exists() else None,
+        "reconstruction": stamp.read_text(encoding="utf-8").strip() if stamp.exists() else None,
         "hcp_projected_from": anatomy.get("project_hcp_from"),
     }
 
@@ -448,7 +448,7 @@ def anatomy_limitations(config):
         )
     if "reconstruction" in config["anatomy"]:
         report = config["anatomy"]["reconstruction"]["provenance"]
-        reconstruction = json.loads((config["source_directory"] / report).read_text())
+        reconstruction = json.loads((config["source_directory"] / report).read_text(encoding="utf-8"))
         limitations.extend(reconstruction["limitations"])
     return limitations
 
@@ -549,7 +549,7 @@ def write_anatomy_index(config):
     published = config["output_directory"].parent
     entries = []
     for path in sorted(published.glob("*/manifest.json")):
-        anatomy = json.loads(path.read_text())["anatomy"]
+        anatomy = json.loads(path.read_text(encoding="utf-8"))["anatomy"]
         entries.append(
             {
                 field: anatomy[field]
@@ -603,7 +603,7 @@ def rebuild_layer(config, key, provenance):
     if not layer.is_published(config):
         raise ValueError(f"{config['anatomy']['id']} does not publish {key}")
     path = config["output_directory"] / "manifest.json"
-    manifest = json.loads(path.read_text())
+    manifest = json.loads(path.read_text(encoding="utf-8"))
     fine = next(
         (level for level in manifest["detail_levels"] if level["id"] == nextbrain.ATLAS_ID), None
     )
@@ -613,7 +613,7 @@ def rebuild_layer(config, key, provenance):
         *layer_limitations(config, after_tissues=True),
     ], key)
     tissues = (
-        json.loads((config["output_directory"] / manifest["tissues"]["file"]).read_text())
+        json.loads((config["output_directory"] / manifest["tissues"]["file"]).read_text(encoding="utf-8"))
         if layer.after_tissues else None
     )
     manifest = placed(manifest, layer, layer.export(Run(config, manifest["regions"], tissues)))

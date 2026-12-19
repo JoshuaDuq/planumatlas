@@ -47,7 +47,7 @@ def test_a_shifted_tract_reference_is_refused(tmp_path, monkeypatch):
     catalog = ROOT / "data/diffusion-cdmd.yaml"
     (tmp_path / "data").mkdir()
     shutil.copy(catalog, tmp_path / "data/diffusion-cdmd.yaml")
-    recorded = json.loads((ROOT / "public/diffusion/cdmd-sub-013/surface-space.json").read_text())
+    recorded = json.loads((ROOT / "public/diffusion/cdmd-sub-013/surface-space.json").read_text(encoding="utf-8"))
     recorded["anchors"][1]["surface_ras_mm"][2] += 0.001
     destination = tmp_path / "public/diffusion/cdmd-sub-013"
     destination.mkdir(parents=True)

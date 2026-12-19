@@ -21,7 +21,7 @@ SIDE_BASE = {"left": 11100, "right": 12100}
 
 
 def read_definition(path=DEFINITION):
-    definition = yaml.safe_load(path.read_text())
+    definition = yaml.safe_load(path.read_text(encoding="utf-8"))
     if not definition["radius_mm"] > 0 or not 0 < definition["minimum_share"] < 1:
         raise ValueError("Tract ends need a positive radius and a minimum share in (0, 1)")
     return definition
@@ -73,7 +73,7 @@ def shares(points, volume, affine, labels, radius):
 
 
 def partition(catalog_path, volume_path, annotation_names, definition):
-    catalog = yaml.safe_load(catalog_path.read_text())
+    catalog = yaml.safe_load(catalog_path.read_text(encoding="utf-8"))
     image = nib.load(volume_path)
     volume = np.asarray(image.dataobj)
     labels = regions_by_label(volume, annotation_names)

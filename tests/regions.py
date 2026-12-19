@@ -18,4 +18,4 @@ def hcp_regions():
 
 
 def published_regions():
-    return json.loads((ROOT / "public/models/cdmd/manifest.json").read_text())["regions"]
+    return json.loads((ROOT / "public/models/cdmd/manifest.json").read_text(encoding="utf-8"))["regions"]

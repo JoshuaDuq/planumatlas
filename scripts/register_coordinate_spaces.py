@@ -261,7 +261,7 @@ def main():
            f" Offsets read the same numbers as each template at the first published template's own cortex and deep "
            f"grey, with {definition['radius_mm']:g} mm sphere overlap of this brain's Schaefer-400 parcels.")
     )
-    coordinate_spaces.report_path(config).write_text(json.dumps(report, indent=2) + "\n")
+    coordinate_spaces.report_path(config).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(report, indent=2))
     coordinate_spaces.accept(report, definition)
     if args.record:
@@ -272,7 +272,7 @@ def main():
 
 def record(config, definition, paths, origins):
     manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text())
+    provenance = json.loads(manifest.read_text(encoding="utf-8"))
     for path in paths:
         relative = path.relative_to(ROOT).as_posix()
         provenance["sources"] = [s for s in provenance["sources"] if s["path"] != relative] + [{
@@ -285,7 +285,7 @@ def record(config, definition, paths, origins):
             "license": "; ".join(space["license"] for space in definition["spaces"]),
         }]
         print(f"recorded {relative}")
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n")
+    manifest.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

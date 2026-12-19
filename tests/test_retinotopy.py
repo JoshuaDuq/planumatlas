@@ -9,7 +9,7 @@ from brain_model.sources import read_config
 
 
 def write_definition(path, change):
-    definition = yaml.safe_load(retinotopy.DEFINITION.read_text())
+    definition = yaml.safe_load(retinotopy.DEFINITION.read_text(encoding="utf-8"))
     change(definition)
     path.write_text(yaml.safe_dump(definition))
     return path

@@ -84,7 +84,7 @@ def test_a_definition_that_would_misassign_is_refused(tmp_path, change, message)
 
 def test_counts_that_cannot_be_are_refused(tmp_path):
     definition = stimulation_responses.read_definition()
-    data = json.loads(stimulation_responses.DATA.read_text())
+    data = json.loads(stimulation_responses.DATA.read_text(encoding="utf-8"))
     data["pairs"][0]["responded"] = data["pairs"][0]["tested"] + 1
     path = tmp_path / "data.json"
     path.write_text(json.dumps(data))
@@ -95,7 +95,7 @@ def test_counts_that_cannot_be_are_refused(tmp_path):
 def write_table(path, rows):
     fields = ["aSubID", "stim_chan", "record_chan", "JP_label_out", "JP_label_in",
               "MNIout_coord_1", "MNIin_coord_1", "umapAct"]
-    with open(path, "w", newline="") as handle:
+    with open(path, "w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fields)
         writer.writeheader()
         writer.writerows(dict(zip(fields, row)) for row in rows)
@@ -153,5 +153,5 @@ def test_a_channel_on_the_unlabelled_medial_wall_lands_in_no_parcel(tmp_path, mo
 
 
 def test_the_published_file_is_the_layer_output():
-    published = json.loads((ROOT / "public/models/cdmd/stimulation-responses.json").read_text())
+    published = json.loads((ROOT / "public/models/cdmd/stimulation-responses.json").read_text(encoding="utf-8"))
     assert published == stimulation_responses.partition(published_regions())

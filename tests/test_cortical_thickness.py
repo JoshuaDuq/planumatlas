@@ -63,12 +63,12 @@ def test_the_byte_keeps_unmeasured_apart_and_every_thickness_within_a_fiftieth_o
     reason="the CDMD model is not built",
 )
 def test_the_published_cdmd_thickness_is_freesurfers_own_on_the_cortex_files_vertices():
-    manifest = json.loads((CONFIG["output_directory"] / "manifest.json").read_text())
+    manifest = json.loads((CONFIG["output_directory"] / "manifest.json").read_text(encoding="utf-8"))
     report = cortical_thickness.validate(CONFIG, manifest)
     assert report == {
         "largest_difference_from_freesurfer_tables_mm": {"desikan": 0.0005, "destrieux": 0.0005}
     }
-    regions = json.loads((CONFIG["output_directory"] / cortical_thickness.REGIONS_FILE).read_text())
+    regions = json.loads((CONFIG["output_directory"] / cortical_thickness.REGIONS_FILE).read_text(encoding="utf-8"))
     # FreeSurfer's own tables: lh.aparc.stats precentral 2.535 ± 0.512, pericalcarine 1.627 ± 0.432.
     by_name = {
         region["source_name"]: region["id"]
@@ -80,7 +80,7 @@ def test_the_published_cdmd_thickness_is_freesurfers_own_on_the_cortex_files_ver
 
 
 def test_a_cortex_file_whose_vertices_moved_is_refused(monkeypatch):
-    manifest = json.loads((CONFIG["output_directory"] / "manifest.json").read_text())
+    manifest = json.loads((CONFIG["output_directory"] / "manifest.json").read_text(encoding="utf-8"))
     fields, _, _, _ = cortical_thickness.measure(CONFIG, manifest["regions"])
     real = cortical_thickness.partition_vertex_field
 

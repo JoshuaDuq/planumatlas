@@ -16,7 +16,7 @@ def definition():
 
 
 def published():
-    return json.loads((ROOT / "public/models/cdmd/manifest.json").read_text())
+    return json.loads((ROOT / "public/models/cdmd/manifest.json").read_text(encoding="utf-8"))
 
 
 def test_a_branch_must_be_an_odd_left_value_and_the_next_even_right_one(tmp_path):
@@ -121,7 +121,7 @@ def test_the_published_deep_structures_fall_in_their_textbook_territories():
 
 def test_every_territory_region_is_on_its_own_side_and_in_the_cut_labels():
     manifest = published()
-    tissues = json.loads((ROOT / "public/models/cdmd/tissue-labels.json").read_text())
+    tissues = json.loads((ROOT / "public/models/cdmd/tissue-labels.json").read_text(encoding="utf-8"))
     regions = [region for region in manifest["regions"] if region["atlas"] == territories.ATLAS_ID]
     assert len(regions) == 2 * len(definition()["territories"])
     assert all(region["source_label_id"] % 2 == (1 if region["hemisphere"] == "left" else 0) for region in regions)
@@ -132,7 +132,7 @@ def test_every_territory_region_is_on_its_own_side_and_in_the_cut_labels():
 
 def test_each_territory_is_sized_and_anchored_on_the_voxels_its_cut_draws():
     config = read_config("cdmd")
-    tissues = json.loads((ROOT / "public/models/cdmd/tissue-labels.json").read_text())
+    tissues = json.loads((ROOT / "public/models/cdmd/tissue-labels.json").read_text(encoding="utf-8"))
     record = tissues["atlases"][territories.ATLAS_ID]
     image = nib.load(config["source_directory"] / "mri/aparc.a2009s+aseg.mgz")
     codes = published_codes(config, record, image, territories.ATLAS_ID)

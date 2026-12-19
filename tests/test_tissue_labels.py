@@ -116,7 +116,7 @@ def test_hcp_projection_checks_the_actual_segmentation_grid(small_ribbon_subject
 def exported(tmp_path_factory):
     """This brain's cut volumes, exported once for the tests that read them."""
     config = read_config()
-    manifest = json.loads((config["output_directory"] / "manifest.json").read_text())
+    manifest = json.loads((config["output_directory"] / "manifest.json").read_text(encoding="utf-8"))
     config["output_directory"] = tmp_path_factory.mktemp("models")
     return config, manifest, export_tissue_labels(config, manifest)
 
@@ -275,8 +275,8 @@ def test_validation_rejects_a_label_table_that_no_longer_describes_the_source(
 
 def test_the_published_cut_volumes_match_their_sources():
     config = read_config()
-    manifest = json.loads((config["output_directory"] / "manifest.json").read_text())
-    tissues = json.loads((config["output_directory"] / "tissue-labels.json").read_text())
+    manifest = json.loads((config["output_directory"] / "manifest.json").read_text(encoding="utf-8"))
+    tissues = json.loads((config["output_directory"] / "tissue-labels.json").read_text(encoding="utf-8"))
     report = validate_tissue_volumes(config, manifest, tissues)
     ribbon = np.asarray(nib.load(config["source_directory"] / "mri/ribbon.mgz").dataobj)
     # Nearly all of each hemisphere's cortical ribbon carries an HCP-MMP label.

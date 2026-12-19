@@ -206,7 +206,7 @@ def validate(config, manifest, nextbrain_source):
         raise ValueError("Manifest boundary-certainty metadata mismatch")
     grid, _ = nextbrain_source
     near_ties = load(config, grid)
-    published = json.loads((config["output_directory"] / FILENAME).read_text())
+    published = json.loads((config["output_directory"] / FILENAME).read_text(encoding="utf-8"))
     if {key: published[key] for key in published if key != "pairs"} != document_fields(config):
         raise ValueError("Boundary certainty does not describe itself as its metadata does")
     regions = {

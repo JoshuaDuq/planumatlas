@@ -18,7 +18,7 @@ SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
 def read_definition(path=DEFINITION):
-    definition = yaml.safe_load(path.read_text())
+    definition = yaml.safe_load(path.read_text(encoding="utf-8"))
     source = definition["source"]
     if not (all(source.get(field) for field in ("short", "citation")) and DOI.fullmatch(source.get("doi", ""))
             and DOI.fullmatch(source.get("dataset", "")) and isinstance(source.get("pmid"), int)):
@@ -54,7 +54,7 @@ def read_definition(path=DEFINITION):
 
 def read_data(definition, path=DATA):
     """The fetched counts, checked against the labels the definition lists."""
-    data = json.loads(path.read_text())
+    data = json.loads(path.read_text(encoding="utf-8"))
     labels = {label["id"] for label in definition["labels"]}
     seen = set()
     for pair in data["pairs"]:
@@ -165,7 +165,7 @@ def export(config, regions):
 def validate(config, manifest):
     if manifest["stimulation_responses"] != metadata():
         raise ValueError("Manifest stimulation-response metadata mismatch")
-    published = json.loads((config["output_directory"] / FILENAME).read_text())
+    published = json.loads((config["output_directory"] / FILENAME).read_text(encoding="utf-8"))
     if published != partition(manifest["regions"]):
         raise ValueError("Stimulation-response assignments changed")
     reached = {label for entry in published["regions"].values() for label in entry["labels"]}

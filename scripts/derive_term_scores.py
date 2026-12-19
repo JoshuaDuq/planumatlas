@@ -66,7 +66,7 @@ def merge(out):
     dataset = fetch_neurosynth(data_dir=CACHE, version=NEUROSYNTH_VERSION, return_type="dataset",
                                source="abstract", vocab="terms")[0]
     terms = vocabulary(dataset)
-    fitted = [json.loads((out / f"{index:04d}.json").read_text()) for index in range(len(terms))]
+    fitted = [json.loads((out / f"{index:04d}.json").read_text(encoding="utf-8")) for index in range(len(terms))]
     if [entry["term"] for entry in fitted] != terms:
         raise ValueError("The fitted terms are not the vocabulary in order")
     areas, structures = sorted(fitted[0]["scores"]), sorted(fitted[0]["structure_scores"])
@@ -86,15 +86,15 @@ def merge(out):
                        allow_nan=False) for entry in fitted]
     SCORES.parent.mkdir(parents=True, exist_ok=True)
     SCORES.write_text(json.dumps(header, indent=2)[:-2] + ',\n  "terms": [\n    '
-                      + ",\n    ".join(rows) + "\n  ]\n}\n")
+                      + ",\n    ".join(rows) + "\n  ]\n}\n", encoding="utf-8", newline="\n")
     merge_atlases(fitted, header["derivation"])
 
 
 def merge_atlases(fitted, derivation):
     """The chosen terms' means per parcel of each listed atlas, one term to a line, parcels in the listed order."""
-    chosen = yaml.safe_load((ROOT / "config/neurosynth-terms.yaml").read_text())
+    chosen = yaml.safe_load((ROOT / "config/neurosynth-terms.yaml").read_text(encoding="utf-8"))
     chosen = set(chosen["functions"]) | set(chosen["populations"])
-    atlases = yaml.safe_load((ROOT / "config/neuropsych-domains.yaml").read_text())["region_atlases"]
+    atlases = yaml.safe_load((ROOT / "config/neuropsych-domains.yaml").read_text(encoding="utf-8"))["region_atlases"]
     parcels = {atlas: sorted(fitted[0]["atlas_scores"][atlas]) for atlas in atlases}
     kept = [entry for entry in fitted if entry["term"] in chosen]
     if {entry["term"] for entry in kept} != chosen:
@@ -111,7 +111,7 @@ def merge_atlases(fitted, derivation):
                                          for key in parcels[atlas]] for atlas in atlases]], allow_nan=False)
             for entry in kept]
     ATLAS_SCORES.write_text(json.dumps(header, indent=2)[:-2] + ',\n  "terms": [\n    '
-                            + ",\n    ".join(rows) + "\n  ]\n}\n")
+                            + ",\n    ".join(rows) + "\n  ]\n}\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

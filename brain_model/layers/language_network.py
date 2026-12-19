@@ -37,7 +37,7 @@ SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
 def read_definition(path=DEFINITION):
-    definition = yaml.safe_load(path.read_text())
+    definition = yaml.safe_load(path.read_text(encoding="utf-8"))
     for field in ("label", "source", "dataset", "license"):
         if not definition.get(field):
             raise ValueError(f"The language network needs a {field}")

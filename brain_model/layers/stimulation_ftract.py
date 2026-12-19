@@ -27,7 +27,7 @@ def name_key(name):
 
 
 def read_definition(path=DEFINITION):
-    definition = yaml.safe_load(path.read_text())
+    definition = yaml.safe_load(path.read_text(encoding="utf-8"))
     source = definition["source"]
     if not (all(source.get(field) for field in ("short", "citation")) and DOI.fullmatch(source.get("doi", ""))
             and DOI.fullmatch(source.get("dataset", "")) and isinstance(source.get("pmid"), int)):
@@ -51,7 +51,7 @@ def read_definition(path=DEFINITION):
 
 def read_data(definition, path=DATA):
     """The fetched parcels, pairs and delays, checked against the cohort and the published minimums."""
-    data = json.loads(path.read_text())
+    data = json.loads(path.read_text(encoding="utf-8"))
     parcels = data["parcels"]
     if len({(parcel["name"], parcel["hemisphere"]) for parcel in parcels}) != len(parcels) or any(
         parcel["hemisphere"] not in HEMISPHERES for parcel in parcels
@@ -163,7 +163,7 @@ def export(config, regions):
 def validate(config, manifest):
     if manifest["stimulation_ftract"] != metadata():
         raise ValueError("Manifest F-TRACT metadata mismatch")
-    published = json.loads((config["output_directory"] / FILENAME).read_text())
+    published = json.loads((config["output_directory"] / FILENAME).read_text(encoding="utf-8"))
     if published != partition(manifest["regions"]):
         raise ValueError("F-TRACT assignments changed")
     matched = {parcel["region"] for parcel in published["parcels"] if parcel["region"]}

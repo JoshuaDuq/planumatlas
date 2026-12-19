@@ -83,7 +83,7 @@ def main():
         print("Re-run with --record to register these files in data/sources.json.")
         return
     manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text())
+    provenance = json.loads(manifest.read_text(encoding="utf-8"))
     for path, url, procedure, citation, license in written:
         relative = path.relative_to(ROOT).as_posix()
         provenance["sources"] = [
@@ -98,7 +98,7 @@ def main():
             "license": license,
         }]
         print(f"recorded {relative}")
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n")
+    manifest.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

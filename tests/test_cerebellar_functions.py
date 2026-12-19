@@ -15,7 +15,7 @@ def definition():
 
 
 def published():
-    return json.loads((ROOT / "public/models/cdmd/manifest.json").read_text())
+    return json.loads((ROOT / "public/models/cdmd/manifest.json").read_text(encoding="utf-8"))
 
 
 def test_a_definition_with_a_stray_key_or_a_missing_region_is_refused(tmp_path):
@@ -120,7 +120,7 @@ def test_a_mirrored_label_header_keeps_its_world_positions_on_the_template_grid(
 
 def test_the_published_atlas_keeps_to_the_cortex_and_its_regions_to_their_side():
     manifest = published()
-    tissues = json.loads((ROOT / "public/models/cdmd/tissue-labels.json").read_text())
+    tissues = json.loads((ROOT / "public/models/cdmd/tissue-labels.json").read_text(encoding="utf-8"))
     regions = [region for region in manifest["regions"] if region["atlas"] == functions.ATLAS_ID]
     assert len(regions) == 32
     assert all((region["source_label_id"] <= 16) == (region["hemisphere"] == "left") for region in regions)

@@ -60,7 +60,7 @@ def installed(freesurfer, definition, kind):
 
 def check_lut(lut):
     """Choi's values are Yeo's seven networks in their published order and colours."""
-    rows = [line.split() for line in lut.read_text().splitlines() if line.strip()]
+    rows = [line.split() for line in lut.read_text(encoding="utf-8").splitlines() if line.strip()]
     for value, network in enumerate(networks.NETWORKS, 1):
         index, name, *rgb, _ = rows[value]
         if int(index) != value or name != f"7Networks_{value}" or [int(v) for v in rgb] != networks.COLORS[network]:
@@ -156,7 +156,7 @@ def main():
         "checks": measured,
         "acceptance": definition["acceptance"],
     }
-    striatal_networks.report_path(config).write_text(json.dumps(report, indent=2) + "\n")
+    striatal_networks.report_path(config).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(measured, indent=2))
     striatal_networks.accept(measured, definition)
     save(striatal_networks.fill(carried, labels), aseg, striatal_networks.volume_path(config))

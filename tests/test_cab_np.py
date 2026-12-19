@@ -95,7 +95,7 @@ def test_export_publishes_the_assignments_beside_the_licence_and_original_key(tm
     config = {"output_directory": tmp_path / "models" / "snail"}
     (tmp_path / "models" / "licenses").mkdir(parents=True)
     pointer = cab_np.export(config, regions)
-    published = json.loads((config["output_directory"] / pointer["file"]).read_text())
+    published = json.loads((config["output_directory"] / pointer["file"]).read_text(encoding="utf-8"))
     assert published["atlas"] == "hcp-mmp"
     assert published["networks"] == PUBLISHED_NETWORKS
     assert len(published["regions"]) == len(areas)

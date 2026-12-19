@@ -33,7 +33,7 @@ SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
 def read_definition(path=DEFINITION):
-    definition = yaml.safe_load(path.read_text())
+    definition = yaml.safe_load(path.read_text(encoding="utf-8"))
     for field in ("label", "source", "license"):
         if not definition.get(field):
             raise ValueError(f"The body map needs a {field}")

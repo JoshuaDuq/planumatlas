@@ -35,10 +35,10 @@ def test_an_end_whose_ball_leaves_the_volume_is_rejected():
 def test_the_published_ends_are_the_layer_run_again_on_the_committed_inputs():
     definition = tract_ends.read_definition()
     names = [name.decode() for name in read_annot(ROOT / definition["annotation"])[2]]
-    published = json.loads((ROOT / "public/diffusion" / definition["output"]).read_text())
+    published = json.loads((ROOT / "public/diffusion" / definition["output"]).read_text(encoding="utf-8"))
     again = tract_ends.partition(ROOT / definition["catalog"], ROOT / definition["volume"], names, definition)
     assert published == json.loads(json.dumps(again))
-    manifest = json.loads((ROOT / "public/models/cdmd/manifest.json").read_text())
+    manifest = json.loads((ROOT / "public/models/cdmd/manifest.json").read_text(encoding="utf-8"))
     regions = {region["id"]: region["source_name"] for region in manifest["regions"]}
     named = [regions[region] for entry in published["bundles"].values() for region, _ in entry["regions"]]
     assert len(named) == sum(len(entry["regions"]) for entry in published["bundles"].values())

@@ -25,7 +25,7 @@ WAB_TYPES = ("Global", "Broca", "TranscorticalMotor", "Wernicke", "Conduction", 
 
 
 def read_definition(path=DEFINITION):
-    definition = yaml.safe_load(path.read_text())
+    definition = yaml.safe_load(path.read_text(encoding="utf-8"))
     source = definition["source"]
     if not (all(source.get(field) for field in ("short", "citation")) and DOI.fullmatch(source.get("doi", ""))
             and DOI.fullmatch(source.get("dataset", "")) and isinstance(source.get("pmid"), int)):
@@ -54,7 +54,7 @@ def read_definition(path=DEFINITION):
 def lesion_digests(definition):
     """Lesion file name → its pinned sha256."""
     digests = {}
-    for line in (ROOT / definition["normalised"]["lesions"]).read_text().splitlines():
+    for line in (ROOT / definition["normalised"]["lesions"]).read_text(encoding="utf-8").splitlines():
         digest, name = line.split()
         if not SHA256.fullmatch(digest) or not SESSION.fullmatch(name) or name in digests:
             raise ValueError(f"Bad or repeated lesion entry: {line}")
@@ -159,7 +159,7 @@ def accept(report, definition):
 
 def load(config):
     """The cases' facts and their lesions as runs on aseg's grid, in one order, checked against each other."""
-    facts = json.loads(FACTS.read_text())["cases"]
+    facts = json.loads(FACTS.read_text(encoding="utf-8"))["cases"]
     stored = np.load(lesions_path(config))
     ids, offsets, runs = stored["ids"].tolist(), stored["offsets"], stored["runs"]
     if ids != [case["id"] for case in facts] or len(offsets) != len(ids) + 1 or offsets[-1] != len(runs):
@@ -246,7 +246,7 @@ def partition(config, tissues):
 
 def metadata(config):
     definition = read_definition()
-    published = json.loads((config["output_directory"] / FILENAME).read_text())
+    published = json.loads((config["output_directory"] / FILENAME).read_text(encoding="utf-8"))
     return {
         "id": LAYER,
         "file": FILENAME,
@@ -256,7 +256,7 @@ def metadata(config):
         "label": definition["label"],
         "license": definition["license"],
         "citations": [definition["source"]["doi"], definition["source"]["dataset"]],
-        "registration": json.loads(report_path(config).read_text())["checks"],
+        "registration": json.loads(report_path(config).read_text(encoding="utf-8"))["checks"],
         "method": (
             "The authors' SPM12-normalised lesions, carried onto this brain through a SynthMorph registration of "
             "the cohort's mean healed T1 (linear, kept at "
@@ -276,11 +276,11 @@ def validate(config, manifest, tissues):
     if manifest["stroke_cases"] != metadata(config):
         raise ValueError("Manifest stroke-case metadata mismatch")
     value, buffer = partition(config, tissues)
-    if json.loads((config["output_directory"] / FILENAME).read_text()) != value:
+    if json.loads((config["output_directory"] / FILENAME).read_text(encoding="utf-8")) != value:
         raise ValueError("Stroke-case shares changed")
     if (config["output_directory"] / MASKS).read_bytes() != buffer:
         raise ValueError("Stroke-case masks changed")
-    accept(json.loads(report_path(config).read_text()), read_definition())
+    accept(json.loads(report_path(config).read_text(encoding="utf-8")), read_definition())
     reached = {region for case in value["cases"] for region, share in case["regions"].items()
                if share >= value["reaches_min"]}
     return {"cases": len(value["cases"]), "regions_reached": len(reached)}

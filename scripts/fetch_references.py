@@ -105,32 +105,32 @@ def text(element):
 def cited_identifiers():
     """PMIDs, Bookshelf accessions and, by PMID, the DOI each citation gives."""
     pmids, books, dois = set(), set(), {}
-    clinical = yaml.safe_load((ROOT / "data/neuropsychology.yaml").read_text())
+    clinical = yaml.safe_load((ROOT / "data/neuropsychology.yaml").read_text(encoding="utf-8"))
     for reference in clinical["references"]:
         pmids.add(reference["pmid"])
         dois[reference["pmid"]] = reference["doi"]
     for catalogue in ("circuits", "archived-circuit-tours"):
-        circuits = yaml.safe_load((ROOT / f"data/{catalogue}.yaml").read_text())
+        circuits = yaml.safe_load((ROOT / f"data/{catalogue}.yaml").read_text(encoding="utf-8"))
         for reference in circuits["references"]:
             if "nbk" in reference:
                 books.add(reference["nbk"])
             else:
                 pmids.add(reference["pmid"])
     for config in ("functional-regions", "neuropsych-domains", "receptor-fingerprints"):
-        sources = yaml.safe_load((ROOT / f"config/{config}.yaml").read_text())["sources"]
+        sources = yaml.safe_load((ROOT / f"config/{config}.yaml").read_text(encoding="utf-8"))["sources"]
         for source in sources.values():
             pmid = str(source["pmid"])
             pmids.add(pmid)
             dois[pmid] = source["doi"].removeprefix("https://doi.org/")
     for config in ("arterial-territories", "cerebellar-functions", "striatal-networks"):
-        source = yaml.safe_load((ROOT / f"config/{config}.yaml").read_text())
+        source = yaml.safe_load((ROOT / f"config/{config}.yaml").read_text(encoding="utf-8"))
         pmids.add(str(source["pmid"]))
         dois[str(source["pmid"])] = source["doi"].removeprefix("https://doi.org/")
     for config in ("stimulation-responses", "stimulation-ftract"):
-        stimulation = yaml.safe_load((ROOT / f"config/{config}.yaml").read_text())["source"]
+        stimulation = yaml.safe_load((ROOT / f"config/{config}.yaml").read_text(encoding="utf-8"))["source"]
         pmids.add(str(stimulation["pmid"]))
         dois[str(stimulation["pmid"])] = stimulation["doi"].removeprefix("https://doi.org/")
-    for line in (ROOT / "docs/reference/references.md").read_text().splitlines():
+    for line in (ROOT / "docs/reference/references.md").read_text(encoding="utf-8").splitlines():
         doi, pmid = DOI_IN_MARKDOWN.search(line), PMID_IN_MARKDOWN.search(line)
         if doi and not pmid:
             raise ValueError(f"references.md cites {doi[1]} without a PMID")
@@ -163,11 +163,11 @@ def published_citations():
         elif isinstance(value, str) and (key in CITATION_KEYS or key.endswith("_citation")):
             cite(value)
 
-    index = json.loads((ROOT / "public/models/anatomies.json").read_text())
+    index = json.loads((ROOT / "public/models/anatomies.json").read_text(encoding="utf-8"))
     for anatomy in index["anatomies"]:
-        walk(json.loads((ROOT / f"public/models/{anatomy['id']}/manifest.json").read_text()), "")
+        walk(json.loads((ROOT / f"public/models/{anatomy['id']}/manifest.json").read_text(encoding="utf-8")), "")
     for catalog in sorted(ROOT.glob("data/diffusion-*.yaml")):
-        cite(yaml.safe_load(catalog.read_text())["source"])
+        cite(yaml.safe_load(catalog.read_text(encoding="utf-8"))["source"])
     return dois, pmids
 
 
@@ -443,14 +443,14 @@ def write(records, fetched):
         "sources": "PubMed efetch, Bookshelf esummary, Crossref and DataCite; no abstracts",
         "year": YEAR_BASIS,
         "records": ordered,
-    }, indent=1, ensure_ascii=False) + "\n")
+    }, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     print(f"{len(ordered)} records written to {OUTPUT.relative_to(ROOT)}")
 
 
 def add_doi(doi):
     """One DOI added to the written file, as a full fetch would record it."""
     doi = doi.removeprefix(DOI_URL).lower()
-    written = json.loads(OUTPUT.read_text())
+    written = json.loads(OUTPUT.read_text(encoding="utf-8"))
     holder = next((key for key, record in written["records"].items() if record.get("doi") == doi), None)
     if holder:
         raise SystemExit(f"{doi} is already recorded as {holder}")
@@ -459,7 +459,7 @@ def add_doi(doi):
 
 def add_pmid(pmid):
     """One PubMed article added to the written file, as a full fetch would record it."""
-    written = json.loads(OUTPUT.read_text())
+    written = json.loads(OUTPUT.read_text(encoding="utf-8"))
     if f"pmid:{pmid}" in written["records"]:
         raise SystemExit(f"PMID {pmid} is already recorded")
     record = article_record(pmid, pubmed_articles([pmid])[pmid], cited_identifiers()[2].get(pmid))

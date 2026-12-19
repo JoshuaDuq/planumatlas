@@ -29,7 +29,7 @@ AREAS_PER_HEMISPHERE = 180
 
 def read_label_key(path=LABEL_KEY):
     """Each cortical area's network by (hemisphere, Glasser name), and the networks in key order."""
-    with path.open(newline="") as handle:
+    with path.open(newline="", encoding="utf-8") as handle:
         rows = [row for row in csv.DictReader(handle, delimiter="\t")
                 if row["LABEL"].endswith("-Ctx")]
     areas = {}
@@ -110,7 +110,7 @@ def export(config, regions):
 def validate(config, manifest):
     if manifest["cab_np"] != metadata():
         raise ValueError("Manifest CAB-NP metadata mismatch")
-    published = json.loads((config["output_directory"] / FILENAME).read_text())
+    published = json.loads((config["output_directory"] / FILENAME).read_text(encoding="utf-8"))
     if published != partition(manifest["regions"]):
         raise ValueError("CAB-NP assignments changed")
     licenses = config["output_directory"].parent / "licenses"

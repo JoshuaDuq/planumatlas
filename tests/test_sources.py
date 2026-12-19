@@ -139,10 +139,10 @@ def test_compact_json_preserves_unicode_and_refuses_nonfinite_values(tmp_path):
     path = tmp_path / "tables/pairs.json"
     write_compact_json(path, {"région": [1, 0.25, None]})
     expected = '{"région":[1,0.25,null]}\n'
-    assert path.read_text() == expected
+    assert path.read_bytes() == expected.encode("utf-8")
     with pytest.raises(ValueError):
         write_compact_json(path, [float("nan")])
-    assert path.read_text() == expected
+    assert path.read_bytes() == expected.encode("utf-8")
 
 
 def test_registered_atlas_outputs_replace_old_records_in_order(tmp_path, monkeypatch):
@@ -160,7 +160,7 @@ def test_registered_atlas_outputs_replace_old_records_in_order(tmp_path, monkeyp
         {"anatomy": {"id": "subject"}}, {"doi": "paper", "license": "terms"},
         [volume, report], origins, "registration",
     )
-    other, first, second = json.loads(manifest.read_text())["sources"]
+    other, first, second = json.loads(manifest.read_text(encoding="utf-8"))["sources"]
     assert other == {"path": "other"}
     for record, path in ((first, volume), (second, report)):
         assert record == {
@@ -197,7 +197,7 @@ def test_reconstructed_anatomy_publishes_its_source_coverage_limits(tmp_path):
 
 
 def test_every_declared_anatomy_resolves_and_every_source_tag_names_one():
-    declared = yaml.safe_load((ROOT / "config/model.yaml").read_text())
+    declared = yaml.safe_load((ROOT / "config/model.yaml").read_text(encoding="utf-8"))
     names = set(declared["anatomies"])
     for name in names:
         resolved = resolve_config({**declared, "anatomy": name})
@@ -205,7 +205,7 @@ def test_every_declared_anatomy_resolves_and_every_source_tag_names_one():
         assert resolved["source_directory"].is_dir()
     tagged = {
         source.get("anatomy")
-        for source in json.loads((ROOT / "data/sources.json").read_text())["sources"]
+        for source in json.loads((ROOT / "data/sources.json").read_text(encoding="utf-8"))["sources"]
     }
     assert tagged - {None} <= names
 
@@ -317,7 +317,7 @@ def test_outputs_the_report_does_not_describe_are_never_recorded(
 def test_a_report_that_omits_a_required_output_is_refused(tmp_path, monkeypatch):
     prepare, config = reconstructed(tmp_path, monkeypatch)
     path = config["source_directory"] / "reconstruction.json"
-    report = json.loads(path.read_text())
+    report = json.loads(path.read_text(encoding="utf-8"))
     del report["output_sha256"]["mri/brain.mgz"]
     path.write_text(json.dumps(report))
     with pytest.raises(ValueError, match="exactly the required outputs"):

@@ -21,8 +21,8 @@ CONFIG = read_config("cdmd")
 def published(anatomy):
     config = read_config(anatomy)
     directory = config["output_directory"]
-    manifest = json.loads((directory / "manifest.json").read_text())
-    regions = json.loads((directory / networks_17.REGIONS_FILE).read_text())["regions"]
+    manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
+    regions = json.loads((directory / networks_17.REGIONS_FILE).read_text(encoding="utf-8"))["regions"]
     return config, manifest, regions
 
 

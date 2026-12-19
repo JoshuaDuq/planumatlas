@@ -71,7 +71,7 @@ def as_annotation(gifti, vertex_count):
 
 def record_sources(config, paths, origins):
     manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text())
+    provenance = json.loads(manifest.read_text(encoding="utf-8"))
     for path, origin in zip(paths, origins):
         relative = path.relative_to(ROOT).as_posix()
         provenance["sources"] = [
@@ -89,7 +89,7 @@ def record_sources(config, paths, origins):
             "license": LICENSE,
         }]
         print(f"recorded {relative}")
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n")
+    manifest.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def main():

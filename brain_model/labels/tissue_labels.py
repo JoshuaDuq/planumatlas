@@ -256,5 +256,5 @@ def export_tissue_labels(config, manifest):
 if __name__ == "__main__":
     config = read_config()
     verify_sources(config)
-    manifest = json.loads((config["output_directory"] / "manifest.json").read_text())
+    manifest = json.loads((config["output_directory"] / "manifest.json").read_text(encoding="utf-8"))
     export_tissue_labels(config, manifest)

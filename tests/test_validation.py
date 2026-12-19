@@ -317,7 +317,7 @@ def published(anatomy):
 
     config = read_config(anatomy)
     return config, *(
-        json.loads((config["output_directory"] / name).read_text())
+        json.loads((config["output_directory"] / name).read_text(encoding="utf-8"))
         for name in ("manifest.json", "tissue-labels.json")
     )
 

@@ -31,7 +31,7 @@ ALTERNATIVE_FIELDS = {"id", "label", "description", "source"}
 
 
 def read_definition(path=DEFINITION):
-    definition = yaml.safe_load(path.read_text())
+    definition = yaml.safe_load(path.read_text(encoding="utf-8"))
     for field in ("label", "radius_mm", "grid_spacing_mm", "mask_margin_mm", "acceptance", "spaces", "alternatives"):
         if field not in definition:
             raise ValueError(f"Coordinate spaces need {field}")
@@ -289,7 +289,7 @@ def native_export(config, definition, report, registered):
 
 def export(config, definition):
     """What the viewer needs to place a published coordinate: each field, and what was measured."""
-    report = json.loads(report_path(config).read_text())
+    report = json.loads(report_path(config).read_text(encoding="utf-8"))
     accept(report, definition)
     spaces = []
     for space in registered_spaces(config, definition):
@@ -347,7 +347,7 @@ def limitations(config, definition):
 def validate(config, manifest):
     """The committed fields still pass their report, and the published ones decode to them."""
     definition = read_definition()
-    report = json.loads(report_path(config).read_text())
+    report = json.loads(report_path(config).read_text(encoding="utf-8"))
     accept(report, definition)
     published = manifest["coordinate_spaces"]
     registered = registered_spaces(config, definition)

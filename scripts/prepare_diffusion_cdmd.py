@@ -178,7 +178,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pilot", type=Path, help="scripts/cdmd_pilot.py's work directory")
     args = parser.parse_args()
-    catalog = yaml.safe_load(CATALOG.read_text())
+    catalog = yaml.safe_load(CATALOG.read_text(encoding="utf-8"))
     config = read_config(catalog["anatomy"])
     settings = config["anatomy"]["reconstruction"]
     derived = args.pilot / "derived"
@@ -203,7 +203,7 @@ def main():
                     "shape": list(fa.shape), "affine": fa.affine.tolist()})
     reconstruction = config["source_directory"]
     inside, inside_affine = brain_volume(reconstruction)
-    tractseg = json.loads((derived / "tractseg.json").read_text())
+    tractseg = json.loads((derived / "tractseg.json").read_text(encoding="utf-8"))
     by_tractseg = set(tractseg["tractseg"]["bundles"].values())
 
     step = catalog["resample_step_mm"]
@@ -257,7 +257,7 @@ def main():
             print(f"{published.name}: {len(lines)} streamlines, {(removed > 0).sum()} trimmed, "
                   f"max deviation {np.max(deviations):.4f} mm")
 
-    bundles = json.loads((derived / "bundles.json").read_text())
+    bundles = json.loads((derived / "bundles.json").read_text(encoding="utf-8"))
     provenance = {
         "dataset": "MGH CDMD sub_013, tracked for Planum",
         "subject": "sub_013",
@@ -266,7 +266,7 @@ def main():
             "procedure": "scripts/cdmd_pilot.py: MSMT-CSD (DIPY), particle filtering tractography, "
                          "RecoBundles against DIPY's HCP842 80-bundle atlas; every file whose method is "
                          "RecoBundles",
-            "tractogram": json.loads((derived / "track.json").read_text()),
+            "tractogram": json.loads((derived / "track.json").read_text(encoding="utf-8")),
             "recognition_settings": bundles["settings"], "recognition_rng": bundles["rng"],
             "atlas_counts": bundles["atlas_counts"],
         },
@@ -286,7 +286,7 @@ def main():
                                "independent checks of the browser's TRK decoder.",
         "files": records,
     }
-    (output / catalog["provenance"]).write_text(json.dumps(provenance, indent=2) + "\n")
+    (output / catalog["provenance"]).write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"Prepared {len(catalog['maps'])} maps and {len(catalog['bundles'])} bundles")
 
 

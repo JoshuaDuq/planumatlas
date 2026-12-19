@@ -47,7 +47,7 @@ def layer_path(name):
 
 
 def read_definition(path=DEFINITION):
-    definition = yaml.safe_load(path.read_text())
+    definition = yaml.safe_load(path.read_text(encoding="utf-8"))
     for field in ("label", "license"):
         if not definition.get(field):
             raise ValueError(f"Cortical layers need a {field}")
@@ -209,7 +209,7 @@ def assign_shares(regions, computed, definition):
 
 def read_cells(definition, path=CELLS):
     """The fetched patches, checked against the datasets and patches the definition pins."""
-    data = json.loads(path.read_text())
+    data = json.loads(path.read_text(encoding="utf-8"))
     datasets = definition["cells"]["datasets"]
     if [dataset["key"] for dataset in data["datasets"]] != [dataset["key"] for dataset in datasets]:
         raise ValueError(f"{path.name} does not hold the configured datasets in order")
@@ -320,7 +320,7 @@ def validate(config, manifest):
     value, checks = partition(config, manifest["regions"])
     if manifest["cortical_layers"] != metadata(read_definition(), checks):
         raise ValueError("Manifest cortical-layer metadata mismatch")
-    if json.loads((config["output_directory"] / FILENAME).read_text()) != value:
+    if json.loads((config["output_directory"] / FILENAME).read_text(encoding="utf-8")) != value:
         raise ValueError("The published cortical layers differ from the pinned files")
     if any(sum(shares) != THOUSAND for shares in value["regions"].values()):
         raise ValueError("A published parcel's six shares do not sum to 1")

@@ -115,7 +115,7 @@ def test_a_neighbourhood_needs_its_labels_on_a_millimetre_grid():
 
 
 def published():
-    return json.loads((ROOT / "public/models/cdmd/manifest.json").read_text())
+    return json.loads((ROOT / "public/models/cdmd/manifest.json").read_text(encoding="utf-8"))
 
 
 def test_the_recorded_benchmark_is_the_one_published_and_measures_this_field():

@@ -78,7 +78,7 @@ WORKAROUNDS = {
 
 
 def verify_runtime(config, freesurfer):
-    stamp = (freesurfer / "build-stamp.txt").read_text().strip()
+    stamp = (freesurfer / "build-stamp.txt").read_text(encoding="utf-8").strip()
     if stamp != config["freesurfer_build"]:
         raise SystemExit(f"Expected FreeSurfer {config['freesurfer_build']}, found {stamp}.")
     if sha256(SUPERSYNTH["path"]) != SUPERSYNTH["sha256"]:
@@ -160,7 +160,7 @@ def supersynth_qc(work):
     NextBrain starts from that segmentation and its MNI deformation.
     """
     path = work / "SuperSynth/qc.csv"
-    with open(path, newline="") as file:
+    with open(path, newline="", encoding="utf-8") as file:
         rows = list(csv.reader(file))
     if len(rows) != 2 or len(rows[0]) != len(rows[1]) or len(set(rows[0])) != len(rows[0]):
         raise ValueError(f"{path} is not one row of distinct tissue classes over one of scores")
@@ -308,7 +308,7 @@ def join_near_ties(config, work, labels, grid):
 
 def read_freesurfer_lut(path):
     entries = {}
-    for line in path.read_text().splitlines():
+    for line in path.read_text(encoding="utf-8").splitlines():
         fields = line.split()
         if fields and not fields[0].startswith("#"):
             entries[int(fields[0])] = (fields[1], [int(x) for x in fields[2:6]])
@@ -327,7 +327,7 @@ def write_lut(entries, path):
             continue
         for side, offset in (("Left", 0), ("Right", nextbrain.HEMISPHERE_OFFSET)):
             lines.append(f"{index + offset}  {side}-{name}  {' '.join(map(str, rgba))}")
-    path.write_text("\n".join(lines) + "\n")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 def write_volume(config, labels, grid, path):
@@ -341,7 +341,7 @@ def write_volume(config, labels, grid, path):
 
 def record_sources(config, paths, details):
     manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text())
+    provenance = json.loads(manifest.read_text(encoding="utf-8"))
     orig = config["source_directory"] / "mri/orig.mgz"
     derived_from = [
         {"path": orig.relative_to(ROOT).as_posix(), "sha256": sha256(orig)},
@@ -371,7 +371,7 @@ def record_sources(config, paths, details):
             "license": "Distributed with FreeSurfer; the NextBrain paper names no separate licence for the atlas.",
         }]
         print(f"recorded {relative}")
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n")
+    manifest.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def main():

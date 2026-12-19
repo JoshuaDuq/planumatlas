@@ -61,7 +61,7 @@ def test_two_fingerprints_on_one_region_must_be_distinct_parts(tmp_path):
 
 
 def test_the_published_fingerprints_hold_the_ebrains_values():
-    data = {d["key"]: d for d in json.loads(receptor_fingerprints.DATA.read_text())["datasets"]}
+    data = {d["key"]: d for d in json.loads(receptor_fingerprints.DATA.read_text(encoding="utf-8"))["datasets"]}
     assert data["44v"]["receptors"]["NMDA"] == {"mean": 1129, "sd": 382}
     assert data["44v"]["receptors"]["D1"] == {"mean": 69, "sd": 32}
     # Published without an SD, and withheld as a transcription error: neither becomes a number.

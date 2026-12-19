@@ -54,7 +54,7 @@ def test_a_rename_that_reaches_no_region_is_refused(tmp_path):
 )
 def test_pairs_that_cannot_be_are_refused(tmp_path, change, message):
     definition = stimulation_ftract.read_definition()
-    data = json.loads(stimulation_ftract.DATA.read_text())
+    data = json.loads(stimulation_ftract.DATA.read_text(encoding="utf-8"))
     change(data["pairs"])
     path = tmp_path / "data.json"
     path.write_text(json.dumps(data))
@@ -63,7 +63,7 @@ def test_pairs_that_cannot_be_are_refused(tmp_path, change, message):
 
 
 def write_matrix(path, rows):
-    with gzip.open(path, "wt") as handle:
+    with gzip.open(path, "wt", encoding="utf-8") as handle:
         handle.write("# header\n" + "\n".join(" ".join(str(value) for value in row) for row in rows) + "\n")
     return path
 
@@ -137,7 +137,7 @@ def test_delays_that_contradict_the_descriptor_stop_the_fetch(tmp_path, peak, ma
 )
 def test_delays_that_cannot_be_are_refused(tmp_path, change, message):
     definition = stimulation_ftract.read_definition()
-    data = json.loads(stimulation_ftract.DATA.read_text())
+    data = json.loads(stimulation_ftract.DATA.read_text(encoding="utf-8"))
     change(data)
     path = tmp_path / "data.json"
     path.write_text(json.dumps(data))
@@ -170,7 +170,7 @@ def test_a_delay_is_published_only_where_its_rate_is_drawn_with_the_centroid_dis
 
 def test_farther_areas_answer_later():
     """The check, fixed before the run: measured on CDMD's centroids, independently of check_delays."""
-    published = json.loads((ROOT / "public/models/cdmd/stimulation-ftract.json").read_text())
+    published = json.loads((ROOT / "public/models/cdmd/stimulation-ftract.json").read_text(encoding="utf-8"))
     centroid = {region["id"]: np.array(region["centroid_ras_mm"]) for region in published_regions()
                 if "centroid_ras_mm" in region}
     peaks, distances, same = [], [], []
@@ -188,7 +188,7 @@ def test_farther_areas_answer_later():
 
 
 def test_delays_that_fall_with_distance_stop_validation():
-    published = json.loads((ROOT / "public/models/cdmd/stimulation-ftract.json").read_text())
+    published = json.loads((ROOT / "public/models/cdmd/stimulation-ftract.json").read_text(encoding="utf-8"))
     reversed_ = {**published, "delays": [[s, t, 50 - peak, mad, distance] for s, t, peak, mad, distance in published["delays"]]}
     with pytest.raises(ValueError, match="does not rise with centroid distance"):
         stimulation_ftract.check_delays(reversed_, 0.001)
@@ -202,7 +202,7 @@ def test_delays_that_fall_with_distance_stop_validation():
 
 def test_the_response_rate_falls_with_distance_between_matched_areas():
     """The sanity check that v2112 failed (its rates rose across hemispheres): measured on CDMD's centroids."""
-    published = json.loads((ROOT / "public/models/cdmd/stimulation-ftract.json").read_text())
+    published = json.loads((ROOT / "public/models/cdmd/stimulation-ftract.json").read_text(encoding="utf-8"))
     centroid = {region["id"]: np.array(region["centroid_ras_mm"])
                 for region in published_regions() if "centroid_ras_mm" in region}
     near, far = [], []
@@ -219,5 +219,5 @@ def test_the_response_rate_falls_with_distance_between_matched_areas():
 
 
 def test_the_published_file_is_the_layer_output():
-    published = json.loads((ROOT / "public/models/cdmd/stimulation-ftract.json").read_text())
+    published = json.loads((ROOT / "public/models/cdmd/stimulation-ftract.json").read_text(encoding="utf-8"))
     assert published == stimulation_ftract.partition(published_regions())

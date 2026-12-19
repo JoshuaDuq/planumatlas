@@ -143,7 +143,7 @@ def test_this_brains_ratings_match_their_recount(published):
 def test_validation_refuses_a_rating_that_differs_from_the_recount(published, tmp_path):
     config, source, manifest = published
     path = config["output_directory"] / boundary_certainty.FILENAME
-    document = json.loads(path.read_text())
+    document = json.loads(path.read_text(encoding="utf-8"))
     document["pairs"][0][3] += 1
     (tmp_path / boundary_certainty.FILENAME).write_text(json.dumps(document))
     with pytest.raises(ValueError, match="differs from a recount"):

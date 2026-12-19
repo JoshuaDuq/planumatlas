@@ -161,7 +161,7 @@ def test_validation_rejects_an_affine_shift_even_when_payload_is_intact(tmp_path
     export_volumes(config)
     assert validate_volumes(config)["mri"]["identical_voxels"] is True
     path = tmp_path / "volumes.json"
-    metadata = json.loads(path.read_text())
+    metadata = json.loads(path.read_text(encoding="utf-8"))
     metadata["mri"]["voxel_to_surface_ras_mm"][0][3] += 1
     path.write_text(json.dumps(metadata))
     with pytest.raises(ValueError, match="affine"):

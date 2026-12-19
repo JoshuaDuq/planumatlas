@@ -62,7 +62,7 @@ def structure_name_of(published):
 
 def read_lut(path):
     table = {}
-    for line in path.read_text().splitlines():
+    for line in path.read_text(encoding="utf-8").splitlines():
         fields = line.split()
         if not fields or fields[0].startswith("#"):
             continue

@@ -11,7 +11,7 @@ from tests.definitions import read_changed_definition
 
 
 def published():
-    return json.loads((ROOT / "public/models/cdmd/manifest.json").read_text())
+    return json.loads((ROOT / "public/models/cdmd/manifest.json").read_text(encoding="utf-8"))
 
 
 def test_a_misparsed_or_repeated_space_is_refused(tmp_path):

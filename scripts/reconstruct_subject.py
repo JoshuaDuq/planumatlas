@@ -108,7 +108,7 @@ def main():
         fetch_input(settings)
     if sha256(input_path) != settings["input_sha256"]:
         raise SystemExit(f"{settings['input']} does not match its pinned checksum")
-    stamp = (args.freesurfer / "build-stamp.txt").read_text().strip()
+    stamp = (args.freesurfer / "build-stamp.txt").read_text(encoding="utf-8").strip()
     if stamp != config["freesurfer_build"]:
         raise SystemExit(f"Expected FreeSurfer {config['freesurfer_build']}, found {stamp}")
 
