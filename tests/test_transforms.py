@@ -8,6 +8,7 @@ from nibabel.freesurfer.io import read_annot, write_annot
 
 from brain_model import validate_transforms
 from brain_model.sources import ROOT, read_config
+from tests.support import link_fixture
 
 
 @pytest.mark.parametrize("anatomy", ["cdmd"])
@@ -20,7 +21,7 @@ def test_every_projected_annotation_is_its_rederivation_byte_for_byte(anatomy):
 
 def test_a_projected_annotation_that_differs_by_one_vertex_is_refused(tmp_path):
     config = read_config()
-    (tmp_path / "surf").symlink_to(config["source_directory"] / "surf")
+    link_fixture(config["source_directory"] / "surf", tmp_path / "surf")
     (tmp_path / "label").mkdir()
     for name in validate_transforms.projected_annotation_names(config):
         for prefix in ("lh", "rh"):
@@ -53,7 +54,7 @@ def test_a_shifted_tract_reference_is_refused(tmp_path, monkeypatch):
     (destination / "surface-space.json").write_text(json.dumps(recorded))
     source = recorded["source"]
     (tmp_path / source).parent.mkdir(parents=True)
-    (tmp_path / source).symlink_to(ROOT / source)
+    link_fixture(ROOT / source, tmp_path / source)
     monkeypatch.setattr(validate_transforms, "ROOT", tmp_path)
     with pytest.raises(ValueError, match="differs from orig.mgz"):
         validate_transforms.validate_diffusion_space(read_config("cdmd"))

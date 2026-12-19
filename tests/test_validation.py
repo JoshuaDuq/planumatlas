@@ -5,6 +5,7 @@ import pytest
 
 from brain_model.surfaces.geometry import Partition, partition_surface
 from brain_model.validate import validate_partition
+from tests.support import link_fixture
 
 
 def test_validation_detects_missing_coverage_and_displaced_geometry():
@@ -372,7 +373,7 @@ def test_a_file_no_metadata_names_is_refused(tmp_path):
 
     config, manifest, _ = published("cdmd")
     for path in config["output_directory"].iterdir():
-        (tmp_path / path.name).symlink_to(path)
+        link_fixture(path, tmp_path / path.name)
     (tmp_path / "stale.glb").write_bytes(b"")
     config["output_directory"] = tmp_path
     with pytest.raises(ValueError, match=r"unnamed \['stale.glb'\]"):

@@ -8,6 +8,7 @@ from nibabel.freesurfer import read_annot, read_geometry
 from brain_model.layers import atlas_borders
 from brain_model.sources import read_config
 from brain_model.surfaces.geometry import partition_surface
+from tests.support import link_fixture
 
 CONFIG = read_config("cdmd")
 PUBLISHED = CONFIG["output_directory"] / "manifest.json"
@@ -182,7 +183,7 @@ def test_the_published_borders_are_the_pinned_files_and_one_changed_byte_is_refu
         for atlas in CONFIG["atlases"]
     }
     for path in CONFIG["output_directory"].iterdir():
-        (tmp_path / path.name).symlink_to(path)
+        link_fixture(path, tmp_path / path.name)
     name = atlas_borders.field_file("julich", "desikan")
     (tmp_path / name).unlink()
     codes = bytearray((CONFIG["output_directory"] / name).read_bytes())
