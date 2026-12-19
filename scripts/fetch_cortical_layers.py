@@ -138,7 +138,7 @@ def record(definition, layers, origins):
     manifest = ROOT / "data/sources.json"
     provenance = json.loads(manifest.read_text())
     entries = [{
-        "path": str(path.relative_to(ROOT)),
+        "path": path.relative_to(ROOT).as_posix(),
         "sha256": sha256(path),
         "url": url,
         "procedure": "scripts/fetch_cortical_layers.py: copied unchanged from the BigBrainWarp share",
@@ -146,7 +146,7 @@ def record(definition, layers, origins):
         "license": definition["license"],
     } for path, url in layers]
     entries.append({
-        "path": str(CELLS.relative_to(ROOT)),
+        "path": CELLS.relative_to(ROOT).as_posix(),
         "sha256": sha256(CELLS),
         "derived_from": [*origins, "config/cortical-layers.yaml"],
         "procedure": (

@@ -85,7 +85,7 @@ def main():
     manifest = ROOT / "data/sources.json"
     provenance = json.loads(manifest.read_text())
     for path, url, procedure, citation, license in written:
-        relative = str(path.relative_to(ROOT))
+        relative = path.relative_to(ROOT).as_posix()
         provenance["sources"] = [
             entry for entry in provenance["sources"] if entry["path"] != relative
         ] + [{

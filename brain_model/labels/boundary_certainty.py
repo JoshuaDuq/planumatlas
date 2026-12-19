@@ -35,7 +35,7 @@ def path(config):
 
 def verify_margin(config, provenance):
     """The recorded near-tie volume was made with the configured margin."""
-    relative = str(path(config).relative_to(ROOT))
+    relative = path(config).relative_to(ROOT).as_posix()
     recorded = next((s for s in provenance["sources"] if s["path"] == relative), None)
     if recorded is None:
         raise ValueError(

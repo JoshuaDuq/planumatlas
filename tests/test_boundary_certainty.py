@@ -108,7 +108,7 @@ def test_a_near_tie_volume_off_the_label_grid_is_refused(config):
 
 def test_a_volume_made_with_another_margin_is_refused(config):
     config["nextbrain"]["directory"] = ROOT / "data/nextbrain-cdmd"
-    relative = str(boundary_certainty.path(config).relative_to(ROOT))
+    relative = boundary_certainty.path(config).relative_to(ROOT).as_posix()
     provenance = {"sources": [{"path": relative, "near_ties": {"margin": 0.1}}]}
     with pytest.raises(ValueError, match="0.1 margin"):
         boundary_certainty.verify_margin(config, provenance)

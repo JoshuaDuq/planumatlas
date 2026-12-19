@@ -95,7 +95,7 @@ def validate_diffusion_space(config):
     if error > 1e-9:
         raise ValueError(f"{path.name} differs from orig.mgz by {error:.3g} mm")
     return {
-        "file": str(path.relative_to(ROOT)),
+        "file": path.relative_to(ROOT).as_posix(),
         "sha256": sha256(path),
         "scanner_ras_to_surface_ras": transform.tolist(),
         "translation_equals_minus_c_ras": True,

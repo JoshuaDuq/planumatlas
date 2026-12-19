@@ -124,7 +124,7 @@ def verify_procedure(config, provenance):
     """The configured procedure is a claim; the recorded provenance must back it."""
     procedure = config[ATLAS_ID]["procedure"]
     volume_path, _ = paths(config)
-    relative = str(volume_path.relative_to(ROOT))
+    relative = volume_path.relative_to(ROOT).as_posix()
     recorded = next(
         (s.get("procedure", "") for s in provenance["sources"] if s["path"] == relative), ""
     )

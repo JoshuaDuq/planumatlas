@@ -175,7 +175,7 @@ def record(config, definition, paths, origins):
     manifest = ROOT / "data/sources.json"
     provenance = json.loads(manifest.read_text())
     for path in paths:
-        relative = str(path.relative_to(ROOT))
+        relative = path.relative_to(ROOT).as_posix()
         provenance["sources"] = [s for s in provenance["sources"] if s["path"] != relative] + [{
             "path": relative,
             "sha256": sha256(path),

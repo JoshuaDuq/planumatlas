@@ -90,7 +90,7 @@ def record_source(config, path, threads):
     manifest = ROOT / "data/sources.json"
     provenance = json.loads(manifest.read_text())
     orig = config["source_directory"] / "mri/orig.mgz"
-    relative = str(path.relative_to(ROOT))
+    relative = path.relative_to(ROOT).as_posix()
     provenance["sources"] = [
         source for source in provenance["sources"] if source["path"] != relative
     ] + [{
@@ -99,7 +99,7 @@ def record_source(config, path, threads):
         "anatomy": config["anatomy"]["id"],
         "optional": True,
         "derived_from": [
-            {"path": str(orig.relative_to(ROOT)), "sha256": sha256(orig)},
+            {"path": orig.relative_to(ROOT).as_posix(), "sha256": sha256(orig)},
             {"url": FASTSURFER["url"], "tag": FASTSURFER["tag"], "commit": FASTSURFER["commit"]},
             *({"checkpoint": name, "sha256": digest} for name, digest in CHECKPOINTS.items()),
         ],

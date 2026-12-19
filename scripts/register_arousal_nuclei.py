@@ -309,7 +309,7 @@ def record(config, definition, chosen, report):
                     for name, digest in definition["template"]["files"].values()]
     for path in (arousal_nuclei.volume_path(config), arousal_nuclei.carried_path(config),
                  arousal_nuclei.report_path(config)):
-        relative = str(path.relative_to(ROOT))
+        relative = path.relative_to(ROOT).as_posix()
         provenance["sources"] = [s for s in provenance["sources"] if s["path"] != relative] + [{
             "path": relative,
             "sha256": sha256(path),

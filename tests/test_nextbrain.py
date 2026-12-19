@@ -139,7 +139,7 @@ def test_this_brains_substantia_nigra_is_one_region_per_side(published):
 
 def test_a_procedure_its_provenance_does_not_record_is_refused(config):
     """Limitations follow the configured procedure, so it must be the true one."""
-    path = str(nextbrain.paths(config)[0].relative_to(ROOT))
+    path = nextbrain.paths(config)[0].relative_to(ROOT).as_posix()
     provenance = {"sources": [{"path": path, "procedure": "scripts/warp_nextbrain.py: SyN"}]}
     assert config["nextbrain"]["procedure"] == nextbrain.SUBJECT_SEGMENTATION
     with pytest.raises(ValueError, match="recorded by scripts/warp_nextbrain.py"):

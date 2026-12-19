@@ -73,7 +73,7 @@ def record_sources(config, paths, origins):
     manifest = ROOT / "data/sources.json"
     provenance = json.loads(manifest.read_text())
     for path, origin in zip(paths, origins):
-        relative = str(path.relative_to(ROOT))
+        relative = path.relative_to(ROOT).as_posix()
         provenance["sources"] = [
             source for source in provenance["sources"] if source["path"] != relative
         ] + [{

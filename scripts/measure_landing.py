@@ -42,13 +42,13 @@ def reference_of(document_anatomies):
 def register(config, path, origins):
     manifest = ROOT / "data/sources.json"
     provenance = json.loads(manifest.read_text())
-    relative = str(path.relative_to(ROOT))
+    relative = path.relative_to(ROOT).as_posix()
     provenance["sources"] = [s for s in provenance["sources"] if s["path"] != relative] + [{
         "path": relative,
         "sha256": sha256(path),
         "anatomy": config["anatomy"]["id"],
         "derived_from": [
-            {"path": str(origin.relative_to(ROOT)), "sha256": digest} for origin, digest in origins
+            {"path": origin.relative_to(ROOT).as_posix(), "sha256": digest} for origin, digest in origins
         ],
         "procedure": "scripts/measure_landing.py: the template's own NextBrain structures carried through the published coordinate field and scored against this brain's",
     }]

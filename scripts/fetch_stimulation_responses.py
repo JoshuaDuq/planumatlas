@@ -203,7 +203,7 @@ def main():
 def record(origins):
     manifest = ROOT / "data/sources.json"
     provenance = json.loads(manifest.read_text())
-    relative = str(DATA.relative_to(ROOT))
+    relative = DATA.relative_to(ROOT).as_posix()
     definition = read_definition()
     provenance["sources"] = [source for source in provenance["sources"] if source["path"] != relative] + [{
         "path": relative,

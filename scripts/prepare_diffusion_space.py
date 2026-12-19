@@ -47,7 +47,7 @@ def main():
     report = {
         "anatomy": catalog["anatomy"],
         "source": settings["input"], "source_sha256": sha256(source_path),
-        "orig": str(orig_path.relative_to(ROOT)), "orig_sha256": sha256(orig_path),
+        "orig": orig_path.relative_to(ROOT).as_posix(), "orig_sha256": sha256(orig_path),
         "scanner_affine": orig.affine.tolist(), "surface_affine": surface_affine.tolist(),
         "scanner_ras_to_surface_ras": scanner_to_surface.tolist(),
         "anchors": [
@@ -60,7 +60,7 @@ def main():
     }
     destination = ROOT / "public/diffusion" / catalog["reference_space"]
     write_json(destination, report)
-    print(json.dumps({"file": str(destination.relative_to(ROOT)), "transform": scanner_to_surface.tolist()}))
+    print(json.dumps({"file": destination.relative_to(ROOT).as_posix(), "transform": scanner_to_surface.tolist()}))
 
 
 if __name__ == "__main__":

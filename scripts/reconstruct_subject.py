@@ -182,7 +182,7 @@ def write_record(config, commands, stamp, hours, affine_error, freesurfer):
         "threads": settings["threads"],
         "commands": commands,
         "runtime": {
-            str(path.relative_to(ROOT) if path.is_relative_to(ROOT) else path): sha256(path)
+            (path.relative_to(ROOT) if path.is_relative_to(ROOT) else path).as_posix(): sha256(path)
             for path in (RUNTIME / "run_patched.py", RUNTIME / "conv3d_slices.py",
                          freesurfer / "bin/recon-all", freesurfer / "python/scripts/mri_synthstrip")
         },

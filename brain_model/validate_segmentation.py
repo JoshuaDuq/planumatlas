@@ -26,7 +26,7 @@ def surface_holes(config):
     if sum(holes.values()) != int(measures["SurfaceHoles"]):
         raise ValueError(f"{path.name}: hemisphere SurfaceHoles do not sum to the total")
     return {
-        "source": str(path.relative_to(ROOT)),
+        "source": path.relative_to(ROOT).as_posix(),
         "sha256": sha256(path),
         "surface_holes": {**holes, "total": int(measures["SurfaceHoles"])},
     }
@@ -94,7 +94,7 @@ def supersynth_qc(config, provenance):
     """
     minimum = config["validation"]["supersynth_qc"]["minimum_predicted_dice"]
     volume_path, _ = nextbrain.paths(config)
-    relative = str(volume_path.relative_to(ROOT))
+    relative = volume_path.relative_to(ROOT).as_posix()
     source = next(s for s in provenance["sources"] if s["path"] == relative)
     if "supersynth_qc" not in source:
         raise ValueError(

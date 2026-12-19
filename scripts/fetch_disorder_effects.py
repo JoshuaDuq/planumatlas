@@ -170,7 +170,7 @@ def record(origins):
     definition = read_definition()
     entries = [
         {
-            "path": str(DATA.relative_to(ROOT)),
+            "path": DATA.relative_to(ROOT).as_posix(),
             "sha256": sha256(DATA),
             "derived_from": origins[:-1],
             "procedure": (
@@ -182,7 +182,7 @@ def record(origins):
             "license": definition["license"],
         },
         {
-            "path": str(LICENSE.relative_to(ROOT)),
+            "path": LICENSE.relative_to(ROOT).as_posix(),
             "sha256": sha256(LICENSE),
             "url": origins[-1]["url"],
             "license": definition["license"],

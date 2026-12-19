@@ -57,7 +57,7 @@ PROJECTED_ANNOTATIONS = [
 
 
 def record_source(provenance, path, rerecord=False, **metadata):
-    relative = str(path.relative_to(ROOT))
+    relative = path.relative_to(ROOT).as_posix()
     digest = sha256(path)
     recorded = [s for s in provenance["sources"] if s["path"] == relative]
     if not rerecord and any(source["sha256"] != digest for source in recorded):
@@ -176,7 +176,7 @@ def transfer_annotation(config, provenance, annotation_name, report_name, rereco
             rerecord,
             anatomy=anatomy["id"],
             derived_from=[
-                str(path.relative_to(ROOT))
+                path.relative_to(ROOT).as_posix()
                 for path in (annotation, source_path, target_path)
             ],
             procedure=PROCEDURE,

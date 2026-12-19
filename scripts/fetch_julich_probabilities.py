@@ -174,7 +174,7 @@ def record_sources(definition, paths):
         for key in ("maps", "mpm")
     ]
     for path in paths:
-        relative = str(path.relative_to(ROOT))
+        relative = path.relative_to(ROOT).as_posix()
         provenance["sources"] = [source for source in provenance["sources"] if source["path"] != relative] + [{
             "path": relative,
             "sha256": sha256(path),

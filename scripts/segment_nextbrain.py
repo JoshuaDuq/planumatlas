@@ -344,13 +344,13 @@ def record_sources(config, paths, details):
     provenance = json.loads(manifest.read_text())
     orig = config["source_directory"] / "mri/orig.mgz"
     derived_from = [
-        {"path": str(orig.relative_to(ROOT)), "sha256": sha256(orig)},
+        {"path": orig.relative_to(ROOT).as_posix(), "sha256": sha256(orig)},
         {"url": SUPERSYNTH["url"], "sha256": SUPERSYNTH["sha256"]},
         {"url": ATLAS["url"], "sha256": ATLAS["sha256"],
          "extracted_tree_sha256": ATLAS["tree_sha256"]},
     ]
     for path in paths:
-        relative = str(path.relative_to(ROOT))
+        relative = path.relative_to(ROOT).as_posix()
         provenance["sources"] = [
             source for source in provenance["sources"] if source["path"] != relative
         ] + [{

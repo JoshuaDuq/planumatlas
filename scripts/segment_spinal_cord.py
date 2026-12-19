@@ -128,7 +128,7 @@ def record_sources(config, t1, paths, settings):
     manifest = ROOT / "data/sources.json"
     provenance = json.loads(manifest.read_text())
     derived_from = [
-        {"path": str(t1.relative_to(ROOT)), "sha256": sha256(t1)},
+        {"path": t1.relative_to(ROOT).as_posix(), "sha256": sha256(t1)},
         {"url": SCT["url"], "version": SCT["version"]},
         {"url": MODEL["url"], "extracted_tree_sha256": MODEL["tree_sha256"]},
         {"url": PAM50["url"], "extracted_tree_sha256": PAM50["tree_sha256"]},
@@ -142,7 +142,7 @@ def record_sources(config, t1, paths, settings):
         f"{settings['unresolved']['atlas']}"
     )
     for path in paths:
-        relative = str(path.relative_to(ROOT))
+        relative = path.relative_to(ROOT).as_posix()
         provenance["sources"] = [
             source for source in provenance["sources"] if source["path"] != relative
         ] + [{

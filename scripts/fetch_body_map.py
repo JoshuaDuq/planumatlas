@@ -72,7 +72,7 @@ def record(written, definition):
     path = ROOT / "data/sources.json"
     provenance = json.loads(path.read_text())
     for target, source, prefix in written:
-        relative = str(target.relative_to(ROOT))
+        relative = target.relative_to(ROOT).as_posix()
         mapping = fusion["files"][prefix]
         provenance["sources"] = [entry for entry in provenance["sources"] if entry["path"] != relative] + [{
             "path": relative,

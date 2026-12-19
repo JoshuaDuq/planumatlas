@@ -117,6 +117,7 @@ def test_layers_are_what_the_anatomy_declares():
 def test_tree_checksum_pins_paths_and_contents_but_skips_appledouble_files(tmp_path):
     from brain_model.sources import tree_sha256
 
+    (tmp_path / "Upper").write_bytes(b"upper")
     (tmp_path / "z").write_bytes(b"last")
     folder = tmp_path / "atlas"
     folder.mkdir()
@@ -125,7 +126,8 @@ def test_tree_checksum_pins_paths_and_contents_but_skips_appledouble_files(tmp_p
     (folder / "._label").write_bytes(b"metadata")
 
     records = (
-        f"{label.relative_to(tmp_path)}\0{hashlib.sha256(b'first').hexdigest()}\n"
+        f"Upper\0{hashlib.sha256(b'upper').hexdigest()}\n"
+        f"atlas/label\0{hashlib.sha256(b'first').hexdigest()}\n"
         f"z\0{hashlib.sha256(b'last').hexdigest()}\n"
     )
     assert tree_sha256(tmp_path) == hashlib.sha256(records.encode()).hexdigest()
