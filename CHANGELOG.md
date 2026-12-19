@@ -40,7 +40,7 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   bundle masks to the scan's white-matter labels, and draws them in the **Tracts** tab, the linked
   MRI and the ZIP archive. The tab lists only the bundles the folder holds. The folder is not
   uploaded, no tractography runs in the browser, and Planum cannot tell a folder that belongs to
-  another scan.
+  another scan. A folder that holds more than one TractSeg output is refused.
 - **Subject** › **Open your scan…** opens a reader's T1-weighted scan as the subject: a NIfTI volume,
   a FreeSurfer `.mgz` or `.mgh`, or a DICOM series, which dcm2niix, compiled to WebAssembly, converts
   in the browser. Only a single series identified as T1-weighted opens automatically. The dialog
@@ -259,6 +259,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   the language choice.
 - A colour, atlas or deficit chosen while an older download runs is no longer replaced when that
   download finishes. A colour chosen inside internal anatomy stays after leaving it.
+- **Overlay** keeps the drawn volume when a series returns to it while another volume loads. A file
+  still being read no longer replaces a map opened after it.
+- When another atlas's borders fail to download, the borders shown before stay on the next cortex.
 - A Linked MRI that fails to load from a full-height sheet shows its error with **Retry** on the sheet.
   Back from a deficit's profile focuses its row and scrolls it into view.
 - On a landscape phone the cut controls no longer cover **Reset**, and in portrait the colour key leaves
