@@ -26,6 +26,7 @@
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import ExternalLink from '../info/ExternalLink.svelte';
   import MethodsLink from '../info/MethodsLink.svelte';
+  import ReportFailure from './ReportFailure.svelte';
 
   let {
     open = $bindable(false),
@@ -49,11 +50,11 @@
   let confirmed = $state(false);
   let attempted = $state(false);
   let busy = $state(false);
-  let failed = $state(false);
+  let failure = $state<unknown>(null);
   let opening = $state<number | null>(null);
   let last = $state<number | null>(null);
   let problem = $state<{ line: number; reason: 'failed' | 'outside' } | null>(null);
-  let title: HTMLHeadingElement;
+  let title = $state<HTMLHeadingElement>();
   let input = $state<HTMLTextAreaElement>();
   let sourceInput = $state<HTMLInputElement>();
   let template = $state<HTMLInputElement>();
@@ -91,8 +92,11 @@
 
   async function lookup(event: SubmitEvent) {
     event.preventDefault();
+    await run();
+  }
+  async function run() {
     attempted = true;
-    failed = false;
+    failure = null;
     if (invalid) {
       input?.focus();
       return;
@@ -114,9 +118,10 @@
       last = null;
       problem = null;
       await tick();
-      if (open) title.focus();
-    } catch {
-      failed = true;
+      if (open) title!.focus();
+    } catch (error) {
+      console.error(error);
+      failure = error;
     } finally {
       busy = false;
     }
@@ -126,7 +131,7 @@
     citation = '';
     confirmed = false;
     attempted = false;
-    failed = false;
+    failure = null;
     input?.focus();
   }
   async function edit() {
@@ -144,7 +149,8 @@
         last = row.line;
         open = false;
       } else problem = { line: row.line, reason: 'outside' };
-    } catch {
+    } catch (error) {
+      console.error(error);
       problem = { line: row.line, reason: 'failed' };
     } finally {
       opening = null;
@@ -184,7 +190,7 @@
             aria-describedby={uid + '-format'}
             oninput={() => {
               confirmed = false;
-              failed = false;
+              failure = null;
             }}
             bind:this={input}
             bind:value={text}></textarea>
@@ -209,7 +215,15 @@
           </label>
           {#if attempted && !confirmed}<p role="alert">{copy.check}</p>{/if}
           <p class="muted">{copy.privacy}</p>
-          {#if failed}<p role="alert">{copy.failed}</p>{/if}
+          {#if failure}
+            <ReportFailure
+              error={failure}
+              message={copy.failed}
+              {lang}
+              retry={() => void run()}
+              returnFocusId={title?.id}
+            />
+          {/if}
           <div class="line actions">
             <button type="submit" class="action" disabled={busy}>
               {busy ? copy.reading : copy.run}

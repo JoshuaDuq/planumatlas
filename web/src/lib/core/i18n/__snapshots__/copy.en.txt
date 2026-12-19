@@ -1184,6 +1184,7 @@
   ],
   "mapNoCortex": "No cortical area reaches the function threshold. The comparison with your map excludes deep structures.",
   "mapMeasuring": "Measuring the overlap with your map…",
+  "mapFailed": "The overlap with your map could not be measured.",
   "termsHeading": "Neurosynth terms",
   "populationsHeading": "Neurosynth clinical groups",
   "caveat": "These studies may include clinical groups. Their reported peaks do not measure activity in this brain or predict what damage would impair.",
@@ -4819,7 +4820,7 @@
   "back": "Edit table",
   "csv": "Download all (CSV)",
   "reading": "Reading probability maps…",
-  "failed": "Could not read the maps. Check your connection and try again.",
+  "failed": "Could not read the maps.",
   "floor": [
    "[\"Alpha\"] → \"All maps at or above Alpha at the nearest voxel. Maps can overlap. Their probabilities need not sum to 100%. A gap marks cortex the atlas has yet to assign.\"",
    "[\"\"] → \"All maps at or above  at the nearest voxel. Maps can overlap. Their probabilities need not sum to 100%. A gap marks cortex the atlas has yet to assign.\""
@@ -4999,6 +5000,7 @@
   "more": "Show more",
   "download": "Download matches (CSV)",
   "nearOnly": "Labels near the structure",
-  "credit": "HCP data acknowledgement"
+  "credit": "HCP data acknowledgement",
+  "creditFailed": "HCP acknowledgement unavailable."
  }
 }

@@ -50,6 +50,7 @@ export const en = {
   mapNoCortex:
     'No cortical area reaches the function threshold. The comparison with your map excludes deep structures.',
   mapMeasuring: 'Measuring the overlap with your map…',
+  mapFailed: 'The overlap with your map could not be measured.',
   termsHeading: 'Neurosynth terms',
   populationsHeading: 'Neurosynth clinical groups',
   caveat:
@@ -160,6 +161,7 @@ export const fr: typeof en = {
   mapNoCortex:
     'Aucune aire corticale n’atteint le seuil de la fonction. La comparaison avec votre carte exclut les structures profondes.',
   mapMeasuring: 'Mesure du recouvrement avec votre carte…',
+  mapFailed: 'Le recouvrement avec votre carte n’a pas pu être mesuré.',
   termsHeading: 'Termes Neurosynth',
   populationsHeading: 'Groupes cliniques Neurosynth',
   caveat:

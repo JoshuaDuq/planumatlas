@@ -6,6 +6,7 @@
 <script lang="ts">
   import type { Language, Rgb } from '../../lib/types/index.ts';
   import { fetchAsset } from '../../lib/core/assets/asset-cache.ts';
+  import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
   import {
     MAGMA,
     networkSpans,
@@ -15,6 +16,7 @@
   } from '../../lib/core/catalog/network-matrix.ts';
   import { networkCss, networkName } from '../../lib/core/catalog/networks.ts';
   import { decimal, withUnit } from '../../lib/core/format.ts';
+  import { codeOf } from '../../lib/core/i18n/errors.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import * as words from '../../lib/core/i18n/areas/networkMatrix.ts';
   import { announce } from '../../lib/ui/announcer.svelte.ts';
@@ -41,14 +43,17 @@
 
   const copy = $derived(lang === 'fr' ? words.fr : words.en);
   let matrix = $state.raw<NetworkMatrix | null>(null);
-  let failed = $state(false);
+  let failure = $state<unknown>(null),
+    retry = $state(0);
   let requested = false;
   let canvas = $state<HTMLCanvasElement>();
   let pointed = $state<[number, number] | null>(null);
 
   $effect(() => {
+    void retry;
     if (!open || requested) return;
     requested = true;
+    failure = null;
     fetchAsset(url)
       .then((buffer) =>
         readNetworkMatrix(JSON.parse(new TextDecoder().decode(buffer)), networks.networks),
@@ -56,7 +61,8 @@
       .then(
         (data) => (matrix = data),
         (error: unknown) => {
-          failed = true;
+          requested = false;
+          failure = error;
           console.error(error);
         },
       );
@@ -114,8 +120,12 @@
   {fallbackFocus}
 >
   {#snippet heading(id)}<h2 {id} class="matrix-title">{copy.title}</h2>{/snippet}
-  {#if failed}
-    <p class="matrix-status" role="alert">{copy.failed}</p>
+  {#if failure}
+    {@const stale = codeOf(failure) === 'asset-updated'}
+    <p class="matrix-status" role="alert">{stale ? t(lang, 'errors').updated : copy.failed}</p>
+    <button type="button" onclick={() => (stale ? reloadWithoutStoredModels() : retry++)}>
+      {stale ? t(lang, 'errors').reload : t(lang, 'viewport').retry}
+    </button>
   {:else if !matrix}
     <p class="matrix-status" role="status">{copy.loading}</p>
   {:else}

@@ -13,6 +13,8 @@
   import { networkCss } from '../../lib/core/catalog/networks.ts';
   import { decimal, percent } from '../../lib/core/format.ts';
   import { scaleNumber } from '../../lib/core/user-map/display.ts';
+  import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
+  import { codeOf } from '../../lib/core/i18n/errors.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import RangeField from '../../lib/ui/RangeField.svelte';
@@ -102,7 +104,16 @@
       {content.term.before}<span lang="en">{content.term.term}</span>{content.term.after}
     </p>
   {/if}
-  {#if model.mapOverlap}
+  {#if model.mapOverlap?.error}
+    {@const stale = codeOf(model.mapOverlap.error) === 'asset-updated'}
+    {@const retry = model.mapOverlap.retry}
+    <p class="note map-overlap" data-map-overlap role="alert">
+      {stale ? t(lang, 'errors').updated : copy.mapFailed}
+    </p>
+    <button type="button" onclick={() => (stale ? reloadWithoutStoredModels() : retry())}>
+      {stale ? t(lang, 'errors').reload : t(lang, 'viewport').retry}
+    </button>
+  {:else if model.mapOverlap}
     {@const { title, areas } = model.mapOverlap}
     {@const above = scaleNumber(model.mapOverlap.threshold, lang)}
     <p class="note map-overlap" data-map-overlap>

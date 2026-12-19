@@ -22,7 +22,7 @@ export const en = {
   back: 'Edit table',
   csv: 'Download all (CSV)',
   reading: 'Reading probability maps…',
-  failed: 'Could not read the maps. Check your connection and try again.',
+  failed: 'Could not read the maps.',
   floor: (floor: string) =>
     'All maps at or above ' +
     floor +
@@ -80,7 +80,7 @@ export const fr: typeof en = {
   back: 'Modifier le tableau',
   csv: 'Tout télécharger (CSV)',
   reading: 'Lecture des cartes de probabilité…',
-  failed: 'Lecture des cartes impossible. Vérifiez votre connexion et réessayez.',
+  failed: 'Lecture des cartes impossible.',
   floor: (floor) =>
     'Toutes les cartes atteignant au moins ' +
     floor +

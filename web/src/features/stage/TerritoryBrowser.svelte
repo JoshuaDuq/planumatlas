@@ -60,7 +60,9 @@
   let side = $state('');
   let section = $state<Section>('cortex');
   let expanded = $state('');
-  let credit = $state('');
+  let credit = $state(''),
+    failed = $state(false),
+    attempt = $state(0);
   const first = $derived(groups.flatMap((g) => g.options).find((o) => o.value === a)!);
   const alternatives = $derived(partners(groups, first));
   const second = $derived(alternatives.flatMap((g) => g.options).find((o) => o.value === b));
@@ -93,14 +95,22 @@
   );
 
   $effect(() => {
-    if (open && hcp && !credit) {
-      void fetchReferenceLibrary(ASSET_BASE).then(
-        (library) => {
-          credit = library.hcpAcknowledgement;
-        },
-        () => {},
-      );
-    }
+    void attempt;
+    if (!open || !hcp || credit) return;
+    let current = true;
+    failed = false;
+    void fetchReferenceLibrary(ASSET_BASE).then(
+      (library) => {
+        if (current) credit = library.hcpAcknowledgement;
+      },
+      (error: unknown) => {
+        console.error(error);
+        if (current) failed = true;
+      },
+    );
+    return () => {
+      current = false;
+    };
   });
   function reset() {
     limit = page;
@@ -239,7 +249,12 @@
                 {lang}
               >
                 {copy.credit}
-              </ExternalLink>{/if}
+              </ExternalLink>
+              {#if failed}
+                <p role="alert">{copy.creditFailed}</p>
+                <button type="button" onclick={() => attempt++}>{t(lang, 'viewport').retry}</button>
+              {/if}
+            {/if}
           {/if}
         </div>
       </Disclosure>

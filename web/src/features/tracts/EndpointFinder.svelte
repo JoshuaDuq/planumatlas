@@ -4,6 +4,7 @@
   import type { TractCatalog } from '../../lib/core/diffusion/catalogs.ts';
   import type { TractEnds } from '../../lib/core/diffusion/ends.ts';
   import { readDiffusionAsset } from '../../lib/core/assets/diffusion-assets.ts';
+  import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
   import {
     endpointIndex,
     findRegions,
@@ -21,6 +22,7 @@
   import { ASSET_BASE } from '../../../build/site.ts';
   import { decimal, grouped, percent, withUnit } from '../../lib/core/format.ts';
   import { MINIMUM_LENGTH } from '../../lib/core/tracts.ts';
+  import { codeOf } from '../../lib/core/i18n/errors.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import * as labels from '../../lib/core/i18n/areas/endpoint-search.ts';
   import { downloadText } from '../../lib/ui/download.ts';
@@ -57,16 +59,21 @@
   const title = $derived(t(lang, 'diffusion').findByRegion);
   // The tracking run's record gives each bundle's method and streamline count; read when opened.
   let runs = $state.raw<readonly TractRun[] | null>(null);
+  let failure = $state<unknown>(null),
+    retry = $state(0);
   $effect(() => {
+    void retry;
     if (!open || runs) return;
     let current = true;
+    failure = null;
     void readDiffusionAsset(catalog.provenance).then(
       ({ buffer }) => {
         if (current)
           runs = (JSON.parse(new TextDecoder().decode(buffer)) as { files: TractRun[] }).files;
       },
-      () => {
-        if (current) runs = [];
+      (error: unknown) => {
+        console.error(error);
+        if (current) failure = error;
       },
     );
     return () => {
@@ -349,7 +356,14 @@
           {/if}
         {/if}
       </div>
-    {:else if open && runs}<p role="alert">{copy.unavailable}</p>{/if}
+    {:else if open && runs}<p role="alert">{copy.unavailable}</p>
+    {:else if open && failure}
+      {@const stale = codeOf(failure) === 'asset-updated'}
+      <p role="alert">{stale ? t(lang, 'errors').updated : t(lang, 'errors').download}</p>
+      <button type="button" onclick={() => (stale ? reloadWithoutStoredModels() : retry++)}>
+        {stale ? t(lang, 'errors').reload : t(lang, 'viewport').retry}
+      </button>
+    {/if}
   </Dialog>
 </div>
 

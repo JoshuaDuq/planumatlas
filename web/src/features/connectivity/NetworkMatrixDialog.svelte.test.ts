@@ -149,15 +149,18 @@ describe('NETM-04 the network matrix dialog', () => {
     vi.restoreAllMocks();
   });
 
-  test('says so when its file fails to load', async () => {
+  test('says so when its file fails to load, and loads it on Retry', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    fetchAsset.mockImplementation(async () => {
+    fetchAsset.mockImplementationOnce(async () => {
       throw new Error('offline');
     });
     await render(NetworkMatrixDialog, props(true));
     await expect
       .poll(() => dialog()?.querySelector('[role="alert"]')?.textContent)
       .toBe('The matrix could not be loaded.');
+    dialog()!.querySelector<HTMLButtonElement>('.matrix-status + button')!.click();
+    await loaded();
+    expect(fetchAsset).toHaveBeenCalledTimes(2);
     vi.restoreAllMocks();
   });
 

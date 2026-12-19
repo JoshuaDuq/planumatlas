@@ -1,5 +1,5 @@
 import { flushSync } from 'svelte';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import type { NeuropsychDomains } from '../core/catalog/neuropsych-domains.ts';
 import { MAP_OVERLAP } from '../core/state/paint.ts';
 import type { PaintState } from '../core/state/paint.ts';
@@ -52,12 +52,15 @@ function setup() {
     slot: number;
     regions: readonly string[];
     resolve: (areas: OverlapAreas) => void;
+    reject: (error: Error) => void;
   }[] = [];
   const engine = {
     setOverlap: (overlap: Colours | null) => void overlaps.push(overlap),
     maps: [0, 1].map((slot) => ({
       overlapAreas: (regions: readonly string[]) =>
-        new Promise<OverlapAreas>((resolve) => asked.push({ slot, regions, resolve })),
+        new Promise<OverlapAreas>((resolve, reject) =>
+          asked.push({ slot, regions, resolve, reject }),
+        ),
     })) as unknown as EngineMapSlot[],
   };
   let store!: ReturnType<typeof createMapOverlap>;
@@ -74,7 +77,7 @@ test('FUNC-54 · a drawn map is drawn against one function and measured over the
   const { view, userMap, overlaps, asked, store, stop } = setup();
   expect(overlaps).toEqual([MAP_OVERLAP]);
   expect(asked.map((ask) => ask.regions)).toEqual([['hcp-mmp:left:1', 'hcp-mmp:left:2']]);
-  expect(store.current).toEqual({ title: 'zstat1', threshold: 3, areas: null });
+  expect(store.current).toMatchObject({ title: 'zstat1', threshold: 3, areas: null, error: null });
   asked[0]!.resolve({ map: 10, function: 40, both: 5 });
   await settled();
   expect(store.current!.areas).toEqual({ map: 10, function: 40, both: 5 });
@@ -112,6 +115,24 @@ test('FUNC-63 · two drawn maps are not drawn against the function; the one left
   flushSync();
   expect(overlaps.at(-1)).toEqual(MAP_OVERLAP);
   expect(asked.slice(before).map(({ slot }) => slot)).toEqual([1]);
-  expect(store.current).toEqual({ title: 'mask', threshold: 3, areas: null });
+  expect(store.current).toMatchObject({ title: 'mask', threshold: 3, areas: null, error: null });
+  stop();
+});
+
+test('a failed measurement is kept for its map and paint, and measured again on retry', async () => {
+  const { asked, store, stop } = setup();
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const offline = new Error('offline');
+  asked[0]!.reject(offline);
+  await settled();
+  expect(error).toHaveBeenCalledWith(offline);
+  expect(store.current).toMatchObject({ areas: null, error: offline });
+  store.current!.retry();
+  flushSync();
+  expect(asked).toHaveLength(2);
+  expect(store.current!.error).toBeNull();
+  asked[1]!.resolve({ map: 10, function: 40, both: 5 });
+  await settled();
+  expect(store.current).toMatchObject({ areas: { map: 10, function: 40, both: 5 }, error: null });
   stop();
 });

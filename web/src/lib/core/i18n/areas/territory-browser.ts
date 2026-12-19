@@ -48,6 +48,7 @@ export const en = {
   download: 'Download matches (CSV)',
   nearOnly: 'Labels near the structure',
   credit: 'HCP data acknowledgement',
+  creditFailed: 'HCP acknowledgement unavailable.',
 };
 
 export const fr: typeof en = {
@@ -101,4 +102,5 @@ export const fr: typeof en = {
   download: 'Télécharger les résultats (CSV)',
   nearOnly: 'Étiquettes à proximité de la structure',
   credit: 'Remerciements HCP',
+  creditFailed: 'Remerciements HCP indisponibles.',
 };

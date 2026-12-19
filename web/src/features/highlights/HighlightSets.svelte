@@ -113,7 +113,8 @@
       .then((l) => {
         if (live) credit = l.hcpAcknowledgement;
       })
-      .catch(() => {
+      .catch((error: unknown) => {
+        console.error(error);
         if (live) failed = true;
       });
     return () => {

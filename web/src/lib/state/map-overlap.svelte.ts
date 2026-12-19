@@ -12,6 +12,10 @@ export interface MapOverlapFacts {
   threshold: number;
   /** Null until measured for the map, threshold and paint drawn now. */
   areas: OverlapAreas | null;
+  /** Why that measurement failed; null unless it did. */
+  error: unknown;
+  /** Measures it again after a failure. */
+  retry: () => void;
 }
 
 /**
@@ -47,18 +51,25 @@ export function createMapOverlap({
     };
   });
   let measured = $state.raw<{ key: string; areas: OverlapAreas } | null>(null);
+  let failed = $state.raw<{ key: string; error: unknown } | null>(null);
+  let attempt = $state(0);
+  const retry = () => void attempt++;
 
   $effect.pre(() => engine.setOverlap(on ? MAP_OVERLAP : null));
   $effect(() => {
+    void attempt;
     if (!asked) return;
     const { key, slot, regions } = asked;
     let current = true;
+    failed = null;
     engine.maps[slot]!.overlapAreas(regions).then(
       (areas) => {
         if (current) measured = { key, areas };
       },
       (error: unknown) => {
-        if (current) console.error(error);
+        if (!current) return;
+        console.error(error);
+        failed = { key, error };
       },
     );
     return () => {
@@ -73,6 +84,8 @@ export function createMapOverlap({
         title: alone!.title,
         threshold: alone!.settings.threshold,
         areas: measured?.key === asked.key ? measured.areas : null,
+        error: failed?.key === asked.key ? failed.error : null,
+        retry,
       };
     },
   };

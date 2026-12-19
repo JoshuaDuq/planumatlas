@@ -1184,6 +1184,7 @@
   ],
   "mapNoCortex": "Aucune aire corticale n’atteint le seuil de la fonction. La comparaison avec votre carte exclut les structures profondes.",
   "mapMeasuring": "Mesure du recouvrement avec votre carte…",
+  "mapFailed": "Le recouvrement avec votre carte n’a pas pu être mesuré.",
   "termsHeading": "Termes Neurosynth",
   "populationsHeading": "Groupes cliniques Neurosynth",
   "caveat": "Ces études peuvent inclure des groupes cliniques. Les pics rapportés ne mesurent pas l’activité de ce cerveau et ne prédisent pas les effets d’une lésion.",
@@ -4819,7 +4820,7 @@
   "back": "Modifier le tableau",
   "csv": "Tout télécharger (CSV)",
   "reading": "Lecture des cartes de probabilité…",
-  "failed": "Lecture des cartes impossible. Vérifiez votre connexion et réessayez.",
+  "failed": "Lecture des cartes impossible.",
   "floor": [
    "[\"Alpha\"] → \"Toutes les cartes atteignant au moins Alpha au voxel le plus proche. Les cartes peuvent se chevaucher et leurs probabilités ne totalisent pas forcément 100<NNBSP>%. Une lacune indique du cortex que l’atlas n’a pas encore attribué.\"",
    "[\"\"] → \"Toutes les cartes atteignant au moins  au voxel le plus proche. Les cartes peuvent se chevaucher et leurs probabilités ne totalisent pas forcément 100<NNBSP>%. Une lacune indique du cortex que l’atlas n’a pas encore attribué.\""
@@ -4999,6 +5000,7 @@
   "more": "Voir plus",
   "download": "Télécharger les résultats (CSV)",
   "nearOnly": "Étiquettes à proximité de la structure",
-  "credit": "Remerciements HCP"
+  "credit": "Remerciements HCP",
+  "creditFailed": "Remerciements HCP indisponibles."
  }
 }

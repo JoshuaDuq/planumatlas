@@ -750,18 +750,39 @@ describe('the paint threshold (3.2)', () => {
       title: 'zstat1',
       threshold: 3.1,
       areas: { map: 40, function: 200, both: 10 },
+      error: null,
+      retry: () => {},
     };
     await open('working-memory');
     expect(said()).toBe(
       '25% of the cortex where zstat1 is above 3.1 lies in these areas, and it covers 5% of their cortex. By surface area on this brain; deep structures are not counted.',
     );
-    world.mapOverlap.current = { title: 'zstat1', threshold: 3.1, areas: null };
+    world.mapOverlap.current = {
+      title: 'zstat1',
+      threshold: 3.1,
+      areas: null,
+      error: null,
+      retry: () => {},
+    };
     await open('attention');
     expect(said()).toBe('Measuring the overlap with your map…');
+    const retry = vi.fn();
+    world.mapOverlap.current = {
+      title: 'zstat1',
+      threshold: 3.1,
+      areas: null,
+      error: new Error('offline'),
+      retry,
+    };
+    await expect.poll(said).toBe('The overlap with your map could not be measured.');
+    document.querySelector<HTMLButtonElement>('.profile [data-map-overlap] + button')!.click();
+    expect(retry).toHaveBeenCalledOnce();
     world.mapOverlap.current = {
       title: 'zstat1',
       threshold: 9,
       areas: { map: 0, function: 200, both: 0 },
+      error: null,
+      retry: () => {},
     };
     await open('working-memory');
     expect(said()).toBe('zstat1 is above 9 nowhere on the cortex.');
