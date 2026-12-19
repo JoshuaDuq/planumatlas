@@ -398,6 +398,27 @@ test('CAT-22 · results in the same tier go by family order, then by name', () =
   );
 });
 
+test('numbered names go in number order, in results and in groups, in both languages', () => {
+  const cord = createCatalog({
+    regions: [
+      cordRegion('ten', 'left', 'Segment 10', 'Segments', 1),
+      cordRegion('two', 'left', 'Segment 2', 'Segments', 1),
+    ],
+  });
+  for (const lang of ['en', 'fr']) {
+    const shown = settings({ detail: 'learning', lang });
+    const found = cord.search('segment', shown);
+    assert.deepEqual(
+      found.rows.map((row) => row.label.name),
+      ['Segment 2', 'Segment 10'],
+    );
+    assert.deepEqual(
+      cord.groups(shown).flatMap((group) => group.rows.map((row) => row.label.name)),
+      ['Segment 2', 'Segment 10'],
+    );
+  }
+});
+
 test('spinal cord structures answer to the clinical aliases of each language', () => {
   const tract = cordRegion(
     'posterolateral-tract',

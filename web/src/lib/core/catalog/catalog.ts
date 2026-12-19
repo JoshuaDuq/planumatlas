@@ -142,6 +142,8 @@ export function createCatalog(
   units: Readonly<Record<string, string>> = {},
 ) {
   let activeLang: Language = defaultLang;
+  // Numbered names in number order: "Area Op5" before "Area Op10".
+  let byName: Intl.Collator;
   let entries: Entry[] = [];
   const byId = new Map<string, Entry>();
   let selectable: Entry[] = [];
@@ -158,6 +160,7 @@ export function createCatalog(
 
   function build(lang: Language) {
     activeLang = lang;
+    byName = new Intl.Collator(lang, { numeric: true });
     entries = [];
     byId.clear();
     for (const region of manifest.regions) {
@@ -195,7 +198,7 @@ export function createCatalog(
 
   const compare = (a: Entry, b: Entry) =>
     (a.region.family_order ?? 0) - (b.region.family_order ?? 0) ||
-    a.label.name.localeCompare(b.label.name, activeLang) ||
+    byName.compare(a.label.name, b.label.name) ||
     a.region.hemisphere.localeCompare(b.region.hemisphere);
 
   // While CAB-NP colours its atlas's areas, they are listed under the network their colour shows;
