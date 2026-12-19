@@ -41,7 +41,13 @@ export class Borders {
     const request = ++this.request;
     this.wanted = overlay;
     this.base = base;
-    if (overlay !== null) await this.ensure(this.model.atlas(), overlay);
+    try {
+      if (overlay !== null) await this.ensure(this.model.atlas(), overlay);
+    } catch (error) {
+      // The next cortex must follow the last successful choice after a failed request.
+      if (request === this.request) this.wanted = this.shown;
+      throw error;
+    }
     if (request !== this.request) return;
     this.shown = overlay;
     this.model.update();
