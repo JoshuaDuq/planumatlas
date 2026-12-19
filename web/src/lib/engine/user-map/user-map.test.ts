@@ -62,6 +62,7 @@ class FakeWorker {
       return;
     }
     FakeWorker.jobs.push(job);
+    if (job.kind === 'release') return;
     const { token } = job;
     const { refusal } = FakeWorker;
     if (refusal) {
@@ -556,6 +557,7 @@ test('FUNC-60 · two maps write their own halves of each vertex, and removing on
   assert.deepEqual(jobs, [
     ['carry', 0],
     ['carry', 1],
+    ['release', 1],
   ]);
 });
 
@@ -591,4 +593,72 @@ test('FUNC-60 · another map placed while a series moves leaves the move alone',
   drawFrames(1000);
   assert.equal(uniforms.userMapPrevious.value, null);
   assert.equal(uniforms.userMapBlend.value, 1);
+});
+
+test('going back to the drawn volume supersedes a volume still being carried', async () => {
+  const { first, mesh, atlas } = setup();
+  await first.load(new ArrayBuffer(4), 'mni', 0);
+  first.show(display);
+  const before = atlas.userMap['userMapVolume0']!.value;
+  const initial = own(mesh.geometry.getAttribute('_user_map').array)[0];
+  FakeWorker.held = [];
+  const later = first.extent(1, 0, 1).then(
+    () => 'placed',
+    (err) => err.name,
+  );
+  await vi.waitFor(() => assert.equal(FakeWorker.held?.length, 1));
+  await first.extent(1, 0, 0);
+  FakeWorker.held.shift()!();
+  const reply = await later;
+  drawFrames(1000);
+  assert.deepEqual(
+    {
+      reply,
+      field: own(mesh.geometry.getAttribute('_user_map').array)[0],
+      volume: atlas.userMap['userMapVolume0']!.value === before,
+    },
+    { reply: 'AbortError', field: initial, volume: true },
+  );
+});
+
+test('a map still loading its field when the engine closes starts no worker', async () => {
+  const { first, userMap, atlas } = setup();
+  await first.load(new ArrayBuffer(4), 'mni', 0);
+  first.clear();
+  atlas.manifest.coordinate_spaces.spaces.push({ id: 'spm12', field: {} });
+  const load = first.load(new ArrayBuffer(4), 'spm12', 0).catch((e: Error) => e.name);
+  userMap.dispose();
+  atlas.layers.clear();
+  atlas.ensureEnvelopes = async () => {
+    throw new Error('disposed');
+  };
+  const outcome = await load;
+  assert.deepEqual({ created: FakeWorker.created, outcome }, { created: 1, outcome: 'AbortError' });
+});
+
+test('a table asked for before an atlas switch has the rows and solids of the atlas it was asked on', async () => {
+  const { first, atlas } = setup();
+  Object.assign(atlas.settings, { detail: 'structures' });
+  Object.assign(atlas.manifest, {
+    anatomy: { id: 'cdmd' },
+    regions: [
+      { id: 'a', kind: 'cortex', atlas: 'hcp' },
+      { id: 'c', kind: 'cortex', atlas: 'julich' },
+    ],
+  });
+  const wedge = Object.assign(new Mesh(new BoxGeometry(0.002, 0.002, 0.002)), {
+    userData: { region_id: 'a', kind: 'ribbon' },
+  });
+  atlas.ensureRibbonWedges = async (id: string) => {
+    assert.equal(id, 'hcp');
+    return [wedge];
+  };
+  await first.load(new ArrayBuffer(4), 'mni', 0);
+  const pending = first.regionTable();
+  atlas.settings.atlas = 'julich';
+  const result = await pending;
+  assert.deepEqual(
+    [result.atlas, result.regions[0]!.atlas, result.table.points[0]],
+    ['hcp', 'hcp', 1],
+  );
 });

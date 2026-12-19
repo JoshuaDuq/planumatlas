@@ -116,6 +116,7 @@ export function createUserMap({
 }) {
   const uniforms = atlas.userMap;
   let worker: Worker | null = null;
+  let disposed = false;
   let token = 0;
   const waiting = new Map<
     number,
@@ -135,7 +136,11 @@ export function createUserMap({
       waiting.delete(data.token);
       if ('error' in data) {
         job?.reject(
-          data.file ? new MapFileError(data.file.code, data.file.params) : new Error(data.error),
+          data.superseded
+            ? new SupersededError(data.error)
+            : data.file
+              ? new MapFileError(data.file.code, data.file.params)
+              : new Error(data.error),
         );
       } else job?.resolve(data);
     };
@@ -152,6 +157,7 @@ export function createUserMap({
 
   const post = (job: UserMapJob, transfer: Transferable[]) =>
     new Promise<UserMapReply>((resolve, reject) => {
+      if (disposed) throw new SupersededError('The engine closed.');
       waiting.set(job.token, { resolve, reject });
       start().postMessage(job, transfer);
     });
@@ -460,7 +466,7 @@ export function createUserMap({
       const map = carried;
       if (!map || painted === id) return;
       const hemispheres = await layout(id);
-      if (map !== carried || id !== atlas.settings.atlas) return;
+      if (disposed || map !== carried || id !== atlas.settings.atlas) return;
       for (const [hemisphere, { parents, meshes }] of hemispheres) {
         for (const [index, field] of partitionField(parents, map.cortex[hemisphere])) {
           const mesh = meshes.get(index)!;
@@ -508,6 +514,7 @@ export function createUserMap({
       if (move) uniforms.userMapBlend.value = 0;
       if (shown) drawSections();
       await paintCortex(move);
+      if (disposed || map !== carried) throw new SupersededError('The map was replaced.');
       const now = performance.now();
       if (move) blendIn(now - placedAt);
       placedAt = now;
@@ -545,12 +552,14 @@ export function createUserMap({
               transfer.push(job.field.data.buffer);
             }
           }
+          if (disposed || ask !== request) throw new SupersededError('The map was replaced.');
           if (!cortexSent) {
             job.cortex = await cortexSurfaces();
             for (const side of HEMISPHERES) {
               transfer.push(job.cortex[side].pial.buffer, job.cortex[side].white.buffer);
             }
           }
+          if (ask !== request) throw new SupersededError('The map was replaced.');
           const { map, summary } = (await post(job, transfer)) as {
             map: CarriedMap;
             summary: MapSummary;
@@ -585,8 +594,9 @@ export function createUserMap({
         async extent(threshold: number, minVoxels: number, volume: number): Promise<void> {
           if (!carried) throw new Error('No map is loaded.');
           const key = extentKey(volume, threshold, minVoxels);
-          if (key === drawnExtent) return;
+          // Returning to the current volume must also supersede a pending change.
           const ask = ++extentRequest;
+          if (key === drawnExtent) return;
           const loaded = request;
           const job: ExtentJob = {
             kind: 'extent',
@@ -624,13 +634,16 @@ export function createUserMap({
         async regionTable(): Promise<MapRegionTable> {
           if (!carried) throw new Error('No map is loaded.');
           const loaded = request;
-          const id = atlas.settings.atlas;
+          // Keep the export's detail meshes and atlas together across a layer switch.
+          const settings = { ...atlas.settings };
+          const id = settings.atlas;
+          const snapshot = { settings, manifest: atlas.manifest, layers: new Map(atlas.layers) };
           const [wedges, { tableRows }] = await Promise.all([
             atlas.ensureRibbonWedges(id, baseUrl),
             import('./table-solids.ts'),
           ]);
           if (loaded !== request) throw new SupersededError('A newer map was opened.');
-          const { regions, solids, transfer } = tableRows(atlas, wedges);
+          const { regions, solids, transfer } = tableRows(snapshot, wedges);
           const job: TableJob = { kind: 'table', token: ++token, slot, regions: solids };
           const { table } = (await post(job, transfer)) as { table: RegionTable };
           if (loaded !== request) throw new SupersededError('A newer map was opened.');
@@ -684,6 +697,8 @@ export function createUserMap({
         },
         clear(): void {
           request++;
+          // No reply is needed. Clearing an unused slot must never start a worker.
+          worker?.postMessage({ kind: 'release', slot, token: ++token } satisfies UserMapJob);
           if (moving()) stopBlend();
           carried = null;
           at = null;
@@ -756,6 +771,8 @@ export function createUserMap({
       invalidate();
     },
     dispose(): void {
+      disposed = true;
+      surfaceRequest++;
       atlas.removeEventListener('change', onChange);
       worker?.terminate();
       worker = null;

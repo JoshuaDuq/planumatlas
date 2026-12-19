@@ -285,7 +285,9 @@ function createMapLayer({
     try {
       // The reader comes with the first file: nothing of it is needed before (BUILD-15).
       const { readMapFile } = await import('../core/user-map/nifti.ts');
-      const summary = await engine.load(await readMapFile(next), nextSpace, at);
+      const bytes = await readMapFile(next);
+      if (ask !== request) return;
+      const summary = await engine.load(bytes, nextSpace, at);
       if (ask !== request) return;
       if (summary.volumes > 1 && seriesElsewhere()) {
         engine.clear();

@@ -422,3 +422,28 @@ test('FUNC-60 · a removed map leaves nothing of itself in its slot: the next ma
   ]);
   expect(engines.maps[1]!.extents.at(-1)).toEqual([3, 0, 0]);
 });
+
+test('a file read that ends after a newer map is loaded never reaches the engine', async () => {
+  const { engine, store } = setup();
+  let release!: (value: ArrayBuffer) => void;
+  const pending = new Promise<ArrayBuffer>((resolve) => {
+    release = resolve;
+  });
+  const slow = Object.assign(file('slow.nii'), { arrayBuffer: vi.fn(() => pending) });
+  const first = store.open(slow, 'mni');
+  await expect.poll(() => slow.arrayBuffer.mock.calls.length).toBe(1);
+  const second = store.open(file('second.nii'), 'spm12');
+  await loading(engine);
+  engine.settle(summary);
+  await second;
+  release(new ArrayBuffer(4));
+  await Promise.resolve();
+  await Promise.resolve();
+  if (engine.loading) engine.settle(summary);
+  await first;
+  expect([store.state.status === 'ready' && store.state.name, store.space, engine.loaded]).toEqual([
+    'second.nii',
+    'spm12',
+    'spm12',
+  ]);
+});

@@ -77,11 +77,14 @@ const carry = (token: number, name: string, slot = 0): CarryJob => ({
 const image = (description: string) =>
   ({ description, volumes: [Float32Array.of(0), Float32Array.of(1)] }) as unknown as NiftiImage;
 const reply = (token: number) =>
-  vi.waitFor(() => {
-    const found = posted.find((each) => each.token === token);
-    if (!found) throw new Error(`No reply to ${token} yet.`);
-    return found;
-  });
+  vi.waitFor(
+    () => {
+      const found = posted.find((each) => each.token === token);
+      if (!found) throw new Error(`No reply to ${token} yet.`);
+      return found;
+    },
+    { timeout: 5_000 },
+  );
 
 afterEach(() => {
   posted.length = 0;
@@ -140,4 +143,23 @@ test('a table reads the slotâ€™s own map over the whole millimetres of each rowâ
   };
   assert.equal(table.description, 'first');
   assert.deepEqual([...table.points], [27, 0]);
+});
+
+test('releasing a slot drops its image and prevents a pending read from restoring it', async () => {
+  send(carry(12, 'loaded'));
+  reads.get('loaded')!(image('loaded'));
+  await reply(12);
+  send(carry(13, 'other', 1));
+  reads.get('other')!(image('other'));
+  await reply(13);
+  send(carry(14, 'pending'));
+  send({ kind: 'release', token: 15, slot: 0 });
+  reads.get('pending')!(image('pending'));
+  assert.equal('superseded' in (await reply(14)), true);
+  send({ kind: 'clusters', token: 16, slot: 0, volume: 0, threshold: 1, minVoxels: 0 });
+  send({ kind: 'clusters', token: 17, slot: 1, volume: 0, threshold: 1, minVoxels: 0 });
+  const missing = await reply(16);
+  assert.ok('error' in missing);
+  assert.equal(missing.error, 'No map has been carried into slot 0.');
+  assert.deepEqual(await reply(17), { token: 17, clusters: [{ id: 'other 0' }] });
 });

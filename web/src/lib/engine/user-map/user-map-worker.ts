@@ -70,14 +70,22 @@ export interface TableJob {
   regions: SolidCopy[][];
 }
 
-export type UserMapJob = CarryJob | ClusterJob | ExtentJob | CourseJob | TableJob;
+/** Invalidate an unfinished decode and drop the slot's retained image. */
+type ReleaseJob = { kind: 'release'; token: number; slot: number };
+
+export type UserMapJob = CarryJob | ClusterJob | ExtentJob | CourseJob | TableJob | ReleaseJob;
 
 export type UserMapReply =
   | { token: number; map: CarriedMap; summary?: MapSummary }
   | { token: number; clusters: Cluster[] }
   | { token: number; course: MapCourse }
   | { token: number; table: RegionTable }
-  | { token: number; error: string; file?: Pick<MapFileError, 'code' | 'params'> };
+  | {
+      token: number;
+      error: string;
+      superseded?: true;
+      file?: Pick<MapFileError, 'code' | 'params'>;
+    };
 
 interface WorkerScope {
   onmessage: ((event: MessageEvent<UserMapJob>) => void) | null;
@@ -102,6 +110,13 @@ function post(token: number, map: CarriedMap, summary?: MapSummary) {
 
 scope.onmessage = async ({ data: job }) => {
   try {
+    if (job.kind === 'release') {
+      if (job.token > (latest.get(job.slot) ?? 0)) {
+        latest.set(job.slot, job.token);
+        sources.delete(job.slot);
+      }
+      return;
+    }
     if (job.kind !== 'carry') {
       const source = sources.get(job.slot);
       if (!source || !cortex) throw new Error(`No map has been carried into slot ${job.slot}.`);
@@ -151,8 +166,12 @@ scope.onmessage = async ({ data: job }) => {
     const inverse = inverses.get(job.space);
     if (!inverse || !cortex) throw new Error(`No inverted field or cortex for ${job.space}.`);
     const image = await readNifti(job.file);
+    if (job.token !== latest.get(job.slot)) {
+      scope.postMessage({ token: job.token, error: 'The map was replaced.', superseded: true }, []);
+      return;
+    }
     const { map, summary } = carryImage(image, job.volume, inverse, cortex);
-    if (job.token === latest.get(job.slot)) sources.set(job.slot, { image, inverse });
+    sources.set(job.slot, { image, inverse });
     post(job.token, map, summary);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
