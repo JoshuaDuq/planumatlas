@@ -100,6 +100,8 @@ def validate_domain_units(config, nextbrain_source):
         for side in neuropsych_domains.SIDES:
             mask = np.isin(grid.labels, units[f"{side}:{unit}"]["labels"])
             structure = f"{side.capitalize()}-{name}"
+            if not mask.any():
+                raise ValueError(f"Teaching unit {side}:{unit} has no voxels")
             share = float(np.mean(aseg[mask] == labels[structure]))
             if share < teaching["minimum_share"]:
                 raise ValueError(f"Teaching unit {side}:{unit} is {share:.2f} inside {structure}")
