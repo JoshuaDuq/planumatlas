@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.layers import retinotopy
 from brain_model.sources import ROOT, read_config, sha256
+from scripts.download import download_file
 
 
 def fetch_template(definition):
@@ -33,7 +34,7 @@ def fetch_template(definition):
         path = retinotopy.template_path(name)
         if not path.exists():
             print(f"downloading {name}", flush=True)
-            urllib.request.urlretrieve(url, path)
+            download_file(url, path)
         if sha256(path) != digest:
             raise SystemExit(f"{path.name} checksum mismatch")
         procedure = "scripts/fetch_retinotopy.py: copied unchanged from the pinned neuropythy commit"

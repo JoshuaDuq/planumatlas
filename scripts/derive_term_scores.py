@@ -39,9 +39,12 @@ def vocabulary(dataset):
 def fit(task):
     term, path = task
     count, areas, structures, atlases = derive.consistency_on_atlases(term)
-    write_json(path, {"term": term, "studies": count, "scores": dict(sorted(areas.items())),
-                      "structure_scores": dict(sorted(structures.items())),
-                      "atlas_scores": {atlas: dict(sorted(means.items())) for atlas, means in atlases.items()}})
+    # Renamed only once written, so a run killed mid-write leaves no file for the resume to skip.
+    partial = path.with_suffix(".json.part")
+    write_json(partial, {"term": term, "studies": count, "scores": dict(sorted(areas.items())),
+                         "structure_scores": dict(sorted(structures.items())),
+                         "atlas_scores": {atlas: dict(sorted(means.items())) for atlas, means in atlases.items()}})
+    partial.rename(path)
 
 
 def run(out):

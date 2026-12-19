@@ -10,7 +10,6 @@ onto a subject like HCP-MMP1.0. The licence travels with the published files.
 import argparse
 import json
 import sys
-import urllib.request
 from pathlib import Path
 
 import nibabel as nib
@@ -20,6 +19,7 @@ from nibabel.freesurfer.io import read_annot, read_geometry, write_annot
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.sources import ROOT, read_config, sha256
+from scripts.download import download_file
 
 BUCKET = "https://data-proxy.ebrains.eu/api/v1/buckets/d-f1fe19e8-99bd-44bc-9616-a52850680777"
 CITATION = "https://doi.org/10.25493/KNSN-XB4"
@@ -42,7 +42,7 @@ def fetch(name):
     if not path.exists():
         CACHE.mkdir(parents=True, exist_ok=True)
         print(f"downloading {remote}", flush=True)
-        urllib.request.urlretrieve(f"{BUCKET}/{remote}?redirect=true", path)
+        download_file(f"{BUCKET}/{remote}?redirect=true", path)
     if sha256(path) != digest:
         raise SystemExit(f"{path.name} checksum mismatch")
     return path, f"{BUCKET}/{remote}"
