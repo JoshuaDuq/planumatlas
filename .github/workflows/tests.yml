@@ -97,12 +97,15 @@ jobs:
               - scripts/published-version.test.mjs
               - .github/scripts/**
               - .github/workflows/tests.yml
+              # The Node version every web and Worker job runs on.
+              - .nvmrc
             # The Worker, its tsconfig included, and web/'s lockfile, which pins the TypeScript and
             # Node types it is checked with.
             feedback:
               - workers/feedback/**
               - web/package-lock.json
               - .github/workflows/tests.yml
+              - .nvmrc
 
   python:
     needs: changes
