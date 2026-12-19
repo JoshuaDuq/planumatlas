@@ -922,7 +922,8 @@
    "languageNetwork": "Could not show the language network.",
    "route": "Could not open the whole route.",
    "provenance": "Could not open Provenance.",
-   "agreement": "Could not show segmentation agreement on the linked MRI."
+   "agreement": "Could not show segmentation agreement on the linked MRI.",
+   "networkMaps": "Could not open the network map comparison."
   }
  },
  "footer": {

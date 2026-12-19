@@ -8,7 +8,7 @@
   import { visibilityOf } from '../../lib/core/catalog/visibility.ts';
   import { scanCopy, t } from '../../lib/core/i18n/index.ts';
   import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
-  import { codeOf, TractViewerLoadError } from '../../lib/core/i18n/errors.ts';
+  import { codeOf, failureNotice, TractViewerLoadError } from '../../lib/core/i18n/errors.ts';
   import { mapFileReason } from '../../lib/core/user-map/map-file-error.ts';
   import { comparesMap, legendFor, paintFor, paintKind } from '../../lib/core/state/paint.ts';
   import { publishesSpinalCord } from '../../lib/core/state/scene-commands.ts';
@@ -115,33 +115,71 @@
     document
       .querySelector<HTMLElement>('#viewport .stage-tool[data-tool="place"]')
       ?.focus({ preventScroll: true });
+    const explorer = world?.view.current.explorer;
     PeakTable ??= (await import('../../features/lesion/PeakTable.svelte')).default;
-    peaksOpen = true;
+    // Each opener checks its command is still offered: the reader may have moved on meanwhile.
+    if (world?.view.current.explorer === explorer) peaksOpen = true;
   }
 
   async function openHighlightSets(event: MouseEvent) {
     setsInstant = isKeyboardActivation(event);
     HighlightSets ??= (await import('../../features/highlights/HighlightSets.svelte')).default;
-    setsOpen = true;
+    if (world?.view.current.explorer === 'anatomy' && !world.userMap.drawnMaps.length) {
+      setsOpen = true;
+    }
   }
 
   async function openTerritories(event: MouseEvent) {
     territoriesInstant = isKeyboardActivation(event);
+    const explorer = world?.view.current.explorer;
     TerritoryBrowser ??= (await import('../../features/stage/TerritoryBrowser.svelte')).default;
-    territoriesOpen = true;
+    const view = world?.view.current;
+    if (view?.explorer === explorer && view?.surfaceColor === 'territory') territoriesOpen = true;
   }
-  /** The network keys' command: the dialog opens once the Yeo 17 shares it reads have arrived. */
-  async function openNetworkMaps(event: MouseEvent) {
-    crosswalkInstant = isKeyboardActivation(event);
-    world?.regionNetworks17.load();
+  /** The network keys offer Compare network maps on the Anatomy tab, under a network colour. */
+  const networkMapsOffered = () => {
+    const view = world?.view.current;
+    return (
+      view?.explorer === 'anatomy' &&
+      ['network', 'network-17', 'cab-np'].includes(view.surfaceColor)
+    );
+  };
+  /**
+   * The network keys' command: the dialog opens once the Yeo 17 shares it reads have arrived, while
+   * the command is still offered (the effect below ends a request).
+   */
+  async function openNetworkMaps(instant: boolean) {
+    crosswalkInstant = instant;
+    world?.regionNetworks17.load({ retry: true });
     Crosswalk ??= (await import('../../features/inspector/NetworkCrosswalk.svelte')).default;
-    crosswalkOpen = true;
+    if (networkMapsOffered()) crosswalkOpen = true;
   }
+  // A request ends when its download fails (with a notice) or its command goes while it downloads,
+  // so a later download by another route opens nothing.
+  $effect(() => {
+    const shares = world?.regionNetworks17.state;
+    if (shares?.status === 'ready') untrack(() => world!.commands.succeeded('networkMaps'));
+    if (!crosswalkOpen || !shares || shares.status === 'ready') return;
+    if (shares.status !== 'error') {
+      if (!networkMapsOffered()) crosswalkOpen = false;
+      return;
+    }
+    crosswalkOpen = false;
+    untrack(() =>
+      app!.session.notify(
+        failureNotice(shares.error, world!.view.current.lang, 'networkMaps', undefined, () =>
+          openNetworkMaps(true),
+        ),
+      ),
+    );
+  });
 
   async function openLobules(event: MouseEvent) {
     lobulesInstant = isKeyboardActivation(event);
+    const explorer = world?.view.current.explorer;
     Lobules ??= (await import('../../features/stage/CerebellarLobules.svelte')).default;
-    lobulesOpen = true;
+    const view = world?.view.current;
+    if (view?.explorer === explorer && view?.surfaceColor === 'cerebellar') lobulesOpen = true;
   }
   let matrixInstant = $state(false);
 
@@ -804,7 +842,7 @@
         if (action === 'remove-borders') void world.commands.chooseAtlasBorders(null);
         else if (action === 'territory-browser') void openTerritories(event);
         else if (action === 'lobules') void openLobules(event);
-        else if (action === 'network-maps') void openNetworkMaps(event);
+        else if (action === 'network-maps') void openNetworkMaps(isKeyboardActivation(event));
         else openNetworkMatrix(event);
       }}
     />

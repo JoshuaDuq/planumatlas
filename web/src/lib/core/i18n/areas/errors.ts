@@ -40,6 +40,7 @@ export const en = {
     route: 'Could not open the whole route.',
     provenance: 'Could not open Provenance.',
     agreement: 'Could not show segmentation agreement on the linked MRI.',
+    networkMaps: 'Could not open the network map comparison.',
   },
 };
 
@@ -85,5 +86,6 @@ export const fr: typeof en = {
     route: 'Impossible d’ouvrir le trajet complet.',
     provenance: 'Impossible d’ouvrir la provenance.',
     agreement: 'Impossible d’afficher l’accord des segmentations sur l’IRM liée.',
+    networkMaps: 'Impossible d’ouvrir la comparaison des cartes de réseaux.',
   },
 };

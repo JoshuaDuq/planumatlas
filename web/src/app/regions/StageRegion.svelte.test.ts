@@ -37,6 +37,16 @@ vi.mock('../../lib/core/catalog/lobes.ts', async (importOriginal) => {
   return { ...actual, lobeRows: vi.fn(actual.lobeRows) };
 });
 
+// Highlight sets' chunk arrives when a test releases it.
+const sets = vi.hoisted(() => {
+  let release!: () => void;
+  return { gate: new Promise<void>((resolve) => (release = resolve)), release };
+});
+vi.mock('../../features/highlights/HighlightSets.svelte', async (importOriginal) => {
+  await sets.gate;
+  return importOriginal();
+});
+
 const manifest = manifestFile as unknown as Manifest;
 const domains = validateNeuropsychDomains(
   domainsFile as unknown as NeuropsychDomains,
@@ -814,5 +824,114 @@ describe('the phone', () => {
       .getBoundingClientRect();
     expect(exit.textContent!.trim()).toBe('Quitter le plein écran');
     expect(control.top).toBeGreaterThanOrEqual(letter.bottom);
+  });
+});
+
+describe('the network maps command', () => {
+  test('a failed download of the Yeo 17 shares ends the request and says so; a later download opens nothing', async () => {
+    const file = 'networks-17-unreachable.json';
+    engine = createFakeEngine({
+      manifest: { ...manifest, networks_17: { file, networks: [], colors: {} } } as never,
+      cabNp: { atlas: 'hcp-mmp', regions: {}, colors: {} },
+      domains: domains as never,
+    });
+    const realFetch = globalThis.fetch;
+    const asked: string[] = [];
+    let online = false;
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
+      const url = input instanceof Request ? input.url : String(input);
+      if (!url.includes(file)) return realFetch(input, init);
+      asked.push(url);
+      return online
+        ? Promise.resolve(new Response('{"regions":{}}'))
+        : Promise.reject(new TypeError('offline'));
+    });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await boot();
+    engine.model.setSurfaceColor('network');
+    flushSync();
+    await userEvent.click(page.getByRole('button', { name: 'Compare network maps' }));
+    await vi.waitFor(() =>
+      expect(app.session.state.notice?.text).toMatch(
+        /^Could not open the network map comparison\. /,
+      ),
+    );
+    expect(asked).toHaveLength(1);
+    expect(dialogs().some((dialog) => dialog.open)).toBe(false);
+    app.session.state.notice!.retry!();
+    await vi.waitFor(() => expect(asked).toHaveLength(2));
+    // The region sheet's own Retry brings the shares: the dialog mounts closed and the notice goes.
+    await vi.waitFor(() => expect(app.world!.regionNetworks17.state.status).toBe('error'));
+    online = true;
+    app.world!.regionNetworks17.load({ retry: true });
+    await vi.waitFor(() =>
+      expect(document.querySelector('.network-compare dialog')).not.toBeNull(),
+    );
+    flushSync();
+    expect(dialogs().some((dialog) => dialog.open)).toBe(false);
+    expect(app.session.state.notice).toBeNull();
+  });
+});
+
+describe('the network maps command, slow', () => {
+  test('a request left for Circuits while the shares download opens nothing; on Anatomy it opens', async () => {
+    const file = 'networks-17-slow.json';
+    engine = createFakeEngine({
+      manifest: { ...manifest, networks_17: { file, networks: [], colors: {} } } as never,
+      cabNp: { atlas: 'hcp-mmp', regions: {}, colors: {} },
+      domains: domains as never,
+    });
+    const realFetch = globalThis.fetch;
+    let answer: ((response: Response) => void) | undefined;
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
+      const url = input instanceof Request ? input.url : String(input);
+      if (!url.includes(file)) return realFetch(input, init);
+      return new Promise((resolve) => (answer = resolve));
+    });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await boot();
+    engine.model.setSurfaceColor('network');
+    flushSync();
+    const command = page.getByRole('button', { name: 'Compare network maps' });
+    await userEvent.click(command);
+    await import('../../features/inspector/NetworkCrosswalk.svelte');
+    await vi.waitFor(() => expect(answer).toBeDefined());
+    app.session.setExplorer('circuits');
+    flushSync();
+    answer!(new Response('{"regions":{}}'));
+    await vi.waitFor(() =>
+      expect(document.querySelector('.network-compare dialog')).not.toBeNull(),
+    );
+    flushSync();
+    expect(dialogs().some((dialog) => dialog.open)).toBe(false);
+    app.session.setExplorer('anatomy');
+    flushSync();
+    await userEvent.click(command);
+    await vi.waitFor(() => expect(dialogs().some((dialog) => dialog.open)).toBe(true));
+  });
+});
+
+describe('a command whose dialog downloads', () => {
+  test('Highlight sets opens nothing once the reader has left the Anatomy tab', async () => {
+    await boot();
+    const openSets = async () => {
+      await userEvent.click(
+        document.querySelector<HTMLElement>('.stage-tool[data-tool="display"]')!,
+      );
+      await userEvent.click(page.getByRole('button', { name: 'Highlight sets' }));
+    };
+    await openSets();
+    app.session.setExplorer('circuits');
+    flushSync();
+    sets.release();
+    await import('../../features/highlights/HighlightSets.svelte');
+    await new Promise((done) => setTimeout(done));
+    flushSync();
+    expect(dialogs().some((dialog) => dialog.open)).toBe(false);
+    // Back on Anatomy the command opens it.
+    app.session.setExplorer('anatomy');
+    flushSync();
+    await openSets();
+    await vi.waitFor(() => expect(dialogs().some((dialog) => dialog.open)).toBe(true));
   });
 });
