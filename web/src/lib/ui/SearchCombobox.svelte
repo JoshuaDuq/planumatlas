@@ -29,7 +29,7 @@
 </script>
 
 <script lang="ts">
-  import { tick, type Snippet } from 'svelte';
+  import { tick, untrack, type Snippet } from 'svelte';
   import { createDebouncedAnnouncer } from './announcer.svelte.ts';
 
   interface Props {
@@ -109,9 +109,15 @@
     }
   }
 
-  // Every render arms the first enabled option, so Enter works from the first keystroke (navigator.js:452-461).
+  // New results arm the first enabled option, so Enter works from the first keystroke (navigator.js:452-461).
+  // Keyed by value: a list rebuilt with the same options (a new `current`) keeps the armed one.
+  const armKey = $derived(flat.map((o) => `${o.value}${o.disabled ? '!' : ''}`).join('\n'));
   $effect(() => {
-    void arm(flat.find((o) => !o.disabled)?.value ?? null, 'start');
+    void armKey;
+    void arm(
+      untrack(() => flat.find((o) => !o.disabled)?.value ?? null),
+      'start',
+    );
   });
 
   /** Arms the next enabled option `delta` away, as Down (1) or Up (-1) in the field would. */

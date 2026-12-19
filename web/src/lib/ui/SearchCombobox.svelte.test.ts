@@ -95,6 +95,19 @@ describe('SearchCombobox', () => {
     ]);
   });
 
+  test('a new current option keeps the armed one where the arrows left it', async () => {
+    const { rerender } = await render(Fixture, { picks: [] });
+    await type('h');
+    await expect.poll(() => armed()?.textContent).toBe('Hypothalamus');
+    await userEvent.keyboard('{ArrowDown}');
+    expect(armed()?.textContent).toBe('Thalamus');
+    await rerender({ current: 'hypothalamus' });
+    await expect
+      .element(page.getByRole('option', { name: 'Hypothalamus' }))
+      .toHaveAttribute('aria-current', 'true');
+    expect(armed()?.textContent).toBe('Thalamus');
+  });
+
   test('Enter chooses the armed option and leaves the search as typed', async () => {
     const picks: string[] = [];
     render(Fixture, { picks });

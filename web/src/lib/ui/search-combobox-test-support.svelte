@@ -6,13 +6,14 @@
     picks,
     showShortcut = true,
     tall = false,
-  }: { picks: string[]; showShortcut?: boolean; tall?: boolean } = $props();
+    current = 'thalamus',
+  }: { picks: string[]; showShortcut?: boolean; tall?: boolean; current?: string } = $props();
 
   const all = [
     { group: 'Limbic', value: 'amygdala', label: 'Amygdala' },
     { group: 'Limbic', value: 'hippocampus', label: 'Hippocampus', disabled: true },
     { group: 'Limbic', value: 'hypothalamus', label: 'Hypothalamus' },
-    { group: 'Deep', value: 'thalamus', label: 'Thalamus', current: true },
+    { group: 'Deep', value: 'thalamus', label: 'Thalamus' },
     { group: 'Deep', value: 'putamen', label: 'Putamen', disabled: true },
     { group: 'Deep', value: 'caudate', label: 'Caudate' },
   ];
@@ -27,7 +28,12 @@
   );
   const groups = $derived<SearchGroup[]>(
     ['Limbic', 'Deep']
-      .map((heading) => ({ heading, options: found.filter((row) => row.group === heading) }))
+      .map((heading) => ({
+        heading,
+        options: found
+          .filter((row) => row.group === heading)
+          .map((row) => ({ ...row, current: row.value === current })),
+      }))
       .filter((group) => group.options.length > 0),
   );
 </script>
