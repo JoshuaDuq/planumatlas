@@ -3844,7 +3844,7 @@
    "mgh": "This file is not a FreeSurfer MGH volume.",
    "mghGzip": "This .mgz file could not be decompressed; it may be truncated or damaged.",
    "mghType": "This FreeSurfer volume’s voxel type is not one a scan is read from. mri_convert -odt float saves it as 32-bit floats.",
-   "mghGrid": "This FreeSurfer volume states no orientation (its goodRASFlag is 0), so it cannot be placed.",
+   "mghGrid": "This FreeSurfer volume states no valid orientation or voxel size, so it cannot be placed.",
    "dicomNone": "No DICOM image was found, and this is not a NIfTI or FreeSurfer volume.",
    "dicom": "dcm2niix could not convert these DICOM files.",
    "dicomVolumes": "This series converts to several volumes. Open one T1-weighted 3-D series.",

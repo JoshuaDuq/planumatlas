@@ -1363,7 +1363,7 @@ describe('Scan dialog', () => {
     await expect
       .element(page.getByRole('alert'))
       .toHaveTextContent(
-        'orig.mgz could not be opened. This FreeSurfer volume states no orientation (its goodRASFlag is 0), so it cannot be placed.',
+        'orig.mgz could not be opened. This FreeSurfer volume states no valid orientation or voxel size, so it cannot be placed.',
       );
     scan.state = { status: 'error', error: new ScanError('mgh'), name: 'notes.mgz' };
     await expect

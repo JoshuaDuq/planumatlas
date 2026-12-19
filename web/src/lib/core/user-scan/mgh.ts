@@ -38,9 +38,10 @@ function layout(view: DataView) {
   if (voxels > MAX_VOXELS) throw new MapFileError('tooLarge', [shape.join(' × '), MAX_VOXELS]);
   const type = TYPES[view.getInt32(20)];
   if (!type) throw new ScanError('mghType');
-  // goodRASFlag: without it the header states no grid, and the program reading the file assumes one.
-  // The scan is not placed by an assumption, as a NIfTI with neither qform nor sform is not.
-  if (view.getInt16(28) === 0) throw new ScanError('mghGrid');
+  // goodRASFlag: without it the header states no grid, and the program reading the file assumes one
+  // (FreeSurfer reads any flag ≤ 0 so). The scan is not placed by an assumption, as a NIfTI with
+  // neither qform nor sform is not.
+  if (view.getInt16(28) <= 0) throw new ScanError('mghGrid');
   return { shape, type, end: HEADER_BYTES + voxels * type.bytes };
 }
 
@@ -123,6 +124,17 @@ function gridOf(view: DataView, shape: readonly number[]) {
   // x_r x_a x_s, then y's and z's: one axis's direction in world RAS after another.
   const cosines = Array.from({ length: 9 }, (_, i) => float(42 + 4 * i));
   const centre = [78, 82, 86].map(float);
+  const [x, y, z] = [0, 3, 6].map((at) => cosines.slice(at, at + 3));
+  const turn =
+    x[0]! * (y[1]! * z[2]! - y[2]! * z[1]!) -
+    x[1]! * (y[0]! * z[2]! - y[2]! * z[0]!) +
+    x[2]! * (y[0]! * z[1]! - y[1]! * z[0]!);
+  if (
+    size.some((v) => !(v > 0 && v < Infinity)) ||
+    !(Math.abs(turn) > 0 && Math.abs(turn) < Infinity) ||
+    !centre.every(Number.isFinite)
+  )
+    throw new ScanError('mghGrid');
   const affine = [0, 1, 2].map((row) => {
     const linear = [0, 1, 2].map((axis) => cosines[axis * 3 + row]! * size[axis]!);
     const offset = centre[row]! - linear.reduce((sum, v, axis) => sum + (v * shape[axis]!) / 2, 0);

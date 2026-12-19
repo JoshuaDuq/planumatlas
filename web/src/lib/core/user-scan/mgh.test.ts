@@ -156,6 +156,24 @@ test('a volume whose header states no grid is refused, not placed on an assumed 
   assert.equal(unplaced.length, 1);
   await assert.rejects(mghToNifti(bytes(unplaced[0]!.file).buffer), refusedAs('mghGrid'));
   await assert.rejects(mghGrid(bytes(unplaced[0]!.file).buffer), refusedAs('mghGrid'));
+  // FreeSurfer reads a flag of −1 as no grid too; nibabel reads the stored one.
+  await assert.rejects(
+    mghToNifti(patched((view) => view.setInt16(28, -1)).buffer),
+    refusedAs('mghGrid'),
+  );
+});
+
+test('a header grid with no voxel size, no turn or no centre is refused as no grid', async () => {
+  const spoiled: [string, (view: DataView) => void][] = [
+    ['a zero voxel size', (view) => view.setFloat32(34, 0)],
+    ['a NaN voxel size', (view) => view.setFloat32(30, NaN)],
+    ['an all-zero direction', (view) => [42, 46, 50].forEach((at) => view.setFloat32(at, 0))],
+    ['an infinite c_r', (view) => view.setFloat32(78, Infinity)],
+  ];
+  for (const [name, spoil] of spoiled) {
+    await assert.rejects(mghToNifti(patched(spoil).buffer), refusedAs('mghGrid'), name);
+    await assert.rejects(mghGrid(patched(spoil).buffer), refusedAs('mghGrid'), name);
+  }
 });
 
 test('a volume’s header alone gives the grid nibabel reads, a .mgz inflated only that far', async () => {

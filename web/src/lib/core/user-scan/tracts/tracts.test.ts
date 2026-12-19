@@ -149,6 +149,12 @@ describe('readTrk', () => {
       'ends inside a streamline',
     );
     expect(() => readTrk(trkFile('RAX', las, body))).toThrow('48 orientations');
+    // A matrix with an all-zero column would flatten every streamline onto a plane.
+    expect(() => readTrk(trkFile('RAS', las.with(0, 0), body))).toThrow('48 orientations');
+  });
+
+  it('reads a lowercase voxel order, as nibabel does', () => {
+    close(readTrk(trkFile('ras', las, body)).points, written);
   });
 
   it('refuses a point that is not a finite position, or a matrix that makes none', () => {

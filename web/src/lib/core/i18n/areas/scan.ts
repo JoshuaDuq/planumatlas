@@ -123,7 +123,7 @@ export const en = {
     mghType:
       'This FreeSurfer volume’s voxel type is not one a scan is read from. mri_convert -odt float saves it as 32-bit floats.',
     mghGrid:
-      'This FreeSurfer volume states no orientation (its goodRASFlag is 0), so it cannot be placed.',
+      'This FreeSurfer volume states no valid orientation or voxel size, so it cannot be placed.',
     // DICOM files (core/user-scan/dicom.ts).
     dicomNone: 'No DICOM image was found, and this is not a NIfTI or FreeSurfer volume.',
     dicom: 'dcm2niix could not convert these DICOM files.',
@@ -510,7 +510,7 @@ export const fr: typeof en = {
     mghType:
       'Le type de voxel de ce volume FreeSurfer n’est pas de ceux dont une IRM est lue. mri_convert -odt float l’enregistre en flottants 32 bits.',
     mghGrid:
-      'Ce volume FreeSurfer n’indique aucune orientation (son goodRASFlag vaut 0) : il ne peut pas être placé.',
+      'Ce volume FreeSurfer n’indique aucune orientation ni taille de voxel valide : il ne peut pas être placé.',
     dicomNone: 'Aucune image DICOM n’a été trouvée, et ce n’est pas un volume NIfTI ou FreeSurfer.',
     dicom: 'dcm2niix n’a pas pu convertir ces fichiers DICOM.',
     dicomVolumes:

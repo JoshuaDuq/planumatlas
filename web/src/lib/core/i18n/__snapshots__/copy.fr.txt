@@ -3844,7 +3844,7 @@
    "mgh": "Ce fichier n’est pas un volume MGH de FreeSurfer.",
    "mghGzip": "Ce fichier .mgz n’a pas pu être décompressé<NNBSP>; il est peut-être tronqué ou endommagé.",
    "mghType": "Le type de voxel de ce volume FreeSurfer n’est pas de ceux dont une IRM est lue. mri_convert -odt float l’enregistre en flottants 32 bits.",
-   "mghGrid": "Ce volume FreeSurfer n’indique aucune orientation (son goodRASFlag vaut 0)<NNBSP>: il ne peut pas être placé.",
+   "mghGrid": "Ce volume FreeSurfer n’indique aucune orientation ni taille de voxel valide<NNBSP>: il ne peut pas être placé.",
    "dicomNone": "Aucune image DICOM n’a été trouvée, et ce n’est pas un volume NIfTI ou FreeSurfer.",
    "dicom": "dcm2niix n’a pas pu convertir ces fichiers DICOM.",
    "dicomVolumes": "Cette série se convertit en plusieurs volumes. Ouvrez une seule série 3D pondérée en T1.",

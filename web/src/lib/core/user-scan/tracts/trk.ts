@@ -105,9 +105,13 @@ export function readTrk(buffer: ArrayBuffer): Lines {
   if (scalars < 0 || scalars > 10 || properties < 0 || properties > 10)
     throw new Error('A TRK file holds 0 to 10 scalars and properties.');
   const order = new TextDecoder().decode(new Uint8Array(buffer, 948, 3));
-  const stated = orientation(order === '\0\0\0' ? 'LPS' : order);
+  const stated = orientation(order === '\0\0\0' ? 'LPS' : order.toUpperCase());
   const affine = orientation(axisCodes(toRas));
-  if (!stated || !affine)
+  const det =
+    toRas[0]! * (toRas[5]! * toRas[10]! - toRas[6]! * toRas[9]!) -
+    toRas[1]! * (toRas[4]! * toRas[10]! - toRas[6]! * toRas[8]!) +
+    toRas[2]! * (toRas[4]! * toRas[9]! - toRas[5]! * toRas[8]!);
+  if (!stated || !affine || !(Math.abs(det) > 0))
     throw new Error('The TRK header’s voxel order or matrix is not one of the 48 orientations.');
   // nibabel's ornt_transform(stated, affine) and inv_ornt_aff of it on the header's dimensions.
   const reorient = Array.from<number>({ length: 16 }).fill(0);
