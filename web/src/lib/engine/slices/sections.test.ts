@@ -916,6 +916,51 @@ function openViews(sections: BrainSections) {
   sections.emit();
 }
 
+test('a selection whose labels fail to load clears the outline of the one before', async () => {
+  const { model, tissues, sections } = fixture();
+  sections.setDisplay({ colours: false });
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(null, { status: 503 }));
+  const metadata = { shape: [4, 4, 4], order: 'F', voxel_to_surface_ras_mm: IDENTITY };
+  // Destrieux, loaded, labels the putamen on the last column; Julich-Brain's grid is not downloaded.
+  const atlases = {
+    destrieux: { labels: [{ region_id: null }, { region_id: 'aseg:left:12' }] },
+    julich: { ...metadata, labels: [{ region_id: null }, { region_id: 'julich:left:5' }] },
+  };
+  tissues.layers = new Map([
+    [
+      'destrieux',
+      {
+        volume: new Volume(
+          metadata,
+          new Uint16Array(64).map((_, index) => (index % 4 === 3 ? 1 : 0)),
+        ),
+        metadata: atlases.destrieux,
+      },
+    ],
+  ]);
+  tissues.loadMetadata = async () => {};
+  tissues.metadata = { atlases };
+  openViews(sections);
+  const row = () =>
+    Array.from(
+      sections.pixels(sections.slice(createFrame('axial', [1.5, 1.5, 1]))).slice(0, 16),
+    ).filter((_, index) => index % 4 === 0);
+  const select = (region: object) => {
+    model.state.selectedRegion = region;
+    model.dispatchEvent(new Event('change'));
+  };
+  select({ id: 'aseg:left:12' });
+  await vi.waitFor(() => assert.notEqual(sections.state.labels, null));
+  assert.deepEqual(row(), [100, 100, 127, 127]);
+  select({ id: 'julich:left:5' });
+  await vi.waitFor(() => assert.equal(error.mock.calls.length, 1));
+  assert.equal(sections.state.labels, null);
+  assert.deepEqual(row(), [100, 100, 100, 100]);
+  error.mockRestore();
+  sections.dispose();
+});
+
 test('the linked MRI names a voxel from its own colour grid before the first 3D cut', async () => {
   const { model, tissues, sections } = fixture();
   const alveus = { id: 'nextbrain:left:354', atlas: 'nextbrain' };

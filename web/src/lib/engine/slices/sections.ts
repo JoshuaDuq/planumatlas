@@ -736,7 +736,8 @@ export class BrainSections extends EventTarget {
    * the cut faces' colours while `colours` is on, and the selection's outline. The label grid
    * downloads the first time one is needed; `state.paint` and `state.labels` name what is drawn once
    * it is, so the planes are sampled again when it changes (SECT-38). A failed download is reported
-   * once and tried again when the paint, cut atlas, colours or selection change.
+   * once, leaves the planes without any of them, and is tried again when the paint, cut atlas,
+   * colours or selection change.
    */
   private async syncPaint(): Promise<void> {
     if (!this.volumes) return;
@@ -751,27 +752,27 @@ export class BrainSections extends EventTarget {
     if (key === this.paintKey) return;
     this.paintKey = key;
     const request = ++this.paintRequest;
-    if ((paint || colours || region) && wanted === this.failedLabels) return;
-    let drawn;
-    try {
-      drawn = await this.labelsToDraw(paint, colours, region, atlas);
-    } catch (error) {
-      // The linked MRI is drawn without them; this is not the cut's failure.
-      if (request === this.paintRequest) {
-        this.failedLabels = wanted;
-        console.error(error);
+    let drawn = null;
+    if (!((paint || colours || region) && wanted === this.failedLabels)) {
+      try {
+        drawn = await this.labelsToDraw(paint, colours, region, atlas);
+      } catch (error) {
+        // The linked MRI is drawn without them; this is not the cut's failure.
+        if (request === this.paintRequest) {
+          this.failedLabels = wanted;
+          console.error(error);
+        }
       }
-      return;
     }
     if (request !== this.paintRequest || this.disposed) return;
-    this.failedLabels = null;
-    this.shownPaint = drawn.paint;
-    this.shownColours = drawn.colours;
-    this.shownSelection = drawn.selection;
+    if (drawn) this.failedLabels = null;
+    this.shownPaint = drawn?.paint ?? null;
+    this.shownColours = drawn?.colours ?? null;
+    this.shownSelection = drawn?.selection ?? null;
     const before = JSON.stringify([this.state.paint, this.state.labels]);
-    this.state.paint = drawn.paint && { id: paint!.id, atlas };
+    this.state.paint = drawn?.paint ? { id: paint!.id, atlas } : null;
     this.state.labels =
-      drawn.colours || drawn.selection
+      drawn?.colours || drawn?.selection
         ? JSON.stringify([
             atlas,
             drawn.colours && fingerprint(JSON.stringify(drawn.colours.colors)),
