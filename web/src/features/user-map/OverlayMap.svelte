@@ -103,9 +103,12 @@
     });
   });
   // A statistical map waits for its threshold: the field takes focus once the file is read.
+  // Settings stay untracked, so editing another field leaves focus where it is.
   $effect(() => {
-    if (askThreshold && !Number.isFinite(layer.settings.threshold)) {
-      untrack(() => thresholdField?.focus());
+    if (askThreshold) {
+      untrack(() => {
+        if (!Number.isFinite(layer.settings.threshold)) thresholdField?.focus();
+      });
     }
   });
   const typed = $derived({

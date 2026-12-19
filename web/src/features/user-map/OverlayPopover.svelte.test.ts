@@ -271,6 +271,19 @@ test('a map read here asks for its threshold; one chosen in the list does not ta
   await expect.element(first).toHaveFocus();
 });
 
+test('editing the colour scale top of a map still without a threshold keeps focus there', async () => {
+  const { engines } = await opened(summary);
+  await userEvent.click(page.getByRole('button', { name: fr.add }));
+  choose('zstat2.nii');
+  await expect.poll(() => engines.maps[1]!.loading).toBe(true);
+  engines.maps[1]!.settle(summary);
+  await expect.element(page.getByLabelText(fr.threshold, { exact: true })).toHaveFocus();
+  const max = page.getByLabelText(fr.max, { exact: true });
+  await userEvent.click(max);
+  await userEvent.keyboard('9');
+  await expect.element(max).toHaveFocus();
+});
+
 test('FUNC-61 · a map’s colours are chosen beside its opacity, the second map’s other than the first’s', async () => {
   const { maps, engines } = await opened(summary);
   const colours = page.getByLabelText(fr.colours, { exact: true });
