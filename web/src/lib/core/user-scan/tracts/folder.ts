@@ -1,3 +1,4 @@
+import { ScanError } from '../scan-error.ts';
 import { pathOf } from '../path-of.ts';
 
 export { TRACTSEG_BUNDLES } from './bundles.ts';
@@ -18,12 +19,23 @@ export interface TractFolder {
 export function tractFolder(files: readonly File[]): TractFolder | null {
   const tracks = new Map<string, File>();
   const masks: File[] = [];
+  const roots = new Set<string>();
+  const paths = new Set<string>();
+  let duplicate = false;
   for (const file of files) {
-    const path = pathOf(file);
+    const path = pathOf(file).replaceAll('\\', '/');
     const track = TRACK.exec(path);
+    const matched = track ?? MASK.exec(path);
+    if (!matched) continue;
+    // Keep the common parent of TOM_trackings and bundle_segmentations, even in a ZIP.
+    roots.add(path.slice(0, matched.index));
+    if (paths.has(path)) duplicate = true;
+    paths.add(path);
     // A bundle tracked in both formats is read from its .tck, TractSeg's default format.
     if (track && (track[2] === 'tck' || !tracks.has(track[1]!))) tracks.set(track[1]!, file);
-    else if (MASK.test(path)) masks.push(file);
+    else if (!track) masks.push(file);
   }
-  return tracks.size ? { masks, tracks } : null;
+  if (!tracks.size) return null;
+  if (roots.size !== 1 || duplicate) throw new ScanError('tractAmbiguous');
+  return { masks, tracks };
 }

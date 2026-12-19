@@ -54,6 +54,7 @@ export type ScanFailure =
   | 'archiveAlone'
   | 'tractScan'
   | 'tractOnly'
+  | 'tractAmbiguous'
   | 'tractFolder'
   | 'tractFile'
   | 'tractFit';

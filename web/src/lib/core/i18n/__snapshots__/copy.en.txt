@@ -3892,6 +3892,7 @@
    "archiveAlone": "An archive is opened alone. Choose its ZIP file or its folder without other scans, subjects or archives.",
    "tractScan": "Tracts are added to an open scan. Open the T1 scan first, then choose its TractSeg folder.",
    "tractOnly": "While your scan is processed, only its TractSeg folder is added. Open another scan once it is ready.",
+   "tractAmbiguous": "Choose one TractSeg output folder with a single copy of each bundle file.",
    "tractFolder": "This TractSeg folder holds none of the bundles Planum draws. It needs bundle_segmentations and TOM_trackings with .tck or .trk files.",
    "tractFile": [
     "[\"Alpha\"] → \"The file Alpha cannot be read. Tracts are read from MRtrix .tck or TrackVis .trk version 2 files, and bundle masks from NIfTI files on one grid.\"",

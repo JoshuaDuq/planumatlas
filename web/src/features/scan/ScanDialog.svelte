@@ -227,8 +227,11 @@
       if (signal.aborted) return;
       // A TractSeg output folder holds many volumes and is no scan: its tracts join the open scan.
       // A subject folder that holds one is the subject, unless the open scan is still processed.
-      const tracts = tractFolder(found);
-      if (tracts && (scan.state.status === 'working' || !subjectFolders(found).length)) {
+      const tracts =
+        scan.state.status === 'working' || !subjectFolders(found).length
+          ? tractFolder(found)
+          : null;
+      if (tracts) {
         placing = { name, share: 0 };
         try {
           await scan.readTracts(tracts, name, (share) => (placing = { name, share }), signal);

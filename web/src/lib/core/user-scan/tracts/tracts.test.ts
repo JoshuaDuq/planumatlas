@@ -337,6 +337,19 @@ describe('tractFolder', () => {
       tractFolder([file('sub/mri/orig.mgz'), file('out/bundle_segmentations/AF_left.nii.gz')]),
     ).toBeNull();
   });
+
+  it('refuses trackings or masks from two output folders, and a file given twice', () => {
+    const ambiguous = expect.objectContaining({ code: 'tractAmbiguous' });
+    const tck = file('A/TOM_trackings/AF_left.tck');
+    const mask = file('A/bundle_segmentations/AF_left.nii.gz');
+    expect(() => tractFolder([tck, mask, file('B/TOM_trackings/CST_right.trk')])).toThrow(
+      ambiguous,
+    );
+    expect(() => tractFolder([tck, file('B/bundle_segmentations/CST_right.nii.gz')])).toThrow(
+      ambiguous,
+    );
+    expect(() => tractFolder([tck, mask, tck])).toThrow(ambiguous);
+  });
 });
 
 describe('rigid', () => {

@@ -165,6 +165,7 @@ export const en = {
       'Tracts are added to an open scan. Open the T1 scan first, then choose its TractSeg folder.',
     tractOnly:
       'While your scan is processed, only its TractSeg folder is added. Open another scan once it is ready.',
+    tractAmbiguous: 'Choose one TractSeg output folder with a single copy of each bundle file.',
     tractFolder:
       'This TractSeg folder holds none of the bundles Planum draws. It needs bundle_segmentations and TOM_trackings with .tck or .trk files.',
     tractFile: (file: string) =>
@@ -548,6 +549,8 @@ export const fr: typeof en = {
       'Les faisceaux s’ajoutent à une IRM ouverte. Ouvrez d’abord l’IRM T1, puis choisissez son dossier TractSeg.',
     tractOnly:
       'Pendant le traitement de votre IRM, seul son dossier TractSeg s’ajoute. Ouvrez une autre IRM une fois celle-ci prête.',
+    tractAmbiguous:
+      'Choisissez un seul dossier de résultats TractSeg contenant un exemplaire de chaque fichier de faisceau.',
     tractFolder:
       'Ce dossier TractSeg ne contient aucun des faisceaux que Planum dessine. Il lui faut bundle_segmentations et TOM_trackings avec des fichiers .tck ou .trk.',
     tractFile: (file: string) =>
