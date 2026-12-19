@@ -104,9 +104,11 @@ test('pick and inspect on the real model, then find a region by search', async (
   await hide.click();
   await expect(bar(page).getByText('1 part hidden')).toBeVisible();
   await expect(undo(page)).toBeFocused();
+  // The link is written after a debounce: wait for the hidden part before undoing it.
+  await expect.poll(() => app.hash(), { timeout: 30_000 }).toContain('hidden=');
   await page.keyboard.press('Enter');
   await expect(bar(page)).toHaveCount(0);
-  await expect.poll(() => app.hash()).not.toContain('hidden=');
+  await expect.poll(() => app.hash(), { timeout: 30_000 }).not.toContain('hidden=');
 
   // Find a region: open search from the region detail's header.
   await page.getByRole('button', { name: 'Search regions' }).click();
