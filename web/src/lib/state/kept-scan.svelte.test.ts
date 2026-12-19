@@ -126,6 +126,26 @@ test('a folder whose measures fail as it waits to be kept is not kept, and says 
   expect(keptScan(kept)).toBeNull();
 });
 
+test('a folder whose measures failed before it is kept leaves the scan kept before', async () => {
+  const kept = storage();
+  serveScan(built('sub-01_T1w.nii.gz'));
+  const before = await keepScan(kept);
+  serveScan(built('bert'), false);
+  const reason = new Error('The ribbon labels do not cut the parcels drawn');
+  failLocalFiles(reason);
+  const error = await keepScan(kept).catch((error: unknown) => error);
+  expect(refusal(error)).toEqual({ code: 'keepFailed', file: 'bert' });
+  expect((error as ScanError).cause).toBe(reason);
+  expect(keptScan(kept)).toEqual(before);
+});
+
+test.each(['{', 'null', '{}', '{"files":[]}'])(
+  'a note that names no kept scan reads as none: %s',
+  (note) => {
+    expect(keptScan({ getItem: () => note } as unknown as Storage)).toBeNull();
+  },
+);
+
 test('keepings and forgettings are written in the order asked, each of the scan open when asked', async () => {
   const kept = storage();
   serveScan(built('first.nii.gz'));
@@ -150,7 +170,8 @@ test('a scan kept from another tab takes the place: this page’s scan is no lon
   serveScan(built('mine.nii.gz'));
   const mine = await keepScan(kept);
   expect(keepsOpenScan(kept)).toBe(true);
-  // The other tab's note: its files are the same here.
+  // Simulate the other tab publishing its files and matching note.
+  await storedFiles((store) => store.put('theirs', 0));
   writePref(
     PREF_KEYS.keptScan,
     JSON.stringify({ ...mine, name: 'theirs.nii.gz', id: 'theirs' }),
@@ -185,7 +206,7 @@ test('forgets the kept scan', async () => {
 });
 
 test('refuses and removes a scan kept under an earlier format, or before the format was stamped', async () => {
-  for (const format of [undefined, SCAN_FORMAT - 1]) {
+  for (const format of [undefined, 1]) {
     const kept = storage();
     serveScan(built('sub-01_T1w.nii.gz', { 'aseg.volume': 'labels' }));
     const note = await keepScan(kept);
@@ -202,6 +223,16 @@ test('refuses and removes a scan kept under an earlier format, or before the for
       file: 'sub-01_T1w.nii.gz',
     });
   }
+});
+
+test('a version 2 scan is still readable before the next save', async () => {
+  const kept = storage();
+  serveScan(built('legacy.nii.gz'));
+  const note = await keepScan(kept);
+  await storedFiles((store) => store.delete(0));
+  writePref(PREF_KEYS.keptScan, JSON.stringify({ ...note, format: 2 }), kept);
+  expect(await openKeptScan(true, kept)).toEqual(ANATOMY);
+  expect(keepsOpenScan(kept)).toBe(true);
 });
 
 test('leaves a scan kept by a later Planum to it, and a page asked to open it says it is out of date', async () => {

@@ -24,8 +24,8 @@ let staged: ReadonlyMap<string, ArrayBuffer> | null = null;
 
 /** While the open anatomy's measures are made: settled once their files are served too. */
 let measuring: {
-  done: Promise<void>;
-  resolve: () => void;
+  done: Promise<ReadonlyMap<string, ArrayBuffer>>;
+  resolve: (files: ReadonlyMap<string, ArrayBuffer>) => void;
   reject: (error: unknown) => void;
 } | null = null;
 /** Why the open anatomy's measures failed: a file they were to give is refused with it. */
@@ -46,9 +46,11 @@ export function serveLocalAnatomy(
   staged = null;
   unmeasured = null;
   if (measured) return;
-  let resolve!: () => void;
+  let resolve!: (files: ReadonlyMap<string, ArrayBuffer>) => void;
   let reject!: (error: unknown) => void;
-  const done = new Promise<void>((yes, no) => ((resolve = yes), (reject = no)));
+  const done = new Promise<ReadonlyMap<string, ArrayBuffer>>(
+    (yes, no) => ((resolve = yes), (reject = no)),
+  );
   // A failure reaches each file waited for (`measuredLocalFile`); the store reports it.
   done.catch(() => {});
   measuring = { done, resolve, reject };
@@ -79,7 +81,7 @@ export function completeLocalFiles(given: ReadonlyMap<string, ArrayBuffer>): voi
     throw new Error('The measures change the manifest beyond its coordinate spaces');
   }
   opened = { ...opened, files: new Map([...opened.files, ...given]) };
-  measuring.resolve();
+  measuring.resolve(opened.files);
   measuring = null;
 }
 
@@ -96,7 +98,9 @@ export const measuringLocalFiles = (): boolean => measuring !== null;
 
 /** The open anatomy's files once its measures are among them. */
 export async function measuredLocalFiles(): Promise<ReadonlyMap<string, ArrayBuffer>> {
-  await measuring?.done;
+  // Capture the files immediately when complete. Another scan may open before the caller resumes.
+  if (measuring) return measuring.done;
+  if (unmeasured) throw unmeasured.error;
   if (!opened) throw new Error('No local anatomy is open.');
   return opened.files;
 }
@@ -152,8 +156,8 @@ export function measuredLocalFile(url: string | URL): Promise<ArrayBuffer> | und
     return Promise.reject(unmeasured.error);
   }
   if (!awaitsMeasures(url)) return undefined;
-  return measuring!.done.then(() => {
-    const bytes = opened?.files.get(name!);
+  return measuring!.done.then((files) => {
+    const bytes = files.get(name!);
     if (!bytes) throw new Error(`${name} is not a file of the local anatomy`);
     return bytes;
   });

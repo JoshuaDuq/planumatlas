@@ -54,7 +54,21 @@ export function serveScan(files: ReadonlyMap<string, ArrayBuffer>, measured = tr
 /** The scan kept in this browser, read from its note alone: the files stay where they are. */
 export function keptScan(storage: Storage | null = defaultStorage()): KeptScan | null {
   const note = readPref(PREF_KEYS.keptScan, storage);
-  return note === null ? null : (JSON.parse(note) as KeptScan);
+  if (!note) return null;
+  let kept: Partial<KeptScan> | null;
+  try {
+    kept = JSON.parse(note) as Partial<KeptScan> | null;
+  } catch {
+    // An unreadable note must not stop a published anatomy opening.
+    return null;
+  }
+  // What the Subject list reads; kept-files.ts checks the format and files before any are served.
+  return typeof kept?.id === 'string' &&
+    typeof kept.name === 'string' &&
+    Number.isSafeInteger(kept.bytes) &&
+    kept.anatomy?.id === SCAN_ANATOMY
+    ? (kept as KeptScan)
+    : null;
 }
 
 /** The scan open in this page is the kept one: no other tab has kept another or removed it since. */

@@ -95,6 +95,7 @@ test('the measures give no file of the first view again, and change the manifest
   await expect(measuredLocalFile(url('statistics.json'))).rejects.toBe(reason);
   expect(measuredLocalFile(url('a.glb'))).toBeUndefined();
   expect(measuredLocalFile('https://planum.test/models/cdmd/statistics.json')).toBeUndefined();
+  await expect(measuredLocalFiles()).rejects.toBe(reason);
   serveLocalAnatomy(ANATOMY, BASE, new Map([['manifest.json', manifest(['scanner'])]]));
   expect(measuredLocalFile(url('statistics.json'))).toBeUndefined();
 });

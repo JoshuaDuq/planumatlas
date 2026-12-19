@@ -1,9 +1,4 @@
-import {
-  localFiles,
-  measuredLocalFiles,
-  measuringLocalFiles,
-  stagedFiles,
-} from '../core/assets/local-anatomy.ts';
+import { localFiles, measuredLocalFiles, stagedFiles } from '../core/assets/local-anatomy.ts';
 import type { PublishedAnatomy } from '../core/assets/published-anatomy.ts';
 import { ScanError } from '../core/user-scan/scan-error.ts';
 import { describe, keptScan, serveScan, setOpenKept, type KeptScan } from './kept-scan.ts';
@@ -16,7 +11,11 @@ const STORE = 'files';
  * The format of a scan's built files (core/user-scan/files.ts). Raise it with any change to what a
  * scan builds: a scan kept under an earlier format is then refused and removed, not opened.
  */
-export const SCAN_FORMAT = 2;
+export const SCAN_FORMAT = 3;
+/** Format 2 has the same files without the keeping's id, and is read until the next keeping. */
+const LEGACY_FORMAT = 2;
+/** The key of the keeping's id beside its files, which are keyed by name. */
+const SAVE_ID = 0;
 
 const settled = <T>(request: IDBRequest<T>) =>
   new Promise<T>((resolve, reject) => {
@@ -61,6 +60,13 @@ function inTurn<T>(work: () => Promise<T>): Promise<T> {
   return done;
 }
 
+// Serialize the two storage APIs across tabs when Web Locks are available.
+// The ID stored with the files also protects against older tabs and interrupted writes.
+function exclusive<T>(work: () => Promise<T>): Promise<T> {
+  const locks = globalThis.navigator?.locks;
+  return locks ? locks.request(DATABASE, work) : work();
+}
+
 /**
  * Keeps the open scan's built files in this browser, in place of any scan kept before: its staged
  * build, with the registered atlases, once there is one; a folder's once it is measured. The scan
@@ -73,19 +79,14 @@ export async function keepScan(storage: Storage | null = defaultStorage()): Prom
   // Read now unless measures are due: a scan opened meanwhile, or while an earlier keeping is
   // written, is not the one kept.
   const staged = stagedFiles();
-  const measures = !staged && measuringLocalFiles() ? measuredLocalFiles() : null;
-  // Their failure is said in this keeping's turn.
-  measures?.catch(() => {});
+  const measures = measuredLocalFiles();
+  // Observe a failure immediately, and report it once this save reaches the front of the queue.
+  measures.catch(() => {});
   return inTurn(async () => {
-    // A keeping that waits on measures that fail keeps nothing.
-    const files =
-      staged ??
-      (measures
-        ? await measures.catch((cause: unknown) => {
-            throw new ScanError('keepFailed', { file: describe(open).name, cause });
-          })
-        : open);
-    return written(files, storage);
+    const files = await measures.catch((cause: unknown) => {
+      throw new ScanError('keepFailed', { file: describe(open).name, cause });
+    });
+    return exclusive(() => written(staged ?? files, storage));
   });
 }
 
@@ -109,14 +110,14 @@ async function written(
   try {
     await inStore('readwrite', (store) => {
       store.clear();
+      store.put(kept.id, SAVE_ID);
       for (const [file, bytes] of files) store.put(bytes, file);
     });
     try {
       storage.setItem(PREF_KEYS.keptScan, JSON.stringify(kept));
     } catch (error) {
       // The scan kept before is cleared already: without a note, the files written go too.
-      storage.removeItem(PREF_KEYS.keptScan);
-      await inStore('readwrite', (store) => store.clear());
+      await removeVersion(kept, storage, true);
       throw error;
     }
   } catch (error) {
@@ -131,10 +132,26 @@ async function written(
 
 /** Deletes the kept scan from this browser; the scan open in the page stays open. */
 export function forgetScan(storage: Storage | null = defaultStorage()): Promise<void> {
-  return inTurn(async () => {
-    writePref(PREF_KEYS.keptScan, null, storage);
-    setOpenKept(null);
-    await inStore('readwrite', (store) => store.clear());
+  return inTurn(() =>
+    exclusive(async () => {
+      writePref(PREF_KEYS.keptScan, null, storage);
+      setOpenKept(null);
+      await inStore('readwrite', (store) => store.clear());
+    }),
+  );
+}
+
+/** A failed restore may only discard the version it checked. A failed save still owns its files. */
+async function removeVersion(kept: KeptScan, storage: Storage | null, failedSave = false) {
+  await inStore('readwrite', (store) => {
+    const owner = store.get(SAVE_ID);
+    owner.onsuccess = () => {
+      if (owner.result !== undefined && owner.result !== kept.id) return;
+      if (!failedSave && keptScan(storage)?.id !== kept.id) return;
+      store.clear();
+      writePref(PREF_KEYS.keptScan, null, storage);
+      setOpenKept(null);
+    };
   });
 }
 
@@ -144,7 +161,7 @@ async function refuse(
   kept: KeptScan,
   storage: Storage | null,
 ): Promise<ScanError> {
-  await forgetScan(storage);
+  await removeVersion(kept, storage);
   return new ScanError(code, { file: kept.name });
 }
 
@@ -158,6 +175,10 @@ export async function openKeptScan(
   restore: boolean,
   storage: Storage | null = defaultStorage(),
 ): Promise<PublishedAnatomy | ScanError | null> {
+  return inTurn(() => exclusive(() => readKeptScan(restore, storage)));
+}
+
+async function readKeptScan(restore: boolean, storage: Storage | null) {
   const kept = keptScan(storage);
   if (!kept) return null;
   if ((kept.format ?? 0) > SCAN_FORMAT) {
@@ -166,22 +187,33 @@ export async function openKeptScan(
       code: 'asset-updated',
     });
   }
-  if (kept.format !== SCAN_FORMAT || !kept.files) return refuse('keptOld', kept, storage);
+  if ((kept.format !== SCAN_FORMAT && kept.format !== LEGACY_FORMAT) || !kept.files)
+    return refuse('keptOld', kept, storage);
   let stored: Map<string, ArrayBuffer | null>;
   try {
-    const [names, contents] = await inStore(
+    const [names, owner, contents] = await inStore(
       'readonly',
       (store) =>
         [
           store.getAllKeys(),
+          store.get(SAVE_ID) as IDBRequest<string | undefined>,
           restore ? (store.getAll() as IDBRequest<ArrayBuffer[]>) : null,
         ] as const,
     );
-    stored = new Map(names.result.map((name, at) => [String(name), contents?.result[at] ?? null]));
+    if (keptScan(storage)?.id !== kept.id) return null;
+    if (owner.result !== undefined && owner.result !== kept.id) {
+      // The note and the files belong to different saves. Leave both untouched.
+      return new ScanError('keptFiles', { file: kept.name });
+    }
+    if (kept.format === SCAN_FORMAT && owner.result === undefined)
+      return refuse('keptFiles', kept, storage);
+    stored = new Map();
+    names.result.forEach((name, at) => {
+      if (name !== SAVE_ID) stored.set(String(name), contents?.result[at] ?? null);
+    });
   } catch (error) {
     if (!(error instanceof DOMException)) throw error;
-    // The browser cannot read its own files back: the note goes, the files are beyond reach.
-    writePref(PREF_KEYS.keptScan, null, storage);
+    // A transient read failure is not evidence that the stored scan has gone.
     return new ScanError('keptFiles', { file: kept.name, cause: error });
   }
   const sizes = Object.entries(kept.files);

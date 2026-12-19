@@ -69,6 +69,7 @@ async function keepFiles(sizes: Record<string, number>) {
     opening.onsuccess = () => resolve(opening.result);
   });
   const transaction = database.transaction('files', 'readwrite');
+  transaction.objectStore('files').put('kept', 0);
   for (const [name, size] of Object.entries(sizes)) {
     transaction.objectStore('files').put(new ArrayBuffer(size), name);
   }
