@@ -148,8 +148,9 @@ describe('readScan', () => {
     ).rejects.toThrow(placement);
   });
 
-  it('stops a higher-coded qform 1 mm from the sform, and reads one within 0.1 mm of it', async () => {
+  it('stops a higher-coded qform 1 mm or 0.15 mm from the sform, and reads one within 0.1 mm of it', async () => {
     await expect(readScan(file(2, 1, [-2, -3, -3]))).rejects.toThrow(placement);
+    await expect(readScan(file(2, 1, [-2, -3, -3.85]))).rejects.toThrow(placement);
     await expect(readScan(file(2, 1, [-2, -3, -4.09]))).resolves.toMatchObject({
       shape: [4, 5, 6],
     });
@@ -179,14 +180,17 @@ describe('checkPlacement', () => {
       axis < 3 ? [...row.slice(0, 3), row[3] + centre[axis]!] : [...row],
     );
 
-  it('passes labels centred on the scan', () => {
+  it('passes labels centred on the scan, or within 0.1 mm of its centre', () => {
     expect(() => checkPlacement(scan, labels([10, -20, 30]))).not.toThrow();
+    expect(() => checkPlacement(scan, labels([10, -20, 30.05]))).not.toThrow();
   });
 
   it('stops labels centred elsewhere, as a qform apart from the sform places them', () => {
-    expect(() => checkPlacement(scan, labels([10, -20, 31]))).toThrow(
-      expect.objectContaining({ constructor: ScanError, code: 'placement' }),
-    );
+    for (const z of [31, 30.15]) {
+      expect(() => checkPlacement(scan, labels([10, -20, z]))).toThrow(
+        expect.objectContaining({ constructor: ScanError, code: 'placement' }),
+      );
+    }
   });
 });
 
