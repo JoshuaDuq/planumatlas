@@ -3442,6 +3442,7 @@
    "[\"Alpha\",\"\",\"Alpha\",\"\"] → \"throws v1.toFixed is not a function\"",
    "[\"\",\"Alpha\",\"\",\"Alpha\"] → \"throws v1.toFixed is not a function\""
   ],
+  "areasFailed": "The visual areas could not be loaded.",
   "legendOutlines": "Borders of the named visual areas",
   "sources": "Sources",
   "dataset": "HCP 7T retinotopy (Benson et al. 2018)",
@@ -4466,7 +4467,8 @@
    "[\"Alpha\"] → \"We add the midthickness area of vertices whose predicted receptive-field centres lie inside or on the dot. Hatching marks the part with centres farther than Alpha from fixation, beyond the HCP stimulus. The map’s colours show a different quantity, predicted response strength.\"",
    "[\"\"] → \"We add the midthickness area of vertices whose predicted receptive-field centres lie inside or on the dot. Hatching marks the part with centres farther than  from fixation, beyond the HCP stimulus. The map’s colours show a different quantity, predicted response strength.\""
   ],
-  "credit": "HCP acknowledgement"
+  "credit": "HCP acknowledgement",
+  "creditFailed": "HCP acknowledgement unavailable."
  },
  "highlight-sets": {
   "intro": "Collect regions across layers. Apply your draft to update the highlights without switching layers.",

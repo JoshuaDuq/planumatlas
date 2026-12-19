@@ -21,7 +21,8 @@
   async function compare(event: MouseEvent) {
     instant = isKeyboardActivation(event);
     Panel ??= (await import('./LanguageParcels.svelte')).default;
-    comparing = true;
+    // The reader may have left the map while the chunk downloaded.
+    if (model.open && tools) comparing = true;
   }
 
   const copy = $derived(model.lang === 'fr' ? words.fr : words.en);

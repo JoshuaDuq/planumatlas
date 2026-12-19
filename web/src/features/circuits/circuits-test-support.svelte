@@ -10,8 +10,9 @@
   import RelatedCircuits from './RelatedCircuits.svelte';
   import VisualFieldMap from './VisualFieldMap.svelte';
   import type { World } from './circuits-test-world.ts';
+  import type { StudyTools } from './landmark-sections.ts';
 
-  let { world }: { world: World } = $props();
+  let { world, study }: { world: World; study?: StudyTools } = $props();
 
   let announcer: HTMLElement;
   onMount(() => attachAnnouncer(announcer));
@@ -29,7 +30,7 @@
   <div class="bar"><CircuitStepper {model} /></div>
   <CircuitList {model} showShortcut={true} elsewhere={() => []} onElsewhere={() => {}} />
   <div class="detail">
-    <CircuitProfile {model} />
+    <CircuitProfile {model} {study} />
     <VisualFieldMap model={model.map} />
     <CircuitStatus {model} />
     <!-- Stands for RegionDetail, which reads the same flag. -->

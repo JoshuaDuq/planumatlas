@@ -3442,6 +3442,7 @@
    "[\"Alpha\",\"\",\"Alpha\",\"\"] → \"throws value.toFixed is not a function\"",
    "[\"\",\"Alpha\",\"\",\"Alpha\"] → \"throws value.toFixed is not a function\""
   ],
+  "areasFailed": "Les aires visuelles n’ont pas pu être chargées.",
   "legendOutlines": "Limites des aires visuelles nommées",
   "sources": "Sources",
   "dataset": "Rétinotopie 7T du HCP (Benson et al. 2018)",
@@ -4466,7 +4467,8 @@
    "[\"Alpha\"] → \"Nous additionnons la surface à mi-épaisseur des sommets dont le centre prédit du champ récepteur tombe dans le point ou sur son bord. Les hachures indiquent la part dont les centres dépassent Alpha de la fixation, au-delà du stimulus HCP. Les couleurs de la carte indiquent l’intensité de la réponse prédite.\"",
    "[\"\"] → \"Nous additionnons la surface à mi-épaisseur des sommets dont le centre prédit du champ récepteur tombe dans le point ou sur son bord. Les hachures indiquent la part dont les centres dépassent  de la fixation, au-delà du stimulus HCP. Les couleurs de la carte indiquent l’intensité de la réponse prédite.\""
   ],
-  "credit": "Remerciements au HCP"
+  "credit": "Remerciements au HCP",
+  "creditFailed": "Remerciements au HCP indisponibles."
  },
  "highlight-sets": {
   "intro": "Réunissez des régions de plusieurs couches. Appliquer modifie les surlignages et conserve les couches actuelles.",

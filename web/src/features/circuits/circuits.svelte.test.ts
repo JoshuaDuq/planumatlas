@@ -13,6 +13,7 @@ import { expectAxeClean, withMedia } from '../../lib/ui/a11y-test-support.ts';
 import '../../app/layout.css';
 import { createWorld, deferred, manifest, type World } from './circuits-test-world.ts';
 import Fixture from './circuits-test-support.svelte';
+import type { StudyTools } from './landmark-sections.ts';
 
 let world: World;
 
@@ -151,6 +152,39 @@ describe('the whole route', () => {
     await userEvent.click(control('previous'));
     await expect.poll(() => world.lesson.state.route).toBe(true);
     expect(document.activeElement).toBe(start().element());
+  });
+
+  test('Tour landmarks on MRI pressed before the route closes stays shut when the route reopens', async () => {
+    let loads = 0;
+    const study = {
+      manifest,
+      sections: {
+        load: () => {
+          loads++;
+          return new Promise<never>(() => {});
+        },
+      },
+    } as unknown as StudyTools;
+    world = createWorld({});
+    world.session.setExplorer('circuits');
+    render(Fixture, { world, study });
+    await openRoute('vision');
+    const sections = () =>
+      page.getByRole('button', { name: t('en', 'circuits').landmarkSections }).element();
+    (sections() as HTMLElement).click();
+    // The reader leaves the tab while the dialog's chunk downloads.
+    world.session.setExplorer('anatomy');
+    flushSync();
+    await import('./LandmarkSections.svelte');
+    await new Promise((done) => setTimeout(done));
+    world.session.setExplorer('circuits');
+    flushSync();
+    expect(document.querySelector('dialog[open]')).toBeNull();
+    expect(loads).toBe(0);
+    // A press on the route still opens it.
+    await userEvent.click(sections());
+    await expect.poll(() => loads).toBe(1);
+    expect(document.querySelector('dialog[open]')).not.toBeNull();
   });
 
   test('is French in French', async () => {

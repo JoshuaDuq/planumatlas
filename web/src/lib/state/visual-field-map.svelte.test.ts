@@ -12,16 +12,20 @@ function fixture() {
   const calls: unknown[][] = [];
   // Each `showAreas` call's download, which the test lets finish; awaiting it in a test runs after the
   // sync's own handler, which was attached first.
-  const downloads: { resolve: () => void; promise: Promise<void> }[] = [];
+  const downloads: {
+    resolve: () => void;
+    reject: (error: unknown) => void;
+    promise: Promise<void>;
+  }[] = [];
   const visualField = {
     available: true,
     show: (map: { dot: VisualFieldDot | null } | null) => calls.push(['show', map?.dot ?? null]),
     setProbing: (probing: boolean) => calls.push(['probing', probing]),
     showAreas: (on: boolean) => {
       calls.push(['showAreas', on]);
-      let resolve!: () => void;
-      const promise = new Promise<void>((done) => (resolve = done));
-      downloads.push({ resolve, promise });
+      let resolve!: () => void, reject!: (error: unknown) => void;
+      const promise = new Promise<void>((done, fail) => ((resolve = done), (reject = fail)));
+      downloads.push({ resolve, reject, promise });
       return promise;
     },
   };
@@ -121,6 +125,25 @@ test('a switch turned back off before the anchors arrive leaves the areas unname
   downloads[0]!.resolve();
   await downloads[0]!.promise;
   expect(map.areasShown).toBe(false);
+  stop();
+});
+
+test('outlines that failed to load are kept as the failure, drawn off, and the switch turned on again asks anew', async () => {
+  const { calls, downloads, map, set, stop } = fixture();
+  set('circuits', { ...CLOSED, map: 'visual-field', dot });
+  map.nameAreas(true);
+  flushSync();
+  const error = new Error('offline');
+  downloads.at(-1)!.reject(error);
+  await downloads.at(-1)!.promise.catch(() => undefined);
+  expect(map.areasFailure).toBe(error);
+  flushSync();
+  expect(calls.at(-1)).toEqual(['showAreas', false]);
+  expect(map.areasShown).toBe(false);
+  map.nameAreas(true);
+  flushSync();
+  expect(map.areasFailure).toBeNull();
+  expect(calls.at(-1)).toEqual(['showAreas', true]);
   stop();
 });
 

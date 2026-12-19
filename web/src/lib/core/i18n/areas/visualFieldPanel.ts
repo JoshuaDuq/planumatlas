@@ -75,6 +75,7 @@ export const en = {
     'Outlines and names the 25 areas of a maximum-probability atlas from 53 people (Wang et al. 2015). It names the cortex only: no visual field position is predicted beyond V3, and the small areas vary most between people.',
   areasAgreement: (side: 'left' | 'right', v1: number, v2: number, v3: number) =>
     `In the ${side} hemisphere, the atlas’s V1, V2 and V3 overlap the predicted ones at Dice ${v1.toFixed(2)}, ${v2.toFixed(2)} and ${v3.toFixed(2)}.`,
+  areasFailed: 'The visual areas could not be loaded.',
   legendOutlines: 'Borders of the named visual areas',
   sources: 'Sources',
   dataset: 'HCP 7T retinotopy (Benson et al. 2018)',
@@ -145,6 +146,7 @@ export const fr: typeof en = {
     'Délimite et nomme les 25 aires d’un atlas de probabilité maximale établi chez 53 personnes (Wang et al. 2015). Il nomme seulement le cortex : aucune position dans le champ visuel n’est prédite au-delà de V3, et les petites aires varient le plus d’une personne à l’autre.',
   areasAgreement: (side: 'left' | 'right', v1: number, v2: number, v3: number) =>
     `Dans l’hémisphère ${side === 'left' ? 'gauche' : 'droit'}, les V1, V2 et V3 de l’atlas recouvrent ceux prédits avec un Dice de ${dice(v1)}, ${dice(v2)} et ${dice(v3)}.`,
+  areasFailed: 'Les aires visuelles n’ont pas pu être chargées.',
   legendOutlines: 'Limites des aires visuelles nommées',
   sources: 'Sources',
   dataset: 'Rétinotopie 7T du HCP (Benson et al. 2018)',

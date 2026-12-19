@@ -6,7 +6,9 @@
 -->
 <script lang="ts">
   import { tick } from 'svelte';
+  import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
   import { percent } from '../../lib/core/format.ts';
+  import { codeOf } from '../../lib/core/i18n/errors.ts';
   import * as words from '../../lib/core/i18n/areas/visualFieldPanel.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import {
@@ -38,7 +40,8 @@
   async function comparePositions(event: MouseEvent) {
     instant = isKeyboardActivation(event);
     Sweep ??= (await import('./FieldSweep.svelte')).default;
-    sweepOpen = true;
+    // The reader may have left the map, or hidden a hemisphere, while the chunk downloaded.
+    if (model.open && !model.hidden && model.territories) sweepOpen = true;
   }
   const record = $derived(model.retinotopy);
   const maximum = $derived(record.maximum_eccentricity_deg);
@@ -82,8 +85,10 @@
   const agreement = $derived(record.hemispheres[model.side].agreement_dice.V1!);
 
   // The territories download on the map's first showing; a failure is said in the panel.
-  $effect(() => {
+  const loadTerritories = () =>
     model.loadTerritories().catch((error: unknown) => console.error(error));
+  $effect(() => {
+    void loadTerritories();
   });
 
   let disc = $state<SVGSVGElement | null>(null);
@@ -142,6 +147,21 @@
     }
   }
 </script>
+
+<!-- A download failed: Retry, or Reload once a newer deploy changed the file. -->
+{#snippet failure(error: unknown, message: string, retry: () => unknown)}
+  {@const stale = codeOf(error) === 'asset-updated'}
+  <p class="note">
+    <span role="alert">{stale ? t(model.lang, 'errors').updated : message}</span>
+    <button
+      type="button"
+      class="link"
+      onclick={() => (stale ? reloadWithoutStoredModels() : void retry())}
+    >
+      {stale ? t(model.lang, 'errors').reload : t(model.lang, 'viewport').retry}
+    </button>
+  </p>
+{/snippet}
 
 {#if model.open}
   <section class="visual-field" aria-labelledby="visual-field-title">
@@ -274,8 +294,10 @@
           />
         {/if}
       {/if}
+    {:else if model.failure}
+      {@render failure(model.failure, copy.loadFailed, loadTerritories)}
     {:else}
-      <p class="note">{model.failed ? copy.loadFailed : copy.loading}</p>
+      <p class="note">{copy.loading}</p>
     {/if}
     {#if beyond}
       <p class="note caution">{copy.extrapolated(measured)}</p>
@@ -305,7 +327,9 @@
         bind:checked={() => model.areasNamed, (on) => model.nameAreas(on)}
       />
       <p class="note">{copy.areasNote}</p>
-      {#if model.areasNamed}
+      {#if model.areasFailure}
+        {@render failure(model.areasFailure, copy.areasFailed, () => model.nameAreas(true))}
+      {:else if model.areasNamed}
         {@const named = record.hemispheres[model.side].agreement_dice}
         <p class="note">
           {copy.areasAgreement(model.side, named.V1!.wang!, named.V2!.wang!, named.V3!.wang!)}
@@ -321,7 +345,7 @@
       </li>
       <li><span class="swatch line" aria-hidden="true"></span>{copy.legendLine(measured)}</li>
       <li><span class="swatch areas" aria-hidden="true"></span>{copy.legendAreas}</li>
-      {#if model.areasNamed}
+      {#if model.areasNamed && !model.areasFailure}
         <li><span class="swatch outline" aria-hidden="true"></span>{copy.legendOutlines}</li>
       {/if}
     </ul>

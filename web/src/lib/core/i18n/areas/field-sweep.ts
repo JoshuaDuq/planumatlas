@@ -26,6 +26,7 @@ export const en = {
   method: (limit: string) =>
     `We add the midthickness area of vertices whose predicted receptive-field centres lie inside or on the dot. Hatching marks the part with centres farther than ${limit} from fixation, beyond the HCP stimulus. The map’s colours show a different quantity, predicted response strength.`,
   credit: 'HCP acknowledgement',
+  creditFailed: 'HCP acknowledgement unavailable.',
 };
 export const fr = {
   intro: (radius: string) =>
@@ -56,4 +57,5 @@ export const fr = {
   method: (limit: string) =>
     `Nous additionnons la surface à mi-épaisseur des sommets dont le centre prédit du champ récepteur tombe dans le point ou sur son bord. Les hachures indiquent la part dont les centres dépassent ${limit} de la fixation, au-delà du stimulus HCP. Les couleurs de la carte indiquent l’intensité de la réponse prédite.`,
   credit: 'Remerciements au HCP',
+  creditFailed: 'Remerciements au HCP indisponibles.',
 };

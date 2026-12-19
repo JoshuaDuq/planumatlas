@@ -25,6 +25,7 @@ export function createVisualFieldMapStore(lesson: Pick<LessonStore, 'moveDot'>) 
   let area = $state.raw<NamedVisualArea | null | undefined>(undefined);
   let areasNamed = $state(false);
   let areasShown = $state(false);
+  let areasFailure = $state.raw<unknown>(null);
   return {
     get reading() {
       return reading;
@@ -39,6 +40,14 @@ export function createVisualFieldMapStore(lesson: Pick<LessonStore, 'moveDot'>) 
     },
     nameAreas(on: boolean) {
       areasNamed = on;
+      areasFailure = null;
+    },
+    /** Why the outlines failed to load; null otherwise. `nameAreas` clears it and tries again. */
+    get areasFailure() {
+      return areasFailure;
+    },
+    failAreas(error: unknown) {
+      areasFailure = error;
     },
     /** The stage outlines the areas and can say where their names stand (`syncVisualFieldMap`). */
     get areasShown() {
@@ -73,7 +82,7 @@ const sameDot = (a: VisualFieldDot | null, b: VisualFieldDot | null) =>
 export function syncVisualFieldMap(
   visualField: Pick<EngineVisualField, 'available' | 'show' | 'setProbing' | 'showAreas'>,
   view: Pick<ViewStore, 'current'>,
-  map: Pick<VisualFieldMapStore, 'areasNamed' | 'setAreasShown'>,
+  map: Pick<VisualFieldMapStore, 'areasNamed' | 'setAreasShown' | 'areasFailure' | 'failAreas'>,
 ) {
   if (!visualField.available) return;
   // The dot last drawn. Only a new dot is drawn: a redraw of the same one would turn the hemispheres
@@ -90,7 +99,7 @@ export function syncVisualFieldMap(
   });
   let outlined = false;
   $effect(() => {
-    const on = visualFieldMapOpen(view.current) && map.areasNamed;
+    const on = visualFieldMapOpen(view.current) && map.areasNamed && !map.areasFailure;
     untrack(() => {
       if (on === outlined) return;
       outlined = on;
@@ -100,7 +109,10 @@ export function syncVisualFieldMap(
         () => {
           if (outlined === on) map.setAreasShown(on);
         },
-        (error: unknown) => console.error(error),
+        (error: unknown) => {
+          console.error(error);
+          if (outlined === on) map.failAreas(error);
+        },
       );
     });
   });

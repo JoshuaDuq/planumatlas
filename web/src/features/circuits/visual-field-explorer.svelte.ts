@@ -34,7 +34,7 @@ export interface VisualFieldExplorerDeps {
 export function createVisualFieldExplorer(deps: VisualFieldExplorerDeps) {
   const { view, excursions, lesson, store, visualField, retinotopy, tours, openTour } = deps;
   let territories = $state.raw<VisualFieldTerritories | null>(null);
-  let failed = $state(false);
+  let failure = $state.raw<unknown>(null);
   // The last dot shown, which the map opens on again.
   let lastDot = START_DOT;
   let title: HTMLElement | null = null;
@@ -47,14 +47,14 @@ export function createVisualFieldExplorer(deps: VisualFieldExplorerDeps) {
   const side = $derived<FieldHemisphere>(hemisphereFor(dot) ?? 'left');
   const territory = $derived(territories && territoryOf(territories, dot));
 
-  /** Downloads the territories on the map's first showing. */
+  /** Downloads the territories on the map's first showing, and again on Retry. */
   async function loadTerritories() {
     if (territories) return;
-    failed = false;
+    failure = null;
     try {
       territories = await visualField.territories();
     } catch (error) {
-      failed = true;
+      failure = error;
       throw error;
     }
   }
@@ -90,6 +90,10 @@ export function createVisualFieldExplorer(deps: VisualFieldExplorerDeps) {
     nameAreas(on: boolean) {
       store.nameAreas(on);
     },
+    /** Why the outlines failed to load; null otherwise. */
+    get areasFailure() {
+      return store.areasFailure;
+    },
     get side() {
       return side;
     },
@@ -104,8 +108,9 @@ export function createVisualFieldExplorer(deps: VisualFieldExplorerDeps) {
     forgetReading() {
       store.forgetReading();
     },
-    get failed() {
-      return failed;
+    /** Why the territories failed to load; null otherwise. */
+    get failure() {
+      return failure;
     },
 
     loadTerritories,

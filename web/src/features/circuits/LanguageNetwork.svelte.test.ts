@@ -6,9 +6,13 @@ import { page } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
 import { t } from '../../lib/core/i18n/index.ts';
 import { en as panelEn } from '../../lib/core/i18n/areas/languageNetworkPanel.ts';
+import { en as parcelsEn } from '../../lib/core/i18n/areas/language-parcels.ts';
 import type { ViewStore } from '../../lib/state/view.svelte.ts';
 import type { Language } from '../../lib/types/index.ts';
-import type { LanguageNetwork as LanguageNetworkRecord } from '../../lib/types/manifest.ts';
+import type {
+  LanguageNetwork as LanguageNetworkRecord,
+  Manifest,
+} from '../../lib/types/manifest.ts';
 import { expectAxeClean } from '../../lib/ui/a11y-test-support.ts';
 import '../../styles/index.css';
 import LanguageNetwork from './LanguageNetwork.svelte';
@@ -102,4 +106,42 @@ test('LANG-07 the sources open in a new tab, the atlas first', () => {
 test('LANG-07 nothing is drawn while another map is open', () => {
   mount('en', 'body-map');
   expect(document.querySelector('#language-network-title')).toBeNull();
+});
+
+test('LANG-07 overlap by region pressed before the map closes stays shut when the map reopens', async () => {
+  const shown = { circuit: null, step: 0, visited: [], route: false, map: 'language-network' };
+  const current = $state({ explorer: 'circuits', lang: 'en', lesson: shown });
+  const model = createLanguageNetworkExplorer({
+    view: { current } as unknown as Pick<ViewStore, 'current'>,
+    excursions: { openCortexMap: async () => undefined },
+    record,
+  });
+  const reads: string[] = [];
+  const tools = {
+    manifest: { anatomy: { id: 'cdmd', display_name: 'CDMD' } } as unknown as Manifest,
+    initial: 'destrieux',
+    read: (atlas: string) => {
+      reads.push(atlas);
+      return new Promise<never>(() => {});
+    },
+    prepare: async () => {},
+    open: async () => {},
+  };
+  render(LanguageNetwork, { props: { model, tools } });
+  flushSync();
+  const button = () => page.getByRole('button', { name: parcelsEn.title }).element() as HTMLElement;
+  button().click();
+  // Another map opens while the panel's chunk downloads.
+  current.lesson = { ...shown, map: 'body-map' };
+  flushSync();
+  await import('./LanguageParcels.svelte');
+  await new Promise((done) => setTimeout(done));
+  current.lesson = shown;
+  flushSync();
+  expect(document.querySelector('dialog[open]')).toBeNull();
+  expect(reads).toEqual([]);
+  // A press on the open map still opens it.
+  button().click();
+  await expect.poll(() => reads).toEqual(['destrieux']);
+  expect(document.querySelector('dialog[open]')).not.toBeNull();
 });

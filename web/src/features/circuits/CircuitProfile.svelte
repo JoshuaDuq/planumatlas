@@ -18,8 +18,10 @@
     instant = $state(false);
   async function sections(event: MouseEvent) {
     instant = isKeyboardActivation(event);
+    const id = model.circuit?.id;
     Study ??= (await import('./LandmarkSections.svelte')).default;
-    studying = true;
+    // The reader may have left the route, or opened another, while the chunk downloaded.
+    if (model.route && model.circuit?.id === id && study) studying = true;
   }
 
   const lang = $derived(model.lang);

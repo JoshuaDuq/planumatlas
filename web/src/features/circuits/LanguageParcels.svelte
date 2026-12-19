@@ -150,7 +150,8 @@
       open = false;
       await tick();
       await launch(row.position, keyboard);
-    } catch {
+    } catch (error) {
+      console.error(error);
       if (current === request) mriError = true;
     } finally {
       if (current === request) opening = false;

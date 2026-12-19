@@ -51,15 +51,26 @@
   let area = $state<SweepArea>('all');
   let extent = $state<number>();
   let selected = $state(STEPS_PER_SIDE);
-  let credit = $state('');
+  let credit = $state(''),
+    failed = $state(false),
+    attempt = $state(0);
   $effect(() => {
-    if (open && !credit)
-      void fetchReferenceLibrary(ASSET_BASE).then(
-        (library) => {
-          credit = library.hcpAcknowledgement;
-        },
-        () => {},
-      );
+    void attempt;
+    if (!open || credit) return;
+    let current = true;
+    failed = false;
+    void fetchReferenceLibrary(ASSET_BASE).then(
+      (library) => {
+        if (current) credit = library.hcpAcknowledgement;
+      },
+      (error: unknown) => {
+        console.error(error);
+        if (current) failed = true;
+      },
+    );
+    return () => {
+      current = false;
+    };
   });
   const dot = $derived(model.dot);
   const offset = $derived(Math.hypot(dot.x, dot.y));
@@ -232,7 +243,12 @@
                 {lang}
               >
                 {copy.credit}
-              </ExternalLink>{/if}
+              </ExternalLink>
+              {#if failed}
+                <p role="alert">{copy.creditFailed}</p>
+                <button type="button" onclick={() => attempt++}>{t(lang, 'viewport').retry}</button>
+              {/if}
+            {/if}
           </div>
         </Disclosure>
       </div>
