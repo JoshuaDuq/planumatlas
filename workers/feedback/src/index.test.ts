@@ -358,3 +358,23 @@ test('says the relay failed, readably by the form, when Email Routing refuses th
     [[refusal]],
   );
 });
+
+test('says the relay failed, readably by the form, when the rate limit fails', async (t) => {
+  const { env, sent } = relay();
+  const failure = new Error('rate limiter unavailable');
+  env.LIMIT.limit = async () => {
+    throw failure;
+  };
+  const logged = t.mock.method(console, 'error', () => {});
+  const response = await worker.fetch(
+    post(JSON.stringify({ name: '', message: 'Hi', view: VIEW })),
+    env,
+  );
+  assert.equal(response.status, 502);
+  assert.equal(response.headers.get('Access-Control-Allow-Origin'), 'https://planumatlas.com');
+  assert.deepEqual(
+    logged.mock.calls.map((call) => call.arguments),
+    [[failure]],
+  );
+  assert.deepEqual(sent, []);
+});

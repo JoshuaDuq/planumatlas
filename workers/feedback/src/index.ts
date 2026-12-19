@@ -131,7 +131,15 @@ export default {
     }
     const ip = request.headers.get('cf-connecting-ip');
     if (!ip) throw new Error('Request without cf-connecting-ip');
-    if (!(await env.LIMIT.limit({ key: sender(ip) })).success) {
+    let limited: boolean;
+    try {
+      limited = !(await env.LIMIT.limit({ key: sender(ip) })).success;
+    } catch (error) {
+      // Answered with CORS headers, so the form reads the relay's failure, not a lost connection.
+      console.error(error);
+      return new Response(null, { status: 502, headers: CORS });
+    }
+    if (limited) {
       // Exposed, so the form can say how long to wait.
       return new Response(null, {
         status: 429,
