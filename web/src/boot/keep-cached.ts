@@ -13,11 +13,20 @@ export function keepAnatomyCached(): void {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
   navigator.serviceWorker
     .register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL })
-    // The atlas works without it, but a missing or broken sw.js should not pass unseen.
-    .catch((error) => {
-      releaseUnseen();
-      console.warn('Service worker registration failed:', error);
-    });
+    .then(
+      (registration) => {
+        // A failed install (service-worker.ts storeShell) leaves `ready` pending: no worker takes the copies.
+        const installing = registration.installing;
+        installing?.addEventListener('statechange', () => {
+          if (installing.state === 'redundant' && !registration.active) releaseUnseen();
+        });
+      },
+      // The atlas works without it, but a missing or broken sw.js should not pass unseen.
+      (error) => {
+        releaseUnseen();
+        console.warn('Service worker registration failed:', error);
+      },
+    );
   void navigator.serviceWorker.ready.then((registration) =>
     handOverUnseen((file) => registration.active!.postMessage(file)),
   );

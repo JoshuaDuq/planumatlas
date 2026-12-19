@@ -16,6 +16,9 @@ vi.mock('../lib/core/assets/asset-cache.ts', () => ({ handOverUnseen, releaseUns
 /** A worker that never becomes ready, as when registration fails. */
 const never = new Promise<never>(() => {});
 
+/** A registration with no worker installing, as for a page already controlled. */
+const registered = async () => ({ installing: null, active: null });
+
 describe('keepAnatomyCached', () => {
   afterEach(() => {
     vi.unstubAllEnvs();
@@ -23,7 +26,7 @@ describe('keepAnatomyCached', () => {
   });
 
   it('registers sw.js at the app base in a built site', () => {
-    const register = vi.fn(async () => undefined);
+    const register = vi.fn(registered);
     vi.stubGlobal('navigator', { serviceWorker: { register, ready: never } });
     vi.stubEnv('PROD', true);
     keepAnatomyCached();
@@ -63,11 +66,31 @@ describe('keepAnatomyCached', () => {
     expect(releaseUnseen).toHaveBeenCalledTimes(1);
   });
 
+  it('releases the copies when the first worker fails to install, and not while another is active', async () => {
+    releaseUnseen.mockClear();
+    const install = async (active: object | null) => {
+      const installing = Object.assign(new EventTarget(), { state: 'installing' });
+      vi.stubGlobal('navigator', {
+        serviceWorker: { register: async () => ({ installing, active }), ready: never },
+      });
+      keepAnatomyCached();
+      // Past the registration's resolution, which binds the listener.
+      await new Promise((resolve) => setTimeout(resolve));
+      installing.state = 'redundant';
+      installing.dispatchEvent(new Event('statechange'));
+    };
+    vi.stubEnv('PROD', true);
+    await install({});
+    expect(releaseUnseen).not.toHaveBeenCalled();
+    await install(null);
+    expect(releaseUnseen).toHaveBeenCalledTimes(1);
+  });
+
   it('SW-01 hands the active worker the files downloaded before it took control', async () => {
     const postMessage = vi.fn();
     vi.stubGlobal('navigator', {
       serviceWorker: {
-        register: async () => undefined,
+        register: registered,
         ready: Promise.resolve({ active: { postMessage } }),
       },
     });
