@@ -1,3 +1,4 @@
+import { flushSync } from 'svelte';
 import { expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
@@ -27,19 +28,35 @@ const reads = vi.hoisted(() => ({
   outline: undefined as string | undefined,
   fail: false,
   indexFailures: 0,
+  /** While set, plate reads wait for it. */
+  gate: null as Promise<void> | null,
+  pictures: [] as ImageBitmap[],
 }));
+const pair = vi.hoisted(() => {
+  let release!: () => void;
+  return { gate: new Promise<void>((resolve) => (release = resolve)), release };
+});
+// The comparison dialog's chunk arrives when the test releases it.
+vi.mock('./DonorPair.svelte', async (importOriginal) => {
+  await pair.gate;
+  return importOriginal();
+});
 vi.mock('../../lib/core/catalog/donor-sections.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../lib/core/catalog/donor-sections.ts')>()),
   donorSectionCodes: () =>
     reads.indexFailures-- > 0
       ? Promise.reject(new Error('offline'))
       : Promise.resolve(new Set([385, 9001])),
+  donorDirectory: () => new Promise(() => {}),
   readDonorPlate: async () => {
     reads.count += 1;
+    await reads.gate;
     if (reads.fail) throw new Error('offline');
+    const picture = await createImageBitmap(new ImageData(720, 720));
+    reads.pictures.push(picture);
     return {
       plate: { ...PLATE, joins: reads.joins, outline: reads.outline ?? PLATE.outline },
-      picture: await createImageBitmap(new ImageData(720, 720)),
+      picture,
     };
   },
 }));
@@ -229,4 +246,36 @@ test('a plate that fails to load says so, and opening the section again retries'
   await screen.getByText('Donor tissue').click();
   await expect.element(screen.getByRole('img')).toBeVisible();
   logged.mockRestore();
+});
+
+test('a plate that arrives after the section unmounts is closed', async () => {
+  let release!: () => void;
+  reads.gate = new Promise((resolve) => (release = resolve));
+  const pictures = reads.pictures.length;
+  const screen = await render(DonorSection, { region: RED_NUCLEUS, lang: 'en' });
+  await screen.getByText('Donor tissue').click();
+  await expect.poll(() => reads.count).toBeGreaterThan(0);
+  screen.unmount();
+  reads.gate = null;
+  release();
+  await expect.poll(() => reads.pictures.length).toBe(pictures + 1);
+  // A closed ImageBitmap reports a width of 0.
+  await expect.poll(() => reads.pictures.at(-1)!.width).toBe(0);
+});
+
+test('Compare opens no dialog when another plate was chosen before the dialog downloaded', async () => {
+  const regions = manifest.regions as unknown as Region[];
+  const screen = await render(DonorSection, { region: RED_NUCLEUS, lang: 'en', regions });
+  await screen.getByText('Donor tissue').click();
+  await screen.getByRole('button', { name: 'Compare donor sections' }).click();
+  await screen.rerender({ region: coded(9001) });
+  await expect.element(screen.getByRole('img')).toBeVisible();
+  pair.release();
+  await import('./DonorPair.svelte');
+  await new Promise((done) => setTimeout(done));
+  flushSync();
+  expect(document.querySelector('dialog[open]')).toBeNull();
+  // The dialog did download: Compare now opens it.
+  await screen.getByRole('button', { name: 'Compare donor sections' }).click();
+  await expect.poll(() => document.querySelector('dialog[open]')).not.toBeNull();
 });

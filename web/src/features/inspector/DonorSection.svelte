@@ -36,8 +36,10 @@
   let instant = $state(false);
   async function compare(event: MouseEvent) {
     instant = isKeyboardActivation(event);
+    const wanted = code;
     Pair ??= (await import('./DonorPair.svelte')).default;
-    comparing = true;
+    // Another region may have been selected while the dialog downloaded.
+    if (code === wanted) comparing = true;
   }
 
   const OPPOSITE = { R: 'L', A: 'P' } as const;
@@ -61,6 +63,8 @@
   let frame = $state<HTMLDivElement>();
   let canvasPixels = $state(1);
   let picture = $state.raw<ImageBitmap | null>(null);
+  /** False once the section unmounts; a plate read after that is closed. */
+  let live = true;
   // The view: a zoom from 1 (the whole plate) and the plate pixel at the frame's centre.
   let zoom = $state(1);
   let centre = $state({ x: 0, y: 0 });
@@ -83,8 +87,8 @@
     if (shown?.code === wanted || failed === wanted) return;
     readDonorPlate(wanted).then(
       (result) => {
-        // A later selection may have asked for another plate meanwhile.
-        if (wanted !== code) return result.picture.close();
+        // A later selection may have asked for another plate meanwhile, or the section unmounted.
+        if (!live || wanted !== code) return result.picture.close();
         picture?.close();
         picture = result.picture;
         shown = { code: wanted, plate: result.plate };
@@ -99,7 +103,10 @@
     );
   });
 
-  $effect(() => () => picture?.close());
+  $effect(() => () => {
+    live = false;
+    picture?.close();
+  });
 
   // Closing the section forgets a failed read, so opening it again retries.
   $effect(() => {

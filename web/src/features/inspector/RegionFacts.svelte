@@ -41,8 +41,10 @@
   let instant = $state(false);
   async function compare(event: MouseEvent) {
     instant = isKeyboardActivation(event);
+    const id = region.id;
     Morphometry ??= (await import('./Morphometry.svelte')).default;
-    comparing = true;
+    // Another region may have been selected while the dialog downloaded.
+    if (region.id === id) comparing = true;
   }
   const copy = $derived(t(lang, 'inspector'));
   // A structure or a cut region is measured by its volume; a cortical area by its surface.

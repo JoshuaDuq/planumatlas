@@ -44,8 +44,10 @@
 
   async function compare(event: MouseEvent) {
     instant = isKeyboardActivation(event);
+    const key = fingerprint?.key;
     Comparison ??= (await import('./ReceptorComparison.svelte')).default;
-    comparing = true;
+    // Another region or part may have been selected while the dialog downloaded.
+    if (fingerprint?.key === key) comparing = true;
   }
 
   const copy = $derived(t(lang, 'receptors'));

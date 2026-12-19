@@ -51,8 +51,10 @@
 
   async function compare(event: MouseEvent) {
     instant = isKeyboardActivation(event);
+    const subject = reported;
     Explorer ??= (await import('./BilateralEffects.svelte')).default;
-    comparing = true;
+    // Another region may have been selected while the dialog downloaded.
+    if (reported === subject) comparing = true;
   }
 
   const copy = $derived(t(lang, 'disorders'));

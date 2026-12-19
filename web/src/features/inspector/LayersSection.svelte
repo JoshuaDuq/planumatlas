@@ -52,8 +52,10 @@
 
   async function compare(event: MouseEvent) {
     instant = isKeyboardActivation(event);
+    const id = region?.id;
     Profiles ??= (await import('./LayerProfiles.svelte')).default;
-    comparing = true;
+    // Another region may have been selected while the dialog downloaded.
+    if (region?.id === id) comparing = true;
   }
 
   const copy = $derived(t(lang, 'layers'));
