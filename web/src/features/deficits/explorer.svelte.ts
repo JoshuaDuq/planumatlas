@@ -8,6 +8,7 @@ import type { SessionStore } from '../../lib/state/session.svelte.ts';
 import type { ViewStore } from '../../lib/state/view.svelte.ts';
 import { FOCUS_TARGETS, focusHeading, requestFocus } from '../../lib/ui/focus.ts';
 import { scrollToTop } from '../../lib/ui/scroll.ts';
+import { loadProfileBody } from './profile-body.svelte.ts';
 
 /** What the Deficits panels reach outside the stores for; I1 composes them from the controller. */
 export interface DeficitsDeps {
@@ -121,7 +122,11 @@ export function createDeficitsExplorer(deps: DeficitsDeps) {
    */
   async function openDeficit(id: string): Promise<boolean> {
     regionReturn = null;
-    const running = run(() => deps.excursions.openDeficit(id));
+    const running = run(async () => {
+      // The status line says so if the evidence below it cannot be fetched.
+      const [opened] = await Promise.all([deps.excursions.openDeficit(id), loadProfileBody()]);
+      return opened;
+    });
     await tick();
     const { heading } = refs;
     if (heading?.dataset.deficit !== id) return running;

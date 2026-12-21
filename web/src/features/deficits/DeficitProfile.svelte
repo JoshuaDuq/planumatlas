@@ -13,7 +13,7 @@
   import LinkedMriButton from '../sections/LinkedMriButton.svelte';
   import type { CircuitLinks } from './DeficitCircuits.svelte';
   import type { DeficitsExplorer } from './explorer.svelte.ts';
-  import ProfileBody from './ProfileBody.svelte';
+  import { loadProfileBody, profileBodyPanel } from './profile-body.svelte.ts';
   import { stageCounts } from './profile-meta.ts';
 
   let {
@@ -27,6 +27,12 @@
     view: View;
     hidden?: boolean;
   } = $props();
+
+  const ProfileBody = $derived(profileBodyPanel.component);
+  // Ready before a deficit is chosen, and for a link that opens on one.
+  $effect(() => {
+    if (view.explorer === 'deficits') void loadProfileBody();
+  });
 
   const clinical = $derived(explorer.deps.clinical);
   const anatomy = $derived(explorer.deps.anatomy);
@@ -94,17 +100,19 @@
           ontoggle={explorer.deps.excursions.showBeneathCortex}
         />
       {/if}
-      {#key deficit.id}
-        <ProfileBody
-          {explorer}
-          {circuits}
-          {deficit}
-          {lang}
-          {side}
-          {colours}
-          selectedFinding={view.selectedFinding}
-        />
-      {/key}
+      {#if ProfileBody}
+        {#key deficit.id}
+          <ProfileBody
+            {explorer}
+            {circuits}
+            {deficit}
+            {lang}
+            {side}
+            {colours}
+            selectedFinding={view.selectedFinding}
+          />
+        {/key}
+      {/if}
     {/if}
   </div>
 </div>

@@ -11,6 +11,7 @@ import { currentItem } from '../../lib/core/workspace.ts';
 import { expectAxeClean, withMedia } from '../../lib/ui/a11y-test-support.ts';
 import type { Manifest } from '../../lib/types/index.ts';
 import '../../app/layout.css';
+import { loadProfileBody } from './profile-body.svelte.ts';
 import type { Fixture } from './deficits-test-support.ts';
 import Harness from './deficits-test-support.svelte';
 
@@ -24,6 +25,8 @@ async function mount(props: Props = {}): Promise<Fixture> {
     ...props,
   } as never);
   await expect.poll(() => fixture).toBeDefined();
+  // A chunk of its own: these tests read the evidence, not how it arrives.
+  await loadProfileBody();
   return fixture;
 }
 
@@ -467,7 +470,7 @@ describe('opening a deficit', () => {
     const title = articles[0].querySelector('h4')!;
     expect(title.querySelector('.network-swatch')!.getAttribute('aria-hidden')).toBe('true');
     // Every finding is right-sided, so the profile states it once and the rows drop it.
-    expect(meta().textContent).toMatch(/^Right hemisphere · /);
+    await expect.poll(() => meta().textContent).toMatch(/^Right hemisphere · /);
     expect(title.querySelector('.side')).toBeNull();
     expect(title.querySelector('.visually-hidden')!.textContent).toBe(' · Right hemisphere');
     const region = articles[0].querySelector<HTMLElement>('button.region')!;
