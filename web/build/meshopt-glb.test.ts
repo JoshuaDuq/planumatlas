@@ -2,15 +2,16 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 import { test } from 'vitest';
 import type { BufferAttribute, Mesh, Object3D } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { createLayerLoader } from '../src/lib/engine/model/layer-loader.ts';
 import { compressGlb, modelLayers } from './meshopt-glb.ts';
 
 const publicDirectory = fileURLToPath(new URL('../../public/', import.meta.url));
 const published = (path: string) => new Uint8Array(readFileSync(resolve(publicDirectory, path)));
-const parse = (bytes: Uint8Array, loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)) =>
+const parse = (bytes: Uint8Array, loader = createLayerLoader()) =>
   loader.parseAsync(bytes.slice().buffer, '');
 
 function meshes(scene: Object3D): Mesh[] {
@@ -45,7 +46,7 @@ test.each(['models/cdmd/cortex-destrieux.glb', 'models/cdmd/tissue-envelopes.glb
       assert.equal(other.name, mesh.name);
       assert.deepEqual(other.userData, mesh.userData);
       assert.deepEqual(other.matrixWorld.elements, mesh.matrixWorld.elements);
-      // Decoded positions arrive last, so they are added last; attributes are bound by name.
+      // Decoded positions and normals arrive last, so they are added last; attributes are bound by name.
       const names = Object.keys(mesh.geometry.attributes).sort();
       assert.deepEqual(Object.keys(other.geometry.attributes).sort(), names);
       for (const name of names) {
@@ -61,6 +62,27 @@ test.each(['models/cdmd/cortex-destrieux.glb', 'models/cdmd/tissue-envelopes.glb
     await assert.rejects(parse(served, new GLTFLoader()), /setMeshoptDecoder/);
   },
 );
+
+/** The bytes the normals of every mesh take in a served file, gzipped as the host sends them. */
+function normalBytes(glb: Uint8Array): number {
+  const length = new DataView(glb.buffer, glb.byteOffset).getUint32(12, true);
+  const gltf = JSON.parse(new TextDecoder().decode(glb.subarray(20, 20 + length)));
+  const views = gltf.meshes.map(
+    (mesh: { primitives: { attributes: Record<string, number> }[] }) => {
+      const view =
+        gltf.bufferViews[gltf.accessors[mesh.primitives[0]!.attributes['NORMAL']!].bufferView];
+      const { byteOffset, byteLength } = view.extensions?.PLANUM_mesh_normals ?? view;
+      return glb.subarray(28 + length + byteOffset, 28 + length + byteOffset + byteLength);
+    },
+  );
+  return gzipSync(Buffer.concat(views)).length;
+}
+
+test('BUILD-17 a structure’s normals are its mesh’s own, so the site serves next to nothing for them', async () => {
+  const source = published('models/cdmd/structures.glb');
+  const served = await compressGlb(source);
+  assert.ok(normalBytes(served) < normalBytes(source) / 20);
+});
 
 test('BUILD-14 every published GLB is either a model layer or comparison geometry, never both', () => {
   const layers = modelLayers(publicDirectory);
