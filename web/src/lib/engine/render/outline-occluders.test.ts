@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test, vi } from 'vitest';
 import { BoxGeometry, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene, Vector2 } from 'three';
 import { OutlinePass } from 'three/addons/postprocessing/OutlinePass.js';
-import { drawDepthFirst } from './draw-order.ts';
+import { drawDepthFirst, drawSidesApart } from './draw-order.ts';
 import { withOutlineOccluders } from './outline-occluders.ts';
 
 function fixture() {
@@ -23,14 +23,15 @@ function fixture() {
   return { scene, camera, box, selected, blocking, beside, behind, pass };
 }
 
-test('outline depth only submits objects that can overlap the selection', () => {
+test('outline depth only submits objects that can lie in front of the selection', () => {
   const { pass, selected, blocking, beside, behind } = fixture();
   withOutlineOccluders(pass, () => {
     assert.equal(selected.visible, true);
     assert.equal(blocking.visible, true);
-    assert.equal(behind.visible, true);
+    assert.equal(behind.visible, false);
     assert.equal(beside.visible, false);
   });
+  assert.equal(behind.visible, true);
   assert.equal(beside.visible, true);
 });
 
@@ -52,7 +53,11 @@ test('visibility is restored even when rendering fails, including previously hid
 test('an occluder whose bounds touch the selection is retained', () => {
   const { pass, box } = fixture();
   const touching = box(1, 0);
-  withOutlineOccluders(pass, () => assert.equal(touching.visible, true));
+  const touchingBehind = box(0, -1);
+  withOutlineOccluders(pass, () => {
+    assert.equal(touching.visible, true);
+    assert.equal(touchingBehind.visible, true);
+  });
 });
 
 test('selection crossing the near plane keeps the complete scene', () => {
@@ -71,10 +76,13 @@ test('all selected objects and their possible occluders stay visible', () => {
   });
 });
 
-test('depth twins are left out, and a mesh with only its twin is culled like any other', () => {
+test.each([
+  ['depth', drawDepthFirst],
+  ['front', drawSidesApart],
+])('%s twins are left out, and a mesh with only its twin is culled like any other', (_, draw) => {
   const { pass, beside, blocking } = fixture();
-  drawDepthFirst(beside, true);
-  drawDepthFirst(blocking, true);
+  draw(beside, true);
+  draw(blocking, true);
   const [besideTwin, blockingTwin] = [beside.children[0]!, blocking.children[0]!];
   withOutlineOccluders(pass, () => {
     assert.equal(beside.visible, false);

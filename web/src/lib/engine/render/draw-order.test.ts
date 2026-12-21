@@ -1,8 +1,29 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { Mesh, MeshStandardMaterial, Plane, Raycaster, SphereGeometry, Vector3 } from 'three';
-import type { RenderItem } from 'three';
-import { TRANSLUCENT, drawDepthFirst, opaqueOrder, transparentOrder } from './draw-order.ts';
+import {
+  BackSide,
+  Color,
+  DoubleSide,
+  FrontSide,
+  Mesh,
+  MeshStandardMaterial,
+  PerspectiveCamera,
+  Plane,
+  Raycaster,
+  Scene,
+  SphereGeometry,
+  Vector3,
+} from 'three';
+import type { RenderItem, WebGLRenderer } from 'three';
+import {
+  TRANSLUCENT,
+  drawDepthFirst,
+  drawSidesApart,
+  isTwin,
+  opaqueOrder,
+  transparentOrder,
+} from './draw-order.ts';
+import { patchShader } from './shader-patch.ts';
 import type { Translucent } from './draw-order.ts';
 
 let id = 0;
@@ -91,6 +112,78 @@ test('a translucent cortex draws in one pass behind its depth, recompiling only 
   drawDepthFirst(mesh, false);
   assert.equal(material.forceSinglePass, false);
   assert.ok(material.version > version);
+});
+
+/** The sides `mesh` and its twin are drawn from, in draw order, as three.js calls them. */
+function drawnSides(mesh: Mesh<SphereGeometry, MeshStandardMaterial>) {
+  const frame = [{} as WebGLRenderer, new Scene(), new PerspectiveCamera()] as const;
+  const items = [mesh, ...(mesh.children as (typeof mesh)[])].map(
+    (object) => ({ object, id: object.id, z: 1, groupOrder: 0, renderOrder: 0 }) as never,
+  );
+  return items.sort(transparentOrder).map(({ object }: { object: typeof mesh }) => {
+    const { geometry, material } = object;
+    object.onBeforeRender(...frame, geometry, material, null as never);
+    const { side } = material;
+    object.onAfterRender(...frame, geometry, material, null as never);
+    return side;
+  });
+}
+
+test('a deep ghost draws its back then its front, each as a material whose version holds', () => {
+  const material = new MeshStandardMaterial({ side: DoubleSide, transparent: true });
+  const mesh = new Mesh(new SphereGeometry(1), material);
+  mesh.userData['translucent'] = TRANSLUCENT.deepGhost;
+  drawSidesApart(mesh, true);
+  const [front] = mesh.children as (typeof mesh)[];
+  assert.ok(isTwin(front!));
+  assert.equal(front!.geometry, mesh.geometry);
+  assert.equal(front!.userData['translucent'], TRANSLUCENT.deepGhost);
+
+  const { version } = material;
+  assert.deepEqual(drawnSides(mesh), [BackSide, FrontSide]);
+  drawSidesApart(mesh, true);
+  assert.deepEqual(drawnSides(mesh), [BackSide, FrontSide]);
+  // three.js computes a program's key again at each new version.
+  assert.equal(material.version, version);
+  // Between draws the material is two-sided, so a ray meets the back face a cut leaves.
+  assert.equal(material.side, DoubleSide);
+  const inside = new Raycaster(new Vector3(0, 0, 0), new Vector3(0, 0, -1));
+  assert.deepEqual(
+    inside.intersectObject(mesh).map((hit) => hit.object),
+    [mesh],
+  );
+
+  drawSidesApart(mesh, false);
+  assert.equal(mesh.children.length, 0);
+  assert.deepEqual(drawnSides(mesh), [DoubleSide]);
+  assert.ok(material.version > version);
+  drawSidesApart(mesh, true);
+  assert.deepEqual(mesh.children, [front]);
+});
+
+test("a deep ghost's front takes its material's colour, opacity, cut and patches", () => {
+  const material = new MeshStandardMaterial({ side: DoubleSide, transparent: true });
+  const mesh = new Mesh(new SphereGeometry(1), material);
+  drawSidesApart(mesh, true);
+  const front = mesh.children[0] as typeof mesh;
+  const planes = [new Plane(new Vector3(1, 0, 0), 0)];
+  material.color.set(0x123456);
+  material.opacity = 0.15;
+  material.clippingPlanes = planes;
+  drawSidesApart(mesh, true);
+  assert.ok(front.material.color.equals(new Color(0x123456)));
+  assert.equal(front.material.opacity, 0.15);
+  // The planes themselves: a cut moves them in place.
+  assert.equal(front.material.clippingPlanes, planes);
+  const { version } = front.material;
+  drawSidesApart(mesh, true);
+  assert.equal(front.material.version, version);
+
+  patchShader(material, 'scan', () => {});
+  drawSidesApart(mesh, true);
+  assert.equal(front.material.customProgramCacheKey(), material.customProgramCacheKey());
+  assert.equal(front.material.side, FrontSide);
+  assert.equal(front.material.clippingPlanes, planes);
 });
 
 const opaque = (name: string, material: number, cortical?: true, renderOrder = 0) =>

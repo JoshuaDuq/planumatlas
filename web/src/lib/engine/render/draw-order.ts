@@ -1,5 +1,8 @@
-import { DoubleSide, Mesh, MeshBasicMaterial } from 'three';
-import type { BufferGeometry, Material, Object3D, RenderItem } from 'three';
+import { BackSide, DoubleSide, FrontSide, Mesh, MeshBasicMaterial } from 'three';
+import type { BufferGeometry, Color, Material, Object3D, RenderItem } from 'three';
+import { programCopy } from './shader-patch.ts';
+
+type SurfaceMaterial = Material & { color: Color };
 
 /**
  * Focus draws everything but the selection as a ghost (brain-atlas.ts). Translucent layers that all
@@ -30,11 +33,22 @@ export function transparentOrder(a: RenderItem, b: RenderItem): number {
   return a.id - b.id;
 }
 
-const depthTwins = new WeakMap<Mesh, Mesh<BufferGeometry, MeshBasicMaterial>>();
+/** A child that draws its parent's shape again, for `drawDepthFirst` or `drawSidesApart`. */
+export const isTwin = (object: Object3D): boolean => object.userData['twin'] === true;
 
-/** A translucent cortex's depth, which `drawDepthFirst` draws before it. */
-export const isDepthTwin = (object: Object3D): boolean =>
-  object.userData['translucent'] === TRANSLUCENT.cortexDepth;
+function twinOf<M extends Material>(
+  { geometry }: Mesh<BufferGeometry>,
+  material: M,
+  translucent: Translucent,
+): Mesh<BufferGeometry, M> {
+  const twin = new Mesh(geometry, material);
+  twin.userData = { twin: true, translucent };
+  // Picking names regions; a twin has none.
+  twin.raycast = () => {};
+  return twin;
+}
+
+const depthTwins = new WeakMap<Mesh, Mesh<BufferGeometry, MeshBasicMaterial>>();
 
 /**
  * While `mesh` is a translucent cortex, a child draws its depth alone just before it, so it blends
@@ -54,22 +68,16 @@ export function drawDepthFirst(mesh: Mesh<BufferGeometry, Material>, on: boolean
     return;
   }
   if (!twin) {
-    twin = new Mesh(
-      mesh.geometry,
-      new MeshBasicMaterial({
-        colorWrite: false,
-        side: DoubleSide,
-        transparent: true,
-        forceSinglePass: true,
-        polygonOffset: true,
-        polygonOffsetFactor: 1,
-        polygonOffsetUnits: 1,
-      }),
-    );
-    twin.userData['translucent'] = TRANSLUCENT.cortexDepth;
-    // Picking names regions; the twin has none.
-    twin.raycast = () => {};
-    depthTwins.set(mesh, twin);
+    const depth = new MeshBasicMaterial({
+      colorWrite: false,
+      side: DoubleSide,
+      transparent: true,
+      forceSinglePass: true,
+      polygonOffset: true,
+      polygonOffsetFactor: 1,
+      polygonOffsetUnits: 1,
+    });
+    depthTwins.set(mesh, (twin = twinOf(mesh, depth, TRANSLUCENT.cortexDepth)));
   }
   const { clippingPlanes } = material;
   if (twin.material.clippingPlanes !== clippingPlanes) {
@@ -77,6 +85,53 @@ export function drawDepthFirst(mesh: Mesh<BufferGeometry, Material>, on: boolean
     twin.material.needsUpdate = true;
   }
   if (twin.parent !== mesh) mesh.add(twin);
+}
+
+const frontTwins = new WeakMap<Mesh, Mesh<BufferGeometry, SurfaceMaterial>>();
+
+/**
+ * While `mesh` is a deep ghost, it draws its back faces and a child its front ones just after.
+ * three.js orders a translucent two-sided material the same way, but by changing the material's side
+ * twice a frame, and works out its program's key again each time. Call it again once the material
+ * has changed: the front's is a copy.
+ */
+export function drawSidesApart(mesh: Mesh<BufferGeometry, SurfaceMaterial>, on: boolean): void {
+  const { material } = mesh;
+  let front = frontTwins.get(mesh);
+  if (!on) {
+    if (!front?.parent) return;
+    front.removeFromParent();
+    material.needsUpdate = true;
+    return;
+  }
+  // A patch added since, as the scan's is once it loads, makes another program.
+  if (front?.material.onBeforeCompile !== material.onBeforeCompile) {
+    const copy = programCopy(material);
+    copy.side = FrontSide;
+    if (front) front.material = copy;
+    else {
+      // As far from the camera as its parent and numbered after it, so `transparentOrder` puts it next.
+      const twin = twinOf(mesh, copy, TRANSLUCENT.deepGhost);
+      // One-sided for the draw alone: a ray still meets both sides.
+      mesh.onBeforeRender = () => {
+        if (twin.parent) material.side = BackSide;
+      };
+      mesh.onAfterRender = () => {
+        material.side = DoubleSide;
+      };
+      frontTwins.set(mesh, (front = twin));
+    }
+  }
+  const { material: side } = front!;
+  side.color.copy(material.color);
+  side.opacity = material.opacity;
+  if (side.clippingPlanes !== material.clippingPlanes) {
+    side.clippingPlanes = material.clippingPlanes;
+    side.needsUpdate = true;
+  }
+  if (front!.parent === mesh) return;
+  mesh.add(front!);
+  material.needsUpdate = true;
 }
 
 const cortical = (item: RenderItem): number => (item.object.userData['cortical'] ? 0 : 1);
