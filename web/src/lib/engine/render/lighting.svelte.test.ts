@@ -4,8 +4,10 @@ import {
   Group,
   HemisphereLight,
   Mesh,
+  MeshPhysicalMaterial,
   MeshStandardMaterial,
   PerspectiveCamera,
+  PlaneGeometry,
   Scene,
   SphereGeometry,
   WebGLRenderTarget,
@@ -15,6 +17,8 @@ import {
 import type { Camera, Texture } from 'three';
 import { createAnatomicalLighting } from './lighting.ts';
 import type { LightingSettings } from './lighting.ts';
+import type { Appearance } from './scene.ts';
+import { appearance } from './test-support.ts';
 
 /** What a white metal sphere of this roughness reflects of the environment, as float pixels. */
 function reflect(renderer: WebGLRenderer, texture: Texture, roughness: number): Float32Array {
@@ -38,7 +42,13 @@ function reflect(renderer: WebGLRenderer, texture: Texture, roughness: number): 
   return pixels;
 }
 
-const SETTINGS: LightingSettings = { hemisphere: 0.28, key: 1.8, fill: 0.5, rim: 0.7 };
+const SETTINGS: LightingSettings = {
+  hemisphere: 0.28,
+  key: 1.8,
+  key_position: [-1, 3, 2],
+  fill: 0.5,
+  rim: 0.7,
+};
 
 function rig(camera: Camera) {
   const group = camera.children.find((child): child is Group => child instanceof Group)!;
@@ -74,7 +84,7 @@ test(
       [0xffffff, 0.7],
     ]);
     expect(directional.map((light) => light.position.toArray())).toStrictEqual([
-      [-1.5, 2, 1],
+      [-1, 3, 2],
       [2, 0.3, 0.5],
       [0.4, 1, -2],
     ]);
@@ -96,5 +106,44 @@ test(
     renderer.dispose();
     // dispose() keeps the context; a live one counts against the browser's cap (scene.ts).
     renderer.forceContextLoss();
+  },
+);
+
+/** The light a white matte surface facing the viewer returns under this rig, 1 being its own colour. */
+function facing(settings: Appearance['lighting']): number {
+  const renderer = new WebGLRenderer({ canvas: document.createElement('canvas') });
+  const camera = new PerspectiveCamera(30, 1, 0.1, 10);
+  camera.position.z = 4;
+  const lighting = createAnatomicalLighting(renderer, camera, settings);
+  const scene = new Scene();
+  scene.environment = lighting.texture;
+  scene.environmentIntensity = settings.environment;
+  scene.add(
+    camera,
+    new Mesh(
+      new PlaneGeometry(4, 4),
+      new MeshPhysicalMaterial({ color: 0xffffff, roughness: 1, specularIntensity: 0 }),
+    ),
+  );
+  const target = new WebGLRenderTarget(1, 1, { type: FloatType });
+  renderer.setRenderTarget(target);
+  renderer.render(scene, camera);
+  const pixel = new Float32Array(4);
+  renderer.readRenderTargetPixels(target, 0, 0, 1, 1, pixel);
+  target.dispose();
+  lighting.dispose();
+  renderer.dispose();
+  renderer.forceContextLoss();
+  return pixel[1]!;
+}
+
+test(
+  'a surface facing the viewer shows its published colour, under the published lights and those of an older saved scan',
+  { timeout: SHADER_COMPILE_TIMEOUT_MS },
+  () => {
+    const { lighting: published } = appearance as unknown as Appearance;
+    const older = { environment: 0.3, hemisphere: 0.28, key: 1.8, fill: 0.5, rim: 0.7 };
+    for (const settings of [published, older])
+      expect(Math.abs(facing(settings) - 1)).toBeLessThan(0.03);
   },
 );

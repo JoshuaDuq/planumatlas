@@ -1,16 +1,12 @@
 import assert from 'node:assert/strict';
 import { Color, SRGBColorSpace, ShaderLib } from 'three';
 import type { WebGLProgramParametersWithUniforms } from 'three';
-import { afterEach, test, vi } from 'vitest';
+import { test } from 'vitest';
 import { anatomies, readModel } from '../../core/catalog/test-support.ts';
 import type { Region } from '../../types/index.ts';
 import { createAnatomicalMaterial, stageLegible, tissueColor } from './materials.ts';
 import type { AnatomicalUserData } from './materials.ts';
 import { appearance, corticalMesh, networkPalettes, patchCombinations } from './test-support.ts';
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
 
 const palette = appearance.tissue;
 const region = (fields: object) => fields as Region;
@@ -18,8 +14,8 @@ const region = (fields: object) => fields as Region;
 test('SHADER-01 a region is drawn in its tissue class: the declared tissue, then the kind, then the name', () => {
   const colour = (fields: object) => tissueColor(fields, palette);
   assert.equal(colour({ tissue: 'white' }), '#e5dbc5');
-  assert.equal(colour({ tissue: 'bogus', kind: 'cortex' }), '#c4a897');
-  assert.equal(colour({ kind: 'non-region' }), '#c4a897');
+  assert.equal(colour({ tissue: 'bogus', kind: 'cortex' }), '#d0ada0');
+  assert.equal(colour({ kind: 'non-region' }), '#d0ada0');
   for (const name of ['Left-Lateral-Ventricle', 'Right-Inf-Lat-Vent', '3rd-Ventricle', 'CSF']) {
     assert.equal(colour({ source_name: name }), '#67777c', name);
   }
@@ -33,9 +29,9 @@ test('SHADER-01 a region is drawn in its tissue class: the declared tissue, then
     'Left-Caudate',
     '',
   ]) {
-    assert.equal(colour({ source_name: name }), '#a68d80', name);
+    assert.equal(colour({ source_name: name }), '#b09387', name);
   }
-  assert.equal(colour({}), '#a68d80');
+  assert.equal(colour({}), '#b09387');
   assert.equal(colour({ tissue: 'fluid', source_name: 'Central canal' }), '#67777c');
 });
 
@@ -85,31 +81,19 @@ test('NextBrain fibre pathways outside the teaching set stay white on surfaces a
   }
 });
 
-test('SHADER-02 a surface keeps its published colour and takes the manifest lighting, without a coat on a phone', () => {
-  const build = () =>
-    createAnatomicalMaterial(
-      corticalMesh(false) as never,
-      region({ id: 'r', kind: 'cortex' }),
-      appearance,
-    );
-  const material = build();
+test('SHADER-02 a surface keeps its published colour and takes the manifest lighting', () => {
+  const material = createAnatomicalMaterial(
+    corticalMesh(false) as never,
+    region({ id: 'r', kind: 'cortex' }),
+    appearance,
+  );
   assert.equal(material.color.getHexString(), '336699');
   assert.deepEqual(
-    [
-      material.roughness,
-      material.clearcoat,
-      material.clearcoatRoughness,
-      material.ior,
-      material.specularIntensity,
-    ],
-    [0.62, 0.08, 0.45, 1.38, 0.55],
+    [material.roughness, material.ior, material.specularIntensity],
+    [0.5, 1.38, 0.6],
   );
   // The physical shader reads `ior` and `specularIntensity` only under PHYSICAL.
   assert.deepEqual(material.defines, { STANDARD: '', PHYSICAL: '' });
-  vi.stubGlobal('matchMedia', () => ({ matches: true }));
-  const phone = build();
-  assert.equal(phone.clearcoat, 0);
-  assert.equal(phone.roughness, 0.62);
 });
 
 test('SHADER-03 a cortex without a one-value-per-vertex shading field is refused, a structure needs none', () => {
@@ -224,7 +208,7 @@ test('SHADER-06 the surface hands the shader the manifest fold ranges and streng
   const uniforms = compile(material);
   assert.deepEqual(uniforms['opennessRange']!.value, [0.5, 0.95]);
   assert.deepEqual(uniforms['foldRange']!.value, [-0.5, 1.8]);
-  assert.deepEqual(uniforms['foldStrength']!.value, [0.48, 0.78]);
+  assert.deepEqual(uniforms['foldStrength']!.value, [0.52, 0.78, 0.9]);
 });
 
 test('SHADER-36 a structure carrying openness is shaded by it over the manifest span, one without is not', () => {
@@ -245,7 +229,7 @@ test('SHADER-36 a structure carrying openness is shaded by it over the manifest 
     appearance.field_ranges!['_OPENNESS']![1] - appearance.field_ranges!['_OPENNESS']![0],
   ]);
   assert.deepEqual(shaded['opennessRange']!.value, [0.5, 0.95]);
-  assert.deepEqual(shaded['foldStrength']!.value, [0.48, 0.78]);
+  assert.deepEqual(shaded['foldStrength']!.value, [0.52, 0.78, 0.9]);
   assert.equal('opennessDecode' in compile(structure(false)), false);
   const broken = corticalMesh(false);
   broken.geometry.setAttribute('_openness', { itemSize: 1, count: 4 } as never);

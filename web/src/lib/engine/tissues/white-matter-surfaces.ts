@@ -1,7 +1,6 @@
 import { DoubleSide, MeshPhysicalMaterial } from 'three';
 import type { Mesh, Object3D, Plane } from 'three';
 import type { DisplaySettings, Region } from '../../types/index.ts';
-import { isPhone } from '../render/device.ts';
 import { greyed } from '../render/materials.ts';
 import type { Appearance } from '../render/materials.ts';
 
@@ -69,8 +68,6 @@ export function createWhiteMatterSurfaces(
       color: tissue.white,
       side: DoubleSide,
       roughness: tissue.roughness,
-      clearcoat: isPhone() ? 0 : tissue.clearcoat,
-      clearcoatRoughness: tissue.clearcoat_roughness,
       ior: tissue.ior,
       specularIntensity: tissue.specular_intensity,
     });

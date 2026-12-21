@@ -3,7 +3,7 @@ import { POSITIVE_RAMP } from '../user-map/display.ts';
 import type { LanguageNetwork, Rgb } from '../../types/index.ts';
 
 /** The grey the stage leaves the cortex in under the floor, unlit: the published cortex colour's luminance. */
-export const UNDER_FLOOR: Rgb = [173, 173, 173];
+export const UNDER_FLOOR: Rgb = [180, 180, 180];
 
 /**
  * The colour a share draws in, FSL's red–yellow from the display's floor (red) to its top (yellow), held

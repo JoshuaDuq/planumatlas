@@ -87,6 +87,8 @@ test('MRI preserves picking and shares its scan with later-loaded surface layers
 });
 
 const { appearance } = readRepoYaml<{ appearance: Appearance & Stub }>('config/model.yaml');
+const TISSUE_TONE = [0.9, 1.02, 1.03] as const;
+appearance.folds.tissue_tone = TISSUE_TONE;
 
 const regions = [
   {
@@ -982,6 +984,10 @@ test('neutral anatomy preserves picking and isolation through atlas color change
     assert.equal(
       mesh!.material.userData['tissueVariation'].value,
       mode === 'tissue' ? appearance.intensity.surface_strength : 0,
+    );
+    assert.deepEqual(
+      mesh!.material.userData['foldTone'].value.toArray(),
+      mode === 'tissue' ? TISSUE_TONE : [1, 1, 1],
     );
     assert.equal(mesh!.material.color.getHex(), mode === 'atlas' ? 0xffffff : neutral);
     assert.equal(atlas.pick(ray)!.id, 'a-right');

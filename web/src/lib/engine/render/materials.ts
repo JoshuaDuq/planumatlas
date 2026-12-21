@@ -1,10 +1,9 @@
-import { MeshPhysicalMaterial, MeshStandardMaterial } from 'three';
+import { MeshPhysicalMaterial, MeshStandardMaterial, Vector3 } from 'three';
 import type {
   BufferGeometry,
   Color,
   DataTexture,
   IUniform,
-  Vector3,
   Mesh,
   Material,
   WebGLProgramParametersWithUniforms,
@@ -14,6 +13,7 @@ import { VISUAL_RESPONSE_THRESHOLD } from '../../core/learning/visual-field.ts';
 import { SULC_RAMP, sulcExtent } from '../../core/catalog/sulcal-depth.ts';
 import { POSITIVE_RAMP } from '../../core/user-map/display.ts';
 import {
+  USER_MAP_ANY_ON,
   USER_MAP_COLOUR,
   USER_MAP_OVER_SCAN,
   addUserMapPainted,
@@ -36,8 +36,6 @@ export interface TissuePalette {
 /** How a tissue is lit (`appearance.tissue` in the manifest). */
 export interface TissueAppearance extends TissuePalette {
   roughness: number;
-  clearcoat: number;
-  clearcoat_roughness: number;
   ior: number;
   specular_intensity: number;
 }
@@ -59,6 +57,10 @@ export interface Appearance {
     openness_high: number;
     direct_strength: number;
     indirect_strength: number;
+    /** How far a fold shuts out the lights' highlights; absent in a scan saved before it was published. */
+    specular_strength?: number;
+    /** Each channel's share of the darkening under tissue colour; absent as `specular_strength` is. */
+    tissue_tone?: readonly [number, number, number];
   };
   /** The span each shading field was normalised over; absent in a file written before that. */
   field_ranges?: Readonly<Record<string, readonly [number, number]>>;
@@ -67,6 +69,8 @@ export interface Appearance {
 /** What `createAnatomicalMaterial` leaves on `material.userData`. */
 export interface AnatomicalUserData {
   tissueVariation: IUniform<number>;
+  /** Each channel's share of the fold darkening (`setFoldTone`), where the surface carries openness. */
+  foldTone?: IUniform<Vector3>;
   networkMix: IUniform<number> | null;
   territoryMix: IUniform<number> | null;
   /** 1 while the cortex shows its thickness, where its vertices carry it. */
@@ -371,6 +375,33 @@ function selectPhoneLayers(
   material.onBeforeRender = refresh;
 }
 
+/*
+ * What a fold keeps out, of the lights and of the studio. Diffuse light that does reach its depth has
+ * met tissue on the way and is coloured by it: `foldTone` is each channel's share of the darkening, and
+ * `mapped` the GLSL condition under which a map has replaced the tissue's colour.
+ */
+const foldShade = (mapped: string) => `vec3 tone = ${mapped} ? vec3(1.0) : foldTone;
+      reflectedLight.directDiffuse *= 1.0 - foldStrength.x * fold * tone;
+      reflectedLight.indirectDiffuse *= 1.0 - foldStrength.y * fold * tone;
+      reflectedLight.directSpecular *= 1.0 - foldStrength.z * fold;
+      reflectedLight.indirectSpecular *= 1.0 - foldStrength.y * fold;`;
+
+const foldUniforms = (folds: Appearance['folds'], foldTone: IUniform<Vector3>) => ({
+  foldStrength: {
+    value: [folds.direct_strength, folds.indirect_strength, folds.specular_strength ?? 0],
+  },
+  foldTone,
+});
+
+/** A fold takes tissue's tone under tissue colour alone: a published colour keeps its hue in every fold. */
+export function setFoldTone(
+  { foldTone }: Partial<AnatomicalUserData>,
+  { folds }: Pick<Appearance, 'folds'>,
+  tissue: boolean,
+): void {
+  if (foldTone) foldTone.value.fromArray((tissue && folds.tissue_tone) || [1, 1, 1]);
+}
+
 /**
  * Source morphometry modulates illumination, independently of atlas colour.
  *
@@ -418,8 +449,10 @@ function addFoldShading(
     circuitMapWidth: { value: 1 },
     circuitMapReady: { value: false },
   };
+  const foldTone = { value: new Vector3(1, 1, 1) };
   const userData: AnatomicalUserData = {
     tissueVariation: variation,
+    foldTone,
     networkMix: networkPalette ? networkMix : null,
     territoryMix: territoryPalette ? territoryMix : null,
     thicknessMix: thicknessPalette ? thicknessMix : null,
@@ -478,9 +511,7 @@ function addFoldShading(
     shader.uniforms.t1Range = { value: [intensity.low, intensity.high] };
     shader.uniforms.opennessRange = { value: [folds.openness_low, folds.openness_high] };
     shader.uniforms.foldRange = { value: [folds.low, folds.high] };
-    shader.uniforms.foldStrength = {
-      value: [folds.direct_strength, folds.indirect_strength],
-    };
+    Object.assign(shader.uniforms, foldUniforms(folds, foldTone));
     const layers = shader.defines?.['PLANUM_LAYERS'];
     const uses = (layer: number) => typeof layers !== 'number' || (layers & layer) !== 0;
     const withNetworks = networkPalette && uses(LAYER.network);
@@ -491,6 +522,12 @@ function addFoldShading(
     const withSulc = extent !== null && uses(LAYER.sulc);
     const withVisual = visual && uses(LAYER.visual);
     const withUserMap = uses(LAYER.userMap);
+    const mapped = `(${[
+      'false',
+      ...(withVisual ? ['visualMix > 0.5'] : []),
+      ...(withCircuitMap ? ['circuitMapMix > 0.5'] : []),
+      ...(withUserMap ? ['userMapDrawn0', 'userMapDrawn1'] : []),
+    ].join(' || ')})`;
     // Thickness, the 17 networks and the circuit maps pass their colour through one varying.
     const withCodes = withThickness || withNetwork17 || withCircuitMap;
     shader.vertexShader = `attribute float _sulc;
@@ -532,7 +569,8 @@ uniform vec2 opennessRange;
 uniform vec2 t1Range;
 uniform float tissueVariation;
 uniform vec2 foldRange;
-uniform vec2 foldStrength;
+uniform vec3 foldStrength;
+uniform vec3 foldTone;
 ${withUserMap ? USER_MAP_FRAGMENT_DECLARATIONS : ''}
 ${withNetworks ? `${colour('vNetworkColor')}\nuniform float networkMix;` : ''}
 ${withTerritories ? `${colour('vTerritoryColor')}\nuniform float territoryMix;` : ''}
@@ -593,9 +631,7 @@ ${shader.fragmentShader}`
       float depth = smoothstep(foldRange.x, foldRange.y, vSulcalDepth);
       float shut = 1.0 - smoothstep(opennessRange.x, opennessRange.y, vOpenness);
       float fold = mix(shut, depth, 0.25);
-      reflectedLight.directDiffuse *= 1.0 - foldStrength.x * fold;
-      reflectedLight.indirectDiffuse *= 1.0 - foldStrength.y * fold;
-      reflectedLight.indirectSpecular *= 1.0 - foldStrength.y * fold;`,
+      ${foldShade(mapped)}`,
       );
     if (withUserMap) {
       shader.fragmentShader = shader.fragmentShader.replace(
@@ -605,7 +641,7 @@ ${shader.fragmentShader}`
     }
   };
   material.customProgramCacheKey = () =>
-    `source-tissue-relief-v7${networkPalette ? '-network' : ''}${territoryPalette ? '-territory' : ''}${thicknessPalette ? '-thickness' : ''}${network17Palette ? '-network17' : ''}${circuitMap ? '-circuit-map' : ''}${extent !== null ? '-sulc' : ''}${visual ? '-visual' : ''}`;
+    `source-tissue-relief-v8${networkPalette ? '-network' : ''}${territoryPalette ? '-territory' : ''}${thicknessPalette ? '-thickness' : ''}${network17Palette ? '-network17' : ''}${circuitMap ? '-circuit-map' : ''}${extent !== null ? '-sulc' : ''}${visual ? '-visual' : ''}`;
 }
 
 /**
@@ -616,12 +652,12 @@ function addOpennessShading(
   material: MeshPhysicalMaterial,
   { folds, field_ranges: ranges }: Appearance,
 ): void {
+  const foldTone = { value: new Vector3(1, 1, 1) };
+  material.userData['foldTone'] = foldTone;
   material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
     shader.uniforms.opennessDecode = { value: fieldDecode(ranges, '_OPENNESS') };
     shader.uniforms.opennessRange = { value: [folds.openness_low, folds.openness_high] };
-    shader.uniforms.foldStrength = {
-      value: [folds.direct_strength, folds.indirect_strength],
-    };
+    Object.assign(shader.uniforms, foldUniforms(folds, foldTone));
     shader.vertexShader = `attribute float _openness;
 uniform vec2 opennessDecode;
 varying float vOpenness;
@@ -632,17 +668,16 @@ vOpenness = _openness * opennessDecode.y + opennessDecode.x;`,
     );
     shader.fragmentShader = `varying float vOpenness;
 uniform vec2 opennessRange;
-uniform vec2 foldStrength;
+uniform vec3 foldStrength;
+uniform vec3 foldTone;
 ${shader.fragmentShader}`.replace(
       '#include <lights_fragment_end>',
       `#include <lights_fragment_end>
-      float shut = 1.0 - smoothstep(opennessRange.x, opennessRange.y, vOpenness);
-      reflectedLight.directDiffuse *= 1.0 - foldStrength.x * shut;
-      reflectedLight.indirectDiffuse *= 1.0 - foldStrength.y * shut;
-      reflectedLight.indirectSpecular *= 1.0 - foldStrength.y * shut;`,
+      float fold = 1.0 - smoothstep(opennessRange.x, opennessRange.y, vOpenness);
+      ${foldShade(`(${USER_MAP_ANY_ON})`)}`,
     );
   };
-  material.customProgramCacheKey = () => 'structure-openness-v1';
+  material.customProgramCacheKey = () => 'structure-openness-v2';
 }
 
 /*
@@ -879,11 +914,6 @@ export function createAnatomicalMaterial(
   // The standard copy drops PHYSICAL, without which the shader ignores `ior` and `specularIntensity`.
   material.defines = defines;
   material.roughness = appearance.tissue.roughness;
-  // The coat lobe is a second lighting pass. On a phone it is what drops the
-  // frame; the coat itself is a thin sheen the small screen does not carry.
-  const phone = isPhone();
-  material.clearcoat = phone ? 0 : appearance.tissue.clearcoat;
-  material.clearcoatRoughness = appearance.tissue.clearcoat_roughness;
   material.ior = appearance.tissue.ior;
   material.specularIntensity = appearance.tissue.specular_intensity;
   const cortical = region.kind === 'cortex' || region.kind === 'non-region';
@@ -926,7 +956,7 @@ export function createAnatomicalMaterial(
       palettes.circuitMap,
       visual,
       userMap,
-      phone,
+      isPhone(),
     );
   } else {
     if (mesh.geometry.getAttribute('_openness')) {

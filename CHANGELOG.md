@@ -150,6 +150,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Changed
 
+- The brain is lit with more contrast between its crowns and its sulci. Its surface has one soft
+  highlight, which no longer shines inside a sulcus. **Tissue** is pinker, with slightly warmer sulci;
+  the colours of atlases, networks and maps are unchanged. A scan saved earlier keeps its look.
 - **Linked MRI** opens with **Overlay** set to **3D view**, so the planes show the 3D cut faces' colours.
   **Reset display** returns to it.
 - The brain appears a few tenths of a second sooner on a first visit: its lighting is prepared while

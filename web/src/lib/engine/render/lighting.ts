@@ -6,6 +6,8 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 export interface LightingSettings {
   hemisphere: number;
   key: number;
+  /** Where the key stands in view space; absent in a scan saved before it was published. */
+  key_position?: readonly [number, number, number];
   fill: number;
   rim: number;
 }
@@ -78,14 +80,14 @@ export function createAnatomicalLighting(
     sky.matrixWorld.makeTranslation(skyward.copy(SKY).transformDirection(camera.matrixWorld));
   };
   rig.add(sky);
-  const lights: [number, number, [number, number, number]][] = [
-    [0xffffff, settings.key, [-1.5, 2, 1]],
+  const lights: [number, number, readonly [number, number, number]][] = [
+    [0xffffff, settings.key, settings.key_position ?? [-1.5, 2, 1]],
     [0xffffff, settings.fill, [2, 0.3, 0.5]],
     [0xffffff, settings.rim, [0.4, 1, -2]],
   ];
   for (const [color, intensity, position] of lights) {
     const light = new DirectionalLight(color, intensity);
-    light.position.fromArray(position);
+    light.position.set(...position);
     light.target.position.set(0, 0, -1);
     rig.add(light, light.target);
   }
