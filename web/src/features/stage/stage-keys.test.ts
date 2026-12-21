@@ -418,6 +418,8 @@ describe('keyHeight', () => {
     expect(keyHeight(lobes, phone, true)).toBe(162);
     expect(keyHeight(lobes, { phone: false, coarse: false }, true)).toBe(42 + 9 * 24);
     expect(keyHeight(lobes, phone, false)).toBe(42);
+    // Network names run one to a line, whole.
+    expect(keyHeight({ ...lobes, map: 'network', count: 7 }, phone, true)).toBe(42 + 7 * 24);
   });
 });
 

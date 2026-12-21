@@ -693,7 +693,7 @@ describe('targets, reflow and the stage’s colours', () => {
     }
   });
 
-  test('a phone: the title row is 44 px, a deficit’s findings run one to a line, networks two', async () => {
+  test('a phone: the title row is 44 px, a deficit’s findings and the networks run one to a line', async () => {
     mount(
       { legend: DEFICIT, media: { phone: true, coarsePointer: false } },
       { width: 390, height: 600 },
@@ -706,7 +706,7 @@ describe('targets, reflow and the stage’s colours', () => {
       expect(columns('#paint-key .stage-key-list')).toBe(1);
       live.legend = null;
       await expect.element(toggle('Yeo 7 networks')).toBeVisible();
-      expect(columns('#network-key .stage-key-list')).toBe(2);
+      expect(columns('#network-key .stage-key-list')).toBe(1);
     } finally {
       await page.viewport(1280, 800);
     }

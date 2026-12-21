@@ -748,6 +748,7 @@
     .case-table th:first-child {
       padding-left: 0;
       text-align: left;
+      white-space: nowrap;
     }
     .case-table thead th {
       color: var(--text-secondary);

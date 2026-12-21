@@ -165,7 +165,7 @@
               {/each}
             </p>
           {/each}
-          <p class="small">{copy.revised}: {model.revised}</p>
+          <p class="small">{copy.revised}{lang === 'fr' ? '\u202f:' : ':'} {model.revised}</p>
         </div>
       </Disclosure>
     </div>

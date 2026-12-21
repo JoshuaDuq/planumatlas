@@ -29,10 +29,20 @@
   // The scale the camera last reported; the engine is the stage's for its whole life.
   let scale: CameraView['scale'] = untrack(() => engine.camera.view.scale);
 
+  /** The gap and the widest label ("200 mm"), in the bar's own type size. */
+  const LABEL_EMS = 4.5;
+  let fontSize = $state(0);
+
+  /** The longest rule there is room for, or null where nothing stands beside the bar. */
+  const ruleRoom = $derived.by(() => {
+    if (stage.compactGizmo) return 72;
+    return stage.scaleBarRoom === null ? null : stage.scaleBarRoom - LABEL_EMS * fontSize;
+  });
+
   function paint() {
     // The label stacks under the rule beside the 44px view control. Reserve a gap
     // even on the 160px stage next to a half-open panel at high zoom.
-    const fitted = scale && stage.compactGizmo ? fitScaleBar(scale, 72) : scale;
+    const fitted = scale && ruleRoom !== null ? fitScaleBar(scale, ruleRoom) : scale;
     bar.hidden = !(ready && fitted);
     if (!ready || !fitted) return;
     const { millimetres, pixels } = fitted;
@@ -46,6 +56,7 @@
   // size the reader has), so its own border box is watched, not a width remembered per wording.
   $effect(() => {
     const observer = new ResizeObserver(([entry]) => {
+      fontSize = parseFloat(getComputedStyle(bar).fontSize);
       stage.setScaleBarWidth(bar.hidden ? 0 : Math.round(entry!.borderBoxSize[0]!.inlineSize));
     });
     observer.observe(bar);

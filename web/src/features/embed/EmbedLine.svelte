@@ -116,6 +116,21 @@
       padding-left: 0;
       border-left: 0;
     }
+    /* A narrow frame has no width left for the subject; the statement wraps clear of the controls. */
+    @media (max-width: 420px) {
+      .embed-line {
+        gap: var(--space-1);
+      }
+      .embed-subject {
+        display: none;
+      }
+      .embed-statement {
+        flex: 0 1 auto;
+        padding-left: 0;
+        border-left: 0;
+        white-space: normal;
+      }
+    }
     .embed-open {
       display: inline-flex;
       flex: none;

@@ -371,7 +371,10 @@
    "[\"Alpha\"] → \"Placée en Alpha sur ce cerveau (RAS de surface)\"",
    "[\"\"] → \"Placée en  sur ce cerveau (RAS de surface)\""
   ],
-  "at": "À ce point",
+  "at": [
+   "[\"Alpha\"] → \"À ce point<NNBSP>: Alpha\"",
+   "[\"\"] → \"À ce point<NNBSP>: \""
+  ],
   "readsAs": [
    "[\"Alpha\"] → \"Gabarit non précisé<NNBSP>: lue dans Alpha.\"",
    "[\"\"] → \"Gabarit non précisé<NNBSP>: lue dans .\""
@@ -1708,7 +1711,7 @@
    "circuit": "circuit",
    "step": "étape du circuit",
    "route": "trajet complet",
-   "map": "carte du champ visuel",
+   "map": "carte des circuits",
    "dot": "point du champ visuel",
    "lang": "langue",
    "hidden": "parties masquées",

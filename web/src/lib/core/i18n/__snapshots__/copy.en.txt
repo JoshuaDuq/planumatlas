@@ -371,7 +371,10 @@
    "[\"Alpha\"] → \"Lands at Alpha on this brain (surface RAS)\"",
    "[\"\"] → \"Lands at  on this brain (surface RAS)\""
   ],
-  "at": "At that point",
+  "at": [
+   "[\"Alpha\"] → \"At that point: Alpha\"",
+   "[\"\"] → \"At that point: \""
+  ],
   "readsAs": [
    "[\"Alpha\"] → \"Template not stated: read as Alpha.\"",
    "[\"\"] → \"Template not stated: read as .\""
@@ -1708,7 +1711,7 @@
    "circuit": "circuit",
    "step": "circuit step",
    "route": "whole route",
-   "map": "visual field map",
+   "map": "circuit map",
    "dot": "visual field dot",
    "lang": "language",
    "hidden": "hidden parts",

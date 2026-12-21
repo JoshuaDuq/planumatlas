@@ -11,6 +11,7 @@
 -->
 <script lang="ts">
   import { tick, untrack } from 'svelte';
+  import { MediaQuery } from 'svelte/reactivity';
   import { dataSummary, loadingText, type SummaryPart } from '../../lib/core/panels/header.ts';
   import { colourPalette, type PaletteSources } from '../../lib/core/panels/palettes.ts';
   import { paintKind } from '../../lib/core/state/paint.ts';
@@ -18,6 +19,7 @@
   import { requiredAtlas } from '../../lib/core/state/scene-commands.ts';
   import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
   import {
+    PHONE_QUERY,
     type Language,
     type LoadProgress,
     type LoadStatus,
@@ -148,6 +150,7 @@
   /** The Colour value while a tab paints; it is never offered. */
   const PAINT = 'paint';
 
+  const phone = new MediaQuery(PHONE_QUERY);
   const uid = $props.id();
   const dataId = `masthead-data-${uid}`;
   const noteId = `subject-note-${uid}`;
@@ -475,6 +478,12 @@
       if (pending === asked && !asked.begun) pending = null;
     }
   }
+  /** On a phone the lists cover the sheet, where the notice says why the download failed. */
+  function uncoverNotice() {
+    if (!open || !phone.current) return;
+    if (panel.contains(document.activeElement)) toggle.focus();
+    close();
+  }
   $effect(() => {
     const busy = switching;
     const current = values;
@@ -482,6 +491,7 @@
     if (busy) return untrack(begin);
     if (!pending.begun) return;
     if (current[pending.field] === pending.value) announce(t(lang, 'viewport').loaded);
+    else untrack(uncoverNotice);
     pending = null;
   });
 </script>

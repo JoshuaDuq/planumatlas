@@ -288,9 +288,11 @@
   </p>
   {#if landing}
     <p class="coordinate-fact">
-      {copy.at}: {landing.structure && measurement?.centre.tissue === 'deep'
-        ? `${landing.tissue} · ${landing.structure}`
-        : (landing.structure ?? landing.tissue)}
+      {copy.at(
+        landing.structure && measurement?.centre.tissue === 'deep'
+          ? `${landing.tissue} · ${landing.structure}`
+          : (landing.structure ?? landing.tissue),
+      )}
     </p>
   {/if}
   {#if unstated}

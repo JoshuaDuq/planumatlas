@@ -615,6 +615,29 @@ describe('Tooltip', () => {
     expect(tooltip()).toBeNull();
   });
 
+  test('focus a press moves shows none, even from a field that was typed in', async () => {
+    render(Fixture);
+    await parkPointer();
+    const snapshot = el('Snapshot');
+    const field = document.body.appendChild(document.createElement('input'));
+    try {
+      field.focus();
+      await userEvent.keyboard('a');
+      field.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
+      snapshot.focus();
+      expect(snapshot.matches(':focus-visible'), 'focus carries the ring').toBe(true);
+      await vi.advanceTimersByTimeAsync(700);
+      expect(tooltip()).toBeNull();
+      // The same move made by a key still shows it.
+      field.focus();
+      await userEvent.keyboard('a');
+      snapshot.focus();
+      await frames(() => tooltip()?.textContent === 'Save a PNG', 'keyboard focus shows it');
+    } finally {
+      field.remove();
+    }
+  });
+
   test('a tooltip for a control inside a modal dialog is drawn inside it', async () => {
     render(Fixture);
     await button('Shortcuts').click();

@@ -363,7 +363,7 @@
       <button type="button" onclick={() => (stale ? reloadWithoutStoredModels() : retry++)}>
         {stale ? t(lang, 'errors').reload : t(lang, 'viewport').retry}
       </button>
-    {/if}
+    {:else if open}<p role="status">{t(lang, 'diffusion').loading}</p>{/if}
   </Dialog>
 </div>
 
@@ -552,6 +552,7 @@
     .draw {
       position: sticky;
       bottom: calc(-1 * var(--dialog-inset));
+      z-index: 2; /* over the sticky column heads */
       background: var(--surface-base);
       padding-block: var(--space-2);
       border-top: 1px solid var(--border-control);

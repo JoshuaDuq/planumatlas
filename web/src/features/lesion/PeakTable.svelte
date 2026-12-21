@@ -460,7 +460,7 @@
     }
     .row {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr) auto;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr) 7em;
       align-items: start;
       gap: var(--space-4);
       padding-block: var(--space-3);

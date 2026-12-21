@@ -494,7 +494,12 @@
     if (!app || !world || !stage) return;
     const { sections, mpr, toggleMri } = stage;
     const withdraw = app.registerPorts({
-      showMri: (options) => mpr.show(options),
+      // Where one plane fits, it opens on the plane the stage is cut along.
+      showMri: (options) => {
+        const cut = sections.plane;
+        if (!mpr.isOpen() && cut !== 'off' && cut !== 'oblique') mpr.plane = cut;
+        mpr.show(options);
+      },
       openPreparedPlane: (plane, canOpen) => mpr.openPreparedPlane(plane, canOpen),
       // `M` shares the opener's busy guard (legacy `M` clicked the opener); beside the stage the
       // MRI is docked, so the page's keys reach `M` while it is open, and it closes it.
@@ -629,9 +634,10 @@
       {/if}
     {/snippet}
     {#if app.embed}
-      <!-- A frame has no tools: the row of a section its link opened, on the dock's plate and in its place. -->
+      <!-- A frame has no tools: the row of a section its link opened, on the dock's plate and in its place.
+           `stage` gives it the overlay palette (stage-vars.css). -->
       <div
-        class="embed-dock"
+        class="embed-dock stage"
         {...{ [OWN_KEYS_ATTRIBUTE]: '' }}
         {@attach (node) => app.stage.observeDock(node)}
       >

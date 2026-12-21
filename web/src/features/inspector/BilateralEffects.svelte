@@ -251,7 +251,7 @@
                   aria-label={mode === 'pair' ? copy.across(heading) : copy.within(heading)}
                   onclick={() => void pivot(row.pair.key, row.study.disorder.id)}
                 >
-                  {heading} ›
+                  {heading}&nbsp;›
                 </button>
                 {#if mode === 'pair'}
                   <div class="citation">
@@ -334,6 +334,7 @@
       grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.55fr);
       gap: var(--space-2) var(--space-3);
       align-items: end;
+      margin-top: var(--space-3);
     }
     label,
     .label {

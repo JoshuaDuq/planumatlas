@@ -48,6 +48,18 @@ describe('loading', () => {
     expect(message()!.textContent).toContain('45.6');
   });
 
+  test('over the drawn cortex it is centred on the visible stage, clear of a sideways phone’s sheet', async () => {
+    await page.viewport(844, 390);
+    await render(Fixture, {
+      status: 'loading',
+      progress: { loaded: 12e6, total: 16e6, internal: true },
+    });
+    document.getElementById('viewport')!.style.setProperty('--vis-left', '352px');
+    const box = message()!.getBoundingClientRect();
+    expect(box.left).toBeGreaterThan(352);
+    expect((box.left + box.right) / 2).toBeCloseTo((352 + 844) / 2, 0);
+  });
+
   test('the value is written only when the rounded percent changes; the message follows every event', async () => {
     const MB = 1_048_576;
     const total = 100 * MB;

@@ -156,6 +156,21 @@ describe('an embedded link', () => {
     await expect(store.ports.showTracts(['af-left'])).resolves.toBeUndefined();
   });
 
+  test('in a narrow French frame the statement stays clear of the controls beside it', async () => {
+    await page.viewport(320, 480);
+    open('lang=fr&embed=1');
+    store.embed!.subject = { id: 'cdmd', display_name: 'MGH CDMD “sub_013”' };
+    flushSync();
+    const boxes = [...target.querySelectorAll('.embed-statement, .embed-line button, .embed-open')]
+      .map((node) => node.getBoundingClientRect())
+      .filter(({ width }) => width > 0);
+    expect(boxes.length).toBeGreaterThanOrEqual(2);
+    for (const [index, box] of boxes.slice(1).entries()) {
+      expect(box.left).toBeGreaterThanOrEqual(boxes[index]!.right);
+    }
+    expect(boxes.at(-1)!.right).toBeLessThanOrEqual(320);
+  });
+
   test('SHELL-19 a still and one control until the reader asks; then the download, focus on the stage', async () => {
     open(`${VIEW}&embed=1`);
     const poster = target.querySelector<HTMLImageElement>('.embed-poster img')!;
@@ -209,6 +224,9 @@ describe('an embedded link', () => {
     // The link applied, the scene it names is on the stage.
     expect(store.world!.view.current.selectedRegion?.id).toBe('destrieux:left:30');
     expect(engine.sections.state.mode).toBe('coronal');
+    // Its section row reads the stage's dark palette, in the light theme too.
+    const dock = getComputedStyle(target.querySelector('.embed-dock')!);
+    expect(dock.getPropertyValue('--surface-base')).toBe(dock.getPropertyValue('--overlay-plate'));
   });
 
   test('SHELL-20 Open in Planum opens the view on screen without embed, in a tab of its own', async () => {
