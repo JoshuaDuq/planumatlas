@@ -1,6 +1,6 @@
 <!--
-  A quiet link to another tab or atlas with matches for the same words (clinical.js:23-30),
-  ruled off from what precedes it.
+  A quiet way on from a list or a profile: another atlas or tab with matches, or a corrected
+  spelling (clinical.js:23-30). Ruled off from what precedes it.
 -->
 <script lang="ts">
   let { text, description, onclick }: { text: string; description?: string; onclick: () => void } =

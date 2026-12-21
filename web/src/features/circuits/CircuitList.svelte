@@ -17,6 +17,7 @@
   import { listNav } from '../../lib/ui/list-nav.ts';
   import QueryMatch from '../../lib/ui/QueryMatch.svelte';
   import { maintainSearchScroll } from '../../lib/ui/search-scroll.svelte.ts';
+  import OtherTabs from '../../lib/ui/OtherTabs.svelte';
   import SearchAlternatives from '../../lib/ui/SearchAlternatives.svelte';
   import SearchField from '../../lib/ui/SearchField.svelte';
   import type { CircuitExplorer } from './circuits-explorer.svelte.ts';
@@ -64,7 +65,7 @@
     if (!input || !listElement) return;
     const navigation = listNav(listElement, {
       field: input,
-      rows: '.circuit-choice, .search-bridge',
+      rows: '.circuit-choice',
     });
     return () => navigation.destroy();
   });
@@ -119,6 +120,7 @@
     controls="{uid}-list"
     onquery={search}
   />
+  <OtherTabs {lang} {others} onchoose={(mode) => onElsewhere(mode, words)} />
 </div>
 
 <div class="browser scroll-fade" hidden={!model.exploring} bind:this={scroller}>
@@ -128,7 +130,7 @@
       <div class="group" role="group" aria-labelledby="{uid}-maps">
         <h3 id="{uid}-maps" class="group-heading">{maps.maps}</h3>
         <ul class="rows" role="list">
-          {#each mapRows as { id, control, open, label } (id)}
+          {#each mapRows as { id, control, open, label, match } (id)}
             <li>
               <button
                 type="button"
@@ -141,6 +143,9 @@
               >
                 <span class="text">
                   <span class="row-name"><QueryMatch text={label.name} query={words} /></span>
+                  {#if match}
+                    <span class="landmark-match"><QueryMatch text={match} query={words} /></span>
+                  {/if}
                   <span class="route"><QueryMatch text={label.summary} query={words} /></span>
                 </span>
                 <span class="chevron" aria-hidden="true"></span>
@@ -204,9 +209,9 @@
     {/if}
     <SearchAlternatives
       {lang}
+      mode="circuits"
       query={words}
       {others}
-      {onElsewhere}
       noResults={words && !circuits.length && !mapsOffered ? copy.noResults : undefined}
     />
   </div>

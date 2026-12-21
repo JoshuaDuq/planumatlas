@@ -199,6 +199,7 @@ export function createWorld({
     lesson,
     view,
     circuits,
+    clinical,
     excursions,
     explorer,
     commands,

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { render } from 'svelte/server';
 import { describe, expect, test } from 'vitest';
+import { readRepoYaml } from '../../../test/repo.ts';
 import FunctionProfile from './FunctionProfile.svelte';
 import type { FunctionExplorer } from './functions-explorer.svelte.ts';
 import { createCatalog } from '../../lib/core/catalog/catalog.ts';
@@ -20,6 +21,8 @@ import {
   type NeuropsychDomains,
   type NeurosynthTerms,
 } from '../../lib/core/catalog/neuropsych-domains.ts';
+import { createClinicalCatalog } from '../../lib/core/clinical/catalog.ts';
+import type { ClinicalData } from '../../lib/core/clinical/types.ts';
 import { loadTemplateCopy, t } from '../../lib/core/i18n/index.ts';
 import type { Manifest } from '../../lib/types/index.ts';
 import {
@@ -347,6 +350,79 @@ describe('functionProfile', () => {
     assert.equal(functionProfile(deps(0), population.id, 'en').lesionBridge, null);
     const fn = [...domains.search!.terms.values()].find((r) => r.kind === 'function')!;
     assert.equal(functionProfile(deps(3), fn.id, 'en').lesionBridge, null);
+  });
+
+  test('a function no lesion study checks bridges to its own words in Deficits; a checked one, or one checked elsewhere, does not', async () => {
+    expect(functionProfile(deps(2), 'working-memory', 'fr').lesionBridge).toEqual({
+      text: 'Déficits\u202f: 2 profils lésionnels correspondent à «\u00a0Mémoire de travail\u00a0»',
+      query: 'Mémoire de travail',
+    });
+    expect(functionProfile(deps(0), 'working-memory', 'en').lesionBridge).toBeNull();
+    expect(functionProfile(deps(2), 'language', 'en').lesionBridge).toBeNull();
+    expect(functionProfile(deps(2), ALL_DOMAINS, 'en').lesionBridge).toBeNull();
+    await loadTemplateCopy('your-scan');
+    const scan = { ...domains, lesion_checks_elsewhere: { 'working-memory': 1 } };
+    expect(
+      functionProfile({ ...deps(2), domains: scan }, 'working-memory', 'en').lesionBridge,
+    ).toBeNull();
+  });
+
+  // Read one by one for relevance. A deficit that joins or leaves a list needs the same reading.
+  test('the deficits a function’s bridge leads to are those reviewed for it', () => {
+    const clinical = createClinicalCatalog(
+      readRepoYaml<ClinicalData>('data/neuropsychology.yaml'),
+      manifest,
+      domains.units,
+    );
+    const bridged = (lang: 'en' | 'fr') =>
+      Object.fromEntries(
+        domains.domains.flatMap(({ id }) => {
+          const bridge = functionProfile(
+            { ...deps(), deficitsMatching: (query, l) => clinical.search(query, l).length },
+            id,
+            lang,
+          ).lesionBridge;
+          return bridge
+            ? [
+                [
+                  id,
+                  clinical
+                    .search(bridge.query, lang)
+                    .map((deficit) => deficit.id)
+                    .sort(),
+                ],
+              ]
+            : [];
+        }),
+      );
+    const shared = {
+      'working-memory': ['agraphia', 'working-memory'],
+      flexibility: ['executive'],
+      'theory-of-mind': ['theory-of-mind'],
+      reasoning: ['fluid-intelligence', 'moral-judgement'],
+      'autobiographical-memory': [
+        'focal-retrograde-autobiographical-amnesia',
+        'transient-global-amnesia',
+      ],
+      imagery: ['aphantasia'],
+      empathy: ['emotional-empathy'],
+      'sustained-attention': ['sustained-attention'],
+      'verbal-fluency': ['verbal-fluency'],
+      'object-recognition': ['agnosia'],
+      'moral-reasoning': ['moral-judgement'],
+    };
+    const eyes = ['central-positional-nystagmus', 'ocular-bobbing', 'saccadic-dysmetria'];
+    expect(bridged('en')).toEqual({
+      ...shared,
+      'eye-movements': [...eyes, 'smooth-pursuit'],
+      timing: ['interval-timing'],
+      smell: ['acquired-phantosmia', 'olfactory-detection-loss', 'olfactory-recognition'],
+    });
+    expect(bridged('fr')).toEqual({
+      ...shared,
+      'eye-movements': eyes,
+      smell: ['olfactory-detection-loss'],
+    });
   });
 
   test('the caveat names the kind of evidence', () => {

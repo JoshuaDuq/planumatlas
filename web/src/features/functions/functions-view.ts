@@ -38,6 +38,9 @@ export const AREAS_SHOWN = 12;
 /** Searched terms listed under the curated functions; the rest wait for a narrower query. */
 export const TERMS_SHOWN = 20;
 
+/** “Planning” finds only the motor planning of speech, which is another function. */
+const UNBRIDGED: ReadonlySet<string> = new Set(['planning']);
+
 /** How many of `regions` are areas and how many structures. */
 function splitCounts(partition: NeuropsychDomains, regions: string[]): [number, number] {
   const structures = regions.filter((region) =>
@@ -297,7 +300,7 @@ export interface FunctionProfileContent {
   /** A searched term, for the kind line; null for a curated function and the overview. */
   term: { before: string; term: string; after: string } | null;
   caveat: string;
-  /** Searched clinical group: the Deficits tab's lesion profiles for the same words. */
+  /** The Deficits tab's matches for the name of a clinical group, or of a function no lesion study checks. */
   lesionBridge: { text: string; query: string } | null;
   overview: OverviewLink[];
   areas: AreaRow[];
@@ -381,12 +384,17 @@ export function functionProfile(
       }));
 
   const population = record?.kind === 'population';
-  const found = searched && population ? deficitsMatching((record as TermRecord).term, lang) : 0;
   const checks =
     !all && !searched ? (domains.lesion_checks as Record<string, LesionCheck[]>)[id] : null;
   const elsewhere = checks
     ? ((domains['lesion_checks_elsewhere'] as Record<string, number> | undefined)?.[id] ?? 0)
     : 0;
+  // A text match and not evidence, so it is counted by the search its link runs.
+  const bridged = searched
+    ? population
+    : checks !== null && !checks.length && !elsewhere && !UNBRIDGED.has(id);
+  const words = searched ? record!.term : record ? domainName(record, lang) : '';
+  const found = bridged ? deficitsMatching(words, lang) : 0;
   // A lesion-mapped parcel goes by its region's name, as in Deficits, not the atlas's source name.
   const parcelName = ({ region }: { region: string }) => {
     const entry = anatomy.get(region);
@@ -409,12 +417,7 @@ export function functionProfile(
     name: all ? copy.all : domainName(record!, lang),
     term,
     caveat: mapCaveat(lang, id, population),
-    lesionBridge: found
-      ? {
-          text: copy.deficitBridge(found, (record as TermRecord).term),
-          query: (record as TermRecord).term,
-        }
-      : null,
+    lesionBridge: found ? { text: copy.deficitBridge(found, words), query: words } : null,
     overview: all
       ? overviewDomains(domains).map((domain) => ({
           id: domain.id,

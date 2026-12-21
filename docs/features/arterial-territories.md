@@ -84,7 +84,7 @@ A deep structure drawn whole takes the territory holding ≥ 50% of it (`majorit
 
 A cut under this colour samples `tissues-arterial.volume` ([which labels a cut samples](sections-and-cuts.md#which-labels-a-cut-samples)). Each voxel shows its own territory, structure caps included, and nothing else is recoloured (Fig. 1c,d). The stage's surfaces keep painting per vertex. Only a build without the arterial volume paints a cut region by its majority territory, as the status line then says.
 
-`SupplySection.svelte` (**Typical arterial supply**) lists a region's shares, of vertices for cortex and of voxels otherwise, and the unassigned share when it is ≥ 0.5%. For a structure under 100 mm³ it lists the names in `territories_near` without bars or percentages and says whether a border passes within 3 mm. In the lesion report, `territoryRows` (`web/src/lib/core/lesion/report.ts`) gives each territory's share of the lesion volume that lies in any territory. Rows under 1% fold away.
+`SupplySection.svelte` (**Typical arterial supply**) lists a region's shares, of vertices for cortex and of voxels otherwise, and the unassigned share when it is ≥ 0.5%. For a structure under 100 mm³ it lists the names in `territories_near` without bars or percentages and says whether a border passes within 3 mm. Its closed line gives the largest share, or for such a structure the first two names, with the count when there are more. In the lesion report, `territoryRows` (`web/src/lib/core/lesion/report.ts`) gives each territory's share of the lesion volume that lies in any territory. Rows under 1% fold away.
 
 ### Find regions by territory
 

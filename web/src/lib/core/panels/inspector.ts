@@ -64,36 +64,15 @@ export function sourceLabel(
   return { atlas: sourceAtlas, ids: ids.join(', '), stacked: ids.length > 2 };
 }
 
-/** How many functions and deficits the lead names; the sections below list them all. */
-const LEAD_NAMES = 2;
-
-/** The preview and the section that holds the underlying evidence share a stable key. */
-export interface LeadRow {
-  section: 'network' | 'functions' | 'deficits';
-  label: string;
-  value: string;
-}
+/** How many names a closed section gives; opened, it lists them all. */
+const NAMES_SHOWN = 2;
 
 /**
- * The region at a glance for a reader new to it (2026-11-20 review): its network, its strongest
- * functions and the deficits mapped on it, each as its section has it, one labelled row apiece.
- * A region with none has no rows.
+ * A closed section's value: its first names, then how many it lists where that is more.
+ * Names that hold commas themselves are parted by another `separator`. Null with nothing to name.
  */
-export function regionLead(
-  {
-    network,
-    functions,
-    deficits,
-  }: { network: string | null; functions: readonly string[]; deficits: readonly string[] },
-  lang: Language,
-): LeadRow[] {
-  const copy = t(lang, 'inspector').lead;
-  const named = (names: readonly string[]) => names.slice(0, LEAD_NAMES).join(', ');
-  const rows: LeadRow[] = [];
-  if (network) rows.push({ section: 'network', label: copy.network, value: network });
-  if (functions.length)
-    rows.push({ section: 'functions', label: copy.functions, value: named(functions) });
-  if (deficits.length)
-    rows.push({ section: 'deficits', label: copy.deficits, value: named(deficits) });
-  return rows;
+export function namesValue(names: readonly string[], separator = ', '): string | null {
+  if (!names.length) return null;
+  const named = names.slice(0, NAMES_SHOWN).join(separator);
+  return names.length > NAMES_SHOWN ? `${named}\u00a0·\u00a0${names.length}` : named;
 }

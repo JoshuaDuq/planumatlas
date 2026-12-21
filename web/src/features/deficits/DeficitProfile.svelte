@@ -11,15 +11,22 @@
   import StatusLine from '../../lib/ui/StatusLine.svelte';
   import DeepToggle from '../sections/DeepToggle.svelte';
   import LinkedMriButton from '../sections/LinkedMriButton.svelte';
+  import type { CircuitLinks } from './DeficitCircuits.svelte';
   import type { DeficitsExplorer } from './explorer.svelte.ts';
   import ProfileBody from './ProfileBody.svelte';
   import { stageCounts } from './profile-meta.ts';
 
   let {
     explorer,
+    circuits,
     view,
     hidden = false,
-  }: { explorer: DeficitsExplorer; view: View; hidden?: boolean } = $props();
+  }: {
+    explorer: DeficitsExplorer;
+    circuits: CircuitLinks;
+    view: View;
+    hidden?: boolean;
+  } = $props();
 
   const clinical = $derived(explorer.deps.clinical);
   const anatomy = $derived(explorer.deps.anatomy);
@@ -90,6 +97,7 @@
       {#key deficit.id}
         <ProfileBody
           {explorer}
+          {circuits}
           {deficit}
           {lang}
           {side}

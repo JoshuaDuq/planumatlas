@@ -619,6 +619,21 @@ describe('the search', () => {
     expect([...document.querySelectorAll('h4')].some((h) => h.checkVisibility())).toBe(false);
   });
 
+  test('the tabs that find the words stand under the field, and the empty state speaks for Tracts only', async () => {
+    const onElsewhere = vi.fn();
+    const elsewhere = (words: string) => (words ? [{ mode: 'deficits', count: 18 }] : []);
+    await ready(undefined, { elsewhere, onElsewhere });
+    await search().fill('zzz');
+    await expect.element(page.getByText('No match for “zzz” in Tracts')).toBeVisible();
+    const deficits = page.getByRole('button', { name: 'Show in Deficits, 18 matches' });
+    await expect.element(deficits).toBeVisible();
+    expect(deficits.element().getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      searchEl().getBoundingClientRect().bottom,
+    );
+    await deficits.click();
+    expect(onElsewhere).toHaveBeenCalledExactlyOnceWith('deficits', 'zzz');
+  });
+
   test('a matching segment names and underlines its numbered key without changing what is drawn', async () => {
     const { engine } = await ready(undefined, { lang: 'fr', onOpenTract: vi.fn() });
     const before = drawn(engine);

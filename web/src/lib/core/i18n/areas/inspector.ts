@@ -21,9 +21,10 @@ export const en = {
   // The datasheet's one closed row, its summary hinting at the area or volume.
   measurements: 'Measurements and source',
   compareSides: 'Compare left and right',
-  // The region at a glance, read from its sections: the labels of its network, functions and deficits.
+  // Section headings; `network` also names the group of a region whose atlas groups by network.
   lead: { network: 'Network', functions: 'Functions', deficits: 'Linked deficits' },
-  leadHint: 'Go to the full section',
+  // Between names that hold commas themselves, in a closed section's value.
+  nameBreak: '; ',
   copyValue: { copy: 'Copy', copied: 'Copied', failed: 'Could not copy' },
   linkedMri: 'Linked MRI',
   // A function's or deficit's structures beneath its opaque cortex, shown by hiding the cortex.
@@ -97,7 +98,7 @@ export const fr: typeof en = {
   measurements: 'Mesures et source',
   compareSides: 'Comparer gauche et droite',
   lead: { network: 'Réseau', functions: 'Fonctions', deficits: 'Déficits associés' },
-  leadHint: 'Aller à la rubrique complète',
+  nameBreak: '\u202f; ',
   copyValue: { copy: 'Copier', copied: 'Copié', failed: 'Copie impossible' },
   linkedMri: 'IRM liée',
   showDeep: (count: number) =>

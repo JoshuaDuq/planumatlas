@@ -33,7 +33,7 @@
   import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
   import { tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
   import { clinicalLayers } from '../../lib/core/state/clinical-navigation.ts';
-  import { deficitsForRegion, stageMessage } from '../../lib/core/panels/clinical.ts';
+  import { stageMessage } from '../../lib/core/panels/clinical.ts';
   import type { FunctionExplorer } from '../functions/functions-explorer.svelte.ts';
   import { atlasComparison, loadAtlasComparison } from '../inspector/atlas-comparison.svelte.ts';
   import {
@@ -217,6 +217,8 @@
     (current.explorer === 'functions' && current.selectedFunction !== null) ||
       (current.explorer === 'deficits' && current.selectedDeficit !== null && !inspectingFinding),
   );
+  /** The deficit a circuit's clinical note opens, named on its closed row. */
+  const deficitName = (id: string) => clinical.get(id).name[current.lang];
   // A placed lesion is Anatomy's detail once no region is selected, and Deficits' while no deficit is
   // open, so one simulated from there stays there (2026-11-20 review); a coordinate's is Anatomy's.
   const lesionShown = $derived(
@@ -385,7 +387,7 @@
     {#if FunctionProfile}
       <FunctionProfile model={functions} />
     {/if}
-    <DeficitProfile explorer={deficits} view={current} hidden={inspectingFinding} />
+    <DeficitProfile explorer={deficits} {circuits} view={current} hidden={inspectingFinding} />
     {#if inspectingFinding}
       <StatusLine
         class={deficits.actionError ? 'finding-return-status error' : 'finding-return-status'}
@@ -412,7 +414,7 @@
       />
     {:else if circuits.route}
       <!-- The whole route selects nothing: its landmarks and the lesson's notes follow it. -->
-      <CircuitNotes model={circuits} />
+      <CircuitNotes model={circuits} {deficitName} />
     {:else if lesionShown}
       {#await reportCode() then { CoordinateReport, LesionReport }}
         {#if lesion.coordinate}
@@ -470,11 +472,6 @@
         region={current.selectedRegion}
         donorRegions={manifest.regions}
         swatch={regionSwatch}
-        deficits={current.selectedRegion
-          ? deficitsForRegion(deficits, current.selectedRegion.id).map(
-              (id) => clinical.get(id).name[current.lang],
-            )
-          : []}
         explorer={current.explorer}
         cortexVisible={current.cortexVisible}
         focused={current.focused}
@@ -548,12 +545,18 @@
           {/if}
         {/snippet}
         {#snippet relatedDeficits()}
-          <RelatedDeficits explorer={deficits} view={current} />
+          <RelatedDeficits
+            explorer={deficits}
+            view={current}
+            overlaps={world.regionOverlaps.data}
+            label={(id) => catalog.label(id).name}
+            onregion={anatomy.openConstituent}
+          />
         {/snippet}
         {#snippet relatedCircuits()}
           <!-- The lesson's notes come before the lessons through the region, as in legacy; never both at once. -->
-          <CircuitNotes model={circuits} />
-          <RelatedCircuits model={circuits} />
+          <CircuitNotes model={circuits} {deficitName} />
+          <RelatedCircuits model={circuits} overlaps={world.regionOverlaps.data} />
         {/snippet}
       </RegionDetail>
     {/if}

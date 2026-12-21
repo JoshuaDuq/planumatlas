@@ -147,9 +147,24 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - **Provenance** has a **References for this view** link under its title that moves focus to those
   references. Their **Copy as text**, **Download .bib** and **Download .ris** buttons sit under the
   heading.
+- The Anatomy search finds the tree's groups, such as “frontal lobe”, “spinal cord” and “limbic system”,
+  and choosing one opens it in the tree. “Default mode network” finds that network's parcels. The
+  **Circuits** maps also answer to “homunculus”, “retinotopy” and “language map”.
+- A cortical region links to guided circuits and deficits recorded on another atlas, through the pial
+  area the two regions share. **In guided circuits** adds the landmarks a region holds at least 30% of,
+  or that hold at least half of the region, and each row gives the share. On HCP-MMP, Julich-Brain and
+  Schaefer regions, **Linked deficits** lists the Destrieux regions with mapped deficits that hold at
+  least 10% of the region. Desikan-Killiany has no published overlap and keeps its direct links alone.
+- A deficit lists its **Guided circuits**, and a circuit's **Clinical context** row names its deficit.
+  A function that no lesion study checks links to the deficits that match its name.
 
 ### Changed
 
+- Every search names the other tabs that find the same words on one line under its field, with their
+  counts. They stood after the results.
+- A region's sheet says each thing once. The summary under the name is gone, and each closed section
+  gives its own answer, such as the first functions and their count. Functions, linked deficits, the
+  network and guided circuits come first, and the measurements and research data last.
 - **Linked MRI** opens with **Overlay** set to **3D view**, so the planes show the 3D cut faces' colours.
   **Reset display** returns to it.
 - The brain appears a few tenths of a second sooner on a first visit: its lighting is prepared while

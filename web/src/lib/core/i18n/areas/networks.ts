@@ -1,5 +1,4 @@
 export const en = {
-  heading: 'Functional networks',
   yeo: 'Yeo 7 networks',
   yeo17: 'Yeo 17 networks',
   yeo17Note:
@@ -39,7 +38,6 @@ export const en = {
 };
 
 export const fr: typeof en = {
-  heading: 'Réseaux fonctionnels',
   yeo: 'Réseaux de Yeo (7)',
   yeo17: 'Réseaux de Yeo (17)',
   yeo17Note:

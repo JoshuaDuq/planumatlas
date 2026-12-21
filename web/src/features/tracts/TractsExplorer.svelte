@@ -33,12 +33,13 @@
   } from '../../lib/core/tracts.ts';
   import type { TractRow as TractRowData } from '../../lib/core/tracts.ts';
   import type { Engine, TractBundle as LoadedBundle } from '../../lib/engine/api.ts';
-  import { bridgeText, type Elsewhere } from '../../lib/core/elsewhere.ts';
+  import { bridgeText, noMatchText, type Elsewhere } from '../../lib/core/elsewhere.ts';
   import type { Explorer, Language, Manifest } from '../../lib/types/index.ts';
   import { ASSET_BASE } from '../../../build/site.ts';
   import AboutData from '../info/AboutData.svelte';
   import { iconGraphic } from '../../lib/ui/IconButton.svelte';
   import RangeField from '../../lib/ui/RangeField.svelte';
+  import OtherTabs from '../../lib/ui/OtherTabs.svelte';
   import SearchAlternatives from '../../lib/ui/SearchAlternatives.svelte';
   import StatusLine from '../../lib/ui/StatusLine.svelte';
   import { announce, createDebouncedAnnouncer } from '../../lib/ui/announcer.svelte.ts';
@@ -147,7 +148,7 @@
     const control = onOpenTract ? '.drill' : '.part:first-child input';
     return listNav(listBody, {
       field: searchInput,
-      rows: `.bundle:not([hidden]) ${control}:enabled, .search-bridge:enabled`,
+      rows: `.bundle:not([hidden]) ${control}:enabled`,
     }).destroy;
   });
   let revealQuery = false;
@@ -180,7 +181,7 @@
   const bundlesKept = (list: readonly TractRowData[]) =>
     list.reduce((count, row) => count + (kept.has(row.key) ? row.members.length : 0), 0);
   const matches = $derived(bundlesKept(rows));
-  const noMatch = $derived(t(lang, 'navigator').noMatch(query.trim()));
+  const noMatch = $derived(noMatchText(lang, 'diffusion', others, query.trim()));
   const noMatchHint = $derived(text.noMatchHint(catalog.bundles.length, catalog.name[lang]));
 
   const runner = createBusyRunner();
@@ -462,7 +463,7 @@
     if (!first) return;
     // In a short panel the whole tab scrolls. Leave the pinned input above the result.
     const pinned = getComputedStyle(searchBox).position === 'sticky';
-    const scroller = pinned ? root : listBody;
+    const scroller = getComputedStyle(root).overflowY === 'auto' ? root : listBody;
     const frame = scroller.getBoundingClientRect();
     const top = frame.top + (pinned ? searchBox.offsetHeight : 0);
     const row = first.getBoundingClientRect();
@@ -553,6 +554,7 @@
         </button>
       {/if}
     </div>
+    <OtherTabs {lang} {others} onchoose={(mode) => onElsewhere(mode, query)} />
   </div>
 
   <div class="body" bind:this={listBody}>
@@ -673,9 +675,9 @@
       </div>
       <SearchAlternatives
         {lang}
+        mode="diffusion"
         {query}
         {others}
-        {onElsewhere}
         noResults={matches === 0 ? noMatchHint : undefined}
       />
       {#if !matching}
@@ -821,6 +823,18 @@
         overflow: visible;
       }
     }
+    /* On a phone the line of other tabs can take two rows of 44 px: the head scrolls with the rows. */
+    @container tract-list (max-height: 19rem) {
+      .tracts:has(:global(.other-tabs)) {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
+      }
+      .tracts:has(:global(.other-tabs)) .body {
+        flex: none;
+        overflow: visible;
+      }
+    }
     /* Pin just the input while filtering, provided there is room below it for a row.
      * The label and display controls can scroll past, just as in Anatomy. */
     @container tract-list (7rem <= height <= 15rem) {
@@ -832,6 +846,9 @@
       }
       .filtering .search-label {
         margin: var(--space-3) var(--panel-inset) 0;
+      }
+      .filtering :global(.other-tabs) {
+        padding-inline: var(--panel-inset);
       }
       .filtering .search-box {
         position: sticky;

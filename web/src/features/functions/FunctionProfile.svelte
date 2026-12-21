@@ -275,13 +275,10 @@
           {#if content.unmapped}<p class="note unmapped">{content.unmapped}</p>{/if}
         </div>
       {:else}
-        {#if content.lesionBridge}
+        {#if content.lesionBridge && !content.lesions}
           <div class="section bridge">
             <h3 class="section-heading">{copy.lesionBridgeHeading}</h3>
-            <SearchBridge
-              text={content.lesionBridge.text}
-              onclick={() => model.searchDeficits(content.lesionBridge!.query)}
-            />
+            {@render deficitBridge(content.lesionBridge)}
           </div>
         {/if}
         <div class="section">
@@ -297,7 +294,7 @@
           {#if content.unmapped}<p class="note unmapped">{content.unmapped}</p>{/if}
         </div>
         {#if content.lesions}
-          <div class="section">
+          <div class="section bridge">
             <h3 class="section-heading">{copy.lesionHeading}</h3>
             {#if content.lesions.length}
               <ul class="links">
@@ -324,6 +321,7 @@
               </p>
             {:else if !content.lesionsElsewhere}
               <p class="note">{t(lang, 'domains').noLesionCheck}</p>
+              {#if content.lesionBridge}{@render deficitBridge(content.lesionBridge)}{/if}
             {/if}
             {#if content.lesionsElsewhere}<p class="note">{content.lesionsElsewhere}</p>{/if}
           </div>
@@ -357,6 +355,10 @@
       </p>
     {/each}
   {/if}
+{/snippet}
+
+{#snippet deficitBridge({ text, query }: { text: string; query: string })}
+  <SearchBridge {text} onclick={() => model.searchDeficits(query)} />
 {/snippet}
 
 <!-- Twelve rows, the rest under a disclosure that closes on another profile. -->
@@ -687,6 +689,9 @@
     }
     .bridge :global(.search-bridge) {
       padding-inline: 0;
+    }
+    .bridge > .note + :global(.search-bridge) {
+      margin-top: var(--space-2);
     }
     @media (hover: hover) and (pointer: fine) {
       .chevron {

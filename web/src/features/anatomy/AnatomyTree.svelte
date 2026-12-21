@@ -331,6 +331,15 @@
     all[Math.max(0, Math.min(all.length - 1, at + step))]?.focus();
   }
 
+  /** Brings a group's row to the head of the list, its regions under it, and puts focus on it. */
+  export function focusGroup(key: string) {
+    const row = rowOf(key);
+    if (!row) throw new Error(`The tree lists no group ${key}.`);
+    // An open group's row sticks to the top, so its block is what says where the group starts.
+    row.closest('.treegrid-block')!.scrollIntoView({ block: 'start' });
+    row.focus({ preventScroll: true });
+  }
+
   // The chosen row scrolls into view once per new choice, and again if it was not drawn yet.
   $effect(() => {
     if (selectedId === null) {

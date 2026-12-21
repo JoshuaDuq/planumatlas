@@ -166,6 +166,19 @@
    "[12345,0] → \"12346 sur 0\""
   ],
   "inCircuits": "Dans les parcours guidés",
+  "area": [
+   "[\"Alpha\"] → \"aire Alpha\"",
+   "[\"\"] → \"aire \""
+  ],
+  "landmarkHeld": [
+   "[\"Alpha\",\"\"] → \"Contient Alpha du repère ()\"",
+   "[\"\",\"Alpha\"] → \"Contient  du repère (Alpha)\""
+  ],
+  "withinLandmark": [
+   "[\"Alpha\",\"\"] → \"Alpha de cette région se trouve dans le repère ()\"",
+   "[\"\",\"Alpha\"] → \" de cette région se trouve dans le repère (Alpha)\""
+  ],
+  "ofDeficit": "Parcours guidés",
   "startRoute": "Démarrer le parcours",
   "wholeRoute": "Trajet complet",
   "routeNote": "Chaque numéro marque l’emplacement de son repère dans ce cerveau, vu à travers le cortex<NNBSP>: un ordre, pas le chemin des fibres. Choisissez un numéro, ici ou sur l’image, pour l’ouvrir.",
@@ -234,6 +247,18 @@
    "[12345] → \"12345 déficits\""
   ],
   "atRegion": "Touchant cette région",
+  "mappedOn": [
+   "[\"Alpha\"] → \"Rattachés à Alpha\"",
+   "[\"\"] → \"Rattachés à \""
+  ],
+  "mappedOnNote": [
+   "[\"Alpha\"] → \"Les données sont rattachées aux régions de Alpha qui recoupent celle-ci, et non à cette région elle-même.\"",
+   "[\"\"] → \"Les données sont rattachées aux régions de  qui recoupent celle-ci, et non à cette région elle-même.\""
+  ],
+  "holdsShare": [
+   "[\"Alpha\"] → \"Contient Alpha de cette région\"",
+   "[\"\"] → \"Contient  de cette région\""
+  ],
   "simulateLesion": "Simuler une lésion",
   "activeMap": "Sur le cerveau",
   "resume": "Reprendre",
@@ -774,7 +799,6 @@
   ]
  },
  "domains": {
-  "heading": "Fonctions neuropsychologiques",
   "score": [
    "[\"Alpha\",\"\"] → \"«<NBSP>Alpha<NBSP>» · z<NBSP>\"",
    "[\"\",\"Alpha\"] → \"«<NBSP><NBSP>» · z<NBSP>Alpha\""
@@ -1424,7 +1448,7 @@
    "functions": "Fonctions",
    "deficits": "Déficits associés"
   },
-  "leadHint": "Aller à la rubrique complète",
+  "nameBreak": "<NNBSP>; ",
   "copyValue": {
    "copy": "Copier",
    "copied": "Copié",
@@ -1817,13 +1841,18 @@
    "[\"Alpha\"] → \"Passer à Alpha\"",
    "[\"\"] → \"Passer à \""
   ],
+  "noMatchInTab": [
+   "[\"Alpha\",\"\"] → \"Aucun résultat pour «<NBSP>Alpha<NBSP>» dans l’onglet \"",
+   "[\"\",\"Alpha\"] → \"Aucun résultat pour «<NBSP><NBSP>» dans l’onglet Alpha\""
+  ],
   "matchesInTab": [
    "[\"Alpha\",\"\"] → \"Alpha dans l’onglet . \"",
    "[\"\",\"Alpha\"] → \" dans l’onglet Alpha. \""
   ],
+  "inOtherTabs": "Aussi dans<NNBSP>:",
   "showInTab": [
-   "[\"Alpha\"] → \"Afficher dans l’onglet Alpha\"",
-   "[\"\"] → \"Afficher dans l’onglet \""
+   "[\"Alpha\",\"\"] → \"Afficher dans l’onglet Alpha, \"",
+   "[\"\",\"Alpha\"] → \"Afficher dans l’onglet , Alpha\""
   ],
   "includes": [
    "[\"Alpha\"] → \"comprend Alpha\"",
@@ -1843,7 +1872,6 @@
   ]
  },
  "networks": {
-  "heading": "Réseaux fonctionnels",
   "yeo": "Réseaux de Yeo (7)",
   "yeo17": "Réseaux de Yeo (17)",
   "yeo17Note": "Un second regroupement des mêmes données, et non une subdivision des sept<NNBSP>: une région peut se trouver dans un réseau nommé d’après un autre des sept. Parts comptées et masquées comme ci-dessus.",
@@ -2841,7 +2869,14 @@
     "[\"Alpha\",\"\"] → \"Faisceaux<NNBSP>: Alpha faisceaux correspondent à «<NBSP><NBSP>»\"",
     "[\"\",\"Alpha\"] → \"Faisceaux<NNBSP>:  faisceaux correspondent à «<NBSP>Alpha<NBSP>»\""
    ]
-  }
+  },
+  "groupBridge": [
+   "[0,1,\"Alpha\"] → \"Anatomie<NNBSP>: 0 groupes et 1 région correspond à «<NBSP>Alpha<NBSP>»\"",
+   "[1,2,\"\"] → \"Anatomie<NNBSP>: 1 groupe et 2 régions correspondent à «<NBSP><NBSP>»\"",
+   "[2,183,\"Alpha\"] → \"Anatomie<NNBSP>: 2 groupes et 183 régions correspondent à «<NBSP>Alpha<NBSP>»\"",
+   "[183,12345,\"\"] → \"Anatomie<NNBSP>: 183 groupes et 12345 régions correspondent à «<NBSP><NBSP>»\"",
+   "[12345,0,\"Alpha\"] → \"Anatomie<NNBSP>: 12345 groupes correspondent à «<NBSP>Alpha<NBSP>»\""
+  ]
  },
  "guide": {
   "next": "Suivant",

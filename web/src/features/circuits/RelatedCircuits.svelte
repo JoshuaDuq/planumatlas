@@ -1,39 +1,65 @@
 <!--
   The guided circuits that pass through the selected region (viewer/ui/panels/circuits.js:229-257,
   index.html:423), for `RegionDetail`'s `relatedCircuits` slot: one row per landmark, outside the
-  Circuits tab only. A row opens that lesson at that landmark, in the Circuits tab. Not a landmark
-  region (deviations/x3-no-landmarks.md). The visible words "Name 2 of 5" are the start of the row's
-  name, which a hidden "Landmark" completes (WCAG 2.5.3, deviations/x3-label-in-name.md).
+  Circuits tab only. A row opens that lesson at that landmark, in the Circuits tab. The landmarks the
+  region is, holds or lies in come first; then those of another atlas it overlaps, each row saying by
+  how much. Not a landmark region (deviations/x3-no-landmarks.md). The visible words "Name 2 of 5" are
+  the start of the row's name, which a hidden "Landmark" completes (WCAG 2.5.3,
+  deviations/x3-label-in-name.md).
 -->
 <script lang="ts">
-  import { decimal } from '../../lib/core/format.ts';
+  import type { RegionOverlaps } from '../../lib/core/catalog/region-overlaps.ts';
+  import { decimal, percent } from '../../lib/core/format.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import type { CircuitExplorer } from './circuits-explorer.svelte.ts';
+  import { relatedCircuits, type OverlappedLandmark } from './circuits-view.ts';
 
-  let { model }: { model: CircuitExplorer } = $props();
+  let {
+    model,
+    overlaps = null,
+  }: {
+    model: CircuitExplorer;
+    /** What the region reaches through another atlas; null until it is in, and where none is published. */
+    overlaps?: RegionOverlaps | null;
+  } = $props();
 
   const copy = $derived(t(model.lang, 'circuits'));
+  const grouped = $derived(relatedCircuits(model.related, model.relatedByOverlap(overlaps)));
 
-  // Group repeated hits in the same circuit under one heading so identical titles never stack back-to-back.
-  const grouped = $derived.by(() => {
-    const groups: {
-      circuit: (typeof model.related)[number]['circuit'];
-      steps: number[];
-    }[] = [];
-    const byId = new Map<string, (typeof groups)[number]>();
-    for (const { circuit, index } of model.related) {
-      let group = byId.get(circuit.id);
-      if (!group) {
-        group = { circuit, steps: [] };
-        byId.set(circuit.id, group);
-        groups.push(group);
-      }
-      group.steps.push(index);
-    }
-    return groups;
-  });
+  /** The larger of the two shares: a small area inside a large landmark holds little of it. */
+  function relation({ circuit, index, held, within }: OverlappedLandmark) {
+    const { code, name } = model.regionLabel(circuit.steps[index]!.region);
+    const say = held >= within ? copy.landmarkHeld : copy.withinLandmark;
+    return say(percent(Math.max(held, within), model.lang), code ? copy.area(code) : name);
+  }
 </script>
+
+{#snippet row(
+  circuit: OverlappedLandmark['circuit'],
+  index: number,
+  overlap: OverlappedLandmark | null,
+  sub: boolean,
+)}
+  <button
+    type="button"
+    class={['circuit-link', { 'circuit-sublink': sub }]}
+    data-landmark-circuit={circuit.id}
+    data-landmark-step={index}
+    aria-disabled={model.busy ? 'true' : undefined}
+    onclick={() => model.openLandmark(circuit.id, index)}
+  >
+    <span class="link-text">
+      <span class="link-name">{(sub ? circuit.steps[index]! : circuit).name[model.lang]}</span>
+      {#if overlap}<span class="link-relation">{relation(overlap)}</span>{/if}
+    </span>
+    <span class="link-step">{copy.stepShort(index, circuit.steps.length)}</span>
+    <span class="visually-hidden">
+      {`, ${sub ? `${circuit.name[model.lang]}, ` : ''}${copy.landmark}`}
+    </span>
+    <span class="chevron" aria-hidden="true"></span>
+  </button>
+{/snippet}
 
 {#if grouped.length}
   <div class="related evidence-section">
@@ -43,47 +69,16 @@
       value={decimal(grouped.length, 0, model.lang)}
     >
       <ul class="links" role="list">
-        {#each grouped as { circuit, steps } (circuit.id)}
-          {#if steps.length === 1}
-            {@const index = steps[0]!}
-            <li>
-              <button
-                type="button"
-                class="circuit-link"
-                data-landmark-circuit={circuit.id}
-                data-landmark-step={index}
-                aria-disabled={model.busy ? 'true' : undefined}
-                onclick={() => model.openLandmark(circuit.id, index)}
-              >
-                <span class="link-name">{circuit.name[model.lang]}</span>
-                <span class="link-step">{copy.stepShort(index, circuit.steps.length)}</span>
-                <span class="visually-hidden">, {copy.landmark}</span>
-                <span class="chevron" aria-hidden="true"></span>
-              </button>
-            </li>
+        {#each grouped as { circuit, landmarks } (circuit.id)}
+          {#if landmarks.length === 1}
+            {@const { index, overlap } = landmarks[0]!}
+            <li>{@render row(circuit, index, overlap, false)}</li>
           {:else}
             <li class="circuit-group">
               <p class="circuit-group-name">{circuit.name[model.lang]}</p>
               <ul class="circuit-substeps" role="list">
-                {#each steps as index (`${circuit.id}:${index}`)}
-                  {@const step = circuit.steps[index]!}
-                  <li>
-                    <button
-                      type="button"
-                      class="circuit-link circuit-sublink"
-                      data-landmark-circuit={circuit.id}
-                      data-landmark-step={index}
-                      aria-disabled={model.busy ? 'true' : undefined}
-                      onclick={() => model.openLandmark(circuit.id, index)}
-                    >
-                      <span class="link-name">{step.name[model.lang]}</span>
-                      <span class="link-step">{copy.stepShort(index, circuit.steps.length)}</span>
-                      <span class="visually-hidden">
-                        , {circuit.name[model.lang]}, {copy.landmark}
-                      </span>
-                      <span class="chevron" aria-hidden="true"></span>
-                    </button>
-                  </li>
+                {#each landmarks as { index, overlap } (index)}
+                  <li>{@render row(circuit, index, overlap, true)}</li>
                 {/each}
               </ul>
             </li>
@@ -150,10 +145,21 @@
       color: var(--text-tertiary);
       cursor: default;
     }
-    .link-name {
+    .link-text {
+      display: flex;
       flex: 1 1 auto;
+      flex-direction: column;
       min-width: 0;
+    }
+    .link-name {
       font-weight: 500;
+      overflow-wrap: anywhere;
+    }
+    .link-relation {
+      color: var(--text-secondary);
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
+      font-variant-numeric: tabular-nums;
       overflow-wrap: anywhere;
     }
     .link-step {

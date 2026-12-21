@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import type { Region } from '../../types/index.ts';
-import { inspectorEmptyChrome, regionLead, sourceLabel } from './inspector.ts';
+import { inspectorEmptyChrome, namesValue, sourceLabel } from './inspector.ts';
 
 test('a source label names its atlas and keeps the ids apart, in the code voice', () => {
   assert.deepEqual(sourceLabel({ atlas: 'destrieux', source_label_id: 16 }, 'en'), {
@@ -101,24 +101,13 @@ test('PANEL-18 eight ids are listed, nine are counted and the full list is kept'
   });
 });
 
-test('INSP-61 the lead names the network, two functions and two deficits, each only where known', () => {
-  assert.deepEqual(
-    regionLead(
-      {
-        network: 'Somatomotor 69%',
-        functions: ['Action execution', 'Pain', 'Touch'],
-        deficits: ['Hemiparesis', 'Apraxia', 'Dysarthria'],
-      },
-      'en',
-    ),
-    [
-      { section: 'network', label: 'Network', value: 'Somatomotor 69%' },
-      { section: 'functions', label: 'Functions', value: 'Action execution, Pain' },
-      { section: 'deficits', label: 'Linked deficits', value: 'Hemiparesis, Apraxia' },
-    ],
+test('INSP-61 a closed section names its first two, then counts them only where it lists more', () => {
+  assert.equal(
+    namesValue(['Motor functions', 'Language', 'Touch']),
+    'Motor functions, Language\u00a0·\u00a03',
   );
-  assert.deepEqual(regionLead({ network: null, functions: [], deficits: ['Aphasie'] }, 'fr'), [
-    { section: 'deficits', label: 'Déficits associés', value: 'Aphasie' },
-  ]);
-  assert.deepEqual(regionLead({ network: null, functions: [], deficits: [] }, 'en'), []);
+  assert.equal(namesValue(['Motor functions', 'Language']), 'Motor functions, Language');
+  assert.equal(namesValue(['Language']), 'Language');
+  assert.equal(namesValue([]), null);
+  assert.equal(namesValue(['Artery, frontal', 'Basilar'], '; '), 'Artery, frontal; Basilar');
 });

@@ -1,6 +1,7 @@
 // A search typed in one tab, run against the other tabs' catalogues (U1): each tab that finds
-// something is offered as a way on, with the count it would list. Region aliases stay nomenclature
-// (destrieux-labels.ts), so a symptom or a tract is found where it is catalogued, not as a region.
+// something is offered under the field as a way on, with the count it would list. Region aliases
+// stay nomenclature (destrieux-labels.ts), so a symptom or a tract is found where it is catalogued,
+// not as a region.
 import { MODES } from '../types/constants.ts';
 import type { Explorer, Language } from '../types/index.ts';
 import { t } from './i18n/index.ts';
@@ -13,6 +14,8 @@ export interface Elsewhere {
   count: number;
   /** How many of the Circuits results are interactive maps. */
   maps?: number;
+  /** How many of the Anatomy results are groups of its tree. */
+  groups?: number;
 }
 
 /** The other tabs that find something, in tab order. Only their counts are computed. */
@@ -53,14 +56,30 @@ export function circuitsMatching<C extends SearchableCircuit>(
   return results;
 }
 
-/** A list's way on to another tab: "Deficits: 5 lesion profiles match “aphasia”". */
+/** What an empty list is titled: only this tab found nothing when another one is offered. */
+export function noMatchText(
+  lang: Language,
+  mode: Explorer,
+  others: readonly Elsewhere[],
+  query: string,
+): string {
+  const copy = t(lang, 'navigator');
+  return others.length
+    ? copy.noMatchInTab(query, t(lang, 'workspace').modes[mode])
+    : copy.noMatch(query);
+}
+
+/** What another tab finds, as it is announced: "Deficits: 5 lesion profiles match “aphasia”". */
 export function bridgeText(
   lang: Language,
-  { mode, count, maps }: Elsewhere,
+  { mode, count, maps, groups }: Elsewhere,
   query: string,
 ): string {
   if (mode === 'functions') return t(lang, 'clinical').functionBridge(count, query);
   if (mode === 'deficits') return t(lang, 'functions').deficitBridge(count, query);
   if (mode === 'circuits' && maps) return t(lang, 'circuits').mapBridge(count - maps, maps, query);
+  if (mode === 'anatomy' && groups) {
+    return t(lang, 'workspace').groupBridge(groups, count - groups, query);
+  }
   return t(lang, 'workspace').bridges[mode](count, query);
 }
