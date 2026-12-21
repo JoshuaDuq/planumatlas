@@ -211,10 +211,10 @@ describe('selected region', () => {
             .trim(),
       );
     expect(summaries(indexes[0]!)).toEqual([
-      'Neuropsychological functions',
-      'Functional networks',
-      'Typical arterial supply',
+      'Functions',
+      'Network',
       'Functional division',
+      'Typical arterial supply',
     ]);
     expect(summaries(holder)).toEqual(['Atlas overlap']);
     for (const details of document.querySelectorAll<HTMLDetailsElement>('.region-index details'))
@@ -227,7 +227,86 @@ describe('selected region', () => {
     const index = (name: string) => document.querySelector<HTMLElement>(`[data-index=${name}]`)!;
     expect(getComputedStyle(index('about')).display).toBe('none');
     expect(getComputedStyle(index('research')).display).not.toBe('none');
+    // The measurements follow the commands on a rule of their own, and one rule parts them from the research data.
+    const measurements = root().querySelector<HTMLElement>('.measurements')!;
+    const styles = [
+      measurements,
+      index('research'),
+      index('research').querySelector('details')!,
+    ].map((element) => getComputedStyle(element));
+    expect(styles.map((style) => style.borderTopWidth)).toEqual(['1px', '0px', '0px']);
+    expect(styles[0]!.borderBottomWidth).toBe('1px');
+    expect(index('research').getBoundingClientRect().top).toBeCloseTo(
+      measurements.getBoundingClientRect().bottom,
+      0,
+    );
   });
+
+  test('the measurements continue the sections above them under one rule', async () => {
+    await render(Fixture, { regionId: V1 });
+    const about = document.querySelector<HTMLElement>('[data-index=about]')!;
+    const measurements = root().querySelector<HTMLElement>('.measurements')!;
+    expect(getComputedStyle(measurements).borderTopWidth).toBe('0px');
+    expect(measurements.getBoundingClientRect().top).toBeCloseTo(
+      about.getBoundingClientRect().bottom,
+      0,
+    );
+  });
+
+  test('INSP-61 · linked deficits follow the functions and guided circuits the network; a lesson’s notes come last', async () => {
+    const screen = await render(Fixture, { regionId: V1 });
+    // Each section by its heading, each slot by its name, in page order.
+    const order = () =>
+      [
+        ...document.querySelectorAll<HTMLElement>(
+          '[data-index=about] > .evidence-section, [data-index=about] > [data-slot]',
+        ),
+      ].map((node) => node.dataset.slot ?? text(node.querySelector('summary')!).split(',')[0]);
+    expect(order()).toEqual([
+      'Functions',
+      'deficits',
+      'Network',
+      'circuits',
+      'Functional division',
+      'Typical arterial supply',
+    ]);
+    // With a lesson open the circuits' slot holds the lesson's sequence and notes.
+    await screen.rerender({ regionId: V1, landmarkSelected: true });
+    expect(order()).toEqual([
+      'Functions',
+      'deficits',
+      'Network',
+      'Functional division',
+      'Typical arterial supply',
+      'circuits',
+    ]);
+  });
+
+  test.each(['en', 'fr'] as const)(
+    'at 320 px a closed section’s value wraps clear of the chevron, %s',
+    async (lang) => {
+      await page.viewport(320, 640);
+      // Two territories with long names, then long function names.
+      const screen = await render(Fixture, { regionId: 'nextbrain:left:103', lang });
+      const clear = () => {
+        const values = [...root().querySelectorAll<HTMLElement>('.summary-text')].filter((node) =>
+          node.checkVisibility(),
+        );
+        for (const value of values) {
+          const summary = value.closest('summary')!;
+          // The chevron's 12 px slot stays whole at the end of the row.
+          expect(value.getBoundingClientRect().right).toBeLessThanOrEqual(
+            summary.getBoundingClientRect().right - 12,
+          );
+          expect(summary.scrollWidth).toBeLessThanOrEqual(summary.clientWidth);
+        }
+        return values.length;
+      };
+      expect(clear()).toBeGreaterThan(1);
+      await screen.rerender({ regionId: 'learning:right:hippocampus', lang });
+      expect(clear()).toBeGreaterThan(2);
+    },
+  );
 
   test('the title is the region-title focus target and takes focus by request', async () => {
     render(Fixture, { regionId: V1 });
@@ -438,10 +517,7 @@ describe('commands', () => {
     // The tooltip shown on keyboard focus says it once, not as a second description.
     // The pointer an earlier test left over a command would show that command's tooltip.
     await userEvent.hover(page.getByRole('heading', { level: 2 }));
-    // The preview rows take their Tab stops between Clear and the commands.
-    [...root().querySelectorAll<HTMLElement>('.selection-clear, .region-lead button')]
-      .at(-1)!
-      .focus();
+    root().querySelector<HTMLElement>('.selection-clear')!.focus();
     await userEvent.keyboard('{Tab}');
     // The tooltip draws Focus's key after its words; the description leaves the key out (UI-78).
     await expect.element(page.getByRole('tooltip')).toHaveTextContent(`${said.Focus}F`);
@@ -458,35 +534,28 @@ describe('commands', () => {
     );
   });
 
-  test('Tab walks Clear, the commands, the measurements row and each section, then Enter toggles one', async () => {
+  test('Tab walks Clear, the commands, each section and the measurements, then Enter toggles one', async () => {
     render(Fixture, { regionId: V1 });
     const walked: string[] = [];
     (document.querySelector('.selection-clear') as HTMLElement).focus();
-    const previews = [...root().querySelectorAll('.region-lead button')].map(text);
-    expect(previews.length).toBeGreaterThan(0);
-    for (let step = 0; step < 9 + previews.length; step++) {
+    for (let step = 0; step < 10; step++) {
       if (step > 0) await userEvent.keyboard('{Tab}');
       walked.push(text(document.activeElement!));
     }
-    // Each preview row is a stop of its own, straight after Clear.
-    expect(walked.splice(1, previews.length)).toEqual(previews);
     // More is closed, so Isolate and Hide take no Tab stop.
     expect(walked.slice(0, 4)).toEqual(['', 'Focus', 'Linked MRI', 'More']);
-    // The measurements are one closed row whose summary gives the area (INSP-62).
-    expect(walked[4]).toBe(
-      `Measurements and source, ${text(root().querySelector('dl.facts dd')!)}`,
-    );
-    expect(walked.slice(5)).toEqual([
-      'Neuropsychological functions, 1',
-      'Functional networks',
-      'Typical arterial supply',
+    // The measurements are one closed row whose summary gives the area (INSP-62), before the research data's.
+    expect(walked.slice(4)).toEqual([
+      'Functions, Visual perception',
+      'Network, Yeo 7 · Visual 100%',
       'Functional division',
+      'Typical arterial supply, Posterior cerebral artery, occipital >99%',
+      `Measurements and source, ${text(root().querySelector('dl.facts dd')!)}`,
+      'Research data',
     ]);
-    // About this region ends with the functional division; the research data's one closed row follows.
-    await userEvent.keyboard('{Tab}');
-    expect(text(document.activeElement!)).toBe('Research data');
-    await userEvent.keyboard('{Shift>}{Tab}{/Shift}{Shift>}{Tab}{/Shift}{Shift>}{Tab}{/Shift}');
-    const networks = section('Functional networks');
+    await userEvent.keyboard('{Shift>}{Tab}{Tab}{Tab}{Tab}{/Shift}');
+    const networks = section('Network');
+    expect(document.activeElement).toBe(networks.querySelector('summary'));
     expect(networks.open).toBe(false);
     await userEvent.keyboard('{Enter}');
     expect(networks.open).toBe(true);
@@ -564,19 +633,19 @@ describe('source label', () => {
 });
 
 describe('evidence sections', () => {
-  test('functional division, domains, networks and arterial supply, in that order, collapsed, with plain summaries', async () => {
+  test('functions, network, functional division and arterial supply, then the measurements, collapsed, each with its answer', async () => {
     render(Fixture, { regionId: FRONTAL });
     const sections = [...root().querySelectorAll('details')].filter(
       (details) => !details.closest('.source-labels'),
     );
     // A summary names its section, then the headline value it holds without a fetch (2.2).
     expect(sections.map((details) => text(details.querySelector('summary')!))).toEqual([
-      expect.stringMatching(/^Measurements and source, \d\S*\smm²$/),
-      'Neuropsychological functions, 32',
+      'Functions, Visual perception, Working memory · 32',
       expect.stringMatching(/^Neurosynth terms, \d+$/),
-      'Functional networks',
-      'Typical arterial supply',
+      'Network, Yeo 7 · Dorsal attention 93%',
       'Functional division',
+      'Typical arterial supply, Anterior cerebral artery 55%',
+      expect.stringMatching(/^Measurements and source, \d\S*\smm²$/),
     ]);
     for (const details of sections) {
       expect(details.open).toBe(false);
@@ -590,7 +659,7 @@ describe('evidence sections', () => {
 
   test('networks show the Yeo shares with a bar and a percentage, CAB-NP at 100 %, and the caveat', async () => {
     render(Fixture, { regionId: FRONTAL });
-    const networks = section('Functional networks');
+    const networks = section('Network');
     networks.open = true;
     const rows = [...networks.querySelectorAll('.network-row')].map(text);
     expect(rows.at(-1)).toMatch(/ 100\s?%$/);
@@ -633,7 +702,7 @@ describe('evidence sections', () => {
         yeo17: record,
         shares17,
       });
-      return section('Functional networks');
+      return section('Network');
     };
 
     test('the open section downloads the region’s shares once and lists those of 5% or more, named and coloured', async () => {
@@ -674,7 +743,7 @@ describe('evidence sections', () => {
 
     test('without the published networks the section lists none', async () => {
       render(Fixture, { regionId: FRONTAL });
-      const networks = section('Functional networks');
+      const networks = section('Network');
       networks.open = true;
       expect(text(networks)).not.toContain('Yeo 17 networks');
     });
@@ -683,7 +752,7 @@ describe('evidence sections', () => {
   test('a striatal structure under 100 mm³ names the networks round it, with no shares or confidence', async () => {
     // The right posteroventral putamen, 35 mm³.
     render(Fixture, { regionId: 'nextbrain:right:10349' });
-    const networks = section('Functional networks');
+    const networks = section('Network');
     networks.open = true;
     expect(text(networks)).toContain('Striatal networks (Choi et al. 2012)');
     const rows = [...networks.querySelectorAll('.network-row')].map(text);
@@ -699,7 +768,7 @@ describe('evidence sections', () => {
 
   test('a striatal structure lists its networks’ striatal territories; a territory says what it is', async () => {
     const screen = await render(Fixture, { regionId: 'aseg:left:12' });
-    const networks = () => section('Functional networks');
+    const networks = () => section('Network');
     networks().open = true;
     expect(text(networks())).toContain('Striatal networks (Choi et al. 2012)');
     expect(text(networks())).not.toContain('Yeo 7 networks');
@@ -750,7 +819,7 @@ describe('evidence sections', () => {
 
   test('domains list the strongest first with their z; a structure uses its own note', async () => {
     const screen = await render(Fixture, { regionId: V1 });
-    const domains = () => section('Neuropsychological functions');
+    const domains = () => section('Functions');
     domains().open = true;
     expect(text(domains().querySelector('.link-row')!)).toMatch(/“.+” · z \d+\.\d/);
     expect(text(domains())).toContain('this whole HCP-MMP area');
@@ -759,30 +828,30 @@ describe('evidence sections', () => {
     expect(text(domains())).toContain('over this whole structure');
   });
 
-  test('INSP-12a · a scored region with no function and no term has no functions row; with terms alone, a row without a count', async () => {
+  test('INSP-12a · a scored region with no function and no term has no functions row; with terms alone, a row without a value', async () => {
     const summary = () =>
       [...document.querySelectorAll('details > summary')]
         .map(text)
-        .find((words) => words.startsWith('Neuropsychological functions'));
+        .find((words) => words.startsWith('Functions'));
     // The cerebellar cortex is sampled and reaches no function or term.
     const screen = await render(Fixture, { regionId: CERUBELLUM });
     expect(summary()).toBeUndefined();
     // Area 7Pm: one searched term, no curated function.
     await screen.rerender({ regionId: 'hcp-mmp:left:29' });
-    expect(summary()).toBe('Neuropsychological functions');
-    const domains = section('Neuropsychological functions');
+    expect(summary()).toBe('Functions');
+    const domains = section('Functions');
     domains.open = true;
     expect(domains.querySelector(':scope > :not(summary) .function-links')).not.toBeNull();
     expect(text(section('Neurosynth terms').querySelector('summary')!)).toBe('Neurosynth terms, 1');
     expect(text(domains)).toMatch(/No function reaches z\s3 here\./);
-    // One with functions keeps its count.
+    // One with functions names them.
     await screen.rerender({ regionId: V1 });
-    expect(summary()).toBe('Neuropsychological functions, 1');
+    expect(summary()).toBe('Functions, Visual perception');
   });
 
   test('FUNC-41 · a Julich-Brain area says its scores are means over its own parcel, not a structure’s', async () => {
     render(Fixture, { regionId: 'julich:left:2' });
-    const domains = section('Neuropsychological functions');
+    const domains = section('Functions');
     domains.open = true;
     expect(text(domains)).toContain('this whole Julich-Brain area on fsaverage');
     expect(text(domains)).not.toContain('SynthSeg');
@@ -790,7 +859,7 @@ describe('evidence sections', () => {
 
   test('“Show all” in the sheet hands focus to the rows it added', async () => {
     render(Fixture, { regionId: 'hcp-mmp:left:50' });
-    const domains = section('Neuropsychological functions');
+    const domains = section('Functions');
     domains.open = true;
     // The functions' own, not the folded terms'.
     const more = () => domains.querySelector<HTMLElement>(':scope > .show-all');
@@ -804,7 +873,7 @@ describe('evidence sections', () => {
   test('FUNC-58 · a Destrieux or Desikan region lists the share its HCP-MMP areas cover, and a row opens its function', async () => {
     const calls: unknown[] = [];
     const screen = await render(Fixture, { regionId: 'destrieux:left:33', calls });
-    const domains = () => section('Neuropsychological functions');
+    const domains = () => section('Functions');
     domains().open = true;
     const first = domains().querySelector<HTMLElement>('.link-row')!;
     expect(text(first)).toBe('Auditory perception “auditory” · 100% · z 22.2');
@@ -819,7 +888,7 @@ describe('evidence sections', () => {
   test('FUNC-59 · the searched terms fold under the functions, clinical groups marked, each opening its map', async () => {
     const calls: unknown[] = [];
     const screen = await render(Fixture, { regionId: 'hcp-mmp:left:50', calls });
-    section('Neuropsychological functions').open = true;
+    section('Functions').open = true;
     const terms = section('Neurosynth terms');
     expect(terms.open).toBe(false);
     await userEvent.click(terms.querySelector('summary')!);
@@ -862,7 +931,7 @@ describe('evidence sections', () => {
         onfunction: (_id: string, restoreRow: () => Promise<boolean>) => (back = restoreRow),
       },
     });
-    const functions = section('Neuropsychological functions');
+    const functions = section('Functions');
     await userEvent.click(functions.querySelector('summary')!);
     // Not `section`, which opens the fold's holder.
     const terms = () => functions.querySelector<HTMLDetailsElement>('.terms details')!;
@@ -921,7 +990,7 @@ describe('evidence sections', () => {
 
   test('a teaching unit lists its structure’s functions and says it takes that score', async () => {
     const screen = await render(Fixture, { regionId: 'aseg:left:18' });
-    const domains = () => section('Neuropsychological functions');
+    const domains = () => section('Functions');
     domains().open = true;
     const rows = () => [...domains().querySelectorAll('.link-row')].map(text);
     const amygdala = rows();
@@ -936,22 +1005,23 @@ describe('evidence sections', () => {
   test('a region outside every partition has no evidence sections', async () => {
     render(Fixture, { regionId: INNOMINATA });
     expect(section('Functional')).toBeUndefined();
-    expect(section('Neuropsychological')).toBeUndefined();
+    expect(section('Functions')).toBeUndefined();
+    expect(section('Network')).toBeUndefined();
   });
 
   test('each section keeps its open state from one selection to the next', async () => {
     const screen = await render(Fixture, { regionId: V1 });
-    await userEvent.click(section('Functional networks').querySelector('summary')!);
-    expect(section('Functional networks').open).toBe(true);
+    await userEvent.click(section('Network').querySelector('summary')!);
+    expect(section('Network').open).toBe(true);
     await screen.rerender({ regionId: INNOMINATA });
     await screen.rerender({ regionId: FRONTAL });
-    expect(section('Functional networks').open).toBe(true);
+    expect(section('Network').open).toBe(true);
   });
 
   test('French', async () => {
     render(Fixture, { regionId: V1, lang: 'fr' });
     expect(section('Division fonctionnelle')).not.toBeUndefined();
-    expect(section('Fonctions neuropsychologiques')).not.toBeUndefined();
+    expect(section('Fonctions')).not.toBeUndefined();
   });
 });
 
@@ -1672,6 +1742,10 @@ describe('typical arterial supply', () => {
     supply.open = true;
     const rows = [...supply.querySelectorAll('.network-row')].map(text);
     expect(rows[0]).toBe('Lateral lenticulostriate 87%');
+    // Closed, the row gives the largest.
+    expect(text(supply.querySelector('summary')!)).toBe(
+      'Typical arterial supply, Lateral lenticulostriate 87%',
+    );
     expect(rows.length).toBeGreaterThan(1);
     expect(text(supply)).toContain('Share of this region’s voxels in each territory.');
     expect(text(supply)).toContain('not this brain’s own vessels');
@@ -1710,6 +1784,8 @@ describe('typical arterial supply', () => {
     expect([...supply().querySelectorAll('.network-row')].map(text)).toEqual([
       'Posterior choroidal and thalamoperforating',
     ]);
+    const answer = () => text(supply().querySelector('summary')!);
+    expect(answer()).toBe('Typical arterial supply, Posterior choroidal and thalamoperforating');
     expect(supply().querySelector('.network-bar, .network-share')).toBeNull();
     expect(text(supply())).toContain(
       'Only this territory accounts for at least 1% of the labelled voxels within 3 mm of this structure.',
@@ -1728,6 +1804,14 @@ describe('typical arterial supply', () => {
       'Posterior choroidal and thalamoperforating',
     ]);
     expect(text(supply())).toContain('A territory border passes within 3 mm of this structure');
+    expect(answer()).toBe(
+      'Typical arterial supply, Lateral lenticulostriate; Posterior choroidal and thalamoperforating',
+    );
+    // Three territories near: two named, then how many.
+    await screen.rerender({ regionId: 'nextbrain:right:10349' });
+    expect(answer()).toBe(
+      'Typical arterial supply, Middle cerebral artery, temporal; Anterior choroidal and thalamoperforating · 3',
+    );
     await screen.rerender({ regionId: 'nextbrain:left:103', lang: 'fr' });
     section('Vascularisation artérielle typique').open = true;
     expect(text(section('Vascularisation artérielle typique'))).toContain(

@@ -5,6 +5,7 @@
 import { tick } from 'svelte';
 import { createLatestRunner } from '../../lib/core/async/latest.ts';
 import type { RegionLabel } from '../../lib/core/catalog/labels.ts';
+import type { RegionOverlaps } from '../../lib/core/catalog/region-overlaps.ts';
 import { TRACT_CATALOGS, tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
 import type { TractCatalog } from '../../lib/core/diffusion/catalogs.ts';
 import { elsewhereCopy, t } from '../../lib/core/i18n/index.ts';
@@ -14,7 +15,8 @@ import type { Excursions } from '../../lib/controller/excursion.svelte.ts';
 import type { ViewStore } from '../../lib/state/view.svelte.ts';
 import { announce } from '../../lib/ui/announcer.svelte.ts';
 import { scrollToTop } from '../../lib/ui/scroll.ts';
-import { relatedLandmarks } from './circuits-view.ts';
+import { overlappedLandmarks, relatedLandmarks } from './circuits-view.ts';
+import type { OverlappedLandmark } from './circuits-view.ts';
 import type { VisualFieldExplorer } from './visual-field-explorer.svelte.ts';
 import type { BodyMapExplorer } from './body-map-explorer.svelte.ts';
 import type { LanguageNetworkExplorer } from './language-network-explorer.svelte.ts';
@@ -224,6 +226,14 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
     get related() {
       return related;
     },
+    /** The lessons whose landmark is of another atlas and overlaps the selected region, outside the Circuits tab. */
+    relatedByOverlap(overlaps: RegionOverlaps | null): OverlappedLandmark[] {
+      const id = view.current.selectedRegion?.id;
+      if (!id || exploring || !overlaps) return [];
+      return overlappedLandmarks(circuits.all, overlaps, id, excursions.involved(id));
+    },
+    /** A landmark's region as its atlas names it. */
+    regionLabel: deps.labelOf,
     /** A run is in flight: every control refuses. */
     get busy() {
       return opening !== null;

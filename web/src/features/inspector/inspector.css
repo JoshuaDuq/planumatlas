@@ -71,58 +71,6 @@
     margin-inline-end: var(--space-2);
     color: var(--text-tertiary);
   }
-  /* What the region is, at a glance: labelled rows, the first thing read under its name. */
-  .region-detail .region-lead {
-    display: grid;
-    /* The labels take what the longest needs, so every value starts on one line. */
-    grid-template-columns: fit-content(45%) minmax(0, 1fr);
-    column-gap: var(--space-3);
-    margin-top: var(--space-2);
-    font-size: var(--text-ui);
-    line-height: var(--lh-ui);
-  }
-  .region-detail .region-lead > div {
-    position: relative;
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-    align-items: baseline;
-    align-content: center;
-  }
-  .region-detail .region-lead dt {
-    color: var(--text-secondary);
-    font-size: var(--text-caption);
-  }
-  .region-detail .region-lead dd {
-    min-width: 0;
-    overflow-wrap: anywhere;
-    text-wrap: pretty;
-  }
-  .region-detail .region-lead button {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2);
-    width: 100%;
-    min-height: var(--row-height);
-    padding: var(--space-1) 0;
-    background: none;
-    text-align: left;
-    cursor: pointer;
-  }
-  /* Include the caption and the space around the value in the same hit area. */
-  .region-detail .region-lead button::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .region-detail .region-lead button:hover {
-      color: var(--accent-hover);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-  }
   .region-detail .selected-hint {
     margin-top: var(--space-2);
     font-size: var(--text-ui);
@@ -256,9 +204,9 @@
   }
 
   /* Facts -------------------------------------------------------------- */
-  /* One closed row under the commands, ruled like the sections; the ledger opens inside it.
-     Qualified past `.evidence-section`, whose zero margin follows below. */
-  .region-detail .evidence-section.measurements {
+  /* One closed row ending the sections above it, whose last rule opens it; the ledger opens inside it.
+     With no section above, it follows the commands on a rule of its own. */
+  .region-detail .region-index:not(:has(details)) + .evidence-section.measurements {
     margin-top: var(--space-5);
     border-top: 1px solid var(--border-subtle);
   }
@@ -332,7 +280,7 @@
     color: var(--text-secondary);
   }
   /*
-   * Two captioned indexes, the tree's caption idiom: 13px/600 over a rule that
+   * A captioned index, the tree's caption idiom: 13px/600 over a rule that
    * opens the index. A caption with no section under it for this region is not drawn.
    */
   .region-detail .region-index:not(:has(details)) {
@@ -343,10 +291,7 @@
     .region-index[data-index='research']:not(:has(.evidence-section:not([hidden]) details)) {
     display: none;
   }
-  .region-detail .region-index[data-index='research'] {
-    margin-top: var(--space-6);
-    border-top: 1px solid var(--border-subtle);
-  }
+  /* It follows the measurements, whose bottom rule opens it. */
   .region-detail .region-index[data-index='research'] > details {
     margin-top: 0;
     border-bottom: 1px solid var(--border-subtle);
@@ -371,12 +316,12 @@
     line-height: var(--lh-caption);
   }
   /*
-   * The research index closes the detail with its own top margin and the panel's bottom inset.
+   * The research index closes the detail with the panel's bottom inset.
    */
   .region-detail.region-research {
     padding-top: 0;
   }
-  /* Evidence and constituents read as one compact ruled index under the facts. */
+  /* Evidence and constituents read as one compact ruled index under the caption. */
   .region-detail .evidence-section,
   .region-detail .constituents {
     margin-top: 0;

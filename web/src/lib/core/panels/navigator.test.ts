@@ -6,6 +6,7 @@ import { anatomies, asSettings, readModel } from '../catalog/test-support.ts';
 import {
   familyParts,
   groupDisplayName,
+  groupsMatching,
   labelledGroups,
   lobeKeyRows,
   matchedAlias,
@@ -197,6 +198,55 @@ test('a setting that hides rows is said once per section, in the order met', () 
       ['tissue', ['no-cut']],
     ],
   );
+});
+
+test('a search names the tree’s groups by their shown name, with or without the vocabulary’s word', () => {
+  const group = (name: string, kind: string, fields: Partial<Region>) => ({
+    name,
+    kind,
+    rows: [{ region: region(fields) }],
+  });
+  const lobe = { kind: 'cortex', atlas: 'destrieux' } as const;
+  const structure = { kind: 'structure', atlas: 'aseg' } as const;
+  const white = { kind: 'tissue-region', atlas: 'destrieux' } as const;
+  const english = [
+    group('Frontal', 'cortex', lobe),
+    group('Limbic', 'cortex', lobe),
+    group('Limbic', 'structure', structure),
+    group('Spinal cord', 'structure', structure),
+    group('Limbic white matter', 'tissue', white),
+  ];
+  const named = (query: string, regionsFound = false) =>
+    groupsMatching(english, query, 'en', regionsFound).map(({ label }) => label);
+  assert.deepEqual(named('frontal'), ['Frontal']);
+  assert.deepEqual(named('Frontal Lobe'), ['Frontal']);
+  // As the last word is typed the group stays.
+  assert.deepEqual(named('frontal lo'), ['Frontal']);
+  assert.deepEqual(named('limbic system'), ['Limbic system']);
+  assert.deepEqual(named('limbic lobe'), ['Limbic lobe']);
+  assert.deepEqual(named('limbic'), ['Limbic lobe', 'Limbic system', 'Limbic white matter']);
+  assert.deepEqual(named('cord'), ['Spinal cord']);
+  // Two letters, a letter run inside a word, or the vocabulary's word alone name no group.
+  for (const query of ['fr', 'ront', 'lobe', 'lob', 'system', ''])
+    assert.deepEqual(named(query), []);
+  // A side is a region's, so a group stands in only where no region was found.
+  assert.deepEqual(named('left frontal lobe'), ['Frontal']);
+  assert.deepEqual(named('left frontal lobe', true), []);
+  assert.deepEqual(named('frontal', true), ['Frontal']);
+
+  const french = [
+    group('Pariétal', 'cortex', lobe),
+    group('Insula', 'cortex', lobe),
+    group('Limbique', 'structure', structure),
+    group('Mode par défaut', 'cortex', { kind: 'cortex', atlas: 'schaefer' }),
+  ];
+  const nommes = (query: string) =>
+    groupsMatching(french, query, 'fr', false).map(({ label, words }) => [label, words]);
+  assert.deepEqual(nommes('lobe parietal'), [['Pariétal', 'parietal']]);
+  assert.deepEqual(nommes('lobe de l’insula'), [['Insula', 'insula']]);
+  assert.deepEqual(nommes('système limbique'), [['Limbique', 'limbique']]);
+  assert.deepEqual(nommes('réseau du mode par défaut'), [['Mode par défaut', 'mode par defaut']]);
+  assert.deepEqual(nommes('lobe'), []);
 });
 
 test('a hidden row prints only a reason of its own', () => {

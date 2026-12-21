@@ -8,7 +8,7 @@ import {
   Vector3,
 } from 'three';
 import type { OutlinePass } from 'three/addons/postprocessing/OutlinePass.js';
-import { isDepthTwin } from './draw-order.ts';
+import { isTwin } from './draw-order.ts';
 
 // `box` is reused for the selection's bounds and then for each candidate occluder; the selection
 // bounds are consumed (the frustum is built from them) before the per-object tests overwrite it.
@@ -17,13 +17,16 @@ const point = new Vector3();
 const projection = new Matrix4();
 const frustum = new Frustum();
 
+/** Past the selection's farthest point, in clip space: more than its depth rounds by. */
+const DEPTH_PAD = 1e-6;
+
 const isMesh = (object: Object3D): object is Mesh => (object as Mesh).isMesh === true;
 
 /**
- * OutlinePass needs occluder depth only underneath the selected objects.
- * Narrow its culling volume to their projected bounds, retaining the original
- * camera, resolution, materials and depth comparison. Bounding volumes and a
- * pixel of padding keep this conservative at silhouettes and grazing angles.
+ * OutlinePass needs occluder depth only underneath the selected objects, and in front of them.
+ * Narrow its culling volume to their projected bounds and farthest point, retaining the original
+ * camera, resolution, materials and depth comparison. Bounding volumes and
+ * padding keep this conservative at silhouettes and grazing angles.
  */
 export function withOutlineOccluders<T>(pass: OutlinePass, render: () => T): T {
   const scene = pass.renderScene;
@@ -45,6 +48,7 @@ export function withOutlineOccluders<T>(pass: OutlinePass, render: () => T): T {
   let right = -Infinity;
   let bottom = Infinity;
   let top = -Infinity;
+  let far = -Infinity;
   for (let corner = 0; corner < 8; corner++) {
     point.set(
       corner & 1 ? box.max.x : box.min.x,
@@ -60,6 +64,7 @@ export function withOutlineOccluders<T>(pass: OutlinePass, render: () => T): T {
     right = Math.max(right, point.x);
     bottom = Math.min(bottom, point.y);
     top = Math.max(top, point.y);
+    far = Math.max(far, point.z);
   }
   const padX = 2 / pass.renderTargetMaskBuffer.width;
   const padY = 2 / pass.renderTargetMaskBuffer.height;
@@ -67,6 +72,7 @@ export function withOutlineOccluders<T>(pass: OutlinePass, render: () => T): T {
   right += padX;
   bottom -= padY;
   top += padY;
+  far += DEPTH_PAD;
   projection
     .set(
       2 / (right - left),
@@ -79,8 +85,8 @@ export function withOutlineOccluders<T>(pass: OutlinePass, render: () => T): T {
       -(top + bottom) / (top - bottom),
       0,
       0,
-      1,
-      0,
+      2 / (far + 1),
+      (1 - far) / (far + 1),
       0,
       0,
       0,
@@ -92,14 +98,14 @@ export function withOutlineOccluders<T>(pass: OutlinePass, render: () => T): T {
 
   const hidden: Object3D[] = [];
   scene.traverseVisible((object) => {
-    // A depth twin repeats its parent's shape, which this pass draws anyway.
-    if (isDepthTwin(object)) {
+    // A twin repeats its parent's shape, which this pass draws anyway.
+    if (isTwin(object)) {
       hidden.push(object);
       return;
     }
     if (!isMesh(object) || selected.has(object)) return;
     // Hiding a parent could remove a child whose bounds overlap the selection.
-    if (object.children.some((child) => !isDepthTwin(child))) return;
+    if (object.children.some((child) => !isTwin(child))) return;
     // Spheres cheaply reject distant objects; boxes also reject elongated
     // structures whose sphere reaches the outline but whose geometry cannot.
     if (frustum.intersectsObject(object) && frustum.intersectsBox(box.setFromObject(object)))

@@ -62,8 +62,8 @@ describe('from Anatomy', () => {
     await type(regionsField(), 'aphasia');
     const count = shell.app.world!.clinical.search('aphasia', 'en').length;
     await expect.element(page.getByText('No region matches “aphasia” in Destrieux')).toBeVisible();
-    const deficits = page.getByRole('button', { name: `Show in Deficits ${count} matches` });
-    await expect.element(deficits.getByText(`${count} matches`)).toBeVisible();
+    const deficits = page.getByRole('button', { name: `Show in Deficits, ${count} matches` });
+    await expect.element(deficits).toBeVisible();
     expect(page.getByText(/^Try another spelling/).elements()).toEqual([]);
     await expect
       .poll(() => shell.announcer.textContent)
@@ -85,8 +85,8 @@ describe('from Anatomy', () => {
     await expect
       .element(page.getByRole('option', { name: /^Arcuate nucleus of hypothalamus, left/ }))
       .toBeVisible();
-    const tracts = page.getByRole('button', { name: 'Show in Tracts 2 matches' });
-    await expect.element(tracts.getByText('2 matches')).toBeVisible();
+    const tracts = page.getByRole('button', { name: 'Show in Tracts, 2 matches' });
+    await expect.element(tracts).toBeVisible();
     await tracts.click();
     await expect.poll(() => state().explorer).toBe('diffusion');
     expect(focused()).toBe(page.getByRole('searchbox', { name: 'Search tracts' }).element());
@@ -126,12 +126,59 @@ describe('from Anatomy', () => {
     await shell.open({ hash: '#lang=fr' });
     await type(regionsField(), 'aphasie');
     const deficits = page.getByRole('button', {
-      name: /^Afficher dans l’onglet Déficits \d+ correspondances$/,
+      name: /^Afficher dans l’onglet Déficits, \d+ correspondances$/,
     });
-    await expect.element(deficits.getByText(/^\d+ correspondances$/)).toBeVisible();
+    await expect.element(deficits).toBeVisible();
     await deficits.click();
     await expect.poll(() => state().explorer).toBe('deficits');
     expect(state().clinicalQuery).toBe('aphasie');
+  });
+});
+
+describe('groups and other names', () => {
+  test('“spinal cord” opens the hidden cord’s group in the tree and leaves it hidden', async () => {
+    await shell.open();
+    await type(regionsField(), 'spinal cord');
+    await expect
+      .element(page.getByRole('option', { name: 'Spinal cord, 34 regions' }))
+      .toBeVisible();
+    await userEvent.keyboard('{Enter}');
+    const row = page.getByRole('row', { name: 'Spinal cord, 34 regions', exact: true });
+    await expect.element(row).toHaveFocus();
+    expect(row.element().getAttribute('aria-expanded')).toBe('true');
+    expect(state().query).toBe('');
+    expect(state().spinalCordVisible).toBe(false);
+    expect(state().selectedRegion).toBeNull();
+  });
+
+  test('a group of the tree is counted for the other tabs, and said as a group', async () => {
+    await shell.open({ hash: '#tab=diffusion' });
+    await type(page.getByRole('searchbox', { name: 'Search tracts' }), 'frontal lobe');
+    await expect
+      .poll(() => shell.announcer.textContent)
+      .toContain('Anatomy: 1 group matches “frontal lobe”.');
+    // The empty list speaks for its own tab, under the line that offers another.
+    await expect.element(page.getByText('No match for “frontal lobe” in Tracts')).toBeVisible();
+    await page.getByRole('button', { name: 'Show in Anatomy, 1 match' }).click();
+    await expect.element(page.getByRole('option', { name: 'Frontal, 38 regions' })).toBeVisible();
+  });
+
+  test('“retinotopy” is offered in Circuits, where the map says why it is listed', async () => {
+    await shell.open();
+    await type(regionsField(), 'retinotopy');
+    await page.getByRole('button', { name: 'Show in Circuits, 1 match' }).click();
+    await expect
+      .element(page.getByRole('button', { name: /^Visual field map Retinotopy/ }))
+      .toBeVisible();
+  });
+
+  test('“default mode network” offers Schaefer’s parcels from another atlas', async () => {
+    await shell.open();
+    await type(regionsField(), 'default mode network');
+    await expect
+      .element(page.getByRole('option', { name: /^Striatum · Default mode/ }))
+      .toBeVisible();
+    await expect.element(page.getByRole('button', { name: /^Switch to Schaefer/ })).toBeVisible();
   });
 });
 
@@ -139,7 +186,7 @@ describe('from the other lists', () => {
   test('Tracts offers the regions of the same name, and the words land in the region search', async () => {
     await shell.open({ hash: '#tab=diffusion' });
     await type(page.getByRole('searchbox', { name: 'Search tracts' }), 'arcuate');
-    const bridge = page.getByRole('button', { name: 'Anatomy: 2 regions match “arcuate”' });
+    const bridge = page.getByRole('button', { name: 'Show in Anatomy, 2 matches' });
     await expect.element(bridge).toBeVisible();
     await expect
       .poll(() => shell.announcer.textContent)
@@ -162,15 +209,15 @@ describe('from the other lists', () => {
       'corticospinal',
     );
     await expect
-      .element(page.getByRole('button', { name: /^Anatomy: \d+ regions match/ }))
+      .element(page.getByRole('button', { name: 'Show in Anatomy, 4 matches' }))
       .toBeVisible();
-    const bridges = [...document.querySelectorAll('#navigator .search-bridge')]
-      .filter((bridge) => bridge.checkVisibility())
-      .map((bridge) => bridge.textContent!.trim());
-    expect(bridges).toEqual([
-      'Anatomy: 4 regions match “corticospinal”',
-      'Circuits: 1 guided circuit matches “corticospinal”',
-      'Tracts: 2 tract bundles match “corticospinal”',
+    const offered = [...document.querySelectorAll('#navigator .other-tabs button')]
+      .filter((button) => button.checkVisibility())
+      .map((button) => button.getAttribute('aria-label'));
+    expect(offered).toEqual([
+      'Show in Anatomy, 4 matches',
+      'Show in Circuits, 1 match',
+      'Show in Tracts, 2 matches',
     ]);
   });
 
@@ -180,9 +227,7 @@ describe('from the other lists', () => {
       page.getByRole('searchbox', { name: 'Search deficits or cognitive functions' }),
       'basal ganglia',
     );
-    await page
-      .getByRole('button', { name: 'Circuits: 1 guided circuit matches “basal ganglia”' })
-      .click();
+    await page.getByRole('button', { name: 'Show in Circuits, 1 match' }).click();
     await expect.poll(() => state().explorer).toBe('circuits');
     const search = page.getByRole('searchbox', { name: 'Search circuits and maps' });
     expect(focused()).toBe(search.element());
@@ -196,7 +241,10 @@ describe('from the other lists', () => {
   test('a map found from Functions is counted as a map and still present on arrival', async () => {
     await shell.open({ hash: '#tab=functions' });
     await type(page.getByRole('searchbox', { name: 'Search functions' }), 'visual field map');
-    await page.getByRole('button', { name: 'Circuits: 1 map matches “visual field map”' }).click();
+    await expect
+      .poll(() => shell.announcer.textContent)
+      .toContain('Circuits: 1 map matches “visual field map”');
+    await page.getByRole('button', { name: 'Show in Circuits, 1 match' }).click();
     const field = page.getByRole('searchbox', { name: 'Search circuits and maps' });
     await expect.element(field).toHaveFocus();
     expect(focused().value).toBe('visual field map');
@@ -222,7 +270,7 @@ describe('from the other lists', () => {
   test('Functions offers Deficits as before, now with focus in its search', async () => {
     await shell.open({ hash: '#tab=functions' });
     await type(page.getByRole('searchbox', { name: 'Search functions' }), 'aphasia');
-    await page.getByRole('button', { name: /^Deficits: \d+ lesion profiles match/ }).click();
+    await page.getByRole('button', { name: /^Show in Deficits, \d+ matches$/ }).click();
     await expect.poll(() => state().explorer).toBe('deficits');
     expect(focused()).toBe(
       page.getByRole('searchbox', { name: 'Search deficits or cognitive functions' }).element(),
@@ -349,7 +397,7 @@ describe('a new view', () => {
     await page.getByRole('tab', { name: 'Functions' }).click();
     await type(page.getByRole('searchbox', { name: 'Search functions' }), 'aphasia');
     await expect
-      .element(page.getByRole('button', { name: /^Deficits: \d+ lesion profiles match/ }))
+      .element(page.getByRole('button', { name: /^Show in Deficits, \d+ matches$/ }))
       .toBeVisible();
     // The Functions list counted the regions the words name, for its way on to Anatomy.
     expect(search.mock.calls.at(-1)).toEqual([

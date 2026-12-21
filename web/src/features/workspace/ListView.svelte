@@ -1,8 +1,8 @@
 <!--
   The workspace's list view (index.html:227-322): each mode's list, one always-mounted instance each,
   the one not in front hidden (decision 0007). Anatomy is the tree with the system picker and the
-  dissection bar at its foot; the other lists scroll under their own search. Each search also offers
-  the other tabs that find the same words, and carries the words to the one chosen (U1).
+  dissection bar at its foot; the other lists scroll under their own search. Each search also offers,
+  under its field, the other tabs that find the same words, and carries them to the one chosen (U1).
 -->
 <script lang="ts">
   import { flushSync, untrack } from 'svelte';
@@ -13,7 +13,7 @@
   import { isIndependentTractReference } from '../../lib/core/diffusion/presentation.ts';
   import { circuitsMatching, elsewhere } from '../../lib/core/elsewhere.ts';
   import { tractRows, tractsMatching } from '../../lib/core/tracts.ts';
-  import { sharedGroupNames } from '../../lib/core/panels/navigator.ts';
+  import { groupsMatching, sharedGroupNames } from '../../lib/core/panels/navigator.ts';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
   import { focusHeading } from '../../lib/ui/focus.ts';
   import { scrollToTop } from '../../lib/ui/scroll.ts';
@@ -102,8 +102,12 @@
       if (!words) return [];
       const { lang } = catalog;
       return elsewhere(from, {
-        // The regions named, not the on-screen regions a hidden match is drawn within.
-        anatomy: () => catalog.search(words, Infinity).rows.filter((row) => !row.via).length,
+        // The regions named, not the on-screen regions a hidden match is drawn within, and the groups.
+        anatomy: () => {
+          const regions = catalog.search(words, Infinity).rows.filter((row) => !row.via).length;
+          const groups = groupsMatching(catalog.groups, words, lang, regions > 0).length;
+          return { count: groups + regions, groups };
+        },
         functions: () => excursions.functionsMatching(words, lang),
         deficits: () => excursions.deficitsMatching(words, lang),
         circuits: () => {
@@ -356,6 +360,23 @@
       }
       .circuits > :global(.browser),
       .deficits :global(.deficit-body) {
+        flex: none;
+        overflow: visible;
+        scroll-timeline: none;
+      }
+    }
+
+    /* On a phone the line of other tabs can take two rows of 44 px, so the head scrolls sooner. */
+    @container explorer-list (max-height: 18rem) {
+      .circuits:has(:global(.other-tabs)),
+      .deficits:has(:global(.other-tabs)) {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
+        scroll-timeline: --list-scroll block;
+      }
+      .circuits:has(:global(.other-tabs)) > :global(.browser),
+      .deficits:has(:global(.other-tabs)) :global(.deficit-body) {
         flex: none;
         overflow: visible;
         scroll-timeline: none;

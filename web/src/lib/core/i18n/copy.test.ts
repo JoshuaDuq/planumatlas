@@ -203,6 +203,7 @@ const KINDS: Record<string, string> = {
   'donor.picture': 'ns',
   'mpr.readout': 'ssn',
   'navigator.showingCapped': 'ns',
+  'workspace.groupBridge': 'nns',
   'shortcuts.singleKeysNote': 'b',
   'clinical.evidenceKind': 'n',
   'clinical.functionBridge': 'ns',

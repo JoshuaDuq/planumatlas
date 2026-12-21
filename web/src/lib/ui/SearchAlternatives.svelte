@@ -1,6 +1,10 @@
-<!-- Offer a correction first, then matching tabs. Keep general tips and dataset limits below. -->
+<!--
+  What stands after a list's results: a correction for a misspelt search, and the hint for one that
+  finds nothing. The tabs that do find the words are on the line under the field (OtherTabs), so an
+  empty list then speaks for its own tab only.
+-->
 <script lang="ts">
-  import { bridgeText, type Elsewhere } from '../core/elsewhere.ts';
+  import { noMatchText, type Elsewhere } from '../core/elsewhere.ts';
   import { t } from '../core/i18n/index.ts';
   import type { Explorer, Language } from '../types/index.ts';
   import EmptyState from './EmptyState.svelte';
@@ -8,17 +12,18 @@
 
   let {
     lang,
+    mode,
     query,
     others,
-    onElsewhere,
     noResults,
     suggestion,
     onsuggest,
   }: {
     lang: Language;
+    /** The tab the list is in. */
+    mode: Explorer;
     query: string;
-    others: Elsewhere[];
-    onElsewhere: (mode: Explorer, query: string) => void | Promise<void>;
+    others: readonly Elsewhere[];
     /** The hint to show when the current list has no matches. */
     noResults?: string;
     suggestion?: string | null;
@@ -26,25 +31,19 @@
   } = $props();
 </script>
 
-{#snippet actions()}
+{#snippet correction()}
   {#if suggestion && onsuggest}
     {@const name = suggestion}
     <SearchBridge text={t(lang, 'functions').suggest(name)} onclick={() => onsuggest?.(name)} />
   {/if}
-  {#each others as other (other.mode)}
-    <SearchBridge
-      text={bridgeText(lang, other, query.trim())}
-      onclick={() => onElsewhere(other.mode, query)}
-    />
-  {/each}
 {/snippet}
 
 {#if noResults}
   <EmptyState
-    title={t(lang, 'navigator').noMatch(query.trim())}
+    title={noMatchText(lang, mode, others, query.trim())}
     message={noResults}
-    actions={(suggestion && onsuggest) || others.length ? actions : undefined}
+    actions={suggestion && onsuggest ? correction : undefined}
   />
 {:else}
-  {@render actions()}
+  {@render correction()}
 {/if}

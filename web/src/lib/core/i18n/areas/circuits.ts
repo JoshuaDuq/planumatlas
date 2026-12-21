@@ -55,6 +55,12 @@ export const en = {
   step: (index: number, total: number) => `Landmark ${index + 1} of ${total}`,
   stepShort: (index: number, total: number) => `${index + 1} of ${total}`,
   inCircuits: 'In guided circuits',
+  // Why a region of another atlas than the landmark's is linked to it.
+  area: (code: string) => `area ${code}`,
+  landmarkHeld: (share: string, landmark: string) => `Holds ${share} of the landmark (${landmark})`,
+  withinLandmark: (share: string, landmark: string) =>
+    `${share} of this region lies in the landmark (${landmark})`,
+  ofDeficit: 'Guided circuits',
   startRoute: 'Start route',
   wholeRoute: 'Whole route',
   routeNote:
@@ -122,6 +128,11 @@ export const fr: typeof en = {
   step: (index: number, total: number) => `Repère ${index + 1} sur ${total}`,
   stepShort: (index: number, total: number) => `${index + 1} sur ${total}`,
   inCircuits: 'Dans les parcours guidés',
+  area: (code: string) => `aire ${code}`,
+  landmarkHeld: (share: string, landmark: string) => `Contient ${share} du repère (${landmark})`,
+  withinLandmark: (share: string, landmark: string) =>
+    `${share} de cette région se trouve dans le repère (${landmark})`,
+  ofDeficit: 'Parcours guidés',
   startRoute: 'Démarrer le parcours',
   wholeRoute: 'Trajet complet',
   routeNote:

@@ -17,6 +17,7 @@
   import LinkRow from '../../lib/ui/LinkRow.svelte';
   import { listNav } from '../../lib/ui/list-nav.ts';
   import { maintainSearchScroll } from '../../lib/ui/search-scroll.svelte.ts';
+  import OtherTabs from '../../lib/ui/OtherTabs.svelte';
   import SearchAlternatives from '../../lib/ui/SearchAlternatives.svelte';
   import SearchField from '../../lib/ui/SearchField.svelte';
   import ShowAll from '../../lib/ui/ShowAll.svelte';
@@ -158,6 +159,7 @@
     controls="{uid}-list"
     onquery={(value) => explorer.setQuery(value)}
   />
+  <OtherTabs {lang} {others} onchoose={(mode) => onElsewhere(mode, query)} />
 </div>
 <div class="deficit-content scroll-fade" bind:this={contentScroller}>
   {#if activeMap}
@@ -237,9 +239,9 @@
       {/each}
       <SearchAlternatives
         {lang}
+        mode="deficits"
         {query}
         {others}
-        {onElsewhere}
         noResults={groups.length === 0 ? text.noResults : undefined}
         suggestion={near}
         onsuggest={(name) => {

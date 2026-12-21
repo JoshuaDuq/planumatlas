@@ -329,45 +329,6 @@ describe('the sentences after the list', () => {
     await expect.element(optionNamed(/^V1, left/)).toBeInTheDocument();
   });
 
-  test('other tabs that find the words are reported after the list with a button that carries the search there, and said', async () => {
-    const elsewhere: Elsewhere[] = [
-      { mode: 'deficits', count: 2 },
-      { mode: 'diffusion', count: 1 },
-    ];
-    const calls = mount({ elsewhere });
-    await search('zzzz');
-    await expect
-      .element(page.getByText('No region matches “zzzz” in Destrieux'))
-      .toBeInTheDocument();
-    // The hint points at Deficits in words; a match there replaces it with the way there.
-    expect(page.getByText(/^Try another spelling/).elements()).toEqual([]);
-    await expect
-      .element(page.getByRole('button', { name: 'Show in Deficits 2 matches' }))
-      .toBeVisible();
-    const tracts = page.getByRole('button', { name: 'Show in Tracts 1 match' });
-    await expect.element(tracts).toBeVisible();
-    await expect
-      .poll(() => announced())
-      .toBe('No region matches “zzzz” in Destrieux. 2 matches in Deficits. 1 match in Tracts.');
-    await tracts.click();
-    expect(calls).toEqual(['tab diffusion']);
-    expect(document.activeElement).toBe(input());
-    cleanup();
-
-    // Beside matches of its own, in French.
-    await page.viewport(320, 568);
-    mount({ lang: 'fr', elsewhere });
-    await search('cuneus');
-    await expect.element(optionNamed(/^Cunéus, gauche/)).toBeInTheDocument();
-    const row = page.getByRole('button', {
-      name: 'Afficher dans l’onglet Déficits 2 correspondances',
-    });
-    await expect.element(row.getByText('2 correspondances')).toBeVisible();
-    expect(row.element().getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
-    expect(row.element().scrollWidth).toBeLessThanOrEqual(row.element().clientWidth + 1);
-    expect(row.element().clientWidth).toBeGreaterThanOrEqual(input().clientWidth);
-  });
-
   test('a region another internal anatomy puts on the cut is listed, and revealed by that anatomy', async () => {
     const calls = mount({ settings: { cutAtlas: 'destrieux' } });
     await search('small');
@@ -427,6 +388,179 @@ describe('the sentences after the list', () => {
     await expect.element(page.getByText('50 sur 61', { exact: true })).toBeVisible();
     expect(input().getBoundingClientRect().top).toBe(top);
     expect(document.documentElement.scrollWidth).toBe(window.innerWidth);
+  });
+});
+
+describe('the tree’s groups among the results', () => {
+  const rowNamed = (name: string) => page.getByRole('row', { name, exact: true });
+
+  test('a group comes before the regions, counts as a match, and leaves the first region one key away', async () => {
+    const calls = mount();
+    await search('frontal');
+    await expect.element(optionNamed('Frontal, 1 region')).toBeInTheDocument();
+    expect(
+      options().map((option) => option.querySelector('.visually-hidden')!.textContent),
+    ).toEqual(['Frontal, 1 region', 'Opercular part of the inferior frontal gyrus, left, Frontal']);
+    await expect.element(page.getByText('2 matches', { exact: true })).toBeVisible();
+    expect(armed()).toBe(options()[0]);
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    expect(calls).toEqual(['select d:left:ifg']);
+  });
+
+  test('“frontal lobe” finds the group alone, which is no empty result', async () => {
+    mount();
+    await search('frontal lobe');
+    await expect.element(optionNamed('Frontal, 1 region')).toBeInTheDocument();
+    expect(options()).toHaveLength(1);
+    expect(options()[0]!.querySelector('mark')!.textContent).toBe('Frontal');
+    expect(document.querySelector('.empty-title')).toBeNull();
+    await expect.poll(() => announced()).toBe('1 match.');
+  });
+
+  test('Enter on a group empties the search and opens it in the tree, with focus on its row', async () => {
+    const calls = mount();
+    await search('occipital lobe');
+    await expect.element(optionNamed('Occipital, 2 regions')).toBeInTheDocument();
+    await userEvent.keyboard('{Enter}');
+    const row = rowNamed('Occipital, 2 regions');
+    await expect.element(row).toHaveFocus();
+    expect(input().value).toBe('');
+    expect(row.element().getAttribute('aria-expanded')).toBe('true');
+    await expect.element(rowNamed('Cuneus, left and right')).toBeVisible();
+    // The other groups stay closed, and nothing was selected or revealed.
+    expect(grid().querySelectorAll('[aria-expanded="true"]')).toHaveLength(1);
+    expect(calls).toEqual([]);
+  });
+
+  test('a click on a group with hidden regions opens it without revealing them', async () => {
+    const calls = mount({ settings: { internalVisible: false } });
+    await search('cerebellum');
+    await optionNamed('Cerebellum, 1 region').click();
+    await expect.element(rowNamed('Cerebellum, 1 region')).toHaveFocus();
+    expect(rowNamed('Cerebellum, 1 region').element().getAttribute('aria-expanded')).toBe('true');
+    expect(calls).toEqual([]);
+  });
+
+  test('an open group scrolled halfway through is brought back to its start', async () => {
+    mount({ crowd: 60 });
+    const pane = document.querySelector<HTMLElement>('.tree-pane')!;
+    await page.getByRole('button', { name: 'Expand all' }).click();
+    await expect.poll(() => pane.scrollHeight).toBeGreaterThan(pane.clientHeight * 2);
+    // Its row is stuck to the top here, so the row's own place says nothing of the group's.
+    pane.scrollTop = 600;
+    input().focus();
+    await field().fill('V–Z');
+    await expect.element(optionNamed('V–Z, 61 regions')).toBeInTheDocument();
+    await userEvent.keyboard('{Enter}');
+    await expect.element(rowNamed('V–Z, 61 regions')).toHaveFocus();
+    const first = grid().querySelectorAll<HTMLElement>('[role="row"][aria-level="2"]')[0]!;
+    expect(first.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      rowNamed('V–Z, 61 regions').element().getBoundingClientRect().bottom - 1,
+    );
+  });
+
+  test('in French the lobe is found by its French name', async () => {
+    mount({ lang: 'fr' });
+    await search('lobe occipital');
+    await expect.element(optionNamed('Occipital, 2 régions')).toBeInTheDocument();
+  });
+});
+
+describe('the line of other tabs', () => {
+  const elsewhere: Elsewhere[] = [
+    { mode: 'deficits', count: 2 },
+    { mode: 'diffusion', count: 1 },
+  ];
+  const line = () => document.querySelector<HTMLElement>('.other-tabs')!;
+
+  test('stands between the field and the results, names each tab and its matches, and carries the search', async () => {
+    const calls = mount({ elsewhere });
+    expect(document.querySelector('.other-tabs')).toBeNull();
+    await search('zzzz');
+    // Nothing here, but the empty state speaks for this atlas only, and gives no hint of its own.
+    await expect
+      .element(page.getByText('No region matches “zzzz” in Destrieux'))
+      .toBeInTheDocument();
+    expect(page.getByText(/^Try another spelling/).elements()).toEqual([]);
+    const deficits = page.getByRole('button', { name: 'Show in Deficits, 2 matches' });
+    await expect.element(deficits).toBeVisible();
+    expect(deficits.element().textContent!.trim()).toMatch(/^Deficits\s2$/);
+    const tracts = page.getByRole('button', { name: 'Show in Tracts, 1 match' });
+    await expect
+      .poll(() => announced())
+      .toBe('No region matches “zzzz” in Destrieux. 2 matches in Deficits. 1 match in Tracts.');
+    // After the field and its clear button, in the order drawn.
+    await userEvent.keyboard('{Tab}{Tab}');
+    await expect.element(deficits).toHaveFocus();
+    await userEvent.keyboard('{Tab}');
+    await expect.element(tracts).toHaveFocus();
+    await tracts.click();
+    expect(calls).toEqual(['tab diffusion']);
+    expect(document.activeElement).toBe(input());
+  });
+
+  test('is no option, and stays with the field over a list that scrolls, covering no armed result', async () => {
+    mount({ crowd: 60, elsewhere });
+    await search('v1');
+    await expect.poll(() => options().length).toBe(50);
+    expect(document.querySelector('[role="listbox"]')!.contains(line())).toBe(false);
+    await userEvent.keyboard('{ArrowDown>20/}{ArrowUp>15/}');
+    expect(document.querySelector('.explorer')!.scrollTop).toBeGreaterThan(0);
+    expect(line().getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      document.querySelector('.search-box')!.getBoundingClientRect().bottom,
+    );
+    await expect
+      .poll(() => armed()!.getBoundingClientRect().top)
+      .toBeGreaterThanOrEqual(line().getBoundingClientRect().bottom);
+  });
+
+  test('wraps at 320 px in French, with 24 px targets for a mouse and 44 px for a finger', async () => {
+    await page.viewport(320, 568);
+    mount({
+      lang: 'fr',
+      elsewhere: [
+        { mode: 'functions', count: 128 },
+        { mode: 'deficits', count: 118 },
+        { mode: 'circuits', count: 14 },
+        { mode: 'diffusion', count: 12 },
+      ],
+    });
+    await search('cuneus');
+    await expect
+      .element(
+        page.getByRole('button', { name: 'Afficher dans l’onglet Déficits, 118 correspondances' }),
+      )
+      .toBeVisible();
+    const buttons = [...line().querySelectorAll('button')];
+    const fits = (size: number) => {
+      const frame = line().getBoundingClientRect();
+      for (const button of buttons) {
+        const box = button.getBoundingClientRect();
+        expect(box.height).toBeGreaterThanOrEqual(size);
+        expect(box.width).toBeGreaterThanOrEqual(size);
+        expect(box.right).toBeLessThanOrEqual(frame.right + 1);
+        expect(button.scrollWidth).toBeLessThanOrEqual(button.clientWidth + 1);
+      }
+    };
+    fits(24);
+    expect(buttons.at(-1)!.getBoundingClientRect().top).toBeGreaterThan(
+      buttons[0]!.getBoundingClientRect().top,
+    );
+    const session = cdp();
+    await session.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    try {
+      await expect.poll(() => matchMedia('(pointer: coarse)').matches).toBe(true);
+      fits(44);
+    } finally {
+      await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+    }
+  });
+
+  test('axe is clean with a group, a region and the line', async () => {
+    mount({ elsewhere });
+    await search('frontal');
+    await expect.element(optionNamed('Frontal, 1 region')).toBeInTheDocument();
+    await expectAxeClean();
   });
 });
 

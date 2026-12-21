@@ -14,7 +14,6 @@ const FR_AREAS: Record<KeyGround, string> = {
 const cap = (phrase: string) => phrase[0]!.toUpperCase() + phrase.slice(1);
 
 export const en = {
-  heading: 'Neuropsychological functions',
   // Numbers arrive formatted (format.js decimal).
   score: (term: string, z: string) => `“${term}” · z\u00a0${z}`,
   none: (threshold: string) => `No function reaches z\u00a0${threshold} here.`,
@@ -66,7 +65,6 @@ export const en = {
 };
 
 export const fr: typeof en = {
-  heading: 'Fonctions neuropsychologiques',
   score: (term: string, z: string) => `« ${term} » · z\u00a0${z}`,
   none: (threshold: string) => `Aucune fonction n’atteint z\u00a0${threshold} ici.`,
   noteStructure: (source: string) =>

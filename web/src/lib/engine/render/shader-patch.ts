@@ -15,3 +15,13 @@ export function patchShader(
   };
   material.customProgramCacheKey = () => `${key}-${suffix}`;
 }
+
+/** A copy that compiles to the same program. `clone` leaves the shader chain behind. */
+export function programCopy<M extends Material>(material: M): M {
+  const copy = material.clone() as M;
+  // MeshPhysicalMaterial.copy resets the defines, including the phone's cortical layer selection.
+  if (material.defines) copy.defines = { ...material.defines };
+  copy.onBeforeCompile = material.onBeforeCompile;
+  copy.customProgramCacheKey = material.customProgramCacheKey;
+  return copy;
+}

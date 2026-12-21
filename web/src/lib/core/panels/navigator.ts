@@ -1,7 +1,9 @@
 import type { Language, Region } from '../../types/index.ts';
+import { regionQuery, startsAWord } from '../catalog/catalog.ts';
 import { colourShowing, cutAtlasesOf } from '../catalog/cut-labels.ts';
 import type { RegionLabel } from '../catalog/labels.ts';
 import { atlasSwitchLabel, t } from '../i18n/index.ts';
+import { foldForSearch } from '../tracts.ts';
 
 /** What the tree's naming and ordering read of a catalog group. */
 interface NamedGroup {
@@ -105,6 +107,44 @@ export function labelledGroups<G extends NamedGroup>(
         families.indexOf(a.group.kind) - families.indexOf(b.group.kind) ||
         a.label.localeCompare(b.label, lang),
     );
+}
+
+/** Fewer letters than this start too many group names to put a group before the regions. */
+const GROUP_QUERY_LENGTH = 3;
+
+/**
+ * The tree's groups a search names, in the tree's order: the words start the group's name or one of
+ * its words, with or without the vocabulary's own word (“frontal”, “frontal lobe”, « lobe frontal »,
+ * “limbic system”). That word alone names none. A group holds both sides, so a search for one side
+ * takes a group only where it found no region. `words` is the part of the query the name shows.
+ */
+export function groupsMatching<G extends NamedGroup>(
+  groups: readonly G[],
+  query: string,
+  lang: Language,
+  regionsFound: boolean,
+): { group: G; label: string; words: string }[] {
+  const { name, side } = regionQuery(query);
+  const typed = foldForSearch(name.trim(), lang);
+  if (typed.length < GROUP_QUERY_LENGTH || (side && regionsFound)) return [];
+  const withWord = t(lang, 'navigator').groupIn;
+  return labelledGroups(groups, lang).flatMap(({ group, label }) => {
+    const vocabulary = vocabularyOf(group.rows[0].region);
+    const word = foldForSearch(withWord[vocabulary]('').trim(), lang);
+    if (word.startsWith(typed)) return [];
+    const bare = typed.startsWith(`${word} `)
+      ? typed.slice(word.length + 1).replace(/^(?:du |de la |de l'|des |de |d')/, '')
+      : typed.endsWith(` ${word}`)
+        ? typed.slice(0, -word.length - 1)
+        : typed;
+    // “Limbic system” is no name of the limbic white matter, which is grouped as the systems are.
+    const words = vocabulary === 'system' ? typed : bare;
+    // The whole name, for a word still being typed: “frontal lo”, « lobe f ».
+    const found =
+      foldForSearch(withWord[vocabulary](group.name), lang).startsWith(typed) ||
+      (words.length >= GROUP_QUERY_LENGTH && startsAWord(foldForSearch(group.name, lang), words));
+    return found ? [{ group, label, words: bare }] : [];
+  });
 }
 
 /** The tree group that holds a region, named as the tree names it; null when the tree does not list it. */

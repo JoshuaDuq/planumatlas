@@ -53,7 +53,7 @@ A mapping names a region id of the published manifest, `<atlas>:<hemisphere>:<co
 
 ### Search
 
-Queries and texts are lower-cased and stripped of accents. A deficit matches when the query is a substring of its name, domain, an alias, or the title or network of one of its findings, in the interface language. A deficit whose name equals the query ranks first. The rest follow in alphabetical order. A query that matches nothing is offered the nearest deficit name or alias.
+Queries and texts are lower-cased and stripped of accents. A deficit matches when the query is a substring of its name, domain, an alias, or the title or network of one of its findings, in the interface language. A deficit whose name equals the query ranks first. The rest follow in alphabetical order. A query that matches nothing is offered the nearest deficit name or alias. The other tabs that find the same words are listed under the field, each with its count.
 
 ### Compare deficits
 
@@ -77,9 +77,9 @@ When the paint colours both cortical regions and drawn deep structures, the prof
 
 In normal vision the first three colours and the cortex colour (#c4a897) differ pairwise by OKLab $\Delta E \ge 19.8$. Under full-severity dichromacy simulation (the matrices of Machado, Oliveira & Fernandes 2009; IEEE Trans. Vis. Comput. Graph. 15, 1291–1298, [doi:10.1109/TVCG.2009.113](https://doi.org/10.1109/TVCG.2009.113)) the smallest difference is 12.5 for protanopia and deuteranopia and 11.3 for tritanopia (blue against green). These values were computed for this page; no repository test checks them.
 
-Each finding lists its regions as buttons, and its **Evidence** disclosure shows the network, the reported finding, its limitation, the mapping note and each publication (Fig. 1c). A publication shows its role, design, title (linked to doi.org), authors, year, journal, population, extraction scope, PubMed link and corrections. Titles, authors and journals stay in English. **Activation maps this evidence checks** lists the Functions maps whose `lesion_checks` cite one of the profile's findings, and each row opens its map ([functions](functions.md)). **Restore previous view** returns to the scene and tab from before the first profile opened.
+Each finding lists its regions as buttons, and its **Evidence** disclosure shows the network, the reported finding, its limitation, the mapping note and each publication (Fig. 1c). A publication shows its role, design, title (linked to doi.org), authors, year, journal, population, extraction scope, PubMed link and corrections. Titles, authors and journals stay in English. **Activation maps this evidence checks** lists the Functions maps whose `lesion_checks` cite one of the profile's findings, and each row opens its map ([functions](functions.md)). **Guided circuits** lists each [circuit](circuits.md) whose record names the deficit, and a row opens it at its first landmark. Twenty-eight of the 177 profiles have one. **Restore previous view** returns to the scene and tab from before the first profile opened.
 
-A region's inspector lists the deficits mapped on it under **Linked deficits**. The [lesion report](lesion-report.md#method) ranks deficits by the share of cited regions a placed sphere reaches, and each [circuit](circuits.md) links to its deficit. URL state is `tab=deficits&deficit=<id>`. The chosen finding is not part of the link.
+A region's inspector lists the deficits mapped on it under **Linked deficits**. On a cortical region of another atlas it lists instead the Destrieux regions with mapped deficits that hold at least 10% of its pial area, each with that share, and a row opens the Destrieux region. The [lesion report](lesion-report.md#method) ranks deficits by the share of cited regions a placed sphere reaches, and each [circuit](circuits.md) links to its deficit. URL state is `tab=deficits&deficit=<id>`. The chosen finding is not part of the link.
 
 On the Montreal Neurological Institute (MNI) [template](mni-template.md) a profile is listed only if every finding's regions exist there, and the list's coverage line counts those that are not. Every profile is listed there.
 
