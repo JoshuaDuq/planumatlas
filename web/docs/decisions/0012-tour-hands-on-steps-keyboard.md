@@ -1,8 +1,10 @@
 # 0012 The tour's hands-on cards and the keyboard
 
-The local UI revision implements option 1 for WP19 finding AT-08. Both exercises include a button that moves focus to the relevant control. This works with single-key shortcuts disabled.
+The local UI revision implements option 1 for WP19 finding AT-08. Each exercise includes a button that moves focus to the relevant control. This works with single-key shortcuts disabled.
 
-On **Turn the brain**, choose **Use arrow keys** to focus the model, then press an arrow key. On **Open a region**, choose **Search regions**, type a name and press Enter. Opening a region in the tree or on the model also counts. Moving focus alone leaves the card in place. **Next** still skips the exercise.
+On **Welcome to Planum**, choose **Use arrow keys** to focus the model, then press an arrow key. On **Choose a region**, choose **Search regions**, type a name and press Enter. Opening a region in the tree or on the model also counts. On **Cut through it**, choose **Use arrow keys** to focus the section slider, then press an arrow key. Moving focus alone leaves the card in place. **Next** still skips the exercise.
+
+The first two cards were **Turn the brain** and **Open a region** when the proposal below was written.
 
 ## Original proposal
 

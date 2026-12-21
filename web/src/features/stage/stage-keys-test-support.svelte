@@ -28,6 +28,7 @@
       legend: Legend | null;
       directionShown: boolean;
       media: Pick<Media, 'phone' | 'coarsePointer'>;
+      touring?: boolean;
     };
     onPaintPick?: (id: string | null) => void;
     networkMatrix?: boolean;
@@ -88,6 +89,7 @@
     bind:this={keys}
     {stage}
     media={live.media}
+    touring={live.touring}
     lang={live.lang}
     status={live.status}
     surfaceColor={live.surfaceColor}

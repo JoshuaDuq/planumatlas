@@ -42,6 +42,8 @@
   interface Props {
     stage: StageLayout;
     media: Pick<Media, 'phone' | 'coarsePointer'>;
+    /** The guided tour is running: on a phone its card takes the room an open key would. */
+    touring?: boolean;
     lang: Language;
     status: LoadStatus;
     surfaceColor: SurfaceColor;
@@ -84,6 +86,7 @@
   let {
     stage,
     media,
+    touring = false,
     lang,
     status,
     surfaceColor,
@@ -174,6 +177,7 @@
     void sized;
     const { phone, coarsePointer: coarse } = media;
     const sheetRoom = phone ? stage.sheetRoom : null;
+    const crowdedOut = phone && touring;
     const current = plates;
     untrack(() => {
       const active = document.activeElement;
@@ -196,7 +200,7 @@
           ...plate,
           count: plate.rows.length + (plate.action || plate.also || plate.clearPick ? 1 : 0),
         };
-        const open = defaultOpen(sized, { phone, coarse }, room, above);
+        const open = !crowdedOut && defaultOpen(sized, { phone, coarse }, room, above);
         crowd.set(plate.map, open);
         above += keyHeight(sized, { phone, coarse }, folds.get(plate.map) ?? open) + KEY_GAP_PX;
       }

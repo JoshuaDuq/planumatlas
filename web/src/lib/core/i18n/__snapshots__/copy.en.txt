@@ -2848,133 +2848,154 @@
   "previous": "Back",
   "done": "Done",
   "close": "Close the tour",
-  "skip": "Skip tour",
-  "start": "Start tour",
   "explore": "Start exploring",
-  "progress": "{{current}} of {{total}}",
-  "rest": [
-   "[\"Alpha\"] → \"See the rest (Alpha stops)\"",
-   "[\"\"] → \"See the rest ( stops)\""
+  "progress": [
+   "[\"Alpha\",\"\"] → \"Alpha of \"",
+   "[\"\",\"Alpha\"] → \" of Alpha\""
   ],
   "yourTurn": "Try it",
   "useArrows": "Use arrow keys",
   "didIt": "Done",
   "template": {
-   "welcome": "This brain is an average of MRI scans from 152 young adults. Explore its regions to learn their anatomy. Not clinical anatomy.",
+   "welcome": "An average of MRI scans from 152 young adults, for learning and research. Drag to turn it. Scroll or pinch to zoom.",
    "tracts": "Tracts shows white-matter bundles from the HCP1065 population atlas on this template. Colour shows the direction of each streamline."
   },
-  "firstVisit": [
-   {
-    "id": "finish",
-    "title": "Over to you",
-    "body": "Each tab is a way in: Anatomy lists every region, Functions and Deficits map published evidence, Circuits walks through pathways and Tracts shows white matter. The top bar changes the atlas and the colours."
-   }
-  ],
+  "leadingFunction": "Functions maps where studies report activation. This one is listed first for the region. Darker areas are reported more consistently.",
+  "topicsTitle": "How to use Planum",
+  "allTopics": "All topics",
+  "topicSeen": "Seen",
+  "topicsKept": "This list stays in the ⋯ menu, under How to use Planum.",
+  "topics": {
+   "basics": "The basics",
+   "drawn": "What is drawn",
+   "inside": "Looking inside",
+   "findings": "Findings and pathways",
+   "adding": "Adding to the brain"
+  },
   "stops": [
    {
     "id": "welcome",
     "title": "Welcome to Planum",
-    "body": "One person’s brain, reconstructed from their MRI and mapped region by region, for learning and research. Not clinical anatomy."
-   },
-   {
-    "id": "turn",
-    "title": "Turn the brain",
-    "body": "Drag to rotate. On a keyboard, choose “Use arrow keys”. Scroll or pinch to zoom. Drag with Shift or two fingers to pan. Double-click or double-tap to centre a spot."
+    "label": "turn it",
+    "body": "One person’s brain, reconstructed from their MRI, for learning and research. Drag to turn it. Scroll or pinch to zoom."
    },
    {
     "id": "openRegion",
-    "title": "Open a region",
-    "body": "Choose a region on the brain, in the Anatomy list or in the search results."
+    "title": "Choose a region",
+    "label": "choose a region",
+    "body": "Click or tap the brain, or search for a name. The next steps follow the region you choose."
    },
    {
     "id": "regionDetail",
     "title": "The region in detail",
-    "body": "Where it lies, its size and what is known about it. Focus greys out the rest of the brain."
+    "body": "The panel gathers what is known about this region. Focus greys out the rest of the brain."
    },
    {
-    "id": "atlas",
-    "title": "Choose an atlas",
-    "body": "The top bar names what is drawn; open it to change it. Atlas chooses how the cortex is divided into regions: here HCP-MMP, 180 areas per hemisphere. Each choice has a note on what it shows."
-   },
-   {
-    "id": "colour",
-    "title": "Change the colours",
-    "body": "Colour chooses what the surface shows: the atlas’s regions, lobes, functional networks, blood supply or a measure such as sulcal depth. Here one colour per lobe."
-   },
-   {
-    "id": "subject",
-    "title": "One person or an average",
-    "body": "Subject chooses the brain. CDMD sub_013 is one person’s, reconstructed from their MRI. The MNI template is an average of 152 adults, in the space most published coordinates use. Choosing one reloads the page, so the list waits for the tour to end."
-   },
-   {
-    "id": "internalAnatomy",
-    "title": "Change the internal anatomy",
-    "body": "Internal anatomy chooses how the structures under the cortex are divided: the Teaching set of overview structures, FreeSurfer aseg or the finer NextBrain atlas. Here FreeSurfer aseg, inside the left hemisphere."
-   },
-   {
-    "id": "directions",
-    "title": "Look from any side",
-    "body": "Choose a letter to look from that side, here S for superior. The centre returns to the oblique view."
+    "id": "masthead",
+    "title": "Change what is drawn",
+    "label": "change the colours",
+    "body": "Open the top bar to change the brain, its atlas, its colours or its internal anatomy. The colours now show functional networks."
    },
    {
     "id": "section",
     "title": "Cut through it",
-    "body": "Section cuts the brain on a plane, here coronal. Drag the slider to move through it."
+    "label": "cut through it",
+    "body": "Section cuts the brain on a plane, here through this region. Drag the slider to move the cut."
+   },
+   {
+    "id": "functions",
+    "title": "Map a function",
+    "label": "map a function",
+    "body": "Functions maps where studies report activation, here for language. Darker areas are reported more consistently."
+   },
+   {
+    "id": "atlas",
+    "title": "Choose an atlas",
+    "label": "atlas",
+    "body": "Atlas sets how the cortex is divided into regions. This one is HCP-MMP, with 180 areas per hemisphere. Each choice has a note on what it shows."
+   },
+   {
+    "id": "colour",
+    "title": "Change the colours",
+    "label": "colours",
+    "body": "Colour sets what the surface shows, from lobes and functional networks to blood supply or sulcal depth. Here each lobe has one colour."
+   },
+   {
+    "id": "subject",
+    "title": "One person or an average",
+    "label": "subject",
+    "body": "Subject sets the brain. CDMD sub_013 is one person’s, reconstructed from their MRI. The MNI template averages 152 adults, in the space most published coordinates use. Choosing one reloads the page, so the list waits for the tour to end."
+   },
+   {
+    "id": "internalAnatomy",
+    "title": "Change the internal anatomy",
+    "label": "internal anatomy",
+    "body": "Internal anatomy sets how the structures under the cortex are divided. The Teaching set is an overview and NextBrain is the finest. This one is FreeSurfer aseg, inside the left hemisphere."
+   },
+   {
+    "id": "directions",
+    "title": "Look from any side",
+    "label": "views",
+    "body": "Choose a letter to look from that side, here S for superior. Drag with Shift or two fingers to pan. Double-click or double-tap to centre a spot."
    },
    {
     "id": "linkedMri",
     "title": "The scan behind it",
-    "body": "The MRI this brain was reconstructed from, in three planes. Click the brain and the crosshair follows; click the scan to select what lies there."
+    "label": "MRI",
+    "body": "The MRI this brain was reconstructed from, in three planes. Click the brain and the crosshair follows. Click the scan to select what lies there."
    },
    {
     "id": "medial",
     "title": "The inner surface",
+    "label": "inner surface",
     "body": "Use Display › Hemisphere to show the left hemisphere. Look from the right to see its inner surface."
    },
    {
     "id": "explode",
     "title": "Pull it apart",
+    "label": "exploded view",
     "body": "Display › Exploded view moves each structure out whole, in its measured shape, so the deep anatomy shows."
-   },
-   {
-    "id": "functions",
-    "title": "Map a function",
-    "body": "Functions paints where studies report activation for a function, here language: evidence pooled from many people, drawn on this brain."
    },
    {
     "id": "deficits",
     "title": "Map a deficit",
+    "label": "deficits",
     "body": "Deficits paints the regions that lesion studies tie to a deficit, here aphasia."
    },
    {
     "id": "circuits",
     "title": "Follow a pathway",
-    "body": "Circuits walks through a pathway one landmark at a time: here the visual pathway, from the optic chiasm."
+    "label": "circuits",
+    "body": "Circuits walks through a pathway one landmark at a time, here the visual pathway from the optic chiasm."
    },
    {
     "id": "tracts",
     "title": "White matter",
+    "label": "white matter",
     "body": "Tracts draws white-matter bundles reconstructed from this brain’s own diffusion scan, coloured by direction."
    },
    {
     "id": "lesion",
     "title": "Place a lesion",
+    "label": "a lesion",
     "body": "Add › Lesion places a sphere and lists what it reaches. This one has a radius of 10<NNBSP>mm and is centred in the left precentral gyrus."
    },
    {
     "id": "coordinate",
     "title": "Find a coordinate",
+    "label": "a coordinate",
     "body": "Add › Coordinate places a published MNI coordinate on this brain and names what lies there. This point (−38, +44, +26<NNBSP>mm) is a left prefrontal stimulation target."
    },
    {
     "id": "overlay",
     "title": "Bring your own map",
+    "label": "your own map",
     "body": "Add › Overlay draws your own NIfTI map, in MNI space, on this brain and its cuts. The file never leaves your computer."
    },
    {
-    "id": "settings",
-    "title": "Settings",
-    "body": "Language, theme, keyboard shortcuts and Start over are here. You can also reopen this tour here."
+    "id": "topics",
+    "title": "Where next?",
+    "body": ""
    }
   ]
  },

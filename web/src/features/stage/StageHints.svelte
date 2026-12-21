@@ -312,13 +312,28 @@
       #viewport-help {
         visibility: hidden;
       }
-      .viewport-offers {
+      .viewport-tip {
         display: none;
+      }
+      /* Under the scale bar and the top letter. */
+      .viewport-offers,
+      .viewport-offers[data-lowered='true'] {
+        top: calc(
+          var(--vis-top) + var(--key-top) + var(--stage-gutter) + 2 * var(--lh-caption) +
+            var(--space-3)
+        );
+        translate: none;
       }
       .viewport-focus-hint {
         top: calc(
           var(--vis-top) + var(--key-top) + var(--stage-gutter) + var(--lh-caption) + var(--space-1)
         );
+      }
+    }
+    /* A landscape phone's stage is too short to spare the room. */
+    @media (max-height: 480px) and (orientation: landscape) {
+      .viewport-offers {
+        display: none;
       }
     }
   }
