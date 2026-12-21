@@ -2883,133 +2883,154 @@
   "previous": "Retour",
   "done": "Terminé",
   "close": "Fermer la visite",
-  "skip": "Passer la visite",
-  "start": "Commencer",
   "explore": "Explorer",
-  "progress": "{{current}} sur {{total}}",
-  "rest": [
-   "[\"Alpha\"] → \"Voir la suite (Alpha étapes)\"",
-   "[\"\"] → \"Voir la suite ( étapes)\""
+  "progress": [
+   "[\"Alpha\",\"\"] → \"Alpha sur \"",
+   "[\"\",\"Alpha\"] → \" sur Alpha\""
   ],
   "yourTurn": "Essayez",
   "useArrows": "Utiliser les flèches",
   "didIt": "Fait",
   "template": {
-   "welcome": "Ce cerveau est une moyenne des IRM de 152 jeunes adultes. Explorez ses régions pour étudier leur anatomie. Ce n’est pas de l’anatomie clinique.",
+   "welcome": "Une moyenne des IRM de 152 jeunes adultes, pour l’apprentissage et la recherche. Glissez pour tourner le cerveau. Molette ou pincement pour zoomer.",
    "tracts": "L’onglet Faisceaux montre sur ce modèle les faisceaux de substance blanche de l’atlas de population HCP1065. La couleur indique la direction de chaque trajectoire."
   },
-  "firstVisit": [
-   {
-    "id": "finish",
-    "title": "À vous",
-    "body": "Chaque onglet est une entrée<NNBSP>: Anatomie recense chaque région, Fonctions et Déficits cartographient des données publiées, Circuits parcourt des voies et Faisceaux montre la substance blanche. La barre du haut change l’atlas et les couleurs."
-   }
-  ],
+  "leadingFunction": "Fonctions cartographie où des études rapportent une activation. Celle-ci vient en tête pour la région. Les aires foncées sont rapportées avec plus de constance.",
+  "topicsTitle": "Utiliser Planum",
+  "allTopics": "Tous les thèmes",
+  "topicSeen": "Vu",
+  "topicsKept": "Cette liste reste dans le menu ⋯, sous Utiliser Planum.",
+  "topics": {
+   "basics": "Les bases",
+   "drawn": "Ce qui est dessiné",
+   "inside": "À l’intérieur",
+   "findings": "Résultats et voies",
+   "adding": "Ajouter au cerveau"
+  },
   "stops": [
    {
     "id": "welcome",
     "title": "Bienvenue dans Planum",
-    "body": "Le cerveau d’une personne, reconstruit à partir de son IRM et cartographié région par région, pour l’apprentissage et la recherche. Ce n’est pas de l’anatomie clinique."
-   },
-   {
-    "id": "turn",
-    "title": "Tourner le cerveau",
-    "body": "Glissez pour tourner. Au clavier, choisissez «<NBSP>Utiliser les flèches<NBSP>». Molette ou pincement pour zoomer. Glissez avec Maj ou à deux doigts pour déplacer la vue. Double-cliquez ou touchez deux fois un point pour le centrer."
+    "label": "tourner",
+    "body": "Le cerveau d’une personne, reconstruit à partir de son IRM, pour l’apprentissage et la recherche. Glissez pour le tourner. Molette ou pincement pour zoomer."
    },
    {
     "id": "openRegion",
-    "title": "Ouvrir une région",
-    "body": "Choisissez une région sur le cerveau, dans la liste ou via la recherche."
+    "title": "Choisir une région",
+    "label": "choisir une région",
+    "body": "Cliquez ou touchez le cerveau, ou cherchez un nom. Les étapes suivantes suivent la région choisie."
    },
    {
     "id": "regionDetail",
     "title": "La région en détail",
-    "body": "Où elle se trouve, sa taille et ce que l’on sait d’elle. Cibler grise le reste du cerveau."
+    "body": "Le panneau réunit ce que l’on sait de cette région. Cibler grise le reste du cerveau."
    },
    {
-    "id": "atlas",
-    "title": "Choisir un atlas",
-    "body": "La barre du haut nomme ce qui est dessiné<NNBSP>; ouvrez-la pour le changer. Atlas choisit le découpage du cortex en régions<NNBSP>: ici HCP-MMP, 180 aires par hémisphère. Chaque choix porte une note sur ce qu’il montre."
-   },
-   {
-    "id": "colour",
-    "title": "Changer les couleurs",
-    "body": "Couleur choisit ce que la surface montre<NNBSP>: les régions de l’atlas, les lobes, les réseaux fonctionnels, la vascularisation ou une mesure comme la profondeur sulcale. Ici, une couleur par lobe."
-   },
-   {
-    "id": "subject",
-    "title": "Une personne ou une moyenne",
-    "body": "Sujet choisit le cerveau. CDMD sub_013 est celui d’une personne, reconstruit à partir de son IRM. Le modèle MNI est la moyenne de 152 adultes, dans l’espace de la plupart des coordonnées publiées. Choisir l’un recharge la page<NNBSP>: la liste attend donc la fin de la visite."
-   },
-   {
-    "id": "internalAnatomy",
-    "title": "Changer l’anatomie interne",
-    "body": "Anatomie interne choisit le découpage des structures sous le cortex<NNBSP>: l’Ensemble pédagogique de grandes structures, FreeSurfer aseg ou l’atlas NextBrain, plus fin. Ici FreeSurfer aseg, à l’intérieur de l’hémisphère gauche."
-   },
-   {
-    "id": "directions",
-    "title": "Regarder de tous les côtés",
-    "body": "Choisissez une lettre pour regarder de ce côté, ici S pour supérieur. Le centre ramène la vue oblique."
+    "id": "masthead",
+    "title": "Changer ce qui est dessiné",
+    "label": "changer les couleurs",
+    "body": "Ouvrez la barre du haut pour changer le cerveau, son atlas, ses couleurs ou son anatomie interne. Les couleurs montrent maintenant les réseaux fonctionnels."
    },
    {
     "id": "section",
     "title": "Couper le cerveau",
-    "body": "Coupe tranche le cerveau selon un plan, ici coronal. Faites glisser le curseur pour le parcourir."
+    "label": "couper",
+    "body": "Coupe tranche le cerveau selon un plan, ici à travers cette région. Faites glisser le curseur pour déplacer la coupe."
+   },
+   {
+    "id": "functions",
+    "title": "Cartographier une fonction",
+    "label": "cartographier une fonction",
+    "body": "Fonctions cartographie où des études rapportent une activation, ici pour le langage. Les aires foncées sont rapportées avec plus de constance."
+   },
+   {
+    "id": "atlas",
+    "title": "Choisir un atlas",
+    "label": "atlas",
+    "body": "Atlas fixe le découpage du cortex en régions. Celui-ci est HCP-MMP, avec 180 aires par hémisphère. Chaque choix porte une note sur ce qu’il montre."
+   },
+   {
+    "id": "colour",
+    "title": "Changer les couleurs",
+    "label": "couleurs",
+    "body": "Couleur fixe ce que la surface montre, des lobes et des réseaux fonctionnels à la vascularisation ou à la profondeur sulcale. Ici, chaque lobe a sa couleur."
+   },
+   {
+    "id": "subject",
+    "title": "Une personne ou une moyenne",
+    "label": "sujet",
+    "body": "Sujet fixe le cerveau. CDMD sub_013 est celui d’une personne, reconstruit à partir de son IRM. Le modèle MNI est la moyenne de 152 adultes, dans l’espace de la plupart des coordonnées publiées. Choisir l’un recharge la page, donc la liste attend la fin de la visite."
+   },
+   {
+    "id": "internalAnatomy",
+    "title": "Changer l’anatomie interne",
+    "label": "anatomie interne",
+    "body": "Anatomie interne fixe le découpage des structures sous le cortex. L’Ensemble pédagogique en donne un aperçu et NextBrain est le plus fin. Celui-ci est FreeSurfer aseg, à l’intérieur de l’hémisphère gauche."
+   },
+   {
+    "id": "directions",
+    "title": "Regarder de tous les côtés",
+    "label": "vues",
+    "body": "Choisissez une lettre pour regarder de ce côté, ici S pour supérieur. Glissez avec Maj ou à deux doigts pour déplacer la vue. Double-cliquez ou touchez deux fois un point pour le centrer."
    },
    {
     "id": "linkedMri",
     "title": "L’examen d’origine",
-    "body": "L’IRM d’où ce cerveau a été reconstruit, en trois plans. Cliquez le cerveau et le réticule suit<NNBSP>; cliquez l’examen pour sélectionner ce qui s’y trouve."
+    "label": "IRM",
+    "body": "L’IRM d’où ce cerveau a été reconstruit, en trois plans. Cliquez le cerveau et le réticule suit. Cliquez l’examen pour sélectionner ce qui s’y trouve."
    },
    {
     "id": "medial",
     "title": "La face interne",
+    "label": "face interne",
     "body": "Dans Affichage › Hémisphère, choisissez l’hémisphère gauche. Regardez-le depuis la droite pour voir sa face interne."
    },
    {
     "id": "explode",
     "title": "Écarter les structures",
+    "label": "vue éclatée",
     "body": "Affichage › Vue éclatée déplace chaque structure d’un bloc, dans sa forme mesurée, pour montrer l’anatomie profonde."
-   },
-   {
-    "id": "functions",
-    "title": "Cartographier une fonction",
-    "body": "Fonctions peint les régions où des études rapportent une activation pour une fonction, ici le langage<NNBSP>: des données de nombreuses personnes, tracées sur ce cerveau."
    },
    {
     "id": "deficits",
     "title": "Cartographier un déficit",
+    "label": "déficits",
     "body": "Déficits peint les régions que les études lésionnelles associent à un déficit, ici l’aphasie."
    },
    {
     "id": "circuits",
     "title": "Suivre une voie",
-    "body": "Circuits parcourt une voie repère par repère<NNBSP>: ici la voie visuelle, à partir du chiasma optique."
+    "label": "circuits",
+    "body": "Circuits parcourt une voie repère par repère, ici la voie visuelle à partir du chiasma optique."
    },
    {
     "id": "tracts",
     "title": "La substance blanche",
+    "label": "substance blanche",
     "body": "Faisceaux trace les faisceaux de substance blanche reconstruits à partir de l’IRM de diffusion de ce cerveau, colorés selon leur direction."
    },
    {
     "id": "lesion",
     "title": "Placer une lésion",
+    "label": "une lésion",
     "body": "Ajouter › Lésion place une sphère et indique les structures qu’elle atteint. Celle-ci a un rayon de 10<NNBSP>mm et son centre se trouve dans le gyrus précentral gauche."
    },
    {
     "id": "coordinate",
     "title": "Trouver une coordonnée",
+    "label": "une coordonnée",
     "body": "Ajouter › Coordonnée place une coordonnée MNI publiée sur ce cerveau et indique la région correspondante. Ce point (−38<NNBSP>; +44<NNBSP>; +26<NNBSP>mm) est une cible de stimulation préfrontale gauche."
    },
    {
     "id": "overlay",
     "title": "Apporter votre carte",
+    "label": "votre carte",
     "body": "Ajouter › Superposition affiche votre propre carte NIfTI, dans l’espace MNI, sur ce cerveau et ses coupes. Le fichier ne quitte jamais votre ordinateur."
    },
    {
-    "id": "settings",
-    "title": "Réglages",
-    "body": "Ce menu regroupe la langue, le thème, les raccourcis clavier et Recommencer. Vous pouvez aussi y relancer cette visite."
+    "id": "topics",
+    "title": "Et ensuite<NNBSP>?",
+    "body": ""
    }
   ]
  },

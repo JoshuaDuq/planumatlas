@@ -23,10 +23,20 @@
     /** The stage's size in CSS pixels. */
     width?: number;
     height?: number;
+    onGuide?: () => void;
     onDetailTip?: () => void;
   }
 
-  let { engine, stage, live, sources, width = 900, height = 600, onDetailTip }: Props = $props();
+  let {
+    engine,
+    stage,
+    live,
+    sources,
+    width = 900,
+    height = 600,
+    onGuide,
+    onDetailTip,
+  }: Props = $props();
 </script>
 
 <main id="viewport" tabindex="-1" style:width="{width}px" style:height="{height}px">
@@ -41,6 +51,7 @@
     selectedId={live.selectedId}
     view={live.view}
     {sources}
+    {onGuide}
     {onDetailTip}
     onDeclineDetailTip={() => {}}
   />

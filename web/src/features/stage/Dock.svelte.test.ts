@@ -338,7 +338,7 @@ describe('the toolbar', () => {
           mri: {
             open: () =>
               document.body.insertAdjacentHTML('beforeend', '<section class="mpr-dock"></section>'),
-            openPaint: () => {},
+            openDeficit: () => {},
             close: () => document.querySelector('.mpr-dock')?.remove(),
           },
           onPick: () => () => {},
@@ -346,16 +346,24 @@ describe('the toolbar', () => {
           sheet: { raise: () => {}, lower: () => {} },
           reserve: () => {},
           anchorOf: () => [0, 0, 0],
+          link: () => location.hash,
+          describe: () => null,
+          fit: () => 1,
         });
         const card = () => document.querySelector<HTMLElement>('.driver-popover')!;
         const pointed: Record<string, string> = {};
-        for (;;) {
-          const title = card().querySelector('.driver-popover-title')!.textContent!;
-          const target = document.querySelector('.driver-active-element');
-          if (target?.closest('.stage-dock')) pointed[title] = target.textContent!.trim();
-          const next = card().querySelector<HTMLButtonElement>('.driver-popover-next-btn')!;
-          if (next.textContent === 'Done') break;
-          next.click();
+        const topics = () => [
+          ...card().querySelectorAll<HTMLButtonElement>('.guide-topics button'),
+        ];
+        for (let topic = 0; topic < topics().length; topic++) {
+          topics()[topic]!.click();
+          // Each topic comes back to the list.
+          while (!topics().length) {
+            const title = card().querySelector('.driver-popover-title')!.textContent!;
+            const target = document.querySelector('.driver-active-element');
+            if (target?.closest('.stage-dock')) pointed[title] = target.textContent!.trim();
+            card().querySelector<HTMLButtonElement>('.driver-popover-next-btn')!.click();
+          }
         }
         expect(pointed).toEqual({
           'Cut through it': 'Section',

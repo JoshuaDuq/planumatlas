@@ -160,6 +160,13 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Changed
 
+- **Take the tour** follows the region the reader chooses. They turn the brain and choose a region, then
+  see it alone, among the functional networks, on a coronal cut through it, and with the function its
+  detail lists first. The top bar has a step of its own, and **Start exploring** leaves the region open.
+  The other stops are now four short topics, listed at the end of the tour and under **How to use
+  Planum** in the ⋯ menu.
+- On a phone held upright the stage offers **Take the tour**, and the tour's cards sit at the foot of the
+  screen, clear of the brain and of the lists they describe.
 - Every search names the other tabs that find the same words on one line under its field, with their
   counts. They stood after the results.
 - A region's sheet says each thing once. The summary under the name is gone, and each closed section
@@ -212,8 +219,7 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   a region. Coma marks the injured pontine and midbrain levels rather than individual arousal nuclei.
 - The **Functions** lesion checks follow the revised findings. Findings now drawn on NextBrain's nuclei,
   such as CA1 for amnesia and the caudate heads for abulia, are listed without a measured coverage.
-- The **Take the tour** invitation on the stage has a **×** that dismisses it for good. **How to use
-  Planum** in the settings menu still starts the tour.
+- The **Take the tour** invitation on the stage has a **×** that dismisses it for good.
 - While a deficit's map is on the brain, the **Deficits** list names it under **On the brain** with
   **Resume**. A region opened from a finding keeps your place in the profile, and the panel's back button
   reads **Back to finding**, or **Back to results** after a search.
@@ -228,8 +234,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   **More** collapses while a region is isolated, and **Restore** stays in view. After **Restore all**,
   **Undo** stays in the dissection bar and brings the hidden regions back.
 - The guided tour docks the Linked MRI beside the stage only where both fit. Resizing the window during
-  the tour keeps the current stop. The inner surface, exploded view, lesion, coordinate and settings
-  cards name the commands as the menus show them.
+  the tour keeps the current stop. The inner surface, exploded view, lesion and coordinate cards name
+  the commands as the menus show them.
 - A saved serial MRI sheet draws the crosshair on the selected slice and on its localizer when
   **Crosshair** is on.
 - The Tracts direction key names each axis's colour: red, green and blue.
@@ -244,7 +250,6 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   the sheet and focuses the brain.
 - **Keyboard shortcuts** sets each key beside its description when the dialog is wide enough, and
   gesture names are bold. It opens at its first group.
-- The guided tour's first card has one exit, **Skip tour**.
 - A finding whose regions take no colour in the view shows a hatched swatch in the stage key.
 
 ### Removed

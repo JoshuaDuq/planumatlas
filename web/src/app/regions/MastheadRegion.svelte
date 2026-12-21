@@ -4,6 +4,8 @@
   import { fetchAsset } from '../../lib/core/assets/asset-cache.ts';
   import { paintedLayerSources } from '../../lib/core/catalog/cortical-layers.ts';
   import { DISORDER_ATLAS } from '../../lib/core/catalog/disorder-effects.ts';
+  import { labelOf } from '../../lib/core/catalog/labels.ts';
+  import { domainName, functionsAt } from '../../lib/core/catalog/neuropsych-domains.ts';
   import { tractCatalog, type TractCatalog } from '../../lib/core/diffusion/catalogs.ts';
   import { isIndependentTractReference } from '../../lib/core/diffusion/presentation.ts';
   import { embedCode, embedTitle } from '../../lib/core/embed.ts';
@@ -263,24 +265,34 @@
     tour.startGuide(lang, {
       short,
       animate: !app.media.reducedMotion,
-      onClose: ({ pointer }) => {
+      onClose: ({ pointer, kept }) => {
         app.touring = false;
-        app.session.setExpanded(expanded);
+        if (!kept) app.session.setExpanded(expanded);
         // A tap or click that ended the tour leaves no ring, and so no tooltip, over the stage.
         settingsButton()?.focus({ focusVisible: !pointer });
       },
       onLanguage: app.chooseLanguage,
       reserve: (band) => app.stage.setGuideInset(band),
+      fit: () => world!.engine.camera.fittedDistance(),
       mri: {
         open(region, signal) {
           world!.anatomy.selectRegion(region);
           return world!.excursions.openLinkedMri({ atRegion: true, instant: true, signal });
         },
-        openPaint: (paint, signal) =>
-          'function' in paint
-            ? world!.excursions.openFunctionMri(paint.function, { instant: true, signal })
-            : world!.excursions.openDeficitMri(paint.deficit, null, { instant: true, signal }),
+        openDeficit: (deficit, signal) =>
+          world!.excursions.openDeficitMri(deficit, null, { instant: true, signal }),
         close: () => app.ports.closeMpr(),
+      },
+      link: () => new URL(currentLink()).hash,
+      describe(id, language) {
+        const { model } = world!.engine;
+        const region = model.regions.get(id);
+        if (!region) return null;
+        const [first] = model.domains ? functionsAt(model.domains, id) : [];
+        return {
+          name: labelOf(region, language)?.name ?? region.label,
+          leading: first ? { id: first.id, name: domainName(first, language) } : null,
+        };
       },
       onPick: world.anatomy.onRegionChoice,
       async focusExercise(target) {

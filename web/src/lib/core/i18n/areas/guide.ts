@@ -2,13 +2,16 @@ import { withUnit } from '../../format.ts';
 
 const stimulationTarget = ['−38', '+44', '+26'];
 
+/** What the reader can open from the tour's list: the basics, or one subject in a few stops. */
+export type GuideTopic = 'basics' | 'drawn' | 'inside' | 'findings' | 'adding';
+
 /** One stop of the tour: what it points at and what it shows are the tour's (features/guide/tour.ts). */
 export interface GuideStop {
   id:
     | 'welcome'
-    | 'turn'
     | 'openRegion'
     | 'regionDetail'
+    | 'masthead'
     | 'atlas'
     | 'colour'
     | 'subject'
@@ -25,10 +28,11 @@ export interface GuideStop {
     | 'lesion'
     | 'coordinate'
     | 'overlay'
-    | 'settings'
-    | 'finish';
+    | 'topics';
   title: string;
   body: string;
+  /** What the stop covers, in the line under its topic's name in the list. */
+  label?: string;
 }
 
 export const en = {
@@ -36,136 +40,158 @@ export const en = {
   previous: 'Back',
   done: 'Done',
   close: 'Close the tour',
-  skip: 'Skip tour',
-  start: 'Start tour',
-  // The first visit's last button: the tour hands the brain over.
+  // The last button of the basics on a first visit: the tour hands the brain over.
   explore: 'Start exploring',
-  progress: '{{current}} of {{total}}',
-  // The first visit's last card goes on with the stops it left out.
-  rest: (stops: number) => `See the rest (${stops} stops)`,
+  progress: (stop: number, stops: number) => `${stop} of ${stops}`,
   // Above a card that waits for the reader to do what it says, and once they have.
   yourTurn: 'Try it',
   useArrows: 'Use arrow keys',
   didIt: 'Done',
   template: {
     welcome:
-      'This brain is an average of MRI scans from 152 young adults. Explore its regions to learn their anatomy. Not clinical anatomy.',
+      'An average of MRI scans from 152 young adults, for learning and research. Drag to turn it. Scroll or pinch to zoom.',
     tracts:
       'Tracts shows white-matter bundles from the HCP1065 population atlas on this template. Colour shows the direction of each streamline.',
   },
-  // Stops only the first visit makes.
-  firstVisit: [
-    {
-      id: 'finish',
-      title: 'Over to you',
-      body: 'Each tab is a way in: Anatomy lists every region, Functions and Deficits map published evidence, Circuits walks through pathways and Tracts shows white matter. The top bar changes the atlas and the colours.',
-    },
-  ] as GuideStop[],
+  // The Functions stop, titled with the function listed first for the region the tour follows.
+  leadingFunction:
+    'Functions maps where studies report activation. This one is listed first for the region. Darker areas are reported more consistently.',
+  // The list of topics: opened from the settings menu, and at the end of the basics or of a topic.
+  topicsTitle: 'How to use Planum',
+  allTopics: 'All topics',
+  topicSeen: 'Seen',
+  topicsKept: 'This list stays in the ⋯ menu, under How to use Planum.',
+  topics: {
+    basics: 'The basics',
+    drawn: 'What is drawn',
+    inside: 'Looking inside',
+    findings: 'Findings and pathways',
+    adding: 'Adding to the brain',
+  } as Record<GuideTopic, string>,
   stops: [
     {
       id: 'welcome',
       title: 'Welcome to Planum',
-      body: 'One person’s brain, reconstructed from their MRI and mapped region by region, for learning and research. Not clinical anatomy.',
-    },
-    {
-      id: 'turn',
-      title: 'Turn the brain',
-      body: 'Drag to rotate. On a keyboard, choose “Use arrow keys”. Scroll or pinch to zoom. Drag with Shift or two fingers to pan. Double-click or double-tap to centre a spot.',
+      label: 'turn it',
+      body: 'One person’s brain, reconstructed from their MRI, for learning and research. Drag to turn it. Scroll or pinch to zoom.',
     },
     {
       id: 'openRegion',
-      title: 'Open a region',
-      body: 'Choose a region on the brain, in the Anatomy list or in the search results.',
+      title: 'Choose a region',
+      label: 'choose a region',
+      body: 'Click or tap the brain, or search for a name. The next steps follow the region you choose.',
     },
     {
       id: 'regionDetail',
       title: 'The region in detail',
-      body: 'Where it lies, its size and what is known about it. Focus greys out the rest of the brain.',
+      body: 'The panel gathers what is known about this region. Focus greys out the rest of the brain.',
     },
     {
-      id: 'atlas',
-      title: 'Choose an atlas',
-      body: 'The top bar names what is drawn; open it to change it. Atlas chooses how the cortex is divided into regions: here HCP-MMP, 180 areas per hemisphere. Each choice has a note on what it shows.',
-    },
-    {
-      id: 'colour',
-      title: 'Change the colours',
-      body: 'Colour chooses what the surface shows: the atlas’s regions, lobes, functional networks, blood supply or a measure such as sulcal depth. Here one colour per lobe.',
-    },
-    {
-      id: 'subject',
-      title: 'One person or an average',
-      body: 'Subject chooses the brain. CDMD sub_013 is one person’s, reconstructed from their MRI. The MNI template is an average of 152 adults, in the space most published coordinates use. Choosing one reloads the page, so the list waits for the tour to end.',
-    },
-    {
-      id: 'internalAnatomy',
-      title: 'Change the internal anatomy',
-      body: 'Internal anatomy chooses how the structures under the cortex are divided: the Teaching set of overview structures, FreeSurfer aseg or the finer NextBrain atlas. Here FreeSurfer aseg, inside the left hemisphere.',
-    },
-    {
-      id: 'directions',
-      title: 'Look from any side',
-      body: 'Choose a letter to look from that side, here S for superior. The centre returns to the oblique view.',
+      id: 'masthead',
+      title: 'Change what is drawn',
+      label: 'change the colours',
+      body: 'Open the top bar to change the brain, its atlas, its colours or its internal anatomy. The colours now show functional networks.',
     },
     {
       id: 'section',
       title: 'Cut through it',
-      body: 'Section cuts the brain on a plane, here coronal. Drag the slider to move through it.',
+      label: 'cut through it',
+      body: 'Section cuts the brain on a plane, here through this region. Drag the slider to move the cut.',
+    },
+    {
+      id: 'functions',
+      title: 'Map a function',
+      label: 'map a function',
+      body: 'Functions maps where studies report activation, here for language. Darker areas are reported more consistently.',
+    },
+    {
+      id: 'atlas',
+      title: 'Choose an atlas',
+      label: 'atlas',
+      body: 'Atlas sets how the cortex is divided into regions. This one is HCP-MMP, with 180 areas per hemisphere. Each choice has a note on what it shows.',
+    },
+    {
+      id: 'colour',
+      title: 'Change the colours',
+      label: 'colours',
+      body: 'Colour sets what the surface shows, from lobes and functional networks to blood supply or sulcal depth. Here each lobe has one colour.',
+    },
+    {
+      id: 'subject',
+      title: 'One person or an average',
+      label: 'subject',
+      body: 'Subject sets the brain. CDMD sub_013 is one person’s, reconstructed from their MRI. The MNI template averages 152 adults, in the space most published coordinates use. Choosing one reloads the page, so the list waits for the tour to end.',
+    },
+    {
+      id: 'internalAnatomy',
+      title: 'Change the internal anatomy',
+      label: 'internal anatomy',
+      body: 'Internal anatomy sets how the structures under the cortex are divided. The Teaching set is an overview and NextBrain is the finest. This one is FreeSurfer aseg, inside the left hemisphere.',
+    },
+    {
+      id: 'directions',
+      title: 'Look from any side',
+      label: 'views',
+      body: 'Choose a letter to look from that side, here S for superior. Drag with Shift or two fingers to pan. Double-click or double-tap to centre a spot.',
     },
     {
       id: 'linkedMri',
       title: 'The scan behind it',
-      body: 'The MRI this brain was reconstructed from, in three planes. Click the brain and the crosshair follows; click the scan to select what lies there.',
+      label: 'MRI',
+      body: 'The MRI this brain was reconstructed from, in three planes. Click the brain and the crosshair follows. Click the scan to select what lies there.',
     },
     {
       id: 'medial',
       title: 'The inner surface',
+      label: 'inner surface',
       body: 'Use Display › Hemisphere to show the left hemisphere. Look from the right to see its inner surface.',
     },
     {
       id: 'explode',
       title: 'Pull it apart',
+      label: 'exploded view',
       body: 'Display › Exploded view moves each structure out whole, in its measured shape, so the deep anatomy shows.',
-    },
-    {
-      id: 'functions',
-      title: 'Map a function',
-      body: 'Functions paints where studies report activation for a function, here language: evidence pooled from many people, drawn on this brain.',
     },
     {
       id: 'deficits',
       title: 'Map a deficit',
+      label: 'deficits',
       body: 'Deficits paints the regions that lesion studies tie to a deficit, here aphasia.',
     },
     {
       id: 'circuits',
       title: 'Follow a pathway',
-      body: 'Circuits walks through a pathway one landmark at a time: here the visual pathway, from the optic chiasm.',
+      label: 'circuits',
+      body: 'Circuits walks through a pathway one landmark at a time, here the visual pathway from the optic chiasm.',
     },
     {
       id: 'tracts',
       title: 'White matter',
+      label: 'white matter',
       body: 'Tracts draws white-matter bundles reconstructed from this brain’s own diffusion scan, coloured by direction.',
     },
     {
       id: 'lesion',
       title: 'Place a lesion',
+      label: 'a lesion',
       body: `Add › Lesion places a sphere and lists what it reaches. This one has a radius of ${withUnit(10, 'mm')} and is centred in the left precentral gyrus.`,
     },
     {
       id: 'coordinate',
       title: 'Find a coordinate',
+      label: 'a coordinate',
       body: `Add › Coordinate places a published MNI coordinate on this brain and names what lies there. This point (${withUnit(stimulationTarget.join(', '), 'mm')}) is a left prefrontal stimulation target.`,
     },
     {
       id: 'overlay',
       title: 'Bring your own map',
+      label: 'your own map',
       body: 'Add › Overlay draws your own NIfTI map, in MNI space, on this brain and its cuts. The file never leaves your computer.',
     },
     {
-      id: 'settings',
-      title: 'Settings',
-      body: 'Language, theme, keyboard shortcuts and Start over are here. You can also reopen this tour here.',
+      id: 'topics',
+      title: 'Where next?',
+      body: '',
     },
   ] as GuideStop[],
 };
@@ -175,132 +201,154 @@ export const fr: typeof en = {
   previous: 'Retour',
   done: 'Terminé',
   close: 'Fermer la visite',
-  skip: 'Passer la visite',
-  start: 'Commencer',
   explore: 'Explorer',
-  progress: '{{current}} sur {{total}}',
-  rest: (stops: number) => `Voir la suite (${stops} étapes)`,
+  progress: (stop: number, stops: number) => `${stop} sur ${stops}`,
   yourTurn: 'Essayez',
   useArrows: 'Utiliser les flèches',
   didIt: 'Fait',
   template: {
     welcome:
-      'Ce cerveau est une moyenne des IRM de 152 jeunes adultes. Explorez ses régions pour étudier leur anatomie. Ce n’est pas de l’anatomie clinique.',
+      'Une moyenne des IRM de 152 jeunes adultes, pour l’apprentissage et la recherche. Glissez pour tourner le cerveau. Molette ou pincement pour zoomer.',
     tracts:
       'L’onglet Faisceaux montre sur ce modèle les faisceaux de substance blanche de l’atlas de population HCP1065. La couleur indique la direction de chaque trajectoire.',
   },
-  firstVisit: [
-    {
-      id: 'finish',
-      title: 'À vous',
-      body: 'Chaque onglet est une entrée : Anatomie recense chaque région, Fonctions et Déficits cartographient des données publiées, Circuits parcourt des voies et Faisceaux montre la substance blanche. La barre du haut change l’atlas et les couleurs.',
-    },
-  ] as GuideStop[],
+  leadingFunction:
+    'Fonctions cartographie où des études rapportent une activation. Celle-ci vient en tête pour la région. Les aires foncées sont rapportées avec plus de constance.',
+  topicsTitle: 'Utiliser Planum',
+  allTopics: 'Tous les thèmes',
+  topicSeen: 'Vu',
+  topicsKept: 'Cette liste reste dans le menu ⋯, sous Utiliser Planum.',
+  topics: {
+    basics: 'Les bases',
+    drawn: 'Ce qui est dessiné',
+    inside: 'À l’intérieur',
+    findings: 'Résultats et voies',
+    adding: 'Ajouter au cerveau',
+  },
   stops: [
     {
       id: 'welcome',
       title: 'Bienvenue dans Planum',
-      body: 'Le cerveau d’une personne, reconstruit à partir de son IRM et cartographié région par région, pour l’apprentissage et la recherche. Ce n’est pas de l’anatomie clinique.',
-    },
-    {
-      id: 'turn',
-      title: 'Tourner le cerveau',
-      body: 'Glissez pour tourner. Au clavier, choisissez «\u00a0Utiliser les flèches\u00a0». Molette ou pincement pour zoomer. Glissez avec Maj ou à deux doigts pour déplacer la vue. Double-cliquez ou touchez deux fois un point pour le centrer.',
+      label: 'tourner',
+      body: 'Le cerveau d’une personne, reconstruit à partir de son IRM, pour l’apprentissage et la recherche. Glissez pour le tourner. Molette ou pincement pour zoomer.',
     },
     {
       id: 'openRegion',
-      title: 'Ouvrir une région',
-      body: 'Choisissez une région sur le cerveau, dans la liste ou via la recherche.',
+      title: 'Choisir une région',
+      label: 'choisir une région',
+      body: 'Cliquez ou touchez le cerveau, ou cherchez un nom. Les étapes suivantes suivent la région choisie.',
     },
     {
       id: 'regionDetail',
       title: 'La région en détail',
-      body: 'Où elle se trouve, sa taille et ce que l’on sait d’elle. Cibler grise le reste du cerveau.',
+      body: 'Le panneau réunit ce que l’on sait de cette région. Cibler grise le reste du cerveau.',
     },
     {
-      id: 'atlas',
-      title: 'Choisir un atlas',
-      body: 'La barre du haut nomme ce qui est dessiné ; ouvrez-la pour le changer. Atlas choisit le découpage du cortex en régions : ici HCP-MMP, 180 aires par hémisphère. Chaque choix porte une note sur ce qu’il montre.',
-    },
-    {
-      id: 'colour',
-      title: 'Changer les couleurs',
-      body: 'Couleur choisit ce que la surface montre : les régions de l’atlas, les lobes, les réseaux fonctionnels, la vascularisation ou une mesure comme la profondeur sulcale. Ici, une couleur par lobe.',
-    },
-    {
-      id: 'subject',
-      title: 'Une personne ou une moyenne',
-      body: 'Sujet choisit le cerveau. CDMD sub_013 est celui d’une personne, reconstruit à partir de son IRM. Le modèle MNI est la moyenne de 152 adultes, dans l’espace de la plupart des coordonnées publiées. Choisir l’un recharge la page : la liste attend donc la fin de la visite.',
-    },
-    {
-      id: 'internalAnatomy',
-      title: 'Changer l’anatomie interne',
-      body: 'Anatomie interne choisit le découpage des structures sous le cortex : l’Ensemble pédagogique de grandes structures, FreeSurfer aseg ou l’atlas NextBrain, plus fin. Ici FreeSurfer aseg, à l’intérieur de l’hémisphère gauche.',
-    },
-    {
-      id: 'directions',
-      title: 'Regarder de tous les côtés',
-      body: 'Choisissez une lettre pour regarder de ce côté, ici S pour supérieur. Le centre ramène la vue oblique.',
+      id: 'masthead',
+      title: 'Changer ce qui est dessiné',
+      label: 'changer les couleurs',
+      body: 'Ouvrez la barre du haut pour changer le cerveau, son atlas, ses couleurs ou son anatomie interne. Les couleurs montrent maintenant les réseaux fonctionnels.',
     },
     {
       id: 'section',
       title: 'Couper le cerveau',
-      body: 'Coupe tranche le cerveau selon un plan, ici coronal. Faites glisser le curseur pour le parcourir.',
+      label: 'couper',
+      body: 'Coupe tranche le cerveau selon un plan, ici à travers cette région. Faites glisser le curseur pour déplacer la coupe.',
+    },
+    {
+      id: 'functions',
+      title: 'Cartographier une fonction',
+      label: 'cartographier une fonction',
+      body: 'Fonctions cartographie où des études rapportent une activation, ici pour le langage. Les aires foncées sont rapportées avec plus de constance.',
+    },
+    {
+      id: 'atlas',
+      title: 'Choisir un atlas',
+      label: 'atlas',
+      body: 'Atlas fixe le découpage du cortex en régions. Celui-ci est HCP-MMP, avec 180 aires par hémisphère. Chaque choix porte une note sur ce qu’il montre.',
+    },
+    {
+      id: 'colour',
+      title: 'Changer les couleurs',
+      label: 'couleurs',
+      body: 'Couleur fixe ce que la surface montre, des lobes et des réseaux fonctionnels à la vascularisation ou à la profondeur sulcale. Ici, chaque lobe a sa couleur.',
+    },
+    {
+      id: 'subject',
+      title: 'Une personne ou une moyenne',
+      label: 'sujet',
+      body: 'Sujet fixe le cerveau. CDMD sub_013 est celui d’une personne, reconstruit à partir de son IRM. Le modèle MNI est la moyenne de 152 adultes, dans l’espace de la plupart des coordonnées publiées. Choisir l’un recharge la page, donc la liste attend la fin de la visite.',
+    },
+    {
+      id: 'internalAnatomy',
+      title: 'Changer l’anatomie interne',
+      label: 'anatomie interne',
+      body: 'Anatomie interne fixe le découpage des structures sous le cortex. L’Ensemble pédagogique en donne un aperçu et NextBrain est le plus fin. Celui-ci est FreeSurfer aseg, à l’intérieur de l’hémisphère gauche.',
+    },
+    {
+      id: 'directions',
+      title: 'Regarder de tous les côtés',
+      label: 'vues',
+      body: 'Choisissez une lettre pour regarder de ce côté, ici S pour supérieur. Glissez avec Maj ou à deux doigts pour déplacer la vue. Double-cliquez ou touchez deux fois un point pour le centrer.',
     },
     {
       id: 'linkedMri',
       title: 'L’examen d’origine',
-      body: 'L’IRM d’où ce cerveau a été reconstruit, en trois plans. Cliquez le cerveau et le réticule suit ; cliquez l’examen pour sélectionner ce qui s’y trouve.',
+      label: 'IRM',
+      body: 'L’IRM d’où ce cerveau a été reconstruit, en trois plans. Cliquez le cerveau et le réticule suit. Cliquez l’examen pour sélectionner ce qui s’y trouve.',
     },
     {
       id: 'medial',
       title: 'La face interne',
+      label: 'face interne',
       body: 'Dans Affichage › Hémisphère, choisissez l’hémisphère gauche. Regardez-le depuis la droite pour voir sa face interne.',
     },
     {
       id: 'explode',
       title: 'Écarter les structures',
+      label: 'vue éclatée',
       body: 'Affichage › Vue éclatée déplace chaque structure d’un bloc, dans sa forme mesurée, pour montrer l’anatomie profonde.',
-    },
-    {
-      id: 'functions',
-      title: 'Cartographier une fonction',
-      body: 'Fonctions peint les régions où des études rapportent une activation pour une fonction, ici le langage : des données de nombreuses personnes, tracées sur ce cerveau.',
     },
     {
       id: 'deficits',
       title: 'Cartographier un déficit',
+      label: 'déficits',
       body: 'Déficits peint les régions que les études lésionnelles associent à un déficit, ici l’aphasie.',
     },
     {
       id: 'circuits',
       title: 'Suivre une voie',
-      body: 'Circuits parcourt une voie repère par repère : ici la voie visuelle, à partir du chiasma optique.',
+      label: 'circuits',
+      body: 'Circuits parcourt une voie repère par repère, ici la voie visuelle à partir du chiasma optique.',
     },
     {
       id: 'tracts',
       title: 'La substance blanche',
+      label: 'substance blanche',
       body: 'Faisceaux trace les faisceaux de substance blanche reconstruits à partir de l’IRM de diffusion de ce cerveau, colorés selon leur direction.',
     },
     {
       id: 'lesion',
       title: 'Placer une lésion',
+      label: 'une lésion',
       body: `Ajouter › Lésion place une sphère et indique les structures qu’elle atteint. Celle-ci a un rayon de ${withUnit(10, 'mm', 'fr')} et son centre se trouve dans le gyrus précentral gauche.`,
     },
     {
       id: 'coordinate',
       title: 'Trouver une coordonnée',
-      body: `Ajouter › Coordonnée place une coordonnée MNI publiée sur ce cerveau et indique la région correspondante. Ce point (${withUnit(stimulationTarget.join(' ; '), 'mm', 'fr')}) est une cible de stimulation préfrontale gauche.`,
+      label: 'une coordonnée',
+      body: `Ajouter › Coordonnée place une coordonnée MNI publiée sur ce cerveau et indique la région correspondante. Ce point (${withUnit(stimulationTarget.join('\u202f; '), 'mm', 'fr')}) est une cible de stimulation préfrontale gauche.`,
     },
     {
       id: 'overlay',
       title: 'Apporter votre carte',
+      label: 'votre carte',
       body: 'Ajouter › Superposition affiche votre propre carte NIfTI, dans l’espace MNI, sur ce cerveau et ses coupes. Le fichier ne quitte jamais votre ordinateur.',
     },
     {
-      id: 'settings',
-      title: 'Réglages',
-      body: 'Ce menu regroupe la langue, le thème, les raccourcis clavier et Recommencer. Vous pouvez aussi y relancer cette visite.',
+      id: 'topics',
+      title: 'Et ensuite\u202f?',
+      body: '',
     },
   ] as GuideStop[],
 };
