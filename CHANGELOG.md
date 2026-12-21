@@ -236,6 +236,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Fixed
 
+- A repeat visit keeps every file of the app in the browser. The store held 160 files and a build has
+  183, so each page load dropped some, and the views that need them did not open offline.
 - The README and the methods pages match the published validation files again. Drifted counts are
   corrected, among them the registration landing's 508 structures and NextBrain's 482 cut labels.
   SynthMorph and the colour-vision model of Machado et al. (2009) are cited in full. HCP1065's
