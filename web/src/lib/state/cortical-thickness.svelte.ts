@@ -1,9 +1,7 @@
 import { fetchAsset } from '../core/assets/asset-cache.ts';
 import type { RegionThickness } from '../core/catalog/cortical-thickness.ts';
 import type { Region } from '../types/index.ts';
-import { createDownload, type DownloadState } from './download.svelte.ts';
-
-export type RegionThicknessState = DownloadState<RegionThickness>;
+import { createDownload } from './download.svelte.ts';
 
 /**
  * Each cortical region's mean thickness, downloaded once, when a cortical region's measurements are

@@ -31,10 +31,10 @@
   import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
   import { percent } from '../../lib/core/format.ts';
   import type { ScanStatistics } from '../../lib/core/user-scan/statistics.ts';
-  import type { UserScanStore } from '../../lib/state/user-scan.svelte.ts';
   import { announce } from '../../lib/ui/announcer.svelte.ts';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
   import { dataLists, loadLists } from './data-lists.svelte.ts';
+  import type { SubjectScan } from './data-lists.svelte.ts';
 
   type Field = 'atlas' | 'colour' | 'detail';
 
@@ -78,19 +78,7 @@
     /** Another subject is another page: the link is rewritten and the page reloads (S4). */
     onAnatomy: (id: string) => void;
     /** The reader's own scan, opened under Subject. */
-    scan: Pick<
-      UserScanStore,
-      | 'state'
-      | 'lobulesRefused'
-      | 'registrationFailure'
-      | 'registerAgain'
-      | 'licence'
-      | 'kept'
-      | 'keepsOpen'
-      | 'keeping'
-      | 'keep'
-      | 'forget'
-    >;
+    scan: SubjectScan;
     /** Open the dialog that takes a scan and shows it being processed. */
     onScan: (event: MouseEvent) => void;
     /** Open the Statistics sheet of the reader's scan, the subject open; rejects with why not. */

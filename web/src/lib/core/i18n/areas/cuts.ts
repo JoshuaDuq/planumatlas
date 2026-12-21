@@ -17,6 +17,7 @@ export const en = {
     oblique: 'Normal offset from origin (mm)',
   },
   exactPositionAria: 'Exact cut position in millimetres',
+  positionRange: (min: string, max: string) => `Enter a position from ${min} to ${max}\u202fmm.`,
   tilt: 'Tilt from axial',
   azimuth: 'Rotation around superior axis',
   // The section bar's visible words; the full sense stays in aria-label and title.
@@ -83,6 +84,7 @@ export const fr: typeof en = {
     oblique: 'Décalage normal depuis l’origine (mm)',
   },
   exactPositionAria: 'Position exacte de coupe en millimètres',
+  positionRange: (min: string, max: string) => `Saisissez une position de ${min} à ${max}\u202fmm.`,
   tilt: 'Inclinaison depuis l’axe axial',
   azimuth: 'Rotation autour de l’axe supérieur',
   tiltShort: 'Inclinaison',

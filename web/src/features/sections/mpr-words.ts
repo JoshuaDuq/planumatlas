@@ -68,46 +68,6 @@ export function readoutText(
   return sample.agreement ? `${text} · ${t(lang, 'agreement').category[sample.agreement]}` : text;
 }
 
-// TODO(C1): the `mpr` additions of deviations g5-save-names, g5-save-announce and
-// g5-canvas-not-interactive.
-const NEW = {
-  en: {
-    adjective: { sagittal: 'sagittal', coronal: 'coronal', axial: 'axial' },
-    saved: (adjective: string) => `Saved the ${adjective} section as a PNG.`,
-    canvas: (name: string, edges: string) =>
-      `${name} MRI. Click to place the crosshair; use the position slider to change slice. ${edges}.`,
-    edge: {
-      top: 'at the top',
-      right: 'at the right',
-      bottom: 'at the bottom',
-      left: 'at the left',
-    },
-    direction: {
-      R: 'patient right',
-      L: 'patient left',
-      S: 'superior',
-      I: 'inferior',
-      P: 'posterior',
-      A: 'anterior',
-    },
-  },
-  fr: {
-    adjective: { sagittal: 'sagittale', coronal: 'coronale', axial: 'axiale' },
-    saved: (adjective: string) => `Coupe ${adjective} enregistrée au format PNG.`,
-    canvas: (name: string, edges: string) =>
-      `Coupe IRM ${name}. Cliquez pour placer le réticule ; utilisez le curseur de position pour changer de coupe. ${edges}.`,
-    edge: { top: 'en haut', right: 'à droite', bottom: 'en bas', left: 'à gauche' },
-    direction: {
-      R: 'droite du patient',
-      L: 'gauche du patient',
-      S: 'supérieur',
-      I: 'inférieur',
-      P: 'postérieur',
-      A: 'antérieur',
-    },
-  },
-} as const;
-
 const SIDES = ['top', 'right', 'bottom', 'left'] as const;
 
 export const planeName = (plane: MprPlane, lang: Language): string => mprCopy(lang).labels[plane];
@@ -148,14 +108,14 @@ export const saveSuffix = (plane: MprPlane, lang: Language): string =>
 
 /** Said once the PNG is handed to the browser (deviations/g5-save-announce.md). */
 export const savedAnnouncement = (plane: MprPlane, lang: Language): string =>
-  NEW[lang].saved(NEW[lang].adjective[plane]);
+  mprCopy(lang).saved(mprCopy(lang).adjective[plane]);
 
 /**
  * A picture's text alternative: how to use it, and which way each edge faces, since the letters are
  * drawn into the bitmap (deviations/g5-canvas-not-interactive.md).
  */
 export function canvasName(plane: MprPlane, edges: readonly string[], lang: Language): string {
-  const words = NEW[lang];
+  const words = mprCopy(lang);
   if (edges.length !== SIDES.length) {
     throw new RangeError(`A section has four edges, not ${edges.length}.`);
   }
@@ -163,10 +123,10 @@ export function canvasName(plane: MprPlane, edges: readonly string[], lang: Lang
     const letter = edges[index] as keyof typeof words.direction;
     const direction = words.direction[letter];
     if (!direction) throw new RangeError(`Unknown orientation letter: ${letter}`);
-    return `${direction} ${words.edge[side]}`;
+    return `${direction} ${words.edges[side]}`;
   });
   const sentence = faces.join(', ');
-  return words.canvas(
+  return words.canvasAria(
     lang === 'fr' ? words.adjective[plane] : planeName(plane, lang),
     sentence.charAt(0).toUpperCase() + sentence.slice(1),
   );

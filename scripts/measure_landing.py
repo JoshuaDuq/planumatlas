@@ -10,7 +10,6 @@ a result that lands worse than the recorded one is refused.
 """
 
 import argparse
-import json
 import sys
 from pathlib import Path
 
@@ -22,7 +21,7 @@ import yaml
 
 from brain_model.labels import nextbrain
 from brain_model.layers import coordinate_spaces, landing
-from brain_model.sources import ROOT, read_config, sha256, write_json
+from brain_model.sources import ROOT, read_config, replace_sources, sha256, write_json
 
 METHOD = (
     "Every labelled voxel of the template's own NextBrain segmentation carried through the "
@@ -40,19 +39,13 @@ def reference_of(document_anatomies):
 
 
 def register(config, path, origins):
-    manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text(encoding="utf-8"))
-    relative = path.relative_to(ROOT).as_posix()
-    provenance["sources"] = [s for s in provenance["sources"] if s["path"] != relative] + [{
-        "path": relative,
-        "sha256": sha256(path),
+    replace_sources([(path, {
         "anatomy": config["anatomy"]["id"],
         "derived_from": [
             {"path": origin.relative_to(ROOT).as_posix(), "sha256": digest} for origin, digest in origins
         ],
         "procedure": "scripts/measure_landing.py: the template's own NextBrain structures carried through the published coordinate field and scored against this brain's",
-    }]
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
+    })])
 
 
 def main():

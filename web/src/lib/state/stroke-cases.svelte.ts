@@ -2,9 +2,7 @@ import type { StrokeCases } from '../core/catalog/stroke-cases.ts';
 import type { EngineStrokeCases } from '../engine/api.ts';
 import type { SurfaceColor } from '../types/index.ts';
 import type { CortexHold } from './cortex-hold.svelte.ts';
-import { createDownload, type DownloadState } from './download.svelte.ts';
-
-export type CohortState = DownloadState<StrokeCases>;
+import { createDownload } from './download.svelte.ts';
 
 /** The surface colour the stage shows lesions under: the tissue's own, so no atlas colour competes. */
 const UNDER = 'tissue' satisfies SurfaceColor;

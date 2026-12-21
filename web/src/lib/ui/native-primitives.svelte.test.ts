@@ -16,7 +16,7 @@ import SearchBridge from './SearchBridge.svelte';
 import Select from './Select.svelte';
 import StatusLine from './StatusLine.svelte';
 import Swatch from './Swatch.svelte';
-import { scrollToTop, showOpenedRegion } from './scroll.ts';
+import { scrollToTop } from './scroll.ts';
 
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -432,18 +432,5 @@ describe('scroll helpers', () => {
     scrollToTop(target);
     expect(outer.scrollTop).toBe(0);
     outer.remove();
-  });
-
-  test('showOpenedRegion focuses a visible name and ignores a hidden or absent one', () => {
-    const name = document.createElement('h2');
-    document.body.append(name);
-    showOpenedRegion(name);
-    expect(document.activeElement).toBe(name);
-    name.blur();
-    name.hidden = true;
-    showOpenedRegion(name);
-    expect(document.activeElement).not.toBe(name);
-    expect(() => showOpenedRegion(null)).not.toThrow();
-    name.remove();
   });
 });

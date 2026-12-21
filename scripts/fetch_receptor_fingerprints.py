@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.layers.receptor_fingerprints import DATA, read_definition
-from brain_model.sources import ROOT, sha256
+from brain_model.sources import ROOT, replace_sources, sha256
 from scripts.download import download_file
 
 CACHE = ROOT / "data/cache/receptor-fingerprints"
@@ -128,13 +128,8 @@ def main():
 
 
 def record(origins):
-    manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text(encoding="utf-8"))
-    relative = DATA.relative_to(ROOT).as_posix()
     definition = read_definition()
-    provenance["sources"] = [source for source in provenance["sources"] if source["path"] != relative] + [{
-        "path": relative,
-        "sha256": sha256(DATA),
+    replace_sources([(DATA, {
         "derived_from": origins,
         "procedure": (
             "scripts/fetch_receptor_fingerprints.py: each EBRAINS receptor dataset's fingerprint, "
@@ -142,9 +137,7 @@ def record(origins):
         ),
         "citation": ", ".join(source["doi"] for source in definition["sources"].values()),
         "license": definition["license"],
-    }]
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print(f"recorded {relative}")
+    })])
 
 
 if __name__ == "__main__":

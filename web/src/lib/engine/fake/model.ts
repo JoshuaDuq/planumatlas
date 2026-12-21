@@ -84,7 +84,7 @@ interface Dissected {
 /**
  * A centroid coordinate off the midline axes, in tenths of a millimetre like the real model's, and the
  * same for the same key. A section through a region then has a non-zero offset on every plane, which
- * the panel's clamp (`offsetThrough`) needs to be tested against.
+ * the panel's clamp (`crosshairThrough`) needs to be tested against.
  */
 function spread(key: string, span: number): number {
   let hash = 0;

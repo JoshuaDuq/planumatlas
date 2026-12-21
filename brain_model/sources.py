@@ -107,23 +107,28 @@ def tree_sha256(directory):
     return digest.hexdigest()
 
 
-def record_atlas_registration(config, definition, paths, origins, procedure):
-    """Replace the registered atlas files in the sources manifest, in the order given."""
+def replace_sources(entries):
+    """Record each (path, details) in the sources manifest with its checksum, in place of its old entry."""
     manifest = ROOT / "data/sources.json"
     provenance = json.loads(manifest.read_text(encoding="utf-8"))
-    for path in paths:
+    for path, details in entries:
         relative = path.relative_to(ROOT).as_posix()
-        provenance["sources"] = [s for s in provenance["sources"] if s["path"] != relative] + [{
-            "path": relative,
-            "sha256": sha256(path),
-            "anatomy": config["anatomy"]["id"],
-            "derived_from": origins,
-            "procedure": procedure,
-            "citation": definition["doi"],
-            "license": definition["license"],
-        }]
+        provenance["sources"] = [s for s in provenance["sources"] if s["path"] != relative] + [
+            {"path": relative, "sha256": sha256(path), **details}
+        ]
         print(f"recorded {relative}")
     manifest.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
+def record_atlas_registration(config, definition, paths, origins, procedure):
+    """Replace the registered atlas files in the sources manifest, in the order given."""
+    replace_sources((path, {
+        "anatomy": config["anatomy"]["id"],
+        "derived_from": origins,
+        "procedure": procedure,
+        "citation": definition["doi"],
+        "license": definition["license"],
+    }) for path in paths)
 
 
 def scoped_sources(document, anatomy):

@@ -37,7 +37,6 @@ export type ColourScale = keyof typeof COLOUR_SCALES;
 export const COLOUR_SCALE_IDS = Object.keys(COLOUR_SCALES) as ColourScale[];
 
 export const POSITIVE_RAMP = COLOUR_SCALES['red-yellow'].positive;
-export const NEGATIVE_RAMP = COLOUR_SCALES['red-yellow'].negative;
 
 /** How a map is drawn: values whose magnitude exceeds `threshold`, coloured up to `max`, over the grey. */
 export interface MapDisplay {
