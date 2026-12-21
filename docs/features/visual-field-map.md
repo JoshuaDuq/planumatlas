@@ -67,7 +67,7 @@ Select a pair of bars with a click, tap or the arrow keys. **Show on map** moves
 
 ## Display
 
-The map opens from **Visual field map** under **Maps** in the **Circuits** tab, and from **Explore the visual field map** on the V1 landmark of the Visual pathway tour ([circuits](circuits.md)). The scene shows both hemispheres as a medial pair, uncut, opaque, with internal anatomy hidden, seen from the subject's right. The camera frames, with a 30 mm margin, the region of the current atlas that holds most predicted V1 vertices within 8° in each hemisphere.
+The map opens from **Visual field map** under **Maps** in the **Circuits** tab, and from **Explore the visual field map** on the V1 landmark of the Visual pathway tour ([circuits](circuits.md)). Search also finds it by "retinotopy", and its row then shows the word that matched. The scene shows both hemispheres as a medial pair, uncut, opaque, with internal anatomy hidden, seen from the subject's right. The camera frames, with a 30 mm margin, the region of the current atlas that holds most predicted V1 vertices within 8° in each hemisphere.
 
 ### Medial pair
 

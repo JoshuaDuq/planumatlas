@@ -5,6 +5,7 @@ import type { HighlightsStore } from '../lib/state/highlights.svelte.ts';
 import type { CorticalLayersStore } from '../lib/state/cortical-layers.svelte.ts';
 import type { RegionThicknessStore } from '../lib/state/cortical-thickness.svelte.ts';
 import type { Networks17Store } from '../lib/state/networks-17.svelte.ts';
+import type { RegionOverlapsStore } from '../lib/state/region-overlaps.svelte.ts';
 import type { MapOverlap } from '../lib/state/map-overlap.svelte.ts';
 import type { VisualFieldMapStore } from '../lib/state/visual-field-map.svelte.ts';
 import type { BodyMapStore } from '../lib/state/body-map.svelte.ts';
@@ -86,6 +87,8 @@ export interface World extends AppContext {
   regionThickness: RegionThicknessStore;
   /** Each region's shares of Yeo's 17 networks, downloaded when first opened or first drawn. */
   regionNetworks17: Networks17Store;
+  /** What a cortical region reaches through another atlas, downloaded at the first cortical selection. */
+  regionOverlaps: RegionOverlapsStore;
   /** That map drawn against the open function, and the cortex both cover. */
   mapOverlap: MapOverlap;
 }

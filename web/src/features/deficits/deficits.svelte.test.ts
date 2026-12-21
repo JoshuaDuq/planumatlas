@@ -257,44 +257,50 @@ describe('the list', () => {
     expect(document.activeElement).toBe(field());
   });
 
-  test('a correction and a matching tab come before general advice, in keyboard order', async () => {
+  test('with nothing here, a matching tab stands under the field and the correction before the advice', async () => {
     await mount({ functionMatches: 1 });
     await userEvent.fill(field(), 'aphazia');
     const correction = page.getByRole('button', { name: /Did you mean/ });
-    const bridge = page.getByRole('button', { name: /Functions: 1 activation map matches/ });
+    const functions = page.getByRole('button', { name: 'Show in Functions, 1 match' });
     await expect.element(correction).toBeVisible();
+    // The title speaks for this tab only: another one has a match.
+    expect(document.querySelector('.empty-title')!.textContent).toBe(
+      'No match for “aphazia” in Deficits',
+    );
     await userEvent.keyboard('{ArrowDown}');
     await expect.element(correction).toHaveFocus();
-    await userEvent.keyboard('{ArrowDown}');
-    await expect.element(bridge).toHaveFocus();
+    const box = (node: Element) => node.getBoundingClientRect();
     const hint = page.getByText(/Try another term/).element();
-    expect(bridge.element().getBoundingClientRect().bottom).toBeLessThanOrEqual(
-      hint.getBoundingClientRect().top,
-    );
+    expect(box(functions.element()).top).toBeGreaterThanOrEqual(box(field()).bottom);
+    expect(box(functions.element()).bottom).toBeLessThanOrEqual(box(correction.element()).top);
+    expect(box(correction.element()).bottom).toBeLessThanOrEqual(box(hint).top);
   });
 
   test('a query other activation maps match offers the Functions tab', async () => {
     const { calls } = await mount({ functionMatches: 3 });
     await userEvent.fill(field(), 'memory');
-    await page.getByRole('button', { name: /Functions: 3 activation maps match “memory”/ }).click();
+    await expect
+      .poll(announced, { timeout: 2000 })
+      .toContain('Functions: 3 activation maps match “memory”');
+    await page.getByRole('button', { name: 'Show in Functions, 3 matches' }).click();
     expect(calls.at(-1)).toBe('search-functions:memory');
   });
 
-  test('the bridge and the suggestion are reached by the arrow keys with the rows', async () => {
+  test('the arrow keys go from the field to the rows; Tab reaches the other tabs between them', async () => {
     await mount({ functionMatches: 1 });
     await userEvent.fill(field(), 'memory');
-    const bridge = page.getByRole('button', { name: /Functions: 1 activation map matches/ });
-    await expect.element(bridge).toBeVisible();
+    const functions = page.getByRole('button', { name: 'Show in Functions, 1 match' });
+    await expect.element(functions).toBeVisible();
     field().focus();
     await userEvent.keyboard('{ArrowDown}');
-    const stops = [
-      ...document.querySelectorAll<HTMLElement>('[data-testid="list"] .row, .search-bridge'),
-    ];
-    for (const stop of stops.slice(1)) {
-      await userEvent.keyboard('{ArrowDown}');
-      expect(document.activeElement).toBe(stop);
-    }
-    expect(document.activeElement!.classList.contains('search-bridge')).toBe(true);
+    expect(document.activeElement).toBe(rows()[0]);
+    await userEvent.keyboard('{ArrowUp}');
+    expect(document.activeElement).toBe(field());
+    // The field's own clear button comes first.
+    await userEvent.keyboard('{Tab}{Tab}');
+    await expect.element(functions).toHaveFocus();
+    await userEvent.keyboard('{Tab}');
+    expect(document.activeElement).toBe(rows()[0]);
   });
 
   test('registers the open deficit as the workspace’s current item', async () => {
@@ -477,6 +483,30 @@ describe('opening a deficit', () => {
     await row('aphasia').click();
     await page.getByRole('button', { name: 'Language' }).click();
     expect(calls.at(-1)).toBe('function:language');
+  });
+
+  test('a deficit a guided circuit names lists that circuit after its associations, and the row opens its first landmark', async () => {
+    const { view, calls } = await mount();
+    await row('hemiparesis').click();
+    const section = document.querySelector<HTMLElement>('[data-deficit-circuits]')!;
+    expect(section.previousElementSibling!.querySelector('h3')!.textContent).toBe('Associations');
+    expect(section.querySelector('h3')!.textContent).toBe('Guided circuits');
+    const links = () =>
+      [...section.querySelectorAll('button')].map((link) => link.textContent!.trim());
+    expect(links()).toEqual(['Corticospinal descent and crossing']);
+    view.lang = 'fr';
+    await expect.poll(links).toEqual(['Descente corticospinale et croisement']);
+    section.querySelector('button')!.click();
+    expect(calls.at(-1)).toBe('landmark:corticospinal:0');
+  });
+
+  test('every circuit that names the deficit has a row; a deficit none names has no section', async () => {
+    await mount();
+    await row('aphasia').click();
+    expect(document.querySelectorAll('[data-deficit-circuits] button')).toHaveLength(2);
+    await row('acalculia').click();
+    await expect.poll(() => heading().dataset.deficit).toBe('acalculia');
+    expect(document.querySelector('[data-deficit-circuits]')).toBeNull();
   });
 
   test('no inner landmarks: sections carry no accessible name of their own (x2-section-landmarks)', async () => {
@@ -838,7 +868,7 @@ describe('the selected region’s deficits', () => {
 });
 
 describe('related deficits', () => {
-  test('a region folds its linked deficits into a counted disclosure, and a link opens the profile', async () => {
+  test('a region folds its linked deficits into one disclosure, and a link opens the profile', async () => {
     const { view, calls } = await mount();
     view.explorer = 'anatomy';
     view.selectedRegion = (manifest as unknown as Manifest).regions.find(
@@ -850,7 +880,7 @@ describe('related deficits', () => {
     const link = detail.getByRole('button', { name: /Aphasia/ });
     await expect.element(link).not.toBeInTheDocument();
     const summary = section.querySelector<HTMLElement>('summary')!;
-    expect(summary.textContent).toMatch(/^Linked deficits, \d+$/);
+    expect(summary.textContent).toMatch(/^Linked deficits, .+\u00a0·\u00a0\d+\s*$/);
     await userEvent.click(summary);
     expect(section.getAttribute('aria-labelledby')).toBeNull();
     // Each row shows its chevron at rest, as a link does, not only on hover.

@@ -1,6 +1,6 @@
 // The detail view as the app mounts it, over the fake engine and the published catalogues: the search
 // of the tab in front is an icon in its location bar (WORK-29), so the subject's title follows the
-// navigation, and the region's sheet leads with what the region is (INSP-61).
+// navigation, and the region's sheet says what the region does first (INSP-61).
 import '../../styles/index.css'; // The page's styles: a hidden panel takes no focus, as in the app.
 import { flushSync } from 'svelte';
 import { afterEach, describe, expect, test, vi } from 'vitest';
@@ -75,38 +75,30 @@ describe('a region’s detail', () => {
     expect(document.activeElement).toBe(listField());
   });
 
-  test('leads with what the region is: its network, its functions and the deficits mapped on it', async () => {
+  test('INSP-61 · says what the region does before how it was measured, each thing once', async () => {
     await shell.open();
     // The left precentral gyrus, whose functions are listed by the share its HCP-MMP areas cover.
     await pick('destrieux:left:29');
-    const lead = detail().querySelector('dl.region-lead')!;
-    const rows = [...lead.querySelectorAll('dt')].map((label) => [
-      label.textContent,
-      label.nextElementSibling!.textContent!.trim(),
+    const summaries = [...detail().querySelectorAll('.region-detail summary')].filter((summary) =>
+      summary.checkVisibility(),
+    );
+    const rows = summaries.map((summary) => summary.textContent!.replace(/\s+/g, ' ').trim());
+    expect(rows.slice(0, 3)).toEqual([
+      'Functions, Motor functions, Language · 39',
+      expect.stringMatching(/^Linked deficits, ./),
+      expect.stringMatching(/^Network, Somatomotor 69\s?%$/),
     ]);
-    expect(rows.map(([label]) => label)).toEqual(['Network', 'Functions', 'Linked deficits']);
-    expect(rows[0]![1]).toMatch(/^Somatomotor 69\s?%$/);
-    expect(rows[1]![1]).toMatch(/^Motor functions, .+/);
-    expect(rows[2]![1]).toMatch(/^.+, .+$/);
-    // Before the commands and the folded measurements.
+    expect(rows.slice(-2)).toEqual([
+      expect.stringMatching(/^Measurements and source, /),
+      'Research data',
+    ]);
+    const headings = rows.map((row) => row.split(',')[0]);
+    expect(new Set(headings).size).toBe(headings.length);
+    // The commands come first.
     const focus = page.getByRole('button', { name: 'Focus', exact: true }).element();
-    expect(lead.compareDocumentPosition(focus) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    // The preview goes to its whole section, with no change of region or tab.
-    for (const [index, key] of ['network', 'functions', 'deficits'].entries()) {
-      const preview = lead.querySelectorAll('button')[index]!;
-      const section = detail().querySelector<HTMLDetailsElement>(`[data-lead="${key}"] > details`)!;
-      const summary = section.querySelector('summary')!;
-      await userEvent.click(preview);
-      expect(section.open).toBe(true);
-      expect(document.activeElement).toBe(summary);
-      expect(state().selectedRegion!.id).toBe('destrieux:left:29');
-      expect(state().explorer).toBe('anatomy');
-      // Returning to the same preview must not toggle the evidence shut.
-      preview.focus();
-      await userEvent.keyboard('{Enter}');
-      expect(section.open).toBe(true);
-      expect(document.activeElement).toBe(summary);
-    }
+    expect(
+      focus.compareDocumentPosition(summaries[0]!) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   test('axe is clean with the search icon above the detail, in both themes', async () => {
@@ -209,7 +201,10 @@ describe('the phone sheet', () => {
     // Wait for the second pick to finish raising the sheet before placing the heading.
     await expect.poll(() => body.getBoundingClientRect().bottom).toBeLessThanOrEqual(innerHeight);
     await expect.poll(() => body.clientHeight).toBeGreaterThan(120);
-    const summary = detail().querySelector<HTMLElement>('.region-index .related summary')!;
+    // The last of the linked sections, with enough above it to stand at the panel's bottom.
+    const summary = [
+      ...detail().querySelectorAll<HTMLElement>('.region-index .related summary'),
+    ].at(-1)!;
     const section = summary.closest('details')!;
     summary.scrollIntoView({ block: 'end' });
     const frame = body.getBoundingClientRect();

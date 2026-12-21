@@ -1,6 +1,7 @@
 <!-- Fixture for the Circuits tests: the pieces as I1 composes them in the panel's `<aside>` (own keys, decision 7), with the live region the panel announces through. Not shipped. -->
 <script lang="ts">
   import { onMount } from 'svelte';
+  import type { RegionOverlaps } from '../../lib/core/catalog/region-overlaps.ts';
   import { attachAnnouncer } from '../../lib/ui/announcer.svelte.ts';
   import CircuitList from './CircuitList.svelte';
   import CircuitNotes from './CircuitNotes.svelte';
@@ -12,7 +13,11 @@
   import type { World } from './circuits-test-world.ts';
   import type { StudyTools } from './landmark-sections.ts';
 
-  let { world, study }: { world: World; study?: StudyTools } = $props();
+  let {
+    world,
+    study,
+    overlaps,
+  }: { world: World; study?: StudyTools; overlaps?: RegionOverlaps | null } = $props();
 
   let announcer: HTMLElement;
   onMount(() => attachAnnouncer(announcer));
@@ -37,8 +42,8 @@
     <div class="region" data-landmark-selected={model.landmarkSelected}>
       <h2 tabindex="-1">{model.selectedRegion?.id ?? 'No region'}</h2>
     </div>
-    <CircuitNotes {model} />
-    <RelatedCircuits {model} />
+    <CircuitNotes {model} deficitName={(id) => world.clinical.get(id).name[model.lang]} />
+    <RelatedCircuits {model} {overlaps} />
   </div>
 </aside>
 

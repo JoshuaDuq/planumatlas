@@ -166,6 +166,19 @@
    "[12345,0] → \"12346 of 0\""
   ],
   "inCircuits": "In guided circuits",
+  "area": [
+   "[\"Alpha\"] → \"area Alpha\"",
+   "[\"\"] → \"area \""
+  ],
+  "landmarkHeld": [
+   "[\"Alpha\",\"\"] → \"Holds Alpha of the landmark ()\"",
+   "[\"\",\"Alpha\"] → \"Holds  of the landmark (Alpha)\""
+  ],
+  "withinLandmark": [
+   "[\"Alpha\",\"\"] → \"Alpha of this region lies in the landmark ()\"",
+   "[\"\",\"Alpha\"] → \" of this region lies in the landmark (Alpha)\""
+  ],
+  "ofDeficit": "Guided circuits",
   "startRoute": "Start route",
   "wholeRoute": "Whole route",
   "routeNote": "Each number marks where its landmark lies in this brain, seen through the cortex: an order, not the path the fibres take. Choose a number, here or on the picture, to open it.",
@@ -234,6 +247,18 @@
    "[12345] → \"12345 deficits\""
   ],
   "atRegion": "Involving this region",
+  "mappedOn": [
+   "[\"Alpha\"] → \"Mapped on Alpha\"",
+   "[\"\"] → \"Mapped on \""
+  ],
+  "mappedOnNote": [
+   "[\"Alpha\"] → \"The evidence is mapped on Alpha regions that overlap this one, not on this region itself.\"",
+   "[\"\"] → \"The evidence is mapped on  regions that overlap this one, not on this region itself.\""
+  ],
+  "holdsShare": [
+   "[\"Alpha\"] → \"Holds Alpha of this region\"",
+   "[\"\"] → \"Holds  of this region\""
+  ],
   "simulateLesion": "Simulate a lesion",
   "activeMap": "On the brain",
   "resume": "Resume",
@@ -770,7 +795,6 @@
   ]
  },
  "domains": {
-  "heading": "Neuropsychological functions",
   "score": [
    "[\"Alpha\",\"\"] → \"“Alpha” · z<NBSP>\"",
    "[\"\",\"Alpha\"] → \"“” · z<NBSP>Alpha\""
@@ -1420,7 +1444,7 @@
    "functions": "Functions",
    "deficits": "Linked deficits"
   },
-  "leadHint": "Go to the full section",
+  "nameBreak": "; ",
   "copyValue": {
    "copy": "Copy",
    "copied": "Copied",
@@ -1813,13 +1837,18 @@
    "[\"Alpha\"] → \"Switch to Alpha\"",
    "[\"\"] → \"Switch to \""
   ],
+  "noMatchInTab": [
+   "[\"Alpha\",\"\"] → \"No match for “Alpha” in \"",
+   "[\"\",\"Alpha\"] → \"No match for “” in Alpha\""
+  ],
   "matchesInTab": [
    "[\"Alpha\",\"\"] → \"Alpha in . \"",
    "[\"\",\"Alpha\"] → \" in Alpha. \""
   ],
+  "inOtherTabs": "Also in:",
   "showInTab": [
-   "[\"Alpha\"] → \"Show in Alpha\"",
-   "[\"\"] → \"Show in \""
+   "[\"Alpha\",\"\"] → \"Show in Alpha, \"",
+   "[\"\",\"Alpha\"] → \"Show in , Alpha\""
   ],
   "includes": [
    "[\"Alpha\"] → \"includes Alpha\"",
@@ -1839,7 +1868,6 @@
   ]
  },
  "networks": {
-  "heading": "Functional networks",
   "yeo": "Yeo 7 networks",
   "yeo17": "Yeo 17 networks",
   "yeo17Note": "A second clustering of the same data, not a subdivision of the seven: a region can lie in a network named after another of the seven. Counted and thresholded as above.",
@@ -2837,7 +2865,14 @@
     "[\"Alpha\",\"\"] → \"Tracts: Alpha tract bundles match “”\"",
     "[\"\",\"Alpha\"] → \"Tracts:  tract bundles match “Alpha”\""
    ]
-  }
+  },
+  "groupBridge": [
+   "[0,1,\"Alpha\"] → \"Anatomy: 0 groups and 1 region matches “Alpha”\"",
+   "[1,2,\"\"] → \"Anatomy: 1 group and 2 regions match “”\"",
+   "[2,183,\"Alpha\"] → \"Anatomy: 2 groups and 183 regions match “Alpha”\"",
+   "[183,12345,\"\"] → \"Anatomy: 183 groups and 12345 regions match “”\"",
+   "[12345,0,\"Alpha\"] → \"Anatomy: 12345 groups match “Alpha”\""
+  ]
  },
  "guide": {
   "next": "Next",

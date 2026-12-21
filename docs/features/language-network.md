@@ -37,7 +37,7 @@ The volume downloads the first time the map is shown with Linked MRI open, after
 
 ## Display
 
-The cortex is grey, and a share of 10% or more takes FSL's red–yellow scale, red at 10% to yellow at 90%, held above. The panel's key gives the range. Its table gives each hemisphere's share of cortex at 10, 25 and 50% of people, and a note under it the left share and each hemisphere's highest share. The map opens from the left on both hemispheres, uncut and opaque, with the internal anatomy hidden, nothing selected and **Colour** set to **Tissue**; leaving it restores the earlier view, colour included. The URL parameter is `map=language-network`.
+The cortex is grey, and a share of 10% or more takes FSL's red–yellow scale, red at 10% to yellow at 90%, held above. The panel's key gives the range. Its table gives each hemisphere's share of cortex at 10, 25 and 50% of people, and a note under it the left share and each hemisphere's highest share. The map opens from the left on both hemispheres, uncut and opaque, with the internal anatomy hidden, nothing selected and **Colour** set to **Tissue**; leaving it restores the earlier view, colour included. The URL parameter is `map=language-network`. Search also finds the map by "language map".
 
 On [Linked MRI](linked-mri.md) the planes and serial sections draw the map as they draw a paint: opaque over the scan whatever the window, over any paint and the selection's tint, under the selection's outline and the reader's maps. Under 10% the scan keeps its grey.
 

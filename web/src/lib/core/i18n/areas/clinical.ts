@@ -18,6 +18,11 @@ export const en = {
     count ? `${count} ${count === 1 ? 'deficit' : 'deficits'}` : 'No match',
   // The Deficits list's first group while a region is selected.
   atRegion: 'Involving this region',
+  // Under a cortical region of another atlas than the one the findings are mapped on.
+  mappedOn: (atlas: string) => `Mapped on ${atlas}`,
+  mappedOnNote: (atlas: string) =>
+    `The evidence is mapped on ${atlas} regions that overlap this one, not on this region itself.`,
+  holdsShare: (share: string) => `Holds ${share} of this region`,
   // Above the list: the Lesion tool (4.2).
   simulateLesion: 'Simulate a lesion',
   activeMap: 'On the brain',
@@ -99,6 +104,10 @@ export const fr: typeof en = {
   results: (count: number) =>
     count ? `${count} ${count === 1 ? 'déficit' : 'déficits'}` : 'Aucun résultat',
   atRegion: 'Touchant cette région',
+  mappedOn: (atlas: string) => `Rattachés à ${atlas}`,
+  mappedOnNote: (atlas: string) =>
+    `Les données sont rattachées aux régions de ${atlas} qui recoupent celle-ci, et non à cette région elle-même.`,
+  holdsShare: (share: string) => `Contient ${share} de cette région`,
   simulateLesion: 'Simuler une lésion',
   activeMap: 'Sur le cerveau',
   resume: 'Reprendre',

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { tractCatalog } from './diffusion/catalogs.ts';
-import { bridgeText, circuitsMatching, elsewhere } from './elsewhere.ts';
+import { bridgeText, circuitsMatching, elsewhere, noMatchText } from './elsewhere.ts';
 import { tractRows, tractsMatching } from './tracts.ts';
 
 test('the other tabs that find something come in tab order; the searched tab is never counted', () => {
@@ -79,6 +79,14 @@ test('a bridge names the tab, the count and the words, in both languages', () =>
     'Anatomy: 1 region matches “arcuate”',
   );
   assert.equal(
+    bridgeText('en', { mode: 'anatomy', count: 1, groups: 1 }, 'frontal lobe'),
+    'Anatomy: 1 group matches “frontal lobe”',
+  );
+  assert.equal(
+    bridgeText('fr', { mode: 'anatomy', count: 3, groups: 1 }, 'cervelet'),
+    'Anatomie\u202f: 1 groupe et 2 régions correspondent à «\u00a0cervelet\u00a0»',
+  );
+  assert.equal(
     bridgeText('en', { mode: 'diffusion', count: 2 }, 'arcuate'),
     'Tracts: 2 tract bundles match “arcuate”',
   );
@@ -113,5 +121,18 @@ test('a bridge names the tab, the count and the words, in both languages', () =>
   assert.equal(
     bridgeText('fr', { mode: 'circuits', count: 2 }, 'thalamus'),
     'Circuits : 2 circuits guidés correspondent à « thalamus »',
+  );
+});
+
+test('an empty list says only its own tab found nothing when another tab did', () => {
+  const others = [{ mode: 'deficits', count: 18 } as const];
+  assert.equal(noMatchText('en', 'functions', [], 'zzz'), 'No match for “zzz”');
+  assert.equal(
+    noMatchText('en', 'functions', others, 'neglect'),
+    'No match for “neglect” in Functions',
+  );
+  assert.equal(
+    noMatchText('fr', 'diffusion', others, 'négligence'),
+    'Aucun résultat pour «\u00a0négligence\u00a0» dans l’onglet Faisceaux',
   );
 });

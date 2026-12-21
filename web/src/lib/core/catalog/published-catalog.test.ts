@@ -156,6 +156,24 @@ describe('the published cdmd anatomy', () => {
     assert.equal(catalogs.en.search('V1', settings({ atlas: 'hcp-mmp' })).rows[0].label.code, 'V1');
   });
 
+  test('a network’s name finds the same parcels with “network” or « réseau » as without', () => {
+    const ids = (query: string, lang: Language) =>
+      catalogs[lang]
+        .search(query, settings({ lang, atlas: 'schaefer' }), Infinity)
+        .rows.map((row) => row.region.id);
+    for (const [lang, query, bare] of [
+      ['en', 'default mode network', 'default mode'],
+      ['en', 'dorsal attention network', 'dorsal attention'],
+      ['en', 'right limbic network', 'right limbic'],
+      ['fr', 'réseau du mode par défaut', 'mode par défaut'],
+      ['fr', 'réseau de l’attention dorsale', 'attention dorsale'],
+    ] as const) {
+      const found = ids(query, lang);
+      assert.ok(found[0]?.startsWith('schaefer:'), query);
+      assert.deepEqual(found, ids(bare, lang), query);
+    }
+  });
+
   test('CAT-22: the published search totals are fixed', () => {
     const total = (query: string, lang: Language) =>
       catalogs[lang].search(query, settings({ lang })).total;

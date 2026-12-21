@@ -17,6 +17,7 @@ import { createLinks } from '../lib/controller/links.ts';
 import type { Links } from '../lib/controller/links.ts';
 import type { PublishedAnatomies } from '../lib/core/assets/published-anatomy.ts';
 import { createCatalog } from '../lib/core/catalog/catalog.ts';
+import { regionOverlapsFile } from '../lib/core/catalog/region-overlaps.ts';
 import { loadClinicalCatalog } from '../lib/core/clinical/load.ts';
 import { createCoordinateSpaces } from '../lib/core/coordinates/spaces.ts';
 import { isIndependentTractReference } from '../lib/core/diffusion/presentation.ts';
@@ -41,6 +42,10 @@ import { createStrokeCasesStore } from '../lib/state/stroke-cases.svelte.ts';
 import { createCorticalLayersStore } from '../lib/state/cortical-layers.svelte.ts';
 import { createRegionThicknessStore } from '../lib/state/cortical-thickness.svelte.ts';
 import { createNetworks17Store } from '../lib/state/networks-17.svelte.ts';
+import {
+  createRegionOverlapsStore,
+  syncRegionOverlaps,
+} from '../lib/state/region-overlaps.svelte.ts';
 import { createUserMapStore } from '../lib/state/user-map.svelte.ts';
 import { pageUserScan } from '../lib/state/user-scan.svelte.ts';
 import type { ScanFollower } from '../lib/state/user-scan.svelte.ts';
@@ -249,6 +254,16 @@ export async function composeWorld(
       regions: model.regions,
       record: networks17,
     });
+    // Derived by the build from the comparisons the manifest declares; a reader's own scan has none.
+    const regionOverlaps = createRegionOverlapsStore({
+      url: model.manifest.atlas_comparisons?.length
+        ? new URL(
+            `${ASSET_BASE}${regionOverlapsFile(model.manifest.anatomy.id)}`,
+            globalThis.location.href,
+          )
+        : null,
+    });
+    syncRegionOverlaps(view, regionOverlaps);
     // Published beside the manifest; downloaded when a cortical region's sheet first asks.
     const layersFile = model.manifest.cortical_layers?.file;
     const corticalLayers = createCorticalLayersStore({
@@ -455,6 +470,7 @@ export async function composeWorld(
       corticalLayers,
       regionThickness,
       regionNetworks17,
+      regionOverlaps,
       mapOverlap,
       visualFieldMap,
       bodyMap,

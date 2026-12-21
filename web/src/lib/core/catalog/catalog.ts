@@ -2,7 +2,7 @@ import type { Language, Manifest, Region } from '../../types/index.ts';
 import { cutAtlasesOf } from './cut-labels.ts';
 import { labelOf, type RegionLabel } from './labels.ts';
 import { editDistance } from './nearest.ts';
-import { cabNpName, network17Name, type CabNpPartition } from './networks.ts';
+import { cabNpName, network17Name, networkName, type CabNpPartition } from './networks.ts';
 import { schaeferNetwork17 } from './schaefer-labels.ts';
 import {
   belongsToDetail,
@@ -27,7 +27,7 @@ const stripDiacritics = (text: string) =>
     .replace(/[‘’]/g, "'");
 
 /** True when `query` starts at a word boundary inside `text`. */
-function startsAWord(text: string, query: string): boolean {
+export function startsAWord(text: string, query: string): boolean {
   let from = text.indexOf(query);
   while (from > 0) {
     if (!/[\p{L}\p{N}]/u.test(text[from - 1])) return true;
@@ -63,6 +63,25 @@ export function regionQuery(raw: string): { name: string; side: 'left' | 'right'
   const name = prefix ? text.slice(prefix[0].length) : text.slice(0, qualifier.index);
   const side = /^(left|gauche)$/i.test(qualifier[1]!) ? 'left' : 'right';
   return { name, side };
+}
+
+/** Yeo's seven networks in both languages, each name's words set apart by single spaces. */
+const NETWORK_WORDS = ['Vis', 'SomMot', 'DorsAttn', 'SalVentAttn', 'Limbic', 'Cont', 'Default']
+  .flatMap((key) => [networkName(key, 'en'), networkName(key, 'fr')])
+  .map((name) => ` ${wordsOf(stripDiacritics(normalise(name))).join(' ')} `);
+
+/**
+ * A parcel is named “Default mode A, …”, never “network”, so that word is let go beside the name of
+ * one of Yeo's networks: “default mode network”, « réseau du mode par défaut ». Any other words stay.
+ */
+export function withoutNetwork(name: string): string {
+  const text = name.trim().normalize('NFC');
+  const bare = (/^r[eé]seau\s+(?:du\s+|de\s+la\s+|de\s+l['’]\s*|des\s+|de\s+|d['’]\s*)?(.+)$/i.exec(
+    text,
+  ) ?? /^(.+?)\s+networks?$/i.exec(text))?.[1];
+  if (!bare) return name;
+  const words = ` ${wordsOf(stripDiacritics(normalise(bare))).join(' ')} `;
+  return words.trim() && NETWORK_WORDS.some((network) => network.includes(words)) ? bare : name;
 }
 
 /** WORDS when every query word starts one of the name's words, NO_MATCH otherwise. */
@@ -241,7 +260,7 @@ export function createCatalog(
     search(rawQuery: string, settings: CatalogSettings, limit = 50) {
       if (settings?.lang) ensureLang(settings.lang);
       const { name, side } = regionQuery(rawQuery);
-      const query = normalise(name);
+      const query = normalise(withoutNetwork(name));
       if (!query) return { rows: [], total: 0 };
       const candidates = side
         ? selectable.filter((entry) => entry.region.hemisphere === side)

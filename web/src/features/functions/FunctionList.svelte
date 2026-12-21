@@ -1,7 +1,7 @@
 <!--
   The Functions tab's list (viewer/ui/panels/functions.js:384-390, 405-456, index.html:258-277,301-304):
-  the search field, the functions under their groups, the Neurosynth terms a search finds, the
-  bridges to the other tabs that find the same words (U1) and the list's scope. A list of buttons, not a listbox:
+  the search field with the other tabs that find the same words (U1), the functions under their
+  groups, the Neurosynth terms a search finds and the list's scope. A list of buttons, not a listbox:
   each row opens a profile, and every available row is a Tab stop. In compare mode each row is a
   checkbox instead, and a bar under the list opens the comparison of the two picked. The field's
   Down and Enter and the rows' Up and Down are `listNav`, which leaves every other key alone.
@@ -22,6 +22,7 @@
   import { listNav } from '../../lib/ui/list-nav.ts';
   import QueryMatch from '../../lib/ui/QueryMatch.svelte';
   import { maintainSearchScroll } from '../../lib/ui/search-scroll.svelte.ts';
+  import OtherTabs from '../../lib/ui/OtherTabs.svelte';
   import SearchAlternatives from '../../lib/ui/SearchAlternatives.svelte';
   import SearchField from '../../lib/ui/SearchField.svelte';
   import AboutData from '../info/AboutData.svelte';
@@ -188,6 +189,7 @@
         </button>
       {/snippet}
     </SearchField>
+    <OtherTabs {lang} {others} onchoose={(mode) => onElsewhere(mode, query)} />
   </div>
 
   <div class="browser scroll-fade" hidden={!model.exploring} bind:this={scroller}>
@@ -254,9 +256,9 @@
       {/if}
       <SearchAlternatives
         {lang}
+        mode="functions"
         {query}
         {others}
-        {onElsewhere}
         noResults={empty ? copy.noResults : undefined}
         suggestion={content.suggestion}
         onsuggest={suggest}
@@ -700,6 +702,22 @@
         position: static;
       }
       .function-picker:has(+ .compare-bar) .function-row {
+        scroll-margin-block-start: 0;
+      }
+    }
+    /* On a phone the line of other tabs can take two rows of 44 px: the head scrolls with the rows. */
+    @container explorer-list (max-height: 18rem) {
+      .function-picker:has(:global(.other-tabs)) {
+        display: block;
+      }
+      .function-picker:has(:global(.other-tabs)) > .browser {
+        overflow: visible;
+        scroll-timeline: none;
+      }
+      .function-picker:has(:global(.other-tabs)) .group-heading {
+        position: static;
+      }
+      .function-picker:has(:global(.other-tabs)) .function-row {
         scroll-margin-block-start: 0;
       }
     }

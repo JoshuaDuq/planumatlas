@@ -1,15 +1,10 @@
 <!--
   The selected region (ui/panels/inspector.js, index.html:340-414): its name and where it sits,
-  what it is in one plain line (its network, strongest functions and deficits, read from the sections
-  below), the commands that act on it, its measurements folded into one row, then the collapsed
-  sections that qualify it.
-  Without a selection it is one hint line. The sections keep legacy's order:
-  the comparison slot (R2), constituents, functional division, domains, networks, with NextBrain's
-  boundary certainty and segmentation agreement after the comparison, all being about the labels'
-  source, then the receptor
-  densities measured in the area the region is named after and the stimulation responses of the
-  label it takes (Lyu et al.) or of the Julich-Brain area it is (F-TRACT); the deficits
-  and circuits the region takes part in (X2, X3) follow as slots of their own.
+  its notes, the commands that act on it, then closed sections, most useful first, each summary
+  carrying its answer: About this region (functions, linked deficits, network, guided circuits,
+  constituents, functional division, cerebellar functions, arterial supply, layers), the measurements,
+  and the research data. The deficits and circuits are slots of their own (X2, X3).
+  Without a selection it is one hint line.
   - the name is the `region-title` focus target; the commands that hide the selection with it
     (Clear ×, Hide) hand focus on through S2's commands, not here;
   - Focus and Linked MRI stand in the row; Isolate, Hide and Highlight (a toggle) wait behind More, on a line of their own
@@ -47,14 +42,8 @@
   import { singleKeyShortcut } from '../../lib/ui/single-key-shortcut.ts';
   import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
   import { MAX_HIGHLIGHTS } from '../../lib/types/constants.ts';
-  import { inspectorEmptyChrome, regionLead } from '../../lib/core/panels/inspector.ts';
-  import { networkHeadline } from '../../lib/core/catalog/networks.ts';
+  import { inspectorEmptyChrome } from '../../lib/core/panels/inspector.ts';
   import { vocabularyOf } from '../../lib/core/panels/navigator.ts';
-  import {
-    domainName,
-    functionsAt,
-    scoredRegion,
-  } from '../../lib/core/catalog/neuropsych-domains.ts';
   import { FOCUS_TARGETS, registerFocusTarget } from '../../lib/ui/focus.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import IconButton from '../../lib/ui/IconButton.svelte';
@@ -185,8 +174,6 @@
     closeLinkedMri: () => void;
     /** Shows a compared structure's agreement in the linked MRI, opened at the region. */
     showAgreement: (code: number, options: { instant: boolean }) => unknown;
-    /** The names of the deficits mapped on the region, as its Neuropsychology section lists them. */
-    deficits?: readonly string[];
     comparison?: Snippet;
     relatedDeficits?: Snippet;
     relatedCircuits?: Snippet;
@@ -250,7 +237,6 @@
     mriOpen,
     closeLinkedMri,
     showAgreement,
-    deficits = [],
     comparison,
     relatedDeficits,
     relatedCircuits,
@@ -330,31 +316,6 @@
   });
   const chrome = $derived(inspectorEmptyChrome({ selectedRegion: region, explorer }));
   const label = $derived(region ? catalog.label(region.id) : null);
-  // What the region is, at a glance, before the commands and the measurements.
-  const lead = $derived(
-    region &&
-      regionLead(
-        {
-          network: networkHeadline(region, cabNp, lang),
-          functions:
-            domains && scoredRegion(domains, region)
-              ? functionsAt(domains, region.id).map((record) => domainName(record, lang))
-              : [],
-          deficits,
-        },
-        lang,
-      ),
-  );
-  let about: HTMLDivElement;
-  // A preview always takes the reader to its section, even when it is already open.
-  function showSection(key: string) {
-    const section = about.querySelector<HTMLDetailsElement>(`[data-lead="${key}"] > details`);
-    const summary = section?.querySelector('summary');
-    if (!section || !summary) throw new Error(`Missing region section for ${key}.`);
-    section.open = true;
-    summary.focus({ preventScroll: true });
-    summary.scrollIntoView({ block: 'start', inline: 'nearest' });
-  }
 
   // A selected region always names its atlas; the facts and the source label read it.
   const atlasRegion = $derived.by(() => {
@@ -392,29 +353,6 @@
       </dt>
       <dd class="context-group">{label.group ?? '—'}</dd>
     </dl>
-    {#if lead?.length}
-      <dl class="region-lead">
-        {#each lead as { section, label: caption, value } (section)}
-          <div>
-            <dt id="{uid}-{section}-label">{caption}</dt>
-            <dd>
-              <button
-                type="button"
-                id="{uid}-{section}-preview"
-                aria-labelledby="{uid}-{section}-label {uid}-{section}-preview"
-                aria-describedby="{uid}-lead-hint"
-                data-tooltip={copy.leadHint}
-                onclick={() => showSection(section)}
-              >
-                <span>{value}</span>
-                <span class="chevron" aria-hidden="true"></span>
-              </button>
-            </dd>
-          </div>
-        {/each}
-      </dl>
-      <span id="{uid}-lead-hint" hidden>{copy.leadHint}</span>
-    {/if}
     {#if region.notes}<p class="selected-hint">{region.notes[lang]}</p>{/if}
     <div class="actions">
       <button
@@ -511,24 +449,17 @@
         <span id="{uid}-{command}" hidden>{hint}</span>
       {/each}
     </div>
-    <RegionFacts
-      region={atlasRegion}
-      {lang}
-      centroid={centroidOf(region.id)}
-      thickness={regionThickness}
-      {manifest}
-      {onregion}
-    />
   {:else}
     {#if !chrome.hideHint}
       <h2 class="selection-empty">{copy.noRegionSelected}</h2>
       <p class="selected-hint">{cortexVisible ? copy.hintCortex : copy.hintStructures}</p>
     {/if}
   {/if}
-  <!-- Two indexes: what is known about the region, then the research data on it. -->
-  <div class="region-index" data-index="about" bind:this={about}>
+  <!-- What is known about the region, then what was measured on it. -->
+  <div class="region-index" data-index="about">
     <h3 class="index-caption">{copy.aboutIndex}</h3>
     <DomainSection {region} {lang} {domains} {onfunction} />
+    {@render relatedDeficits?.()}
     <NetworkSection
       {region}
       {lang}
@@ -538,10 +469,11 @@
       yeo17={networks17}
       shares17={regionNetworks17}
     />
-    <SupplySection {region} {lang} {territories} />
+    {#if landmarkSelected === undefined}{@render relatedCircuits?.()}{/if}
     <Constituents {region} {lang} get={catalog.get} label={catalog.label} {onregion} />
     <FunctionalSection {region} {lang} {functionalRegions} />
     <CerebellarFunctionsSection {region} {lang} functions={cerebellarFunctions} />
+    <SupplySection {region} {lang} {territories} />
     {#if LayersSection}
       <LayersSection
         {region}
@@ -554,9 +486,19 @@
         onrestore={restoreLayers}
       />
     {/if}
-    {@render relatedDeficits?.()}
-    {@render relatedCircuits?.()}
+    <!-- With a lesson open the slot holds the lesson's own notes, which follow the region's sections. -->
+    {#if landmarkSelected !== undefined}{@render relatedCircuits?.()}{/if}
   </div>
+  {#if region && atlasRegion}
+    <RegionFacts
+      region={atlasRegion}
+      {lang}
+      centroid={centroidOf(region.id)}
+      thickness={regionThickness}
+      {manifest}
+      {onregion}
+    />
+  {/if}
 </div>
 <div class="region-detail region-research">
   <!-- `toggle` does not bubble, so a section opening inside is heard on the way down. -->

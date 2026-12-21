@@ -2,11 +2,11 @@
   The Anatomy explorer (index.html:225-300; navigator.js:742-791): the search field above, and
   below it either the search's results or the tree with its scope. A search replaces the tree (and
   its header) in place and a chosen result brings it back; the tree stays mounted while hidden, so
-  its open groups and its place survive. A3's system picker comes in as a snippet: features do not
-  mount each other, I1 composes them.
+  its open groups and its place survive. A group found by name opens there and takes focus. A3's
+  system picker comes in as a snippet: features do not mount each other, I1 composes them.
 -->
 <script lang="ts">
-  import type { Snippet } from 'svelte';
+  import { tick, type Snippet } from 'svelte';
   import type { CatalogGroup, CatalogRow } from '../../lib/core/catalog/catalog.ts';
   import type { RegionTableScope } from '../../lib/core/catalog/region-table.ts';
   import type { HiddenReason } from '../../lib/core/catalog/visibility.ts';
@@ -97,17 +97,24 @@
     if (!searching && explorer.querySelector('.search-box:focus-within')) explorer.scrollTop = 0;
   });
 
-  // The pinned field and its ground cover the top of the scroller: what scrolls into view
-  // (the armed result) must stop below them, at any text size.
+  // The pinned field, its ground and the line of other tabs cover the top of the scroller: what
+  // scrolls into view (the armed result) must stop below them, at any text size.
+  function measurePinned() {
+    const height = (part: string) => explorer.querySelector<HTMLElement>(part)!.offsetHeight;
+    explorer.style.setProperty('--field-height', `${height('.search-box')}px`);
+    explorer.style.setProperty('--tabs-height', `${height('.search-under')}px`);
+  }
   $effect(() => {
-    const box = explorer.querySelector<HTMLElement>('.search-box')!;
-    const measure = () => {
-      explorer.style.setProperty('--field-height', `${box.offsetHeight}px`);
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(box);
+    const observer = new ResizeObserver(measurePinned);
+    for (const part of explorer.querySelectorAll('.search-box, .search-under')) {
+      observer.observe(part);
+    }
     return () => observer.disconnect();
+  });
+  // The line comes and goes with the words, and the first result is scrolled to in the same turn.
+  $effect(() => {
+    void query;
+    measurePinned();
   });
 
   let finder: ReturnType<typeof AnatomySearch>;
@@ -115,6 +122,15 @@
 
   /** Focuses the field and selects its text (the `/` key). */
   export const focusSearch = () => finder.focusSearch();
+
+  /** A group chosen from the results: the tree comes back with it open. */
+  async function openGroup(key: string) {
+    query = '';
+    if (!expanded.has(key)) onExpandedChange(new Set([...expanded, key]));
+    // The tree and the group's regions are on the page once this is drawn.
+    await tick();
+    tree.focusGroup(key);
+  }
 
   /**
    * Up and Down from outside the list: the next row of the tree, or while searching the field, where
@@ -139,6 +155,7 @@
     {atlas}
     {onSelect}
     {onReveal}
+    onGroup={openGroup}
     {onAtlas}
     {elsewhere}
     {onElsewhere}
@@ -202,7 +219,8 @@
       overscroll-behavior: contain;
       scrollbar-gutter: stable;
       --field-gap: var(--space-3);
-      scroll-padding-block-start: calc(var(--field-height, 0px) + 2 * var(--field-gap));
+      --pinned-height: calc(var(--field-height, 0px) + 2 * var(--field-gap));
+      scroll-padding-block-start: calc(var(--pinned-height) + var(--tabs-height, 0px));
     }
     /*
      * The field is the head of the panel (layout.css:120-132): on the inset, with a ground behind it
@@ -245,6 +263,20 @@
     .explorer[data-searching] :global(.search-box)::before {
       inset-block: calc(-1 * var(--field-gap));
       border-bottom: 1px solid var(--border-subtle);
+    }
+    /* The other tabs' line stays under the field, on the same ground, and takes over its rule. */
+    .explorer[data-searching] :global(.search-under) {
+      position: sticky;
+      top: var(--pinned-height);
+      z-index: 2;
+      background: var(--surface-base);
+    }
+    .explorer[data-searching] :global(.search-under:has(.other-tabs)) {
+      padding: 0 var(--panel-inset) var(--space-2);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .explorer[data-searching] :global(.search-box:has(+ .search-under > .other-tabs))::before {
+      border-bottom-width: 0;
     }
     .explorer :global(.search-shortcut) {
       right: 6px;
@@ -336,6 +368,21 @@
       scrollbar-gutter: stable;
       padding-bottom: var(--space-3);
     }
+    /* On a phone the line can take two rows of 44 px: a short panel lets it scroll with the results. */
+    @container anatomy-list (max-height: 18rem) {
+      .explorer[data-searching] {
+        scroll-padding-block-start: var(--pinned-height);
+      }
+      .explorer[data-searching] :global(.search-under) {
+        position: static;
+      }
+      .explorer[data-searching] :global(.search-under:has(.other-tabs)) {
+        border-bottom: 0;
+      }
+      .explorer[data-searching] :global(.search-box:has(+ .search-under > .other-tabs))::before {
+        border-bottom-width: 1px;
+      }
+    }
     /* A short panel cannot pin the field and scope and still show a tree row. */
     @container anatomy-list (max-height: 12rem) {
       /* Keep the focus outline clear while making room for a wrapped result. */
@@ -387,6 +434,7 @@
         scroll-timeline: --tree-scroll block;
       }
       .tree-head,
+      .explorer[data-searching] :global(.search-under:has(.other-tabs)),
       .explorer[data-searching] :global(.search-box)::before {
         border-bottom-color: transparent;
         animation: scroll-rule linear both;
@@ -395,6 +443,7 @@
       .tree-head {
         animation-timeline: --tree-scroll;
       }
+      .explorer[data-searching] :global(.search-under:has(.other-tabs)),
       .explorer[data-searching] :global(.search-box)::before {
         animation-timeline: scroll(nearest block);
       }

@@ -1,15 +1,17 @@
 <!--
   Find a region (navigator.js:390-461, 704-732): U6's combobox over the catalog's ranked matches,
-  with the sentences that say what else there is, after the list. One option stands for a structure's
-  sides, as one tree row does, and the matches another structure set holds follow under its name
-  (2026-11-20 review). Matches that another atlas draws are reported with a button that switches to
-  it, not dropped; so are the other tabs that find the same words, with a button that carries the
-  search there (U1). A region the colour or the internal anatomy keeps off the cut is listed, and
-  revealed by changing that. Selection clears the originating query once the region is available.
+  with the sentences that say what else there is, after the list. The tree's groups the words name
+  come first, and choosing one opens it there. One option stands for a structure's sides, as one tree
+  row does, and the matches another structure set holds follow under its name (2026-11-20 review).
+  Matches that another atlas draws are reported with a button that switches to it, not dropped. The
+  other tabs that find the same words are on the line under the field (U1). A region the colour or
+  the internal anatomy keeps off the cut is listed, and revealed by changing that. Selection clears
+  the originating query once the region is available.
 -->
 <script lang="ts">
   import {
     regionQuery,
+    withoutNetwork,
     type CatalogGroup,
     type CatalogRow,
   } from '../../lib/core/catalog/catalog.ts';
@@ -19,6 +21,7 @@
   import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
   import {
     groupDisplayName,
+    groupsMatching,
     matchesElsewhere,
     searchSections,
     searchStructures,
@@ -27,7 +30,9 @@
   } from '../../lib/core/panels/navigator.ts';
   import type { Explorer, Language } from '../../lib/types/index.ts';
   import EmptyState from '../../lib/ui/EmptyState.svelte';
+  import OtherTabs from '../../lib/ui/OtherTabs.svelte';
   import SearchCombobox, { type SearchGroup } from '../../lib/ui/SearchCombobox.svelte';
+  import GroupResult from './GroupResult.svelte';
   import SearchResults from './SearchResults.svelte';
 
   interface Surface {
@@ -40,7 +45,7 @@
     query: string;
     /** The catalog's ranked matches for a query under the current display, up to `limit`, with the real total. */
     search: (query: string, limit?: number) => { rows: CatalogRow[]; total: number };
-    /** The tree's groups: a group name two vocabularies share says which one it is. */
+    /** The tree's groups, which a search finds by name; one two vocabularies share says which it is. */
     groups: readonly CatalogGroup[];
     selectedId: string | null;
     atlases: readonly Surface[];
@@ -49,6 +54,8 @@
     onSelect: (id: string) => void;
     /** A region that is not on screen was chosen: undo what hides it, then select it. */
     onReveal: (reason: HiddenReason, id: string) => void;
+    /** A group of the tree was chosen, by its key. */
+    onGroup: (key: string) => void;
     /** A rejection is the caller's to report: it is not caught here. */
     onAtlas: (id: string) => void | Promise<void>;
     /** The other tabs that find the same words. */
@@ -67,6 +74,7 @@
     atlas,
     onSelect,
     onReveal,
+    onGroup,
     onAtlas,
     elsewhere,
     onElsewhere,
@@ -76,7 +84,7 @@
     /** What found nothing: the heading of the first sentence, when nothing is listed. */
     title?: string;
     text: string;
-    action?: { label: string; summary?: string; run: () => void | Promise<void> };
+    action?: { label: string; run: () => void | Promise<void> };
   }
 
   /** How many results the list shows: past it, a sentence says how many there are. */
@@ -84,14 +92,25 @@
 
   const copy = $derived(t(lang, 'navigator'));
   const trimmed = $derived(query.trim());
-  const term = $derived(regionQuery(trimmed).name);
+  const term = $derived(withoutNetwork(regionQuery(trimmed).name));
   // Every match: the list is capped by structure, after the sides are put together.
   const found = $derived(trimmed ? search(trimmed, Infinity) : { rows: [], total: 0 });
   // A row hidden by an atlas mismatch is elsewhere, not absent: it is reported with the switch.
   const everySection = $derived(
     searchSections(found.rows.filter((row) => row.reason !== 'other-atlas')),
   );
-  const total = $derived(everySection.reduce((sum, section) => sum + section.structures.length, 0));
+  const structureCount = $derived(
+    everySection.reduce((sum, section) => sum + section.structures.length, 0),
+  );
+  /** The tree's groups the words name, each by its option's value. */
+  const groupsHere = $derived(
+    new Map(
+      groupsMatching(groups, trimmed, lang, found.total > 0).map(
+        (match): [string, typeof match] => [`group:${match.group.key}`, match],
+      ),
+    ),
+  );
+  const total = $derived(groupsHere.size + structureCount);
   /** The sections as listed: the first RESULT_CAP structures, in their order. */
   const sections = $derived.by(() => {
     let room = RESULT_CAP;
@@ -111,9 +130,10 @@
       ),
     ),
   );
+  const listed = $derived(groupsHere.size + here.size);
   const matches = $derived(count(total, 'match', lang));
   const resultCount = $derived(
-    total > here.size ? copy.shownOfTotal(grouped(here.size), grouped(total)) : matches,
+    total > listed ? copy.shownOfTotal(grouped(listed), grouped(total)) : matches,
   );
   const others = $derived(trimmed ? elsewhere(trimmed) : []);
   const shared = $derived(sharedGroupNames(groups));
@@ -136,8 +156,8 @@
     // Nothing is being searched for: the notes are not shown (navigator.js:745-755).
     if (!trimmed) return [];
     const result: Note[] = [];
-    if (total > here.size) {
-      result.push({ text: copy.showingCapped(here.size, matches) });
+    if (total > listed) {
+      result.push({ text: copy.showingCapped(listed, matches) });
     }
     for (const { atlas: other, rows } of matchesElsewhere(
       found.rows.filter((row) => row.reason === 'other-atlas'),
@@ -155,18 +175,11 @@
         },
       });
     }
-    const tabs = t(lang, 'workspace').modes;
-    for (const { mode, count: matches } of others) {
-      // The button already names the tab. Keep the full sentence for the live announcement.
-      const summary = count(matches, 'match', lang);
-      result.push({
-        text: copy.matchesInTab(summary, tabs[mode]),
-        action: { label: copy.showInTab(tabs[mode]), summary, run: () => onElsewhere(mode) },
-      });
-    }
-    if (here.size === 0) {
-      if (result.length)
-        result[0]!.title = copy.noMatchHere(trimmed, atlasSwitchLabel(atlas, lang));
+    if (total === 0) {
+      // Found in another atlas or tab: only this atlas has no such region.
+      const title = copy.noMatchHere(trimmed, atlasSwitchLabel(atlas, lang));
+      if (result.length) result[0]!.title = title;
+      else if (others.length) result.push({ title, text: '' });
       else result.push({ title: copy.noMatch(trimmed), text: copy.noMatchHint });
     }
     return result;
@@ -175,15 +188,19 @@
   // Said once typing pauses: the count, or what was not found and where to look instead.
   const status = $derived(
     [
-      here.size > 0 && total === here.size ? `${matches}.` : null,
-      ...sentences.flatMap((note) => [note.title ? `${note.title}.` : null, note.text.trim()]),
+      total > 0 && total === listed ? `${matches}.` : '',
+      ...sentences.flatMap((note) => [note.title ? `${note.title}.` : '', note.text.trim()]),
+      ...others.map(({ mode, count: found }) =>
+        copy.matchesInTab(count(found, 'match', lang), t(lang, 'workspace').modes[mode]).trim(),
+      ),
     ]
-      .filter((sentence) => sentence !== null)
+      .filter(Boolean)
       .join(' '),
   );
 
-  const groupsOfOptions = $derived<SearchGroup[]>(
-    sections.map(({ set, structures }) => ({
+  const groupsOfOptions = $derived<SearchGroup[]>([
+    { options: [...groupsHere.keys()].map((value) => ({ value })) },
+    ...sections.map(({ set, structures }) => ({
       heading: heading(set),
       options: structures.map((sides) => ({
         value: sides[0]!.region.id,
@@ -191,7 +208,7 @@
         current: sides.some((row) => row.region.id === selectedId),
       })),
     })),
-  );
+  ]);
 
   let root: HTMLElement;
   const field = () => root.querySelector<HTMLInputElement>('input[role="combobox"]')!;
@@ -216,6 +233,11 @@
 
   /** U6 never offers a disabled option, so a structure that cannot be revealed is not chosen here. */
   function choose(value: string, from?: Element) {
+    const chosen = groupsHere.get(value);
+    if (chosen) {
+      onGroup(chosen.group.key);
+      return;
+    }
     const { sides } = here.get(value)!;
     const key = from?.closest<HTMLElement>('.side-key');
     const row = key
@@ -248,21 +270,29 @@
     onselect={choose}
   >
     {#snippet option({ value })}
-      {@const { set, sides } = here.get(value)!}
-      <SearchResults
-        {sides}
-        query={term}
-        {lang}
-        place={place(sides[0]!)}
-        {selectedId}
-        underSet={set !== null}
-      />
+      {@const match = groupsHere.get(value)}
+      {#if match}
+        <GroupResult {lang} group={match.group} label={match.label} query={match.words} />
+      {:else}
+        {@const { set, sides } = here.get(value)!}
+        <SearchResults
+          {sides}
+          query={term}
+          {lang}
+          place={place(sides[0]!)}
+          {selectedId}
+          underSet={set !== null}
+        />
+      {/if}
+    {/snippet}
+    {#snippet under()}
+      <OtherTabs {lang} {others} onchoose={(mode) => run(() => onElsewhere(mode))} />
     {/snippet}
     {#snippet notes()}
       {#each sentences as note (note.text)}
         <EmptyState
           title={note.title}
-          message={note.action?.summary ?? note.text.trim()}
+          message={note.text.trim()}
           actionLabel={note.action?.label}
           onaction={note.action && (() => run(note.action!.run))}
         />

@@ -2,11 +2,14 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import type { View } from '../../lib/state/view.svelte.ts';
+  import circuitRecords from '../../../../data/circuits.yaml';
   import clinicalRecords from '../../../../data/neuropsychology.yaml';
   import domains from '../../../../public/models/cdmd/neuropsych-domains.json' with { type: 'json' };
   import { createCatalog } from '../../lib/core/catalog/catalog.ts';
   import { createClinicalCatalog } from '../../lib/core/clinical/catalog.ts';
   import type { ClinicalData } from '../../lib/core/clinical/types.ts';
+  import type { CircuitData } from '../../lib/core/learning/catalog.ts';
+  import { circuitCatalog } from '../../lib/core/learning/load.ts';
   import { createInvolvement } from '../../lib/core/panels/related.ts';
   import { readerState } from '../../lib/core/state/reader-state.ts';
   import type { Manifest, Region } from '../../lib/types/index.ts';
@@ -64,6 +67,15 @@
   // svelte-ignore state_referenced_locally
   const regions = new Map<string, Region>(manifest.regions.map((region) => [region.id, region]));
   const calls: string[] = [];
+  // svelte-ignore state_referenced_locally
+  const tours = circuitCatalog(circuitRecords as CircuitData, manifest, clinical, complete);
+  const circuits = {
+    circuits: tours.all,
+    async openLandmark(id: string, index: number) {
+      calls.push(`landmark:${id}:${index}`);
+      return true;
+    },
+  };
 
   const view = $state({
     lang: 'en',
@@ -188,8 +200,13 @@
   </div>
   <div class="rail" data-testid="detail">
     <div class="trailing"><DeficitRestore {explorer} {view} /></div>
-    <DeficitProfile {explorer} {view} />
-    <RelatedDeficits {explorer} {view} />
+    <DeficitProfile {explorer} {circuits} {view} />
+    <RelatedDeficits
+      {explorer}
+      {view}
+      label={(id) => catalog.label(id).name}
+      onregion={excursions.openListedRegion}
+    />
     <h2 id="region-title" tabindex="-1">{view.selectedRegion?.label ?? ''}</h2>
     <div class="spacer"></div>
   </div>

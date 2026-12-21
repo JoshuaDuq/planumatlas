@@ -20,6 +20,7 @@
     network17Name,
     networkBasis,
     networkCss,
+    networkHeadline,
     networkName,
     networksOf,
     striatalNetworksOf,
@@ -118,8 +119,13 @@
 {/snippet}
 
 {#if shares.length || assigned || striatal.length || near.length}
-  <div class="evidence-section" data-lead="network">
-    <Disclosure variant="section" summary={copy.heading} bind:open>
+  <div class="evidence-section">
+    <Disclosure
+      variant="section"
+      summary={t(lang, 'inspector').lead.network}
+      value={networkHeadline(region, cabNp, lang)}
+      bind:open
+    >
       {#if shares.length}
         <p class="network-map">{copy.yeo}</p>
         <ul class="network-list">

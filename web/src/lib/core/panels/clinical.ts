@@ -1,4 +1,6 @@
 import { groupsByLobe } from '../catalog/lobes.ts';
+import type { RegionOverlaps } from '../catalog/region-overlaps.ts';
+import type { ClinicalCatalog } from '../clinical/catalog.ts';
 import type {
   DisplaySettings,
   Hemisphere,
@@ -129,23 +131,29 @@ export function stageMessage<K extends string>(
   return status;
 }
 
-/** A region inspector does not title a Neuropsychology section that has nothing to report. */
+/**
+ * A region inspector does not title a Neuropsychology section that has nothing to report: `linked`
+ * counts the deficits mapped on the region, or the regions with deficits it overlaps.
+ */
 export function relatedRegionVisible(
   selectedRegion: Pick<Region, 'id'> | null,
-  deficitCount: number,
+  linked: number,
 ): boolean {
-  return Boolean(selectedRegion) && deficitCount > 0;
+  return Boolean(selectedRegion) && linked > 0;
+}
+
+/** The deficits explorer's members that find a region's deficits. */
+interface RegionDeficits<Clinical> {
+  involved: (id: string) => Iterable<string>;
+  deps: { clinical: Clinical };
 }
 
 /**
  * The deficits mapped on a region or on anatomy it shares, each once, in the order the mappings give
- * them. The region inspector's Neuropsychology section and the Deficits list's first group read it.
+ * them.
  */
 export function deficitsForRegion(
-  explorer: {
-    involved: (id: string) => Iterable<string>;
-    deps: { clinical: { forRegion: (id: string) => readonly { deficit: string }[] } };
-  },
+  explorer: RegionDeficits<{ forRegion: (id: string) => readonly { deficit: string }[] }>,
   regionId: string,
 ): string[] {
   return [
@@ -155,4 +163,53 @@ export function deficitsForRegion(
       ),
     ),
   ];
+}
+
+type DeficitGroups = ReturnType<ClinicalCatalog['grouped']>;
+
+/** A region's deficits as the Deficits tab lists them: under its groups, in its order. */
+export function groupedDeficitsForRegion(
+  explorer: RegionDeficits<Pick<ClinicalCatalog, 'forRegion' | 'grouped'>>,
+  regionId: string,
+  lang: Language,
+): DeficitGroups {
+  const mapped = new Set(deficitsForRegion(explorer, regionId));
+  return explorer.deps.clinical
+    .grouped('', lang)
+    .map(({ group, deficits }) => ({
+      group,
+      deficits: deficits.filter(({ id }) => mapped.has(id)),
+    }))
+    .filter(({ deficits }) => deficits.length > 0);
+}
+
+/** How many groups the closed section's names come from. */
+const GROUPS_NAMED = 2;
+
+/**
+ * Every name once, starting with one from each of the first groups, so that the few a closed section
+ * shows give the breadth of the list.
+ */
+export function deficitNames(groups: DeficitGroups, lang: Language): string[] {
+  const names = groups.map(({ deficits }) => deficits.map(({ name }) => name[lang]));
+  return [
+    ...names.slice(0, GROUPS_NAMED).map(([first]) => first!),
+    ...names.flatMap((list, index) => (index < GROUPS_NAMED ? list.slice(1) : list)),
+  ];
+}
+
+/**
+ * The regions with deficits mapped on them that a region of another atlas overlaps, largest share
+ * first, each with that share and how many deficits its own page lists.
+ */
+export function overlappingEvidence(
+  explorer: Parameters<typeof deficitsForRegion>[0],
+  overlaps: Pick<RegionOverlaps, 'evidence'> | null,
+  regionId: string,
+): { region: string; share: number; deficits: number }[] {
+  return (overlaps?.evidence[regionId] ?? []).flatMap(([region, share]) => {
+    const deficits = deficitsForRegion(explorer, region).length;
+    // Every finding on it may name a structure this brain lacks.
+    return deficits ? [{ region, share, deficits }] : [];
+  });
 }
