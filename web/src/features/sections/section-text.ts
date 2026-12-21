@@ -19,12 +19,6 @@ const AXIS_ENDS = {
 
 const MINUS = '−';
 
-// TODO(C1): `cuts.positionRange`.
-const RANGE_MESSAGE = {
-  en: (min: string, max: string) => `Enter a position from ${min} to ${max}\u202fmm.`,
-  fr: (min: string, max: string) => `Saisissez une position de ${min} à ${max}\u202fmm.`,
-} as const;
-
 /** The letters drawn at the slider's ends; an oblique plane has no anatomical ends, only − and +. */
 export function axisEnds(plane: CutMode, lang: Language): readonly [string, string] {
   if (!(plane in AXIS_ENDS)) return [MINUS, '+'];
@@ -37,7 +31,10 @@ export function axisEnds(plane: CutMode, lang: Language): readonly [string, stri
 export function rangeMessage([min, max]: readonly [number, number], lang: Language): string {
   const format = (value: number) => decimal(value, 1, lang, { trim: true });
   // An oblique limit can lie just inside the nearest tenth. Both suggested endpoints must work.
-  return RANGE_MESSAGE[lang](format(Math.ceil(min * 10) / 10), format(Math.floor(max * 10) / 10));
+  return t(lang, 'cuts').positionRange(
+    format(Math.ceil(min * 10) / 10),
+    format(Math.floor(max * 10) / 10),
+  );
 }
 
 /** A cut angle as the bar shows and speaks it: whole degrees, the azimuth signed. */

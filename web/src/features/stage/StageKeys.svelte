@@ -33,6 +33,7 @@
     keyBand,
     keyHeight,
     keyPlates,
+    singleColumn,
     swatchColor,
   } from './stage-keys.ts';
   import type { ColoredNetworks, KeyName, KeyPlate, KeyRow, KeySources } from './stage-keys.ts';
@@ -405,7 +406,13 @@
     {@const open = isOpen(plate)}
     {@const commandFirst =
       plate.action?.id === 'territory-browser' || plate.action?.id === 'lobules'}
-    <div class="stage-key" id="{plate.name}-key" data-name={plate.name} data-map={plate.map}>
+    <div
+      class="stage-key"
+      id="{plate.name}-key"
+      data-name={plate.name}
+      data-map={plate.map}
+      data-single={singleColumn(plate) || undefined}
+    >
       <div class="stage-key-head">
         <button
           type="button"
@@ -705,7 +712,7 @@
       }
     }
 
-    /* A key's title row is a full target; its rows run in two columns, so the band it takes stays short. */
+    /* A key's title row is a full target; short names run in two columns, so the band it takes stays short. */
     @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
       .stage-key {
         max-width: 100%;
@@ -722,7 +729,7 @@
       .stage-key:is([data-name='direction'], [data-map='deficit']) > div {
         flex-shrink: 0;
       }
-      .stage-key:not([data-name='direction']) .stage-key-list {
+      .stage-key:not([data-single]) .stage-key-list {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         column-gap: var(--space-3);
       }
@@ -735,20 +742,9 @@
         flex: 1 1 calc((100% - var(--space-3)) / 2);
         min-width: min(100%, 6em);
       }
-      /* A finding is a sentence, not a name, and a highlighted region a name with its side: one per line, or every one wraps. */
       .stage-key:is([data-map='territory'], [data-map='cerebellar']) .stage-key-action {
         min-height: 44px;
         text-align: start;
-      }
-      .stage-key:is(
-          [data-map='deficit'],
-          [data-map='lesion'],
-          [data-map='highlight'],
-          [data-map='cerebellar'],
-          [data-map='territory']
-        )
-        .stage-key-list {
-        grid-template-columns: minmax(0, 1fr);
       }
     }
     /* Touch targets follow the stage, never the compact legend. */

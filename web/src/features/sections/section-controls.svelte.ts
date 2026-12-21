@@ -4,6 +4,7 @@
  * time, the Linked MRI opener and the failure the bar reports. The two components are separate snippets of
  * the dock, so they read one instance, built once beside the dock.
  */
+import { crosshairThrough } from '../../lib/core/coordinates/crosshair.ts';
 import type { SceneCommands } from '../../lib/core/state/scene-commands.ts';
 import type {
   EngineCamera,
@@ -11,7 +12,6 @@ import type {
   EngineSections,
   MprPlane,
   SectionsState,
-  Vec3,
 } from '../../lib/engine/api.ts';
 import type { SessionStore } from '../../lib/state/session.svelte.ts';
 import type { CutMode } from '../../lib/types/index.ts';
@@ -50,27 +50,6 @@ export interface SectionControlsDeps {
   session: Pick<SessionStore, 'setView'>;
   /** S3's `openLinkedMri`: loads the scan, then opens G5's dialog. */
   openLinkedMri: (options: { instant: boolean; signal?: AbortSignal }) => Promise<unknown>;
-}
-
-/**
- * The crosshair for a plane with this normal through a point, clamped to the cut's range: the point
- * itself unless clamped, so the linked MRI opens on it (coordinates.js offsetThrough).
- */
-function crosshairThrough(
-  point: Vec3,
-  normal: Vec3,
-  [minimum, maximum]: readonly [number, number],
-) {
-  const offset = point[0] * normal[0] + point[1] * normal[1] + point[2] * normal[2];
-  if (![offset, minimum, maximum].every(Number.isFinite)) {
-    throw new Error('A cut through a point needs finite coordinates and a finite range.');
-  }
-  const shift = Math.min(maximum, Math.max(minimum, offset)) - offset;
-  return [
-    point[0] + shift * normal[0],
-    point[1] + shift * normal[1],
-    point[2] + shift * normal[2],
-  ] as Vec3;
 }
 
 export function createSectionControls({

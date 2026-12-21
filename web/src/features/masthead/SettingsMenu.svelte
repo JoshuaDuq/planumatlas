@@ -401,7 +401,7 @@
       height: auto;
       min-height: calc(var(--control-height) - 4px);
     }
-    /* Three words of unequal length: each keeps its own width and the spare room is shared. */
+    /* Words of unequal length: each keeps its own width and the spare room is shared. */
     .menu-row:nth-child(2) :global(.choice-group [role='radio']) {
       flex: 1 1 auto;
     }
@@ -500,6 +500,10 @@
       .menu-row > :global(div:has(.choice-group)) {
         flex: 1 1 11.5rem;
         min-width: 0;
+      }
+      /* Five themes need the row to themselves, under their label. */
+      .menu-row:nth-child(2) > :global(div:has(.choice-group)) {
+        flex-basis: 100%;
       }
       .menu-row:nth-child(2) :global(.choice-group) {
         flex-wrap: wrap;

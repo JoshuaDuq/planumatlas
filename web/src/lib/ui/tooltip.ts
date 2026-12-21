@@ -4,7 +4,8 @@
  *
  * A hover waits SHOW_DELAY, so a pointer crossing a toolbar shows nothing; once one has been
  * read, the next within SKIP_WINDOW of it closing appears at once and without its entry.
- * Keyboard focus shows it at once. Escape, a press or a scroll hides it (WCAG 1.4.13: dismissible).
+ * Keyboard focus shows it at once; focus that a press moves does not. Escape, a press or a scroll
+ * hides it (WCAG 1.4.13: dismissible).
  * The pointer can cross the gap to the tooltip and read it (hoverable), inside `inGraceArea`.
  * The legacy 150 ms departure delay is replaced by that area (deviations/u5-tooltip-grace-area.md).
  */
@@ -169,6 +170,9 @@ export function startTooltips({ tipId, show, hide }: TooltipHost) {
   const focused = (trigger: HTMLElement) =>
     document.activeElement === trigger && trigger.matches(':focus-visible');
 
+  // The last input was a press. Focus moved from a text field is `:focus-visible` even then.
+  let pressed = false;
+
   // A pointer that has left the trigger keeps the tooltip while it heads for it.
   const retreat = (event: PointerEvent) => {
     const open = timing.open;
@@ -204,7 +208,7 @@ export function startTooltips({ tipId, show, hide }: TooltipHost) {
     },
     focusin(event: FocusEvent) {
       const trigger = triggerOf(event.target);
-      if (wanted(trigger) && (event.target as Element).matches(':focus-visible')) {
+      if (!pressed && wanted(trigger) && (event.target as Element).matches(':focus-visible')) {
         timing.enter(trigger, { immediate: true });
       }
     },
@@ -216,6 +220,7 @@ export function startTooltips({ tipId, show, hide }: TooltipHost) {
       }
     },
     keydown(event: KeyboardEvent) {
+      pressed = false;
       if (event.key === 'Escape') timing.dismiss();
       else if (event.key === 'Enter' || event.key === ' ') {
         // Some disclosures open on keydown and consume the native click.
@@ -224,7 +229,10 @@ export function startTooltips({ tipId, show, hide }: TooltipHost) {
           timing.leave(trigger);
       }
     },
-    pointerdown: () => timing.dismiss(),
+    pointerdown() {
+      pressed = true;
+      timing.dismiss();
+    },
     // Native keyboard activation clicks a disclosure without first pressing a pointer.
     click: () => timing.dismiss(),
     scroll: () => timing.dismiss(),

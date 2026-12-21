@@ -3,7 +3,6 @@
 import { describe, expect, test } from 'vitest';
 import {
   cellKeyAction,
-  expandableIds,
   isTypeAheadKey,
   movedIndex,
   rowKeyAction,
@@ -128,10 +127,6 @@ describe('visibleRows', () => {
     ]);
     expect(visibleRows(tree, new Set(['a']))[1].expandable).toBe(false);
   });
-});
-
-test('expandableIds lists every parent at every depth', () => {
-  expect([...expandableIds(tree)].sort()).toEqual(['a', 'a2']);
 });
 
 describe('typeAheadMatch', () => {

@@ -459,8 +459,11 @@
       width: 100%;
     }
     :global(.segmented.choice-group.lesion-modes [role='radio']) {
-      flex: 1;
+      /* Each as wide as its words, so the longest stays on one line; enlarged text wraps and grows the row. */
+      flex: 1 1 auto;
       min-width: 0;
+      height: auto;
+      min-height: calc(var(--control-height) - 4px);
       padding: 0 var(--space-2);
       white-space: normal;
     }

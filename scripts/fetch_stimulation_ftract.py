@@ -21,7 +21,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.layers.stimulation_ftract import DATA, FILES, read_definition
-from brain_model.sources import ROOT, sha256
+from brain_model.sources import ROOT, replace_sources, sha256
 
 CACHE = ROOT / "data/cache/stimulation-ftract"
 SIDE = {"L": "left", "R": "right"}
@@ -133,13 +133,8 @@ def main():
 
 
 def record(definition):
-    manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text(encoding="utf-8"))
-    relative = DATA.relative_to(ROOT).as_posix()
     files = definition["files"]
-    provenance["sources"] = [source for source in provenance["sources"] if source["path"] != relative] + [{
-        "path": relative,
-        "sha256": sha256(DATA),
+    replace_sources([(DATA, {
         "derived_from": [{"url": f"{files['base']}/{files[key][0]}", "sha256": files[key][1]} for key in FILES],
         "procedure": (
             "scripts/fetch_stimulation_ftract.py: F-TRACT's Julich-Brain 3.0 probability, stimulation–recording "
@@ -148,9 +143,7 @@ def record(definition):
         ),
         "citation": f"{definition['source']['dataset']}, {definition['source']['doi']}",
         "license": definition["license"],
-    }]
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print(f"recorded {relative}")
+    })])
 
 
 if __name__ == "__main__":

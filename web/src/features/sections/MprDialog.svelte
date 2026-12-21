@@ -1376,6 +1376,41 @@
       flex: 1 1 min(7rem, 100%);
       min-width: 0;
     }
+    /* On a sideways phone the full-width square is taller than the window: it takes the height the
+       header leaves, with its heading and slider beside it, and the pickers share a line. */
+    @media (max-height: 480px) and (orientation: landscape) {
+      .mpr:is([data-single-plane], [data-series]) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: var(--space-4);
+      }
+      .mpr > :global(:not(.mpr-layout, .mpr-plane-picker)) {
+        grid-column: 1 / -1;
+      }
+      .mpr[data-single-plane] .plane {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        column-gap: var(--space-4);
+      }
+      .mpr[data-single-plane] .picture {
+        grid-column: 1;
+        grid-row: 1 / -1;
+        width: min(
+          50vw,
+          100dvh - var(--header-clearance, var(--header-height)) - 2 * var(--space-4)
+        );
+        margin-top: 0;
+      }
+      .mpr[data-single-plane] h3 {
+        grid-column: 2;
+      }
+      .mpr[data-single-plane] .plane :global(.save) {
+        grid-column: 3;
+      }
+      .mpr[data-single-plane] .position {
+        grid-column: 2 / -1;
+        grid-row: 2;
+        align-self: start;
+      }
+    }
     .mpr :global(:is(.mpr-plane-picker, .mpr-layout, .mpr-overlay)) {
       flex-wrap: wrap;
     }

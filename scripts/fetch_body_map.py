@@ -10,7 +10,6 @@ reads them.
 """
 
 import argparse
-import json
 import sys
 from pathlib import Path
 
@@ -22,7 +21,7 @@ from scipy.io import loadmat
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.layers import body_map
-from brain_model.sources import HEMISPHERES, ROOT, sha256
+from brain_model.sources import HEMISPHERES, ROOT, replace_sources, sha256
 from scripts.download import download_file
 
 CACHE = ROOT / "data/cache"
@@ -69,24 +68,15 @@ def vertex_values(image, points):
 
 def record(written, definition):
     fusion = definition["registration_fusion"]
-    path = ROOT / "data/sources.json"
-    provenance = json.loads(path.read_text(encoding="utf-8"))
-    for target, source, prefix in written:
-        relative = target.relative_to(ROOT).as_posix()
-        mapping = fusion["files"][prefix]
-        provenance["sources"] = [entry for entry in provenance["sources"] if entry["path"] != relative] + [{
-            "path": relative,
-            "sha256": sha256(target),
-            "derived_from": [
-                {"url": source["url"], "sha256": source["sha256"]},
-                {"url": fusion["url"] + mapping["file"], "sha256": mapping["sha256"]},
-            ],
-            "procedure": PROCEDURE,
-            "citation": definition["citations"][0]["doi"],
-            "license": definition["license"],
-        }]
-        print(f"recorded {relative}")
-    path.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
+    replace_sources((target, {
+        "derived_from": [
+            {"url": source["url"], "sha256": source["sha256"]},
+            {"url": fusion["url"] + fusion["files"][prefix]["file"], "sha256": fusion["files"][prefix]["sha256"]},
+        ],
+        "procedure": PROCEDURE,
+        "citation": definition["citations"][0]["doi"],
+        "license": definition["license"],
+    }) for target, source, prefix in written)
 
 
 def main():

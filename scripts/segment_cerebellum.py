@@ -8,7 +8,6 @@ and the lobules are written back onto it unresampled.
 """
 
 import argparse
-import json
 import os
 import subprocess
 import sys
@@ -20,7 +19,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.labels import cerebellum
-from brain_model.sources import ROOT, read_config, sha256
+from brain_model.sources import ROOT, read_config, replace_sources, sha256
 
 CACHE = ROOT / "data/cache"
 FASTSURFER = {
@@ -87,15 +86,8 @@ def lobules_on_orig(orig, output):
 
 
 def record_source(config, path, threads):
-    manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text(encoding="utf-8"))
     orig = config["source_directory"] / "mri/orig.mgz"
-    relative = path.relative_to(ROOT).as_posix()
-    provenance["sources"] = [
-        source for source in provenance["sources"] if source["path"] != relative
-    ] + [{
-        "path": relative,
-        "sha256": sha256(path),
+    replace_sources([(path, {
         "anatomy": config["anatomy"]["id"],
         "optional": True,
         "derived_from": [
@@ -110,9 +102,7 @@ def record_source(config, path, threads):
         ),
         "citation": cerebellum.CITATION,
         "license": "FastSurfer is Apache-2.0; its CerebNet checkpoints v1.0.0 (doi:10.5281/zenodo.10390742) are CC BY 4.0.",
-    }]
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print(f"recorded {relative}")
+    })])
 
 
 def main():

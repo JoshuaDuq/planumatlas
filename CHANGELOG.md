@@ -239,6 +239,22 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Fixed
 
+- On a phone, the brain fills the stage again beside a function's colour key, and the scale bar fits
+  beside the orientation control. Yeo 7 and other network keys stay in one column.
+- On a landscape phone, **Linked MRI** shows the whole slice beside its slider, and the loading message
+  stays clear of the sheet. **Linked MRI** opens on the plane the brain is cut along where one plane
+  fits.
+- An embedded view's section controls are legible on the dark stage, and its caption fits a narrow frame.
+- On a phone, a failed atlas download closes the top bar's lists, so its message and **Retry** show.
+- **Find tracts by cortical region** says when it is loading, and its action bar stays above the column
+  heads.
+- A tap reads a cell of the network correlation matrix. **Retry** after a failed download moves focus to
+  the title.
+- Pressing a search result no longer leaves a tooltip over the tabs.
+- Columns line up in function comparisons and in **Table of peaks**. In French, stroke case names stay
+  on one line, **Compare dot positions** uses the app's number format, and missing spaces before colons
+  are added.
+- The visual field and language maps have headings in order for screen readers.
 - A repeat visit keeps every file of the app in the browser. The store held 160 files and a build has
   183, so each page load dropped some, and the views that need them did not open offline.
 - The README and the methods pages match the published validation files again. Drifted counts are

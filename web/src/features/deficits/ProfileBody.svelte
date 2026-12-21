@@ -133,7 +133,10 @@
 {/if}
 <div class="profile-notes">
   <p class="note caveat">{text.referenceOnly}</p>
-  <p class="note sources">{text.sources} · {text.revised}: {clinical.revised}</p>
+  <p class="note sources">
+    {text.sources} · {text.revised}{lang === 'fr' ? '\u202f:' : ':'}
+    {clinical.revised}
+  </p>
   <p class="note methods"><MethodsLink page="deficits" {lang} /></p>
 </div>
 

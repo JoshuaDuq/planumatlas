@@ -371,7 +371,10 @@
    "[\"Alpha\"] → \"Placée en Alpha sur ce cerveau (RAS de surface)\"",
    "[\"\"] → \"Placée en  sur ce cerveau (RAS de surface)\""
   ],
-  "at": "À ce point",
+  "at": [
+   "[\"Alpha\"] → \"À ce point<NNBSP>: Alpha\"",
+   "[\"\"] → \"À ce point<NNBSP>: \""
+  ],
   "readsAs": [
    "[\"Alpha\"] → \"Gabarit non précisé<NNBSP>: lue dans Alpha.\"",
    "[\"\"] → \"Gabarit non précisé<NNBSP>: lue dans .\""
@@ -433,6 +436,10 @@
    "oblique": "Décalage normal depuis l’origine (mm)"
   },
   "exactPositionAria": "Position exacte de coupe en millimètres",
+  "positionRange": [
+   "[\"Alpha\",\"\"] → \"Saisissez une position de Alpha à <NNBSP>mm.\"",
+   "[\"\",\"Alpha\"] → \"Saisissez une position de  à Alpha<NNBSP>mm.\""
+  ],
   "tilt": "Inclinaison depuis l’axe axial",
   "azimuth": "Rotation autour de l’axe supérieur",
   "tiltShort": "Inclinaison",
@@ -1708,7 +1715,7 @@
    "circuit": "circuit",
    "step": "étape du circuit",
    "route": "trajet complet",
-   "map": "carte du champ visuel",
+   "map": "carte des circuits",
    "dot": "point du champ visuel",
    "lang": "langue",
    "hidden": "parties masquées",
@@ -3109,6 +3116,33 @@
    "posterior": "depuis l’arrière",
    "superior": "depuis le haut",
    "inferior": "depuis le bas"
+  },
+  "adjective": {
+   "sagittal": "sagittale",
+   "coronal": "coronale",
+   "axial": "axiale"
+  },
+  "saved": [
+   "[\"Alpha\"] → \"Coupe Alpha enregistrée au format PNG.\"",
+   "[\"\"] → \"Coupe  enregistrée au format PNG.\""
+  ],
+  "canvasAria": [
+   "[\"Alpha\",\"\"] → \"Coupe IRM Alpha. Cliquez pour placer le réticule<NNBSP>; utilisez le curseur de position pour changer de coupe. .\"",
+   "[\"\",\"Alpha\"] → \"Coupe IRM . Cliquez pour placer le réticule<NNBSP>; utilisez le curseur de position pour changer de coupe. Alpha.\""
+  ],
+  "edges": {
+   "top": "en haut",
+   "right": "à droite",
+   "bottom": "en bas",
+   "left": "à gauche"
+  },
+  "direction": {
+   "R": "droite du patient",
+   "L": "gauche du patient",
+   "S": "supérieur",
+   "I": "inférieur",
+   "P": "postérieur",
+   "A": "antérieur"
   }
  },
  "serial": {

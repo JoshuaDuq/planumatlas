@@ -40,9 +40,9 @@
 
 {#if model.open}
   <section class="body-map" aria-labelledby="body-map-title">
-    <h3 id="body-map-title" class="title" data-circuit-title tabindex="-1" bind:this={title}>
+    <h2 id="body-map-title" class="title" data-circuit-title tabindex="-1" bind:this={title}>
       {name}
-    </h3>
+    </h2>
     <p class="intro">{copy.intro}</p>
     <ChoiceGroup
       class="parts"
@@ -79,7 +79,7 @@
     </table>
     <p class="note">{copy.sides}</p>
 
-    <h4 class="heading">{copy.limits}</h4>
+    <h3 class="heading">{copy.limits}</h3>
     <ul class="limits">
       <li>{copy.group(record.people)}</li>
       <li>{copy.floor(record.floor.d)}</li>
@@ -88,7 +88,7 @@
       <li>{copy.five}</li>
     </ul>
 
-    <h4 class="heading">{copy.sources}</h4>
+    <h3 class="heading">{copy.sources}</h3>
     <ul class="sources">
       {#each sources as [href, name] (href)}
         <li>
@@ -143,7 +143,7 @@
       line-height: var(--lh-caption);
     }
     .heading {
-      /* All four sides: an h4 keeps the browser's 1.33em below it, which outweighs what follows. */
+      /* All four sides: an h3 keeps the browser's 1em below it, which outweighs what follows. */
       margin: var(--space-5) 0 0;
       font-size: var(--text-ui);
       font-weight: 600;

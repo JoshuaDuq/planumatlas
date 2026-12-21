@@ -23,7 +23,14 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.layers import julich_probabilities as layer
-from brain_model.sources import ROOT, read_config, sha256, tree_sha256, write_json
+from brain_model.sources import (
+    ROOT,
+    read_config,
+    replace_sources,
+    sha256,
+    tree_sha256,
+    write_json,
+)
 from scripts.download import download_file
 
 CACHE = ROOT / "data/cache/julich-brain"
@@ -167,27 +174,19 @@ def main():
 
 
 def record_sources(definition, paths):
-    manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text(encoding="utf-8"))
     origin = [
         {"url": f"{definition['bucket']}/{definition[key]['folder']}/", "tree_sha256": definition[key]["tree_sha256"]}
         for key in ("maps", "mpm")
     ]
-    for path in paths:
-        relative = path.relative_to(ROOT).as_posix()
-        provenance["sources"] = [source for source in provenance["sources"] if source["path"] != relative] + [{
-            "path": relative,
-            "sha256": sha256(path),
-            "derived_from": origin,
-            "procedure": (
-                "scripts/fetch_julich_probabilities.py: Julich-Brain 3.1's 207-area MNI152 probability maps, "
-                "each value rounded to 1/255, stored sparse with their area table"
-            ),
-            "citation": definition["dataset"],
-            "license": definition["license"],
-        }]
-        print(f"recorded {relative}")
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
+    replace_sources((path, {
+        "derived_from": origin,
+        "procedure": (
+            "scripts/fetch_julich_probabilities.py: Julich-Brain 3.1's 207-area MNI152 probability maps, "
+            "each value rounded to 1/255, stored sparse with their area table"
+        ),
+        "citation": definition["dataset"],
+        "license": definition["license"],
+    }) for path in paths)
 
 
 if __name__ == "__main__":

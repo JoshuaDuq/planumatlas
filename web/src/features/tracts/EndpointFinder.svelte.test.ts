@@ -44,3 +44,52 @@ test('offers Retry when the run record fails to download, and opens once it arri
   expect(readDiffusionAsset).toHaveBeenCalledTimes(2);
   vi.restoreAllMocks();
 });
+
+/** The finder over CDMD's tracts, open. */
+function open() {
+  const catalog = tractCatalog('cdmd');
+  return render(EndpointFinder, {
+    open: true,
+    catalog,
+    manifest: manifest as unknown as Manifest,
+    ends: tractEnds(catalog)!,
+    lang: 'en',
+    draw: async () => {},
+    minimum: MINIMUM_LENGTH.min,
+  });
+}
+const record = () => ({
+  url: 'provenance.json',
+  buffer: new TextEncoder().encode(JSON.stringify(provenance)).buffer,
+});
+
+test('says it is loading until the run record arrives', async () => {
+  let arrive!: (value: ReturnType<typeof record>) => void;
+  readDiffusionAsset.mockReturnValueOnce(new Promise((resolve) => (arrive = resolve)));
+  await open();
+  const dialog = document.querySelector('dialog[open]')!;
+  expect(dialog.querySelector('[role="status"]')?.textContent).toBe('Loading reference dataset…');
+  arrive(record());
+  await expect.poll(() => dialog.querySelector('.content')).not.toBeNull();
+  expect(dialog.textContent).not.toContain('Loading reference dataset…');
+});
+
+test('the draw bar stays over the sticky column heads where they meet', async () => {
+  readDiffusionAsset.mockResolvedValueOnce(record());
+  await open();
+  const dialog = document.querySelector<HTMLElement>('dialog[open]')!;
+  await expect.poll(() => dialog.querySelector('button.region')).not.toBeNull();
+  dialog.querySelector<HTMLButtonElement>('button.region')!.click();
+  await expect.poll(() => dialog.querySelector('.draw .primary')).not.toBeNull();
+  const heads = dialog.querySelector('thead')!;
+  const bar = dialog.querySelector('.draw')!;
+  // The dialog ends where the heads do, so the bar stands on them.
+  dialog.style.height = `${heads.getBoundingClientRect().bottom - dialog.getBoundingClientRect().top}px`;
+  dialog.style.minHeight = '0';
+  await expect
+    .poll(() => bar.getBoundingClientRect().top < heads.getBoundingClientRect().bottom)
+    .toBe(true);
+  const box = heads.getBoundingClientRect();
+  const y = Math.max(box.top, bar.getBoundingClientRect().top) + 4;
+  expect(bar.contains(document.elementFromPoint(box.left + 8, y))).toBe(true);
+});

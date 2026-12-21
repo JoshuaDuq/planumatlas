@@ -151,6 +151,8 @@
     }
     /* Over the drawn cortex the dark scene shows through, in both themes, and the bar keeps its tokens. */
     .stage-status[data-cortex] {
+      /* Centred on the visible stage: a sideways phone's sheet covers its left. */
+      inset-inline: var(--vis-left, 0px) var(--vis-right, 0px);
       place-content: end center;
       padding-bottom: var(--space-8);
       background: none;

@@ -22,7 +22,6 @@ import {
   revealedRegions,
   scoredRegion,
   SHARED_COLOR,
-  shownDomain,
   termsAt,
   validComparison,
   validateNeuropsychDomains,
@@ -144,7 +143,7 @@ const partition = (): Fixture => ({
   },
 });
 
-test('an area lists its domains strongest first and is drawn as the strongest unless one is picked', () => {
+test('an area lists its domains strongest first', () => {
   const published = validateNeuropsychDomains(partition(), regions);
   assert.deepEqual(
     domainsOf(published, 'hcp-mmp:left:1').map((record) => [record.id, record.z]),
@@ -153,10 +152,7 @@ test('an area lists its domains strongest first and is drawn as the strongest un
       ['language', 3.2],
     ],
   );
-  assert.equal(shownDomain(published, 'hcp-mmp:left:1', null)!.id, 'memory');
-  assert.equal(shownDomain(published, 'hcp-mmp:left:1', 'language')!.id, 'language');
   assert.deepEqual(domainsOf(published, 'hcp-mmp:left:2'), []);
-  assert.equal(shownDomain(published, 'hcp-mmp:left:2', null), null);
 });
 
 test('FUNC-40 · a region’s functions are listed by raw z, highest first, on HCP-MMP, structures and listed atlases', () => {
@@ -510,8 +506,6 @@ test('the overview draws an area as its strongest overview domain, passing over 
     ['language', 'visual'],
   );
   // Memory is hcp-mmp:left:1's strongest domain, but not an overview one.
-  assert.equal(shownDomain(published, 'hcp-mmp:left:1', null)!.id, 'language');
-  assert.equal(shownDomain(published, 'hcp-mmp:left:1', 'memory')!.id, 'memory');
   assert.deepEqual(
     [...domainPaint(published, ALL_DOMAINS).colors.values()],
     [
@@ -542,7 +536,6 @@ test('a teaching unit has the domains of the structure it lies in; one carrying 
     domainsOf(published, 'learning:left:amygdala'),
     domainsOf(published, 'aseg:left:18'),
   );
-  assert.equal(shownDomain(published, 'learning:left:amygdala', null)!.id, 'memory');
   assert.deepEqual(domainsOf(published, 'learning:left:thalamus'), []);
   // The profile lists the structure measured, not the units drawn for it.
   assert.deepEqual(

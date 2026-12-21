@@ -105,6 +105,26 @@ describe('NETM-04 the network matrix dialog', () => {
       .toBe('Point at a cell to read its correlation.');
   });
 
+  test('a tapped cell stays read once the finger lifts', async () => {
+    await render(NetworkMatrixDialog, props(true));
+    await loaded();
+    const canvas = dialog()!.querySelector('canvas')!;
+    const box = canvas.getBoundingClientRect();
+    const n = matrix.parcels.length;
+    const at = {
+      pointerType: 'touch',
+      clientX: box.left + (150.5 * box.width) / n,
+      clientY: box.top + (3.5 * box.height) / n,
+      bubbles: true,
+    };
+    // A tap that does not move sends no pointermove.
+    for (const type of ['pointerdown', 'pointerup', 'pointerleave'])
+      canvas.dispatchEvent(new PointerEvent(type, at));
+    await expect
+      .poll(() => dialog()!.querySelector('.matrix-readout')!.textContent)
+      .toContain(`r ${pairR(matrix, 3, 150)!.toFixed(2)}`);
+  });
+
   test('tables the networks’ means, and says which network forms no block and why', async () => {
     await render(NetworkMatrixDialog, props(true));
     await loaded();
@@ -158,8 +178,11 @@ describe('NETM-04 the network matrix dialog', () => {
     await expect
       .poll(() => dialog()?.querySelector('[role="alert"]')?.textContent)
       .toBe('The matrix could not be loaded.');
-    dialog()!.querySelector<HTMLButtonElement>('.matrix-status + button')!.click();
+    const again = dialog()!.querySelector<HTMLButtonElement>('.matrix-status + button')!;
+    again.focus();
+    again.click();
     await loaded();
+    expect(document.activeElement).toBe(dialog()!.querySelector('h2'));
     expect(fetchAsset).toHaveBeenCalledTimes(2);
     vi.restoreAllMocks();
   });

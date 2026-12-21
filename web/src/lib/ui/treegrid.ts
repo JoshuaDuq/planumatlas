@@ -49,21 +49,6 @@ export function visibleRows<T>(
   });
 }
 
-/** Every parent's id: the set of "expand all". Collapse all is the empty set. */
-export function expandableIds<T>(nodes: readonly TreegridNode<T>[]): Set<string> {
-  const ids = new Set<string>();
-  const walk = (list: readonly TreegridNode<T>[]) => {
-    for (const node of list) {
-      if (node.children?.length) {
-        ids.add(node.id);
-        walk(node.children);
-      }
-    }
-  };
-  walk(nodes);
-  return ids;
-}
-
 export type RowAction =
   | 'next'
   | 'previous'

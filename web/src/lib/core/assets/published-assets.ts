@@ -89,6 +89,3 @@ export async function reloadWithoutStoredModels(): Promise<void> {
   }
   globalThis.location.reload();
 }
-
-/** The same instruction, for loaders that build their own request. */
-export const REVALIDATE_HEADER = { 'Cache-Control': 'no-cache' };

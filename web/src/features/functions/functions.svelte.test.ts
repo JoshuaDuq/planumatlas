@@ -1191,6 +1191,11 @@ describe('compare', () => {
     // A shared area says both z, each named for a screen reader.
     expect(sharedRows[0]!.querySelectorAll('.area-z').length).toBe(2);
     expect(sharedRows[0]!.textContent).toMatch(/, Working memory z .*, Attention z /);
+    // Both z columns keep one width, whichever rows carry a second decimal.
+    const widths = [...shared.querySelectorAll('.area-z')].map(
+      (z) => z.getBoundingClientRect().width,
+    );
+    expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(0.5);
     // Each function links to its own profile.
     await userEvent.click(
       document.querySelector<HTMLElement>('.profile [data-function="attention"]')!,

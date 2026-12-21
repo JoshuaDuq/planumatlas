@@ -371,7 +371,10 @@
    "[\"Alpha\"] → \"Lands at Alpha on this brain (surface RAS)\"",
    "[\"\"] → \"Lands at  on this brain (surface RAS)\""
   ],
-  "at": "At that point",
+  "at": [
+   "[\"Alpha\"] → \"At that point: Alpha\"",
+   "[\"\"] → \"At that point: \""
+  ],
   "readsAs": [
    "[\"Alpha\"] → \"Template not stated: read as Alpha.\"",
    "[\"\"] → \"Template not stated: read as .\""
@@ -433,6 +436,10 @@
    "oblique": "Normal offset from origin (mm)"
   },
   "exactPositionAria": "Exact cut position in millimetres",
+  "positionRange": [
+   "[\"Alpha\",\"\"] → \"Enter a position from Alpha to <NNBSP>mm.\"",
+   "[\"\",\"Alpha\"] → \"Enter a position from  to Alpha<NNBSP>mm.\""
+  ],
   "tilt": "Tilt from axial",
   "azimuth": "Rotation around superior axis",
   "tiltShort": "Tilt",
@@ -1708,7 +1715,7 @@
    "circuit": "circuit",
    "step": "circuit step",
    "route": "whole route",
-   "map": "visual field map",
+   "map": "circuit map",
    "dot": "visual field dot",
    "lang": "language",
    "hidden": "hidden parts",
@@ -3109,6 +3116,33 @@
    "posterior": "from behind",
    "superior": "from above",
    "inferior": "from below"
+  },
+  "adjective": {
+   "sagittal": "sagittal",
+   "coronal": "coronal",
+   "axial": "axial"
+  },
+  "saved": [
+   "[\"Alpha\"] → \"Saved the Alpha section as a PNG.\"",
+   "[\"\"] → \"Saved the  section as a PNG.\""
+  ],
+  "canvasAria": [
+   "[\"Alpha\",\"\"] → \"Alpha MRI. Click to place the crosshair; use the position slider to change slice. .\"",
+   "[\"\",\"Alpha\"] → \" MRI. Click to place the crosshair; use the position slider to change slice. Alpha.\""
+  ],
+  "edges": {
+   "top": "at the top",
+   "right": "at the right",
+   "bottom": "at the bottom",
+   "left": "at the left"
+  },
+  "direction": {
+   "R": "patient right",
+   "L": "patient left",
+   "S": "superior",
+   "I": "inferior",
+   "P": "posterior",
+   "A": "anterior"
   }
  },
  "serial": {

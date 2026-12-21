@@ -575,7 +575,7 @@
       align-items: center;
       justify-content: flex-end;
       gap: 3px;
-      min-width: 3.5ch;
+      min-width: 4.5ch;
     }
     .z-mark {
       width: 6px;
@@ -583,7 +583,7 @@
       border-radius: 50%;
     }
     [data-compare-section='shared'] .area-z {
-      min-width: 3.5ch;
+      min-width: 4.5ch;
       text-align: right;
     }
 

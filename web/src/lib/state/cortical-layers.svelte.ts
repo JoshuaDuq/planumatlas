@@ -2,9 +2,7 @@ import { fetchAsset } from '../core/assets/asset-cache.ts';
 import { validateCorticalLayers } from '../core/catalog/cortical-layers.ts';
 import type { CorticalLayers } from '../core/catalog/cortical-layers.ts';
 import type { Region } from '../types/index.ts';
-import { createDownload, type DownloadState } from './download.svelte.ts';
-
-export type CorticalLayersState = DownloadState<CorticalLayers>;
+import { createDownload } from './download.svelte.ts';
 
 /**
  * BigBrain's cortical layers, downloaded once, when a cortical region's sheet first asks for them; a
