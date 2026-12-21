@@ -20,7 +20,7 @@ from brain_model.layers.cortical_layers import (
     layer_path,
     read_definition,
 )
-from brain_model.sources import ROOT, sha256
+from brain_model.sources import ROOT, replace_sources, sha256
 
 CACHE = ROOT / "data/cache/cortical-layers/cells"
 PATCH_FILES = ("segments.txt", "layerinfo.txt", "0.json")
@@ -135,19 +135,13 @@ def main():
 
 
 def record(definition, layers, origins):
-    manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text(encoding="utf-8"))
-    entries = [{
-        "path": path.relative_to(ROOT).as_posix(),
-        "sha256": sha256(path),
+    entries = [(path, {
         "url": url,
         "procedure": "scripts/fetch_cortical_layers.py: copied unchanged from the BigBrainWarp share",
         "citation": definition["collection"]["doi"],
         "license": definition["license"],
-    } for path, url in layers]
-    entries.append({
-        "path": CELLS.relative_to(ROOT).as_posix(),
-        "sha256": sha256(CELLS),
+    }) for path, url in layers]
+    entries.append((CELLS, {
         "derived_from": [*origins, "config/cortical-layers.yaml"],
         "procedure": (
             "scripts/fetch_cortical_layers.py: each pinned patch's segmented cells counted per layer, "
@@ -155,11 +149,8 @@ def record(definition, layers, origins):
         ),
         "citation": ", ".join(dataset["doi"] for dataset in definition["cells"]["datasets"]),
         "license": definition["license"],
-    })
-    paths = {entry["path"] for entry in entries}
-    provenance["sources"] = [entry for entry in provenance["sources"] if entry["path"] not in paths] + entries
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print(f"recorded {', '.join(sorted(paths))}")
+    }))
+    replace_sources(entries)
 
 
 if __name__ == "__main__":

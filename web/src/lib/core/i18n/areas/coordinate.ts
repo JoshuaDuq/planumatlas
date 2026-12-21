@@ -16,7 +16,7 @@ export const en = {
   reportTitle: 'Published coordinate',
   entered: (point: string, space: string) => `${point} in ${space}`,
   landed: (point: string) => `Lands at ${point} on this brain (surface RAS)`,
-  at: 'At that point',
+  at: (what: string) => `At that point: ${what}`,
   readsAs: (space: string) => `Template not stated: read as ${space}.`,
   alternativesNote:
     'Read in another template, the same numbers land elsewhere (offsets measured over template cortex):',
@@ -64,7 +64,7 @@ export const fr: typeof en = {
   reportTitle: 'Coordonnée publiée',
   entered: (point: string, space: string) => `${point} dans ${space}`,
   landed: (point: string) => `Placée en ${point} sur ce cerveau (RAS de surface)`,
-  at: 'À ce point',
+  at: (what: string) => `À ce point\u202f: ${what}`,
   readsAs: (space: string) => `Gabarit non précisé : lue dans ${space}.`,
   alternativesNote:
     'Lus dans un autre gabarit, les mêmes nombres se placent ailleurs (écarts mesurés sur le cortex du gabarit)\u202f:',

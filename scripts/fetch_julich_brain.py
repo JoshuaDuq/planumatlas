@@ -8,7 +8,6 @@ onto a subject like HCP-MMP1.0. The licence travels with the published files.
 """
 
 import argparse
-import json
 import sys
 from pathlib import Path
 
@@ -18,7 +17,7 @@ from nibabel.freesurfer.io import read_annot, read_geometry, write_annot
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from brain_model.sources import ROOT, read_config, sha256
+from brain_model.sources import ROOT, read_config, replace_sources, sha256
 from scripts.download import download_file
 
 BUCKET = "https://data-proxy.ebrains.eu/api/v1/buckets/d-f1fe19e8-99bd-44bc-9616-a52850680777"
@@ -70,26 +69,16 @@ def as_annotation(gifti, vertex_count):
 
 
 def record_sources(config, paths, origins):
-    manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text(encoding="utf-8"))
-    for path, origin in zip(paths, origins):
-        relative = path.relative_to(ROOT).as_posix()
-        provenance["sources"] = [
-            source for source in provenance["sources"] if source["path"] != relative
-        ] + [{
-            "path": relative,
-            "sha256": sha256(path),
-            "anatomy": config["anatomy"]["id"],
-            "derived_from": origin,
-            "procedure": (
-                "scripts/fetch_julich_brain.py: Julich-Brain 3.1's fsaverage maximum-probability "
-                "map, GIFTI label keys and table written unchanged as a FreeSurfer annotation"
-            ),
-            "citation": CITATION,
-            "license": LICENSE,
-        }]
-        print(f"recorded {relative}")
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
+    replace_sources((path, {
+        "anatomy": config["anatomy"]["id"],
+        "derived_from": origin,
+        "procedure": (
+            "scripts/fetch_julich_brain.py: Julich-Brain 3.1's fsaverage maximum-probability "
+            "map, GIFTI label keys and table written unchanged as a FreeSurfer annotation"
+        ),
+        "citation": CITATION,
+        "license": LICENSE,
+    }) for path, origin in zip(paths, origins))
 
 
 def main():

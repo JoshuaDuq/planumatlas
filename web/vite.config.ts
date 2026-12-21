@@ -8,6 +8,7 @@ import { brainchopGlue } from './build/brainchop-glue.ts';
 import { contentSecurityPolicy } from './build/content-security-policy.ts';
 import { publishedAssets } from './build/published-files.ts';
 import { referenceLibrary } from './build/references.ts';
+import { regionOverlaps } from './build/region-overlaps.ts';
 import { ASSET_BASE } from './build/site.ts';
 import { yamlRecords } from './build/yaml-records.ts';
 
@@ -78,6 +79,7 @@ export default defineConfig({
     yamlRecords(),
     publishedAssets(),
     referenceLibrary(),
+    regionOverlaps(),
     contentSecurityPolicy(),
     brainchopGlue(),
   ],

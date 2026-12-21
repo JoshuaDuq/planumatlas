@@ -5,7 +5,6 @@ import agreement from '../../../../public/models/cdmd/segmentation-agreement.jso
 import retinotopy from '../../../../public/models/cdmd/retinotopy.json' with { type: 'json' };
 import { parseVisualAreaAnchors } from '../core/learning/visual-field.ts';
 import type { Manifest } from '../types/index.ts';
-import { HIGH_FREQUENCY_EVENTS } from './api.ts';
 import type { SegmentationAgreementData } from './api.ts';
 import { defineEngineContract } from './fake/contract-suite.ts';
 import { createFakeEngine } from './fake.ts';
@@ -32,10 +31,6 @@ const create = () =>
 defineEngineContract('fake', create, {});
 
 describe('the fake engine', () => {
-  it('names the per-frame events', () => {
-    assert.deepEqual([...HIGH_FREQUENCY_EVENTS], ['camera', 'hover', 'viewport']);
-  });
-
   it('records the application’s calls in order, and no getter or event', () => {
     const engine = create();
     engine.model.setHemisphere('left');

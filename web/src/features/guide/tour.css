@@ -4,20 +4,20 @@
 @layer features {
   .driver-popover.guide-card {
     --driver-popover-font-family: var(--font-ui);
+    --guide-pad: var(--space-5);
     box-sizing: border-box;
     width: min(340px, calc(100vw - var(--space-8)));
     min-width: 0;
     max-width: none;
     max-height: calc(100dvh - var(--space-4));
-    padding: var(--space-5);
+    padding: var(--guide-pad);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-panel);
     background: var(--surface-base);
     color: var(--text-primary);
     box-shadow: var(--shadow-popover);
   }
-  /* Stepping aside from a panel the reader works in (tour.ts clearPanels); aside, its arrow would
-     point past the control, which keeps its ring. */
+  /* Moving to another seat (tour.ts). */
   .driver-popover.guide-card {
     transition: translate var(--ui-transition) var(--ease-ui);
   }
@@ -31,12 +31,13 @@
   }
   .guide-card[data-scrollable] .driver-popover-footer {
     position: sticky;
-    bottom: calc(0px - var(--space-5));
-    margin-bottom: calc(0px - var(--space-5));
-    padding-block: var(--space-2) var(--space-5);
+    bottom: calc(0px - var(--guide-pad));
+    margin-bottom: calc(0px - var(--guide-pad));
+    padding-block: var(--space-2) var(--guide-pad);
     background: var(--surface-base);
   }
-  .guide-card[data-aside] .driver-popover-arrow {
+  /* A card in its seat is not beside the control it is about, which wears a ring instead. */
+  .guide-card .driver-popover-arrow {
     display: none;
   }
   .guide-card .driver-popover-title {
@@ -44,9 +45,6 @@
     font-size: var(--text-title);
     font-weight: 600;
     line-height: var(--lh-title);
-  }
-  .guide-card:has(.guide-skip) .driver-popover-title {
-    padding-inline-end: 0;
   }
   .guide-card .driver-popover-description {
     margin-top: var(--space-2);
@@ -64,63 +62,98 @@
     font-size: 20px;
     line-height: var(--control-height);
   }
-  /* The first card's language choice: each name in its own language, drawn as the segmented control. */
-  .guide-card .guide-languages {
-    display: flex;
-    width: fit-content;
-    gap: 2px;
-    margin-top: var(--space-4);
-    padding: 2px;
-    border-radius: var(--radius-control);
-    background: var(--surface-tonal);
+  /* The list of topics: rows to the card's edges, each a name over what it covers. */
+  .guide-card .guide-topics {
+    margin: var(--space-3) calc(0px - var(--space-3)) 0;
+    padding: 0;
+    list-style: none;
   }
-  .guide-card .guide-languages button {
-    min-height: calc(var(--control-height) - 4px);
-    padding: 0 var(--space-3);
+  .guide-card .guide-topics li + li {
+    border-top: 1px solid var(--border-subtle);
+  }
+  .guide-card .guide-topics button {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: var(--space-3);
+    width: 100%;
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
     border: 0;
-    border-radius: var(--radius-small);
-    background: transparent;
-    color: var(--text-secondary);
-    font: inherit;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background-color var(--ui-transition) var(--ease-ui);
-  }
-  .guide-card .guide-languages button[aria-pressed='true'] {
-    background: var(--surface-raised);
+    border-radius: var(--radius-control);
+    background: none;
     color: var(--text-primary);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .guide-card .guide-topics button::after {
+    content: '';
+    grid-area: 1 / 2 / span 2;
+    width: 7px;
+    height: 7px;
+    border: solid var(--text-tertiary);
+    border-width: 1.5px 1.5px 0 0;
+    rotate: 45deg;
+  }
+  .guide-card .guide-topics button:has(.guide-topic-seen)::after {
+    content: none;
+  }
+  .guide-card .guide-topic-name {
+    grid-area: 1 / 1;
     font-weight: 600;
-    box-shadow: inset 0 0 0 1px var(--thumb-ring);
-    cursor: default;
   }
-  .guide-card .guide-languages button:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: -2px;
+  .guide-card :is(.guide-topic-covers, .guide-topic-seen, .guide-kept) {
+    color: var(--text-secondary);
+    font-size: var(--text-caption);
+    line-height: var(--lh-caption);
   }
-  @media (pointer: coarse) {
-    .guide-card .guide-languages button {
-      min-height: 44px;
+  .guide-card .guide-topic-covers {
+    grid-area: 2 / 1;
+  }
+  .guide-card .guide-topic-seen {
+    grid-area: 1 / 2 / span 2;
+  }
+  .guide-card .guide-kept {
+    margin: var(--space-3) 0 0;
+  }
+  /* A phone's card spans the screen: fewer lines, so more of the brain over it. */
+  @media (max-width: 800px), (max-height: 480px) and (orientation: landscape) {
+    @media (orientation: portrait) {
+      .driver-popover.guide-card {
+        --guide-pad: var(--space-4);
+        width: calc(100vw - var(--space-4));
+      }
+      .guide-card .driver-popover-close-btn {
+        top: var(--space-2);
+        right: var(--space-2);
+      }
+      .guide-card .driver-popover-description {
+        margin-top: var(--space-1);
+      }
+      .guide-card .driver-popover-footer {
+        margin-top: var(--space-3);
+      }
+      /* The region choice fits above a sheet raised to its full height. */
+      .driver-popover.guide-card[data-stop='openRegion'] {
+        padding-block: var(--space-3);
+      }
+      .guide-card[data-stop='openRegion'] .guide-exercise {
+        margin-bottom: 0;
+      }
+      .guide-card[data-stop='openRegion'] .driver-popover-close-btn {
+        top: var(--space-1);
+      }
+      .guide-card[data-stop='openRegion'] .driver-popover-footer {
+        margin-top: var(--space-2);
+      }
+      /* The last list clears the card over the foot of the lists. */
+      :root[data-guide-showing] #masthead .masthead-data::after {
+        content: '';
+        display: block;
+        height: 40dvh;
+      }
     }
-  }
-  .guide-card .guide-rest {
-    display: block;
-    margin-top: var(--space-4);
-  }
-  /* Fit the exercise above a full portrait sheet while keeping the normal type and touch sizes. */
-  .driver-popover.guide-card[data-phone-choice] {
-    padding: var(--space-3) var(--space-4);
-  }
-  .guide-card[data-phone-choice] .guide-exercise {
-    margin-bottom: 0;
-  }
-  .guide-card[data-phone-choice] .driver-popover-close-btn {
-    top: var(--space-1);
-  }
-  .guide-card[data-phone-choice] .driver-popover-description {
-    margin-top: var(--space-1);
-  }
-  .guide-card[data-phone-choice] .driver-popover-footer {
-    margin-top: var(--space-2);
   }
   .guide-card .guide-exercise {
     display: flex;
@@ -144,6 +177,12 @@
   }
   .guide-card[data-done] .guide-focus {
     visibility: hidden;
+  }
+  /* A touch screen has no arrow keys to use. */
+  @media (hover: none) and (pointer: coarse) {
+    .guide-card .guide-focus[data-keys] {
+      display: none;
+    }
   }
   /* Over a card that waits for the reader to act on the brain: an open ring, then a tick once done. */
   .guide-card .guide-try {
@@ -214,14 +253,20 @@
     background: var(--primary-fill);
     color: var(--primary-ink);
   }
-  /* The first stop has no way back: the button goes rather than sitting greyed out. */
-  .guide-card .driver-popover-prev-btn.driver-popover-btn-disabled {
-    display: none !important;
+  /* The first card's other language: a way out of the wrong one, not a step. */
+  .guide-card .guide-language {
+    border-color: transparent;
+    background: none;
+    color: var(--text-secondary);
   }
   .guide-card
     :is(.driver-popover-footer-btn, .driver-popover-close-btn, .guide-focus):focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+  }
+  .guide-card .guide-topics button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
   }
   .guide-card .driver-popover-footer-btn:active:not(:focus-visible) {
     transform: scale(var(--press-scale));
@@ -237,31 +282,13 @@
       border-color: var(--primary-fill-hover);
       background: var(--primary-fill-hover);
     }
-    .guide-card .guide-languages button:hover:not([aria-pressed='true']) {
-      background: var(--surface-tonal-hover);
-      color: var(--text-primary);
+    .guide-card .guide-topics button:hover {
+      background: var(--surface-hover);
     }
     .guide-card .driver-popover-close-btn:hover {
       background: var(--surface-hover);
       color: var(--text-primary);
     }
-  }
-
-  /* The arrow is one border of a zero box; only the side facing the target is drawn. */
-  .guide-card .driver-popover-arrow {
-    border: 6px solid transparent;
-  }
-  .guide-card .driver-popover-arrow-side-left {
-    border-left-color: var(--surface-base);
-  }
-  .guide-card .driver-popover-arrow-side-right {
-    border-right-color: var(--surface-base);
-  }
-  .guide-card .driver-popover-arrow-side-top {
-    border-top-color: var(--surface-base);
-  }
-  .guide-card .driver-popover-arrow-side-bottom {
-    border-bottom-color: var(--surface-base);
   }
 
   /* A stop dims nothing and lets every click through; a ring marks the control instead. The path's
@@ -287,20 +314,5 @@
      them would be cut off: only one edge of the tabs' ring showed, as a stray rule. */
   :root[data-guide-showing] :is(#workspace-panel, #sheet, .workspace-tabs).driver-active-element {
     outline-offset: -2px;
-  }
-}
-
-@layer a11y {
-  /* The segmented control's edges where tones fall away (ChoiceGroup.svelte). */
-  @media (prefers-contrast: more) {
-    .guide-card .guide-languages {
-      box-shadow: inset 0 0 0 1px var(--border-control);
-    }
-  }
-  @media (forced-colors: active) {
-    .guide-card .guide-languages button[aria-pressed='true'] {
-      outline: 2px solid Highlight;
-      outline-offset: -2px;
-    }
   }
 }

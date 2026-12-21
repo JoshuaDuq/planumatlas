@@ -52,6 +52,8 @@
     onselect: (value: string, from?: Element) => void;
     /** What an option shows. */
     option: Snippet<[SearchOption]>;
+    /** What stands between the field and the listbox, in `.search-under`, which an owner may pin. */
+    under?: Snippet;
     /** Sentences and their buttons. They sit after the listbox, which holds only options (navigator.js:412). */
     notes?: Snippet;
   }
@@ -68,12 +70,14 @@
     showShortcut,
     onselect,
     option,
+    under,
     notes,
   }: Props = $props();
 
   const uid = $props.id();
   const listId = `${uid}-list`;
   let input = $state<HTMLInputElement | null>(null);
+  let underField = $state<HTMLElement | null>(null);
 
   const flat = $derived(groups.flatMap((group) => group.options));
   // A list with nothing to arm is collapsed: the field is then not a combobox with a popup in view.
@@ -101,10 +105,10 @@
     row.scrollIntoView({ block: 'nearest' });
     const top = row.getBoundingClientRect().top;
     // A tall row can land by its foot, leaving its name behind the pinned field.
-    if (
-      (block === 'start' && top !== before) ||
-      (input && top < input.getBoundingClientRect().bottom)
-    ) {
+    const pinned = [input, underField].flatMap(
+      (node) => node?.getBoundingClientRect().bottom ?? [],
+    );
+    if ((block === 'start' && top !== before) || top < Math.max(...pinned)) {
       row.scrollIntoView({ block: 'start' });
     }
   }
@@ -217,6 +221,9 @@
       <kbd class="search-shortcut" aria-hidden="true">/</kbd>
     {/if}
   </div>
+  {#if under}
+    <div class="search-under" bind:this={underField}>{@render under()}</div>
+  {/if}
   <div id={listId} role="listbox" aria-label={listLabel} class="search-list" hidden={!expanded}>
     {#each groups as group, index (group.heading ?? index)}
       {#if group.heading !== undefined}

@@ -22,7 +22,7 @@ from scipy.stats import false_discovery_control
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.layers.disorder_effects import DATA, LICENSE, MEASURES, read_definition
-from brain_model.sources import ROOT, sha256
+from brain_model.sources import ROOT, replace_sources, sha256
 from scripts.download import download_file
 
 CACHE = ROOT / "data/cache/disorder-effects"
@@ -165,13 +165,9 @@ def main():
 
 
 def record(origins):
-    manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text(encoding="utf-8"))
     definition = read_definition()
-    entries = [
-        {
-            "path": DATA.relative_to(ROOT).as_posix(),
-            "sha256": sha256(DATA),
+    replace_sources([
+        (DATA, {
             "derived_from": origins[:-1],
             "procedure": (
                 "scripts/fetch_disorder_effects.py: each pinned ENIGMA Toolbox table's Cohen's d per region, "
@@ -180,18 +176,12 @@ def record(origins):
             ),
             "citation": f"https://pubmed.ncbi.nlm.nih.gov/{definition['source']['pmid']}/",
             "license": definition["license"],
-        },
-        {
-            "path": LICENSE.relative_to(ROOT).as_posix(),
-            "sha256": sha256(LICENSE),
+        }),
+        (LICENSE, {
             "url": origins[-1]["url"],
             "license": definition["license"],
-        },
-    ]
-    paths = {entry["path"] for entry in entries}
-    provenance["sources"] = [source for source in provenance["sources"] if source["path"] not in paths] + entries
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print("recorded", ", ".join(sorted(paths)))
+        }),
+    ])
 
 
 if __name__ == "__main__":

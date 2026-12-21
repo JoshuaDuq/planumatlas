@@ -46,6 +46,7 @@
   let failure = $state<unknown>(null),
     retry = $state(0);
   let requested = false;
+  let title = $state<HTMLHeadingElement>();
   let canvas = $state<HTMLCanvasElement>();
   let pointed = $state<[number, number] | null>(null);
 
@@ -95,6 +96,12 @@
     pointed = cellAt(canvas!.getBoundingClientRect(), event.clientX, event.clientY, n);
   }
 
+  /** Retry goes with the failure, so focus moves to the title. */
+  function again() {
+    title!.focus();
+    retry++;
+  }
+
   function save() {
     const link = document.createElement('a');
     link.download = 'network-matrix.png';
@@ -119,11 +126,17 @@
   closeLabel={copy.close}
   {fallbackFocus}
 >
-  {#snippet heading(id)}<h2 {id} class="matrix-title">{copy.title}</h2>{/snippet}
+  {#snippet heading(id)}<h2 {id} class="matrix-title" tabindex="-1" bind:this={title}>
+      {copy.title}
+    </h2>{/snippet}
   {#if failure}
     {@const stale = codeOf(failure) === 'asset-updated'}
     <p class="matrix-status" role="alert">{stale ? t(lang, 'errors').updated : copy.failed}</p>
-    <button type="button" onclick={() => (stale ? reloadWithoutStoredModels() : retry++)}>
+    <button
+      type="button"
+      class="matrix-command"
+      onclick={() => (stale ? reloadWithoutStoredModels() : again())}
+    >
       {stale ? t(lang, 'errors').reload : t(lang, 'viewport').retry}
     </button>
   {:else if !matrix}
@@ -156,8 +169,12 @@
               bind:this={canvas}
               role="img"
               aria-label={copy.figure(n)}
+              onpointerdown={point}
               onpointermove={point}
-              onpointerleave={() => (pointed = null)}
+              onpointerleave={(event) => {
+                // A lifted finger leaves too: its cell stays read.
+                if (event.pointerType !== 'touch') pointed = null;
+              }}
             ></canvas>
             <svg
               class="matrix-borders"
@@ -252,7 +269,7 @@
             </span>{@render iconGraphic('external-link')}
           </a>
         </div>
-        <button type="button" class="matrix-save" onclick={save}>{copy.save}</button>
+        <button type="button" class="matrix-command matrix-save" onclick={save}>{copy.save}</button>
       </div>
     </div>
   {/if}
@@ -432,9 +449,8 @@
       gap: var(--space-1);
       color: var(--accent);
     }
-    .matrix-save {
+    .matrix-command {
       min-height: var(--control-height);
-      margin-top: var(--space-4);
       padding: var(--space-1) var(--space-3);
       border: 1px solid transparent;
       border-radius: var(--radius-control);
@@ -444,8 +460,11 @@
       font-weight: 500;
       cursor: pointer;
     }
+    .matrix-save {
+      margin-top: var(--space-4);
+    }
     @media (hover: hover) and (pointer: fine) {
-      .matrix-save:hover {
+      .matrix-command:hover {
         background: var(--surface-tonal-hover);
         color: var(--accent-hover);
       }

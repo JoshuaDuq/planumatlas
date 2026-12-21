@@ -411,12 +411,28 @@ export interface StageRoom {
 type SizedPlate = Pick<KeyPlate, 'name' | 'map' | 'pickable'> & { count: number };
 type KeyDevice = { phone: boolean; coarse: boolean };
 
+/**
+ * Keys whose rows run one to a line on a phone: a finding is a sentence, a highlighted region a full name
+ * with its side, and a network, territory or functional region a name that half the key would break mid-word.
+ */
+const SINGLE_COLUMN = new Set([
+  'deficit',
+  'lesion',
+  'highlight',
+  'network',
+  'network-17',
+  'cab-np',
+  'striatal',
+  'cerebellar',
+  'territory',
+]);
+export const singleColumn = ({ name, map }: Pick<KeyPlate, 'name' | 'map'>): boolean =>
+  name === 'direction' || SINGLE_COLUMN.has(map);
+
 /** The height a plate takes, open or folded to its title. */
 export function keyHeight(plate: SizedPlate, { phone, coarse }: KeyDevice, open: boolean): number {
   if (!open) return KEY_HEAD_PX;
-  // A finding is a sentence and a highlighted region a full name with its side: one to a line.
-  const single = plate.map === 'deficit' || plate.map === 'highlight';
-  const columns = phone && plate.name !== 'direction' && !single ? 2 : 1;
+  const columns = phone && !singleColumn(plate) ? 2 : 1;
   const rowPx = plate.pickable && (phone || coarse) ? TOUCH_ROW_PX : KEY_ROW_PX;
   return KEY_HEAD_PX + Math.ceil(plate.count / columns) * rowPx;
 }

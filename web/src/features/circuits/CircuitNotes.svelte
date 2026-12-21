@@ -20,7 +20,14 @@
   import type { CircuitExplorer } from './circuits-explorer.svelte.ts';
   import { neighbourKeys } from './neighbour-keys.ts';
 
-  let { model }: { model: CircuitExplorer } = $props();
+  let {
+    model,
+    deficitName,
+  }: {
+    model: CircuitExplorer;
+    /** The linked deficit's name in the reader's language, said on the closed clinical row. */
+    deficitName?: (id: string) => string;
+  } = $props();
 
   const uid = $props.id();
   const lang = $derived(model.lang);
@@ -122,10 +129,13 @@
       </div>
     {/if}
     <div class="note">
-      <Disclosure summary={copy.clinical} variant="section" bind:open={open.clinical}>
+      <Disclosure
+        summary={copy.clinical}
+        value={deficitName?.(circuit.deficit)}
+        variant="section"
+        bind:open={open.clinical}
+      >
         <div class="body">
-          <p>{circuit.clinical[lang]}</p>
-          <p class="small">{copy.clinicalNote}</p>
           <button
             type="button"
             class="command"
@@ -134,6 +144,8 @@
           >
             {copy.clinicalLink}
           </button>
+          <p>{circuit.clinical[lang]}</p>
+          <p class="small">{copy.clinicalNote}</p>
         </div>
       </Disclosure>
     </div>
@@ -165,7 +177,7 @@
               {/each}
             </p>
           {/each}
-          <p class="small">{copy.revised}: {model.revised}</p>
+          <p class="small">{copy.revised}{lang === 'fr' ? '\u202f:' : ':'} {model.revised}</p>
         </div>
       </Disclosure>
     </div>

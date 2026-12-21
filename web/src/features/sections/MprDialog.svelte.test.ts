@@ -1389,6 +1389,23 @@ describe('on a phone', () => {
     expect(section('axial').getBoundingClientRect().width).toBeGreaterThan(grid.width * 0.9);
   });
 
+  test('on a sideways phone the whole picture and its slider fit the window together', async () => {
+    await page.viewport(844, 390);
+    await opened();
+    const plane = section('axial');
+    const picture = plane.querySelector('.picture')!;
+    const slider = plane.querySelector('input[type="range"]')!;
+    const header = dialog().querySelector('.dialog-header')!.getBoundingClientRect();
+    picture.scrollIntoView({ block: 'end' });
+    for (const node of [picture, slider]) {
+      const box = node.getBoundingClientRect();
+      expect(box.top).toBeGreaterThanOrEqual(header.bottom - 0.5);
+      expect(box.bottom).toBeLessThanOrEqual(390.5);
+    }
+    // Still the larger part of the window's height.
+    expect(picture.getBoundingClientRect().height).toBeGreaterThan(250);
+  });
+
   test('focus in a plane that the window then hides goes to the radio group', async () => {
     await page.viewport(1280, 900);
     await opened();

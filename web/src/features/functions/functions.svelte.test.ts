@@ -330,9 +330,12 @@ describe('search', () => {
   test('says how many lesion profiles match and carries the query to the Deficits tab', async () => {
     mount();
     await search('aphasia');
-    const bridge = page.getByRole('button', { name: /^Deficits: \d+ lesion profiles? match/ });
-    await expect.element(bridge).toBeVisible();
-    await bridge.click();
+    const deficits = page.getByRole('button', { name: /^Show in Deficits, \d+ matches$/ });
+    await expect.element(deficits).toBeVisible();
+    await expect
+      .poll(() => document.getElementById('announcer')!.textContent)
+      .toMatch(/Deficits: \d+ lesion profiles match “aphasia”$/);
+    await deficits.click();
     await expect.poll(() => world.session.state.explorer).toBe('deficits');
     expect(world.session.state.clinicalQuery).toBe('aphasia');
     expect(world.session.state.selectedFunction).toBeNull();
@@ -406,12 +409,13 @@ describe('keys in the list', () => {
     expect(document.activeElement).toBe(document.querySelector('.function-row'));
   });
 
-  test('ArrowDown and ArrowUp walk every row, suggestions and bridges included, and stop at the ends', async () => {
+  test('ArrowDown and ArrowUp walk every row and suggestion, not the line of other tabs, and stop at the ends', async () => {
     mount();
     await search('aphasia');
+    expect(document.querySelector('.other-tabs button')).not.toBeNull();
     await userEvent.keyboard('{ArrowDown}');
     const stops = [...document.querySelectorAll('.function-row, .search-bridge')];
-    expect(stops.at(-1)!.classList.contains('search-bridge')).toBe(true);
+    expect(document.activeElement).toBe(stops[0]);
     for (const stop of stops.slice(1)) {
       await userEvent.keyboard('{ArrowDown}');
       expect(document.activeElement).toBe(stop);
@@ -672,6 +676,31 @@ describe('opening a function', () => {
     expect(bridge.textContent).toMatch(/Deficits: \d+ lesion profiles? match(es)? “aphasia”/);
     await userEvent.click(bridge);
     expect(world.session.state.clinicalQuery).toBe('aphasia');
+  });
+
+  test('a function no lesion study checks says so, then leads to as many deficits as its words match', async () => {
+    mount();
+    await open('working-memory');
+    const note = [...document.querySelectorAll<HTMLElement>('.profile .note')].find((entry) =>
+      entry.textContent!.startsWith('No lesion study'),
+    )!;
+    const bridge = note.nextElementSibling as HTMLElement;
+    expect(document.querySelectorAll('.profile .search-bridge')).toHaveLength(1);
+    const listed = world.excursions.deficitsMatching('Working memory', 'en');
+    expect(listed).toBeGreaterThan(0);
+    expect(bridge.textContent!.trim()).toBe(
+      `Deficits: ${listed} lesion profiles match “Working memory”`,
+    );
+    await userEvent.click(bridge);
+    await expect.poll(() => world.session.state.explorer).toBe('deficits');
+    expect(world.session.state.clinicalQuery).toBe('Working memory');
+  });
+
+  test('“Planning” offers no deficits: its only match is the motor planning of speech', async () => {
+    mount();
+    await open('planning');
+    expect(world.excursions.deficitsMatching('Planning', 'en')).toBe(1);
+    expect(document.querySelector('.profile .search-bridge')).toBeNull();
   });
 
   test('the profile is not a landmark and its sections are plain', async () => {
@@ -1191,6 +1220,11 @@ describe('compare', () => {
     // A shared area says both z, each named for a screen reader.
     expect(sharedRows[0]!.querySelectorAll('.area-z').length).toBe(2);
     expect(sharedRows[0]!.textContent).toMatch(/, Working memory z .*, Attention z /);
+    // Both z columns keep one width, whichever rows carry a second decimal.
+    const widths = [...shared.querySelectorAll('.area-z')].map(
+      (z) => z.getBoundingClientRect().width,
+    );
+    expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(0.5);
     // Each function links to its own profile.
     await userEvent.click(
       document.querySelector<HTMLElement>('.profile [data-function="attention"]')!,

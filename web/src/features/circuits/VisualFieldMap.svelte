@@ -165,9 +165,9 @@
 
 {#if model.open}
   <section class="visual-field" aria-labelledby="visual-field-title">
-    <h3 id="visual-field-title" class="title" data-circuit-title tabindex="-1" bind:this={title}>
+    <h2 id="visual-field-title" class="title" data-circuit-title tabindex="-1" bind:this={title}>
       {t(model.lang, 'visualField').name}
-    </h3>
+    </h2>
     <p class="intro">{copy.intro}</p>
     {#if model.hidden}
       <p class="note circuit-return">
@@ -179,7 +179,7 @@
     {/if}
     {#if model.tours.length}
       <p class="note">
-        {t(model.lang, 'circuits').inCircuits}:
+        {t(model.lang, 'circuits').inCircuits}{model.lang === 'fr' ? '\u202f:' : ':'}
         {#each model.tours as tour, index (tour.id)}
           {#if index},{/if}
           <button type="button" class="link" onclick={() => void model.openTour(tour.id)}>
@@ -238,7 +238,7 @@
     </svg>
     <p id="visual-field-keys" class="note">{copy.dotKeys}</p>
 
-    <p class="place">{where} · {copy.radius(dot.radius)}</p>
+    <p class="place">{where} · <span>{copy.radius(dot.radius)}</span></p>
     <p class="note">{copy.hemisphere(hemisphereFor(dot))}</p>
 
     <div class="size">
@@ -253,7 +253,7 @@
       />
     </div>
 
-    <h4 id="visual-field-territory-title" class="heading">{copy.territory}</h4>
+    <h3 id="visual-field-territory-title" class="heading">{copy.territory}</h3>
     {#if model.territory}
       {@const territory = model.territory}
       <table class="territory" aria-labelledby="visual-field-territory-title">
@@ -303,7 +303,7 @@
       <p class="note caution">{copy.extrapolated(measured)}</p>
     {/if}
 
-    <h4 class="heading">{copy.reading}</h4>
+    <h3 class="heading">{copy.reading}</h3>
     <p class="note" aria-live="polite">
       {#if reading === undefined}
         {copy.clickHint}
@@ -352,7 +352,7 @@
 
     <p class="note">{copy.provenance}</p>
     <p class="note">{copy.agreement(model.side, agreement['hcp-mmp']!, agreement.julich!)}</p>
-    <h4 class="heading">{copy.sources}</h4>
+    <h3 class="heading">{copy.sources}</h3>
     <ul class="sources">
       {#each [[record.citation, copy.dataset], [record.method_citation, copy.method], [record.visual_areas.citation, copy.areasSource]] as [href, name] (href)}
         <li>
@@ -445,6 +445,9 @@
       font-variant-numeric: tabular-nums;
       text-align: center;
     }
+    .place span {
+      white-space: nowrap;
+    }
     .note {
       margin-top: var(--space-2);
       color: var(--text-secondary);
@@ -458,7 +461,7 @@
       margin-top: var(--space-3);
     }
     .heading {
-      /* All four sides: an h4 keeps the browser's 1.33em below it, which outweighs what follows. */
+      /* All four sides: an h3 keeps the browser's 1em below it, which outweighs what follows. */
       margin: var(--space-5) 0 0;
       font-size: var(--text-ui);
       font-weight: 600;

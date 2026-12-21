@@ -304,3 +304,10 @@ test('the sweep says when the HCP acknowledgement failed to load, and Retry fetc
     fetches.mockRestore();
   }
 });
+
+test('the sweep writes its positions and areas in the app’s notation', async () => {
+  mountSweep();
+  await userEvent.click(page.getByRole('button', { name: panelEn.sweep }));
+  await expect.poll(() => document.querySelector('dialog[open] .tick')).not.toBeNull();
+  expect(document.querySelector('dialog[open] .tick')!.textContent).toBe('\u22128°');
+});

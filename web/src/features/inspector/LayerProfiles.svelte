@@ -369,6 +369,9 @@
       line-height: var(--lh-caption);
       color: var(--text-secondary);
     }
+    .toolbar {
+      margin-top: var(--space-3);
+    }
     p + p,
     .sources p,
     .note,

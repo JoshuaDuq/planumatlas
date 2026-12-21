@@ -1,6 +1,7 @@
 <!--
   Show the query first. A single action can carry its own description, or several
-  alternatives can precede the general advice.
+  alternatives can precede the general advice. A title alone says all there is when the way on is
+  elsewhere, as on the line under the search field.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
@@ -14,7 +15,7 @@
     actions,
   }: {
     title?: string;
-    message: string;
+    message?: string;
     actionLabel?: string;
     onaction?: () => void;
     actions?: Snippet;
@@ -22,15 +23,24 @@
 </script>
 
 {#if title}
-  <p class="empty-title" class:with-action={!!actions || (!!actionLabel && !!onaction)}>{title}</p>
+  <p
+    class="empty-title"
+    class:with-action={!!actions || (!!actionLabel && !!onaction)}
+    class:before-actions={!!actions}
+    class:alone={!message}
+  >
+    {title}
+  </p>
 {/if}
 {#if actionLabel && onaction}
   <SearchBridge text={actionLabel} description={message} onclick={onaction} />
 {:else}
   {@render actions?.()}
-  <div class="empty">
-    <p>{message}</p>
-  </div>
+  {#if message}
+    <div class="empty">
+      <p>{message}</p>
+    </div>
+  {/if}
 {/if}
 
 <style>
@@ -51,6 +61,9 @@
       line-height: var(--lh-title);
       overflow-wrap: anywhere;
     }
+    .empty-title.alone {
+      padding-bottom: var(--space-5);
+    }
     .empty-title.with-action {
       padding-block: var(--space-2) var(--space-3);
       text-wrap: balance;
@@ -61,6 +74,15 @@
         padding-block: var(--space-1);
         font-size: var(--text-ui);
         line-height: var(--lh-ui);
+      }
+      /* The field shows the words, so the correction says enough: the title is left to be read out. */
+      .empty-title.before-actions {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
       }
     }
   }

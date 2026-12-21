@@ -13,6 +13,7 @@ import type {
   SurfacePalettes,
   VisualFieldUniforms,
 } from '../render/materials.ts';
+import { programCopy } from '../render/shader-patch.ts';
 import { checkTerritories, networkPalette, paletteTexture } from '../render/network-colors.ts';
 import {
   FEATHER_ITEM_SIZE,
@@ -36,16 +37,6 @@ const mriSample = (region: Region): MriSurfaceSample =>
 
 /** The surfaces the cerebellar map is drawn on: the cerebellar cortex and lobules, which carry its shares. */
 const drawsCerebellarMap = (region: Region) => Boolean(region.cerebellar_functions?.length);
-
-/** A copy that compiles to the same program. `clone` leaves the shader chain behind. */
-function programCopy(material: Material): Material {
-  const copy = material.clone();
-  // MeshPhysicalMaterial.copy resets the defines, including the phone's cortical layer selection.
-  if (material.defines) copy.defines = { ...material.defines };
-  copy.onBeforeCompile = material.onBeforeCompile;
-  copy.customProgramCacheKey = material.customProgramCacheKey;
-  return copy;
-}
 
 /** A copy of `mesh`'s material, see-through or not, drawn as it would be: a see-through cortex in one pass (`drawDepthFirst`). */
 function seeThroughCopy(mesh: Mesh<BufferGeometry, Material>, transparent: boolean): Material {

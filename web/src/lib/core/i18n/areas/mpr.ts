@@ -46,6 +46,24 @@ export const en = {
     superior: 'from above',
     inferior: 'from below',
   },
+  adjective: { sagittal: 'sagittal', coronal: 'coronal', axial: 'axial' },
+  saved: (adjective: string) => `Saved the ${adjective} section as a PNG.`,
+  canvasAria: (name: string, edges: string) =>
+    `${name} MRI. Click to place the crosshair; use the position slider to change slice. ${edges}.`,
+  edges: {
+    top: 'at the top',
+    right: 'at the right',
+    bottom: 'at the bottom',
+    left: 'at the left',
+  },
+  direction: {
+    R: 'patient right',
+    L: 'patient left',
+    S: 'superior',
+    I: 'inferior',
+    P: 'posterior',
+    A: 'anterior',
+  },
 };
 
 export const fr: typeof en = {
@@ -106,5 +124,18 @@ export const fr: typeof en = {
     posterior: 'depuis l’arrière',
     superior: 'depuis le haut',
     inferior: 'depuis le bas',
+  },
+  adjective: { sagittal: 'sagittale', coronal: 'coronale', axial: 'axiale' },
+  saved: (adjective: string) => `Coupe ${adjective} enregistrée au format PNG.`,
+  canvasAria: (name: string, edges: string) =>
+    `Coupe IRM ${name}. Cliquez pour placer le réticule ; utilisez le curseur de position pour changer de coupe. ${edges}.`,
+  edges: { top: 'en haut', right: 'à droite', bottom: 'en bas', left: 'à gauche' },
+  direction: {
+    R: 'droite du patient',
+    L: 'gauche du patient',
+    S: 'supérieur',
+    I: 'inférieur',
+    P: 'postérieur',
+    A: 'antérieur',
   },
 };

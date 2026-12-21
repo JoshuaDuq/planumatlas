@@ -8,7 +8,6 @@ A step whose output is already in the work directory is not run again.
 """
 
 import argparse
-import json
 import os
 import subprocess
 import sys
@@ -20,7 +19,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.layers import spinal_cord
-from brain_model.sources import ROOT, read_config, sha256, tree_sha256
+from brain_model.sources import ROOT, read_config, replace_sources, sha256, tree_sha256
 
 CACHE = ROOT / "data/cache"
 SCT = {
@@ -125,8 +124,6 @@ def as_labels(path):
 
 
 def record_sources(config, t1, paths, settings):
-    manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text(encoding="utf-8"))
     derived_from = [
         {"path": t1.relative_to(ROOT).as_posix(), "sha256": sha256(t1)},
         {"url": SCT["url"], "version": SCT["version"]},
@@ -141,25 +138,17 @@ def record_sources(config, t1, paths, settings):
         f"{settings['minimum_cord_probability']}, leaving out the unresolved regions "
         f"{settings['unresolved']['atlas']}"
     )
-    for path in paths:
-        relative = path.relative_to(ROOT).as_posix()
-        provenance["sources"] = [
-            source for source in provenance["sources"] if source["path"] != relative
-        ] + [{
-            "path": relative,
-            "sha256": sha256(path),
-            "anatomy": config["anatomy"]["id"],
-            "optional": True,
-            "derived_from": derived_from,
-            "procedure": procedure,
-            "citations": settings["citations"],
-            "license": (
-                f"PAM50: {settings['license']}; the Spinal Cord Toolbox that produced these "
-                "files is LGPL-3.0"
-            ),
-        }]
-        print(f"recorded {relative}")
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
+    replace_sources((path, {
+        "anatomy": config["anatomy"]["id"],
+        "optional": True,
+        "derived_from": derived_from,
+        "procedure": procedure,
+        "citations": settings["citations"],
+        "license": (
+            f"PAM50: {settings['license']}; the Spinal Cord Toolbox that produced these "
+            "files is LGPL-3.0"
+        ),
+    }) for path in paths)
 
 
 def main():

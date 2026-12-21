@@ -1,5 +1,6 @@
 """Typical arterial territories (Liu et al. 2023), registered onto this brain from their template."""
 
+import json
 import re
 
 import nibabel as nib
@@ -319,8 +320,6 @@ def cut_atlas(definition):
 
 
 def metadata(config, definition):
-    import json
-
     report = json.loads(report_path(config).read_text(encoding="utf-8"))
     record = landing.measured(config)
     return {
@@ -359,8 +358,6 @@ def limitations():
 
 def validate(config, manifest):
     """The committed registration still passes, and every published share recomputes."""
-    import json
-
     from ..build import territory_grids
 
     definition = read_definition()

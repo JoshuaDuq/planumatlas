@@ -4,7 +4,7 @@
   the listed atlases give each its z; Destrieux and Desikan-Killiany regions the share their HCP-MMP
   areas cover, with the z over that share. A scored region that lists neither a function nor a term
   has no section (2026-11-23: a row reading "0" answered nothing), and one with terms alone has no
-  count. The component stays mounted so its open state survives from one selection to the next.
+  value. The component stays mounted so its open state survives from one selection to the next.
 -->
 <script lang="ts">
   import { tick } from 'svelte';
@@ -21,6 +21,7 @@
   } from '../../lib/core/catalog/neuropsych-domains.ts';
   import { decimal, functionScore, percent } from '../../lib/core/format.ts';
   import { t } from '../../lib/core/i18n/index.ts';
+  import { namesValue } from '../../lib/core/panels/inspector.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import ShowAll from '../../lib/ui/ShowAll.svelte';
   import { REGION_ROWS_SHOWN } from '../../lib/types/constants.ts';
@@ -126,11 +127,11 @@
 </script>
 
 {#if scored && (found.length || terms.length)}
-  <div class="evidence-section" data-lead="functions">
+  <div class="evidence-section">
     <Disclosure
       variant="section"
-      summary={copy.heading}
-      value={found.length ? String(found.length) : null}
+      summary={t(lang, 'inspector').lead.functions}
+      value={namesValue(found.map((record) => domainName(record, lang)))}
       bind:open
     >
       {#if found.length}

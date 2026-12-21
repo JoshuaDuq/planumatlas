@@ -11,7 +11,7 @@ import type { AnatomicalUserData } from '../render/materials.ts';
 import { majorityTerritoryColor } from '../render/network-colors.ts';
 import { writeFeatherPalette } from '../render/border-feather.ts';
 import { setPainted } from '../render/mri-material.ts';
-import { drawDepthFirst, GHOST, TRANSLUCENT } from '../render/draw-order.ts';
+import { drawDepthFirst, drawSidesApart, GHOST, TRANSLUCENT } from '../render/draw-order.ts';
 import { drawsSurfaceMap, showSurfaceMapRegions } from '../tissues/map-surface.ts';
 import { ghosted, ghosting } from '../tissues/palette.ts';
 import type { WhiteMatterSurfaces } from '../tissues/white-matter-surfaces.ts';
@@ -284,6 +284,7 @@ export function drawLayers({
           ? TRANSLUCENT.deepGhost
           : TRANSLUCENT.cortex;
       drawDepthFirst(mesh, mesh.userData['translucent'] === TRANSLUCENT.cortex);
+      drawSidesApart(mesh, deepGhost);
     }
     // Under the scan only a painted parcel shows its colour, so only it is blended into.
     if (layer.featherPalette) {

@@ -144,11 +144,6 @@ export interface EngineEvents {
   viewport: ViewportEvent;
 }
 
-/** The events that fire per frame and must stay out of reactive app state. */
-export const HIGH_FREQUENCY_EVENTS = ['camera', 'hover', 'viewport'] as const;
-
-export type EventName = keyof EngineEvents;
-
 export interface Emitter<Events> {
   /** Subscribe; returns the unsubscribe function. */
   on<K extends keyof Events>(type: K, listener: (event: Events[K]) => void): () => void;

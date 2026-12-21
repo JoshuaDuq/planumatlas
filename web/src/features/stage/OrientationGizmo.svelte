@@ -27,7 +27,10 @@
     engine: Pick<Engine, 'on'> & {
       camera: Pick<Engine['camera'], 'view' | 'viewHeld' | 'orbitBy'>;
     };
-    stage: Pick<StageLayout, 'retireHint' | 'registerGizmo' | 'compactGizmo' | 'sheetFull'>;
+    stage: Pick<
+      StageLayout,
+      'retireHint' | 'registerGizmo' | 'setGizmoWidth' | 'compactGizmo' | 'sheetFull'
+    >;
     lang: Language;
     /** The anatomy is on screen (status `ready` or `switching`). */
     ready: boolean;
@@ -247,7 +250,8 @@
 
   function measure(node: HTMLElement) {
     stage.registerGizmo(node);
-    const observer = new ResizeObserver(() => {
+    const observer = new ResizeObserver(([entry]) => {
+      stage.setGizmoWidth(entry!.borderBoxSize[0]!.inlineSize);
       const style = getComputedStyle(node);
       reach = parseFloat(style.getPropertyValue('--gizmo-span')) / 2 - DRAWN_RADIUS;
       place(shown);

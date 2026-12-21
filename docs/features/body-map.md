@@ -32,7 +32,7 @@ In the viewer the shown atlas's file downloads when the map first opens, under 1
 
 ## Display
 
-The cortex is grey, and the strip takes the parts' colours: blue for the foot, raspberry for the hand and green for the tongue, the first three of the deficits' finding colours. The panel offers every part or one alone, and its table, which is also the map's key, gives each part's area on the strip in each hemisphere. The map opens from above on both hemispheres, uncut and opaque, with the internal anatomy hidden, nothing selected and **Colour** set to **Tissue**; leaving it restores the earlier view, colour included. The URL parameter is `map=body-map`.
+The cortex is grey, and the strip takes the parts' colours: blue for the foot, raspberry for the hand and green for the tongue, the first three of the deficits' finding colours. The panel offers every part or one alone, and its table, which is also the map's key, gives each part's area on the strip in each hemisphere. The map opens from above on both hemispheres, uncut and opaque, with the internal anatomy hidden, nothing selected and **Colour** set to **Tissue**; leaving it restores the earlier view, colour included. The URL parameter is `map=body-map`. Search also finds the map by "homunculus" and "somatotopy", and its row then shows the word that matched.
 
 ## Validation
 

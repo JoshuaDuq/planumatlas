@@ -10,7 +10,6 @@ the build reads them.
 import argparse
 import hashlib
 import io
-import json
 import sys
 import urllib.request
 import zipfile
@@ -19,7 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.layers import retinotopy
-from brain_model.sources import ROOT, read_config, sha256
+from brain_model.sources import read_config, replace_sources, sha256
 from scripts.download import download_file
 
 
@@ -82,23 +81,13 @@ def main():
     if not args.record:
         print("Re-run with --record to register these files in data/sources.json.")
         return
-    manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text(encoding="utf-8"))
-    for path, url, procedure, citation, license in written:
-        relative = path.relative_to(ROOT).as_posix()
-        provenance["sources"] = [
-            entry for entry in provenance["sources"] if entry["path"] != relative
-        ] + [{
-            "path": relative,
-            "sha256": sha256(path),
-            "anatomy": config["anatomy"]["id"],
-            "url": url,
-            "procedure": procedure,
-            "citation": citation,
-            "license": license,
-        }]
-        print(f"recorded {relative}")
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
+    replace_sources((path, {
+        "anatomy": config["anatomy"]["id"],
+        "url": url,
+        "procedure": procedure,
+        "citation": citation,
+        "license": license,
+    }) for path, url, procedure, citation, license in written)
 
 
 if __name__ == "__main__":

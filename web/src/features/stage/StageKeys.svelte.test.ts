@@ -74,6 +74,7 @@ type Live = {
   legend: Legend | null;
   directionShown: boolean;
   media: { phone: boolean; coarsePointer: boolean };
+  touring?: boolean;
 };
 
 let stage: StageLayout;
@@ -282,6 +283,27 @@ describe('folding', () => {
     await expect
       .element(toggle('Local streamline direction'))
       .toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('on a phone the guided tour folds the keys while it runs; on a desktop it leaves them', async () => {
+    const touring = async (phone: boolean) => {
+      mount(
+        { surfaceColor: 'atlas', directionShown: true, media: { phone, coarsePointer: phone } },
+        { width: phone ? 390 : 1200, height: 600 },
+      );
+      const key = toggle('Local streamline direction');
+      await expect.element(key).toHaveAttribute('aria-expanded', 'true');
+      live.touring = true;
+      await tick();
+      const during = key.element().getAttribute('aria-expanded');
+      live.touring = false;
+      await tick();
+      expect(key.element().getAttribute('aria-expanded')).toBe('true');
+      cleanup();
+      return during;
+    };
+    expect(await touring(true)).toBe('false');
+    expect(await touring(false)).toBe('true');
   });
 
   test('a phone key follows the sheet’s resting size and honors a manual choice', async () => {
@@ -693,7 +715,7 @@ describe('targets, reflow and the stage’s colours', () => {
     }
   });
 
-  test('a phone: the title row is 44 px, a deficit’s findings run one to a line, networks two', async () => {
+  test('a phone: the title row is 44 px, a deficit’s findings and the networks run one to a line', async () => {
     mount(
       { legend: DEFICIT, media: { phone: true, coarsePointer: false } },
       { width: 390, height: 600 },
@@ -706,7 +728,7 @@ describe('targets, reflow and the stage’s colours', () => {
       expect(columns('#paint-key .stage-key-list')).toBe(1);
       live.legend = null;
       await expect.element(toggle('Yeo 7 networks')).toBeVisible();
-      expect(columns('#network-key .stage-key-list')).toBe(2);
+      expect(columns('#network-key .stage-key-list')).toBe(1);
     } finally {
       await page.viewport(1280, 800);
     }

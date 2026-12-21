@@ -597,23 +597,6 @@ export function termsAt(
 export const listedByShare = (partition: NeuropsychDomains, region: Region) =>
   region.kind === 'cortex' && partition.share_atlases.includes(region.atlas as string);
 
-/**
- * The domain an area is drawn as: the one picked when the reader picks one and
- * the area reaches it, otherwise its strongest overview domain.
- */
-export function shownDomain(
-  partition: NeuropsychDomains | null | undefined,
-  regionId: string,
-  picked: string | null,
-): Domain | null {
-  const members = partition?.regions[scoredSource(partition, regionId)];
-  if (!members) return null;
-  const member = members.find((entry) =>
-    picked ? entry.domain === picked : (domainRecord(partition, entry.domain) as Domain).overview,
-  );
-  return member ? (domainRecord(partition, member.domain) as Domain) : null;
-}
-
 /** The domains the overview draws together; the rest overlap them and are shown one at a time. */
 export const overviewDomains = (partition: NeuropsychDomains) =>
   partition.domains.filter((domain) => domain.overview);

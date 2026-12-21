@@ -1,6 +1,7 @@
 """Predicted V1–V3 retinotopy: the Benson template (v4.0) carried onto this brain through the registered spheres,
 with the 25 visual areas of Wang et al. (2015) carried the same way to name the cortex."""
 
+import json
 import re
 
 import nibabel as nib
@@ -350,8 +351,6 @@ def export(config, definition, fields):
 
 def validate(config, manifest):
     """The published sidecar and record are what this brain's projection gives now."""
-    import json
-
     definition = read_definition()
     sidecar, record = summarize(config, definition, project_all(config, definition))
     published = json.loads((config["output_directory"] / FILENAME).read_text(encoding="utf-8"))

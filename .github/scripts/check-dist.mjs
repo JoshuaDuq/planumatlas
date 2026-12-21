@@ -9,6 +9,7 @@ import { relative, resolve, sep } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { gzipSync } from 'node:zlib';
 import { modelLayers } from '../../web/build/meshopt-glb.ts';
+import { MESH_NORMALS } from '../../web/src/lib/core/assets/mesh-normals.ts';
 import { PUBLISHED_TREES } from '../../scripts/published-version.mjs';
 
 const dist = resolve('web/dist');
@@ -114,8 +115,8 @@ const walk = (directory) =>
         `${directory}/${relative(resolve(published, directory), resolve(entry.parentPath, entry.name)).split(sep).join('/')}`,
     );
 assert.deepEqual(Object.keys(map.files).sort(), PUBLISHED_TREES.flatMap(walk).sort());
-// BUILD-14: each version is that of the bytes the site serves: a model layer's meshopt-compressed
-// GLB, which a reader without the decoder must refuse, and every other file as published.
+// BUILD-14: each version is that of the bytes the site serves: a model layer's compressed
+// GLB, which a reader without the decoders must refuse, and every other file as published.
 const layers = new Set(modelLayers(published));
 assert.ok(layers.size > 0, 'the anatomies publish model layers');
 for (const [path, version] of Object.entries(map.files)) {
@@ -124,10 +125,9 @@ for (const [path, version] of Object.entries(map.files)) {
   assert.equal(sha256.slice(0, 16), version, `${path} is served as its version names`);
   if (layers.has(path)) {
     const gltf = JSON.parse(served.subarray(20, 20 + served.readUInt32LE(12)).toString('utf8'));
-    assert.ok(
-      gltf.extensionsRequired.includes('EXT_meshopt_compression'),
-      `${path} is compressed`,
-    );
+    for (const extension of ['EXT_meshopt_compression', MESH_NORMALS]) {
+      assert.ok(gltf.extensionsRequired.includes(extension), `${path} is served under ${extension}`);
+    }
   } else {
     const original = readFileSync(resolve(published, path));
     assert.ok(served.equals(original), `${path} is served as published`);
@@ -141,7 +141,7 @@ for (const [path, version] of Object.entries(head)) assert.equal(map.files[path]
 
 // BUILD-15: byte ceilings on a first visit. Raw bytes for the scripts the browser parses before the
 // app runs; gzip, as the host serves it, for everything a cold start downloads before the brain.
-const CEILINGS = { entry: 1_374_000, three: 760_000, coldStart: 22_600_000 };
+const CEILINGS = { entry: 1_374_000, three: 760_000, coldStart: 18_500_000 };
 const linked = (pattern) => [...text.matchAll(pattern)].map((match) => match[1]);
 const entry = linked(/<script type="module" crossorigin src="\/([^"]+)"/g);
 assert.equal(entry.length, 1, `one entry script, found ${entry}`);

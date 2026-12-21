@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import type { Manifest } from '../../types/index.ts';
-import { createCatalog } from './catalog.ts';
+import { createCatalog, withoutNetwork } from './catalog.ts';
 import type { CabNpPartition } from './networks.ts';
 import { anatomies, asRegion, asSettings, readModel } from './test-support.ts';
 
@@ -53,6 +53,24 @@ const names = (found: ReturnType<typeof catalog.search>) => found.rows.map((row)
 test('an empty query returns nothing rather than everything', () => {
   assert.deepEqual(catalog.search('', settings()), { rows: [], total: 0 });
   assert.deepEqual(catalog.search('   ', settings()), { rows: [], total: 0 });
+});
+
+test('“network” is let go beside one of Yeo’s seven names only, in both languages', () => {
+  const bare = {
+    'default mode network': 'default mode',
+    'Salience network': 'Salience',
+    'ventral attention network': 'ventral attention',
+    'frontoparietal control networks': 'frontoparietal control',
+    'réseau du mode par défaut': 'mode par défaut',
+    'Reseau visuel': 'visuel',
+    'réseau de l’attention dorsale': 'attention dorsale',
+    "réseau de l'attention ventrale": 'attention ventrale',
+    'réseau limbique': 'limbique',
+  };
+  for (const [typed, name] of Object.entries(bare)) assert.equal(withoutNetwork(typed), name);
+  // Another network's name, part of a word, or the word alone is searched as typed.
+  for (const typed of ['language network', 'vis network', 'network', 'réseau du langage', 'réseau'])
+    assert.equal(withoutNetwork(typed), typed);
 });
 
 test('results rank by prefix, then word boundary, then bare substring', () => {

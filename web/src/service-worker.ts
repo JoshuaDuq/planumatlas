@@ -36,8 +36,8 @@ const PUBLISHED = __PUBLISHED_VERSIONS__;
 const CACHE = 'planum-models';
 const ASSETS = 'planum-assets';
 const PAGE = 'planum-page';
-// A build is about 53 files and 6.6 MB, all stored at install: three deploys' worth.
-const ASSET_LIMIT = 160;
+// Every file of a build is stored at install: three builds' worth, so no current file is dropped.
+const ASSET_LIMIT = 3 * PUBLISHED.shell.length;
 // When the worker stored an asset, in milliseconds since the epoch; the oldest are dropped first.
 const STORED_AT = 'x-planum-stored';
 const worker = self as unknown as ServiceWorkerGlobalScope;

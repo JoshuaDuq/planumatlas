@@ -238,6 +238,10 @@ test('a cortical landing point names only its tissue; a deep one names its struc
   stop();
   await mount('en', 'mni152nlin2009casym', { tissue: 'deep', region: 'aseg:left:10' });
   expect(text()).toContain('At that point: Deep grey · aseg:left:10');
+  cleanup();
+  stop();
+  await mount('fr', 'mni152nlin2009casym');
+  expect(text()).toContain('À ce point\u202f: Cortex');
 });
 
 test('a coordinate in no stated template reads as reads_as, beside each alternative’s measured offset', async () => {

@@ -1,41 +1,95 @@
 <!--
   The region inspector's linked deficits (clinical.js:332-350): the deficits mapped on the selected
-  region or on anatomy it shares (`involved`), under one counted disclosure.
+  region or on anatomy it shares (`involved`), in the Deficits tab's order, under one disclosure whose
+  value names a few and counts them. The cortical findings are mapped on one atlas: a region of another
+  has instead the mapped regions it overlaps, each opening that region. Their deficits are never
+  listed as its own.
 -->
 <script lang="ts">
-  import { decimal } from '../../lib/core/format.ts';
-  import { t } from '../../lib/core/i18n/index.ts';
-  import { deficitsForRegion, relatedRegionVisible } from '../../lib/core/panels/clinical.ts';
+  import { tick } from 'svelte';
+  import type { RegionOverlaps } from '../../lib/core/catalog/region-overlaps.ts';
+  import { percent } from '../../lib/core/format.ts';
+  import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
+  import {
+    deficitNames,
+    groupedDeficitsForRegion,
+    overlappingEvidence,
+    relatedRegionVisible,
+  } from '../../lib/core/panels/clinical.ts';
+  import { namesValue } from '../../lib/core/panels/inspector.ts';
   import type { View } from '../../lib/state/view.svelte.ts';
   import type { DeficitsExplorer } from './explorer.svelte.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
+  import { FOCUS_TARGETS, requestFocus } from '../../lib/ui/focus.ts';
   import LinkRow from '../../lib/ui/LinkRow.svelte';
 
-  let { explorer, view }: { explorer: DeficitsExplorer; view: View } = $props();
+  let {
+    explorer,
+    view,
+    overlaps = null,
+    label,
+    onregion,
+  }: {
+    explorer: DeficitsExplorer;
+    view: View;
+    /** What the region reaches through another atlas; null until it is in, and where none is published. */
+    overlaps?: RegionOverlaps | null;
+    /** A region's name in the reader's language. */
+    label: (id: string) => string;
+    /** Opens a region, on its own atlas. */
+    onregion: (id: string) => Promise<unknown>;
+  } = $props();
 
-  const clinical = $derived(explorer.deps.clinical);
   const lang = $derived(view.lang);
-  const deficits = $derived(
-    view.selectedRegion ? deficitsForRegion(explorer, view.selectedRegion.id) : [],
+  const copy = $derived(t(lang, 'clinical'));
+  const regionId = $derived(view.selectedRegion?.id ?? null);
+  const groups = $derived(regionId ? groupedDeficitsForRegion(explorer, regionId, lang) : []);
+  const evidence = $derived(
+    regionId && !groups.length ? overlappingEvidence(explorer, overlaps, regionId) : [],
   );
-  const visible = $derived(relatedRegionVisible(view.selectedRegion, deficits.length));
+  const visible = $derived(
+    relatedRegionVisible(view.selectedRegion, groups.length || evidence.length),
+  );
+  const atlas = $derived(atlasSwitchLabel('destrieux', lang));
+
+  /**
+   * Focus goes to the region opened. Its atlas replaces the one on screen, which clears the selection
+   * on the way and leaves focus on the tab, so it is not stranded for `rescueFocus` to find.
+   */
+  async function openRegion(id: string) {
+    await onregion(id);
+    if (view.selectedRegion?.id !== id) return;
+    await tick();
+    requestFocus(FOCUS_TARGETS.regionTitle);
+  }
 </script>
 
-<section class="related evidence-section" data-lead="deficits" hidden={!visible}>
+<section class="related evidence-section" hidden={!visible}>
   {#if visible}
     <Disclosure
       variant="section"
       summary={t(lang, 'inspector').lead.deficits}
-      value={decimal(deficits.length, 0, lang)}
+      value={groups.length ? namesValue(deficitNames(groups, lang)) : copy.mappedOn(atlas)}
     >
+      {#if evidence.length}<p class="mapped-note">{copy.mappedOnNote(atlas)}</p>{/if}
       <ul role="list">
-        {#each deficits as id (id)}
-          {@const deficit = clinical.get(id)}
+        {#each groups as { group, deficits } (group.id)}
+          {#each deficits as deficit (deficit.id)}
+            <li>
+              <LinkRow
+                name={deficit.name[lang]}
+                secondary={deficit.domain[lang]}
+                onclick={() => explorer.openDeficit(deficit.id)}
+              />
+            </li>
+          {/each}
+        {/each}
+        {#each evidence as { region, share, deficits } (region)}
           <li>
             <LinkRow
-              name={deficit.name[lang]}
-              secondary={deficit.domain[lang]}
-              onclick={() => explorer.openDeficit(id)}
+              name={label(region)}
+              secondary={`${copy.holdsShare(percent(share, lang))} · ${copy.results(deficits)}`}
+              onclick={() => void openRegion(region)}
             />
           </li>
         {/each}
@@ -50,6 +104,13 @@
       margin: 0;
       padding: 0;
       list-style: none;
+    }
+    .mapped-note {
+      margin: 0 0 var(--space-1);
+      color: var(--text-secondary);
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
+      text-wrap: pretty;
     }
   }
 </style>

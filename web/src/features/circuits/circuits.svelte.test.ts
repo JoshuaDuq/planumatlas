@@ -46,8 +46,11 @@ const stepRows = () => [...document.querySelectorAll<HTMLElement>('.circuit-step
 const status = () => document.querySelector<HTMLElement>('.circuit-status')!;
 const announcer = () => document.getElementById('announcer')!;
 const progress = () => document.querySelector('.circuit-stepper .progress')!.textContent;
+/** A section by its own words, whatever value its closed row carries after them. */
 const summary = (name: string) =>
-  [...document.querySelectorAll<HTMLElement>('summary')].find((s) => s.textContent === name)!;
+  [...document.querySelectorAll<HTMLElement>('summary')].find(
+    ({ textContent }) => textContent === name || textContent!.startsWith(`${name}, `),
+  )!;
 const returnButton = () =>
   document.querySelector<HTMLButtonElement>('.circuit-return button') ?? null;
 const search = (lang: 'en' | 'fr' = 'en') =>
@@ -372,6 +375,16 @@ describe('the list', () => {
     expect(document.activeElement).toBe(map);
     await userEvent.keyboard('{Enter}');
     await expect.poll(() => world.view.current.lesson.map).toBe('visual-field');
+  });
+
+  test('a map found by another of its names shows that name, marked, under its own', async () => {
+    mount();
+    await search().fill('retinotopy');
+    const map = document.querySelector<HTMLElement>('[data-map="visual-field"]')!;
+    expect(map.querySelector('.row-name')!.textContent).toBe('Visual field map');
+    expect(map.querySelector('.landmark-match mark')!.textContent).toBe('Retinotopy');
+    await search().fill('visual field map');
+    expect(map.querySelector('.landmark-match')).toBeNull();
   });
 
   test('map descriptions fold accents and unavailable maps stay out of results', async () => {
@@ -715,10 +728,10 @@ describe('the landmark sequence', () => {
     mount();
     await open('vision');
     const notes = document.querySelector('.circuit-notes')!;
-    expect([...notes.querySelectorAll('summary')].map((s) => s.textContent)).toEqual([
+    expect([...notes.querySelectorAll('summary')].map((s) => s.textContent!.trim())).toEqual([
       'Connections and scope',
       'What this atlas shows',
-      'Clinical context',
+      'Clinical context, Homonymous hemianopia',
       'Sources',
     ]);
     const commands = [...notes.querySelectorAll('button')].filter((b) => !b.closest('ol'));
@@ -731,6 +744,17 @@ describe('the landmark sequence', () => {
     await userEvent.click(summary('Clinical context'));
     await userEvent.click(page.getByRole('button', { name: 'Open deficit evidence' }));
     expect(world.openDeficit).toHaveBeenCalledExactlyOnceWith('hemianopia');
+  });
+
+  test('the closed clinical row names the deficit in French too, and its command stands above the text', async () => {
+    mount('fr');
+    await open('vision');
+    expect(summary('Contexte clinique').textContent!.trim()).toBe(
+      'Contexte clinique, Hémianopsie homonyme',
+    );
+    await userEvent.click(summary('Contexte clinique'));
+    const command = document.querySelector<HTMLElement>('.command')!;
+    expect(command.nextElementSibling!.textContent).toBe(world.circuits.get('vision').clinical.fr);
   });
 
   test('sources are links that open in a new tab, with the date the content was checked', async () => {

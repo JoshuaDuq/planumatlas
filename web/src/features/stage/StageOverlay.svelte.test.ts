@@ -87,6 +87,7 @@ async function mount(
     retired?: boolean;
     width?: number;
     height?: number;
+    onGuide?: () => void;
     onDetailTip?: () => void;
   } = {},
 ) {
@@ -112,6 +113,7 @@ async function mount(
     sources,
     width,
     height,
+    onGuide: options.onGuide,
     onDetailTip: options.onDetailTip,
   });
   if (options.dock) stage.setDock({ width: 300, height: 38 });
@@ -301,6 +303,35 @@ describe('scale bar', () => {
     expect(line.offsetWidth).toBe(106);
     expect(label.textContent).toBe(withUnit('200', 'mm', 'en'));
   });
+
+  test.each([390, 320])(
+    'on a %i px phone the bar fits beside the gizmo, and its length never moves it',
+    async (width) => {
+      await page.viewport(width, 844);
+      await mount(
+        { media: { phone: true, coarsePointer: true } },
+        { width, height: 600, dock: true },
+      );
+      // A folded key above the bar, as a function's or a network's.
+      stage.setKeys({ top: 62, right: 0 }, { width: 136, height: 46 });
+      const gizmo = 150;
+      stage.setGizmoWidth(gizmo);
+      flushSync();
+      const bar = () => find('#scale-bar').getBoundingClientRect();
+      emitScale(50, 60);
+      const { top } = await eventually(() => {
+        expect(bar().width).toBeGreaterThan(60);
+        return bar();
+      });
+      // The longest rule the camera reports; the bar's width reaches the layout a frame later.
+      emitScale(100, 150);
+      const edge = host().getBoundingClientRect().right - gizmo;
+      await eventually(() => expect(bar().right).toBeLessThanOrEqual(edge));
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      expect(bar().top).toBe(top);
+      expect(bar().right).toBeLessThanOrEqual(edge);
+    },
+  );
 
   test('draws the rule in pixels and words the length in the reader language', async () => {
     await mount();
@@ -562,6 +593,27 @@ describe('hints', () => {
     expect(find('.viewport-tip').getBoundingClientRect().top).toBeGreaterThanOrEqual(
       find('[data-edge="top"]').getBoundingClientRect().bottom,
     );
+  });
+
+  test('offer the tour on a portrait phone, clear of the top letter, without the NextBrain tip', async () => {
+    const offered = async (width: number, height: number, stageHeight: number) => {
+      await page.viewport(width, height);
+      const { unmount } = await mount(
+        { media: { phone: true, coarsePointer: true } },
+        { width, height: stageHeight, onGuide: () => {}, onDetailTip: () => {} },
+      );
+      const box = (selector: string) => find(selector).getBoundingClientRect();
+      const shown = {
+        invitation: find('.viewport-guide').checkVisibility(),
+        tip: find('.viewport-tip').checkVisibility(),
+        clear: box('.viewport-guide').top >= box('[data-edge="top"]').bottom,
+      };
+      await unmount();
+      return shown;
+    };
+    expect(await offered(390, 844, 600)).toEqual({ invitation: true, tip: false, clear: true });
+    // A landscape phone's stage is too short to spare the room.
+    expect(await offered(844, 390, 300)).toMatchObject({ invitation: false, tip: false });
   });
 
   test('take the reader contrast setting', async () => {

@@ -10,6 +10,7 @@
   import { networkCss } from '../../lib/core/catalog/networks.ts';
   import { decimal, grouped, percent, withUnit } from '../../lib/core/format.ts';
   import { t } from '../../lib/core/i18n/index.ts';
+  import { namesValue } from '../../lib/core/panels/inspector.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import Swatch from '../../lib/ui/Swatch.svelte';
 
@@ -38,11 +39,21 @@
     if (!found) throw new Error(`No arterial territory ${id} is published.`);
     return found;
   }
+  function territoryName(id: string) {
+    const { name, name_fr } = territory(id);
+    return lang === 'fr' ? name_fr : name;
+  }
+  // Both lists are published in order: the largest share, or the largest part of the neighbourhood, first.
+  const value = $derived(
+    shares[0]
+      ? `${territoryName(shares[0].territory)} ${percent(shares[0].fraction, lang)}`
+      : namesValue(near.map(territoryName), t(lang, 'inspector').nameBreak),
+  );
 </script>
 
 {#if shares.length}
   <div class="evidence-section">
-    <Disclosure variant="section" summary={copy.heading} bind:open>
+    <Disclosure variant="section" summary={copy.heading} {value} bind:open>
       <ul class="network-list">
         {#each shares as share (share.territory)}
           {@const entry = territory(share.territory)}
@@ -63,7 +74,7 @@
   </div>
 {:else if near.length}
   <div class="evidence-section">
-    <Disclosure variant="section" summary={copy.heading} bind:open>
+    <Disclosure variant="section" summary={copy.heading} {value} bind:open>
       <ul class="network-list">
         {#each near as id (id)}
           {@const entry = territory(id)}

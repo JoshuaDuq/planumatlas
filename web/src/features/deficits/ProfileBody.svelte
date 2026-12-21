@@ -10,6 +10,7 @@
   import { t } from '../../lib/core/i18n/index.ts';
   import type { Language, Rgb } from '../../lib/types/index.ts';
   import Association from './Association.svelte';
+  import DeficitCircuits, { type CircuitLinks } from './DeficitCircuits.svelte';
   import type { DeficitsExplorer } from './explorer.svelte.ts';
   import LinkRow from '../../lib/ui/LinkRow.svelte';
   import { focusHeading } from '../../lib/ui/focus.ts';
@@ -17,6 +18,7 @@
 
   let {
     explorer,
+    circuits,
     deficit,
     lang,
     side,
@@ -24,6 +26,7 @@
     selectedFinding,
   }: {
     explorer: DeficitsExplorer;
+    circuits: CircuitLinks;
     deficit: ClinicalDeficit;
     lang: Language;
     /** The one side every finding shares, said under the heading; null when they differ. */
@@ -115,6 +118,7 @@
     />
   {/each}
 </section>
+<DeficitCircuits model={circuits} deficit={deficit.id} {lang} />
 {#if maps.length}
   <section class="section">
     <h3 class="section-heading">{text.checkedMaps}</h3>
@@ -133,7 +137,10 @@
 {/if}
 <div class="profile-notes">
   <p class="note caveat">{text.referenceOnly}</p>
-  <p class="note sources">{text.sources} · {text.revised}: {clinical.revised}</p>
+  <p class="note sources">
+    {text.sources} · {text.revised}{lang === 'fr' ? '\u202f:' : ':'}
+    {clinical.revised}
+  </p>
   <p class="note methods"><MethodsLink page="deficits" {lang} /></p>
 </div>
 

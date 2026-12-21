@@ -26,7 +26,7 @@ from scipy.spatial import cKDTree
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.layers.stimulation_responses import DATA, read_definition
-from brain_model.sources import ROOT, sha256
+from brain_model.sources import ROOT, replace_sources, sha256
 
 CACHE = ROOT / "data/cache/stimulation-responses"
 FSAVERAGE = ROOT / "data/fsaverage"
@@ -201,13 +201,8 @@ def main():
 
 
 def record(origins):
-    manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text(encoding="utf-8"))
-    relative = DATA.relative_to(ROOT).as_posix()
     definition = read_definition()
-    provenance["sources"] = [source for source in provenance["sources"] if source["path"] != relative] + [{
-        "path": relative,
-        "sha256": sha256(DATA),
+    replace_sources([(DATA, {
         "derived_from": origins,
         "procedure": (
             "scripts/fetch_stimulation_responses.py: responding and non-responding channel pairs counted by "
@@ -216,9 +211,7 @@ def record(origins):
         ),
         "citation": f"{definition['source']['doi']}, {definition['source']['dataset']}",
         "license": definition["license"],
-    }]
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print(f"recorded {relative}")
+    })])
 
 
 if __name__ == "__main__":

@@ -1,9 +1,7 @@
 import { fetchAsset } from '../core/assets/asset-cache.ts';
 import type { Networks17Shares } from '../core/catalog/networks-17.ts';
 import type { Networks17, Region } from '../types/index.ts';
-import { createDownload, type DownloadState } from './download.svelte.ts';
-
-export type Networks17State = DownloadState<Networks17Shares>;
+import { createDownload } from './download.svelte.ts';
 
 /**
  * Each region's shares of Yeo's 17 networks, downloaded once: when a region's networks are first

@@ -64,6 +64,7 @@ export function createStageLayout({
   let sectionNeed = $state(0);
   let gutter = $state(0);
   let scaleBarWidth = $state(0);
+  let gizmoWidth = $state(0);
   let fontEpoch = $state(0);
   let hintRetired = $state(readPref(PREF_KEYS.stageHint, storage) === RETIRED);
 
@@ -110,6 +111,17 @@ export function createStageLayout({
    */
   const sectionCompact = $derived(
     Boolean(visibleRect?.width) && (media.phone || sectionNeed > visibleRect!.width - 2 * gutter),
+  );
+
+  /**
+   * The room the scale bar has beside the gizmo on a phone, where both stand at the top; null elsewhere.
+   * The bar is fitted to it: moved out of the gizmo's way instead, it would move the framing its own
+   * width comes from, and the camera would not settle.
+   */
+  const scaleBarRoom = $derived(
+    media.phone && visibleRect && gizmoWidth
+      ? visibleRect.width - keyInset.right - 2 * gutter - gizmoWidth - MARKING_GAP_PX
+      : null,
   );
 
   /** The room one line of a hint has before it would reach the top letter or a key, or null before the stage has a size. */
@@ -313,6 +325,9 @@ export function createStageLayout({
     get compactGizmo() {
       return compactGizmo;
     },
+    get scaleBarRoom() {
+      return scaleBarRoom;
+    },
     get hintRoom() {
       return hintRoom;
     },
@@ -461,6 +476,11 @@ export function createStageLayout({
     /** The scale bar's width in pixels, rule and label, or 0 while it is hidden. */
     setScaleBarWidth(width: number) {
       scaleBarWidth = width;
+    },
+
+    /** The gizmo's box in pixels, touch targets included. */
+    setGizmoWidth(width: number) {
+      gizmoWidth = width;
     },
 
     /** The orientation letters' frame, measured by `framing()`. */

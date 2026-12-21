@@ -53,7 +53,7 @@
 
 {#if model.open}
   <section class="language-network" aria-labelledby="language-network-title">
-    <h3
+    <h2
       id="language-network-title"
       class="title"
       data-circuit-title
@@ -61,7 +61,7 @@
       bind:this={title}
     >
       {name}
-    </h3>
+    </h2>
     <p class="intro">{copy.intro(record.people)}</p>
     {#if tools}
       <button type="button" class="parcels" aria-haspopup="dialog" onclick={compare}>
@@ -72,7 +72,7 @@
       {/if}
     {/if}
 
-    <h4 class="heading">{copy.key}</h4>
+    <h3 class="heading">{copy.key}</h3>
     <ul class="legend">
       <li>
         <span class="swatch" style:background={ramp} aria-hidden="true"></span>
@@ -110,14 +110,14 @@
       {copy.maximum(record.hemispheres.left.maximum, record.hemispheres.right.maximum)}
     </p>
 
-    <h4 class="heading">{copy.limits}</h4>
+    <h3 class="heading">{copy.limits}</h3>
     <ul class="limits">
       <li>{copy.group(record.people)}</li>
       <li>{copy.comprehension}</li>
       <li>{copy.individual}</li>
     </ul>
 
-    <h4 class="heading">{copy.sources}</h4>
+    <h3 class="heading">{copy.sources}</h3>
     <ul class="sources">
       {#each sources as [href, name] (href)}
         <li>
@@ -196,7 +196,7 @@
       line-height: var(--lh-caption);
     }
     .heading {
-      /* All four sides: an h4 keeps the browser's 1.33em below it, which outweighs what follows. */
+      /* All four sides: an h3 keeps the browser's 1em below it, which outweighs what follows. */
       margin: var(--space-5) 0 0;
       font-size: var(--text-ui);
       font-weight: 600;

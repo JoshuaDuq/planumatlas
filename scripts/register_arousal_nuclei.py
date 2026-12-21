@@ -35,7 +35,7 @@ from nibabel.processing import resample_from_to
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.layers import arousal_nuclei
-from brain_model.sources import ROOT, read_config, sha256
+from brain_model.sources import ROOT, read_config, replace_sources, sha256
 
 METHODS = arousal_nuclei.METHODS
 # The recon files SegmentAAN reads, copied so that its outputs never land in the recon.
@@ -299,28 +299,21 @@ def publish(args):
 
 
 def record(config, definition, chosen, report):
-    manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text(encoding="utf-8"))
-    directory = definition["source"]["directory"]
     origins = [{"url": f"{definition['source']['doi']} ({name})", "sha256": digest}
                for name, digest in definition["source"]["files"].values()]
     if chosen == "synthmorph":
         origins += [{"url": f"{definition['template']['base']}/{name}", "sha256": digest}
                     for name, digest in definition["template"]["files"].values()]
-    for path in (arousal_nuclei.volume_path(config), arousal_nuclei.carried_path(config),
-                 arousal_nuclei.report_path(config)):
-        relative = path.relative_to(ROOT).as_posix()
-        provenance["sources"] = [s for s in provenance["sources"] if s["path"] != relative] + [{
-            "path": relative,
-            "sha256": sha256(path),
-            "anatomy": config["anatomy"]["id"],
-            "derived_from": origins,
-            "procedure": f"scripts/register_arousal_nuclei.py: {report['method']}; kept to aseg's brainstem and VentralDC",
-            "citation": definition["citations"][0],
-            "license": definition["methods"][chosen]["license"],
-        }]
-        print(f"recorded {relative} (sources in {directory})")
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
+    paths = (arousal_nuclei.volume_path(config), arousal_nuclei.carried_path(config),
+             arousal_nuclei.report_path(config))
+    replace_sources((path, {
+        "anatomy": config["anatomy"]["id"],
+        "derived_from": origins,
+        "procedure": f"scripts/register_arousal_nuclei.py: {report['method']}; kept to aseg's brainstem and VentralDC",
+        "citation": definition["citations"][0],
+        "license": definition["methods"][chosen]["license"],
+    }) for path in paths)
+    print(f"sources in {definition['source']['directory']}")
 
 
 def main():

@@ -359,6 +359,17 @@ describe('INSP-55 every dot can be pressed, the labels are read, and a table lis
     );
   });
 
+  test('a case’s name stays on one line under the longer French headings', async () => {
+    const cases = cohort.cases.map((entry, index) => ({ ...entry, id: `M230${index}` }));
+    mount(IFG, [], ready(cases as StrokeCase[]), 'fr');
+    await atWidth(289);
+    await page.getByText('Tableau des cas').click();
+    const range = document.createRange();
+    range.selectNodeContents(document.querySelector('.row-pick')!.lastChild!);
+    expect(range.toString()).toMatch(/^ARC M230/);
+    expect(range.getClientRects()).toHaveLength(1);
+  });
+
   test('the chosen dots and the ringed one are drawn again over every case, the ringed one last', async () => {
     mount(IFG, ['B', 'D']);
     await atWidth(289);

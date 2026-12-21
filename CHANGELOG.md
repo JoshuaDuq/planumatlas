@@ -147,12 +147,34 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - **Provenance** has a **References for this view** link under its title that moves focus to those
   references. Their **Copy as text**, **Download .bib** and **Download .ris** buttons sit under the
   heading.
+- The Anatomy search finds the tree's groups, such as “frontal lobe”, “spinal cord” and “limbic system”,
+  and choosing one opens it in the tree. “Default mode network” finds that network's parcels. The
+  **Circuits** maps also answer to “homunculus”, “retinotopy” and “language map”.
+- A cortical region links to guided circuits and deficits recorded on another atlas, through the pial
+  area the two regions share. **In guided circuits** adds the landmarks a region holds at least 30% of,
+  or that hold at least half of the region, and each row gives the share. On HCP-MMP, Julich-Brain and
+  Schaefer regions, **Linked deficits** lists the Destrieux regions with mapped deficits that hold at
+  least 10% of the region. Desikan-Killiany has no published overlap and keeps its direct links alone.
+- A deficit lists its **Guided circuits**, and a circuit's **Clinical context** row names its deficit.
+  A function that no lesion study checks links to the deficits that match its name.
 
 ### Changed
 
 - The brain is lit with more contrast between its crowns and its sulci. Its surface has one soft
   highlight, which no longer shines inside a sulcus. **Tissue** is pinker, with slightly warmer sulci;
   the colours of atlases, networks and maps are unchanged. A scan saved earlier keeps its look.
+- **Take the tour** follows the region the reader chooses. They turn the brain and choose a region, then
+  see it alone, among the functional networks, on a coronal cut through it, and with the function its
+  detail lists first. The top bar has a step of its own, and **Start exploring** leaves the region open.
+  The other stops are now four short topics, listed at the end of the tour and under **How to use
+  Planum** in the ⋯ menu.
+- On a phone held upright the stage offers **Take the tour**, and the tour's cards sit at the foot of the
+  screen, clear of the brain and of the lists they describe.
+- Every search names the other tabs that find the same words on one line under its field, with their
+  counts. They stood after the results.
+- A region's sheet says each thing once. The summary under the name is gone, and each closed section
+  gives its own answer, such as the first functions and their count. Functions, linked deficits, the
+  network and guided circuits come first, and the measurements and research data last.
 - **Linked MRI** opens with **Overlay** set to **3D view**, so the planes show the 3D cut faces' colours.
   **Reset display** returns to it.
 - The brain appears a few tenths of a second sooner on a first visit: its lighting is prepared while
@@ -162,6 +184,11 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   while the cortex loads. The first cut is prepared in the background in short steps, without long
   pauses. Turning the brain, opening **Tracts**, placing the first lesion and moving a cut with a lesion
   shown each do less work.
+- A first visit downloads about 20% less, and the NextBrain structures about a third less. The surfaces
+  are drawn as they were: their normals are computed again from each mesh in the browser, and only the
+  difference is downloaded.
+- Turning the brain in **Focus** or with tracts drawn takes about a quarter less processor time, and
+  turning it with a region selected draws less. The picture is unchanged.
 - The page carries its full description as plain HTML, with links to the methods page of each layer
   and kind of evidence, for crawlers that run no script. The app removes it on load. Methods page
   titles end with "Planum brain atlas". Each deploy submits to IndexNow the pages changed since the
@@ -195,8 +222,7 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   a region. Coma marks the injured pontine and midbrain levels rather than individual arousal nuclei.
 - The **Functions** lesion checks follow the revised findings. Findings now drawn on NextBrain's nuclei,
   such as CA1 for amnesia and the caudate heads for abulia, are listed without a measured coverage.
-- The **Take the tour** invitation on the stage has a **×** that dismisses it for good. **How to use
-  Planum** in the settings menu still starts the tour.
+- The **Take the tour** invitation on the stage has a **×** that dismisses it for good.
 - While a deficit's map is on the brain, the **Deficits** list names it under **On the brain** with
   **Resume**. A region opened from a finding keeps your place in the profile, and the panel's back button
   reads **Back to finding**, or **Back to results** after a search.
@@ -211,8 +237,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   **More** collapses while a region is isolated, and **Restore** stays in view. After **Restore all**,
   **Undo** stays in the dissection bar and brings the hidden regions back.
 - The guided tour docks the Linked MRI beside the stage only where both fit. Resizing the window during
-  the tour keeps the current stop. The inner surface, exploded view, lesion, coordinate and settings
-  cards name the commands as the menus show them.
+  the tour keeps the current stop. The inner surface, exploded view, lesion and coordinate cards name
+  the commands as the menus show them.
 - A saved serial MRI sheet draws the crosshair on the selected slice and on its localizer when
   **Crosshair** is on.
 - The Tracts direction key names each axis's colour: red, green and blue.
@@ -227,7 +253,6 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   the sheet and focuses the brain.
 - **Keyboard shortcuts** sets each key beside its description when the dialog is wide enough, and
   gesture names are bold. It opens at its first group.
-- The guided tour's first card has one exit, **Skip tour**.
 - A finding whose regions take no colour in the view shows a hatched swatch in the stage key.
 
 ### Removed
@@ -242,6 +267,24 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - The scale bar on the stage could stay up to 30% too short or too long. It happened when **Escape**
   closed a tool such as **Display** while the camera was still moving aside for it. The bar now follows
   the camera back.
+- On a phone, the brain fills the stage again beside a function's colour key, and the scale bar fits
+  beside the orientation control. Yeo 7 and other network keys stay in one column.
+- On a landscape phone, **Linked MRI** shows the whole slice beside its slider, and the loading message
+  stays clear of the sheet. **Linked MRI** opens on the plane the brain is cut along where one plane
+  fits.
+- An embedded view's section controls are legible on the dark stage, and its caption fits a narrow frame.
+- On a phone, a failed atlas download closes the top bar's lists, so its message and **Retry** show.
+- **Find tracts by cortical region** says when it is loading, and its action bar stays above the column
+  heads.
+- A tap reads a cell of the network correlation matrix. **Retry** after a failed download moves focus to
+  the title.
+- Pressing a search result no longer leaves a tooltip over the tabs.
+- Columns line up in function comparisons and in **Table of peaks**. In French, stroke case names stay
+  on one line, **Compare dot positions** uses the app's number format, and missing spaces before colons
+  are added.
+- The visual field and language maps have headings in order for screen readers.
+- A repeat visit keeps every file of the app in the browser. The store held 160 files and a build has
+  183, so each page load dropped some, and the views that need them did not open offline.
 - The README and the methods pages match the published validation files again. Drifted counts are
   corrected, among them the registration landing's 508 structures and NextBrain's 482 cut labels.
   SynthMorph and the colour-vision model of Machado et al. (2009) are cited in full. HCP1065's

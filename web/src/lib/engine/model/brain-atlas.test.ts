@@ -5,6 +5,7 @@ import {
   BoxGeometry,
   Color,
   DoubleSide,
+  FrontSide,
   Float32BufferAttribute,
   Group,
   Mesh,
@@ -15,6 +16,7 @@ import {
   Vector3,
 } from 'three';
 import type { Object3D, RenderItem } from 'three';
+import type { AtlasMesh } from './layers.ts';
 import { readRepoYaml } from '../../../../test/repo.ts';
 import type { Region } from '../../types/index.ts';
 import { visibilityOf } from '../../core/catalog/visibility.ts';
@@ -1372,6 +1374,13 @@ test('focus draws the selection alone in its colour, everything else a grey ghos
   assert.deepEqual(drawn('a-right'), [grey('a-right'), ghost, false, GHOST.cortex]);
   assert.deepEqual(drawn('stem'), [grey('stem'), ghost, true, GHOST.deep]);
   assert.notEqual(grey('a-right'), grey('stem'));
+  // The deep ghost's front, drawn apart from its back, is as grey and as see-through.
+  const [front, ...others] = meshOf('stem').children as AtlasMesh[];
+  assert.equal(others.length, 0);
+  assert.deepEqual(
+    [front!.material.side, front!.material.color.getHex(), front!.material.opacity],
+    [FrontSide, grey('stem'), ghost],
+  );
 
   // It follows the next pick.
   atlas.select('a-right');
@@ -1384,6 +1393,7 @@ test('focus draws the selection alone in its colour, everything else a grey ghos
   assert.deepEqual(drawn('a-left'), [left, 0.5, false, GHOST.none]);
   assert.deepEqual(drawn('stem'), [meshOf('stem').material.color.getHex(), 1, true, GHOST.none]);
   assert.notEqual(meshOf('stem').material.color.getHex(), grey('stem'));
+  assert.equal(meshOf('stem').children.length, 0);
   atlas.select('a-left');
   assert.equal(atlas.settings.focused, false);
 

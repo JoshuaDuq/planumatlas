@@ -211,6 +211,19 @@ describe('the MRI dialogs', () => {
     await vi.waitFor(() => expect(app.ports.mprOpen()).toBe(true));
   });
 
+  test('the Linked MRI opens on the plane the stage is cut along', async () => {
+    await boot();
+    await userEvent.click(page.getByRole('button', { name: 'Section', exact: true }));
+    await userEvent.click(page.getByRole('button', { name: 'Coronal', exact: true }));
+    await userEvent.click(page.getByRole('button', { name: /Linked MRI/ }));
+    await vi.waitFor(() => expect(linkedMri()).not.toBeNull());
+    // The fixture has no page layout, so the stage's markings lie over the dock.
+    (page.getByRole('radio', { name: 'Serial sections' }).element() as HTMLElement).click();
+    await expect
+      .element(page.getByRole('radio', { name: 'Coronal', exact: true }))
+      .toHaveAttribute('aria-checked', 'true');
+  });
+
   test('openLinkedMri loads the scan and opens the Linked MRI, and a second press leaves it open', async () => {
     await boot();
     app.ports.openLinkedMri({ instant: true });

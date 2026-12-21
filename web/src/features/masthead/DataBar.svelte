@@ -11,6 +11,7 @@
 -->
 <script lang="ts">
   import { tick, untrack } from 'svelte';
+  import { MediaQuery } from 'svelte/reactivity';
   import { dataSummary, loadingText, type SummaryPart } from '../../lib/core/panels/header.ts';
   import { colourPalette, type PaletteSources } from '../../lib/core/panels/palettes.ts';
   import { paintKind } from '../../lib/core/state/paint.ts';
@@ -18,6 +19,7 @@
   import { requiredAtlas } from '../../lib/core/state/scene-commands.ts';
   import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
   import {
+    PHONE_QUERY,
     type Language,
     type LoadProgress,
     type LoadStatus,
@@ -29,10 +31,10 @@
   import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
   import { percent } from '../../lib/core/format.ts';
   import type { ScanStatistics } from '../../lib/core/user-scan/statistics.ts';
-  import type { UserScanStore } from '../../lib/state/user-scan.svelte.ts';
   import { announce } from '../../lib/ui/announcer.svelte.ts';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
   import { dataLists, loadLists } from './data-lists.svelte.ts';
+  import type { SubjectScan } from './data-lists.svelte.ts';
 
   type Field = 'atlas' | 'colour' | 'detail';
 
@@ -76,19 +78,7 @@
     /** Another subject is another page: the link is rewritten and the page reloads (S4). */
     onAnatomy: (id: string) => void;
     /** The reader's own scan, opened under Subject. */
-    scan: Pick<
-      UserScanStore,
-      | 'state'
-      | 'lobulesRefused'
-      | 'registrationFailure'
-      | 'registerAgain'
-      | 'licence'
-      | 'kept'
-      | 'keepsOpen'
-      | 'keeping'
-      | 'keep'
-      | 'forget'
-    >;
+    scan: SubjectScan;
     /** Open the dialog that takes a scan and shows it being processed. */
     onScan: (event: MouseEvent) => void;
     /** Open the Statistics sheet of the reader's scan, the subject open; rejects with why not. */
@@ -148,6 +138,7 @@
   /** The Colour value while a tab paints; it is never offered. */
   const PAINT = 'paint';
 
+  const phone = new MediaQuery(PHONE_QUERY);
   const uid = $props.id();
   const dataId = `masthead-data-${uid}`;
   const noteId = `subject-note-${uid}`;
@@ -475,6 +466,12 @@
       if (pending === asked && !asked.begun) pending = null;
     }
   }
+  /** On a phone the lists cover the sheet, where the notice says why the download failed. */
+  function uncoverNotice() {
+    if (!open || !phone.current) return;
+    if (panel.contains(document.activeElement)) toggle.focus();
+    close();
+  }
   $effect(() => {
     const busy = switching;
     const current = values;
@@ -482,6 +479,7 @@
     if (busy) return untrack(begin);
     if (!pending.begun) return;
     if (current[pending.field] === pending.value) announce(t(lang, 'viewport').loaded);
+    else untrack(uncoverNotice);
     pending = null;
   });
 </script>

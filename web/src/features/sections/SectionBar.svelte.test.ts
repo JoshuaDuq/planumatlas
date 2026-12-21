@@ -995,6 +995,20 @@ describe('the compact row', () => {
     expect(new Set(rows).size).toBe(1);
   });
 
+  test('a sideways phone insets the Linked MRI label from the button’s edges, inside the bar', async () => {
+    await page.viewport(844, 390);
+    await mount({ phone: true }, { width: 844, height: 390 });
+    stage.setViewport({ x: 0, y: 0, width: 492, height: 390 }, { width: 844, height: 390 });
+    await cutPlane('oblique');
+    const mri = control('button', 'Linked MRI');
+    const label = document.createRange();
+    label.selectNodeContents(mri);
+    const [button, words] = [mri.getBoundingClientRect(), label.getBoundingClientRect()];
+    expect(words.left - button.left).toBeGreaterThanOrEqual(8);
+    expect(button.right - words.right).toBeGreaterThanOrEqual(8);
+    expect(bar().scrollWidth).toBeLessThanOrEqual(bar().clientWidth);
+  });
+
   test('a narrow landscape stage keeps Linked MRI clear of the cut slider', async () => {
     await page.viewport(740, 400);
     await mount({ phone: true }, { width: 345, height: 348 });

@@ -9,7 +9,6 @@ directory is not run again.
 
 import argparse
 import csv
-import json
 import os
 import re
 import subprocess
@@ -26,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from brain_model.labels import boundary_certainty, nextbrain
 from brain_model.labels.volumes import offset_by, resample_nearest
-from brain_model.sources import ROOT, read_config, sha256, tree_sha256
+from brain_model.sources import ROOT, read_config, replace_sources, sha256, tree_sha256
 
 CACHE = ROOT / "data/cache"
 RUNTIME = Path(__file__).resolve().parent / "freesurfer"
@@ -340,8 +339,6 @@ def write_volume(config, labels, grid, path):
 
 
 def record_sources(config, paths, details):
-    manifest = ROOT / "data/sources.json"
-    provenance = json.loads(manifest.read_text(encoding="utf-8"))
     orig = config["source_directory"] / "mri/orig.mgz"
     derived_from = [
         {"path": orig.relative_to(ROOT).as_posix(), "sha256": sha256(orig)},
@@ -349,29 +346,21 @@ def record_sources(config, paths, details):
         {"url": ATLAS["url"], "sha256": ATLAS["sha256"],
          "extracted_tree_sha256": ATLAS["tree_sha256"]},
     ]
-    for path in paths:
-        relative = path.relative_to(ROOT).as_posix()
-        provenance["sources"] = [
-            source for source in provenance["sources"] if source["path"] != relative
-        ] + [{
-            "path": relative,
-            "sha256": sha256(path),
-            "anatomy": config["anatomy"]["id"],
-            "optional": True,
-            "derived_from": derived_from,
-            "procedure": (
-                "scripts/segment_nextbrain.py: SuperSynth, then NextBrain Bayesian "
-                "segmentation (segment_fireants.py --mode invivo --device cpu) of each "
-                "hemisphere at 0.4 mm, joined on one 0.4 mm surface-RAS grid"
-            ),
-            "freesurfer_build": config["freesurfer_build"],
-            **details,
-            "runtime_workarounds": WORKAROUNDS,
-            "citation": CITATION,
-            "license": "Distributed with FreeSurfer; the NextBrain paper names no separate licence for the atlas.",
-        }]
-        print(f"recorded {relative}")
-    manifest.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n")
+    replace_sources((path, {
+        "anatomy": config["anatomy"]["id"],
+        "optional": True,
+        "derived_from": derived_from,
+        "procedure": (
+            "scripts/segment_nextbrain.py: SuperSynth, then NextBrain Bayesian "
+            "segmentation (segment_fireants.py --mode invivo --device cpu) of each "
+            "hemisphere at 0.4 mm, joined on one 0.4 mm surface-RAS grid"
+        ),
+        "freesurfer_build": config["freesurfer_build"],
+        **details,
+        "runtime_workarounds": WORKAROUNDS,
+        "citation": CITATION,
+        "license": "Distributed with FreeSurfer; the NextBrain paper names no separate licence for the atlas.",
+    }) for path in paths)
 
 
 def main():

@@ -14,6 +14,7 @@
   } from '../../lib/core/learning/field-sweep.ts';
   import { ASSET_BASE } from '../../../build/site.ts';
   import { fetchReferenceLibrary } from '../../lib/core/panels/citations.ts';
+  import { decimal, grouped } from '../../lib/core/format.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import * as labels from '../../lib/core/i18n/areas/field-sweep.ts';
   import * as panel from '../../lib/core/i18n/areas/visualFieldPanel.ts';
@@ -86,13 +87,11 @@
   );
   const ceiling = $derived(sweepHeight(points, area));
   // A template prediction: whole mm², no finer.
-  const scale = $derived(new Intl.NumberFormat(lang, { maximumFractionDigits: 0 }));
-  const coords = $derived(new Intl.NumberFormat(lang, { maximumFractionDigits: 2 }));
   function mm(v: number) {
-    return v > 0 && v < 0.5 ? '<' + scale.format(1) : scale.format(v);
+    return v > 0 && v < 0.5 ? '<1' : grouped(Math.round(v));
   }
   function degrees(v: number) {
-    return coords.format(v) + '°';
+    return decimal(v, 2, lang, { trim: true }) + '°';
   }
   function name(value: SweepArea) {
     return value === 'all' ? copy.all : value;

@@ -5,7 +5,6 @@ import {
   centeredFrame,
   clippingPlane,
   createFrame,
-  offsetThrough,
   pointOnFrame,
   rasToWorld,
   stagedFrame,
@@ -20,14 +19,6 @@ test('source RAS millimeters round trip and preserve right/anterior/superior', (
   const world = rasToWorld([21, 37, 49]);
   assert.deepEqual(world.toArray(), [0.021, 0.049, -0.037]);
   assert.deepEqual(worldToRas(world), [21, 37, 49]);
-});
-
-test('a cut through a point uses that axis and stays inside the volume', () => {
-  const range = [-128, 128] as const;
-  assert.equal(offsetThrough([30, -10, 20], { x: 1, y: 0, z: 0 }, range), 30);
-  assert.equal(offsetThrough([30, -10, 20], { x: 0, y: 1, z: 0 }, range), -10);
-  assert.equal(offsetThrough([200, 0, 0], { x: 1, y: 0, z: 0 }, range), 128);
-  assert.equal(offsetThrough([-200, 0, 0], { x: 1, y: 0, z: 0 }, range), -128);
 });
 
 test('standard sections pass through requested RAS point with correct normal', () => {
@@ -109,14 +100,6 @@ test('RENDER-39 oblique angles outside tilt 0..90 and azimuth -180..180 are a Ra
 test('RENDER-40 a fractional offset is kept exactly in the clipping plane', () => {
   const plane = clippingPlane(createFrame('coronal', [0, 0.5, 0]), false);
   assert.ok(Math.abs(plane.distanceToPoint(new Vector3(0, 0, -0.0005))) < 1e-12);
-});
-
-test('RENDER-41 a cut through a point refuses non-finite coordinates or ranges', () => {
-  const message = 'A cut through a point needs finite coordinates and a finite range.';
-  const x = { x: 1, y: 0, z: 0 };
-  assert.throws(() => offsetThrough([Infinity, 0, 0], x, [-128, 128]), new Error(message));
-  assert.throws(() => offsetThrough([0, 0, 0], x, [NaN, 128]), new Error(message));
-  assert.throws(() => offsetThrough([0, 0, 0], x, [-128, NaN]), new Error(message));
 });
 
 test('RENDER-42 "off" and a two-value point do not make a frame', () => {

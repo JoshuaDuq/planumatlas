@@ -33,7 +33,6 @@
   } from '../../lib/core/user-scan/scan-error.ts';
   import { statisticsCopy } from '../../lib/core/panels/statistics.ts';
   import type { ScanStatistics } from '../../lib/core/user-scan/statistics.ts';
-  import type { UserScanStore } from '../../lib/state/user-scan.svelte.ts';
   import type {
     Language,
     LoadProgress,
@@ -44,6 +43,7 @@
   import type { PublishedAnatomy } from '../../lib/core/assets/published-anatomy.ts';
   import { iconGraphic } from '../../lib/ui/IconButton.svelte';
   import { roving } from '../../lib/ui/Toolbar.svelte';
+  import type { SubjectScan } from './data-lists.svelte.ts';
 
   type Field = 'atlas' | 'colour' | 'detail';
 
@@ -102,19 +102,7 @@
     onAnatomy: (id: string) => void;
     onAtlasIntent: () => void;
     /** The reader's own scan, which opens as another subject once segmented. */
-    scan: Pick<
-      UserScanStore,
-      | 'state'
-      | 'lobulesRefused'
-      | 'registrationFailure'
-      | 'registerAgain'
-      | 'licence'
-      | 'kept'
-      | 'keepsOpen'
-      | 'keeping'
-      | 'keep'
-      | 'forget'
-    >;
+    scan: SubjectScan;
     /** Open the dialog that takes a scan and shows it being processed. */
     onScan: (event: MouseEvent) => void;
     /** Opens the Statistics sheet of the reader's scan, the subject open; rejects with why not. */
