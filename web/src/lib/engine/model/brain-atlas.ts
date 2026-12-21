@@ -9,8 +9,6 @@ import type {
   Quaternion,
   Raycaster,
 } from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { HEMISPHERES, SURFACE_COLORS } from '../../types/index.ts';
 import type {
   BodyPart,
@@ -56,6 +54,7 @@ import type { UserMapUniforms } from '../user-map/overlay.ts';
 import type { NamedVisualArea, VisualFieldDot, VisualFieldReading } from '../api.ts';
 import { exposedWhiteMatter } from '../tissues/white-matter-surfaces.ts';
 import type { WhiteMatterSurfaces } from '../tissues/white-matter-surfaces.ts';
+import { createLayerLoader } from './layer-loader.ts';
 import { ModelLayers, unknownLayer } from './layers.ts';
 import type { AtlasMesh, GlbLoader, Layer } from './layers.ts';
 import { fetchManifest, validateManifest } from './manifest.ts';
@@ -145,8 +144,7 @@ export class BrainAtlas extends EventTarget {
     const options = asOptions(onProgressOrOptions);
     const url = new URL(manifestUrl, globalThis.location.href);
     const { manifest, companions } = await fetchManifest(url, options.onManifest);
-    // The site serves the layers meshopt-compressed (web/build/meshopt-glb.ts); public/ does not.
-    const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    const gltf = createLayerLoader();
     const path = new URL('.', url).href;
     const loader: GlbLoader = {
       async loadAsync(file, onProgress, priority) {

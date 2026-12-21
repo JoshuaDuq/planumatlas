@@ -159,6 +159,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   while the cortex loads. The first cut is prepared in the background in short steps, without long
   pauses. Turning the brain, opening **Tracts**, placing the first lesion and moving a cut with a lesion
   shown each do less work.
+- A first visit downloads about 20% less, and the NextBrain structures about a third less. The surfaces
+  are drawn as they were: their normals are computed again from each mesh in the browser, and only the
+  difference is downloaded.
 - The page carries its full description as plain HTML, with links to the methods page of each layer
   and kind of evidence, for crawlers that run no script. The app removes it on load. Methods page
   titles end with "Planum brain atlas". Each deploy submits to IndexNow the pages changed since the
@@ -236,6 +239,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Fixed
 
+- A repeat visit keeps every file of the app in the browser. The store held 160 files and a build has
+  183, so each page load dropped some, and the views that need them did not open offline.
 - The README and the methods pages match the published validation files again. Drifted counts are
   corrected, among them the registration landing's 508 structures and NextBrain's 482 cut labels.
   SynthMorph and the colour-vision model of Machado et al. (2009) are cited in full. HCP1065's

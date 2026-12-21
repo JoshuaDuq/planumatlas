@@ -418,13 +418,14 @@ describe('the service worker', () => {
       }
     });
 
-    it('are kept to the 160 stored last, trimmed at each page load', async () => {
+    it('of three builds are kept, the last stored first, trimmed at each page load', async () => {
       const worker = await bootWorker();
       let now = 0;
       vi.spyOn(Date, 'now').mockImplementation(() => (now += 1000));
-      const names = Array.from({ length: 162 }, (_, index) => `assets/chunk-${index}.js`);
+      const kept = 3 * worker.published.shell.length;
+      const names = Array.from({ length: kept + 2 }, (_, index) => `assets/chunk-${index}.js`);
       for (const name of names) await worker.request(`${ORIGIN}/neuroatlas/${name}`);
-      expect(builtFiles(worker)).toHaveLength(162);
+      expect(builtFiles(worker)).toHaveLength(kept + 2);
       await worker.request(`${ORIGIN}/neuroatlas/`, 'GET', 'navigate');
       expect(builtFiles(worker).sort()).toEqual(
         names
@@ -432,6 +433,15 @@ describe('the service worker', () => {
           .map((name) => `/neuroatlas/${name}`)
           .sort(),
       );
+    });
+
+    it('of the current build all stay through a page load, however many it has', async () => {
+      const published = deploy(DEFAULT_FILES);
+      published.shell = Array.from({ length: 400 }, (_, index) => `assets/chunk-${index}.js`);
+      const worker = await bootWorker(published);
+      await worker.install();
+      await worker.request(`${ORIGIN}/neuroatlas/`, 'GET', 'navigate');
+      expect(builtFiles(worker)).toHaveLength(400);
     });
 
     it('leave no store behind a page load that found none', async () => {
