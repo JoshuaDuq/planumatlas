@@ -849,6 +849,24 @@ describe('scene motion', () => {
     stage.dispose();
   });
 
+  it('SCENE-40 a move cut short back to its start announces where the camera is left, and only then', () => {
+    const { stage } = resting();
+    let announced: Vector3 | null = null;
+    stage.controls.addEventListener('change', () => {
+      announced = stage.camera.position.clone();
+    });
+    stage.moveTo(turned(1));
+    frame(90);
+    stage.moveTo(plan(), { immediate: true });
+    assert.ok(stage.camera.position.distanceTo(plan().position) < 1e-12);
+    assert.deepEqual(announced, stage.camera.position);
+    // Placed again where it already stands, the camera has not moved.
+    announced = null;
+    stage.moveTo(plan(), { immediate: true });
+    assert.equal(announced, null);
+    stage.dispose();
+  });
+
   it.each([false, true])(
     'RENDER-44 a pan key lands whole before the frame and nothing follows it (reduced motion %s)',
     (motion) => {

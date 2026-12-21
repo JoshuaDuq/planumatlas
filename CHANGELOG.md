@@ -236,6 +236,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Fixed
 
+- The scale bar on the stage could stay up to 30% too short or too long. It happened when **Escape**
+  closed a tool such as **Display** while the camera was still moving aside for it. The bar now follows
+  the camera back.
 - The README and the methods pages match the published validation files again. Drifted counts are
   corrected, among them the registration landing's 508 structures and NextBrain's 482 cut labels.
   SynthMorph and the colour-vision model of Machado et al. (2009) are cited in full. HCP1065's
