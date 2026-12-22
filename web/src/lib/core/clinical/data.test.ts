@@ -608,10 +608,14 @@ describe('published clinical content: fixed values', () => {
       ['locked-in', 'locked-in-pontine'],
       ['ocular-bobbing', 'ocular-bobbing-pontine'],
       ['volitional-facial-paresis', 'volitional-facial-paresis-pontine'],
-      ['symptomatic-palatal-tremor', 'symptomatic-palatal-tremor-pons'],
     ] as const) {
       assert.deepEqual(pontineNuclei(deficit, finding), nuclei, finding);
     }
+    // The right infarct reached the pyramidal tract. The left lesions were tegmental.
+    assert.deepEqual(
+      pontineNuclei('symptomatic-palatal-tremor', 'symptomatic-palatal-tremor-pons'),
+      [nuclei[1]],
+    );
     assert.deepEqual(pontineNuclei('peduncular-hallucinosis', 'peduncular-hallucinosis-pontine'), [
       nuclei[1],
     ]);
