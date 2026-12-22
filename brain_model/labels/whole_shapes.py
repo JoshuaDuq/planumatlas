@@ -2,7 +2,7 @@
 
 NextBrain gives each voxel one label, so a structure thinner than the scan's voxels breaks up.
 scripts/fit_whole_shapes.py fits its atlas surface through NextBrain's registration of this brain.
-The fornix, which that atlas holds too little of, is taken from the tissue segmentation NextBrain
+The fornix, whose atlas surface is itself in pieces, is taken from the tissue segmentation NextBrain
 starts from. Only the drawn surface, and the cut face made from it, change: the labels, and what is
 measured from them, stay NextBrain's.
 """

@@ -412,20 +412,20 @@ nextbrain:
           seule structure, l’étiquette 9001. L’atlas simplifié de NextBrain place sa pars
           compacta environ 2 mm trop en position ventrale, sur la pars reticulata.
   # Labels drawn as one solid, numbered as a merge is, whose voxels keep their own labels: a 3D cut
-  # and the MRI still show each. Drawn alone, 55 of the 123 surfaces that break into pieces over
-  # CDMD, the MNI template and FreeSurfer's bert are hippocampal layers; joined, no field's largest
-  # piece holds under 95% of its area. CA2 alone stays broken, so it is drawn with CA3. A field takes
-  # its first label's colour.
+  # and the MRI still show each. Drawn alone, 36 of the 117 layers of at least 10 mm³ on CDMD and the
+  # MNI template break into pieces (`minimum_main_piece` below); joined, no field's largest piece
+  # holds under 95% of its area. CA2 alone stays broken, so it is drawn with CA3. A field takes its
+  # first label's colour.
   fields:
     notes:
       en: >-
-        Draws several NextBrain labels as one structure. Most are layers too thin for the scan, and
-        break into pieces when drawn alone. A 3D cut and the linked MRI show them apart, except
+        Draws several NextBrain labels as one structure. Many are layers too thin for the scan, and
+        some break into pieces when drawn alone. A 3D cut and the linked MRI show them apart, except
         the smallest.
       fr: >-
-        Représente plusieurs étiquettes de NextBrain comme une seule structure. La plupart sont des
-        couches trop minces pour l’IRM, qui se fragmentent lorsqu’elles sont affichées seules. Une
-        coupe 3D et l’IRM liée les montrent séparément, sauf les plus petites.
+        Représente plusieurs étiquettes de NextBrain comme une seule structure. Beaucoup sont des
+        couches trop minces pour l’IRM, et certaines se fragmentent lorsqu’elles sont affichées
+        seules. Une coupe 3D et l’IRM liée les montrent séparément, sauf les plus petites.
     groups:
       - {label: 9002, name: ca1, labels: [341, 339, 340, 342, 343, 344, 345, 346, 562, 563, 564, 565]}
       - label: 9003
@@ -485,9 +485,10 @@ nextbrain:
     # fornix: 0.54 to 0.63 of the surface lies near it on the two published brains.
     minimum_shape_on_label: 0.5
     # Taken instead from the tissue segmentation NextBrain starts from (SuperSynth, 1 mm), by its left
-    # and right labels. NextBrain's atlas holds about a fifth of the fornix, so no fit of it is whole.
-    # On the hand-labelled post-mortem brain of OpenNeuro ds005422 (right side, 1 mm), SuperSynth's
-    # fornix has a Dice of 0.67 and NextBrain's 0.25.
+    # and right labels. The atlas's own fornix is broken: the largest piece of its surface holds 67% of
+    # the area, and 53 to 65% once fitted to the two published brains. On the hand-labelled
+    # post-mortem brain of OpenNeuro ds005422 (right side, 1 mm), SuperSynth's fornix has a Dice of
+    # 0.67 and NextBrain's 0.25.
     tissue_labels:
       199: [821, 822]
     notes:

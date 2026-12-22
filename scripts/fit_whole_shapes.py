@@ -8,7 +8,7 @@ lie close to each other. Left and right take it together, so that a difference b
 one of method.
 
 The structures named in `tissue_labels` take the surface of SuperSynth's segmentation of the same scan
-instead, on both sides, broken or not: NextBrain's atlas holds too little of them to be fitted.
+instead, on both sides, broken or not: their atlas surface is itself in pieces.
 
 Every other structure keeps its segmentation.
 

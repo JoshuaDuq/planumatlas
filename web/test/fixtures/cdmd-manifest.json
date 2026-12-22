@@ -42817,8 +42817,8 @@
       ],
       "kind": "structure",
       "notes": {
-        "en": "Draws several NextBrain labels as one structure. Most are layers too thin for the scan, and break into pieces when drawn alone. A 3D cut and the linked MRI show them apart, except the smallest.",
-        "fr": "Représente plusieurs étiquettes de NextBrain comme une seule structure. La plupart sont des couches trop minces pour l’IRM, qui se fragmentent lorsqu’elles sont affichées seules. Une coupe 3D et l’IRM liée les montrent séparément, sauf les plus petites."
+        "en": "Draws several NextBrain labels as one structure. Many are layers too thin for the scan, and some break into pieces when drawn alone. A 3D cut and the linked MRI show them apart, except the smallest.",
+        "fr": "Représente plusieurs étiquettes de NextBrain comme une seule structure. Beaucoup sont des couches trop minces pour l’IRM, et certaines se fragmentent lorsqu’elles sont affichées seules. Une coupe 3D et l’IRM liée les montrent séparément, sauf les plus petites."
       },
       "surface_area_mm2": 1640.3427279783477,
       "segmentation_volume_mm3": 1354.112060533524,
@@ -42881,8 +42881,8 @@
       ],
       "kind": "structure",
       "notes": {
-        "en": "Draws several NextBrain labels as one structure. Most are layers too thin for the scan, and break into pieces when drawn alone. A 3D cut and the linked MRI show them apart, except the smallest.",
-        "fr": "Représente plusieurs étiquettes de NextBrain comme une seule structure. La plupart sont des couches trop minces pour l’IRM, qui se fragmentent lorsqu’elles sont affichées seules. Une coupe 3D et l’IRM liée les montrent séparément, sauf les plus petites."
+        "en": "Draws several NextBrain labels as one structure. Many are layers too thin for the scan, and some break into pieces when drawn alone. A 3D cut and the linked MRI show them apart, except the smallest.",
+        "fr": "Représente plusieurs étiquettes de NextBrain comme une seule structure. Beaucoup sont des couches trop minces pour l’IRM, et certaines se fragmentent lorsqu’elles sont affichées seules. Une coupe 3D et l’IRM liée les montrent séparément, sauf les plus petites."
       },
       "surface_area_mm2": 678.0423684339331,
       "segmentation_volume_mm3": 271.5520121393205,
@@ -42921,8 +42921,8 @@
       "constituent_regions": ["nextbrain:left:422", "nextbrain:left:432", "nextbrain:left:575"],
       "kind": "structure",
       "notes": {
-        "en": "Draws several NextBrain labels as one structure. Most are layers too thin for the scan, and break into pieces when drawn alone. A 3D cut and the linked MRI show them apart, except the smallest.",
-        "fr": "Représente plusieurs étiquettes de NextBrain comme une seule structure. La plupart sont des couches trop minces pour l’IRM, qui se fragmentent lorsqu’elles sont affichées seules. Une coupe 3D et l’IRM liée les montrent séparément, sauf les plus petites."
+        "en": "Draws several NextBrain labels as one structure. Many are layers too thin for the scan, and some break into pieces when drawn alone. A 3D cut and the linked MRI show them apart, except the smallest.",
+        "fr": "Représente plusieurs étiquettes de NextBrain comme une seule structure. Beaucoup sont des couches trop minces pour l’IRM, et certaines se fragmentent lorsqu’elles sont affichées seules. Une coupe 3D et l’IRM liée les montrent séparément, sauf les plus petites."
       },
       "surface_area_mm2": 293.1173661566642,
       "segmentation_volume_mm3": 108.54400485229496,
@@ -42967,8 +42967,8 @@
       ],
       "kind": "structure",
       "notes": {
-        "en": "Draws several NextBrain labels as one structure. Most are layers too thin for the scan, and break into pieces when drawn alone. A 3D cut and the linked MRI show them apart, except the smallest.",
-        "fr": "Représente plusieurs étiquettes de NextBrain comme une seule structure. La plupart sont des couches trop minces pour l’IRM, qui se fragmentent lorsqu’elles sont affichées seules. Une coupe 3D et l’IRM liée les montrent séparément, sauf les plus petites."
+        "en": "Draws several NextBrain labels as one structure. Many are layers too thin for the scan, and some break into pieces when drawn alone. A 3D cut and the linked MRI show them apart, except the smallest.",
+        "fr": "Représente plusieurs étiquettes de NextBrain comme une seule structure. Beaucoup sont des couches trop minces pour l’IRM, et certaines se fragmentent lorsqu’elles sont affichées seules. Une coupe 3D et l’IRM liée les montrent séparément, sauf les plus petites."
       },
       "surface_area_mm2": 1061.8006659495088,
       "segmentation_volume_mm3": 572.3520255861284,
@@ -45652,8 +45652,8 @@
       ],
       "kind": "structure",
       "notes": {
-        "en": "Draws several NextBrain labels as one structure. Most are layers too thin for the scan, and break into pieces when drawn alone. A 3D cut and the linked MRI show them apart, except the smallest.",
-        "fr": "Représente plusieurs étiquettes de NextBrain comme une seule structure. La plupart sont des couches trop minces pour l’IRM, qui se fragmentent lorsqu’elles sont affichées seules. Une coupe 3D et l’IRM liée les montrent séparément, sauf les plus petites."
+        "en": "Draws several NextBrain labels as one structure. Many are layers too thin for the scan, and some break into pieces when drawn alone. A 3D cut and the linked MRI show them apart, except the smallest.",
+        "fr": "Représente plusieurs étiquettes de NextBrain comme une seule structure. Beaucoup sont des couches trop minces pour l’IRM, et certaines se fragmentent lorsqu’elles sont affichées seules. Une coupe 3D et l’IRM liée les montrent séparément, sauf les plus petites."
       },
       "surface_area_mm2": 1712.4709667388445,
       "segmentation_volume_mm3": 1360.2560608081824,
@@ -45720,8 +45720,8 @@
       ],
       "kind": "structure",
       "notes": {
-        "en": "Draws several NextBrain labels as one structure. Most are layers too thin for the scan, and break into pieces when drawn alone. A 3D cut and the linked MRI show them apart, except the smallest.",
-        "fr": "Représente plusieurs étiquettes de NextBrain comme une seule structure. La plupart sont des couches trop minces pour l’IRM, qui se fragmentent lorsqu’elles sont affichées seules. Une coupe 3D et l’IRM liée les montrent séparément, sauf les plus petites."
+        "en": "Draws several NextBrain labels as one structure. Many are layers too thin for the scan, and some break into pieces when drawn alone. A 3D cut and the linked MRI show them apart, except the smallest.",
+        "fr": "Représente plusieurs étiquettes de NextBrain comme une seule structure. Beaucoup sont des couches trop minces pour l’IRM, et certaines se fragmentent lorsqu’elles sont affichées seules. Une coupe 3D et l’IRM liée les montrent séparément, sauf les plus petites."
       },
       "surface_area_mm2": 676.7698440209402,
       "segmentation_volume_mm3": 261.952011710167,
@@ -45756,8 +45756,8 @@
       ],
       "kind": "structure",
       "notes": {
-        "en": "Draws several NextBrain labels as one structure. Most are layers too thin for the scan, and break into pieces when drawn alone. A 3D cut and the linked MRI show them apart, except the smallest.",
-        "fr": "Représente plusieurs étiquettes de NextBrain comme une seule structure. La plupart sont des couches trop minces pour l’IRM, qui se fragmentent lorsqu’elles sont affichées seules. Une coupe 3D et l’IRM liée les montrent séparément, sauf les plus petites."
+        "en": "Draws several NextBrain labels as one structure. Many are layers too thin for the scan, and some break into pieces when drawn alone. A 3D cut and the linked MRI show them apart, except the smallest.",
+        "fr": "Représente plusieurs étiquettes de NextBrain comme une seule structure. Beaucoup sont des couches trop minces pour l’IRM, et certaines se fragmentent lorsqu’elles sont affichées seules. Une coupe 3D et l’IRM liée les montrent séparément, sauf les plus petites."
       },
       "surface_area_mm2": 320.1102801375411,
       "segmentation_volume_mm3": 123.71200553035742,
@@ -45798,8 +45798,8 @@
       ],
       "kind": "structure",
       "notes": {
-        "en": "Draws several NextBrain labels as one structure. Most are layers too thin for the scan, and break into pieces when drawn alone. A 3D cut and the linked MRI show them apart, except the smallest.",
-        "fr": "Représente plusieurs étiquettes de NextBrain comme une seule structure. La plupart sont des couches trop minces pour l’IRM, qui se fragmentent lorsqu’elles sont affichées seules. Une coupe 3D et l’IRM liée les montrent séparément, sauf les plus petites."
+        "en": "Draws several NextBrain labels as one structure. Many are layers too thin for the scan, and some break into pieces when drawn alone. A 3D cut and the linked MRI show them apart, except the smallest.",
+        "fr": "Représente plusieurs étiquettes de NextBrain comme une seule structure. Beaucoup sont des couches trop minces pour l’IRM, et certaines se fragmentent lorsqu’elles sont affichées seules. Une coupe 3D et l’IRM liée les montrent séparément, sauf les plus petites."
       },
       "surface_area_mm2": 1094.4028754303756,
       "segmentation_volume_mm3": 570.1760254888537,
