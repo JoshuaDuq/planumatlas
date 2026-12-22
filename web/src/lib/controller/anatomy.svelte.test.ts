@@ -965,6 +965,22 @@ describe('revealing a region', () => {
     expect(engine.model.state.selectedRegion?.id).toBe(constituent.id);
     expect(cameraMethods()).toEqual(['frameRegion']);
   });
+
+  test('showRegion opens a cut for a region without a surface', async () => {
+    const { anatomy, session } = build();
+    await anatomy.showRegion(CUT_ONLY);
+    expect(engine.sections.active).toBe(true);
+    expect(engine.model.state.selectedRegion?.id).toBe(CUT_ONLY);
+    expect(session.state.notice?.kind).not.toBe('error');
+  });
+
+  test('a region already on screen is selected with the view left as it is', async () => {
+    const { anatomy } = build();
+    await anatomy.showRegion(SULCUS);
+    expect(engine.model.state.selectedRegion?.id).toBe(SULCUS);
+    expect(engine.sections.active).toBe(false);
+    expect(cameraMethods()).toEqual([]);
+  });
 });
 
 const ASEG_HIPPOCAMPUS = 'aseg:left:17';

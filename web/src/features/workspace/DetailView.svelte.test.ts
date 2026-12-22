@@ -5,6 +5,7 @@ import '../../styles/index.css'; // The page's styles: a hidden panel takes no f
 import { flushSync } from 'svelte';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
+import boundaryFile from '../../../../public/models/cdmd/boundary-certainty.json';
 import { createShell } from '../../app/regions/shell-test-support.ts';
 import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
 import { expectAxeCleanOnce, withMedia } from '../../lib/ui/a11y-test-support.ts';
@@ -103,6 +104,28 @@ describe('a region’s detail', () => {
     await pick();
     await expectAxeCleanOnce('light', 1280);
     await expectAxeCleanOnce('dark', 1280);
+  });
+});
+
+describe('boundary certainty', () => {
+  test('a neighbour without a 3D model is shown on a cut', async () => {
+    await shell.open({ hash: '#detail=nextbrain' });
+    Object.assign(shell.engine.model, { boundaryCertainty: boundaryFile });
+    // The head of caudate borders the medial orbitofrontal cortex, which only cuts draw.
+    await pick('nextbrain:right:10048');
+    const press = async (selector: string, text: string) => {
+      const element = () =>
+        [...detail().querySelectorAll<HTMLElement>(selector)].find((candidate) =>
+          candidate.textContent!.includes(text),
+        );
+      await expect.poll(element).toBeDefined();
+      element()!.click();
+    };
+    await press('summary', 'Research data');
+    await press('summary', 'Boundary certainty');
+    await press('.boundary-neighbour', 'Medial orbitofrontal cortex');
+    await expect.poll(() => state().selectedRegion?.id).toBe('nextbrain:right:12014');
+    expect(state().cutActive).toBe(true);
   });
 });
 
