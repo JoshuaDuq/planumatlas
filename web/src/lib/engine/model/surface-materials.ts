@@ -19,7 +19,7 @@ import {
   FEATHER_ITEM_SIZE,
   addBorderFeather,
   createFeatherPalette,
-} from '../render/border-feather.ts';
+} from '../render/border-material.ts';
 import { addMriSurfaceAppearance, createMriUniforms } from '../render/mri-material.ts';
 import type { MriSurfaceSample, MriUniforms } from '../render/mri-material.ts';
 import { addUserMapToSurface, createUserMapUniforms } from '../user-map/overlay.ts';
@@ -166,17 +166,17 @@ export class SurfaceMaterials {
   }
 
   /**
-   * A cortical atlas's border blend: each mesh drawn with none until the worker's feathers are in,
-   * and the palette its parcels blend through.
+   * A cortical atlas's borders: each mesh drawn with none until the worker's feathers are in, and the
+   * palette its parcels read their neighbours' colours from.
    */
-  addFeathers(meshes: readonly AtlasMesh[]): DataTexture {
+  addFeathers(meshes: readonly AtlasMesh[], smoothed: boolean): DataTexture {
     for (const mesh of meshes) {
       const count = mesh.geometry.getAttribute('position').count;
       const none = new Float32Array(count * FEATHER_ITEM_SIZE);
       mesh.geometry.setAttribute('_feather', new BufferAttribute(none, FEATHER_ITEM_SIZE));
     }
     const featherPalette = createFeatherPalette(meshes.length);
-    for (const mesh of meshes) addBorderFeather(mesh.material, featherPalette);
+    for (const mesh of meshes) addBorderFeather(mesh.material, featherPalette, smoothed);
     return featherPalette;
   }
 

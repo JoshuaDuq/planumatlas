@@ -34,6 +34,8 @@ export interface Layer {
   scene: Group;
   meshes: AtlasMesh[];
   featherPalette: DataTexture | null;
+  /** Settles once the borders are smoothed, which moves their vertices. */
+  borders: Promise<void>;
 }
 
 export type AtlasMesh = Mesh<BufferGeometry, MeshPhysicalMaterial>;
@@ -69,6 +71,16 @@ function disposeScene(scene: Object3D): void {
   for (const material of materials) material.dispose();
   for (const texture of textures) texture.dispose();
   scene.removeFromParent();
+}
+
+/**
+ * Whether the build cut a cortical atlas's parcels at the edges between labels, where a border can be
+ * smoothed. A scan's parcels keep whole triangles: on fitted surfaces it lists the vertex each of
+ * theirs is, and meshed from its labels it has no surface labels at all.
+ */
+export function cutAtEdges(manifest: Pick<AtlasManifest, 'atlases'>, id: string): boolean {
+  const atlas = manifest.atlases.find((entry) => entry.id === id);
+  return Boolean(atlas?.ribbon_labels && !atlas.native_vertices);
 }
 
 /** What the layers need of the model that holds them. */
@@ -376,13 +388,16 @@ export class ModelLayers {
       let featherPalette: DataTexture | null = null;
       let feathered = Promise.resolve();
       if (cortical) {
-        featherPalette = this.materials.addFeathers(meshes);
+        featherPalette = this.materials.addFeathers(meshes, cutAtEdges(host.manifest, id));
         feathered = this.geometryJobs.feather(meshes);
-        this.geometryJobs.bvhs(bvh, geometries).catch((error: Error) => {
-          if (host.disposed) return;
-          console.error(error);
-          host.dispatchEvent(new CustomEvent('loaderror', { detail: error }));
-        });
+        // The borders are smoothed with the blend, so the trees wait for the positions they are built on.
+        feathered
+          .then(() => this.geometryJobs.bvhs(bvh, geometries))
+          .catch((error: Error) => {
+            if (host.disposed) return;
+            console.error(error);
+            host.dispatchEvent(new CustomEvent('loaderror', { detail: error }));
+          });
       } else {
         // A detail level's or the cord's structures are cut sources, which the first cut needs whole.
         try {
@@ -393,7 +408,7 @@ export class ModelLayers {
           throw error;
         }
       }
-      const layer: Layer = { scene, meshes, featherPalette };
+      const layer: Layer = { scene, meshes, featherPalette, borders: feathered };
       scene.visible = false;
       host.group.add(scene);
       this.layers.set(id, layer);

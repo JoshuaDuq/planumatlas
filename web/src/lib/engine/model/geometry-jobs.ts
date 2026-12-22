@@ -1,6 +1,5 @@
 import { Box3, BufferAttribute } from 'three';
 import type { BufferGeometry, Mesh } from 'three';
-import { featherBorders } from '../render/border-feather.ts';
 import { workerLoadFailure } from '../worker-load.ts';
 import type { GeometryCopy, GeometryJob, GeometryReply } from './geometry-worker.ts';
 
@@ -45,6 +44,13 @@ function splitByTriangles(
     done += size(geometry);
   }
   return runs;
+}
+
+/** Drop the bounds the loader gave and the tree an early ray built: both are of the borders unsmoothed. */
+function forgetBounds(geometry: BufferGeometry): void {
+  geometry.boundsTree = undefined;
+  geometry.boundingBox = null;
+  geometry.boundingSphere = null;
 }
 
 /**
@@ -103,10 +109,17 @@ export class GeometryJobs {
     });
   }
 
-  /** `featherBorders(meshes)`, off this thread. */
+  /** `smoothBorders(meshes)`, then `featherBorders(meshes)`, off this thread. */
   async feather(meshes: readonly Mesh[]): Promise<void> {
     const workers = this.ensureWorkers();
-    if (!workers) return featherBorders(meshes);
+    if (!workers) {
+      // A browser's worker holds its own copy, so the first visit's script does without one (BUILD-15).
+      const { smoothBorders } = await import('../render/border-smooth.ts');
+      const { featherBorders } = await import('../render/border-feather.ts');
+      smoothBorders(meshes);
+      for (const { geometry } of meshes) forgetBounds(geometry);
+      return featherBorders(meshes);
+    }
     const reply = await this.run(
       workers[0]!,
       'feather',
@@ -115,6 +128,10 @@ export class GeometryJobs {
     if (!('feathers' in reply)) throw new Error('The geometry worker answered feathers with BVHs.');
     // Into the attribute the layer was first drawn with, so the buffer on the GPU is reused.
     reply.feathers.forEach((values, at) => {
+      const position = meshes[at]!.geometry.getAttribute('position') as BufferAttribute;
+      position.copyArray(reply.positions[at]!);
+      position.needsUpdate = true;
+      forgetBounds(meshes[at]!.geometry);
       const feather = meshes[at]!.geometry.getAttribute('_feather') as BufferAttribute;
       feather.copyArray(values);
       feather.needsUpdate = true;

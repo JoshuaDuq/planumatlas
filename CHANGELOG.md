@@ -160,6 +160,10 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Changed
 
+- Region borders are smooth, sharp lines. A border no longer zig-zags along the surface mesh or fades
+  into the neighbouring region's colour, and a hairline separates neighbouring regions drawn in
+  different colours. The outline of a selected region follows the same border, without steps on
+  high-density screens. Regions on an opened scan keep the earlier borders.
 - Every search names the other tabs that find the same words on one line under its field, with their
   counts. They stood after the results.
 - A region's sheet says each thing once. The summary under the name is gone, and each closed section

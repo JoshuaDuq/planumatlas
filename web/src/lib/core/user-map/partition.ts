@@ -8,17 +8,24 @@ export interface NativeSurface {
   labels: ArrayLike<number>;
 }
 
-/** Each parcel vertex's native parents: one for a native vertex, two for an edge midpoint, three for a centre. */
-export type Parents = Map<number, number[][]>;
+/** A parcel's vertices on the native surface. */
+export interface ParcelParents {
+  /** Each vertex's native parents: one for a native vertex, two for a point on an edge, three for one in a triangle. */
+  groups: number[][];
+  /** How much of each parent the point takes: its place along the edge or in the triangle. */
+  shares: number[][];
+}
+
+export type Parents = Map<number, ParcelParents>;
 
 /**
  * Where each parcel mesh of a cortical atlas comes from on the native surface.
  *
  * The build tiles the surface into parcels by splitting every triangle whose corners disagree at its edge
- * midpoints and centre (`partition_surface`), and gives an added vertex the mean of its native corners
- * (`partition_vertex_field`). A parcel mesh keeps its native vertices, then its edge midpoints in sorted
- * edge order, then its triangle centres in triangle order (`compact_region`). This repeats that order
- * and checks every position against the native surface, so a mismatch throws rather than mis-paints.
+ * midpoints and centre (`partition_surface`). A parcel mesh keeps its native vertices, then its edge
+ * points in sorted edge order, then its triangle points in triangle order (`compact_region`). Smoothing
+ * the borders slides those points along their edges and triangles (`smoothBorders`). This repeats that
+ * order and finds each point on its edge or triangle, so a mismatch throws rather than mis-paints.
  */
 export function partitionParents(
   { faces, pial, labels }: NativeSurface,
@@ -70,38 +77,57 @@ export function partitionParents(
 
   const result: Parents = new Map();
   for (const [label, position] of parcels) {
-    const parents = [
+    const groups = [
       ...(natives.get(label) ?? []).map((vertex) => [vertex]),
       ...(edgesOf.get(label) ?? []).map((key) => [Math.floor(key / count), key % count]),
       ...(centresOf.get(label) ?? []).map((f) => [faces[f]!, faces[f + 1]!, faces[f + 2]!]),
     ];
-    checkParents(label, parents, position, pial);
-    result.set(label, parents);
+    result.set(label, { groups, shares: parentShares(label, groups, position, pial) });
   }
   return result;
 }
 
-/** Every parcel vertex must sit at the mean of its parents' pial positions. */
-function checkParents(
+/** Each parcel vertex's place among its parents' pial positions, which it must lie on, along or within. */
+function parentShares(
   label: number,
-  parents: readonly number[][],
+  groups: readonly number[][],
   position: ArrayLike<number>,
   pial: ArrayLike<number>,
-): void {
-  if (parents.length * 3 !== position.length) {
+): number[][] {
+  if (groups.length * 3 !== position.length) {
     throw new Error(
-      `Parcel ${label} has ${position.length / 3} vertices; its native surface gives ${parents.length}.`,
+      `Parcel ${label} has ${position.length / 3} vertices; its native surface gives ${groups.length}.`,
     );
   }
-  for (const [at, group] of parents.entries()) {
-    for (let axis = 0; axis < 3; axis++) {
-      let mean = 0;
-      for (const vertex of group) mean += pial[3 * vertex + axis]!;
-      if (!(Math.abs(mean / group.length - position[3 * at + axis]!) <= POSITION_TOLERANCE)) {
-        throw new Error(`Parcel ${label}'s vertex ${at} is not where its native surface puts it.`);
-      }
+  const from = (vertex: number, origin: number) =>
+    [0, 1, 2].map((axis) => pial[3 * vertex + axis]! - pial[3 * origin + axis]!);
+  const dot = (a: number[], b: number[]) => a[0]! * b[0]! + a[1]! * b[1]! + a[2]! * b[2]!;
+  return groups.map((group, at) => {
+    const [a, b, c] = group;
+    const point = [0, 1, 2].map((axis) => position[3 * at + axis]! - pial[3 * a! + axis]!);
+    let shares = [1];
+    if (c !== undefined) {
+      const u = from(b!, a!);
+      const v = from(c, a!);
+      const [uu, uv, vv, pu, pv] = [dot(u, u), dot(u, v), dot(v, v), dot(point, u), dot(point, v)];
+      const area = uu * vv - uv * uv;
+      const [toB, toC] = [(vv * pu - uv * pv) / area, (uu * pv - uv * pu) / area];
+      shares = [1 - toB - toC, toB, toC];
+    } else if (b !== undefined) {
+      const edge = from(b, a!);
+      const toB = dot(point, edge) / dot(edge, edge);
+      shares = [1 - toB, toB];
     }
-  }
+    const lies = [0, 1, 2].every((axis) => {
+      let sum = 0;
+      group.forEach((vertex, k) => (sum += shares[k]! * pial[3 * vertex + axis]!));
+      return Math.abs(sum - position[3 * at + axis]!) <= POSITION_TOLERANCE;
+    });
+    if (!lies || !shares.every((share) => share >= 0)) {
+      throw new Error(`Parcel ${label}'s vertex ${at} is not where its native surface puts it.`);
+    }
+    return shares;
+  });
 }
 
 /**
@@ -115,16 +141,15 @@ export function listedParents(
 ): Parents {
   const result: Parents = new Map();
   for (const [label, { position, vertices }] of parcels) {
-    const parents = Array.from(vertices, (vertex) => [vertex]);
-    checkParents(label, parents, position, pial);
-    result.set(label, parents);
+    const groups = Array.from(vertices, (vertex) => [vertex]);
+    result.set(label, { groups, shares: parentShares(label, groups, position, pial) });
   }
   return result;
 }
 
 /**
- * A native per-vertex field (NaN where it has none) on each parcel: (sum, weight), the mean of the
- * parents' values counting a parent without one as 0, and the share of parents with one. The fragment
+ * A native per-vertex field (NaN where it has none) on each parcel: (sum, weight), the parents' values
+ * by their shares counting a parent without one as 0, and the shares of the parents with one. The fragment
  * divides one by the other where the weight is ≥ ½.
  */
 export function partitionField(
@@ -132,45 +157,48 @@ export function partitionField(
   values: ArrayLike<number>,
 ): Map<number, Float32Array> {
   const result = new Map<number, Float32Array>();
-  for (const [label, groups] of parents) {
+  for (const [label, { groups, shares }] of parents) {
     const field = new Float32Array(groups.length * 2);
     for (const [at, group] of groups.entries()) {
       let sum = 0;
       let valid = 0;
-      for (const vertex of group) {
+      for (const [k, vertex] of group.entries()) {
         const value = values[vertex]!;
         if (Number.isNaN(value)) continue;
-        sum += value;
-        valid++;
+        const share = shares[at]![k]!;
+        sum += share * value;
+        valid += share;
       }
-      field[2 * at] = sum / group.length;
-      field[2 * at + 1] = valid / group.length;
+      field[2 * at] = sum;
+      field[2 * at + 1] = valid;
     }
     result.set(label, field);
   }
   return result;
 }
 
-/** Native vectors (xyz interleaved) on each parcel as the mean of its parents', made unit length for normals. */
+/** Native vectors (xyz interleaved) on each parcel from its parents' by their shares, made unit length for normals. */
 export function partitionPoints(
   parents: Parents,
   native: ArrayLike<number>,
   unit = false,
 ): Map<number, Float32Array> {
   const result = new Map<number, Float32Array>();
-  for (const [label, groups] of parents) {
+  for (const [label, { groups, shares }] of parents) {
     const points = new Float32Array(groups.length * 3);
     for (let at = 0; at < groups.length; at++) {
       const group = groups[at]!;
       let x = 0,
         y = 0,
         z = 0;
-      for (const vertex of group) {
-        x += native[3 * vertex]!;
-        y += native[3 * vertex + 1]!;
-        z += native[3 * vertex + 2]!;
+      for (let k = 0; k < group.length; k++) {
+        const vertex = group[k]!;
+        const share = shares[at]![k]!;
+        x += share * native[3 * vertex]!;
+        y += share * native[3 * vertex + 1]!;
+        z += share * native[3 * vertex + 2]!;
       }
-      const scale = unit ? 1 / Math.hypot(x, y, z) : 1 / group.length;
+      const scale = unit ? 1 / Math.hypot(x, y, z) : 1;
       points[3 * at] = x * scale;
       points[3 * at + 1] = y * scale;
       points[3 * at + 2] = z * scale;

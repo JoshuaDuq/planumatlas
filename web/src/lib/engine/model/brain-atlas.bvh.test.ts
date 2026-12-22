@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, test, vi } from 'vitest';
 import { Box3, BoxGeometry, BufferAttribute, Mesh, Vector3 } from 'three';
-import { FEATHER_ITEM_SIZE } from '../render/border-feather.ts';
+import { FEATHER_ITEM_SIZE } from '../render/border-material.ts';
 import * as bvh from 'three-mesh-bvh';
 import { GeometryJobs } from './geometry-jobs.ts';
 import type { GeometryJob, GeometryReply } from './geometry-worker.ts';
@@ -91,11 +91,18 @@ test('a worker’s border blend is written into the attribute the cortex was fir
   const blending = new GeometryJobs().feather([mesh]);
   const [worker] = FakeWorker.busy();
   const blend = Float32Array.from({ length: count * FEATHER_ITEM_SIZE }, (_, at) => at / 7);
-  worker!.onmessage!({ data: { token: worker!.job!.token, feathers: [blend] } });
+  const placed = Float32Array.from({ length: count * 3 }, (_, at) => at / 11);
+  worker!.onmessage!({
+    data: { token: worker!.job!.token, feathers: [blend], positions: [placed] },
+  });
   worker!.job = null;
   await blending;
   // The same attribute keeps the buffer already on the GPU; its version uploads the new values.
   assert.equal(mesh.geometry.getAttribute('_feather'), drawn);
   assert.deepEqual([...drawn.array], [...blend]);
   assert.equal(drawn.version, 1);
+  // The smoothed borders' vertices come with it.
+  const position = mesh.geometry.getAttribute('position') as BufferAttribute;
+  assert.deepEqual([...position.array], [...placed]);
+  assert.equal(position.version, 1);
 });
