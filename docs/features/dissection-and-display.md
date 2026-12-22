@@ -222,7 +222,7 @@ For the choice of names, the tests assert that regions seen at 40 px or more are
 
 T1 brightness, fold shading and tissue colours are illustrative, not measured albedo. Sulcal depth and ribbon T1 exist on the cortical meshes only. Openness exists on the cortical meshes and on the teaching set's cerebellar lobules, and on no other structure. Cortical openness counts occlusion by the vertex's own hemisphere only.
 
-The MRI and FreeSurfer labels are 1 mm; label boundaries are not anti-aliased. A parcel narrower than 3 mm never reaches full colour on the stage. Hidden regions change the linked MRI planes only under **Overlay** › **3D view**.
+The MRI and FreeSurfer labels are 1 mm; label boundaries are not anti-aliased. A parcel narrower than 3 mm never reaches full colour on the stage. Hidden regions change the linked MRI planes only under **Labels** › **3D view**.
 
 ## Code availability
 

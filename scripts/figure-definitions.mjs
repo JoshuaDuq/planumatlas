@@ -284,11 +284,11 @@ export const FIGURES = [
     ],
   },
   {
-    name: 'published-coordinates-1', to: 'docs', columns: 5, aspect: 0.572, grid: SIDE,
+    name: 'published-coordinates-1', to: 'docs', columns: 5, aspect: 0.557, grid: SIDE,
     panels: [
       stage(coordinate),
       cut('coronal', '23.4', 'anterior', coordinate),
-      panel(stage(coordinate), [], { rows: [0, 775] }),
+      panel(stage(coordinate), [], { rows: [0, 904] }),
     ],
   },
   {
