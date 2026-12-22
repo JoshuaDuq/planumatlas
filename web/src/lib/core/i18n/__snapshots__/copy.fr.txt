@@ -1778,6 +1778,7 @@
    "tracts": "faisceaux",
    "keeptracts": "faisceaux gardés sur les autres onglets",
    "mark": "vos surlignages",
+   "neurovault": "cartes NeuroVault",
    "names": "noms sur le cerveau",
    "embed": "vue intégrée"
   }
@@ -1955,6 +1956,10 @@
   "failed": [
    "[\"Alpha\"] → \"Alpha n’a pas pu être affiché<NNBSP>:\"",
    "[\"\"] → \" n’a pas pu être affiché<NNBSP>:\""
+  ],
+  "waiting": [
+   "[\"Alpha\"] → \"Alpha est chargé, mais pas affiché. Donnez-lui un seuil dans Superposition.\"",
+   "[\"\"] → \" est chargé, mais pas affiché. Donnez-lui un seuil dans Superposition.\""
   ],
   "shape": [
    "[\"Alpha\",\"\"] → \"Alpha voxels de \"",
@@ -2231,7 +2236,16 @@
    ],
    "zeros": "Cette carte ne contient que des zéros.",
    "outside": "Cette carte n’atteint pas le cerveau<NNBSP>; vérifiez le gabarit dans lequel elle est.",
-   "secondSeries": "L’autre carte est déjà une série de volumes, et une seule carte peut l’être<NNBSP>; retirez-la pour parcourir celle-ci."
+   "secondSeries": "L’autre carte est déjà une série de volumes, et une seule carte peut l’être<NNBSP>; retirez-la pour parcourir celle-ci.",
+   "noImage": "NeuroVault n’a donné aucune image pour ce numéro. Vérifiez qu’elle existe et qu’elle est publique, et vérifiez la connexion.",
+   "otherTemplate": [
+    "[\"Alpha\"] → \"Selon NeuroVault, son gabarit est Alpha, et non un gabarit MNI humain.\"",
+    "[\"\"] → \"Selon NeuroVault, son gabarit est , et non un gabarit MNI humain.\""
+   ],
+   "notMni": "Selon NeuroVault, cette image n’est pas alignée sur son gabarit MNI.",
+   "labels": "Cette image est une parcellisation<NNBSP>: ses valeurs sont des numéros de parcelles, pas des mesures.",
+   "pValues": "C’est une carte de valeurs p, où les plus petites sont les plus fortes<NNBSP>; un seuil afficherait ici les plus faibles.",
+   "noVolume": "NeuroVault ne contient aucun volume pour cette image."
   }
  },
  "reasons": {
@@ -3138,7 +3152,7 @@
   },
   "overlay": {
    "source": "Votre fichier, lu dans le navigateur<NNBSP>; il ne quitte jamais votre ordinateur. Une carte en MNI152NLin2009cAsym est tracée directement sur ce gabarit, multipliée par 0,9, sans recalage<NNBSP>; une carte dans l’espace de SPM12 y est reportée par un recalage.",
-   "caution": "MNI152NLin2009cAsym ou SPM12 seulement<NNBSP>: une carte dans un autre gabarit, en espace natif ou Talairach tombe au mauvais endroit, et aucun en-tête NIfTI n’indique dans quel gabarit MNI se trouve une carte. La carte n’est pas conservée dans un lien."
+   "caution": "MNI152NLin2009cAsym ou SPM12 seulement<NNBSP>: une carte dans un autre gabarit, en espace natif ou Talairach tombe au mauvais endroit, et aucun en-tête NIfTI n’indique dans quel gabarit MNI se trouve une carte. Un lien conserve une image de NeuroVault, pas votre fichier."
   }
  },
  "mpr": {
@@ -3330,7 +3344,7 @@
   "overlay": {
    "shows": "Votre propre carte NIfTI dans un gabarit MNI, un volume ou une série, tracée sur le cortex, les surfaces profondes et chaque face de coupe avec une échelle de couleurs à deux côtés. Un tableau des amas est calculé comme le calcule get_clusters_table de nilearn.",
    "source": "Votre fichier, lu dans le navigateur<NNBSP>; il ne quitte jamais votre ordinateur. Il est reporté sur CDMD sub_013 par l’inverse du recalage publié du gabarit, celui qu’utilise l’outil Coordonnée.",
-   "caution": "Le résultat est une carte de gabarit sur les plis d’une seule personne, et non les données de cette personne. Espace de gabarit seulement<NNBSP>: une carte en espace natif ou Talairach tombe au mauvais endroit, et aucun en-tête NIfTI n’indique dans quel gabarit MNI se trouve une carte. La carte n’est pas conservée dans un lien."
+   "caution": "Le résultat est une carte de gabarit sur les plis d’une seule personne, et non les données de cette personne. Espace de gabarit seulement<NNBSP>: une carte en espace natif ou Talairach tombe au mauvais endroit, et aucun en-tête NIfTI n’indique dans quel gabarit MNI se trouve une carte. Un lien conserve une image de NeuroVault, pas votre fichier."
   },
   "display": {
    "shows": "Le mode de couleur, l’hémisphère, le cortex, l’anatomie interne, la moelle épinière et la vue éclatée, et les outils de dissection<NNBSP>: masquer, isoler et cibler. Masquer des parcelles corticales découvre la surface blanche propre au sujet.",
@@ -4339,6 +4353,15 @@
    "[183,12345] → \"183 IRM mesurées sur 12345.\"",
    "[12345,0] → \"12345 IRM mesurées sur 0.\""
   ]
+ },
+ "neurovault": {
+  "open": "Ouvrir depuis NeuroVault",
+  "field": "Numéro ou adresse de l’image",
+  "hint": "Téléchargée depuis neurovault.org et conservée dans le lien de cette page.",
+  "unreadable": "Donnez le numéro d’une image, comme 3155, ou l’adresse de sa page sur NeuroVault.",
+  "submit": "Ouvrir",
+  "add": "Ajouter",
+  "replace": "Remplacer cette carte"
  },
  "overlayTable": {
   "download": "Télécharger le tableau des régions",

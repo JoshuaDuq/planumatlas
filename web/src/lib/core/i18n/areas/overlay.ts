@@ -8,6 +8,7 @@ export const en = {
   another: 'Choose another file…',
   reading: (name: string) => `Reading ${name}…`,
   failed: (name: string) => `${name} could not be shown:`,
+  waiting: (name: string) => `${name} is loaded but not drawn. Give it a threshold in Overlay.`,
   shape: (dims: string, voxel: string) => `${dims} voxels of ${voxel}`,
   range: (low: string, high: string) => `values ${low} to ${high}`,
   mask: 'a mask of 0 and 1',
@@ -146,6 +147,15 @@ export const en = {
     outside: 'This map does not reach the brain; check the template it is in.',
     secondSeries:
       'The other map is already a series of volumes, and only one map can be; remove it to step through this one.',
+    noImage:
+      'NeuroVault gave no image for this number. Check that it exists and is public, and check the connection.',
+    otherTemplate: (template: string) =>
+      `NeuroVault gives its template as ${template}, not a human MNI one.`,
+    notMni: 'NeuroVault finds that this image does not line up with its MNI template.',
+    labels: 'This image is a parcellation: its values are label numbers, not measurements.',
+    pValues:
+      'This is a map of p values, where the smallest are the strongest; a threshold here would draw the weakest.',
+    noVolume: 'NeuroVault holds no volume for this image.',
   },
 };
 
@@ -157,6 +167,8 @@ export const fr: typeof en = {
   another: 'Choisir un autre fichier…',
   reading: (name: string) => `Lecture du fichier ${name}…`,
   failed: (name: string) => `${name} n’a pas pu être affiché :`,
+  waiting: (name: string) =>
+    `${name} est chargé, mais pas affiché. Donnez-lui un seuil dans Superposition.`,
   shape: (dims: string, voxel: string) => `${dims} voxels de ${voxel}`,
   range: (low: string, high: string) => `valeurs de ${low} à ${high}`,
   mask: 'un masque de 0 et de 1',
@@ -300,5 +312,15 @@ export const fr: typeof en = {
     outside: 'Cette carte n’atteint pas le cerveau ; vérifiez le gabarit dans lequel elle est.',
     secondSeries:
       'L’autre carte est déjà une série de volumes, et une seule carte peut l’être ; retirez-la pour parcourir celle-ci.',
+    noImage:
+      'NeuroVault n’a donné aucune image pour ce numéro. Vérifiez qu’elle existe et qu’elle est publique, et vérifiez la connexion.',
+    otherTemplate: (template: string) =>
+      `Selon NeuroVault, son gabarit est ${template}, et non un gabarit MNI humain.`,
+    notMni: 'Selon NeuroVault, cette image n’est pas alignée sur son gabarit MNI.',
+    labels:
+      'Cette image est une parcellisation\u202f: ses valeurs sont des numéros de parcelles, pas des mesures.',
+    pValues:
+      'C’est une carte de valeurs p, où les plus petites sont les plus fortes\u202f; un seuil afficherait ici les plus faibles.',
+    noVolume: 'NeuroVault ne contient aucun volume pour cette image.',
   },
 };

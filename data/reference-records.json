@@ -16810,6 +16810,34 @@
    "pages": "4504-4518",
    "corrections": []
   },
+  "pmid:25914639": {
+   "pmid": "25914639",
+   "pmcid": "PMC4392315",
+   "doi": "10.3389/fninf.2015.00008",
+   "doi_source": "pubmed",
+   "title": "NeuroVault.org: a web-based repository for collecting and sharing unthresholded statistical maps of the human brain",
+   "authors": [
+    "Gorgolewski KJ",
+    "Varoquaux G",
+    "Rivera G",
+    "Schwarz Y",
+    "Ghosh SS",
+    "Maumet C",
+    "Sochat VV",
+    "Nichols TE",
+    "Poldrack RA",
+    "Poline JB",
+    "Yarkoni T",
+    "Margulies DS"
+   ],
+   "year": 2015,
+   "pubdate": "2015",
+   "journal": "Frontiers in Neuroinformatics",
+   "volume": "9",
+   "issue": null,
+   "pages": "8",
+   "corrections": []
+  },
   "pmid:25921022": {
    "pmid": "25921022",
    "pmcid": "PMC4490877",

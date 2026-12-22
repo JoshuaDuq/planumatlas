@@ -5,15 +5,16 @@
 -->
 <script lang="ts">
   import { tick } from 'svelte';
-  import { nativeSpace } from '../../lib/core/coordinates/spaces.ts';
+  import { nativeSpace, scannerSpace } from '../../lib/core/coordinates/spaces.ts';
   import { t, templateCopy } from '../../lib/core/i18n/index.ts';
   import { mapFileReason } from '../../lib/core/user-map/map-file-error.ts';
   import type { UserMapStore } from '../../lib/state/user-map.svelte.ts';
-  import type { CoordinateSpaces, Language } from '../../lib/types/index.ts';
+  import type { CoordinateSpaces, Language, LinkedMap } from '../../lib/types/index.ts';
   import ChoiceGroup from '../../lib/ui/ChoiceGroup.svelte';
   import Select from '../../lib/ui/Select.svelte';
   import MethodsLink from '../info/MethodsLink.svelte';
   import { overlayWording, spaceOptions } from '../../lib/core/coordinates/space-wording.ts';
+  import NeuroVaultForm from './NeuroVaultForm.svelte';
   import OverlayMap from './OverlayMap.svelte';
 
   let {
@@ -42,6 +43,8 @@
   });
   const current = $derived(layer.state);
   const copy = $derived(overlayWording(lang, spaces, layer.space));
+  // A map just read leaves a slot for another beside it.
+  const beside = $derived(current.status === 'ready' && map.free !== null);
   // In slot order, so a choice keeps its place when the other map is drawn on top.
   const choices = $derived(
     map.maps
@@ -72,6 +75,23 @@
       readInto = layer.slot;
       void layer.open(file);
     }
+  }
+
+  /** Into an empty slot while there is one, else over the map shown, drawn as NeuroVault describes it. */
+  async function openImage(image: number): Promise<boolean> {
+    const source: LinkedMap = {
+      image,
+      threshold: null,
+      max: null,
+      space: null,
+      colours: null,
+      opacity: 1,
+      minVoxels: 0,
+    };
+    const into = beside ? map.maps[map.free!]! : layer;
+    picked = readInto = into.slot;
+    await (beside ? map.add(source) : into.open(source));
+    return into.image === image && into.state.status === 'ready';
   }
 
   /** The button goes with the map, so focus moves to the one that chooses another. */
@@ -158,17 +178,27 @@
     >
       {current.status === 'ready' ? copy.another : copy.choose}
     </button>
-    {#if current.status === 'ready' && map.free !== null}
+    {#if beside}
       <button type="button" class="stage-command stage-command-quiet" onclick={() => choose(true)}>
         {copy.add}
       </button>
     {/if}
-    {#if current.status === 'ready' || (current.status === 'error' && map.listed.length > 1)}
+    <!-- A NeuroVault image can be given up while it downloads, and leaves the link with its slot. -->
+    {#if current.status === 'ready' || layer.image !== null || (current.status === 'error' && map.listed.length > 1)}
       <button type="button" class="stage-command stage-command-quiet" onclick={remove}>
         {copy.remove}
       </button>
     {/if}
   </div>
+  <!-- NeuroVault's maps are in a template, which a reader's own scan is not. -->
+  {#if !scannerSpace(spaces)}
+    <NeuroVaultForm
+      {lang}
+      into={beside ? 'add' : current.status === 'ready' ? 'replace' : 'submit'}
+      busy={current.status === 'loading'}
+      onOpen={openImage}
+    />
+  {/if}
   <p class="stage-methods"><MethodsLink page="overlay" {lang} /></p>
 </div>
 

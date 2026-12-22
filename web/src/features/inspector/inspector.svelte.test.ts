@@ -33,6 +33,8 @@ import '../../app/layout.css';
 import ConnectivitySection from './ConnectivitySection.svelte';
 import DomainSection from './DomainSection.svelte';
 import NetworkSection from './NetworkSection.svelte';
+import { loadAgreementSection } from './agreement-section.svelte.ts';
+import { loadBoundarySection } from './boundary-section.svelte.ts';
 import { loadConnectivitySection } from './connectivity-section.svelte.ts';
 import { loadFtractSection } from './ftract-section.svelte.ts';
 import { loadReceptorSection } from './receptor-section.svelte.ts';
@@ -1049,6 +1051,8 @@ describe('evidence sections', () => {
 });
 
 describe('boundary certainty', () => {
+  beforeEach(() => loadBoundarySection());
+
   // Right rostral VPL: fourteen rated neighbours, three of them soft.
   const VPL = 'nextbrain:right:10394';
   const rated = (id: string) =>
@@ -1106,6 +1110,8 @@ describe('boundary certainty', () => {
 });
 
 describe('segmentation agreement', () => {
+  beforeEach(() => loadAgreementSection());
+
   const published = agreementFile as unknown as SegmentationAgreement;
   // The left amygdala: validation's documented exception, where the two disagree most.
   const amygdala = published.structures.find(

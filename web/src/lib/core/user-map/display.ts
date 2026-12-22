@@ -1,5 +1,5 @@
 import { decimal, grouped, withUnit } from '../format.ts';
-import type { Language, Rgb } from '../../types/index.ts';
+import type { ColourScale, Language, Rgb } from '../../types/index.ts';
 
 /** How many of the reader's maps are drawn at once: the cortex carries both in one vec4 attribute. */
 export const MAP_SLOTS = 2;
@@ -32,8 +32,7 @@ export const COLOUR_SCALES = {
       [1, 0, 1],
     ],
   },
-} as const satisfies Record<string, { positive: Ramp; negative: Ramp }>;
-export type ColourScale = keyof typeof COLOUR_SCALES;
+} as const satisfies Record<ColourScale, { positive: Ramp; negative: Ramp }>;
 export const COLOUR_SCALE_IDS = Object.keys(COLOUR_SCALES) as ColourScale[];
 
 export const POSITIVE_RAMP = COLOUR_SCALES['red-yellow'].positive;

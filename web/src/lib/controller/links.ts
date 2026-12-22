@@ -6,7 +6,8 @@ import { UNSTATED } from '../core/coordinates/spaces.ts';
 import { SCAN_ANATOMY, SUBREGION_LEVEL } from '../core/assets/local-anatomy.ts';
 import { tractCatalog } from '../core/diffusion/catalogs.ts';
 import type { Coordinates } from '../core/coordinates/spaces.ts';
-import { linkNotice } from '../core/i18n/errors.ts';
+import { codeOf, linkNotice } from '../core/i18n/errors.ts';
+import { t } from '../core/i18n/index.ts';
 import type { Circuit, CircuitCatalog, Landmark } from '../core/learning/catalog.ts';
 import { checkLink } from '../core/state/link-check.ts';
 import type { KnownLinkIds } from '../core/state/link-check.ts';
@@ -16,6 +17,7 @@ import type { ReaderState } from '../core/state/reader-state.ts';
 import { publishesSpinalCord } from '../core/state/scene-commands.ts';
 import type { SceneCommands } from '../core/state/scene-commands.ts';
 import { PARAMS, decodeState, encodeState } from '../core/state/url-state.ts';
+import { mapFileReason } from '../core/user-map/map-file-error.ts';
 import type { Engine, MoveOptions } from '../engine/api.ts';
 import { VIEW_DIRECTIONS, viewForRestoredCut } from '../engine/render/camera-views.ts';
 import type { HighlightsStore } from '../state/highlights.svelte.ts';
@@ -23,9 +25,20 @@ import type { LesionStore } from '../state/lesion.svelte.ts';
 import type { StrokeCasesStore } from '../state/stroke-cases.svelte.ts';
 import type { LinkStore } from '../state/link.svelte.ts';
 import type { LessonStore, SessionStore } from '../state/session.svelte.ts';
+import type { MapLayer, UserMapStore } from '../state/user-map.svelte.ts';
 import type { ViewStore } from '../state/view.svelte.ts';
 import { MODES } from '../types/constants.ts';
-import type { Explorer, Language, LinkInput, LinkState, ViewName } from '../types/index.ts';
+import type {
+  Explorer,
+  Language,
+  LinkInput,
+  LinkState,
+  LinkedMap,
+  ViewName,
+} from '../types/index.ts';
+
+/** Failures of a linked image that asking NeuroVault again can cure. */
+const RETRIED: ReadonlySet<unknown> = new Set(['asset-fetch', 'noImage']);
 
 const CUT_LINKS: ReadonlySet<string> = new Set(['sagittal', 'coronal', 'axial', 'oblique']);
 
@@ -83,6 +96,8 @@ export interface LinksOptions {
   >;
   /** The reader's highlights, which the link carries and a link replaces. */
   highlights: Pick<HighlightsStore, 'list' | 'status' | 'replace'>;
+  /** The overlays, of which the link carries the NeuroVault images. */
+  userMap: Pick<UserMapStore, 'available' | 'linked' | 'heldColor' | 'place' | 'removeLinked'>;
   /** The anatomy's published coordinate spaces, or null when it publishes none. */
   coordinates: Pick<Coordinates, 'metadata' | 'map'> | null;
   /** The writer from `createLink`: hold, release, schedule and cancel. */
@@ -133,6 +148,7 @@ export function createLinks({
   lesion,
   strokeCases,
   highlights,
+  userMap,
   coordinates,
   link,
   commands,
@@ -205,6 +221,8 @@ export function createLinks({
         coordinates !== null &&
         (id === UNSTATED || coordinates.metadata.spaces.some((space) => space.id === id)),
     },
+    neurovault:
+      userMap.available && coordinates !== null && model.manifest.anatomy.id !== SCAN_ANATOMY,
     tracts: new Set(tractBundles.map(({ id }) => id)),
     lesionBundles: (sphere) => engine.lesion.tractBundles(sphere),
   };
@@ -237,6 +255,26 @@ export function createLinks({
     });
   }
 
+  /** Opens a link's image in the background, and says when it failed or still needs a threshold. */
+  async function openMap(map: MapLayer, image: LinkedMap) {
+    await map.open(image);
+    const { state } = map;
+    // Removed or replaced while it was read: there is nothing to say of it.
+    if (map.image !== image.image || state.status === 'loading' || state.status === 'empty') return;
+    const { lang } = session.state;
+    const copy = t(lang, 'overlay');
+    if (state.status === 'error') {
+      session.notify({
+        kind: 'error',
+        text: `${copy.failed(state.name)} ${mapFileReason(copy, t(lang, 'errors'), state.error)}`,
+        ...(RETRIED.has(codeOf(state.error)) && {
+          action: 'retry',
+          retry: () => void openMap(map, image),
+        }),
+      });
+    } else if (!map.drawn) session.notify({ kind: 'info', text: copy.waiting(state.name) });
+  }
+
   /** The plane is not session state. It still belongs in the link (app.js:1754). */
   function cutState(): Partial<LinkInput> {
     const cut = sections.state;
@@ -259,6 +297,7 @@ export function createLinks({
    */
   function linkState(): Partial<LinkInput> {
     const current = view.current;
+    const neurovault = userMap.linked;
     const { explorer } = current;
     // The session keeps a tab's open item for the reader's return; the link names it only from its tab.
     const circuit = explorer === 'circuits' ? current.lesson.circuit : null;
@@ -282,7 +321,10 @@ export function createLinks({
         strokeCases.heldOpacity ??
         (circuit && current.lesson.route ? hooks.routeOpacity() : null) ??
         current.cortexOpacity,
-      surfaceColor: strokeCases.heldColor ?? current.surfaceColor,
+      surfaceColor:
+        strokeCases.heldColor ??
+        (neurovault.length ? userMap.heldColor : null) ??
+        current.surfaceColor,
       // A coordinate's sphere travels as the coordinate; its landing is the field's to find again.
       lesion:
         lesion.sphere && !lesion.coordinate
@@ -299,6 +341,7 @@ export function createLinks({
       highlights:
         highlights.list.length && highlights.status !== 'lifted' ? [...highlights.list] : null,
       tracts: explorer === 'diffusion' || hooks.tractsExcursionOpen() ? tractsState() : null,
+      neurovault: neurovault.length ? neurovault : null,
       embed: embedded,
     };
   }
@@ -359,6 +402,7 @@ export function createLinks({
         atlas: undefined,
         detail: undefined,
         internalSystem: undefined,
+        neurovault: null,
       }),
     });
     // Replaced, not pushed: Back must not return to a link for the brain just left.
@@ -460,8 +504,9 @@ export function createLinks({
         },
         { atlas, detail: model.defaultDetail },
       );
-      // Cases shown now give the display back first, so the link's own display is what lands.
+      // Cases and images shown now give the display back first, so the link's own display is what lands.
       if (strokeCases.chosen.length) strokeCases.clear();
+      userMap.removeLinked();
       const failures = await applyReaderState(target, current, movement);
       if (!current()) return null;
       const present = new Set(Object.keys(linked).map((key) => PARAMS[key]));
@@ -528,6 +573,11 @@ export function createLinks({
       }
       // A link is a whole scene: one without highlights clears the reader's.
       highlights.replace(valid.highlights ?? []);
+      if (valid.neurovault) {
+        const placed = userMap.place(valid.neurovault);
+        if (placed) for (const [map, image] of placed) void openMap(map, image);
+        else notApplied.push(PARAMS.neurovault!);
+      }
       // A lesson linked without its landmark opens on it, as choosing that step does; one linked on
       // its whole route holds it over the link's own scene. Leaving either returns to the link.
       if (

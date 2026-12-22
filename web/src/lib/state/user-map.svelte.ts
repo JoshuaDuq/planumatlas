@@ -8,18 +8,13 @@ import {
   mapTitle,
   validDisplay,
 } from '../core/user-map/display.ts';
-import type {
-  ColourScale,
-  CortexSurface,
-  MapDisplay,
-  MapSummary,
-  Statistic,
-} from '../core/user-map/display.ts';
+import type { CortexSurface, MapDisplay, MapSummary, Statistic } from '../core/user-map/display.ts';
 import type { Cluster } from '../core/user-map/clusters.ts';
 import type { MapCourse } from '../core/user-map/course.ts';
 import { MapFileError } from '../core/user-map/map-file-error.ts';
+import type { NeuroVaultImage } from '../core/user-map/neurovault.ts';
 import type { EngineMapSlot, EngineUserMap } from '../engine/api.ts';
-import type { SurfaceColor } from '../types/index.ts';
+import type { ColourScale, LinkedMap, SurfaceColor } from '../types/index.ts';
 
 export type UserMapState =
   | { status: 'empty' }
@@ -98,6 +93,7 @@ export function createUserMapStore({
   const listed = () =>
     maps.filter((map) => map.state.status !== 'empty').sort((a, b) => order(a) - order(b));
   const order = (map: MapLayer) => (map.slot === top ? 0 : 1);
+  const empty = () => maps.filter((map) => map.state.status === 'empty');
 
   return {
     get available() {
@@ -128,18 +124,56 @@ export function createUserMapStore({
     },
     /** An empty slot a map can be added to, or null when every slot holds one. */
     get free(): number | null {
-      return maps.find((map) => map.state.status === 'empty')?.slot ?? null;
+      return empty()[0]?.slot ?? null;
     },
     /**
-     * Read a file into an empty slot, on top of the map there is, in that map's template; its
-     * threshold and scale start at the defaults.
+     * Read a map into an empty slot, on top of the map there is; its threshold and scale start at the
+     * defaults. A file is read in that map's template.
      */
-    add(file: File): Promise<void> {
-      const map = maps.find((entry) => entry.state.status === 'empty');
+    add(source: File | LinkedMap): Promise<void> {
+      const [map] = empty();
       if (!map) throw new Error('Every map slot holds a map.');
       const other = listed()[0];
       setTop(map.slot);
-      return map.open(file, other?.space);
+      return map.open(source, other?.space);
+    },
+    /** The NeuroVault images a link carries, the one on top last: never the reader's own files. */
+    get linked(): LinkedMap[] {
+      const linked = listed()
+        .reverse()
+        .flatMap((map) => map.linked ?? []);
+      const [only] = linked;
+      return linked.length === 1 && only!.colours === COLOUR_SCALE_IDS[0]
+        ? [{ ...only!, colours: null }]
+        : linked;
+    },
+    /**
+     * The empty slot each of a link's images opens in, the last on top, and the image in colours no
+     * other map takes. Null when there are not slots enough for them all.
+     */
+    place(linked: readonly LinkedMap[]): [MapLayer, LinkedMap][] | null {
+      const free = empty();
+      if (linked.length > free.length) return null;
+      const taken = new Set([
+        ...linked.map(({ colours }) => colours),
+        ...listed().map(({ settings }) => settings.colours),
+      ]);
+      const placed = linked.map((image, index): [MapLayer, LinkedMap] => {
+        const colours =
+          image.colours ?? COLOUR_SCALE_IDS.find((id) => !taken.has(id)) ?? COLOUR_SCALE_IDS[0]!;
+        taken.add(colours);
+        return [free[index]!, { ...image, colours }];
+      });
+      if (placed.length) setTop(placed.at(-1)![0].slot);
+      return placed;
+    },
+    /** Remove the NeuroVault images, hidden ones too, and keep the reader's own files. */
+    removeLinked(): void {
+      for (const map of maps) if (map.image !== null) map.remove();
+    },
+    /** The colour the drawn maps replaced, given back with the last of them; null once the reader chose another. */
+    get heldColor(): SurfaceColor | null {
+      return display.color === 'tissue' ? heldColor : null;
     },
     /** The surface the cortex is drawn on, map or not (Overlay and Display both set it); a cut draws the pial. */
     get surface() {
@@ -193,7 +227,10 @@ function createMapLayer({
   // Counts each map the engine has finished placing, carried or trimmed, for what redraws from it.
   let placed = $state(0);
   let file: File | null = null;
-  let request = 0;
+  // The NeuroVault image the map is, as it was asked for, and its record once NeuroVault answers.
+  let image = $state.raw<LinkedMap | null>(null);
+  let record = $state.raw<NeuroVaultImage | null>(null);
+  let reading = new AbortController();
 
   const isDrawn = () => state.status === 'ready' && shown && validDisplay(settings);
 
@@ -272,23 +309,47 @@ function createMapLayer({
     }
   }
 
+  const ownTitle = (name: string) => record?.name ?? mapTitle(name);
+
+  /** The image's file, once its record says what it is and the template it is in. */
+  async function download(asked: LinkedMap, signal: AbortSignal): Promise<File> {
+    const { downloadImage, findImage } = await import('../core/user-map/neurovault.ts');
+    const found = await findImage(asked.image, signal);
+    signal.throwIfAborted();
+    record = found;
+    space = asked.space ?? found.space;
+    return downloadImage(found, signal);
+  }
+
+  /** How a map just read is drawn: as its link says, and at the defaults where it says nothing. */
+  function opening(summary: MapSummary): MapDisplay {
+    const own = defaultDisplay(summary, image?.colours ?? colours());
+    if (!image) return own;
+    const { threshold, max, opacity } = image;
+    return { ...own, threshold: threshold ?? own.threshold, max: max ?? own.max, opacity };
+  }
+
   /** `keep` is how the map was drawn when it is read again in another template. */
-  async function read(next: File, nextSpace: string, keep: MapDisplay | null) {
-    const ask = ++request;
+  async function read(source: File | LinkedMap, keep: MapDisplay | null) {
+    reading.abort();
+    reading = new AbortController();
+    const { signal } = reading;
+    const name = image ? `NeuroVault ${image.image}` : (source as File).name;
     stop();
     const at = keep ? volume : 0;
     engine.clear();
     clusterRequest++;
     clusters = { status: 'idle' };
-    state = { status: 'loading', name: next.name };
+    state = { status: 'loading', name };
     changed();
     try {
+      const next = source instanceof File ? source : await download(source, signal);
       // The reader comes with the first file: nothing of it is needed before (BUILD-15).
       const { readMapFile } = await import('../core/user-map/nifti.ts');
       const bytes = await readMapFile(next);
-      if (ask !== request) return;
-      const summary = await engine.load(bytes, nextSpace, at);
-      if (ask !== request) return;
+      if (signal.aborted) return;
+      const summary = await engine.load(bytes, space, at);
+      if (signal.aborted) return;
       if (summary.volumes > 1 && seriesElsewhere()) {
         engine.clear();
         throw new MapFileError('secondSeries');
@@ -296,19 +357,21 @@ function createMapLayer({
       file = next;
       volume = at;
       if (!keep) {
-        title = mapTitle(next.name);
-        statistic = fileStatistic(summary.intent, summary.description, next.name);
+        title = ownTitle(next.name);
+        statistic =
+          record?.statistic ?? fileStatistic(summary.intent, summary.description, next.name);
+        if (image) minVoxels = image.minVoxels;
       }
-      settings = keep ?? defaultDisplay(summary, colours());
+      settings = keep ?? opening(summary);
       placed++;
-      state = { status: 'ready', name: next.name, summary };
+      state = { status: 'ready', name, summary };
       draw();
     } catch (error) {
-      if (ask !== request || (error as Error).name === 'AbortError') return;
+      if (signal.aborted || (error as Error).name === 'AbortError') return;
       console.error(error);
       file = null;
       // Worded by the popover in the reader's language (`mapFileReason`).
-      state = { status: 'error', name: next.name, error };
+      state = { status: 'error', name, error };
     }
   }
 
@@ -380,9 +443,9 @@ function createMapLayer({
     regionTable(): ReturnType<EngineMapSlot['regionTable']> {
       return engine.regionTable();
     },
-    /** An empty title gives the file's own name back. */
+    /** An empty title gives the map's own back: the file's name, or what NeuroVault calls the image. */
     setTitle(next: string): void {
-      title = next.trim() || (state.status === 'ready' ? mapTitle(state.name) : '');
+      title = next.trim() || (state.status === 'ready' ? ownTitle(state.name) : '');
     },
     setStatistic(next: Statistic | null): void {
       statistic = next;
@@ -406,15 +469,41 @@ function createMapLayer({
     get drawn() {
       return isDrawn();
     },
-    /** Read a file in the chosen template, or `inSpace`; its threshold and scale start at the defaults. */
-    open(next: File, inSpace: string = space): Promise<void> {
-      space = inSpace;
-      return read(next, space, null);
+    /** The NeuroVault image's number, or null for a file of the reader's. */
+    get image(): number | null {
+      return image?.image ?? null;
     },
-    /** Read the open file again in another template, keeping how it is drawn. */
+    /** The NeuroVault image and how it is drawn, as a link carries it; null for a file, or while hidden. */
+    get linked(): LinkedMap | null {
+      if (!image || !shown) return null;
+      if (state.status !== 'ready') return image;
+      const own = defaultDisplay(state.summary, settings.colours);
+      const { threshold, max, opacity, colours } = settings;
+      const valid = validDisplay(settings);
+      return {
+        image: image.image,
+        threshold: valid && threshold !== own.threshold ? threshold : null,
+        max: valid && max !== own.max ? max : null,
+        space: space === record!.space ? null : space,
+        colours,
+        opacity,
+        minVoxels,
+      };
+    },
+    /**
+     * Read a file in the chosen template, or `inSpace`, or a NeuroVault image in the one it states. Its
+     * threshold and scale start at the defaults, or as the link that names the image gives them.
+     */
+    open(source: File | LinkedMap, inSpace: string = space): Promise<void> {
+      image = source instanceof File ? null : source;
+      record = null;
+      if (!image) space = inSpace;
+      return read(source, null);
+    },
+    /** Read the open map again in another template, keeping how it is drawn. */
     setSpace(next: string): Promise<void> {
       space = next;
-      return file ? read(file, next, settings) : Promise.resolve();
+      return file ? read(file, settings) : Promise.resolve();
     },
     /** A threshold, scale or opacity the stage cannot draw keeps the map hidden until it can. */
     setSettings(next: MapDisplay): void {
@@ -427,11 +516,13 @@ function createMapLayer({
     },
     /** Forget the map, and how it was drawn: the next file read into this slot starts afresh. */
     remove(): void {
-      request++;
+      reading.abort();
       stop();
       clusterRequest++;
       clusters = { status: 'idle' };
       file = null;
+      image = null;
+      record = null;
       engine.clear();
       state = { status: 'empty' };
       shown = true;

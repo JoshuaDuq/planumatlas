@@ -20,14 +20,16 @@
     validDisplay,
     volumeParts,
   } from '../../lib/core/user-map/display.ts';
-  import type { ColourScale, CortexSurface, Statistic } from '../../lib/core/user-map/display.ts';
+  import type { CortexSurface, Statistic } from '../../lib/core/user-map/display.ts';
   import type { MapLayer, UserMapState, UserMapStore } from '../../lib/state/user-map.svelte.ts';
-  import type { CoordinateSpaces, Language } from '../../lib/types/index.ts';
+  import type { ColourScale, CoordinateSpaces, Language } from '../../lib/types/index.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import RangeField from '../../lib/ui/RangeField.svelte';
   import { downloadText } from '../../lib/ui/download.ts';
   import Select from '../../lib/ui/Select.svelte';
   import Switch from '../../lib/ui/Switch.svelte';
+  import { NEUROVAULT } from '../../lib/core/methods.ts';
+  import ExternalLink from '../info/ExternalLink.svelte';
   import { overlayWording, spaceOptions } from '../../lib/core/coordinates/space-wording.ts';
 
   let {
@@ -234,7 +236,14 @@
   }
 </script>
 
-<p class="name">{ready.name}</p>
+<p class="name">{layer.image === null ? ready.name : layer.title}</p>
+{#if layer.image !== null}
+  <p class="hint">
+    <ExternalLink href={`${NEUROVAULT}/images/${layer.image}/`} {lang} hreflang="en">
+      {ready.name}
+    </ExternalLink>
+  </p>
+{/if}
 <p class="hint">{summary()}</p>
 {#if namedSpace}
   <p class="hint">{tableCopy.headerSays(namedSpace, readIn(spaces, layer.space).label)}</p>

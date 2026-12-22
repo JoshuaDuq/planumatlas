@@ -3,6 +3,7 @@ import type { Engine } from '../engine/api.ts';
 import type { HighlightsStore } from './highlights.svelte.ts';
 import type { LesionStore } from './lesion.svelte.ts';
 import type { StrokeCasesStore } from './stroke-cases.svelte.ts';
+import type { UserMapStore } from './user-map.svelte.ts';
 import type { ViewStore } from './view.svelte.ts';
 
 /**
@@ -19,6 +20,7 @@ export function createLink({
   lesion,
   strokeCases,
   highlights,
+  userMap,
   write,
 }: {
   engine: Pick<Engine, 'on'>;
@@ -29,6 +31,8 @@ export function createLink({
   strokeCases: Pick<StrokeCasesStore, 'chosen'>;
   /** The reader's highlights, which the link carries too. */
   highlights?: Pick<HighlightsStore, 'list'>;
+  /** The overlays, of which the link carries the NeuroVault images. */
+  userMap?: Pick<UserMapStore, 'linked'>;
   write: () => void;
 }) {
   const writer = createLinkWriter(write);
@@ -44,6 +48,7 @@ export function createLink({
     void lesion.coordinate;
     void strokeCases.chosen;
     void highlights?.list;
+    void userMap?.linked;
     writer.schedule();
     return writer.cancel;
   });

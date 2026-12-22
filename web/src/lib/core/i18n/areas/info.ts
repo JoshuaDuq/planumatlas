@@ -78,7 +78,7 @@ export const en = {
     source:
       'Your file, read in the browser; it never leaves your computer. It is carried onto CDMD sub_013 through the inverse of the template’s published registration, the one the Coordinate tool uses.',
     caution:
-      'The result is a template map on one person’s folds, not that person’s data. Template space only: a native-space or Talairach map lands in the wrong place, and no NIfTI header states which MNI template a map is in. The map is not carried in a link.',
+      'The result is a template map on one person’s folds, not that person’s data. Template space only: a native-space or Talairach map lands in the wrong place, and no NIfTI header states which MNI template a map is in. A link carries a NeuroVault image, not your own file.',
   },
   display: {
     shows:
@@ -169,7 +169,7 @@ export const fr: typeof en = {
     source:
       'Votre fichier, lu dans le navigateur\u202f; il ne quitte jamais votre ordinateur. Il est reporté sur CDMD sub_013 par l’inverse du recalage publié du gabarit, celui qu’utilise l’outil Coordonnée.',
     caution:
-      'Le résultat est une carte de gabarit sur les plis d’une seule personne, et non les données de cette personne. Espace de gabarit seulement\u202f: une carte en espace natif ou Talairach tombe au mauvais endroit, et aucun en-tête NIfTI n’indique dans quel gabarit MNI se trouve une carte. La carte n’est pas conservée dans un lien.',
+      'Le résultat est une carte de gabarit sur les plis d’une seule personne, et non les données de cette personne. Espace de gabarit seulement\u202f: une carte en espace natif ou Talairach tombe au mauvais endroit, et aucun en-tête NIfTI n’indique dans quel gabarit MNI se trouve une carte. Un lien conserve une image de NeuroVault, pas votre fichier.',
   },
   display: {
     shows:

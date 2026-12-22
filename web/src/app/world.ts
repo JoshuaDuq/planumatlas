@@ -320,6 +320,7 @@ export async function composeWorld(
       lesion,
       strokeCases,
       highlights,
+      userMap,
       write: () => links.write(),
     });
     const context: AppContext = { engine, engineState, session, lesson, view, catalog, link };
@@ -375,6 +376,7 @@ export async function composeWorld(
       lesion,
       strokeCases,
       highlights,
+      userMap,
       coordinates,
       link,
       commands,

@@ -53,8 +53,8 @@
   import IconButton from '../../lib/ui/IconButton.svelte';
   import Swatch from '../../lib/ui/Swatch.svelte';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
-  import AgreementSection from './AgreementSection.svelte';
-  import BoundarySection from './BoundarySection.svelte';
+  import { agreementSection, loadAgreementSection } from './agreement-section.svelte.ts';
+  import { boundarySection, loadBoundarySection } from './boundary-section.svelte.ts';
   import Constituents from './Constituents.svelte';
   import DomainSection from './DomainSection.svelte';
   import FunctionalSection from './FunctionalSection.svelte';
@@ -261,6 +261,16 @@
   const ReceptorSection = $derived(receptorSection.component);
   $effect(() => {
     if (receptors && region) void loadReceptorSection();
+  });
+
+  const BoundarySection = $derived(boundarySection.component);
+  $effect(() => {
+    if (boundaryCertainty && region) void loadBoundarySection();
+  });
+
+  const AgreementSection = $derived(agreementSection.component);
+  $effect(() => {
+    if (segmentationAgreement && region) void loadAgreementSection();
   });
 
   const StimulationSection = $derived(stimulationSection.component);
@@ -528,20 +538,24 @@
     ontogglecapture={onResearchToggle}
   >
     <Disclosure variant="section" summary={copy.researchIndex} bind:open={researchOpen}>
-      <BoundarySection
-        {region}
-        {lang}
-        certainty={boundaryCertainty}
-        label={catalog.label}
-        {onselect}
-      />
-      <AgreementSection
-        {region}
-        {lang}
-        agreement={segmentationAgreement}
-        label={catalog.label}
-        onshow={showAgreement}
-      />
+      {#if BoundarySection}
+        <BoundarySection
+          {region}
+          {lang}
+          certainty={boundaryCertainty}
+          label={catalog.label}
+          {onselect}
+        />
+      {/if}
+      {#if AgreementSection}
+        <AgreementSection
+          {region}
+          {lang}
+          agreement={segmentationAgreement}
+          label={catalog.label}
+          onshow={showAgreement}
+        />
+      {/if}
       {#if DonorSection}
         <DonorSection {region} {lang} regions={donorRegions} />
       {/if}

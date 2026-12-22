@@ -28,6 +28,7 @@ const known: KnownLinkIds = {
   spinalCord: true,
   // The left bundle while the sphere reaches the left of the midline.
   coordinateSpaces: new Set(['mni152nlin2009casym', 'unstated']),
+  neurovault: true,
   tracts: new Set(['af-left', 'cst-right', 'slf-left']),
   lesionBundles: ({ centre: [x], radius }) => (x - radius < 0 ? ['af-left'] : []),
 };
@@ -229,4 +230,17 @@ test('STATE-70 highlights name regions the reader can select, or the whole set i
       unknown,
     );
   }
+});
+
+test('STATE-73 a NeuroVault map needs a brain its templates reach, and a template published for it', () => {
+  const link = 'neurovault=10426:3.1,3155:2::unstated';
+  assert.deepEqual(check(link), { state: decodeState(link).state, rejected: [] });
+  assert.deepEqual(check('neurovault=10426:3.1,3155:2::spm12&hemi=left'), {
+    state: { hemisphere: 'left' },
+    rejected: ['neurovault'],
+  });
+  assert.deepEqual(checkLink(decodeState(link).state, { ...known, neurovault: false }), {
+    state: {},
+    rejected: ['neurovault'],
+  });
 });

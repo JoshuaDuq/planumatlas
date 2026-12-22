@@ -3,6 +3,7 @@ import { page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
 import { AssetError } from '../../lib/core/assets/published-assets.ts';
 import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
+import * as neurovaultWords from '../../lib/core/i18n/areas/neurovault.ts';
 import * as overlayTable from '../../lib/core/i18n/areas/overlayTable.ts';
 import { loadTemplateCopy, scanCopy, t, templateCopy } from '../../lib/core/i18n/index.ts';
 import type { Cluster } from '../../lib/core/user-map/clusters.ts';
@@ -16,6 +17,7 @@ import type { CoordinateField, CoordinateSpaces } from '../../lib/types/index.ts
 import OverlayPopover from './OverlayPopover.svelte';
 
 const fr = t('fr', 'overlay');
+const nv = neurovaultWords.fr;
 // toHaveTextContent folds every space, U+202F included, into a plain one; fold the expectation alike.
 const said = (text: string) => text.replace(/\s+/g, ' ');
 const summary: MapSummary = {
@@ -42,6 +44,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 /** The popover over a first map read with `result`; that map, the maps and their fake engine. */
@@ -70,6 +73,84 @@ function choose(name: string) {
   input.files = files.files;
   input.dispatchEvent(new Event('change', { bubbles: true }));
 }
+
+/** neurovault.org, answering every image, or as a browser sees it for a number it does not have. */
+function neurovault(missing = false) {
+  const fetched = vi.fn(async (url: string) => {
+    if (missing) throw new TypeError('Failed to fetch');
+    if (!url.includes('/api/')) return new Response(new Uint8Array(4));
+    return Response.json({
+      name: 'Faces > maisons',
+      file: 'http://neurovault.org/media/images/457/faces.nii.gz',
+      file_size: 4,
+      map_type: 'T map',
+      target_template_image: 'GenericMNI',
+      not_mni: false,
+    });
+  });
+  vi.stubGlobal('fetch', fetched);
+  return fetched;
+}
+
+/** The empty popover with the NeuroVault form unfolded. */
+async function form() {
+  const engines = createFakeUserMap(true);
+  const maps = createUserMapStore({ engine: engines, display: { color: 'atlas', setColor() {} } });
+  await render(OverlayPopover, { map: maps, spaces, lang: 'fr', onPlace() {} });
+  await userEvent.click(page.getByText(nv.open));
+  const field = page.getByLabelText(nv.field);
+  return { engines, maps, field };
+}
+
+test('NVLT-20 · a NeuroVault image opens from its address, asks for its threshold and links its page', async () => {
+  const fetched = neurovault();
+  const { engines, maps, field } = await form();
+  await userEvent.fill(field, 'https://neurovault.org/images/3155/');
+  await userEvent.keyboard('{Enter}');
+  await expect.poll(() => engines.maps[0]!.loading).toBe(true);
+  expect(String(fetched.mock.calls[0]![0])).toContain('/api/images/3155/');
+  engines.maps[0]!.settle(summary);
+  await expect.element(page.getByLabelText(fr.threshold)).toHaveFocus();
+  await expect.element(page.getByText('Faces > maisons')).toBeVisible();
+  await expect
+    .element(page.getByRole('link', { name: /^NeuroVault 3155/ }))
+    .toHaveAttribute('href', 'https://neurovault.org/images/3155/');
+  // The next goes beside it, then over the one shown once both slots are taken.
+  await expect.element(field).toHaveValue('');
+  await userEvent.fill(field, '3156');
+  await userEvent.click(page.getByRole('button', { name: nv.add, exact: true }));
+  await expect.poll(() => engines.maps[1]!.loading).toBe(true);
+  engines.maps[1]!.settle(summary);
+  await expect.element(page.getByRole('button', { name: nv.replace })).toBeEnabled();
+  expect(maps.linked.map(({ image }) => image)).toEqual([3155, 3156]);
+});
+
+test('NVLT-21 · text that names no image is refused in place, and nothing is asked of NeuroVault', async () => {
+  const fetched = neurovault();
+  const { field } = await form();
+  await userEvent.fill(field, 'main gauche');
+  await userEvent.click(page.getByRole('button', { name: nv.submit, exact: true }));
+  await expect.element(page.getByRole('alert')).toHaveTextContent(said(nv.unreadable));
+  await expect.element(field).toHaveAttribute('aria-invalid', 'true');
+  expect(fetched).not.toHaveBeenCalled();
+  await userEvent.type(field, '1');
+  await expect.element(page.getByRole('alert')).not.toBeInTheDocument();
+});
+
+test('NVLT-22 · a number NeuroVault does not have is said, kept to correct, and can be removed', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  neurovault(true);
+  const { maps, field } = await form();
+  await userEvent.fill(field, '999999999');
+  await userEvent.keyboard('{Enter}');
+  await expect
+    .element(page.getByRole('alert'))
+    .toHaveTextContent(said(`${fr.failed('NeuroVault 999999999')} ${fr.reasons.noImage}`));
+  await expect.element(field).toHaveValue('999999999');
+  expect(maps.linked).toHaveLength(1);
+  await userEvent.click(page.getByRole('button', { name: fr.remove }));
+  expect(maps.linked).toEqual([]);
+});
 
 test('Remove hands focus to the button that chooses another file', async () => {
   await opened(summary);
@@ -445,6 +526,8 @@ test('on the reader’s scan a map is read in the scan’s own space: no templat
   await render(OverlayPopover, { map: maps, spaces: own, lang: 'fr', onPlace() {} });
   await expect.element(page.getByText(scan.overlay.intro)).toBeInTheDocument();
   await expect.element(page.getByText(fr.intro)).not.toBeInTheDocument();
+  // NeuroVault's maps are in a template, which this scan is not.
+  await expect.element(page.getByText(nv.open)).not.toBeInTheDocument();
   await expect.element(page.getByLabelText(fr.space, { exact: true })).not.toBeInTheDocument();
   cleanup();
 

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { Box3, Vector3 } from 'three';
 import { cameraConstraints } from '../../engine/render/camera-views.ts';
-import type { LinkInput, Orbit, Region } from '../../types/index.ts';
+import type { LinkInput, LinkedMap, Orbit, Region } from '../../types/index.ts';
 import {
   DEFAULTS,
   PARAMS,
@@ -18,6 +18,17 @@ function decoded(hash: string) {
   assert.deepEqual(rejected, [], `${hash} should decode whole`);
   return state;
 }
+
+const linkedMap = (drawn: Partial<LinkedMap> = {}): LinkedMap => ({
+  image: 10426,
+  threshold: null,
+  max: null,
+  space: null,
+  colours: null,
+  opacity: 1,
+  minVoxels: 0,
+  ...drawn,
+});
 
 test('a shared dissection link round trips sorted hidden region identifiers', () => {
   const hiddenRegions = new Set(['destrieux:right:18', 'aseg:left:11']);
@@ -432,6 +443,7 @@ test('STATE-02 every field has one parameter, written in a fixed order after the
     keepTracts: true,
     namesShown: true,
     highlights: [{ region: 'r', color: 'blue' }],
+    neurovault: [linkedMap({ threshold: 3.1 })],
     embed: true,
   });
   assert.deepEqual(
@@ -480,12 +492,13 @@ test('STATE-02 every field has one parameter, written in a fixed order after the
       'keeptracts',
       'names',
       'mark',
+      'neurovault',
       'embed',
     ],
   );
   assert.equal(
     written,
-    'hidden=a,b&anatomy=cdmd&atlas=destrieux&system=limbic&detail=aseg&region=r&isolate=i&focus=1&view=left&cam=1,2,3,4,5,6&cut=axial&pos=5&rev=1&tilt=40&az=50&hemi=left&cortex=0&internal=0&cord=1&colors=cab-np&borders=julich&opacity=0.5&explode=1&mri=1,2&tab=functions&function=language&deficit=aphasia&circuit=visual&step=2&route=1&map=visual-field&dot=2,1,1&lang=fr&lesion=1,2,3,4&lesionmode=functions&lesiontract=t&coord=-42,22.5,6&space=unstated&cases=M2295,M2294&tracts=af-left,slf-left&keeptracts=1&names=1&mark=r:blue&embed=1',
+    'hidden=a,b&anatomy=cdmd&atlas=destrieux&system=limbic&detail=aseg&region=r&isolate=i&focus=1&view=left&cam=1,2,3,4,5,6&cut=axial&pos=5&rev=1&tilt=40&az=50&hemi=left&cortex=0&internal=0&cord=1&colors=cab-np&borders=julich&opacity=0.5&explode=1&mri=1,2&tab=functions&function=language&deficit=aphasia&circuit=visual&step=2&route=1&map=visual-field&dot=2,1,1&lang=fr&lesion=1,2,3,4&lesionmode=functions&lesiontract=t&coord=-42,22.5,6&space=unstated&cases=M2295,M2294&tracts=af-left,slf-left&keeptracts=1&names=1&mark=r:blue&neurovault=10426:3.1&embed=1',
   );
   assert.deepEqual(PARAMS, {
     anatomy: 'anatomy',
@@ -531,6 +544,7 @@ test('STATE-02 every field has one parameter, written in a fixed order after the
     keepTracts: 'keeptracts',
     namesShown: 'names',
     highlights: 'mark',
+    neurovault: 'neurovault',
     embed: 'embed',
     hiddenRegions: 'hidden',
   });
@@ -754,5 +768,62 @@ test('STATE-70 highlights travel as mark=region:colour in the order added, each 
     `${twelve},d:left:12:green`,
   ]) {
     assert.deepEqual(decodeState(`mark=${value}`), { state: {}, rejected: ['mark'] }, value);
+  }
+});
+
+test('STATE-73 a NeuroVault map travels as its image and how it is drawn, short where that is its own', () => {
+  const links: [string, LinkedMap[]][] = [
+    ['10426', [linkedMap()]],
+    ['10426:3.1', [linkedMap({ threshold: 3.1 })]],
+    ['10426:0', [linkedMap({ threshold: 0 })]],
+    ['10426::8', [linkedMap({ max: 8 })]],
+    ['10426:3.1::spm12', [linkedMap({ threshold: 3.1, space: 'spm12' })]],
+    [
+      '10426:3.1:8:unstated:green-magenta:0.6:20,3155:2.3:::red-yellow',
+      [
+        linkedMap({
+          threshold: 3.1,
+          max: 8,
+          space: 'unstated',
+          colours: 'green-magenta',
+          opacity: 0.6,
+          minVoxels: 20,
+        }),
+        linkedMap({ image: 3155, threshold: 2.3, colours: 'red-yellow' }),
+      ],
+    ],
+  ];
+  for (const [value, maps] of links) {
+    assert.equal(encodeState({ neurovault: maps }), `neurovault=${value}`);
+    assert.deepEqual(decoded(`neurovault=${value}`), { neurovault: maps }, value);
+  }
+  assert.equal(encodeState({ neurovault: null }), '');
+});
+
+test('STATE-73 a NeuroVault map the stage could not draw as written is not applied', () => {
+  for (const value of [
+    '',
+    '0',
+    '-1',
+    '1.5',
+    'motor',
+    '10426:-1',
+    '10426:high',
+    '10426:5:5',
+    '10426::0',
+    '10426:3:8:spm12:teal',
+    '10426:3::::0',
+    '10426:3::::1.1',
+    '10426:3:::::2.5',
+    '10426:3:::::-1',
+    '10426:3::::::',
+    '10426,',
+    '1,2,3',
+  ]) {
+    assert.deepEqual(
+      decodeState(`neurovault=${value}`),
+      { state: {}, rejected: ['neurovault'] },
+      value,
+    );
   }
 });

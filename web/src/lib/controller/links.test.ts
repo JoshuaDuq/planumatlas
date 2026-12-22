@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_DISPLAY } from '../state/display-state.ts';
 import { createLinkWriter } from '../core/state/link-writer.ts';
 import { createSceneCommands } from '../core/state/scene-commands.ts';
 import { decodeState, encodeState } from '../core/state/url-state.ts';
+import { SCAN_ANATOMY } from '../core/assets/local-anatomy.ts';
+import { t } from '../core/i18n/index.ts';
 import { createFakeEngine } from '../engine/fake.ts';
 import { createLessonStore, createSessionStore } from '../state/session.svelte.ts';
+import { createUserMapStore } from '../state/user-map.svelte.ts';
 import { VIEW_NAMES } from '../types/index.ts';
 import type {
   CoordinateSpaces,
@@ -105,6 +108,15 @@ function setup(
       highlights.list = next;
     }),
   };
+  const userMap = createUserMapStore({
+    engine: engine.userMap,
+    display: {
+      get color() {
+        return engine.model.settings.surfaceColor;
+      },
+      setColor: (color) => void engine.sections.setSurfaceColor(color),
+    },
+  });
   const links = createLinks({
     engine,
     session,
@@ -112,6 +124,7 @@ function setup(
     lesion,
     strokeCases,
     highlights,
+    userMap,
     coordinates: extras.coordinates ?? null,
     view: {
       get current() {
@@ -167,6 +180,7 @@ function setup(
     lesion,
     strokeCases,
     highlights,
+    userMap,
   };
 }
 
@@ -1124,6 +1138,13 @@ describe('a link written on a whole route', () => {
         known: vi.fn(),
       },
       highlights: { list: [], status: 'drawn', replace: vi.fn() },
+      userMap: {
+        available: false,
+        linked: [],
+        heldColor: null,
+        place: () => [],
+        removeLinked() {},
+      },
       coordinates: null,
       link: createLinkWriter(() => {}),
       commands: scene.commands,
@@ -1256,5 +1277,167 @@ describe('names on the brain in the link', () => {
     expect(await links.restore(decodeState('hemi=right'), {})).toEqual([]);
     expect(session.state.namesShown).toBe(false);
     expect(await links.restore(decodeState('names=yes'), {})).toEqual(['names']);
+  });
+});
+
+describe('NeuroVault images in the link', () => {
+  const spaces = {
+    metadata: {
+      spaces: [{ id: 'mni152nlin2009casym' }],
+      unstated: { reads_as: 'mni152nlin2009casym', alternatives: [] },
+    } as unknown as CoordinateSpaces,
+    map: async () => null,
+  };
+  const summary = {
+    shape: [97, 115, 97] as [number, number, number],
+    voxelMm: [2, 2, 2] as [number, number, number],
+    range: [-5, 8] as [number, number],
+    binary: false,
+    intent: 5,
+    description: '',
+    volumes: 1,
+    secondsPerVolume: null,
+    cortexCovered: 1,
+  };
+  /** neurovault.org, answering every image; while `down`, its answers carry no CORS header. */
+  function neurovault() {
+    const site = { down: false };
+    vi.stubGlobal('fetch', async (url: string) => {
+      if (site.down) throw new TypeError('Failed to fetch');
+      if (!url.includes('/api/')) return new Response(new Uint8Array(4));
+      return Response.json({
+        name: 'Left hand',
+        file: 'http://neurovault.org/media/images/457/lh.nii.gz',
+        file_size: 4,
+        map_type: 'Z map',
+        target_template_image: 'GenericMNI',
+        not_mni: false,
+      });
+    });
+    return site;
+  }
+  const site = () => {
+    const answers = neurovault();
+    return Object.assign(setup({}, undefined, { coordinates: spaces }), { answers });
+  };
+  /** Settle the map a slot's engine is asked for. */
+  async function settle({ engine }: ReturnType<typeof setup>, slot: number) {
+    await expect.poll(() => engine.userMap.maps[slot]!.loading).toBe(true);
+    engine.userMap.maps[slot]!.settle(summary);
+  }
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('NVLT-13 opens a link’s image without holding up the scene, keeping it in the link meanwhile', async () => {
+    const page = site();
+    const { links, userMap, engine, session } = page;
+    expect(await links.restore(decodeState('colors=atlas&neurovault=3155:3.1'), {})).toEqual([]);
+    links.report([]);
+    expect(userMap.maps[0]!.state).toEqual({ status: 'loading', name: 'NeuroVault 3155' });
+    expect(encodeState(links.linkState())).toContain('neurovault=3155:3.1');
+    await settle(page, 0);
+    await expect.poll(() => userMap.drawn).toBe(true);
+    // The stage takes the tissue colour for the map; the link keeps the colour it replaced.
+    expect(engine.model.settings.surfaceColor).toBe('tissue');
+    const { surfaceColor, neurovault } = links.linkState();
+    expect(surfaceColor).toBe('atlas');
+    expect(encodeState({ neurovault: neurovault! })).toBe('neurovault=3155:3.1');
+    expect(session.state.notice).toBeNull();
+  });
+
+  it('NVLT-14 says a linked map that is not drawn needs a threshold', async () => {
+    const page = site();
+    await page.links.restore(decodeState('neurovault=3155'), {});
+    page.links.report([]);
+    await settle(page, 0);
+    await expect
+      .poll(() => page.session.state.notice)
+      .toMatchObject({ kind: 'info', text: t('en', 'overlay').waiting('NeuroVault 3155') });
+  });
+
+  it('NVLT-15 names a linked map that fails, with a retry that opens it', async () => {
+    const page = site();
+    const { links, session, userMap, answers } = page;
+    answers.down = true;
+    await links.restore(decodeState('neurovault=3155:3.1'), {});
+    links.report([]);
+    await expect.poll(() => session.state.notice?.action).toBe('retry');
+    expect(session.state.notice!.text).toBe(
+      `${t('en', 'overlay').failed('NeuroVault 3155')} ${t('en', 'overlay').reasons.noImage}`,
+    );
+    expect(encodeState({ neurovault: links.linkState().neurovault! })).toBe('neurovault=3155:3.1');
+    answers.down = false;
+    session.retryNotice();
+    await settle(page, 0);
+    await expect.poll(() => userMap.drawn).toBe(true);
+    expect(session.state.notice).toBeNull();
+  });
+
+  it('NVLT-16 a link replaces the images and gives their colour back, and leaves the reader’s files', async () => {
+    const page = site();
+    const { links, userMap, engine } = page;
+    const own = userMap.add(new File([new Uint8Array(4)], 'mine.nii'));
+    await settle(page, 0);
+    await own;
+    await links.restore(decodeState('colors=atlas&neurovault=3155:3.1'), {});
+    await settle(page, 1);
+    await expect.poll(() => userMap.drawn).toBe(true);
+    // Two images, and one slot free of the reader's own file.
+    expect(await links.restore(decodeState('neurovault=1:2,2:2'), {})).toEqual(['neurovault']);
+    expect(userMap.listed.map(({ title }) => title)).toEqual(['mine']);
+    expect(engine.model.settings.surfaceColor).toBe('atlas');
+  });
+
+  it('NVLT-17 an image the reader removes while it downloads is not said to have failed', async () => {
+    const page = site();
+    await page.links.restore(decodeState('neurovault=3155'), {});
+    page.links.report([]);
+    page.userMap.removeLinked();
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(page.session.state.notice).toBeNull();
+    expect(page.links.linkState().neurovault).toBeNull();
+  });
+
+  it('NVLT-17 an image replaced by a file while it downloads says nothing of that file', async () => {
+    const page = site();
+    let answer!: (response: Response) => void;
+    vi.stubGlobal('fetch', () => new Promise((resolve) => (answer = resolve)));
+    await page.links.restore(decodeState('neurovault=3155'), {});
+    page.links.report([]);
+    await expect.poll(() => answer).toBeDefined();
+    const [map] = page.userMap.maps;
+    const own = map!.open(new File([new Uint8Array(4)], 'mine.nii'));
+    await settle(page, 0);
+    await own;
+    answer(Response.json({}));
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(map!.title).toBe('mine');
+    expect(page.session.state.notice).toBeNull();
+  });
+
+  it('NVLT-18 a brain without the image’s template, or a reader’s scan, does not take it', async () => {
+    const page = site();
+    expect(await page.links.restore(decodeState('neurovault=3155:3::spm12'), {})).toEqual([
+      'neurovault',
+    ]);
+    const scan = setup({}, undefined, {
+      coordinates: spaces,
+      engineOptions: {
+        manifest: { ...published, anatomy: { ...published.anatomy, id: SCAN_ANATOMY } },
+      },
+    });
+    expect(await scan.links.restore(decodeState('neurovault=3155:3'), {})).toEqual(['neurovault']);
+  });
+
+  it('NVLT-19 the image goes along to another published brain, and not to the reader’s scan', async () => {
+    const page = site();
+    await page.links.restore(decodeState('neurovault=3155:3.1'), {});
+    page.links.switchAnatomy('mni152');
+    expect(page.calls.filter(([name]) => name === 'replace').at(-1)![1]).toContain(
+      'neurovault=3155:3.1',
+    );
+    page.links.openScan();
+    expect(page.calls.filter(([name]) => name === 'replace').at(-1)![1]).not.toContain(
+      'neurovault',
+    );
   });
 });

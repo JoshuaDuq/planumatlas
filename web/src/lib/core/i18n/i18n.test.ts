@@ -157,6 +157,7 @@ test('every area file is composed into both languages, once', () => {
           'statistics',
           'scan',
           'scanBatch',
+          'neurovault',
           'overlayTable',
           'bilateral-effects',
           'cerebellar-lobules',

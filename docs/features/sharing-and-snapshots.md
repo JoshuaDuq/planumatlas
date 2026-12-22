@@ -1,6 +1,6 @@
 # Sharing and snapshots
 
-The address bar holds the viewer's scene as a uniform resource locator (URL) fragment that restores it field by field, and **Save image (PNG)** writes the visible stage as an annotated Portable Network Graphics (PNG) file (Fig. 1). Both are built in the browser from state the viewer already holds, and neither needs a server. Every field that differs from its default survives the round trip through a link, and a camera is carried to 0.1 mm ([Validation](#validation)). A link names ids of one published build and carries state, not data. What a later build renames or drops is refused and named, and the reader's own [overlay](overlays.md) is never written into a link.
+The address bar holds the viewer's scene as a uniform resource locator (URL) fragment that restores it field by field, and **Save image (PNG)** writes the visible stage as an annotated Portable Network Graphics (PNG) file (Fig. 1). Both are built in the browser from state the viewer already holds, and neither needs a server. Every field that differs from its default survives the round trip through a link, and a camera is carried to 0.1 mm ([Validation](#validation)). A link names ids of one published build and carries state, not data. What a later build renames or drops is refused and named, and a reader's own [overlay](overlays.md) file is never written into a link. A [NeuroVault](overlays.md#from-neurovault) map is, by its image number.
 
 ```{figure} figures/sharing-and-snapshots-1-light.webp
 :alt: A saved PNG of a coronal section of a brain coloured by region on a black ground, with a three-line caption at the top left, orientation letters at the four edges and a 20 mm scale bar at the bottom right.
@@ -57,13 +57,14 @@ A written link always names its subject (`anatomy`), its cortical atlas, its int
 | `lesionmode`, `lesiontract` | Lesion colouring, drawn tract | `lesion` (default), `functions`, `deficits`; bundle id |
 | `coord`, `space` | [Published coordinate](published-coordinates.md) and its template | The three numbers as entered, unrounded, each within ±512 mm; space id |
 | `cases` | [Stroke cases](stroke-cases.md) | One or two distinct cohort ids, e.g. `M2295,M2294` |
+| `neurovault` | [NeuroVault maps](overlays.md#from-neurovault) on the brain | One or two maps, the last drawn on top, as `image:threshold:max:space:colours:opacity:voxels`. An empty part takes the map's default, an empty threshold leaves the map undrawn, and trailing empty parts are dropped, e.g. `3155:10` or `3155:10,3156:10::spm12::0.6` |
 | `embed` | The page is a frame in a course page ([Embedding](#embedding-in-a-course-page)) | `1`/`0`, written last and only while embedded |
 
 ### Link writing
 
 `createLinkWriter` writes the link 250 ms after a view change and once the camera settles. The engine reports `cameraSettled` 250 ms after a reader's move ends. `linkState` adds to the session view the plane (mode; the crosshair's offset $\mathbf{c}\cdot\mathbf{n}$ along the plane normal $\mathbf{n}$; reverse, tilt, azimuth), the exact camera (`orbitLink`, null while a named view is held or the tract reference is shown), the MRI window and the lesion and stroke-case stores. A coordinate's sphere is written as the coordinate, never as a lesion.
 
-Some fields are written only where they apply. A function (with its `zmin`), deficit or circuit is written only from its own tab. Stroke cases are written only with a selected region. Bundles are written only from the Tracts tab or while **Keep tracts on other tabs** draws them elsewhere. Highlights are not written while a masthead colour has lifted them. The cortex opacity and colour that drawn streamlines, stroke cases, a painted structure or a whole route impose are written as the reader's own, so the link restores the reader's display. The write is `history.replaceState`, not a push.
+Some fields are written only where they apply. A function (with its `zmin`), deficit or circuit is written only from its own tab. Stroke cases are written only with a selected region. Bundles are written only from the Tracts tab or while **Keep tracts on other tabs** draws them elsewhere. Highlights are not written while a masthead colour has lifted them. Overlay maps are written only when they came from NeuroVault, and the colour a map replaced with grey is written as the reader's own. The cortex opacity and colour that drawn streamlines, stroke cases, a painted structure or a whole route impose are written as the reader's own, so the link restores the reader's display. The write is `history.replaceState`, not a push.
 
 Switching subject rewrites the hash and reloads the page. Atlas, cut, view, panel and language are kept. Selection, isolation, hidden regions, the exact camera and the MRI window are dropped, since they belong to the previous brain's parcels and intensities.
 
@@ -73,9 +74,9 @@ At start-up `decodeState` reads the hash. A subject the site does not publish is
 
 1. It takes a command token (`commands.begin`) and holds the writer, so the address bar keeps the link until the scene settles. A later command overtakes the restore, which then stops.
 2. It checks each id against the loaded anatomy (`checkLink`): atlas, detail, view, colour, tab, selected, isolated and every hidden region, function, deficit, circuit and step, map, bundles and every highlighted region. An unknown id is dropped and its parameter added to `rejected`. A selected, isolated or highlighted id that names a `non-region` label is refused in the same way. One unknown highlighted region drops the whole `mark`.
-3. It applies the cross-field rules. `route` needs `circuit`. `map` is refused beside a `circuit`, and `dot` needs `map`. `cord` needs a published spinal cord. `coord` and `space` need each other and a published space, and a link with both a coordinate and a lesion drops all three. `focus` and `cases` need `region`. `tracts` needs `tab=diffusion` or `keeptracts=1`. `lesionmode` needs `lesion`, and `lesiontract` a bundle that lesion reaches.
+3. It applies the cross-field rules. `route` needs `circuit`. `map` is refused beside a `circuit`, and `dot` needs `map`. `cord` needs a published spinal cord. `coord` and `space` need each other and a published space, and a link with both a coordinate and a lesion drops all three. `focus` and `cases` need `region`. `tracts` needs `tab=diffusion` or `keeptracts=1`. `neurovault` needs a published subject and spaces it publishes. `lesionmode` needs `lesion`, and `lesiontract` a bundle that lesion reaches.
 4. It applies the scene field by field (`applyReaderState`). A failed step adds its fields to the not-applied list and the rest still applies. A link with a cut but no view faces its cut.
-5. It restores the tab, lesson or map, function or deficit, then the lesion, or the coordinate mapped again through its template's field (keeping the link's own cut and camera), then the stroke cases.
+5. It restores the tab, lesson or map, function or deficit, then the lesion, or the coordinate mapped again through its template's field (keeping the link's own cut and camera), then the stroke cases. NeuroVault maps download in the background, and a map that fails has its own notice.
 
 `linkNotice` names what was not applied in the reader's language ("Part of this link could not be used: section position and language."), each parameter by its name in the `link.fields` table. Editing the hash on the same subject applies the new link as scene commands (`onHashChange`). A hash that names another subject reloads the page.
 
@@ -121,6 +122,7 @@ The link is the page URL. Copying it (**Share this view** › **Copy link to thi
 | `url-state.test.ts`, STATE-13 | A decoded camera within an orbit limit up to `ORBIT_ROUNDING_MM` = $2\sqrt{3 \times 0.05^2}$ mm beyond it | accepted at 0.17 mm, refused at 0.18 mm |
 | `link-check.test.ts` | Unknown ids and each cross-field rule above | passes |
 | `link-writer.test.ts`, `links.test.ts` | Write after stillness, held during a restore; subject and language always written; subject switch reloads; coordinate written as entered, never as a lesion; failed fields named in link order | passes |
+| `url-state.test.ts`, `link-check.test.ts` (STATE-73), `links.test.ts` (NVLT-13 to NVLT-19) | NeuroVault maps: format, refusals, restore, failure notices with **Retry**, and removal by a link without them | passes |
 | `reader-state.test.ts` | Scene applied field by field; a failed layer, region, system or camera reported under its own field; a restore overtaken by a later command stops | passes |
 | `snapshot.test.ts`, `snapshot.svelte.test.ts`, `snapshot.drawing.svelte.test.ts` (in `features/snapshot/`) | Caption facts and packing, ellipsis, labels kept clear of the caption and scale bar; file name; one file for two requests; URL revoked at 40 s; only marks added to the frame | passes |
 | `engine/snapshot.svelte.test.ts`, `contract.test.ts` | Captured canvas sized to its crop at ≥ 2 pixels per CSS pixel; screen canvas unchanged | passes |
@@ -136,7 +138,7 @@ The camera travels to 0.1 mm. A link written at an orbit limit reads back up to 
 
 A cut position travels to 0.01 mm of surface RAS. On the MNI template a position typed as a whole MNI millimetre can therefore reopen up to 0.011 mm away.
 
-A link carries state, not data. A reader's overlay, a dissection's undo history and a lesion's measurements are not in it. The lesion is measured again and a coordinate mapped again on restore.
+A link carries state, not data. A reader's own overlay file, a dissection's undo history and a lesion's measurements are not in it. The lesion is measured again and a coordinate mapped again on restore.
 
 The scale bar is exact only at the depth of the camera's target.
 

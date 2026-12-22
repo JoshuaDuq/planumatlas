@@ -14,7 +14,7 @@ The **Deficits** tab maps 177 acquired adult deficits onto the atlas regions tha
 | Input | Content |
 | :--- | :--- |
 | [`data/neuropsychology.yaml`](https://github.com/JoshuaDuq/planumatlas/blob/main/data/neuropsychology.yaml), revision 2026-12-21 | 6 groups, 177 deficits, 478 findings (`associations`), 1,286 references |
-| [`data/reference-records.json`](https://github.com/JoshuaDuq/planumatlas/blob/main/data/reference-records.json), fetched 2026-11-16, with later additions | 1,670 identity records (1,635 PubMed articles, 14 Bookshelf chapters, 21 works recorded by digital object identifier (DOI) alone: 20 datasets and 1 article) for every work cited in the repository and the published manifests |
+| [`data/reference-records.json`](https://github.com/JoshuaDuq/planumatlas/blob/main/data/reference-records.json), fetched 2026-11-16, with later additions | 1,671 identity records (1,636 PubMed articles, 14 Bookshelf chapters, 21 works recorded by digital object identifier (DOI) alone: 20 datasets and 1 article) for every work cited in the repository and the published manifests |
 | `public/models/<anatomy>/manifest.json` | The region ids and source labels that mappings must resolve to |
 | `public/models/<anatomy>/neuropsych-domains.json` | Teaching-set stand-ins for FreeSurfer structures (`units`); Functions maps that cite a finding (`lesion_checks`) |
 
