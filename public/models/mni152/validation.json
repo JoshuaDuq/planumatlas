@@ -988,7 +988,7 @@
   },
   "nextbrain_structures": {
     "file": "nextbrain.glb",
-    "sha256": "c77430541e09e0ddb8e02dd666c413eac70ae2f2f4b41a21d5f8014d0cd430cc",
+    "sha256": "5c724205fd0ead75ef4270afd9f17f23eb33f7a8a01641e87887114b5b41afc5",
     "maximum_allowed_displacement_mm": 0.6,
     "regions": [
       {
