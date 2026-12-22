@@ -344,6 +344,19 @@ test('on a brain without the subthalamic nucleus, the list leaves hemichorea out
 });
 
 describe('opening a deficit', () => {
+  test.each([
+    ['cdmd', 'Reference anatomy.'],
+    ['your-scan', 'Findings from other people, placed on your scan.'],
+  ])('a profile on %s opens its caution with "%s"', async (anatomy, caution) => {
+    onTestFinished(() => loadTemplateCopy('mni152'));
+    await loadTemplateCopy(anatomy);
+    await mount();
+    await row('motor-neglect').click();
+    await expect
+      .poll(() => document.querySelector('.clinical-content .caveat')?.textContent)
+      .toMatch(new RegExp(`^${caution}`));
+  });
+
   test('a finding without parcel-level evidence shows its publications and no region buttons beside a mapped one', async () => {
     const { view } = await mount();
     await row('motor-neglect').click();

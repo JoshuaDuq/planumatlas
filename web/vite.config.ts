@@ -55,6 +55,8 @@ export default defineConfig({
   // own modules, which pre-bundling would move.
   optimizeDeps: { exclude: ['@brainchop/core', 'onnxruntime-web', '@niivue/dcm2niix'] },
   worker: {
+    // Workers take no plugin from `plugins`.
+    plugins: () => [yamlRecords()],
     format: 'es',
     rolldownOptions: { output: { assetFileNames, chunkFileNames: workerChunkFileNames } },
   },

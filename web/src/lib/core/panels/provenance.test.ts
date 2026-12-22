@@ -95,6 +95,22 @@ test('the reader’s scan names the cortical atlases its own manifest carries', 
     /It carries Destrieux, HCP-MMP, and Desikan-Killiany, with/,
   );
   assert.match(note(['hcp-mmp', 'julich'], 'fr')!, /Elle porte HCP-MMP et Julich-Brain, avec/);
+  // With the reader's NextBrain folder, its labels are said to be the atlas's estimate.
+  const folder = (levels: string[], lang: 'en' | 'fr') =>
+    provenanceRows(
+      {
+        anatomy: { id: SCAN_ANATOMY, display_name: 'Your scan' },
+        atlases: [{ id: 'desikan' }],
+        detail_levels: levels.map((id) => ({ id })),
+      } as never,
+      { lang },
+    )[0]!.items[0]!.note!;
+  assert.match(
+    folder(['aseg', 'nextbrain'], 'en'),
+    /NextBrain labels, whose positions are estimated/,
+  );
+  assert.match(folder(['aseg', 'nextbrain'], 'fr'), /étiquettes NextBrain de votre dossier/);
+  assert.doesNotMatch(folder(['aseg', 'subregions'], 'en'), /NextBrain/);
   // A FreeSurfer subject's folder is not said to be segmented here.
   const subject = (lang: 'en' | 'fr') =>
     provenanceRows(

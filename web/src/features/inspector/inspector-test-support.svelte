@@ -48,6 +48,7 @@
     focused = false,
     isolated = false,
     landmarkSelected,
+    anatomy,
     underProfile,
     slots = true,
     cited = false,
@@ -66,6 +67,8 @@
     focused?: boolean;
     isolated?: boolean;
     landmarkSelected?: boolean;
+    /** The open brain, where a test turns on it. */
+    anatomy?: string;
     underProfile?: boolean;
     slots?: boolean;
     /** Hands the manifest over, which the atlas comparison and the network papers read. */
@@ -101,10 +104,14 @@
   {focused}
   {isolated}
   {landmarkSelected}
+  manifest={anatomy
+    ? ({ ...manifest, anatomy: { id: anatomy } } as unknown as Manifest)
+    : cited
+      ? (manifest as unknown as Manifest)
+      : undefined}
   {underProfile}
   catalog={{ get: (id) => catalog.get(id), label }}
   centroidOf={(id) => (id === 'aseg:left:8' ? null : [-12.34, 56.78, -9])}
-  manifest={cited ? (manifest as unknown as Manifest) : undefined}
   networkColors={manifest.networks.colors as unknown as Record<string, Rgb>}
   cabNp={cabNpFile as unknown as CabNpPartition}
   functionalRegions={functionalFile as unknown as FunctionalRegions}

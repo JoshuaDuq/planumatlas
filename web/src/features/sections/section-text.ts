@@ -56,8 +56,8 @@ export interface SentenceInput {
   spacing: number;
   surfaceColor: SurfaceColor;
   paint: Paint | null;
-  /** NextBrain is segmented on this brain rather than warped to it (manifest `procedure`). */
-  nextbrainSegmented: boolean;
+  /** How NextBrain reached this brain (manifest `procedure`). */
+  nextbrain: 'nextbrainSegmented' | 'nextbrainEstimated' | 'nextbrainWarped';
   /** The atlases for CAB-NP and the striatal networks. */
   colourAtlases: { cabNp?: string; striatal?: string };
   /** An error the bar itself caught, said in place of the state's sentence until the cut changes again. */
@@ -83,7 +83,7 @@ export function sectionSentences(input: SentenceInput): { said: string; shown: s
       schaefer: copy.schaeferDerived,
       desikan: copy.desikanDerived,
       destrieux: copy.destrieuxNative,
-      nextbrain: input.nextbrainSegmented ? copy.nextbrainSegmented : copy.nextbrainWarped,
+      nextbrain: copy[input.nextbrain],
       arterial: copy.arterialRegistered,
       nettekoven: copy.nettekovenRegistered,
       choi: copy.choiRegistered,

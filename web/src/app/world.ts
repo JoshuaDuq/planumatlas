@@ -425,8 +425,10 @@ export async function composeWorld(
         if (!app.disposed) links.openScan();
       },
       // An app that shows another subject gives way to the scan only when the reader opens it.
-      showAtlases() {
-        if (!app.disposed && view.current.anatomy === SCAN_ANATOMY) app.reopen();
+      showPlaced(placed) {
+        if (app.disposed || view.current.anatomy !== SCAN_ANATOMY) return;
+        if (placed === 'nextbrain') links.showStaged(placed);
+        else app.reopen();
       },
       registered(staged) {
         if (app.disposed || view.current.anatomy !== SCAN_ANATOMY) return;

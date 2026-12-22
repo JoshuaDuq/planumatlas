@@ -642,6 +642,20 @@ describe('DataBar lists', () => {
     );
   });
 
+  test('NextBrain on the reader’s scan says where it is from, and no level is called finer', async () => {
+    const yours = { ...anatomy('your-scan'), display_name: 'Your scan' };
+    const levels = { detailLevels: ['aseg', 'nextbrain'] };
+    const view = await wide(
+      barProps({ anatomies: [...subjects, yours], anatomy: yours, ...levels }),
+    );
+    expect(names('Internal anatomy')).toEqual(['FreeSurfer aseg (Default)', 'NextBrain']);
+    expect(notes('Internal anatomy')[1]).toBe(
+      'From your folder; positions estimated from the atlas',
+    );
+    await view.rerender({ bar: barProps(levels) });
+    expect(notes('Internal anatomy')[1]).toMatch(/^Histology-based atlas/);
+  });
+
   test('a failure while the lists are open leaves the summary arranged as without one', async () => {
     const yours = { ...anatomy('your-scan'), display_name: 'Your scan' };
     const scan = $state({ state: { status: 'idle' } as UserScanState });

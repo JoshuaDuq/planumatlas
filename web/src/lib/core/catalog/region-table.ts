@@ -1,4 +1,5 @@
 import type { CoordinateSpaces, Region } from '../../types/index.ts';
+import { atlasEstimate, NEXTBRAIN_LEVEL, SCAN_ANATOMY } from '../assets/local-anatomy.ts';
 import { readoutOf, type Readout } from '../coordinates/readout.ts';
 import { encodeCsv } from '../csv.ts';
 import { labelOf } from './labels.ts';
@@ -34,10 +35,12 @@ const position = (name: string, [x, y, z]: readonly number[]) => ({
   [`${name}_z_mm`]: z,
 });
 
-function row(region: Region, { mni, scale, point }: Readout) {
+function row(region: Region, { anatomy, detail }: RegionTableScope, readout: Readout) {
+  const { mni, scale, point } = readout;
   const en = labelOf(region, 'en')!;
   const fr = labelOf(region, 'fr')!;
   const cortex = region.kind === 'cortex';
+  const estimated = atlasEstimate(anatomy, region);
   const centroid = required(region.centroid_ras_mm, 'centroid', region);
   const anchor = required(region.anchor_ras_mm, 'anchor', region);
   // Cortical and striatal network shares are published separately, each largest first.
@@ -53,10 +56,9 @@ function row(region: Region, { mni, scale, point }: Readout) {
     group_fr: fr.group,
     source_label: required(region.source_name, 'source label', region),
     surface_area_mm2: cortex ? required(region.surface_area_mm2, 'surface area', region) : '',
-    volume_mm3: cortex ? '' : required(regionVolume(region), 'volume', region),
-    drawn_volume_mm3: cortex
-      ? ''
-      : required(region.segmentation_volume_mm3, 'drawn volume', region),
+    volume_mm3: cortex || estimated ? '' : required(regionVolume(region), 'volume', region),
+    drawn_volume_mm3:
+      cortex || estimated ? '' : required(region.segmentation_volume_mm3, 'drawn volume', region),
     ...(mni && {
       size_note: `Area and volume at the drawn size: ${(scale ** 2).toFixed(2)} and ${(scale ** 3).toFixed(2)} of the template's own`,
       ...position('centroid_mni152nlin2009casym', point(centroid)),
@@ -68,13 +70,15 @@ function row(region: Region, { mni, scale, point }: Readout) {
     largest_network_share: network?.fraction ?? '',
     largest_territory: territory?.territory ?? '',
     largest_territory_share: territory?.fraction ?? '',
+    ...(anatomy === SCAN_ANATOMY &&
+      detail === NEXTBRAIN_LEVEL && { position_basis: estimated ? 'atlas_estimate' : '' }),
   };
 }
 
 /** One row per region of the shown atlas and internal-anatomy level, at the manifest's full precision. */
 export function regionTableCsv(scope: RegionTableScope): string {
   const readout = readoutOf(scope.spaces);
-  const rows = tabled(scope).map((region) => row(region, readout));
+  const rows = tabled(scope).map((region) => row(region, scope, readout));
   if (!rows.length) throw new Error(`No regions in ${scope.atlas} or ${scope.detail}.`);
   return encodeCsv(rows);
 }

@@ -116,6 +116,14 @@ test('a structure under 100 mm³ has no value of a registered map, and its row s
   expect(carried[2]).toContain(',50,50,1,6,1,6,,cdmd');
   // A map in this brain's own space crossed no registration.
   expect(rows(false)[0]).toContain(',10,90,80,0.8888888888888888,4,1,4,,cdmd');
+  // A scan's NextBrain nucleus states no volume, only that it is small.
+  const { segmentation_volume_mm3: _, ...unstated } = small;
+  expect(
+    regionCsv(
+      { ...made, regions: [{ ...unstated, small: true }, large, area] },
+      { ...named, registered: true },
+    ).split('\r\n')[1],
+  ).toBe(carried[0]);
 
   const series = { ...table, volumes: 2, counts: Uint32Array.of(80, 80, 100, 100, 50, 50) };
   const matrix = regionCsv(

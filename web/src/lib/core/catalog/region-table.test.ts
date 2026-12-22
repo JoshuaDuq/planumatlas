@@ -170,6 +170,39 @@ test('a structure gives its volume, not its mesh area, and leaves unmeasured sha
   assert.equal(named['largest_territory_share'], '');
 });
 
+test('a NextBrain region of the reader’s scan is marked as an estimate and has no volume; elsewhere one is required', () => {
+  const nucleus = asRegion({
+    id: 'nextbrain:left:215',
+    source_name: 'lateral_nucleus',
+    source_label_id: 215,
+    atlas: 'nextbrain',
+    hemisphere: 'left',
+    kind: 'structure',
+    centroid_ras_mm: [1, 2, 3],
+    anchor_ras_mm: [1, 2, 3],
+  });
+  const ventricle = asRegion({
+    ...nucleus,
+    id: 'aseg:left:4',
+    source_name: 'Left-Lateral-Ventricle',
+    source_label_id: 4,
+    atlas: 'aseg',
+    also_drawn_in: ['nextbrain'],
+    segmentation_volume_mm3: 6432,
+  });
+  const table = { ...scope, detail: 'nextbrain', regions: [nucleus, ventricle] };
+  const [header, row, borrowed] = records(regionTableCsv({ ...table, anatomy: 'your-scan' }));
+  assert.equal(row[header.indexOf('id')], 'nextbrain:left:215');
+  assert.equal(row[header.indexOf('volume_mm3')], '');
+  assert.equal(row[header.indexOf('position_basis')], 'atlas_estimate');
+  assert.equal(borrowed[header.indexOf('volume_mm3')], '6432');
+  assert.equal(borrowed[header.indexOf('position_basis')], '');
+  assert.throws(() => regionTableCsv(table), /has no volume/);
+  // A published table keeps its columns.
+  const [columns] = records(regionTableCsv({ ...table, regions: [ventricle] }));
+  assert.ok(!columns.includes('position_basis'));
+});
+
 test('a NextBrain structure gives its own volume beside the volume drawn', () => {
   const regions = [{ ...unit, posterior_volume_mm3: 3010.25 }];
   const [header, row] = records(regionTableCsv({ ...scope, regions }));

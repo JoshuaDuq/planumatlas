@@ -252,6 +252,12 @@ test('a volume over MAX_VOXELS, or a series over MAX_VALUES, is refused by its s
   await assert.rejects(readNifti(grid(129)), /512 × 512 × 129 voxels, over the limit/);
   await assert.rejects(readNifti(grid(128, 3)), /holds 3 volumes; up to 2 of its size/);
   await assert.rejects(readNifti(grid(128, 2)), /truncated/);
+  // A reader of larger volumes states its own limit.
+  await assert.rejects(readNifti(grid(129), 'convert', 512 * 512 * 129), /truncated/);
+  await assert.rejects(
+    readNifti(grid(130), 'convert', 512 * 512 * 129),
+    /130 voxels, over the limit/,
+  );
 });
 
 test('files that are not single-file NIfTI-1 are refused, each for its reason', async () => {

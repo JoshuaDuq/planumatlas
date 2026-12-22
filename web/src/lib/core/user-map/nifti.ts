@@ -109,15 +109,18 @@ const QUATERNION_THRESHOLD = 3 * 2 ** -23;
 
 /**
  * Read a single-file NIfTI-1 image (.nii or .nii.gz) with a millimetre affine and scaled data.
- * `units` 'millimetres' refuses a grid in another spatial unit instead of converting it.
+ * `units` 'millimetres' refuses a grid in another spatial unit instead of converting it, and a volume
+ * of more than `most` voxels is refused.
  */
 export async function readNifti(
   buffer: ArrayBuffer,
   units: 'convert' | 'millimetres' = 'convert',
+  most: number = MAX_VOXELS,
 ): Promise<NiftiImage> {
   const head = new Uint8Array(buffer, 0, Math.min(2, buffer.byteLength));
-  const view = head[0] === 0x1f && head[1] === 0x8b ? await inflate(buffer) : new DataView(buffer);
-  const { little, shape, count, type, offset, end } = layout(view);
+  const view =
+    head[0] === 0x1f && head[1] === 0x8b ? await inflate(buffer, most) : new DataView(buffer);
+  const { little, shape, count, type, offset, end } = layout(view, most);
   if (units === 'millimetres' && !usesMillimetres(view)) throw new MapFileError('spatialUnits');
   const voxels = shape[0] * shape[1] * shape[2];
   if (end > view.byteLength) {
@@ -188,7 +191,7 @@ export function readMapFile(file: Blob): Promise<ArrayBuffer> {
  * then the file fills one buffer of the length it states. A stream that runs past it is cancelled
  * and refused, never cut short, so a small gzip of zeros cannot fill the tab's memory.
  */
-async function inflate(buffer: ArrayBuffer): Promise<DataView> {
+async function inflate(buffer: ArrayBuffer, most: number): Promise<DataView> {
   const reader = slices(buffer).pipeThrough(new DecompressionStream('gzip')).getReader();
   // The stream failing, read or cancelled (the next slice may have failed meanwhile), is a damaged gzip.
   const damaged = (cause: unknown): never => {
@@ -200,7 +203,7 @@ async function inflate(buffer: ArrayBuffer): Promise<DataView> {
     const { value: chunk } = await reader.read().catch(damaged);
     if (!chunk) return new DataView(file.buffer, 0, length);
     try {
-      file = kept(file, length, chunk);
+      file = kept(file, length, chunk, most);
     } catch (refused) {
       await reader.cancel().catch(damaged);
       throw refused;
@@ -217,6 +220,7 @@ function kept(
   file: Uint8Array<ArrayBuffer>,
   length: number,
   chunk: Uint8Array,
+  most: number,
 ): Uint8Array<ArrayBuffer> {
   const total = length + chunk.length;
   if (length >= HEADER_BYTES) {
@@ -227,7 +231,7 @@ function kept(
   const header = Math.min(chunk.length, HEADER_BYTES - length);
   file.set(chunk.subarray(0, header), length);
   if (total < HEADER_BYTES) return file;
-  const { end } = layout(new DataView(file.buffer));
+  const { end } = layout(new DataView(file.buffer), most);
   if (total > end) throw new MapFileError('inflated', [end]);
   const whole = new Uint8Array(end);
   whole.set(file);
@@ -258,7 +262,7 @@ export function slices(buffer: ArrayBuffer): ReadableStream<Uint8Array<ArrayBuff
  * Where a file's values lie, from its header: everything checked before a value is read, so a
  * .nii.gz is refused for it before it is inflated.
  */
-function layout(view: DataView) {
+function layout(view: DataView, most: number) {
   const little = byteOrder(view);
   if (view.byteLength < HEADER_BYTES) throw new MapFileError('header');
 
@@ -270,7 +274,7 @@ function layout(view: DataView) {
     throw new MapFileError('magic');
   }
 
-  const { shape, count } = imageShape(view, little);
+  const { shape, count } = imageShape(view, little, most);
 
   const code = view.getInt16(70, little);
   const type = DATA_TYPES[code];
@@ -304,7 +308,7 @@ function byteOrder(view: DataView): boolean {
   throw new MapFileError('notNifti');
 }
 
-function imageShape(view: DataView, little: boolean) {
+function imageShape(view: DataView, little: boolean, most: number) {
   const dim = Array.from({ length: 8 }, (_, i) => view.getInt16(40 + 2 * i, little));
   const rank = dim[0];
   if (rank < 3 || rank > 7) {
@@ -319,8 +323,8 @@ function imageShape(view: DataView, little: boolean) {
   }
   const shape = sizes.slice(0, 3) as [number, number, number];
   const voxels = shape[0] * shape[1] * shape[2];
-  if (voxels > MAX_VOXELS) {
-    throw new MapFileError('tooLarge', [shape.join(' × '), MAX_VOXELS]);
+  if (voxels > most) {
+    throw new MapFileError('tooLarge', [shape.join(' × '), most]);
   }
   const count = sizes[3] ?? 1;
   if (voxels * count > MAX_VALUES) {

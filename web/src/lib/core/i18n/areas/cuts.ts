@@ -38,11 +38,11 @@ export const en = {
   statusPreparing: 'Preparing anatomy…',
   // Numbers arrive formatted (format.js decimal); the narrow no-break space keeps each with its unit.
   statusActive: (position: string, label: string, spacing: string) =>
-    `Tissue cut at ${position}, ${spacing} mm source grid, ${label}`,
+    `Tissue cut at ${position}, ${spacing} mm grid, ${label}`,
   statusMri: (position: string, label: string) =>
     `MRI cut at ${position}, 1 mm source grid, ${label}`,
   // The section row's visible line: the slider and the field beside it already give the position.
-  grid: (label: string, spacing: string) => `${spacing} mm source grid, ${label}`,
+  grid: (label: string, spacing: string) => `${spacing} mm grid, ${label}`,
   gridMri: (label: string) => `MRI, 1 mm source grid, ${label}`,
   // The plane as a noun, for the bar's accessible name and the exported image's caption.
   sectionNames: {
@@ -65,6 +65,7 @@ export const en = {
   destrieuxNative: 'native Destrieux labels',
   nextbrainWarped: 'warped NextBrain labels',
   nextbrainSegmented: 'NextBrain labels segmented on this brain',
+  nextbrainEstimated: 'NextBrain labels estimated from the atlas',
   arterialRegistered: 'typical arterial territories registered onto this brain',
   nettekovenRegistered: 'group functional cerebellar regions registered onto this brain',
   choiRegistered: 'group striatal networks registered onto this brain',
@@ -106,10 +107,10 @@ export const fr: typeof en = {
   statusFull: 'Cerveau entier, aucune coupe',
   statusPreparing: 'Préparation de l’anatomie…',
   statusActive: (position: string, label: string, spacing: string) =>
-    `Coupe tissulaire à ${position}, grille source de ${spacing} mm, étiquettes ${label}`,
+    `Coupe tissulaire à ${position}, grille de ${spacing} mm, étiquettes ${label}`,
   statusMri: (position: string, label: string) =>
     `Coupe IRM à ${position}, grille source de 1 mm, étiquettes ${label}`,
-  grid: (label: string, spacing: string) => `Grille source de ${spacing} mm, étiquettes ${label}`,
+  grid: (label: string, spacing: string) => `Grille de ${spacing} mm, étiquettes ${label}`,
   gridMri: (label: string) => `IRM, grille source de 1 mm, étiquettes ${label}`,
   sectionNames: {
     sagittal: 'Coupe sagittale',
@@ -131,6 +132,7 @@ export const fr: typeof en = {
   destrieuxNative: 'Destrieux natives',
   nextbrainWarped: 'NextBrain recalées',
   nextbrainSegmented: 'NextBrain segmentées sur ce cerveau',
+  nextbrainEstimated: 'NextBrain estimées d’après l’atlas',
   arterialRegistered: 'territoires artériels typiques recalés sur ce cerveau',
   nettekovenRegistered: 'régions fonctionnelles cérébelleuses de groupe recalées sur ce cerveau',
   choiRegistered: 'réseaux striataux de groupe recalés sur ce cerveau',

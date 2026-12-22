@@ -323,7 +323,7 @@ describe('the section row', () => {
       ['L', 'true'],
       ['R', 'true'],
     ]);
-    expect(shown()).toBe('1\u202fmm source grid, native Destrieux labels, surface RAS coordinates');
+    expect(shown()).toBe('1\u202fmm grid, native Destrieux labels, surface RAS coordinates');
   });
 
   test('on the MNI template the position is typed, stepped and said in MNI millimetres', async () => {

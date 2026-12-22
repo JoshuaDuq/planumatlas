@@ -7,7 +7,7 @@
   import { tick } from 'svelte';
   import type { ClinicalAssociation, ClinicalDeficit } from '../../lib/core/clinical/types.ts';
   import { count } from '../../lib/core/format.ts';
-  import { t } from '../../lib/core/i18n/index.ts';
+  import { findingsNote, t } from '../../lib/core/i18n/index.ts';
   import { namesValue } from '../../lib/core/panels/inspector.ts';
   import type { Language, Rgb } from '../../lib/types/index.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
@@ -79,7 +79,7 @@
   });
 </script>
 
-<p class="note caveat">{text.referenceOnly}</p>
+<p class="note caveat">{findingsNote(lang, text.referenceOnly)}</p>
 <div class="actions">
   <LinkedMriButton {lang} onopen={explorer.openMri} />
   <button

@@ -17,6 +17,7 @@
   I1 mounts it inside the panel landmark, which carries `data-own-keys` (decision 7).
 -->
 <script lang="ts">
+  import { atlasEstimate } from '../../lib/core/assets/local-anatomy.ts';
   import { tick, type Snippet } from 'svelte';
   import type {
     ArterialTerritories,
@@ -386,8 +387,10 @@
         {division ? functionalName(division, lang) : (label.group ?? '—')}
       </dd>
     </dl>
-    <!-- A lesson says it in its own notes. -->
-    {#if region.notes && !landmarkSelected}<p class="selected-hint">{region.notes[lang]}</p>{/if}
+    <!-- A lesson says it in its own notes, which start closed: an estimated position is said here. -->
+    {#if region.notes && (!landmarkSelected || atlasEstimate(manifest?.anatomy.id, region))}
+      <p class="selected-hint">{region.notes[lang]}</p>
+    {/if}
     <div class="actions">
       <button
         type="button"

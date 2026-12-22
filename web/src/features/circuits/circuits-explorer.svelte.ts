@@ -3,6 +3,7 @@
 // landmark opens, the lesson's Linked MRI entry. `CircuitList`, `CircuitStepper`, `CircuitProfile`,
 // `CircuitNotes`, `CircuitStatus` and `RelatedCircuits` draw it.
 import { tick } from 'svelte';
+import { atlasEstimate } from '../../lib/core/assets/local-anatomy.ts';
 import { createLatestRunner } from '../../lib/core/async/latest.ts';
 import type { RegionLabel } from '../../lib/core/catalog/labels.ts';
 import type { RegionOverlaps } from '../../lib/core/catalog/region-overlaps.ts';
@@ -214,6 +215,13 @@ export function createCircuitExplorer(deps: CircuitExplorerDeps) {
     },
     get selectedRegion() {
       return view.current.selectedRegion;
+    },
+    /** The selected region's notes, unless its sheet says them above the lesson's. */
+    get landmarkNotes() {
+      const { anatomy, selectedRegion } = view.current;
+      return selectedRegion && !atlasEstimate(anatomy, selectedRegion)
+        ? selectedRegion.notes
+        : undefined;
     },
     /** The landmark's group, named under its title. */
     get group() {

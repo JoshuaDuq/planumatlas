@@ -209,13 +209,15 @@ export async function startApp(
         text: adopted === 'atlases' ? copy.atlasesReady : copy.lobulesReady,
       });
     }
-    // Tracts placed while another subject showed are said once the scan opens.
-    if (world.view.current.anatomy === SCAN_ANATOMY && world.userScan.takeTractsPlaced()) {
-      app.session.notify({
-        kind: 'info',
-        text: scanCopy(app.language.current).tractsReady,
-        action: 'show-tracts',
-      });
+    // What a folder added while another subject showed is said once the scan opens.
+    const placed = world.view.current.anatomy === SCAN_ANATOMY && world.userScan.takePlaced();
+    if (placed) {
+      const copy = scanCopy(app.language.current);
+      app.session.notify(
+        placed === 'tracts'
+          ? { kind: 'info', text: copy.tractsReady, action: 'show-tracts' }
+          : { kind: 'info', text: copy.nextbrainReady },
+      );
     }
     // Followed once open, the scan's later builds are drawn on the link's scene, not the default.
     world.followScan();

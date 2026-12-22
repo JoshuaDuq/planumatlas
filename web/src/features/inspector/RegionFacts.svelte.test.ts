@@ -131,6 +131,32 @@ describe('THICK-05 the measurements of a cortical region', () => {
     await expect.poll(status).toBe('The thickness measurement could not be loaded.');
     expect(cell()!.querySelector('button')).toBeNull();
   });
+
+  test('a structure whose volume is not stated has no volume row, and one measured has', async () => {
+    const nucleus = {
+      id: 'nextbrain:left:200',
+      atlas: 'nextbrain',
+      kind: 'structure',
+      hemisphere: 'left',
+      source_name: 'lateral_nucleus',
+      source_label_id: 200,
+    } as unknown as typeof precentral;
+    const terms = () =>
+      [...document.querySelectorAll('.measurements dt')].map((term) => term.textContent);
+    await render(RegionFacts, { region: nucleus, lang: 'en', centroid: [1, 2, 3] });
+    await open();
+    expect(terms()).toContain('Centroid (surface RAS)');
+    expect(terms()).not.toContain('Volume');
+    expect(document.querySelector('.measurements')!.textContent).not.toContain('mm³');
+    cleanup();
+    await render(RegionFacts, {
+      region: { ...nucleus, segmentation_volume_mm3: 32.768 },
+      lang: 'en',
+      centroid: [1, 2, 3],
+    });
+    await open();
+    expect(terms()).toContain('Volume');
+  });
 });
 
 test('the centroid is in surface RAS on a person, and in MNI millimetres on the template, whose area and volume are drawn', async () => {

@@ -269,6 +269,18 @@ describe('what the brain is', () => {
     expect(methods()).toMatch(/your-scan/);
   });
 
+  test('a scan with a NextBrain folder says which borders are the atlas’s; another scan does not', async () => {
+    await loadTemplateCopy(SCAN_ANATOMY);
+    const said = () => document.querySelector('.about-data')!.textContent;
+    mount({ scan: 'scan' });
+    await source();
+    expect(said()).not.toMatch(/NextBrain/);
+    cleanup();
+    mount({ scan: 'scan', nextbrain: true });
+    await source();
+    expect(said()).toMatch(/come mostly from the atlas; a 1\u202fmm T1 shows little of them/);
+  });
+
   test('a subject folder says it was read, not made', async () => {
     await loadTemplateCopy(SCAN_ANATOMY);
     mount({ scan: 'subject' });

@@ -11,7 +11,7 @@
     (deviations/x3-list-structure.md).
 -->
 <script lang="ts">
-  import { t } from '../../lib/core/i18n/index.ts';
+  import { findingsNote, t } from '../../lib/core/i18n/index.ts';
   import { stepProgress } from '../../lib/core/panels/circuits.ts';
   import { publishedCorrections } from '../../lib/core/panels/clinical.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
@@ -126,8 +126,8 @@
         <Disclosure summary={copy.mapping} variant="section" bind:open={model.notes.mapping}>
           <div class="body">
             <p>{step.mapping[lang]}</p>
-            {#if model.landmarkSelected && model.selectedRegion?.notes}
-              <p>{model.selectedRegion.notes[lang]}</p>
+            {#if model.landmarkSelected && model.landmarkNotes}
+              <p>{model.landmarkNotes[lang]}</p>
             {/if}
             {#if model.streamlines}<p class="small">{model.streamlines}</p>{/if}
             <p class="small">{copy.mriNote}</p>
@@ -152,7 +152,7 @@
             {copy.clinicalLink}
           </button>
           <p>{circuit.clinical[lang]}</p>
-          <p class="small">{copy.clinicalNote}</p>
+          <p class="small">{findingsNote(lang, copy.clinicalNote)}</p>
         </div>
       </Disclosure>
     </div>

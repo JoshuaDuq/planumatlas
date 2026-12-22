@@ -15,7 +15,7 @@
   } from '../../lib/core/catalog/region-table.ts';
   import type { HiddenReason } from '../../lib/core/catalog/visibility.ts';
   import type { Elsewhere } from '../../lib/core/elsewhere.ts';
-  import { t } from '../../lib/core/i18n/index.ts';
+  import { scanCopy, t } from '../../lib/core/i18n/index.ts';
   import type { Explorer, Language } from '../../lib/types/index.ts';
   import { announce } from '../../lib/ui/announcer.svelte.ts';
   import ChoiceGroup from '../../lib/ui/ChoiceGroup.svelte';
@@ -32,6 +32,8 @@
     template: boolean;
     /** The brain is the reader's T1 or FreeSurfer subject folder; null for a published one. */
     scan: 'scan' | 'subject' | null;
+    /** The scan has the level of its reader's NextBrain folder. */
+    nextbrain?: boolean;
     /** The field's text; it is the session's and is not in the link. */
     query: string;
     search: (query: string, limit?: number) => { rows: CatalogRow[]; total: number };
@@ -71,6 +73,7 @@
     phone = false,
     template,
     scan,
+    nextbrain = false,
     query = $bindable(),
     search,
     groups,
@@ -209,6 +212,7 @@
         {onShow}
       />
       <AboutData place="anatomy" {lang} host="list" {template} {scan}>
+        {#if nextbrain}<p class="note">{scanCopy(lang).about.nextbrain}</p>{/if}
         {#if table}
           {@const read = table}
           <button type="button" class="table-download" onclick={() => downloadTable(read())}>
@@ -378,6 +382,12 @@
       padding-bottom: var(--space-3);
     }
     /* A text link, as the methods link under it. */
+    .note {
+      margin: var(--space-2) 0 0;
+      font-size: var(--text-caption);
+      line-height: var(--lh-caption);
+      color: var(--text-secondary);
+    }
     .table-download {
       display: block;
       height: auto;

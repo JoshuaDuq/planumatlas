@@ -6,8 +6,8 @@ import type { MapRegionTable } from './region-table.ts';
 export const SMALL_MM3 = 100;
 
 /** landing.py's `is_small`. */
-export const isSmall = ({ segmentation_volume_mm3: volume }: Region): boolean =>
-  volume !== undefined && volume < SMALL_MM3;
+export const isSmall = ({ segmentation_volume_mm3: volume, small }: Region): boolean =>
+  small ?? (volume !== undefined && volume < SMALL_MM3);
 
 /** A number as JavaScript writes it; none where it is NaN, never a 0 in its place. */
 const cell = (value: number) => (Number.isNaN(value) ? '' : value);

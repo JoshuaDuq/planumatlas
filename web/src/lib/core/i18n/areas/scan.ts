@@ -49,6 +49,11 @@ export const en = {
   // Once the app opens again on a scan whose TractSeg folder was just placed.
   tractsReady: 'The tracts of your TractSeg folder are ready.',
   showTracts: 'Show tracts',
+  // Once the app opens again on a scan whose NextBrain folder was just added.
+  nextbrainReady:
+    'NextBrain is ready under Internal anatomy. Positions are estimated from the atlas. Not for diagnosis.',
+  // Under NextBrain in the Internal anatomy list, in the place of the published level's words.
+  nextbrainBrief: 'From your folder; positions estimated from the atlas',
   // In the Coordinate and Overlay tools while an open folder is measured.
   spacesFollow: 'This folder’s coordinate spaces follow in a few seconds.',
   // There, and under the dialog's steps, where the scan has none (core/user-scan/cerebnet/lobules.ts).
@@ -164,7 +169,7 @@ export const en = {
     tractScan:
       'Tracts are added to an open scan. Open the T1 scan first, then choose its TractSeg folder.',
     tractOnly:
-      'While your scan is processed, only its TractSeg folder is added. Open another scan once it is ready.',
+      'While your scan is processed, only its TractSeg or NextBrain folder is added. Open another scan once it is ready.',
     tractAmbiguous: 'Choose one TractSeg output folder with a single copy of each bundle file.',
     tractFolder:
       'This TractSeg folder holds none of the bundles Planum draws. It needs bundle_segmentations and TOM_trackings with .tck or .trk files.',
@@ -172,6 +177,19 @@ export const en = {
       `The file ${file} cannot be read. Tracts are read from MRtrix .tck or TrackVis .trk version 2 files, and bundle masks from NIfTI files on one grid.`,
     tractFit:
       'This TractSeg folder’s bundle masks do not fix a placement on the scan: they sit loosely in its white matter. Choose a folder with every mask TractSeg writes in bundle_segmentations.',
+    // A NextBrain output folder (core/user-scan/nextbrain/folder.ts and build.ts).
+    nextbrainScan:
+      'NextBrain labels are added to an open scan. Open the T1 scan first, then choose its NextBrain folder.',
+    nextbrainAmbiguous:
+      'Choose one NextBrain output folder, with a single copy of each hemisphere and no TractSeg results.',
+    nextbrainFile: (file: string) =>
+      `This NextBrain folder has no ${file}. FreeSurfer’s mri_histo_atlas_segment_fireants writes it when it is run on both sides.`,
+    nextbrainRead: (file: string) =>
+      `The file ${file} of this NextBrain folder cannot be read; it may be truncated or damaged.`,
+    nextbrainLabels: (file: string) =>
+      `The file ${file} holds no labels, or labels that are not NextBrain’s. Choose the folder as FreeSurfer wrote it.`,
+    nextbrainMatch:
+      'This NextBrain folder does not match the open scan: their deep structures overlap too little. Choose the folder FreeSurfer made from this scan’s own file.',
     worker:
       'The browser stopped the worker processing the scan. Open the scan again, or in another browser.',
     chunk:
@@ -206,14 +224,15 @@ export const en = {
     accepts:
       '3D T1-weighted MRI in NIfTI (.nii, .nii.gz) or MGH (.mgz, .mgh), DICOM files or a Planum archive (.zip).',
     folders:
-      'A DICOM series, a FreeSurfer or FastSurfer subject, or several subjects in a SUBJECTS_DIR. With a scan open, its TractSeg output folder adds its tracts.',
-    // A TractSeg folder being placed on the open scan (core/user-scan/tracts/open.ts).
-    tracts: {
-      placing: (folder: string) => `Placing the tracts of ${folder} on your scan…`,
+      'A DICOM series, a FreeSurfer or FastSurfer subject, or several subjects in a SUBJECTS_DIR. With a scan open, its TractSeg output folder adds its tracts, and its NextBrain folder adds its labels.',
+    // A TractSeg or NextBrain folder being added to the open scan (core/user-scan/add-folder.ts).
+    adding: {
+      tracts: (folder: string) => `Placing the tracts of ${folder} on your scan…`,
+      nextbrain: (folder: string) => `Adding the NextBrain labels of ${folder} to your scan…`,
       // Beside the steps of an open scan still being processed.
-      adds: 'The TractSeg output folder of this scan adds its tracts.',
-      choose: 'Add a TractSeg folder…',
-      stop: 'Cancel tracts',
+      adds: 'This scan’s TractSeg output folder adds its tracts, and its NextBrain folder adds its labels.',
+      choose: 'Add a folder…',
+      stop: 'Cancel this folder',
     },
     dicom: {
       files: (files: number) => count(files, 'file', 'en'),
@@ -316,11 +335,11 @@ export const en = {
     failed: (name: string) => `${name} could not be opened.`,
   },
   // The provenance sheet's note on the subject, with its cortical atlases' short names as a list.
-  provenance: (atlases: string, ownTracts: boolean) =>
-    `Your T1 scan, segmented in this browser: Brainchop MindSnap’s labels colour its surfaces and cuts. Not for diagnosis. It carries ${atlases}, with FreeSurfer’s subcortical structures; the tracts are ${ownTracts ? 'those of your TractSeg folder' : 'another subject’s'}.`,
+  provenance: (atlases: string, ownTracts: boolean, nextbrain: boolean) =>
+    `Your T1 scan, segmented in this browser: Brainchop MindSnap’s labels colour its surfaces and cuts. Not for diagnosis. It carries ${atlases}, with FreeSurfer’s subcortical structures${nextbrain ? ' and your folder’s NextBrain labels, whose positions are estimated from the atlas' : ''}; the tracts are ${ownTracts ? 'those of your TractSeg folder' : 'another subject’s'}.`,
   // The same note for a FreeSurfer subject's folder (core/user-scan/subject.ts).
-  provenanceSubject: (atlases: string, ownTracts: boolean) =>
-    `Your FreeSurfer subject, read in this browser: the surfaces and labels are drawn as the folder holds them. Not for diagnosis. It carries ${atlases}, with FreeSurfer’s subcortical structures; the tracts are ${ownTracts ? 'those of your TractSeg folder' : 'another subject’s'}.`,
+  provenanceSubject: (atlases: string, ownTracts: boolean, nextbrain: boolean) =>
+    `Your FreeSurfer subject, read in this browser: the surfaces and labels are drawn as the folder holds them. Not for diagnosis. It carries ${atlases}, with FreeSurfer’s subcortical structures${nextbrain ? ' and your folder’s NextBrain labels, whose positions are estimated from the atlas' : ''}; the tracts are ${ownTracts ? 'those of your TractSeg folder' : 'another subject’s'}.`,
   // The Anatomy tab's About this data, in the published brain's place: of a T1, then of a subject folder.
   about: {
     scan: {
@@ -338,6 +357,9 @@ export const en = {
       caution:
         'One individual: folds, sizes and asymmetries are not normative. The group atlases’ boundaries are projected estimates, not boundaries measured in this brain. Not for diagnosis.',
     },
+    // After the three parts, on a scan whose NextBrain folder was added (core/user-scan/nextbrain/build.ts).
+    nextbrain:
+      'The NextBrain labels are those of your own folder: FreeSurfer fitted an atlas made from five donors to your scan. Borders inside the thalamus, hippocampus, amygdala, hypothalamus and brainstem come mostly from the atlas; a 1 mm T1 shows little of them. Planum cannot always recognise a folder made from another person’s scan. No volume is given for these regions. The substantia nigra’s two parts are drawn as one.',
     // The Tracts tab, of a scan whose TractSeg folder was added (core/user-scan/tracts/build.ts).
     tracts: {
       shows:
@@ -348,6 +370,9 @@ export const en = {
         'Bundles are reconstructions, not observed axons, and streamline counts are not axon counts. TractSeg writes them in its template’s frame: Planum places them on the scan by one rigid fit to the scan’s white-matter labels, and cannot tell a folder that belongs to another scan. Not for diagnosis.',
     },
   },
+  // Under a deficit's findings and a circuit's clinical context, where a published brain is the reference.
+  findingsNote:
+    'Findings from other people, placed on your scan. They do not describe or predict a deficit in this person.',
   // What the default brain has and the scan lacks (world.ts `complete`), in the template's place.
   deficitsElsewhere: (count: number) =>
     `${count} more ${count === 1 ? 'profile maps' : 'profiles map'} structures your scan’s segmentation does not label, and ${count === 1 ? 'is' : 'are'} on CDMD sub_013 only.`,
@@ -443,6 +468,9 @@ export const fr: typeof en = {
   lobulesReady: 'Les lobules CerebNet sont prêts.',
   tractsReady: 'Les faisceaux de votre dossier TractSeg sont prêts.',
   showTracts: 'Afficher les faisceaux',
+  nextbrainReady:
+    'NextBrain est prêt sous Anatomie interne. Les positions sont estimées d’après l’atlas. Pas pour le diagnostic.',
+  nextbrainBrief: 'De votre dossier ; positions estimées d’après l’atlas',
   spacesFollow: 'Les espaces de coordonnées de ce dossier suivent dans quelques secondes.',
   lobulesRefused: {
     'no-webgpu': 'Pas de lobules CerebNet : ce navigateur n’a pas WebGPU.',
@@ -546,7 +574,7 @@ export const fr: typeof en = {
     tractScan:
       'Les faisceaux s’ajoutent à une IRM ouverte. Ouvrez d’abord l’IRM T1, puis choisissez son dossier TractSeg.',
     tractOnly:
-      'Pendant le traitement de votre IRM, seul son dossier TractSeg s’ajoute. Ouvrez une autre IRM une fois celle-ci prête.',
+      'Pendant le traitement de votre IRM, seul son dossier TractSeg ou NextBrain s’ajoute. Ouvrez une autre IRM une fois celle-ci prête.',
     tractAmbiguous:
       'Choisissez un seul dossier de résultats TractSeg contenant un exemplaire de chaque fichier de faisceau.',
     tractFolder:
@@ -555,6 +583,18 @@ export const fr: typeof en = {
       `Le fichier ${file} ne peut pas être lu. Les faisceaux se lisent dans des fichiers MRtrix .tck ou TrackVis .trk version 2, et les masques de faisceaux dans des fichiers NIfTI sur une même grille.`,
     tractFit:
       'Les masques de faisceaux de ce dossier TractSeg ne fixent pas de position sur l’IRM : ils ont du jeu dans sa substance blanche. Choisissez un dossier contenant tous les masques que TractSeg écrit dans bundle_segmentations.',
+    nextbrainScan:
+      'Les étiquettes NextBrain s’ajoutent à une IRM ouverte. Ouvrez d’abord l’IRM T1, puis choisissez son dossier NextBrain.',
+    nextbrainAmbiguous:
+      'Choisissez un seul dossier de sortie NextBrain, avec un exemplaire de chaque hémisphère et sans résultats TractSeg.',
+    nextbrainFile: (file: string) =>
+      `Ce dossier NextBrain n’a pas de fichier ${file}. mri_histo_atlas_segment_fireants de FreeSurfer l’écrit quand il traite les deux côtés.`,
+    nextbrainRead: (file: string) =>
+      `Le fichier ${file} de ce dossier NextBrain ne peut pas être lu ; il est peut-être tronqué ou endommagé.`,
+    nextbrainLabels: (file: string) =>
+      `Le fichier ${file} ne contient aucune étiquette, ou des étiquettes qui ne sont pas celles de NextBrain. Choisissez le dossier tel que FreeSurfer l’a écrit.`,
+    nextbrainMatch:
+      'Ce dossier NextBrain ne correspond pas à l’IRM ouverte : leurs structures profondes se recouvrent trop peu. Choisissez le dossier que FreeSurfer a produit à partir du fichier de cette IRM.',
     worker:
       'Le navigateur a arrêté le processus qui traitait l’IRM. Rouvrez l’IRM, ou dans un autre navigateur.',
     chunk:
@@ -584,12 +624,13 @@ export const fr: typeof en = {
     accepts:
       'IRM T1 3D au format NIfTI (.nii, .nii.gz) ou MGH (.mgz, .mgh), fichiers DICOM ou archive Planum (.zip).',
     folders:
-      'Série DICOM, sujet FreeSurfer ou FastSurfer, ou plusieurs sujets dans un SUBJECTS_DIR. Avec une IRM ouverte, son dossier de sortie TractSeg ajoute ses faisceaux.',
-    tracts: {
-      placing: (folder: string) => `Placement des faisceaux de ${folder} sur votre IRM…`,
-      adds: 'Le dossier de sortie TractSeg de cette IRM ajoute ses faisceaux.',
-      choose: 'Ajouter un dossier TractSeg…',
-      stop: 'Annuler les faisceaux',
+      'Série DICOM, sujet FreeSurfer ou FastSurfer, ou plusieurs sujets dans un SUBJECTS_DIR. Avec une IRM ouverte, son dossier de sortie TractSeg ajoute ses faisceaux, et son dossier NextBrain ses étiquettes.',
+    adding: {
+      tracts: (folder: string) => `Placement des faisceaux de ${folder} sur votre IRM…`,
+      nextbrain: (folder: string) => `Ajout des étiquettes NextBrain de ${folder} à votre IRM…`,
+      adds: 'Le dossier de sortie TractSeg de cette IRM ajoute ses faisceaux, et son dossier NextBrain ses étiquettes.',
+      choose: 'Ajouter un dossier…',
+      stop: 'Annuler ce dossier',
     },
     dicom: {
       files: (files: number) => count(files, 'file', 'fr'),
@@ -687,10 +728,10 @@ export const fr: typeof en = {
       'Le dossier est ouvert. Ses statistiques et ses espaces de coordonnées suivent.',
     failed: (name: string) => `${name} n’a pas pu être ouvert.`,
   },
-  provenance: (atlases: string, ownTracts: boolean) =>
-    `Votre IRM T1, segmentée dans ce navigateur : les étiquettes de Brainchop MindSnap colorent ses surfaces et ses coupes. Pas pour le diagnostic. Elle porte ${atlases}, avec les structures sous-corticales de FreeSurfer ; les faisceaux sont ceux ${ownTracts ? 'de votre dossier TractSeg' : 'd’un autre sujet'}.`,
-  provenanceSubject: (atlases: string, ownTracts: boolean) =>
-    `Votre sujet FreeSurfer, lu dans ce navigateur : les surfaces et les étiquettes sont dessinées telles que le dossier les contient. Pas pour le diagnostic. Il porte ${atlases}, avec les structures sous-corticales de FreeSurfer ; les faisceaux sont ceux ${ownTracts ? 'de votre dossier TractSeg' : 'd’un autre sujet'}.`,
+  provenance: (atlases: string, ownTracts: boolean, nextbrain: boolean) =>
+    `Votre IRM T1, segmentée dans ce navigateur : les étiquettes de Brainchop MindSnap colorent ses surfaces et ses coupes. Pas pour le diagnostic. Elle porte ${atlases}, avec les structures sous-corticales de FreeSurfer${nextbrain ? ' et les étiquettes NextBrain de votre dossier, dont la position est estimée d’après l’atlas' : ''} ; les faisceaux sont ceux ${ownTracts ? 'de votre dossier TractSeg' : 'd’un autre sujet'}.`,
+  provenanceSubject: (atlases: string, ownTracts: boolean, nextbrain: boolean) =>
+    `Votre sujet FreeSurfer, lu dans ce navigateur : les surfaces et les étiquettes sont dessinées telles que le dossier les contient. Pas pour le diagnostic. Il porte ${atlases}, avec les structures sous-corticales de FreeSurfer${nextbrain ? ' et les étiquettes NextBrain de votre dossier, dont la position est estimée d’après l’atlas' : ''} ; les faisceaux sont ceux ${ownTracts ? 'de votre dossier TractSeg' : 'd’un autre sujet'}.`,
   about: {
     scan: {
       shows:
@@ -707,6 +748,8 @@ export const fr: typeof en = {
       caution:
         'Un seul individu : ses plis, ses tailles et ses asymétries ne sont pas des normes. Les frontières des atlas de groupe sont des estimations projetées, et non des frontières mesurées dans ce cerveau. Pas pour le diagnostic.',
     },
+    nextbrain:
+      'Les étiquettes NextBrain sont celles de votre propre dossier : FreeSurfer a ajusté à votre IRM un atlas issu de cinq donneurs. Les frontières à l’intérieur du thalamus, de l’hippocampe, de l’amygdale, de l’hypothalamus et du tronc cérébral viennent surtout de l’atlas ; une IRM T1 à 1 mm en montre peu. Planum ne reconnaît pas toujours un dossier issu de l’IRM d’une autre personne. Aucun volume n’est donné pour ces régions. Les deux parties de la substance noire sont dessinées en une seule.',
     tracts: {
       shows:
         'Les faisceaux de votre dossier TractSeg que Planum nomme, dessinés dans votre IRM avec ses surfaces et ses coupes. La couleur est l’orientation locale : rouge gauche–droite, vert avant–arrière, bleu haut–bas.',
@@ -716,6 +759,8 @@ export const fr: typeof en = {
         'Les faisceaux sont des reconstructions, et non des axones observés, et les nombres de trajectoires ne sont pas des nombres d’axones. TractSeg les écrit dans le repère de son gabarit : Planum les place sur l’IRM par un seul ajustement rigide aux étiquettes de substance blanche de l’IRM, et ne peut pas reconnaître un dossier qui appartient à une autre IRM. Pas pour le diagnostic.',
     },
   },
+  findingsNote:
+    'Résultats obtenus chez d’autres personnes, placés sur votre IRM. Ils ne décrivent ni ne prédisent un déficit chez cette personne.',
   deficitsElsewhere: (count: number) =>
     `${count} ${count > 1 ? 'autres profils cartographient' : 'autre profil cartographie'} des structures que la segmentation de votre IRM n’étiquette pas, et ${count > 1 ? 'ne sont' : 'n’est'} que sur CDMD sub_013.`,
   circuitsElsewhere: (count: number) =>

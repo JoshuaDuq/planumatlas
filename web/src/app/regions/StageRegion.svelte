@@ -591,6 +591,8 @@
       !app.guideOffered &&
       !app.touring &&
       !tractReference &&
+      // A scan has the level only because its reader added it.
+      model.manifest.anatomy.id !== SCAN_ANATOMY &&
       current.detail !== 'nextbrain' &&
       model.manifest.detail_levels.some(({ id }) => id === 'nextbrain')
         ? () => {

@@ -20,7 +20,7 @@ const store = () =>
   createUserScanStore({
     follower: {
       open: vi.fn(),
-      showAtlases: vi.fn(),
+      showPlaced: vi.fn(),
       registered: vi.fn(),
       registrationFailed: vi.fn(() => true),
       measured: vi.fn(),

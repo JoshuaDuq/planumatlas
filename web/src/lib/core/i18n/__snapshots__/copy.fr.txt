@@ -500,16 +500,16 @@
   "statusFull": "Cerveau entier, aucune coupe",
   "statusPreparing": "Préparation de l’anatomie…",
   "statusActive": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"Coupe tissulaire à Alpha, grille source de Alpha<NNBSP>mm, étiquettes \"",
-   "[\"\",\"Alpha\",\"\"] → \"Coupe tissulaire à , grille source de <NNBSP>mm, étiquettes Alpha\""
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Coupe tissulaire à Alpha, grille de Alpha<NNBSP>mm, étiquettes \"",
+   "[\"\",\"Alpha\",\"\"] → \"Coupe tissulaire à , grille de <NNBSP>mm, étiquettes Alpha\""
   ],
   "statusMri": [
    "[\"Alpha\",\"\"] → \"Coupe IRM à Alpha, grille source de 1<NNBSP>mm, étiquettes \"",
    "[\"\",\"Alpha\"] → \"Coupe IRM à , grille source de 1<NNBSP>mm, étiquettes Alpha\""
   ],
   "grid": [
-   "[\"Alpha\",\"\"] → \"Grille source de <NNBSP>mm, étiquettes Alpha\"",
-   "[\"\",\"Alpha\"] → \"Grille source de Alpha<NNBSP>mm, étiquettes \""
+   "[\"Alpha\",\"\"] → \"Grille de <NNBSP>mm, étiquettes Alpha\"",
+   "[\"\",\"Alpha\"] → \"Grille de Alpha<NNBSP>mm, étiquettes \""
   ],
   "gridMri": [
    "[\"Alpha\"] → \"IRM, grille source de 1<NNBSP>mm, étiquettes Alpha\"",
@@ -535,6 +535,7 @@
   "destrieuxNative": "Destrieux natives",
   "nextbrainWarped": "NextBrain recalées",
   "nextbrainSegmented": "NextBrain segmentées sur ce cerveau",
+  "nextbrainEstimated": "NextBrain estimées d’après l’atlas",
   "arterialRegistered": "territoires artériels typiques recalés sur ce cerveau",
   "nettekovenRegistered": "régions fonctionnelles cérébelleuses de groupe recalées sur ce cerveau",
   "choiRegistered": "réseaux striataux de groupe recalés sur ce cerveau"
@@ -3679,6 +3680,8 @@
   "lobulesReady": "Les lobules CerebNet sont prêts.",
   "tractsReady": "Les faisceaux de votre dossier TractSeg sont prêts.",
   "showTracts": "Afficher les faisceaux",
+  "nextbrainReady": "NextBrain est prêt sous Anatomie interne. Les positions sont estimées d’après l’atlas. Pas pour le diagnostic.",
+  "nextbrainBrief": "De votre dossier<NNBSP>; positions estimées d’après l’atlas",
   "spacesFollow": "Les espaces de coordonnées de ce dossier suivent dans quelques secondes.",
   "lobulesRefused": {
    "no-webgpu": "Pas de lobules CerebNet<NNBSP>: ce navigateur n’a pas WebGPU.",
@@ -3786,7 +3789,7 @@
    ],
    "archiveAlone": "Une archive s’ouvre seule. Choisissez son fichier ZIP ou son dossier sans autre IRM, sujet ni archive.",
    "tractScan": "Les faisceaux s’ajoutent à une IRM ouverte. Ouvrez d’abord l’IRM T1, puis choisissez son dossier TractSeg.",
-   "tractOnly": "Pendant le traitement de votre IRM, seul son dossier TractSeg s’ajoute. Ouvrez une autre IRM une fois celle-ci prête.",
+   "tractOnly": "Pendant le traitement de votre IRM, seul son dossier TractSeg ou NextBrain s’ajoute. Ouvrez une autre IRM une fois celle-ci prête.",
    "tractAmbiguous": "Choisissez un seul dossier de résultats TractSeg contenant un exemplaire de chaque fichier de faisceau.",
    "tractFolder": "Ce dossier TractSeg ne contient aucun des faisceaux que Planum dessine. Il lui faut bundle_segmentations et TOM_trackings avec des fichiers .tck ou .trk.",
    "tractFile": [
@@ -3794,6 +3797,21 @@
     "[\"\"] → \"Le fichier  ne peut pas être lu. Les faisceaux se lisent dans des fichiers MRtrix .tck ou TrackVis .trk version 2, et les masques de faisceaux dans des fichiers NIfTI sur une même grille.\""
    ],
    "tractFit": "Les masques de faisceaux de ce dossier TractSeg ne fixent pas de position sur l’IRM<NNBSP>: ils ont du jeu dans sa substance blanche. Choisissez un dossier contenant tous les masques que TractSeg écrit dans bundle_segmentations.",
+   "nextbrainScan": "Les étiquettes NextBrain s’ajoutent à une IRM ouverte. Ouvrez d’abord l’IRM T1, puis choisissez son dossier NextBrain.",
+   "nextbrainAmbiguous": "Choisissez un seul dossier de sortie NextBrain, avec un exemplaire de chaque hémisphère et sans résultats TractSeg.",
+   "nextbrainFile": [
+    "[\"Alpha\"] → \"Ce dossier NextBrain n’a pas de fichier Alpha. mri_histo_atlas_segment_fireants de FreeSurfer l’écrit quand il traite les deux côtés.\"",
+    "[\"\"] → \"Ce dossier NextBrain n’a pas de fichier . mri_histo_atlas_segment_fireants de FreeSurfer l’écrit quand il traite les deux côtés.\""
+   ],
+   "nextbrainRead": [
+    "[\"Alpha\"] → \"Le fichier Alpha de ce dossier NextBrain ne peut pas être lu<NNBSP>; il est peut-être tronqué ou endommagé.\"",
+    "[\"\"] → \"Le fichier  de ce dossier NextBrain ne peut pas être lu<NNBSP>; il est peut-être tronqué ou endommagé.\""
+   ],
+   "nextbrainLabels": [
+    "[\"Alpha\"] → \"Le fichier Alpha ne contient aucune étiquette, ou des étiquettes qui ne sont pas celles de NextBrain. Choisissez le dossier tel que FreeSurfer l’a écrit.\"",
+    "[\"\"] → \"Le fichier  ne contient aucune étiquette, ou des étiquettes qui ne sont pas celles de NextBrain. Choisissez le dossier tel que FreeSurfer l’a écrit.\""
+   ],
+   "nextbrainMatch": "Ce dossier NextBrain ne correspond pas à l’IRM ouverte<NNBSP>: leurs structures profondes se recouvrent trop peu. Choisissez le dossier que FreeSurfer a produit à partir du fichier de cette IRM.",
    "worker": "Le navigateur a arrêté le processus qui traitait l’IRM. Rouvrez l’IRM, ou dans un autre navigateur.",
    "chunk": "Le code qui traite l’IRM n’a pas pu être téléchargé. Vérifiez la connexion, puis rechargez la page.",
    "keptOld": [
@@ -3827,15 +3845,19 @@
    "filesTitle": "Fichiers",
    "foldersTitle": "Dossiers",
    "accepts": "IRM T1 3D au format NIfTI (.nii, .nii.gz) ou MGH (.mgz, .mgh), fichiers DICOM ou archive Planum (.zip).",
-   "folders": "Série DICOM, sujet FreeSurfer ou FastSurfer, ou plusieurs sujets dans un SUBJECTS_DIR. Avec une IRM ouverte, son dossier de sortie TractSeg ajoute ses faisceaux.",
-   "tracts": {
-    "placing": [
+   "folders": "Série DICOM, sujet FreeSurfer ou FastSurfer, ou plusieurs sujets dans un SUBJECTS_DIR. Avec une IRM ouverte, son dossier de sortie TractSeg ajoute ses faisceaux, et son dossier NextBrain ses étiquettes.",
+   "adding": {
+    "tracts": [
      "[\"Alpha\"] → \"Placement des faisceaux de Alpha sur votre IRM…\"",
      "[\"\"] → \"Placement des faisceaux de  sur votre IRM…\""
     ],
-    "adds": "Le dossier de sortie TractSeg de cette IRM ajoute ses faisceaux.",
-    "choose": "Ajouter un dossier TractSeg…",
-    "stop": "Annuler les faisceaux"
+    "nextbrain": [
+     "[\"Alpha\"] → \"Ajout des étiquettes NextBrain de Alpha à votre IRM…\"",
+     "[\"\"] → \"Ajout des étiquettes NextBrain de  à votre IRM…\""
+    ],
+    "adds": "Le dossier de sortie TractSeg de cette IRM ajoute ses faisceaux, et son dossier NextBrain ses étiquettes.",
+    "choose": "Ajouter un dossier…",
+    "stop": "Annuler ce dossier"
    },
    "dicom": {
     "files": [
@@ -3950,12 +3972,12 @@
    ]
   },
   "provenance": [
-   "[\"Alpha\",\"\"] → \"Votre IRM T1, segmentée dans ce navigateur<NNBSP>: les étiquettes de Brainchop MindSnap colorent ses surfaces et ses coupes. Pas pour le diagnostic. Elle porte Alpha, avec les structures sous-corticales de FreeSurfer<NNBSP>; les faisceaux sont ceux d’un autre sujet.\"",
-   "[\"\",\"Alpha\"] → \"Votre IRM T1, segmentée dans ce navigateur<NNBSP>: les étiquettes de Brainchop MindSnap colorent ses surfaces et ses coupes. Pas pour le diagnostic. Elle porte , avec les structures sous-corticales de FreeSurfer<NNBSP>; les faisceaux sont ceux de votre dossier TractSeg.\""
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Votre IRM T1, segmentée dans ce navigateur<NNBSP>: les étiquettes de Brainchop MindSnap colorent ses surfaces et ses coupes. Pas pour le diagnostic. Elle porte Alpha, avec les structures sous-corticales de FreeSurfer et les étiquettes NextBrain de votre dossier, dont la position est estimée d’après l’atlas<NNBSP>; les faisceaux sont ceux d’un autre sujet.\"",
+   "[\"\",\"Alpha\",\"\"] → \"Votre IRM T1, segmentée dans ce navigateur<NNBSP>: les étiquettes de Brainchop MindSnap colorent ses surfaces et ses coupes. Pas pour le diagnostic. Elle porte , avec les structures sous-corticales de FreeSurfer<NNBSP>; les faisceaux sont ceux de votre dossier TractSeg.\""
   ],
   "provenanceSubject": [
-   "[\"Alpha\",\"\"] → \"Votre sujet FreeSurfer, lu dans ce navigateur<NNBSP>: les surfaces et les étiquettes sont dessinées telles que le dossier les contient. Pas pour le diagnostic. Il porte Alpha, avec les structures sous-corticales de FreeSurfer<NNBSP>; les faisceaux sont ceux d’un autre sujet.\"",
-   "[\"\",\"Alpha\"] → \"Votre sujet FreeSurfer, lu dans ce navigateur<NNBSP>: les surfaces et les étiquettes sont dessinées telles que le dossier les contient. Pas pour le diagnostic. Il porte , avec les structures sous-corticales de FreeSurfer<NNBSP>; les faisceaux sont ceux de votre dossier TractSeg.\""
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Votre sujet FreeSurfer, lu dans ce navigateur<NNBSP>: les surfaces et les étiquettes sont dessinées telles que le dossier les contient. Pas pour le diagnostic. Il porte Alpha, avec les structures sous-corticales de FreeSurfer et les étiquettes NextBrain de votre dossier, dont la position est estimée d’après l’atlas<NNBSP>; les faisceaux sont ceux d’un autre sujet.\"",
+   "[\"\",\"Alpha\",\"\"] → \"Votre sujet FreeSurfer, lu dans ce navigateur<NNBSP>: les surfaces et les étiquettes sont dessinées telles que le dossier les contient. Pas pour le diagnostic. Il porte , avec les structures sous-corticales de FreeSurfer<NNBSP>; les faisceaux sont ceux de votre dossier TractSeg.\""
   ],
   "about": {
    "scan": {
@@ -3968,12 +3990,14 @@
     "source": "Votre propre traitement FreeSurfer ou FastSurfer, lu dans ce navigateur. Aucun modèle de segmentation, ni TopoFit, ni outil FreeSurfer ne s’exécute dessus.",
     "caution": "Un seul individu<NNBSP>: ses plis, ses tailles et ses asymétries ne sont pas des normes. Les frontières des atlas de groupe sont des estimations projetées, et non des frontières mesurées dans ce cerveau. Pas pour le diagnostic."
    },
+   "nextbrain": "Les étiquettes NextBrain sont celles de votre propre dossier<NNBSP>: FreeSurfer a ajusté à votre IRM un atlas issu de cinq donneurs. Les frontières à l’intérieur du thalamus, de l’hippocampe, de l’amygdale, de l’hypothalamus et du tronc cérébral viennent surtout de l’atlas<NNBSP>; une IRM T1 à 1<NNBSP>mm en montre peu. Planum ne reconnaît pas toujours un dossier issu de l’IRM d’une autre personne. Aucun volume n’est donné pour ces régions. Les deux parties de la substance noire sont dessinées en une seule.",
    "tracts": {
     "shows": "Les faisceaux de votre dossier TractSeg que Planum nomme, dessinés dans votre IRM avec ses surfaces et ses coupes. La couleur est l’orientation locale<NNBSP>: rouge gauche–droite, vert avant–arrière, bleu haut–bas.",
     "source": "Votre propre traitement TractSeg, lu dans ce navigateur depuis TOM_trackings et bundle_segmentations. Aucune tractographie ne s’exécute ici, et le dossier n’est pas téléversé.",
     "caution": "Les faisceaux sont des reconstructions, et non des axones observés, et les nombres de trajectoires ne sont pas des nombres d’axones. TractSeg les écrit dans le repère de son gabarit<NNBSP>: Planum les place sur l’IRM par un seul ajustement rigide aux étiquettes de substance blanche de l’IRM, et ne peut pas reconnaître un dossier qui appartient à une autre IRM. Pas pour le diagnostic."
    }
   },
+  "findingsNote": "Résultats obtenus chez d’autres personnes, placés sur votre IRM. Ils ne décrivent ni ne prédisent un déficit chez cette personne.",
   "deficitsElsewhere": [
    "[0] → \"0 autre profil cartographie des structures que la segmentation de votre IRM n’étiquette pas, et n’est que sur CDMD sub_013.\"",
    "[1] → \"1 autre profil cartographie des structures que la segmentation de votre IRM n’étiquette pas, et n’est que sur CDMD sub_013.\"",

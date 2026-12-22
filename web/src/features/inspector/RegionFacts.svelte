@@ -51,6 +51,8 @@
   const copy = $derived(t(lang, 'inspector'));
   // A structure or a cut region is measured by its volume; a cortical area by its surface.
   const byVolume = $derived(region.kind === 'structure' || region.kind === 'tissue-region');
+  // A NextBrain region of the reader's scan states no volume (user-scan/nextbrain/build.ts).
+  const unmeasured = $derived(byVolume && regionVolume(region) === undefined);
   const metric = $derived(
     byVolume
       ? quantity(regionVolume(region), 'mm³', lang)
@@ -94,16 +96,18 @@
     bind:open
   >
     <dl class="facts">
-      <dt>{byVolume ? copy.volume : copy.surfaceArea}</dt>
-      <dd class="fact-metric measure">
-        {@render value(metric)}
-        {#if drawn !== null}
-          <div class="fact-drawn">{copy.drawnVolume(quantity(drawn, 'mm³', lang))}</div>
-        {/if}
-        {#if readout.mni && metric !== ABSENT}
-          <div class="fact-drawn">{templateCopy(lang)[byVolume ? 'volume' : 'area']}</div>
-        {/if}
-      </dd>
+      {#if !unmeasured}
+        <dt>{byVolume ? copy.volume : copy.surfaceArea}</dt>
+        <dd class="fact-metric measure">
+          {@render value(metric)}
+          {#if drawn !== null}
+            <div class="fact-drawn">{copy.drawnVolume(quantity(drawn, 'mm³', lang))}</div>
+          {/if}
+          {#if readout.mni && metric !== ABSENT}
+            <div class="fact-drawn">{templateCopy(lang)[byVolume ? 'volume' : 'area']}</div>
+          {/if}
+        </dd>
+      {/if}
       {#if thickness}
         <dt>{copy.meanThickness}</dt>
         <dd class="measure" tabindex="-1" bind:this={thicknessCell}>

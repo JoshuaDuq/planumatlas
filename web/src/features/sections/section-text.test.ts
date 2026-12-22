@@ -17,7 +17,7 @@ const input = (extra: Partial<SentenceInput> = {}): SentenceInput => ({
   spacing: 1,
   surfaceColor: 'atlas',
   paint: null,
-  nextbrainSegmented: true,
+  nextbrain: 'nextbrainSegmented',
   colourAtlases: { cabNp: 'hcp-mmp' },
   failure: null,
   ...extra,
@@ -59,23 +59,23 @@ test('angles are whole degrees, the azimuth signed', () => {
 describe('the status sentence', () => {
   test('says the position, grid and labels; the shown line leaves the position to the slider', () => {
     expect(sectionSentences(input())).toEqual({
-      said: 'Tissue cut at −12.5\u202fmm surface RAS, 1\u202fmm source grid, native Destrieux labels',
-      shown: '1\u202fmm source grid, native Destrieux labels, surface RAS coordinates',
+      said: 'Tissue cut at −12.5\u202fmm surface RAS, 1\u202fmm grid, native Destrieux labels',
+      shown: '1\u202fmm grid, native Destrieux labels, surface RAS coordinates',
     });
   });
 
   test('is French in French, with the decimal comma', () => {
     const { said } = sectionSentences(input({ lang: 'fr', offset: 3.25, spacing: 0.8 }));
     expect(said).toBe(
-      'Coupe tissulaire à +3,25\u202fmm, RAS de surface, grille source de 0,8\u202fmm, étiquettes Destrieux natives',
+      'Coupe tissulaire à +3,25\u202fmm, RAS de surface, grille de 0,8\u202fmm, étiquettes Destrieux natives',
     );
   });
 
   test('on the MNI template the position is said in its own millimetres', async () => {
     await loadTemplateCopy('mni152');
     expect(sectionSentences(input({ mni: true }))).toEqual({
-      said: 'Tissue cut at −12.5\u202fmm MNI, 1\u202fmm source grid, native Destrieux labels',
-      shown: '1\u202fmm source grid, native Destrieux labels, MNI152NLin2009cAsym coordinates',
+      said: 'Tissue cut at −12.5\u202fmm MNI, 1\u202fmm grid, native Destrieux labels',
+      shown: '1\u202fmm grid, native Destrieux labels, MNI152NLin2009cAsym coordinates',
     });
     expect(sectionSentences(input({ lang: 'fr', mni: true })).said).toContain(
       'Coupe tissulaire à −12,5\u202fmm, MNI, grille',
@@ -94,8 +94,11 @@ describe('the status sentence', () => {
     expect(sectionSentences(input({ state })).shown).toMatch(
       /NextBrain labels segmented on this brain, surface RAS coordinates$/,
     );
-    expect(sectionSentences(input({ state, nextbrainSegmented: false })).shown).toMatch(
+    expect(sectionSentences(input({ state, nextbrain: 'nextbrainWarped' })).shown).toMatch(
       /warped NextBrain labels, surface RAS coordinates$/,
+    );
+    expect(sectionSentences(input({ state, nextbrain: 'nextbrainEstimated' })).shown).toMatch(
+      /NextBrain labels estimated from the atlas, surface RAS coordinates$/,
     );
   });
 
@@ -114,7 +117,7 @@ describe('the status sentence', () => {
   test('says the striatum takes its networks from its own voxels when the anatomy has them', () => {
     const atlases = { cabNp: 'hcp-mmp', striatal: 'choi' };
     expect(sectionSentences(input({ surfaceColor: 'network', colourAtlases: atlases })).shown).toBe(
-      '1\u202fmm source grid, native Destrieux labels, surface RAS coordinates; networks by each region’s dominant share; striatum by its voxels, paler where less confident (Choi et al. 2012)',
+      '1\u202fmm grid, native Destrieux labels, surface RAS coordinates; networks by each region’s dominant share; striatum by its voxels, paler where less confident (Choi et al. 2012)',
     );
     expect(
       sectionSentences(input({ surfaceColor: 'cab-np', colourAtlases: atlases })).shown,
@@ -125,7 +128,7 @@ describe('the status sentence', () => {
       sectionSentences(input({ surfaceColor: 'striatal', colourAtlases: atlases, state: choi }))
         .shown,
     ).toBe(
-      '1\u202fmm source grid, group striatal networks registered onto this brain, surface RAS coordinates; paler where Choi et al. are less confident',
+      '1\u202fmm grid, group striatal networks registered onto this brain, surface RAS coordinates; paler where Choi et al. are less confident',
     );
     expect(
       sectionSentences(input({ surfaceColor: 'atlas', colourAtlases: atlases })).shown,
@@ -159,7 +162,7 @@ describe('the status sentence', () => {
     const paint = { id: 'function:memory', colors: new Map() } as Paint;
     const shown = sectionSentences(input({ surfaceColor: 'network', paint })).shown;
     expect(shown).toBe(
-      '1\u202fmm source grid, native Destrieux labels, surface RAS coordinates; neuropsychological functions by region',
+      '1\u202fmm grid, native Destrieux labels, surface RAS coordinates; neuropsychological functions by region',
     );
   });
 

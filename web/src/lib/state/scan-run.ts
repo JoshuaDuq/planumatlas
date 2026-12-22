@@ -10,6 +10,7 @@ import {
   stageLocalFiles,
 } from '../core/assets/local-anatomy.ts';
 import { withScanTracts } from '../core/diffusion/scan-catalog.ts';
+import { withScanNextbrain } from '../core/user-scan/nextbrain/level.ts';
 import type { BatchScan, BatchState } from '../core/user-scan/batch.ts';
 import type { LobuleRefusal } from '../core/user-scan/cerebnet/lobules.ts';
 import type { ScanListener } from '../core/user-scan/open.ts';
@@ -31,6 +32,10 @@ export interface ScanHost {
   running: AbortController | null;
   keep: () => Promise<void>;
 }
+
+/** A later build of the open scan with what its reader's folders added, which no build makes. */
+const withAdded = (files: ReadonlyMap<string, ArrayBuffer>) =>
+  withScanNextbrain(withScanTracts(files));
 
 // A reload or a closed tab ends the scan, so the browser asks before either while it runs.
 const asks = (event: BeforeUnloadEvent) => event.preventDefault();
@@ -166,7 +171,7 @@ export async function run(
           report({ lobules: { ...work.lobules, seconds: took } });
           // Run again with a fit that failed, they would replace the open scan's fitted cortex.
           if (opened && work.fitFailed) return;
-          stageLocalFiles(withScanTracts(lobules));
+          stageLocalFiles(withAdded(lobules));
           host.staged = 'lobules';
           host.follower.registered('lobules');
           if (host.keepsOpen) void host.keep();
@@ -197,7 +202,7 @@ export async function run(
     }
     // Registered again, a fit that did not run this time gives no atlases: the open scan stands.
     if (!offered) return { cause: 'fit' };
-    stageLocalFiles(withScanTracts(files));
+    stageLocalFiles(withAdded(files));
     host.staged = 'atlases';
     host.follower.registered('atlases');
     // A kept scan is kept with its atlases, before the reader asks to see them. The scan has

@@ -145,7 +145,7 @@
       spacing: controls.spacing,
       surfaceColor: view.surfaceColor,
       paint: view.paint,
-      nextbrainSegmented: controls.nextbrainSegmented,
+      nextbrain: controls.nextbrain,
       colourAtlases: controls.colourAtlases,
       failure: controls.failure,
       failureOperation: controls.failureOperation,

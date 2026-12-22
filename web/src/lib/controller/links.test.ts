@@ -318,6 +318,20 @@ describe('another subject', () => {
     });
   });
 
+  it('opens the scan again on its NextBrain folder’s level, which later lobules leave shown', () => {
+    for (const [staged, detail, shown] of [
+      ['nextbrain', 'aseg', 'nextbrain'],
+      ['nextbrain', 'subregions', 'nextbrain'],
+      ['lobules', 'nextbrain', 'nextbrain'],
+      ['atlases', 'nextbrain', 'nextbrain'],
+    ] as const) {
+      const { links, calls } = setup({ anatomy: 'your-scan', detail }, 'your-scan');
+      links.showStaged(staged);
+      expect(calls.map(([kind]) => kind)).toEqual(['cancel', 'replace', 'reload']);
+      expect(decodeState(calls[1]![1] as string).state).toMatchObject({ detail: shown });
+    }
+  });
+
   it('drops focus and stroke cases with the region when changing subjects', () => {
     const { links, strokeCases, calls } = setup({
       selectedRegion: { id: 'destrieux:left:4' },

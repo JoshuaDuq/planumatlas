@@ -190,6 +190,10 @@ export function elsewhereCopy(
   return scanOpen ? scanCopy(lang) : templateCopy(lang);
 }
 
+/** Under a finding: `reference`, unless the open brain is the reader's scan, which is no reference. */
+export const findingsNote = (lang: string, reference: string): string =>
+  scanOpen ? scanCopy(lang).findingsNote : reference;
+
 // The copy area that names each map.
 const MAP_AREAS = {
   'visual-field': 'visualField',

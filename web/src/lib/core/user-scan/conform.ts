@@ -18,7 +18,7 @@ export const sameGrid = (
     row.every((value, c) => Math.abs(value - b.voxelToWorld[r]![c]!) < 1e-4),
   );
 
-function invert(m: readonly (readonly number[])[]): number[][] {
+export function invert(m: readonly (readonly number[])[]): number[][] {
   const [a, b, c] = m as number[][];
   const det =
     a![0]! * (b![1]! * c![2]! - b![2]! * c![1]!) -

@@ -500,16 +500,16 @@
   "statusFull": "Whole brain, no cut",
   "statusPreparing": "Preparing anatomy…",
   "statusActive": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"Tissue cut at Alpha, Alpha<NNBSP>mm source grid, \"",
-   "[\"\",\"Alpha\",\"\"] → \"Tissue cut at , <NNBSP>mm source grid, Alpha\""
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Tissue cut at Alpha, Alpha<NNBSP>mm grid, \"",
+   "[\"\",\"Alpha\",\"\"] → \"Tissue cut at , <NNBSP>mm grid, Alpha\""
   ],
   "statusMri": [
    "[\"Alpha\",\"\"] → \"MRI cut at Alpha, 1<NNBSP>mm source grid, \"",
    "[\"\",\"Alpha\"] → \"MRI cut at , 1<NNBSP>mm source grid, Alpha\""
   ],
   "grid": [
-   "[\"Alpha\",\"\"] → \"<NNBSP>mm source grid, Alpha\"",
-   "[\"\",\"Alpha\"] → \"Alpha<NNBSP>mm source grid, \""
+   "[\"Alpha\",\"\"] → \"<NNBSP>mm grid, Alpha\"",
+   "[\"\",\"Alpha\"] → \"Alpha<NNBSP>mm grid, \""
   ],
   "gridMri": [
    "[\"Alpha\"] → \"MRI, 1<NNBSP>mm source grid, Alpha\"",
@@ -535,6 +535,7 @@
   "destrieuxNative": "native Destrieux labels",
   "nextbrainWarped": "warped NextBrain labels",
   "nextbrainSegmented": "NextBrain labels segmented on this brain",
+  "nextbrainEstimated": "NextBrain labels estimated from the atlas",
   "arterialRegistered": "typical arterial territories registered onto this brain",
   "nettekovenRegistered": "group functional cerebellar regions registered onto this brain",
   "choiRegistered": "group striatal networks registered onto this brain"
@@ -3679,6 +3680,8 @@
   "lobulesReady": "The CerebNet lobules are ready.",
   "tractsReady": "The tracts of your TractSeg folder are ready.",
   "showTracts": "Show tracts",
+  "nextbrainReady": "NextBrain is ready under Internal anatomy. Positions are estimated from the atlas. Not for diagnosis.",
+  "nextbrainBrief": "From your folder; positions estimated from the atlas",
   "spacesFollow": "This folder’s coordinate spaces follow in a few seconds.",
   "lobulesRefused": {
    "no-webgpu": "No CerebNet lobules: this browser has no WebGPU.",
@@ -3786,7 +3789,7 @@
    ],
    "archiveAlone": "An archive is opened alone. Choose its ZIP file or its folder without other scans, subjects or archives.",
    "tractScan": "Tracts are added to an open scan. Open the T1 scan first, then choose its TractSeg folder.",
-   "tractOnly": "While your scan is processed, only its TractSeg folder is added. Open another scan once it is ready.",
+   "tractOnly": "While your scan is processed, only its TractSeg or NextBrain folder is added. Open another scan once it is ready.",
    "tractAmbiguous": "Choose one TractSeg output folder with a single copy of each bundle file.",
    "tractFolder": "This TractSeg folder holds none of the bundles Planum draws. It needs bundle_segmentations and TOM_trackings with .tck or .trk files.",
    "tractFile": [
@@ -3794,6 +3797,21 @@
     "[\"\"] → \"The file  cannot be read. Tracts are read from MRtrix .tck or TrackVis .trk version 2 files, and bundle masks from NIfTI files on one grid.\""
    ],
    "tractFit": "This TractSeg folder’s bundle masks do not fix a placement on the scan: they sit loosely in its white matter. Choose a folder with every mask TractSeg writes in bundle_segmentations.",
+   "nextbrainScan": "NextBrain labels are added to an open scan. Open the T1 scan first, then choose its NextBrain folder.",
+   "nextbrainAmbiguous": "Choose one NextBrain output folder, with a single copy of each hemisphere and no TractSeg results.",
+   "nextbrainFile": [
+    "[\"Alpha\"] → \"This NextBrain folder has no Alpha. FreeSurfer’s mri_histo_atlas_segment_fireants writes it when it is run on both sides.\"",
+    "[\"\"] → \"This NextBrain folder has no . FreeSurfer’s mri_histo_atlas_segment_fireants writes it when it is run on both sides.\""
+   ],
+   "nextbrainRead": [
+    "[\"Alpha\"] → \"The file Alpha of this NextBrain folder cannot be read; it may be truncated or damaged.\"",
+    "[\"\"] → \"The file  of this NextBrain folder cannot be read; it may be truncated or damaged.\""
+   ],
+   "nextbrainLabels": [
+    "[\"Alpha\"] → \"The file Alpha holds no labels, or labels that are not NextBrain’s. Choose the folder as FreeSurfer wrote it.\"",
+    "[\"\"] → \"The file  holds no labels, or labels that are not NextBrain’s. Choose the folder as FreeSurfer wrote it.\""
+   ],
+   "nextbrainMatch": "This NextBrain folder does not match the open scan: their deep structures overlap too little. Choose the folder FreeSurfer made from this scan’s own file.",
    "worker": "The browser stopped the worker processing the scan. Open the scan again, or in another browser.",
    "chunk": "The code that processes the scan could not be downloaded. Check the connection, then reload the page.",
    "keptOld": [
@@ -3827,15 +3845,19 @@
    "filesTitle": "Files",
    "foldersTitle": "Folders",
    "accepts": "3D T1-weighted MRI in NIfTI (.nii, .nii.gz) or MGH (.mgz, .mgh), DICOM files or a Planum archive (.zip).",
-   "folders": "A DICOM series, a FreeSurfer or FastSurfer subject, or several subjects in a SUBJECTS_DIR. With a scan open, its TractSeg output folder adds its tracts.",
-   "tracts": {
-    "placing": [
+   "folders": "A DICOM series, a FreeSurfer or FastSurfer subject, or several subjects in a SUBJECTS_DIR. With a scan open, its TractSeg output folder adds its tracts, and its NextBrain folder adds its labels.",
+   "adding": {
+    "tracts": [
      "[\"Alpha\"] → \"Placing the tracts of Alpha on your scan…\"",
      "[\"\"] → \"Placing the tracts of  on your scan…\""
     ],
-    "adds": "The TractSeg output folder of this scan adds its tracts.",
-    "choose": "Add a TractSeg folder…",
-    "stop": "Cancel tracts"
+    "nextbrain": [
+     "[\"Alpha\"] → \"Adding the NextBrain labels of Alpha to your scan…\"",
+     "[\"\"] → \"Adding the NextBrain labels of  to your scan…\""
+    ],
+    "adds": "This scan’s TractSeg output folder adds its tracts, and its NextBrain folder adds its labels.",
+    "choose": "Add a folder…",
+    "stop": "Cancel this folder"
    },
    "dicom": {
     "files": [
@@ -3950,12 +3972,12 @@
    ]
   },
   "provenance": [
-   "[\"Alpha\",\"\"] → \"Your T1 scan, segmented in this browser: Brainchop MindSnap’s labels colour its surfaces and cuts. Not for diagnosis. It carries Alpha, with FreeSurfer’s subcortical structures; the tracts are another subject’s.\"",
-   "[\"\",\"Alpha\"] → \"Your T1 scan, segmented in this browser: Brainchop MindSnap’s labels colour its surfaces and cuts. Not for diagnosis. It carries , with FreeSurfer’s subcortical structures; the tracts are those of your TractSeg folder.\""
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Your T1 scan, segmented in this browser: Brainchop MindSnap’s labels colour its surfaces and cuts. Not for diagnosis. It carries Alpha, with FreeSurfer’s subcortical structures and your folder’s NextBrain labels, whose positions are estimated from the atlas; the tracts are another subject’s.\"",
+   "[\"\",\"Alpha\",\"\"] → \"Your T1 scan, segmented in this browser: Brainchop MindSnap’s labels colour its surfaces and cuts. Not for diagnosis. It carries , with FreeSurfer’s subcortical structures; the tracts are those of your TractSeg folder.\""
   ],
   "provenanceSubject": [
-   "[\"Alpha\",\"\"] → \"Your FreeSurfer subject, read in this browser: the surfaces and labels are drawn as the folder holds them. Not for diagnosis. It carries Alpha, with FreeSurfer’s subcortical structures; the tracts are another subject’s.\"",
-   "[\"\",\"Alpha\"] → \"Your FreeSurfer subject, read in this browser: the surfaces and labels are drawn as the folder holds them. Not for diagnosis. It carries , with FreeSurfer’s subcortical structures; the tracts are those of your TractSeg folder.\""
+   "[\"Alpha\",\"\",\"Alpha\"] → \"Your FreeSurfer subject, read in this browser: the surfaces and labels are drawn as the folder holds them. Not for diagnosis. It carries Alpha, with FreeSurfer’s subcortical structures and your folder’s NextBrain labels, whose positions are estimated from the atlas; the tracts are another subject’s.\"",
+   "[\"\",\"Alpha\",\"\"] → \"Your FreeSurfer subject, read in this browser: the surfaces and labels are drawn as the folder holds them. Not for diagnosis. It carries , with FreeSurfer’s subcortical structures; the tracts are those of your TractSeg folder.\""
   ],
   "about": {
    "scan": {
@@ -3968,12 +3990,14 @@
     "source": "Your own FreeSurfer or FastSurfer run, read in this browser. No segmentation model, TopoFit or FreeSurfer tool runs on it.",
     "caution": "One individual: folds, sizes and asymmetries are not normative. The group atlases’ boundaries are projected estimates, not boundaries measured in this brain. Not for diagnosis."
    },
+   "nextbrain": "The NextBrain labels are those of your own folder: FreeSurfer fitted an atlas made from five donors to your scan. Borders inside the thalamus, hippocampus, amygdala, hypothalamus and brainstem come mostly from the atlas; a 1<NNBSP>mm T1 shows little of them. Planum cannot always recognise a folder made from another person’s scan. No volume is given for these regions. The substantia nigra’s two parts are drawn as one.",
    "tracts": {
     "shows": "The bundles of your TractSeg folder that Planum names, drawn in your scan with its surfaces and its MRI sections. Colour is local orientation: red left–right, green front–back, blue up–down.",
     "source": "Your own TractSeg run, read in this browser from TOM_trackings and bundle_segmentations. No tractography runs here, and the folder is not uploaded.",
     "caution": "Bundles are reconstructions, not observed axons, and streamline counts are not axon counts. TractSeg writes them in its template’s frame: Planum places them on the scan by one rigid fit to the scan’s white-matter labels, and cannot tell a folder that belongs to another scan. Not for diagnosis."
    }
   },
+  "findingsNote": "Findings from other people, placed on your scan. They do not describe or predict a deficit in this person.",
   "deficitsElsewhere": [
    "[0] → \"0 more profiles map structures your scan’s segmentation does not label, and are on CDMD sub_013 only.\"",
    "[1] → \"1 more profile maps structures your scan’s segmentation does not label, and is on CDMD sub_013 only.\"",

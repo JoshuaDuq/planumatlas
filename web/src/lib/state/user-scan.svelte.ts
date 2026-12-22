@@ -5,6 +5,7 @@ import type { ScanListener } from '../core/user-scan/open.ts';
 import type { ScanInput, ScanProgress, ScanStage } from '../core/user-scan/scan.ts';
 import type { RegistrationFailure } from '../core/user-scan/scan-error.ts';
 import { ScanError, scanChunk } from '../core/user-scan/scan-failure.ts';
+import type { NextbrainFolder } from '../core/user-scan/nextbrain/folder.ts';
 import type { Subject } from '../core/user-scan/subject.ts';
 import type { TractFolder } from '../core/user-scan/tracts/folder.ts';
 import type { Planes, ScanViewUpdate } from '../core/user-scan/view.ts';
@@ -56,12 +57,15 @@ export interface ScanWork {
   view: ScanView;
 }
 
+/** What a reader's own folder added to the open scan. */
+export type Placed = 'tracts' | 'nextbrain';
+
 /** What the app does for the scan: the app opens again on each anatomy, the scan's store does not. */
 export interface ScanFollower {
   /** Open the scan just built as the subject. */
   open: () => void;
-  /** Open the scan again on its staged build, the view kept, where the app shows the scan. */
-  showAtlases: () => void;
+  /** Open the scan again with what a folder added, the view kept, where the app shows the scan. */
+  showPlaced: (placed: Placed) => void;
   /**
    * A later build of the open scan is staged, to be drawn when the app next opens: its registered
    * atlases, or its cerebellar lobules alone. An app that shows the scan opens again on it.
@@ -185,8 +189,8 @@ export function createUserScanStore({
   let unregistered = $state.raw<{ file: File; failure: RegistrationFailure } | null>(null);
   /** A failed registration no app has yet said. */
   let unsaid: RegistrationFailure | null = null;
-  /** Tracts placed on the open scan that the app, about to open again, has yet to say. */
-  let placed = false;
+  /** What was placed on the open scan that the app, about to open again, has yet to say. */
+  let placed: Placed | null = null;
   let licence = $state(readPref(PREF_KEYS.freesurferLicence, storage));
   let checked = $state<Exclude<LicenceState, 'none' | 'loaded'> | null>(null);
   let kept = $state.raw(keeper.kept());
@@ -311,6 +315,17 @@ export function createUserScanStore({
     // The reader's own cancel is not said again.
     if (ended.cause !== 'cancelled') unsaid = follower.registrationFailed(ended) ? null : ended;
   };
+  // An open scan takes a folder while its lobules or registration run; a subject folder being
+  // measured holds its files whole only once it is.
+  const requireWhole = () => {
+    if (state.status === 'working' && !(state.opened && !state.subject))
+      throw new Error('A scan is being processed.');
+  };
+  const added = (what: Placed) => {
+    if (keepsOpen) void keep();
+    placed = what;
+    follower.showPlaced(what);
+  };
   return {
     get state() {
       return state;
@@ -332,7 +347,7 @@ export function createUserScanStore({
       if (unsaid && follower.registrationFailed(unsaid)) unsaid = null;
       if (stagedFiles()) {
         if (staged) follower.registered(staged);
-        else if (placed) follower.showAtlases();
+        else if (placed) follower.showPlaced(placed);
       }
       follower.measured();
     },
@@ -418,7 +433,7 @@ export function createUserScanStore({
     },
     /**
      * Places a TractSeg output folder's tracts on the open scan (tracts/open.ts), then opens the app
-     * again on the scan with them; the app next open on the scan says so (`takeTractsPlaced`).
+     * again on the scan with them; the app next open on the scan says so (`takePlaced`).
      * `onProgress` is told the share done, 0 to 1.
      */
     async readTracts(
@@ -427,21 +442,25 @@ export function createUserScanStore({
       onProgress: (share: number) => void,
       signal: AbortSignal,
     ) {
-      // An open scan takes its folder while its lobules or registration run; a folder being
-      // measured holds its files whole only once it is.
-      if (state.status === 'working' && !(state.opened && !state.subject))
-        throw new Error('A scan is being processed.');
+      requireWhole();
       const { placeTracts } = await scanChunk(import('../core/user-scan/tracts/open.ts'));
-      if (!(await placeTracts(folder, name, onProgress, signal))) return;
-      if (keepsOpen) void keep();
-      placed = true;
-      follower.showAtlases();
+      if (await placeTracts(folder, name, onProgress, signal)) added('tracts');
     },
-    /** True once after a TractSeg folder was placed: the app that opened again says so, when it is loaded. */
-    takeTractsPlaced() {
-      if (stagedFiles()) return false;
+    /** Adds a NextBrain output folder to the open scan as a detail level, as `readTracts` its tracts. */
+    async readNextbrain(
+      folder: NextbrainFolder,
+      onProgress: (share: number) => void,
+      signal: AbortSignal,
+    ) {
+      requireWhole();
+      const { placeNextbrain } = await scanChunk(import('../core/user-scan/nextbrain/open.ts'));
+      if (await placeNextbrain(folder, onProgress, signal)) added('nextbrain');
+    },
+    /** Once after a folder was added: what it added, for the app that opened again to say. */
+    takePlaced() {
+      if (stagedFiles()) return null;
       const was = placed;
-      placed = false;
+      placed = null;
       return was;
     },
     /** Several scans measured into one table, while they run and once they have. */

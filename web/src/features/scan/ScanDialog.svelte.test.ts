@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import type { BatchScan, BatchState } from '../../lib/core/user-scan/batch.ts';
+import type { NextbrainFolder } from '../../lib/core/user-scan/nextbrain/folder.ts';
+import { pathOf } from '../../lib/core/user-scan/path-of.ts';
 import { ScanError } from '../../lib/core/user-scan/scan-error.ts';
 import { zip } from '../../lib/core/user-scan/zip.ts';
 import type { ScanProgress, ScanStage } from '../../lib/core/user-scan/scan.ts';
@@ -51,6 +53,8 @@ function store(initial: UserScanState = { status: 'idle' }, licence: LicenceStat
   const counts = { cancelled: 0, dismissed: 0, prepared: 0 };
   /** The TractSeg folders given: each one's name and bundles, and how its placing is ended. */
   const tracts: { name: string; bundles: string[]; progress: (share: number) => void }[] = [];
+  /** The NextBrain folders given: each one's own files. */
+  const nextbrain: string[][] = [];
   const placed = { end: (_error?: unknown) => {} };
   const scan = $state({
     state: initial,
@@ -73,6 +77,12 @@ function store(initial: UserScanState = { status: 'idle' }, licence: LicenceStat
         placed.end = (error) => (error ? reject(error) : resolve());
       });
     },
+    readNextbrain: (folder: NextbrainFolder) => {
+      nextbrain.push(Object.values(folder).map(pathOf));
+      return new Promise<void>((resolve, reject) => {
+        placed.end = (error) => (error ? reject(error) : resolve());
+      });
+    },
     dismissBatch: () => void (scan.batch = null),
     cancel: () => void counts.cancelled++,
     prepare: async () => void counts.prepared++,
@@ -81,7 +91,7 @@ function store(initial: UserScanState = { status: 'idle' }, licence: LicenceStat
       if (scan.state.status === 'error') scan.state = { status: 'idle' };
     },
   });
-  return { scan, read, subjects, batches, counts, tracts, placed };
+  return { scan, read, subjects, batches, counts, tracts, nextbrain, placed };
 }
 
 beforeEach(() => page.viewport(1280, 800));
@@ -1047,15 +1057,17 @@ describe('Scan dialog', () => {
     render(Fixture, { lang: 'en', scan, dicomTool: dicom([T1]).tool });
     await open();
     await expect
-      .element(page.getByRole('button', { name: 'Add a TractSeg folder…' }))
-      .toHaveAccessibleDescription('The TractSeg output folder of this scan adds its tracts.');
+      .element(page.getByRole('button', { name: 'Add a folder…' }))
+      .toHaveAccessibleDescription(
+        'This scan’s TractSeg output folder adds its tracts, and its NextBrain folder adds its labels.',
+      );
     // A volume given meanwhile is not read: the scan is still being processed, and is told so.
     const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
     chooseFolder(['sub-02/anat/T1w.nii.gz']);
     await expect
       .element(page.getByRole('alert'))
       .toHaveTextContent(
-        'sub-02 could not be opened. While your scan is processed, only its TractSeg folder is added. Open another scan once it is ready.',
+        'sub-02 could not be opened. While your scan is processed, only its TractSeg or NextBrain folder is added. Open another scan once it is ready.',
       );
     logged.mockRestore();
     chooseFolder(['out/bundle_segmentations/AF_left.nii.gz', 'out/TOM_trackings/AF_left.tck']);
@@ -1065,14 +1077,45 @@ describe('Scan dialog', () => {
       .element(page.getByRole('status').filter({ hasText: 'Placing the tracts of out' }))
       .toBeVisible();
     // Its own cancel, beside the one that stops the scan's processing.
-    await expect.element(page.getByRole('button', { name: 'Cancel tracts' })).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'Cancel this folder' })).toBeVisible();
     placed.end(new ScanError('tractFolder'));
     await expect
       .poll(() => dialog().querySelector('[role="alert"]')?.textContent)
       .toContain('holds none of the bundles Planum draws');
+    await expect.element(page.getByRole('button', { name: 'Add a folder…' })).toBeVisible();
+  });
+
+  test('a NextBrain output folder is added to the open scan; with TractSeg results it is refused', async () => {
+    const { scan, read, subjects, batches, tracts, nextbrain, placed } = store();
+    const tool = dicom([T1]);
+    render(Fixture, { lang: 'en', scan, dicomTool: tool.tool });
+    await open();
+    const files = ['seg.left.nii.gz', 'seg.right.nii.gz', 'lut.txt', 'SuperSynth/segmentation.mgz'];
+    const folder = files.map((name) => `nb/${name}`);
+    chooseFolder([...folder, 'nb/vols.left.csv', 'nb/SuperSynth/mni_deformation.mgz']);
+    await expect.poll(() => nextbrain).toEqual([folder]);
     await expect
-      .element(page.getByRole('button', { name: 'Add a TractSeg folder…' }))
-      .toBeVisible();
+      .element(page.getByRole('status').filter({ hasText: 'nb' }))
+      .toHaveTextContent('Adding the NextBrain labels of nb to your scan…');
+    placed.end(new ScanError('nextbrainMatch'));
+    await expect
+      .poll(() => dialog().querySelector('[role="alert"]')?.textContent)
+      .toContain('does not match the open scan');
+    chooseFolder([
+      ...folder,
+      'nb/bundle_segmentations/AF_left.nii.gz',
+      'nb/TOM_trackings/AF_left.tck',
+    ]);
+    await expect
+      .poll(() => dialog().querySelector('[role="alert"]')?.textContent)
+      .toContain('no TractSeg results');
+    // A folder short of a file is refused before the scan is asked.
+    chooseFolder(folder.filter((path) => !path.endsWith('lut.txt')));
+    await expect
+      .poll(() => dialog().querySelector('[role="alert"]')?.textContent)
+      .toContain('This NextBrain folder has no lut.txt.');
+    expect(nextbrain).toHaveLength(1);
+    expect([read, subjects, batches, tracts, tool.listed]).toEqual([[], [], [], [], []]);
   });
 
   test('a zipped TractSeg folder is placed on the open scan, and zipped DICOM files are listed', async () => {
@@ -1147,10 +1190,10 @@ describe('Scan dialog', () => {
     const { scan } = store(working({ stage: 'segmenting', fraction: 0.2 }));
     render(Fixture, { lang: 'en', scan, dicomTool: dicom([T1]).tool });
     await open();
-    expect(dialog().textContent).not.toContain('Add a TractSeg folder…');
+    expect(dialog().textContent).not.toContain('Add a folder…');
     scan.state = working({ stage: 'building', fraction: null }, { opened: true, subject: true });
     await expect.poll(() => dialog().textContent).toContain('sub-01_T1w.nii.gz');
-    expect(dialog().textContent).not.toContain('Add a TractSeg folder…');
+    expect(dialog().textContent).not.toContain('Add a folder…');
   });
 
   test('a .hdr/.img pair is read from its header, which says what it is, and not listed as DICOM', async () => {

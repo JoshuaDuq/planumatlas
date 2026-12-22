@@ -359,7 +359,14 @@ describe('FIG-4 the position the caption gives', () => {
   });
 });
 
-test('NextBrain is known to be segmented on this brain', () => {
-  const controls = build();
-  expect(controls.nextbrainSegmented).toBe(true);
+test.each([
+  ['subject-segmentation', 'nextbrainSegmented'],
+  ['atlas-estimate', 'nextbrainEstimated'],
+  ['template-registration', 'nextbrainWarped'],
+])('a cut captions NextBrain by its procedure: %s', (procedure, wording) => {
+  const cut_atlases = published.cut_atlases!.map((atlas) =>
+    atlas.id === 'nextbrain' ? { ...atlas, procedure } : atlas,
+  );
+  engine = createFakeEngine({ manifest: { ...published, cut_atlases } });
+  expect(build().nextbrain).toBe(wording);
 });

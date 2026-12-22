@@ -3,8 +3,17 @@
 // displacement clamped, then pulled back around any voxel centre it crossed.
 import { edgeTable, triTable } from 'three/addons/objects/MarchingCubes.js';
 
-/** config/model.yaml structures.smoothing; voxel units, so the grid must be 1 mm isotropic. */
+/** config/model.yaml structures.smoothing; voxel units, for a grid of 1 mm voxels. */
 export const SMOOTHING = { iterations: 16, maximumDisplacement: 0.6 } as const;
+
+/** How a level's structures are meshed from their labels. */
+export const DISPLAY_GEOMETRY = {
+  method:
+    'Marching cubes, then bounded Taubin smoothing that moves no voxel centre across the surface',
+  iterations: SMOOTHING.iterations,
+  maximum_displacement_mm: SMOOTHING.maximumDisplacement,
+  source_volumes_unchanged: true,
+};
 
 const PULLBACK_STEPS = 12;
 // The farthest vertex of a cube touching a voxel centre is 1.5 away.
@@ -302,12 +311,13 @@ function verticesNear(source: Float32Array, centres: number[], [nx, ny]: Dims, r
   return near;
 }
 
-/** Taubin-smoothed surface across which no voxel centre of `mask` moves. */
+/** Taubin-smoothed surface across which no voxel centre of `mask` moves; the cap is in voxels. */
 export function smoothDisplay(
   source: Float32Array,
   index: Uint32Array,
   mask: Uint8Array,
   size: Dims,
+  maximumDisplacement: number = SMOOTHING.maximumDisplacement,
 ) {
   const smoothed = taubin(source, index, SMOOTHING.iterations);
   const displacement = new Float32Array(source.length);
@@ -316,8 +326,7 @@ export function smoothDisplay(
       dy = smoothed[v + 1]! - source[v + 1]!,
       dz = smoothed[v + 2]! - source[v + 2]!;
     const length = Math.hypot(dx, dy, dz);
-    const scale =
-      length > SMOOTHING.maximumDisplacement ? SMOOTHING.maximumDisplacement / length : 1;
+    const scale = length > maximumDisplacement ? maximumDisplacement / length : 1;
     displacement[v] = dx * scale;
     displacement[v + 1] = dy * scale;
     displacement[v + 2] = dz * scale;
@@ -342,6 +351,7 @@ export function meshLabels(
   labels: ArrayLike<number>,
   dims: Dims,
   wanted: Iterable<number>,
+  maximumDisplacement?: number,
 ): LabelMesh[] {
   const boxes = labelBoxes(labels, dims);
   const meshes: LabelMesh[] = [];
@@ -350,7 +360,7 @@ export function meshLabels(
     if (!box) continue;
     const { mask, origin, size } = crop(labels, dims, (value) => value === label, box);
     const raw = march(mask, size);
-    const positions = smoothDisplay(raw.positions, raw.index, mask, size);
+    const positions = smoothDisplay(raw.positions, raw.index, mask, size, maximumDisplacement);
     for (let q = 0; q < positions.length; q++) positions[q]! += origin[q % 3]!;
     meshes.push({ label, positions, index: raw.index });
   }

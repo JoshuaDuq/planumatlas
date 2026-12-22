@@ -13,6 +13,7 @@
     lang = 'en',
     template = false,
     scan = null,
+    nextbrain = false,
     settings: overrides = {},
     selected = null,
     crowd = 0,
@@ -26,6 +27,8 @@
     template?: boolean;
     /** The brain is the reader's T1 or subject folder. */
     scan?: 'scan' | 'subject' | null;
+    /** The scan has its reader's NextBrain folder. */
+    nextbrain?: boolean;
     /** Display settings over the defaults: a hidden hemisphere, the cut off, the cut's labels. */
     settings?: Record<string, unknown>;
     selected?: string | null;
@@ -133,6 +136,7 @@
     {lang}
     {template}
     {scan}
+    {nextbrain}
     bind:query
     search={(text, limit) => catalog.search(text, current, limit)}
     {groups}
