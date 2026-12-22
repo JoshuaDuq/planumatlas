@@ -46,7 +46,7 @@ Gyral white-matter parcels were taken from `wmparc.mgz`. Values 3001–3999 (lef
 
 ### Closed solids
 
-Three kinds of closed solid are capped. Envelopes are the four native surfaces, each required to be watertight, winding-consistent and of positive volume. Ribbon parcels are built per parcel from the pial patch, the reversed white patch and a wall along each patch boundary edge (`buildRibbonWedges`). A triangle belongs to the parcel holding most of its vertices, and a three-way tie goes to the lowest label, as in the build. Structures are the meshes of the shown internal-anatomy level and the spinal cord.
+Three kinds of closed solid are capped. Envelopes are the four native surfaces, each required to be watertight, winding-consistent and of positive volume. Ribbon parcels are built per parcel from the pial patch, the reversed white patch and a wall along each patch boundary edge (`ribbonWedges`). A triangle whose corners lie in different parcels is cut where the smoothed [parcel border](dissection-and-display.md) crosses it (`ribbonPatches`). The white surface is cut at the same share of the same edges, so a border runs from pial to white and meets the one drawn on the surface. On a scan opened with **Open your scan…**, triangles stay whole: a triangle belongs to the parcel holding most of its vertices, and a three-way tie goes to the lowest label, as in the build's check. Structures are the meshes of the shown internal-anatomy level and the spinal cord.
 
 The three kinds are capped in bands ranked envelope (0), ribbon (1), structure (2), so a nucleus caps over the ribbon around it. Within a band, smaller solids (`segmentation_volume_mm3`) rank above larger ones. All caps lie on the plane with one polygon offset, so depth cannot order them. Caps instead draw from the highest ranked down, and each draws only where the stencil's top bit says no cap has drawn yet, then sets that bit (`claimPixels`). The lower seven bits count a stencil cap's windings. An earlier ordering by tiered offsets, one depth unit apart, let the cap below show through in lines along long thin triangles, since rounding at the depth the brain is seen reaches several units.
 
@@ -111,6 +111,7 @@ The URL keys are `cut` (`sagittal`, `coronal`, `axial`, `oblique`), `pos` (mm, t
 | White matter (`test_white_matter.py`) | Parcel voxels equal `wmparc.mgz` | passes; 68 parcels |
 | Envelopes (`test_solids.py`) | Identical topology; vertex error ≤ $2 \times 10^{-5}$ mm; closed and outward | $3.7 \times 10^{-6}$ mm |
 | Ribbon labels (`test_ribbons.py`) | Same partition as the annotation; no open wedge edge | 0 holes |
+| Ribbon parcels (`ribbon-wedges.test.ts`) | Every solid closed; its outer patch equals the smoothed parcel drawn on the surface in area within $10^{-4}$ | passes |
 | Structure solids (`validate.py`) | Displacement ≤ 0.6 mm; no voxel centre on the wrong side | 0.60 mm maximum; 0 misclassified centres |
 | Sectioner (`plane-section.test.ts`) | Box section has the square's area; holes kept; non-manifold cut reported | passes |
 | Worker (`solid-sections.test.ts`) | Worker caps equal main-thread caps; a failure rejects every build | passes |
@@ -120,7 +121,7 @@ The URL keys are `cut` (`sagittal`, `coronal`, `axial`, `oblique`), `pos` (mm, t
 | Tracts on the cut (`native-viewer.svelte.test.ts`, DIFF-38) | The face shows the tracts within 2 mm of it over the cap; it follows the cut whichever came first; no cut, no face | passes |
 | Planes (`coordinates.test.ts`, `sections.test.ts`) | Oblique frame orthonormal; every reachable oblique offset is a legal cut | passes |
 
-On CDMD (`validation.json`), each projected volume holds 181,550 left and 179,697 right ribbon voxels, with 47 (left) and 69 (right) cortical voxels outside the ribbon. The NextBrain reduction left 110,374 tied blocks, and 96.4% of source voxels equal their block's label. The ribbon wedges have 80, 170, 149, 231 and 32 pinch edges (Destrieux, HCP-MMP, Julich-Brain, Schaefer, Desikan-Killiany). The structure-solid result covers 432 solids (32 of FreeSurfer's aseg, 290 of NextBrain and 110 of the teaching set).
+On CDMD (`validation.json`), each projected volume holds 181,550 left and 179,697 right ribbon voxels, with 47 (left) and 69 (right) cortical voxels outside the ribbon. The NextBrain reduction left 110,374 tied blocks, and 96.4% of source voxels equal their block's label. The build's whole-triangle wedges have 80, 170, 149, 231 and 32 pinch edges (Destrieux, HCP-MMP, Julich-Brain, Schaefer, Desikan-Killiany). The parcels the viewer cuts at the smoothed borders have none, and no open edge, over the ten published cortices. On the white surface their border points moved from the edge midpoints by a median of 0.02–0.05 mm, with a 95th percentile of 0.20–0.24 mm and a maximum of 1.04 mm. The structure-solid result covers 432 solids (32 of FreeSurfer's aseg, 290 of NextBrain and 110 of the teaching set).
 
 ## Limitations
 

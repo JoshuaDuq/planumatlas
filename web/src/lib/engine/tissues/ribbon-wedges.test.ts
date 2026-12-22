@@ -7,9 +7,14 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as assetCache from '../../core/assets/asset-cache.ts';
 import { anatomies, readModel } from '../../core/catalog/test-support.ts';
 import type { Manifest } from '../../types/index.ts';
-import { modelDirectory } from '../model/test-support.ts';
+import { modelDirectory, publishedLoader } from '../model/test-support.ts';
+import { smoothBorders } from '../render/border-smooth.ts';
 import { loadRibbonSources } from './solid-assets.ts';
-import { buildRibbonWedges } from './ribbon-wedges.ts';
+import { ribbonPatches, ribbonWedges } from './ribbon-wedges.ts';
+import type { RibbonSurfaces } from './ribbon-wedges.ts';
+
+const solids = (surfaces: RibbonSurfaces, whole: boolean) =>
+  new Map(ribbonWedges(ribbonPatches(surfaces, whole)));
 
 /** Two triangles spanning a unit square, extruded one unit towards white. */
 function square(...labels: number[]) {
@@ -56,15 +61,49 @@ function windingConsistent(geometry: BufferGeometry): boolean {
   return true;
 }
 
+/** Six times the volume a closed solid encloses, positive when it is wound outwards. */
+function volume(geometry: BufferGeometry): number {
+  const index = geometry.getIndex()!.array;
+  const { array } = geometry.getAttribute('position');
+  let sum = 0;
+  for (let i = 0; i < index.length; i += 3) {
+    const [a, b, c] = [index[i]! * 3, index[i + 1]! * 3, index[i + 2]! * 3];
+    const [ax, ay, az] = [array[a]!, array[a + 1]!, array[a + 2]!];
+    const [bx, by, bz] = [array[b]!, array[b + 1]!, array[b + 2]!];
+    const [cx, cy, cz] = [array[c]!, array[c + 1]!, array[c + 2]!];
+    sum += ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx);
+  }
+  return sum;
+}
+
 test('a single-parcel patch extrudes to one closed solid', () => {
-  const wedges = buildRibbonWedges(square(7, 7, 7, 7));
+  const wedges = solids(square(7, 7, 7, 7), false);
   assert.deepEqual([...wedges.keys()], [7]);
   assert.equal(openEdges(wedges.get(7)!), 0);
   assert.ok(windingConsistent(wedges.get(7)!));
 });
 
-test('majority vote splits triangles between parcels without opening either', () => {
-  const wedges = buildRibbonWedges(square(3, 3, 9, 9));
+test.each([
+  ['at the borders', [3, 3, 9, 9]],
+  ['where three parcels meet', [3, 5, 9, 9]],
+])('triangles cut %s leave no solid open and no gap between them', (_, labels) => {
+  const wedges = solids(square(...labels), false);
+  assert.deepEqual(
+    [...wedges.keys()].sort((a, b) => a - b),
+    [...new Set(labels)],
+  );
+  let sum = 0;
+  for (const wedge of wedges.values()) {
+    assert.equal(openEdges(wedge), 0);
+    assert.ok(windingConsistent(wedge));
+    assert.ok(volume(wedge) > 0);
+    sum += volume(wedge);
+  }
+  assert.ok(Math.abs(sum - 6) < 1e-6, `the unit cube, whole: ${sum / 6}`);
+});
+
+test('majority vote splits whole triangles between parcels without opening either', () => {
+  const wedges = solids(square(3, 3, 9, 9), true);
   assert.deepEqual(
     [...wedges.keys()].sort((a, b) => a - b),
     [3, 9],
@@ -75,18 +114,19 @@ test('majority vote splits triangles between parcels without opening either', ()
   }
 });
 
-test('a three-way triangle falls to the lowest label, as the build does', () => {
-  const wedges = buildRibbonWedges({
+test('a whole three-way triangle falls to the lowest label, as the build does', () => {
+  const surfaces = {
     faces: new Uint32Array([0, 1, 2]),
     pial: new Float32Array([0, 0, 1, 1, 0, 1, 1, 1, 1]),
     white: new Float32Array([0, 0, 0, 1, 0, 0, 1, 1, 0]),
     labels: new Uint16Array([8, 2, 5]),
-  });
-  assert.deepEqual([...wedges.keys()], [2]);
+  };
+  assert.deepEqual([...solids(surfaces, true).keys()], [2]);
+  assert.deepEqual([...solids(surfaces, false).keys()], [8, 2, 5]);
 });
 
 test('the wall carries pial and white coordinates unchanged', () => {
-  const position = buildRibbonWedges(square(7, 7, 7, 7))
+  const position = solids(square(7, 7, 7, 7), false)
     .get(7)!
     .getAttribute('position');
   assert.equal(position.count, 8);
@@ -122,8 +162,10 @@ function closedAndWound(geometry: BufferGeometry): boolean {
 test('TISSUE-10 surfaces that do not share one labelled vertex set are refused', () => {
   const input = square(7, 7, 7, 7);
   const message = 'Ribbon surfaces must share one labelled vertex set.';
-  assert.throws(() => buildRibbonWedges({ ...input, white: input.white.slice(0, 9) }), { message });
-  assert.throws(() => buildRibbonWedges({ ...input, labels: new Uint16Array(5) }), { message });
+  assert.throws(() => ribbonPatches({ ...input, white: input.white.slice(0, 9) }, false), {
+    message,
+  });
+  assert.throws(() => ribbonPatches({ ...input, labels: new Uint16Array(5) }, false), { message });
 });
 
 // The published ribbon: the envelopes and the label files of the default anatomy.
@@ -145,13 +187,18 @@ const envelopes = (async () => {
   return meshes;
 })();
 
-/** The label that owns a triangle: the one two vertices share, else the lowest. */
+/** The label that owns a whole triangle: the one two vertices share, else the lowest. */
 const owner = ([a, b, c]: number[]) =>
   a === b || a === c ? a! : b === c ? b! : Math.min(a!, b!, c!);
 
-test.each(['destrieux', 'hcp-mmp'])(
-  'TISSUE-11 and TISSUE-12 the published %s ribbon gives one solid per owning label inside its hemisphere, named by its region',
-  async (atlas) => {
+test.each([
+  ['destrieux', 'cut at the borders'],
+  ['hcp-mmp', 'cut at the borders'],
+  ['destrieux', 'in whole triangles, as a scan’s'],
+])(
+  'TISSUE-11 and TISSUE-12 the published %s ribbon %s gives one solid per label inside its hemisphere, named by its region',
+  async (atlas, how) => {
+    const whole = how !== 'cut at the borders';
     const meshes = await envelopes;
     vi.spyOn(assetCache, 'fetchAsset').mockImplementation(async (url) =>
       bytes(String(url).split('/').pop()!),
@@ -162,7 +209,10 @@ test.each(['destrieux', 'hcp-mmp'])(
       region_ids: string[];
     };
     const labels = new Uint16Array(await bytes(record.file));
-    const sources = await loadRibbonSources(manifest, 'http://x/', atlas, meshes);
+    const atlases = manifest.atlases.map((entry) =>
+      whole ? { ...entry, native_vertices: { file: 'x.vertices', vertex_count: 1 } } : entry,
+    );
+    const sources = await loadRibbonSources({ atlases }, 'http://x/', atlas, meshes);
 
     let at = 0;
     let expectedCount = 0;
@@ -178,17 +228,28 @@ test.each(['destrieux', 'hcp-mmp'])(
       const faces = pial.geometry.getIndex()!.array;
       const owners = new Set<number>();
       for (let face = 0; face < faces.length; face += 3) {
-        owners.add(owner([own[faces[face]!]!, own[faces[face + 1]!]!, own[faces[face + 2]!]!]));
+        const corners = [own[faces[face]!]!, own[faces[face + 1]!]!, own[faces[face + 2]!]!];
+        for (const label of whole ? [owner(corners)] : corners) owners.add(label);
       }
       expectedCount += owners.size;
       const mine = sources.filter((source) => source.userData['hemisphere'] === hemisphere);
-      assert.equal(mine.length, owners.size, `${hemisphere}: one wedge per owning label`);
+      assert.equal(mine.length, owners.size, `${hemisphere}: one wedge per label`);
       pial.updateWorldMatrix(true, false);
+      const outer = mine.reduce((sum, { geometry }) => {
+        const patch = geometry.getAttribute('position').count / 2;
+        const index = geometry.getIndex()!.array;
+        for (let i = 0; i < index.length; i += 3) {
+          if (Math.max(index[i]!, index[i + 1]!, index[i + 2]!) < patch) sum++;
+        }
+        return sum;
+      }, 0);
+      if (whole) assert.equal(outer, faces.length / 3, `${hemisphere}: no triangle is cut`);
+      else assert.ok(outer > faces.length / 3, `${hemisphere}: triangles are cut`);
       const hull = new Box3().setFromObject(pial).expandByScalar(1e-6);
       assert.deepEqual(
-        mine.map((source) => source.userData['region_id']),
-        [...owners].map((label) => record.region_ids[label]),
-        `${hemisphere}: each wedge is named by its label's region, in face order`,
+        mine.map((source) => source.userData['region_id']).sort(),
+        [...owners].map((label) => record.region_ids[label]).sort(),
+        `${hemisphere}: each wedge is named by its label's region`,
       );
       for (const source of mine) {
         assert.ok(closedAndWound(source.geometry), `${source.userData['region_id']} is not closed`);
@@ -209,6 +270,42 @@ test.each(['destrieux', 'hcp-mmp'])(
   120_000,
 );
 
+test('a cut face meets the border drawn on the surface: each published solid’s outer patch is its parcel’s, smoothed', async () => {
+  vi.spyOn(assetCache, 'fetchAsset').mockImplementation(async (url) =>
+    bytes(String(url).split('/').pop()!),
+  );
+  const { scene } = await publishedLoader(directory).loadAsync('cortex-destrieux.glb');
+  const parcels: Mesh[] = [];
+  scene.traverse((object) => {
+    if (object instanceof Mesh) parcels.push(object);
+  });
+  smoothBorders(parcels);
+  /** The area of the triangles on a geometry's first `vertices`: a solid's pial patch, or a whole parcel. */
+  const area = ({ geometry }: Mesh, vertices: number) => {
+    const index = geometry.getIndex()!.array;
+    const { array } = geometry.getAttribute('position');
+    let sum = 0;
+    for (let i = 0; i < index.length; i += 3) {
+      const [a, b, c] = [index[i]!, index[i + 1]!, index[i + 2]!];
+      if (Math.max(a, b, c) >= vertices) continue;
+      const [ux, uy, uz] = [0, 1, 2].map((k) => array[b * 3 + k]! - array[a * 3 + k]!);
+      const [vx, vy, vz] = [0, 1, 2].map((k) => array[c * 3 + k]! - array[a * 3 + k]!);
+      sum += Math.hypot(uy! * vz! - uz! * vy!, uz! * vx! - ux! * vz!, ux! * vy! - uy! * vx!);
+    }
+    return sum;
+  };
+  const sources = await loadRibbonSources(manifest, 'http://x/', 'destrieux', await envelopes);
+  const solidOf = new Map(sources.map((source) => [source.userData['region_id'], source]));
+  assert.ok(parcels.length >= 148);
+  for (const parcel of parcels) {
+    const region = parcel.userData['region_id'];
+    const solid = solidOf.get(region)!;
+    const outer = area(solid, solid.geometry.getAttribute('position').count / 2);
+    const drawn = area(parcel, Infinity);
+    assert.ok(Math.abs(outer / drawn - 1) < 1e-4, `${region}: ${outer} for ${drawn}`);
+  }
+}, 120_000);
+
 test('built ahead at low priority, the ribbon’s solids are the same ones, with turns given to the page between them', async () => {
   const meshes = await envelopes;
   vi.spyOn(assetCache, 'fetchAsset').mockImplementation(async (url) =>
@@ -222,8 +319,8 @@ test('built ahead at low priority, the ribbon’s solids are the same ones, with
   let clock = 0;
   vi.spyOn(performance, 'now').mockImplementation(() => (clock += 20));
   const ahead = await loadRibbonSources(manifest, 'http://x/', 'destrieux', meshes, 'low');
-  // After each hemisphere's two surfaces and each solid.
-  assert.equal(turns.mock.calls.length, 4 + ahead.length);
+  // After each hemisphere's two surfaces, their parcels and each solid.
+  assert.equal(turns.mock.calls.length, 6 + ahead.length);
   // A clock that never reaches a slice asks for none.
   vi.spyOn(performance, 'now').mockReturnValue(0);
   turns.mockClear();
