@@ -101,6 +101,7 @@ function build(held = heldLesion()) {
       lesion: held.lesion,
       cortex: { hold: createCortexHold(held.cortex), seeThrough: held.cortex.seeThrough },
       associations,
+      gatherers: new Map(),
       domains,
       deficitGroup: () => 'language-number',
     });

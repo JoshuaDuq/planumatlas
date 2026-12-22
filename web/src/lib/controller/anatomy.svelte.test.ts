@@ -1073,13 +1073,16 @@ describe('revealing a region', () => {
     expect(cameraMethods()).toEqual(['frameRegion']);
   });
 
-  test('showRegion opens a cut for a region without a surface', async () => {
-    const { anatomy, session } = build();
-    await anatomy.showRegion(CUT_ONLY);
-    expect(engine.sections.active).toBe(true);
-    expect(engine.model.state.selectedRegion?.id).toBe(CUT_ONLY);
-    expect(session.state.notice?.kind).not.toBe('error');
-  });
+  test.each(['openConstituent', 'showRegion'] as const)(
+    '%s opens a cut for a region without a surface',
+    async (open) => {
+      const { anatomy, session } = build();
+      await anatomy[open](CUT_ONLY);
+      expect(engine.sections.active).toBe(true);
+      expect(engine.model.state.selectedRegion?.id).toBe(CUT_ONLY);
+      expect(session.state.notice?.kind).not.toBe('error');
+    },
+  );
 
   test('a region already on screen is selected with the view left as it is', async () => {
     const { anatomy } = build();

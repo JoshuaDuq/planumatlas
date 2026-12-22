@@ -3,7 +3,8 @@
 Two change no computed value; the sliced conv3d changes only the order in which
 SuperSynth's largest convolutions sum. scripts/segment_nextbrain.py describes
 each in WORKAROUNDS and records that description as provenance. NextBrain's
-segmentation also writes the posteriors behind its labels (see PATCHES).
+segmentation also writes the posteriors behind its labels and its registration
+(see PATCHES).
 """
 import importlib.util
 import os
@@ -43,6 +44,18 @@ PATCHES = {
           "                           ('second_seg', second_seg, np.uint16)):\n"
           "    my.MRIwrite(volume.detach().cpu().numpy().astype(kind), aff_r,\n"
           "                output_dir + '/' + name + '.' + side + '.nii.gz')\n")),
+        # The map from the brain to the atlas, for scripts/fit_whole_shapes.py: the atlas
+        # coordinate in [-1, 1] is T @ [field, 1], field on the input's grid (aff). `check` is
+        # the coordinate the atlas is resampled at, every 20th voxel of the output's grid (aff_r).
+        ("wc_r, _ = my.torch_resize(warped_coords[0].permute([2,1,0,3]), aff, resolution, device, dtype=dtype)\n",
+         ("field = warped_coords[0].permute([2,1,0,3]).cpu().numpy().astype(np.float32)\n"
+          "wc_r, field_aff_r = my.torch_resize(warped_coords[0].permute([2,1,0,3]), aff, resolution, device, dtype=dtype)\n")),
+        ("del wc_r\n",
+         ("del wc_r\n"
+          "np.savez(output_dir + '/warp.' + side + '.npz', field=field, aff=np.asarray(aff),\n"
+          "         T=T.cpu().numpy(), atlas_size=np.array(atlas_size), aff_r=np.asarray(field_aff_r),\n"
+          "         check=torch.stack([I[::20, ::20, ::20], J[::20, ::20, ::20], K[::20, ::20, ::20]], -1).cpu().numpy())\n"
+          "del field\n")),
     ],
 }
 

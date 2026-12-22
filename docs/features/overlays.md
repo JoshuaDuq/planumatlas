@@ -204,7 +204,7 @@ A series holds at most $64 \times 2^{20}$ values, about 60 volumes at 2 mm. A pr
 
 The frames between two volumes are linear interpolations, not data. Between volumes that are not correlated (single-trial estimates, for example), values partly cancel at the midpoint, so less of the map passes the threshold there. Between two consecutive single-trial beta maps, the stage showed 6–8% as many coloured pixels at the midpoint as at either end (one trial, recorded only here).
 
-The region course is the mean of the map's values in the region, not a statistic of the region. A structure's points come from its mesh at whole millimetres, so a solid thinner than 1 mm may have none. An all-zero volume has no value, not a mean of 0.
+The region course is the mean of the map's values in the region, not a statistic of the region. A structure's points come from its mesh at whole millimetres, so a solid thinner than 1 mm may have none. For a structure [drawn whole](internal-anatomy.md#structures-drawn-whole) they are the points inside the drawn surface, not those of its label. An all-zero volume has no value, not a mean of 0.
 
 The region table has the course's limits. Points near a region's border read voxels on both sides, so in a coarse map a small region takes in its neighbours' values. On [Your scan](your-scan.md) a parcel's points lie in its ribbon solid, while a cut face gives each cortical voxel its nearest surface vertex's label. At a parcel's border the two can name different parcels.
 

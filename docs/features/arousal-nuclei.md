@@ -119,7 +119,7 @@ Both changes were made after results were seen, which departs from Planum's stan
 
 ### On the MNI template
 
-Both methods were measured on the MNI template against the same checks, with the same envelope and exception and no other ([MNI template](mni-template.md#arousal-nuclei)). SynthMorph failed again: the VTA's centroid lay 4.91 mm and the DR's 3.67 mm from NextBrain's, and the PAG lay 87.9% inside. SegmentAAN passed, with its three centroids within 1.56 mm of NextBrain's (mean 1.20 mm), the PAG 90.9% inside and every other nucleus at least 98.7%, so its nuclei are published there too. It ran with FreeSurfer's macOS build, because no Linux build of FreeSurfer 8.2 includes its program. `data/mni152/arousal-registration.json` records both methods.
+Both methods were measured on the MNI template against the same checks, with the same envelope and exception and no other ([MNI template](mni-template.md#arousal-nuclei)). SynthMorph failed again: the VTA's centroid lay 4.90 mm and the DR's 3.67 mm from NextBrain's, and the PAG lay 87.9% inside. SegmentAAN passed, with its three centroids within 1.49 mm of NextBrain's (mean 1.18 mm), the PAG 90.9% inside and every other nucleus at least 98.7%, so its nuclei are published there too. It ran with FreeSurfer's macOS build, because no Linux build of FreeSurfer 8.2 includes its program. `data/mni152/arousal-registration.json` records both methods.
 
 ## Limitations
 

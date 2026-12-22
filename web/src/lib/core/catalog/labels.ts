@@ -53,6 +53,9 @@ const readable = (sourceName: string) =>
 
 // Correct spelling in the display name while keeping the lookup table's wording searchable.
 const NEXTBRAIN_LABELS_EN: Record<string, Pick<RegionLabel, 'name' | 'aliases'>> = {
+  ca1: { name: 'CA1', aliases: ['Cornu Ammonis 1'] },
+  'ca2-ca3': { name: 'CA2–CA3', aliases: ['CA2', 'CA3', 'Cornu Ammonis 2', 'Cornu Ammonis 3'] },
+  ca4: { name: 'CA4', aliases: ['Cornu Ammonis 4'] },
   supraoptic_dicussation: {
     name: 'Supraoptic decussation',
     aliases: ['Supraoptic dicussation'],

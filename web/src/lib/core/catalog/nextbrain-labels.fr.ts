@@ -308,6 +308,10 @@ export const NEXTBRAIN_LABELS_FR: Record<string, { name: string; aliases?: strin
 
   // --- Hippocampe & Subiculum ---
   alveus: { name: 'Alvéus de l’hippocampe' },
+  ca1: { name: 'CA1', aliases: ['Corne d’Ammon 1'] },
+  'ca2-ca3': { name: 'CA2–CA3', aliases: ['CA2', 'CA3', 'Corne d’Ammon 2', 'Corne d’Ammon 3'] },
+  ca4: { name: 'CA4', aliases: ['Corne d’Ammon 4'] },
+  dentate_gyrus: { name: 'Gyrus denté' },
   rostral_subiculum: { name: 'Subiculum rostral' },
   caudal_subiculum: { name: 'Subiculum caudal' },
   uncal_subiculum: { name: 'Subiculum uncal' },

@@ -12,7 +12,7 @@ import { lobeColor } from '../../core/catalog/lobes.ts';
 import { dominantNetwork } from '../../core/catalog/networks.ts';
 import type { CabNpPartition } from '../../core/catalog/networks.ts';
 import type { Networks17Shares } from '../../core/catalog/networks-17.ts';
-import { internalSystemAllows } from '../../core/catalog/visibility.ts';
+import { belongsToDetail, internalSystemAllows } from '../../core/catalog/visibility.ts';
 import { ghostColor, greyed, stageLegible, tissueColor } from '../render/materials.ts';
 import type { TissuePalette } from '../render/materials.ts';
 import { majorityTerritoryColor } from '../render/network-colors.ts';
@@ -74,14 +74,45 @@ export interface PaletteLookup {
   cabNp?: CabNpPartition;
   /** The arterial territories' palette, by territory id. */
   territories?: readonly { id: string; color: Rgb }[];
+  /** `gatherersAt` the detail level shown. */
+  gatherers?: ReadonlyMap<string, string>;
 }
+
+/** By label region, the solid a detail level draws over several of them: CA1 over its layers. */
+export function gatherersAt(
+  regions: ReadonlyMap<string, Region>,
+  detail: string,
+): Map<string, string> {
+  const gatherers = new Map<string, string>();
+  for (const region of regions.values()) {
+    if (!region.constituent_regions || !belongsToDetail(region, detail)) continue;
+    for (const part of region.constituent_regions) gatherers.set(part, region.id);
+  }
+  return gatherers;
+}
+
+/** A number for each region that gathers others, from 2: a palette's alpha, 1 for any other label. */
+export function gathererNumbers(regions: ReadonlyMap<string, Region>): Map<string, number> {
+  const numbers = new Map<string, number>();
+  for (const { id, constituent_regions } of regions.values()) {
+    if (constituent_regions) numbers.set(id, numbers.size + 2);
+  }
+  return numbers;
+}
+
+const gathererOf = (label: Label, lookup?: PaletteLookup) =>
+  label.region_id == null ? undefined : lookup?.gatherers?.get(label.region_id);
 
 export function labelVisible(label: Label, state: PaletteState, lookup?: PaletteLookup): boolean {
   if (label.region_id != null && state.hiddenRegions?.has(label.region_id)) return false;
+  const gatherer = gathererOf(label, lookup);
+  if (gatherer && state.hiddenRegions?.has(gatherer)) return false;
   const region = label.region_id == null ? undefined : lookup?.regions?.get(label.region_id);
   if (region && !internalSystemAllows(region, state)) return false;
   if (label.source_label_id === 0 && label.kind !== 'cortex') return false;
-  if (state.isolatedRegion) return label.region_id === state.isolatedRegion;
+  if (state.isolatedRegion) {
+    return label.region_id === state.isolatedRegion || gatherer === state.isolatedRegion;
+  }
   if (
     state.hemisphere !== 'both' &&
     label.hemisphere !== 'midline' &&
@@ -237,7 +268,9 @@ export function labelAppearance(
     if (lobe) setPublished(color, lobe);
   }
   if (state.paint) {
-    const painted = label.region_id ? state.paint.colors.get(label.region_id) : undefined;
+    const painted =
+      state.paint.colors.get(label.region_id ?? '') ??
+      state.paint.colors.get(gathererOf(label, lookup) ?? '');
     if (painted) setPublished(color, painted);
     else color.set(tissueColor(tissue, tissuePalette));
   }
@@ -259,6 +292,7 @@ export const corticalLabel = (label: Label): boolean =>
  * Palette is independent of slice position, so dragging never rebuilds it. Where the surface
  * atlas's parcels cap the ribbon (`ribbonCapped`), a voxel the sampled atlas calls cortex lies
  * inside the white surface, which makes it white matter, as the cut's surfaces draw it.
+ * Alpha is 0 for a hidden label, else its gatherer's number, which the highlight compares.
  */
 export function createPalette(
   labels: readonly Label[],
@@ -268,6 +302,7 @@ export function createPalette(
   ribbonCapped = false,
 ): Float32Array {
   const palette = new Float32Array(labels.length * 4);
+  const numbers = lookup?.gatherers && gathererNumbers(lookup.regions!);
   const color = new Color();
   for (const [code, label] of labels.entries()) {
     const { visible } = labelAppearance(label, state, tissuePalette, lookup, color);
@@ -275,7 +310,8 @@ export function createPalette(
       color.set(tissuePalette.white);
       if (ghosting(state)) greyed(color);
     }
-    palette.set([color.r, color.g, color.b, Number(visible)], code * 4);
+    const alpha = numbers?.get(gathererOf(label, lookup) ?? '') ?? 1;
+    palette.set([color.r, color.g, color.b, visible ? alpha : 0], code * 4);
   }
   return palette;
 }

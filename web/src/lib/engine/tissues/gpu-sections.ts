@@ -29,6 +29,8 @@ import { labelTexture } from './label-sampling.ts';
 import {
   corticalLabel,
   createPalette,
+  gathererNumbers,
+  gatherersAt,
   ghostKey,
   labelVisible,
   usesNetworkColors,
@@ -218,6 +220,7 @@ export class TissueSections {
     const { regions, manifest, cabNp, networks17 } = this.model;
     return {
       regions,
+      gatherers: gatherersAt(regions, this.model.state.detail),
       networks: manifest.networks,
       ...(networks17 && { networks17 }),
       ...(cabNp && { cabNp }),
@@ -724,9 +727,11 @@ export class TissueSections {
   setHighlight(highlight: Highlight = {}): void {
     this.solids.highlight(highlight);
     this.whiteMatter?.setHighlight(highlight);
+    const numbers = gathererNumbers(this.model.regions);
     for (const layer of this.layers.values()) {
+      // A gatherer's number is negated, so that no label's code can equal it.
       const code = (region: string | null | undefined) =>
-        (region == null ? undefined : layer.codes.get(region)) ?? -1;
+        region == null ? -1 : (layer.codes.get(region) ?? -(numbers.get(region) ?? 1));
       layer.uniforms.highlightCodes.value.set(code(highlight.hovered), code(highlight.selected));
       layer.uniforms.highlightLifts.value.set(
         liftFor(highlight.hovered, highlight),
@@ -751,7 +756,7 @@ export class TissueSections {
     const label = this.current!.metadata.labels[code];
     return (
       (code === 0 && !state.isolatedRegion) ||
-      Boolean(label && labelVisible(label, state, { regions: this.model.regions }))
+      Boolean(label && labelVisible(label, state, this.paletteLookup))
     );
   }
 
@@ -773,7 +778,7 @@ export class TissueSections {
       // Cortex the volume puts inside the white surface is drawn as white matter, and named as none.
       const visible =
         label &&
-        labelVisible(label, state, { regions: this.model.regions }) &&
+        labelVisible(label, state, this.paletteLookup) &&
         !(this.ribbonCapped && corticalLabel(label));
       return {
         ...hit,

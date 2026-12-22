@@ -511,6 +511,16 @@ test('a sampled cut face lifts the code its pointed-at region is painted from', 
   sections.dispose();
 });
 
+test('a sampled cut face lifts the labels of the solid chosen over them', () => {
+  const { sections, layer, model, region } = fixture();
+  const unit = { id: 'learning:left:unit', constituent_regions: [region.id] };
+  model.regions.set(unit.id, unit);
+  sections.setHighlight({ selected: unit.id });
+  assert.deepEqual(layer.uniforms.highlightCodes.value.toArray(), [-1, -2]);
+  assert.equal(layer.uniforms.highlightLifts.value.y, HIGHLIGHT_LIFT.selected);
+  sections.dispose();
+});
+
 test('a sampled cut face goes back when the pointer leaves it', () => {
   const { sections, layer, region } = fixture();
   sections.setHighlight({ hovered: region.id });

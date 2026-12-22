@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import type { Manifest } from '../../types/index.ts';
+import type { Manifest, Region } from '../../types/index.ts';
+import { labelOf } from './labels.ts';
 import { nextbrainSystem } from './nextbrain-systems.ts';
 import { anatomies, readModel } from './test-support.ts';
 
@@ -22,4 +23,18 @@ for (const { id } of anatomies.anatomies) {
 test('the supraoptic decussation is hypothalamic, not a visual pathway', () => {
   assert.equal(nextbrainSystem({ source_label_id: 209 }), 'Hypothalamus');
   assert.equal(nextbrainSystem({ source_label_id: 10209 }, 'fr'), 'Hypothalamus');
+});
+
+test('a field drawn over several labels is grouped by them and named in both languages', () => {
+  const region = {
+    kind: 'structure',
+    atlas: 'nextbrain',
+    hemisphere: 'left',
+    source_name: 'dentate_gyrus',
+    source_label_id: null,
+    source_label_ids: [364, 365],
+  } as Region;
+  assert.equal(labelOf(region)!.name, 'Dentate gyrus');
+  assert.equal(labelOf(region, 'fr')!.name, 'Gyrus denté');
+  assert.equal(nextbrainSystem(region), 'Hippocampus');
 });

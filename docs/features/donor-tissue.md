@@ -28,7 +28,7 @@ Three donors are right hemispheres (P57-16, P41-16, P58-16) and two are left (P8
 
 The donors' labels follow NextBrain's full protocol. Planum segments with the simplified atlas, whose brainstem protocol redraws some labels under the same code. For each code, the Dice coefficient was computed between the full atlas's argmax and the argmax of the simplified atlas's priors on their shared grid. A label has a plate only when that Dice is at least 0.5 (`min_same_code_dice`).
 
-Of the 263 labels, 214 pass (median Dice 0.89). The 49 others name another region in the full protocol, among them the pons (0.01), the ventral tegmental area (0.02) and the periaqueductal grey (0.40). The substantia nigra, which Planum draws as one structure (label 9001), is compared as the union of the pars compacta and pars reticulata (0.54).
+Of the 263 labels, 214 pass (median Dice 0.89). The 49 others name another region in the full protocol, among them the pons (0.01), the ventral tegmental area (0.02) and the periaqueductal grey (0.40). The substantia nigra, which Planum draws as one structure (label 9001), is compared as the union of the pars compacta and pars reticulata (0.54). The layers of a [hippocampal field](internal-anatomy.md#hippocampal-fields) are compared one by one, and the field itself has no plate.
 
 ### Section index
 

@@ -15,4 +15,6 @@ test('the drawn volume is given only where it is under half of the region’s ow
   assert.equal(drawn(5), null);
   assert.equal(drawn(12), null);
   assert.equal(partlyDrawnVolume({ segmentation_volume_mm3: 4.9 }), null);
+  const whole = { posterior_volume_mm3: 10, segmentation_volume_mm3: 4.9 };
+  assert.equal(partlyDrawnVolume({ ...whole, whole_shape: { method: 'atlas' } }), null);
 });

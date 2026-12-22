@@ -540,6 +540,8 @@ export function createAnatomyCommands(
 
   /** A constituent of an overview structure: show it with its own layers, then frame it. */
   async function openConstituent(id: string) {
+    // One without a surface is shown on a cut.
+    if (model.regions.get(id)!.kind === 'tissue-region') return showRegion(id);
     const current = commands.begin();
     try {
       model.setInternalSystem(null);

@@ -154,7 +154,7 @@ Planum measures what it draws. The compiler writes each measurement to `validati
 
 | What is read | What was measured | Methods |
 | :--- | :--- | :--- |
-| The surface of a deep structure | Smoothing moves no point of the surface by more than 0.6 mm and moves no voxel centre across it | [Internal anatomy](https://planumatlas.com/docs/features/internal-anatomy.html) |
+| The surface of a deep structure | Smoothing moves no point of the surface by more than 0.6 mm and moves no voxel centre across it. A few thin structures are drawn from another surface, because their own voxels break into pieces | [Internal anatomy](https://planumatlas.com/docs/features/internal-anatomy.html) |
 | The outline of a deep structure | NextBrain and FreeSurfer’s aseg agree at Dice 0.77–0.89 for the caudate, putamen, thalamus, hippocampus and amygdala of both sides | [Segmentation agreement](https://planumatlas.com/docs/features/segmentation-agreement.html) |
 | A coordinate or map from an MNI template | After registration of two templates to this brain, deep grey matter and the lateral ventricles overlap its own at Dice 0.80–0.92 and cortex at 0.72–0.74; a point carried there and back returns within 0.06 mm (median) | [Published coordinates](https://planumatlas.com/docs/features/published-coordinates.html) |
 | A structure carried from the template | Its centre lands a median of 1.2 mm from this brain’s own (90th percentile 2.9 mm; 508 NextBrain structures). Median Dice is 0.37 overall and 0.12 under 20 mm³, so a structure under 100 mm³ takes no value from a registered map | [Registration landing](https://planumatlas.com/docs/features/registration-landing.html) |
@@ -189,7 +189,7 @@ Preparation scripts reconstruct, segment, track and register the subject once, a
 
 ## Getting started
 
-Open **[planumatlas.com](https://planumatlas.com/)**. To run the viewer locally you need Node.js 24 (`.nvmrc`) and a WebGL 2 browser. The published assets are in the repository, 977 MB under `public/`, so no Python build is needed to explore them.
+Open **[planumatlas.com](https://planumatlas.com/)**. To run the viewer locally you need Node.js 24 (`.nvmrc`) and a WebGL 2 browser. The published assets are in the repository, 1 GB under `public/`, so no Python build is needed to explore them.
 
 ```bash
 git clone --depth 1 https://github.com/JoshuaDuq/planumatlas.git
