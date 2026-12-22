@@ -70,7 +70,7 @@ On CDMD the higher of the two sides of NextBrain's medulla ends at surface z = �
 
 The cord is a hidden layer: `spinal-cord.glb` is downloaded only when shown, by **Display** › **Show spinal cord**, the <kbd>S</kbd> key, or `cord=1` in the URL. The switch is absent for a subject that publishes no cord, and the key then reports that none is published. Cord regions are solids, so the cut plane sections them (Fig. 1c). Under **Colour** › **Tissue** their caps are painted grey for grey matter and white for tracts. Under **T1 MRI** they are kept, as MRI-registered solids, and take the scan's grey (Fig. 1d). Cord regions belong to the system **Spinal cord** (Moelle épinière), follow the hemisphere filter, and are searchable in English and French in every detail level.
 
-The viewer draws no boundary between vertebral levels. The layer record lists the levels by name (`vertebral_levels`), and each region's note gives the cord's reach. **Linked MRI** shows the T1 through the cord without cord labels: its **Overlay** › **Segmentation** is aseg's, which has no label for the cord.
+The viewer draws no boundary between vertebral levels. The layer record lists the levels by name (`vertebral_levels`), and each region's note gives the cord's reach. **Linked MRI** shows the T1 through the cord without cord labels: its **Labels** › **Segmentation** is aseg's, which has no label for the cord.
 
 ## Validation
 

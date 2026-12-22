@@ -172,7 +172,6 @@ async function act(page, [action, a, b], files) {
   const find = (selector) => page.locator(selector).first();
   if (action === 'click') await page.getByRole(a, { name: b, exact: true }).first().click();
   else if (action === 'text') await page.getByText(a, { exact: true }).first().click();
-  else if (action === 'match') await page.getByText(new RegExp(a)).first().click();
   else if (action === 'css') await find(a).click();
   else if (action === 'press') await page.keyboard.press(a);
   else if (action === 'fill') await find(a).fill(b);
