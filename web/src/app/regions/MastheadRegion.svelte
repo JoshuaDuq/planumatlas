@@ -2,7 +2,6 @@
   import { untrack } from 'svelte';
   import { ASSET_BASE } from '../../../build/site.ts';
   import { fetchAsset } from '../../lib/core/assets/asset-cache.ts';
-  import { paintedLayerSources } from '../../lib/core/catalog/cortical-layers.ts';
   import { DISORDER_ATLAS } from '../../lib/core/catalog/disorder-effects.ts';
   import { labelOf } from '../../lib/core/catalog/labels.ts';
   import { domainName, functionsAt } from '../../lib/core/catalog/neuropsych-domains.ts';
@@ -346,7 +345,7 @@
 
   /** What on screen the provenance sheet's reference list cites. */
   function onScreen(current: View): OnScreen {
-    const { circuits, clinical, engine, engineState, lesion, strokeCases, corticalLayers } = world!;
+    const { circuits, clinical, engine, engineState, lesion, strokeCases } = world!;
     const deficit =
       current.explorer === 'deficits' && current.selectedDeficit
         ? clinical
@@ -361,7 +360,7 @@
       (tour && !route && tour.steps[step]!.tract) ||
       (lesion.tractView.status === 'ready' && lesion.selectedTract);
     // Each paint is cited only while drawn: not while a masthead choice lifts it, a disorder only
-    // on its atlas, the layers only once their file arrives.
+    // on its atlas.
     const disorder =
       !current.paintLifted && current.atlas === DISORDER_ATLAS
         ? engine.model.disorders?.disorders.find(({ id }) => id === current.disorderShown)
@@ -375,7 +374,6 @@
       cut: engineState.sections.mode,
       connectivitySeed: current.paintLifted ? null : current.connectivitySeed,
       disorder: disorder ?? null,
-      layers: paintedLayerSources(current, corticalLayers.data),
       tracts: drawnTracts && {
         id: drawnTracts.catalog.id,
         source: drawnTracts.catalog.source,

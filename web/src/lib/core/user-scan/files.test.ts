@@ -304,23 +304,10 @@ describe('the scan anatomy', () => {
 
   it('carries the group tables that name its regions, and no other', async () => {
     const manifest = json<Record<string, { file: string } | undefined>>('manifest.json');
-    // Its thalami are stimulated structures and its parcels have layers; it has no other atlas, and no Yeo networks.
-    expect(GROUP_TABLES.filter((key) => manifest[key])).toEqual([
-      'stimulation_responses',
-      'cortical_layers',
-    ]);
+    // Its thalami are stimulated structures; it has no other atlas, and no Yeo networks.
+    expect(GROUP_TABLES.filter((key) => manifest[key])).toEqual(['stimulation_responses']);
     const stimulation = json<StimulationResponses>(manifest['stimulation_responses']!.file);
     expect(Object.keys(stimulation.regions)).toEqual(['aseg:left:10', 'aseg:right:49']);
-    const published = await readJson<CorticalLayers>('cortical-layers.json');
-    const layers = json<CorticalLayers>(manifest['cortical_layers']!.file);
-    const parcels = ['desikan:left:11', 'desikan:left:28', 'desikan:right:11', 'desikan:right:28'];
-    expect(Object.keys(layers.regions)).toEqual(parcels);
-    for (const id of parcels) expect(layers.regions[id], id).toEqual(published.regions[id]);
-    expect(layers.cells.regions).toEqual({});
-    const { regions } = json<{ regions: Region[] }>('manifest.json');
-    expect(() =>
-      validateCorticalLayers(layers, new Map(regions.map((region) => [region.id, region]))),
-    ).not.toThrow();
   });
 
   it('serves the MRI, segmentation and cut volumes their metadata names', async () => {
@@ -505,9 +492,12 @@ describe('a scan with fitted surfaces', () => {
         FSAVERAGE_ATLASES.map((atlas) => {
           const own = manifest.regions.filter((r) => r.atlas === atlas && r.hemisphere === side);
           const cortex = own.filter((r) => r.kind === 'cortex');
-          // Destrieux's front half is the precentral gyrus, a label of the body map's strip.
+          // Destrieux's front half is the precentral gyrus, a label of the body map's strip, and
+          // Julich-Brain's back half the primary visual area, one of the twelve with cell counts.
           const [back, front] = [
-            cortex[0]!,
+            atlas === 'julich'
+              ? cortex.find((r) => r.source_name === 'Area hOc1 (V1, 17, CalcS)')!
+              : cortex[0]!,
             atlas === 'destrieux'
               ? cortex.find((r) => r.source_name === 'G_precentral')!
               : cortex.at(-1)!,
@@ -1161,7 +1151,10 @@ describe('a scan with fitted surfaces', () => {
         await readJson('network-connectivity.json'),
       );
       const layers = decoded<CorticalLayers>(fitted, manifest['cortical_layers']!.file);
-      expect(Object.keys(layers.regions)).toHaveLength(20);
+      expect(Object.keys(layers.cells.regions)).toEqual([
+        picks['julich:left']!.back,
+        picks['julich:right']!.back,
+      ]);
       expect(() => validateCorticalLayers(layers, atlas.regions)).not.toThrow();
     } finally {
       atlas.dispose();

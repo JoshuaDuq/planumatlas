@@ -615,13 +615,12 @@ describe('the stage key', () => {
     assert.equal(scene.engine.model.settings.atlas, other.id);
   });
 
-  test('STATE-68 · another atlas keeps the reader’s highlights and layer IV, which every atlas carries, and lifts any other paint', async () => {
+  test('STATE-68 · another atlas keeps the reader’s highlights and lifts any other paint', async () => {
     const scene = createScene();
     const atlas = scene.engine.model.settings.atlas;
     const other = scene.engine.model.manifest.atlases.find((entry) => entry.id !== atlas)!;
     for (const [id, lifted] of [
       ['highlight:destrieux:left:30:blue', false],
-      [`layers:${atlas}`, false],
       ['connectivity:julich:left:1', true],
     ] as const) {
       scene.session.showPaint();

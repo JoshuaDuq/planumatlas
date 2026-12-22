@@ -135,7 +135,7 @@
     cerebellarFunctions?: CerebellarFunctions | null;
     /** The manifest's striatal network atlas, for its confidence threshold. */
     striatalNetworks?: StriatalNetworks | null;
-    /** BigBrain's cortical layers; none on an anatomy that publishes none. */
+    /** BigBrain's layer cell densities; none on an anatomy that publishes none. */
     corticalLayers?: CorticalLayersStore | null;
     manifest?: Manifest;
     /** Each cortical region's mean thickness; none on an anatomy that publishes none. */
@@ -144,11 +144,6 @@
     networks17?: Networks17 | null;
     /** Each region's shares of those networks, downloaded when a region's networks first open. */
     regionNetworks17?: Networks17Store | null;
-    /** The stage paints layer IV's share now. */
-    layersPainted?: boolean;
-    /** Paints layer IV's share; null where the stage cannot show it. */
-    paintLayers?: (() => void) | null;
-    restoreLayers?: () => void;
     /** Keyboard activation frames immediately, as the F shortcut does. */
     onfocus: (options: { immediate: boolean }) => void;
     /** Keyboard isolation frames the selected region immediately. */
@@ -223,9 +218,6 @@
     regionThickness = null,
     networks17 = null,
     regionNetworks17 = null,
-    layersPainted = false,
-    paintLayers = null,
-    restoreLayers = () => {},
     onfocus,
     onisolate,
     onhide,
@@ -561,16 +553,7 @@
       {/if}
       {@render comparison?.()}
       {#if LayersSection}
-        <LayersSection
-          {region}
-          {lang}
-          layers={corticalLayers}
-          {manifest}
-          {onregion}
-          painted={layersPainted}
-          onpaint={paintLayers}
-          onrestore={restoreLayers}
-        />
+        <LayersSection {region} {lang} layers={corticalLayers} />
       {/if}
       {#if ReceptorSection}
         <ReceptorSection {region} {lang} {receptors} />

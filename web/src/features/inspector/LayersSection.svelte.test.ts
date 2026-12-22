@@ -9,25 +9,13 @@ import './inspector.css';
 import LayersSection from './LayersSection.svelte';
 
 const MOTOR = { id: 'julich:left:4', atlas: 'julich', kind: 'cortex' } as Region;
-const SENSORY = { id: 'hcp-mmp:left:9', atlas: 'hcp-mmp', kind: 'cortex' } as Region;
-const HIPPOCAMPUS = { id: 'hcp-mmp:left:120', atlas: 'hcp-mmp', kind: 'cortex' } as Region;
-const PUTAMEN = { id: 'aseg:left:12', atlas: 'aseg', kind: 'structure' } as Region;
-const regions = new Map(
-  [MOTOR, SENSORY, HIPPOCAMPUS, PUTAMEN].map((region) => [region.id, region]),
-);
+const UNSAMPLED = { id: 'julich:left:5', atlas: 'julich', kind: 'cortex' } as Region;
+const HCP = { id: 'hcp-mmp:left:9', atlas: 'hcp-mmp', kind: 'cortex' } as Region;
+const regions = new Map([MOTOR, UNSAMPLED, HCP].map((region) => [region.id, region]));
 
 const published: CorticalLayers = {
   id: 'cortical-layers',
-  source: { paper: 'https://doi.org/paper', collection: 'https://doi.org/collection' },
   layers: ['I', 'II', 'III', 'IV', 'V', 'VI'],
-  layer_iv_scale: [
-    { from: 0, color: [231, 225, 239] },
-    { from: 0.07, color: [185, 120, 205] },
-  ],
-  regions: {
-    'julich:left:4': [80, 90, 310, 50, 220, 250],
-    'hcp-mmp:left:9': [100, 100, 300, 117, 190, 193],
-  },
   cells: {
     datasets: [
       {
@@ -71,80 +59,46 @@ function layersStore() {
   return { store, asked, answer };
 }
 
-async function shown(region: Region, props: Record<string, unknown> = {}) {
-  const calls: string[] = [];
+async function shown(region: Region) {
   const layers = layersStore();
-  const screen = await render(LayersSection, {
-    region,
-    lang: 'en',
-    layers: layers.store,
-    painted: false,
-    onpaint: () => calls.push('paint'),
-    onrestore: () => calls.push('restore'),
-    ...props,
-  });
-  return { ...layers, calls, screen };
+  const screen = await render(LayersSection, { region, lang: 'en', layers: layers.store });
+  return { ...layers, screen };
 }
 
-test('INSP-58 · a cortical parcel downloads the layers once and shows its six shares, with its area’s cells', async () => {
-  const { store, asked, answer, screen } = await shown(PUTAMEN);
-  // A structure asks for nothing; the first cortical region asks once.
+test('INSP-58 · a Julich-Brain area downloads the densities once and lists its cells by layer', async () => {
+  const { store, asked, answer, screen } = await shown(HCP);
+  // Another atlas's parcel asks for nothing; the first Julich-Brain area asks once.
   expect(asked).toHaveLength(0);
-  await screen.rerender({ region: SENSORY });
+  await screen.rerender({ region: UNSAMPLED });
   await screen.rerender({ region: MOTOR });
   expect(asked).toHaveLength(1);
   answer(published);
   await expect.poll(() => store.state.status).toBe('ready');
   const section = details()!;
-  expect(text(section.querySelector('summary')!)).toBe('Cortical layers (BigBrain)');
+  expect(text(section.querySelector('summary')!)).toBe('Cell density by layer (BigBrain)');
   section.open = true;
   // Cell by cell, as a screen reader reads the table: each row headed by its layer.
+  expect(cells(section, 'thead tr')).toEqual([['Layer', 'Cells per (0.1 mm)³']]);
   expect(cells(section, 'tbody tr')).toEqual([
-    ['I', '8.0', '30.5 ± 9.5'],
-    ['II', '9.0', '79.5 ± 23.7'],
-    ['III', '31.0', '50.3 ± 12.3'],
-    ['IV', '5.0', '49.9 ± 24.5'],
-    ['V', '22.0', '45.8 ± 8.7'],
-    ['VI', '25.0', '43.8 ± 7.9'],
+    ['I', '30.5 ± 9.5'],
+    ['II', '79.5 ± 23.7'],
+    ['III', '50.3 ± 12.3'],
+    ['IV', '49.9 ± 24.5'],
+    ['V', '45.8 ± 8.7'],
+    ['VI', '43.8 ± 7.9'],
   ]);
   expect(
     [...section.querySelectorAll('tbody th')].map((cell) => cell.getAttribute('scope')),
   ).toEqual(Array(6).fill('row'));
-  expect(cells(section, 'thead tr')[0]!.slice(0, 2)).toEqual(['Layer', 'Share of thickness (%)']);
-  expect(section.querySelectorAll('thead th')[2]!.textContent).toBe('Cells per (0.1 mm)³');
-  expect(text(section)).toContain('the mean over 9 image patches of Area 4a (PreCG)');
+  expect(text(section)).toContain('Mean over 9 image patches of Area 4a (PreCG) in BigBrain');
   expect([...section.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual([
-    'https://doi.org/paper',
-    'https://doi.org/collection',
     'https://doi.org/cells',
   ]);
   await expectAxeClean();
-  // Another atlas's parcel has no cells column; one without shares has no section.
-  await screen.rerender({ region: SENSORY });
-  expect(cells(details()!, 'thead tr')).toEqual([['Layer', 'Share of thickness (%)']]);
-  expect(details()!.querySelectorAll('a')).toHaveLength(2);
-  await screen.rerender({ region: HIPPOCAMPUS });
+  // An area without counts has no section, and asks for nothing more.
+  await screen.rerender({ region: UNSAMPLED });
   expect(details()).toBeNull();
   expect(asked).toHaveLength(0);
-});
-
-test('INSP-60 · Paint asks for layer IV; once painted a ruled strip names it with Restore; another tab offers none', async () => {
-  const { store, answer, calls, screen } = await shown(MOTOR);
-  answer(published);
-  await expect.poll(() => store.data).not.toBeNull();
-  details()!.open = true;
-  await userEvent.click(page.getByRole('button', { name: 'Paint layer IV across the cortex' }));
-  expect(calls).toEqual(['paint']);
-  await screen.rerender({ painted: true });
-  const status = details()!.querySelector('[role="status"]')!;
-  expect(text(status)).toBe(
-    'On the brain: layer IV’s share of the cortex’s thickness, from BigBrain. Restore previous view',
-  );
-  expect(page.getByRole('button', { name: 'Paint layer IV across the cortex' }).query()).toBeNull();
-  await userEvent.click(page.getByRole('button', { name: 'Restore previous view' }));
-  expect(calls).toEqual(['paint', 'restore']);
-  await screen.rerender({ painted: false, onpaint: null });
-  expect(page.getByRole('button', { name: 'Paint layer IV across the cortex' }).query()).toBeNull();
 });
 
 test('INSP-58 · a failed download says so and Retry asks again', async () => {
@@ -152,10 +106,10 @@ test('INSP-58 · a failed download says so and Retry asks again', async () => {
   answer(new Error('offline'));
   await expect.poll(() => store.state.status).toBe('error');
   details()!.open = true;
-  expect(text(details()!)).toContain('The layers could not be downloaded.');
+  expect(text(details()!)).toContain('The cell densities could not be downloaded.');
   await userEvent.click(page.getByRole('button', { name: 'Retry' }));
   expect(asked).toHaveLength(1);
   answer(published);
   await expect.poll(() => store.data).not.toBeNull();
-  expect(text(details()!.querySelector('summary')!)).toBe('Cortical layers (BigBrain)');
+  expect(text(details()!.querySelector('summary')!)).toBe('Cell density by layer (BigBrain)');
 });

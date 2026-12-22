@@ -1,7 +1,6 @@
 import { untrack } from 'svelte';
 import type { FunctionalConnectivity } from '../core/catalog/functional-connectivity.ts';
 import type { DisorderEffects } from '../core/catalog/disorder-effects.ts';
-import type { CorticalLayers } from '../core/catalog/cortical-layers.ts';
 import type { NeuropsychDomains } from '../core/catalog/neuropsych-domains.ts';
 import type { ClinicalCatalog } from '../core/clinical/catalog.ts';
 import { isIndependentTractReference } from '../core/diffusion/presentation.ts';
@@ -56,8 +55,6 @@ export function syncPaint(
     lesion?: { readonly paint: LesionPaint | null };
     connectivity?: FunctionalConnectivity | null;
     disorders?: DisorderEffects | null;
-    /** BigBrain's cortical layers, downloaded when a region's sheet first asks. */
-    layers?: { readonly data: CorticalLayers | null };
     /** The reader's maps; a function is painted against one drawn alone. */
     userMap?: { readonly drawnMaps: readonly unknown[] };
     /** The reader's highlights, painted while nothing else is. */
@@ -69,7 +66,6 @@ export function syncPaint(
       paintFor(view.current, {
         ...sources,
         lesion: sources.lesion?.paint ?? null,
-        layers: sources.layers?.data ?? null,
         mapsDrawn: sources.userMap?.drawnMaps.length ?? 0,
         highlights: sources.highlights?.list ?? [],
       }),

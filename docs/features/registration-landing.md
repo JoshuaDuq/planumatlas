@@ -110,7 +110,7 @@ A name without shares is weaker than shares, on purpose. It does not say how muc
 
 The landing radius covers nine structures in ten. One in ten lands further off than the neighbourhood that was read.
 
-Cortical parcels carried as volumes overlap at a Dice of 0.32–0.79 (median 0.62; 68 parcels of the record). Cortical layers reach this brain through surface registration instead ([cortical atlases](cortical-atlases.md)), which this benchmark does not measure.
+Cortical parcels carried as volumes overlap at a Dice of 0.32–0.79 (median 0.62; 68 parcels of the record).
 
 ## Code availability
 

@@ -522,7 +522,6 @@ describe('DataBar lists', () => {
   test('STAGE-74 · a paint a region’s sheet asks for names itself in the Colour list, its note and the summary', async () => {
     const view = await wide(barProps());
     for (const [id, name, set] of [
-      ['layers:hcp-mmp', 'Layer IV', /^Set by a region’s sheet: layer IV’s share/],
       ['disorder:scz', 'Disorder', /^Set by a region’s sheet: one disorder’s/],
       ['connectivity:julich:left:1', 'Connectivity', /connectivity with the area named in the key/],
     ] as const) {
@@ -532,9 +531,9 @@ describe('DataBar lists', () => {
       expect(el(summary()).getAttribute('aria-label')).toContain(`Colour ${name},`);
     }
     await view.rerender({
-      bar: barProps({ lang: 'fr', paint: { id: 'layers:hcp-mmp', colors: new Map() } }),
+      bar: barProps({ lang: 'fr', paint: { id: 'disorder:scz', colors: new Map() } }),
     });
-    expect(chosen('Couleur')).toBe('Couche IV');
+    expect(chosen('Couleur')).toBe('Trouble');
   });
 
   test('an atlas a function set names the tab beside it, and its note the atlas that comes back', async () => {

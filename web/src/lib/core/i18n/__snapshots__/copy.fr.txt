@@ -715,13 +715,11 @@
    "lesion": "Lésion",
    "highlight": "Vos surlignages",
    "connectivity": "Connectivité",
-   "disorder": "Trouble",
-   "layers": "Couche IV"
+   "disorder": "Trouble"
   },
   "paintTitles": {
    "connectivity": "La carte montre la connectivité fonctionnelle au repos avec l’aire nommée dans la légende (moyenne de groupe de 200 adultes). Choisissez une couleur pour la remplacer.",
    "disorder": "Choisi dans la fiche d’une région<NNBSP>: les différences patients-témoins d’un trouble (consortium ENIGMA) sur Desikan-Killiany. Choisissez une couleur pour la remplacer.",
-   "layers": "Choisi dans la fiche d’une région<NNBSP>: la part de la couche IV dans l’épaisseur du cortex de chaque parcelle, d’après un seul cerveau histologique (BigBrain). Choisissez une couleur pour la remplacer.",
    "highlight": "Choisi par vous<NNBSP>: les régions que vous avez surlignées, dans les couleurs choisies<NNBSP>; vos marques personnelles, pas des données. Choisissez une couleur pour la remplacer.",
    "function": "L’onglet Fonctions indique les régions où les études rapportent une activation (Neurosynth). Choisissez une couleur pour la remplacer.",
    "deficit": "Choisi dans l’onglet Déficits<NNBSP>: les régions citées par les constats du déficit ouvert, une couleur par constat. Choisissez une couleur pour la remplacer.",
@@ -1047,7 +1045,7 @@
   "networks": "Réseaux fonctionnels",
   "functional": "Divisions fonctionnelles",
   "receptors": "Empreintes de récepteurs",
-  "corticalLayers": "Couches corticales (BigBrain)",
+  "corticalLayers": "Densité cellulaire par couche (BigBrain)",
   "stimulation": "Réponses à la stimulation",
   "stimulationFtract": "Réponses à la stimulation (F-TRACT)",
   "functionalConnectivity": "Connectivité fonctionnelle (HCP)",
@@ -1548,36 +1546,20 @@
   "constituentCutOnly": "Coupe seulement"
  },
  "layers": {
-  "heading": "Couches corticales (BigBrain)",
-  "tableCaption": "La part de chaque couche dans l’épaisseur du cortex de cette parcelle, et les cellules qui y sont comptées là où son aire a été échantillonnée",
+  "heading": "Densité cellulaire par couche (BigBrain)",
+  "tableCaption": "La densité des cellules comptées dans chaque couche corticale de cette aire",
   "columns": {
    "layer": "Couche",
-   "share": "Part de l’épaisseur (%)",
    "cells": "Cellules par (0,1<NNBSP>mm)³"
   },
   "patches": [
-   "[\"Alpha\",\"\"] → \"Pour , la densité cellulaire est la moyenne sur Alpha images de ce même cerveau, ± un écart-type. Le décompte inclut tous les corps cellulaires détectés par l’algorithme, y compris ceux des cellules non neuronales.\"",
-   "[\"\",\"Alpha\"] → \"Pour Alpha, la densité cellulaire est la moyenne sur  images de ce même cerveau, ± un écart-type. Le décompte inclut tous les corps cellulaires détectés par l’algorithme, y compris ceux des cellules non neuronales.\""
+   "[\"Alpha\",\"\"] → \"Moyenne sur Alpha images de  dans BigBrain, le cerveau d’un homme de 65 ans examiné après sa mort, ± un écart-type. Les couches ont été tracées à la main.\"",
+   "[\"\",\"Alpha\"] → \"Moyenne sur  images de Alpha dans BigBrain, le cerveau d’un homme de 65 ans examiné après sa mort, ± un écart-type. Les couches ont été tracées à la main.\""
   ],
-  "paint": "Peindre la couche IV sur tout le cortex",
-  "compare": "Comparer les couches corticales",
-  "shown": "Sur le cerveau<NNBSP>: la part de la couche IV dans l’épaisseur du cortex, d’après BigBrain.",
-  "note": "Un réseau de neurones a segmenté les six couches corticales de BigBrain, le cerveau d’un homme de 65 ans examiné après sa mort. Avant le post-traitement, il a correctement classé en moyenne 83<NNBSP>% des points des régions de test exclues de l’entraînement. Sa confiance est la plus faible pour la couche IV<NNBSP>: il en donne environ 8<NNBSP>% dans l’aire motrice 4a, contre 1<NNBSP>% pour les couches tracées à la main sur ce même cerveau. Le recalage et le nom des parcelles permettent de reporter ces estimations sur le cerveau affiché.",
-  "basis": "Chaque part est l’épaisseur moyenne de la couche, pondérée par la surface, divisée par la somme des moyennes des six couches. Une rétraction uniforme du tissu ne change pas ce rapport.",
-  "failed": "Les couches n’ont pas pu être téléchargées.",
+  "note": "Le décompte inclut tous les corps cellulaires détectés par l’algorithme, y compris ceux des cellules non neuronales. Les densités sont reportées sur le cerveau affiché d’après le nom de l’aire et sont les mêmes des deux côtés.",
+  "failed": "Les densités cellulaires n’ont pas pu être téléchargées.",
   "retry": "Réessayer",
-  "paper": "Article (Wagstyl et al. 2020)",
-  "collection": "Couches (BigBrainWarp)",
-  "cellData": "Cellules (EBRAINS)",
-  "keyTitle": "Part de la couche IV dans l’épaisseur du cortex",
-  "step": [
-   "[\"Alpha\",\"\"] → \"Alpha ou plus\"",
-   "[\"\",\"Alpha\"] → \"de  à moins de Alpha\""
-  ],
-  "keyNote": [
-   "[\"Alpha\"] → \"BigBrain, un seul cerveau histologique<NNBSP>; plus foncé, plus grande. undefined n’ont pas six couches ou trop peu de données.\"",
-   "[\"\"] → \"BigBrain, un seul cerveau histologique<NNBSP>; plus foncé, plus grande. undefined n’ont pas six couches ou trop peu de données.\""
-  ]
+  "cellData": "Cellules (EBRAINS)"
  },
  "lesion": {
   "radius": "Rayon",
@@ -4776,70 +4758,6 @@
   "loading": "Lecture de la carte du langage et des étiquettes…",
   "error": "Impossible de faire correspondre les grilles du langage et des étiquettes.",
   "mriError": "Impossible d’ouvrir l’IRM liée."
- },
- "layer-profiles": {
-  "context": "BigBrain · un seul cerveau étudié après la mort. Les barres représentent les épaisseurs relatives dans chaque parcelle, indépendamment du cerveau à l’écran.",
-  "choose": "Choisir les parcelles",
-  "plot": "Voir les profils",
-  "layer": "Couche à comparer",
-  "depth": "Profondeur depuis la pie-mère",
-  "key": "Le trait vertical marque la même profondeur relative dans chaque barre. La bande en surbrillance correspond à la couche choisie.",
-  "pia": "Pie-mère",
-  "white": "Substance blanche",
-  "reference": "Référence",
-  "difference": "Écart à la référence en points de pourcentage",
-  "cursor": [
-   "[\"Alpha\",\"\"] → \"Alpha · couche \"",
-   "[\"\",\"Alpha\"] → \" · couche Alpha\""
-  ],
-  "depthRange": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"La couche Alpha s’étend de  à Alpha\"",
-   "[\"\",\"Alpha\",\"\"] → \"La couche  s’étend de Alpha à \""
-  ],
-  "open": [
-   "[\"Alpha\"] → \"Ouvrir Alpha sur le cerveau\"",
-   "[\"\"] → \"Ouvrir  sur le cerveau\""
-  ],
-  "remove": [
-   "[\"Alpha\"] → \"Retirer Alpha\"",
-   "[\"\"] → \"Retirer \""
-  ],
-  "suggestion": "La première paire illustre le plus grand écart à la référence pour la part de la couche IV dans cet atlas.",
-  "search": "Nom ou code de la parcelle",
-  "clear": "Effacer la recherche",
-  "side": "Hémisphère",
-  "both": "Les deux",
-  "order": "Tri selon la part de la couche",
-  "high": "Part décroissante",
-  "low": "Part croissante",
-  "patchesOnly": "Aires avec comptage cellulaire seulement",
-  "matched": [
-   "[\"Alpha\",\"\"] → \"Alpha parcelles sur  avec un profil\"",
-   "[\"\",\"Alpha\"] → \" parcelles sur Alpha avec un profil\""
-  ],
-  "limit": "Retirez une parcelle avant d’en ajouter une.",
-  "number": [
-   "[\"Alpha\",\"\"] → \"Alpha / \"",
-   "[\"\",\"Alpha\"] → \" / Alpha\""
-  ],
-  "empty": "Aucune parcelle ne correspond à ces filtres.",
-  "previous": "Précédent",
-  "next": "Suivant",
-  "selected": "Sélection",
-  "add": "Ajouter",
-  "cells": "Cellules par (0,1<NNBSP>mm)³",
-  "cellNote": "Moyenne ± écart-type des images. Le comptage inclut tous les corps cellulaires segmentés. Les deux hémisphères renvoient au même échantillon pour une aire. Les cellules ont été comptées dans quelques images par aire, les épaisseurs moyennées sur toute la parcelle.",
-  "patches": [
-   "[\"Alpha\"] → \"Alpha images\"",
-   "[\"\"] → \" images\""
-  ],
-  "missing": "Aucun comptage cellulaire pour les autres parcelles.",
-  "csv": "Enregistrer les six couches en CSV",
-  "sources": "Méthode et sources",
-  "method": "La largeur de chaque bande représente l’épaisseur moyenne d’une couche, pondérée par la surface, divisée par la somme des six moyennes. Le cumul de ces parts donne un profil schématique. Sur une limite interne, le trait indique la couche la plus profonde des deux. À 100<NNBSP>%, il indique la dernière bande.",
-  "basis": "Après recalage sur fsaverage, les couches sont associées aux parcelles par leur nom et leur hémisphère. Ces moyennes par parcelle ne permettent ni de localiser une couche sur une IRM ni de mesurer son épaisseur en millimètres.",
-  "licence": "BigBrain et comptages cellulaires · CC BY-NC-SA 4.0",
-  "counts": "Comptage cellulaire · Dickscheid et coll. (EBRAINS)"
  },
  "morphometry": {
   "more": "Afficher plus",

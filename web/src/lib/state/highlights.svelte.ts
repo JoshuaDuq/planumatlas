@@ -96,15 +96,11 @@ export type HighlightsStore = ReturnType<typeof createHighlights>;
  * choice lifted with them ends, as a new paint ends the others, so it does not take the stage back.
  */
 export function showOverLift(
-  session: Pick<
-    SessionStore,
-    'setConnectivitySeed' | 'setDisorderShown' | 'setLayersShown' | 'showPaint'
-  >,
+  session: Pick<SessionStore, 'setConnectivitySeed' | 'setDisorderShown' | 'showPaint'>,
   lesion: Pick<LesionStore, 'mode' | 'setMode'>,
 ): void {
   session.setConnectivitySeed(null);
   session.setDisorderShown(null);
-  session.setLayersShown(false);
   if (lesion.mode !== 'lesion') lesion.setMode('lesion');
   session.showPaint();
 }

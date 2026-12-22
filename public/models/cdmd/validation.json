@@ -5336,28 +5336,9 @@
     "named_on_surface": 264
   },
   "cortical_layers": {
-    "parcels": 1220,
-    "largest_sum_error": 4.440892098500626e-16,
-    "hcp_mmp_layer_iv": {
-      "left": {
-        "layer_iv_motor": 0.0801,
-        "layer_iv_somatosensory": 0.0986,
-        "layer_iv_visual": 0.2062,
-        "layer_iv_quantile_0.75": 0.0908,
-        "visual_rank": 0.994,
-        "areas": 175
-      },
-      "right": {
-        "layer_iv_motor": 0.0724,
-        "layer_iv_somatosensory": 0.1173,
-        "layer_iv_visual": 0.245,
-        "layer_iv_quantile_0.75": 0.0911,
-        "visual_rank": 0.994,
-        "areas": 177
-      }
-    },
-    "regions": 1220,
-    "cell_regions": 24
+    "areas": 12,
+    "patches": 114,
+    "regions": 24
   },
   "cortical_thickness": {
     "largest_difference_from_freesurfer_tables_mm": {

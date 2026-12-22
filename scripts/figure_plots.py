@@ -22,14 +22,7 @@ MODEL = ROOT / "public" / "models" / "cdmd"
 FONT = ROOT / "docs" / "_static" / "fonts" / "source-sans-3-latin-wght-normal.woff2"
 INKS = {"light": "#000000", "dark": "#e6edf3"}
 # Wong, B. Points of view: Color blindness. Nat. Methods 8, 441 (2011).
-BLUE, ORANGE, GREEN, VERMILLION, SKY, PURPLE = (
-    "#0072b2",
-    "#e69f00",
-    "#009e73",
-    "#d55e00",
-    "#56b4e9",
-    "#cc79a7",
-)
+BLUE, ORANGE = "#0072b2", "#e69f00"
 TEXT_PT = 7
 STRUCTURES = ("caudate", "putamen", "thalamus", "hippocampus", "amygdala")
 
@@ -307,10 +300,10 @@ def division_matrix(figure, ink: str) -> None:
     ax.tick_params(axis="y", length=0)
 
 
-def stepped_histogram(ax, values, edges, steps, below, ink, rules=None):
+def stepped_histogram(ax, values, edges, steps, below, ink):
     """A histogram whose bars take the colour of the viewer's step they fall in.
 
-    The dashed rules mark the steps. They run the height of the axes, or to `rules` times the tallest bar.
+    The dashed rules mark the steps.
     """
     import numpy as np
 
@@ -324,65 +317,9 @@ def stepped_histogram(ax, values, edges, steps, below, ink, rules=None):
         for centre in centres
     ]
     ax.bar(centres, counts, width=np.diff(edges), color=colours, linewidth=0)
-    dashed = {"color": ink, "linewidth": 0.5, "linestyle": (0, (3, 2))}
     for step in steps:
-        if step["from"] <= edges[0]:
-            continue
-        if rules is None:
-            ax.axvline(step["from"], **dashed)
-        else:
-            ax.plot([step["from"]] * 2, [0, counts.max() * rules], **dashed)
-    return counts
-
-
-def layer_iv(figure, ink: str) -> None:
-    """Layer IV's share of cortical thickness over the HCP-MMP parcels, in the viewer's four steps."""
-    import numpy as np
-
-    record = published("cortical-layers.json")
-    shares = {
-        area: layers[3] / 1000
-        for area, layers in record["regions"].items()
-        if area.startswith("hcp-mmp:")
-    }
-    # Whole bins of half a percent that hold every parcel, primary visual cortex included.
-    low = np.floor(min(shares.values()) * 200) / 200
-    high = np.ceil(max(shares.values()) * 200) / 200
-    ax = axes(figure, ink, (0.13, 0.19, 0.83, 0.74))
-    counts = stepped_histogram(
-        ax,
-        list(shares.values()),
-        np.arange(low, high + 0.0001, 0.005),
-        record["layer_iv_scale"],
-        GREEN,
-        ink,
-        rules=1.04,
-    )
-    # The names stand above the dashed rules, so that neither crosses the other.
-    top = counts.max() * 1.3
-    for at, (name, index) in enumerate((("Area 4", 8), ("Area 3b", 9), ("V1", 1))):
-        share = shares[f"hcp-mmp:left:{index}"]
-        ax.annotate(
-            name,
-            (share, 0),
-            (share, top * (0.97 - 0.09 * at)),
-            color=ink,
-            ha="center",
-            va="top",
-            arrowprops={
-                "arrowstyle": "-",
-                "color": ink,
-                "linewidth": 0.5,
-                "shrinkA": 1,
-                "shrinkB": 0,
-            },
-        )
-    ax.set_ylim(0, top)
-    ax.set_xlim(low, high)
-    ticks = [0.05, 0.1, 0.15, 0.2, 0.25]
-    ax.set_xticks(ticks, [f"{tick * 100:.0f}" for tick in ticks])
-    ax.set_xlabel("Layer IV share of cortical thickness (%)", fontsize=TEXT_PT)
-    ax.set_ylabel(f"HCP-MMP parcels (count, n = {len(shares)})", fontsize=TEXT_PT)
+        if step["from"] > edges[0]:
+            ax.axvline(step["from"], color=ink, linewidth=0.5, linestyle=(0, (3, 2)))
 
 
 def disorder_effects(figure, ink: str) -> None:
@@ -453,7 +390,6 @@ PLOTS = {
     "landing": landing,
     "template-dice": template_dice,
     "division-matrix": division_matrix,
-    "layer-iv": layer_iv,
     "disorder-effects": disorder_effects,
     "connectivity-r": connectivity_r,
 }
