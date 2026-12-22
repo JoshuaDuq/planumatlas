@@ -2,7 +2,10 @@
 import { afterEach, expect, test } from 'vitest';
 import { cleanup, render } from 'vitest-browser-svelte';
 import { page } from 'vitest/browser';
+import mni152 from '../../../../public/models/mni152/manifest.json' with { type: 'json' };
+import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
 import type { LesionStore } from '../../lib/state/lesion.svelte.ts';
+import type { CoordinateSpaces } from '../../lib/types/index.ts';
 import '../../styles/index.css';
 import { POPOVER_WIDTH } from '../stage/place-popover.ts';
 import LesionPopover from './LesionPopover.svelte';
@@ -124,10 +127,35 @@ test('with the report in the panel in front, it offers neither Show the report n
     onReport() {},
   });
   // The placed centre is still said.
-  await expect.element(page.getByText('−35.5, −9.5, +63.5 mm')).toBeVisible();
+  await expect.element(page.getByText('Centre −35.5, −9.5, +63.5 mm surface RAS')).toBeVisible();
+  expect(page.getByText('drawn size', { exact: false }).query()).toBeNull();
   expect(page.getByRole('button', { name: 'Show the report' }).query()).toBeNull();
   expect(page.getByRole('button', { name: 'Remove' }).query()).toBeNull();
   shown = false;
   await expect.element(page.getByRole('button', { name: 'Show the report' })).toBeVisible();
   await expect.element(page.getByRole('button', { name: 'Remove' })).toBeVisible();
+});
+
+test('on the MNI template the centre is in its own millimetres, and the radius says it is drawn', async () => {
+  await loadTemplateCopy('mni152');
+  render(LesionPopover, {
+    lesion: {
+      kind: 'lesion',
+      sphere: { centre: [-20, -41, -48], radius: 3 },
+      radius: 3,
+    } as unknown as LesionStore,
+    spaces: mni152.coordinate_spaces as unknown as CoordinateSpaces,
+    lang: 'en',
+    placing: false,
+    onPlacing() {},
+    reportShown: () => true,
+    onReport() {},
+  });
+  await expect
+    .element(page.getByText('Centre −21.7, −63.1, −34.8\u202fmm MNI', { exact: true }))
+    .toBeVisible();
+  // The radius beside it is not.
+  await expect
+    .element(page.getByText('Lengths are at the drawn size, 0.9 of the template’s own.'))
+    .toBeVisible();
 });

@@ -4,7 +4,8 @@ import { page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
 import { AssetError, reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
 import { createRegionThicknessStore } from '../../lib/state/cortical-thickness.svelte.ts';
-import type { Region } from '../../lib/types/index.ts';
+import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
+import type { Manifest, Region } from '../../lib/types/index.ts';
 import './inspector.css';
 import RegionFacts from './RegionFacts.svelte';
 
@@ -129,5 +130,94 @@ describe('THICK-05 the measurements of a cortical region', () => {
     await open();
     await expect.poll(status).toBe('The thickness measurement could not be loaded.');
     expect(cell()!.querySelector('button')).toBeNull();
+  });
+});
+
+test('the centroid is in surface RAS on a person, and in MNI millimetres on the template, whose area and volume are drawn', async () => {
+  const facts = () =>
+    [...document.querySelectorAll('.facts dt')].map((term) => [
+      term.textContent!.trim(),
+      term.nextElementSibling!.textContent!.trim().replace(/\s+/g, ' '),
+    ]);
+  const centroid = [-38.25, 35.55, -11.25];
+  await render(RegionFacts, { region: precentral, lang: 'en', centroid });
+  await open();
+  expect(facts()).toContainEqual(['Centroid (surface RAS)', '−38.3, +35.5, −11.3 mm']);
+  expect(facts()).toContainEqual(['Pial surface area', '4 185 mm²']);
+  cleanup();
+  await loadTemplateCopy('mni152');
+  const manifest = {
+    anatomy: { id: 'mni152' },
+    coordinate_spaces: {
+      spaces: [
+        {
+          id: 'mni152nlin2009casym',
+          native: {
+            scale: 0.9,
+            template_to_surface_ras_mm: [
+              [0.9, 0, 0, -0.45],
+              [0, 0.9, 0, 15.75],
+              [0, 0, 0.9, -16.65],
+              [0, 0, 0, 1],
+            ],
+          },
+        },
+      ],
+    },
+  } as unknown as Manifest;
+  await render(RegionFacts, { region: precentral, lang: 'en', centroid, manifest });
+  await open();
+  expect(facts()).toContainEqual(['Centroid (MNI)', '−42.0, +22.0, +6.0 mm']);
+  expect(facts()).toContainEqual([
+    'Pial surface area',
+    '4 185 mm² At the drawn size, 0.81 of the template’s own area.',
+  ]);
+  cleanup();
+  const amygdala = {
+    id: 'aseg:left:18',
+    atlas: 'aseg',
+    kind: 'structure',
+    hemisphere: 'left',
+    segmentation_volume_mm3: 1500,
+    source_label_id: 18,
+    source_name: 'Left-Amygdala',
+  } as unknown as Region & { atlas: string };
+  await render(RegionFacts, { region: amygdala, lang: 'fr', centroid, manifest });
+  await open();
+  expect(facts()).toContainEqual([
+    'Volume',
+    '1 500 mm³ À la taille dessinée, soit 0,73 du volume du gabarit.',
+  ]);
+});
+
+describe('the volume of a structure', () => {
+  const olive = (drawn: number, own?: number) =>
+    ({
+      id: 'nextbrain:left:654',
+      atlas: 'nextbrain',
+      kind: 'structure',
+      hemisphere: 'left',
+      source_label_id: 654,
+      source_name: 'inferior olive',
+      segmentation_volume_mm3: drawn,
+      ...(own === undefined ? {} : { posterior_volume_mm3: own }),
+    }) as unknown as Region & { atlas: string };
+  const metric = () =>
+    [...document.querySelectorAll('.fact-metric > *')].map((part) => part.textContent!.trim());
+
+  test('is NextBrain’s own, with the volume drawn under it where that is under half', async () => {
+    await render(RegionFacts, { region: olive(4.6, 42.1), lang: 'en', centroid: null });
+    await open();
+    expect(metric()).toEqual(['42.1\u202fmm³', '4.6\u202fmm³ drawn']);
+    cleanup();
+    await render(RegionFacts, { region: olive(40, 42.1), lang: 'en', centroid: null });
+    await open();
+    expect(metric()).toEqual(['42.1\u202fmm³']);
+  });
+
+  test('is its label’s voxels where the source gives none of its own', async () => {
+    await render(RegionFacts, { region: olive(4.6), lang: 'fr', centroid: null });
+    await open();
+    expect(metric()).toEqual(['4,6\u202fmm³']);
   });
 });

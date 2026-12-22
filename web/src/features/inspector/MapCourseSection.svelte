@@ -2,28 +2,35 @@
   The reader's series in this region: its mean at each volume, over the region's whole millimetres
   the map has a value at, before the threshold (a voxelwise threshold says nothing of a mean). The
   plot is one slider in the tab order: pointing or the arrows choose the volume drawn on the stage.
-  Only a series has the section; it stays mounted so its open state survives a new selection.
+  Only a series has the section; it stays mounted so its open state survives a new selection. A small
+  structure takes no value from a registered map, as in the Overlay tool's region table.
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { grouped } from '../../lib/core/format.ts';
+  import { readIn } from '../../lib/core/coordinates/spaces.ts';
+  import { grouped, withUnit } from '../../lib/core/format.ts';
+  import * as tableWords from '../../lib/core/i18n/areas/overlayTable.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import type { MapCourse } from '../../lib/core/user-map/course.ts';
   import { mapNumber, volumeParts } from '../../lib/core/user-map/display.ts';
+  import { SMALL_MM3, isSmall } from '../../lib/core/user-map/region-csv.ts';
   import type { UserMapStore } from '../../lib/state/user-map.svelte.ts';
-  import type { Language, Region } from '../../lib/types/index.ts';
+  import type { CoordinateSpaces, Language, Region } from '../../lib/types/index.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
 
   let {
     region,
     lang,
     maps,
+    spaces,
     label,
   }: {
     region: Region | null;
     lang: Language;
     /** The reader's maps, of which one at most is a series. */
     maps: Pick<UserMapStore, 'maps'>;
+    /** The manifest's `coordinate_spaces`, which the maps are read in. */
+    spaces: CoordinateSpaces;
     label: (id: string) => { name: string };
   } = $props();
 
@@ -52,6 +59,10 @@
     map.state.status === 'ready' && map.state.summary.volumes > 1 ? map.state : null,
   );
 
+  const withheld = $derived(
+    series !== null && region !== null && isSmall(region) && !readIn(spaces, map.space).native,
+  );
+
   // The course is read again for another region or map only: the selection and the store are handed in
   // again whenever the session changes, as it does for each volume placed, and the plot must stay.
   const regionId = $derived(region?.id);
@@ -60,7 +71,7 @@
     const id = regionId;
     const loaded = series;
     const ask = ++request;
-    if (!id || !loaded) {
+    if (!id || !loaded || withheld) {
       course = { status: 'idle' };
       return;
     }
@@ -146,7 +157,13 @@
 {#if series && region}
   <div class="evidence-section">
     <Disclosure variant="section" summary={copy.course} bind:open>
-      {#if course.status === 'loading'}
+      {#if withheld}
+        <p class="detail-note">
+          {(lang === 'fr' ? tableWords.fr : tableWords.en).small(
+            withUnit(grouped(SMALL_MM3), 'mm³', lang),
+          )}
+        </p>
+      {:else if course.status === 'loading'}
         <p class="detail-note" role="status">{copy.courseLoading}</p>
       {:else if course.status === 'error'}
         <p class="detail-note">{copy.courseFailed}</p>

@@ -26,7 +26,7 @@ export const en = {
     `volume ${place} of ${count}${time ? ` at ${time}` : ''}`,
   course: 'Map over time',
   courseIntro: (title: string) =>
-    `The mean of ${title} in this region at each volume, before the threshold. Choose a point to draw that volume.`,
+    `The mean of the non-zero points of ${title} in this region at each volume, before the threshold. Choose a point to draw that volume.`,
   courseCounts: (valued: string, total: string) =>
     `The mean is over the ${valued} of the region’s ${total} whole millimetres where this volume has a value.`,
   courseLoading: 'Reading the region’s volumes…',
@@ -175,7 +175,7 @@ export const fr: typeof en = {
     `volume ${place} sur ${count}${time ? ` à ${time}` : ''}`,
   course: 'Carte dans le temps',
   courseIntro: (title: string) =>
-    `La moyenne de ${title} dans cette région à chaque volume, avant le seuil. Choisissez un point pour afficher ce volume.`,
+    `La moyenne des points non nuls de ${title} dans cette région à chaque volume, avant le seuil. Choisissez un point pour afficher ce volume.`,
   courseCounts: (valued: string, total: string) =>
     `La moyenne porte sur les ${valued} des ${total} millimètres entiers de la région où ce volume a une valeur.`,
   courseLoading: 'Lecture des volumes de la région…',

@@ -49,13 +49,19 @@ function image(values: ((i: number) => number)[], origin = -100): NiftiImage {
 }
 
 test('a carried map says its grid, its voxel edges, its range and how much of the cortex it reaches', () => {
-  const { map, summary } = carryImage(image([(i) => (i % 7) - 3]), 0, inverse, cortex);
+  const { map, summary } = carryImage(
+    { ...image([(i) => (i % 7) - 3]), xform: 3 },
+    0,
+    inverse,
+    cortex,
+  );
   assert.deepEqual(summary.shape, [101, 121, 101]);
   assert.deepEqual(summary.voxelMm, [2, Math.hypot(0.5, 2), 2]);
   assert.deepEqual(summary.range, [-3, 3]);
   assert.equal(summary.binary, false);
   assert.equal(summary.volumes, 1);
   assert.equal(summary.secondsPerVolume, null);
+  assert.equal(summary.xform, 3);
   assert.equal(summary.cortexCovered, 0.5);
   assert.ok(Number.isFinite(map.cortex.left[0]!));
   assert.ok(Number.isNaN(map.cortex.right[0]!));

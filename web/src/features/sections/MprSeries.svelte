@@ -5,6 +5,7 @@
   places the crosshair, and the section it lands on shows it.
 -->
 <script lang="ts">
+  import type { Readout } from '../../lib/core/coordinates/readout.ts';
   import { decimal, withUnit } from '../../lib/core/format.ts';
   import * as serialCopy from '../../lib/core/i18n/areas/serial.ts';
   import type {
@@ -19,7 +20,7 @@
   } from '../../lib/engine/api.ts';
   import type { Language } from '../../lib/types/index.ts';
   import IconButton from '../../lib/ui/IconButton.svelte';
-  import { AXES, edgeLetter } from './mpr-draw.ts';
+  import { AXES, NORMALS, edgeLetter } from './mpr-draw.ts';
   import { createPlaneCache } from './mpr-plane-cache.ts';
   import {
     LOCALIZER,
@@ -45,6 +46,8 @@
     display: MriDisplay;
     sections: SectionsState;
     crosshair: Vec3;
+    /** The positions are chosen and named in the reader's millimetres; the box and frames are surface RAS. */
+    readout: Readout;
     /** Whether the section holding the crosshair marks it, and its line is lit for it. */
     crosshairShown: boolean;
     mapKey: string | undefined;
@@ -65,6 +68,7 @@
     display,
     sections,
     crosshair,
+    readout,
     crosshairShown,
     mapKey,
     tractsKey,
@@ -78,7 +82,7 @@
 
   const EDGES = ['top', 'right', 'bottom', 'left'] as const;
   const uid = $props.id();
-  const copy = $derived(mprCopy(lang));
+  const copy = $derived(mprCopy(lang, readout.mni));
   const words = $derived(lang === 'fr' ? serialCopy.fr : serialCopy.en);
   const box = $derived.by(() => {
     const labelled = engine.sections.labelBox;
@@ -87,12 +91,17 @@
   });
 
   const axis = $derived(AXES[plane]);
-  const series = $derived(seriesPositions(box, axis));
+  const shownBox = $derived({ min: readout.point([...box.min]), max: readout.point([...box.max]) });
+  const series = $derived(seriesPositions(shownBox, axis));
   const base = $derived(frames[plane]);
   const crop = $derived(cropOf(base, box, display.fieldOfView, display.size));
   const across = $derived(LOCALIZER[plane]);
-  const localizerAt = $derived(Math.round((box.min[AXES[across]] + box.max[AXES[across]]) / 2));
-  const localizer = $derived(frameAt(frames[across], AXES[across], localizerAt));
+  const localizerAt = $derived(
+    Math.round((shownBox.min[AXES[across]] + shownBox.max[AXES[across]]) / 2),
+  );
+  const localizer = $derived(
+    frameAt(frames[across], AXES[across], readout.toRas(localizerAt, NORMALS[across])),
+  );
   const localizerCrop = $derived(
     cropOf(localizer, box, display.fieldOfView, display.size, crop.width / crop.height),
   );
@@ -100,16 +109,25 @@
     series.positions.map((position, index) => ({
       id: `section-${index}`,
       position,
-      frame: frameAt(base, axis, position),
+      frame: frameAt(base, axis, readout.toRas(position, NORMALS[plane])),
     })),
   );
   const lines = $derived(
     series.positions.map((position) =>
-      lineOnLocalizer(localizer, localizerCrop, axis, position, display.fieldOfView, display.size),
+      lineOnLocalizer(
+        localizer,
+        localizerCrop,
+        axis,
+        readout.toRas(position, NORMALS[plane]),
+        display.fieldOfView,
+        display.size,
+      ),
     ),
   );
   const current = $derived(
-    series.positions.findIndex((position) => Math.abs(position - crosshair[axis]) < 0.5),
+    series.positions.findIndex(
+      (position) => Math.abs(position - readout.offset(crosshair[axis], NORMALS[plane])) < 0.5,
+    ),
   );
   const selectedPoint = $derived(
     crosshairShown && current >= 0
@@ -225,6 +243,7 @@
         subject,
         `${planeName(plane, lang)} ${copy.seenFrom[seenFrom(plane, base.edges)]}`,
         words.spacing(SERIES_COUNT, withUnit(series.spacing, 'mm', lang)),
+        copy.space,
       ].join(' · '),
     }).toDataURL('image/png');
     link.click();
@@ -249,7 +268,7 @@
     onclick={save}
   />
   <p class="spacing">
-    {words.spacing(SERIES_COUNT, withUnit(series.spacing, 'mm', lang))}
+    {words.spacing(SERIES_COUNT, withUnit(series.spacing, 'mm', lang))} · {copy.space}
   </p>
 
   <ol class="tiles" style:--tile-aspect="{crop.width} / {crop.height}">

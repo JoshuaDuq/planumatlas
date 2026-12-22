@@ -134,7 +134,7 @@ test('Download region table saves every region’s values as CSV, saying so whil
     spaces,
     () => new Promise((resolve) => (made = resolve)),
   );
-  await expect.element(page.getByText(words.hint(true))).toBeVisible();
+  await expect.element(page.getByText(words.hint(true), { exact: false })).toBeVisible();
   const saved: { name: string; text: Promise<string> }[] = [];
   const click = HTMLAnchorElement.prototype.click;
   HTMLAnchorElement.prototype.click = function () {
@@ -167,7 +167,7 @@ test('Download region table saves every region’s values as CSV, saying so whil
   }
   // The file read, its template and its repetition time name every row.
   expect((await saved[0]!.text).split('\r\n')[1]).toBe(
-    'hcp-mmp,left,L V1 ROI,,,4,4,1,cdmd,mni,zstat1.nii,1.5,1.5,2.5',
+    'hcp-mmp,left,L V1 ROI,,,4,4,1,,cdmd,mni,zstat1.nii,1.5,1.5,2.5',
   );
   await expect.element(page.getByRole('status')).not.toBeInTheDocument();
 });
@@ -175,7 +175,7 @@ test('Download region table saves every region’s values as CSV, saying so whil
 test('a region table that could not be made is announced', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   await opened(summary, undefined, spaces, () => Promise.reject(new Error('The worker stopped.')));
-  await expect.element(page.getByText(overlayTable.fr.hint(false))).toBeVisible();
+  await expect.element(page.getByText(overlayTable.fr.hint(false), { exact: false })).toBeVisible();
   await userEvent.click(page.getByRole('button', { name: overlayTable.fr.download }));
   await expect.element(page.getByRole('alert')).toHaveTextContent(overlayTable.fr.failed);
 });
@@ -318,6 +318,77 @@ test('OVERLAY-1 · on the MNI template the note says a map is drawn on it direct
   cleanup();
   await opened(summary);
   await expect.element(page.getByText(fr.caveat)).toBeInTheDocument();
+});
+
+test('a registered map’s table leaves out structures under 100 mm³, and says so; a map in this brain’s own space does not', async () => {
+  const small = said(overlayTable.fr.small('100\u202fmm³'));
+  const region = {
+    id: 'aseg:left:26',
+    label: 'Left Small',
+    hemisphere: 'left',
+    kind: 'structure',
+    atlas: 'aseg',
+    segmentation_volume_mm3: 60,
+  } as MapRegionTable['regions'][number];
+  const table = async (): Promise<MapRegionTable> => ({
+    anatomy: 'cdmd',
+    atlas: 'hcp-mmp',
+    regions: [region],
+    table: {
+      volumes: 1,
+      points: Uint32Array.of(60),
+      counts: Uint32Array.of(60),
+      means: Float64Array.of(2),
+      spread: { sd: Float64Array.of(1), median: Float64Array.of(2) },
+    },
+  });
+  const texts: string[] = [];
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+    void (blob as Blob).text().then((text) => texts.push(text));
+    return 'blob:table';
+  });
+  const saved = async () => {
+    await userEvent.click(page.getByRole('button', { name: overlayTable.fr.download }));
+    await expect.poll(() => texts.length).toBe(1);
+    return texts.pop()!.split('\r\n')[1];
+  };
+  await opened(summary, undefined, spaces, table);
+  await expect.element(page.getByText(small, { exact: false })).toBeVisible();
+  expect(await saved()).toContain(',60,,,,,,"under 100 mm3, registered map",');
+  cleanup();
+
+  await loadTemplateCopy('mni152');
+  const native = {
+    ...spaces,
+    spaces: [{ ...spaces.spaces[0], native: {} }],
+  } as unknown as CoordinateSpaces;
+  await opened(summary, undefined, native, table);
+  await expect.element(page.getByText(small, { exact: false })).not.toBeInTheDocument();
+  expect(await saved()).toContain(',60,60,1,2,1,2,,');
+});
+
+test('a header that names scanner or Talairach coordinates is said beside the template the map is read in', async () => {
+  const { headerSays, header } = overlayTable.fr;
+  for (const [xform, named] of Object.entries(header)) {
+    await opened({ ...summary, xform: Number(xform) });
+    await expect.element(page.getByText(headerSays(named, 'MNI'))).toBeVisible();
+    cleanup();
+  }
+  // Aligned (2), MNI152 (4) and other template (5) codes say nothing against the template.
+  for (const xform of [2, 4, 5]) {
+    await opened({ ...summary, xform });
+    await expect
+      .element(page.getByText('L’en-tête du fichier', { exact: false }))
+      .not.toBeInTheDocument();
+    cleanup();
+  }
+  // Scanner coordinates are what a scan's own space asks for.
+  await loadTemplateCopy(SCAN_ANATOMY);
+  await opened({ ...summary, xform: 1 }, undefined, folder);
+  await expect
+    .element(page.getByText('L’en-tête du fichier', { exact: false }))
+    .not.toBeInTheDocument();
 });
 
 test('OVERLAY-2 · an empty table names the filter that emptied it, and offers no peak to choose', async () => {

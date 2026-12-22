@@ -1,13 +1,15 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte';
+  import type { Coordinate } from '../../lib/core/coordinates/parse.ts';
   import type { Circuit } from '../../lib/core/learning/catalog.ts';
   import { ASSET_BASE } from '../../../build/site.ts';
   import { fetchReferenceLibrary } from '../../lib/core/panels/citations.ts';
   import { codeOf } from '../../lib/core/i18n/errors.ts';
   import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
   import { labelOf } from '../../lib/core/catalog/labels.ts';
+  import { readoutOf } from '../../lib/core/coordinates/readout.ts';
   import { formatRas, decimal, withUnit } from '../../lib/core/format.ts';
-  import { t } from '../../lib/core/i18n/index.ts';
+  import { cutCopy, t, templateCopy } from '../../lib/core/i18n/index.ts';
   import * as words from '../../lib/core/i18n/areas/landmark-sections.ts';
   import { edgeLetter } from '../sections/mpr-draw.ts';
   import { planeName } from '../sections/mpr-words.ts';
@@ -69,6 +71,9 @@
       : [],
   );
   const tally = $derived(results(panels, choices));
+  const readout = $derived(readoutOf(tools.manifest.coordinate_spaces));
+  const place = (point: Readonly<Coordinate>) =>
+    cutCopy(lang, readout.mni).at(formatRas(readout.point(point), lang));
   const mm = (x: number) =>
     withUnit(
       x > 0 && x < 0.1 ? '<' + decimal(0.1, 1, lang) : decimal(x, 1, lang, { trim: true }),
@@ -236,6 +241,7 @@
             </div>
             <div>
               <p class="fine">{copy.field} · {mm(panels[0]!.width)}</p>
+              {#if readout.mni}<p class="fine">{templateCopy(lang).lengths}</p>{/if}
               {#if mode === 'browse'}<button type="button" onclick={() => (zoom = !zoom)}>
                   {detail ? copy.overview : copy.detail}
                 </button>{/if}
@@ -298,14 +304,14 @@
                       ' · ' +
                       orientation +
                       ' · ' +
-                      formatRas(p.point, lang)}
+                      place(p.point)}
                   >
                     {@render picture(p, answer)}
                   </div>
                 {/if}
                 <div class="reading">
                   {#if show}
-                    <p class="fine">{copy.anchor} · {formatRas(p.point, lang)}</p>
+                    <p class="fine">{copy.anchor} · {place(p.point)}</p>
                     {#if mode === 'review'}<p>
                         {value ? copy.distance + ' · ' + mm(value.distance) : copy.skipped}
                       </p>{/if}
@@ -319,7 +325,7 @@
                     </button>
                   {:else}
                     <p class="fine" role="status">
-                      {value ? copy.your + ' · ' + formatRas(value.point, lang) : copy.mark}
+                      {value ? copy.your + ' · ' + place(value.point) : copy.mark}
                     </p>
                   {/if}
                 </div>
