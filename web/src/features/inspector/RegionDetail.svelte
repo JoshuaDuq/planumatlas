@@ -60,9 +60,9 @@
   import FunctionalSection from './FunctionalSection.svelte';
   import NetworkSection from './NetworkSection.svelte';
   import { loadReceptorSection, receptorSection } from './receptor-section.svelte.ts';
-  import StimulationSection from './StimulationSection.svelte';
+  import { loadStimulationSection, stimulationSection } from './stimulation-section.svelte.ts';
   import { ftractSection, loadFtractSection } from './ftract-section.svelte.ts';
-  import ConnectivitySection from './ConnectivitySection.svelte';
+  import { connectivitySection, loadConnectivitySection } from './connectivity-section.svelte.ts';
   import { disorderSection, loadDisorderSection } from './disorder-section.svelte.ts';
   import type { DisorderEffects } from '../../lib/core/catalog/disorder-effects.ts';
   import type { FunctionalConnectivity } from '../../lib/core/catalog/functional-connectivity.ts';
@@ -261,6 +261,16 @@
   const ReceptorSection = $derived(receptorSection.component);
   $effect(() => {
     if (receptors && region) void loadReceptorSection();
+  });
+
+  const StimulationSection = $derived(stimulationSection.component);
+  $effect(() => {
+    if (stimulation && region) void loadStimulationSection();
+  });
+
+  const ConnectivitySection = $derived(connectivitySection.component);
+  $effect(() => {
+    if (connectivity && region) void loadConnectivitySection();
   });
 
   const DisorderSection = $derived(disorderSection.component);
@@ -551,20 +561,24 @@
       {#if ReceptorSection}
         <ReceptorSection {region} {lang} {receptors} />
       {/if}
-      <StimulationSection {region} {lang} {stimulation} />
+      {#if StimulationSection}
+        <StimulationSection {region} {lang} {stimulation} />
+      {/if}
       {#if FtractSection}
         <FtractSection {region} {lang} {ftract} />
       {/if}
-      <ConnectivitySection
-        {region}
-        {lang}
-        {connectivity}
-        {catalog}
-        painted={connectivityPainted}
-        {onselect}
-        onpaint={paintConnectivity}
-        onrestore={restoreConnectivity}
-      />
+      {#if ConnectivitySection}
+        <ConnectivitySection
+          {region}
+          {lang}
+          {connectivity}
+          {catalog}
+          painted={connectivityPainted}
+          {onselect}
+          onpaint={paintConnectivity}
+          onrestore={restoreConnectivity}
+        />
+      {/if}
       {#if DisorderSection}
         <DisorderSection
           {region}
@@ -582,7 +596,13 @@
         <StrokeCasesSection {region} {lang} store={strokeCases} label={catalog.label} />
       {/if}
       {#if userMap && MapCourseSection}
-        <MapCourseSection {region} {lang} maps={userMap} label={catalog.label} />
+        <MapCourseSection
+          {region}
+          {lang}
+          maps={userMap}
+          spaces={manifest!.coordinate_spaces!}
+          label={catalog.label}
+        />
       {/if}
     </Disclosure>
   </div>
