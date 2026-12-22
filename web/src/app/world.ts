@@ -264,7 +264,7 @@ export async function composeWorld(
         : null,
     });
     syncRegionOverlaps(view, regionOverlaps);
-    // Published beside the manifest; downloaded when a cortical region's sheet first asks.
+    // Published beside the manifest; downloaded when a Julich-Brain area's sheet first asks.
     const layersFile = model.manifest.cortical_layers?.file;
     const corticalLayers = createCorticalLayersStore({
       url: layersFile
@@ -284,7 +284,6 @@ export async function composeWorld(
           lesion: lesion.paint,
           connectivity: model.connectivity,
           disorders: model.disorders,
-          layers: corticalLayers.data,
           mapsDrawn: userMap.drawnMaps.length,
         }),
       showPaint: () => showOverLift(session, lesion),
@@ -295,7 +294,6 @@ export async function composeWorld(
       lesion,
       connectivity: model.connectivity,
       disorders: model.disorders,
-      layers: corticalLayers,
       userMap,
       highlights,
     });

@@ -29,7 +29,6 @@ import * as fieldSweep from './areas/field-sweep.ts';
 import * as highlightSets from './areas/highlight-sets.ts';
 import * as landmarkSections from './areas/landmark-sections.ts';
 import * as languageParcels from './areas/language-parcels.ts';
-import * as layerProfiles from './areas/layer-profiles.ts';
 import * as morphometry from './areas/morphometry.ts';
 import * as networkCrosswalk from './areas/network-crosswalk.ts';
 import * as parcelMatch from './areas/parcel-match.ts';
@@ -79,7 +78,6 @@ const TABLES = {
     'highlight-sets': highlightSets.en,
     'landmark-sections': landmarkSections.en,
     'language-parcels': languageParcels.en,
-    'layer-profiles': layerProfiles.en,
     morphometry: morphometry.en,
     'network-crosswalk': networkCrosswalk.en,
     'parcel-match': parcelMatch.en,
@@ -122,7 +120,6 @@ const TABLES = {
     'highlight-sets': highlightSets.fr,
     'landmark-sections': landmarkSections.fr,
     'language-parcels': languageParcels.fr,
-    'layer-profiles': layerProfiles.fr,
     morphometry: morphometry.fr,
     'network-crosswalk': networkCrosswalk.fr,
     'parcel-match': parcelMatch.fr,

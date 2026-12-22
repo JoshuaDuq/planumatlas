@@ -175,7 +175,6 @@ test('every area file is composed into both languages, once', () => {
           'highlight-sets',
           'landmark-sections',
           'language-parcels',
-          'layer-profiles',
           'morphometry',
           'network-crosswalk',
           'parcel-match',

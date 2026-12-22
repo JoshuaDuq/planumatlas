@@ -1,11 +1,7 @@
-import json
-
 import numpy as np
 import pytest
-from scipy.stats import spearmanr
 
 from brain_model.layers import cortical_layers
-from brain_model.sources import read_config
 from tests.definitions import read_changed_definition
 from tests.script_support import load_script
 
@@ -14,77 +10,15 @@ DEFINITION = cortical_layers.read_definition()
 
 
 @pytest.mark.parametrize("change", [
-    lambda d: d["layers"]["files"].pop("tpl-fsaverage_hemi-R_den-164k_desc-layer6.shape.gii"),
-    lambda d: d["layers"]["files"].update({"tpl-fsaverage_hemi-L_den-164k_desc-layer1.shape.gii": "abc"}),
-    lambda d: d.update(minimum_coverage=1),
-    lambda d: d["layer_iv_scale"][0].update({"from": 0.01}),
-    lambda d: d["layer_iv_scale"][2].update({"from": 0.05}),
     lambda d: d["cells"]["datasets"][0]["patches"].append(d["cells"]["datasets"][0]["patches"][0]),
     lambda d: d["cells"]["datasets"][0]["patches"][0].pop(),
     # Motor_4a's first pinned patch also listed as unverified.
     lambda d: d["cells"]["unverified"].append(["Motor_4a", "3121", "0001"]),
-    lambda d: d["source"].pop("pmid"),
+    lambda d: d["bigbrain"].pop("pmid"),
 ])
-def test_definition_refuses_unpinned_files_a_falling_scale_or_a_patch_pinned_twice(tmp_path, change):
+def test_definition_refuses_an_unpinned_file_or_a_patch_pinned_twice(tmp_path, change):
     with pytest.raises(ValueError):
         read_changed_definition(cortical_layers, tmp_path / "cortical-layers.yaml", change)
-
-
-def test_shares_are_published_in_thousandths_that_sum_to_one_thousand_by_largest_remainder():
-    # Rounding each would give 62 four times and sum to 998; the two largest remainders, first
-    # among equals, take the missing thousandths.
-    assert cortical_layers.thousandths([0.0625, 0.0625, 0.0625, 0.0625, 0.25, 0.5]) == [
-        63, 63, 62, 62, 250, 500]
-    assert cortical_layers.thousandths([0.1234, 0.2347, 0.3456, 0.0963, 0.1, 0.1]) == [
-        123, 235, 346, 96, 100, 100]
-
-
-def parcels(layer_iv):
-    """Parcels with these layer IV shares, the rest of each parcel spread evenly over the other five."""
-    return {
-        name: {"shares": np.array([(1 - iv) / 5] * 3 + [iv] + [(1 - iv) / 5] * 2), "coverage": 1.0}
-        for name, iv in layer_iv.items()
-    }
-
-
-def hcp(motor, somatosensory, visual):
-    def side(s):
-        named = {f"{s}_4_ROI": motor, f"{s}_3b_ROI": somatosensory, f"{s}_V1_ROI": visual}
-        # Filler names must not collide with the three named areas (`L_4_ROI` would replace area 4).
-        return parcels({**named, **{f"{s}_filler{n}_ROI": 0.05 + n / 1000 for n in range(10)}})
-    return {"hcp-mmp": {"left": side("L"), "right": side("R")}}
-
-
-def test_the_gate_fixed_before_the_run_passes_only_with_less_layer_iv_in_area_4_and_v1_in_the_top_quarter():
-    passed = cortical_layers.check(hcp(0.07, 0.10, 0.20), DEFINITION)
-    assert passed["hcp_mmp_layer_iv"]["left"]["layer_iv_visual"] == 0.2
-    assert passed["parcels"] == 26
-    with pytest.raises(ValueError, match="left: layer IV fails"):
-        cortical_layers.check(hcp(0.10, 0.07, 0.20), DEFINITION)
-    # V1 below three quarters of the areas.
-    with pytest.raises(ValueError, match="left: layer IV fails"):
-        cortical_layers.check(hcp(0.07, 0.10, 0.051), DEFINITION)
-    broken = hcp(0.07, 0.10, 0.20)
-    broken["hcp-mmp"]["right"]["R_V1_ROI"]["shares"] = np.array([0.2] * 6)
-    with pytest.raises(ValueError, match="sum to 1"):
-        cortical_layers.check(broken, DEFINITION)
-
-
-def test_a_parcel_without_six_layers_or_with_too_little_cover_is_left_out_and_an_unknown_one_stops_the_build():
-    computed = {"hcp-mmp": {"left": {
-        **parcels({"L_V1_ROI": 0.2, "L_H_ROI": 0.09, "L_EC_ROI": 0.08}),
-    }}}
-    computed["hcp-mmp"]["left"]["L_EC_ROI"]["coverage"] = 0.49
-    regions = [
-        {"id": f"hcp-mmp:left:{index}", "atlas": "hcp-mmp", "hemisphere": "left", "kind": "cortex",
-         "source_name": name}
-        for index, name in enumerate(["L_V1_ROI", "L_H_ROI", "L_EC_ROI"])
-    ]
-    assert cortical_layers.assign_shares(regions, computed, DEFINITION) == {
-        "hcp-mmp:left:0": [160, 160, 160, 200, 160, 160]}
-    unknown = {**regions[0], "id": "hcp-mmp:left:9", "source_name": "L_X_ROI"}
-    with pytest.raises(ValueError, match="no parcel L_X_ROI"):
-        cortical_layers.assign_shares([unknown], computed, DEFINITION)
 
 
 def test_a_layers_cells_per_volume_divide_its_count_by_its_area_times_the_shrinkage_corrected_section():
@@ -112,32 +46,18 @@ def test_the_fetch_counts_cells_in_layers_one_to_six_and_reads_six_layer_areas_i
         fetch.read_layer_areas(layers)
 
 
-def test_the_pinned_files_give_the_hcp_mmp_layer_iv_shares_measured_independently():
-    """Recomputed per vertex outside the module on 2026-11-16: area 4, 3b, V1."""
-    checks = cortical_layers.check(
-        cortical_layers.parcel_shares(read_config("cdmd"), DEFINITION), DEFINITION
-    )["hcp_mmp_layer_iv"]
-    measured = {"left": (0.0801, 0.0986, 0.2062), "right": (0.0724, 0.1173, 0.2450)}
-    for hemisphere, values in measured.items():
-        got = checks[hemisphere]
-        np.testing.assert_allclose(
-            [got["layer_iv_motor"], got["layer_iv_somatosensory"], got["layer_iv_visual"]],
-            values, atol=1e-4,
-        )
+def julich(names):
+    return [
+        {"id": f"julich:{side}:{index}", "atlas": "julich", "hemisphere": side, "kind": "cortex", "source_name": name}
+        for side in ("left", "right") for index, name in enumerate(names)
+    ]
 
 
-def test_the_docs_comparison_with_the_hand_drawn_layers_of_the_same_brain_holds():
-    config, definition = read_config("cdmd"), cortical_layers.read_definition()
-    regions = json.loads((config["output_directory"] / "manifest.json").read_text(encoding="utf-8"))["regions"]
-    julich = {(r["hemisphere"], r["source_name"]): r["id"] for r in regions if r["atlas"] == "julich"}
-    published = json.loads((config["output_directory"] / cortical_layers.FILENAME).read_text(encoding="utf-8"))
-    patches = {dataset["key"]: dataset["patches"] for dataset in cortical_layers.read_cells(definition)["datasets"]}
-    drawn, shown = {}, {}
-    for dataset in definition["cells"]["datasets"]:
-        areas = np.array([patch["area_um2"] for patch in patches[dataset["key"]]])
-        drawn[dataset["area"]] = 100 * np.mean(areas[:, 3] / areas.sum(axis=1))
-        shown[dataset["area"]] = published["regions"][julich["left", dataset["area"]]][3] / 10
-    motor = "Area 4a (PreCG)"
-    assert min(drawn, key=drawn.get) == motor and round(drawn[motor], 1) == 1.2 and shown[motor] == 8.6
-    assert sum(shown[area] > drawn[area] for area in drawn) == 10
-    assert round(spearmanr(list(drawn.values()), list(shown.values())).statistic, 2) == 0.48
+def test_an_areas_densities_reach_its_julich_brain_region_in_both_hemispheres_and_a_missing_area_stops_the_build():
+    areas = [dataset["area"] for dataset in DEFINITION["cells"]["datasets"]]
+    regions = cortical_layers.partition(julich([*areas, "Area without patches"]))["cells"]["regions"]
+    first = DEFINITION["cells"]["datasets"][0]["key"]
+    assert regions["julich:left:0"] == regions["julich:right:0"] == first
+    assert len(regions) == 2 * len(areas)
+    with pytest.raises(ValueError, match="0 left Julich-Brain regions"):
+        cortical_layers.partition(julich(areas[1:]))

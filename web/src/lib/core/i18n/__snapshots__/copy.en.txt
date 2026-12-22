@@ -692,14 +692,12 @@
    "lesion": "Lesion",
    "highlight": "Your highlights",
    "connectivity": "Connectivity",
-   "disorder": "Disorder",
-   "layers": "Layer IV"
+   "disorder": "Disorder"
   },
   "paintTitles": {
    "highlight": "Set by you: the regions you highlighted, in the colours you chose; your own marks, not data. Choose a colour to replace it.",
    "connectivity": "The map shows resting functional connectivity with the area named in the key (group mean of 200 adults). Choose a colour to replace it.",
    "disorder": "Set by a region’s sheet: one disorder’s case–control differences (ENIGMA consortium) on Desikan-Killiany. Choose a colour to replace it.",
-   "layers": "Set by a region’s sheet: layer IV’s share of the cortex’s thickness in each parcel, from one histological brain (BigBrain). Choose a colour to replace it.",
    "function": "The Functions tab highlights regions where studies report activation (Neurosynth). Choose a colour to replace it.",
    "deficit": "Set by the Deficits tab: the regions the open deficit’s findings cite, one colour per finding. Choose a colour to replace it.",
    "lesion": "Set by the lesion’s report: the territories of the functions it reaches, or the regions its findings cite. Choose a colour to replace it."
@@ -1024,7 +1022,7 @@
   "networks": "Functional networks",
   "functional": "Functional divisions",
   "receptors": "Receptor fingerprints",
-  "corticalLayers": "Cortical layers (BigBrain)",
+  "corticalLayers": "Cell density by layer (BigBrain)",
   "stimulation": "Stimulation responses",
   "stimulationFtract": "Stimulation responses (F-TRACT)",
   "functionalConnectivity": "Functional connectivity (HCP)",
@@ -1527,36 +1525,20 @@
   "constituentCutOnly": "Cut only"
  },
  "layers": {
-  "heading": "Cortical layers (BigBrain)",
-  "tableCaption": "Each layer’s share of the cortex’s thickness in this parcel, and the cells counted in it where its area was sampled",
+  "heading": "Cell density by layer (BigBrain)",
+  "tableCaption": "The density of cells counted in each cortical layer of this area",
   "columns": {
    "layer": "Layer",
-   "share": "Share of thickness (%)",
    "cells": "Cells per (0.1<NNBSP>mm)³"
   },
   "patches": [
-   "[\"Alpha\",\"\"] → \"Cell density is the mean over Alpha image patches of  from the same brain, ± one standard deviation. The count covers all cell bodies detected by the algorithm, including those of non-neuronal cells.\"",
-   "[\"\",\"Alpha\"] → \"Cell density is the mean over  image patches of Alpha from the same brain, ± one standard deviation. The count covers all cell bodies detected by the algorithm, including those of non-neuronal cells.\""
+   "[\"Alpha\",\"\"] → \"Mean over Alpha image patches of  in BigBrain, the post-mortem brain of a 65-year-old man, ± one standard deviation. The layers were drawn by hand.\"",
+   "[\"\",\"Alpha\"] → \"Mean over  image patches of Alpha in BigBrain, the post-mortem brain of a 65-year-old man, ± one standard deviation. The layers were drawn by hand.\""
   ],
-  "paint": "Paint layer IV across the cortex",
-  "compare": "Compare cortical layers",
-  "shown": "On the brain: layer IV’s share of the cortex’s thickness, from BigBrain.",
-  "note": "A neural network segmented six cortical layers in BigBrain, the post-mortem brain of a 65-year-old man. Before postprocessing, it correctly classified an average of 83% of points in held-out test regions. Its confidence is lowest for layer IV: it gives motor area 4a about 8%, where layers drawn by hand on the same brain give 1%. Registration and parcel names transfer these estimates to the brain shown here.",
-  "basis": "Each share is the layer’s area-weighted mean thickness divided by the sum for all six layers. Uniform shrinkage cancels out in this ratio.",
-  "failed": "The layers could not be downloaded.",
+  "note": "The count covers all cell bodies detected by the algorithm, including those of non-neuronal cells. The densities reach the brain shown here by the name of the area, and are the same on both sides.",
+  "failed": "The cell densities could not be downloaded.",
   "retry": "Retry",
-  "paper": "Paper (Wagstyl et al. 2020)",
-  "collection": "Layers (BigBrainWarp)",
-  "cellData": "Cells (EBRAINS)",
-  "keyTitle": "Layer IV’s share of the cortex’s thickness",
-  "step": [
-   "[\"Alpha\",\"\"] → \"Alpha or more\"",
-   "[\"\",\"Alpha\"] → \" to under Alpha\""
-  ],
-  "keyNote": [
-   "[\"Alpha\"] → \"BigBrain, one histological brain; darker is more. undefined have no six layers or too little data.\"",
-   "[\"\"] → \"BigBrain, one histological brain; darker is more. undefined have no six layers or too little data.\""
-  ]
+  "cellData": "Cells (EBRAINS)"
  },
  "lesionTool": {
   "radius": "Radius",
@@ -4824,70 +4806,6 @@
   "loading": "Reading the language and label grids…",
   "error": "Could not match the language and label grids.",
   "mriError": "Could not open linked MRI."
- },
- "layer-profiles": {
-  "context": "BigBrain · one post-mortem donor. The bars show relative thickness in each parcel, independent of the brain on screen.",
-  "choose": "Choose parcels",
-  "plot": "Show profiles",
-  "layer": "Layer to compare",
-  "depth": "Depth from the pial surface",
-  "key": "The vertical line marks the same relative depth in every bar. The highlighted band is the layer you chose.",
-  "pia": "Pial surface",
-  "white": "White matter",
-  "reference": "Reference",
-  "difference": "Difference from the reference in percentage points",
-  "cursor": [
-   "[\"Alpha\",\"\"] → \"Alpha · layer \"",
-   "[\"\",\"Alpha\"] → \" · layer Alpha\""
-  ],
-  "depthRange": [
-   "[\"Alpha\",\"\",\"Alpha\"] → \"Layer Alpha spans  to Alpha\"",
-   "[\"\",\"Alpha\",\"\"] → \"Layer  spans Alpha to \""
-  ],
-  "open": [
-   "[\"Alpha\"] → \"Open Alpha on the brain\"",
-   "[\"\"] → \"Open  on the brain\""
-  ],
-  "remove": [
-   "[\"Alpha\"] → \"Remove Alpha\"",
-   "[\"\"] → \"Remove \""
-  ],
-  "suggestion": "The initial pair shows the largest difference from the reference in layer IV share within this atlas.",
-  "search": "Parcel name or code",
-  "clear": "Clear search",
-  "side": "Hemisphere",
-  "both": "Both",
-  "order": "Order by layer share",
-  "high": "Largest first",
-  "low": "Smallest first",
-  "patchesOnly": "Only areas with cell counts",
-  "matched": [
-   "[\"Alpha\",\"\"] → \"Alpha of  parcels with layer profiles\"",
-   "[\"\",\"Alpha\"] → \" of Alpha parcels with layer profiles\""
-  ],
-  "limit": "Remove a parcel before adding another.",
-  "number": [
-   "[\"Alpha\",\"\"] → \"Alpha / \"",
-   "[\"\",\"Alpha\"] → \" / Alpha\""
-  ],
-  "empty": "No parcel matches these filters.",
-  "previous": "Previous",
-  "next": "Next",
-  "selected": "Selected",
-  "add": "Add",
-  "cells": "Cells per (0.1<NNBSP>mm)³",
-  "cellNote": "Mean ± sample SD across image patches. Counts include all segmented cell bodies. Both hemispheres refer to the same sample for an area. Cells were counted in a few image patches per area, the thicknesses averaged over the whole parcel.",
-  "patches": [
-   "[\"Alpha\"] → \"Alpha patches\"",
-   "[\"\"] → \" patches\""
-  ],
-  "missing": "No cell counts for the remaining parcels.",
-  "csv": "Save all six layers as CSV",
-  "sources": "Method and sources",
-  "method": "Each band is the area-weighted mean thickness of one layer divided by the sum across all six. Their cumulative shares draw a schematic profile. At an internal boundary the line reads the deeper layer. At 100% it reads the last band.",
-  "basis": "The layers were registered to fsaverage, then matched by atlas name and hemisphere. These are parcel averages. They cannot locate a layer at a point in a scan or give its thickness in millimetres.",
-  "licence": "BigBrain and cell counts · CC BY-NC-SA 4.0",
-  "counts": "Cell counts · Dickscheid et al. (EBRAINS)"
  },
  "morphometry": {
   "more": "Show more",

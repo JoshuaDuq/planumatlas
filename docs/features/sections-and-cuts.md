@@ -65,7 +65,7 @@ A section is refused, and the solid is capped by the stencil method instead, for
 
 The label volume a cut samples, its cut atlas, is derived from the display settings on every change of the model (`cutAtlasFor`, `web/src/lib/core/catalog/cut-labels.ts`; `BrainSections`). The first rule that applies decides:
 
-1. A paint (**Functions**, **Deficit**, **Lesion**, **Your highlights**, **Connectivity**, **Disorder** or **Layer IV**) names regions of the surface atlas, so the cut samples the surface atlas.
+1. A paint (**Functions**, **Deficit**, **Lesion**, **Your highlights**, **Connectivity** or **Disorder**) names regions of the surface atlas, so the cut samples the surface atlas.
 2. A colouring drawn from a cut-only atlas samples that atlas: **Arterial territories** samples `arterial`, **Striatal networks** `choi` and **Cerebellar functions** `nettekoven`.
 3. An internal-anatomy level with labels of its own samples them: **NextBrain** samples `nextbrain`.
 4. Otherwise the cut samples the surface atlas.

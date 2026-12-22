@@ -97,7 +97,7 @@ Each value in Table 1 was measured on CDMD `sub_013`, except where the template 
 - [Striatal networks](features/striatal-networks.md)
 - [Arterial territories](features/arterial-territories.md)
 - [Receptor fingerprints](features/receptor-fingerprints.md)
-- [Cortical layers](features/cortical-layers.md)
+- [Cell density by layer](features/cortical-layers.md)
 - [Cortical thickness](features/cortical-thickness.md)
 - [Sulcal depth](features/sulcal-depth.md)
 - [Body map](features/body-map.md)

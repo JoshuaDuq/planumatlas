@@ -3143,11 +3143,9 @@
   "cortical_layers": {
     "id": "cortical-layers",
     "file": "cortical-layers.json",
-    "label": "Cortical layers (BigBrain, one histological brain)",
+    "label": "Layer cell densities (BigBrain, one histological brain)",
     "license": "CC BY-NC-SA 4.0",
     "citations": [
-      "https://doi.org/10.1371/journal.pbio.3000678",
-      "https://doi.org/10.7554/eLife.70119",
       "https://doi.org/10.1126/science.1235381",
       "https://doi.org/10.1016/j.media.2022.102371",
       "https://doi.org/10.25493/the9-vqu",
@@ -3163,29 +3161,7 @@
       "https://doi.org/10.25493/zxqx-jkp",
       "https://doi.org/10.25493/j4hz-14x"
     ],
-    "method": "Each cortical parcel's area-weighted mean thickness of each of BigBrain's six layers (Wagstyl et al. 2020, resampled to fsaverage by BigBrainWarp) over the sum of the six, on the atlas's fsaverage annotation, carried to this brain's parcel of the same name; a parcel is published where BigBrain's layers cover at least 50% of its area. Cell densities are the EBRAINS patches' detected cells per layer over the layer's shrinkage-corrected volume, averaged over patches, carried to the Julich-Brain area of the same name in both hemispheres",
-    "validation": {
-      "parcels": 1220,
-      "largest_sum_error": 4.440892098500626e-16,
-      "hcp_mmp_layer_iv": {
-        "left": {
-          "layer_iv_motor": 0.0801,
-          "layer_iv_somatosensory": 0.0986,
-          "layer_iv_visual": 0.2062,
-          "layer_iv_quantile_0.75": 0.0908,
-          "visual_rank": 0.994,
-          "areas": 175
-        },
-        "right": {
-          "layer_iv_motor": 0.0724,
-          "layer_iv_somatosensory": 0.1173,
-          "layer_iv_visual": 0.245,
-          "layer_iv_quantile_0.75": 0.0911,
-          "visual_rank": 0.994,
-          "areas": 177
-        }
-      }
-    }
+    "method": "The EBRAINS patches' detected cells per layer over the layer's shrinkage-corrected volume, averaged over patches, carried to the Julich-Brain area of the same name in both hemispheres"
   },
   "cortical_thickness": {
     "label": "Cortical thickness",
@@ -105610,10 +105586,8 @@
     "The HCP stimulus reached 8\u00b0 from fixation; beyond it the template extrapolates, and so does every position and territory shown there.",
     "Visual-field position is published for V1, V2 and V3 only; the template's other visual areas are left out as less certain, and no visual field position is predicted beyond V3.",
     "The 25 named visual areas are a maximum-probability map from 53 people (Wang et al. 2015) carried onto this brain through the registered spheres; the small areas vary most between people.",
-    "Cortical layers are one brain's: BigBrain, a man of 65 examined post mortem. Its six layers were segmented by a neural network at 83% per-point accuracy (Wagstyl et al. 2020), layer IV with the least confidence: its share exceeds that of hand-drawn layers of the same brain in ten of the twelve sampled areas, motor area 4a among them. They were carried to fsaverage by registration (BigBrainWarp); each parcel here shows that brain's layers at the matching place, by parcel name, not layers measured in this brain. Shares, not millimetres, are shown, since a share is unaffected by the tissue's overall shrinkage.",
-    "Cortex that has no six layers, the hippocampus and the olfactory (piriform) cortex, is left out, as is a parcel BigBrain's layers cover on less than 50% of its area.",
-    "Cell densities count every cell body a network detected in 5 to 11 patches per area of the same brain, not neurons alone, and reach a region only by the name of the Julich-Brain area the patches were cut from; both hemispheres show the same values.",
-    "BigBrain and the cell datasets are CC BY-NC-SA 4.0: non-commercial use only, and derived work is shared alike.",
+    "Layer cell densities are one brain's: BigBrain, a man of 65 examined post mortem. They count every cell body a network detected in 5 to 11 patches per area, not neurons alone, and reach a region only by the name of the Julich-Brain area the patches were cut from; both hemispheres show the same values.",
+    "The BigBrain cell datasets are CC BY-NC-SA 4.0: non-commercial use only, and derived work is shared alike.",
     "Cortical thickness is FreeSurfer's estimate from one individual's 1 mm T1. It is measured where grey meets white matter on the scan, so heavily myelinated cortex such as the primary motor cortex reads thinner than histology finds it; the temporal pole and insula, where the scan's contrast is poor, are the least reliable. The medial wall is not measured.",
     "The body map is a group average, the HCP motor task maps of 486 adults carried onto this brain through registered spheres, not movements measured in this brain. It is drawn on the central strip only, which hides activity elsewhere: most of the foot map's above-floor area lies off the strip. At 2 mm and averaged over people, the maps cannot separate motor from sensory cortex, so the territories span both banks of the central sulcus. Five movements were mapped, each foot, each hand and the tongue: the trunk, the individual digits and the face beyond the tongue have no territory.",
     "The language network is a group overlap, the LanA atlas of 804 people carried onto this brain through registered spheres, not this brain's own language network. Each person contributed the 10% of vertices that responded most to sentences over non-words or degraded speech, so the map shows high-level language comprehension and production, not speech perception or articulation. Its authors advise an individual localiser wherever one can be run.",
@@ -106910,102 +106884,6 @@
         "sha256": "e8eec343ddbe2f5c428bd551e2cc246c540078efb3ae264010efc9fa9afb7e0f",
         "anatomy": "cdmd",
         "procedure": "scripts/prepare_subject.py: forward nearest-neighbour sphere.reg transfer"
-      },
-      {
-        "path": "data/fsaverage/surf/tpl-fsaverage_hemi-L_den-164k_desc-layer1.shape.gii",
-        "sha256": "1bad5e8aadbf3eff2583f5a96d439a573a8fd958d197f4db7bb3d65f887e9069",
-        "url": "https://fz-juelich.sciebo.de/public.php/dav/files/HoKucnh8zFpSbKF/spaces/tpl-fsaverage/tpl-fsaverage_hemi-L_den-164k_desc-layer1.shape.gii",
-        "procedure": "scripts/fetch_cortical_layers.py: copied unchanged from the BigBrainWarp share",
-        "citation": "https://doi.org/10.7554/eLife.70119",
-        "license": "CC BY-NC-SA 4.0"
-      },
-      {
-        "path": "data/fsaverage/surf/tpl-fsaverage_hemi-L_den-164k_desc-layer2.shape.gii",
-        "sha256": "339e8eb413ea5d1ebc9d2ea697ef1218db8c503f3222422969449631f7ee16ee",
-        "url": "https://fz-juelich.sciebo.de/public.php/dav/files/HoKucnh8zFpSbKF/spaces/tpl-fsaverage/tpl-fsaverage_hemi-L_den-164k_desc-layer2.shape.gii",
-        "procedure": "scripts/fetch_cortical_layers.py: copied unchanged from the BigBrainWarp share",
-        "citation": "https://doi.org/10.7554/eLife.70119",
-        "license": "CC BY-NC-SA 4.0"
-      },
-      {
-        "path": "data/fsaverage/surf/tpl-fsaverage_hemi-L_den-164k_desc-layer3.shape.gii",
-        "sha256": "b0b648048ed93fc2ef38e60386b842c75b4a5d83d8ed47fca032ea841ebfabc6",
-        "url": "https://fz-juelich.sciebo.de/public.php/dav/files/HoKucnh8zFpSbKF/spaces/tpl-fsaverage/tpl-fsaverage_hemi-L_den-164k_desc-layer3.shape.gii",
-        "procedure": "scripts/fetch_cortical_layers.py: copied unchanged from the BigBrainWarp share",
-        "citation": "https://doi.org/10.7554/eLife.70119",
-        "license": "CC BY-NC-SA 4.0"
-      },
-      {
-        "path": "data/fsaverage/surf/tpl-fsaverage_hemi-L_den-164k_desc-layer4.shape.gii",
-        "sha256": "dfae86007f91903870e5e6b806240c007443ab8a8e27df6bec8fa4ef1f8daad5",
-        "url": "https://fz-juelich.sciebo.de/public.php/dav/files/HoKucnh8zFpSbKF/spaces/tpl-fsaverage/tpl-fsaverage_hemi-L_den-164k_desc-layer4.shape.gii",
-        "procedure": "scripts/fetch_cortical_layers.py: copied unchanged from the BigBrainWarp share",
-        "citation": "https://doi.org/10.7554/eLife.70119",
-        "license": "CC BY-NC-SA 4.0"
-      },
-      {
-        "path": "data/fsaverage/surf/tpl-fsaverage_hemi-L_den-164k_desc-layer5.shape.gii",
-        "sha256": "36d4c1dd76a1591d2fa4793b48499005fea814752e6bace7385fafafa65c67b5",
-        "url": "https://fz-juelich.sciebo.de/public.php/dav/files/HoKucnh8zFpSbKF/spaces/tpl-fsaverage/tpl-fsaverage_hemi-L_den-164k_desc-layer5.shape.gii",
-        "procedure": "scripts/fetch_cortical_layers.py: copied unchanged from the BigBrainWarp share",
-        "citation": "https://doi.org/10.7554/eLife.70119",
-        "license": "CC BY-NC-SA 4.0"
-      },
-      {
-        "path": "data/fsaverage/surf/tpl-fsaverage_hemi-L_den-164k_desc-layer6.shape.gii",
-        "sha256": "1c0d2948aaa590dd55ae3838ce81ae841e0f54de546f5b4bcd3f950ae506a446",
-        "url": "https://fz-juelich.sciebo.de/public.php/dav/files/HoKucnh8zFpSbKF/spaces/tpl-fsaverage/tpl-fsaverage_hemi-L_den-164k_desc-layer6.shape.gii",
-        "procedure": "scripts/fetch_cortical_layers.py: copied unchanged from the BigBrainWarp share",
-        "citation": "https://doi.org/10.7554/eLife.70119",
-        "license": "CC BY-NC-SA 4.0"
-      },
-      {
-        "path": "data/fsaverage/surf/tpl-fsaverage_hemi-R_den-164k_desc-layer1.shape.gii",
-        "sha256": "2a2667f45fb0f27b6dc9790440e9b9313671dd1ecdd271671ef1cc717a862771",
-        "url": "https://fz-juelich.sciebo.de/public.php/dav/files/HoKucnh8zFpSbKF/spaces/tpl-fsaverage/tpl-fsaverage_hemi-R_den-164k_desc-layer1.shape.gii",
-        "procedure": "scripts/fetch_cortical_layers.py: copied unchanged from the BigBrainWarp share",
-        "citation": "https://doi.org/10.7554/eLife.70119",
-        "license": "CC BY-NC-SA 4.0"
-      },
-      {
-        "path": "data/fsaverage/surf/tpl-fsaverage_hemi-R_den-164k_desc-layer2.shape.gii",
-        "sha256": "5d9bd9b0048c6708eb478f89742c2db2ca16a70c4e852928195d1b9194ad0f2d",
-        "url": "https://fz-juelich.sciebo.de/public.php/dav/files/HoKucnh8zFpSbKF/spaces/tpl-fsaverage/tpl-fsaverage_hemi-R_den-164k_desc-layer2.shape.gii",
-        "procedure": "scripts/fetch_cortical_layers.py: copied unchanged from the BigBrainWarp share",
-        "citation": "https://doi.org/10.7554/eLife.70119",
-        "license": "CC BY-NC-SA 4.0"
-      },
-      {
-        "path": "data/fsaverage/surf/tpl-fsaverage_hemi-R_den-164k_desc-layer3.shape.gii",
-        "sha256": "fbdaa2092d0e189c59b1bde568a178b3b7a09da7e8ea7c47a6a850835d288648",
-        "url": "https://fz-juelich.sciebo.de/public.php/dav/files/HoKucnh8zFpSbKF/spaces/tpl-fsaverage/tpl-fsaverage_hemi-R_den-164k_desc-layer3.shape.gii",
-        "procedure": "scripts/fetch_cortical_layers.py: copied unchanged from the BigBrainWarp share",
-        "citation": "https://doi.org/10.7554/eLife.70119",
-        "license": "CC BY-NC-SA 4.0"
-      },
-      {
-        "path": "data/fsaverage/surf/tpl-fsaverage_hemi-R_den-164k_desc-layer4.shape.gii",
-        "sha256": "6f6a82b38d4353da4aadc3133c6f4d2cb5dd00cb3669f56416de1952b774283e",
-        "url": "https://fz-juelich.sciebo.de/public.php/dav/files/HoKucnh8zFpSbKF/spaces/tpl-fsaverage/tpl-fsaverage_hemi-R_den-164k_desc-layer4.shape.gii",
-        "procedure": "scripts/fetch_cortical_layers.py: copied unchanged from the BigBrainWarp share",
-        "citation": "https://doi.org/10.7554/eLife.70119",
-        "license": "CC BY-NC-SA 4.0"
-      },
-      {
-        "path": "data/fsaverage/surf/tpl-fsaverage_hemi-R_den-164k_desc-layer5.shape.gii",
-        "sha256": "b42a6f5995e52cf71d821b5e6006a38a4b7ad27ec06e7b99949b391d33f1a210",
-        "url": "https://fz-juelich.sciebo.de/public.php/dav/files/HoKucnh8zFpSbKF/spaces/tpl-fsaverage/tpl-fsaverage_hemi-R_den-164k_desc-layer5.shape.gii",
-        "procedure": "scripts/fetch_cortical_layers.py: copied unchanged from the BigBrainWarp share",
-        "citation": "https://doi.org/10.7554/eLife.70119",
-        "license": "CC BY-NC-SA 4.0"
-      },
-      {
-        "path": "data/fsaverage/surf/tpl-fsaverage_hemi-R_den-164k_desc-layer6.shape.gii",
-        "sha256": "542c92092847316af297d5a640d73ee7fdadf0c3edac140dc542d73a2197d9e8",
-        "url": "https://fz-juelich.sciebo.de/public.php/dav/files/HoKucnh8zFpSbKF/spaces/tpl-fsaverage/tpl-fsaverage_hemi-R_den-164k_desc-layer6.shape.gii",
-        "procedure": "scripts/fetch_cortical_layers.py: copied unchanged from the BigBrainWarp share",
-        "citation": "https://doi.org/10.7554/eLife.70119",
-        "license": "CC BY-NC-SA 4.0"
       },
       {
         "path": "data/cortical-layer-cells.json",

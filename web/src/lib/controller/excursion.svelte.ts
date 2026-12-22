@@ -473,15 +473,13 @@ export function createExcursions(
   /**
    * The atlas is then the reader's own: closing the excursion no longer replaces it. An atlas the
    * open function was measured on takes its paint; any other holds none of its areas, so the paint lifts.
-   * The reader's highlights and layer IV's share stay, as neither has an atlas of its own: each is
-   * drawn on whatever the new atlas holds.
+   * The reader's highlights stay, as they have no atlas of their own: each is drawn where the new
+   * atlas holds it.
    */
   function chooseAtlas(id: string) {
     const open = session.state.explorer === 'functions' ? session.state.selectedFunction : null;
     const kind = paintKind(model.state.paint);
-    const kept = open
-      ? paintAtlas(domains, open, id) === id
-      : kind === 'highlight' || kind === 'layers';
+    const kept = open ? paintAtlas(domains, open, id) === id : kind === 'highlight';
     if (!kept) session.liftPaint();
     // A connectivity paint names the areas of the atlas it was asked on; a disorder's lie on Desikan-Killiany.
     if (id !== model.settings.atlas) session.setConnectivitySeed(null);

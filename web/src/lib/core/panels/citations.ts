@@ -91,8 +91,6 @@ export interface OnScreen {
   connectivitySeed: string | null;
   /** The drawn disorder, for its studies; null when its paint is lifted or not shown. */
   disorder: Pick<Disorder, 'measures'> | null;
-  /** The layer IV paint's sources (`cortical_layers` file `source`) while it is shown; else null. */
-  layers: readonly string[] | null;
   /** The open deficit's references as DOI links; null when no deficit is open in front. */
   deficit: readonly string[] | null;
   /** The open circuit tour's references; null when no tour is open in front. */
@@ -275,7 +273,6 @@ export function viewCitations(manifest: Partial<Manifest>, view: OnScreen): View
       ...citationsOf(manifest.disorder_effects as Section),
     ]);
   }
-  if (view.explorer === 'anatomy') add('colouring', view.layers ?? []);
   if (view.internalVisible) {
     // A level built from several segmentations (the learning set) cites each one, and a level that
     // also draws another's structures (NextBrain, the lobules, ventricles and callosum) cites theirs.

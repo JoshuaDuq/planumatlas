@@ -174,10 +174,7 @@ describe('scanTables', () => {
     network_matrix: { entry, data: { id: 'network-matrix' } },
     cortical_layers: {
       entry,
-      data: {
-        regions: { 'desikan:left:11': [1, 2, 3, 4, 5, 6] },
-        cells: { datasets: [], regions: {} },
-      },
+      data: { cells: { datasets: [], regions: { 'julich:left:1': 'Motor_4a' } } },
     },
   } as unknown as GroupTables;
   const domains = { region_atlases: [], share_atlases: [] };
@@ -191,7 +188,7 @@ describe('scanTables', () => {
       domains,
       false,
     );
-    expect(Object.keys(carried)).toEqual(['stimulation_responses', 'cortical_layers']);
+    expect(Object.keys(carried)).toEqual(['stimulation_responses']);
   });
 
   it('carries the term search with its atlas, and the network matrix with Yeo’s networks', () => {

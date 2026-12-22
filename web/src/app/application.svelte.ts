@@ -81,7 +81,7 @@ export interface World extends AppContext {
   followScan: () => void;
   /** The regions the reader highlighted, in their own colours. */
   highlights: HighlightsStore;
-  /** BigBrain's cortical layers, downloaded when a cortical region's sheet first asks. */
+  /** BigBrain's layer cell densities, downloaded when a Julich-Brain area's sheet first asks. */
   corticalLayers: CorticalLayersStore;
   /** Each cortical region's mean thickness, downloaded when its measurements first open. */
   regionThickness: RegionThicknessStore;

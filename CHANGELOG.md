@@ -26,9 +26,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - A region's sheet compares where it used to list. **Overlap with** another atlas has **Match whole
   parcels**: the set of that atlas's parcels that best reproduces the region, by Dice.
   **Measurements** has **Compare left and right**, with the selected pair first and the rest of the label
-  set under it; the MNI template shows the selected pair alone. **Receptor densities**, **Cortical
-  layers (BigBrain)** and **Donor tissue** each open two samples side by side, the donor sections at one
-  scale.
+  set under it; the MNI template shows the selected pair alone. **Receptor densities** and
+  **Donor tissue** each open two samples side by side, the donor sections at one scale.
 - **Case–control differences** has **Explore both hemispheres · all estimates**: every ENIGMA
   estimate for a region, left and right on one axis, those that miss the 5% false-discovery
   threshold included. A study that pooled the hemispheres shows one value.
@@ -107,8 +106,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   seconds and without WebGPU or a licence.
 - The regions of a scan or a subject folder carry the group data of a published anatomy: CAB-NP
   networks, functional divisions, the term search, receptor fingerprints, stimulation responses,
-  functional connectivity, the network matrix and cortical layers. A registered scan and a subject
-  folder also carry **Colour** › **Yeo 17 networks** and **Sulcal depth**, and **Circuits** › **Maps** ›
+  functional connectivity, the network matrix and cell densities by layer. A registered scan and a
+  subject folder also carry **Colour** › **Yeo 17 networks** and **Sulcal depth**, and **Circuits** › **Maps** ›
   **Language network** and **Body map**. **Colour** › **Morphometry** › **Cortical thickness** colours
   a fitted cortex, and its sulci are shaded by the openness of its own pial surface. On a scan with
   surfaces, **Add** › **Overlay** and **Coordinate** read a map or a coordinate in the scan's own
@@ -226,9 +225,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   The method, the sources and the secondary limits are under **About this data**. The slider is
   named **Display threshold**, and z is given to two decimals.
 - A region's sheet sets its sections in two columns, and units stand in the column headings. An
-  HCP-MMP area is titled **Area 4**, with its named region beside it. **Cortical layers (BigBrain)**
-  is under **Research data**. A circuit's landmark shows its lesson before the region's data, and
-  the notes you open stay open at the next landmark.
+  HCP-MMP area is titled **Area 4**, with its named region beside it. **Cell density by layer
+  (BigBrain)** is under **Research data**. A circuit's landmark shows its lesson before the region's
+  data, and the notes you open stay open at the next landmark.
 - The top bar's data list fits a laptop screen without scrolling and leaves the brain and the colour
   key in view. Each option has one line of description. **Compare borders** replaces the **Borders**
   toggle of each atlas.
@@ -350,9 +349,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   NIfTI header that gives scanner or Talairach coordinates.
 - Notes on the ventral tegmental area, the red and subthalamic nuclei and 49 other NextBrain labels
   say where they differ from other atlases. **Arterial territories** says which borders come from
-  infarcts, **Cortical layers (BigBrain)** that layer IV is the least certain, **Functional
-  connectivity** that correlations rise with area size, and **Visual field map** how large its
-  template's error is.
+  infarcts, **Functional connectivity** that correlations rise with area size, and **Visual field
+  map** how large its template's error is.
 - **Desikan-Killiany** and **Julich-Brain** list the precentral gyrus under Frontal and the
   postcentral gyrus under Parietal.
 - **Planning**, **Skill learning** and **Mental rotation** say what their studies are about, and the
@@ -360,6 +358,11 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Removed
 
+- **Paint layer IV across the cortex** and each parcel's layer shares, from BigBrain's automatically
+  segmented layers. In the twelve areas whose layers were also drawn by hand in the same brain, the two
+  disagree: layer IV takes 8.6% of left area 4a by the network and 1.2% by hand. The region
+  sheet keeps the cell densities, counted within the hand-drawn layers, as **Cell density by layer
+  (BigBrain)**.
 - Four tours move to the archive because one animal tracing series sets their exact route, or the patient
   studies cannot place the stops they show: the anteroventral thalamic projection to the posterior
   cingulate cortex, the dorsal cingulum projection, V3A to ventral V4 and the piriform–orbitofrontal

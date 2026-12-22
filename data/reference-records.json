@@ -26871,37 +26871,6 @@
    "pages": "980-982",
    "corrections": []
   },
-  "pmid:34431476": {
-   "pmid": "34431476",
-   "pmcid": "PMC8445620",
-   "doi": "10.7554/elife.70119",
-   "doi_source": "pubmed",
-   "title": "The BigBrainWarp toolbox for integration of BigBrain 3D histology with multimodal neuroimaging",
-   "authors": [
-    "Paquola C",
-    "Royer J",
-    "Lewis LB",
-    "Lepage C",
-    "Glatard T",
-    "Wagstyl K",
-    "DeKraker J",
-    "Toussaint PJ",
-    "Valk SL",
-    "Collins L",
-    "Khan AR",
-    "Amunts K",
-    "Evans AC",
-    "Dickscheid T",
-    "Bernhardt B"
-   ],
-   "year": 2021,
-   "pubdate": "2021 Aug 25",
-   "journal": "eLife",
-   "volume": "10",
-   "issue": null,
-   "pages": "e70119",
-   "corrections": []
-  },
   "pmid:34433684": {
    "pmid": "34433684",
    "pmcid": null,

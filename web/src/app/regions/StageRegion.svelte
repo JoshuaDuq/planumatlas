@@ -816,7 +816,6 @@
                 lesion: world.lesion.paint,
                 connectivity: model.connectivity,
                 disorders: model.disorders,
-                layers: world.corticalLayers.data,
                 mapsDrawn: mapsDrawn.length,
                 highlights: world.highlights.list,
               }),
@@ -828,7 +827,6 @@
               lesion: world.lesion.paint,
               connectivity: model.connectivity,
               disorders: model.disorders,
-              layers: world.corticalLayers.data,
               label: (id) =>
                 `${world.catalog.label(id).name} · ${t(current.lang, 'sides').words[world.regions.get(id)!.region.hemisphere]}`,
               named: (id) =>
