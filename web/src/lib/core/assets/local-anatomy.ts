@@ -1,4 +1,4 @@
-import type { ManifestAnatomy } from '../../types/index.ts';
+import type { ManifestAnatomy, Region } from '../../types/index.ts';
 
 /** As `PublishedAnatomy`, without importing the loader: the i18n and build scripts import this module. */
 type PublishedAnatomy = Pick<ManifestAnatomy, 'id' | 'display_name' | 'label' | 'individual'>;
@@ -8,6 +8,11 @@ export const SCAN_ANATOMY = 'your-scan';
 
 /** The detail level, cut atlas and region atlas a scan's cerebellar lobules are drawn as. */
 export const SUBREGION_LEVEL = 'subregions';
+/** The detail level and cut atlas of a NextBrain folder on the scan, under the published level's id. */
+export const NEXTBRAIN_LEVEL = 'nextbrain';
+/** A NextBrain region of the scan: placed by fitting the atlas, with no volume stated. */
+export const atlasEstimate = (anatomy: string | undefined, region: Pick<Region, 'atlas'>) =>
+  anatomy === SCAN_ANATOMY && region.atlas === NEXTBRAIN_LEVEL;
 
 /**
  * An anatomy built in this page from the reader's own scan: its files are served from memory, under

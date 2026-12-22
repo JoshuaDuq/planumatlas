@@ -7,6 +7,7 @@
 <script lang="ts">
   import { flushSync, untrack } from 'svelte';
   import type { App, World } from '../../app/application.svelte.ts';
+  import { NEXTBRAIN_LEVEL } from '../../lib/core/assets/local-anatomy.ts';
   import { nativeSpace } from '../../lib/core/coordinates/spaces.ts';
   import { tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
   import { tractEnds } from '../../lib/core/diffusion/ends.ts';
@@ -183,6 +184,7 @@
     phone={app.media.phone}
     template={nativeSpace(manifest.coordinate_spaces) !== null}
     {scan}
+    nextbrain={scan !== null && manifest.detail_levels.some(({ id }) => id === NEXTBRAIN_LEVEL)}
     bind:query={() => current.query, (query) => session.setQuery(query)}
     search={catalog.search}
     groups={catalog.groups}

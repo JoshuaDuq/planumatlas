@@ -15,7 +15,7 @@ import type {
 } from '../../lib/engine/api.ts';
 import type { SessionStore } from '../../lib/state/session.svelte.ts';
 import type { CutMode } from '../../lib/types/index.ts';
-import type { SectionFailureOperation } from './section-text.ts';
+import type { SectionFailureOperation, SentenceInput } from './section-text.ts';
 
 /** Projecting an oblique crosshair back onto its normal can introduce floating-point roundoff. */
 export function enteredOffset(applied: number, entered: number | null): number | null {
@@ -217,8 +217,11 @@ export function createSectionControls({
     get opening() {
       return opening !== null;
     },
-    nextbrainSegmented:
-      cutAtlases.find((atlas) => atlas.id === 'nextbrain')?.procedure === 'subject-segmentation',
+    nextbrain: ({
+      'subject-segmentation': 'nextbrainSegmented',
+      'atlas-estimate': 'nextbrainEstimated',
+    }[cutAtlases.find((atlas) => atlas.id === 'nextbrain')?.procedure ?? ''] ??
+      'nextbrainWarped') as SentenceInput['nextbrain'],
     colourAtlases: {
       cabNp: model.cabNp?.atlas,
       striatal: model.manifest.striatal_networks?.id,

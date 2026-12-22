@@ -8,7 +8,7 @@
   } from '../../lib/core/clinical/compare.ts';
   import type { ClinicalDeficit } from '../../lib/core/clinical/types.ts';
   import * as words from '../../lib/core/i18n/areas/deficit-comparison.ts';
-  import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
+  import { atlasSwitchLabel, findingsNote, t } from '../../lib/core/i18n/index.ts';
   import type { Language } from '../../lib/types/index.ts';
   import ChoiceGroup from '../../lib/ui/ChoiceGroup.svelte';
   import Dialog from '../../lib/ui/Dialog.svelte';
@@ -229,7 +229,7 @@
             {@render group(copy.only(other.name[lang]), results.secondOnly, false)}
           {/key}
           <p class="note">{text.sources} · {text.revised} · {clinical.revised}</p>
-          <p class="note">{text.referenceOnly}</p>
+          <p class="note">{findingsNote(lang, text.referenceOnly)}</p>
         {/if}
       </div>
     {/if}

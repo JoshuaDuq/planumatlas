@@ -49,6 +49,8 @@
   const copy = $derived(t(lang, 'inspector'));
   // A structure or a cut region is measured by its volume; a cortical area by its surface.
   const byVolume = $derived(region.kind === 'structure' || region.kind === 'tissue-region');
+  // A NextBrain region of the reader's scan states no volume (user-scan/nextbrain/build.ts).
+  const unmeasured = $derived(byVolume && region.segmentation_volume_mm3 === undefined);
   const metric = $derived(
     byVolume
       ? quantity(region.segmentation_volume_mm3, 'mm³', lang)
@@ -88,8 +90,10 @@
     bind:open
   >
     <dl class="facts">
-      <dt>{byVolume ? copy.volume : copy.surfaceArea}</dt>
-      <dd class="fact-metric measure">{@render value(metric)}</dd>
+      {#if !unmeasured}
+        <dt>{byVolume ? copy.volume : copy.surfaceArea}</dt>
+        <dd class="fact-metric measure">{@render value(metric)}</dd>
+      {/if}
       {#if thickness}
         <dt>{copy.meanThickness}</dt>
         <dd class="measure" tabindex="-1" bind:this={thicknessCell}>

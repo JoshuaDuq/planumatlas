@@ -1,6 +1,5 @@
 // The reader's anatomy as the files a published anatomy is served as, built in memory.
-import type { CoordinateSpaces, Region } from '../../types/index.ts';
-import { sha256Hex } from '../assets/asset-cache.ts';
+import type { CoordinateSpaces } from '../../types/index.ts';
 import { SCAN_ANATOMY } from '../assets/local-anatomy.ts';
 import {
   GRID,
@@ -19,7 +18,7 @@ import {
   SUBJECT_SURFACE_COLUMNS,
 } from './curvature.ts';
 import { BODY_STRIP } from './fsaverage/read.ts';
-import { writeGlb } from './glb.ts';
+import { glbRegion, writeGlb } from './glb.ts';
 import {
   LANGUAGE_VOLUME,
   NETWORKS_17_FILE,
@@ -27,7 +26,7 @@ import {
   languageField,
   networks17Field,
 } from './group-maps.ts';
-import { boxOf, labelBoxes, SMOOTHING } from './mesh.ts';
+import { boxOf, DISPLAY_GEOMETRY, labelBoxes } from './mesh.ts';
 import { ASEG_LABELS, DESIKAN_LABELS, asegSide, isCortex, regionId } from './mindsnap.ts';
 import type { TemplateSpace } from './mni.ts';
 import { checkRibbonCut, ribbonLabelsFile, scanRibbonLabels } from './ribbon-labels.ts';
@@ -54,6 +53,7 @@ import {
 } from './provenance.ts';
 import { SUBREGION_LEVEL, type SubregionLevel } from './subregions.ts';
 import type { TopoFitSurfaces } from './topofit/surfaces.ts';
+import { volumeFile } from './volume-file.ts';
 
 /** The scan's own space: scanner RAS millimetres of the file or folder the brain was made from. */
 export const SCANNER_SPACE = 'scanner';
@@ -66,15 +66,6 @@ const COORDINATE_RADIUS_MM = 5;
 
 /** How far past the labelled voxels a map is read for the cut faces, as a published field's margin. */
 const SPACE_MARGIN_MM = 4;
-
-/** How a level's structures are meshed from their labels. */
-const DISPLAY_GEOMETRY = {
-  method:
-    'Marching cubes, then bounded Taubin smoothing that moves no voxel centre across the surface',
-  iterations: SMOOTHING.iterations,
-  maximum_displacement_mm: SMOOTHING.maximumDisplacement,
-  source_volumes_unchanged: true,
-};
 
 /** CDMD's MRI window, which the scan's bytes are scaled to (`WHITE_MATTER_BYTE`). */
 const MRI_DISPLAY = {
@@ -186,43 +177,6 @@ export function scanDisorders(published: Disorders, regions: ReadonlySet<string>
       ...disorder,
       effects: pick(disorder.effects, regions) as Record<string, number>,
     })),
-  };
-}
-
-async function gzip(bytes: Uint8Array): Promise<ArrayBuffer> {
-  const stream = new Blob([bytes as BlobPart]).stream().pipeThrough(new CompressionStream('gzip'));
-  return new Response(stream).arrayBuffer();
-}
-
-/** A volume file and its record, as `volumes.json` and `tissue-labels.json` publish one. */
-async function volumeFile(
-  file: string,
-  data: Uint8Array | Uint16Array,
-  shape: readonly number[],
-  corner: readonly number[],
-) {
-  const bytes = new Uint8Array(data.buffer as ArrayBuffer, data.byteOffset, data.byteLength);
-  const compressed = await gzip(bytes);
-  const [x, y, z] = corner as [number, number, number];
-  const translation = surfaceRas(x, y, z);
-  return {
-    compressed,
-    record: {
-      file,
-      shape,
-      dtype: data instanceof Uint8Array ? '|u1' : '<u2',
-      order: 'F',
-      compression: 'gzip',
-      byte_length: bytes.byteLength,
-      sha256: await sha256Hex(compressed),
-      decoded_sha256: await sha256Hex(bytes),
-      voxel_to_surface_ras_mm: VOXEL_TO_SURFACE.map((row, r) =>
-        r < 3 ? [row[0], row[1], row[2], translation[r]] : [...row],
-      ),
-      voxel_spacing_mm: [1, 1, 1],
-      source_shape: GRID,
-      crop_corner_voxel: corner,
-    },
   };
 }
 
@@ -342,11 +296,6 @@ function vertexField(
   }
   return field.buffer;
 }
-
-const glbRegion = (region: Region) => ({
-  ...pick(region, ['id', 'label', 'source_name', 'atlas', 'hemisphere', 'source_label_id', 'kind']),
-  region_id: region.id,
-});
 
 /**
  * The scan's own space, which Overlay and Coordinate read with no registration. The conformed grid

@@ -174,6 +174,16 @@ describe('selected region', () => {
     expect(root().querySelector('.selected-hint')).toBeNull();
   });
 
+  test('a landmark placed by the atlas on the reader’s scan says so on its sheet', async () => {
+    const nigra = { regionId: 'nextbrain:left:9001', landmarkSelected: true };
+    const screen = await render(Fixture, { ...nigra, anatomy: 'cdmd' });
+    expect(root().querySelector('.selected-hint')).toBeNull();
+    await screen.rerender({ ...nigra, anatomy: 'your-scan' });
+    expect(text(root().querySelector('.selected-hint')!)).toMatch(
+      /^Draws NextBrain’s pars compacta/,
+    );
+  });
+
   test.each([
     ['en', 'shell is not included', 'fimbria is shown separately'],
     ['fr', 'coquille n’est pas incluse', 'fimbria est représentée séparément'],

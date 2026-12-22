@@ -293,7 +293,7 @@ describe('the section row', () => {
       ['L', 'true'],
       ['R', 'true'],
     ]);
-    expect(shown()).toBe('1 mm source grid, native Destrieux labels');
+    expect(shown()).toBe('1 mm grid, native Destrieux labels');
   });
 
   test('in French the ends are G and D and the position is said with a comma', async () => {

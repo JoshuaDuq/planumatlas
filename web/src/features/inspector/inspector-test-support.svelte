@@ -32,6 +32,7 @@
     CerebellarFunctions,
     Explorer,
     Language,
+    Manifest,
     Region,
     Rgb,
     StriatalNetworks,
@@ -47,6 +48,7 @@
     focused = false,
     isolated = false,
     landmarkSelected,
+    anatomy,
     underProfile,
     slots = true,
     calls = [],
@@ -64,6 +66,8 @@
     focused?: boolean;
     isolated?: boolean;
     landmarkSelected?: boolean;
+    /** The open brain, where a test turns on it. */
+    anatomy?: string;
     underProfile?: boolean;
     slots?: boolean;
     calls?: unknown[];
@@ -97,6 +101,9 @@
   {focused}
   {isolated}
   {landmarkSelected}
+  manifest={anatomy
+    ? ({ ...manifest, anatomy: { id: anatomy } } as unknown as Manifest)
+    : undefined}
   {underProfile}
   catalog={{ get: (id) => catalog.get(id), label }}
   centroidOf={(id) => (id === 'aseg:left:8' ? null : [-12.34, 56.78, -9])}

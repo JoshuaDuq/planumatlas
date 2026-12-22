@@ -25,7 +25,7 @@
   import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
   import * as scanWords from '../../lib/core/i18n/areas/scan.ts';
   import { DEFAULTS } from '../../lib/core/state/url-state.ts';
-  import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
+  import { NEXTBRAIN_LEVEL, SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
   import { percent } from '../../lib/core/format.ts';
   import { mapFileReason } from '../../lib/core/user-map/map-file-error.ts';
   import {
@@ -222,15 +222,17 @@
     })),
   ]);
   const defaultDetail = $derived(defaultDetailOf(detailLevels.map((id) => ({ id }))));
+  const scanShown = $derived(anatomy.id === SCAN_ANATOMY);
+  // A scan's NextBrain labels state no precision: their inner borders are the atlas's.
   const comparesPrecision = $derived(
-    Object.keys(copy.precision).every((id) => detailLevels.includes(id)),
+    !scanShown && Object.keys(copy.precision).every((id) => detailLevels.includes(id)),
   );
   const detailOptions = $derived<Choice[]>(
     detailLevels.map((id) => ({
       value: id,
       name: atlasSwitchLabel(id, lang),
       aside: aside('detail', id),
-      note: brief(id),
+      note: scanShown && id === NEXTBRAIN_LEVEL ? scanCopy.nextbrainBrief : brief(id),
       isDefault: id === defaultDetail,
       // Each level's precision is said against the other's, so only where both are listed.
       precision: comparesPrecision ? copy.precision[id] : undefined,

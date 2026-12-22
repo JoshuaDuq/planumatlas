@@ -3,7 +3,7 @@
 // notes, the related circuits, the busy and failure states, the linked MRI entry, and the
 // accessibility checks. The pure rules are circuits-view.test.ts.
 import { flushSync } from 'svelte';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 import { cdp, page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { en as visualFieldEn } from '../../lib/core/i18n/areas/visualFieldPanel.ts';
@@ -745,6 +745,19 @@ describe('the landmark sequence', () => {
     const note = manifest.regions.find((r) => r.id === world.explorer.step!.region)!.notes!.en;
     await userEvent.click(summary('What this atlas shows'));
     await expect.element(page.getByText(note)).toBeVisible();
+  });
+
+  test.each([
+    ['cdmd', 'Reference anatomy.'],
+    ['your-scan', 'Findings from other people, placed on your scan.'],
+  ])('the clinical context on %s opens its caution with "%s"', async (anatomy, caution) => {
+    onTestFinished(() => loadTemplateCopy('mni152'));
+    await loadTemplateCopy(anatomy);
+    mount();
+    await open('vision');
+    await userEvent.click(summary('Clinical context'));
+    const notes = [...document.querySelectorAll('.circuit-notes p.small')];
+    expect(notes.filter((note) => note.textContent!.startsWith(caution))).toHaveLength(1);
   });
 
   test('Open deficit evidence goes to the circuit’s deficit through X2’s entry point', async () => {

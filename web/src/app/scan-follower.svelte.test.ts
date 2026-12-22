@@ -15,7 +15,7 @@ import { decodeState } from '../lib/core/state/url-state.ts';
 import { createFakeEngine } from '../lib/engine/fake.ts';
 import type { FakeEngine } from '../lib/engine/fake.ts';
 import type { Manifest } from '../lib/types/index.ts';
-import type { ScanFollower } from '../lib/state/user-scan.svelte.ts';
+import type { Placed, ScanFollower } from '../lib/state/user-scan.svelte.ts';
 import { attachAnnouncer } from '../lib/ui/announcer.svelte.ts';
 import { createApp } from './application.svelte.ts';
 import type { App } from './application.svelte.ts';
@@ -24,7 +24,7 @@ import { startApp } from './boot.ts';
 const scan = vi.hoisted(() => ({
   followers: [] as ScanFollower[],
   adopted: null as 'atlases' | 'lobules' | null,
-  placed: false,
+  placed: null as Placed | null,
   indexed: () => {},
   followed: () => {},
 }));
@@ -49,9 +49,9 @@ vi.mock('../lib/state/user-scan.svelte.ts', async (importOriginal) => ({
         scan.followers.push(next);
         scan.followed();
       },
-      takeTractsPlaced() {
+      takePlaced() {
         const was = scan.placed;
-        scan.placed = false;
+        scan.placed = null;
         return was;
       },
       takeAdopted() {
@@ -105,7 +105,7 @@ beforeEach(() => {
   apps = [];
   scan.followers = [];
   scan.adopted = null;
-  scan.placed = false;
+  scan.placed = null;
   scan.indexed = () => {};
   scan.followed = () => {};
   document.body.append(Object.assign(document.createElement('main'), { id: 'viewport' }));
@@ -168,7 +168,7 @@ test('an app that shows another subject, or was disposed while waiting, opens no
 test('a start its app was disposed during follows nothing, and leaves what was staged to the next app', async () => {
   history.replaceState(null, '', `${location.pathname}#anatomy=your-scan`);
   scan.adopted = 'atlases';
-  scan.placed = true;
+  scan.placed = 'tracts';
   const start = async (dispose: (app: App, engine: FakeEngine) => void) => {
     const engine = createFakeEngine({
       manifest: { ...manifest, anatomy: { ...manifest.anatomy, id: 'your-scan' } },
@@ -197,7 +197,7 @@ test('a start its app was disposed during follows nothing, and leaves what was s
   });
   expect(scan.followers).toEqual([]);
   expect(scan.adopted).toBe('atlases');
-  expect(scan.placed).toBe(true);
+  expect(scan.placed).toBe('tracts');
 });
 
 test('a scan app the reader left opens nothing as the next subject opens, and leaves a failure to it', async () => {
@@ -207,7 +207,7 @@ test('a scan app the reader left opens nothing as the next subject opens, and le
   let said: boolean | undefined;
   const other = await boot('cdmd', '', () => {
     left.follower.registered('atlases');
-    left.follower.showAtlases();
+    left.follower.showPlaced('tracts');
     left.follower.open();
     said = left.follower.registrationFailed({ cause: 'unexpected' });
   });
@@ -249,9 +249,9 @@ test('the app that opens on an adopted build says what it added, on the scan alo
 
 test('tracts placed on the scan open it again and are said there; another subject stays open', async () => {
   const shown = await boot('your-scan');
-  shown.follower.showAtlases();
+  shown.follower.showPlaced('tracts');
   expect(shown.reopened).toHaveLength(1);
-  scan.placed = true;
+  scan.placed = 'tracts';
   const opened = await boot('your-scan');
   expect(opened.app.session.state.notice).toMatchObject({
     text: scanCopy.tractsReady,
@@ -260,12 +260,29 @@ test('tracts placed on the scan open it again and are said there; another subjec
 
   // Placed while another subject shows, the tracts are not said there: its Show tracts is its own.
   const other = await boot('cdmd');
-  other.follower.showAtlases();
+  other.follower.showPlaced('tracts');
   expect(other.reopened).toEqual([]);
-  scan.placed = true;
+  scan.placed = 'tracts';
   const still = await boot('cdmd');
   expect(still.app.session.state.notice).toBeNull();
   // Said once the reader opens the scan, after any other subject.
   const later = await boot('your-scan');
   expect(later.app.session.state.notice?.text).toBe(scanCopy.tractsReady);
+});
+
+test('a NextBrain folder added to the scan opens it again on that level, and is said there', async () => {
+  const shown = await boot('your-scan');
+  shown.follower.showPlaced('nextbrain');
+  expect(shown.reopened).toHaveLength(1);
+  expect(decodeState(location.hash).state?.detail).toBe('nextbrain');
+  scan.placed = 'nextbrain';
+  const opened = await boot('your-scan');
+  expect(opened.app.session.state.notice).toMatchObject({
+    text: scanCopy.nextbrainReady,
+    action: null,
+  });
+
+  const other = await boot('cdmd');
+  other.follower.showPlaced('nextbrain');
+  expect(other.reopened).toEqual([]);
 });

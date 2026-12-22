@@ -6,6 +6,7 @@ import {
   localFile,
   measuredLocalFile,
 } from '../core/assets/local-anatomy.ts';
+import type { NextbrainFolder } from '../core/user-scan/nextbrain/folder.ts';
 import type { ScanListener } from '../core/user-scan/open.ts';
 import { ScanError, type RegistrationFailure } from '../core/user-scan/scan-error.ts';
 import { STATISTICS_FILE } from '../core/user-scan/statistics.ts';
@@ -24,6 +25,8 @@ import {
 // The TractSeg folder's placing (core/user-scan/tracts/open.ts) is driven here: it needs a worker.
 const placeTracts = vi.hoisted(() => vi.fn<() => Promise<boolean>>());
 vi.mock('../core/user-scan/tracts/open.ts', () => ({ placeTracts }));
+const placeNextbrain = vi.hoisted(() => vi.fn<() => Promise<boolean>>());
+vi.mock('../core/user-scan/nextbrain/open.ts', () => ({ placeNextbrain }));
 
 const file = (name = 'T1w.nii.gz') => new File([new Uint8Array(4)], name);
 const planes = <T>(make: () => T): Planes<T> => ({
@@ -91,7 +94,7 @@ async function setup({
   const store = createUserScanStore({
     follower: {
       open: opened,
-      showAtlases: shown,
+      showPlaced: shown,
       registered,
       registrationFailed,
       measured,
@@ -253,7 +256,7 @@ test('a registered scan opens as its registration begins; its atlases wait for t
   adoptStagedFiles();
   store.follow({
     open: opened,
-    showAtlases: vi.fn(),
+    showPlaced: vi.fn(),
     registered,
     registrationFailed: vi.fn(() => true),
     measured: vi.fn(),
@@ -271,7 +274,7 @@ test('the app that follows is told of a build staged as it opened, which only th
   await reading;
   const next = {
     open: vi.fn(),
-    showAtlases: vi.fn(),
+    showPlaced: vi.fn(),
     registered: vi.fn(),
     registrationFailed: vi.fn(() => true),
     measured: vi.fn(),
@@ -297,12 +300,12 @@ test('the app that follows is told of a build staged as it opened, which only th
     () => {},
     new AbortController().signal,
   );
-  next.showAtlases.mockClear();
+  next.showPlaced.mockClear();
   store.follow(next);
-  expect(next.showAtlases).toHaveBeenCalledOnce();
-  expect(store.takeTractsPlaced()).toBe(false);
+  expect(next.showPlaced).toHaveBeenCalledOnce();
+  expect(store.takePlaced()).toBeNull();
   adoptStagedFiles();
-  expect(store.takeTractsPlaced()).toBe(true);
+  expect(store.takePlaced()).toBe('tracts');
 });
 
 test('the lobules follow the open scan: staged for the app’s next opening, and kept with it', async () => {
@@ -337,7 +340,7 @@ test('the lobules follow the open scan: staged for the app’s next opening, and
   // A scan kept as it opens is kept again with its lobules.
   expect(calls).toEqual(['keep', 'keep']);
   adoptStagedFiles();
-  store.follow({ open: opened, showAtlases: vi.fn(), registered, registrationFailed, measured });
+  store.follow({ open: opened, showPlaced: vi.fn(), registered, registrationFailed, measured });
   expect(servedAtlases()).toEqual(['desikan', 'lobules']);
   expect(store.takeAdopted()).toBe('lobules');
 });
@@ -459,7 +462,7 @@ test('a registration that fails before the app shows the scan is said once, by t
   const says = vi.fn(() => true);
   const next = {
     open: opened,
-    showAtlases: shown,
+    showPlaced: shown,
     registered,
     registrationFailed: says,
     measured: vi.fn(),
@@ -1274,7 +1277,7 @@ test('a TractSeg folder placed on the open scan opens the app again, which says 
   await store.readTracts(folder, 'out', () => {}, signal);
   expect(shown).toHaveBeenCalledOnce();
   adoptStagedFiles();
-  expect(store.takeTractsPlaced()).toBe(true);
+  expect(store.takePlaced()).toBe('tracts');
   shown.mockClear();
   settle().resolve(built());
   await reading;
@@ -1284,7 +1287,7 @@ test('a TractSeg folder placed on the open scan opens the app again, which says 
   placeTracts.mockResolvedValueOnce(false);
   await store.readTracts(folder, 'out', () => {}, signal);
   expect(shown).not.toHaveBeenCalled();
-  expect(store.takeTractsPlaced()).toBe(false);
+  expect(store.takePlaced()).toBeNull();
   const before = calls.length;
 
   placeTracts.mockResolvedValueOnce(true);
@@ -1295,6 +1298,37 @@ test('a TractSeg folder placed on the open scan opens the app again, which says 
   expect(calls.slice(before)).toEqual(['keep']);
   // The app that opens again on the scan says so once.
   adoptStagedFiles();
-  expect(store.takeTractsPlaced()).toBe(true);
-  expect(store.takeTractsPlaced()).toBe(false);
+  expect(store.takePlaced()).toBe('tracts');
+  expect(store.takePlaced()).toBeNull();
+});
+
+test('a NextBrain folder joins the open scan as a TractSeg folder does, and is said as itself', async () => {
+  const folder = {} as NextbrainFolder;
+  const signal = new AbortController().signal;
+  const progress = () => {};
+  const { keeper, calls } = fakeKeeper();
+  const { store, shown, on, settle } = await setup({ keeper });
+  const reading = store.read(file());
+  await expect(store.readNextbrain(folder, progress, signal)).rejects.toThrow(
+    'A scan is being processed.',
+  );
+  on().onOpen(built());
+  settle().resolve(built());
+  await reading;
+  await store.keep();
+  const before = calls.length;
+
+  placeNextbrain.mockResolvedValueOnce(false);
+  await store.readNextbrain(folder, progress, signal);
+  expect(shown).not.toHaveBeenCalled();
+  expect(store.takePlaced()).toBeNull();
+
+  placeNextbrain.mockResolvedValueOnce(true);
+  await store.readNextbrain(folder, progress, signal);
+  expect(placeNextbrain).toHaveBeenLastCalledWith(folder, progress, signal);
+  expect(shown).toHaveBeenCalledExactlyOnceWith('nextbrain');
+  expect(calls.slice(before)).toEqual(['keep']);
+  adoptStagedFiles();
+  expect(store.takePlaced()).toBe('nextbrain');
+  expect(store.takePlaced()).toBeNull();
 });

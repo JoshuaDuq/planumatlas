@@ -78,6 +78,9 @@ const SYSTEMS: { en: string; fr: string; labels: number[] }[] = [
 
 const byLabel = new Map(SYSTEMS.flatMap((system) => system.labels.map((id) => [id, system])));
 
+/** Whether a label is one of the published atlas's. */
+export const isNextbrainLabel = (label: number): boolean => byLabel.has(label % 10000);
+
 export function nextbrainSystem(
   region: Pick<Region, 'source_label_id'>,
   lang: Language = 'en',

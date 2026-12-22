@@ -1,4 +1,5 @@
 // A binary glTF of triangle meshes, laid out as brain_model publishes its layers.
+import type { Region } from '../../types/index.ts';
 
 type Rgb = readonly [number, number, number];
 
@@ -30,6 +31,30 @@ const toLinear = (value: number) => {
   return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 };
 
+/** `toLinear` undone, to the whole sRGB value it was given. */
+const toSrgb = (value: number) =>
+  Math.round(255 * (value <= 0.04045 / 12.92 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - 0.055));
+
+/** The fields of a region its mesh carries, which the loader checks against the manifest. */
+export const glbRegion = ({
+  id,
+  label,
+  source_name,
+  atlas,
+  hemisphere,
+  source_label_id,
+  kind,
+}: Region) => ({
+  id,
+  label,
+  source_name,
+  atlas,
+  hemisphere,
+  source_label_id,
+  kind,
+  region_id: id,
+});
+
 const pad4 = (length: number) => (length + 3) & ~3;
 
 function bounds(positions: Float32Array) {
@@ -42,15 +67,25 @@ function bounds(positions: Float32Array) {
   return { min, max };
 }
 
-/** Each mesh of a GLB that `writeGlb` wrote: its name, positions and triangles, as views of `glb`. */
-export function readGlb(
-  glb: ArrayBuffer,
-): { name: string; positions: Float32Array; index: Uint32Array }[] {
+/** The meshes of a GLB that `writeGlb` wrote, as it was given them; their arrays are views of `glb`. */
+export function readGlb(glb: ArrayBuffer): GlbMesh[] {
   const view = new DataView(glb);
   if (view.getUint32(0, true) !== 0x46546c67) throw new Error('Not a binary glTF');
   const jsonLength = view.getUint32(12, true);
   const json = JSON.parse(new TextDecoder().decode(new Uint8Array(glb, 20, jsonLength))) as {
-    meshes: { name: string; primitives: [{ attributes: { POSITION: number }; indices: number }] }[];
+    nodes: { extras?: unknown }[];
+    meshes: {
+      name: string;
+      extras: Record<string, unknown>;
+      primitives: [
+        {
+          attributes: { POSITION: number; NORMAL: number } & Record<string, number>;
+          indices: number;
+          material?: number;
+        },
+      ];
+    }[];
+    materials?: { pbrMetallicRoughness: { baseColorFactor: number[] } }[];
     accessors: { bufferView: number; count: number; type: string }[];
     bufferViews: { byteOffset: number }[];
   };
@@ -62,12 +97,30 @@ export function readGlb(
       length: count * (type === 'VEC3' ? 3 : 1),
     };
   };
-  return json.meshes.map(({ name, primitives: [{ attributes, indices }] }) => {
-    const [positions, index] = [at(attributes.POSITION), at(indices)];
+  const floats = (accessor: number) => {
+    const { offset, length } = at(accessor);
+    return new Float32Array(glb, offset, length);
+  };
+  return json.meshes.map(({ name, extras, primitives: [primitive] }, n) => {
+    const { POSITION, NORMAL, ...fields } = primitive.attributes;
+    const index = at(primitive.indices);
+    const { units: _units, ...given } = extras;
+    const own = Object.entries(fields);
     return {
       name,
-      positions: new Float32Array(glb, positions.offset, positions.length),
+      extras: given,
+      ...(primitive.material !== undefined && {
+        color: json
+          .materials![primitive.material]!.pbrMetallicRoughness.baseColorFactor.slice(0, 3)
+          .map(toSrgb) as [number, number, number],
+      }),
+      positions: floats(POSITION),
+      normals: floats(NORMAL),
       index: new Uint32Array(glb, index.offset, index.length),
+      ...(own.length && {
+        attributes: Object.fromEntries(own.map(([field, accessor]) => [field, floats(accessor)])),
+      }),
+      ...(!json.nodes[n]!.extras && { nodeExtras: false }),
     };
   });
 }

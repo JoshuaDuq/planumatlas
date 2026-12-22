@@ -333,9 +333,14 @@ export function trilinear(
 
 /**
  * Each code's voxel count, centroid (the mean of its voxel centres) and anchor (its own voxel
- * nearest that centroid), in surface RAS, as brain_model/build.py places regions.
+ * nearest that centroid), in surface RAS (`toSurface`, the conformed grid's unless given), as
+ * brain_model/build.py places regions.
  */
-export function placements(codes: ArrayLike<number>, [nx, ny, nz]: Dims) {
+export function placements(
+  codes: ArrayLike<number>,
+  [nx, ny, nz]: Dims,
+  toSurface: (x: number, y: number, z: number) => [number, number, number] = surfaceRas,
+) {
   const sums = new Map<number, [number, number, number, number]>();
   let i = 0;
   for (let z = 0; z < nz; z++)
@@ -371,8 +376,8 @@ export function placements(codes: ArrayLike<number>, [nx, ny, nz]: Dims) {
         code,
         {
           voxel_count: count,
-          centroid_ras_mm: surfaceRas(cx!, cy!, cz!),
-          anchor_ras_mm: surfaceRas(...nearest.get(code)!.voxel),
+          centroid_ras_mm: toSurface(cx!, cy!, cz!),
+          anchor_ras_mm: toSurface(...nearest.get(code)!.voxel),
         },
       ];
     }),

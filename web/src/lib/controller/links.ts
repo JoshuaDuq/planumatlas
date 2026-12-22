@@ -3,7 +3,7 @@ import { START_DOT } from '../state/visual-field-map.svelte.ts';
 import { ALL_DOMAINS, validComparison } from '../core/catalog/neuropsych-domains.ts';
 import type { ClinicalCatalog } from '../core/clinical/catalog.ts';
 import { UNSTATED } from '../core/coordinates/spaces.ts';
-import { SCAN_ANATOMY, SUBREGION_LEVEL } from '../core/assets/local-anatomy.ts';
+import { NEXTBRAIN_LEVEL, SCAN_ANATOMY, SUBREGION_LEVEL } from '../core/assets/local-anatomy.ts';
 import { tractCatalog } from '../core/diffusion/catalogs.ts';
 import type { Coordinates } from '../core/coordinates/spaces.ts';
 import { codeOf, linkNotice } from '../core/i18n/errors.ts';
@@ -372,16 +372,19 @@ export function createLinks({
 
   /**
    * Opens the scan again on its staged build, with the view as it is now: on the CerebNet lobules'
-   * level where the build adds `lobules`.
+   * or NextBrain's level where the build adds it. NextBrain's draws the lobules too, so they leave it
+   * shown.
    */
-  function showStaged(staged: 'atlases' | 'lobules') {
+  function showStaged(staged: 'atlases' | 'lobules' | 'nextbrain') {
     link.cancel();
     const state = linkState();
-    page.history.replaceState(
-      null,
-      '',
-      `#${encodeState(staged === 'lobules' ? { ...state, detail: SUBREGION_LEVEL } : state)}`,
-    );
+    const detail =
+      staged === 'nextbrain'
+        ? NEXTBRAIN_LEVEL
+        : staged === 'lobules' && state.detail !== NEXTBRAIN_LEVEL
+          ? SUBREGION_LEVEL
+          : state.detail;
+    page.history.replaceState(null, '', `#${encodeState({ ...state, detail })}`);
     reopen();
   }
 

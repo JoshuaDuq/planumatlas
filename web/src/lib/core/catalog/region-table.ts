@@ -1,4 +1,5 @@
 import type { Region } from '../../types/index.ts';
+import { atlasEstimate, NEXTBRAIN_LEVEL, SCAN_ANATOMY } from '../assets/local-anatomy.ts';
 import { encodeCsv } from '../csv.ts';
 import { labelOf } from './labels.ts';
 import { belongsToDetail } from './visibility.ts';
@@ -24,10 +25,11 @@ const tabled = ({ atlas, detail, regions }: RegionTableScope) =>
       (region.kind === 'structure' && belongsToDetail(region, detail)),
   );
 
-function row(region: Region) {
+function row(region: Region, { anatomy, detail }: RegionTableScope) {
   const en = labelOf(region, 'en')!;
   const fr = labelOf(region, 'fr')!;
   const cortex = region.kind === 'cortex';
+  const estimated = atlasEstimate(anatomy, region);
   const [cx, cy, cz] = required(region.centroid_ras_mm, 'centroid', region);
   const [ax, ay, az] = required(region.anchor_ras_mm, 'anchor', region);
   // Cortical and striatal network shares are published separately, each largest first.
@@ -43,7 +45,8 @@ function row(region: Region) {
     group_fr: fr.group,
     source_label: required(region.source_name, 'source label', region),
     surface_area_mm2: cortex ? required(region.surface_area_mm2, 'surface area', region) : '',
-    volume_mm3: cortex ? '' : required(region.segmentation_volume_mm3, 'volume', region),
+    volume_mm3:
+      cortex || estimated ? '' : required(region.segmentation_volume_mm3, 'volume', region),
     centroid_surface_ras_x_mm: cx,
     centroid_surface_ras_y_mm: cy,
     centroid_surface_ras_z_mm: cz,
@@ -54,12 +57,14 @@ function row(region: Region) {
     largest_network_share: network?.fraction ?? '',
     largest_territory: territory?.territory ?? '',
     largest_territory_share: territory?.fraction ?? '',
+    ...(anatomy === SCAN_ANATOMY &&
+      detail === NEXTBRAIN_LEVEL && { position_basis: estimated ? 'atlas_estimate' : '' }),
   };
 }
 
 /** One row per region of the shown atlas and internal-anatomy level, at the manifest's full precision. */
 export function regionTableCsv(scope: RegionTableScope): string {
-  const rows = tabled(scope).map(row);
+  const rows = tabled(scope).map((region) => row(region, scope));
   if (!rows.length) throw new Error(`No regions in ${scope.atlas} or ${scope.detail}.`);
   return encodeCsv(rows);
 }
