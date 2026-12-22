@@ -46,6 +46,22 @@ describe('an excursion into a deficit', () => {
     assert.deepEqual(framed.args, [scene.clinical.mappedRegions(DEFICIT)]);
   });
 
+  test('every published deficit opens, and so does each region it lists', async () => {
+    const scene = createScene();
+    const failed: string[] = [];
+    const opens = async (what: string, open: () => Promise<boolean>) => {
+      const opened = await open().catch((error: Error) => error.message);
+      if (opened !== true) failed.push(`${what}: ${opened}`);
+    };
+    for (const { id } of scene.clinical.search('', 'en')) {
+      await opens(id, () => scene.excursions.openDeficit(id));
+      for (const region of scene.clinical.mappedRegions(id)) {
+        await opens(`${id}, ${region}`, () => scene.excursions.openListedRegion(region));
+      }
+    }
+    assert.deepEqual(failed, []);
+  });
+
   for (const open of ['openDeficit', 'openFunction'] as const) {
     test(`${open} ends Focus, after holding the scene that had it for Restore`, async () => {
       const scene = createScene();

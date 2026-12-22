@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'vitest';
 import { readRepoYaml } from '../../../../test/repo.ts';
 import { createClinicalCatalog, findingPaint } from './catalog.ts';
+import type { Region } from '../../types/index.ts';
 import type { ClinicalCatalog } from './catalog.ts';
 import { manifests } from './test-support.ts';
 import type { ClinicalData } from './types.ts';
@@ -25,18 +26,25 @@ describe('published clinical content resolves to the actual atlas and cited evid
 
 test('an anatomy that cannot place a finding leaves its deficit out, and refuses to be complete', () => {
   const template = manifests.find(([id]) => id === 'mni152')![1];
-  const lacking = {
-    ...template,
-    regions: template.regions.filter(({ id }) => !id.endsWith(':subthalamic')),
-  };
-  const catalog = createClinicalCatalog(data, lacking, {}, false);
-  assert.deepEqual(
-    catalog.unavailable.map(({ id }) => id),
-    ['hemichorea'],
-  );
-  assert.equal(catalog.search('', 'en').length, data.deficits.length - 1);
-  assert.throws(() => catalog.get('hemichorea'), /Unknown deficit: hemichorea/);
-  assert.throws(() => createClinicalCatalog(data, lacking, {}), /unknown region/);
+  const subthalamic = ({ id }: Region) => id.endsWith(':subthalamic');
+  const cutOnly = (region: Region): Region => ({ ...region, kind: 'tissue-region' });
+  for (const [regions, refusal] of [
+    [template.regions.filter((region) => !subthalamic(region)), /unknown region/],
+    [
+      template.regions.map((region) => (subthalamic(region) ? cutOnly(region) : region)),
+      /has no 3D model/,
+    ],
+  ] as const) {
+    const lacking = { ...template, regions };
+    const catalog = createClinicalCatalog(data, lacking, {}, false);
+    assert.deepEqual(
+      catalog.unavailable.map(({ id }) => id),
+      ['hemichorea'],
+    );
+    assert.equal(catalog.search('', 'en').length, data.deficits.length - 1);
+    assert.throws(() => catalog.get('hemichorea'), /Unknown deficit: hemichorea/);
+    assert.throws(() => createClinicalCatalog(data, lacking, {}), refusal);
+  }
 });
 
 function checkAnatomy(catalog: ClinicalCatalog) {
@@ -555,6 +563,10 @@ describe('published clinical content: fixed values', () => {
     assert.deepEqual(
       [...catalog.paint('interval-timing', 'interval-timing-middle-frontal').paint.colors.keys()],
       ['destrieux:right:15'],
+    );
+    assert.deepEqual(
+      [...catalog.paint('interval-timing', 'interval-timing-insular-bias').paint.colors.keys()],
+      ['destrieux:right:18', 'destrieux:right:17'],
     );
     assert.deepEqual(
       catalog.forDeficit('gesture-recognition').map((finding) => finding.evidence.length),
@@ -1243,7 +1255,8 @@ describe('published clinical content: fixed values', () => {
     ]);
     assert.deepEqual(keys('working-memory', 'working-memory-load-sensitive-retention'), [
       'nextbrain:right:10048',
-      'nextbrain:right:12035',
+      'destrieux:right:18',
+      'destrieux:right:17',
     ]);
     assert.deepEqual(keys('amnesia', 'amnesia-basal-forebrain'), ['nextbrain:right:10111']);
     assert.deepEqual(keys('amnesia', 'amnesia-thalamic-free-recall'), []);
