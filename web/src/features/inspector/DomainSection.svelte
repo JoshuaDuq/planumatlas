@@ -26,6 +26,7 @@
   import ShowAll from '../../lib/ui/ShowAll.svelte';
   import { REGION_ROWS_SHOWN } from '../../lib/types/constants.ts';
   import LinkRow, { linkHeads } from '../../lib/ui/LinkRow.svelte';
+  import SourceLinks from './SourceLinks.svelte';
 
   let {
     region,
@@ -57,6 +58,14 @@
       .filter(Boolean)
       .join(' '),
   );
+  // Closed, a region listed by share names the functions that cover at least half of it, two at most,
+  // else the first, each with its share.
+  const leading = $derived.by(() => {
+    const most = found.filter(({ share }) => share! >= 0.5).slice(0, 2);
+    return (most.length ? most : found.slice(0, 1))
+      .map((record) => `${domainName(record, lang)} ${percent(record.share!, lang)}`)
+      .join(', ');
+  });
   let unfolded = $state(false);
   let termsUnfolded = $state(false);
   let rows = $state<HTMLElement>();
@@ -76,10 +85,14 @@
       ? [z]
       : [{ label: heads.share, value: percent(record.share, lang).replace(/\s*%/, '') }, z];
   };
+  const scores = $derived(
+    (domains?.sources as Record<string, { short: string; doi: string }> | undefined)?.[
+      domains!.scores_source as string
+    ],
+  );
   const note = $derived.by(() => {
     if (!scored) return '';
-    const sources = domains!.sources as Record<string, { short: string }>;
-    const source = sources[domains!.scores_source as string]!.short;
+    const source = scores!.short;
     const atlas = region!.atlas as string;
     const atlasName = () => (t(lang, 'header').atlasShort as Record<string, string>)[atlas]!;
     const threshold = decimal(domains!.threshold_z, 0, lang);
@@ -134,7 +147,7 @@
     <Disclosure
       variant="section"
       summary={t(lang, 'inspector').lead.functions}
-      value={namesValue(found.map((record) => domainName(record, lang)))}
+      value={byShare ? leading : namesValue(found.map((record) => domainName(record, lang)))}
       bind:open
     >
       {#if found.length}
@@ -193,6 +206,7 @@
         </div>
       {/if}
       <p class="detail-note">{note}</p>
+      <SourceLinks {lang} sources={[{ label: scores!.short, href: scores!.doi }]} />
     </Disclosure>
   </div>
 {/if}

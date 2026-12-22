@@ -35,13 +35,21 @@ const hcpCode = (sourceName: string) => sourceName.replace(/^[LR]_/, '').replace
 
 const capitalised = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
 
+/** The abbreviations NextBrain's names run in lowercase: thalamic nuclei, the STH and CA1 to CA4. */
+const ABBREVIATIONS = /\b(?:md|va|vl|vpm|sth|ca[1-4])\b/g;
+
 /**
  * Published NextBrain names are lowercase snake_case: the separator becomes a space and the first
- * letter a capital, as every other atlas's names are written. The words stay the published ones,
- * but for its cortex, whose Desikan-Killiany names FreeSurfer runs together: those are written out.
+ * letter a capital, as every other atlas's names are written, and an abbreviation its capitals. The
+ * words stay the published ones, but for its cortex, whose Desikan-Killiany names FreeSurfer runs together: those are written out.
  */
 const readable = (sourceName: string) =>
-  capitalised(DESIKAN_REGIONS[sourceName]?.structure ?? sourceName.replaceAll('_', ' '));
+  capitalised(
+    DESIKAN_REGIONS[sourceName]?.structure ??
+      sourceName
+        .replaceAll('_', ' ')
+        .replace(ABBREVIATIONS, (abbreviation) => abbreviation.toUpperCase()),
+  );
 
 // Correct spelling in the display name while keeping the lookup table's wording searchable.
 const NEXTBRAIN_LABELS_EN: Record<string, Pick<RegionLabel, 'name' | 'aliases'>> = {

@@ -85,6 +85,8 @@ test('focus needs a selected region that exists', () => {
   assert.deepEqual(check('#focus=1').rejected, ['focus']);
   assert.deepEqual(check('#region=nowhere&focus=1').rejected, ['region', 'focus']);
   assert.deepEqual(check('#region=destrieux:left:29&focus=1').rejected, []);
+  assert.deepEqual(check('#region=destrieux:left:29&focus=1&keepcortex=1').rejected, []);
+  assert.deepEqual(check('#region=destrieux:left:29&keepcortex=1').rejected, ['keepcortex']);
 });
 
 test('a lesson step must exist in its circuit', () => {

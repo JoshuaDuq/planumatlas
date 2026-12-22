@@ -139,6 +139,13 @@ export interface SurfaceView {
   materials: Pick<SurfaceMaterials, 'sourceColors' | 'familyColors' | 'mri' | 'cerebellarMap'>;
 }
 
+/**
+ * The most opaque a grey cortex is drawn. Focus sees through the cortex that hides its selection; the
+ * grey cortex a selection lies on, a route's and Tracts' keep the reader's opacity.
+ */
+const focusedCortexOpacity = (settings: DisplaySettings, { appearance }: AtlasManifest) =>
+  settings.focused && !settings.focusKeepsCortex ? appearance.see_through_opacity! : 1;
+
 /** The exposed white matter as the settings show it, and whether the scan colours the surface. */
 export function drawWhiteMatterAndScan({
   settings,
@@ -148,8 +155,7 @@ export function drawWhiteMatterAndScan({
   whiteMatter,
   materials,
 }: SurfaceView): void {
-  // Focus sees through the cortex; a route's or Tracts' grey cortex keeps the reader's opacity.
-  const focusOpacity = settings.focused ? manifest.appearance.see_through_opacity! : 1;
+  const focusOpacity = focusedCortexOpacity(settings, manifest);
   whiteMatter?.update(
     { ...settings, cortexOpacity: Math.min(settings.cortexOpacity, focusOpacity) },
     regions,
@@ -177,7 +183,12 @@ export function drawLayers({
   const { appearance } = manifest;
   const ghostState = { ...settings, selectedRegion };
   const ghosts = ghosting(settings);
-  const focusOpacity = settings.focused ? appearance.see_through_opacity! : 1;
+  const focusOpacity = focusedCortexOpacity(settings, manifest);
+  // Around a selection on the opaque grey cortex, the cerebellum and brainstem are as opaque as it is.
+  const deepOpacity =
+    settings.focusKeepsCortex && settings.cortexVisible && settings.cortexOpacity >= 1
+      ? 1
+      : appearance.see_through_opacity!;
   const { paint, surfaceColor } = settings;
   const mri = surfaceColor === 'mri';
   if (materials.cerebellarMap && surfaceColor === 'cerebellar') {
@@ -272,9 +283,7 @@ export function drawLayers({
       // the unpainted cortex around it gives the context. What a ghost holds is opaque for the same reason.
       if (ghost) {
         ghostColor(region, appearance.tissue, material.color);
-        material.opacity = cortex
-          ? Math.min(focusOpacity, settings.cortexOpacity)
-          : appearance.see_through_opacity!;
+        material.opacity = cortex ? Math.min(focusOpacity, settings.cortexOpacity) : deepOpacity;
       } else {
         material.opacity = cortex && !painted && !ghosts ? settings.cortexOpacity : 1;
       }

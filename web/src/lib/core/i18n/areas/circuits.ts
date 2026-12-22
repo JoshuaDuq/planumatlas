@@ -137,7 +137,7 @@ export const fr: typeof en = {
   withinLandmark: (share: string, landmark: string) =>
     `${share} de cette région se trouve dans le repère (${landmark})`,
   ofDeficit: 'Parcours guidés',
-  startRoute: 'Démarrer le parcours',
+  startRoute: 'Commencer',
   wholeRoute: 'Trajet complet',
   routeNote:
     'Chaque numéro marque l’emplacement de son repère dans ce cerveau, vu à travers le cortex\u202f: un ordre, pas le chemin des fibres. Choisissez un numéro, ici ou sur l’image, pour l’ouvrir.',

@@ -44,6 +44,7 @@ test('an empty link is the default scene on the loaded layers, with nothing left
     selectedRegion: null,
     isolatedRegion: null,
     focused: false,
+    focusKeepsCortex: false,
     orbit: null,
     mriWindow: null,
     ...LOADED,
@@ -192,9 +193,10 @@ function restorationFixture(): RestorationFixture {
       events.push('isolation');
       this.settings.isolatedRegion = this.state.selectedRegion!.id;
     },
-    setFocused(value) {
+    setFocused(value, { keepsCortex = false } = {}) {
       events.push('focus');
       this.settings.focused = value;
+      this.settings.focusKeepsCortex = keepsCortex;
     },
     clearIsolation() {
       this.settings.isolatedRegion = null;

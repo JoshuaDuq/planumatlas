@@ -40,9 +40,7 @@
     const { region, position } = event;
     if (dismissed !== null && region?.id !== dismissed) dismissed = null;
     const text =
-      region && position && dismissed === null
-        ? hoverText(region, view, sources, event.borders)
-        : null;
+      region && position && dismissed === null ? hoverText(region, view, sources, event) : null;
     if (!text || !position) {
       chip.hidden = true;
       return;

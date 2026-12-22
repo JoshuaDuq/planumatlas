@@ -34,7 +34,7 @@ In the viewer the file downloads only when the colour is chosen, about 0.3 MB gz
 
 ## Display
 
-The cortex takes its vertices' colours; the unmeasured medial wall (Fig. 1b), the deep structures, the cerebellum and the cut faces keep their tissue colours, since thickness is measured on the cortical surface alone. The stage key reads "Cortical thickness", "1.0 to 4.0 mm" and what the measure misses. A paint, or the grey of a Focus ghost, covers the colour as it covers any other. **Measurements** of a cortical region lists **Mean thickness**, for example the left precentral gyrus (Desikan-Killiany) 2.535 ± 0.512 mm. The three decimals preserve FreeSurfer’s reported precision and avoid a second rounding step. The URL parameter is `colors=thickness`.
+The cortex takes its vertices' colours; the unmeasured medial wall (Fig. 1b), the deep structures, the cerebellum and the cut faces keep their tissue colours, since thickness is measured on the cortical surface alone. The stage key reads "Cortical thickness", with a scale marked from 1.0 to 4.0 mm, and what the measure misses. The pointer's label gives the thickness of the vertex under it. A paint, or the grey of a Focus ghost, covers the colour as it covers any other. **Measurements** of a cortical region lists **Mean thickness**, for example the left precentral gyrus (Desikan-Killiany) 2.535 ± 0.512 mm. The three decimals preserve FreeSurfer’s reported precision and avoid a second rounding step. The URL parameter is `colors=thickness`.
 
 On CDMD, the means and standard deviations per Desikan-Killiany region, as the measurements give them:
 

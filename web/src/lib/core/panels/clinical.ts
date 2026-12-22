@@ -8,7 +8,7 @@ import type {
   Region,
   SurfaceColor,
 } from '../../types/index.ts';
-import type { Translated } from '../clinical/types.ts';
+import type { ClinicalReference, Translated } from '../clinical/types.ts';
 import { failureNotice } from '../i18n/errors.ts';
 import { atlasSwitchLabel, t } from '../i18n/index.ts';
 
@@ -167,12 +167,19 @@ export function deficitsForRegion(
   ];
 }
 
+/** Designs that compare patients as a group; the others report cases. */
+const GROUP_DESIGNS: ReadonlySet<ClinicalReference['method']> = new Set([
+  'meta-analysis',
+  'lesion-mapping',
+]);
+
 /**
- * A region's deficits, each with how many publications support its findings there, the most first.
- * Deficits with as many keep the Deficits tab's order. The count orders the list; it grades nothing.
+ * A region's deficits, each with how many publications support its findings there, the most first, and
+ * how many of those are group studies. Deficits with as many keep the Deficits tab's order. The count
+ * orders the list; it grades nothing.
  */
 export function deficitsByStudies(
-  explorer: RegionDeficits<Pick<ClinicalCatalog, 'forRegion' | 'grouped'>>,
+  explorer: RegionDeficits<Pick<ClinicalCatalog, 'forRegion' | 'grouped' | 'reference'>>,
   regionId: string,
   lang: Language,
 ) {
@@ -190,22 +197,29 @@ export function deficitsByStudies(
     .grouped('', lang)
     .flatMap(({ deficits }) => deficits)
     .filter(({ id }) => studies.has(id))
-    .map((deficit) => ({ deficit, studies: studies.get(deficit.id)!.size }))
+    .map((deficit) => {
+      const supporting = [...studies.get(deficit.id)!];
+      const group = supporting.filter((id) =>
+        GROUP_DESIGNS.has(explorer.deps.clinical.reference(id).method),
+      ).length;
+      return { deficit, studies: supporting.length, group };
+    })
     .sort((a, b) => b.studies - a.studies);
 }
 
 /**
  * The regions with deficits mapped on them that a region of another atlas overlaps, largest share
- * first, each with that share and how many deficits its own page lists.
+ * first, each with that share and the deficits its own page lists.
  */
 export function overlappingEvidence(
-  explorer: Parameters<typeof deficitsForRegion>[0],
+  explorer: Parameters<typeof deficitsByStudies>[0],
   overlaps: Pick<RegionOverlaps, 'evidence'> | null,
   regionId: string,
-): { region: string; share: number; deficits: number }[] {
+  lang: Language,
+): { region: string; share: number; linked: ReturnType<typeof deficitsByStudies> }[] {
   return (overlaps?.evidence[regionId] ?? []).flatMap(([region, share]) => {
-    const deficits = deficitsForRegion(explorer, region).length;
+    const linked = deficitsByStudies(explorer, region, lang);
     // Every finding on it may name a structure this brain lacks.
-    return deficits ? [{ region, share, deficits }] : [];
+    return linked.length ? [{ region, share, linked }] : [];
   });
 }

@@ -48,6 +48,13 @@ export const en = {
   exitFullscreen: 'Exit full screen',
   snapshotSaved: (file: string) => `Image saved as ${file}.`,
   snapshotSelected: (name: string) => `Selected: ${name}`,
+  // What the stage shows, where no panel says it: a saved image's caption, a frame's line.
+  onStage: {
+    tracts: 'Tracts',
+    more: (count: number) => `${count} more`,
+    lesion: 'Simulated lesion',
+    radius: (radius: string) => `${radius} radius`,
+  },
   // Save image's menu: image pixels per pixel of the stage, then the clipboard.
   snapshotAt: (scale: number) => `Save at ${scale}×`,
   copyImage: 'Copy image',
@@ -118,6 +125,12 @@ export const fr: typeof en = {
   openInPlanum: 'Ouvrir dans Planum',
   snapshotSaved: (file: string) => `Image enregistrée : ${file}.`,
   snapshotSelected: (name: string) => `Sélection : ${name}`,
+  onStage: {
+    tracts: 'Faisceaux',
+    more: (count: number) => `${count} de plus`,
+    lesion: 'Lésion simulée',
+    radius: (radius: string) => `rayon de ${radius}`,
+  },
   loadingAnatomy: 'Chargement de l’anatomie…',
   loadingWithTotal: (l: number, t: number) =>
     `Chargement de l’anatomie · ${megabytes(l, 'Mo', 'fr')} / ${megabytes(t, 'Mo', 'fr')}`,

@@ -4,7 +4,7 @@
   once a threshold is typed, and the field takes focus when the map is ready to ask for it.
 -->
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import { formatRas, grouped, parseDecimal, percent, withUnit } from '../../lib/core/format.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import * as tableWords from '../../lib/core/i18n/areas/overlayTable.ts';
@@ -27,10 +27,12 @@
   import RangeField from '../../lib/ui/RangeField.svelte';
   import { downloadText } from '../../lib/ui/download.ts';
   import Select from '../../lib/ui/Select.svelte';
+  import ShowAll from '../../lib/ui/ShowAll.svelte';
   import Switch from '../../lib/ui/Switch.svelte';
   import { NEUROVAULT } from '../../lib/core/methods.ts';
   import ExternalLink from '../info/ExternalLink.svelte';
-  import { overlayWording, spaceOptions } from '../../lib/core/coordinates/space-wording.ts';
+  import { overlayWording } from '../../lib/core/coordinates/overlay-wording.ts';
+  import { spaceOptions } from '../../lib/core/coordinates/space-wording.ts';
 
   let {
     layer,
@@ -48,13 +50,15 @@
     spaces: CoordinateSpaces;
     lang: Language;
     /** Place a peak (template mm) as a published coordinate and show its report. */
-    onPlace: (mm: [number, number, number], space: string) => void;
+    onPlace: (mm: [number, number, number], space: string, map: string) => void;
     /** The file was just read: a map without a threshold asks for one by focusing its field. */
     askThreshold: boolean;
   } = $props();
 
   /** Peaks listed here; the CSV holds them all. */
   const LISTED = 20;
+  /** Peaks listed before "Show all". */
+  const LEADING = 5;
 
   const uid = $props.id();
   const spaceId = `overlay-space-${uid}`;
@@ -143,7 +147,15 @@
     ),
   );
 
-  let clustersOpen = $state(false);
+  let clustersOpen = $state(true);
+  let listed = $state(LEADING);
+  let peakList = $state<HTMLElement>();
+  /** "Show all" leaves as it adds the rest: the first peak it added takes focus in its place. */
+  async function showPeaks() {
+    listed = LISTED;
+    await tick();
+    peakList?.querySelectorAll('button')[LEADING]?.focus();
+  }
   const peaks = $derived(
     layer.clusters.status === 'ready'
       ? layer.clusters.data.flatMap((cluster) =>
@@ -320,6 +332,64 @@
 </div>
 <p id={hintId} class="hint">{copy.thresholdHint}</p>
 {#if invalid}<p id={invalidId} class="error" role="alert">{copy.invalid}</p>{/if}
+<!-- What the threshold leaves, straight under it: its blobs may lie where the surface does not show. -->
+{#if layer.clusters.status === 'ready'}
+  <div class="stage-field">
+    <Disclosure summary={copy.clusters(layer.clusters.data.length)} bind:open={clustersOpen}>
+      {#if peaks.length}
+        <p class="hint">{copy.clustersHint}</p>
+        <ol class="peaks" bind:this={peakList}>
+          {#each peaks.slice(0, listed) as peak (peak.label)}
+            <li>
+              <button
+                type="button"
+                class="peak"
+                onclick={() => onPlace(peak.mm, layer.space, layer.title)}
+              >
+                <span>
+                  {copy.peak(peak.label, statisticValue(peak.value), formatRas(peak.mm, lang))}
+                </span>
+                {#if peak.size !== null}
+                  <span class="size">{copy.clusterSize(grouped(Math.round(peak.size)))}</span>
+                {/if}
+              </button>
+            </li>
+          {/each}
+        </ol>
+        {#if listed < Math.min(peaks.length, LISTED)}
+          <ShowAll
+            label={t(lang, 'navigator').showAll(Math.min(peaks.length, LISTED))}
+            inset={false}
+            onclick={showPeaks}
+          />
+        {:else if peaks.length > LISTED}
+          <p class="hint">{copy.morePeaks(peaks.length - LISTED)}</p>
+        {/if}
+        <button type="button" class="stage-command stage-command-quiet" onclick={download}>
+          {copy.download}
+        </button>
+      {:else}
+        <p class="hint">
+          {layer.clusters.minVoxels > 1 ? copy.clustersNoneAtSize : copy.clustersNone}
+        </p>
+      {/if}
+    </Disclosure>
+  </div>
+{:else if layer.clusters.status === 'loading'}
+  <p class="hint" role="status">{copy.clustersLoading}</p>
+{:else if layer.clusters.status === 'error'}
+  <p class="error" role="alert">{copy.clustersFailed}</p>
+  <button
+    type="button"
+    class="stage-command"
+    onclick={() => {
+      settingsSection.querySelector('summary')?.focus();
+      layer.retryClusters();
+    }}
+  >
+    {t(lang, 'viewport').retry}
+  </button>
+{/if}
 <div class="stage-field">
   <RangeField
     label={copy.opacity}
@@ -411,53 +481,6 @@
   </Disclosure>
   {#if !settingsOpen}<p class="hint settings-line">{settingsLine}</p>{/if}
 </div>
-{#if layer.clusters.status === 'ready'}
-  <div class="stage-field">
-    <Disclosure summary={copy.clusters(layer.clusters.data.length)} bind:open={clustersOpen}>
-      {#if peaks.length}
-        <p class="hint">{copy.clustersHint}</p>
-        <ol class="peaks">
-          {#each peaks.slice(0, LISTED) as peak (peak.label)}
-            <li>
-              <button type="button" class="peak" onclick={() => onPlace(peak.mm, layer.space)}>
-                <span>
-                  {copy.peak(peak.label, statisticValue(peak.value), formatRas(peak.mm, lang))}
-                </span>
-                {#if peak.size !== null}
-                  <span class="size">{copy.clusterSize(grouped(Math.round(peak.size)))}</span>
-                {/if}
-              </button>
-            </li>
-          {/each}
-        </ol>
-        {#if peaks.length > LISTED}
-          <p class="hint">{copy.morePeaks(peaks.length - LISTED)}</p>
-        {/if}
-        <button type="button" class="stage-command stage-command-quiet" onclick={download}>
-          {copy.download}
-        </button>
-      {:else}
-        <p class="hint">
-          {layer.clusters.minVoxels > 1 ? copy.clustersNoneAtSize : copy.clustersNone}
-        </p>
-      {/if}
-    </Disclosure>
-  </div>
-{:else if layer.clusters.status === 'loading'}
-  <p class="hint" role="status">{copy.clustersLoading}</p>
-{:else if layer.clusters.status === 'error'}
-  <p class="error" role="alert">{copy.clustersFailed}</p>
-  <button
-    type="button"
-    class="stage-command"
-    onclick={() => {
-      settingsSection.querySelector('summary')?.focus();
-      layer.retryClusters();
-    }}
-  >
-    {t(lang, 'viewport').retry}
-  </button>
-{/if}
 <div class="stage-field">
   <button
     type="button"

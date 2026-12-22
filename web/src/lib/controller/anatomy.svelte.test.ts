@@ -49,7 +49,9 @@ function build() {
   };
   cleanup = $effect.root(() => {
     const engineState = createEngineSync(engine);
-    const session = createSessionStore({ views: ['oblique', 'left', 'anterior', 'posterior'] });
+    const session = createSessionStore({
+      views: ['oblique', 'left', 'right', 'anterior', 'posterior'],
+    });
     const lesson = createLessonStore({ get: () => ({ steps: [{}] }) as never });
     const view = createView({
       engine: engineState,
@@ -103,7 +105,11 @@ function build() {
 }
 
 const cameraCalls = () => engine.calls.filter((call) => call.domain === 'camera');
-const cameraMethods = () => cameraCalls().map((call) => call.method);
+/** The camera's moves: `clearestView` only looks. */
+const cameraMethods = () =>
+  cameraCalls()
+    .map((call) => call.method)
+    .filter((method) => method !== 'clearestView');
 
 beforeEach(() => {
   engine = createFakeEngine({ manifest: published });
@@ -159,11 +165,11 @@ describe('selectRegion', () => {
   test('frames only a new pick from the navigator', () => {
     const { anatomy } = build();
     anatomy.selectRegion(SULCUS, { frame: true });
-    expect(cameraMethods()).toEqual(['frameRegion']);
+    expect(cameraMethods()).toEqual(['frameWhole']);
     anatomy.selectRegion(SULCUS, { frame: true });
-    expect(cameraMethods()).toEqual(['frameRegion']);
+    expect(cameraMethods()).toEqual(['frameWhole']);
     anatomy.selectRegion(OTHER);
-    expect(cameraMethods()).toEqual(['frameRegion']);
+    expect(cameraMethods()).toEqual(['frameWhole']);
   });
 
   test('the guide hears direct choices, including the tree, until it stops listening', () => {
@@ -444,7 +450,8 @@ describe('the dissection', () => {
     anatomy.selectRegion(SULCUS);
     anatomy.toggleFocus({ immediate: true });
     expect(frameLandmark).toHaveBeenCalledWith({ immediate: true });
-    expect(cameraCalls()[0]!.args).toEqual([SULCUS, { immediate: true, context: false }]);
+    const [framing] = cameraCalls().filter((call) => call.method === 'frameRegion');
+    expect(framing!.args).toEqual([SULCUS, { immediate: true, context: false }]);
   });
 
   test('Focus latches on the selection, and a second press ends it where the camera is', () => {
@@ -832,6 +839,104 @@ describe('internal anatomy', () => {
   });
 });
 
+describe('a cortical region chosen by name', () => {
+  const RIGHT = 'destrieux:right:30';
+  const onBrain = { focused: true, focusKeepsCortex: true };
+  const seen = (sight: { view: 'right' | null; medial: boolean }) =>
+    vi.spyOn(engine.camera, 'clearestView').mockReturnValue(sight);
+
+  test('is shown in its colour on the whole grey brain, from the heading the reader has', () => {
+    const { anatomy, session } = build();
+    anatomy.selectRegion(SULCUS, { frame: true });
+    expect(engine.model.settings).toMatchObject({ ...onBrain, hemisphere: 'both' });
+    expect(cameraMethods()).toEqual(['frameWhole']);
+    expect(session.state.view).toBe('oblique');
+    expect(session.state.notice).toBeNull();
+  });
+
+  test('is turned to where the heading hides it', () => {
+    const { anatomy, session } = build();
+    seen({ view: 'right', medial: false });
+    anatomy.selectRegion(SULCUS, { frame: true });
+    expect(session.state.view).toBe('right');
+    expect(cameraMethods()).toEqual(['applyView']);
+    expect(engine.model.settings).toMatchObject({ ...onBrain, hemisphere: 'both' });
+  });
+
+  test('on the medial face hides the other hemisphere until the region is closed', () => {
+    const { anatomy } = build();
+    seen({ view: 'right', medial: true });
+    anatomy.selectRegion(SULCUS, { frame: true });
+    expect(engine.model.settings).toMatchObject({ ...onBrain, hemisphere: 'left' });
+    anatomy.selectRegion(null);
+    expect(engine.model.settings).toMatchObject({ focused: false, hemisphere: 'both' });
+  });
+
+  test('ending Focus brings the hidden hemisphere back, and the next region starts from both', () => {
+    const { anatomy } = build();
+    const sight = seen({ view: 'right', medial: true });
+    anatomy.selectRegion(SULCUS, { frame: true });
+    anatomy.toggleFocus();
+    expect(engine.model.settings).toMatchObject({ focused: false, hemisphere: 'both' });
+    anatomy.selectRegion(OTHER, { frame: true });
+    expect(engine.model.settings.hemisphere).toBe('left');
+    sight.mockImplementation(() => {
+      expect(engine.model.settings.hemisphere).toBe('both');
+      return { view: null, medial: false };
+    });
+    anatomy.selectRegion(SULCUS, { frame: true });
+    expect(engine.model.settings.hemisphere).toBe('both');
+  });
+
+  test('on the hidden side is not announced as a setting of the reader’s undone', async () => {
+    const { anatomy, session } = build();
+    const sight = seen({ view: 'right', medial: true });
+    anatomy.selectRegion(SULCUS, { frame: true });
+    sight.mockReturnValue({ view: null, medial: false });
+    await anatomy.revealRegion('hemisphere', RIGHT);
+    expect(engine.model.state.selectedRegion?.id).toBe(RIGHT);
+    expect(engine.model.settings).toMatchObject({ ...onBrain, hemisphere: 'both' });
+    expect(session.state.notice).toBeNull();
+    expect(anatomy.revealedRegion).toBeNull();
+  });
+
+  test('leaves the hemisphere the reader chose meanwhile', () => {
+    const { anatomy } = build();
+    seen({ view: 'right', medial: true });
+    anatomy.selectRegion(SULCUS, { frame: true });
+    anatomy.setHemisphere('both');
+    anatomy.setHemisphere('left');
+    anatomy.selectRegion(null);
+    expect(engine.model.settings.hemisphere).toBe('left');
+  });
+
+  test.each([
+    ['a see-through cortex', () => engine.model.setCortexOpacity(0.3)],
+    ['a cut', () => engine.sections.setMode('coronal')],
+    ['the exploded view', () => engine.model.setExploded(true)],
+    ['a grey route', () => engine.model.ghostAround([OTHER])],
+  ])('under %s is focused as a hidden one is, the camera on its heading', async (_, scene) => {
+    const { anatomy } = build();
+    await scene();
+    const moves = cameraMethods().length;
+    anatomy.selectRegion(SULCUS, { frame: true });
+    expect(cameraMethods().slice(moves)).toEqual(['frameRegion']);
+    expect(engine.model.settings).toMatchObject({ focused: true, focusKeepsCortex: false });
+  });
+
+  test('Focus on a region in sight keeps the cortex opaque; one the heading hides is seen through it', () => {
+    const { anatomy } = build();
+    const sight = seen({ view: null, medial: false });
+    anatomy.pickRegion(SULCUS);
+    anatomy.toggleFocus();
+    expect(engine.model.settings).toMatchObject(onBrain);
+    anatomy.toggleFocus();
+    sight.mockReturnValue({ view: 'right', medial: false });
+    anatomy.toggleFocus();
+    expect(engine.model.settings).toMatchObject({ focused: true, focusKeepsCortex: false });
+  });
+});
+
 describe('focusing a structure beneath the cortex', () => {
   const THALAMUS = 'learning:left:thalamus';
   const framing = () =>
@@ -875,11 +980,12 @@ describe('focusing a structure beneath the cortex', () => {
     expect(session.state.notice).toBeNull();
   });
 
-  test('a cortical region chosen by name is framed alone and focused, so it stands out of the colours; nothing is said', () => {
+  test('a cortical region no view shows is framed alone and focused through the cortex; nothing is said', () => {
     const { anatomy, session } = build();
+    vi.spyOn(engine.camera, 'clearestView').mockReturnValue(null);
     anatomy.selectRegion(SULCUS, { frame: true });
     expect(framing()).toEqual([[SULCUS, { immediate: false, context: false }]]);
-    expect(engine.model.settings.focused).toBe(true);
+    expect(engine.model.settings).toMatchObject({ focused: true, focusKeepsCortex: false });
     expect(session.state.notice).toBeNull();
   });
 
@@ -905,7 +1011,7 @@ describe('revealing a region', () => {
     await anatomy.revealRegion('hemisphere', SULCUS);
     expect(engine.model.settings.hemisphere).toBe('both');
     expect(engine.model.state.selectedRegion?.id).toBe(SULCUS);
-    expect(cameraMethods()).toEqual(['frameRegion']);
+    expect(cameraMethods()).toEqual(['frameWhole']);
   });
 
   test('chains through each reason until the region can be selected', async () => {
@@ -920,7 +1026,8 @@ describe('revealing a region', () => {
   test('a region the reveal cannot make selectable is reported, not selected', async () => {
     const { anatomy, session } = build();
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    await anatomy.revealRegion('hemisphere', HCP);
+    // Smaller than any block its cut samples: no setting shows it.
+    await anatomy.revealRegion('below-cut-resolution', 'nextbrain:left:100');
     expect(session.state.notice).not.toBeNull();
     expect(engine.model.state.selectedRegion).toBeNull();
   });
@@ -984,7 +1091,7 @@ describe('the six reveal reasons beyond the first two (CTRL-18)', () => {
     await anatomy.revealRegion('cortex-hidden', SULCUS);
     expect(engine.model.settings).toMatchObject({ cortexVisible: true, cortexOpacity: 1 });
     expect(engine.model.state.selectedRegion?.id).toBe(SULCUS);
-    expect(cameraMethods()).toEqual(['frameRegion']);
+    expect(cameraMethods()).toEqual(['frameWhole']);
   });
 
   test('CTRL-18 internal-hidden: the internal structures are shown, then the region is selected and framed', async () => {
@@ -1013,7 +1120,7 @@ describe('the six reveal reasons beyond the first two (CTRL-18)', () => {
     await anatomy.revealRegion('isolated', 'destrieux:left:38');
     expect(engine.model.settings.isolatedRegion).toBeNull();
     expect(engine.model.state.selectedRegion?.id).toBe('destrieux:left:38');
-    expect(framedRegion().at(-1)!.args[0]).toBe('destrieux:left:38');
+    expect(cameraMethods().at(-1)).toBe('frameWhole');
   });
 
   test('CTRL-18 no-mri: the tissue colouring replaces the MRI one, then the region is selected', async () => {
@@ -1025,6 +1132,15 @@ describe('the six reveal reasons beyond the first two (CTRL-18)', () => {
     expect(engine.model.settings.surfaceColor).toBe('tissue');
     expect(engine.model.state.selectedRegion?.id).toBe(CORD);
     expect(framedRegion().at(-1)!.args[0]).toBe(CORD);
+  });
+
+  test("CTRL-18 other-atlas: the region's own atlas is shown and said, and the scene before it offered back", async () => {
+    const { anatomy, session } = build();
+    await anatomy.revealRegion('other-atlas', HCP);
+    expect(engine.model.settings.atlas).toBe('hcp-mmp');
+    expect(engine.model.state.selectedRegion?.id).toBe(HCP);
+    expect(session.state.notice?.text).toBe('Atlas set to HCP-MMP.');
+    expect(anatomy.revealedRegion).toBe(HCP);
   });
 
   test("CTRL-18 other-detail: the region's own detail level is loaded, then the region is selected", async () => {

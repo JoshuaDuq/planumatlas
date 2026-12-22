@@ -20,7 +20,7 @@ import type { Frame } from '../slices/coordinates.ts';
 import { SCAN_ANATOMY } from '../../core/assets/local-anatomy.ts';
 import { CORTICAL_MAPS } from '../../core/catalog/cut-labels.ts';
 import { clippingPlane, worldToRas, worldToVoxelMatrix } from '../slices/coordinates.ts';
-import { fetchAsset } from '../../core/assets/asset-cache.ts';
+import { fetchAsset, withoutGivingWay } from '../../core/assets/asset-cache.ts';
 import type { ProgressCallback } from '../model/progress.ts';
 import { loadVolume } from '../slices/volume.ts';
 import type { Volume, VolumeFile } from '../slices/volume.ts';
@@ -290,7 +290,10 @@ export class TissueSections {
    */
   async loadMri(priority?: RequestPriority): Promise<Anatomy> {
     if (this.anatomy) return this.anatomy;
-    if (this.mriLoading) return this.mriLoading;
+    if (this.mriLoading) {
+      const loading = this.mriLoading;
+      return priority === 'low' ? loading : withoutGivingWay(() => loading);
+    }
     this.mriLoading = (async () => {
       const metadata = await this.loadVolumeMetadata(priority);
       const volume = await loadVolume(
@@ -516,9 +519,14 @@ export class TissueSections {
 
   /**
    * Load one named label volume. The caller owns which atlas the cut samples; a prefetch asks for
-   * `low` priority.
+   * `low` priority, and a cut the reader asks for shares the requests it has made.
    */
   async load(atlas: string, priority?: RequestPriority): Promise<void> {
+    if (priority === 'low') return this.loadFiles(atlas, priority);
+    return withoutGivingWay(() => this.loadFiles(atlas));
+  }
+
+  private async loadFiles(atlas: string, priority?: RequestPriority): Promise<void> {
     if (this.disposed) throw new Error('Tissue sections disposed.');
     await Promise.all([this.loadMetadata(priority), this.loadAnatomy(priority)]);
     this.addDetail(this.model.state.detail);

@@ -57,7 +57,7 @@
 <style>
   @layer features {
     /*
-     * Full brain across the top, then one pair of planes per row (stage.css:448-459). A plane whose
+     * Whole brain across the top, then one pair of planes per row (stage.css:448-459). A plane whose
      * name no longer fits half the row, at 200 % text, takes the whole row rather than break its word.
      */
     :global(.toggle-toolbar.cut-mode) {

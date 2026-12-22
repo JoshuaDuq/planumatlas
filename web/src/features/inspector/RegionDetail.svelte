@@ -512,6 +512,10 @@
       striatal={striatalNetworks}
       yeo17={networks17}
       shares17={regionNetworks17}
+      citations={{
+        yeo: manifest?.networks?.citation as string | undefined,
+        cabNp: manifest?.cab_np?.citation as string | undefined,
+      }}
     />
     {#if landmarkSelected === undefined}{@render relatedCircuits?.()}{/if}
     <Constituents {region} {lang} get={catalog.get} label={catalog.label} {onregion} />

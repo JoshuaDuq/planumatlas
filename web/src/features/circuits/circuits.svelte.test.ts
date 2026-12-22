@@ -58,7 +58,7 @@ const search = (lang: 'en' | 'fr' = 'en') =>
     name: lang === 'en' ? 'Search circuits and maps' : 'Rechercher un circuit ou une carte',
   });
 const start = (lang: 'en' | 'fr' = 'en') =>
-  page.getByRole('button', { name: lang === 'en' ? 'Start route' : 'Démarrer le parcours' });
+  page.getByRole('button', { name: lang === 'en' ? 'Start route' : 'Commencer' });
 
 test('every tour is on the default brain, so the list says none is elsewhere', async () => {
   mount();
@@ -617,30 +617,30 @@ describe('the retained pathway tours', () => {
           expect(world.explorer.landmarkSelected).toBe(true);
           if (index < circuit.steps.length - 1) await userEvent.click(control('next'));
         }
-        expect(control('next').hidden).toBe(true);
+        expect(control('next').ariaLabel).toBe(lang === 'en' ? 'Whole route' : 'Trajet complet');
       });
     }
   }
 });
 
 describe('the stepper', () => {
-  test('is a labelled group of Previous, the place and Next; the ends leave rather than grey out', async () => {
+  test('is a labelled group of Previous, the place and Next; the whole route lies past either end', async () => {
     mount();
     await open('vision');
     const group = document.querySelector('.circuit-stepper')!;
     expect(group.getAttribute('role')).toBe('group');
     expect(group.getAttribute('aria-label')).toBe('Landmarks');
-    expect(control('previous').hidden).toBe(false);
-    expect(control('next').hidden).toBe(false);
-    expect(control('next').getAttribute('aria-label')).toBe('Next landmark');
+    const names = () => [control('previous'), control('next')].map((one) => one.ariaLabel);
+    expect(names()).toEqual(['Whole route', 'Next landmark']);
     expect(control('next').dataset.tooltip).toBe('Next landmark');
     await world.explorer.openStep(1);
-    await expect
-      .poll(() => control('previous').getAttribute('aria-label'))
-      .toBe('Previous landmark');
+    await expect.poll(names).toEqual(['Previous landmark', 'Next landmark']);
+    await world.explorer.openStep(3);
+    await expect.poll(names).toEqual(['Previous landmark', 'Whole route']);
+    expect(control('next').dataset.tooltip).toBe('Whole route');
   });
 
-  test('Next moves one landmark on and keeps focus on Next; at the end focus goes to Previous', async () => {
+  test('Next moves one landmark on and keeps focus; past the last it closes on the whole route, focus on Start route', async () => {
     mount();
     await open('vision');
     const steps = world.circuits.get('vision').steps;
@@ -653,11 +653,22 @@ describe('the stepper', () => {
     await expect.poll(() => title().textContent).toBe(steps[2]!.name.en);
     await userEvent.keyboard('{Enter}');
     await expect.poll(() => title().textContent).toBe(steps[3]!.name.en);
-    expect(control('next').hidden).toBe(true);
-    expect(document.activeElement).toBe(control('previous'));
+    expect(document.activeElement).toBe(control('next'));
     await userEvent.keyboard('{Enter}');
-    await expect.poll(() => title().textContent).toBe(steps[2]!.name.en);
-    expect(document.activeElement).toBe(control('previous'));
+    await expect.poll(() => world.lesson.state.route).toBe(true);
+    await expect.poll(() => document.activeElement).toBe(start().element());
+  });
+
+  test('a landmark’s list is headed by its circuit, with a way back to the whole route', async () => {
+    mount();
+    await open('vision');
+    const heading = () => document.querySelector('.landmarks-heading')!.textContent!.trim();
+    expect(heading()).toBe(world.circuits.get('vision').name.en);
+    await userEvent.click(page.getByRole('button', { name: 'Whole route' }).last());
+    await expect.poll(() => world.lesson.state.route).toBe(true);
+    // The route's own title names it there.
+    await expect.poll(heading).toBe('Landmarks');
+    expect(document.querySelector('.to-route')).toBeNull();
   });
 
   test('the view follows: the profile is back at its top and the landmark region is selected', async () => {
@@ -725,7 +736,7 @@ describe('the landmark sequence', () => {
     expect(document.activeElement).toBe(stepRows()[0]);
   });
 
-  test('the notes are the sequence and four disclosures, with one command: Open deficit evidence', async () => {
+  test('the notes are the sequence and four disclosures, with two commands: Whole route and Open deficit evidence', async () => {
     mount();
     await open('vision');
     const notes = document.querySelector('.circuit-notes')!;
@@ -736,7 +747,10 @@ describe('the landmark sequence', () => {
       'Sources',
     ]);
     const commands = [...notes.querySelectorAll('button')].filter((b) => !b.closest('ol'));
-    expect(commands.map((b) => b.textContent!.trim())).toEqual(['Open deficit evidence']);
+    expect(commands.map((b) => b.textContent!.trim())).toEqual([
+      'Whole route',
+      'Open deficit evidence',
+    ]);
   });
 
   test('a landmark’s region note is read under What this atlas shows', async () => {
@@ -1176,6 +1190,14 @@ describe('what the screen reader hears of a step', () => {
     await expect.poll(() => world.lesson.state.step).toBe(1);
     await expect.poll(() => document.activeElement).toBe(title());
     expect(announcer().textContent).toBe('');
+  });
+
+  test('a step taken with the stepper, which keeps focus, is said', async () => {
+    mount();
+    await open('vision');
+    control('next').click();
+    const second = world.circuits.get('vision').steps[1]!;
+    await expect.poll(() => announcer().textContent).toBe(`Landmark 2 of 4: ${second.name.en}`);
   });
 
   test('is French in French', async () => {

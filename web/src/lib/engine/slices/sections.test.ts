@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { test, vi } from 'vitest';
 import {
+  BoxGeometry,
   BufferGeometry,
   Group,
   Mesh,
@@ -38,6 +39,7 @@ function fixture() {
       })),
     },
     state: { atlas: 'destrieux', hemisphere: 'both', cortexVisible: true, cortexOpacity: 1 },
+    layers: new Map(),
     regions: new Map([[region.id, region]]),
     setCutState(this: Stub, cut: unknown) {
       this.cut = cut;
@@ -77,6 +79,37 @@ function fixture() {
     region,
   };
 }
+
+test('the position slider travels the loaded anatomy; the cord counts only while it is shown', async () => {
+  const { model, sections } = fixture();
+  assert.deepEqual(sections.anatomyRange, sections.offsetRange, 'no surface is loaded');
+  // 140 mm wide, 170 long and 130 high, off the volume's centre: world is right, superior, posterior.
+  const brain = new Mesh(new BoxGeometry(0.14, 0.13, 0.17).translate(0.001, 0.018, 0.0085));
+  const cord = new Mesh(new BoxGeometry(0.02, 0.4, 0.02).translate(0, -0.25, 0.02));
+  brain.updateMatrixWorld();
+  cord.updateMatrixWorld();
+  model.manifest.supplemental_layers = [
+    {
+      id: 'pam50',
+      bounds_ras_mm: [
+        [-10, -30, -450],
+        [10, -10, -50],
+      ],
+    },
+  ];
+  model.layers = new Map([
+    ['destrieux', { meshes: [brain] }],
+    ['pam50', { meshes: [cord] }],
+  ]);
+  await sections.setMode('axial');
+  assert.deepEqual(sections.anatomyRange, [-47, 83]);
+  await sections.setMode('coronal');
+  assert.deepEqual(sections.anatomyRange, [-94, 77]);
+  model.state.spinalCordVisible = true;
+  await sections.setMode('axial');
+  assert.deepEqual(sections.anatomyRange, [-450, 83]);
+  sections.dispose();
+});
 
 test('a later appearance choice wins while MRI is loading', async () => {
   const { model, tissues, sections } = fixture();

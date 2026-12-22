@@ -19,6 +19,7 @@
   let {
     lesion,
     placement,
+    typed,
     lang,
     reportShown,
     onReport,
@@ -26,6 +27,8 @@
   }: {
     lesion: LesionStore;
     placement: Pick<CoordinatePlacement, 'metadata' | 'place'>;
+    /** Numbers typed elsewhere for the field to open with, before the placed coordinate's. */
+    typed?: string | undefined;
     lang: Language;
     /** The report is in the panel in front, with its own Remove. */
     reportShown: () => boolean;
@@ -45,7 +48,7 @@
   const readout = $derived(readoutOf(placement.metadata));
 
   // A coordinate a link placed opens in the field as it was entered.
-  let text = $state(untrack(() => lesion.coordinate?.entered.join(', ') ?? ''));
+  let text = $state(untrack(() => typed ?? lesion.coordinate?.entered.join(', ') ?? ''));
   let space = $state(untrack(() => lesion.coordinate?.space ?? UNSTATED));
   const copy = $derived(coordinateWording(lang, placement.metadata, space));
   let error = $state<'unreadable' | 'outside' | 'failed' | null>(null);
@@ -147,10 +150,10 @@
     {#if !reportShown()}
       <div class="actions">
         <button type="button" class="stage-command" onclick={onReport}>
-          {t(lang, 'lesion').showReport}
+          {t(lang, 'lesionTool').showReport}
         </button>
         <button type="button" class="stage-command stage-command-quiet" onclick={remove}>
-          {t(lang, 'lesion').remove}
+          {t(lang, 'lesionTool').remove}
         </button>
       </div>
     {/if}

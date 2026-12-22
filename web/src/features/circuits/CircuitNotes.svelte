@@ -58,7 +58,22 @@
   {@const step = model.step}
   <div class="circuit-notes" aria-busy={model.busy}>
     <div class="landmarks">
-      <h3 id="{uid}-landmarks" class="landmarks-heading">{copy.landmarks}</h3>
+      <div class="landmarks-head">
+        <!-- The location bar truncates the circuit's name; the whole route spells it out above. -->
+        <h3 id="{uid}-landmarks" class="landmarks-heading">
+          {step ? circuit.name[lang] : copy.landmarks}
+        </h3>
+        {#if step}
+          <button
+            type="button"
+            class="to-route"
+            aria-disabled={model.busy ? 'true' : undefined}
+            onclick={() => model.openRoute()}
+          >
+            {copy.wholeRoute}
+          </button>
+        {/if}
+      </div>
       <ol class="steps" role="list" aria-labelledby="{uid}-landmarks" bind:this={sequence}>
         {#each circuit.steps as landmark, index (landmark.id)}
           {@const progress = progressOf(index)}
@@ -187,8 +202,45 @@
     :global(.region-detail) > .circuit-notes {
       margin-inline: calc(-1 * var(--panel-inset));
     }
-    .landmarks-heading {
+    .landmarks-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0 var(--space-3);
       padding: var(--space-5) var(--panel-inset) var(--space-1);
+    }
+    .to-route {
+      flex: none;
+      min-height: 24px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--accent);
+      font-size: var(--text-ui);
+      font-weight: 600;
+      line-height: var(--lh-ui);
+      cursor: pointer;
+    }
+    .to-route[aria-disabled='true'] {
+      cursor: default;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .to-route:not([aria-disabled='true']):hover {
+        text-decoration: underline;
+      }
+    }
+    @media (pointer: coarse) {
+      .to-route {
+        min-height: var(--control-height);
+      }
+    }
+    .landmarks-heading {
+      /* Beside a long name the way back keeps its line; past its room it goes under. */
+      flex: 1 1 10rem;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      text-wrap: pretty;
       font-size: var(--text-ui);
       font-weight: 600;
       line-height: var(--lh-ui);

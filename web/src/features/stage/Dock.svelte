@@ -199,11 +199,12 @@
   }
 
   /** Opens a tool from elsewhere in the page as its own press would, focus moving into it; an open one keeps it. */
-  export async function openFromPanel(tool: 'lesion') {
+  export async function openFromPanel(tool: 'lesion' | 'coordinate') {
     placeChoice = tool;
     const button = tools.querySelector<HTMLElement>('.stage-tool[data-tool="place"]')!;
     if (button.getAttribute('aria-expanded') === 'true') button.focus();
     else button.click();
+    if (tool !== 'lesion') return;
     // "Simulate a lesion" asks to place one: the next click on the brain does, once the choice is open.
     await tick();
     placing = true;

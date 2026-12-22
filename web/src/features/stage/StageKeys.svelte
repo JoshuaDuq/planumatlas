@@ -336,7 +336,20 @@
   {:else}
     <span class="stage-key-spacer" aria-hidden="true"></span>
   {/if}
-  <span class="stage-key-text">
+  {#if row.ticks}
+    <span class="stage-key-ticks" aria-hidden="true">
+      {#each row.ticks as { at, label } (at)}
+        <span
+          class="stage-key-tick"
+          style:left={at === 1 ? undefined : `${at * 100}%`}
+          data-end={at === 0 ? 'low' : at === 1 ? 'high' : undefined}
+        >
+          {label}
+        </span>
+      {/each}
+    </span>
+  {/if}
+  <span class="stage-key-text" class:visually-hidden={row.ticks}>
     <span class="stage-key-label">{row.label}</span>{#if row.shared}<span class="stage-key-shared">
         {' · '}{t(lang, 'deficitKey').shared}
       </span>{/if}
@@ -369,7 +382,11 @@
     {@attach scrollableRows(plate)}
   >
     {#each plate.rows as row (row.id)}
-      <li data-absent={row.absent || undefined} data-shared={row.shared || undefined}>
+      <li
+        data-absent={row.absent || undefined}
+        data-shared={row.shared || undefined}
+        data-scale={row.ramp ? '' : undefined}
+      >
         {#if plate.pickable}
           <button
             type="button"
@@ -529,15 +546,29 @@
       gap: var(--space-3);
       min-height: 32px;
     }
-    /* A colour scale reads from its threshold, left, to its top, right. */
+    /* A colour scale takes the plate's width, its values under it: threshold or lowest left, top right. */
     .stage-key-ramp {
       display: block;
-      flex: none;
-      width: 32px;
       height: 10px;
-      margin-top: 5px;
       border-radius: var(--radius-mark);
       forced-color-adjust: none;
+    }
+    .stage-key-ticks {
+      position: relative;
+      height: var(--lh-caption);
+      font-variant-numeric: tabular-nums;
+    }
+    .stage-key-tick {
+      position: absolute;
+      white-space: nowrap;
+      transform: translateX(-50%);
+    }
+    .stage-key-tick[data-end='low'] {
+      transform: none;
+    }
+    .stage-key-tick[data-end='high'] {
+      right: 0;
+      transform: none;
     }
     /* The borders' line as the cortex draws it: a light core cased in dark, across the swatch. */
     .stage-key-line {
@@ -637,6 +668,17 @@
     .stage-key-list :global(.network-swatch) {
       flex: none;
       margin-top: calc((var(--lh-caption) - 10px) / 2);
+    }
+    .stage-key-list li[data-scale] {
+      flex-direction: column;
+      grid-column: 1 / -1;
+      gap: 2px;
+      align-items: stretch;
+      min-width: 160px;
+      padding-block: var(--space-1);
+    }
+    .stage-key-list li[data-scale] :global(.network-swatch) {
+      margin-top: 0;
     }
     .stage-key-text {
       overflow-wrap: anywhere;

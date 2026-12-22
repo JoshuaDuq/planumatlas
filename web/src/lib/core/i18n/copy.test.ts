@@ -9,6 +9,11 @@ import * as languageNetworkPanel from './areas/languageNetworkPanel.ts';
 import * as networkMatrix from './areas/networkMatrix.ts';
 import * as mpr from './areas/mpr.ts';
 import * as neurovault from './areas/neurovault.ts';
+import * as comparison from './areas/comparison.ts';
+import * as lesion from './areas/lesion.ts';
+import * as mri from './areas/mri.ts';
+import * as overlayPopover from './areas/overlayPopover.ts';
+import * as receptors from './areas/receptors.ts';
 import * as overlayTable from './areas/overlayTable.ts';
 import * as scan from './areas/scan.ts';
 import * as scanBatch from './areas/scanBatch.ts';
@@ -38,7 +43,7 @@ import { TRANSLATIONS } from './index.ts';
 
 // The tour's, the template's, the Linked MRI's, About this data's, the network matrix's, the body map, language
 // network and visual field panels', a coordinate's Julich-Brain probabilities', the donor and F-TRACT sections', the Statistics
-// sheet's, the Overlay region table's, the reader's scan's and its batch's wording load on demand, but are approved as
+// sheet's, the Overlay popover's and region table's, the lesion report's, the atlas overlap's, the receptors', the scan's tissue names, the reader's scan's and its batch's wording load on demand, but are approved as
 // the rest is. So is each comparison or finder dialog's.
 const TABLES = {
   en: {
@@ -59,7 +64,12 @@ const TABLES = {
     scan: scan.en,
     scanBatch: scanBatch.en,
     neurovault: neurovault.en,
+    overlayPopover: overlayPopover.en,
     overlayTable: overlayTable.en,
+    comparison: comparison.en,
+    lesion: lesion.en,
+    mri: mri.en,
+    receptors: receptors.en,
     'bilateral-effects': bilateralEffects.en,
     'cerebellar-lobules': cerebellarLobules.en,
     'deficit-comparison': deficitComparison.en,
@@ -97,7 +107,12 @@ const TABLES = {
     scan: scan.fr,
     scanBatch: scanBatch.fr,
     neurovault: neurovault.fr,
+    overlayPopover: overlayPopover.fr,
     overlayTable: overlayTable.fr,
+    comparison: comparison.fr,
+    lesion: lesion.fr,
+    mri: mri.fr,
+    receptors: receptors.fr,
     'bilateral-effects': bilateralEffects.fr,
     'cerebellar-lobules': cerebellarLobules.fr,
     'deficit-comparison': deficitComparison.fr,

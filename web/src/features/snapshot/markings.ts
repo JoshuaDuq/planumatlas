@@ -250,7 +250,8 @@ export function snapshotMarkings(
             ...(row.line && { casing: style.getPropertyValue('--line-casing').trim() }),
           });
         }
-        texts.push(...words(find(item, '.stage-key-label')));
+        const ticks = [...item.querySelectorAll<HTMLElement>('.stage-key-tick')];
+        texts.push(...(ticks.length ? ticks : [find(item, '.stage-key-label')]).flatMap(words));
         const shared = item.querySelector<HTMLElement>('.stage-key-shared');
         if (shared) texts.push(...words(shared));
       });

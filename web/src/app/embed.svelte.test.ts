@@ -153,7 +153,6 @@ describe('an embedded link', () => {
     // The panels' ports answer, so a pick or a link in a frame changes nothing rather than throwing.
     expect(() => store.ports.showDetail()).not.toThrow();
     expect(store.ports.readingPlace()).toBeNull();
-    await expect(store.ports.showTracts(['af-left'])).resolves.toBeUndefined();
   });
 
   test('in a narrow French frame the statement stays clear of the controls beside it', async () => {
@@ -227,6 +226,36 @@ describe('an embedded link', () => {
     // Its section row reads the stage's dark palette, in the light theme too.
     const dock = getComputedStyle(target.querySelector('.embed-dock')!);
     expect(dock.getPropertyValue('--surface-base')).toBe(dock.getPropertyValue('--overlay-plate'));
+  });
+
+  test('SHELL-19 a link’s tracts are drawn, named in the line and kept in Open in Planum', async () => {
+    const view = 'tab=diffusion&tracts=cst-left&lang=en';
+    open(`${view}&embed=1`);
+    const engine = createFakeEngine({
+      manifest,
+      domains: domains as never,
+      tractBundles: ['af-left', 'cst-left', 'cst-right'].map((id) => ({
+        id,
+        name: { en: id, fr: id },
+        initial: id !== 'cst-left',
+      })),
+    });
+    const started = startApp(store, async () => engine);
+    store.embed!.invite();
+    await started;
+    const drawn = () =>
+      engine.tracts
+        .snapshot()
+        .filter(({ visible }) => visible)
+        .map(({ catalogId }) => catalogId);
+    await expect.poll(drawn).toEqual(['cst-left']);
+    await expect
+      .poll(() => target.querySelector('.embed-subject')!.textContent)
+      .toBe('Tracts: Corticospinal tract, left · MGH CDMD sub_013');
+    openLink().focus();
+    expect(new URLSearchParams(new URL(openLink().href).hash.slice(1)).get('tracts')).toBe(
+      'cst-left',
+    );
   });
 
   test('SHELL-20 Open in Planum opens the view on screen without embed, in a tab of its own', async () => {

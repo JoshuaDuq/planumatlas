@@ -753,6 +753,27 @@ describe('the tract reference', () => {
     expect(subject.selection).toBe('Precuneus, left');
   });
 
+  test('an open route and a placed lesion reach the snapshot subject', async () => {
+    await boot();
+    const world = app.world!;
+    const [circuit] = world.circuits.all;
+    app.session.setExplorer('circuits');
+    world.lesson.start(circuit!.id);
+    world.lesion.place([-40, 12, 8]);
+    flushSync();
+    await (region as never as { saveImage(): Promise<void> }).saveImage();
+    const { shown } = vi.mocked(snapshot.saveSnapshot).mock.calls.at(-1)![1];
+    expect(shown!.circuit!.circuit.id).toBe(circuit!.id);
+    expect(shown!.circuit!.step).toBe(world.view.current.lesson.route ? null : 0);
+    expect(shown!.sphere!.centre).toEqual([-40, 12, 8]);
+    expect(shown!.bundles).toEqual([]);
+    // Another tab leaves the route, and the image says so.
+    app.session.setExplorer('anatomy');
+    flushSync();
+    await (region as never as { saveImage(): Promise<void> }).saveImage();
+    expect(vi.mocked(snapshot.saveSnapshot).mock.calls.at(-1)![1].shown!.circuit).toBeNull();
+  });
+
   test('an open cut reaches the snapshot subject', async () => {
     await boot();
     await userEvent.click(page.getByRole('button', { name: 'Section', exact: true }));

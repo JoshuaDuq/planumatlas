@@ -5,6 +5,7 @@ import { releaseUnseen } from '../lib/core/assets/asset-cache.ts';
 import { adoptStagedFiles, localAnatomy, SCAN_ANATOMY } from '../lib/core/assets/local-anatomy.ts';
 import { loadAnatomies, resolveAnatomy } from '../lib/core/assets/published-anatomy.ts';
 import { loadOtherAnatomyFiles } from '../lib/core/assets/published-assets.ts';
+import { ALL_DOMAINS, paintAtlas } from '../lib/core/catalog/neuropsych-domains.ts';
 import { loadTractCatalog } from '../lib/core/diffusion/catalogs.ts';
 import { scanCopy, t } from '../lib/core/i18n/index.ts';
 import { startFailure } from '../lib/core/i18n/errors.ts';
@@ -54,7 +55,18 @@ const atlasPrefetched = new WeakSet<EngineModel>();
 export function prefetchOtherAtlas(model: EngineModel): void {
   if (atlasPrefetched.has(model)) return;
   atlasPrefetched.add(model);
-  const atlas = prefetchAtlas(model.manifest.atlases, model.settings.atlas, {
+  prefetchFrom(model, model.manifest.atlases);
+}
+
+/** As the Functions tab opens, fetch the atlas its maps are drawn on, where it is not the one shown. */
+export function prefetchFunctionAtlas(model: EngineModel): void {
+  const id = paintAtlas(model.domains!, ALL_DOMAINS, model.settings.atlas);
+  prefetchFrom(model, [{ id }]);
+}
+
+/** Fetches the first of `atlases` that is not shown, where the GPU and connection allow it. */
+function prefetchFrom(model: EngineModel, atlases: readonly { id: string }[]): void {
+  const atlas = prefetchAtlas(atlases, model.settings.atlas, {
     prefetchLayers: qualityProfile().prefetchLayers,
     connection: (globalThis.navigator as { connection?: ConnectionHints } | undefined)?.connection,
   });

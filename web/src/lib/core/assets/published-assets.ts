@@ -72,11 +72,35 @@ function versioned(url: string | URL): string {
 export const fetchPublished = (url: string | URL, options?: RequestInit): Promise<Response> =>
   fetch(versioned(url), { ...REVALIDATE, ...options });
 
+/** How long the server has to answer before the connection counts as lost. */
+const ANSWER_MS = 8000;
+
+/** Whether the server that sent this page answers now. */
+export async function serverAnswers(): Promise<boolean> {
+  if (navigator.onLine === false) return false;
+  return fetch(location.pathname, {
+    method: 'HEAD',
+    cache: 'no-store',
+    signal: AbortSignal.timeout(ANSWER_MS),
+  }).then(
+    ({ ok }) => ok,
+    () => false,
+  );
+}
+
+let sayUnreachable = () => {};
+/** What tells the reader that a reload was not made, because the server did not answer. */
+export function onUnreachable(say: () => void): void {
+  sayUnreachable = say;
+}
+
 /**
  * Reload without the stored anatomy. A retry follows a failure the reader
  * cannot diagnose, and a bad stored copy would otherwise fail the same way.
  */
 export async function reloadWithoutStoredModels(): Promise<void> {
+  // Offline, a reload would replace the working page with the browser's own error.
+  if (!(await serverAnswers())) return sayUnreachable();
   if ('caches' in globalThis) {
     try {
       for (const name of await caches.keys()) {

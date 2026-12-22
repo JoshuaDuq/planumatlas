@@ -18,6 +18,7 @@
     type SymbolPart,
   } from '../../lib/core/catalog/receptor-fingerprints.ts';
   import { grouped } from '../../lib/core/format.ts';
+  import * as words from '../../lib/core/i18n/areas/receptors.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import ChoiceGroup from '../../lib/ui/ChoiceGroup.svelte';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
@@ -50,7 +51,7 @@
     if (fingerprint?.key === key) comparing = true;
   }
 
-  const copy = $derived(t(lang, 'receptors'));
+  const copy = $derived(lang === 'fr' ? words.fr : words.en);
   const fingerprints = $derived(region ? fingerprintsOf(receptors, region.id) : []);
   const fingerprint = $derived(
     fingerprints.length > 1

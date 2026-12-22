@@ -75,6 +75,8 @@
   const compact = $derived(stage.sectionCompact);
   const ends = $derived(axisEnds(plane, lang));
   const [minimum, maximum] = $derived(controls.offsetRange);
+  // The slider travels the anatomy; the exact field takes any legal position.
+  const [start, end] = $derived(controls.travel);
 
   let bar: HTMLElement;
   let details = $state<HTMLElement>();
@@ -377,9 +379,9 @@
             <input
               id={positionId}
               type="range"
-              min={minimum}
-              max={maximum}
-              step={Number.isInteger((draft - minimum) * 2) ? '0.5' : 'any'}
+              min={start}
+              max={end}
+              step={Number.isInteger((draft - start) * 2) ? '0.5' : 'any'}
               value={draft}
               disabled={!controls.active}
               aria-valuetext={withUnit(cutPosition(readout(draft), lang, true), 'mm', lang)}
@@ -387,7 +389,7 @@
               {@attach stepping(
                 'position',
                 () => draft,
-                () => [minimum, maximum],
+                () => [start, end],
                 movePosition,
               )}
               onfocus={() => (rangeFocused = true)}
@@ -398,8 +400,8 @@
               oninput={(event) => {
                 dragging = true;
                 // The thumb moves on the original half-millimetre grid. Exact entries can sit between ticks.
-                const tick = Math.round((event.currentTarget.valueAsNumber - minimum) * 2);
-                const offset = minimum + Math.min(tick, Math.floor((maximum - minimum) * 2)) / 2;
+                const tick = Math.round((event.currentTarget.valueAsNumber - start) * 2);
+                const offset = start + Math.min(tick, Math.floor((end - start) * 2)) / 2;
                 event.currentTarget.valueAsNumber = offset;
                 exactOffset = null;
                 movePosition(offset);

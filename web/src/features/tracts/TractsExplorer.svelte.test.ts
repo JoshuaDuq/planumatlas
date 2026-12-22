@@ -329,14 +329,31 @@ describe('the list', () => {
   });
 });
 
-test('TRACT-50 · a tract’s name opens its profile with both its sides drawn, beside what was ticked', async () => {
+test('TRACT-50 · a tract’s name opens its profile with both its sides drawn, and the opening tracts leave', async () => {
   const opened: string[] = [];
   const { engine } = await ready(undefined, { onOpenTract: (key: string) => opened.push(key) });
   expect(drawn(engine)).toEqual(['af-left', 'cst-right']);
   await userEvent.click(document.querySelector<HTMLButtonElement>('#native-tract-row-uf')!);
   expect(opened).toEqual(['uf']);
-  await expect.poll(() => drawn(engine)).toEqual(['af-left', 'cst-right', 'uf-left', 'uf-right']);
+  await expect.poll(() => drawn(engine)).toEqual(['uf-left', 'uf-right']);
   expect(el('Uncinate fasciculus · right').checked).toBe(true);
+});
+
+test('TRACT-50 · tracts the reader ticked stay beside a profile, and the last profile’s leave for the next', async () => {
+  const { engine } = await ready(undefined, { onOpenTract: () => {} });
+  const open = (key: string) =>
+    userEvent.click(document.querySelector<HTMLButtonElement>(`#native-tract-row-${key}`)!);
+  await userEvent.click(el('Cingulum · left'));
+  await expect.poll(() => drawn(engine)).toContain('cg-left');
+  await open('uf');
+  await expect.poll(() => drawn(engine)).toEqual(['cg-left', 'uf-left', 'uf-right']);
+  await open('af');
+  await expect.poll(() => drawn(engine)).toEqual(['af-left', 'af-right', 'cg-left']);
+  // A side ticked before its profile opened is the reader's, and stays.
+  await open('cg');
+  await expect.poll(() => drawn(engine)).toEqual(['cg-left', 'cg-right']);
+  await open('uf');
+  await expect.poll(() => drawn(engine)).toEqual(['cg-left', 'uf-left', 'uf-right']);
 });
 
 describe('TRACT-50 · a profile waits for its bundles', () => {
@@ -520,6 +537,18 @@ test('a filtered segment keeps the number contributing to its mean beside its ow
 });
 
 describe('a link’s bundles', () => {
+  test('TRACT-50 · a link that names no tracts opens the tab’s own, which leave for a profile; tracts it names stay', async () => {
+    const { engine, view } = await ready(undefined, { onOpenTract: () => {} });
+    const openUncinate = () =>
+      userEvent.click(document.querySelector<HTMLButtonElement>('#native-tract-row-uf')!);
+    await view.component.showTracts(['af-left', 'cst-right']);
+    await openUncinate();
+    await expect.poll(() => drawn(engine)).toEqual(['uf-left', 'uf-right']);
+    await view.component.showTracts(['cg-left', 'af-left']);
+    await openUncinate();
+    await expect.poll(() => drawn(engine)).toEqual(['af-left', 'cg-left', 'uf-left', 'uf-right']);
+  });
+
   test('showTracts draws exactly the linked bundles, after the first load in flight', async () => {
     const engine = createEngine();
     const view = await render(TractsExplorer, props(engine));

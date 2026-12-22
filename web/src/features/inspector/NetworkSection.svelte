@@ -33,6 +33,7 @@
   import type { Networks17Store } from '../../lib/state/networks-17.svelte.ts';
   import Disclosure from '../../lib/ui/Disclosure.svelte';
   import Swatch from '../../lib/ui/Swatch.svelte';
+  import SourceLinks from './SourceLinks.svelte';
 
   let {
     region,
@@ -42,6 +43,7 @@
     striatal: atlas = null,
     yeo17 = null,
     shares17 = null,
+    citations = {},
   }: {
     region: Region | null;
     lang: Language;
@@ -54,6 +56,8 @@
     yeo17?: Networks17 | null;
     /** Each region's shares of them, downloaded when the section first opens; null for none. */
     shares17?: Networks17Store | null;
+    /** The DOIs of Yeo's networks and of CAB-NP. */
+    citations?: { yeo?: string | undefined; cabNp?: string | undefined };
   } = $props();
 
   let open = $state(false);
@@ -88,6 +92,15 @@
   const radius = $derived(
     withUnit(decimal(atlas?.small?.radius_mm ?? 0, 1, lang, { trim: true }), 'mm', lang),
   );
+  const sources = $derived([
+    { label: 'Yeo et al. (2011)', href: shares.length ? citations.yeo : undefined },
+    { label: 'Ji et al. (2019)', href: assigned ? citations.cabNp : undefined },
+    {
+      label: 'Choi et al. (2012)',
+      href:
+        striatal.length || near.length || region?.atlas === 'choi' ? atlas?.citation : undefined,
+    },
+  ]);
   function yeoColour(network: string): string {
     const rgb = colors?.[network];
     if (!rgb) throw new Error(`No colour published for network ${network}.`);
@@ -230,6 +243,7 @@
         <p class="detail-note">{copy.striatalCaveat}</p>
       {/if}
       <p class="detail-note">{copy.caveat}</p>
+      <SourceLinks {lang} {sources} />
     </Disclosure>
   </div>
 {/if}

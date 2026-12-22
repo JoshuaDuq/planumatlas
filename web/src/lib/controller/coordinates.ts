@@ -44,7 +44,7 @@ export function createCoordinatePlacement({
      * Place it unless it lies beyond its template's brain; false then. A later command takes over.
      * A cut that fails to open is said as the section's failure: the coordinate is placed all the same.
      */
-    async place(entered: Coordinate, space: string): Promise<boolean> {
+    async place(entered: Coordinate, space: string, map?: string): Promise<boolean> {
       const sceneCurrent = commands.begin();
       let sphere = lesion.sphere;
       let revision = lesion.placementRevision;
@@ -60,7 +60,11 @@ export function createCoordinatePlacement({
       if (!current()) return true;
       if (!landing) return false;
       ui.showAnatomy();
-      lesion.placeCoordinate({ entered, space }, landing, coordinates.metadata.radius_mm);
+      lesion.placeCoordinate(
+        { entered, space, ...(map !== undefined && { map }) },
+        landing,
+        coordinates.metadata.radius_mm,
+      );
       sphere = lesion.sphere!;
       revision = lesion.placementRevision;
       engine.sections.setCrosshair(sphere.centre);

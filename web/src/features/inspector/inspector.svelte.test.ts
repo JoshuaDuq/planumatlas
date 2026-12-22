@@ -522,7 +522,7 @@ describe('commands', () => {
   test('Focus, Isolate and Hide say what they do, described without a hover and shown on keyboard focus', async () => {
     const screen = await render(Fixture, { regionId: V1 });
     const said = {
-      Focus: 'Frame this region in its colour, with the rest see-through grey',
+      Focus: 'Frame this region in its colour, with the rest in grey',
       Isolate: 'Show this region alone, framed',
       Hide: 'Remove this region from view; Undo brings it back',
     };
@@ -1012,6 +1012,45 @@ describe('evidence sections', () => {
       expect(note).not.toContain(copy[left]);
     },
   );
+
+  // Destrieux regions list by share: 64% of the calcarine sulcus reaches vision and 11% memory.
+  test.each([
+    ['destrieux:left:45', 'Visual perception 64%'],
+    ['destrieux:left:29', 'Motor functions 100%, Touch (somatosensation) 80%'],
+  ])(
+    'closed, %s names the functions over half of it with their shares',
+    async (regionId, value) => {
+      render(Fixture, { regionId });
+      expect(text(section('Functions').querySelector('summary')!)).toBe(`Functions, ${value}`);
+    },
+  );
+
+  test('each section ends on links to the papers behind it', async () => {
+    render(Fixture, { regionId: V1, cited: true });
+    const links = (name: string) => {
+      const opened = section(name);
+      opened.open = true;
+      return [...opened.querySelectorAll<HTMLAnchorElement>('.stimulation-sources a')].map(
+        (link) => [text(link), link.href],
+      );
+    };
+    expect(links('Functions')).toEqual([
+      [
+        'Neurosynth (Yarkoni et al. 2011) (opens in a new tab)',
+        'https://doi.org/10.1038/nmeth.1635',
+      ],
+    ]);
+    expect(links('Network')).toEqual([
+      ['Yeo et al. (2011) (opens in a new tab)', 'https://doi.org/10.1152/jn.00338.2011'],
+      ['Ji et al. (2019) (opens in a new tab)', 'https://doi.org/10.1016/j.neuroimage.2018.10.006'],
+    ]);
+    expect(links('Functional division')).toEqual([
+      ['Glasser et al. (2016) (opens in a new tab)', 'https://doi.org/10.1038/nature18933'],
+    ]);
+    expect(links('Arterial territory')).toEqual([
+      ['Liu et al. (2023) (opens in a new tab)', 'https://doi.org/10.1038/s41597-022-01923-0'],
+    ]);
+  });
 
   test('a teaching unit lists its structure’s functions and says it takes that score', async () => {
     const screen = await render(Fixture, { regionId: 'aseg:left:18' });

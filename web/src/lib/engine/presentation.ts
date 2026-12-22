@@ -1,5 +1,5 @@
 import type { Mesh, Object3D, Plane } from 'three';
-import type { ModelState, Region } from '../types/index.ts';
+import type { ModelState, Region, VertexMeasure } from '../types/index.ts';
 import type { HoverEvent } from './api.ts';
 import type { Emit } from './framing.ts';
 import type { EngineScene } from './render/scene.ts';
@@ -10,6 +10,7 @@ interface Hovered {
   region: Region;
   position: { x: number; y: number } | null;
   borders: Region | null;
+  measure: VertexMeasure | null;
 }
 
 /** What presentation reads of the model. */
@@ -42,6 +43,7 @@ export interface Presentation {
     region: Region | null,
     position: { x: number; y: number } | null,
     borders?: Region | null,
+    measure?: VertexMeasure | null,
   ): void;
   /** Forget what the pointer was over (app.js:1434). */
   clearHover(): void;
@@ -68,6 +70,7 @@ export function createPresentation({
       region: hovered?.region ?? null,
       position: hovered?.position ?? null,
       borders: hovered?.borders ?? null,
+      measure: hovered?.measure ?? null,
     } satisfies HoverEvent);
 
   /** Mark what the pointer is on — a cut face lights — and name it. */
@@ -103,9 +106,9 @@ export function createPresentation({
   }
 
   return {
-    hover(region, position, borders = null) {
+    hover(region, position, borders = null, measure = null) {
       const regionChanged = region?.id !== hovered?.region.id;
-      hovered = region ? { region, position, borders } : null;
+      hovered = region ? { region, position, borders, measure } : null;
       if (regionChanged) {
         outline();
       } else if (position) {

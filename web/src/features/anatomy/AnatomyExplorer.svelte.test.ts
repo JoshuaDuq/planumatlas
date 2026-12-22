@@ -303,28 +303,65 @@ describe('the sentences after the list', () => {
     await expect.poll(() => announced()).toBe('1 match.');
   });
 
-  test('matches in another atlas are reported with a button that switches to it, and focus goes back to the field', async () => {
+  test('a region only another atlas draws is listed under that atlas, armed for Enter, and revealed by it', async () => {
     const calls = mount();
     await search('v1');
     // The only match is HCP-MMP's, and the atlas shown is Destrieux.
     await expect.element(page.getByText('No region matches “v1” in Destrieux')).toBeInTheDocument();
     expect(page.getByText(/^Try another spelling/).elements()).toEqual([]);
-    await expect
-      .element(page.getByText(/^1 match in HCP-MMP1\.0 multimodal atlas/))
-      .toBeInTheDocument();
+    await expect.element(page.getByRole('group', { name: 'In HCP-MMP' })).toBeInTheDocument();
     await expect
       .poll(() => announced())
       .toBe('No region matches “v1” in Destrieux. 1 match in HCP-MMP1.0 multimodal atlas.');
+    expect(options()).toHaveLength(1);
+    // Its sides are not hidden ones, whose letters are struck.
+    expect(options()[0]!.querySelector('.side-key[data-state="hidden"]')).toBeNull();
+    expect(armed()).toBe(options()[0]);
+    await userEvent.keyboard('{Enter}');
+    expect(calls).toEqual(['reveal other-atlas h:left:v1']);
+  });
+
+  test('another atlas with more matches shows the first four and a button that switches to it', async () => {
+    const calls = mount({ crowd: 5, shownAtlas: 'destrieux' });
+    await search('v1');
+    await expect.poll(() => options()).toHaveLength(4);
     const destination = page.getByRole('button', {
-      name: 'Switch to HCP-MMP 1 match in HCP-MMP1.0 multimodal atlas.',
+      name: 'Switch to HCP-MMP 6 matches in HCP-MMP1.0 multimodal atlas.',
     });
     // The whole row, including the match information, switches atlas.
-    await destination.getByText(/^1 match in HCP-MMP1/).click();
+    await destination.getByText(/^6 matches in HCP-MMP1/).click();
     expect(calls).toEqual(['atlas hcp-mmp']);
     expect(document.activeElement).toBe(input());
     expect(input().value).toBe('v1');
-    // The atlas is HCP-MMP's now: the match is listed.
-    await expect.element(optionNamed(/^V1, left/)).toBeInTheDocument();
+    // The atlas is HCP-MMP's now: every match is listed.
+    await expect.poll(() => options()).toHaveLength(6);
+  });
+
+  test('where this atlas has the words, another atlas’s matches are only counted, with the switch', async () => {
+    mount({ area44: true });
+    await search('broca');
+    await expect.poll(() => options()).toHaveLength(1);
+    await expect
+      .element(
+        page.getByRole('button', {
+          name: 'Switch to HCP-MMP 1 match in HCP-MMP1.0 multimodal atlas.',
+        }),
+      )
+      .toBeInTheDocument();
+    expect(document.querySelector('.none-here')).toBeNull();
+    await expect.poll(() => announced()).toBe('1 match. 1 match in HCP-MMP1.0 multimodal atlas.');
+  });
+
+  test('three numbers are offered as a coordinate to place, armed for Enter', async () => {
+    const calls = mount();
+    await search('-44, 22, 18');
+    await expect
+      .element(optionNamed(/^Place -44, 22, 18 As a coordinate, in the template you choose$/))
+      .toBeInTheDocument();
+    expect(document.querySelector('.empty, .empty-title')).toBeNull();
+    await expect.poll(() => announced()).toBe('Place -44, 22, 18.');
+    await userEvent.keyboard('{Enter}');
+    expect(calls).toEqual(['coordinate -44, 22, 18']);
   });
 
   test('a region another internal anatomy puts on the cut is listed, and revealed by that anatomy', async () => {
@@ -634,8 +671,13 @@ describe('layout and accessibility', () => {
     }
     mount();
     await search('v1');
+    await expect.element(page.getByText('No region matches “v1” in Destrieux')).toBeInTheDocument();
+    await expectAxeClean();
+    cleanup();
+    mount({ crowd: 5, shownAtlas: 'destrieux' });
+    await search('v1');
     await expect
-      .element(page.getByText(/^1 match in HCP-MMP1\.0 multimodal atlas/))
+      .element(page.getByText(/^6 matches in HCP-MMP1\.0 multimodal atlas/))
       .toBeInTheDocument();
     await expectAxeClean();
   });

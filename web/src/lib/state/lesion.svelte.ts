@@ -40,6 +40,8 @@ export interface PlacedCoordinate {
   entered: Coordinate;
   /** A published space's id, or `unstated`. */
   space: string;
+  /** The reader's map whose peak this is, by its name. */
+  map?: string;
 }
 
 /** The lesion a placed coordinate took the sphere from, as the reader left it. */

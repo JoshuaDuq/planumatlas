@@ -3,7 +3,8 @@ import { test } from 'vitest';
 import type { CoordinateSpaces } from '../../types/index.ts';
 import { SCAN_ANATOMY } from '../assets/local-anatomy.ts';
 import { loadTemplateCopy, scanCopy } from '../i18n/index.ts';
-import { overlayWording, spaceOptions, warpRefusal } from './space-wording.ts';
+import { overlayWording } from './overlay-wording.ts';
+import { spaceOptions, warpRefusal } from './space-wording.ts';
 
 const scanner = {
   id: 'scanner',

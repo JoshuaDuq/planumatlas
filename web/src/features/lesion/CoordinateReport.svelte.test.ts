@@ -5,7 +5,7 @@ import { loadTractCatalog } from '../../lib/core/diffusion/catalogs.ts';
 import { SCAN_ANATOMY } from '../../lib/core/assets/local-anatomy.ts';
 import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
 import { flushSync } from 'svelte';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
 import type { EngineLesion, LesionMeasurement } from '../../lib/engine/api.ts';
 import { createCortexHold } from '../../lib/state/cortex-hold.svelte.ts';
@@ -90,6 +90,7 @@ async function mount(
   published: CoordinateSpaces = spaces,
   anatomy = 'cdmd',
   julich: JulichProbabilities | null = null,
+  map?: string,
 ) {
   let settle!: (value: LesionMeasurement) => void;
   // On the template, one bundle passes near, so its Tracts section counts it.
@@ -117,7 +118,11 @@ async function mount(
     });
   });
   flushSync();
-  store.placeCoordinate({ entered: [-42, 22, 6], space }, [-40.04, 20, 7], 5);
+  store.placeCoordinate(
+    { entered: [-42, 22, 6], space, ...(map !== undefined && { map }) },
+    [-40.04, 20, 7],
+    5,
+  );
   const measurement = measured(centre);
   edit(measurement.regions as Map<string, { inside: number; whole: number }>);
   settle(measurement);
@@ -259,12 +264,32 @@ test('LESION-1 · on the MNI template the tract note credits the HCP1065 atlas',
 
 test('a section whose atlas the sphere does not reach is left out', async () => {
   await mount('en', 'mni152nlin2009casym');
-  expect(text()).toContain('Deep grey, brainstem and cerebellum (aseg)');
+  expect(text()).toContain('Deep grey, brainstem, cerebellum');
   cleanup();
   stop();
   await mount('en', 'mni152nlin2009casym', undefined, (regions) => regions.delete('aseg:left:10'));
-  expect(text()).not.toContain('Deep grey, brainstem and cerebellum (aseg)');
+  expect(text()).not.toContain('Deep grey, brainstem, cerebellum');
   expect(text()).toContain('Arterial territories');
+});
+
+test('the report of a peak in the reader’s map is titled by that map', async () => {
+  const title = () => document.querySelector('.coordinate-report h2')!.textContent!.trim();
+  await mount('en', 'unstated');
+  expect(title()).toBe('Published coordinate');
+  cleanup();
+  stop();
+  await mount(
+    'en',
+    'unstated',
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    null,
+    'zstat1',
+  );
+  expect(title()).toBe('Peak in zstat1');
 });
 
 test('a cortical landing point names only its tissue; a deep one names its structure', async () => {
@@ -370,7 +395,46 @@ test('the landing point is copied as shown, in the reader’s notation', async (
   }
 });
 
-test('in a 280 px panel the atlas switch keeps each hyphenated name on one line, inside the panel', async () => {
+const summaries = () =>
+  [...document.querySelectorAll('.coordinate-report details.section > summary')].map((summary) =>
+    summary.textContent!.replace(/\s+/g, ' ').trim(),
+  );
+
+test('closed, each atlas gives its largest region with its share, under the share in none', async () => {
+  await mount('en', 'mni152nlin2009casym');
+  expect(summaries()).toEqual([
+    'Destrieux, destrieux:left:34 · left 40%',
+    'Schaefer, schaefer:left:1 · left 30%',
+    'Deep grey, brainstem, cerebellum, aseg:left:10 · left 20%',
+    'Yeo 7 networks, Default mode 40%',
+    'Arterial territories, arterial:left:mca · left 70%',
+    'Tracts passing within 5 mm',
+  ]);
+  expect(text()).toContain('60% of the sphere is in no cortical region.');
+  const [destrieux, schaefer] = document.querySelectorAll<HTMLDetailsElement>('details.section');
+  await userEvent.click(schaefer!.querySelector('summary')!);
+  expect([destrieux!.open, schaefer!.open]).toEqual([false, true]);
+  cleanup();
+  stop();
+  // An atlas the sphere reaches no region of says so.
+  await mount('en', 'mni152nlin2009casym', undefined, (regions) => {
+    regions.delete('schaefer:left:1');
+    regions.delete('schaefer:left:2');
+  });
+  expect(summaries()[1]).toBe('Schaefer, In none of these regions');
+  expect(text()).toContain('60% to 100% of the sphere is in no cortical region.');
+  cleanup();
+  stop();
+  // Deep in the brain, no atlas has a row.
+  await mount('en', 'mni152nlin2009casym', undefined, (regions) => {
+    for (const id of regions.keys()) if (/destrieux|schaefer/.test(id)) regions.delete(id);
+  });
+  expect(summaries()[0]).toBe('Deep grey, brainstem, cerebellum, aseg:left:10 · left 20%');
+  expect(text()).toContain('100% of the sphere is in no cortical region.');
+  expect(text()).not.toContain('largest region');
+});
+
+test('in a 280 px panel each atlas row stays inside the panel', async () => {
   await mount('en', 'mni152nlin2009casym', undefined, undefined, [
     { id: 'destrieux', name: 'Destrieux' },
     { id: 'hcp-mmp', name: 'HCP-MMP' },
@@ -379,18 +443,7 @@ test('in a 280 px panel the atlas switch keeps each hyphenated name on one line,
   ]);
   const report = document.querySelector<HTMLElement>('.coordinate-report')!;
   report.style.width = '280px';
-  const atlasSwitch = report.querySelector('.lesion-atlases')!;
-  const lines = (button: Element) => {
-    const range = document.createRange();
-    range.selectNodeContents(button);
-    return range.getClientRects().length;
-  };
-  for (const button of atlasSwitch.querySelectorAll('button')) {
-    expect(lines(button), button.textContent!).toBe(1);
-    expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(
-      report.getBoundingClientRect().right,
-    );
-  }
+  expect(report.scrollWidth).toBeLessThanOrEqual(report.clientWidth);
 });
 
 /** The published record, so the report reads the real shared table and field the test server serves. */
@@ -412,6 +465,10 @@ test('a coordinate’s Julich-Brain probabilities follow the sphere’s shares, 
   const headings = [...document.querySelectorAll('h3')].map((h) => h.textContent);
   expect(headings.indexOf('At the coordinate itself')).toBeGreaterThan(
     headings.indexOf('Share of the sphere within 5\u202fmm'),
+  );
+  // The atlases first, then the probabilities, then what else the sphere reaches.
+  expect(headings.indexOf('Also within 5\u202fmm')).toBeGreaterThan(
+    headings.indexOf('At the coordinate itself'),
   );
   // −42, 22, 6 in MNI152NLin2009cAsym (julich-probabilities-reference.json): Op8 138/255, Op9 58/255.
   const op8 = rowOf('Area Op8 (Frontal Operculum)');

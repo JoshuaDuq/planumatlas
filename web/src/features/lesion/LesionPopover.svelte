@@ -39,7 +39,7 @@
   const uid = $props.id();
   const clickId = `lesion-click-${uid}`;
 
-  const copy = $derived(t(lang, 'lesion'));
+  const copy = $derived(t(lang, 'lesionTool'));
   const readout = $derived(readoutOf(spaces));
   // A coordinate's sphere has its own section; a click here places a lesion in its stead.
   const placed = $derived(lesion.kind === 'lesion' ? lesion.sphere : null);

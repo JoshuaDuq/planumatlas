@@ -44,6 +44,7 @@ type Defaults = Pick<
   | 'selectedRegion'
   | 'isolatedRegion'
   | 'focused'
+  | 'focusKeepsCortex'
   | 'internalSystem'
   | 'anatomy'
   | 'explorer'
@@ -87,6 +88,7 @@ export const DEFAULTS: Defaults = {
   selectedRegion: null,
   isolatedRegion: null,
   focused: false,
+  focusKeepsCortex: false,
   internalSystem: null,
   anatomy: null,
   explorer: 'anatomy',
@@ -380,6 +382,7 @@ const FIELDS: Field[] = [
   field('selectedRegion', 'region', nonempty, identifier),
   field('isolatedRegion', 'isolate', nonempty, identifier),
   field('focused', 'focus', flag, writeFlag),
+  field('focusKeepsCortex', 'keepcortex', flag, writeFlag),
   field('view', 'view', nonempty),
   field('orbit', 'cam', orbit, writeOrbit),
   field('cut', 'cut', oneOf(CUTS)),

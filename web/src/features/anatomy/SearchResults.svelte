@@ -63,7 +63,11 @@
   const selected = $derived(sides.some((row) => row.region.id === selectedId));
 </script>
 
-<span class="result" data-selected={selected || undefined} data-hidden={!shown.length || undefined}>
+<span
+  class="result"
+  data-selected={selected || undefined}
+  data-hidden={(!shown.length && !underSet) || undefined}
+>
   <span class="line" aria-hidden="true" data-tooltip={shown.length ? undefined : spoken}>
     <span class="title">
       <QueryMatch text={first.label.name} {query} />{#if alias}{' '}<span class="alias">
@@ -75,7 +79,7 @@
         <span
           class="side-key"
           data-side={row.region.hemisphere}
-          data-state={row.visible ? 'shown' : 'hidden'}
+          data-state={row.visible || row.reason === 'other-atlas' ? 'shown' : 'hidden'}
           data-selected={row.region.id === selectedId || undefined}
           data-pick={usable(row) ? row.region.id : undefined}
         >

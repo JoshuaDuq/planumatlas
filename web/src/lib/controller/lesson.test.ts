@@ -347,7 +347,24 @@ describe('the Linked MRI', () => {
     assert.ok(timeline.lastIndexOf('sections.load') < timeline.lastIndexOf('mri.show'));
   });
 
-  test('from the cut bar, moves to the selected region only from the origin', async () => {
+  test('the first opening’s download is reported, and a loaded scan is not', async () => {
+    const scene = createScene();
+    const { sections } = scene.engine;
+    const during: string[] = [];
+    const load = sections.load;
+    sections.load = async () => {
+      during.push(scene.session.state.status);
+      await load();
+    };
+    scene.session.setLoaded();
+    await scene.excursions.openLinkedMri();
+    assert.equal(sections.volumesLoaded, true);
+    assert.equal(scene.session.state.status, 'ready');
+    await scene.excursions.openLinkedMri();
+    assert.deepEqual(during, ['switching', 'ready']);
+  });
+
+  test('from the cut bar, moves to the selected region only from where the crosshair started', async () => {
     const scene = createScene();
     await scene.commands.openRegion('destrieux:left:25', scene.commands.begin());
     const anchor = scene.engine.model.anchorOf('destrieux:left:25')!;
@@ -355,16 +372,38 @@ describe('the Linked MRI', () => {
     await scene.excursions.openLinkedMri();
     assert.deepEqual(scene.engine.sections.state.crosshair, [1, 2, 3]);
 
-    scene.engine.sections.setCrosshair([0, 0, 0]);
+    scene.engine.sections.setCrosshair(scene.engine.sections.opening);
     await scene.excursions.openLinkedMri();
     assert.deepEqual(scene.engine.sections.state.crosshair, anchor);
     assert.deepEqual(scene.mri.show.mock.calls.at(-1), [{ instant: false }]);
   });
 
+  test('follows what is in front until the reader moves the crosshair', async () => {
+    const scene = createScene();
+    const { sections, tracts } = scene.engine;
+    scene.lesion.sphere = { centre: [12, -30, 41], radius: 10 };
+    await scene.excursions.openLinkedMri();
+    assert.deepEqual(sections.state.crosshair, [12, -30, 41]);
+    // A lesion placed elsewhere since: the crosshair is where the MRI left it, so it follows.
+    scene.lesion.sphere = { centre: [-20, 5, 8], radius: 10 };
+    await scene.excursions.openLinkedMri();
+    assert.deepEqual(sections.state.crosshair, [-20, 5, 8]);
+    // In Tracts, the drawn tract comes before the sphere.
+    scene.session.setExplorer('diffusion');
+    await tracts.setActive(true);
+    tracts.setOverlay(true);
+    await scene.excursions.openLinkedMri();
+    assert.deepEqual(sections.state.crosshair, tracts.centre(null));
+    // The reader's own position stands.
+    sections.setCrosshair([1, 2, 3]);
+    await scene.excursions.openLinkedMri();
+    assert.deepEqual(sections.state.crosshair, [1, 2, 3]);
+  });
+
   test('with no selection it opens where the crosshair is', async () => {
     const scene = createScene();
     await scene.excursions.openLinkedMri({ atRegion: true });
-    assert.deepEqual(scene.engine.sections.state.crosshair, [0, 0, 0]);
+    assert.deepEqual(scene.engine.sections.state.crosshair, scene.engine.sections.opening);
     assert.equal(scene.mri.show.mock.calls.length, 1);
   });
 
