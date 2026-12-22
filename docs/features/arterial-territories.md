@@ -26,7 +26,7 @@ The atlas's second level groups the branches under four major arteries: the ante
 | Branch (`id`) | Values (L, R) | Major artery |
 | :--- | ---: | :--- |
 | Anterior cerebral artery (`aca`) | 1, 2 | ACA |
-| Medial lenticulostriate (`medial-lenticulostriate`) | 3, 4 | ACA |
+| ACA, callosal (`medial-lenticulostriate`) | 3, 4 | ACA |
 | Lateral lenticulostriate (`lateral-lenticulostriate`) | 5, 6 | MCA |
 | MCA frontal, parietal, temporal, occipital, insular (`mca-*`) | 7–16 | MCA |
 | PCA temporal, occipital (`pca-*`) | 17–20 | PCA |
@@ -35,6 +35,8 @@ The atlas's second level groups the branches under four major arteries: the ante
 | Basilar, superior cerebellar, inferior cerebellar (`basilar`, `superior-cerebellar`, `inferior-cerebellar`) | 25–30 | Vertebro-basilar |
 
 The atlas places the anterior choroidal and thalamoperforating territory under the posterior circulation. Planum keeps it there.
+
+The label table names values 3 and 4 "medial lenticulostriate". The authors had fewer than ten cases with a lesion confined to that territory, so they drew it from anatomical knowledge, and state that it corresponds to the topography of the corpus callosum. The callosum is supplied mainly by the pericallosal and posterior pericallosal arteries (Türe et al. 1996, [doi:10.1097/00006123-199612000-00001](https://doi.org/10.1097/00006123-199612000-00001)). Planum therefore names the territory **Anterior cerebral artery, callosal**, and keeps the source's name in the `id`.
 
 The label table miscodes several rows. The right parietal, temporal, occipital and insular MCA rows (values 10, 12, 14, 16) repeat the left codes (`MCAPL`, `MCATL`, `MCAOL`, `MCAIL`). At level two the temporal PCA rows are swapped (left `PCAR`, right `PCAL`), and the left ventricle is coded `LVR`. Names, sides and levels are therefore taken from the values and the YAML, not the codes. These rows were read in the pinned label table, which the repository caches but does not keep; `read_definition` and `check_atlas_sides` test the values, not the codes.
 
@@ -51,7 +53,7 @@ The label file names CC BY-SA 4.0 but links the CC BY legal code. Planum takes t
 1. `mri_synthmorph register -m joint -j <threads> -t warp.nii.gz <template b0> mri/brain.mgz` registered the skull-stripped b0 to the skull-stripped T1-weighted image, with a joint affine and deformable transform.
 2. `mri_synthmorph apply -m nearest warp.nii.gz <atlas> atlas.nii.gz` carried the atlas across by nearest neighbour.
 
-The output grid was checked against the grid of `aseg`, FreeSurfer's segmentation of this brain. The values were rounded to `int16` and written to `mri/arterial-territories.mgz`, and the file was read back to verify that no value had changed. The checks, the acceptance limits, the pins and the FreeSurfer build went to `arterial-registration.json`. SynthMorph ran on the central processing unit (CPU). Its output is recorded by checksum, not expected to reproduce bit for bit.
+The output grid was checked against the grid of `aseg`, FreeSurfer's segmentation of this brain. The values were rounded to `int16` and written to `mri/arterial-territories.mgz`, and the file was read back to verify that no value had changed. The checks, which score the registration before the step below, the acceptance limits, the pins and the FreeSurfer build went to `arterial-registration.json`. SynthMorph ran on the central processing unit (CPU). Its output is recorded by checksum, not expected to reproduce bit for bit.
 
 ### Acceptance
 
@@ -62,9 +64,15 @@ The output grid was checked against the grid of `aseg`, FreeSurfer's segmentatio
 - The share of `aseg` cerebral cortex and white matter (labels 2, 3, 41 and 42) in no territory, counting the ventricle labels as none, had to be ≤ 2%.
 - Among the lateralised tissue that lies in a territory (left labels 2, 3, 8, 10–13, 17 and 18; right labels 41, 42, 47 and 49–54), the share in a territory of its own side, judged by the parity of the value, had to be ≥ 98%.
 
+### Cerebral tissue under a cerebellar label
+
+The atlas's superior cerebellar label rises past the tentorium into the occipitotemporal cortex, which the PCA supplies and no cerebellar artery does. `cerebral` gave every voxel under a vertebro-basilar label the nearest cerebral territory of its own side (Euclidean distance on the `aseg` grid). `load` kept that value in `aseg` cerebral cortex and white matter (labels 2, 3, 41 and 42) and left every other tissue as registered. On CDMD this changed 8,385 voxels of 1 mm³, of which 97.8% took a PCA lobar territory; on the MNI template 9,148 voxels, 98.1%. The nearest cerebral label lay a median 1.4 mm away and at most 5.7 mm.
+
+The same overlap occurs on both brains, and it appears in the atlas's own template. Along the 4,311 columns of the template where a superior cerebellar label lies directly under a PCA label, the brightest b0 voxel within 12 mm, taken as the cerebrospinal fluid of the tentorial cleft, lay a median 4 mm below the border between the two labels (interquartile range 0 to 7 mm; measured once, no file records it).
+
 ### Cortical vertices
 
-`territory_index` mapped the atlas on the `aseg` grid to a 1-based territory index, with 0 for background and ventricles. `vertex_indices` gave each cortical vertex the index of the voxel nearest the midpoint of its pial and white positions. It fails if a sample leaves the grid. `partition_vertex_labels` carried the index onto the partitioned mesh by majority, as for [Yeo 7](functional-networks.md#method). The index is written as the vertex attribute `_TERRITORY` (`uint8`; 0 none). A cortical region's shares count its source vertices. The medial wall's own region and unmapped cortex carry no shares, although the medial wall's vertices are coloured by the atlas voxel beneath them (Fig. 1b).
+`cortical_index` mapped the atlas on the `aseg` grid to a 1-based territory index, with 0 for background and ventricles, after `cerebral` had replaced the vertebro-basilar labels everywhere: a cortical vertex is above the tentorium whatever `aseg` calls its voxel. `vertex_indices` gave each cortical vertex the index of the voxel nearest the midpoint of its pial and white positions. It fails if a sample leaves the grid. `partition_vertex_labels` carried the index onto the partitioned mesh by majority, as for [Yeo 7](functional-networks.md#method). The index is written as the vertex attribute `_TERRITORY` (`uint8`; 0 none). A cortical region's shares count its source vertices. The medial wall's own region and unmapped cortex carry no shares, although the medial wall's vertices are coloured by the atlas voxel beneath them (Fig. 1b).
 
 ### Volumetric shares
 
@@ -109,6 +117,8 @@ On CDMD, **Nearby** searches the stored neighbourhood labels for small structure
 | `test_the_checks_score_this_brain_and_a_shifted_atlas_fails_acceptance` | A shifted atlas fails acceptance | Passes |
 | `test_a_composition_counts_the_unassigned_share_rather_than_inferring_it` | Unassigned share counted | Passes |
 | `test_the_published_deep_structures_fall_in_their_textbook_territories` | Deep structures in their textbook territories; fluid spaces in none | Passes |
+| `test_no_cortex_takes_a_cerebellar_or_basilar_artery` | No cortical region of either anatomy lists a vertebro-basilar territory; only `aseg` cerebral cortex and white matter differ from the registration | Passes |
+| `test_cerebral_tissue_under_a_cerebellar_label_takes_its_sides_nearest_cerebral_territory` | The nearest label of the same side is taken, and a gap stays a gap | Passes |
 | `test_every_territory_region_is_on_its_own_side_and_in_the_cut_labels` | 30 regions, each on its side | Passes |
 | `network-colors.test.ts` | Territory index past the palette fails | Passes |
 
@@ -120,11 +130,11 @@ The first four rows are the acceptance checks, as measured on CDMD and recorded 
 
 The territories are typical, not this brain's vessels. Collateral flow and variants such as a fetal posterior communicating artery move real territories by centimetres.
 
-The ACA territory rests on 29 cases. The medial lenticulostriate and anterior thalamoperforating territories rest on anatomical knowledge rather than lesions.
+The ACA territory rests on 29 cases. The callosal and anterior thalamoperforating territories rest on anatomical knowledge rather than lesions.
 
 Borders are where one territory's lesions give way to another's, not watershed zones. The authors also publish probability maps and border-zone probability-ratio maps (Liu et al. 2023, Data Records); Planum uses only the hard-bordered atlas, so it shows no border-zone probability.
 
-On CDMD the superior cerebellar territory holds 46% of the left and 33% of the right lateral occipitotemporal (fusiform) gyrus and 31% and 18% of the lingual gyri (Destrieux; Fig. 1b). These gyri lie on the tentorium above the cerebellum. Whether the label reaches them in the atlas itself or through the registration was not determined.
+The cortex above the cerebellum takes its territory from the nearest cerebral label, not from the atlas ([Cerebral tissue under a cerebellar label](#cerebral-tissue-under-a-cerebellar-label)). On CDMD this supplies 46% of the left and 33% of the right lateral occipitotemporal (fusiform) gyrus and 31% and 18% of the lingual gyri (Destrieux), so the border between the temporal and occipital PCA territories there is approximate.
 
 Shares under 1% are omitted from the list but not counted as unassigned.
 

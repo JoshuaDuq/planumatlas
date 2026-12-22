@@ -133,7 +133,7 @@ def build_cortex(config, atlas, field_ranges=None, retinotopic=None):
         arterial_territories.read_definition() if arterial_territories.is_declared(config) else None
     )
     if territories:
-        territory_grid = arterial_territories.territory_index(config, territories)
+        territory_grid = arterial_territories.cortical_index(config, territories)
     for prefix, hemisphere in HEMISPHERES.items():
         vertices, faces = read_native_surface(source, prefix)
         white, white_faces = read_geometry(source / "surf" / f"{prefix}.white")

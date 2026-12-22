@@ -5057,12 +5057,12 @@
   "paired": "Les deux territoires doivent être présents. Le tri suit la plus petite des deux parts, par ordre décroissant.",
   "caution": "Ces cartes recalées montrent des territoires typiques. Elles ne permettent pas de repérer les vaisseaux individuels, les infarctus ou les zones jonctionnelles.",
   "grouping": "Le regroupement suit Liu et coll. Le groupe PCA comprend le territoire choroïdien antérieur et thalamoperforant. Le groupe ne précise pas l’origine artérielle.",
-  "limits": "Les auteurs se sont appuyés sur l’anatomie pour les territoires lenticulostrié médial et thalamoperforant antérieur.",
+  "limits": "Les auteurs se sont appuyés sur l’anatomie pour le territoire calleux, qu’ils nomment lenticulostrié médial, et pour le territoire thalamoperforant antérieur.",
   "floor": [
    "[\"Alpha\"] → \"La part d’un groupe additionne les seules branches publiées. Planum omet les parts individuelles sous Alpha et distingue leur somme du tissu sans territoire.\"",
    "[\"\"] → \"La part d’un groupe additionne les seules branches publiées. Planum omet les parts individuelles sous  et distingue leur somme du tissu sans territoire.\""
   ],
-  "cerebellar": "L’étiquette cérébelleuse supérieure atteint le cortex cérébral sur cette carte. La cause de ce chevauchement reste incertaine.",
+  "cerebellar": "Dans l’atlas, l’étiquette cérébelleuse supérieure atteint le cortex cérébral, qu’aucune artère cérébelleuse n’irrigue. Planum attribue à ce cortex le territoire cérébral le plus proche, le plus souvent celui de l’artère cérébrale postérieure.",
   "omitted": "Petites parts omises",
   "unassigned": "Sans étiquette territoriale",
   "inspect": "Voir sur le cerveau",

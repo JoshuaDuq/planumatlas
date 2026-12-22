@@ -280,7 +280,7 @@ def validate_atlas(config, atlas, records):
         arterial_territories.read_definition() if arterial_territories.is_declared(config) else None
     )
     territory_grid = (
-        arterial_territories.territory_index(config, territories) if territories else None
+        arterial_territories.cortical_index(config, territories) if territories else None
     )
     retinotopic = (
         retinotopy.project_all(config, retinotopy.read_definition())

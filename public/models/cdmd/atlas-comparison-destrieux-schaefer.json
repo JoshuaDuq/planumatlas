@@ -10376,13 +10376,13 @@
     {
       "atlas": "destrieux",
       "file": "cortex-destrieux.glb",
-      "sha256": "24cb38833be575b6918ad277a1ea8531f38cf29f0bf2517f2b678843a0e828e6",
+      "sha256": "2894d6a0672e84b53f3c6fc437e14cd24aefe11b85e2a1dc13f19825681705b8",
       "citation": "https://doi.org/10.1016/j.neuroimage.2010.06.010"
     },
     {
       "atlas": "schaefer",
       "file": "cortex-schaefer.glb",
-      "sha256": "74b746850f9a77e10d936e454904458a69dd21e92b4791d16a60ee6f971c5d06",
+      "sha256": "777c89ea55fb1212f4334f916511096ff22a47d14b1801136c7ad547ec43a58e",
       "citation": "https://doi.org/10.1093/cercor/bhx179"
     }
   ],

@@ -2056,8 +2056,8 @@
       {
         "id": "medial-lenticulostriate",
         "major": "aca",
-        "name": "Medial lenticulostriate",
-        "name_fr": "Lenticulo-stri\u00e9es m\u00e9diales",
+        "name": "Anterior cerebral artery, callosal",
+        "name_fr": "Art\u00e8re c\u00e9r\u00e9brale ant\u00e9rieure, partie calleuse",
         "color": [
           150,
           184,
@@ -2218,7 +2218,7 @@
       "hemisphere_agreement": 0.997
     },
     "small": null,
-    "method": "The atlas's template b0 registered to this brain's skull-stripped T1 with SynthMorph (joint affine and deformable), the atlas carried across by nearest neighbour; cortical vertices take the territory at the midpoint of their pial and white positions, and each region's shares count its own voxels or vertices. A structure under 100 mm\u00b3 takes no shares, and names none round it: no landing error was measured for maps registered onto this brain"
+    "method": "The atlas's template b0 registered to this brain's skull-stripped T1 with SynthMorph (joint affine and deformable), the atlas carried across by nearest neighbour; cerebral cortex and white matter under a vertebro-basilar label take their side's nearest cerebral territory; cortical vertices take the territory at the midpoint of their pial and white positions, and each region's shares count its own voxels or vertices. A structure under 100 mm\u00b3 takes no shares, and names none round it: no landing error was measured for maps registered onto this brain"
   },
   "cerebellar_functions": {
     "id": "nettekoven",
@@ -3495,19 +3495,11 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.790333115610712
+          "fraction": 0.8438928804702809
         },
         {
           "territory": "mca-occipital",
           "fraction": 0.15610711952971915
-        },
-        {
-          "territory": "inferior-cerebellar",
-          "fraction": 0.033964728935336384
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.019595035924232528
         }
       ],
       "territory_unassigned": 0.0,
@@ -4512,20 +4504,12 @@
       ],
       "territories": [
         {
-          "territory": "superior-cerebellar",
-          "fraction": 0.5243829018663456
-        },
-        {
           "territory": "pca-occipital",
-          "fraction": 0.27031908488862133
+          "fraction": 0.5388320288982541
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.19446116797110174
-        },
-        {
-          "territory": "inferior-cerebellar",
-          "fraction": 0.010836845273931367
+          "fraction": 0.46116797110174595
         }
       ],
       "territory_unassigned": 0.0,
@@ -4567,11 +4551,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.7523978685612789
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.24120781527531082
+          "fraction": 0.9996447602131439
         }
       ],
       "territory_unassigned": 0.00035523978685612787,
@@ -4620,20 +4600,16 @@
           "fraction": 0.3776435045317221
         },
         {
-          "territory": "superior-cerebellar",
-          "fraction": 0.1661631419939577
-        },
-        {
           "territory": "pca-temporal",
-          "fraction": 0.1510574018126888
+          "fraction": 0.24773413897280966
         },
         {
           "territory": "anterior-choroidal-thalamoperforating",
-          "fraction": 0.04833836858006042
+          "fraction": 0.08761329305135952
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.035498489425981876
+          "fraction": 0.06797583081570997
         }
       ],
       "territory_unassigned": 0.21601208459214502,
@@ -5409,7 +5385,7 @@
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.20654241156333206
+          "fraction": 0.20806390262457208
         },
         {
           "territory": "mca-occipital",
@@ -5663,7 +5639,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.9962825278810409
+          "fraction": 0.9968135953266065
         }
       ],
       "territory_unassigned": 0.003186404673393521,
@@ -5755,7 +5731,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.9970187393526405
+          "fraction": 1.0
         }
       ],
       "territory_unassigned": 0.0,
@@ -6599,15 +6575,11 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.7856353591160221
+          "fraction": 0.8165745856353591
         },
         {
           "territory": "pca-occipital",
           "fraction": 0.18232044198895028
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.030939226519337018
         }
       ],
       "territory_unassigned": 0.0,
@@ -6653,19 +6625,15 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.5108388312912346
+          "fraction": 0.5362865221489161
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.39915174363807726
+          "fraction": 0.4038642789820924
         },
         {
           "territory": "mca-temporal",
           "fraction": 0.05984919886899152
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.030160226201696512
         }
       ],
       "territory_unassigned": 0.0,
@@ -7467,15 +7435,11 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.8991228070175439
+          "fraction": 0.9289473684210526
         },
         {
           "territory": "mca-occipital",
           "fraction": 0.07105263157894737
-        },
-        {
-          "territory": "inferior-cerebellar",
-          "fraction": 0.02631578947368421
         }
       ],
       "territory_unassigned": 0.0,
@@ -8472,16 +8436,12 @@
       ],
       "territories": [
         {
-          "territory": "superior-cerebellar",
-          "fraction": 0.4167107350608144
-        },
-        {
           "territory": "pca-temporal",
-          "fraction": 0.2850343733474352
+          "fraction": 0.5579058699101005
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.2332099418297197
+          "fraction": 0.37757800105764144
         },
         {
           "territory": "mca-temporal",
@@ -8527,11 +8487,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.7781531531531531
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.2180930930930931
+          "fraction": 0.9917417417417418
         }
       ],
       "territory_unassigned": 0.0,
@@ -8581,15 +8537,11 @@
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.214171974522293
+          "fraction": 0.2611464968152866
         },
         {
           "territory": "anterior-choroidal-thalamoperforating",
-          "fraction": 0.10907643312101911
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.06289808917197452
+          "fraction": 0.125
         },
         {
           "territory": "pca-occipital",
@@ -9611,15 +9563,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.9365976145637163
-        },
-        {
-          "territory": "inferior-cerebellar",
-          "fraction": 0.03358443188951663
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.02197112366603892
+          "fraction": 0.9921531701192718
         }
       ],
       "territory_unassigned": 0.004080351537978657,
@@ -10065,11 +10009,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.985
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.015
+          "fraction": 1.0
         }
       ],
       "territory_unassigned": 0.0,
@@ -10577,11 +10517,11 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.5467765390208434
+          "fraction": 0.5492001938923897
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.37566650508967525
+          "fraction": 0.3795443528841493
         },
         {
           "territory": "mca-temporal",
@@ -11341,7 +11281,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.9981065088757396
+          "fraction": 0.9983431952662722
         }
       ],
       "territory_unassigned": 0.0016568047337278107,
@@ -11479,11 +11419,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.9446366782006921
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.05190311418685121
+          "fraction": 1.0
         }
       ],
       "territory_unassigned": 0.0,
@@ -11525,11 +11461,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.8429251406317612
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.15404586758978797
+          "fraction": 0.9995672868887927
         }
       ],
       "territory_unassigned": 0.00043271311120726956,
@@ -11571,19 +11503,11 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.8944658944658944
+          "fraction": 0.9446589446589446
         },
         {
           "territory": "mca-occipital",
           "fraction": 0.055341055341055344
-        },
-        {
-          "territory": "inferior-cerebellar",
-          "fraction": 0.03088803088803089
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.019305019305019305
         }
       ],
       "territory_unassigned": 0.0,
@@ -11625,15 +11549,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.7789115646258503
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.19727891156462585
-        },
-        {
-          "territory": "inferior-cerebellar",
-          "fraction": 0.023809523809523808
+          "fraction": 1.0
         }
       ],
       "territory_unassigned": 0.0,
@@ -12183,19 +12099,11 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.412568306010929
+          "fraction": 0.5081967213114754
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.29918032786885246
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.273224043715847
-        },
-        {
-          "territory": "inferior-cerebellar",
-          "fraction": 0.015027322404371584
+          "fraction": 0.4918032786885246
         }
       ],
       "territory_unassigned": 0.0,
@@ -12375,15 +12283,11 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.95
+          "fraction": 0.961764705882353
         },
         {
           "territory": "mca-occipital",
           "fraction": 0.03823529411764706
-        },
-        {
-          "territory": "inferior-cerebellar",
-          "fraction": 0.011764705882352941
         }
       ],
       "territory_unassigned": 0.0,
@@ -17091,11 +16995,11 @@
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.022058823529411766
+          "fraction": 0.02389705882352941
         },
         {
-          "territory": "basilar",
-          "fraction": 0.011029411764705883
+          "territory": "anterior-choroidal-thalamoperforating",
+          "fraction": 0.016544117647058824
         }
       ],
       "territory_unassigned": 0.39889705882352944,
@@ -17141,19 +17045,15 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.2706611570247934
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.24793388429752067
+          "fraction": 0.3347107438016529
         },
         {
           "territory": "anterior-choroidal-thalamoperforating",
-          "fraction": 0.17768595041322313
+          "fraction": 0.26859504132231404
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.09917355371900827
+          "fraction": 0.1859504132231405
         }
       ],
       "territory_unassigned": 0.19834710743801653,
@@ -17299,7 +17199,7 @@
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.24517906336088155
+          "fraction": 0.24701561065197428
         }
       ],
       "territory_unassigned": 0.03489439853076217,
@@ -17478,16 +17378,12 @@
       ],
       "territories": [
         {
-          "territory": "superior-cerebellar",
-          "fraction": 0.4194373401534527
-        },
-        {
           "territory": "pca-temporal",
-          "fraction": 0.3887468030690537
+          "fraction": 0.6265984654731458
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.1815856777493606
+          "fraction": 0.36061381074168797
         }
       ],
       "territory_unassigned": 0.010230179028132993,
@@ -17533,15 +17429,11 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.8426573426573427
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.13286713286713286
+          "fraction": 0.8811188811188811
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.024475524475524476
+          "fraction": 0.11888111888111888
         }
       ],
       "territory_unassigned": 0.0,
@@ -17825,7 +17717,7 @@
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.06729377713458755
+          "fraction": 0.07018813314037627
         },
         {
           "territory": "pca-occipital",
@@ -17933,15 +17825,11 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.6092607636068237
+          "fraction": 0.628757108042242
         },
         {
           "territory": "mca-temporal",
           "fraction": 0.3704305442729488
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.01949634443541836
         }
       ],
       "territory_unassigned": 0.0008123476848090983,
@@ -17991,15 +17879,11 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.919431279620853
+          "fraction": 0.9395734597156398
         },
         {
           "territory": "mca-temporal",
           "fraction": 0.06042654028436019
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.02014218009478673
         }
       ],
       "territory_unassigned": 0.0,
@@ -18873,11 +18757,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.6759776536312849
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.3240223463687151
+          "fraction": 1.0
         }
       ],
       "territory_unassigned": 0.0,
@@ -18919,11 +18799,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.6755725190839694
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.2480916030534351
+          "fraction": 0.9236641221374046
         },
         {
           "territory": "pca-temporal",
@@ -19199,15 +19075,11 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.8178571428571428
+          "fraction": 0.9071428571428571
         },
         {
           "territory": "pca-temporal",
           "fraction": 0.09285714285714286
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.08928571428571429
         }
       ],
       "territory_unassigned": 0.0,
@@ -19340,16 +19212,12 @@
       ],
       "territories": [
         {
-          "territory": "superior-cerebellar",
-          "fraction": 0.7941680960548885
-        },
-        {
           "territory": "pca-occipital",
-          "fraction": 0.1646655231560892
+          "fraction": 0.5008576329331046
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.0411663807890223
+          "fraction": 0.49914236706689535
         }
       ],
       "territory_unassigned": 0.0,
@@ -20355,11 +20223,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.948492829967808
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.04097161252560726
+          "fraction": 0.9994146912496342
         }
       ],
       "territory_unassigned": 0.0,
@@ -20401,15 +20265,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.863031914893617
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.10549645390070922
-        },
-        {
-          "territory": "inferior-cerebellar",
-          "fraction": 0.027039007092198582
+          "fraction": 0.9955673758865248
         }
       ],
       "territory_unassigned": 0.0,
@@ -20451,15 +20307,11 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.8345098039215686
+          "fraction": 0.8768627450980392
         },
         {
           "territory": "mca-occipital",
           "fraction": 0.12313725490196079
-        },
-        {
-          "territory": "inferior-cerebellar",
-          "fraction": 0.03294117647058824
         }
       ],
       "territory_unassigned": 0.0,
@@ -20501,15 +20353,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.7728531855955678
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.21052631578947367
-        },
-        {
-          "territory": "inferior-cerebellar",
-          "fraction": 0.01662049861495845
+          "fraction": 1.0
         }
       ],
       "territory_unassigned": 0.0,
@@ -21059,15 +20903,11 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.3567251461988304
+          "fraction": 0.6058479532163743
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.3497076023391813
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.2935672514619883
+          "fraction": 0.39415204678362575
         }
       ],
       "territory_unassigned": 0.0,
@@ -21247,7 +21087,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.9895287958115183
+          "fraction": 1.0
         }
       ],
       "territory_unassigned": 0.0,
@@ -25931,11 +25771,11 @@
         },
         {
           "territory": "anterior-choroidal-thalamoperforating",
-          "fraction": 0.0731070496083551
+          "fraction": 0.07571801566579635
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.028720626631853787
+          "fraction": 0.031331592689295036
         }
       ],
       "territory_unassigned": 0.2010443864229765,
@@ -25981,19 +25821,15 @@
       "territories": [
         {
           "territory": "anterior-choroidal-thalamoperforating",
-          "fraction": 0.46524064171123
+          "fraction": 0.4919786096256685
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.22994652406417113
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.13903743315508021
+          "fraction": 0.23529411764705882
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.11497326203208556
+          "fraction": 0.22192513368983957
         }
       ],
       "territory_unassigned": 0.05080213903743316,
@@ -26143,7 +25979,7 @@
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.24942263279445728
+          "fraction": 0.2517321016166282
         }
       ],
       "territory_unassigned": 0.0,
@@ -26323,15 +26159,15 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.5605095541401274
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.32802547770700635
+          "fraction": 0.6910828025477707
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.09872611464968153
+          "fraction": 0.267515923566879
+        },
+        {
+          "territory": "anterior-choroidal-thalamoperforating",
+          "fraction": 0.03184713375796178
         }
       ],
       "territory_unassigned": 0.009554140127388535,
@@ -26753,7 +26589,7 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.5509065550906556
+          "fraction": 0.5516039051603905
         },
         {
           "territory": "mca-temporal",
@@ -27701,11 +27537,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.6161616161616161
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.3838383838383838
+          "fraction": 1.0
         }
       ],
       "territory_unassigned": 0.0,
@@ -27747,15 +27579,11 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.5546218487394958
+          "fraction": 0.6750700280112045
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.2549019607843137
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.19047619047619047
+          "fraction": 0.32492997198879553
         }
       ],
       "territory_unassigned": 0.0,
@@ -28031,15 +27859,11 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.4633431085043988
+          "fraction": 0.5953079178885631
         },
         {
           "territory": "pca-temporal",
           "fraction": 0.4046920821114369
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.13196480938416422
         }
       ],
       "territory_unassigned": 0.0,
@@ -28172,16 +27996,12 @@
       ],
       "territories": [
         {
-          "territory": "superior-cerebellar",
-          "fraction": 0.6429725363489499
-        },
-        {
           "territory": "pca-temporal",
-          "fraction": 0.33117932148626816
+          "fraction": 0.778675282714055
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.025848142164781908
+          "fraction": 0.22132471728594508
         }
       ],
       "territory_unassigned": 0.0,
@@ -29301,7 +29121,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.9969202340622113
+          "fraction": 0.9972282106559901
         }
       ],
       "territory_unassigned": 0.002771789344009855,
@@ -29343,7 +29163,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.9948078920041536
+          "fraction": 1.0
         }
       ],
       "territory_unassigned": 0.0,
@@ -29385,7 +29205,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.9941690962099126
+          "fraction": 1.0
         }
       ],
       "territory_unassigned": 0.0,
@@ -29427,15 +29247,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.8264150943396227
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.14754716981132077
-        },
-        {
-          "territory": "inferior-cerebellar",
-          "fraction": 0.026037735849056602
+          "fraction": 1.0
         }
       ],
       "territory_unassigned": 0.0,
@@ -30161,26 +29973,22 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.4104938271604938
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.2808641975308642
+          "fraction": 0.4691358024691358
         },
         {
           "territory": "anterior-choroidal-thalamoperforating",
-          "fraction": 0.07098765432098765
+          "fraction": 0.19135802469135801
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.040123456790123455
-        },
-        {
-          "territory": "basilar",
-          "fraction": 0.021604938271604937
+          "fraction": 0.15123456790123457
         },
         {
           "territory": "mca-temporal",
+          "fraction": 0.012345679012345678
+        },
+        {
+          "territory": "posterior-choroidal-thalamoperforating",
           "fraction": 0.012345679012345678
         }
       ],
@@ -30227,11 +30035,11 @@
       "territories": [
         {
           "territory": "anterior-choroidal-thalamoperforating",
-          "fraction": 0.34845360824742266
+          "fraction": 0.3670103092783505
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.2268041237113402
+          "fraction": 0.2329896907216495
         },
         {
           "territory": "mca-temporal",
@@ -30240,10 +30048,6 @@
         {
           "territory": "pca-occipital",
           "fraction": 0.1402061855670103
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.024742268041237112
         }
       ],
       "territory_unassigned": 0.05567010309278351,
@@ -30493,23 +30297,15 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.38311688311688313
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.3144712430426716
+          "fraction": 0.6289424860853432
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.2569573283858998
+          "fraction": 0.3385899814471243
         },
         {
           "territory": "mca-occipital",
           "fraction": 0.032467532467532464
-        },
-        {
-          "territory": "inferior-cerebellar",
-          "fraction": 0.012987012987012988
         }
       ],
       "territory_unassigned": 0.0,
@@ -30551,11 +30347,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.9381898454746137
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.05739514348785872
+          "fraction": 1.0
         }
       ],
       "territory_unassigned": 0.0,
@@ -32076,20 +31868,16 @@
       ],
       "territories": [
         {
+          "territory": "pca-temporal",
+          "fraction": 0.3404669260700389
+        },
+        {
           "territory": "mca-temporal",
           "fraction": 0.25680933852140075
         },
         {
-          "territory": "pca-temporal",
-          "fraction": 0.2441634241245136
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.20428015564202334
-        },
-        {
           "territory": "pca-occipital",
-          "fraction": 0.09824902723735408
+          "fraction": 0.20233463035019456
         }
       ],
       "territory_unassigned": 0.19552529182879377,
@@ -32431,11 +32219,7 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.9206349206349206
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.06349206349206349
+          "fraction": 0.9841269841269841
         },
         {
           "territory": "mca-temporal",
@@ -32489,15 +32273,11 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.40398406374501994
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.37689243027888447
+          "fraction": 0.6621513944223107
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.21912350597609562
+          "fraction": 0.33784860557768925
         }
       ],
       "territory_unassigned": 0.0,
@@ -33753,11 +33533,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.7555555555555555
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.24444444444444444
+          "fraction": 1.0
         }
       ],
       "territory_unassigned": 0.0,
@@ -34957,11 +34733,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.7067448680351907
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.2932551319648094
+          "fraction": 1.0
         }
       ],
       "territory_unassigned": 0.0,
@@ -35003,15 +34775,11 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.5736434108527132
+          "fraction": 0.5917312661498708
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.3695090439276486
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.056847545219638244
+          "fraction": 0.4082687338501292
         }
       ],
       "territory_unassigned": 0.0,
@@ -35052,12 +34820,8 @@
       ],
       "territories": [
         {
-          "territory": "superior-cerebellar",
-          "fraction": 0.559322033898305
-        },
-        {
           "territory": "pca-occipital",
-          "fraction": 0.4406779661016949
+          "fraction": 1.0
         }
       ],
       "territory_unassigned": 0.0,
@@ -36364,15 +36128,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.9210941609679116
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.061546554445028934
-        },
-        {
-          "territory": "inferior-cerebellar",
-          "fraction": 0.013940031562335612
+          "fraction": 0.9965807469752762
         }
       ],
       "territory_unassigned": 0.0034192530247238295,
@@ -36414,7 +36170,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.994874715261959
+          "fraction": 0.996867881548975
         }
       ],
       "territory_unassigned": 0.003132118451025057,
@@ -36502,15 +36258,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.8821065230400957
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.06223818073010173
-        },
-        {
-          "territory": "inferior-cerebellar",
-          "fraction": 0.05565529622980251
+          "fraction": 1.0
         }
       ],
       "territory_unassigned": 0.0,
@@ -37541,19 +37289,15 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.493576017130621
+          "fraction": 0.5706638115631691
         },
         {
           "territory": "mca-occipital",
           "fraction": 0.24411134903640258
         },
         {
-          "territory": "superior-cerebellar",
-          "fraction": 0.16488222698072805
-        },
-        {
           "territory": "pca-temporal",
-          "fraction": 0.0974304068522484
+          "fraction": 0.18522483940042828
         }
       ],
       "territory_unassigned": 0.0,
@@ -37599,11 +37343,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.7060185185185185
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.29398148148148145
+          "fraction": 0.9930555555555556
         }
       ],
       "territory_unassigned": 0.0,
@@ -39133,19 +38873,15 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.37781785392245265
+          "fraction": 0.40396753832281335
         },
         {
           "territory": "anterior-choroidal-thalamoperforating",
-          "fraction": 0.2993688007213706
+          "fraction": 0.3155996393146979
         },
         {
           "territory": "mca-temporal",
           "fraction": 0.20919747520288548
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.04238052299368801
         }
       ],
       "territory_unassigned": 0.06943192064923355,
@@ -39503,7 +39239,7 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.8741188318227593
+          "fraction": 0.8811681772406847
         },
         {
           "territory": "mca-temporal",
@@ -39557,15 +39293,11 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.5143184421534936
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.47079037800687284
+          "fraction": 0.9484536082474226
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.014891179839633447
+          "fraction": 0.05154639175257732
         }
       ],
       "territory_unassigned": 0.0,
@@ -40820,16 +40552,12 @@
       ],
       "territories": [
         {
-          "territory": "superior-cerebellar",
-          "fraction": 0.4791666666666667
+          "territory": "pca-temporal",
+          "fraction": 0.5833333333333334
         },
         {
           "territory": "anterior-choroidal-thalamoperforating",
-          "fraction": 0.3333333333333333
-        },
-        {
-          "territory": "pca-temporal",
-          "fraction": 0.14583333333333334
+          "fraction": 0.375
         }
       ],
       "territory_unassigned": 0.041666666666666664,
@@ -41993,15 +41721,11 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.5828877005347594
+          "fraction": 0.6951871657754011
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.28342245989304815
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.13368983957219252
+          "fraction": 0.3048128342245989
         }
       ],
       "territory_unassigned": 0.0,
@@ -42043,7 +41767,7 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.9885844748858448
+          "fraction": 0.9954337899543378
         }
       ],
       "territory_unassigned": 0.0,
@@ -42085,11 +41809,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.5400516795865633
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.4289405684754522
+          "fraction": 0.9689922480620154
         },
         {
           "territory": "pca-temporal",
@@ -43131,12 +42851,12 @@
       ],
       "territories": [
         {
-          "territory": "superior-cerebellar",
-          "fraction": 0.6618444846292948
+          "territory": "pca-temporal",
+          "fraction": 0.8499095840867993
         },
         {
-          "territory": "pca-temporal",
-          "fraction": 0.3309222423146474
+          "territory": "pca-occipital",
+          "fraction": 0.15009041591320071
         }
       ],
       "territory_unassigned": 0.0,
@@ -43179,15 +42899,11 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.929171668667467
+          "fraction": 0.9399759903961584
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.05282112845138055
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.01800720288115246
+          "fraction": 0.060024009603841535
         }
       ],
       "territory_unassigned": 0.0,
@@ -43229,16 +42945,12 @@
       ],
       "territories": [
         {
-          "territory": "superior-cerebellar",
-          "fraction": 0.5671140939597316
-        },
-        {
           "territory": "pca-occipital",
-          "fraction": 0.40268456375838924
+          "fraction": 0.8456375838926175
         },
         {
-          "territory": "inferior-cerebellar",
-          "fraction": 0.030201342281879196
+          "territory": "pca-temporal",
+          "fraction": 0.15436241610738255
         }
       ],
       "territory_unassigned": 0.0,
@@ -43281,15 +42993,11 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.7346938775510204
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.14645858343337334
+          "fraction": 0.8739495798319328
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.11884753901560624
+          "fraction": 0.12605042016806722
         }
       ],
       "territory_unassigned": 0.0,
@@ -43332,11 +43040,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.8204488778054863
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.17955112219451372
+          "fraction": 1.0
         }
       ],
       "territory_unassigned": 0.0,
@@ -43379,15 +43083,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.8651315789473685
-        },
-        {
-          "territory": "inferior-cerebellar",
-          "fraction": 0.08552631578947369
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.049342105263157895
+          "fraction": 1.0
         }
       ],
       "territory_unassigned": 0.0,
@@ -43429,16 +43125,16 @@
       ],
       "territories": [
         {
-          "territory": "superior-cerebellar",
-          "fraction": 0.6275659824046921
-        },
-        {
           "territory": "pca-occipital",
-          "fraction": 0.3313782991202346
+          "fraction": 0.6304985337243402
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.02932551319648094
+          "fraction": 0.2756598240469208
+        },
+        {
+          "territory": "anterior-choroidal-thalamoperforating",
+          "fraction": 0.07331378299120235
         }
       ],
       "territory_unassigned": 0.011730205278592375,
@@ -43528,15 +43224,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.9155124653739612
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.060941828254847646
-        },
-        {
-          "territory": "inferior-cerebellar",
-          "fraction": 0.023545706371191136
+          "fraction": 1.0
         }
       ],
       "territory_unassigned": 0.0,
@@ -43579,11 +43267,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.5531914893617021
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.44680851063829785
+          "fraction": 1.0
         }
       ],
       "territory_unassigned": 0.0,
@@ -43626,11 +43310,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.9244186046511628
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.0755813953488372
+          "fraction": 1.0
         }
       ],
       "territory_unassigned": 0.0,
@@ -43673,7 +43353,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.9991071428571429
+          "fraction": 1.0
         }
       ],
       "territory_unassigned": 0.0,
@@ -43716,11 +43396,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.663594470046083
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.33640552995391704
+          "fraction": 1.0
         }
       ],
       "territory_unassigned": 0.0,
@@ -43853,11 +43529,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.9403578528827038
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.05964214711729622
+          "fraction": 1.0
         }
       ],
       "territory_unassigned": 0.0,
@@ -46264,11 +45936,7 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.8737024221453287
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.12629757785467127
+          "fraction": 1.0
         }
       ],
       "territory_unassigned": 0.0,
@@ -46311,19 +45979,15 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.7001934235976789
+          "fraction": 0.7088974854932302
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.2495164410058027
+          "fraction": 0.25338491295938104
         },
         {
           "territory": "mca-occipital",
           "fraction": 0.03481624758220503
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.012572533849129593
         }
       ],
       "territory_unassigned": 0.0,
@@ -48863,11 +48527,7 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.2
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.14823529411764705
+          "fraction": 0.31058823529411766
         },
         {
           "territory": "mca-temporal",
@@ -48875,11 +48535,7 @@
         },
         {
           "territory": "anterior-choroidal-thalamoperforating",
-          "fraction": 0.07294117647058823
-        },
-        {
-          "territory": "basilar",
-          "fraction": 0.01647058823529412
+          "fraction": 0.12705882352941175
         }
       ],
       "territory_unassigned": 0.42823529411764705,
@@ -52255,11 +51911,7 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.648686030428769
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.35131396957123096
+          "fraction": 0.9903181189488244
         }
       ],
       "territory_unassigned": 0.0,
@@ -52348,16 +52000,12 @@
       ],
       "territories": [
         {
-          "territory": "superior-cerebellar",
-          "fraction": 0.740909090909091
+          "territory": "pca-temporal",
+          "fraction": 0.5340909090909091
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.15227272727272728
-        },
-        {
-          "territory": "pca-temporal",
-          "fraction": 0.10681818181818181
+          "fraction": 0.4659090909090909
         }
       ],
       "territory_unassigned": 0.0,
@@ -52400,15 +52048,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.9267100977198697
-        },
-        {
-          "territory": "inferior-cerebellar",
-          "fraction": 0.04071661237785016
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.03257328990228013
+          "fraction": 1.0
         }
       ],
       "territory_unassigned": 0.0,
@@ -52451,15 +52091,11 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.4362486828240253
+          "fraction": 0.6080084299262382
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.3361433087460485
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.22760800842992623
+          "fraction": 0.39199157007376184
         }
       ],
       "territory_unassigned": 0.0,
@@ -52502,11 +52138,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.7418147801683816
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.25818521983161835
+          "fraction": 1.0
         }
       ],
       "territory_unassigned": 0.0,
@@ -52548,20 +52180,16 @@
       ],
       "territories": [
         {
-          "territory": "superior-cerebellar",
-          "fraction": 0.6923076923076923
+          "territory": "pca-occipital",
+          "fraction": 0.47058823529411764
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.15384615384615385
-        },
-        {
-          "territory": "pca-occipital",
-          "fraction": 0.08597285067873303
+          "fraction": 0.43891402714932126
         },
         {
           "territory": "anterior-choroidal-thalamoperforating",
-          "fraction": 0.06334841628959276
+          "fraction": 0.08597285067873303
         }
       ],
       "territory_unassigned": 0.004524886877828055,
@@ -52604,15 +52232,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.7370030581039755
-        },
-        {
-          "territory": "inferior-cerebellar",
-          "fraction": 0.18501529051987767
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.0779816513761468
+          "fraction": 1.0
         }
       ],
       "territory_unassigned": 0.0,
@@ -52753,11 +52373,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.9662618083670715
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.033738191632928474
+          "fraction": 1.0
         }
       ],
       "territory_unassigned": 0.0,
@@ -52800,11 +52416,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.7786377708978328
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.22136222910216719
+          "fraction": 1.0
         }
       ],
       "territory_unassigned": 0.0,
@@ -52890,11 +52502,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.9634703196347032
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.02054794520547945
+          "fraction": 0.9840182648401826
         },
         {
           "territory": "pca-temporal",
@@ -52941,7 +52549,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.9987593052109182
+          "fraction": 1.0
         }
       ],
       "territory_unassigned": 0.0,
@@ -55481,19 +55089,15 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.7640167364016737
+          "fraction": 0.7874476987447698
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.16317991631799164
+          "fraction": 0.16485355648535566
         },
         {
           "territory": "mca-temporal",
           "fraction": 0.04686192468619247
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.02510460251046025
         }
       ],
       "territory_unassigned": 0.0008368200836820083,
@@ -58193,7 +57797,7 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.3631484794275492
+          "fraction": 0.4007155635062612
         },
         {
           "territory": "mca-temporal",
@@ -58201,11 +57805,7 @@
         },
         {
           "territory": "anterior-choroidal-thalamoperforating",
-          "fraction": 0.148479427549195
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.06440071556350627
+          "fraction": 0.17531305903398928
         }
       ],
       "territory_unassigned": 0.16636851520572452,
@@ -61565,12 +61165,12 @@
           "fraction": 0.8302139037433155
         },
         {
-          "territory": "pca-temporal",
-          "fraction": 0.014705882352941176
+          "territory": "anterior-choroidal-thalamoperforating",
+          "fraction": 0.016042780748663103
         },
         {
-          "territory": "anterior-choroidal-thalamoperforating",
-          "fraction": 0.0106951871657754
+          "territory": "pca-temporal",
+          "fraction": 0.014705882352941176
         }
       ],
       "territory_unassigned": 0.13903743315508021,
@@ -61620,15 +61220,11 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.3952081316553727
+          "fraction": 0.5091965150048403
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.24927395934172314
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.2185382381413359
+          "fraction": 0.35818005808325265
         },
         {
           "territory": "mca-temporal",
@@ -61764,7 +61360,7 @@
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.25135473113797413
+          "fraction": 0.25218841183826596
         },
         {
           "territory": "mca-occipital",
@@ -61822,7 +61418,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.6123595505617978
+          "fraction": 0.6151685393258427
         },
         {
           "territory": "aca",
@@ -61872,7 +61468,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.7748294162244125
+          "fraction": 0.7874147081122063
         },
         {
           "territory": "mca-occipital",
@@ -61972,11 +61568,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.8175074183976261
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.17433234421364985
+          "fraction": 0.9960435212660732
         }
       ],
       "territory_unassigned": 0.0,
@@ -62138,19 +61730,15 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.45347786811201446
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.23215898825654924
+          "fraction": 0.5781391147244805
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.09123757904245709
+          "fraction": 0.15447154471544716
         },
         {
           "territory": "anterior-choroidal-thalamoperforating",
-          "fraction": 0.05058717253839205
+          "fraction": 0.0939476061427281
         }
       ],
       "territory_unassigned": 0.16440831074977416,
@@ -63544,15 +63132,11 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.4387682024349487
+          "fraction": 0.5619479589400812
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.19527333492480306
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.1854857961327286
+          "fraction": 0.25757937455239915
         },
         {
           "territory": "mca-temporal",
@@ -63792,15 +63376,11 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.7347439435755904
+          "fraction": 0.7586629868138608
         },
         {
           "territory": "mca-occipital",
           "fraction": 0.23735050597976082
-        },
-        {
-          "territory": "inferior-cerebellar",
-          "fraction": 0.015332720024532351
         }
       ],
       "territory_unassigned": 0.0019932536031892056,
@@ -63904,19 +63484,11 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.8133022170361727
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.13605600933488915
+          "fraction": 0.9600933488914819
         },
         {
           "territory": "pca-temporal",
           "fraction": 0.027537922987164527
-        },
-        {
-          "territory": "inferior-cerebellar",
-          "fraction": 0.01073512252042007
         }
       ],
       "territory_unassigned": 0.012368728121353558,
@@ -64078,19 +63650,15 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.6294117647058823
+          "fraction": 0.711764705882353
         },
         {
           "territory": "anterior-choroidal-thalamoperforating",
-          "fraction": 0.13333333333333333
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.12254901960784313
+          "fraction": 0.15294117647058825
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.029411764705882353
+          "fraction": 0.05
         }
       ],
       "territory_unassigned": 0.08431372549019608,
@@ -86427,7 +85995,7 @@
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.15947562704394572
+          "fraction": 0.16036492764607632
         },
         {
           "territory": "mca-temporal",
@@ -86446,12 +86014,12 @@
           "fraction": 0.03699299619633108
         },
         {
-          "territory": "medial-lenticulostriate",
-          "fraction": 0.029914242003172064
+          "territory": "pca-temporal",
+          "fraction": 0.02996140188358808
         },
         {
-          "territory": "pca-temporal",
-          "fraction": 0.029194773113253893
+          "territory": "medial-lenticulostriate",
+          "fraction": 0.029914242003172064
         },
         {
           "territory": "posterior-choroidal-thalamoperforating",
@@ -86459,7 +86027,7 @@
         },
         {
           "territory": "anterior-choroidal-thalamoperforating",
-          "fraction": 0.012525158954061224
+          "fraction": 0.0125526688843039
         }
       ],
       "territory_unassigned": 0.013984027397644812
@@ -88075,7 +87643,7 @@
         },
         {
           "territory": "superior-cerebellar",
-          "fraction": 0.3193059004540969
+          "fraction": 0.3192591345501822
         },
         {
           "territory": "basilar",
@@ -88117,7 +87685,7 @@
         },
         {
           "territory": "superior-cerebellar",
-          "fraction": 0.28562509716440343
+          "fraction": 0.28562262949701533
         },
         {
           "territory": "basilar",
@@ -88580,11 +88148,7 @@
         },
         {
           "territory": "anterior-choroidal-thalamoperforating",
-          "fraction": 0.024
-        },
-        {
-          "territory": "basilar",
-          "fraction": 0.01311219512195122
+          "fraction": 0.02911219512195122
         }
       ],
       "territory_unassigned": 0.18290731707317073
@@ -88632,23 +88196,19 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.3044131321078607
+          "fraction": 0.4137978465279803
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.26044687020296775
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.22621909954718766
+          "fraction": 0.35553746017947435
         },
         {
           "territory": "mca-temporal",
           "fraction": 0.18371086034343312
         },
         {
-          "territory": "inferior-cerebellar",
-          "fraction": 0.019086342453769677
+          "territory": "superior-cerebellar",
+          "fraction": 0.03815067701771085
         }
       ],
       "territory_unassigned": 0.00528739553129797
@@ -88784,7 +88344,7 @@
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.24228925069575172
+          "fraction": 0.2556151115837273
         },
         {
           "territory": "mca-occipital",
@@ -88793,10 +88353,6 @@
         {
           "territory": "pca-occipital",
           "fraction": 0.06134111234055191
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.010791935507048527
         }
       ],
       "territory_unassigned": 0.003717062562569755
@@ -88844,7 +88400,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.6703416633257606
+          "fraction": 0.6762662033943605
         },
         {
           "territory": "aca",
@@ -88896,7 +88452,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.6566743119266055
+          "fraction": 0.6611582568807339
         },
         {
           "territory": "mca-occipital",
@@ -89000,11 +88556,11 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.7702053432077608
+          "fraction": 0.9668982260713448
         },
         {
           "territory": "superior-cerebellar",
-          "fraction": 0.22464322510226356
+          "fraction": 0.03086778672052718
         }
       ],
       "territory_unassigned": 0.0018259530148626456
@@ -89156,19 +88712,19 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.3705562260475555
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.32545681678629657
+          "fraction": 0.4791759300429821
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.18668614622371849
+          "fraction": 0.3238052891232082
         },
         {
           "territory": "anterior-choroidal-thalamoperforating",
-          "fraction": 0.03514789641957272
+          "fraction": 0.061487645302674206
+        },
+        {
+          "territory": "superior-cerebellar",
+          "fraction": 0.04778843507167207
         }
       ],
       "territory_unassigned": 0.07946388871244363
@@ -90266,7 +89822,7 @@
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.14625522585259895
+          "fraction": 0.14684225587898705
         },
         {
           "territory": "mca-temporal",
@@ -90286,7 +89842,7 @@
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.025978762394935608
+          "fraction": 0.026381886479466803
         },
         {
           "territory": "medial-lenticulostriate",
@@ -91751,7 +91307,7 @@
         },
         {
           "territory": "superior-cerebellar",
-          "fraction": 0.29704874705192147
+          "fraction": 0.2969876104280269
         }
       ],
       "territory_unassigned": 0.009955864060365362
@@ -91789,7 +91345,7 @@
         },
         {
           "territory": "superior-cerebellar",
-          "fraction": 0.2667024262458679
+          "fraction": 0.2666924468284164
         }
       ],
       "territory_unassigned": 0.01076280172144951
@@ -92264,7 +91820,7 @@
         },
         {
           "territory": "anterior-choroidal-thalamoperforating",
-          "fraction": 0.03347538259494519
+          "fraction": 0.03387740880705422
         }
       ],
       "territory_unassigned": 0.040685052665433784
@@ -92311,12 +91867,12 @@
       ],
       "territories": [
         {
-          "territory": "pca-occipital",
-          "fraction": 0.3236429596339714
+          "territory": "pca-temporal",
+          "fraction": 0.37797330589923384
         },
         {
-          "territory": "pca-temporal",
-          "fraction": 0.278625768199908
+          "territory": "pca-occipital",
+          "fraction": 0.3752064325743834
         },
         {
           "territory": "mca-temporal",
@@ -92324,7 +91880,7 @@
         },
         {
           "territory": "superior-cerebellar",
-          "fraction": 0.1785310122641254
+          "fraction": 0.03457779462327747
         }
       ],
       "territory_unassigned": 0.014733194357960852
@@ -92448,11 +92004,11 @@
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.22725368017196812
+          "fraction": 0.23396370166798183
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.06307855568555958
+          "fraction": 0.06320372234769121
         },
         {
           "territory": "mca-occipital",
@@ -92504,7 +92060,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.5665459194545067
+          "fraction": 0.5699339441721714
         },
         {
           "territory": "aca",
@@ -92560,7 +92116,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.576439147370321
+          "fraction": 0.5833444928996047
         },
         {
           "territory": "mca-occipital",
@@ -92668,19 +92224,15 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.7851203973652954
+          "fraction": 0.9514287677552984
         },
         {
           "territory": "superior-cerebellar",
-          "fraction": 0.1739749290769699
+          "fraction": 0.018376181641487764
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.013409115449931777
-        },
-        {
-          "territory": "inferior-cerebellar",
-          "fraction": 0.012447114487930814
+          "fraction": 0.013487646140707365
         }
       ],
       "territory_unassigned": 0.015048443619872192
@@ -92840,19 +92392,19 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.5323037019570855
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.20381985380806414
+          "fraction": 0.6144069794859703
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.12159867955670832
+          "fraction": 0.2017448714925725
         },
         {
           "territory": "anterior-choroidal-thalamoperforating",
-          "fraction": 0.084461211978307
+          "fraction": 0.10294741806177789
+        },
+        {
+          "territory": "superior-cerebellar",
+          "fraction": 0.023084178259844376
         }
       ],
       "territory_unassigned": 0.05055411459561424
@@ -94170,19 +93722,15 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.5125800906391623
+          "fraction": 0.536333802156587
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.33849038912330054
+          "fraction": 0.3438037193311455
         },
         {
           "territory": "mca-temporal",
           "fraction": 0.09829660884513206
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.029067041725269572
         },
         {
           "territory": "anterior-choroidal-thalamoperforating",
@@ -94378,7 +93926,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.8327333391869347
+          "fraction": 0.8330845552726315
         },
         {
           "territory": "mca-occipital",
@@ -94464,11 +94012,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.9396798652064027
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.03437236731255265
+          "fraction": 0.9740522325189553
         },
         {
           "territory": "pca-temporal",
@@ -94611,19 +94155,15 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.5275
+          "fraction": 0.53875
         },
         {
           "territory": "anterior-choroidal-thalamoperforating",
-          "fraction": 0.2775
+          "fraction": 0.281875
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.101875
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.02125
+          "fraction": 0.1075
         },
         {
           "territory": "mca-temporal",
@@ -95760,19 +95300,15 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.5144012944983819
+          "fraction": 0.5279935275080906
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.3035598705501618
+          "fraction": 0.30728155339805824
         },
         {
           "territory": "mca-temporal",
           "fraction": 0.16472491909385115
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.017313915857605177
         }
       ],
       "territory_unassigned": 0.0
@@ -95960,7 +95496,7 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.7997883224554595
+          "fraction": 0.8025224907391074
         },
         {
           "territory": "mca-occipital",
@@ -96050,15 +95586,11 @@
       "territories": [
         {
           "territory": "pca-occipital",
-          "fraction": 0.8648972859499175
+          "fraction": 0.8899385215174689
         },
         {
           "territory": "pca-temporal",
-          "fraction": 0.03523766681661419
-        },
-        {
-          "territory": "superior-cerebellar",
-          "fraction": 0.024591393012445645
+          "fraction": 0.03553756185335133
         },
         {
           "territory": "mca-temporal",
@@ -96197,7 +95729,7 @@
       "territories": [
         {
           "territory": "pca-temporal",
-          "fraction": 0.5746031746031746
+          "fraction": 0.5771428571428572
         },
         {
           "territory": "anterior-choroidal-thalamoperforating",
@@ -96205,7 +95737,7 @@
         },
         {
           "territory": "pca-occipital",
-          "fraction": 0.015873015873015872
+          "fraction": 0.02095238095238095
         }
       ],
       "territory_unassigned": 0.007619047619047619
@@ -98106,15 +97638,15 @@
     },
     {
       "id": "arterial:left:medial-lenticulostriate",
-      "label": "Medial lenticulostriate \u00b7 left",
+      "label": "Anterior cerebral artery, callosal \u00b7 left",
       "source_name": "medial-lenticulostriate",
       "atlas": "arterial",
       "hemisphere": "left",
       "source_label_id": 3,
       "kind": "tissue-region",
       "display_names": {
-        "en": "Medial lenticulostriate",
-        "fr": "Lenticulo-stri\u00e9es m\u00e9diales"
+        "en": "Anterior cerebral artery, callosal",
+        "fr": "Art\u00e8re c\u00e9r\u00e9brale ant\u00e9rieure, partie calleuse"
       },
       "system_names": {
         "en": "Anterior cerebral artery",
@@ -98145,15 +97677,15 @@
     },
     {
       "id": "arterial:right:medial-lenticulostriate",
-      "label": "Medial lenticulostriate \u00b7 right",
+      "label": "Anterior cerebral artery, callosal \u00b7 right",
       "source_name": "medial-lenticulostriate",
       "atlas": "arterial",
       "hemisphere": "right",
       "source_label_id": 4,
       "kind": "tissue-region",
       "display_names": {
-        "en": "Medial lenticulostriate",
-        "fr": "Lenticulo-stri\u00e9es m\u00e9diales"
+        "en": "Anterior cerebral artery, callosal",
+        "fr": "Art\u00e8re c\u00e9r\u00e9brale ant\u00e9rieure, partie calleuse"
       },
       "system_names": {
         "en": "Anterior cerebral artery",
@@ -98671,22 +98203,22 @@
         130,
         43
       ],
-      "voxel_count": 14554,
+      "voxel_count": 16547,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 14554.0,
+      "segmentation_volume_mm3": 16547.0,
       "centroid_ras_mm": [
-        -37.414593926068434,
-        -18.429572626082177,
-        -32.20296825614951
+        -36.60439958904937,
+        -19.15332084365746,
+        -32.574847404363325
       ],
       "anchor_ras_mm": [
         -37.0,
-        -18.0,
-        -32.0
+        -19.0,
+        -33.0
       ]
     },
     {
@@ -98710,21 +98242,21 @@
         130,
         43
       ],
-      "voxel_count": 13471,
+      "voxel_count": 15097,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 13471.0,
+      "segmentation_volume_mm3": 15097.0,
       "centroid_ras_mm": [
-        33.945661049662235,
-        -17.937866528097395,
-        -31.971717021750425
+        33.32847585613036,
+        -18.697754520765717,
+        -32.269921176392664
       ],
       "anchor_ras_mm": [
-        34.0,
-        -18.0,
+        33.0,
+        -19.0,
         -32.0
       ]
     },
@@ -98749,17 +98281,17 @@
         179,
         107
       ],
-      "voxel_count": 71441,
+      "voxel_count": 74535,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 71441.0,
+      "segmentation_volume_mm3": 74535.0,
       "centroid_ras_mm": [
-        -17.001973656583754,
-        -51.3424924063213,
-        -5.526770341960499
+        -17.136633796203125,
+        -50.915784530757364,
+        -6.443939089018582
       ],
       "anchor_ras_mm": [
         -17.0,
@@ -98788,22 +98320,22 @@
         179,
         107
       ],
-      "voxel_count": 66724,
+      "voxel_count": 68980,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 66724.0,
+      "segmentation_volume_mm3": 68980.0,
       "centroid_ras_mm": [
-        16.9169264432588,
-        -50.134314489538994,
-        -5.485897128469516
+        16.968788054508554,
+        -49.874282400695854,
+        -6.222339808640186
       ],
       "anchor_ras_mm": [
         17.0,
         -50.0,
-        -5.0
+        -6.0
       ]
     },
     {
@@ -98827,17 +98359,17 @@
         101,
         29
       ],
-      "voxel_count": 16051,
+      "voxel_count": 16071,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 16051.0,
+      "segmentation_volume_mm3": 16071.0,
       "centroid_ras_mm": [
-        -13.127904803439039,
-        -0.6445704317488007,
-        -14.726621394305651
+        -13.128118972061477,
+        -0.6636799203534316,
+        -14.743139817061788
       ],
       "anchor_ras_mm": [
         -13.0,
@@ -98905,17 +98437,17 @@
         207,
         156
       ],
-      "voxel_count": 5752,
+      "voxel_count": 5853,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 5752.0,
+      "segmentation_volume_mm3": 5853.0,
       "centroid_ras_mm": [
-        -27.136300417246176,
-        -4.998609179415856,
-        -26.94940890125174
+        -26.973176148983427,
+        -5.103024090210148,
+        -27.066803348710064
       ],
       "anchor_ras_mm": [
         -27.0,
@@ -98944,17 +98476,17 @@
         207,
         156
       ],
-      "voxel_count": 5417,
+      "voxel_count": 5475,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 5417.0,
+      "segmentation_volume_mm3": 5475.0,
       "centroid_ras_mm": [
-        23.887945357208785,
-        -5.006645744877238,
-        -27.71995569503415
+        23.813698630136987,
+        -5.069589041095891,
+        -27.788493150684932
       ],
       "anchor_ras_mm": [
         24.0,
@@ -98983,17 +98515,17 @@
         87,
         166
       ],
-      "voxel_count": 10467,
+      "voxel_count": 10454,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 10467.0,
+      "segmentation_volume_mm3": 10454.0,
       "centroid_ras_mm": [
-        -8.762491640393618,
-        -13.209420082162989,
-        -49.46097258049107
+        -8.752726229194566,
+        -13.224411708436962,
+        -49.47378993686627
       ],
       "anchor_ras_mm": [
         -9.0,
@@ -99061,22 +98593,22 @@
         157,
         219
       ],
-      "voxel_count": 22860,
+      "voxel_count": 17990,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 22860.0,
+      "segmentation_volume_mm3": 17990.0,
       "centroid_ras_mm": [
-        -19.658398950131232,
-        -34.158442694663165,
-        -36.11662292213473
+        -18.614230127848806,
+        -34.504168982768206,
+        -37.67765425236242
       ],
       "anchor_ras_mm": [
-        -20.0,
-        -34.0,
-        -36.0
+        -19.0,
+        -35.0,
+        -38.0
       ]
     },
     {
@@ -99100,22 +98632,22 @@
         157,
         219
       ],
-      "voxel_count": 23479,
+      "voxel_count": 19850,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 23479.0,
+      "segmentation_volume_mm3": 19850.0,
       "centroid_ras_mm": [
-        15.9833042293113,
-        -33.05945738745262,
-        -36.088887942416626
+        14.853148614609571,
+        -33.09652392947103,
+        -37.084231738035264
       ],
       "anchor_ras_mm": [
-        16.0,
+        15.0,
         -33.0,
-        -36.0
+        -37.0
       ]
     },
     {
@@ -99139,17 +98671,17 @@
         60,
         138
       ],
-      "voxel_count": 45771,
+      "voxel_count": 45446,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 45771.0,
+      "segmentation_volume_mm3": 45446.0,
       "centroid_ras_mm": [
-        -24.15750147473291,
-        -42.41930479998252,
-        -54.78945183631557
+        -24.085640100338864,
+        -42.34762135281433,
+        -54.92932271266998
       ],
       "anchor_ras_mm": [
         -24.0,
@@ -99178,22 +98710,22 @@
         60,
         138
       ],
-      "voxel_count": 48603,
+      "voxel_count": 48292,
       "voxel_size_mm": [
         1.0,
         1.0,
         1.0
       ],
-      "segmentation_volume_mm3": 48603.0,
+      "segmentation_volume_mm3": 48292.0,
       "centroid_ras_mm": [
-        21.220562516717074,
-        -42.01049317943337,
-        -54.453943172232165
+        21.18820922720119,
+        -41.9248115629918,
+        -54.588482564399904
       ],
       "anchor_ras_mm": [
         21.0,
         -42.0,
-        -54.0
+        -55.0
       ]
     },
     {
@@ -101219,7 +100751,8 @@
     "Disorder effects are group differences between thousands of patients and controls scanned elsewhere, reported per Desikan-Killiany region and FreeSurfer structure, not measured in this brain. Most are small (|d| below 0.2 is common): patients and controls overlap almost entirely, so no difference says anything about one person. Medication, illness duration and site differ between the cohorts and are only partly adjusted for.",
     "Gyral white matter is FreeSurfer's wmparc: each voxel within 5 mm of cortex takes the nearest Desikan cortical label whichever surface atlas is shown, and deeper white matter is unsegmented and belongs to no region.",
     "Arterial territories are typical territories drawn from where acute infarcts fell in 1,298 stroke patients (Liu et al. 2023), registered onto this brain from the atlas's template; they are not this brain's own, and no vessel of it was imaged. Collateral circulation and variants such as a fetal posterior communicating artery move real territories by centimetres.",
-    "The atlas's anterior cerebral artery territory rests on 29 cases, and its medial lenticulostriate and anterior thalamoperforating territories on anatomical knowledge rather than lesions. It places the anterior choroidal and thalamoperforating territory under the posterior circulation, as published.",
+    "The atlas's anterior cerebral artery territory rests on 29 cases, and its callosal territory, which the source names medial lenticulostriate, and its anterior thalamoperforating territory on anatomical knowledge rather than lesions. It places the anterior choroidal and thalamoperforating territory under the posterior circulation, as published.",
+    "The atlas's superior cerebellar label reaches cerebral cortex above the tentorium, which no cerebellar artery supplies. Cerebral cortex and white matter under that label take the nearest cerebral territory of their side, most of it the posterior cerebral artery's; that part of the map is inferred, not drawn by the atlas.",
     "Territory borders are where one territory's lesions give way to another's, not watershed zones; border-zone probabilities are not published here.",
     "Functional cerebellar regions are a group atlas (Nettekoven et al. 2024) fused from seven task-based fMRI datasets and registered onto this brain from the SUIT template; this brain's function was not measured. Individual functional boundaries differ from the group's, and the authors show that an individual's own localizer data place them better.",
     "Registration from a group template places lobule borders a few millimetres off: SUIT's own lobules, carried by the same warp, meet this brain's CerebNet lobules at a mean Dice of 0.77. A region's border on a cut is approximate; a lobule's shares, summed over its whole volume, are steadier.",
@@ -101923,109 +101456,6 @@
         "procedure": "scripts/fetch_stimulation_ftract.py: F-TRACT's Julich-Brain 3.0 probability, stimulation\u2013recording pair and implantation matrices, every pair tested at least once, and every peak delay with its median absolute deviation",
         "citation": "https://doi.org/10.25493/JYVR-WJ7, https://doi.org/10.1016/j.neuroimage.2018.07.039",
         "license": "CC BY-NC-SA 4.0"
-      },
-      {
-        "path": "data/disorder-effects.json",
-        "sha256": "ef569d280e07092606d420b375c3283e4b798384acc117451b32f268e2ff8a5c",
-        "derived_from": [
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/scz_case-controls_CortThick.csv",
-            "sha256": "59ff506020b0e66debcc9bb7f7ae0e7167e6f29cdf1987986b64b5082b0db070"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/scz_case-controls_SubVol.csv",
-            "sha256": "91b12a51a0aab819ffb6ceb5f236a29739c1b5f5c902925c80f4e2b02cf6fcc0"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/bd_case-controls_CortThick_adult.csv",
-            "sha256": "1b2b0ab16233e33fccc4291030f73d50fc9310506332115ad6985788f32e6e46"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/bd_case-controls_SubVol_typeI.csv",
-            "sha256": "e155aeb33c774d0c2868f52cb0bf62da232033a381a2196171645f28d15004b3"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/mddadult_case-controls_CortThick.csv",
-            "sha256": "60c03a115de22a2d9db724a0d75634814dd5fdc21bea8be3c3cead126ea678d3"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/mdd_case-controls_SubVol.csv",
-            "sha256": "e5d606b9ee6ef7d43977af21a17979d8e13befa6512871ed17a2ef7fc3c1f11b"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/ocdadults_case-controls_CortThick.csv",
-            "sha256": "e8c57be6d426034ebfa1a1e7ac7e108acf4c3d3ccdbcbae79952ddd2a8d06aa3"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/ocdadult_case-controls_SubVol.csv",
-            "sha256": "8d9a54916bc7050a9a0c4baa2c97a043b7e408f0c49d1a59c86eee7973c034c4"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/adhdallages_case-controls_CortThick.csv",
-            "sha256": "3a29e169af8a97a5e295786cc025faff7f35edb99178f282095ebe412e931a9e"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/adhdallages_case-controls_SubVol.csv",
-            "sha256": "ee893ed1020f995b0e7f167f3dfaca826b941394f802417000c6f617072eb847"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/asd_meta-analysis_case-controls_CortThick.csv",
-            "sha256": "ee076971be6688bc99106fce4a7198a3bd927d183adb245f9810d6f71efe4f29"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/asd_meta-analysis_case-controls_SubVol.csv",
-            "sha256": "b2b0b02c260ec87c6ab22f40e6162ab8a475dab373390be1edd465910ca62066"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/22q_case-controls_CortThick.csv",
-            "sha256": "fe611a2b9aa9753051192e5687a76fc0c6e00312ca7cfbbbee0f9d9d7cbb265f"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/22q_case-controls_SubVol.csv",
-            "sha256": "8ed7d528905d2b88c151c9aa03cb87e19e212f91009a4d29473c64c6e36e1e3a"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsl_case-controls_CortThick.csv",
-            "sha256": "8608e679d0a4be226d7695af28257073273c75e5ce66371cd17ee48dd58877d9"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsl_case-controls_SubVol.csv",
-            "sha256": "fae81fccc7ada7265279478c414a9d783cd9bb67e6783a14819484e6fd04c5c7"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsr_case-controls_CortThick.csv",
-            "sha256": "b888702ca9338ac38dad3d7466f9b7a29ccdeb3ce9f1a78fcb8d70d614a7eca0"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsr_case-controls_SubVol.csv",
-            "sha256": "a8b15b90c05d910913618196c6e5e45848986b4efffdf671cb47bdeda936eb09"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/gge_case-controls_CortThick.csv",
-            "sha256": "d0faaaa85242cae18841c4969f6dc7ed4df1ed7c6141dd0eaa1c214eefe96d33"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/gge_case-controls_SubVol.csv",
-            "sha256": "ee7123fb90367d4dfa0018fb9042150d6d8bf2c95e4e0c416e751850e3d11b35"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/parkinsons_case-controls_CortThick_PDvsCN.csv",
-            "sha256": "89b4942b6d9b7fdbc40ae4102a3f46aed26d030f2fd3477344ccf8d385b79bd0"
-          },
-          {
-            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/parkinsons_case-controls_Subvol_PDvsCN.csv",
-            "sha256": "ca39b4eff9a24bee00f0af9b558fe05047d3a80f01d63ab63347cefd7ef9911a"
-          }
-        ],
-        "procedure": "scripts/fetch_disorder_effects.py: each pinned ENIGMA Toolbox table's Cohen's d per region, significant where its FDR-corrected p (published, else Benjamini\u2013Hochberg) is below 0.05",
-        "citation": "https://pubmed.ncbi.nlm.nih.gov/34194050/",
-        "license": "BSD 3-Clause (ENIGMA Toolbox repository)"
-      },
-      {
-        "path": "public/models/licenses/ENIGMA-Toolbox-BSD-3-Clause.txt",
-        "sha256": "aecec6f9b8e75153c441e8332d349407df4082aaf367775df49553cb07f424fe",
-        "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/LICENSE",
-        "license": "BSD 3-Clause (ENIGMA Toolbox repository)"
       },
       {
         "path": "data/fsaverage/surf/tpl-fsaverage_hemi-L_den-164k_desc-layer1.shape.gii",
@@ -103601,6 +103031,109 @@
         "procedure": "scripts/prepare_scan_cerebnet.py: FastSurferCNN as CerebNet builds it, converted to ONNX with max pooling and max unpooling rewritten as strided maxima and masks, maxout as elementwise maxima and PReLU as LeakyReLU; float32 weights stored as float16",
         "citation": "https://doi.org/10.1016/j.neuroimage.2022.119703",
         "license": "CC BY 4.0: CerebNet Checkpoints v1.0.0 by David K\u00fcgler, Jenny Faber, Emad Bahrami-Rad and Martin Reuter (doi:10.5281/zenodo.10390742), changed by Planum as the procedure states"
+      },
+      {
+        "path": "data/disorder-effects.json",
+        "sha256": "ef569d280e07092606d420b375c3283e4b798384acc117451b32f268e2ff8a5c",
+        "derived_from": [
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/scz_case-controls_CortThick.csv",
+            "sha256": "59ff506020b0e66debcc9bb7f7ae0e7167e6f29cdf1987986b64b5082b0db070"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/scz_case-controls_SubVol.csv",
+            "sha256": "91b12a51a0aab819ffb6ceb5f236a29739c1b5f5c902925c80f4e2b02cf6fcc0"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/bd_case-controls_CortThick_adult.csv",
+            "sha256": "1b2b0ab16233e33fccc4291030f73d50fc9310506332115ad6985788f32e6e46"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/bd_case-controls_SubVol_typeI.csv",
+            "sha256": "e155aeb33c774d0c2868f52cb0bf62da232033a381a2196171645f28d15004b3"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/mddadult_case-controls_CortThick.csv",
+            "sha256": "60c03a115de22a2d9db724a0d75634814dd5fdc21bea8be3c3cead126ea678d3"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/mdd_case-controls_SubVol.csv",
+            "sha256": "e5d606b9ee6ef7d43977af21a17979d8e13befa6512871ed17a2ef7fc3c1f11b"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/ocdadults_case-controls_CortThick.csv",
+            "sha256": "e8c57be6d426034ebfa1a1e7ac7e108acf4c3d3ccdbcbae79952ddd2a8d06aa3"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/ocdadult_case-controls_SubVol.csv",
+            "sha256": "8d9a54916bc7050a9a0c4baa2c97a043b7e408f0c49d1a59c86eee7973c034c4"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/adhdallages_case-controls_CortThick.csv",
+            "sha256": "3a29e169af8a97a5e295786cc025faff7f35edb99178f282095ebe412e931a9e"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/adhdallages_case-controls_SubVol.csv",
+            "sha256": "ee893ed1020f995b0e7f167f3dfaca826b941394f802417000c6f617072eb847"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/asd_meta-analysis_case-controls_CortThick.csv",
+            "sha256": "ee076971be6688bc99106fce4a7198a3bd927d183adb245f9810d6f71efe4f29"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/asd_meta-analysis_case-controls_SubVol.csv",
+            "sha256": "b2b0b02c260ec87c6ab22f40e6162ab8a475dab373390be1edd465910ca62066"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/22q_case-controls_CortThick.csv",
+            "sha256": "fe611a2b9aa9753051192e5687a76fc0c6e00312ca7cfbbbee0f9d9d7cbb265f"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/22q_case-controls_SubVol.csv",
+            "sha256": "8ed7d528905d2b88c151c9aa03cb87e19e212f91009a4d29473c64c6e36e1e3a"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsl_case-controls_CortThick.csv",
+            "sha256": "8608e679d0a4be226d7695af28257073273c75e5ce66371cd17ee48dd58877d9"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsl_case-controls_SubVol.csv",
+            "sha256": "fae81fccc7ada7265279478c414a9d783cd9bb67e6783a14819484e6fd04c5c7"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsr_case-controls_CortThick.csv",
+            "sha256": "b888702ca9338ac38dad3d7466f9b7a29ccdeb3ce9f1a78fcb8d70d614a7eca0"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsr_case-controls_SubVol.csv",
+            "sha256": "a8b15b90c05d910913618196c6e5e45848986b4efffdf671cb47bdeda936eb09"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/gge_case-controls_CortThick.csv",
+            "sha256": "d0faaaa85242cae18841c4969f6dc7ed4df1ed7c6141dd0eaa1c214eefe96d33"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/gge_case-controls_SubVol.csv",
+            "sha256": "ee7123fb90367d4dfa0018fb9042150d6d8bf2c95e4e0c416e751850e3d11b35"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/parkinsons_case-controls_CortThick_PDvsCN.csv",
+            "sha256": "89b4942b6d9b7fdbc40ae4102a3f46aed26d030f2fd3477344ccf8d385b79bd0"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/parkinsons_case-controls_Subvol_PDvsCN.csv",
+            "sha256": "ca39b4eff9a24bee00f0af9b558fe05047d3a80f01d63ab63347cefd7ef9911a"
+          }
+        ],
+        "procedure": "scripts/fetch_disorder_effects.py: each pinned ENIGMA Toolbox table's Cohen's d per region, significant where its FDR-corrected p (published, else Benjamini\u2013Hochberg) is below 0.05",
+        "citation": "https://pubmed.ncbi.nlm.nih.gov/34194050/",
+        "license": "BSD 3-Clause (ENIGMA Toolbox repository)"
+      },
+      {
+        "path": "public/models/licenses/ENIGMA-Toolbox-BSD-3-Clause.txt",
+        "sha256": "aecec6f9b8e75153c441e8332d349407df4082aaf367775df49553cb07f424fe",
+        "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/LICENSE",
+        "license": "BSD 3-Clause (ENIGMA Toolbox repository)"
       }
     ]
   },
@@ -103622,7 +103155,7 @@
         "hcp-mmp"
       ],
       "file": "atlas-comparison.json",
-      "sha256": "aaee7b81c796fa883c80976f3ffaf9aa1e7e340595c7648c98a691085c17cd4d"
+      "sha256": "0b6b8aab41be5e3ef4f2e8fce6aa00128c37aa822eb829862c57a13c83b21d37"
     },
     {
       "atlases": [
@@ -103630,7 +103163,7 @@
         "julich"
       ],
       "file": "atlas-comparison-destrieux-julich.json",
-      "sha256": "7157bc7e40f4d7d761b5259a575b1074431e59cbc152e06d5dadec0c33ece871"
+      "sha256": "e9d8cc40147782ea24efd4233b81a4cb40b7e6762f5230bb97176622747d08da"
     },
     {
       "atlases": [
@@ -103638,7 +103171,7 @@
         "schaefer"
       ],
       "file": "atlas-comparison-destrieux-schaefer.json",
-      "sha256": "cf1512005b73bf59bba21b769459a69b77a4820dfaefea2ea357f0b5e4561cd8"
+      "sha256": "40bd6219ac612644c4b3278efbe72df277d74fc4ff9bef263547b02e779dac0c"
     },
     {
       "atlases": [
@@ -103646,7 +103179,7 @@
         "julich"
       ],
       "file": "atlas-comparison-hcp-mmp-julich.json",
-      "sha256": "4249648407487e4f1c144301f82379845182aecdf323002ce4b50525d8f2688e"
+      "sha256": "8374ae8a5a6fbfdbd62c553fe000f8e81c58a7966e70118b919e24b63386e035"
     },
     {
       "atlases": [
@@ -103654,7 +103187,7 @@
         "schaefer"
       ],
       "file": "atlas-comparison-hcp-mmp-schaefer.json",
-      "sha256": "4714485f18b468d81889a461bf1b468f222c30e79063a05f441b90a168c8955f"
+      "sha256": "49dd42825011f15e4690853d19ed1505a622f060a6bf5392916d3b1aa5122afa"
     },
     {
       "atlases": [
@@ -103662,11 +103195,11 @@
         "schaefer"
       ],
       "file": "atlas-comparison-julich-schaefer.json",
-      "sha256": "7a12831a5c6c17bdd7a21da5ff51391b065b2ee830d41081ea4522bb691f673f"
+      "sha256": "887922e02475f61b26bb6154b27b6721f93cbdf32a32c74b8f2a1a710248a3f1"
     }
   ],
   "atlas_comparison": {
     "file": "atlas-comparison.json",
-    "sha256": "aaee7b81c796fa883c80976f3ffaf9aa1e7e340595c7648c98a691085c17cd4d"
+    "sha256": "0b6b8aab41be5e3ef4f2e8fce6aa00128c37aa822eb829862c57a13c83b21d37"
   }
 }

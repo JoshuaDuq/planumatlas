@@ -305,6 +305,11 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 - **Case–control differences** in schizophrenia: the left thalamus is smaller and the left putamen does
   not differ, as van Erp et al. (2016) report. The ENIGMA Toolbox file prints four left-side p values one
   row too low, and Planum had shown the thalamus as unaffected and the putamen as larger.
+- **Arterial territory** no longer gives cerebral cortex a cerebellar artery. The source atlas's superior
+  cerebellar label reaches the fusiform and lingual gyri. The cortex under it now takes the nearest
+  cerebral territory, usually the posterior cerebral artery.
+- The arterial territory of the corpus callosum is named **Anterior cerebral artery, callosal**. The source
+  atlas calls it medial lenticulostriate.
 - The scale bar on the stage could stay up to 30% too short or too long. It happened when **Escape**
   closed a tool such as **Display** while the camera was still moving aside for it. The bar now follows
   the camera back.

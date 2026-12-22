@@ -5057,12 +5057,12 @@
   "paired": "Both territories must occur. The smaller share determines the order, largest first.",
   "caution": "These registered maps show typical territories. They cannot identify individual vessels, infarcts or watershed zones.",
   "grouping": "Groups follow Liu et al. The PCA group includes the anterior choroidal and thalamoperforating territory. Group membership does not specify arterial origin.",
-  "limits": "The authors used anatomical knowledge for the medial lenticulostriate and anterior thalamoperforating territories.",
+  "limits": "The authors used anatomical knowledge for the callosal territory, which they name medial lenticulostriate, and for the anterior thalamoperforating territory.",
   "floor": [
    "[\"Alpha\"] → \"Each group adds only the reported branches. Planum omits individual shares below Alpha and leaves their combined remainder separate from tissue outside the map.\"",
    "[\"\"] → \"Each group adds only the reported branches. Planum omits individual shares below  and leaves their combined remainder separate from tissue outside the map.\""
   ],
-  "cerebellar": "The superior cerebellar label reaches cerebral cortex in this map. The cause of this overlap is uncertain.",
+  "cerebellar": "The atlas’s superior cerebellar label reaches cerebral cortex, which no cerebellar artery supplies. Planum gives that cortex its nearest cerebral territory, usually that of the posterior cerebral artery.",
   "omitted": "Omitted small shares",
   "unassigned": "No territory label",
   "inspect": "Show on brain",

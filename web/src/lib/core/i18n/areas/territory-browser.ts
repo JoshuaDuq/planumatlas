@@ -31,13 +31,13 @@ export const en = {
   grouping:
     'Groups follow Liu et al. The PCA group includes the anterior choroidal and thalamoperforating territory. Group membership does not specify arterial origin.',
   limits:
-    'The authors used anatomical knowledge for the medial lenticulostriate and anterior thalamoperforating territories.',
+    'The authors used anatomical knowledge for the callosal territory, which they name medial lenticulostriate, and for the anterior thalamoperforating territory.',
   floor: (threshold: string) =>
     'Each group adds only the reported branches. Planum omits individual shares below ' +
     threshold +
     ' and leaves their combined remainder separate from tissue outside the map.',
   cerebellar:
-    'The superior cerebellar label reaches cerebral cortex in this map. The cause of this overlap is uncertain.',
+    'The atlas’s superior cerebellar label reaches cerebral cortex, which no cerebellar artery supplies. Planum gives that cortex its nearest cerebral territory, usually that of the posterior cerebral artery.',
   omitted: 'Omitted small shares',
   unassigned: 'No territory label',
   inspect: 'Show on brain',
@@ -85,13 +85,13 @@ export const fr: typeof en = {
   grouping:
     'Le regroupement suit Liu et coll. Le groupe PCA comprend le territoire choroïdien antérieur et thalamoperforant. Le groupe ne précise pas l’origine artérielle.',
   limits:
-    'Les auteurs se sont appuyés sur l’anatomie pour les territoires lenticulostrié médial et thalamoperforant antérieur.',
+    'Les auteurs se sont appuyés sur l’anatomie pour le territoire calleux, qu’ils nomment lenticulostrié médial, et pour le territoire thalamoperforant antérieur.',
   floor: (threshold) =>
     'La part d’un groupe additionne les seules branches publiées. Planum omet les parts individuelles sous ' +
     threshold +
     ' et distingue leur somme du tissu sans territoire.',
   cerebellar:
-    'L’étiquette cérébelleuse supérieure atteint le cortex cérébral sur cette carte. La cause de ce chevauchement reste incertaine.',
+    'Dans l’atlas, l’étiquette cérébelleuse supérieure atteint le cortex cérébral, qu’aucune artère cérébelleuse n’irrigue. Planum attribue à ce cortex le territoire cérébral le plus proche, le plus souvent celui de l’artère cérébrale postérieure.',
   omitted: 'Petites parts omises',
   unassigned: 'Sans étiquette territoriale',
   inspect: 'Voir sur le cerveau',

@@ -71,6 +71,8 @@ Entries are grouped by the layer they serve; the sentence after an entry states 
   Iglesias, J. E., Van Leemput, K., Bhatt, P., Casillas, C., Dutt, S., Schuff, N., Truran-Sacrey, D., Boxer, A., & Fischl, B. (2015). Bayesian segmentation of brainstem structures in MRI. *NeuroImage*, 113, 184–195. [doi:10.1016/j.neuroimage.2015.02.065](https://doi.org/10.1016/j.neuroimage.2015.02.065). PMID 25776214. FreeSurfer 8.2's `segment_subregions brainstem`, whose file Planum [does not read](../features/your-scan.md#segment-subregions-files-not-carried).
 - **Arterial territories.**
   Liu, C.-F., Hsu, J., Xu, X., Kim, G., Sheppard, S. M., Meier, E. L., Miller, M. I., Hillis, A. E., & Faria, A. V. (2023). Digital 3D Brain MRI Arterial Territories Atlas. *Scientific Data*, 10(1), 74. [doi:10.1038/s41597-022-01923-0](https://doi.org/10.1038/s41597-022-01923-0). PMID 36739282. The atlas and its template b0, from the authors' [repository](https://github.com/Chin-Fu-Liu/Acute-stroke_Detection_Segmentation) at commit `159df3a`.
+- **Arteries of the corpus callosum.**
+  Türe, U., Yaşargil, M. G., & Krisht, A. F. (1996). The arteries of the corpus callosum: a microsurgical anatomic study. *Neurosurgery*, 39(6), 1075–1085. [doi:10.1097/00006123-199612000-00001](https://doi.org/10.1097/00006123-199612000-00001). PMID 8938760. The source for naming the callosal arterial territory.
 - **SUIT cerebellar template.**
   Diedrichsen, J. (2006). A spatially unbiased atlas template of the human cerebellum. *NeuroImage*, 33(1), 127–138. [doi:10.1016/j.neuroimage.2006.05.056](https://doi.org/10.1016/j.neuroimage.2006.05.056). PMID 16904911. The template registered to each brain for the functional cerebellar atlas.
 - **SUIT cerebellar lobules.**
@@ -297,7 +299,7 @@ Non-commercial, and shared alike: the Julich-Brain files derived for each brain 
 
 ### CC BY-SA 4.0 (arterial territories)
 
-Attribution, and shared alike: the arterial territory files derived for each brain stay under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), with Liu et al. (2023) credited and the changes stated (registration of the atlas's template to the subject, nearest-neighbour transfer, and per-vertex and per-region territories drawn from it). The atlas's label file names CC BY-SA 4.0 but links the CC BY legal code, and the atlas's NITRC project page lists its licence as Attribution; Planum takes the stricter reading. The rest of each cortex mesh keeps its own source's terms.
+Attribution, and shared alike: the arterial territory files derived for each brain stay under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), with Liu et al. (2023) credited and the changes stated (registration of the atlas's template to the subject, nearest-neighbour transfer, cerebral tissue under a vertebro-basilar label given its nearest cerebral territory, the medial lenticulostriate territory renamed, and per-vertex and per-region territories drawn from it). The atlas's label file names CC BY-SA 4.0 but links the CC BY legal code, and the atlas's NITRC project page lists its licence as Attribution; Planum takes the stricter reading. The rest of each cortex mesh keeps its own source's terms.
 
 ### CC BY-SA 4.0 (HCP1065 tract atlas)
 

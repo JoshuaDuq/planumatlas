@@ -36,10 +36,13 @@ major:
   vb: {name: "Vertebro-basilar", name_fr: Vertébro-basilaire, short: VB}
 # One entry per branch: the atlas's left and right values (odd left, even
 # right, checked by position), its name as the label file gives it, and a colour.
+# The label file names values 3 and 4 "medial lenticulostriate", but the authors drew them on the
+# corpus callosum, which the pericallosal artery supplies (Türe et al. 1996, PMID 8938760). They are
+# named for the tissue they cover; the id keeps the source's name.
 # Colours keep each major artery in one hue family, lighter for deep branches.
 territories:
   - {id: aca, values: [1, 2], major: aca, name: "Anterior cerebral artery", name_fr: "Artère cérébrale antérieure", color: [59, 111, 182]}
-  - {id: medial-lenticulostriate, values: [3, 4], major: aca, name: "Medial lenticulostriate", name_fr: "Lenticulo-striées médiales", color: [150, 184, 226]}
+  - {id: medial-lenticulostriate, values: [3, 4], major: aca, name: "Anterior cerebral artery, callosal", name_fr: "Artère cérébrale antérieure, partie calleuse", color: [150, 184, 226]}
   - {id: lateral-lenticulostriate, values: [5, 6], major: mca, name: "Lateral lenticulostriate", name_fr: "Lenticulo-striées latérales", color: [176, 224, 190]}
   - {id: mca-frontal, values: [7, 8], major: mca, name: "Middle cerebral artery, frontal", name_fr: "Artère cérébrale moyenne, partie frontale", color: [47, 143, 91]}
   - {id: mca-parietal, values: [9, 10], major: mca, name: "Middle cerebral artery, parietal", name_fr: "Artère cérébrale moyenne, partie pariétale", color: [123, 196, 127]}
