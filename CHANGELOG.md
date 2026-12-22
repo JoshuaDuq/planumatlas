@@ -160,6 +160,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Changed
 
+- The brain is lit with more contrast between its crowns and its sulci. Its surface has one soft
+  highlight, which no longer shines inside a sulcus. **Tissue** is pinker, with slightly warmer sulci;
+  the colours of atlases, networks and maps are unchanged. A scan saved earlier keeps its look.
 - **Take the tour** follows the region the reader chooses. They turn the brain and choose a region, then
   see it alone, among the functional networks, on a coronal cut through it, and with the function its
   detail lists first. The top bar has a step of its own, and **Start exploring** leaves the region open.
@@ -261,6 +264,9 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Fixed
 
+- The scale bar on the stage could stay up to 30% too short or too long. It happened when **Escape**
+  closed a tool such as **Display** while the camera was still moving aside for it. The bar now follows
+  the camera back.
 - On a phone, the brain fills the stage again beside a function's colour key, and the scale bar fits
   beside the orientation control. Yeo 7 and other network keys stay in one column.
 - On a landscape phone, **Linked MRI** shows the whole slice beside its slider, and the loading message

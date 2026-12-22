@@ -1,4 +1,4 @@
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
 import { AssetError } from '../../lib/core/assets/published-assets.ts';
@@ -33,6 +33,11 @@ const spaces = {
   spaces: [{ id: 'mni', label: 'MNI', description: '' }],
   unstated: { reads_as: 'mni', alternatives: [] },
 } as unknown as CoordinateSpaces;
+
+beforeEach(() => {
+  // A headed browser opens the system's file dialog, which stays open and blocks full screen in later tests.
+  vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => {});
+});
 
 afterEach(() => {
   cleanup();

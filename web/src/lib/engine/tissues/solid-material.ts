@@ -1,6 +1,5 @@
 import { DoubleSide, MeshPhysicalMaterial, Vector3 } from 'three';
 import type { Data3DTexture, IUniform, Matrix4, WebGLProgramParametersWithUniforms } from 'three';
-import { isPhone } from '../render/device.ts';
 import type { Appearance } from '../render/materials.ts';
 import { HIGHLIGHT_CHUNK } from './highlight.ts';
 import { WHITE_MATTER_LIFT, WHITE_MATTER_UNIFORMS } from './white-matter.ts';
@@ -30,8 +29,6 @@ export function createSolidMaterial(
   const material = new MeshPhysicalMaterial({
     side: DoubleSide,
     roughness: tissue.roughness,
-    clearcoat: isPhone() ? 0 : tissue.clearcoat,
-    clearcoatRoughness: tissue.clearcoat_roughness,
     ior: tissue.ior,
     specularIntensity: tissue.specular_intensity,
   });
@@ -104,15 +101,6 @@ export function createSolidMaterial(
         vec3 gradient = intensityGradient(mriVoxel);
         vec3 tangentGradient = gradient - normal * dot(gradient, normal);
         normal = normalize(normal - tissueRelief * tangentGradient * faceDirection);
-      `,
-      )
-      .replace(
-        '#include <clearcoat_normal_fragment_maps>',
-        `
-        #include <clearcoat_normal_fragment_maps>
-        #ifdef USE_CLEARCOAT
-          clearcoatNormal = normal;
-        #endif
       `,
       );
   };

@@ -210,7 +210,8 @@ async function act(page, [action, a, b], files) {
 const readKeys = (page) => page.evaluate(() => [...document.querySelectorAll('#stage-keys .stage-key-body:not([hidden]) li')]
   .filter((row) => !row.dataset.absent)
   .map((row) => ({
-    colour: row.querySelector('.network-swatch')?.style.background ?? '',
+    // A ramp or a line sets its background, a plain swatch the fill its rule draws.
+    colour: ((style) => style?.background || style?.getPropertyValue('--swatch-fill') || '')(row.querySelector('.network-swatch')?.style),
     label: row.querySelector('.stage-key-label')?.textContent.trim() ?? '',
   })));
 
@@ -253,7 +254,7 @@ async function capture(contexts, panel, theme, files) {
     let target = page.locator('#viewport');
     if (kind === 'mri') {
       if (!panel.steps) await page.getByRole('button', { name: 'Linked MRI', exact: true }).first().click();
-      target = page.locator(`.mpr-dock section.plane[data-plane="${panel.mri}"] canvas`);
+      target = page.locator(`.mpr-dock section.plane[data-plane="${panel.mri}"] canvas[role="img"]`);
       await target.waitFor({ state: 'visible' });
     } else if (kind !== 'stage' && kind !== 'download') {
       target = page.locator(kind).first();
@@ -276,6 +277,8 @@ async function capture(contexts, panel, theme, files) {
     // camera, and both follow it.
     result.keys = panel.keys ? await readKeys(page) : [];
     if (panel.keys && !result.keys.length) throw new Error('The stage shows no colour key.');
+    const blank = result.keys.find((key) => !key.colour);
+    if (blank) throw new Error(`The colour key gives no colour for ${blank.label}.`);
     if (kind === 'stage') result.mm = await readScale(page) / scale;
     if (kind === 'mri') {
       // The plane's own pixels, as the viewer drew them, once the picture on the page has come to rest.
@@ -416,7 +419,8 @@ async function compose({ figure, slots, panels, width, gutter, maxHeight, style,
     context.textBaseline = 'alphabetic';
     panels.forEach((panel, index) => {
       const slot = slots[index];
-      const window = windows[index];
+      // A copy: the cut at the slot's foot must not carry over to the next theme.
+      const window = { ...windows[index] };
       const image = pictures[index][theme];
       // A fitted picture keeps its shape and sits at the slot's top left; a stage fills the slot.
       let { w, h } = slot;

@@ -281,7 +281,7 @@ export class SurfaceMaterials {
 
   /**
    * One loaded mesh per kind of material the surfaces draw with. White matter is a kind of its
-   * own: its clearcoat is not in the key it shares with the structures.
+   * own: it is dressed apart from the structures, whose key it can share.
    */
   private programKinds(
     layers: Iterable<Layer>,
