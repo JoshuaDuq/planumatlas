@@ -280,9 +280,11 @@ describe('render pipeline', () => {
     vi.restoreAllMocks();
   });
 
-  it('RENDER-46 the core finds its edges in the halo’s scratch targets and owns only its mask and depth', () => {
+  it('RENDER-46 the core draws through the halo’s targets and owns none', () => {
     const { halo, core } = fixture();
     for (const name of [
+      'renderTargetMaskBuffer',
+      'renderTargetDepthBuffer',
       'renderTargetMaskDownSampleBuffer',
       'renderTargetBlurBuffer1',
       'renderTargetEdgeBuffer1',
@@ -291,8 +293,6 @@ describe('render pipeline', () => {
     ] as const) {
       assert.equal(core[name], halo[name], name);
     }
-    assert.notEqual(core.renderTargetMaskBuffer, halo.renderTargetMaskBuffer);
-    assert.notEqual(core.renderTargetDepthBuffer, halo.renderTargetDepthBuffer);
   });
 
   it('RENDER-46 warming the outline compiles the halo’s programs only', async () => {

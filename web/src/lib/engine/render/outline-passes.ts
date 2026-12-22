@@ -50,8 +50,10 @@ export interface OutlinePasses {
   core: ScaledOutlinePass;
 }
 
-/** The scratch targets OutlinePass finds, blurs and adds edges through, after its mask is drawn. */
-const EDGE_TARGETS = [
+/** Every target OutlinePass draws through. It reads none of them in the next frame. */
+const OUTLINE_TARGETS = [
+  'renderTargetMaskBuffer',
+  'renderTargetDepthBuffer',
   'renderTargetMaskDownSampleBuffer',
   'renderTargetBlurBuffer1',
   'renderTargetEdgeBuffer1',
@@ -79,9 +81,9 @@ export function createOutlinePasses(scene: Scene, camera: PerspectiveCamera): Ou
   core.edgeThickness = 1;
   core.edgeGlow = 0;
   core.enabled = false;
-  // The core draws after the halo has added its edges, so it finds and blurs its own through the
-  // halo's scratch targets; a pass of its own exists only for a mask the halo cannot lend.
-  for (const name of EDGE_TARGETS) {
+  // The core draws after the halo has added its edges to the frame, so it draws through the halo's
+  // targets, over a mask the halo has finished with.
+  for (const name of OUTLINE_TARGETS) {
     core[name].dispose();
     core[name] = halo[name];
   }

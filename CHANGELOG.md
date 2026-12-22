@@ -376,6 +376,8 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   postcentral gyrus under Parietal.
 - **Planning**, **Skill learning** and **Mental rotation** say what their studies are about, and the
   notes of every function say that its map is not specific to it.
+- Choosing a region from a list responds sooner on a slow computer, and the outline of a hovered or
+  chosen region takes less graphics memory.
 
 ### Removed
 
