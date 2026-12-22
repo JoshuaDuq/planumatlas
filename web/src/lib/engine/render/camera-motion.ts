@@ -263,6 +263,7 @@ export function createCameraMotion(
       controls.update();
     };
     const place = () => {
+      const cutShort = transition !== null;
       camera.near = near;
       camera.far = far;
       camera.updateProjectionMatrix();
@@ -270,6 +271,9 @@ export function createCameraMotion(
       camera.position.copy(position);
       controls.target.copy(target);
       arrive();
+      // The controls compare with the pose they last drew themselves, before the move: put back
+      // there, they announce nothing, and whoever reads the camera keeps a pose from mid-move.
+      if (cutShort) controls.dispatchEvent({ type: 'change' });
     };
     momentum.stop();
     // The camera begins at the origin, inside the model. Animating the first

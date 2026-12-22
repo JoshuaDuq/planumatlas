@@ -352,7 +352,7 @@ export const FIGURES = [
     // The eleven axial sections and one plane under the 3D view's colours, the left putamen selected.
     name: 'linked-mri-2', to: 'docs', columns: 2, aspect: 1.16,
     panels: [
-      { ...cut('coronal', '-10', 'anterior', putamen), steps: [['click', 'button', 'Linked MRI'], ['click', 'radio', 'Serial sections'], VIEW_3D], shot: '.mpr-dock .series', viewport: [1600, 1000] },
+      { ...cut('coronal', '-10', 'anterior', putamen), steps: [['click', 'button', 'Linked MRI'], ['click', 'radio', 'Serial sections'], ['click', 'radio', 'Axial'], VIEW_3D], shot: '.mpr-dock .series', viewport: [1600, 1000] },
       mri('coronal', '-10', 'anterior', putamen, { steps: [['click', 'button', 'Linked MRI'], VIEW_3D], link: false, crop: [0.27, 0.11, 0.73, 0.57], enlarge: 8 }),
     ],
   },

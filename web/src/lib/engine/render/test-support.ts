@@ -25,7 +25,6 @@ import { addCapLabels, createCapLabels } from '../tissues/cap-labels.ts';
 import { createSolidMaterial } from '../tissues/solid-material.ts';
 import { createWhiteMatter } from '../tissues/white-matter.ts';
 import { addBorderFeather } from './border-material.ts';
-import { isPhone } from './device.ts';
 import { createAnatomicalMaterial } from './materials.ts';
 import type { Appearance, SurfacePalettes } from './materials.ts';
 import { networkPalette } from './network-colors.ts';
@@ -194,12 +193,8 @@ export function patchCombinations(): Map<string, Material> {
   }
 
   add('plain material + MRI', () => {
-    // The exposed white matter: double-sided, with the coat unless on a phone.
-    const material = new MeshPhysicalMaterial({
-      color: '#abcdef',
-      side: DoubleSide,
-      clearcoat: isPhone() ? 0 : appearance.tissue.clearcoat,
-    });
+    // The exposed white matter: double-sided.
+    const material = new MeshPhysicalMaterial({ color: '#abcdef', side: DoubleSide });
     addMriSurfaceAppearance(material, createMriUniforms(anatomy), 'inside');
     return material;
   });

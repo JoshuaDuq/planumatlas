@@ -87,6 +87,7 @@ async function mount(
     retired?: boolean;
     width?: number;
     height?: number;
+    onGuide?: () => void;
     onDetailTip?: () => void;
   } = {},
 ) {
@@ -112,6 +113,7 @@ async function mount(
     sources,
     width,
     height,
+    onGuide: options.onGuide,
     onDetailTip: options.onDetailTip,
   });
   if (options.dock) stage.setDock({ width: 300, height: 38 });
@@ -591,6 +593,27 @@ describe('hints', () => {
     expect(find('.viewport-tip').getBoundingClientRect().top).toBeGreaterThanOrEqual(
       find('[data-edge="top"]').getBoundingClientRect().bottom,
     );
+  });
+
+  test('offer the tour on a portrait phone, clear of the top letter, without the NextBrain tip', async () => {
+    const offered = async (width: number, height: number, stageHeight: number) => {
+      await page.viewport(width, height);
+      const { unmount } = await mount(
+        { media: { phone: true, coarsePointer: true } },
+        { width, height: stageHeight, onGuide: () => {}, onDetailTip: () => {} },
+      );
+      const box = (selector: string) => find(selector).getBoundingClientRect();
+      const shown = {
+        invitation: find('.viewport-guide').checkVisibility(),
+        tip: find('.viewport-tip').checkVisibility(),
+        clear: box('.viewport-guide').top >= box('[data-edge="top"]').bottom,
+      };
+      await unmount();
+      return shown;
+    };
+    expect(await offered(390, 844, 600)).toEqual({ invitation: true, tip: false, clear: true });
+    // A landscape phone's stage is too short to spare the room.
+    expect(await offered(844, 390, 300)).toMatchObject({ invitation: false, tip: false });
   });
 
   test('take the reader contrast setting', async () => {

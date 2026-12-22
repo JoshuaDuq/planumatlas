@@ -6,7 +6,7 @@ import { groupsByLobe, lobeColor } from '../../core/catalog/lobes.ts';
 import type { CabNpPartition } from '../../core/catalog/networks.ts';
 import { sulcExtent } from '../../core/catalog/sulcal-depth.ts';
 import { visibilityOf } from '../../core/catalog/visibility.ts';
-import { ghostColor, tissueColor } from '../render/materials.ts';
+import { ghostColor, setFoldTone, tissueColor } from '../render/materials.ts';
 import type { AnatomicalUserData } from '../render/materials.ts';
 import { majorityTerritoryColor } from '../render/network-colors.ts';
 import { writeFeatherPalette } from '../render/border-material.ts';
@@ -202,6 +202,7 @@ export function drawLayers({
       mesh.visible = visibilityOf(region, settings).visible;
       const material = mesh.material;
       const userData = material.userData as AnatomicalUserData;
+      setFoldTone(userData, appearance, surfaceColor === 'tissue' && !paint && !ghost);
       if (cortex) {
         // Only tissue colour carries the T1 brightness it was tuned against;
         // under a published palette that modulation would distort the datum.

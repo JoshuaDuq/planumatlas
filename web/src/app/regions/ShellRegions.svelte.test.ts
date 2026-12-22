@@ -173,7 +173,7 @@ describe('the ports', () => {
     expect(ports.mprOpen()).toBe(false);
   });
 
-  test('the opt-in stage tour follows a pick, then restores the tree and hands focus to More settings', async () => {
+  test('the opt-in stage tour follows a pick, leaves it open and hands focus to More settings', async () => {
     await shell.open({ hash: '#anatomy=cdmd&lang=en', firstVisit: true });
     const expanded = [...shell.app.session.state.expanded];
     const card = () => document.querySelector<HTMLElement>('.driver-popover');
@@ -187,17 +187,18 @@ describe('the ports', () => {
     await expect.element(invitation).not.toBeInTheDocument();
     expect(location.hash).toContain('atlas=destrieux');
     next();
-    next();
-    expect(title()).toBe('Open a region');
+    expect(title()).toBe('Choose a region');
     // A click on the brain opens the region, and with it its group in the tree; the tour hears the
     // pick and moves on to the region's detail (GUIDE-07).
     shell.engine.emit('pick', { id: 'destrieux:left:30', point: null });
-    await vi.waitFor(() => expect(title()).toBe('The region in detail'), { timeout: 3000 });
-    expect(shell.app.session.state.expanded.size).toBeGreaterThan(expanded.length);
+    const { name } = shell.app.world!.catalog.label('destrieux:left:30');
+    await vi.waitFor(() => expect(title()).toBe(name), { timeout: 3000 });
     expect(location.hash).toContain('region=destrieux:left:30');
     card()!.querySelector<HTMLButtonElement>('.driver-popover-close-btn')!.click();
     expect(card()).toBeNull();
-    expect([...shell.app.session.state.expanded]).toEqual(expanded);
+    expect(location.hash).toContain('region=destrieux:left:30');
+    expect(location.hash).not.toContain('focus=1');
+    expect(shell.app.session.state.expanded.size).toBeGreaterThan(expanded.length);
     expect(document.activeElement).toBe(
       page.getByRole('button', { name: 'More settings' }).element(),
     );
@@ -207,8 +208,6 @@ describe('the ports', () => {
     await shell.open({ hash: '#anatomy=cdmd&lang=en', firstVisit: true });
     shell.app.keyPreference.set(false);
     await page.getByRole('button', { name: 'Take the tour' }).click();
-    await expect.element(page.getByRole('button', { name: 'Start tour' })).toBeVisible();
-    await page.getByRole('button', { name: 'Start tour' }).click();
     const turn = page.getByRole('button', { name: 'Use arrow keys' });
     await expect.element(turn).toBeVisible();
     await userEvent.keyboard('{Shift>}{Tab}{Tab}{/Shift}');
@@ -216,7 +215,7 @@ describe('the ports', () => {
     await userEvent.keyboard('{Enter}');
     expect(document.activeElement).toBe(shell.engine.canvas);
     await userEvent.keyboard('{ArrowLeft}');
-    await expect.element(page.getByRole('heading', { name: 'Open a region' })).toBeVisible();
+    await expect.element(page.getByRole('heading', { name: 'Choose a region' })).toBeVisible();
     await userEvent.keyboard('{Shift>}{Tab}{Tab}{/Shift}');
     await expect.element(page.getByRole('button', { name: 'Search regions' })).toHaveFocus();
     await userEvent.keyboard('{Enter}');
@@ -224,10 +223,12 @@ describe('the ports', () => {
     await expect.element(field).toHaveFocus();
     await field.fill('right hippocampus');
     await userEvent.keyboard('{Enter}');
-    await expect.element(page.getByRole('heading', { name: 'The region in detail' })).toBeVisible();
-    expect(shell.engine.model.state.selectedRegion?.id).toBe('learning:right:hippocampus');
+    const title = () => document.querySelector('.driver-popover-title')?.textContent;
+    await vi.waitFor(() => expect(title()).toBe('Hippocampal formation'), { timeout: 3000 });
+    const selected = () => shell.engine.model.state.selectedRegion?.id;
+    expect(selected()).toBe('learning:right:hippocampus');
     await page.getByRole('button', { name: 'Close the tour' }).click();
-    await vi.waitFor(() => expect(shell.engine.model.state.selectedRegion).toBeNull());
+    expect(selected()).toBe('learning:right:hippocampus');
   });
 
   test('declining the tour invitation hides it for good and hands focus to the tab in front', async () => {

@@ -774,6 +774,7 @@
       bind:this={keys}
       stage={app.stage}
       media={app.media}
+      touring={app.touring}
       lang={current.lang}
       status={current.status}
       surfaceColor={tractReference || circuitMapOpen(current)

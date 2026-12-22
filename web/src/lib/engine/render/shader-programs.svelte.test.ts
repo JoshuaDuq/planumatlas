@@ -14,10 +14,11 @@ import { patchCombinations, publishedCortex } from './test-support.ts';
 
 // Real WebGL: nothing else proves a patched shader compiles and links. Each distinct combination of
 // patches is drawn once on one shared renderer at a desktop viewport and again at a phone viewport,
-// where the coat is dropped, so a program two combinations share, or that fails to link, shows in
-// the renderer's program list. Every combination differs between the two.
+// where the cortex compiles only its active maps, so a program two combinations share, or that fails
+// to link, shows in the renderer's program list. Only the cortex differs between the two.
 const COMPILE_TIMEOUT_MS = 120_000;
 const DISTINCT = 26;
+const CORTICAL = 15;
 
 test(
   'SHADER-35 every combination of patches the app uses links under real WebGL, on desktop and on a phone, and gets its own program',
@@ -51,7 +52,7 @@ test(
       cacheKey: string;
       diagnostics?: { runnable: boolean };
     }[];
-    expect(programs).toHaveLength(2 * DISTINCT);
+    expect(programs).toHaveLength(DISTINCT + CORTICAL);
     const failed = programs
       .filter((program) => program.diagnostics && !program.diagnostics.runnable)
       .map(
