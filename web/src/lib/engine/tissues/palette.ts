@@ -7,6 +7,7 @@ import type {
   Rgb,
 } from '../../types/index.ts';
 import { MAP_ATLASES } from '../../core/catalog/cut-labels.ts';
+import { familyColor } from '../../core/catalog/lobe-families.ts';
 import { lobeColor } from '../../core/catalog/lobes.ts';
 import { dominantNetwork } from '../../core/catalog/networks.ts';
 import type { CabNpPartition } from '../../core/catalog/networks.ts';
@@ -126,11 +127,15 @@ export const usesCabNpColors = (state: Pick<PaletteState, 'surfaceColor'>) =>
 export const usesLobeColors = (state: Pick<PaletteState, 'surfaceColor'>) =>
   state.surfaceColor === 'lobe';
 
+/** Whether a cut face carries the lobe-family region colours the surface is carrying. */
+export const usesFamilyColors = (state: Pick<PaletteState, 'surfaceColor'>) =>
+  state.surfaceColor === 'lobe-regions';
+
 /** Whether a panel's paint is drawn over the surface colour, on a cut face as on the surface. */
 export const usesPaint = (state: Pick<PaletteState, 'paint'>) => Boolean(state.paint);
 
 /** A published sRGB colour, converted the way the surfaces' glTF factors are. */
-const setPublished = (color: Color, [red, green, blue]: Rgb) =>
+export const setPublished = (color: Color, [red, green, blue]: Rgb) =>
   color.setRGB(red / 255, green / 255, blue / 255, SRGBColorSpace);
 
 /*
@@ -191,13 +196,15 @@ export function labelAppearance(
   color = new Color(),
 ): { color: Color; visible: boolean } {
   // Published colours are sRGB; the surfaces' glTF factors decode to the same, and both are drawn lifted.
-  stageLegible(setPublished(color, label.color));
+  const region = label.region_id ? lookup?.regions?.get(label.region_id) : undefined;
+  const family = usesFamilyColors(state) && region ? familyColor(region) : null;
+  stageLegible(setPublished(color, family ?? label.color));
   const tissue = {
     ...label,
     kind: corticalLabel(label) ? 'cortex' : label.kind,
     source_name: label.name,
   };
-  if (!usesAtlasColors(state)) {
+  if (!usesAtlasColors(state) && !usesFamilyColors(state)) {
     color.set(tissueColor(tissue, tissuePalette));
   }
   if (usesNetworkColors(state)) {
@@ -217,7 +224,7 @@ export function labelAppearance(
   // A volumetric map's own labels keep their colour; every other label keeps its tissue.
   if ((usesStriatalColors(state) || usesCerebellarColors(state)) && label.region_id) {
     const map = MAP_ATLASES[state.surfaceColor as 'striatal' | 'cerebellar'];
-    if (lookup?.regions?.get(label.region_id)?.atlas === map) setPublished(color, label.color);
+    if (region?.atlas === map) setPublished(color, label.color);
   }
   const cabNpNetwork =
     usesCabNpColors(state) && label.region_id ? lookup?.cabNp?.regions[label.region_id] : null;
@@ -226,7 +233,6 @@ export function labelAppearance(
   }
   // A cut label of a lobe atlas takes its region's lobe; any other label keeps its tissue.
   if (usesLobeColors(state) && label.region_id) {
-    const region = lookup?.regions?.get(label.region_id);
     const lobe = region ? lobeColor(region) : null;
     if (lobe) setPublished(color, lobe);
   }

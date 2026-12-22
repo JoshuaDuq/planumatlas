@@ -1546,6 +1546,24 @@ export function defineEngineContract(
         assert.deepEqual([model.settings.atlas, model.settings.surfaceColor], [other, 'sulc']);
       });
 
+      it('colours regions by lobe family on their own atlas only, and gives way to another atlas’s colours', async () => {
+        const { engine } = await fresh();
+        const { model } = engine;
+        await model.setAtlas('destrieux');
+        const cortex = [...model.regions.values()].find(
+          ({ atlas, source_name }) => atlas === 'destrieux' && source_name === 'G_precentral',
+        )!;
+        const published = model.surfaceSwatch(cortex.id);
+        model.setSurfaceColor('lobe-regions');
+        const family = model.surfaceSwatch(cortex.id);
+        assert.ok(family);
+        assert.notEqual(family, published);
+        const other = model.manifest.atlases.find(({ id }) => id !== 'destrieux')!.id;
+        await model.setAtlas(other);
+        assert.equal(model.settings.surfaceColor, 'atlas');
+        assert.throws(() => model.setSurfaceColor('lobe-regions'), /show that atlas first/);
+      });
+
       it('stays loading while the MRI colour downloads, even when the cut is redrawn meanwhile', async () => {
         const { engine } = await fresh();
         const { sections } = engine;

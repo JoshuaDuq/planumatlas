@@ -1,6 +1,7 @@
 import { Mesh, MeshBasicMaterial, SRGBColorSpace } from 'three';
 import type { BufferGeometry, Color } from 'three';
 import { mapColourOf } from '../../core/catalog/cut-labels.ts';
+import { familyColor } from '../../core/catalog/lobe-families.ts';
 import { visibilityOf } from '../../core/catalog/visibility.ts';
 import { fetchAsset } from '../../core/assets/asset-cache.ts';
 import type { Manifest } from '../../types/index.ts';
@@ -9,7 +10,7 @@ import type { CapLabelUniforms } from './cap-labels.ts';
 import { addCapLabels } from './cap-labels.ts';
 import { addBoundaryEdges } from './boundary-edges.ts';
 import type { EdgeUniforms } from './boundary-edges.ts';
-import { ghostColor, tissueColor } from '../render/materials.ts';
+import { ghostColor, stageLegible, tissueColor } from '../render/materials.ts';
 import type { Appearance } from '../render/materials.ts';
 import { addMriCutAppearance, setPainted } from '../render/mri-material.ts';
 import { anatomicalMatrixWorld } from '../model/explode.ts';
@@ -17,7 +18,9 @@ import type { MriUniforms } from '../render/mri-material.ts';
 import {
   ghosted,
   labelAppearance,
+  setPublished,
   usesAtlasColors,
+  usesFamilyColors,
   usesCabNpColors,
   usesCerebellarColors,
   usesLobeColors,
@@ -388,6 +391,7 @@ export function paintSolids(
   // would on a voxel cut face. Relief is lighting, not colour, so it stays.
   const published =
     usesAtlasColors(state) ||
+    usesFamilyColors(state) ||
     usesNetworkColors(state) ||
     usesNetwork17Colors(state) ||
     usesTerritoryColors(state) ||
@@ -458,10 +462,12 @@ export function paintSolids(
           ...(painted.map((value) => value / 255) as [number, number, number]),
           SRGBColorSpace,
         );
-      } else if (usesAtlasColors(state) && !usesPaint(state)) {
+      } else if ((usesAtlasColors(state) || usesFamilyColors(state)) && !usesPaint(state)) {
         // A detail level the cut atlas never labelled still has its own
         // published colour on the mesh, which is what the surface shows too.
-        cap.material.color.copy((source.material as MeshBasicMaterial).color);
+        const family = usesFamilyColors(state) && record ? familyColor(record) : null;
+        if (family) stageLegible(setPublished(cap.material.color, family));
+        else cap.material.color.copy((source.material as MeshBasicMaterial).color);
       } else {
         cap.material.color.set(tissueColor(source.userData, appearance.tissue));
       }

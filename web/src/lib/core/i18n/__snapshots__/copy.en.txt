@@ -46,6 +46,10 @@
   "lobesAtlasOnly": [
    "[\"Alpha\"] → \"Alpha groups its areas by network, not by lobe, so it shows its own region colours.\"",
    "[\"\"] → \" groups its areas by network, not by lobe, so it shows its own region colours.\""
+  ],
+  "familiesAtlasOnly": [
+   "[\"Alpha\"] → \"Regions by lobe colours Destrieux regions only, so Alpha shows its own region colours.\"",
+   "[\"\"] → \"Regions by lobe colours Destrieux regions only, so  shows its own region colours.\""
   ]
  },
  "atlases": {
@@ -655,6 +659,7 @@
    "mri": "T1 MRI",
    "lobe": "Lobes",
    "atlas": "Regions",
+   "lobe-regions": "Regions by lobe",
    "network": "Yeo 7 networks",
    "network-17": "Yeo 17 networks",
    "cab-np": "CAB-NP networks",
@@ -687,6 +692,7 @@
    "mri": "Registered T1 MRI intensity in greyscale · selected region tinted",
    "lobe": "One colour per lobe, as the Anatomy list groups this atlas’s regions; a lobe’s border is a convention",
    "atlas": "Atlas region colours",
+   "lobe-regions": "Destrieux regions with one hue per lobe, in Planum’s display colours; Regions shows the published ones",
    "network": "Functional networks (Yeo 7)",
    "network-17": "Functional networks (Yeo 17), on Schaefer’s parcels; a second clustering, not the seven subdivided",
    "cab-np": "Functional networks (CAB-NP, 12) on HCP-MMP areas",
@@ -1383,6 +1389,7 @@
    "schaefer": "Resting-state parcels, 200 per hemisphere",
    "desikan": "Gyral regions, 34 per hemisphere",
    "lobe": "One colour per lobe",
+   "lobe-regions": "Muted colours, one hue per lobe",
    "learning": "Overview structures for teaching",
    "aseg": "FreeSurfer’s standard subcortical segmentation",
    "nextbrain": "Histology-based atlas at 0.4<NNBSP>mm",

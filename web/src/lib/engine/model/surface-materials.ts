@@ -1,6 +1,7 @@
-import { BufferAttribute, Color, Matrix4, Mesh, Plane, Vector3 } from 'three';
+import { BufferAttribute, Color, Matrix4, Mesh, Plane, SRGBColorSpace, Vector3 } from 'three';
 import type { BufferGeometry, DataTexture, IUniform, Material, MeshStandardMaterial } from 'three';
 import type { Region } from '../../types/index.ts';
+import { familyColor } from '../../core/catalog/lobe-families.ts';
 import {
   createAnatomicalMaterial,
   greyed,
@@ -57,6 +58,8 @@ export class SurfaceMaterials {
   readonly userMap: UserMapUniforms = createUserMapUniforms();
   /** Each region mesh's own colour, legible on the stage, as atlas colour draws it. */
   readonly sourceColors = new WeakMap<Mesh, Color>();
+  /** The lobe-family colour of each region mesh that has one, legible on the stage. */
+  readonly familyColors = new WeakMap<Mesh, Color>();
   /** The scan every surface samples, once attached (`attachMri`). */
   mri: MriUniforms | null = null;
   /** The cerebellar map its surfaces draw, once attached (`attachCerebellarMap`). */
@@ -156,6 +159,12 @@ export class SurfaceMaterials {
     }
     if (cortical && this.bordersPatch) this.bordersPatch(shown.material);
     this.sourceColors.set(shown, stageLegible(shown.material.color.clone()));
+    const family = familyColor(region);
+    if (family) {
+      const [red, green, blue] = family;
+      const color = new Color().setRGB(red / 255, green / 255, blue / 255, SRGBColorSpace);
+      this.familyColors.set(shown, stageLegible(color));
+    }
     return shown;
   }
 

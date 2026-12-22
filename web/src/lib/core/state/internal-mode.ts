@@ -9,6 +9,10 @@ import type { DisplaySettings, SurfaceColor } from '../../types/index.ts';
 
 const WHOLE_BRAIN_COLOUR = 'atlas';
 
+/** The colouring internal anatomy is entered with: its structures' own, published or by family. */
+export const internalColour = (state: Pick<DisplaySettings, 'surfaceColor'>): SurfaceColor =>
+  state.surfaceColor === 'lobe-regions' ? 'lobe-regions' : WHOLE_BRAIN_COLOUR;
+
 /** What entering overwrites, kept to give back on leaving. */
 export interface InternalEntry {
   surfaceColor: SurfaceColor;

@@ -332,7 +332,10 @@ export function keyPlates(sources: KeySources): KeyPlate[] {
     const words = t(lang, 'display');
     const overlay = atlasSwitchLabel(sources.borders, lang);
     const fill =
-      surfaceColor === 'atlas' && !legend && !sources.maps?.length && sources.atlas
+      (surfaceColor === 'atlas' || surfaceColor === 'lobe-regions') &&
+      !legend &&
+      !sources.maps?.length &&
+      sources.atlas
         ? atlasSwitchLabel(sources.atlas, lang)
         : null;
     plates.push({

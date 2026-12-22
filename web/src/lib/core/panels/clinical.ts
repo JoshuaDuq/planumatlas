@@ -86,7 +86,9 @@ export function revealNotice(
   const atlasMoved = before.atlas !== after.atlas;
   if (atlasMoved && !atlasInProfile) clauses.push(said.atlas(atlasSwitchLabel(after.atlas, lang)));
   // Lobes that gave way to an atlas without any are that atlas's doing, which its clause has said.
-  const lobesGaveWay = before.colour === 'lobe' && atlasMoved && !groupsByLobe(after.atlas);
+  const lobesGaveWay =
+    atlasMoved &&
+    (before.colour === 'lobe-regions' || (before.colour === 'lobe' && !groupsByLobe(after.atlas)));
   if (before.colour !== after.colour && (!lobesGaveWay || atlasInProfile)) {
     clauses.push(said.colour(t(lang, 'display').surfaceColors[after.colour]));
   }

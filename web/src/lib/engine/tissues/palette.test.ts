@@ -6,6 +6,7 @@ import { parse } from 'yaml';
 import type { Region } from '../../types/index.ts';
 import type { CabNpPartition } from '../../core/catalog/networks.ts';
 import { anatomies, asModelState, asRegion, readModel } from '../../core/catalog/test-support.ts';
+import { familyColor } from '../../core/catalog/lobe-families.ts';
 import { ghostColor, stageLegible, tissueColor } from '../render/materials.ts';
 import type { TissueAppearance } from '../render/materials.ts';
 import { createPalette, ghostKey, labelVisible } from './palette.ts';
@@ -137,6 +138,32 @@ test('a cut paints a label in the colour its published sRGB value names', () => 
   near(palette[5]!, expected.g);
   assert.equal(palette[7], 1);
   assert.equal(palette[3], 0);
+});
+
+test('a cut paints a label in its region’s lobe-family colour, and one without a family as published', () => {
+  const parcel = { id: 'destrieux:left:29', atlas: 'destrieux', source_name: 'G_precentral' };
+  const nucleus = { id: 'nextbrain:left:218', atlas: 'nextbrain' };
+  const cut = [parcel, nucleus].map(({ id }, index) =>
+    asLabel({
+      source_label_id: 100 + index,
+      region_id: id,
+      kind: 'tissue',
+      hemisphere: 'left',
+      color: [60, 20, 220],
+      name: id,
+    }),
+  );
+  const regions = new Map([parcel, nucleus].map((region) => [region.id, asRegion(region)]));
+  const palette = createPalette(
+    cut,
+    asModelState({ ...state, surfaceColor: 'lobe-regions' }),
+    appearance.tissue,
+    { regions },
+  );
+  const shown = ([red, green, blue]: readonly number[]) =>
+    stageLegible(new Color().setRGB(red! / 255, green! / 255, blue! / 255, SRGBColorSpace));
+  assertColor(palette, 0, shown(familyColor(regions.get(parcel.id)!)!));
+  assertColor(palette, 1, shown([60, 20, 220]));
 });
 
 test('under focus a cut keeps the selection and what it is made of in colour, every other label a grey ghost', () => {

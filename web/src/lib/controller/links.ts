@@ -171,6 +171,7 @@ export function createLinks({
       'mri',
       'lobe',
       'atlas',
+      'lobe-regions',
       ...(model.manifest.networks ? ['network'] : []),
       ...(model.manifest.networks_17 ? ['network-17'] : []),
       ...(model.cabNp ? ['cab-np'] : []),

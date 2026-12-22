@@ -779,6 +779,22 @@ describe('internal anatomy', () => {
     });
   });
 
+  test('internal anatomy keeps the lobe families, and says so when another atlas ends them', async () => {
+    const { anatomy, session } = build();
+    engine.model.setSurfaceColor('lobe-regions');
+    await anatomy.toggleInternalAnatomy();
+    expect(engine.model.settings).toMatchObject({
+      cortexVisible: false,
+      surfaceColor: 'lobe-regions',
+    });
+    await engine.model.setAtlas('hcp-mmp');
+    await anatomy.toggleInternalAnatomy();
+    expect(engine.model.settings).toMatchObject({ cortexVisible: true, surfaceColor: 'atlas' });
+    expect(session.state.notice?.text).toBe(
+      'Regions by lobe colours Destrieux regions only, so HCP-MMP shows its own region colours.',
+    );
+  });
+
   test('CTRL-42 from inside internal anatomy, the parts’ level is still given back on leaving', async () => {
     const { anatomy } = build();
     const before = engine.model.settings;

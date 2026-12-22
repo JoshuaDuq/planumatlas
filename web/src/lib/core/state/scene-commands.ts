@@ -1,4 +1,5 @@
 import type { LoadProgress, Manifest, OnProgress, SurfaceColor } from '../../types/index.ts';
+import { FAMILY_ATLAS } from '../catalog/lobe-families.ts';
 import { LOBE_ATLAS, groupsByLobe } from '../catalog/lobes.ts';
 import { failureKey, failureNotice } from '../i18n/errors.ts';
 import { atlasSwitchLabel, t } from '../i18n/index.ts';
@@ -11,8 +12,8 @@ export const publishesSpinalCord = (manifest: Pick<Manifest, 'supplemental_layer
   (manifest.supplemental_layers ?? []).some((layer) => layer.id === 'pam50');
 
 /**
- * The atlas a colouring needs shown, were `atlas` the one on screen: CAB-NP is defined on one
- * atlas's areas, and lobes only on an atlas grouped by lobe, which any such atlas satisfies.
+ * The atlas a colouring needs shown, were `atlas` the one on screen: CAB-NP and the lobe families are
+ * defined on one atlas's areas, and lobes only on an atlas grouped by lobe, which any such atlas satisfies.
  */
 export const requiredAtlas = (
   { cabNp }: Pick<ModelPort, 'cabNp'>,
@@ -21,9 +22,11 @@ export const requiredAtlas = (
 ): string | null | undefined =>
   colour === 'cab-np'
     ? cabNp?.atlas
-    : colour === 'lobe' && !groupsByLobe(atlas)
-      ? LOBE_ATLAS
-      : null;
+    : colour === 'lobe-regions'
+      ? FAMILY_ATLAS
+      : colour === 'lobe' && !groupsByLobe(atlas)
+        ? LOBE_ATLAS
+        : null;
 
 type LayerField = 'atlas' | 'detail';
 

@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { test, vi } from 'vitest';
 import * as assetCache from '../../core/assets/asset-cache.ts';
 import { BoxGeometry, Color, Matrix4, Mesh, MeshBasicMaterial, SRGBColorSpace } from 'three';
-import { asModelState, readModel } from '../../core/catalog/test-support.ts';
+import { asModelState, asRegion, readModel } from '../../core/catalog/test-support.ts';
+import { familyColor } from '../../core/catalog/lobe-families.ts';
+import { stageLegible } from '../render/materials.ts';
 import type { Appearance } from '../render/materials.ts';
 import { Volume } from '../slices/volume.ts';
 import type { PaletteLookup } from './palette.ts';
@@ -49,7 +51,17 @@ const LABELS = indexLabels([
 ]);
 
 const LOOKUP = {
-  regions: new Map([[PARCEL, { networks: [{ network: 'Default', fraction: 0.7 }] }]]),
+  regions: new Map([
+    [
+      PARCEL,
+      {
+        id: PARCEL,
+        atlas: 'destrieux',
+        source_name: 'G_precentral',
+        networks: [{ network: 'Default', fraction: 0.7 }],
+      },
+    ],
+  ]),
   networks: { colors: { Default: [205, 62, 78] } },
 } as unknown as PaletteLookup;
 
@@ -298,6 +310,12 @@ test('a parcel solid takes the published atlas colour', () => {
   assert.ok(painted.cap.material.color.equals(published(23, 220, 60)));
 });
 
+test('a parcel solid takes its lobe-family colour', () => {
+  const [painted] = paint([wedge()], { surfaceColor: 'lobe-regions' });
+  const family = familyColor(LOOKUP.regions!.get(PARCEL)!)!;
+  assert.ok(painted.cap.material.color.equals(stageLegible(published(...family))));
+});
+
 test('a parcel solid takes its dominant network colour', () => {
   const [painted] = paint([wedge()], { surfaceColor: 'network' });
   assert.ok(
@@ -314,6 +332,7 @@ test('a published palette drops the T1 modulation the tissue cut carries', () =>
   for (const [surfaceColor, expected] of [
     ['tissue', appearance.intensity.cut_strength],
     ['atlas', 0],
+    ['lobe-regions', 0],
     ['network', 0],
     ['network-17', 0],
   ]) {
@@ -386,14 +405,16 @@ test('the cut caps the detail level the viewer is showing, and only that one', (
   assert.equal(hidden.visible, false);
 });
 
-test('a nucleus the cut atlas never labelled keeps its own published colour', () => {
+test('a nucleus the cut atlas never labelled is capped in its surface’s own colour', () => {
   const nucleus = () => {
     const entry = solid({ hemisphere: 'left', region_id: 'nextbrain:left:7', detail: 'nextbrain' });
     entry.source.material = { color: published(60, 180, 90) };
     return entry;
   };
-  const [atlas] = paint([nucleus()], { detail: 'nextbrain', surfaceColor: 'atlas' });
-  assert.ok(atlas.cap.material.color.equals(published(60, 180, 90)));
+  for (const surfaceColor of ['atlas', 'lobe-regions']) {
+    const [own] = paint([nucleus()], { detail: 'nextbrain', surfaceColor });
+    assert.ok(own.cap.material.color.equals(published(60, 180, 90)), surfaceColor);
+  }
   const [tissue] = paint([nucleus()], { detail: 'nextbrain', surfaceColor: 'tissue' });
   assert.equal(tissue.cap.material.color.getHexString(), appearance.tissue.gray.slice(1));
   // In no network, so a network palette leaves it in tissue colour as its surface is.
@@ -401,6 +422,27 @@ test('a nucleus the cut atlas never labelled keeps its own published colour', ()
     const [networked] = paint([nucleus()], { detail: 'nextbrain', surfaceColor });
     assert.equal(networked.cap.material.color.getHexString(), appearance.tissue.gray.slice(1));
   }
+});
+
+test('a teaching structure the cut atlas never labelled is capped in its family colour', () => {
+  const id = 'learning:left:thalamus';
+  const thalamus = solid({ hemisphere: 'left', region_id: id, detail: 'learning' });
+  thalamus.source.material = { color: published(60, 180, 90) };
+  const record = asRegion({ id, atlas: 'learning', kind: 'structure', hemisphere: 'left' });
+  paintSolids(
+    { solids: [thalamus] },
+    {
+      labels: LABELS,
+      state: asModelState({ ...STATE, detail: 'learning', surfaceColor: 'lobe-regions' }),
+      atlas: 'destrieux',
+      detail: 'learning',
+      ribbon: { atlas: 'destrieux', labels: LABELS },
+      appearance,
+      lookup: { regions: new Map([[id, record]]) },
+    },
+  );
+  const family = stageLegible(published(...familyColor(record)!));
+  assert.ok(thalamus.cap.material.color.equals(family));
 });
 
 test('under a paint, a nucleus the cut atlas never labelled takes its paint colour, or tissue colour', () => {

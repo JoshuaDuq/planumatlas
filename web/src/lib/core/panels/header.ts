@@ -6,7 +6,7 @@ import { SCAN_ANATOMY } from '../assets/local-anatomy.ts';
 /** The Colour field's groups, in order; the last choices stand on their own. */
 const COLOUR_GROUPS: readonly (readonly [string | null, readonly SurfaceColor[]])[] = [
   ['appearance', ['tissue', 'mri']],
-  ['parcellation', ['lobe', 'atlas']],
+  ['parcellation', ['lobe', 'atlas', 'lobe-regions']],
   ['networks', ['network', 'network-17', 'cab-np']],
   ['subcortical', ['striatal', 'cerebellar']],
   ['vascular', ['territory']],
