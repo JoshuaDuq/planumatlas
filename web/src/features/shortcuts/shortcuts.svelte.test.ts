@@ -136,12 +136,17 @@ describe('content', () => {
     expect(checked()).toBe('Off');
   });
 
-  test('a wide window shows every row without scrolling', async () => {
-    await page.viewport(1366, 768);
-    render(Fixture, { lang: 'en' });
-    await openFromKeyboard();
-    expect(dialog().scrollHeight).toBe(dialog().clientHeight);
-  });
+  test.each(['en', 'fr'] as const)(
+    'a wide window shows every row without scrolling (%s)',
+    async (lang) => {
+      await page.viewport(1366, 768);
+      render(Fixture, { lang });
+      (document.querySelector('.opener') as HTMLElement).focus();
+      await userEvent.keyboard('{Enter}');
+      await expect.element(page.getByRole('dialog')).toBeVisible();
+      expect(dialog().scrollHeight).toBe(dialog().clientHeight);
+    },
+  );
 
   test('French strings, range read as "à", and the language of the dialog follows', async () => {
     render(Fixture, { lang: 'fr' });

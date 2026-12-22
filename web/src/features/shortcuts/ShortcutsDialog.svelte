@@ -196,14 +196,16 @@
     /* Two columns where the window has the width, so the sheet is read whole, without scrolling. */
     @media (min-width: 1100px) and (min-height: 481px) {
       :global(.dialog):has(.shortcuts-title) {
-        width: min(66rem, calc(100vw - var(--space-8)));
+        width: min(72rem, calc(100vw - var(--space-8)));
       }
       .shortcuts-groups {
         display: grid;
-        grid-auto-flow: column;
-        grid-template-rows: auto auto;
-        grid-auto-columns: minmax(0, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         column-gap: var(--space-8);
+      }
+      /* The left column's keys are short: its descriptions take the room, and fewer of them wrap. */
+      .shortcuts-groups .shortcuts-section:nth-child(odd) .shortcuts-list {
+        grid-template-columns: 7.5rem minmax(0, 1fr);
       }
       .shortcuts-groups .shortcuts-group {
         padding-top: var(--space-4);

@@ -127,10 +127,12 @@
     }
   }
 
-  /* A key is a thing you press, so it is drawn as one rather than quoted: a 20px cap. */
+  /* A key is a thing you press, so it is drawn as one rather than quoted: a 20px cap,
+     also where another font supplies an arrow and would make the line taller. */
   kbd {
     display: inline-block;
     min-width: 20px;
+    height: calc(var(--lh-caption) + 2px);
     padding: 0 var(--space-1);
     font-family: var(--font-mono);
     font-size: var(--text-caption);
