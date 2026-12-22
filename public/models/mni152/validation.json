@@ -761,7 +761,7 @@
       "fear": 35,
       "reward": 47,
       "conflict-monitoring": 48,
-      "error-monitoring": 44,
+      "error-monitoring": 34,
       "reasoning": 17,
       "categorization": 28,
       "recall": 23,
@@ -833,7 +833,7 @@
       "fear": 4,
       "reward": 14,
       "conflict-monitoring": 0,
-      "error-monitoring": 3,
+      "error-monitoring": 0,
       "reasoning": 0,
       "categorization": 0,
       "recall": 4,
@@ -879,7 +879,7 @@
     "datasets_reaching_no_region": []
   },
   "stimulation_responses": {
-    "pairs": 1243,
+    "pairs": 1242,
     "regions_with_a_label": 370,
     "labels_reaching_no_region": [
       "FP",
@@ -952,9 +952,9 @@
       "larger": 0
     },
     "autism": {
-      "regions": 30,
-      "smaller": 24,
-      "larger": 6
+      "regions": 24,
+      "smaller": 20,
+      "larger": 4
     },
     "22q11": {
       "regions": 69,
@@ -984,11 +984,11 @@
   },
   "neurosynth_terms": {
     "function": 254,
-    "population": 45
+    "population": 44
   },
   "nextbrain_structures": {
     "file": "nextbrain.glb",
-    "sha256": "74da5c942ca4d35bfeace61bbe6b209ea16371efa5913de7c78e608b9b3fba7e",
+    "sha256": "761d340f6ea537802d45fcbfe1c61b733348a7761bd4be5bb437ae36ed1beebe",
     "maximum_allowed_displacement_mm": 0.6,
     "regions": [
       {
@@ -3505,6 +3505,14 @@
       }
     ]
   },
+  "nextbrain_volumes": {
+    "median_ratio_to_drawn": {
+      "left": 1.0177305765412537,
+      "right": 1.0146172786410173
+    },
+    "labels": 512,
+    "labels_drawn_under_half": 52
+  },
   "nextbrain_cut_labels": {
     "file": "tissues-nextbrain.volume",
     "sha256": "7e7c95b3ca24a81d7aaffa97e4c640e22ee9f5044080563b0a57cf6920f93f3c",
@@ -3545,7 +3553,7 @@
   },
   "learning_structures": {
     "file": "learning.glb",
-    "sha256": "fdc361f64577408e7e860ab5468028801e5f27fffc85444e10f061151af20d35",
+    "sha256": "19f466081a0ef3fc2c54f66faa0dc2788a15ae889d17196ef5b211ccdf1b8d78",
     "regions": [
       {
         "id": "learning:left:caudate",
@@ -4873,7 +4881,7 @@
     },
     "meshes": {
       "file": "arousal-nuclei.glb",
-      "sha256": "3c24f443c66d633aa86b58cc096dea5c54d0d1d41d58e0f35bc363404711f09b",
+      "sha256": "16167e06c28e8d7bc33bf4dc573434ae913cc1d0b13d174d7865eae304cbe0c2",
       "maximum_allowed_displacement_mm": 0.6,
       "regions": [
         {
@@ -5305,6 +5313,48 @@
           "target_vertices": 127314,
           "sha256": "3ad5bd641c8e988e222d84ce792643b4ef039e428bc1599ff44a8154898e3edb",
           "byte_identical_to_rederivation": true
+        }
+      }
+    },
+    "projection_agreement": {
+      "aparc": {
+        "left": {
+          "parcels": 34,
+          "area_agreeing": 0.951,
+          "dice_median": 0.956,
+          "dice_lowest": {
+            "parcel": "bankssts",
+            "dice": 0.846
+          }
+        },
+        "right": {
+          "parcels": 34,
+          "area_agreeing": 0.949,
+          "dice_median": 0.953,
+          "dice_lowest": {
+            "parcel": "bankssts",
+            "dice": 0.816
+          }
+        }
+      },
+      "aparc.a2009s": {
+        "left": {
+          "parcels": 74,
+          "area_agreeing": 0.848,
+          "dice_median": 0.84,
+          "dice_lowest": {
+            "parcel": "G_subcallosal",
+            "dice": 0.249
+          }
+        },
+        "right": {
+          "parcels": 74,
+          "area_agreeing": 0.823,
+          "dice_median": 0.83,
+          "dice_lowest": {
+            "parcel": "G_subcallosal",
+            "dice": 0.351
+          }
         }
       }
     },

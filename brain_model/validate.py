@@ -664,6 +664,9 @@ def expected_nextbrain_metadata(config, nextbrain_source):
             "voxel_count": int(counts[index]),
             "voxel_size_mm": grid.spacing_mm,
         }
+        notes = nextbrain.region_notes(config, [index], nextbrain.merge_notes(config, index))
+        if notes:
+            regions[region_id]["notes"] = notes
     return regions, grid
 
 
@@ -817,6 +820,9 @@ def validate_nextbrain_regions(config, cut_only, nextbrain_source):
             raise ValueError(f"Cut-only region is not in the label volume: {region_id}")
         if region["voxel_count"] != count:
             raise ValueError(f"Cut-only region voxel count disagrees: {region_id}")
+        index = region["source_label_id"]
+        if region.get("notes") != nextbrain.region_notes(config, [index], nextbrain.merge_notes(config, index)):
+            raise ValueError(f"Cut-only region notes disagree: {region_id}")
         expected = shares.get(region_id)
         if expected is not None:
             if region.get("networks", []) != expected:
@@ -1095,6 +1101,7 @@ def main():
         ),
         **(
             {"nextbrain_structures": validate_nextbrain_structures(config, nextbrain_source),
+             "nextbrain_volumes": nextbrain.validate_posterior_volumes(config, manifest["regions"]),
              "nextbrain_cut_labels": nextbrain.validate_volume(
                  config, tissues["atlases"][nextbrain.ATLAS_ID], nextbrain_source[0]
              ),

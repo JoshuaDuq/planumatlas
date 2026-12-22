@@ -31,6 +31,7 @@ import * as peaks from './areas/peaks.ts';
 import * as receptorComparison from './areas/receptor-comparison.ts';
 import * as signTrace from './areas/sign-trace.ts';
 import * as territoryBrowser from './areas/territory-browser.ts';
+import * as tractProfile from './areas/tract-profile.ts';
 import * as visualFieldPanel from './areas/visualFieldPanel.ts';
 import { TRANSLATIONS } from './index.ts';
 
@@ -74,6 +75,7 @@ const TABLES = {
     'receptor-comparison': receptorComparison.en,
     'sign-trace': signTrace.en,
     'territory-browser': territoryBrowser.en,
+    'tract-profile': tractProfile.en,
   },
   fr: {
     ...TRANSLATIONS.fr,
@@ -110,6 +112,7 @@ const TABLES = {
     'receptor-comparison': receptorComparison.fr,
     'sign-trace': signTrace.fr,
     'territory-browser': territoryBrowser.fr,
+    'tract-profile': tractProfile.fr,
   },
 };
 
