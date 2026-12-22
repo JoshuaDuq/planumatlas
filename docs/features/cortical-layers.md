@@ -1,6 +1,6 @@
 # Cortical layers
 
-For a selected cortical parcel, the region sheet shows how its thickness divides among the six cortical layers and, for twelve Julich-Brain areas, the density of cells in each layer. The layer thicknesses are those of BigBrain, one post-mortem brain, resampled to `fsaverage` and averaged over each atlas parcel as shares of the six layers' sum. The cell densities were counted in image patches of the same brain's sections. The shares reach the brain shown by registration and by parcel name and the densities by the name of their Julich-Brain area, so neither is measured in it. In the **Anatomy** tab, layer IV's share can be painted across the cortex: thick in sensory cortex, thin in motor cortex, the difference cytoarchitectonic areas were drawn on (Fig. 1a,b). Shares are published for 1,220 parcels of five atlases, and two criteria fixed before the run hold in both hemispheres: layer IV is thinner in area 4 than in area 3b, and V1's layer IV share exceeds that of 99.4% of HCP-MMP areas ([Validation](#validation)).
+For a selected cortical parcel, the region sheet shows how its thickness divides among the six cortical layers and, for twelve Julich-Brain areas, the density of cells in each layer. The layer thicknesses are those of BigBrain, one post-mortem brain, resampled to `fsaverage` and averaged over each atlas parcel as shares of the six layers' sum. The cell densities were counted in image patches of the same brain's sections. The shares reach the brain shown by registration and by parcel name and the densities by the name of their Julich-Brain area, so neither is measured in it. In the **Anatomy** tab, layer IV's share can be painted across the cortex (Fig. 1a,b). It is highest in primary visual cortex. It does not set motor cortex apart: area 4's share is near the median of the map, where layers drawn by hand on the same brain leave layer IV almost absent ([Validation](#validation)). Shares are published for 1,220 parcels of five atlases, and two criteria fixed before the run hold in both hemispheres: layer IV is thinner in area 4 than in area 3b, and V1's layer IV share exceeds that of 99.4% of HCP-MMP areas ([Validation](#validation)).
 
 ```{figure} figures/cortical-layers-1-light.webp
 :alt: Four panels. a, the lateral surface of the left hemisphere painted in four steps from pale lilac to deep crimson by layer IV share, with area 4 outlined on the precentral gyrus. b, the medial surface in the same paint, with V1 outlined in the darkest step along the calcarine sulcus. c, the Layers section of Julich-Brain area hOc1, with a six-part bar, the share of each layer and the cells per layer. d, a histogram of layer IV share over the HCP-MMP parcels, in the same four colours, with area 4, area 3b and V1 marked.
@@ -93,10 +93,35 @@ The cell counts below the bars are per area. An area sampled once and attached t
 | Granular and agranular cortex | On HCP-MMP, in both hemispheres, layer IV's share is smaller in area 4 than in area 3b; if not, the layer is not published | passes: left 8.0% < 9.9%, right 7.2% < 11.7% |
 | Primary visual cortex | On HCP-MMP, in both hemispheres, V1's layer IV share is in the highest quarter of areas; if not, the layer is not published | passes: left 20.6% (75th percentile 9.1%), right 24.5% (9.1%) |
 | Reproduction | Parcel values reproduce from the pinned files | passes |
-| `tests/test_cortical_layers.py` | Unpinned files, a falling scale, a patch pinned twice or also unverified refused; thousandths by largest remainder; the gate fails on a swapped area 4 and 3b or V1 below the top quarter, and on shares not summing to 1; excluded and thinly covered parcels left out; densities by the reports' formula; cells counted in layers 1–6 only | passes |
+| `tests/test_cortical_layers.py` | Unpinned files, a falling scale, a patch pinned twice or also unverified refused; thousandths by largest remainder; the gate fails on a swapped area 4 and 3b or V1 below the top quarter, and on shares not summing to 1; excluded and thinly covered parcels left out; densities by the reports' formula; cells counted in layers 1–6 only; the comparison with the hand-drawn layers | passes |
 | `layer-profiles.test.ts` | Published coverage for both anatomies, the contrasting areas, interval boundaries, sorting, selection, cell sample identity and the CSV against the shipped files | passes |
 
 Every criterion was fixed before the run. Every published parcel's thousandths sum to 1000. V1's layer IV share lies above that of 99.4% of the 175 published HCP-MMP areas on the left, and of 99.4% of the 177 on the right.
+
+### Comparison with hand-drawn layers
+
+The image patches behind the cell densities carry layers drawn by hand on sections of the same brain, so their areas give a second estimate of layer IV's share, as its area over the area of the six layers (`data/cortical-layer-cells.json`). It is compared here with the published share of the Julich-Brain area of the same name:
+
+| Julich-Brain area | Hand-drawn, mean (range) | Patches | Published, left / right |
+| :--- | ---: | ---: | ---: |
+| 4a | 1.2% (0.5–2.3) | 9 | 8.6 / 7.8% |
+| 44 | 5.9% (2.8–9.3) | 10 | 7.8 / 8.5% |
+| hOc3d | 6.4% (3.9–10.5) | 9 | 10.4 / 11.2% |
+| FG3 | 6.7% (4.5–9.4) | 10 | 9.3 / 8.5% |
+| FG4 | 6.8% (5.2–9.5) | 10 | 8.5 / 8.8% |
+| hOc5 | 7.0% (5.3–9.8) | 8 | 9.5 / 8.7% |
+| hOc4d | 7.1% (6.1–8.4) | 11 | 10.0 / 10.6% |
+| FG1 | 7.3% (5.7–10.4) | 11 | 11.4 / 10.5% |
+| hOc2 (V2) | 7.8% (6.4–10.1) | 5 | 19.8 / 16.1% |
+| Fp1 | 8.0% (5.9–10.5) | 11 | 5.4 / 5.3% |
+| 7P | 9.0% (6.2–11.7) | 10 | 10.1 / 10.1% |
+| hOc1 (V1) | 33.5% (22.7–40.2) | 10 | 21.9 / 23.6% |
+
+Both estimates put V1 first. Below it they do not order the areas alike (Spearman ρ over the twelve areas 0.48 on the left, p = 0.11, and 0.44 on the right, p = 0.15). The published share exceeds the hand-drawn one in ten areas. The largest gaps are in V2, whose published share lies near V1's, and in motor area 4a, the area with the least layer IV by hand. On HCP-MMP, area 4's share is at the 49th percentile of the published areas on the left and the 30th on the right. The criteria above ask only that it lie below area 3b's.
+
+A patch is a small piece of one section and the published share is a mean over the whole parcel, which may account for part of the difference. Wagstyl et al. (2020) report that the network's confidence is lowest for layer IV and that this layer is often the hardest to identify by eye.
+
+### Reproduction and coverage
 
 Three checks stand behind the reproduction row. Two runs gave the same file, and an independent per-vertex recomputation of every HCP-MMP parcel differed by at most 0.7 thousandths (rounding); both were done once when the layer was built and are recorded in no file. `brain_model.validate` recomputes the file and the manifest record from the pinned files.
 
@@ -126,7 +151,7 @@ Mean cell densities per (0.1 mm)³ in layer IV are 49.9 in area 4a (9 patches), 
 
 ## Limitations
 
-The layers are those of one brain examined post mortem, a man of 65 as Wagstyl et al. (2020) give the donor. Its six layers were segmented by a neural network at 83% per-point accuracy on held-out test folds, before post-processing (Wagstyl et al. 2020).
+The layers are those of one brain examined post mortem, a man of 65 as Wagstyl et al. (2020) give the donor. Its six layers were segmented by a neural network at 83% per-point accuracy on held-out test folds, before post-processing (Wagstyl et al. 2020). Its confidence is lowest for layer IV. A low published share of layer IV does not mark agranular cortex, and a high one next to V1 may overstate layer IV ([Comparison with hand-drawn layers](#comparison-with-hand-drawn-layers)).
 
 They are another brain's layers, shown at the matching place by registration (BigBrainWarp's `fsaverage` resampling) and by parcel name. Nothing is measured in this brain.
 

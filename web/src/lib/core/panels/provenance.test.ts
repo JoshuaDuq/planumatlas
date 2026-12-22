@@ -22,6 +22,10 @@ const hrefs = (rows: ProvenanceRow[]) =>
     .map((item) => item.link?.href)
     .filter(Boolean);
 
+const doi = (id: string) => ({
+  link: { href: `https://doi.org/${id}`, text: `doi.org/${id}` },
+});
+
 test('every link in the provenance sheet comes from the published records', () => {
   const rows = provenanceRows(manifest, { lang: 'en', ...urls });
   const published = JSON.stringify(manifest);
@@ -226,9 +230,6 @@ test('PROV-01 the published cdmd manifest gives one row per record, in order', (
   );
   assert.deepEqual(provenanceRows({}), []);
   const supplemental = rowOf(published('en'), 'Supplemental layers').items;
-  const doi = (id: string) => ({
-    link: { href: `https://doi.org/${id}`, text: `doi.org/${id}` },
-  });
   assert.deepEqual(supplemental, [
     {
       text: 'PAM50 cord atlas on this spinal cord',
@@ -246,13 +247,11 @@ test('PROV-01 the published cdmd manifest gives one row per record, in order', (
       },
     },
     {
-      text: 'Harvard Ascending Arousal Network Atlas 2.0',
+      text: 'SegmentAAN arousal nuclei (Olchanyi et al. 2025)',
       note: "FreeSurfer Software License · Arousal nuclei segmented on this brain with FreeSurfer 8.2's SegmentAAN (Olchanyi et al. 2025)",
     },
-    doi('10.5061/dryad.zw3r228d2'),
-    doi('10.1097/NEN.0b013e3182588293'),
-    doi('10.1126/scitranslmed.adj4303'),
     doi('10.1002/hbm.70357'),
+    doi('10.1126/scitranslmed.adj4303'),
     {
       link: {
         href: '/neuroatlas/models/cdmd/../licenses/FreeSurfer.html',
@@ -297,7 +296,7 @@ test('PROV-03 the subject, its reconstruction and the source files are named in 
   assert.deepEqual(
     rowOf(en, 'Published files').items.map((item) => [item.link!.text, item.note]),
     [
-      ['manifest.json', '111 source files, each with a SHA-256 checksum'],
+      ['manifest.json', '112 source files, each with a SHA-256 checksum'],
       ['anatomies.json', 'Index of the published anatomies'],
     ],
   );
@@ -439,7 +438,7 @@ test('PROV-24 the cortical layers row names the layers, their licence and each c
   ]);
 });
 
-test('PROV-25 registered maps lead with the landing benchmark and its rule, then each map’s own check', () => {
+test('PROV-25 registered maps lead with the landing benchmark and its rule, then each map’s licence, check and paper', () => {
   const checks = {
     subcortical_dice: { 'thalamus-left': 0.8, 'thalamus-right': 0.9, 'caudate-left': 0.86 },
     cortex_dice: 0.7373,
@@ -465,14 +464,20 @@ test('PROV-25 registered maps lead with the landing benchmark and its rule, then
     },
     arterial_territories: {
       label: 'Arterial territories (Liu et al. 2023)',
+      license: 'CC BY-SA 4.0',
+      citation: 'https://doi.org/10.1038/s41597-022-01923-0',
       registration: { ventricle_dice: { left: 0.6824, right: 0.7351 } },
     },
     striatal_networks: {
       label: 'Striatal networks (Choi et al. 2012)',
+      license: 'FreeSurfer Software License',
+      citation: 'https://doi.org/10.1152/jn.00270.2012',
       registration: { striatum_dice_mean: 0.8764 },
     },
     cerebellar_functions: {
       label: 'Functional cerebellar regions (Nettekoven et al. 2024)',
+      license: 'CC BY-NC 3.0',
+      citation: 'https://doi.org/10.1038/s41467-024-52371-w',
       registration: { lobule_dice_mean: 0.6506 },
     },
   } as unknown as Partial<Manifest>;
@@ -483,21 +488,24 @@ test('PROV-25 registered maps lead with the landing benchmark and its rule, then
         {
           text: 'Fine structures through registration (MNI152NLin2009cAsym)',
           note:
-            'The template’s own 1\u202f510 fine structures, carried by the published registration, land a median 1.2\u202fmm from this brain’s own, nine in ten within 2.9\u202fmm. An upper bound: it includes the disagreement between two segmentations. ' +
+            'The template’s own 1\u202f510 fine structures, carried by the published registration, land a median 1.2\u202fmm from this brain’s own, nine in ten within 2.9\u202fmm. That distance includes the disagreement between two segmentations. ' +
             'Median overlap (Dice) by the structure’s volume: 0.20 under 100\u202fmm³, 0.60 under 2\u202f000\u202fmm³, 0.64 above. ' +
             'A structure under 100\u202fmm³ takes no shares from a registered map: it names what lies within 3\u202fmm of it.',
         },
         {
           text: 'Arterial territories (Liu et al. 2023)',
-          note: 'Overlap (Dice) of the atlas’s ventricles with this brain’s: 0.68 left, 0.74 right.',
+          note: 'CC BY-SA 4.0 · Overlap (Dice) of the atlas’s ventricles with this brain’s: 0.68 left, 0.74 right.',
+          ...doi('10.1038/s41597-022-01923-0'),
         },
         {
           text: 'Functional cerebellar regions (Nettekoven et al. 2024)',
-          note: 'Overlap (Dice) of the template’s lobules with this brain’s: 0.65 on average.',
+          note: 'CC BY-NC 3.0 · Overlap (Dice) of the template’s lobules with this brain’s: 0.65 on average.',
+          ...doi('10.1038/s41467-024-52371-w'),
         },
         {
           text: 'Striatal networks (Choi et al. 2012)',
-          note: 'Overlap (Dice) of the template’s striatum with this brain’s: 0.88 on average.',
+          note: 'FreeSurfer Software License · Overlap (Dice) of the template’s striatum with this brain’s: 0.88 on average.',
+          ...doi('10.1152/jn.00270.2012'),
         },
         {
           text: 'Published coordinates · MNI152NLin2009cAsym',

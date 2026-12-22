@@ -61,6 +61,9 @@
   const reported = $derived(region ? reportedRegion(disorders, region.id, units) : null);
   const effects = $derived(reported ? effectsOf(disorders!, reported) : []);
   const measure = $derived(reported?.startsWith('aseg:') ? 'volume' : 'thickness');
+  const withheld = $derived(
+    disorders?.disorders.flatMap((disorder) => disorder.withheld?.[measure]?.[lang] ?? []) ?? [],
+  );
   const shown = $derived(disorders?.disorders.find((disorder) => disorder.id === painted) ?? null);
   const color = (d: number) => `rgb(${dColor(disorders!, d).join(' ')})`;
   function effectSize(d: number) {
@@ -87,11 +90,14 @@
       {/if}
       {#if effects.length}
         <ul class="network-list" data-disorder-effects>
-          {#each effects as { disorder, d } (disorder.id)}
+          {#each effects as { disorder, d, study, inPaper } (disorder.id)}
             {@const name = disorder.name[lang]}
-            {@const population = disorder.measures[measure].population?.[lang]}
-            {@const direction = copy.direction[measure][d < 0 ? 'smaller' : 'larger']}
-            {@const meta = [direction, population].filter(Boolean).join(' · ')}
+            {@const meta = [
+              copy.direction[measure][d < 0 ? 'smaller' : 'larger'],
+              study.population?.[lang],
+              study.pooled ? copy.pooled : null,
+              inPaper ? null : copy.beyondPaper,
+            ].filter(Boolean)}
             <li class="network-row disorder-row">
               <Swatch colour={color(d)} />
               {#if onpaint}
@@ -99,14 +105,14 @@
                   type="button"
                   class="network-row-name disorder-name"
                   aria-pressed={painted === disorder.id}
-                  aria-label={copy.paint(name, [direction, population].filter(Boolean).join(', '))}
+                  aria-label={copy.paint(name, meta.join(', '))}
                   onclick={() => onpaint(disorder.id)}
                 >
-                  {name} <span class="disorder-meta">{meta}</span>
+                  {name} <span class="disorder-meta">{meta.join(' · ')}</span>
                 </button>
               {:else}
                 <span class="network-row-name">
-                  {name} <span class="disorder-meta">{meta}</span>
+                  {name} <span class="disorder-meta">{meta.join(' · ')}</span>
                 </span>
               {/if}
               <span class="network-share measure">{effectSize(d)}</span>
@@ -121,24 +127,30 @@
         <div class="disorder-status" role="status">
           <p>
             {copy.shown(shown.name[lang])}
-            {#if cohort.patients !== null && cohort.controls !== null}
-              {copy.cohort(grouped(cohort.patients), grouped(cohort.controls))}.
+            {#if cohort}
+              {#if cohort.patients !== null && cohort.controls !== null}
+                {copy.cohort(grouped(cohort.patients), grouped(cohort.controls))}.
+              {/if}
+              {cohort.note?.[lang]}
+              <a
+                href="https://pubmed.ncbi.nlm.nih.gov/{cohort.pmid}/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {copy.paper}<span class="visually-hidden">
+                  {` ${t(lang, 'link').newTab}`}
+                </span>{@render iconGraphic('external-link')}
+              </a>
             {/if}
-            <a
-              href="https://pubmed.ncbi.nlm.nih.gov/{cohort.pmid}/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {copy.paper}<span class="visually-hidden">
-                {` ${t(lang, 'link').newTab}`}
-              </span>{@render iconGraphic('external-link')}
-            </a>
           </p>
           <button type="button" class="disorder-restore" onclick={onrestore}>
             {t(lang, 'clinical').restore}
           </button>
         </div>
       {/if}
+      {#each withheld as reason (reason)}
+        <p class="detail-note">{reason}</p>
+      {/each}
       <p class="detail-note">{copy.note(percent(disorders!.false_discovery_rate, lang))}</p>
       <p class="detail-note">{copy.basis[measure]}</p>
       <div class="stimulation-sources">

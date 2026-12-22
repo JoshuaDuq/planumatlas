@@ -98,6 +98,10 @@ The values are a group average of healthy young adults at rest. They do not desc
 
 A correlation is not a connection: two areas can correlate through a third, or through shared noise.
 
+Values on Julich-Brain rise with the size of the areas. Each area's signal is the mean over its voxels, and a mean over more voxels carries less voxel noise. The cortical areas hold 12 to 1,558 voxels of 2 mm (median 218), and an area's mean $r$ follows its voxel count (Spearman $\rho$ 0.57 over 278 areas, 0.61 without orbitofrontal and ventral temporal cortex). [Achard et al. (2023)](../reference/references.md#group-data-and-templates) report 0.55 for this estimator, the correlation of averages, on other data. Over all pairs, $r$ follows the product of the two sizes ($\rho$ 0.44) and not the distance between the areas ($\rho$ −0.04).
+
+Large areas therefore rank high in most lists: the median partner in a top ten holds 408 voxels. Median $r$ between an area and its homologue is 0.07 where the smaller of the two holds under 25 voxels and 0.59 where it holds 200 or more, and the homologue ranks first for 16% of areas. The low homologue ranks are not a label error: the area whose correlations best match an area's mirrored ones is its homologue in 78% of areas, and among the five best in 98%. The values are published as measured, with no correction for size. These measurements were made on 2026-12-21 and are stored in no published file.
+
 The values depend on preprocessing. Without global signal regression nearly every pair is positive, so the floor separates the stronger half where zero would not.
 
 An area takes the parcel of its name. The dataset placed Julich-Brain's volumetric map on a 2 mm MNI152 grid, whereas this surface carries the `fsaverage` map.

@@ -17,6 +17,9 @@ export interface Domain {
   group: string;
   overview: boolean;
   color: Rgb;
+  /** What the term's abstracts are about, where that departs from the name; with its French. */
+  studies_note?: string;
+  studies_note_fr?: string;
   [field: string]: unknown;
 }
 
@@ -48,6 +51,8 @@ export interface DomainMember {
   z: number;
   /** On a share atlas, the share of the region lying in HCP-MMP areas that reach the function. */
   share?: number;
+  /** On the one domain the overview draws the area as: its association z there, the highest of theirs. */
+  association?: number;
 }
 
 /** A function or term as a region lists it. */
@@ -99,6 +104,8 @@ export interface NeuropsychDomains {
   unit_atlas: string;
   units: Record<string, string>;
   threshold_z: number;
+  /** The lowest association z that colours an area in the overview. */
+  association_z: number;
   z_scale: ZBand[];
   groups: DomainGroup[];
   domains: Domain[];
@@ -122,10 +129,10 @@ export interface NeuropsychDomains {
 
 /**
  * Each HCP-MMP area's neuropsychological domains: those whose meta-analytic
- * association reaches the published threshold there, strongest first.
+ * consistency reaches the published threshold there, strongest first.
  */
 
-/** The overview the Functions list opens with: every area drawn as its strongest overview domain. */
+/** The overview the Functions list opens with: each area drawn as the overview domain highest on the association test there. */
 export const ALL_DOMAINS = 'all';
 
 /** A searched Neurosynth term's function id is its term after this prefix. */
@@ -337,6 +344,19 @@ function validateTerms(
   };
 }
 
+/** At most one member is the overview's, an overview domain whose association z reaches the floor. */
+const validOverview = (partition: NeuropsychDomains, members: DomainMember[]) => {
+  const drawn = members.filter((member) => member.association !== undefined);
+  return (
+    drawn.length <= 1 &&
+    drawn.every(
+      ({ domain, association }) =>
+        association! >= partition.association_z &&
+        partition.domains.some(({ id, overview }) => id === domain && overview),
+    )
+  );
+};
+
 const validShare = (partition: NeuropsychDomains, share: number) =>
   share >= partition.share_floor && share <= 1;
 
@@ -451,7 +471,8 @@ export function validateNeuropsychDomains(
         region?.atlas !== atlas ||
         region.kind !== 'cortex' ||
         !members.length ||
-        members.some((member) => !ids.has(member.domain) || !(member.z >= partition.threshold_z))
+        members.some((member) => !ids.has(member.domain) || !(member.z >= partition.threshold_z)) ||
+        !validOverview(partition, members)
       ) {
         throw new Error(`Invalid neuropsychological-domain assignment: ${id}`);
       }
@@ -466,7 +487,8 @@ export function validateNeuropsychDomains(
     if (
       !scored ||
       !members.length ||
-      members.some((member) => !ids.has(member.domain) || !(member.z >= partition.threshold_z))
+      members.some((member) => !ids.has(member.domain) || !(member.z >= partition.threshold_z)) ||
+      !validOverview(partition, members)
     ) {
       throw new Error(`Invalid neuropsychological-domain assignment: ${id}`);
     }
@@ -540,8 +562,8 @@ const membersOf = (partition: NeuropsychDomains, regionId: string): DomainMember
 };
 
 /**
- * An area's domains with their z, in the published order (strongest share of the domain's cortical
- * peak first, which the overview paint reads); the lists reorder them by z (`functionsAt`).
+ * An area's domains with their z, in the published order: highest z first, or share times z on a
+ * share atlas.
  */
 export const domainsOf = (
   partition: NeuropsychDomains | null | undefined,
@@ -553,10 +575,20 @@ export const domainsOf = (
     ...(member.share === undefined ? {} : { share: member.share }),
   }));
 
+/** The domain the overview draws an area as; null where no association z reaches the floor. */
+function overviewDomain(partition: NeuropsychDomains, members: DomainMember[]): Domain | null {
+  const drawn = members.find((member) => member.association !== undefined);
+  return drawn ? (domainRecord(partition, drawn.domain) as Domain) : null;
+}
+
+/** The domain a region is drawn as in the overview, on its atlas's own table. */
+export const overviewAt = (partition: NeuropsychDomains, regionId: string) =>
+  overviewDomain(partition, membersOf(partition, regionId));
+
 /**
  * A region's list order: highest z first, measured 2026-11-10 (the expected function first in 5 of 7
- * test regions, where share of peak managed 2). On a share atlas, share times z, measured 2026-11-23
- * (8 of 10, where share then z managed 6): a whole area counts as a share of one.
+ * test regions, where the share of each function's peak managed 2). On a share atlas, share times z,
+ * measured 2026-11-23 (8 of 10, where share then z managed 6): a whole area counts as a share of one.
  */
 const listed = (a: RegionFunction, b: RegionFunction) =>
   (b.share ?? 1) * b.z - (a.share ?? 1) * a.z;
@@ -749,9 +781,9 @@ export function zBand(partition: NeuropsychDomains, z: number): ZBand | undefine
 }
 
 /**
- * The model paint for `ALL_DOMAINS`, each area in its strongest overview domain's colour; for one
- * domain or searched term alone, each area in its z-scale band's colour; for a comparison, each area
- * in the colour of the one function reaching it, or the shared colour. Each teaching unit takes its
+ * The model paint for `ALL_DOMAINS`, each area in the colour of its overview domain; for one domain
+ * or searched term alone, each area in its z-scale band's colour; for a comparison, each area in the
+ * colour of the one function reaching it, or the shared colour. Each teaching unit takes its
  * structure's colour.
  */
 export function domainPaint(
@@ -779,12 +811,9 @@ export function domainPaint(
     for (const { region, z } of domainAreas(partition, id, atlas))
       if (z >= from) colors.set(region, zBand(partition, z)!.color);
   } else {
-    // Each region in its first overview function, in the published share-of-peak order.
     for (const [region, members] of Object.entries(assignedOn(partition, atlas))) {
-      const first = members.find(
-        (member) => (domainRecord(partition, member.domain) as Domain).overview,
-      );
-      if (first) colors.set(region, (domainRecord(partition, first.domain) as Domain).color);
+      const drawn = overviewDomain(partition, members);
+      if (drawn) colors.set(region, drawn.color);
     }
   }
   for (const [unit, structure] of Object.entries(partition.units)) {

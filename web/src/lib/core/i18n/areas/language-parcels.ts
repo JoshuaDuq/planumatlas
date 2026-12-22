@@ -29,7 +29,7 @@ export const en = {
   bar: 'Choose a threshold. Each bar shows the share of the whole region that certainly reaches it.',
   atPeak: 'People per voxel at the stored maximum',
   ties: 'Voxels tied at this value',
-  location: 'First in file order · surface RAS',
+  location: 'First in file order',
   show: 'Show maximum on linked MRI',
   stage: (atlas: string) =>
     'Linked MRI keeps ' +
@@ -44,7 +44,7 @@ export const en = {
     'The stored byte is the participant fraction times 255, rounded. For byte q we keep whole counts within (q ± 0.5) × 804 / 255, allowing 0.01 participant of source rounding on each side. The bounds describe storage precision only.',
   grid: 'Planum matches 1 mm³ voxel centres in the two grids. Destrieux uses the original cortical labels. The other atlases use surface labels projected into the ribbon. Every voxel of a region counts in its denominator, including zeros and voxels outside the map. Unassigned voxels stay separate.',
   limits:
-    'The table measures volume. The main panel measures surface area. Missing coverage cannot rule out language involvement. Coordinates use this anatomy’s FreeSurfer axes.',
+    'The table measures volume. The main panel measures surface area. Missing coverage cannot rule out language involvement.',
   export: 'Download CSV',
   scope: 'All regions and gaps in the selected hemisphere or hemispheres, regardless of search.',
   loading: 'Reading the language and label grids…',
@@ -82,7 +82,7 @@ export const fr: typeof en = {
   bar: 'Choisir un seuil. Chaque barre indique la part de la région entière qui l’atteint avec certitude.',
   atPeak: 'Personnes par voxel au maximum enregistré',
   ties: 'Voxels à cette valeur',
-  location: 'Premier du fichier · RAS de surface',
+  location: 'Premier du fichier',
   show: 'Voir le maximum sur l’IRM liée',
   stage: (atlas) =>
     'L’IRM liée conserve ' +
@@ -97,7 +97,7 @@ export const fr: typeof en = {
     'L’octet contient la fraction des personnes multipliée par 255 puis arrondie. Pour un octet q, on retient les entiers dans (q ± 0,5) × 804 / 255 avec une tolérance de 0,01 personne de chaque côté pour l’arrondi à la source. Ces bornes décrivent uniquement la précision du stockage.',
   grid: 'Planum fait coïncider les centres des voxels de 1 mm³ des deux grilles. Destrieux utilise les étiquettes corticales d’origine. Les autres atlas projettent les étiquettes de surface dans le ruban. Le dénominateur inclut tous les voxels de la région, y compris les zéros et les voxels hors de la carte. Les voxels sans attribution restent à part.',
   limits:
-    'Le tableau mesure un volume. Le volet principal mesure une surface. Une absence de couverture ne permet pas d’exclure un rôle dans le langage. Les coordonnées suivent les axes FreeSurfer de cette anatomie.',
+    'Le tableau mesure un volume. Le volet principal mesure une surface. Une absence de couverture ne permet pas d’exclure un rôle dans le langage.',
   export: 'Télécharger le CSV',
   scope:
     'Toutes les régions et les zones sans attribution des hémisphères choisis, quelle que soit la recherche.',

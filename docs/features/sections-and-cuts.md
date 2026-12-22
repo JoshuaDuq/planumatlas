@@ -80,7 +80,7 @@ A cap point takes the label with the largest summed trilinear weight over its ei
 
 ### Plane geometry
 
-Positions are in FreeSurfer surface RAS (right, anterior, superior) millimetres. Normals are +R (sagittal), +A (coronal) and +S (axial). An oblique normal is
+Positions are computed in FreeSurfer surface RAS (right, anterior, superior) millimetres. On the [MNI template](mni-template.md#its-own-coordinate-space) they are shown and typed in MNI152NLin2009cAsym millimetres. Normals are +R (sagittal), +A (coronal) and +S (axial). An oblique normal is
 
 $$\mathbf{n} = (\sin t \cos a,\ \sin t \sin a,\ \cos t)$$
 
@@ -88,7 +88,7 @@ for tilt $t \in [0°, 90°]$ and azimuth $a \in [-180°, 180°]$. The offset ran
 
 ## Display
 
-**Section** chooses **Full brain**, **Sagittal**, **Coronal**, **Axial** or **Oblique**. It offers no labels of its own, and the section bar names those the stage puts on the cut (for example `1 mm grid, derived HCP labels`). The section bar sets the offset (0.5 mm steps), and for an oblique plane tilt and azimuth (1° steps, default 30° each). **Reverse side** keeps the other half. The camera turns to face the cut.
+**Section** chooses **Full brain**, **Sagittal**, **Coronal**, **Axial** or **Oblique**. It offers no labels of its own, and the section bar names those the stage puts on the cut and the space of the positions (for example `1 mm grid, derived HCP labels, surface RAS coordinates`). The section bar sets the offset (0.5 mm steps), and for an oblique plane tilt and azimuth (1° steps, default 30° each). **Reverse side** keeps the other half. The camera turns to face the cut.
 
 Caps follow **Colour** as the surfaces do (`paintSolids`). With **Colour** set to Tissue, and only then, the subject's T1-weighted MRI scan modulates the lit face:
 
@@ -98,7 +98,7 @@ with $T_1$ the scan's intensity at the cap point and $s$ = `intensity.cut_streng
 
 Drawn [tracts](tracts.md) are laid on the cut. Each drawn bundle is clipped to the slab 2 mm either side of the plane (`TRACT_SLAB_MM`), tested on its real points, and flattened onto the face 0.5 mm toward the cut-away side (`FACE_LIFT_MM`), so the cap does not hide it. The bundle keeps its direction colours. The face moves with the cut, and without a cut there is none. [Linked MRI](linked-mri.md) draws the same 2 mm slab on each slice.
 
-The URL keys are `cut` (`sagittal`, `coronal`, `axial`, `oblique`), `pos` (mm, to 0.1), `rev`, `tilt` and `az`. The labels need no key, because `atlas`, `colors` and `detail` decide them. An older link's `cuts` is ignored.
+The URL keys are `cut` (`sagittal`, `coronal`, `axial`, `oblique`), `pos` (surface RAS mm on every brain, to 0.01), `rev`, `tilt` and `az`. The labels need no key, because `atlas`, `colors` and `detail` decide them. An older link's `cuts` is ignored.
 
 ## Validation
 

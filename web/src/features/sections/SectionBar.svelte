@@ -27,7 +27,7 @@
   import { ARIA_KEYSHORTCUTS } from '../../lib/controller/keymap.ts';
   import { singleKeyShortcut } from '../../lib/ui/single-key-shortcut.ts';
   import { cutPosition, parseDecimal, withUnit } from '../../lib/core/format.ts';
-  import { t } from '../../lib/core/i18n/index.ts';
+  import { cutCopy, t } from '../../lib/core/i18n/index.ts';
   import type { StageLayout } from '../../lib/state/stage-layout.svelte.ts';
   import type { View } from '../../lib/state/view.svelte.ts';
   import { PHONE_QUERY, type Language } from '../../lib/types/index.ts';
@@ -66,7 +66,7 @@
   const anglesId = `cut-angles-${uid}`;
   const errorId = `cut-error-${uid}`;
 
-  const copy = $derived(t(lang, 'cuts'));
+  const copy = $derived(cutCopy(lang, controls.mni));
   const plane = $derived(controls.plane);
   const shown = $derived(plane !== 'off' && !tractReference);
   const pending = $derived(controls.pending);
@@ -139,6 +139,7 @@
       state: controls.state,
       active: controls.active,
       offset: readout(controls.offset),
+      mni: controls.mni,
       spacing: controls.spacing,
       surfaceColor: view.surfaceColor,
       paint: view.paint,
@@ -430,7 +431,7 @@
             }}
             onchange={(event) => commitNumber(event.currentTarget)}
           />
-          <span class="cut-unit" aria-hidden="true">mm</span>
+          <span class="cut-unit" aria-hidden="true">{copy.unit}</span>
           <button
             bind:this={more}
             type="button"

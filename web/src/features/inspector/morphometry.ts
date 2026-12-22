@@ -1,6 +1,7 @@
 import type { Language, Manifest, Region } from '../../lib/types/index.ts';
 import type { RegionThickness } from '../../lib/core/catalog/cortical-thickness.ts';
 import { labelOf } from '../../lib/core/catalog/labels.ts';
+import { regionVolume } from '../../lib/core/catalog/region-volume.ts';
 import { encodeCsv } from '../../lib/core/csv.ts';
 import { cortical, sets } from './morphometry-atlases.ts';
 
@@ -77,7 +78,7 @@ function sample(
       return null;
     return { value: value.mean, sd: value.sd };
   }
-  const value = measure === 'area' ? region.surface_area_mm2 : region.segmentation_volume_mm3;
+  const value = measure === 'area' ? region.surface_area_mm2 : regionVolume(region);
   return positive(value) ? { value, sd: undefined } : null;
 }
 

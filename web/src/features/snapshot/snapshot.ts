@@ -3,9 +3,9 @@
 // colour keys, and a caption
 // naming subject, labels, colouring and view or section.
 import { tick } from 'svelte';
-import { cutPosition, decimal, withUnit } from '../../lib/core/format.ts';
+import { decimal, millimetres } from '../../lib/core/format.ts';
 import { codeOf } from '../../lib/core/i18n/errors.ts';
-import { atlasSwitchLabel, circuitMapName, t } from '../../lib/core/i18n/index.ts';
+import { atlasSwitchLabel, circuitMapName, cutCopy, t } from '../../lib/core/i18n/index.ts';
 import type { CircuitMap } from '../../lib/core/learning/session.ts';
 import { subjectName } from '../../lib/core/panels/header.ts';
 import type { SceneCommands } from '../../lib/core/state/scene-commands.ts';
@@ -37,8 +37,10 @@ export type CaptionLine = Run[][];
 
 export interface SnapshotSection {
   plane: Exclude<CutMode, 'off'>;
-  /** Millimetres along the plane's normal. */
+  /** The reader's millimetres along the plane's normal. */
   offset: number;
+  /** Those millimetres are the MNI template's rather than surface RAS. */
+  mni?: boolean;
   /** A position explicitly entered for the applied plane, in millimetres. */
   exactOffset?: number;
   tilt: number;
@@ -105,16 +107,16 @@ export function snapshotCaption(
         ].map((text) => fact(text)),
       ];
   if (section) {
-    const cuts = t(lang, 'cuts');
+    const cuts = cutCopy(lang, section.mni === true);
     const line = [
       fact(cuts.sectionNames[section.plane]),
       fact(
-        withUnit(
-          section.exactOffset === undefined
-            ? decimal(section.offset, 1, lang, { signed: true })
-            : cutPosition(section.exactOffset, lang, true),
-          'mm',
-          lang,
+        cuts.at(
+          millimetres(
+            section.exactOffset ?? section.offset,
+            lang,
+            section.exactOffset !== undefined,
+          ),
         ),
       ),
     ];

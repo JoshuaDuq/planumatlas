@@ -26,7 +26,7 @@ export const en = {
   paint: 'Paint layer IV across the cortex',
   compare: 'Compare cortical layers',
   shown: 'On the brain: layer IV’s share of the cortex’s thickness, from BigBrain.',
-  note: 'A neural network segmented six cortical layers in BigBrain, the post-mortem brain of a 65-year-old man. Before postprocessing, it correctly classified an average of 83% of points in held-out test regions. Registration and parcel names transfer these estimates to the brain shown here.',
+  note: 'A neural network segmented six cortical layers in BigBrain, the post-mortem brain of a 65-year-old man. Before postprocessing, it correctly classified an average of 83% of points in held-out test regions. Its confidence is lowest for layer IV: it gives motor area 4a about 8%, where layers drawn by hand on the same brain give 1%. Registration and parcel names transfer these estimates to the brain shown here.',
   basis:
     'Each share is the layer’s area-weighted mean thickness divided by the sum for all six layers. Uniform shrinkage cancels out in this ratio.',
   failed: 'The layers could not be downloaded.',
@@ -55,7 +55,7 @@ export const fr: typeof en = {
   paint: 'Peindre la couche IV sur tout le cortex',
   compare: 'Comparer les couches corticales',
   shown: 'Sur le cerveau : la part de la couche IV dans l’épaisseur du cortex, d’après BigBrain.',
-  note: 'Un réseau de neurones a segmenté les six couches corticales de BigBrain, le cerveau d’un homme de 65 ans examiné après sa mort. Avant le post-traitement, il a correctement classé en moyenne 83 % des points des régions de test exclues de l’entraînement. Le recalage et le nom des parcelles permettent de reporter ces estimations sur le cerveau affiché.',
+  note: 'Un réseau de neurones a segmenté les six couches corticales de BigBrain, le cerveau d’un homme de 65 ans examiné après sa mort. Avant le post-traitement, il a correctement classé en moyenne 83 % des points des régions de test exclues de l’entraînement. Sa confiance est la plus faible pour la couche IV : il en donne environ 8 % dans l’aire motrice 4a, contre 1 % pour les couches tracées à la main sur ce même cerveau. Le recalage et le nom des parcelles permettent de reporter ces estimations sur le cerveau affiché.',
   basis:
     'Chaque part est l’épaisseur moyenne de la couche, pondérée par la surface, divisée par la somme des moyennes des six couches. Une rétraction uniforme du tissu ne change pas ce rapport.',
   failed: 'Les couches n’ont pas pu être téléchargées.',

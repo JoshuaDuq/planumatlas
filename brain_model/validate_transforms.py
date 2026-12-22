@@ -12,6 +12,10 @@ from scipy.spatial import cKDTree
 
 from .layers import networks
 from .sources import HEMISPHERES, ROOT, SUBJECT_ANNOTATIONS, sha256, tract_catalog
+from .surfaces.registration import resample_surface_labels
+
+# Entries of the FreeSurfer parcellations that are no cortical parcel.
+NOT_PARCELS = (b"", b"unknown", b"Unknown", b"corpuscallosum", b"Medial_wall")
 
 
 def projected_annotation_names(config):
@@ -49,6 +53,45 @@ def validate_projected_annotations(config):
                     "sha256": sha256(committed),
                     "byte_identical_to_rederivation": True,
                 }
+    return report
+
+
+def projection_agreement(config):
+    """How far a parcellation carried by the spheres lands from the brain's own.
+
+    Destrieux and Desikan-Killiany exist on both brains: fsaverage's labels are carried as the
+    group atlases are and scored against the subject's, by pial area.
+    """
+    source = config["anatomy"]["hcp_source_directory"]
+    target = config["source_directory"]
+    report = {}
+    for name in sorted(SUBJECT_ANNOTATIONS):
+        report[name] = {}
+        for prefix, hemisphere in HEMISPHERES.items():
+            labels, _, names = read_annot(source / "label" / f"{prefix}.{name}.annot")
+            own_labels, _, own_names = read_annot(target / "label" / f"{prefix}.{name}.annot")
+            source_sphere, _ = read_geometry(source / "surf" / f"{prefix}.sphere.reg")
+            target_sphere, _ = read_geometry(target / "surf" / f"{prefix}.sphere.reg")
+            carried = resample_surface_labels(source_sphere, target_sphere, labels)
+            vertices, faces = read_geometry(target / "surf" / f"{prefix}.pial")
+            triangles = vertices[faces]
+            areas = np.linalg.norm(np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0]), axis=1) / 2
+            area = np.bincount(faces.ravel(), np.repeat(areas / 3, 3), len(vertices))
+            # Entry -1 is an unlabelled vertex; the medial wall is no parcel.
+            carried = np.array([*names, b""])[carried]
+            own = np.array([*own_names, b""])[own_labels]
+            cortex = ~np.isin(own, NOT_PARCELS)
+            dice = {}
+            for parcel in np.unique(own[cortex]):
+                both = area[(carried == parcel) & (own == parcel)].sum()
+                dice[parcel.decode()] = 2 * both / (area[carried == parcel].sum() + area[own == parcel].sum())
+            lowest = min(dice, key=dice.get)
+            report[name][hemisphere] = {
+                "parcels": len(dice),
+                "area_agreeing": round(float(area[cortex & (carried == own)].sum() / area[cortex].sum()), 3),
+                "dice_median": round(float(np.median(list(dice.values()))), 3),
+                "dice_lowest": {"parcel": lowest, "dice": round(float(dice[lowest]), 3)},
+            }
     return report
 
 
@@ -108,6 +151,7 @@ def validate_transforms(config):
     report = {}
     if "project_hcp_from" in config["anatomy"]:
         report["projected_annotations"] = validate_projected_annotations(config)
+        report["projection_agreement"] = projection_agreement(config)
     if tract_catalog(config) is not None:
         report["diffusion_space"] = validate_diffusion_space(config)
     return report

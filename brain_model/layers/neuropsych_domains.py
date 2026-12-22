@@ -77,6 +77,8 @@ def read_definition(path=DEFINITION):
             raise ValueError(f"{domain['id']}: unknown group {domain['group']}")
         if not isinstance(domain.get("overview", False), bool):
             raise ValueError(f"{domain['id']}: overview must be true or false")
+        if bool(domain.get("studies_note")) != bool(domain.get("studies_note_fr")):
+            raise ValueError(f"{domain['id']}: a note on its studies needs both languages")
         color = domain["color"]
         if (len(color) != 3
                 or any(not isinstance(value, int) or not 0 <= value <= 255 for value in color)):
@@ -93,8 +95,8 @@ def read_definition(path=DEFINITION):
                if not {f"Left-{name}", f"Right-{name}"} <= set(STRUCTURES.values())}
     if unknown:
         raise ValueError(f"Teaching units name unscored structures {sorted(unknown)}")
-    if not definition["threshold_z"] > 0:
-        raise ValueError("The membership threshold must be a positive z")
+    if not (definition["threshold_z"] > 0 and definition["association_z"] > 0):
+        raise ValueError("The membership and association thresholds must be a positive z")
     if not set(definition["region_atlases"]) <= set(ATLAS_ANNOTATIONS):
         raise ValueError(f"Unscored region atlases {sorted(set(definition['region_atlases']) - set(ATLAS_ANNOTATIONS))}")
     if not set(definition["share_atlases"]) <= set(SHARE_ANNOTATIONS):
@@ -116,6 +118,9 @@ def read_scores(definition, path=SCORES):
     terms = {domain["id"]: domain["term"] for domain in definition["domains"]}
     if scores["terms"] != terms:
         raise ValueError(f"Scores were derived for {scores['terms']}, not {terms}")
+    without = {domain["id"]: domain["without"] for domain in definition["domains"] if "without" in domain}
+    if scores["without"] != without:
+        raise ValueError(f"Scores were derived without {scores['without']}, not {without}")
     for domain, areas in scores["scores"].items():
         names = [AREA_NAME.fullmatch(name) for name in areas]
         if not all(names) or len(areas) != 2 * AREAS_PER_HEMISPHERE:
@@ -139,28 +144,56 @@ def read_scores(definition, path=SCORES):
         if len(keys) != 1 or not all(math.isfinite(value) for values in parcels.values()
                                      for value in values.values()):
             raise ValueError(f"{atlas}: every domain needs a finite score for the same parcels")
+    check_overview(definition, scores)
     return scores
+
+
+def check_overview(definition, scores):
+    """
+    The stored choices cover every area an overview domain reaches, each with a domain that reaches
+    it, and with the next highest association z where more than one does.
+    """
+    overview = scores["overview"]
+    shown = [domain["id"] for domain in definition["domains"] if domain.get("overview")]
+    if overview["domains"] != shown:
+        raise ValueError(f"The overview was derived for {overview['domains']}, not {shown}")
+    tables = {"scores": (overview["scores"], scores["scores"]),
+              "structure_scores": (overview["structure_scores"], scores["structure_scores"]),
+              **{atlas: (overview["atlas_scores"][atlas], scores["atlas_scores"][atlas])
+                 for atlas in definition["region_atlases"]}}
+    for table, (chosen, values) in tables.items():
+        reached = {name: {domain for domain in shown if values[domain][name] >= definition["threshold_z"]}
+                   for name in values[shown[0]]}
+        if set(chosen) != {name for name, domains in reached.items() if domains}:
+            raise ValueError(f"{table}: the overview needs one choice for each area its domains reach")
+        for name, choice in chosen.items():
+            if choice["domain"] not in reached[name]:
+                raise ValueError(f"{table}: {name} is drawn as {choice['domain']}, which does not reach it")
+            if ("next_z" in choice) != (len(reached[name]) > 1) or not choice["z"] >= choice.get("next_z", -math.inf):
+                raise ValueError(f"{table}: {name} is not drawn as its highest association z")
 
 
 def members(scores, definition, name, table="scores"):
     """
     The domains an area, or with `table="structure_scores"` a structure, reaches the threshold for,
-    strongest first. `table` may also be a mapping of domain to scores, as an atlas's are.
-
-    Strength is the z as a share of the domain's own cortical maximum: consistency z grows with a
-    term's study count, so raw z would hand every shared area to the largest literature. Structures
-    are measured against the same cortical maximum, so adding them changes no area's order.
+    highest z first. `table` may also be a mapping of domain to scores, as an atlas's are.
     """
     values = scores[table] if isinstance(table, str) else table
-    share = {}
-    for domain in definition["domains"]:
-        z = values[domain["id"]][name]
-        if z >= definition["threshold_z"]:
-            share[domain["id"]] = z / max(scores["scores"][domain["id"]].values())
-    return [
-        {"domain": domain, "z": round(values[domain][name], 2)}
-        for domain in sorted(share, key=lambda domain: -share[domain])
-    ]
+    z = {domain["id"]: values[domain["id"]][name] for domain in definition["domains"]}
+    reached = [domain for domain in z if z[domain] >= definition["threshold_z"]]
+    return [{"domain": domain, "z": round(z[domain], 2)}
+            for domain in sorted(reached, key=lambda domain: -z[domain])]
+
+
+def mark_overview(found, definition, choice):
+    """
+    `found`, with the association z on the domain the overview draws the area as: the overview domain
+    highest on that test among those reaching the area, where that z reaches `association_z`.
+    """
+    if choice and choice["z"] >= definition["association_z"]:
+        drawn = next(member for member in found if member["domain"] == choice["domain"])
+        drawn["association"] = round(choice["z"], 2)
+    return found
 
 
 def assign(regions, definition, scores):
@@ -168,13 +201,15 @@ def assign(regions, definition, scores):
     for region in regions:
         if region["atlas"] == SURFACE_ATLAS and region["kind"] == "cortex":
             area_of(region)
-            found = members(scores, definition, region["source_name"])
+            table = "scores"
         elif region["atlas"] == STRUCTURE_ATLAS and region["source_name"] in STRUCTURES.values():
-            found = members(scores, definition, region["source_name"], "structure_scores")
+            table = "structure_scores"
         else:
             continue
+        name = region["source_name"]
+        found = members(scores, definition, name, table)
         if found:
-            assigned[region["id"]] = found
+            assigned[region["id"]] = mark_overview(found, definition, scores["overview"][table].get(name))
     return assigned
 
 
@@ -221,7 +256,8 @@ def assign_atlases(regions, definition, scores):
         check_parcel_name(region, names[atlas, region["hemisphere"]])
         found = members(scores, definition, key, scores["atlas_scores"][atlas])
         if found:
-            assigned[atlas][region["id"]] = found
+            choice = scores["overview"]["atlas_scores"][atlas].get(key)
+            assigned[atlas][region["id"]] = mark_overview(found, definition, choice)
     return assigned
 
 
@@ -407,6 +443,7 @@ def partition(regions):
         "unit_atlas": UNIT_ATLAS,
         "units": teaching_units(regions, definition),
         "threshold_z": definition["threshold_z"],
+        "association_z": definition["association_z"],
         "z_scale": definition["z_scale"],
         "sources": definition["sources"],
         "scores_source": definition["scores_source"],
@@ -414,7 +451,8 @@ def partition(regions):
         "groups": definition["groups"],
         "domains": [
             {**{key: domain[key] for key in ("id", "term", "group", "name", "name_fr", "color")},
-             "overview": domain.get("overview", False)}
+             "overview": domain.get("overview", False),
+             **{key: domain[key] for key in ("studies_note", "studies_note_fr") if key in domain}}
             for domain in definition["domains"]
         ],
         "lesion_checks": lesion_checks(definition, scores),

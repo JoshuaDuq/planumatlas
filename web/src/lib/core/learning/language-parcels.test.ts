@@ -214,3 +214,37 @@ test('CSV keeps both endpoints, distinguishes missing denominators, and carries 
     /credit|acknowledgement/,
   );
 });
+
+test('CSV gives the first maximum in MNI millimetres too on the template, and in surface RAS alone on a person', () => {
+  const data = tiny().compute();
+  const { coordinate_spaces } = readModel<Manifest>('mni152/manifest.json');
+  const first = (manifest: Manifest) => {
+    const [header, ...rows] = csv(manifest, data, 'left', 50, '').trim().split('\r\n');
+    // No cell before the positions holds a comma.
+    const row = rows.find((line) => line.includes('destrieux:left:74'))!.split(',');
+    return Object.fromEntries(
+      header!
+        .split(',')
+        .map((key, index) => [key, row[index]!] as const)
+        .filter(([key]) => key.startsWith('first_max')),
+    );
+  };
+  const person = first(m);
+  assert.deepEqual(Object.keys(person), [
+    'first_max_surface_r_mm',
+    'first_max_surface_a_mm',
+    'first_max_surface_s_mm',
+  ]);
+  const template = first({ ...m, coordinate_spaces });
+  assert.deepEqual({ ...template, ...person }, template);
+  for (const [axis, shift, surface] of [
+    ['x', -0.45, 'r'],
+    ['y', 15.75, 'a'],
+    ['z', -16.65, 's'],
+  ] as const) {
+    const mni = template[`first_max_mni152nlin2009casym_${axis}_mm`]!;
+    assert.notEqual(mni, '');
+    const ras = Number(template[`first_max_surface_${surface}_mm`]);
+    assert.ok(Math.abs(0.9 * Number(mni) + shift - ras) < 1e-4, `${mni} ${ras}`);
+  }
+});

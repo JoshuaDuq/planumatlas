@@ -4,6 +4,7 @@ import type { Region } from '../../../types/index.ts';
 import { NEXTBRAIN_LEVEL } from '../../assets/local-anatomy.ts';
 import { isNextbrainLabel } from '../../catalog/nextbrain-systems.ts';
 import { readNifti, type NiftiImage } from '../../user-map/nifti.ts';
+import { SMALL_MM3 } from '../../user-map/region-csv.ts';
 import { placements, surfaceRas, toWorld, vertexNormals, type CutLabel } from '../anatomy.ts';
 import { invert } from '../conform.ts';
 import { glbRegion, writeGlb } from '../glb.ts';
@@ -12,6 +13,7 @@ import { mghToNifti } from '../mgh.ts';
 import { ScanError } from '../scan-error.ts';
 import { volumeFile } from '../volume-file.ts';
 import { CUT_FILE, type NextbrainLevel } from './level.ts';
+import { MERGED, regionNotes } from './notes.ts';
 
 type Rgb = readonly [number, number, number];
 type Matrix = readonly (readonly number[])[];
@@ -24,22 +26,9 @@ const SPACING_MM = 0.4;
 /** Cut faces sample blocks of this many voxels an edge. */
 const BLOCK = 2;
 const MINIMUM_MESH_MM3 = 10;
-/** NextBrain labels drawn as one structure, under a label outside its codes, coloured as the first. */
-const MERGED = { label: 9001, name: 'substantia_nigra', labels: [352, 310] } as const;
-const isMerged = (code: number) => code === MERGED.labels[0] || code === MERGED.labels[1];
+const isMerged = (code: number) => MERGED.labels.includes(code);
 /** The most voxels a hemisphere's file may hold: 512 MB as FreeSurfer's float32 and its copy. */
 const MOST_VOXELS = 64 * 2 ** 20;
-
-/** Said of every NextBrain region on a scan. */
-const POSITION = {
-  en: 'Estimated by fitting an atlas to your scan. Not for diagnosis or targeting.',
-  fr: 'Estimée en ajustant un atlas à votre IRM. Ni pour le diagnostic, ni pour le ciblage.',
-};
-/** config/model.yaml's note on the merge. */
-const MERGE_NOTE = {
-  en: 'Draws NextBrain’s pars compacta (352) and pars reticulata (310) as one structure, label 9001. NextBrain’s simplified atlas places its pars compacta about 2 mm too ventral, on the pars reticulata.',
-  fr: 'Représente la pars compacta (352) et la pars reticulata (310) de NextBrain comme une seule structure, l’étiquette 9001. L’atlas simplifié de NextBrain place sa pars compacta environ 2 mm trop en position ventrale, sur la pars reticulata.',
-};
 
 /**
  * The deep structures both segmentations label, whose overlap says whether the folder is the scan's:
@@ -325,7 +314,7 @@ export async function buildNextbrain(
     const code = right ? label - RIGHT : label;
     const { name, color } =
       code === MERGED.label
-        ? { name: MERGED.name, color: table.get(MERGED.labels[0])!.color }
+        ? { name: MERGED.name, color: table.get(MERGED.labels[0]!)!.color }
         : table.get(code)!;
     const hemisphere = right ? ('right' as const) : ('left' as const);
     return { code, name, color, hemisphere, id: `${NEXTBRAIN_LEVEL}:${hemisphere}:${label}` };
@@ -345,7 +334,6 @@ export async function buildNextbrain(
     present.map((label): [number, Region] => {
       const { code, name, hemisphere, id } = describe(label);
       const source_name = name.replace(/^ctx-[lr]h-/, '');
-      const merged = code === MERGED.label;
       const { centroid_ras_mm, anchor_ras_mm } = placed.get(label)!;
       return [
         label,
@@ -360,9 +348,8 @@ export async function buildNextbrain(
           kind: solid.has(label) ? 'structure' : 'tissue-region',
           centroid_ras_mm,
           anchor_ras_mm,
-          notes: merged
-            ? { en: `${POSITION.en} ${MERGE_NOTE.en}`, fr: `${POSITION.fr} ${MERGE_NOTE.fr}` }
-            : POSITION,
+          ...(volume(label) < SMALL_MM3 && { small: true }),
+          notes: regionNotes(code),
         },
       ];
     }),

@@ -142,7 +142,7 @@ test('DIFF-17 loading the published tracts places the outline and the initial bu
     viewer.snapshot().map(({ id, total }) => [id, total]),
     [
       ['af-left', 3639],
-      ['cst-right', 964],
+      ['cst-right', 963],
     ],
   );
   // The outline's box (brain-outline.json) moved by the published transform, as R, S, -A metres.

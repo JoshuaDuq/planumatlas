@@ -2,14 +2,18 @@
 # Each domain is one Neurosynth abstract term. scripts/derive_domain_scores.py
 # averages that term's uniformity (consistency) z map over every fsaverage area and
 # grey-matter structure into data/neuropsych-domains/area-scores.json; an area belongs to a domain when
-# its mean z reaches `threshold_z`. Consistency z grows with the number of studies,
-# so the domain an area is drawn as when the overview is shown is the one, among the
-# domains marked `overview`, whose z there is the largest share of that domain's own
-# cortical maximum. The overview holds the eleven domains an assessment reports; the
+# its mean z reaches `threshold_z`. In the overview an area is drawn as one domain: among those
+# marked `overview` that reach `threshold_z` there, the one with the highest z on Neurosynth's
+# association test. Below `association_z` the area is left without a colour
+# (docs/features/functions.md, Overview).
+# The overview holds the eleven domains an assessment reports; the
 # others overlap them (reading within language) and are only ever shown one at a time.
+# A domain's `without` names a second term whose studies are left out of its map
+# (scripts/derive_domain_scores.py). `studies_note` says what the term's abstracts are about
+# where that departs from the domain's name; the viewer shows it under the study count.
 # Colours distinguish domains; they are not a published palette. Overview domains whose
-# areas share a border differ by an OKLab ΔE of at least 14, and any two by at least 11,
-# under normal vision and simulated protanopia and deuteranopia (Machado 2009,
+# areas share a border differ by an OKLab ΔE of at least 14, but for one pair, and any two by at
+# least 11, under normal vision and simulated protanopia and deuteranopia (Machado 2009,
 # severity 1). Every other domain, shown alone, differs from the cortex's tissue colour
 # by at least 15 in normal vision and 8 under simulated colour-vision deficiency.
 label: Neuropsychological domains (Neurosynth consistency maps on HCP-MMP areas and aseg structures)
@@ -19,10 +23,12 @@ method: >-
   vertex's MNI152 coordinate by registration fusion (RF-ANTs) and averaged per HCP-MMP
   area, and resampled onto SynthSeg's segmentation of the same MNI152 template and
   averaged per grey-matter structure. An area or structure belongs to every domain whose
-  mean z reaches 3, its strength measured against the domain's cortical maximum; in the overview of the eleven assessment domains it takes the one
-  whose z is the largest share of that domain's cortical maximum. Carried per area,
-  never per vertex
+  mean z reaches 3, highest z first. In the overview of the eleven assessment domains it takes,
+  among those it belongs to, the one with the highest mean association z, where that z reaches
+  1.96. Carried per area, never per vertex
 threshold_z: 3
+# The lowest mean association z that colours an area in the overview: two-sided p 0.05, uncorrected.
+association_z: 1.96
 # The other cortical atlases whose regions list the functions they reach. A
 # parcel's mean z depends on its size, so each atlas was first measured against the unparcellated map:
 # for each overview function, the area-weighted Dice on the fsaverage pial surface between the atlas's
@@ -218,6 +224,9 @@ domains:
     name: Planning
     name_fr: Planification
     color: [166, 86, 40]
+    # 177 of the 257 abstracts PubMed returns, by keyword (2026-12-21).
+    studies_note: About two thirds of these abstracts concern planning a movement, speech or surgery, not executive planning.
+    studies_note_fr: Environ les deux tiers de ces résumés portent sur la planification d’un mouvement, de la parole ou d’une chirurgie, et non sur la planification exécutive.
   - id: decision-making
     term: decision making
     group: attention-executive
@@ -344,11 +353,16 @@ domains:
     color: [156, 31, 90]
     lesion_checks: [executive-control]
   - id: error-monitoring
+    # 93 of the 464 "error" studies also use "prediction error", a quantity of reward learning. With
+    # them the map marked the accumbens (z 5.0 left, 4.9 right); without them it does not (1.7, 1.8).
     term: error
+    without: prediction error
     group: attention-executive
     name: Error monitoring
     name_fr: Détection des erreurs
     color: [215, 48, 31]
+    studies_note: Studies that also use “prediction error”, a learning signal and not a mistake, are left out.
+    studies_note_fr: Les études qui utilisent aussi « prediction error », un signal d’apprentissage et non une faute, sont exclues.
   - id: reasoning
     term: reasoning
     group: attention-executive
@@ -380,6 +394,9 @@ domains:
     name: Skill learning
     name_fr: Apprentissage d’habiletés
     color: [106, 81, 163]
+    # 79 of 154 abstracts, by keyword (2026-12-21).
+    studies_note: About half of these abstracts concern learning or practising a skill. Others relate activation to how skilled a person is, often at reading.
+    studies_note_fr: Environ la moitié de ces résumés portent sur l’apprentissage ou la pratique d’une habileté. D’autres relient l’activation au niveau d’habileté d’une personne, souvent en lecture.
   - id: syntax
     term: syntactic
     group: language-number
@@ -420,6 +437,9 @@ domains:
     name: Mental rotation
     name_fr: Rotation mentale
     color: [217, 95, 2]
+    # 64 of 102 abstracts, by keyword (2026-12-21).
+    studies_note: About two thirds of these abstracts concern mental rotation. The others concern rotating stimuli, viewpoints or movements.
+    studies_note_fr: Environ les deux tiers de ces résumés portent sur la rotation mentale. Les autres portent sur la rotation de stimuli, de points de vue ou de mouvements.
   - id: imagery
     term: imagery
     group: perception
@@ -588,9 +608,10 @@ domains:
     name_fr: Raisonnement moral
     color: [158, 1, 66]
 limitations:
-  - Neuropsychological domains are Neurosynth consistency maps of the published activation literature, averaged over each HCP-MMP area on fsaverage and reaching this brain through its HCP-MMP projection. They show where studies using a domain's term report activation in groups of healthy people, not what this brain does, and not what damage to an area would impair.
+  - Neuropsychological domains are Neurosynth consistency maps of the published activation literature, averaged over each HCP-MMP area on fsaverage and reaching this brain through its HCP-MMP projection. They show where studies using a domain's term report activation in groups of people, some of them patients, not what this brain does, and not what damage to an area would impair.
   - Most terms are used by at least 100 studies. Eleven clinically pertinent ones rest on fewer, down to 74 (sustained attention, smell, navigation, verbal fluency, taste, interoception, gestures, object recognition, moral reasoning, arithmetic, speech perception); their maps are weaker evidence, and every function names its study count.
   - "Consciousness (74 studies) was derived and left out: its map reached two areas, right MT at z 3.3 and the left fusiform face complex at 3.1, and no structure."
   - Each domain is one abstract term chosen to name the clinical domain, and a study counts when its abstract uses the term, whatever task it ran. Consistency z grows with the number of such studies, so domains backed by large literatures (attention, language, working memory) reach more areas than executive function or social cognition; regions engaged by most demanding tasks, such as the anterior insula and intraparietal sulcus, reach several domains.
+  - A z of 3 marks where a term's studies report activation more often than they do on average over the brain. Some areas are reported often in every literature, so for the largest terms a random set of as many studies reaches about as many areas (for attention 119, against 100 on average in random sets). Belonging to a domain does not mean that an area is reported more often by its studies than by others.
   - Besides the cortex, each map is averaged over FreeSurfer's grey-matter structures (thalamus, caudate, putamen, pallidum, hippocampus, amygdala, accumbens, ventral diencephalon, cerebellar cortex and brainstem), each as a whole on SynthSeg's segmentation of the MNI152 template the maps are computed on. The 6 mm kernel is large beside the smaller nuclei, and studies report fewer subcortical coordinates, so these are weaker evidence than the cortical areas. White matter and NextBrain's finer nuclei are not scored, and a lesion check on them is reported as not measured. The teaching set's caudate, putamen, both pallidal segments, accumbens, thalamus, hippocampus and amygdala are drawn with the score of the structure most of each lies in on this brain; its other units, the geniculate bodies among them, which FreeSurfer files under the ventral diencephalon, are not scored.
   - Neurosynth's MNI152 maps reach fsaverage by registration fusion (Wu et al. 2018), each vertex read where 1,490 people's registrations place it in MNI152 on average, at mid-thickness. That mapping places group results, not any one person's folds, and areas narrower than the 6 mm kernel share their neighbours' values.

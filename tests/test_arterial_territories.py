@@ -62,6 +62,34 @@ def test_the_checks_score_this_brain_and_a_shifted_atlas_fails_acceptance():
         territories.checks(good, aseg, definition())
 
 
+def test_cerebral_tissue_under_a_cerebellar_label_takes_its_sides_nearest_cerebral_territory():
+    values = np.zeros((12, 1, 1), np.int16)
+    # Left: PCA temporal (17) at 0, superior cerebellar (27) at 1-3, PCA occipital (19) at 5.
+    values[[0, 1, 2, 3, 5], 0, 0] = [17, 27, 27, 27, 19]
+    # Right: the nearest cerebral label to the cerebellar voxel (28) at 7 is the left's, at 5.
+    values[[7, 10], 0, 0] = [28, 18]
+    # The gap at 4 is in no territory and stays so. 3 lies 2 mm from 19 and 3 mm from 17.
+    assert territories.cerebral(values, definition(), (1, 1, 1))[:, 0, 0].tolist() == [
+        17, 17, 17, 19, 0, 19, 0, 18, 0, 0, 18, 0]
+
+
+@pytest.mark.parametrize("anatomy", ["cdmd", "mni152"])
+def test_no_cortex_takes_a_cerebellar_or_basilar_artery(anatomy):
+    config = read_config(anatomy)
+    below = {t["id"] for t in definition()["territories"] if t["major"] == "vb"}
+    manifest = json.loads((config["output_directory"] / "manifest.json").read_text(encoding="utf-8"))
+    cortex = [region for region in manifest["regions"] if region["kind"] == "cortex" and region.get("territories")]
+    assert len(cortex) > 1000
+    assert not [region["id"] for region in cortex if below & {s["territory"] for s in region["territories"]}]
+    fusiform = next(region for region in cortex if region["id"] == "destrieux:left:21")
+    assert fusiform["territories"][0]["territory"].startswith("pca-")
+    # The registration itself, and the tissue below the tentorium, are left as they were.
+    _, registered, aseg = territories.registered(config, definition())
+    _, published_values = territories.load(config, definition())
+    changed = registered != published_values
+    assert changed.any() and np.isin(aseg[changed], territories.CEREBRAL_TISSUE).all()
+
+
 def test_grid_counts_follow_each_grid_into_the_territory_volume():
     index = np.zeros((6, 4, 4), np.uint8)
     index[4:, :, :] = 3

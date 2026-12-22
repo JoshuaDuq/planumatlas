@@ -253,12 +253,9 @@ test('NextBrain regions without a French entry fall back to published English', 
   assert.equal(label.group, 'Épithalamus');
 });
 
-test('NextBrain cerebellar cortical layers are not named as a periventricular area', () => {
-  for (const [source_name, source_label_id] of [
-    ['granular_cell_layer_of_pva', 597],
-    ['molecular_layer_of_pva', 595],
-  ] as [string, number][]) {
-    const label = labelOf(
+test('NextBrain’s PVA and CoA are spelled out as the ontology its names follow defines them', () => {
+  const name = (source_name: string, source_label_id: number, lang: Language) =>
+    labelOf(
       {
         kind: 'tissue-region',
         atlas: 'nextbrain',
@@ -266,12 +263,16 @@ test('NextBrain cerebellar cortical layers are not named as a periventricular ar
         source_name,
         source_label_id,
       },
-      'fr',
+      lang,
     );
-    assert.equal(
-      label.name,
-      `${source_name[0]!.toUpperCase()}${source_name.slice(1).replaceAll('_', ' ')}`,
-    );
-    assert.equal(label.group, 'Cervelet');
-  }
+  const layer = name('molecular_layer_of_pva', 595, 'en');
+  assert.equal(layer.name, 'Molecular layer of the anterior paravermis (PVA)');
+  assert.deepEqual(layer.aliases, ['Molecular layer of pva']);
+  const granular = name('granular_cell_layer_of_pva', 597, 'fr');
+  assert.equal(granular.name, 'Couche granulaire du paravermis antérieur (PVA)');
+  assert.equal(granular.group, 'Cervelet');
+  assert.equal(
+    name('ventral_subdivision_of_coa', 238, 'fr').name,
+    'Subdivision ventrale du noyau cortical antérieur de l’amygdale (CoA)',
+  );
 });

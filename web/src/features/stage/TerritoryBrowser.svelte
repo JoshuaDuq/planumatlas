@@ -87,12 +87,6 @@
     ...new Set(visible.flatMap(({ region }) => labelSources(manifest, region))),
   ]);
   const hcp = $derived(section === 'cortex' && atlas === 'hcp-mmp');
-  const containsCerebellar = $derived(
-    section === 'cortex' &&
-      visible.some(({ region }) =>
-        region.territories?.some((entry) => entry.territory === 'superior-cerebellar'),
-      ),
-  );
 
   $effect(() => {
     void attempt;
@@ -217,13 +211,13 @@
             {second ? copy.paired : copy.order}
           </p>
           {#if !data.small && section === 'structures'}<p>{copy.unavailable}</p>{/if}
-          {#if containsCerebellar}<p class="warning">{copy.cerebellar}</p>{/if}
         {/if}
       </div>
       <Disclosure summary={copy.sources}>
         <div class="notes">
           <p>{copy.grouping}</p>
           <p>{copy.limits}</p>
+          <p>{copy.cerebellar}</p>
           <p>{(section === 'near' ? copy.nearbyFloor : copy.floor)(withUnit(1, '%', lang))}</p>
           <div class="links">
             <ExternalLink href={data.citation} {lang}>
@@ -387,9 +381,6 @@
       display: grid;
       gap: var(--space-2);
       margin-block: var(--space-2);
-    }
-    .warning {
-      color: var(--text-primary);
     }
     .filters {
       margin-block: var(--space-3);

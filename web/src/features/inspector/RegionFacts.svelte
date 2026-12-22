@@ -8,9 +8,11 @@
   import type { Language, Manifest, Region } from '../../lib/types/index.ts';
   import { isKeyboardActivation } from '../../lib/ui/instant.ts';
   import { sets } from './morphometry-atlases.ts';
+  import { partlyDrawnVolume, regionVolume } from '../../lib/core/catalog/region-volume.ts';
   import { decimal, formatRas, quantity, withUnit } from '../../lib/core/format.ts';
   import type { RegionThicknessStore } from '../../lib/state/cortical-thickness.svelte.ts';
-  import { t } from '../../lib/core/i18n/index.ts';
+  import { readoutOf } from '../../lib/core/coordinates/readout.ts';
+  import { t, templateCopy } from '../../lib/core/i18n/index.ts';
   import { codeOf } from '../../lib/core/i18n/errors.ts';
   import { reloadWithoutStoredModels } from '../../lib/core/assets/published-assets.ts';
   import CopyValue from '../../lib/ui/CopyValue.svelte';
@@ -50,12 +52,16 @@
   // A structure or a cut region is measured by its volume; a cortical area by its surface.
   const byVolume = $derived(region.kind === 'structure' || region.kind === 'tissue-region');
   // A NextBrain region of the reader's scan states no volume (user-scan/nextbrain/build.ts).
-  const unmeasured = $derived(byVolume && region.segmentation_volume_mm3 === undefined);
+  const unmeasured = $derived(byVolume && regionVolume(region) === undefined);
   const metric = $derived(
     byVolume
-      ? quantity(region.segmentation_volume_mm3, 'mm³', lang)
+      ? quantity(regionVolume(region), 'mm³', lang)
       : quantity(region.surface_area_mm2, 'mm²', lang),
   );
+  const drawn = $derived(byVolume ? partlyDrawnVolume(region) : null);
+  // The template is drawn scaled and shifted: its positions are given in its own millimetres.
+  const readout = $derived(readoutOf(manifest?.coordinate_spaces));
+  const place = $derived(centroid && readout.point([centroid[0]!, centroid[1]!, centroid[2]!]));
   const ABSENT = '—';
   let open = $state(false);
   let thicknessCell = $state<HTMLElement>();
@@ -92,7 +98,15 @@
     <dl class="facts">
       {#if !unmeasured}
         <dt>{byVolume ? copy.volume : copy.surfaceArea}</dt>
-        <dd class="fact-metric measure">{@render value(metric)}</dd>
+        <dd class="fact-metric measure">
+          {@render value(metric)}
+          {#if drawn !== null}
+            <div class="fact-drawn">{copy.drawnVolume(quantity(drawn, 'mm³', lang))}</div>
+          {/if}
+          {#if readout.mni && metric !== ABSENT}
+            <div class="fact-drawn">{templateCopy(lang)[byVolume ? 'volume' : 'area']}</div>
+          {/if}
+        </dd>
       {/if}
       {#if thickness}
         <dt>{copy.meanThickness}</dt>
@@ -115,8 +129,10 @@
           {/if}
         </dd>
       {/if}
-      <dt>{copy.centroid}</dt>
-      <dd class="measure">{@render value(centroid ? formatRas(centroid, lang) : ABSENT)}</dd>
+      <dt>{readout.mni ? templateCopy(lang).centroid : copy.centroid}</dt>
+      <dd class="measure">
+        {@render value(place ? formatRas(place, lang) : ABSENT)}
+      </dd>
       {#key `${region.id}:${lang}`}
         <SourceLabel {region} {lang} />
       {/key}

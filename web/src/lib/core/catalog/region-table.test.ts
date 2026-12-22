@@ -82,6 +82,7 @@ test('the region table names its columns once, in a fixed order', () => {
     'source_label',
     'surface_area_mm2',
     'volume_mm3',
+    'drawn_volume_mm3',
     'centroid_surface_ras_x_mm',
     'centroid_surface_ras_y_mm',
     'centroid_surface_ras_z_mm',
@@ -93,6 +94,34 @@ test('the region table names its columns once, in a fixed order', () => {
     'largest_territory',
     'largest_territory_share',
   ]);
+});
+
+test('on the MNI template positions are given in its millimetres too, and sizes say they are drawn', () => {
+  const table = (anatomy: string) => {
+    const { regions, coordinate_spaces } = readModel<Manifest>(`${anatomy}/manifest.json`);
+    const amygdala = regions.filter((region) => region.id === 'learning:left:amygdala');
+    const [header, row] = records(
+      regionTableCsv({ ...scope, regions: amygdala, spaces: coordinate_spaces }),
+    );
+    return Object.fromEntries(header.map((key, index) => [key, row[index]]));
+  };
+  const named = table('mni152');
+  const at = (name: string) =>
+    ['x', 'y', 'z'].map((axis) => Number(named[`${name}_${axis}_mm`]).toFixed(1));
+  assert.deepEqual(at('centroid_surface_ras'), ['-21.9', '11.3', '-34.2']);
+  assert.deepEqual(at('centroid_mni152nlin2009casym'), ['-23.9', '-4.9', '-19.5']);
+  for (const [axis, shift] of [-0.45, 15.75, -16.65].entries()) {
+    const [mni, ras] = ['mni152nlin2009casym', 'surface_ras'].map((space) =>
+      Number(named[`anchor_${space}_${'xyz'[axis]}_mm`]),
+    );
+    assert.ok(Math.abs(0.9 * mni! + shift - ras!) < 1e-4, `${mni} ${ras}`);
+  }
+  assert.equal(
+    named['size_note'],
+    "Area and volume at the drawn size: 0.81 and 0.73 of the template's own",
+  );
+  // A person's table has neither.
+  assert.deepEqual(Object.keys(table('cdmd')), records(regionTableCsv(scope))[0]);
 });
 
 test('the shown atlas’s areas and the level’s structures are its rows; nothing else is', () => {
@@ -116,6 +145,7 @@ test('an area’s row carries its measurements at full precision and its largest
       'G_and_S_frontomargin',
       '898.744924840933',
       '',
+      '',
       '-18.193548387096776',
       '53.51404786680541',
       '39.37669094693028',
@@ -134,6 +164,7 @@ test('a structure gives its volume, not its mesh area, and leaves unmeasured sha
   const [header, , row] = records(regionTableCsv(scope));
   const named = Object.fromEntries(header.map((key, index) => [key, row[index]]));
   assert.equal(named['volume_mm3'], '2967.8721326742184');
+  assert.equal(named['drawn_volume_mm3'], '2967.8721326742184');
   assert.equal(named['surface_area_mm2'], '');
   assert.equal(named['largest_network'], '');
   assert.equal(named['largest_territory_share'], '');
@@ -170,6 +201,13 @@ test('a NextBrain region of the reader’s scan is marked as an estimate and has
   // A published table keeps its columns.
   const [columns] = records(regionTableCsv({ ...table, regions: [ventricle] }));
   assert.ok(!columns.includes('position_basis'));
+});
+
+test('a NextBrain structure gives its own volume beside the volume drawn', () => {
+  const regions = [{ ...unit, posterior_volume_mm3: 3010.25 }];
+  const [header, row] = records(regionTableCsv({ ...scope, regions }));
+  assert.equal(row[header.indexOf('volume_mm3')], '3010.25');
+  assert.equal(row[header.indexOf('drawn_volume_mm3')], '2967.8721326742184');
 });
 
 test('the CSV includes a measured striatal network and its full-precision share', () => {

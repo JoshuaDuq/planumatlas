@@ -1,6 +1,7 @@
 // How the reader's scan was made, as the archive states it in provenance.json: written with the
 // anatomy, since a kept scan may be exported by a later Planum, and read back with the archive.
 import { dependencies, version } from '../../../../package.json';
+import { isoDay } from '../iso-day.ts';
 import type { AtlasEntry } from './anatomy.ts';
 import { STEPS } from './register/chain.ts';
 import { ScanError } from './scan-failure.ts';
@@ -104,12 +105,6 @@ export interface ScanProvenance {
 }
 
 const command = ({ tool, command }: (typeof STEPS)[number]) => `${tool} ${command('lh')}`;
-
-/** The local day of `at`, as ISO 8601 writes it. */
-export const isoDay = (at: Date): string =>
-  [at.getFullYear(), at.getMonth() + 1, at.getDate()]
-    .map((part) => String(part).padStart(2, '0'))
-    .join('-');
 
 type Described = Pick<
   ScanStatistics,

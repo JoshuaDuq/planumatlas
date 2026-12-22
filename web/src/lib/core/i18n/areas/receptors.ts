@@ -13,6 +13,8 @@ export const en = {
     `Mean ± SD in ${unit}, by in vitro receptor autoradiography of ${hemispheres} hemispheres from ${donors} post-mortem brains aged ${ages}; some receptors may have been measured in fewer. Each bar is the share of that receptor’s highest mean among the ${count} published fingerprints.`,
   measuredIn: (name: string) =>
     `Measured in: ${name}. Carried to this brain by name and not measured in it; both hemispheres show the same values.`,
+  sidesDiffer: (source: string) =>
+    `${source} report major differences between the hemispheres in this area, which these pooled values do not show.`,
   dataset: 'EBRAINS dataset',
 };
 
@@ -31,5 +33,7 @@ export const fr: typeof en = {
     `Moyenne ± écart-type en ${unit}, par autoradiographie quantitative in vitro des récepteurs de ${hemispheres} hémisphères issus de ${donors} cerveaux post mortem âgés de ${ages}\u202f; certains récepteurs ont pu être mesurés dans moins d’hémisphères. Chaque barre est la part de la moyenne la plus élevée de ce récepteur parmi les ${count} empreintes publiées.`,
   measuredIn: (name: string) =>
     `Mesuré dans\u202f: ${name}. Porté sur ce cerveau par son nom, sans mesure dans ce cerveau\u202f; les deux hémisphères montrent les mêmes valeurs.`,
+  sidesDiffer: (source: string) =>
+    `${source} rapportent des différences importantes entre les hémisphères dans cette aire, que ces valeurs regroupées ne montrent pas.`,
   dataset: 'Jeu de données EBRAINS',
 };

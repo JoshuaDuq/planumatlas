@@ -3,9 +3,9 @@
  * cut labels' name, the colour note and the status sentence, said and shown. Pure, so each is tested
  * without a stage.
  */
-import { cutPosition, decimal } from '../../lib/core/format.ts';
+import { cutPosition, decimal, withUnit } from '../../lib/core/format.ts';
 import { failureNotice } from '../../lib/core/i18n/errors.ts';
-import { t } from '../../lib/core/i18n/index.ts';
+import { cutCopy, t } from '../../lib/core/i18n/index.ts';
 import { paintKind } from '../../lib/core/state/paint.ts';
 import type { CutMode, Language, Paint, SurfaceColor } from '../../lib/types/index.ts';
 import type { SectionsState } from '../../lib/engine/api.ts';
@@ -48,8 +48,10 @@ export interface SentenceInput {
   lang: Language;
   state: Pick<SectionsState, 'status' | 'error' | 'cutAtlas'>;
   active: boolean;
-  /** The crosshair's offset along the cut's normal, mm. */
+  /** The crosshair's offset along the cut's normal, in the reader's millimetres. */
   offset: number;
+  /** Those millimetres are the MNI template's rather than surface RAS. */
+  mni: boolean;
   /** The cut atlas's voxel spacing, mm. */
   spacing: number;
   surfaceColor: SurfaceColor;
@@ -69,7 +71,7 @@ export interface SentenceInput {
  */
 export function sectionSentences(input: SentenceInput): { said: string; shown: string } {
   const { lang, state, active } = input;
-  const copy = t(lang, 'cuts');
+  const copy = cutCopy(lang, input.mni);
   if (input.failure !== null) {
     const text = failureNotice(input.failure, lang, input.failureOperation ?? 'section').text;
     return { said: text, shown: text };
@@ -113,6 +115,7 @@ export function sectionSentences(input: SentenceInput): { said: string; shown: s
   const note = (colourNote ?? paintNote) ? `${clause}${colourNote ?? paintNote}` : '';
   const mri = input.surfaceColor === 'mri';
   const spacing = decimal(input.spacing, 2, lang, { trim: true });
+  const position = copy.at(withUnit(cutPosition(input.offset, lang, true), 'mm', lang));
   const said =
     state.status === 'loading'
       ? copy.statusPreparing
@@ -120,13 +123,12 @@ export function sectionSentences(input: SentenceInput): { said: string; shown: s
         ? failureNotice({ code: state.error }, lang, 'section').text
         : active
           ? (mri
-              ? copy.statusMri(cutPosition(input.offset, lang, true), atlasLabel)
-              : copy.statusActive(cutPosition(input.offset, lang, true), atlasLabel, spacing)) +
-            note
+              ? copy.statusMri(position, atlasLabel)
+              : copy.statusActive(position, atlasLabel, spacing)) + note
           : copy.statusFull;
   const shown =
     active && state.status !== 'loading' && !state.error
-      ? (mri ? copy.gridMri(atlasLabel) : copy.grid(atlasLabel, spacing)) + note
+      ? `${mri ? copy.gridMri(atlasLabel) : copy.grid(atlasLabel, spacing)}, ${copy.frame}${note}`
       : said;
   return { said, shown };
 }

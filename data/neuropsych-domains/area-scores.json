@@ -71,6 +71,9 @@
     "interoception": "interoceptive",
     "moral-reasoning": "moral"
   },
+  "without": {
+    "error-monitoring": "prediction error"
+  },
   "derivation": {
     "database": "Neurosynth version 7, abstract terms",
     "files": {
@@ -132,7 +135,7 @@
       "fear": 363,
       "reward": 922,
       "conflict-monitoring": 337,
-      "error-monitoring": 464,
+      "error-monitoring": 371,
       "reasoning": 182,
       "categorization": 163,
       "recall": 244,
@@ -170,6 +173,3269 @@
       "smell": 74,
       "interoception": 81,
       "moral-reasoning": 87
+    }
+  },
+  "overview": {
+    "map": "MKDAChi2 z_desc-association, 6 mm kernel, averaged as the scores are",
+    "domains": [
+      "executive",
+      "working-memory",
+      "long-term-memory",
+      "language",
+      "attention",
+      "visuospatial",
+      "social-cognition",
+      "visual-perception",
+      "motor",
+      "auditory-perception",
+      "emotion"
+    ],
+    "scores": {
+      "L_10r_ROI": {
+        "domain": "emotion",
+        "z": 2.879609257884965,
+        "next_z": 2.232305205437936
+      },
+      "L_1_ROI": {
+        "domain": "motor",
+        "z": 6.215178843628928
+      },
+      "L_24dd_ROI": {
+        "domain": "motor",
+        "z": 7.2290594896626015
+      },
+      "L_24dv_ROI": {
+        "domain": "motor",
+        "z": 6.228557786116724
+      },
+      "L_2_ROI": {
+        "domain": "motor",
+        "z": 6.667845546874193,
+        "next_z": 1.496568443573004
+      },
+      "L_31a_ROI": {
+        "domain": "long-term-memory",
+        "z": 3.462932761830136
+      },
+      "L_31pd_ROI": {
+        "domain": "long-term-memory",
+        "z": 2.787167255659291,
+        "next_z": 2.3547574952616293
+      },
+      "L_31pv_ROI": {
+        "domain": "long-term-memory",
+        "z": 3.3629893912475564
+      },
+      "L_3a_ROI": {
+        "domain": "motor",
+        "z": 6.111768259611122
+      },
+      "L_3b_ROI": {
+        "domain": "motor",
+        "z": 7.872444187044488
+      },
+      "L_43_ROI": {
+        "domain": "motor",
+        "z": 5.958361001531053,
+        "next_z": 3.1984513932575855
+      },
+      "L_44_ROI": {
+        "domain": "language",
+        "z": 9.926755207793626,
+        "next_z": 3.095934624136462
+      },
+      "L_45_ROI": {
+        "domain": "language",
+        "z": 8.78275188668811,
+        "next_z": 1.2406940987188417
+      },
+      "L_46_ROI": {
+        "domain": "working-memory",
+        "z": 2.9434299149955665
+      },
+      "L_47l_ROI": {
+        "domain": "language",
+        "z": 6.30413391109387,
+        "next_z": 2.2637096114723416
+      },
+      "L_47m_ROI": {
+        "domain": "language",
+        "z": 2.5661670676406305,
+        "next_z": 1.6684641627266699
+      },
+      "L_47s_ROI": {
+        "domain": "emotion",
+        "z": 3.277500250653607
+      },
+      "L_4_ROI": {
+        "domain": "motor",
+        "z": 8.431376438882932
+      },
+      "L_52_ROI": {
+        "domain": "auditory-perception",
+        "z": 6.9701431216420575
+      },
+      "L_55b_ROI": {
+        "domain": "language",
+        "z": 7.6232798989753014,
+        "next_z": 5.42602715434558
+      },
+      "L_6a_ROI": {
+        "domain": "motor",
+        "z": 6.502219051217502,
+        "next_z": 2.943978207819834
+      },
+      "L_6d_ROI": {
+        "domain": "motor",
+        "z": 11.062747209481243
+      },
+      "L_6ma_ROI": {
+        "domain": "motor",
+        "z": 4.930196632621016
+      },
+      "L_6mp_ROI": {
+        "domain": "motor",
+        "z": 8.449576410773865
+      },
+      "L_6r_ROI": {
+        "domain": "language",
+        "z": 5.6030786229603855,
+        "next_z": 4.730397629499925
+      },
+      "L_6v_ROI": {
+        "domain": "motor",
+        "z": 9.724148428199781,
+        "next_z": 3.309947554436111
+      },
+      "L_7PC_ROI": {
+        "domain": "motor",
+        "z": 7.2700593587776945,
+        "next_z": 3.5553346426713266
+      },
+      "L_7PL_ROI": {
+        "domain": "working-memory",
+        "z": 4.39458618540474,
+        "next_z": 3.498075794210952
+      },
+      "L_7m_ROI": {
+        "domain": "long-term-memory",
+        "z": 3.3910418838693976,
+        "next_z": 2.6085208704894236
+      },
+      "L_8BM_ROI": {
+        "domain": "language",
+        "z": 3.0287741302703624,
+        "next_z": 1.880038007212761
+      },
+      "L_8C_ROI": {
+        "domain": "working-memory",
+        "z": 3.205664349515609,
+        "next_z": 2.6729540140154504
+      },
+      "L_9m_ROI": {
+        "domain": "social-cognition",
+        "z": 2.849886307757952,
+        "next_z": 2.8497573771510645
+      },
+      "L_A1_ROI": {
+        "domain": "auditory-perception",
+        "z": 17.439122470878427,
+        "next_z": 2.5555997433710913
+      },
+      "L_A4_ROI": {
+        "domain": "auditory-perception",
+        "z": 15.733728027707912,
+        "next_z": 5.459546035130872
+      },
+      "L_A5_ROI": {
+        "domain": "auditory-perception",
+        "z": 15.227903583441956,
+        "next_z": 8.918154051204553
+      },
+      "L_AAIC_ROI": {
+        "domain": "emotion",
+        "z": 3.0530929966973583,
+        "next_z": 0.03452265938746632
+      },
+      "L_AIP_ROI": {
+        "domain": "motor",
+        "z": 4.629635436629027,
+        "next_z": 3.8802386558434545
+      },
+      "L_AVI_ROI": {
+        "domain": "working-memory",
+        "z": 3.7558777216105628,
+        "next_z": 3.186330966061931
+      },
+      "L_FEF_ROI": {
+        "domain": "motor",
+        "z": 6.586343582539683,
+        "next_z": 2.9244162284643647
+      },
+      "L_FFC_ROI": {
+        "domain": "visual-perception",
+        "z": 8.669440626251665,
+        "next_z": 4.064126714267665
+      },
+      "L_FOP1_ROI": {
+        "domain": "motor",
+        "z": 8.510581527923149,
+        "next_z": 1.7057880610032181
+      },
+      "L_FOP2_ROI": {
+        "domain": "motor",
+        "z": 3.0932192567813392
+      },
+      "L_FOP3_ROI": {
+        "domain": "motor",
+        "z": 2.196578333871143
+      },
+      "L_FOP4_ROI": {
+        "domain": "language",
+        "z": 2.4504057755484334,
+        "next_z": 1.316662960565379
+      },
+      "L_FOP5_ROI": {
+        "domain": "language",
+        "z": 3.843032793408579,
+        "next_z": 2.216745274175302
+      },
+      "L_FST_ROI": {
+        "domain": "visual-perception",
+        "z": 8.889113164095972,
+        "next_z": 2.3876682235307483
+      },
+      "L_H_ROI": {
+        "domain": "long-term-memory",
+        "z": 5.886198028330514,
+        "next_z": 1.5932318910452477
+      },
+      "L_IFJa_ROI": {
+        "domain": "language",
+        "z": 6.328713169420053,
+        "next_z": 3.228405467535334
+      },
+      "L_IFJp_ROI": {
+        "domain": "working-memory",
+        "z": 4.60111044235198,
+        "next_z": 4.331424040605233
+      },
+      "L_IFSa_ROI": {
+        "domain": "language",
+        "z": 6.05900282470596,
+        "next_z": 1.4239896031198425
+      },
+      "L_IFSp_ROI": {
+        "domain": "language",
+        "z": 8.811136603624076,
+        "next_z": 3.7976008302760595
+      },
+      "L_IP0_ROI": {
+        "domain": "visual-perception",
+        "z": 5.692090012344522,
+        "next_z": 3.1340942925814854
+      },
+      "L_IP1_ROI": {
+        "domain": "working-memory",
+        "z": 5.160476974957243,
+        "next_z": 3.1464462482641316
+      },
+      "L_IP2_ROI": {
+        "domain": "working-memory",
+        "z": 7.510926436988604,
+        "next_z": 2.3856373042954617
+      },
+      "L_IPS1_ROI": {
+        "domain": "visual-perception",
+        "z": 4.968240588921079,
+        "next_z": 3.5744658545289103
+      },
+      "L_LBelt_ROI": {
+        "domain": "auditory-perception",
+        "z": 20.009612934983505,
+        "next_z": 3.8871423521492865
+      },
+      "L_LIPd_ROI": {
+        "domain": "working-memory",
+        "z": 6.76159275726173,
+        "next_z": 4.834245474304281
+      },
+      "L_LIPv_ROI": {
+        "domain": "visual-perception",
+        "z": 6.746677414863936,
+        "next_z": 4.443290291091368
+      },
+      "L_LO1_ROI": {
+        "domain": "visual-perception",
+        "z": 7.415183592237332,
+        "next_z": 2.740318782517052
+      },
+      "L_LO2_ROI": {
+        "domain": "visual-perception",
+        "z": 10.054744954958455,
+        "next_z": 1.348094542418412
+      },
+      "L_LO3_ROI": {
+        "domain": "visual-perception",
+        "z": 6.928936884483565,
+        "next_z": 2.2886854499491416
+      },
+      "L_MBelt_ROI": {
+        "domain": "auditory-perception",
+        "z": 12.376477836978461,
+        "next_z": 1.9780891373301308
+      },
+      "L_MIP_ROI": {
+        "domain": "visual-perception",
+        "z": 5.9666547736808635,
+        "next_z": 4.765903356506092
+      },
+      "L_MI_ROI": {
+        "domain": "motor",
+        "z": 1.9782957792207472,
+        "next_z": 1.0294520536868716
+      },
+      "L_MST_ROI": {
+        "domain": "visual-perception",
+        "z": 9.104604408947477,
+        "next_z": 2.6578917896507144
+      },
+      "L_MT_ROI": {
+        "domain": "visual-perception",
+        "z": 10.121898440598066,
+        "next_z": 1.6082274238389869
+      },
+      "L_OP1_ROI": {
+        "domain": "motor",
+        "z": 5.20651448823413,
+        "next_z": 2.964191216539958
+      },
+      "L_OP4_ROI": {
+        "domain": "auditory-perception",
+        "z": 4.324410122920571,
+        "next_z": 3.836248271885104
+      },
+      "L_PBelt_ROI": {
+        "domain": "auditory-perception",
+        "z": 19.88443482198933,
+        "next_z": 4.825516817047607
+      },
+      "L_PEF_ROI": {
+        "domain": "working-memory",
+        "z": 6.85683846795882,
+        "next_z": 5.6079745285011615
+      },
+      "L_PF_ROI": {
+        "domain": "motor",
+        "z": 3.0901933986829144,
+        "next_z": 0.9855030481020133
+      },
+      "L_PFcm_ROI": {
+        "domain": "motor",
+        "z": 6.47066585775323,
+        "next_z": 3.9124757712839857
+      },
+      "L_PFm_ROI": {
+        "domain": "long-term-memory",
+        "z": 2.0722900452646966,
+        "next_z": 1.3319075828199305
+      },
+      "L_PFop_ROI": {
+        "domain": "motor",
+        "z": 6.715534661068584,
+        "next_z": 0.4977953886712863
+      },
+      "L_PFt_ROI": {
+        "domain": "motor",
+        "z": 7.478039205589128,
+        "next_z": 1.444796971663872
+      },
+      "L_PGi_ROI": {
+        "domain": "social-cognition",
+        "z": 2.638905927725749,
+        "next_z": 2.582775343815542
+      },
+      "L_PGs_ROI": {
+        "domain": "long-term-memory",
+        "z": 3.59756221885081,
+        "next_z": 0.8646697312482333
+      },
+      "L_PHA1_ROI": {
+        "domain": "long-term-memory",
+        "z": 5.345419111554116
+      },
+      "L_PHA2_ROI": {
+        "domain": "long-term-memory",
+        "z": 6.434801321627976,
+        "next_z": 1.3985605594407486
+      },
+      "L_PHA3_ROI": {
+        "domain": "long-term-memory",
+        "z": 4.3315390659936375,
+        "next_z": 2.274414287225214
+      },
+      "L_PHT_ROI": {
+        "domain": "language",
+        "z": 3.8191909015208867,
+        "next_z": 2.7538305560780816
+      },
+      "L_PH_ROI": {
+        "domain": "visual-perception",
+        "z": 8.460213320376626,
+        "next_z": 3.761648006183438
+      },
+      "L_PIT_ROI": {
+        "domain": "visual-perception",
+        "z": 8.7134798328043,
+        "next_z": 2.533946128098753
+      },
+      "L_POS1_ROI": {
+        "domain": "long-term-memory",
+        "z": 4.570663396158647
+      },
+      "L_POS2_ROI": {
+        "domain": "long-term-memory",
+        "z": 3.4532734000009326
+      },
+      "L_PSL_ROI": {
+        "domain": "auditory-perception",
+        "z": 4.601852035366629,
+        "next_z": 3.244673549295898
+      },
+      "L_Pir_ROI": {
+        "domain": "emotion",
+        "z": 4.879730187842652
+      },
+      "L_PoI1_ROI": {
+        "domain": "auditory-perception",
+        "z": 2.9423262566312753
+      },
+      "L_PoI2_ROI": {
+        "domain": "emotion",
+        "z": 1.7732918291804003
+      },
+      "L_PreS_ROI": {
+        "domain": "long-term-memory",
+        "z": 7.249705538396673
+      },
+      "L_RI_ROI": {
+        "domain": "auditory-perception",
+        "z": 8.062732361836487
+      },
+      "L_SCEF_ROI": {
+        "domain": "motor",
+        "z": 11.68020974645694,
+        "next_z": 3.3426289174906247
+      },
+      "L_SFL_ROI": {
+        "domain": "language",
+        "z": 3.3361654305266795,
+        "next_z": 2.7786228752456115
+      },
+      "L_STGa_ROI": {
+        "domain": "language",
+        "z": 5.309073466542994
+      },
+      "L_STSda_ROI": {
+        "domain": "auditory-perception",
+        "z": 7.236119512706934,
+        "next_z": 6.594417991574489
+      },
+      "L_STSdp_ROI": {
+        "domain": "language",
+        "z": 8.669923741117392,
+        "next_z": 8.053226132700187
+      },
+      "L_STSva_ROI": {
+        "domain": "language",
+        "z": 4.311909180663058,
+        "next_z": 2.9641682896525614
+      },
+      "L_STSvp_ROI": {
+        "domain": "language",
+        "z": 8.178404287988421,
+        "next_z": 3.7046074110834186
+      },
+      "L_STV_ROI": {
+        "domain": "auditory-perception",
+        "z": 4.88051486867123,
+        "next_z": 4.237017593356709
+      },
+      "L_TA2_ROI": {
+        "domain": "auditory-perception",
+        "z": 4.473659434209397,
+        "next_z": 2.6518450780588076
+      },
+      "L_TE1a_ROI": {
+        "domain": "language",
+        "z": 3.104298339201563,
+        "next_z": 2.8440889158787654
+      },
+      "L_TE1p_ROI": {
+        "domain": "language",
+        "z": 4.154208011636477
+      },
+      "L_TE2p_ROI": {
+        "domain": "visual-perception",
+        "z": 3.892676945926267,
+        "next_z": 3.674852164694223
+      },
+      "L_TPOJ1_ROI": {
+        "domain": "language",
+        "z": 7.756283481934571,
+        "next_z": 7.003616005998785
+      },
+      "L_TPOJ2_ROI": {
+        "domain": "language",
+        "z": 3.347414290181127,
+        "next_z": 2.9103274608961027
+      },
+      "L_V1_ROI": {
+        "domain": "visual-perception",
+        "z": 4.300998266530355
+      },
+      "L_V3B_ROI": {
+        "domain": "visual-perception",
+        "z": 7.999025523504157,
+        "next_z": 2.2337644621583377
+      },
+      "L_V3CD_ROI": {
+        "domain": "visual-perception",
+        "z": 7.937069918284247,
+        "next_z": 2.591398819214211
+      },
+      "L_V3_ROI": {
+        "domain": "visual-perception",
+        "z": 4.334115227860112
+      },
+      "L_V4_ROI": {
+        "domain": "visual-perception",
+        "z": 5.983043525399263
+      },
+      "L_V4t_ROI": {
+        "domain": "visual-perception",
+        "z": 12.207580724743046,
+        "next_z": 3.798324962540597
+      },
+      "L_V7_ROI": {
+        "domain": "visual-perception",
+        "z": 6.920870495882349,
+        "next_z": 2.908321877868019
+      },
+      "L_V8_ROI": {
+        "domain": "visual-perception",
+        "z": 7.427736420879935,
+        "next_z": 1.3798167289300929
+      },
+      "L_VIP_ROI": {
+        "domain": "visual-perception",
+        "z": 5.986479196324044,
+        "next_z": 5.136493387021956
+      },
+      "L_VMV3_ROI": {
+        "domain": "visual-perception",
+        "z": 5.814244590004056
+      },
+      "L_VVC_ROI": {
+        "domain": "visual-perception",
+        "z": 5.091083754159828
+      },
+      "L_a24_ROI": {
+        "domain": "emotion",
+        "z": 2.853628425783702
+      },
+      "L_a24pr_ROI": {
+        "domain": "motor",
+        "z": 2.0446830125896986,
+        "next_z": -0.16224281883605696
+      },
+      "L_a32pr_ROI": {
+        "domain": "emotion",
+        "z": 1.409001976731114
+      },
+      "L_a9-46v_ROI": {
+        "domain": "working-memory",
+        "z": 4.022014468380306
+      },
+      "L_d23ab_ROI": {
+        "domain": "long-term-memory",
+        "z": 2.463516191205582,
+        "next_z": 0.618136082980122
+      },
+      "L_i6-8_ROI": {
+        "domain": "working-memory",
+        "z": 4.374984208019417,
+        "next_z": 1.9051262548160037
+      },
+      "L_p24_ROI": {
+        "domain": "emotion",
+        "z": 2.3350490250622316
+      },
+      "L_p24pr_ROI": {
+        "domain": "motor",
+        "z": 3.6892200939968274
+      },
+      "L_p32_ROI": {
+        "domain": "emotion",
+        "z": 3.536634942324203
+      },
+      "L_p32pr_ROI": {
+        "domain": "motor",
+        "z": 3.991366495627911,
+        "next_z": 1.5482467608919506
+      },
+      "L_p47r_ROI": {
+        "domain": "language",
+        "z": 2.886697075803403
+      },
+      "L_p9-46v_ROI": {
+        "domain": "working-memory",
+        "z": 6.939764907227601,
+        "next_z": 1.2211918314794334
+      },
+      "L_s32_ROI": {
+        "domain": "emotion",
+        "z": 3.4915219576614427
+      },
+      "L_v23ab_ROI": {
+        "domain": "long-term-memory",
+        "z": 5.487540631557723,
+        "next_z": 2.506284370293449
+      },
+      "R_24dd_ROI": {
+        "domain": "motor",
+        "z": 5.2653619545766706
+      },
+      "R_24dv_ROI": {
+        "domain": "motor",
+        "z": 5.025512320628721
+      },
+      "R_2_ROI": {
+        "domain": "motor",
+        "z": 5.52710699892745
+      },
+      "R_3b_ROI": {
+        "domain": "motor",
+        "z": 5.755599844012909
+      },
+      "R_43_ROI": {
+        "domain": "motor",
+        "z": 4.105998220294386
+      },
+      "R_44_ROI": {
+        "domain": "language",
+        "z": 2.8938755492531736,
+        "next_z": 1.1944702275693442
+      },
+      "R_45_ROI": {
+        "domain": "emotion",
+        "z": 3.332829197833712,
+        "next_z": 2.921453021023472
+      },
+      "R_46_ROI": {
+        "domain": "working-memory",
+        "z": 3.391324772593584,
+        "next_z": 0.606323811250246
+      },
+      "R_47l_ROI": {
+        "domain": "emotion",
+        "z": 3.2961843608645887,
+        "next_z": 2.2180227824434833
+      },
+      "R_47m_ROI": {
+        "domain": "emotion",
+        "z": 3.0486448406107858
+      },
+      "R_47s_ROI": {
+        "domain": "emotion",
+        "z": 3.17750846247752
+      },
+      "R_4_ROI": {
+        "domain": "motor",
+        "z": 6.220984189533541
+      },
+      "R_52_ROI": {
+        "domain": "auditory-perception",
+        "z": 5.578373667440492
+      },
+      "R_55b_ROI": {
+        "domain": "motor",
+        "z": 5.319519486159542,
+        "next_z": 3.4837326959925567
+      },
+      "R_6a_ROI": {
+        "domain": "motor",
+        "z": 4.581627701023906,
+        "next_z": 4.435998816057612
+      },
+      "R_6d_ROI": {
+        "domain": "motor",
+        "z": 9.945694439285578
+      },
+      "R_6ma_ROI": {
+        "domain": "motor",
+        "z": 4.327891117829908
+      },
+      "R_6mp_ROI": {
+        "domain": "motor",
+        "z": 7.486429027421914
+      },
+      "R_6r_ROI": {
+        "domain": "motor",
+        "z": 3.929770884612238,
+        "next_z": 2.3595358560850532
+      },
+      "R_6v_ROI": {
+        "domain": "motor",
+        "z": 8.203759844063743,
+        "next_z": 1.2642783281037175
+      },
+      "R_7Am_ROI": {
+        "domain": "attention",
+        "z": 3.800149708537779,
+        "next_z": 3.529473653816382
+      },
+      "R_7PC_ROI": {
+        "domain": "motor",
+        "z": 5.498528844681831,
+        "next_z": 3.3561586076347942
+      },
+      "R_7PL_ROI": {
+        "domain": "working-memory",
+        "z": 4.573029073205364,
+        "next_z": 4.119153931852672
+      },
+      "R_7Pm_ROI": {
+        "domain": "working-memory",
+        "z": 4.873211584225817,
+        "next_z": 3.1015935821860445
+      },
+      "R_8BM_ROI": {
+        "domain": "working-memory",
+        "z": 2.41271450848665,
+        "next_z": 0.8145470998254345
+      },
+      "R_8C_ROI": {
+        "domain": "working-memory",
+        "z": 2.581850692678968
+      },
+      "R_9m_ROI": {
+        "domain": "emotion",
+        "z": 2.617226341836377
+      },
+      "R_A1_ROI": {
+        "domain": "auditory-perception",
+        "z": 13.620507119945602,
+        "next_z": 1.5611314732103427
+      },
+      "R_A4_ROI": {
+        "domain": "auditory-perception",
+        "z": 14.554303986286682,
+        "next_z": 2.916649122014976
+      },
+      "R_A5_ROI": {
+        "domain": "auditory-perception",
+        "z": 16.41942990896298,
+        "next_z": 6.113202019684667
+      },
+      "R_AAIC_ROI": {
+        "domain": "emotion",
+        "z": 1.8541041404549323,
+        "next_z": 0.49272249302778687
+      },
+      "R_AIP_ROI": {
+        "domain": "motor",
+        "z": 4.783393014581581,
+        "next_z": 4.00395766585626
+      },
+      "R_AVI_ROI": {
+        "domain": "working-memory",
+        "z": 4.289303574798332,
+        "next_z": 1.4132840167420788
+      },
+      "R_FEF_ROI": {
+        "domain": "motor",
+        "z": 5.340608257107033,
+        "next_z": 2.9246048546194223
+      },
+      "R_FFC_ROI": {
+        "domain": "visual-perception",
+        "z": 6.3949352786305695,
+        "next_z": 2.4410821258205706
+      },
+      "R_FOP1_ROI": {
+        "domain": "motor",
+        "z": 6.610314507294226,
+        "next_z": 0.6876293595786993
+      },
+      "R_FOP4_ROI": {
+        "domain": "motor",
+        "z": 2.6435663509954166,
+        "next_z": 1.11034439348693
+      },
+      "R_FOP5_ROI": {
+        "domain": "working-memory",
+        "z": 1.5102271203132953,
+        "next_z": 1.4666439446909658
+      },
+      "R_FST_ROI": {
+        "domain": "visual-perception",
+        "z": 8.138151884252682,
+        "next_z": 1.685996025518149
+      },
+      "R_H_ROI": {
+        "domain": "long-term-memory",
+        "z": 5.977692072000057,
+        "next_z": 1.7602535740071652
+      },
+      "R_IFJa_ROI": {
+        "domain": "language",
+        "z": 1.919964641629506,
+        "next_z": 1.8017167935031457
+      },
+      "R_IFJp_ROI": {
+        "domain": "working-memory",
+        "z": 2.489727119380204,
+        "next_z": 1.9528968054512506
+      },
+      "R_IFSa_ROI": {
+        "domain": "emotion",
+        "z": 1.4512675147704626
+      },
+      "R_IFSp_ROI": {
+        "domain": "working-memory",
+        "z": 3.352114371564906,
+        "next_z": 1.9847352245109169
+      },
+      "R_IP0_ROI": {
+        "domain": "visual-perception",
+        "z": 4.520427127772009,
+        "next_z": 3.6872017261744823
+      },
+      "R_IP1_ROI": {
+        "domain": "working-memory",
+        "z": 4.447195033523056,
+        "next_z": 2.7144094807244477
+      },
+      "R_IP2_ROI": {
+        "domain": "working-memory",
+        "z": 7.868151332725395,
+        "next_z": 2.6852610392992813
+      },
+      "R_IPS1_ROI": {
+        "domain": "visual-perception",
+        "z": 4.358294500438146,
+        "next_z": 3.5659302199002654
+      },
+      "R_LBelt_ROI": {
+        "domain": "auditory-perception",
+        "z": 18.745894827756313,
+        "next_z": 2.6830625454261847
+      },
+      "R_LIPd_ROI": {
+        "domain": "working-memory",
+        "z": 5.744462067132817,
+        "next_z": 5.011842660965778
+      },
+      "R_LIPv_ROI": {
+        "domain": "visual-perception",
+        "z": 7.781637964456851,
+        "next_z": 6.222583331098078
+      },
+      "R_LO1_ROI": {
+        "domain": "visual-perception",
+        "z": 7.990029475196528,
+        "next_z": 2.181870055046082
+      },
+      "R_LO2_ROI": {
+        "domain": "visual-perception",
+        "z": 7.3580548542526145,
+        "next_z": 0.9763312665320333
+      },
+      "R_LO3_ROI": {
+        "domain": "visual-perception",
+        "z": 6.968775305458649,
+        "next_z": 2.996639419735916
+      },
+      "R_MBelt_ROI": {
+        "domain": "auditory-perception",
+        "z": 11.291089893749211
+      },
+      "R_MIP_ROI": {
+        "domain": "visual-perception",
+        "z": 6.323387968922648,
+        "next_z": 4.9501388866814935
+      },
+      "R_MI_ROI": {
+        "domain": "motor",
+        "z": 2.0872237540753202,
+        "next_z": 0.6255350960901612
+      },
+      "R_MST_ROI": {
+        "domain": "visual-perception",
+        "z": 8.343092717881575,
+        "next_z": 2.324644320257625
+      },
+      "R_MT_ROI": {
+        "domain": "visual-perception",
+        "z": 10.303642605206411,
+        "next_z": 2.558588835590311
+      },
+      "R_OP1_ROI": {
+        "domain": "motor",
+        "z": 2.5036033998542826,
+        "next_z": 2.188601624570316
+      },
+      "R_OP4_ROI": {
+        "domain": "auditory-perception",
+        "z": 3.6563121038258166
+      },
+      "R_PBelt_ROI": {
+        "domain": "auditory-perception",
+        "z": 16.88968264113907,
+        "next_z": 2.5483644187300047
+      },
+      "R_PEF_ROI": {
+        "domain": "attention",
+        "z": 3.4081774539778475,
+        "next_z": 3.2795533815338613
+      },
+      "R_PF_ROI": {
+        "domain": "motor",
+        "z": 4.526865727965917
+      },
+      "R_PFcm_ROI": {
+        "domain": "motor",
+        "z": 4.041015404671597
+      },
+      "R_PFm_ROI": {
+        "domain": "working-memory",
+        "z": 2.0749750724967773,
+        "next_z": 2.056047440638057
+      },
+      "R_PFop_ROI": {
+        "domain": "motor",
+        "z": 5.874277258061964
+      },
+      "R_PFt_ROI": {
+        "domain": "motor",
+        "z": 5.835700400944063
+      },
+      "R_PGi_ROI": {
+        "domain": "attention",
+        "z": 1.485793094137465
+      },
+      "R_PHA1_ROI": {
+        "domain": "long-term-memory",
+        "z": 5.367691486423367
+      },
+      "R_PHA2_ROI": {
+        "domain": "long-term-memory",
+        "z": 5.015694173441237
+      },
+      "R_PHA3_ROI": {
+        "domain": "long-term-memory",
+        "z": 3.9669802389968183
+      },
+      "R_PHT_ROI": {
+        "domain": "visual-perception",
+        "z": 3.0651903381767553
+      },
+      "R_PH_ROI": {
+        "domain": "visual-perception",
+        "z": 8.350021631665747,
+        "next_z": 1.5592512052842917
+      },
+      "R_PIT_ROI": {
+        "domain": "visual-perception",
+        "z": 7.598182110350768,
+        "next_z": 0.5434812409034623
+      },
+      "R_POS1_ROI": {
+        "domain": "long-term-memory",
+        "z": 4.96497273127162
+      },
+      "R_PSL_ROI": {
+        "domain": "motor",
+        "z": 4.4785166807462025,
+        "next_z": 3.0313715164458888
+      },
+      "R_Pir_ROI": {
+        "domain": "emotion",
+        "z": 3.9226167724451
+      },
+      "R_PreS_ROI": {
+        "domain": "long-term-memory",
+        "z": 6.700447694357344
+      },
+      "R_SCEF_ROI": {
+        "domain": "motor",
+        "z": 10.728676697891887,
+        "next_z": 1.2114408679110629
+      },
+      "R_SFL_ROI": {
+        "domain": "motor",
+        "z": 3.888352999166766
+      },
+      "R_STSda_ROI": {
+        "domain": "auditory-perception",
+        "z": 5.121988467983484
+      },
+      "R_STSdp_ROI": {
+        "domain": "auditory-perception",
+        "z": 8.213324183652633,
+        "next_z": 4.965041222689884
+      },
+      "R_STSva_ROI": {
+        "domain": "social-cognition",
+        "z": 2.891963553138076,
+        "next_z": 2.6576715256798877
+      },
+      "R_STSvp_ROI": {
+        "domain": "auditory-perception",
+        "z": 6.606305834857867,
+        "next_z": 4.641061947001827
+      },
+      "R_STV_ROI": {
+        "domain": "auditory-perception",
+        "z": 3.293531823363472,
+        "next_z": 2.5806192372169625
+      },
+      "R_TA2_ROI": {
+        "domain": "auditory-perception",
+        "z": 6.1973026078752484
+      },
+      "R_TPOJ1_ROI": {
+        "domain": "auditory-perception",
+        "z": 4.950022291608636,
+        "next_z": 2.416747436735189
+      },
+      "R_TPOJ2_ROI": {
+        "domain": "visual-perception",
+        "z": 4.173062656706744,
+        "next_z": 3.09893782601057
+      },
+      "R_V1_ROI": {
+        "domain": "visual-perception",
+        "z": 4.151470493802867
+      },
+      "R_V3B_ROI": {
+        "domain": "visual-perception",
+        "z": 5.640207851869793,
+        "next_z": 3.3191995471565185
+      },
+      "R_V3CD_ROI": {
+        "domain": "visual-perception",
+        "z": 8.290609801329463,
+        "next_z": 1.6721928384968932
+      },
+      "R_V3_ROI": {
+        "domain": "visual-perception",
+        "z": 4.868070120616081
+      },
+      "R_V4_ROI": {
+        "domain": "visual-perception",
+        "z": 6.517568063282744,
+        "next_z": 1.3245678199835542
+      },
+      "R_V4t_ROI": {
+        "domain": "visual-perception",
+        "z": 10.535642462736432,
+        "next_z": 1.8285496676087032
+      },
+      "R_V7_ROI": {
+        "domain": "visual-perception",
+        "z": 6.532111212026237,
+        "next_z": 4.0643689010810204
+      },
+      "R_V8_ROI": {
+        "domain": "visual-perception",
+        "z": 7.2994762872211965,
+        "next_z": 1.0459901736462567
+      },
+      "R_VIP_ROI": {
+        "domain": "visual-perception",
+        "z": 5.75243948581139,
+        "next_z": 5.018522541861984
+      },
+      "R_VMV2_ROI": {
+        "domain": "visual-perception",
+        "z": 3.466757649729672
+      },
+      "R_VMV3_ROI": {
+        "domain": "visual-perception",
+        "z": 5.944200631641831
+      },
+      "R_VVC_ROI": {
+        "domain": "visual-perception",
+        "z": 4.769272130595585
+      },
+      "R_a24_ROI": {
+        "domain": "emotion",
+        "z": 3.685166144291462
+      },
+      "R_a24pr_ROI": {
+        "domain": "motor",
+        "z": 2.445117619166804,
+        "next_z": 0.8301109212123741
+      },
+      "R_a32pr_ROI": {
+        "domain": "working-memory",
+        "z": 1.754029765513376,
+        "next_z": 1.0021558775763797
+      },
+      "R_a9-46v_ROI": {
+        "domain": "working-memory",
+        "z": 2.699972386048133
+      },
+      "R_i6-8_ROI": {
+        "domain": "working-memory",
+        "z": 5.679955029043463,
+        "next_z": 1.1938279911165228
+      },
+      "R_p24_ROI": {
+        "domain": "emotion",
+        "z": 1.7377693812308892
+      },
+      "R_p24pr_ROI": {
+        "domain": "motor",
+        "z": 4.439137112998778
+      },
+      "R_p32pr_ROI": {
+        "domain": "motor",
+        "z": 4.088521332707871,
+        "next_z": 2.0957727823787216
+      },
+      "R_p9-46v_ROI": {
+        "domain": "working-memory",
+        "z": 7.054211429901307,
+        "next_z": 1.320768635599123
+      }
+    },
+    "structure_scores": {
+      "Left-Accumbens-area": {
+        "domain": "emotion",
+        "z": 1.1807639226064837
+      },
+      "Left-Amygdala": {
+        "domain": "emotion",
+        "z": 11.776061452799688,
+        "next_z": 2.1513056407972253
+      },
+      "Left-Hippocampus": {
+        "domain": "long-term-memory",
+        "z": 6.072962032091016,
+        "next_z": 2.354415585891815
+      },
+      "Left-Pallidum": {
+        "domain": "motor",
+        "z": 4.485234444072557
+      },
+      "Left-Putamen": {
+        "domain": "motor",
+        "z": 4.41806139506664
+      },
+      "Left-Thalamus-Proper": {
+        "domain": "motor",
+        "z": 2.600934576504761,
+        "next_z": -0.5463261382394125
+      },
+      "Right-Accumbens-area": {
+        "domain": "emotion",
+        "z": 1.001128981833145
+      },
+      "Right-Amygdala": {
+        "domain": "emotion",
+        "z": 10.113597460258115,
+        "next_z": 1.6794086219781348
+      },
+      "Right-Hippocampus": {
+        "domain": "long-term-memory",
+        "z": 5.459539992116042,
+        "next_z": 2.5165536135483264
+      },
+      "Right-Pallidum": {
+        "domain": "motor",
+        "z": 3.748616686352639
+      },
+      "Right-Putamen": {
+        "domain": "motor",
+        "z": 4.304085257155836
+      },
+      "Right-Thalamus-Proper": {
+        "domain": "motor",
+        "z": 2.6379492066583166
+      }
+    },
+    "atlas_scores": {
+      "julich": {
+        "left:1": {
+          "domain": "language",
+          "z": 8.828295783579474,
+          "next_z": 2.056175306738479
+        },
+        "left:10": {
+          "domain": "visual-perception",
+          "z": 5.275197121217786
+        },
+        "left:101": {
+          "domain": "language",
+          "z": 2.726961384071869
+        },
+        "left:109": {
+          "domain": "emotion",
+          "z": 1.8644354053650771
+        },
+        "left:11": {
+          "domain": "auditory-perception",
+          "z": 17.414483714747455,
+          "next_z": 2.246689773427288
+        },
+        "left:111": {
+          "domain": "motor",
+          "z": 2.432010933423267,
+          "next_z": 1.005110319673616
+        },
+        "left:114": {
+          "domain": "working-memory",
+          "z": 2.6852323439174084,
+          "next_z": 0.9604372843373258
+        },
+        "left:116": {
+          "domain": "motor",
+          "z": 6.592269992525128,
+          "next_z": 5.303173399762395
+        },
+        "left:117": {
+          "domain": "motor",
+          "z": 7.05396830578076,
+          "next_z": 2.8213110782538866
+        },
+        "left:118": {
+          "domain": "motor",
+          "z": 6.99003281151205,
+          "next_z": 4.208192648105106
+        },
+        "left:12": {
+          "domain": "auditory-perception",
+          "z": 21.454948163054976,
+          "next_z": 4.8648750605701965
+        },
+        "left:120": {
+          "domain": "motor",
+          "z": 5.711889884473889,
+          "next_z": 1.5007006200545934
+        },
+        "left:121": {
+          "domain": "attention",
+          "z": 1.219400029522563,
+          "next_z": 0.997331571745218
+        },
+        "left:123": {
+          "domain": "long-term-memory",
+          "z": 5.465220978119345,
+          "next_z": 2.6835730821656116
+        },
+        "left:125": {
+          "domain": "long-term-memory",
+          "z": 4.053604136098976
+        },
+        "left:126": {
+          "domain": "social-cognition",
+          "z": 3.7572979994678164
+        },
+        "left:127": {
+          "domain": "emotion",
+          "z": 2.3063813203083776
+        },
+        "left:13": {
+          "domain": "auditory-perception",
+          "z": 10.276833914527122,
+          "next_z": 3.8756494352199953
+        },
+        "left:130": {
+          "domain": "working-memory",
+          "z": 2.946135514466652,
+          "next_z": 1.574848727178345
+        },
+        "left:131": {
+          "domain": "emotion",
+          "z": 3.6269037162408573,
+          "next_z": 1.8199047796358374
+        },
+        "left:132": {
+          "domain": "language",
+          "z": 3.003738311003768,
+          "next_z": 2.486073792716119
+        },
+        "left:14": {
+          "domain": "auditory-perception",
+          "z": 18.88231252102686,
+          "next_z": 4.1402619572261115
+        },
+        "left:142": {
+          "domain": "social-cognition",
+          "z": 2.744228438457568,
+          "next_z": 2.103595341934154
+        },
+        "left:144": {
+          "domain": "working-memory",
+          "z": 4.038657359804272,
+          "next_z": 1.1185255053778786
+        },
+        "left:145": {
+          "domain": "working-memory",
+          "z": 5.3676410983673435,
+          "next_z": 1.2801264700936223
+        },
+        "left:146": {
+          "domain": "motor",
+          "z": 6.604341522046904,
+          "next_z": 4.867831526135383
+        },
+        "left:15": {
+          "domain": "auditory-perception",
+          "z": 16.73637493754401,
+          "next_z": 6.853023427088306
+        },
+        "left:16": {
+          "domain": "auditory-perception",
+          "z": 17.354653286626583,
+          "next_z": 2.756482195009101
+        },
+        "left:17": {
+          "domain": "auditory-perception",
+          "z": 17.32292461601808,
+          "next_z": 6.414113685794643
+        },
+        "left:19": {
+          "domain": "emotion",
+          "z": 3.211964088066439
+        },
+        "left:2": {
+          "domain": "language",
+          "z": 6.432115034887422,
+          "next_z": 1.9143940072050882
+        },
+        "left:20": {
+          "domain": "emotion",
+          "z": 3.0406591023503937
+        },
+        "left:21": {
+          "domain": "auditory-perception",
+          "z": 3.942930046355669,
+          "next_z": 2.72968256839501
+        },
+        "left:23": {
+          "domain": "long-term-memory",
+          "z": 5.29404439416598,
+          "next_z": 2.0906527439005154
+        },
+        "left:24": {
+          "domain": "long-term-memory",
+          "z": 3.574555304363227,
+          "next_z": 2.0858083269344276
+        },
+        "left:26": {
+          "domain": "long-term-memory",
+          "z": 7.070812596028779
+        },
+        "left:27": {
+          "domain": "long-term-memory",
+          "z": 8.08469586998797,
+          "next_z": 0.9457473198722578
+        },
+        "left:28": {
+          "domain": "motor",
+          "z": 4.125849846527143,
+          "next_z": 3.8329601709596983
+        },
+        "left:29": {
+          "domain": "motor",
+          "z": 5.74245328953655,
+          "next_z": 3.9728500324592995
+        },
+        "left:30": {
+          "domain": "auditory-perception",
+          "z": 4.868889880380082
+        },
+        "left:32": {
+          "domain": "visual-perception",
+          "z": 7.866648535767289,
+          "next_z": 3.738868430436612
+        },
+        "left:33": {
+          "domain": "visual-perception",
+          "z": 5.830534530676318
+        },
+        "left:34": {
+          "domain": "long-term-memory",
+          "z": 3.024544321558332,
+          "next_z": 1.8627094167290537
+        },
+        "left:35": {
+          "domain": "motor",
+          "z": 4.413351397474701,
+          "next_z": 1.6087003877859518
+        },
+        "left:36": {
+          "domain": "long-term-memory",
+          "z": 2.646270164647126,
+          "next_z": 0.901196627225889
+        },
+        "left:37": {
+          "domain": "motor",
+          "z": 5.7766366098986,
+          "next_z": 1.232853226713113
+        },
+        "left:38": {
+          "domain": "language",
+          "z": 1.9901842655019337
+        },
+        "left:39": {
+          "domain": "auditory-perception",
+          "z": 6.783662084151946,
+          "next_z": 4.188693874687205
+        },
+        "left:40": {
+          "domain": "auditory-perception",
+          "z": 6.225407148406705
+        },
+        "left:41": {
+          "domain": "auditory-perception",
+          "z": 7.809260945614373
+        },
+        "left:42": {
+          "domain": "auditory-perception",
+          "z": 9.830921123651
+        },
+        "left:43": {
+          "domain": "visual-perception",
+          "z": 7.858792296160335,
+          "next_z": 1.9329923499030168
+        },
+        "left:44": {
+          "domain": "visual-perception",
+          "z": 10.712928641032706,
+          "next_z": 2.166078416658618
+        },
+        "left:45": {
+          "domain": "visual-perception",
+          "z": 5.205220407966057
+        },
+        "left:47": {
+          "domain": "motor",
+          "z": 8.502592587312416
+        },
+        "left:48": {
+          "domain": "motor",
+          "z": 6.6661147287225475
+        },
+        "left:49": {
+          "domain": "motor",
+          "z": 8.109849752408866
+        },
+        "left:50": {
+          "domain": "motor",
+          "z": 7.169878096727478
+        },
+        "left:51": {
+          "domain": "motor",
+          "z": 8.279154640329404
+        },
+        "left:52": {
+          "domain": "working-memory",
+          "z": 4.971345287300386,
+          "next_z": 2.155037320506162
+        },
+        "left:53": {
+          "domain": "working-memory",
+          "z": 5.89509765431634,
+          "next_z": 2.3026479438540153
+        },
+        "left:56": {
+          "domain": "motor",
+          "z": 5.6043790685286075,
+          "next_z": 4.580312600326482
+        },
+        "left:57": {
+          "domain": "working-memory",
+          "z": 6.345561310010632,
+          "next_z": 5.188244862025848
+        },
+        "left:58": {
+          "domain": "motor",
+          "z": 4.814845269939935,
+          "next_z": 4.160537901227485
+        },
+        "left:59": {
+          "domain": "long-term-memory",
+          "z": 5.313533340221097
+        },
+        "left:6": {
+          "domain": "visual-perception",
+          "z": 11.780897810728899,
+          "next_z": 4.089886456366687
+        },
+        "left:61": {
+          "domain": "working-memory",
+          "z": 3.8649536712599426,
+          "next_z": 3.598134841311744
+        },
+        "left:64": {
+          "domain": "long-term-memory",
+          "z": 4.759188417524231
+        },
+        "left:65": {
+          "domain": "working-memory",
+          "z": 2.396915456487814,
+          "next_z": 1.382532305897336
+        },
+        "left:66": {
+          "domain": "working-memory",
+          "z": 2.203348601424221,
+          "next_z": 1.967478559145743
+        },
+        "left:67": {
+          "domain": "emotion",
+          "z": 3.003868246390147,
+          "next_z": 2.707607658187196
+        },
+        "left:70": {
+          "domain": "emotion",
+          "z": 3.366485950118535
+        },
+        "left:71": {
+          "domain": "visual-perception",
+          "z": 4.426561501938173,
+          "next_z": 3.5478094856175257
+        },
+        "left:72": {
+          "domain": "visual-perception",
+          "z": 4.159599988653126
+        },
+        "left:73": {
+          "domain": "auditory-perception",
+          "z": 8.129409414966673,
+          "next_z": 3.309199098224158
+        },
+        "left:74": {
+          "domain": "auditory-perception",
+          "z": 5.319599595705685
+        },
+        "left:75": {
+          "domain": "working-memory",
+          "z": 5.636238567443034,
+          "next_z": 2.7995393028611546
+        },
+        "left:76": {
+          "domain": "language",
+          "z": 6.100215977091961,
+          "next_z": 3.822710446870034
+        },
+        "left:77": {
+          "domain": "language",
+          "z": 3.8557572755887546,
+          "next_z": 2.8466096924757562
+        },
+        "left:78": {
+          "domain": "language",
+          "z": 4.880255590933239,
+          "next_z": 2.2083909067365473
+        },
+        "left:79": {
+          "domain": "language",
+          "z": 3.907480609056203
+        },
+        "left:8": {
+          "domain": "visual-perception",
+          "z": 4.599476707781706
+        },
+        "left:80": {
+          "domain": "language",
+          "z": 4.028390515364519,
+          "next_z": 3.109526908601072
+        },
+        "left:81": {
+          "domain": "motor",
+          "z": 6.7651620482940205,
+          "next_z": 1.546625034065012
+        },
+        "left:82": {
+          "domain": "auditory-perception",
+          "z": 9.834398569334294,
+          "next_z": 6.415692668276633
+        },
+        "left:83": {
+          "domain": "language",
+          "z": 5.368781665111195,
+          "next_z": 2.79201050411353
+        },
+        "left:84": {
+          "domain": "language",
+          "z": 2.626736858266122,
+          "next_z": 2.3350107192322183
+        },
+        "left:85": {
+          "domain": "language",
+          "z": 5.632293379915521,
+          "next_z": 1.7048285900547027
+        },
+        "left:86": {
+          "domain": "motor",
+          "z": 8.497924617631343
+        },
+        "left:87": {
+          "domain": "motor",
+          "z": 8.712535669798548,
+          "next_z": 2.113940278105912
+        },
+        "left:88": {
+          "domain": "working-memory",
+          "z": 3.724400354907948,
+          "next_z": 3.325121780380422
+        },
+        "left:9": {
+          "domain": "visual-perception",
+          "z": 8.730507264707192,
+          "next_z": 1.8121642232613833
+        },
+        "left:90": {
+          "domain": "working-memory",
+          "z": 5.27130677539203,
+          "next_z": 5.140754571406763
+        },
+        "left:91": {
+          "domain": "visual-perception",
+          "z": 4.505444240259999,
+          "next_z": 3.379879807438421
+        },
+        "left:92": {
+          "domain": "visual-perception",
+          "z": 7.034356264674776,
+          "next_z": 4.07955894676939
+        },
+        "left:93": {
+          "domain": "visual-perception",
+          "z": 4.106729606936184,
+          "next_z": 3.4559465738136885
+        },
+        "left:94": {
+          "domain": "visual-perception",
+          "z": 7.824578513882322,
+          "next_z": 3.0827396267677902
+        },
+        "left:96": {
+          "domain": "motor",
+          "z": 10.818977335277612
+        },
+        "left:97": {
+          "domain": "motor",
+          "z": 12.4749150648849,
+          "next_z": 1.8425060924216379
+        },
+        "right:1": {
+          "domain": "emotion",
+          "z": 2.0150440197161346,
+          "next_z": 1.609121779156951
+        },
+        "right:10": {
+          "domain": "visual-perception",
+          "z": 6.45465523504377
+        },
+        "right:106": {
+          "domain": "working-memory",
+          "z": 4.470428583096479
+        },
+        "right:11": {
+          "domain": "auditory-perception",
+          "z": 15.406106368881424,
+          "next_z": 1.7740595950288094
+        },
+        "right:111": {
+          "domain": "motor",
+          "z": 2.0429660288221534
+        },
+        "right:114": {
+          "domain": "working-memory",
+          "z": 5.860057191002435,
+          "next_z": 2.6161816260885433
+        },
+        "right:116": {
+          "domain": "motor",
+          "z": 5.716050389024086,
+          "next_z": 1.8993939814526368
+        },
+        "right:117": {
+          "domain": "motor",
+          "z": 3.677742415126591,
+          "next_z": 3.313550317281283
+        },
+        "right:118": {
+          "domain": "motor",
+          "z": 6.342200421143089,
+          "next_z": 1.7932758889121168
+        },
+        "right:12": {
+          "domain": "auditory-perception",
+          "z": 19.669777380413723,
+          "next_z": 3.7662761210729108
+        },
+        "right:120": {
+          "domain": "motor",
+          "z": 5.05352518740374
+        },
+        "right:121": {
+          "domain": "motor",
+          "z": 1.3986584063095242,
+          "next_z": 1.2387013338385373
+        },
+        "right:122": {
+          "domain": "visual-perception",
+          "z": 5.107305163477115
+        },
+        "right:123": {
+          "domain": "long-term-memory",
+          "z": 5.065236298253633,
+          "next_z": 2.18575065372042
+        },
+        "right:13": {
+          "domain": "auditory-perception",
+          "z": 13.637594861481253,
+          "next_z": 3.5667403218868188
+        },
+        "right:130": {
+          "domain": "working-memory",
+          "z": 3.6372996564645454,
+          "next_z": 1.0370816600008195
+        },
+        "right:131": {
+          "domain": "working-memory",
+          "z": 1.586006825974808,
+          "next_z": 1.3897108308804724
+        },
+        "right:132": {
+          "domain": "working-memory",
+          "z": 1.6072501777639958,
+          "next_z": 1.532323575452385
+        },
+        "right:14": {
+          "domain": "auditory-perception",
+          "z": 9.690465266879468
+        },
+        "right:144": {
+          "domain": "working-memory",
+          "z": 4.37543157900675,
+          "next_z": 0.8895911329735302
+        },
+        "right:145": {
+          "domain": "working-memory",
+          "z": 7.256585230523172,
+          "next_z": 2.0046312568208413
+        },
+        "right:146": {
+          "domain": "motor",
+          "z": 5.17457879521046,
+          "next_z": 1.408094818494436
+        },
+        "right:15": {
+          "domain": "auditory-perception",
+          "z": 14.761152284981511,
+          "next_z": 4.056298856235525
+        },
+        "right:16": {
+          "domain": "auditory-perception",
+          "z": 13.732275715296332
+        },
+        "right:17": {
+          "domain": "auditory-perception",
+          "z": 18.12668955286625,
+          "next_z": 2.583359159935062
+        },
+        "right:18": {
+          "domain": "emotion",
+          "z": 1.4734641808884612
+        },
+        "right:2": {
+          "domain": "motor",
+          "z": 3.4892824161393228,
+          "next_z": 2.0649066254865853
+        },
+        "right:21": {
+          "domain": "auditory-perception",
+          "z": 2.936082484577121
+        },
+        "right:23": {
+          "domain": "long-term-memory",
+          "z": 4.625149856225871,
+          "next_z": 2.7913828806098926
+        },
+        "right:24": {
+          "domain": "long-term-memory",
+          "z": 5.946442612616689
+        },
+        "right:26": {
+          "domain": "long-term-memory",
+          "z": 5.948761741921633,
+          "next_z": 1.9923258811026443
+        },
+        "right:27": {
+          "domain": "long-term-memory",
+          "z": 4.795771884306844,
+          "next_z": 2.9853615954232122
+        },
+        "right:29": {
+          "domain": "motor",
+          "z": 4.484522314990563,
+          "next_z": 1.9731709921754874
+        },
+        "right:32": {
+          "domain": "visual-perception",
+          "z": 7.9476017034438495,
+          "next_z": 1.213435140471739
+        },
+        "right:33": {
+          "domain": "visual-perception",
+          "z": 6.498392410115576,
+          "next_z": 0.9192354239066255
+        },
+        "right:34": {
+          "domain": "attention",
+          "z": 1.7051080348637595
+        },
+        "right:35": {
+          "domain": "motor",
+          "z": 5.435573104349176
+        },
+        "right:36": {
+          "domain": "attention",
+          "z": 1.9805641528273912,
+          "next_z": 1.2392442514078337
+        },
+        "right:37": {
+          "domain": "motor",
+          "z": 5.81664654476704
+        },
+        "right:38": {
+          "domain": "motor",
+          "z": 3.583207815830072,
+          "next_z": 1.5979731952987528
+        },
+        "right:39": {
+          "domain": "motor",
+          "z": 4.37520200892639
+        },
+        "right:40": {
+          "domain": "auditory-perception",
+          "z": 5.247763496679312
+        },
+        "right:41": {
+          "domain": "auditory-perception",
+          "z": 4.922526133243016
+        },
+        "right:42": {
+          "domain": "auditory-perception",
+          "z": 7.097541782666243
+        },
+        "right:43": {
+          "domain": "visual-perception",
+          "z": 7.120326352877452,
+          "next_z": 1.8207057376296287
+        },
+        "right:44": {
+          "domain": "visual-perception",
+          "z": 9.999751514517214,
+          "next_z": 1.6376435962075806
+        },
+        "right:45": {
+          "domain": "visual-perception",
+          "z": 5.282140235952227
+        },
+        "right:47": {
+          "domain": "motor",
+          "z": 6.160499382902476
+        },
+        "right:49": {
+          "domain": "motor",
+          "z": 6.23524634975692
+        },
+        "right:51": {
+          "domain": "motor",
+          "z": 6.015551211192828
+        },
+        "right:52": {
+          "domain": "working-memory",
+          "z": 7.307725921987006,
+          "next_z": 3.4033657533390875
+        },
+        "right:53": {
+          "domain": "working-memory",
+          "z": 6.436611665522619,
+          "next_z": 3.212303400361307
+        },
+        "right:56": {
+          "domain": "motor",
+          "z": 4.729391355728948,
+          "next_z": 2.4131446445786717
+        },
+        "right:57": {
+          "domain": "visual-perception",
+          "z": 5.550754765416693,
+          "next_z": 4.8527504847812475
+        },
+        "right:58": {
+          "domain": "visual-perception",
+          "z": 5.237134256580009,
+          "next_z": 4.106395081283679
+        },
+        "right:59": {
+          "domain": "long-term-memory",
+          "z": 2.8546745746506663,
+          "next_z": 2.7551191380966875
+        },
+        "right:6": {
+          "domain": "visual-perception",
+          "z": 5.962860874431341,
+          "next_z": 1.4993684711779651
+        },
+        "right:61": {
+          "domain": "working-memory",
+          "z": 2.943283810316993,
+          "next_z": 1.4185561153175328
+        },
+        "right:64": {
+          "domain": "long-term-memory",
+          "z": 5.343984039072536
+        },
+        "right:65": {
+          "domain": "auditory-perception",
+          "z": 9.479671199255057,
+          "next_z": 4.115996675083688
+        },
+        "right:66": {
+          "domain": "visual-perception",
+          "z": 3.451300704671608,
+          "next_z": 3.420139665772963
+        },
+        "right:69": {
+          "domain": "emotion",
+          "z": 3.3972973509341347
+        },
+        "right:7": {
+          "domain": "visual-perception",
+          "z": 4.612120497301211
+        },
+        "right:72": {
+          "domain": "visual-perception",
+          "z": 5.030235222057079
+        },
+        "right:73": {
+          "domain": "auditory-perception",
+          "z": 6.393186155356581
+        },
+        "right:74": {
+          "domain": "auditory-perception",
+          "z": 3.658773148974491
+        },
+        "right:75": {
+          "domain": "working-memory",
+          "z": 4.815628908376737,
+          "next_z": 1.888287945165035
+        },
+        "right:76": {
+          "domain": "working-memory",
+          "z": 5.516775983856007,
+          "next_z": 2.77258739248578
+        },
+        "right:77": {
+          "domain": "working-memory",
+          "z": 3.1398424390315602
+        },
+        "right:78": {
+          "domain": "working-memory",
+          "z": 1.9786570177906475
+        },
+        "right:79": {
+          "domain": "language",
+          "z": 2.09698963788806,
+          "next_z": 1.7548847010830009
+        },
+        "right:8": {
+          "domain": "visual-perception",
+          "z": 4.441910838637499
+        },
+        "right:80": {
+          "domain": "visual-perception",
+          "z": 4.1614497350844175,
+          "next_z": 3.1632204246258
+        },
+        "right:81": {
+          "domain": "motor",
+          "z": 5.8193774531534705,
+          "next_z": 2.0440668302869955
+        },
+        "right:82": {
+          "domain": "auditory-perception",
+          "z": 12.806743931313559,
+          "next_z": 5.597236382727314
+        },
+        "right:83": {
+          "domain": "auditory-perception",
+          "z": 3.040373493688496
+        },
+        "right:84": {
+          "domain": "motor",
+          "z": 3.48586536090961,
+          "next_z": 0.47187113122282554
+        },
+        "right:85": {
+          "domain": "emotion",
+          "z": 1.4493121223133802,
+          "next_z": 0.9467936858611514
+        },
+        "right:86": {
+          "domain": "motor",
+          "z": 7.598270762012341
+        },
+        "right:87": {
+          "domain": "motor",
+          "z": 6.201302382819457
+        },
+        "right:88": {
+          "domain": "motor",
+          "z": 5.02679073944989,
+          "next_z": 4.38834927580728
+        },
+        "right:9": {
+          "domain": "visual-perception",
+          "z": 7.812522879142191,
+          "next_z": 0.8171357944318861
+        },
+        "right:90": {
+          "domain": "working-memory",
+          "z": 3.8539163552317643,
+          "next_z": 3.3558467096666353
+        },
+        "right:91": {
+          "domain": "visual-perception",
+          "z": 4.875911979925495,
+          "next_z": 3.7614528681389596
+        },
+        "right:92": {
+          "domain": "visual-perception",
+          "z": 4.566334723424982,
+          "next_z": 1.9029875327389123
+        },
+        "right:93": {
+          "domain": "visuospatial",
+          "z": 3.786841920028172,
+          "next_z": 2.7350293348574195
+        },
+        "right:94": {
+          "domain": "visual-perception",
+          "z": 5.6653018441014265,
+          "next_z": 2.564289161097662
+        },
+        "right:96": {
+          "domain": "motor",
+          "z": 9.553815481252618
+        },
+        "right:97": {
+          "domain": "motor",
+          "z": 9.154928792162783,
+          "next_z": 2.080816717764669
+        },
+        "right:98": {
+          "domain": "long-term-memory",
+          "z": 6.084283076951891
+        }
+      },
+      "schaefer": {
+        "left:1": {
+          "domain": "visual-perception",
+          "z": 4.194085479965125
+        },
+        "left:100": {
+          "domain": "auditory-perception",
+          "z": 3.7423885383306077
+        },
+        "left:101": {
+          "domain": "language",
+          "z": 2.3625294461743973,
+          "next_z": 1.917134586869184
+        },
+        "left:102": {
+          "domain": "motor",
+          "z": 2.4236897394836485,
+          "next_z": 0.9681237394272865
+        },
+        "left:103": {
+          "domain": "language",
+          "z": 4.346313174332933,
+          "next_z": 1.6276282373966402
+        },
+        "left:104": {
+          "domain": "motor",
+          "z": 7.119407749002387,
+          "next_z": 2.337233643877415
+        },
+        "left:105": {
+          "domain": "language",
+          "z": 7.606640403803096,
+          "next_z": 3.9418279133240546
+        },
+        "left:107": {
+          "domain": "motor",
+          "z": 1.3890197882430932,
+          "next_z": 0.9776539464668741
+        },
+        "left:108": {
+          "domain": "motor",
+          "z": 5.467710123801563
+        },
+        "left:110": {
+          "domain": "motor",
+          "z": 8.618556882813683,
+          "next_z": 3.5088263161784767
+        },
+        "left:113": {
+          "domain": "motor",
+          "z": 10.158212016238258
+        },
+        "left:12": {
+          "domain": "visual-perception",
+          "z": 3.543998063418255
+        },
+        "left:126": {
+          "domain": "long-term-memory",
+          "z": 6.675090438826448
+        },
+        "left:127": {
+          "domain": "visual-perception",
+          "z": 3.004117579428865,
+          "next_z": 2.9748110743027496
+        },
+        "left:129": {
+          "domain": "language",
+          "z": 1.4470188554906234,
+          "next_z": 1.3714473761085122
+        },
+        "left:130": {
+          "domain": "working-memory",
+          "z": 6.509414440113487,
+          "next_z": 2.6976173913353922
+        },
+        "left:131": {
+          "domain": "working-memory",
+          "z": 5.684134026980156,
+          "next_z": 2.4439352436212496
+        },
+        "left:132": {
+          "domain": "working-memory",
+          "z": 6.8682100172588445,
+          "next_z": 2.7832611552346176
+        },
+        "left:133": {
+          "domain": "language",
+          "z": 3.6467605472683755
+        },
+        "left:135": {
+          "domain": "language",
+          "z": 2.3118659296637056
+        },
+        "left:136": {
+          "domain": "language",
+          "z": 6.624043324378804,
+          "next_z": 1.8405682155650063
+        },
+        "left:137": {
+          "domain": "working-memory",
+          "z": 3.9240905900165908
+        },
+        "left:139": {
+          "domain": "working-memory",
+          "z": 4.577493658311182,
+          "next_z": 1.525555122713741
+        },
+        "left:14": {
+          "domain": "visual-perception",
+          "z": 7.575187631519818,
+          "next_z": 2.2230936345136985
+        },
+        "left:140": {
+          "domain": "language",
+          "z": 5.232483637948239,
+          "next_z": 5.0047791521762335
+        },
+        "left:141": {
+          "domain": "language",
+          "z": 4.072036636007927,
+          "next_z": 2.7480114901801715
+        },
+        "left:142": {
+          "domain": "working-memory",
+          "z": 3.344905740118442
+        },
+        "left:143": {
+          "domain": "emotion",
+          "z": 1.4742078212638254,
+          "next_z": 1.4616147914038107
+        },
+        "left:148": {
+          "domain": "language",
+          "z": 3.65870363834364,
+          "next_z": 2.6008888497183396
+        },
+        "left:15": {
+          "domain": "visual-perception",
+          "z": 4.117819713109362
+        },
+        "left:152": {
+          "domain": "language",
+          "z": 4.257272569617925,
+          "next_z": 2.714012625874948
+        },
+        "left:153": {
+          "domain": "language",
+          "z": 6.649932214829208,
+          "next_z": 6.646628327558705
+        },
+        "left:154": {
+          "domain": "language",
+          "z": 8.543995993296674,
+          "next_z": 3.8449492545481374
+        },
+        "left:155": {
+          "domain": "auditory-perception",
+          "z": 5.722643711459446,
+          "next_z": 4.976433196267337
+        },
+        "left:156": {
+          "domain": "auditory-perception",
+          "z": 16.397495341957892,
+          "next_z": 8.230267608984272
+        },
+        "left:157": {
+          "domain": "auditory-perception",
+          "z": 13.210309138346734,
+          "next_z": 9.848172432320123
+        },
+        "left:158": {
+          "domain": "language",
+          "z": 10.457033757949663,
+          "next_z": 6.547385838627008
+        },
+        "left:159": {
+          "domain": "language",
+          "z": 4.884193005204519,
+          "next_z": 4.25925137989649
+        },
+        "left:160": {
+          "domain": "language",
+          "z": 3.8785893005667376,
+          "next_z": 3.610519374544781
+        },
+        "left:161": {
+          "domain": "long-term-memory",
+          "z": 3.2771509935077865
+        },
+        "left:162": {
+          "domain": "long-term-memory",
+          "z": 3.1718928526721104,
+          "next_z": 1.1693139586570787
+        },
+        "left:163": {
+          "domain": "long-term-memory",
+          "z": 2.55253115001408,
+          "next_z": 1.6511207341045904
+        },
+        "left:164": {
+          "domain": "long-term-memory",
+          "z": 3.4045052340425417
+        },
+        "left:165": {
+          "domain": "visual-perception",
+          "z": 0.36227001327953245
+        },
+        "left:166": {
+          "domain": "emotion",
+          "z": 3.196034682666442,
+          "next_z": 1.5685077776392058
+        },
+        "left:167": {
+          "domain": "long-term-memory",
+          "z": 2.9055248354480243,
+          "next_z": 2.233591933997058
+        },
+        "left:168": {
+          "domain": "emotion",
+          "z": 2.5395146620242666
+        },
+        "left:169": {
+          "domain": "emotion",
+          "z": 3.152020422448633
+        },
+        "left:17": {
+          "domain": "visual-perception",
+          "z": 10.552315274747128,
+          "next_z": 2.6733762447822147
+        },
+        "left:170": {
+          "domain": "language",
+          "z": 6.707802283753143,
+          "next_z": 2.4754288562870634
+        },
+        "left:172": {
+          "domain": "language",
+          "z": 8.64702546444218,
+          "next_z": 1.2914540996360984
+        },
+        "left:173": {
+          "domain": "emotion",
+          "z": 3.2712064658800144,
+          "next_z": 3.014007310302714
+        },
+        "left:174": {
+          "domain": "emotion",
+          "z": 3.2658770085424043
+        },
+        "left:175": {
+          "domain": "language",
+          "z": 9.598144657359702,
+          "next_z": 2.5929448767712464
+        },
+        "left:178": {
+          "domain": "emotion",
+          "z": 2.668768127237655,
+          "next_z": 2.4116869458380537
+        },
+        "left:179": {
+          "domain": "social-cognition",
+          "z": 2.790195250586352
+        },
+        "left:18": {
+          "domain": "visual-perception",
+          "z": 6.827733372918548
+        },
+        "left:182": {
+          "domain": "long-term-memory",
+          "z": 3.0298945378294184
+        },
+        "left:185": {
+          "domain": "language",
+          "z": 6.340269270606259,
+          "next_z": 2.6779287569120815
+        },
+        "left:186": {
+          "domain": "working-memory",
+          "z": 2.4179677501667354
+        },
+        "left:189": {
+          "domain": "motor",
+          "z": 6.263013911035155,
+          "next_z": 4.609598110313946
+        },
+        "left:19": {
+          "domain": "visual-perception",
+          "z": 5.657780224827938
+        },
+        "left:190": {
+          "domain": "long-term-memory",
+          "z": 5.545597883879947
+        },
+        "left:191": {
+          "domain": "long-term-memory",
+          "z": 4.375662998991408
+        },
+        "left:192": {
+          "domain": "long-term-memory",
+          "z": 4.415104448754224,
+          "next_z": 2.8627566384704846
+        },
+        "left:194": {
+          "domain": "long-term-memory",
+          "z": 3.857970227396584
+        },
+        "left:195": {
+          "domain": "long-term-memory",
+          "z": 3.4702485464443353,
+          "next_z": 2.8282089626157836
+        },
+        "left:196": {
+          "domain": "long-term-memory",
+          "z": 3.3986511644332253
+        },
+        "left:199": {
+          "domain": "long-term-memory",
+          "z": 3.695528937842084
+        },
+        "left:2": {
+          "domain": "long-term-memory",
+          "z": 5.273452393785388,
+          "next_z": 1.3202129446832982
+        },
+        "left:21": {
+          "domain": "visual-perception",
+          "z": 4.532443233452693
+        },
+        "left:23": {
+          "domain": "visual-perception",
+          "z": 7.123916504838534,
+          "next_z": 2.34139536504219
+        },
+        "left:27": {
+          "domain": "visual-perception",
+          "z": 7.196165682744589,
+          "next_z": 1.9886945173780357
+        },
+        "left:28": {
+          "domain": "visual-perception",
+          "z": 5.263219415736241,
+          "next_z": 3.211448217492616
+        },
+        "left:3": {
+          "domain": "visual-perception",
+          "z": 7.108607523853118,
+          "next_z": 1.3628563600836263
+        },
+        "left:31": {
+          "domain": "visual-perception",
+          "z": 4.90340107175132,
+          "next_z": 2.739479843230652
+        },
+        "left:32": {
+          "domain": "auditory-perception",
+          "z": 12.574822579100426,
+          "next_z": 2.7103983857223324
+        },
+        "left:33": {
+          "domain": "auditory-perception",
+          "z": 20.950674502094017,
+          "next_z": 4.966918169530988
+        },
+        "left:34": {
+          "domain": "auditory-perception",
+          "z": 8.670546993867523
+        },
+        "left:36": {
+          "domain": "auditory-perception",
+          "z": 4.700794517514733
+        },
+        "left:37": {
+          "domain": "auditory-perception",
+          "z": 10.837461684438221,
+          "next_z": 3.5199388289910156
+        },
+        "left:38": {
+          "domain": "auditory-perception",
+          "z": 12.938070157489646,
+          "next_z": 2.8446525351279615
+        },
+        "left:39": {
+          "domain": "auditory-perception",
+          "z": 3.2973933764557586,
+          "next_z": 3.2476269253603003
+        },
+        "left:4": {
+          "domain": "visual-perception",
+          "z": 3.916166419459545
+        },
+        "left:40": {
+          "domain": "auditory-perception",
+          "z": 4.535174083865664,
+          "next_z": 4.432008721616827
+        },
+        "left:41": {
+          "domain": "motor",
+          "z": 6.536011217299168,
+          "next_z": 3.2296034885009064
+        },
+        "left:42": {
+          "domain": "motor",
+          "z": 6.532463284889365,
+          "next_z": 2.1763047198075585
+        },
+        "left:43": {
+          "domain": "motor",
+          "z": 6.0272977002549935,
+          "next_z": 2.9473313220955952
+        },
+        "left:45": {
+          "domain": "motor",
+          "z": 5.5022413357122115
+        },
+        "left:46": {
+          "domain": "motor",
+          "z": 8.41051003373901,
+          "next_z": 1.1473707128839754
+        },
+        "left:47": {
+          "domain": "motor",
+          "z": 8.582319419414938,
+          "next_z": 4.809656187311197
+        },
+        "left:48": {
+          "domain": "motor",
+          "z": 6.495307774468308
+        },
+        "left:49": {
+          "domain": "motor",
+          "z": 6.305175774251663
+        },
+        "left:5": {
+          "domain": "visual-perception",
+          "z": 5.958123813307897
+        },
+        "left:50": {
+          "domain": "motor",
+          "z": 8.771228921571037
+        },
+        "left:51": {
+          "domain": "motor",
+          "z": 10.416955280863988
+        },
+        "left:52": {
+          "domain": "motor",
+          "z": 7.894134667624537,
+          "next_z": 1.1216505017991008
+        },
+        "left:53": {
+          "domain": "motor",
+          "z": 12.742257244377193,
+          "next_z": 0.31010189288693085
+        },
+        "left:56": {
+          "domain": "motor",
+          "z": 16.52424317941161,
+          "next_z": 0.35782028799309
+        },
+        "left:57": {
+          "domain": "motor",
+          "z": 13.559741083652737,
+          "next_z": 0.4507791296780786
+        },
+        "left:58": {
+          "domain": "motor",
+          "z": 5.85520143159691,
+          "next_z": 2.225076980155086
+        },
+        "left:59": {
+          "domain": "motor",
+          "z": 9.929623425266868
+        },
+        "left:6": {
+          "domain": "visual-perception",
+          "z": 6.879409965359949,
+          "next_z": 1.6556136075530203
+        },
+        "left:60": {
+          "domain": "motor",
+          "z": 5.679882070578276
+        },
+        "left:61": {
+          "domain": "motor",
+          "z": 9.495904587180272,
+          "next_z": 1.854736454140913
+        },
+        "left:69": {
+          "domain": "visual-perception",
+          "z": 5.10911288745509,
+          "next_z": 3.497989926915168
+        },
+        "left:7": {
+          "domain": "long-term-memory",
+          "z": 5.823541377230257
+        },
+        "left:70": {
+          "domain": "visual-perception",
+          "z": 6.634805399630497,
+          "next_z": 5.5686407233523925
+        },
+        "left:71": {
+          "domain": "visual-perception",
+          "z": 5.583982081292117,
+          "next_z": 2.9821061617026645
+        },
+        "left:72": {
+          "domain": "visual-perception",
+          "z": 4.542200088260316,
+          "next_z": 2.2054199854660896
+        },
+        "left:73": {
+          "domain": "visual-perception",
+          "z": 4.806056714080187,
+          "next_z": 3.6357659028050606
+        },
+        "left:74": {
+          "domain": "motor",
+          "z": 6.067055849944996,
+          "next_z": 1.7089685266776264
+        },
+        "left:75": {
+          "domain": "visual-perception",
+          "z": 6.082770611542818,
+          "next_z": 5.306421672061352
+        },
+        "left:76": {
+          "domain": "motor",
+          "z": 5.987538846260199,
+          "next_z": 0.7696489210386119
+        },
+        "left:77": {
+          "domain": "working-memory",
+          "z": 6.012423167534216,
+          "next_z": 4.095123247586731
+        },
+        "left:78": {
+          "domain": "working-memory",
+          "z": 5.82842494969249,
+          "next_z": 5.827195808152652
+        },
+        "left:79": {
+          "domain": "motor",
+          "z": 6.869376782161128,
+          "next_z": 3.69602423995361
+        },
+        "left:8": {
+          "domain": "visual-perception",
+          "z": 10.625697369957498,
+          "next_z": 2.472321526497661
+        },
+        "left:80": {
+          "domain": "motor",
+          "z": 5.588406962252414,
+          "next_z": 5.4656224176282535
+        },
+        "left:81": {
+          "domain": "visual-perception",
+          "z": 4.637319162560555,
+          "next_z": 4.162809485077252
+        },
+        "left:82": {
+          "domain": "visual-perception",
+          "z": 6.202550947762518,
+          "next_z": 5.4927297302859515
+        },
+        "left:84": {
+          "domain": "motor",
+          "z": 5.218202866781238
+        },
+        "left:86": {
+          "domain": "motor",
+          "z": 6.857365101178092,
+          "next_z": 2.8362797501112347
+        },
+        "left:87": {
+          "domain": "working-memory",
+          "z": 5.4525520681206405,
+          "next_z": 4.6029307985363275
+        },
+        "left:88": {
+          "domain": "motor",
+          "z": 6.9425733094788145,
+          "next_z": 3.514468314415797
+        },
+        "left:89": {
+          "domain": "motor",
+          "z": 3.848547351003499,
+          "next_z": 2.6646228234071554
+        },
+        "left:9": {
+          "domain": "visual-perception",
+          "z": 5.498687021661955
+        },
+        "left:90": {
+          "domain": "language",
+          "z": 5.131020119232643,
+          "next_z": 4.6225825294983895
+        },
+        "left:91": {
+          "domain": "working-memory",
+          "z": 6.12038761240878,
+          "next_z": 6.015476819888776
+        },
+        "left:92": {
+          "domain": "motor",
+          "z": 5.594679011333638,
+          "next_z": 3.0824120979997978
+        },
+        "left:93": {
+          "domain": "auditory-perception",
+          "z": 2.294912557596352,
+          "next_z": 2.263276850972053
+        },
+        "left:94": {
+          "domain": "motor",
+          "z": 7.2933258958249,
+          "next_z": 0.8337508360372158
+        },
+        "left:95": {
+          "domain": "motor",
+          "z": 3.086633941441646,
+          "next_z": 1.732231002412042
+        },
+        "left:96": {
+          "domain": "language",
+          "z": 4.998874573442803,
+          "next_z": 3.43364412706643
+        },
+        "left:98": {
+          "domain": "emotion",
+          "z": 1.8866470427795383
+        },
+        "left:99": {
+          "domain": "language",
+          "z": 3.9141067649851746,
+          "next_z": 3.369963762408011
+        },
+        "right:1": {
+          "domain": "visual-perception",
+          "z": 4.18571631943504
+        },
+        "right:10": {
+          "domain": "visual-perception",
+          "z": 6.226714380358856,
+          "next_z": 0.5435577673056241
+        },
+        "right:100": {
+          "domain": "motor",
+          "z": 2.1871030788212527,
+          "next_z": 1.9391128597237046
+        },
+        "right:101": {
+          "domain": "motor",
+          "z": 5.328095663023214,
+          "next_z": 2.725281891905379
+        },
+        "right:103": {
+          "domain": "motor",
+          "z": 1.8694457585417368,
+          "next_z": 1.0820012574135431
+        },
+        "right:105": {
+          "domain": "motor",
+          "z": 1.4999683327855076
+        },
+        "right:106": {
+          "domain": "working-memory",
+          "z": 2.189965754106325,
+          "next_z": 1.2455230289834156
+        },
+        "right:108": {
+          "domain": "motor",
+          "z": 5.470676422735996,
+          "next_z": 0.7334123611203747
+        },
+        "right:109": {
+          "domain": "motor",
+          "z": 4.7228312688169725,
+          "next_z": 1.9800515565982701
+        },
+        "right:11": {
+          "domain": "visual-perception",
+          "z": 4.387572246350286
+        },
+        "right:110": {
+          "domain": "working-memory",
+          "z": 3.621209927538949,
+          "next_z": 1.4287638336020185
+        },
+        "right:111": {
+          "domain": "motor",
+          "z": 2.7505132641028296,
+          "next_z": 1.9526112601997416
+        },
+        "right:112": {
+          "domain": "motor",
+          "z": 5.868181174210284
+        },
+        "right:114": {
+          "domain": "motor",
+          "z": 8.817391273504391,
+          "next_z": 2.3447282747443468
+        },
+        "right:117": {
+          "domain": "motor",
+          "z": 10.546697489833425
+        },
+        "right:13": {
+          "domain": "visual-perception",
+          "z": 4.010010019294385
+        },
+        "right:132": {
+          "domain": "attention",
+          "z": 1.321667960537041
+        },
+        "right:133": {
+          "domain": "working-memory",
+          "z": 4.592406664576174,
+          "next_z": 2.0506747771885565
+        },
+        "right:134": {
+          "domain": "working-memory",
+          "z": 3.839718229506691,
+          "next_z": 3.507317998369767
+        },
+        "right:135": {
+          "domain": "working-memory",
+          "z": 4.908709443282973,
+          "next_z": 3.878384663810002
+        },
+        "right:136": {
+          "domain": "working-memory",
+          "z": 8.419320496052613,
+          "next_z": 2.6752639867794854
+        },
+        "right:137": {
+          "domain": "working-memory",
+          "z": 5.2841600656296785,
+          "next_z": 2.288179116781601
+        },
+        "right:140": {
+          "domain": "working-memory",
+          "z": 3.9156490581772863,
+          "next_z": 0.9526318931027381
+        },
+        "right:145": {
+          "domain": "working-memory",
+          "z": 4.299816138349625,
+          "next_z": 0.6630514058270535
+        },
+        "right:146": {
+          "domain": "working-memory",
+          "z": 4.413324980013545,
+          "next_z": 1.9964052486921617
+        },
+        "right:147": {
+          "domain": "language",
+          "z": 2.1606298709906584,
+          "next_z": 1.758531300913798
+        },
+        "right:149": {
+          "domain": "working-memory",
+          "z": 6.259984684064979,
+          "next_z": 1.6580341556555782
+        },
+        "right:15": {
+          "domain": "visual-perception",
+          "z": 5.573590406276924
+        },
+        "right:151": {
+          "domain": "working-memory",
+          "z": 4.2587570972432385
+        },
+        "right:153": {
+          "domain": "working-memory",
+          "z": 3.2269318650847247,
+          "next_z": 1.8098919245160736
+        },
+        "right:154": {
+          "domain": "working-memory",
+          "z": 4.522289741049517
+        },
+        "right:155": {
+          "domain": "working-memory",
+          "z": 4.973980846921177,
+          "next_z": 3.55295438734941
+        },
+        "right:156": {
+          "domain": "attention",
+          "z": 2.230634487711975
+        },
+        "right:157": {
+          "domain": "long-term-memory",
+          "z": 3.844738504286272,
+          "next_z": 2.341979053007608
+        },
+        "right:16": {
+          "domain": "visual-perception",
+          "z": 8.38854842946621,
+          "next_z": 1.861246896875797
+        },
+        "right:160": {
+          "domain": "working-memory",
+          "z": 0.7730153273735554,
+          "next_z": 0.1521820744313134
+        },
+        "right:161": {
+          "domain": "working-memory",
+          "z": 3.059251014232275,
+          "next_z": 0.9860075528241229
+        },
+        "right:164": {
+          "domain": "attention",
+          "z": 0.8825060015741263
+        },
+        "right:165": {
+          "domain": "attention",
+          "z": 1.9131154124097514
+        },
+        "right:166": {
+          "domain": "attention",
+          "z": 1.5746505017044323
+        },
+        "right:17": {
+          "domain": "long-term-memory",
+          "z": 5.4876831357847395
+        },
+        "right:170": {
+          "domain": "auditory-perception",
+          "z": 5.522600062938584,
+          "next_z": 2.883450960941217
+        },
+        "right:171": {
+          "domain": "auditory-perception",
+          "z": 6.288699965691676,
+          "next_z": 4.058243240359783
+        },
+        "right:172": {
+          "domain": "auditory-perception",
+          "z": 6.676466993132883,
+          "next_z": 4.1380277712237055
+        },
+        "right:173": {
+          "domain": "auditory-perception",
+          "z": 4.774780931753906,
+          "next_z": 2.8337009996434124
+        },
+        "right:174": {
+          "domain": "auditory-perception",
+          "z": 7.093423788874832,
+          "next_z": 4.470092421786338
+        },
+        "right:175": {
+          "domain": "emotion",
+          "z": 3.3930250462567995
+        },
+        "right:177": {
+          "domain": "emotion",
+          "z": 2.6797923715620913,
+          "next_z": 2.223633140412576
+        },
+        "right:178": {
+          "domain": "social-cognition",
+          "z": 2.615452624198167,
+          "next_z": 2.54862720779197
+        },
+        "right:18": {
+          "domain": "visual-perception",
+          "z": 6.853452979175126,
+          "next_z": 1.9944671069699107
+        },
+        "right:181": {
+          "domain": "emotion",
+          "z": 3.1755617658497077
+        },
+        "right:182": {
+          "domain": "emotion",
+          "z": 2.580911428913638
+        },
+        "right:185": {
+          "domain": "social-cognition",
+          "z": 2.7548536451853334
+        },
+        "right:19": {
+          "domain": "visual-perception",
+          "z": 4.466273296721157
+        },
+        "right:192": {
+          "domain": "long-term-memory",
+          "z": 4.421251439166967
+        },
+        "right:2": {
+          "domain": "long-term-memory",
+          "z": 4.760251110585605
+        },
+        "right:21": {
+          "domain": "visual-perception",
+          "z": 5.213542299837146
+        },
+        "right:22": {
+          "domain": "visual-perception",
+          "z": 6.66976597919529,
+          "next_z": 2.492799548475686
+        },
+        "right:23": {
+          "domain": "visual-perception",
+          "z": 5.263974130611738
+        },
+        "right:26": {
+          "domain": "visual-perception",
+          "z": 6.598719206811148,
+          "next_z": 2.348025202798206
+        },
+        "right:27": {
+          "domain": "visual-perception",
+          "z": 5.155179247281824,
+          "next_z": 3.1967053920416624
+        },
+        "right:3": {
+          "domain": "visual-perception",
+          "z": 6.073121166191815,
+          "next_z": 0.829851777360214
+        },
+        "right:30": {
+          "domain": "visual-perception",
+          "z": 5.265993802884581,
+          "next_z": 3.649611849655041
+        },
+        "right:31": {
+          "domain": "auditory-perception",
+          "z": 8.075175090753337
+        },
+        "right:32": {
+          "domain": "auditory-perception",
+          "z": 17.512559611974005,
+          "next_z": 6.102898918980353
+        },
+        "right:33": {
+          "domain": "auditory-perception",
+          "z": 18.303479674686233,
+          "next_z": 2.6681158608009397
+        },
+        "right:34": {
+          "domain": "auditory-perception",
+          "z": 6.620010856857027
+        },
+        "right:37": {
+          "domain": "auditory-perception",
+          "z": 14.011639927128103,
+          "next_z": 2.9331529723663614
+        },
+        "right:38": {
+          "domain": "auditory-perception",
+          "z": 10.643465290765036,
+          "next_z": 2.5418473047243086
+        },
+        "right:4": {
+          "domain": "visual-perception",
+          "z": 7.506902708990011,
+          "next_z": 0.8291142280795489
+        },
+        "right:40": {
+          "domain": "auditory-perception",
+          "z": 4.394322815485472
+        },
+        "right:41": {
+          "domain": "auditory-perception",
+          "z": 2.9881927782624707
+        },
+        "right:42": {
+          "domain": "motor",
+          "z": 4.08984730450678
+        },
+        "right:43": {
+          "domain": "motor",
+          "z": 4.100693635439701,
+          "next_z": 2.80425751396819
+        },
+        "right:44": {
+          "domain": "auditory-perception",
+          "z": 3.5453961087707166
+        },
+        "right:45": {
+          "domain": "motor",
+          "z": 9.087015947813349,
+          "next_z": 0.821134010733968
+        },
+        "right:47": {
+          "domain": "motor",
+          "z": 5.622407418102593
+        },
+        "right:48": {
+          "domain": "motor",
+          "z": 5.7160205116992575
+        },
+        "right:49": {
+          "domain": "motor",
+          "z": 6.79451708758045
+        },
+        "right:5": {
+          "domain": "visual-perception",
+          "z": 4.364810951952167
+        },
+        "right:51": {
+          "domain": "motor",
+          "z": 6.652033886711335
+        },
+        "right:52": {
+          "domain": "motor",
+          "z": 5.837992459763636
+        },
+        "right:53": {
+          "domain": "motor",
+          "z": 6.623753936917977
+        },
+        "right:54": {
+          "domain": "motor",
+          "z": 7.306126071583857
+        },
+        "right:55": {
+          "domain": "motor",
+          "z": 8.898954981911196
+        },
+        "right:56": {
+          "domain": "motor",
+          "z": 10.212741731848713
+        },
+        "right:59": {
+          "domain": "motor",
+          "z": 7.0955366007182255
+        },
+        "right:6": {
+          "domain": "visual-perception",
+          "z": 6.380840738895607
+        },
+        "right:61": {
+          "domain": "motor",
+          "z": 9.645796208013351
+        },
+        "right:7": {
+          "domain": "long-term-memory",
+          "z": 4.173511508468495
+        },
+        "right:71": {
+          "domain": "visual-perception",
+          "z": 4.9728204322772465,
+          "next_z": 1.4903282652808425
+        },
+        "right:72": {
+          "domain": "visual-perception",
+          "z": 4.398856243547216
+        },
+        "right:73": {
+          "domain": "visual-perception",
+          "z": 3.6156748570798385,
+          "next_z": 2.525607469925593
+        },
+        "right:74": {
+          "domain": "long-term-memory",
+          "z": 3.2739504355185307
+        },
+        "right:75": {
+          "domain": "visual-perception",
+          "z": 4.443033268609872,
+          "next_z": 3.8763406025119407
+        },
+        "right:76": {
+          "domain": "motor",
+          "z": 5.816220485295639,
+          "next_z": 1.399682669792068
+        },
+        "right:77": {
+          "domain": "visual-perception",
+          "z": 3.1297734931915504
+        },
+        "right:78": {
+          "domain": "working-memory",
+          "z": 4.788089965782756,
+          "next_z": 3.3625942233172665
+        },
+        "right:79": {
+          "domain": "motor",
+          "z": 5.795653178445523,
+          "next_z": 2.031136021668553
+        },
+        "right:8": {
+          "domain": "visual-perception",
+          "z": 4.643124880745296,
+          "next_z": 1.7705893300842088
+        },
+        "right:80": {
+          "domain": "visual-perception",
+          "z": 6.277911419940244,
+          "next_z": 5.395005670457387
+        },
+        "right:81": {
+          "domain": "working-memory",
+          "z": 6.567871717030561,
+          "next_z": 4.441249525136194
+        },
+        "right:82": {
+          "domain": "visual-perception",
+          "z": 5.434071427299965,
+          "next_z": 4.680253130915774
+        },
+        "right:83": {
+          "domain": "motor",
+          "z": 6.743153876928031,
+          "next_z": 3.4963888600392576
+        },
+        "right:84": {
+          "domain": "visual-perception",
+          "z": 5.965739614092379,
+          "next_z": 4.291968180408069
+        },
+        "right:85": {
+          "domain": "working-memory",
+          "z": 5.304853878349826,
+          "next_z": 1.9435562330420952
+        },
+        "right:86": {
+          "domain": "visual-perception",
+          "z": 6.90937232842736,
+          "next_z": 5.261437906949323
+        },
+        "right:88": {
+          "domain": "visuospatial",
+          "z": 3.919720546535335,
+          "next_z": 3.461445027918433
+        },
+        "right:9": {
+          "domain": "visual-perception",
+          "z": 9.426785243037846,
+          "next_z": 1.8849816110422373
+        },
+        "right:90": {
+          "domain": "motor",
+          "z": 5.871303159074489,
+          "next_z": 3.4009360920636156
+        },
+        "right:91": {
+          "domain": "working-memory",
+          "z": 4.830165062526091,
+          "next_z": 4.770639909344776
+        },
+        "right:92": {
+          "domain": "motor",
+          "z": 6.999281875644666,
+          "next_z": 3.7912020355707123
+        },
+        "right:93": {
+          "domain": "visual-perception",
+          "z": 3.548663007314241,
+          "next_z": 3.0376039491785507
+        },
+        "right:94": {
+          "domain": "social-cognition",
+          "z": 3.776321709788685,
+          "next_z": 2.333103594586008
+        },
+        "right:95": {
+          "domain": "auditory-perception",
+          "z": 3.4532089216787734,
+          "next_z": 2.276304488885719
+        },
+        "right:96": {
+          "domain": "attention",
+          "z": 2.6734773528720046,
+          "next_z": 1.1268735967769308
+        },
+        "right:97": {
+          "domain": "motor",
+          "z": 4.849015062459801,
+          "next_z": 1.7246694311456108
+        },
+        "right:98": {
+          "domain": "motor",
+          "z": 5.845900819413311,
+          "next_z": -0.21728109780308472
+        },
+        "right:99": {
+          "domain": "motor",
+          "z": 4.516892963191156
+        }
+      }
     }
   },
   "scores": {
@@ -11758,366 +15024,366 @@
       "R_v23ab_ROI": 1.291496417536078
     },
     "error-monitoring": {
-      "L_10d_ROI": -0.9562769689503547,
-      "L_10pp_ROI": -1.7455849789433793,
-      "L_10r_ROI": 1.1080339608162622,
-      "L_10v_ROI": -0.45605643036455684,
-      "L_11l_ROI": -1.5138876743959937,
-      "L_13l_ROI": -1.358892521511085,
-      "L_1_ROI": -0.6521377067809728,
-      "L_23c_ROI": -0.9441407945361256,
-      "L_23d_ROI": 1.7808343195961607,
-      "L_24dd_ROI": 0.5214880666004933,
-      "L_24dv_ROI": -0.06117691170338215,
-      "L_25_ROI": -0.11607606946729539,
-      "L_2_ROI": 0.6222532671568655,
-      "L_31a_ROI": -0.6541941032927254,
-      "L_31pd_ROI": -1.1152690612015557,
-      "L_31pv_ROI": 0.30071847537087787,
-      "L_33pr_ROI": 0.38562905730104835,
-      "L_3a_ROI": -0.7169895238235283,
-      "L_3b_ROI": 0.22378905045717637,
-      "L_43_ROI": -0.0636755192264304,
-      "L_44_ROI": 3.336582151490227,
-      "L_45_ROI": 2.1342866435111967,
-      "L_46_ROI": 1.567437693163133,
-      "L_47l_ROI": 1.6417330689566496,
-      "L_47m_ROI": 0.9111328384853021,
-      "L_47s_ROI": 1.6045401334298788,
-      "L_4_ROI": -0.06056461699336223,
-      "L_52_ROI": -0.7205752637924152,
-      "L_55b_ROI": 1.6914983818555254,
-      "L_5L_ROI": -1.2052422390886834,
-      "L_5m_ROI": -1.9024366859322532,
-      "L_5mv_ROI": -1.5112696072628924,
-      "L_6a_ROI": 2.2867764261822447,
-      "L_6d_ROI": 1.4854908151306327,
-      "L_6ma_ROI": 0.010222074157152766,
-      "L_6mp_ROI": -0.26760183577277713,
-      "L_6r_ROI": 3.18701280861824,
-      "L_6v_ROI": 1.6206570270065226,
-      "L_7AL_ROI": -0.3488907677948993,
-      "L_7Am_ROI": -0.5428555040157024,
-      "L_7PC_ROI": 1.9046563635386935,
-      "L_7PL_ROI": 0.5514340395001947,
-      "L_7Pm_ROI": -0.14836810327567584,
-      "L_7m_ROI": -0.15130529945700236,
-      "L_8Ad_ROI": -0.15737421050094275,
-      "L_8Av_ROI": 0.2651212095683677,
-      "L_8BL_ROI": -0.6854129720839433,
-      "L_8BM_ROI": 4.585225355123735,
-      "L_8C_ROI": 1.811687513645413,
-      "L_9-46d_ROI": 0.6799489931737557,
-      "L_9a_ROI": -0.7658148376571787,
-      "L_9m_ROI": 0.523159746758792,
-      "L_9p_ROI": -0.43576842710368224,
-      "L_A1_ROI": 0.47116399089330074,
-      "L_A4_ROI": 0.4328076342015445,
-      "L_A5_ROI": 0.5024085642358133,
-      "L_AAIC_ROI": 4.925171656460821,
-      "L_AIP_ROI": 3.717146523349595,
-      "L_AVI_ROI": 11.378814255610747,
-      "L_DVT_ROI": -0.7471344407693222,
-      "L_EC_ROI": -1.56113092418018,
-      "L_FEF_ROI": 2.705658554601406,
-      "L_FFC_ROI": 2.453021068088544,
-      "L_FOP1_ROI": 3.1698919375175363,
-      "L_FOP2_ROI": 0.7779994774273657,
-      "L_FOP3_ROI": 0.05406934218505429,
-      "L_FOP4_ROI": 4.866877302974276,
-      "L_FOP5_ROI": 3.741152823345723,
-      "L_FST_ROI": 1.328694910747289,
-      "L_H_ROI": -0.2550278131929302,
-      "L_IFJa_ROI": 2.9815445719181977,
-      "L_IFJp_ROI": 4.006095349491826,
-      "L_IFSa_ROI": 1.3036145031769046,
-      "L_IFSp_ROI": 3.2573873397203443,
-      "L_IP0_ROI": 1.4967250961756267,
-      "L_IP1_ROI": 4.725627853733986,
-      "L_IP2_ROI": 5.305590679040896,
-      "L_IPS1_ROI": 1.944895204871031,
-      "L_Ig_ROI": -0.5854094045724231,
-      "L_LBelt_ROI": 0.6249722792742292,
-      "L_LIPd_ROI": 5.838371996841106,
-      "L_LIPv_ROI": 3.5283620084661544,
-      "L_LO1_ROI": 0.627770836437816,
-      "L_LO2_ROI": 1.3974438352652567,
-      "L_LO3_ROI": -0.46656233575707085,
-      "L_MBelt_ROI": -0.38351219112432444,
-      "L_MIP_ROI": 2.7113507350353094,
-      "L_MI_ROI": 7.081605845730155,
-      "L_MST_ROI": 0.9630692544114933,
-      "L_MT_ROI": 1.8709940000356968,
-      "L_OFC_ROI": -1.673762805766753,
-      "L_OP1_ROI": 0.30080018183681334,
-      "L_OP2-3_ROI": -0.7862927007468391,
-      "L_OP4_ROI": -0.29135757941860185,
-      "L_PBelt_ROI": 0.9001004850153824,
-      "L_PCV_ROI": -1.7261519354522508,
-      "L_PEF_ROI": 4.963469438792707,
-      "L_PF_ROI": 2.2422240303019274,
-      "L_PFcm_ROI": 1.3259963101589964,
-      "L_PFm_ROI": 1.691533191062837,
-      "L_PFop_ROI": 1.6830770861916622,
-      "L_PFt_ROI": 2.0852417338916625,
-      "L_PGi_ROI": -0.37722967163982984,
-      "L_PGp_ROI": -0.28121558421378196,
-      "L_PGs_ROI": 0.850303277837284,
-      "L_PHA1_ROI": -0.7308514576109436,
-      "L_PHA2_ROI": -0.09969849617538867,
-      "L_PHA3_ROI": -0.4903506397135229,
-      "L_PHT_ROI": -0.44943679302346223,
-      "L_PH_ROI": 2.0975359719777833,
-      "L_PIT_ROI": 1.3751198570612864,
-      "L_PI_ROI": -0.6678925484401906,
-      "L_POS1_ROI": 0.3366229609580533,
-      "L_POS2_ROI": 0.6055553177839079,
-      "L_PSL_ROI": 1.4378558651021933,
-      "L_PeEc_ROI": -2.0104787589104993,
-      "L_Pir_ROI": -0.5095532152007921,
-      "L_PoI1_ROI": -0.25418281935823617,
-      "L_PoI2_ROI": 1.0922260414090132,
-      "L_PreS_ROI": -0.2892126297124462,
-      "L_ProS_ROI": -1.0232346866688433,
-      "L_RI_ROI": -0.4135422491572045,
-      "L_RSC_ROI": -0.2977066846236091,
-      "L_SCEF_ROI": 5.657068032017845,
-      "L_SFL_ROI": 1.9866968124941407,
-      "L_STGa_ROI": -0.40510145474657105,
-      "L_STSda_ROI": -0.7851534722431067,
-      "L_STSdp_ROI": 0.3726715158018954,
-      "L_STSva_ROI": -0.7808977562975229,
-      "L_STSvp_ROI": 0.5298809432295595,
-      "L_STV_ROI": 1.2648311685221072,
-      "L_TA2_ROI": 0.017321142870157846,
-      "L_TE1a_ROI": -1.2196306793132945,
-      "L_TE1m_ROI": -1.352892362042308,
-      "L_TE1p_ROI": -0.5390550317289798,
-      "L_TE2a_ROI": -2.130686261227115,
-      "L_TE2p_ROI": -0.6373926552762617,
-      "L_TF_ROI": -1.8604933955903888,
-      "L_TGd_ROI": -1.653283483712471,
-      "L_TGv_ROI": -2.4254254120141137,
-      "L_TPOJ1_ROI": 0.242925741696226,
-      "L_TPOJ2_ROI": -1.0645515090745148,
-      "L_TPOJ3_ROI": -1.5319223240598814,
-      "L_V1_ROI": 0.055892774606115095,
-      "L_V2_ROI": -0.5547429373687313,
-      "L_V3A_ROI": -0.2625403708992763,
-      "L_V3B_ROI": 0.42870658488141017,
-      "L_V3CD_ROI": 1.084516129501553,
-      "L_V3_ROI": -0.2112276361568359,
-      "L_V4_ROI": 0.7616298419024967,
-      "L_V4t_ROI": 1.700950537317106,
-      "L_V6A_ROI": -1.5408041098051755,
-      "L_V6_ROI": -1.0828580252146065,
-      "L_V7_ROI": 1.3231377358290117,
-      "L_V8_ROI": -0.0255145773454498,
-      "L_VIP_ROI": 1.168361867604056,
-      "L_VMV1_ROI": -0.5335982479931723,
-      "L_VMV2_ROI": -0.2518873707665171,
-      "L_VMV3_ROI": 0.03844398122492994,
-      "L_VVC_ROI": -0.03506351063012745,
-      "L_a10p_ROI": -0.6886831801501465,
-      "L_a24_ROI": 1.7520488776921355,
-      "L_a24pr_ROI": 2.3447280471712877,
-      "L_a32pr_ROI": 3.346928814560901,
-      "L_a47r_ROI": 0.4747676162316758,
-      "L_a9-46v_ROI": 2.104144042716067,
-      "L_d23ab_ROI": 1.7784298719423368,
-      "L_d32_ROI": 1.2236866000217261,
-      "L_i6-8_ROI": 0.602257488266636,
-      "L_p10p_ROI": -0.9046269534724246,
-      "L_p24_ROI": 2.2879716483028543,
-      "L_p24pr_ROI": 0.8027557797382762,
-      "L_p32_ROI": 0.5287421372597482,
-      "L_p32pr_ROI": 2.576200449547112,
-      "L_p47r_ROI": 1.0144450683347568,
-      "L_p9-46v_ROI": 2.4514798116267045,
-      "L_pOFC_ROI": -0.7698108223399728,
-      "L_s32_ROI": 0.002314387411227952,
-      "L_s6-8_ROI": -0.4611478963680325,
-      "L_v23ab_ROI": 1.6020145434825852,
-      "R_10d_ROI": -0.6829307053298708,
-      "R_10pp_ROI": -1.4445858419852553,
-      "R_10r_ROI": -0.09638644299564965,
-      "R_10v_ROI": -0.736544805703863,
-      "R_11l_ROI": -0.6826724074432778,
-      "R_13l_ROI": -1.3737450232516824,
-      "R_1_ROI": -0.27530815924242,
-      "R_23c_ROI": -0.7712421753946203,
-      "R_23d_ROI": 1.6187096158583805,
-      "R_24dd_ROI": -0.26359561600329584,
-      "R_24dv_ROI": -0.2934445544481695,
-      "R_25_ROI": -0.9048988788198613,
-      "R_2_ROI": 0.06937483856003095,
-      "R_31a_ROI": -0.5359195542242648,
-      "R_31pd_ROI": -0.9601237342374984,
-      "R_31pv_ROI": -0.7758971464841316,
-      "R_33pr_ROI": 3.1830896419728187,
-      "R_3a_ROI": -0.8527557883080168,
-      "R_3b_ROI": -0.094810974348458,
-      "R_43_ROI": 0.20985926110959055,
-      "R_44_ROI": 3.908050295476278,
-      "R_45_ROI": 1.9285781599503715,
-      "R_46_ROI": 2.64637343442965,
-      "R_47l_ROI": 1.5105361598996332,
-      "R_47m_ROI": 0.2355344081477777,
-      "R_47s_ROI": 3.0546590893918273,
-      "R_4_ROI": -0.5437253786134725,
-      "R_52_ROI": -1.4331137587474125,
-      "R_55b_ROI": 1.6362648066182417,
-      "R_5L_ROI": -0.8303089390037772,
-      "R_5m_ROI": -0.6288244722518765,
-      "R_5mv_ROI": -1.3612670502973312,
-      "R_6a_ROI": 2.1082839670313795,
-      "R_6d_ROI": 0.6830369024811901,
-      "R_6ma_ROI": 0.5967503440241294,
-      "R_6mp_ROI": -0.17368571894170187,
-      "R_6r_ROI": 3.672429090733189,
-      "R_6v_ROI": 1.746279394993891,
-      "R_7AL_ROI": 0.00040995253562248446,
-      "R_7Am_ROI": 0.14119688049288415,
-      "R_7PC_ROI": 0.6256880565971108,
-      "R_7PL_ROI": 2.5483764241145423,
-      "R_7Pm_ROI": 1.0467200664443186,
-      "R_7m_ROI": -0.004171811670463212,
-      "R_8Ad_ROI": 0.2468698273325898,
-      "R_8Av_ROI": 0.21996883727359015,
-      "R_8BL_ROI": 0.3328983354930406,
-      "R_8BM_ROI": 7.299836220366611,
-      "R_8C_ROI": 2.181143288924815,
-      "R_9-46d_ROI": 0.6945974854991525,
-      "R_9a_ROI": -0.7134548291916991,
-      "R_9m_ROI": 0.02642459575723525,
-      "R_9p_ROI": -0.12128069686588495,
-      "R_A1_ROI": -0.6124455465256579,
-      "R_A4_ROI": 0.5120149142067176,
-      "R_A5_ROI": 0.28708264936539973,
-      "R_AAIC_ROI": 6.472059656955078,
-      "R_AIP_ROI": 2.940870012542393,
-      "R_AVI_ROI": 12.360006652722932,
-      "R_DVT_ROI": 0.08391937619786069,
-      "R_EC_ROI": -1.8398496898939634,
-      "R_FEF_ROI": 1.878086726050217,
-      "R_FFC_ROI": 0.8120706344008054,
-      "R_FOP1_ROI": 1.2478328438733017,
-      "R_FOP2_ROI": -0.43682511177400496,
-      "R_FOP3_ROI": -0.11537283308672783,
-      "R_FOP4_ROI": 3.8999651283796335,
-      "R_FOP5_ROI": 3.154568317492164,
-      "R_FST_ROI": 0.017114565253221154,
-      "R_H_ROI": -0.028181328027346856,
-      "R_IFJa_ROI": 2.8960006920889185,
-      "R_IFJp_ROI": 2.5246417785694244,
-      "R_IFSa_ROI": 0.5868106269740732,
-      "R_IFSp_ROI": 3.7288269122808586,
-      "R_IP0_ROI": 1.0591917839971805,
-      "R_IP1_ROI": 4.004365129619533,
-      "R_IP2_ROI": 5.5556653575023045,
-      "R_IPS1_ROI": 1.3317287723303861,
-      "R_Ig_ROI": -0.43582777497197367,
-      "R_LBelt_ROI": -0.08241725028826612,
-      "R_LIPd_ROI": 4.143507290691011,
-      "R_LIPv_ROI": 3.1454395392810115,
-      "R_LO1_ROI": -0.23029037158218524,
-      "R_LO2_ROI": 1.3339465092216207,
-      "R_LO3_ROI": 0.6887853987884144,
-      "R_MBelt_ROI": -0.07102134767709743,
-      "R_MIP_ROI": 3.9027324147005564,
-      "R_MI_ROI": 5.30178436064159,
-      "R_MST_ROI": 0.3982562728641519,
-      "R_MT_ROI": 1.6641454952586898,
-      "R_OFC_ROI": -1.7606222812225276,
-      "R_OP1_ROI": 0.19869815732382423,
-      "R_OP2-3_ROI": -0.8338635900803769,
-      "R_OP4_ROI": -0.3658555894779544,
-      "R_PBelt_ROI": 0.6563373941221717,
-      "R_PCV_ROI": -0.8529091459147332,
-      "R_PEF_ROI": 4.2186043204121555,
-      "R_PF_ROI": 1.0196348239623694,
-      "R_PFcm_ROI": 0.0326587368835706,
-      "R_PFm_ROI": 4.048079510539814,
-      "R_PFop_ROI": 0.010626471047151557,
-      "R_PFt_ROI": 0.7568599895489897,
-      "R_PGi_ROI": 0.33246328260901425,
-      "R_PGp_ROI": 0.11521885825653977,
-      "R_PGs_ROI": 0.9386108512887484,
-      "R_PHA1_ROI": -0.9810617180717716,
-      "R_PHA2_ROI": 0.23182325526404993,
-      "R_PHA3_ROI": 0.007949622500227356,
-      "R_PHT_ROI": -0.3819971695861977,
-      "R_PH_ROI": 0.13810016722820787,
-      "R_PIT_ROI": -0.020907976930646836,
-      "R_PI_ROI": -0.5224655853794083,
-      "R_POS1_ROI": -0.12619594187627536,
-      "R_POS2_ROI": 1.0052613280560116,
-      "R_PSL_ROI": 2.9546934797983977,
-      "R_PeEc_ROI": -2.1018832644904806,
-      "R_Pir_ROI": -0.04868478157657369,
-      "R_PoI1_ROI": -0.7018828483773683,
-      "R_PoI2_ROI": 0.6631973757412325,
-      "R_PreS_ROI": -0.40050036790194626,
-      "R_ProS_ROI": -0.6156686483283673,
-      "R_RI_ROI": -0.6803129200429708,
-      "R_RSC_ROI": 0.6113177203201918,
-      "R_SCEF_ROI": 3.9679674153972497,
-      "R_SFL_ROI": 2.4400013276862142,
-      "R_STGa_ROI": -0.6464804280187296,
-      "R_STSda_ROI": -0.30077253143482796,
-      "R_STSdp_ROI": 1.1348964822383543,
-      "R_STSva_ROI": -0.3073193008735652,
-      "R_STSvp_ROI": 1.6155915506976928,
-      "R_STV_ROI": 2.020968916559994,
-      "R_TA2_ROI": 0.7754924390973166,
-      "R_TE1a_ROI": -0.893403166139955,
-      "R_TE1m_ROI": -0.569192474322609,
-      "R_TE1p_ROI": -0.5041140878759706,
-      "R_TE2a_ROI": -1.472823067166382,
-      "R_TE2p_ROI": -0.9620421679315421,
-      "R_TF_ROI": -1.9433724871810805,
-      "R_TGd_ROI": -1.6944155168756851,
-      "R_TGv_ROI": -1.5482163464675027,
-      "R_TPOJ1_ROI": 0.13926256656599664,
-      "R_TPOJ2_ROI": -0.12178737032775305,
-      "R_TPOJ3_ROI": -0.5440389915007526,
-      "R_V1_ROI": 0.19120174667349718,
-      "R_V2_ROI": -0.35609538553449605,
-      "R_V3A_ROI": -0.7380419800346528,
-      "R_V3B_ROI": 0.41360406322535365,
-      "R_V3CD_ROI": 1.8747215238094004,
-      "R_V3_ROI": 0.27336565181509287,
-      "R_V4_ROI": 0.6422466334408485,
-      "R_V4t_ROI": 1.4773382724735171,
-      "R_V6A_ROI": -0.31600694250237493,
-      "R_V6_ROI": -0.2060145526517445,
-      "R_V7_ROI": 1.4662772052415765,
-      "R_V8_ROI": -0.2991680364522631,
-      "R_VIP_ROI": 1.9564150589945477,
-      "R_VMV1_ROI": -0.6274689985025059,
-      "R_VMV2_ROI": 0.24396034000636405,
-      "R_VMV3_ROI": 0.02834998623203436,
-      "R_VVC_ROI": 0.06261370532066185,
-      "R_a10p_ROI": -0.6713015065187504,
-      "R_a24_ROI": 0.7136675224997292,
-      "R_a24pr_ROI": 6.894830273169218,
-      "R_a32pr_ROI": 7.0451530561846365,
-      "R_a47r_ROI": 0.6861090311873155,
-      "R_a9-46v_ROI": 0.8548082887343764,
-      "R_d23ab_ROI": 0.9693146343733285,
-      "R_d32_ROI": 3.224650087077852,
-      "R_i6-8_ROI": 1.0799974732045023,
-      "R_p10p_ROI": -0.9444912243786365,
-      "R_p24_ROI": 4.303171119959718,
-      "R_p24pr_ROI": 1.2429734934832943,
-      "R_p32_ROI": 0.16885089502863992,
-      "R_p32pr_ROI": 3.824996379381943,
-      "R_p47r_ROI": 1.6771237585284284,
-      "R_p9-46v_ROI": 3.4669760756955808,
-      "R_pOFC_ROI": -0.7674673990633893,
-      "R_s32_ROI": 0.1139344489181704,
-      "R_s6-8_ROI": 0.24094473250154727,
-      "R_v23ab_ROI": 0.6422861893973761
+      "L_10d_ROI": -0.8394318646688801,
+      "L_10pp_ROI": -1.7642056147134026,
+      "L_10r_ROI": 0.6657888324624072,
+      "L_10v_ROI": -0.5183595077001515,
+      "L_11l_ROI": -1.3574816072032565,
+      "L_13l_ROI": -1.1795212269710862,
+      "L_1_ROI": -0.42671751799281693,
+      "L_23c_ROI": -0.6472047571382956,
+      "L_23d_ROI": 2.0207569404139583,
+      "L_24dd_ROI": 0.9033259160812578,
+      "L_24dv_ROI": 0.3702185650987883,
+      "L_25_ROI": 0.06862234665425333,
+      "L_2_ROI": 0.7529382099316684,
+      "L_31a_ROI": -0.6931451769022929,
+      "L_31pd_ROI": -0.9475668129197115,
+      "L_31pv_ROI": 0.06635872112333677,
+      "L_33pr_ROI": 0.5647483322988354,
+      "L_3a_ROI": -0.33420940829972307,
+      "L_3b_ROI": 0.5765630906095738,
+      "L_43_ROI": 0.2833318546734081,
+      "L_44_ROI": 2.51618979392971,
+      "L_45_ROI": 1.92182978921228,
+      "L_46_ROI": 1.5149602236026263,
+      "L_47l_ROI": 1.4263684127232024,
+      "L_47m_ROI": 0.8389823181701063,
+      "L_47s_ROI": 1.4777247749278997,
+      "L_4_ROI": 0.17539830907048068,
+      "L_52_ROI": -0.683572426963786,
+      "L_55b_ROI": 1.4296318961823211,
+      "L_5L_ROI": -1.3400331165786303,
+      "L_5m_ROI": -1.7403222525746307,
+      "L_5mv_ROI": -1.1939021412224056,
+      "L_6a_ROI": 2.547000072135583,
+      "L_6d_ROI": 1.7188730205745333,
+      "L_6ma_ROI": 0.26123670973677066,
+      "L_6mp_ROI": 0.04309131240532651,
+      "L_6r_ROI": 2.2603505128741856,
+      "L_6v_ROI": 1.3960532032796134,
+      "L_7AL_ROI": -0.02843088230048707,
+      "L_7Am_ROI": -0.5314297167264154,
+      "L_7PC_ROI": 1.7249079169917507,
+      "L_7PL_ROI": 0.5055939311391341,
+      "L_7Pm_ROI": -0.47280119555120953,
+      "L_7m_ROI": 0.24188362116313689,
+      "L_8Ad_ROI": -0.24172537274212014,
+      "L_8Av_ROI": 0.21238345672063585,
+      "L_8BL_ROI": -0.5836029291136798,
+      "L_8BM_ROI": 4.571438802149688,
+      "L_8C_ROI": 1.528970409207361,
+      "L_9-46d_ROI": 0.812706162395337,
+      "L_9a_ROI": -0.812438713002398,
+      "L_9m_ROI": 0.37415701071739227,
+      "L_9p_ROI": -0.20101859941624725,
+      "L_A1_ROI": 0.5091404915158235,
+      "L_A4_ROI": 0.6124936816334763,
+      "L_A5_ROI": 0.6491789974980078,
+      "L_AAIC_ROI": 4.524687216719627,
+      "L_AIP_ROI": 2.9067469198705114,
+      "L_AVI_ROI": 8.769333055089893,
+      "L_DVT_ROI": -0.4557417719957009,
+      "L_EC_ROI": -1.3344568121879856,
+      "L_FEF_ROI": 1.7202614847790971,
+      "L_FFC_ROI": 1.967276589414094,
+      "L_FOP1_ROI": 2.695372330228961,
+      "L_FOP2_ROI": 0.6501649191871577,
+      "L_FOP3_ROI": -0.11022186154046199,
+      "L_FOP4_ROI": 4.403230230188455,
+      "L_FOP5_ROI": 3.3241573050726925,
+      "L_FST_ROI": 1.2055155104064277,
+      "L_H_ROI": -0.4894746070030612,
+      "L_IFJa_ROI": 2.3919129259122243,
+      "L_IFJp_ROI": 3.0634390602803925,
+      "L_IFSa_ROI": 1.0323322558626975,
+      "L_IFSp_ROI": 3.4506586425582904,
+      "L_IP0_ROI": 1.4487136159606495,
+      "L_IP1_ROI": 4.6470365928676465,
+      "L_IP2_ROI": 4.297120677937808,
+      "L_IPS1_ROI": 1.8906065298449883,
+      "L_Ig_ROI": -0.1901019135085925,
+      "L_LBelt_ROI": 0.692481337450351,
+      "L_LIPd_ROI": 5.123105591676311,
+      "L_LIPv_ROI": 3.7771367048469795,
+      "L_LO1_ROI": 0.4772365638449651,
+      "L_LO2_ROI": 1.3318140024438327,
+      "L_LO3_ROI": -0.6905431086000503,
+      "L_MBelt_ROI": -0.19820423406629922,
+      "L_MIP_ROI": 2.8940552369555985,
+      "L_MI_ROI": 5.813700219344432,
+      "L_MST_ROI": 0.9157269139662898,
+      "L_MT_ROI": 0.9661295666218345,
+      "L_OFC_ROI": -1.4768398920706625,
+      "L_OP1_ROI": 0.0613271127204221,
+      "L_OP2-3_ROI": -0.5730530195724725,
+      "L_OP4_ROI": -0.016327642493176475,
+      "L_PBelt_ROI": 1.158467055732408,
+      "L_PCV_ROI": -1.4198862691432512,
+      "L_PEF_ROI": 4.592933435131991,
+      "L_PF_ROI": 1.7190755725729128,
+      "L_PFcm_ROI": 0.9387867536893044,
+      "L_PFm_ROI": 1.7667228702429596,
+      "L_PFop_ROI": 0.9791875278625047,
+      "L_PFt_ROI": 1.682962567886545,
+      "L_PGi_ROI": -0.13274331753925267,
+      "L_PGp_ROI": -0.29112546690130015,
+      "L_PGs_ROI": 1.1681969740296483,
+      "L_PHA1_ROI": -0.8002589280331809,
+      "L_PHA2_ROI": -0.0713996000260374,
+      "L_PHA3_ROI": -0.45472628429298423,
+      "L_PHT_ROI": -0.580149539777066,
+      "L_PH_ROI": 2.0567023537987286,
+      "L_PIT_ROI": 1.0052145870127756,
+      "L_PI_ROI": -0.6228740965771322,
+      "L_POS1_ROI": 0.24407506185168096,
+      "L_POS2_ROI": 0.6615054273196893,
+      "L_PSL_ROI": 1.4017037587748236,
+      "L_PeEc_ROI": -1.777431080107972,
+      "L_Pir_ROI": -0.26083072953866276,
+      "L_PoI1_ROI": -0.28930729296916874,
+      "L_PoI2_ROI": 1.1445999283612458,
+      "L_PreS_ROI": -0.48376475610365,
+      "L_ProS_ROI": -0.8816804513338454,
+      "L_RI_ROI": -0.3012103245928204,
+      "L_RSC_ROI": -0.26741646447813405,
+      "L_SCEF_ROI": 5.427335530981607,
+      "L_SFL_ROI": 2.019799499086592,
+      "L_STGa_ROI": -0.10183858771681113,
+      "L_STSda_ROI": -0.7470480639996029,
+      "L_STSdp_ROI": -0.013417375072884206,
+      "L_STSva_ROI": -0.6126203191624321,
+      "L_STSvp_ROI": 0.06336619805739961,
+      "L_STV_ROI": 1.0422077251487432,
+      "L_TA2_ROI": 0.010656889604861983,
+      "L_TE1a_ROI": -1.058520625786527,
+      "L_TE1m_ROI": -1.2125531735155586,
+      "L_TE1p_ROI": -0.6809407363079847,
+      "L_TE2a_ROI": -1.9222795991405386,
+      "L_TE2p_ROI": -1.2211043604340974,
+      "L_TF_ROI": -1.700143956285516,
+      "L_TGd_ROI": -1.3770168933566844,
+      "L_TGv_ROI": -2.199203876294725,
+      "L_TPOJ1_ROI": -0.21203737456603647,
+      "L_TPOJ2_ROI": -0.8921969580767827,
+      "L_TPOJ3_ROI": -1.5155802595094872,
+      "L_V1_ROI": 0.09018008771938195,
+      "L_V2_ROI": -0.6335985984987668,
+      "L_V3A_ROI": -0.11168074151732471,
+      "L_V3B_ROI": 0.5660989132568026,
+      "L_V3CD_ROI": 0.7845259579193027,
+      "L_V3_ROI": -0.20325955340418106,
+      "L_V4_ROI": 0.7610147971993332,
+      "L_V4t_ROI": 1.2415259898958577,
+      "L_V6A_ROI": -1.2076991651144016,
+      "L_V6_ROI": -0.7294566934832931,
+      "L_V7_ROI": 1.6050235096895429,
+      "L_V8_ROI": -0.05216554190970998,
+      "L_VIP_ROI": 1.3396658567278066,
+      "L_VMV1_ROI": -0.35911632701107693,
+      "L_VMV2_ROI": -0.35800470128223716,
+      "L_VMV3_ROI": -0.44590557768651706,
+      "L_VVC_ROI": -0.22118244944475604,
+      "L_a10p_ROI": -0.6835802235589271,
+      "L_a24_ROI": 1.5787659785665065,
+      "L_a24pr_ROI": 2.7166988251737396,
+      "L_a32pr_ROI": 2.906528364670239,
+      "L_a47r_ROI": 0.2703535645015129,
+      "L_a9-46v_ROI": 1.875517774299378,
+      "L_d23ab_ROI": 1.567385461341424,
+      "L_d32_ROI": 1.1618503274785326,
+      "L_i6-8_ROI": 0.5522349842003581,
+      "L_p10p_ROI": -0.7119081250129726,
+      "L_p24_ROI": 1.7858009296795612,
+      "L_p24pr_ROI": 1.145138655164466,
+      "L_p32_ROI": 0.24648521312355456,
+      "L_p32pr_ROI": 2.9340201770283887,
+      "L_p47r_ROI": 1.0125030742449752,
+      "L_p9-46v_ROI": 2.337574203098043,
+      "L_pOFC_ROI": -0.7301022696711709,
+      "L_s32_ROI": 0.08337762967829367,
+      "L_s6-8_ROI": -0.4695449335096792,
+      "L_v23ab_ROI": 1.1500674437162592,
+      "R_10d_ROI": -0.5608584973348081,
+      "R_10pp_ROI": -1.463723807634123,
+      "R_10r_ROI": -0.45697522604186985,
+      "R_10v_ROI": -0.7642725155523159,
+      "R_11l_ROI": -0.5182108509154769,
+      "R_13l_ROI": -1.009848342233433,
+      "R_1_ROI": -0.09986162542825482,
+      "R_23c_ROI": -0.5913714151618542,
+      "R_23d_ROI": 1.4946578883765633,
+      "R_24dd_ROI": -0.314885606660552,
+      "R_24dv_ROI": -0.13455607962857816,
+      "R_25_ROI": -0.6295222169376324,
+      "R_2_ROI": 0.17029574211174853,
+      "R_31a_ROI": -0.34125545624501785,
+      "R_31pd_ROI": -0.8993024310770483,
+      "R_31pv_ROI": -0.849634935034287,
+      "R_33pr_ROI": 3.5239156919203003,
+      "R_3a_ROI": -0.6711759574483379,
+      "R_3b_ROI": 0.17721790790111636,
+      "R_43_ROI": 0.3239137841075185,
+      "R_44_ROI": 3.371319649265113,
+      "R_45_ROI": 2.271739457451453,
+      "R_46_ROI": 2.5111405472217996,
+      "R_47l_ROI": 1.6547794101224977,
+      "R_47m_ROI": 0.5731114049606831,
+      "R_47s_ROI": 2.346639356110529,
+      "R_4_ROI": -0.4037679065952532,
+      "R_52_ROI": -1.3223793892810163,
+      "R_55b_ROI": 1.659680040674006,
+      "R_5L_ROI": -0.6086900939914857,
+      "R_5m_ROI": -0.7521198230156988,
+      "R_5mv_ROI": -1.1854697116304618,
+      "R_6a_ROI": 2.518360616474879,
+      "R_6d_ROI": 0.40177545840569934,
+      "R_6ma_ROI": 0.6894454536802066,
+      "R_6mp_ROI": 0.23235096687743276,
+      "R_6r_ROI": 3.538895284575517,
+      "R_6v_ROI": 1.8763055308651382,
+      "R_7AL_ROI": 0.07108346762688197,
+      "R_7Am_ROI": 0.2539474997603005,
+      "R_7PC_ROI": 0.5358459978859788,
+      "R_7PL_ROI": 2.6342061925679023,
+      "R_7Pm_ROI": 0.886144399904094,
+      "R_7m_ROI": 0.15124174780953537,
+      "R_8Ad_ROI": 0.6475826510493241,
+      "R_8Av_ROI": 0.34670524543481146,
+      "R_8BL_ROI": 0.5649891905857287,
+      "R_8BM_ROI": 6.445601933575727,
+      "R_8C_ROI": 2.135905402791588,
+      "R_9-46d_ROI": 0.8741950753674209,
+      "R_9a_ROI": -0.41367854895509537,
+      "R_9m_ROI": 0.10802820578923791,
+      "R_9p_ROI": 0.22243482374912443,
+      "R_A1_ROI": -0.4388701018949149,
+      "R_A4_ROI": 0.6802672431631074,
+      "R_A5_ROI": 0.5638066055585237,
+      "R_AAIC_ROI": 5.130680481743591,
+      "R_AIP_ROI": 2.483436926693999,
+      "R_AVI_ROI": 9.771688102468712,
+      "R_DVT_ROI": 0.10375719067731391,
+      "R_EC_ROI": -1.6216485396449953,
+      "R_FEF_ROI": 1.944072036838674,
+      "R_FFC_ROI": 0.5780317183933353,
+      "R_FOP1_ROI": 1.2142607017058034,
+      "R_FOP2_ROI": -0.6139047504714481,
+      "R_FOP3_ROI": -0.07978157183602932,
+      "R_FOP4_ROI": 3.496043982057373,
+      "R_FOP5_ROI": 2.588616602774937,
+      "R_FST_ROI": 0.04523615712915506,
+      "R_H_ROI": 0.028503806750698888,
+      "R_IFJa_ROI": 1.859524047207879,
+      "R_IFJp_ROI": 2.081053706056506,
+      "R_IFSa_ROI": 0.7063317885224705,
+      "R_IFSp_ROI": 2.625696883862238,
+      "R_IP0_ROI": 0.9182498409024704,
+      "R_IP1_ROI": 3.972123424527507,
+      "R_IP2_ROI": 4.979170416107531,
+      "R_IPS1_ROI": 1.664046105873989,
+      "R_Ig_ROI": -0.8136952764718427,
+      "R_LBelt_ROI": 0.1333337352168816,
+      "R_LIPd_ROI": 3.896947207340131,
+      "R_LIPv_ROI": 3.5681349485475287,
+      "R_LO1_ROI": 0.12121332412212604,
+      "R_LO2_ROI": 1.5525312040871877,
+      "R_LO3_ROI": 0.7425931451470126,
+      "R_MBelt_ROI": 0.08864172521783116,
+      "R_MIP_ROI": 4.069984655193107,
+      "R_MI_ROI": 4.180717560203819,
+      "R_MST_ROI": 0.3138878070310167,
+      "R_MT_ROI": 1.1630524479446327,
+      "R_OFC_ROI": -1.6764169566399698,
+      "R_OP1_ROI": 0.02904775709730594,
+      "R_OP2-3_ROI": -0.7468730971756387,
+      "R_OP4_ROI": -0.2562493203541672,
+      "R_PBelt_ROI": 0.787624868490419,
+      "R_PCV_ROI": -0.534075116496444,
+      "R_PEF_ROI": 3.5903480279713667,
+      "R_PF_ROI": 0.8633391834901998,
+      "R_PFcm_ROI": 0.20232115293429823,
+      "R_PFm_ROI": 4.085238717599442,
+      "R_PFop_ROI": -0.09353801405407397,
+      "R_PFt_ROI": 0.7221775479753058,
+      "R_PGi_ROI": 0.3330386090514418,
+      "R_PGp_ROI": 0.25824193673482626,
+      "R_PGs_ROI": 1.155170605165246,
+      "R_PHA1_ROI": -0.8592055138096085,
+      "R_PHA2_ROI": 0.14861489691165,
+      "R_PHA3_ROI": -0.0722881484984946,
+      "R_PHT_ROI": -0.3517622312899593,
+      "R_PH_ROI": 0.23744236931901316,
+      "R_PIT_ROI": -0.33994702720014075,
+      "R_PI_ROI": -0.6018781675934165,
+      "R_POS1_ROI": -0.2442451286459948,
+      "R_POS2_ROI": 0.9153685140143671,
+      "R_PSL_ROI": 2.577068767287976,
+      "R_PeEc_ROI": -1.8880009179051382,
+      "R_Pir_ROI": -0.2474369839476487,
+      "R_PoI1_ROI": -0.7463682253486097,
+      "R_PoI2_ROI": 0.4622326295789723,
+      "R_PreS_ROI": -0.3842041896747595,
+      "R_ProS_ROI": -0.48015446584311827,
+      "R_RI_ROI": -0.36832674550514677,
+      "R_RSC_ROI": 0.6988283442432677,
+      "R_SCEF_ROI": 3.964961342147589,
+      "R_SFL_ROI": 2.514857065509712,
+      "R_STGa_ROI": -0.3419797583095226,
+      "R_STSda_ROI": -0.42819672644917045,
+      "R_STSdp_ROI": 1.0442422748637614,
+      "R_STSva_ROI": -0.43736261538582744,
+      "R_STSvp_ROI": 1.2411603160227092,
+      "R_STV_ROI": 1.7782469124951934,
+      "R_TA2_ROI": 0.7242090282641062,
+      "R_TE1a_ROI": -0.6913176046351213,
+      "R_TE1m_ROI": -0.8422439792582972,
+      "R_TE1p_ROI": -0.7922754023765818,
+      "R_TE2a_ROI": -1.3522908848852206,
+      "R_TE2p_ROI": -0.890255097147467,
+      "R_TF_ROI": -1.7992558657673892,
+      "R_TGd_ROI": -1.4866398909842773,
+      "R_TGv_ROI": -1.2995823896138101,
+      "R_TPOJ1_ROI": -0.16631492484861815,
+      "R_TPOJ2_ROI": -0.30347220369441724,
+      "R_TPOJ3_ROI": -0.44336655332368036,
+      "R_V1_ROI": 0.022319216209345395,
+      "R_V2_ROI": -0.5513935579520979,
+      "R_V3A_ROI": -0.5104340810534477,
+      "R_V3B_ROI": 0.3328186355081352,
+      "R_V3CD_ROI": 1.9673850358026566,
+      "R_V3_ROI": 0.18667248110676612,
+      "R_V4_ROI": 0.6311463809574375,
+      "R_V4t_ROI": 1.459706681993737,
+      "R_V6A_ROI": -0.11491782124493466,
+      "R_V6_ROI": -0.18912491027849512,
+      "R_V7_ROI": 1.839697878080359,
+      "R_V8_ROI": -0.42382448008187384,
+      "R_VIP_ROI": 1.72027164131496,
+      "R_VMV1_ROI": -0.6524278598510728,
+      "R_VMV2_ROI": 0.12239506975194797,
+      "R_VMV3_ROI": -0.15145131343359305,
+      "R_VVC_ROI": -0.1670093759094102,
+      "R_a10p_ROI": -0.6286928265547205,
+      "R_a24_ROI": 0.6892456629586089,
+      "R_a24pr_ROI": 7.452322343181258,
+      "R_a32pr_ROI": 6.668003826086468,
+      "R_a47r_ROI": 0.3991444994976288,
+      "R_a9-46v_ROI": 0.6317227312230451,
+      "R_d23ab_ROI": 0.9119516256156194,
+      "R_d32_ROI": 2.6033556363241988,
+      "R_i6-8_ROI": 0.9927106668696251,
+      "R_p10p_ROI": -0.9257438300203862,
+      "R_p24_ROI": 4.158084005752023,
+      "R_p24pr_ROI": 1.6876236692085604,
+      "R_p32_ROI": 0.025578150151314462,
+      "R_p32pr_ROI": 3.98101081655282,
+      "R_p47r_ROI": 1.4326772098039966,
+      "R_p9-46v_ROI": 2.7703734656658656,
+      "R_pOFC_ROI": -0.6810208322444105,
+      "R_s32_ROI": 0.0028503640696318435,
+      "R_s6-8_ROI": 0.4793375607643865,
+      "R_v23ab_ROI": 0.9528499454288553
     },
     "reasoning": {
       "L_10d_ROI": -0.16081707179583452,
@@ -26188,25 +29454,25 @@
       "Right-VentralDC": 0.37182656390529906
     },
     "error-monitoring": {
-      "Brain-Stem": -1.4123207133473468,
-      "Left-Accumbens-area": 4.996008225095154,
-      "Left-Amygdala": 1.2203778632853526,
-      "Left-Caudate": 2.174089160144291,
-      "Left-Cerebellum-Cortex": -1.3313468219949594,
-      "Left-Hippocampus": -0.2551477317200154,
-      "Left-Pallidum": 2.537031027992423,
-      "Left-Putamen": 3.1797200437896596,
-      "Left-Thalamus-Proper": 2.2802583885700107,
-      "Left-VentralDC": 0.7110168550383413,
-      "Right-Accumbens-area": 4.869957627607316,
-      "Right-Amygdala": 1.8172860971871343,
-      "Right-Caudate": 2.2539548967124925,
-      "Right-Cerebellum-Cortex": -1.1562301978800822,
-      "Right-Hippocampus": -0.20225776156862652,
-      "Right-Pallidum": 2.546035970453383,
-      "Right-Putamen": 2.7916856094142344,
-      "Right-Thalamus-Proper": 2.281717407721263,
-      "Right-VentralDC": 0.6183701499896345
+      "Brain-Stem": -1.379728861175334,
+      "Left-Accumbens-area": 1.7010517646097532,
+      "Left-Amygdala": 0.41773518665581055,
+      "Left-Caudate": 1.4459449451725883,
+      "Left-Cerebellum-Cortex": -1.2287628132759156,
+      "Left-Hippocampus": -0.41039119353137105,
+      "Left-Pallidum": 1.6474931374956863,
+      "Left-Putamen": 2.0375828197187924,
+      "Left-Thalamus-Proper": 2.1021230987519384,
+      "Left-VentralDC": 0.12416069545461066,
+      "Right-Accumbens-area": 1.8024215607045775,
+      "Right-Amygdala": 1.2117678981492823,
+      "Right-Caudate": 1.500385968659861,
+      "Right-Cerebellum-Cortex": -1.0415503763360308,
+      "Right-Hippocampus": -0.1812629258638314,
+      "Right-Pallidum": 1.5445740702200248,
+      "Right-Putamen": 1.6949723596973112,
+      "Right-Thalamus-Proper": 2.1557932476158124,
+      "Right-VentralDC": 0.3250608938708283
     },
     "reasoning": {
       "Brain-Stem": -1.13098689243631,
@@ -31789,154 +35055,154 @@
         "right:9": 0.9455538532763048
       },
       "error-monitoring": {
-        "left:1": -0.9219939651433363,
-        "left:10": -0.3326224514130529,
-        "left:11": -0.005292519973585841,
-        "left:12": 3.9713921780517447,
-        "left:13": 2.2698684037003627,
-        "left:14": 1.55030241157082,
-        "left:15": 1.14861963480386,
-        "left:16": 1.1583734278257736,
-        "left:17": 0.28936455026044144,
-        "left:18": 8.234175431743592,
-        "left:19": 0.30007085449902093,
-        "left:2": 1.1497141186825421,
-        "left:20": -0.5684192903050738,
-        "left:21": 0.5565938330791514,
-        "left:22": -0.38745544471230736,
-        "left:23": -1.347677645330704,
-        "left:24": -0.4875979807841692,
-        "left:25": 1.1986839867524048,
-        "left:26": 2.2545679844022795,
-        "left:27": 0.5137307874179506,
-        "left:28": -0.1414000552618613,
-        "left:29": 1.2830738824990229,
-        "left:3": -1.5678619792810933,
-        "left:30": -0.172543902904745,
-        "left:31": -0.5942296252456153,
-        "left:32": 0.8802999214761813,
-        "left:33": 0.2507355865790523,
-        "left:34": 0.28892024589950743,
-        "left:35": -0.7801091391757125,
-        "left:36": 1.606778044280244,
-        "left:37": -1.4424135462807277,
-        "left:38": -0.7305865772301109,
-        "left:39": 0.7602001551634073,
-        "left:4": -0.1582172229715954,
-        "left:40": 4.026949152369943,
-        "left:41": -0.2912075411531677,
-        "left:43": -0.7750541545240632,
-        "left:44": -2.2091121805057226,
-        "left:45": -0.0634658551257697,
-        "left:46": 0.11932890094584404,
-        "left:47": -1.3649432383741185,
-        "left:48": 7.551921212291842,
-        "left:49": -0.36063432694547765,
-        "left:5": -1.3891962273499847,
-        "left:50": 2.0024947270232487,
-        "left:51": -1.9006538275223024,
-        "left:52": 0.7572607562329917,
-        "left:53": 2.0110204440840924,
-        "left:54": 0.7123684267027495,
-        "left:55": 0.5550938304957509,
-        "left:56": 1.0924437446172564,
-        "left:57": 4.3601785804189035,
-        "left:58": 0.9597869136884193,
-        "left:59": 0.777593395458424,
-        "left:6": 1.4964658628992704,
-        "left:60": 1.9940976055283461,
-        "left:61": 1.8457179760366407,
-        "left:62": -0.2138508663389168,
-        "left:63": 1.474269228534302,
-        "left:64": -1.1536188277970179,
-        "left:65": -0.941805039746973,
-        "left:66": -0.3472940376765245,
-        "left:67": -0.15380840636271917,
-        "left:68": 1.9045551999158492,
-        "left:69": 3.4262499022664366,
-        "left:7": 3.090161097710617,
-        "left:70": 2.0929865572782274,
-        "left:71": 0.3861886788132855,
-        "left:72": -0.8112670629164618,
-        "left:73": -0.2891461210942738,
-        "left:74": -0.22844407071763342,
-        "left:75": 1.1134314261626708,
-        "left:8": 0.04764827589426744,
-        "left:9": 1.5354737794024151,
-        "right:1": -0.5599492109322323,
-        "right:10": -0.36227359414300886,
-        "right:11": -0.06367205009615186,
-        "right:12": 2.9878117241116002,
-        "right:13": 1.3464055828601125,
-        "right:14": 1.9853900249682048,
-        "right:15": 1.8811567802566667,
-        "right:16": 1.2954439527312045,
-        "right:17": 0.334464379503303,
-        "right:18": 9.166738059111815,
-        "right:19": 0.7207011634303107,
-        "right:2": 0.4927839591357255,
-        "right:20": -0.03860939718256234,
-        "right:21": 0.047335798169399944,
-        "right:22": -0.7816252927453297,
-        "right:23": -1.613749722710392,
-        "right:24": 0.1918497196379429,
-        "right:25": 2.30370309997635,
-        "right:26": 1.8052616483805928,
-        "right:27": 0.7850125223026382,
-        "right:28": -0.03821351833791384,
-        "right:29": 0.761068376454968,
-        "right:3": -0.9476526729873468,
-        "right:30": 0.2503837198009725,
-        "right:31": -1.3176828363938264,
-        "right:32": -0.8451011332704947,
-        "right:33": -0.009994754045540151,
-        "right:34": 0.0761209892050981,
-        "right:35": -0.7148392831719126,
-        "right:36": 1.580952290282969,
-        "right:37": -1.486839198191198,
-        "right:38": -0.3284886980301438,
-        "right:39": 2.11521411993701,
-        "right:4": -0.3578984443196108,
-        "right:40": 3.493450780703556,
-        "right:41": -0.727506137773188,
-        "right:43": 0.21323553898212785,
-        "right:44": -1.7196970432466037,
-        "right:45": 0.13595004094232807,
-        "right:46": -0.3667147090103786,
-        "right:47": -1.0887938467405367,
-        "right:48": 9.050849373633165,
-        "right:49": -0.47107166759660496,
-        "right:5": -1.4505823987493192,
-        "right:50": 1.5817861358292264,
-        "right:51": -2.0263371842562337,
-        "right:52": 0.8320659969683063,
-        "right:53": 2.0952736226681115,
-        "right:54": 1.0566051875316693,
-        "right:55": 0.6828379616444564,
-        "right:56": 5.803156542936294,
-        "right:57": 3.8330738329568295,
-        "right:58": 0.663947043577424,
-        "right:59": 0.9135007811808954,
-        "right:6": 1.5730728979848252,
-        "right:60": 0.506120923530392,
-        "right:61": 0.0014731586557817685,
-        "right:62": 0.06155663838978615,
-        "right:63": 1.692694840020528,
-        "right:64": -0.9568503711025598,
-        "right:65": -0.6737091631368154,
-        "right:66": -0.19701279126507054,
-        "right:67": 0.9372376541805544,
-        "right:68": 0.5839294047799202,
-        "right:69": 3.3662115932234067,
-        "right:7": 5.303714052785982,
-        "right:70": 1.7061093989428449,
-        "right:71": -0.3139994521524197,
-        "right:72": -0.7042826084875533,
-        "right:73": -0.7483902815471051,
-        "right:74": 0.52469353171967,
-        "right:75": 0.3164212054736868,
-        "right:8": 0.31676614823800775,
-        "right:9": 1.3367603953989695
+        "left:1": -1.0253373522391644,
+        "left:10": -0.42311730172351064,
+        "left:11": 0.016677159548815868,
+        "left:12": 3.480634429709878,
+        "left:13": 1.9604586744275332,
+        "left:14": 1.3630609222450758,
+        "left:15": 1.05284011543573,
+        "left:16": 1.2076830323753038,
+        "left:17": 0.4663557491764749,
+        "left:18": 6.946875819920051,
+        "left:19": 0.11668310696675763,
+        "left:2": 0.8942791497149227,
+        "left:20": -0.521616791121497,
+        "left:21": 0.3940416674129555,
+        "left:22": -0.33996470137555473,
+        "left:23": -1.2684911398764642,
+        "left:24": -0.46811293725873143,
+        "left:25": 1.4025762313642514,
+        "left:26": 1.7844328241030807,
+        "left:27": 0.6388531164722475,
+        "left:28": 0.01229256589994642,
+        "left:29": 1.185101047758643,
+        "left:3": -1.3864159949421957,
+        "left:30": -0.16302382693446654,
+        "left:31": -0.5570534918933813,
+        "left:32": 0.26617621358748444,
+        "left:33": 0.3934369963020293,
+        "left:34": 0.4244715529728309,
+        "left:35": -0.5019338325369409,
+        "left:36": 1.4671995147742036,
+        "left:37": -1.3968316903990219,
+        "left:38": -0.7398720236399201,
+        "left:39": 0.7842091501745049,
+        "left:4": 0.0005835303139965271,
+        "left:40": 3.3716290722124276,
+        "left:41": -0.22464959374274837,
+        "left:43": -0.9070772974442057,
+        "left:44": -1.9451151445656665,
+        "left:45": -0.004203145018218662,
+        "left:46": 0.46946857977365103,
+        "left:47": -1.1054201381782163,
+        "left:48": 6.060059294928728,
+        "left:49": -0.3347189177050365,
+        "left:5": -1.1536089960970775,
+        "left:50": 1.7137698138518849,
+        "left:51": -1.7368783452875263,
+        "left:52": 1.060800206754823,
+        "left:53": 1.7683297505366642,
+        "left:54": 0.8886027847680226,
+        "left:55": 0.6580600212245256,
+        "left:56": 1.4233440047011618,
+        "left:57": 3.9855305122711675,
+        "left:58": 0.9653947439404731,
+        "left:59": 0.903712715759216,
+        "left:6": 1.1405466877832893,
+        "left:60": 1.6746078347083377,
+        "left:61": 1.2240503172928865,
+        "left:62": -0.2602866233182207,
+        "left:63": 1.3489301892012864,
+        "left:64": -1.122260907086477,
+        "left:65": -0.8058281604168466,
+        "left:66": -0.16486476516971238,
+        "left:67": -0.06526004887507277,
+        "left:68": 1.673906035903577,
+        "left:69": 2.607727061598888,
+        "left:7": 3.325689273959031,
+        "left:70": 2.1421863671139296,
+        "left:71": 0.2377399549855557,
+        "left:72": -0.7986776655435949,
+        "left:73": -0.23833201155261133,
+        "left:74": -0.3270332051131725,
+        "left:75": 1.2534392323341401,
+        "left:8": 0.43683369918758985,
+        "left:9": 1.4645911246280672,
+        "right:1": -0.693463475246967,
+        "right:10": -0.4051806564831465,
+        "right:11": -0.00836517506944436,
+        "right:12": 2.8156804609478576,
+        "right:13": 1.4206386803105333,
+        "right:14": 1.815519203220185,
+        "right:15": 1.6386728751805,
+        "right:16": 1.344894778384542,
+        "right:17": 0.21346396082643976,
+        "right:18": 7.469570955382724,
+        "right:19": 0.7452644540521393,
+        "right:2": 0.48779639667462177,
+        "right:20": 0.18159283339441967,
+        "right:21": -0.14079719157787834,
+        "right:22": -0.958752923589836,
+        "right:23": -1.4501618488821097,
+        "right:24": 0.06629842572787716,
+        "right:25": 2.585327985447415,
+        "right:26": 1.5267998518742534,
+        "right:27": 0.7741256348491256,
+        "right:28": 0.1345353365126247,
+        "right:29": 0.8188062021308434,
+        "right:3": -1.0375281544325548,
+        "right:30": 0.3741724225383946,
+        "right:31": -1.2293841652599289,
+        "right:32": -0.8464009086261977,
+        "right:33": 0.07355707021385913,
+        "right:34": 0.2727080833721518,
+        "right:35": -0.5509462540855875,
+        "right:36": 1.587473951278105,
+        "right:37": -1.3749641992357922,
+        "right:38": -0.4524932035564269,
+        "right:39": 2.1682197336164775,
+        "right:4": -0.24008228108466748,
+        "right:40": 2.965748115500374,
+        "right:41": -0.5742710102186611,
+        "right:43": -0.17800527507945224,
+        "right:44": -1.4821868984890627,
+        "right:45": 0.17545673964190775,
+        "right:46": -0.10571467057185205,
+        "right:47": -0.9309593083715004,
+        "right:48": 7.082525037180929,
+        "right:49": -0.5138099696779046,
+        "right:5": -1.2329450004936489,
+        "right:50": 1.1330075533715849,
+        "right:51": -1.88168175473321,
+        "right:52": 0.6432126992819451,
+        "right:53": 1.580994236242692,
+        "right:54": 1.1629410779189888,
+        "right:55": 1.0059913479600082,
+        "right:56": 5.456909043097741,
+        "right:57": 3.6649739786949342,
+        "right:58": 0.9384940440025439,
+        "right:59": 0.9091201005361249,
+        "right:6": 1.2929251324055655,
+        "right:60": 0.3987868485020614,
+        "right:61": 0.021838559081940233,
+        "right:62": -0.08174218194550385,
+        "right:63": 1.7427708505632362,
+        "right:64": -0.8491008824952744,
+        "right:65": -0.3508111715271036,
+        "right:66": -0.21067899256454334,
+        "right:67": 1.0958650753681998,
+        "right:68": 0.5426062981643892,
+        "right:69": 2.938708580075691,
+        "right:7": 5.446053206475187,
+        "right:70": 2.1266502823403806,
+        "right:71": -0.3569596068079441,
+        "right:72": -0.6373000872921554,
+        "right:73": -0.7992450000011937,
+        "right:74": 0.3987263685913581,
+        "right:75": 0.594054775114291,
+        "right:8": 0.4467202153304481,
+        "right:9": 1.2866060643743427
       },
       "reasoning": {
         "left:1": 0.410598199064152,
@@ -46451,284 +49717,284 @@
         "right:99": -0.5261350814493504
       },
       "error-monitoring": {
-        "left:1": 2.01000973792274,
-        "left:10": 0.17828793217519492,
-        "left:100": -0.39331404389149566,
-        "left:101": 1.1463419598617215,
-        "left:102": -0.6136652565433992,
-        "left:103": 0.7158746226178732,
-        "left:104": -0.14179966672127817,
-        "left:105": 0.5270331300572308,
-        "left:106": 0.0014256423246667195,
-        "left:107": -0.31266403955190875,
-        "left:108": -0.36096257914731134,
-        "left:109": 0.6768392951561577,
-        "left:11": -1.0426114466445666,
-        "left:110": 0.6224141705476531,
-        "left:111": 3.3391277902200454,
-        "left:112": -0.35906815377132206,
-        "left:113": 0.9931968160171171,
-        "left:114": 2.0442883803202756,
-        "left:115": -0.19967059153626093,
-        "left:116": 3.1014870823866634,
-        "left:117": 2.293501681265993,
-        "left:118": 0.543126909281466,
-        "left:119": -0.3672208402798425,
-        "left:12": 0.9306633175719335,
-        "left:120": 0.6735071274081097,
-        "left:121": 1.693460120615646,
-        "left:122": -0.3440227589709178,
-        "left:123": -0.036477334996997575,
-        "left:124": -0.6052812412007362,
-        "left:125": -1.358062575082904,
-        "left:126": 0.25192074148677057,
-        "left:127": 2.1390171270040343,
-        "left:128": -0.5148103880278859,
-        "left:129": -1.1907507978676704,
-        "left:13": 0.4109204880983047,
-        "left:130": 14.98742189899293,
-        "left:131": 2.4521372395405185,
-        "left:132": 2.8259373084177097,
-        "left:133": -1.6583653839632606,
-        "left:134": -1.7388067670517566,
-        "left:14": 0.3503967150463946,
-        "left:142": -0.5828832794931573,
-        "left:143": -0.5976724963285315,
-        "left:144": 1.9146335939759271,
-        "left:145": 1.7553317746224548,
-        "left:146": 4.682099322109904,
-        "left:15": 0.2590483916498032,
-        "left:16": 0.33418184810918417,
-        "left:17": 0.7027642198063635,
-        "left:18": 0.5073967886052011,
-        "left:19": 1.062078017666914,
-        "left:2": 3.989060165786609,
-        "left:20": 0.5769155059523201,
-        "left:21": 0.3465740111398346,
-        "left:22": -0.47823735241821774,
-        "left:23": -0.7146857772657864,
-        "left:24": -1.3683512061596281,
-        "left:25": -1.9285813848522075,
-        "left:26": -0.47934977536130474,
-        "left:27": 0.14453382656914204,
-        "left:28": -0.355424138124181,
-        "left:29": 1.0974877657544202,
-        "left:3": -0.598861422858657,
-        "left:30": -0.8503751226403444,
-        "left:31": -0.8215624313514811,
-        "left:32": 1.9073586266146596,
-        "left:33": 0.13036141452368114,
-        "left:34": -0.021538127920295955,
-        "left:35": 2.89942405443565,
-        "left:36": 0.5654882303744185,
-        "left:37": 1.7304197025963708,
-        "left:38": 1.6464263928439131,
-        "left:39": 0.5909549353356951,
-        "left:4": -1.028107946576039,
-        "left:40": 0.37861996869923753,
-        "left:41": -0.2479054183534987,
-        "left:42": -1.0027524425983212,
-        "left:43": 0.7692699046119623,
-        "left:44": 2.2497736266583237,
-        "left:45": 0.4650060298909764,
-        "left:46": -0.16064452890538664,
-        "left:47": 0.4311114205086071,
-        "left:48": -0.538516969952734,
-        "left:49": 0.04231126986772941,
-        "left:5": -1.4679686665631906,
-        "left:50": -0.1086289410912656,
-        "left:51": 0.09466611301037588,
-        "left:52": 3.410325433266369,
-        "left:53": 4.243572309032223,
-        "left:54": -0.7619410283861529,
-        "left:55": -1.4373214601138697,
-        "left:56": 4.538984402062748,
-        "left:57": 5.656728133261407,
-        "left:58": 1.1687683440030319,
-        "left:59": 0.41185113640485604,
-        "left:6": 2.7157234076373316,
-        "left:60": -0.9403449773289315,
-        "left:61": 10.160074008563724,
-        "left:62": 0.6288668713035825,
-        "left:63": 2.8657151163357693,
-        "left:64": -1.1763997557103612,
-        "left:65": 4.353583764417729,
-        "left:66": 0.7188979581326055,
-        "left:67": 0.33397173864329494,
-        "left:68": -1.1856143155331573,
-        "left:69": 1.0243156166736467,
-        "left:7": -0.46740670561966824,
-        "left:70": 2.0569771075262118,
-        "left:71": -0.3182708276608113,
-        "left:72": -0.3074893290402912,
-        "left:73": 0.1559698095583915,
-        "left:74": -0.21979019827283303,
-        "left:75": 2.421605891297985,
-        "left:76": 2.5876045403809296,
-        "left:77": 2.2331769092774376,
-        "left:78": 1.7246763197178892,
-        "left:79": 0.46887546798758895,
-        "left:8": 0.13808679915807656,
-        "left:80": 0.9691294009319293,
-        "left:81": 0.803085510925723,
-        "left:82": 0.16322761993042176,
-        "left:83": -0.4830637861994749,
-        "left:84": 4.943067653460908,
-        "left:85": 3.1024775885421136,
-        "left:86": 0.22314029247512288,
-        "left:87": 1.2815323260566225,
-        "left:88": 1.5782452364139348,
-        "left:89": 0.193542756934554,
-        "left:9": 1.7404030977515874,
-        "left:90": 4.281681187604078,
-        "left:91": 2.0073886498642635,
-        "left:92": 0.627343285004968,
-        "left:93": 2.982002474623126,
-        "left:94": 0.04489421579857757,
-        "left:95": -0.7395033446077789,
-        "left:96": 0.7943735209418229,
-        "left:97": 4.2552738540578705,
-        "left:98": -0.504551142274328,
-        "left:99": -1.7663500900955815,
-        "right:1": 2.1813187895190085,
-        "right:10": 0.2528616879898444,
-        "right:100": 0.5573147786807688,
-        "right:101": 1.2841760778569073,
-        "right:102": 0.25873541571613295,
-        "right:103": 1.1223737371869367,
-        "right:104": 0.1044334191056283,
-        "right:105": -0.7869851351767764,
-        "right:106": 0.9260534542774693,
-        "right:107": -0.5213103390283554,
-        "right:108": -0.8052980145804723,
-        "right:109": -0.1339430903097728,
-        "right:11": 0.9436161195061396,
-        "right:110": -0.0840731116499407,
-        "right:111": 1.4836826635759082,
-        "right:112": 0.20009141485347476,
-        "right:113": 0.06989914347586014,
-        "right:114": 3.3967781746765695,
-        "right:115": 0.19896048485232515,
-        "right:116": 3.144521773995384,
-        "right:117": 1.9576724708709854,
-        "right:118": 0.2898142600919261,
-        "right:119": -0.47105081874664806,
-        "right:12": 0.1363005801809642,
-        "right:120": 0.6159122828350767,
-        "right:121": 1.3823849363742424,
-        "right:122": 0.23327188491012155,
-        "right:123": 0.47424830576087157,
-        "right:124": -0.13813499312394342,
-        "right:125": -1.2234577465908032,
-        "right:126": -0.11209747565621771,
-        "right:127": 1.2194011746419713,
-        "right:128": -1.317420543167636,
-        "right:129": -0.8196735850240072,
-        "right:13": 1.113251827406264,
-        "right:130": 15.523678661931891,
-        "right:131": 7.715916918763029,
-        "right:132": 2.792050996509296,
-        "right:133": -1.8081991636125618,
-        "right:134": -2.0531232583397183,
-        "right:14": 0.3840601643141234,
-        "right:142": -0.3857377163447568,
-        "right:143": 1.4265735995221775,
-        "right:144": 2.8039851606710524,
-        "right:145": 3.2600518907088007,
-        "right:146": 2.8191041887829407,
-        "right:15": 0.3303073439868601,
-        "right:16": -0.34423666937665093,
-        "right:17": 0.25205939842770786,
-        "right:18": 3.7272338268728094,
-        "right:19": -0.08760882355356624,
-        "right:2": 3.2936107909821795,
-        "right:20": 0.1713714240624482,
-        "right:21": -0.47262237988402755,
-        "right:22": -0.5860674082873033,
-        "right:23": -0.9305794908296514,
-        "right:24": -0.6451759082239348,
-        "right:25": -2.2866499717440076,
-        "right:26": -0.20332406213998788,
-        "right:27": -0.5898733920141075,
-        "right:28": -0.6240611137614315,
-        "right:29": 0.3137425685013618,
-        "right:3": -1.3362907118538359,
-        "right:30": -1.078292158011418,
-        "right:31": 0.0925550047660175,
-        "right:32": 0.4209157910787972,
-        "right:33": 0.2997109470020614,
-        "right:34": 0.5825701172236388,
-        "right:35": 0.9286699091962964,
-        "right:36": 2.9969414248000428,
-        "right:37": -0.019439047099691426,
-        "right:38": 3.627196041665147,
-        "right:39": 0.11363812894756645,
-        "right:4": -1.5248138877539494,
-        "right:40": -0.8381030472192846,
-        "right:41": -1.6004555794003041,
-        "right:42": -0.8961039716842789,
-        "right:43": 0.8354924888437211,
-        "right:44": 1.2684352930187999,
-        "right:45": -0.12405227282683416,
-        "right:46": -0.17483572265880845,
-        "right:47": -0.09755864977622343,
-        "right:48": -0.41861632436710733,
-        "right:49": -0.022514627899831847,
-        "right:5": -0.7928130984708078,
-        "right:50": -0.46938283811519216,
-        "right:51": -0.264607037017614,
-        "right:52": 4.960626964372319,
-        "right:53": 4.338228241506111,
-        "right:54": -0.20741012608701107,
-        "right:55": -0.7514086557639523,
-        "right:56": 0.7618035033366196,
-        "right:57": 3.704462010162903,
-        "right:58": 2.111093397191657,
-        "right:59": 0.683597243561672,
-        "right:6": -0.2798899108785089,
-        "right:60": -1.0181788174719566,
-        "right:61": 5.176498251755927,
-        "right:62": -0.12198779554461503,
-        "right:63": 0.25678252146777886,
-        "right:64": -0.5790390758284488,
-        "right:65": 1.031172389319456,
-        "right:66": 2.3768149741864426,
-        "right:67": -0.2021796796154374,
-        "right:68": -1.3186963666577125,
-        "right:69": 1.9979493468912042,
-        "right:7": -0.018772305123987067,
-        "right:70": 1.7885536981279244,
-        "right:71": -0.8940254159866748,
-        "right:72": -0.15197781052612916,
-        "right:73": 0.8695986275082265,
-        "right:74": 0.34397931029579576,
-        "right:75": 4.564119993823716,
-        "right:76": 2.6631011086514977,
-        "right:77": 3.3669448264996773,
-        "right:78": 2.627544655730317,
-        "right:79": 3.28733672777866,
-        "right:8": 0.15216486357797118,
-        "right:80": 3.5569632240874576,
-        "right:81": 0.9881482275942549,
-        "right:82": 0.6885959794242179,
-        "right:83": -0.3714294575846393,
-        "right:84": 3.76781578967913,
-        "right:85": 2.9403408542804357,
-        "right:86": -0.3224647905079654,
-        "right:87": 1.109281411678695,
-        "right:88": 2.156351662082857,
-        "right:89": -0.34397580018094154,
-        "right:9": 0.056449901106898945,
-        "right:90": 3.511480527991578,
-        "right:91": 0.9951049823617975,
-        "right:92": 0.8166198625926111,
-        "right:93": 0.0037935490839303906,
-        "right:94": 0.8170111444373727,
-        "right:95": 0.342162925176415,
-        "right:96": 0.249354934498228,
-        "right:97": 4.862875237438975,
-        "right:98": -0.5812521663334156,
-        "right:99": -0.44579867591514305
+        "left:1": 1.8906433729956884,
+        "left:10": 0.18939093872046286,
+        "left:100": -0.5610887602057341,
+        "left:101": 0.9753840811466317,
+        "left:102": -0.6984581910968299,
+        "left:103": 0.8146773646607787,
+        "left:104": -0.20964845491478848,
+        "left:105": 0.46129569160415435,
+        "left:106": 0.04137789770373615,
+        "left:107": 0.08211683628737511,
+        "left:108": -0.3654113765888649,
+        "left:109": 0.8032706026437441,
+        "left:11": -0.9713611011020956,
+        "left:110": 0.6485456950444269,
+        "left:111": 2.828167603133028,
+        "left:112": -0.11230102991699785,
+        "left:113": 1.3368422578573567,
+        "left:114": 1.8545338844718453,
+        "left:115": -0.0706748788888058,
+        "left:116": 2.3279368925138635,
+        "left:117": 1.8064459473822883,
+        "left:118": 0.24292863778391824,
+        "left:119": -0.3686504216045681,
+        "left:12": 1.0846033160749882,
+        "left:120": 0.656826863807338,
+        "left:121": 1.7752480828624413,
+        "left:122": -0.19752195322507596,
+        "left:123": 0.1009560925251343,
+        "left:124": -0.5672586340330388,
+        "left:125": -1.0215455657419497,
+        "left:126": 0.27801313892396995,
+        "left:127": 2.0542539075596853,
+        "left:128": -0.4060770618359433,
+        "left:129": -1.026778930337527,
+        "left:13": 0.48300953087731585,
+        "left:130": 12.091677990511686,
+        "left:131": 2.0327915534115695,
+        "left:132": 2.4827100124835053,
+        "left:133": -1.5028766021502706,
+        "left:134": -1.4294019394675521,
+        "left:14": 0.4820949233554288,
+        "left:142": -0.7089347561221573,
+        "left:143": -0.30261685375667646,
+        "left:144": 2.1390891782411745,
+        "left:145": 1.3418572308568466,
+        "left:146": 3.8886710845033603,
+        "left:15": 0.6312610634180066,
+        "left:16": 0.3720658720075393,
+        "left:17": 0.7522297396481702,
+        "left:18": 0.5561905949037749,
+        "left:19": 0.9508454965658562,
+        "left:2": 3.32066180247797,
+        "left:20": 0.30426337593886893,
+        "left:21": 0.8048839629257054,
+        "left:22": -0.5641902768604221,
+        "left:23": -1.0590934150601354,
+        "left:24": -1.2524918536323473,
+        "left:25": -1.6220047577290633,
+        "left:26": -0.6945184014055299,
+        "left:27": -0.2653804127038834,
+        "left:28": -0.12027425893311454,
+        "left:29": 0.6833227458620246,
+        "left:3": -0.6567131853112796,
+        "left:30": -0.5415434614909684,
+        "left:31": -0.6217646390711582,
+        "left:32": 1.6500253119004995,
+        "left:33": -0.13971258244748405,
+        "left:34": 0.1595131589157227,
+        "left:35": 2.2319249157565952,
+        "left:36": 0.77487959073497,
+        "left:37": 1.209046407955913,
+        "left:38": 1.7718900186462254,
+        "left:39": 0.3202624133058405,
+        "left:4": -0.748248205221299,
+        "left:40": 0.6306577005997009,
+        "left:41": 0.18433932720624888,
+        "left:42": -1.0600840238822304,
+        "left:43": 0.6779967268928023,
+        "left:44": 1.854687085439178,
+        "left:45": 0.6324037324890778,
+        "left:46": -0.10080525086622193,
+        "left:47": 0.8399138837107569,
+        "left:48": -0.2852792967114739,
+        "left:49": 0.10763627872043288,
+        "left:5": -1.317938353713866,
+        "left:50": 0.33424097353698856,
+        "left:51": 0.46143479703352763,
+        "left:52": 3.2982054567771137,
+        "left:53": 3.3397335727396555,
+        "left:54": -0.529229373298379,
+        "left:55": -1.4258163793910337,
+        "left:56": 3.6792458440077977,
+        "left:57": 4.688716977105177,
+        "left:58": 1.2322274238449868,
+        "left:59": 0.8606664390544332,
+        "left:6": 2.1281317001704405,
+        "left:60": -0.7081227024629859,
+        "left:61": 7.930691430030136,
+        "left:62": 0.24275856311301408,
+        "left:63": 1.391097905848393,
+        "left:64": -1.1457521830923871,
+        "left:65": 3.836054150181194,
+        "left:66": 0.6761377562698196,
+        "left:67": 0.2510481794875148,
+        "left:68": -1.068906986040821,
+        "left:69": 1.0121608021732906,
+        "left:7": -0.6219767036300123,
+        "left:70": 1.6851783559896765,
+        "left:71": -0.9875188844458221,
+        "left:72": -0.5161711093332079,
+        "left:73": 0.2629496920866401,
+        "left:74": -0.1358236020180503,
+        "left:75": 2.4119277045735052,
+        "left:76": 3.24566152895262,
+        "left:77": 1.7832783069952451,
+        "left:78": 1.510842928157024,
+        "left:79": -0.010531338283664033,
+        "left:8": 0.22566842138425056,
+        "left:80": 0.5982571186929597,
+        "left:81": 0.9945341239610019,
+        "left:82": 0.04364974287410749,
+        "left:83": -0.43203309963047654,
+        "left:84": 4.385657687610769,
+        "left:85": 2.79169097209688,
+        "left:86": 0.6108068691217191,
+        "left:87": 1.417364966985262,
+        "left:88": 1.720098708846475,
+        "left:89": 0.4167759943765816,
+        "left:9": 1.4299202198605827,
+        "left:90": 4.351451348872408,
+        "left:91": 2.0780169648420146,
+        "left:92": 0.6398382428845916,
+        "left:93": 2.9043047780724622,
+        "left:94": 0.23573750481281638,
+        "left:95": -0.44680747375849283,
+        "left:96": 1.1116070759363,
+        "left:97": 4.361291580424283,
+        "left:98": -0.576952104439969,
+        "left:99": -1.8318429839454935,
+        "right:1": 1.8856820775151077,
+        "right:10": 0.07255881357675473,
+        "right:100": 0.26381288497530175,
+        "right:101": 0.9051934875267923,
+        "right:102": 0.4796633019415797,
+        "right:103": 1.4109200483822972,
+        "right:104": 0.30922779638666464,
+        "right:105": -0.45634654537668656,
+        "right:106": 1.0311715553746512,
+        "right:107": -0.43333440320766364,
+        "right:108": -1.1267280365565944,
+        "right:109": -0.524509565949006,
+        "right:11": 1.120036384676513,
+        "right:110": 0.035925415023362155,
+        "right:111": 1.1657980848223237,
+        "right:112": 0.5093615889529792,
+        "right:113": 0.2871084707551677,
+        "right:114": 2.6065255868300823,
+        "right:115": 0.3451596593753222,
+        "right:116": 2.891919574280227,
+        "right:117": 1.8702038973337045,
+        "right:118": 0.6229660706723775,
+        "right:119": -0.44058873320332065,
+        "right:12": 0.31307966251580005,
+        "right:120": 0.6081786029655566,
+        "right:121": 1.259495780916123,
+        "right:122": 0.3172162060971024,
+        "right:123": 0.09640751624568299,
+        "right:124": -0.11179769497013407,
+        "right:125": -0.8471443567338846,
+        "right:126": 0.1557620407519798,
+        "right:127": 1.272103475199266,
+        "right:128": -1.1081800166319167,
+        "right:129": -0.8293033719665894,
+        "right:13": 0.7584845866833348,
+        "right:130": 12.30177268897953,
+        "right:131": 5.814055128316922,
+        "right:132": 1.7501822202373738,
+        "right:133": -1.5913132953676974,
+        "right:134": -1.8793900835456008,
+        "right:14": 0.2248567620208226,
+        "right:142": -0.04043792964032861,
+        "right:143": 1.9429881216950802,
+        "right:144": 2.748953467516857,
+        "right:145": 2.3043921324165337,
+        "right:146": 2.502427668158292,
+        "right:15": 0.5727853393733017,
+        "right:16": -0.09873732472303214,
+        "right:17": 0.518091083018107,
+        "right:18": 3.9214481778353196,
+        "right:19": -0.2583197383143943,
+        "right:2": 3.222903414188559,
+        "right:20": 0.1389908780284347,
+        "right:21": -0.7393571830169594,
+        "right:22": -0.684618688476241,
+        "right:23": -0.8353928834242955,
+        "right:24": -0.5629271847045335,
+        "right:25": -2.023847004321037,
+        "right:26": -0.10717532947940794,
+        "right:27": -0.3540966901353356,
+        "right:28": -0.5090297074253926,
+        "right:29": 0.24526438374647436,
+        "right:3": -1.453385885200549,
+        "right:30": -0.9116143391881322,
+        "right:31": -0.13545476125060862,
+        "right:32": 0.4355365277801615,
+        "right:33": 0.018460869402132776,
+        "right:34": 0.6957687913921962,
+        "right:35": 0.8274599826342386,
+        "right:36": 3.4118663403368195,
+        "right:37": 0.09199825299512494,
+        "right:38": 3.227584216266682,
+        "right:39": 0.16629905179420593,
+        "right:4": -1.215681282750007,
+        "right:40": -0.793403894999463,
+        "right:41": -1.3601961937220521,
+        "right:42": -0.837061155176483,
+        "right:43": 0.9384075311242289,
+        "right:44": 1.1269194019343411,
+        "right:45": 0.11690769983472504,
+        "right:46": -0.07519763389433635,
+        "right:47": 0.0891071501516825,
+        "right:48": -0.41185456061098125,
+        "right:49": 0.19717249937197273,
+        "right:5": -0.6524971252920145,
+        "right:50": -0.13240941255937533,
+        "right:51": -0.0082864067836388,
+        "right:52": 4.251051088035403,
+        "right:53": 3.5679272674404987,
+        "right:54": -0.013444166712543669,
+        "right:55": -0.5008596055548775,
+        "right:56": 0.6828068576277001,
+        "right:57": 3.690929833809207,
+        "right:58": 2.2304872312456627,
+        "right:59": 1.0994605412067027,
+        "right:6": -0.4877115267894824,
+        "right:60": -0.8338363010080808,
+        "right:61": 3.9720559287789574,
+        "right:62": -0.05639706276873726,
+        "right:63": -0.3189767689306289,
+        "right:64": -0.6144557423831695,
+        "right:65": 0.611131513195266,
+        "right:66": 2.33248017134117,
+        "right:67": -0.34284924948137135,
+        "right:68": -1.2170484435366526,
+        "right:69": 1.6943121487478108,
+        "right:7": -0.28798823299520193,
+        "right:70": 1.292483370265442,
+        "right:71": -0.8228406802878483,
+        "right:72": -0.3797363397442045,
+        "right:73": 0.8471689962629356,
+        "right:74": 0.34192823184354354,
+        "right:75": 4.0921934957866934,
+        "right:76": 1.6275497017837455,
+        "right:77": 3.100709941982722,
+        "right:78": 1.6474791574106862,
+        "right:79": 2.4158899555682045,
+        "right:8": -0.030586891422213578,
+        "right:80": 3.294902417037465,
+        "right:81": 0.8944818784526505,
+        "right:82": 0.8012147845779728,
+        "right:83": -0.4727074268742216,
+        "right:84": 3.3401689105161387,
+        "right:85": 2.7733268243416695,
+        "right:86": -0.10178540802052993,
+        "right:87": 1.3002400803480896,
+        "right:88": 2.475083376724976,
+        "right:89": -0.2700814168857545,
+        "right:9": -0.04555732102156895,
+        "right:90": 3.6050868111930345,
+        "right:91": 1.1156829089258573,
+        "right:92": 0.9748445495502052,
+        "right:93": 0.28268280007060254,
+        "right:94": 0.7139114930344408,
+        "right:95": 0.5955115342900515,
+        "right:96": 0.04946278880105713,
+        "right:97": 4.806243996069973,
+        "right:98": -0.3514055605745917,
+        "right:99": -0.5502711640267232
       },
       "reasoning": {
         "left:1": 3.579594030440342,
@@ -69957,406 +73223,406 @@
         "right:99": -0.22191875816658987
       },
       "error-monitoring": {
-        "left:1": -0.46635973430135863,
-        "left:10": -0.5637846761908584,
-        "left:100": -0.1287818182107225,
-        "left:101": 5.139209061842075,
-        "left:102": 0.6730895138947023,
-        "left:103": 6.4923567442479575,
-        "left:104": 1.851266616559373,
-        "left:105": 2.061842327439927,
-        "left:106": 0.9110188620756946,
-        "left:107": 2.492865862760296,
-        "left:108": 0.20307582274393637,
-        "left:109": -1.2213872278741391,
-        "left:11": -0.8850908958787996,
-        "left:110": 6.4341655383715795,
-        "left:111": -0.9557416021844061,
-        "left:112": -1.4112416633306277,
-        "left:113": -0.22829950491585502,
-        "left:114": -1.2404513172699556,
-        "left:115": -1.116303335003708,
-        "left:116": -1.3960464681128588,
-        "left:117": -0.4897540295233541,
-        "left:118": -1.6542402372190306,
-        "left:119": -2.401475756831865,
-        "left:12": -0.42002724854350915,
-        "left:120": -2.03711663182987,
-        "left:121": -2.0268008610464077,
-        "left:122": -2.2864880356084023,
-        "left:123": -1.871367165519473,
-        "left:124": -1.4437188337619031,
-        "left:125": -1.2019783560361281,
-        "left:126": -1.1009356194117252,
-        "left:127": 2.827827814448566,
-        "left:128": 2.3526330260101154,
-        "left:129": 2.621896343193622,
-        "left:13": -0.5385138857787527,
-        "left:130": 5.326332136430577,
-        "left:131": 3.8993724340902984,
-        "left:132": 5.834128252459378,
-        "left:133": -0.5256552345565839,
-        "left:134": -1.539530100118929,
-        "left:135": 1.1344114230437843,
-        "left:136": 1.0954602468200982,
-        "left:137": 2.091975172114017,
-        "left:138": 1.329728592688377,
-        "left:139": 1.6203009927765648,
-        "left:14": 1.4093723654036392,
-        "left:140": 2.972540375706203,
-        "left:141": 1.1630836384152723,
-        "left:142": 1.7385112015135713,
-        "left:143": 9.26020486967722,
-        "left:144": 1.0732793407501557,
-        "left:145": -0.4292719222288496,
-        "left:146": -0.565116341526057,
-        "left:147": 0.22089582330954016,
-        "left:148": 5.971173253199411,
-        "left:149": -1.8206951590310816,
-        "left:15": -0.7530490368755934,
-        "left:150": -1.3150764167248765,
-        "left:151": -1.6910854576537508,
-        "left:152": -0.7690280091718219,
-        "left:153": -0.20751958307334809,
-        "left:154": 0.7932026534930199,
-        "left:155": 0.030475859311468404,
-        "left:156": 0.3039069924139215,
-        "left:157": 0.5249595237666196,
-        "left:158": 0.5349690172102325,
-        "left:159": 1.3930872949317785,
-        "left:16": -0.3395922715052097,
-        "left:160": -1.1222624267614647,
-        "left:161": -0.22131859691951666,
-        "left:162": 0.5950442824816083,
-        "left:163": 0.5850863503041559,
-        "left:164": 0.9057274813182054,
-        "left:165": 0.34272991203105,
-        "left:166": 3.350843715976523,
-        "left:167": 0.2947845503116345,
-        "left:168": 0.5033983320071581,
-        "left:169": 0.9209143897055037,
-        "left:17": 1.6004782143042904,
-        "left:170": 0.3044446516670787,
-        "left:171": -0.10934642005265639,
-        "left:172": 2.1299751696300158,
-        "left:173": -0.1523927647735352,
-        "left:174": 0.989052879028253,
-        "left:175": 2.9154735411744146,
-        "left:176": -0.9950171891654084,
-        "left:177": 2.322649922103178,
-        "left:178": 0.6166600414255795,
-        "left:179": -0.4895657052341914,
-        "left:18": 0.3511111042140727,
-        "left:180": -0.5595116739994355,
-        "left:181": -0.23240407378896005,
-        "left:182": 0.8076074550816899,
-        "left:183": -0.5194433865452391,
-        "left:184": -0.6824294202502541,
-        "left:185": 1.270295586775238,
-        "left:186": 0.3608626626185049,
-        "left:187": 0.1667214615390246,
-        "left:188": -0.20807269401656267,
-        "left:189": 3.05992254274824,
-        "left:19": 0.4964407146454295,
-        "left:190": 0.26951784911018006,
-        "left:191": -0.14984680157840669,
-        "left:192": 1.3168335445660055,
-        "left:193": -0.2699071760528146,
-        "left:194": 0.376796316597957,
-        "left:195": -0.011582408403466018,
-        "left:196": 0.330496194259933,
-        "left:197": 0.6967187122576144,
-        "left:198": 1.726265133532932,
-        "left:199": -0.4811348326574688,
-        "left:2": -0.4074328230605858,
-        "left:20": -0.9531867456262153,
-        "left:200": -1.7029586309853084,
-        "left:21": 0.9838961907430941,
-        "left:22": -0.7464757422267108,
-        "left:23": 0.32221532004494313,
-        "left:24": -0.8308812404363135,
-        "left:25": -0.15045381822685805,
-        "left:26": -0.8615060383493218,
-        "left:27": 0.7748575868810416,
-        "left:28": 0.4927673077821809,
-        "left:29": -0.5780124584778282,
-        "left:3": 0.9655365311603211,
-        "left:30": -0.828884171156667,
-        "left:31": 0.7939468672304487,
-        "left:32": -0.2147314603623866,
-        "left:33": 1.0182416419022526,
-        "left:34": 0.15472202874292873,
-        "left:35": -0.10046853086434909,
-        "left:36": -0.40571257796441673,
-        "left:37": 0.3939044529156384,
-        "left:38": -0.12348710919889204,
-        "left:39": -0.8114708888581204,
-        "left:4": -0.13101205488515463,
-        "left:40": -0.24839510441683013,
-        "left:41": 1.115145534567718,
-        "left:42": 1.3325253009768885,
-        "left:43": -1.2771719145613496,
-        "left:44": -1.1754813170458067,
-        "left:45": -0.9618076278617239,
-        "left:46": 0.9232023467525637,
-        "left:47": 0.9897256023534866,
-        "left:48": 0.20514080794486145,
-        "left:49": 0.28568169761787526,
-        "left:5": 0.26421621346714647,
-        "left:50": 0.8109699434181165,
-        "left:51": 0.6822595530251413,
-        "left:52": 0.40483453589191365,
-        "left:53": 1.1243367149275483,
-        "left:54": -1.8650725710365137,
-        "left:55": 0.12819638503019465,
-        "left:56": 1.7340212334092417,
-        "left:57": 1.5604932744869446,
-        "left:58": 0.5626697475549801,
-        "left:59": 0.667763589947939,
-        "left:6": 0.7825866888963061,
-        "left:60": -0.06093772008012626,
-        "left:61": 1.9169438287182152,
-        "left:62": -0.9066099278591742,
-        "left:63": -1.4669938219684189,
-        "left:64": -1.453853465686475,
-        "left:65": -0.2781554984209597,
-        "left:66": -0.6208971366111491,
-        "left:67": -1.119859173163064,
-        "left:68": -1.5900006626655248,
-        "left:69": 0.04397721457180069,
-        "left:7": -0.8024353211240095,
-        "left:70": 1.2973477647812015,
-        "left:71": 0.11661922472155531,
-        "left:72": -1.2048614235485477,
-        "left:73": 2.015665150727017,
-        "left:74": 2.5994583136106457,
-        "left:75": 3.5402099181304765,
-        "left:76": 1.20429712585245,
-        "left:77": 3.6287420139391915,
-        "left:78": 6.203710455567954,
-        "left:79": 2.8356409319903206,
-        "left:8": 2.702865564344618,
-        "left:80": 4.5474398206450335,
-        "left:81": 0.8866598358516797,
-        "left:82": 1.2319991356364342,
-        "left:83": -0.6628737949690321,
-        "left:84": -0.14927390501167914,
-        "left:85": -1.1148085480556533,
-        "left:86": 2.7520028697198504,
-        "left:87": 2.7937300891866372,
-        "left:88": 2.309479666526959,
-        "left:89": 1.0120447188870372,
-        "left:9": -0.20355448749290445,
-        "left:90": 4.321826980653192,
-        "left:91": 5.129626953104966,
-        "left:92": 0.7920520331031782,
-        "left:93": 2.285461591002795,
-        "left:94": 1.9963750002760767,
-        "left:95": 2.45129020496947,
-        "left:96": -0.6760146259895488,
-        "left:97": -0.8334277766545444,
-        "left:98": 2.0561225526212046,
-        "left:99": 9.339080671681002,
-        "right:1": -0.23780204391145945,
-        "right:10": 0.38892521570414057,
-        "right:100": 4.981164290571918,
-        "right:101": 3.2165785395954556,
-        "right:102": -0.31243786619868136,
-        "right:103": 6.106329577669921,
-        "right:104": -0.10083808024222532,
-        "right:105": 1.2120099096441799,
-        "right:106": 4.962054398809655,
-        "right:107": 0.14254559397145597,
-        "right:108": 1.7912551458419208,
-        "right:109": 2.756960303522806,
-        "right:11": -0.796904129787118,
-        "right:110": 2.056339130312246,
-        "right:111": 6.0724286450407465,
-        "right:112": 0.3191645587788618,
-        "right:113": -0.6538305482253787,
-        "right:114": 4.989667433689509,
-        "right:115": -1.5720461033017787,
-        "right:116": -1.044342736943377,
-        "right:117": 1.4245803485888378,
-        "right:118": 0.26597551538199216,
-        "right:119": -1.1534301052788083,
-        "right:12": -0.5135184217094018,
-        "right:120": -0.9104265644898552,
-        "right:121": -1.3089888613342557,
-        "right:122": -0.7594319447401611,
-        "right:123": -1.6378056188879866,
-        "right:124": -1.4639374451932072,
-        "right:125": -1.8456040600215455,
-        "right:126": -1.683400426276252,
-        "right:127": -1.6567234680279495,
-        "right:128": -2.0732721849245936,
-        "right:129": -1.6588864726489652,
-        "right:13": 0.513852835668738,
-        "right:130": -2.066388583889485,
-        "right:131": -1.6392970683932355,
-        "right:132": 1.0106181785799164,
-        "right:133": 5.120055947872095,
-        "right:134": 3.492512710088174,
-        "right:135": 4.126449015980008,
-        "right:136": 6.103576919403919,
-        "right:137": 4.931069759757358,
-        "right:138": -1.2207183169686355,
-        "right:139": -0.2048022829851552,
-        "right:14": -0.6751918612159433,
-        "right:140": 12.777919198871498,
-        "right:141": -0.6652105662055607,
-        "right:142": 1.3028097011484747,
-        "right:143": -0.2742428798561389,
-        "right:144": 0.5421215747279843,
-        "right:145": 1.6637604442399214,
-        "right:146": 3.6717141077866904,
-        "right:147": 3.283056721173045,
-        "right:148": 0.936256407292818,
-        "right:149": 3.5267134800000735,
-        "right:15": 0.2170577107612453,
-        "right:150": 1.5903467539667318,
-        "right:151": 2.0677263722939574,
-        "right:152": 2.1402173963260656,
-        "right:153": 0.36925073377913803,
-        "right:154": 0.7745970756825146,
-        "right:155": 1.0010042753346866,
-        "right:156": 1.1950890025741034,
-        "right:157": -0.3190097237702195,
-        "right:158": 1.7232130624572504,
-        "right:159": 1.0041979894080282,
-        "right:16": 0.6814223065584855,
-        "right:160": 5.545780076580347,
-        "right:161": 8.964933157314395,
-        "right:162": -0.015514496808599947,
-        "right:163": -0.28041612365460566,
-        "right:164": 0.3910098659778906,
-        "right:165": 3.2900680333659764,
-        "right:166": 1.4429472771963838,
-        "right:167": -1.5073366991285835,
-        "right:168": -0.7358868200920128,
-        "right:169": -0.6920599514291521,
-        "right:17": -0.7816324962511964,
-        "right:170": -0.08778834232250934,
-        "right:171": 0.4746875537412802,
-        "right:172": 0.7601066708946496,
-        "right:173": 1.6448279757253377,
-        "right:174": 1.1343053955988371,
-        "right:175": 2.898173535355031,
-        "right:176": 0.046674971897377696,
-        "right:177": 1.4426719143622746,
-        "right:178": 2.8598230201548334,
-        "right:179": 0.028310801841319528,
-        "right:18": 0.893615313283406,
-        "right:180": -0.8456471939622824,
-        "right:181": 1.1489392742567675,
-        "right:182": 0.3428435400085389,
-        "right:183": -1.085985494586098,
-        "right:184": 2.7432478519191004,
-        "right:185": -0.18571919544536558,
-        "right:186": 0.05369124984646949,
-        "right:187": 1.5585404394039122,
-        "right:188": 0.6273620415754497,
-        "right:189": 0.14922159824154857,
-        "right:19": 0.070308456644851,
-        "right:190": -0.43036556182925206,
-        "right:191": 1.9845666747063249,
-        "right:192": -0.3191159180287192,
-        "right:193": -0.5406949038205112,
-        "right:194": -0.2268806086922573,
-        "right:195": 0.3241555658438812,
-        "right:196": -0.006748002249298877,
-        "right:197": -0.03523991735458836,
-        "right:198": 1.6860137372942468,
-        "right:199": -0.9685022891682229,
-        "right:2": -0.029622620178244727,
-        "right:20": 0.3355321703827314,
-        "right:200": -0.7455504539570955,
-        "right:21": 0.3055384489997292,
-        "right:22": 0.6658070514410825,
-        "right:23": 0.22834818351841574,
-        "right:24": -0.7772289768646964,
-        "right:25": -0.3772536569404314,
-        "right:26": 0.6477787158332106,
-        "right:27": 0.7836501620129475,
-        "right:28": -0.17706027494642373,
-        "right:29": -0.7060336573085202,
-        "right:3": 0.3935519803474391,
-        "right:30": 1.748585706173391,
-        "right:31": 0.562719344019633,
-        "right:32": 0.46371602616044805,
-        "right:33": 0.2394024504746343,
-        "right:34": -1.107553711002194,
-        "right:35": -0.5485874688815333,
-        "right:36": -1.1139806580858185,
-        "right:37": 0.8314743163951992,
-        "right:38": 0.4946029182443987,
-        "right:39": -0.5233774350466134,
-        "right:4": 0.17616005192830145,
-        "right:40": -0.676314455356382,
-        "right:41": -0.23896644797714237,
-        "right:42": 0.21841448467018654,
-        "right:43": 0.8693908449663921,
-        "right:44": -0.42644442319353043,
-        "right:45": 0.8425341516669856,
-        "right:46": -0.1810504672859045,
-        "right:47": -0.5387911089273376,
-        "right:48": -0.09255609760815792,
-        "right:49": -0.3759091748804572,
-        "right:5": 0.15566948893013502,
-        "right:50": -0.7914422574465092,
-        "right:51": 0.4219535754823999,
-        "right:52": -0.22942407130125364,
-        "right:53": 0.7754895036186167,
-        "right:54": 0.13400482451171017,
-        "right:55": -0.22992212898071476,
-        "right:56": 0.1152707233895302,
-        "right:57": 0.06880715700783262,
-        "right:58": -0.05920466791606844,
-        "right:59": -0.2291644060917251,
-        "right:6": -0.04938942488108323,
-        "right:60": -0.6762971751458414,
-        "right:61": 0.92881429381934,
-        "right:62": -0.8099301570788122,
-        "right:63": -0.7502805991966501,
-        "right:64": -0.9551641451204745,
-        "right:65": -0.8398014265621943,
-        "right:66": -0.5612276895134592,
-        "right:67": -0.4324954455059169,
-        "right:68": -0.932747110166613,
-        "right:69": -1.0651909754882605,
-        "right:7": -1.009763734660108,
-        "right:70": -1.331962036826406,
-        "right:71": 0.04295347244920177,
-        "right:72": -0.07301310429272458,
-        "right:73": -0.08961323572901607,
-        "right:74": -0.24697391065153004,
-        "right:75": 1.3938841226598577,
-        "right:76": 1.3629406230830983,
-        "right:77": 1.4918853304647632,
-        "right:78": 3.242027997570855,
-        "right:79": 0.9433951847374089,
-        "right:8": 0.2740729671524136,
-        "right:80": 5.850756162389974,
-        "right:81": 4.281121101282059,
-        "right:82": 2.190514620442489,
-        "right:83": 1.6990192642254134,
-        "right:84": 2.7103559613678554,
-        "right:85": 2.027581822285789,
-        "right:86": 2.322041521450225,
-        "right:87": -0.3145678048629443,
-        "right:88": 0.9625192115009442,
-        "right:89": -0.30455858918739503,
-        "right:9": 0.4495443439623639,
-        "right:90": 2.161493278245413,
-        "right:91": 2.97732603137554,
-        "right:92": 1.5550795328290663,
-        "right:93": 4.665145786706926,
-        "right:94": 0.2986311330264012,
-        "right:95": -0.02590623274030082,
-        "right:96": 3.767326090057357,
-        "right:97": 0.7735578623504764,
-        "right:98": 0.7966065609493103,
-        "right:99": 0.8239718447255787
+        "left:1": -0.48118793952303424,
+        "left:10": -0.4664896383490785,
+        "left:100": -0.1462369605971947,
+        "left:101": 4.448438349889954,
+        "left:102": 0.5745908355030906,
+        "left:103": 5.705512051356566,
+        "left:104": 1.6634772845546029,
+        "left:105": 1.4048844672505363,
+        "left:106": 1.2085376248785467,
+        "left:107": 2.726996149698435,
+        "left:108": 0.553874345058326,
+        "left:109": -0.8432954474213223,
+        "left:11": -0.9575755516488356,
+        "left:110": 6.352706369027449,
+        "left:111": -0.7435972389625944,
+        "left:112": -1.2538379730656275,
+        "left:113": 0.1734863644094568,
+        "left:114": -1.1185980772715365,
+        "left:115": -1.005041675920804,
+        "left:116": -1.3755776442060157,
+        "left:117": -0.4502911787822889,
+        "left:118": -1.5337085166551614,
+        "left:119": -2.2261603528075113,
+        "left:12": -0.4874337219730372,
+        "left:120": -1.7520371074451075,
+        "left:121": -1.8221271126136076,
+        "left:122": -2.047313921366344,
+        "left:123": -1.6768842297565494,
+        "left:124": -1.1796204345173318,
+        "left:125": -0.8924361143391104,
+        "left:126": -0.9873760771604523,
+        "left:127": 2.6547446925578138,
+        "left:128": 1.9506790983351017,
+        "left:129": 2.6930976050910953,
+        "left:13": -0.6379123891450049,
+        "left:130": 5.314518007823135,
+        "left:131": 3.382558070582277,
+        "left:132": 4.132426519335442,
+        "left:133": -0.7641898581673857,
+        "left:134": -1.4197624062784504,
+        "left:135": 1.0021630391369845,
+        "left:136": 0.8997072736607094,
+        "left:137": 1.9425241035692964,
+        "left:138": 1.1587875640301468,
+        "left:139": 1.2198797001400976,
+        "left:14": 1.2921168715394238,
+        "left:140": 2.816708203476694,
+        "left:141": 0.6420807755615686,
+        "left:142": 2.153627220313063,
+        "left:143": 7.759336578971112,
+        "left:144": 1.0681579835606765,
+        "left:145": -0.6608027508669334,
+        "left:146": -0.35719239376397055,
+        "left:147": 0.23169380293733224,
+        "left:148": 5.848257545443005,
+        "left:149": -1.5674178099666838,
+        "left:15": -0.8723078224411662,
+        "left:150": -1.0462451727895554,
+        "left:151": -1.589796988620982,
+        "left:152": -0.7100043222386281,
+        "left:153": -0.12634266549601278,
+        "left:154": 0.2376868881210292,
+        "left:155": -0.20252022360205976,
+        "left:156": 0.49051763308996416,
+        "left:157": 0.518664139455795,
+        "left:158": -0.13005917073338794,
+        "left:159": 0.9542808910586167,
+        "left:16": -0.36274459548002985,
+        "left:160": -0.8212832024735232,
+        "left:161": 0.006770059147236045,
+        "left:162": 0.7404602241993369,
+        "left:163": 1.051540661980306,
+        "left:164": 1.2585636657081356,
+        "left:165": 0.47525889633267526,
+        "left:166": 2.88232639786599,
+        "left:167": 0.1339714578898001,
+        "left:168": 0.1915172716866929,
+        "left:169": 0.8580184747037314,
+        "left:17": 1.1833384773234705,
+        "left:170": 0.31044361708716073,
+        "left:171": -0.2729599394935395,
+        "left:172": 2.00864122491806,
+        "left:173": -0.29466435242040373,
+        "left:174": 0.6734576100355141,
+        "left:175": 2.325780618388823,
+        "left:176": -0.7511892664455924,
+        "left:177": 2.007343091735068,
+        "left:178": 0.6686099422123915,
+        "left:179": -0.6576736570784955,
+        "left:18": 0.2530557850271742,
+        "left:180": -0.17994838694650792,
+        "left:181": -0.32402830646462516,
+        "left:182": 0.463117842532479,
+        "left:183": -0.4138119472188235,
+        "left:184": -0.686050065076826,
+        "left:185": 1.2987878701871214,
+        "left:186": 0.5108261752382628,
+        "left:187": 0.2933092223647413,
+        "left:188": -0.1751160368400463,
+        "left:189": 2.9860030027030335,
+        "left:19": 0.3951864424644609,
+        "left:190": 0.022957900853200507,
+        "left:191": -0.04024150678974555,
+        "left:192": 1.0419525954934614,
+        "left:193": -0.2896891484636265,
+        "left:194": 0.4555522335361925,
+        "left:195": 0.31867735837517774,
+        "left:196": 0.07512847823920987,
+        "left:197": 0.8177326139446104,
+        "left:198": 2.0921577806339102,
+        "left:199": -0.40546418720085226,
+        "left:2": -0.3434219563057882,
+        "left:20": -0.8769292290665908,
+        "left:200": -1.4954962827985336,
+        "left:21": 1.2936534753020348,
+        "left:22": -0.5927235913411052,
+        "left:23": 0.21334660902910244,
+        "left:24": -0.9082634479629849,
+        "left:25": -0.21251932033357174,
+        "left:26": -0.6093836341290424,
+        "left:27": 0.900311285438491,
+        "left:28": 0.43655352371529094,
+        "left:29": -0.39666365015248994,
+        "left:3": 0.728208613887395,
+        "left:30": -0.5374642741623722,
+        "left:31": 0.8288422757769333,
+        "left:32": -0.08148920779266505,
+        "left:33": 1.225616165239623,
+        "left:34": 0.4555245543981114,
+        "left:35": 0.030404152642189205,
+        "left:36": -0.18403445984702688,
+        "left:37": 0.27302197338743855,
+        "left:38": -0.08756565660741104,
+        "left:39": -0.6618434479255552,
+        "left:4": -0.3589845485821519,
+        "left:40": 0.23603466537384396,
+        "left:41": 0.6203437426468829,
+        "left:42": 1.1728548627493751,
+        "left:43": -1.1015019906541044,
+        "left:44": -1.010000062367224,
+        "left:45": -0.6290240107041485,
+        "left:46": 0.6474117687515412,
+        "left:47": 1.0043401829668233,
+        "left:48": 0.6540808681394876,
+        "left:49": 0.7047359278226124,
+        "left:5": 0.31752285753177856,
+        "left:50": 0.7872143473484472,
+        "left:51": 1.028802855468366,
+        "left:52": 0.4494576838930328,
+        "left:53": 1.6548317915869128,
+        "left:54": -1.555705420785129,
+        "left:55": 0.39782075297583913,
+        "left:56": 1.9483237263500157,
+        "left:57": 1.7652521330759752,
+        "left:58": 0.6618641275904573,
+        "left:59": 1.0251802454490189,
+        "left:6": 0.5812283227788531,
+        "left:60": 0.1881658802886069,
+        "left:61": 2.4275234990416745,
+        "left:62": -0.4962860177683962,
+        "left:63": -1.4213248205203102,
+        "left:64": -1.1426339983498355,
+        "left:65": 0.005982857199907045,
+        "left:66": -0.3100156832117262,
+        "left:67": -0.965181623840216,
+        "left:68": -1.3547285226477692,
+        "left:69": -0.6353776647237072,
+        "left:7": -0.8620647811208905,
+        "left:70": 0.8078678195765944,
+        "left:71": 0.17338898389361154,
+        "left:72": -1.1667579230023224,
+        "left:73": 2.1373581763918708,
+        "left:74": 2.3666628425729153,
+        "left:75": 3.671319023067537,
+        "left:76": 1.4672565199427632,
+        "left:77": 2.62283507477268,
+        "left:78": 5.641315667596658,
+        "left:79": 2.6926591041709576,
+        "left:8": 2.490164613438011,
+        "left:80": 4.22296513681283,
+        "left:81": 0.8502166377134066,
+        "left:82": 1.6484351552551082,
+        "left:83": -0.5652469824716865,
+        "left:84": 0.2223535191187128,
+        "left:85": -1.1263358017272254,
+        "left:86": 1.5875780706418936,
+        "left:87": 2.67615312523115,
+        "left:88": 2.391720896875372,
+        "left:89": 1.2077508522033151,
+        "left:9": -0.27007999643136776,
+        "left:90": 3.0748908689691583,
+        "left:91": 4.710737160190182,
+        "left:92": 0.5153755834825817,
+        "left:93": 2.0158117053711293,
+        "left:94": 1.0654949217214895,
+        "left:95": 1.6130887078218208,
+        "left:96": -0.7807649168557452,
+        "left:97": -0.7534620029322621,
+        "left:98": 1.7853171982276677,
+        "left:99": 7.46350548433823,
+        "right:1": -0.43542475747146037,
+        "right:10": 0.30738950467582543,
+        "right:100": 4.578250837349343,
+        "right:101": 3.0398631539364533,
+        "right:102": -0.33061320151241363,
+        "right:103": 4.995121411056859,
+        "right:104": -0.18303366695351947,
+        "right:105": 0.813262681884221,
+        "right:106": 4.012502935575042,
+        "right:107": 0.13881013869964215,
+        "right:108": 1.7362757137208127,
+        "right:109": 2.9385813993794527,
+        "right:11": -1.1665987695761764,
+        "right:110": 1.9323852810153972,
+        "right:111": 6.203890010014045,
+        "right:112": 0.6790063964258533,
+        "right:113": -0.5644867277549854,
+        "right:114": 4.979040785496098,
+        "right:115": -1.2976847513134284,
+        "right:116": -0.9834139951099833,
+        "right:117": 1.545383414940773,
+        "right:118": 0.47951832731230215,
+        "right:119": -0.8975916313991052,
+        "right:12": -0.8520848940362068,
+        "right:120": -0.7252526510921988,
+        "right:121": -1.4170630542776945,
+        "right:122": -0.45442670630106186,
+        "right:123": -1.4645519492168428,
+        "right:124": -1.5505383317810015,
+        "right:125": -1.6570917252604271,
+        "right:126": -1.523220493658576,
+        "right:127": -1.4484456213831287,
+        "right:128": -1.8940033261314198,
+        "right:129": -1.475867634156014,
+        "right:13": 0.06466717755546164,
+        "right:130": -1.9217619330662388,
+        "right:131": -1.5448111269608127,
+        "right:132": 1.525187878340919,
+        "right:133": 4.866053111126533,
+        "right:134": 3.6500754076768764,
+        "right:135": 3.553676432805321,
+        "right:136": 5.907723728417855,
+        "right:137": 4.555255143730059,
+        "right:138": -1.2963413593277389,
+        "right:139": -0.559429719530936,
+        "right:14": -0.6450587028362702,
+        "right:140": 10.165658292266661,
+        "right:141": -0.7427463089196849,
+        "right:142": 0.9008493037469532,
+        "right:143": -0.3145016222008228,
+        "right:144": 0.7200129559655983,
+        "right:145": 1.2471140529280043,
+        "right:146": 2.48448375994339,
+        "right:147": 2.2780152002189604,
+        "right:148": 1.1887036918825011,
+        "right:149": 2.8296009623902387,
+        "right:15": -0.09134534429360401,
+        "right:150": 1.2966337507348737,
+        "right:151": 2.096446297956475,
+        "right:152": 2.2026563391041045,
+        "right:153": 0.13485405166031392,
+        "right:154": 0.8294283318742672,
+        "right:155": 0.8909810844681691,
+        "right:156": 1.1637571061007534,
+        "right:157": -0.20262809358205064,
+        "right:158": 1.651928017593318,
+        "right:159": 1.2354547918879397,
+        "right:16": 0.4513271969933991,
+        "right:160": 5.2366511143390095,
+        "right:161": 7.847493908091567,
+        "right:162": 0.010032192338543246,
+        "right:163": -0.168870712355943,
+        "right:164": 0.4146912210187155,
+        "right:165": 3.72917240777439,
+        "right:166": 1.4590560388070122,
+        "right:167": -1.3073599396231923,
+        "right:168": -0.6768731938331631,
+        "right:169": -0.3851368932757662,
+        "right:17": -0.5071642169837717,
+        "right:170": -0.3024147388130541,
+        "right:171": 0.4489528132541545,
+        "right:172": 0.3673170083015577,
+        "right:173": 1.0430128698606551,
+        "right:174": 1.0357048388337544,
+        "right:175": 2.2839860354135166,
+        "right:176": 0.43221150531596075,
+        "right:177": 1.6556320177986077,
+        "right:178": 2.655163723516318,
+        "right:179": -0.10498943593234747,
+        "right:18": 1.0581558189241387,
+        "right:180": -0.7172585652912773,
+        "right:181": 0.8602998885121536,
+        "right:182": 0.18940829168857895,
+        "right:183": -0.7908258103995672,
+        "right:184": 3.075133742770372,
+        "right:185": 0.23727726134609717,
+        "right:186": 0.4040461699523392,
+        "right:187": 1.4064344230646326,
+        "right:188": 1.0994927660705451,
+        "right:189": 0.33813595044159384,
+        "right:19": 0.10029769205239866,
+        "right:190": -0.1451520711763757,
+        "right:191": 2.129398612628056,
+        "right:192": -0.40153353291296345,
+        "right:193": -0.2280143462892712,
+        "right:194": -0.3536499596131931,
+        "right:195": 0.5757359021949552,
+        "right:196": 0.20246733655322313,
+        "right:197": -0.12626115265993573,
+        "right:198": 1.7181780424252624,
+        "right:199": -1.0108931207545173,
+        "right:2": -0.08785432471479586,
+        "right:20": 0.5036362770350472,
+        "right:200": -0.4720916814023866,
+        "right:21": 0.008714652819634487,
+        "right:22": 0.9046372428203032,
+        "right:23": 0.2000674523364709,
+        "right:24": -0.8250624956566899,
+        "right:25": -0.2346354622898834,
+        "right:26": 0.8597400042745614,
+        "right:27": 0.6115902038992757,
+        "right:28": -0.136409106219051,
+        "right:29": -0.5985408766504352,
+        "right:3": 0.09027553571963168,
+        "right:30": 2.237699849313705,
+        "right:31": 0.5309372824054786,
+        "right:32": 0.8275307800465219,
+        "right:33": 0.4830298287411367,
+        "right:34": -1.0421343923219966,
+        "right:35": -1.0085735819172337,
+        "right:36": -0.9331162595953378,
+        "right:37": 0.8717943839714103,
+        "right:38": 0.2334378722663138,
+        "right:39": -0.6416895682438251,
+        "right:4": 0.13280866963739485,
+        "right:40": -0.43230110961676904,
+        "right:41": -0.18870999581032724,
+        "right:42": 0.42144839194446804,
+        "right:43": 0.9294851745202518,
+        "right:44": -0.3725769683633914,
+        "right:45": 0.9668554742784997,
+        "right:46": 0.0744754152737322,
+        "right:47": -0.4836539992176337,
+        "right:48": 0.29668477673625454,
+        "right:49": -0.26110640286247283,
+        "right:5": 0.09245103177721554,
+        "right:50": -0.5198853799337083,
+        "right:51": 0.5424554398039316,
+        "right:52": -0.15255007732807685,
+        "right:53": 0.9045243603221857,
+        "right:54": -0.037274239308803865,
+        "right:55": -0.055558696551513846,
+        "right:56": 0.21138211691308295,
+        "right:57": 0.04510954260573496,
+        "right:58": -0.1915005310264312,
+        "right:59": 0.07081946176950894,
+        "right:6": -0.3692683628487082,
+        "right:60": -0.7624094627652624,
+        "right:61": 0.9994409181621385,
+        "right:62": -0.652943281377343,
+        "right:63": -0.6443383478137156,
+        "right:64": -0.7143000331056343,
+        "right:65": -0.4223605322362245,
+        "right:66": -0.10901216115309739,
+        "right:67": -0.22268700547226358,
+        "right:68": -1.1245055420436447,
+        "right:69": -0.714841850882996,
+        "right:7": -0.666949577033471,
+        "right:70": -1.2210857669974344,
+        "right:71": 0.019079535114486672,
+        "right:72": -0.2700661250398192,
+        "right:73": -0.17908001879806607,
+        "right:74": -0.06307251121232547,
+        "right:75": 1.3801297501761538,
+        "right:76": 1.2337314033527091,
+        "right:77": 1.245156866755672,
+        "right:78": 2.4978398875619003,
+        "right:79": 0.6244461730375336,
+        "right:8": 0.011444222430029847,
+        "right:80": 6.20817461026212,
+        "right:81": 3.4985949184895024,
+        "right:82": 2.324046255827557,
+        "right:83": 1.6458392977849494,
+        "right:84": 2.7470342589892893,
+        "right:85": 1.8128463450895136,
+        "right:86": 2.5402339992021576,
+        "right:87": 0.007020780753108664,
+        "right:88": 0.6953731848298161,
+        "right:89": -0.17962053565705424,
+        "right:9": 0.6124543027730128,
+        "right:90": 2.2035095801750746,
+        "right:91": 3.5912613540965292,
+        "right:92": 2.199819543290714,
+        "right:93": 4.075784417903252,
+        "right:94": 0.2940580527616415,
+        "right:95": -0.6232738310494813,
+        "right:96": 3.369284178901603,
+        "right:97": 0.8576285967521025,
+        "right:98": 0.8226317135605917,
+        "right:99": 0.49881150996566204
       },
       "reasoning": {
         "left:1": 0.18078901714744675,

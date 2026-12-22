@@ -616,447 +616,6 @@
       "license": "CC BY-NC-SA 4.0"
     },
     {
-      "path": "data/receptor-fingerprints.json",
-      "sha256": "c1c113e540ae9cfa93e696bf19b97333ced750ba5e9840b91b41522b04159a47",
-      "derived_from": [
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-3b_pub/v1.0/3b_fp_20180321.tsv",
-          "sha256": "1eb068ad6edb94a45804c9424c476968606bbe405904913d7cf55694067ef36d"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-3b_pub/v1.0/subjects.tsv",
-          "sha256": "f7ba7998e4efbd573a906bc41941e8ecc70f15a609f9ad62105fe7dc6ea1bdc3"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-3b_pub/v1.0/tissue-samples.tsv",
-          "sha256": "ae80b05a84afbb80338f1024153b1b38740cfd741f762cea77f17bea412184d7"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-44d_pub/v1.0/44d_fp_20171202.tsv",
-          "sha256": "26f3f2e7788e3fa96e525e89e83bc83a513676a288dc03cc6949b7d7c1f15bd8"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-44d_pub/v1.0/subjects.tsv",
-          "sha256": "9773876d980f1c7ec49b5b754f1cd60c926ee2d8cc4b3eb3b416a416c391eb45"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-44d_pub/v1.0/tissue-samples.tsv",
-          "sha256": "511e9d4b1c24a31067c8e7c59f11f828047eea562bc5c52fd542e5d7f79a2aaa"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-44v_pub/v1.0/44v_fp_20180405.tsv",
-          "sha256": "a9f6f4b66db06f541952d21c86b85df620634b9545628d7573b320dbbc663275"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-44v_pub/v1.0/subjects.tsv",
-          "sha256": "f367647e9bce19ad06cc1451f01f4e259ee0f44456b8328da3649a8c3284b32a"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-44v_pub/v1.0/tissue-samples.tsv",
-          "sha256": "8d87348a158f66cbbf273f73dbfff2af77f9622d1035746ed58a11d5c617c2d9"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-45_pub/v1.0/45_fp_20171202.tsv",
-          "sha256": "19de569c55f530d5ed92bdfaf3b901bd58c89954ece26ff353d4fb64b7272154"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-45_pub/v1.0/subjects.tsv",
-          "sha256": "9773876d980f1c7ec49b5b754f1cd60c926ee2d8cc4b3eb3b416a416c391eb45"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-45_pub/v1.0/tissue-samples.tsv",
-          "sha256": "511e9d4b1c24a31067c8e7c59f11f828047eea562bc5c52fd542e5d7f79a2aaa"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-4p_pub/v1.0/4p_fp_20171202.tsv",
-          "sha256": "eab0cd7794ab1a943ce3fea516ee9a0109337618383dfe20a3616cef93531cdc"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-4p_pub/v1.0/subjects.tsv",
-          "sha256": "053df9f358f5e0341c39b625fd01894123b416a7aef8795c62385042be1a08c5"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-4p_pub/v1.0/tissue-samples.tsv",
-          "sha256": "a05ec28e869d820663cabe299cf17e96d5e2a498ddc4d3ebad14df70f99c9aea"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-7A_pub/v1.0/7A_fp_20180321.tsv",
-          "sha256": "c27acd654d1b0f5ecbdcb3fb985fddbf755c5de521b385d498bd1fd4871f7521"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-7A_pub/v1.0/subjects.tsv",
-          "sha256": "f7ba7998e4efbd573a906bc41941e8ecc70f15a609f9ad62105fe7dc6ea1bdc3"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-7A_pub/v1.0/tissue-samples.tsv",
-          "sha256": "ae80b05a84afbb80338f1024153b1b38740cfd741f762cea77f17bea412184d7"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-FG1_pub/v1.0/FG1_fp_20180321.tsv",
-          "sha256": "240b0ded2adf1e8fcbc7a001f40046bb22dd0f9589eae68f2fa704a67876e824"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-FG1_pub/v1.0/subjects.tsv",
-          "sha256": "3c4fd08bc281ef64f05bfb46f8829397735a2a3c252bdffa7eeb0b72f6039aa5"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-FG1_pub/v1.0/tissue-samples.tsv",
-          "sha256": "f855ddaccb8918c759736ab857e94804b096067ae5f7dda3683355ecf359a904"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-FG2_pub/v1.0/FG2_fp_20180321.tsv",
-          "sha256": "a38f44fca6c3ea7987eb25789cb779faa1a4d6df28fb1338c963e6655912be99"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-FG2_pub/v1.0/subjects.tsv",
-          "sha256": "9d5c86613e66d755d453513de20738618b1adb72eadbd1cb29d266d9660e2849"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-FG2_pub/v1.0/tissue-samples.tsv",
-          "sha256": "6a18e54f764868d60ce2e3b6e201fc17c2e29a643833e278f1919d980b99e415"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PF_pub/v1.0/PF_fp_20180405.tsv",
-          "sha256": "2c4f618c29c2a6c5e32fcfadf17d0ed9f4b2e86398cfebd3ffec906519f11cc9"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PF_pub/v1.0/subjects.tsv",
-          "sha256": "f367647e9bce19ad06cc1451f01f4e259ee0f44456b8328da3649a8c3284b32a"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PF_pub/v1.0/tissue-samples.tsv",
-          "sha256": "8d87348a158f66cbbf273f73dbfff2af77f9622d1035746ed58a11d5c617c2d9"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PFcm_pub/v1.0/PFcm_fp_20180405.tsv",
-          "sha256": "c764420718f1bef6a52e823feba7a17f26749f083abc4f5bc9bc3b17282d290c"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PFcm_pub/v1.0/subjects.tsv",
-          "sha256": "f7ba7998e4efbd573a906bc41941e8ecc70f15a609f9ad62105fe7dc6ea1bdc3"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PFcm_pub/v1.0/tissue-samples.tsv",
-          "sha256": "ae80b05a84afbb80338f1024153b1b38740cfd741f762cea77f17bea412184d7"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PFm_pub/v1.0/PFm_fp_20171202.tsv",
-          "sha256": "e2b3fd17aa8364636edae206f6561f2188b4d62cbfb60a0f3eac00596cf98b7f"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PFm_pub/v1.0/subjects.tsv",
-          "sha256": "053df9f358f5e0341c39b625fd01894123b416a7aef8795c62385042be1a08c5"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PFm_pub/v1.0/tissue-samples.tsv",
-          "sha256": "a05ec28e869d820663cabe299cf17e96d5e2a498ddc4d3ebad14df70f99c9aea"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PFop_pub/v1.0/PFop_fp_20180405.tsv",
-          "sha256": "1504e7ab6e0140f6752292bb8057e676d45091d5616dad65ac83de50b3ede725"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PFop_pub/v1.0/subjects.tsv",
-          "sha256": "f7ba7998e4efbd573a906bc41941e8ecc70f15a609f9ad62105fe7dc6ea1bdc3"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PFop_pub/v1.0/tissue-samples.tsv",
-          "sha256": "ae80b05a84afbb80338f1024153b1b38740cfd741f762cea77f17bea412184d7"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PFt_pub/v1.0/PFt_fp_20180405.tsv",
-          "sha256": "797cb12c92d1733ea370ac747c40c901ef01aebe335176bf6e589d806473733d"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PFt_pub/v1.0/subjects.tsv",
-          "sha256": "f367647e9bce19ad06cc1451f01f4e259ee0f44456b8328da3649a8c3284b32a"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PFt_pub/v1.0/tissue-samples.tsv",
-          "sha256": "8d87348a158f66cbbf273f73dbfff2af77f9622d1035746ed58a11d5c617c2d9"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PGa_pub/v1.0/PGa_fp_20180405.tsv",
-          "sha256": "c2abe63dbfc3c8612c7d65251d7fa50c388f55c92d10565d11bc40c81bb918c7"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PGa_pub/v1.0/subjects.tsv",
-          "sha256": "f7ba7998e4efbd573a906bc41941e8ecc70f15a609f9ad62105fe7dc6ea1bdc3"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PGa_pub/v1.0/tissue-samples.tsv",
-          "sha256": "ae80b05a84afbb80338f1024153b1b38740cfd741f762cea77f17bea412184d7"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PGp_pub/v1.0/PGp_fp_20180405.tsv",
-          "sha256": "dd4d34d715c94f6a93a2f7daba8ce9288fe3a2b7e2b6b878d3cbb4f97524a5f0"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PGp_pub/v1.0/subjects.tsv",
-          "sha256": "f367647e9bce19ad06cc1451f01f4e259ee0f44456b8328da3649a8c3284b32a"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PGp_pub/v1.0/tissue-samples.tsv",
-          "sha256": "8d87348a158f66cbbf273f73dbfff2af77f9622d1035746ed58a11d5c617c2d9"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-TE1_0_pub/v1.0/TE1_0_fp_20180405.tsv",
-          "sha256": "47a00f492f80afaca10ee603bb36e7b328acf20017789f34f6139e5de8af40a8"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-TE1_0_pub/v1.0/subjects.tsv",
-          "sha256": "f7ba7998e4efbd573a906bc41941e8ecc70f15a609f9ad62105fe7dc6ea1bdc3"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-TE1_0_pub/v1.0/tissue-samples.tsv",
-          "sha256": "ae80b05a84afbb80338f1024153b1b38740cfd741f762cea77f17bea412184d7"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-TE2_1_pub/v1.0/TE2_1_fp_20180405.tsv",
-          "sha256": "053143b8200d810afdb49d409fbd079fa63d8924812f952adf837e707328f636"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-TE2_1_pub/v1.0/subjects.tsv",
-          "sha256": "f367647e9bce19ad06cc1451f01f4e259ee0f44456b8328da3649a8c3284b32a"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-TE2_1_pub/v1.0/tissue-samples.tsv",
-          "sha256": "8d87348a158f66cbbf273f73dbfff2af77f9622d1035746ed58a11d5c617c2d9"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-hOc1_pub/v1.0/hOc1_fp_20171202.tsv",
-          "sha256": "b5f5f643ca031c482af9ce71661bbba3852c4bbcf397399369431c93cb463621"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-hOc1_pub/v1.0/subjects_all.csv",
-          "sha256": "053df9f358f5e0341c39b625fd01894123b416a7aef8795c62385042be1a08c5"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-hOc1_pub/v1.0/tissue-samples_all.csv",
-          "sha256": "a05ec28e869d820663cabe299cf17e96d5e2a498ddc4d3ebad14df70f99c9aea"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-hOc2d_pub/v1.0/hOc2d_fp_20200214.tsv",
-          "sha256": "3ebcd776d692f971f2b7938bbadc7130cf44979e87c3246f43d9906c8bf5eeff"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-hOc2d_pub/v1.0/subjects.tsv",
-          "sha256": "cf74a3664d9b2d477c8dd7ba6a67560f082203db3c2e2882c7c1326b9165ff23"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-hOc2d_pub/v1.0/tissue-samples.tsv",
-          "sha256": "de05d048ed85214b58aec641302b90b59136ef642152d4e3e5d18679e88c29a0"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-hOc2v_pub/v1.0/hOc2v_fp_20200214.tsv",
-          "sha256": "a3e3d7fd5eedadd8047ee33935b41db92e8d775ea85e42944e705980813dbe37"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-hOc2v_pub/v1.0/subjects.tsv",
-          "sha256": "cf74a3664d9b2d477c8dd7ba6a67560f082203db3c2e2882c7c1326b9165ff23"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-hOc2v_pub/v1.0/tissue-samples.tsv",
-          "sha256": "de05d048ed85214b58aec641302b90b59136ef642152d4e3e5d18679e88c29a0"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-hOc3d_pub/v1.0/hOc3d_fp_20200214.tsv",
-          "sha256": "d6392e277100095f062fd409d6bd008674daf8c7066a4e4e103cc2850f452382"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-hOc3d_pub/v1.0/subjects.tsv",
-          "sha256": "cf74a3664d9b2d477c8dd7ba6a67560f082203db3c2e2882c7c1326b9165ff23"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-hOc3d_pub/v1.0/tissue-samples.tsv",
-          "sha256": "de05d048ed85214b58aec641302b90b59136ef642152d4e3e5d18679e88c29a0"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-hOc3v_pub/v1.0/hOc3v_fp_20200214.tsv",
-          "sha256": "7c99badae8b2b6b9bf9a66de76ae2524633530f1d1d0617ac6f402c6e7657f80"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-hOc3v_pub/v1.0/subjects.tsv",
-          "sha256": "cf74a3664d9b2d477c8dd7ba6a67560f082203db3c2e2882c7c1326b9165ff23"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-hOc3v_pub/v1.0/tissue-samples.tsv",
-          "sha256": "de05d048ed85214b58aec641302b90b59136ef642152d4e3e5d18679e88c29a0"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifs1_pub/v1.0/ifs1_fp/ifs1_fp.tsv",
-          "sha256": "d273463c62dc82eb4f027c3fb30e3c1fabf0409e3bdfd98fe1bcb7af4ac6e6a3"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifs1_pub/v1.0/ifs1_fp/subjects_all.csv",
-          "sha256": "4144e293067a1a3405364df43ffeaaf208474f5eb1bb0b853376d2b0aab86a64"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifs1_pub/v1.0/ifs1_fp/tissue-samples_all.csv",
-          "sha256": "fbc47ef2a04a2ff17cc95067c7055d6ff6d1a1a994d1de4cb95b12bd023da5c9"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifs2_pub/v1.0/ifs2_fp/ifs2_fp.tsv",
-          "sha256": "20351ea7dcb5e908bfbac95572c697c24c8c4968e21f2c639e30ff7da39738da"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifs2_pub/v1.0/ifs2_fp/subjects_all.csv",
-          "sha256": "4144e293067a1a3405364df43ffeaaf208474f5eb1bb0b853376d2b0aab86a64"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifs2_pub/v1.0/ifs2_fp/tissue-samples_all.csv",
-          "sha256": "fbc47ef2a04a2ff17cc95067c7055d6ff6d1a1a994d1de4cb95b12bd023da5c9"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifs3_pub/v1.0/ifs3_fp/ifs3_fp.tsv",
-          "sha256": "a2b7d0f8981e756828aa9cde24cc8d30630d8038a7cd3bcd8bfa6ed66cb77a83"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifs3_pub/v1.0/ifs3_fp/subjects_all.csv",
-          "sha256": "4144e293067a1a3405364df43ffeaaf208474f5eb1bb0b853376d2b0aab86a64"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifs3_pub/v1.0/ifs3_fp/tissue-samples_all.csv",
-          "sha256": "fbc47ef2a04a2ff17cc95067c7055d6ff6d1a1a994d1de4cb95b12bd023da5c9"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifs4_pub/v1.0/ifs4_fp/ifs4_fp.tsv",
-          "sha256": "7a7c645c80bbd65e7a045dda5d6c18280e7bc35fd6e1cd695dffd741ea0be8c7"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifs4_pub/v1.0/ifs4_fp/subjects_all.csv",
-          "sha256": "4144e293067a1a3405364df43ffeaaf208474f5eb1bb0b853376d2b0aab86a64"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifs4_pub/v1.0/ifs4_fp/tissue-samples_all.csv",
-          "sha256": "fbc47ef2a04a2ff17cc95067c7055d6ff6d1a1a994d1de4cb95b12bd023da5c9"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifj1_pub/v1.0/ifj1_fp/ifj1_fp.tsv",
-          "sha256": "b36a4856d1acf4af0e18f00850ea2f4c07cb710652363ad42808d8bddcdf2768"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifj1_pub/v1.0/ifj1_fp/subjects_all.csv",
-          "sha256": "4144e293067a1a3405364df43ffeaaf208474f5eb1bb0b853376d2b0aab86a64"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifj1_pub/v1.0/ifj1_fp/tissue-samples_all.csv",
-          "sha256": "fbc47ef2a04a2ff17cc95067c7055d6ff6d1a1a994d1de4cb95b12bd023da5c9"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifj2_pub/v1.0/ifj2_fp/ifj2_fp.tsv",
-          "sha256": "91b9242cf3d3ba788f52623958d9bc61bd78c7cd68c8dec2103773b2e34a671f"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifj2_pub/v1.0/ifj2_fp/subjects_all.csv",
-          "sha256": "4144e293067a1a3405364df43ffeaaf208474f5eb1bb0b853376d2b0aab86a64"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifj2_pub/v1.0/ifj2_fp/tissue-samples_all.csv",
-          "sha256": "fbc47ef2a04a2ff17cc95067c7055d6ff6d1a1a994d1de4cb95b12bd023da5c9"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-CA1_pub/v2.0/CA1_fp_20200214.tsv",
-          "sha256": "393efe2883bce5d08c132cd6a86dc7a91d47202015cea01538544fba7ffd9692"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-CA1_pub/v2.0/subjects.tsv",
-          "sha256": "936c626d133e3f6e1ee42878111dff7f1b75e3a8c5f91bf8ab2b7f8286250d01"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-CA1_pub/v2.0/tissue-samples.tsv",
-          "sha256": "231b960cee7119fea7e2ffc3c487ae6877ddb0274af289c24c2701e2e9929323"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-CA2_pub/v2.0/CA2_fp_20200214.tsv",
-          "sha256": "8c2a415b3b2fc4affe39292c4fbb62627b392987f960fb39bedca527744025de"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-CA2_pub/v2.0/subjects.tsv",
-          "sha256": "936c626d133e3f6e1ee42878111dff7f1b75e3a8c5f91bf8ab2b7f8286250d01"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-CA2_pub/v2.0/tissue-samples.tsv",
-          "sha256": "231b960cee7119fea7e2ffc3c487ae6877ddb0274af289c24c2701e2e9929323"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-CA3_pub/v2.0/CA3_fp_20200214.tsv",
-          "sha256": "4b4e8547a08d0955af165f5a9a07df797cffedee1d86fbd04d243c8f22b90822"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-CA3_pub/v2.0/subjects.tsv",
-          "sha256": "936c626d133e3f6e1ee42878111dff7f1b75e3a8c5f91bf8ab2b7f8286250d01"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-CA3_pub/v2.0/tissue-samples.tsv",
-          "sha256": "231b960cee7119fea7e2ffc3c487ae6877ddb0274af289c24c2701e2e9929323"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-DG_pub/v2.0/DG_fp_20200214.tsv",
-          "sha256": "23f65a54b6229b7e15cbc019ca7983e18918eae8f96337085ce97aafb4eca3d0"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-DG_pub/v2.0/subjects.tsv",
-          "sha256": "936c626d133e3f6e1ee42878111dff7f1b75e3a8c5f91bf8ab2b7f8286250d01"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-DG_pub/v2.0/tissue-samples.tsv",
-          "sha256": "231b960cee7119fea7e2ffc3c487ae6877ddb0274af289c24c2701e2e9929323"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-Pu_pub/v1.0/Pu_fp_20180405.tsv",
-          "sha256": "40bb81138232c6b07bc62a62d1ab66b948968b5189dc64d9fcbf2a3a95cca1cf"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-Pu_pub/v1.0/subjects.tsv",
-          "sha256": "bd20bec90c678b75b3fd8af46a8573a9d7c6c787145606f5abd624b908cb5bd7"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-Pu_pub/v1.0/tissue-samples.tsv",
-          "sha256": "e2af2dccf8117f5f3c72e22738d706d5bb296f4683a1c42b3864754c5d01bce5"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-GP_pub/v1.0/GP_fp_20180405.tsv",
-          "sha256": "47a0935a755566b213b43fa31c340b0842d9d15b5e8c988b37d6aa1488bdd82d"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-GP_pub/v1.0/subjects.tsv",
-          "sha256": "bd20bec90c678b75b3fd8af46a8573a9d7c6c787145606f5abd624b908cb5bd7"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-GP_pub/v1.0/tissue-samples.tsv",
-          "sha256": "e2af2dccf8117f5f3c72e22738d706d5bb296f4683a1c42b3864754c5d01bce5"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ThMD_pub/v1.0/ThMD_fp_20180405.tsv",
-          "sha256": "db944876501b4cd0cacc90741b48149bf21e918d5a2a052e313d1b9caf268ea2"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ThMD_pub/v1.0/subjects.tsv",
-          "sha256": "bd20bec90c678b75b3fd8af46a8573a9d7c6c787145606f5abd624b908cb5bd7"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ThMD_pub/v1.0/tissue-samples.tsv",
-          "sha256": "e2af2dccf8117f5f3c72e22738d706d5bb296f4683a1c42b3864754c5d01bce5"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ThA_pub/v1.0/ThA_fp_20180405.tsv",
-          "sha256": "fa78dad29b73f3a7a6a5b540f5bbeaf2a88dd7863571f074195314044d5223ba"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ThA_pub/v1.0/subjects.tsv",
-          "sha256": "bd20bec90c678b75b3fd8af46a8573a9d7c6c787145606f5abd624b908cb5bd7"
-        },
-        {
-          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ThA_pub/v1.0/tissue-samples.tsv",
-          "sha256": "e2af2dccf8117f5f3c72e22738d706d5bb296f4683a1c42b3864754c5d01bce5"
-        }
-      ],
-      "procedure": "scripts/fetch_receptor_fingerprints.py: each EBRAINS receptor dataset's fingerprint, donors and sampled hemispheres, read value for value",
-      "citation": "https://doi.org/10.1016/j.cortex.2014.07.007, https://doi.org/10.1016/B978-0-444-63639-3.00024-4",
-      "license": "CC BY-NC-SA 4.0"
-    },
-    {
       "path": "data/cdmd/mri/arterial-territories.mgz",
       "sha256": "e1824d4d9f053f6ea343ca2a720dd870972f1c335200fdb6095f6bab7e6a5f8a",
       "anatomy": "cdmd",
@@ -1268,7 +827,7 @@
     },
     {
       "path": "data/cdmd/coordinate-registration.json",
-      "sha256": "042918d61f2135f489050be43eeb4d756d976baa23ce59e9a09fa59ad22aefcb",
+      "sha256": "8d0fd056e3d9a329870acc6cdf14cea8fb8aee6a8c9c3ce877597dc9afa16840",
       "anatomy": "cdmd",
       "derived_from": [
         {
@@ -1455,135 +1014,6 @@
       "license": "Distributed with FreeSurfer (FreeSurfer Software License)"
     },
     {
-      "path": "data/stimulation-responses.json",
-      "sha256": "1eba71b0463d43536947c35eeaad07cb1bc83ba5e38ecf7e72fef0b5fe4f6934",
-      "derived_from": [
-        {
-          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/metaTable.csv",
-          "sha256": "fa9ce3fde46c677becc89a4fa8fd380ee467dbca6d231811f92ceebe4e716e76"
-        },
-        {
-          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S01_166/elec_FSLR_vIndex_wbComm_S01_166.csv",
-          "sha256": "43e9111a79e11d32179922774b6f4516f631d89e007af8866a6212485a70260d"
-        },
-        {
-          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S02_167/elec_FSLR_vIndex_wbComm_S02_167.csv",
-          "sha256": "1b1c615e681e03d5ece11911772ae566db609c51bf8c2e5f70f14b8a00d9afe4"
-        },
-        {
-          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S03_169/elec_FSLR_vIndex_wbComm_S03_169.csv",
-          "sha256": "754dacc684b0f86f50d56a794149ac28641cb21fa61ca446fbf2e85e33d8fe9a"
-        },
-        {
-          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S04_170/elec_FSLR_vIndex_wbComm_S04_170.csv",
-          "sha256": "ec11033dfb6e97b5c17d4dc814a11a27ee130cd571acf64fd2d45c64e5d08905"
-        },
-        {
-          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S05_171/elec_FSLR_vIndex_wbComm_S05_171.csv",
-          "sha256": "96d93be1108336b57d004f424f47cc15892aa89c5f7c08f71d90b46c0d0dd247"
-        },
-        {
-          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S06_172/elec_FSLR_vIndex_wbComm_S06_172.csv",
-          "sha256": "4e02bdb2c01a535e38291304adb24119affb38b9c00487dc622da4b789857a45"
-        },
-        {
-          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S07_176/elec_FSLR_vIndex_wbComm_S07_176.csv",
-          "sha256": "b7f0a167eb5e7c699c2677ab4a969bcff8908aea86d0d5414464ead797f5ec9f"
-        },
-        {
-          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S08_177/elec_FSLR_vIndex_wbComm_S08_177.csv",
-          "sha256": "bee5ff7d68a12ca49b25ad7562c9495c20fa5aec156fe845ddd89cba1c3b5655"
-        },
-        {
-          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S09_178/elec_FSLR_vIndex_wbComm_S09_178.csv",
-          "sha256": "687597ff2f6569929f9da951cf7222be486fa66eb9f50a7c4ce724d26c2df925"
-        },
-        {
-          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S10_181/elec_FSLR_vIndex_wbComm_S10_181.csv",
-          "sha256": "f9a211b7cf19ea69a3f2bf17b54a9b91fedb1725d619898b351a945caa2334e2"
-        },
-        {
-          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S11_182/elec_FSLR_vIndex_wbComm_S11_182.csv",
-          "sha256": "0570180905884dd8e41abab1745a3d80818613d2deaa6077e9c4e1c225a02f6f"
-        },
-        {
-          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S12_183/elec_FSLR_vIndex_wbComm_S12_183.csv",
-          "sha256": "1324ee0b5237822d83ddd903d68ea01633a042fa057bd11b8ea4a4ed83c93bdb"
-        },
-        {
-          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S13_185/elec_FSLR_vIndex_wbComm_S13_185.csv",
-          "sha256": "07c2b5cc2fcffb67ba7dbca8c95937ca50565c7bf93625ee90946deb0f466de4"
-        },
-        {
-          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S14_188/elec_FSLR_vIndex_wbComm_S14_188.csv",
-          "sha256": "dfda9457d9b9fe80899869a7bc2499907f42e243961ae7007c95f75bc845dd2a"
-        },
-        {
-          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S15_189/elec_FSLR_vIndex_wbComm_S15_189.csv",
-          "sha256": "c64ea2dcd4fd26d2c662ef131cc7bb6db64b673ffd671162e2b7fa756f49f0d7"
-        },
-        {
-          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S16_190/elec_FSLR_vIndex_wbComm_S16_190.csv",
-          "sha256": "e0b86eec223b469cc8556691a4716eaaf7f06346d0f7b2e14ffe1891fd60a90d"
-        },
-        {
-          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S17_192/elec_FSLR_vIndex_wbComm_S17_192.csv",
-          "sha256": "792be4499921006f07b3cb22537160722b6593fe9f8bd403d877a331dc8b557f"
-        },
-        {
-          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S18_193/elec_FSLR_vIndex_wbComm_S18_193.csv",
-          "sha256": "0bd9a800c6cea1f67d9a670897644d34ee3121a489eabbcb4068e06d522a1787"
-        },
-        {
-          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S19_194/elec_FSLR_vIndex_wbComm_S19_194.csv",
-          "sha256": "79b9baece7c602a3ca900b2c0bbbc32258353ea4de7a3a8c81e3912afa112893"
-        },
-        {
-          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S20_195/elec_FSLR_vIndex_wbComm_S20_195.csv",
-          "sha256": "6c269b41ecc13c4f74f780aa629ebe82b114847490257326af0075e9c3995320"
-        },
-        {
-          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S21_196/elec_FSLR_vIndex_wbComm_S21_196.csv",
-          "sha256": "c372cc544bf8d2fc47252bd0342cfcdc48f7c1afa1983bad2d712a46b3812f11"
-        },
-        {
-          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S22_197/elec_FSLR_vIndex_wbComm_S22_197.csv",
-          "sha256": "bf6317899793a134000924924e9f72b75dfced9687967a95971a6d5cb4e58a92"
-        },
-        {
-          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S23_198/elec_FSLR_vIndex_wbComm_S23_198.csv",
-          "sha256": "04b6362727a47c65d1c8f2f2fa0353d4ea0d81d04b61226cb9dcbdffeb39f130"
-        },
-        {
-          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S24_199/elec_FSLR_vIndex_wbComm_S24_199.csv",
-          "sha256": "97416bb380fd8f3e2b217ad1042a7111f68f9bb263b08e39edde48d1002bbe57"
-        },
-        {
-          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S25_201/elec_FSLR_vIndex_wbComm_S25_201.csv",
-          "sha256": "343437b7124531a4d9701f6b57f59f70d9f28df3aeee0c0e5bbbd656d38a8328"
-        },
-        {
-          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S26_202/elec_FSLR_vIndex_wbComm_S26_202.csv",
-          "sha256": "ac616afcb5f07e1ed048ea38d49226ee17441161fb4748997ad4a7b73b1ccf80"
-        },
-        {
-          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S27_205/elec_FSLR_vIndex_wbComm_S27_205.csv",
-          "sha256": "2efb8207936dee805298e520123bd3befdf3c3751b4b7156bd2cd80f87ea6b9d"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/Washington-University/HCPpipelines/0aef592a9128b6f2090f6be0f495f310419bba3c/global/templates/standard_mesh_atlases/resample_fsaverage/fs_LR-deformed_to-fsaverage.L.sphere.32k_fs_LR.surf.gii",
-          "sha256": "31987d139b6cdf1040188d1795bf23c213c57f8e84fb45f2c04823d996b0defc"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/Washington-University/HCPpipelines/0aef592a9128b6f2090f6be0f495f310419bba3c/global/templates/standard_mesh_atlases/resample_fsaverage/fs_LR-deformed_to-fsaverage.R.sphere.32k_fs_LR.surf.gii",
-          "sha256": "8c1f67fa8fb3024ad3b292be995d5c9bae07dc4dbdd53fbac48e511e1366553d"
-        }
-      ],
-      "procedure": "scripts/fetch_stimulation_responses.py: responding and non-responding channel pairs counted by label pair and side; cortical channels carried to Destrieux parcels through the fs_LR 32k \u2192 fsaverage sphere",
-      "citation": "https://doi.org/10.1038/s41593-025-02009-x, https://doi.org/10.5281/zenodo.16939708",
-      "license": "CC BY 4.0"
-    },
-    {
       "path": "data/fsaverage/surf/lh.benson14_angle.v4_0.mgz",
       "sha256": "6c1c401c3e2cd9caf2057138d328e91575174f7adcb9f39741a26040d511eb91",
       "anatomy": "fsaverage",
@@ -1698,28 +1128,6 @@
     {
       "path": "data/cdmd/stroke-registration.json",
       "sha256": "ddb9c60cac12418f3ce475cb49b7b97fb744c07547f09c2b52cf8eabcc8fcde9",
-      "anatomy": "cdmd",
-      "derived_from": [
-        {
-          "url": "https://raw.githubusercontent.com/OpenNeuroDatasets/ds004884/0885e5939abc8f909a175dd782369b7afc3fdd08/participants.tsv",
-          "sha256": "37a8e84577bbb5a8af8cb8a95b494473a939fed2fccbb35578262a620b1e184e"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/neurolabusc/AphasiaRecoveryCohortDemo/1d24ad4049f4dba536d51f5f80efdb0900393ac0/NIfTI/T1_mean_228.nii.gz",
-          "sha256": "4d7f3467b654c84ef20b2fc6204c44262bd428c656a4fdf200ccbfb0ce3cd257"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/neurolabusc/AphasiaRecoveryCohortDemo/1d24ad4049f4dba536d51f5f80efdb0900393ac0/NIfTI",
-          "sha256_list": "config/stroke-cases-lesions.sha256"
-        }
-      ],
-      "procedure": "scripts/register_stroke_cases.py: SynthMorph registration of the ARC mean healed T1 to brain.mgz, each normalised lesion read through the forward field",
-      "citation": "https://doi.org/10.1038/s41597-024-03819-7",
-      "license": "CC0 (dataset); BSD-2-Clause (normalised lesion maps, Chris Rorden)"
-    },
-    {
-      "path": "data/stroke-cases.json",
-      "sha256": "000c9bd1ed2066e58da031a62a3999d486f1d78ad82faace984d5b8dabf5c900",
       "anatomy": "cdmd",
       "derived_from": [
         {
@@ -2139,109 +1547,6 @@
       "procedure": "scripts/prepare_subject.py: forward nearest-neighbour sphere.reg transfer"
     },
     {
-      "path": "data/disorder-effects.json",
-      "sha256": "3367928289a5954da05b1022912f77c3e72898d207d67bca7c970d209c0b3e4b",
-      "derived_from": [
-        {
-          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/scz_case-controls_CortThick.csv",
-          "sha256": "59ff506020b0e66debcc9bb7f7ae0e7167e6f29cdf1987986b64b5082b0db070"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/scz_case-controls_SubVol.csv",
-          "sha256": "91b12a51a0aab819ffb6ceb5f236a29739c1b5f5c902925c80f4e2b02cf6fcc0"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/bd_case-controls_CortThick_adult.csv",
-          "sha256": "1b2b0ab16233e33fccc4291030f73d50fc9310506332115ad6985788f32e6e46"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/bd_case-controls_SubVol_typeI.csv",
-          "sha256": "e155aeb33c774d0c2868f52cb0bf62da232033a381a2196171645f28d15004b3"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/mddadult_case-controls_CortThick.csv",
-          "sha256": "60c03a115de22a2d9db724a0d75634814dd5fdc21bea8be3c3cead126ea678d3"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/mdd_case-controls_SubVol.csv",
-          "sha256": "e5d606b9ee6ef7d43977af21a17979d8e13befa6512871ed17a2ef7fc3c1f11b"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/ocdadults_case-controls_CortThick.csv",
-          "sha256": "e8c57be6d426034ebfa1a1e7ac7e108acf4c3d3ccdbcbae79952ddd2a8d06aa3"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/ocdadult_case-controls_SubVol.csv",
-          "sha256": "8d9a54916bc7050a9a0c4baa2c97a043b7e408f0c49d1a59c86eee7973c034c4"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/adhdallages_case-controls_CortThick.csv",
-          "sha256": "3a29e169af8a97a5e295786cc025faff7f35edb99178f282095ebe412e931a9e"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/adhdallages_case-controls_SubVol.csv",
-          "sha256": "ee893ed1020f995b0e7f167f3dfaca826b941394f802417000c6f617072eb847"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/asd_meta-analysis_case-controls_CortThick.csv",
-          "sha256": "ee076971be6688bc99106fce4a7198a3bd927d183adb245f9810d6f71efe4f29"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/asd_meta-analysis_case-controls_SubVol.csv",
-          "sha256": "b2b0b02c260ec87c6ab22f40e6162ab8a475dab373390be1edd465910ca62066"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/22q_case-controls_CortThick.csv",
-          "sha256": "fe611a2b9aa9753051192e5687a76fc0c6e00312ca7cfbbbee0f9d9d7cbb265f"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/22q_case-controls_SubVol.csv",
-          "sha256": "8ed7d528905d2b88c151c9aa03cb87e19e212f91009a4d29473c64c6e36e1e3a"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsl_case-controls_CortThick.csv",
-          "sha256": "8608e679d0a4be226d7695af28257073273c75e5ce66371cd17ee48dd58877d9"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsl_case-controls_SubVol.csv",
-          "sha256": "fae81fccc7ada7265279478c414a9d783cd9bb67e6783a14819484e6fd04c5c7"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsr_case-controls_CortThick.csv",
-          "sha256": "b888702ca9338ac38dad3d7466f9b7a29ccdeb3ce9f1a78fcb8d70d614a7eca0"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsr_case-controls_SubVol.csv",
-          "sha256": "a8b15b90c05d910913618196c6e5e45848986b4efffdf671cb47bdeda936eb09"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/gge_case-controls_CortThick.csv",
-          "sha256": "d0faaaa85242cae18841c4969f6dc7ed4df1ed7c6141dd0eaa1c214eefe96d33"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/gge_case-controls_SubVol.csv",
-          "sha256": "ee7123fb90367d4dfa0018fb9042150d6d8bf2c95e4e0c416e751850e3d11b35"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/parkinsons_case-controls_CortThick_PDvsCN.csv",
-          "sha256": "89b4942b6d9b7fdbc40ae4102a3f46aed26d030f2fd3477344ccf8d385b79bd0"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/parkinsons_case-controls_Subvol_PDvsCN.csv",
-          "sha256": "ca39b4eff9a24bee00f0af9b558fe05047d3a80f01d63ab63347cefd7ef9911a"
-        }
-      ],
-      "procedure": "scripts/fetch_disorder_effects.py: each pinned ENIGMA Toolbox table's Cohen's d per region, significant where its FDR-corrected p (published, else Benjamini\u2013Hochberg) is below 0.05",
-      "citation": "https://pubmed.ncbi.nlm.nih.gov/34194050/",
-      "license": "BSD 3-Clause (ENIGMA Toolbox repository)"
-    },
-    {
-      "path": "public/models/licenses/ENIGMA-Toolbox-BSD-3-Clause.txt",
-      "sha256": "aecec6f9b8e75153c441e8332d349407df4082aaf367775df49553cb07f424fe",
-      "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/LICENSE",
-      "license": "BSD 3-Clause (ENIGMA Toolbox repository)"
-    },
-    {
       "path": "data/fsaverage/surf/tpl-fsaverage_hemi-L_den-164k_desc-layer1.shape.gii",
       "sha256": "1bad5e8aadbf3eff2583f5a96d439a573a8fd958d197f4db7bb3d65f887e9069",
       "url": "https://fz-juelich.sciebo.de/public.php/dav/files/HoKucnh8zFpSbKF/spaces/tpl-fsaverage/tpl-fsaverage_hemi-L_den-164k_desc-layer1.shape.gii",
@@ -2474,7 +1779,7 @@
         }
       ],
       "procedure": "scripts/register_arousal_nuclei.py: FreeSurfer SegmentAAN.sh on a copy of the recon (mri/*.mgz, mri/transforms/talairach.xfm); labels at 0.375 mm mapped to the release's codes; kept to aseg's brainstem and VentralDC",
-      "citation": "https://doi.org/10.5061/dryad.zw3r228d2",
+      "citation": "https://doi.org/10.1002/hbm.70357",
       "license": "FreeSurfer Software License"
     },
     {
@@ -2556,7 +1861,7 @@
         }
       ],
       "procedure": "scripts/register_arousal_nuclei.py: FreeSurfer SegmentAAN.sh on a copy of the recon (mri/*.mgz, mri/transforms/talairach.xfm); labels at 0.375 mm mapped to the release's codes; kept to aseg's brainstem and VentralDC",
-      "citation": "https://doi.org/10.5061/dryad.zw3r228d2",
+      "citation": "https://doi.org/10.1002/hbm.70357",
       "license": "FreeSurfer Software License"
     },
     {
@@ -2638,7 +1943,7 @@
         }
       ],
       "procedure": "scripts/register_arousal_nuclei.py: FreeSurfer SegmentAAN.sh on a copy of the recon (mri/*.mgz, mri/transforms/talairach.xfm); labels at 0.375 mm mapped to the release's codes; kept to aseg's brainstem and VentralDC",
-      "citation": "https://doi.org/10.5061/dryad.zw3r228d2",
+      "citation": "https://doi.org/10.1002/hbm.70357",
       "license": "FreeSurfer Software License"
     },
     {
@@ -3536,7 +2841,7 @@
     },
     {
       "path": "data/mni152/coordinate-registration.json",
-      "sha256": "f38b14226e3aab113c45f3bdc3da4cebfdd2b73de3dbe34fbe51b4693a6329c6",
+      "sha256": "cf1356acedf38209a2eb801bbfddbc210729ed62e0e0393e055568d56f237de0",
       "anatomy": "mni152",
       "derived_from": [
         {
@@ -3627,7 +2932,7 @@
         }
       ],
       "procedure": "scripts/register_arousal_nuclei.py: FreeSurfer SegmentAAN.sh on a copy of the recon (mri/*.mgz, mri/transforms/talairach.xfm); labels at 0.375 mm mapped to the release's codes; kept to aseg's brainstem and VentralDC",
-      "citation": "https://doi.org/10.5061/dryad.zw3r228d2",
+      "citation": "https://doi.org/10.1002/hbm.70357",
       "license": "FreeSurfer Software License"
     },
     {
@@ -3709,7 +3014,7 @@
         }
       ],
       "procedure": "scripts/register_arousal_nuclei.py: FreeSurfer SegmentAAN.sh on a copy of the recon (mri/*.mgz, mri/transforms/talairach.xfm); labels at 0.375 mm mapped to the release's codes; kept to aseg's brainstem and VentralDC",
-      "citation": "https://doi.org/10.5061/dryad.zw3r228d2",
+      "citation": "https://doi.org/10.1002/hbm.70357",
       "license": "FreeSurfer Software License"
     },
     {
@@ -3791,7 +3096,7 @@
         }
       ],
       "procedure": "scripts/register_arousal_nuclei.py: FreeSurfer SegmentAAN.sh on a copy of the recon (mri/*.mgz, mri/transforms/talairach.xfm); labels at 0.375 mm mapped to the release's codes; kept to aseg's brainstem and VentralDC",
-      "citation": "https://doi.org/10.5061/dryad.zw3r228d2",
+      "citation": "https://doi.org/10.1002/hbm.70357",
       "license": "FreeSurfer Software License"
     },
     {
@@ -3938,7 +3243,7 @@
     },
     {
       "path": "data/cdmd/coordinate-landing.json",
-      "sha256": "0bb4af375b6397f6e3300ec36dfe83150e3bbf0a4572a984845b7679f3bf46c3",
+      "sha256": "2cb8b9d5e2d43aaeaf771a9ed269f42e5c1480f9e9c3e81574b785466f27b757",
       "anatomy": "cdmd",
       "derived_from": [
         {
@@ -4018,7 +3323,7 @@
     },
     {
       "path": "data/donor-sections.json",
-      "sha256": "aadc6256a2f6dcefa04773ee8fa9452849f668926001c889fd78ea7fbf4f6c01",
+      "sha256": "fe39080e96b67a4360f3f1ff34ee0345168bcce1565c036a21a25bf32dad59ea",
       "derived_from": [
         {
           "url": "https://github.com/UCL/BrainAtlas-P57-16/tree/21b097d599fbeae883119c768ff7897dd438d4d2"
@@ -4101,6 +3406,847 @@
       "procedure": "scripts/prepare_scan_cerebnet.py: FastSurferCNN as CerebNet builds it, converted to ONNX with max pooling and max unpooling rewritten as strided maxima and masks, maxout as elementwise maxima and PReLU as LeakyReLU; float32 weights stored as float16",
       "citation": "https://doi.org/10.1016/j.neuroimage.2022.119703",
       "license": "CC BY 4.0: CerebNet Checkpoints v1.0.0 by David K\u00fcgler, Jenny Faber, Emad Bahrami-Rad and Martin Reuter (doi:10.5281/zenodo.10390742), changed by Planum as the procedure states"
+    },
+    {
+      "path": "data/stimulation-responses.json",
+      "sha256": "4c6bc66e0d8ce74aa5cd9e91c63fcf6c35e516d8b84558b7f13cb2402d2fa4d2",
+      "derived_from": [
+        {
+          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/metaTable.csv",
+          "sha256": "fa9ce3fde46c677becc89a4fa8fd380ee467dbca6d231811f92ceebe4e716e76"
+        },
+        {
+          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S01_166/elec_FSLR_vIndex_wbComm_S01_166.csv",
+          "sha256": "43e9111a79e11d32179922774b6f4516f631d89e007af8866a6212485a70260d"
+        },
+        {
+          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S02_167/elec_FSLR_vIndex_wbComm_S02_167.csv",
+          "sha256": "1b1c615e681e03d5ece11911772ae566db609c51bf8c2e5f70f14b8a00d9afe4"
+        },
+        {
+          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S03_169/elec_FSLR_vIndex_wbComm_S03_169.csv",
+          "sha256": "754dacc684b0f86f50d56a794149ac28641cb21fa61ca446fbf2e85e33d8fe9a"
+        },
+        {
+          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S04_170/elec_FSLR_vIndex_wbComm_S04_170.csv",
+          "sha256": "ec11033dfb6e97b5c17d4dc814a11a27ee130cd571acf64fd2d45c64e5d08905"
+        },
+        {
+          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S05_171/elec_FSLR_vIndex_wbComm_S05_171.csv",
+          "sha256": "96d93be1108336b57d004f424f47cc15892aa89c5f7c08f71d90b46c0d0dd247"
+        },
+        {
+          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S06_172/elec_FSLR_vIndex_wbComm_S06_172.csv",
+          "sha256": "4e02bdb2c01a535e38291304adb24119affb38b9c00487dc622da4b789857a45"
+        },
+        {
+          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S07_176/elec_FSLR_vIndex_wbComm_S07_176.csv",
+          "sha256": "b7f0a167eb5e7c699c2677ab4a969bcff8908aea86d0d5414464ead797f5ec9f"
+        },
+        {
+          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S08_177/elec_FSLR_vIndex_wbComm_S08_177.csv",
+          "sha256": "bee5ff7d68a12ca49b25ad7562c9495c20fa5aec156fe845ddd89cba1c3b5655"
+        },
+        {
+          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S09_178/elec_FSLR_vIndex_wbComm_S09_178.csv",
+          "sha256": "687597ff2f6569929f9da951cf7222be486fa66eb9f50a7c4ce724d26c2df925"
+        },
+        {
+          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S10_181/elec_FSLR_vIndex_wbComm_S10_181.csv",
+          "sha256": "f9a211b7cf19ea69a3f2bf17b54a9b91fedb1725d619898b351a945caa2334e2"
+        },
+        {
+          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S11_182/elec_FSLR_vIndex_wbComm_S11_182.csv",
+          "sha256": "0570180905884dd8e41abab1745a3d80818613d2deaa6077e9c4e1c225a02f6f"
+        },
+        {
+          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S12_183/elec_FSLR_vIndex_wbComm_S12_183.csv",
+          "sha256": "1324ee0b5237822d83ddd903d68ea01633a042fa057bd11b8ea4a4ed83c93bdb"
+        },
+        {
+          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S13_185/elec_FSLR_vIndex_wbComm_S13_185.csv",
+          "sha256": "07c2b5cc2fcffb67ba7dbca8c95937ca50565c7bf93625ee90946deb0f466de4"
+        },
+        {
+          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S14_188/elec_FSLR_vIndex_wbComm_S14_188.csv",
+          "sha256": "dfda9457d9b9fe80899869a7bc2499907f42e243961ae7007c95f75bc845dd2a"
+        },
+        {
+          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S15_189/elec_FSLR_vIndex_wbComm_S15_189.csv",
+          "sha256": "c64ea2dcd4fd26d2c662ef131cc7bb6db64b673ffd671162e2b7fa756f49f0d7"
+        },
+        {
+          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S16_190/elec_FSLR_vIndex_wbComm_S16_190.csv",
+          "sha256": "e0b86eec223b469cc8556691a4716eaaf7f06346d0f7b2e14ffe1891fd60a90d"
+        },
+        {
+          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S17_192/elec_FSLR_vIndex_wbComm_S17_192.csv",
+          "sha256": "792be4499921006f07b3cb22537160722b6593fe9f8bd403d877a331dc8b557f"
+        },
+        {
+          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S18_193/elec_FSLR_vIndex_wbComm_S18_193.csv",
+          "sha256": "0bd9a800c6cea1f67d9a670897644d34ee3121a489eabbcb4068e06d522a1787"
+        },
+        {
+          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S19_194/elec_FSLR_vIndex_wbComm_S19_194.csv",
+          "sha256": "79b9baece7c602a3ca900b2c0bbbc32258353ea4de7a3a8c81e3912afa112893"
+        },
+        {
+          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S20_195/elec_FSLR_vIndex_wbComm_S20_195.csv",
+          "sha256": "6c269b41ecc13c4f74f780aa629ebe82b114847490257326af0075e9c3995320"
+        },
+        {
+          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S22_197/elec_FSLR_vIndex_wbComm_S22_197.csv",
+          "sha256": "bf6317899793a134000924924e9f72b75dfced9687967a95971a6d5cb4e58a92"
+        },
+        {
+          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S23_198/elec_FSLR_vIndex_wbComm_S23_198.csv",
+          "sha256": "04b6362727a47c65d1c8f2f2fa0353d4ea0d81d04b61226cb9dcbdffeb39f130"
+        },
+        {
+          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S24_199/elec_FSLR_vIndex_wbComm_S24_199.csv",
+          "sha256": "97416bb380fd8f3e2b217ad1042a7111f68f9bb263b08e39edde48d1002bbe57"
+        },
+        {
+          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S25_201/elec_FSLR_vIndex_wbComm_S25_201.csv",
+          "sha256": "343437b7124531a4d9701f6b57f59f70d9f28df3aeee0c0e5bbbd656d38a8328"
+        },
+        {
+          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S26_202/elec_FSLR_vIndex_wbComm_S26_202.csv",
+          "sha256": "ac616afcb5f07e1ed048ea38d49226ee17441161fb4748997ad4a7b73b1ccf80"
+        },
+        {
+          "url": "https://zenodo.org/api/records/16939708/files/DATA.zip/content#DATA/workbench/subjects/S27_205/elec_FSLR_vIndex_wbComm_S27_205.csv",
+          "sha256": "2efb8207936dee805298e520123bd3befdf3c3751b4b7156bd2cd80f87ea6b9d"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Washington-University/HCPpipelines/0aef592a9128b6f2090f6be0f495f310419bba3c/global/templates/standard_mesh_atlases/resample_fsaverage/fs_LR-deformed_to-fsaverage.L.sphere.32k_fs_LR.surf.gii",
+          "sha256": "31987d139b6cdf1040188d1795bf23c213c57f8e84fb45f2c04823d996b0defc"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Washington-University/HCPpipelines/0aef592a9128b6f2090f6be0f495f310419bba3c/global/templates/standard_mesh_atlases/resample_fsaverage/fs_LR-deformed_to-fsaverage.R.sphere.32k_fs_LR.surf.gii",
+          "sha256": "8c1f67fa8fb3024ad3b292be995d5c9bae07dc4dbdd53fbac48e511e1366553d"
+        }
+      ],
+      "procedure": "scripts/fetch_stimulation_responses.py: responding and non-responding channel pairs more than 5 mm apart counted by label pair and side; cortical channels carried to Destrieux parcels through the fs_LR 32k \u2192 fsaverage sphere",
+      "citation": "https://doi.org/10.1038/s41593-025-02009-x, https://doi.org/10.5281/zenodo.16939708",
+      "license": "CC BY 4.0"
+    },
+    {
+      "path": "data/stroke-cases.json",
+      "sha256": "f5ba3f8c404b7a40e41774e7446bc3d63a49c0c9d22b9613eb3992b659ac84f4",
+      "anatomy": "cdmd",
+      "derived_from": [
+        {
+          "url": "https://raw.githubusercontent.com/OpenNeuroDatasets/ds004884/0885e5939abc8f909a175dd782369b7afc3fdd08/participants.tsv",
+          "sha256": "37a8e84577bbb5a8af8cb8a95b494473a939fed2fccbb35578262a620b1e184e"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/neurolabusc/AphasiaRecoveryCohortDemo/1d24ad4049f4dba536d51f5f80efdb0900393ac0/NIfTI/T1_mean_228.nii.gz",
+          "sha256": "4d7f3467b654c84ef20b2fc6204c44262bd428c656a4fdf200ccbfb0ce3cd257"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/neurolabusc/AphasiaRecoveryCohortDemo/1d24ad4049f4dba536d51f5f80efdb0900393ac0/NIfTI",
+          "sha256_list": "config/stroke-cases-lesions.sha256"
+        }
+      ],
+      "procedure": "scripts/register_stroke_cases.py: SynthMorph registration of the ARC mean healed T1 to brain.mgz, each normalised lesion read through the forward field",
+      "citation": "https://doi.org/10.1038/s41597-024-03819-7",
+      "license": "CC0 (dataset); BSD-2-Clause (normalised lesion maps, Chris Rorden)"
+    },
+    {
+      "path": "data/receptor-fingerprints.json",
+      "sha256": "c1c113e540ae9cfa93e696bf19b97333ced750ba5e9840b91b41522b04159a47",
+      "derived_from": [
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-3b_pub/v1.0/3b_fp_20180321.tsv",
+          "sha256": "1eb068ad6edb94a45804c9424c476968606bbe405904913d7cf55694067ef36d"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-3b_pub/v1.0/subjects.tsv",
+          "sha256": "f7ba7998e4efbd573a906bc41941e8ecc70f15a609f9ad62105fe7dc6ea1bdc3"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-3b_pub/v1.0/tissue-samples.tsv",
+          "sha256": "ae80b05a84afbb80338f1024153b1b38740cfd741f762cea77f17bea412184d7"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-44d_pub/v1.0/44d_fp_20171202.tsv",
+          "sha256": "26f3f2e7788e3fa96e525e89e83bc83a513676a288dc03cc6949b7d7c1f15bd8"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-44d_pub/v1.0/subjects.tsv",
+          "sha256": "9773876d980f1c7ec49b5b754f1cd60c926ee2d8cc4b3eb3b416a416c391eb45"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-44d_pub/v1.0/tissue-samples.tsv",
+          "sha256": "511e9d4b1c24a31067c8e7c59f11f828047eea562bc5c52fd542e5d7f79a2aaa"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-44v_pub/v1.0/44v_fp_20180405.tsv",
+          "sha256": "a9f6f4b66db06f541952d21c86b85df620634b9545628d7573b320dbbc663275"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-44v_pub/v1.0/subjects.tsv",
+          "sha256": "f367647e9bce19ad06cc1451f01f4e259ee0f44456b8328da3649a8c3284b32a"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-44v_pub/v1.0/tissue-samples.tsv",
+          "sha256": "8d87348a158f66cbbf273f73dbfff2af77f9622d1035746ed58a11d5c617c2d9"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-45_pub/v1.0/45_fp_20171202.tsv",
+          "sha256": "19de569c55f530d5ed92bdfaf3b901bd58c89954ece26ff353d4fb64b7272154"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-45_pub/v1.0/subjects.tsv",
+          "sha256": "9773876d980f1c7ec49b5b754f1cd60c926ee2d8cc4b3eb3b416a416c391eb45"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-45_pub/v1.0/tissue-samples.tsv",
+          "sha256": "511e9d4b1c24a31067c8e7c59f11f828047eea562bc5c52fd542e5d7f79a2aaa"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-4p_pub/v1.0/4p_fp_20171202.tsv",
+          "sha256": "eab0cd7794ab1a943ce3fea516ee9a0109337618383dfe20a3616cef93531cdc"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-4p_pub/v1.0/subjects.tsv",
+          "sha256": "053df9f358f5e0341c39b625fd01894123b416a7aef8795c62385042be1a08c5"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-4p_pub/v1.0/tissue-samples.tsv",
+          "sha256": "a05ec28e869d820663cabe299cf17e96d5e2a498ddc4d3ebad14df70f99c9aea"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-7A_pub/v1.0/7A_fp_20180321.tsv",
+          "sha256": "c27acd654d1b0f5ecbdcb3fb985fddbf755c5de521b385d498bd1fd4871f7521"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-7A_pub/v1.0/subjects.tsv",
+          "sha256": "f7ba7998e4efbd573a906bc41941e8ecc70f15a609f9ad62105fe7dc6ea1bdc3"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-7A_pub/v1.0/tissue-samples.tsv",
+          "sha256": "ae80b05a84afbb80338f1024153b1b38740cfd741f762cea77f17bea412184d7"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-FG1_pub/v1.0/FG1_fp_20180321.tsv",
+          "sha256": "240b0ded2adf1e8fcbc7a001f40046bb22dd0f9589eae68f2fa704a67876e824"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-FG1_pub/v1.0/subjects.tsv",
+          "sha256": "3c4fd08bc281ef64f05bfb46f8829397735a2a3c252bdffa7eeb0b72f6039aa5"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-FG1_pub/v1.0/tissue-samples.tsv",
+          "sha256": "f855ddaccb8918c759736ab857e94804b096067ae5f7dda3683355ecf359a904"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-FG2_pub/v1.0/FG2_fp_20180321.tsv",
+          "sha256": "a38f44fca6c3ea7987eb25789cb779faa1a4d6df28fb1338c963e6655912be99"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-FG2_pub/v1.0/subjects.tsv",
+          "sha256": "9d5c86613e66d755d453513de20738618b1adb72eadbd1cb29d266d9660e2849"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-FG2_pub/v1.0/tissue-samples.tsv",
+          "sha256": "6a18e54f764868d60ce2e3b6e201fc17c2e29a643833e278f1919d980b99e415"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PF_pub/v1.0/PF_fp_20180405.tsv",
+          "sha256": "2c4f618c29c2a6c5e32fcfadf17d0ed9f4b2e86398cfebd3ffec906519f11cc9"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PF_pub/v1.0/subjects.tsv",
+          "sha256": "f367647e9bce19ad06cc1451f01f4e259ee0f44456b8328da3649a8c3284b32a"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PF_pub/v1.0/tissue-samples.tsv",
+          "sha256": "8d87348a158f66cbbf273f73dbfff2af77f9622d1035746ed58a11d5c617c2d9"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PFcm_pub/v1.0/PFcm_fp_20180405.tsv",
+          "sha256": "c764420718f1bef6a52e823feba7a17f26749f083abc4f5bc9bc3b17282d290c"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PFcm_pub/v1.0/subjects.tsv",
+          "sha256": "f7ba7998e4efbd573a906bc41941e8ecc70f15a609f9ad62105fe7dc6ea1bdc3"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PFcm_pub/v1.0/tissue-samples.tsv",
+          "sha256": "ae80b05a84afbb80338f1024153b1b38740cfd741f762cea77f17bea412184d7"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PFm_pub/v1.0/PFm_fp_20171202.tsv",
+          "sha256": "e2b3fd17aa8364636edae206f6561f2188b4d62cbfb60a0f3eac00596cf98b7f"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PFm_pub/v1.0/subjects.tsv",
+          "sha256": "053df9f358f5e0341c39b625fd01894123b416a7aef8795c62385042be1a08c5"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PFm_pub/v1.0/tissue-samples.tsv",
+          "sha256": "a05ec28e869d820663cabe299cf17e96d5e2a498ddc4d3ebad14df70f99c9aea"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PFop_pub/v1.0/PFop_fp_20180405.tsv",
+          "sha256": "1504e7ab6e0140f6752292bb8057e676d45091d5616dad65ac83de50b3ede725"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PFop_pub/v1.0/subjects.tsv",
+          "sha256": "f7ba7998e4efbd573a906bc41941e8ecc70f15a609f9ad62105fe7dc6ea1bdc3"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PFop_pub/v1.0/tissue-samples.tsv",
+          "sha256": "ae80b05a84afbb80338f1024153b1b38740cfd741f762cea77f17bea412184d7"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PFt_pub/v1.0/PFt_fp_20180405.tsv",
+          "sha256": "797cb12c92d1733ea370ac747c40c901ef01aebe335176bf6e589d806473733d"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PFt_pub/v1.0/subjects.tsv",
+          "sha256": "f367647e9bce19ad06cc1451f01f4e259ee0f44456b8328da3649a8c3284b32a"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PFt_pub/v1.0/tissue-samples.tsv",
+          "sha256": "8d87348a158f66cbbf273f73dbfff2af77f9622d1035746ed58a11d5c617c2d9"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PGa_pub/v1.0/PGa_fp_20180405.tsv",
+          "sha256": "c2abe63dbfc3c8612c7d65251d7fa50c388f55c92d10565d11bc40c81bb918c7"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PGa_pub/v1.0/subjects.tsv",
+          "sha256": "f7ba7998e4efbd573a906bc41941e8ecc70f15a609f9ad62105fe7dc6ea1bdc3"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PGa_pub/v1.0/tissue-samples.tsv",
+          "sha256": "ae80b05a84afbb80338f1024153b1b38740cfd741f762cea77f17bea412184d7"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PGp_pub/v1.0/PGp_fp_20180405.tsv",
+          "sha256": "dd4d34d715c94f6a93a2f7daba8ce9288fe3a2b7e2b6b878d3cbb4f97524a5f0"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PGp_pub/v1.0/subjects.tsv",
+          "sha256": "f367647e9bce19ad06cc1451f01f4e259ee0f44456b8328da3649a8c3284b32a"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-PGp_pub/v1.0/tissue-samples.tsv",
+          "sha256": "8d87348a158f66cbbf273f73dbfff2af77f9622d1035746ed58a11d5c617c2d9"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-TE1_0_pub/v1.0/TE1_0_fp_20180405.tsv",
+          "sha256": "47a00f492f80afaca10ee603bb36e7b328acf20017789f34f6139e5de8af40a8"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-TE1_0_pub/v1.0/subjects.tsv",
+          "sha256": "f7ba7998e4efbd573a906bc41941e8ecc70f15a609f9ad62105fe7dc6ea1bdc3"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-TE1_0_pub/v1.0/tissue-samples.tsv",
+          "sha256": "ae80b05a84afbb80338f1024153b1b38740cfd741f762cea77f17bea412184d7"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-TE2_1_pub/v1.0/TE2_1_fp_20180405.tsv",
+          "sha256": "053143b8200d810afdb49d409fbd079fa63d8924812f952adf837e707328f636"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-TE2_1_pub/v1.0/subjects.tsv",
+          "sha256": "f367647e9bce19ad06cc1451f01f4e259ee0f44456b8328da3649a8c3284b32a"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-TE2_1_pub/v1.0/tissue-samples.tsv",
+          "sha256": "8d87348a158f66cbbf273f73dbfff2af77f9622d1035746ed58a11d5c617c2d9"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-hOc1_pub/v1.0/hOc1_fp_20171202.tsv",
+          "sha256": "b5f5f643ca031c482af9ce71661bbba3852c4bbcf397399369431c93cb463621"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-hOc1_pub/v1.0/subjects_all.csv",
+          "sha256": "053df9f358f5e0341c39b625fd01894123b416a7aef8795c62385042be1a08c5"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-hOc1_pub/v1.0/tissue-samples_all.csv",
+          "sha256": "a05ec28e869d820663cabe299cf17e96d5e2a498ddc4d3ebad14df70f99c9aea"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-hOc2d_pub/v1.0/hOc2d_fp_20200214.tsv",
+          "sha256": "3ebcd776d692f971f2b7938bbadc7130cf44979e87c3246f43d9906c8bf5eeff"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-hOc2d_pub/v1.0/subjects.tsv",
+          "sha256": "cf74a3664d9b2d477c8dd7ba6a67560f082203db3c2e2882c7c1326b9165ff23"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-hOc2d_pub/v1.0/tissue-samples.tsv",
+          "sha256": "de05d048ed85214b58aec641302b90b59136ef642152d4e3e5d18679e88c29a0"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-hOc2v_pub/v1.0/hOc2v_fp_20200214.tsv",
+          "sha256": "a3e3d7fd5eedadd8047ee33935b41db92e8d775ea85e42944e705980813dbe37"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-hOc2v_pub/v1.0/subjects.tsv",
+          "sha256": "cf74a3664d9b2d477c8dd7ba6a67560f082203db3c2e2882c7c1326b9165ff23"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-hOc2v_pub/v1.0/tissue-samples.tsv",
+          "sha256": "de05d048ed85214b58aec641302b90b59136ef642152d4e3e5d18679e88c29a0"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-hOc3d_pub/v1.0/hOc3d_fp_20200214.tsv",
+          "sha256": "d6392e277100095f062fd409d6bd008674daf8c7066a4e4e103cc2850f452382"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-hOc3d_pub/v1.0/subjects.tsv",
+          "sha256": "cf74a3664d9b2d477c8dd7ba6a67560f082203db3c2e2882c7c1326b9165ff23"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-hOc3d_pub/v1.0/tissue-samples.tsv",
+          "sha256": "de05d048ed85214b58aec641302b90b59136ef642152d4e3e5d18679e88c29a0"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-hOc3v_pub/v1.0/hOc3v_fp_20200214.tsv",
+          "sha256": "7c99badae8b2b6b9bf9a66de76ae2524633530f1d1d0617ac6f402c6e7657f80"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-hOc3v_pub/v1.0/subjects.tsv",
+          "sha256": "cf74a3664d9b2d477c8dd7ba6a67560f082203db3c2e2882c7c1326b9165ff23"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-hOc3v_pub/v1.0/tissue-samples.tsv",
+          "sha256": "de05d048ed85214b58aec641302b90b59136ef642152d4e3e5d18679e88c29a0"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifs1_pub/v1.0/ifs1_fp/ifs1_fp.tsv",
+          "sha256": "d273463c62dc82eb4f027c3fb30e3c1fabf0409e3bdfd98fe1bcb7af4ac6e6a3"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifs1_pub/v1.0/ifs1_fp/subjects_all.csv",
+          "sha256": "4144e293067a1a3405364df43ffeaaf208474f5eb1bb0b853376d2b0aab86a64"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifs1_pub/v1.0/ifs1_fp/tissue-samples_all.csv",
+          "sha256": "fbc47ef2a04a2ff17cc95067c7055d6ff6d1a1a994d1de4cb95b12bd023da5c9"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifs2_pub/v1.0/ifs2_fp/ifs2_fp.tsv",
+          "sha256": "20351ea7dcb5e908bfbac95572c697c24c8c4968e21f2c639e30ff7da39738da"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifs2_pub/v1.0/ifs2_fp/subjects_all.csv",
+          "sha256": "4144e293067a1a3405364df43ffeaaf208474f5eb1bb0b853376d2b0aab86a64"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifs2_pub/v1.0/ifs2_fp/tissue-samples_all.csv",
+          "sha256": "fbc47ef2a04a2ff17cc95067c7055d6ff6d1a1a994d1de4cb95b12bd023da5c9"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifs3_pub/v1.0/ifs3_fp/ifs3_fp.tsv",
+          "sha256": "a2b7d0f8981e756828aa9cde24cc8d30630d8038a7cd3bcd8bfa6ed66cb77a83"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifs3_pub/v1.0/ifs3_fp/subjects_all.csv",
+          "sha256": "4144e293067a1a3405364df43ffeaaf208474f5eb1bb0b853376d2b0aab86a64"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifs3_pub/v1.0/ifs3_fp/tissue-samples_all.csv",
+          "sha256": "fbc47ef2a04a2ff17cc95067c7055d6ff6d1a1a994d1de4cb95b12bd023da5c9"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifs4_pub/v1.0/ifs4_fp/ifs4_fp.tsv",
+          "sha256": "7a7c645c80bbd65e7a045dda5d6c18280e7bc35fd6e1cd695dffd741ea0be8c7"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifs4_pub/v1.0/ifs4_fp/subjects_all.csv",
+          "sha256": "4144e293067a1a3405364df43ffeaaf208474f5eb1bb0b853376d2b0aab86a64"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifs4_pub/v1.0/ifs4_fp/tissue-samples_all.csv",
+          "sha256": "fbc47ef2a04a2ff17cc95067c7055d6ff6d1a1a994d1de4cb95b12bd023da5c9"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifj1_pub/v1.0/ifj1_fp/ifj1_fp.tsv",
+          "sha256": "b36a4856d1acf4af0e18f00850ea2f4c07cb710652363ad42808d8bddcdf2768"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifj1_pub/v1.0/ifj1_fp/subjects_all.csv",
+          "sha256": "4144e293067a1a3405364df43ffeaaf208474f5eb1bb0b853376d2b0aab86a64"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifj1_pub/v1.0/ifj1_fp/tissue-samples_all.csv",
+          "sha256": "fbc47ef2a04a2ff17cc95067c7055d6ff6d1a1a994d1de4cb95b12bd023da5c9"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifj2_pub/v1.0/ifj2_fp/ifj2_fp.tsv",
+          "sha256": "91b9242cf3d3ba788f52623958d9bc61bd78c7cd68c8dec2103773b2e34a671f"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifj2_pub/v1.0/ifj2_fp/subjects_all.csv",
+          "sha256": "4144e293067a1a3405364df43ffeaaf208474f5eb1bb0b853376d2b0aab86a64"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ifj2_pub/v1.0/ifj2_fp/tissue-samples_all.csv",
+          "sha256": "fbc47ef2a04a2ff17cc95067c7055d6ff6d1a1a994d1de4cb95b12bd023da5c9"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-CA1_pub/v2.0/CA1_fp_20200214.tsv",
+          "sha256": "393efe2883bce5d08c132cd6a86dc7a91d47202015cea01538544fba7ffd9692"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-CA1_pub/v2.0/subjects.tsv",
+          "sha256": "936c626d133e3f6e1ee42878111dff7f1b75e3a8c5f91bf8ab2b7f8286250d01"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-CA1_pub/v2.0/tissue-samples.tsv",
+          "sha256": "231b960cee7119fea7e2ffc3c487ae6877ddb0274af289c24c2701e2e9929323"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-CA2_pub/v2.0/CA2_fp_20200214.tsv",
+          "sha256": "8c2a415b3b2fc4affe39292c4fbb62627b392987f960fb39bedca527744025de"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-CA2_pub/v2.0/subjects.tsv",
+          "sha256": "936c626d133e3f6e1ee42878111dff7f1b75e3a8c5f91bf8ab2b7f8286250d01"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-CA2_pub/v2.0/tissue-samples.tsv",
+          "sha256": "231b960cee7119fea7e2ffc3c487ae6877ddb0274af289c24c2701e2e9929323"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-CA3_pub/v2.0/CA3_fp_20200214.tsv",
+          "sha256": "4b4e8547a08d0955af165f5a9a07df797cffedee1d86fbd04d243c8f22b90822"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-CA3_pub/v2.0/subjects.tsv",
+          "sha256": "936c626d133e3f6e1ee42878111dff7f1b75e3a8c5f91bf8ab2b7f8286250d01"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-CA3_pub/v2.0/tissue-samples.tsv",
+          "sha256": "231b960cee7119fea7e2ffc3c487ae6877ddb0274af289c24c2701e2e9929323"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-DG_pub/v2.0/DG_fp_20200214.tsv",
+          "sha256": "23f65a54b6229b7e15cbc019ca7983e18918eae8f96337085ce97aafb4eca3d0"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-DG_pub/v2.0/subjects.tsv",
+          "sha256": "936c626d133e3f6e1ee42878111dff7f1b75e3a8c5f91bf8ab2b7f8286250d01"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-DG_pub/v2.0/tissue-samples.tsv",
+          "sha256": "231b960cee7119fea7e2ffc3c487ae6877ddb0274af289c24c2701e2e9929323"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-Pu_pub/v1.0/Pu_fp_20180405.tsv",
+          "sha256": "40bb81138232c6b07bc62a62d1ab66b948968b5189dc64d9fcbf2a3a95cca1cf"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-Pu_pub/v1.0/subjects.tsv",
+          "sha256": "bd20bec90c678b75b3fd8af46a8573a9d7c6c787145606f5abd624b908cb5bd7"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-Pu_pub/v1.0/tissue-samples.tsv",
+          "sha256": "e2af2dccf8117f5f3c72e22738d706d5bb296f4683a1c42b3864754c5d01bce5"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-GP_pub/v1.0/GP_fp_20180405.tsv",
+          "sha256": "47a0935a755566b213b43fa31c340b0842d9d15b5e8c988b37d6aa1488bdd82d"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-GP_pub/v1.0/subjects.tsv",
+          "sha256": "bd20bec90c678b75b3fd8af46a8573a9d7c6c787145606f5abd624b908cb5bd7"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-GP_pub/v1.0/tissue-samples.tsv",
+          "sha256": "e2af2dccf8117f5f3c72e22738d706d5bb296f4683a1c42b3864754c5d01bce5"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ThMD_pub/v1.0/ThMD_fp_20180405.tsv",
+          "sha256": "db944876501b4cd0cacc90741b48149bf21e918d5a2a052e313d1b9caf268ea2"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ThMD_pub/v1.0/subjects.tsv",
+          "sha256": "bd20bec90c678b75b3fd8af46a8573a9d7c6c787145606f5abd624b908cb5bd7"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ThMD_pub/v1.0/tissue-samples.tsv",
+          "sha256": "e2af2dccf8117f5f3c72e22738d706d5bb296f4683a1c42b3864754c5d01bce5"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ThA_pub/v1.0/ThA_fp_20180405.tsv",
+          "sha256": "fa78dad29b73f3a7a6a5b540f5bbeaf2a88dd7863571f074195314044d5223ba"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ThA_pub/v1.0/subjects.tsv",
+          "sha256": "bd20bec90c678b75b3fd8af46a8573a9d7c6c787145606f5abd624b908cb5bd7"
+        },
+        {
+          "url": "https://data-proxy.ebrains.eu/api/v1/buckets/p22717-hbp-d000045_receptors-human-ThA_pub/v1.0/tissue-samples.tsv",
+          "sha256": "e2af2dccf8117f5f3c72e22738d706d5bb296f4683a1c42b3864754c5d01bce5"
+        }
+      ],
+      "procedure": "scripts/fetch_receptor_fingerprints.py: each EBRAINS receptor dataset's fingerprint, donors and sampled hemispheres, read value for value",
+      "citation": "https://doi.org/10.1016/j.cortex.2014.07.007, https://doi.org/10.1016/B978-0-444-63639-3.00024-4, https://doi.org/10.1016/j.cortex.2022.03.019",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "path": "data/disorder-effects.json",
+      "sha256": "da7637dcc10048ea28bac2586b81ac41f2ee737d61f52a89c2f5c0ef507eabad",
+      "derived_from": [
+        {
+          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/scz_case-controls_CortThick.csv",
+          "sha256": "59ff506020b0e66debcc9bb7f7ae0e7167e6f29cdf1987986b64b5082b0db070"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/scz_case-controls_SubVol.csv",
+          "sha256": "91b12a51a0aab819ffb6ceb5f236a29739c1b5f5c902925c80f4e2b02cf6fcc0"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/bd_case-controls_CortThick_adult.csv",
+          "sha256": "1b2b0ab16233e33fccc4291030f73d50fc9310506332115ad6985788f32e6e46"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/bd_case-controls_SubVol_typeI.csv",
+          "sha256": "e155aeb33c774d0c2868f52cb0bf62da232033a381a2196171645f28d15004b3"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/mddadult_case-controls_CortThick.csv",
+          "sha256": "60c03a115de22a2d9db724a0d75634814dd5fdc21bea8be3c3cead126ea678d3"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/mdd_case-controls_SubVol.csv",
+          "sha256": "e5d606b9ee6ef7d43977af21a17979d8e13befa6512871ed17a2ef7fc3c1f11b"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/ocdadults_case-controls_CortThick.csv",
+          "sha256": "e8c57be6d426034ebfa1a1e7ac7e108acf4c3d3ccdbcbae79952ddd2a8d06aa3"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/ocdadult_case-controls_SubVol.csv",
+          "sha256": "8d9a54916bc7050a9a0c4baa2c97a043b7e408f0c49d1a59c86eee7973c034c4"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/adhdallages_case-controls_CortThick.csv",
+          "sha256": "3a29e169af8a97a5e295786cc025faff7f35edb99178f282095ebe412e931a9e"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/adhdallages_case-controls_SubVol.csv",
+          "sha256": "ee893ed1020f995b0e7f167f3dfaca826b941394f802417000c6f617072eb847"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/asd_meta-analysis_case-controls_CortThick.csv",
+          "sha256": "ee076971be6688bc99106fce4a7198a3bd927d183adb245f9810d6f71efe4f29"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/22q_case-controls_CortThick.csv",
+          "sha256": "fe611a2b9aa9753051192e5687a76fc0c6e00312ca7cfbbbee0f9d9d7cbb265f"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/22q_case-controls_SubVol.csv",
+          "sha256": "8ed7d528905d2b88c151c9aa03cb87e19e212f91009a4d29473c64c6e36e1e3a"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsl_case-controls_CortThick.csv",
+          "sha256": "8608e679d0a4be226d7695af28257073273c75e5ce66371cd17ee48dd58877d9"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsl_case-controls_SubVol.csv",
+          "sha256": "fae81fccc7ada7265279478c414a9d783cd9bb67e6783a14819484e6fd04c5c7"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsr_case-controls_CortThick.csv",
+          "sha256": "b888702ca9338ac38dad3d7466f9b7a29ccdeb3ce9f1a78fcb8d70d614a7eca0"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/tlemtsr_case-controls_SubVol.csv",
+          "sha256": "a8b15b90c05d910913618196c6e5e45848986b4efffdf671cb47bdeda936eb09"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/gge_case-controls_CortThick.csv",
+          "sha256": "d0faaaa85242cae18841c4969f6dc7ed4df1ed7c6141dd0eaa1c214eefe96d33"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/gge_case-controls_SubVol.csv",
+          "sha256": "ee7123fb90367d4dfa0018fb9042150d6d8bf2c95e4e0c416e751850e3d11b35"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/parkinsons_case-controls_CortThick_PDvsCN.csv",
+          "sha256": "89b4942b6d9b7fdbc40ae4102a3f46aed26d030f2fd3477344ccf8d385b79bd0"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/enigmatoolbox/datasets/summary_statistics/parkinsons_case-controls_Subvol_PDvsCN.csv",
+          "sha256": "ca39b4eff9a24bee00f0af9b558fe05047d3a80f01d63ab63347cefd7ef9911a"
+        }
+      ],
+      "procedure": "scripts/fetch_disorder_effects.py: each pinned ENIGMA Toolbox table's Cohen's d per region, significant where its FDR-corrected p (published, else Benjamini\u2013Hochberg) is below 0.05",
+      "citation": "https://pubmed.ncbi.nlm.nih.gov/34194050/",
+      "license": "BSD 3-Clause (ENIGMA Toolbox repository)"
+    },
+    {
+      "path": "public/models/licenses/ENIGMA-Toolbox-BSD-3-Clause.txt",
+      "sha256": "aecec6f9b8e75153c441e8332d349407df4082aaf367775df49553cb07f424fe",
+      "url": "https://raw.githubusercontent.com/MICA-MNI/ENIGMA/b08974b55243060cbc1fad12c87048037446e8f7/LICENSE",
+      "license": "BSD 3-Clause (ENIGMA Toolbox repository)"
+    },
+    {
+      "path": "data/nextbrain-cdmd/nextbrain-cdmd-volumes.csv",
+      "sha256": "83cdf86f0b405fb5a262eb05d6e2e3d93b3673141446fdd32ae8611467544b27",
+      "anatomy": "cdmd",
+      "optional": true,
+      "derived_from": [
+        {
+          "path": "data/cdmd/mri/orig.mgz",
+          "sha256": "9e32d45483acf4f992fc987bf6ad31337b5ec1f738c693f1fa80142fd136db81"
+        },
+        {
+          "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/lcnpublic/dist/SuperSynth_Iglesias_2025/SuperSynth_August_2025.pth",
+          "sha256": "7f75926757070f53e1e43c4bf31dafe2e599ef56438ce60347f12e9133bffd1d"
+        },
+        {
+          "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/lcnpublic/dist/Histo_Atlas_Iglesias_2023/atlas_simplified.zip",
+          "sha256": "8ea7c5aa8f162007e2405f6bdbb4a74013e2e296bc4790ba21344ffa37e78f19",
+          "extracted_tree_sha256": "20d9c58f370755a9b9fb8c137274d76e150f29be6966c10965f13082133235e2"
+        }
+      ],
+      "procedure": "scripts/segment_nextbrain.py: SuperSynth, then NextBrain Bayesian segmentation (segment_fireants.py --mode invivo --device cpu) of each hemisphere at 0.4 mm, joined on one 0.4 mm surface-RAS grid",
+      "freesurfer_build": "freesurfer-macOS-darwin_arm64-8.2.0-20260314-d932c45",
+      "crop": {
+        "source": "orig.mgz",
+        "rule": "bounding box of brain.mgz > 0, plus 20 voxels, within the grid",
+        "corner_voxel": [
+          44,
+          18,
+          24
+        ],
+        "shape": [
+          172,
+          184,
+          191
+        ]
+      },
+      "hemisphere_join": {
+        "spacing_mm": 0.4,
+        "method": "nearest neighbour from each hemisphere's own grid onto one surface-RAS grid",
+        "maximum_nearest_neighbour_shift_mm": {
+          "left": 0.2995,
+          "right": 0.1704
+        },
+        "voxels_labelled_by_both_sides": 0,
+        "overlap_rule": "sign of SuperSynth's MNI x coordinate at the voxel centre, the rule FreeSurfer splits hemispheres by",
+        "right_hemisphere_label_offset": 10000
+      },
+      "near_ties": {
+        "margin": 0.2,
+        "rule": "the runner-up label wherever NextBrain's winning posterior led it by less than the margin; 0 elsewhere and where the runner-up is background",
+        "posteriors": "written by scripts/freesurfer/run_patched.py from segment_fireants.py's label loop, beside a label update it leaves unchanged",
+        "near_tie_voxels": 1061305
+      },
+      "supersynth_qc": {
+        "method": "SuperSynth/qc.csv: Dice of each tissue class of SuperSynth's segmentation, predicted from the label map alone by SynthSeg 2.0's QC regressor (Billot et al. 2023, https://doi.org/10.1073/pnas.2216399120), whose weights SuperSynth ships unchanged",
+        "predicted_dice": {
+          "general white matter": 0.8360991,
+          "general grey matter": 0.7577353,
+          "general csf": 0.8353429,
+          "cerebellum": 0.8986278,
+          "brainstem": 0.8795308,
+          "thalamus": 0.8621181,
+          "putamen+pallidum": 0.9049089,
+          "hippocampus+amygdala": 0.86435044
+        }
+      },
+      "nextbrain_cpu_threads": [
+        10
+      ],
+      "runtime_workarounds": {
+        "conv3d_slices": "FreeSurfer 8.2's arm64 torch 2.1.2 has no oneDNN, so CPU conv3d builds a whole-volume im2col buffer (about 90 GB for SuperSynth). scripts/freesurfer/conv3d_slices.py computes the same stride-1 convolution as a sum over kernel depth of 2D convolutions of shifted slices: the same products in a different summation order, matching torch conv3d to 1e-5 relative. Only a convolution whose im2col buffer would reach 1 GiB is sliced; smaller ones run in torch itself, so NextBrain's bias field fit keeps the exact zeros it takes logs of. FireANTs keeps the builtin F.conv3d, which its TorchScript functions bind when they compile.",
+        "supersynth_memory_releases": "SuperSynth's inference.py drops its first-pass network outputs before the flipped pass, and the flipped outputs once they are averaged in. Only when memory is freed changes.",
+        "opencv_stand_in": "FreeSurfer 8.2's macOS Python has no OpenCV, yet ERC_bayesian_segmentation's ext/my_functions.py imports cv2 at module level for one helper that asserts False on entry. A stand-in module lets the import succeed and raises if any attribute of it is used."
+      },
+      "citation": "https://doi.org/10.1038/s41586-025-09708-2; https://doi.org/10.1162/imag.a.1244",
+      "license": "Distributed with FreeSurfer; the NextBrain paper names no separate licence for the atlas."
+    },
+    {
+      "path": "data/nextbrain-mni152/nextbrain-mni152-volumes.csv",
+      "sha256": "0a8237131b3c52a77eb45d7eb68e2c6f18111e885b70688ece4c33ec1c85fdd0",
+      "anatomy": "mni152",
+      "optional": true,
+      "derived_from": [
+        {
+          "path": "data/mni152/mri/orig.mgz",
+          "sha256": "9f9f85bd63b2b634ce5df8e9ab5a8d803afd6b99dafe69c17e6f41232c47a161"
+        },
+        {
+          "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/lcnpublic/dist/SuperSynth_Iglesias_2025/SuperSynth_August_2025.pth",
+          "sha256": "7f75926757070f53e1e43c4bf31dafe2e599ef56438ce60347f12e9133bffd1d"
+        },
+        {
+          "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/lcnpublic/dist/Histo_Atlas_Iglesias_2023/atlas_simplified.zip",
+          "sha256": "8ea7c5aa8f162007e2405f6bdbb4a74013e2e296bc4790ba21344ffa37e78f19",
+          "extracted_tree_sha256": "20d9c58f370755a9b9fb8c137274d76e150f29be6966c10965f13082133235e2"
+        }
+      ],
+      "procedure": "scripts/segment_nextbrain.py: SuperSynth, then NextBrain Bayesian segmentation (segment_fireants.py --mode invivo --device cpu) of each hemisphere at 0.4 mm, joined on one 0.4 mm surface-RAS grid",
+      "freesurfer_build": "freesurfer-macOS-darwin_arm64-8.2.0-20260314-d932c45",
+      "crop": {
+        "source": "orig.mgz",
+        "rule": "bounding box of brain.mgz > 0, plus 20 voxels, within the grid",
+        "corner_voxel": [
+          42,
+          46,
+          25
+        ],
+        "shape": [
+          175,
+          187,
+          209
+        ]
+      },
+      "hemisphere_join": {
+        "spacing_mm": 0.4,
+        "method": "nearest neighbour from each hemisphere's own grid onto one surface-RAS grid",
+        "maximum_nearest_neighbour_shift_mm": {
+          "left": 0.1717,
+          "right": 0.2431
+        },
+        "voxels_labelled_by_both_sides": 0,
+        "overlap_rule": "sign of SuperSynth's MNI x coordinate at the voxel centre, the rule FreeSurfer splits hemispheres by",
+        "right_hemisphere_label_offset": 10000
+      },
+      "near_ties": {
+        "margin": 0.2,
+        "rule": "the runner-up label wherever NextBrain's winning posterior led it by less than the margin; 0 elsewhere and where the runner-up is background",
+        "posteriors": "written by scripts/freesurfer/run_patched.py from segment_fireants.py's label loop, beside a label update it leaves unchanged",
+        "near_tie_voxels": 1341206
+      },
+      "supersynth_qc": {
+        "method": "SuperSynth/qc.csv: Dice of each tissue class of SuperSynth's segmentation, predicted from the label map alone by SynthSeg 2.0's QC regressor (Billot et al. 2023, https://doi.org/10.1073/pnas.2216399120), whose weights SuperSynth ships unchanged",
+        "predicted_dice": {
+          "general white matter": 0.86836535,
+          "general grey matter": 0.77008426,
+          "general csf": 0.8096211,
+          "cerebellum": 0.8628902,
+          "brainstem": 0.8634553,
+          "thalamus": 0.86587703,
+          "putamen+pallidum": 0.9284324,
+          "hippocampus+amygdala": 0.88485706
+        }
+      },
+      "nextbrain_cpu_threads": [
+        16
+      ],
+      "runtime_workarounds": {
+        "conv3d_slices": "FreeSurfer 8.2's arm64 torch 2.1.2 has no oneDNN, so CPU conv3d builds a whole-volume im2col buffer (about 90 GB for SuperSynth). scripts/freesurfer/conv3d_slices.py computes the same stride-1 convolution as a sum over kernel depth of 2D convolutions of shifted slices: the same products in a different summation order, matching torch conv3d to 1e-5 relative. Only a convolution whose im2col buffer would reach 1 GiB is sliced; smaller ones run in torch itself, so NextBrain's bias field fit keeps the exact zeros it takes logs of. FireANTs keeps the builtin F.conv3d, which its TorchScript functions bind when they compile.",
+        "supersynth_memory_releases": "SuperSynth's inference.py drops its first-pass network outputs before the flipped pass, and the flipped outputs once they are averaged in. Only when memory is freed changes.",
+        "opencv_stand_in": "FreeSurfer 8.2's macOS Python has no OpenCV, yet ERC_bayesian_segmentation's ext/my_functions.py imports cv2 at module level for one helper that asserts False on entry. A stand-in module lets the import succeed and raises if any attribute of it is used."
+      },
+      "citation": "https://doi.org/10.1038/s41586-025-09708-2; https://doi.org/10.1162/imag.a.1244",
+      "license": "Distributed with FreeSurfer; the NextBrain paper names no separate licence for the atlas."
     }
   ]
 }

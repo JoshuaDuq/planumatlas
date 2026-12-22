@@ -55,7 +55,12 @@ export interface Region {
   voxel_count?: number;
   voxel_size_mm?: number[];
   display_maximum_displacement_mm?: number;
+  /** The voxels of its label: what is drawn. */
   segmentation_volume_mm3?: number;
+  /** Set where that volume is under SMALL_MM3 but not stated: a NextBrain region of the reader's scan. */
+  small?: true;
+  /** NextBrain's own volume: its posteriors summed over the label, or over a unit's labels. */
+  posterior_volume_mm3?: number;
   /** The mean of its voxel centres (a cortical parcel's, in the ribbon), surface RAS mm. */
   centroid_ras_mm?: [number, number, number];
   /** Its own voxel nearest that centroid, surface RAS mm: inside it, as a centroid may not be. */

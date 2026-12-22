@@ -22,10 +22,7 @@ FILENAME = "boundary-certainty.json"
 
 def is_published(config):
     """Only a subject segmentation has posteriors; a warped atlas has none."""
-    return (
-        nextbrain.is_declared(config)
-        and config[nextbrain.ATLAS_ID]["procedure"] == nextbrain.SUBJECT_SEGMENTATION
-    )
+    return nextbrain.is_declared(config) and nextbrain.has_posteriors(config)
 
 
 def path(config):

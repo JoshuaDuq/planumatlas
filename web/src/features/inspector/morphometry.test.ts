@@ -108,6 +108,18 @@ test('a repeated name, wrong source or even a punctuation mismatch is never reso
   );
 });
 
+test('a NextBrain structure is compared on its own volume, not on the voxels drawn', () => {
+  const pair = compareSides(cdmd, 'learning', 'volume', 'en').pairs[0]!;
+  const own = { posterior_volume_mm3: 30 };
+  const [compared] = compareSides(
+    subset({ ...pair.left, ...own }, { ...pair.right, posterior_volume_mm3: 10 }),
+    'learning',
+    'volume',
+    'en',
+  ).pairs;
+  assert.deepEqual([compared!.a, compared!.b, compared!.index], [30, 10, 100]);
+});
+
 test('surface area uses the mesh, signs reverse and the denominator is the mean even on strongly unequal sides', () => {
   const get = (a: number, b: number) =>
     compareSides(

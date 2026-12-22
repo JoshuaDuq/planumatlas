@@ -22,14 +22,14 @@ export const en = {
   noteUnit:
     'This teaching-set unit takes the score of the FreeSurfer structure most of it lies in on this brain.',
   note: (source: string) =>
-    `Mean meta-analytic consistency over this whole HCP-MMP area for each term, from ${source}: where studies using the term reliably report activation, not what this brain does, and not what damage here would impair.`,
+    `Mean meta-analytic consistency over this whole HCP-MMP area for each term, from ${source}: how much more often studies using the term report activation here than on average over the brain. Not specific to the term, not what this brain does, and not what damage here would impair.`,
   // A Julich-Brain or Schaefer area, averaged over its own fsaverage parcel.
   noteAtlas: (atlas: string, source: string) =>
-    `Mean meta-analytic consistency over this whole ${atlas} area on fsaverage for each term, from ${source}: where studies using the term reliably report activation, not what this brain does, and not what damage here would impair.`,
+    `Mean meta-analytic consistency over this whole ${atlas} area on fsaverage for each term, from ${source}: how much more often studies using the term report activation here than on average over the brain. Not specific to the term, not what this brain does, and not what damage here would impair.`,
   // A Destrieux or Desikan-Killiany region, by the HCP-MMP areas it holds. Numbers arrive formatted.
   noneShare: (floor: string) => `No function’s areas cover ${floor} of this region.`,
   noteShare: (atlas: string, source: string, threshold: string) =>
-    `The share of this ${atlas} region lying in HCP-MMP areas whose mean meta-analytic consistency reaches z\u00a0${threshold} for each term, on fsaverage, and the mean z over that share, from ${source}; listed by share times z. Where studies using the term reliably report activation, not what this brain does, and not what damage here would impair.`,
+    `The share of this ${atlas} region lying in HCP-MMP areas whose mean meta-analytic consistency reaches z\u00a0${threshold} for each term, on fsaverage, and the mean z over that share, from ${source}; listed by share times z. z measures how much more often studies using the term report activation there than on average over the brain. Not specific to the term, not what this brain does, and not what damage here would impair.`,
   population: 'Clinical group',
   keyTitle: 'Neuropsychological functions',
   // Numbers arrive formatted (format.js decimal); `to` is null for the open top band.
@@ -42,7 +42,7 @@ export const en = {
   keyScaleTerm: (ground: KeyGround, floor: string, gaps = false) =>
     `Neurosynth term. Mean consistency z per area; darker is more consistent. ${cap(EN_AREAS[ground])} fall below ${floor}${gaps ? ' or have no score' : ''}.`,
   keyAll: (ground: KeyGround) =>
-    `Colour shows which function has the highest z relative to its HCP-MMP peak. ${cap(EN_AREAS[ground])} have no z\u00a0≥\u00a03 among the 11 functions shown.`,
+    `Colour shows which of 11 functions has the highest association z (its studies against all others), among those at z\u00a0≥\u00a03. ${cap(EN_AREAS[ground])} have none, or an association z below 1.96.`,
   keyCompare: (ground: KeyGround) =>
     `Areas each function reaches at z\u00a0≥\u00a03, and those both reach. ${cap(EN_AREAS[ground])} reach neither.`,
   keyShared: 'Both',
@@ -70,12 +70,12 @@ export const fr: typeof en = {
   noteUnit:
     'Cette unité de l’ensemble pédagogique reçoit la valeur de la structure FreeSurfer qui en contient la plus grande partie dans ce cerveau.',
   note: (source: string) =>
-    `Constance méta-analytique moyenne sur l’aire HCP-MMP entière pour chaque terme, d’après ${source}\u202f: là où les études qui emploient le terme rapportent régulièrement une activation, et non ce que fait ce cerveau ni ce qu’une lésion ici altérerait.`,
+    `Constance méta-analytique moyenne sur l’aire HCP-MMP entière pour chaque terme, d’après ${source}\u202f: à quel point les études qui emploient le terme rapportent une activation ici plus souvent qu’en moyenne dans le cerveau. Elle n’est pas propre au terme et n’indique ni ce que fait ce cerveau, ni ce qu’une lésion ici altérerait.`,
   noteAtlas: (atlas: string, source: string) =>
-    `Constance méta-analytique moyenne sur l’aire ${atlas} entière, sur fsaverage, pour chaque terme, d’après ${source}\u202f: là où les études qui emploient le terme rapportent régulièrement une activation, et non ce que fait ce cerveau ni ce qu’une lésion ici altérerait.`,
+    `Constance méta-analytique moyenne sur l’aire ${atlas} entière, sur fsaverage, pour chaque terme, d’après ${source}\u202f: à quel point les études qui emploient le terme rapportent une activation ici plus souvent qu’en moyenne dans le cerveau. Elle n’est pas propre au terme et n’indique ni ce que fait ce cerveau, ni ce qu’une lésion ici altérerait.`,
   noneShare: (floor: string) => `Les aires d’aucune fonction ne couvrent ${floor} de cette région.`,
   noteShare: (atlas: string, source: string, threshold: string) =>
-    `La part de cette région ${atlas} située dans les aires HCP-MMP dont la constance méta-analytique moyenne atteint z\u00a0${threshold} pour chaque terme, sur fsaverage, et le z moyen sur cette part, d’après ${source}\u202f; classées par part multipliée par z. Là où les études qui emploient le terme rapportent régulièrement une activation, et non ce que fait ce cerveau ni ce qu’une lésion ici altérerait.`,
+    `La part de cette région ${atlas} située dans les aires HCP-MMP dont la constance méta-analytique moyenne atteint z\u00a0${threshold} pour chaque terme, sur fsaverage, et le z moyen sur cette part, d’après ${source}\u202f; classées par part multipliée par z. Le z mesure à quel point les études qui emploient le terme y rapportent une activation plus souvent qu’en moyenne dans le cerveau. Il n’est pas propre au terme et n’indique ni ce que fait ce cerveau, ni ce qu’une lésion ici altérerait.`,
   population: 'Groupe clinique',
   keyTitle: 'Fonctions neuropsychologiques',
   band: (from: string, to: string | null) =>
@@ -85,7 +85,7 @@ export const fr: typeof en = {
   keyScaleTerm: (ground: KeyGround, floor: string, gaps = false) =>
     `Terme Neurosynth. Constance z moyenne par aire\u202f; plus foncé, plus constant. ${cap(FR_AREAS[ground])} sont sous ${floor}${gaps ? ' ou n’ont pas de score' : ''}.`,
   keyAll: (ground: KeyGround) =>
-    `La couleur indique la fonction dont le z rapporté à son maximum HCP-MMP est le plus élevé. ${cap(FR_AREAS[ground])} n’ont aucun z\u00a0≥\u00a03 parmi les 11 fonctions affichées.`,
+    `La couleur indique celle des 11 fonctions dont le z d’association (ses études face à toutes les autres) est le plus élevé, parmi celles à z\u00a0≥\u00a03. ${cap(FR_AREAS[ground])} n’en ont aucune, ou un z d’association inférieur à 1,96.`,
   keyCompare: (ground: KeyGround) =>
     `Les aires que chaque fonction atteint à z\u00a0≥\u00a03, et celles que les deux atteignent. ${cap(FR_AREAS[ground])} n’en atteignent aucune.`,
   keyShared: 'Les deux',

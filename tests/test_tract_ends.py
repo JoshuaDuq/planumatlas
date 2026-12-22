@@ -32,6 +32,15 @@ def test_an_end_whose_ball_leaves_the_volume_is_rejected():
         tract_ends.shares(np.array([[1.0, 5.0, 5.0]]), volume, np.eye(4), {}, 3)
 
 
+def test_bundles_that_hold_the_same_streamlines_report_how_many():
+    lines = {"a": set("abcdefghij"), "b": set("ij") | set(range(30)), "c": set("j"), "d": {"z"}}
+    assert tract_ends.shared_streamlines(lines, "a", 0.1) == [("b", 2), ("c", 1)]
+    assert tract_ends.shared_streamlines(lines, "a", 0.15) == [("b", 2)]
+    # Two of b's 32 streamlines are under a tenth of it.
+    assert tract_ends.shared_streamlines(lines, "b", 0.1) == []
+    assert tract_ends.shared_streamlines(lines, "d", 0.1) == []
+
+
 def test_the_published_ends_are_the_layer_run_again_on_the_committed_inputs():
     definition = tract_ends.read_definition()
     names = [name.decode() for name in read_annot(ROOT / definition["annotation"])[2]]

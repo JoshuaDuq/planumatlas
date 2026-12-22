@@ -54,6 +54,13 @@ function validateDeficit(deficit: ClinicalDeficit, groups: ReadonlyMap<string, C
   }
 }
 
+function validatePatients(patients: number | undefined, context: string) {
+  requireValue(
+    patients === undefined || (Number.isInteger(patients) && patients > 0),
+    `${context}: patients must be a count`,
+  );
+}
+
 function validateReference(reference: ClinicalReference) {
   for (const field of ['title', 'authors', 'journal'] as const) {
     requireValue(isText(reference[field]), `${reference.id}: ${field} is required`);
@@ -69,6 +76,7 @@ function validateReference(reference: ClinicalReference) {
     reference.scope === 'abstract' || reference.scope === 'full-text',
     `${reference.id}: source scope is required`,
   );
+  validatePatients(reference.patients, reference.id);
   localized(reference, 'population');
   // Published errata and corrections, each with what it changes.
   requireValue(
@@ -117,7 +125,7 @@ function validateAssociation(
     localized(association, field);
   }
   requireValue(
-    ['left', 'right', 'bilateral'].includes(association.laterality),
+    ['left', 'right', 'bilateral', 'either'].includes(association.laterality),
     `${context}: invalid laterality`,
   );
   requireValue(
@@ -131,8 +139,13 @@ function validateAssociation(
       ['supporting', 'qualifying'].includes(item.role),
       `${context}: invalid evidence role`,
     );
+    validatePatients(item.patients, `${context}: ${item.reference}`);
   }
   requireValue(Array.isArray(association.mappings), `${context}: mappings must be a list`);
+  if (association.undrawn !== undefined) {
+    localized(association, 'undrawn');
+    requireValue(association.mappings.length > 0, `${context}: undrawn needs a mapped region`);
+  }
   const mapped = new Set<string>();
   // A finding another anatomy cannot place is left out there; its regions are checked on its own.
   const placed = complete || resolves(association, regions);
@@ -152,7 +165,9 @@ function validateAssociation(
       `${context}: source_name disagrees with ${mapping.region}`,
     );
     requireValue(
-      association.laterality === 'bilateral' || association.laterality === region.hemisphere,
+      association.laterality === 'bilateral' ||
+        association.laterality === 'either' ||
+        association.laterality === region.hemisphere,
       `${context}: hemisphere mismatch`,
     );
   }
@@ -183,7 +198,12 @@ export function validateClinicalData(
       `${group}: group has no deficits`,
     );
   }
-  for (const reference of indexes.references.values()) validateReference(reference);
+  const papers = new Set<string>();
+  for (const reference of indexes.references.values()) {
+    validateReference(reference);
+    requireValue(!papers.has(reference.pmid), `${reference.id}: PMID entered twice`);
+    papers.add(reference.pmid);
+  }
   for (const association of indexes.associations.values())
     validateAssociation(association, indexes, complete);
   // A profile is shown as a map, so one that colours no region has nothing to show.

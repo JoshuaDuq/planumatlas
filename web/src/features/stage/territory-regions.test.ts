@@ -47,8 +47,9 @@ test('each cortical or internal row is drawn from the requested atlas or level, 
 test('group shares add the listed branches without dividing by labelled tissue or absorbing the residue', () => {
   const row = pair.cortex.find((r) => r.region.id === 'destrieux:left:23')!;
   assert.equal(row.a, 0.38748137108792846);
-  assert.equal(row.b, 0.1661698956780924 + 0.037257824143070044 + 0.03502235469448584);
-  assert.equal(row.omitted, 0);
+  assert.equal(row.b, 0.2846497764530551 + 0.05886736214605067 + 0.045454545454545456);
+  // A territory under the 1% listing threshold.
+  assert.ok(Math.abs(row.omitted! - 0.0081967) < 1e-6);
   const sliver = single.cortex.find((r) => r.region.id === 'destrieux:left:1')!;
   assert.equal(sliver.region.territory_unassigned, 0);
   assert.equal(sliver.omitted, 1 - 0.9981600735970562);

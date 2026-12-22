@@ -232,7 +232,7 @@ describe('structure', () => {
   });
 
   test('ANAT-60 a family under its group is a caption row over its own structures, apart from namesakes', () => {
-    const family = 'Arousal nuclei (Harvard atlas)';
+    const family = 'Arousal nuclei (SegmentAAN)';
     const structure = (id: string, hemisphere: string, subgroup: string | null = null) => ({
       region: { id, hemisphere, kind: 'structure', atlas: id.split(':')[0] },
       label: {

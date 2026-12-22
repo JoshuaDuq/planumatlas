@@ -97,6 +97,7 @@ export function sampleInfo(sample: Fingerprint) {
 function record(data: ReceptorFingerprints, series: ReceptorSeries, reading: Reading) {
   const { sample } = reading;
   const info = sampleInfo(sample);
+  const creators = sample.documented_by.map((key) => data.sources[key]!.creators).find(Boolean);
   return {
     dataset: sample.key,
     sampled_area: sample.measured_in,
@@ -114,7 +115,7 @@ function record(data: ReceptorFingerprints, series: ReceptorSeries, reading: Rea
     dataset_hemispheres_right: info.right,
     source: sample.doi,
     documentation: sample.documented_by.map((key) => data.sources[key].doi).join(' '),
-    attribution: 'Zilles, Palomero-Gallagher et al. · EBRAINS · tabulated by Planum',
+    attribution: `${creators ?? 'Zilles, Palomero-Gallagher et al.'} · EBRAINS · tabulated by Planum`,
     licence: RECEPTOR_LICENCE,
   };
 }

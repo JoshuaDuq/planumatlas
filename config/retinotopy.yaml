@@ -10,6 +10,11 @@ pmid: 30593068
 method_citation: Benson NC, Butt OH, Brainard DH, Aguirre GK (2014) Correction of distortion in flattened representations of the cortical surface allows prediction of V1-V3 functional organization from anatomy. PLoS Comput Biol 10:e1003538
 method_doi: https://doi.org/10.1371/journal.pcbi.1003538
 method_pmid: 24676149
+# The paper that fitted this template to the HCP average, and tested it in 8 other people: the
+# template alone missed by 34° (SD 12°) of polar angle and 1.3° (0.17°) of eccentricity, mean absolute error.
+template_citation: Benson NC, Winawer J (2018) Bayesian analysis of retinotopic maps. eLife 7:e40224
+template_doi: https://doi.org/10.7554/eLife.40224
+template_pmid: 30520736
 # neuropythy's licence covers the files it distributes, the template among them.
 license: AGPL-3.0
 source:

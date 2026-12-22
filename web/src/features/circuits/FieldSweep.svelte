@@ -222,6 +222,9 @@
         {/if}
         <div class="line sources">
           <ExternalLink href={record.method_citation} {lang}>Benson et al. (2014)</ExternalLink>
+          <ExternalLink href={record.template_citation} {lang}>
+            Benson &amp; Winawer (2018)
+          </ExternalLink>
           <ExternalLink href={record.citation} {lang}>HCP 7T · Benson et al. (2018)</ExternalLink>
           <ExternalLink href={anatomy.source_url!} {lang}>{anatomy.display_name}</ExternalLink>
           <button type="button" onclick={save}>{copy.download}</button>

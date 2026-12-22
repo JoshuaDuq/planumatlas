@@ -22,6 +22,8 @@ export interface NiftiImage {
   secondsPerVolume: number | null;
   /** NIfTI `toffset` in seconds. Absent means a start at zero. */
   timeOffsetSeconds?: number;
+  /** The code of the transform that places the file (NIFTI_XFORM_*): the space its header names. */
+  xform?: number;
   /** `intent_code`: what the values are, when the writer said (NIFTI_INTENT_*). */
   intent: number;
   /** `descrip`, up to its first NUL; SPM names its statistic there. */
@@ -31,7 +33,7 @@ export interface NiftiImage {
 /** One volume of an image, as it is sampled and its clusters are found. */
 export interface NiftiVolume extends Omit<
   NiftiImage,
-  'volumes' | 'secondsPerVolume' | 'timeOffsetSeconds'
+  'volumes' | 'secondsPerVolume' | 'timeOffsetSeconds' | 'xform'
 > {
   data: Float32Array;
 }
@@ -133,7 +135,7 @@ export async function readNifti(
     throw new MapFileError('intercept', [inter]);
   }
 
-  const voxelToWorld = bestAffine(view, little);
+  const { affine: voxelToWorld, xform } = bestAffine(view, little);
 
   const data = new Float32Array(voxels * count);
   for (let i = 0; i < data.length; i++) {
@@ -157,6 +159,7 @@ export async function readNifti(
     voxelToWorld,
     volumes,
     ...seriesTiming(view, little, count),
+    xform,
     intent: view.getInt16(68, little),
     description,
   };
@@ -330,8 +333,8 @@ function imageShape(view: DataView, little: boolean, most: number) {
   return { shape, count };
 }
 
-/** nibabel's `get_best_affine()` after the fixes its header check makes on load. */
-function bestAffine(view: DataView, little: boolean): number[][] {
+/** nibabel's `get_best_affine()` after the fixes its header check makes on load, and its code. */
+function bestAffine(view: DataView, little: boolean): { affine: number[][]; xform: number } {
   const float = (offset: number) => view.getFloat32(offset, little);
   // Codes outside NIfTI's 0–5 are reset to 0, as nibabel's _chk_xform_code does.
   const xformCode = (offset: number) => {
@@ -339,6 +342,7 @@ function bestAffine(view: DataView, little: boolean): number[][] {
     return code >= 0 && code <= 5 ? code : 0;
   };
   let rows: number[][];
+  const xform = xformCode(254) || xformCode(252);
   if (xformCode(254) !== 0) {
     rows = [280, 296, 312].map((row) => [0, 4, 8, 12].map((column) => float(row + column)));
   } else if (xformCode(252) !== 0) {
@@ -369,7 +373,7 @@ function bestAffine(view: DataView, little: boolean): number[][] {
   if (!(Math.abs(det) > 1e-6 * lengths)) {
     throw new MapFileError('singular');
   }
-  return affine;
+  return { affine, xform };
 }
 
 /**

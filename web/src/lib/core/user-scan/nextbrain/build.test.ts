@@ -101,7 +101,7 @@ async function input(change: Partial<NextbrainInput> = {}): Promise<NextbrainInp
   return {
     left: await side(
       [
-        [[0, 0, 0], [20, 20, 2], 7],
+        [[0, 0, 0], [20, 20, 4], 7],
         [[4, 6, 8], [8, 8, 8], 215],
         [[14, 6, 8], [2, 2, 2], 216],
         [[20, 6, 8], [4, 8, 8], 352],
@@ -142,6 +142,8 @@ test('a folder’s labels become the scan’s NextBrain level, by the published 
     ['nextbrain:right:10215', 'structure'],
     ['nextbrain:right:12035', 'tissue-region'],
   ]);
+  // 102.4 mm³ of white matter; every other label here is under 100.
+  expect(level.regions.map(({ small }) => small)).toEqual([undefined, ...Array(5).fill(true)]);
   const [, lateral, , nigra, , insula] = level.regions;
   expect(lateral).toMatchObject({
     label: 'lateral nucleus · left',

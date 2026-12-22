@@ -39,7 +39,8 @@ QUANTITIES = ("angle", "eccen", "sigma", "varea")
 
 def read_definition(path=DEFINITION):
     definition = yaml.safe_load(path.read_text(encoding="utf-8"))
-    for field in ("label", "citation", "doi", "pmid", "method_citation", "method_doi", "license"):
+    for field in ("label", "citation", "doi", "pmid", "method_citation", "method_doi",
+                  "template_citation", "template_doi", "license"):
         if not definition.get(field):
             raise ValueError(f"Retinotopy needs a {field}")
     files = definition["source"]["files"]
@@ -366,6 +367,7 @@ def metadata(definition, summary):
         "label": definition["label"],
         "citation": definition["doi"],
         "method_citation": definition["method_doi"],
+        "template_citation": definition["template_doi"],
         "license": definition["license"],
         "attributes": {"x": FIELDS[0], "y": FIELDS[1], "sigma": FIELDS[2], "area": AREA},
         "areas": [{"code": code, "name": name} for name, code in definition["areas"].items()],

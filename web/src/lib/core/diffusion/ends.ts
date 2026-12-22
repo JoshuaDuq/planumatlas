@@ -7,7 +7,11 @@ export interface TractEnds {
   radius_mm: number;
   minimum_share: number;
   method: string;
-  bundles: Record<string, { ends: number; regions: [string, number][] }>;
+  /** `shared`: the other bundles that hold the same streamlines, and how many. */
+  bundles: Record<
+    string,
+    { ends: number; regions: [string, number][]; shared: [string, number][] }
+  >;
 }
 
 const ENDS: Readonly<Record<string, TractEnds>> = {

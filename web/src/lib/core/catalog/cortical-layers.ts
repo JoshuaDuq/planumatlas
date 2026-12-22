@@ -2,7 +2,7 @@ import type { Paint, Region, Rgb, SessionState } from '../../types/index.ts';
 
 /** The six cortical layers, from the pial surface in. */
 export const LAYERS = ['I', 'II', 'III', 'IV', 'V', 'VI'] as const;
-/** Layer IV, the granular layer: thick in sensory cortex, almost absent in motor cortex. */
+/** Layer IV, the granular layer: thickest in primary visual cortex. */
 export const LAYER_IV = 3;
 /** A parcel's shares are published in thousandths that sum to this. */
 const WHOLE = 1000;

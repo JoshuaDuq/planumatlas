@@ -705,6 +705,7 @@
         {#snippet lesionPopover({ close, placing, setPlacing })}
           <LesionPopover
             lesion={world.lesion}
+            spaces={model.manifest.coordinate_spaces}
             lang={current.lang}
             {placing}
             onPlacing={setPlacing}

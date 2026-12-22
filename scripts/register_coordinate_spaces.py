@@ -7,6 +7,7 @@ SynthSeg reads the template's own anatomy, which the warp carries onto aseg's gr
 to be scored against this brain's segmentation. A published space writes its
 template → surface RAS field on a coarse grid; an alternative is only measured,
 to show where its reading of the same numbers lands beside each published one.
+The published spaces are compared the same way, through their fields.
 SynthMorph runs on the CPU here; its output is recorded by checksum rather than
 expected to reproduce bit for bit.
 """
@@ -21,6 +22,7 @@ from pathlib import Path
 import nibabel as nib
 import nibabel.processing
 import numpy as np
+import yaml
 from nibabel.freesurfer.io import read_annot, read_geometry
 from scipy.spatial import cKDTree
 
@@ -35,6 +37,7 @@ from scripts.atlas_registration import (
     registration_arguments,
 )
 from scripts.download import download_file
+from scripts.measure_landing import reference_of
 
 CACHE = ROOT / "data/cache/coordinate-spaces"
 # SPM12's tissue classes as a T1-like image SynthMorph and SynthSeg can read: grey, white, fluid.
@@ -43,6 +46,10 @@ SCHAEFER = "Schaefer2018_400Parcels_7Networks_order"
 SEED = 0
 GRID_ERROR_SAMPLES = 20_000
 OVERLAP_SAMPLES = 2_000
+OFFSET_METHOD = (
+    " The published spaces are compared through their fields, at the cortex and deep grey of the first "
+    "template's own FreeSurfer reconstruction; on the template itself the distances are in its own millimetres."
+)
 
 
 def fetch(space, kind):
@@ -180,9 +187,8 @@ def overlap(p, q):
     return sum(min(p.get(k, 0), q.get(k, 0)) for k in set(p) | set(q)) if p and q else 0.0
 
 
-def offsets(points, reference, alternative, aseg, parcels, radius):
+def offsets(points, reference, alternative, to_voxel, parcels, radius):
     """Where the same numbers land read as the reference template and as the alternative."""
-    to_voxel = np.linalg.inv(aseg.affine)
     measured = {}
     for group, group_points in points.items():
         a, b = reference(group_points), alternative(group_points)
@@ -199,6 +205,47 @@ def offsets(points, reference, alternative, aseg, parcels, radius):
                       for i in sample]
             measured["sphere_overlap"] = {"median": round(float(np.median(scores)), 4),
                                           "p10": round(float(np.percentile(scores, 10)), 4)}
+    return measured
+
+
+def published_offsets(config, definition, aseg, parcels):
+    """Where each other published space reads the numbers of the one an unstated "MNI" is read as.
+
+    The points are the cortex and deep grey of that template's own reconstruction; those outside
+    either field are left out, as the tool refuses them. On the template the distances are in its
+    own millimetres.
+    """
+    document = yaml.safe_load((ROOT / "config/model.yaml").read_text(encoding="utf-8"))
+    template = read_config(reference_of(document["anatomies"]))
+    native = coordinate_spaces.native_space(template, definition)["native"]
+    to_surface = np.array(native["template_to_surface_ras_mm"])
+    seg = nib.load(template["source_directory"] / "mri/aseg.mgz")
+    labels = np.asarray(seg.dataobj)
+    to_template = np.linalg.inv(to_surface) @ seg.header.get_vox2ras_tkr()
+    deep = [v for name, pair in coordinate_spaces.SUBCORTICAL.items() if name != "lateral-ventricle" for v in pair]
+    groups = {"cortex": coordinate_spaces.CORTEX, "subcortical": deep}
+    # Landings are compared in the anatomy's millimetres, which on the template are the space's own.
+    to_shown = np.linalg.inv(to_surface) if coordinate_spaces.template_space(config) else np.eye(4)
+    to_voxel = np.linalg.inv(to_shown @ aseg.header.get_vox2ras_tkr())
+    registered = coordinate_spaces.registered_spaces(config, definition)
+
+    def reading(space):
+        if space not in registered:
+            return lambda points: points
+        field, node_to_template = coordinate_spaces.load_field(config, space)
+        return lambda points: nib.affines.apply_affine(
+            to_shown, coordinate_spaces.map_points(field, node_to_template, points))
+
+    first, *others = definition["spaces"]
+    reference, measured = reading(first), {}
+    for space in others:
+        alternative, points = reading(space), {}
+        for group, values in groups.items():
+            candidates = nib.affines.apply_affine(to_template, np.argwhere(np.isin(labels, values)))
+            landed = np.stack([reference(candidates), alternative(candidates)])
+            points[group] = candidates[np.isfinite(landed).all(axis=(0, 2))]
+        measured[space["id"]] = {"against": {first["id"]: offsets(
+            points, reference, alternative, to_voxel, parcels, int(definition["radius_mm"]))}}
     return measured
 
 
@@ -248,10 +295,12 @@ def main():
                 args.freesurfer, args.threads, alternative, fixed, aseg, work / alternative["id"])
             report["alternatives"][alternative["id"]] = {
                 "checks": measured,
-                "against": {reference: offsets(points, reading, inv, aseg, parcels, int(definition["radius_mm"]))
+                "against": {reference: offsets(points, reading, inv, np.linalg.inv(aseg.affine), parcels,
+                                               int(definition["radius_mm"]))
                             for reference, reading in readings.items()},
             }
             origins += alternative_origins
+    report["published_offsets"] = published_offsets(config, definition, aseg, parcels)
     report["method"] = (
         "mri_synthmorph register -m joint (skull-stripped template → brain.mgz); SynthSeg --parc --robust reads the "
         "template, carried by apply -m nearest onto aseg's grid and scored against aseg. A published field samples "
@@ -260,6 +309,7 @@ def main():
         + ("" if not report["alternatives"] else
            f" Offsets read the same numbers as each template at the first published template's own cortex and deep "
            f"grey, with {definition['radius_mm']:g} mm sphere overlap of this brain's Schaefer-400 parcels.")
+        + OFFSET_METHOD
     )
     coordinate_spaces.report_path(config).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(report, indent=2))

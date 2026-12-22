@@ -5,6 +5,7 @@
  * its name is `header.scanName`.
  */
 import { count, withUnit } from '../../format.ts';
+import { en as statisticsEn, fr as statisticsFr } from './statistics.ts';
 
 // The page's megabytes (2^20 bytes), whole.
 const megabytes = (bytes: number, unit: 'MB' | 'Mo', lang: 'en' | 'fr') =>
@@ -289,7 +290,7 @@ export const en = {
     subject: 'Subject folder',
     subjectBody:
       'Measurements from reconstructed files. Export one subject or a batch as CSV. No licence or WebGPU required.',
-    limitsBody: 'For research use only. Not for diagnosis.',
+    limitsBody: `For research use only. Not for diagnosis. ${statisticsEn.tested}`,
     file: (name: string, grid: string) => `${name} · ${grid}`,
     planes: { sagittal: 'Sagittal', coronal: 'Coronal', axial: 'Axial' },
     // The planes' accessible name, and the key under them, each entry once it is drawn.
@@ -346,8 +347,7 @@ export const en = {
         'Your T1, labelled by Brainchop’s MindSnap: 68 Desikan-Killiany cortical regions and 32 subcortical structures on FreeSurfer’s conformed 1 mm grid. Where the browser has WebGPU and your FreeSurfer licence is loaded, TopoFit fits the white and pial surfaces. Their registration to fsaverage carries Destrieux, HCP-MMP, Julich-Brain and Schaefer onto the scan.',
       source:
         'The file you opened. Every step runs in this browser: the file is not uploaded or carried by a link.',
-      caution:
-        'The labels and surfaces are model estimates, not FreeSurfer’s own reconstruction, and clinical accuracy has not been validated. Not for diagnosis.',
+      caution: `The labels and surfaces are model estimates, not FreeSurfer’s reconstruction, and not clinically validated. Not for diagnosis. ${statisticsEn.tested} ${statisticsEn.asymmetry}`,
     },
     subject: {
       shows:
@@ -363,7 +363,7 @@ export const en = {
     // The Tracts tab, of a scan whose TractSeg folder was added (core/user-scan/tracts/build.ts).
     tracts: {
       shows:
-        'The bundles of your TractSeg folder that Planum names, drawn in your scan with its surfaces and its MRI sections. Colour is local direction: red left–right, green front–back, blue up–down.',
+        'The bundles of your TractSeg folder that Planum names, drawn in your scan with its surfaces and its MRI sections. Colour is local orientation: red left–right, green front–back, blue up–down.',
       source:
         'Your own TractSeg run, read in this browser from TOM_trackings and bundle_segmentations. No tractography runs here, and the folder is not uploaded.',
       caution:
@@ -688,7 +688,7 @@ export const fr: typeof en = {
     subject: 'Dossier de sujet',
     subjectBody:
       'Mesures calculées à partir des fichiers de reconstruction. Export CSV pour un ou plusieurs sujets. Aucune licence ni WebGPU requis.',
-    limitsBody: 'Pour la recherche uniquement. Pas pour le diagnostic.',
+    limitsBody: `Pour la recherche uniquement. Pas pour le diagnostic. ${statisticsFr.tested}`,
     file: (name: string, grid: string) => `${name} · ${grid}`,
     planes: { sagittal: 'Sagittal', coronal: 'Coronal', axial: 'Axial' },
     view: 'Trois plans de votre IRM',
@@ -738,8 +738,7 @@ export const fr: typeof en = {
         'Votre IRM T1, étiquetée par MindSnap de Brainchop : 68 régions corticales de Desikan-Killiany et 32 structures sous-corticales sur la grille conforme de 1 mm de FreeSurfer. Si le navigateur a WebGPU et que votre licence FreeSurfer est chargée, TopoFit ajuste les surfaces blanche et piale. Leur recalage sur fsaverage reporte Destrieux, HCP-MMP, Julich-Brain et Schaefer sur l’IRM.',
       source:
         'Le fichier que vous avez ouvert. Chaque étape s’exécute dans ce navigateur : le fichier n’est ni téléversé ni porté par un lien.',
-      caution:
-        'Les étiquettes et les surfaces sont des estimations de modèle, et non la reconstruction de FreeSurfer elle-même, et l’exactitude clinique n’a pas été validée. Pas pour le diagnostic.',
+      caution: `Estimations de modèle, non la reconstruction de FreeSurfer. Sans validation clinique. Pas pour le diagnostic. ${statisticsFr.tested} ${statisticsFr.asymmetry}`,
     },
     subject: {
       shows:
@@ -753,7 +752,7 @@ export const fr: typeof en = {
       'Les étiquettes NextBrain sont celles de votre propre dossier : FreeSurfer a ajusté à votre IRM un atlas issu de cinq donneurs. Les frontières à l’intérieur du thalamus, de l’hippocampe, de l’amygdale, de l’hypothalamus et du tronc cérébral viennent surtout de l’atlas ; une IRM T1 à 1 mm en montre peu. Planum ne reconnaît pas toujours un dossier issu de l’IRM d’une autre personne. Aucun volume n’est donné pour ces régions. Les deux parties de la substance noire sont dessinées en une seule.',
     tracts: {
       shows:
-        'Les faisceaux de votre dossier TractSeg que Planum nomme, dessinés dans votre IRM avec ses surfaces et ses coupes. La couleur est la direction locale : rouge gauche–droite, vert avant–arrière, bleu haut–bas.',
+        'Les faisceaux de votre dossier TractSeg que Planum nomme, dessinés dans votre IRM avec ses surfaces et ses coupes. La couleur est l’orientation locale : rouge gauche–droite, vert avant–arrière, bleu haut–bas.',
       source:
         'Votre propre traitement TractSeg, lu dans ce navigateur depuis TOM_trackings et bundle_segmentations. Aucune tractographie ne s’exécute ici, et le dossier n’est pas téléversé.',
       caution:

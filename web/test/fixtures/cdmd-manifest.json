@@ -36,7 +36,7 @@
     },
     {
       "id": "aan",
-      "label": "Harvard Ascending Arousal Network Atlas 2.0",
+      "label": "SegmentAAN arousal nuclei (Olchanyi et al. 2025)",
       "file": "arousal-nuclei.glb",
       "region_count": 16,
       "voxel_to_surface_ras_mm": [
@@ -54,10 +54,8 @@
       },
       "sha256": "a0de2a9ed89cbdc79bb45edd78e66ec5d2e0252a52f45aa61187bd0f4be2a8f6",
       "citations": [
-        "https://doi.org/10.5061/dryad.zw3r228d2",
-        "https://doi.org/10.1097/NEN.0b013e3182588293",
-        "https://doi.org/10.1126/scitranslmed.adj4303",
-        "https://doi.org/10.1002/hbm.70357"
+        "https://doi.org/10.1002/hbm.70357",
+        "https://doi.org/10.1126/scitranslmed.adj4303"
       ],
       "license": "FreeSurfer Software License",
       "license_file": "../licenses/FreeSurfer.html",
@@ -59404,8 +59402,8 @@
       },
       "family": "arousal-nuclei",
       "family_names": {
-        "en": "Arousal nuclei (Harvard atlas)",
-        "fr": "Noyaux de l’éveil (atlas de Harvard)"
+        "en": "Arousal nuclei (SegmentAAN)",
+        "fr": "Noyaux de l’éveil (SegmentAAN)"
       },
       "family_order": 0,
       "aliases": {
@@ -59440,8 +59438,8 @@
       },
       "family": "arousal-nuclei",
       "family_names": {
-        "en": "Arousal nuclei (Harvard atlas)",
-        "fr": "Noyaux de l’éveil (atlas de Harvard)"
+        "en": "Arousal nuclei (SegmentAAN)",
+        "fr": "Noyaux de l’éveil (SegmentAAN)"
       },
       "family_order": 0,
       "aliases": {
@@ -59476,8 +59474,8 @@
       },
       "family": "arousal-nuclei",
       "family_names": {
-        "en": "Arousal nuclei (Harvard atlas)",
-        "fr": "Noyaux de l’éveil (atlas de Harvard)"
+        "en": "Arousal nuclei (SegmentAAN)",
+        "fr": "Noyaux de l’éveil (SegmentAAN)"
       },
       "family_order": 0,
       "aliases": {
@@ -59512,8 +59510,8 @@
       },
       "family": "arousal-nuclei",
       "family_names": {
-        "en": "Arousal nuclei (Harvard atlas)",
-        "fr": "Noyaux de l’éveil (atlas de Harvard)"
+        "en": "Arousal nuclei (SegmentAAN)",
+        "fr": "Noyaux de l’éveil (SegmentAAN)"
       },
       "family_order": 0,
       "aliases": {
@@ -59548,8 +59546,8 @@
       },
       "family": "arousal-nuclei",
       "family_names": {
-        "en": "Arousal nuclei (Harvard atlas)",
-        "fr": "Noyaux de l’éveil (atlas de Harvard)"
+        "en": "Arousal nuclei (SegmentAAN)",
+        "fr": "Noyaux de l’éveil (SegmentAAN)"
       },
       "family_order": 0,
       "aliases": {
@@ -59584,8 +59582,8 @@
       },
       "family": "arousal-nuclei",
       "family_names": {
-        "en": "Arousal nuclei (Harvard atlas)",
-        "fr": "Noyaux de l’éveil (atlas de Harvard)"
+        "en": "Arousal nuclei (SegmentAAN)",
+        "fr": "Noyaux de l’éveil (SegmentAAN)"
       },
       "family_order": 0,
       "aliases": {
@@ -59620,8 +59618,8 @@
       },
       "family": "arousal-nuclei",
       "family_names": {
-        "en": "Arousal nuclei (Harvard atlas)",
-        "fr": "Noyaux de l’éveil (atlas de Harvard)"
+        "en": "Arousal nuclei (SegmentAAN)",
+        "fr": "Noyaux de l’éveil (SegmentAAN)"
       },
       "family_order": 0,
       "aliases": {
@@ -59656,8 +59654,8 @@
       },
       "family": "arousal-nuclei",
       "family_names": {
-        "en": "Arousal nuclei (Harvard atlas)",
-        "fr": "Noyaux de l’éveil (atlas de Harvard)"
+        "en": "Arousal nuclei (SegmentAAN)",
+        "fr": "Noyaux de l’éveil (SegmentAAN)"
       },
       "family_order": 0,
       "aliases": {
@@ -59692,8 +59690,8 @@
       },
       "family": "arousal-nuclei",
       "family_names": {
-        "en": "Arousal nuclei (Harvard atlas)",
-        "fr": "Noyaux de l’éveil (atlas de Harvard)"
+        "en": "Arousal nuclei (SegmentAAN)",
+        "fr": "Noyaux de l’éveil (SegmentAAN)"
       },
       "family_order": 0,
       "aliases": {
@@ -59728,8 +59726,8 @@
       },
       "family": "arousal-nuclei",
       "family_names": {
-        "en": "Arousal nuclei (Harvard atlas)",
-        "fr": "Noyaux de l’éveil (atlas de Harvard)"
+        "en": "Arousal nuclei (SegmentAAN)",
+        "fr": "Noyaux de l’éveil (SegmentAAN)"
       },
       "family_order": 0,
       "aliases": {
@@ -59764,8 +59762,8 @@
       },
       "family": "arousal-nuclei",
       "family_names": {
-        "en": "Arousal nuclei (Harvard atlas)",
-        "fr": "Noyaux de l’éveil (atlas de Harvard)"
+        "en": "Arousal nuclei (SegmentAAN)",
+        "fr": "Noyaux de l’éveil (SegmentAAN)"
       },
       "family_order": 0,
       "aliases": {
@@ -59800,8 +59798,8 @@
       },
       "family": "arousal-nuclei",
       "family_names": {
-        "en": "Arousal nuclei (Harvard atlas)",
-        "fr": "Noyaux de l’éveil (atlas de Harvard)"
+        "en": "Arousal nuclei (SegmentAAN)",
+        "fr": "Noyaux de l’éveil (SegmentAAN)"
       },
       "family_order": 0,
       "aliases": {
@@ -59836,8 +59834,8 @@
       },
       "family": "arousal-nuclei",
       "family_names": {
-        "en": "Arousal nuclei (Harvard atlas)",
-        "fr": "Noyaux de l’éveil (atlas de Harvard)"
+        "en": "Arousal nuclei (SegmentAAN)",
+        "fr": "Noyaux de l’éveil (SegmentAAN)"
       },
       "family_order": 0,
       "aliases": {
@@ -59872,8 +59870,8 @@
       },
       "family": "arousal-nuclei",
       "family_names": {
-        "en": "Arousal nuclei (Harvard atlas)",
-        "fr": "Noyaux de l’éveil (atlas de Harvard)"
+        "en": "Arousal nuclei (SegmentAAN)",
+        "fr": "Noyaux de l’éveil (SegmentAAN)"
       },
       "family_order": 0,
       "aliases": {
@@ -59908,8 +59906,8 @@
       },
       "family": "arousal-nuclei",
       "family_names": {
-        "en": "Arousal nuclei (Harvard atlas)",
-        "fr": "Noyaux de l’éveil (atlas de Harvard)"
+        "en": "Arousal nuclei (SegmentAAN)",
+        "fr": "Noyaux de l’éveil (SegmentAAN)"
       },
       "family_order": 0,
       "aliases": {
@@ -59944,8 +59942,8 @@
       },
       "family": "arousal-nuclei",
       "family_names": {
-        "en": "Arousal nuclei (Harvard atlas)",
-        "fr": "Noyaux de l’éveil (atlas de Harvard)"
+        "en": "Arousal nuclei (SegmentAAN)",
+        "fr": "Noyaux de l’éveil (SegmentAAN)"
       },
       "family_order": 0,
       "aliases": {

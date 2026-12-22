@@ -3,7 +3,6 @@
  * crosshair falls on it, the saved copy with its markings drawn in, and the inverse from a click on
  * it to a point in RAS millimetres.
  */
-import { cutPosition, decimal } from '../../lib/core/format.ts';
 import { t } from '../../lib/core/i18n/index.ts';
 import type {
   MprPlane,
@@ -14,10 +13,9 @@ import type {
   Vec3,
 } from '../../lib/engine/api.ts';
 import type { Language } from '../../lib/types/index.ts';
-import { AXES } from './mpr-geometry.ts';
 import { mprCopy, sideConvention } from './mpr-words.ts';
 
-export { AXES, COORDINATE_LIMIT, PLANES, pointOnPlane } from './mpr-geometry.ts';
+export { AXES, COORDINATE_LIMIT, NORMALS, PLANES, pointOnPlane } from './mpr-geometry.ts';
 
 const dot = (a: readonly number[], b: readonly number[]) =>
   a[0]! * b[0]! + a[1]! * b[1]! + a[2]! * b[2]!;
@@ -228,7 +226,9 @@ export function drawSlice(
 
 export interface PanelMarks {
   plane: MprPlane;
-  exact?: boolean;
+  /** The plane's offset, worded, and the space it is in. */
+  position: string;
+  space: string;
   frame: PlaneFrame;
   fieldOfView: number;
   /** The side of the sampled square, and the part of it the drawn slice is. */
@@ -293,14 +293,13 @@ export function annotatedCopy(slice: HTMLCanvasElement, marks: PanelMarks): HTML
     context.fillText(mark, 10, 22);
   }
 
-  const offset = crosshair[AXES[plane]];
-  const position = marks.exact
-    ? cutPosition(offset, lang, true)
-    : decimal(offset, 1, lang, { signed: true });
-  const annotation = `${mprCopy(lang).labels[plane]} ${position} mm`;
   context.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
-  context.strokeText(annotation, 10, height - 12);
-  context.fillText(annotation, 10, height - 12);
+  // Two lines, so neither reaches the letter at the middle of the bottom edge.
+  const annotation = [`${mprCopy(lang).labels[plane]} ${marks.position}`, marks.space];
+  for (const [index, line] of annotation.entries()) {
+    context.strokeText(line, 10, height - 28 + 16 * index);
+    context.fillText(line, 10, height - 28 + 16 * index);
+  }
   return canvas;
 }
 

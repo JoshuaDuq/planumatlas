@@ -10,7 +10,8 @@ import { createFakeEngine } from '../../lib/engine/fake.ts';
 import { SETTLE_MS } from '../../lib/engine/render/quality.ts';
 import type { FakeEngine } from '../../lib/engine/fake.ts';
 import { createEngineSync } from '../../lib/state/engine-sync.svelte.ts';
-import type { Language, Manifest } from '../../lib/types/index.ts';
+import { loadTemplateCopy } from '../../lib/core/i18n/index.ts';
+import type { CoordinateSpaces, Language, Manifest } from '../../lib/types/index.ts';
 import { expectAxeClean, withMedia } from '../../lib/ui/a11y-test-support.ts';
 import { createMprDialog } from './mpr-dialog.svelte.ts';
 import { VIRIDIS, drawOutlines, pointOnPlane } from './mpr-draw.ts';
@@ -19,6 +20,24 @@ import Fixture from './mpr-test-support.svelte';
 
 const SIZE = 128;
 const anatomy = { subject: 'sub_013', individual: true };
+
+/** The MNI template's own space: drawn at 0.9, shifted onto surface RAS. */
+const templateSpaces = {
+  spaces: [
+    {
+      id: 'mni152nlin2009casym',
+      native: {
+        scale: 0.9,
+        template_to_surface_ras_mm: [
+          [0.9, 0, 0, -0.449997],
+          [0, 0.9, 0, 15.75],
+          [0, 0, 0.9, -16.649994],
+          [0, 0, 0, 1],
+        ],
+      },
+    },
+  ],
+} as unknown as CoordinateSpaces;
 
 let engine: FakeEngine;
 let mpr: MprDialogController;
@@ -996,6 +1015,43 @@ describe('the readout', () => {
     await expect.poll(where).toBe('label-1 +1,0 ; −2,0 ; +3,5 mm, RAS de surface · aseg 1');
   });
 
+  test('on the MNI template every position is in MNI millimetres and named so', async () => {
+    await loadTemplateCopy('mni152');
+    engine = createFakeEngine({
+      manifest: { ...(manifest as unknown as Manifest), coordinate_spaces: templateSpaces },
+      mri: { fieldOfView: 256, size: SIZE, windowCenter: 90, windowWidth: 180 },
+    });
+    mpr.dispose();
+    mpr = createMprDialog({ engine, select: () => {}, showPlane: () => {} });
+    const downloads: string[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      downloads.push(this.download);
+    });
+    await opened();
+    // Broca's area as a paper gives it: MNI (−42, 22, 6).
+    engine.sections.setCrosshair([-38.249997, 35.55, -11.249994]);
+    await expect.poll(where).toMatch(/−42\.0, \+22\.0, \+6\.0.mm MNI/);
+    const coronal = sliderElement('Coronal position');
+    expect(coronal.value).toBe('22');
+    expect(coronal.getAttribute('aria-valuetext')).toMatch(/^\+22\.0.mm$/);
+    coronal.focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await frame();
+    await frame();
+    expect(crosshair()[1]).toBeCloseTo(36.45, 5);
+    expect(shell().textContent).toContain('MNI152NLin2009cAsym coordinates.');
+    const drawn: string[] = [];
+    vi.spyOn(CanvasRenderingContext2D.prototype, 'fillText').mockImplementation((text) => {
+      drawn.push(text);
+    });
+    await expect.poll(() => canvas('coronal').width).toBe(SIZE);
+    await page.getByRole('button', { name: 'Save PNG, coronal', exact: true }).click();
+    expect(downloads).toEqual(['sub_013-coronal-23.0mm.png']);
+    expect(drawn.slice(-2)).toEqual([expect.stringMatching(/^Coronal \+23\.0.mm$/), 'MNI']);
+  });
+
   test('is said once the crosshair has rested, and not at all on opening', async () => {
     await opened();
     await new Promise((resolve) => setTimeout(resolve, 400));
@@ -1316,7 +1372,15 @@ describe('Save PNG', () => {
     // The screen's picture has no text drawn into it.
     expect(drawn).toEqual([]);
     await page.getByRole('button', { name: 'Save PNG, axial', exact: true }).click();
-    expect(drawn).toEqual(['A', 'R', 'P', 'L', 'Neurological', 'Axial +12.5 mm']);
+    expect(drawn).toEqual([
+      'A',
+      'R',
+      'P',
+      'L',
+      'Neurological',
+      'Axial +12.5\u202fmm',
+      'Surface RAS',
+    ]);
     // 1 mm of a 256 mm field on 128 pixels: the crosshair is the single column 64, ringed in dark.
     const [image] = saved;
     expect(image!.width).toBe(SIZE);
@@ -1331,7 +1395,15 @@ describe('Save PNG', () => {
       .poll(() => section('axial').querySelector('[data-edge="right"]')!.textContent)
       .toBe('D');
     await page.getByRole('button', { name: 'Enregistrer PNG, axial', exact: true }).click();
-    expect(drawn).toEqual(['A', 'D', 'P', 'G', 'Neurologique', 'Axial +12,5 mm']);
+    expect(drawn).toEqual([
+      'A',
+      'D',
+      'P',
+      'G',
+      'Neurologique',
+      'Axial +12,5\u202fmm',
+      'RAS de surface',
+    ]);
   });
 
   test('saving the same plane twice is spoken twice: the sentence is cleared, then written a moment later', async () => {

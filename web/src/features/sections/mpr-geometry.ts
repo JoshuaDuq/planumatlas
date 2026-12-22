@@ -7,6 +7,12 @@ import type { MprPlane, PlaneFrame, Vec3 } from '../../lib/engine/api.ts';
 
 /** The crosshair axis each plane's slider moves (sections.js:17). */
 export const AXES: Readonly<Record<MprPlane, 0 | 1 | 2>> = { sagittal: 0, coronal: 1, axial: 2 };
+/** Each plane's normal, along that axis. */
+export const NORMALS: Readonly<Record<MprPlane, Vec3>> = {
+  sagittal: [1, 0, 0],
+  coronal: [0, 1, 0],
+  axial: [0, 0, 1],
+};
 export const PLANES = ['sagittal', 'coronal', 'axial'] as const satisfies readonly MprPlane[];
 
 /** The coordinate limit of the MRI's slider and the keys' clamp (sections.js:289). */

@@ -37,6 +37,7 @@ function sourceSummary({
   volumes,
   secondsPerVolume,
   timeOffsetSeconds = 0,
+  xform,
   intent,
   description,
 }: NiftiImage) {
@@ -66,6 +67,7 @@ function sourceSummary({
     volumes: volumes.length,
     secondsPerVolume,
     timeOffsetSeconds,
+    xform,
   };
 }
 

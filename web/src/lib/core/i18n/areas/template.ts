@@ -6,14 +6,37 @@ export const en = {
   sphereCountScope: 'This count excludes streamlines of the corpus callosum.',
   sphereTracts: {
     lesion:
-      'These reconstructed streamlines come from the HCP1065 population atlas. A crossing does not establish how many axons pass through the lesion or whether they are disconnected.',
+      'These reconstructed streamlines come from the HCP1065 population atlas. A crossing does not establish how many axons pass through the lesion or whether they are disconnected. Almost no corticospinal streamline reaches the face area.',
     coordinate:
       'These reconstructed streamlines come from the HCP1065 population atlas. A nearby streamline does not establish a connection to the coordinate or give an axon count.',
   },
+  /** The positions a person's copy gives in surface RAS. */
+  cuts: {
+    axes: {
+      off: 'Position (mm)',
+      sagittal: 'MNI x (mm): − left / + right',
+      coronal: 'MNI y (mm): − posterior / + anterior',
+      axial: 'MNI z (mm): − inferior / + superior',
+      oblique: 'Normal offset from the MNI origin (mm)',
+    },
+    exactPositionAria: 'Exact cut position in MNI millimetres',
+    unit: 'MNI mm',
+    frame: 'MNI152NLin2009cAsym coordinates',
+    at: (position: string) => `${position} MNI`,
+  },
+  mprSpace: 'MNI',
+  mprNote: '1\u202fmm averaged-template grid at the drawn size · MNI152NLin2009cAsym coordinates.',
+  centroid: 'Centroid (MNI)',
+  centre: (point: string) => `Centre ${point} MNI`,
+  lengths: 'Lengths are at the drawn size, 0.9 of the template’s own.',
+  area: 'At the drawn size, 0.81 of the template’s own area.',
+  volume: 'At the drawn size, 0.73 of the template’s own volume.',
+  sphere: 'Radius and volume are at the drawn size, 0.9 and 0.73 of the template’s own.',
+  landed: (point: string) => `Lands at ${point} in MNI152NLin2009cAsym`,
   provenance: (scale: string) =>
-    `An average of 152 young adults’ MRI, scaled by ${scale} to the mean brain size of the CDMD adults. Averaging smooths its folds and blurs its scan, and it has no spinal cord. Its cerebellar lobules are CerebNet’s segmentation of the averaged scan, which no longer shows the fissures of the hemispheres. Its tracts are an averaged atlas’s (HCP1065), not tracked in it. Coordinates and maps in its own space are placed on it directly, with no registration; those in SPM12’s space through a registration.`,
+    `An average of 152 young adults’ MRI, scaled by ${scale} to the mean brain size of the CDMD adults. Averaging smooths its folds and blurs its scan, and it has no spinal cord. Its cerebellar lobules are CerebNet’s segmentation of the averaged scan, which no longer shows the fissures of the hemispheres. Its tracts are an averaged atlas’s (HCP1065), not tracked in it. Coordinates and maps in its own space are placed on it directly, with no registration; those in SPM12’s space through a registration. Cut positions and coordinates are in its own millimetres; areas, volumes, lengths and the scale bar are at the drawn size.`,
   coordinateCaveat:
-    'A location on an average brain: not anyone’s own peak, nor what a brain does there.',
+    'A location on an average brain: not anyone’s own peak, nor what a brain does there. The sphere’s 5\u202fmm radius is at the drawn size, 5.6\u202fmm in the template’s own.',
   deficitsElsewhere: (count: number) =>
     `${count} more ${count === 1 ? 'profile maps' : 'profiles map'} structures this template does not have, and ${count === 1 ? 'is' : 'are'} on CDMD sub_013 only.`,
   circuitsElsewhere: (count: number) =>
@@ -34,15 +57,15 @@ export const en = {
   tracts: {
     scope: 'White matter from an averaged atlas, built from 1\u202f065 other people.',
     shows:
-      '23 white-matter bundles of a population-averaged atlas, placed on the template by its scale alone, with no registration: the atlas and the template share one space. Colour is local direction: red left–right, green front–back, blue up–down.',
+      '23 white-matter bundles of a population-averaged atlas, placed on the template by its scale alone, with no registration: the atlas and the template share one space. Colour is local orientation: red left–right, green front–back, blue up–down.',
     source:
       'The HCP1065 population-averaged tractography atlas (Yeh 2022; CC BY-SA 4.0), built from the diffusion scans of 1\u202f065 Human Connectome Project young adults. Every fourth streamline is kept, and each is trimmed back into the brain at its ends. The superior longitudinal fasciculus comes in its three parts and the corpus callosum whole.',
     caution:
-      'An average over 1\u202f065 people, not tracked in any one brain: nobody’s pathways run exactly here, and an average hides how much they vary. Streamline counts are the atlas’s own density, not axon counts or connection strength. No FA map and no tract profile is published for the template.',
+      'An average over 1\u202f065 people, not tracked in any one brain: nobody’s pathways run exactly here, and an average hides how much they vary. Streamline counts are the atlas’s own density, not axon counts or connection strength. Almost no corticospinal streamline reaches the face area. The cingulum includes its parahippocampal parts, which are nearly absent from the MGH CDMD bundle. No FA map and no tract profile is published for the template.',
   },
   coordinate: {
     source:
-      'This brain is MNI152NLin2009cAsym itself, so a coordinate in it is placed by scaling it by 0.9, with no registration; an unstated “MNI” is read as MNI152NLin2009cAsym. SPM12’s space is carried onto it through a registration (SynthMorph); other templates are placed only on CDMD sub_013. Talairach is not accepted.',
+      'This brain is MNI152NLin2009cAsym itself, so a coordinate in it is placed by scaling it by 0.9, with no registration; an unstated “MNI” is read as MNI152NLin2009cAsym. SPM12’s space is carried onto it through a registration (SynthMorph); no other template is offered. Talairach is not accepted.',
     caution:
       'The landing is a location on an average brain, not anyone’s peak and not what a brain does there.',
   },
@@ -58,14 +81,37 @@ export const fr: typeof en = {
   sphereCountScope: 'Ce comptage exclut les trajectoires du corps calleux.',
   sphereTracts: {
     lesion:
-      'Ces trajectoires reconstruites proviennent de l’atlas de population HCP1065. Une traversée de la lésion ne permet ni de compter les axones ni de mesurer une déconnexion.',
+      'Ces trajectoires reconstruites proviennent de l’atlas de population HCP1065. Une traversée de la lésion ne permet ni de compter les axones ni de mesurer une déconnexion. Presque aucune trajectoire corticospinale n’atteint l’aire du visage.',
     coordinate:
       'Ces trajectoires reconstruites proviennent de l’atlas de population HCP1065. Un passage à proximité de la coordonnée ne permet ni de compter les axones ni d’établir une connexion.',
   },
+  cuts: {
+    axes: {
+      off: 'Position (mm)',
+      sagittal: 'x MNI (mm)\u202f: − gauche / + droite',
+      coronal: 'y MNI (mm)\u202f: − postérieur / + antérieur',
+      axial: 'z MNI (mm)\u202f: − inférieur / + supérieur',
+      oblique: 'Décalage normal depuis l’origine MNI (mm)',
+    },
+    exactPositionAria: 'Position exacte de coupe en millimètres MNI',
+    unit: 'mm MNI',
+    frame: 'coordonnées MNI152NLin2009cAsym',
+    at: (position: string) => `${position}, MNI`,
+  },
+  mprSpace: 'MNI',
+  mprNote:
+    'Grille de 1\u202fmm d’un gabarit moyenné, à la taille dessinée · coordonnées MNI152NLin2009cAsym.',
+  centroid: 'Centroïde (MNI)',
+  centre: (point: string) => `Centre ${point}, MNI`,
+  lengths: 'Les longueurs sont à la taille dessinée, soit 0,9 de celles du gabarit.',
+  area: 'À la taille dessinée, soit 0,81 de l’aire du gabarit.',
+  volume: 'À la taille dessinée, soit 0,73 du volume du gabarit.',
+  sphere: 'Le rayon et le volume sont à la taille dessinée, soit 0,9 et 0,73 de ceux du gabarit.',
+  landed: (point: string) => `Placée en ${point} dans MNI152NLin2009cAsym`,
   provenance: (scale: string) =>
-    `La moyenne des IRM de 152 jeunes adultes, réduite d’un facteur ${scale} à la taille moyenne du cerveau des adultes de CDMD. La moyenne lisse ses plis et brouille son IRM, et il n’a pas de moelle épinière. Ses lobules cérébelleux sont la segmentation par CerebNet de l’IRM moyenne, qui ne montre plus les fissures des hémisphères. Ses faisceaux sont ceux d’un atlas moyen (HCP1065), et n’y ont pas été suivis. Les coordonnées et les cartes dans son propre espace y sont placées directement, sans recalage ; celles de l’espace de SPM12, par un recalage.`,
+    `La moyenne des IRM de 152 jeunes adultes, réduite d’un facteur ${scale} à la taille moyenne du cerveau des adultes de CDMD. La moyenne lisse ses plis et brouille son IRM, et il n’a pas de moelle épinière. Ses lobules cérébelleux sont la segmentation par CerebNet de l’IRM moyenne, qui ne montre plus les fissures des hémisphères. Ses faisceaux sont ceux d’un atlas moyen (HCP1065), et n’y ont pas été suivis. Les coordonnées et les cartes dans son propre espace y sont placées directement, sans recalage ; celles de l’espace de SPM12, par un recalage. Les positions de coupe et les coordonnées sont dans ses propres millimètres\u202f; les aires, les volumes, les longueurs et la barre d’échelle sont à la taille dessinée.`,
   coordinateCaveat:
-    'Un emplacement sur un cerveau moyen : ni le pic propre de quelqu’un, ni ce qu’un cerveau fait à cet endroit.',
+    'Un emplacement sur un cerveau moyen : ni le pic propre de quelqu’un, ni ce qu’un cerveau fait à cet endroit. Le rayon de 5\u202fmm de la sphère est à la taille dessinée, 5,6\u202fmm à celle du gabarit.',
   deficitsElsewhere: (count: number) =>
     `${count} ${count > 1 ? 'autres profils cartographient' : 'autre profil cartographie'} des structures que ce gabarit n’a pas, et ${count > 1 ? 'ne sont' : 'n’est'} que sur CDMD sub_013.`,
   circuitsElsewhere: (count: number) =>
@@ -87,15 +133,15 @@ export const fr: typeof en = {
     scope:
       'La substance blanche d’un atlas moyen, construit à partir de 1\u202f065 autres personnes.',
     shows:
-      '23 faisceaux de substance blanche d’un atlas moyen de population, placés sur le gabarit par sa seule mise à l’échelle, sans recalage\u202f: l’atlas et le gabarit partagent un même espace. La couleur suit la direction locale\u202f: rouge gauche–droite, vert avant–arrière, bleu haut–bas.',
+      '23 faisceaux de substance blanche d’un atlas moyen de population, placés sur le gabarit par sa seule mise à l’échelle, sans recalage\u202f: l’atlas et le gabarit partagent un même espace. La couleur suit l’orientation locale\u202f: rouge gauche–droite, vert avant–arrière, bleu haut–bas.',
     source:
       'L’atlas de tractographie moyen de population HCP1065 (Yeh 2022\u202f; CC BY-SA 4.0), construit à partir des IRM de diffusion de 1\u202f065 jeunes adultes du Human Connectome Project. Une trajectoire sur quatre est conservée, et chacune est raccourcie à ses extrémités pour rester dans le cerveau. Le faisceau longitudinal supérieur y est en trois parties et le corps calleux entier.',
     caution:
-      'Une moyenne de 1\u202f065 personnes, qui n’a été suivie dans aucun cerveau\u202f: les voies de personne ne passent exactement ici, et une moyenne cache leur variabilité. Le nombre de trajectoires est la densité propre de l’atlas, et non un nombre d’axones ni la force d’une connexion. Ni carte de FA ni profil de faisceau ne sont publiés pour le gabarit.',
+      'Une moyenne de 1\u202f065 personnes, qui n’a été suivie dans aucun cerveau\u202f: les voies de personne ne passent exactement ici, et une moyenne cache leur variabilité. Le nombre de trajectoires est la densité propre de l’atlas, et non un nombre d’axones ni la force d’une connexion. Presque aucune trajectoire corticospinale n’atteint l’aire du visage. Le cingulum comprend ses parties parahippocampiques, presque absentes du faisceau MGH CDMD. Ni carte de FA ni profil de faisceau ne sont publiés pour le gabarit.',
   },
   coordinate: {
     source:
-      'Ce cerveau est MNI152NLin2009cAsym lui-même : une coordonnée de cet espace y est placée en la multipliant par 0,9, sans recalage ; un « MNI » sans précision est lu comme MNI152NLin2009cAsym. L’espace de SPM12 y est reporté par un recalage (SynthMorph) ; les autres gabarits ne sont placés que sur CDMD sub_013. Talairach n’est pas accepté.',
+      'Ce cerveau est MNI152NLin2009cAsym lui-même : une coordonnée de cet espace y est placée en la multipliant par 0,9, sans recalage ; un « MNI » sans précision est lu comme MNI152NLin2009cAsym. L’espace de SPM12 y est reporté par un recalage (SynthMorph) ; aucun autre gabarit n’est proposé. Talairach n’est pas accepté.',
     caution:
       'Le point d’arrivée est un emplacement sur un cerveau moyen, et non le pic de quelqu’un ni ce qu’un cerveau fait à cet endroit.',
   },

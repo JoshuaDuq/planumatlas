@@ -2,11 +2,13 @@
   A tract's profile, the Tracts tab's detail: its name, how many streamlines
   this tracking run has on each side or segment and, once drawn, their lengths; the cortical regions
   its ends reach; MRI with tracts; how the ends were counted, last. Data first, method after.
+  Under the counts, the streamlines another tract also holds and what this bundle leaves out.
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
   import type { TractEnds } from '../../lib/core/diffusion/ends.ts';
   import { grouped, percent, withUnit, decimal } from '../../lib/core/format.ts';
+  import { en, fr } from '../../lib/core/i18n/areas/tract-profile.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import { regionWithSide } from '../../lib/core/lesion/report.ts';
   import { bundleName, isWhole, lengthSummary, tractRowName } from '../../lib/core/tracts.ts';
@@ -51,6 +53,17 @@
   }
   const drawn = $derived(new Map(snapshot.filter((b) => b.visible).map((b) => [b.catalogId, b])));
   const floor = $derived(percent(ends.minimum_share, lang));
+  const words = $derived(lang === 'fr' ? fr : en);
+  const note = $derived(
+    row.key in words.notes ? words.notes[row.key as keyof typeof words.notes] : null,
+  );
+  /** Another tract that holds streamlines of this one, with the count on each side. */
+  const shared = $derived.by(() => {
+    const [left, right] = row.members.map(({ bundle }) => ends.bundles[bundle.id]!.shared[0]);
+    if (!left || !right) return null;
+    const tract = left[0].replace(/-left$/, '') as keyof typeof words.tracts;
+    return words.shared(words.tracts[tract], grouped(left[1]), grouped(right[1]));
+  });
   const filtered = $derived(
     row.members.some(({ bundle }) => {
       const metrics = drawn.get(bundle.id);
@@ -108,6 +121,8 @@
   {:else if !segmented}
     {@render runs()}
   {/if}
+  {#if shared}<p class="runs">{shared}</p>{/if}
+  {#if note}<p class="runs">{note}</p>{/if}
   <section class="ends">
     <h3>{text.endsHeading}</h3>
     {#if filtered}<p class="note scope">{text.endsUnfiltered}</p>{/if}
