@@ -258,7 +258,19 @@ def read_territory_field(config, territory_grid, vertices, white, faces, labels)
     return partition_vertex_labels(faces, labels, indices), indices
 
 
-def validate_atlas(config, atlas, records):
+def pial_openness(config):
+    """Each hemisphere's openness, on the pial surface every cortical atlas divides."""
+    openness = {}
+    for prefix in ("lh", "rh"):
+        vertices, faces = read_geometry(config["source_directory"] / "surf" / f"{prefix}.pial")
+        openness[prefix] = cortical_openness(
+            trimesh.Trimesh(vertices=vertices, faces=faces, process=False),
+            **config["appearance"]["occlusion"],
+        )
+    return openness
+
+
+def validate_atlas(config, atlas, records, source_openness):
     path = config["output_directory"] / f"cortex-{atlas['id']}.glb"
     meshes = read_meshes(path)
     # The spans the file says its shading fields were quantized over. Reading
@@ -302,10 +314,7 @@ def validate_atlas(config, atlas, records):
             faces, labels,
             read_morph_data(config["source_directory"] / "surf" / f"{prefix}.sulc"),
         )
-        openness = partition_vertex_field(faces, labels, cortical_openness(
-            trimesh.Trimesh(vertices=vertices, faces=faces, process=False),
-            **config["appearance"]["occlusion"],
-        ))
+        openness = partition_vertex_field(faces, labels, source_openness[prefix])
         white, _ = read_geometry(config["source_directory"] / "surf" / f"{prefix}.white")
         coordinates = nib.affines.apply_affine(
             np.linalg.inv(mri.header.get_vox2ras_tkr()), (vertices + white) / 2
@@ -1083,8 +1092,9 @@ def main():
     layers = validate_layers(config, manifest, tissues)
     files = validate_published_files(config, manifest)
     validate_manifest(config, manifest, nextbrain_source)
+    openness = pial_openness(config)
     atlases = [
-        validate_atlas(config, atlas, manifest["regions"]) for atlas in config["atlases"]
+        validate_atlas(config, atlas, manifest["regions"], openness) for atlas in config["atlases"]
     ]
     # The viewer decodes every cortical file with the manifest's spans, not the file's.
     for atlas in atlases:

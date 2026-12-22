@@ -44,6 +44,12 @@ STRUCTURES = {
 }
 
 
+@cache
+def lesion_association_ids():
+    evidence = yaml.safe_load(NEUROPSYCHOLOGY.read_text(encoding="utf-8"))
+    return frozenset(association["id"] for association in evidence["associations"])
+
+
 def read_definition(path=DEFINITION):
     definition = yaml.safe_load(path.read_text(encoding="utf-8"))
     sources = definition["sources"]
@@ -53,10 +59,7 @@ def read_definition(path=DEFINITION):
             raise ValueError(f"Source {key} needs a short name, citation, DOI, PMID and licence")
     if definition["scores_source"] not in sources:
         raise ValueError(f"Unknown scores source {definition['scores_source']}")
-    associations = {
-        association["id"]
-        for association in yaml.safe_load(NEUROPSYCHOLOGY.read_text(encoding="utf-8"))["associations"]
-    }
+    associations = lesion_association_ids()
     groups = set()
     for group in definition["groups"]:
         for field in ("id", "name", "name_fr"):

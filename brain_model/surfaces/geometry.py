@@ -50,8 +50,11 @@ def validate_surface(vertices, faces, labels):
 
 
 def partition_edges(mixed_faces):
-    edges = np.sort(mixed_faces[:, [[0, 1], [1, 2], [2, 0]]], axis=2)
-    return np.unique(edges.reshape(-1, 2), axis=0, return_inverse=True)
+    edges = np.sort(mixed_faces[:, [[0, 1], [1, 2], [2, 0]]], axis=2).reshape(-1, 2)
+    # One integer per edge, in the edges' own order: sorting rows is far slower.
+    keys = edges[:, 0].astype(np.int64) * (int(edges.max(initial=0)) + 1) + edges[:, 1]
+    _, first, inverse = np.unique(keys, return_index=True, return_inverse=True)
+    return edges[first], inverse
 
 
 def partition_vertex_field(faces, labels, values):
