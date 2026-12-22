@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import evaluation from '../../../../../data/your-scan-evaluation.json';
 import type { Region } from '../../types/index.ts';
+import { en as scanEn, fr as scanFr } from '../i18n/areas/scan.ts';
+import { en as statisticsEn, fr as statisticsFr } from '../i18n/areas/statistics.ts';
 import { describeRegion, unknownRegion } from '../user-scan/mindsnap.ts';
 import type { ScanStatistics } from '../user-scan/statistics.ts';
 import { statisticsSheet, type StatisticsTable } from './statistics.ts';
@@ -85,9 +88,10 @@ describe('the Statistics sheet', () => {
 
   it('gives a subject folder’s structures aseg.stats’ corrected volumes to the tenth, and says which volumes it shows', () => {
     const counted = sheet(registered);
-    expect(counted.structuresNote).toBe(
-      `Voxel counts at 1${NNBSP}mm³, without the partial-volume correction of aseg.stats’ Volume_mm3.`,
-    );
+    const counts = `Voxel counts at 1${NNBSP}mm³, without the partial-volume correction of aseg.stats’ Volume_mm3.`;
+    expect(counted.structuresNote).toBe(`${counts} ${statisticsEn.structuresAgreement}`);
+    // A folder without norm.mgz: its labels are FreeSurfer's own.
+    expect(sheet({ ...registered, cortex: 'subject' }).structuresNote).toBe(counts);
     const corrected: ScanStatistics = {
       ...registered,
       cortex: 'subject',
@@ -110,6 +114,70 @@ describe('the Statistics sheet', () => {
     const fr = sheet(corrected, 'fr');
     expect(texts(fr.midline)).toEqual([['Tronc cérébral', `24${NNBSP}853,7${NNBSP}mm³`]]);
     expect(fr.structuresNote).toContain('Corrigés de l’effet de volume partiel');
+  });
+
+  it('quotes the test scans’ differences from FreeSurfer as data/your-scan-evaluation.json gives them', () => {
+    const { scans } = evaluation;
+    type Scan = (typeof scans)[number];
+    const volumes = (scan: Scan, name: keyof Scan['structures']) =>
+      scan.structures[name] as [number, number];
+    const smaller = (scan: Scan, name: keyof Scan['structures']) => {
+      const [reference, route] = volumes(scan, name);
+      return (1 - route / reference) * 100;
+    };
+    const median = (name: keyof Scan['structures']) => {
+      const values = scans.map((scan) => smaller(scan, name)).sort((a, b) => a - b);
+      return Math.round(values[(values.length - 1) / 2]!);
+    };
+    const range = (values: number[]) =>
+      `${Math.round(Math.min(...values))}–${Math.round(Math.max(...values))}%`;
+    const shrunk = (name: 'Left-Caudate' | 'Right-Caudate') =>
+      scans.filter((scan) => smaller(scan, name) > 25);
+    const left = shrunk('Left-Caudate');
+    const right = shrunk('Right-Caudate');
+    const older = scans.filter(({ age }) => age >= 70);
+    expect([left.length, right.length, older.length]).toEqual([4, 2, 9]);
+    expect(left.every((scan) => older.includes(scan))).toBe(true);
+    expect(right.every((scan) => left.includes(scan))).toBe(true);
+    // Whether the left is smaller against the right than FreeSurfer has it.
+    const asymmetry = (scan: Scan, name: 'Thalamus' | 'Putamen' | 'Caudate', of: 0 | 1) => {
+      const [l, r] = [volumes(scan, `Left-${name}`)[of], volumes(scan, `Right-${name}`)[of]];
+      return (l - r) / (l + r);
+    };
+    for (const name of ['Thalamus', 'Putamen', 'Caudate'] as const)
+      expect(
+        scans.filter((scan) => asymmetry(scan, name, 1) < asymmetry(scan, name, 0)),
+        name,
+      ).toHaveLength(20);
+    for (const words of [
+      `accumbens was a median ${median('Left-Accumbens-area')}% smaller than FreeSurfer 8.2’s on the left and ${median('Right-Accumbens-area')}% on the right`,
+      `hippocampus ${median('Left-Hippocampus')}% and ${median('Right-Hippocampus')}%`,
+      `left caudate was ${range(left.map((scan) => smaller(scan, 'Left-Caudate')))} smaller`,
+      `right was ${range(right.map((scan) => smaller(scan, 'Right-Caudate')))} smaller`,
+      'four of the nine adults aged 70 or over',
+      'each smaller than FreeSurfer’s in 20 of the 21 scans',
+    ])
+      expect(statisticsEn.structuresAgreement).toContain(words);
+  });
+
+  it('says of a T1 alone which adults the method was tested on, wherever its limits are said', () => {
+    const ages = evaluation.scans.map(({ age }) => age).sort((a, b) => a - b);
+    // Nobody was tested between the two groups.
+    const second = ages.findIndex((age, index) => age - ages[index - 1]! > 20);
+    expect(statisticsEn.tested).toContain(
+      `${ages.length} healthy adults aged ${ages[0]} to ${ages[second - 1]} and ${ages[second]} to ${ages.at(-1)} at`,
+    );
+    for (const [sheet, words] of [
+      [statisticsEn, scanEn],
+      [statisticsFr, scanFr],
+    ] as const) {
+      expect(sheet.lead(false)).toContain(sheet.tested);
+      expect(sheet.lead(true)).not.toContain(sheet.tested);
+      expect(sheet.structuresAgreement).toContain(sheet.asymmetry);
+      expect(words.dialog.limitsBody).toContain(sheet.tested);
+      expect(words.about.scan.caution).toContain(`${sheet.tested} ${sheet.asymmetry}`);
+      expect(words.about.subject.caution).not.toContain(sheet.tested);
+    }
   });
 
   it('lists FreeSurfer’s global volumes it carries in aseg.stats’ order, each under its name there, a hemispheric one with its sides', () => {

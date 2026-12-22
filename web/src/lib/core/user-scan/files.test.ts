@@ -8,6 +8,7 @@ import { BrainSections } from '../../engine/slices/sections.ts';
 import { loadVolume, type VolumeFile } from '../../engine/slices/volume.ts';
 import { tableRows } from '../../engine/user-map/table-solids.ts';
 import { SCAN_ANATOMY, serveLocalAnatomy } from '../assets/local-anatomy.ts';
+import { en as statisticsEn } from '../i18n/areas/statistics.ts';
 import {
   buildAnatomy,
   GRID,
@@ -397,6 +398,9 @@ describe('the export of a scan without fitted surfaces', () => {
     expect(readme).toContain('Exported: 2026-12-08');
     expect(readme).not.toMatch(/csv/i);
     expect(readme).toContain('Estimated in a browser by a research method.');
+    const running = readme.replaceAll('\n', ' ');
+    expect(running).toContain(statisticsEn.tested);
+    expect(running).toContain(statisticsEn.asymmetry);
     expect(readme).toContain('Planum opens it again from Open your scan');
     expect(readme).not.toContain('surf/');
     const { codes, t1 } = syntheticScan();

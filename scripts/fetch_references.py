@@ -74,6 +74,7 @@ DOI_IN_MARKDOWN = re.compile(r"\[doi:(10\.[^\]]+)\]")
 PMID_IN_MARKDOWN = re.compile(r"\bPMID (\d+)\b")
 # "Cereb Cortex. 2006 Oct;16(10):1529" -> volume 16, first page 1529.
 NOTICE_LOCATION = re.compile(r";\s*(\d+)(?:\([^)]*\))?:\s*([A-Za-z]?\d+)")
+NOTICE_DOI = re.compile(r"\bdoi: (10\.\S+?)\.?$")
 
 
 def get(url, service="eutils"):
@@ -166,6 +167,8 @@ def published_citations():
     index = json.loads((ROOT / "public/models/anatomies.json").read_text(encoding="utf-8"))
     for anatomy in index["anatomies"]:
         walk(json.loads((ROOT / f"public/models/{anatomy['id']}/manifest.json").read_text(encoding="utf-8")), "")
+        effects = json.loads((ROOT / f"public/models/{anatomy['id']}/disorder-effects.json").read_text(encoding="utf-8"))
+        pmids.update(str(study["pmid"]) for disorder in effects["disorders"] for study in disorder["measures"].values())
     for catalog in sorted(ROOT.glob("data/diffusion-*.yaml")):
         cite(yaml.safe_load(catalog.read_text(encoding="utf-8"))["source"])
     return dois, pmids
@@ -249,6 +252,11 @@ def notices(article, doi, title, issn):
             items = crossref("", **{"query.bibliographic": title, "filter": f"issn:{issn}", "rows": 20})["items"]
             match = [{"type": kind, "doi": item["DOI"].lower()} for item in items
                      if item.get("volume") == volume and item.get("page", "").split("-")[0] == page]
+        if not match and (printed := NOTICE_DOI.search(citation)):
+            # PubMed prints the notice's own DOI, which Crossref links to nothing.
+            item = crossref(urllib.parse.quote(printed[1]))
+            if item.get("volume") == volume and item.get("page", "").split("-")[0] == page:
+                match = [{"type": kind, "doi": item["DOI"].lower()}]
         if len(match) != 1:
             raise ValueError(f"Cannot resolve the {kind} '{citation}' to one DOI")
         notice_doi = match[0]["doi"]

@@ -50,6 +50,24 @@ def test_a_notice_needs_exactly_one_matching_doi(monkeypatch, matches):
         references.notices(article, None, "Paper", "1234")
 
 
+@pytest.mark.parametrize("page, resolved", [("1049-1049", True), ("12", False)])
+def test_a_doi_printed_in_the_citation_counts_once_crossref_confirms_it(monkeypatch, page, resolved):
+    citation = "Journal. 2016 Oct 1;173(10):1049. doi: 10.1/2016.17310correction."
+    article = article_with_notice("ErratumIn", citation)
+
+    def crossref(path, **query):
+        return {"DOI": "10.1/2016.17310Correction", "volume": "173", "page": page} if path else {"items": []}
+
+    monkeypatch.setattr(references, "crossref", crossref)
+    if resolved:
+        assert references.notices(article, "10.1/paper", "Paper", "1234") == [
+            {"type": "erratum", "citation": citation, "doi": "10.1/2016.17310correction", "pmid": "123"},
+        ]
+    else:
+        with pytest.raises(ValueError, match="Cannot resolve the erratum"):
+            references.notices(article, "10.1/paper", "Paper", "1234")
+
+
 def test_pubmed_keeps_a_partial_date_and_a_collective_author():
     issue = ET.fromstring("<Issue><PubDate><Year>2006</Year><Month>Oct</Month></PubDate></Issue>")
     author = ET.fromstring("<Author><CollectiveName>Study Group</CollectiveName></Author>")

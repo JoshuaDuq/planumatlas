@@ -7,7 +7,7 @@ import domainsFile from '../../../../public/models/cdmd/neuropsych-domains.json'
 import { validateNeuropsychDomains } from '../../lib/core/catalog/neuropsych-domains.ts';
 import type { NeuropsychDomains } from '../../lib/core/catalog/neuropsych-domains.ts';
 import { createFakeEngine } from '../../lib/engine/fake.ts';
-import type { FakeEngine } from '../../lib/engine/fake.ts';
+import type { FakeEngine, FakeEngineOptions } from '../../lib/engine/fake.ts';
 import type { Manifest } from '../../lib/types/index.ts';
 import { AXE_RUNS, expectAxeCleanOnce } from '../../lib/ui/a11y-test-support.ts';
 import { attachAnnouncer } from '../../lib/ui/announcer.svelte.ts';
@@ -39,6 +39,7 @@ export interface Shell {
     hash?: string;
     start?: boolean;
     tractAnatomy?: string;
+    tractBundles?: FakeEngineOptions['tractBundles'];
     firstVisit?: boolean;
     detailTip?: boolean;
   }): Promise<void>;
@@ -57,6 +58,7 @@ export function createShell(): Shell {
       hash = '',
       start = true,
       tractAnatomy,
+      tractBundles,
       firstVisit = false,
       detailTip = false,
     }: Parameters<Shell['open']>[0] = {}) {
@@ -77,6 +79,7 @@ export function createShell(): Shell {
         domains: domains as never,
         canvas,
         ...(tractAnatomy && { tractAnatomy }),
+        ...(tractBundles && { tractBundles }),
       });
       shell.app = createApp();
       mounted = mount(AppShell, { target: shell.target, ...shellOptions(shell.app) });

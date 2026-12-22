@@ -4,7 +4,13 @@ import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { readRepoJson, readRepoYaml, repoRoot } from '../../../../test/repo.ts';
 import type { ClinicalData } from '../clinical/types.ts';
-import { citationFields, identifiersOf } from '../panels/citations.ts';
+import type { DisorderEffects } from '../catalog/disorder-effects.ts';
+import {
+  citationFields,
+  disorderLinks,
+  identifiersOf,
+  METHOD_CITATIONS,
+} from '../panels/citations.ts';
 import type { CircuitData } from './catalog.ts';
 
 interface Work {
@@ -50,13 +56,18 @@ const { source: ftract } = readRepoYaml<{ source: Source }>('config/stimulation-
 const bodyMap = readRepoYaml<{ citations: Source[] }>('config/body-map.yaml');
 const languageNetwork = readRepoYaml<{ citations: Source[] }>('config/language-network.yaml');
 const bibliography = readFileSync(resolve(repoRoot, 'docs/reference/references.md'), 'utf8');
-// What the published manifests' citation fields and the tract catalogs' sources cite.
+// What the published manifests' citation fields, the disorder studies, the tract catalogs' sources
+// and the methods citations.ts names cite.
 const published = [
   ...readRepoJson<{ anatomies: { id: string }[] }>(
     'public/models/anatomies.json',
-  ).anatomies.flatMap(({ id }) =>
-    citationFields(readRepoJson(`public/models/${id}/manifest.json`)),
-  ),
+  ).anatomies.flatMap(({ id }) => [
+    ...citationFields(readRepoJson(`public/models/${id}/manifest.json`)),
+    ...readRepoJson<DisorderEffects>(`public/models/${id}/disorder-effects.json`).disorders.flatMap(
+      disorderLinks,
+    ),
+  ]),
+  ...METHOD_CITATIONS,
   ...readdirSync(resolve(repoRoot, 'data'))
     .filter((file) => /^diffusion-.+\.yaml$/.test(file))
     .map((file) => readRepoYaml<{ source: string }>(`data/${file}`).source),
@@ -193,7 +204,9 @@ test('the bibliography names the work each PMID and DOI identify, with its issue
       `${pmid}: first author`,
     );
     assert.equal(Number(year), issueYear(work), `${pmid}: year`);
-    uncorrected(work, pmid);
+    for (const { doi: notice } of work.corrections) {
+      assert.ok(line.includes(`(https://doi.org/${notice})`), `${pmid}: correction ${notice}`);
+    }
   }
 });
 
