@@ -545,6 +545,7 @@ describe('published clinical content: fixed values', () => {
       'aseg:left:13',
       'nextbrain:left:79',
       'nextbrain:right:10384',
+      'nextbrain:right:19001',
     ]);
     assert.deepEqual(catalog.mappedRegions('hypersomnia'), ['aseg:left:10', 'aseg:right:49']);
     assert.deepEqual(catalog.mappedRegions('saccadic-dysmetria'), [
@@ -592,6 +593,48 @@ describe('published clinical content: fixed values', () => {
     for (const side of ['left:578', 'right:10578']) {
       assert.deepEqual(catalog.forRegion(`nextbrain:${side}`), [], side);
     }
+  });
+
+  test('a brainstem lesion colours the separately labelled part it reached', () => {
+    const painted = (deficit: string, finding: string) => [
+      ...catalog.paint(deficit, finding).paint.colors.keys(),
+    ];
+    // NextBrain's pons label leaves out the pontine nuclei, which lie in the basal pons.
+    const nuclei = ['nextbrain:left:414', 'nextbrain:right:10414'];
+    const pontineNuclei = (deficit: string, finding: string) =>
+      painted(deficit, finding).filter((id) => nuclei.includes(id));
+    for (const [deficit, finding] of [
+      ['dysarthria', 'dysarthria-corticobulbar'],
+      ['locked-in', 'locked-in-pontine'],
+      ['ocular-bobbing', 'ocular-bobbing-pontine'],
+      ['volitional-facial-paresis', 'volitional-facial-paresis-pontine'],
+      ['symptomatic-palatal-tremor', 'symptomatic-palatal-tremor-pons'],
+    ] as const) {
+      assert.deepEqual(pontineNuclei(deficit, finding), nuclei, finding);
+    }
+    assert.deepEqual(pontineNuclei('peduncular-hallucinosis', 'peduncular-hallucinosis-pontine'), [
+      nuclei[1],
+    ]);
+    assert.deepEqual(
+      pontineNuclei('supernumerary-phantom-limb', 'supernumerary-phantom-limb-pontine'),
+      [nuclei[0]],
+    );
+    // Tegmental lesions spare the basal pons.
+    for (const [deficit, finding] of [
+      ['gaze-evoked-nystagmus', 'gaze-evoked-nystagmus-pontine'],
+      ['acquired-pendular-nystagmus', 'acquired-pendular-nystagmus-acute-pons'],
+      ['acquired-pendular-nystagmus', 'acquired-pendular-nystagmus-delayed-pons'],
+      ['emotional-facial-paresis', 'emotional-facial-paresis-network'],
+      ['musical-hallucinations', 'musical-hallucinations-left-pontine'],
+      ['ocular-flutter', 'ocular-flutter-pontine-tegmentum'],
+      ['ocular-tilt-reaction', 'ocular-tilt-reaction-pontine'],
+    ] as const) {
+      assert.deepEqual(pontineNuclei(deficit, finding), [], finding);
+    }
+    assert.deepEqual(painted('micrographia', 'micrographia-midbrain'), [
+      'nextbrain:right:10384',
+      'nextbrain:right:19001',
+    ]);
   });
 
   test('reading and mood findings distinguish direct lesions from failed or indirect localizations', () => {
