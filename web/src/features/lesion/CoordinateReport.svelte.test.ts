@@ -113,6 +113,7 @@ async function mount(
       lesion,
       cortex: { hold: createCortexHold({ opacity: 1, setOpacity() {} }), seeThrough: 0.3 },
       associations: [],
+      gatherers: new Map(),
       domains: { groups: [], domains: [], regions: {} } as never,
       deficitGroup: () => 'none',
     });

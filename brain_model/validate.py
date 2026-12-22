@@ -20,7 +20,7 @@ from .gltf.encode import (
     recorded_field_ranges,
 )
 from .gltf.export import compact_region
-from .labels import cerebellum, nextbrain, white_matter
+from .labels import cerebellum, nextbrain, white_matter, whole_shapes
 from .labels.placement import OPENNESS_TIE
 from .labels.volumes import conformed_grid
 from .layers import (
@@ -503,9 +503,12 @@ def validate_sides(sides, volume, affine, partner_of):
 
 def validate_structure_layer(
     path, volume, affine, labels, smoothing, tolerance, partner_of=None,
-    label_key="source_label_id", checked_elsewhere=frozenset(),
+    label_key="source_label_id", checked_elsewhere=frozenset(), shapes=None,
 ):
-    """Each mesh against its label's voxels, but those another layer publishes and checks."""
+    """Each mesh against its label's voxels, but those another layer publishes and checks.
+
+    A label in `shapes` is held to the surface it is drawn with instead (whole_shapes.load).
+    """
     meshes = {
         region_id: mesh for region_id, mesh in read_meshes(path).items()
         if region_id not in checked_elsewhere
@@ -517,29 +520,41 @@ def validate_structure_layer(
     boxes = label_boxes(volume)
     for region_id, mesh in meshes.items():
         label = mesh.metadata[label_key]
+        if label is None and mesh.metadata["atlas"] == nextbrain.ATLAS_ID:
+            label = nextbrain.index_of(region_id)
         found.add(label)
         if label not in boxes:
             raise ValueError(f"Structure label {label} is absent: {region_id}")
         crop, local = volume[boxes[label]], box_affine(affine, boxes[label])
         # Inverse of (R,S,-A)/1000; compare to the actual source segmentation.
         ras = mesh.vertices[:, [0, 2, 1]] * [1000, -1000, 1000]
-        reference = extract_structure(crop, label, local)
+        fitted = shapes[label][0] if shapes and label in shapes else None
+        reference = fitted if fitted is not None else extract_structure(crop, label, local)
         if not np.array_equal(reference.faces, mesh.faces):
             raise ValueError(f"Structure export changed triangle topology: {region_id}")
         displacement = float(np.linalg.norm(ras - reference.vertices, axis=1).max())
-        if displacement > maximum + tolerance:
-            raise ValueError(
-                f"Structure display exceeded its displacement bound: {region_id}"
-            )
-        if abs(displacement - mesh.metadata["display_maximum_displacement_mm"]) > tolerance:
-            raise ValueError(f"Structure displacement metadata mismatch: {region_id}")
-        # Smoothing may round the staircase off, never carry the surface across
-        # a voxel centre: every source voxel stays on the side it was on.
-        misplaced = len(misclassified_voxels(ras, mesh.faces, crop == label, local))
-        if misplaced:
-            raise ValueError(
-                f"Structure display moved {misplaced} voxel centres across: {region_id}"
-            )
+        if fitted is not None:
+            if displacement > tolerance:
+                raise ValueError(f"Structure differs from its whole shape: {region_id}")
+            checked = {"whole_shape": True}
+        else:
+            if displacement > maximum + tolerance:
+                raise ValueError(
+                    f"Structure display exceeded its displacement bound: {region_id}"
+                )
+            if abs(displacement - mesh.metadata["display_maximum_displacement_mm"]) > tolerance:
+                raise ValueError(f"Structure displacement metadata mismatch: {region_id}")
+            # Smoothing may round the staircase off, never carry the surface across
+            # a voxel centre: every source voxel stays on the side it was on.
+            misplaced = len(misclassified_voxels(ras, mesh.faces, crop == label, local))
+            if misplaced:
+                raise ValueError(
+                    f"Structure display moved {misplaced} voxel centres across: {region_id}"
+                )
+            checked = {
+                "maximum_display_displacement_mm": displacement,
+                "misclassified_voxel_centres": misplaced,
+            }
         # Observed, not assumed, and the same demand at either detail level: a
         # structure must enclose its own label, with its outside facing out.
         # Where its voxels pinch, they pinch; that costs the surface its
@@ -560,8 +575,7 @@ def validate_structure_layer(
             {
                 "id": region_id,
                 **closure,
-                "maximum_display_displacement_mm": displacement,
-                "misclassified_voxel_centres": misplaced,
+                **checked,
                 "mesh_volume_mm3": float(mesh.volume * 1e9),
             }
         )
@@ -602,7 +616,7 @@ def validate_structures(config):
 
 
 def validate_nextbrain_structures(config, nextbrain_source):
-    grid, table = nextbrain_source
+    grid, table = nextbrain.drawn(config, *nextbrain_source)
     minimum = config[nextbrain.ATLAS_ID]["minimum_mesh_volume_mm3"]
     path = config["output_directory"] / "nextbrain.glb"
     # The teaching units drawn on this level too are checked against their source in learning.glb;
@@ -630,6 +644,8 @@ def validate_nextbrain_structures(config, nextbrain_source):
         != recorded_field_ranges(overview).get("_OPENNESS")
     ):
         raise ValueError("NextBrain's copies quantize openness over another span")
+    shapes = whole_shapes.load(config)
+    whole_shapes.validate_placement(shapes, grid, config[nextbrain.ATLAS_ID]["whole_shapes"])
     return validate_structure_layer(
         path,
         grid.labels,
@@ -639,34 +655,28 @@ def validate_nextbrain_structures(config, nextbrain_source):
         config["validation"]["coordinate_tolerance_mm"],
         nextbrain.partner_of,
         checked_elsewhere=set(bridges),
+        shapes=shapes,
     )
 
 
 def expected_nextbrain_metadata(config, nextbrain_source):
-    grid, table = nextbrain_source
+    grid, table = nextbrain.drawn(config, *nextbrain_source)
     counts = np.bincount(grid.labels.ravel())
     minimum = config[nextbrain.ATLAS_ID]["minimum_mesh_volume_mm3"]
+    shapes = whole_shapes.load(config)
     regions = {}
     for index in nextbrain.meshed_indices(grid, table, minimum):
-        published = table[index][0]
-        name = nextbrain.structure_name_of(published)
-        hemisphere = nextbrain.hemisphere_of(index)
-        region_id = nextbrain.region_id_of(index)
-        regions[region_id] = {
-            "id": region_id,
-            "atlas": nextbrain.ATLAS_ID,
-            "hemisphere": hemisphere,
-            "source_label_id": index,
-            "source_name": name,
-            "source_published_name": published,
-            "label": f"{name.replace('_', ' ')} · {hemisphere}",
-            "kind": "structure",
+        regions[nextbrain.region_id_of(index)] = {
+            **nextbrain.solid_record(config, nextbrain_source[0], table, index),
             "voxel_count": int(counts[index]),
             "voxel_size_mm": grid.spacing_mm,
+            **({"whole_shape": shapes[index][1]} if index in shapes else {}),
         }
-        notes = nextbrain.region_notes(config, [index], nextbrain.merge_notes(config, index))
+        own = (whole_shapes.notes(config, shapes[index][1]) if index in shapes
+               else nextbrain.merge_notes(config, index))
+        notes = nextbrain.region_notes(config, [index], own)
         if notes:
-            regions[region_id]["notes"] = notes
+            regions[nextbrain.region_id_of(index)]["notes"] = notes
     return regions, grid
 
 
@@ -1065,6 +1075,8 @@ def main():
     nextbrain_source = None
     if nextbrain.is_declared(config):
         nextbrain.verify_procedure(config, provenance)
+        if whole_shapes.path(config):
+            whole_shapes.verify_source(config, provenance)
         nextbrain_source = nextbrain.load(config)
     manifest = json.loads((config["output_directory"] / "manifest.json").read_text(encoding="utf-8"))
     tissues = json.loads((config["output_directory"] / "tissue-labels.json").read_text(encoding="utf-8"))

@@ -12,6 +12,7 @@ import agreementFile from '../../../../public/models/cdmd/segmentation-agreement
 import type { SegmentationAgreement } from '../../lib/core/catalog/segmentation-agreement.ts';
 import connectivityFile from '../../../../public/models/cdmd/functional-connectivity.json';
 import { createCatalog } from '../../lib/core/catalog/catalog.ts';
+import type { RegionLabel } from '../../lib/core/catalog/labels.ts';
 import type { FunctionalConnectivity } from '../../lib/core/catalog/functional-connectivity.ts';
 import domainsFile from '../../../../public/models/cdmd/neuropsych-domains.json';
 import termsFile from '../../../../public/models/cdmd/neurosynth-terms.json';
@@ -30,6 +31,7 @@ import { expectAxeClean, withMedia } from '../../lib/ui/a11y-test-support.ts';
 import { attachAnnouncer } from '../../lib/ui/announcer.svelte.ts';
 import { FOCUS_TARGETS, requestFocus } from '../../lib/ui/focus.ts';
 import '../../app/layout.css';
+import Constituents from './Constituents.svelte';
 import ConnectivitySection from './ConnectivitySection.svelte';
 import DomainSection from './DomainSection.svelte';
 import NetworkSection from './NetworkSection.svelte';
@@ -1202,21 +1204,41 @@ describe('segmentation agreement', () => {
 });
 
 describe('constituents', () => {
-  test('a structure part is a button that opens it; a cut-only part is text with its tail', async () => {
+  test('a part a cut can show is a button that opens it; one too small for any cut is text', async () => {
     const calls: unknown[] = [];
     render(Fixture, { regionId: INNOMINATA, calls });
     const constituents = section('Parts');
     expect(text(constituents.querySelector('summary')!)).toMatch(/^Parts, \d+$/);
     constituents.open = true;
     const rows = [...constituents.querySelectorAll('li')];
-    const cutOnly = rows.filter((row) => !row.querySelector('button'));
-    expect(cutOnly.length).toBeGreaterThan(0);
-    expect(text(cutOnly[0]!)).toContain('Cut only');
-    const part = rows.find((row) => row.querySelector('button'))!;
-    (part.querySelector('button') as HTMLElement).click();
-    expect(calls).toHaveLength(1);
-    expect(String(calls[0])).toMatch(/^region:/);
+    for (const row of rows) (row.querySelector('button') as HTMLElement).click();
+    expect(calls).toEqual(['region:nextbrain:left:108', 'region:nextbrain:left:128']);
+    expect(rows.map(text).filter((row) => row.includes('Cut only'))).toHaveLength(1);
     expect(text(constituents)).toContain('Union of source regions.');
+  });
+
+  test('a part another part gathers is listed under that part; one on no cut is text', async () => {
+    const part = (id: string, more: Partial<Region> = {}) =>
+      ({ id, atlas: 'nextbrain', kind: 'tissue-region', hemisphere: 'left', ...more }) as Region;
+    const parts = new Map(
+      [
+        part('layer'),
+        part('subiculum'),
+        part('sliver', { cut_atlases: [] }),
+        part('field', { kind: 'structure', constituent_regions: ['layer'] }),
+      ].map((region) => [region.id, region]),
+    );
+    render(Constituents, {
+      region: part('hippocampus', { constituent_regions: [...parts.keys()] }),
+      lang: 'en',
+      get: (id: string) => ({ region: parts.get(id)! }),
+      label: (id: string) => ({ name: id }) as RegionLabel,
+      onregion: () => {},
+    });
+    const list = section('Parts');
+    expect(text(list.querySelector('summary')!)).toBe('Parts, 3');
+    expect([...list.querySelectorAll('button')].map(text)).toEqual(['subiculum', 'field']);
+    expect(text(list.querySelector('li > span:not(.constituent-set)')!)).toBe('sliver');
   });
 
   test('parts of one side show no side; parts of both name it to a reader and show a glyph', async () => {

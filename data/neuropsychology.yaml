@@ -19239,15 +19239,11 @@ associations:
       en: 'R.B. was one clinicopathological case with small lesions elsewhere. CA1 cell loss extended slightly into CA3 and the subiculum in two caudal sections. A later series reused R.B. as a comparator and found similar anterograde loss in another case with predominantly CA1 injury and limited subicular involvement. Its two cases with more extensive bilateral hippocampal formation injury had temporally graded retrograde amnesia extending over many years.'
       fr: 'R.B. était un cas clinicopathologique unique, avec de petites lésions en dehors de CA1. La perte neuronale de CA1 s’étendait légèrement à CA3 et au subiculum sur deux coupes caudales. Une série ultérieure a repris ses données comme point de comparaison et a retrouvé une amnésie antérograde semblable chez un autre patient dont l’atteinte prédominait dans CA1 et s’étendait légèrement au subiculum. Les deux cas avec une atteinte bilatérale plus étendue de la formation hippocampique présentaient une amnésie rétrograde avec un gradient temporel sur de nombreuses années.'
     mapping_note:
-      en: R.B. had pyramidal-cell loss along the length of CA1 in both hippocampi. The six atlas parcels approximate the uncal, rostral and caudal parts of that layer on both sides.
-      fr: Chez R.B., la perte de cellules pyramidales s’étendait le long de CA1 dans les deux hippocampes. Les six repères de l’atlas délimitent approximativement les portions uncale, rostrale et caudale de cette couche des deux côtés.
+      en: R.B. had pyramidal-cell loss along the length of CA1 in both hippocampi. The whole of CA1 is shown on each side; the loss was in its pyramidal layer.
+      fr: Chez R.B., la perte de cellules pyramidales s’étendait le long de CA1 dans les deux hippocampes. CA1 est affiché en entier de chaque côté ; la perte touchait sa couche pyramidale.
     mappings:
-      - {region: 'nextbrain:left:341', source_name: stratum_pyramidale_of_uncal_ca1}
-      - {region: 'nextbrain:left:345', source_name: stratum_pyramidale_of_rostral_ca1}
-      - {region: 'nextbrain:left:564', source_name: stratum_pyramidale_of_caudal_ca1}
-      - {region: 'nextbrain:right:10341', source_name: stratum_pyramidale_of_uncal_ca1}
-      - {region: 'nextbrain:right:10345', source_name: stratum_pyramidale_of_rostral_ca1}
-      - {region: 'nextbrain:right:10564', source_name: stratum_pyramidale_of_caudal_ca1}
+      - {region: 'nextbrain:left:9002', source_name: ca1}
+      - {region: 'nextbrain:right:19002', source_name: ca1}
     evidence:
       - {reference: zola-morgan-1986, role: supporting}
       - {reference: rempel-clower-1996, role: qualifying}

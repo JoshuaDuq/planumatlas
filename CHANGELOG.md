@@ -180,6 +180,20 @@ deployed from `main`, so it can run ahead of the latest numbered release.
 
 ### Changed
 
+- NextBrain draws each hippocampal field as one structure on each side: CA1, CA2–CA3, CA4 and the
+  dentate gyrus. Many of their layers are thinner than the scan's voxels and broke into pieces when
+  drawn alone. A cut and **Linked MRI** still show the layers, and a field's sheet lists them. The
+  guided circuits through the hippocampus and the hippocampal finding of amnesia mark whole fields. A
+  link to a layer opens its field when it has no cut.
+- The fornix is drawn from SuperSynth's segmentation of the same scan, on both brains and in the
+  NextBrain and teaching sets, because NextBrain's label broke into pieces.
+- Other thin NextBrain structures that broke into pieces, such as the tail of the caudate, take the
+  surface of the NextBrain atlas fitted to the brain. Volumes, centroids and the outlines in
+  **Linked MRI** still come from NextBrain's labels, and a note in the region's sheet says how the
+  structure was drawn.
+- **Parts** in a region's sheet opens every part a cut can show, those without a surface included.
+- On the MNI template, the subthalamic nucleus moves about 1 mm towards its place on the template's
+  T2 image. Its three parts change in size, the medial one most.
 - A cut and **Linked MRI** open midway between the thalami when no region is selected, and the cut's
   slider travels the anatomy instead of the empty space around it.
 - A tract opened by name is drawn without the two tracts the tab opens with. Tracts the reader ticked
@@ -284,10 +298,10 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   mediodorsal case, and supplementary motor area syndrome has a finding for injury to the frontal aslant
   tract.
 - Several findings colour fewer or narrower regions where the study did not support the whole parcel:
-  hippocampal amnesia marks CA1's pyramidal layer rather than the whole hippocampus, abulia the caudate
+  hippocampal amnesia marks CA1 rather than the whole hippocampus, abulia the caudate
   heads, and nine findings whose results were exploratory, in white matter or unplaced no longer colour
   a region. Coma marks the injured pontine and midbrain levels rather than individual arousal nuclei.
-- The **Functions** lesion checks follow the revised findings. Findings now drawn on NextBrain's nuclei,
+- The **Functions** lesion checks follow the revised findings. Findings now drawn on NextBrain's structures,
   such as CA1 for amnesia and the caudate heads for abulia, are listed without a measured coverage.
 - The **Take the tour** invitation on the stage has a **×** that dismisses it for good.
 - While a deficit's map is on the brain, the **Deficits** list names it under **On the brain** with

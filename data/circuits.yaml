@@ -2602,8 +2602,8 @@ circuits:
       en: Follow fibres from the left entorhinal cortex through the subiculum to caudal hippocampal field CA1.
       fr: Suivez les fibres du cortex entorhinal gauche jusqu’à la partie caudale du champ hippocampique CA1 en passant par le subiculum.
     route:
-      en: Left entorhinal cortex → through the left caudal subiculum → left caudal CA1 (stratum lacunosum-moleculare landmark)
-      fr: Cortex entorhinal gauche → traversée du subiculum caudal gauche → champ CA1 caudal gauche (repéré par le stratum lacunosum-moleculare)
+      en: Left entorhinal cortex → through the left caudal subiculum → left caudal CA1 (whole CA1 as the landmark)
+      fr: Cortex entorhinal gauche → traversée du subiculum caudal gauche → champ CA1 caudal gauche (repéré par le champ CA1 entier)
     scope:
       en: This tour illustrates the branch of the perforant pathway that crosses the subiculum to reach CA1. The angular bundle lies between the first two landmarks. Human polarized-light microscopy shows the orientation of myelinated fibre bundles. Macaque tracing establishes the entorhinal origin and direction of the projection. The tour leaves out the alvear route and branches to the dentate gyrus.
       fr: Le parcours illustre la branche de la voie perforante qui traverse le subiculum pour atteindre le champ CA1. Le faisceau angulaire se situe entre les deux premiers repères. La microscopie en lumière polarisée montre l’orientation des faisceaux de fibres myélinisées dans des coupes humaines. Le traçage chez le macaque établit l’origine entorhinale et le sens de la projection. Le parcours laisse de côté la voie alvéaire et les branches vers le gyrus denté.
@@ -2641,16 +2641,16 @@ circuits:
         view: right
         plane: coronal
       - id: ca1
-        region: nextbrain:left:562
-        source_name: stratum_lacunosum-moleculare_of_caudal_ca1
-        name: { en: Stratum lacunosum-moleculare of left caudal CA1, fr: Stratum lacunosum-moleculare du champ CA1 caudal gauche }
-        role: { en: Landmark within the receiving CA1 field, fr: Repère dans le champ cible CA1 }
+        region: nextbrain:left:9002
+        source_name: ca1
+        name: { en: Left CA1, fr: Champ CA1 gauche }
+        role: { en: Receiving CA1 field, fr: Champ cible CA1 }
         explanation:
           en: In a sagittal section of the right human hippocampal tail, perforant fibres curve through the stratum radiatum towards the CA1 pyramidal layer. A coronal section from the posterior part of the left hippocampal head shows a comparable bend. The stratum lacunosum-moleculare contains the distal portions of CA1 pyramidal cells’ apical dendrites.
           fr: Dans une coupe sagittale de la queue de l’hippocampe droit chez l’humain, des fibres de la voie perforante décrivent un arc dans le stratum radiatum en direction de la couche pyramidale de CA1. Une coupe coronale de la partie postérieure de la tête de l’hippocampe gauche montre une courbure comparable. Le stratum lacunosum-moleculare contient les portions distales des dendrites apicales des cellules pyramidales de CA1.
         mapping:
-          en: NextBrain outlines one layer of caudal CA1 as a landmark in the recipient field. The microscopy leaves individual terminal sites unresolved.
-          fr: NextBrain délimite une couche du champ CA1 caudal qui sert de repère dans le champ cible. La microscopie laisse indéterminés les sites de terminaison des axones individuels.
+          en: The whole of left CA1 in NextBrain is the landmark for the recipient field. The microscopy leaves individual terminal sites unresolved.
+          fr: Le champ CA1 gauche entier de NextBrain sert de repère pour le champ cible. La microscopie laisse indéterminés les sites de terminaison des axones individuels.
         view: right
         plane: coronal
 
@@ -2898,8 +2898,8 @@ circuits:
       en: Left rostral CA3 (stratum pyramidale) → left rostral CA1 (stratum radiatum)
       fr: Champ CA3 rostral gauche (stratum pyramidale) → champ CA1 rostral gauche (stratum radiatum)
     scope:
-      en: The left-sided human landmarks represent two layers identified by histology in the hippocampal head. Macaque tracing establishes the direction of the projection. The tour omits the mossy-fibre input from the dentate gyrus, other CA1 receiving layers and projections to other levels of the hippocampus. Post-mortem diffusion tractography of right human hippocampi estimated streamlines in the pyramidal layer that the authors interpreted as Schaffer collaterals. The direction and precise terminations in the human hippocampal head remain unresolved.
-      fr: Les repères humains du côté gauche représentent deux couches identifiées par histologie dans la tête de l’hippocampe. Le traçage chez le macaque établit le sens de la projection. Le parcours laisse de côté les afférences des fibres moussues du gyrus denté, les autres couches cibles de CA1 et les projections vers d’autres niveaux de l’hippocampe. La tractographie par IRM de diffusion d’hippocampes droits humains prélevés post mortem a estimé des trajectoires dans la couche pyramidale, que les auteurs ont attribuées aux collatérales de Schaffer. Le sens et les terminaisons précises de la projection dans la tête de l’hippocampe humain restent indéterminés.
+      en: The left-sided human landmarks are whole hippocampal fields, broader than the layers the projection connects. Macaque tracing establishes the direction of the projection. The tour omits the mossy-fibre input from the dentate gyrus, other CA1 receiving layers and projections to other levels of the hippocampus. Post-mortem diffusion tractography of right human hippocampi estimated streamlines in the pyramidal layer that the authors interpreted as Schaffer collaterals. The direction and precise terminations in the human hippocampal head remain unresolved.
+      fr: Les repères humains du côté gauche sont des champs hippocampiques entiers, plus étendus que les couches reliées par la projection. Le traçage chez le macaque établit le sens de la projection. Le parcours laisse de côté les afférences des fibres moussues du gyrus denté, les autres couches cibles de CA1 et les projections vers d’autres niveaux de l’hippocampe. La tractographie par IRM de diffusion d’hippocampes droits humains prélevés post mortem a estimé des trajectoires dans la couche pyramidale, que les auteurs ont attribuées aux collatérales de Schaffer. Le sens et les terminaisons précises de la projection dans la tête de l’hippocampe humain restent indéterminés.
     clinical:
       en: The clinical link is partial. R.B. and G.D. developed persistent anterograde amnesia after ischaemic episodes. G.D.’s post-mortem examination showed bilateral CA1 pyramidal-cell loss, increased glial cell density in the stratum radiatum and stratum oriens, and some loss of cells in the adjacent subiculum. The series also used R.B.’s published data for comparison. L.M., another patient in the series, had persistent anterograde amnesia and retrograde amnesia affecting memories from at least 15 years before onset with more extensive bilateral injury that included rostral CA3 pyramidal-cell loss. In a separate study after autoimmune limbic encephalitis, 7 T MRI showed a 29% lower mean CA3 volume across both hippocampi in 15 patients than in 15 controls. The smaller CA1 difference fell below the threshold after correction for multiple comparisons. The volume difference was measured across the whole subfield. In the autobiographical interview, the 16 patients recalled fewer event-specific details than 16 controls across the past year and three earlier periods from age 11 onward. The effects of a lesion confined to the Schaffer collaterals remain unknown.
       fr: Le lien clinique est partiel. R.B. et G.D. ont présenté une amnésie antérograde persistante après des épisodes ischémiques. Chez G.D., l’examen post mortem a montré une perte bilatérale des cellules pyramidales de CA1, une densité accrue de cellules gliales dans le stratum radiatum et le stratum oriens, ainsi qu’une certaine perte neuronale dans le subiculum adjacent. La série a également repris les données déjà publiées de R.B. à titre de comparaison. L.M., un autre patient de la série, présentait une amnésie antérograde persistante et une amnésie rétrograde touchant des souvenirs qui remontaient à au moins 15 ans avant les premiers symptômes et une atteinte bilatérale plus étendue, avec une perte de cellules pyramidales dans le champ CA3 rostral. Dans une étude distincte menée après une encéphalite limbique auto-immune, l’IRM à 7 T a montré que le volume moyen de CA3, calculé sur les deux hippocampes, était inférieur de 29 % chez 15 patients par rapport à 15 témoins. La différence, plus faible pour CA1, restait sous le seuil de signification après correction pour comparaisons multiples. La différence de volume a été mesurée à l’échelle du champ entier. Lors de l’entretien autobiographique, les 16 patients ont rapporté moins de détails propres aux événements que 16 témoins pour l’ensemble des souvenirs de l’année précédente et des trois périodes antérieures étudiées à partir de l’âge de 11 ans. Les effets d’une lésion limitée aux collatérales de Schaffer restent indéterminés.
@@ -2908,29 +2908,29 @@ circuits:
     clinical_references: [clinical-zola-morgan-1986, clinical-rempel-clower-1996, clinical-miller-ca3-amnesia-2020]
     steps:
       - id: ca3-pyramidal-layer
-        region: nextbrain:left:420
-        source_name: stratum_pyramidale_of_rostral_ca3
-        name: { en: Pyramidal layer of left rostral CA3, fr: Couche pyramidale du champ CA3 rostral gauche }
-        role: { en: Origin of the Schaffer collaterals, fr: Origine des collatérales de Schaffer }
+        region: nextbrain:left:9003
+        source_name: ca2-ca3
+        name: { en: Left CA2–CA3, fr: Champs CA2 et CA3 gauches }
+        role: { en: 'Contains CA3, the origin of the Schaffer collaterals', fr: 'Contient CA3, origine des collatérales de Schaffer' }
         explanation:
           en: In macaques, anterograde tracer injections involving the pyramidal layer of rostral CA3 labelled fibres and terminals in the stratum radiatum of rostral CA1. Some injections also included adjacent dentate tissue.
           fr: Chez le macaque, des injections de traceur antérograde intéressant la couche pyramidale du champ CA3 rostral ont marqué des fibres et des terminaisons dans le stratum radiatum du champ CA1 rostral. Certains sites d’injection englobaient aussi une partie du gyrus denté adjacent.
         mapping:
-          en: NextBrain outlines the pyramidal cell layer of left rostral CA3. The layer marks the origin of the projection at the scale of the atlas.
-          fr: NextBrain délimite la couche des cellules pyramidales du champ CA3 rostral gauche. Cette couche situe l’origine de la projection à l’échelle de l’atlas.
+          en: NextBrain’s left CA2 and CA3 are drawn as one structure. It contains the pyramidal layer of rostral CA3, where the projection originates.
+          fr: Les champs CA2 et CA3 gauches de NextBrain sont représentés comme une seule structure. Elle contient la couche pyramidale du champ CA3 rostral, origine de la projection.
         view: right
         plane: coronal
       - id: ca1-stratum-radiatum
-        region: nextbrain:left:344
-        source_name: stratum_radiatum_of_rostral_ca1
-        name: { en: Stratum radiatum of left rostral CA1, fr: Stratum radiatum du champ CA1 rostral gauche }
-        role: { en: One receiving layer of the CA3 projection, fr: Une des couches cibles de la projection issue de CA3 }
+        region: nextbrain:left:9002
+        source_name: ca1
+        name: { en: Left CA1, fr: Champ CA1 gauche }
+        role: { en: Receiving field of the CA3 projection, fr: Champ cible de la projection issue de CA3 }
         explanation:
           en: In the human hippocampal body, polarized-light microscopy shows a band of fibres along the stratum radiatum between CA3 and CA1. The authors interpret it as the likely counterpart of the Schaffer collaterals. Some fibres of the endfolial pathway appear to follow the same local course as this band. The microscopy shows fibre orientation. The direction shown here comes from macaque tracing.
           fr: Dans le corps de l’hippocampe humain, la microscopie en lumière polarisée montre une bande de fibres entre CA3 et CA1, le long du stratum radiatum. Les auteurs y voient l’équivalent probable des collatérales de Schaffer. Certaines fibres de la voie endofoliale semblent suivre localement le même trajet. La microscopie renseigne sur l’orientation des fibres. Le sens de la projection est tiré du traçage chez le macaque.
         mapping:
-          en: NextBrain outlines the stratum radiatum of left rostral CA1. This human parcel marks one layer in which Schaffer collaterals terminate in macaques.
-          fr: NextBrain délimite le stratum radiatum du champ CA1 rostral gauche. Cette parcelle humaine situe l’une des couches où se terminent les collatérales de Schaffer chez le macaque.
+          en: The whole of left CA1 in NextBrain is the landmark. It contains the stratum radiatum, one of the layers in which Schaffer collaterals terminate in macaques.
+          fr: Le champ CA1 gauche entier de NextBrain sert de repère. Il contient le stratum radiatum, l’une des couches où se terminent les collatérales de Schaffer chez le macaque.
         view: right
         plane: coronal
 
@@ -3695,16 +3695,16 @@ circuits:
         view: left
         plane: coronal
       - id: ca1-stratum-oriens
-        region: nextbrain:right:10346
-        source_name: stratum_oriens_of_rostral_ca1
-        name: { en: Stratum oriens of right rostral CA1, fr: Stratum oriens du champ CA1 droit à son niveau rostral }
-        role: { en: Receiving layer in animal tracing, fr: Couche cible repérée par traçage chez l’animal }
+        region: nextbrain:right:19002
+        source_name: ca1
+        name: { en: Right CA1, fr: Champ CA1 droit }
+        role: { en: Receiving field in animal tracing, fr: Champ cible repéré par traçage chez l’animal }
         explanation:
           en: In rhesus macaques, anterograde tracing labelled septal fibres in CA1 stratum oriens. Light microscopy showed labelled fibres apposed to parvalbumin-positive non-pyramidal cells in this layer. In rats, anterograde tracer injected into the lateral part of the medial septal nucleus labelled fibres in ventral CA1 stratum oriens.
           fr: Chez le macaque rhésus, le traçage antérograde a mis en évidence des fibres septales dans le stratum oriens de CA1. En microscopie optique, des fibres marquées étaient en apposition à des cellules non pyramidales positives pour la parvalbumine dans cette couche. Chez le rat, une injection de traceur antérograde dans la partie latérale du noyau septal médial a marqué des fibres dans le stratum oriens de la partie ventrale de CA1.
         mapping:
-          en: Human histology identifies the CA1 stratum oriens. The atlas shows one rostral example of this layer. The precise rostrocaudal level of the macaque labelling remains unresolved.
-          fr: L’histologie humaine identifie le stratum oriens de CA1. L’atlas en montre un exemple dans la partie rostrale du champ. Le niveau rostrocaudal précis du marquage chez le macaque reste indéterminé.
+          en: Human histology identifies the CA1 stratum oriens. The atlas shows the whole of right CA1, which contains this layer. The precise rostrocaudal level of the macaque labelling remains unresolved.
+          fr: L’histologie humaine identifie le stratum oriens de CA1. L’atlas montre le champ CA1 droit entier, qui contient cette couche. Le niveau rostrocaudal précis du marquage chez le macaque reste indéterminé.
         view: left
         plane: coronal
 
@@ -3992,16 +3992,16 @@ circuits:
     clinical_references: [clinical-zola-morgan-1986, clinical-rempel-clower-1996]
     steps:
       - id: ca1-pyramidal-layer
-        region: nextbrain:left:345
-        source_name: stratum_pyramidale_of_rostral_ca1
-        name: { en: Pyramidal layer of left rostral CA1, fr: Couche pyramidale du champ CA1 rostral gauche }
+        region: nextbrain:left:9002
+        source_name: ca1
+        name: { en: Left CA1, fr: Champ CA1 gauche }
         role: { en: Origin of the subicular projection, fr: Origine de la projection vers le subiculum }
         explanation:
           en: In rat single-cell reconstructions, axons of ventral CA1 pyramidal cells gave off branches in the subiculum on the same side.
           fr: Chez le rat, la reconstruction de neurones individuels a montré que des axones de cellules pyramidales du champ CA1 ventral se ramifiaient dans le subiculum du même côté.
         mapping:
-          en: NextBrain shows the pyramidal layer of left rostral CA1. The parcel marks the broadly corresponding part of the human hippocampal long axis at the scale of a whole cell layer.
-          fr: NextBrain délimite la couche pyramidale du champ CA1 rostral gauche. La parcelle repère le segment de l’hippocampe humain qui correspond dans les grandes lignes à celui du rat, à l’échelle d’une couche cellulaire entière.
+          en: NextBrain shows the whole of left CA1, which contains the pyramidal layer. Its anterior part broadly corresponds to ventral CA1 in the rat.
+          fr: NextBrain montre le champ CA1 gauche entier, qui contient la couche pyramidale. Sa partie antérieure correspond dans les grandes lignes au champ CA1 ventral du rat.
         view: right
         plane: coronal
       - id: alveus

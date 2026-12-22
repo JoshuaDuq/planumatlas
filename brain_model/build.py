@@ -15,6 +15,7 @@ from .labels import (
     nextbrain,
     segmentation_agreement,
     white_matter,
+    whole_shapes,
 )
 from .labels.placement import label_point, placements, surface_placement
 from .labels.tissue_labels import export_tissue_labels
@@ -38,7 +39,9 @@ from .sources import (
     write_json,
 )
 from .surfaces.geometry import (
+    box_affine,
     extract_structure,
+    label_boxes,
     partition_edges,
     partition_surface,
     partition_vertex_field,
@@ -78,6 +81,7 @@ def require_layer_inputs(config):
             *nextbrain.paths(config),
             *([boundary_certainty.path(config), nextbrain.volumes_path(config)]
               if nextbrain.has_posteriors(config) else []),
+            *([whole_shapes.path(config)] if whole_shapes.path(config) else []),
         ],
         "cerebellar_lobules": lambda config: [cerebellum.path(config)],
         "spinal_cord": lambda config: list(spinal_cord.paths(config).values()),
@@ -247,8 +251,12 @@ def build_cortex(config, atlas, field_ranges=None, retinotopic=None):
     }, regions
 
 
-def build_structure_layer(config, grid, labels, describe, filename, bridges=(), field_ranges=None):
+def build_structure_layer(
+    config, grid, labels, describe, filename, bridges=(), field_ranges=None, shapes=None
+):
     """The labels' meshes, then `bridges`: meshes another layer publishes.
+
+    A label in `shapes` is drawn with that surface, not its own voxels' (whole_shapes.load).
 
     A bridge is what add_region takes, then its openness or None; openness is quantized over
     `field_ranges`, the span the layer that publishes the mesh quantized it over.
@@ -262,17 +270,27 @@ def build_structure_layer(config, grid, labels, describe, filename, bridges=(), 
     scene = trimesh.Scene()
     regions = []
     placed = placements(volume, affine, labels)
+    if shapes:
+        boxes = label_boxes(volume)
+        for label, (mesh, _) in shapes.items():
+            box = boxes[label]
+            placed[label]["anchor_ras_mm"] = whole_shapes.enclosed_anchor(
+                mesh, volume[box] == label, box_affine(affine, box), placed[label]["centroid_ras_mm"]
+            )
     for label in labels:
         region, color = describe(label)
         region.update(
             voxel_count=int(np.count_nonzero(volume == label)),
             voxel_size_mm=grid.spacing_mm,
         )
-        source = extract_structure(volume, label, affine)
-        mesh = smooth_display(source, volume == label, affine, smoothing)
-        region["display_maximum_displacement_mm"] = float(
-            np.linalg.norm(mesh.vertices - source.vertices, axis=1).max()
-        )
+        if shapes and label in shapes:
+            mesh, region["whole_shape"] = shapes[label]
+        else:
+            source = extract_structure(volume, label, affine)
+            mesh = smooth_display(source, volume == label, affine, smoothing)
+            region["display_maximum_displacement_mm"] = float(
+                np.linalg.norm(mesh.vertices - source.vertices, axis=1).max()
+            )
         exported = add_region(
             scene, mesh.vertices, mesh.faces, mesh.vertex_normals, region, color
         )
@@ -332,31 +350,23 @@ def build_structures(config):
 
 def build_nextbrain_structures(config, bridges, field_ranges=None):
     """NextBrain's nuclei, and the teaching set's units this level has no surface of its own for."""
-    grid, table = nextbrain.load(config)
+    labelled, table = nextbrain.load(config)
+    grid, table = nextbrain.drawn(config, labelled, table)
     settings = config[nextbrain.ATLAS_ID]
     chosen = nextbrain.meshed_indices(grid, table, settings["minimum_mesh_volume_mm3"])
+    shapes = whole_shapes.load(config)
 
     def describe(index):
-        published, color = table[index]
-        name = nextbrain.structure_name_of(published)
-        hemisphere = nextbrain.hemisphere_of(index)
-        region = {
-            "id": nextbrain.region_id_of(index),
-            "label": f"{name.replace('_', ' ')} · {hemisphere}",
-            "source_name": name,
-            "source_published_name": published,
-            "atlas": nextbrain.ATLAS_ID,
-            "hemisphere": hemisphere,
-            "source_label_id": index,
-            "kind": "structure",
-        }
-        notes = nextbrain.region_notes(config, [index], nextbrain.merge_notes(config, index))
+        region = nextbrain.solid_record(config, labelled, table, index)
+        own = (whole_shapes.notes(config, shapes[index][1]) if index in shapes
+               else nextbrain.merge_notes(config, index))
+        notes = nextbrain.region_notes(config, [index], own)
         if notes:
             region["notes"] = notes
-        return region, color
+        return region, table[index][1]
 
     return build_structure_layer(
-        config, grid, chosen, describe, "nextbrain.glb", bridges, field_ranges
+        config, grid, chosen, describe, "nextbrain.glb", bridges, field_ranges, shapes
     )
 
 
@@ -464,9 +474,11 @@ def resolution_limitations(config, fine):
             aseg,
             f"NextBrain labels were warped from MNI152 onto this brain's {spacing} grid; the template's anatomy, not this brain's, sets their boundaries wherever the registration cannot.",
         ]
+    stiffer = config[nextbrain.ATLAS_ID].get("stiffer_registration")
     return [
         aseg,
         f"NextBrain labels are this brain's own Bayesian segmentation at {spacing}, estimated from a 1 mm T1 with a histological atlas as prior: where neighbouring structures share their T1 contrast, the atlas rather than the scan places the boundary between them.",
+        *([stiffer["limitation"]] if stiffer else []),
     ]
 
 
@@ -516,6 +528,7 @@ def base_limitations(config, supplemental, fine):
         "Only one internal-anatomy detail level is drawn at a time; the coarse and fine layers segment the same anatomy.",
         "Below NextBrain's lowest medullary voxel, the NextBrain level draws the teaching set's caudal medulla, which is FreeSurfer's brainstem label, so the medulla meets the spinal cord.",
         f"Internal solids are marching-cubes surfaces smoothed for display by at most {config['structures']['smoothing']['maximum_displacement_mm']:g} mm and never across a voxel centre; between voxel centres their boundaries are a display convention, not a measurement.",
+        *whole_shapes.limitations(config),
         "Where a segmented structure meets itself at a corner its surface pinches there and is not a two-manifold; validation counts those edges, and the volume each surface encloses stays definite.",
         "NextBrain cortical parcels are published as ctx-rh- names for both hemispheres, an artefact of the reused label block; the hemisphere field is authoritative.",
         *(["A NextBrain volume is NextBrain's own, the sum of its posterior probabilities; its label map gives each voxel to the most probable label, so a thin structure can be drawn at under half of its volume."]
@@ -523,7 +536,7 @@ def base_limitations(config, supplemental, fine):
         *boundary_certainty_limitations(config),
         *(segmentation_agreement.limitations() if nextbrain.is_declared(config) else []),
         "Cortical regions are surface patches; the solids that cap them at a cut are closed by extruding each patch to its corresponding white-surface vertices.",
-        "Each region's centroid is the mean of its voxel centres (a cortical parcel's, of its voxels in the cortical ribbon), and can lie outside a curved region; its anchor, where the linked MRI and a cut go to show it, is its own voxel nearest that centroid. A parcel no ribbon voxel carries is placed by its mid-ribbon surface points instead.",
+        "Each region's centroid is the mean of its voxel centres (a cortical parcel's, of its voxels in the cortical ribbon), and can lie outside a curved region; its anchor, where the linked MRI and a cut go to show it, is its own voxel nearest that centroid, and inside the drawn shape where that is redrawn whole. A parcel no ribbon voxel carries is placed by its mid-ribbon surface points instead.",
         "A cut assigns each source triangle to the parcel holding most of its vertices, so a parcel boundary on a cut can differ from the surface's barycentric boundary by one triangle.",
     ]
 
@@ -656,6 +669,8 @@ def main():
         nextbrain.verify_procedure(config, provenance)
     if boundary_certainty.is_published(config):
         boundary_certainty.verify_margin(config, provenance)
+    if whole_shapes.path(config):
+        whole_shapes.verify_source(config, provenance)
     if arguments.only:
         rebuild_layer(config, arguments.only, provenance)
         return

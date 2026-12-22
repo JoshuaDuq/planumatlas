@@ -4,11 +4,22 @@ import { resolve } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { NVMeshLoaders } from '@niivue/niivue';
 import { test } from 'vitest';
+import clinical from '../../../../../data/neuropsychology.yaml';
 import { readRepoJson, repoRoot } from '../../../../test/repo.ts';
+import type { ClinicalData } from '../../core/clinical/types.ts';
+import { withGatherers } from '../../core/lesion/findings.ts';
+import type { Manifest } from '../../types/index.ts';
+import { gatherersAt } from '../tissues/palette.ts';
 import type { TissueMetadata } from '../tissues/gpu-sections.ts';
 import { Volume } from '../slices/volume.ts';
 import type { VolumeFile } from '../slices/volume.ts';
-import { labelTotals, regionsInSphere, streamlinesCrossing, tissueInSphere } from './measure.ts';
+import {
+  labelTotals,
+  regionSizes,
+  regionsInSphere,
+  streamlinesCrossing,
+  tissueInSphere,
+} from './measure.ts';
 
 /*
  * The expected figures come from an independent NumPy measurement of the same published files
@@ -77,4 +88,27 @@ test('a lesion crosses the published arcuate streamlines as NumPy counts them', 
   ];
   assert.equal(tract.offsetPt0.length - 1, 3639);
   assert.equal(streamlinesCrossing(tract.pts, tract.offsetPt0, { centre, radius: 15 }), 3025);
+});
+
+test('a lesion reaches every NextBrain region a finding cites', () => {
+  const { regions } = readRepoJson<Manifest>(`${models}manifest.json`);
+  const nextbrain = metadata.atlases['nextbrain']!;
+  const volume = read(nextbrain);
+  const totals = labelTotals(volume);
+  const whole = { centre: [0, 0, 0], radius: 200 } as const;
+  const measured = withGatherers(
+    regionsInSphere(volume, nextbrain.labels, whole, totals),
+    regionSizes(nextbrain.labels, totals, volume),
+    gatherersAt(new Map(regions.map((region) => [region.id, region])), 'nextbrain'),
+  );
+  const cited = (clinical as ClinicalData).associations
+    .flatMap(({ mappings }) => mappings.map(({ region }) => region))
+    .filter((region) => region.startsWith('nextbrain:'));
+  assert.ok(cited.includes('nextbrain:left:9002'));
+  assert.deepEqual(
+    cited.filter((region) => !measured.has(region)),
+    [],
+  );
+  for (const region of cited)
+    assert.equal(measured.get(region)!.inside, measured.get(region)!.whole, region);
 });

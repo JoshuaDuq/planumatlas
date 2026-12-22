@@ -20,6 +20,7 @@ import { PARAMS, decodeState, encodeState } from '../core/state/url-state.ts';
 import { mapFileReason } from '../core/user-map/map-file-error.ts';
 import type { Engine, MoveOptions } from '../engine/api.ts';
 import { VIEW_DIRECTIONS, viewForRestoredCut } from '../engine/render/camera-views.ts';
+import { gatherersAt } from '../engine/tissues/palette.ts';
 import type { HighlightsStore } from '../state/highlights.svelte.ts';
 import type { LesionStore } from '../state/lesion.svelte.ts';
 import type { StrokeCasesStore } from '../state/stroke-cases.svelte.ts';
@@ -207,6 +208,7 @@ export function createLinks({
       has: (id: string) => functions.has(id) || validComparison(domains, id),
     },
     regions: model.regions,
+    gatherers: gatherersAt(model.regions, 'nextbrain'),
     deficits: new Set(clinical.search('', 'en').map((deficit) => deficit.id)),
     circuits: new Map(circuits.all.map((circuit) => [circuit.id, circuit.steps.length])),
     maps: new Set([

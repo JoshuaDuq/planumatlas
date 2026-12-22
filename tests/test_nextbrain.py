@@ -137,6 +137,36 @@ def test_this_brains_substantia_nigra_is_one_region_per_side(published):
     assert not {310, 352, 10310, 10352} & {region["source_label_id"] for region in regions}
 
 
+def test_a_field_is_drawn_as_one_solid_and_its_layers_stay_labels(published):
+    config, grid, regions, _ = published
+    _, table = nextbrain.load(config)
+    drawn, drawn_table = nextbrain.drawn(config, grid, table)
+    minimum = config["nextbrain"]["minimum_mesh_volume_mm3"]
+    solids = set(nextbrain.meshed_indices(drawn, drawn_table, minimum))
+    labels = {region["source_label_id"] for region in regions}
+    for field in nextbrain.fields(config):
+        for offset in (0, nextbrain.HEMISPHERE_OFFSET):
+            parts = nextbrain.field_parts(config, grid, field["label"] + offset)
+            assert field["label"] + offset in solids
+            assert parts and not set(parts) & solids
+            assert set(parts) <= labels
+            np.testing.assert_array_equal(
+                drawn.labels == field["label"] + offset, np.isin(grid.labels, parts)
+            )
+    assert nextbrain.field_parts(config, grid, 345) is None
+
+
+def test_the_fields_hold_every_layer_of_ca1_to_ca4_and_the_dentate_gyrus(config):
+    lut = nextbrain.read_lut(nextbrain.paths(config)[1])
+    layers = {
+        label for label, (name, _) in lut.items()
+        if label < nextbrain.HEMISPHERE_OFFSET and name.endswith(
+            ("_ca1", "_ca2", "_ca3", "_ca4", "_dentate_gyrus"))
+    }
+    gathered = [label for field in nextbrain.fields(config) for label in field["labels"]]
+    assert sorted(gathered) == sorted(layers)
+
+
 def test_a_procedure_its_provenance_does_not_record_is_refused(config):
     """Limitations follow the configured procedure, so it must be the true one."""
     path = nextbrain.paths(config)[0].relative_to(ROOT).as_posix()
@@ -146,6 +176,24 @@ def test_a_procedure_its_provenance_does_not_record_is_refused(config):
         nextbrain.verify_procedure(config, provenance)
     provenance["sources"][0]["procedure"] = "scripts/segment_nextbrain.py: SuperSynth"
     nextbrain.verify_procedure(config, provenance)
+
+
+def test_a_second_run_must_be_the_recorded_one():
+    config = read_config("mni152")
+    path = nextbrain.paths(config)[0].relative_to(ROOT).as_posix()
+    source = {"path": path, "procedure": "scripts/segment_nextbrain.py: SuperSynth"}
+    with pytest.raises(ValueError, match="configured stiffer_registration"):
+        nextbrain.verify_procedure(config, {"sources": [source]})
+    source["stiffer_registration"] = {**nextbrain.stiffer_registration(config), "rule": "any"}
+    nextbrain.verify_procedure(config, {"sources": [source]})
+    source["stiffer_registration"]["labels"] = [315]
+    with pytest.raises(ValueError, match="configured stiffer_registration"):
+        nextbrain.verify_procedure(config, {"sources": [source]})
+    # And a brain made by one run is not recorded with two.
+    cdmd = read_config("cdmd")
+    source["path"] = nextbrain.paths(cdmd)[0].relative_to(ROOT).as_posix()
+    with pytest.raises(ValueError, match="configured stiffer_registration"):
+        nextbrain.verify_procedure(cdmd, {"sources": [source]})
 
 
 def test_the_surface_floor_is_a_volume_whatever_the_grid():
@@ -337,13 +385,15 @@ def volume_regions(config):
                for index, volume in nextbrain.posterior_volumes(config).items() if volume > 0]
     unit = {"id": "learning:left:medulla", "atlas": "learning", "source_atlas": "nextbrain",
             "source_label_id": None, "source_label_ids": [662, 654], "hemisphere": "left"}
-    regions += [unit, region(17, "aseg"), {"id": "learning:left:lobule", "atlas": "learning",
+    field = {"id": "nextbrain:9005", "atlas": "nextbrain", "source_label_id": None,
+             "source_label_ids": [367, 364], "hemisphere": "left", "segmentation_volume_mm3": 1.0}
+    regions += [unit, field, region(17, "aseg"), {"id": "learning:left:lobule", "atlas": "learning",
                                            "source_atlas": "cerebnet", "source_label_ids": [5]}]
     nextbrain.add_posterior_volumes(config, regions)
     return regions
 
 
-def test_a_regions_volume_is_nextbrains_own_with_a_merge_and_a_unit_summed():
+def test_a_regions_volume_is_nextbrains_own_with_a_merge_a_field_and_a_unit_summed():
     config = read_config("cdmd")
     regions = {region["id"]: region for region in volume_regions(config)}
     volume = {row.split(",")[0]: float(row.split(",")[2]) for row in
@@ -353,6 +403,8 @@ def test_a_regions_volume_is_nextbrains_own_with_a_merge_and_a_unit_summed():
         volume["10352"] + volume["10310"], abs=1e-3)
     assert regions["learning:left:medulla"]["posterior_volume_mm3"] == pytest.approx(
         volume["662"] + volume["654"], abs=1e-3)
+    assert regions["nextbrain:9005"]["posterior_volume_mm3"] == pytest.approx(
+        volume["367"] + volume["364"], abs=1e-3)
     assert not [key for key in ("aseg:17", "learning:left:lobule") if "posterior_volume_mm3" in regions[key]]
 
 

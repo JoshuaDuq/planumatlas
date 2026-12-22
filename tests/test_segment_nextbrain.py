@@ -104,6 +104,19 @@ def test_nextbrains_own_volumes_are_copied_under_each_sides_label(tmp_path):
         segment.write_volumes(tmp_path, table, path)
 
 
+def test_a_label_taken_from_the_second_run_takes_that_runs_volume(tmp_path):
+    table = {315: ("Left-core", [0] * 3), 385: ("Left-red", [0] * 3),
+             10315: ("Right-core", [0] * 3), 10385: ("Right-red", [0] * 3)}
+    for folder, volumes in ((tmp_path, "1,2"), (tmp_path / segment.STIFFER, "3,4")):
+        folder.mkdir(exist_ok=True)
+        for side in ("left", "right"):
+            (folder / f"vols.{side}.csv").write_text(f"core,red\n{volumes}\n")
+    path = tmp_path / "volumes.csv"
+    segment.write_volumes(tmp_path, table, path, STIFFER)
+    assert path.read_text().splitlines()[1:] == [
+        "315,Left-core,3", "385,Left-red,2", "10315,Right-core,3", "10385,Right-red,2"]
+
+
 def test_voxels_both_sides_label_go_where_freesurfer_splits_the_hemispheres(tmp_path):
     """FreeSurfer keeps SuperSynth's MNI x < 0 for the left, >= 0 for the right."""
     mri = tmp_path / "subject/mri"
@@ -171,6 +184,33 @@ def test_a_near_tie_names_the_runner_up_of_the_hemisphere_its_label_came_from(tm
         assert set(np.unique(near_ties[side]).tolist()) == {0, runner_up}
         assert np.count_nonzero(near_ties[side]) == 5 * 21 * 21
     assert record["near_tie_voxels"] == 2 * 5 * 21 * 21
+
+
+STIFFER = {"labels": [315], "smooth_grad_sigma": 3, "smooth_warp_sigma": 1}
+
+
+def test_a_stiffer_run_moves_its_labels_and_relabels_what_they_left(tmp_path):
+    config = {"nextbrain": {"stiffer_registration": {**STIFFER, "labels": [315, 316]}}}
+    (tmp_path / segment.STIFFER).mkdir()
+    # One row of voxels: 315 moves two to the right, over 9; the runs also differ on 8, far from it.
+    first, second = [1, 315, 315, 7, 9, 8], [1, 5, 5, 315, 316, 6]
+    for folder, labels, posterior in ((tmp_path, first, 0.5), (tmp_path / segment.STIFFER, second, 0.9)):
+        for name, values in (("seg", labels), ("max_p", np.full(6, posterior))):
+            nib.save(nib.Nifti1Image(np.reshape(values, (6, 1, 1)).astype(np.float32), np.eye(4)),
+                     folder / f"{name}.left.nii.gz")
+    _, volumes = segment.read_hemisphere(config, tmp_path, "left", ("max_p",))
+    assert volumes["seg"].ravel().tolist() == [1, 5, 5, 315, 316, 8]
+    np.testing.assert_allclose(volumes["max_p"].ravel(), [0.5, 0.9, 0.9, 0.9, 0.9, 0.5])
+
+
+def test_a_stiffer_run_on_another_grid_is_refused(tmp_path):
+    config = {"nextbrain": {"stiffer_registration": STIFFER}}
+    (tmp_path / segment.STIFFER).mkdir()
+    for folder, spacing in ((tmp_path, 0.4), (tmp_path / segment.STIFFER, 0.5)):
+        nib.save(nib.Nifti1Image(np.ones((4, 4, 4), np.float32), grid(spacing, [0, 0, 0])),
+                 folder / "seg.left.nii.gz")
+    with pytest.raises(ValueError, match="one grid"):
+        segment.read_hemisphere(config, tmp_path, "left")
 
 
 @pytest.mark.parametrize("anatomy", ["cdmd", "mni152"])

@@ -55,6 +55,8 @@ export interface Region {
   voxel_count?: number;
   voxel_size_mm?: number[];
   display_maximum_displacement_mm?: number;
+  /** Drawn whole where its segmentation breaks into pieces: the method, and what it measured. */
+  whole_shape?: Readonly<Record<string, string | number>>;
   /** The voxels of its label: what is drawn. */
   segmentation_volume_mm3?: number;
   /** NextBrain's own volume: its posteriors summed over the label, or over a unit's labels. */
