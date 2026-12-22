@@ -238,6 +238,7 @@
       <p class="note summary">
         {#if content.term}
           {content.term.before}<span lang="en">{content.term.term}</span>{content.term.after}
+          {content.studiesNote}
         {:else}
           {t(lang, 'domains').keyAll(model.ground)}
         {/if}

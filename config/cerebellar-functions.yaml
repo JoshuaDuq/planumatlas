@@ -115,8 +115,8 @@ regions:
     domain: demand
     name: D4 · multiple demand
     name_fr: D4 · demande multiple
-    description: The smallest region, functionally closest to D1; the most lateral of the demand regions.
-    description_fr: La plus petite région, fonctionnellement la plus proche de D1 ; la plus latérale des régions de demande.
+    description: The smallest and most lateral of the demand regions, functionally closest to D1.
+    description_fr: La plus petite et la plus latérale des régions de demande, fonctionnellement la plus proche de D1.
     color: [208, 30, 130]
   - id: s1
     domain: social

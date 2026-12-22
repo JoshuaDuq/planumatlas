@@ -19,6 +19,7 @@ def write_definition(path, change):
     lambda d: d["areas"].update(hV4=4),
     lambda d: d["source"]["files"].update({"lh.benson14_angle.v4_0.mgz": "not-a-digest"}),
     lambda d: d.update(measured_eccentricity_deg=120),
+    lambda d: d.pop("template_doi"),
     lambda d: d["visual_areas"]["areas"].pop("FEF"),
     lambda d: d["visual_areas"]["source"]["files"].update({"rh.Wang2015.mgz": "not-a-digest"}),
     lambda d: d["visual_areas"]["agreement"]["V1"].update(areas=["V1v", "MT"]),

@@ -302,6 +302,8 @@ export interface FunctionProfileContent {
   name: string;
   /** The meta-analysis behind the map, its term apart; null for the overview. */
   term: { before: string; term: string; after: string } | null;
+  /** What a curated term's abstracts are about, where that departs from the function's name. */
+  studiesNote: string | null;
   caveat: string;
   /** The Deficits tab's matches for the name of a clinical group, or of a function no lesion study checks. */
   lesionBridge: { text: string; query: string } | null;
@@ -377,6 +379,7 @@ export function functionProfile(
   const searched = isTermId(id);
   const record = all ? null : domainRecord(domains, id);
   if (!all && !record) throw new Error(`Unknown function: ${id}`);
+  const curated = searched ? null : (record as Domain | null);
   const source = (domains.sources as Record<string, { short: string; citation: string }>)[
     domains.scores_source as string
   ];
@@ -426,6 +429,7 @@ export function functionProfile(
     searched,
     name: all ? copy.all : domainName(record!, lang),
     term,
+    studiesNote: (lang === 'fr' ? curated?.studies_note_fr : curated?.studies_note) ?? null,
     caveat: mapCaveat(lang, id, population),
     lesionBridge: found ? { text: copy.deficitBridge(found, words), query: words } : null,
     overview: all

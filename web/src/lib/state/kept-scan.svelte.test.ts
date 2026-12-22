@@ -206,7 +206,7 @@ test('forgets the kept scan', async () => {
 });
 
 test('refuses and removes a scan kept under an earlier format, or before the format was stamped', async () => {
-  for (const format of [undefined, 1]) {
+  for (const format of [undefined, 1, 3]) {
     const kept = storage();
     serveScan(built('sub-01_T1w.nii.gz', { 'aseg.volume': 'labels' }));
     const note = await keepScan(kept);
@@ -225,14 +225,22 @@ test('refuses and removes a scan kept under an earlier format, or before the for
   }
 });
 
-test('a version 2 scan is still readable before the next save', async () => {
+test('a version 2 scan, whose files carry no id, is refused and its files go with it', async () => {
   const kept = storage();
   serveScan(built('legacy.nii.gz'));
   const note = await keepScan(kept);
   await storedFiles((store) => store.delete(0));
   writePref(PREF_KEYS.keptScan, JSON.stringify({ ...note, format: 2 }), kept);
-  expect(await openKeptScan(true, kept)).toEqual(ANATOMY);
-  expect(keepsOpenScan(kept)).toBe(true);
+  expect(refusal(await openKeptScan(true, kept))).toEqual({
+    code: 'keptOld',
+    file: 'legacy.nii.gz',
+  });
+  expect(keptScan(kept)).toBeNull();
+  let left: IDBRequest<number>;
+  await storedFiles((store) => {
+    left = store.count();
+  });
+  expect(left!.result).toBe(0);
 });
 
 test('leaves a scan kept by a later Planum to it, and a page asked to open it says it is out of date', async () => {

@@ -13,6 +13,7 @@ import {
   ALL_DOMAINS,
   COMPARE_COLORS,
   SHARED_COLOR,
+  functionsAt,
   validateNeuropsychDomains,
 } from '../catalog/neuropsych-domains.ts';
 import type { NeuropsychDomains, NeurosynthTerms } from '../catalog/neuropsych-domains.ts';
@@ -51,14 +52,15 @@ const domains = {
   ],
   regions: {
     'hcp-mmp:left:1': [
-      { domain: 'memory', z: 7 },
+      { domain: 'memory', z: 7, association: 5 },
       { domain: 'language', z: 4 },
     ],
   },
   structure_atlas: 'aseg',
   threshold_z: 3,
+  association_z: 1.96,
   region_atlases: ['julich'],
-  atlas_regions: { julich: { 'julich:left:1': [{ domain: 'language', z: 6 }] } },
+  atlas_regions: { julich: { 'julich:left:1': [{ domain: 'language', z: 6, association: 5 }] } },
   z_scale: [
     { from: 3, color: [30, 30, 30] },
     { from: 5, color: [50, 50, 50] },
@@ -638,14 +640,27 @@ describe('the published cdmd functions and deficits', () => {
     // Left PCV reaches theory of mind, which is outside the overview.
     assert.equal(paintFor(state, both)!.colors.has('hcp-mmp:left:27'), false);
     assert.ok(paintFor(functionState('theory-of-mind'), both)!.colors.has('hcp-mmp:left:27'));
-    // In left V7, visuospatial z 3.63 beats visual perception z 7.99 relative to each peak.
-    assert.deepEqual(
-      paintFor(state, both)!.colors.get('hcp-mmp:left:16'),
-      published.domains.find((entry) => entry.id === 'visuospatial')!.color,
+    // The right anterior ventral insula: visual perception has the higher z (20.8 against 20.3),
+    // working memory the higher association z (4.3 against 0.3).
+    assert.equal(
+      functionsAt(published, 'hcp-mmp:right:111').find((entry) => entry.overview)!.id,
+      'visual-perception',
     );
+    assert.deepEqual(
+      paintFor(state, both)!.colors.get('hcp-mmp:right:111'),
+      published.domains.find((entry) => entry.id === 'working-memory')!.color,
+    );
+    // The right accumbens reaches emotion, whose association z there is 1.0.
+    assert.equal(paintFor(state, both)!.colors.has('aseg:right:58'), false);
     assert.equal(
       overview.note,
-      'Colour shows which function has the highest z relative to its HCP-MMP peak. Tissue-coloured areas have no z\u00a0≥\u00a03 among the 11 functions shown.',
+      'Colour shows which of 11 functions has the highest association z (its studies against all others), among those at z\u00a0≥\u00a03. Tissue-coloured areas have none, or an association z below 1.96.',
+    );
+    assert.equal(published.association_z, 1.96);
+    // Two functions are drawn on no area, and their rows say so.
+    assert.deepEqual(
+      overview.rows.filter((row) => row.absent).map((row) => row.id),
+      ['executive', 'visuospatial'],
     );
     assert.equal(overview.rows.length, 11);
     assert.equal(overview.rows[0]!.id, 'executive');
@@ -660,11 +675,11 @@ describe('the published cdmd functions and deficits', () => {
         .note;
     assert.equal(
       note('en'),
-      'Colour shows which function has the highest z relative to its HCP-MMP peak. Areas where the scan shows have no z\u00a0≥\u00a03 among the 11 functions shown.',
+      'Colour shows which of 11 functions has the highest association z (its studies against all others), among those at z\u00a0≥\u00a03. Areas where the scan shows have none, or an association z below 1.96.',
     );
     assert.equal(
       note('fr'),
-      'La couleur indique la fonction dont le z rapporté à son maximum HCP-MMP est le plus élevé. Les aires où l’IRM reste visible n’ont aucun z\u00a0≥\u00a03 parmi les 11 fonctions affichées.',
+      'La couleur indique celle des 11 fonctions dont le z d’association (ses études face à toutes les autres) est le plus élevé, parmi celles à z\u00a0≥\u00a03. Les aires où l’IRM reste visible n’en ont aucune, ou un z d’association inférieur à 1,96.',
     );
   });
 
@@ -726,7 +741,7 @@ describe('the published cdmd functions and deficits', () => {
   test('STATE-56 every function, term, deficit and finding has a paint and a key in both languages', () => {
     assert.equal(published.domains.length, 70);
     const terms = [...published.search!.terms.keys()];
-    assert.equal(terms.length, 299);
+    assert.equal(terms.length, 298);
     const everyDrawn = { ...both, drawn: () => true };
     for (const id of [ALL_DOMAINS, ...published.domains.map((d) => d.id), ...terms]) {
       const state = functionState(id);
