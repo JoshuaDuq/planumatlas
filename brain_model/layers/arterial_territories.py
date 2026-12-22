@@ -8,7 +8,7 @@ import numpy as np
 import yaml
 from scipy.ndimage import distance_transform_edt
 
-from ..labels.placement import placements
+from ..labels.placement import placements, source_labels
 from ..labels.volumes import validate_same_grid
 from ..sources import ROOT, declares
 from . import landing
@@ -289,8 +289,8 @@ def compose(config, definition, regions, grids, unit_grids):
     for region in regions:
         if is_fluid(region):
             continue
-        if region["atlas"] in counts and region["kind"] != "cortex" and region.get("source_label_id") is not None:
-            key, table, labels = region["atlas"], counts[region["atlas"]], [region["source_label_id"]]
+        if region["atlas"] in counts and region["kind"] != "cortex" and source_labels(region):
+            key, table, labels = region["atlas"], counts[region["atlas"]], source_labels(region)
             grid = grids[key]
         elif region["atlas"] == "learning" and region.get("source_atlas") in unit_counts:
             key, table, labels = (region["source_atlas"], "unit"), unit_counts[region["source_atlas"]], region["source_label_ids"]

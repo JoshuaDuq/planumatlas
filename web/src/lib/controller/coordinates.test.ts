@@ -97,6 +97,7 @@ test('a registered MNI landing is measured on its own side of the thalamus bound
     lesion: { measure } as unknown as EngineLesion,
     cortex: { hold: {} as never, seeThrough: 0.2 },
     associations: [],
+    gatherers: new Map(),
     domains: { groups: [], domains: [], regions: {} },
     deficitGroup: String,
   });

@@ -1941,237 +1941,6 @@
       "procedure": "scripts/prepare_subject.py: forward nearest-neighbour sphere.reg transfer"
     },
     {
-      "path": "data/nextbrain-mni152/nextbrain-mni152.mgz",
-      "sha256": "75af070440a4c04700c4089816166e00c872c4468534a2dffbcebf456034273e",
-      "anatomy": "mni152",
-      "optional": true,
-      "derived_from": [
-        {
-          "path": "data/mni152/mri/orig.mgz",
-          "sha256": "9f9f85bd63b2b634ce5df8e9ab5a8d803afd6b99dafe69c17e6f41232c47a161"
-        },
-        {
-          "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/lcnpublic/dist/SuperSynth_Iglesias_2025/SuperSynth_August_2025.pth",
-          "sha256": "7f75926757070f53e1e43c4bf31dafe2e599ef56438ce60347f12e9133bffd1d"
-        },
-        {
-          "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/lcnpublic/dist/Histo_Atlas_Iglesias_2023/atlas_simplified.zip",
-          "sha256": "8ea7c5aa8f162007e2405f6bdbb4a74013e2e296bc4790ba21344ffa37e78f19",
-          "extracted_tree_sha256": "20d9c58f370755a9b9fb8c137274d76e150f29be6966c10965f13082133235e2"
-        }
-      ],
-      "procedure": "scripts/segment_nextbrain.py: SuperSynth, then NextBrain Bayesian segmentation (segment_fireants.py --mode invivo --device cpu) of each hemisphere at 0.4 mm, joined on one 0.4 mm surface-RAS grid",
-      "freesurfer_build": "freesurfer-macOS-darwin_arm64-8.2.0-20260314-d932c45",
-      "crop": {
-        "source": "orig.mgz",
-        "rule": "bounding box of brain.mgz > 0, plus 20 voxels, within the grid",
-        "corner_voxel": [
-          42,
-          46,
-          25
-        ],
-        "shape": [
-          175,
-          187,
-          209
-        ]
-      },
-      "hemisphere_join": {
-        "spacing_mm": 0.4,
-        "method": "nearest neighbour from each hemisphere's own grid onto one surface-RAS grid",
-        "maximum_nearest_neighbour_shift_mm": {
-          "left": 0.1717,
-          "right": 0.2431
-        },
-        "voxels_labelled_by_both_sides": 0,
-        "overlap_rule": "sign of SuperSynth's MNI x coordinate at the voxel centre, the rule FreeSurfer splits hemispheres by",
-        "right_hemisphere_label_offset": 10000
-      },
-      "near_ties": {
-        "margin": 0.2,
-        "rule": "the runner-up label wherever NextBrain's winning posterior led it by less than the margin; 0 elsewhere and where the runner-up is background",
-        "posteriors": "written by scripts/freesurfer/run_patched.py from segment_fireants.py's label loop, beside a label update it leaves unchanged",
-        "near_tie_voxels": 1341206
-      },
-      "supersynth_qc": {
-        "method": "SuperSynth/qc.csv: Dice of each tissue class of SuperSynth's segmentation, predicted from the label map alone by SynthSeg 2.0's QC regressor (Billot et al. 2023, https://doi.org/10.1073/pnas.2216399120), whose weights SuperSynth ships unchanged",
-        "predicted_dice": {
-          "general white matter": 0.86836535,
-          "general grey matter": 0.77008426,
-          "general csf": 0.8096211,
-          "cerebellum": 0.8628902,
-          "brainstem": 0.8634553,
-          "thalamus": 0.86587703,
-          "putamen+pallidum": 0.9284324,
-          "hippocampus+amygdala": 0.88485706
-        }
-      },
-      "nextbrain_cpu_threads": [
-        16
-      ],
-      "runtime_workarounds": {
-        "conv3d_slices": "FreeSurfer 8.2's arm64 torch 2.1.2 has no oneDNN, so CPU conv3d builds a whole-volume im2col buffer (about 90 GB for SuperSynth). scripts/freesurfer/conv3d_slices.py computes the same stride-1 convolution as a sum over kernel depth of 2D convolutions of shifted slices: the same products in a different summation order, matching torch conv3d to 1e-5 relative. Only a convolution whose im2col buffer would reach 1 GiB is sliced; smaller ones run in torch itself, so NextBrain's bias field fit keeps the exact zeros it takes logs of. FireANTs keeps the builtin F.conv3d, which its TorchScript functions bind when they compile.",
-        "supersynth_memory_releases": "SuperSynth's inference.py drops its first-pass network outputs before the flipped pass, and the flipped outputs once they are averaged in. Only when memory is freed changes.",
-        "opencv_stand_in": "FreeSurfer 8.2's macOS Python has no OpenCV, yet ERC_bayesian_segmentation's ext/my_functions.py imports cv2 at module level for one helper that asserts False on entry. A stand-in module lets the import succeed and raises if any attribute of it is used."
-      },
-      "citation": "https://doi.org/10.1038/s41586-025-09708-2; https://doi.org/10.1162/imag.a.1244",
-      "license": "Distributed with FreeSurfer; the NextBrain paper names no separate licence for the atlas."
-    },
-    {
-      "path": "data/nextbrain-mni152/nextbrain-lut.txt",
-      "sha256": "c821820c543e14c9fe11cb059d7eefeeee4a1e35540fd2fdc45b02f5fe79dd07",
-      "anatomy": "mni152",
-      "optional": true,
-      "derived_from": [
-        {
-          "path": "data/mni152/mri/orig.mgz",
-          "sha256": "9f9f85bd63b2b634ce5df8e9ab5a8d803afd6b99dafe69c17e6f41232c47a161"
-        },
-        {
-          "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/lcnpublic/dist/SuperSynth_Iglesias_2025/SuperSynth_August_2025.pth",
-          "sha256": "7f75926757070f53e1e43c4bf31dafe2e599ef56438ce60347f12e9133bffd1d"
-        },
-        {
-          "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/lcnpublic/dist/Histo_Atlas_Iglesias_2023/atlas_simplified.zip",
-          "sha256": "8ea7c5aa8f162007e2405f6bdbb4a74013e2e296bc4790ba21344ffa37e78f19",
-          "extracted_tree_sha256": "20d9c58f370755a9b9fb8c137274d76e150f29be6966c10965f13082133235e2"
-        }
-      ],
-      "procedure": "scripts/segment_nextbrain.py: SuperSynth, then NextBrain Bayesian segmentation (segment_fireants.py --mode invivo --device cpu) of each hemisphere at 0.4 mm, joined on one 0.4 mm surface-RAS grid",
-      "freesurfer_build": "freesurfer-macOS-darwin_arm64-8.2.0-20260314-d932c45",
-      "crop": {
-        "source": "orig.mgz",
-        "rule": "bounding box of brain.mgz > 0, plus 20 voxels, within the grid",
-        "corner_voxel": [
-          42,
-          46,
-          25
-        ],
-        "shape": [
-          175,
-          187,
-          209
-        ]
-      },
-      "hemisphere_join": {
-        "spacing_mm": 0.4,
-        "method": "nearest neighbour from each hemisphere's own grid onto one surface-RAS grid",
-        "maximum_nearest_neighbour_shift_mm": {
-          "left": 0.1717,
-          "right": 0.2431
-        },
-        "voxels_labelled_by_both_sides": 0,
-        "overlap_rule": "sign of SuperSynth's MNI x coordinate at the voxel centre, the rule FreeSurfer splits hemispheres by",
-        "right_hemisphere_label_offset": 10000
-      },
-      "near_ties": {
-        "margin": 0.2,
-        "rule": "the runner-up label wherever NextBrain's winning posterior led it by less than the margin; 0 elsewhere and where the runner-up is background",
-        "posteriors": "written by scripts/freesurfer/run_patched.py from segment_fireants.py's label loop, beside a label update it leaves unchanged",
-        "near_tie_voxels": 1341206
-      },
-      "supersynth_qc": {
-        "method": "SuperSynth/qc.csv: Dice of each tissue class of SuperSynth's segmentation, predicted from the label map alone by SynthSeg 2.0's QC regressor (Billot et al. 2023, https://doi.org/10.1073/pnas.2216399120), whose weights SuperSynth ships unchanged",
-        "predicted_dice": {
-          "general white matter": 0.86836535,
-          "general grey matter": 0.77008426,
-          "general csf": 0.8096211,
-          "cerebellum": 0.8628902,
-          "brainstem": 0.8634553,
-          "thalamus": 0.86587703,
-          "putamen+pallidum": 0.9284324,
-          "hippocampus+amygdala": 0.88485706
-        }
-      },
-      "nextbrain_cpu_threads": [
-        16
-      ],
-      "runtime_workarounds": {
-        "conv3d_slices": "FreeSurfer 8.2's arm64 torch 2.1.2 has no oneDNN, so CPU conv3d builds a whole-volume im2col buffer (about 90 GB for SuperSynth). scripts/freesurfer/conv3d_slices.py computes the same stride-1 convolution as a sum over kernel depth of 2D convolutions of shifted slices: the same products in a different summation order, matching torch conv3d to 1e-5 relative. Only a convolution whose im2col buffer would reach 1 GiB is sliced; smaller ones run in torch itself, so NextBrain's bias field fit keeps the exact zeros it takes logs of. FireANTs keeps the builtin F.conv3d, which its TorchScript functions bind when they compile.",
-        "supersynth_memory_releases": "SuperSynth's inference.py drops its first-pass network outputs before the flipped pass, and the flipped outputs once they are averaged in. Only when memory is freed changes.",
-        "opencv_stand_in": "FreeSurfer 8.2's macOS Python has no OpenCV, yet ERC_bayesian_segmentation's ext/my_functions.py imports cv2 at module level for one helper that asserts False on entry. A stand-in module lets the import succeed and raises if any attribute of it is used."
-      },
-      "citation": "https://doi.org/10.1038/s41586-025-09708-2; https://doi.org/10.1162/imag.a.1244",
-      "license": "Distributed with FreeSurfer; the NextBrain paper names no separate licence for the atlas."
-    },
-    {
-      "path": "data/nextbrain-mni152/nextbrain-mni152-near-ties.mgz",
-      "sha256": "4d9679c051a2a2ccaeb4447cd9a79057f37f024c95f988b64c515c525381165e",
-      "anatomy": "mni152",
-      "optional": true,
-      "derived_from": [
-        {
-          "path": "data/mni152/mri/orig.mgz",
-          "sha256": "9f9f85bd63b2b634ce5df8e9ab5a8d803afd6b99dafe69c17e6f41232c47a161"
-        },
-        {
-          "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/lcnpublic/dist/SuperSynth_Iglesias_2025/SuperSynth_August_2025.pth",
-          "sha256": "7f75926757070f53e1e43c4bf31dafe2e599ef56438ce60347f12e9133bffd1d"
-        },
-        {
-          "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/lcnpublic/dist/Histo_Atlas_Iglesias_2023/atlas_simplified.zip",
-          "sha256": "8ea7c5aa8f162007e2405f6bdbb4a74013e2e296bc4790ba21344ffa37e78f19",
-          "extracted_tree_sha256": "20d9c58f370755a9b9fb8c137274d76e150f29be6966c10965f13082133235e2"
-        }
-      ],
-      "procedure": "scripts/segment_nextbrain.py: SuperSynth, then NextBrain Bayesian segmentation (segment_fireants.py --mode invivo --device cpu) of each hemisphere at 0.4 mm, joined on one 0.4 mm surface-RAS grid",
-      "freesurfer_build": "freesurfer-macOS-darwin_arm64-8.2.0-20260314-d932c45",
-      "crop": {
-        "source": "orig.mgz",
-        "rule": "bounding box of brain.mgz > 0, plus 20 voxels, within the grid",
-        "corner_voxel": [
-          42,
-          46,
-          25
-        ],
-        "shape": [
-          175,
-          187,
-          209
-        ]
-      },
-      "hemisphere_join": {
-        "spacing_mm": 0.4,
-        "method": "nearest neighbour from each hemisphere's own grid onto one surface-RAS grid",
-        "maximum_nearest_neighbour_shift_mm": {
-          "left": 0.1717,
-          "right": 0.2431
-        },
-        "voxels_labelled_by_both_sides": 0,
-        "overlap_rule": "sign of SuperSynth's MNI x coordinate at the voxel centre, the rule FreeSurfer splits hemispheres by",
-        "right_hemisphere_label_offset": 10000
-      },
-      "near_ties": {
-        "margin": 0.2,
-        "rule": "the runner-up label wherever NextBrain's winning posterior led it by less than the margin; 0 elsewhere and where the runner-up is background",
-        "posteriors": "written by scripts/freesurfer/run_patched.py from segment_fireants.py's label loop, beside a label update it leaves unchanged",
-        "near_tie_voxels": 1341206
-      },
-      "supersynth_qc": {
-        "method": "SuperSynth/qc.csv: Dice of each tissue class of SuperSynth's segmentation, predicted from the label map alone by SynthSeg 2.0's QC regressor (Billot et al. 2023, https://doi.org/10.1073/pnas.2216399120), whose weights SuperSynth ships unchanged",
-        "predicted_dice": {
-          "general white matter": 0.86836535,
-          "general grey matter": 0.77008426,
-          "general csf": 0.8096211,
-          "cerebellum": 0.8628902,
-          "brainstem": 0.8634553,
-          "thalamus": 0.86587703,
-          "putamen+pallidum": 0.9284324,
-          "hippocampus+amygdala": 0.88485706
-        }
-      },
-      "nextbrain_cpu_threads": [
-        16
-      ],
-      "runtime_workarounds": {
-        "conv3d_slices": "FreeSurfer 8.2's arm64 torch 2.1.2 has no oneDNN, so CPU conv3d builds a whole-volume im2col buffer (about 90 GB for SuperSynth). scripts/freesurfer/conv3d_slices.py computes the same stride-1 convolution as a sum over kernel depth of 2D convolutions of shifted slices: the same products in a different summation order, matching torch conv3d to 1e-5 relative. Only a convolution whose im2col buffer would reach 1 GiB is sliced; smaller ones run in torch itself, so NextBrain's bias field fit keeps the exact zeros it takes logs of. FireANTs keeps the builtin F.conv3d, which its TorchScript functions bind when they compile.",
-        "supersynth_memory_releases": "SuperSynth's inference.py drops its first-pass network outputs before the flipped pass, and the flipped outputs once they are averaged in. Only when memory is freed changes.",
-        "opencv_stand_in": "FreeSurfer 8.2's macOS Python has no OpenCV, yet ERC_bayesian_segmentation's ext/my_functions.py imports cv2 at module level for one helper that asserts False on entry. A stand-in module lets the import succeed and raises if any attribute of it is used."
-      },
-      "citation": "https://doi.org/10.1038/s41586-025-09708-2; https://doi.org/10.1162/imag.a.1244",
-      "license": "Distributed with FreeSurfer; the NextBrain paper names no separate licence for the atlas."
-    },
-    {
       "path": "data/mni152/mri/cerebellum.CerebNet.mgz",
       "sha256": "80407e4ccf0307e94667097ce164891fd156097ed51b2983cde90ff59e74fbe2",
       "anatomy": "mni152",
@@ -2923,7 +2692,7 @@
     },
     {
       "path": "data/mni152/arousal-registration.json",
-      "sha256": "204ab3e3d6d6d5a19be1248fb0fe045d885670fb73b67ec5199291c017301e39",
+      "sha256": "03c45f2bde0c39a56706e534f36dd9cb476a880a28971f68c986f24aeb29a6dc",
       "anatomy": "mni152",
       "derived_from": [
         {
@@ -3144,26 +2913,6 @@
       ],
       "procedure": "FreeSurfer recon-all, Linux build on Rorqual (job 27317774); see reconstruction.json. Copied from the same run after its report was written (its surfaces and annotations are byte for byte the pinned ones), for the body_map layer",
       "citation": "https://surfer.nmr.mgh.harvard.edu/fswiki/recon-all"
-    },
-    {
-      "path": "data/cdmd/coordinate-landing.json",
-      "sha256": "2cb8b9d5e2d43aaeaf771a9ed269f42e5c1480f9e9c3e81574b785466f27b757",
-      "anatomy": "cdmd",
-      "derived_from": [
-        {
-          "path": "data/cdmd/coordinates/mni152nlin2009casym-field.nii.gz",
-          "sha256": "2c20d8cbcdc31bb41e2acb875fef6f11bb5fb402af3f6000a03d4baf4d9104db"
-        },
-        {
-          "path": "data/nextbrain-cdmd/nextbrain-cdmd.mgz",
-          "sha256": "960e602c4c8aa885c5c3421928c9edc7198905706958ce0441d331b881bdd673"
-        },
-        {
-          "path": "data/nextbrain-mni152/nextbrain-mni152.mgz",
-          "sha256": "75af070440a4c04700c4089816166e00c872c4468534a2dffbcebf456034273e"
-        }
-      ],
-      "procedure": "scripts/measure_landing.py: the template's own NextBrain structures carried through the published coordinate field and scored against this brain's"
     },
     {
       "path": "public/models/mni152nlin2009casym/julich-probabilities.field",
@@ -4076,8 +3825,104 @@
       "license": "Distributed with FreeSurfer; the NextBrain paper names no separate licence for the atlas."
     },
     {
-      "path": "data/nextbrain-mni152/nextbrain-mni152-volumes.csv",
-      "sha256": "0a8237131b3c52a77eb45d7eb68e2c6f18111e885b70688ece4c33ec1c85fdd0",
+      "path": "data/cdmd/coordinate-landing.json",
+      "sha256": "f1364b01990e7bce106d6e5cbc73e3330af44e20defde4f1a4c98b8e966609b8",
+      "anatomy": "cdmd",
+      "derived_from": [
+        {
+          "path": "data/cdmd/coordinates/mni152nlin2009casym-field.nii.gz",
+          "sha256": "2c20d8cbcdc31bb41e2acb875fef6f11bb5fb402af3f6000a03d4baf4d9104db"
+        },
+        {
+          "path": "data/nextbrain-cdmd/nextbrain-cdmd.mgz",
+          "sha256": "960e602c4c8aa885c5c3421928c9edc7198905706958ce0441d331b881bdd673"
+        },
+        {
+          "path": "data/nextbrain-mni152/nextbrain-mni152.mgz",
+          "sha256": "dbad526459d219eeb87021eccccbc1e8b23e55e91899b7d1e07c8239562dcd40"
+        }
+      ],
+      "procedure": "scripts/measure_landing.py: the template's own NextBrain structures carried through the published coordinate field and scored against this brain's"
+    },
+    {
+      "path": "data/nextbrain-cdmd/nextbrain-cdmd-whole-shapes.npz",
+      "sha256": "f04d521e0770cb91cb876c0f0af70849a4e2de42733b39a762bf0523ac692958",
+      "anatomy": "cdmd",
+      "optional": true,
+      "derived_from": [
+        {
+          "path": "data/nextbrain-cdmd/nextbrain-cdmd.mgz",
+          "sha256": "960e602c4c8aa885c5c3421928c9edc7198905706958ce0441d331b881bdd673"
+        },
+        {
+          "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/lcnpublic/dist/SuperSynth_Iglesias_2025/SuperSynth_August_2025.pth",
+          "sha256": "7f75926757070f53e1e43c4bf31dafe2e599ef56438ce60347f12e9133bffd1d"
+        },
+        {
+          "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/lcnpublic/dist/Histo_Atlas_Iglesias_2023/atlas_simplified.zip",
+          "sha256": "8ea7c5aa8f162007e2405f6bdbb4a74013e2e296bc4790ba21344ffa37e78f19",
+          "extracted_tree_sha256": "20d9c58f370755a9b9fb8c137274d76e150f29be6966c10965f13082133235e2"
+        }
+      ],
+      "procedure": "scripts/fit_whole_shapes.py: the atlas surface of each structure whose labels break into pieces, carried through the inverse of NextBrain's registration, and SuperSynth's surface of the `tissue_labels`",
+      "rule": {
+        "blur_fwhm_mm": 1.0,
+        "minimum_main_piece": 0.8,
+        "agreement_distance_mm": 1.0,
+        "minimum_agreement": 0.8,
+        "minimum_shape_on_label": 0.5,
+        "tissue_labels": {
+          "199": [
+            821,
+            822
+          ]
+        }
+      },
+      "registration_build": "freesurfer-linux-centos7_x86_64-8.2.0-20260314-d932c45",
+      "citation": "https://doi.org/10.1038/s41586-025-09708-2; https://doi.org/10.1162/imag.a.1244",
+      "license": "Distributed with FreeSurfer; the NextBrain paper names no separate licence for the atlas."
+    },
+    {
+      "path": "data/nextbrain-mni152/nextbrain-mni152-whole-shapes.npz",
+      "sha256": "5fa86a21033eb07a9a20f588d7504e282f592af5d4aee465f34644ea29843f2a",
+      "anatomy": "mni152",
+      "optional": true,
+      "derived_from": [
+        {
+          "path": "data/nextbrain-mni152/nextbrain-mni152.mgz",
+          "sha256": "dbad526459d219eeb87021eccccbc1e8b23e55e91899b7d1e07c8239562dcd40"
+        },
+        {
+          "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/lcnpublic/dist/SuperSynth_Iglesias_2025/SuperSynth_August_2025.pth",
+          "sha256": "7f75926757070f53e1e43c4bf31dafe2e599ef56438ce60347f12e9133bffd1d"
+        },
+        {
+          "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/lcnpublic/dist/Histo_Atlas_Iglesias_2023/atlas_simplified.zip",
+          "sha256": "8ea7c5aa8f162007e2405f6bdbb4a74013e2e296bc4790ba21344ffa37e78f19",
+          "extracted_tree_sha256": "20d9c58f370755a9b9fb8c137274d76e150f29be6966c10965f13082133235e2"
+        }
+      ],
+      "procedure": "scripts/fit_whole_shapes.py: the atlas surface of each structure whose labels break into pieces, carried through the inverse of NextBrain's registration, and SuperSynth's surface of the `tissue_labels`",
+      "rule": {
+        "blur_fwhm_mm": 1.0,
+        "minimum_main_piece": 0.8,
+        "agreement_distance_mm": 1.0,
+        "minimum_agreement": 0.8,
+        "minimum_shape_on_label": 0.5,
+        "tissue_labels": {
+          "199": [
+            821,
+            822
+          ]
+        }
+      },
+      "registration_build": "freesurfer-linux-centos7_x86_64-8.2.0-20260314-d932c45",
+      "citation": "https://doi.org/10.1038/s41586-025-09708-2; https://doi.org/10.1162/imag.a.1244",
+      "license": "Distributed with FreeSurfer; the NextBrain paper names no separate licence for the atlas."
+    },
+    {
+      "path": "data/nextbrain-mni152/nextbrain-mni152.mgz",
+      "sha256": "dbad526459d219eeb87021eccccbc1e8b23e55e91899b7d1e07c8239562dcd40",
       "anatomy": "mni152",
       "optional": true,
       "derived_from": [
@@ -4096,7 +3941,7 @@
         }
       ],
       "procedure": "scripts/segment_nextbrain.py: SuperSynth, then NextBrain Bayesian segmentation (segment_fireants.py --mode invivo --device cpu) of each hemisphere at 0.4 mm, joined on one 0.4 mm surface-RAS grid",
-      "freesurfer_build": "freesurfer-macOS-darwin_arm64-8.2.0-20260314-d932c45",
+      "freesurfer_build": "freesurfer-linux-centos7_x86_64-8.2.0-20260314-d932c45",
       "crop": {
         "source": "orig.mgz",
         "rule": "bounding box of brain.mgz > 0, plus 20 voxels, within the grid",
@@ -4126,7 +3971,7 @@
         "margin": 0.2,
         "rule": "the runner-up label wherever NextBrain's winning posterior led it by less than the margin; 0 elsewhere and where the runner-up is background",
         "posteriors": "written by scripts/freesurfer/run_patched.py from segment_fireants.py's label loop, beside a label update it leaves unchanged",
-        "near_tie_voxels": 1341206
+        "near_tie_voxels": 1341434
       },
       "supersynth_qc": {
         "method": "SuperSynth/qc.csv: Dice of each tissue class of SuperSynth's segmentation, predicted from the label map alone by SynthSeg 2.0's QC regressor (Billot et al. 2023, https://doi.org/10.1073/pnas.2216399120), whose weights SuperSynth ships unchanged",
@@ -4144,6 +3989,281 @@
       "nextbrain_cpu_threads": [
         16
       ],
+      "stiffer_registration": {
+        "labels": [
+          315,
+          316,
+          321
+        ],
+        "smooth_grad_sigma": 3,
+        "smooth_warp_sigma": 1,
+        "rule": "a second run of segment_fireants.py with these options; wherever either run has one of the labels, the label and its posteriors are the second run's",
+        "freesurfer_build": "freesurfer-linux-centos7_x86_64-8.2.0-20260314-d932c45"
+      },
+      "runtime_workarounds": {
+        "conv3d_slices": "FreeSurfer 8.2's arm64 torch 2.1.2 has no oneDNN, so CPU conv3d builds a whole-volume im2col buffer (about 90 GB for SuperSynth). scripts/freesurfer/conv3d_slices.py computes the same stride-1 convolution as a sum over kernel depth of 2D convolutions of shifted slices: the same products in a different summation order, matching torch conv3d to 1e-5 relative. Only a convolution whose im2col buffer would reach 1 GiB is sliced; smaller ones run in torch itself, so NextBrain's bias field fit keeps the exact zeros it takes logs of. FireANTs keeps the builtin F.conv3d, which its TorchScript functions bind when they compile.",
+        "supersynth_memory_releases": "SuperSynth's inference.py drops its first-pass network outputs before the flipped pass, and the flipped outputs once they are averaged in. Only when memory is freed changes.",
+        "opencv_stand_in": "FreeSurfer 8.2's macOS Python has no OpenCV, yet ERC_bayesian_segmentation's ext/my_functions.py imports cv2 at module level for one helper that asserts False on entry. A stand-in module lets the import succeed and raises if any attribute of it is used."
+      },
+      "citation": "https://doi.org/10.1038/s41586-025-09708-2; https://doi.org/10.1162/imag.a.1244",
+      "license": "Distributed with FreeSurfer; the NextBrain paper names no separate licence for the atlas."
+    },
+    {
+      "path": "data/nextbrain-mni152/nextbrain-lut.txt",
+      "sha256": "c821820c543e14c9fe11cb059d7eefeeee4a1e35540fd2fdc45b02f5fe79dd07",
+      "anatomy": "mni152",
+      "optional": true,
+      "derived_from": [
+        {
+          "path": "data/mni152/mri/orig.mgz",
+          "sha256": "9f9f85bd63b2b634ce5df8e9ab5a8d803afd6b99dafe69c17e6f41232c47a161"
+        },
+        {
+          "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/lcnpublic/dist/SuperSynth_Iglesias_2025/SuperSynth_August_2025.pth",
+          "sha256": "7f75926757070f53e1e43c4bf31dafe2e599ef56438ce60347f12e9133bffd1d"
+        },
+        {
+          "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/lcnpublic/dist/Histo_Atlas_Iglesias_2023/atlas_simplified.zip",
+          "sha256": "8ea7c5aa8f162007e2405f6bdbb4a74013e2e296bc4790ba21344ffa37e78f19",
+          "extracted_tree_sha256": "20d9c58f370755a9b9fb8c137274d76e150f29be6966c10965f13082133235e2"
+        }
+      ],
+      "procedure": "scripts/segment_nextbrain.py: SuperSynth, then NextBrain Bayesian segmentation (segment_fireants.py --mode invivo --device cpu) of each hemisphere at 0.4 mm, joined on one 0.4 mm surface-RAS grid",
+      "freesurfer_build": "freesurfer-linux-centos7_x86_64-8.2.0-20260314-d932c45",
+      "crop": {
+        "source": "orig.mgz",
+        "rule": "bounding box of brain.mgz > 0, plus 20 voxels, within the grid",
+        "corner_voxel": [
+          42,
+          46,
+          25
+        ],
+        "shape": [
+          175,
+          187,
+          209
+        ]
+      },
+      "hemisphere_join": {
+        "spacing_mm": 0.4,
+        "method": "nearest neighbour from each hemisphere's own grid onto one surface-RAS grid",
+        "maximum_nearest_neighbour_shift_mm": {
+          "left": 0.1717,
+          "right": 0.2431
+        },
+        "voxels_labelled_by_both_sides": 0,
+        "overlap_rule": "sign of SuperSynth's MNI x coordinate at the voxel centre, the rule FreeSurfer splits hemispheres by",
+        "right_hemisphere_label_offset": 10000
+      },
+      "near_ties": {
+        "margin": 0.2,
+        "rule": "the runner-up label wherever NextBrain's winning posterior led it by less than the margin; 0 elsewhere and where the runner-up is background",
+        "posteriors": "written by scripts/freesurfer/run_patched.py from segment_fireants.py's label loop, beside a label update it leaves unchanged",
+        "near_tie_voxels": 1341434
+      },
+      "supersynth_qc": {
+        "method": "SuperSynth/qc.csv: Dice of each tissue class of SuperSynth's segmentation, predicted from the label map alone by SynthSeg 2.0's QC regressor (Billot et al. 2023, https://doi.org/10.1073/pnas.2216399120), whose weights SuperSynth ships unchanged",
+        "predicted_dice": {
+          "general white matter": 0.86836535,
+          "general grey matter": 0.77008426,
+          "general csf": 0.8096211,
+          "cerebellum": 0.8628902,
+          "brainstem": 0.8634553,
+          "thalamus": 0.86587703,
+          "putamen+pallidum": 0.9284324,
+          "hippocampus+amygdala": 0.88485706
+        }
+      },
+      "nextbrain_cpu_threads": [
+        16
+      ],
+      "stiffer_registration": {
+        "labels": [
+          315,
+          316,
+          321
+        ],
+        "smooth_grad_sigma": 3,
+        "smooth_warp_sigma": 1,
+        "rule": "a second run of segment_fireants.py with these options; wherever either run has one of the labels, the label and its posteriors are the second run's",
+        "freesurfer_build": "freesurfer-linux-centos7_x86_64-8.2.0-20260314-d932c45"
+      },
+      "runtime_workarounds": {
+        "conv3d_slices": "FreeSurfer 8.2's arm64 torch 2.1.2 has no oneDNN, so CPU conv3d builds a whole-volume im2col buffer (about 90 GB for SuperSynth). scripts/freesurfer/conv3d_slices.py computes the same stride-1 convolution as a sum over kernel depth of 2D convolutions of shifted slices: the same products in a different summation order, matching torch conv3d to 1e-5 relative. Only a convolution whose im2col buffer would reach 1 GiB is sliced; smaller ones run in torch itself, so NextBrain's bias field fit keeps the exact zeros it takes logs of. FireANTs keeps the builtin F.conv3d, which its TorchScript functions bind when they compile.",
+        "supersynth_memory_releases": "SuperSynth's inference.py drops its first-pass network outputs before the flipped pass, and the flipped outputs once they are averaged in. Only when memory is freed changes.",
+        "opencv_stand_in": "FreeSurfer 8.2's macOS Python has no OpenCV, yet ERC_bayesian_segmentation's ext/my_functions.py imports cv2 at module level for one helper that asserts False on entry. A stand-in module lets the import succeed and raises if any attribute of it is used."
+      },
+      "citation": "https://doi.org/10.1038/s41586-025-09708-2; https://doi.org/10.1162/imag.a.1244",
+      "license": "Distributed with FreeSurfer; the NextBrain paper names no separate licence for the atlas."
+    },
+    {
+      "path": "data/nextbrain-mni152/nextbrain-mni152-near-ties.mgz",
+      "sha256": "7f4bb56f356c2b431b696dffbaf091b2ef4d7df9deee9ee21ccad9f8f913bb63",
+      "anatomy": "mni152",
+      "optional": true,
+      "derived_from": [
+        {
+          "path": "data/mni152/mri/orig.mgz",
+          "sha256": "9f9f85bd63b2b634ce5df8e9ab5a8d803afd6b99dafe69c17e6f41232c47a161"
+        },
+        {
+          "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/lcnpublic/dist/SuperSynth_Iglesias_2025/SuperSynth_August_2025.pth",
+          "sha256": "7f75926757070f53e1e43c4bf31dafe2e599ef56438ce60347f12e9133bffd1d"
+        },
+        {
+          "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/lcnpublic/dist/Histo_Atlas_Iglesias_2023/atlas_simplified.zip",
+          "sha256": "8ea7c5aa8f162007e2405f6bdbb4a74013e2e296bc4790ba21344ffa37e78f19",
+          "extracted_tree_sha256": "20d9c58f370755a9b9fb8c137274d76e150f29be6966c10965f13082133235e2"
+        }
+      ],
+      "procedure": "scripts/segment_nextbrain.py: SuperSynth, then NextBrain Bayesian segmentation (segment_fireants.py --mode invivo --device cpu) of each hemisphere at 0.4 mm, joined on one 0.4 mm surface-RAS grid",
+      "freesurfer_build": "freesurfer-linux-centos7_x86_64-8.2.0-20260314-d932c45",
+      "crop": {
+        "source": "orig.mgz",
+        "rule": "bounding box of brain.mgz > 0, plus 20 voxels, within the grid",
+        "corner_voxel": [
+          42,
+          46,
+          25
+        ],
+        "shape": [
+          175,
+          187,
+          209
+        ]
+      },
+      "hemisphere_join": {
+        "spacing_mm": 0.4,
+        "method": "nearest neighbour from each hemisphere's own grid onto one surface-RAS grid",
+        "maximum_nearest_neighbour_shift_mm": {
+          "left": 0.1717,
+          "right": 0.2431
+        },
+        "voxels_labelled_by_both_sides": 0,
+        "overlap_rule": "sign of SuperSynth's MNI x coordinate at the voxel centre, the rule FreeSurfer splits hemispheres by",
+        "right_hemisphere_label_offset": 10000
+      },
+      "near_ties": {
+        "margin": 0.2,
+        "rule": "the runner-up label wherever NextBrain's winning posterior led it by less than the margin; 0 elsewhere and where the runner-up is background",
+        "posteriors": "written by scripts/freesurfer/run_patched.py from segment_fireants.py's label loop, beside a label update it leaves unchanged",
+        "near_tie_voxels": 1341434
+      },
+      "supersynth_qc": {
+        "method": "SuperSynth/qc.csv: Dice of each tissue class of SuperSynth's segmentation, predicted from the label map alone by SynthSeg 2.0's QC regressor (Billot et al. 2023, https://doi.org/10.1073/pnas.2216399120), whose weights SuperSynth ships unchanged",
+        "predicted_dice": {
+          "general white matter": 0.86836535,
+          "general grey matter": 0.77008426,
+          "general csf": 0.8096211,
+          "cerebellum": 0.8628902,
+          "brainstem": 0.8634553,
+          "thalamus": 0.86587703,
+          "putamen+pallidum": 0.9284324,
+          "hippocampus+amygdala": 0.88485706
+        }
+      },
+      "nextbrain_cpu_threads": [
+        16
+      ],
+      "stiffer_registration": {
+        "labels": [
+          315,
+          316,
+          321
+        ],
+        "smooth_grad_sigma": 3,
+        "smooth_warp_sigma": 1,
+        "rule": "a second run of segment_fireants.py with these options; wherever either run has one of the labels, the label and its posteriors are the second run's",
+        "freesurfer_build": "freesurfer-linux-centos7_x86_64-8.2.0-20260314-d932c45"
+      },
+      "runtime_workarounds": {
+        "conv3d_slices": "FreeSurfer 8.2's arm64 torch 2.1.2 has no oneDNN, so CPU conv3d builds a whole-volume im2col buffer (about 90 GB for SuperSynth). scripts/freesurfer/conv3d_slices.py computes the same stride-1 convolution as a sum over kernel depth of 2D convolutions of shifted slices: the same products in a different summation order, matching torch conv3d to 1e-5 relative. Only a convolution whose im2col buffer would reach 1 GiB is sliced; smaller ones run in torch itself, so NextBrain's bias field fit keeps the exact zeros it takes logs of. FireANTs keeps the builtin F.conv3d, which its TorchScript functions bind when they compile.",
+        "supersynth_memory_releases": "SuperSynth's inference.py drops its first-pass network outputs before the flipped pass, and the flipped outputs once they are averaged in. Only when memory is freed changes.",
+        "opencv_stand_in": "FreeSurfer 8.2's macOS Python has no OpenCV, yet ERC_bayesian_segmentation's ext/my_functions.py imports cv2 at module level for one helper that asserts False on entry. A stand-in module lets the import succeed and raises if any attribute of it is used."
+      },
+      "citation": "https://doi.org/10.1038/s41586-025-09708-2; https://doi.org/10.1162/imag.a.1244",
+      "license": "Distributed with FreeSurfer; the NextBrain paper names no separate licence for the atlas."
+    },
+    {
+      "path": "data/nextbrain-mni152/nextbrain-mni152-volumes.csv",
+      "sha256": "fdef4bd02087c61faf93dc1b65408ee61ffc5b4484079adb9cac65c818082081",
+      "anatomy": "mni152",
+      "optional": true,
+      "derived_from": [
+        {
+          "path": "data/mni152/mri/orig.mgz",
+          "sha256": "9f9f85bd63b2b634ce5df8e9ab5a8d803afd6b99dafe69c17e6f41232c47a161"
+        },
+        {
+          "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/lcnpublic/dist/SuperSynth_Iglesias_2025/SuperSynth_August_2025.pth",
+          "sha256": "7f75926757070f53e1e43c4bf31dafe2e599ef56438ce60347f12e9133bffd1d"
+        },
+        {
+          "url": "https://ftp.nmr.mgh.harvard.edu/pub/dist/lcnpublic/dist/Histo_Atlas_Iglesias_2023/atlas_simplified.zip",
+          "sha256": "8ea7c5aa8f162007e2405f6bdbb4a74013e2e296bc4790ba21344ffa37e78f19",
+          "extracted_tree_sha256": "20d9c58f370755a9b9fb8c137274d76e150f29be6966c10965f13082133235e2"
+        }
+      ],
+      "procedure": "scripts/segment_nextbrain.py: SuperSynth, then NextBrain Bayesian segmentation (segment_fireants.py --mode invivo --device cpu) of each hemisphere at 0.4 mm, joined on one 0.4 mm surface-RAS grid",
+      "freesurfer_build": "freesurfer-linux-centos7_x86_64-8.2.0-20260314-d932c45",
+      "crop": {
+        "source": "orig.mgz",
+        "rule": "bounding box of brain.mgz > 0, plus 20 voxels, within the grid",
+        "corner_voxel": [
+          42,
+          46,
+          25
+        ],
+        "shape": [
+          175,
+          187,
+          209
+        ]
+      },
+      "hemisphere_join": {
+        "spacing_mm": 0.4,
+        "method": "nearest neighbour from each hemisphere's own grid onto one surface-RAS grid",
+        "maximum_nearest_neighbour_shift_mm": {
+          "left": 0.1717,
+          "right": 0.2431
+        },
+        "voxels_labelled_by_both_sides": 0,
+        "overlap_rule": "sign of SuperSynth's MNI x coordinate at the voxel centre, the rule FreeSurfer splits hemispheres by",
+        "right_hemisphere_label_offset": 10000
+      },
+      "near_ties": {
+        "margin": 0.2,
+        "rule": "the runner-up label wherever NextBrain's winning posterior led it by less than the margin; 0 elsewhere and where the runner-up is background",
+        "posteriors": "written by scripts/freesurfer/run_patched.py from segment_fireants.py's label loop, beside a label update it leaves unchanged",
+        "near_tie_voxels": 1341434
+      },
+      "supersynth_qc": {
+        "method": "SuperSynth/qc.csv: Dice of each tissue class of SuperSynth's segmentation, predicted from the label map alone by SynthSeg 2.0's QC regressor (Billot et al. 2023, https://doi.org/10.1073/pnas.2216399120), whose weights SuperSynth ships unchanged",
+        "predicted_dice": {
+          "general white matter": 0.86836535,
+          "general grey matter": 0.77008426,
+          "general csf": 0.8096211,
+          "cerebellum": 0.8628902,
+          "brainstem": 0.8634553,
+          "thalamus": 0.86587703,
+          "putamen+pallidum": 0.9284324,
+          "hippocampus+amygdala": 0.88485706
+        }
+      },
+      "nextbrain_cpu_threads": [
+        16
+      ],
+      "stiffer_registration": {
+        "labels": [
+          315,
+          316,
+          321
+        ],
+        "smooth_grad_sigma": 3,
+        "smooth_warp_sigma": 1,
+        "rule": "a second run of segment_fireants.py with these options; wherever either run has one of the labels, the label and its posteriors are the second run's",
+        "freesurfer_build": "freesurfer-linux-centos7_x86_64-8.2.0-20260314-d932c45"
+      },
       "runtime_workarounds": {
         "conv3d_slices": "FreeSurfer 8.2's arm64 torch 2.1.2 has no oneDNN, so CPU conv3d builds a whole-volume im2col buffer (about 90 GB for SuperSynth). scripts/freesurfer/conv3d_slices.py computes the same stride-1 convolution as a sum over kernel depth of 2D convolutions of shifted slices: the same products in a different summation order, matching torch conv3d to 1e-5 relative. Only a convolution whose im2col buffer would reach 1 GiB is sliced; smaller ones run in torch itself, so NextBrain's bias field fit keeps the exact zeros it takes logs of. FireANTs keeps the builtin F.conv3d, which its TorchScript functions bind when they compile.",
         "supersynth_memory_releases": "SuperSynth's inference.py drops its first-pass network outputs before the flipped pass, and the flipped outputs once they are averaged in. Only when memory is freed changes.",

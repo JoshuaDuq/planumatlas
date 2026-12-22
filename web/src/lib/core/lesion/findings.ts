@@ -36,6 +36,27 @@ const sideOf = (region: string): string => region.split(':')[1]!;
 const isSide = (side: string): side is Side => side === 'left' || side === 'right';
 
 /**
+ * What the lesion reaches, with each structure drawn over several labels (CA1 over its layers) measured
+ * over them all. `gatherers` names that structure for each label; a label on no voxel of the cut has
+ * no size.
+ */
+export function withGatherers(
+  regions: ReadonlyMap<string, { inside: number; whole: number }>,
+  sizes: ReadonlyMap<string, number>,
+  gatherers: ReadonlyMap<string, string>,
+): Map<string, { inside: number; whole: number }> {
+  const gathered = new Map<string, { inside: number; whole: number }>();
+  for (const [label, structure] of gatherers) {
+    const { inside, whole } = gathered.get(structure) ?? { inside: 0, whole: 0 };
+    gathered.set(structure, {
+      inside: inside + (regions.get(label)?.inside ?? 0),
+      whole: whole + (sizes.get(label) ?? 0),
+    });
+  }
+  return new Map([...regions, ...[...gathered].filter(([, { inside }]) => inside > 0)]);
+}
+
+/**
  * The findings that cite a region the lesion reaches, ranked by how much of a cited region lies
  * inside it. Overlap with a cited region is all this says: it predicts no deficit.
  */

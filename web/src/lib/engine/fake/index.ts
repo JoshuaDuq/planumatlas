@@ -2,6 +2,7 @@ import type { StrokeCases } from '../../core/catalog/stroke-cases.ts';
 import type { VisualAreaAnchor, VisualFieldTerritories } from '../../core/learning/visual-field.ts';
 import type { Manifest } from '../../types/index.ts';
 import type {
+  BoundaryCertaintyData,
   Engine,
   EngineComparison,
   EngineEvents,
@@ -52,6 +53,8 @@ export interface FakeEngineOptions {
   cabNp?: FakeFile;
   functionalRegions?: FakeFile;
   domains?: FakeFile;
+  /** The published boundary certainty, which a NextBrain region's sheet lists. */
+  boundaryCertainty?: BoundaryCertaintyData;
   /** The published segmentation agreement, which the linked MRI can show. */
   segmentationAgreement?: SegmentationAgreementData;
   /** The stage canvas; without one, `canvas` and `captureSnapshot` need a DOM to create it. */
@@ -114,6 +117,7 @@ export function createFakeEngine(options: FakeEngineOptions): FakeEngine {
     cabNp: options.cabNp,
     functionalRegions: options.functionalRegions,
     domains: options.domains,
+    boundaryCertainty: options.boundaryCertainty,
     segmentationAgreement: options.segmentationAgreement,
     camera: () => camera,
     cut: () => {

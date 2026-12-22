@@ -88,6 +88,8 @@ def merges(config):
 def merge_notes(config, index):
     """The reader's note on a label drawn from several NextBrain labels; None for any other."""
     base = index % HEMISPHERE_OFFSET
+    if any(field["label"] == base for field in fields(config)):
+        return config[ATLAS_ID]["fields"]["notes"]
     return next((merge["notes"] for merge in merges(config) if merge["label"] == base), None)
 
 
@@ -157,6 +159,58 @@ def merged_table(table, merges):
     return merged
 
 
+def fields(config):
+    """Labels drawn as one solid, which the volume, and so the cuts, keep apart."""
+    return config[ATLAS_ID]["fields"]["groups"]
+
+
+def drawn(config, grid, table):
+    """The grid and table NextBrain's solids are built from: each field's labels under its own."""
+    joined = LabelGrid(
+        relabel(grid.labels, fields(config)), grid.voxel_to_surface, grid.spacing_mm
+    )
+    return joined, merged_table(table, fields(config))
+
+
+def field_parts(config, grid, index):
+    """The labels of a field present in the volume; None for any other label."""
+    offset = HEMISPHERE_OFFSET if index > HEMISPHERE_OFFSET else 0
+    for field in fields(config):
+        if field["label"] + offset == index:
+            present = np.unique(grid.labels[np.isin(grid.labels, np.add(field["labels"], offset))])
+            return present.tolist()
+    return None
+
+
+def solid_record(config, grid, table, index):
+    """What identifies a solid, from the undrawn grid and the table `drawn` gives.
+
+    A field has several source labels and no source label of its own, as a teaching unit has.
+    """
+    published, _ = table[index]
+    name, hemisphere = structure_name_of(published), hemisphere_of(index)
+    parts = field_parts(config, grid, index)
+    return {
+        "id": region_id_of(index),
+        "label": f"{name.replace('_', ' ')} · {hemisphere}",
+        "source_name": name,
+        "source_published_name": published,
+        "atlas": ATLAS_ID,
+        "hemisphere": hemisphere,
+        "source_label_id": index if parts is None else None,
+        **({} if parts is None else {
+            "source_label_ids": parts,
+            "constituent_regions": [region_id_of(part) for part in parts],
+        }),
+        "kind": "structure",
+    }
+
+
+def index_of(region_id):
+    """The label a solid is drawn from, a field's included."""
+    return int(region_id.rsplit(":", 1)[1])
+
+
 def paths(config):
     settings = config[ATLAS_ID]
     directory = settings["directory"]
@@ -165,6 +219,15 @@ def paths(config):
 
 def is_declared(config):
     return declares(config, "nextbrain")
+
+
+STIFFER_KEYS = ("labels", "smooth_grad_sigma", "smooth_warp_sigma")
+
+
+def stiffer_registration(config):
+    """The labels taken from a second run and that run's options; None where one run made them all."""
+    settings = config[ATLAS_ID].get("stiffer_registration")
+    return {key: settings[key] for key in STIFFER_KEYS} if settings else None
 
 
 def has_posteriors(config):
@@ -210,7 +273,7 @@ def add_posterior_volumes(config, regions):
 def nextbrain_labels(region):
     """The NextBrain labels a region is drawn from; none for a region of another source."""
     if region.get("atlas") == ATLAS_ID:
-        return [region["source_label_id"]]
+        return region.get("source_label_ids") or [region["source_label_id"]]
     return region["source_label_ids"] if region.get("source_atlas") == ATLAS_ID else []
 
 
@@ -231,7 +294,7 @@ def validate_posterior_volumes(config, regions):
         volume = region["posterior_volume_mm3"]
         if volume != round(sum(recorded[label] for label in labels), 3):
             raise ValueError(f"Posterior volume disagrees with NextBrain's: {region['id']}")
-        if region["atlas"] == ATLAS_ID:
+        if region["source_label_id"] is not None:
             ratios[region["hemisphere"]].append(volume / region["segmentation_volume_mm3"])
     if not recorded:
         return None
@@ -252,14 +315,19 @@ def verify_procedure(config, provenance):
     procedure = config[ATLAS_ID]["procedure"]
     volume_path, _ = paths(config)
     relative = volume_path.relative_to(ROOT).as_posix()
-    recorded = next(
-        (s.get("procedure", "") for s in provenance["sources"] if s["path"] == relative), ""
-    )
+    source = next((s for s in provenance["sources"] if s["path"] == relative), {})
+    recorded = source.get("procedure", "")
     if not recorded.startswith(PROCEDURE_SCRIPTS[procedure] + ":"):
         raise ValueError(
             f"{relative} is configured as {procedure} but was recorded by "
             f"{recorded.split(':')[0] or 'nothing'}; run {PROCEDURE_SCRIPTS[procedure]} "
             f"--anatomy {config['anatomy']['id']} --record"
+        )
+    second = source.get("stiffer_registration")
+    if (second and {key: second[key] for key in STIFFER_KEYS}) != stiffer_registration(config):
+        raise ValueError(
+            f"{relative} was not made with the configured stiffer_registration; run "
+            f"{PROCEDURE_SCRIPTS[procedure]} --anatomy {config['anatomy']['id']} --record"
         )
 
 
@@ -506,6 +574,9 @@ def label_method(config, block):
             "NextBrain labels from this brain's own Bayesian segmentation "
             "(FreeSurfer 8.2, 0.4 mm)"
         )
+        if stiffer := stiffer_registration(config):
+            labels = ", ".join(map(str, stiffer["labels"]))
+            source += f"; labels {labels} from a second run with a stiffer registration"
     else:
         source = (
             "Published NextBrain MNI152 labels, nonlinearly warped to this brain and "
@@ -516,8 +587,8 @@ def label_method(config, block):
     return (
         f"{source}, reduced to {block}x{block}x{block} blocks for cut faces: each "
         "block takes its most frequent label, a tie going to the label rarer in the "
-        "whole volume. No label value is invented; surfaces and region measurements "
-        "use the source grid."
+        "whole volume. No label value is invented; region measurements, and surfaces "
+        "made from the labels, use the source grid."
     )
 
 

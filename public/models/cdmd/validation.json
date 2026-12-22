@@ -1014,7 +1014,7 @@
       "cerebral_tissue_unassigned": 0.0122,
       "hemisphere_agreement": 0.996
     },
-    "regions_with_shares": 1615,
+    "regions_with_shares": 1623,
     "small_structures_named": 344
   },
   "cerebellar_functions": {
@@ -1337,7 +1337,7 @@
   },
   "stimulation_responses": {
     "pairs": 1242,
-    "regions_with_a_label": 369,
+    "regions_with_a_label": 377,
     "labels_reaching_no_region": [
       "FP",
       "MFC",
@@ -1445,9 +1445,41 @@
   },
   "nextbrain_structures": {
     "file": "nextbrain.glb",
-    "sha256": "c71f5f7a5aee15641c5aead60e88e95e63bc560784a1aec1fca9a10e59ddda50",
+    "sha256": "8a16ecd392ac52eef2da198f45559715f791caf004db33b03242b3ba9f6589ee",
     "maximum_allowed_displacement_mm": 0.6,
     "regions": [
+      {
+        "id": "nextbrain:right:19005",
+        "boundary_edges": 0,
+        "pinch_edges": 15,
+        "maximum_display_displacement_mm": 0.30000011933146187,
+        "misclassified_voxel_centres": 0,
+        "mesh_volume_mm3": 562.29532654307
+      },
+      {
+        "id": "nextbrain:right:19004",
+        "boundary_edges": 0,
+        "pinch_edges": 0,
+        "maximum_display_displacement_mm": 0.20641883981593964,
+        "misclassified_voxel_centres": 0,
+        "mesh_volume_mm3": 118.44745287116369
+      },
+      {
+        "id": "nextbrain:right:19003",
+        "boundary_edges": 0,
+        "pinch_edges": 6,
+        "maximum_display_displacement_mm": 0.29999969732682596,
+        "misclassified_voxel_centres": 0,
+        "mesh_volume_mm3": 249.00631338096423
+      },
+      {
+        "id": "nextbrain:right:19002",
+        "boundary_edges": 0,
+        "pinch_edges": 15,
+        "maximum_display_displacement_mm": 0.24164053471367872,
+        "misclassified_voxel_centres": 0,
+        "mesh_volume_mm3": 1352.8128102620499
+      },
       {
         "id": "nextbrain:right:19001",
         "boundary_edges": 0,
@@ -1529,54 +1561,6 @@
         "mesh_volume_mm3": 153.94071512720308
       },
       {
-        "id": "nextbrain:right:10575",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.18885509755549537,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 21.672452400599266
-      },
-      {
-        "id": "nextbrain:right:10564",
-        "boundary_edges": 0,
-        "pinch_edges": 48,
-        "maximum_display_displacement_mm": 0.2035731284149286,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 88.16790042604238
-      },
-      {
-        "id": "nextbrain:right:10563",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.2159922516474379,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 3.72485694043963
-      },
-      {
-        "id": "nextbrain:right:10562",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.19971879456524372,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 51.262411403460696
-      },
-      {
-        "id": "nextbrain:right:10561",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.21599208927618332,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 17.532515858873335
-      },
-      {
-        "id": "nextbrain:right:10558",
-        "boundary_edges": 0,
-        "pinch_edges": 21,
-        "maximum_display_displacement_mm": 0.20743818303328265,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 59.55713810604371
-      },
-      {
         "id": "nextbrain:right:10541",
         "boundary_edges": 0,
         "pinch_edges": 0,
@@ -1644,9 +1628,8 @@
         "id": "nextbrain:right:10492",
         "boundary_edges": 0,
         "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.19372113846031117,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 10.64977353875212
+        "whole_shape": true,
+        "mesh_volume_mm3": 27.018246199209166
       },
       {
         "id": "nextbrain:right:10484",
@@ -1713,20 +1696,11 @@
         "mesh_volume_mm3": 82.30771574689855
       },
       {
-        "id": "nextbrain:right:10432",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.20641883981593964,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 94.30573673363388
-      },
-      {
         "id": "nextbrain:right:10426",
         "boundary_edges": 0,
         "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.1969908744324132,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 10.10970805688215
+        "whole_shape": true,
+        "mesh_volume_mm3": 13.858522846744172
       },
       {
         "id": "nextbrain:right:10425",
@@ -1753,60 +1727,12 @@
         "mesh_volume_mm3": 24.42197122978261
       },
       {
-        "id": "nextbrain:right:10421",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.21599182862003266,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 9.502663004491117
-      },
-      {
-        "id": "nextbrain:right:10420",
-        "boundary_edges": 0,
-        "pinch_edges": 6,
-        "maximum_display_displacement_mm": 0.3626687383891945,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 26.266539774097176
-      },
-      {
-        "id": "nextbrain:right:10418",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.20236888623688287,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 18.623832657421502
-      },
-      {
         "id": "nextbrain:right:10414",
         "boundary_edges": 0,
         "pinch_edges": 396,
         "maximum_display_displacement_mm": 0.3000005235059986,
         "misclassified_voxel_centres": 0,
         "mesh_volume_mm3": 611.416521738215
-      },
-      {
-        "id": "nextbrain:right:10408",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.19176216409149763,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 13.650516976166088
-      },
-      {
-        "id": "nextbrain:right:10407",
-        "boundary_edges": 0,
-        "pinch_edges": 24,
-        "maximum_display_displacement_mm": 0.30000043064586057,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 147.8280598563529
-      },
-      {
-        "id": "nextbrain:right:10404",
-        "boundary_edges": 0,
-        "pinch_edges": 33,
-        "maximum_display_displacement_mm": 0.30000123910160936,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 276.82481577816674
       },
       {
         "id": "nextbrain:right:10399",
@@ -1851,10 +1777,9 @@
       {
         "id": "nextbrain:right:10393",
         "boundary_edges": 0,
-        "pinch_edges": 3,
-        "maximum_display_displacement_mm": 0.2999992007987318,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 38.917533280401635
+        "pinch_edges": 0,
+        "whole_shape": true,
+        "mesh_volume_mm3": 35.42184027218529
       },
       {
         "id": "nextbrain:right:10385",
@@ -1921,46 +1846,6 @@
         "mesh_volume_mm3": 386.17741754609494
       },
       {
-        "id": "nextbrain:right:10374",
-        "boundary_edges": 0,
-        "pinch_edges": 3,
-        "maximum_display_displacement_mm": 0.3000002077098885,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 16.970413798400788
-      },
-      {
-        "id": "nextbrain:right:10372",
-        "boundary_edges": 0,
-        "pinch_edges": 9,
-        "maximum_display_displacement_mm": 0.27500607548734096,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 6.061643750060741
-      },
-      {
-        "id": "nextbrain:right:10370",
-        "boundary_edges": 0,
-        "pinch_edges": 18,
-        "maximum_display_displacement_mm": 0.2883480557362544,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 32.17697575843235
-      },
-      {
-        "id": "nextbrain:right:10368",
-        "boundary_edges": 0,
-        "pinch_edges": 6,
-        "maximum_display_displacement_mm": 0.29999950768555156,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 31.190654064504265
-      },
-      {
-        "id": "nextbrain:right:10364",
-        "boundary_edges": 0,
-        "pinch_edges": 6,
-        "maximum_display_displacement_mm": 0.3000007006021807,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 10.849344098643593
-      },
-      {
         "id": "nextbrain:right:10354",
         "boundary_edges": 0,
         "pinch_edges": 252,
@@ -1991,62 +1876,6 @@
         "maximum_display_displacement_mm": 0.21539300823559876,
         "misclassified_voxel_centres": 0,
         "mesh_volume_mm3": 608.4876398635232
-      },
-      {
-        "id": "nextbrain:right:10346",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.23085758923760252,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 4.0136061975404305
-      },
-      {
-        "id": "nextbrain:right:10345",
-        "boundary_edges": 0,
-        "pinch_edges": 9,
-        "maximum_display_displacement_mm": 0.24386370940257945,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 409.81093039082106
-      },
-      {
-        "id": "nextbrain:right:10344",
-        "boundary_edges": 0,
-        "pinch_edges": 51,
-        "maximum_display_displacement_mm": 0.6000007261392578,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 69.19737626404888
-      },
-      {
-        "id": "nextbrain:right:10343",
-        "boundary_edges": 0,
-        "pinch_edges": 3,
-        "maximum_display_displacement_mm": 0.21923786719618923,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 339.5090752667475
-      },
-      {
-        "id": "nextbrain:right:10341",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.1982969901658009,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 165.49572429180677
-      },
-      {
-        "id": "nextbrain:right:10340",
-        "boundary_edges": 0,
-        "pinch_edges": 6,
-        "maximum_display_displacement_mm": 0.23297922570268315,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 5.255500900562691
-      },
-      {
-        "id": "nextbrain:right:10339",
-        "boundary_edges": 0,
-        "pinch_edges": 12,
-        "maximum_display_displacement_mm": 0.2159924193482985,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 114.1568096967394
       },
       {
         "id": "nextbrain:right:10326",
@@ -2267,10 +2096,9 @@
       {
         "id": "nextbrain:right:10238",
         "boundary_edges": 0,
-        "pinch_edges": 6,
-        "maximum_display_displacement_mm": 0.2999997154965622,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 10.522218135040891
+        "pinch_edges": 0,
+        "whole_shape": true,
+        "mesh_volume_mm3": 13.720472025496505
       },
       {
         "id": "nextbrain:right:10232",
@@ -2396,9 +2224,8 @@
         "id": "nextbrain:right:10199",
         "boundary_edges": 0,
         "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.19790205492795732,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 198.21392250437154
+        "whole_shape": true,
+        "mesh_volume_mm3": 444.0620908902234
       },
       {
         "id": "nextbrain:right:10196",
@@ -2593,6 +2420,38 @@
         "mesh_volume_mm3": 2369.118152623528
       },
       {
+        "id": "nextbrain:left:9005",
+        "boundary_edges": 0,
+        "pinch_edges": 6,
+        "maximum_display_displacement_mm": 0.2184569164709604,
+        "misclassified_voxel_centres": 0,
+        "mesh_volume_mm3": 563.8405758359678
+      },
+      {
+        "id": "nextbrain:left:9004",
+        "boundary_edges": 0,
+        "pinch_edges": 0,
+        "maximum_display_displacement_mm": 0.2075656295257426,
+        "misclassified_voxel_centres": 0,
+        "mesh_volume_mm3": 103.60038839942143
+      },
+      {
+        "id": "nextbrain:left:9003",
+        "boundary_edges": 0,
+        "pinch_edges": 9,
+        "maximum_display_displacement_mm": 0.3400299909431097,
+        "misclassified_voxel_centres": 0,
+        "mesh_volume_mm3": 259.54193392441556
+      },
+      {
+        "id": "nextbrain:left:9002",
+        "boundary_edges": 0,
+        "pinch_edges": 3,
+        "maximum_display_displacement_mm": 0.20695881910463998,
+        "misclassified_voxel_centres": 0,
+        "mesh_volume_mm3": 1346.1948678743531
+      },
+      {
         "id": "nextbrain:left:9001",
         "boundary_edges": 0,
         "pinch_edges": 0,
@@ -2681,54 +2540,6 @@
         "mesh_volume_mm3": 142.63535231773164
       },
       {
-        "id": "nextbrain:left:575",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.20709477162671835,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 20.401276909558707
-      },
-      {
-        "id": "nextbrain:left:564",
-        "boundary_edges": 0,
-        "pinch_edges": 24,
-        "maximum_display_displacement_mm": 0.19969847199598081,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 75.06012232336758
-      },
-      {
-        "id": "nextbrain:left:563",
-        "boundary_edges": 0,
-        "pinch_edges": 9,
-        "maximum_display_displacement_mm": 0.3000001913305161,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 4.951231530083257
-      },
-      {
-        "id": "nextbrain:left:562",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.19976187179892643,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 38.542100163312575
-      },
-      {
-        "id": "nextbrain:left:561",
-        "boundary_edges": 0,
-        "pinch_edges": 6,
-        "maximum_display_displacement_mm": 0.19807551752687502,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 18.03978565527136
-      },
-      {
-        "id": "nextbrain:left:558",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.22700650890027152,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 62.04813804389789
-      },
-      {
         "id": "nextbrain:left:541",
         "boundary_edges": 0,
         "pinch_edges": 3,
@@ -2796,9 +2607,8 @@
         "id": "nextbrain:left:492",
         "boundary_edges": 0,
         "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.21599197619756802,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 11.67204916494246
+        "whole_shape": true,
+        "mesh_volume_mm3": 22.714933625060258
       },
       {
         "id": "nextbrain:left:484",
@@ -2865,14 +2675,6 @@
         "mesh_volume_mm3": 92.69401361587525
       },
       {
-        "id": "nextbrain:left:432",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.19477383825958636,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 79.46826540388248
-      },
-      {
         "id": "nextbrain:left:430",
         "boundary_edges": 0,
         "pinch_edges": 3,
@@ -2884,9 +2686,8 @@
         "id": "nextbrain:left:426",
         "boundary_edges": 0,
         "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.19321456680762614,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 5.873473183586854
+        "whole_shape": true,
+        "mesh_volume_mm3": 17.4485363718177
       },
       {
         "id": "nextbrain:left:425",
@@ -2913,60 +2714,12 @@
         "mesh_volume_mm3": 27.105965849581697
       },
       {
-        "id": "nextbrain:left:421",
-        "boundary_edges": 0,
-        "pinch_edges": 6,
-        "maximum_display_displacement_mm": 0.21131610415216823,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 8.759070708648864
-      },
-      {
-        "id": "nextbrain:left:420",
-        "boundary_edges": 0,
-        "pinch_edges": 27,
-        "maximum_display_displacement_mm": 0.6000004879157795,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 20.763904290665046
-      },
-      {
-        "id": "nextbrain:left:418",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.2159920932356927,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 20.916506463353738
-      },
-      {
         "id": "nextbrain:left:414",
         "boundary_edges": 0,
         "pinch_edges": 99,
         "maximum_display_displacement_mm": 0.6000000982360639,
         "misclassified_voxel_centres": 0,
         "mesh_volume_mm3": 614.9331750741553
-      },
-      {
-        "id": "nextbrain:left:408",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.19776993101588808,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 12.472718958174417
-      },
-      {
-        "id": "nextbrain:left:407",
-        "boundary_edges": 0,
-        "pinch_edges": 36,
-        "maximum_display_displacement_mm": 0.29999900048137534,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 146.5708050529239
-      },
-      {
-        "id": "nextbrain:left:404",
-        "boundary_edges": 0,
-        "pinch_edges": 60,
-        "maximum_display_displacement_mm": 0.3000013504906466,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 275.32316978418146
       },
       {
         "id": "nextbrain:left:399",
@@ -3011,10 +2764,9 @@
       {
         "id": "nextbrain:left:393",
         "boundary_edges": 0,
-        "pinch_edges": 9,
-        "maximum_display_displacement_mm": 0.3402177242384215,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 34.13296206295566
+        "pinch_edges": 0,
+        "whole_shape": true,
+        "mesh_volume_mm3": 37.79312868426943
       },
       {
         "id": "nextbrain:left:385",
@@ -3081,62 +2833,6 @@
         "mesh_volume_mm3": 383.96707267312723
       },
       {
-        "id": "nextbrain:left:375",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.21599195860047168,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 6.851800677492235
-      },
-      {
-        "id": "nextbrain:left:374",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.21694332793460314,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 18.27363863063001
-      },
-      {
-        "id": "nextbrain:left:372",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.20710173714768507,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 8.87914122334398
-      },
-      {
-        "id": "nextbrain:left:370",
-        "boundary_edges": 0,
-        "pinch_edges": 6,
-        "maximum_display_displacement_mm": 0.21040238789250856,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 36.56288067167052
-      },
-      {
-        "id": "nextbrain:left:368",
-        "boundary_edges": 0,
-        "pinch_edges": 12,
-        "maximum_display_displacement_mm": 0.3098762671060079,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 38.366582119207905
-      },
-      {
-        "id": "nextbrain:left:367",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.20704447593078504,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 8.504346268855892
-      },
-      {
-        "id": "nextbrain:left:364",
-        "boundary_edges": 0,
-        "pinch_edges": 12,
-        "maximum_display_displacement_mm": 0.3806364388138495,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 13.456073469378731
-      },
-      {
         "id": "nextbrain:left:354",
         "boundary_edges": 0,
         "pinch_edges": 222,
@@ -3167,70 +2863,6 @@
         "maximum_display_displacement_mm": 0.21561015351069032,
         "misclassified_voxel_centres": 0,
         "mesh_volume_mm3": 545.9881724067319
-      },
-      {
-        "id": "nextbrain:left:346",
-        "boundary_edges": 0,
-        "pinch_edges": 15,
-        "maximum_display_displacement_mm": 0.21599191218809777,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 5.732948648950903
-      },
-      {
-        "id": "nextbrain:left:345",
-        "boundary_edges": 0,
-        "pinch_edges": 3,
-        "maximum_display_displacement_mm": 0.21599188996920232,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 450.09008339297935
-      },
-      {
-        "id": "nextbrain:left:344",
-        "boundary_edges": 0,
-        "pinch_edges": 54,
-        "maximum_display_displacement_mm": 0.6000008154603625,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 71.00260200717234
-      },
-      {
-        "id": "nextbrain:left:343",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.20794252011589828,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 337.44038290551117
-      },
-      {
-        "id": "nextbrain:left:342",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.21599191864730108,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 6.314056744678866
-      },
-      {
-        "id": "nextbrain:left:341",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.21489259216964188,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 153.36410751956254
-      },
-      {
-        "id": "nextbrain:left:340",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.199453743655889,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 5.248838339765315
-      },
-      {
-        "id": "nextbrain:left:339",
-        "boundary_edges": 0,
-        "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.19904744874943653,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 103.29327198873952
       },
       {
         "id": "nextbrain:left:326",
@@ -3443,10 +3075,9 @@
       {
         "id": "nextbrain:left:238",
         "boundary_edges": 0,
-        "pinch_edges": 3,
-        "maximum_display_displacement_mm": 0.2152727944314792,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 10.140655050409908
+        "pinch_edges": 0,
+        "whole_shape": true,
+        "mesh_volume_mm3": 13.04479620920142
       },
       {
         "id": "nextbrain:left:232",
@@ -3572,9 +3203,8 @@
         "id": "nextbrain:left:199",
         "boundary_edges": 0,
         "pinch_edges": 0,
-        "maximum_display_displacement_mm": 0.21599268044579117,
-        "misclassified_voxel_centres": 0,
-        "mesh_volume_mm3": 180.3465983234537
+        "whole_shape": true,
+        "mesh_volume_mm3": 406.38540268034734
       },
       {
         "id": "nextbrain:left:196",
@@ -3826,7 +3456,7 @@
   },
   "learning_structures": {
     "file": "learning.glb",
-    "sha256": "485cc3382a11b8c2c7a1dc496ea9825114a1760094d858caff22582d6f1a33e1",
+    "sha256": "298b951bf9610d229951415566f1868e1bfa24a727f586c2a484c0de0f9c491b",
     "regions": [
       {
         "id": "learning:left:caudate",
@@ -4153,16 +3783,14 @@
         "source_atlas": "nextbrain",
         "source_voxel_count": 2984,
         "drawn_voxel_count": 2984,
-        "maximum_display_displacement_mm": 0.21599268044579117,
-        "misclassified_voxel_centres": 0
+        "whole_shape": true
       },
       {
         "id": "learning:right:fornix",
         "source_atlas": "nextbrain",
         "source_voxel_count": 3275,
         "drawn_voxel_count": 3275,
-        "maximum_display_displacement_mm": 0.19790205492795732,
-        "misclassified_voxel_centres": 0
+        "whole_shape": true
       },
       {
         "id": "learning:left:fimbria",
@@ -5561,7 +5189,7 @@
       "julich": 275,
       "schaefer": 400,
       "desikan": 68,
-      "nextbrain": 512,
+      "nextbrain": 520,
       "learning": 110,
       "pam50": 34,
       "aan": 16,

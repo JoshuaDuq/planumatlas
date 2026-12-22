@@ -2596,7 +2596,7 @@
       "id": "nextbrain",
       "label": "NextBrain histological atlas",
       "file": "nextbrain.glb",
-      "region_count": 325,
+      "region_count": 280,
       "voxel_to_surface_ras_mm": [
         [0.4000000059604645, 0.0, 0.0, -66.4000015258789],
         [0.0, 0.4000000059604645, 0.0, -81.5999984741211],
@@ -42172,7 +42172,7 @@
       "hemisphere": "left",
       "source_label_id": 199,
       "kind": "structure",
-      "surface_area_mm2": 469.18529488813476,
+      "surface_area_mm2": 645.9605315112899,
       "segmentation_volume_mm3": 190.97600853729256,
       "territories": [
         {
@@ -42184,7 +42184,22 @@
           "fraction": 0.029155495978552277
         }
       ],
-      "territory_unassigned": 0.8532171581769437
+      "territory_unassigned": 0.8532171581769437,
+      "notes": {
+        "en": "Shape from SuperSynth’s segmentation of the same scan, because NextBrain’s label breaks into pieces. It can overlap its neighbours. A 3D cut shows this shape; the volume and MRI outline come from NextBrain’s label, which is smaller.",
+        "fr": "Forme tirée de la segmentation de la même IRM par SuperSynth, parce que l’étiquette de NextBrain se fragmente. Elle peut chevaucher ses voisines. Une coupe 3D montre cette forme ; le volume et le contour sur l’IRM proviennent de l’étiquette de NextBrain, plus petite."
+      },
+      "whole_shape": {
+        "name": "Left-fornix",
+        "segmented_pieces": 24,
+        "segmented_main_piece": 0.6894413321529371,
+        "method": "tissue",
+        "drawn_pieces": 1,
+        "drawn_main_piece": 1.0,
+        "drawn_volume_mm3": 406.3854045511976,
+        "segmentation_near_shape": 0.9051608579088471,
+        "shape_near_segmentation": 0.6973094170403588
+      }
     },
     {
       "id": "nextbrain:left:201",
@@ -42450,13 +42465,28 @@
       "hemisphere": "left",
       "source_label_id": 238,
       "kind": "structure",
-      "surface_area_mm2": 52.47863816364917,
+      "surface_area_mm2": 51.96249804165275,
       "segmentation_volume_mm3": 12.352000552177435,
       "territories_near": [
         "mca-temporal",
         "posterior-choroidal-thalamoperforating",
         "anterior-choroidal-thalamoperforating"
-      ]
+      ],
+      "notes": {
+        "en": "Shape from the NextBrain atlas, fitted to this brain because its segmentation breaks into pieces on at least one side. It was not traced in the scan: it leaves out a quarter to two thirds of the segmented voxels and can overlap its neighbours. A 3D cut shows this shape; the volume and MRI outline come from the segmentation.",
+        "fr": "Forme tirée de l’atlas NextBrain, ajustée à ce cerveau parce que sa segmentation se fragmente d’au moins un côté. Elle n’a pas été tracée sur l’IRM : elle laisse de côté du quart aux deux tiers des voxels segmentés et peut chevaucher ses voisines. Une coupe 3D montre cette forme ; le volume et le contour sur l’IRM proviennent de la segmentation."
+      },
+      "whole_shape": {
+        "name": "Left-ventral_subdivision_of_coa",
+        "segmented_pieces": 6,
+        "segmented_main_piece": 0.7551681335895432,
+        "method": "atlas",
+        "drawn_pieces": 1,
+        "drawn_main_piece": 1.0,
+        "drawn_volume_mm3": 13.044796166087375,
+        "segmentation_near_shape": 0.9948186528497409,
+        "shape_near_segmentation": 0.9964071856287425
+      }
     },
     {
       "id": "nextbrain:left:242",
@@ -42764,6 +42794,205 @@
       }
     },
     {
+      "id": "nextbrain:left:9002",
+      "label": "ca1 · left",
+      "source_name": "ca1",
+      "atlas": "nextbrain",
+      "hemisphere": "left",
+      "source_label_id": null,
+      "source_label_ids": [339, 340, 341, 342, 343, 344, 345, 346, 562, 563, 564, 565],
+      "constituent_regions": [
+        "nextbrain:left:339",
+        "nextbrain:left:340",
+        "nextbrain:left:341",
+        "nextbrain:left:342",
+        "nextbrain:left:343",
+        "nextbrain:left:344",
+        "nextbrain:left:345",
+        "nextbrain:left:346",
+        "nextbrain:left:562",
+        "nextbrain:left:563",
+        "nextbrain:left:564",
+        "nextbrain:left:565"
+      ],
+      "kind": "structure",
+      "notes": {
+        "en": "Draws several NextBrain labels as one structure. Most are layers too thin for the scan, and break into pieces when drawn alone. A 3D cut and the linked MRI show them apart, except the smallest.",
+        "fr": "Représente plusieurs étiquettes de NextBrain comme une seule structure. La plupart sont des couches trop minces pour l’IRM, qui se fragmentent lorsqu’elles sont affichées seules. Une coupe 3D et l’IRM liée les montrent séparément, sauf les plus petites."
+      },
+      "surface_area_mm2": 1640.3427279783477,
+      "segmentation_volume_mm3": 1354.112060533524,
+      "territories": [
+        {
+          "territory": "anterior-choroidal-thalamoperforating",
+          "fraction": 0.6518101899990547
+        },
+        {
+          "territory": "pca-temporal",
+          "fraction": 0.18418565081765761
+        },
+        {
+          "territory": "pca-occipital",
+          "fraction": 0.08015880518007373
+        },
+        {
+          "territory": "mca-temporal",
+          "fraction": 0.07789015975044901
+        }
+      ],
+      "territory_unassigned": 0.001701484072218546
+    },
+    {
+      "id": "nextbrain:left:9003",
+      "label": "ca2-ca3 · left",
+      "source_name": "ca2-ca3",
+      "atlas": "nextbrain",
+      "hemisphere": "left",
+      "source_label_id": null,
+      "source_label_ids": [
+        368, 369, 370, 371, 372, 373, 374, 375, 408, 409, 410, 411, 418, 419, 420, 421, 566, 567,
+        568, 569, 571, 572, 573, 574
+      ],
+      "constituent_regions": [
+        "nextbrain:left:368",
+        "nextbrain:left:369",
+        "nextbrain:left:370",
+        "nextbrain:left:371",
+        "nextbrain:left:372",
+        "nextbrain:left:373",
+        "nextbrain:left:374",
+        "nextbrain:left:375",
+        "nextbrain:left:408",
+        "nextbrain:left:409",
+        "nextbrain:left:410",
+        "nextbrain:left:411",
+        "nextbrain:left:418",
+        "nextbrain:left:419",
+        "nextbrain:left:420",
+        "nextbrain:left:421",
+        "nextbrain:left:566",
+        "nextbrain:left:567",
+        "nextbrain:left:568",
+        "nextbrain:left:569",
+        "nextbrain:left:571",
+        "nextbrain:left:572",
+        "nextbrain:left:573",
+        "nextbrain:left:574"
+      ],
+      "kind": "structure",
+      "notes": {
+        "en": "Draws several NextBrain labels as one structure. Most are layers too thin for the scan, and break into pieces when drawn alone. A 3D cut and the linked MRI show them apart, except the smallest.",
+        "fr": "Représente plusieurs étiquettes de NextBrain comme une seule structure. La plupart sont des couches trop minces pour l’IRM, qui se fragmentent lorsqu’elles sont affichées seules. Une coupe 3D et l’IRM liée les montrent séparément, sauf les plus petites."
+      },
+      "surface_area_mm2": 678.0423684339331,
+      "segmentation_volume_mm3": 271.5520121393205,
+      "territories": [
+        {
+          "territory": "anterior-choroidal-thalamoperforating",
+          "fraction": 0.7989629978788593
+        },
+        {
+          "territory": "posterior-choroidal-thalamoperforating",
+          "fraction": 0.11972660853169927
+        },
+        {
+          "territory": "mca-temporal",
+          "fraction": 0.032052792835258075
+        },
+        {
+          "territory": "pca-occipital",
+          "fraction": 0.028988922931887814
+        },
+        {
+          "territory": "basilar",
+          "fraction": 0.016969125618666037
+        }
+      ],
+      "territory_unassigned": 0.0007070469007777516
+    },
+    {
+      "id": "nextbrain:left:9004",
+      "label": "ca4 · left",
+      "source_name": "ca4",
+      "atlas": "nextbrain",
+      "hemisphere": "left",
+      "source_label_id": null,
+      "source_label_ids": [422, 432, 575],
+      "constituent_regions": ["nextbrain:left:422", "nextbrain:left:432", "nextbrain:left:575"],
+      "kind": "structure",
+      "notes": {
+        "en": "Draws several NextBrain labels as one structure. Most are layers too thin for the scan, and break into pieces when drawn alone. A 3D cut and the linked MRI show them apart, except the smallest.",
+        "fr": "Représente plusieurs étiquettes de NextBrain comme une seule structure. La plupart sont des couches trop minces pour l’IRM, qui se fragmentent lorsqu’elles sont affichées seules. Une coupe 3D et l’IRM liée les montrent séparément, sauf les plus petites."
+      },
+      "surface_area_mm2": 293.1173661566642,
+      "segmentation_volume_mm3": 108.54400485229496,
+      "territories": [
+        {
+          "territory": "anterior-choroidal-thalamoperforating",
+          "fraction": 0.7930424528301887
+        },
+        {
+          "territory": "pca-occipital",
+          "fraction": 0.1338443396226415
+        },
+        {
+          "territory": "pca-temporal",
+          "fraction": 0.039504716981132074
+        },
+        {
+          "territory": "posterior-choroidal-thalamoperforating",
+          "fraction": 0.033608490566037735
+        }
+      ],
+      "territory_unassigned": 0.0
+    },
+    {
+      "id": "nextbrain:left:9005",
+      "label": "dentate gyrus · left",
+      "source_name": "dentate_gyrus",
+      "atlas": "nextbrain",
+      "hemisphere": "left",
+      "source_label_id": null,
+      "source_label_ids": [364, 365, 367, 404, 405, 407, 558, 559, 561],
+      "constituent_regions": [
+        "nextbrain:left:364",
+        "nextbrain:left:365",
+        "nextbrain:left:367",
+        "nextbrain:left:404",
+        "nextbrain:left:405",
+        "nextbrain:left:407",
+        "nextbrain:left:558",
+        "nextbrain:left:559",
+        "nextbrain:left:561"
+      ],
+      "kind": "structure",
+      "notes": {
+        "en": "Draws several NextBrain labels as one structure. Most are layers too thin for the scan, and break into pieces when drawn alone. A 3D cut and the linked MRI show them apart, except the smallest.",
+        "fr": "Représente plusieurs étiquettes de NextBrain comme une seule structure. La plupart sont des couches trop minces pour l’IRM, qui se fragmentent lorsqu’elles sont affichées seules. Une coupe 3D et l’IRM liée les montrent séparément, sauf les plus petites."
+      },
+      "surface_area_mm2": 1061.8006659495088,
+      "segmentation_volume_mm3": 572.3520255861284,
+      "territories": [
+        {
+          "territory": "anterior-choroidal-thalamoperforating",
+          "fraction": 0.793469752879347
+        },
+        {
+          "territory": "pca-occipital",
+          "fraction": 0.0910209102091021
+        },
+        {
+          "territory": "posterior-choroidal-thalamoperforating",
+          "fraction": 0.07536620820753662
+        },
+        {
+          "territory": "pca-temporal",
+          "fraction": 0.03779492340377949
+        }
+      ],
+      "territory_unassigned": 0.00044727720004472774
+    },
+    {
       "id": "nextbrain:left:312",
       "label": "central part of medial division of md · left",
       "source_name": "central_part_of_medial_division_of_md",
@@ -42877,8 +43106,7 @@
       "atlas": "nextbrain",
       "hemisphere": "left",
       "source_label_id": 339,
-      "kind": "structure",
-      "surface_area_mm2": 307.5430017960941,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 107.64800481224064,
       "territories": [
         {
@@ -42903,8 +43131,7 @@
       "atlas": "nextbrain",
       "hemisphere": "left",
       "source_label_id": 340,
-      "kind": "structure",
-      "surface_area_mm2": 68.40054898726879,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 15.104000675201423,
       "territories_near": [
         "anterior-choroidal-thalamoperforating",
@@ -42920,8 +43147,7 @@
       "atlas": "nextbrain",
       "hemisphere": "left",
       "source_label_id": 341,
-      "kind": "structure",
-      "surface_area_mm2": 317.47079845238505,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 154.94400692653662,
       "territories": [
         {
@@ -42946,8 +43172,7 @@
       "atlas": "nextbrain",
       "hemisphere": "left",
       "source_label_id": 342,
-      "kind": "structure",
-      "surface_area_mm2": 50.41741729910097,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 10.496000469207768,
       "territories_near": [
         "anterior-choroidal-thalamoperforating",
@@ -42963,8 +43188,7 @@
       "atlas": "nextbrain",
       "hemisphere": "left",
       "source_label_id": 343,
-      "kind": "structure",
-      "surface_area_mm2": 803.8184705890661,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 343.3600153493883,
       "territories": [
         {
@@ -42989,8 +43213,7 @@
       "atlas": "nextbrain",
       "hemisphere": "left",
       "source_label_id": 344,
-      "kind": "structure",
-      "surface_area_mm2": 525.5996304516551,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 97.02400433731083,
       "territories_near": [
         "anterior-choroidal-thalamoperforating",
@@ -43006,8 +43229,7 @@
       "atlas": "nextbrain",
       "hemisphere": "left",
       "source_label_id": 345,
-      "kind": "structure",
-      "surface_area_mm2": 1043.333323907585,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 459.13602052497885,
       "territories": [
         {
@@ -43032,8 +43254,7 @@
       "atlas": "nextbrain",
       "hemisphere": "left",
       "source_label_id": 346,
-      "kind": "structure",
-      "surface_area_mm2": 84.88610254744724,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 25.15200112438203,
       "territories_near": ["anterior-choroidal-thalamoperforating", "pca-temporal", "mca-temporal"]
     },
@@ -43134,8 +43355,7 @@
       "atlas": "nextbrain",
       "hemisphere": "left",
       "source_label_id": 364,
-      "kind": "structure",
-      "surface_area_mm2": 100.2588742750633,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 19.968000892639168,
       "territories_near": [
         "anterior-choroidal-thalamoperforating",
@@ -43151,8 +43371,7 @@
       "atlas": "nextbrain",
       "hemisphere": "left",
       "source_label_id": 367,
-      "kind": "structure",
-      "surface_area_mm2": 50.816365697517845,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 11.200000500679021,
       "territories_near": [
         "anterior-choroidal-thalamoperforating",
@@ -43168,8 +43387,7 @@
       "atlas": "nextbrain",
       "hemisphere": "left",
       "source_label_id": 368,
-      "kind": "structure",
-      "surface_area_mm2": 189.25681606794615,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 44.2880019798279,
       "territories_near": [
         "anterior-choroidal-thalamoperforating",
@@ -43185,8 +43403,7 @@
       "atlas": "nextbrain",
       "hemisphere": "left",
       "source_label_id": 370,
-      "kind": "structure",
-      "surface_area_mm2": 159.34827393114568,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 40.448001808166524,
       "territories_near": [
         "anterior-choroidal-thalamoperforating",
@@ -43202,8 +43419,7 @@
       "atlas": "nextbrain",
       "hemisphere": "left",
       "source_label_id": 372,
-      "kind": "structure",
-      "surface_area_mm2": 55.83860664492499,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 13.95200062370301,
       "territories_near": [
         "anterior-choroidal-thalamoperforating",
@@ -43219,8 +43435,7 @@
       "atlas": "nextbrain",
       "hemisphere": "left",
       "source_label_id": 374,
-      "kind": "structure",
-      "surface_area_mm2": 101.11209714810373,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 22.976001027107248,
       "territories_near": [
         "anterior-choroidal-thalamoperforating",
@@ -43235,8 +43450,7 @@
       "atlas": "nextbrain",
       "hemisphere": "left",
       "source_label_id": 375,
-      "kind": "structure",
-      "surface_area_mm2": 47.79716529311634,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 11.264000503540043,
       "territories_near": [
         "anterior-choroidal-thalamoperforating",
@@ -43393,13 +43607,28 @@
       "hemisphere": "left",
       "source_label_id": 393,
       "kind": "structure",
-      "surface_area_mm2": 183.94348505730397,
+      "surface_area_mm2": 140.24274450075796,
       "segmentation_volume_mm3": 41.536001856803914,
       "territories_near": [
         "anterior-choroidal-thalamoperforating",
         "mca-temporal",
         "posterior-choroidal-thalamoperforating"
-      ]
+      ],
+      "notes": {
+        "en": "Shape from the NextBrain atlas, fitted to this brain because its segmentation breaks into pieces on at least one side. It was not traced in the scan: it leaves out a quarter to two thirds of the segmented voxels and can overlap its neighbours. A 3D cut shows this shape; the volume and MRI outline come from the segmentation.",
+        "fr": "Forme tirée de l’atlas NextBrain, ajustée à ce cerveau parce que sa segmentation se fragmente d’au moins un côté. Elle n’a pas été tracée sur l’IRM : elle laisse de côté du quart aux deux tiers des voxels segmentés et peut chevaucher ses voisines. Une coupe 3D montre cette forme ; le volume et le contour sur l’IRM proviennent de la segmentation."
+      },
+      "whole_shape": {
+        "name": "Left-tail_of_caudate",
+        "segmented_pieces": 22,
+        "segmented_main_piece": 0.4282673311204715,
+        "method": "atlas",
+        "drawn_pieces": 1,
+        "drawn_main_piece": 1.0,
+        "drawn_volume_mm3": 37.79312728087704,
+        "segmentation_near_shape": 0.9094955489614244,
+        "shape_near_segmentation": 0.9991708126036484
+      }
     },
     {
       "id": "nextbrain:left:394",
@@ -43480,8 +43709,7 @@
       "atlas": "nextbrain",
       "hemisphere": "left",
       "source_label_id": 404,
-      "kind": "structure",
-      "surface_area_mm2": 932.2025184439142,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 285.63201276874554,
       "territories": [
         {
@@ -43502,8 +43730,7 @@
       "atlas": "nextbrain",
       "hemisphere": "left",
       "source_label_id": 407,
-      "kind": "structure",
-      "surface_area_mm2": 477.9392188068991,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 159.42400712680822,
       "territories": [
         {
@@ -43524,8 +43751,7 @@
       "atlas": "nextbrain",
       "hemisphere": "left",
       "source_label_id": 408,
-      "kind": "structure",
-      "surface_area_mm2": 81.29135472783418,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 16.832000752449044,
       "territories_near": [
         "anterior-choroidal-thalamoperforating",
@@ -43559,8 +43785,7 @@
       "atlas": "nextbrain",
       "hemisphere": "left",
       "source_label_id": 418,
-      "kind": "structure",
-      "surface_area_mm2": 108.5975740267695,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 26.496001184463513,
       "territories_near": ["anterior-choroidal-thalamoperforating", "pca-temporal", "pca-occipital"]
     },
@@ -43571,8 +43796,7 @@
       "atlas": "nextbrain",
       "hemisphere": "left",
       "source_label_id": 420,
-      "kind": "structure",
-      "surface_area_mm2": 142.6507728277439,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 27.77600124168397,
       "territories_near": [
         "anterior-choroidal-thalamoperforating",
@@ -43589,8 +43813,7 @@
       "atlas": "nextbrain",
       "hemisphere": "left",
       "source_label_id": 421,
-      "kind": "structure",
-      "surface_area_mm2": 66.26526393308234,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 14.40000064373017,
       "territories_near": [
         "anterior-choroidal-thalamoperforating",
@@ -43644,9 +43867,24 @@
       "hemisphere": "left",
       "source_label_id": 426,
       "kind": "structure",
-      "surface_area_mm2": 51.5139790853834,
+      "surface_area_mm2": 60.30987918577133,
       "segmentation_volume_mm3": 10.560000472068792,
-      "territories_near": ["posterior-choroidal-thalamoperforating"]
+      "territories_near": ["posterior-choroidal-thalamoperforating"],
+      "notes": {
+        "en": "Shape from the NextBrain atlas, fitted to this brain because its segmentation breaks into pieces on at least one side. It was not traced in the scan: it leaves out a quarter to two thirds of the segmented voxels and can overlap its neighbours. A 3D cut shows this shape; the volume and MRI outline come from the segmentation.",
+        "fr": "Forme tirée de l’atlas NextBrain, ajustée à ce cerveau parce que sa segmentation se fragmente d’au moins un côté. Elle n’a pas été tracée sur l’IRM : elle laisse de côté du quart aux deux tiers des voxels segmentés et peut chevaucher ses voisines. Une coupe 3D montre cette forme ; le volume et le contour sur l’IRM proviennent de la segmentation."
+      },
+      "whole_shape": {
+        "name": "Left-subparafascicular_nucleus_of_thalamus",
+        "segmented_pieces": 14,
+        "segmented_main_piece": 0.5404221780966826,
+        "method": "atlas",
+        "drawn_pieces": 2,
+        "drawn_main_piece": 0.9148640977690894,
+        "drawn_volume_mm3": 17.448536723522327,
+        "segmentation_near_shape": 0.8285714285714286,
+        "shape_near_segmentation": 0.981081081081081
+      }
     },
     {
       "id": "nextbrain:left:430",
@@ -43667,8 +43905,7 @@
       "atlas": "nextbrain",
       "hemisphere": "left",
       "source_label_id": 432,
-      "kind": "structure",
-      "surface_area_mm2": 219.05075105002078,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 82.62400369358066,
       "territories_near": ["anterior-choroidal-thalamoperforating", "pca-temporal", "pca-occipital"]
     },
@@ -43812,12 +44049,27 @@
       "hemisphere": "left",
       "source_label_id": 492,
       "kind": "structure",
-      "surface_area_mm2": 52.66720013240788,
+      "surface_area_mm2": 63.56117646189849,
       "segmentation_volume_mm3": 14.464000646591192,
       "territories_near": [
         "posterior-choroidal-thalamoperforating",
         "anterior-choroidal-thalamoperforating"
-      ]
+      ],
+      "notes": {
+        "en": "Shape from the NextBrain atlas, fitted to this brain because its segmentation breaks into pieces on at least one side. It was not traced in the scan: it leaves out a quarter to two thirds of the segmented voxels and can overlap its neighbours. A 3D cut shows this shape; the volume and MRI outline come from the segmentation.",
+        "fr": "Forme tirée de l’atlas NextBrain, ajustée à ce cerveau parce que sa segmentation se fragmente d’au moins un côté. Elle n’a pas été tracée sur l’IRM : elle laisse de côté du quart aux deux tiers des voxels segmentés et peut chevaucher ses voisines. Une coupe 3D montre cette forme ; le volume et le contour sur l’IRM proviennent de la segmentation."
+      },
+      "whole_shape": {
+        "name": "Left-limitans_nucleus",
+        "segmented_pieces": 10,
+        "segmented_main_piece": 0.8688858582132756,
+        "method": "atlas",
+        "drawn_pieces": 2,
+        "drawn_main_piece": 0.968478530010701,
+        "drawn_volume_mm3": 22.714932606100557,
+        "segmentation_near_shape": 0.9424778761061947,
+        "shape_near_segmentation": 0.9352818371607515
+      }
     },
     {
       "id": "nextbrain:left:496",
@@ -43967,8 +44219,7 @@
       "atlas": "nextbrain",
       "hemisphere": "left",
       "source_label_id": 558,
-      "kind": "structure",
-      "surface_area_mm2": 244.13479558600366,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 66.43200296974184,
       "territories_near": [
         "pca-occipital",
@@ -43984,8 +44235,7 @@
       "atlas": "nextbrain",
       "hemisphere": "left",
       "source_label_id": 561,
-      "kind": "structure",
-      "surface_area_mm2": 111.49338514561396,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 22.912001024246226,
       "territories_near": [
         "pca-occipital",
@@ -44001,8 +44251,7 @@
       "atlas": "nextbrain",
       "hemisphere": "left",
       "source_label_id": 562,
-      "kind": "structure",
-      "surface_area_mm2": 191.6425284919786,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 44.224001976966875,
       "territories_near": [
         "pca-occipital",
@@ -44018,8 +44267,7 @@
       "atlas": "nextbrain",
       "hemisphere": "left",
       "source_label_id": 563,
-      "kind": "structure",
-      "surface_area_mm2": 55.9675650742307,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 10.880000486373905,
       "territories_near": [
         "pca-occipital",
@@ -44035,8 +44283,7 @@
       "atlas": "nextbrain",
       "hemisphere": "left",
       "source_label_id": 564,
-      "kind": "structure",
-      "surface_area_mm2": 268.06644650100736,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 81.66400365066532,
       "territories_near": [
         "pca-occipital",
@@ -44052,8 +44299,7 @@
       "atlas": "nextbrain",
       "hemisphere": "left",
       "source_label_id": 575,
-      "kind": "structure",
-      "surface_area_mm2": 67.29407870872323,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 22.208000992774974,
       "territories_near": [
         "pca-occipital",
@@ -44744,7 +44990,7 @@
       "hemisphere": "right",
       "source_label_id": 10199,
       "kind": "structure",
-      "surface_area_mm2": 475.1391322598921,
+      "surface_area_mm2": 685.9591068208513,
       "segmentation_volume_mm3": 209.60000936985026,
       "territories": [
         {
@@ -44756,7 +45002,22 @@
           "fraction": 0.026564885496183206
         }
       ],
-      "territory_unassigned": 0.6809160305343511
+      "territory_unassigned": 0.6809160305343511,
+      "notes": {
+        "en": "Shape from SuperSynth’s segmentation of the same scan, because NextBrain’s label breaks into pieces. It can overlap its neighbours. A 3D cut shows this shape; the volume and MRI outline come from NextBrain’s label, which is smaller.",
+        "fr": "Forme tirée de la segmentation de la même IRM par SuperSynth, parce que l’étiquette de NextBrain se fragmente. Elle peut chevaucher ses voisines. Une coupe 3D montre cette forme ; le volume et le contour sur l’IRM proviennent de l’étiquette de NextBrain, plus petite."
+      },
+      "whole_shape": {
+        "name": "Right-fornix",
+        "segmented_pieces": 31,
+        "segmented_main_piece": 0.7006801297169839,
+        "method": "tissue",
+        "drawn_pieces": 1,
+        "drawn_main_piece": 1.0,
+        "drawn_volume_mm3": 444.062067854037,
+        "segmentation_near_shape": 0.9221374045801527,
+        "shape_near_segmentation": 0.6783505154639176
+      }
     },
     {
       "id": "nextbrain:right:10201",
@@ -45032,13 +45293,28 @@
       "hemisphere": "right",
       "source_label_id": 10238,
       "kind": "structure",
-      "surface_area_mm2": 52.819951044204984,
+      "surface_area_mm2": 54.53007701400216,
       "segmentation_volume_mm3": 12.92800057792664,
       "territories_near": [
         "mca-temporal",
         "anterior-choroidal-thalamoperforating",
         "posterior-choroidal-thalamoperforating"
-      ]
+      ],
+      "notes": {
+        "en": "Shape from the NextBrain atlas, fitted to this brain because its segmentation breaks into pieces on at least one side. It was not traced in the scan: it leaves out a quarter to two thirds of the segmented voxels and can overlap its neighbours. A 3D cut shows this shape; the volume and MRI outline come from the segmentation.",
+        "fr": "Forme tirée de l’atlas NextBrain, ajustée à ce cerveau parce que sa segmentation se fragmente d’au moins un côté. Elle n’a pas été tracée sur l’IRM : elle laisse de côté du quart aux deux tiers des voxels segmentés et peut chevaucher ses voisines. Une coupe 3D montre cette forme ; le volume et le contour sur l’IRM proviennent de la segmentation."
+      },
+      "whole_shape": {
+        "name": "Right-ventral_subdivision_of_coa",
+        "segmented_pieces": 11,
+        "segmented_main_piece": 0.7012420667979752,
+        "method": "atlas",
+        "drawn_pieces": 1,
+        "drawn_main_piece": 1.0,
+        "drawn_volume_mm3": 13.72047116682692,
+        "segmentation_near_shape": 0.9851485148514851,
+        "shape_near_segmentation": 1.0
+      }
     },
     {
       "id": "nextbrain:right:10242",
@@ -45351,6 +45627,203 @@
       }
     },
     {
+      "id": "nextbrain:right:19002",
+      "label": "ca1 · right",
+      "source_name": "ca1",
+      "atlas": "nextbrain",
+      "hemisphere": "right",
+      "source_label_id": null,
+      "source_label_ids": [
+        10339, 10340, 10341, 10342, 10343, 10344, 10345, 10346, 10562, 10563, 10564, 10565
+      ],
+      "constituent_regions": [
+        "nextbrain:right:10339",
+        "nextbrain:right:10340",
+        "nextbrain:right:10341",
+        "nextbrain:right:10342",
+        "nextbrain:right:10343",
+        "nextbrain:right:10344",
+        "nextbrain:right:10345",
+        "nextbrain:right:10346",
+        "nextbrain:right:10562",
+        "nextbrain:right:10563",
+        "nextbrain:right:10564",
+        "nextbrain:right:10565"
+      ],
+      "kind": "structure",
+      "notes": {
+        "en": "Draws several NextBrain labels as one structure. Most are layers too thin for the scan, and break into pieces when drawn alone. A 3D cut and the linked MRI show them apart, except the smallest.",
+        "fr": "Représente plusieurs étiquettes de NextBrain comme une seule structure. La plupart sont des couches trop minces pour l’IRM, qui se fragmentent lorsqu’elles sont affichées seules. Une coupe 3D et l’IRM liée les montrent séparément, sauf les plus petites."
+      },
+      "surface_area_mm2": 1712.4709667388445,
+      "segmentation_volume_mm3": 1360.2560608081824,
+      "territories": [
+        {
+          "territory": "anterior-choroidal-thalamoperforating",
+          "fraction": 0.6804836736614285
+        },
+        {
+          "territory": "pca-temporal",
+          "fraction": 0.18189517267337912
+        },
+        {
+          "territory": "mca-temporal",
+          "fraction": 0.06601110379222734
+        },
+        {
+          "territory": "pca-occipital",
+          "fraction": 0.04465041874470688
+        },
+        {
+          "territory": "posterior-choroidal-thalamoperforating",
+          "fraction": 0.026300931589347886
+        }
+      ],
+      "territory_unassigned": 0.0006116495718452998
+    },
+    {
+      "id": "nextbrain:right:19003",
+      "label": "ca2-ca3 · right",
+      "source_name": "ca2-ca3",
+      "atlas": "nextbrain",
+      "hemisphere": "right",
+      "source_label_id": null,
+      "source_label_ids": [
+        10368, 10369, 10370, 10371, 10372, 10373, 10374, 10375, 10408, 10409, 10410, 10411, 10418,
+        10419, 10420, 10421, 10566, 10567, 10568, 10569, 10571, 10572, 10573, 10574
+      ],
+      "constituent_regions": [
+        "nextbrain:right:10368",
+        "nextbrain:right:10369",
+        "nextbrain:right:10370",
+        "nextbrain:right:10371",
+        "nextbrain:right:10372",
+        "nextbrain:right:10373",
+        "nextbrain:right:10374",
+        "nextbrain:right:10375",
+        "nextbrain:right:10408",
+        "nextbrain:right:10409",
+        "nextbrain:right:10410",
+        "nextbrain:right:10411",
+        "nextbrain:right:10418",
+        "nextbrain:right:10419",
+        "nextbrain:right:10420",
+        "nextbrain:right:10421",
+        "nextbrain:right:10566",
+        "nextbrain:right:10567",
+        "nextbrain:right:10568",
+        "nextbrain:right:10569",
+        "nextbrain:right:10571",
+        "nextbrain:right:10572",
+        "nextbrain:right:10573",
+        "nextbrain:right:10574"
+      ],
+      "kind": "structure",
+      "notes": {
+        "en": "Draws several NextBrain labels as one structure. Most are layers too thin for the scan, and break into pieces when drawn alone. A 3D cut and the linked MRI show them apart, except the smallest.",
+        "fr": "Représente plusieurs étiquettes de NextBrain comme une seule structure. La plupart sont des couches trop minces pour l’IRM, qui se fragmentent lorsqu’elles sont affichées seules. Une coupe 3D et l’IRM liée les montrent séparément, sauf les plus petites."
+      },
+      "surface_area_mm2": 676.7698440209402,
+      "segmentation_volume_mm3": 261.952011710167,
+      "territories": [
+        {
+          "territory": "anterior-choroidal-thalamoperforating",
+          "fraction": 0.8592719276814073
+        },
+        {
+          "territory": "mca-temporal",
+          "fraction": 0.10505741509894942
+        },
+        {
+          "territory": "posterior-choroidal-thalamoperforating",
+          "fraction": 0.030295626679697044
+        }
+      ],
+      "territory_unassigned": 0.0002443195699975568
+    },
+    {
+      "id": "nextbrain:right:19004",
+      "label": "ca4 · right",
+      "source_name": "ca4",
+      "atlas": "nextbrain",
+      "hemisphere": "right",
+      "source_label_id": null,
+      "source_label_ids": [10422, 10432, 10575],
+      "constituent_regions": [
+        "nextbrain:right:10422",
+        "nextbrain:right:10432",
+        "nextbrain:right:10575"
+      ],
+      "kind": "structure",
+      "notes": {
+        "en": "Draws several NextBrain labels as one structure. Most are layers too thin for the scan, and break into pieces when drawn alone. A 3D cut and the linked MRI show them apart, except the smallest.",
+        "fr": "Représente plusieurs étiquettes de NextBrain comme une seule structure. La plupart sont des couches trop minces pour l’IRM, qui se fragmentent lorsqu’elles sont affichées seules. Une coupe 3D et l’IRM liée les montrent séparément, sauf les plus petites."
+      },
+      "surface_area_mm2": 320.1102801375411,
+      "segmentation_volume_mm3": 123.71200553035742,
+      "territories": [
+        {
+          "territory": "anterior-choroidal-thalamoperforating",
+          "fraction": 0.9555095706156234
+        },
+        {
+          "territory": "posterior-choroidal-thalamoperforating",
+          "fraction": 0.02638385928608381
+        },
+        {
+          "territory": "pca-temporal",
+          "fraction": 0.016554578375581996
+        }
+      ],
+      "territory_unassigned": 0.0
+    },
+    {
+      "id": "nextbrain:right:19005",
+      "label": "dentate gyrus · right",
+      "source_name": "dentate_gyrus",
+      "atlas": "nextbrain",
+      "hemisphere": "right",
+      "source_label_id": null,
+      "source_label_ids": [10364, 10365, 10367, 10404, 10405, 10407, 10558, 10559, 10561],
+      "constituent_regions": [
+        "nextbrain:right:10364",
+        "nextbrain:right:10365",
+        "nextbrain:right:10367",
+        "nextbrain:right:10404",
+        "nextbrain:right:10405",
+        "nextbrain:right:10407",
+        "nextbrain:right:10558",
+        "nextbrain:right:10559",
+        "nextbrain:right:10561"
+      ],
+      "kind": "structure",
+      "notes": {
+        "en": "Draws several NextBrain labels as one structure. Most are layers too thin for the scan, and break into pieces when drawn alone. A 3D cut and the linked MRI show them apart, except the smallest.",
+        "fr": "Représente plusieurs étiquettes de NextBrain comme une seule structure. La plupart sont des couches trop minces pour l’IRM, qui se fragmentent lorsqu’elles sont affichées seules. Une coupe 3D et l’IRM liée les montrent séparément, sauf les plus petites."
+      },
+      "surface_area_mm2": 1094.4028754303756,
+      "segmentation_volume_mm3": 570.1760254888537,
+      "territories": [
+        {
+          "territory": "anterior-choroidal-thalamoperforating",
+          "fraction": 0.8828151307666404
+        },
+        {
+          "territory": "posterior-choroidal-thalamoperforating",
+          "fraction": 0.07183746772926254
+        },
+        {
+          "territory": "pca-temporal",
+          "fraction": 0.02143899427545179
+        },
+        {
+          "territory": "pca-occipital",
+          "fraction": 0.020428779885509035
+        }
+      ],
+      "territory_unassigned": 0.0
+    },
+    {
       "id": "nextbrain:right:10312",
       "label": "central part of medial division of md · right",
       "source_name": "central_part_of_medial_division_of_md",
@@ -45480,8 +45953,7 @@
       "atlas": "nextbrain",
       "hemisphere": "right",
       "source_label_id": 10339,
-      "kind": "structure",
-      "surface_area_mm2": 334.6710121065251,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 118.52800529861454,
       "territories": [
         {
@@ -45502,8 +45974,7 @@
       "atlas": "nextbrain",
       "hemisphere": "right",
       "source_label_id": 10340,
-      "kind": "structure",
-      "surface_area_mm2": 70.47162169031309,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 14.720000658035284,
       "territories_near": ["anterior-choroidal-thalamoperforating", "mca-temporal"]
     },
@@ -45514,8 +45985,7 @@
       "atlas": "nextbrain",
       "hemisphere": "right",
       "source_label_id": 10341,
-      "kind": "structure",
-      "surface_area_mm2": 321.17011482178134,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 167.7440074987412,
       "territories": [
         {
@@ -45536,8 +46006,7 @@
       "atlas": "nextbrain",
       "hemisphere": "right",
       "source_label_id": 10343,
-      "kind": "structure",
-      "surface_area_mm2": 826.4095777130673,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 345.6640154523851,
       "territories": [
         {
@@ -45562,8 +46031,7 @@
       "atlas": "nextbrain",
       "hemisphere": "right",
       "source_label_id": 10344,
-      "kind": "structure",
-      "surface_area_mm2": 527.3376108748489,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 94.1440042085648,
       "territories_near": ["anterior-choroidal-thalamoperforating", "pca-temporal", "mca-temporal"]
     },
@@ -45574,8 +46042,7 @@
       "atlas": "nextbrain",
       "hemisphere": "right",
       "source_label_id": 10345,
-      "kind": "structure",
-      "surface_area_mm2": 1035.9010062201492,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 418.3680187025072,
       "territories": [
         {
@@ -45600,8 +46067,7 @@
       "atlas": "nextbrain",
       "hemisphere": "right",
       "source_label_id": 10346,
-      "kind": "structure",
-      "surface_area_mm2": 63.635903442399,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 20.352000909805305,
       "territories_near": ["pca-temporal", "anterior-choroidal-thalamoperforating", "mca-temporal"]
     },
@@ -45703,8 +46169,7 @@
       "atlas": "nextbrain",
       "hemisphere": "right",
       "source_label_id": 10364,
-      "kind": "structure",
-      "surface_area_mm2": 84.29474707240419,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 16.448000735282903,
       "territories_near": [
         "anterior-choroidal-thalamoperforating",
@@ -45719,8 +46184,7 @@
       "atlas": "nextbrain",
       "hemisphere": "right",
       "source_label_id": 10368,
-      "kind": "structure",
-      "surface_area_mm2": 169.40838436649435,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 37.37600167083742,
       "territories_near": [
         "anterior-choroidal-thalamoperforating",
@@ -45736,8 +46200,7 @@
       "atlas": "nextbrain",
       "hemisphere": "right",
       "source_label_id": 10370,
-      "kind": "structure",
-      "surface_area_mm2": 135.01920358662133,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 35.45600158500673,
       "territories_near": [
         "anterior-choroidal-thalamoperforating",
@@ -45753,8 +46216,7 @@
       "atlas": "nextbrain",
       "hemisphere": "right",
       "source_label_id": 10372,
-      "kind": "structure",
-      "surface_area_mm2": 47.37247917229066,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 10.176000454902653,
       "territories_near": [
         "anterior-choroidal-thalamoperforating",
@@ -45769,8 +46231,7 @@
       "atlas": "nextbrain",
       "hemisphere": "right",
       "source_label_id": 10374,
-      "kind": "structure",
-      "surface_area_mm2": 92.24745300592495,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 20.800000929832468,
       "territories_near": [
         "anterior-choroidal-thalamoperforating",
@@ -45926,14 +46387,29 @@
       "hemisphere": "right",
       "source_label_id": 10393,
       "kind": "structure",
-      "surface_area_mm2": 206.14988941937972,
+      "surface_area_mm2": 134.8287853286144,
       "segmentation_volume_mm3": 46.400002074241655,
       "territories_near": [
         "anterior-choroidal-thalamoperforating",
         "mca-temporal",
         "pca-temporal",
         "posterior-choroidal-thalamoperforating"
-      ]
+      ],
+      "notes": {
+        "en": "Shape from the NextBrain atlas, fitted to this brain because its segmentation breaks into pieces on at least one side. It was not traced in the scan: it leaves out a quarter to two thirds of the segmented voxels and can overlap its neighbours. A 3D cut shows this shape; the volume and MRI outline come from the segmentation.",
+        "fr": "Forme tirée de l’atlas NextBrain, ajustée à ce cerveau parce que sa segmentation se fragmente d’au moins un côté. Elle n’a pas été tracée sur l’IRM : elle laisse de côté du quart aux deux tiers des voxels segmentés et peut chevaucher ses voisines. Une coupe 3D montre cette forme ; le volume et le contour sur l’IRM proviennent de la segmentation."
+      },
+      "whole_shape": {
+        "name": "Right-tail_of_caudate",
+        "segmented_pieces": 13,
+        "segmented_main_piece": 0.5699690247827469,
+        "method": "atlas",
+        "drawn_pieces": 1,
+        "drawn_main_piece": 1.0,
+        "drawn_volume_mm3": 35.42183926703448,
+        "segmentation_near_shape": 0.9006896551724138,
+        "shape_near_segmentation": 0.9827662395050818
+      }
     },
     {
       "id": "nextbrain:right:10394",
@@ -46014,8 +46490,7 @@
       "atlas": "nextbrain",
       "hemisphere": "right",
       "source_label_id": 10404,
-      "kind": "structure",
-      "surface_area_mm2": 939.4238381547784,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 288.12801288032546,
       "territories": [
         {
@@ -46036,8 +46511,7 @@
       "atlas": "nextbrain",
       "hemisphere": "right",
       "source_label_id": 10407,
-      "kind": "structure",
-      "surface_area_mm2": 529.655932335487,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 161.66400722694402,
       "territories": [
         {
@@ -46058,8 +46532,7 @@
       "atlas": "nextbrain",
       "hemisphere": "right",
       "source_label_id": 10408,
-      "kind": "structure",
-      "surface_area_mm2": 88.65211485549544,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 18.368000821113593,
       "territories_near": ["anterior-choroidal-thalamoperforating", "pca-temporal", "mca-temporal"]
     },
@@ -46088,8 +46561,7 @@
       "atlas": "nextbrain",
       "hemisphere": "right",
       "source_label_id": 10418,
-      "kind": "structure",
-      "surface_area_mm2": 102.50743615137338,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 24.12800107860566,
       "territories_near": ["anterior-choroidal-thalamoperforating", "mca-temporal", "pca-temporal"]
     },
@@ -46100,8 +46572,7 @@
       "atlas": "nextbrain",
       "hemisphere": "right",
       "source_label_id": 10420,
-      "kind": "structure",
-      "surface_area_mm2": 155.14129716771612,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 32.57600145626069,
       "territories_near": ["anterior-choroidal-thalamoperforating", "mca-temporal", "pca-temporal"]
     },
@@ -46112,8 +46583,7 @@
       "atlas": "nextbrain",
       "hemisphere": "right",
       "source_label_id": 10421,
-      "kind": "structure",
-      "surface_area_mm2": 76.12376035112851,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 15.936000712394721,
       "territories_near": ["anterior-choroidal-thalamoperforating", "mca-temporal", "pca-temporal"]
     },
@@ -46164,9 +46634,24 @@
       "hemisphere": "right",
       "source_label_id": 10426,
       "kind": "structure",
-      "surface_area_mm2": 72.21522693598095,
+      "surface_area_mm2": 54.27822025144228,
       "segmentation_volume_mm3": 14.976000669479376,
-      "territories_near": ["posterior-choroidal-thalamoperforating"]
+      "territories_near": ["posterior-choroidal-thalamoperforating"],
+      "notes": {
+        "en": "Shape from the NextBrain atlas, fitted to this brain because its segmentation breaks into pieces on at least one side. It was not traced in the scan: it leaves out a quarter to two thirds of the segmented voxels and can overlap its neighbours. A 3D cut shows this shape; the volume and MRI outline come from the segmentation.",
+        "fr": "Forme tirée de l’atlas NextBrain, ajustée à ce cerveau parce que sa segmentation se fragmente d’au moins un côté. Elle n’a pas été tracée sur l’IRM : elle laisse de côté du quart aux deux tiers des voxels segmentés et peut chevaucher ses voisines. Une coupe 3D montre cette forme ; le volume et le contour sur l’IRM proviennent de la segmentation."
+      },
+      "whole_shape": {
+        "name": "Right-subparafascicular_nucleus_of_thalamus",
+        "segmented_pieces": 14,
+        "segmented_main_piece": 0.6950276621026441,
+        "method": "atlas",
+        "drawn_pieces": 2,
+        "drawn_main_piece": 0.8924319175786201,
+        "drawn_volume_mm3": 13.858522449023951,
+        "segmentation_near_shape": 0.8589743589743589,
+        "shape_near_segmentation": 1.0
+      }
     },
     {
       "id": "nextbrain:right:10432",
@@ -46175,8 +46660,7 @@
       "atlas": "nextbrain",
       "hemisphere": "right",
       "source_label_id": 10432,
-      "kind": "structure",
-      "surface_area_mm2": 245.18610447186262,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 97.472004357338,
       "territories_near": ["anterior-choroidal-thalamoperforating", "pca-temporal", "mca-temporal"]
     },
@@ -46325,12 +46809,27 @@
       "hemisphere": "right",
       "source_label_id": 10492,
       "kind": "structure",
-      "surface_area_mm2": 66.0556682506388,
+      "surface_area_mm2": 71.37271582252536,
       "segmentation_volume_mm3": 14.912000666618352,
       "territories_near": [
         "posterior-choroidal-thalamoperforating",
         "anterior-choroidal-thalamoperforating"
-      ]
+      ],
+      "notes": {
+        "en": "Shape from the NextBrain atlas, fitted to this brain because its segmentation breaks into pieces on at least one side. It was not traced in the scan: it leaves out a quarter to two thirds of the segmented voxels and can overlap its neighbours. A 3D cut shows this shape; the volume and MRI outline come from the segmentation.",
+        "fr": "Forme tirée de l’atlas NextBrain, ajustée à ce cerveau parce que sa segmentation se fragmente d’au moins un côté. Elle n’a pas été tracée sur l’IRM : elle laisse de côté du quart aux deux tiers des voxels segmentés et peut chevaucher ses voisines. Une coupe 3D montre cette forme ; le volume et le contour sur l’IRM proviennent de la segmentation."
+      },
+      "whole_shape": {
+        "name": "Right-limitans_nucleus",
+        "segmented_pieces": 9,
+        "segmented_main_piece": 0.5644723116096425,
+        "method": "atlas",
+        "drawn_pieces": 2,
+        "drawn_main_piece": 0.9787593221026627,
+        "drawn_volume_mm3": 27.01824638590182,
+        "segmentation_near_shape": 0.8283261802575107,
+        "shape_near_segmentation": 0.9341040462427745
+      }
     },
     {
       "id": "nextbrain:right:10496",
@@ -46488,8 +46987,7 @@
       "atlas": "nextbrain",
       "hemisphere": "right",
       "source_label_id": 10558,
-      "kind": "structure",
-      "surface_area_mm2": 258.48212480792154,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 64.064002863884,
       "territories_near": [
         "posterior-choroidal-thalamoperforating",
@@ -46505,8 +47003,7 @@
       "atlas": "nextbrain",
       "hemisphere": "right",
       "source_label_id": 10561,
-      "kind": "structure",
-      "surface_area_mm2": 117.68752784963361,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 22.912001024246226,
       "territories_near": [
         "posterior-choroidal-thalamoperforating",
@@ -46522,8 +47019,7 @@
       "atlas": "nextbrain",
       "hemisphere": "right",
       "source_label_id": 10562,
-      "kind": "structure",
-      "surface_area_mm2": 218.36006524433174,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 56.64000253200533,
       "territories_near": [
         "pca-occipital",
@@ -46539,8 +47035,7 @@
       "atlas": "nextbrain",
       "hemisphere": "right",
       "source_label_id": 10563,
-      "kind": "structure",
-      "surface_area_mm2": 49.208922874643264,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 11.584000517845158,
       "territories_near": [
         "pca-occipital",
@@ -46556,8 +47051,7 @@
       "atlas": "nextbrain",
       "hemisphere": "right",
       "source_label_id": 10564,
-      "kind": "structure",
-      "surface_area_mm2": 334.56667022983635,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 95.5520042715073,
       "territories_near": [
         "pca-occipital",
@@ -46573,8 +47067,7 @@
       "atlas": "nextbrain",
       "hemisphere": "right",
       "source_label_id": 10575,
-      "kind": "structure",
-      "surface_area_mm2": 71.03277219302734,
+      "kind": "tissue-region",
       "segmentation_volume_mm3": 23.552001052856454,
       "territories_near": [
         "anterior-choroidal-thalamoperforating",
@@ -48368,7 +48861,11 @@
         "nextbrain:left:573",
         "nextbrain:left:574",
         "nextbrain:left:575",
-        "nextbrain:left:576"
+        "nextbrain:left:576",
+        "nextbrain:left:9002",
+        "nextbrain:left:9003",
+        "nextbrain:left:9004",
+        "nextbrain:left:9005"
       ],
       "display_names": {
         "en": "Hippocampal formation",
@@ -48476,7 +48973,11 @@
         "nextbrain:right:10573",
         "nextbrain:right:10574",
         "nextbrain:right:10575",
-        "nextbrain:right:10576"
+        "nextbrain:right:10576",
+        "nextbrain:right:19002",
+        "nextbrain:right:19003",
+        "nextbrain:right:19004",
+        "nextbrain:right:19005"
       ],
       "display_names": {
         "en": "Hippocampal formation",
@@ -48694,12 +49195,12 @@
         "fr": "Voies de substance blanche"
       },
       "notes": {
-        "en": "Shows the tissue labelled as fornix; the fimbria is a separate unit. A segmented tract label does not show individual axons or establish connectivity in this person.",
-        "fr": "Montre le tissu étiqueté comme fornix ; la fimbria constitue une unité distincte. Une étiquette de faisceau segmenté ne montre pas les axones individuels et n’établit pas la connectivité chez cette personne."
+        "en": "Shows the tissue labelled as fornix; the fimbria is a separate unit. A segmented tract label does not show individual axons or establish connectivity in this person. Shape from SuperSynth’s segmentation of the same scan, because NextBrain’s label breaks into pieces. It can overlap its neighbours. A 3D cut shows this shape; the volume and MRI outline come from NextBrain’s label, which is smaller.",
+        "fr": "Montre le tissu étiqueté comme fornix ; la fimbria constitue une unité distincte. Une étiquette de faisceau segmenté ne montre pas les axones individuels et n’établit pas la connectivité chez cette personne. Forme tirée de la segmentation de la même IRM par SuperSynth, parce que l’étiquette de NextBrain se fragmente. Elle peut chevaucher ses voisines. Une coupe 3D montre cette forme ; le volume et le contour sur l’IRM proviennent de l’étiquette de NextBrain, plus petite."
       },
       "display_color": [210, 188, 125],
       "segmentation_volume_mm3": 190.97600853729256,
-      "surface_area_mm2": 469.18529488813476,
+      "surface_area_mm2": 645.9605315112899,
       "territories": [
         {
           "territory": "posterior-choroidal-thalamoperforating",
@@ -48710,7 +49211,18 @@
           "fraction": 0.029155495978552277
         }
       ],
-      "territory_unassigned": 0.8532171581769437
+      "territory_unassigned": 0.8532171581769437,
+      "whole_shape": {
+        "name": "Left-fornix",
+        "segmented_pieces": 24,
+        "segmented_main_piece": 0.6894413321529371,
+        "method": "tissue",
+        "drawn_pieces": 1,
+        "drawn_main_piece": 1.0,
+        "drawn_volume_mm3": 406.3854045511976,
+        "segmentation_near_shape": 0.9051608579088471,
+        "shape_near_segmentation": 0.6973094170403588
+      }
     },
     {
       "id": "learning:right:fornix",
@@ -48732,12 +49244,12 @@
         "fr": "Voies de substance blanche"
       },
       "notes": {
-        "en": "Shows the tissue labelled as fornix; the fimbria is a separate unit. A segmented tract label does not show individual axons or establish connectivity in this person.",
-        "fr": "Montre le tissu étiqueté comme fornix ; la fimbria constitue une unité distincte. Une étiquette de faisceau segmenté ne montre pas les axones individuels et n’établit pas la connectivité chez cette personne."
+        "en": "Shows the tissue labelled as fornix; the fimbria is a separate unit. A segmented tract label does not show individual axons or establish connectivity in this person. Shape from SuperSynth’s segmentation of the same scan, because NextBrain’s label breaks into pieces. It can overlap its neighbours. A 3D cut shows this shape; the volume and MRI outline come from NextBrain’s label, which is smaller.",
+        "fr": "Montre le tissu étiqueté comme fornix ; la fimbria constitue une unité distincte. Une étiquette de faisceau segmenté ne montre pas les axones individuels et n’établit pas la connectivité chez cette personne. Forme tirée de la segmentation de la même IRM par SuperSynth, parce que l’étiquette de NextBrain se fragmente. Elle peut chevaucher ses voisines. Une coupe 3D montre cette forme ; le volume et le contour sur l’IRM proviennent de l’étiquette de NextBrain, plus petite."
       },
       "display_color": [210, 188, 125],
       "segmentation_volume_mm3": 209.60000936985026,
-      "surface_area_mm2": 475.1391322598921,
+      "surface_area_mm2": 685.9591068208513,
       "territories": [
         {
           "territory": "posterior-choroidal-thalamoperforating",
@@ -48748,7 +49260,18 @@
           "fraction": 0.026564885496183206
         }
       ],
-      "territory_unassigned": 0.6809160305343511
+      "territory_unassigned": 0.6809160305343511,
+      "whole_shape": {
+        "name": "Right-fornix",
+        "segmented_pieces": 31,
+        "segmented_main_piece": 0.7006801297169839,
+        "method": "tissue",
+        "drawn_pieces": 1,
+        "drawn_main_piece": 1.0,
+        "drawn_volume_mm3": 444.062067854037,
+        "segmentation_near_shape": 0.9221374045801527,
+        "shape_near_segmentation": 0.6783505154639176
+      }
     },
     {
       "id": "learning:left:fimbria",

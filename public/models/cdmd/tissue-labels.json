@@ -30840,7 +30840,7 @@
           "region_id": "nextbrain:right:19001"
         }
       ],
-      "label_method": "NextBrain labels from this brain's own Bayesian segmentation (FreeSurfer 8.2, 0.4 mm), reduced to 2x2x2 blocks for cut faces: each block takes its most frequent label, a tie going to the label rarer in the whole volume. No label value is invented; surfaces and region measurements use the source grid.",
+      "label_method": "NextBrain labels from this brain's own Bayesian segmentation (FreeSurfer 8.2, 0.4 mm), reduced to 2x2x2 blocks for cut faces: each block takes its most frequent label, a tie going to the label rarer in the whole volume. No label value is invented; region measurements, and surfaces made from the labels, use the source grid.",
       "source_voxel_spacing_mm": [
         0.4000000059604645,
         0.4000000059604645,

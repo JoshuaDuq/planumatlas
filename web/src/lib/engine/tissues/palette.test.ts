@@ -9,7 +9,7 @@ import { anatomies, asModelState, asRegion, readModel } from '../../core/catalog
 import { familyColor } from '../../core/catalog/lobe-families.ts';
 import { ghostColor, stageLegible, tissueColor } from '../render/materials.ts';
 import type { TissueAppearance } from '../render/materials.ts';
-import { createPalette, ghostKey, labelVisible } from './palette.ts';
+import { createPalette, gatherersAt, gathererNumbers, ghostKey, labelVisible } from './palette.ts';
 import type { Label, PaletteLookup } from './palette.ts';
 
 const published = anatomies.default;
@@ -581,6 +581,46 @@ test('hemisphere and isolation hide samples rather than relabeling them', () => 
   assert.equal(labelVisible(labels[1]!, settings({ hemisphere: 'right' })), false);
   assert.equal(labelVisible(labels[1]!, settings({ isolatedRegion: 'destrieux:left:1' })), true);
   assert.equal(labelVisible(labels[2]!, settings({ isolatedRegion: 'destrieux:left:1' })), false);
+});
+
+test('a cut treats the labels a solid gathers as that solid: hidden, isolated, painted and numbered', () => {
+  const field = { id: 'nextbrain:left:9002', atlas: 'nextbrain', constituent_regions: ['layer'] };
+  const unit = {
+    id: 'learning:left:hippocampus',
+    atlas: 'learning',
+    constituent_regions: ['layer'],
+  };
+  const regions = new Map(
+    [{ id: 'layer', atlas: 'nextbrain', kind: 'tissue-region' }, unit, field].map((fields) => [
+      fields.id,
+      asRegion(fields),
+    ]),
+  );
+  const [layer, other] = ['layer', 'other'].map((region_id, index) =>
+    asLabel({ source_label_id: index + 1, region_id, kind: 'tissue', color: [index, 0, 0] }),
+  ) as [Label, Label];
+  const lookup = asLookup({ regions, gatherers: gatherersAt(regions, 'nextbrain') });
+  const seen = (fields: object) =>
+    [layer, other].map((label) =>
+      labelVisible(label, asModelState({ ...state, ...fields }), lookup),
+    );
+  assert.deepEqual(seen({ isolatedRegion: field.id }), [true, false]);
+  assert.deepEqual(seen({ isolatedRegion: 'layer' }), [true, false]);
+  assert.deepEqual(seen({ hiddenRegions: new Set([field.id]) }), [false, true]);
+  // The teaching unit is not drawn at this level, so hiding it there hides no label here.
+  assert.deepEqual(seen({ hiddenRegions: new Set([unit.id]) }), [true, true]);
+
+  const paint = { id: 'p', colors: new Map([[field.id, [255, 0, 0] as const]]) };
+  const palette = createPalette(
+    [layer, other],
+    asModelState({ ...state, paint }),
+    appearance.tissue,
+    lookup,
+  );
+  assertColor(palette, 0, new Color(1, 0, 0));
+  assert.notDeepEqual(channelsOf(palette, 1), channelsOf(palette, 0));
+  assert.deepEqual([palette[3], palette[7]], [gathererNumbers(regions).get(field.id), 1]);
+  assert.deepEqual([...gathererNumbers(regions).values()], [2, 3]);
 });
 
 test('periventricular and paraventricular nuclei remain gray matter, not CSF', () => {

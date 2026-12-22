@@ -9,7 +9,7 @@ import numpy as np
 import yaml
 from scipy import ndimage
 
-from ..labels.placement import placements
+from ..labels.placement import placements, source_labels
 from ..labels.volumes import label_box, validate_same_grid
 from ..sources import ROOT, declares
 from . import landing, networks
@@ -295,8 +295,8 @@ def compose(config, definition, regions, grids, unit_grids):
     record = landing.measured(config)
     boxes = {}
     for region in regions:
-        if region["atlas"] in grids and region["kind"] != "cortex" and region.get("source_label_id") is not None:
-            key, labels, grid = region["atlas"], [region["source_label_id"]], grids[region["atlas"]]
+        if region["atlas"] in grids and region["kind"] != "cortex" and source_labels(region):
+            key, labels, grid = region["atlas"], source_labels(region), grids[region["atlas"]]
         elif region["atlas"] == "learning" and region.get("source_atlas") in unit_grids:
             key, labels = (region["source_atlas"], "unit"), region["source_label_ids"]
             grid = unit_grids[region["source_atlas"]]

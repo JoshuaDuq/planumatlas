@@ -99,10 +99,10 @@ index,name,volume_mm3
 312,Left-central_part_of_medial_division_of_md,25.499609
 313,Left-parvocellular_(central)_division_of_md,661.3988
 314,Left-rostral_division_of_vl,150.48639
-315,Left-medial_portion_of_sth,17.71971
-316,Left-laterodorsal_portion_of_sth,53.40299
+315,Left-medial_portion_of_sth,32.18246
+316,Left-laterodorsal_portion_of_sth,44.056072
 320,Left-amygdalohippocampal_transition_area,12.631282
-321,Left-lateroventral_portion_of_sth,44.85547
+321,Left-lateroventral_portion_of_sth,56.341927
 322,Left-thalamic_fasciculus,11.107919
 326,Left-uncal_subiculum,46.321877
 339,Left-stratum_lacunosum-moleculare_of_uncal_ca1,97.29895
@@ -363,10 +363,10 @@ index,name,volume_mm3
 10312,Right-central_part_of_medial_division_of_md,26.418167
 10313,Right-parvocellular_(central)_division_of_md,688.5983
 10314,Right-rostral_division_of_vl,172.56557
-10315,Right-medial_portion_of_sth,16.904375
-10316,Right-laterodorsal_portion_of_sth,58.610527
+10315,Right-medial_portion_of_sth,32.078075
+10316,Right-laterodorsal_portion_of_sth,44.192978
 10320,Right-amygdalohippocampal_transition_area,12.284836
-10321,Right-lateroventral_portion_of_sth,41.58798
+10321,Right-lateroventral_portion_of_sth,56.460182
 10322,Right-thalamic_fasciculus,11.4279995
 10326,Right-uncal_subiculum,46.524223
 10339,Right-stratum_lacunosum-moleculare_of_uncal_ca1,108.92093

@@ -5,11 +5,16 @@ import trimesh
 import yaml
 
 from ..gltf.export import add_region, published_area_mm2, write_scene
-from ..labels import cerebellum, nextbrain
+from ..labels import cerebellum, nextbrain, whole_shapes
 from ..labels.placement import placements
 from ..labels.volumes import LabelGrid, conformed_grid, load_on_grid
 from ..sources import ROOT, read_color_table
-from ..surfaces.geometry import extract_structure, smooth_display
+from ..surfaces.geometry import (
+    box_affine,
+    extract_structure,
+    label_boxes,
+    smooth_display,
+)
 from ..surfaces.shading import joint_openness
 
 ATLAS_ID = "learning"
@@ -187,16 +192,43 @@ def family_order(group):
     return {"family_order": group["family_order"]} if "family_order" in group else {}
 
 
-def constituents(source, side, members):
-    """Published regions a unit is the union of; CerebNet publishes none of its own."""
+def constituents(config, source, side, members):
+    """Published regions a unit is the union of; CerebNet publishes none of its own.
+
+    A NextBrain field drawn over some of them is one too: its surface is the unit's part on that level.
+    """
     if source == cerebellum.ATLAS_ID:
         return {}
+    regions = [constituent_id(source, side, label) for label in members]
+    if source == nextbrain.ATLAS_ID:
+        regions += [
+            nextbrain.region_id_of(field["label"] + offset)
+            for field in nextbrain.fields(config)
+            for offset in (0, nextbrain.HEMISPHERE_OFFSET)
+            if set(np.add(field["labels"], offset).tolist()) & set(members)
+        ]
+    return {"constituent_regions": regions}
+
+
+def shape_of(group, source, shapes):
+    """The surface NextBrain's level draws whole for a unit of one label, and its record, else None."""
+    if source == nextbrain.ATLAS_ID and len(group["labels"]) == 1:
+        return shapes.get(group["labels"][0])
+
+
+def shape_metadata(config, group, shape):
+    """What a unit drawn whole says of its shape, after its own note."""
+    if shape is None:
+        return {}
+    said = whole_shapes.notes(config, shape[1])
+    own = group.get("notes")
     return {
-        "constituent_regions": [constituent_id(source, side, label) for label in members]
+        "whole_shape": shape[1],
+        "notes": {lang: f"{own[lang]} {said[lang]}" for lang in said} if own else said,
     }
 
 
-def region_record(group, source, volume):
+def region_record(config, group, source, volume):
     members = [label for label in group["labels"] if np.any(volume == label)]
     side = group["hemisphere"]
     return {
@@ -210,7 +242,7 @@ def region_record(group, source, volume):
         "source_label_id": None,
         "source_atlas": source,
         "source_label_ids": members,
-        **constituents(source, side, members),
+        **constituents(config, source, side, members),
         **family_order(group),
         "display_names": {"en": group["name"], "fr": group["name_fr"]},
         "system_names": {"en": group["system"], "fr": group["system_fr"]},
@@ -243,6 +275,7 @@ def build(config, field_ranges):
     regions = []
     bridges = []
     grids = []
+    shapes = whole_shapes.load(config)
     fissure_record = None
     for source, grid, table, groups in source_groups(config, nextbrain.load(config)):
         grids.append((source, grid))
@@ -258,24 +291,35 @@ def build(config, field_ranges):
         for code, group in enumerate(groups, 1):
             if code not in placed:
                 continue
-            original = extract_structure(drawn, code, affine)
-            mesh = smooth_display(
-                original, drawn == code, affine, definition["smoothing"]
-            )
+            shape = shape_of(group, source, shapes)
+            if shape:
+                original = mesh = shape[0]
+                box = label_boxes(combined)[code]
+                placed[code]["anchor_ras_mm"] = whole_shapes.enclosed_anchor(
+                    mesh, combined[box] == code, box_affine(affine, box), placed[code]["centroid_ras_mm"]
+                )
+            else:
+                original = extract_structure(drawn, code, affine)
+                mesh = smooth_display(
+                    original, drawn == code, affine, definition["smoothing"]
+                )
             shown.append((code, group, original, mesh))
         openness = (
             joint_openness([mesh for *_, mesh in shown], **config["appearance"]["occlusion"])
             if source == cerebellum.ATLAS_ID else [None] * len(shown)
         )
         for (code, group, original, mesh), field in zip(shown, openness):
-            region = region_record(group, source, volume)
+            region = region_record(config, group, source, volume)
             region.update(
                 voxel_size_mm=grid.spacing_mm,
                 segmentation_volume_mm3=region["voxel_count"] * grid.voxel_volume_mm3,
-                display_maximum_displacement_mm=float(
-                    np.linalg.norm(mesh.vertices - original.vertices, axis=1).max()
-                ),
             )
+            shape = shape_of(group, source, shapes)
+            region.update(shape_metadata(config, group, shape))
+            if shape is None:
+                region["display_maximum_displacement_mm"] = float(
+                    np.linalg.norm(mesh.vertices - original.vertices, axis=1).max()
+                )
             drawn_as = (mesh.vertices, mesh.faces, mesh.vertex_normals, dict(region), group["color"])
             exported = add_region(scene, *drawn_as)
             if "also_drawn_in" in region:

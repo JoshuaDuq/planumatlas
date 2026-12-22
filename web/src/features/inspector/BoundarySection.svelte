@@ -1,9 +1,9 @@
 <!--
   Boundary certainty: how often NextBrain nearly tied each boundary of the selected region. One row
   per rated neighbour, largest shared boundary first; the glyph is the cut face's ink (solid firm,
-  dashed soft) and the name selects that neighbour without moving the view. Only a NextBrain region
-  with a rated boundary has the section; it stays mounted so its open state survives from one
-  selection to the next.
+  dashed soft) and the name selects that neighbour, without moving the view if it is on screen. Only
+  a NextBrain region with a rated boundary has the section; it stays mounted so its open state
+  survives from one selection to the next.
 -->
 <script lang="ts">
   import type { Language, Region } from '../../lib/types/index.ts';

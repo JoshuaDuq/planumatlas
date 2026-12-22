@@ -19239,15 +19239,11 @@ associations:
       en: 'R.B. was one clinicopathological case with small lesions elsewhere. CA1 cell loss extended slightly into CA3 and the subiculum in two caudal sections. A later series reused R.B. as a comparator and found similar anterograde loss in another case with predominantly CA1 injury and limited subicular involvement. Its two cases with more extensive bilateral hippocampal formation injury had temporally graded retrograde amnesia extending over many years.'
       fr: 'R.B. était un cas clinicopathologique unique, avec de petites lésions en dehors de CA1. La perte neuronale de CA1 s’étendait légèrement à CA3 et au subiculum sur deux coupes caudales. Une série ultérieure a repris ses données comme point de comparaison et a retrouvé une amnésie antérograde semblable chez un autre patient dont l’atteinte prédominait dans CA1 et s’étendait légèrement au subiculum. Les deux cas avec une atteinte bilatérale plus étendue de la formation hippocampique présentaient une amnésie rétrograde avec un gradient temporel sur de nombreuses années.'
     mapping_note:
-      en: R.B. had pyramidal-cell loss along the length of CA1 in both hippocampi. The six atlas parcels approximate the uncal, rostral and caudal parts of that layer on both sides.
-      fr: Chez R.B., la perte de cellules pyramidales s’étendait le long de CA1 dans les deux hippocampes. Les six repères de l’atlas délimitent approximativement les portions uncale, rostrale et caudale de cette couche des deux côtés.
+      en: R.B. had pyramidal-cell loss along the length of CA1 in both hippocampi. The whole of CA1 is shown on each side; the loss was in its pyramidal layer.
+      fr: Chez R.B., la perte de cellules pyramidales s’étendait le long de CA1 dans les deux hippocampes. CA1 est affiché en entier de chaque côté ; la perte touchait sa couche pyramidale.
     mappings:
-      - {region: 'nextbrain:left:341', source_name: stratum_pyramidale_of_uncal_ca1}
-      - {region: 'nextbrain:left:345', source_name: stratum_pyramidale_of_rostral_ca1}
-      - {region: 'nextbrain:left:564', source_name: stratum_pyramidale_of_caudal_ca1}
-      - {region: 'nextbrain:right:10341', source_name: stratum_pyramidale_of_uncal_ca1}
-      - {region: 'nextbrain:right:10345', source_name: stratum_pyramidale_of_rostral_ca1}
-      - {region: 'nextbrain:right:10564', source_name: stratum_pyramidale_of_caudal_ca1}
+      - {region: 'nextbrain:left:9002', source_name: ca1}
+      - {region: 'nextbrain:right:19002', source_name: ca1}
     evidence:
       - {reference: zola-morgan-1986, role: supporting}
       - {reference: rempel-clower-1996, role: qualifying}
@@ -24240,10 +24236,11 @@ associations:
       en: The study included 34 adults with mainly vascular lesions assessed 1 to 145 months after onset. Of these, 33 had scans for voxelwise mapping. Permutation tests corrected for cluster size, and the model did not adjust for total lesion volume. The 3.5 to 11.5 second block had no significant overall group effect or corrected lesion association. The right-lesion group reproduced the 3.5 second stimulus for longer than both comparison groups, and the 5.5 second stimulus for longer than healthy controls. In a separate acute insular stroke series, right-sided lesions were associated with less precise pure-tone bisection without a shift in bisection point.
       fr: L’étude portait sur 34 adultes avec des lésions principalement vasculaires, évalués de 1 à 145 mois après le début de l’atteinte. La cartographie voxel par voxel reposait sur les examens de 33 patients. Les tests par permutation corrigeaient selon la taille des amas et le modèle ne tenait pas compte du volume lésionnel total. Le bloc de 3,5 à 11,5 secondes n’a révélé ni effet global de groupe significatif ni association lésionnelle après correction. Le groupe avec lésion droite a reproduit le stimulus de 3,5 secondes plus longtemps que les deux groupes de comparaison, et celui de 5,5 secondes plus longtemps que les témoins sains. Dans une série indépendante d’AVC insulaires aigus, les lésions droites étaient associées à une bissection de sons purs moins précise, sans déplacement du point de bissection.
     mapping_note:
-      en: The whole right insula approximates the region named in both corrected maps. The maps leave the insular subdivision and the affected extent within the parcel unresolved. Other grey and white matter sites remain textual.
-      fr: L’ensemble de l’insula droite représente approximativement la région nommée sur les deux cartes corrigées. Celles-ci ne précisent ni la subdivision insulaire ni l’étendue de l’atteinte dans la parcelle. Les autres sites de substance grise et blanche sont décrits dans le texte.
+      en: The right short and long insular gyri together approximate the insula, which both corrected maps name without a subdivision. The reported insular peaks are posterior, and the affected extent within each parcel is unresolved. Other grey and white matter sites remain textual.
+      fr: Les gyri courts et longs de l’insula droite représentent ensemble approximativement l’insula, que les deux cartes corrigées nomment sans subdivision. Les pics insulaires rapportés sont postérieurs, et l’étendue de l’atteinte dans chaque parcelle reste indéterminée. Les autres sites de substance grise et blanche sont décrits dans le texte.
     mappings:
-      - {region: 'nextbrain:right:12035', source_name: insula}
+      - {region: 'destrieux:right:18', source_name: G_insular_short}
+      - {region: 'destrieux:right:17', source_name: G_Ins_lg_and_S_cent_ins}
     evidence:
       - {reference: cantarella-2023, role: supporting}
       - {reference: mella-2019, role: qualifying}
@@ -28045,11 +28042,12 @@ associations:
       en: The same 61 patients contributed to the filtering contrast. The voxelwise tests used false discovery rate correction without a reported adjustment for lesion volume. The nine right frontal patients in the post hoc comparison had a mean lesion volume of 57.8 mL, compared with 8.35 mL in 22 other right-stroke patients. Inferior frontal and insular lesions were frequent, and much of the frontal injury was subgyral. A separate chronic stroke comparison found impaired recognition of coloured-square arrays in both visual hemifields following unilateral basal ganglia lesions centred on the putamen.
       fr: Les mêmes 61 patients ont contribué au contraste de filtrage. Les tests voxel par voxel utilisaient une correction du taux de fausses découvertes sans ajustement rapporté sur le volume lésionnel. Dans la comparaison a posteriori, le volume lésionnel moyen était de 57,8 mL chez les neuf patients avec atteinte frontale droite, contre 8,35 mL chez 22 autres patients avec AVC droit. Les lésions frontales inférieures et insulaires étaient fréquentes et une grande partie de l’atteinte frontale était sous-gyrale. Une autre comparaison après AVC chronique a montré une reconnaissance altérée de configurations de carrés colorés dans les deux hémichamps après des lésions unilatérales des noyaux gris centraux centrées sur le putamen.
     mapping_note:
-      en: The right caudate head and the whole right insula are regional landmarks for the reported associations. The paper does not specify an inferior-frontal subdivision, so none is selected. Frontal white matter is not represented, and these parcels do not reconstruct the significant clusters.
-      fr: La tête du noyau caudé droit et l’ensemble de l’insula droite servent de repères régionaux pour les associations rapportées. L’article ne précise pas de subdivision frontale inférieure; aucune n’est donc sélectionnée. La substance blanche frontale n’est pas représentée et ces parcelles ne reconstruisent pas les amas significatifs.
+      en: The right caudate head and the right short and long insular gyri are regional landmarks for the reported associations. The paper does not specify an inferior-frontal subdivision, so none is selected. Frontal white matter is not represented, and these parcels do not reconstruct the significant clusters.
+      fr: La tête du noyau caudé droit et les gyri courts et longs de l’insula droite servent de repères régionaux pour les associations rapportées. L’article ne précise pas de subdivision frontale inférieure; aucune n’est donc sélectionnée. La substance blanche frontale n’est pas représentée et ces parcelles ne reconstruisent pas les amas significatifs.
     mappings:
       - {region: 'nextbrain:right:10048', source_name: head_of_caudate}
-      - {region: 'nextbrain:right:12035', source_name: insula}
+      - {region: 'destrieux:right:18', source_name: G_insular_short}
+      - {region: 'destrieux:right:17', source_name: G_Ins_lg_and_S_cent_ins}
     evidence:
       - {reference: baier-2010-working-memory, role: supporting}
       - {reference: barbey-2013-working-memory, role: qualifying}

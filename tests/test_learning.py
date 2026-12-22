@@ -27,14 +27,15 @@ def test_teaching_unions_include_previously_omitted_source_parts(unit, label, so
 def test_coverage_notes_reach_both_sides_without_changing_membership():
     from brain_model.layers.learning import expand_nextbrain, region_record
 
-    definition = read_definition(read_config())
+    config = read_config()
+    definition = read_definition(config)
     group = next(unit for unit in definition["nextbrain"] if unit["id"] == "accumbens")
     assert set(group["notes"]) == {"en", "fr"}
     assert "shell" in group["notes"]["en"]
     table = {101: ("core", [0, 0, 0]), 10101: ("core", [0, 0, 0])}
     volume = np.array([[[101, 10101, 0]]])
     for expanded in expand_nextbrain([group], table):
-        record = region_record(expanded, "nextbrain", volume)
+        record = region_record(config, expanded, "nextbrain", volume)
         assert record["notes"] == group["notes"]
         assert record["source_label_ids"] == expanded["labels"]
         assert record["voxel_count"] == 1
@@ -203,6 +204,23 @@ def test_a_unit_below_a_nextbrain_floor_keeps_only_voxels_under_it():
     assert labels.ravel().tolist() == [7, 16, 16, 16, 16, 16]
 
 
+def test_a_unit_gathers_the_fields_drawn_over_its_labels():
+    from brain_model.layers.learning import constituents
+
+    config = read_config()
+    definition = read_definition(config)
+    gathered = {
+        unit["id"]: {
+            int(region.rsplit(":", 1)[1])
+            for region in constituents(config, "nextbrain", "right", [
+                label + 10000 for label in unit["labels"]])["constituent_regions"]
+        } - {label + 10000 for label in unit["labels"]}
+        for unit in definition["nextbrain"]
+    }
+    assert gathered.pop("hippocampus") == {19002, 19003, 19004, 19005}
+    assert not any(gathered.values())
+
+
 def test_only_what_nextbrain_has_no_surface_for_is_drawn_on_the_nextbrain_level_too():
     """The unit below NextBrain's medulla, and what its level leaves unmeshed or unlabelled: the
     cerebellar cortex, the corpus callosum and the ventricles."""
@@ -213,7 +231,7 @@ def test_only_what_nextbrain_has_no_surface_for_is_drawn_on_the_nextbrain_level_
     def shared(config, source):
         return {
             unit["id"] for unit in read_definition(config)[source]
-            if region_record(unit, source, volume).get("also_drawn_in") == ["nextbrain"]
+            if region_record(config, unit, source, volume).get("also_drawn_in") == ["nextbrain"]
         }
 
     callosum = {
@@ -270,3 +288,34 @@ def test_a_declared_overlap_that_no_longer_holds_or_names_no_unit_is_refused():
     # At the limit itself a unit is over it.
     with pytest.raises(ValueError, match="thalamus is mostly inside another source: 0.500"):
         check_overlaps({"thalamus": 0.5}, {})
+
+
+@pytest.mark.parametrize("anatomy", ["cdmd", "mni152"])
+def test_a_unit_of_one_label_is_drawn_as_nextbrain_s_level_draws_it(anatomy):
+    """The teaching level opens first: a structure repaired on the fine level alone would open broken."""
+    import json
+
+    from brain_model.validate import read_meshes
+
+    directory = read_config(anatomy)["output_directory"]
+    regions = {
+        region["id"]: region
+        for region in json.loads((directory / "manifest.json").read_text(encoding="utf-8"))["regions"]
+    }
+    overview, fine = read_meshes(directory / "learning.glb"), read_meshes(directory / "nextbrain.glb")
+    whole = {
+        unit["id"]: part for unit in regions.values()
+        if unit["atlas"] == "learning" and unit["source_atlas"] == "nextbrain"
+        and len(unit["source_label_ids"]) == 1
+        for part in [regions[f"nextbrain:{unit['hemisphere']}:{unit['source_label_ids'][0]}"]]
+        if "whole_shape" in part
+    }
+    assert {"learning:left:fornix", "learning:right:fornix"} <= set(whole)
+    for unit, part in whole.items():
+        np.testing.assert_allclose(overview[unit].vertices, fine[part["id"]].vertices, atol=1e-8)
+        np.testing.assert_array_equal(overview[unit].faces, fine[part["id"]].faces)
+        assert regions[unit]["whole_shape"] == part["whole_shape"]
+        assert regions[unit]["notes"]["fr"].endswith(part["notes"]["fr"])
+        assert regions[unit]["anchor_ras_mm"] == part["anchor_ras_mm"]
+    drawn_whole = {id for id, unit in regions.items() if unit["atlas"] == "learning" and "whole_shape" in unit}
+    assert drawn_whole == set(whole)
