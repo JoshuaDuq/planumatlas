@@ -1,14 +1,7 @@
 import type { Mesh } from 'three';
 import { sharedVertices } from './border-feather.ts';
-
-/** How near a border may come to the surface vertices at the ends of an edge it cuts, as a share of the edge. */
-const EDGE_MARGIN = 0.1;
-
-/**
- * Taubin smoothing: each pass steps along the border's curvature, then a little further back, which
- * takes out the zig-zag at the vertex spacing and leaves the parcels their area.
- */
-const SMOOTHING = { passes: 10, shrink: 0.5, inflate: -0.53 };
+import { place, placePoints, smoothShares } from './border-slide.ts';
+import type { BorderPoints } from './border-slide.ts';
 
 /** How far (glTF metres) an edge midpoint may sit from the mean of the edge's ends: float32 rounding. */
 const MIDPOINT_TOLERANCE = 1e-7;
@@ -16,27 +9,12 @@ const MIDPOINT_TOLERANCE = 1e-7;
 type Shared = ReturnType<typeof sharedVertices>;
 
 /** Where the borders cut the surface's edges and triangles; vertices are global ids of `sharedVertices`. */
-interface Cuts {
+interface Cuts extends BorderPoints {
   /** The points on edges, and the surface vertex at each end of the edge, one per parcel. */
   points: number[];
   ends: number[];
-  /** The points in triangles, and the two or three edge points around each (-1 for no third). */
+  /** The points in triangles. */
   centres: number[];
-  around: Int32Array;
-  /** The two triangle points beside each edge point, -1 on a surface's rim. */
-  beside: Int32Array;
-}
-
-/** Put `value` in the first free place of `list` from `at`, unless it is there. */
-function place(list: Int32Array, at: number, size: number, value: number): void {
-  for (let k = at; k < at + size; k++) {
-    if (list[k] === value) return;
-    if (list[k] === -1) {
-      list[k] = value;
-      return;
-    }
-  }
-  throw new Error('A border meets more points than one cut triangle holds.');
 }
 
 /**
@@ -148,56 +126,11 @@ export function smoothBorders(meshes: readonly Mesh[]): void {
       edge[i * 3 + axis] = end - start;
     }
   }
-  // Positions of the edge points, then of the triangle points.
-  const at = new Float64Array((count + centres.length) * 3);
-  const share = new Float64Array(count).fill(0.5);
-  const lay = () => {
-    for (let i = 0; i < count * 3; i++) at[i] = origin[i]! + share[(i / 3) | 0]! * edge[i]!;
-    for (let c = 0; c < centres.length; c++) {
-      const [p, q, r] = [around[c * 3]!, around[c * 3 + 1]!, around[c * 3 + 2]!];
-      for (let axis = 0; axis < 3; axis++) {
-        const sum = at[p * 3 + axis]! + at[q * 3 + axis]!;
-        at[(count + c) * 3 + axis] = r === -1 ? sum / 2 : (sum + at[r * 3 + axis]!) / 3;
-      }
-    }
-  };
-  // Along the border from each edge point: the next edge point, or the triangle point three parcels share.
-  const next = beside.map((centre, i) => {
-    if (centre === -1) return -1;
-    const [p, q, r] = [around[centre * 3]!, around[centre * 3 + 1]!, around[centre * 3 + 2]!];
-    if (r !== -1) return count + centre;
-    return p === i >> 1 ? q : p;
-  });
-  const step = (size: number) => {
-    for (let i = 0; i < count; i++) {
-      const [p, q] = [next[i * 2]! * 3, next[i * 2 + 1]! * 3];
-      if (p < 0 || q < 0) continue;
-      const own = i * 3;
-      const [px, py, pz] = [
-        at[p]! - at[own]!,
-        at[p + 1]! - at[own + 1]!,
-        at[p + 2]! - at[own + 2]!,
-      ];
-      const [qx, qy, qz] = [
-        at[q]! - at[own]!,
-        at[q + 1]! - at[own + 1]!,
-        at[q + 2]! - at[own + 2]!,
-      ];
-      const [toP, toQ] = [Math.hypot(px, py, pz), Math.hypot(qx, qy, qz)];
-      const [ex, ey, ez] = [edge[own]!, edge[own + 1]!, edge[own + 2]!];
-      // The neighbours' mean by nearness, as far as the edge can follow it.
-      const along =
-        ((px * toQ + qx * toP) * ex + (py * toQ + qy * toP) * ey + (pz * toQ + qz * toP) * ez) /
-        ((toP + toQ) * (ex * ex + ey * ey + ez * ez));
-      share[i] = Math.min(1 - EDGE_MARGIN, Math.max(EDGE_MARGIN, share[i]! + size * along));
-    }
-    lay();
-  };
-  lay();
-  for (let pass = 0; pass < SMOOTHING.passes; pass++) {
-    step(SMOOTHING.shrink);
-    step(SMOOTHING.inflate);
-  }
+  const at = placePoints(
+    { origin, edge },
+    around,
+    smoothShares({ around, beside }, { origin, edge }),
+  );
   const moved = new Int32Array(first.length).fill(-1);
   points.forEach((root, i) => (moved[root] = i));
   centres.forEach((root, c) => (moved[root] = count + c));

@@ -57,7 +57,7 @@ The exported meshes hold these triangles, left and right: Destrieux 287,890 and 
 
 ### Ribbon wedges
 
-`export_ribbon_labels` (`brain_model/surfaces/ribbons.py`) writes `ribbon-<atlas>.labels`: one little-endian `uint16` region index per pial vertex, left then right. A triangle belongs to the label held by most of its vertices, and a three-way tie goes to the lowest. Each parcel closes into a wedge of its pial patch, its reversed white patch and walls along the patch boundary. The build refuses any atlas with an open wedge edge.
+`export_ribbon_labels` (`brain_model/surfaces/ribbons.py`) writes `ribbon-<atlas>.labels`: one little-endian `uint16` region index per pial vertex, left then right. Each parcel closes into a wedge of its pial patch, its reversed white patch and walls along the patch boundary. The build checks the labels on whole triangles: a triangle belongs to the label held by most of its vertices, and a three-way tie goes to the lowest. It refuses any atlas with an open wedge edge. The viewer divides a triangle whose corners lie in different parcels along the smoothed border ([sections and cuts](sections-and-cuts.md#closed-solids)).
 
 ### Cut-face labels
 

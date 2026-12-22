@@ -28,7 +28,6 @@ import {
   usesPaint,
 } from './palette.ts';
 import type { Label, PaletteLookup, PaletteState } from './palette.ts';
-import { ribbonWedges } from './ribbon-wedges.ts';
 import { addStriatalOverlay } from './striatal-overlay.ts';
 import { addUserMapToCap } from '../user-map/overlay.ts';
 import type { UserMapUniforms } from '../user-map/overlay.ts';
@@ -169,10 +168,15 @@ export async function loadRibbonSources(
   envelopes: readonly Mesh[],
   priority?: RequestPriority,
 ): Promise<Mesh<BufferGeometry>[]> {
-  const record = manifest.atlases.find((entry) => entry.id === atlas)?.ribbon_labels as
-    RibbonLabelsRecord | undefined;
+  const entry = manifest.atlases.find(({ id }) => id === atlas);
+  const record = entry?.ribbon_labels as RibbonLabelsRecord | undefined;
   if (!record) return [];
-  const bytes = await fetchAsset(new URL(record.file, baseUrl), { priority });
+  // A scan's parcels keep whole triangles on its surface too (`cutAtEdges`).
+  const whole = Boolean(entry!.native_vertices);
+  const [bytes, { ribbonPatches, ribbonWedges }] = await Promise.all([
+    fetchAsset(new URL(record.file, baseUrl), { priority }),
+    import('./ribbon-wedges.ts'),
+  ]);
   const expected =
     (record.vertex_counts.left + record.vertex_counts.right) * Uint16Array.BYTES_PER_ELEMENT;
   if (bytes.byteLength !== expected) {
@@ -200,13 +204,17 @@ export async function loadRibbonSources(
     await pause();
     const white = envelopeSurface(envelopes, hemisphere, 'white');
     await pause();
-    const wedges = ribbonWedges({
-      faces: pial.index,
-      pial: pial.position as Float32Array,
-      white: white.position as Float32Array,
-      labels,
-    });
-    for (const [index, geometry] of wedges) {
+    const patches = ribbonPatches(
+      {
+        faces: pial.index,
+        pial: pial.position as Float32Array,
+        white: white.position as Float32Array,
+        labels,
+      },
+      whole,
+    );
+    await pause();
+    for (const [index, geometry] of ribbonWedges(patches)) {
       const mesh = new Mesh(geometry);
       mesh.userData = {
         hemisphere,
