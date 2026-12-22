@@ -256,6 +256,22 @@ test('DIFF-40 each count equals the exact count over every decoded point, placed
   ]);
 }, 120_000);
 
+test('a lesion that SLF I–III miss is still counted in the whole SLF', async () => {
+  const { own } = await freshCount();
+  // Scanner RAS (−36, −25, 46).
+  const sphere: LesionSphere = { centre: [-38.54, -27.62, 60.07], radius: 10 };
+  const counts = await own.crossing(sphere, idsOf(sphere));
+  assert.deepEqual(
+    counts.filter(({ id }) => id.startsWith('slf')),
+    [
+      { id: 'slf-left', crossing: 773, total: 4285 },
+      { id: 'slf1-left', crossing: 0, total: 2000 },
+      { id: 'slf2-left', crossing: 0, total: 2000 },
+      { id: 'slf3-left', crossing: 0, total: 2000 },
+    ],
+  );
+}, 120_000);
+
 test('DIFF-40 a lesion moved 1 mm downloads and decodes nothing again; a bundle the Tracts tab decoded is not downloaded', async () => {
   const { own, read, decode, reads } = await freshCount();
   await own.crossing(LEFT_TPJ, idsOf(LEFT_TPJ));

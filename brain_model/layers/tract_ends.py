@@ -1,8 +1,9 @@
-"""Where each tract's streamlines end on this brain's cortex.
+"""Where each tract's streamlines end on this brain's cortex, and which tracts share streamlines.
 
 For every bundle of a tract catalog, the share of its streamline ends that lie within `radius_mm` of
 each Destrieux region of the subject's own `aparc.a2009s+aseg`, the cortical ribbon FreeSurfer labels.
 An end near two regions counts for both. The streamlines and the volume share the scanner frame.
+RecoBundles can give one streamline to two bundles: `shared` counts those, point for point the same.
 
     uv run python -m brain_model.layers.tract_ends
 """
@@ -27,12 +28,23 @@ def read_definition(path=DEFINITION):
     return definition
 
 
-def end_points(path):
-    """The first and last point of every streamline, scanner RAS millimetres."""
+def load_streamlines(path):
     streamlines = nib.streamlines.load(path).streamlines
     if not len(streamlines):
         raise ValueError(f"{path.name} holds no streamlines")
+    return streamlines
+
+
+def end_points(streamlines):
+    """The first and last point of every streamline, scanner RAS millimetres."""
     return np.concatenate([np.stack([line[0], line[-1]]) for line in streamlines])
+
+
+def shared_streamlines(lines, bundle, floor):
+    """The bundles that also hold at least `floor` of `bundle`'s streamlines, most first."""
+    own = lines[bundle]
+    counts = [(other, len(own & held)) for other, held in lines.items() if other != bundle]
+    return sorted((pair for pair in counts if pair[1] >= floor * len(own)), key=lambda pair: (-pair[1], pair[0]))
 
 
 def ball(radius, spacing):
@@ -78,16 +90,19 @@ def partition(catalog_path, volume_path, annotation_names, definition):
     volume = np.asarray(image.dataobj)
     labels = regions_by_label(volume, annotation_names)
     radius, floor = definition["radius_mm"], definition["minimum_share"]
-    bundles = {}
+    bundles, lines = {}, {}
     for bundle in catalog["bundles"]:
-        path = ROOT / "public/diffusion" / bundle["file"]
-        points = end_points(path)
+        streamlines = load_streamlines(ROOT / "public/diffusion" / bundle["file"])
+        lines[bundle["id"]] = {line.tobytes() for line in streamlines}
+        points = end_points(streamlines)
         bundles[bundle["id"]] = {
             "ends": len(points),
             "regions": [[region, round(share, 3)]
                         for region, share in shares(points, volume, image.affine, labels, radius)
                         if share >= floor],
         }
+    for bundle, entry in bundles.items():
+        entry["shared"] = shared_streamlines(lines, bundle, floor)
     return {
         "radius_mm": radius,
         "minimum_share": floor,

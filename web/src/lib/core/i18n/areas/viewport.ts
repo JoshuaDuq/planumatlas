@@ -36,7 +36,7 @@ export const en = {
   orbitDown: 'Turn down',
   // Streamline colour is each segment's local direction: |x| red, |y| green, |z| blue.
   directionKey: {
-    title: 'Local streamline direction',
+    title: 'Local streamline orientation',
     leftRight: 'Left–right (red)',
     anteriorPosterior: 'Anterior–posterior (green)',
     superiorInferior: 'Superior–inferior (blue)',
@@ -99,7 +99,7 @@ export const fr: typeof en = {
   orbitUp: 'Tourner vers le haut',
   orbitDown: 'Tourner vers le bas',
   directionKey: {
-    title: 'Direction locale des trajectoires',
+    title: 'Orientation locale des trajectoires',
     leftRight: 'Gauche–droite (rouge)',
     anteriorPosterior: 'Antéro-postérieur (vert)',
     superiorInferior: 'Supéro-inférieur (bleu)',
