@@ -143,10 +143,11 @@
     .shortcuts-section:first-of-type .shortcuts-group {
       padding-top: var(--space-4);
     }
-    /* The key column holds its longest row, Shift and the four arrows, on one line. */
+    /* The key column holds its longest row, Shift and the four arrows, on one line, also where
+       another font draws wider arrows. */
     .shortcuts-list {
       display: grid;
-      grid-template-columns: 10.25rem minmax(0, 1fr);
+      grid-template-columns: 10.75rem minmax(0, 1fr);
       margin: 0;
       padding-top: var(--space-1);
       font-size: var(--text-ui);
