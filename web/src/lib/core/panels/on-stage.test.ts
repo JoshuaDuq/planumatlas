@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest';
+import manifest from '../../../../../public/models/mni152/manifest.json' with { type: 'json' };
 import { tractCatalog } from '../diffusion/catalogs.ts';
+import { loadTemplateCopy } from '../i18n/index.ts';
 import type { Circuit } from '../learning/catalog.ts';
 import type { CoordinateSpaces } from '../../types/index.ts';
 import { onStage } from './on-stage.ts';
@@ -63,4 +65,21 @@ test('a sphere without a coordinate is a simulated lesion, with its centre and r
   expect(words('en', { sphere })).toEqual([
     ['Simulated lesion', 'Centre −40.0, +12.5, +8.0\u202fmm surface RAS', '12\u202fmm radius'],
   ]);
+});
+
+test('on the MNI template a lesion’s centre is in its millimetres, and its radius is the drawn one', async () => {
+  await loadTemplateCopy('mni152');
+  const spaces = manifest.coordinate_spaces as unknown as CoordinateSpaces;
+  // Drawn at 0.9 of the template's millimetres, shifted by (−0.45, 15.75, −16.65).
+  const sphere = { centre: [-36.45, 33.75, 1.35] as [number, number, number], radius: 12 };
+  expect(words('en', { sphere, spaces })).toEqual([
+    [
+      'Simulated lesion',
+      'Centre −40.0, +20.0, +20.0\u202fmm MNI',
+      '12\u202fmm radius at the drawn size',
+    ],
+  ]);
+  expect(words('fr', { sphere, spaces })[0]!.at(-1)).toBe(
+    'rayon de 12\u202fmm à la taille dessinée',
+  );
 });

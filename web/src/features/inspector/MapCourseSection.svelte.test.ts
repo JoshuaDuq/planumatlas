@@ -1,12 +1,13 @@
 import { afterEach, expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
+import * as overlayTable from '../../lib/core/i18n/areas/overlayTable.ts';
 import { t } from '../../lib/core/i18n/index.ts';
 import type { MapCourse } from '../../lib/core/user-map/course.ts';
 import type { MapSummary } from '../../lib/core/user-map/display.ts';
 import { createFakeUserMap } from '../../lib/engine/fake/user-map.ts';
 import { createUserMapStore } from '../../lib/state/user-map.svelte.ts';
-import type { Region } from '../../lib/types/index.ts';
+import type { CoordinateSpaces, Language, Region } from '../../lib/types/index.ts';
 import MapCourseSection from './MapCourseSection.svelte';
 
 const copy = t('en', 'overlay');
@@ -30,12 +31,29 @@ const courses: Record<string, MapCourse> = {
   silent: { means: Float32Array.of(NaN, NaN, NaN, NaN), counts: new Uint32Array(4), points: 3 },
 };
 
+/** The space an unstated map is read in: carried by a registration, or this brain's own. */
+const spacesOf = (native?: object) =>
+  ({
+    spaces: [{ id: 'mni', native }],
+    unstated: { reads_as: 'mni', alternatives: [] },
+  }) as unknown as CoordinateSpaces;
+const spaces = spacesOf();
+
 afterEach(() => {
   cleanup();
 });
 
 /** A series read into `slot`; the section is handed both maps, as the region sheet hands them. */
-async function shown(region: string, volumes = 4, slot = 0) {
+async function shown(
+  region: string,
+  volumes = 4,
+  slot = 0,
+  {
+    mm3,
+    lang = 'en',
+    read = spaces,
+  }: { mm3?: number; lang?: Language; read?: CoordinateSpaces } = {},
+) {
   const engines = createFakeUserMap(true, undefined, (id) => courses[id] ?? null);
   const maps = createUserMapStore({ engine: engines, display: { color: 'atlas', setColor() {} } });
   const map = maps.maps[slot]!;
@@ -45,9 +63,10 @@ async function shown(region: string, volumes = 4, slot = 0) {
   await reading;
   map.setStatistic('z');
   await render(MapCourseSection, {
-    region: { id: region } as Region,
-    lang: 'en',
+    region: { id: region, segmentation_volume_mm3: mm3 } as Region,
+    lang,
     maps,
+    spaces: read,
     label: (id: string) => ({ name: id === 'v1' ? 'V1' : id }),
   });
   return map;
@@ -95,14 +114,31 @@ test('the same region handed in again, as each volume placed hands it, keeps its
     region: { id: 'v1' } as Region,
     lang: 'en',
     maps,
+    spaces,
     label,
   });
   const plot = page.getByRole('slider');
   await expect.element(plot).toBeInTheDocument();
   expect(reads).toBe(1);
-  await view.rerender({ region: { id: 'v1' } as Region, lang: 'en', maps, label });
+  await view.rerender({ region: { id: 'v1' } as Region, lang: 'en', maps, spaces, label });
   await expect.element(plot).toBeInTheDocument();
   expect(reads).toBe(1);
+});
+
+test('a structure under 100 mm³ has no course of a registered map, and says why; a map in this brain’s own space keeps it', async () => {
+  const { en, fr } = overlayTable;
+  for (const [lang, words] of Object.entries({ en, fr }) as [Language, typeof en][]) {
+    await shown('v1', 4, 0, { mm3: 99.9, lang });
+    await expect.element(page.getByText(words.small('100\u202fmm³'))).toBeVisible();
+    await expect.element(page.getByRole('slider')).not.toBeInTheDocument();
+    cleanup();
+  }
+  await shown('v1', 4, 0, { mm3: 100 });
+  await expect.element(page.getByRole('slider')).toBeInTheDocument();
+  cleanup();
+  await shown('v1', 4, 0, { mm3: 99.9, read: spacesOf({}) });
+  await expect.element(page.getByRole('slider')).toBeInTheDocument();
+  await expect.element(page.getByText(en.small('100\u202fmm³'))).not.toBeInTheDocument();
 });
 
 test('a single map has no course', async () => {

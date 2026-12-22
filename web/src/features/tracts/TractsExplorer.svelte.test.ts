@@ -1093,7 +1093,9 @@ describe('the notes and the command', () => {
     expect(
       [...document.querySelectorAll('[data-about="tracts"] dt')].map((dt) => dt.textContent),
     ).toEqual(['Shows', 'Source', 'Caution']);
-    const source = page.getByRole('link', { name: 'Dataset source · CC0 (opens in a new tab)' });
+    const source = page.getByRole('link', {
+      name: 'Dataset source · CC0 · TractSeg weights CC BY 4.0 (opens in a new tab)',
+    });
     await expect.element(source).toHaveAttribute('target', '_blank');
     const methods = page.getByRole('link', {
       name: 'Method and limits (opens in a new tab)',

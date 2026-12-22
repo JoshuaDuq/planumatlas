@@ -10440,13 +10440,13 @@
     {
       "atlas": "destrieux",
       "file": "cortex-destrieux.glb",
-      "sha256": "ef789d8effcd2fc85d023e14ee15e5fbf7a892deb708e4b051f6f4f974813d1a",
+      "sha256": "326c1437fcd0b2c4354d7b9b28fd1ec0072e9091a26c4d33e4d3b6ca2e8cbd23",
       "citation": "https://doi.org/10.1016/j.neuroimage.2010.06.010"
     },
     {
       "atlas": "hcp-mmp",
       "file": "cortex-hcp-mmp.glb",
-      "sha256": "3b98d5c3d4477a5ccce7152b6cf107ae9acacb78113bf43a0e25c876c67818a3",
+      "sha256": "bb3cccd0aa272b397aa86d121b5d1e32ba9571ae31735ee7250c9379c1c6dab0",
       "citation": "https://doi.org/10.1038/nature18933"
     }
   ],

@@ -9,11 +9,10 @@ const STORE = 'files';
 
 /**
  * The format of a scan's built files (core/user-scan/files.ts). Raise it with any change to what a
- * scan builds: a scan kept under an earlier format is then refused and removed, not opened.
+ * scan builds: a scan kept under an earlier format is then refused and removed, not opened. Format 4
+ * marks the function each area takes in All functions.
  */
-export const SCAN_FORMAT = 3;
-/** Format 2 has the same files without the keeping's id, and is read until the next keeping. */
-const LEGACY_FORMAT = 2;
+export const SCAN_FORMAT = 4;
 /** The key of the keeping's id beside its files, which are keyed by name. */
 const SAVE_ID = 0;
 
@@ -187,8 +186,7 @@ async function readKeptScan(restore: boolean, storage: Storage | null) {
       code: 'asset-updated',
     });
   }
-  if ((kept.format !== SCAN_FORMAT && kept.format !== LEGACY_FORMAT) || !kept.files)
-    return refuse('keptOld', kept, storage);
+  if (kept.format !== SCAN_FORMAT || !kept.files) return refuse('keptOld', kept, storage);
   let stored: Map<string, ArrayBuffer | null>;
   try {
     const [names, owner, contents] = await inStore(
@@ -205,8 +203,7 @@ async function readKeptScan(restore: boolean, storage: Storage | null) {
       // The note and the files belong to different saves. Leave both untouched.
       return new ScanError('keptFiles', { file: kept.name });
     }
-    if (kept.format === SCAN_FORMAT && owner.result === undefined)
-      return refuse('keptFiles', kept, storage);
+    if (owner.result === undefined) return refuse('keptFiles', kept, storage);
     stored = new Map();
     names.result.forEach((name, at) => {
       if (name !== SAVE_ID) stored.set(String(name), contents?.result[at] ?? null);

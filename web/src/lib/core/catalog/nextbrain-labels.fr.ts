@@ -107,6 +107,8 @@ export const NEXTBRAIN_LABELS_FR: Record<string, { name: string; aliases?: strin
   zona_incerta: { name: 'Zone incertaine' },
 
   // --- Cervelet ---
+  molecular_layer_of_pva: { name: 'Couche moléculaire du paravermis antérieur (PVA)' },
+  granular_cell_layer_of_pva: { name: 'Couche granulaire du paravermis antérieur (PVA)' },
   'dentate_(lateral)_nucleus': { name: 'Noyau denté' },
   'fastigial_(medial)_nucleus': { name: 'Noyau fastigial' },
   'lateral_interpositus_(emboliform)_nucleus': { name: 'Noyau emboliforme' },
@@ -282,7 +284,9 @@ export const NEXTBRAIN_LABELS_FR: Record<string, { name: string; aliases?: strin
   ventral_division_of_basomedial_nucleus: {
     name: 'Division ventrale du noyau baso-médial de l’amygdale',
   },
-  ventral_subdivision_of_coa: { name: 'Subdivision ventrale du cortex amygdalien antérieur' },
+  ventral_subdivision_of_coa: {
+    name: 'Subdivision ventrale du noyau cortical antérieur de l’amygdale (CoA)',
+  },
   lateral_subdivision_of_central_nucleus: {
     name: 'Subdivision latérale du noyau central de l’amygdale',
   },

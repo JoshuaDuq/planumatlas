@@ -148,6 +148,9 @@
         )}
       </p>
       <p class="detail-note">{copy.measuredIn(fingerprint.measured_in)}</p>
+      {#each sources.filter((source) => source.sides_differ) as source (source.doi)}
+        <p class="detail-note">{copy.sidesDiffer(source.short)}</p>
+      {/each}
       <div class="receptor-sources">
         <a href={fingerprint.doi} target="_blank" rel="noopener noreferrer">
           {copy.dataset}<span class="visually-hidden">

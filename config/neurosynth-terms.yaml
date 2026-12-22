@@ -5,9 +5,12 @@
 # "analyzed using"), anatomy ("angular gyrus") or method ("voxel"), whose maps say where papers
 # using the word report activation and name no function. Offered are the terms that name a mental
 # function, task, stimulus, state or behaviour, and, under `populations`, the clinical groups
-# whose studies the term gathers. A term whose map reaches no area or structure at z 3 is not
-# offered. Terms the curated functions already use stay under their curated name. A term is
-# drawn alone on the domains' z scale (config/neuropsych-domains.yaml).
+# whose studies the term gathers. "Blind" is left out: 194 of its 288 abstracts use it only for
+# trial blinding ("double-blind") and 87 for sight loss. The abstracts of the other clinical terms
+# were screened by keyword on 2026-12-21; the most mixed, "alcohol", names a clinical group in 106
+# of 130. A term whose map reaches no area or structure at z 3 is not offered. Terms the curated
+# functions already use stay under their curated name. A term is drawn alone on the domains' z scale
+# (config/neuropsych-domains.yaml).
 label: Neurosynth term search (consistency maps of chosen version 7 abstract terms on HCP-MMP areas and aseg structures)
 method: >-
   Neurosynth version 7 abstract terms naming a function, task, stimulus, state, behaviour or
@@ -17,8 +20,8 @@ method: >-
   grey-matter structure on SynthSeg's segmentation of the MNI152 template. An area or structure
   is drawn where its mean z reaches 3. Carried per area, never per vertex
 limitations:
-  - Searched terms are words chosen from Neurosynth's vocabulary for naming a function, task, stimulus, state or behaviour; unlike the curated functions, no map was checked against what it names or against lesion studies. A term's map shows where studies whose abstract uses it report activation, whatever their task.
-  - A population term (schizophrenia, aphasia, smokers) gathers studies of that group, most comparing it with healthy people. Its map shows where those studies report activation, not where damage causes the condition.
+  - Searched terms are words chosen from Neurosynth's vocabulary for naming a function, task, stimulus, state or behaviour; unlike the curated functions, no map was checked against what it names or against lesion studies. A term's map shows where studies whose abstract uses it report activation, whatever their task. It is not specific to the term.
+  - A population term (schizophrenia, aphasia, smokers) gathers studies of that group, most comparing it with healthy people. Its map shows where those studies report coordinates, which can be of atrophy, metabolism or white matter as well as activation, not where damage causes the condition.
   - Consistency z grows with study count, so a term with few studies reaches fewer areas, and every term names its study count.
 functions:
   - acoustic
@@ -361,7 +364,6 @@ populations:
   - autism spectrum
   - bipolar
   - bipolar disorder
-  - blind
   - chronic pain
   - dementia
   - depressed

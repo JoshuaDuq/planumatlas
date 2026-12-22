@@ -4,12 +4,14 @@
  * click, the wheel. I2 builds one, registers `show`, `openPreparedPlane`, `close` and `isOpen` as the
  * `showMri`, `openPreparedPlane`, `closeMpr` and `mprOpen` ports, and mounts `MprDialog` with it.
  */
-import type { EngineSections, MprPlane, Vec3 } from '../../lib/engine/api.ts';
+import { readoutOf } from '../../lib/core/coordinates/readout.ts';
+import type { EngineModel, EngineSections, MprPlane, Vec3 } from '../../lib/engine/api.ts';
 import { SETTLE_MS } from '../../lib/engine/render/quality.ts';
 import { AXES, COORDINATE_LIMIT, PLANES } from './mpr-geometry.ts';
 
 export interface MprDialogDeps {
   engine: {
+    model: Pick<EngineModel, 'manifest'>;
     sections: Pick<
       EngineSections,
       | 'load'
@@ -38,11 +40,11 @@ const clamp = (value: number) => Math.max(-COORDINATE_LIMIT, Math.min(COORDINATE
 /**
  * The coordinate after one wheel notch, or null when the wheel cannot move it (a horizontal wheel,
  * or the end of the range), so the page keeps the event (deviations/g5-wheel-modifiers.md).
- * Scrolling down moves toward the negative end, one millimetre a notch whatever the delta
- * (sections.js:294-300).
+ * Scrolling down moves toward the negative end, one of the reader's millimetres (`step`) a notch
+ * whatever the delta (sections.js:294-300).
  */
-export function wheelCoordinate(coordinate: number, deltaY: number): number | null {
-  const next = clamp(coordinate - Math.sign(deltaY));
+export function wheelCoordinate(coordinate: number, deltaY: number, step = 1): number | null {
+  const next = clamp(coordinate - step * Math.sign(deltaY));
   return deltaY === 0 || next === coordinate ? null : next;
 }
 
@@ -53,6 +55,7 @@ export function createMprDialog({
   showPlane,
 }: MprDialogDeps) {
   const { sections } = engine;
+  const { scale } = readoutOf(engine.model.manifest.coordinate_spaces);
   let open = $state(false);
   let instant = $state(false);
   // The plane a compact view shows; the crosshair stays linked across all three.
@@ -234,7 +237,7 @@ export function createMprDialog({
     },
     /** The wheel over a panel; false when the page should keep it. */
     wheel(name: MprPlane, deltaY: number): boolean {
-      const next = wheelCoordinate(sections.state.crosshair[AXES[name]], deltaY);
+      const next = wheelCoordinate(sections.state.crosshair[AXES[name]], deltaY, scale);
       if (next === null) return false;
       selectPoint(along(name, next));
       return true;

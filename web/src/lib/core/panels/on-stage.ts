@@ -1,8 +1,9 @@
 import type { CoordinateSpaces, Language, Vec3 } from '../../types/index.ts';
 import type { Coordinate } from '../coordinates/parse.ts';
+import { readoutOf } from '../coordinates/readout.ts';
 import { enteredPoint, enteredSpace } from '../coordinates/space-wording.ts';
 import { formatRas, grouped, withUnit } from '../format.ts';
-import { t } from '../i18n/index.ts';
+import { t, templateCopy } from '../i18n/index.ts';
 import type { Circuit } from '../learning/catalog.ts';
 import { bundleName } from '../tracts.ts';
 
@@ -51,7 +52,11 @@ export function onStage(lang: Language, facts: StageFacts): OnStage[] {
   }
   if (facts.sphere) {
     const { sphere, coordinate, spaces } = facts;
-    const radius = copy.radius(withUnit(grouped(sphere.radius), 'mm', lang));
+    const readout = readoutOf(spaces);
+    // The template's positions are its own millimetres; the sphere is measured as drawn.
+    const radius = (readout.mni ? templateCopy(lang) : copy).radius(
+      withUnit(grouped(sphere.radius), 'mm', lang),
+    );
     if (coordinate) {
       const wording = t(lang, 'coordinate');
       const point = enteredPoint(coordinate.entered, lang);
@@ -60,7 +65,9 @@ export function onStage(lang: Language, facts: StageFacts): OnStage[] {
         details: [wording.entered(point, enteredSpace(spaces!, coordinate.space, lang)), radius],
       });
     } else {
-      const centre = t(lang, 'lesionTool').centre(formatRas(sphere.centre, lang));
+      const centre = (readout.mni ? templateCopy(lang) : t(lang, 'lesionTool')).centre(
+        formatRas(readout.point([...sphere.centre]), lang),
+      );
       shown.push({ title: copy.lesion, details: [centre, radius] });
     }
   }

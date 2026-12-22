@@ -17,6 +17,10 @@ export const en = {
     oblique: 'Normal offset from origin (mm)',
   },
   exactPositionAria: 'Exact cut position in millimetres',
+  unit: 'mm',
+  // The space the positions are in. The MNI template's words replace these (areas/template.ts).
+  frame: 'surface RAS coordinates',
+  at: (position: string) => `${position} surface RAS`,
   positionRange: (min: string, max: string) => `Enter a position from ${min} to ${max}\u202fmm.`,
   tilt: 'Tilt from axial',
   azimuth: 'Rotation around superior axis',
@@ -33,10 +37,10 @@ export const en = {
   statusFull: 'Whole brain, no cut',
   statusPreparing: 'Preparing anatomy…',
   // Numbers arrive formatted (format.js decimal); the narrow no-break space keeps each with its unit.
-  statusActive: (offset: string, label: string, spacing: string) =>
-    `Tissue cut at ${offset} mm, ${spacing} mm source grid, ${label}`,
-  statusMri: (offset: string, label: string) =>
-    `MRI cut at ${offset} mm, 1 mm source grid, ${label}`,
+  statusActive: (position: string, label: string, spacing: string) =>
+    `Tissue cut at ${position}, ${spacing} mm source grid, ${label}`,
+  statusMri: (position: string, label: string) =>
+    `MRI cut at ${position}, 1 mm source grid, ${label}`,
   // The section row's visible line: the slider and the field beside it already give the position.
   grid: (label: string, spacing: string) => `${spacing} mm source grid, ${label}`,
   gridMri: (label: string) => `MRI, 1 mm source grid, ${label}`,
@@ -84,6 +88,9 @@ export const fr: typeof en = {
     oblique: 'Décalage normal depuis l’origine (mm)',
   },
   exactPositionAria: 'Position exacte de coupe en millimètres',
+  unit: 'mm',
+  frame: 'coordonnées RAS de surface',
+  at: (position: string) => `${position}, RAS de surface`,
   positionRange: (min: string, max: string) => `Saisissez une position de ${min} à ${max}\u202fmm.`,
   tilt: 'Inclinaison depuis l’axe axial',
   azimuth: 'Rotation autour de l’axe supérieur',
@@ -98,10 +105,10 @@ export const fr: typeof en = {
   closeMprTitle: 'Fermer les coupes IRM liées',
   statusFull: 'Cerveau entier, aucune coupe',
   statusPreparing: 'Préparation de l’anatomie…',
-  statusActive: (offset: string, label: string, spacing: string) =>
-    `Coupe tissulaire à ${offset} mm, grille source de ${spacing} mm, étiquettes ${label}`,
-  statusMri: (offset: string, label: string) =>
-    `Coupe IRM à ${offset} mm, grille source de 1 mm, étiquettes ${label}`,
+  statusActive: (position: string, label: string, spacing: string) =>
+    `Coupe tissulaire à ${position}, grille source de ${spacing} mm, étiquettes ${label}`,
+  statusMri: (position: string, label: string) =>
+    `Coupe IRM à ${position}, grille source de 1 mm, étiquettes ${label}`,
   grid: (label: string, spacing: string) => `Grille source de ${spacing} mm, étiquettes ${label}`,
   gridMri: (label: string) => `IRM, grille source de 1 mm, étiquettes ${label}`,
   sectionNames: {

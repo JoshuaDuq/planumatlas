@@ -5,6 +5,7 @@
  * the dock, so they read one instance, built once beside the dock.
  */
 import { crosshairThrough } from '../../lib/core/coordinates/crosshair.ts';
+import { readoutOf } from '../../lib/core/coordinates/readout.ts';
 import type { SceneCommands } from '../../lib/core/state/scene-commands.ts';
 import type {
   EngineCamera,
@@ -64,6 +65,10 @@ export function createSectionControls({
   openLinkedMri,
 }: SectionControlsDeps) {
   const { sections, model, camera } = engine;
+  // Every position here is in the reader's millimetres; the engine's are surface RAS.
+  const readout = readoutOf(model.manifest.coordinate_spaces);
+  const shownOffset = () => readout.offset(sections.offset, sections.frame.normal);
+  const toRas = (offset: number) => readout.toRas(offset, sections.frame.normal);
   // The plane the reader chose while its anatomy is still being prepared.
   let pendingPlane = $state<CutMode | null>(null);
   // Counts the plane choices: only the latest one settling ends the pending plane.
@@ -88,7 +93,7 @@ export function createSectionControls({
   function rememberPosition(value: number, exact: boolean) {
     const { mode: plane, tilt, azimuth } = sections.state;
     appliedEntry =
-      exact && enteredOffset(sections.offset, value) !== null
+      exact && enteredOffset(shownOffset(), value) !== null
         ? { plane, tilt, azimuth, value }
         : null;
   }
@@ -99,9 +104,12 @@ export function createSectionControls({
     void state;
     return {
       active: sections.active,
-      offset: sections.offset,
-      offsetRange: sections.offsetRange,
-      travel: sliderTravel(sections.anatomyRange, sections.offset),
+      offset: shownOffset(),
+      offsetRange: readout.range(sections.offsetRange, sections.frame.normal),
+      travel: sliderTravel(
+        readout.range(sections.anatomyRange, sections.frame.normal),
+        shownOffset(),
+      ),
       spacing: sections.cutSpacingMm(state.cutAtlas),
     };
   });
@@ -194,6 +202,8 @@ export function createSectionControls({
     get active() {
       return measures.active;
     },
+    /** The positions are the MNI template's millimetres rather than surface RAS. */
+    mni: readout.mni,
     get offset() {
       return measures.offset;
     },
@@ -263,7 +273,7 @@ export function createSectionControls({
       const revision = exactFieldRevision;
       slide(async () => {
         if (revision !== exactFieldRevision) return;
-        await sections.setOffsetReady(offset);
+        await sections.setOffsetReady(toRas(offset));
         if (revision === exactFieldRevision) rememberPosition(offset, exact);
       });
     },
@@ -273,7 +283,7 @@ export function createSectionControls({
       act();
       exactFieldRevision++;
       try {
-        sections.setOffset(offset);
+        sections.setOffset(toRas(offset));
         rememberPosition(offset, true);
       } catch (error) {
         report(error);
@@ -328,14 +338,21 @@ export function createSectionControls({
     get current() {
       if (!sections.active || pendingPlane) return null;
       const { mode, tilt, azimuth } = sections.state;
-      const offset = sections.offset;
+      const offset = shownOffset();
       const exactOffset =
         appliedEntry?.plane === mode &&
         appliedEntry.tilt === tilt &&
         appliedEntry.azimuth === azimuth
           ? enteredOffset(offset, appliedEntry.value)
           : null;
-      return { plane: mode, offset, tilt, azimuth, ...(exactOffset !== null && { exactOffset }) };
+      return {
+        plane: mode,
+        offset,
+        tilt,
+        azimuth,
+        ...(readout.mni && { mni: true }),
+        ...(exactOffset !== null && { exactOffset }),
+      };
     },
   };
 }

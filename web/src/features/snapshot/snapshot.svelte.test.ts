@@ -415,7 +415,7 @@ describe('the caption', () => {
     const section = { plane: 'axial', offset: 4, tilt: 0, azimuth: 0 } as const;
     expect(lines(snapshotPlan(scene(), subject({ section })).plan)[2]).toEqual([
       'Axial section',
-      '+4.0 mm',
+      '+4.0 mm surface RAS',
     ]);
     expect(
       lines(snapshotPlan(scene(), subject({ section, reference: 'HCP tract reference' })).plan),

@@ -48,8 +48,7 @@ def fetch(url, digest, name):
 
 
 def read_lesions(definition, mean):
-    """Each pinned lesion, binary and on the mean T1's grid, by file name."""
-    lesions = {}
+    """Each pinned lesion's file name and voxels, binary and on the mean T1's grid."""
     for name, digest in sorted(stroke_cases.lesion_digests(definition).items()):
         path, _ = fetch(f"{definition['normalised']['base']}/{name}", digest, name)
         image = nib.load(path)
@@ -58,8 +57,22 @@ def read_lesions(definition, mean):
         values = np.asarray(image.dataobj)
         if not set(np.unique(values).tolist()) <= {0, 1}:
             raise SystemExit(f"{name} is not a binary mask")
-        lesions[name] = values.astype(np.float32)
-    return lesions
+        yield name, values.astype(np.float32)
+
+
+def read_facts(table, lesions, mean):
+    """Each case's facts, in the order of its lesion."""
+    rows = {row["participant_id"].removeprefix("sub-"): row
+            for row in csv.DictReader(table.open(encoding="utf-8"), delimiter="\t")}
+    facts = []
+    for name, values in lesions:
+        case = stroke_cases.facts_of(name, rows[stroke_cases.SESSION.fullmatch(name).group(1)])
+        # The authors' own volume, on SPM12's grid.
+        case["volume_cm3"] = round(float(values.sum() * np.prod(mean.header.get_zooms()[:3])) / 1000, 1)
+        facts.append(case)
+    if len({case["id"] for case in facts}) != len(facts):
+        raise SystemExit("A person has two lesions")
+    return facts
 
 
 def main():
@@ -72,18 +85,11 @@ def main():
 
     participants = definition["participants"]
     table, table_origin = fetch(participants["url"], participants["sha256"], "participants.tsv")
-    rows = {row["participant_id"].removeprefix("sub-"): row for row in csv.DictReader(table.open(encoding="utf-8"), delimiter="\t")}
     name, digest = definition["normalised"]["mean_t1"]
     mean_path, mean_origin = fetch(f"{definition['normalised']['base']}/{name}", digest, name)
     mean = nib.load(mean_path)
-    lesions = read_lesions(definition, mean)
-    facts = [stroke_cases.facts_of(name, rows[stroke_cases.SESSION.fullmatch(name).group(1)])
-             for name in lesions]
-    if len({case["id"] for case in facts}) != len(facts):
-        raise SystemExit("A person has two lesions")
-    for case, values in zip(facts, lesions.values()):
-        # The authors' own volume, on SPM12's grid.
-        case["volume_cm3"] = round(float(values.sum() * np.prod(mean.header.get_zooms()[:3])) / 1000, 1)
+    lesions = dict(read_lesions(definition, mean))
+    facts = read_facts(table, lesions.items(), mean)
 
     mri = config["source_directory"] / "mri"
     aseg = nib.load(mri / "aseg.mgz")

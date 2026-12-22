@@ -298,6 +298,20 @@ describe('functionProfile', () => {
     assert.equal(profile.lesionBridge, null);
   });
 
+  test('a term whose abstracts depart from the function’s name says so, in both languages', () => {
+    const planning = functionProfile(deps(), 'planning', 'en');
+    expect(planning.studiesNote).toMatch(/^About two thirds .* not executive planning\.$/);
+    expect(functionProfile(deps(), 'planning', 'fr').studiesNote).toMatch(
+      /^Environ les deux tiers/,
+    );
+    expect(functionProfile(deps(), 'language', 'en').studiesNote).toBeNull();
+    const model = { ...deps(), selected: 'planning', lang: 'en', paintFrom: 3 };
+    const { body } = render(FunctionProfile, {
+      props: { model: model as unknown as FunctionExplorer },
+    });
+    expect(body).toContain(planning.studiesNote);
+  });
+
   test('on a scan, the lesion checks whose parcels it lacks are counted, not listed', async () => {
     await loadTemplateCopy('your-scan');
     // As `scanDomains` narrows them: one of Language's six checks kept, five on CDMD alone.

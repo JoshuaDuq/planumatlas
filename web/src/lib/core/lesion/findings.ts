@@ -8,7 +8,7 @@ type Side = 'left' | 'right';
 
 interface Finding {
   id: string;
-  laterality: 'left' | 'right' | 'bilateral';
+  laterality: 'left' | 'right' | 'bilateral' | 'either';
   mappings: readonly { region: string }[];
 }
 

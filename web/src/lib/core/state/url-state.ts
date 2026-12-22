@@ -201,14 +201,14 @@ const orbit: Reader<Orbit> = (value) => {
 const tenths = (value: number) => Math.round(value * 10) / 10;
 
 /**
- * A cut offset in tenths of a millimetre, rounded toward zero: the plane's range
+ * A cut offset in hundredths of a millimetre, rounded toward zero: the plane's range
  * holds zero, so the written value lies inside it whenever the exact one did.
- * A value a float error short of a tenth counts as that tenth.
+ * A value a float error short of a hundredth counts as that hundredth.
  */
 export function towardZero(value: number): number {
-  const scaled = value * 10;
+  const scaled = value * 100;
   const nearest = Math.round(scaled);
-  return (Math.abs(scaled - nearest) < 1e-6 ? nearest : Math.trunc(scaled)) / 10;
+  return (Math.abs(scaled - nearest) < 1e-6 ? nearest : Math.trunc(scaled)) / 100;
 }
 
 const writeOrbit = ({ position, target, up }: Orbit) =>

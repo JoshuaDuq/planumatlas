@@ -188,5 +188,27 @@
       }
     }
   },
-  "method": "mri_synthmorph register -m joint (skull-stripped template \u2192 brain.mgz); SynthSeg --parc --robust reads the template, carried by apply -m nearest onto aseg's grid and scored against aseg. A published field samples the inverse warp every 1.5 mm over the template's brain dilated 4 mm. Offsets read the same numbers as each template at the first published template's own cortex and deep grey, with 5 mm sphere overlap of this brain's Schaefer-400 parcels."
+  "published_offsets": {
+    "spm12": {
+      "against": {
+        "mni152nlin2009casym": {
+          "cortex_offset_mm": {
+            "median": 2.3199,
+            "p95": 4.2134,
+            "max": 6.9967
+          },
+          "sphere_overlap": {
+            "median": 0.8687,
+            "p10": 0.66
+          },
+          "subcortical_offset_mm": {
+            "median": 1.0156,
+            "p95": 1.7987,
+            "max": 2.8204
+          }
+        }
+      }
+    }
+  },
+  "method": "mri_synthmorph register -m joint (skull-stripped template \u2192 brain.mgz); SynthSeg --parc --robust reads the template, carried by apply -m nearest onto aseg's grid and scored against aseg. A published field samples the inverse warp every 1.5 mm over the template's brain dilated 4 mm. Offsets read the same numbers as each template at the first published template's own cortex and deep grey, with 5 mm sphere overlap of this brain's Schaefer-400 parcels. The published spaces are compared through their fields, at the cortex and deep grey of the first template's own FreeSurfer reconstruction; on the template itself the distances are in its own millimetres."
 }

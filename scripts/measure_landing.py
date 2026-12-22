@@ -26,8 +26,8 @@ from brain_model.sources import ROOT, read_config, replace_sources, sha256, writ
 METHOD = (
     "Every labelled voxel of the template's own NextBrain segmentation carried through the "
     "published field and painted on this brain's NextBrain grid; each structure scored against "
-    "this brain's structure of the same label by Dice and by the distance between centres. An "
-    "upper bound on registration error: it includes the disagreement between two segmentations"
+    "this brain's structure of the same label by Dice and by the distance between centres. The "
+    "score holds registration error together with the disagreement between two segmentations"
 )
 
 

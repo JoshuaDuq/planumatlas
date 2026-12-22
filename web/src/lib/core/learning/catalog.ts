@@ -14,6 +14,8 @@ export interface AuthoredStep {
   tract?: string;
   /** Only the default anatomy draws `tract`: another's bundle of that id misses these landmarks. */
   tract_default_only?: true;
+  /** The bundle of this name, on every published brain, misses these landmarks and is not drawn. */
+  tract_misses?: string;
   name: Translated;
   role: Translated;
   explanation: Translated;
@@ -174,6 +176,9 @@ function validateStep(
   ) {
     throw new Error(`Invalid tract_default_only: ${step.id}`);
   }
+  if (Object.hasOwn(step, 'tract_misses') && step.tract !== undefined) {
+    throw new Error(`Invalid tract_misses: ${step.id}`);
+  }
   for (const key of ['name', 'role', 'explanation', 'mapping'] as const) {
     requireTranslation(step[key], `${step.id}.${key}`);
   }
@@ -297,6 +302,9 @@ export function createCircuitCatalog(
     if (!deficits.has(circuit.deficit))
       throw new Error(`Unknown clinical target: ${circuit.deficit}`);
     const resolved = (forms as Omit<AuthoredStep, 'alternatives'>[]).map((step) => {
+      if (complete && step.tract_misses !== undefined && !tracts.has(step.tract_misses)) {
+        throw new Error(`Unknown tract bundle: ${step.tract_misses}`);
+      }
       if (complete || step.tract === undefined) return step;
       if (tracts.has(step.tract) && !step.tract_default_only) return step;
       const { tract, ...rest } = step;

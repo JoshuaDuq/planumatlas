@@ -6,6 +6,7 @@ import re
 import nibabel as nib
 import numpy as np
 import yaml
+from scipy.ndimage import distance_transform_edt
 
 from ..labels.placement import placements
 from ..labels.volumes import validate_same_grid
@@ -23,6 +24,8 @@ NOT_PARENCHYMA = frozenset({0, 4, 5, 14, 15, 24, 30, 31, 43, 44, 62, 63, 72})
 VENTRICLES = {"left": 4, "right": 43}
 CEREBELLAR_CORTEX = (8, 47)
 CEREBRAL_TISSUE = (2, 3, 41, 42)
+# The major artery whose branches supply the brainstem and cerebellum, and no cerebral cortex.
+INFRATENTORIAL = "vb"
 LEFT_TISSUE = (2, 3, 8, 10, 11, 12, 13, 17, 18)
 RIGHT_TISSUE = (41, 42, 47, 49, 50, 51, 52, 53, 54)
 # A share below this is left out of a region's composition; the remainder is unassigned or small.
@@ -126,8 +129,8 @@ def accept(measured, definition):
         raise ValueError(f"The registered arterial territories fail acceptance: {failures}")
 
 
-def load(config, definition):
-    """The registered atlas on aseg's grid, as published values."""
+def registered(config, definition):
+    """The registered atlas on aseg's grid, as published values, and aseg."""
     image = nib.load(volume_path(config))
     aseg = nib.load(config["source_directory"] / "mri/aseg.mgz")
     validate_same_grid(image, aseg)
@@ -136,7 +139,35 @@ def load(config, definition):
     unknown = set(np.unique(values).tolist()) - known
     if unknown:
         raise ValueError(f"{volume_path(config).name} holds values the atlas does not define: {sorted(unknown)}")
-    return image, values.astype(np.int16)
+    return image, values.astype(np.int16), np.asarray(aseg.dataobj).astype(np.int32)
+
+
+def cerebral(values, definition, spacing):
+    """The atlas with every vertebro-basilar voxel given its side's nearest cerebral territory.
+
+    The atlas's superior cerebellar label rises past the tentorium into the occipitotemporal cortex,
+    which the posterior cerebral artery supplies and no cerebellar artery does.
+    """
+    below = [value for territory in definition["territories"]
+             if territory["major"] == INFRATENTORIAL for value in territory["values"]]
+    above = [value for territory in definition["territories"]
+             if territory["major"] != INFRATENTORIAL for value in territory["values"]]
+    result = values.copy()
+    for parity in (1, 0):
+        stray = np.isin(values, [value for value in below if value % 2 == parity])
+        own = np.isin(values, [value for value in above if value % 2 == parity])
+        if not own.any():
+            raise ValueError("The atlas has no cerebral territory on one side")
+        nearest = distance_transform_edt(~own, sampling=spacing, return_distances=False, return_indices=True)
+        result[stray] = values[tuple(nearest[:, stray])]
+    return result
+
+
+def load(config, definition):
+    """The atlas as published: the registered values, cerebral cortex and white matter in none below the tentorium."""
+    image, values, aseg = registered(config, definition)
+    above = cerebral(values, definition, image.header.get_zooms()[:3])
+    return image, np.where(np.isin(aseg, CEREBRAL_TISSUE), above, values)
 
 
 def drawn(config, definition):
@@ -150,6 +181,13 @@ def drawn(config, definition):
 def territory_index(config, definition):
     """The 1-based territory index on aseg's grid (0 for none), and the grid's surface-RAS → voxel matrix."""
     image, values = load(config, definition)
+    return index_of_value(definition)[values], np.linalg.inv(image.header.get_vox2ras_tkr())
+
+
+def cortical_index(config, definition):
+    """As territory_index, for cortical vertices: none is below the tentorium, whatever aseg calls its voxel."""
+    image, values, _ = registered(config, definition)
+    values = cerebral(values, definition, image.header.get_zooms()[:3])
     return index_of_value(definition)[values], np.linalg.inv(image.header.get_vox2ras_tkr())
 
 
@@ -337,7 +375,8 @@ def metadata(config, definition):
         "small": landing.rule(record) if record else None,
         "method": (
             "The atlas's template b0 registered to this brain's skull-stripped T1 with SynthMorph "
-            "(joint affine and deformable), the atlas carried across by nearest neighbour; cortical "
+            "(joint affine and deformable), the atlas carried across by nearest neighbour; cerebral cortex and "
+            "white matter under a vertebro-basilar label take their side's nearest cerebral territory; cortical "
             "vertices take the territory at the midpoint of their pial and white positions, and each "
             "region's shares count its own voxels or vertices. "
             + ("A structure under the small volume takes no shares: it names the territories found "
@@ -350,8 +389,9 @@ def metadata(config, definition):
 
 def limitations():
     return [
-        "Arterial territories are typical territories drawn from where acute infarcts fell in 1,298 stroke patients (Liu et al. 2023), registered onto this brain from the atlas's template; they are not this brain's own, and no vessel of it was imaged. Collateral circulation and variants such as a fetal posterior communicating artery move real territories by centimetres.",
-        "The atlas's anterior cerebral artery territory rests on 29 cases, and its medial lenticulostriate and anterior thalamoperforating territories on anatomical knowledge rather than lesions. It places the anterior choroidal and thalamoperforating territory under the posterior circulation, as published.",
+        "Arterial territories are typical territories from the acute infarcts of 1,298 stroke patients (Liu et al. 2023), registered onto this brain from the atlas's template; they are not this brain's own, and no vessel of it was imaged. Infarcts set the four major territories and six of the 15 branches; the seven lobar parts of the middle and posterior cerebral territories are divided along gyri, and the callosal and anterior choroidal territories were drawn from anatomical knowledge. Collateral circulation and variants such as a fetal posterior communicating artery move real territories by centimetres.",
+        "The atlas's anterior cerebral artery territory rests on 29 cases, and its callosal territory, which the source names medial lenticulostriate, and its anterior thalamoperforating territory on anatomical knowledge rather than lesions. It places the anterior choroidal and thalamoperforating territory under the posterior circulation, as published.",
+        "The atlas's superior cerebellar label reaches cerebral cortex above the tentorium, which no cerebellar artery supplies. Cerebral cortex and white matter under that label take the nearest cerebral territory of their side, most of it the posterior cerebral artery's; that part of the map is inferred, not drawn by the atlas.",
         "Territory borders are where one territory's lesions give way to another's, not watershed zones; border-zone probabilities are not published here.",
     ]
 
@@ -361,8 +401,7 @@ def validate(config, manifest):
     from ..build import territory_grids
 
     definition = read_definition()
-    _, values = load(config, definition)
-    aseg = np.asarray(nib.load(config["source_directory"] / "mri/aseg.mgz").dataobj).astype(np.int32)
+    _, values, aseg = registered(config, definition)
     measured = checks(values, aseg, definition)
     if measured != json.loads(report_path(config).read_text(encoding="utf-8"))["checks"]:
         raise ValueError("The registered territories no longer measure as their report says")

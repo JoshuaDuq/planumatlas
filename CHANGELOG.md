@@ -321,6 +321,42 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   the sheet and focuses the brain.
 - A finding whose regions take no colour in the view shows a hatched swatch in the stage key and in its
   profile.
+- **Functions** › **All functions** colours an area by the function whose studies stand out most
+  from all other studies (Neurosynth's association test). An area where none stands out has no
+  colour. The anterior ventral insula reads as working memory on both sides; the right one read as
+  visual perception.
+- On the **MNI template**, cut positions, centroids, **Linked MRI** readouts, coordinates and
+  saved-image captions are in MNI152NLin2009cAsym millimetres, and so are new columns of the region
+  and language tables. Areas, volumes and radii at the drawn size say so. Links are unchanged.
+- The **Overlay** region table names its mean, SD and median as those of the non-zero points, and
+  the CSV columns are renamed to match. A structure under 100 mm³ has no value when the map was
+  registered, and none in **Map over time**.
+- A NextBrain structure's volume is NextBrain's own estimate. Where the drawn solid holds under half
+  of it, the sheet gives both. The region table adds `drawn_volume_mm3`.
+- **Deficits** gives the number of patients behind each study design, and has a side for injuries on
+  one side, left in some patients and right in others: **Either side**. The clinical caveat stands
+  under a deficit's title.
+- The **Lesion** report counts the findings that have no mapped region. It also says that the
+  corticospinal bundle mostly reaches the leg area, so few of its streamlines cross a hand or face
+  lesion.
+- **Your scan** says whom the T1 method was tested on, and that it labels a lesion as normal tissue
+  or leaves it out. **Statistics** for a T1 lists the structures that come out small against
+  FreeSurfer, and says not to read asymmetry from them.
+- A scan kept in the browser by an earlier version is removed and must be opened again.
+- **References for this view** adds the papers of the open circuit tour, the shown disorder and the
+  tract methods, and the DOIs of the atlas datasets. Planum's own reference carries its DOI, version
+  and access date.
+- **Coordinate** lists SPM12's offset for a coordinate given only as "MNI". **Overlay** notes a
+  NIfTI header that gives scanner or Talairach coordinates.
+- Notes on the ventral tegmental area, the red and subthalamic nuclei and 49 other NextBrain labels
+  say where they differ from other atlases. **Arterial territories** says which borders come from
+  infarcts, **Cortical layers (BigBrain)** that layer IV is the least certain, **Functional
+  connectivity** that correlations rise with area size, and **Visual field map** how large its
+  template's error is.
+- **Desikan-Killiany** and **Julich-Brain** list the precentral gyrus under Frontal and the
+  postcentral gyrus under Parietal.
+- **Planning**, **Skill learning** and **Mental rotation** say what their studies are about, and the
+  notes of every function say that its map is not specific to it.
 
 ### Removed
 
@@ -328,12 +364,48 @@ deployed from `main`, so it can run ahead of the latest numbered release.
   studies cannot place the stops they show: the anteroventral thalamic projection to the posterior
   cingulate cortex, the dorsal cingulum projection, V3A to ventral V4 and the piriform–orbitofrontal
   olfactory pathway. **Circuits** has 43 tours and 121 landmarks, down from 45 and 124.
+- **Case–control differences** no longer lists autism volumes. The ENIGMA Toolbox table does not
+  match its paper.
+- The function search no longer offers "blind". Two thirds of its studies used the word only for
+  trial blinding.
 
 ### Fixed
 
 - A lost connection is no longer announced as an update of Planum, and the page is not reloaded while
   the server does not answer.
 - Opening **Linked MRI** reports the download it waits for.
+- **Case–control differences** in schizophrenia: the left thalamus is smaller and the left putamen does
+  not differ, as van Erp et al. (2016) report. The ENIGMA Toolbox file prints four left-side p values one
+  row too low, and Planum had shown the thalamus as unaffected and the putamen as larger.
+- **Arterial territory** no longer gives cerebral cortex a cerebellar artery. The source atlas's superior
+  cerebellar label reaches the fusiform and lingual gyri. The cortex under it now takes the nearest
+  cerebral territory, usually the posterior cerebral artery.
+- **Case–control differences** marks estimates that pool the two hemispheres, and differences the
+  paper does not call significant (Parkinson's disease and bipolar I disorder). ADHD rows say "all
+  ages".
+- **Stimulation responses** counts 26 people and leaves out recording sites within 5 mm of the
+  stimulated one.
+- **Stroke cases** dates each scan by its T2 session, which corrects 25 dates, and says that lesion
+  volume was measured in MNI space.
+- **Error monitoring** leaves out studies of prediction error, and no longer marks the accumbens.
+- **Deficits** colours the occipito-parietal junction for optic ataxia, the left pars opercularis
+  for Broca's aphasia, the left side alone for affective theory of mind, and the right transverse
+  temporal gyrus and thalamus for personal neglect. The dorsolateral pontine finding of coma and the
+  parietal finding of personal neglect no longer colour a region.
+- **Tracts** leaves out 371 streamlines that ran 10 mm or more in the other hemisphere, most of them
+  in the right cingulum. A tract's profile names the tract it shares streamlines with, and the
+  corticospinal and cingulum profiles say what the bundle covers.
+- The tour **Retrosplenial pathway to the presubiculum** starts at parahippocampal area PHA2 instead
+  of area TF. The posterior reading tour no longer draws the left inferior longitudinal fasciculus,
+  which joins its landmarks on neither brain. The tour from the amygdala to the mediodorsal thalamus
+  links to material-specific memory loss instead of amnesia.
+- **Donor tissue** shows another section for 25 structures whose section was mislabelled or not
+  confirmed by its neighbours.
+- The arousal nuclei are credited to FreeSurfer's SegmentAAN, with its published accuracy for the
+  three least reliable. **Receptor densities** credits Ruland et al. for the areas of the inferior
+  frontal sulcus. **Provenance** gives the licences of the arterial, cerebellar and striatal maps.
+- The arterial territory of the corpus callosum is named **Anterior cerebral artery, callosal**. The source
+  atlas calls it medial lenticulostriate.
 - The scale bar on the stage could stay up to 30% too short or too long. It happened when **Escape**
   closed a tool such as **Display** while the camera was still moving aside for it. The bar now follows
   the camera back.

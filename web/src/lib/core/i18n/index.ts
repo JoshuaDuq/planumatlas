@@ -176,6 +176,10 @@ export function templateCopy(lang: string): typeof templateArea.en {
   return lang === 'fr' ? template.fr : template.en;
 }
 
+/** The section's words: on the MNI template the positions are its own millimetres, and named so. */
+export const cutCopy = (lang: Language, mni: boolean) =>
+  mni ? { ...t(lang, 'cuts'), ...templateCopy(lang).cuts } : t(lang, 'cuts');
+
 /** What the open brain lacks that the default has, in its own wording (`loadTemplateCopy`). */
 export function elsewhereCopy(
   lang: string,

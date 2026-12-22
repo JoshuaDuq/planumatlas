@@ -131,6 +131,40 @@ test('a late answer does not speak for a coordinate typed since', async () => {
   expect(button.disabled).toBe(false);
 });
 
+test('the landing names its millimetres: surface RAS on a person, MNI on the template', async () => {
+  const placed = {
+    kind: 'coordinate',
+    sphere: { centre: [-38, 44, 26], radius: 5 },
+    coordinate: null,
+  } as unknown as LesionStore;
+  const show = (spaces: CoordinateSpaces) =>
+    render(CoordinatePopover, {
+      lesion: placed,
+      placement: { metadata: spaces, place: async () => true },
+      lang: 'en',
+      reportShown: () => false,
+      onReport() {},
+    });
+  const centre = () => document.querySelector('.centre')!.textContent!.trim();
+  show(metadata);
+  expect(centre()).toMatch(/^Lands at −38\.0, \+44\.0, \+26\.0.mm surface RAS$/);
+  cleanup();
+  await loadTemplateCopy('mni152');
+  const native = {
+    scale: 0.9,
+    template_to_surface_ras_mm: [
+      [0.9, 0, 0, -0.45],
+      [0, 0.9, 0, 15.75],
+      [0, 0, 0.9, -16.65],
+      [0, 0, 0, 1],
+    ],
+  };
+  show({
+    spaces: [{ ...metadata.spaces[0], native }, metadata.spaces[1]],
+  } as unknown as CoordinateSpaces);
+  expect(centre()).toMatch(/^Lands at −41\.7, \+31\.4, \+47\.4.mm in MNI152NLin2009cAsym$/);
+});
+
 test('Remove leaves focus on the field, not the page', async () => {
   const placed = $state({
     kind: 'coordinate',

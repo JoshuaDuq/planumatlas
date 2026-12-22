@@ -8,9 +8,9 @@
   import { formatRas, grouped, parseDecimal, percent, withUnit } from '../../lib/core/format.ts';
   import { t } from '../../lib/core/i18n/index.ts';
   import * as tableWords from '../../lib/core/i18n/areas/overlayTable.ts';
-  import { readIn } from '../../lib/core/coordinates/spaces.ts';
+  import { inScannerSpace, readIn } from '../../lib/core/coordinates/spaces.ts';
   import { clusterCsv, peakLabel } from '../../lib/core/user-map/cluster-csv.ts';
-  import { regionCsv } from '../../lib/core/user-map/region-csv.ts';
+  import { SMALL_MM3, regionCsv } from '../../lib/core/user-map/region-csv.ts';
   import {
     COLOUR_SCALE_IDS,
     CORTEX_SURFACES,
@@ -187,6 +187,12 @@
   // Loaded with the tool rather than with the page (BUILD-15).
   const tableCopy = $derived(lang === 'fr' ? tableWords.fr : tableWords.en);
   let tabling = $state<'idle' | 'loading' | 'error'>('idle');
+  // The space the file's header names, where that is not a template and the map is read in one.
+  const namedSpace = $derived(
+    inScannerSpace(spaces, layer.space) ? undefined : tableCopy.header[ready.summary.xform ?? 0],
+  );
+  // A map in this brain's own space is placed without a registration.
+  const registered = $derived(!readIn(spaces, layer.space).native);
 
   /** Every region's values of the map as it is now, saved once the worker has read them. */
   async function downloadTable() {
@@ -196,6 +202,7 @@
       file: ready.name,
       template: readIn(spaces, layer.space).id,
       secondsPerVolume: ready.summary.secondsPerVolume,
+      registered,
     };
     const title = layer.title;
     try {
@@ -250,6 +257,9 @@
   </p>
 {/if}
 <p class="hint">{summary()}</p>
+{#if namedSpace}
+  <p class="hint">{tableCopy.headerSays(namedSpace, readIn(spaces, layer.space).label)}</p>
+{/if}
 <div class="stage-field">
   <Switch label={copy.show} bind:checked={() => layer.shown, (shown) => layer.setShown(shown)} />
 </div>
@@ -481,7 +491,10 @@
   >
     {tableCopy.download}
   </button>
-  <p id={tableHintId} class="hint">{tableCopy.hint(ready.summary.volumes > 1)}</p>
+  <p id={tableHintId} class="hint">
+    {tableCopy.hint(ready.summary.volumes > 1)}
+    {#if registered}{tableCopy.small(withUnit(grouped(SMALL_MM3), 'mm³', lang))}{/if}
+  </p>
   {#if tabling === 'loading'}
     <p class="hint" role="status">{tableCopy.loading}</p>
   {:else if tabling === 'error'}

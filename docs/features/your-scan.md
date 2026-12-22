@@ -4,13 +4,13 @@ tocdepth: 3
 
 # Your scan
 
-**Subject** › **Open your scan…** opens a reader's own 3D T1-weighted magnetic resonance imaging (MRI) scan, a FreeSurfer or FastSurfer [subject folder](#freesurfer-subject-folder), or a saved Planum archive directly in the browser (Fig. 1). Files stay on the device, shared links omit the scan, and reloading clears the anatomy unless the reader chooses to [keep it in the browser](#keeping-the-scan-in-the-browser). For a T1-weighted scan, Brainchop's MindSnap labels 68 Desikan-Killiany cortical regions and 32 subcortical structures on FreeSurfer's conformed 1 mm grid; with WebGPU and the reader's FreeSurfer licence, TopoFit fits white and pial surfaces, FreeSurfer's WebAssembly tools register them to `fsaverage` for Destrieux, HCP-MMP, Julich-Brain, Schaefer and three [group maps](#group-maps), and CerebNet labels the cerebellar lobules. A T1's measurements are estimates and are omitted from CSV, batch and archive tables. For a subject folder, Planum reads the reconstruction's labels, surfaces and thickness directly and offers CSV export for one subject or a [batch](#several-scans). On any scan with surfaces, **Add** › **Overlay** and **Coordinate** read the [scan's own space](#maps-and-coordinates-on-a-scan), a FreeSurfer 8.2 folder with its SynthMorph warp adds [MNI152NLin2009cAsym](#mni152nlin2009casym-on-a-subject-folder), and a [TractSeg folder](#tracts-from-a-tractseg-folder) adds tracts. On three healthy adults against FreeSurfer 8.2, browser T1 segmentation reached median Dice 0.843–0.867 across 32 structures, median signed volume differences −9.4% to −6.3%, and fitted pial areas 3–5% smaller per hemisphere, with substantially larger regional differences ([Validation](#validation)). These are comparisons between methods on specific scans; they do not establish anatomical accuracy or support diagnosis.
+**Subject** › **Open your scan…** opens a reader's own 3D T1-weighted magnetic resonance imaging (MRI) scan, a FreeSurfer or FastSurfer [subject folder](#freesurfer-subject-folder), or a saved Planum archive directly in the browser (Fig. 1). Files stay on the device, shared links omit the scan, and reloading clears the anatomy unless the reader chooses to [keep it in the browser](#keeping-the-scan-in-the-browser). For a T1-weighted scan, Brainchop's MindSnap labels 68 Desikan-Killiany cortical regions and 32 subcortical structures on FreeSurfer's conformed 1 mm grid; with WebGPU and the reader's FreeSurfer licence, TopoFit fits white and pial surfaces, FreeSurfer's WebAssembly tools register them to `fsaverage` for Destrieux, HCP-MMP, Julich-Brain, Schaefer and three [group maps](#group-maps), and CerebNet labels the cerebellar lobules. A T1's measurements are estimates and are omitted from CSV, batch and archive tables. For a subject folder, Planum reads the reconstruction's labels, surfaces and thickness directly and offers CSV export for one subject or a [batch](#several-scans). On any scan with surfaces, **Add** › **Overlay** and **Coordinate** read the [scan's own space](#maps-and-coordinates-on-a-scan), a FreeSurfer 8.2 folder with its SynthMorph warp adds [MNI152NLin2009cAsym](#mni152nlin2009casym-on-a-subject-folder), and a [TractSeg folder](#tracts-from-a-tractseg-folder) adds tracts. On 21 healthy adults aged 20 to 32 and 60 to 86 at 3 T, the T1 method reached a median Dice of 0.858 against FreeSurfer 8.2 across 32 structures (0.779–0.872 per scan, lower with age), with the accumbens, the hippocampus and, in some adults aged 70 or over, the caudate too small ([Validation](#agreement-with-freesurfer-on-21-public-scans)). On three adults opened in the browser, fitted pial areas were 3–5% smaller per hemisphere, with larger regional differences. A lesion is labelled as normal tissue or left out ([two scans with a tumour](#two-scans-with-a-tumour)). These are comparisons between methods on specific scans; they do not establish anatomical accuracy or support diagnosis.
 
 ```{figure} figures/your-scan-1-light.webp
 :alt: Four panels. a, three planes of a head MRI, sagittal, coronal and axial, with the structures of the brain tinted in colour and the cortex outlined by two thin lines. b, the brain from the left, its cortex in the large coloured regions of the Desikan-Killiany atlas. c, a coronal cut seen from the front, the cortex coloured by region around the white matter, with the ventricles, thalamus, hippocampus, brainstem and cerebellum on the cut face. d, the Statistics sheet with the file's name and grid, the time of each stage, the white and pial surface area of each hemisphere and the first volumes of the subcortical structures.
 :name: fig-your-scan-1
 
-**A T1-weighted scan is segmented, fitted with surfaces and opened as the subject, in the browser.** **a**, The dialog's three planes as the fit ends: MindSnap's labels in FreeSurfer's colours over the conformed scan, through the middle of the labelled brain, with TopoFit's white and pial surface of each hemisphere where it crosses the plane. The coronal and axial planes are radiological, and the sagittal plane is seen from the left. **b**, The opened scan from the left: the Desikan-Killiany regions of the left hemisphere on TopoFit's pial surface. **c**, Coronal cut at y = −10 mm surface RAS, seen from the front (the subject's right on the image's left). The cut face shows MindSnap's labels on the 1 mm grid, with the cortex in its Desikan-Killiany colours. **d**, **Subject** › **Statistics…** for the same scan. The white and pial areas, 70,202 and 83,024 mm² on the left and 69,946 and 82,791 mm² on the right, and the volumes are those of the [validation tables](#agreement-with-freesurfer-on-cdmd-sub_013); the times are those of the laptop that rendered the figure. The scan is the published T1 of CDMD `sub_013`, written as NIfTI-1 and opened under **Subject** › **Open your scan…** for each panel. No link carries a reader's scan, so the panels have none. Scale bars apply at the depth of the camera's target.
+**A T1-weighted scan is segmented, fitted with surfaces and opened as the subject, in the browser.** **a**, The dialog's three planes as the fit ends: MindSnap's labels in FreeSurfer's colours over the conformed scan, through the middle of the labelled brain, with TopoFit's white and pial surface of each hemisphere where it crosses the plane. The coronal and axial planes are radiological, and the sagittal plane is seen from the left. **b**, The opened scan from the left: the Desikan-Killiany regions of the left hemisphere on TopoFit's pial surface. **c**, Coronal cut at y = −10 mm surface RAS, seen from the front (the subject's right on the image's left). The cut face shows MindSnap's labels on the 1 mm grid, with the cortex in its Desikan-Killiany colours. **d**, **Subject** › **Statistics…** for the same scan. The white and pial areas, 70,202 and 83,024 mm² on the left and 69,946 and 82,791 mm² on the right, and the volumes are those of the [validation tables](#agreement-with-freesurfer-on-cdmd-sub_013); the times are those of the laptop that rendered the figure. The sheet's opening note now also gives the ages tested and the limit on lesions, and a note under the volumes gives their differences from FreeSurfer. The scan is the published T1 of CDMD `sub_013`, written as NIfTI-1 and opened under **Subject** › **Open your scan…** for each panel. No link carries a reader's scan, so the panels have none. Scale bars apply at the depth of the camera's target.
 ```
 
 ## Data
@@ -245,7 +245,7 @@ Up to 20,000 seeded mask voxels are rigidly fitted (6-DOF Nelder–Mead simplex 
 
 #### Keeping the scan in the browser
 
-**Subject** › **Keep in this browser** stores the built in-memory files (not the raw input scan) in IndexedDB (`planum-kept-scan`) alongside a `localStorage` manifest (`planum.kept-scan`) recording file sizes, format version (`SCAN_FORMAT`) and a unique ID, which format 3 also stores beside the files (`kept-files.ts`). A restore serves the files only while the note and the files carry the same ID, and Web Locks serialize keeping and restoring across tabs where the browser provides them. Only one scan is kept at a time; a scan kept during registration updates automatically when registration completes. On reload, files are verified by size and read back without recomputation. Scans kept under a format older than 2 or corrupted by browser storage eviction are removed with a notice; failed writes, and a folder whose measures failed, leave any previously kept scan intact. On an Apple M5 (Chromium 156), saving and reopening AOMIC took 0.2 s / 0.5 s for a label-meshed scan (56 MB) and 0.6 s / 0.8 s for a registered scan (230 MB, avoiding a 278 s registration).
+**Subject** › **Keep in this browser** stores the built in-memory files (not the raw input scan) in IndexedDB (`planum-kept-scan`) alongside a `localStorage` manifest (`planum.kept-scan`) recording file sizes, format version (`SCAN_FORMAT`) and a unique ID, also stored beside the files (`kept-files.ts`). A restore serves the files only while the note and the files carry the same ID, and Web Locks serialize keeping and restoring across tabs where the browser provides them. Only one scan is kept at a time; a scan kept during registration updates automatically when registration completes. On reload, files are verified by size and read back without recomputation. Scans kept under a format older than 4 or corrupted by browser storage eviction are removed with a notice, which asks the reader to open the scan again; failed writes, and a folder whose measures failed, leave any previously kept scan intact. On an Apple M5 (Chromium 156), saving and reopening AOMIC took 0.2 s / 0.5 s for a label-meshed scan (56 MB) and 0.6 s / 0.8 s for a registered scan (230 MB, avoiding a 278 s registration).
 
 #### Exported files
 
@@ -284,7 +284,7 @@ Selecting a FreeSurfer `SUBJECTS_DIR` measures all valid subject folders sequent
 
 ### Opening and processing
 
-**Subject** › **Open your scan…** offers **Choose a file…**, **Choose a folder…**, and page-wide drag-and-drop, with two status rows (segmentation; surfaces/registration with **Choose license.txt…**, **Get a free licence**, **Remove licence**, and WebGPU availability) and a collapsible **Inputs and processing** summary. For DICOM folders, **Choose the T1-weighted series** lists candidates when confirmation is needed.
+**Subject** › **Open your scan…** offers **Choose a file…**, **Choose a folder…**, and page-wide drag-and-drop, with two status rows (segmentation; surfaces/registration with **Choose license.txt…**, **Get a free licence**, **Remove licence**, and WebGPU availability) and a collapsible **Inputs and processing** summary. A line under them says whom the T1 method was tested on and that a lesion is labelled as normal tissue or left out. For DICOM folders, **Choose the T1-weighted series** lists candidates when confirmation is needed.
 
 During processing, the dialog renders sagittal, coronal and axial mid-brain planes (256 × 256 px, radiological coronal/axial, sagittal from left), updating progressively from the raw scan to MindSnap labels and TopoFit white/pial contours beside timed steps and a monotonic 0–99% progress bar. Closing the dialog moves progress into the masthead and **Subject** list, with **Show processing…** and **Cancel processing** always reachable and an unload warning active while processing runs. When registration or CerebNet runs in the background, the scan opens first on Desikan-Killiany and reloads in place with a notice once the staged atlases or lobules finish.
 
@@ -296,7 +296,7 @@ Registered scans and subject folders unlock all nine [group tables](#group-table
 
 ### Statistics sheet and exports
 
-**Subject** flags quality warnings beside **Statistics…**, and a separate notice flags registrations outside the tested range. **Subject** › **Statistics…** identifies whether figures are T1 estimates or subject-folder measurements, shows any input/quality cautions first (contrast < 1.15, unparcelled surface > 15%, voxel size > 1.5 mm, labels at field edge, hidden background, pre-FreeSurfer-8 version, or FastSurfer DKT mapping), then lists global volumes, structure volumes (noting partial-volume correction vs voxel counts), CerebNet lobule volumes, hemisphere and regional surface/thickness/curvature tables, **Source** and timing details, and **Quality measures**.
+**Subject** flags quality warnings beside **Statistics…**, and a separate notice flags registrations outside the tested range. **Subject** › **Statistics…** identifies whether figures are T1 estimates or subject-folder measurements, shows any input/quality cautions first (contrast < 1.15, unparcelled surface > 15%, voxel size > 1.5 mm, labels at field edge, hidden background, pre-FreeSurfer-8 version, or FastSurfer DKT mapping), then lists global volumes, structure volumes (noting partial-volume correction vs voxel counts and, for a T1, the structures that came out small in the [21 test scans](#agreement-with-freesurfer-on-21-public-scans) and that left–right differences are not to be read), CerebNet lobule volumes, hemisphere and regional surface/thickness/curvature tables, **Source** and timing details, and **Quality measures**.
 
 Subject folders offer **Download CSV** (`<folder>-planum-statistics.csv`) with full `source_name`/`source_code` columns and FreeSurfer metric names; T1 scans omit CSV export. Both offer **Download labels and surfaces (ZIP)** (or **Download labels (ZIP)**), prompting readers to check file names and MRI for identifying information before sharing.
 
@@ -308,11 +308,13 @@ Opening a `SUBJECTS_DIR` launches **Measuring your scans**, displaying overall p
 
 CDMD `sub_013` informed the surface model and registration settings. AOMIC-PIOP1 `sub-0022` ([Snoek et al., 2021](../reference/references.md#reference-datasets-and-tools)) and FreeSurfer's `bert` were [held out for the initial comparison](#agreement-with-freesurfer-on-two-held-out-scans) and later informed the registration mesh. The [independent registration check](#a-scan-that-chose-no-part-of-the-route) used OpenNeuro `ds000117` `sub-01` and combined native and WebAssembly tools. On all three tested FreeSurfer 8.2 folders, the MNI152NLin2009cAsym coordinate approximation exceeded its prespecified 0.1 mm criterion (95th percentile discrepancy 0.137–0.146 mm). Every major addition was scored against prespecified acceptance criteria; features or metrics that failed their criteria were withheld and are documented below.
 
-These benchmarks compare methods on specific healthy-adult scans; they do not establish anatomical accuracy or support clinical diagnosis.
+The [21 public scans](#agreement-with-freesurfer-on-21-public-scans) test the T1 method across ages and scanners, and [two scans with a tumour](#two-scans-with-a-tumour) show what it does with a lesion.
+
+These benchmarks compare methods on specific scans; they do not establish anatomical accuracy or support clinical diagnosis.
 
 | Area | Test data | Headline outcome |
 | :--- | :--- | :--- |
-| [Segmentation, surfaces and registration](#segmentation-surfaces-and-registration) | CDMD `sub_013`, AOMIC `sub-0022`, `bert`, `ds000117` `sub-01`, MNI template | 32-structure median Dice 0.843–0.867, median volume difference −9.4% to −6.3%, pial area −5.0% to −2.8% vs FreeSurfer 8.2; all five registered atlases ≥ 90% of FastSurfer's agreement; sulcal depth r = 0.988–0.991; openness r ≥ 0.99997 |
+| [Segmentation, surfaces and registration](#segmentation-surfaces-and-registration) | 21 public scans of adults aged 20 to 32 and 60 to 86, two scans with a tumour, CDMD `sub_013`, AOMIC `sub-0022`, `bert`, `ds000117` `sub-01`, MNI template | 21 scans: all met the criteria, 32-structure median Dice 0.858 (0.779–0.872), falling with age; accumbens and hippocampus small, asymmetry shifted. Three browser runs: median Dice 0.843–0.867, median volume difference −9.4% to −6.3%, pial area −5.0% to −2.8% vs FreeSurfer 8.2; all five registered atlases ≥ 90% of FastSurfer's agreement; sulcal depth r = 0.988–0.991; openness r ≥ 0.99997 |
 | [Input formats and robustness](#input-formats-and-robustness) | MGH volumes, synthetic and clinical DICOM, tilted/coarse grids, 65 NIfTI variants, 9 non-head files, 28 contrast cases | Exact MGH and DICOM conversion (small MindSnap shifts from float-to-int rounding); contrast ratio ≥ 1.15 separates all 28 contrast cases (FA map unchecked); grid, resolution and edge sensitivities measured |
 | [Subject folders and subregions](#subject-folders-and-subregions) | FreeSurfer 8.2 and FastSurfer 2.6 folders (`aomic`, `bert`, `ds000117`), FreeSurfer 5.2 `bert`, 14 folder variants | Vertices within 0.000004 mm, 100% own-annotation match, 4-subject CSV exact vs FreeSurfer stats; browser CerebNet median Dice 0.970–0.975 vs FastSurfer; `segment_subregions` and cerebellar fissures failed criteria and are omitted |
 | [Morphometry and quality checks](#morphometry-and-quality-checks) | AOMIC `sub-0022`, `bert`, `ds000117` `sub-01` (folders and browser T1s) | Folders reproduce FreeSurfer 8.2 `aseg.stats` (45/45 partial-volume rows), `aparc.stats`, `MeanThickness`, curvature and quality metrics; browser T1s keep only metrics passing prespecified bounds |
@@ -393,6 +395,104 @@ Extremes in regional pial area reached +28% / −27% on AOMIC and +44% / +38% on
 | Pial, median / 95th percentile (mm) | 0.14 / 0.62 | 0.15 / 0.66 | 0.11 / 0.47 | 0.11 / 0.47 |
 
 In the reverse direction, medians were 0.08–0.13 mm; by lobe (`lobesStrict`), 95th percentiles were 0.28–0.81 mm outside the insula and up to 3.85 mm in AOMIC's right insular white surface. Because MindSnap's training set is unpublished and TopoFit was trained to reproduce FreeSurfer, these figures measure agreement with FreeSurfer rather than anatomical ground truth.
+
+#### Agreement with FreeSurfer on 21 public scans
+
+This evaluation asked whether the T1 method agrees with FreeSurfer in older adults and on scanners of three makers. It was run on 13 December 2026. Every figure below comes from [`data/your-scan-evaluation.json`](https://github.com/JoshuaDuq/planumatlas/blob/main/data/your-scan-evaluation.json), which lists each scan's participant number, age and scanner and its values for every surface, atlas and structure.
+
+- **Scans.** 21 public T1-weighted scans at 3 T and 1 mm, of healthy adults aged 20 to 32 and 60 to 86 (12 women, 8 men, one with no sex recorded), all CC0: 14 from OpenNeuro `ds003592` (seven GE Discovery MR750, seven Siemens TimTrio; [Spreng et al., 2022](../reference/references.md#reference-datasets-and-tools)) and seven Philips scans from `ds004856` ([Park et al., 2025](../reference/references.md#reference-datasets-and-tools)). Each scanner gave the lowest participant numbers of each age band: two aged 18–39, two aged 60–69, two aged 70–79 and one aged 80 or over. No image was opened before the choice.
+- **Method.** The command-line equivalents of the browser's steps ran once on each scan, with nothing retuned: Brainchop 1.1.7's MindSnap, TopoFit in FreeSurfer's native form, and the published registration tools under Node. In two other scans, the browser's MindSnap labels matched the command line's on 98.9% of labelled voxels. The reference is FreeSurfer 8.2's `recon-all`, and FastSurfer 2.6.0 on the same conformed scan is the comparison.
+- **Criteria, set before any scan was downloaded.** Each white and pial surface lies within a mean symmetric distance of 0.5 mm of FreeSurfer's. For each atlas, vertex agreement and median Dice reach 0.9 of FastSurfer's, and HCP-MMP's median Dice reaches 0.70. Across the 32 structures, median Dice reaches 0.9 of FastSurfer's, and the absolute median volume difference exceeds FastSurfer's by at most 10 percentage points. The 10 points were set from the four scans already measured (CDMD `sub_013`, AOMIC `sub-0022`, `bert` and `ds000117` `sub-01`, −9.4% to −6.3%), so that criterion flags a scan that does worse than those.
+
+All 21 scans met the four criteria, which rest on medians across structures and areas. Single structures did worse, as the third table shows. Median Dice across the 32 structures was 0.858 (0.779–0.872 per scan) against FastSurfer's 0.874 (0.818–0.893), with a lowest ratio of 0.909 at age 83. The median volume difference was −6.7% (−9.0% to −2.5%) against FastSurfer's −6.8% (−11.0% to +0.1%). FastSurfer matches FreeSurfer 8.2 poorly in the five segments of the corpus callosum, which raises the ratio. Without them the medians are 0.860 and 0.888, and the lowest ratio is 0.915.
+
+**Age.** Agreement on the structures falls with age (Spearman ρ = −0.87):
+
+| Age (scans) | 32 structures, median Dice, T1 route / FastSurfer | HCP-MMP, median Dice, T1 route / FastSurfer | Largest surface distance, median |
+| :--- | ---: | ---: | ---: |
+| 20–32 (6) | 0.864 / 0.882 | 0.89 / 0.94 | 0.19 mm |
+| 60–68 (6) | 0.858 / 0.880 | 0.88 / 0.93 | 0.18 mm |
+| 70–77 (6) | 0.837 / 0.871 | 0.88 / 0.93 | 0.22 mm |
+| 80–86 (3) | 0.801 / 0.849 | 0.87 / 0.93 | 0.27 mm |
+
+**Surfaces and atlases.** The median distance to FreeSurfer's surface was 0.17–0.19 mm on each of the four surfaces (FastSurfer 0.12 mm). The largest was 0.33 mm (FastSurfer 0.20 mm). HCP-MMP, Julich-Brain and Schaefer agreed with FreeSurfer less than FastSurfer's did in the typical scan:
+
+| Atlas | Vertex agreement, T1 route / FastSurfer | Median Dice, T1 route / FastSurfer | Lowest Dice ratio |
+| :--- | ---: | ---: | ---: |
+| Desikan-Killiany | 0.923 / 0.929 | 0.921 / 0.931 | 0.98 |
+| Destrieux | 0.818 / 0.829 | 0.821 / 0.829 | 0.97 |
+| HCP-MMP | 0.874 / 0.924 | 0.882 / 0.931 | 0.92 |
+| Julich-Brain | 0.890 / 0.933 | 0.860 / 0.921 | 0.91 |
+| Schaefer | 0.884 / 0.928 | 0.894 / 0.939 | 0.92 |
+
+**Structures.** Of the 672 pairs of scan and structure, 77 had a Dice under 0.9 of FastSurfer's: 49 of the 288 in adults aged 70 or over, and 28 of the 384 in the others. The lowest Dice was 0.39, for a left inferior lateral ventricle (FastSurfer 0.45). The next was 0.40, for the right caudate of `ds003592` `sub-272`, aged 77 (FastSurfer 0.78).
+
+The accumbens was a median 26% smaller than FreeSurfer's on the left (5–49% over the scans) and 29% on the right (16–60%). The hippocampus was 11% smaller on the left and 10% on the right (2–16% on each side), and the putamen 14% and 7%. The left caudate was a median 18% smaller in the nine adults aged 70 or over and 10% in the others. In four of those nine it was 29–51% smaller, with a Dice of 0.52–0.74. In two of the four, aged 77 and 80, the right caudate was also 37% and 26% smaller, with a Dice of 0.40 and 0.65. Medians across the 21 scans:
+
+| Structure | Dice, T1 route / FastSurfer | T1 route volume vs FreeSurfer (range) | FastSurfer volume | Scans below 0.9 × FastSurfer |
+| :--- | ---: | ---: | ---: | ---: |
+| Lateral ventricle, left | 0.91 / 0.92 | −10.8% (−32 to −3) | −8.6% | 1 |
+| Lateral ventricle, right | 0.90 / 0.91 | −13.7% (−27 to −5) | −9.8% | 1 |
+| Inferior lateral ventricle, left | 0.67 / 0.68 | −2.1% (−46 to +37) | −28.8% | 6 |
+| Inferior lateral ventricle, right | 0.65 / 0.73 | +8.1% (−29 to +63) | −22.9% | 10 |
+| Cerebellar white matter, left | 0.81 / 0.88 | +5.3% (−8 to +32) | −8.1% | 3 |
+| Cerebellar white matter, right | 0.81 / 0.88 | +9.2% (−11 to +35) | −12.0% | 5 |
+| Cerebellar cortex, left | 0.89 / 0.91 | −7.2% (−14 to −1) | +1.5% | 0 |
+| Cerebellar cortex, right | 0.88 / 0.91 | −7.6% (−14 to −1) | +2.6% | 0 |
+| Thalamus, left | 0.90 / 0.92 | −7.0% (−14 to +8) | +6.9% | 3 |
+| Thalamus, right | 0.91 / 0.92 | +3.8% (−10 to +30) | +8.4% | 1 |
+| Caudate, left | 0.87 / 0.91 | −11.1% (−51 to +1) | −12.3% | 7 |
+| Caudate, right | 0.87 / 0.91 | −4.5% (−37 to +9) | −11.8% | 5 |
+| Putamen, left | 0.88 / 0.88 | −14.3% (−21 to −5) | −11.3% | 0 |
+| Putamen, right | 0.89 / 0.90 | −6.9% (−16 to +10) | −6.6% | 1 |
+| Pallidum, left | 0.81 / 0.77 | −0.2% (−15 to +43) | +35.0% | 0 |
+| Pallidum, right | 0.83 / 0.78 | −5.5% (−20 to +11) | +32.4% | 0 |
+| Hippocampus, left | 0.88 / 0.90 | −10.6% (−16 to −2) | −1.8% | 0 |
+| Hippocampus, right | 0.86 / 0.90 | −10.1% (−16 to −2) | −1.5% | 0 |
+| Amygdala, left | 0.86 / 0.84 | −2.7% (−11 to +24) | −10.0% | 0 |
+| Amygdala, right | 0.85 / 0.83 | −6.8% (−23 to +23) | −6.8% | 0 |
+| Accumbens area, left | 0.62 / 0.73 | −26.5% (−49 to −5) | −29.5% | 11 |
+| Accumbens area, right | 0.64 / 0.78 | −29.3% (−60 to −16) | −14.3% | 18 |
+| Ventral diencephalon, left | 0.84 / 0.88 | +2.6% (−4 to +25) | +1.1% | 1 |
+| Ventral diencephalon, right | 0.84 / 0.89 | +7.2% (0 to +24) | −1.0% | 0 |
+| Third ventricle | 0.86 / 0.90 | −10.7% (−37 to +30) | +3.4% | 4 |
+| Fourth ventricle | 0.83 / 0.87 | −7.0% (−25 to +7) | −18.7% | 0 |
+| Brainstem | 0.94 / 0.93 | +5.1% (0 to +19) | −2.8% | 0 |
+| Corpus callosum, posterior | 0.81 / 0.79 | +4.9% (−29 to +23) | −10.6% | 0 |
+| Corpus callosum, mid-posterior | 0.74 / 0.40 | −4.5% (−26 to +44) | −68.9% | 0 |
+| Corpus callosum, central | 0.68 / 0.36 | −24.8% (−49 to +29) | −51.8% | 0 |
+| Corpus callosum, mid-anterior | 0.80 / 0.55 | +1.0% (−51 to +22) | +60.1% | 0 |
+| Corpus callosum, anterior | 0.77 / 0.59 | −13.9% (−38 to +5) | −43.4% | 0 |
+
+**Left–right differences.** Asymmetry is the left volume minus the right, as a percentage of their mean. Relative to the right, the left thalamus, putamen and caudate are each smaller than FreeSurfer's in 20 of 21 scans. Each median shift is larger than the median size of the asymmetry FreeSurfer measures there. Without regard to direction, the median shift is largest in the inferior lateral ventricle (13.8 points) and the accumbens (13.1), then the thalamus (11.5), the putamen (10.7), the pallidum (8.2) and the caudate (7.4). **Statistics**, **About this data** and the archive's `README.txt` therefore say not to read asymmetry from a T1's volumes. Medians, in percentage points for the shifts:
+
+| Structure | FreeSurfer | T1 route | Median shift (scans shifted the same way) | FastSurfer's shift |
+| :--- | ---: | ---: | ---: | ---: |
+| Lateral ventricle | +2.3 | +3.4 | +2.5 (15/21) | +1.5 |
+| Inferior lateral ventricle | −1.3 | −1.6 | +3.8 (13/21) | −8.5 |
+| Cerebellar white matter | +0.2 | −2.4 | −1.7 (13/21) | +4.1 |
+| Cerebellar cortex | −0.7 | +0.5 | +0.8 (13/21) | −1.7 |
+| Thalamus | +5.4 | −2.5 | −11.5 (20/21) | −0.4 |
+| Caudate | +0.2 | −8.1 | −7.4 (20/21) | −3.4 |
+| Putamen | +4.2 | −6.4 | −10.7 (20/21) | −5.3 |
+| Pallidum | −0.7 | +5.5 | +6.7 (18/21) | +0.5 |
+| Hippocampus | +0.4 | −1.9 | −0.6 (13/21) | +0.4 |
+| Amygdala | −1.6 | +4.3 | +5.0 (18/21) | −5.8 |
+| Accumbens area | −2.4 | +0.7 | +7.7 (13/21) | −15.4 |
+| Ventral diencephalon | −0.5 | −6.4 | −5.3 (19/21) | +0.9 |
+
+**What this does not establish.** FreeSurfer is a method, not the anatomy. Nobody aged 33 to 59 was scanned, and three scans are of people aged 80 or over. No scan was made at 1.5 T or 7 T, with a contrast agent, or of a child or a patient. Neither dataset is in FastSurfer's training data, and whether MindSnap or TopoFit was trained on either is not known.
+
+#### Two scans with a tumour
+
+On 19 December 2026, two preoperative T1-weighted scans of OpenNeuro `ds001226` 5.0.1 (CC0; Siemens Trio, 3 T, no contrast agent; [Aerts et al., 2018](../reference/references.md#reference-datasets-and-tools)) were opened in the browser. The labels were counted inside the tumour masks the dataset distributes:
+
+| Scan | Tumour | Labels inside the tumour mask |
+| :--- | :--- | :--- |
+| `sub-PAT16` | Anaplastic astrocytoma, grade II–III, right frontotemporal and insular, 45.4 cm³ | 42% unlabelled, 20% right insula; the rest orbitofrontal and temporal cortex, putamen, amygdala and white matter |
+| `sub-PAT03` | Meningioma, grade I, right parietal, 85.2 cm³ | 46% right cerebral white matter, 18% unlabelled; the rest parietal and central cortex |
+
+Both scans opened in 6–7 s without a refusal or a caution, and both fitted surfaces without one. The surfaces pass through the tumour: 9.3% (`sub-PAT03`) and 7.5% (`sub-PAT16`) of the right pial vertices lie inside its mask. Thickness there read 1.84 mm and 2.80 mm, against hemisphere means of 2.2–2.3 mm. The method labels a lesion as normal tissue or leaves it out, and nothing detects it. The dialog, **Statistics**, **About this data** and the archive's `README.txt` say so. Two scans show that this happens, not how often.
 
 #### Agreement with FreeSurfer on the MNI template
 
@@ -667,7 +767,7 @@ On `bert`'s FreeSurfer 8.2 and FastSurfer archives, no byte (stored or inflated)
 
 The result is a research method running on an unchecked client device; it is not for diagnosis, treatment or clinical decision-making. T1 figures are estimates and are excluded from CSV, archive, region and batch tables.
 
-MindSnap was evaluated here on only three healthy adults and the MNI template. Agreement on those scans does not generalise to children, older adults, pathology, lesions, implants, contrast agents, field strengths other than 3 T, or non-T1 sequences. Thick slices, half-voxel grid shifts, and large head tilts degrade agreement (20° header tilt shifted volumes by median 2.3–3.8% and a pallidum by up to 24%; 2 mm or 5 mm resampling reduced pial area by 7–8%). Fields larger than 256 mm are cropped about their centre, and missing anatomy can still escape the edge check (as on an off-centre 320 mm scan). The 1.15 white-to-cortex ratio catches T2/FLAIR contrasts but passed a fractional anisotropy map. Volumes exceeding $2^{25}$ voxels (such as whole-head 0.5 mm scans) and multi-member or trailing-byte `.nii.gz` files are refused.
+The T1 method was evaluated here on 24 scans of healthy adults at 3 T, on FreeSurfer's `bert`, whose field strength is not documented, and on the MNI template. Its agreement with FreeSurfer falls with age. Nobody was aged 33 to 59 in the 21-scan evaluation, and only three were 80 or over. It was not evaluated in children, with implants or contrast agents, on a scan known to be at another field strength than 3 T, or on non-T1 sequences. Lesions are labelled as normal tissue or left out without a caution ([two scans](#two-scans-with-a-tumour)). The accumbens, the hippocampus and, in some older adults, the caudate come out small, and left–right differences are shifted against FreeSurfer's ([21 scans](#agreement-with-freesurfer-on-21-public-scans)). Thick slices, half-voxel grid shifts, and large head tilts degrade agreement (20° header tilt shifted volumes by median 2.3–3.8% and a pallidum by up to 24%; 2 mm or 5 mm resampling reduced pial area by 7–8%). Fields larger than 256 mm are cropped about their centre, and missing anatomy can still escape the edge check (as on an off-centre 320 mm scan). The 1.15 white-to-cortex ratio catches T2/FLAIR contrasts but passed a fractional anisotropy map. Volumes exceeding $2^{25}$ voxels (such as whole-head 0.5 mm scans) and multi-member or trailing-byte `.nii.gz` files are refused.
 
 ### Surfaces, morphometry and quality
 
@@ -679,7 +779,7 @@ TopoFit surfaces have fixed template topology without per-subject topology corre
 
 Surface fitting and `fsaverage` registration require WebGPU and the reader's FreeSurfer licence; registration takes 4–5 min on an Apple M5 (~610 MiB per hemisphere). Distance error and fold checks compare against two test scans and do not verify anatomical fold correspondence. Destrieux, HCP-MMP, Julich-Brain, Schaefer and all group tables reflect group atlases aligned by folding rather than individual boundaries.
 
-Browser CerebNet runs float16 ONNX models on MindSnap's cerebellum rather than FastSurferVINN, requires WebGPU, was evaluated on three healthy adults only, and omits lobules conservatively whenever the cerebellum lies within 5 mm of the scan edge.
+Browser CerebNet runs float16 ONNX models on MindSnap's cerebellum rather than FastSurferVINN, requires WebGPU, was evaluated on three adults only, and omits lobules conservatively whenever the cerebellum lies within 5 mm of the scan edge.
 
 ### Subject folders and DICOM
 
@@ -717,7 +817,7 @@ npm run test:browser --prefix web -- src/features/scan src/features/statistics s
 ```
 
 Validation
-: [`scripts/scan-agreement.mjs`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/scan-agreement.mjs) opens a scan in the dev server and compares it against the published FreeSurfer reconstruction (requires WebGPU and a FreeSurfer licence to fit surfaces). Earlier runs produced the figures of [The scan as acquired](#the-scan-as-acquired), [coarse voxels](#tilted-grids-coarser-voxels-and-alternative-encodings), [the MNI template](#agreement-with-freesurfer-on-the-mni-template) and [non-head inputs](#non-head-inputs-and-contrast); the current script counts labels present in only one segmentation and retains each full grid in the Dice denominator, reproducing the CDMD T1-as-acquired result.
+: [`scripts/scan-agreement.mjs`](https://github.com/JoshuaDuq/planumatlas/blob/main/scripts/scan-agreement.mjs) opens a scan in the dev server and compares it against the published FreeSurfer reconstruction (requires WebGPU and a FreeSurfer licence to fit surfaces). Earlier runs produced the figures of [The scan as acquired](#the-scan-as-acquired), [coarse voxels](#tilted-grids-coarser-voxels-and-alternative-encodings), [the MNI template](#agreement-with-freesurfer-on-the-mni-template) and [non-head inputs](#non-head-inputs-and-contrast); the current script counts labels present in only one segmentation and retains each full grid in the Dice denominator, reproducing the CDMD T1-as-acquired result. [`data/your-scan-evaluation.json`](https://github.com/JoshuaDuq/planumatlas/blob/main/data/your-scan-evaluation.json) holds the values of the 21 public scans.
 
 ```bash
 npm run dev --prefix web

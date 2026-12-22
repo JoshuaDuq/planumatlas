@@ -2,22 +2,27 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
+import { parse } from 'yaml';
 import {
   bibtex,
   citationFields,
   identifiersOf,
+  METHOD_CITATIONS,
   REFERENCES_FILE,
   viewCitations,
   viewReferences,
   type OnScreen,
 } from '../src/lib/core/panels/citations.ts';
+import type { DisorderEffects } from '../src/lib/core/catalog/disorder-effects.ts';
+import type { CircuitData } from '../src/lib/core/learning/catalog.ts';
 import type { Manifest } from '../src/lib/types/index.ts';
 import { libraryFrom, readLibrary, referenceLibrary, type LibrarySources } from './references.ts';
 
 const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url));
 const json = <T>(path: string) =>
   JSON.parse(readFileSync(resolve(repositoryRoot, path), 'utf8')) as T;
-const library = readLibrary();
+const COMMIT = '8891dad53f0e4c1b9a7d2e6f5c4b3a2918070605';
+const library = readLibrary(COMMIT);
 
 const BIBLIOGRAPHY = [
   '## Acknowledgements',
@@ -42,11 +47,14 @@ const sources = (extra: Partial<LibrarySources> = {}): LibrarySources => ({
     },
   },
   manifests: [{ atlases: [{ id: 'a', citation: 'https://doi.org/10.1/ONE' }] }],
-  tractSources: ['https://doi.org/10.2/two'],
-  clinicalPmids: ['1'],
+  links: ['https://doi.org/10.2/two', 'https://pubmed.ncbi.nlm.nih.gov/1/'],
+  doi: '10.5281/zenodo.1',
+  commit: COMMIT,
   citation: {
     title: 'Planum',
     url: 'https://planumatlas.com',
+    version: '0.2.0',
+    'date-released': '2026-11-27',
     authors: [{ 'family-names': 'Doe', 'given-names': 'Jane Quinn' }],
   },
   bibliography: BIBLIOGRAPHY,
@@ -82,14 +90,18 @@ describe('the reference library the build writes', () => {
         }),
       ),
     ).toThrow('no record for doi:10.9/missing, pmid:99.');
-    expect(() => libraryFrom(sources({ clinicalPmids: ['7'] }))).toThrow('no record for pmid:7.');
+    expect(() =>
+      libraryFrom(
+        sources({
+          links: ['https://pubmed.ncbi.nlm.nih.gov/7/', 'https://www.ncbi.nlm.nih.gov/books/NBK8/'],
+        }),
+      ),
+    ).toThrow('no record for nbk:NBK8, pmid:7.');
   });
 
   it('carries exactly the cited works, matched by DOI whatever its case', () => {
     expect(Object.keys(libraryFrom(sources()).works)).toEqual(['doi:10.2/two', 'pmid:1']);
-    expect(
-      Object.keys(libraryFrom(sources({ tractSources: [], clinicalPmids: [] })).works),
-    ).toEqual(['pmid:1']);
+    expect(Object.keys(libraryFrom(sources({ links: [] })).works)).toEqual(['pmid:1']);
   });
 
   it('cites Planum as CITATION.cff names it, with initials and no contact details', () => {
@@ -106,9 +118,65 @@ describe('the reference library the build writes', () => {
       type: 'software',
       title: 'Planum',
       authors: ['Doe JQ'],
+      year: 2026,
+      doi: '10.5281/zenodo.1',
       url: 'https://planumatlas.com',
+      version: '0.2.0, commit 8891dad5',
     });
     expect(JSON.stringify(planum)).not.toContain('@');
+  });
+
+  it('gives Planum the DOI of all its releases, not the DOI CITATION.cff has for one', () => {
+    const citationFile = readFileSync(resolve(repositoryRoot, 'CITATION.cff'), 'utf8');
+    expect(library.planum.doi).toBe('10.5281/zenodo.24428325');
+    expect(citationFile).not.toContain(library.planum.doi);
+    // A tree without git, as a source archive unpacks (vite.config.ts).
+    expect(libraryFrom(sources({ commit: 'no-git-0.2.0' })).planum.version).toBe('0.2.0');
+  });
+
+  it('writes a Bookshelf chapter with its editors, its publisher without the year, and its page', () => {
+    expect(library.works['nbk:NBK11034']).toMatchObject({
+      type: 'chapter',
+      title: 'Central Visual Pathways',
+      authors: [],
+      editors: ['Purves D', 'Augustine GJ', 'Fitzpatrick D', 'et al.'],
+      book: 'Neuroscience. 2nd edition',
+      publisher: 'Sunderland (MA): Sinauer Associates',
+      url: 'https://www.ncbi.nlm.nih.gov/books/NBK11034/',
+    });
+    expect(library.works['nbk:NBK3899']!.editors).toEqual(['Nicolelis MAL']);
+    expect(library.works['nbk:NBK556013']!.publisher).toBe(
+      'Treasure Island (FL): StatPearls Publishing',
+    );
+  });
+
+  it('holds every tour reference, disorder study and method a view can cite', () => {
+    const { circuits, references } = parse(
+      readFileSync(resolve(repositoryRoot, 'data/circuits.yaml'), 'utf8'),
+    ) as CircuitData;
+    const manifest = json<Manifest>('public/models/cdmd/manifest.json');
+    const { disorders } = json<DisorderEffects>('public/models/cdmd/disorder-effects.json');
+    const cites = (view: Partial<OnScreen>) =>
+      viewReferences(viewCitations(manifest, { ...OPENING, ...view }), library, '2026-12-21').map(
+        ({ key }) => key,
+      );
+    for (const circuit of circuits) {
+      const tour = circuit.references.map((id) => references.find((entry) => entry.id === id)!);
+      const keys = cites({ tour });
+      for (const { pmid, nbk } of tour)
+        expect(keys).toContain(pmid ? `pmid:${pmid}` : `nbk:${nbk}`);
+    }
+    for (const disorder of disorders) {
+      const keys = cites({ disorder });
+      for (const { pmid } of Object.values(disorder.measures))
+        expect(keys).toContain(`pmid:${pmid}`);
+    }
+    for (const citation of METHOD_CITATIONS) {
+      const { dois, pmids } = identifiersOf(citation);
+      expect(dois.length + pmids.length, citation).toBe(1);
+      const works = Object.values(library.works);
+      expect(works.some(({ doi, pmid }) => doi === dois[0] || pmid === pmids[0])).toBe(true);
+    }
   });
 
   it('quotes the HCP acknowledgement from the bibliography, and stops without it', () => {
@@ -124,7 +192,7 @@ describe('the reference library the build writes', () => {
   });
 
   it('is written to references.json beside the page', () => {
-    const plugin = referenceLibrary();
+    const plugin = referenceLibrary(COMMIT);
     const hook = (name: 'buildStart' | 'generateBundle') =>
       plugin[name] as unknown as (this: unknown, ...args: unknown[]) => unknown;
     const emitFile = vi.fn();
@@ -142,15 +210,19 @@ describe('the reference library the build writes', () => {
 const OPENING: OnScreen = {
   atlas: 'destrieux',
   surfaceColor: 'atlas',
+  paint: null,
+  cut: 'off',
   detail: 'learning',
   internalVisible: true,
+  arousalNuclei: false,
   spinalCordVisible: false,
   explorer: 'anatomy',
   selectedFunction: null,
   connectivitySeed: null,
-  disorderShown: null,
+  disorder: null,
   layers: null,
   deficit: null,
+  tour: null,
   tracts: null,
   strokeCases: false,
   visualFieldMap: false,
@@ -158,12 +230,16 @@ const OPENING: OnScreen = {
   languageNetwork: false,
 };
 
-it('the opening view’s references are Planum, the subject’s dataset, Destrieux and NextBrain', () => {
+it('the opening view’s references are Planum, the subject’s dataset, Destrieux and the internal anatomy’s segmentations', () => {
   const manifest = json<Manifest>('public/models/cdmd/manifest.json');
   const citations = viewCitations(manifest, OPENING);
   expect(citations.hcp).toBe(false);
   expect(
-    viewReferences(citations, library).map(({ key, behind, work }) => [key, behind, work.title]),
+    viewReferences(citations, library, '2026-12-21').map(({ key, behind, work }) => [
+      key,
+      behind,
+      work.title,
+    ]),
   ).toEqual([
     ['planum', ['planum'], 'Planum'],
     [
@@ -182,6 +258,16 @@ it('the opening view’s references are Planum, the subject’s dataset, Destrie
       'A probabilistic histological atlas of the human brain for MRI segmentation',
     ],
     ['pmid:42212221', ['internal'], 'Fast segmentation with the NextBrain histological atlas'],
+    [
+      'pmid:11832223',
+      ['internal'],
+      'Whole brain segmentation: automated labeling of neuroanatomical structures in the human brain',
+    ],
+    [
+      'pmid:36349595',
+      ['internal'],
+      'CerebNet: A fast and reliable deep-learning pipeline for detailed cerebellum sub-segmentation',
+    ],
   ]);
 });
 

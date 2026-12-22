@@ -15,11 +15,11 @@ export const en = {
   functions: {
     scope: 'Where imaging studies of a function report activation.',
     shows:
-      'Each of 70 functions is one Neurosynth term: where studies of it consistently report activation, averaged over each HCP-MMP area and 19 FreeSurfer structures, and over each Julich-Brain and Schaefer area for those regions’ lists. An area belongs to a function when its mean z reaches 3. A search offers 277 further terms.',
+      'Each of 70 functions is one Neurosynth term: where its studies report activation more often than on average over the brain, averaged over each HCP-MMP area, 19 FreeSurfer structures, and each Julich-Brain and Schaefer area for those regions’ lists. An area belongs to a function when its mean z reaches 3. A search offers further terms and clinical groups.',
     source:
       'Neurosynth version 7. Studies are selected by the terms in their abstracts (TF-IDF), without filtering by task or participant health. Each map is fitted on the MNI152 template, averaged per area and painted on this brain’s areas.',
     caution:
-      'Activation is neither this brain nor what damage there would impair: lesion evidence is in the Deficits tab. Consistency z grows with the number of studies, so large literatures reach more areas. Signal-dropout cortex (orbitofrontal, anterior temporal) reaches few functions.',
+      'Activation is neither this brain nor what damage there would impair: lesion evidence is in the Deficits tab. Consistency z grows with the number of studies, so large literatures reach more areas. Some areas are reported often in every literature, so an area is not specific to the functions it reaches. Signal-dropout cortex (orbitofrontal, anterior temporal) reaches few functions.',
   },
   deficits: {
     scope: 'Lesion evidence: where damage is linked to a deficit.',
@@ -42,11 +42,11 @@ export const en = {
   tracts: {
     scope: 'White matter tracked in this brain’s own diffusion scan.',
     shows:
-      '35 white-matter bundles reconstructed from the diffusion scan of the same person whose anatomy is shown, so streamlines, MRI and surfaces share one scanner frame without registration. Colour is local direction: red left–right, green front–back, blue up–down.',
+      '35 white-matter bundles reconstructed from the diffusion scan of the same person whose anatomy is shown. The dataset’s own within-subject registration aligns the streamlines to the T1, so they share its scanner frame with the MRI and the surfaces. Colour is local orientation: red left–right, green front–back, blue up–down.',
     source:
-      'MGH CDMD sub_013 (CC0). Seventeen bundles come from DIPY tractography segmented by RecoBundles; eighteen (SLF I–III, seven callosal segments, the cerebellar peduncles and the anterior thalamic radiations) from TractSeg. Every streamline is trimmed back into the brain at its ends.',
+      'MGH CDMD sub_013 (CC0). Seventeen bundles come from DIPY tractography segmented by RecoBundles; eighteen (SLF I–III, callosal segments, cerebellar peduncles, anterior thalamic radiations) from TractSeg (weights CC BY 4.0). Every streamline is trimmed back into the brain at its ends, and those of a left or right bundle that run 10\u202fmm or more in the other hemisphere are removed.',
     caution:
-      'One individual and one 2\u202fmm diffusion scan: bundles are reconstructions, not observed axons. Streamline counts are not axon counts, and lengths do not measure connection strength. The corticospinal streamlines end near the caudal medulla, above the decussation.',
+      'One individual and one 2\u202fmm diffusion scan: bundles are reconstructions, not observed axons, and tractography also finds false ones (Maier-Hein et al. 2017). Streamline counts are not axon counts, and lengths do not measure connection strength. The corticospinal streamlines end above the decussation; on the motor strip, most reach the leg area, few the hand, almost none the face.',
   },
   section: {
     shows:
@@ -70,7 +70,7 @@ export const en = {
     source:
       'Each template was registered to CDMD sub_013 with FreeSurfer’s SynthMorph. The templates are MNI152NLin2009cAsym and SPM12 (TPM); an unstated “MNI” is read as MNI152NLin2009cAsym. Talairach is not accepted.',
     caution:
-      'The landing is a template location on one brain, not where this person’s peak would be and not what this brain does there. A single-parcel lookup from template space agreed with this brain’s own parcellation for only about 60% of template cortex.',
+      'The landing is a template location on one brain, not where this person’s peak would be and not what this brain does there. A single-parcel lookup from template space agreed with this brain’s own parcellation at 47% of points in template cortex, and at 65% of those that landed in a parcel.',
   },
   overlay: {
     shows:
@@ -106,11 +106,11 @@ export const fr: typeof en = {
   functions: {
     scope: 'Là où les études d’imagerie d’une fonction rapportent une activation.',
     shows:
-      'Chacune des 70 fonctions est un terme Neurosynth\u202f: là où ses études rapportent une activation constante, moyennée sur chaque aire HCP-MMP et 19 structures FreeSurfer, et sur chaque aire Julich-Brain et Schaefer pour leurs listes. Une aire appartient à une fonction quand son z moyen atteint 3. La recherche propose 277 autres termes.',
+      'Chacune des 70 fonctions est un terme Neurosynth\u202f: là où ses études rapportent une activation plus souvent qu’en moyenne dans le cerveau, moyennée par aire HCP-MMP, par structure FreeSurfer (19) et par aire Julich-Brain et Schaefer pour leurs listes. Une aire appartient à une fonction quand son z moyen atteint 3. La recherche propose d’autres termes et groupes cliniques.',
     source:
       'Neurosynth version 7. Les études sont sélectionnées selon les termes de leur résumé (TF-IDF), sans filtrage selon la tâche ni l’état de santé des participants. Chaque carte est calculée sur le gabarit MNI152, moyennée par aire et peinte sur les aires de ce cerveau.',
     caution:
-      'Une activation n’est ni ce cerveau ni ce qu’une lésion à cet endroit altérerait\u202f: les données lésionnelles sont dans l’onglet Déficits. Le z de constance croît avec le nombre d’études, si bien que les grandes littératures atteignent plus d’aires. Le cortex à perte de signal (orbitofrontal, temporal antérieur) atteint peu de fonctions.',
+      'Une activation n’est ni ce cerveau ni ce qu’une lésion altérerait (onglet Déficits). Le z croît avec le nombre d’études\u202f: les grandes littératures atteignent plus d’aires. Certaines aires sont souvent rapportées dans toutes les littératures\u202f: une aire n’est pas propre aux fonctions qu’elle atteint. Le cortex à perte de signal (orbitofrontal, temporal antérieur) atteint peu de fonctions.',
   },
   deficits: {
     scope: 'Données lésionnelles\u202f: là où une lésion est liée à un déficit.',
@@ -133,11 +133,11 @@ export const fr: typeof en = {
   tracts: {
     scope: 'La substance blanche suivie dans l’IRM de diffusion de ce cerveau.',
     shows:
-      '35 faisceaux de substance blanche reconstruits à partir de l’IRM de diffusion de la personne dont l’anatomie est montrée\u202f: trajectoires, IRM et surfaces partagent un même repère du scanner, sans recalage. La couleur suit la direction locale\u202f: rouge gauche–droite, vert avant–arrière, bleu haut–bas.',
+      '35 faisceaux de substance blanche reconstruits à partir de l’IRM de diffusion de la personne dont l’anatomie est montrée. Le recalage intra-sujet fourni avec les données aligne les trajectoires sur l’IRM T1\u202f: trajectoires, IRM et surfaces partagent un même repère du scanner. La couleur suit l’orientation locale\u202f: rouge gauche–droite, vert avant–arrière, bleu haut–bas.',
     source:
-      'MGH CDMD sub_013 (CC0). Dix-sept faisceaux viennent d’une tractographie DIPY segmentée par RecoBundles\u202f; dix-huit (SLF I–III, sept segments calleux, les pédoncules cérébelleux et les radiations thalamiques antérieures) de TractSeg. Chaque trajectoire est raccourcie à ses extrémités pour rester dans le cerveau.',
+      'MGH CDMD sub_013 (CC0). Dix-sept faisceaux viennent d’une tractographie DIPY segmentée par RecoBundles\u202f; dix-huit (SLF I–III, segments calleux, pédoncules cérébelleux, radiations thalamiques antérieures) de TractSeg (poids CC BY 4.0). Chaque trajectoire est raccourcie à ses extrémités pour rester dans le cerveau, et celles d’un faisceau gauche ou droit qui parcourent 10\u00a0mm ou plus dans l’autre hémisphère sont retirées.',
     caution:
-      'Un seul individu et une seule IRM de diffusion à 2\u00a0mm\u202f: les faisceaux sont des reconstructions, et non des axones observés. Le nombre de trajectoires n’est pas un nombre d’axones, et leur longueur ne mesure pas la force d’une connexion. Les trajectoires corticospinales s’arrêtent près de la moelle allongée caudale, au-dessus de la décussation.',
+      'Un individu, une IRM de diffusion (2\u00a0mm)\u202f: les faisceaux sont reconstruits, non observés, parfois faux (Maier-Hein et al. 2017). Le nombre de trajectoires n’est pas celui des axones, ni leur longueur la force d’une connexion. Les trajectoires corticospinales s’arrêtent au-dessus de la décussation et atteignent surtout l’aire motrice de la jambe, peu la main, presque jamais le visage.',
   },
   section: {
     shows:
@@ -161,7 +161,7 @@ export const fr: typeof en = {
     source:
       'Chaque gabarit a été recalé sur CDMD sub_013 avec SynthMorph de FreeSurfer. Les gabarits sont MNI152NLin2009cAsym et SPM12 (TPM)\u202f; un «\u00a0MNI\u00a0» sans précision est lu comme MNI152NLin2009cAsym. Talairach n’est pas accepté.',
     caution:
-      'Le point d’arrivée est un emplacement du gabarit sur un seul cerveau, et non l’endroit où se trouverait le pic de cette personne ni ce que ce cerveau fait à cet endroit. Chercher une seule parcelle depuis l’espace du gabarit ne concordait avec la parcellisation propre à ce cerveau que pour environ 60\u00a0% du cortex du gabarit.',
+      'Le point d’arrivée est un emplacement du gabarit sur un seul cerveau, et non le pic de cette personne ni ce que ce cerveau fait là. Une parcelle cherchée depuis l’espace du gabarit était celle de ce cerveau pour 47\u00a0% des points du cortex du gabarit, et pour 65\u00a0% de ceux qui tombaient dans une parcelle.',
   },
   overlay: {
     shows:

@@ -1,6 +1,6 @@
 # Visual field map
 
-A dot placed in the visual field lights the cortex of V1, V2 and V3 predicted to represent it, and the area of that cortex is reported in mm² (Fig. 1). The prediction is the Benson anatomical template (v4.0), fitted to the group average of 181 Human Connectome Project (HCP) 7T retinotopy participants and carried from `fsaverage` onto the CDMD sub_013 brain through the registered spheres. It is a prediction from folding, and no retinotopy was scanned in this brain. The template's data reached 8° of eccentricity, and about 43% of the predicted V1–V3 area lies beyond it, where every position is extrapolated. **Name the visual areas** outlines and names the 25 topographic maps of a maximum-probability atlas, which cover 22 visual areas (Wang et al. 2015), carried onto CDMD the same way. These maps, called named areas below, name the cortex only, and no visual field position is predicted beyond V3.
+A dot placed in the visual field lights the cortex of V1, V2 and V3 predicted to represent it, and the area of that cortex is reported in mm² (Fig. 1). The prediction is the Benson anatomical template (v4.0), fitted to the group average of 181 Human Connectome Project (HCP) 7T retinotopy participants and carried from `fsaverage` onto the CDMD sub_013 brain through the registered spheres. It is a prediction from folding, and no retinotopy was scanned in this brain. In 8 people whose retinotopy was measured, the template alone missed by 34° of polar angle and 1.3° of eccentricity on average (Benson & Winawer 2018). The template's data reached 8° of eccentricity, and about 43% of the predicted V1–V3 area lies beyond it, where every position is extrapolated. **Name the visual areas** outlines and names the 25 topographic maps of a maximum-probability atlas, which cover 22 visual areas (Wang et al. 2015), carried onto CDMD the same way. These maps, called named areas below, name the cortex only, and no visual field position is predicted beyond V3.
 
 ```{figure} figures/visual-field-map-1-light.webp
 :alt: Two rows. In each, the visual-field disc with a dot 5 degrees from fixation, the dot radius and the predicted V1, V2 and V3 territory in square millimetres, beside the occipital lobes of both hemispheres seen from the midline, the right hemisphere on the left of the image, with V1 to V3 in greys and the predicted response in red to yellow. Top, a dot in the upper right and a patch below the calcarine sulcus of the left hemisphere, with 38, 32 and 34 square millimetres. Bottom, a dot in the lower left and a patch above the calcarine sulcus of the right hemisphere, with 85, 37 and 65 square millimetres.
@@ -13,7 +13,7 @@ A dot placed in the visual field lights the cortex of V1, V2 and V3 predicted to
 
 | Input | Detail |
 | :--- | :--- |
-| Template | Benson template v4.0 ([Benson et al. 2014](../reference/references.md#group-data-and-templates)), fitted to the HCP 7T retinotopy group average of 181 participants ([Benson et al. 2018](../reference/references.md#group-data-and-templates)); [neuropythy](https://github.com/noahbenson/neuropythy) commit `a3d240f`, `neuropythy/lib/data/fsaverage/surf`; AGPL-3.0 |
+| Template | Benson template v4.0 ([Benson et al. 2014](../reference/references.md#group-data-and-templates)), fitted by [Benson & Winawer (2018)](../reference/references.md#group-data-and-templates) to the HCP 7T retinotopy group average of 181 participants ([Benson et al. 2018](../reference/references.md#group-data-and-templates)); [neuropythy](https://github.com/noahbenson/neuropythy) commit `a3d240f`, `neuropythy/lib/data/fsaverage/surf`; AGPL-3.0 |
 | Files | Eight `?h.benson14_{angle,eccen,sigma,varea}.v4_0.mgz` (polar angle, eccentricity, population receptive field (pRF) size σ and visual area per `fsaverage` vertex), each pinned by SHA-256 |
 | Areas | V1, V2 and V3 (`varea` codes 1, 2, 3); the template's nine other areas are left out as less certain |
 | Named areas | Maximum-probability atlas of 25 topographic maps covering 22 visual areas, mapped in 53 people ([Wang et al. 2015](../reference/references.md#group-data-and-templates)), as the HCP 7T retinotopy dataset distributes it on `fsaverage`: `atlasmgz.zip` (113,908 bytes) from [OSF bw9ec](https://osf.io/bw9ec/), CC BY 4.0; `?h.Wang2015.mgz` extracted unchanged. The archive and both files are pinned by SHA-256, and `fetch_retinotopy.py` checks the archive's colour table against the configured codes |
@@ -135,6 +135,8 @@ The Python checks of the named areas are `test_visual_areas_whose_v1_misses_the_
 ## Limitations
 
 The map is a group template applied to this brain's folding. No retinotopy was measured here.
+
+Benson & Winawer (2018) tested the template in 8 people against their measured maps. Applied from anatomy alone, its mean absolute error was 34° ± 12° of polar angle and 1.3° ± 0.17° of eccentricity (mean ± SD). Between 1.25° and 8.75°, the median error was 5.9° and 0.46°. The dot's radius goes down to 0.1° and its areas are given in whole mm², both finer than this error.
 
 About 43% of predicted V1–V3 area lies beyond the measured 8°. Every position and territory there is extrapolated.
 

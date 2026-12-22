@@ -214,6 +214,7 @@
           atlas: current.atlas,
           detail: current.detail,
           regions: manifest.regions,
+          spaces: manifest.coordinate_spaces,
         })
       : null}
   >

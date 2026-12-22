@@ -104,7 +104,7 @@ test('hemiparesis rests on case studies and aphasia on group studies in the prec
     );
   };
   expect(figures('Post-stroke hemiparesis')).toEqual(['0', '5']);
-  expect(figures('Aphasia')).toEqual(['2', '0']);
+  expect(figures('Aphasia')).toEqual(['3', '0']);
 });
 
 test('area 4 says its evidence is on Destrieux and lists each region’s deficits under it with its share', async () => {

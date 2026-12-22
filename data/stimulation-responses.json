@@ -1,6 +1,6 @@
 {
- "subjects": 27,
- "excluded": 35017,
+ "subjects": 26,
+ "excluded": 36759,
  "pairs": [
   {
    "from": "ACC",
@@ -14,9 +14,9 @@
    "from": "ACC",
    "to": "ACC",
    "side": "same",
-   "tested": 346,
-   "responded": 337,
-   "subjects": 11
+   "tested": 279,
+   "responded": 270,
+   "subjects": 10
   },
   {
    "from": "ACC",
@@ -166,8 +166,8 @@
    "from": "ACC",
    "to": "LFC",
    "side": "same",
-   "tested": 774,
-   "responded": 309,
+   "tested": 773,
+   "responded": 308,
    "subjects": 12
   },
   {
@@ -198,8 +198,8 @@
    "from": "ACC",
    "to": "MFC",
    "side": "same",
-   "tested": 110,
-   "responded": 66,
+   "tested": 107,
+   "responded": 63,
    "subjects": 8
   },
   {
@@ -246,8 +246,8 @@
    "from": "ACC",
    "to": "OFC",
    "side": "same",
-   "tested": 401,
-   "responded": 264,
+   "tested": 400,
+   "responded": 263,
    "subjects": 12
   },
   {
@@ -422,9 +422,9 @@
    "from": "AMY",
    "to": "AMY",
    "side": "same",
-   "tested": 37,
-   "responded": 37,
-   "subjects": 11
+   "tested": 25,
+   "responded": 25,
+   "subjects": 8
   },
   {
    "from": "AMY",
@@ -502,8 +502,8 @@
    "from": "AMY",
    "to": "HPC",
    "side": "same",
-   "tested": 79,
-   "responded": 78,
+   "tested": 76,
+   "responded": 75,
    "subjects": 16
   },
   {
@@ -854,8 +854,8 @@
    "from": "BG",
    "to": "BG",
    "side": "same",
-   "tested": 186,
-   "responded": 181,
+   "tested": 135,
+   "responded": 130,
    "subjects": 18
   },
   {
@@ -870,8 +870,8 @@
    "from": "BG",
    "to": "CLT",
    "side": "same",
-   "tested": 37,
-   "responded": 22,
+   "tested": 34,
+   "responded": 20,
    "subjects": 9
   },
   {
@@ -934,8 +934,8 @@
    "from": "BG",
    "to": "INS",
    "side": "same",
-   "tested": 625,
-   "responded": 439,
+   "tested": 613,
+   "responded": 427,
    "subjects": 19
   },
   {
@@ -998,8 +998,8 @@
    "from": "BG",
    "to": "LFC",
    "side": "same",
-   "tested": 802,
-   "responded": 495,
+   "tested": 799,
+   "responded": 492,
    "subjects": 17
   },
   {
@@ -1190,8 +1190,8 @@
    "from": "BG",
    "to": "antTH",
    "side": "same",
-   "tested": 85,
-   "responded": 80,
+   "tested": 82,
+   "responded": 78,
    "subjects": 18
   },
   {
@@ -1206,8 +1206,8 @@
    "from": "BG",
    "to": "midTH",
    "side": "same",
-   "tested": 48,
-   "responded": 40,
+   "tested": 47,
+   "responded": 39,
    "subjects": 8
   },
   {
@@ -1270,8 +1270,8 @@
    "from": "CLT",
    "to": "BG",
    "side": "same",
-   "tested": 38,
-   "responded": 38,
+   "tested": 33,
+   "responded": 33,
    "subjects": 7
   },
   {
@@ -1281,14 +1281,6 @@
    "tested": 5,
    "responded": 2,
    "subjects": 4
-  },
-  {
-   "from": "CLT",
-   "to": "CLT",
-   "side": "same",
-   "tested": 4,
-   "responded": 4,
-   "subjects": 3
   },
   {
    "from": "CLT",
@@ -1334,9 +1326,9 @@
    "from": "CLT",
    "to": "INS",
    "side": "same",
-   "tested": 84,
-   "responded": 74,
-   "subjects": 8
+   "tested": 77,
+   "responded": 68,
+   "subjects": 7
   },
   {
    "from": "CLT",
@@ -1462,8 +1454,8 @@
    "from": "CLT",
    "to": "OFC",
    "side": "same",
-   "tested": 49,
-   "responded": 22,
+   "tested": 48,
+   "responded": 21,
    "subjects": 6
   },
   {
@@ -1686,9 +1678,9 @@
    "from": "FG",
    "to": "FG",
    "side": "same",
-   "tested": 275,
-   "responded": 168,
-   "subjects": 10
+   "tested": 240,
+   "responded": 137,
+   "subjects": 7
   },
   {
    "from": "FG",
@@ -1710,8 +1702,8 @@
    "from": "FG",
    "to": "HPC",
    "side": "same",
-   "tested": 120,
-   "responded": 66,
+   "tested": 117,
+   "responded": 64,
    "subjects": 9
   },
   {
@@ -1774,8 +1766,8 @@
    "from": "FG",
    "to": "ITG",
    "side": "same",
-   "tested": 205,
-   "responded": 131,
+   "tested": 202,
+   "responded": 128,
    "subjects": 10
   },
   {
@@ -1838,8 +1830,8 @@
    "from": "FG",
    "to": "MTG",
    "side": "same",
-   "tested": 214,
-   "responded": 127,
+   "tested": 213,
+   "responded": 126,
    "subjects": 7
   },
   {
@@ -1854,8 +1846,8 @@
    "from": "FG",
    "to": "OCC",
    "side": "same",
-   "tested": 139,
-   "responded": 79,
+   "tested": 136,
+   "responded": 77,
    "subjects": 4
   },
   {
@@ -1966,8 +1958,8 @@
    "from": "FG",
    "to": "TP",
    "side": "same",
-   "tested": 95,
-   "responded": 52,
+   "tested": 93,
+   "responded": 50,
    "subjects": 5
   },
   {
@@ -2046,8 +2038,8 @@
    "from": "FP",
    "to": "FP",
    "side": "same",
-   "tested": 13,
-   "responded": 12,
+   "tested": 12,
+   "responded": 11,
    "subjects": 1
   },
   {
@@ -2214,8 +2206,8 @@
    "from": "HPC",
    "to": "AMY",
    "side": "same",
-   "tested": 109,
-   "responded": 78,
+   "tested": 107,
+   "responded": 76,
    "subjects": 13
   },
   {
@@ -2262,8 +2254,8 @@
    "from": "HPC",
    "to": "FG",
    "side": "same",
-   "tested": 154,
-   "responded": 105,
+   "tested": 151,
+   "responded": 103,
    "subjects": 9
   },
   {
@@ -2294,9 +2286,9 @@
    "from": "HPC",
    "to": "HPC",
    "side": "same",
-   "tested": 217,
-   "responded": 178,
-   "subjects": 21
+   "tested": 172,
+   "responded": 138,
+   "subjects": 18
   },
   {
    "from": "HPC",
@@ -2422,8 +2414,8 @@
    "from": "HPC",
    "to": "MTG",
    "side": "same",
-   "tested": 725,
-   "responded": 447,
+   "tested": 722,
+   "responded": 444,
    "subjects": 21
   },
   {
@@ -2550,8 +2542,8 @@
    "from": "HPC",
    "to": "TP",
    "side": "same",
-   "tested": 152,
-   "responded": 110,
+   "tested": 151,
+   "responded": 109,
    "subjects": 11
   },
   {
@@ -2598,8 +2590,8 @@
    "from": "HPC",
    "to": "pstTH",
    "side": "same",
-   "tested": 147,
-   "responded": 126,
+   "tested": 146,
+   "responded": 125,
    "subjects": 16
   },
   {
@@ -2630,8 +2622,8 @@
    "from": "INS",
    "to": "AMY",
    "side": "same",
-   "tested": 339,
-   "responded": 146,
+   "tested": 338,
+   "responded": 145,
    "subjects": 16
   },
   {
@@ -2646,8 +2638,8 @@
    "from": "INS",
    "to": "BG",
    "side": "same",
-   "tested": 577,
-   "responded": 527,
+   "tested": 573,
+   "responded": 523,
    "subjects": 20
   },
   {
@@ -2662,8 +2654,8 @@
    "from": "INS",
    "to": "CLT",
    "side": "same",
-   "tested": 68,
-   "responded": 60,
+   "tested": 65,
+   "responded": 57,
    "subjects": 10
   },
   {
@@ -2726,9 +2718,9 @@
    "from": "INS",
    "to": "INS",
    "side": "same",
-   "tested": 2546,
-   "responded": 2105,
-   "subjects": 23
+   "tested": 2328,
+   "responded": 1893,
+   "subjects": 22
   },
   {
    "from": "INS",
@@ -2790,8 +2782,8 @@
    "from": "INS",
    "to": "LFC",
    "side": "same",
-   "tested": 2310,
-   "responded": 1187,
+   "tested": 2297,
+   "responded": 1174,
    "subjects": 23
   },
   {
@@ -2870,8 +2862,8 @@
    "from": "INS",
    "to": "OFC",
    "side": "same",
-   "tested": 1101,
-   "responded": 588,
+   "tested": 1099,
+   "responded": 586,
    "subjects": 20
   },
   {
@@ -2918,8 +2910,8 @@
    "from": "INS",
    "to": "SM",
    "side": "same",
-   "tested": 809,
-   "responded": 396,
+   "tested": 804,
+   "responded": 392,
    "subjects": 14
   },
   {
@@ -2950,8 +2942,8 @@
    "from": "INS",
    "to": "STG",
    "side": "same",
-   "tested": 780,
-   "responded": 428,
+   "tested": 776,
+   "responded": 424,
    "subjects": 18
   },
   {
@@ -3014,8 +3006,8 @@
    "from": "INS",
    "to": "pstTH",
    "side": "same",
-   "tested": 433,
-   "responded": 283,
+   "tested": 430,
+   "responded": 280,
    "subjects": 19
   },
   {
@@ -3110,8 +3102,8 @@
    "from": "INSULA/LFC",
    "to": "INS",
    "side": "same",
-   "tested": 21,
-   "responded": 15,
+   "tested": 20,
+   "responded": 14,
    "subjects": 2
   },
   {
@@ -3374,8 +3366,8 @@
    "from": "IPL",
    "to": "IPL",
    "side": "same",
-   "tested": 393,
-   "responded": 266,
+   "tested": 333,
+   "responded": 208,
    "subjects": 13
   },
   {
@@ -3406,8 +3398,8 @@
    "from": "IPL",
    "to": "LFC",
    "side": "same",
-   "tested": 477,
-   "responded": 203,
+   "tested": 475,
+   "responded": 201,
    "subjects": 11
   },
   {
@@ -3470,8 +3462,8 @@
    "from": "IPL",
    "to": "OCC",
    "side": "same",
-   "tested": 386,
-   "responded": 69,
+   "tested": 385,
+   "responded": 68,
    "subjects": 5
   },
   {
@@ -3710,8 +3702,8 @@
    "from": "ITG",
    "to": "FG",
    "side": "same",
-   "tested": 259,
-   "responded": 101,
+   "tested": 257,
+   "responded": 99,
    "subjects": 9
   },
   {
@@ -3734,8 +3726,8 @@
    "from": "ITG",
    "to": "HPC",
    "side": "same",
-   "tested": 323,
-   "responded": 121,
+   "tested": 322,
+   "responded": 120,
    "subjects": 16
   },
   {
@@ -3798,9 +3790,9 @@
    "from": "ITG",
    "to": "ITG",
    "side": "same",
-   "tested": 516,
-   "responded": 390,
-   "subjects": 16
+   "tested": 436,
+   "responded": 313,
+   "subjects": 15
   },
   {
    "from": "ITG",
@@ -3862,8 +3854,8 @@
    "from": "ITG",
    "to": "MTG",
    "side": "same",
-   "tested": 448,
-   "responded": 164,
+   "tested": 447,
+   "responded": 163,
    "subjects": 14
   },
   {
@@ -3990,8 +3982,8 @@
    "from": "ITG",
    "to": "TP",
    "side": "same",
-   "tested": 268,
-   "responded": 95,
+   "tested": 263,
+   "responded": 90,
    "subjects": 10
   },
   {
@@ -4054,8 +4046,8 @@
    "from": "LFC",
    "to": "ACC",
    "side": "same",
-   "tested": 838,
-   "responded": 425,
+   "tested": 837,
+   "responded": 424,
    "subjects": 12
   },
   {
@@ -4086,8 +4078,8 @@
    "from": "LFC",
    "to": "BG",
    "side": "same",
-   "tested": 683,
-   "responded": 468,
+   "tested": 681,
+   "responded": 466,
    "subjects": 18
   },
   {
@@ -4166,8 +4158,8 @@
    "from": "LFC",
    "to": "INS",
    "side": "same",
-   "tested": 2376,
-   "responded": 1121,
+   "tested": 2361,
+   "responded": 1107,
    "subjects": 23
   },
   {
@@ -4230,8 +4222,8 @@
    "from": "LFC",
    "to": "LFC",
    "side": "same",
-   "tested": 3719,
-   "responded": 2472,
+   "tested": 3493,
+   "responded": 2247,
    "subjects": 23
   },
   {
@@ -4246,8 +4238,8 @@
    "from": "LFC",
    "to": "MCC",
    "side": "same",
-   "tested": 438,
-   "responded": 256,
+   "tested": 436,
+   "responded": 254,
    "subjects": 7
   },
   {
@@ -4262,8 +4254,8 @@
    "from": "LFC",
    "to": "MFC",
    "side": "same",
-   "tested": 381,
-   "responded": 196,
+   "tested": 378,
+   "responded": 193,
    "subjects": 9
   },
   {
@@ -4310,8 +4302,8 @@
    "from": "LFC",
    "to": "OFC",
    "side": "same",
-   "tested": 1542,
-   "responded": 779,
+   "tested": 1539,
+   "responded": 776,
    "subjects": 19
   },
   {
@@ -4454,8 +4446,8 @@
    "from": "LFC",
    "to": "pstTH",
    "side": "same",
-   "tested": 485,
-   "responded": 232,
+   "tested": 484,
+   "responded": 231,
    "subjects": 19
   },
   {
@@ -4622,8 +4614,8 @@
    "from": "MCC",
    "to": "LFC",
    "side": "same",
-   "tested": 438,
-   "responded": 266,
+   "tested": 437,
+   "responded": 265,
    "subjects": 7
   },
   {
@@ -4638,8 +4630,8 @@
    "from": "MCC",
    "to": "MCC",
    "side": "same",
-   "tested": 105,
-   "responded": 102,
+   "tested": 92,
+   "responded": 89,
    "subjects": 7
   },
   {
@@ -4846,8 +4838,8 @@
    "from": "MFC",
    "to": "ACC",
    "side": "same",
-   "tested": 107,
-   "responded": 65,
+   "tested": 102,
+   "responded": 60,
    "subjects": 7
   },
   {
@@ -5014,8 +5006,8 @@
    "from": "MFC",
    "to": "MCC",
    "side": "same",
-   "tested": 48,
-   "responded": 35,
+   "tested": 47,
+   "responded": 34,
    "subjects": 5
   },
   {
@@ -5030,9 +5022,9 @@
    "from": "MFC",
    "to": "MFC",
    "side": "same",
-   "tested": 95,
-   "responded": 75,
-   "subjects": 8
+   "tested": 78,
+   "responded": 58,
+   "subjects": 5
   },
   {
    "from": "MFC",
@@ -5318,8 +5310,8 @@
    "from": "MTG",
    "to": "HPC",
    "side": "same",
-   "tested": 611,
-   "responded": 248,
+   "tested": 609,
+   "responded": 246,
    "subjects": 20
   },
   {
@@ -5334,8 +5326,8 @@
    "from": "MTG",
    "to": "INS",
    "side": "same",
-   "tested": 1183,
-   "responded": 295,
+   "tested": 1181,
+   "responded": 293,
    "subjects": 20
   },
   {
@@ -5382,8 +5374,8 @@
    "from": "MTG",
    "to": "ITG",
    "side": "same",
-   "tested": 313,
-   "responded": 160,
+   "tested": 309,
+   "responded": 156,
    "subjects": 14
   },
   {
@@ -5446,8 +5438,8 @@
    "from": "MTG",
    "to": "MTG",
    "side": "same",
-   "tested": 1144,
-   "responded": 878,
+   "tested": 1037,
+   "responded": 777,
    "subjects": 20
   },
   {
@@ -5702,8 +5694,8 @@
    "from": "OCC",
    "to": "FG",
    "side": "same",
-   "tested": 150,
-   "responded": 37,
+   "tested": 149,
+   "responded": 36,
    "subjects": 5
   },
   {
@@ -5750,8 +5742,8 @@
    "from": "OCC",
    "to": "IPL",
    "side": "same",
-   "tested": 304,
-   "responded": 82,
+   "tested": 303,
+   "responded": 81,
    "subjects": 4
   },
   {
@@ -5830,8 +5822,8 @@
    "from": "OCC",
    "to": "OCC",
    "side": "same",
-   "tested": 649,
-   "responded": 357,
+   "tested": 614,
+   "responded": 324,
    "subjects": 6
   },
   {
@@ -5878,8 +5870,8 @@
    "from": "OCC",
    "to": "PMC",
    "side": "same",
-   "tested": 496,
-   "responded": 101,
+   "tested": 495,
+   "responded": 100,
    "subjects": 6
   },
   {
@@ -6006,8 +5998,8 @@
    "from": "OFC",
    "to": "ACC",
    "side": "same",
-   "tested": 434,
-   "responded": 289,
+   "tested": 432,
+   "responded": 287,
    "subjects": 12
   },
   {
@@ -6110,8 +6102,8 @@
    "from": "OFC",
    "to": "INS",
    "side": "same",
-   "tested": 1188,
-   "responded": 646,
+   "tested": 1186,
+   "responded": 644,
    "subjects": 20
   },
   {
@@ -6174,8 +6166,8 @@
    "from": "OFC",
    "to": "LFC",
    "side": "same",
-   "tested": 1705,
-   "responded": 790,
+   "tested": 1700,
+   "responded": 785,
    "subjects": 19
   },
   {
@@ -6254,9 +6246,9 @@
    "from": "OFC",
    "to": "OFC",
    "side": "same",
-   "tested": 958,
-   "responded": 846,
-   "subjects": 20
+   "tested": 858,
+   "responded": 753,
+   "subjects": 19
   },
   {
    "from": "OFC",
@@ -6478,8 +6470,8 @@
    "from": "PHG",
    "to": "FG",
    "side": "same",
-   "tested": 73,
-   "responded": 59,
+   "tested": 70,
+   "responded": 56,
    "subjects": 5
   },
   {
@@ -6494,8 +6486,8 @@
    "from": "PHG",
    "to": "HPC",
    "side": "same",
-   "tested": 102,
-   "responded": 62,
+   "tested": 99,
+   "responded": 59,
    "subjects": 8
   },
   {
@@ -6558,8 +6550,8 @@
    "from": "PHG",
    "to": "ITG",
    "side": "same",
-   "tested": 150,
-   "responded": 88,
+   "tested": 149,
+   "responded": 87,
    "subjects": 7
   },
   {
@@ -6654,9 +6646,9 @@
    "from": "PHG",
    "to": "PHG",
    "side": "same",
-   "tested": 52,
-   "responded": 51,
-   "subjects": 7
+   "tested": 41,
+   "responded": 40,
+   "subjects": 6
   },
   {
    "from": "PHG",
@@ -7014,8 +7006,8 @@
    "from": "PMC",
    "to": "OCC",
    "side": "same",
-   "tested": 717,
-   "responded": 175,
+   "tested": 716,
+   "responded": 174,
    "subjects": 7
   },
   {
@@ -7062,8 +7054,8 @@
    "from": "PMC",
    "to": "PMC",
    "side": "same",
-   "tested": 1362,
-   "responded": 1020,
+   "tested": 1248,
+   "responded": 911,
    "subjects": 19
   },
   {
@@ -7094,8 +7086,8 @@
    "from": "PMC",
    "to": "SPL",
    "side": "same",
-   "tested": 169,
-   "responded": 119,
+   "tested": 166,
+   "responded": 116,
    "subjects": 11
   },
   {
@@ -7294,8 +7286,8 @@
    "from": "SM",
    "to": "INS",
    "side": "same",
-   "tested": 792,
-   "responded": 357,
+   "tested": 787,
+   "responded": 353,
    "subjects": 14
   },
   {
@@ -7318,8 +7310,8 @@
    "from": "SM",
    "to": "IPL",
    "side": "same",
-   "tested": 192,
-   "responded": 60,
+   "tested": 191,
+   "responded": 59,
    "subjects": 8
   },
   {
@@ -7462,8 +7454,8 @@
    "from": "SM",
    "to": "PMC",
    "side": "same",
-   "tested": 448,
-   "responded": 155,
+   "tested": 445,
+   "responded": 152,
    "subjects": 10
   },
   {
@@ -7478,8 +7470,8 @@
    "from": "SM",
    "to": "SM",
    "side": "same",
-   "tested": 1195,
-   "responded": 802,
+   "tested": 1118,
+   "responded": 727,
    "subjects": 14
   },
   {
@@ -7494,8 +7486,8 @@
    "from": "SM",
    "to": "SPL",
    "side": "same",
-   "tested": 124,
-   "responded": 56,
+   "tested": 123,
+   "responded": 55,
    "subjects": 6
   },
   {
@@ -7854,8 +7846,8 @@
    "from": "SPL",
    "to": "PMC",
    "side": "same",
-   "tested": 148,
-   "responded": 83,
+   "tested": 144,
+   "responded": 79,
    "subjects": 10
   },
   {
@@ -7870,8 +7862,8 @@
    "from": "SPL",
    "to": "SM",
    "side": "same",
-   "tested": 122,
-   "responded": 56,
+   "tested": 121,
+   "responded": 55,
    "subjects": 6
   },
   {
@@ -7886,9 +7878,9 @@
    "from": "SPL",
    "to": "SPL",
    "side": "same",
-   "tested": 85,
-   "responded": 69,
-   "subjects": 10
+   "tested": 57,
+   "responded": 44,
+   "subjects": 8
   },
   {
    "from": "SPL",
@@ -8086,8 +8078,8 @@
    "from": "STG",
    "to": "INS",
    "side": "same",
-   "tested": 773,
-   "responded": 340,
+   "tested": 767,
+   "responded": 334,
    "subjects": 18
   },
   {
@@ -8102,8 +8094,8 @@
    "from": "STG",
    "to": "IPL",
    "side": "same",
-   "tested": 217,
-   "responded": 80,
+   "tested": 216,
+   "responded": 79,
    "subjects": 9
   },
   {
@@ -8294,8 +8286,8 @@
    "from": "STG",
    "to": "STG",
    "side": "same",
-   "tested": 552,
-   "responded": 454,
+   "tested": 480,
+   "responded": 382,
    "subjects": 16
   },
   {
@@ -8390,8 +8382,8 @@
    "from": "TP",
    "to": "AMY",
    "side": "same",
-   "tested": 88,
-   "responded": 59,
+   "tested": 87,
+   "responded": 58,
    "subjects": 8
   },
   {
@@ -8438,8 +8430,8 @@
    "from": "TP",
    "to": "FG",
    "side": "same",
-   "tested": 102,
-   "responded": 42,
+   "tested": 101,
+   "responded": 41,
    "subjects": 5
   },
   {
@@ -8454,8 +8446,8 @@
    "from": "TP",
    "to": "HPC",
    "side": "same",
-   "tested": 129,
-   "responded": 79,
+   "tested": 128,
+   "responded": 78,
    "subjects": 11
   },
   {
@@ -8510,8 +8502,8 @@
    "from": "TP",
    "to": "ITG",
    "side": "same",
-   "tested": 205,
-   "responded": 111,
+   "tested": 203,
+   "responded": 109,
    "subjects": 10
   },
   {
@@ -8566,8 +8558,8 @@
    "from": "TP",
    "to": "MTG",
    "side": "same",
-   "tested": 250,
-   "responded": 153,
+   "tested": 249,
+   "responded": 152,
    "subjects": 9
   },
   {
@@ -8694,9 +8686,9 @@
    "from": "TP",
    "to": "TP",
    "side": "same",
-   "tested": 350,
-   "responded": 271,
-   "subjects": 11
+   "tested": 299,
+   "responded": 220,
+   "subjects": 9
   },
   {
    "from": "TP",
@@ -8790,8 +8782,8 @@
    "from": "antTH",
    "to": "BG",
    "side": "same",
-   "tested": 174,
-   "responded": 154,
+   "tested": 172,
+   "responded": 152,
    "subjects": 19
   },
   {
@@ -9118,9 +9110,9 @@
    "from": "antTH",
    "to": "antTH",
    "side": "same",
-   "tested": 28,
-   "responded": 28,
-   "subjects": 16
+   "tested": 2,
+   "responded": 2,
+   "subjects": 1
   },
   {
    "from": "antTH",
@@ -9134,8 +9126,8 @@
    "from": "antTH",
    "to": "midTH",
    "side": "same",
-   "tested": 21,
-   "responded": 21,
+   "tested": 19,
+   "responded": 19,
    "subjects": 8
   },
   {
@@ -9198,8 +9190,8 @@
    "from": "midTH",
    "to": "BG",
    "side": "same",
-   "tested": 128,
-   "responded": 114,
+   "tested": 127,
+   "responded": 113,
    "subjects": 10
   },
   {
@@ -9518,17 +9510,17 @@
    "from": "midTH",
    "to": "midTH",
    "side": "opposite",
-   "tested": 20,
-   "responded": 15,
-   "subjects": 7
+   "tested": 17,
+   "responded": 12,
+   "subjects": 6
   },
   {
    "from": "midTH",
    "to": "midTH",
    "side": "same",
-   "tested": 26,
-   "responded": 26,
-   "subjects": 10
+   "tested": 9,
+   "responded": 9,
+   "subjects": 5
   },
   {
    "from": "midTH",
@@ -9590,8 +9582,8 @@
    "from": "pstTH",
    "to": "BG",
    "side": "same",
-   "tested": 248,
-   "responded": 182,
+   "tested": 247,
+   "responded": 181,
    "subjects": 16
   },
   {
@@ -9670,8 +9662,8 @@
    "from": "pstTH",
    "to": "INS",
    "side": "same",
-   "tested": 668,
-   "responded": 350,
+   "tested": 666,
+   "responded": 349,
    "subjects": 20
   },
   {
@@ -9926,8 +9918,8 @@
    "from": "pstTH",
    "to": "midTH",
    "side": "same",
-   "tested": 49,
-   "responded": 40,
+   "tested": 48,
+   "responded": 39,
    "subjects": 12
   },
   {
@@ -9942,28 +9934,28 @@
    "from": "pstTH",
    "to": "pstTH",
    "side": "same",
-   "tested": 76,
-   "responded": 67,
-   "subjects": 18
+   "tested": 19,
+   "responded": 14,
+   "subjects": 10
   }
  ],
  "destrieux": [
   {
    "parcel": "G_Ins_lg_and_S_cent_ins",
    "channels": {
-    "INS": 112,
+    "INS": 108,
     "STG": 2
    },
-   "subjects": 21
+   "subjects": 20
   },
   {
    "parcel": "G_and_S_cingul-Ant",
    "channels": {
-    "ACC": 73,
-    "MFC": 11,
-    "OFC": 20
+    "ACC": 66,
+    "MFC": 10,
+    "OFC": 16
    },
-   "subjects": 11
+   "subjects": 10
   },
   {
    "parcel": "G_and_S_cingul-Mid-Ant",
@@ -9990,9 +9982,9 @@
   {
    "parcel": "G_and_S_frontomargin",
    "channels": {
-    "OFC": 4
+    "OFC": 1
    },
-   "subjects": 2
+   "subjects": 1
   },
   {
    "parcel": "G_and_S_occipital_inf",
@@ -10063,39 +10055,39 @@
    "parcel": "G_front_inf-Orbital",
    "channels": {
     "INS": 1,
-    "LFC": 4,
+    "LFC": 2,
     "OFC": 7
    },
-   "subjects": 9
+   "subjects": 8
   },
   {
    "parcel": "G_front_inf-Triangul",
    "channels": {
     "INS": 3,
-    "LFC": 85,
+    "LFC": 84,
     "OFC": 4
    },
-   "subjects": 21
+   "subjects": 20
   },
   {
    "parcel": "G_front_middle",
    "channels": {
     "FP": 1,
-    "LFC": 41,
-    "OFC": 2
+    "LFC": 40,
+    "OFC": 1
    },
-   "subjects": 10
+   "subjects": 9
   },
   {
    "parcel": "G_front_sup",
    "channels": {
     "ACC": 1,
-    "LFC": 63,
-    "MFC": 34,
+    "LFC": 59,
+    "MFC": 30,
     "PMC": 1,
     "SM": 2
    },
-   "subjects": 13
+   "subjects": 12
   },
   {
    "parcel": "G_insular_short",
@@ -10124,10 +10116,9 @@
   {
    "parcel": "G_oc-temp_med-Parahip",
    "channels": {
-    "PHG": 10,
-    "TP": 1
+    "PHG": 10
    },
-   "subjects": 5
+   "subjects": 4
   },
   {
    "parcel": "G_occipital_middle",
@@ -10148,9 +10139,9 @@
    "parcel": "G_orbital",
    "channels": {
     "INS": 1,
-    "OFC": 55
+    "OFC": 50
    },
-   "subjects": 17
+   "subjects": 16
   },
   {
    "parcel": "G_pariet_inf-Angular",
@@ -10164,12 +10155,12 @@
    "parcel": "G_pariet_inf-Supramar",
    "channels": {
     "INS": 1,
-    "IPL": 53,
+    "IPL": 48,
     "LFC": 4,
     "SM": 8,
     "STG": 1
    },
-   "subjects": 16
+   "subjects": 15
   },
   {
    "parcel": "G_parietal_sup",
@@ -10210,28 +10201,28 @@
    "parcel": "G_rectus",
    "channels": {
     "FP": 1,
-    "OFC": 6
+    "OFC": 4
    },
-   "subjects": 6
+   "subjects": 5
   },
   {
    "parcel": "G_temp_sup-G_T_transv",
    "channels": {
     "INS": 2,
     "IPL": 1,
-    "STG": 15
+    "STG": 14
    },
-   "subjects": 11
+   "subjects": 10
   },
   {
    "parcel": "G_temp_sup-Lateral",
    "channels": {
     "INS": 1,
-    "MTG": 7,
-    "STG": 68,
-    "TP": 4
+    "MTG": 6,
+    "STG": 62,
+    "TP": 2
    },
-   "subjects": 18
+   "subjects": 17
   },
   {
    "parcel": "G_temp_sup-Plan_polar",
@@ -10246,30 +10237,30 @@
    "parcel": "G_temp_sup-Plan_tempo",
    "channels": {
     "IPL": 8,
-    "STG": 19
+    "STG": 18
    },
-   "subjects": 9
+   "subjects": 8
   },
   {
    "parcel": "G_temporal_inf",
    "channels": {
     "FG": 1,
-    "ITG": 48,
+    "ITG": 46,
     "MTG": 14,
     "OCC": 2,
     "TP": 11
    },
-   "subjects": 18
+   "subjects": 17
   },
   {
    "parcel": "G_temporal_middle",
    "channels": {
     "ITG": 28,
-    "MTG": 133,
+    "MTG": 128,
     "STG": 1,
     "TP": 24
    },
-   "subjects": 23
+   "subjects": 22
   },
   {
    "parcel": "Lat_Fis-ant-Horizont",
@@ -10293,12 +10284,12 @@
    "parcel": "Lat_Fis-post",
    "channels": {
     "INS": 40,
-    "IPL": 22,
+    "IPL": 21,
     "LFC": 15,
     "SM": 6,
-    "STG": 20
+    "STG": 18
    },
-   "subjects": 21
+   "subjects": 20
   },
   {
    "parcel": "Pole_occipital",
@@ -10310,11 +10301,10 @@
   {
    "parcel": "Pole_temporal",
    "channels": {
-    "ITG": 3,
     "MTG": 1,
-    "TP": 17
+    "TP": 11
    },
-   "subjects": 6
+   "subjects": 5
   },
   {
    "parcel": "S_calcarine",
@@ -10346,22 +10336,22 @@
    "parcel": "S_circular_insula_ant",
    "channels": {
     "INS": 13,
-    "LFC": 3,
+    "LFC": 2,
     "OFC": 15
    },
-   "subjects": 12
+   "subjects": 11
   },
   {
    "parcel": "S_circular_insula_inf",
    "channels": {
-    "INS": 53,
+    "INS": 52,
     "IPL": 2,
     "LFC": 1,
     "MTG": 2,
-    "STG": 30,
+    "STG": 29,
     "TP": 1
    },
-   "subjects": 19
+   "subjects": 18
   },
   {
    "parcel": "S_circular_insula_sup",
@@ -10378,9 +10368,9 @@
     "FG": 25,
     "ITG": 5,
     "PHG": 5,
-    "TP": 25
+    "TP": 24
    },
-   "subjects": 13
+   "subjects": 12
   },
   {
    "parcel": "S_collat_transv_post",
@@ -10478,17 +10468,17 @@
    "channels": {
     "INS": 1,
     "LFC": 2,
-    "OFC": 95
+    "OFC": 90
    },
-   "subjects": 19
+   "subjects": 18
   },
   {
    "parcel": "S_orbital_lateral",
    "channels": {
-    "LFC": 12,
+    "LFC": 10,
     "OFC": 7
    },
-   "subjects": 10
+   "subjects": 9
   },
   {
    "parcel": "S_orbital_med-olfact",
@@ -10546,9 +10536,9 @@
   {
    "parcel": "S_suborbital",
    "channels": {
-    "OFC": 5
+    "OFC": 4
    },
-   "subjects": 4
+   "subjects": 3
   },
   {
    "parcel": "S_subparietal",
@@ -10562,11 +10552,11 @@
    "parcel": "S_temporal_inf",
    "channels": {
     "FG": 1,
-    "ITG": 51,
+    "ITG": 50,
     "MTG": 24,
     "TP": 2
    },
-   "subjects": 23
+   "subjects": 22
   },
   {
    "parcel": "S_temporal_sup",
@@ -10577,17 +10567,17 @@
     "ITG": 3,
     "MTG": 101,
     "OCC": 11,
-    "STG": 23,
+    "STG": 15,
     "TP": 3
    },
-   "subjects": 22
+   "subjects": 21
   },
   {
    "parcel": "S_temporal_transverse",
    "channels": {
-    "STG": 13
+    "STG": 12
    },
-   "subjects": 6
+   "subjects": 5
   }
  ]
 }

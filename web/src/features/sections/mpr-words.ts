@@ -7,15 +7,23 @@ import { DESTRIEUX_LABELS } from '../../lib/core/catalog/destrieux-labels.ts';
 import { DESTRIEUX_LABELS_FR } from '../../lib/core/catalog/destrieux-labels.fr.ts';
 import { STRUCTURE_LABELS } from '../../lib/core/catalog/structure-groups.ts';
 import { STRUCTURE_LABELS_FR } from '../../lib/core/catalog/structure-groups.fr.ts';
-import { t } from '../../lib/core/i18n/index.ts';
+import { t, templateCopy } from '../../lib/core/i18n/index.ts';
 import * as mpr from '../../lib/core/i18n/areas/mpr.ts';
 import * as mri from '../../lib/core/i18n/areas/mri.ts';
 import type { AgreementCategory } from '../../lib/core/catalog/segmentation-agreement.ts';
 import type { MprPlane } from '../../lib/engine/api.ts';
 import type { Language, Region } from '../../lib/types/index.ts';
 
-/** The Linked MRI's wording, loaded with it rather than with the page (BUILD-15); English by default. */
-export const mprCopy = (lang: string): typeof mpr.en => (lang === 'fr' ? mpr.fr : mpr.en);
+/**
+ * The Linked MRI's wording, loaded with it rather than with the page (BUILD-15); English by default.
+ * On the MNI template (`mni`) the positions are its own millimetres, and named so.
+ */
+export function mprCopy(lang: string, mni = false): typeof mpr.en {
+  const copy = lang === 'fr' ? mpr.fr : mpr.en;
+  if (!mni) return copy;
+  const { cuts, mprNote, mprSpace } = templateCopy(lang);
+  return { ...copy, ras: cuts.at, space: mprSpace, note: () => mprNote };
+}
 
 /** The scan's tissue names, loaded with it too. */
 export const mriCopy = (lang: string): typeof mri.en => (lang === 'fr' ? mri.fr : mri.en);
@@ -51,6 +59,7 @@ export function readoutText(
   },
   lang: Language,
   cutName: string | null = null,
+  mni = false,
 ): { name: string; details: string[] } {
   let structure = sampleName(sample.name, lang);
   const cutSide = sample.cutRegion?.hemisphere;
@@ -65,7 +74,7 @@ export function readoutText(
     // Only the cerebral cortex already carries its side in the translated aseg name.
     if (!sample.name.endsWith('-Cerebral-Cortex')) structure += `, ${sides[asegSide]}`;
   }
-  const details = [mprCopy(lang).ras(position)];
+  const details = [mprCopy(lang, mni).ras(position)];
   if (structure) {
     const label = `aseg ${sample.labelId}`;
     details.push(cutName && cutName !== structure ? `${structure} (${label})` : label);

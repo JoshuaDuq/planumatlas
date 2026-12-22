@@ -7,6 +7,8 @@
 // anatomy's own files when asked for.
 import { sha256Hex } from '../assets/asset-cache.ts';
 import { SCAN_TRACT_CATALOG, SCAN_TRACT_FILES } from '../diffusion/scan-catalog.ts';
+import { en as statisticsEn } from '../i18n/areas/statistics.ts';
+import { isoDay } from '../iso-day.ts';
 import type { Region } from '../../types/index.ts';
 import {
   annotationName,
@@ -20,7 +22,6 @@ import { readGlb } from './glb.ts';
 import { isMgh, mghWithoutTags, NIFTI_HEADER_BYTES, writeNiftiHeader } from './mgh.ts';
 import {
   freesurferFile,
-  isoDay,
   PROVENANCE_FILE,
   vertexSurfaceFile,
   type ScanProvenance,
@@ -292,6 +293,9 @@ function surfaceFiles(
 
 const names = (entries: readonly ZipEntry[]) => entries.map(({ name }) => name).join(', ');
 
+/** `text` in lines of at most 100 characters, broken at ordinary spaces. */
+const wrapped = (text: string) => text.match(/.{1,100}(?: |$)/g)!.map((line) => line.trimEnd());
+
 /** What each file of the archive is. */
 function readme(
   statistics: ScanStatistics,
@@ -483,6 +487,7 @@ function readme(
         ]),
     '',
     `${subject ? 'Read' : 'Estimated'} in a browser by a research method. Not for diagnosis, treatment or any clinical decision.`,
+    ...(subject ? [] : [...wrapped(statisticsEn.tested), ...wrapped(statisticsEn.asymmetry)]),
     'https://planumatlas.com/docs/features/your-scan.html',
     '',
   );

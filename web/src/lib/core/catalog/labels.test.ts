@@ -140,7 +140,8 @@ test('NextBrain’s abbreviations are capitals, and only whole words of them', (
     labelOf({ atlas: 'nextbrain', kind: 'structure', source_label_id, source_name }).name;
   assert.equal(english(379, 'stratum_oriens_of_caudal_ca1'), 'Stratum oriens of caudal CA1');
   assert.equal(english(379, 'medial_portion_of_sth'), 'Medial portion of STH');
-  assert.equal(english(379, 'molecular_layer_of_pva'), 'Molecular layer of pva');
+  // The caudal ventrolateral nucleus is not VL with a letter after it.
+  assert.equal(english(350, 'dorsal_subdivision_of_vlc'), 'Dorsal subdivision of vlc');
 });
 
 test('NextBrain spells the densocellular division correctly and preserves the source alias', () => {

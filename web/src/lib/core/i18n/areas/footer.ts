@@ -67,7 +67,7 @@ export const en = {
   registered: 'Registered group maps',
   landing: (space: string) => `Fine structures through registration (${space})`,
   landingNote: (structures: string, median: string, p90: string) =>
-    `The template’s own ${structures} fine structures, carried by the published registration, land a median ${median} from this brain’s own, nine in ten within ${p90}. An upper bound: it includes the disagreement between two segmentations.`,
+    `The template’s own ${structures} fine structures, carried by the published registration, land a median ${median} from this brain’s own, nine in ten within ${p90}. That distance includes the disagreement between two segmentations.`,
   landingOverlap: (classes: readonly string[]) =>
     `Median overlap (Dice) by the structure’s volume: ${classes.join(', ')}.`,
   landingClass: (dice: string, under: string | null) =>
@@ -107,6 +107,7 @@ export const en = {
     spinalCord: 'Spinal cord',
     function: 'Function',
     deficit: 'Deficit',
+    tour: 'Circuit tour',
     tracts: 'Tracts',
     strokeCases: 'Stroke cases',
     visualField: 'Visual field map',
@@ -191,7 +192,7 @@ export const fr: typeof en = {
   registered: 'Cartes de groupe recalées',
   landing: (space: string) => `Structures fines à travers le recalage (${space})`,
   landingNote: (structures: string, median: string, p90: string) =>
-    `Les ${structures} structures fines du gabarit, portées par le recalage publié, tombent à une distance médiane de ${median} de celles de ce cerveau, neuf sur dix à moins de ${p90}. Une borne supérieure\u202f: elle comprend le désaccord entre deux segmentations.`,
+    `Les ${structures} structures fines du gabarit, portées par le recalage publié, tombent à une distance médiane de ${median} de celles de ce cerveau, neuf sur dix à moins de ${p90}. Cette distance comprend le désaccord entre deux segmentations.`,
   landingOverlap: (classes: readonly string[]) =>
     `Recouvrement médian (Dice) selon le volume de la structure\u202f: ${classes.join(', ')}.`,
   landingClass: (dice: string, under: string | null) =>
@@ -230,6 +231,7 @@ export const fr: typeof en = {
     spinalCord: 'Moelle épinière',
     function: 'Fonction',
     deficit: 'Déficit',
+    tour: 'Parcours guidé',
     tracts: 'Faisceaux',
     strokeCases: 'Cas d’AVC',
     visualField: 'Carte du champ visuel',

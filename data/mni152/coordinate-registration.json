@@ -35,5 +35,27 @@
     }
   },
   "alternatives": {},
-  "method": "mri_synthmorph register -m joint (skull-stripped template \u2192 brain.mgz); SynthSeg --parc --robust reads the template, carried by apply -m nearest onto aseg's grid and scored against aseg. A published field samples the inverse warp every 1.5 mm over the template's brain dilated 4 mm."
+  "published_offsets": {
+    "spm12": {
+      "against": {
+        "mni152nlin2009casym": {
+          "cortex_offset_mm": {
+            "median": 2.5307,
+            "p95": 4.5437,
+            "max": 7.1737
+          },
+          "sphere_overlap": {
+            "median": 0.89,
+            "p10": 0.7152
+          },
+          "subcortical_offset_mm": {
+            "median": 1.2867,
+            "p95": 2.5261,
+            "max": 3.7717
+          }
+        }
+      }
+    }
+  },
+  "method": "mri_synthmorph register -m joint (skull-stripped template \u2192 brain.mgz); SynthSeg --parc --robust reads the template, carried by apply -m nearest onto aseg's grid and scored against aseg. A published field samples the inverse warp every 1.5 mm over the template's brain dilated 4 mm. The published spaces are compared through their fields, at the cortex and deep grey of the first template's own FreeSurfer reconstruction; on the template itself the distances are in its own millimetres."
 }

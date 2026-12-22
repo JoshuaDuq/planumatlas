@@ -1,8 +1,11 @@
 """NextBrain histological labels for one brain, on their own grid in its surface RAS."""
 
+import csv
 import gzip
 import hashlib
+import json
 import re
+from functools import cache
 
 import nibabel as nib
 import numpy as np
@@ -30,6 +33,12 @@ PROCEDURE_SCRIPTS = {
 HEMISPHERE_OFFSET = 10000
 
 BACKGROUND = 0
+
+# Its `labels` hold each code's Dice between the published atlas and the simplified one.
+DONOR_SECTIONS = ROOT / "data/donor-sections.json"
+
+# The columns of the volumes scripts/segment_nextbrain.py records (`volumes_path`).
+VOLUME_FIELDS = ("index", "name", "volume_mm3")
 
 # NextBrain reuses FreeSurfer's right-hemisphere cortical label block (2001-2035)
 # for both hemispheres, so every published cortical name contains this fragment
@@ -78,8 +87,46 @@ def merges(config):
 
 def merge_notes(config, index):
     """The reader's note on a label drawn from several NextBrain labels; None for any other."""
-    base = index - HEMISPHERE_OFFSET if index > HEMISPHERE_OFFSET else index
+    base = index % HEMISPHERE_OFFSET
     return next((merge["notes"] for merge in merges(config) if merge["label"] == base), None)
+
+
+@cache
+def published_atlas_dice(path=DONOR_SECTIONS):
+    """Each label's Dice between NextBrain's published atlas and the simplified one, where it is under
+    the floor scripts/build_donor_sections.py sets for naming the same region in both."""
+    record = json.loads(path.read_text(encoding="utf-8"))
+    return {
+        int(code): label["same_code_dice"] for code, label in record["labels"].items()
+        if label["same_code_dice"] < record["correspondence_floor"]
+    }
+
+
+def region_notes(config, labels, own=None):
+    """The reader's note on a region drawn from `labels`: its `own`, then what is known of them here.
+
+    `label_notes` holds for the simplified atlas on every brain, `subject_label_notes` for one brain's
+    segmentation; each applies to its labels alone or together. A label drawn alone also says where
+    the simplified atlas departs from the published one. A warped atlas is not the simplified one.
+    """
+    if not has_posteriors(config):
+        return own
+    settings = config[ATLAS_ID]
+    codes = {label % HEMISPHERE_OFFSET for label in labels}
+    notes = [own] if own else []
+    notes += [
+        entry["notes"]
+        for entry in (*settings["label_notes"], *settings.get("subject_label_notes", ()))
+        if codes <= set(entry["labels"])
+    ]
+    dice = published_atlas_dice().get(next(iter(codes))) if len(codes) == 1 else None
+    if dice is not None:
+        text = {"en": f"{dice:.2f}", "fr": f"{dice:.2f}".replace(".", ",")}
+        notes.append({
+            lang: sentence.format(dice=text[lang])
+            for lang, sentence in settings["published_atlas_note"].items()
+        })
+    return {lang: " ".join(note[lang] for note in notes) for lang in ("en", "fr")} if notes else None
 
 
 def relabel(labels, merges):
@@ -118,6 +165,86 @@ def paths(config):
 
 def is_declared(config):
     return declares(config, "nextbrain")
+
+
+def has_posteriors(config):
+    """Only a subject segmentation has posteriors; a warped atlas has none."""
+    return config[ATLAS_ID]["procedure"] == SUBJECT_SEGMENTATION
+
+
+def volumes_path(config):
+    settings = config[ATLAS_ID]
+    return settings["directory"] / settings["volumes"]
+
+
+def posterior_volumes(config):
+    """NextBrain's own volume of each label (mm³): its summed posteriors, a merge's parts together.
+
+    A thin label shares its voxels with its neighbours' posteriors and wins few of them outright,
+    so a count of the voxels it wins, which is all a surface can draw, can hold a tenth of it.
+    """
+    with open(volumes_path(config), newline="", encoding="utf-8") as file:
+        volumes = {int(row["index"]): float(row["volume_mm3"]) for row in csv.DictReader(file)}
+    for merge in merges(config):
+        for offset in (0, HEMISPHERE_OFFSET):
+            volumes[merge["label"] + offset] = sum(
+                volumes.pop(label + offset) for label in merge["labels"]
+            )
+    return volumes
+
+
+def add_posterior_volumes(config, regions):
+    """`posterior_volume_mm3` on every NextBrain region and on every teaching unit made of them.
+
+    Set on the manifest's records after their meshes are added, as placements are.
+    """
+    if not has_posteriors(config):
+        return
+    volumes = posterior_volumes(config)
+    for region in regions:
+        labels = nextbrain_labels(region)
+        if labels:
+            region["posterior_volume_mm3"] = round(sum(volumes[label] for label in labels), 3)
+
+
+def nextbrain_labels(region):
+    """The NextBrain labels a region is drawn from; none for a region of another source."""
+    if region.get("atlas") == ATLAS_ID:
+        return [region["source_label_id"]]
+    return region["source_label_ids"] if region.get("source_atlas") == ATLAS_ID else []
+
+
+def validate_posterior_volumes(config, regions):
+    """The published posterior volumes against the recorded ones, and those against the label volume.
+
+    The two estimates differ label by label, most in thin labels, but not as a whole: a side whose
+    median ratio leaves 1 by more than the tolerance is not this segmentation's.
+    """
+    recorded = posterior_volumes(config) if has_posteriors(config) else {}
+    ratios = {"left": [], "right": []}
+    for region in regions:
+        labels = nextbrain_labels(region) if recorded else []
+        if bool(labels) != ("posterior_volume_mm3" in region):
+            raise ValueError(f"Posterior volume missing or out of place: {region['id']}")
+        if not labels:
+            continue
+        volume = region["posterior_volume_mm3"]
+        if volume != round(sum(recorded[label] for label in labels), 3):
+            raise ValueError(f"Posterior volume disagrees with NextBrain's: {region['id']}")
+        if region["atlas"] == ATLAS_ID:
+            ratios[region["hemisphere"]].append(volume / region["segmentation_volume_mm3"])
+    if not recorded:
+        return None
+    tolerance = config["validation"]["posterior_volume_tolerance"]
+    medians = {side: float(np.median(values)) for side, values in ratios.items()}
+    if any(abs(median - 1) > tolerance for median in medians.values()):
+        raise ValueError(f"NextBrain's posterior volumes are not this label volume's: {medians}")
+    ratios = np.concatenate(list(ratios.values()))
+    return {
+        "median_ratio_to_drawn": medians,
+        "labels": len(ratios),
+        "labels_drawn_under_half": int(np.count_nonzero(ratios > 2)),
+    }
 
 
 def verify_procedure(config, provenance):
@@ -298,7 +425,7 @@ def build_regions(config, skip=()):
             "segmentation_volume_mm3": count * grid.voxel_volume_mm3,
             **placed[index],
         }
-        notes = merge_notes(config, index)
+        notes = region_notes(config, [index], merge_notes(config, index))
         if notes:
             region["notes"] = notes
         composition = shares.get(region["id"])

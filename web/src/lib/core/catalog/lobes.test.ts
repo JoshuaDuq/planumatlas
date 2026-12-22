@@ -49,6 +49,19 @@ test('a region’s lobe is the group its table lists it under', () => {
   assert.equal(lobe('S_calcarine'), 'Occipital');
 });
 
+test('the gyri beside the central sulcus are in one lobe, whichever atlas draws them', () => {
+  const lobe = (atlas: string, source_name: string) =>
+    lobeOf(asRegion({ atlas, kind: 'cortex', hemisphere: 'left', source_name }));
+  for (const [destrieux, desikan, julich] of [
+    ['G_precentral', 'precentral', 'Area 4a (PreCG)'],
+    ['G_postcentral', 'postcentral', 'Area 3b (PostCG)'],
+  ] as const) {
+    assert.equal(lobe('desikan', desikan), lobe('destrieux', destrieux), desikan);
+    assert.equal(lobe('julich', julich), lobe('destrieux', destrieux), julich);
+  }
+  assert.equal(lobe('desikan', 'paracentral'), lobe('destrieux', 'G_and_S_paracentral'));
+});
+
 test('the key lists the atlas’s lobes front to back, named as the list names them', () => {
   assert.deepEqual(
     lobeRows(regions, 'destrieux', 'en').map((row) => row.label),

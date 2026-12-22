@@ -3,8 +3,10 @@
  * a lobe for navigation.
  *
  * The lobe is a navigation aid, not a measured boundary: several of these
- * regions straddle a lobar border by definition, and the perirolandic entries
- * are grouped as "Central" rather than forced into frontal or parietal.
+ * regions straddle a lobar border by definition, and the three that span the
+ * frontal and parietal lobes (the paracentral lobule, the subcentral gyrus and
+ * the central sulcus) are grouped as "Central". The precentral gyrus is frontal
+ * and the postcentral gyrus parietal, in Desikan-Killiany and Julich-Brain too.
  * `aliases` are alternative names people search by. They are nomenclature, not
  * functional claims, so no entry maps an anatomical structure onto a
  * functional area.

@@ -52,6 +52,8 @@ export const en = {
   mriNote:
     'The linked MRI opens at a point in the landmark near its centroid. MRI labels can use a different atlas.',
   streamlines: (bundle: string, dataset: string) => `Streamlines: ${bundle}, ${dataset}`,
+  tractMisses: (bundle: string) =>
+    `Streamlines: none drawn. ${bundle} does not join these landmarks on MGH CDMD sub_013 or on the MNI template.`,
   step: (index: number, total: number) => `Landmark ${index + 1} of ${total}`,
   stepShort: (index: number, total: number) => `${index + 1} of ${total}`,
   inCircuits: 'Guided circuits',
@@ -125,6 +127,8 @@ export const fr: typeof en = {
   mriNote:
     'À l’ouverture de l’IRM liée, le réticule se trouve dans le repère, près de son centroïde. Les étiquettes IRM peuvent utiliser un autre atlas.',
   streamlines: (bundle: string, dataset: string) => `Trajectoires\u202f: ${bundle}, ${dataset}`,
+  tractMisses: (bundle: string) =>
+    `Trajectoires\u202f: aucune n’est tracée. ${bundle} ne relie ces repères ni sur MGH CDMD sub_013 ni sur le gabarit MNI.`,
   step: (index: number, total: number) => `Repère ${index + 1} sur ${total}`,
   stepShort: (index: number, total: number) => `${index + 1} sur ${total}`,
   inCircuits: 'Parcours guidés',

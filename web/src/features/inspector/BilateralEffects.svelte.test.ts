@@ -35,3 +35,20 @@ test('a pooled study shows one value for both sides, a lateralised one a value p
   expect(row('Autism').querySelector('.pooled')!.textContent).toContain('one value');
   expect(row('Schizophrenia').querySelector('.pooled')).toBeNull();
 });
+
+test('the volume tables show ten studies, the withheld one by its reason and not as a failure', async () => {
+  await render(BilateralEffects, {
+    open: true,
+    manifest: manifest as unknown as Manifest,
+    data: effects as unknown as DisorderEffects,
+    reported: 'aseg:left:10',
+    lang: 'en',
+    onpaint: null,
+    painted: null,
+    onregion: () => {},
+  });
+  await expect.poll(() => document.querySelectorAll('dialog[open] .rows section').length).toBe(10);
+  const dialog = document.querySelector('dialog[open]')!;
+  expect(dialog.textContent).toContain('Autism spectrum disorder: volumes withheld.');
+  expect(dialog.querySelector('[role=alert]')).toBeNull();
+});

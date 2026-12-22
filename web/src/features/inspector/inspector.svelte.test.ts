@@ -33,8 +33,12 @@ import '../../app/layout.css';
 import ConnectivitySection from './ConnectivitySection.svelte';
 import DomainSection from './DomainSection.svelte';
 import NetworkSection from './NetworkSection.svelte';
+import { loadAgreementSection } from './agreement-section.svelte.ts';
+import { loadBoundarySection } from './boundary-section.svelte.ts';
+import { loadConnectivitySection } from './connectivity-section.svelte.ts';
 import { loadFtractSection } from './ftract-section.svelte.ts';
 import { loadReceptorSection } from './receptor-section.svelte.ts';
+import { loadStimulationSection } from './stimulation-section.svelte.ts';
 import Fixture from './inspector-test-support.svelte';
 
 const V1 = 'hcp-mmp:left:1';
@@ -133,7 +137,7 @@ describe('selected region', () => {
     ]);
     const facts = root().querySelector('dl.facts')!;
     expect([...facts.querySelectorAll('dt')].map(text)).toEqual([
-      'Surface area',
+      'Pial surface area',
       'Centroid (surface RAS)',
       'Source label',
     ]);
@@ -926,7 +930,7 @@ describe('evidence sections', () => {
     await userEvent.click(fold.querySelector<HTMLElement>('.show-all')!);
     expect(text(fold)).toMatch(/Groupe clinique % de la région \d+ z/);
     // A clinical group listed brings its caveat.
-    expect(text(fold)).toContain('La carte montre où elles rapportent une activation');
+    expect(text(fold)).toContain('La carte montre où elles rapportent des coordonnées');
   });
 
   test('REGION-6 · a term behind Show all is returned to: its list unfolded, its scroll and its focus', async () => {
@@ -1086,6 +1090,8 @@ describe('evidence sections', () => {
 });
 
 describe('boundary certainty', () => {
+  beforeEach(() => loadBoundarySection());
+
   // Right rostral VPL: fourteen rated neighbours, three of them soft.
   const VPL = 'nextbrain:right:10394';
   const rated = (id: string) =>
@@ -1143,6 +1149,8 @@ describe('boundary certainty', () => {
 });
 
 describe('segmentation agreement', () => {
+  beforeEach(() => loadAgreementSection());
+
   const published = agreementFile as unknown as SegmentationAgreement;
   // The left amygdala: validation's documented exception, where the two disagree most.
   const amygdala = published.structures.find(
@@ -1486,9 +1494,16 @@ describe('receptor densities', () => {
     expect(text(section('Receptor densities'))).toContain(
       'D1 SD withheld (published as 863): The published SD equals the same file',
     );
+    // Its paper found the hemispheres to differ; the pooled values do not show it.
+    expect(text(section('Receptor densities'))).toContain(
+      'Ruland et al. (2022) report major differences between the hemispheres',
+    );
     await screen.rerender({ regionId: PF });
     expect(text(row(section('Receptor densities'), 'α2')!)).toBe('α2 837 ± —, no SD');
     expect(text(section('Receptor densities'))).toContain('No SD published for α2.');
+    expect(text(section('Receptor densities'))).not.toContain(
+      'differences between the hemispheres',
+    );
   });
 
   test('a deep structure takes the fingerprint of what was measured; a region without one has no section', async () => {
@@ -1514,7 +1529,9 @@ describe('receptor densities', () => {
 });
 
 describe('stimulation responses', () => {
-  const TRIANGULAR = 'destrieux:left:14'; // takes LFC from 92 of its cortical channels
+  beforeEach(() => loadStimulationSection());
+
+  const TRIANGULAR = 'destrieux:left:14'; // takes LFC from 91 cortical channels
   const LATERAL_SULCUS = 'destrieux:left:41'; // mixed channels: no label
   const rows = (details: Element) => [...details.querySelectorAll('.stimulation-row')].map(text);
 
@@ -1530,7 +1547,7 @@ describe('stimulation responses', () => {
     expect(outbound[0]).toBe('Middle thalamus 75% 167 of 223 pairs · 12 people');
     expect(outbound.at(-2)).toBe('Frontal pole no rate 39 of 45 pairs · 1 person');
     expect(text(responses)).toContain(
-      'Takes the authors’ label Lateral frontal cortex: 92% of the 92 cortical channels from 21 people',
+      'Takes the authors’ label Lateral frontal cortex: 92% of the 91 cortical channels from 20 people',
     );
     expect([...responses.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual([
       'https://doi.org/10.1038/s41593-025-02009-x',
@@ -1551,7 +1568,7 @@ describe('stimulation responses', () => {
       [...page.getByRole('radiogroup', { name: 'Thalamic site' }).element().children].map(text),
     ).toEqual(['Anterior', 'Middle', 'Posterior']);
     await userEvent.click(page.getByRole('radio', { name: 'Posterior thalamus' }));
-    expect(rows(responses)[0]).toBe('Posterior thalamus 88% 67 of 76 pairs · 18 people');
+    expect(rows(responses)[0]).toBe('Middle thalamus 81% 39 of 48 pairs · 12 people');
     expect(text(responses)).toContain('Not tested: Insula–lateral frontal border.');
     expect(text(responses)).toContain('grouped thalamic contacts by position, not by nucleus');
     expect(text(responses)).toContain(
@@ -1573,6 +1590,8 @@ describe('stimulation responses', () => {
 });
 
 describe('Functional connectivity', () => {
+  beforeEach(() => loadConnectivitySection());
+
   const AREA_45 = 'julich:left:1';
   const AREA_44 = 'julich:left:2';
   const HEADING = 'Functional connectivity (resting fMRI)';
@@ -1670,7 +1689,7 @@ describe('Brain differences in disorders', () => {
       'Left temporal lobe epilepsy with hippocampal sclerosis smaller −1.73',
       '22q11.2 deletion syndrome smaller −0.79',
       'Schizophrenia smaller −0.43',
-      'Bipolar disorder smaller · bipolar I disorder −0.20',
+      'Bipolar disorder smaller · bipolar I disorder · both sides together −0.20',
     ]);
     expect(text(details)).toContain('Volume, patients minus controls (Cohen’s d)');
     expect(text(details)).toContain('5% false discovery rate');
@@ -1725,6 +1744,8 @@ describe('Brain differences in disorders', () => {
 });
 
 describe('F-TRACT stimulation responses', () => {
+  beforeEach(() => loadStimulationSection());
+
   const AREA_45 = 'julich:left:1';
   const AREA_6V1 = 'julich:left:117'; // carved by Julich-Brain 3.1 out of a 3.0 gap map
   const rows = (details: Element) => [...details.querySelectorAll('.stimulation-row')].map(text);

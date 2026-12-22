@@ -49,6 +49,13 @@ const associations = [
     title: { en: 'Repetition', fr: 'Répétition' },
     mappings: [{ region: 'destrieux:left:34', source_name: 'G_temp_sup-Lateral' }],
   },
+  {
+    id: 'fornix',
+    deficit: 'amnesia',
+    laterality: 'bilateral',
+    title: { en: 'Fornix', fr: 'Fornix' },
+    mappings: [],
+  },
 ] as never;
 
 /** The engine's lesion with each measurement held until the test settles it. */
@@ -101,6 +108,10 @@ function build(held = heldLesion()) {
   flushSync();
   return { store, ...held };
 }
+
+test('the findings with no region are counted, of all of them', () => {
+  expect(build().store.unmapped).toEqual({ count: 1, total: 3 });
+});
 
 test('a placement is drawn and measured at the chosen radius, its centre to a tenth of a millimetre', async () => {
   const { store, pending, shown } = build();

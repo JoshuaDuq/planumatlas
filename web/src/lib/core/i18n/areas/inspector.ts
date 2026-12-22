@@ -12,12 +12,14 @@ export const en = {
   hintStructures: 'Cortex is hidden. Internal structures are selectable.',
   hemisphere: 'Hemisphere',
   group: 'Lobe / System',
-  surfaceArea: 'Surface area',
+  surfaceArea: 'Pial surface area',
   // FreeSurfer's mean ± standard deviation over the region's vertices.
   meanThickness: 'Mean thickness',
   thicknessLoading: 'Loading thickness…',
   thicknessFailed: 'The thickness measurement could not be loaded.',
   volume: 'Volume',
+  // Under NextBrain's own volume, where the drawn label holds under half of it.
+  drawnVolume: (volume: string) => `${volume} drawn`,
   centroid: 'Centroid (surface RAS)',
   sourceLabel: 'Source label',
   // The datasheet's one closed row, its summary hinting at the area or volume.
@@ -77,7 +79,7 @@ export const en = {
   },
   constituentsHeading: 'Parts',
   constituentsNote:
-    'Union of source regions. Surface smoothed; volume measured from source voxels. Small regions without a surface appear on cuts.',
+    'Union of source regions. Surface smoothed; volume from the source segmentation. Small regions without a surface appear on cuts.',
   constituentCutOnly: 'Cut only',
 };
 
@@ -93,11 +95,12 @@ export const fr: typeof en = {
   hintStructures: 'Le cortex est masqué. Les structures internes sont sélectionnables.',
   hemisphere: 'Hémisphère',
   group: 'Lobe / Système',
-  surfaceArea: 'Surface',
+  surfaceArea: 'Surface piale',
   meanThickness: 'Épaisseur moyenne',
   thicknessLoading: 'Chargement de l’épaisseur…',
   thicknessFailed: 'Impossible de charger la mesure d’épaisseur.',
   volume: 'Volume',
+  drawnVolume: (volume: string) => `${volume} représentés`,
   centroid: 'Centroïde (RAS de surface)',
   sourceLabel: 'Étiquette source',
   measurements: 'Mesures',
@@ -154,6 +157,6 @@ export const fr: typeof en = {
   },
   constituentsHeading: 'Parties',
   constituentsNote:
-    'Union de régions sources. Surface lissée\u202f; volume mesuré sur les voxels sources. Les petites régions sans surface apparaissent en coupe.',
+    'Union de régions sources. Surface lissée\u202f; volume issu de la segmentation source. Les petites régions sans surface apparaissent en coupe.',
   constituentCutOnly: 'Coupe seulement',
 };

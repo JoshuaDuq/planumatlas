@@ -1,4 +1,4 @@
-"""Brainstem arousal nuclei (Harvard Ascending Arousal Network Atlas 2.0), placed on this brain.
+"""Ten brainstem arousal nuclei: FreeSurfer's SegmentAAN, or the Harvard atlas 2.0 registered.
 
 scripts/register_arousal_nuclei.py writes the chosen method's nuclei beside the subject's
 MRI, as carried and kept to aseg's brainstem and VentralDC, with every method's checks. The build meshes
@@ -29,33 +29,42 @@ SEGMENT_AAN_SUFFIX = "v10"
 SEGMENT_AAN_RESOLUTION_MM = 0.375
 SHA256 = re.compile(r"[0-9a-f]{64}")
 
-NOTES = {
-    "en": "A group atlas drawn on a template from histology and ex-vivo MRI of other brains, "
-          "placed on this brain. A nucleus is a millimetre or two across: the mask marks about "
-          "where it lies, not its outline in this person.",
-    "fr": "Un atlas de groupe tracé sur un gabarit d’après l’histologie et l’IRM ex vivo d’autres "
-          "cerveaux, placé sur ce cerveau. Un noyau mesure un ou deux millimètres : le masque "
-          "indique à peu près où il se trouve, pas son contour chez cette personne.",
+# How each method made the nuclei; EXTENTS says what a mask means, on this person or an average.
+ORIGINS = {
+    "synthmorph": {
+        "en": "A group atlas drawn on a template from histology and ex-vivo MRI of other brains, "
+              "registered to this brain.",
+        "fr": "Un atlas de groupe tracé sur un gabarit d’après l’histologie et l’IRM ex vivo "
+              "d’autres cerveaux, recalé sur ce cerveau.",
+    },
+    "segment-aan": {
+        "en": "Segmented on this MRI by FreeSurfer’s SegmentAAN, with a prior traced on diffusion "
+              "MRI of five ex-vivo brains (Olchanyi et al. 2025).",
+        "fr": "Segmenté sur cette IRM par SegmentAAN (FreeSurfer), avec un a priori tracé sur l’IRM "
+              "de diffusion de cinq cerveaux ex vivo (Olchanyi et al. 2025).",
+    },
 }
-TEMPLATE_NOTES = {
-    "en": "A group atlas drawn on a template from histology and ex-vivo MRI of other brains, "
-          "placed on this average brain. A nucleus is a millimetre or two across: the mask marks "
-          "about where it lies, not an outline seen in this scan.",
-    "fr": "Un atlas de groupe tracé sur un gabarit d’après l’histologie et l’IRM ex vivo d’autres "
-          "cerveaux, placé sur ce cerveau moyen. Un noyau mesure un ou deux millimètres : le masque "
-          "indique à peu près où il se trouve, pas un contour visible sur cette image.",
+EXTENTS = {
+    "individual": {
+        "en": "The mask marks about where the nucleus lies, not its outline in this person.",
+        "fr": "Le masque indique à peu près où se trouve le noyau, pas son contour chez cette personne.",
+    },
+    "template": {
+        "en": "The mask marks about where the nucleus lies, not an outline seen in this scan.",
+        "fr": "Le masque indique à peu près où se trouve le noyau, pas un contour visible sur cette image.",
+    },
 }
 
 
 def read_definition(path=DEFINITION):
     definition = yaml.safe_load(path.read_text(encoding="utf-8"))
-    for field in ("label", "citations", "pmids", "family"):
+    for field in ("pmids", "family", "segment_aan_dice"):
         if not definition.get(field):
             raise ValueError(f"Arousal nuclei need a {field}")
     for method in METHODS:
         terms = definition["methods"][method]
-        if set(terms) != {"license", "license_file", "attribution", "citations"} or not all(terms.values()):
-            raise ValueError(f"The {method} method needs exactly a license, its file, an attribution and citations")
+        if set(terms) != {"label", "license", "license_file", "attribution", "citations"} or not all(terms.values()):
+            raise ValueError(f"The {method} method needs exactly a label, a license, its file, an attribution and citations")
     for group in ("source", "template"):
         for kind, (name, digest) in definition[group]["files"].items():
             if not name or not SHA256.fullmatch(digest):
@@ -75,8 +84,11 @@ def read_definition(path=DEFINITION):
         seen.update(nucleus["codes"])
     if len(seen) != sum(len(nucleus["codes"]) for nucleus in definition["nuclei"]):
         raise ValueError("Two nuclei share a code")
-    if set(definition["acceptance"]["nextbrain"]) - {nucleus["id"] for nucleus in definition["nuclei"]}:
+    ids = {nucleus["id"] for nucleus in definition["nuclei"]}
+    if set(definition["acceptance"]["nextbrain"]) - ids:
         raise ValueError("The NextBrain check names a nucleus the atlas does not have")
+    if set(definition["segment_aan_dice"]) - ids:
+        raise ValueError("SegmentAAN's published Dice names a nucleus the atlas does not have")
     return definition
 
 
@@ -326,17 +338,43 @@ def exception_notes(config, definition):
     return notes
 
 
+def dice_notes(config, definition):
+    """What each nucleus SegmentAAN labels least reliably tells the reader, from its authors' validation."""
+    if report(config)["chosen"] != "segment-aan":
+        return {}
+    return {
+        nucleus: {
+            "en": f"SegmentAAN agrees weakly with manual labels of this nucleus (Dice {dice:.2f} in ten controls).",
+            "fr": "SegmentAAN concorde peu avec le tracé manuel de ce noyau "
+                  f"(Dice {dice:.2f}".replace(".", ",") + " chez dix témoins).",
+        }
+        for nucleus, dice in definition["segment_aan_dice"].items()
+    }
+
+
+def nucleus_notes(config, definition):
+    """The note of each published nucleus: how it was made, its reliability, what its mask means."""
+    origin = ORIGINS[report(config)["chosen"]]
+    extent = EXTENTS["template" if template_space(config) else "individual"]
+    dice = dice_notes(config, definition)
+    excepted = exception_notes(config, definition)
+
+    def notes(unit, nucleus):
+        parts = [origin, dice.get(nucleus["id"]), extent, excepted.get(unit)]
+        return {lang: " ".join(part[lang] for part in parts if part) for lang in ("en", "fr")}
+
+    return notes
+
+
 def describer(config, definition):
     table = unit_table(definition)
     family = definition["family"]
-    excepted = exception_notes(config, definition)
-    notes = TEMPLATE_NOTES if template_space(config) else NOTES
+    notes = nucleus_notes(config, definition)
 
     def describe(code):
         nucleus, hemisphere = table[code]
         stem = nucleus["files"][0].split("_")[0]
         unit = region_id(nucleus, hemisphere)
-        exception = excepted.get(unit)
         return {
             "id": unit,
             "atlas": ATLAS_ID,
@@ -354,7 +392,7 @@ def describer(config, definition):
             "family_names": dict(family),
             "family_order": 0,
             "aliases": {lang: list(nucleus["aliases"][lang]) for lang in ("en", "fr")},
-            "notes": {lang: f"{notes[lang]} {exception[lang]}" for lang in notes} if exception else dict(notes),
+            "notes": notes(unit, nucleus),
         }, nucleus["color"]
 
     return describe
@@ -369,11 +407,11 @@ def layer(config, definition, built, regions, path):
     terms = definition["methods"][chosen]
     return {
         "id": ATLAS_ID,
-        "label": definition["label"],
+        "label": terms["label"],
         **built,
         "region_count": len(regions),
         "sha256": sha256(path),
-        "citations": [*definition["citations"], *terms["citations"]],
+        "citations": terms["citations"],
         "license": terms["license"],
         "license_file": f"../licenses/{terms['license_file']}",
         "attribution": terms["attribution"],
@@ -388,17 +426,27 @@ def limitations(config, definition):
     shared = chosen["nextbrain"]
     shares = {unit: entry["inside_envelope"] for unit, entry in chosen["nuclei"].items()}
     excepted = definition["acceptance"]["inside_envelope_exceptions"]
-    placement = (
-        "placed here by SynthMorph registration of FSL's MNI152 template to this brain"
+    source = (
+        "the Harvard Ascending Arousal Network Atlas 2.0: masks drawn on a template from histology and ex-vivo MRI of other brains, placed here by SynthMorph registration of FSL's MNI152 template to this brain"
         if recorded["chosen"] == "synthmorph"
-        else "placed here by FreeSurfer's SegmentAAN, a Bayesian segmentation of this brain's T1 against them"
+        else "a Bayesian segmentation of this brain's T1 by FreeSurfer's SegmentAAN, whose prior was traced on diffusion MRI of five ex-vivo brains (Olchanyi et al. 2025)"
+    )
+    weakest = (
+        [
+            "Against manual labels in ten controls, SegmentAAN's Dice was "
+            + ", ".join(f"{dice:.2f} for the {nucleus.replace('-', ' ')}" for nucleus, dice in definition["segment_aan_dice"].items())
+            + ", and over 0.5 on average for the other seven nuclei (Olchanyi et al. 2025)."
+        ]
+        if recorded["chosen"] == "segment-aan"
+        else []
     )
     average = template_space(config)
     whose = "nuclei seen in this average brain" if average else "this person's nuclei"
     outline = "an outline seen in this scan" if average else "its outline in this person"
     return [
-        f"Arousal nuclei are the Harvard Ascending Arousal Network Atlas 2.0: masks drawn on a template from histology and ex-vivo MRI of other brains, {placement}. They are not {whose}.",
-        f"Each nucleus is a millimetre or two across: a mask marks about where it lies, not {outline}. The masks are not probabilistic.",
+        f"Arousal nuclei are {source}. They are not {whose}.",
+        f"Each mask marks about where a nucleus lies, not {outline}. The masks are not probabilistic.",
+        *weakest,
         "Of the ten nuclei, this brain's own NextBrain segmentation also labels three; the carried masks' centroids lie "
         + ", ".join(f"{entry['centroid_distance_mm']:g} mm ({nucleus.replace('-', ' ')}, Dice {entry['dice']:.2f})"
                     for nucleus, entry in shared.items())

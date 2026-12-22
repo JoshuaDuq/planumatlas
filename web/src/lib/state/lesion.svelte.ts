@@ -113,6 +113,11 @@ export function createLesionStore({
         deficitGroup,
       ),
   );
+  /** The findings no placement can reach, of all of them. */
+  const unmapped = {
+    count: associations.filter(({ mappings }) => !mappings.length).length,
+    total: associations.length,
+  };
   const names = new Map(domains.domains.map((row) => [row.id, { en: row.name, fr: row.name_fr }]));
   const paint = $derived.by((): LesionPaint | null => {
     if (mode === 'lesion' || !findings || !functions || !sphere) return null;
@@ -220,6 +225,7 @@ export function createLesionStore({
   }
 
   return {
+    unmapped,
     get sphere() {
       return sphere;
     },

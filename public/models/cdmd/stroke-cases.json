@@ -84,7 +84,7 @@
       "id": "M2001",
       "aq": 87.1,
       "type": "Anomic",
-      "scan_day": 1076,
+      "scan_day": 1253,
       "test_day": 895,
       "volume_cm3": 201.8,
       "regions": {
@@ -408,7 +408,7 @@
       "id": "M2002",
       "aq": 72.6,
       "type": "Broca",
-      "scan_day": 1440,
+      "scan_day": 1441,
       "test_day": 3682,
       "volume_cm3": 161.3,
       "regions": {
@@ -665,7 +665,7 @@
       "id": "M2004",
       "aq": 89.4,
       "type": "Anomic",
-      "scan_day": 524,
+      "scan_day": 755,
       "test_day": 408,
       "volume_cm3": 65.8,
       "regions": {
@@ -795,7 +795,7 @@
       "id": "M2005",
       "aq": 54.8,
       "type": "Broca",
-      "scan_day": 520,
+      "scan_day": 1034,
       "test_day": 4334,
       "volume_cm3": 60.3,
       "regions": {
@@ -952,7 +952,7 @@
       "id": "M2006",
       "aq": 85.8,
       "type": "Anomic",
-      "scan_day": 1773,
+      "scan_day": 2381,
       "test_day": 5415,
       "volume_cm3": 111.4,
       "regions": {
@@ -1188,7 +1188,7 @@
       "id": "M2007",
       "aq": 26.1,
       "type": "Broca",
-      "scan_day": 6329,
+      "scan_day": 6330,
       "test_day": 7998,
       "volume_cm3": 308.7,
       "regions": {
@@ -1573,7 +1573,7 @@
       "id": "M2009",
       "aq": 21.3,
       "type": "Broca",
-      "scan_day": 2815,
+      "scan_day": 2830,
       "test_day": 2807,
       "volume_cm3": 69.0,
       "regions": {
@@ -1737,7 +1737,7 @@
       "id": "M2011",
       "aq": 16.5,
       "type": "Broca",
-      "scan_day": 268,
+      "scan_day": 339,
       "test_day": 1422,
       "volume_cm3": 82.8,
       "regions": {
@@ -2091,7 +2091,7 @@
       "id": "M2013",
       "aq": 93.3,
       "type": "Anomic",
-      "scan_day": 136,
+      "scan_day": 195,
       "test_day": 202,
       "volume_cm3": 13.9,
       "regions": {
@@ -2166,7 +2166,7 @@
       "id": "M2014",
       "aq": 94.0,
       "type": "None",
-      "scan_day": 291,
+      "scan_day": 322,
       "test_day": 1958,
       "volume_cm3": 73.6,
       "regions": {
@@ -2330,7 +2330,7 @@
       "id": "M2015",
       "aq": 57.4,
       "type": "Conduction",
-      "scan_day": 367,
+      "scan_day": 409,
       "test_day": 367,
       "volume_cm3": 51.3,
       "regions": {
@@ -2521,7 +2521,7 @@
       "id": "M2016",
       "aq": 30.9,
       "type": "Broca",
-      "scan_day": 5378,
+      "scan_day": 2721,
       "test_day": 5378,
       "volume_cm3": 367.8,
       "regions": {
@@ -3014,7 +3014,7 @@
       "id": "M2017",
       "aq": 55.6,
       "type": "Broca",
-      "scan_day": 1142,
+      "scan_day": 1141,
       "test_day": 4239,
       "volume_cm3": 196.7,
       "regions": {
@@ -3509,7 +3509,7 @@
       "id": "M2020",
       "aq": 86.2,
       "type": "Anomic",
-      "scan_day": 525,
+      "scan_day": 534,
       "test_day": 517,
       "volume_cm3": 91.1,
       "regions": {
@@ -3704,7 +3704,7 @@
       "id": "M2021",
       "aq": 95.2,
       "type": "None",
-      "scan_day": 1110,
+      "scan_day": 1076,
       "test_day": 1076,
       "volume_cm3": 18.1,
       "regions": {
@@ -3725,7 +3725,7 @@
       "id": "M2022",
       "aq": 91.3,
       "type": "Anomic",
-      "scan_day": 1108,
+      "scan_day": 1025,
       "test_day": 1025,
       "volume_cm3": 37.5,
       "regions": {
@@ -3887,7 +3887,7 @@
       "id": "M2023",
       "aq": 22.9,
       "type": "Broca",
-      "scan_day": 479,
+      "scan_day": 465,
       "test_day": 392,
       "volume_cm3": 239.3,
       "regions": {
@@ -4269,7 +4269,7 @@
       "id": "M2024",
       "aq": 44.5,
       "type": "Broca",
-      "scan_day": 305,
+      "scan_day": 291,
       "test_day": 926,
       "volume_cm3": 125.7,
       "regions": {
@@ -4512,7 +4512,7 @@
       "id": "M2025",
       "aq": 64.6,
       "type": "Broca",
-      "scan_day": 886,
+      "scan_day": 892,
       "test_day": 2022,
       "volume_cm3": 163.0,
       "regions": {
@@ -4897,7 +4897,7 @@
       "id": "M2027",
       "aq": 69.5,
       "type": "Conduction",
-      "scan_day": 195,
+      "scan_day": 175,
       "test_day": 268,
       "volume_cm3": 94.8,
       "regions": {
@@ -5418,7 +5418,7 @@
       "id": "M2030",
       "aq": 51.5,
       "type": "Broca",
-      "scan_day": 1454,
+      "scan_day": 1455,
       "test_day": 3839,
       "volume_cm3": 209.8,
       "regions": {
@@ -5736,7 +5736,7 @@
       "id": "M2031",
       "aq": 33.9,
       "type": "Wernicke",
-      "scan_day": 189,
+      "scan_day": 186,
       "test_day": 2362,
       "volume_cm3": 152.6,
       "regions": {
@@ -6010,7 +6010,7 @@
       "id": "M2032",
       "aq": 26.1,
       "type": "Broca",
-      "scan_day": 250,
+      "scan_day": 251,
       "test_day": 251,
       "volume_cm3": 200.3,
       "regions": {
@@ -7484,7 +7484,7 @@
       "id": "M2040",
       "aq": 52.9,
       "type": "Broca",
-      "scan_day": 207,
+      "scan_day": 212,
       "test_day": 2416,
       "volume_cm3": 243.7,
       "regions": {
@@ -7823,7 +7823,7 @@
       "id": "M2041",
       "aq": 16.32,
       "type": "Broca",
-      "scan_day": 872,
+      "scan_day": 873,
       "test_day": 969,
       "volume_cm3": 116.2,
       "regions": {

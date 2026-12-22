@@ -87,6 +87,23 @@ def test_the_lut_names_each_side_and_offsets_the_right(tmp_path):
     assert table[0][0] == "Unknown"
 
 
+def test_nextbrains_own_volumes_are_copied_under_each_sides_label(tmp_path):
+    table = {0: ("Unknown", [0] * 3), 48: ("Left-head_of_caudate", [0] * 3), 654: ("Left-olive", [0] * 3),
+             10048: ("Right-head_of_caudate", [0] * 3), 10654: ("Right-olive", [0] * 3)}
+    (tmp_path / "vols.left.csv").write_text("olive,head_of_caudate\n42.115894,2325.8296\n")
+    (tmp_path / "vols.right.csv").write_text("olive,head_of_caudate\n44.24538,2210.5\n")
+    path = tmp_path / "volumes.csv"
+    segment.write_volumes(tmp_path, table, path)
+    assert path.read_text().splitlines() == [
+        "index,name,volume_mm3",
+        "48,Left-head_of_caudate,2325.8296", "654,Left-olive,42.115894",
+        "10048,Right-head_of_caudate,2210.5", "10654,Right-olive,44.24538",
+    ]
+    (tmp_path / "vols.right.csv").write_text("olive,putamen\n44.24538,2210.5\n")
+    with pytest.raises(ValueError, match="vols.right.csv does not name"):
+        segment.write_volumes(tmp_path, table, path)
+
+
 def test_voxels_both_sides_label_go_where_freesurfer_splits_the_hemispheres(tmp_path):
     """FreeSurfer keeps SuperSynth's MNI x < 0 for the left, >= 0 for the right."""
     mri = tmp_path / "subject/mri"
@@ -167,7 +184,7 @@ def test_the_recorded_supersynth_qc_is_the_file_supersynth_wrote(anatomy):
         if source.get("anatomy") == anatomy
         and source.get("procedure", "").startswith("scripts/segment_nextbrain.py:")
     ]
-    assert len(recorded) == 3
+    assert len(recorded) == 4
     assert all(record == segment.supersynth_qc(work) for record in recorded)
 
 

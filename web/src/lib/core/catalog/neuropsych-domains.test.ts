@@ -18,6 +18,7 @@ import {
   matchingTerms,
   nearestName,
   neurosynthPage,
+  overviewAt,
   overviewDomains,
   revealedRegions,
   scoredRegion,
@@ -72,6 +73,7 @@ const partition = (): Fixture => ({
   unit_atlas: 'learning',
   units: { 'learning:left:amygdala': 'aseg:left:18' },
   threshold_z: 3,
+  association_z: 1.96,
   z_scale: [
     { from: 3, color: [30, 30, 30] },
     { from: 5, color: [50, 50, 50] },
@@ -116,17 +118,17 @@ const partition = (): Fixture => ({
   regions: {
     'hcp-mmp:left:1': [
       { domain: 'memory', z: 7.5 },
-      { domain: 'language', z: 3.2 },
+      { domain: 'language', z: 3.2, association: 4.4 },
     ],
     'hcp-mmp:right:1': [{ domain: 'language', z: 4.1 }],
-    'aseg:left:18': [{ domain: 'memory', z: 3.5 }],
+    'aseg:left:18': [{ domain: 'memory', z: 3.5, association: 3.9 }],
   },
   region_atlases: ['julich'],
   atlas_regions: {
     julich: {
       'julich:left:2': [
-        { domain: 'visual', z: 4.5 },
         { domain: 'language', z: 6.1 },
+        { domain: 'visual', z: 4.5, association: 5.2 },
       ],
     },
   },
@@ -157,7 +159,6 @@ test('an area lists its domains strongest first', () => {
 
 test('FUNC-40 · a region’s functions are listed by raw z, highest first, on HCP-MMP, structures and listed atlases', () => {
   const published = validateNeuropsychDomains(partition(), regions);
-  // Published by share of peak (memory, language); listed by z.
   assert.deepEqual(
     functionsAt(published, 'hcp-mmp:left:1').map((record) => [record.id, record.z]),
     [
@@ -210,7 +211,7 @@ test('FUNC-46 · a curated function or the overview paints on a listed atlas’s
       ['learning:left:amygdala', [30, 30, 30]],
     ],
   );
-  // The overview takes each area's first overview function, as on HCP-MMP.
+  // The overview takes the function marked on the atlas's own area, not the one highest on z.
   assert.deepEqual(
     domainPaint(published, ALL_DOMAINS, 'julich').colors.get('julich:left:2'),
     [7, 8, 9],
@@ -462,15 +463,16 @@ test('a domain’s areas are read from its table once, and equal a pass over the
   ]);
 });
 
-test('the overview paints each area its strongest domain, and one domain paints its every area by z band', () => {
+test('the overview paints each area the domain its association test favours, not the highest z, and one domain paints its every area by z band', () => {
   const published = validateNeuropsychDomains(partition(), regions);
   const all = domainPaint(published, ALL_DOMAINS);
   assert.equal(all.id, 'function:all');
+  // hcp-mmp:right:1 reaches language, whose association z there is below the floor.
+  assert.equal(overviewAt(published, 'hcp-mmp:right:1'), null);
   assert.deepEqual(
     [...all.colors],
     [
-      ['hcp-mmp:left:1', [4, 5, 6]],
-      ['hcp-mmp:right:1', [1, 2, 3]],
+      ['hcp-mmp:left:1', [1, 2, 3]],
       ['aseg:left:18', [4, 5, 6]],
       ['learning:left:amygdala', [4, 5, 6]],
     ],
@@ -497,22 +499,26 @@ test('the overview paints each area its strongest domain, and one domain paints 
   );
 });
 
-test('the overview draws an area as its strongest overview domain, passing over one shown only alone', () => {
-  const published = partition();
-  published.domains[1].overview = false;
-  validateNeuropsychDomains(published, regions);
+test('the overview draws an area as one domain at most, an overview domain whose association z reaches the floor', () => {
+  const alone = partition();
+  alone.domains[2].overview = false;
+  delete alone.atlas_regions.julich['julich:left:2'][1].association;
   assert.deepEqual(
-    overviewDomains(published).map((domain) => domain.id),
-    ['language', 'visual'],
+    overviewDomains(validateNeuropsychDomains(alone, regions)).map((domain) => domain.id),
+    ['language', 'memory'],
   );
-  // Memory is hcp-mmp:left:1's strongest domain, but not an overview one.
-  assert.deepEqual(
-    [...domainPaint(published, ALL_DOMAINS).colors.values()],
-    [
-      [1, 2, 3],
-      [1, 2, 3],
-    ],
-  );
+  for (const [id, change] of [
+    ['hcp-mmp:left:1', (p: Fixture) => (p.regions['hcp-mmp:left:1'][0].association = 5)],
+    ['aseg:left:18', (p: Fixture) => (p.regions['aseg:left:18'][0].association = 1.9)],
+    ['julich:left:2', (p: Fixture) => (p.domains[2].overview = false)],
+  ] as const) {
+    const published = partition();
+    change(published);
+    assert.throws(
+      () => validateNeuropsychDomains(published, regions),
+      new RegExp(`Invalid neuropsychological-domain assignment: ${id}`),
+    );
+  }
 });
 
 test('a sampled structure is scored like an area; another structure, or another atlas, is not', () => {

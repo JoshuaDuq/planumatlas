@@ -716,8 +716,8 @@ describe('the lobe key', () => {
       flushSync();
       expect(walks(), `${change}, then a camera preset`).toEqual([0, 0]);
     }
-    // Julich-Brain in French: eight lobes, no Lateral fissure (STAGE-66).
-    expect(shown()).toHaveLength(8);
+    // Julich-Brain in French: seven lobes, no Lateral fissure and no Central (STAGE-66).
+    expect(shown()).toHaveLength(7);
     expect(shown()).toContain('Pariétal');
   });
 });

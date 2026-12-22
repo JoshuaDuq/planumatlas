@@ -5,17 +5,19 @@
 -->
 <script lang="ts">
   import { tick } from 'svelte';
+  import { readoutOf } from '../../lib/core/coordinates/readout.ts';
   import { formatRas, withUnit } from '../../lib/core/format.ts';
-  import { t } from '../../lib/core/i18n/index.ts';
+  import { t, templateCopy } from '../../lib/core/i18n/index.ts';
   import type { LesionStore } from '../../lib/state/lesion.svelte.ts';
   import { LESION_RADIUS } from '../../lib/types/constants.ts';
-  import type { Language } from '../../lib/types/index.ts';
+  import type { CoordinateSpaces, Language } from '../../lib/types/index.ts';
   import ChoiceGroup from '../../lib/ui/ChoiceGroup.svelte';
   import RangeField from '../../lib/ui/RangeField.svelte';
   import MethodsLink from '../info/MethodsLink.svelte';
 
   let {
     lesion,
+    spaces,
     lang,
     placing,
     onPlacing,
@@ -23,6 +25,7 @@
     onReport,
   }: {
     lesion: LesionStore;
+    spaces?: CoordinateSpaces;
     lang: Language;
     /** A click on the brain places the lesion. */
     placing: boolean;
@@ -37,6 +40,7 @@
   const clickId = `lesion-click-${uid}`;
 
   const copy = $derived(t(lang, 'lesionTool'));
+  const readout = $derived(readoutOf(spaces));
   // A coordinate's sphere has its own section; a click here places a lesion in its stead.
   const placed = $derived(lesion.kind === 'lesion' ? lesion.sphere : null);
   const clicks = $derived(
@@ -77,7 +81,12 @@
   />
 </div>
 {#if placed}
-  <p class="centre">{formatRas(placed.centre, lang)}</p>
+  <p class="centre">
+    {(readout.mni ? templateCopy(lang) : copy).centre(
+      formatRas(readout.point([...placed.centre]), lang),
+    )}
+  </p>
+  {#if readout.mni}<p class="hint">{templateCopy(lang).lengths}</p>{/if}
   {#if !reportShown()}
     <div class="actions">
       <button type="button" class="stage-command" onclick={onReport}>{copy.showReport}</button>

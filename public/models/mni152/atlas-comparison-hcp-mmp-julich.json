@@ -13010,13 +13010,13 @@
     {
       "atlas": "hcp-mmp",
       "file": "cortex-hcp-mmp.glb",
-      "sha256": "3b98d5c3d4477a5ccce7152b6cf107ae9acacb78113bf43a0e25c876c67818a3",
+      "sha256": "bb3cccd0aa272b397aa86d121b5d1e32ba9571ae31735ee7250c9379c1c6dab0",
       "citation": "https://doi.org/10.1038/nature18933"
     },
     {
       "atlas": "julich",
       "file": "cortex-julich.glb",
-      "sha256": "008622769851f2aa01b458223c737e6d1b10b3a0cf736e0e46e29ab2ddc760d9",
+      "sha256": "f2f7d5b5745bbaf5f0f7a414f5c04c2641d004f1676b97ad0c3698d39228c0d8",
       "citation": "https://doi.org/10.1126/science.abb4588"
     }
   ],

@@ -1,6 +1,6 @@
 # Published coordinates
 
-A coordinate reported in a named Montreal Neurological Institute (MNI) template is carried onto one brain, subject `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD), through that template's registration and marked with a sphere of 5 mm radius (Fig. 1a). Two templates, MNI152NLin2009cAsym and SPM12's tissue probability maps, were registered to this brain with SynthMorph (FreeSurfer 8.2; Hoffmann et al. 2024, [doi:10.1162/imag_a_00197](https://doi.org/10.1162/imag_a_00197)), and each inverse warp is published as a displacement field on a 1.5 mm grid. After registration, 14 deep structures overlap this brain's own at a Dice overlap coefficient (Dice) of 0.80–0.92 and the cerebral cortex at 0.72–0.74, and a point carried to this brain and back returns within 0.06 mm at the median. The report gives each region's share of the sphere, never a single cortical parcel, because a single-parcel lookup from template space agreed with this brain's own parcellation for only about 60% of template cortex. The landing is a template location on one brain, not that person's activation. On the [MNI template](mni-template.md), which is MNI152NLin2009cAsym itself, a coordinate in that space is placed by the template's scale alone, with no field. The report then lists Julich-Brain's probabilities at the coordinate itself, read from its MNI152NLin2009cAsym maps.
+A coordinate reported in a named Montreal Neurological Institute (MNI) template is carried onto one brain, subject `sub_013` of the MGH Connectome Diffusion Microstructure Dataset (CDMD), through that template's registration and marked with a sphere of 5 mm radius (Fig. 1a). Two templates, MNI152NLin2009cAsym and SPM12's tissue probability maps, were registered to this brain with SynthMorph (FreeSurfer 8.2; Hoffmann et al. 2024, [doi:10.1162/imag_a_00197](https://doi.org/10.1162/imag_a_00197)), and each inverse warp is published as a displacement field on a 1.5 mm grid. After registration, 14 deep structures overlap this brain's own at a Dice overlap coefficient (Dice) of 0.80–0.92 and the cerebral cortex at 0.72–0.74, and a point carried to this brain and back returns within 0.06 mm at the median. The report gives each region's share of the sphere, never a single cortical parcel, because a single-parcel lookup from template space agreed with this brain's own parcellation at only 47% of points in template cortex. The landing is a template location on one brain, not that person's activation. On the [MNI template](mni-template.md), which is MNI152NLin2009cAsym itself, a coordinate in that space is placed by the template's scale alone, with no field, and positions are shown in that space's millimetres. The report then lists Julich-Brain's probabilities at the coordinate itself, read from its MNI152NLin2009cAsym maps.
 
 ```{figure} figures/published-coordinates-1-light.webp
 :alt: Three panels. a, an oblique view of the left side of a brain coloured by Destrieux regions with a small dashed ring and centre dot on the inferior frontal gyrus. b, a coronal cut seen from the front with the same ring on the left hemisphere's cut face. c, the report panel listing the entered coordinate, its landing, and the share of the sphere in each Destrieux region.
@@ -40,7 +40,9 @@ Each template's files were downloaded and checked against their SHA-256 checksum
 
 ### Scoring
 
-`mri_synthseg --parc --robust` labelled each template, and `mri_synthmorph apply -m nearest` carried the labels onto aseg's grid. The script then measured four quantities, the first three against CDMD's aseg. Hemisphere agreement is the share of lateralised tissue that lies on its own side. Dice was computed for 14 structures: thalamus, caudate, putamen, pallidum, hippocampus, amygdala and lateral ventricle on each side. Cortex Dice compares the carried cortex with aseg's. The round-trip distance, template → brain → template, was taken at every template brain voxel. An empty structure raises an error rather than scoring not-a-number (NaN), which would pass every limit. The acceptance limits were fixed in the configuration before any template was registered.
+`mri_synthseg --parc --robust` labelled each template, and `mri_synthmorph apply -m nearest` carried the labels onto aseg's grid. The script then measured four quantities, the first three against CDMD's aseg. Hemisphere agreement is the share of lateralised tissue that lies on its own side. Dice was computed for 14 structures: thalamus, caudate, putamen, pallidum, hippocampus, amygdala and lateral ventricle on each side. Cortex Dice compares the carried cortex with aseg's. The round-trip distance, template → brain → template, was taken at every template brain voxel. An empty structure raises an error rather than scoring not-a-number (NaN), which would pass every limit.
+
+The acceptance limits were set after a pilot on CDMD, made on 2026-10-31, had registered MNI152NLin2009cAsym and MNI152NLin6Asym, so they were not chosen blind for those two templates. The pilot's own criteria were set before it ran. One was missed: a point carried through the field took the label the carried image has there at 95.6% of points, under the 99% required, and 99.99% of the misses had that label within one voxel. The check was dropped because both readings round to 1 mm grids. Its measurements are stored in no published file.
 
 ### Field sampling
 
@@ -48,7 +50,9 @@ Nodes were laid on a 1.5 mm grid over the template's brain bounding box plus 4 m
 
 ### Unstated template
 
-MNI152NLin6Asym and MNI152Lin were registered and scored the same way. The same numbers read in each were compared with the MNI152NLin2009cAsym reading at that template's cortex and deep grey (offset median, p95, max). At 2,000 points sampled from that cortex (seed 0), the two readings were also compared by the overlap of the Schaefer-400 parcel shares of their 5 mm spheres. The parcels are this brain's own, given to each ribbon voxel from the nearest pial or white-surface vertex. The report records the same comparison against the SPM12 reading, to which no limit is applied. An unstated "MNI" reads as MNI152NLin2009cAsym.
+MNI152NLin6Asym and MNI152Lin were registered and scored the same way. The same numbers read in each were compared with the MNI152NLin2009cAsym reading at that template's cortex and deep grey (offset median, p95, max). At 2,000 points sampled from that cortex (seed 0), the two readings were also compared by the overlap of the Schaefer-400 parcel shares of their 5 mm spheres. The parcels are this brain's own, given to each ribbon voxel from the nearest pial or white-surface vertex. The registration report records the same comparison against the SPM12 reading, to which no limit is applied. An unstated "MNI" reads as MNI152NLin2009cAsym.
+
+SPM12, a published space, was compared with MNI152NLin2009cAsym in the same way on both brains (`published_offsets`). The two readings pass through the published fields, or on the MNI template through its own scale, at the cortex and deep grey of the template's FreeSurfer reconstruction. On the MNI template the distances are in the template's own millimetres.
 
 ### Placement
 
@@ -60,7 +64,9 @@ with trilinear weights $w_n$ and stored displacements $\mathbf{d}_n$, in the sam
 
 ### On the MNI template
 
-The template publishes one affine in place of a field (`coordinate_spaces.native_space`): a point $\mathbf{p}$ in MNI152NLin2009cAsym millimetres lands at $0.9\,\mathbf{p} + (-0.45,\ +15.75,\ -16.65)$ mm in the template's surface RAS (`placeNative`). A landing outside aseg's brain widened by 4 mm, the box from (−71, −87, −91) to (70, 89, 66) mm, is refused. A point in SPM12's space goes through a field registered onto the template as onto CDMD ([MNI template](mni-template.md#its-own-coordinate-space)). The sphere and its shares are then measured on the template's own label volumes.
+The template publishes one affine in place of a field (`coordinate_spaces.native_space`): a point $\mathbf{p}$ in MNI152NLin2009cAsym millimetres lands at $0.9\,\mathbf{p} + (-0.45,\ +15.75,\ -16.65)$ mm in the template's surface RAS (`placeNative`). A landing outside aseg's brain widened by 4 mm, the box from (−71, −87, −91) to (70, 89, 66) mm, is refused. A point in SPM12's space goes through a field registered onto the template as onto CDMD ([MNI template](mni-template.md#its-own-coordinate-space)). The sphere and its shares are then measured on the template's own label volumes. The sphere keeps its 5 mm radius at the drawn size, which is 5.6 mm in the template's own millimetres.
+
+Every position shown on the template is read back through the same affine, $(\mathbf{q} - \mathbf{t})/0.9$ (`readoutOf`), so a coordinate typed in MNI152NLin2009cAsym lands at the numbers typed. The scene, its geometry and its links stay in surface RAS.
 
 ### On a subject folder
 
@@ -74,11 +80,11 @@ The script stores every value of at least 1/255, rounded to 1/255. For each voxe
 
 ## Display
 
-**Coordinate**, under **Add** in the stage dock, takes three numbers and a **Template**. The numbers are read in any common print form: "−42, 22, 6", "(−42 22 6)", "[−42;22;6]" or tab-separated, with true minus signs accepted. The templates offered are MNI152NLin2009cAsym, SPM12 (TPM) and **MNI, template not stated**. Talairach is not accepted. On the MNI template only MNI152NLin2009cAsym and **MNI, template not stated** are offered, nothing is downloaded, and the report states that the landing is a location on an average brain. On a subject folder with its SynthMorph warp, **Space** offers the scan's own space, chosen first, and MNI152NLin2009cAsym, and the report says the landing comes from the folder's own registration, which Planum reads and does not run. Julich-Brain's probabilities are not listed on a scan.
+**Coordinate**, under **Add** in the stage dock, takes three numbers and a **Template**. The numbers are read in any common print form: "−42, 22, 6", "(−42 22 6)", "[−42;22;6]" or tab-separated, with true minus signs accepted. The templates offered are MNI152NLin2009cAsym, SPM12 (TPM) and **MNI, template not stated**. Talairach is not accepted. The MNI template offers the same three. Only SPM12 downloads a field there, and the report states that the landing is a location on an average brain. On a subject folder with its SynthMorph warp, **Space** offers the scan's own space, chosen first, and MNI152NLin2009cAsym, and the report says the landing comes from the folder's own registration, which Planum reads and does not run. Julich-Brain's probabilities are not listed on a scan.
 
 A field is downloaded once, on first use, and verified by its compressed and decoded SHA-256 checksums. On placement the cut crosshair moves to the landing. The active cut is moved through it or, with none, a coronal cut opens there, and the camera faces the cut (Fig. 1b). Most landings lie in sulci, the insula, the medial wall or beneath the cortex, which the outside of the brain does not show.
 
-The report opens with the entry, the landing in surface RAS and the tissue at the landing. The sphere's shares follow, a row per atlas whose closed line names the region with the largest share: each cortical atlas, the Yeo 7 networks, selected aseg structures (deep grey, brainstem and cerebellar cortex) and arterial territories (Fig. 1c). A peak placed from an overlay's cluster table is headed **Peak in** and the map's title. After **Count *n* bundles** is pressed, it adds the streamlines with a point within 5 mm of the landing, counted in the bundles on the sides the sphere reaches. A deep-grey structure is named only when the landing lies in it. For an unstated template the report names the template the coordinate was read as and lists each alternative's measured cortical offset (median and 95th percentile). No function, deficit or clinical finding is attached. **Download CSV** exports the entry, the placement and every share as comma-separated values (CSV).
+The report opens with the entry, the landing in surface RAS (in MNI152NLin2009cAsym millimetres on the MNI template) and the tissue at the landing. The sphere's shares follow, a row per atlas whose closed line names the region with the largest share: each cortical atlas, the Yeo 7 networks, selected aseg structures (deep grey, brainstem and cerebellar cortex) and arterial territories (Fig. 1c). A peak placed from an overlay's cluster table is headed **Peak in** and the map's title. After **Count *n* bundles** is pressed, it adds the streamlines with a point within 5 mm of the landing, counted in the bundles on the sides the sphere reaches. A deep-grey structure is named only when the landing lies in it. For an unstated template the report names the template the coordinate was read as and lists each alternative's measured cortical offset (median and 95th percentile). No function, deficit or clinical finding is attached. **Download CSV** exports the entry, the placement and every share as comma-separated values (CSV).
 
 Under **At the coordinate itself**, after the sphere's sections, **Julich-Brain probabilities** lists each area at least 10% probable at the entered coordinate. The most probable comes first, with its side. A gap map's row reads "not yet mapped". The values are the same on CDMD and the MNI template. The table and field are downloaded with the first coordinate that needs them and verified by their checksums. A coordinate in SPM12's space shows a note in place of the list. **Download CSV** adds each listed probability and the maps' version, dataset, licence and floor.
 
@@ -106,13 +112,13 @@ Each line shows all maps meeting the same display threshold as the single-point 
 
 SPM12's 1.5 mm nodes coincide with the TPM voxel lattice, so its grid error is rounding only.
 
-| Test | Criterion | MNI152NLin6Asym | MNI152Lin |
-| :--- | :--- | ---: | ---: |
-| Cortex offset from 2009cAsym reading, median / p95 | ≤ 2 / ≤ 5 mm | 1.56 / 3.20 mm | 1.70 / 3.19 mm |
-| 5 mm sphere Schaefer-parcel overlap, median | ≥ 0.8 | 0.90 | 0.89 |
-| Hemisphere agreement, cortex Dice | as above | 99.8%, 0.74 | 99.8%, 0.71 |
+| Test | Criterion | MNI152NLin6Asym | MNI152Lin | SPM12 (TPM) | SPM12 on the MNI template |
+| :--- | :--- | ---: | ---: | ---: | ---: |
+| Cortex offset from 2009cAsym reading, median / p95 | ≤ 2 / ≤ 5 mm | 1.56 / 3.20 mm | 1.70 / 3.19 mm | 2.32 / 4.21 mm | 2.53 / 4.54 mm |
+| 5 mm sphere Schaefer-parcel overlap, median | ≥ 0.8 | 0.90 | 0.89 | 0.87 | 0.89 |
+| Hemisphere agreement, cortex Dice | as above | 99.8%, 0.74 | 99.8%, 0.71 | 99.8%, 0.72 | 99.9%, 0.75 |
 
-The values of both tables are those of `data/cdmd/coordinate-registration.json`, which `coordinate_spaces` in `manifest.json` repeats. SPM12 read as MNI152NLin2009cAsym landed a median of 2.35 mm away, above the 2 mm limit, so it is a separate space (`config/coordinate-spaces.yaml` records the measurement). `coordinate_spaces.validate` (run by `brain_model.validate`) re-applies the limits to the committed report and decodes each published field to the committed NIfTI.
+The values of both tables are those of `data/cdmd/coordinate-registration.json`, and of `data/mni152/coordinate-registration.json` in the last column. `coordinate_spaces` in each `manifest.json` repeats them. SPM12's offset is above the 2 mm limit for an unstated template, so it is a separate space, and the limits do not apply to it. `coordinate_spaces.validate` (run by `brain_model.validate`) re-applies the limits to the committed report and decodes each published field to the committed NIfTI.
 
 | Test | Criterion | Result |
 | :--- | :--- | :--- |
@@ -120,6 +126,7 @@ The values of both tables are those of `data/cdmd/coordinate-registration.json`,
 | `published-data.test.ts` | Points off the grid or beyond the dilated brain are refused | passes |
 | `tests/test_coordinate_spaces.py` | Malformed definitions, failed checks and unsafe fields are refused | passes |
 | `tests/test_coordinate_spaces.py`, template; `spaces.test.ts`, template | The MNI template is placed by its scale alone | passes |
+| `readout.test.ts` | On the MNI template a typed position comes back as typed on every plane, and a landing reads as the coordinate entered; on a person the surface RAS values are unchanged | passes |
 | `parse.test.ts`, `field.test.ts`, `spaces.test.ts`, `report.test.ts` | Parsing, refusal, checksums and shares | passes |
 
 The points of `published-data.test.ts` include (0, 0, 0), (−42, 22, 6), (38, −22, 56) and (−24, −4, −20). The viewer refuses 3 points off each grid and 2 beyond the dilated brain.
@@ -153,15 +160,15 @@ A map's core is its voxels at 90% of its maximum or more. Area 4a fails the land
 
 ## Limitations
 
-An unstated "MNI" is read as MNI152NLin2009cAsym. Read as MNI152NLin6Asym or MNI152Lin, the same numbers land a median of 1.56 or 1.70 mm away at the cortex (95th percentile 3.20 and 3.19 mm).
+An unstated "MNI" is read as MNI152NLin2009cAsym. Read in SPM12's space, the same numbers land a median of 2.32 mm away at the cortex of CDMD (95th percentile 4.21 mm). Read as MNI152NLin6Asym or MNI152Lin, they land 1.56 or 1.70 mm away (3.20 and 3.19 mm). SPM12's offsets were measured at the cortex of the template's FreeSurfer reconstruction, the other two at its SynthSeg cortex.
 
 MNI152NLin6Asym's field is not published, because TemplateFlow publishes no licence for it.
 
-A single Schaefer parcel from an MNI-space lookup agreed with this brain's projection at about 60% of template cortex, and a miss lay a median of 2.2 mm (90th percentile 5.9 mm) from the parcel named. These values were measured on CDMD on 2026-10-31 and are recorded in `config/coordinate-spaces.yaml`; no published file or test repeats them.
+A single Schaefer parcel from an MNI-space lookup agreed with this brain's projection at 47% of points in template cortex. The point landed outside this brain's cortical ribbon at 27%; where it landed in a parcel, 65% agreed. Over all the points that missed, the landing lay a median of 1.6 mm (90th percentile 5.4 mm) from the nearest voxel of the parcel named. The median was 2.3 mm (6.1 mm) where it landed in another parcel and 1.2 mm (4.2 mm) outside the ribbon. These figures were measured on CDMD on 2026-12-21, at every 1 mm voxel of the template's Schaefer parcellation. `config/coordinate-spaces.yaml` records them; no published file or test repeats them.
 
 The landing is a template location carried onto one brain. It is not where this person's peak would be and not what this brain does there. The registrations were measured on CDMD only. A subject folder's is FreeSurfer's own, checked on three folders ([Your scan](your-scan.md#mni152nlin2009casym-from-the-folders-warp)).
 
-On the MNI template the landing is exact up to the scale, but it lies on an average brain. The template's smoothed folds are nobody's, and coordinates in any other template are not placed on it.
+On the MNI template the landing of a coordinate in its own space is exact, but it lies on an average brain. The template's smoothed folds are nobody's. SPM12's space reaches it through a registration, and coordinates in any other template are not placed on it.
 
 NextBrain fine nuclei were not checked against the carried reading; aseg-level structures were. A separate benchmark carries the template's own NextBrain structures through the MNI152NLin2009cAsym field ([registration landing](registration-landing.md)). The SPM12 field has no such measurement.
 

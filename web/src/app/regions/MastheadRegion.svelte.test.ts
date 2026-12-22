@@ -8,6 +8,7 @@ import { tractCatalog } from '../../lib/core/diffusion/catalogs.ts';
 import { domainName } from '../../lib/core/catalog/neuropsych-domains.ts';
 import { atlasSwitchLabel, t } from '../../lib/core/i18n/index.ts';
 import { ASSET_BASE } from '../../../build/site.ts';
+import disordersFile from '../../../../public/models/cdmd/disorder-effects.json' with { type: 'json' };
 import { RELAY } from '../../features/colophon/feedback.ts';
 import * as snapshot from '../../features/snapshot/snapshot.ts';
 import * as citations from '../../lib/core/panels/citations.ts';
@@ -610,14 +611,52 @@ describe('References for this view', () => {
     // A bundle drawn alone outside Tracts, as a lesion's crossing is, with Keep tracts off.
     expect(shell.app.world!.view.current.keepTracts).toBe(false);
     await engine.tracts.showLandmarkTract('arcuate-left');
-    await expect.poll(() => onScreen().tracts).toBe(source);
+    await expect.poll(() => onScreen().tracts?.source).toBe(source);
     engine.tracts.clearLandmarkTract();
     await expect.poll(() => onScreen().tracts).toBeNull();
     // Tracts in front, then every bundle cleared.
     excursions.chooseExplorer('diffusion');
-    await expect.poll(() => onScreen().tracts).toBe(source);
-    for (const { id } of engine.tracts.snapshot()) engine.tracts.setVisible(id, false);
+    await expect.poll(() => onScreen().tracts?.source).toBe(source);
+    const ids = engine.tracts.snapshot().map(({ id }) => id);
+    expect(ids.length).toBeGreaterThan(1);
+    expect(onScreen().tracts!.bundles).toEqual(ids);
+    engine.tracts.setVisible(ids[0]!, false);
+    await expect.poll(() => onScreen().tracts!.bundles).toEqual(ids.slice(1));
+    for (const id of ids) engine.tracts.setVisible(id, false);
     await expect.poll(() => onScreen().tracts).toBeNull();
+  });
+
+  test('SHARE-4 a lesion’s bundle, or a tour landmark’s, is cited alone', async () => {
+    await shell.open({
+      tractBundles: tractCatalog('cdmd').bundles.map(({ id, name, initial }) => ({
+        id,
+        name,
+        initial,
+      })),
+    });
+    const { excursions, lesion } = shell.app.world!;
+    const drawn = () => onScreen().tracts?.bundles;
+    excursions.chooseExplorer('diffusion');
+    await openProvenance();
+    await expect.poll(() => drawn()?.length).toBeGreaterThan(1);
+    lesion.place([-20, -20, 20]);
+    lesion.showTract('slf1-left');
+    await expect.poll(drawn).toEqual(['slf1-left']);
+    lesion.clearTract();
+    await expect.poll(() => drawn()?.length).toBeGreaterThan(1);
+    excursions.chooseExplorer('circuits');
+    await excursions.openCircuit('corticospinal');
+    await excursions.openLessonStep(0);
+    await expect.poll(drawn).toEqual(['cst-left']);
+  });
+
+  test('SHARE-4 the open cut and the paint are read with the view', async () => {
+    await shell.open();
+    const { engine } = shell.app.world!;
+    await openProvenance();
+    expect(onScreen()).toMatchObject({ cut: 'off', paint: null });
+    await engine.sections.setMode('coronal');
+    await expect.poll(() => onScreen().cut).toBe('coronal');
   });
 
   test('SHARE-3 the border atlas is cited over the subject, not over another subject’s tract reference', async () => {
@@ -642,6 +681,32 @@ describe('References for this view', () => {
     } finally {
       delete manifest.atlas_borders;
     }
+  });
+
+  test('SHARE-4 the open tour’s references are cited, and not once Circuits is left', async () => {
+    await shell.open();
+    const { circuits, excursions } = shell.app.world!;
+    excursions.chooseExplorer('circuits');
+    await excursions.openCircuit('vision');
+    await openProvenance();
+    const cited = circuits.get('vision').references.map(circuits.reference);
+    expect(cited.length).toBeGreaterThan(0);
+    expect(onScreen().tour).toEqual(cited);
+    excursions.chooseExplorer('anatomy');
+    await expect.poll(() => onScreen().tour).toBeNull();
+  });
+
+  test('SHARE-4 a disorder’s studies are cited while its paint is drawn', async () => {
+    await shell.open();
+    const { engine, excursions, session } = shell.app.world!;
+    Object.assign(engine.model, { disorders: disordersFile });
+    await excursions.showDisorder('schizophrenia');
+    await openProvenance();
+    expect(onScreen().disorder).toEqual(
+      disordersFile.disorders.find(({ id }) => id === 'schizophrenia'),
+    );
+    session.liftPaint();
+    await expect.poll(() => onScreen().disorder).toBeNull();
   });
 });
 

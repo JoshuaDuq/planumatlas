@@ -201,14 +201,50 @@ test('on the MNI template a landing in its own space or SPM12 is a location on a
       },
       { ...spaces.spaces[0], id: 'spm12', label: 'SPM12 (TPM)' },
     ],
-    unstated: { reads_as: 'mni152nlin2009casym', alternatives: [] },
+    unstated: {
+      reads_as: 'mni152nlin2009casym',
+      alternatives: [
+        {
+          id: 'spm12',
+          label: 'SPM12 (TPM)',
+          description: 'IXI549',
+          against: {
+            mni152nlin2009casym: {
+              cortex_offset_mm: { median: 2.5307, p95: 4.5437, max: 7.1737 },
+              subcortical_offset_mm: {},
+              sphere_overlap: {},
+            },
+          },
+        },
+      ],
+    },
   };
   await loadTemplateCopy('mni152');
   await mount('en', 'unstated', undefined, undefined, undefined, native);
   expect(text()).toContain('A location on an average brain: not anyone’s own peak');
   expect(text()).not.toContain('A template location registered onto this brain');
   expect(text()).toContain('Template not stated: read as MNI152NLin2009cAsym.');
-  expect(text()).not.toContain('Read in another template');
+  // An offset is in the template's own millimetres, unlike the sphere's radius.
+  expect(text()).toContain('In another template, up to a median 2.5\u202fMNI mm away');
+  expect(text()).toContain(
+    'SPM12 (TPM) lands a median 2.5\u202fMNI mm (95%: 4.5\u202fMNI mm) away on this brain',
+  );
+  // The landing, (−40, +20, +7) mm surface RAS to a millimetre, in the template's own millimetres.
+  expect(text()).toContain('Lands at −44.0, +4.7, +26.3\u202fmm in MNI152NLin2009cAsym');
+  expect(text()).not.toContain('surface RAS');
+  const files: Blob[] = [];
+  vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+    files.push(blob as Blob);
+    return 'blob:coordinate';
+  });
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  [...document.querySelectorAll('button')].find((b) => b.textContent === 'Download CSV')!.click();
+  expect((await files[0]!.text()).split('\r\n')).toEqual(
+    expect.arrayContaining([
+      'landing_mni152nlin2009casym_mm,,,,"-44, 4.7, 26.3"',
+      'landing_surface_ras_mm,,,,"-40, 20, 7"',
+    ]),
+  );
   cleanup();
   stop();
   await mount('en', 'spm12', undefined, undefined, undefined, native);

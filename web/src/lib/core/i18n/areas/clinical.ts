@@ -68,6 +68,8 @@ export const en = {
     'case-report': ['case report', 'case reports'],
   },
   qualifiedBy: (count: number, _supporting: number) => `, qualified\u00a0by\u00a0${count}`,
+  // The patients behind a design's studies: one count, or the smallest and largest.
+  patients: (sizes: string) => `(n\u00a0=\u00a0${sizes})`,
   population: (text: string) => `Study population: ${text}`,
   abstract: 'Extracted from the abstract',
   correction: 'Correction published',
@@ -77,6 +79,8 @@ export const en = {
   referenceOnly:
     'Reference anatomy. Clinical accuracy has not been validated; findings do not predict an individual patient’s deficit.',
   mappingEmpty: 'Not mapped to a region',
+  // The finding's main site, where only its other regions are coloured.
+  undrawn: (site: string) => `Not drawn: ${site}`,
   loading: 'Opening anatomy…',
   methods: {
     'lesion-mapping': 'Lesion–symptom mapping',
@@ -88,8 +92,9 @@ export const en = {
     left: 'Left hemisphere',
     right: 'Right hemisphere',
     bilateral: 'Bilateral landmarks',
+    either: 'Either side',
   },
-  lateralityShort: { left: 'Left', right: 'Right', bilateral: 'Bilateral' },
+  lateralityShort: { left: 'Left', right: 'Right', bilateral: 'Bilateral', either: 'Either side' },
 };
 
 export const fr: typeof en = {
@@ -159,6 +164,7 @@ export const fr: typeof en = {
   // Every design is feminine; the participle agrees with how many support the finding.
   qualifiedBy: (count: number, supporting: number) =>
     `, nuancée${supporting > 1 ? 's' : ''}\u00a0par\u00a0${count}`,
+  patients: (sizes: string) => `(n\u00a0=\u00a0${sizes})`,
   population: (text: string) => `Population étudiée\u202f: ${text}`,
   abstract: 'Extrait du résumé',
   correction: 'Correction publiée',
@@ -168,6 +174,7 @@ export const fr: typeof en = {
   referenceOnly:
     'Anatomie de référence. L’exactitude clinique n’a pas été validée ; les constats ne prédisent pas le déficit d’un patient individuel.',
   mappingEmpty: 'Rattaché à aucune région',
+  undrawn: (site: string) => `Non représenté\u202f: ${site}`,
   loading: 'Ouverture de l’anatomie…',
   methods: {
     'lesion-mapping': 'Cartographie lésion–symptôme',
@@ -179,6 +186,12 @@ export const fr: typeof en = {
     left: 'Hémisphère gauche',
     right: 'Hémisphère droit',
     bilateral: 'Repères bilatéraux',
+    either: 'L’un ou l’autre côté',
   },
-  lateralityShort: { left: 'Gauche', right: 'Droite', bilateral: 'Bilatéral' },
+  lateralityShort: {
+    left: 'Gauche',
+    right: 'Droite',
+    bilateral: 'Bilatéral',
+    either: 'L’un ou l’autre côté',
+  },
 };

@@ -2,6 +2,7 @@
 // (real clamping and validation, a synthetic scan). Fixed expected values; no legacy import.
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import manifest from '../../../../public/models/cdmd/manifest.json' with { type: 'json' };
+import template from '../../../../public/models/mni152/manifest.json' with { type: 'json' };
 import type { Region } from '../../lib/types/index.ts';
 import { createFakeEngine } from '../../lib/engine/fake.ts';
 import type { FakeEngine } from '../../lib/engine/fake.ts';
@@ -35,7 +36,7 @@ function build() {
       },
     },
   });
-  return createMprDialog({ engine: { sections }, select, showPlane });
+  return createMprDialog({ engine: { model: engine.model, sections }, select, showPlane });
 }
 
 const crosshair = () => engine.sections.state.crosshair;
@@ -82,6 +83,15 @@ describe('the wheel', () => {
     expect(crosshair()).toEqual([10, 19, 31]);
   });
 
+  test('moves one of the MNI template’s millimetres on the template, which is drawn at 0.9', async () => {
+    engine = createFakeEngine({ manifest: template as unknown as Manifest });
+    await engine.sections.load();
+    const mpr = build();
+    engine.sections.setCrosshair([10, 20, 30]);
+    mpr.wheel('coronal', 100);
+    expect(crosshair()[1]).toBeCloseTo(19.1, 9);
+  });
+
   test('reports false and moves nothing at the end of the range', () => {
     const mpr = build();
     engine.sections.setCrosshair([128, 0, 0]);
@@ -126,7 +136,7 @@ describe('a slider', () => {
   test('selects on a move only where the panel in front allows it; a click still does', async () => {
     const regionAt = vi.spyOn(engine.sections, 'regionAt');
     const mpr = createMprDialog({
-      engine: { sections: engine.sections },
+      engine: { model: engine.model, sections: engine.sections },
       select,
       selectsOnMove: () => false,
       showPlane,

@@ -43,15 +43,17 @@ A section qualifies for a label when:
 - the label's border meets bare slide no more often than is usual for that label (its median over all sections, never under 2%);
 - at least 90% of the section's labelled area lies on stained tissue.
 
-The plate is the qualifying section with the widest cut of the label, over all five donors. Each label has one plate.
+Some donor sections carry one label under another's code: on donor 3's block 40, slice 32, the internal segment of the globus pallidus is labelled as the external segment, and both slices beside it name it correctly. A section is therefore compared with the two beside it in its block. Each connected piece holding at least 10% of the cut must lie at least half under the same label on one of them, within 0.3 mm, about the least distance between sections. `data/donor-sections.json` records the lowest piece's share as `neighbour_agreement`.
+
+The plate is the qualifying section with the widest cut of the label that passes this comparison, over all five donors. Each label has one plate.
 
 ### Plate
 
 The high-resolution section was cropped around the label and turned so that superior is up, or anterior on axial blocks. The turn comes from the block's `matrix.txt` and the donor MRI's header. The field is 3.8 times the label's extent and at least 16 mm. It shrinks to the tissue around the label, keeps the label a tenth of the field from each edge, and moves to hold the most tissue. Each plate is a 1,440-pixel WebP with the label's contour as an SVG path.
 
-Two checks refuse a plate, and the next widest section is tried: the path must overlap the label placed by the same transform (intersection over union at least 0.85), and at least 90% of the label must lie on stained tissue in the plate. Fifteen labels took a later section (`skipped` in `data/donor-sections.json`): six after one of these two checks, the others after a section whose label did not fit its plate or whose high-resolution image and label map differ in size.
+Two checks refuse a plate, and the next widest section is tried: the path must overlap the label placed by the same transform (intersection over union at least 0.85), and at least 90% of the label must lie on stained tissue in the plate. Forty labels took a later section (`skipped` in `data/donor-sections.json`): 25 after the comparison with the neighbouring sections, six after one of these two checks, the others after a section whose label did not fit its plate or whose high-resolution image and label map differ in size.
 
-The 214 plates are 206 coronal, 6 sagittal and 2 axial sections. Their fields run from 16 to 81 mm (median 34 mm). They hold 28.6 MB in all (median 123 KB).
+The 214 plates are 206 coronal, 6 sagittal and 2 axial sections. Their fields run from 16 to 81 mm (median 34 mm). They hold 28.6 MB in all (median 124 KB).
 
 ## Display
 
@@ -78,6 +80,8 @@ Turn on **Ruler** and pick two points in one window. With that window focused, t
 | Orientation | A section's superior edge is drawn up and its right on the right | pass (`tests/test_build_donor_sections.py`) |
 | Outline placement | An asymmetric label is outlined where the picture shows it | pass |
 | Tissue | A label off the stained tissue is refused | pass |
+| Neighbouring sections | A piece that both neighbours name otherwise is refused | pass |
+| Neighbour agreement of the built plates | ≥ 0.5 | 0.50 at least, median 0.93, 214 plates |
 | Outline overlap of the built plates | Intersection over union ≥ 0.85 | 0.86 at least, 214 plates |
 | Reader | A malformed index or plate is refused | pass (`donor-sections.test.ts`) |
 | Section | Caption, marks, zoom, drag, arrow keys and a failed load | pass (`DonorSection.svelte.test.ts`) |
@@ -86,6 +90,7 @@ Turn on **Ruler** and pick two points in one window. With that window focused, t
 
 - The section is from another person. Three donors are right hemispheres, so a left region can show a right hemisphere, and the reverse.
 - One section in one stain cannot show a structure's whole extent.
+- A label that neighbouring sections share by mistake passes the comparison between them.
 - The outline is the donor's label under NextBrain's full protocol. It is not Planum's segmentation of the brain shown.
 - Forty-nine labels have no plate, most of them in the brainstem, the hypothalamus and the thalamus.
 - The planes are those the blocks were cut in, which are close to the anatomical planes, not exact.

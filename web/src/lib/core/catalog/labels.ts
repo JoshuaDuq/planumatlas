@@ -65,6 +65,19 @@ const NEXTBRAIN_LABELS_EN: Record<string, Pick<RegionLabel, 'name' | 'aliases'>>
     name: 'Fasciculus retroflexus (habenulo-interpeduncular tract)',
     aliases: ['Fasciculus retroflexus (habenuno-interpeduncular tract)'],
   },
+  // Abbreviations of the Allen developing human brain ontology, which NextBrain's names follow.
+  molecular_layer_of_pva: {
+    name: 'Molecular layer of the anterior paravermis (PVA)',
+    aliases: ['Molecular layer of pva'],
+  },
+  granular_cell_layer_of_pva: {
+    name: 'Granular cell layer of the anterior paravermis (PVA)',
+    aliases: ['Granular cell layer of pva'],
+  },
+  ventral_subdivision_of_coa: {
+    name: 'Ventral subdivision of the anterior cortical nucleus of the amygdala (CoA)',
+    aliases: ['Ventral subdivision of coa'],
+  },
 };
 
 function alphabeticalBucket(code: string): string {

@@ -483,11 +483,14 @@ export function legendFor(
         rows: bands,
       };
     }
+    // A function that no area is drawn as is outlined.
+    const carried = new Set([...state.paint!.colors.values()].map((color) => color.join()));
     const row = (record: ReturnType<typeof overviewDomains>[number]): LegendRow => ({
       id: record.id,
       color: record.color,
       label: domainName(record, lang),
       pressed: false,
+      absent: !carried.has(record.color.join()),
     });
     return {
       map: 'function',
