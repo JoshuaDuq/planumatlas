@@ -1,15 +1,16 @@
-"""Place the Harvard Ascending Arousal Network Atlas 2.0 on an anatomy, by one of two methods.
+"""Label ten brainstem arousal nuclei on an anatomy, by one of two methods.
 
-Dryad serves the atlas only to a browser or an API token, so its archive is downloaded
-by hand; `check` verifies every file against Dryad's own SHA-256 list, and says how to
-download it when files are missing. Two methods place the same ten nuclei, each run
+Dryad serves the Harvard Ascending Arousal Network Atlas 2.0 only to a browser or an API
+token, so its archive is downloaded by hand; `check` verifies every file against Dryad's
+own SHA-256 list, and says how to download it when files are missing. Two methods label the same ten nuclei, each run
 alone, its labels and checks written under data/cache/arousal-nuclei/<anatomy>/<method>/:
 
 - `synthmorph`: FSL's MNI152 (MNI152NLin6Asym), skull-stripped, registered to the
   anatomy's brain.mgz with SynthMorph (joint affine and deformable); the release's
   masks carried onto aseg's grid by nearest neighbour.
 - `segment-aan`: FreeSurfer's SegmentAAN (Olchanyi et al. 2025), a Bayesian
-  segmentation of the same nuclei from this brain's own recon, run on a copy of it.
+  segmentation of the same nuclei from this brain's own recon, run on a copy of it. Its
+  prior is its own probabilistic atlas, not the release's masks.
 
 `publish` measures both against the fixed gates of config/arousal-nuclei.yaml, chooses
 by its rule, and writes the winner, carried and kept to aseg's brainstem and VentralDC, beside the
@@ -310,7 +311,7 @@ def record(config, definition, chosen, report):
         "anatomy": config["anatomy"]["id"],
         "derived_from": origins,
         "procedure": f"scripts/register_arousal_nuclei.py: {report['method']}; kept to aseg's brainstem and VentralDC",
-        "citation": definition["citations"][0],
+        "citation": definition["methods"][chosen]["citations"][0],
         "license": definition["methods"][chosen]["license"],
     }) for path in paths)
     print(f"sources in {definition['source']['directory']}")

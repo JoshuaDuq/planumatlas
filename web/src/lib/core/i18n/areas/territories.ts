@@ -15,7 +15,7 @@ export const en = {
   small: (floor: string, radius: string) =>
     `A structure under ${floor} is given no shares: registration lands one structure in ten more than ${radius} off.`,
   caveat:
-    'Typical territories from where infarcts fell in 1\u202f298 stroke patients (Liu et al. 2023), registered onto this brain: not this brain’s own vessels. Collateral flow and variant anatomy move real territories by centimetres.',
+    'Typical territories from the infarcts of 1\u202f298 stroke patients (Liu et al. 2023), registered onto this brain: not this brain’s own vessels. Infarcts outline six of the 15 branches; the others follow gyri or anatomical knowledge. Collateral flow and variant anatomy move real territories by centimetres.',
 };
 
 export const fr: typeof en = {
@@ -34,5 +34,5 @@ export const fr: typeof en = {
   small: (floor: string, radius: string) =>
     `Une structure de moins de ${floor} ne reçoit aucune part\u202f: le recalage place une structure sur dix à plus de ${radius} de sa position.`,
   caveat:
-    'Territoires typiques, d’après la localisation des infarctus de 1\u202f298 patients victimes d’AVC (Liu et al. 2023), recalés sur ce cerveau\u202f: pas ses propres vaisseaux. La circulation collatérale et les variantes anatomiques déplacent les territoires réels de plusieurs centimètres.',
+    'Territoires typiques, d’après les infarctus de 1\u202f298 patients victimes d’AVC (Liu et al. 2023), recalés sur ce cerveau\u202f: pas ses propres vaisseaux. Les infarctus délimitent six des 15 branches\u202f; les autres suivent les gyrus ou les connaissances anatomiques. La circulation collatérale et les variantes anatomiques déplacent les territoires réels de plusieurs centimètres.',
 };

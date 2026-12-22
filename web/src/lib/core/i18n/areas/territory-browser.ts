@@ -31,7 +31,7 @@ export const en = {
   grouping:
     'Groups follow Liu et al. The PCA group includes the anterior choroidal and thalamoperforating territory. Group membership does not specify arterial origin.',
   limits:
-    'The authors used anatomical knowledge for the callosal territory, which they name medial lenticulostriate, and for the anterior thalamoperforating territory.',
+    'The authors used anatomical knowledge for the callosal territory, which they name medial lenticulostriate, and for the anterior thalamoperforating territory. They divided the middle and posterior cerebral territories into lobar parts along gyri.',
   floor: (threshold: string) =>
     'Each group adds only the reported branches. Planum omits individual shares below ' +
     threshold +
@@ -85,7 +85,7 @@ export const fr: typeof en = {
   grouping:
     'Le regroupement suit Liu et coll. Le groupe PCA comprend le territoire choroïdien antérieur et thalamoperforant. Le groupe ne précise pas l’origine artérielle.',
   limits:
-    'Les auteurs se sont appuyés sur l’anatomie pour le territoire calleux, qu’ils nomment lenticulostrié médial, et pour le territoire thalamoperforant antérieur.',
+    'Les auteurs se sont appuyés sur l’anatomie pour le territoire calleux, qu’ils nomment lenticulostrié médial, et pour le territoire thalamoperforant antérieur. Ils ont divisé les territoires cérébraux moyen et postérieur en parties lobaires selon les gyrus.',
   floor: (threshold) =>
     'La part d’un groupe additionne les seules branches publiées. Planum omet les parts individuelles sous ' +
     threshold +

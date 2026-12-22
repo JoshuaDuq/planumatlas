@@ -1,6 +1,6 @@
 import type { Language, Region } from '../../types/index.ts';
 
-/** Navigation groups of published NextBrain IDs. PVA denotes cerebellar vermis. */
+/** Navigation groups of published NextBrain IDs. PVA is the paravermis of the anterior lobe. */
 const SYSTEMS: { en: string; fr: string; labels: number[] }[] = [
   { en: 'Ventricles and CSF', fr: 'Ventricules et LCR', labels: [50] },
   {

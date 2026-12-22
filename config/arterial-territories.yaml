@@ -1,5 +1,7 @@
-# Typical arterial territories (Liu et al. 2023): where acute infarcts of each
-# artery fell in 1,298 stroke patients, drawn on the JHU single-subject template.
+# Typical arterial territories (Liu et al. 2023), from the acute infarcts of 1,298
+# stroke patients, drawn on the JHU single-subject template. Lesion frequencies set
+# the four major territories and six branches; the MCA and PCA lobar parts follow
+# gyri, and values 3-4 and 23-24 rest on anatomical knowledge.
 # scripts/register_arterial_territories.py registers that template's b0 to this
 # brain with SynthMorph and carries the atlas across by nearest neighbour; the
 # build reads the result. They are typical territories, not this brain's: no

@@ -1,6 +1,6 @@
 # Arterial territories
 
-Planum shows the typical territories of the cerebral arteries (Liu et al. 2023) on its individual brain, subject `sub_013` of the Connectome Diffusion Microstructure Dataset (CDMD). The atlas was drawn from where acute infarcts of each artery fell in 1,298 stroke patients, on the Johns Hopkins University (JHU) single-subject template, and was registered onto CDMD with SynthMorph (Hoffmann et al. 2024, [doi:10.1162/imag_a_00197](https://doi.org/10.1162/imag_a_00197)). The territories are shown as a per-vertex cortex colouring (Fig. 1a,b), a cut-label atlas (Fig. 1c,d), a supply list for every region and a territory table in the [lesion report](lesion-report.md). The registered atlas puts 99.6% of lateralised tissue in a territory of its own side and leaves 1.2% of cerebral cortex and white matter in none ([Validation](#validation)). They are typical territories; no vessel of this brain was imaged. The same registration places them on the [MNI template](mni-template.md#registered-group-maps).
+Planum shows the typical territories of the cerebral arteries (Liu et al. 2023) on its individual brain, subject `sub_013` of the Connectome Diffusion Microstructure Dataset (CDMD). The atlas was drawn from the acute infarcts of 1,298 stroke patients, on the Johns Hopkins University (JHU) single-subject template, and was registered onto CDMD with SynthMorph (Hoffmann et al. 2024, [doi:10.1162/imag_a_00197](https://doi.org/10.1162/imag_a_00197)). The territories are shown as a per-vertex cortex colouring (Fig. 1a,b), a cut-label atlas (Fig. 1c,d), a supply list for every region and a territory table in the [lesion report](lesion-report.md). The registered atlas puts 99.6% of lateralised tissue in a territory of its own side and leaves 1.2% of cerebral cortex and white matter in none ([Validation](#validation)). They are typical territories; no vessel of this brain was imaged. The same registration places them on the [MNI template](mni-template.md#registered-group-maps).
 
 ```{figure} figures/arterial-territories-1-light.webp
 :alt: The left hemisphere of the CDMD brain coloured by arterial territory, seen from its lateral and medial sides, and an axial and a coronal cut through the deep grey matter coloured by arterial territory, above a key of the fifteen territories.
@@ -33,6 +33,8 @@ The atlas's second level groups the branches under four major arteries: the ante
 | Posterior choroidal and thalamoperforating (`posterior-choroidal-thalamoperforating`) | 21, 22 | PCA |
 | Anterior choroidal and thalamoperforating (`anterior-choroidal-thalamoperforating`) | 23, 24 | PCA |
 | Basilar, superior cerebellar, inferior cerebellar (`basilar`, `superior-cerebellar`, `inferior-cerebellar`) | 25–30 | Vertebro-basilar |
+
+Infarcts do not set every border. Liu et al. (2023) placed the borders of the four major territories, and of six branches within them, where the lesion frequency of one artery overtakes the next: `aca`, `lateral-lenticulostriate`, `posterior-choroidal-thalamoperforating`, `basilar`, `superior-cerebellar` and `inferior-cerebellar`. The seven lobar parts of the MCA and PCA follow gyral landmarks. The other two, `medial-lenticulostriate` and `anterior-choroidal-thalamoperforating`, had fewer than ten exclusive lesions each and were drawn from anatomical knowledge.
 
 The atlas places the anterior choroidal and thalamoperforating territory under the posterior circulation. Planum keeps it there.
 
@@ -130,9 +132,9 @@ The first four rows are the acceptance checks, as measured on CDMD and recorded 
 
 The territories are typical, not this brain's vessels. Collateral flow and variants such as a fetal posterior communicating artery move real territories by centimetres.
 
-The ACA territory rests on 29 cases. The callosal and anterior thalamoperforating territories rest on anatomical knowledge rather than lesions.
+The ACA territory rests on 29 cases. The lobar parts of the MCA and PCA follow gyri, and the callosal and anterior thalamoperforating territories rest on anatomical knowledge, rather than lesions ([Data](#data)).
 
-Borders are where one territory's lesions give way to another's, not watershed zones. The authors also publish probability maps and border-zone probability-ratio maps (Liu et al. 2023, Data Records); Planum uses only the hard-bordered atlas, so it shows no border-zone probability.
+Borders between major territories are where one territory's lesions give way to another's, not watershed zones. The authors also publish probability maps and border-zone probability-ratio maps (Liu et al. 2023, Data Records); Planum uses only the hard-bordered atlas, so it shows no border-zone probability.
 
 The cortex above the cerebellum takes its territory from the nearest cerebral label, not from the atlas ([Cerebral tissue under a cerebellar label](#cerebral-tissue-under-a-cerebellar-label)). On CDMD this supplies 46% of the left and 33% of the right lateral occipitotemporal (fusiform) gyrus and 31% and 18% of the lingual gyri (Destrieux), so the border between the temporal and occipital PCA territories there is approximate.
 

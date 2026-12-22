@@ -8,7 +8,7 @@ export const en = {
   bias: 'Automatic parcellation can bias surface area differences.',
   atlas: 'Label set',
   measure: 'Measurement',
-  area: 'Surface area',
+  area: 'Pial surface area',
   volume: 'Volume',
   thickness: 'Mean thickness',
   sort: 'Order',
@@ -46,7 +46,7 @@ export const en = {
   join: 'Each side needs one surface with the same source name in the same set, after removing side prefixes for HCP-MMP and aseg. Teaching units also need the same source segmentation. Schaefer network numbers are excluded from pairing.',
   mesh: 'Surface area sums the triangles of the published pial mesh, whatever the current display surface.',
   voxels:
-    'Volume uses the segmented voxel count and voxel size on each source grid. Teaching units may group several labels.',
+    'NextBrain volumes sum its posterior probabilities, and units grouped from its labels add them. Other volumes use the segmented voxel count and voxel size on the source grid.',
   vertices:
     'FreeSurfer thickness uses the mean over the parcel’s source vertices. SD describes variation within that parcel. Zero means are excluded.',
   midline: 'Midline',
@@ -67,7 +67,7 @@ export const fr: typeof en = {
   bias: 'La parcellisation automatique peut biaiser les écarts de surface.',
   atlas: 'Jeu d’étiquettes',
   measure: 'Mesure',
-  area: 'Surface',
+  area: 'Surface piale',
   volume: 'Volume',
   thickness: 'Épaisseur moyenne',
   sort: 'Ordre',
@@ -105,7 +105,7 @@ export const fr: typeof en = {
   join: 'Chaque côté doit avoir une seule surface de même nom source dans le jeu, après retrait du préfixe de côté pour HCP-MMP et aseg. Les unités pédagogiques doivent aussi provenir de la même segmentation. Les numéros des réseaux de Schaefer sont exclus.',
   mesh: 'La surface est la somme des aires des triangles du maillage pial publié, quelle que soit la surface affichée.',
   voxels:
-    'Le volume repose sur le nombre de voxels segmentés et leur taille sur chaque grille source. Les unités pédagogiques peuvent regrouper plusieurs étiquettes.',
+    'Les volumes NextBrain sont la somme de ses probabilités a posteriori, additionnées pour les unités qui regroupent ses étiquettes. Les autres volumes reposent sur le nombre de voxels segmentés et leur taille sur la grille source.',
   vertices:
     'L’épaisseur FreeSurfer est la moyenne sur les sommets sources de la parcelle. L’écart type décrit la variation dans cette parcelle. Les moyennes nulles sont exclues.',
   midline: 'Ligne médiane',

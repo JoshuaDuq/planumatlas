@@ -17,7 +17,10 @@
     "min_area_mm2": 1.0,
     "min_on_tissue": 0.98,
     "bare_border_floor": 0.02,
-    "min_section_on_tissue": 0.9
+    "min_section_on_tissue": 0.9,
+    "min_piece_share": 0.1,
+    "min_neighbour_agreement": 0.5,
+    "neighbour_margin_mm": 0.3
   },
   "skipped_sections": [
     "P57-16 34 0: LFB (222, 212) vs labels (218, 212)",
@@ -126,7 +129,8 @@
         "block_name": "A1.2",
         "section": 6,
         "area_mm2": 1061.27,
-        "outline_iou": 0.977
+        "outline_iou": 0.977,
+        "neighbour_agreement": 0.99
       },
       "skipped": [
         "P58-16 block 1 section 9: the label does not fit its plate",
@@ -150,7 +154,8 @@
         "block_name": "A2.2",
         "section": 19,
         "area_mm2": 237.16,
-        "outline_iou": 0.988
+        "outline_iou": 0.988,
+        "neighbour_agreement": 1.0
       },
       "skipped": [
         "P85-18 block 35 section 21: image and labels differ in size",
@@ -198,7 +203,8 @@
         "block_name": "A1.4",
         "section": 36,
         "area_mm2": 227.71,
-        "outline_iou": 0.992
+        "outline_iou": 0.992,
+        "neighbour_agreement": 0.99
       },
       "skipped": [
         "P85-18 block 35 section 2: image and labels differ in size",
@@ -224,7 +230,8 @@
         "block_name": "A2.2",
         "section": 7,
         "area_mm2": 17.12,
-        "outline_iou": 0.979
+        "outline_iou": 0.979,
+        "neighbour_agreement": 0.99
       },
       "skipped": []
     },
@@ -241,7 +248,8 @@
         "block_name": "A2.2",
         "section": 22,
         "area_mm2": 4.21,
-        "outline_iou": 0.917
+        "outline_iou": 0.917,
+        "neighbour_agreement": 0.8
       },
       "skipped": []
     },
@@ -258,7 +266,8 @@
         "block_name": "A2.2",
         "section": 7,
         "area_mm2": 71.13,
-        "outline_iou": 0.991
+        "outline_iou": 0.991,
+        "neighbour_agreement": 1.0
       },
       "skipped": [
         "P85-18 block 35 section 3: image and labels differ in size",
@@ -280,7 +289,8 @@
         "block_name": "A1.3",
         "section": 0,
         "area_mm2": 49.04,
-        "outline_iou": 0.951
+        "outline_iou": 0.951,
+        "neighbour_agreement": 0.86
       },
       "skipped": [
         "P85-18 block 35 section 3: image and labels differ in size",
@@ -301,7 +311,8 @@
         "block_name": "A1.4",
         "section": 31,
         "area_mm2": 37.49,
-        "outline_iou": 0.964
+        "outline_iou": 0.964,
+        "neighbour_agreement": 1.0
       },
       "skipped": []
     },
@@ -318,7 +329,8 @@
         "block_name": "A1.2",
         "section": 25,
         "area_mm2": 8.6,
-        "outline_iou": 0.981
+        "outline_iou": 0.981,
+        "neighbour_agreement": 0.95
       },
       "skipped": []
     },
@@ -335,7 +347,8 @@
         "block_name": "A1.2",
         "section": 20,
         "area_mm2": 13.53,
-        "outline_iou": 0.98
+        "outline_iou": 0.98,
+        "neighbour_agreement": 0.92
       },
       "skipped": []
     },
@@ -372,7 +385,8 @@
         "block_name": "A1.4",
         "section": 21,
         "area_mm2": 37.66,
-        "outline_iou": 0.973
+        "outline_iou": 0.973,
+        "neighbour_agreement": 0.91
       },
       "skipped": []
     },
@@ -389,7 +403,8 @@
         "block_name": "A1.4",
         "section": 17,
         "area_mm2": 75.58,
-        "outline_iou": 0.983
+        "outline_iou": 0.983,
+        "neighbour_agreement": 1.0
       },
       "skipped": []
     },
@@ -402,13 +417,17 @@
       "donors": 5,
       "plate": {
         "case": "P58-16",
-        "block": 40,
-        "block_name": "P1.2",
-        "section": 32,
-        "area_mm2": 102.81,
-        "outline_iou": 0.982
+        "block": 22,
+        "block_name": "A1.2",
+        "section": 20,
+        "area_mm2": 76.31,
+        "outline_iou": 0.991,
+        "neighbour_agreement": 0.99
       },
-      "skipped": []
+      "skipped": [
+        "P58-16 block 40 section 32: neighbour agreement 0.01",
+        "P57-16 block 33 section 32: neighbour agreement 0.50"
+      ]
     },
     "120": {
       "same_code_dice": 0.931,
@@ -423,7 +442,8 @@
         "block_name": "A1.2",
         "section": 30,
         "area_mm2": 28.49,
-        "outline_iou": 0.988
+        "outline_iou": 0.988,
+        "neighbour_agreement": 0.93
       },
       "skipped": []
     },
@@ -440,7 +460,8 @@
         "block_name": "A1.2",
         "section": 32,
         "area_mm2": 32.22,
-        "outline_iou": 0.987
+        "outline_iou": 0.987,
+        "neighbour_agreement": 0.97
       },
       "skipped": []
     },
@@ -457,7 +478,8 @@
         "block_name": "A1.2",
         "section": 22,
         "area_mm2": 64.56,
-        "outline_iou": 0.973
+        "outline_iou": 0.973,
+        "neighbour_agreement": 0.96
       },
       "skipped": []
     },
@@ -474,7 +496,8 @@
         "block_name": "A1.2",
         "section": 24,
         "area_mm2": 40.5,
-        "outline_iou": 0.979
+        "outline_iou": 0.979,
+        "neighbour_agreement": 0.99
       },
       "skipped": []
     },
@@ -491,7 +514,8 @@
         "block_name": "A1.4",
         "section": 22,
         "area_mm2": 14.38,
-        "outline_iou": 0.978
+        "outline_iou": 0.978,
+        "neighbour_agreement": 0.89
       },
       "skipped": []
     },
@@ -508,7 +532,8 @@
         "block_name": "A1.2",
         "section": 16,
         "area_mm2": 16.36,
-        "outline_iou": 0.972
+        "outline_iou": 0.972,
+        "neighbour_agreement": 0.99
       },
       "skipped": []
     },
@@ -535,7 +560,8 @@
         "block_name": "A1.3",
         "section": 36,
         "area_mm2": 11.62,
-        "outline_iou": 0.98
+        "outline_iou": 0.98,
+        "neighbour_agreement": 0.96
       },
       "skipped": []
     },
@@ -572,7 +598,8 @@
         "block_name": "A1.3",
         "section": 20,
         "area_mm2": 78.2,
-        "outline_iou": 0.984
+        "outline_iou": 0.984,
+        "neighbour_agreement": 0.91
       },
       "skipped": []
     },
@@ -589,7 +616,8 @@
         "block_name": "A1.4",
         "section": 23,
         "area_mm2": 25.01,
-        "outline_iou": 0.976
+        "outline_iou": 0.976,
+        "neighbour_agreement": 0.94
       },
       "skipped": []
     },
@@ -606,7 +634,8 @@
         "block_name": "P3.2",
         "section": 22,
         "area_mm2": 20.55,
-        "outline_iou": 0.962
+        "outline_iou": 0.962,
+        "neighbour_agreement": 0.93
       },
       "skipped": []
     },
@@ -621,11 +650,15 @@
         "case": "P85-18",
         "block": 32,
         "block_name": "A1.4",
-        "section": 13,
-        "area_mm2": 26.45,
-        "outline_iou": 0.977
+        "section": 9,
+        "area_mm2": 22.79,
+        "outline_iou": 0.972,
+        "neighbour_agreement": 0.82
       },
-      "skipped": []
+      "skipped": [
+        "P85-18 block 32 section 13: neighbour agreement 0.39",
+        "P85-18 block 32 section 7: not fetched"
+      ]
     },
     "191": {
       "same_code_dice": 0.77,
@@ -640,7 +673,8 @@
         "block_name": "A1.4",
         "section": 11,
         "area_mm2": 29.52,
-        "outline_iou": 0.969
+        "outline_iou": 0.969,
+        "neighbour_agreement": 0.94
       },
       "skipped": []
     },
@@ -657,7 +691,8 @@
         "block_name": "A1.2",
         "section": 19,
         "area_mm2": 7.67,
-        "outline_iou": 0.982
+        "outline_iou": 0.982,
+        "neighbour_agreement": 0.96
       },
       "skipped": []
     },
@@ -674,7 +709,8 @@
         "block_name": "A1.4",
         "section": 31,
         "area_mm2": 5.02,
-        "outline_iou": 0.972
+        "outline_iou": 0.972,
+        "neighbour_agreement": 0.89
       },
       "skipped": []
     },
@@ -691,7 +727,8 @@
         "block_name": "A1.2",
         "section": 13,
         "area_mm2": 3.8,
-        "outline_iou": 0.916
+        "outline_iou": 0.916,
+        "neighbour_agreement": 0.94
       },
       "skipped": []
     },
@@ -708,7 +745,8 @@
         "block_name": "A1.4",
         "section": 24,
         "area_mm2": 4.24,
-        "outline_iou": 0.95
+        "outline_iou": 0.95,
+        "neighbour_agreement": 0.93
       },
       "skipped": []
     },
@@ -725,7 +763,8 @@
         "block_name": "A1.4",
         "section": 20,
         "area_mm2": 31.32,
-        "outline_iou": 0.953
+        "outline_iou": 0.953,
+        "neighbour_agreement": 0.98
       },
       "skipped": []
     },
@@ -742,7 +781,8 @@
         "block_name": "A1.2",
         "section": 19,
         "area_mm2": 9.9,
-        "outline_iou": 0.968
+        "outline_iou": 0.968,
+        "neighbour_agreement": 0.57
       },
       "skipped": []
     },
@@ -759,7 +799,8 @@
         "block_name": "A1.2",
         "section": 2,
         "area_mm2": 55.25,
-        "outline_iou": 0.992
+        "outline_iou": 0.992,
+        "neighbour_agreement": 0.97
       },
       "skipped": []
     },
@@ -776,7 +817,8 @@
         "block_name": "A1.2",
         "section": 15,
         "area_mm2": 2.85,
-        "outline_iou": 0.957
+        "outline_iou": 0.957,
+        "neighbour_agreement": 1.0
       },
       "skipped": []
     },
@@ -793,7 +835,8 @@
         "block_name": "P1.2",
         "section": 29,
         "area_mm2": 15.45,
-        "outline_iou": 0.982
+        "outline_iou": 0.982,
+        "neighbour_agreement": 0.96
       },
       "skipped": []
     },
@@ -820,7 +863,8 @@
         "block_name": "A1.2",
         "section": 12,
         "area_mm2": 31.1,
-        "outline_iou": 0.973
+        "outline_iou": 0.973,
+        "neighbour_agreement": 0.94
       },
       "skipped": []
     },
@@ -837,7 +881,8 @@
         "block_name": "A1.3",
         "section": 18,
         "area_mm2": 64.12,
-        "outline_iou": 0.989
+        "outline_iou": 0.989,
+        "neighbour_agreement": 0.99
       },
       "skipped": []
     },
@@ -854,7 +899,8 @@
         "block_name": "P1.3",
         "section": 30,
         "area_mm2": 72.33,
-        "outline_iou": 0.984
+        "outline_iou": 0.984,
+        "neighbour_agreement": 0.93
       },
       "skipped": []
     },
@@ -871,7 +917,8 @@
         "block_name": "P1.3",
         "section": 26,
         "area_mm2": 34.24,
-        "outline_iou": 0.988
+        "outline_iou": 0.988,
+        "neighbour_agreement": 0.99
       },
       "skipped": []
     },
@@ -883,14 +930,17 @@
       "qualifying_sections": 131,
       "donors": 5,
       "plate": {
-        "case": "P58-16",
-        "block": 40,
-        "block_name": "P1.2",
-        "section": 24,
-        "area_mm2": 63.87,
-        "outline_iou": 0.932
+        "case": "P57-16",
+        "block": 33,
+        "block_name": "P1.3",
+        "section": 28,
+        "area_mm2": 57.55,
+        "outline_iou": 0.945,
+        "neighbour_agreement": 0.8
       },
-      "skipped": []
+      "skipped": [
+        "P58-16 block 40 section 24: neighbour agreement 0.49"
+      ]
     },
     "219": {
       "same_code_dice": 0.507,
@@ -905,7 +955,8 @@
         "block_name": "P1.4",
         "section": 16,
         "area_mm2": 1.65,
-        "outline_iou": 0.959
+        "outline_iou": 0.959,
+        "neighbour_agreement": 0.87
       },
       "skipped": []
     },
@@ -922,7 +973,8 @@
         "block_name": "A1.3",
         "section": 3,
         "area_mm2": 23.7,
-        "outline_iou": 0.99
+        "outline_iou": 0.99,
+        "neighbour_agreement": 1.0
       },
       "skipped": []
     },
@@ -934,14 +986,17 @@
       "qualifying_sections": 14,
       "donors": 4,
       "plate": {
-        "case": "P41-16",
-        "block": 19,
-        "block_name": "P2.4",
-        "section": 33,
-        "area_mm2": 2.79,
-        "outline_iou": 0.975
+        "case": "P57-16",
+        "block": 45,
+        "block_name": "A1.3",
+        "section": 8,
+        "area_mm2": 2.0,
+        "outline_iou": 0.964,
+        "neighbour_agreement": 0.66
       },
-      "skipped": []
+      "skipped": [
+        "P41-16 block 19 section 33: neighbour agreement 0.00"
+      ]
     },
     "222": {
       "same_code_dice": 0.969,
@@ -956,7 +1011,8 @@
         "block_name": "P1.4",
         "section": 25,
         "area_mm2": 105.17,
-        "outline_iou": 0.99
+        "outline_iou": 0.99,
+        "neighbour_agreement": 0.97
       },
       "skipped": []
     },
@@ -968,14 +1024,17 @@
       "qualifying_sections": 67,
       "donors": 5,
       "plate": {
-        "case": "P57-16",
-        "block": 45,
-        "block_name": "A1.3",
-        "section": 16,
-        "area_mm2": 14.72,
-        "outline_iou": 0.974
+        "case": "P85-18",
+        "block": 33,
+        "block_name": "P1.4",
+        "section": 24,
+        "area_mm2": 11.88,
+        "outline_iou": 0.979,
+        "neighbour_agreement": 0.84
       },
-      "skipped": []
+      "skipped": [
+        "P57-16 block 45 section 16: neighbour agreement 0.32"
+      ]
     },
     "224": {
       "same_code_dice": 0.636,
@@ -990,7 +1049,8 @@
         "block_name": "P1.4",
         "section": 24,
         "area_mm2": 3.15,
-        "outline_iou": 0.977
+        "outline_iou": 0.977,
+        "neighbour_agreement": 0.86
       },
       "skipped": []
     },
@@ -1007,7 +1067,8 @@
         "block_name": "P1.4",
         "section": 15,
         "area_mm2": 11.47,
-        "outline_iou": 0.96
+        "outline_iou": 0.96,
+        "neighbour_agreement": 0.97
       },
       "skipped": []
     },
@@ -1024,7 +1085,8 @@
         "block_name": "P1.4",
         "section": 21,
         "area_mm2": 12.58,
-        "outline_iou": 0.972
+        "outline_iou": 0.972,
+        "neighbour_agreement": 0.7
       },
       "skipped": []
     },
@@ -1041,7 +1103,8 @@
         "block_name": "A1.2",
         "section": 10,
         "area_mm2": 4.62,
-        "outline_iou": 0.953
+        "outline_iou": 0.953,
+        "neighbour_agreement": 0.82
       },
       "skipped": []
     },
@@ -1058,7 +1121,8 @@
         "block_name": "A1.2",
         "section": 26,
         "area_mm2": 12.58,
-        "outline_iou": 0.968
+        "outline_iou": 0.968,
+        "neighbour_agreement": 0.9
       },
       "skipped": []
     },
@@ -1075,7 +1139,8 @@
         "block_name": "A1.4",
         "section": 13,
         "area_mm2": 4.01,
-        "outline_iou": 0.978
+        "outline_iou": 0.978,
+        "neighbour_agreement": 0.9
       },
       "skipped": []
     },
@@ -1092,7 +1157,8 @@
         "block_name": "A1.3",
         "section": 20,
         "area_mm2": 14.67,
-        "outline_iou": 0.967
+        "outline_iou": 0.967,
+        "neighbour_agreement": 0.92
       },
       "skipped": []
     },
@@ -1109,7 +1175,8 @@
         "block_name": "A1.2",
         "section": 17,
         "area_mm2": 20.25,
-        "outline_iou": 0.979
+        "outline_iou": 0.979,
+        "neighbour_agreement": 0.9
       },
       "skipped": []
     },
@@ -1126,7 +1193,8 @@
         "block_name": "A1.3",
         "section": 17,
         "area_mm2": 3.74,
-        "outline_iou": 0.962
+        "outline_iou": 0.962,
+        "neighbour_agreement": 0.76
       },
       "skipped": []
     },
@@ -1143,7 +1211,8 @@
         "block_name": "A1.3",
         "section": 25,
         "area_mm2": 9.09,
-        "outline_iou": 0.988
+        "outline_iou": 0.988,
+        "neighbour_agreement": 0.94
       },
       "skipped": []
     },
@@ -1160,7 +1229,8 @@
         "block_name": "A1.3",
         "section": 12,
         "area_mm2": 7.51,
-        "outline_iou": 0.977
+        "outline_iou": 0.977,
+        "neighbour_agreement": 0.62
       },
       "skipped": []
     },
@@ -1177,7 +1247,8 @@
         "block_name": "A1.3",
         "section": 16,
         "area_mm2": 43.47,
-        "outline_iou": 0.984
+        "outline_iou": 0.984,
+        "neighbour_agreement": 0.88
       },
       "skipped": []
     },
@@ -1194,7 +1265,8 @@
         "block_name": "A1.2",
         "section": 16,
         "area_mm2": 6.13,
-        "outline_iou": 0.97
+        "outline_iou": 0.97,
+        "neighbour_agreement": 0.57
       },
       "skipped": []
     },
@@ -1211,7 +1283,8 @@
         "block_name": "A1.2",
         "section": 10,
         "area_mm2": 4.91,
-        "outline_iou": 0.982
+        "outline_iou": 0.982,
+        "neighbour_agreement": 0.88
       },
       "skipped": []
     },
@@ -1228,7 +1301,8 @@
         "block_name": "A1.2",
         "section": 5,
         "area_mm2": 10.47,
-        "outline_iou": 0.986
+        "outline_iou": 0.986,
+        "neighbour_agreement": 0.99
       },
       "skipped": [
         "P58-16 block 22 section 10: label 245: outline IoU 0.98, on tissue 0.88"
@@ -1247,7 +1321,8 @@
         "block_name": "P1.4",
         "section": 24,
         "area_mm2": 14.56,
-        "outline_iou": 0.986
+        "outline_iou": 0.986,
+        "neighbour_agreement": 0.73
       },
       "skipped": []
     },
@@ -1264,7 +1339,8 @@
         "block_name": "P1.4",
         "section": 24,
         "area_mm2": 10.12,
-        "outline_iou": 0.979
+        "outline_iou": 0.979,
+        "neighbour_agreement": 0.88
       },
       "skipped": []
     },
@@ -1281,7 +1357,8 @@
         "block_name": "P1.4",
         "section": 25,
         "area_mm2": 5.88,
-        "outline_iou": 0.983
+        "outline_iou": 0.983,
+        "neighbour_agreement": 0.96
       },
       "skipped": []
     },
@@ -1298,7 +1375,8 @@
         "block_name": "A1.4",
         "section": 4,
         "area_mm2": 27.94,
-        "outline_iou": 0.969
+        "outline_iou": 0.969,
+        "neighbour_agreement": 0.93
       },
       "skipped": []
     },
@@ -1315,7 +1393,8 @@
         "block_name": "A1.2",
         "section": 12,
         "area_mm2": 4.35,
-        "outline_iou": 0.979
+        "outline_iou": 0.979,
+        "neighbour_agreement": 0.93
       },
       "skipped": []
     },
@@ -1332,7 +1411,8 @@
         "block_name": "A1.4",
         "section": 15,
         "area_mm2": 8.98,
-        "outline_iou": 0.972
+        "outline_iou": 0.972,
+        "neighbour_agreement": 0.98
       },
       "skipped": []
     },
@@ -1349,7 +1429,8 @@
         "block_name": "A1.4",
         "section": 10,
         "area_mm2": 6.37,
-        "outline_iou": 0.98
+        "outline_iou": 0.98,
+        "neighbour_agreement": 0.94
       },
       "skipped": []
     },
@@ -1361,14 +1442,17 @@
       "qualifying_sections": 89,
       "donors": 5,
       "plate": {
-        "case": "P58-16",
-        "block": 40,
-        "block_name": "P1.2",
-        "section": 15,
-        "area_mm2": 19.09,
-        "outline_iou": 0.988
+        "case": "P57-16",
+        "block": 33,
+        "block_name": "P1.3",
+        "section": 28,
+        "area_mm2": 18.11,
+        "outline_iou": 0.977,
+        "neighbour_agreement": 0.83
       },
-      "skipped": []
+      "skipped": [
+        "P58-16 block 40 section 15: neighbour agreement 0.47"
+      ]
     },
     "275": {
       "same_code_dice": 0.91,
@@ -1383,7 +1467,8 @@
         "block_name": "A1.4",
         "section": 8,
         "area_mm2": 32.29,
-        "outline_iou": 0.985
+        "outline_iou": 0.985,
+        "neighbour_agreement": 0.95
       },
       "skipped": []
     },
@@ -1400,7 +1485,8 @@
         "block_name": "P1.3",
         "section": 30,
         "area_mm2": 17.56,
-        "outline_iou": 0.918
+        "outline_iou": 0.918,
+        "neighbour_agreement": 0.86
       },
       "skipped": []
     },
@@ -1417,7 +1503,8 @@
         "block_name": "A1.2",
         "section": 2,
         "area_mm2": 11.07,
-        "outline_iou": 0.984
+        "outline_iou": 0.984,
+        "neighbour_agreement": 1.0
       },
       "skipped": []
     },
@@ -1434,7 +1521,8 @@
         "block_name": "P1.3",
         "section": 26,
         "area_mm2": 5.39,
-        "outline_iou": 0.971
+        "outline_iou": 0.971,
+        "neighbour_agreement": 0.91
       },
       "skipped": []
     },
@@ -1451,7 +1539,8 @@
         "block_name": "A1.3",
         "section": 7,
         "area_mm2": 6.16,
-        "outline_iou": 0.986
+        "outline_iou": 0.986,
+        "neighbour_agreement": 0.9
       },
       "skipped": []
     },
@@ -1468,7 +1557,8 @@
         "block_name": "P1.4",
         "section": 12,
         "area_mm2": 59.67,
-        "outline_iou": 0.985
+        "outline_iou": 0.985,
+        "neighbour_agreement": 0.54
       },
       "skipped": []
     },
@@ -1485,7 +1575,8 @@
         "block_name": "P1.4",
         "section": 14,
         "area_mm2": 70.31,
-        "outline_iou": 0.985
+        "outline_iou": 0.985,
+        "neighbour_agreement": 0.93
       },
       "skipped": []
     },
@@ -1502,7 +1593,8 @@
         "block_name": "P1.2",
         "section": 14,
         "area_mm2": 4.64,
-        "outline_iou": 0.977
+        "outline_iou": 0.977,
+        "neighbour_agreement": 0.88
       },
       "skipped": []
     },
@@ -1519,7 +1611,8 @@
         "block_name": "P1.4",
         "section": 10,
         "area_mm2": 20.79,
-        "outline_iou": 0.955
+        "outline_iou": 0.955,
+        "neighbour_agreement": 0.91
       },
       "skipped": []
     },
@@ -1531,14 +1624,17 @@
       "qualifying_sections": 4,
       "donors": 2,
       "plate": {
-        "case": "P41-16",
-        "block": 41,
-        "block_name": "A1.2",
-        "section": 0,
-        "area_mm2": 3.05,
-        "outline_iou": 0.924
+        "case": "P58-16",
+        "block": 40,
+        "block_name": "P1.2",
+        "section": 12,
+        "area_mm2": 1.7,
+        "outline_iou": 0.961,
+        "neighbour_agreement": 0.61
       },
-      "skipped": []
+      "skipped": [
+        "P41-16 block 41 section 0: neighbour agreement 0.00"
+      ]
     },
     "295": {
       "same_code_dice": 0.929,
@@ -1553,7 +1649,8 @@
         "block_name": "P1.3",
         "section": 28,
         "area_mm2": 20.43,
-        "outline_iou": 0.978
+        "outline_iou": 0.978,
+        "neighbour_agreement": 0.93
       },
       "skipped": []
     },
@@ -1570,7 +1667,8 @@
         "block_name": "P1.4",
         "section": 23,
         "area_mm2": 14.66,
-        "outline_iou": 0.972
+        "outline_iou": 0.972,
+        "neighbour_agreement": 1.0
       },
       "skipped": []
     },
@@ -1597,7 +1695,8 @@
         "block_name": "A1.3",
         "section": 7,
         "area_mm2": 15.09,
-        "outline_iou": 0.983
+        "outline_iou": 0.983,
+        "neighbour_agreement": 1.0
       },
       "skipped": []
     },
@@ -1612,11 +1711,16 @@
         "case": "P57-16",
         "block": 33,
         "block_name": "P1.3",
-        "section": 12,
-        "area_mm2": 3.07,
-        "outline_iou": 0.963
+        "section": 19,
+        "area_mm2": 1.58,
+        "outline_iou": 0.956,
+        "neighbour_agreement": 1.0
       },
-      "skipped": []
+      "skipped": [
+        "P57-16 block 33 section 12: neighbour agreement 0.32",
+        "P57-16 block 33 section 8: neighbour agreement 0.21",
+        "P85-18 block 33 section 12: neighbour agreement 0.00"
+      ]
     },
     "304": {
       "same_code_dice": 0.361,
@@ -1641,7 +1745,8 @@
         "block_name": "A1.4",
         "section": 3,
         "area_mm2": 4.66,
-        "outline_iou": 0.975
+        "outline_iou": 0.975,
+        "neighbour_agreement": 0.56
       },
       "skipped": []
     },
@@ -1658,7 +1763,8 @@
         "block_name": "A1.3",
         "section": 2,
         "area_mm2": 7.4,
-        "outline_iou": 0.946
+        "outline_iou": 0.946,
+        "neighbour_agreement": 0.65
       },
       "skipped": []
     },
@@ -1695,7 +1801,8 @@
         "block_name": "P1.2",
         "section": 22,
         "area_mm2": 16.15,
-        "outline_iou": 0.979
+        "outline_iou": 0.979,
+        "neighbour_agreement": 1.0
       },
       "skipped": []
     },
@@ -1707,14 +1814,17 @@
       "qualifying_sections": 82,
       "donors": 5,
       "plate": {
-        "case": "P58-16",
-        "block": 40,
-        "block_name": "P1.2",
-        "section": 0,
-        "area_mm2": 23.94,
-        "outline_iou": 0.984
+        "case": "P85-18",
+        "block": 33,
+        "block_name": "P1.4",
+        "section": 9,
+        "area_mm2": 10.98,
+        "outline_iou": 0.981,
+        "neighbour_agreement": 0.63
       },
-      "skipped": []
+      "skipped": [
+        "P58-16 block 40 section 0: neighbour agreement 0.00"
+      ]
     },
     "313": {
       "same_code_dice": 0.92,
@@ -1729,7 +1839,8 @@
         "block_name": "P2.4",
         "section": 28,
         "area_mm2": 67.58,
-        "outline_iou": 0.991
+        "outline_iou": 0.991,
+        "neighbour_agreement": 0.54
       },
       "skipped": []
     },
@@ -1746,7 +1857,8 @@
         "block_name": "P1.2",
         "section": 13,
         "area_mm2": 37.82,
-        "outline_iou": 0.982
+        "outline_iou": 0.982,
+        "neighbour_agreement": 0.75
       },
       "skipped": []
     },
@@ -1768,14 +1880,20 @@
       "qualifying_sections": 71,
       "donors": 5,
       "plate": {
-        "case": "P58-16",
-        "block": 40,
-        "block_name": "P1.2",
-        "section": 8,
-        "area_mm2": 12.76,
-        "outline_iou": 0.988
+        "case": "P85-18",
+        "block": 33,
+        "block_name": "P1.4",
+        "section": 14,
+        "area_mm2": 8.64,
+        "outline_iou": 0.984,
+        "neighbour_agreement": 1.0
       },
-      "skipped": []
+      "skipped": [
+        "P58-16 block 40 section 8: neighbour agreement 0.45",
+        "P58-16 block 40 section 10: neighbour agreement 0.47",
+        "P58-16 block 40 section 6: neighbour agreement 0.35",
+        "P85-18 block 33 section 12: neighbour agreement 0.25"
+      ]
     },
     "320": {
       "same_code_dice": 0.702,
@@ -1790,7 +1908,8 @@
         "block_name": "A1.3",
         "section": 10,
         "area_mm2": 18.22,
-        "outline_iou": 0.985
+        "outline_iou": 0.985,
+        "neighbour_agreement": 1.0
       },
       "skipped": []
     },
@@ -1807,7 +1926,8 @@
         "block_name": "P1.2",
         "section": 11,
         "area_mm2": 24.4,
-        "outline_iou": 0.99
+        "outline_iou": 0.99,
+        "neighbour_agreement": 0.86
       },
       "skipped": []
     },
@@ -1819,14 +1939,17 @@
       "qualifying_sections": 27,
       "donors": 5,
       "plate": {
-        "case": "P58-16",
-        "block": 40,
-        "block_name": "P1.2",
-        "section": 4,
-        "area_mm2": 9.4,
-        "outline_iou": 0.961
+        "case": "P85-18",
+        "block": 33,
+        "block_name": "P1.4",
+        "section": 20,
+        "area_mm2": 9.09,
+        "outline_iou": 0.979,
+        "neighbour_agreement": 0.96
       },
-      "skipped": []
+      "skipped": [
+        "P58-16 block 40 section 4: neighbour agreement 0.00"
+      ]
     },
     "326": {
       "same_code_dice": 0.899,
@@ -1841,7 +1964,8 @@
         "block_name": "P1.3",
         "section": 19,
         "area_mm2": 38.04,
-        "outline_iou": 0.988
+        "outline_iou": 0.988,
+        "neighbour_agreement": 0.99
       },
       "skipped": []
     },
@@ -1858,7 +1982,8 @@
         "block_name": "P1.3",
         "section": 17,
         "area_mm2": 27.49,
-        "outline_iou": 0.953
+        "outline_iou": 0.953,
+        "neighbour_agreement": 0.93
       },
       "skipped": []
     },
@@ -1875,7 +2000,8 @@
         "block_name": "P1.3",
         "section": 16,
         "area_mm2": 7.84,
-        "outline_iou": 0.86
+        "outline_iou": 0.86,
+        "neighbour_agreement": 0.97
       },
       "skipped": [
         "P41-16 block 37 section 19: label 340: outline IoU 0.83, on tissue 0.98"
@@ -1894,7 +2020,8 @@
         "block_name": "P1.3",
         "section": 19,
         "area_mm2": 34.69,
-        "outline_iou": 0.96
+        "outline_iou": 0.96,
+        "neighbour_agreement": 0.93
       },
       "skipped": []
     },
@@ -1911,7 +2038,8 @@
         "block_name": "P1.3",
         "section": 15,
         "area_mm2": 7.29,
-        "outline_iou": 0.916
+        "outline_iou": 0.916,
+        "neighbour_agreement": 0.78
       },
       "skipped": []
     },
@@ -1928,7 +2056,8 @@
         "block_name": "P1.3",
         "section": 13,
         "area_mm2": 17.11,
-        "outline_iou": 0.985
+        "outline_iou": 0.985,
+        "neighbour_agreement": 0.79
       },
       "skipped": []
     },
@@ -1940,14 +2069,18 @@
       "qualifying_sections": 237,
       "donors": 5,
       "plate": {
-        "case": "EX9-19",
-        "block": 41,
-        "block_name": "P1.3",
-        "section": 15,
-        "area_mm2": 7.42,
-        "outline_iou": 0.953
+        "case": "P58-16",
+        "block": 5,
+        "block_name": "P2.3",
+        "section": 8,
+        "area_mm2": 6.73,
+        "outline_iou": 0.95,
+        "neighbour_agreement": 0.81
       },
-      "skipped": []
+      "skipped": [
+        "EX9-19 block 41 section 15: neighbour agreement 0.49",
+        "P85-18 block 26 section 0: neighbour agreement 0.47"
+      ]
     },
     "345": {
       "same_code_dice": 0.928,
@@ -1962,7 +2095,8 @@
         "block_name": "P1.3",
         "section": 16,
         "area_mm2": 22.2,
-        "outline_iou": 0.984
+        "outline_iou": 0.984,
+        "neighbour_agreement": 0.93
       },
       "skipped": []
     },
@@ -1979,7 +2113,8 @@
         "block_name": "P2.3",
         "section": 20,
         "area_mm2": 7.67,
-        "outline_iou": 0.917
+        "outline_iou": 0.917,
+        "neighbour_agreement": 0.99
       },
       "skipped": []
     },
@@ -1996,7 +2131,8 @@
         "block_name": "A1.3",
         "section": 14,
         "area_mm2": 56.22,
-        "outline_iou": 0.988
+        "outline_iou": 0.988,
+        "neighbour_agreement": 0.9
       },
       "skipped": []
     },
@@ -2013,7 +2149,8 @@
         "block_name": "P1.3",
         "section": 20,
         "area_mm2": 24.82,
-        "outline_iou": 0.981
+        "outline_iou": 0.981,
+        "neighbour_agreement": 0.99
       },
       "skipped": [
         "EX9-19 block 41 section 17: label 349: outline IoU 0.98, on tissue 0.80",
@@ -2033,7 +2170,8 @@
         "block_name": "P1.3",
         "section": 13,
         "area_mm2": 36.81,
-        "outline_iou": 0.984
+        "outline_iou": 0.984,
+        "neighbour_agreement": 0.92
       },
       "skipped": []
     },
@@ -2050,7 +2188,8 @@
         "block_name": "P1.3",
         "section": 24,
         "area_mm2": 50.23,
-        "outline_iou": 0.969
+        "outline_iou": 0.969,
+        "neighbour_agreement": 0.52
       },
       "skipped": []
     },
@@ -2067,7 +2206,8 @@
         "block_name": "P1.3",
         "section": 2,
         "area_mm2": 9.93,
-        "outline_iou": 0.924
+        "outline_iou": 0.924,
+        "neighbour_agreement": 0.63
       },
       "skipped": []
     },
@@ -2094,7 +2234,8 @@
         "block_name": "P1.3",
         "section": 3,
         "area_mm2": 9.33,
-        "outline_iou": 0.977
+        "outline_iou": 0.977,
+        "neighbour_agreement": 0.87
       },
       "skipped": []
     },
@@ -2109,11 +2250,14 @@
         "case": "P85-18",
         "block": 16,
         "block_name": "P1.3",
-        "section": 1,
-        "area_mm2": 22.91,
-        "outline_iou": 0.966
+        "section": 10,
+        "area_mm2": 21.82,
+        "outline_iou": 0.952,
+        "neighbour_agreement": 0.92
       },
-      "skipped": []
+      "skipped": [
+        "P85-18 block 16 section 1: neighbour agreement 0.33"
+      ]
     },
     "369": {
       "same_code_dice": 0.582,
@@ -2123,14 +2267,17 @@
       "qualifying_sections": 46,
       "donors": 5,
       "plate": {
-        "case": "P85-18",
-        "block": 16,
+        "case": "EX9-19",
+        "block": 41,
         "block_name": "P1.3",
-        "section": 10,
-        "area_mm2": 7.83,
-        "outline_iou": 0.898
+        "section": 3,
+        "area_mm2": 6.67,
+        "outline_iou": 0.94,
+        "neighbour_agreement": 0.92
       },
-      "skipped": []
+      "skipped": [
+        "P85-18 block 16 section 10: neighbour agreement 0.27"
+      ]
     },
     "370": {
       "same_code_dice": 0.832,
@@ -2145,7 +2292,8 @@
         "block_name": "P1.3",
         "section": 10,
         "area_mm2": 20.77,
-        "outline_iou": 0.961
+        "outline_iou": 0.961,
+        "neighbour_agreement": 0.94
       },
       "skipped": []
     },
@@ -2162,7 +2310,8 @@
         "block_name": "P1.3",
         "section": 26,
         "area_mm2": 8.41,
-        "outline_iou": 0.976
+        "outline_iou": 0.976,
+        "neighbour_agreement": 0.94
       },
       "skipped": []
     },
@@ -2179,7 +2328,8 @@
         "block_name": "P2.3",
         "section": 31,
         "area_mm2": 8.08,
-        "outline_iou": 0.972
+        "outline_iou": 0.972,
+        "neighbour_agreement": 0.71
       },
       "skipped": []
     },
@@ -2196,7 +2346,8 @@
         "block_name": "P2.4",
         "section": 28,
         "area_mm2": 6.27,
-        "outline_iou": 0.935
+        "outline_iou": 0.935,
+        "neighbour_agreement": 0.81
       },
       "skipped": []
     },
@@ -2213,7 +2364,8 @@
         "block_name": "P2.4",
         "section": 30,
         "area_mm2": 20.59,
-        "outline_iou": 0.959
+        "outline_iou": 0.959,
+        "neighbour_agreement": 0.94
       },
       "skipped": []
     },
@@ -2230,7 +2382,8 @@
         "block_name": "P1.3",
         "section": 3,
         "area_mm2": 10.57,
-        "outline_iou": 0.965
+        "outline_iou": 0.965,
+        "neighbour_agreement": 0.74
       },
       "skipped": []
     },
@@ -2247,7 +2400,8 @@
         "block_name": "A1.3",
         "section": 4,
         "area_mm2": 110.36,
-        "outline_iou": 0.985
+        "outline_iou": 0.985,
+        "neighbour_agreement": 0.98
       },
       "skipped": []
     },
@@ -2264,7 +2418,8 @@
         "block_name": "P1.3",
         "section": 28,
         "area_mm2": 22.4,
-        "outline_iou": 0.989
+        "outline_iou": 0.989,
+        "neighbour_agreement": 0.97
       },
       "skipped": []
     },
@@ -2281,7 +2436,8 @@
         "block_name": "P1.3",
         "section": 3,
         "area_mm2": 27.29,
-        "outline_iou": 0.986
+        "outline_iou": 0.986,
+        "neighbour_agreement": 0.98
       },
       "skipped": []
     },
@@ -2298,7 +2454,8 @@
         "block_name": "P2.2",
         "section": 28,
         "area_mm2": 35.32,
-        "outline_iou": 0.989
+        "outline_iou": 0.989,
+        "neighbour_agreement": 0.73
       },
       "skipped": []
     },
@@ -2315,7 +2472,8 @@
         "block_name": "P2.2",
         "section": 31,
         "area_mm2": 49.23,
-        "outline_iou": 0.989
+        "outline_iou": 0.989,
+        "neighbour_agreement": 0.99
       },
       "skipped": []
     },
@@ -2332,7 +2490,8 @@
         "block_name": "P1.4",
         "section": 8,
         "area_mm2": 48.0,
-        "outline_iou": 0.984
+        "outline_iou": 0.984,
+        "neighbour_agreement": 0.63
       },
       "skipped": []
     },
@@ -2359,7 +2518,8 @@
         "block_name": "P2.2",
         "section": 30,
         "area_mm2": 44.26,
-        "outline_iou": 0.991
+        "outline_iou": 0.991,
+        "neighbour_agreement": 1.0
       },
       "skipped": []
     },
@@ -2376,7 +2536,8 @@
         "block_name": "P3.2",
         "section": 21,
         "area_mm2": 15.36,
-        "outline_iou": 0.984
+        "outline_iou": 0.984,
+        "neighbour_agreement": 0.98
       },
       "skipped": []
     },
@@ -2393,7 +2554,8 @@
         "block_name": "P1.4",
         "section": 2,
         "area_mm2": 64.86,
-        "outline_iou": 0.989
+        "outline_iou": 0.989,
+        "neighbour_agreement": 0.71
       },
       "skipped": []
     },
@@ -2405,14 +2567,17 @@
       "qualifying_sections": 69,
       "donors": 5,
       "plate": {
-        "case": "P41-16",
-        "block": 19,
-        "block_name": "P2.4",
-        "section": 27,
-        "area_mm2": 11.54,
-        "outline_iou": 0.985
+        "case": "P58-16",
+        "block": 32,
+        "block_name": "P2.2",
+        "section": 24,
+        "area_mm2": 9.88,
+        "outline_iou": 0.987,
+        "neighbour_agreement": 0.77
       },
-      "skipped": []
+      "skipped": [
+        "P41-16 block 19 section 27: neighbour agreement 0.44"
+      ]
     },
     "396": {
       "same_code_dice": 0.843,
@@ -2427,7 +2592,8 @@
         "block_name": "P2.2",
         "section": 21,
         "area_mm2": 14.33,
-        "outline_iou": 0.982
+        "outline_iou": 0.982,
+        "neighbour_agreement": 0.94
       },
       "skipped": []
     },
@@ -2439,14 +2605,17 @@
       "qualifying_sections": 79,
       "donors": 5,
       "plate": {
-        "case": "P58-16",
-        "block": 32,
-        "block_name": "P2.2",
-        "section": 17,
-        "area_mm2": 26.93,
-        "outline_iou": 0.987
+        "case": "EX9-19",
+        "block": 17,
+        "block_name": "P2.4",
+        "section": 29,
+        "area_mm2": 26.52,
+        "outline_iou": 0.988,
+        "neighbour_agreement": 0.98
       },
-      "skipped": []
+      "skipped": [
+        "P58-16 block 32 section 17: neighbour agreement 0.00"
+      ]
     },
     "398": {
       "same_code_dice": 0.839,
@@ -2461,7 +2630,8 @@
         "block_name": "P2.4",
         "section": 32,
         "area_mm2": 16.53,
-        "outline_iou": 0.986
+        "outline_iou": 0.986,
+        "neighbour_agreement": 0.56
       },
       "skipped": []
     },
@@ -2473,14 +2643,17 @@
       "qualifying_sections": 35,
       "donors": 5,
       "plate": {
-        "case": "P58-16",
-        "block": 32,
-        "block_name": "P2.2",
-        "section": 21,
-        "area_mm2": 8.06,
-        "outline_iou": 0.976
+        "case": "P41-16",
+        "block": 19,
+        "block_name": "P2.4",
+        "section": 32,
+        "area_mm2": 8.01,
+        "outline_iou": 0.963,
+        "neighbour_agreement": 0.88
       },
-      "skipped": []
+      "skipped": [
+        "P58-16 block 32 section 21: neighbour agreement 0.00"
+      ]
     },
     "400": {
       "same_code_dice": 0.197,
@@ -2505,7 +2678,8 @@
         "block_name": "P1.3",
         "section": 13,
         "area_mm2": 14.02,
-        "outline_iou": 0.954
+        "outline_iou": 0.954,
+        "neighbour_agreement": 0.66
       },
       "skipped": []
     },
@@ -2532,7 +2706,8 @@
         "block_name": "P1.3",
         "section": 12,
         "area_mm2": 20.04,
-        "outline_iou": 0.984
+        "outline_iou": 0.984,
+        "neighbour_agreement": 0.85
       },
       "skipped": []
     },
@@ -2549,7 +2724,8 @@
         "block_name": "P1.3",
         "section": 11,
         "area_mm2": 4.08,
-        "outline_iou": 0.981
+        "outline_iou": 0.981,
+        "neighbour_agreement": 0.82
       },
       "skipped": []
     },
@@ -2566,7 +2742,8 @@
         "block_name": "P1.3",
         "section": 28,
         "area_mm2": 1.18,
-        "outline_iou": 0.952
+        "outline_iou": 0.952,
+        "neighbour_agreement": 0.99
       },
       "skipped": []
     },
@@ -2583,7 +2760,8 @@
         "block_name": "P1.3",
         "section": 12,
         "area_mm2": 3.73,
-        "outline_iou": 0.976
+        "outline_iou": 0.976,
+        "neighbour_agreement": 0.92
       },
       "skipped": []
     },
@@ -2630,7 +2808,8 @@
         "block_name": "P1.3",
         "section": 11,
         "area_mm2": 11.19,
-        "outline_iou": 0.957
+        "outline_iou": 0.957,
+        "neighbour_agreement": 0.6
       },
       "skipped": []
     },
@@ -2645,11 +2824,14 @@
         "case": "P58-16",
         "block": 14,
         "block_name": "P1.3",
-        "section": 11,
-        "area_mm2": 3.86,
-        "outline_iou": 0.885
+        "section": 10,
+        "area_mm2": 3.75,
+        "outline_iou": 0.927,
+        "neighbour_agreement": 0.5
       },
-      "skipped": []
+      "skipped": [
+        "P58-16 block 14 section 11: neighbour agreement 0.14"
+      ]
     },
     "420": {
       "same_code_dice": 0.884,
@@ -2662,11 +2844,14 @@
         "case": "P58-16",
         "block": 14,
         "block_name": "P1.3",
-        "section": 11,
-        "area_mm2": 13.09,
-        "outline_iou": 0.963
+        "section": 10,
+        "area_mm2": 10.53,
+        "outline_iou": 0.967,
+        "neighbour_agreement": 0.82
       },
-      "skipped": []
+      "skipped": [
+        "P58-16 block 14 section 11: neighbour agreement 0.46"
+      ]
     },
     "421": {
       "same_code_dice": 0.817,
@@ -2681,7 +2866,8 @@
         "block_name": "P1.3",
         "section": 5,
         "area_mm2": 7.2,
-        "outline_iou": 0.972
+        "outline_iou": 0.972,
+        "neighbour_agreement": 0.81
       },
       "skipped": []
     },
@@ -2696,11 +2882,14 @@
         "case": "P85-18",
         "block": 16,
         "block_name": "P1.3",
-        "section": 0,
-        "area_mm2": 5.97,
-        "outline_iou": 0.97
+        "section": 5,
+        "area_mm2": 4.81,
+        "outline_iou": 0.978,
+        "neighbour_agreement": 0.93
       },
-      "skipped": []
+      "skipped": [
+        "P85-18 block 16 section 0: neighbour agreement 0.01"
+      ]
     },
     "423": {
       "same_code_dice": 0.897,
@@ -2715,7 +2904,8 @@
         "block_name": "P2.2",
         "section": 20,
         "area_mm2": 29.73,
-        "outline_iou": 0.98
+        "outline_iou": 0.98,
+        "neighbour_agreement": 0.93
       },
       "skipped": []
     },
@@ -2732,7 +2922,8 @@
         "block_name": "P2.2",
         "section": 29,
         "area_mm2": 21.24,
-        "outline_iou": 0.987
+        "outline_iou": 0.987,
+        "neighbour_agreement": 0.83
       },
       "skipped": []
     },
@@ -2749,7 +2940,8 @@
         "block_name": "P2.2",
         "section": 24,
         "area_mm2": 9.96,
-        "outline_iou": 0.953
+        "outline_iou": 0.953,
+        "neighbour_agreement": 0.95
       },
       "skipped": []
     },
@@ -2776,7 +2968,8 @@
         "block_name": "P2.2",
         "section": 9,
         "area_mm2": 11.65,
-        "outline_iou": 0.984
+        "outline_iou": 0.984,
+        "neighbour_agreement": 0.95
       },
       "skipped": []
     },
@@ -2791,11 +2984,14 @@
         "case": "P85-18",
         "block": 16,
         "block_name": "P1.3",
-        "section": 1,
-        "area_mm2": 8.27,
-        "outline_iou": 0.979
+        "section": 5,
+        "area_mm2": 7.66,
+        "outline_iou": 0.982,
+        "neighbour_agreement": 0.91
       },
-      "skipped": []
+      "skipped": [
+        "P85-18 block 16 section 1: neighbour agreement 0.08"
+      ]
     },
     "433": {
       "same_code_dice": 0.025,
@@ -2830,7 +3026,8 @@
         "block_name": "P2.2",
         "section": 12,
         "area_mm2": 86.71,
-        "outline_iou": 0.987
+        "outline_iou": 0.987,
+        "neighbour_agreement": 0.61
       },
       "skipped": []
     },
@@ -2887,7 +3084,8 @@
         "block_name": "P2.4",
         "section": 13,
         "area_mm2": 64.02,
-        "outline_iou": 0.99
+        "outline_iou": 0.99,
+        "neighbour_agreement": 0.78
       },
       "skipped": []
     },
@@ -2904,7 +3102,8 @@
         "block_name": "P2.2",
         "section": 25,
         "area_mm2": 56.69,
-        "outline_iou": 0.985
+        "outline_iou": 0.985,
+        "neighbour_agreement": 0.78
       },
       "skipped": []
     },
@@ -2921,7 +3120,8 @@
         "block_name": "P3.3",
         "section": 24,
         "area_mm2": 15.69,
-        "outline_iou": 0.988
+        "outline_iou": 0.988,
+        "neighbour_agreement": 0.89
       },
       "skipped": []
     },
@@ -2946,11 +3146,16 @@
         "case": "P57-16",
         "block": 41,
         "block_name": "P2.2",
-        "section": 20,
-        "area_mm2": 35.91,
-        "outline_iou": 0.988
+        "section": 23,
+        "area_mm2": 25.57,
+        "outline_iou": 0.987,
+        "neighbour_agreement": 0.83
       },
-      "skipped": []
+      "skipped": [
+        "P57-16 block 41 section 20: neighbour agreement 0.34",
+        "P58-16 block 32 section 4: neighbour agreement 0.25",
+        "P58-16 block 32 section 2: neighbour agreement 0.48"
+      ]
     },
     "479": {
       "same_code_dice": 0.765,
@@ -2963,11 +3168,17 @@
         "case": "P58-16",
         "block": 32,
         "block_name": "P2.2",
-        "section": 16,
-        "area_mm2": 21.39,
-        "outline_iou": 0.987
+        "section": 9,
+        "area_mm2": 13.24,
+        "outline_iou": 0.989,
+        "neighbour_agreement": 0.89
       },
-      "skipped": []
+      "skipped": [
+        "P58-16 block 32 section 16: neighbour agreement 0.00",
+        "P57-16 block 41 section 20: neighbour agreement 0.43",
+        "P58-16 block 32 section 14: neighbour agreement 0.00",
+        "P58-16 block 32 section 18: neighbour agreement 0.00"
+      ]
     },
     "484": {
       "same_code_dice": 0.933,
@@ -2982,7 +3193,8 @@
         "block_name": "P2.2",
         "section": 2,
         "area_mm2": 45.47,
-        "outline_iou": 0.991
+        "outline_iou": 0.991,
+        "neighbour_agreement": 0.85
       },
       "skipped": []
     },
@@ -2999,7 +3211,8 @@
         "block_name": "P2.2",
         "section": 12,
         "area_mm2": 13.72,
-        "outline_iou": 0.979
+        "outline_iou": 0.979,
+        "neighbour_agreement": 0.95
       },
       "skipped": []
     },
@@ -3026,7 +3239,8 @@
         "block_name": "P2.2",
         "section": 8,
         "area_mm2": 17.92,
-        "outline_iou": 0.946
+        "outline_iou": 0.946,
+        "neighbour_agreement": 0.52
       },
       "skipped": []
     },
@@ -3053,7 +3267,8 @@
         "block_name": "P2.4",
         "section": 8,
         "area_mm2": 24.01,
-        "outline_iou": 0.989
+        "outline_iou": 0.989,
+        "neighbour_agreement": 0.67
       },
       "skipped": []
     },
@@ -3080,7 +3295,8 @@
         "block_name": "P2.2",
         "section": 12,
         "area_mm2": 157.43,
-        "outline_iou": 0.991
+        "outline_iou": 0.991,
+        "neighbour_agreement": 0.92
       },
       "skipped": []
     },
@@ -3112,14 +3328,17 @@
       "qualifying_sections": 61,
       "donors": 5,
       "plate": {
-        "case": "P57-16",
-        "block": 41,
-        "block_name": "P2.2",
-        "section": 16,
-        "area_mm2": 55.25,
-        "outline_iou": 0.987
+        "case": "P58-16",
+        "block": 10,
+        "block_name": "P3.2",
+        "section": 28,
+        "area_mm2": 54.48,
+        "outline_iou": 0.984,
+        "neighbour_agreement": 0.84
       },
-      "skipped": []
+      "skipped": [
+        "P57-16 block 41 section 16: neighbour agreement 0.46"
+      ]
     },
     "519": {
       "same_code_dice": 0.877,
@@ -3134,7 +3353,8 @@
         "block_name": "P2.4",
         "section": 1,
         "area_mm2": 26.44,
-        "outline_iou": 0.986
+        "outline_iou": 0.986,
+        "neighbour_agreement": 0.95
       },
       "skipped": []
     },
@@ -3161,7 +3381,8 @@
         "block_name": "B2.1",
         "section": 9,
         "area_mm2": 33.83,
-        "outline_iou": 0.986
+        "outline_iou": 0.986,
+        "neighbour_agreement": 0.99
       },
       "skipped": []
     },
@@ -3188,7 +3409,8 @@
         "block_name": "P3.2",
         "section": 18,
         "area_mm2": 28.86,
-        "outline_iou": 0.943
+        "outline_iou": 0.943,
+        "neighbour_agreement": 0.86
       },
       "skipped": []
     },
@@ -3215,7 +3437,8 @@
         "block_name": "P3.2",
         "section": 24,
         "area_mm2": 10.9,
-        "outline_iou": 0.907
+        "outline_iou": 0.907,
+        "neighbour_agreement": 0.96
       },
       "skipped": []
     },
@@ -3232,7 +3455,8 @@
         "block_name": "P3.2",
         "section": 16,
         "area_mm2": 15.32,
-        "outline_iou": 0.955
+        "outline_iou": 0.955,
+        "neighbour_agreement": 0.93
       },
       "skipped": []
     },
@@ -3249,7 +3473,8 @@
         "block_name": "P3.2",
         "section": 12,
         "area_mm2": 18.42,
-        "outline_iou": 0.909
+        "outline_iou": 0.909,
+        "neighbour_agreement": 0.68
       },
       "skipped": []
     },
@@ -3266,7 +3491,8 @@
         "block_name": "P3.2",
         "section": 14,
         "area_mm2": 66.81,
-        "outline_iou": 0.969
+        "outline_iou": 0.969,
+        "neighbour_agreement": 0.96
       },
       "skipped": []
     },
@@ -3283,7 +3509,8 @@
         "block_name": "P3.2",
         "section": 8,
         "area_mm2": 19.03,
-        "outline_iou": 0.916
+        "outline_iou": 0.916,
+        "neighbour_agreement": 0.53
       },
       "skipped": []
     },
@@ -3300,7 +3527,8 @@
         "block_name": "P3.3",
         "section": 4,
         "area_mm2": 4.77,
-        "outline_iou": 0.946
+        "outline_iou": 0.946,
+        "neighbour_agreement": 0.86
       },
       "skipped": []
     },
@@ -3317,7 +3545,8 @@
         "block_name": "P3.3",
         "section": 4,
         "area_mm2": 3.98,
-        "outline_iou": 0.917
+        "outline_iou": 0.917,
+        "neighbour_agreement": 0.7
       },
       "skipped": []
     },
@@ -3334,7 +3563,8 @@
         "block_name": "P3.2",
         "section": 16,
         "area_mm2": 7.51,
-        "outline_iou": 0.943
+        "outline_iou": 0.943,
+        "neighbour_agreement": 0.58
       },
       "skipped": []
     },
@@ -3361,7 +3591,8 @@
         "block_name": "P3.2",
         "section": 18,
         "area_mm2": 5.42,
-        "outline_iou": 0.961
+        "outline_iou": 0.961,
+        "neighbour_agreement": 0.78
       },
       "skipped": []
     },
@@ -3376,11 +3607,14 @@
         "case": "P85-18",
         "block": 22,
         "block_name": "P3.2",
-        "section": 18,
-        "area_mm2": 3.15,
-        "outline_iou": 0.904
+        "section": 21,
+        "area_mm2": 2.09,
+        "outline_iou": 0.898,
+        "neighbour_agreement": 0.56
       },
-      "skipped": []
+      "skipped": [
+        "P85-18 block 22 section 18: neighbour agreement 0.42"
+      ]
     },
     "573": {
       "same_code_dice": 0.804,
@@ -3395,7 +3629,8 @@
         "block_name": "P3.2",
         "section": 22,
         "area_mm2": 8.13,
-        "outline_iou": 0.958
+        "outline_iou": 0.958,
+        "neighbour_agreement": 0.75
       },
       "skipped": []
     },
@@ -3412,7 +3647,8 @@
         "block_name": "P3.2",
         "section": 24,
         "area_mm2": 4.28,
-        "outline_iou": 0.948
+        "outline_iou": 0.948,
+        "neighbour_agreement": 0.51
       },
       "skipped": []
     },
@@ -3429,7 +3665,8 @@
         "block_name": "P3.2",
         "section": 21,
         "area_mm2": 21.19,
-        "outline_iou": 0.963
+        "outline_iou": 0.963,
+        "neighbour_agreement": 0.54
       },
       "skipped": []
     },
@@ -3446,7 +3683,8 @@
         "block_name": "P3.2",
         "section": 16,
         "area_mm2": 54.58,
-        "outline_iou": 0.988
+        "outline_iou": 0.988,
+        "neighbour_agreement": 0.84
       },
       "skipped": []
     },
@@ -3483,7 +3721,8 @@
         "block_name": "C2.1",
         "section": 27,
         "area_mm2": 836.38,
-        "outline_iou": 0.934
+        "outline_iou": 0.934,
+        "neighbour_agreement": 0.99
       },
       "skipped": [
         "P85-18 block 5 section 18: the label does not fit its plate",
@@ -3511,7 +3750,8 @@
         "block_name": "C2.1",
         "section": 12,
         "area_mm2": 668.6,
-        "outline_iou": 0.921
+        "outline_iou": 0.921,
+        "neighbour_agreement": 0.94
       },
       "skipped": [
         "P58-16 block 25 section 8: the label does not fit its plate",
@@ -3581,7 +3821,8 @@
         "block_name": "B3.1",
         "section": 12,
         "area_mm2": 27.0,
-        "outline_iou": 0.987
+        "outline_iou": 0.987,
+        "neighbour_agreement": 0.81
       },
       "skipped": []
     },
@@ -3598,7 +3839,8 @@
         "block_name": "C1.1",
         "section": 27,
         "area_mm2": 10.62,
-        "outline_iou": 0.992
+        "outline_iou": 0.992,
+        "neighbour_agreement": 0.88
       },
       "skipped": []
     },
@@ -3615,7 +3857,8 @@
         "block_name": "C2.1",
         "section": 24,
         "area_mm2": 70.24,
-        "outline_iou": 0.947
+        "outline_iou": 0.947,
+        "neighbour_agreement": 0.64
       },
       "skipped": []
     },
@@ -3632,7 +3875,8 @@
         "block_name": "C1.1",
         "section": 14,
         "area_mm2": 13.88,
-        "outline_iou": 0.993
+        "outline_iou": 0.993,
+        "neighbour_agreement": 0.93
       },
       "skipped": []
     },
@@ -3649,7 +3893,8 @@
         "block_name": "C1.1",
         "section": 6,
         "area_mm2": 15.39,
-        "outline_iou": 0.971
+        "outline_iou": 0.971,
+        "neighbour_agreement": 0.74
       },
       "skipped": []
     },
@@ -3716,7 +3961,8 @@
         "block_name": "P3.3",
         "section": 2,
         "area_mm2": 202.69,
-        "outline_iou": 0.992
+        "outline_iou": 0.992,
+        "neighbour_agreement": 0.92
       },
       "skipped": []
     },
@@ -3733,7 +3979,8 @@
         "block_name": "A4.1",
         "section": 1,
         "area_mm2": 112.03,
-        "outline_iou": 0.981
+        "outline_iou": 0.981,
+        "neighbour_agreement": 0.51
       },
       "skipped": []
     },
@@ -3750,7 +3997,8 @@
         "block_name": "A3.1",
         "section": 3,
         "area_mm2": 389.52,
-        "outline_iou": 0.988
+        "outline_iou": 0.988,
+        "neighbour_agreement": 0.96
       },
       "skipped": [
         "P41-16 block 11 section 14: label 2003: outline IoU 0.99, on tissue 0.69"
@@ -3769,7 +4017,8 @@
         "block_name": "P7.1",
         "section": 32,
         "area_mm2": 251.23,
-        "outline_iou": 0.98
+        "outline_iou": 0.98,
+        "neighbour_agreement": 0.7
       },
       "skipped": []
     },
@@ -3786,7 +4035,8 @@
         "block_name": "A1.3",
         "section": 24,
         "area_mm2": 203.88,
-        "outline_iou": 0.986
+        "outline_iou": 0.986,
+        "neighbour_agreement": 0.91
       },
       "skipped": []
     },
@@ -3803,7 +4053,8 @@
         "block_name": "P5.2",
         "section": 5,
         "area_mm2": 227.19,
-        "outline_iou": 0.982
+        "outline_iou": 0.982,
+        "neighbour_agreement": 0.99
       },
       "skipped": []
     },
@@ -3820,7 +4071,8 @@
         "block_name": "P5.1",
         "section": 12,
         "area_mm2": 454.0,
-        "outline_iou": 0.984
+        "outline_iou": 0.984,
+        "neighbour_agreement": 0.87
       },
       "skipped": []
     },
@@ -3837,7 +4089,8 @@
         "block_name": "P4.2",
         "section": 6,
         "area_mm2": 361.24,
-        "outline_iou": 0.976
+        "outline_iou": 0.976,
+        "neighbour_agreement": 0.98
       },
       "skipped": []
     },
@@ -3854,7 +4107,8 @@
         "block_name": "P4.2",
         "section": 6,
         "area_mm2": 188.11,
-        "outline_iou": 0.983
+        "outline_iou": 0.983,
+        "neighbour_agreement": 0.95
       },
       "skipped": []
     },
@@ -3871,7 +4125,8 @@
         "block_name": "P7.1",
         "section": 24,
         "area_mm2": 647.6,
-        "outline_iou": 0.982
+        "outline_iou": 0.982,
+        "neighbour_agreement": 0.92
       },
       "skipped": [
         "EX9-19 block 30 section 3: the label does not fit its plate",
@@ -3895,7 +4150,8 @@
         "block_name": "A3.2",
         "section": 29,
         "area_mm2": 341.85,
-        "outline_iou": 0.983
+        "outline_iou": 0.983,
+        "neighbour_agreement": 0.99
       },
       "skipped": []
     },
@@ -3912,7 +4168,8 @@
         "block_name": "P6.2",
         "section": 13,
         "area_mm2": 251.4,
-        "outline_iou": 0.98
+        "outline_iou": 0.98,
+        "neighbour_agreement": 0.99
       },
       "skipped": []
     },
@@ -3929,7 +4186,8 @@
         "block_name": "A5.2",
         "section": 5,
         "area_mm2": 200.57,
-        "outline_iou": 0.98
+        "outline_iou": 0.98,
+        "neighbour_agreement": 0.95
       },
       "skipped": []
     },
@@ -3946,7 +4204,8 @@
         "block_name": "P2.3",
         "section": 20,
         "area_mm2": 303.81,
-        "outline_iou": 0.987
+        "outline_iou": 0.987,
+        "neighbour_agreement": 1.0
       },
       "skipped": []
     },
@@ -3963,7 +4222,8 @@
         "block_name": "P3.2",
         "section": 17,
         "area_mm2": 137.64,
-        "outline_iou": 0.981
+        "outline_iou": 0.981,
+        "neighbour_agreement": 0.99
       },
       "skipped": []
     },
@@ -3980,7 +4240,8 @@
         "block_name": "P2.1",
         "section": 15,
         "area_mm2": 241.17,
-        "outline_iou": 0.985
+        "outline_iou": 0.985,
+        "neighbour_agreement": 0.96
       },
       "skipped": []
     },
@@ -3997,7 +4258,8 @@
         "block_name": "A3.2",
         "section": 2,
         "area_mm2": 410.59,
-        "outline_iou": 0.989
+        "outline_iou": 0.989,
+        "neighbour_agreement": 0.97
       },
       "skipped": []
     },
@@ -4014,7 +4276,8 @@
         "block_name": "A5.2",
         "section": 5,
         "area_mm2": 167.84,
-        "outline_iou": 0.984
+        "outline_iou": 0.984,
+        "neighbour_agreement": 0.94
       },
       "skipped": []
     },
@@ -4031,7 +4294,8 @@
         "block_name": "A4.2",
         "section": 4,
         "area_mm2": 264.36,
-        "outline_iou": 0.983
+        "outline_iou": 0.983,
+        "neighbour_agreement": 0.99
       },
       "skipped": []
     },
@@ -4048,7 +4312,8 @@
         "block_name": "P8.1",
         "section": 15,
         "area_mm2": 217.29,
-        "outline_iou": 0.984
+        "outline_iou": 0.984,
+        "neighbour_agreement": 0.87
       },
       "skipped": []
     },
@@ -4065,7 +4330,8 @@
         "block_name": "P2.1",
         "section": 2,
         "area_mm2": 572.9,
-        "outline_iou": 0.985
+        "outline_iou": 0.985,
+        "neighbour_agreement": 0.92
       },
       "skipped": []
     },
@@ -4082,7 +4348,8 @@
         "block_name": "P1.1",
         "section": 4,
         "area_mm2": 143.77,
-        "outline_iou": 0.984
+        "outline_iou": 0.984,
+        "neighbour_agreement": 0.95
       },
       "skipped": []
     },
@@ -4099,7 +4366,8 @@
         "block_name": "P2.1",
         "section": 4,
         "area_mm2": 564.18,
-        "outline_iou": 0.986
+        "outline_iou": 0.986,
+        "neighbour_agreement": 0.98
       },
       "skipped": []
     },
@@ -4116,7 +4384,8 @@
         "block_name": "P6.1",
         "section": 14,
         "area_mm2": 408.56,
-        "outline_iou": 0.985
+        "outline_iou": 0.985,
+        "neighbour_agreement": 0.98
       },
       "skipped": []
     },
@@ -4133,7 +4402,8 @@
         "block_name": "A5.1",
         "section": 3,
         "area_mm2": 209.96,
-        "outline_iou": 0.985
+        "outline_iou": 0.985,
+        "neighbour_agreement": 0.92
       },
       "skipped": []
     },
@@ -4150,7 +4420,8 @@
         "block_name": "A6.1",
         "section": 7,
         "area_mm2": 556.01,
-        "outline_iou": 0.981
+        "outline_iou": 0.981,
+        "neighbour_agreement": 0.97
       },
       "skipped": []
     },
@@ -4167,7 +4438,8 @@
         "block_name": "A1.1",
         "section": 6,
         "area_mm2": 517.27,
-        "outline_iou": 0.989
+        "outline_iou": 0.989,
+        "neighbour_agreement": 0.96
       },
       "skipped": []
     },
@@ -4184,7 +4456,8 @@
         "block_name": "P5.1",
         "section": 11,
         "area_mm2": 556.61,
-        "outline_iou": 0.981
+        "outline_iou": 0.981,
+        "neighbour_agreement": 0.99
       },
       "skipped": []
     },
@@ -4201,7 +4474,8 @@
         "block_name": "P1.3",
         "section": 7,
         "area_mm2": 318.36,
-        "outline_iou": 0.986
+        "outline_iou": 0.986,
+        "neighbour_agreement": 0.96
       },
       "skipped": [
         "P58-16 block 37 section 0: the label does not fit its plate"
@@ -4220,7 +4494,8 @@
         "block_name": "P3.1",
         "section": 13,
         "area_mm2": 552.32,
-        "outline_iou": 0.989
+        "outline_iou": 0.989,
+        "neighbour_agreement": 0.94
       },
       "skipped": []
     },
@@ -4237,7 +4512,8 @@
         "block_name": "A6.1",
         "section": 16,
         "area_mm2": 142.88,
-        "outline_iou": 0.985
+        "outline_iou": 0.985,
+        "neighbour_agreement": 0.94
       },
       "skipped": [
         "P41-16 block 39 section 18: label 2032: outline IoU 0.99, on tissue 0.47",
@@ -4257,7 +4533,8 @@
         "block_name": "A3.2",
         "section": 18,
         "area_mm2": 219.97,
-        "outline_iou": 0.985
+        "outline_iou": 0.985,
+        "neighbour_agreement": 0.99
       },
       "skipped": []
     },
@@ -4274,7 +4551,8 @@
         "block_name": "P2.2",
         "section": 10,
         "area_mm2": 120.45,
-        "outline_iou": 0.984
+        "outline_iou": 0.984,
+        "neighbour_agreement": 0.97
       },
       "skipped": []
     },
@@ -4291,7 +4569,8 @@
         "block_name": "A2.3",
         "section": 14,
         "area_mm2": 299.03,
-        "outline_iou": 0.993
+        "outline_iou": 0.993,
+        "neighbour_agreement": 0.95
       },
       "skipped": []
     },
@@ -4309,7 +4588,8 @@
         "block_name": "P1.2",
         "section": 10,
         "area_mm2": 33.58,
-        "outline_iou": 0.988
+        "outline_iou": 0.988,
+        "neighbour_agreement": 0.99
       },
       "skipped": [
         "P57-16 block 16 section 6: label 9001: outline IoU 0.99, on tissue 0.83",
